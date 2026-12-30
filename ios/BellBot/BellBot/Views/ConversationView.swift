@@ -39,12 +39,21 @@ struct SendFailureReconcileObservation {
     }
 }
 
+/// While the workspace is open in the iPad/Mac right pane the navigation bar is hidden (it left an empty band above the
+/// workspace), and the conversation column draws these controls in its own header.
+struct PaneBar {
+    /// Non-nil only where the member list is collapsed (iPad wide workspace).
+    var showSidebar: (() -> Void)?
+    var closeWorkspace: () -> Void
+}
+
 struct ConversationView: View {
     let target: ChatTarget
     var onOpenWorkspace: ((String?) -> Void)? = nil
+    var paneBar: PaneBar? = nil
 
     var body: some View {
-        ConversationContent(target: target, onOpenWorkspace: onOpenWorkspace).id(target)
+        ConversationContent(target: target, onOpenWorkspace: onOpenWorkspace, paneBar: paneBar).id(target)
     }
 }
 
@@ -93,6 +102,8 @@ private struct ConversationContent: View {
     }
     @State private var selectedTargets: Set<String> = []
     @State private var roomMode: RoomSendMode = .standard
+    /// 1:1 only: nil = all, "main", or a clone id (clone-chat.md).
+    @State private var seatTab: String?
     /// 返信の相手。送信で空にし、送信が確認できなかった時は戻す。
     @State private var replyingTo: ReplyReference?
     @State private var forwarding: TimelineMessage?
@@ -118,16 +129,22 @@ private struct ConversationContent: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     /// Set by the iPad/Mac host: the workspace opens in its right pane (DesktopInspector) instead of a sheet.
     var onOpenWorkspace: ((String?) -> Void)? = nil
+    var paneBar: PaneBar? = nil
     @State private var presentedGallery: ConversationGallery?
     @AppStorage(ConversationOpening.storageKey) private var opening = ConversationOpening.rise
 
     private var messages: [TimelineMessage] { timeline.visibleMessages.machineFolded(inRoom: target.isRoom) }
+    private var clones: [CloneRef] { target.isRoom ? [] : bot?.clones ?? [] }
+    /// Rows carry the speaker header in a room, and in a 1:1 chat that has clones.
+    private var showsSender: Bool { target.isRoom || !clones.isEmpty || seatTab != nil || messages.contains(where: \.hasOwnClone) }
+
+    private func historyPath(_ query: String) -> String { target.path + "/messages?" + query + CloneChat.query(seatTab) }
 
     private var bot: Bot? { store.bots.first { $0.id == target.id } }
     private var room: Room? { store.rooms.first { $0.id == target.id } }
     private var title: String { target.isRoom ? (room?.name ?? String(localized: "ルーム")) : (bot?.displayName ?? String(localized: "メンバー")) }
     private var avatar: String { target.isRoom ? (room?.displayAvatar(bots: store.bots) ?? "") : (bot?.avatar ?? "") }
-    private var accent: Color { target.isRoom ? BellTheme.violet : BellTheme.accent(bot?.color ?? "violet") }
+    private var accent: Color { target.isRoom ? BellTheme.violet : AvatarTone.accent(for: bot) }
     private var appIsActive: Bool { UIApplication.shared.applicationState == .active }
 
     private var openWorkspacePath: (String) -> Void {
@@ -157,7 +174,7 @@ private struct ConversationContent: View {
                 Group { if initialLoadFailed { failedConversation } else { emptyConversation } }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             } else {
-                ConversationList(messages: messages, queue: queue, rowContext: rowContext,
+                ConversationList(messages: messages, isRoom: showsSender, queue: queue, rowContext: rowContext,
                                  hasMore: hasMore, loading: loading, loadingOlder: loadingOlder, olderPagesRead: olderPagesRead,
                                  bottomInset: 18 + (hasAttachments ? attachmentStripHeight : 0),
                                  opening: opening, scrollToBottomRevision: scrollToBottomRevision, jump: jumpRequest,
@@ -181,6 +198,7 @@ private struct ConversationContent: View {
                     // Rows live in UIHostingConfiguration cells, which do not inherit the environment: without this no path is linkified (build 241).
                     .environment(\.openWorkspacePath, openWorkspacePath)
                 }
+                .id(seatTab)
             }
         }
         .overlay(alignment: .top) {
@@ -241,6 +259,7 @@ private struct ConversationContent: View {
         // The header line: the nav bar is too narrow for the reason, so it sits right under it and may wrap.
         .safeAreaInset(edge: .top, spacing: 0) {
             VStack(spacing: 0) {
+                if let paneBar { paneHeader(paneBar) }
                 if !target.isRoom, let line = bot?.seatLaunch?.line {
                     SeatLaunchLine(text: line, size: BellTheme.listDetailFontSize + 1, lines: 3)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -248,28 +267,21 @@ private struct ConversationContent: View {
                         .background(.regularMaterial)
                     if let bot { SeatAuthenticationButton(seatLaunch: bot.seatLaunch, harness: bot.harness).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.bottom, 6).background(.regularMaterial) }
                 }
+                if !target.isRoom, let line = bot?.limitWait?.line {
+                    SeatLaunchLine(text: line, size: BellTheme.listDetailFontSize + 1, lines: 3, color: BellTheme.warning, identifier: "limit-wait-line")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 16).padding(.vertical, 6)
+                        .background(.regularMaterial)
+                }
                 if case .bot(let id) = target { SeatApprovalsStrip(botId: id, model: store.seatApprovals) }
+                if !clones.isEmpty { cloneTabs }
             }
         }
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
+        .toolbar(paneBar == nil ? .visible : .hidden, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                HStack(spacing: 10) {
-                    AvatarView(name: title, avatar: avatar, color: accent, size: 34, isRoom: target.isRoom)
-                    VStack(alignment: .leading, spacing: 1) {
-                        HStack(spacing: 6) {
-                            Text(title)
-                                .font(.system(size: BellTheme.listNameFontSize + 2, weight: .bold, design: .rounded))
-                                .foregroundStyle(BellTheme.ink)
-                                .lineLimit(1)
-                            if bot?.fastMode == true { BotFastModeBadge() }
-                        }
-                        Text(target.isRoom ? "\(room?.memberIds.count ?? 0)人のルーム" : (bot?.online == true ? "オンライン" : "オフライン"))
-                            .font(.system(size: BellTheme.listDetailFontSize))
-                            .foregroundStyle(BellTheme.muted)
-                    }
-                }
+                titleBadge
             }
             if !hosted {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -278,18 +290,9 @@ private struct ConversationContent: View {
                         .accessibilityIdentifier("conversation-workspace")
                 }
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { Task { await exportConversation() } } label: { Image(systemName: "square.and.arrow.up") }
-                    .accessibilityLabel("会話を書き出す")
-                    .accessibilityIdentifier("conversation-export")
-                    .disabled(exporting)
-            }
+            ToolbarItem(placement: .topBarTrailing) { exportButton }
             #if !targetEnvironment(macCatalyst)
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { showingDetail = true } label: { Image(systemName: "ellipsis.circle") }
-                    .accessibilityLabel("詳細")
-                    .accessibilityIdentifier("conversation-detail")
-            }
+            ToolbarItem(placement: .topBarTrailing) { detailButton }
             #endif
         }
         #if !targetEnvironment(macCatalyst)
@@ -325,8 +328,14 @@ private struct ConversationContent: View {
             visibleFiles = store.draft(for: target).files
             selectedTargets = store.draft(for: target).selectedTargets
             roomMode = store.draft(for: target).roomMode
+            pruneCloneTargets()
             BellNotifications.shared.visibleConversation = target
         }
+        .onChange(of: clones) { _, next in
+            let kept = CloneChat.tab(seatTab, clones: next)
+            if kept != seatTab { select(tab: kept) }
+        }
+        .onChange(of: target.isRoom ? store.bots.compactMap(\.clones) : []) { _, _ in pruneCloneTargets() }
         .onChange(of: selectedTargets) { _, next in store.draft(for: target).selectedTargets = next }
         .onChange(of: roomMode) { _, next in store.draft(for: target).roomMode = next }
         .onDisappear {
@@ -356,6 +365,8 @@ private struct ConversationContent: View {
     }
 
     private func timelineRow(_ message: TimelineMessage, selectedBot: Bot?, botsByID: [String: Bot]) -> some View {
+        // Before anything draws or quotes the row: a clone is named in the app's language.
+        let message = message.namingClones { id in store.bots.first { $0.id == id }?.name }  // botsByID is empty in a 1:1
         let senderBot = (message.author?.id).flatMap { botsByID[$0] }
         // 本席の最後の言葉（bubble: true）は普通の受信の吹き出し。rowのmessageは先頭1行なので全文に差し替える。
         let bubbleText = message.machineEvent.flatMap { $0.isBubble ? message.replacingText($0.text) : nil }
@@ -374,8 +385,8 @@ private struct ConversationContent: View {
                                 fold: event.display == "fold" ? cards.foldState(for: message.id) : nil,
                                 live: isLiveToolGroup(message, event: event, member: target.isRoom ? (event.attached.last ?? message).logOwnerID.flatMap { botsByID[$0] } : selectedBot))
             } else {
-                MessageRow(message: bubbleText ?? thinkingText ?? message, isRoom: target.isRoom, bot: selectedBot,
-                           senderBot: senderBot, api: store.api, thinking: thinkingText != nil,
+                MessageRow(message: bubbleText ?? thinkingText ?? message, isRoom: showsSender, bot: selectedBot,
+                           senderBot: target.isRoom || !showsSender ? senderBot : selectedBot, directLog: !target.isRoom, api: store.api, thinking: thinkingText != nil,
                            onOpenSender: { id in
                                if store.bots.contains(where: { $0.id == id }) {
                                    store.openConversation(.bot(id))
@@ -578,6 +589,62 @@ private struct ConversationContent: View {
         }
     }
 
+    private var titleBadge: some View {
+        HStack(spacing: 10) {
+            AvatarView(name: title, avatar: avatar, color: accent, size: 34, isRoom: target.isRoom)
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(spacing: 6) {
+                    Text(title)
+                        .font(.system(size: BellTheme.listNameFontSize + 2, weight: .bold, design: .rounded))
+                        .foregroundStyle(BellTheme.ink)
+                        .lineLimit(1)
+                    if bot?.fastMode == true { BotFastModeBadge() }
+                }
+                Text(target.isRoom ? "\(room?.memberIds.count ?? 0)人のルーム" : (bot?.online == true ? "オンライン" : "オフライン"))
+                    .font(.system(size: BellTheme.listDetailFontSize))
+                    .foregroundStyle(BellTheme.muted)
+            }
+        }
+    }
+
+    private var exportButton: some View {
+        Button { Task { await exportConversation() } } label: { Image(systemName: "square.and.arrow.up") }
+            .accessibilityLabel("会話を書き出す")
+            .accessibilityIdentifier("conversation-export")
+            .disabled(exporting)
+    }
+
+    #if !targetEnvironment(macCatalyst)
+    private var detailButton: some View {
+        Button { showingDetail = true } label: { Image(systemName: "ellipsis.circle") }
+            .accessibilityLabel("詳細")
+            .accessibilityIdentifier("conversation-detail")
+    }
+    #endif
+
+    private func paneHeader(_ bar: PaneBar) -> some View {
+        HStack(spacing: 14) {
+            if let showSidebar = bar.showSidebar {
+                Button(action: showSidebar) { Image(systemName: "sidebar.left") }
+                    .accessibilityLabel("メンバー一覧")
+                    .accessibilityIdentifier("conversation-sidebar")
+            }
+            titleBadge
+            Spacer(minLength: 0)
+            Button(action: bar.closeWorkspace) { Image(systemName: "macwindow") }
+                .accessibilityLabel("ワークスペース")
+                .accessibilityIdentifier("conversation-workspace")
+            exportButton
+            #if !targetEnvironment(macCatalyst)
+            detailButton
+            #endif
+        }
+        .buttonStyle(.borderless)
+        .font(.title3)
+        .padding(.horizontal, 16).padding(.vertical, 6)
+        .background(.regularMaterial)
+    }
+
     private var composer: some View {
         VStack(spacing: 8) {
             if let room { targetPicker(room) }
@@ -655,7 +722,7 @@ private struct ConversationContent: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(reply.senderName ?? "メンバー")への返信")
                     .font(.system(size: BellTheme.conversationLabelFontSize, weight: .bold))
-                    .foregroundStyle(accent)
+                    .foregroundStyle(senderNameColor(accent))
                 Text(reply.quotedText)
                     .font(BellTheme.messageHelperFont)
                     .foregroundStyle(BellTheme.muted)
@@ -719,6 +786,81 @@ private struct ConversationContent: View {
         .accessibilityIdentifier("attachment-previews")
     }
 
+    private var cloneTabs: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    cloneTab(String(localized: "すべて"), tab: nil)
+                    cloneTab(String(localized: "本体"), tab: "main")
+                    ForEach(clones) { clone in cloneTab(clone.label, tab: clone.cloneId) }
+                }
+            }
+            Text("送信先: \(clones.first { $0.cloneId == seatTab }?.label ?? String(localized: "本体"))")
+                .font(.system(size: BellTheme.listDetailFontSize))
+                .foregroundStyle(BellTheme.muted)
+                .accessibilityIdentifier("clone-send-target")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16).padding(.vertical, 6)
+        .background(.regularMaterial)
+    }
+
+    private func cloneTab(_ title: String, tab: String?) -> some View {
+        Button { select(tab: tab) } label: {
+            Text(verbatim: title)
+                .font(.system(size: BellTheme.conversationLabelFontSize, weight: .semibold))
+                .foregroundStyle(seatTab == tab ? Color.white : BellTheme.violetText)
+                .padding(.horizontal, 12).padding(.vertical, 6)
+                .background(seatTab == tab ? BellTheme.violet : BellTheme.violetLight.opacity(0.75), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        // A send in flight holds the history read, so the tab waits for its answer.
+        .disabled(awaitingSendResponse)
+        .accessibilityAddTraits(seatTab == tab ? .isSelected : [])
+        .accessibilityIdentifier("clone-tab-\(tab ?? "all")")
+    }
+
+    /// The log is read again for the tab; what the old tab's reads bring back is dropped.
+    private func select(tab: String?) {
+        guard tab != seatTab else { return }
+        reader.task?.cancel()
+        reader.task = nil
+        reader.again = false
+        reader.generation += 1
+        olderTask?.cancel()
+        seatTab = tab
+        timeline = ConversationTimelineState()
+        hasMore = false
+        loading = true
+        loadingOlder = false
+        hasUnreadMessages = false
+        replyingTo = nil
+        Task { await load() }
+    }
+
+    private func pruneCloneTargets() {
+        guard target.isRoom, roomMode == .member else { return }
+        let kept = CloneChat.targets(selectedTargets, clones: Dictionary(store.bots.map { ($0.id, $0.clones ?? []) }, uniquingKeysWith: { first, _ in first }))
+        if kept != selectedTargets {
+            selectedTargets = kept
+            if kept.isEmpty { roomMode = .standard }
+        }
+    }
+
+    private func toggleTarget(_ id: String) {
+        if roomMode != .member { selectedTargets = [] }
+        if selectedTargets.contains(id) { selectedTargets.remove(id) } else { selectedTargets.insert(id) }
+        roomMode = selectedTargets.isEmpty ? .standard : .member
+    }
+
+    private func targetButton(_ id: String, _ title: String) -> some View {
+        Button { toggleTarget(id) } label: {
+            Label(title, systemImage: roomMode == .member && selectedTargets.contains(id) ? "checkmark.circle.fill" : "circle")
+        }
+        // Several members are ticked in a row; only a tap outside closes the menu.
+        .menuActionDismissBehavior(.disabled)
+    }
+
     private func targetPicker(_ room: Room) -> some View {
         Menu {
             Button(defaultLabel(room), systemImage: roomMode == .standard ? "checkmark" : "circle") { select(.standard) }
@@ -726,16 +868,10 @@ private struct ConversationContent: View {
             Button("全員", systemImage: roomMode == .all ? "checkmark" : "circle") { select(.all) }
             Divider()
             ForEach(room.memberIds, id: \.self) { id in
-                Button {
-                    if roomMode != .member { selectedTargets = [] }
-                    if selectedTargets.contains(id) { selectedTargets.remove(id) } else { selectedTargets.insert(id) }
-                    roomMode = selectedTargets.isEmpty ? .standard : .member
-                } label: {
-                    Label(store.bots.first(where: { $0.id == id })?.displayName ?? id,
-                          systemImage: roomMode == .member && selectedTargets.contains(id) ? "checkmark.circle.fill" : "circle")
+                targetButton(id, memberName(id))
+                ForEach(store.bots.first { $0.id == id }?.clones ?? []) { clone in
+                    targetButton(CloneChat.address(id, clone.cloneId), memberName(CloneChat.address(id, clone.cloneId)))
                 }
-                // Several members are ticked in a row; only a tap outside closes the menu.
-                .menuActionDismissBehavior(.disabled)
             }
         } label: {
             HStack(spacing: 6) {
@@ -759,7 +895,12 @@ private struct ConversationContent: View {
     }
 
     private func memberName(_ id: String?) -> String {
-        id.flatMap { id in store.bots.first { $0.id == id }?.displayName ?? id } ?? ""
+        guard let id else { return "" }
+        let botId = CloneChat.botId(of: id)
+        let bot = store.bots.first { $0.id == botId }
+        let name = bot?.displayName ?? botId
+        guard let clone = bot?.clones?.first(where: { CloneChat.address(botId, $0.cloneId) == id }) else { return name }
+        return String(localized: "\(name)（\(clone.label)）")
     }
 
     private func defaultLabel(_ room: Room) -> String {
@@ -865,7 +1006,7 @@ private struct ConversationContent: View {
         // サインアウトや接続先の変更の後に届いた応答は、成功も失敗も反映しない。
         let generation = store.conversationGeneration
         let stale = { store.conversationGeneration != generation }
-        let cached = store.conversationPages[target]
+        let cached = seatTab == nil ? store.conversationPages[target] : nil
         if let cached {
             timeline.replaceReceived(cached.items)
             hasMore = cached.hasMore
@@ -873,7 +1014,7 @@ private struct ConversationContent: View {
         do {
             // 処理待ち一覧の応答を待たず、本文を届いた時点で出す。
             async let waiting: QueueResponse = store.api.get(target.path + "/queue", timeout: ConversationHistoryPage.readTimeout)
-            let result: ListResponse<TimelineMessage> = try await store.api.get(target.path + "/messages?limit=\(ConversationHistoryPage.firstPage)", timeout: ConversationHistoryPage.readTimeout)
+            let result: ListResponse<TimelineMessage> = try await store.api.get(historyPath("limit=\(ConversationHistoryPage.firstPage)"), timeout: ConversationHistoryPage.readTimeout)
             try Task.checkCancellation()
             guard !stale(), !awaitingSendResponse else { loading = false; return }
             // 控えを出している時は、届いた頁で差し替えず、重なる所から後ろだけを足す（持っている行を消さない。古い側の残りは控えのまま）。
@@ -919,7 +1060,7 @@ private struct ConversationContent: View {
     /// 開き直した時にすぐ出す控え。いま持っている最新の側を入れる。
     /// 最初に読んだ時の頁のままにすると、開き直すたびに過去だけが出て、頁が届いてから最新へ差し替わる（a471-iphone-flash-jump-177）。
     private func rememberPage() {
-        guard let generation = loadedGeneration else { return }
+        guard let generation = loadedGeneration, seatTab == nil else { return }
         let held = timeline.receivedMessages
         guard !held.isEmpty else { return }
         let kept = Array(held.suffix(ConversationHistoryPage.firstPage))
@@ -933,7 +1074,7 @@ private struct ConversationContent: View {
         defer { loadingOlder = false }
         do {
             // before_at（持っている最古の行のat）で、本体は頁に入り得るカードだけを子へ渡せる（machine-stream.md「History pages of a long stream」）。
-            let path = target.path + "/messages?limit=\(ConversationHistoryPage.pageSize)&before=\(ConversationHistoryPage.query(oldest.id))&before_at=\(ConversationHistoryPage.query(oldest.at))"
+            let path = historyPath("limit=\(ConversationHistoryPage.pageSize)&before=\(ConversationHistoryPage.query(oldest.id))&before_at=\(ConversationHistoryPage.query(oldest.at))")
             let result: ListResponse<TimelineMessage> = try await store.api.get(path, timeout: ConversationHistoryPage.readTimeout)
             try Task.checkCancellation()
             hasMore = result.hasMore
@@ -952,17 +1093,23 @@ private struct ConversationContent: View {
         guard !loading, appIsActive, !awaitingSendResponse else { return }
         do {
             async let waiting: QueueResponse = store.api.get(target.path + "/queue", timeout: ConversationHistoryPage.readTimeout)
-            let latestPath = target.path + "/messages?limit=\(timeline.receivedMessages.isEmpty ? ConversationHistoryPage.firstPage : ConversationHistoryPage.refreshPage)"
+            let latestPath = historyPath("limit=\(timeline.receivedMessages.isEmpty ? ConversationHistoryPage.firstPage : ConversationHistoryPage.refreshPage)")
             if let lastId = timeline.receivedMessages.last?.id {
                 let encodedId = lastId.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? lastId
                 async let latest: ListResponse<TimelineMessage> = store.api.get(latestPath, timeout: ConversationHistoryPage.readTimeout)
-                async let after: ListResponse<TimelineMessage> = store.api.get(target.path + "/messages?after=\(encodedId)", timeout: ConversationHistoryPage.readTimeout)
+                async let after: ListResponse<TimelineMessage> = store.api.get(historyPath("after=\(encodedId)"), timeout: ConversationHistoryPage.readTimeout)
                 let (page, additions, queued) = try await (latest, after, waiting)
                 try Task.checkCancellation()
                 guard !awaitingSendResponse else { return }
                 let newMessageCount = timeline.mergeRefresh(latest: page.items, after: additions.items)
                 if queue != queued.items { queue = queued.items }
                 if newMessageCount > 0 && !isAtBottom { hasUnreadMessages = true }
+                await rereadUnfinishedRows(base: Set((page.items + additions.items).map(\.id)), timeline: { timeline },
+                                           upsert: { timeline.upsert($0, before: $1) }) { successor in
+                    let path = historyPath("limit=\(ConversationHistoryPage.refreshPage)&before=\(ConversationHistoryPage.query(successor.id))&before_at=\(ConversationHistoryPage.query(successor.at))")
+                    let older: ListResponse<TimelineMessage> = try await store.api.get(path, timeout: ConversationHistoryPage.readTimeout)
+                    return older.items
+                }
             } else {
                 let page: ListResponse<TimelineMessage> = try await store.api.get(latestPath, timeout: ConversationHistoryPage.readTimeout)
                 let queued = try await waiting
@@ -1006,6 +1153,7 @@ private struct ConversationContent: View {
         let sent = attachments
         let sentFiles = files
         let route = target.isRoom ? RoomSendMode.request(roomMode, targets: selectedTargets) : (mode: nil, targets: nil)
+        let cloneId = CloneChat.sendCloneId(seatTab, clones: clones)
         let pendingID = "local-pending-\(UUID().uuidString)"
         let reply = replyingTo
         draft = ""
@@ -1039,6 +1187,7 @@ private struct ConversationContent: View {
             targets: route.targets,
             mode: route.mode,
             replyTo: reply?.id,
+            cloneId: cloneId,
             replyQuote: reply?.selection.map(ReplyQuoteBody.init)
         )
         do {
@@ -1357,11 +1506,40 @@ struct RoomLead: Equatable {
     }
 }
 
+extension TimelineMessage {
+    /// The row's split of a room member's body into the line beside the avatar and the rest; nil when the row shows it whole.
+    func roomLead(isRoom: Bool, thinking: Bool = false) -> RoomLead? {
+        guard isRoom, !isOutgoing, !isPeer, !thinking, displayedImageURLs.isEmpty,
+              replyTo == nil, (files ?? []).isEmpty, image != true,
+              origin.map({ !($0.isForward || $0.isShare) }) ?? true,
+              let text = message else { return nil }
+        return RoomLead(text)
+    }
+
+    /// The strings the row hands to `MessageText`; the list prewarms exactly these (conversation.md「本文と一覧への反映」).
+    func bodySources(isRoom: Bool) -> [String] {
+        var row = self
+        if let event = machineEvent {
+            guard event.isBubble else { return [] }
+            row = replacingText(event.text)
+        }
+        guard !row.isPeer, let text = row.message, !text.isEmpty else { return [] }
+        if let origin = row.origin, origin.isForward || origin.isShare {
+            let parts = origin.split(text)
+            return [parts.comment, parts.content].filter { !$0.isEmpty }
+        }
+        guard let lead = row.roomLead(isRoom: isRoom) else { return [text] }
+        return [lead.first, lead.rest].filter { !$0.isEmpty }
+    }
+}
+
 private struct MessageRow: View, Equatable {
     let message: TimelineMessage
     let isRoom: Bool
     let bot: Bot?
     let senderBot: Bot?
+    /// A 1:1 log: main's header is the Bot's name alone.
+    let directLog: Bool
     let api: BellAPI
     /// 思考の吹き出し。本文は薄い斜体で、操作はコピーだけ。
     let thinking: Bool
@@ -1383,18 +1561,14 @@ private struct MessageRow: View, Equatable {
     /// ルームのメンバー発言: 左上に44ptのアバター、横に名前（上）と本文の1行目（下端そろえ）。
     /// 1行目を横に置けるのは、引用・画像・ファイル・転送・思考が無い通常の本文だけ（置けなければ名前だけ）。
     private var roomLead: RoomLead? {
-        guard isRoomMemberCard, !thinking, !hasImageStack, message.displayedImageURLs.isEmpty,
-              message.replyTo == nil, (message.files ?? []).isEmpty, message.image != true,
-              message.origin.map({ !($0.isForward || $0.isShare) }) ?? true,
-              let text = message.message else { return nil }
-        return RoomLead(text)
+        message.roomLead(isRoom: isRoom, thinking: thinking)
     }
 
     @ViewBuilder private func senderHeader(_ name: String, color: Color, lead: RoomLead? = nil) -> some View {
         if isRoomMemberCard {
             HStack(alignment: .top, spacing: 8) {
                 let avatar = AvatarView(name: name, avatar: senderBot?.avatar ?? "",
-                                        color: BellTheme.accent(senderBot?.color ?? "violet"), size: 44)
+                                        color: AvatarTone.accent(for: senderBot), size: 44)
                 if let senderBot {
                     Button { onOpenSender(senderBot.id) } label: { avatar }
                         .buttonStyle(.plain)
@@ -1404,7 +1578,8 @@ private struct MessageRow: View, Equatable {
                     avatar
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(name).font(.system(size: 16.5, weight: .bold)).foregroundStyle(color)
+                    Text(name).font(.system(size: 16.5, weight: .bold)).foregroundStyle(senderNameColor(color))
+                        .lineLimit(1).truncationMode(.tail)
                     if let lead, !lead.first.isEmpty {
                         Spacer(minLength: 0)
                         MessageText(source: lead.first, accessibilityIdentifier: "message-text-\(message.id)",
@@ -1415,16 +1590,18 @@ private struct MessageRow: View, Equatable {
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
         } else {
-            Text(name).font(.system(size: BellTheme.conversationLabelFontSize, weight: .bold)).foregroundStyle(color)
+            Text(name).font(.system(size: BellTheme.conversationLabelFontSize, weight: .bold)).foregroundStyle(senderNameColor(color))
+                .lineLimit(1).truncationMode(.tail)
         }
     }
 
     static func == (lhs: MessageRow, rhs: MessageRow) -> Bool {
-        lhs.message == rhs.message && lhs.isRoom == rhs.isRoom
+        lhs.message == rhs.message && lhs.isRoom == rhs.isRoom && lhs.directLog == rhs.directLog
             && lhs.bot?.id == rhs.bot?.id && lhs.bot?.color == rhs.bot?.color
             && lhs.bot?.avatar == rhs.bot?.avatar
             && lhs.senderBot?.id == rhs.senderBot?.id && lhs.senderBot?.color == rhs.senderBot?.color
             && lhs.senderBot?.avatar == rhs.senderBot?.avatar
+            && lhs.senderBot?.roomSenderName == rhs.senderBot?.roomSenderName
             && lhs.api === rhs.api && lhs.thinking == rhs.thinking
             && (lhs.onReply == nil) == (rhs.onReply == nil) && (lhs.onForward == nil) == (rhs.onForward == nil)
             && lhs.highlight == rhs.highlight
@@ -1432,7 +1609,11 @@ private struct MessageRow: View, Equatable {
 
     private var senderName: String? {
         if message.isPeer { return message.peerName }
-        if isRoom && !message.isOutgoing { return message.author?.title }
+        if isRoom && !message.isOutgoing {
+            // Built by `namingClones`; a member missing from the list keeps the server's name.
+            if message.isCloneSpeech, let name = message.sender?.name { return name }
+            return (directLog ? senderBot?.name : senderBot?.roomSenderName) ?? message.author?.title
+        }
         return nil
     }
     private var bubbleAccent: Color { AvatarTone.accent(for: isRoom ? senderBot : bot) }
@@ -1530,6 +1711,11 @@ private struct MessageRow: View, Equatable {
                     }
                     HStack(spacing: 6) {
                         if message.isFork { ForkSeatBadge() }
+                        if let clone = message.cloneRecipient {
+                            Text(verbatim: "→ \(clone)")
+                                .font(.system(size: BellTheme.listDetailFontSize, weight: .semibold))
+                                .foregroundStyle(BellTheme.violetText)
+                        }
                         Text([BellDate.short(message.at), statusLabel].filter { !$0.isEmpty }.joined(separator: " · "))
                             .font(.system(size: BellTheme.listDetailFontSize))
                             .foregroundStyle(message.status == "failed" && !message.completionUnknown ? BellTheme.danger : BellTheme.muted)
@@ -1588,6 +1774,11 @@ private struct MessageRow: View, Equatable {
 }
 
 /// 吹き出しの中の引用。元が読めない時は固定の一行で、押せない。
+/// Accent-coloured names stay 4.5:1 on the 18% accent bubble; violetLight is the darkest paper behind it.
+private func senderNameColor(_ color: Color) -> Color {
+    color == BellTheme.muted ? color : LatticePalette.readable(color, over: BellTheme.violetLight, fill: 0.18)
+}
+
 private struct ReplyQuote: View {
     let reply: ReplyReference
     let accent: Color
@@ -1601,7 +1792,7 @@ private struct ReplyQuote: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(reply.senderID == "user" ? String(localized: "あなた") : (reply.senderName ?? String(localized: "メンバー")))
                             .font(.system(size: BellTheme.conversationLabelFontSize, weight: .bold))
-                            .foregroundStyle(accent)
+                            .foregroundStyle(senderNameColor(accent))
                         Text(reply.quotedText)
                             .font(BellTheme.messageHelperFont)
                             .foregroundStyle(BellTheme.muted)

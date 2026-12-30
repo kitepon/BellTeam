@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Reviseu el format del canvi de configuració.",
   "backgroundAgent.harnessInvalid": "Trieu un harness disponible.",
   "backgroundAgent.modelInvalid": "Trieu un model disponible per a aquest harness.",
+  "backgroundAgent.modelUnavailable": "El pla del vostre compte no inclou aquest model. Es manté la selecció anterior.",
+  "backgroundAgent.modelRefused": "El pla del vostre compte no inclou el model desat, de manera que no s’escriuen resums. Trieu un altre model.",
   "backgroundAgent.effortInvalid": "Trieu un esforç disponible per a aquest model.",
   "backgroundAgent.revisionConflict": "La configuració ha canviat. Torneu-la a carregar i comproveu-la.",
   "backgroundAgent.modelsUnavailable": "No es pot comprovar la llista de models. No s'ha desat res.",
@@ -122,5 +124,12 @@
   "onboarding.guide.speechStyle": "Parla amb to proper en la llengua de la persona usuària i explica els tecnicismes. No acumula preguntes; demana només el que cal cada vegada.",
   "onboarding.guide.role": "Conversar amb la persona usuària per crear i provar el primer equip d'IA i, si ho vol, configurar funcions addicionals.",
   "models.checking": "S’està comprovant…",
-  "models.listFailed": "No s’ha pogut obtenir la llista de models de {name}."
+  "models.listFailed": "No s’ha pogut obtenir la llista de models de {name}.",
+  "question.answered": "Aquesta és la resposta a la teva pregunta d'opcions \"{question}\".\n\n{answer}",
+  "secret.completion.own": "Sobre l'entrada secreta \"{label}\" ({id}) que vas demanar: {result}",
+  "secret.completion.room": "Sobre l'entrada secreta \"{label}\" ({id}) demanada a la sala {roomId}: {result}",
+  "secret.completion.savedFile": "S'ha registrat. Desat a: {path}\nFes que el programa que ho necessita llegeixi aquest fitxer i ho passi a l'entrada estàndard o a una API d'autenticació. {care}",
+  "secret.completion.direct": "S'ha registrat. Passa-ho directament al programa que ho necessita mitjançant el canal de resolució de secrets aprovat. {care}",
+  "secret.completion.care": "Si el servidor i el seient fan servir usuaris diferents, passa-ho directament al programa per una via d'administració aprovada. No mostris el valor ni l'escriguis a la conversa, a la sortida d'eines, als registres o a Git.",
+  "secret.completion.cancelled": "L'entrada s'ha cancel·lat."
 }

@@ -5,6 +5,7 @@
   "scope": "bootstrap、席側短命処理、CLI登録、状態移行、backup/restore、設置と更新実行。OSはエマ、公開はセンチ、本番実行はトロニー。全module共通の交換runner/controller・世代/close-drain/排他と実子終端を担当、親ledger/業務内部は担当外",
   "external": false,
   "provides": [
+    "throughline-runner",
     "lifecycle",
     "seat-process",
     "project-files",
@@ -13,7 +14,8 @@
     "update",
     "module-runner",
     "process-wait-host",
-    "mcp-inventory"
+    "mcp-inventory",
+    "kitetab-launcher"
   ],
   "uses": [
     {
@@ -79,6 +81,18 @@
     {
       "module": "members",
       "port": "process-waits"
+    },
+    {
+      "module": "kitetab",
+      "port": "relay CLI"
+    },
+    {
+      "module": "browser",
+      "port": "browser-cdp"
+    },
+    {
+      "module": "integration",
+      "port": "seat-name"
     }
   ],
   "source": [
@@ -99,6 +113,10 @@
     "src/mcp-inventory.mjs",
     "src/http-mcp-servers-api.mjs",
     "config/harness-products.json",
+    "src/kitetab-launcher.mjs",
+    "config/kitetab-harness-entries.json",
+    "test/kitetab-launcher.test.mjs",
+    "docs/architecture/isabel-commercial-integration.md",
     "src/run-seat-aiterm-launch.mjs",
     "src/rtk-hooks.mjs",
     "src/aiterm-hooks.mjs",
@@ -110,6 +128,8 @@
     "src/server-state-writers.mjs",
     "distribution/server/install.sh",
     "distribution/server/compose.run-host.yaml",
+    "distribution/server/compose.vendor-host.yaml",
+    "scripts/auth-mediation/vendor-host-start.sh",
     "scripts/archive-live-volume.py",
     "scripts/save-deploy-restore-point.py",
     "src/install-config.mjs",
@@ -128,6 +148,20 @@
     "src/lifecycle.mjs",
     "src/runtime-home.mjs",
     "src/bot-environment.mjs",
+    "src/retention/policy.mjs",
+    "src/retention/lattice.mjs",
+    "src/retention/run.mjs",
+    "src/retention/projects.mjs",
+    "src/retention/projects-seat.mjs",
+    "src/retention/transcripts.mjs",
+    "src/retention/transcripts-seat.mjs",
+    "src/retention/audit.mjs",
+    "src/retention/work-folders.mjs",
+    "src/retention/work-folders-seat.mjs",
+    "src/retention/nas.mjs",
+    "src/retention/rclone.mjs",
+    "src/retention/drive.mjs",
+    "src/http-retention-api.mjs",
     "src/run-seat-command.mjs",
     "src/run-seat-setup.mjs",
     "src/seat-stream.mjs",
@@ -215,6 +249,8 @@
     "src/module-ready-probe.mjs",
     "scripts/runtime_update.py",
     "src/runtime-selection.mjs",
+    "src/throughline-runner.mjs",
+    "test/throughline-runner.test.mjs",
     "src/aiterm-generation-client.mjs",
     "scripts/verify-runtime.py",
     "scripts/runtime-exec.mjs",
@@ -302,6 +338,7 @@
     "test/harness-entries.test.mjs",
     "test/personal-mcp-store.test.mjs",
     "test/mcp-inventory.test.mjs",
+    "test/mcp-cli-registration.test.mjs",
     "test/http-mcp-servers-api.test.mjs",
     "test/commercial-purity.test.mjs",
     "test/seat-runtime-personal-mcps.test.mjs",
@@ -341,6 +378,7 @@
     "test/module-start-state-folder.test.mjs",
     "test/module-start.test.mjs",
     "test/module-streams-close.test.mjs",
+    "test/module-streams-http-status.test.mjs",
     "test/module-streams-open-order.test.mjs",
     "test/module-termination-observation.test.mjs",
     "test/module-update-compose.test.mjs",
@@ -366,6 +404,15 @@
     "test/runtime-catalog-supply.test.py",
     "test/runtime-exec.test.mjs",
     "test/runtime-home.test.mjs",
+    "test/retention.test.mjs",
+    "test/retention-blocked-notice.test.mjs",
+    "test/retention-lattice.test.mjs",
+    "test/retention-projects.test.mjs",
+    "test/retention-transcripts.test.mjs",
+    "test/retention-audit.test.mjs",
+    "test/retention-work-folders.test.mjs",
+    "test/retention-nas.test.mjs",
+    "test/retention-drive.test.mjs",
     "test/runtime-selection.test.mjs",
     "test/runtime-update.test.py",
     "test/seat-command.py",
@@ -400,6 +447,7 @@
     "test/usage-process.test.mjs",
     "test/web-gateway-install-plan.test.mjs",
     "test/web-gateway-release.test.mjs",
-    "test/run-host-compose.test.mjs"
+    "test/run-host-compose.test.mjs",
+    "test/vendor-host-unit.test.mjs"
   ]
 }

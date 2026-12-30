@@ -353,7 +353,8 @@ struct HarnessAuthenticationView: View {
                 if polling && !Task.isCancelled { await perform(method: "GET") { try await flow.poll() } }
             }
         }
-        .onChange(of: flow.auth) { _, _ in input = "" }
+        // Keyed on the guidance, not the whole snapshot: a live screen changes every second and would erase the typed code.
+        .onChange(of: flow.auth?.authUi) { _, _ in input = "" }
         .onDisappear {
             input = ""
             // A remote login left open would keep the terminal's official-login session; the server frees it on cancel.
@@ -381,7 +382,7 @@ struct HarnessAuthenticationView: View {
             startButton(String(localized: "認証し直す"), blocked: blocked)
             refreshButton
             errorLine
-        case .waitingSite, .waitingCode, .sendingCode, .inTerminal:
+        case .waitingSite, .waitingCode, .sendingCode, .inTerminal, .confirming:
             if let auth = flow.auth {
                 AuthenticationInstructions(auth: auth, code: $input, busy: flow.busy || blocked,
                                            showsServerText: false, sending: flow.sendingCode, onRespond: { response, ui in
@@ -390,10 +391,6 @@ struct HarnessAuthenticationView: View {
                     Task { await perform { try await flow.sendTerminal(text: text, submit: submit, key: key) } }
                 })
             }
-            errorLine
-            if blocked { refreshButton }
-            cancelButton(blocked: blocked)
-        case .confirming:
             errorLine
             if blocked { refreshButton }
             cancelButton(blocked: blocked)

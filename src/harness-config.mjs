@@ -5,13 +5,14 @@ import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { runtimeEnvironment, runtimeHome } from './runtime-home.mjs'
-import { purgeBotsClaudeAutoMemory } from './bot-environment.mjs'
+import { purgeBotsClaudeAutoMemory, pruneHomeCaches } from './bot-environment.mjs'
 import { defaultCallBridgeMcpUrl } from './distribution-profile.mjs'
 import { BELLTEAM_MCP_PATH, CALL_BRIDGE_MCP_PATH, SEAT_HEADER, SEAT_VARIABLE, LAUNCH_HEADER, LAUNCH_VARIABLE } from './seat-mcp.mjs'
 import { configureHarnessEntries, safeMessage } from './harness-entries.mjs'
 import { aitermEntryVars, aitermRegistration, aitermRelay, configureAitermHooks } from './aiterm-hooks.mjs'
 import { configureCursorInstructions } from './cursor-instructions.mjs'
 import { writeAtomic } from './json-file.mjs'
+import { throughlineBinary } from './throughline-runner.mjs'
 import { fixedResumeBase } from './resume-policy.mjs'
 import { isNativeRegistration } from './aiterm-native.mjs'
 
@@ -22,7 +23,7 @@ export async function configureHarnesses(bots, home = runtimeHome(), { run = exe
   const registration = await aiterm().catch(() => null)
   await writeHarnessConfig(bots, home, { callBridge, aiterm: async () => registration, relay, report })
   // bd14 step 3 (Throughline >= 0.21.0): install places only Throughline's own files (commands, codex skill); its hooks come from its E1 below.
-  await run('throughline', ['install', '--own-files'], { env: runtimeEnvironment(process.env, home) })
+  await run(await throughlineBinary(), ['install', '--own-files'], { env: runtimeEnvironment(process.env, home) })
   // Cursor CLIは ~/.cursor/AGENTS.md を読まないので、起動時指示はsessionStartのhookで渡す。
   try {
     await cursorInstructions(home)
@@ -67,7 +68,7 @@ export async function configureHarnesses(bots, home = runtimeHome(), { run = exe
 const AITERM_SEAT_ENV_VARS = [
   'BELLTEAM_HOME', 'BELLTEAM_PROJECT', 'CODEX_HOME', 'GROK_HOME',
   'GH_CONFIG_DIR', 'GIT_CONFIG_GLOBAL', 'GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL', 'XDG_CONFIG_HOME', 'XDG_STATE_HOME',
-  'npm_config_cache', 'npm_config_prefix', 'PIP_CACHE_DIR', 'THROUGHLINE_HOME', 'DISABLE_AUTOUPDATER', 'CLAUDE_CODE_DISABLE_AUTO_MEMORY',
+  'npm_config_cache', 'npm_config_prefix', 'PIP_CACHE_DIR', 'SQLITE_TMPDIR', 'THROUGHLINE_HOME', 'DISABLE_AUTOUPDATER', 'CLAUDE_CODE_DISABLE_AUTO_MEMORY', 'CLAUDE_CODE_BASH_EDIT_DIFF',
 ]
 // 本体の環境にある時だけ席へ受け継がれる変数。
 const AITERM_INHERITED_ENV_VARS = ['BELLTEAM_ROOT', 'PLAYWRIGHT_BROWSERS_PATH', 'RTK_TELEMETRY_DISABLED', 'RTK_SUPPRESS_HOOK_WARNING', 'LC_CTYPE']
@@ -143,8 +144,14 @@ export async function writeHarnessConfig(bots, home = runtimeHome(), { callBridg
     writeAntigravityMcp(join(home, '.gemini/config/mcp_config.json'), aitermFor('antigravity'))
       .catch(error => report(`BellTeam Antigravity: MCP登録を適用できませんでした（${safeMessage(error)}）`)),
     purgeBotsClaudeAutoMemory([...bots.values()].map(bot => bot.project), { home }).catch(() => {}),
+    withDeadline(pruneHomeCaches(home), 60_000).catch(error => report(`BellTeam cache: 古いキャッシュを消せませんでした（${safeMessage(error)}）`)),
   ])
 }
+
+const withDeadline = (work, ms) => new Promise((resolve, reject) => {
+  const timer = setTimeout(() => reject(new Error('DEADLINE')), ms)
+  work.then(resolve, reject).finally(() => clearTimeout(timer))
+})
 
 // 親配送を引き取る判定（aiterm-delivery-wake）がある親の種類。Grokの親には親配送が無い。
 const AITERM_WAKE_PARENTS = ['codex', 'claude', 'cursor']

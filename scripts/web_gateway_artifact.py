@@ -49,6 +49,7 @@ src/delivery-tracking.mjs
 src/execution-bridge.mjs
 src/execution-error.mjs
 src/json-file.mjs
+src/loop-stall-log.mjs
 src/machine-stream-file.mjs
 src/member-identity.mjs
 src/message-assets.mjs
@@ -78,6 +79,7 @@ src/seat-process.mjs
 src/self-turns.mjs
 src/server-address.mjs
 src/session-interruption.mjs
+src/throughline-runner.mjs
 src/timeline-index.mjs
 src/turn-reports.mjs
 src/usage/fcm-schema.mjs
@@ -112,6 +114,7 @@ BUSINESS_FILES = {
         'package.json',
         'services/subscriptions/endpoints.json',
         'services/subscriptions/product.json',
+        'src/antigravity-model-id.mjs',
         'src/auth-ui.mjs',
         'src/card-timelines.mjs',
         'src/distribution-profile.mjs',
@@ -234,6 +237,8 @@ BUSINESS_FILES = {
         'src/lattice/blockers.mjs',
         'src/lattice/cli.mjs',
         'src/lattice/code-chart.mjs',
+        'src/conversation/send-gate.mjs',
+        'src/lattice/add-gate.mjs',
         'src/lattice/core.mjs',
         'src/lattice/notices.mjs',
         'src/lattice/nudge.mjs',
@@ -279,6 +284,10 @@ BUSINESS_FILES = {
         'src/auth-mediation-ipc.mjs',
         'src/auth-mediation-protocol.mjs',
         'src/auth-mediation-runhost.mjs',
+        'src/auth-mediation/vendor-contract.mjs',
+        'src/auth-mediation/vendor-client.mjs',
+        'src/auth-mediation/vendor.mjs',
+        'src/auth-mediation/audit-log.mjs',
         'src/auth-mediation/browser-login.mjs',
         'src/auth-mediation/core.mjs',
         'src/auth-mediation/direct-entry.mjs',
@@ -293,7 +302,6 @@ BUSINESS_FILES = {
         'src/auth-mediation/keyuse.mjs',
         'src/auth-mediation/mail.mjs',
         'src/auth-mediation/policy.mjs',
-        'src/auth-mediation/queue-store.mjs',
         'src/auth-mediation/redact.mjs',
         'src/auth-mediation/runhost-client.mjs',
         'src/auth-mediation/service.mjs',
@@ -301,6 +309,22 @@ BUSINESS_FILES = {
         'src/module-ipc.mjs',
         'src/module-locks.mjs',
         'src/module-streams.mjs',
+    )},
+    # src/seat-clones/workspace-cli.mjs (run as the seat uid) is body-side and stays out.
+    'seat-clones': {'payload/' + name for name in (
+        'package-lock.json',
+        'package.json',
+        'src/json-file.mjs',
+        'src/module-ipc.mjs',
+        'src/module-locks.mjs',
+        'src/module-streams.mjs',
+        'src/seat-clones-dispatcher.mjs',
+        'src/seat-clones-entry.mjs',
+        'src/seat-clones-ipc.mjs',
+        'src/seat-clones-protocol.mjs',
+        'src/seat-clones/child-ports.mjs',
+        'src/seat-clones/manager.mjs',
+        'src/seat-clones/workspace.mjs',
     )},
 }
 
@@ -311,6 +335,7 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/agent-launch-error.mjs',
     'src/aiterm-client.mjs',
     'src/aiterm-hooks.mjs',
+    'src/antigravity-model-id.mjs',
     'src/aiterm-native.mjs',
     'src/aiterm-transport.mjs',
     'src/aiterm-wait-process.mjs',
@@ -322,6 +347,7 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/install-config.mjs',
     'src/bot-session-state.mjs',
     'src/capacity-continuation.mjs',
+    'src/clone-seats.mjs',
     'src/claude-limit-text.mjs',
     'src/configuration-intents.mjs',
     'src/configuration-lock.mjs',
@@ -418,6 +444,7 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/session-interruption.mjs',
     'src/stop-failure-report.mjs',
     'src/throughline-context.mjs',
+    'src/throughline-runner.mjs',
     'src/user-rules.mjs',
 )}
 
@@ -428,6 +455,7 @@ BUSINESS_STATE = {
     'lattice': dict(state='none'),
     'approval-box-extension': dict(state='none'),
     'auth-mediation': dict(state='policy-v2'),
+    'seat-clones': dict(state='seat-clones-v1'),
 }
 
 def state_form(value):
@@ -453,7 +481,7 @@ def validate_memory_state(value):
 
 
 def contract(component):
-    require(component in ('web-gateway', 'notifications', 'members', 'memory', 'usage', 'diagnostics', 'execution', 'conversation', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation'), 'MODULE_COMPONENT_INVALID')
+    require(component in ('web-gateway', 'notifications', 'members', 'memory', 'usage', 'diagnostics', 'execution', 'conversation', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones'), 'MODULE_COMPONENT_INVALID')
     entry = 'payload/src/execution-dispatcher.mjs' if component == 'execution' else 'payload/src/run-memory-runtime.mjs' if component == 'memory' else ENTRY if component == 'web-gateway' else f'payload/src/{component}-entry.mjs'
     runtime = dict(os='linux', nodeMajor=26, parentProtocol=1)
     # Install accepts the module's own signed file list; only the public entry contract is fixed here.

@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Provjerite format promjene postavki.",
   "backgroundAgent.harnessInvalid": "Odaberite dostupan harness.",
   "backgroundAgent.modelInvalid": "Odaberite model dostupan za ovaj harness.",
+  "backgroundAgent.modelUnavailable": "Plan vašeg računa ne uključuje ovaj model. Zadržan je prethodni odabir.",
+  "backgroundAgent.modelRefused": "Plan vašeg računa ne uključuje spremljeni model pa se sažeci ne pišu. Odaberite drugi model.",
   "backgroundAgent.effortInvalid": "Odaberite effort dostupan za ovaj model.",
   "backgroundAgent.revisionConflict": "Postavke su promijenjene. Ponovno ih učitajte i provjerite.",
   "backgroundAgent.modelsUnavailable": "Popis modela nije moguće provjeriti. Ništa nije spremljeno.",
@@ -122,5 +124,12 @@
   "onboarding.guide.speechStyle": "Govori prijateljski na jeziku korisnika i objašnjava stručne izraze. Ne gomila pitanja, nego pita samo potrebno, jedno po jedno.",
   "onboarding.guide.role": "U razgovoru s korisnikom stvoriti i isprobati prvi AI tim te po želji postaviti dodatne značajke.",
   "models.checking": "Provjera…",
-  "models.listFailed": "Nije moguće dohvatiti popis modela za {name}."
+  "models.listFailed": "Nije moguće dohvatiti popis modela za {name}.",
+  "question.answered": "Ovo je odgovor na vaše pitanje s izborom „{question}“.\n\n{answer}",
+  "secret.completion.own": "O tajnom unosu „{label}“ ({id}) koji ste zatražili: {result}",
+  "secret.completion.room": "O tajnom unosu „{label}“ ({id}) zatraženom u sobi {roomId}: {result}",
+  "secret.completion.savedFile": "Registrirano je. Spremljeno u: {path}\nNeka program kojem treba pročita ovu datoteku i proslijedi je na standardni ulaz ili autentifikacijski API. {care}",
+  "secret.completion.direct": "Registrirano je. Proslijedite vrijednost izravno programu putem odobrenog dohvata tajni. {care}",
+  "secret.completion.care": "Ako poslužitelj i mjesto rade pod različitim korisnicima, proslijedite je programu izravno odobrenim administrativnim putem. Ne prikazujte vrijednost i ne zapisujte je u razgovor, izlaz alata, zapisnike ni Git.",
+  "secret.completion.cancelled": "Unos je otkazan."
 }

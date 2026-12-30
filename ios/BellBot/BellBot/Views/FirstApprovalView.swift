@@ -90,9 +90,17 @@ struct FirstApprovalView: View {
                     }
                     .font(.footnote).foregroundStyle(BellTheme.muted).accessibilityIdentifier("first-screen-footnote")
                     status
+                    // Secondary, below the two choices and their footnote (login-billing 1.76 11.12, Mint 2026-12-27).
+                    VStack(spacing: 6) {
+                        Button { account.setRemovedByParent(false); store.continuesWithoutSubscription = true } label: {
+                            Text("まずは無料でサーバー接続・初期設定に進む").multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered).accessibilityIdentifier("first-screen-free-start")
+                        Text("サーバー導入ガイド・案内役との初期設定・閲覧・書き出しは無料です")
+                            .font(.footnote).foregroundStyle(BellTheme.muted).multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity).padding(.top, 10)
                     legalLinks
-                    Button("購読せずに始める（無料：初期設定中の案内役との会話・閲覧・書き出し）") { account.setRemovedByParent(false); store.continuesWithoutSubscription = true }
-                        .font(.footnote).multilineTextAlignment(.leading).accessibilityIdentifier("first-screen-free-start")
                     if account.hasSignIn { AccountExitButtons(account: account).controlSize(.small) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).padding(20).bellCard()

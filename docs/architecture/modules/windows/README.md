@@ -10,4 +10,6 @@
 
 起動の画面（最初の画面・接続先・コード入力・ログイン）は、BellTeamのアイコン1つを中央に置き、ボタンの外側に灰色の板を敷かず、入力欄の見本文字も含めて文字は白地で4.5:1以上、案内文はOS名を決め打ちしない（`ServerSetupView`）。画面の証拠は実機の実バイナリで撮り、画像はrepoに置かない（`docs/assets/windows-*`は廃止。`--render-*`の模擬描画も無い）。引数は`--install-shortcut`・`--smoke-test`・`--configure`だけ。
 
+会話の書き出し（Windows・Linux・Android共通の`BellApi.ExportAsync`）：全体の締切は置かず、60秒の無音で失敗とする（サーバーの約束は30秒以内）。応答は保存先の隣の一時ファイルへ流し込み、全体が届き形式が`bellteam.conversation.v1`の時だけ保存先へ置き換える。失敗・中断では一時ファイルを消し、既存の保存先は変えない。
+
 [接続情報](module.json) / [共通の変更手順](../../module-ownership.md)

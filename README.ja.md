@@ -1,23 +1,25 @@
 <p align="center">
   <img src="https://raw.githubusercontent.com/kitepon/BellTeam/main/.github/og.png" width="1280" alt="kitepon.dev による BellTeam の Observed Worlds バナー画像（6OSネイティブアプリとLattice並列工程表）" />
 </p>
-<p align="center"><em>6つのOS向けネイティブアプリとゼロPII課金を備えた、MIT OSSのセルフホスト型マルチAI開発組織ランタイムです。</em></p>
+<p align="center"><em>6つのOS向けネイティブアプリとゼロPII課金を備えた、セルフホスト型マルチAI開発組織ランタイムです。</em></p>
 
 # BellTeam
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Source: MIT](https://img.shields.io/badge/Source-MIT-blue.svg)](LICENSE)
 [![Container: GHCR](https://img.shields.io/badge/GHCR-bellteam--server-2563eb)](https://github.com/kitepon/BellTeam/pkgs/container/bellteam-server)
 [![Platforms](https://img.shields.io/badge/Apps-iOS%20%7C%20iPadOS%20%7C%20macOS%20%7C%20Android%20%7C%20Windows%20%7C%20Linux-6147d4)](#対応ネイティブクライアント6-os)
 
 [English](README.md) · **日本語**
 
-[製品紹介](https://bellteam.kitepon.dev/) · [最短3ステップ導入](#最短3ステップで始める) · [サーバー導入ガイド](docs/server-installation.md) · [初回設定と追加機能](docs/onboarding.md) · [現行設計](docs/current-design.md) · [ドキュメント索引](docs/README.md) · [MIT License](LICENSE)
+[製品紹介](https://bellteam.kitepon.dev/) · [最短3ステップ導入](#最短3ステップで始める) · [サーバー導入ガイド](docs/server-installation.md) · [初回設定と追加機能](docs/onboarding.md) · [現行設計](docs/current-design.md) · [ドキュメント索引](docs/README.md) · [MIT License（ソースコード）](LICENSE) · [第三者ライセンス表示](THIRD_PARTY_NOTICES.md)
+
+BellTeam本体のソースコードはMITライセンスです。サーバーに同梱するLatticeはPolyForm Noncommercial 1.0.0で、非商用の利用は無料です。BellTeamの購読中は、BellTeamの一部として業務にも使えます。それ以外の商用利用には、別途ライセンスが必要です。
 
 **自分のマシンと自分のAI契約で自律連携するAIチームを動かし、スマホ・タブレット・PCのネイティブアプリから会話・コード編集・ライブブラウザ引き継ぎ・決裁までまとめて監督できます。**
 
 開発・運営：[Quo](https://x.com/QLyun35332)（[kitepon.dev](https://kitepon.dev)）
 
-> - **自分のマシンと自分のAI契約で動かせます。** ビルド済みマルチアーキテクチャのDockerサーバー（`ghcr.io/kitepon/bellteam-server`）はMITライセンスで無料公開しています。
+> - **自分のマシンと自分のAI契約で動かせます。** ビルド済みマルチアーキテクチャのDockerサーバー（`ghcr.io/kitepon/bellteam-server`）は、非商用なら無料で使えます。
 > - **5種のAIハーネスを1つのチームに混成できます。** **Claude Code・Codex・Grok・Cursor・Antigravity** を役割ごとに割り当て、DM・グループルーム・自動実行予定・依存グラフ（Lattice）で連携させられます。
 > - **会話の隣でワークスペースと隔離ライブブラウザを開けます。** ファイル閲覧・ETagロック付き編集・Git Diff確認・行指定の修正指示・隔離Chromiumブラウザのライブ確認と操作引き継ぎまで1画面で完結します。
 > - **どのサーバーにも顧客PIIを置きません（`login-billing`）。** 持っていない個人情報は漏れません。Stripeも顧客DBも使わず、App StoreまたはGoogle Playの共通月額購読1つで全6OSのネイティブアプリを同一LANのQR確認から利用できます。
@@ -116,16 +118,16 @@ LAN直接接続または Cloudflare Access 経由で、全クライアントが�
 | ワークスペースプレビュー | HTML / SVG / PDF / Markdown を不透明オリジン（`sandbox`）で隔離表示し、ファイル編集は ETag 楽観ロックで衝突を防ぎます。 |
 | 役割境界とコード編集 | 4層規範（ユーザー規範 ＞ 共通規範 ＞ 役職規範 ＞ Bot個別設定）と `who-owns.mjs` による2段階責任確認ゲート、Lattice の関数単位競合検知を適用します。 |
 
-## オープンソース構成要素
+## 構成要素
 
-BellTeam は [kitepon.dev](https://kitepon.dev/) エコシステムの独立したMITライセンスツール群を統合しています。
+BellTeam は [kitepon.dev](https://kitepon.dev/) エコシステムの独立したツール群を統合しています。Lattice（PolyForm Noncommercial 1.0.0、特許出願中）と Approval Box（connector は MIT、server と web は AGPL-3.0）を除き、MITライセンスです。
 
 | ツール | 役割 |
 | --- | --- |
 | [Aiterm (`aiterm-mcp`)](https://github.com/kitepon/aiterm-mcp) | 永続PTYとゼロポーリング `Steer` 差し込みを備えたマルチハーネスAIランチャー |
-| [Lattice (`@quolu/lattice`)](https://github.com/kitepon/Lattice) | マルチエージェント向け逆算DAG工程表と関数単位の競合境界コンパイラ |
+| [Lattice (`@quolu/lattice`)](https://github.com/kitepon/Lattice) | マルチエージェント向け逆算DAG工程表と関数単位の競合境界コンパイラ（PolyForm Noncommercial 1.0.0） |
 | [Throughline](https://github.com/kitepon/Throughline) | セッション間の継続記憶、ルーム文脈取得、自動引き継ぎエンジン |
-| [Approval Box](https://github.com/kitepon/approval-box) | AIチーム向けの非同期・人間判断決裁ボックス |
+| [Approval Box](https://github.com/kitepon/approval-box) | AIチーム向けの非同期・人間判断決裁ボックス（connector は MIT、server と web は AGPL-3.0） |
 | [login-billing](https://github.com/kitepon/login-billing) | 6OS横断のゼロPIIストア課金とLAN QRデバイス認証ライブラリ |
 | [RepoPeek](https://github.com/kitepon/repopeek-mcp) & [RepoPatch](https://github.com/kitepon/repopatch-mcp) | 最小権限のGitHub読み書きMCPペア（原子diffコミット・Draft PR作成） |
 

@@ -412,7 +412,7 @@ struct TerminalDetailPage: View {
             BellSectionHeader(String(localized: "鍵"))
         } footer: { Group {
             if terminal.keysRouteAvailable && !keysRouteMissing {
-                Text("鍵は専用の入力欄だけに入れます。1Passwordの参照を先に選べます。中身や参照は、この画面にも会話にも出しません。").font(BellTheme.secondaryFont)
+                Text("鍵は専用の入力欄だけに入れます。中身は、この画面にも会話にも出しません。").font(BellTheme.secondaryFont)
             } }.foregroundStyle(BellTheme.muted)
         }
         Section {

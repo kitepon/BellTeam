@@ -58,6 +58,22 @@ test('unaccepted and ordinary roots cannot use a native continuation, and unknow
   for (const f of [missing, ordinary, unknown]) assert.equal(f.parent.snapshot().pending, 1)
 })
 
+test('fork.ask waits on a native continuation without an admitted frame, and times out when there is none', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const native = deferred(); let pending = true, callerDone = false
+  const held = fixture(t, { method: 'fork.ask', admitted: false, native: () => pending ? native.promise : null })
+  const none = fixture(t, { method: 'fork.ask', admitted: false, native: () => null })
+  held.attempt.then(() => { callerDone = true }, () => { callerDone = true })
+  for (let i = 0; i < 10; i++) await turn()
+  const refused = assert.rejects(none.attempt, { code: 'CONVERSATION_IPC_TIMEOUT' })
+  t.mock.timers.tick(60000); await turn(); await refused
+  t.mock.timers.tick(120000); await turn()
+  assert.equal(callerDone, false)
+  pending = false; native.resolve(); await turn()
+  const expired = assert.rejects(held.attempt, { code: 'CONVERSATION_IPC_TIMEOUT' })
+  t.mock.timers.tick(60000); await expired
+})
+
 test('native result rejection restarts ordinary inactivity without succeeding the RPC', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const native = deferred(); let pending = true

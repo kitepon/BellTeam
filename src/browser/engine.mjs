@@ -1,14 +1,19 @@
 import { randomUUID } from 'node:crypto'
-import { createCdpSidecarDriver, createExternalChromeOpsDriver, releaseSidecarProfile } from './drivers.mjs'
-import { DOM_SIZE_LIMIT_BYTES, FALLBACK_REASONS, sanitizeMirrorHtml } from './dom-mirror.mjs'
+import { createCdpProxy } from './cdp-proxy.mjs'
+import { connectSidecarCdp, createCdpSidecarDriver, createExternalChromeOpsDriver, releaseSidecarProfile, sidecarStageFile } from './drivers.mjs'
+import { DOM_SIZE_LIMIT_BYTES, FALLBACK_REASONS, domSplice, sanitizeMirrorHtml } from './dom-mirror.mjs'
 import { isAuthUrl, LOGIN_PAGE_REASON } from './login.mjs'
 import { isPeerId, webrtcConfig } from './webrtc.mjs'
 import { createGoogleLogin } from './google-login.mjs'
+import { runSiteLogin } from './site-login.mjs'
 import { allocateBotDownloadPath, decodeInlineUploadPayload, readBotDownloadChunk, resolveBotUploadFile } from './file-transfer.mjs'
 import { assertSafeNavigationUrl, browserError, BrowserSettingsStore } from './settings.mjs'
 import { normalizeUxInput, runUxAudit } from './ux-audit.mjs'
 
+const HANDOFF_IDLE_MS = 24 * 60 * 60 * 1000 // an unwatched handover nobody touched for this long is abandoned
 const MAX_UX_AUDITS = 2 // concurrent audits per Body: each one is a Chromium tab with its own context
+const SIGN_IN_MS = 90_000 // one browser_sign_in call
+const SIGN_IN_LOGIN = /^[a-z0-9][a-z0-9._-]{0,63}$/u
 
 // Separate sidecar Xvfb + Chromium process per profile slot: 'seat-<botId>' for per_bot, 'shared', or 'owner' (also used by browser-gemini-tab).
 export function profileSlotKey(profileMode = 'owner', botId = null) {
@@ -39,15 +44,20 @@ export function createBrowserService({
   onSessionOpened = null,
   runtime = null, // runtime-monitor (browser README "Managed browser runtime"); null in tests and installs without a sidecar
   googleAutoLogin = null, // parent-injected, internal only: () => {ok:true, username, password, totpCode} | {ok:false, outcome}
+  seatLogin = null, // parent-injected, internal only: ({botId, item, origin}) => the same answer, for that Bot's own grant
+  siteLogin = runSiteLogin, // tests replace it to serve the site
   webrtc = webrtcConfig(),
   allowInternalPreviewOrigin = null,
   now = () => Date.now(),
 } = {}) {
   const drivers = new Map() // driverKey -> Promise<driver>
   const openingCounts = new Map() // driverKey -> in-flight openSession count (guards against premature slot reclaim)
+  const pcdp = new Map() // driverKey -> { slot, conns: Set, keeper: Promise<targetId> | null }: slots held by browser-cdp connections
+  const releasing = new Map() // driverKey -> the slot release in flight; a new driver waits for it
   let uxAudits = 0
   const sessions = new Map() // sessionId -> session
   let reaperTimer = null
+  const signInTabs = new Map() // targetId of a sign-in tab (in no session) -> targetIds of the popups it opened
   const secretTargets = new Set() // tabs while credentials are typed: no DOM capture, screenshot or snapshot of them
   const googleLogin = createGoogleLogin({ googleAutoLogin, onFail: stage => console.warn('[browser] google auto-login stage:', stage) })
   const noSecretCapture = targetId => {
@@ -55,11 +65,12 @@ export function createBrowserService({
   }
 
   // The restart job was admitted: close every cached driver so no session keeps talking to the Chromium that is about to go (new work is refused by assertUsable).
-  runtime?.onUpdating(() => { for (const d of [...drivers.values()]) void Promise.resolve(d).then(x => x.close?.()).catch(() => {}); drivers.clear() })
+  runtime?.onUpdating(() => { void endCdp('BROWSER_RUNTIME_UPDATING'); for (const d of [...drivers.values()]) void Promise.resolve(d).then(x => x.close?.()).catch(() => {}); drivers.clear() })
 
   async function getDriver(engine, slot, externalTerminalId) {
     const key = engine === 'external' ? `external:${externalTerminalId || 'local'}` : `builtin:${slot}`
     if (engine !== 'external') runtime?.assertUsable()
+    if (releasing.has(key)) await releasing.get(key)
     if (!drivers.has(key)) {
       const creating = (async () => {
         const driver = driverFactory
@@ -67,9 +78,13 @@ export function createBrowserService({
           : engine === 'external'
             ? createExternalChromeOpsDriver({ externalClient: await externalClientFactory?.(externalTerminalId) })
             : await createCdpSidecarDriver({ sidecarEndpoint, profileSlot: slot })
-        driver.onTargetEvent?.(event => handleDriverEvent(key, event))
+        driver.onTargetEvent?.(event => event.type === 'closed' ? evictDriver(key, creating, driver) : handleDriverEvent(key, event))
         // Nobody holds this driver yet, so every page it lists that no session owns is a leftover of a previous process (browser README: browser-gemini-tab).
         const owned = [...sessions.values()].filter(s => s.driverKey === key).flatMap(s => [...s.allowedTargets.keys()])
+        // Open browser-cdp connections keep their tabs and the blank page.
+        for (const conn of pcdp.get(key)?.conns ?? []) owned.push(...conn.owned)
+        const keeper = await pcdp.get(key)?.sweepKeep
+        if (keeper) owned.push(keeper)
         await driver.sweepTabs?.(owned).catch(err => {
           if (err?.code === 'BROWSER_CDP_TIMEOUT' || err?.code === 'BROWSER_CDP_CLOSED') { driver.close?.(); throw err }
         })
@@ -86,8 +101,8 @@ export function createBrowserService({
     return drivers.get(key)
   }
 
-  function broadcastState(session) {
-    const payload = {
+  function statePayload(session) {
+    return {
       type: 'state',
       sessionId: session.sessionId,
       profileMode: session.profileMode,
@@ -99,7 +114,77 @@ export function createBrowserService({
       tabs: [...session.allowedTargets.values()],
       ...rtcFields(session),
     }
+  }
+  function broadcastState(session) {
+    const payload = statePayload(session)
     for (const sub of session.subscribers) sub.send(payload)
+  }
+
+  // --- Per-subscriber view (browser README "Live view flow control"): paused, what it already has, and the one picture held while it is congested. ---
+  const views = new WeakMap() // wsConn -> { paused, patch, asked, base, pending }
+  const activeSubscribers = session => [...session.subscribers].filter(sub => !views.get(sub).paused)
+  function sendPicture(sub, picture) {
+    const view = views.get(sub)
+    if (view.paused) return
+    if (sub.congested) { view.pending = picture; return } // latest wins; written on drain
+    view.pending = null
+    if (picture.type !== 'dom_snapshot') return void sub.send(picture)
+    const { targetId, seq, html, viewport, scrollX, scrollY } = picture
+    const base = view.base
+    if (base?.targetId === targetId && base.html === html && base.viewport?.width === viewport?.width && base.viewport?.height === viewport?.height) {
+      if (base.scrollX !== scrollX || base.scrollY !== scrollY) sendScroll(sub, targetId, scrollX, scrollY)
+      return
+    }
+    view.base = { targetId, seq, html, viewport, scrollX, scrollY }
+    if (view.patch && base?.targetId === targetId) sub.send({ ...picture, type: 'dom_patch', html: undefined, baseSeq: base.seq, ...domSplice(base.html, html) })
+    else sub.send(picture)
+  }
+  function sendScroll(sub, targetId, scrollX, scrollY) {
+    const base = views.get(sub).base
+    if (base) Object.assign(base, { scrollX, scrollY })
+    sub.send({ type: 'dom_scroll', targetId, scrollX, scrollY })
+  }
+  // The cached picture of the active tab in the current mode, if there is one.
+  function cachedPicture(session) {
+    const cached = session.renderMode === 'dom' ? session.lastSnapshot : session.lastFrame
+    return cached?.targetId === session.activeTargetId ? cached : null
+  }
+  // Nobody is watching: the page is about to change, so the cache would show an old one on return.
+  function dropStalePictures(session) {
+    if (activeSubscribers(session).length) return
+    session.lastFrame = null
+    session.lastSnapshot = null
+  }
+  // Every subscriber is paused: stop the page work but keep the last picture.
+  function haltStreams(session) {
+    const id = session.activeTargetId
+    session.screencasting = false
+    clearTimeout(session.domTimer)
+    session.domTimer = null
+    if (!id) return
+    void quiet(session.driver.stopScreencast(id))
+    void quiet(session.driver.stopDomWatch?.(id))
+  }
+
+  function setVisible(session, sub, visible) {
+    const view = views.get(sub)
+    if (view.paused === !visible) return
+    view.paused = !visible
+    if (!visible) {
+      view.pending = null
+      for (const [id, peer] of [...session.peers]) if (peer.sub === sub) closePeer(session, id)
+      if (activeSubscribers(session).length) syncScreencast(session)
+      else haltStreams(session)
+      return
+    }
+    void front(session)
+    const cached = cachedPicture(session)
+    if (cached) sendPicture(sub, cached)
+    if (activeSubscribers(session).length === 1) startStream(session)
+    else {
+      syncScreencast(session)
+      if (!cached && session.renderMode === 'dom') requestSnapshot(session, 0)
+    }
   }
 
   // --- Render mode (docs: browser README "DOM ミラー"). dom = sanitised DOM snapshots; video = CDP screencast. Never both at once. ---
@@ -120,18 +205,19 @@ export function createBrowserService({
   const subscriberHasPeer = (session, sub) => [...session.peers.values()].some(p => p.sub === sub)
   function syncScreencast(session) {
     const id = session.activeTargetId
-    if (session.renderMode !== 'video' || !id || session.subscribers.size === 0) return
-    const needed = [...session.subscribers].some(sub => !subscriberHasPeer(session, sub))
+    const watching = activeSubscribers(session)
+    if (session.renderMode !== 'video' || !id || watching.length === 0) return
+    const needed = watching.some(sub => !subscriberHasPeer(session, sub))
     if (needed && !session.screencasting) { beginScreencast(session) }
     else if (!needed && session.screencasting) { session.screencasting = false; session.lastFrame = null; void quiet(session.driver.stopScreencast(id)) }
   }
   const quiet = promise => Promise.resolve(promise).catch(() => {})
   // Owner live pane (README "ライブ画面のタブを前面に出す"): best effort, never blocks the input; external Chrome has no bringToFront.
-  const front = session => session.activeTargetId && typeof session.driver.bringToFront === 'function' ? quiet(session.driver.bringToFront(session.activeTargetId)) : Promise.resolve()
+  const front = (session, targetId = session.activeTargetId) => targetId && typeof session.driver.bringToFront === 'function' ? quiet(session.driver.bringToFront(targetId)) : Promise.resolve()
 
   function startStream(session) {
     const id = session.activeTargetId
-    if (!id || session.subscribers.size === 0) return
+    if (!id || activeSubscribers(session).length === 0) return
     if (session.viewportSet) void quiet(session.driver.setViewport(id, session.viewport))
     if (session.renderMode === 'dom') {
       void session.driver.startDomWatch(id).catch(() => { if (session.pinned === 'auto') setMode(session, 'video', 'dom_render_error') })
@@ -161,7 +247,7 @@ export function createBrowserService({
   function publishFrame(session, frame) {
     session.frameSeq++
     session.lastFrame = frame
-    for (const sub of session.subscribers) if (!subscriberHasPeer(session, sub)) sub.send(frame)
+    for (const sub of session.subscribers) if (!subscriberHasPeer(session, sub)) sendPicture(sub, frame)
   }
 
   function stopStreams(session, targetId) {
@@ -171,6 +257,7 @@ export function createBrowserService({
     session.domTimer = null
     session.lastFrame = null
     session.lastSnapshot = null
+    for (const sub of session.subscribers) Object.assign(views.get(sub), { base: null, pending: null })
     if (!targetId) return
     void quiet(session.driver.stopScreencast(targetId))
     void quiet(session.driver.stopDomWatch?.(targetId))
@@ -205,13 +292,14 @@ export function createBrowserService({
     try { await session.driver.setViewport(id, next) } catch { return }
     session.viewport = next
     session.viewportSet = true
+    dropStalePictures(session)
     broadcastState(session)
     if (session.renderMode === 'dom') requestSnapshot(session, 0)
     else if (session.screencasting) { await quiet(session.driver.stopScreencast(id)); session.lastFrame = null; beginScreencast(session) }
   }
 
   function requestSnapshot(session, delay = 150) {
-    if (session.renderMode !== 'dom' || session.subscribers.size === 0 || !session.activeTargetId) return
+    if (session.renderMode !== 'dom' || activeSubscribers(session).length === 0 || !session.activeTargetId) return
     if (session.domBusy) { session.domDirty = true; return }
     if (session.domTimer) return
     session.domTimer = setTimeout(() => { session.domTimer = null; void sendSnapshot(session) }, delay)
@@ -228,7 +316,7 @@ export function createBrowserService({
     session.domBusy = true
     try {
       const raw = await session.driver.domSnapshot(targetId)
-      if (session.renderMode !== 'dom' || session.activeTargetId !== targetId || session.subscribers.size === 0) return
+      if (session.renderMode !== 'dom' || session.activeTargetId !== targetId || activeSubscribers(session).length === 0) return
       const html = sanitizeMirrorHtml(raw.html, raw.baseUrl)
       const signal = raw.signals?.[0] ?? (Buffer.byteLength(html) > DOM_SIZE_LIMIT_BYTES ? 'dom_size_limit' : null)
       if (signal && session.pinned === 'auto') {
@@ -238,7 +326,7 @@ export function createBrowserService({
       }
       session.lastSnapshot = { type: 'dom_snapshot', targetId, seq: ++session.domSeq, baseUrl: raw.baseUrl, viewport: raw.viewport,
         docHeight: raw.docHeight, scrollX: raw.scrollX, scrollY: raw.scrollY, html }
-      for (const sub of session.subscribers) sub.send(session.lastSnapshot)
+      for (const sub of session.subscribers) sendPicture(sub, session.lastSnapshot)
     } catch {
       if (session.pinned === 'auto' && session.renderMode === 'dom') setMode(session, 'video', 'dom_render_error')
     } finally {
@@ -260,6 +348,7 @@ export function createBrowserService({
     if (!session.allowedTargets.has(targetId)) return
     const removed = session.allowedTargets.get(targetId)
     session.allowedTargets.delete(targetId)
+    session.inputOrder.delete(targetId)
     if (session.activeTargetId === targetId) {
       const fallback = (removed?.openerId && session.allowedTargets.has(removed.openerId))
         ? removed.openerId
@@ -300,15 +389,29 @@ export function createBrowserService({
     })().catch(() => {})
   }
 
-  function handleDriverEvent(driverKey, event) {
-    if (event.type === 'closed') {
-      drivers.delete(driverKey)
-      return
+  // The CDP socket is gone: its sessions are dead. Match the instance, so a late close cannot take a replacement driver with it.
+  function evictDriver(driverKey, creating, driver) {
+    if (drivers.get(driverKey) === creating) drivers.delete(driverKey)
+    void Promise.resolve(driver.close?.()).catch(() => {})
+    for (const session of [...sessions.values()]) {
+      if (session.driver !== driver) continue
+      sessions.delete(session.sessionId)
+      clearTimeout(session.domTimer)
+      clearTimeout(session.viewportTimer)
+      session.activeTargetId = null // no CDP call for a dead tab
+      session.peers.clear()
+      const subscribers = [...session.subscribers]
+      session.subscribers.clear()
+      for (const sub of subscribers) sub.close()
     }
+  }
+
+  function handleDriverEvent(driverKey, event) {
     if (event.type === 'created' && event.targetInfo) {
       const { targetId, openerId, url, title, type } = event.targetInfo
       if (type && type !== 'page') return
       if (!openerId) return
+      for (const [tab, popups] of signInTabs) if (openerId === tab || popups.has(openerId)) popups.add(targetId)
       // Option A OAuth popup follow: bind child popup strictly to the session that owns openerId!
       for (const session of sessions.values()) {
         if (session.driverKey === driverKey && session.allowedTargets.has(openerId)) {
@@ -333,6 +436,7 @@ export function createBrowserService({
       for (const session of sessions.values()) {
         if (session.driverKey === driverKey && session.allowedTargets.has(targetId)) {
           const entry = session.allowedTargets.get(targetId)
+          if (url && url !== entry.url && session.activeTargetId === targetId) dropStalePictures(session)
           if (url) entry.url = url
           if (title) entry.title = title
           if (session.activeTargetId === targetId && url) { session.currentUrl = url; retryDomOnNavigation(session); maybeAutoLogin(session, targetId, url) }
@@ -363,7 +467,7 @@ export function createBrowserService({
         if (!scroll) { requestSnapshot(session); continue }
         const [scrollX, scrollY] = [Number(scroll[1]), Number(scroll[2])]
         if (session.lastSnapshot) Object.assign(session.lastSnapshot, { scrollX, scrollY })
-        for (const sub of session.subscribers) sub.send({ type: 'dom_scroll', targetId: event.targetId, scrollX, scrollY })
+        for (const sub of activeSubscribers(session)) sendScroll(sub, event.targetId, scrollX, scrollY)
       }
     } else if (event.type === 'frame' && event.targetId) {
       for (const session of sessions.values()) {
@@ -401,14 +505,81 @@ export function createBrowserService({
     }
     // Reclaim non-owner sidecar Xvfb + Chromium processes once their last session closes (owner stays resident for gemini-web and uxAudit).
     if (session.engine === 'builtin' && session.profileSlot !== 'owner' && !session.profileSlot.startsWith('gemini-')
-      && (openingCounts.get(session.driverKey) ?? 0) === 0
-      && ![...sessions.values()].some(s => s.driverKey === session.driverKey)) {
-      drivers.delete(session.driverKey)
-      if (typeof session.driver.release === 'function') await session.driver.release().catch(() => {})
-      else await session.driver.close?.().catch(() => {})
+      && !slotInUse(session.driverKey) && !pcdp.has(session.driverKey)) {
+      await releaseSlot(session.driverKey, session.driver)
     }
     return true
   }
+
+  const slotInUse = key => (openingCounts.get(key) ?? 0) > 0 || [...sessions.values()].some(s => s.driverKey === key)
+
+  async function releaseSlot(key, driver) {
+    drivers.delete(key)
+    const done = Promise.resolve(typeof driver.release === 'function' ? driver.release() : driver.close?.()).catch(() => {})
+    releasing.set(key, done)
+    await done
+    if (releasing.get(key) === done) releasing.delete(key)
+  }
+
+  // Slots only browser-cdp holds: each is one unit of maxConcurrentSessions, like a session.
+  const cdpOnly = except => [...pcdp].filter(([key]) => key !== except && ![...sessions.values()].some(s => s.driverKey === key))
+  const lastUsed = entry => Math.max(...[...entry.conns].map(c => c.lastActiveAt))
+  const endCdp = (reason, entries = [...pcdp.values()]) => Promise.all(entries.flatMap(entry => [...entry.conns]).map(conn => conn.end(reason)))
+
+  // browser-cdp admission: the slot comes from the saved setting only. The hold is reserved before the slot starts, so parallel connects are counted.
+  async function holdCdpSlot(botId) {
+    const resolved = settingsStore.resolveForBot(botId)
+    if (resolved.engine === 'external') throw browserError('BELLTEAM_CDP_ENGINE_EXTERNAL', 409, 'P-CDP needs the built-in browser')
+    const slot = profileSlotKey(resolved.profileMode, botId)
+    if (slot === 'owner') throw browserError('BELLTEAM_CDP_OWNER_PROFILE', 403, 'The owner profile is not available over P-CDP')
+    runtime?.assertUsable()
+    for (const s of expiredSessions()) await closeSessionInternal(s.sessionId)
+    const key = `builtin:${slot}`
+    if (!pcdp.has(key) && !slotInUse(key) && sessions.size + cdpOnly(key).length >= resolved.maxConcurrentSessions) {
+      throw browserError('BROWSER_CAPACITY_REACHED', 429, `Maximum concurrent browser sessions (${resolved.maxConcurrentSessions}) reached`)
+    }
+    const entry = pcdp.get(key) ?? { conns: new Set(), keeper: null, sweepKeep: null }
+    pcdp.set(key, entry)
+    let released = null
+    const conn = {
+      slot, idleMs: resolved.idleTimeoutSec * 1000, owned: new Set(), now, lastActiveAt: now(), cancelled: null,
+      // The proxy replaces this once serving; until then an eviction or restart fails the connect.
+      end: reason => { conn.cancelled = browserError(reason, 503, reason); return conn.release() },
+      release: () => released ??= (async () => {
+        entry.conns.delete(conn)
+        if (entry.conns.size) return
+        pcdp.delete(key)
+        const keeper = await entry.keeper?.catch(() => null)
+        const driver = await drivers.get(key)?.catch(() => null)
+        if (!driver) return
+        if (!slotInUse(key) && !pcdp.has(key)) await releaseSlot(key, driver)
+        else if (keeper) await driver.closeTab(keeper).catch(() => {})
+      })(),
+    }
+    entry.conns.add(conn)
+    try {
+      const driver = await getDriver('builtin', slot)
+      // Chromium quits with its last window: one blank page stays while any connection is open.
+      if (!entry.keeper) {
+        entry.keeper = driver.createTab('about:blank').then(({ targetId }) => targetId)
+        entry.sweepKeep = entry.keeper
+      }
+      await entry.keeper
+    } catch (err) {
+      entry.keeper = entry.sweepKeep = null
+      await conn.release()
+      throw err
+    }
+    return conn
+  }
+
+  const upgradeCdp = createCdpProxy({
+    bots,
+    hold: holdCdpSlot,
+    connect: async slot => (await connectSidecarCdp(sidecarEndpoint, slot)).ws,
+    stageFile: (slot, file) => sidecarStageFile(sidecarEndpoint, slot, file),
+    allowInternalPreviewOrigin,
+  })
 
   // Shared by openSession and adoptOwnerSession (browser-gemini-tab login handoff): builds, registers and announces one session for a driver tab.
   function registerSession({ ownerBotId, engine, profileMode, slot, driverKey, driver, created, safeUrl, handoffReason = null }) {
@@ -417,6 +588,7 @@ export function createBrowserService({
       sessionId,
       ownerBotId,
       engine,
+      inputOrder: new Map(), // targetId -> promise of the last live input's turn
       profileMode,
       profileSlot: slot,
       driverKey,
@@ -434,13 +606,13 @@ export function createBrowserService({
       subscribers: new Set(),
       lastFrame: null,
       createdAt: now(),
-      pinned: 'auto',
+      pinned: 'video',
       viewport: { width: 1280, height: 800 },
       viewportSet: false, viewportTimer: null, viewportWanted: null,
       peers: new Map(),
       screencasting: false,
       frameSeq: 0,
-      renderMode: typeof driver.domSnapshot === 'function' ? 'dom' : 'video',
+      renderMode: 'video',
       renderReason: typeof driver.domSnapshot === 'function' ? 'default' : 'dom_unsupported',
       lastSnapshot: null, domSeq: 0, domTimer: null, domBusy: false, domDirty: false, fallbackUrl: null,
       lastActiveAt: now(),
@@ -457,41 +629,128 @@ export function createBrowserService({
     return session
   }
 
-  async function enforceCapacity(maxConcurrentSessions) {
+  function expiredSessions() {
     const idleTimeoutMs = settingsStore.configuration().settings.idleTimeoutSec * 1000
     const current = now()
-    for (const s of [...sessions.values()]) {
-      if (!s.handoffReason && s.subscribers.size === 0 && current - s.lastActiveAt >= idleTimeoutMs) {
-        await closeSessionInternal(s.sessionId)
-      }
-    }
-    while (sessions.size >= maxConcurrentSessions) {
+    return [...sessions.values()].filter(s => s.subscribers.size === 0 && current - s.lastActiveAt >= (s.handoffReason ? HANDOFF_IDLE_MS : idleTimeoutMs))
+  }
+
+  async function enforceCapacity(maxConcurrentSessions, targetKey) {
+    for (const s of expiredSessions()) await closeSessionInternal(s.sessionId)
+    while (sessions.size + cdpOnly(targetKey).length >= maxConcurrentSessions) {
       const candidate = [...sessions.values()]
         .filter(s => !s.handoffReason && s.subscribers.size === 0)
         .sort((a, b) => a.lastActiveAt - b.lastActiveAt)[0]
-      if (!candidate) throw browserError('BROWSER_CAPACITY_REACHED', 429, `Maximum concurrent browser sessions (${maxConcurrentSessions}) reached`)
-      await closeSessionInternal(candidate.sessionId)
+      const held = cdpOnly(targetKey).map(([, entry]) => entry).sort((a, b) => lastUsed(a) - lastUsed(b))[0]
+      if (held && (!candidate || lastUsed(held) < candidate.lastActiveAt)) await endCdp('BROWSER_CAPACITY_REACHED', [held])
+      else if (candidate) await closeSessionInternal(candidate.sessionId)
+      else throw browserError('BROWSER_CAPACITY_REACHED', 429, `Maximum concurrent browser sessions (${maxConcurrentSessions}) reached`)
+    }
+  }
+
+  async function handOver(session, botId, reason) {
+    session.handoffReason = String(reason || 'ログインまたは認証操作が必要です').slice(0, 500)
+    broadcastState(session)
+    await onHandoff?.({ sessionId: session.sessionId, botId, reason: session.handoffReason, url: session.currentUrl })
+  }
+
+  // browser_sign_in (sign-in.md): the values are typed in a new tab no session owns; only a passed form makes it the session's tab.
+  async function signIn({ botId, sessionId, login }) {
+    if (typeof login !== 'string' || !SIGN_IN_LOGIN.test(login)) throw browserError('BROWSER_SIGN_IN_INVALID', 400, 'login is the short name of the login item')
+    const session = requireSessionForActor(sessionId, { actorKind: 'bot', botId })
+    const sourceId = session.activeTargetId
+    const url = session.allowedTargets.get(sourceId)?.url ?? session.currentUrl
+    if (session.engine !== 'builtin' || session.profileMode !== 'per_bot' || typeof session.driver.cdpForTarget !== 'function' || !String(url).startsWith('https://')) {
+      throw browserError('BROWSER_SIGN_IN_UNSUPPORTED', 409, 'Sign-in needs an https page in your own per_bot built-in session')
+    }
+    if (session.handoffReason) return { sessionId, status: 'waiting_for_owner' }
+    if (session.signingIn) return { sessionId, status: 'busy' }
+    const handoff = async (reason, { status = 'handoff', submitted = false } = {}) => {
+      // After a timeout or failure with the password sent, the account may be signed in: show the Owner the current state.
+      const mayBeSignedIn = submitted && (reason === 'timeout' || reason === 'failed')
+      console.warn('[browser] sign-in:', reason)
+      if (mayBeSignedIn) await quiet(session.driver.reload(session.activeTargetId))
+      await handOver(session, botId, `「${login}」のサインインを手で操作してください（${reason}${mayBeSignedIn ? '。すでにサインインできている可能性があります' : ''}）`)
+      return { sessionId, status, ...(status === 'handoff' ? { reason } : {}), ...(mayBeSignedIn ? { mayBeSignedIn } : {}) }
+    }
+
+    session.signingIn = true
+    const deadline = now() + SIGN_IN_MS
+    const alive = () => sessions.get(sessionId) === session && !session.handoffReason && now() < deadline
+    let tab = null, cdp = null, adopted = false
+    const closePopups = async () => { for (const id of signInTabs.get(tab) ?? []) await quiet(session.driver.closeTab(id)) }
+    try {
+      if (!seatLogin) return await handoff('unavailable', { status: 'unavailable' })
+      const acquire = async origin => {
+        let timer = null
+        try {
+          return await Promise.race([
+            seatLogin({ botId, item: `browser-login ${login}`, origin }),
+            new Promise(resolve => { timer = setTimeout(resolve, Math.max(0, deadline - now()), null) }),
+          ])
+        } catch { return null } finally { clearTimeout(timer) } // no module, or one without the method
+      }
+      let out
+      try {
+        ;({ targetId: tab } = await session.driver.createTab('about:blank'))
+        signInTabs.set(tab, new Set())
+        cdp = await session.driver.cdpForTarget(tab)
+        await cdp.send('Network.enable')
+        await cdp.send('Network.setBypassServiceWorker', { bypass: true })
+        await cdp.send('Network.setCacheDisabled', { cacheDisabled: true })
+        out = await siteLogin({ cdp, url, acquire, alive })
+      } catch { out = { end: 'handoff', reason: 'failed' } }
+
+      if (sessions.get(sessionId) !== session) throw browserError('BROWSER_SESSION_NOT_FOUND', 404, `Browser session not found: ${sessionId}`)
+      if (session.handoffReason) return { sessionId, status: 'waiting_for_owner' }
+      // The time limit also ends a late module answer (which reads as no answer).
+      if (now() >= deadline && out.end !== 'passed') return await handoff('timeout', { submitted: out.submitted })
+      if (out.end === 'handoff') return await handoff(out.reason, { submitted: out.submitted })
+      if (out.end === 'unavailable') return await handoff('unavailable', { status: 'unavailable' })
+      if (out.end === 'module') return { sessionId, status: out.status }
+      if (out.end === 'no_login_form') return { sessionId, status: 'no_login_form' }
+      if (out.end !== 'passed') return await handoff('timeout', { submitted: out.submitted })
+
+      // Adoption: restore, close popups, add the new tab, make it active, then drop the old one (so no fallback to a third tab).
+      await cdp.send('Network.setBypassServiceWorker', { bypass: false })
+      await cdp.send('Network.setCacheDisabled', { cacheDisabled: false })
+      await cdp.send('Network.disable')
+      await closePopups()
+      if (sessions.get(sessionId) !== session) throw browserError('BROWSER_SESSION_NOT_FOUND', 404, `Browser session not found: ${sessionId}`)
+      if (session.handoffReason) return { sessionId, status: 'waiting_for_owner' }
+      session.allowedTargets.set(tab, { targetId: tab, openerId: null, url: out.url, title: out.url, isPopup: false })
+      const previous = session.activeTargetId
+      session.activeTargetId = tab
+      session.currentUrl = out.url
+      session.lastFrame = null
+      adopted = true
+      if (session.subscribers.size > 0) { switchStream(session, previous); void front(session) }
+      session.allowedTargets.delete(sourceId)
+      session.inputOrder.delete(sourceId)
+      await quiet(session.driver.closeTab(sourceId))
+      broadcastState(session)
+      return { sessionId, status: 'form_passed' }
+    } finally {
+      cdp?.dispose()
+      if (tab && !adopted) { await closePopups(); await quiet(session.driver.closeTab(tab)) }
+      signInTabs.delete(tab)
+      session.signingIn = false
+      touch(session)
     }
   }
 
   return {
+    signIn,
     settingsStore,
     runtime,
+    upgradeCdp, // browser-cdp: upgradeCdp(request, socket, head, { botId })
     runtimeHint: () => runtime?.hint(),
     assertRuntimeUsable: () => runtime?.assertUsable(),
 
     async initialize() {
       await settingsStore.initialize()
       runtime?.start()
-      reaperTimer = setInterval(() => {
-        const idleTimeoutMs = settingsStore.configuration().settings.idleTimeoutSec * 1000
-        const current = now()
-        for (const s of [...sessions.values()]) {
-          if (!s.handoffReason && s.subscribers.size === 0 && current - s.lastActiveAt >= idleTimeoutMs) {
-            void closeSessionInternal(s.sessionId)
-          }
-        }
-      }, 30_000)
+      reaperTimer = setInterval(() => { for (const s of expiredSessions()) void closeSessionInternal(s.sessionId) }, 30_000)
       reaperTimer.unref?.()
     },
 
@@ -515,10 +774,9 @@ export function createBrowserService({
     async openSession({ actorKind, botId = null, url = 'https://accounts.google.com/', engine = undefined, profileMode = undefined }) {
       const resolved = settingsStore.resolveForBot(botId, { engine, profileMode })
       const safeUrl = assertSafeNavigationUrl(url, { allowInternalPreviewOrigin })
-      await enforceCapacity(resolved.maxConcurrentSessions)
-
       const slot = profileSlotKey(resolved.profileMode, botId)
       const driverKey = resolved.engine === 'external' ? `external:${resolved.externalTerminalId || 'local'}` : `builtin:${slot}`
+      await enforceCapacity(resolved.maxConcurrentSessions, driverKey)
       openingCounts.set(driverKey, (openingCounts.get(driverKey) ?? 0) + 1)
       let driver, created
       try {
@@ -570,6 +828,7 @@ export function createBrowserService({
       const handoffReason = String(reason || 'ログインまたは認証操作が必要です').slice(0, 500)
       if (session) {
         session.handoffReason = handoffReason
+        touch(session)
         broadcastState(session)
       } else {
         session = registerSession({ ownerBotId: null, engine: 'builtin', profileMode: 'owner', slot, driverKey: `builtin:${slot}`, driver, created: { targetId, url, title: url }, safeUrl: url, handoffReason })
@@ -583,6 +842,7 @@ export function createBrowserService({
       if (!session.activeTargetId) throw browserError('BROWSER_NO_ACTIVE_TAB', 409, 'No active tab in this browser session')
       const safeUrl = assertSafeNavigationUrl(url, { allowInternalPreviewOrigin })
       await session.driver.navigate(session.activeTargetId, safeUrl)
+      dropStalePictures(session)
       session.currentUrl = safeUrl
       const tab = session.allowedTargets.get(session.activeTargetId)
       if (tab) tab.url = safeUrl
@@ -693,9 +953,7 @@ export function createBrowserService({
 
     async handoffToOwner({ botId, sessionId, reason }) {
       const session = requireSessionForActor(sessionId, { actorKind: 'bot', botId })
-      session.handoffReason = String(reason || 'ログインまたは認証操作が必要です').slice(0, 500)
-      broadcastState(session)
-      await onHandoff?.({ sessionId, botId, reason: session.handoffReason, url: session.currentUrl })
+      await handOver(session, botId, reason)
       return {
         sessionId,
         status: 'waiting_for_owner',
@@ -725,17 +983,28 @@ export function createBrowserService({
       return { ok: true, sessionId }
     },
 
-    attachLiveSubscriber(sessionId, wsConn) {
+    attachLiveSubscriber(sessionId, wsConn, { visible = true, domPatch = false } = {}) {
       const session = requireSessionForActor(sessionId, { actorKind: 'owner' })
+      views.set(wsConn, { paused: !visible, patch: domPatch, asked: false, base: null, pending: null })
       session.subscribers.add(wsConn)
-      void front(session)
-      if (session.subscribers.size === 1) startStream(session)
-      broadcastState(session)
+      if (visible) {
+        void front(session)
+        if (activeSubscribers(session).length === 1) startStream(session)
+      }
+      // Only the newcomer: nothing changed for the others, and a `state` would clear their static picture.
+      wsConn.send(statePayload(session))
       wsConn.send(modeMessage(session))
-      if (session.renderMode === 'dom') {
-        if (session.lastSnapshot?.targetId === session.activeTargetId) wsConn.send(session.lastSnapshot)
-        else requestSnapshot(session, 0)
-      } else if (session.lastFrame?.targetId === session.activeTargetId) wsConn.send(session.lastFrame)
+      if (visible) {
+        const cached = cachedPicture(session)
+        if (cached) sendPicture(wsConn, cached)
+        else if (session.renderMode === 'dom') requestSnapshot(session, 0)
+      }
+      wsConn.on('drain', () => {
+        const view = views.get(wsConn)
+        const held = view.pending
+        view.pending = null
+        if (held) sendPicture(wsConn, held)
+      })
 
       wsConn.on('message', raw => {
         let msg
@@ -745,6 +1014,7 @@ export function createBrowserService({
           if (msg.type === 'navigate' && typeof msg.url === 'string') {
             const safeUrl = assertSafeNavigationUrl(msg.url, { allowInternalPreviewOrigin })
             await session.driver.navigate(session.activeTargetId, safeUrl)
+            dropStalePictures(session)
             session.currentUrl = safeUrl
             const tab = session.allowedTargets.get(session.activeTargetId)
             if (tab) tab.url = safeUrl
@@ -769,13 +1039,14 @@ export function createBrowserService({
             else setMode(session, 'dom', msg.pinned === 'dom' ? 'user' : 'default')
           } else if (msg.type === 'webrtc_offer') {
             const refuse = reason => wsConn.send({ type: 'webrtc_close', peerId: isPeerId(msg.peerId) ? msg.peerId : null, reason })
-            if (session.renderMode !== 'video' || !webrtcOk(session)) return refuse('unavailable')
+            if (session.renderMode !== 'video' || !webrtcOk(session) || views.get(wsConn).paused) return refuse('unavailable')
             if (!isPeerId(msg.peerId) || typeof msg.sdp !== 'string' || msg.sdp.length > 100_000 || session.peers.has(msg.peerId) || session.peers.size >= 4 || !session.activeTargetId) return refuse('invalid_offer')
             for (const [id, peer] of [...session.peers]) if (peer.sub === wsConn) closePeer(session, id)
             session.peers.set(msg.peerId, { sub: wsConn, targetId: session.activeTargetId })
             try {
               const sdp = await session.driver.webrtcAnswer(session.activeTargetId, msg.peerId, msg.sdp, webrtc.iceServers)
               if (!session.peers.has(msg.peerId)) return
+              views.get(wsConn).pending = null
               wsConn.send({ type: 'webrtc_answer', peerId: msg.peerId, sdp })
               syncScreencast(session)
             } catch {
@@ -789,7 +1060,7 @@ export function createBrowserService({
             if (session.peers.get(msg.peerId)?.sub !== wsConn) return
             closePeer(session, msg.peerId)
             syncScreencast(session)
-            if (msg.type === 'webrtc_fallback' && session.lastFrame?.targetId === session.activeTargetId) wsConn.send(session.lastFrame)
+            if (msg.type === 'webrtc_fallback' && session.lastFrame?.targetId === session.activeTargetId) sendPicture(wsConn, session.lastFrame)
           } else if (msg.type === 'closeTab' && typeof msg.targetId === 'string') {
             if (!session.allowedTargets.has(msg.targetId)) return
             // The last tab takes the session with it; otherwise the usual fallback picks the next tab.
@@ -805,18 +1076,42 @@ export function createBrowserService({
             }
           } else if (msg.type === 'domInput' && ['click', 'input', 'key', 'scroll'].includes(msg.action)) {
             if (session.renderMode !== 'dom' || !supportsDom(session)) return
-            await front(session)
+            const targetId = session.activeTargetId
+            if (!targetId) return
+            await front(session, targetId)
+            if (!session.allowedTargets.has(targetId)) return
             const num = value => Number.isFinite(value) ? value : undefined
-            await session.driver.domInput(session.activeTargetId, { action: msg.action,
+            await session.driver.domInput(targetId, { action: msg.action,
               btId: typeof msg.btId === 'string' ? msg.btId : undefined, x: num(msg.x), y: num(msg.y),
               value: typeof msg.value === 'string' ? msg.value : '', key: typeof msg.key === 'string' ? msg.key : '',
               scrollX: num(msg.scrollX), scrollY: num(msg.scrollY) })
             requestSnapshot(session, 250)
+          } else if (msg.type === 'visibility' && typeof msg.visible === 'boolean') {
+            setVisible(session, wsConn, msg.visible)
+          } else if (msg.type === 'domPatch') {
+            // The first one on a socket only opts in; a repeat (or a wrong baseSeq) means the client lost its base.
+            const view = views.get(wsConn)
+            const repeat = view.asked
+            view.asked = view.patch = true
+            // null = "I have no base". A first numeric baseSeq may lag one still in flight, so it never resends.
+            if (msg.baseSeq !== null && (!repeat || msg.baseSeq === view.base?.seq)) return
+            view.base = view.pending = null
+            if (view.paused || session.renderMode !== 'dom') return
+            const cached = cachedPicture(session)
+            if (cached) sendPicture(wsConn, cached)
+            else requestSnapshot(session, 0)
           } else if (msg.type === 'ping') {
             wsConn.send({ type: 'pong' }) // client heartbeat: keeps idle proxies/gateways from dropping the WS (touch() above already counted it)
           } else if (['insertText', 'key', 'mouse', 'wheel'].includes(msg.type)) {
-            if (msg.type !== 'wheel' && !(msg.type === 'mouse' && msg.action !== 'mousePressed')) await front(session)
-            await session.driver.dispatchLiveInput(session.activeTargetId, msg)
+            // Receipt order per tab: a release must not overtake its press while the tab is brought to front. The reply is not part of the turn.
+            const targetId = session.activeTargetId
+            if (!targetId) return
+            const raise = msg.type !== 'wheel' && !(msg.type === 'mouse' && msg.action !== 'mousePressed') ? front(session, targetId) : undefined
+            const turn = (session.inputOrder.get(targetId) ?? Promise.resolve()).then(() => raise)
+            session.inputOrder.set(targetId, turn)
+            await turn
+            if (!session.allowedTargets.has(targetId)) return
+            await session.driver.dispatchLiveInput(targetId, msg)
           }
         })().catch(err => {
           wsConn.send({ type: 'error', code: err?.code ?? 'BROWSER_LIVE_ACTION_FAILED', message: err?.message ?? 'Action failed' })
@@ -824,16 +1119,19 @@ export function createBrowserService({
       })
 
       wsConn.on('close', () => {
+        touch(session) // a panel just looked: do not expire on the next tick
         session.subscribers.delete(wsConn)
         for (const [id, peer] of [...session.peers]) if (peer.sub === wsConn) closePeer(session, id)
         syncScreencast(session)
         if (session.subscribers.size === 0) stopStreams(session, session.activeTargetId)
+        else if (activeSubscribers(session).length === 0) haltStreams(session)
       })
     },
 
     async close() {
       runtime?.stop()
       if (reaperTimer) { clearInterval(reaperTimer); reaperTimer = null }
+      await endCdp('BROWSER_SHUTTING_DOWN')
       for (const sid of [...sessions.keys()]) await closeSessionInternal(sid)
       for (const drv of drivers.values()) await Promise.resolve(drv).then(d => d.close()).catch(() => {})
       drivers.clear()

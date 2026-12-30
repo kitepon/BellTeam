@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { validateAiControlState } from './ai-control-state-transfer.mjs'
-import { prepareServerStateOwnership } from './server-state-ownership.mjs'
+import { listenerSockets, prepareServerStateOwnership } from './server-state-ownership.mjs'
 
 const botId = /^[a-z0-9][a-z0-9-]{0,63}$/u
 const failure = code => Object.assign(new Error(code), { code })
@@ -130,12 +130,12 @@ async function validateTree(path) {
 
 const protectedRoots = ['state', 'rooms', 'owner', 'logs', 'shared/tools/bellteam-settings', 'shared/tools/apns']
 
-async function copyTree(source, destination, socket) {
+async function copyTree(source, destination, sockets) {
   const info = await lstat(source)
-  if (info.isSocket() && source === socket) return
+  if (info.isSocket() && sockets.has(source)) return
   if (info.isDirectory()) {
     await directory(source); await directory(destination)
-    for (const name of await readdir(source)) await copyTree(join(source, name), join(destination, name), socket)
+    for (const name of await readdir(source)) await copyTree(join(source, name), join(destination, name), sockets)
     await syncDirectory(destination)
   } else {
     await useFile(await regular(source), () => {})
@@ -144,14 +144,14 @@ async function copyTree(source, destination, socket) {
     if (!await equalFiles(source, destination)) throw failure('SERVER_STATE_FILE_CHANGED')
   }
 }
-async function equalTrees(source, destination, socket) {
+async function equalTrees(source, destination, sockets) {
   const left = await lstat(source), right = await exists(destination)
-  if (left.isSocket() && source === socket) return !right
+  if (left.isSocket() && sockets.has(source)) return !right
   if (!right || left.isDirectory() !== right.isDirectory()) return false
   if (!left.isDirectory()) return equalFiles(source, destination)
-  const names = (await readdir(source)).filter(name => join(source, name) !== socket).sort()
+  const names = (await readdir(source)).filter(name => !sockets.has(join(source, name))).sort()
   if (JSON.stringify(names) !== JSON.stringify((await readdir(destination)).sort())) return false
-  for (const name of names) if (!await equalTrees(join(source, name), join(destination, name), socket)) return false
+  for (const name of names) if (!await equalTrees(join(source, name), join(destination, name), sockets)) return false
   return true
 }
 
@@ -173,7 +173,7 @@ export async function relocateServerRoots({ legacyRoot, serverRoot, direction, t
     await directory(dirname(target))
     if (!info) { await directory(target); continue }
     await directory(source)
-    const socket = name === 'state' ? join(source, 'call-bridge-socket/bellteam.sock') : null
+    const sockets = new Set(name === 'state' ? listenerSockets.map(path => join(source, path)) : [])
     const destination = await exists(target)
     if (destination) {
       await directory(target)
@@ -184,13 +184,13 @@ export async function relocateServerRoots({ legacyRoot, serverRoot, direction, t
     // An empty mount point is not a completed copy of a nonempty source.
     if (sourceEmpty) { if (!destination) await directory(target); continue }
     if (destination && !targetEmpty) {
-      if (!await equalTrees(source, target, socket)) throw failure('SERVER_STATE_TRANSFER_CONFLICT')
+      if (!await equalTrees(source, target, sockets)) throw failure('SERVER_STATE_TRANSFER_CONFLICT')
     } else {
       const staged = join(stagingRoot, name.split('/').at(-1))
       await directory(stagingRoot)
       if (await exists(staged)) await rm(staged, { recursive: true })
-      await copyTree(source, staged, socket)
-      if (!await equalTrees(source, staged, socket)) throw failure('SERVER_STATE_FILE_CHANGED')
+      await copyTree(source, staged, sockets)
+      if (!await equalTrees(source, staged, sockets)) throw failure('SERVER_STATE_FILE_CHANGED')
       if (destination) await rmdir(target)
       await rename(staged, target); await syncDirectory(dirname(target))
     }
@@ -348,14 +348,8 @@ export async function prepareServerStateRuntime({ root, privateRoot = join(root,
     await rename(stagedHome, home)
     await syncDirectory(dirname(stagedHome)); await syncDirectory(root)
   } else await directory(home)
-  const info = await lstat(privateRoot), receipt = join(privateRoot, '.prepared.json')
-  const expected = { schema: 'bellteam.state-directory.v2', device: String(info.dev), inode: String(info.ino) }
-  if (await exists(receipt)) {
-    const saved = await useFile(await regular(receipt), async file => JSON.parse(await file.readFile('utf8')))
-    if (JSON.stringify(saved) !== JSON.stringify(expected)) throw failure('SERVER_STATE_PREPARE_CHANGED')
-    return { status: 'already-prepared' }
-  }
-  await writeRecord(receipt, expected)
+  // Older releases refuse a stale receipt; with it gone they write their own.
+  await rm(join(privateRoot, '.prepared.json'), { force: true })
   return { status: 'prepared' }
 }
 
@@ -392,7 +386,7 @@ async function treeHasFiles(path) {
   if (!info.isDirectory()) throw failure('SERVER_STATE_FILE_INVALID')
   for (const name of await readdir(path)) {
     const child = join(path, name), entry = await lstat(child)
-    if (entry.isSocket() && child.endsWith('/state/call-bridge-socket/bellteam.sock')) continue
+    if (entry.isSocket() && listenerSockets.some(name => child.endsWith('/state/' + name))) continue
     if (await treeHasFiles(child)) return true
   }
   return false

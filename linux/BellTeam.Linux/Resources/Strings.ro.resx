@@ -381,6 +381,8 @@ Nici oprirea notificărilor nu a reușit. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Închide detaliile</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Note de proiectare</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Condiții finale</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>Detaliile și notele au fost mutate în spațiul de stocare</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>Detaliile și notele au fost șterse</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Decizie</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Deschide decizia</value></data>
@@ -483,8 +485,8 @@ Nici oprirea notificărilor nu a reușit. {0}</value></data>
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Ghid de instalare server</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>Conversația membrului pentru relații nu a fost găsită. Actualizează lista de membri și camere.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Oprește acțiunea curentă a lui {0}</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>—răspuns la un fragment</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>—răspuns</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}—răspuns la un fragment</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}—răspuns</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Vorbește cu {0}</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Scrie un mesaj…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>La cele noi</value></data>
@@ -598,9 +600,9 @@ Nici oprirea notificărilor nu a reușit. {0}</value></data>
   <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>Trimite codul de autentificare</value></data>
   <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>Ținta acțiunii nu poate fi verificată. Actualizează starea.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>Începe cu BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Alege AI-ul inițial și autentifică-te pe site-ul oficial. Apoi continuă configurarea discutând cu ghidul.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Mai întâi, alege un AI și conectează-te pe site-ul oficial. Poți adăuga oricând alte AI-uri ulterior, din setări.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Autentificare oficială</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Verifică și începe</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Începe conversația cu ghidul</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Actualizează starea autentificării</value></data>
   <data name="OnboardingView_Render_6" xml:space="preserve"><value>Schimbă AI-ul</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Ecranul de autentificare s-a actualizat. Verifică starea înainte de a continua.</value></data>
@@ -910,21 +912,21 @@ Vreau să configurez asta</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Resursa încorporată {0} nu a fost găsită.</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>Verifică din nou</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>{0} lipsește din product.json.</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Lasă AI să facă configurarea</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Lasă AI-ul să facă configurarea (recomandat)</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Deschide GitHub în browser</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Deschide instrucțiunile și fișierele pentru PC</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Rulați BellTeam pe propriul PC sau server, apoi conectați-vă și folosiți-l din această aplicație.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Prima utilizare</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>De la pregătirea Docker la conectarea aplicației</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Configurează cu AI sau în 3 pași pe PC</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Am deja un server</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Pe aceeași mașină, introduceți http://localhost:18891; pe altă mașină, introduceți URL-ul BellTeam din LAN. Pentru conexiuni externe, folosiți HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Introdu URL-ul afișat la pornire (pe același PC: http://localhost:18891; pe telefon sau alt PC: http://192.168.x.x:18891 etc.). Pentru conexiuni externe, folosește HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>Continuă</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Conectarea a eșuat</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Încearcă din nou</value></data>
   <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>Se deschide BellTeam</value></data>
   <data name="StartupViews_address_1" xml:space="preserve"><value>URL de conectare BellTeam</value></data>
   <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>Copiază URL-ul ghidului</value></data>
-  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>Copiază URL-ul GitHub și cererea</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>Copiază URL-ul și cererea</value></data>
   <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>Eliminați {1} pentru „{0}”?</value></data>
   <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>După eliminare, nu vă mai puteți conecta la acest dispozitiv până la reconfigurarea cheii. Se anulează și câmpul de introducere în așteptare.</value></data>
   <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>După eliminare, activitățile care necesită sudo se opresc până la reconfigurarea cheii. Se anulează și câmpul de introducere în așteptare.</value></data>
@@ -1120,8 +1122,8 @@ Vreau să configurez asta</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Conversațiile și setările de pe acest server nu vor fi șterse. Pentru a-l folosi din nou, va trebui să vă autentificați.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Ștergeți „{0}”?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam rulează în propriul dvs. mediu (Docker) și se conectează la conturile propriei dvs. IA, precum Claude Code sau Codex.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Continuă fără abonament (gratuit: chat cu ghidul în timpul configurării inițiale, vizualizare, export)</value></data>
-  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Introduceți URL-ul BellTeam din LAN. Conexiunile externe folosesc HTTPS.</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Continuă gratuit la conectarea și configurarea inițială a serverului</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Introdu URL-ul afișat la pornirea pe PC (de ex. http://192.168.x.x:18891). Pentru conexiuni externe, folosește HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Ceva nu a funcționat. Verificați conexiunea, așteptați puțin și încercați din nou.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Lista blocărilor</value></data>
   <data name="Stops_Back" xml:space="preserve"><value>Toate diagramele</value></data>
@@ -1191,4 +1193,91 @@ Vreau să configurez asta</value></data>
   <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>S-a deconectat 1 alt dispozitiv.</value></data>
   <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Rolul acestui dispozitiv: principal</value></data>
   <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Rolul acestui dispozitiv: secundar</value></data>
+  <data name="GuidedAuth_OpenTitle" xml:space="preserve"><value>1. Deschide site-ul oficial și conectează-te</value></data>
+  <data name="GuidedAuth_CopyAfterSignIn" xml:space="preserve"><value>După conectare, copiază codul de autentificare afișat.</value></data>
+  <data name="GuidedAuth_CopyUrl" xml:space="preserve"><value>Copiază URL-ul</value></data>
+  <data name="GuidedAuth_PasteTitle" xml:space="preserve"><value>2. Lipește codul de autentificare afișat</value></data>
+  <data name="GuidedAuth_CodePrompt" xml:space="preserve"><value>Lipește codul de autentificare</value></data>
+  <data name="GuidedAuth_Paste" xml:space="preserve"><value>Lipește</value></data>
+  <data name="GuidedAuth_Submit" xml:space="preserve"><value>Trimite codul de autentificare</value></data>
+  <data name="GuidedAuth_Verifying" xml:space="preserve"><value>Se autentifică…</value></data>
+  <data name="GuidedAuth_CopyCodeTitle" xml:space="preserve"><value>1. Copiază codul de confirmare</value></data>
+  <data name="GuidedAuth_CopyCode" xml:space="preserve"><value>Copiază codul</value></data>
+  <data name="GuidedAuth_EnterCodeTitle" xml:space="preserve"><value>2. Deschide site-ul oficial și introdu codul</value></data>
+  <data name="GuidedAuth_WaitingCode" xml:space="preserve"><value>Se așteaptă automat finalizarea conectării…</value></data>
+  <data name="GuidedAuth_WaitingBrowser" xml:space="preserve"><value>Se așteaptă finalizarea conectării în browser… (ecranul se schimbă automat)</value></data>
+  <data name="GuidedAuth_TerminalDisclosure" xml:space="preserve"><value>Afișează terminalul și tastele apăsate (dacă apar probleme)</value></data>
+  <data name="GuidedAuth_StartingCli" xml:space="preserve"><value>Se pornește CLI…</value></data>
+  <data name="OnboardingView_LeadPaste" xml:space="preserve"><value>Conectează-te pe site-ul oficial și lipește codul de autentificare afișat.</value></data>
+  <data name="OnboardingView_LeadDevice" xml:space="preserve"><value>Copiază codul de confirmare de mai jos, apoi deschide site-ul oficial, introdu codul și conectează-te.</value></data>
+  <data name="OnboardingView_LeadOpen" xml:space="preserve"><value>Deschide site-ul oficial și finalizează conectarea. Ecranul se schimbă automat după finalizare.</value></data>
+  <data name="OnboardingView_LeadSelect" xml:space="preserve"><value>Alege metoda de conectare oficială.</value></data>
+  <data name="OnboardingView_SignInTo" xml:space="preserve"><value>Conectare oficială la {0}</value></data>
+  <data name="OnboardingView_SwitchAi" xml:space="preserve"><value>Schimbă AI-ul</value></data>
+  <data name="OnboardingView_DoneTitle" xml:space="preserve"><value>Conectare finalizată</value></data>
+  <data name="OnboardingView_DoneBody" xml:space="preserve"><value>Începe conversația cu ghidul și creează prima echipă de AI.</value></data>
+  <data name="OnboardingView_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max sau Anthropic API)</value></data>
+  <data name="OnboardingView_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro sau OpenAI API)</value></data>
+  <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (cont xAI sau API)</value></data>
+  <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (cont Cursor)</value></data>
+  <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (se recomandă un cont Google dedicat AI-ului)</value></data>
+  <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Verifică contul Google pentru Antigravity</value></data>
+  <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Îți recomandăm să folosești pentru Antigravity un cont Google separat de cel obișnuit. Continui?</value></data>
+  <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Se pregătește instrumentul oficial… (prima dată durează circa 20–30 de secunde)</value></data>
+  <data name="OnboardingView_PreparingSignIn" xml:space="preserve"><value>Se pregătește ecranul oficial de conectare…</value></data>
+  <data name="OnboardingView_Installing" xml:space="preserve"><value>Se instalează instrumentul oficial… După finalizare, ecranul de conectare se deschide automat.</value></data>
+  <data name="StartupViews_GuidePrerequisite" xml:space="preserve"><value>Serverul BellTeam rulează pe Mac, Windows PC sau Linux (nu poate rula doar pe telefon). Dacă rulează deja, introdu URL-ul pe ecranul anterior.</value></data>
+  <data name="StartupViews_GuidePathAbout" xml:space="preserve"><value>Trimite-l unui AI care poate controla PC-ul (Claude Code, Codex, Cursor etc.) pentru a-l porni, apoi introdu URL-ul afișat pe ecranul anterior.</value></data>
+  <data name="AccountGate_FreeCaption" xml:space="preserve"><value>Ghidul de instalare a serverului, configurarea inițială cu ghidul, vizualizarea și exportul sunt gratuite</value></data>
+  <data name="Retention_Title" xml:space="preserve"><value>Date vechi</value></data>
+  <data name="Retention_Detail" xml:space="preserve"><value>Perioadă și destinație</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Se încarcă…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Încărcarea a eșuat. {0}</value></data>
+  <data name="Retention_DeleteChoice" xml:space="preserve"><value>Șterge</value></data>
+  <data name="Retention_NasChoice" xml:space="preserve"><value>Mută pe NAS</value></data>
+  <data name="Retention_DriveChoice" xml:space="preserve"><value>Mută în Google Drive</value></data>
+  <data name="Retention_DeleteText" xml:space="preserve"><value>Datele mai vechi decât perioada setată vor fi șterse. Nu pot fi recuperate.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Datele mai vechi decât perioada setată sunt copiate la destinație și, după verificare, șterse de pe acest server. Bibliotecile descărcate și rezultatele generate sunt șterse fără copiere. Oricine poate deschide destinația le poate citi. Copia de la destinație poate fi singura copie de rezervă. Acolo se copiază și înregistrările de audit ale autentificării (apelanți, nume de elemente, foldere, căi API; fără valori secrete).</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Istoricul conversațiilor vechi nu va mai apărea pe ecran.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Folderele de lucru nefolosite sunt mutate la destinație. Bot le readuce când sunt necesare.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nu s-a șters nimic. Motiv: {0}. Înregistrările de audit ale autentificării expiră în continuare după 90 de zile.</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Nu se șterge nimic până nu alegi o metodă și salvezi.</value></data>
+  <data name="Retention_Periods" xml:space="preserve"><value>Perioada de păstrare</value></data>
+  <data name="Retention_KindChat" xml:space="preserve"><value>Istoricul conversațiilor</value></data>
+  <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Foldere de lucru</value></data>
+  <data name="Retention_KindTranscripts" xml:space="preserve"><value>Jurnale de execuție AI</value></data>
+  <data name="Retention_KindProjects" xml:space="preserve"><value>Biblioteci și rezultate generate</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>Planuri finalizate</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Din planurile finalizate mai vechi decât perioada se elimină detaliile și notele; titlurile și datele rămân. Copia din istoricul Git al unei diagrame se păstrează.</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>{0} zile</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Niciodată</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Folder partajat</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Nume de utilizator</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Parolă</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Conectează și configurează</value></data>
+  <data name="Retention_Connecting" xml:space="preserve"><value>Se verifică conexiunea…</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Destinația este disponibilă</value></data>
+  <data name="Retention_Invalid" xml:space="preserve"><value>Verificați datele introduse</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Conectare cu Google</value></data>
+  <data name="Retention_SignInStep" xml:space="preserve"><value>Deschideți pagina următoare și introduceți codul.</value></data>
+  <data name="Retention_OpenPage" xml:space="preserve"><value>Deschide pagina</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Salvează</value></data>
+  <data name="Retention_Saved" xml:space="preserve"><value>Salvat</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Ultima executare</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Șterse: {0} · mutate: {1} · eșuate: {2}</value></data>
+  <data name="Retention_not_configured" xml:space="preserve"><value>Destinația nu este configurată</value></data>
+  <data name="Retention_unreachable" xml:space="preserve"><value>Destinația nu poate fi accesată</value></data>
+  <data name="Retention_auth_failed" xml:space="preserve"><value>Conectarea la destinație a eșuat</value></data>
+  <data name="Retention_share_not_found" xml:space="preserve"><value>Folderul partajat nu a fost găsit</value></data>
+  <data name="Retention_marker_missing" xml:space="preserve"><value>Destinația diferă de cea configurată</value></data>
+  <data name="Retention_sign_in_pending" xml:space="preserve"><value>Se așteaptă finalizarea conectării</value></data>
+  <data name="Retention_sign_in_denied" xml:space="preserve"><value>Conectarea a fost refuzată</value></data>
+  <data name="Retention_sign_in_expired" xml:space="preserve"><value>Conectarea a expirat</value></data>
+  <data name="Retention_destination_full" xml:space="preserve"><value>Destinația nu mai are spațiu liber</value></data>
+  <data name="Retention_write_refused" xml:space="preserve"><value>Nu se poate scrie la destinație</value></data>
+  <data name="Retention_copy_mismatch" xml:space="preserve"><value>Copia nu a trecut verificarea</value></data>
+  <data name="Retention_policy_unreadable" xml:space="preserve"><value>Setările perioadei de păstrare nu pot fi citite</value></data>
+  <data name="Retention_failed" xml:space="preserve"><value>A apărut o eroare la destinație</value></data>
 </root>

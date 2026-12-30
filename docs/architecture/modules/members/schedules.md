@@ -48,6 +48,7 @@ flowchart TD
 | command結果配送 | `performCommandSchedule` → 既`Messenger.sendmessage` | `notify=result`かつ0の時だけ、終了コードと既末尾5行（stdout優先）を`from:scheduler,target:bot.id`で一回。Ownerへは送らない。配送失敗は元reportErrorへ。job再実行/再送はしない |
 | command失敗配送 | `performCommandSchedule` → 既`Messenger.sendmessage` | 元結果の非0/例外から同じ失敗文を予定所有BotとOwnerへ各一回。両方の受付完了/失敗を回収し、配送失敗を伝播。job再実行/通知再送はしない |
 | command停止 | AiControl → `interruptCommands` | 全jobへ先にabortし、completionを集めstopConfirmedを確認 |
+| Body停止 | Body close → `shutdownCommands` | 停止flagを先に立て、予定commandと待ちcommandを全てabortして待つ（pause状態は変えない）。以後claim・command開始をしない。中断した`once`は再実行せず、予定所有Bot（接続予定はtaskの担当Bot）へ中断を1通保存。繰り返し予定は次回時刻に実行。手動実行は通知しない（予定は残る） |
 | 手動 | HTTP run → `runBotSchedule` | 既存予定を読むがmarkScheduleRunしない。返却202は発行まで |
 | 全体再開 | AiControl → `prepareResume` | 進行tickを待ち、同leaseで停止解除要求時刻以前だけskipDue。lastRunAtと新revisionを保持 |
 | 定時の席整理・退役予定GC | `pruneRetiredSchedules` / `runNightlySessionRestarts` | 東京03時、当日一回。同じtickの期限予定のclaim/発行のあと、(1) 無効化済みの一回予定（`once` で `lastRunAt ?? at` から24時間経過）・完了済みターン終了継続（`after_turn` で `lastRunAt` から24時間経過）・`until` 期限切れから24時間経過した無効予定・消化後24時間経過（または接続先工程終了済み）の無効 `connect` 予定を revision 一致確認の上で `removeSchedule` で自動削除（`until`/`connect` を持たない通常の休止中反復予定は保持）、(2) idleかつ生きた席（`isRunning(bot,{liveOnly:true})`）でThroughline完了ターン閾値以上の席を最大8並列で再起動する |
@@ -204,7 +205,7 @@ Bot command schedules accept an optional `notify`: `failure` (default, existing 
 | other non-zero, signal, runner exception | failure to Bot + Owner (SC4) | failure to the owning Bot only (target `bot.id`); never to the Owner (PW9, [process-waits.md](process-waits.md)) |
 | aborted by AI stop | no message | no message |
 
-Caller limits (SEC-173(a)): `set_schedule` / `remove_schedule` from a remote seat (the caller Bot has `terminalId`) or a fork act only on the caller's own Bot (`botId` omitted or equal to `from`; else `SCHEDULE_FOREIGN_BOT_FORBIDDEN` 403), and a fork never stores a `command` or `template` (`SCHEDULE_COMMAND_FORK_FORBIDDEN` 403). Read-time checks, no stored state. A container seat is unchanged.
+Caller limits (SEC-173(a)): `set_schedule` / `remove_schedule` from a remote seat (the caller Bot has `terminalId`) or a fork act only on the caller's own Bot (`botId` omitted or equal to `from`; else `SCHEDULE_FOREIGN_BOT_FORBIDDEN` 403), and a fork never stores a `command` or `template` (`SCHEDULE_COMMAND_FORK_FORBIDDEN` 403). Read-time checks, no stored state. A container seat is unchanged. A seat clone follows exactly the rules of its local main seat (no clone check). Its schedule is the Bot's schedule, stores no clone identity and outlives the clone; a command runs in `bot.project`, prompt and `notify=result` deliveries go to the main seat, `after_turn` binds to the main seat's turn, and seat-clones counts a schedule as `other_wait`.
 
 Usage: a one-shot job is `kind=once` with `at` now and the job itself as the command. A repeating check is cron/interval whose command exits 75 while pending and 0 with the result text when the awaited thing has ended. The awaited thing's own failure (CI red) is a finished check: exit 0 and say it in the output. Non-zero means the check itself broke, which keeps the existing Owner-visible failure contract. The woken Bot removes its repeating check with remove_schedule.
 

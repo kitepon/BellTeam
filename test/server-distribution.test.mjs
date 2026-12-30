@@ -15,8 +15,8 @@ test('配布archiveはcommitから必要な公開ファイルを収録し個人�
   await mkdir(join(root, 'scripts'))
   await copyFile(new URL('../scripts/package-server.mjs', import.meta.url), join(root, 'scripts/package-server.mjs'))
   const paths = [
-    'Dockerfile', '.dockerignore', 'package.json', 'package-lock.json', 'src/supervisor.mjs',
-    'integrations/bellteam.mjs', 'config/common-agents.md', 'config/common-agents-gemini-web.md', 'config/harness-products.json', 'config/lattice-harness-entries.json', 'config/rtk-harness-entries.json', 'config/ratchet-harness-entries.json', 'config/ratchet-LICENSE', 'config/ratchet/user-guidance', 'scripts/lattice-sensor-init', 'config/models.json',
+    'Dockerfile', '.dockerignore', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'package.json', 'package-lock.json', 'src/supervisor.mjs',
+    'integrations/bellteam.mjs', 'config/common-agents.md', 'config/common-agents-gemini-web.md', 'config/harness-products.json', 'config/lattice-harness-entries.json', 'config/kitetab-harness-entries.json', 'config/rtk-harness-entries.json', 'config/ratchet-harness-entries.json', 'config/ratchet-LICENSE', 'config/ratchet/user-guidance', 'scripts/lattice-sensor-init', 'config/models.json',
     'config/setup-guide.json', 'config/ponytail-LICENSE', 'config/ssh/90-bellteam-timeout.conf', 'docs/bot-environment.md', 'docs/onboarding.md',
     'config/web-gateway-verification.json', 'config/web-gateway-trusted-root.jsonl',
     'scripts/verify-web-gateway.py', 'scripts/web_gateway_artifact.py',
@@ -39,7 +39,7 @@ test('配布archiveはcommitから必要な公開ファイルを収録し個人�
     'distribution/server/install-resume-state.sh', 'distribution/server/emergency-body.sh', 'scripts/emergency-body.py',
     'distribution/lattice/package.json', 'distribution/lattice/package-lock.json',
     'config/work-graph-verification.json', 'config/lattice-verification.json', 'config/approval-box-extension-verification.json', 'config/auth-mediation-verification.json', 'config/execution-verification.json',
-    'scripts/work-graph-start.c', 'scripts/lattice-start.c', 'scripts/approval-box-extension-start.c', 'scripts/auth-mediation-start.c', 'scripts/auth-mediation/relay.py', 'scripts/auth-mediation/grant', 'scripts/auth-mediation/auth', 'scripts/auth-mediation/auth-admin', 'scripts/auth-mediation/opend-unlock.mjs', 'scripts/verify-work-graph.py', 'scripts/verify-lattice.py', 'scripts/verify-approval-box-extension.py', 'scripts/verify-auth-mediation.py', 'scripts/verify-execution.py',
+    'scripts/work-graph-start.c', 'scripts/lattice-start.c', 'scripts/approval-box-extension-start.c', 'scripts/auth-mediation-start.c', 'config/seat-clones-verification.json', 'scripts/seat-clones-start.c', 'scripts/bellteam-clone-worktree.mjs', 'scripts/verify-seat-clones.py', 'scripts/install-seat-clones-release.py', 'scripts/auth-mediation/relay.py', 'scripts/auth-mediation/grant', 'scripts/auth-mediation/auth', 'scripts/auth-mediation/auth-admin', 'scripts/auth-mediation/opend-unlock.mjs', 'scripts/auth-mediation/vendor-host-start.sh', 'scripts/verify-work-graph.py', 'scripts/verify-lattice.py', 'scripts/verify-approval-box-extension.py', 'scripts/verify-auth-mediation.py', 'scripts/verify-execution.py',
     'scripts/install-work-graph-release.py', 'scripts/install-lattice-release.py', 'scripts/install-approval-box-extension-release.py', 'scripts/install-auth-mediation-release.py', 'scripts/install-execution-release.py',
     'scripts/module-worker-termination.py', 'scripts/body-preflight.mjs', 'scripts/container-update-service.py', 'scripts/container-update-compose.mjs', 'scripts/read-container-update-normal.mjs',
     'runtime/home/auth.json', '.env', 'config/bots.json', 'services/subscriptions/keys/private.p8',
@@ -50,7 +50,7 @@ test('配布archiveはcommitから必要な公開ファイルを収録し個人�
     await writeFile(join(root, path), path === 'distribution/server/updater/root-code-paths.json' ? JSON.stringify({schema:'bellteam.host-updater.code-paths.v1',files:['scripts/container-update-host.py','install.sh','scripts/cleanup-deploy-images.py','scripts/save-deploy-restore-point.py','scripts/verify-update-catalog.py','scripts/update_catalog.py','scripts/module_artifact_verifier.py','scripts/web_gateway_artifact.py','config/update-catalog-verification.json','config/web-gateway-trusted-root.jsonl','distribution/server/updater/bellteam-container-update-host.service.in','distribution/server/updater/bellteam-update-catalog-refresh.service.in','distribution/server/updater/bellteam-update-catalog-refresh.timer','distribution/server/updater/compose.overlay.yaml'].map(name=>({imagePath:'/app/'+name,installPath:name}))}) : path === 'config/bots.json' ? '{"bots":[{"id":"owner-private"}]}' : `${path}\n`)
   }
   await mkdir(join(root, 'distribution/server'), { recursive: true })
-  for (const path of ['distribution-profile.mjs', 'bots.json', 'compose.yaml', 'compose.aiterm-checkpoint.yaml', 'compose.browser-sidecar.yaml', 'compose.run-host.yaml', '.env.example', 'README.md', 'install.sh']) {
+  for (const path of ['distribution-profile.mjs', 'bots.json', 'compose.yaml', 'compose.aiterm-checkpoint.yaml', 'compose.browser-sidecar.yaml', 'compose.run-host.yaml', 'compose.vendor-host.yaml', '.env.example', 'README.md', 'install.sh']) {
     await copyFile(new URL(`../distribution/server/${path}`, import.meta.url), join(root, 'distribution/server', path))
   }
   const bridgeFiles = ['compose.yaml', 'compose.bellteam.yaml', 'bridge.env.example', 'README.md', 'install.sh']
@@ -75,6 +75,7 @@ test('配布archiveはcommitから必要な公開ファイルを収録し個人�
   assert.ok(pathsInArchive.includes('distribution/server/emergency-body.sh') && pathsInArchive.includes('scripts/emergency-body.py'))
   assert.ok(pathsInArchive.includes('config/setup-guide.json'))
   assert.ok(pathsInArchive.includes('config/ponytail-LICENSE'))
+  for (const notice of ['LICENSE', 'THIRD_PARTY_NOTICES.md']) assert.ok(pathsInArchive.includes(notice), notice)
   assert.ok(pathsInArchive.includes('docs/onboarding.md'))
   for (const name of bridgeFiles) assert.ok(pathsInArchive.includes(`bridge/${name}`))
   assert.ok(!pathsInArchive.includes('bridge/bridge.env'), '利用者のBridge認証設定は配布しない')
@@ -82,6 +83,7 @@ test('配布archiveはcommitから必要な公開ファイルを収録し個人�
   assert.ok(pathsInArchive.includes('compose.browser-sidecar.yaml'))
   // Opt-in run host (auth-mediation F25): same shape, a sibling service; the body gets no mount from it either.
   assert.ok(pathsInArchive.includes('compose.run-host.yaml'))
+  assert.ok(pathsInArchive.includes('compose.vendor-host.yaml'))
   for (const path of ['compose.cursor-update.yaml', 'compose.state-maintenance.json', 'src/server-state-transfer.mjs', 'scripts/update-cursor.sh', 'scripts/cursor-update-entrypoint.sh', 'scripts/bellteam-console.mjs']) assert.ok(pathsInArchive.includes(path))
   for (const path of ['scripts/module-start.c', 'scripts/usage-start.c', 'scripts/diagnostics-start.c', 'scripts/seat-exec.c', 'scripts/server-start.c']) assert.ok(pathsInArchive.includes(path))
   assert.ok(pathsInArchive.includes('scripts/install-sce-headers.py'))

@@ -34,6 +34,7 @@ flowchart LR
   CALL --> TOOLS
   TABLE --> VIEW
   VIEW --> TOOLS
+  TICK["keeper timer of the engine, 5 s"] --> KEEP
   TABLE --> KEEP
   KEEP --> ENS
   PREP -.->|ensure_forward failed: terminal alone, same id, same keeper, same P| LAUNCH
@@ -49,7 +50,7 @@ flowchart LR
 | Every later call | `AitermClient.call(name, args)` looks the session up in the table (`args.session_id`, `args.session_ids`, `args.session_name`) and adds the same `remote`. A call that names no session, or one not in the table, is sent unchanged. `agent_stop` with several ids is split by route (ids on `remote` one call per terminal, the rest as today) because Aiterm applies one `remote` to every listed id. The generic reads of the seat view (stage 3) take the per-terminal `pty_list({remote, include})` for switched terminals; the one relayed `pty_list` keeps serving local and `terminal`-bound seats |
 | After a body restart | The table is empty. An entry is rebuilt lazily at the first call for a session whose launch record says `route: 'remote'`: `remoteFor(terminalId)` (Crust; reloads the key into the per-terminal agent first when empty). Until it answers `remote`, the call WAITS, then fails with the terminal's reason if it still cannot: it never falls back to `terminal` (Aiterm holds no binding for that seat). The wait is bounded by the call's own deadline; the next call asks again |
 | Revision change | `remoteFor(...).revision` (registry + host-trust revision) differs from the entry: the entry is replaced at the next call or keeper refresh (the known_hosts file name changes when the Owner confirms a new host key). terminals pushes no event |
-| Keeper | A forward without a terminal binding is held by Aiterm only for 120 s from each `ensure_forward` call (a running seat does not keep it; Elegg 2026-11-23). So `RemoteRoutes.keep()` calls `ensure_forward` again with the same id and the same D for every terminal that has a seat in the table, once a minute per terminal (never rarer than every 100 s), on the seat-view tick, and reads `remoteFor` first so a changed revision replaces the entry. If the calls stop for more than 120 s (a long body swap) the keeper ends its ssh -R and the seats lose their BellTeam route until the next ensure (same P unless the machine's sshd still holds the old listener: then after 4 refusals a new P, which a running seat does not follow; such a seat is restarted by the existing path). `warm()` fills the table from the launch record at body start so the first tick already keeps. A failed round is written once per terminal to the body log and retried |
+| Keeper | A forward without a terminal binding is held by Aiterm only for 120 s from each `ensure_forward` call (a running seat does not keep it; Elegg 2026-11-23). The keeper renews it on **a timer of its own, independent of every seat read** ([Keeper states](#keeper-states)): `RemoteRoutes.keep()` calls `ensure_forward` again with the same id and the same D for every terminal that has a seat in the table and whose last *successful* call is 60 s old or more, and reads `remoteFor` first (5 s) so a changed revision replaces the entry. If no call succeeds for more than 120 s (a long body swap) Aiterm's keeper ends its ssh -R and the seats lose their BellTeam route until the next ensure (same P unless the machine's sshd still holds the old listener: then after 4 refusals a new P, which a running seat does not follow; such a seat is restarted by the existing path) |
 | Close | `pty_close` / restart / session change removes the entry after Aiterm answers; a closed seat's record keeps `route` for the Throughline replay only |
 | Version gate | The seat's terminal Aiterm for the launch side >= 0.70.111 (a Windows terminal >= 0.70.112) and the container >= 0.70.111, and >= 0.70.113 for the transcript read (0.70.112 cut a first-turn page over 64 KiB at 65,536 bytes; Crust's `REMOTE_ROUTE_MINIMUM` carries this) (`aiterm-transcript-read` takes the pinned-ssh flags `--host --user --port --known-hosts --host-key-alias --identity-agent` from that version) (Elegg); Crust's conditions (both >= 0.70.101, trust copy, agent identity) already decide whether `target()` returns `remote`. A condition that fails leaves `terminal` alone: nothing is refused |
 | Seat launcher | `run-seat-aiterm-launch.mjs` treats a launch with `remote` like one with `terminal` (the other machine's folder, private env by name only, no `env_vars` of its own); before a532b2s2g it keyed on `terminal` alone, so the first launch on the route answered `SEAT_LAUNCH_ARGUMENTS` (Centi's rerun 2026-11-24). Aiterm 0.70.112 accepts the launch arguments of the route (checked against its `agent_launch` schema) |
@@ -58,9 +59,31 @@ flowchart LR
 
 No new guard: the only protection is "never fall back to `terminal` for a `remote` seat" (named: Aiterm has no binding for it, so a call without `remote` would address the wrong or no seat); its exit is the next call asking `remoteFor` again.
 
+## Keeper states
+
+Bug 2026-12-30 (bug-remote-forward-keeper-20261230): the only call of `keep()` came after the seat-list read, so a timed-out `pty_list` skipped the renewal and Aiterm ended the forward (`ECONNREFUSED` on every BellTeam tool of the seat). `keep()` also noted the time before the call, so one failure waited another 60 s. The seat read no longer calls it.
+
+The timer belongs to the engine: started with the other producers (`startProducers`: initialize and resume, idempotent), stopped by `RemoteSeats.close()` (handover export and retirement). It runs through quiescing and quiesced, because the seats keep running. It never waits for, or starts after, a seat read. State per terminal:
+
+| State | Event | Next | What happens |
+| --- | --- | --- | --- |
+| Stopped (no timer) | initialize or resume | every terminal in the table is Due or Held | timer starts and the first round runs at once |
+| any | `RemoteSeats.close()` | Stopped | timer cleared (a later resume starts one again); a call in flight ends by itself and nobody waits for it |
+| No seat | launch confirmed (`add`), `warm()`, lazy `of()` | Due, or Held if the terminal already is | `add` notes no time: only a successful keeper call does |
+| Due | tick | Calling | `remoteFor` (5 s), then `ensure_forward` with a 35 s deadline (past Aiterm's own 30 s wait). No answer from `remoteFor`, or a reason other than `TERMINAL_NOT_FOUND` / `NOT_SWITCHED`: the entry the table holds is used; without one the round fails |
+| Calling | tick | Calling | one call per terminal; other terminals are not held up |
+| Calling | success | Held | last success = **the time this call was sent** (Aiterm writes its 120 s on receipt, before it waits for the forward); `ready_at` noted; the failure log is armed again |
+| Calling | failure or deadline | Due | one body-log line per terminal until the next success; the next tick calls again |
+| Held | 60 s since the last successful call was sent | Due | |
+| Held, Due, Calling | last seat of the terminal removed (close, gone from its seat view) | No seat | no further calls |
+| Body restart | table and times are empty | Due after `warm()` | `warm()` fills the table from the launch record; if the record cannot be read, the first call that names a session adds it (`of()`) |
+| Engine exchange | old engine exports: Stopped; successor initializes | Due | at most one extra `ensure_forward` per terminal |
+
+Arithmetic against the 120 s: due at 60 s, tick 5 s, `remoteFor` 5 s, a hung call given up after 35 s, tick 5 s: a second attempt starts by 110 s after the last successful send. A deadline does not undo a call: if Aiterm received it, the 120 s are renewed. Keeper calls are outside the engine's `pending`, so a sleeping terminal holds up no drain or exit. Production check still owed: Aiterm answers `ensure_forward` while its `pty_list` is timing out (same process and connection). Limit: a launch whose `agent_launch` alone takes longer than 120 s is not in the table yet, so nothing renews its forward until it is confirmed (as before).
+
 ## What stage 3 reads for a switched terminal
 
-`sessions[]` of `pty_list({remote, include: ["turn", "own_work"]})` per terminal, one call per terminal per tick, the same row shape as the local ones (Elegg to confirm). A terminal whose Aiterm is older than `include` returns rows without `turn`: read as not returned (the unread of today), same rule as stage 3.
+`sessions[]` of `pty_list({remote, include: ["turn", "own_work"]})` per terminal, one call per terminal per tick, the same row shape as the local ones (Elegg to confirm). The same rows offer each live machine seat its stream reader, which is how a remote seat gets it back after a body restart once its terminal answers ([machine-stream.md](machine-stream.md) "Readers after a body restart"). A terminal whose Aiterm is older than `include` returns rows without `turn`: read as not returned (the unread of today), same rule as stage 3.
 
 ## Answers from Elegg (2026-11-23) and what they change
 

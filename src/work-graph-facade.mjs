@@ -3,7 +3,7 @@ import { readCurrentWork } from './current-work-contract.mjs'
 // Provider invalidations become one serialized root 'refresh'; batches go to the body's SSE subscribers.
 const unavailable = () => Object.assign(new Error('WORK_GRAPH_UNAVAILABLE'), { code: 'WORK_GRAPH_UNAVAILABLE', status: 503 })
 
-export function createWorkGraphFacade({ controller, bots, rooms, transport, ownWork = () => false, ownWorkMs = 5000, coalesceMs = 100, setTimer = setTimeout, clearTimer = clearTimeout }) {
+export function createWorkGraphFacade({ controller, bots, rooms, transport, ownWork = () => false, ownWorkMs = 5000, clones = null, coalesceMs = 100, setTimer = setTimeout, clearTimer = clearTimeout }) {
   const subscribers = new Set(), stops = []
   let chain = Promise.resolve(), session = 0, timer = null, nextTimer = null
 
@@ -30,7 +30,7 @@ export function createWorkGraphFacade({ controller, bots, rooms, transport, ownW
 
   function start() {
     const mine = ++session
-    for (const [owner, name] of [[transport, 'watchCurrentTurn'], [transport, 'watchQueue'], [bots, 'watch'], [rooms, 'watch']]) {
+    for (const [owner, name] of [[transport, 'watchCurrentTurn'], [transport, 'watchQueue'], [bots, 'watch'], [rooms, 'watch'], [clones, 'watchActiveCounts']]) {
       if (typeof owner?.[name] !== 'function') continue
       void Promise.resolve().then(() => owner[name](() => request())).then(stop => {
         if (typeof stop !== 'function') return
@@ -57,7 +57,7 @@ export function createWorkGraphFacade({ controller, bots, rooms, transport, ownW
 }
 
 // Effects the child may call, inside a root call, over existing public ports. Only the listed fields leave the parent.
-export function createWorkGraphEffects({ bots, transport, messagePage }) {
+export function createWorkGraphEffects({ bots, transport, messagePage, seatClones = () => null }) {
   // Rows carry exactly the agreed keys and types; the child's channel rejects anything else.
   const text = value => value == null ? '' : String(value)
   const textOrNull = value => value == null ? null : String(value)
@@ -73,6 +73,8 @@ export function createWorkGraphEffects({ bots, transport, messagePage }) {
       requestSummary: textOrNull(item.requestSummary), image: Boolean(item.image), steered: item.steered === true, startedAt: item.startedAt ?? null,
       // Execution's label for a running read-only fork (work-graph W4); absent = main seat.
       ...(item.seat ? { seat: { kind: text(item.seat.kind), forkId: textOrNull(item.seat.forkId) } } : {}) })) }
+    // SC6: {} while seat-clones is absent or has published nothing.
+    if (method === 'clones.read') return { counts: seatClones()?.activeCounts() ?? {} }
     if (method === 'room.messages') {
       const page = await messagePage('rooms', params.roomId, new URL('http://work-graph.local/?limit=50'))
       return { items: (page?.items ?? []).map(item => ({ id: text(item.id), routing: item.routing && Array.isArray(item.routing.responders)

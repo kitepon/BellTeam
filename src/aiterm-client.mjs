@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { aitermConnectionRegistration } from './aiterm-hooks.mjs'
 import { captureRuntime } from './runtime-selection.mjs'
 import { loadBotEnvironment } from './bot-environment.mjs'
-import { requireSeatProject, seatCommandSpec } from './seat-command.mjs'
+import { requireSeatProject, cloneLaunchCwd, seatCommandSpec } from './seat-command.mjs'
 import { createSeatProcessRunner } from './seat-process.mjs'
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
@@ -176,7 +176,11 @@ export class AitermClient {
   prepareAuthConnection() { return authCapability(this) }
 
   async call(name, args = {}, options = {}) {
-    const { env, meta, launchProject, expectedAuthConnection, expectedConfiguration, admissionCheck, runtime, claudeLogin, privateEnv, resumeSavedEnv } = options
+    const { signal, timeoutMs, env, meta, launchProject, expectedAuthConnection, expectedConfiguration, admissionCheck, runtime, claudeLogin, privateEnv, resumeSavedEnv, cloneEnv } = options
+    // seat-clones s2: only a local agent_launch into the clone folder, with exactly the three names.
+    if (Object.hasOwn(options, 'cloneEnv') && (name !== 'agent_launch' || args.terminal || args.remote || !(env || launchProject)
+      || args.cwd !== (cloneLaunchCwd(launchProject ?? cloneEnv?.THROUGHLINE_PROJECT_PATH, cloneEnv) ?? false)))
+      throw Object.assign(new Error('SEAT_LAUNCH_ARGUMENTS'), { code: 'SEAT_LAUNCH_ARGUMENTS', effect: 'not_started' })
     // remote-seat.md: a terminal launch names only its private env; values are read here, at the launch, and go to the
     // seat launcher's stdin (never argv, log or disk).
     if (privateEnv && (name !== 'agent_launch' || !(args.terminal || args.remote) || !Array.isArray(privateEnv.names) || typeof privateEnv.resolve !== 'function'))
@@ -199,12 +203,12 @@ export class AitermClient {
     if (Object.hasOwn(options, 'launchProject')) {
       requireSeatProject(launchProject)
       // A terminal launch runs its launcher in the server member project; its cwd is the folder on the terminal.
-      if (this.seatProject === null || name !== 'agent_launch' || (!(args.terminal || args.remote) && args.cwd !== launchProject)
+      if (this.seatProject === null || name !== 'agent_launch' || (!(args.terminal || args.remote) && !cloneEnv && args.cwd !== launchProject)
         || Object.hasOwn(options, 'env') || Object.hasOwn(args, 'env_vars'))
         throw Object.assign(new Error('SEAT_LAUNCH_ARGUMENTS'), { code: 'SEAT_LAUNCH_ARGUMENTS' })
       const { stdout } = await createSeatProcessRunner(launchProject)(process.execPath,
         [fileURLToPath(new URL('./run-seat-aiterm-launch.mjs', import.meta.url))], {
-          input: JSON.stringify({ command: this.command, args: this.args, launch: args, meta, ...(runtime ? { runtime } : {}),
+          input: JSON.stringify({ command: this.command, args: this.args, launch: args, meta, ...(runtime ? { runtime } : {}), ...(cloneEnv ? { cloneEnv } : {}),
             ...(this.claudeConfigRoots && args.configuration_root ? { claudeConfigRoots: this.claudeConfigRoots } : {}),
             // Which login the seat-side launcher puts in the CLI env (harness-accounts.md); the token never passes here.
             ...(name === 'agent_launch' && ACCOUNT_LOGINS.includes(claudeLogin) ? { claudeLogin } : {}),
@@ -222,11 +226,11 @@ export class AitermClient {
       // Aitermは値ではなくMCPプロセスの変数名を受け取る。起動ごとに専用の短命接続を使う。
       const login = name === 'agent_launch' && ACCOUNT_LOGINS.includes(claudeLogin) ? await accountLoginEnvironment(claudeLogin, env) : {}
       const secret = privateEnv ? await privateEnv.resolve() : {}
-      const launcher = new AitermClient({ command: this.command, args: this.args, env: { ...env, ...login, ...secret }, claudeConfigRoots: this.claudeConfigRoots, ...(runtime ? { runtimeCapture: runtime } : {}) })
+      const launcher = new AitermClient({ command: this.command, args: this.args, env: { ...env, ...login, ...secret, ...cloneEnv }, claudeConfigRoots: this.claudeConfigRoots, ...(runtime ? { runtimeCapture: runtime } : {}) })
       try {
         // A terminal gets only its named private env and login, never this server's environment.
         const env_vars = privateEnv ? [...new Set([...privateEnv.names, ...Object.keys(login)])]
-          : [...Object.keys(env).filter(key => runtimeEnvironmentKeys.includes(key) || env[key] !== process.env[key]), ...Object.keys(login)]
+          : [...Object.keys(env).filter(key => runtimeEnvironmentKeys.includes(key) || env[key] !== process.env[key]), ...Object.keys(login), ...Object.keys(cloneEnv ?? {})]
         // A resume of a hibernated record keeps the record's saved env names: Aiterm refuses any other name set (AGENT_RESUME_CONFLICT); secret values still come from this launcher's env.
         if (resumeSavedEnv === true && !privateEnv) return await launcher.call(name, args, { meta })
         // The env names are one of the inputs Aiterm compares with the saved recipe on a resume (AGENT_RESUME_CONFLICT); the caller logs them.
@@ -255,7 +259,7 @@ export class AitermClient {
         supported = tools.tools.some(tool => tool.name === accountInput[0] && tool.inputSchema?.properties?.[accountInput[1]]?.type === accountInput[2])
       } catch { /* Nothing was issued by the capability read. */ }
       if (!supported && accountInput[1] === 'fork_from')
-        throw Object.assign(new Error('FORK_UNAVAILABLE: readonly_unenforceable'), { code: 'FORK_UNAVAILABLE', reason: 'readonly_unenforceable', effect: 'not_started' })
+        throw Object.assign(new Error('FORK_UNAVAILABLE: readonly_unenforceable'), { code: 'FORK_UNAVAILABLE', reason: 'readonly_unenforceable', effect: 'not_started', status: 409 })
       if (!supported) throw Object.assign(new Error('ACCOUNT_CAPABILITY_UNAVAILABLE'), { code: 'ACCOUNT_CAPABILITY_UNAVAILABLE', effect: 'not_started' })
     }
     if (name === 'agent_models' && Object.hasOwn(args, 'claude_login')) {
@@ -328,7 +332,9 @@ export class AitermClient {
         // A cold launch on a loaded remote machine passed the SDK's 60 s default (fork.ask -> CONVERSATION_IPC_TIMEOUT, bug-95bbb8b629ab): same budget as the send that follows it.
         : name === 'agent_launch' ? { timeout: SEND_TIMEOUT_MS }
         // agent_wait holds the request for wait_ms (up to 600 s), far past the SDK's 60 s default.
-        : name === 'agent_wait' ? { timeout: (Number.isInteger(args.wait_ms) ? args.wait_ms : 30_000) + 60_000 } : undefined) }
+        // signal cancels the request in Aiterm, so a stopped watch leaves no 600 s call behind (quiesce waits for it).
+        : name === 'agent_wait' ? { timeout: (Number.isInteger(args.wait_ms) ? args.wait_ms : 30_000) + 60_000, ...(signal ? { signal } : {}) }
+        : timeoutMs ? { timeout: timeoutMs } : undefined) }
       catch (error) {
         const end = childEnds.get(callClient)
         const captured = captureMcpRequest(error, 'call', name)

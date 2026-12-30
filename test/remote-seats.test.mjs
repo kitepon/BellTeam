@@ -21,7 +21,7 @@ const bot = { id: 'bot-aaaa1111', terminalId: 'mac-1', projectRoot: '/Users/quo/
 const code = value => Object.assign(new Error(value), { code: value })
 const terminal = { ref: 'owner-macbook', target: { host: 'mac', user: 'quo', port: 22 }, trustRevision: 't1', credentialRevision: 'c1' }
 
-function fixture({ targetErrors = [], accountOwner = 'owner', onTarget = () => {}, os } = {}) {
+function fixture({ targetErrors = [], accountOwner = 'owner', onTarget = () => {}, os, mcpServers } = {}) {
   const log = [], watchers = new Set(), queued = []
   const terminals = {
     connection: { async target(request) {
@@ -29,7 +29,7 @@ function fixture({ targetErrors = [], accountOwner = 'owner', onTarget = () => {
       onTarget(request)
       const failure = targetErrors.shift()
       if (failure) throw Object.assign(code(failure), { effect: 'not_started' })
-      return { terminal, cwd: request.projectRoot, accountOwner, ...(os ? { os } : {}) }
+      return { terminal, cwd: request.projectRoot, accountOwner, ...(os ? { os } : {}), ...(mcpServers ? { mcpServers: mcpServers() } : {}) }
     } },
     watch(listener) { watchers.add(listener); return () => watchers.delete(listener) },
   }
@@ -40,7 +40,7 @@ function fixture({ targetErrors = [], accountOwner = 'owner', onTarget = () => {
   } }
   const launchContext = async (botId, request) => { log.push({ op: 'context', botId, request }); return { text: 'RULES', revision: 'r1' } }
   const records = {}
-  const seats = new RemoteSeats({ terminals, ingress, launchContext, emitQueue: item => queued.push(item.bot.id), recorded: async name => records[name] ?? null })
+  const seats = new RemoteSeats({ terminals, ingress, launchContext, emitQueue: item => queued.push(item.bot.id), recorded: async name => records[name] ?? null, throughlineBinary: async () => '/server/bin/throughline' })
   return { seats, log, queued, records, emit: event => { for (const listener of watchers) listener(event) } }
 }
 
@@ -274,8 +274,9 @@ test('C7: a completed remote turn hands the completed prefix to Throughline; onl
       reads.push(process.args)
       return served++ < 2 ? { schema: 'aiterm.transcript-read.v1', entries: ['{"a":1}\n', '{"b":2}\n'], cursor: { claudeSessionId: 'c1', offset: 12 } } : { entries: [] }
     }
-    const [, script, args, ...parts] = process.args
-    assert.ok(script.includes("spawn('throughline'"))
+    const [, script, binary, args, ...parts] = process.args
+    assert.ok(script.includes('spawn(bin,'))
+    assert.equal(binary, '/server/bin/throughline') // the server's own binary, not a PATH lookup
     const input = parts.join('')
     commands.push({ args: JSON.parse(args), input: input ? JSON.parse(input) : null })
     if (commands.length === 1) return { status: 'error', code: 'E_REMOTE_GAP', expectedCursor: { claudeSessionId: 'c1', offset: 0 } }
@@ -1104,6 +1105,85 @@ test('Aiterm launch refusal before any seat: not started with the proof and Aite
 
 // a67 (delivery-details.md): a wake whose agent_launch met a hibernated record and Aiterm refused its resume closes that
 // record and starts fresh once, with a new seat credential; any other refusal stays a launch failure.
+test('I4b: terminal MCP servers are spread first and recorded; a resume conflict asks once with the recorded names before anything is closed', async () => {
+  let offered = { kitetab: { command: 'node-1' } }
+  const { root, calls, transport, member } = await transportFixture({ mcpServers: () => offered })
+  try {
+    let conflicts = 0
+    const original = transport.client.call
+    transport.client.call = async (name, args, options) => {
+      if (name === 'agent_launch' && conflicts-- > 0) { calls.push({ name, args }); throw Object.assign(new Error('aiterm: AGENT_RESUME_CONFLICT: x'), { aitermResponseReturned: true }) }
+      return original(name, args, options)
+    }
+    const launched = () => calls.filter(call => call.name === 'agent_launch').map(call => call.args.mcp_config.mcpServers)
+    const recorded = async () => Object.values(await transport.readRuntimeLaunches())[0].terminalMcp
+    await transport.wakeNow(member, { membersLease: 'L' })
+    assert.deepEqual(Object.keys(launched()[0]), ['kitetab', 'bellteam', 'call-bridge'])
+    assert.deepEqual(await recorded(), { kitetab: { command: 'node-1' } })
+    offered = { kitetab: { command: 'node-2' }, 'agent-desktop': { command: 'desk' } }
+    conflicts = 1; calls.length = 0
+    await transport.wakeNow(member, { membersLease: 'L' })
+    assert.deepEqual(launched().map(servers => Object.keys(servers)), [['kitetab', 'agent-desktop', 'bellteam', 'call-bridge'], ['kitetab', 'bellteam', 'call-bridge']])
+    assert.equal(launched()[1].kitetab.command, 'node-2')
+    assert.equal(calls.some(call => call.name === 'pty_close'), false)
+    assert.deepEqual(await recorded(), { kitetab: { command: 'node-2' } })
+    conflicts = 2; calls.length = 0
+    await transport.wakeNow(member, { membersLease: 'L' })
+    assert.deepEqual(calls.filter(call => ['agent_launch', 'pty_close'].includes(call.name)).map(call => call.name), ['agent_launch', 'agent_launch', 'pty_close', 'agent_launch'])
+    assert.deepEqual(await recorded(), offered)
+  } finally { await rm(root, { recursive: true, force: true }) }
+})
+
+test('user tools: a resume replays the recorded names (kiterecall included); a failed list keeps them instead of sending none', async () => {
+  let offered = ['notes'], fail = false
+  const { root, calls, transport, member, remote } = await transportFixture({ mcpServers: () => ({ kiterecall: { command: 'recall' } }) })
+  remote.seats.ingress.userTools = { callerReplace: true, list: async () => { if (fail) throw code('X'); return offered.map(name => ({ name })) } }
+  remote.seats.recorded = async name => (await transport.readRuntimeLaunches())[name] ?? null
+  try {
+    let conflicts = 0
+    const original = transport.client.call
+    transport.client.call = async (name, args, options) => {
+      if (name === 'agent_launch' && conflicts-- > 0) { calls.push({ name, args }); throw Object.assign(new Error('aiterm: AGENT_RESUME_CONFLICT: x'), { aitermResponseReturned: true }) }
+      return original(name, args, options)
+    }
+    const launched = () => calls.filter(call => call.name === 'agent_launch').map(call => Object.keys(call.args.mcp_config.mcpServers))
+    const same = ['kiterecall', 'notes', 'bellteam', 'call-bridge']
+    await transport.wakeNow(member, { membersLease: 'L' })
+    fail = true; calls.length = 0
+    await transport.wakeNow(member, { membersLease: 'L' })
+    assert.deepEqual(launched(), [same])
+    fail = false; offered = ['notes', 'mail']; conflicts = 1; calls.length = 0
+    await transport.wakeNow(member, { membersLease: 'L' })
+    assert.deepEqual(launched(), [['kiterecall', 'notes', 'mail', 'bellteam', 'call-bridge'], same])
+    assert.equal(calls.some(call => call.name === 'pty_close'), false)
+    assert.deepEqual(Object.values(await transport.readRuntimeLaunches())[0].userMcp, ['notes'])
+  } finally { await rm(root, { recursive: true, force: true }) }
+})
+
+test('i5 Finding A: the terminal product server wins over a same-name user tool, at launch and on the saved resume attempt', async () => {
+  const { root, calls, transport, member, remote } = await transportFixture({ mcpServers: () => ({ kitetab: { command: 'terminal-kitetab' } }) })
+  let offered = ['kitetab', 'notes']
+  remote.seats.ingress.userTools = { callerReplace: true, list: async () => offered.map(name => ({ name })) }
+  remote.seats.recorded = async name => (await transport.readRuntimeLaunches())[name] ?? null
+  try {
+    let conflicts = 0
+    const original = transport.client.call
+    transport.client.call = async (name, args, options) => {
+      if (name === 'agent_launch' && conflicts-- > 0) { calls.push({ name, args }); throw Object.assign(new Error('aiterm: AGENT_RESUME_CONFLICT: x'), { aitermResponseReturned: true }) }
+      return original(name, args, options)
+    }
+    const launched = () => calls.filter(call => call.name === 'agent_launch').map(call => call.args.mcp_config.mcpServers)
+    await transport.wakeNow(member, { membersLease: 'L' })
+    offered = ['kitetab', 'notes', 'mail']; conflicts = 1
+    await transport.wakeNow(member, { membersLease: 'L' })
+    assert.equal(launched().length, 3)
+    for (const servers of launched()) {
+      assert.deepEqual(servers.kitetab, { command: 'terminal-kitetab' })
+      assert.match(servers.notes.url, /\/user\/notes$/u)
+    }
+  } finally { await rm(root, { recursive: true, force: true }) }
+})
+
 test('a67: AGENT_RESUME_CONFLICT on agent_launch closes the hibernated record and launches fresh once', async () => {
   const { root, calls, transport, member } = await transportFixture()
   try {
@@ -1164,7 +1244,7 @@ test('a532b2s2t: a remote launch result has launch_id null; forward takes the id
   seats.route({ call: async (name, args) => { observed.push([name, args]); if (observeAnswer instanceof Error) throw observeAnswer; return observeAnswer } })
   seats.seatCommand = async process => {
     if (process.executable === 'aiterm-transcript-read') return { entries: ['{"a":1}\n'], cursor: { claudeSessionId: 'c1', offset: 8 } }
-    ingested.push(JSON.parse(process.args.at(-1) ? process.args.slice(3).join('') : '{}'))
+    ingested.push(JSON.parse(process.args.at(-1) ? process.args.slice(4).join('') : '{}'))
     return { status: 'ready', ackedCursor: { claudeSessionId: 'c1', offset: 8 } }
   }
   seats.launched(bot, { session_id: 'bot-aaaa1111', launch_id: null })

@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "સેટિંગ ફેરફારનું ફોર્મેટ તપાસો.",
   "backgroundAgent.harnessInvalid": "વાપરી શકાય તેવું હાર્નેસ પસંદ કરો.",
   "backgroundAgent.modelInvalid": "આ હાર્નેસમાં વાપરી શકાય તેવું મૉડેલ પસંદ કરો.",
+  "backgroundAgent.modelUnavailable": "તમારા એકાઉન્ટના પ્લાનમાં આ મોડેલ શામેલ નથી. અગાઉની પસંદગી યથાવત છે.",
+  "backgroundAgent.modelRefused": "તમારા એકાઉન્ટના પ્લાનમાં સાચવેલું મોડેલ શામેલ નથી, તેથી સારાંશ લખાતા નથી. બીજું મોડેલ પસંદ કરો.",
   "backgroundAgent.effortInvalid": "આ મૉડેલમાં વાપરી શકાય તેવો એફર્ટ પસંદ કરો.",
   "backgroundAgent.revisionConflict": "સેટિંગ બદલાઈ છે. ફરીથી વાંચીને તપાસો.",
   "backgroundAgent.modelsUnavailable": "મૉડેલ સૂચિ ચકાસી શકાતી નથી. કંઈ સાચવ્યું નથી.",
@@ -122,5 +124,12 @@
   "onboarding.guide.speechStyle": "વપરાશકર્તાની ભાષામાં મૈત્રીપૂર્ણ રીતે બોલે છે અને પરિભાષા સમજાવે છે. એકસાથે ઘણા પ્રશ્ન ન પૂછી દર વખતે જરૂરી જ પૂછે છે.",
   "onboarding.guide.role": "વપરાશકર્તા સાથે વાત કરી પહેલી AI ટીમ બનાવવી-ચકાસવી અને ઇચ્છા હોય તો વધારાની સુવિધાઓ ગોઠવવી.",
   "models.checking": "તપાસી રહ્યું છે…",
-  "models.listFailed": "{name} ની મોડેલ સૂચિ મેળવી શકાઈ નથી."
+  "models.listFailed": "{name} ની મોડેલ સૂચિ મેળવી શકાઈ નથી.",
+  "question.answered": "તમારા વિકલ્પ પ્રશ્ન \"{question}\"નો આ જવાબ છે.\n\n{answer}",
+  "secret.completion.own": "તમે વિનંતી કરેલા ગુપ્ત ઇનપુટ \"{label}\" ({id}) વિશે: {result}",
+  "secret.completion.room": "રૂમ {roomId}માં વિનંતી કરાયેલા ગુપ્ત ઇનપુટ \"{label}\" ({id}) વિશે: {result}",
+  "secret.completion.savedFile": "નોંધાઈ ગયું છે. સાચવવાનું સ્થાન: {path}\nજે પ્રોગ્રામને તેની જરૂર છે તે આ ફાઇલ વાંચીને સ્ટાન્ડર્ડ ઇનપુટ અથવા પ્રમાણીકરણ API ને આપે. {care}",
+  "secret.completion.direct": "નોંધાઈ ગયું છે. માન્ય ગુપ્ત-મૂલ્ય રિઝોલ્યુશન માર્ગથી સીધું પ્રોગ્રામને આપો. {care}",
+  "secret.completion.care": "સર્વર અને સીટના વપરાશકર્તા અલગ હોય તો માન્ય વહીવટી માર્ગથી સીધું પ્રોગ્રામને આપો. મૂલ્ય બતાવશો નહીં કે વાતચીત, ટૂલ આઉટપુટ, લોગ અથવા Git માં લખશો નહીં.",
+  "secret.completion.cancelled": "ઇનપુટ રદ કરવામાં આવ્યું."
 }

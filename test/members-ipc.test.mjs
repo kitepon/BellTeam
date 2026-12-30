@@ -12,7 +12,7 @@ import { MEMBERS_STATE_COMPATIBILITY } from '../src/members/state-compatibility.
 import { createMembersRuntimeEffects } from '../src/members-runtime-effects.mjs'
 import { normalizeMembersError } from '../src/members/errors.mjs'
 
-async function start(t, { onEffect: external, authorizeOwner, populate } = {}) {
+async function start(t, { onEffect: external, authorizeOwner, populate, mode } = {}) {
   const root = await mkdtemp(join(process.cwd(), '.members-ipc-'))
   const home = join(root, 'home')
   await mkdir(join(root, 'state/bots'), { recursive: true, mode: 0o700 })
@@ -23,7 +23,7 @@ async function start(t, { onEffect: external, authorizeOwner, populate } = {}) {
   await writeFile(join(root, 'owner/user-rules.md'), '', { mode: 0o600 })
   await populate?.(root)
   for (const cli of ['.claude', '.codex', '.grok', '.cursor', '.gemini']) await mkdir(join(home, cli), { recursive: true })
-  const child = spawn(process.execPath, [new URL('./fixtures/members-runtime-child.mjs', import.meta.url).pathname, 'builtin', root],
+  const child = spawn(process.execPath, [new URL('./fixtures/members-runtime-child.mjs', import.meta.url).pathname, 'builtin', root, ...(mode ? [mode] : [])],
     { env: {}, stdio: ['ignore', 'ignore', 'pipe', 'ipc'] })
   const ended = waitMembersChildClose(child)
   let stderr = ''; child.stderr.on('data', bytes => { stderr += bytes })
@@ -135,6 +135,15 @@ test('configured roots and effects leave configured persistence callbacks availa
   await x.admission.drain(ticket); await quiescing
   assert.equal(x.channel.snapshot().queuedBytes, 0)
   await x.channel.control('exit'); assert.deepEqual(await x.ended, { code: 0, signal: null })
+})
+
+test('the child issues terminals.docs.sync with a 300 s deadline and other effects with the default', async t => {
+  const f = await start(t, { mode: 'effect-deadline' })
+  await f.channel.control('resume')
+  await f.request('owner.read')
+  const seen = JSON.parse(await readFile(join(f.root, 'effect-deadlines.json'), 'utf8'))
+  assert.deepEqual([seen.docs.includes(300000), seen.docs.includes(60000)], [true, false])
+  assert.deepEqual([seen.models.includes(60000), seen.models.includes(300000)], [true, false])
 })
 
 test('ACK and response deadlines report unknown while completion and old lease remain live', async t => {

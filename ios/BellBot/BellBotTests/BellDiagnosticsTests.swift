@@ -28,13 +28,26 @@ final class BellDiagnosticsTests: XCTestCase {
     }
 
     func testPreviewsAndSimulatorStacksAreDroppedAndAppStacksKept() {
-        func stack(_ binary: String) -> Data {
-            Data(#"{"callStacks":[{"callStackRootFrames":[{"binaryName":"BellTeam","subFrames":[{"binaryName":"\#(binary)"}]}]}]}"#.utf8)
+        // MXCallStackTree shape: nested frames with binaryName basenames only, no paths.
+        func stack(_ binaries: [String]) -> Data {
+            let frames = binaries.reversed().reduce("") { sub, name in
+                #"{"binaryUUID":"00000000-0000-0000-0000-000000000000","offsetIntoBinaryTextSegment":1,"sampleCount":1,"address":1,"binaryName":"\#(name)""#
+                    + (sub.isEmpty ? "}" : #","subFrames":[\#(sub)]}"#)
+            }
+            return Data(#"{"callStackTree":{"callStacks":[{"threadAttributed":true,"callStackRootFrames":[\#(frames)]}],"callStackPerThread":true}}"#.utf8)
         }
-        for binary in ["libPlaygrounds.dylib", "PreviewsFoundationOS", #"\/Library\/Developer\/CoreSimulator\/x"#] {
-            XCTAssertTrue(BellDiagnostics.isDevelopmentStack(json: stack(binary)), binary)
+        for development in [
+            ["libsystem_kernel.dylib", "BellTeam", "dyld_sim"],                    // Simulator
+            ["libsystem_kernel.dylib", "XCTestCore", "BellTeam", "dyld"],           // Mac Catalyst XCTest
+            ["libXCTestBundleInject.dylib", "BellTeam", "dyld"],
+            ["libsystem_kernel.dylib", "BellTeam.debug.dylib", "BellTeam", "dyld"], // Debug build
+            ["libPlaygrounds.dylib"],
+            ["PreviewsFoundationOS"],
+        ] {
+            XCTAssertTrue(BellDiagnostics.isDevelopmentStack(json: stack(development)), "\(development)")
         }
-        XCTAssertFalse(BellDiagnostics.isDevelopmentStack(json: stack("SwiftUI")))
+        let release = ["libsystem_kernel.dylib", "libswiftCore.dylib", "SwiftUI", "UIKitCore", "BellTeam", "dyld"]
+        XCTAssertFalse(BellDiagnostics.isDevelopmentStack(json: stack(release)))
     }
 
     func testCrashFieldsKeepTheWatchdogReasonOnOneLine() {
@@ -420,6 +433,19 @@ final class BellDiagnosticsTests: XCTestCase {
         XCTAssertFalse(log.contains("secret"))
     }
 
+    func testMemberPatchIsNamedForGeneratedAndOtherIds() {
+        for (path, expected) in [("/api/bots/bot-deadbeef", "member_save"), ("/api/bots/private-name", "member_save"),
+                                 ("/api/bots/bot-deadbeef/messages/read", "unknown")] {
+            var log = ""
+            let diagnostics = BellDiagnostics { _, _, _, value in log = value }
+            let trace = BellRequestTrace(route: BellRequestTrace.route(for: path), method: "PATCH",
+                startedAt: Date(), failedAt: Date(), appStateAtStart: "active", attempts: 1, metrics: nil)
+            diagnostics.report(URLError(.timedOut, userInfo: [BellRequestTrace.userInfoKey: trace]),
+                               path: path, method: "PATCH", observation: .write)
+            XCTAssertTrue(log.contains("operation=\(expected)\n"), path)
+        }
+    }
+
     func testRequestContextDoesNotInferOperationFromFallbackPath() {
         var log = ""
         let diagnostics = BellDiagnostics { _, _, _, value in log = value }
@@ -601,6 +627,72 @@ final class ConnectionResetTests: XCTestCase {
         await BellAPI(baseURL: url).resetConnections()
         XCTAssertEqual(HTTPCookieStorage.shared.cookies(for: url)?.map(\.name), ["CF_Authorization"])
     }
+}
+
+final class BellNetworkAttemptTests: XCTestCase {
+    private func api(_ diagnostics: BellDiagnostics) -> BellAPI {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [NetworkFailureProtocol.self]
+        return BellAPI(baseURL: URL(string: "https://network-fail.test.invalid")!,
+                       session: URLSession(configuration: configuration), diagnostics: diagnostics)
+    }
+
+    func testFailedRequestRecordsNetworkFieldsWithoutAddressOrMessage() async throws {
+        do {
+            try await api(BellDiagnostics(onReport: { _, _, _, _ in })).delete("/api/bots/first")
+            XCTFail("must fail")
+        } catch {
+            let log = try XCTUnwrap(BellRequestTrace.from(error)).log
+            for name in ["network_protocol", "response_body_bytes_expected", "cellular", "address_family", "metrics_dns_start_ms",
+                         "metrics_tls_end_ms", "cf_ray", "path_interface_at_start", "path_interface_at_end", "path_changed_ms_before_end"] {
+                XCTAssertTrue(log.contains("\nattempt_1_\(name)="), name)
+            }
+            XCTAssertTrue(log.contains("attempt_1_underlying_error_domain=kCFErrorDomainCFNetwork\nattempt_1_underlying_error_code=-1001"), log)
+            XCTAssertTrue(log.contains("attempt_1_cfstream_error_domain=4\nattempt_1_cfstream_error_code=-2102"), log)
+            XCTAssertTrue(log.contains("\nos_version=") && log.contains("\ndevice_model="), log)
+            XCTAssertFalse(log.contains("192.0.2.1") || log.contains("en0") || log.contains("network-fail"), log)
+        }
+    }
+
+    /// The stream has no attempt details, so going through the background never suppresses its report (audit C1).
+    func testEventStreamFailureAcrossBackgroundIsStillReportedWithNetworkFields() async throws {
+        var log = ""
+        let diagnostics = BellDiagnostics { _, _, _, value in log = value }
+        diagnostics.updateAppState("background")
+        do {
+            try await api(diagnostics).events { _ in }
+            XCTFail("must fail")
+        } catch {
+            diagnostics.report(error, path: "/api/events", method: "GET", observation: .reconnecting)
+        }
+        XCTAssertTrue(log.contains("\nattempt_1_network_protocol="), log)
+    }
+
+    func testAddressBecomesOnlyItsFamilyAndPathChangeIsAnyDifference() {
+        XCTAssertEqual(BellNetworkAttempt.addressFamily("192.0.2.1"), "ipv4")
+        XCTAssertEqual(BellNetworkAttempt.addressFamily("2001:db8::1"), "ipv6")
+        XCTAssertEqual(BellNetworkAttempt.addressFamily(nil), "unknown")
+        var state = BellPathState<String>()
+        XCTAssertNil(state.snapshot.interface)
+        state.update("wifi-a", interface: "wifi", tick: 1)
+        state.update("wifi-a", interface: "wifi", tick: 2)
+        XCTAssertNil(state.snapshot.changedTick)
+        state.update("wifi-b", interface: "wifi", tick: 3)
+        XCTAssertEqual(state.snapshot, BellPathSnapshot(interface: "wifi", changedTick: 3))
+    }
+}
+
+private final class NetworkFailureProtocol: URLProtocol {
+    override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "network-fail.test.invalid" }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        client?.urlProtocol(self, didFailWithError: URLError(.badServerResponse, userInfo: [
+            NSUnderlyingErrorKey: NSError(domain: "kCFErrorDomainCFNetwork", code: -1001,
+                                          userInfo: [NSLocalizedDescriptionKey: "192.0.2.1 en0"]),
+            "_kCFStreamErrorDomainKey": 4, "_kCFStreamErrorCodeKey": -2102,
+        ]))
+    }
+    override func stopLoading() {}
 }
 
 private final class ServerErrorProtocol: URLProtocol {

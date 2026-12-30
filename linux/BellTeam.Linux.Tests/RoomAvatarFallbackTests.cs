@@ -13,7 +13,7 @@ public sealed class RoomAvatarFallbackTests
         {
             var body = request.RequestUri!.PathAndQuery switch
             {
-                "/api/bots?avatar=omit" => """{"bots":[{"id":"b1","name":"ベル","displayName":"ベル","online":true,"avatarVersion":"v9"}]}""",
+                "/api/bots?avatar=omit&profile=omit" => """{"bots":[{"id":"b1","name":"ベル","displayName":"ベル","online":true,"avatarVersion":"v9"}]}""",
                 "/api/rooms?avatar=omit" => "{\"rooms\":[{\"id\":\"r1\",\"name\":\"部屋\",\"memberIds\":[\"b1\"],\"defaultBotId\":\"b1\",\"avatarVersion\":\"" + roomAvatar + "\"}]}",
                 _ => null
             };

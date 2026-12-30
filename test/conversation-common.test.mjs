@@ -12,6 +12,8 @@ import { OwnerProfile } from '../src/owner-profile.mjs'
 import { UserRules } from '../src/user-rules.mjs'
 import { createSyntheticNotificationsProcess } from './helpers/notifications-process.mjs'
 
+const recordInitialize = (order, assembly) => ({ ...assembly, initialize() { order.push('conversation'); return assembly.initialize() } })
+
 test('normal conversation parent authenticates ingress and keeps its sole writer through exchange', { timeout: 15000 }, async t => {
   const root = await mkdtemp(join(tmpdir(), 'conversation-common-')), children = []
   t.after(() => rm(root, { recursive: true, force: true }))
@@ -21,21 +23,25 @@ test('normal conversation parent authenticates ingress and keeps its sole writer
   const bots = new BotRegistry({ seedPath, botsRoot: join(root, 'bots') }), settings = new FeatureSettings({ root, environment: {} })
   const ownerProfile = new OwnerProfile({ root }), userRules = new UserRules({ root })
   for (const value of [bots, settings, ownerProfile, userRules]) await value.initialize()
+  const order = []
   const runtime = await createApplicationRuntime({ root, appRoot: new URL('../', import.meta.url).pathname, home: join(root, 'home'),
     environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: '0', BELLTEAM_REMOTE_SEAT_PORT: '0' },
     client: { async call() { return { content: [{ type: 'text', text: '(セッション無し)' }] } }, async close() {} },
     bootstrap: { bots, settings, ownerProfile, userRules, refreshGlobalInstructions: async () => {}, aiterm: { command: 'synthetic', args: [] },
       createNotificationsProcess: createSyntheticNotificationsProcess,
-      createConversationAssembly: options => createConversationAssembly({ ...options,
+      // body-shutdown.md B: the auth caller sockets' module starts before the conversation is awaited.
+      createAuthMediationProcess: () => ({ async start() { order.push('auth-mediation') }, async close() {}, snapshot: () => ({ available: false }), request: async () => { throw new Error('not running') } }),
+      createConversationAssembly: options => recordInitialize(order, createConversationAssembly({ ...options,
         prepareRelease: async versionId => ({ versionId, appRoot: `/run/bellteam-maintenance/conversation/releases/${versionId}/payload` }),
         spawnProcess: (_entry, args, options) => {
           for (const old of children) assert(old.exitCode !== null && !old.connected && old.stdout.closed && old.stderr.closed)
           const child = spawn(process.execPath, [new URL('./fixtures/conversation-channel-child.mjs', import.meta.url).pathname, root, args[0]], options)
           children.push(child); return child
-        } }),
+        } })),
     } })
   t.after(() => runtime.close())
   for (const producer of ['scheduler', 'selfTurns', 'seatTurns', 'idleSessions']) if (runtime.services[producer]) runtime.services[producer].start = () => {}
+  assert.deepEqual(order, ['auth-mediation', 'conversation'])
   await runtime.start()
   const port = runtime.gateway.address.port, url = `http://127.0.0.1:${port}`
   const internal = `http://127.0.0.1:${runtime.internalServer.address().port}`

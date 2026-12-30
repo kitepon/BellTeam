@@ -27,5 +27,17 @@
   "kind.sudo": "sudo-passord",
   "secret.label": "{kind} for terminal {id}",
   "secret.loginLabel": "Påloggingspassord for {os} på terminal {id}",
-  "folder.insideGit": "Denne mappen ligger i et Git-repositorium på {os}. Velg en mappe utenfor alle repositorier."
+  "folder.insideGit": "Denne mappen ligger i et Git-repositorium på {os}. Velg en mappe utenfor alle repositorier.",
+  "products.node": "Oppdater Node.js på denne terminalen til versjon 22 eller nyere.",
+  "products.install": "Installasjonen mislyktes på denne terminalen. Det prøves på nytt ved neste oppstart.",
+  "products.addon": "Dette krever KiteTab 1.0.0 (versjonen med Chrome-utvidelsen), som ikke er utgitt ennå. Du trenger ikke gjøre noe nå.",
+  "products.openChrome": "KiteTab virker når Chrome er åpen og KiteTab-utvidelsen er godtatt. En økt som ble startet før det, må startes på nytt.",
+  "products.access": "Tillat styring via SSH under Tilgjengelighet på denne terminalen.",
+  "products.desktop": "Denne tilkoblingen kan ikke styre skrivebordet (det finnes ingen interaktiv skrivebordsøkt).",
+  "products.retry": "Denne terminalen kunne ikke kontrolleres. Det prøves på nytt ved neste oppstart.",
+  "products.uv": "Installer uv på denne terminalen.",
+  "products.recallRun": "Kjør dette på terminalen for å bruke KiteRecall: {command}",
+  "products.typesafeKey": "Skriv TypeSafe-API-nøkkelen din i en fil, og kjør: {command} (overfør jev-bookmarks-innstillinger: kiterecall install)",
+  "products.history": "Chrome-loggen kan ikke leses. Start Chrome én gang på denne terminalen og tillat tilgang til loggen.",
+  "products.typesafe": "KiteRecall sender sidetitler, vertsnavn og stier (ved keep også maskert sidetekst) til TypeSafe med din egen nøkkel."
 }

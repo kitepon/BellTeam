@@ -78,6 +78,82 @@ HTTPの`POST /api/rooms/:id/messages`（`http-room-api.mjs`、会話の所有）
 
 Ownerの部屋投稿の任意`reply_to`（部屋の行のid）は、直接送信の`reply_to`として宛先へ渡る。引用の原本は部屋の統合ログの行から引く（[reply.md](reply.md)）。
 
+## Room log index checkpoint (bug-6c872f8d486f-r5, design; Eternity audit CONDITIONAL_PASS at a616e773, findings 1-6 folded in)
+
+Problem: a process that starts parses each room's whole log on its first read. Production (Enikk, 2026-12-29 06:16 JST): 25 room logs, 4,314,591,624 bytes, 1,670,355 lines (a later line with the same id replaces the earlier one, so fewer index rows); the smallest is 6.4 MB, so every room reaches the 4 MiB minimum; room-6d9a1bb0 is 1,326,549,885 bytes / 510,682 rows, first read 30,808 ms, second 2 ms; `history.recentRooms` reads the rooms one after another, so `GET /api/rooms` pays the sum (58-59 s). The client timeout is 15 s. Most of the large first read is index rebuilding, not parsing (audit measurement: 650k rows in 4,000-row `setMany` pieces 21.7 s, in one call 0.5 s).
+
+### Two changes
+
+1. **One `setMany` per read.** `readAppended` collects the entries of all 8 MiB pieces of one read (restored rows first) and calls `index.setMany` once at its end, also when a later line throws; `offset` moves together with that call, so offset and index never disagree. `record.item` is held only while the read has at most `ROOM_TIMELINE_PRIME` rows. This also shortens the first read after deploy, which no checkpoint can help.
+2. **Checkpoint.** `rooms/<id>/timeline.index.json` is a cache of the `RoomTimeline` index, never the truth: `{schema:'bellteam.room-index.v1', ino, offset, tailHash, refs, strings}`; one ref per row id in first-appearance order (the insertion order of `state.keys`, which decides rows with equal time): `[id, at, off, len, peer]` (`peer` indexes `strings`, -1 = none). `readAppended` copies `at` onto the Ref, so a save reads Refs only. No message body. No port, log format, writer, or watcher topic changes (`RoomRegistry.watch` ignores other file names).
+
+Shared with the direct-log checkpoint in `conversation-index-checkpoint.mjs`: `tailHashOf`, the sliced atomic writer (header, rows, trailing string table) and the leftover-tmp removal. Supplied by each log: schema, header fields, row encoder, well-formed check, thresholds. The direct-log format does not change.
+
+"Well formed" for a room: schema, string `ino` and `tailHash`, integer `offset`; every ref has a string `id`, `at` a string or `null` (a row without `at` is accepted by the index today; `null` is restored as `undefined`, one test), integer `off` and `len`, `peer` inside `strings` or -1.
+
+```mermaid
+flowchart LR
+  Writers["child + body: appendRoomEntries (unchanged)"] --> Log["rooms/id/timeline.jsonl (truth)"]
+  Read["RoomTimeline.readAppended"] -->|"offset 0"| Load{"checkpoint: same inode, offset <= size, same 64 KiB before offset, well formed?"}
+  Load -->|yes| Restore["batch starts with every ref of the file"]
+  Load -->|no| Zero["empty batch, offset 0"]
+  Restore --> Tail["parse lines after offset (8 MiB pieces)"]
+  Zero --> Tail
+  Log --> Tail
+  Tail --> Past{"a restored ref past the file's offset the tail did not set again?"}
+  Past -->|yes| Drop["remove the file, full read"]
+  Past -->|no| Apply["one index.setMany"]
+  Drop --> Apply
+  Apply --> Due{"save due?"}
+  Due -->|yes| Save["tail hash from this read's open handle; then background: remove old tmp, slices with a turn between, fsync, rename"]
+  Save --> File["rooms/id/timeline.index.json"]
+  File --> Load
+```
+
+### Thresholds and budget
+
+Save due: `offset >= 4 MiB` and `offset - last saved >= max(4 MiB, min(64 MiB, offset / 16))` (constructor options). The step grows with the log, so a large index is not rewritten often, and each room's unparsed tail is below `max(4 MiB, size / 16)`, at most 64 MiB.
+
+Budget is the sum over rooms for the first `GET /api/rooms` after a restart. With the sizes below, the tails are at most 267 MiB in total (about 6.5 s at the measured, sort-inflated 23 ms/MiB of the large room), plus restoring at most 1.67 M rows at about 2 us per row (about 3.3 s): under 10 s, estimated, not measured. Restoring one large room is one blocking turn of the child (audit: 650k rows about 1.2 s).
+
+| Room log size (bytes) | Rooms |
+| --- | --- |
+| 1,327,752,405 (room-6d9a1bb0) | 1 |
+| 236 MB - 430 MB | 5 |
+| 119 MB - 148 MB | 7 |
+| 35 MB - 70 MB | 6 |
+| 6.4 MB - 32 MB | 6 |
+
+Acceptance (production-size logs, after a restart with checkpoints present): first `GET /api/rooms` and first `GET /api/rooms/room-6d9a1bb0/messages` each under 15 s.
+
+### State of one `RoomTimeline`
+
+The `state` object is owned by `RoomTimeline` and replaced only inside its queue.
+
+| State | Event | Next |
+| --- | --- | --- |
+| empty (offset 0) | read, valid checkpoint | indexed, marked restored, tail parsed |
+| empty | read, no / invalid / unreadable checkpoint | full read |
+| indexed | read, log appended | parse the new lines, one `setMany`; save when due |
+| indexed | read, other inode / shorter / same-size rewrite | empty (then the empty rows, same read) |
+| restored | `#draw`: JSON parse failure, short read, or id mismatch | the call fails `ROOM_TIMELINE_INVALID`; the state is only marked suspect (`#draw` runs outside the queue) |
+| indexed, not restored | the same draw failure | the call fails `ROOM_TIMELINE_INVALID`; nothing else changes |
+| indexed | `#draw`: open or I/O error | the error is returned; not suspect |
+| suspect | next read (inside the queue) | delete the checkpoint file, empty, full read |
+| saving | state replaced by a reset | temporary file dropped, nothing renamed |
+| saving | room directory removed, write error, process killed | nothing renamed; the old file (or none) stays |
+| any | before a new save | leftover `timeline.index.json.*.tmp` of this room are removed (another process may lose its own save: only time) |
+| any | process restart | empty; the file on disk is judged by the rows above |
+
+- The snapshot of a save is `ino`, `offset` and the refs that exist then. A ref changed in place by a later append while slices are written points past `offset`; the tail parse after a restore reads that line again and sets it.
+- A [bad line](#bad-lines-in-a-room-log) does not fail a read, and a checkpoint covers it like any other bytes.
+- Self-exit: the only refusal is `ROOM_TIMELINE_INVALID` from `#draw`; a wrong restored ref costs one failed call, then the file is gone. After a full read the file is not the cause, so no forced full read per request.
+- Limit: the first read after deploy (and after a restart that interrupted it) has no checkpoint and parses everything once. Start time still grows with the row count.
+
+### Tests (with the implementation)
+
+One `setMany` per read with the same result as before (also a bad line in a later piece); restore + tail equals a full read, with rows changed before, during and after the save and equal times; wrong ref: one failed call, file gone, next read correct; draw failure during a running append read; many mid-size rooms in one `recentRooms`; leftover tmp.
+
 ## 部屋予定の消化保存
 
 ```mermaid
@@ -94,3 +170,51 @@ flowchart LR
 `claimDue({roomId,scheduleId,expectedRevision,expectedNextRunAt,ranAt})`は現在のtupleを照合し、消化保存成功後に消化直前のscheduleを返す。`skipDue`は同じ入力/返却でlastRunAtを保持する。revision無しは0。targets整理がrevisionを変えなくても最新値を返す。有限時刻とrevisionを検証し、無効/未来/競合/消去済み予定はnull、保存失敗は例外。onceを無効にし、反復は評価時刻から次回へ進める。lastRunAtは配送成功ではなく試行消化時刻。保存後喪失の未配送はあり得るが、消化stateから発行権を作り直さない。手動runと既mark窓口は変更しない。別processのRoom writerや永続queueを増やさず、発行/停止epochはmembers/executionが所有する。
 
 Room削除も同じmutation境界を通し、進行claimの保存完了後にdirectoryを消す。削除と保存の競合で部屋directoryを作り直さない。既schedule読取の不正/失敗を無視して削除は進めない。
+
+## Bad lines in a room log
+
+Production 2026-12-30: the host stopped without a shutdown; six room logs kept a run of zero bytes (the unflushed appends) directly before the next good row, on the same line, because the writer appended without looking at the tail. `readAppended` threw on that line, so `rooms.list` answered 503 for every room. Two repairs: a writer never joins a row to a fragment, and a reader never fails on one line.
+
+**Writers.** `appendRoomEntries` and the machine stream writer append through one helper (`appendLines`, under the write lock they already hold): if the file does not end with LF, an LF goes first. The reader rule stays for lines already joined and for an older Body still writing.
+
+**Room reader rule.** Parse the line. If it is not a row, parse again from the **last** `{"schema":"bellteam.room-timeline.v1",` in it (a row starts with these bytes, and they cannot appear inside a JSON string). What is before that point, or the whole line if there is no such row, is the bad range. A row is: that schema and a string `item.id`. The function is `roomLine`; retention uses the same one.
+
+```mermaid
+flowchart LR
+  Line["complete line (ends with LF)"] --> Parse{"a row?"}
+  Parse -->|yes| Index["index ref: off, len of the row"]
+  Parse -->|no| Head{"row header later in the line?"}
+  Head -->|"yes, and the rest is a row"| Index
+  Head -->|"yes: bytes before it"| Bad["bad range: offset, length, reason nul / syntax / schema"]
+  Head -->|no| Bad
+  Bad -->|"after offset moves past it, not awaited"| Count["count the line numbers (own handle, one pass)"]
+  Count --> Diag["onCorruption: diagnostic MESSAGE_LOG_INVALID {line, offset, length, reason}"]
+  Count --> Err["stderr: BellTeam room log invalid: room=ID offset=N length=N reason=R"]
+```
+
+| Line | First read (offset 0) | Append read | Checkpoint | Restart |
+| --- | --- | --- | --- | --- |
+| good row (leading spaces included: first aid of 2026-12-30) | indexed | indexed; same id replaces the earlier ref | holds its ref | restored |
+| zero run, then a good row on the same line | row indexed from its own offset; zero run reported (`nul`) | same | offset passes the zero run; ref points at the row | not read again, not reported again |
+| zero run or partial row alone on a line | skipped, reported (`nul` if it holds a zero byte, else `syntax`) | same | offset passes it | same |
+| torn row, then a good row on the same line | row indexed; torn part reported | same | same as above | same |
+| valid JSON, wrong schema or no `item.id` | skipped, reported (`schema`) | same | offset passes it; a newer reader of a new schema must remove the checkpoint | same |
+| last bytes without LF (being written, or zeros left by the stop) | not consumed, not reported | judged by the rows above once LF arrives (the next append writes it) | offset stays before it | read again |
+| no checkpoint, or checkpoint dropped | the whole log is read, so every bad range is reported again | - | - | - |
+
+- Port: `new RoomTimeline(path, {onCorruption})`, passed by `new RoomRegistry({..., onCorruption})`. The conversation child gives its `diagnostic`; the in-Body assembly gives `onLogCorruption`. Without one (restore, row fan-in, which never reads) the stderr line is the only report. A report that fails never fails the read.
+- The diagnostic keeps the shape the Body already accepts. Diagnostics keeps one row per code and module, so the stderr line is the only record that names the room; it passes the module stderr mask (no quotes, tokens under 40; a room id of 35 characters or more would be redacted, generated ids are `room-` and 8).
+- Line numbers are counted outside the room's read queue, so `rooms.list` does not wait for them.
+- A good row whose own LF was zeroed (row, zeros, row) keeps only the last row (limit).
+- Rows lost from a room log are not restored by this change. A direct row is fsynced to `direct-messages.jsonl` before the fan-in, so it is still there and could be appended again (the same id replaces); a machine row was as unflushed as the room row. A row that changes later is appended again.
+- The log is never rewritten by a reader. No new guard: one refusal (the failed read) is removed.
+
+### Machine stream and retention
+
+| Read | Line with a zero run before a record | Other bad line |
+| --- | --- | --- |
+| window (start, older pages), page from file, cursor, history index, `line(seq)` | the zeros are skipped (`unzeroed`: after the last NUL), the record is read | skipped silently, as before |
+| retention list / export / remove, stream file | same; the export carries the record without the zeros | skipped, kept in the file |
+| retention export / remove, room rows | `roomLine`: the row is found, exported without the bad bytes; removal drops its whole line | kept |
+
+No machine stream read fails on a bad line. These reads and the stream writer run in the Body, so this part is live with the Body image, not with the conversation module alone.

@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Vérifiez le format de la modification des paramètres.",
   "backgroundAgent.harnessInvalid": "Choisissez un harnais disponible.",
   "backgroundAgent.modelInvalid": "Choisissez un modèle disponible avec ce harnais.",
+  "backgroundAgent.modelUnavailable": "Le forfait de votre compte n’inclut pas ce modèle. Le choix précédent est conservé.",
+  "backgroundAgent.modelRefused": "Le forfait de votre compte n’inclut pas le modèle enregistré : aucun résumé n’est rédigé. Choisissez un autre modèle.",
   "backgroundAgent.effortInvalid": "Choisissez un niveau d'effort disponible avec ce modèle.",
   "backgroundAgent.revisionConflict": "Les paramètres ont été modifiés. Rechargez-les pour vérifier.",
   "backgroundAgent.modelsUnavailable": "Impossible de vérifier la liste des modèles. Rien n'a été enregistré.",
@@ -122,5 +124,12 @@
   "onboarding.guide.speechStyle": "Parle avec chaleur dans la langue de l’utilisateur et explique les termes techniques. Ne cumule pas les questions et ne demande que le nécessaire à chaque fois.",
   "onboarding.guide.role": "Échanger avec l’utilisateur pour créer et tester la première équipe d’IA et, à sa demande, configurer des fonctions supplémentaires.",
   "models.checking": "Vérification…",
-  "models.listFailed": "Impossible d’obtenir la liste des modèles de {name}."
+  "models.listFailed": "Impossible d’obtenir la liste des modèles de {name}.",
+  "question.answered": "Voici la réponse à votre question à choix « {question} ».\n\n{answer}",
+  "secret.completion.own": "Au sujet de la saisie secrète « {label} » ({id}) que vous avez demandée : {result}",
+  "secret.completion.room": "Au sujet de la saisie secrète « {label} » ({id}) demandée dans le salon {roomId} : {result}",
+  "secret.completion.savedFile": "Elle a été enregistrée. Emplacement : {path}\nFaites lire ce fichier par le programme qui en a besoin et transmettez-le à l’entrée standard ou à une API d’authentification. {care}",
+  "secret.completion.direct": "Elle a été enregistrée. Transmettez-la directement au programme via le point de résolution des secrets approuvé. {care}",
+  "secret.completion.care": "Si le serveur et le siège utilisent des utilisateurs différents, transmettez-la directement au programme par une voie d’administration approuvée. N’affichez pas la valeur et ne l’écrivez pas dans la conversation, les sorties d’outils, les journaux ou Git.",
+  "secret.completion.cancelled": "La saisie a été annulée."
 }

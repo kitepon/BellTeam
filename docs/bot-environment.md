@@ -52,7 +52,7 @@ for deb in "$S"/cache/archives/*.deb; do dpkg -x "$deb" "$R"; done
 
 ## 環境変数とコマンド
 
-`BELLTEAM_PROJECT` は自分のプロジェクトの絶対パスになる。既定のPATHは自分の `.local/bin`、`node_modules/.bin`、コンテナのPATHの順。npmのグローバル導入先も自分の `.local` に設定される。npmとpipのキャッシュはそれぞれ自分の `.cache/npm`、`.cache/pip` に置く。共有のHOMEとCLI認証・MCP登録先は従来のまま。
+`BELLTEAM_PROJECT` は自分のプロジェクトの絶対パスになる。既定のPATHは自分の `.local/bin`、`node_modules/.bin`、コンテナのPATHの順。npmのグローバル導入先も自分の `.local` に設定される。npmとpipのキャッシュはそれぞれ自分の `.cache/npm`、`.cache/pip` に置く。SQLiteの一時ファイル（大きな並べ替えや集計）は `SQLITE_TMPDIR` で自分の `.cache/sqlite` に出し、全席が共有する `/tmp` を使わない。共有のHOMEとCLI認証・MCP登録先は従来のまま。
 
 BellTeam本体だけが使う合鍵（`BELLTEAM_BUGHUB_KEY`）は、席の環境に入らない。env.shで同じ名前を入れても、会話用CLIとコマンド予定には渡らない。
 
@@ -72,5 +72,9 @@ env.shはBashで読み、変数の代入も自動的にexportする。関数やa
 会話用CLIは起動時にこの環境を受け取り、子プロセスとMCPへ引き継ぐ。変更済みのenv.shを現在の会話中に使うにはシェルで読み込むか、対象プログラムの絶対パスを指定する。次のセッション起動からは自動で適用される。CLI自身がシェル設定でPATHを変更する場合も、絶対パスを使える。
 
 コマンド予定は毎回env.shを読み、同じ環境で `sh -c` を実行する。env.shが失敗した予定は従来のコマンド失敗として報告される。新しいBotにもenvironmentフォルダが作られるが、setup.shとenv.shは本人が必要な時に作る。
+
+KiteTab（ブラウザ操作の標準MCP）は、BellTeamのBotの席では本体内蔵のブラウザへ `bellteam-kitetab mcp` でつながる。MCPの呼び出しが理由を示さず失敗する時は、`bellteam-kitetab ab get url` を一度実行すると理由が標準エラーに出る。仕組みは[KiteTabの起動口](architecture/modules/runtime/kitetab-launcher.md)。
+
+保存期間の設定が「保存先へ移す」の時、長く使っていない `work/<名前>` は保存先へ移り、跡に `work/<名前>.moved.md` が残る。必要になったら BellTeam MCP の `restore_work_folder` で戻す。
 
 複数Botが使うツールは、共通の置き場へ一つだけ置く。置き方とMCP登録先は規範に従う。共有ツールの導入が必要なBotは、自分のsetup.shから共通の構築スクリプトを呼べる。共有領域に置いたという理由で全Botへ導入・登録することはない。

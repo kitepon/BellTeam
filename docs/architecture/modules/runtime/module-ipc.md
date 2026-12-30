@@ -12,7 +12,26 @@ streamed:trueのendpointは既open/data/credit/end/closed/abort/rejected/control
 
 新moduleの固定error code/outcome/statusだけをwireへ出し、statusは整数400..599。自由message/stackを送らない。legacy membersだけstatusCodes=[400,403,404,409,503]を明示し既型を保持する。Root再採否や既業務成功群の再走は加えず、新stream共存/実body終端/status保持と変更したmembers低層の境界だけを検証する。
 
-root呼び出しは同時64を超えると、拒否せず種類別root専用のFIFO待ち列で空きを待つ（BugHub ef83d4ee: 一覧画面のavatar約123件が同時に来て67件が503になった）。待ちの期限は呼び出した時刻から数えるcaller deadline（既定60秒）で、期限切れは未送信のまま`MODULE_IPC_TIMEOUT`/`not_accepted`で列を抜ける。断線・fail()は待ち全件を`MODULE_IPC_DISCONNECTED`/`not_accepted`で返す（これが待ちから抜ける道）。空きは実completion（`finish`）とissue失敗の全出口で返し、期限切れで呼び手へは失敗を返したin-flightも、実resultが来た時点で次の待ちへ空きを渡す。次の発行は1ターン後で、相手が同じ空きを解放してから送る。effect/callback/projection/control等は従来どおり上限で即拒否する（root実行中の入れ子で、待たせると同じ上限を待って詰まるため）。受け側の上限確認と業務buffer64MiBの確認は変えない。
+root呼び出しは同時64を超えるか、frameがbyte予算に入らないと、拒否せず種類別root専用のFIFO待ち列で空きを待つ（BugHub ef83d4ee: 一覧画面のavatar約123件が同時に来て67件が503になった）。待ちの期限は呼び出した時刻から数えるcaller deadline（既定60秒）で、期限切れは未送信のまま`MODULE_IPC_TIMEOUT`/`not_accepted`で列を抜ける。断線・fail()は待ち全件を`MODULE_IPC_DISCONNECTED`/`not_accepted`で返す（これが待ちから抜ける道）。空きは実completion（`finish`）とissue失敗の全出口で返し、期限切れで呼び手へは失敗を返したin-flightも、実resultが来た時点で次の待ちへ空きを渡す。次の発行は1ターン後で、相手が同じ空きを解放してから送る。effect/callback/projection/control等は従来どおり上限で即拒否する（root実行中の入れ子で、待たせると同じ上限を待って詰まるため）。受け側の上限確認は変えない。
+
+byte予算（Lattice kitepon-bellteam bug-ipc-credit-shared）: rootは `queued + size(params) + envelope <= 業務buffer - (16MiB + 64KiB)` の時だけ発行し、待てないframe（effect結果・callback・root結果）の一件分を残す。予算の総量は変えない。byteが返った時と期限切れで待ちが抜けた時も、次のturnに先頭を調べる（解放の中からは発行しない）。先頭が入らない間は後ろの小さいrootも待つ（大きいrootを飢えさせない）。待ち中のparamsは予算に数えず、上限はそれを抱える入口（auth-mediationはSEC-342の呼出元ごとの受付予算）が持つ。このためcaller socketの受付予算より先に出荷しない。
+
+| 状態 \ 事象 | slot空き / byte空き | 期限 | 断線・fail() | result |
+| --- | --- | --- | --- | --- |
+| waiting | 先頭が両方に入ればissued | ended（`MODULE_IPC_TIMEOUT`/`not_accepted`）、次の先頭を調べる | ended（`not_accepted`） | — |
+| issued | — | ended扱いで呼び手へ失敗（slotはresultまで保持） | ended（`unknown`） | accepted後にended |
+| accepted | — | 同上 | ended（`unknown`） | ended（slotを返し次を調べる） |
+
+rootの最後のframe（成功の結果もerror replyも）は、予算に入らなければ捨てず・失敗にせず、返す側のFIFOで空きを待つ（Eternity 2026-12-30: 上限の結果3件が同時に返ると3件目が、実行済みなのに`IPC_CAPACITY`/`unknown`になった。error replyが落ちると呼び手のroot slotが返らない）。「入る」は `queued + frame + envelope(64KiB) <= 業務buffer`で、待てない小さいframeの余地を残す。列が空でなければ、新しいrootの結果は入る大きさでも末尾に並ぶ。byteが返った次のturnに先頭から送り、列が空になるまで新しいrootを発行しない。frameの大きさは一件につき一度だけ計る。effect/callback/projectionの結果、accepted、小さいframeは従来どおりすぐ予算を調べる。待ちに期限は置かない（呼び手のcaller deadlineは呼び手側で切れ、slotはresultが届くまで残る）。
+
+| 状態 \ 事象 | 列が空で入る | 列がある、または入らない | 他のframeのbyteが返る | 断線・fail() | process再起動 |
+| --- | --- | --- | --- | --- | --- |
+| rootの最後のframeあり | sending | waiting-reply（末尾） | — | ended（列に入れない） | — |
+| waiting-reply | — | 据え置き | 先頭が入れば sending | 待ちをrejectしてended（operationのfinishまで走る。呼び手は`IPC_DISCONNECTED`/`unknown`） | 失う（断線と同じ） |
+| sending | — | — | — | 送信callbackで解放 | 同上 |
+
+抜ける道: 予算を持つのは未送信frame（送信callbackで返る）とdispatch待ちの受信frame（`operation()`の直後に返る）だけで、どちらも待っている結果に依存しない。相手が読まなくなった場合は断線で抜ける。
+限界: 待つ結果は返す側のメモリに残る。上限はendpointあたり 64 × payloadLimit（16MiBの部品で1GiB、auth-mediationは約12.4GB = 64 × 193,054,496）と送信中のframe。auth-mediationの呼び出し元ごとの受付予算は要求のbyteを数えるので、これを抑えない。上限は置かない（相手が生きていればpipeが列を流す。http応答の上限はRaiの別の設計）。受け側の予算が結果で埋まっている間は、大きい受信rootを`not_accepted`で断り得る（何も実行していない）。呼び手側の文言（auth-mediationの「動いていない」）は各facadeが持つ。
 
 Owner PR319により親子root/effect/callback（会話event含む）はMODULE_CONCURRENCY=64を共有する。親admissionのleaseは件数を数えない（a505b）。projection1/control・diagnostic16とstream通常4/全8は別の予約予算。業務buffer64MiBは未送信・dispatch待ちframeの予算であり、稼働中64処理の総RSS上限ではない。
 

@@ -9,7 +9,8 @@ import { botScheduleTools, scheduleToolHandlers } from './members/schedules-mcp.
 import { processWaitTools, processWaitToolHandlers } from './members/process-waits-mcp.mjs'
 import { memberReadTools, memberWriteTools, callMemberTool } from './members/profiles-mcp.mjs'
 
-export { resolveBotImagePath } from './bot-image-path.mjs'
+import { resolveBotImagePath } from './bot-image-path.mjs'
+export { resolveBotImagePath }
 import { deleteBotTool, runDeleteBotTool } from './members/deletion.mjs'
 import { terminalTools, callTerminalTool } from './terminals-mcp.mjs'
 import { latticeTools, latticeToolHandlers } from './lattice/mcp.mjs'
@@ -121,6 +122,11 @@ export const bellTeamTools = Object.freeze([
   ...terminalTools,
   ...latticeTools,
   ...runningExclusionTools,
+  {
+    name: 'restore_work_folder',
+    description: '保存先へ移された自分の作業フォルダ work/<name> を戻す。移された跡には work/<name>.moved.md がある。同じ名前のフォルダがある時は上書きせず断る。',
+    inputSchema: objectSchema({ name: { type: 'string', minLength: 1, description: 'work/ 直下のフォルダ名' } }, ['name']),
+  },
   ...authMediationTools(objectSchema),
   ...browserTools,
   ...showImageTools,
@@ -130,10 +136,14 @@ export const bellTeamTools = Object.freeze([
 // These tools always do (AGENTS.md/CLAUDE.md rewrite, docs, previous-session.md, project create/remove);
 // the store writers only in scope personal. Everything else stays open to a fork.
 // use_secret runs a command in the Bot's project.
-const PROJECT_WRITERS = new Set(['use_secret', 'write_member_doc', 'update_self', 'update_bot', 'set_avatar', 'set_fast_mode', 'restart_session', 'create_bot', 'delete_bot', 'browser_download'])
+const PROJECT_WRITERS = new Set(['use_secret', 'write_member_doc', 'update_self', 'update_bot', 'set_avatar', 'set_fast_mode', 'restart_session', 'create_bot', 'delete_bot', 'browser_download', 'browser_sign_in'])
 const PERSONAL_STORE_WRITERS = new Set(['remember', 'revise_memory', 'pin_memory', 'consolidate_growth', 'record_knowledge'])
 export const forkWritesProject = (name, args = {}) =>
   PROJECT_WRITERS.has(name) || (PERSONAL_STORE_WRITERS.has(name) && args?.scope !== 'shared')
+
+// seat-clones SC3 (Owner 2026-12-30): a clone has its main seat's authority. The one exception: a Bot has one browser,
+// and a clone would close the main seat's page.
+export const cloneRefusal = name => name.startsWith('browser_')
 
 // 長期記憶の1件は1つの話にする（2026-10-14 オーナー裁定）。直すたびに前の版へ足して伸びるので、長い物は拒まずに、返りで分ける様に知らせる。
 const MEMORY_SPLIT_NOTICE_CHARS = 2000
@@ -174,6 +184,7 @@ function armRoleReaders({ sendGate = defaultSendGate, addGate = defaultAddGate }
 
 async function runBellTeamTool(context) {
   const { name, arguments: args = {}, from, registry, botView = bot => bot, bugHubSecurity, messenger, store, rooms, memory, ownerProfile, userRules, scheduledMessage, deliverMessage, deliverForkInquiry, listQueued, restart, remove, configure, getModels } = context
+  const clone = context.clone ?? null
   const tool = bellTeamTools.find(item => item.name === name)
   if (!tool) throw new Error(`TOOL_NOT_FOUND: ${name}`)
   assertKeys(args, Object.keys(tool.inputSchema.properties))
@@ -200,35 +211,48 @@ async function runBellTeamTool(context) {
     if (!facade) return { outcome: 'error', error: 'the authentication module is not running' }
     return authMediationToolHandlers[name]({ args, from, authExec: input => facade.exec(input), authDirectEntry: input => facade.directEntry(input) })
   }
+  if (name === 'restore_work_folder') {
+    // A fork is a read-only inquiry; the name is checked again where it becomes a path.
+    if (context.fork) throw Object.assign(new Error('RETENTION_RESTORE_NOT_ALLOWED'), { code: 'RETENTION_RESTORE_NOT_ALLOWED', status: 403 })
+    return context.retention.restoreWorkFolder(from, args.name)
+  }
   if (runningExclusionTools.some(tool => tool.name === name)) return callRunningExclusionTool({ name, args, from, registry, runningExclusions: context.runningExclusions?.() })
-  const tray = typeof context.imageTray === 'function' ? context.imageTray() : context.imageTray
-  if (name === 'show_image') return callShowImage({ args, from, fork: context.fork, tray, deliverMessage: scheduledMessage ?? (value => messenger.sendmessage(value)) })
+  // The tray sends with the main seat's turn; a clone's images go back to the clone at once.
+  const tray = clone ? null : typeof context.imageTray === 'function' ? context.imageTray() : context.imageTray
+  const send = scheduledMessage ?? (value => messenger.sendmessage(value))
+  const followUp = clone ? value => send({ ...value, target: `${from}#${clone.cloneId}` }) : send
+  if (name === 'show_image') return callShowImage({ args, from, fork: context.fork, tray, deliverMessage: followUp })
   if (browserTools.some(tool => tool.name === name)) return callBrowserTool({ name, args, from, browser: typeof context.browser === 'function' ? context.browser() : context.browser })
   if (terminalTools.some(tool => tool.name === name)) return callTerminalTool({ name, args, terminals: context.terminals, terminalKeys: context.terminalKeys })
   if ([...memberReadTools, ...memberWriteTools].some(tool => tool.name === name))
-    return callMemberTool({ name, args, from, registry, botView, configure, memory, ownerProfile, userRules, store, sharedToolsRoot: context.sharedToolsRoot,
+    return callMemberTool({ name, args, from, registry, botView, configure, memory, ownerProfile, userRules, store, sharedToolsRoot: context.sharedToolsRoot, ...(clone && { clone }),
       // Read-to-arm: a Bot's role read arms its own owner-check gates; a fork's read must not arm its parent's (members README).
       ...(context.fork ? {} : { onRolesRead: (reader, botIds) => armRoleReaders(context, reader, botIds) }),
       deliverMessage: deliverMessage ?? (value => messenger.sendmessage(value)),
       // read_evidence_image sends the checked file the way show_image does; a fork seat cannot receive a follow-up (no delivery -> EVIDENCE_DELIVERY_UNAVAILABLE).
-      ...(context.fork ? {} : { deliverAttachment: tray ? input => tray.stageDelivery(input) : scheduledMessage ?? (value => messenger.sendmessage(value)) }) })
-  if (Object.hasOwn(scheduleToolHandlers, name)) return scheduleToolHandlers[name]({ registry, from, args, fork: context.fork })
-  if (Object.hasOwn(processWaitToolHandlers, name)) return processWaitToolHandlers[name]({ processWaits: context.processWaits, from, args, fork: context.fork })
+      ...(context.fork ? {} : { deliverAttachment: tray ? input => tray.stageDelivery(input) : followUp }) })
+  if (Object.hasOwn(scheduleToolHandlers, name)) return scheduleToolHandlers[name]({ registry, from, args, fork: context.fork, ...(clone && { clone }) })
+  if (Object.hasOwn(processWaitToolHandlers, name)) return processWaitToolHandlers[name]({ processWaits: context.processWaits, from, args, fork: context.fork, ...(clone && { clone }) })
   if (Object.hasOwn(usageToolHandlers, name)) return usageToolHandlers[name]({ ...context, args })
   if (Object.hasOwn(latticeToolHandlers, name)) {
     if (!context.lattice) throw Object.assign(new Error('LATTICE_UNAVAILABLE (cause FACADE_ABSENT)'), { code: 'LATTICE_UNAVAILABLE', status: 503, cause: 'FACADE_ABSENT' })
     // from is the seat resolved by seat-mcp (a fork resolves to its parent Bot), never a tool argument.
-    return latticeToolHandlers[name]({ lattice: context.lattice, from, args, registry, fork: Boolean(context.fork), ...(context.addGate && { addGate: context.addGate }) })
+    return latticeToolHandlers[name]({ lattice: context.lattice, from, args, registry, fork: Boolean(context.fork), ...(clone && { clone }), ...(context.addGate && { addGate: context.addGate }), ...(context.signal && { signal: context.signal }) })
   }
-  if (conversationTools.some(tool => tool.name === name))
-    return callConversationTool({ name, args, from, registry, messenger, store, rooms, deliverMessage, deliverForkInquiry, listQueued, sendGate: context.sendGate })
+  if (conversationTools.some(tool => tool.name === name)) {
+    // A clone's relative image path names a file in its own folder, not the main project's (a remote seat's terminal judges its own path).
+    const bot = registry.get(from)
+    const image = clone && name === 'sendmessage' && args.image && !(bot.terminalId && bot.projectRoot)
+      ? await resolveBotImagePath({ ...bot, project: clone.cloneDir }, args.image) : null
+    return callConversationTool({ name, args: image ? { ...args, image } : args, from, registry, messenger, store, rooms, deliverMessage, deliverForkInquiry, listQueued, sendGate: context.sendGate })
+  }
   if (name === 'remember') return withMemoryLengthNotice(await memory.remember({ botId: from, ...args, sourceRef: 'mcp' }), args.content)
-  if (name === 'recall_memory') return memory.recallMemory({ botId: from, ...args, ...(context.fork ? { readOnly: true } : {}) })
+  if (name === 'recall_memory') return memory.recallMemory({ botId: from, ...args, ...(context.signal && { signal: context.signal }), ...(context.fork ? { readOnly: true } : {}) })
   if (name === 'revise_memory') return withMemoryLengthNotice(await memory.reviseMemory({ botId: from, ...args }), args.content)
   if (name === 'pin_memory') return { memory: await memory.pinMemory({ botId: from, ...args }) }
   if (name === 'consolidate_growth') return { memory: await memory.consolidateGrowth({ botId: from, ...args }) }
   if (name === 'record_knowledge') return { knowledge: await memory.recordKnowledge({ botId: from, ...args }) }
-  if (name === 'search_knowledge') return memory.searchKnowledge({ botId: from, ...args, ...(context.fork ? { readOnly: true } : {}) })
+  if (name === 'search_knowledge') return memory.searchKnowledge({ botId: from, ...args, ...(context.signal && { signal: context.signal }), ...(context.fork ? { readOnly: true } : {}) })
   if (name === 'restart_session') {
     const botId = args.botId ?? from
     requireBot(registry, botId)

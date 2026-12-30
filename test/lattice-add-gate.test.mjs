@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createAddGate, openAddGate, ADD_CHECK_CODE, START_CHECK_CODE, DONE_ROOT_CAUSE_CODE, TASK_KIND_CODE, READ_ARM_TTL_MS } from '../src/lattice/add-gate.mjs'
+import { createAddGate, openAddGate, ADD_CHECK_CODE, DONE_ROOT_CAUSE_CODE, TASK_KIND_CODE, READ_ARM_TTL_MS } from '../src/lattice/add-gate.mjs'
 import { latticeToolHandlers, latticeTools } from '../src/lattice/mcp.mjs'
 import { OWNER_SKILL, OWNER_SKILL_PATH } from '../src/conversation/send-gate.mjs'
 
@@ -79,30 +79,19 @@ test('each (caller, lane Bot) pair is judged on its own; one refusal names every
   assert.equal(runs.length, 1)
 })
 
-test('todo start is gated per (caller, project, plan, task), checks assign-owner + SECTION diagrams, and keeps pass on Lattice refusal', async () => {
-  let code = 2
-  const { runs, call } = setup(() => code === 0 ? { exitCode: 0, result: {} } : { exitCode: code, result: { code: 'WITNESS_REQUIRED' } })
+test('todo start runs on the first call; an accepted one carries the check reminder beside the untouched result, a refused one does not', async () => {
+  let code = 0
+  const { runs, call } = setup(() => code === 0 ? { exitCode: 0, result: { advisory: { coverage: 'verified' } } } : code === null ? { exitCode: null, result: { code: 'LATTICE_WRITE_PENDING' } } : { exitCode: code, result: { code: 'WITNESS_REQUIRED' } })
   const start = ['todo', 'start', '--plan', 'p1', '--task', 't01']
-  await assert.rejects(call(start, null, 'bot-b', 'bellteam'), error =>
-    error.code === START_CHECK_CODE
-    && error.message.includes('bellteam/p1/t01')
-    && error.message.includes(OWNER_SKILL)
-    && error.message.includes('SECTION diagrams'))
-  assert.equal(runs.length, 0)
-
-  // Lattice refuses (e.g. witness undeclared): the pass is kept so the retry after declaring is not refused twice.
-  const refused = await call(start, null, 'bot-b', 'bellteam')
-  assert.equal(refused.exitCode, 2)
-  assert.equal(runs.length, 1)
-
-  code = 0
-  await call(['todo', 'start', '--plan=p1', '--task=t01'], null, 'bot-b', 'bellteam')
-  assert.equal(runs.length, 2)
-
-  // Pass was spent on acceptance: another start on the same or a different task/caller requires a fresh check.
-  await assert.rejects(call(start, null, 'bot-b', 'bellteam'), { code: START_CHECK_CODE })
-  await assert.rejects(call(['todo', 'start', '--plan', 'p1', '--task', 't02'], null, 'bot-b', 'bellteam'), { code: START_CHECK_CODE })
-  await assert.rejects(call(start, null, 'bot-c', 'bellteam'), { code: START_CHECK_CODE })
+  for (const value of [0, null]) {
+    code = value
+    const out = await call(start, null, 'bot-b', 'bellteam')
+    assert.ok([`bellteam/p1/t01`, OWNER_SKILL, 'SECTION diagrams', 'RULE completion.root-cause', 'todo retract'].every(word => out.advisory.includes(word)), out.advisory)
+    if (value === 0) assert.deepEqual(out.result, { advisory: { coverage: 'verified' } })
+  }
+  code = 2
+  assert.equal((await call(start, null, 'bot-b', 'bellteam')).advisory, undefined)
+  assert.equal(runs.length, 3)
 })
 
 test('dry-run, template, non-Bot lanes, incomplete start args, and other commands are not gated', async () => {
@@ -136,18 +125,20 @@ test('the tool description names the two-step owner checks, task kind: "bug", an
   assert.match(latticeTools[0].description, /plan create \/ plan revise \/ plan backchain/u)
   assert.match(latticeTools[0].description, /kind: "bug"/u)
   assert.match(latticeTools[0].description, /TODO_ADD_OWNER_CHECK_REQUIRED/u)
-  assert.match(latticeTools[0].description, /TODO_START_OWNER_CHECK_REQUIRED/u)
+  assert.doesNotMatch(latticeTools[0].description, /TODO_START_OWNER_CHECK_REQUIRED/u)
+  assert.match(latticeTools[0].description, /todo retract/u)
   assert.match(latticeTools[0].description, /TODO_DONE_ROOT_CAUSE_REQUIRED/u)
   assert.doesNotMatch(latticeTools[0].description, /種別: 非バグ/u)
 })
 
-test('both refusals name the skill path valid on the caller seat: container path, remote <workspaceRoot> path, container fallback for an unknown caller', async () => {
+test('the refusal and the start reminder name the skill path valid on the caller seat: container path, remote <workspaceRoot> path, container fallback for an unknown caller', async () => {
   const { call } = setup()
   const start = ['todo', 'start', '--plan', 'p1', '--task', 't01']
   await assert.rejects(call(publish, draft('bot-b'), 'bot-r'), error => error.code === ADD_CHECK_CODE && error.message.includes('/Users/q/BellTeam/shared/tools/assign-owner/SKILL.md') && !error.message.includes(OWNER_SKILL_PATH))
-  await assert.rejects(call(start, null, 'bot-r'), error => error.code === START_CHECK_CODE && error.message.includes('/Users/q/BellTeam/shared/tools/assign-owner/SKILL.md') && !error.message.includes(OWNER_SKILL_PATH))
+  const remote = (await call(start, null, 'bot-r')).advisory
+  assert.ok(remote.includes('/Users/q/BellTeam/shared/tools/assign-owner/SKILL.md') && !remote.includes(OWNER_SKILL_PATH))
   await assert.rejects(call(publish, draft('bot-b'), 'bot-a'), error => error.message.includes(OWNER_SKILL_PATH))
-  await assert.rejects(call(start, null, 'bot-unknown'), error => error.message.includes(OWNER_SKILL_PATH))
+  assert.ok((await call(start, null, 'bot-unknown')).advisory.includes(OWNER_SKILL_PATH))
 })
 
 test('accepted rollout/catalog plan create or revise emits a non-blocking 1-line acceptance advisory only when a product-test seat exists and is absent from tasks', async () => {
@@ -326,24 +317,10 @@ test('B1: a gemini-web caller, a dry-run call and other commands get no dry run;
   assert.equal(dry.length, 0)
   await assert.rejects(call('bot-a', ['plan', 'revise', '--json']), { code: ADD_CHECK_CODE })
   assert.equal(dry.length, 0)
-  await assert.rejects(call('bot-a', ['plan', 'create', '--json']), error => error.code === ADD_CHECK_CODE && !/dry-run/u.test(error.message))
+  await assert.rejects(call('bot-a', ['plan', 'create', '--json']), { code: ADD_CHECK_CODE })
+  assert.equal(dry.length, 0, 'plan create has no --dry-run')
+  await assert.rejects(call('bot-b', publish), error => error.code === ADD_CHECK_CODE && !/dry-run/u.test(error.message))
   assert.equal(dry.length, 1)
-})
-
-test('B2: the first todo start refusal carries the task card; an unreadable memo adds nothing; the second call still starts', async () => {
-  const cards = [{ plan: 'p1', taskId: 't1', title: 'Do it', lane: 'bot-a', kind: 'bug', doneCondition: 'it works', designMemo: 'm'.repeat(2000) }]
-  const { runs, call } = setup({ exitCode: 0, result: {} }, cards)
-  const start = ['todo', 'start', '--plan', 'p1', '--task', 't1']
-  await assert.rejects(call(start), error => error.code === START_CHECK_CODE && /題「Do it」/u.test(error.message) && /種別 bug/u.test(error.message) && /完了条件: it works/u.test(error.message) && !error.message.includes('m'.repeat(1501)))
-  assert.equal(runs.length, 0)
-  await call(start)
-  assert.equal(runs.length, 1)
-  const none = setup({ exitCode: 0, result: {} })
-  await assert.rejects(none.call(start), error => error.code === START_CHECK_CODE && !/着手する工程/u.test(error.message))
-  // A memo that does not answer in time adds nothing and does not hold the refusal (d0a42588).
-  const stuck = { chart: () => new Promise(() => {}) }
-  await assert.rejects(latticeToolHandlers.lattice({ lattice: stuck, from: 'bot-a', registry, addGate: createAddGate(), cardWaitMs: 10, args: { project: 'p', args: start } }),
-    error => error.code === START_CHECK_CODE && !/着手する工程/u.test(error.message))
 })
 
 test('C6: todo done reads the task once; a task or a recorded cause never reads the chart; a bug is checked against that one card; first aid re-checks the chart; a failed show falls to the chart', async () => {
@@ -366,27 +343,19 @@ test('C6: todo done reads the task once; a task or a recorded cause never reads 
   assert.equal(charts.length, 1)
 })
 
+test('todo done on a task, plan or chart that is not there gets Lattice\'s own refusal, not LATTICE_UNAVAILABLE', async () => {
+  for (const code of ['NOTE_TASK_NOT_FOUND', 'PLAN_NOT_FOUND', 'CHART_NOT_FOUND']) {
+    const lattice = { chart: async () => { throw new Error('not read') }, run: async params => ({ exitCode: 1, result: { code: params.args[1] === 'show' ? code : 'TASK_NOT_FOUND' } }) }
+    const out = await latticeToolHandlers.lattice({ lattice, from: 'bot-a', registry, addGate: createAddGate(), args: { project: 'p', args: ['todo', 'done', '--plan', 'p1', '--task', 'nope'] } })
+    assert.equal(out.result.code, 'TASK_NOT_FOUND')
+  }
+})
+
 test('C5: the tool description states the process-wait / schedule rule once and keeps every form', () => {
   const text = latticeTools[0].description
   assert.equal(text.split('start_process_wait').length - 1, 1)
   assert.equal(text.split('数分〜数十分で終わる外部の待ち').length - 1, 1)
   for (const word of ['set_schedule', 'checkAfterMinutes', 'extend_process_wait', 'cancel_process_wait', 'todo retract', 'gh run watch --exit-status', 'command="true"']) assert.ok(text.includes(word), word)
-})
-
-test('Read-to-Arm: a successful seat todo show passes the first todo start; unread, failed and fork reads do not', async () => {
-  const start = ['todo', 'start', '--plan', 'p1', '--task', 't1'], show = ['todo', 'show', '--plan=p1', '--task', 't1', '--json']
-  const run = async (answer, fork, args = show) => {
-    const addGate = createAddGate()
-    const lattice = { run: async () => answer }
-    const call = a => latticeToolHandlers.lattice({ lattice, from: 'bot-a', registry, addGate, fork, args: { project: 'p', args: a } })
-    await call(args)
-    return call(start)
-  }
-  assert.deepEqual(await run({ exitCode: 0 }, false), { exitCode: 0 })
-  await assert.rejects(run({ exitCode: 1 }, false), { code: START_CHECK_CODE })
-  await assert.rejects(run({ exitCode: 0 }, true), { code: START_CHECK_CODE })
-  await assert.rejects(run({ exitCode: 0 }, false, ['todo', 'note', '--plan', 'p1', '--task', 't1']), { code: START_CHECK_CODE })
-  await assert.rejects(run({ exitCode: 0 }, false, [...show, '--help']), { code: START_CHECK_CODE })
 })
 
 test('Read-to-Arm: armRead passes exactly the read lanes, expires after 30 min, and never shortens a refusal pass', () => {
@@ -404,4 +373,24 @@ test('Read-to-Arm: armRead passes exactly the read lanes, expires after 30 min, 
   gate.armRead('bot-a', ['bot-c'])
   now += READ_ARM_TTL_MS
   assert.throws(() => gate.admit('bot-a', [c]), { code: ADD_CHECK_CODE })
+})
+
+test('input as a JSON string reaches every gate and the run as the same object as a plain object; anything else is LATTICE_INVALID before anything runs', async () => {
+  const seen = []
+  const lattice = { run: async params => { seen.push(params.input); return { exitCode: 0, result: {} } } }
+  const call = input => latticeToolHandlers.lattice({ lattice, from: 'bot-a', registry, addGate: createAddGate(), args: { project: 'p', args: ['plan', 'create', '--dry-run', '--json'], input } })
+  const value = { tasks: [{ task_id: 't1', kind: 'task' }] }, args = JSON.stringify(value)
+  await call(value); await call(args)
+  assert.deepEqual(seen, [value, value])
+  await assert.rejects(call(JSON.stringify({ tasks: [{ task_id: 't1' }] })), { code: TASK_KIND_CODE })
+  for (const bad of ['{"tasks":', '[1]', '"x"', 'null', '12', [1], 5, false]) await assert.rejects(call(bad), { code: 'LATTICE_INVALID', status: 400 }, String(bad))
+  assert.equal(seen.length, 2)
+  assert.deepEqual(latticeTools[0].inputSchema.properties.input.anyOf.map(branch => branch.type), ['object', 'string'])
+})
+
+test('a JSON-string draft meets the owner gate like an object draft', async () => {
+  const { runs, call } = setup()
+  await assert.rejects(call(publish, JSON.stringify(draft('bot-b'))), { code: ADD_CHECK_CODE })
+  await call(publish, JSON.stringify(draft('bot-b')))
+  assert.deepEqual(runs, [publish])
 })

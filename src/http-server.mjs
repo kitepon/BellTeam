@@ -23,6 +23,7 @@ import { createRatchetRulesPort } from './ratchet-rules-port.mjs'
 import { createWorkspaceApi, createWorkspacePublicRoutes } from './workspace/http-api.mjs'
 import { createBrowserApi, handleBrowserWebSocketUpgrade } from './browser/http-api.mjs'
 import { acceptWebSocketUpgrade } from './browser/ws-protocol.mjs'
+import { createRetentionApi } from './http-retention-api.mjs'
 import { PROVIDER_PATH, PROVIDER_MAX_RECORD } from './auth-mediation-provider-ingress.mjs'
 import { createServer } from 'node:http'
 import { randomUUID } from 'node:crypto'
@@ -45,7 +46,7 @@ export { EVENT_KEEPALIVE_MS, MESSAGE_EVENT_WINDOW_MS }
 // 手前の中継（cloudflaredの既定90秒）より長く保つ。
 export const KEEP_ALIVE_TIMEOUT_MS = 125000
 
-export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, messenger, store, transport, memory, ownerProfile, assets, models = new LiveModelCatalog(), scheduler = null, userRules = null, characterSheets = null, diagnostics = null, rosterRuntime = () => null, secretRequests = null, ownerQuestions = null, machineStream = null, ownerSecretGuide = null, notifications = null, subscriptions = null, settings = null, onboarding = null, harnessAuth = null, aiControl = null, administration = null, beforeRestart = null, goals = null, webGatewayControl = null, notificationsReleaseControl = null, updateCenter = null, containerMemoryControl = null, workGraph = null, lattice = null, approvals = null, accounts = null, membersAuthorization = null, usageAssembly = null, conversationAssembly = null, homeFront, deviceRoles, authMode = () => 'cloudflare', internal = false, seatMcp = null, terminals = () => null, runningExclusions = () => null, ratchetRules = createRatchetRulesPort(), mcpInventory = null, seatApprovals = null, workspace = null, browser = null, providerIngress = null, eventKeepalive = EVENT_KEEPALIVE_MS, messageEventWindow = MESSAGE_EVENT_WINDOW_MS, writeLog = line => process.stderr.write(line) }) {
+export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, messenger, store, transport, memory, ownerProfile, assets, models = new LiveModelCatalog(), scheduler = null, userRules = null, characterSheets = null, diagnostics = null, rosterRuntime = () => null, secretRequests = null, ownerQuestions = null, machineStream = null, ownerSecretGuide = null, notifications = null, subscriptions = null, settings = null, onboarding = null, harnessAuth = null, aiControl = null, administration = null, beforeRestart = null, goals = null, webGatewayControl = null, notificationsReleaseControl = null, updateCenter = null, containerMemoryControl = null, workGraph = null, lattice = null, approvals = null, accounts = null, membersAuthorization = null, usageAssembly = null, conversationAssembly = null, backgroundSummary = null, homeFront, deviceRoles, authMode = () => 'cloudflare', internal = false, seatMcp = null, seatClones = null, cloneSeat = null, terminals = () => null, runningExclusions = () => null, ratchetRules = createRatchetRulesPort(), mcpInventory = null, seatApprovals = null, workspace = null, browser = null, retention = null, providerIngress = null, eventKeepalive = EVENT_KEEPALIVE_MS, messageEventWindow = MESSAGE_EVENT_WINDOW_MS, writeLog = line => process.stderr.write(line) }) {
 
   if (typeof authorize !== 'function') throw new Error('BELLTEAM_AUTHORIZER_REQUIRED')
   // SK07: execution's live fork registry; engines without it have no forks.
@@ -55,11 +56,11 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
     ownerSecretGuide: internal ? null : ownerSecretGuide })
 
   const captureUsageContext = usageAssembly ? async (request, method) => {
-    const botId = internal ? (await resolveInternalSeat(request, bots, forkSeat)).botId : null
+    const botId = internal ? (await resolveInternalSeat(request, bots, forkSeat, cloneSeat)).botId : null
     if (internal && !botId) throw Object.assign(new Error('BELLTEAM_SEAT_UNRESOLVED'), { code: 'BELLTEAM_SEAT_UNRESOLVED', status: 403 })
     return usageAssembly.capture(method, { kind: internal ? 'bot' : 'owner', botId })
   } : undefined
-  const controlApi = createControlApi({ homeFront, captureUsageContext, resolveSeat: internal ? request => resolveInternalSeat(request, bots, forkSeat) : undefined, aiControl, onboarding, internal, notify: event => server.notify(event), harnessAuth, settings, secretRequests, subscriptions, bots, transport, notifications, ownerQuestions, authMode, diagnostics, models, webGatewayControl, notificationsReleaseControl, updateCenter, containerMemoryControl,
+  const controlApi = createControlApi({ homeFront, captureUsageContext, backgroundSummary, resolveSeat: internal ? request => resolveInternalSeat(request, bots, forkSeat, cloneSeat) : undefined, aiControl, onboarding, internal, notify: event => server.notify(event), harnessAuth, settings, secretRequests, subscriptions, bots, transport, notifications, ownerQuestions, authMode, diagnostics, models, webGatewayControl, notificationsReleaseControl, updateCenter, containerMemoryControl,
     captureInstallInspectionOwner: request => captureInstallInspectionOwner(async () => !internal && await authorize(request) === true) })
   administration ??= new BotAdministration({ bots, rooms, transport, writeLog,
     reportError: report => diagnostics?.record(report) })
@@ -71,9 +72,9 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
   const browserApi = createBrowserApi({ browser, bots, messenger, internal })
   const featureApis = [
     createApplicationApi({ ownerProfile, userRules, events, assets, deliverMessage: value => messenger.sendmessage(value) }),
-    createMemberDeletionApi({ administration, resolveSeat: internal ? request => resolveInternalSeat(request, bots, forkSeat) : null }),
+    createMemberDeletionApi({ administration, resolveSeat: internal ? request => resolveInternalSeat(request, bots, forkSeat, cloneSeat) : null }),
     createBotApi({ bots, transport, memory, characterSheets, aiControl, notify: event => server.notify(event), sources, store, messagePage, messenger,
-      administration: seatAdministration, beforeRestart, internal }),
+      administration: seatAdministration, beforeRestart, internal, seatClones, models }),
     createRoomApi({ bots, rooms, transport, sources, messagePage, roomMessenger }),
     createDeliveryApi({ messenger, roomMessenger, transport, internal }),
     createScheduleApi({ bots, rooms, scheduler }),
@@ -91,6 +92,7 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
     createRatchetRulesApi({ ratchetRules, internal }),
     createMcpServersApi({ inventory: mcpInventory, internal }),
     createWorkspaceApi({ workspace: workspace ? { ...workspace, bots } : null, internal }),
+    createRetentionApi({ ...retention, internal }),
     browserApi,
   ]
   const workspacePublicRoutes = createWorkspacePublicRoutes({ workspace: workspace ? { ...workspace, bots } : null, internal })
@@ -176,7 +178,9 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
           || ['/api/owner', '/api/owner/avatar', '/api/user-rules'].includes(url.pathname)
           || botRead && typeof bots.readMember === 'function' && (['', 'messages', 'queue', 'avatar', 'avatar-large', 'avatar-source', 'avatar-large-source', 'seat-capabilities', 'seat-inspection'].includes(botRead[1] ?? '')
             || /^character-sheet(?:\/[^/]+)?$/u.test(botRead[1] ?? '') || /^configuration-operations\/[^/]+$/u.test(botRead[1] ?? '')))
-        if (!directRead) await bots.refresh?.()
+        // F7: Owner screens poll; the ACK-completed projection is enough for their reads. Internal seats and rooms (PR287 pin) keep the fresh read.
+        const cached = !internal && request.method === 'GET' && url.pathname !== '/api/rooms' && !url.pathname.startsWith('/api/rooms/') && typeof bots.readCached === 'function'
+        if (!directRead) await (cached ? bots.readCached() : bots.refresh?.())
         stage = 'feature'
         for (const handle of featureApis) {
           if (await handle(request, response, url, membersContext, rosterTrace?.measure) !== false) return
@@ -186,10 +190,10 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
 
       }
       if (conversationAssembly && url.pathname.startsWith('/api/')) {
-        const { botId, fork } = internal ? await resolveInternalSeat(request, bots, forkSeat) : { botId: null, fork: null }
-        if (internal && request.method === 'POST' && ['/api/deliveries/direct', '/api/deliveries/fork'].includes(url.pathname)) await bindAskerSeat(request, fork)
+        const { botId, fork, clone = null } = internal ? await resolveInternalSeat(request, bots, forkSeat, cloneSeat) : { botId: null, fork: null }
+        if (internal && request.method === 'POST' && ['/api/deliveries/direct', '/api/deliveries/fork'].includes(url.pathname)) await bindAskerSeat(request, fork, clone)
         const actor = internal ? (botId ? { kind: 'bot', botId } : null) : { kind: 'owner' }
-        return await conversationAssembly.run(actor, dispatchApi, internal && botId ? { executionSource: fork ? forkExecutionSource(request) : seatExecutionSource(request, bots, botId) } : undefined)
+        return await conversationAssembly.run(actor, dispatchApi, internal && botId ? { executionSource: fork || clone ? forkExecutionSource(request) : seatExecutionSource(request, bots, botId) } : undefined)
       }
       if (url.pathname.startsWith('/api/')) return await dispatchApi()
 
@@ -212,6 +216,16 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
       try {
         const ws = acceptWebSocketUpgrade(request, socket, head, { binary: true, maxPayload: PROVIDER_MAX_RECORD })
         if (ws) providerIngress.accept(ws)
+      } catch { socket.destroy() }
+      return
+    }
+    // integration README "P-CDP upgrade route": the browser answers every refusal, including an unresolved seat.
+    if (internal && browser?.upgradeCdp && request.url === '/api/browser/cdp') {
+      try {
+        const { botId, clone } = await resolveInternalSeat(request, bots, forkSeat, cloneSeat)
+        // Browser state is per Bot: a clone would close the main seat's.
+        if (clone) return socket.destroy()
+        browser.upgradeCdp(request, socket, head, { botId })
       } catch { socket.destroy() }
       return
     }

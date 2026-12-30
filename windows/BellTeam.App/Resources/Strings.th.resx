@@ -270,8 +270,7 @@
   <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>ส่งข้อมูล</value></data>
   <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>ตรวจสอบ URL เว็บทางการไม่ได้ โปรดรีเฟรชสถานะ</value></data>
   <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>ตรวจสอบรายการที่จะดำเนินการไม่ได้ โปรดรีเฟรชสถานะ</value></data>
-  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>รหัสยืนยัน</value></data>
-  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>กำลังส่ง…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>กำลังยืนยันตัวตน…</value></data>
   <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>ส่งรหัสยืนยัน</value></data>
   <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>เปิดเว็บทางการ</value></data>
   <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>เปิดเว็บทางการไม่ได้ {0}</value></data>
@@ -356,6 +355,8 @@
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>การตัดสินใจ</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>เปิดรายการตัดสินใจ</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>ลบรายละเอียดและบันทึกแล้ว</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>ย้ายรายละเอียดและบันทึกไปยังที่จัดเก็บแล้ว</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>ผังต้นไม้</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>ประวัติ {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>เครื่องมือ</value></data>
@@ -542,16 +543,13 @@
   <data name="MessageCard_replyButton_1" xml:space="preserve"><value>ตอบกลับ</value></data>
   <data name="MessageCard_replyButton_2" xml:space="preserve"><value>ตอบกลับข้อความนี้</value></data>
   <data name="OnboardingView_Accept_1" xml:space="preserve"><value>อ่านสถานะการยืนยันตัวตนไม่ได้</value></data>
-  <data name="OnboardingView_Description_1" xml:space="preserve"><value>ยืนยันตัวตนแล้ว ตรวจสอบแล้วเริ่มคุยกับผู้แนะนำ</value></data>
   <data name="OnboardingView_Description_2" xml:space="preserve"><value>ดูขั้นตอนที่ต้องทำเพื่อยืนยันตัวตน</value></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>ยืนยันตัวตนไม่สำเร็จ โปรดดูเหตุผลที่แสดง</value></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>รอการยืนยันตัวตนผ่านเว็บทางการ</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>เริ่มใช้ BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>เลือก AI ตัวแรกและยืนยันตัวตนบนเว็บทางการ จากนั้นคุยกับผู้แนะนำเพื่อตั้งค่า</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>เลือก AI ตัวแรกแล้วเข้าสู่ระบบที่เว็บไซต์ทางการ เพิ่ม AI อื่นได้ทุกเมื่อในการตั้งค่า</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>ยืนยันตัวตน</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>ตรวจสอบแล้วเริ่ม</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>รีเฟรชสถานะ</value></data>
-  <data name="OnboardingView_Render_6" xml:space="preserve"><value>เปลี่ยน AI</value></data>
   <data name="OnboardingView_Render_7" xml:space="preserve"><value>เปลี่ยนเซิร์ฟเวอร์</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>หน้ายืนยันตัวตนอัปเดตแล้ว โปรดตรวจสถานะก่อนดำเนินการ</value></data>
   <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>ยืนยันตัวตนบนเว็บทางการให้เสร็จ แล้วตรวจสอบอีกครั้ง</value></data>
@@ -848,8 +846,8 @@
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>เปิดเบราว์เซอร์ไม่ได้ {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>ไม่พบเอกสารในตัว {0}</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>ไม่พบ {0} ใน product.json</value></data>
-  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>ให้ AI ช่วยตั้งค่า</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>ส่ง URL ของ GitHub และคำขอให้ AI ที่ควบคุม PC ได้</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>ให้ AI ตั้งค่าให้ (แนะนำ)</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>ส่งให้ AI ที่ควบคุม PC ได้ (เช่น Claude Code, Codex, Cursor) เพื่อเริ่มเซิร์ฟเวอร์ แล้วกรอก URL ที่แสดงในหน้าก่อนหน้า</value></data>
   <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>คัดลอก URL และคำขอ</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>เปิด GitHub ในเบราว์เซอร์</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>เปิดคู่มือสำหรับ PC และไฟล์แจกจ่าย</value></data>
@@ -857,9 +855,9 @@
   <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>ต่อไป</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>รัน BellTeam บน PC หรือเซิร์ฟเวอร์ของคุณ แล้วเชื่อมต่อผ่านแอปนี้</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>ใช้ครั้งแรก</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>ตั้งแต่เตรียม Docker จนถึงเชื่อมต่อแอป</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>ให้ AI จัดการ หรือตั้งค่าบน PC ใน 3 ขั้นตอน</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>มีเซิร์ฟเวอร์แล้ว</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>หากใช้เครื่องเดียวกัน ให้ป้อน http://localhost:18891 หากใช้เครื่องอื่นในเครือข่ายเดียวกัน ให้ป้อน URL ของ BellTeam เครื่องนั้น การเชื่อมต่อจากภายนอกใช้ HTTPS</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>กรอก URL ที่แสดงตอนเริ่มเซิร์ฟเวอร์ (PC เครื่องเดียวกันใช้ http://localhost:18891 ส่วนมือถือหรือ PC เครื่องอื่นใช้ เช่น http://192.168.x.x:18891) ใช้ HTTPS สำหรับการเชื่อมต่อจากภายนอก</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL ของ BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>เชื่อมต่อ BellTeam ไม่ได้</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>ตรวจว่าเซิร์ฟเวอร์กำลังทำงานและเครื่องนี้อยู่ในเครือข่ายเดียวกัน แล้วลองอีกครั้ง</value></data>
@@ -1125,7 +1123,7 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>จะลบกำหนดการ “{0}” ผลการรันก่อนหน้าจะยังอยู่ แต่กู้คืนกำหนดการนี้ไม่ได้</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>ข้อกำหนดการใช้งาน</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>ผู้ให้บริการ: kitepon.dev　ติดต่อ: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>ดำเนินการต่อโดยไม่สมัครสมาชิก (ฟรี: แชทกับผู้แนะนำระหว่างการตั้งค่าเริ่มต้น ดู และส่งออก)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>เชื่อมต่อเซิร์ฟเวอร์และตั้งค่าเริ่มต้นฟรี</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>ข้อกำหนดการใช้งาน</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>นโยบายความเป็นส่วนตัว</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>การสนับสนุน</value></data>
@@ -1195,4 +1193,83 @@
   <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>แก้ไข MCP นี้ไม่ได้</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>ไม่พบ MCP นี้ (ถูกลบแล้ว)</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>ไม่สามารถรับข้อมูลที่ป้อนได้: {0}</value></data>
+  <data name="AuthGuide_LeadPasteCode" xml:space="preserve"><value>เข้าสู่ระบบที่เว็บไซต์ทางการ แล้ววางรหัสยืนยันตัวตนที่แสดง</value></data>
+  <data name="AuthGuide_LeadDeviceCode" xml:space="preserve"><value>คัดลอกรหัสยืนยันด้านล่าง แล้วเปิดเว็บไซต์ทางการและกรอกรหัสเพื่อเข้าสู่ระบบ</value></data>
+  <data name="AuthGuide_LeadOpenUrl" xml:space="preserve"><value>เปิดเว็บไซต์ทางการและเข้าสู่ระบบให้เสร็จ หน้าจอจะเปลี่ยนโดยอัตโนมัติ</value></data>
+  <data name="AuthGuide_LeadSelect" xml:space="preserve"><value>เลือกวิธีเข้าสู่ระบบผ่านเว็บไซต์ทางการ</value></data>
+  <data name="AuthGuide_Step1Open" xml:space="preserve"><value>1. เปิดเว็บไซต์ทางการและเข้าสู่ระบบ</value></data>
+  <data name="AuthGuide_Step1Caption" xml:space="preserve"><value>หากมีรหัสยืนยันตัวตนแสดงหลังเข้าสู่ระบบ ให้คัดลอกรหัสนั้น</value></data>
+  <data name="AuthGuide_CopyUrl" xml:space="preserve"><value>คัดลอก URL</value></data>
+  <data name="AuthGuide_Step1Code" xml:space="preserve"><value>1. คัดลอกรหัสยืนยัน</value></data>
+  <data name="AuthGuide_Step2Code" xml:space="preserve"><value>2. เปิดเว็บไซต์ทางการและกรอกรหัส</value></data>
+  <data name="AuthGuide_WaitingDevice" xml:space="preserve"><value>กำลังรอให้เข้าสู่ระบบเสร็จ…</value></data>
+  <data name="AuthGuide_Step2Paste" xml:space="preserve"><value>2. วางรหัสยืนยันตัวตนที่แสดง</value></data>
+  <data name="AuthGuide_CodePrompt" xml:space="preserve"><value>วางรหัสยืนยันตัวตน</value></data>
+  <data name="AuthGuide_Paste" xml:space="preserve"><value>วาง</value></data>
+  <data name="AuthGuide_WaitingBrowser" xml:space="preserve"><value>กำลังรอให้เข้าสู่ระบบในเบราว์เซอร์เสร็จ… (หน้าจอจะเปลี่ยนโดยอัตโนมัติ)</value></data>
+  <data name="AuthGuide_TerminalDisclosure" xml:space="preserve"><value>แสดงหน้าจอเทอร์มินัลและการกดแป้น (เมื่อพบปัญหา)</value></data>
+  <data name="AuthGuide_TerminalStarting" xml:space="preserve"><value>กำลังเริ่ม CLI…</value></data>
+  <data name="Onboarding_PhaseTitle" xml:space="preserve"><value>เข้าสู่ระบบผ่านเว็บไซต์ทางการของ {0}</value></data>
+  <data name="Onboarding_SwitchAi" xml:space="preserve"><value>เปลี่ยน AI</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>เข้าสู่ระบบสำเร็จ</value></data>
+  <data name="Onboarding_DoneBody" xml:space="preserve"><value>เริ่มคุยกับผู้แนะนำเพื่อสร้างทีม AI ทีมแรกของคุณ</value></data>
+  <data name="Onboarding_StartGuide" xml:space="preserve"><value>เริ่มคุยกับผู้แนะนำ</value></data>
+  <data name="Onboarding_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max หรือ Anthropic API)</value></data>
+  <data name="Onboarding_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro หรือ OpenAI API)</value></data>
+  <data name="Onboarding_CueGrok" xml:space="preserve"><value>xAI Grok CLI (บัญชี xAI หรือ API)</value></data>
+  <data name="Onboarding_CueCursor" xml:space="preserve"><value>Cursor CLI (บัญชี Cursor)</value></data>
+  <data name="Onboarding_CueAntigravity" xml:space="preserve"><value>Google Antigravity (แนะนำให้ใช้บัญชี Google สำหรับ AI โดยเฉพาะ)</value></data>
+  <data name="Onboarding_AntigravityTitle" xml:space="preserve"><value>ตรวจสอบบัญชี Google สำหรับ Antigravity</value></data>
+  <data name="Onboarding_AntigravityBody" xml:space="preserve"><value>แนะนำให้เข้าสู่ระบบด้วยบัญชี Google สำหรับ Antigravity โดยเฉพาะ แยกจากบัญชี Google ที่ใช้ประจำ ต้องการดำเนินการต่อไหม?</value></data>
+  <data name="Onboarding_PreparingInstall" xml:space="preserve"><value>กำลังเตรียมเครื่องมือทางการ… (ครั้งแรกใช้เวลาประมาณ 20–30 วินาที)</value></data>
+  <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>กำลังเตรียมหน้าเข้าสู่ระบบทางการ…</value></data>
+  <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>เซิร์ฟเวอร์ BellTeam ทำงานบน Mac, Windows PC หรือ Linux (ใช้มือถืออย่างเดียวไม่ได้) หากเซิร์ฟเวอร์ทำงานอยู่แล้ว ให้กรอก URL ในหน้าก่อนหน้า</value></data>
+  <data name="FirstScreen_FreeScope" xml:space="preserve"><value>คู่มือติดตั้งเซิร์ฟเวอร์ การตั้งค่าเริ่มต้นกับผู้แนะนำ การดูและส่งออกข้อมูล ใช้ได้ฟรี</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>ลบ (ค่าเริ่มต้น)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>ระยะเวลาเก็บข้อมูล</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>ประวัติการสนทนา</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>โฟลเดอร์ทำงาน</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>บันทึกการทำงานของ AI</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>ไลบรารีที่ดาวน์โหลดและไฟล์ที่สร้างขึ้น</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>งานที่เสร็จแล้ว</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} วัน</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>ไม่มีกำหนด</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>ข้อมูลที่เกินระยะเวลาจะถูกลบและกู้คืนไม่ได้</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>ข้อมูลที่เก่ากว่าระยะเวลาที่กำหนดจะถูกคัดลอกไปยังปลายทาง ตรวจสอบแล้วจึงลบออกจากเซิร์ฟเวอร์นี้ ไลบรารีที่ดาวน์โหลดและไฟล์ที่สร้างขึ้นจะถูกลบโดยไม่คัดลอก ผู้ที่เปิดปลายทางได้จะอ่านข้อมูลได้ สำเนาที่ปลายทางอาจเป็นสำเนาสำรองเพียงชุดเดียว บันทึกการตรวจสอบการยืนยันตัวตน (ผู้เรียก ชื่อรายการ โฟลเดอร์ และเส้นทาง API ไม่รวมค่าลับ) จะถูกคัดลอกไปยังปลายทางด้วย</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>ประวัติการสนทนาเก่าจะไม่แสดงบนหน้าจออีก</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>โฟลเดอร์ทำงานที่ไม่ได้ใช้จะถูกย้ายไปยังปลายทาง เมื่อจำเป็น Bot จะย้ายกลับมา</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>งานที่เสร็จแล้วและพ้นระยะเวลาที่กำหนดจะถูกนำรายละเอียดและบันทึกออก ชื่อและวันที่จะยังคงอยู่ รวมถึงสำเนาในประวัติ Git ของแผนภูมิ</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>ยังไม่ได้ลบข้อมูลใด ๆ เหตุผล: {0} อย่างไรก็ตาม บันทึกการตรวจสอบการยืนยันตัวตนจะถูกลบเมื่อครบ 90 วัน</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>บันทึก</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>การตั้งค่า NAS</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>เซิร์ฟเวอร์</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>ชื่อแชร์</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>โฟลเดอร์</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>ชื่อผู้ใช้</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>รหัสผ่าน</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>เชื่อมต่อและตรวจสอบ</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>พร้อมใช้งาน</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>การตั้งค่า Google Drive</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>เข้าสู่ระบบ</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>ป้อนรหัสนี้ในหน้าลงชื่อเข้าใช้: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>เปิดหน้าเข้าสู่ระบบ</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>ทำงานล่าสุด: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>ลบ {0} รายการ・ย้าย {1} รายการ・ล้มเหลว {2} รายการ</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>เซิร์ฟเวอร์นี้ไม่รองรับการตั้งค่าจัดการข้อมูลเก่า</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>กำลังโหลด…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>โหลดการตั้งค่าไม่ได้: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>ยังไม่ได้ตั้งค่าปลายทาง</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>เชื่อมต่อปลายทางไม่ได้</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>เข้าสู่ระบบปลายทางไม่สำเร็จ</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>ไม่พบโฟลเดอร์ที่แชร์</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>ปลายทางไม่ตรงกับที่ตั้งค่าไว้</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>กำลังรอให้เข้าสู่ระบบเสร็จ</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>การเข้าสู่ระบบถูกปฏิเสธ</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>การเข้าสู่ระบบหมดเวลาแล้ว</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>พื้นที่ปลายทางเต็ม</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>เขียนข้อมูลไปยังปลายทางไม่ได้</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>ตรวจสอบแล้วพบว่าสำเนาไม่ตรงกับต้นฉบับ</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>อ่านการตั้งค่าระยะเวลาเก็บข้อมูลไม่ได้</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>เกิดข้อผิดพลาดที่ปลายทาง</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>จะไม่ลบอะไรจนกว่าจะเลือกวิธีและบันทึก</value></data>
 </root>

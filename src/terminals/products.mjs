@@ -1,0 +1,90 @@
+// KiteTab / agent-desktop upkeep of a registered terminal (README "Terminal products"). The terminal's program is products-remote.cjs; this side
+// starts it (never awaited), keeps the last result and says what to hand to a launch. Nothing here refuses or delays a launch.
+import { readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { message } from './messages.mjs'
+
+const PROGRAM = readFileSync(new URL('./products-remote.cjs', import.meta.url), 'utf8')
+const KITETAB_MINIMUM = '0.2.1'
+const AGENT_DESKTOP = '1.4.1'
+const RUN_MS = 10 * 60_000
+// Harnesses whose caller mcp_config takes a stdio server: claude-code always; these from Aiterm 0.70.193 on the container and the terminal
+// (an older one refuses the whole launch).
+const STDIO_FROM = '0.70.193'
+const GATED = new Set(['codex-cli', 'codex-machine', 'grok-cli', 'grok-machine', 'cursor-cli', 'cursor-machine', 'antigravity-cli', 'antigravity-machine'])
+const PRODUCTS = ['kitetab', 'agentDesktop', 'kiterecall']
+// Raised when a stored result of an earlier program must no longer be handed to a launch.
+const RESULT_FORM = 2
+const ACTIONS = { NODE_TOO_OLD: 'products.node', NPM_INSTALL_FAILED: 'products.install', 
+  KITETAB_ADDON: 'products.addon', ACCESSIBILITY: 'products.access', NO_DESKTOP_SESSION: 'products.desktop',
+  UV_MISSING: 'products.uv', KITERECALL_INSTALL_FAILED: 'products.install', KITERECALL_REMOVED: 'products.recallRun', KITERECALL_OLD: 'products.recallRun', KITERECALL_PATH: 'products.recallRun',
+  TYPESAFE_KEY: 'products.typesafeKey', CHROME_HISTORY: 'products.history', SELF_CHECK_FAILED: 'products.retry', TERMINAL_UNAVAILABLE: 'products.retry', BUSY: 'products.retry' }
+
+const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false }
+export const kitetabPin = value => /^\d+\.\d+\.\d+$/.test(value ?? '') && newer(value, KITETAB_MINIMUM) ? value : KITETAB_MINIMUM
+const identity = record => JSON.stringify([record.host, record.user, record.port, record.os, RESULT_FORM])
+
+export function createProductUpkeep({ native, registry, remoteFor, file = null, pin = process.env.KITETAB_VERSION, now = () => new Date(), stopped = () => false }) {
+  let stored = {}
+  if (file) try { stored = JSON.parse(readFileSync(file, 'utf8')) } catch {} // missing or broken: the next run rebuilds it
+  const running = new Map()
+  const save = () => {
+    if (!file) return
+    try { writeFileSync(`${file}.tmp`, JSON.stringify(stored), { mode: 0o600 }); renameSync(`${file}.tmp`, file) } catch {} // kept in memory; the next run writes again
+  }
+  const current = record => Object.hasOwn(stored, record.terminalId) && stored[record.terminalId].identity === identity(record) ? stored[record.terminalId] : null
+
+  async function run(record) {
+    const { terminalId } = record
+    let answer = null, reason = 'TERMINAL_UNAVAILABLE', state = 'failed'
+    try {
+      const built = await remoteFor(terminalId)
+      if (!built.remote) { reason = built.reason; state = 'unknown' }
+      else {
+        const result = await native.runRemote({ remote: built.remote, os: record.os, cwd: '/', command: 'node', args: ['-', kitetabPin(pin), AGENT_DESKTOP], input: PROGRAM, timeoutMs: RUN_MS, maxBuffer: 65536 })
+        const parsed = result.exitCode === 0 ? JSON.parse(String(result.stdout).trim().split('\n').at(-1)) : null
+        if (parsed?.busy) { reason = 'BUSY'; state = 'unknown' }
+        else if (PRODUCTS.every(name => typeof parsed?.[name]?.state === 'string')) answer = parsed
+      }
+    } catch {}
+    const latest = await registry.target(terminalId).catch(() => null)
+    if (stopped() || !latest || identity(latest) !== identity(record)) return
+    const before = current(record)
+    // A run that could not answer keeps the previous states and shows why.
+    const failed = Object.fromEntries(PRODUCTS.map(name => [name, before?.[name].state && before[name].state !== 'unknown' ? { ...before[name], lastRunReason: reason } : { state, reason }]))
+    const products = answer ? Object.fromEntries(PRODUCTS.map(name => [name, answer[name]])) : failed
+    stored[terminalId] = { identity: identity(record), observedAt: now().toISOString(), ...products }
+    save()
+  }
+
+  return {
+    start(record) {
+      const { terminalId } = record
+      if (stopped() || typeof native.runRemote !== 'function' || running.has(terminalId)) return
+      running.set(terminalId, run(record).catch(() => {}).finally(() => running.delete(terminalId)))
+    },
+    settled: () => Promise.all(running.values()),
+    view(record) {
+      const entry = current(record), busy = running.has(record.terminalId)
+      if (!entry && !busy) return null
+      const show = name => {
+        const { state = 'unknown', reason, lastRunReason, note, version, installer } = entry?.[name] ?? {}
+        const why = lastRunReason ?? reason
+        return { state, ...(why ? { reason: why } : {}), ...(Object.hasOwn(ACTIONS, why ?? '') ? { action: message(ACTIONS[why], { command: installer ?? '' }) } : {}),
+          ...(note ? { note: message(note === 'TYPESAFE' ? 'products.typesafe' : 'products.openChrome') } : {}), ...(version ? { version } : {}) }
+      }
+      return { observedAt: entry?.observedAt ?? null, running: busy, kitetab: show('kitetab'), agentDesktop: show('agentDesktop'), kiterecall: show('kiterecall') }
+    },
+    // `aiterm`: the versions this launch saw, {container, terminal}; read only for a gated harness.
+    mcpServers(record, harness, aiterm = {}) {
+      const entry = current(record)
+      const stdio = harness === 'claude-code' || (GATED.has(harness) && [aiterm.container, aiterm.terminal].every(version => /^\d+\.\d+\.\d+$/.test(version ?? '') && !newer(STDIO_FROM, version)))
+      if (!stdio || !entry) return null
+      const { kitetab, agentDesktop, kiterecall } = entry, servers = {}
+      if (kitetab.command && kitetab.state === 'ready') servers.kitetab = { command: kitetab.command, args: kitetab.args }
+      if (agentDesktop.command && agentDesktop.state === 'ready') servers['agent-desktop'] = { command: agentDesktop.command, args: agentDesktop.args }
+      if (kiterecall?.command && kiterecall.state === 'ready') servers.kiterecall = { command: kiterecall.command, args: kiterecall.args }
+      return Object.keys(servers).length ? servers : null
+    },
+    drop(terminalId) { if (delete stored[terminalId]) save() }
+  }
+}

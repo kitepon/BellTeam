@@ -2,6 +2,7 @@ import { json, readJson } from '../http-response.mjs'
 import { requireRoom } from '../room-access.mjs'
 import { isRelativeWorkspaceInput, parseWorkspacePathInput } from './path-input.mjs'
 import { createWorkspaceBackend } from './fs-backend.mjs'
+import { resolveLocale } from './i18n.mjs'
 import { WORKSPACE_PANEL_JS } from './panel-client.mjs'
 import { renderWorkspacePanelHtml, WORKSPACE_PANEL_CSS } from './panel-html.mjs'
 import { createPanelSessionStore, createPreviewTokenStore, isBlockedPreviewRelPath, isPanelCookieAllowedPath } from './tickets.mjs'
@@ -101,8 +102,16 @@ export function createWorkspacePublicRoutes({ workspace, internal = false }) {
       if (exchanged.roomId) params.set('roomId', exchanged.roomId)
       if (url.searchParams.get('rail') === 'right') params.set('rail', 'right')
       if (url.searchParams.get('tab') === 'browser') params.set('tab', 'browser')
+      if (url.searchParams.get('close') === '1') params.set('close', '1')
       const location = '/api/workspace/panel/' + (params.toString() ? `?${params.toString()}` : '')
       response.writeHead(303, { 'set-cookie': exchanged.cookie, location, 'cache-control': 'no-store' })
+      response.end()
+      return true
+    }
+
+    // The panel's × (close=1). Apps cancel this navigation and close their frame; a request that does arrive leaves the page as it is.
+    if (url.pathname === '/api/workspace/panel/close') {
+      response.writeHead(204, { 'cache-control': 'no-store' })
       response.end()
       return true
     }
@@ -148,7 +157,8 @@ export function createWorkspaceApi({ workspace, internal = false }) {
     try {
       if (url.pathname === '/api/workspace/panel-ticket') {
         if (request.method !== 'POST') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
-        const body = Number(request.headers['content-length'] ?? 0) > 0 ? await readJson(request, 8192) : {}
+        // The .NET apps send JSON chunked, without Content-Length.
+        const body = request.headers['transfer-encoding'] || Number(request.headers['content-length'] ?? 0) > 0 ? await readJson(request, 8192) : {}
         const roomId = typeof body?.roomId === 'string' && body.roomId ? body.roomId : null
         let botId = typeof body?.botId === 'string' ? body.botId : null
         if (roomId) {
@@ -165,8 +175,10 @@ export function createWorkspaceApi({ workspace, internal = false }) {
           botId ??= bot.id
         }
         const target = parseWorkspacePathInput(raw, root)
-        const issued = workspace.sessions.issueTicket({ botId, path: target.path, line: target.line, roomId })
-        return json(response, 200, { ...issued, openPath: `/api/workspace/panel/open?ticket=${encodeURIComponent(issued.ticket)}` })
+        // The app sends its own language here; the web view that loads the page sends the OS language.
+        const language = request.headers['accept-language']
+        const issued = workspace.sessions.issueTicket({ botId, path: target.path, line: target.line, roomId, locale: language ? resolveLocale(language) : null })
+        return json(response, 200, { ...issued, hostClose: true, openPath: `/api/workspace/panel/open?ticket=${encodeURIComponent(issued.ticket)}` })
       }
 
       if (url.pathname === '/api/workspace/panel' || url.pathname === '/api/workspace/panel/') {
@@ -178,7 +190,8 @@ export function createWorkspaceApi({ workspace, internal = false }) {
           initialRoomId: url.searchParams.get('roomId') ?? '',
           rail: url.searchParams.get('rail') === 'right' ? 'right' : '',
           tab: url.searchParams.get('tab') === 'browser' ? 'browser' : '',
-          acceptLanguage: request.headers['accept-language'],
+          hostClose: url.searchParams.get('close') === '1',
+          acceptLanguage: workspace.sessions.localeOf(request) ?? request.headers['accept-language'],
         })
         return sendStatic(response, 200, 'text/html; charset=utf-8', html, { 'content-security-policy': PANEL_CSP })
       }
@@ -293,27 +306,22 @@ export function createWorkspaceApi({ workspace, internal = false }) {
         return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
       }
 
-      if (url.pathname === '/api/workspace/files') {
+      // Quick open and full-text search: the panel drops a request it no longer wants, and the work behind it stops too.
+      if (url.pathname === '/api/workspace/files' || url.pathname === '/api/workspace/search') {
         if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
-        const bot = await workspace.backend.resolveBot(url.searchParams.get('botId'))
-        const root = url.searchParams.get('root') || workspace.backend.botDefaultRoot(bot)
-        return json(response, 200, await workspace.backend.execute(bot, 'files', {
-          root,
-          query: url.searchParams.get('query') ?? '',
-          limit: Number(url.searchParams.get('limit') || 150),
-        }))
-      }
-
-      if (url.pathname === '/api/workspace/search') {
-        if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
-        const bot = await workspace.backend.resolveBot(url.searchParams.get('botId'))
-        const root = url.searchParams.get('root') || workspace.backend.botDefaultRoot(bot)
-        return json(response, 200, await workspace.backend.execute(bot, 'search', {
-          root,
-          query: url.searchParams.get('q') ?? '',
-          glob: url.searchParams.get('glob') ?? '',
-          caseSensitive: url.searchParams.get('caseSensitive') === 'true',
-        }))
+        const controller = new AbortController()
+        response.on('close', () => { if (!response.writableEnded) controller.abort() })
+        try {
+          const bot = await workspace.backend.resolveBot(url.searchParams.get('botId'))
+          const root = url.searchParams.get('root') || workspace.backend.botDefaultRoot(bot)
+          const [op, payload] = url.pathname === '/api/workspace/files'
+            ? ['files', { root, query: url.searchParams.get('query') ?? '', limit: Number(url.searchParams.get('limit') || 150), all: url.searchParams.get('all') === '1' }]
+            : ['search', { root, query: url.searchParams.get('q') ?? '', glob: url.searchParams.get('glob') ?? '', caseSensitive: url.searchParams.get('caseSensitive') === 'true' }]
+          return json(response, 200, await workspace.backend.execute(bot, op, payload, { signal: controller.signal }))
+        } catch (error) {
+          if (controller.signal.aborted) return true // nobody is waiting: not a server error
+          throw error
+        }
       }
 
       if (url.pathname === '/api/workspace/diff') {

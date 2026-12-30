@@ -10,7 +10,7 @@
 | --- | --- |
 | `ConversationView` | HomeViewのnavigationDestination、DesktopWorkspaceView、DebugのRootViewからChatTargetを受け、`ConversationContent(target:).id(target)`を生成 |
 | `ConversationContent` | timeline、queue、読取task、hasMore、送信待ち、停止結果、添付の表示用配列、選択宛先、エラー、sheet/gallery、書出し、末尾/新着を所有。名簿・routing設定・API・draftはAppStoreから取得 |
-| ヘッダー（`ConversationContent`のtoolbar principal） | 名前・fastバッジ・副題。副題はRoomなら「N人のルーム」、Botなら「オンライン/オフライン」。Botの`seatLaunch.line`があれば、ナビゲーションバーの直下（上端のsafeAreaInset）に赤い1行（「端末で起動できません：…」、最大3行で折り返す。バーの幅では理由が切れるため）を足す。出どころと規則は[一覧とメンバー](members-and-rooms.md)の「起動できない理由」 |
+| ヘッダー（`ConversationContent`のtoolbar principal） | 名前・fastバッジ・副題。副題はRoomなら「N人のルーム」、Botなら「オンライン/オフライン」。Botの`seatLaunch.line`があれば、ナビゲーションバーの直下（上端のsafeAreaInset）に赤い1行（「端末で起動できません：…」、最大3行で折り返す。バーの幅では理由が切れるため）を足す。出どころと規則は[一覧とメンバー](members-and-rooms.md)の「起動できない理由」。Botの`limitWait.line`があれば、同じ場所に注意の色の1行（同「利用上限の待ち」）を足す |
 | `AppStore.draft(for:)` → `ConversationDraft` | 宛先別の同じ参照を返す。本文、添付、宛先集合をメモリ保持。画面復帰時に添付と宛先を画面へ複製。添付代入と宛先変更は辞書内draftへ返す |
 | `ConversationTimelineState` | 受信履歴とローカル送信を別に保持。可視行は受信履歴＋未照合送信。受付IDが履歴に現れるとローカル送信を除去。本文の一致では照合しない |
 | `ConversationList.Coordinator` | 行ID、前回本文/queue/行素材（Botの名前・色・画像版）、既に表示した行、Markdown先読済みsource、末尾にいるか、過去取得要求の状態。一覧から親へ更新・過去取得・末尾状態をcallback。読んでいる位置は持たない（ChatLayoutの役目） |
@@ -31,6 +31,8 @@ flowchart LR
   Avatar --> Route["AppStore.openConversation(.bot(id))"]
   Route --> Layout["iPhone navigation stack or iPad/Mac workspace"]
 ```
+
+The room header of a matched Bot reads `name（assignment）` (`Bot.roomSenderName`: the roster `name` and trimmed `position`, the member list's second line), or `name` alone when the assignment is empty; it stays on one line and truncates at the tail. An author not in the roster keeps its own title.
 
 The room timeline matches the message author against the current bot roster. It refreshes visible rows when a represented member changes and checks membership again when the avatar is activated. Owner messages and avatars without a known bot ID offer no navigation. The avatar button uses the existing direct-conversation route. The message body keeps its text-selection and context-menu handlers.
 
@@ -74,7 +76,7 @@ flowchart LR
 ```
 
 - The composer labels the roster values as saved preferences. The mode write shows that saved preferences were refreshed and directs the user to inspection for the observed result. A send acknowledgement is not an observation of the live state.
-- Direct-chat composer order (top to bottom): reply bar, input, goal pill (ChatGoalBar), saved-settings strip (ChatSeatControlBar). The strip shows "Plan" or "Plan オフ" (Plan off is the standard mode) and Turbo / 確認あり as separate axes. A mode the capability contract can switch is a button with its existing result notice; one it cannot switch is plain saved status, not a disabled button. The inspection button appears only when inspection is supported. There is no persistent "seat unconfirmed" paragraph. An unset goal is a much smaller pill that keeps its tap target. The model pill shows the configured model and effort on the white background; while `Bot.activeFallback` ({harness, model, reasoningEffort?}, optional on /api/bots, absent = not in fallback) is set, it shows the fallback model and effort (`Bot.modelPillText`) on a yellow background and hides the fast-mode bolt. Tapping still opens the configured-model picker.
+- Direct-chat composer order (top to bottom): reply bar, input, goal pill (ChatGoalBar), saved-settings strip (ChatSeatControlBar). The strip shows "Plan" or "Plan オフ" (Plan off is the standard mode) and Turbo / 確認あり as separate axes. A mode the capability contract can switch is a button with its existing result notice; one it cannot switch is plain saved status, not a disabled button. The inspection button appears only when inspection is supported. There is no persistent "seat unconfirmed" paragraph. An unset goal is a much smaller pill that keeps its tap target. The model pill shows the configured model and effort on the white background, naming the model by its catalog label when the body sends one (`modelLabel`, `activeFallback.modelLabel`; members/profiles.md "Model pill display label"); while `Bot.activeFallback` ({harness, model, reasoningEffort?}, optional on /api/bots, absent = not in fallback) is set, it shows the fallback model and effort (`Bot.modelPillText`) on a yellow background and hides the fast-mode bolt. Tapping still opens the configured-model picker.
 - A running direct-chat turn is one small left-aligned line under the history: the queue item's server `workingWord` with only its trailing dots changing (no spinner, pill or bot name); a queued item reads 送信待ち. Rooms keep the named rows and stop buttons.
 - A tool group stays collapsed behind its chevron. While it is the newest row of the loaded history and the seat is working, its header is the last `tool_use`'s `machine_event.tool.input` (one display-safe line); results never replace it, and without `input` the count label stays. Finished groups keep the summary and count. A room joins neighbouring `fold` rows whatever their member or `fold_group` into one closed line (`machineFolded(inRoom:)`); a shown row (words, card, peer, error) breaks the run, and the direct chat keeps its group rule. The line (`foldLabel`) is the latest command of the newest row's member while that member is working and that row is the member's newest loaded row (`endsLog(_:inRoom:)`), else the count; when the run holds several members, a command carries the member's name in front (the count does not). Opened, each row is listed with its member's name and loads its full line from that member's log.
 - Capability support and observed availability together determine if the mode/inspection controls are usable. An older route, unsupported operation or stopped seat leaves the modes as plain saved values with no standing sentence; only an action's own failure (a 404 on a mode write or inspection) and a read error under retry say why, and the Grok Plan reason stays. A known unsupported route leaves chat and the existing profile editor available. Grok Plan has an explicit visible reason. Only a Claude seat with the reported MCP operation can reconnect.
@@ -130,7 +132,9 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  Model["TimelineMessage / queue"] --> Prepare["Coordinator.present<br/>未先読sourceをMessageText.prerender"]
+  Model["TimelineMessage / queue"] --> Sources["行が実際に出す本文（RoomLeadで分ける行はfirstとrest）<br/>行と先読みで同じ関数"]
+  Sources --> Prepare["Coordinator.present<br/>未先読sourceをMessageText.prerender"]
+  Prepare --> Link["パスのリンク化（linkify）は画面外で行い<br/>結果をsourceごとに覚える。行は覚えた結果を使い、無ければその場で作る&lt;br/&gt;覚える量は上限つき（NSCache 4000件・約8MB）で、会話の頁を捨てる時に一緒に消す&lt;br/&gt;行のsource：機械イベントの吹き出しはevent.text（ルームは続けてRoomLead分割）、originつきはcommentとcontent。MessageTextを出さない行（thinking・吹き出しでない機械イベント・peer）は含めない"]
   Prepare --> Latest["先読中の更新は最新の組だけ保持"]
   Latest --> Apply["ChatLayoutDiffableDataSource<br/>本文・queue・行素材が変わった行だけ再構成<br/>変化なしは一覧に触らない"]
   Apply --> Position["位置はCollectionViewChatLayoutだけが保つ（アプリは最新の端に居続けるためのスクロール・アニメーションを出さない）<br/>末尾にいる時：新着・行の伸び・過去の追加のどれでも末尾のまま（keepContentOffsetAtBottomOnBatchUpdates）<br/>上を読んでいる時：上への追加・上の行の実高変化・下への新着・幅変更のどれでも、表示中の行は動かない<br/>開いた時：最初の行を入れて最新の端に置いてから見せる（restoreContentOffset、見える前）<br/>アプリが位置を動かすのは利用者の操作だけ：送信・最新へ（レイアウトの位置決めで一度に最新の端へ移り、以後は固定）、引用元へ（scrollToItem）<br/>最新の端への固定（`pinned`）：最新の端にいる／送信・最新へで移った間、内容が伸びる（新しい行・入れた後に実高へ測り直された行・余白）たびに、同じ配置の中でアニメーション無し・行き先無しで最新の端へ合わせ直す（`pinIfNeeded`）。外れるのは利用者の指・慣性が最新の端から離れた時と、引用元へ飛ぶ操作（`performPendingJump`が`scrollToItem`の前に外す）だけ（距離は内容の変化では測らない：行の高さは入れた後に伸びるので、距離で決めると伸びた分だけ「最新の端にいない」と見なして追えなくなる＝build 178の送信後）<br/>上への追加は、指を載せたスクロール（isTracking）の間は入れず、指を離した時（scrollViewDidEndDragging）に入れる（a426: 指の下では位置が毎フレーム指から決め直され、レイアウトの補正が打ち消されて飛ぶ）。上への追加かは「残る行の最初より上に新しい行があるか」で決める（畳んだ束の先頭の行は過去の頁で替わる）<br/>前の行と一つも重ならない更新（開き直した間に頁より多く進んだ）は、別の内容として最新の端から出し直す"]
@@ -349,6 +353,8 @@ flowchart TD
 | 部屋 | 宛先は選ばせない（mode省略のデフォルト宛先で送る） |
 | 追加の権限 | 新Bundle ID `<アプリID>.ShareExtension`、Keychain共有（署名時に作られる） |
 
+`ShareClient`のGET以外（メッセージのPOST）も、要求ごとに同じ設定・delegateの専用セッションで1回だけ送る（`BellAPI.load`と同じ。[状態と同期](state-and-sync.md)）。
+
 試験：`BellBotTests/ShareClientTests`（本文・期限・購読・別ホスト・送り先・言葉。URLProtocolで）。未確認：拡張の通し動作（共有シートに出る・送る）と署名後のKeychain共有、Mac(Catalyst)の共有メニュー、実機。
 
 ## 個別停止・再起動・端末画面・書出し
@@ -377,7 +383,7 @@ flowchart LR
   Web -->|"別ホストのリンク"| Sys["システムのブラウザ"]
 ```
 
-- 表示先は `horizontalSizeClass`で決まる：compact（iPhone、iPad の狭い分割）は `ConversationView` の `.sheet`。regular（Mac Catalyst・iPad）は `DesktopWorkspaceView` が `onOpenWorkspace` を `ConversationView` へ渡し、ワークスペースボタン（`macwindow`、ツールバーの `sidebar.right` の隣）と本文のパスリンクが `workspaceRequest` を立てて `DesktopInspector`（本物の右ペイン、1:1もルームも）に出す。右ペイン上端のツールバーは `macwindow`（ワークスペースの開閉）と `sidebar.right`（右ペインの開閉）の2アイコンだけで、分節ピッカーは持たない。ワークスペースの「閉じる」はプロフィールへ戻り、画面はプロフィールの「Botの画面を見る」から開いて「プロフィールに戻る」で戻る。`workspaceRequest` は会話（`ChatTarget`）ごとに `workspaceByTarget` へ控え、会話を替えて戻るとその会話のワークスペース（パスと `tab`）を開き直す。メンバー一覧を開くための `sidebar.left` で閉じた場合は控えを残し、手動で閉じる（`macwindow` の再押下・パネルの「閉じる」）とその会話の控えは消え、勝手には開かない（開き直しはパネルの ticket を取り直すため、パネル内で利用者が切り替えたタブは戻らず、開いた時の `tab` になる）。幅：Mac は右ペインが開いていれば会話と半分ずつ（ルームもワークスペース表示中は半分）、iPad は下の S2（幅広ワークスペース）で `.inspectorColumnWidth` を 380/640/800 にして会話とほぼ半分ずつにする（固定幅。GeometryReader で測らない）。別のパスを押すと `WorkspaceRequest` が替わり、`.id(request.id)` で開き直る。
+- 表示先は `horizontalSizeClass`で決まる：compact（iPhone、iPad の狭い分割）は `ConversationView` の `.sheet`。regular（Mac Catalyst・iPad）は `DesktopWorkspaceView` が `onOpenWorkspace` を `ConversationView` へ渡し、ワークスペースボタン（`macwindow`、ツールバーの `sidebar.right` の隣）と本文のパスリンクが `workspaceRequest` を立てて `DesktopInspector`（本物の右ペイン、1:1もルームも）に出す。右ペイン上端のツールバーは `macwindow`（ワークスペースの開閉）と `sidebar.right`（右ペインの開閉）の2アイコンだけで、分節ピッカーは持たない。ワークスペースを右ペインで開いている間は詳細列のナビゲーションバーを隠して（ワークスペースの上に空の帯を作らない）、会話列の上端の見出し行（`PaneBar`：S2 だけ `sidebar.left`、名前、`macwindow`（閉じる）、書き出し、詳細（iPad のみ））が代わりを持つ。`sidebar.right` はその間出ない。ワークスペースの「閉じる」はプロフィールへ戻り、画面はプロフィールの「Botの画面を見る」から開いて「プロフィールに戻る」で戻る。`workspaceRequest` は会話（`ChatTarget`）ごとに `workspaceByTarget` へ控え、会話を替えて戻るとその会話のワークスペース（パスと `tab`）を開き直す。メンバー一覧を開くための `sidebar.left` で閉じた場合は控えを残し、手動で閉じる（`macwindow` の再押下・パネルの「閉じる」）とその会話の控えは消え、勝手には開かない（開き直しはパネルの ticket を取り直すため、パネル内で利用者が切り替えたタブは戻らず、開いた時の `tab` になる）。幅：Mac は右ペインが開いていれば会話と半分ずつ（ルームもワークスペース表示中は半分）、iPad は下の S2（幅広ワークスペース）で `.inspectorColumnWidth` を 380/640/800 にして会話とほぼ半分ずつにする（固定幅。GeometryReader で測らない）。別のパスを押すと `WorkspaceRequest` が替わり、`.id(request.id)` で開き直る。
 
 ### iPad 幅広ワークスペースの状態遷移（S2）
 
@@ -394,20 +400,63 @@ stateDiagram-v2
   S3 --> S2: 同上
   S2 --> S0: sidebar.left を押す（saved 破棄、一覧を開く、ワークスペースを閉じる）
   S2 --> S1: macwindow で閉じる（プロフィールへ。columnVisibility=saved）
-  S2 --> S0: sidebar.right で右ペインを閉じる（columnVisibility=saved）
   S2 --> S1: 別の会話へ替える（元の会話へ戻ると控えから S2 に戻る）・regular→compact・selectedTab≠0（wideWorkspace が偽になり columnVisibility=saved）
 ```
 
-- 行き止まりが無い根拠：S2 を成立させる条件（regular・tab 0・右ペイン表示・workspaceRequest）のどれが崩れても `onChange(of: wideWorkspace)` が `columnVisibility` を saved に戻す。S2 の間は `detailOnly` のナビゲーション左上にシステムの切替が出ない（シミュレーターで実測）ため、`DesktopWorkspaceView` が自前の `sidebar.left`（`conversation-sidebar`）を左上に置く。押すと saved を捨て、`workspaceRequest` を nil にして `columnVisibility = .all` に戻す（S2 → S0）。端のスワイプなどでシステムが開いた場合も `columnVisibility != .detailOnly` を検知して S2 を抜ける（3 列に潰れない）。出口はすべてこの端末内の操作か size class の変化で、外部の応答を待たない。
+- 行き止まりが無い根拠：S2 を成立させる条件（regular・tab 0・右ペイン表示・workspaceRequest）のどれが崩れても `onChange(of: wideWorkspace)` が `columnVisibility` を saved に戻す。S2 の間は `detailOnly` のナビゲーション左上にシステムの切替が出ない（シミュレーターで実測）ため、会話列の見出し行に自前の `sidebar.left`（`conversation-sidebar`）を置く。押すと saved を捨て、`workspaceRequest` を nil にして `columnVisibility = .all` に戻す（S2 → S0）。端のスワイプなどでシステムが開いた場合も `columnVisibility != .detailOnly` を検知して S2 を抜ける（3 列に潰れない）。出口はすべてこの端末内の操作か size class の変化で、外部の応答を待たない。
 - iPad の右ペインを `GeometryReader` で測って幅を決めてはならない：幅が動くたびに `ConversationView` が作り直され、長い会話（1000 行超）の `machineFolded` が毎回走って scene-update watchdog（0x8BADF00D）になった（build 240、iPad13,16 の実クラッシュで確認）。
 - Mac Catalyst は `wideWorkspace` が常に偽で、左一覧を畳まない。
 - 本文のリンクは3種がワークスペースを開く：絶対パス（2階層以上）、相対パス（`/` を1つ以上含み、既知の拡張子で終わるものだけ。`iOS/Mac`・`A/B` は対象外。サーバーが Bot の `projectRoot` で解決する）、`file:///…` の Markdown リンク（`#L10-L20` を除いた復号済みパスを開く）。
 - 右ペインのワークスペースは `WorkspaceRequest.tab`（例 `browser`）をパネル URL のクエリ `tab` へ足す。ブラウザの初回セッション通知（[state-and-sync](state-and-sync.md)）が `tab=browser` で自動的に開く。
 - 会話の行は `UIHostingConfiguration` のセルで、環境値を引き継がない。`openWorkspacePath` は `ConversationView` が行の中身へ明示的に渡す（渡さないと本文のパスがリンクにならない。build 241 の不具合）。
 - `rail=right` は `WorkspacePanelView(rail:)` がパネル URL のクエリへ足す（iPad のみ。サーバー側が無視しても害は無い）。
-- 状態は `WorkspacePanelView.Phase`（読込中・表示・失敗＋理由＋再試行）だけ。失敗は ticket 取得の通信・応答不正・WebView の読込失敗で、再試行は ticket を取り直す。保存する状態は増やさない。
+- 状態は `WorkspacePanelView.Phase`（読込中・表示・失敗＋理由＋再試行）だけ。失敗は ticket 取得の通信・応答不正・WebView の読込失敗で、再試行は ticket を取り直す。ディスクに保存する状態は増やさない。
+- 右ペイン（regular幅：Mac・iPad）だけ、表示済みのパネルの画面（WKWebView）を会話ごとに最大2つメモリに残し、同じ会話へ戻った時はticketを取り直さずそのまま出す。残す時のキーは Bot・ルーム・rail と有効な表示言語（`AppLanguage.locale`）で、言語を変えた後は前の言語で読んだ画面を出さず読み直す（[workspace](../workspace/README.md)「パネルの表示言語」）。iPhoneのsheetは従来どおり。
+
+| 残した画面の状態 | 出来事 | 次 |
+| --- | --- | --- |
+| なし | パネルを開き、本体がHTTP 400未満で読込を終えた（didFinish） | 残す（3つ目は最後に使ってから一番長い物を捨てる） |
+| あり（画面外） | 同じ会話・rail を同じ表示言語で開く（path・tab指定なし、または同じ依頼ID `WorkspaceRequest.id`） | そのまま出す。path・tabは依頼IDが使う一度きりの移動で、復元した依頼では読み直さない |
+| あり | 新しい依頼IDのpath・tab指定で開く | 捨てて読み込み直す |
+| あり | 読込失敗 | 捨てる（失敗表示と再試行は従来どおり） |
+| あり | WebContent終了 | 捨てて一度だけ読み直す。繰り返すなら失敗表示と再試行 |
+| あり | 作成から12時間（パネルのセッション期限） | 次に開く時に捨てて読み込む |
+| あり（画面外） | SSEの再接続（本体の再起動を含む）・メモリ警告 | 捨てる。画面に出している物は触らない |
+| あり | requireLogin・サインアウト・接続先の変更 | 全部捨てる |
+| あり | そのBot・ルームが一覧から消えた | 捨てる |
+
+捨てる時は `stopLoading`、delegate解除、画面から外し、`about:blank` を読んで接続とメディアを止める（画面に出ている物は閉じずに保持だけをやめる）。画面外の画面はwindowから外す（`document.hidden` がtrueになりストリームが止まる。透明化では止まらない）。delegateは残した項目が強く持つ。ページのクロージャはページを弱く持ち、画面が外れる時（`dismantleUIView`→`PanelWebCache.release`）に画面を掴まないものへ替える。残していないページ（sheet、読込中に閉じた物）はその場で閉じる。
+
+アプリの再起動で持ち越さない。パネルのセッションCookieは会話に紐づかないので、複数の画面で共有できる。
+- App header (contract: [workspace](../workspace/README.md) "App frames"). `BellAPI.workspacePanelURL` appends `close=1` when the ticket says `hostClose`; `WorkspacePanelFrame` (Core/WorkspacePanel.swift) judges addresses against the opened page's origin, and `WorkspacePanelView` hides its navigation bar (title and 閉じる) only while `phase == .ready` and the page on show is the panel with `close=1` and status < 400. Loading, failure, a dead web process, any other page and servers without `hostClose` keep the header. A kept side-pane page is judged again when shown. In the sheet the hidden header leaves a 16 pt inset in the panel's background colour, so the rounded corners do not clip the panel's buttons. The web view runs to the bottom edge (only the container safe area is ignored, so the keyboard still pushes it up) with the scroll view's automatic inset off, because the served page has no `viewport-fit=cover`. The sheet has interactive dismissal disabled: a downward drag belongs to the page (the live browser scrolls with it) and the sheet closes with the panel's button or 閉じる. A main-frame navigation to `/api/workspace/panel/close` is cancelled and runs what 閉じる ran (`onClose` / `dismiss`); the same address from an iframe or a new window is cancelled and does nothing.
 - `WorkspacePathLinks.linkify`（`Core/WorkspacePanel.swift`）は `\.openWorkspacePath` が設定された `MessageText` だけで効く（会話の画面。それ以外の `MessageText` は従来どおり）。
 - 試験：`WorkspacePathLinksTests`。右ペインの見え方（Mac・iPad）と実サーバーでの表示は未確認。
+
+## Owner ↔ clone chat (center pane)
+
+Contract: [clone-chat](../conversation/clone-chat.md). Only `ConversationView` changes; the right pane is untouched.
+
+```mermaid
+flowchart LR
+  Bots["GET /api/bots clones[] (Bot.clones)"] --> Tabs["tabs すべて / 本体 / 分身N (1:1, clones non-empty)"]
+  Bots --> Picker["room target picker: member + its clones (botId#cloneId)"]
+  Tabs -->|"history reads add &seat=main|cloneId"| Log["timeline"]
+  Tabs -->|"clone tab only: clone_id"| Post["POST /api/bots/:id/messages"]
+  Picker -->|"targets"| Room["POST /api/rooms/:id/messages"]
+  Log --> Rows["speaker header: main = Bot name, clone = member name + app clone label; → 分身N on rows sent to a clone"]
+```
+
+| State | Event | Next |
+| --- | --- | --- |
+| すべて (start, and every time the view is made) | tap a tab | that tab; timeline emptied and read again; the old tab's reads are cancelled; the reply target is cleared |
+| any tab | send in flight | tabs disabled until the answer |
+| 分身N | that clone leaves `clones` | すべて |
+| 本体 | `clones` becomes empty | stays 本体, tabs hidden (same log and target as main) |
+| room target includes a clone | the clone leaves `clones` | dropped; none left = default |
+
+Speaker name ([clone-chat](../conversation/clone-chat.md) "Speaker name"): the server's `sender.name` and `peerName` carry the Japanese `（分身N）` form, so the app does not draw it. `TimelineMessage.namingClones` runs before a row is drawn, quoted or forwarded and builds "member name from the app's list + its own clone label" in these places: a clone's message and interim rows (`from_seat.number`), a received peer row from another Bot's clone (member id `peer`), and, when `clone` is present, `reply_to.sender` and `origin.from`. A member missing from the list keeps the server's name. The app builds no notification from the list's `recent` row, and list subtitles draw no sender name.
+
+Speaker headers show in a 1:1 while `clones` is non-empty, a clone tab is selected, or a loaded row has a clone seat on this Bot's own side (`hasOwnClone`; another Bot's clone in a peer row does not count). Only the all tab is kept in `store.conversationPages`. A failed history read keeps the usual retry; an old server sends no `clones`, so nothing changes.
 
 ## 整理候補
 

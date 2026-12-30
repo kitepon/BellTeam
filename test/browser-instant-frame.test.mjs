@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { createBrowserService } from '../src/browser/engine.mjs'
+import { optInAuto } from './browser-opt-in-auto.mjs'
 import { isAuthUrl } from '../src/browser/login.mjs'
 
 test('App Store Connectの/loginも認証ページとして扱う', () => {
@@ -40,6 +41,7 @@ async function open(t, options, url = 'https://example.org/') {
   await browser.initialize()
   t.after(() => browser.close())
   const session = await browser.openSession({ actorKind: 'owner', url })
+  optInAuto(browser, session.sessionId, env.calls)
   const s = env.sub(); browser.attachLiveSubscriber(session.sessionId, s)
   return { ...env, s, session, attach: () => { const x = env.sub(); browser.attachLiveSubscriber(session.sessionId, x); return x }, send: (x, msg) => x.handlers.message(JSON.stringify(msg)) }
 }

@@ -11,6 +11,8 @@ export function createLatticeDispatcher({ core }) {
   }
   const drain = async () => { while (active.size) await Promise.allSettled([...active]) }
   const stopListRefresh = () => core.stopListRefresh?.()
+  // Acks are queued by active calls as they end (README L11a), so their queues are awaited after the calls, never beside them.
+  const settle = async () => { await Promise.all([stopListRefresh(), drain()]); await core.drainAcks?.(); await core.drainArchives?.() }
   const validate = (method, params, context) => {
     validateLatticeRequest(method, params, context)
     if (exiting) throw latticeError('LATTICE_GENERATION_EXITING', 503)
@@ -21,11 +23,11 @@ export function createLatticeDispatcher({ core }) {
     validate(method, params, context)
     if (!accepting) throw latticeError('LATTICE_NOT_ACCEPTED', 503)
   }
-  const dispatch = (method, params, context, effect) => {
+  const dispatch = (method, params, context, effect, signal) => {
     validate(method, params, context)
     quiesced = false
     return track(Promise.resolve().then(async () => {
-      const value = await core[method](params, effect)
+      const value = await core[method](params, effect, signal)
       validateLatticeResult(method, value)
       return value
     }))
@@ -49,11 +51,11 @@ export function createLatticeDispatcher({ core }) {
     if (method === 'quiesce') {
       accepting = false
       const current = ++epoch
-      await Promise.all([stopListRefresh(), drain()])
+      await settle()
       quiesced = current === epoch && !accepting && !exiting
       return { quiesced }
     }
-    if (!quiesced || active.size) throw latticeError('LATTICE_NOT_QUIESCED', 503)
+    if (!quiesced || active.size || core.acksPending?.()) throw latticeError('LATTICE_NOT_QUIESCED', 503)
     exiting = true
     return { closed: true }
   }
@@ -61,7 +63,7 @@ export function createLatticeDispatcher({ core }) {
     accepting = false
     exiting = true
     epoch++
-    await Promise.all([stopListRefresh(), drain()])
+    await settle()
   }
   return { validateRequest, dispatch, control, disconnect, stopListRefresh }
 }

@@ -131,7 +131,7 @@ internal sealed class LatticeBoard : Canvas
 
     private FrameworkElement CardView(LatticeCard card, LatticePerson? producer, DateTimeOffset now, string? oldest)
     {
-        var accent = producer is { Known: true } ? Accent(producer.Color) : Violet; var info = LatticeChart.StateInfo(card.State);
+        var accent = producer is { Known: true } ? Accent(producer) : Violet; var info = LatticeChart.StateInfo(card.State);
         var shell = new Border { CornerRadius = new CornerRadius(14), BorderThickness = new Thickness(1.2), Padding = new Thickness(11, 9, 11, 9) };
         var finished = LatticeChart.Finished(card.State);
         switch (card.State)
@@ -162,7 +162,7 @@ internal sealed class LatticeBoard : Canvas
         // Card body (screen-spec): badge row, title up to 2 lines, note line, stacked so the note never overlaps the title.
         var stack = new StackPanel();
         var top = new DockPanel { Margin = new Thickness(0, 0, 0, 5) };
-        var badgeColor = card.State switch { "blocked" => Red, "in-progress" or "ready" => accent, _ => Muted };
+        var badgeColor = card.State switch { "blocked" => Red, "in-progress" or "ready" => MemberAccent.Ink(accent), _ => Muted };
         var badge = Row(StateGlyph(card.State, 14, accent), Spaced(Text(info.Badge, 11, badgeColor, FontWeights.SemiBold), 5));
         top.Children.Add(badge);
         if (card.State == "in-progress")
@@ -205,7 +205,7 @@ internal sealed class LatticeBoard : Canvas
                 var dim = board.highlight is { } on && !Lit(on, edge);
                 if (LatticeChart.Oldest(snapshot, edge.From) is not null && LatticeChart.Oldest(snapshot, edge.To) is not null) { context.DrawGeometry(null, new Pen(Brush(Orange, dim ? (byte)0x40 : (byte)0xE6), 3) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, geometry); continue; }
                 if (!edge.Waiting) { context.DrawGeometry(null, new Pen(Brush(Muted, dim ? (byte)0x1A : (byte)0x40), 1.2), geometry); continue; }
-                var color = ownerOf(producers.GetValueOrDefault(edge.From)) is { Known: true } person ? Accent(person.Color) : Violet;
+                var color = ownerOf(producers.GetValueOrDefault(edge.From)) is { Known: true } person ? Accent(person) : Violet;
                 var opacity = dim ? .22 : 1;
                 var gradient = new LinearGradientBrush(Color.FromArgb((byte)(0x66 * opacity), color.R, color.G, color.B), Color.FromArgb((byte)(0xF0 * opacity), Violet.R, Violet.G, Violet.B), new Point(curve.X0, 0), new Point(curve.X3, 0)) { MappingMode = BrushMappingMode.Absolute };
                 context.DrawGeometry(null, new Pen(gradient, 2.6) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, geometry);

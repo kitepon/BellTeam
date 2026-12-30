@@ -405,3 +405,27 @@ test('a gemini-web launch composes the gemini-web common template, never the CLI
   const { rulesRevision } = await f.request('profile.rulesRevision', { botId: 'bot-a' })
   assert.equal(rulesRevision, gw.rulesRevision)
 })
+
+
+test('rulesRevision composes only when a material changed (F60)', async t => {
+  let composed = 0, f
+  const local = () => join(f.root, 'bots/bot-a/AGENTS.local.md')
+  f = await fixture(t, async (method, params) => {
+    if (method !== 'project.composeInstructions') return method === 'project.readPreviousSession' ? '' : undefined
+    composed++
+    return params.body + await readFile(local(), 'utf8').catch(() => '')
+  })
+  const revision = async () => (await f.request('profile.rulesRevision', { botId: 'bot-a' })).rulesRevision
+  const first = await revision()
+  assert.equal(await revision(), first)
+  assert.equal(composed, 1)
+  await writeFile(local(), 'one')
+  await revision(); await revision()
+  assert.equal(composed, 2)
+  await writeFile(local(), 'two')
+  await revision()
+  assert.equal(composed, 3)
+  await f.request('rules.update', { text: 'new rule' }, { ...context, ownerWrite: true })
+  assert.notEqual(await revision(), first)
+  assert.equal(composed, 4)
+})

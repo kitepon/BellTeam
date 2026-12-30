@@ -1,0 +1,164 @@
+{
+  "t": "body",
+  "c": [
+    {
+      "t": "rich-textarea",
+      "c": [
+        {
+          "t": "div",
+          "a": {
+            "class": "ql-editor textarea",
+            "contenteditable": "true",
+            "role": "textbox"
+          },
+          "r": [
+            100,
+            700,
+            600,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "t": "div",
+      "a": {
+        "data-stream-block": "assistant_boq_bard_application_ast_ActionCard"
+      },
+      "r": [
+        100,
+        300,
+        600,
+        200
+      ],
+      "c": [
+        {
+          "t": "section",
+          "a": {
+            "data-card-style": "draftApproval",
+            "data-test-id": "confirmation-action-card"
+          },
+          "r": [
+            100,
+            300,
+            600,
+            200
+          ],
+          "c": [
+            {
+              "t": "h3",
+              "x": "Bellteam Mcp",
+              "r": [
+                110,
+                310,
+                580,
+                24
+              ]
+            },
+            {
+              "t": "div",
+              "a": {
+                "data-test-id": "confirmation-body"
+              },
+              "r": [
+                110,
+                340,
+                580,
+                30
+              ],
+              "c": [
+                {
+                  "t": "p",
+                  "x": "タスクを完了するために、Gemini が情報を共有することを許可しますか？",
+                  "r": [
+                    110,
+                    340,
+                    580,
+                    30
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "div",
+              "a": {
+                "data-test-id": "confirmation-collapsed-details"
+              },
+              "r": [
+                110,
+                380,
+                580,
+                30
+              ],
+              "c": [
+                {
+                  "t": "button",
+                  "a": {
+                    "data-test-id": "confirmation-detail-toggle",
+                    "aria-label": "テキストを開く"
+                  },
+                  "r": [
+                    110,
+                    380,
+                    36,
+                    30
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "a",
+              "x": "リスクを確認",
+              "r": [
+                110,
+                420,
+                120,
+                20
+              ]
+            },
+            {
+              "t": "div",
+              "a": {
+                "data-test-id": "confirmation-buttons-row"
+              },
+              "r": [
+                110,
+                450,
+                580,
+                40
+              ],
+              "c": [
+                {
+                  "t": "button",
+                  "a": {
+                    "data-test-id": "confirmation-secondary-button-0"
+                  },
+                  "x": "許可しない",
+                  "r": [
+                    110,
+                    450,
+                    120,
+                    36
+                  ]
+                },
+                {
+                  "t": "button",
+                  "a": {
+                    "data-test-id": "confirmation-primary-button-0"
+                  },
+                  "x": "許可する",
+                  "r": [
+                    240,
+                    450,
+                    120,
+                    36
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

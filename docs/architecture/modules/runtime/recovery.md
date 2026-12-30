@@ -1,6 +1,6 @@
 # installer・状態移行・backup/restore
 
-責任者：エピネル。公開窓口は[runtime](README.md)の`update`。配布構成・採用imageと公開は[distribution](../distribution/README.md)、本番実行はトロニー、OSは各Host担当。既installerは以下の現行契約を保持する。アプリからの限定Host受付とworkerのsourceは[container更新](container-update.md)へ分離し、source実装と実Host導入を区別する。
+責任者：モリー。公開窓口は[runtime](README.md)の`update`。配布構成・採用imageと公開は[distribution](../distribution/README.md)、本番実行はトロニー、OSは各Host担当。既installerは以下の現行契約を保持する。アプリからの限定Host受付とworkerのsourceは[container更新](container-update.md)へ分離し、source実装と実Host導入を区別する。
 
 H1対応の保存要求では、旧CID停止/再起動防止・writer検査・private準備後にoffline checkpointを行い、通常bootstrap前に復元を採用する。[H1接続候補](resume.md)を参照。保持非対応の旧/tmp初回と通常リセット更新を区別し、正式版へ供給済みとはしない。
 
@@ -36,7 +36,7 @@ flowchart TD
 | 初回storage | installerのpermission probe/volume照合 | UID1000の実読取拒否が成立するHostはlocal bind volume、拒否されない共有folderはEngine内volume。既volumeのname/driver/labels/optionsが違えば停止 |
 | 旧model回収 | `capture_previous` | 実旧CIDのlabels/working directory/hashで旧normalを証明する。受け付ける旧config_filesは`<working>/compose.yaml`、`.bellteam-compose.*/normal.json|previous-normal.json`、公開修理手順（existing-install-repair.md）が残す`<install>/.bellteam-repair.*/normal.json`。新旧設置dirが異なっても保存先が一致すれば保持できる。証明不能や必須保存先不一致は旧本体を停止せず拒否 |
 | recover | installer `--recover` | 保存した旧model/旧imageが存在することを停止前に確認。現在データを旧配置へ戻す場合もあり、古いbackupへ巻き戻す操作ではない |
-| writer確認 | `assert-state-writers-stopped.sh → stateWriterPlan/Volumes/Sources/assertStateWritersStopped` | 全containerの稼働/restart policyとRW mount、volume実体、canonical pathを比較。Hostユーザーからobserved bind/deviceが不可視なら、同固定imageの短命metadata readerでdaemon rootをRO mountし、全pathをそのroot内で再解決する。絶対symlinkもdaemon root内で辿り、既存observedの欠測/danglingは拒否、plannedだけ未作成末尾を許す。capabilityはDAC_READ_SEARCHだけ、networkなし・rootfs RO・no-new-privileges。Host chmod/sudo/daemon設定変更は要求しない。通常のHost解決が可能なら既経路を使う。Docker socketはreaderへ渡さず、env/資格内容を証拠へ複製しない。例外：state device上の`state/auth-mediation/run-state`と`state/auth-mediation/run-host-control`（とその配下）だけをRWで持つ兄弟container（run host。cloudflaredを保つためBody入替をまたいで稼働し続ける）はwriterに数えない。canonical path一致のみで判定し、名前・labelは信用しない。state volumeのvolume subpath mount（`docker inspect`の`HostConfig.Mounts[].VolumeOptions.Subpath`が`state/auth-mediation/run-state`または`run-host-control`以下、Source=volume名、Target=Destination一致）も同じく数えない（volume名だけでwriter扱いにしない）。configMountsが無い/不一致なら従来どおりwriter。他のstate/data/HOME pathを1つでもRWで持てばwriterのまま。このcheckは入替元（稼働中）のBody imageのコードで走る（Centi 12-08: 入替先imageの直しは入替え中に効かない。導入も復旧も同じ）。そのため直しは「直しを含むBody」から次のBodyへの入替えから効き、直しを含まないBodyからの最初の1回だけは、run hostを止めてから入替える（`docker update --restart no`で再起動方針を外して`docker stop`、入替え後に方針を戻して起動） |
+| writer確認 | `assert-state-writers-stopped.sh → stateWriterPlan/Volumes/Sources/assertStateWritersStopped` | 全containerの稼働/restart policyとRW mount、volume実体、canonical pathを比較。Hostユーザーからobserved bind/deviceが不可視なら、同固定imageの短命metadata readerでdaemon rootをRO mountし、全pathをそのroot内で再解決する。絶対symlinkもdaemon root内で辿り、既存observedの欠測/danglingは拒否、plannedだけ未作成末尾を許す。capabilityはDAC_READ_SEARCHだけ、networkなし・rootfs RO・no-new-privileges。Host chmod/sudo/daemon設定変更は要求しない。通常のHost解決が可能なら既経路を使う。Docker socketはreaderへ渡さず、env/資格内容を証拠へ複製しない。例外：state device上の`state/auth-mediation/run-state`と`state/auth-mediation/run-host-control`（とその配下）だけをRWで持つ兄弟container（run host。cloudflaredを保つためBody入替をまたいで稼働し続ける）はwriterに数えない。canonical path一致のみで判定し、名前・labelは信用しない。state volumeのvolume subpath mount（`docker inspect`の`HostConfig.Mounts[].VolumeOptions.Subpath`が`state/auth-mediation/run-state`または`run-host-control`以下、Source=volume名、Target=Destination一致）も同じく数えない（volume名だけでwriter扱いにしない）。configMountsが無い/不一致なら従来どおりwriter。他のstate/data/HOME pathを1つでもRWで持てばwriterのまま。checkerは選ばれた入替先imageから`install.sh`が取り出して走らせる（forwardも`--recover`も`saved/normal.json`の対象model）。いつ走り、いつ省くかは下の「Body swap: unrelated containers and recovery self-exit」 |
 | writerの限界 | `participates/volumePaths` | stoppedContainerのunless-stoppedだけを特例扱い。未知driver/metadata/aliasは成功へしない。snapshotだけでは保守中の新writerを防げないためlock/data sealと組合せる |
 | maintenance | `compose.state-maintenance.json` | networkなし、固定entry、private rootの排他flock、runtimeとprivate volumeだけ。root処理はこのオフライン保守が所有 |
 | Cursor更新 | `update-cursor.sh → cursor-update-entrypoint.sh` | normalized project/volume名で使い捨てcontainer。a451の第2列車以後、固定入口は何もしない（imageにCursorは無く、置き場の書き手は「最新版を入れる」だけ）。段はinstallerの形のまま残す |
@@ -51,6 +51,76 @@ flowchart TD
 通常の本体更新は実行中AI/PTY/親メモリを停止して新実行世代を作る。会話・設定・予定・台帳session・署名adoptionとdata/home/Cursor/Throughlineを同保存先で引き継ぎ、旧AI原volumeと旧normalは削除・上書き・cleanup回収しない。通常resetの新AI volumeを同nativeの復元成功とは扱わない。同梱updaterの本体交換は旧本体と同一のAI volumeを照合して保持し、初期化しない。停止前の照合不一致は従来resetへ進み結果行を出す（[箱同梱の本体更新 slice 3](container-update-bundled.md#same-backing-aiterm-state-on-a-bundled-body-swap-z-c-slice-3-2026-11-08)）。元accepted/unknownや未保存ACKの結果を新親から補完せず、旧本文/applyを再送しない。必要な保存復元を明示要求する既H1とは分ける。
 
 起動の`compose up --wait`は最大300秒で打ち切る。bodyのhealthcheck起動猶予（start_period）も同じ300秒なので、起動中のbodyはこの期限より前にunhealthyにならない（[B-2](container-update-bundled.md#body-readiness-deadline-and-installer-restore-on-recovery-b-2-2026-11-08)）。有限上限であり、起動時間の保証ではない。unhealthy・container終了・期限超過の非0はそのまま返し、保存世代を保持する。通常更新とrecoverに共通で、後発healthyによって元installerの失敗を成功へ書き換えない。
+
+## Body swap: unrelated containers and recovery self-exit
+
+Protects against a Body removed with no way back (production outage 2026-12-28 23:48 to 2026-12-29 05:17 JST: an unrelated container held a RW bind of a deleted `/tmp` directory; the writer check ran after `docker rm`, and `--recover` ran the same check before `compose up`).
+
+```mermaid
+flowchart TD
+  Model["saved generation (state-untouched) + previous model"] --> Resume["resume_prepare"]
+  Resume --> Pre{"preflight: same checker,<br/>current Body and module-installer exempt"}
+  Pre -->|fail: names container and source| Keep["exit; nothing stopped, saved generation removed"]
+  Pre -->|pass| Stop["drain, stop, rm Body"]
+  Stop --> Check{"writer check"}
+  Check -->|fail| Rec["--recover"]
+  Check -->|pass| Mark["rm state-untouched, sync"]
+  Mark --> Mut["maintenance, cursor, compose up"]
+  Mut -->|fail| Rec
+  Rec --> Left["remove this project's leftover one-off state-maintenance containers"]
+  Left --> Moves{"data_moves?"}
+  Moves -->|no| Up["compose up previous model"]
+  Moves -->|yes| RCheck{"writer check"}
+  RCheck -->|pass| RMut["maintenance"] --> Up
+  RCheck -->|fail| Manual["exit naming the blocker; operator stops it, reruns --recover"]
+```
+
+`data_moves = (direction=to-legacy AND state-untouched absent) OR runtime/data is not a directory` (an interrupted migration leaves data sealed as a file).
+
+| state | event | next state |
+|---|---|---|
+| Body running (old) | preflight fails | Body running (old), nothing changed |
+| Body running (old) | preflight passes | stopped/removed, `state-untouched` present |
+| removed | writer check or later step fails | recovery |
+| recovery, data does not move | any unrelated container | previous Body running (no check, no maintenance) |
+| recovery, data moves | writer check fails | Body absent, named blocker; operator stops it and reruns `--recover` (self-exit) |
+| recovery, data moves | writer check passes | maintenance, previous Body running |
+| any, host reboot mid-swap | rerun `--recover <saved>` | same rows; `state-untouched` persists in the saved generation, a generation without it counts as mutated. Nothing reruns it automatically; the host watchdog task of this bug owns detecting a missing Body |
+
+| point | contract |
+|---|---|
+| Missing path (`canonicalStateWriterSources`) | An `observed` source that is missing, directly or through a symlink target, resolves lexically, so the overlap judgment still applies to where it was. `planned` roots keep refusing a dangling link (wrong target, e.g. an unmounted disk). `EACCES`, `ENOTDIR`, loops fail. |
+| Vanished container or volume | Dropped only when a fresh listing no longer contains it; a volume named by the plan stays required. |
+| Preflight | Forward run only, after `resume_prepare`, before the saved generation is kept. Exempts exactly the current Body and module-installer IDs (override services are judged). Skipped when the selected image's checker lacks `BELLTEAM_PREFLIGHT_EXEMPT` (older target). Prints `writer-preflight=failed`. |
+| Bundled update result | `HOST_UPDATE_WRITER_PREFLIGHT_FAILED`, rollback `not_needed`; the job reason message carries the container detail (the private log sits in a root-only volume). |
+| Failure output | `writer-check-detail=` with container short ID, name, mount source or volume; no env, config, or raw Docker error from the reader. |
+
+Unsupported volume drivers/options still fail the check: the preflight stops the update before anything is touched, and a recovery that moves no data does not run the check.
+
+Rollout: the checker is extracted from the selected (target) image, so the missing-path, vanished-object and output changes apply to the first update carrying them. `install.sh` is the root code of the installed release, so preflight and the recovery gate apply from the update after that.
+
+## Prepare: no folder-identity receipt
+
+`prepareServerStateRuntime` prepares whatever folder is mounted at `state-data` and keeps no record of which folder that was. It keeps no `.prepared.json` receipt, deletes one left by an older release, and always returns `prepared`.
+
+| State of `state-data` | Event | Next state |
+| --- | --- | --- |
+| Not prepared, prepared, restored copy, or same folder under a new device number | `prepare` (install, update, `migrateServerState`) | Prepared |
+| Any | `prepare` finds a symlink or a non-directory (`state-data`, `memory-code`, `home`), or a chown/chmod fails | Unchanged; installer halts (rerun after fixing the path) |
+| Any | Process or host dies during `prepare` | Partly prepared; the next `prepare` completes it (every step is repeatable) |
+| Prepared by this code | `prepare` of an older release | No receipt, so it writes its own and passes |
+| Prepared | Host restart or body start | Prepared (`prepare` does not run) |
+
+Kept: the directory-type checks, owner/mode setup, and the transaction record checks in `migrateServerState`.
+
+Removed, and why:
+
+- The receipt named no protection. The only case it caught is a copied folder or a changed device number, and neither can be told apart from a valid restore. A wrong volume is rejected earlier by `install.sh` (volume name, driver, labels, bind path).
+- Linux assigns device numbers when a device is set up, so LVM/device-mapper, btrfs and similar storage can report another number after a reboot or a disk change without any restore.
+- That refusal came after the old body was stopped and removed: a manual `install.sh` stays down until `--recover`; an in-app update rolls back and every later update fails the same way.
+- Nothing consumed `already-prepared`. Callers are the maintenance CLI `prepare` (`install.sh`) and `migrateServerState`.
+
+An in-app update runs the `install.sh` maintenance step with the target release image, so updating to the first release with this change also clears a server whose number already changed. A backup made by an earlier release restores that release and still runs the old check: `docs/server-backup.en.md` keeps its `.prepared.json` removal step for such backups.
 
 ## 状態移行の三つの責任
 
@@ -69,7 +139,7 @@ flowchart TD
 
 | 責務 | 実関数 | データと不変条件 |
 | --- | --- | --- |
-| 準備と再開 | `prepareServerStateRuntime/migrateServerState/readTransaction` | private rootのdevice/inode、方向/id/時刻を検証。data=fileなら同記録とhidden directoryが必要。settled状態は不用な所有権再設定を省く |
+| 準備と再開 | `prepareServerStateRuntime/migrateServerState/readTransaction` | 移行記録の方向/id/時刻を検証。data=fileなら同記録とhidden directoryが必要。settled状態は不用な所有権再設定を省く |
 | 使用中に見せない | `checkExchange/exchange` | 同filesystemでdirectoryとfileを交換する機能を先に確認。交換後inode対応を確認。途中失敗は記録を手で消して解除しない |
 | 保護root移動 | `relocateServerRoots/copyTree/equalTrees` | state/rooms/owner/logs/settings/APNsだけ。別filesystemはcopy→bytes一致→公開→元retired。既存非空の内容不一致は上書きせず拒否。既知の古いsocketはcopyしない |
 | file移行 | `transferServerState/moveFile/moveTree` | bot.json/schedule.json/assets、subscription/onboarding/AI停止/bridge/BugHub参照。全profile/schedule検証後に元を除く。AI停止は専用schema検証 |
@@ -131,5 +201,20 @@ flowchart LR
   Plan --> Save[Molly: 同世代stdout/stderr/exit保存]
   Result --> Save
 ```
+
+`remove_image` (one target image). Every error releases `image_lock` and leaves the already healthy body in place; `rm` never uses `--force`.
+
+| State (`rm` run so far) | Event | Next |
+| --- | --- | --- |
+| none | image gone | error: disappeared before cleanup |
+| one or more | image gone | removed |
+| one or more | image present, no tags (containerd store keeps a parent image untagged) | removed; no further reference check |
+| any other | a container references the image | error: new container reference |
+| any other | tags not a subset of the planned ones, or family changed (includes no tags before any `rm`) | error: tags changed |
+| any other | no tag left that was not already tried | error: no progress |
+| any other | `rm --no-prune <ref>` exit 0 | print the command row, repeat |
+| any other | `rm`, inspect or reference query fails | error |
+
+A later run does not list an untagged image (`image ls <repo>`), so the kept parent is ignored.
 
 保存済06:37実績はunknownのまま。新Host照会/cleanup再走/配備をこのsource修理から発行しない。

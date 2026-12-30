@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { execFileSync, spawn } from 'node:child_process'
+import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { appendFile, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -10,7 +10,10 @@ import { createConversationPreservationFixture } from './helpers/conversation-pr
 const appRoot = process.env.CONVERSATION_FIXTURE_APP_ROOT ?? fileURLToPath(new URL('../', import.meta.url))
 const load = path => import(pathToFileURL(join(appRoot, path)))
 
-test('seed and six-file fingerprint work as UID1001 below a UID1000 mode0711 managed root', async () => {
+// Needs uid 0 to build the managed root. The Fox CI runner forbids sudo, so pr-main.yml runs this file in a root container there.
+const canRoot = process.getuid() === 0 || spawnSync('sudo', ['-n', 'true']).status === 0
+
+test('seed and six-file fingerprint work as UID1001 below a UID1000 mode0711 managed root', { skip: !canRoot && 'needs root or passwordless sudo' }, async () => {
   const root = await mkdtemp(join(tmpdir(), 'conversation-managed-'))
   const child = String.raw`
     import assert from 'node:assert/strict'
@@ -128,7 +131,9 @@ test('business helper uses the default parent runtime across builtin, substitute
   await controller.replace('builtin')
   await fixture.exercise({ runtime, label: 'restored', versionId: 'builtin' })
   assert.deepEqual(fixture.receipts.map(row => [row.historyRows, row.cursor]), [[4, 'fixture-cursor-1'], [6, 'fixture-cursor-2'], [8, 'fixture-cursor-3'], [10, 'fixture-cursor-4']])
-  assert.equal(process.pid, parentPid); assert.equal(children.length, 3); assert.deepEqual(nativeCalls, [])
+  assert.equal(process.pid, parentPid); assert.equal(children.length, 3)
+  // The startup retention run reads the seat list (delete is the default); nothing else may reach aiterm.
+  assert.deepEqual(nativeCalls.filter(([name, args]) => !(name === 'pty_list' && args?.include?.includes('vanished'))), [])
   assert(fixture.counts().backgroundPolls >= 2)
   const counts = fixture.counts()
   await appendFile(join(root, 'logs/self-turns.json'), ' ')

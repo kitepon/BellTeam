@@ -8,13 +8,19 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { parseKeyCombo } from '../src/browser/ax-snapshot.mjs'
 import { createCdpSidecarDriver } from '../src/browser/drivers.mjs'
+import { EXIT_WITH_LAUNCHER, FAKE_XVFB } from './fixtures/browser/cdp-harness.mjs'
 import { createBrowserService } from '../src/browser/engine.mjs'
 import { allocateBotDownloadPath, decodeInlineUploadPayload, MAX_INLINE_UPLOAD_BYTES, readBotDownloadChunk } from '../src/browser/file-transfer.mjs'
-import { callBrowserTool } from '../src/browser/mcp.mjs'
+import { browserTools, callBrowserTool } from '../src/browser/mcp.mjs'
 import { acceptWebSocketUpgrade } from '../src/browser/ws-protocol.mjs'
 
 const root = new URL('..', import.meta.url).pathname
 const freePort = () => new Promise(resolve => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => resolve(p)) }) })
+
+// Shipped tool text reaches every installation: it names no internal host.
+test('up-inline-cap dl-collect-ok tool texts name no internal host', () => {
+  assert.doesNotMatch(JSON.stringify(browserTools), /\bfox\b/iu)
+})
 
 test('parseKeyCombo maps modifiers, letters, digits, and special keys cleanly', () => {
   assert.deepEqual(parseKeyCombo('Enter'), { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, modifiers: 0, text: '\r' })
@@ -119,7 +125,7 @@ test('lv-upload-file-survives-submit up-path-forbidden up-direct-input up-choose
   const uploadsDir = join(dir, 'uploads')
   const downloadsDir = join(dir, 'downloads')
   const bin = join(dir, 'bin'); mkdirSync(bin)
-  writeFileSync(join(bin, 'Xvfb'), '#!/bin/sh\nexec sleep 300\n'); chmodSync(join(bin, 'Xvfb'), 0o755)
+  writeFileSync(join(bin, 'Xvfb'), FAKE_XVFB); chmodSync(join(bin, 'Xvfb'), 0o755)
 
   // Fake Chromium supporting AX snapshot, direct file input, FileChooser interception, and download events.
   writeFileSync(join(bin, 'chromium'), `#!/usr/bin/env node
@@ -192,7 +198,7 @@ server.on('upgrade', (req, socket, head) => {
   })
 })
 server.listen(0, '127.0.0.1', () => writeFileSync(join(dataDir, 'DevToolsActivePort'), server.address().port + '\\n/devtools/browser/fake\\n'))
-setInterval(() => {}, 1000)
+${EXIT_WITH_LAUNCHER}
 `); chmodSync(join(bin, 'chromium'), 0o755)
 
   const port = await freePort()

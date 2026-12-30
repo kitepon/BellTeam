@@ -371,7 +371,7 @@ test('Antigravity account limit: provider reset time or one hour, expiry by the 
   await assert.rejects(accounts.recordLimit({ harness: 'antigravity', slot: '2nd' }), { code: 'ACCOUNT_SLOT_INVALID' })
   // The list carries an antigravity row next to Claude's, with the limit and its id; allLimited names the account.
   const listed = await accounts.list()
-  assert.deepEqual(listed.harnesses.map(item => item.harness), ['claude', 'antigravity', 'codex', 'grok', 'cursor'])
+  assert.deepEqual(listed.harnesses.map(item => item.harness), ['claude', 'antigravity', 'codex', 'grok', 'cursor', 'gemini-web'])
   const row = listed.harnesses[1]
   assert.deepEqual(row.slots.map(slot => [slot.slot, slot.loggedIn, slot.limits.map(limit => limit.limitId)]), [['1st', null, [assumed.limitId]]])
   assert.deepEqual(row.allLimited, [{ scope: 'all', earliestResetAt: assumed.resetAt }])
@@ -492,6 +492,12 @@ test('bothLimited judges only logged-in slots: a signed-out 2nd does not block t
   assert.equal(await accounts.bothLimited('sonnet'), true) // both logged in and limited
 })
 
+test('F19: knownLimit reads no stamps while no limit is recorded', async t => {
+  const { accounts } = await setup(t)
+  accounts.stamps = () => { throw new Error('stamps must not be read') }
+  assert.equal(await accounts.knownLimit('sonnet'), null)
+})
+
 test('knownLimit: earliest freeing usable slot, null when any usable slot is free or none is usable', async t => {
   const { home, accounts, advance } = await setup(t)
   const token = async slot => { await mkdir(join(home, `.bellteam-accounts/claude/${slot}`), { recursive: true }); await writeFile(join(home, `.bellteam-accounts/claude/${slot}/oauth-token`), 'sk-ant-oat01-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx') }
@@ -532,4 +538,17 @@ test('Claude knownLimited projects the same confirmed live decision for legacy a
   assert.deepEqual(await projected(), [{ scope: 'sonnet', resetAt: accountReset }])
   await advance(21 * 3600_000)
   assert.deepEqual(await projected(), [])
+})
+
+test('gemini-web: the list carries the model limits and one reset clears more scopes than Claude has', async t => {
+  const { accounts } = await setup(t)
+  const resetAt = new Date(NOW + 7 * 86_400_000).toISOString()
+  for (const name of ['a', 'b', 'c', 'd', 'e', 'f']) await accounts.recordLimit({ harness: 'gemini-web', slot: '1st', model: '4-' + name, resetAt })
+  const row = async () => (await accounts.list()).harnesses.find(item => item.harness === 'gemini-web')
+  const { slots: [slot], allLimited } = await row()
+  assert.deepEqual([slot.slot, slot.loggedIn, slot.seats], ['1st', null, []])
+  assert.deepEqual(allLimited, ['a', 'b', 'c', 'd', 'e', 'f'].map(name => ({ scope: 'model:' + name, earliestResetAt: resetAt })))
+  const observed = slot.limits.map(({ scope, limitId }) => ({ scope, limitId }))
+  assert.equal((await accounts.resetLimits('1st', observed, 'gemini-web')).clearedScopes.length, 6)
+  assert.deepEqual((await row()).allLimited, [])
 })

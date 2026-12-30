@@ -57,13 +57,13 @@ public sealed class MessageCard : ContentControl
     private MachineEntry? machineLine;
     private SelectableTextBlock? machineWords;
     private Border? bubble;
-    private string? accentName;
+    private Color? painted;
     private readonly TextBlock delivery = new() { FontSize = 14, Foreground = BellTheme.Muted, VerticalAlignment = VerticalAlignment.Center };
     // Mac MessageRow time line: HStack(spacing 6) { ForkSeatBadge, time and status }, padded 5 on both sides.
     private readonly Border forkBadge = ForkBadge();
     private readonly StackPanel timeLine = new() { Orientation = Orientation.Horizontal, Margin = new Thickness(5, 0, 5, 0) };
     private Grid? actionRow;
-    private bool entered;
+    private bool entered, speaking;
     private static Button ActionButton(string icon, string name)
     {
         var button = new Button { Classes = { "plain" }, Content = Icons.Draw(icon, 16, BellTheme.Muted, thickness: 1.8), Width = 28, Height = 24, Background = Brushes.Transparent, Padding = default, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center };
@@ -110,37 +110,44 @@ public sealed class MessageCard : ContentControl
         base.OnAttachedToVisualTree(e);
         // a471-scroll-jump: the scroll view keeps the row being looked at in place when a row above it changes height (an image that loaded, a fold that opened).
         anchors = this.FindAncestorOfType<ScrollViewer>(); anchors?.RegisterAnchorCandidate(this);
-        item.PropertyChanged += ItemChanged; workspace.PropertyChanged += WorkspaceChanged;
+        item.PropertyChanged += ItemChanged; workspace.PropertyChanged += WorkspaceChanged; workspace.AccentsChanged += UpdateAccent;
         if (openMember is not null) workspace.RosterChanged += UpdateAvatar;
         Render(); UpdateAccent();
     }
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         anchors?.UnregisterAnchorCandidate(this); anchors = null;
-        item.PropertyChanged -= ItemChanged; workspace.PropertyChanged -= WorkspaceChanged;
+        item.PropertyChanged -= ItemChanged; workspace.PropertyChanged -= WorkspaceChanged; workspace.AccentsChanged -= UpdateAccent;
         workspace.RosterChanged -= UpdateAvatar;
         base.OnDetachedFromVisualTree(e);
     }
     private void ItemChanged(object? sender, PropertyChangedEventArgs args) => Render();
-    private void WorkspaceChanged(object? sender, PropertyChangedEventArgs args) { if (args.PropertyName == nameof(LinuxWorkspace.Selected)) UpdateAccent(); }
+    private void WorkspaceChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(LinuxWorkspace.Selected)) UpdateAccent();
+        else if (args.PropertyName == nameof(LinuxWorkspace.ShowSpeakers) && (workspace.SpeakerName(Message) is not null) != speaking) { Render(); UpdateAccent(); }
+    }
     private void UpdateAccent()
     {
         if (bubble is null || Message is not { } message) return;
-        var name = (workspace.IsRoom ? workspace.Bots.FirstOrDefault(bot => bot.Id == message.HeaderMember?.Id)?.Color : workspace.Selected?.Bot?.Color) ?? "violet";
-        if (accentName == name) return;
-        accentName = name; var accent = BellColors.Accent(name);
+        var member = workspace.IsRoom ? workspace.Bots.FirstOrDefault(bot => bot.Id == message.HeaderMember?.Id) : workspace.Selected?.Bot;
+        var accent = BellColors.Accent(member?.Id, member?.Color);
+        if (painted == accent) return;
+        painted = accent;
         bubble.Background = new SolidColorBrush(message.IsOutgoing ? Colors.White : Color.FromArgb(46, accent.R, accent.G, accent.B));
         bubble.BorderBrush = new SolidColorBrush(message.IsOutgoing ? Color.FromRgb(229, 227, 240) : Color.FromArgb(90, accent.R, accent.G, accent.B));
-        heading!.Foreground = message.IsOutgoing ? BellTheme.Muted : new SolidColorBrush(accent); stackName!.Foreground = new SolidColorBrush(accent);
+        var text = new SolidColorBrush(BellColors.Readable(accent));
+        heading!.Foreground = message.IsOutgoing ? BellTheme.Muted : text; stackName!.Foreground = text;
     }
     private void Render()
     {
         var message = Message;
         // a471-tune-answer: the words row of a seat's turn is a bubble only when the body marked it (bubble), else one plain written line; the mark arrives later on the same id.
         var plain = message.MachineEvent is { View: "words", Bubble: false } && !MachineEntry.IsEntry(message.MachineEvent) && !MachineRequestCard.IsCard(message.MachineEvent);
-        if (messageId != message.Id || plain != (machineWords is not null))
+        var spoken = workspace.SpeakerName(message) is not null; // clone-chat.md: a 1-on-1 row gets the room's speaker header while clones are shown
+        if (messageId != message.Id || plain != (machineWords is not null) || spoken != speaking)
         {
-            messageId = message.Id; layout = null; machineWords = null;
+            speaking = spoken; messageId = message.Id; layout = null; machineWords = null;
             if (message.Kind == "peer") BuildPeer(message);
             else if (message.MachineEvent is { } card && MachineRequestCard.IsCard(card)) BuildMachineCard();
             else if (message.MachineEvent is { } line && MachineEntry.IsEntry(line)) { machineLine = new MachineEntry(workspace); Content = machineLine; }
@@ -153,7 +160,7 @@ public sealed class MessageCard : ContentControl
         else if (machineLine is not null) machineLine.Update(message);
         else if (machineWords is not null) machineWords.Text = message.MachineEvent!.Text;
         else if (secret is not null || question is not null) UpdateRequest(message);
-        else if (peerLabel is not null) peerLabel.Text = Timeline.PeerRoute(message, message.Bot?.Name ?? workspace.Selected?.Bot?.Name ?? LinuxStrings.MemberEditors_Build_9, message.PeerName ?? LinuxStrings.MemberEditors_Build_9);
+        else if (peerLabel is not null) peerLabel.Text = Timeline.PeerRoute(message, message.Bot?.Name ?? workspace.Selected?.Bot?.Name ?? LinuxStrings.MemberEditors_Build_9, workspace.PeerName(message) ?? LinuxStrings.MemberEditors_Build_9);
         if (peerSummary is not null) ShowPeerSummary(message);
     }
     private void ShowPeerSummary(TimelineMessage message) { peerSummary!.Text = message.RequestSummary; peerSummary.IsVisible = !string.IsNullOrWhiteSpace(message.RequestSummary); }
@@ -161,7 +168,7 @@ public sealed class MessageCard : ContentControl
     // "<sender> → <recipient> ›": the message itself opens in the 「メンバー間の連絡」 sheet.
     private void BuildPeer(TimelineMessage message)
     {
-        var label = new TextBlock { FontSize = 14, Foreground = BellTheme.Muted, VerticalAlignment = VerticalAlignment.Center, Text = Timeline.PeerRoute(message, message.Bot?.Name ?? workspace.Selected?.Bot?.Name ?? LinuxStrings.MemberEditors_Build_9, message.PeerName ?? LinuxStrings.MemberEditors_Build_9) };
+        var label = new TextBlock { FontSize = 14, Foreground = BellTheme.Muted, VerticalAlignment = VerticalAlignment.Center, Text = Timeline.PeerRoute(message, message.Bot?.Name ?? workspace.Selected?.Bot?.Name ?? LinuxStrings.MemberEditors_Build_9, workspace.PeerName(message) ?? LinuxStrings.MemberEditors_Build_9) };
         var capsule = new Border
         {
             Background = new SolidColorBrush(Color.FromArgb(191, 255, 255, 255)), CornerRadius = new CornerRadius(99), Padding = new Thickness(15, 9, 15, 9),
@@ -204,7 +211,7 @@ public sealed class MessageCard : ContentControl
     private void BuildRow(TimelineMessage message)
     {
         var outgoing = message.IsOutgoing;
-        stackName = new TextBlock { FontSize = 14, FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left };
+        stackName = new TextBlock { FontSize = 14, FontWeight = FontWeight.Bold, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left };
         stackImages = new RemoteImages(workspace) { Margin = new Thickness(0, 0, 0, 8) };
         heading = new TextBlock { FontSize = 14, FontWeight = FontWeight.Bold };
         images = new RemoteImages(workspace);
@@ -224,13 +231,13 @@ public sealed class MessageCard : ContentControl
         contentBorder = new Border { BorderBrush = BellTheme.Muted, BorderThickness = new Thickness(3, 0, 0, 0), Padding = new Thickness(12, 2, 0, 0), Child = contentBody };
         stack = new StackPanel { Children = { quoteButton, originMark, heading, images, imagePlaceholder, body, contentBorder } };
         bubble = new Border { Child = stack, Padding = new Thickness(13, 12, 13, 12), CornerRadius = new CornerRadius(21), BorderThickness = new Thickness(1) };
-        accentName = null;
+        painted = null;
         timeLine.HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left;
         actionRow?.Children.Clear();
         // The time stays at the sender's side; the icons sit at the right end, under the bubble's bottom right.
         actionRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { timeLine, actions } }; Grid.SetColumn(actions, 1);
         // A room's incoming row carries its sender avatar at the top left of the bubble (below); the free opposite side is kept short.
-        avatar = workspace.IsRoom && !outgoing ? new AvatarTile { Width = 44, Height = 44, CornerFactor = .25, Workspace = workspace } : null;
+        avatar = (workspace.IsRoom || speaking) && !outgoing ? new AvatarTile { Width = 44, Height = 44, CornerFactor = .25, Workspace = workspace } : null;
         headRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 5), HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left };
         if (avatar is null) headRow.Children.Add(stackName);
         else
@@ -284,18 +291,21 @@ public sealed class MessageCard : ContentControl
     {
         if (layout is null || avatar is null || avatarButton is null) return;
         var sender = Message.HeaderMember;
-        var member = sender is null ? null : workspace.MemberEntry(sender.Id);
+        var member = sender is null ? (workspace.IsRoom ? null : workspace.Selected) : workspace.MemberEntry(sender.Id);
         var entry = member ?? (sender is null ? null : new ConversationEntry(new(sender.Id, false), sender.Title, "", DateTimeOffset.MinValue, null, null));
         if (avatar.Entry?.Target != entry?.Target || avatar.Entry?.AvatarUrl != entry?.AvatarUrl || avatar.Entry?.Name != entry?.Name || avatar.Entry?.Bot?.Avatar != entry?.Bot?.Avatar)
             avatar.Entry = entry;
-        avatarButton.IsEnabled = openMember is not null && member is not null && workspace.IsRoom && !Message.IsOutgoing;
+        avatarButton.IsEnabled = !workspace.IsRoom || openMember is not null && member is not null && !Message.IsOutgoing;
+        avatarButton.IsHitTestVisible = avatarButton.Focusable = workspace.IsRoom; // a 1-on-1 header avatar is not a button, and must not look disabled
         AutomationProperties.SetName(avatarButton, entry?.Name ?? "");
     }
 
     private void UpdateRow(TimelineMessage message)
     {
         var outgoing = message.IsOutgoing; var urls = message.DisplayedImageUrls; var isRoom = workspace.IsRoom;
-        var senderName = message.Kind == "peer" ? message.PeerName : isRoom && message.HeaderMember is { } who ? outgoing ? ReplyTarget.RoomRowTo(who.Title) : who.Title : null;
+        var senderName = message.Kind == "peer" ? workspace.PeerName(message) : !isRoom ? workspace.SpeakerName(message) : message.HeaderMember is not { } who ? null
+            : outgoing ? ReplyTarget.RoomRowTo(message.ToSeat is { IsClone: true } to ? CloneChat.Name(workspace.MemberEntry(who.Id)?.Bot?.Name ?? who.Title, to.Number) : who.Title)
+            : message.FromSeat?.IsClone == true ? workspace.CloneSender(message) ?? who.Title : workspace.MemberEntry(who.Id)?.Bot?.RoomHeader ?? who.Title;
         var hasStack = urls.Length > 1;
         // A forwarded or shared row: the Owner's comment in the bubble's own text, the content as a quoted block (forward.md "History").
         var origin = message.Origin is { Kind.Length: > 0 } known ? known : null;
@@ -322,13 +332,13 @@ public sealed class MessageCard : ContentControl
         catch (NotSupportedException error) { body!.ShowText(error.Message); }
         body!.IsVisible = bodyText.Length != 0;
         contentBorder!.IsVisible = content.Length != 0;
-        originMark!.Text = origin is null ? "" : string.Join(" · ", new[] { Timeline.OriginMark(origin), origin.IsForward ? origin.FromName : null, origin.IsForward && origin.At is { } at ? Timeline.ShortTime(at, DateTimeOffset.Now) : null }.Where(part => !string.IsNullOrEmpty(part)));
+        originMark!.Text = origin is null ? "" : string.Join(" · ", new[] { Timeline.OriginMark(origin), origin.IsForward ? workspace.ForwardedFrom(origin) : null, origin.IsForward && origin.At is { } at ? Timeline.ShortTime(at, DateTimeOffset.Now) : null }.Where(part => !string.IsNullOrEmpty(part)));
         originMark.IsVisible = originMark.Text.Length != 0;
         quoteButton!.IsVisible = quote is not null;
         if (quote is not null)
         {
             // An unavailable original draws only the fixed line and is not tappable (reply.md "Original not available").
-            quoteName!.Text = quote.Available ? quote.SenderName ?? "" : ""; quoteName.IsVisible = quoteName.Text.Length != 0;
+            quoteName!.Text = quote.Available ? workspace.QuoteSender(quote) ?? "" : ""; quoteName.IsVisible = quoteName.Text.Length != 0;
             quoteText!.Text = Timeline.QuoteBody(quote);
             quoteNote!.Text = Timeline.QuoteNote(quote) ?? ""; quoteNote.IsVisible = quoteNote.Text.Length != 0;
             quoteButton.IsHitTestVisible = quoteButton.Focusable = quote.Available;

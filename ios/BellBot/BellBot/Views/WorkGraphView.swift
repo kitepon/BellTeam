@@ -140,7 +140,7 @@ struct WorkGraphView: View {
 
     private func avatar(_ node: WorkGraphNode) -> some View {
         let bot = store.bots.first { $0.id == node.botId }
-        return AvatarView(name: node.name, avatar: bot?.avatar ?? "", color: BellTheme.accent(node.color), size: side)
+        return AvatarView(name: node.name, avatar: bot?.avatar ?? "", color: AvatarTone.accent(avatar: bot?.avatar, color: node.color), size: side)
             .frame(width: side, height: side)
     }
 
@@ -406,9 +406,22 @@ struct WorkGraphView: View {
         }
         if let symbol = layer.resolveSymbol(id: body.node.botId) {
             var avatar = layer
+            let undimmed = avatar.opacity
             if !body.node.working { avatar.opacity *= 0.55 }
             avatar.translateBy(x: look.point.x, y: look.point.y)
             avatar.scaleBy(x: look.scale, y: look.scale)
+            if CloneCount.total(body.node.activeCloneCount) != nil {
+                // Two layers at most: a faded copy up and to the right, then a 2pt canvas outline that keeps flat avatars apart.
+                var back = avatar
+                back.opacity *= 0.7
+                back.draw(symbol, at: CGPoint(x: side * 0.14, y: -side * 0.14))
+                let outline = CGRect(x: -side / 2 - 1, y: -side / 2 - 1, width: side + 2, height: side + 2)
+                avatar.stroke(Path(roundedRect: outline, cornerRadius: side * 0.31 + 1, style: .continuous), with: .color(BellTheme.canvas), lineWidth: 2)
+                // Avatars are translucent: without this the back copy shows through the front one.
+                var cover = avatar
+                cover.opacity = undimmed
+                cover.fill(Path(roundedRect: outline.insetBy(dx: 1, dy: 1), cornerRadius: side * 0.31, style: .continuous), with: .color(BellTheme.canvas))
+            }
             avatar.draw(symbol, at: .zero)
         }
         let name = layer.resolve(Text(body.node.name).font(.system(size: BellTheme.listNameFontSize, weight: .semibold))
@@ -416,12 +429,29 @@ struct WorkGraphView: View {
         if !model.nameHidden(body, at: now) {
             // 名前の縁取り（3pt幅の線と同じ）：canvas色の同じ文字を8方向へ1.5pt動かして先に描く。線と札が文字を横切らない（behavior-spec.md「Clearance」）。
             let halo = layer.resolve(Text(body.node.name).font(.system(size: BellTheme.listNameFontSize, weight: .semibold)).foregroundColor(BellTheme.canvas))
-            let frame = model.frames(body, at: now).name
+            // draw(in:) sets text from the rect's left edge; the model places it centred in this slot.
+            var frame = model.frames(body, at: now).name
+            let text = name.measure(in: frame.size)
+            frame = CGRect(x: frame.midX - text.width / 2, y: frame.minY, width: text.width, height: frame.height)
             for k in 0..<8 {
                 let angle = Double(k) * .pi / 4
                 layer.draw(halo, in: frame.offsetBy(dx: 1.5 * cos(angle), dy: 1.5 * sin(angle)))
             }
             layer.draw(name, in: frame)
+        }
+        // Three or more: the count sits on the front avatar's bottom-right corner, above the avatar and the name.
+        if let total = CloneCount.total(body.node.activeCloneCount), total >= 3 {
+            var badge = layer
+            if !body.node.working { badge.opacity *= 0.55 }
+            badge.translateBy(x: look.point.x + size / 2, y: look.point.y + size / 2)
+            badge.scaleBy(x: look.scale, y: look.scale)
+            let text = badge.resolve(Text(verbatim: "×\(total)").font(.system(size: 11, weight: .bold)).foregroundColor(.white))
+            let box = text.measure(in: CGSize(width: 100, height: 30))
+            let capsule = Path(roundedRect: CGRect(x: -box.width / 2 - 6, y: -box.height / 2 - 2, width: box.width + 12, height: box.height + 4),
+                               cornerRadius: box.height / 2 + 2)
+            badge.fill(capsule, with: .color(BellTheme.violet))
+            badge.stroke(capsule, with: .color(BellTheme.canvas), lineWidth: 1.5)
+            badge.draw(text, at: .zero)
         }
     }
 
@@ -487,7 +517,8 @@ struct WorkGraphView: View {
             if let body = model.bodies[id], body.leavingAt == nil {
                 let minutes = max(0, Int((now - body.activeSince) / 60))
                 let avatar = model.frames(body, at: now).avatar
-                Text(body.node.working ? "\(body.node.name)、作業中、\(minutes)分前から" : "\(body.node.name)、依頼の相手")
+                let label = Text(body.node.working ? "\(body.node.name)、作業中、\(minutes)分前から" : "\(body.node.name)、依頼の相手")
+                (CloneCount.total(body.node.activeCloneCount).map { label + Text(verbatim: "、×\($0)") } ?? label)
                     .accessibilityAddTraits(.isButton)
                     .accessibilityHint("チャットを開く")
                     .accessibilityAction { open(id) }

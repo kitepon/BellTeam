@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import platform
 import re
+import subprocess
 import sys
 
 
@@ -71,7 +72,7 @@ class ContainerUpdater(host.HostUpdater):
     def launch_service(self, identifier):
         config = self.config
         # The independent Docker container survives replacement of the admission service and BellTeam.
-        self.command([DOCKER, 'run', '--detach', '--rm', '--init',
+        command = [DOCKER, 'run', '--detach', '--rm', '--init',
             '--name', self.worker_name(identifier), '--label', 'bellteam.container-update.request=' + identifier,
             '--label', 'bellteam.container-update.project=' + config['projectName'],
             '--read-only', '--user', '0:0', '--cap-drop', 'ALL', '--cap-add', 'CHOWN',
@@ -81,7 +82,14 @@ class ContainerUpdater(host.HostUpdater):
             '--mount', 'type=volume,source=' + config['volumeName'] + ',target=' + str(PREFIX) + ',volume-nocopy',
             '--mount', 'type=volume,source=' + config['volumeName'] + ',target=' + config['volumeRoot'] + ',volume-nocopy',
             '--mount', 'type=bind,source=/var/run/docker.sock,target=/var/run/docker.sock',
-            '--entrypoint', '/usr/bin/python3', config['workerImage'], '-I', '-B', ENTRY, '--worker', identifier], timeout=5)
+            '--entrypoint', '/usr/bin/python3', config['workerImage'], '-I', '-B', ENTRY, '--worker', identifier]
+        try:
+            self.command(command, timeout=None)
+        except subprocess.CalledProcessError:
+            # --rm does not remove a container that never started; plain rm refuses a running one.
+            try: self.command([DOCKER, 'rm', self.worker_name(identifier)])
+            except Exception: pass
+            raise
 
     def capabilities(self):
         result = super().capabilities()

@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 
 import { configureHarnessEntries, mergeProducts, parseEntries } from '../src/harness-entries.mjs'
+import { throughlineBinary } from '../src/throughline-runner.mjs'
 
 const xarticle = {
   claude: { type: 'http', url: 'http://x.invalid/mcp', headersHelper: '/x/headers.sh' },
@@ -422,7 +423,7 @@ test('a seat holding what throughline install and the old RTK pass wrote is not 
   await f.apply()
   assert.deepEqual(await f.bytes(), TL_PATHS.map(file => TL.after[file]))
   assert.deepEqual(await inodes(), before)
-  assert.deepEqual(f.commands, [['throughline', ['--version'], f.home], ['throughline', ['harness-entries', '--json', '--home', f.home], f.home]])
+  assert.deepEqual(f.commands, [[await throughlineBinary(), ['--version'], f.home], [await throughlineBinary(), ['harness-entries', '--json', '--home', f.home], f.home]])
   assert.equal(await f.read('.gemini/config/hooks.json'), null)
   assert.deepEqual([...new Set(f.requests.map(([method]) => method))], ['config/read', 'hooks/list'])
   assert.deepEqual(f.reports, [])
@@ -442,7 +443,7 @@ test('Throughline 0.23.0 requests Antigravity alongside the four existing hook h
   const f = await tlSeat(TL.after, { version: '0.23.0', e1: { ...TL.e1, hooks: { ...TL.e1.hooks, antigravity: groups } } })
   t.after(() => rm(dirname(f.home), { recursive: true, force: true }))
   await f.apply()
-  assert.deepEqual(f.commands, [['throughline', ['--version'], f.home], ['throughline', ['harness-entries', '--json', '--home', f.home, '--antigravity'], f.home]])
+  assert.deepEqual(f.commands, [[await throughlineBinary(), ['--version'], f.home], [await throughlineBinary(), ['harness-entries', '--json', '--home', f.home, '--antigravity'], f.home]])
   assert.deepEqual(JSON.parse(await f.read('.gemini/config/hooks.json')), groups)
   assert.deepEqual(await f.bytes(), TL_PATHS.map(file => TL.after[file]))
   assert.deepEqual(f.reports, [])

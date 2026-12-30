@@ -88,3 +88,49 @@ test('protocol: only {item, origin} in, only the two answer shapes out', () => {
   validateAuthMediationResult('browserLogin.acquire', { ok: false, outcome: 'origin-mismatch' })
   for (const bad of [{ ok: true, username: 'u', password: 'p', totpCode: '12', totp_secret: 'X' }, { ok: false, outcome: 'granted' }, { ok: true, username: 'u', password: 'p' }]) assert.throws(() => validateAuthMediationResult('browserLogin.acquire', bad))
 })
+
+// F29: a Bot's own granted login.
+const SEAT_ITEM = 'browser-login moneyforward', MF = 'https://id.moneyforward.com', BOT = 'bot-96c3bae4'
+const SEAT = { username: 'seat@example.test', password: 'pw-SECRET-seat', allowed_origin: MF, account_scope: 'seat-browser-login', OTP_UPPER: 'UPPER-SECRET' }
+function seatSetup({ bot = BOT, item = SEAT, stopped = [] } = {}) {
+  const policy = { ...emptyPolicy(), vault: 'v', bots: { [bot]: { grants: [{ command: SEAT_ITEM }, { command: ITEM }] } }, units: { [WHO]: { grants: [{ command: ITEM }] } }, stopped }
+  let reads = 0
+  const lines = [], items = createItemCache({ runOp: async args => { reads++; return itemJson(args[2] === ITEM ? GOOD : item) } })
+  const core = createAuthCore({ store: { read: async () => structuredClone(policy), write: async () => {} }, items, audit: l => lines.push(l), roots: () => ({ [BOT]: '/srv/bellteam/bots/' + BOT }), now: () => new Date('2026-12-30T00:00:00Z'), realpath: async p => p })
+  return { core, lines, reads: () => reads }
+}
+const seatAsk = (t, extra = {}) => t.core.browserLoginForBot({ botId: BOT, item: SEAT_ITEM, origin: MF, ...extra })
+
+test('seat login: the granted Bot gets the values; the audit names the Bot and holds no value', async () => {
+  const t = seatSetup()
+  assert.deepEqual(await seatAsk(t), { ok: true, username: SEAT.username, password: SEAT.password, totpCode: null })
+  const line = t.lines.at(-1)
+  assert.deepEqual([line.caller, line.item, line.origin, line.via, line.outcome], ['bot:' + BOT, SEAT_ITEM, MF, 'seat-browser', 'granted'])
+  assert.doesNotMatch(JSON.stringify(t.lines), /SECRET|seat@example/u)
+})
+
+test("seat login: no grant or another Bot's grant reads nothing; a Google item and a wrong origin are refused", async () => {
+  const other = seatSetup({ bot: 'bot-bbbbbbbb' })
+  assert.deepEqual(await seatAsk(other), { ok: false, outcome: 'denied' }); assert.equal(other.reads(), 0)
+  const stopped = seatSetup({ stopped: [SEAT_ITEM] }); assert.equal((await seatAsk(stopped)).outcome, 'stopped'); assert.equal(stopped.reads(), 0)
+  const google = seatSetup(); assert.deepEqual(await seatAsk(google, { item: ITEM, origin: ORIGIN }), { ok: false, outcome: 'denied' }) // even with a mistaken Bot grant
+  const wrong = seatSetup(); assert.deepEqual(await seatAsk(wrong, { origin: 'https://evil.example' }), { ok: false, outcome: 'origin-mismatch' })
+  const internal = seatSetup({ item: SEAT }); assert.equal((await internal.core.browserLogin({ item: SEAT_ITEM, origin: MF })).outcome, 'denied') // the internal identity has no grant for it
+})
+
+test('a browser-login grant opens nothing through exec', async () => {
+  const t = seatSetup()
+  for (const command of [['browser-login', 'moneyforward'], [SEAT_ITEM]]) {
+    const out = await t.core.resolve({ command, cwd: '/srv/bellteam/bots/' + BOT, via: 'container-socket' })
+    assert.equal(out.outcome, 'denied'); assert.equal(out.env, undefined)
+  }
+  assert.equal(t.reads(), 0)
+})
+
+test('protocol: the seat method needs botId, item and origin; the internal method takes no botId', () => {
+  const context = { generation: 'g1' }, ok = { botId: BOT, item: SEAT_ITEM, origin: MF }
+  validateAuthMediationRequest('browserLogin.acquireForBot', ok, context)
+  for (const bad of [{ item: SEAT_ITEM, origin: MF }, { ...ok, botId: '' }, { ...ok, cwd: '/x' }, { ...ok, origin: 'http://a.example' }]) assert.throws(() => validateAuthMediationRequest('browserLogin.acquireForBot', bad, context), /AUTH_MEDIATION_INVALID/u)
+  assert.throws(() => validateAuthMediationRequest('browserLogin.acquire', ok, context), /AUTH_MEDIATION_INVALID/u)
+  validateAuthMediationResult('browserLogin.acquireForBot', { ok: false, outcome: 'denied' })
+})

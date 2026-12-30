@@ -412,6 +412,29 @@ test('native deadline hook is bound to the original RPC and delivery, not anothe
   h.admission.finish(h.lease)
 })
 
+test('a fork asker\'s fork.ask waits on the continuation of its own fork delivery instead of timing out at 240 s', { timeout: 4000 }, async t => {
+  const actual = Promise.withResolvers(), lookups = []
+  const h = await setup(t, { bots: [{ id: 'bot-asker', name: 'Asker' }], effect: (method, params, context) => {
+    if (method !== 'execution.fork') return
+    h.native.push({ delivery: context.conversationDelivery, context, params }); return { delivery: 'running', forkId: params.forkId }
+  } })
+  h.admission.getNativeContinuation = (delivery, binding) => { lookups.push([delivery, binding.target]); return actual.promise }
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const target = h.fixture.bots[0].id
+  let ended = false
+  const pending = h.request('fork.ask', { from: 'bot-asker', target, message: 'What is X?', askerSeat: { kind: 'fork', forkId: 'f-asker' } }, { kind: 'bot', botId: 'bot-asker' })
+  pending.then(() => { ended = true }, () => { ended = true })
+  while (!h.native.length) await settle()
+  for (let i = 0; i < 20; i++) await settle()
+  t.mock.timers.tick(240_000); await settle()
+  assert.equal(ended, false)
+  assert.deepEqual(lookups, [[h.native[0].delivery, target]])
+  await h.admission.invoke(h.native[0].delivery, 'delivery.answer', { text: 'X is Y.' })
+  await h.admission.invoke(h.native[0].delivery, 'delivery.status', { delivery: 'delivered', error: null, tracking: null })
+  await pending; actual.resolve()
+  h.admission.finish(h.native[0].delivery); h.admission.finish(h.lease)
+})
+
 test('parent save effect receives the same RPC actualCompletion before begin and retains it beyond requested end', { timeout: 4000 }, async t => {
   let adapter, request, h, ended = false, resultDone = false
   const notification = Promise.withResolvers(), gateDone = Promise.withResolvers(), endStarted = Promise.withResolvers(), tracked = [], opaque = {}

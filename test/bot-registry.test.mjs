@@ -26,7 +26,7 @@ async function fixture() {
     models: { forHarness: async harness => ({ efforts: {
       claude: ['low', 'medium', 'high', 'xhigh', 'max', 'ultracode'],
       codex: ['low', 'medium', 'high', 'xhigh', 'max', 'ultra'],
-      grok: ['low', 'medium', 'high', 'xhigh'], cursor: ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
+      grok: ['low', 'medium', 'high', 'xhigh'], antigravity: ['low', 'medium', 'high'], cursor: ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
     }[harness] }) },
   })
   await registry.initialize()
@@ -282,6 +282,19 @@ test('Bot作成後に共通設定を同期する', async () => {
   assert.deepEqual(changes, [['bot-new']])
 })
 
+test('an old effort-suffixed Antigravity name is read and saved as the family', async () => {
+  const { registry } = await fixture()
+  await registry.create({ name: 'Old name', harness: 'antigravity', model: 'gemini-4-neon-high' })
+  const spelled = () => [registry.get('bot-b').model, registry.get('bot-b').reasoningEffort]
+  assert.deepEqual(spelled(), ['gemini-4-neon', 'high'])
+  await registry.update('bot-b', { model: 'gemini-4-neon-low' })
+  assert.deepEqual(spelled(), ['gemini-4-neon', 'high'], 'the saved effort wins over the suffix')
+  await registry.refresh()
+  assert.deepEqual(spelled(), ['gemini-4-neon', 'high'])
+  await registry.update('bot-b', { harness: 'codex', model: 'gpt-x-high', reasoningEffort: '' })
+  assert.deepEqual(spelled(), ['gpt-x-high', ''], 'other harnesses keep the name')
+})
+
 test('Claude, Cursor and Antigravity can be selected as member harnesses', async function supportsMemberHarnesses() {
   const { registry } = await fixture()
   await registry.create({ name: 'Claude Bot', harness: 'claude' })
@@ -485,4 +498,28 @@ test('gemini-web席はturbo専用：作成・更新の明示supervisedは拒否�
   const switched = await registry.update('bot-a', { harness: 'gemini-web' })
   assert.deepEqual([switched.harness, switched.runtimeMode], ['gemini-web', 'turbo'])
   assert.equal((await registry.update('bot-a', { harness: 'grok', runtimeMode: 'supervised' })).runtimeMode, 'supervised')
+})
+
+test('refreshOne re-reads only the asked Bot and keeps removed and deleting Bots out (F53)', async t => {
+  const { root, registry } = await fixture()
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const path = join(registry.statePath('bot-a'), 'bot.json')
+  const read = registry.readProfile.bind(registry)
+  const reads = []
+  registry.readProfile = async id => { reads.push(id); return read(id) }
+  await registry.refreshOne('bot-a')
+  assert.deepEqual(reads, [])
+  await writeFile(path, JSON.stringify({ ...JSON.parse(await readFile(path, 'utf8')), name: '外から更新' }))
+  await registry.refreshOne('bot-a')
+  assert.deepEqual(reads, ['bot-a'])
+  assert.equal(registry.get('bot-a').name, '外から更新')
+  registry.deletionIntents.add('bot-a')
+  await registry.refreshOne('bot-a')
+  assert.equal(registry.has('bot-a'), false)
+  registry.deletionIntents.delete('bot-a')
+  await registry.refreshOne('bot-a')
+  assert.equal(registry.has('bot-a'), true)
+  await rm(path)
+  await registry.refreshOne('bot-a')
+  assert.equal(registry.has('bot-a'), false)
 })

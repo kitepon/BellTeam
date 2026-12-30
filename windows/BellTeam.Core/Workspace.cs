@@ -21,6 +21,7 @@ public sealed record ConversationEntry(ChatTarget Target, string Name, string Su
     public string? SeatLaunchLine => Bot?.SeatLaunch?.Line;
     // The terminal and AI whose login the notice asks for (opens that terminal's AI authentication); null for any other notice.
     public (string TerminalId, string Harness)? SeatLaunchLogin => Bot is { SeatLaunch: { LoginRequired: true, TerminalId: { Length: > 0 } terminalId }, Harness: { Length: > 0 } harness } ? (terminalId, harness) : null;
+    public string? CloneBadge => CloneCount.Badge(Bot?.ActiveCloneCount ?? 0);
     public string PreviewText => TextContent.Normalize(Subtitle).Replace('\n', ' ');
     // Mac BotPresenceDot: red (pulsing in the row template) while working, mint when online, the line colour when offline; each app maps the tone to its colour.
     public PresenceTone PresenceTone => Working ? PresenceTone.Working : Bot?.Online == true ? PresenceTone.Online : PresenceTone.Offline;
@@ -42,6 +43,16 @@ public sealed record ConversationEntry(ChatTarget Target, string Name, string Su
 }
 
 public enum PresenceTone { Working, Online, Offline }
+
+// F49: a refresh keeps the row instance when nothing the row can show has changed. Record equality, except the two arrays (compared by content).
+internal static class SidebarRows
+{
+    public static bool Same(ConversationEntry a, ConversationEntry b) =>
+        a with { Bot = b.Bot, Room = b.Room, SeatApproval = b.SeatApproval } == b && Same(a.Bot, b.Bot) && Same(a.Room, b.Room) && Same(a.SeatApproval, b.SeatApproval);
+    private static bool Same(Bot? a, Bot? b) => a is null || b is null ? a is null && b is null : a with { Clones = b.Clones } == b && (a.Clones ?? []).SequenceEqual(b.Clones ?? []);
+    private static bool Same(Room? a, Room? b) => a is null || b is null ? a is null && b is null : a with { MemberIds = b.MemberIds } == b && a.MemberIds.SequenceEqual(b.MemberIds);
+    private static bool Same(SeatApproval? a, SeatApproval? b) => a is null || b is null ? a is null && b is null : a with { Choices = b.Choices } == b && (a.Choices ?? []).SequenceEqual(b.Choices ?? []);
+}
 
 // The image work an app supplies to Workspace: decoding, reading a file and encoding a pasted image to PNG.
 public interface IImageCodec<TImage>
@@ -216,7 +227,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     }
     public bool CanShowScreen => selected is { Target.IsRoom: false };
     public AttachmentPreview<TImage>[] Attachments => Draft?.Attachments.Select((image, index) => new AttachmentPreview<TImage>(image, attachmentPreviews[image], index + 1)).ToArray() ?? [];
-    public string Search { get => search; set { search = value; Changed(); Filter(); } }
+    public string Search { get => search; set { search = value; Changed(); if (Filter()) Changed(nameof(Selected)); } }
     public string? ConnectionError { get => connectionError; private set { connectionError = value; Changed(); } }
     // a485: what the server said about app sessions on the last read (null = a server without them: today's login path). When it enforces them, a missing or refused session is answered by the server's own login (LoginFlow), not by Access.
     public LoginInfo? Login { get; private set; }
@@ -272,12 +283,26 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public string ModeLabel(string mode) => ReplyTarget.Label(mode, [], DefaultRecipientName);
     public string? MemberName(string id) => all.FirstOrDefault(entry => entry.Target == new ChatTarget(id, false))?.Bot?.DisplayName;
     public ConversationEntry? MemberEntry(string id) => all.FirstOrDefault(entry => entry.Target == new ChatTarget(id, false));
+    private string? PlainName(string id) => MemberEntry(id)?.Bot?.Name; // without the 担当 that MemberName joins on
+    // The names of rows, quotes and forwards in this app's language (clone-chat.md "Speaker name").
+    public string? CloneSender(TimelineMessage message) => CloneChat.Sender(message, PlainName);
+    public string? PeerName(TimelineMessage message) => CloneSender(message) ?? message.PeerName;
+    public string? QuoteSender(ReplyReference quote) => CloneChat.Marked(quote.SenderClone, PlainName) ?? quote.SenderName;
+    public string? ForwardedFrom(MessageOrigin origin) => CloneChat.Marked(origin.FromClone, PlainName) ?? origin.FromName;
     public string Server => api?.Origin.AbsoluteUri ?? "";
     public bool HasMore { get => hasMore; private set { hasMore = value; Changed(); } }
     public bool Loading { get => loading; private set { loading = value; Changed(); Changed(nameof(CanSend)); } }
     private ConversationDraft? Draft => selected is null ? null : drafts.GetValueOrDefault((Server, selected.Target));
     public string DraftText { get => Draft?.Text ?? ""; set { if (Draft is { } draft) draft.Text = value; Changed(); Changed(nameof(CanSend)); } }
     public string? SendError => Draft?.Error;
+    // 決裁箱 チャットを開く: ordinary editable text in that member's draft, never sent.
+    public void QuoteDecision(ChatTarget target, string title, string? context)
+    {
+        var key = (Server, target);
+        if (!drafts.TryGetValue(key, out var draft)) drafts[key] = draft = new ConversationDraft();
+        draft.Text = Approvals.QuoteIntoDraft(draft.Text, CoreStrings.Approvals_QuoteHeader, title, context);
+        if (selected?.Target == target) { Changed(nameof(DraftText)); Changed(nameof(CanSend)); }
+    }
     public string SendLabel => Draft?.Attaching == true ? CoreStrings.Workspace_SendLabel_1 : Draft?.Sending == true ? CoreStrings.Workspace_SendLabel_2 : CoreStrings.Workspace_SendLabel_3;
     public bool CanSend => api is not null && selected is not null && !Loading && Draft is { Sending: false, Attaching: false, HasContent: true };
     public ObservableCollection<MemberChoice> ReplyMembers { get; } = [];
@@ -287,7 +312,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public void StartQuote(TimelineMessage message, QuoteSelection? selection = null)
     {
         if (Draft is not { } draft || !Timeline.IsQuotable(message) || selection is { Text: var text } && string.IsNullOrWhiteSpace(text)) return;
-        draft.Quote = ReplyReference.Local(message, message.IsOutgoing ? OwnerName : message.Sender?.Title ?? selected?.Name ?? "", selection);
+        draft.Quote = ReplyReference.Local(message, message.IsOutgoing ? OwnerName : CloneSender(message) ?? message.Sender?.Title ?? selected?.Name ?? "", selection);
         draft.Selection = selection;
         Changed(nameof(Quote));
     }
@@ -346,7 +371,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         if (!keep) selected = null;
         stoppingBotId = null; stopResult = null; loadFailed = false;
         pendingBotDeletions.Clear(); queue = []; Owner = null; OwnerName = CoreStrings.Approvals_HistoryRows_1; AuthMode = "local";
-        if (!keep) { all.Clear(); pendingSends.Clear(); Entries.Clear(); Messages.Clear(); ReplyMembers.Clear(); }
+        if (!keep) { all.Clear(); profiles.Clear(); pendingSends.Clear(); Entries.Clear(); Messages.Clear(); ReplyMembers.Clear(); }
         Changed(nameof(OwnerName)); Changed(nameof(AuthMode)); Changed(nameof(OnlineSummary));
         if (!keep) HasMore = false;
         Loading = false;
@@ -484,7 +509,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         try
         {
             // F13: the six reads are independent, so they run together (the first failure in this order is the one thrown, as before).
-            var botsTask = current.GetAsync<BotsResponse>("/api/bots?avatar=omit", token);
+            var botsTask = current.GetAsync<BotsResponse>("/api/bots?avatar=omit&profile=omit", token);
             var roomsTask = current.GetAsync<RoomsResponse>("/api/rooms?avatar=omit", token);
             var activityTask = current.GetAsync<QueueResponse>("/api/queue", token);
             var ownerTask = current.GetAsync<OwnerResponse>("/api/owner?avatar=omit", token);
@@ -499,10 +524,12 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
             var previous = all.ToDictionary(entry => entry.Target);
             // Working is currentWork.state only, the same source as the work graph: turns started by a schedule or the member's own continuation have no running delivery.
             all = bots.Bots.Select(bot => new ConversationEntry(new(bot.Id, false), bot.DisplayName, CurrentWork.Label(bot.CurrentWork), bot.Recent?.At ?? DateTimeOffset.MinValue, bot, null, Server, bot.CurrentWork?.State == "working", seat.FirstOrDefault(item => item.BotId == bot.Id)))
-                .Concat(rooms.Rooms.Select(room => new ConversationEntry(new(room.Id, true), room.Name, room.Summary is { Text.Length: > 0 } summary ? summary.Text : room.Recent is { Kind: not "machine_event" } recent ? recent.Preview : room.Purpose, room.Recent?.At ?? DateTimeOffset.MinValue, null, room, Server, FallbackBot: room.AvatarVersion.Length == 0 && room.DefaultBotId is { } defaultId ? bots.Bots.FirstOrDefault(bot => bot.Id == defaultId) : null))).ToList();
+                .Concat(rooms.Rooms.Select(room => new ConversationEntry(new(room.Id, true), room.Name, room.Summary is { Text.Length: > 0 } summary ? summary.Text : room.Recent is { Kind: not "machine_event" } recent ? recent.Preview : room.Purpose, room.Recent?.At ?? DateTimeOffset.MinValue, null, room, Server, FallbackBot: room.AvatarVersion.Length == 0 && room.DefaultBotId is { } defaultId ? bots.Bots.FirstOrDefault(bot => bot.Id == defaultId) : null)))
+                .Select(entry => entry.Bot is { ProfileLoaded: false } bare && profiles.TryGetValue(bare.Id, out var texts) ? WithProfile(entry, texts) : entry)
+                .Select(entry => previous.TryGetValue(entry.Target, out var held) && SidebarRows.Same(held, entry) ? held : entry).ToList();
             if (notify)
                 foreach (var entry in all)
-                    if (previous.TryGetValue(entry.Target, out var before) && MessageNotification.FromRecent(Server, entry.Target, entry.Bot?.Name ?? entry.Name, before.Bot?.Recent ?? before.Room?.Recent, entry.Bot?.Recent ?? entry.Room?.Recent) is { } notification) MessageArrived?.Invoke(notification);
+                    if (previous.TryGetValue(entry.Target, out var before) && MessageNotification.FromRecent(Server, entry.Target, entry.Bot?.Name ?? entry.Name, before.Bot?.Recent ?? before.Room?.Recent, entry.Bot?.Recent ?? entry.Room?.Recent, PlainName) is { } notification) MessageArrived?.Invoke(notification);
             var usedAvatars = all.SelectMany(entry => new[] { entry.AvatarUrl, entry.LargeAvatarUrl }).ToHashSet(); foreach (var key in avatars.Keys.Where(key => !usedAvatars.Contains(key)).ToArray()) avatars.Remove(key);
             var known = all.Select(entry => entry.Target).ToHashSet();
             foreach (var key in drafts.Keys.Where(key => key.Item1 == Server && !known.Contains(key.Item2)).ToArray())
@@ -510,28 +537,52 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
                 foreach (var image in drafts[key].Attachments) attachmentPreviews.Remove(image);
                 drafts.Remove(key); pendingSends.Remove(key);
             }
+            foreach (var id in profiles.Keys.Where(id => !known.Contains(new ChatTarget(id, false))).ToArray()) profiles.Remove(id);
             pendingBotDeletions.IntersectWith(all.Where(entry => entry.Bot is not null).Select(entry => entry.Target.Id));
             seatApprovals = seat; SeatApprovalsChanged?.Invoke();
+            // Before Filter: a replaced selected row must be the selection the list restores.
+            var active = selected;
+            if (active is not null) selected = all.FirstOrDefault(item => item.Target == active.Target);
             Filter();
             RosterChanged?.Invoke();
             Changed(nameof(OnlineSummary)); Changed(nameof(ConversationSubtitle));
             ActivityChanged();
-            if (selected is { } active)
+            if (active is not null)
             {
-                selected = all.FirstOrDefault(item => item.Target == active.Target);
                 Changed(nameof(Selected)); Changed(nameof(HasSelection)); Changed(nameof(EditLabel)); Changed(nameof(CanShowScreen)); Changed(nameof(IsRoom)); Changed(nameof(Title)); Changed(nameof(Profile)); Changed(nameof(ReplyTargetLabel));
-                if (selected is not null) await RefreshMessagesAsync(current, selected.Target, token);
+                if (selected is not null) { if (!await ReconcileSeatsAsync()) await RefreshMessagesAsync(current, selected.Target, token); }
                 else { ReturnToProfile(); selection?.Cancel(); Messages.Clear(); ReplyMembers.Clear(); HasMore = false; DraftChanged(); }
             }
         }
         finally { refreshLock.Release(); }
     }
 
-    private void Filter()
+    // True when the selected row was inserted or replaced: the list lost its selection, so Selected is to be read again (a refresh raises it anyway).
+    private bool Filter()
     {
-        Entries.Clear();
-        foreach (var entry in all.Where(item => item.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase))
-            .OrderByDescending(item => item.Target.IsRoom).ThenBy(item => item.Bot?.PinnedAt ?? DateTimeOffset.MaxValue).ThenBy(item => item.Pinned ? item.Target.Id : "", StringComparer.Ordinal).ThenByDescending(item => item.RecentAt)) Entries.Add(entry);
+        var want = all.Where(item => item.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase))
+            .OrderByDescending(item => item.Target.IsRoom).ThenBy(item => item.Bot?.PinnedAt ?? DateTimeOffset.MaxValue).ThenBy(item => item.Pinned ? item.Target.Id : "", StringComparer.Ordinal).ThenByDescending(item => item.RecentAt).ToArray();
+        // Linux and Android read "nothing found" from the list's change event, so an empty result still raises one.
+        if (want.Length == 0) { Entries.Clear(); return false; }
+        // F49: only the rows that changed are touched, so the list keeps its other row views.
+        var targets = want.Select(item => item.Target).ToHashSet();
+        for (var at = Entries.Count - 1; at >= 0; at--) if (!targets.Contains(Entries[at].Target)) Entries.RemoveAt(at);
+        var restore = false;
+        for (var at = 0; at < want.Length; at++)
+        {
+            var row = want[at];
+            if (at < Entries.Count && ReferenceEquals(Entries[at], row)) continue;
+            var found = -1; for (var next = at; next < Entries.Count; next++) if (Entries[next].Target == row.Target) { found = next; break; }
+            if (found < 0) Entries.Insert(at, row);
+            else
+            {
+                if (found != at) Entries.Move(found, at);
+                if (ReferenceEquals(Entries[at], row)) continue;
+                Entries[at] = row;
+            }
+            restore |= row.Target == selected?.Target;
+        }
+        return restore;
     }
 
     public async Task SelectAsync(ConversationEntry entry)
@@ -541,23 +592,31 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         selection?.Cancel(); selection?.Dispose();
         selection = connection is null ? new CancellationTokenSource() : CancellationTokenSource.CreateLinkedTokenSource(connection.Token);
         var token = selection.Token;
-        selected = entry; olderRead = null;
+        selected = entry; olderRead = null; seat = null; loadedClone = false;
         Changed(nameof(ConversationSubtitle));
         stopResult = null; loadFailed = false; Changed(nameof(StopResult)); Changed(nameof(LoadFailed));
         ActivityChanged();
         if (!drafts.ContainsKey((Server, entry.Target))) drafts[(Server, entry.Target)] = new ConversationDraft();
         Messages.Clear(); HasMore = false;
         ReplyMembers.Clear();
-        foreach (var id in entry.Room?.MemberIds ?? [])
-            ReplyMembers.Add(new MemberChoice(id, all.FirstOrDefault(item => item.Target == new ChatTarget(id, false))?.Name ?? id, Draft!.Targets.Contains(id)));
+        foreach (var (id, name) in ReplyChoices(entry))
+            ReplyMembers.Add(new MemberChoice(id, name, Draft!.Targets.Contains(id)));
         ActionError = null;
+        SeatsChanged();
         Changed(nameof(Selected)); Changed(nameof(HasSelection)); Changed(nameof(EditLabel)); Changed(nameof(IsRoom)); Changed(nameof(Title)); Changed(nameof(Profile)); Changed(nameof(CanShowScreen)); Changed(nameof(ReplyTargetLabel)); DraftChanged();
         if (preview) { foreach (var item in PreviewMessages()) Messages.Add(new(item)); return; }
         if (api is null) return;
+        // Beside the messages, never before them.
+        _ = ReadProfileAsync();
+        await ReadFirstPageAsync(entry, token);
+    }
+
+    private async Task ReadFirstPageAsync(ConversationEntry entry, CancellationToken token)
+    {
         Loading = true;
         try
         {
-            var page = await api.GetAsync<MessagePage>(entry.Target.Path + "/messages?limit=" + HistoryPaging.FirstPageLimit, token);
+            var page = await api!.GetAsync<MessagePage>(HistoryPath(entry.Target, "limit=" + HistoryPaging.FirstPageLimit), token);
             token.ThrowIfCancellationRequested();
             // The cards created for this first page enter with the staggered opening animation; later arrivals use the short one.
             Opening = true; afterFirstRender(() => Opening = false);
@@ -570,18 +629,112 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         finally { if (!token.IsCancellationRequested) Loading = false; }
     }
 
+    // clone-chat.md: the tab of the open 1-on-1 chat. Null = All; "main"; or a clone id, which is also where the next send goes.
+    private string? seat;
+    public string? Seat => seat;
+    private CloneRef[] SelectedClones => selected is { Target.IsRoom: false, Bot.Clones: { } clones } ? clones : [];
+    public bool HasCloneTabs => SelectedClones.Length != 0;
+    public ChatSeatTab[] SeatTabs => !HasCloneTabs ? [] : [
+        new(null, CoreStrings.CloneChat_All, seat is null),
+        new(CloneChat.Main, CoreStrings.CloneChat_Main, seat == CloneChat.Main),
+        .. SelectedClones.Select(clone => new ChatSeatTab(clone.CloneId, CloneChat.TabLabel(clone.Number), seat == clone.CloneId))];
+    // The composer's line while the tabs are shown.
+    public string SendTargetLabel => CoreStrings.CloneChat_SendTo(SelectedClones.FirstOrDefault(clone => clone.CloneId == seat) is { } clone ? CloneChat.TabLabel(clone.Number) : CoreStrings.CloneChat_Main);
+    // Every Bot row gets the room's speaker header while the Bot has clones, or a loaded row has a clone seat of its own.
+    public bool ShowSpeakers => selected is { Target.IsRoom: false, Bot: not null } && (HasCloneTabs || loadedClone);
+    private bool loadedClone; // kept by ShowMessages: every drawn row asks ShowSpeakers
+    public string? SpeakerName(TimelineMessage message) => ShowSpeakers ? CloneChat.Speaker(message, selected!.Bot!.Name) : null;
+    private void SeatsChanged() { Changed(nameof(Seat)); Changed(nameof(HasCloneTabs)); Changed(nameof(SeatTabs)); Changed(nameof(SendTargetLabel)); Changed(nameof(ShowSpeakers)); }
+
+    public async Task SelectSeatAsync(string? next)
+    {
+        if (selected is not { Target.IsRoom: false } entry || next == seat) return;
+        seat = next; olderRead = null; loadedClone = false;
+        selection?.Cancel(); selection?.Dispose();
+        selection = connection is null ? new CancellationTokenSource() : CancellationTokenSource.CreateLinkedTokenSource(connection.Token);
+        Messages.Clear(); HasMore = false; loadFailed = false; Changed(nameof(LoadFailed));
+        SeatsChanged();
+        if (api is not null) await ReadFirstPageAsync(entry, selection.Token);
+    }
+
+    private string HistoryPath(ChatTarget target, string query) => target.Path + "/messages?" + query + (!target.IsRoom && seat is { } value ? "&seat=" + value : "");
+
+    // A room's pickable recipients: each member, then that member's clones as <botId>#<cloneId>.
+    private IEnumerable<(string Id, string Name)> ReplyChoices(ConversationEntry entry)
+    {
+        foreach (var id in entry.Room?.MemberIds ?? [])
+        {
+            var member = MemberEntry(id);
+            yield return (id, member?.Name ?? id);
+            foreach (var clone in member?.Bot?.Clones ?? []) yield return (CloneChat.Address(id, clone.CloneId), CloneChat.Name(member!.Bot!.Name, clone.Number));
+        }
+    }
+
+    // After a roster read: a folded clone leaves the tabs (back to All before the next send) and the room picker.
+    private async Task<bool> ReconcileSeatsAsync()
+    {
+        if (selected is not { } entry) return false;
+        var choices = ReplyChoices(entry).ToArray();
+        if (!choices.Select(choice => choice.Id).SequenceEqual(ReplyMembers.Select(member => member.Id)))
+        {
+            var ticked = ReplyMembers.Where(member => member.Selected).Select(member => member.Id).ToHashSet();
+            ReplyMembers.Clear();
+            foreach (var (id, name) in choices) ReplyMembers.Add(new MemberChoice(id, name, ticked.Contains(id)));
+            Changed(nameof(ReplyTargetLabel));
+        }
+        var gone = seat is not null && (!HasCloneTabs || seat != CloneChat.Main && SelectedClones.All(clone => clone.CloneId != seat));
+        if (gone) await SelectSeatAsync(null); else SeatsChanged();
+        return gone;
+    }
+
     private async Task RefreshMessagesAsync(BellApi current, ChatTarget target, CancellationToken token)
     {
         var activeSelection = selection;
         var last = Received().LastOrDefault()?.Id;
-        var page = await current.GetAsync<MessagePage>(target.Path + "/messages?limit=10", token);
+        var page = await current.GetAsync<MessagePage>(HistoryPath(target, "limit=10"), token);
         var after = last is null ? Array.Empty<TimelineMessage>()
-            : (await current.GetAsync<MessagePage>(target.Path + "/messages?after=" + Uri.EscapeDataString(last), token)).Items;
+            : (await current.GetAsync<MessagePage>(HistoryPath(target, "after=" + Uri.EscapeDataString(last)), token)).Items;
         if (selected?.Target != target || Loading || api != current || selection != activeSelection) return;
         var merged = Timeline.Merge(Received(), page.Items.Concat(after));
         ShowMessages(merged);
         if (last is null) HasMore = page.HasMore;
         if (page.Items.Length != 0 && (last is null || merged.LastOrDefault()?.Id != last)) ScrollToBottom?.Invoke(false);
+        await RereadUnfinishedAsync(current, target, activeSelection, page.Items.Concat(after).Select(message => message.Id).ToHashSet(), token);
+    }
+
+    // machine-stream.md "Held unfinished rows are re-read": delivery changes in place, so an unfinished row the base reads did not return is read again with the page that ends just before its successor.
+    private async Task RereadUnfinishedAsync(BellApi current, ChatTarget target, CancellationTokenSource? activeSelection, HashSet<string> baseIds, CancellationToken token)
+    {
+        var read = new HashSet<string>(baseIds);
+        foreach (var id in Received().Where(message => Timeline.IsUnfinished(message) && !baseIds.Contains(message.Id)).Select(message => message.Id).ToArray())
+        {
+            var rows = Received().ToList();
+            var cursor = rows.FindIndex(message => message.Id == id) + 1;
+            while (!read.Contains(id) && cursor > 0 && cursor < rows.Count)
+            {
+                var successor = rows[cursor];
+                MessagePage older;
+                try { older = await current.GetAsync<MessagePage>(HistoryPath(target, "limit=10&before=" + Uri.EscapeDataString(successor.Id) + "&before_at=" + HistoryPaging.BeforeAt(successor.At)), token); }
+                catch (Exception) when (!token.IsCancellationRequested) { return; } // the base reads stay; the next refresh asks again
+                if (selected?.Target != target || Loading || api != current || selection != activeSelection) return;
+                rows = Received().ToList();
+                var fresh = new List<TimelineMessage>();
+                foreach (var item in older.Items)
+                {
+                    read.Add(item.Id);
+                    var at = rows.FindIndex(message => message.Id == item.Id);
+                    if (at >= 0) rows[at] = item; else fresh.Add(item);
+                }
+                var before = rows.FindIndex(message => message.Id == successor.Id);
+                if (before < 0) break;
+                rows.InsertRange(before, fresh);
+                ShowMessages([.. rows]);
+                // New rows: ask again before the row now after it. None: move on, until the cursor was already among the base reads.
+                if (fresh.Count != 0) cursor = rows.FindIndex(message => message.Id == id) + 1;
+                else if (baseIds.Contains(successor.Id)) break;
+                else cursor = before + 1;
+            }
+        }
     }
 
     // The server history as the list holds it: everything except the local echoes.
@@ -594,13 +747,18 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         var key = (Server, entry.Target);
         var pending = PendingSend.Reconcile(pendingSends.GetValueOrDefault(key) ?? [], received);
         if (pending.Count == 0) pendingSends.Remove(key); else pendingSends[key] = pending;
-        var desired = Timeline.VisibleMachine(PendingSend.Visible(received, pending));
+        var desired = Timeline.VisibleMachine(PendingSend.Visible(received, pending.Where(item => item.InSeat(seat))));
         var ids = desired.Select(message => message.Id).ToHashSet();
+        // Before the rows change, so a row drawn now already knows whether it has a header.
+        var cloneRows = desired.Any(CloneChat.HasOwnCloneSeat);
+        if (cloneRows != loadedClone) { loadedClone = cloneRows; Changed(nameof(ShowSpeakers)); }
         for (var index = Messages.Count - 1; index >= 0; index--) if (!ids.Contains(Messages[index].Message.Id)) Messages.RemoveAt(index);
+        // F89: only a row the list already holds is searched for, so an older page costs its own rows, not rows × page.
+        var held = Messages.Select(item => item.Message.Id).ToHashSet();
         for (var index = 0; index < desired.Length; index++)
         {
             if (index < Messages.Count && Messages[index].Message.Id == desired[index].Id) { Messages[index].Update(desired[index]); continue; }
-            var existing = Messages.Select((item, at) => (item, at)).FirstOrDefault(pair => pair.at > index && pair.item.Message.Id == desired[index].Id);
+            var existing = !held.Contains(desired[index].Id) ? default : Messages.Select((item, at) => (item, at)).FirstOrDefault(pair => pair.at > index && pair.item.Message.Id == desired[index].Id);
             if (existing.item is null) Messages.Insert(index, new(desired[index]));
             else { Messages.Move(existing.at, index); Messages[index].Update(desired[index]); }
         }
@@ -635,7 +793,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         var token = selection!.Token;
         try
         {
-            var page = await api.GetAsync<MessagePage>(target.Path + "/messages?limit=" + HistoryPaging.OlderPageLimit + "&before=" + Uri.EscapeDataString(first.Id) + "&before_at=" + HistoryPaging.BeforeAt(first.At), token);
+            var page = await api.GetAsync<MessagePage>(HistoryPath(target, "limit=" + HistoryPaging.OlderPageLimit + "&before=" + Uri.EscapeDataString(first.Id) + "&before_at=" + HistoryPaging.BeforeAt(first.At)), token);
             token.ThrowIfCancellationRequested();
             // Folded rows are drawn again from the whole list, so a run split by the page edge becomes one line.
             var loaded = Received(); var known = loaded.Select(message => message.Id).ToHashSet();
@@ -690,12 +848,13 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         var content = draft.BeginSendContent(); DraftChanged();
         var token = connection!.Token;
         // Mac send(): the message is on screen as 受付確認中 before the server answers; a failure takes it away again and gives the text back.
-        var key = (Server, target); var echo = new PendingSend(PendingSend.NewId(), content.Text, content.Images.Length, DateTimeOffset.Now, ReplyTo: content.Quote);
+        var key = (Server, target); var echo = new PendingSend(PendingSend.NewId(), content.Text, content.Images.Length, DateTimeOffset.Now, ReplyTo: content.Quote,
+            ToSeat: SelectedClones.FirstOrDefault(clone => clone.CloneId == seat) is { } to ? new("clone", to.CloneId, to.Number) : null);
         ChangePending(key, null, echo);
         if (selected?.Target == target) ScrollToBottom?.Invoke(true);
         try
         {
-            var acceptedId = await current.SendAsync(target, content.Text, content.Images, target.IsRoom && content.Targets.Length != 0 ? content.Targets : null, token, content.Quote?.Id, content.Selection, mode: target.IsRoom ? content.Mode : null);
+            var acceptedId = await current.SendAsync(target, content.Text, content.Images, target.IsRoom && content.Targets.Length != 0 ? content.Targets : null, token, content.Quote?.Id, content.Selection, mode: target.IsRoom ? content.Mode : null, cloneId: echo.ToSeat?.CloneId);
             foreach (var image in content.Images) attachmentPreviews.Remove(image);
             if (api == current) ChangePending(key, echo, echo with { AcceptedId = acceptedId });
             draft.CompleteSend(); DraftChanged(); SendAccepted?.Invoke();
@@ -744,9 +903,38 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public async Task RefreshManagementAsync()
     {
         if (api is null || connection is null) return;
-        try { await RefreshAsync(api, connection.Token); }
+        // A saved profile must not come back from the held texts: the others are dropped, the open one is read again.
+        foreach (var id in profiles.Keys.Where(id => id != selected?.Target.Id).ToArray()) profiles.Remove(id);
+        try { await RefreshAsync(api, connection.Token); await ReadProfileAsync(); }
         catch (Exception error) { ActionError = CoreStrings.Workspace_RefreshManagementAsync_1(error.Message); }
     }
+    // F71: the profile texts of the members opened so far; the list read leaves them out, so every later list row takes them from here.
+    private readonly Dictionary<string, BotSettings> profiles = [];
+    private static ConversationEntry WithProfile(ConversationEntry entry, BotSettings texts) =>
+        entry with { Bot = entry.Bot! with { ProfileText = texts.ProfileText, Personality = texts.Personality, SpeechStyle = texts.SpeechStyle, Role = texts.Role } };
+
+    // Reads the open member when its texts are missing or held from an earlier read; an older server sends them in the list, so nothing is asked.
+    private async Task ReadProfileAsync()
+    {
+        if (api is not { } current || selection is null || selected is not { Bot: { } bot, Target: var target } || bot.ProfileLoaded && !profiles.ContainsKey(bot.Id)) return;
+        var token = selection.Token;
+        try
+        {
+            var texts = (await current.GetAsync<BotSettingsResponse>(target.Path + "?avatar=omit", token)).Bot;
+            var at = all.FindIndex(item => item.Target == target);
+            if (api != current || token.IsCancellationRequested || at < 0) return;
+            profiles[target.Id] = texts;
+            var row = WithProfile(all[at], texts);
+            if (row != all[at]) all[at] = row;
+            if (ReferenceEquals(selected, all[at])) return;
+            selected = all[at];
+            Filter();
+            Changed(nameof(Selected)); Changed(nameof(Profile));
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception error) { if (api == current && !token.IsCancellationRequested) ActionError = error.Message; }
+    }
+
     // Mac requestBotDeletion / confirmBotDeletion: DELETE answers 202 (accepted only). The member counts as deleting until a list read no longer has it.
     private readonly HashSet<string> pendingBotDeletions = [];
     public bool BotDeletionPending(string id) => pendingBotDeletions.Contains(id);
@@ -816,7 +1004,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     {
         if (api is null || selected is null) return;
         ActionError = null;
-        try { var bytes = await api.ExportAsync(selected.Target, connection!.Token); await File.WriteAllBytesAsync(path, bytes); }
+        try { await api.ExportAsync(selected.Target, path, connection!.Token); }
         catch (Exception error) { ActionError = CoreStrings.Workspace_ExportAsync_1(error.Message); }
     }
     public async Task<byte[]> ImageAsync(string path, CancellationToken token)
@@ -835,7 +1023,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public async Task<OnePasswordKey[]?> SecretKeysAsync(string id) => await new SecretRequestApi(api ?? throw new BellApiException(CoreStrings.Workspace_connectionStatus_1)).KeysAsync(id, connection!.Token);
     // The stored raw line of an entry whose text was cut (machine-stream.md).
     public async Task<string> MachineLineAsync(string botId, int seq) => (await (api ?? throw new BellApiException(CoreStrings.Workspace_connectionStatus_1)).GetAsync<MachineLine>($"/api/bots/{Uri.EscapeDataString(botId)}/machine-events/{seq}", connection!.Token)).Line;
-    public Task<Uri> WorkspacePanelAsync(string? botId, string? path, CancellationToken token = default, string? roomId = null) => (api ?? throw new BellApiException(CoreStrings.Workspace_connectionStatus_1)).WorkspacePanelAsync(botId, path, token, roomId);
+    public Task<Uri> WorkspacePanelAsync(string? botId, string? path, CancellationToken token = default, string? roomId = null, bool hostClose = false) => (api ?? throw new BellApiException(CoreStrings.Workspace_connectionStatus_1)).WorkspacePanelAsync(botId, path, token, roomId, hostClose);
     public async Task<MachineRequest> AnswerSeatRequestAsync(string id, MachineAnswer[]? answers, string? decision, string? botId = null) { await EnsureAiAsync(botId); return await (api ?? throw new BellApiException(CoreStrings.Workspace_connectionStatus_1)).AnswerSeatRequestAsync(id, answers, decision, connection!.Token); }
     public async Task<OwnerQuestion> AnswerAsync(string id, string? choice, string? text, string? botId = null) { await EnsureAiAsync(botId); return await (api ?? throw new BellApiException(CoreStrings.Workspace_connectionStatus_1)).AnswerAsync(id, choice, text, connection!.Token); }
     public void ReturnToProfile()
@@ -893,8 +1081,8 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public async Task ReconnectAsync() { if (api is not null) await ConnectAsync(Server); }
     public void SignOut()
     {
-        connection?.Cancel(); selection?.Cancel(); ReturnToProfile(); ready = false; selected = null; stoppingBotId = null; stopResult = null; loadFailed = false; terminals = null;
-        all.Clear(); queue = []; Entries.Clear(); Messages.Clear(); ReplyMembers.Clear(); drafts.Clear(); pendingSends.Clear(); attachmentPreviews.Clear(); avatars.Clear(); thumbnails.Clear(); thumbnailOrder.Clear(); Owner = null; OwnerName = CoreStrings.Approvals_HistoryRows_1; AccountsBanner = ""; Changed(nameof(AccountsBanner));
+        connection?.Cancel(); selection?.Cancel(); api?.ClearCache(); ReturnToProfile(); ready = false; selected = null; stoppingBotId = null; stopResult = null; loadFailed = false; terminals = null;
+        all.Clear(); profiles.Clear(); queue = []; Entries.Clear(); Messages.Clear(); ReplyMembers.Clear(); drafts.Clear(); pendingSends.Clear(); attachmentPreviews.Clear(); avatars.Clear(); thumbnails.Clear(); thumbnailOrder.Clear(); Owner = null; OwnerName = CoreStrings.Approvals_HistoryRows_1; AccountsBanner = ""; Changed(nameof(AccountsBanner));
         HasMore = false; Loading = false; ConnectionError = ActionError = null; NeedsLogin = AuthMode == "cloudflare" || SessionLoginRequired; ConnectionStatus = CoreStrings.Workspace_SignOut_2;
         foreach (var name in new[] { nameof(Connected), nameof(Selected), nameof(HasSelection), nameof(IsRoom), nameof(Title), nameof(Profile), nameof(OwnerName), nameof(OnlineSummary), nameof(ActivityText), nameof(HasActivity), nameof(ActivityRows), nameof(StopEnabled), nameof(CurrentBotCanStop), nameof(StopResult), nameof(LoadFailed), nameof(ReplyTargetLabel), nameof(CanShowScreen) }) Changed(name);
         DraftChanged();
@@ -913,7 +1101,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         new() { Id = "preview-secret", At = DateTimeOffset.Now, SecretRequest = new() { Id = "preview-secret", BotId = "preview", ToolId = "test", Label = CoreStrings.Workspace_PreviewMessages_3, Message = CoreStrings.Workspace_LoadPreview_6, Status = "pending" } },
         new() { Id = "preview-question", At = DateTimeOffset.Now, OwnerQuestion = new() { Id = "preview-question", BotId = "preview", Question = CoreStrings.Workspace_PreviewMessages_5, Options = [CoreStrings.Workspace_PreviewMessages_6, CoreStrings.Workspace_PreviewMessages_7], AllowOther = true, Status = "open" } }
     ];
-    public void Dispose() { ReturnToProfile(); connection?.Cancel(); selection?.Cancel(); connection?.Dispose(); selection?.Dispose(); api?.Dispose(); api = null; attachmentPreviews.Clear(); avatars.Clear(); drafts.Clear(); }
+    public void Dispose() { ReturnToProfile(); connection?.Cancel(); selection?.Cancel(); connection?.Dispose(); selection?.Dispose(); api?.Dispose(); api = null; profiles.Clear(); attachmentPreviews.Clear(); avatars.Clear(); drafts.Clear(); }
 }
 
 public sealed record ActivityRow(string Text, string? StopBotId, string Name, bool Stopping) { public string StopLabel => Stopping ? CoreStrings.Workspace_StopLabel_1 : CoreStrings.StoreAccount_StopAllOthersConfirm_1; }

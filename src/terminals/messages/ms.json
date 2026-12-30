@@ -27,5 +27,17 @@
   "kind.sudo": "kata laluan sudo",
   "secret.label": "{kind} terminal {id}",
   "secret.loginLabel": "Kata laluan log masuk {os} bagi terminal {id}",
-  "folder.insideGit": "Folder ini berada di dalam repositori Git pada {os}. Pilih folder di luar mana-mana repositori."
+  "folder.insideGit": "Folder ini berada di dalam repositori Git pada {os}. Pilih folder di luar mana-mana repositori.",
+  "products.node": "Kemas kini Node.js pada terminal ini kepada versi 22 atau lebih baharu.",
+  "products.install": "Pemasangan gagal pada terminal ini. Ia akan dicuba semula pada pelancaran seterusnya.",
+  "products.addon": "Ini memerlukan KiteTab 1.0.0 (versi tambahan Chrome), yang belum dikeluarkan. Buat masa ini tiada apa-apa perlu dilakukan.",
+  "products.openChrome": "KiteTab berfungsi setelah Chrome dibuka dan tambahan KiteTab dipersetujui. Sesi yang dimulakan sebelum itu perlu dimulakan semula.",
+  "products.access": "Benarkan kawalan daripada SSH di bawah Kebolehcapaian pada terminal ini.",
+  "products.desktop": "Sambungan ini tidak boleh mengawal desktop (tiada sesi desktop interaktif).",
+  "products.retry": "Terminal ini tidak dapat diperiksa. Ia akan dicuba semula pada pelancaran seterusnya.",
+  "products.uv": "Pasang uv pada terminal ini.",
+  "products.recallRun": "Untuk menggunakan KiteRecall, jalankan pada terminal ini: {command}",
+  "products.typesafeKey": "Tulis kunci API TypeSafe anda dalam fail, kemudian jalankan: {command} (untuk membawa tetapan jev-bookmarks: kiterecall install)",
+  "products.history": "Sejarah Chrome tidak boleh dibaca. Lancarkan Chrome sekali pada terminal ini dan benarkan akses kepada sejarahnya.",
+  "products.typesafe": "KiteRecall menghantar tajuk halaman, nama hos dan laluan (serta teks terlindung semasa keep) kepada TypeSafe menggunakan kunci anda sendiri."
 }

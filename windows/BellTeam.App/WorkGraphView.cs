@@ -5,6 +5,7 @@ using System.Windows.Automation.Provider;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using BellTeam.Core;
 using static BellTeam.Core.WorkGraphSimulation;
 
@@ -20,6 +21,7 @@ public sealed class WorkGraphCanvas : FrameworkElement
 {
     private const double BaseSide = 64;      // Mac window drawing
     private const double FramePeriod = 1.0 / 30;
+    private const double WorkingPeriod = 1.0 / 15;
 
     public WorkGraphModel Model { get; }
     internal Action<string>? OpenMember { get; set; }
@@ -36,7 +38,11 @@ public sealed class WorkGraphCanvas : FrameworkElement
     private WorkGraphPress? press;
     private double frameNow, lastFrame, emptyAlpha;
     private string? fault;
+    private WorkGraphClock drawnClock; // of the last frame; a still frame is drawn without flow dots
     private (string? Notice, string? Pill) status;
+    private readonly DispatcherTimer working;
+    /// <summary>The clock that is running now; Still after Stop.</summary>
+    internal WorkGraphClock Pace { get; private set; }
 
     public WorkGraphCanvas(Func<string, string, Task<BitmapSource>>? loadAvatar = null, Func<double>? clock = null)
     {
@@ -47,6 +53,9 @@ public sealed class WorkGraphCanvas : FrameworkElement
         ClipToBounds = true; Focusable = true; FocusVisualStyle = null; KeyboardNavigation.SetTabNavigation(this, KeyboardNavigationMode.Contained);
         System.Windows.Automation.AutomationProperties.SetAutomationId(this, "work-graph");
         Unloaded += (_, _) => Stop();
+        working = new DispatcherTimer(DispatcherPriority.Render, Dispatcher) { Interval = TimeSpan.FromSeconds(WorkingPeriod) };
+        working.Tick += (_, _) => Frame(Model.Clock());
+        Model.Changed += Wake;
     }
 
     private double Dpi => VisualTreeHelper.GetDpi(this).PixelsPerDip;
@@ -59,7 +68,8 @@ public sealed class WorkGraphCanvas : FrameworkElement
         if (cancel is not null) return;
         var source = cancel = CancellationTokenSource.CreateLinkedTokenSource(connection);
         fault = null; lastFrame = 0;
-        CompositionTarget.Rendering += OnRendering;
+        SystemParameters.StaticPropertyChanged += OnSystemSetting;
+        SetPace(WorkGraphClock.Moving);
         _ = RunAsync(opener, source);
     }
 
@@ -71,7 +81,7 @@ public sealed class WorkGraphCanvas : FrameworkElement
         catch (Exception error) { fault = AppStrings.WorkGraphView_RunAsync_1(UserError.Text(error)); }
         finally
         {
-            if (ReferenceEquals(cancel, source)) { cancel = null; CompositionTarget.Rendering -= OnRendering; }
+            if (ReferenceEquals(cancel, source)) { cancel = null; EndClock(); }
             source.Dispose();
             // The last state (a sign-in is needed, the server is old) is drawn once; no more frames follow.
             UpdateStatus(); InvalidateVisual();
@@ -84,9 +94,42 @@ public sealed class WorkGraphCanvas : FrameworkElement
         hover = null; press = null;
         if (cancel is not { } source) return;
         cancel = null;
-        CompositionTarget.Rendering -= OnRendering;
+        EndClock();
         source.Cancel();
     }
+
+    // MARK: Clock
+
+    private void SetPace(WorkGraphClock next)
+    {
+        if (next == Pace) return;
+        if (Pace == WorkGraphClock.Moving) CompositionTarget.Rendering -= OnRendering;
+        if (Pace == WorkGraphClock.Working) working.Stop();
+        Pace = next;
+        if (next == WorkGraphClock.Moving) CompositionTarget.Rendering += OnRendering;
+        if (next == WorkGraphClock.Working) working.Start();
+    }
+
+    private void EndClock()
+    {
+        SystemParameters.StaticPropertyChanged -= OnSystemSetting;
+        SetPace(WorkGraphClock.Still);
+    }
+
+    /// <summary>Something changed what is drawn: draw the next frame, which picks the clock again.</summary>
+    private void Wake()
+    {
+        if (Running) SetPace(WorkGraphClock.Moving); else InvalidateVisual();
+    }
+
+    private void OnSystemSetting(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SystemParameters.ClientAreaAnimation)) Wake();
+    }
+
+    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo) { base.OnRenderSizeChanged(sizeInfo); Wake(); }
+
+    protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi) { base.OnDpiChanged(oldDpi, newDpi); Wake(); }
 
     private void OnRendering(object? sender, EventArgs e)
     {
@@ -114,9 +157,12 @@ public sealed class WorkGraphCanvas : FrameworkElement
         // Mouse: a line pointed at shows its waiting chip; a member pointed at shows its hidden name.
         Model.LayoutChips(shapes.Select(pair => new WorkGraphModel.EdgePath(pair.Key, pair.Value.Point)).ToList(),
             (text, width) => WorkGraphText.ChipSize(text, width, Dpi), edge, now, edge, pointed is { Kind: WorkGraphModel.HitKind.Member } member ? member.Id : null);
-        emptyAlpha = Math.Min(1, Math.Max(0, emptyAlpha + (Model.IsEmpty && Model.Connection == WorkGraphConnection.Live ? 1 : -1) * FramePeriod / 0.3));
+        var emptyTarget = Model.IsEmpty && Model.Connection == WorkGraphConnection.Live ? 1 : 0;
+        emptyAlpha = Math.Min(1, Math.Max(0, emptyAlpha + (emptyTarget == 1 ? 1 : -1) * FramePeriod / 0.3));
+        drawnClock = emptyAlpha != emptyTarget ? WorkGraphClock.Moving : Model.ClockState(now);
         InvalidateVisual();
         UpdateStatus();
+        if (Running) SetPace(drawnClock);
     }
 
     private void UpdateStatus()
@@ -192,16 +238,17 @@ public sealed class WorkGraphCanvas : FrameworkElement
             var bitmap = await loadAvatar!(node.BotId, node.AvatarVersion!);
             var brush = new ImageBrush(bitmap) { Stretch = Stretch.UniformToFill }; brush.Freeze();
             slot.Image = brush; slot.Tone = WorkGraphColors.Representative(bitmap);
+            Wake();
         }
         // The connection ended: the next frame asks again.
         catch (OperationCanceledException) { avatars.Remove(key); }
         // Shown as "!" on the tile, as the conversation list does.
-        catch (Exception) { slot.Failed = true; }
+        catch (Exception) { slot.Failed = true; Wake(); }
     }
 
     /// <summary>The requester's colour: the avatar picture's representative colour, else the node's colour (Mac AvatarTone).</summary>
     private Color Tone(string botId) =>
-        Model.Bodies.TryGetValue(botId, out var body) ? Slot(body.Node).Tone ?? BellColors.Accent(body.Node.Color) : BellColors.Accent("violet");
+        Model.Bodies.TryGetValue(botId, out var body) ? Slot(body.Node).Tone ?? MemberAccent.Of(botId, body.Node.Color) : BellColors.Accent("violet");
 
     // MARK: Drawing
 
@@ -248,7 +295,7 @@ public sealed class WorkGraphCanvas : FrameworkElement
     {
         var tone = Tone(line.Edge.From);
         Color wire = WorkGraphColors.Wire(tone), spark = WorkGraphColors.Spark(tone);
-        var grow = 1 - Math.Pow(1 - Math.Min(Math.Max((now - line.StartedAt) / 0.35, 0), 1), 3);
+        var grow = 1 - Math.Pow(1 - Math.Min(Math.Max((now - line.StartedAt) / EdgeGrowSeconds, 0), 1), 3);
         var fade = line.EndedAt is { } ended ? Math.Max(0, 1 - (now - ended) / EdgeEndSeconds) : 1;
         context.PushOpacity(fade * (line.Edge.Steered ? 0.75 : 1));
         // A fork edge is dashed (6 pt line, 4 pt gap); a round cap would fill the gaps of the wide cover, so a dashed line has flat ends.
@@ -269,9 +316,9 @@ public sealed class WorkGraphCanvas : FrameworkElement
             }
             context.DrawGeometry(Solid(wire), null, arrow);
             // The flow: two strokes of different widths run at 90 pt/s, no blur (it is too heavy every frame). Reduce Motion keeps only the arrow.
-            if (live && !Model.ReduceMotion && line.EndedAt is null)
+            if (live && drawnClock != WorkGraphClock.Still && !Model.ReduceMotion && line.EndedAt is null)
             {
-                var phase = (((-(now - line.StartedAt - 0.35) * 90) % 46) + 46) % 46;
+                var phase = (((-(now - line.StartedAt - EdgeGrowSeconds) * 90) % 46) + 46) % 46;
                 var whole = Trimmed(shape, 1);
                 context.DrawGeometry(null, Stroke(spark, 0.35, 5, [16, 30], true, phase), whole);
                 context.DrawGeometry(null, Stroke(spark, 1, 1.8, [16, 30], true, phase), whole);
@@ -286,7 +333,7 @@ public sealed class WorkGraphCanvas : FrameworkElement
         var (avatar, nameFrame) = Model.Frames(body, now);
         var node = body.Node; var slot = Slot(node);
         Color Tint(Color color) => live ? color : WorkGraphColors.Dim(color);
-        var accent = Tint(BellColors.Accent(node.Color));
+        var accent = Tint(slot.Tone ?? MemberAccent.Of(node.BotId, node.Color));
         context.PushOpacity(look.Opacity);
         if (node.Working)
         {
@@ -294,7 +341,7 @@ public sealed class WorkGraphCanvas : FrameworkElement
             var ring = new Rect(look.Point.X - radius, look.Point.Y - radius, radius * 2, radius * 2);
             var strength = Model.ReduceMotion || !live ? 0.8 : Blink(now, body.ActiveSince);
             // Owner ruling 2026-12-04 (K-W93RW2): the ring is the avatar's representative colour (like the lines), else the node's colour.
-            var ringColor = Tint(slot.Tone ?? BellColors.Accent(node.Color));
+            var ringColor = accent;
             // The glow is a wide faint stroke under the ring.
             context.DrawRoundedRectangle(null, Stroke(ringColor, strength * 0.22, 9, [], false), ring, radius * 0.62, radius * 0.62);
             context.DrawRoundedRectangle(null, Stroke(ringColor, strength, 3, [], false), ring, radius * 0.62, radius * 0.62);
@@ -302,6 +349,36 @@ public sealed class WorkGraphCanvas : FrameworkElement
         // A linked member (it only receives requests) is drawn fainter.
         if (!node.Working) context.PushOpacity(0.55);
         var tile = R(avatar); var corner = tile.Width * 0.31;
+        // behavior-spec "Active clones": the same avatar once more behind, up and right, then a canvas outline so two flat tiles stay two.
+        if (node.ActiveCloneCount >= 1)
+        {
+            var back = Rect.Offset(tile, 0.14 * tile.Width, -0.14 * tile.Width);
+            context.PushOpacity(0.7); DrawTile(back); context.Pop();
+            context.DrawRoundedRectangle(WorkGraphText.Canvas, new Pen(WorkGraphText.Canvas, 2), Rect.Inflate(tile, 1, 1), corner + 1, corner + 1); // filled: the front tile is see-through
+        }
+        DrawTile(tile);
+        if (!node.Working) context.Pop();
+        if (IsKeyboardFocused && FocusedMember == node.BotId)
+        {
+            var ring = new Rect(tile.X - 6, tile.Y - 6, tile.Width + 12, tile.Height + 12);
+            context.DrawRoundedRectangle(null, new Pen(SystemColors.HighlightBrush, 2), ring, corner + 6, corner + 6);
+        }
+        if (!Model.NameHidden(body, now)) DrawName(context, node, nameFrame);
+        // ×total from three seats on, centered on the front tile's bottom-right corner, over the name.
+        if (node.ActiveCloneCount >= 2)
+        {
+            if (!node.Working) context.PushOpacity(0.55);
+            var text = new FormattedText(CloneCount.Badge(node.ActiveCloneCount), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, WorkGraphText.Letter, 11, Brushes.White, Dpi);
+            var width = Math.Max(text.Width + 10, text.Height + 2); var height = text.Height + 2;
+            var capsule = new Rect(tile.Right - width / 2, tile.Bottom - height / 2, width, height);
+            context.DrawRoundedRectangle(Solid(Tint(BellColors.Accent("violet"))), new Pen(WorkGraphText.Canvas, 1.5), capsule, height / 2, height / 2);
+            context.DrawText(text, new Point(capsule.X + (width - text.Width) / 2, capsule.Y + 1));
+            if (!node.Working) context.Pop();
+        }
+        context.Pop();
+
+        void DrawTile(Rect tile)
+        {
         context.PushClip(new RectangleGeometry(tile, corner, corner));
         context.DrawRoundedRectangle(new LinearGradientBrush(WorkGraphColors.Alpha(accent, 0.73), accent, 45), null, tile, corner, corner);
         if (slot.Image is { } picture)
@@ -317,14 +394,7 @@ public sealed class WorkGraphCanvas : FrameworkElement
         }
         context.Pop();
         context.DrawRoundedRectangle(null, new Pen(Solid(Colors.White, 0.7), 1), new Rect(tile.X + 0.5, tile.Y + 0.5, Math.Max(0, tile.Width - 1), Math.Max(0, tile.Height - 1)), corner, corner);
-        if (!node.Working) context.Pop();
-        if (IsKeyboardFocused && FocusedMember == node.BotId)
-        {
-            var ring = new Rect(tile.X - 6, tile.Y - 6, tile.Width + 12, tile.Height + 12);
-            context.DrawRoundedRectangle(null, new Pen(SystemColors.HighlightBrush, 2), ring, corner + 6, corner + 6);
         }
-        if (!Model.NameHidden(body, now)) DrawName(context, node, nameFrame);
-        context.Pop();
     }
 
     /// <summary>A name with a 3 pt halo in the canvas colour, so a line or chip below it cannot cut through the letters (behavior-spec.md "Clearance").</summary>
@@ -413,7 +483,7 @@ public sealed class WorkGraphCanvas : FrameworkElement
     private GraphPoint At(MouseEventArgs e) { var p = e.GetPosition(this); return new(p.X, p.Y); }
 
     protected override void OnMouseMove(MouseEventArgs e) { base.OnMouseMove(e); MoveTo(At(e)); }
-    protected override void OnMouseLeave(MouseEventArgs e) { base.OnMouseLeave(e); hover = null; }
+    protected override void OnMouseLeave(MouseEventArgs e) { base.OnMouseLeave(e); hover = null; Wake(); }
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e) { base.OnMouseLeftButtonDown(e); Focus(); PressAt(At(e)); CaptureMouse(); }
 
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
@@ -429,6 +499,7 @@ public sealed class WorkGraphCanvas : FrameworkElement
     internal void MoveTo(GraphPoint point)
     {
         hover = point;
+        Wake();
         if (press is { } held) { var current = press; Model.UpdatePress(ref current, held.Start, point, Model.Clock()); press = current; }
     }
 
@@ -453,7 +524,7 @@ public sealed class WorkGraphCanvas : FrameworkElement
     {
         base.OnMouseWheel(e);
         // One notch moves three 16 pt lines; a wheel up moves the text down.
-        if (Model.ScrollPeek(-e.Delta / 120.0 * 3 * ChipLineHeight, At(e))) e.Handled = true;
+        if (Model.ScrollPeek(-e.Delta / 120.0 * 3 * ChipLineHeight, At(e))) { e.Handled = true; Wake(); }
     }
 
     // MARK: Keyboard (behavior-spec.md: activating a member with Enter/Space on Windows does the same as a tap)
@@ -465,7 +536,10 @@ public sealed class WorkGraphCanvas : FrameworkElement
     {
         base.OnGotKeyboardFocus(e);
         if (FocusedMember is null || !Members().Contains(FocusedMember)) FocusedMember = Members().FirstOrDefault();
+        Wake();
     }
+
+    protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e) { base.OnLostKeyboardFocus(e); Wake(); }
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
@@ -478,6 +552,7 @@ public sealed class WorkGraphCanvas : FrameworkElement
     {
         var members = Members();
         if (members.Count == 0) return false;
+        Wake();
         var index = FocusedMember is { } current ? members.IndexOf(current) : -1;
         switch (key)
         {
@@ -492,7 +567,7 @@ public sealed class WorkGraphCanvas : FrameworkElement
 
     private List<string> Members() => Items().Where(item => item.IsMember).Select(item => item.Id).ToList();
 
-    internal void FocusMember(string id) { FocusedMember = id; Focus(); }
+    internal void FocusMember(string id) { FocusedMember = id; Focus(); Wake(); }
 
     // MARK: Accessibility
 
@@ -511,7 +586,8 @@ public sealed class WorkGraphCanvas : FrameworkElement
         {
             if (!Model.Bodies.TryGetValue(item.Id, out var body)) return null;
             var minutes = Math.Max(0, (int)((Model.Clock() - body.ActiveSince) / 60));
-            return body.Node.Working ? AppStrings.WorkGraphView_Describe_1(body.Node.Name, minutes) : AppStrings.WorkGraphView_Describe_2(body.Node.Name);
+            var said = body.Node.Working ? AppStrings.WorkGraphView_Describe_1(body.Node.Name, minutes) : AppStrings.WorkGraphView_Describe_2(body.Node.Name);
+            return CloneCount.Badge(body.Node.ActiveCloneCount) is { } total ? $"{said}、{total}" : said;
         }
         if (!Model.Lines.TryGetValue(item.Id, out var line)) return null;
         string Name(string id) => Model.Bodies.TryGetValue(id, out var body) ? body.Node.Name : id;

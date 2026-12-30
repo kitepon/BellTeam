@@ -270,8 +270,7 @@
   <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>입력값 전송</value></data>
   <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>공식 사이트 URL을 확인할 수 없습니다. 상태를 갱신하세요.</value></data>
   <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>작업 대상을 확인할 수 없습니다. 상태를 갱신하세요.</value></data>
-  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>인증 코드</value></data>
-  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>전송 중…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>인증 중…</value></data>
   <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>인증 코드 전송</value></data>
   <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>공식 사이트 열기</value></data>
   <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>공식 사이트를 열지 못했습니다. {0}</value></data>
@@ -356,6 +355,8 @@
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>결재</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0}({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>결재 열기</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>상세 정보와 메모를 삭제했습니다</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>상세 정보와 메모를 보관소로 옮겼습니다</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>트리</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>지난 기록 {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>도구</value></data>
@@ -542,16 +543,13 @@
   <data name="MessageCard_replyButton_1" xml:space="preserve"><value>답장</value></data>
   <data name="MessageCard_replyButton_2" xml:space="preserve"><value>이 메시지에 답장</value></data>
   <data name="OnboardingView_Accept_1" xml:space="preserve"><value>인증 상태를 읽지 못했습니다.</value></data>
-  <data name="OnboardingView_Description_1" xml:space="preserve"><value>인증이 완료됐습니다. 확인 후 안내 Bot과 대화를 시작하세요.</value></data>
   <data name="OnboardingView_Description_2" xml:space="preserve"><value>인증에 필요한 절차를 확인하세요.</value></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>인증에 실패했습니다. 표시된 이유를 확인하세요.</value></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>공식 인증 완료 대기 중입니다.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>BellTeam 시작</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>먼저 사용할 AI를 골라 공식 사이트에서 인증하세요. 이후 안내 Bot과 대화하며 설정할 수 있습니다.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>처음 사용할 AI 하나를 선택하고 공식 사이트에서 로그인하세요. 다른 AI도 나중에 설정에서 언제든 추가할 수 있습니다.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>공식 인증</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>인증 확인 후 시작</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>인증 상태 갱신</value></data>
-  <data name="OnboardingView_Render_6" xml:space="preserve"><value>AI 변경</value></data>
   <data name="OnboardingView_Render_7" xml:space="preserve"><value>접속처 변경</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>인증 화면이 갱신됐습니다. 상태를 확인한 뒤 진행하세요.</value></data>
   <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>공식 인증을 완료한 뒤 다시 확인하세요.</value></data>
@@ -848,8 +846,8 @@
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>브라우저를 열지 못했습니다. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>내장 자료 {0}을(를) 찾을 수 없습니다.</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>product.json에 {0} 항목이 없습니다.</value></data>
-  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>AI에 설정 맡기기</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>PC를 조작할 수 있는 AI에 GitHub URL과 요청문을 전달합니다.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>AI에 설정 맡기기(추천)</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>PC를 조작할 수 있는 AI(Claude Code, Codex, Cursor 등)에 전달해 실행한 후 표시된 URL을 이전 화면에 입력하세요.</value></data>
   <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>URL과 요청문 복사</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>브라우저에서 GitHub 열기</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>PC용 안내와 배포 파일 열기</value></data>
@@ -857,9 +855,9 @@
   <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>계속</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>내 PC나 서버에서 BellTeam을 실행하고 이 앱으로 연결합니다.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>처음 사용</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker 준비부터 앱 연결까지</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>AI에 맡기거나 PC에서 3단계로 준비하세요</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>서버가 준비된 경우</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>같은 기기라면 ‘http://localhost:18891’을, 같은 네트워크의 다른 기기라면 해당 BellTeam의 URL을 입력하세요. 외부 연결에는 HTTPS를 사용합니다.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>실행 시 표시된 URL(같은 PC는 http://localhost:18891, 스마트폰이나 다른 PC는 http://192.168.x.x:18891 등)을 입력하세요. 외부 연결에는 HTTPS를 사용하세요.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam 연결 URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam에 연결할 수 없습니다</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>서버가 실행 중이고 이 기기가 같은 네트워크에 연결되어 있는지 확인한 뒤 다시 시도하세요.</value></data>
@@ -1125,7 +1123,7 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>일정 ‘{0}’을 삭제합니다. 실행 결과는 남지만 이 일정은 복원할 수 없습니다.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>이용약관</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>운영: kitepon.dev　문의: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>구독 없이 계속하기(무료: 초기 설정 중 안내 도우미와의 대화·열람·내보내기)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>무료로 서버 연결 및 초기 설정 시작</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>이용약관</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>개인정보 처리방침</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>지원</value></data>
@@ -1195,4 +1193,83 @@
   <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>이 MCP는 변경할 수 없습니다.</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>이 MCP를 찾을 수 없습니다(이미 삭제됨).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>입력을 처리하지 못했습니다: {0}</value></data>
+  <data name="AuthGuide_LeadPasteCode" xml:space="preserve"><value>공식 사이트에서 로그인한 후 표시된 인증 코드를 붙여넣으세요.</value></data>
+  <data name="AuthGuide_LeadDeviceCode" xml:space="preserve"><value>아래 확인 코드를 복사한 후 공식 사이트를 열고 코드를 입력해 로그인하세요.</value></data>
+  <data name="AuthGuide_LeadOpenUrl" xml:space="preserve"><value>공식 사이트를 열어 로그인을 완료하세요. 완료되면 자동으로 전환됩니다.</value></data>
+  <data name="AuthGuide_LeadSelect" xml:space="preserve"><value>공식 로그인 방법을 선택하세요.</value></data>
+  <data name="AuthGuide_Step1Open" xml:space="preserve"><value>1. 공식 사이트를 열어 로그인</value></data>
+  <data name="AuthGuide_Step1Caption" xml:space="preserve"><value>로그인 후 인증 코드가 표시되면 복사하세요.</value></data>
+  <data name="AuthGuide_CopyUrl" xml:space="preserve"><value>URL 복사</value></data>
+  <data name="AuthGuide_Step1Code" xml:space="preserve"><value>1. 확인 코드 복사</value></data>
+  <data name="AuthGuide_Step2Code" xml:space="preserve"><value>2. 공식 사이트를 열어 코드 입력</value></data>
+  <data name="AuthGuide_WaitingDevice" xml:space="preserve"><value>로그인 완료 대기 중…</value></data>
+  <data name="AuthGuide_Step2Paste" xml:space="preserve"><value>2. 표시된 인증 코드 붙여넣기</value></data>
+  <data name="AuthGuide_CodePrompt" xml:space="preserve"><value>인증 코드 붙여넣기</value></data>
+  <data name="AuthGuide_Paste" xml:space="preserve"><value>붙여넣기</value></data>
+  <data name="AuthGuide_WaitingBrowser" xml:space="preserve"><value>브라우저에서 로그인 완료 대기 중…(완료되면 자동으로 전환됩니다)</value></data>
+  <data name="AuthGuide_TerminalDisclosure" xml:space="preserve"><value>터미널 화면 및 키 조작 보기(진행이 안 될 때)</value></data>
+  <data name="AuthGuide_TerminalStarting" xml:space="preserve"><value>CLI 실행 중…</value></data>
+  <data name="Onboarding_PhaseTitle" xml:space="preserve"><value>{0} 공식 로그인</value></data>
+  <data name="Onboarding_SwitchAi" xml:space="preserve"><value>다른 AI로 변경</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>로그인이 완료되었습니다</value></data>
+  <data name="Onboarding_DoneBody" xml:space="preserve"><value>안내 도우미와 대화를 시작해 첫 AI 팀을 만들 수 있습니다.</value></data>
+  <data name="Onboarding_StartGuide" xml:space="preserve"><value>안내 도우미와 대화 시작</value></data>
+  <data name="Onboarding_CueClaude" xml:space="preserve"><value>Claude Code(Claude Pro / Max 또는 Anthropic API)</value></data>
+  <data name="Onboarding_CueCodex" xml:space="preserve"><value>OpenAI Codex(ChatGPT Plus / Pro 또는 OpenAI API)</value></data>
+  <data name="Onboarding_CueGrok" xml:space="preserve"><value>xAI Grok CLI(xAI 계정 또는 API)</value></data>
+  <data name="Onboarding_CueCursor" xml:space="preserve"><value>Cursor CLI(Cursor 계정)</value></data>
+  <data name="Onboarding_CueAntigravity" xml:space="preserve"><value>Google Antigravity(AI 전용 Google 계정 권장)</value></data>
+  <data name="Onboarding_AntigravityTitle" xml:space="preserve"><value>Antigravity용 Google 계정을 확인하세요</value></data>
+  <data name="Onboarding_AntigravityBody" xml:space="preserve"><value>평소 사용하는 Google 계정과 별도로 Antigravity 전용 Google 계정으로 로그인하는 것을 권장합니다. 이대로 진행할까요?</value></data>
+  <data name="Onboarding_PreparingInstall" xml:space="preserve"><value>공식 도구 준비 중…(처음에는 약 20~30초 걸립니다)</value></data>
+  <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>공식 로그인 화면 준비 중…</value></data>
+  <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>BellTeam 서버는 Mac, Windows PC, Linux에서 실행합니다(스마트폰만으로는 실행할 수 없습니다). 이미 실행 중이면 이전 화면에서 URL을 입력하세요.</value></data>
+  <data name="FirstScreen_FreeScope" xml:space="preserve"><value>서버 설치 안내, 안내 도우미와의 초기 설정, 열람, 내보내기는 무료입니다</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>삭제(기본값)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>보관 기간</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>대화 기록</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>작업 폴더</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI 실행 기록</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>다운로드한 라이브러리와 생성물</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>완료된 작업</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0}일</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>무기한</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>보관 기간이 지난 데이터는 삭제합니다. 되돌릴 수 없습니다.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>보관 기간이 지난 데이터는 저장 위치에 복사하고 확인한 후 이 서버에서 삭제합니다. 다운로드한 라이브러리와 생성물은 복사하지 않고 삭제합니다. 저장 위치에 접근할 수 있는 사람은 내용을 읽을 수 있습니다. 저장 위치의 복사본이 유일한 백업이 될 수 있습니다. 인증 감사 기록(호출자, 항목 이름, 폴더, API 경로. 비밀 값은 포함되지 않음)도 저장 위치에 복사합니다.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>오래된 대화 기록은 화면에 표시되지 않습니다.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>사용하지 않는 작업 폴더는 저장 위치로 옮깁니다. 필요할 때 Bot이 다시 가져옵니다.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>보관 기간이 지난 완료 작업은 상세 정보와 메모를 제거합니다. 제목과 날짜는 남습니다. 작업표의 Git 기록에 있는 사본도 남습니다.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>아무것도 삭제하지 않았습니다. 이유: {0}. 단, 인증 감사 기록은 90일 후 삭제됩니다.</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>저장</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>NAS 설정</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>서버</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>공유 이름</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>폴더</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>사용자 이름</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>비밀번호</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>연결 확인</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>사용 가능</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Google Drive 설정</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>로그인</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>로그인 화면에서 이 코드를 입력하세요: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>로그인 화면 열기</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>마지막 실행: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>삭제 {0}건 · 이동 {1}건 · 실패 {2}건</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>이 서버에서는 오래된 데이터 관리 설정을 사용할 수 없습니다.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>불러오는 중…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>설정을 불러오지 못했습니다: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>저장 위치가 설정되지 않았습니다</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>저장 위치에 연결할 수 없습니다</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>저장 위치에 로그인하지 못했습니다</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>공유 폴더를 찾을 수 없습니다</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>처음 설정한 저장 위치와 다릅니다</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>로그인 완료를 기다리는 중입니다</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>로그인이 거부되었습니다</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>로그인 기한이 만료되었습니다</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>저장 위치에 여유 공간이 없습니다</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>저장 위치에 쓸 수 없습니다</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>복사본이 원본과 일치하지 않습니다</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>보관 기간 설정을 읽을 수 없습니다</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>저장 위치에서 오류가 발생했습니다</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>방식을 선택하고 저장할 때까지 아무것도 삭제하지 않습니다.</value></data>
 </root>

@@ -270,8 +270,7 @@ Kunne heller ikke afslutte notifikationerne korrekt. {0}</value></data>
   <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Send oplysninger</value></data>
   <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>Kan ikke bekræfte det officielle websteds URL. Opdater status.</value></data>
   <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>Kan ikke afgøre, hvad handlingen gælder. Opdater status.</value></data>
-  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Loginkode</value></data>
-  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Sender…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Godkender…</value></data>
   <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Send loginkode</value></data>
   <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Åbn officielt websted</value></data>
   <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Kunne ikke åbne det officielle websted. {0}</value></data>
@@ -356,6 +355,8 @@ Kunne heller ikke afslutte notifikationerne korrekt. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Afgørelse</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Åbn afgørelse</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Detaljer og noter er slettet</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Detaljer og noter er flyttet til arkivet</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Træ</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Historik {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Værktøj</value></data>
@@ -542,16 +543,13 @@ Kunne heller ikke afslutte notifikationerne korrekt. {0}</value></data>
   <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Svar</value></data>
   <data name="MessageCard_replyButton_2" xml:space="preserve"><value>Svar på beskeden</value></data>
   <data name="OnboardingView_Accept_1" xml:space="preserve"><value>Loginstatus kunne ikke læses.</value></data>
-  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Du er logget ind. Bekræft for at starte samtalen med guiden.</value></data>
   <data name="OnboardingView_Description_2" xml:space="preserve"><value>Se, hvad du skal gøre for at logge ind.</value></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>Login mislykkedes. Se den viste årsag.</value></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>Afventer officielt login.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>Kom i gang med BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Vælg din første AI, og log ind på dens officielle websted. Fortsæt derefter opsætningen i en samtale med guiden.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Vælg den første AI, og log ind på det officielle websted. Du kan altid tilføje flere AI'er i indstillingerne senere.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Officielt login</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Bekræft login og start</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Opdatér loginstatus</value></data>
-  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Skift AI</value></data>
   <data name="OnboardingView_Render_7" xml:space="preserve"><value>Skift server</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Loginskærmen er opdateret. Tjek status, før du fortsætter.</value></data>
   <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Fuldfør det officielle login, og tjek igen.</value></data>
@@ -848,8 +846,8 @@ Jeg vil gerne sætte det op</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Kunne ikke åbne browseren. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Fandt ikke den indbyggede ressource {0}.</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>{0} mangler i product.json.</value></data>
-  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Lad AI klare opsætningen</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Giv GitHub-URL'en og opgaven til en AI, der kan betjene din pc.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Lad AI stå for opsætningen (anbefales)</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Giv vejledningen til en AI, der kan styre din pc (Claude Code, Codex, Cursor m.fl.). Lad den starte serveren, og indtast den viste URL på den forrige skærm.</value></data>
   <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>Kopiér URL og opgave</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Åbn GitHub i browser</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Åbn vejledning og filer på pc</value></data>
@@ -857,9 +855,9 @@ Jeg vil gerne sætte det op</value></data>
   <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>Fortsæt</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Kør BellTeam på din egen pc eller server, og forbind via appen.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Ny bruger</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Fra Docker til appforbindelse</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Lad AI klare det, eller følg 3 trin på din pc</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Har allerede en server</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Angiv http://localhost:18891 på samme maskine eller BellTeam-serverens URL på en anden maskine på samme netværk. Brug HTTPS til eksterne forbindelser.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Indtast den URL, der vises ved start (http://localhost:18891 på samme pc eller f.eks. http://192.168.x.x:18891 på en mobil eller anden pc). Brug HTTPS til eksterne forbindelser.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam-URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Kan ikke nå BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Tjek, at serveren kører, og at enheden er på samme netværk. Prøv igen.</value></data>
@@ -1125,7 +1123,7 @@ Jeg vil gerne sætte det op</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Den planlagte opgave »{0}« slettes. Tidligere resultater bevares. Opgaven kan ikke gendannes.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Brugsvilkår</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Drift: kitepon.dev　Kontakt: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Fortsæt uden abonnement (gratis: chat med guiden under den første opsætning, visning, eksport)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Fortsæt gratis til serverforbindelse og opsætning</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Brugsvilkår</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Privatlivspolitik</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Support</value></data>
@@ -1195,4 +1193,83 @@ Jeg vil gerne sætte det op</value></data>
   <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>Denne MCP kan ikke ændres.</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Denne MCP blev ikke fundet (allerede slettet).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Kunne ikke acceptere input: {0}</value></data>
+  <data name="AuthGuide_LeadPasteCode" xml:space="preserve"><value>Log ind på det officielle websted, og indsæt den viste godkendelseskode.</value></data>
+  <data name="AuthGuide_LeadDeviceCode" xml:space="preserve"><value>Kopiér bekræftelseskoden nedenfor, åbn det officielle websted, og indtast koden for at logge ind.</value></data>
+  <data name="AuthGuide_LeadOpenUrl" xml:space="preserve"><value>Åbn det officielle websted, og fuldfør login. Du kommer automatisk videre.</value></data>
+  <data name="AuthGuide_LeadSelect" xml:space="preserve"><value>Vælg, hvordan du vil logge ind på det officielle websted.</value></data>
+  <data name="AuthGuide_Step1Open" xml:space="preserve"><value>1. Åbn det officielle websted, og log ind</value></data>
+  <data name="AuthGuide_Step1Caption" xml:space="preserve"><value>Kopiér godkendelseskoden, hvis den vises efter login.</value></data>
+  <data name="AuthGuide_CopyUrl" xml:space="preserve"><value>Kopiér URL</value></data>
+  <data name="AuthGuide_Step1Code" xml:space="preserve"><value>1. Kopiér bekræftelseskoden</value></data>
+  <data name="AuthGuide_Step2Code" xml:space="preserve"><value>2. Åbn det officielle websted, og indtast koden</value></data>
+  <data name="AuthGuide_WaitingDevice" xml:space="preserve"><value>Venter på, at login fuldføres…</value></data>
+  <data name="AuthGuide_Step2Paste" xml:space="preserve"><value>2. Indsæt den viste godkendelseskode</value></data>
+  <data name="AuthGuide_CodePrompt" xml:space="preserve"><value>Indsæt godkendelseskoden</value></data>
+  <data name="AuthGuide_Paste" xml:space="preserve"><value>Indsæt</value></data>
+  <data name="AuthGuide_WaitingBrowser" xml:space="preserve"><value>Venter på login i browseren… (du kommer automatisk videre efter login)</value></data>
+  <data name="AuthGuide_TerminalDisclosure" xml:space="preserve"><value>Vis terminal og tastetryk (ved problemer)</value></data>
+  <data name="AuthGuide_TerminalStarting" xml:space="preserve"><value>Starter CLI…</value></data>
+  <data name="Onboarding_PhaseTitle" xml:space="preserve"><value>Officielt login til {0}</value></data>
+  <data name="Onboarding_SwitchAi" xml:space="preserve"><value>Vælg en anden AI</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>Du er logget ind</value></data>
+  <data name="Onboarding_DoneBody" xml:space="preserve"><value>Start en samtale med guiden for at oprette dit første AI-team.</value></data>
+  <data name="Onboarding_StartGuide" xml:space="preserve"><value>Start en samtale med guiden</value></data>
+  <data name="Onboarding_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max eller Anthropic API)</value></data>
+  <data name="Onboarding_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro eller OpenAI API)</value></data>
+  <data name="Onboarding_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI-konto eller API)</value></data>
+  <data name="Onboarding_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor-konto)</value></data>
+  <data name="Onboarding_CueAntigravity" xml:space="preserve"><value>Google Antigravity (en særskilt Google-konto til AI anbefales)</value></data>
+  <data name="Onboarding_AntigravityTitle" xml:space="preserve"><value>Tjek din Google-konto til Antigravity</value></data>
+  <data name="Onboarding_AntigravityBody" xml:space="preserve"><value>Vi anbefaler, at du logger ind med en særskilt Google-konto, som du kun bruger til Antigravity, og holder den adskilt fra din sædvanlige Google-konto. Vil du fortsætte?</value></data>
+  <data name="Onboarding_PreparingInstall" xml:space="preserve"><value>Klargør det officielle værktøj… (tager ca. 20–30 sekunder første gang)</value></data>
+  <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Klargør den officielle loginside…</value></data>
+  <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>BellTeam-serveren kører på Mac, Windows-pc eller Linux (en mobil alene er ikke nok). Hvis serveren allerede kører, skal du indtaste URL'en på den forrige skærm.</value></data>
+  <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Servervejledning, indledende opsætning med guiden, visning og eksport er gratis</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Slet (standard)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Opbevaringsperiode</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Samtalehistorik</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Arbejdsmapper</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI-kørselslogge</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Downloadede biblioteker og genererede filer</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Fuldførte opgaver</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} dage</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Uden tidsgrænse</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Data, der er ældre end perioden, slettes. Det kan ikke fortrydes.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Data, der er ældre end den valgte periode, kopieres til destinationen og slettes fra denne server, når kopien er kontrolleret. Downloadede biblioteker og genererede filer slettes uden at blive kopieret. Alle med adgang til destinationen kan læse indholdet. Kopien på destinationen kan være den eneste, der er tilbage. Revisionslogge for godkendelse (kalder, feltnavn, mappe og API-sti, uden hemmelige værdier) kopieres også til destinationen.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Ældre samtalehistorik vises ikke længere på skærmen.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Ubrugte arbejdsmapper flyttes til destinationen. Botten henter dem tilbage efter behov.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Efter fristens udløb fjernes detaljer og noter fra afsluttede opgaver. Titler og datoer bevares. Kopier i planens Git-historik bevares.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Intet er slettet. Årsag: {0}. Revisionslogge for godkendelse slettes dog efter 90 dage.</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Gem</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>NAS-indstillinger</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Delingsnavn</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Mappe</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Brugernavn</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Adgangskode</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Forbind og test</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Klar til brug</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Indstillinger for Google Drive</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Log ind</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Indtast denne kode på loginskærmen: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Åbn loginskærmen</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Seneste kørsel: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Slettet: {0} · Flyttet: {1} · Mislykket: {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Indstillinger for gamle data er ikke tilgængelige på denne server.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Indlæser…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Kunne ikke indlæse indstillingerne: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Ingen destination er angivet</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>Kan ikke oprette forbindelse til destinationen</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Login på destinationen mislykkedes</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Den delte mappe blev ikke fundet</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>Destinationen er en anden end ved opsætningen</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Venter på, at login fuldføres</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Login blev afvist</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Fristen for login er udløbet</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>Der er ikke mere plads på destinationen</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Kan ikke skrive til destinationen</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>Kopien stemte ikke overens med originalen</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Kan ikke læse indstillingerne for opbevaringsperioden</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Der opstod en fejl på destinationen</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Intet slettes, før du vælger en metode og gemmer.</value></data>
 </root>

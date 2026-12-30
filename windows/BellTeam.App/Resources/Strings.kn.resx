@@ -270,8 +270,7 @@
   <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>ಮಾಹಿತಿ ಕಳುಹಿಸಿ</value></data>
   <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>ಅಧಿಕೃತ ಸೈಟ್‌ನ URL ಪರಿಶೀಲಿಸಲಾಗದು. ಸ್ಥಿತಿ ನವೀಕರಿಸಿ.</value></data>
   <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>ಯಾವುದರ ಮೇಲೆ ಕ್ರಮ ಕೈಗೊಳ್ಳಬೇಕೆಂದು ತಿಳಿಯಲಿಲ್ಲ. ಸ್ಥಿತಿ ನವೀಕರಿಸಿ.</value></data>
-  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>ದೃಢೀಕರಣ ಕೋಡ್</value></data>
-  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>ದೃಢೀಕರಿಸಲಾಗುತ್ತಿದೆ…</value></data>
   <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>ದೃಢೀಕರಣ ಕೋಡ್ ಕಳುಹಿಸಿ</value></data>
   <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>ಅಧಿಕೃತ ಸೈಟ್ ತೆರೆಯಿರಿ</value></data>
   <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>ಅಧಿಕೃತ ಸೈಟ್ ತೆರೆಯಲಾಗಲಿಲ್ಲ. {0}</value></data>
@@ -356,6 +355,8 @@
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>ತೀರ್ಮಾನ</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>ತೀರ್ಮಾನ ತೆರೆಯಿರಿ</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>ವಿವರಗಳು ಮತ್ತು ಟಿಪ್ಪಣಿಗಳನ್ನು ಅಳಿಸಲಾಗಿದೆ</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>ವಿವರಗಳು ಮತ್ತು ಟಿಪ್ಪಣಿಗಳನ್ನು ಸಂಗ್ರಹಸ್ಥಳಕ್ಕೆ ಸರಿಸಲಾಗಿದೆ</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>ವೃಕ್ಷ</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>ಹಿಂದಿನ ದಾಖಲೆಗಳು {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>ಸಾಧನ</value></data>
@@ -542,16 +543,13 @@
   <data name="MessageCard_replyButton_1" xml:space="preserve"><value>ಉತ್ತರಿಸಿ</value></data>
   <data name="MessageCard_replyButton_2" xml:space="preserve"><value>ಈ ಸಂದೇಶಕ್ಕೆ ಉತ್ತರಿಸಿ</value></data>
   <data name="OnboardingView_Accept_1" xml:space="preserve"><value>ದೃಢೀಕರಣದ ಸ್ಥಿತಿ ಓದಲಾಗಲಿಲ್ಲ.</value></data>
-  <data name="OnboardingView_Description_1" xml:space="preserve"><value>ದೃಢೀಕರಣ ಮುಗಿದಿದೆ. ಪರಿಶೀಲಿಸಿ, ಮಾರ್ಗದರ್ಶಿಯೊಂದಿಗೆ ಮಾತು ಆರಂಭಿಸಿ.</value></data>
   <data name="OnboardingView_Description_2" xml:space="preserve"><value>ದೃಢೀಕರಣಕ್ಕೆ ಬೇಕಾದ ಹಂತಗಳನ್ನು ನೋಡಿ.</value></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>ದೃಢೀಕರಣ ವಿಫಲವಾಗಿದೆ. ತೋರಿಸಿದ ಕಾರಣವನ್ನು ನೋಡಿ.</value></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>ಅಧಿಕೃತ ದೃಢೀಕರಣ ಮುಗಿಯಲು ಕಾಯುತ್ತಿದೆ.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>BellTeam ಆರಂಭಿಸಿ</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>ಮೊದಲು ಬಳಸುವ AI ಆರಿಸಿ, ಅಧಿಕೃತ ತಾಣದಲ್ಲಿ ದೃಢೀಕರಿಸಿ. ನಂತರ ಮಾರ್ಗದರ್ಶಿಯೊಂದಿಗೆ ಮಾತನಾಡುತ್ತಾ ಸೆಟಪ್ ಮುಂದುವರಿಸಿ.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>ಮೊದಲು ಬಳಸಲು ಒಂದು AI ಆಯ್ಕೆಮಾಡಿ ಅಧಿಕೃತ ಸೈಟ್‌ನಲ್ಲಿ ಲಾಗಿನ್ ಮಾಡಿ. ಇತರ AIಗಳನ್ನು ನಂತರ ಯಾವಾಗ ಬೇಕಾದರೂ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಸೇರಿಸಬಹುದು.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>ಅಧಿಕೃತ ದೃಢೀಕರಣ</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>ದೃಢೀಕರಣ ಪರಿಶೀಲಿಸಿ ಆರಂಭಿಸಿ</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>ದೃಢೀಕರಣ ಸ್ಥಿತಿ ನವೀಕರಿಸಿ</value></data>
-  <data name="OnboardingView_Render_6" xml:space="preserve"><value>AI ಬದಲಿಸಿ</value></data>
   <data name="OnboardingView_Render_7" xml:space="preserve"><value>ಸಂಪರ್ಕದ ಗುರಿ ಬದಲಿಸಿ</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>ದೃಢೀಕರಣ ಪರದೆ ನವೀಕರಿಸಿದೆ. ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ, ನಂತರ ಮುಂದುವರಿಯಿರಿ.</value></data>
   <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>ಅಧಿಕೃತ ದೃಢೀಕರಣ ಮುಗಿಸಿ, ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ.</value></data>
@@ -848,8 +846,8 @@
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>ಬ್ರೌಸರ್ ತೆರೆಯಲು ಆಗಲಿಲ್ಲ. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>ಅಂತರ್ನಿರ್ಮಿತ ಸಂಪನ್ಮೂಲ {0} ಸಿಗಲಿಲ್ಲ.</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>product.json ನಲ್ಲಿ {0} ಇಲ್ಲ.</value></data>
-  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>ಸೆಟಪ್ ಅನ್ನು AI ಗೆ ವಹಿಸಿ</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>GitHub URL ಮತ್ತು ವಿನಂತಿಯನ್ನು PC ಬಳಸಬಲ್ಲ AI ಗೆ ನೀಡಿ.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>ಸೆಟಪ್ AIಗೆ ಬಿಡಿ (ಶಿಫಾರಸು)</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>PC ನಿಯಂತ್ರಿಸಬಲ್ಲ AIಗೆ (Claude Code, Codex, Cursor ಇತ್ಯಾದಿ) ಇದನ್ನು ನೀಡಿ ಸರ್ವರ್ ಆರಂಭಿಸಿ. ಕಾಣಿಸುವ URL ಅನ್ನು ಹಿಂದಿನ ಪರದೆಯಲ್ಲಿ ನಮೂದಿಸಿ.</value></data>
   <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>URL ಮತ್ತು ವಿನಂತಿ ನಕಲಿಸಿ</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>GitHub ಅನ್ನು ಬ್ರೌಸರ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>PC ಗಾಗಿ ಸೂಚನೆ ಮತ್ತು ಫೈಲ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ</value></data>
@@ -857,9 +855,9 @@
   <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>ಮುಂದುವರಿಸಿ</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>ನಿಮ್ಮ PC ಅಥವಾ ಸರ್ವರ್‌ನಲ್ಲಿ BellTeam ಚಲಾಯಿಸಿ, ಈ ಆ್ಯಪ್‌ನಿಂದ ಸಂಪರ್ಕಿಸಿ.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>ಮೊದಲ ಬಳಕೆ</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker ಸೆಟಪ್‌ನಿಂದ ಆ್ಯಪ್ ಸಂಪರ್ಕದವರೆಗೆ</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>AIಗೆ ಬಿಡಿ ಅಥವಾ PCಯಲ್ಲಿ 3 ಹಂತಗಳಲ್ಲಿ ಸಿದ್ಧಪಡಿಸಿ</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>ಸರ್ವರ್ ಸಿದ್ಧವಾಗಿದೆ</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>ಅದೇ ಯಂತ್ರದಲ್ಲಿದ್ದರೆ http://localhost:18891 ನಮೂದಿಸಿ. ಅದೇ ನೆಟ್‌ವರ್ಕ್‌ನ ಬೇರೆ ಯಂತ್ರದಲ್ಲಿದ್ದರೆ ಅದರ BellTeam URL ನಮೂದಿಸಿ. ಬಾಹ್ಯ ಸಂಪರ್ಕಕ್ಕೆ HTTPS ಬಳಸಿ.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>ಆರಂಭಿಸಿದಾಗ ಕಾಣಿಸಿದ URL ನಮೂದಿಸಿ (ಅದೇ PCಯಲ್ಲಿ http://localhost:18891, ಫೋನ್ ಅಥವಾ ಬೇರೆ PCಯಲ್ಲಿ http://192.168.x.x:18891 ಇತ್ಯಾದಿ). ಬಾಹ್ಯ ಸಂಪರ್ಕಕ್ಕೆ HTTPS ಬಳಸಿ.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam ಸಂಪರ್ಕ URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam ಗೆ ಸಂಪರ್ಕವಾಗಲಿಲ್ಲ</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>ಸರ್ವರ್ ಚಾಲನೆಯಲ್ಲಿದೆಯೇ ಮತ್ತು ಈ ಸಾಧನ ಅದೇ ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿದೆಯೇ ಎಂದು ನೋಡಿ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
@@ -1125,7 +1123,7 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>«{0}» ವೇಳಾಪಟ್ಟಿಯನ್ನು ಅಳಿಸಲಾಗುತ್ತದೆ. ಈಗಾಗಲೇ ನಡೆಸಿದ ಕಾರ್ಯಗಳ ಫಲಿತಾಂಶಗಳು ಉಳಿಯುತ್ತವೆ. ಅಳಿಸಿದ ವೇಳಾಪಟ್ಟಿಯನ್ನು ಮರಳಿ ಪಡೆಯಲಾಗದು.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>ಬಳಕೆಯ ನಿಯಮಗಳು</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>ನಿರ್ವಹಣೆ: kitepon.dev　ಸಂಪರ್ಕ: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>ಚಂದಾದಾರಿಕೆ ಇಲ್ಲದೆ ಮುಂದುವರಿಸಿ (ಉಚಿತ: ಆರಂಭಿಕ ಸೆಟಪ್ ವೇಳೆ ಮಾರ್ಗದರ್ಶಿಯೊಂದಿಗೆ ಚಾಟ್, ವೀಕ್ಷಣೆ, ರಫ್ತು)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>ಉಚಿತವಾಗಿ ಸರ್ವರ್ ಸಂಪರ್ಕ ಮತ್ತು ಆರಂಭಿಕ ಸೆಟಪ್‌ಗೆ ಮುಂದುವರಿಯಿರಿ</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>ಬಳಕೆಯ ನಿಯಮಗಳು</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>ಗೌಪ್ಯತಾ ನೀತಿ</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>ಬೆಂಬಲ</value></data>
@@ -1195,4 +1193,83 @@
   <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>ಈ MCP ಅನ್ನು ಬದಲಿಸಲಾಗದು.</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>ಈ MCP ಕಂಡುಬಂದಿಲ್ಲ (ಈಗಾಗಲೇ ಅಳಿಸಲಾಗಿದೆ).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>ಇನ್‌ಪುಟ್ ಸ್ವೀಕರಿಸಲಾಗಲಿಲ್ಲ: {0}</value></data>
+  <data name="AuthGuide_LeadPasteCode" xml:space="preserve"><value>ಅಧಿಕೃತ ಸೈಟ್‌ನಲ್ಲಿ ಲಾಗಿನ್ ಮಾಡಿ, ಕಾಣಿಸುವ ದೃಢೀಕರಣ ಕೋಡ್ ಅಂಟಿಸಿ.</value></data>
+  <data name="AuthGuide_LeadDeviceCode" xml:space="preserve"><value>ಕೆಳಗಿನ ಪರಿಶೀಲನಾ ಕೋಡ್ ನಕಲಿಸಿ, ಅಧಿಕೃತ ಸೈಟ್ ತೆರೆಯಿರಿ ಮತ್ತು ಕೋಡ್ ನಮೂದಿಸಿ ಲಾಗಿನ್ ಮಾಡಿ.</value></data>
+  <data name="AuthGuide_LeadOpenUrl" xml:space="preserve"><value>ಅಧಿಕೃತ ಸೈಟ್ ತೆರೆದು ಲಾಗಿನ್ ಪೂರ್ಣಗೊಳಿಸಿ. ನಂತರ ಪರದೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಬದಲಾಗುತ್ತದೆ.</value></data>
+  <data name="AuthGuide_LeadSelect" xml:space="preserve"><value>ಅಧಿಕೃತ ಲಾಗಿನ್ ವಿಧಾನವನ್ನು ಆಯ್ಕೆಮಾಡಿ.</value></data>
+  <data name="AuthGuide_Step1Open" xml:space="preserve"><value>1. ಅಧಿಕೃತ ಸೈಟ್ ತೆರೆದು ಲಾಗಿನ್ ಮಾಡಿ</value></data>
+  <data name="AuthGuide_Step1Caption" xml:space="preserve"><value>ಲಾಗಿನ್ ಆದ ಬಳಿಕ ದೃಢೀಕರಣ ಕೋಡ್ ಕಾಣಿಸಿದರೆ ನಕಲಿಸಿ.</value></data>
+  <data name="AuthGuide_CopyUrl" xml:space="preserve"><value>URL ನಕಲಿಸಿ</value></data>
+  <data name="AuthGuide_Step1Code" xml:space="preserve"><value>1. ಪರಿಶೀಲನಾ ಕೋಡ್ ನಕಲಿಸಿ</value></data>
+  <data name="AuthGuide_Step2Code" xml:space="preserve"><value>2. ಅಧಿಕೃತ ಸೈಟ್ ತೆರೆದು ಕೋಡ್ ನಮೂದಿಸಿ</value></data>
+  <data name="AuthGuide_WaitingDevice" xml:space="preserve"><value>ಲಾಗಿನ್ ಪೂರ್ಣಗೊಳ್ಳಲು ಕಾಯಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="AuthGuide_Step2Paste" xml:space="preserve"><value>2. ಕಾಣಿಸಿದ ದೃಢೀಕರಣ ಕೋಡ್ ಅಂಟಿಸಿ</value></data>
+  <data name="AuthGuide_CodePrompt" xml:space="preserve"><value>ದೃಢೀಕರಣ ಕೋಡ್ ಅಂಟಿಸಿ</value></data>
+  <data name="AuthGuide_Paste" xml:space="preserve"><value>ಅಂಟಿಸಿ</value></data>
+  <data name="AuthGuide_WaitingBrowser" xml:space="preserve"><value>ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಲಾಗಿನ್ ಪೂರ್ಣಗೊಳ್ಳಲು ಕಾಯಲಾಗುತ್ತಿದೆ… (ನಂತರ ಪರದೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಬದಲಾಗುತ್ತದೆ)</value></data>
+  <data name="AuthGuide_TerminalDisclosure" xml:space="preserve"><value>ಟರ್ಮಿನಲ್ ಪರದೆ ಮತ್ತು ಕೀ操作ಗಳನ್ನು ತೋರಿಸಿ (ತೊಂದರೆಯಾದರೆ)</value></data>
+  <data name="AuthGuide_TerminalStarting" xml:space="preserve"><value>CLI ಆರಂಭಿಸಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="Onboarding_PhaseTitle" xml:space="preserve"><value>{0} ಅಧಿಕೃತ ಲಾಗಿನ್</value></data>
+  <data name="Onboarding_SwitchAi" xml:space="preserve"><value>ಬೇರೆ AIಗೆ ಬದಲಿಸಿ</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>ಲಾಗಿನ್ ಪೂರ್ಣಗೊಂಡಿದೆ</value></data>
+  <data name="Onboarding_DoneBody" xml:space="preserve"><value>ಮಾರ್ಗದರ್ಶಿಯೊಂದಿಗೆ ಮಾತು ಆರಂಭಿಸಿ ನಿಮ್ಮ ಮೊದಲ AI ತಂಡವನ್ನು ರಚಿಸಬಹುದು.</value></data>
+  <data name="Onboarding_StartGuide" xml:space="preserve"><value>ಮಾರ್ಗದರ್ಶಿಯೊಂದಿಗೆ ಮಾತು ಆರಂಭಿಸಿ</value></data>
+  <data name="Onboarding_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max ಅಥವಾ Anthropic API)</value></data>
+  <data name="Onboarding_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro ಅಥವಾ OpenAI API)</value></data>
+  <data name="Onboarding_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI ಖಾತೆ ಅಥವಾ API)</value></data>
+  <data name="Onboarding_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor ಖಾತೆ)</value></data>
+  <data name="Onboarding_CueAntigravity" xml:space="preserve"><value>Google Antigravity (AIಗೆ ಪ್ರತ್ಯೇಕ Google ಖಾತೆ ಶಿಫಾರಸು ಮಾಡಲಾಗಿದೆ)</value></data>
+  <data name="Onboarding_AntigravityTitle" xml:space="preserve"><value>Antigravityಗಾಗಿ Google ಖಾತೆಯನ್ನು ಪರಿಶೀಲಿಸಿ</value></data>
+  <data name="Onboarding_AntigravityBody" xml:space="preserve"><value>ನೀವು ಸಾಮಾನ್ಯವಾಗಿ ಬಳಸುವ Google ಖಾತೆಯಿಂದ ಪ್ರತ್ಯೇಕವಾಗಿ, Antigravityಗೆ ಮೀಸಲಾದ Google ಖಾತೆಯೊಂದಿಗೆ ಲಾಗಿನ್ ಮಾಡಲು ಶಿಫಾರಸು ಮಾಡುತ್ತೇವೆ. ಹೀಗೆಯೇ ಮುಂದುವರಿಯುವುದೇ?</value></data>
+  <data name="Onboarding_PreparingInstall" xml:space="preserve"><value>ಅಧಿಕೃತ ಪರಿಕರವನ್ನು ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ… (ಮೊದಲ ಬಾರಿ ಸುಮಾರು 20–30 ಸೆಕೆಂಡುಗಳು ಬೇಕಾಗುತ್ತವೆ)</value></data>
+  <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>ಅಧಿಕೃತ ಲಾಗಿನ್ ಪರದೆಯನ್ನು ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>BellTeam ಸರ್ವರ್ Mac, Windows PC ಅಥವಾ Linuxನಲ್ಲಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ (ಫೋನ್‌ನಲ್ಲಿ ಮಾತ್ರ ಸಾಧ್ಯವಿಲ್ಲ). ಈಗಾಗಲೇ ಚಾಲನೆಯಲ್ಲಿದ್ದರೆ ಹಿಂದಿನ ಪರದೆಯಲ್ಲಿ URL ನಮೂದಿಸಿ.</value></data>
+  <data name="FirstScreen_FreeScope" xml:space="preserve"><value>ಸರ್ವರ್ ಸ್ಥಾಪನಾ ಮಾರ್ಗದರ್ಶಿ, ಮಾರ್ಗದರ್ಶಿಯೊಂದಿಗೆ ಆರಂಭಿಕ ಸೆಟಪ್, ವೀಕ್ಷಣೆ ಮತ್ತು ರಫ್ತು ಉಚಿತ.</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>ಅಳಿಸಿ (ಡೀಫಾಲ್ಟ್)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>ಉಳಿಸುವ ಅವಧಿ</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>ಸಂಭಾಷಣೆ ಇತಿಹಾಸ</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>ಕೆಲಸದ ಫೋಲ್ಡರ್‌ಗಳು</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI ಕಾರ್ಯಾಚರಣೆ ದಾಖಲೆಗಳು</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಲೈಬ್ರರಿಗಳು ಮತ್ತು ರಚಿಸಿದ ಫೈಲ್‌ಗಳು</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>ಪೂರ್ಣಗೊಂಡ ಕಾರ್ಯಗಳು</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} ದಿನ</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>ಅವಧಿ ಮಿತಿ ಇಲ್ಲ</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>ನಿಗದಿತ ಅವಧಿಗಿಂತ ಹಳೆಯ ಡೇಟಾವನ್ನು ಅಳಿಸಲಾಗುತ್ತದೆ. ಇದನ್ನು ರದ್ದುಗೊಳಿಸಲಾಗದು.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>ನಿಗದಿತ ಅವಧಿಗಿಂತ ಹಳೆಯ ಡೇಟಾವನ್ನು ಗಮ್ಯಸ್ಥಾನಕ್ಕೆ ನಕಲಿಸಿ, ಪರಿಶೀಲಿಸಿದ ಬಳಿಕ ಈ ಸರ್ವರ್‌ನಿಂದ ಅಳಿಸಲಾಗುತ್ತದೆ. ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಲೈಬ್ರರಿಗಳು ಮತ್ತು ರಚಿಸಿದ ಫೈಲ್‌ಗಳನ್ನು ನಕಲಿಸದೆ ಅಳಿಸಲಾಗುತ್ತದೆ. ಗಮ್ಯಸ್ಥಾನವನ್ನು ತೆರೆಯಬಲ್ಲವರು ಅದರಲ್ಲಿರುವುದನ್ನು ಓದಬಹುದು. ಗಮ್ಯಸ್ಥಾನದಲ್ಲಿನ ನಕಲು ಮಾತ್ರ ಉಳಿಯಬಹುದು. ದೃಢೀಕರಣದ ಆಡಿಟ್ ದಾಖಲೆಗಳನ್ನೂ (ಕರೆ ಮಾಡಿದವರು, ಐಟಂ ಹೆಸರು, ಫೋಲ್ಡರ್, API ಪಥ. ರಹಸ್ಯ ಮೌಲ್ಯಗಳು ಸೇರಿಲ್ಲ) ಗಮ್ಯಸ್ಥಾನಕ್ಕೆ ನಕಲಿಸಲಾಗುತ್ತದೆ.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>ಹಳೆಯ ಸಂಭಾಷಣೆ ಇತಿಹಾಸ ಇನ್ನು ಪರದೆಯಲ್ಲಿ ಕಾಣಿಸುವುದಿಲ್ಲ.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>ಬಳಕೆಯಲ್ಲಿಲ್ಲದ ಕೆಲಸದ ಫೋಲ್ಡರ್‌ಗಳನ್ನು ಸಂಗ್ರಹ ಸ್ಥಳಕ್ಕೆ ಸರಿಸಲಾಗುತ್ತದೆ. ಅಗತ್ಯವಿದ್ದಾಗ Bot ಅವನ್ನು ಮರಳಿ ತರುತ್ತದೆ.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>ನಿಗದಿತ ಅವಧಿ ಕಳೆದ ಪೂರ್ಣಗೊಂಡ ಕಾರ್ಯಗಳ ವಿವರಗಳು ಮತ್ತು ಟಿಪ್ಪಣಿಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ. ಶೀರ್ಷಿಕೆ ಮತ್ತು ದಿನಾಂಕ ಉಳಿಯುತ್ತವೆ. ಕಾರ್ಯಪಟ್ಟಿಯ Git ಇತಿಹಾಸದಲ್ಲಿರುವ ಪ್ರತಿಗಳೂ ಉಳಿಯುತ್ತವೆ.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>ಏನನ್ನೂ ಅಳಿಸಿಲ್ಲ. ಕಾರಣ: {0}. ಆದರೆ ದೃಢೀಕರಣದ ಆಡಿಟ್ ದಾಖಲೆಗಳನ್ನು 90 ದಿನಗಳ ಬಳಿಕ ಅಳಿಸಲಾಗುತ್ತದೆ.</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>ಉಳಿಸಿ</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>NAS ಸೆಟ್ಟಿಂಗ್‌ಗಳು</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>ಸರ್ವರ್</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>ಹಂಚಿಕೆಯ ಹೆಸರು</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>ಫೋಲ್ಡರ್</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>ಬಳಕೆದಾರರ ಹೆಸರು</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>ಪಾಸ್‌ವರ್ಡ್</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>ಸಂಪರ್ಕಿಸಿ ಪರಿಶೀಲಿಸಿ</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>ಬಳಕೆಗೆ ಸಿದ್ಧ</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Google Drive ಸೆಟ್ಟಿಂಗ್‌ಗಳು</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>ಸೈನ್ ಇನ್</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ಪರದೆಯಲ್ಲಿ ಈ ಕೋಡ್ ನಮೂದಿಸಿ: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ಪರದೆ ತೆರೆಯಿರಿ</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>ಕೊನೆಯ ಕಾರ್ಯಾಚರಣೆ: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>ಅಳಿಸಿದ್ದು {0} · ಸರಿಸಿದ್ದು {1} · ವಿಫಲ {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>ಈ ಸರ್ವರ್‌ನಲ್ಲಿ ಹಳೆಯ ಡೇಟಾದ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಲಭ್ಯವಿಲ್ಲ.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>ಲೋಡ್ ಆಗುತ್ತಿದೆ…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>ಸಂಗ್ರಹ ಸ್ಥಳವನ್ನು ಹೊಂದಿಸಿಲ್ಲ</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>ಸಂಗ್ರಹ ಸ್ಥಳಕ್ಕೆ ಸಂಪರ್ಕಿಸಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>ಸಂಗ್ರಹ ಸ್ಥಳಕ್ಕೆ ಸೈನ್ ಇನ್ ವಿಫಲವಾಗಿದೆ</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>ಹಂಚಿದ ಫೋಲ್ಡರ್ ಕಂಡುಬಂದಿಲ್ಲ</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>ಈ ಸಂಗ್ರಹ ಸ್ಥಳವು ಮೊದಲು ಹೊಂದಿಸಿದ್ದಕ್ಕಿಂತ ಭಿನ್ನವಾಗಿದೆ</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ಪೂರ್ಣಗೊಳ್ಳಲು ಕಾಯಲಾಗುತ್ತಿದೆ</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ನಿರಾಕರಿಸಲಾಗಿದೆ</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ಅವಧಿ ಮುಗಿದಿದೆ</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>ಸಂಗ್ರಹ ಸ್ಥಳದಲ್ಲಿ ಖಾಲಿ ಜಾಗವಿಲ್ಲ</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>ಸಂಗ್ರಹ ಸ್ಥಳಕ್ಕೆ ಬರೆಯಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>ಪರಿಶೀಲಿಸಿದಾಗ ಪ್ರತಿ ಮೂಲಕ್ಕೆ ಹೊಂದಿಕೆಯಾಗಲಿಲ್ಲ</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>ಉಳಿಸುವ ಅವಧಿಯ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>ಸಂಗ್ರಹ ಸ್ಥಳದಲ್ಲಿ ದೋಷ ಸಂಭವಿಸಿದೆ</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>ವಿಧಾನವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ ಉಳಿಸುವವರೆಗೆ ಏನನ್ನೂ ಅಳಿಸಲಾಗುವುದಿಲ್ಲ.</value></data>
 </root>

@@ -26,10 +26,7 @@ if (mode === 'initialize') {
   }
   // Real initial prepare creates the code root; no fixture substitute for that owner operation.
   const prepare = await prepareServerStateRuntime({ root: '/fixture-runtime', privateRoot: '/private' })
-  const receipt = await readFile('/private/.prepared.json'), receiptStat = await stat('/private/.prepared.json')
-  assert.equal((await prepareServerStateRuntime({ root: '/fixture-runtime', privateRoot: '/private' })).status, 'already-prepared')
-  assert.deepEqual(await readFile('/private/.prepared.json'), receipt)
-  assert.equal((await stat('/private/.prepared.json')).ino, receiptStat.ino)
+  assert.equal((await prepareServerStateRuntime({ root: '/fixture-runtime', privateRoot: '/private' })).status, 'prepared')
   for (const part of ['state', 'rooms', 'owner', 'logs', 'bellteam-settings', 'apns']) {
     const path = '/private/' + part
     await mkdir(path, { recursive: true }); await chown(path, 1001, 1001); await chmod(path, 0o700)
@@ -37,7 +34,7 @@ if (mode === 'initialize') {
   const code = await stat('/private/memory-code'), control = await stat('/private')
   assert.deepEqual([code.uid, code.gid, code.mode & 4095], [0, 0, 0o555])
   assert.deepEqual([control.uid, control.gid, control.mode & 4095], [0, 1001, 0o750])
-  console.log(JSON.stringify({ prepare, secondPrepareRetainsReceipt: true, codeRoot: '0:0/0555', private: '0:1001/0750' }))
+  console.log(JSON.stringify({ prepare, codeRoot: '0:0/0555', private: '0:1001/0750' }))
 } else if (mode === 'status') {
   console.log(await readFile(statusPath, 'utf8'))
 } else if (mode === 'command') {

@@ -25,11 +25,12 @@ import uuid
 PREFIX = Path('/srv/bellteam/shared/tools/bellteam-container-update-host')
 LIMIT = 64 * 1024
 CATALOG_LIMIT = 1024 * 1024
+CATALOG_KEEP = 8  # newest accepted releases kept on disk besides the current and the previous one
 VERIFY_ATTEMPTS, VERIFY_RETRY_SECONDS = 3, 10  # shortcut: fixed retry count, tune if a host stalls longer than ~2 min
 TERMINAL = {'completed', 'failed'}
 JOB_STATES = ['queued', 'downloading', 'verifying', 'swapping', 'ready', 'failed']
 JOB_RETAIN = 256
-MODULES = {'web-gateway', 'notifications', 'members', 'memory', 'usage', 'diagnostics', 'conversation', 'execution', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation'}
+MODULES = {'web-gateway', 'notifications', 'members', 'memory', 'usage', 'diagnostics', 'conversation', 'execution', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones'}
 # Z-b2 fixed runtime targets; same set as runtime_update.COMPONENTS (docs/architecture/modules/runtime/runtime-updates.md).
 RUNTIMES = {'runtime-aiterm-mcp', 'runtime-codex', 'runtime-claude-code', 'runtime-throughline'}
 POINTERS = ['current.json', 'module-current.json', 'runtime-current.json', 'memory-limit-current.json', 'companion-current.json']
@@ -199,6 +200,9 @@ class HostUpdater:
         self.state = self.prefix / 'state'
         self.inspect = inspect or self.inspect_current
         self.launcher = launcher or self.launch_service
+        self.launches = {}  # requestId -> launcher thread; read and written under ledger.lock
+        # Release directory name -> publishedAt. A name is the SHA-256 of its content, so an entry never goes stale.
+        self.catalog_dates, self.catalog_dates_lock = {}, threading.Lock()
         self.execute = execute or self.install
         self.env = {'PATH': '/usr/local/bin:/usr/bin:/bin', 'HOME': '/root', 'LANG': 'C.UTF-8',
                     'DOCKER_HOST': 'unix:///var/run/docker.sock', 'DOCKER_CONFIG': str(self.state / 'docker-config')}
@@ -301,7 +305,7 @@ class HostUpdater:
                 operation = self.read_operation(identifier)
                 worker = operation.get('worker')
                 lost = worker and operation['phase'] not in TERMINAL and not self.worker_alive(worker)
-                unbound = not worker and time.time() - parse_time(operation['updatedAt']) > 30
+                unbound = not worker and identifier not in self.launches and time.time() - parse_time(operation['updatedAt']) > 30
                 if lost and job['kind'] == 'runtime' and job['state'] == 'swapping' and self.runtime_committed(identifier):
                     # Commit already published and read back this job's generation: complete it, never re-select.
                     operation.update(phase='completed', execution='succeeded', verification='succeeded', error=None, updatedAt=stamp())
@@ -382,8 +386,13 @@ class HostUpdater:
         """t2s: the installed sidecar service still differs from the pin the running Body ships (the first swap was done by an older updater),
         so the same Body is planned once more and apply_sidecar moves it. Unreadable pin or normal: no extra swap."""
         try:
-            service = read_json(self.prefix / 'installation/normal.json', self.uid, CATALOG_LIMIT)['services'].get(SIDECAR_SERVICE)
-            pin = sidecar_pin(self, current['imageId']) if service else None
+            normal = read_json(self.prefix / 'installation/normal.json', self.uid, CATALOG_LIMIT)
+            service = normal['services'].get(SIDECAR_SERVICE)
+            if service is None:
+                # The running Body ships the sidecar and this install has none (nor its own endpoint): run the same Body once more.
+                return own_sidecar_endpoint(normal) or sidecar_definition(self, current['imageId']) is None
+            pin = sidecar_pin(self, current['imageId'])
+            if pin and sidecar_needs_wiring(normal, sidecar_definition(self, current['imageId']) if shipped_sidecar_endpoint(normal) else None): return False
         except Exception:
             return True
         # Compose saves the limits as bytes ("16g" -> "17179869184"), so compare bytes, not the pin's spelling.
@@ -408,10 +417,18 @@ class HostUpdater:
         check(time.time() + 300 >= parse_time(pointer['lastObservedAt']), 'HOST_UPDATE_CLOCK_UNCERTAIN')
         check(digest(pointer['catalogSha256']) == requested, 'HOST_UPDATE_CATALOG_CHANGED', 409)
         releases = self.prefix / 'catalog/releases'
-        for other in releases.iterdir():
-            if other.name != requested and re.fullmatch('[a-f0-9]{64}', other.name):
-                metadata = read_json(other / 'installation.json', self.uid)
-                check(parse_time(metadata['publishedAt']) <= parse_time(pointer['publishedAt']), 'HOST_UPDATE_CATALOG_COMMIT_INCOMPLETE')
+        # One reader fills the memo; concurrent requests wait for it instead of all reading the same files.
+        with self.catalog_dates_lock:
+            names = {entry.name for entry in releases.iterdir() if re.fullmatch('[a-f0-9]{64}', entry.name)}
+            for name in self.catalog_dates.keys() - names: del self.catalog_dates[name]
+            for name in names - {requested}:
+                if name not in self.catalog_dates:
+                    try: published = parse_time(read_json(releases / name / 'installation.json', self.uid)['publishedAt'])
+                    except (OSError, Failure):
+                        if os.path.lexists(releases / name): raise
+                        continue  # pruned by an accept in another process after the listing
+                    self.catalog_dates[name] = published
+                check(self.catalog_dates[name] <= parse_time(pointer['publishedAt']), 'HOST_UPDATE_CATALOG_COMMIT_INCOMPLETE')
         directory = releases / requested
         receipt = read_json(directory / 'installation.json', self.uid)
         check(receipt.get('schema') == 'bellteam.update-catalog.installation.v1'
@@ -491,7 +508,7 @@ class HostUpdater:
         component = params.get('componentId', 'container')
         check(type(component) is str and component in MODULES | RUNTIMES | {'container'})
         identifier = request_id(params['planId']); catalog_id = digest(params['catalogSha256'])
-        with locked(self.state / 'ledger.lock'):
+        with locked(self.state / 'ledger.lock', wait=True):
             path = self.state / 'plans' / (identifier + '.json')
             if path.exists():
                 value = read_json(path, self.uid)
@@ -612,18 +629,37 @@ class HostUpdater:
             if not admitted: atomic(self.state / 'jobs' / (identifier + '.json'), job)
             atomic(pointer_path, {'current': identifier, 'previous': pointer['current']})
             self.prune_jobs()
-        # Acceptance is durable before launch; a repeated key only reads this record.
+            # Acceptance is durable before launch; a repeated key only reads this record.
+            self.launch(identifier)
+        return self.get(identifier)
+
+    def launch(self, identifier):
+        # A busy disk makes the launch slow, not failed: it runs unbounded, off the admission reply.
+        thread = self.launches[identifier] = threading.Thread(target=self.run_launch, args=(identifier,), daemon=True)
+        thread.start()
+
+    def run_launch(self, identifier):
         try:
             self.launcher(identifier)
+            failed = False
         except Exception:
-            with locked(self.state / 'ledger.lock', wait=True):
+            failed = True
+        with locked(self.state / 'ledger.lock', wait=True):
+            try:
                 value = self.read_operation(identifier)
                 if value['worker'] is None and self.read_job(identifier)['state'] == 'queued':
-                    code = 'HOST_UPDATE_HANDOFF_FAILED'
-                    value.update(phase='failed', execution='failed', verification='failed', error=code, updatedAt=stamp())
-                    atomic(directory / 'operation.json', value)
-                    self.set_job(identifier, 'failed', {'code': code, 'message': code})
-        return self.get(identifier)
+                    if failed:
+                        code = 'HOST_UPDATE_HANDOFF_FAILED'
+                        value.update(phase='failed', execution='failed', verification='failed', error=code)
+                    # On success the 30 s claim deadline starts now, not at admission.
+                    value['updatedAt'] = stamp()
+                    atomic(self.state / 'operations' / identifier / 'operation.json', value)
+                    if failed: self.set_job(identifier, 'failed', {'code': code, 'message': code})
+            finally:
+                self.launches.pop(identifier, None)
+
+    def wait_launches(self):
+        for thread in list(self.launches.values()): thread.join()
 
     def launch_service(self, identifier):
         identifier = request_id(identifier)
@@ -642,7 +678,7 @@ class HostUpdater:
                    '--property=CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER',
                    '--property=ReadWritePaths=' + ' '.join([str(self.state), str(self.prefix / 'installation'), self.config['installRoot'], *self.config['writePaths']]),
                    self.config['python'], '-I', '-B', '-S', str(entry), '--worker', identifier]
-        self.command(command, timeout=5)
+        self.command(command, timeout=None)
 
     def worker(self, identifier):
         identifier = request_id(identifier)
@@ -674,12 +710,14 @@ class HostUpdater:
                     return
                 value.update(admission='accepted', worker=self.worker_identity(identifier), updatedAt=stamp())
                 atomic(directory / 'operation.json', value)
+            detail = None
             try:
                 self.progress(directory, 'downloading')
                 # Every operation.json replace happens under ledger.lock, so a locked reader never sees the rename mid-read.
                 with locked(self.state / 'ledger.lock', wait=True):
                     value.update(phase='applying', updatedAt=stamp()); atomic(directory / 'operation.json', value)
                 outcome = self.execute(plan, directory)
+                detail = outcome.pop('detail', None)
                 value.update(outcome)
                 value['phase'] = 'completed' if value['execution'] == value['verification'] == 'succeeded' else 'failed'
             except Exception as error:
@@ -691,7 +729,7 @@ class HostUpdater:
                 atomic(directory / 'operation.json', value)
                 if value['phase'] == 'failed':
                     code = value['error'] or 'HOST_UPDATE_EXECUTION_FAILED'
-                    self.set_job(identifier, 'failed', {'code': code, 'message': code})
+                    self.set_job(identifier, 'failed', {'code': code, 'message': f'{code} {detail}'[:256] if detail else code})
                 elif job_kind(plan['target']['componentId']) in {'container', 'runtime', 'companion'}:
                     # Runtime selection is committed and read back by install(); there is no parent activation step.
                     self.set_job(identifier, 'ready')
@@ -819,16 +857,8 @@ class HostUpdater:
             pointer = read_json(pointer_path, self.uid) if pointer_path.exists() else {'current': None, 'previous': None}
             atomic(pointer_path, {'current': identifier, 'previous': pointer['current']})
             self.prune_jobs()
-        try:
-            self.launcher(identifier)
-        except Exception:
-            with locked(self.state / 'ledger.lock', wait=True):
-                value = self.read_operation(identifier)
-                if value['worker'] is None and self.read_job(identifier)['state'] == 'queued':
-                    code = 'HOST_UPDATE_HANDOFF_FAILED'
-                    value.update(phase='failed', execution='failed', verification='failed', error=code, updatedAt=stamp())
-                    atomic(directory / 'operation.json', value)
-                    self.set_job(identifier, 'failed', {'code': code, 'message': code})
+            # Acceptance is durable before launch; a repeated key only reads this record.
+            self.launch(identifier)
         return self.get(identifier)
 
     def restart_companion(self, params):
@@ -875,16 +905,8 @@ class HostUpdater:
             pointer = read_json(pointer_path, self.uid) if pointer_path.exists() else {'current': None, 'previous': None}
             atomic(pointer_path, {'current': identifier, 'previous': pointer['current']})
             self.prune_jobs()
-        try:
-            self.launcher(identifier)
-        except Exception:
-            with locked(self.state / 'ledger.lock', wait=True):
-                value = self.read_operation(identifier)
-                if value['worker'] is None and self.read_job(identifier)['state'] == 'queued':
-                    code = 'HOST_UPDATE_HANDOFF_FAILED'
-                    value.update(phase='failed', execution='failed', verification='failed', error=code, updatedAt=stamp())
-                    atomic(directory / 'operation.json', value)
-                    self.set_job(identifier, 'failed', {'code': code, 'message': code})
+            # Acceptance is durable before launch; a repeated key only reads this record.
+            self.launch(identifier)
         return self.get(identifier)
 
     def dispatch(self, frame):
@@ -957,7 +979,7 @@ class HostUpdater:
 const [normal,current,target]=JSON.parse(await text(process.stdin)),id=target.componentId;
 if(Number(process.versions.node.split('.')[0])!==26||target.platform.os!==process.platform||target.platform.arch!==({x64:'amd64',arm64:'arm64'})[process.arch])throw Error('platform');
 if(!(await lstat('/app/scripts/install-'+id+'-release.py')).isFile())throw Error('installer');
-const validators={members:['/app/src/members/state-compatibility.mjs','assertMembersStateCompatibility'],memory:['/app/src/memory/state-compatibility.mjs','assertMemoryStateCompatibility'],conversation:['/app/src/conversation/state-compatibility.mjs','assertConversationStateCompatibility'],usage:['/app/src/usage/state-compatibility.mjs','assertUsageStateCompatibility'],diagnostics:['/app/src/diagnostics-protocol.mjs','assertDiagnosticsStateCompatibility'],'work-graph':['/app/src/work-graph-protocol.mjs','assertWorkGraphStateCompatibility'],lattice:['/app/src/lattice-protocol.mjs','assertLatticeStateCompatibility'],'approval-box-extension':['/app/src/approval-box-extension-protocol.mjs','assertApprovalsStateCompatibility'],'auth-mediation':['/app/src/auth-mediation-protocol.mjs','assertAuthMediationStateCompatibility']};
+const validators={members:['/app/src/members/state-compatibility.mjs','assertMembersStateCompatibility'],memory:['/app/src/memory/state-compatibility.mjs','assertMemoryStateCompatibility'],conversation:['/app/src/conversation/state-compatibility.mjs','assertConversationStateCompatibility'],usage:['/app/src/usage/state-compatibility.mjs','assertUsageStateCompatibility'],diagnostics:['/app/src/diagnostics-protocol.mjs','assertDiagnosticsStateCompatibility'],'work-graph':['/app/src/work-graph-protocol.mjs','assertWorkGraphStateCompatibility'],lattice:['/app/src/lattice-protocol.mjs','assertLatticeStateCompatibility'],'approval-box-extension':['/app/src/approval-box-extension-protocol.mjs','assertApprovalsStateCompatibility'],'auth-mediation':['/app/src/auth-mediation-protocol.mjs','assertAuthMediationStateCompatibility'],'seat-clones':['/app/src/seat-clones-protocol.mjs','assertSeatClonesStateCompatibility']};
 if(Object.hasOwn(validators,id)){const [path,name]=validators[id];(await import(path))[name](target.compatibility.stateCompatibility)}
 if(id==='execution'&&(await import('/app/src/execution-dispatcher.mjs')).EXECUTION_STATE_COMPATIBILITY!==target.compatibility.stateCompatibility)throw Error('compatibility');
 const plan=webGatewayInstallPlan(normal,current,id);console.log(JSON.stringify({privateVolume:plan.volumes['server-state'].name}));"""
@@ -1228,14 +1250,121 @@ def pin_sidecar_digest(service, image):
     else: service['environment'] = {**(value or {}), name: digest}
 
 
-def apply_sidecar(updater, ref, normal):
-    """Move the installed sidecar service with the Body swap; fails before any change (no half Body/sidecar pair)."""
-    service = normal['services'].get(SIDECAR_SERVICE)
-    if service is None: return
-    pin = sidecar_pin(updater, ref)
-    if pin is None: return
-    try: updater.command([updater.config['docker'], 'pull', pin['image']], timeout=900)
+def own_sidecar_endpoint(normal):
+    value = normal['services'].get('bellteam', {}).get('environment') or {}
+    names = [str(item).split('=', 1)[0] for item in value]
+    return 'BELLTEAM_BROWSER_SIDECAR' in names
+
+
+SIDECAR_TCP = 'http://bellteam-browser:7788'
+SIDECAR_SOCKET = '/run/bellteam-browser/sidecar.sock'
+SIDECAR_RUN = '/run/bellteam-browser'
+
+
+def env_value(service, name):
+    value = service.get('environment') or {}
+    if isinstance(value, list): value = dict(str(item).split('=', 1) for item in value if '=' in str(item))
+    return value.get(name)
+
+
+def body_sidecar_endpoint(normal):
+    return env_value(normal['services'].get('bellteam', {}), 'BELLTEAM_BROWSER_SIDECAR')
+
+
+def shipped_sidecar_endpoint(normal):
+    """True when the Body's endpoint is one compose.yaml has shipped; any other value, or none, is the operator's and never rewritten."""
+    return body_sidecar_endpoint(normal) in (SIDECAR_TCP, SIDECAR_SOCKET)
+
+
+def sidecar_needs_wiring(normal, definition):
+    """The one predicate for both the converged check and the rewrite: a shipped default, a socket Body, and any part of the wiring missing."""
+    if not (shipped_sidecar_endpoint(normal) and definition and definition['endpoint'] == SIDECAR_SOCKET): return False
+    body, service = normal['services']['bellteam'], normal['services'][SIDECAR_SERVICE]
+    def mounts(target): return [(item.get('type'), item.get('source'), bool((item.get('volume') or {}).get('nocopy'))) for item in target.get('volumes', []) if item.get('target') == SIDECAR_RUN]
+    volume = normal.get('volumes', {}).get(definition['mount']['source'])
+    return not (body_sidecar_endpoint(normal) == SIDECAR_SOCKET and volume is not None and not volume.get('driver_opts')
+                and mounts(body) == mounts({'volumes': [definition['mount']]}) and mounts(service) == mounts(definition['service'])
+                and not any(str(item).split(':', 1)[0] == SIDECAR_RUN for item in service.get('tmpfs', []))
+                and env_value(service, 'BELLTEAM_BROWSER_LISTEN') == definition['service']['environment']['BELLTEAM_BROWSER_LISTEN'])
+
+
+def set_env(service, name, value):
+    environment = service.get('environment')
+    if isinstance(environment, list): service['environment'] = [item for item in environment if not str(item).startswith(name + '=')] + [name + '=' + value]
+    else: service['environment'] = {**(environment or {}), name: value}
+
+
+def wire_sidecar(normal, definition):
+    """The one step that connects the Body to the sidecar as the target compose.yaml ships it: endpoint and volume definitions, and for
+    the socket endpoint (SEC-359) also the Body mount and the sidecar's LISTEN, tmpfs and mount. Never one without the others."""
+    body, service = normal['services']['bellteam'], normal['services'][SIDECAR_SERVICE]
+    set_env(body, 'BELLTEAM_BROWSER_SIDECAR', definition['endpoint'])
+    normal['volumes'] = {**normal.get('volumes', {}), **definition['volumes']}
+    if definition['endpoint'] != SIDECAR_SOCKET: return
+    def mounted(target, shipped):
+        return [item for item in target.get('volumes', []) if item.get('target') != SIDECAR_RUN] + [dict(item) for item in shipped if item.get('target') == SIDECAR_RUN]
+    body['volumes'] = mounted(body, [definition['mount']])
+    service['volumes'] = mounted(service, definition['service']['volumes'])
+    service['tmpfs'] = [item for item in service.get('tmpfs', []) if str(item).split(':', 1)[0] != SIDECAR_RUN]
+    set_env(service, 'BELLTEAM_BROWSER_LISTEN', definition['service']['environment']['BELLTEAM_BROWSER_LISTEN'])
+
+
+def sidecar_definition(updater, ref):
+    """The sidecar service, its volumes and the body endpoint as the target Body's compose.yaml ships them; None when it ships none."""
+    cache = updater.__dict__.setdefault('sidecar_definitions', {})
+    if ref in cache: return cache[ref]
+    docker = updater.config['docker']
+    try:
+        text = updater.command([docker, 'run', '--rm', '--pull', 'never', '--network', 'none', '--read-only', '--entrypoint', '/usr/local/bin/node', ref, '-e',
+                                "try{process.stdout.write(require('fs').readFileSync('/app/compose.yaml'))}catch(e){process.exit(e.code==='ENOENT'?75:1)}"], timeout=120)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'compose.yaml'; path.write_bytes(text)
+            model = decode(updater.command([docker, 'compose', '--project-name', updater.config['projectName'], '--project-directory', directory,
+                                            '-f', str(path), 'config', '--format', 'json'], timeout=120))
+        service = model['services'].get(SIDECAR_SERVICE)
+        value = None
+        if service is not None:
+            names = [item['source'] for item in service.get('volumes', []) if item.get('type') == 'volume']
+            body = model['services']['bellteam']
+            value = {'service': service, 'volumes': {name: model['volumes'][name] for name in names},
+                     'mount': next((item for item in body.get('volumes', []) if item.get('target') == SIDECAR_RUN), None),
+                     'endpoint': body['environment']['BELLTEAM_BROWSER_SIDECAR']}
+    except subprocess.CalledProcessError as error:
+        if error.returncode != 75: raise Failure('HOST_UPDATE_SIDECAR_UNAVAILABLE')
+        value = None
     except Exception: raise Failure('HOST_UPDATE_SIDECAR_UNAVAILABLE')
+    if len(cache) >= 8: cache.clear()
+    cache[ref] = value
+    return value
+
+
+def pull_sidecar(updater, image):
+    try: updater.command([updater.config['docker'], 'pull', image], timeout=900)
+    except Exception: raise Failure('HOST_UPDATE_SIDECAR_UNAVAILABLE')
+
+
+def apply_sidecar(updater, ref, normal, converge=False):
+    """Move the installed sidecar service with the Body swap, or add it (default-on). An installed sidecar fails before any change
+    (no half Body/sidecar pair); a missing one blocks only the converge rerun, never a new Body."""
+    service = normal['services'].get(SIDECAR_SERVICE)
+    if service is None:
+        if own_sidecar_endpoint(normal): return
+        try:
+            definition = sidecar_definition(updater, ref)
+            pin = definition and sidecar_pin(updater, ref)
+            if not pin: return
+            pull_sidecar(updater, pin['image'])
+        except Failure:
+            if converge: raise
+            return
+        service = normal['services'][SIDECAR_SERVICE] = json.loads(json.dumps(definition['service']))
+        wire_sidecar(normal, definition)
+    else:
+        pin = sidecar_pin(updater, ref)
+        if pin is None: return
+        definition = sidecar_definition(updater, ref) if shipped_sidecar_endpoint(normal) else None
+        pull_sidecar(updater, pin['image'])
+        if sidecar_needs_wiring(normal, definition): wire_sidecar(normal, definition)
     service['image'], service['mem_limit'], service['shm_size'] = pin['image'], pin['mem_limit'], pin['shm_size']
     pin_sidecar_digest(service, pin['image'])
 
@@ -1271,7 +1400,7 @@ def execute_installer(updater, plan, directory):
     atomic(inputs / 'previous-normal.json', previous_normal, CATALOG_LIMIT)
     atomic(inputs / 'previous-runtime.json', {'Id': plan['expected']['containerId'], 'Image': plan['expected']['imageId']})
     normal['services']['bellteam']['image'] = ref
-    apply_sidecar(updater, ref, normal)
+    apply_sidecar(updater, ref, normal, converge=selected == plan['expected']['imageId'])
     normal_file = inputs / 'input-normal.json'; atomic(normal_file, normal, CATALOG_LIMIT)
     env = {**updater.env, 'COMPOSE_FILE': str(normal_file), 'COMPOSE_PROJECT_NAME': config['projectName'],
            'COMPOSE_DISABLE_ENV_FILE': 'true', 'BELLTEAM_INSTALL_DIR': str(install_root), 'BELLTEAM_SERVER_IMAGE': ref,
@@ -1280,8 +1409,9 @@ def execute_installer(updater, plan, directory):
     for path in [install_root / '.env']:
         if path.exists(): trusted(path, updater.uid)
     saved, state_failed = None, False
+    preflight_failed, detail = False, None
     def run(recover=False):
-        nonlocal saved, state_failed
+        nonlocal preflight_failed, detail, saved, state_failed
         args = [config['shell'], str(script)] + (['--recover', str(saved)] if recover else ['--no-pull'])
         with (directory / ('recover.log' if recover else 'installer.log')).open('wb') as log:
             child = subprocess.Popen(args, cwd=install_root, env=env, stdin=subprocess.DEVNULL,
@@ -1302,6 +1432,8 @@ def execute_installer(updater, plan, directory):
                         while b'\n' in partial:
                             line, partial = partial.split(b'\n', 1)
                             state_failed = state_failed or line == b'aiterm-state-apply=failed'
+                            preflight_failed = preflight_failed or line == b'writer-preflight=failed'
+                            if line.startswith(b'writer-check-detail='): detail = line[len(b'writer-check-detail='):].decode('utf-8', 'replace')
                             if line.startswith(b'saved-compose='):
                                 candidate = Path(os.fsdecode(line[len(b'saved-compose='):]))
                                 check(candidate.parent == install_root and re.fullmatch(r'\.bellteam-compose\.[A-Za-z0-9]{6}', candidate.name), 'HOST_UPDATE_GENERATION_INVALID')
@@ -1353,6 +1485,10 @@ def execute_installer(updater, plan, directory):
             pass
     updater.progress(directory, 'swapping')
     code = run()
+    if code and preflight_failed:
+        # install.sh refused before stopping anything.
+        return {'execution': 'failed', 'verification': 'failed', 'observed': None, 'cleanup': 'not_needed', 'rollback': 'not_needed',
+                'error': 'HOST_UPDATE_WRITER_PREFLIGHT_FAILED', **({'detail': detail} if detail else {})}
     actual, confirmed = (None, False)
     if code == 0:
         try:
@@ -1442,7 +1578,10 @@ def execute_companion_restart(updater, plan, directory):
     docker = config['docker']
     service = normal['services'][SIDECAR_SERVICE]
     # The worker already moved the job to 'downloading'; states only advance, so pull first, then verify, then swap.
-    if service.get('image') != pin['image']:
+    # The digest may be recorded without its image (an install or add whose pull failed).
+    try: updater.command([docker, 'image', 'inspect', '--format', '{{.Id}}', pin['image']]); present = True
+    except Exception: present = False
+    if service.get('image') != pin['image'] or not present:
         try: updater.command([docker, 'pull', pin['image']], timeout=900)
         except Exception: raise Failure('HOST_UPDATE_SIDECAR_UNAVAILABLE')
     updater.progress(directory, 'verifying')
@@ -1505,8 +1644,9 @@ def execute_memory_limit(updater, plan, directory):
     for path in [install_root / '.env']:
         if path.exists(): trusted(path, updater.uid)
     saved = None
+    preflight_failed, detail = False, None
     def run(recover=False):
-        nonlocal saved
+        nonlocal preflight_failed, detail, saved
         args = [config['shell'], str(script)] + (['--recover', str(saved)] if recover else ['--no-pull'])
         with (directory / ('recover.log' if recover else 'installer.log')).open('wb') as log:
             child = subprocess.Popen(args, cwd=install_root, env=env, stdin=subprocess.DEVNULL,
@@ -1526,6 +1666,8 @@ def execute_memory_limit(updater, plan, directory):
                         check(len(partial) <= 2 * LIMIT, 'HOST_UPDATE_INSTALL_OUTPUT_LIMIT')
                         while b'\n' in partial:
                             line, partial = partial.split(b'\n', 1)
+                            preflight_failed = preflight_failed or line == b'writer-preflight=failed'
+                            if line.startswith(b'writer-check-detail='): detail = line[len(b'writer-check-detail='):].decode('utf-8', 'replace')
                             if line.startswith(b'saved-compose='):
                                 candidate = Path(os.fsdecode(line[len(b'saved-compose='):]))
                                 check(candidate.parent == install_root and re.fullmatch(r'\.bellteam-compose\.[A-Za-z0-9]{6}', candidate.name), 'HOST_UPDATE_GENERATION_INVALID')
@@ -1560,6 +1702,10 @@ def execute_memory_limit(updater, plan, directory):
         return actual, confirmed
     updater.progress(directory, 'swapping')
     code = run()
+    if code and preflight_failed:
+        # install.sh refused before stopping anything.
+        return {'execution': 'failed', 'verification': 'failed', 'observed': None, 'cleanup': 'not_needed', 'rollback': 'not_needed',
+                'error': 'HOST_UPDATE_WRITER_PREFLIGHT_FAILED', **({'detail': detail} if detail else {})}
     actual, confirmed = (None, False)
     if code == 0:
         try:
@@ -1678,6 +1824,26 @@ def valid_catalog_verification(value):
         and re.fullmatch('[a-f0-9]{40}', value['sourceCommit']) and re.fullmatch('[a-f0-9]{40}', value['signerCommit'])
         and value['signerWorkflow'] == 'kitepon/BellTeam/.github/workflows/publish-update-catalog.yml')
 
+def sweep_catalog_stages(releases, uid):
+    for stale in releases.glob('.catalog-*'):
+        trusted(stale, uid, directory=True)
+        check({path.name for path in stale.iterdir()} <= {'catalog.json','installation.json'}, 'HOST_UPDATE_CATALOG_STAGE_INVALID')
+        stale.chmod(0o700)
+        for path in stale.iterdir(): trusted(path, uid); path.unlink()
+        stale.rmdir()
+
+def prune_catalogs(updater, keep, published):
+    # Caller holds catalog.lock. Newer than state = not committed yet, so the lookup guard still needs it.
+    store = updater.prefix / 'catalog'; releases = store / 'releases'
+    dated = sorted(((parse_time(read_json(entry / 'installation.json', updater.uid)['publishedAt']), entry.name)
+                    for entry in releases.iterdir() if re.fullmatch('[a-f0-9]{64}', entry.name)), reverse=True)
+    for index, (date, name) in enumerate(dated):
+        if index < CATALOG_KEEP or name in keep or date > published: continue
+        (store / 'runtime' / (name + '.json')).unlink(missing_ok=True)
+        # The rename removes the release in one step; an interrupted delete is finished by the next sweep.
+        os.rename(releases / name, releases / ('.catalog-' + name))
+    sweep_catalog_stages(releases, updater.uid)
+
 def accept_catalog(updater, raw, receipt):
     check(len(raw) <= CATALOG_LIMIT, 'HOST_UPDATE_CATALOG_LIMIT')
     identifier = hashlib.sha256(raw).hexdigest()
@@ -1705,12 +1871,7 @@ def accept_catalog(updater, raw, receipt):
             revoked.update(previous['revokedCatalogs'])
         check(identifier not in revoked, 'HOST_UPDATE_CATALOG_REVOKED')
         releases = store / 'releases'; releases.mkdir(mode=0o755, exist_ok=True)
-        for stale in releases.glob('.catalog-*'):
-            trusted(stale, updater.uid, directory=True)
-            check({path.name for path in stale.iterdir()} <= {'catalog.json','installation.json'}, 'HOST_UPDATE_CATALOG_STAGE_INVALID')
-            stale.chmod(0o700)
-            for path in stale.iterdir(): trusted(path, updater.uid); path.unlink()
-            stale.rmdir()
+        sweep_catalog_stages(releases, updater.uid)
         target = releases / identifier
         if not target.exists():
             stage = Path(tempfile.mkdtemp(prefix='.catalog-', dir=releases))
@@ -1741,6 +1902,7 @@ def accept_catalog(updater, raw, receipt):
         state = {'schema': 'bellteam.update-catalog.state.v1', 'catalogSha256': identifier, 'publishedAt': catalog['publishedAt'],
                  'expiresAt': catalog['expiresAt'], 'revokedCatalogs': sorted(revoked), 'lastObservedAt': stamp()}
         atomic(state_path, state, CATALOG_LIMIT)
+        prune_catalogs(updater, {identifier, previous and previous['catalogSha256']}, published)
         return identifier
 
 def verify_and_install_catalog(updater, catalog_path, bundle_path, expectation=None, *, runtime_for=None):

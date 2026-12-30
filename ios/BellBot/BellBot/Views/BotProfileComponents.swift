@@ -210,7 +210,7 @@ struct BotProfileHero: View {
                             if let backgroundImage {
                                 Image(uiImage: backgroundImage).resizable().scaledToFill()
                             } else {
-                                LinearGradient(colors: [BellTheme.accent(bot.color).opacity(0.75), BellTheme.accent(bot.color)],
+                                LinearGradient(colors: [AvatarTone.accent(for: bot).opacity(0.75), AvatarTone.accent(for: bot)],
                                                startPoint: .topLeading, endPoint: .bottomTrailing)
                             }
                         }
@@ -224,7 +224,7 @@ struct BotProfileHero: View {
                     .disabled(images.savingImage)
                     Button { images.openImageActions(.small) } label: {
                         AvatarView(name: bot.name, avatar: bot.avatar,
-                                   color: BellTheme.accent(bot.color), size: smallSize)
+                                   color: AvatarTone.accent(for: bot), size: smallSize)
                         .overlay(RoundedRectangle(cornerRadius: smallSize * 0.31)
                             .strokeBorder(.white, lineWidth: 3))
                         .shadow(color: .black.opacity(0.25), radius: 8, y: 3)
@@ -420,8 +420,8 @@ private struct BotProfileAvatarActions: View {
         let corner = variant == .small ? side * 0.31 : 20
         return ZStack {
             RoundedRectangle(cornerRadius: corner, style: .continuous)
-                .fill(LinearGradient(colors: [BellTheme.accent(bot.color).opacity(0.75),
-                                              BellTheme.accent(bot.color)],
+                .fill(LinearGradient(colors: [AvatarTone.accent(for: bot).opacity(0.75),
+                                              AvatarTone.accent(for: bot)],
                                      startPoint: .topLeading, endPoint: .bottomTrailing))
             if let image {
                 Image(uiImage: image).resizable().scaledToFill()
@@ -609,17 +609,17 @@ struct BotProfileDetails: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            detail("担当する仕事", symbol: "briefcase.fill", tint: .blue, value: bot.role)
-            detail("性格・考え方", symbol: "brain.head.profile", tint: .pink, value: bot.personality)
-            detail("口調", symbol: "text.bubble.fill", tint: .teal, value: bot.speechStyle)
-            detail("背景・見た目・関係性", symbol: "person.text.rectangle.fill", tint: .orange, value: bot.profileText)
+            detail("担当する仕事", symbol: "briefcase.fill", tint: .blue, heading: BellTheme.headingBlue, value: bot.role)
+            detail("性格・考え方", symbol: "brain.head.profile", tint: .pink, heading: BellTheme.headingPink, value: bot.personality)
+            detail("口調", symbol: "text.bubble.fill", tint: .teal, heading: BellTheme.headingTeal, value: bot.speechStyle)
+            detail("背景・見た目・関係性", symbol: "person.text.rectangle.fill", tint: .orange, heading: BellTheme.headingOrange, value: bot.profileText)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// One section as a card with its own icon; long text folds after a few lines (詳しく opens it).
-    private func detail(_ title: LocalizedStringKey, symbol: String, tint: Color, value: String) -> some View {
-        ProfileDetailCard(title: title, symbol: symbol, tint: tint, value: value)
+    private func detail(_ title: LocalizedStringKey, symbol: String, tint: Color, heading: Color, value: String) -> some View {
+        ProfileDetailCard(title: title, symbol: symbol, tint: tint, heading: heading, value: value)
     }
 }
 
@@ -627,13 +627,14 @@ private struct ProfileDetailCard: View {
     let title: LocalizedStringKey
     let symbol: String
     let tint: Color
+    let heading: Color
     let value: String
     @State private var expanded = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Label(title, systemImage: symbol)
-                .font(BellTheme.secondaryFont.weight(.bold)).foregroundStyle(tint)
+                .font(BellTheme.secondaryFont.weight(.bold)).foregroundStyle(heading)
             if value.isEmpty {
                 Text("未設定").font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
             } else if expanded || value.count <= 120 {
@@ -661,18 +662,20 @@ private struct FlowBadges<Content: View>: View {
     }
 }
 
-/// The one plain line for `Bot.seatLaunch` (apple/members-and-rooms.md). Shared by the member rows and the conversation header.
+/// The one plain line for `Bot.seatLaunch` or `Bot.limitWait` (apple/members-and-rooms.md). Shared by the member rows and the conversation header.
 struct SeatLaunchLine: View {
     let text: String
     let size: CGFloat
     var lines = 2
+    var color = BellTheme.danger
+    var identifier = "seat-launch-line"
 
     var body: some View {
         Text(text)
             .font(.system(size: size))
-            .foregroundStyle(BellTheme.danger)
+            .foregroundStyle(color)
             .lineLimit(lines)
             .fixedSize(horizontal: false, vertical: true)
-            .accessibilityIdentifier("seat-launch-line")
+            .accessibilityIdentifier(identifier)
     }
 }

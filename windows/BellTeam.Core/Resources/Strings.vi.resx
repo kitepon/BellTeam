@@ -101,6 +101,7 @@
   <data name="Approvals_Field_3" xml:space="preserve"><value>Bối cảnh</value></data>
   <data name="Approvals_Field_5" xml:space="preserve"><value>Độ khẩn</value></data>
   <data name="Approvals_Field_6" xml:space="preserve"><value>Đề xuất</value></data>
+  <data name="Approvals_QuoteHeader" xml:space="preserve"><value>Approval Box “{title}”</value></data>
   <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>Bạn</value></data>
   <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>Có hoạt động khác</value></data>
   <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>{0} đã gửi yêu cầu</value></data>
@@ -348,6 +349,24 @@
   <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>Đang làm</value></data>
   <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Bị chặn</value></data>
   <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>Chưa làm</value></data>
+  <data name="LatticeDetail_Done" xml:space="preserve"><value>Đã hoàn tất</value></data>
+  <data name="LatticeDetail_Retired" xml:space="preserve"><value>Đã rút lại</value></data>
+  <data name="LatticeDetail_Blocked" xml:space="preserve"><value>Đang bị chặn</value></data>
+  <data name="LatticeDetail_WaitDecision" xml:space="preserve"><value>Đang chờ phê duyệt</value></data>
+  <data name="LatticeDetail_WaitPrevious" xml:space="preserve"><value>Đang chờ việc trước hoàn tất</value></data>
+  <data name="LatticeDetail_More" xml:space="preserve"><value>Thêm {0} mục</value></data>
+  <data name="LatticeDetail_WaitConnection" xml:space="preserve"><value>Đang chờ kết nối</value></data>
+  <data name="LatticeDetail_WaitOwner" xml:space="preserve"><value>Đang chờ {0} xử lý</value></data>
+  <data name="LatticeDetail_Ready" xml:space="preserve"><value>Có thể bắt đầu</value></data>
+  <data name="LatticeDetail_ReadyUnassigned" xml:space="preserve"><value>Có thể bắt đầu khi được phân công</value></data>
+  <data name="LatticeDetail_NotStarted" xml:space="preserve"><value>Chưa bắt đầu</value></data>
+  <data name="LatticeDetail_Links" xml:space="preserve"><value>Việc trước {0} ・ Việc sau {1}</value></data>
+  <data name="LatticeDetail_Record" xml:space="preserve"><value>Nhật ký</value></data>
+  <data name="LatticeDetail_Finished" xml:space="preserve"><value>Kết thúc {0} JST</value></data>
+  <data name="LatticeDetail_Time" xml:space="preserve"><value>{0} JST</value></data>
+  <data name="LatticeDetail_ShowAll" xml:space="preserve"><value>Xem tất cả</value></data>
+  <data name="LatticeDetail_Fold" xml:space="preserve"><value>Đóng</value></data>
+  <data name="LatticeDetail_Now" xml:space="preserve"><value>Hiện tại</value></data>
   <data name="LatticeChart_Title_1" xml:space="preserve"><value>Tác vụ chưa đặt tên</value></data>
   <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Chưa phân công</value></data>
   <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>Sẽ tự động hiển thị khi bản ghi sẵn sàng.</value></data>
@@ -1147,4 +1166,13 @@ Thành viên tham gia
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>Chức vụ</value></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>Quy định theo chức vụ và yêu cầu thay đổi</value></data>
   <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>Danh sách MCP và thêm MCP cá nhân</value></data>
+  <data name="CloneChat_All" xml:space="preserve"><value>Tất cả</value></data>
+  <data name="CloneChat_Main" xml:space="preserve"><value>Bản gốc</value></data>
+  <data name="CloneChat_Tab" xml:space="preserve"><value>Bản sao {0}</value></data>
+  <data name="CloneChat_TabUnnumbered" xml:space="preserve"><value>Bản sao</value></data>
+  <data name="CloneChat_Name" xml:space="preserve"><value>{0} (Bản sao {1})</value></data>
+  <data name="CloneChat_NameUnnumbered" xml:space="preserve"><value>{0} (Bản sao)</value></data>
+  <data name="CloneChat_SendTo" xml:space="preserve"><value>Gửi đến: {0}</value></data>
+  <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Dữ liệu cũ</value></data>
+  <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Xóa và di chuyển dữ liệu cũ</value></data>
 </root>

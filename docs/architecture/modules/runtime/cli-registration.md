@@ -8,6 +8,17 @@ Per-connection MCP paths and handoff imports remain immutable. Codex/Cursor pass
 
 [H1接続候補](resume.md)の対象では固定state baseを管理MCPへ登録し、relayで失わず、Codex/Cursorの任意env継承から分ける。通常launch/commandのBot env読込後も固定値を検証する。hookの公開setup/既scopeを使い、設定Promiseの成功を現在の全hook実適用へ補完しない。H1非対象の既存動的設定と管理外項目は保持する。
 
+## Clone seat launch (seat-clones s2)
+
+```mermaid
+flowchart LR
+  Exec["execution: AitermClient.call<br/>launchProject + cloneEnv"] -->|stdin: launch.cwd, cloneEnv| Launcher["run-seat-aiterm-launch (seat user)<br/>env loaded from the Bot project"]
+  Launcher -->|cwd = project/work/.clones/cloneId<br/>env_vars include THROUGHLINE_*| Aiterm["Aiterm agent_launch"]
+  Launcher -->|anything else| Refused["SEAT_LAUNCH_ARGUMENTS, not_started"]
+```
+
+`cloneEnv` is exactly `THROUGHLINE_SESSION_KIND=clone`, `THROUGHLINE_CLONE_ID` (12 hex) and `THROUGHLINE_PROJECT_PATH` (the Bot project); resume passes the same names. The clone folder and `cloneEnv` are accepted only together (`cloneLaunchCwd` in `seat-command.mjs`); terminal and remote launches have no clone form. Bot projects are git repositories, so Codex finds the project `AGENTS.md` from the clone folder (checked with codex 0.177.3); Claude reads parent folders.
+
 ## writerの所有と完了
 
 ```mermaid
@@ -88,7 +99,7 @@ flowchart TD
   Config --> Legacy["旧登録（--execution-interrupt無し）だけ<br/>Aiterm同梱の公開登録関数"]
 ```
 
-hookのファイルは、製品のE1を適用する`harness-entries.mjs`が一つの書き手として更新する（下のbd14）。RTK/testgateの項目はRTKのE1（E2の`rtk`）だけが運び、BellTeam自身のRTK writer（`configureRtk`）は退役した。`trustCodexHook`はhooks/listのsourcePath/key/currentHashに一致したhandlerだけをconfig/batchWriteし読戻す。`codexAppServer`は設定用stdio接続をfinallyで終了し、thread/turnを作らない（どちらも`rtk-hooks.mjs`に残る）。
+hookのファイルは、製品のE1を適用する`harness-entries.mjs`が一つの書き手として更新する（下のbd14）。RTK/testgateの項目はRTKのE1（E2の`rtk`）だけが運び、BellTeam自身のRTK writer（`configureRtk`）は退役した。`trustCodexHook`はhooks/listのsourcePath/key/currentHashに一致したhandlerだけをconfig/batchWriteし読戻す。`codexAppServer`は設定用stdio接続をfinallyで終了し、thread/turnを作らない（どちらも`rtk-hooks.mjs`に残る）。接続の状態は`open -> dead(理由)`：要求ごとの期限30秒（`CODEX_APP_SERVER_TIMEOUT`、childを`SIGKILL`）、childの`error`（起動失敗の`ENOENT`はそのまま）、`exit`（`CODEX_APP_SERVER_EXITED: <code>`）で`dead`になり、待ち中の要求を全部失敗にする。`dead`の後の要求はその場で同じ理由で失敗する。stdinのerrorは理由にしない（本当の理由は`error`/`exit`が運ぶ）。自己復帰は次の呼び出しが新しいchildを起こすことで、再試行はしない。
 
 ## Testgate PreToolUse registration (bd13)
 
@@ -217,7 +228,7 @@ Seventh switch (Lattice code graph, 2026-11-16, a230; contract from Snow White a
 | `parseEntries(product, value)` | E1 v1.1 check: schema, product name, `mcpServers` shape, six accepted MCP harness keys, including the legacy Gemini alias. `hooks` (claude, codex, cursor, grok), `settings` (object of objects), `owns.commandIncludes`. `permissions.cursor.allow` (array of strings) is returned as `cursorAllow`; any other permissions harness or key is returned in `skipped` and reported by the caller (the rest of the product applies). A `permissions` that is not an object throws. |
 | settings | Fixed allowlist: `codex` `features.hooks: true` only. Inside the codex app-server pass, `config/read` shows the key; only when it is absent (not `false`) `config/batchWrite` `features.hooks` `true` (`upsert`, `~/.codex/config.toml`) is sent. An explicit false stays false and is not recorded. Any other settings key or value is reported and skipped; the rest of the product still applies. Recorded as `codex:settings:features.hooks` in `applied.json`. |
 | `mergeEntry(current, entry)` | The E1 merge rule: E1's declared keys win, existing undeclared keys stay, `env` merges by key (E1 wins), `env:{}` clears nothing. claude/grok/cursor/gemini/antigravity write the merged whole entry. |
-| `configureHarnessEntries(home, deps)` | Per product (E2 order) and per (server, harness): read the seat's current entry, write only when it differs, then record `harness:server` in `applied.json`. An invalid or missing E1 leaves that product's state and record untouched (a missing file is reported as missing, not as a schema error). A failed entry is reported and not recorded; the rest continue. Reports are the seat child's stderr lines; `SeatRuntime.call` forwards them to the body log (docker logs), stdout carries only the JSON answer (Z8 lab (4), 2026-11-14). Because these lines reach docker logs, a report never quotes a failed CLI call's message or a JSON parse error (both can carry entry tokens/headers/env): `safeMessage` gives product, harness, program and exit code only; `codexAppServer` errors carry only the exit code (`CODEX_APP_SERVER_EXITED: <code>`, stderr is drained, never kept) or the JSON-RPC error code (`CODEX_APP_SERVER_ERROR: <code>`), and every `configureHarnesses` report (products MCP and hooks, Cursor, Aiterm) goes through `safeMessage`. |
+| `configureHarnessEntries(home, deps)` | Per product (E2 order) and per (server, harness): read the seat's current entry, write only when it differs, then record `harness:server` in `applied.json`. An invalid or missing E1 leaves that product's state and record untouched (a missing file is reported as missing, not as a schema error). A failed entry is reported and not recorded; the rest continue. Reports are the seat child's stderr lines; `SeatRuntime.call` forwards them to the body log (docker logs), stdout carries only the JSON answer (Z8 lab (4), 2026-11-14). Because these lines reach docker logs, a report never quotes a failed CLI call's message or a JSON parse error (both can carry entry tokens/headers/env): `safeMessage` gives product, harness, program and exit code only; `codexAppServer` errors carry only the exit code (`CODEX_APP_SERVER_EXITED: <code>`, stderr is drained, never kept), the fixed `CODEX_APP_SERVER_TIMEOUT` (a request unanswered for 30 s: the child is killed and every later request fails at once) or the JSON-RPC error code (`CODEX_APP_SERVER_ERROR: <code>`), and every `configureHarnesses` report (products MCP and hooks, Cursor, Aiterm) goes through `safeMessage`. |
 | claude | read `~/.claude.json` `mcpServers[name]`; write `claude mcp remove <name> --scope user` (only if present) then `claude mcp add-json <name> <json> --scope user` If that add fails after the remove, the previous entry is added back the same way (`replaceOrRestore`), and the error is reported. The same holds for grok's remove/add. The seat never loses the server. |
 | codex | `codexAppServer` (exported from rtk-hooks.mjs): `config/read` compares only the keys E1 declares (env: only E1's env keys); write `config/batchWrite` `mcp_servers.<name>`, `upsert` (undeclared keys stay), then read back. |
 | grok | read `grok mcp list --json` (scope `user`); write `grok mcp remove` then `grok mcp add --scope user` for `command`/`args`/`url`/`env`/`headers`/`enabled: true`. `grok mcp add` has no flag for `startup_timeout_sec` (or any other key): a differing entry with such a key is reported, never hand-edited into the TOML. An identical entry (today's xarticle, `startup_timeout_sec: 60`) is verified and written nothing. |

@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | iPhone | 「相関図」タブの上の切り替え「相関図 / 工程表」（`App/BellBotApp.swift` `TeamBoardTab`。タブを6つにしない） | タブ4（切り替えの状態は`@SceneStorage`で残る） |
 | iPad | サイドバー下の「工程表」（⌘5）→ `selectedTab = 5`（`Views/DesktopWorkspaceView.swift`）。工程表のstackは詳細の列のstackになるので、ほかの画面もそれぞれ自分のstackで列を置き換える（相関図・会話は`stacklessDetail`を包む） | タブ5 |
-| Mac | サイドバー下の「工程表」（⌘5）→ `MainWindow.bringToFront("lattice")`。工程表の窓が開いていれば前へ出し、無ければ`openWindow(id: "lattice")`で開く（窓は1つだけ。Owner 2026-11-15）。窓は1360×860で開く。大きさの上限は無い（`.frame`の最大は`.infinity`、`UIWindowScene.sizeRestrictions.maximumSize`も100000で、ドラッグしただけ広がる。下限は720×520） | 工程表の窓を残し、本体の窓を前へ（`MainWindow.bringToFront`） |
+| Mac | サイドバー下の「工程表」（⌘5）→ `MainWindow.bringToFront("lattice")`。工程表の窓が開いていれば前へ出し、無ければ`openWindow(id: "lattice")`で開く（窓は1つだけ。Owner 2026-11-15）。窓は1360×860で開く。大きさの上限は無い（開く大きさは新しい窓に一度だけ`requestGeometryUpdate`で頼み、`defaultSize`と上限の書き換えは使わない。[ウィンドウのサイズ指定](../../../mac-app.md#ウィンドウのサイズ指定)。下限は720×520） | 工程表の窓を残し、本体の窓を前へ（`MainWindow.bringToFront`） |
 | iPad・Mac：会話の右の「AIと操作」 | そのメンバーが作った工程表（一覧の`createdBy`がそのBotで、工程が1件以上ある`counts.total > 0`もの。0件の工程表はボタンを出さない、Owner 2026-12-06）ごとのボタン（Owner 2026-11-14）。押すと`AppStore.openLatticeChart(id)`が`latticeOpenRequest`に置き、iPadは`selectedTab = 5`、iPhoneは`selectedTab = 4`（「相関図」タブ。`TeamBoardTab`が要求を受けて工程表の切り替えへ移る）、Macは`MainWindow.bringToFront("lattice")`（開いている工程表の窓を前へ、無ければ開く）。`LatticeHomeView`が`latticeOpenRequest`を受けて`path = [.chart(id)]`にし、要求を消す。一覧の読み取りは`DesktopInspector`が開いたメンバーごとに1回（`AppStore.latticeCharts(createdBy:)`）。読めない時はボタンを出さず診断へ送る。iPhoneの詳細（`ConversationDetailView`）も同じ一覧・同じボタンで、押すと詳細sheetを閉じてから開く（Owner 2026-12-06） | 上と同じ |
 
 ## 部品と流れ
@@ -43,7 +43,7 @@ flowchart LR
   ListModel -->|"統括のBot（createdBy）"| Model
   Calc --> Wide["広い面（sizeClass regular かつ 工程表に渡された幅が LatticeChartScreen.wideMinimum 760 以上：Mac・iPadの横向き）<br/>上の帯：一番左に「すべての工程表」のボタン（一覧を積む。iPhoneは見出しの右の同じボタン。Owner 2026-11-14）・切り替え（popover。工程表の行は最大440ptで、それより多いと行だけ縦に送る。「すべての工程表」は送りの外の下に残る）・ライブ・ツリー/担当/過去ログ N（各札は自分の文字の幅）・読み直し中・進み具合・数。1行に入らなければ進み具合と数を2行目へ（帯が工程表より広くならない）。この帯の輪は中に文字を持たず、横に done/total を書く。輪（`LatticeRing`）の中の文字はどこでも1行で、入らなければ縮める<br/>左：LatticeRail（担当の輪。押すとその担当だけ強調）<br/>中（ツリー、既定。a98）：担当と同じ盤（`LatticeChartScreen.board(tree: true)`）＝縦横に送る盤。担当のレーンと同じ札（LatticeCardView）と辺（LatticeEdgesLayer・前工程の札「前工程：◯◯」）を、レーンと名前の列なしで`LatticeLayout(LatticeStructure, size: .cards)`の位置へ置く<br/>中（過去ログ）：LatticeHistoryView＝縦に送る一覧（日の見出し→終わった工程）<br/>中（担当）：横に送る盤（レーン・札（接続のある札は「接続 N」の印）・LatticeEdgesLayer・前工程の札、右端に余白）の上に不透明な名前の列（固定。札はその下へ潜る）<br/>下：LatticeLegend＝中の列の下の帯（盤に重ねない。1行に入らなければ2行、それでも入らなければ3行。語の中では折らない）<br/>右：LatticeConnectionPanel（既定は閉じて右端のつまみ LatticeConnectionHandle＝鎖の印と接続の数。押すと開き、パネルの閉じるで畳む。左のレールの接続の印は、そのメンバーの札で開いた接続を持つ札の数）"]
   Calc --> Compact["iPhone・幅が760未満の時（サイドバーの横のiPadの縦向き。iPadでは接続を既定で畳み、見出しを押すと開く＝lattice-waits-openを共有）<br/>切り替え・数（作業中・接続・ブロック）・接続（横に送る札）・工程（見出し「工程」の右にツリー/担当/過去ログ N。各札は自分の文字の幅で、同じ行に入らなければ見出しの下の行へ。Nの桁が増えても切らない。Owner 2026-11-14）（ツリー＝a98：LatticeIconMap＝LatticeStructureの位置に担当の小さな顔（レールの顔と同じ描き方）、作業中は顔の下に題、辺は札の文字なし。顔を押すとその札（広い面と同じLatticeCardView）を顔の上に出し、札を押すと詳細 / 担当＝段ごと・担当ごと の縦の流れ / 過去ログ＝日ごとの一覧）"]
-  Wide -->|"札を押す"| Detail["LatticeDetailPanel<br/>Mac・iPad：盤の上の不透明な面（幅350。札からmatchedGeometryEffectで育つ。中身は全部その面の中：文は折り返し、次の工程の札（LatticeFlowLayout）は行より広ければ行の幅に縮めて題を…で切る。a110）<br/>iPhone：sheet（160pt・中・大、背後も操作可）"]
+  Wide -->|"札を押す"| Detail["LatticeDetailPanel（screen-spec「詳細: layout and order」）<br/>動かない見出し（状態・題は3行まで／押すと全部・担当・会話を開く。面の半分まで）＋縦だけに送る本体（いま→終了条件→設計メモ→前後の工程（畳む）→記録。過去ログの札に`stored`があれば、終了条件・設計メモの位置に「保管先へ移した／削除した」の1行＝`LatticeCard.storedNote`）<br/>Mac・iPad：盤の上の不透明な面（幅350、中身に合わせた高さで盤の高さまで。札からmatchedGeometryEffectで育つ）<br/>iPhone：sheet（160pt・中・大、背後も操作可。高さ240未満は状態と担当を1行、題1行、会話を開くは本体の先頭）<br/>LatticeDetailHost：札がsnapshotから消えても、閉じるまで最後の内容を出す"]
   Compact -->|"札を押す"| Detail
   Detail -->|"前の工程・次の工程（取り下げた後続は次の工程に出さない。a185。次の工程の末尾には、この札の接続先を待つ他の工程表の工程＝カードの`waiters`も出す。2026-11-28、仕様は screen-spec「詳細: 次の工程 and the waiters」）"| Detail
   Detail -->|"担当が指揮官（producer owner）の札を開いた時に1回（.task(id: 札のid)。snapshotごとではない）"| Decision["LatticeChartModel.decision(for:api:)<br/>GET /api/approvals/by-task?project&plan&task（決裁箱拡張、Delta）<br/>200で形が正しい → 終了条件の下に「決裁」：題（状態＝待ち/保留/回答済み/取り下げ）。idは出さない<br/>404・401・503・切断・形違い → 何も出さない（知らせも再試行もない）<br/>決裁を開く（approvals/<decisionId>）は、アプリに決裁箱の画面が入るまで出さない"]
@@ -87,6 +87,7 @@ The global default (Owner 2026-12-05, R4) is a card on 設定 > 通知 (`Lattice
 | 1枚の図（最後に読めたsnapshot）・配置・接続・新しい完了の時刻 | `LatticeChartModel`（`LatticeChartScreen`の`@StateObject`） | その工程表を開いている間。背景へ回ると接続を閉じ、戻ると最新の一枚から描く |
 | 過去ログの頁（閉じたツリーの札・メンバー・次の頁のcursor・読んだ時のclosed・読み取りの状態） | `LatticeChartModel.history`（`LatticeHistoryFeed`） | 過去ログを開いている間だけ。出る・工程表を替える・背景へ回ると捨て、旧本体の404の記憶も忘れる（キャッシュなし） |
 | 詳細の決裁（決裁箱拡張の答え） | `LatticeDetailPanel`の`@State`（札のidごとに1回読む） | その札の詳細を開いている間 |
+| 詳細の開いた節・題・送った位置 | `LatticeDetailPanel`の`@State`とScrollView（`.id(札のid)`：別の札は先頭・全部畳んだ形） | その札の詳細を開いている間（snapshotの更新では保つ） |
 | 選んだ札・強調した担当・送り先・iPhoneの並べ方と詳細の高さ・iPhoneのツリーで顔の上に出している札（a98） | `LatticeChartScreen`の`@State`（ツリーと担当で同じものを使う＝切り替えても引き継ぐ） | 画面の間 |
 | ツリー / 担当 / 過去ログ | `LatticeChartScreen`の`@SceneStorage("lattice-center")`（既定はツリー） | アプリ（シーン）を開いている間 |
 | 接続を開いているか（Mac・iPad） | `LatticeChartScreen`の`@SceneStorage("lattice-waits-open")`（既定は閉じる。Owner 2026-11-14） | アプリ（シーン）を開いている間 |
@@ -149,9 +150,11 @@ screen-specの表をそのまま描く。図がある間は消さない（帯と
 
 ## 動き
 
-`screen-spec.md`「Motion」の数値を使う。札の状態の変化・新しい札・一覧の更新は`spring(response: 0.45, dampingFraction: 0.82)`（`LatticeChartModel.apply`と盤の`.animation(value: snapshot)`）。前工程の粒は`LatticeEdgesLayer`の`TimelineView(.animation)`＋`Canvas`（ブロックの辺は半分の速さ、接続中でない時と動きを減らす設定では止める）。作業中の弧は`LatticeWorkingArc`、止まりの脈は`symbolEffect(.pulse)`、完了は`symbolEffect(.bounce)`＋`LatticeBloom`、着手可のレールの輪は`phaseAnimator`。動きを減らす設定では粒・回転・脈・花を出さず、0.2秒の切り替えだけにする。
+`screen-spec.md`「Motion」の数値を使う。札の状態の変化・新しい札・一覧の更新は`spring(response: 0.45, dampingFraction: 0.82)`（`LatticeChartModel.apply`と盤の`.animation(value: snapshot)`）。`LatticeEdgesLayer`の辺は`Canvas`で内容が変わった時だけ描き、前工程の粒はCore Animationの層が動かす（作業グラフと同じ作り。ブロックの辺は半分の速さ、接続中でない時と動きを減らす設定では層を外す）。間隔・移動時間・回転の数値は変えない。作業中の弧`LatticeWorkingArc`の回転もCore Animation（直径ぶんの枠を持ち、切り抜かず、層のbounds・positionを中央に置く）。粒と弧のアニメーションは`isRemovedOnCompletion = false`で、粒は内容（解決後の色を含む）が変わった分だけ作り直すので、`TimelineView`の刻みやタップで位相は戻らない。止まりの脈・着手可のレールの輪・仕事中の点（`BotPresenceDot`）の明滅はCore Animationの透明度（`View.breathing`）で、アプリは何も描き直さない。画面が変わらない間の繰り返しに`phaseAnimator`や繰り返しの`symbolEffect`は使わない（毎フレームアプリが描き直し、CPUを使い続ける）。完了は`symbolEffect(.bounce)`＋`LatticeBloom`。動きを減らす設定では粒・回転・脈・花を出さず、0.2秒の切り替えだけにする。
 
 ## 色
+
+メンバーの色は`LatticePalette.accent(_ person:)`の一か所で決める。アバター画像の代表色（会話と同じ`AvatarTone`）を使い、画像が無いか灰色なら設定の色。指揮官と名簿にないメンバーは変えない。画像は`AppStore.bots`が`LatticePalette.roster`へ写したものを読む。作業中・着手可の文字は`readable`で、ライトは濃く・ダークは明るくして4.5:1を保つ。
 
 `LatticePalette`はライトとダークの両方を持つ。アプリ全体は`UIUserInterfaceStyle=Light`で固定（[iOS README](../../../../ios/BellBot/README.md)）なので、実機では今はライトで出る。DEBUGの`-bellbot-color-scheme dark`は写真用。
 

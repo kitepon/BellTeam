@@ -79,6 +79,12 @@ export class SeatActivity {
     return [...this.active.values()].filter(item => item.bot.id === botId)
   }
 
+  // rules-relaunch.md "Seat in use": an unfinished activity still reads this session. A queued delivery has no nativeSession
+  // yet, and one that lost tracking waits on nothing.
+  sessionInUse(botId, session, except = null) {
+    return this.of(botId).some(item => item !== except && item.nativeSession === session && !item.nativeUnconfirmed)
+  }
+
   idle(botId) {
     return !this.of(botId).length
   }
@@ -137,9 +143,10 @@ export class SeatActivity {
 
 // 席が自分で始めたターンの見張り。「処理中」に出し、合間の言葉を出す。回答は運ばない。
 export class SeatTurnWatch {
-  constructor({ id, bot, turn, groupId, now }) {
+  constructor({ id, bot, session, turn, groupId, now }) {
     this.id = id
     this.bot = bot
+    this.nativeSession = session
     this.turnId = turn.turn_id
     this.follows = true
     this.startedAt = turn.started_at ?? now

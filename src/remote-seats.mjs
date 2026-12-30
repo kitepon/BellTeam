@@ -8,6 +8,7 @@ import { RemoteRoutes } from './remote-route.mjs'
 import * as botEnvironment from './bot-environment.mjs'
 import { readFile } from 'node:fs/promises'
 import { remoteHooks } from '../integrations/ratchet/bin/bellteam-ratchet-remote.mjs'
+import { throughlineBinary as resolveThroughlineBinary } from './throughline-runner.mjs'
 
 // remote-seat.md "Ratchet hooks on a remote seat": the E1 Ratchet publishes on the internal host, and the container path its commands carry.
 const RATCHET_E1 = '/srv/bellteam/shared/tools/ratchet/current/harness-entries.json'
@@ -46,6 +47,9 @@ const authNotReady = error => {
 // Aiterm >= 0.70.0: any other launch it refused before a seat existed (e.g. CWD_UNAVAILABLE, REMOTE_AITERM_TOO_OLD), with its
 // fixed plain action. Same exit as auth (common rule guards.give-up-is-a-guard): the member's next drain after the Owner's fix.
 const refused = error => { const value = launchRefusal(error?.launchRefusal); return value !== null && value.code === error.code ? value : null }
+// configuration-delivery.md "Restart path" (b5159a79 r6): a refused launch whose exit is the launch notice (the Owner's fix, then
+// the next launch). Deliberately not every not_started: a refused pty_close leaves the old seat running.
+export const designedLaunchWait = error => authNotReady(error) || Boolean(refused(error)) || error?.preLaunch === true
 // The Owner's plain next step for a terminal whose claude is not logged in (Trony's wording), named by terminals' target.os.
 export const SEAT_MCP_LAUNCH_HEADERS = Object.freeze({
   'X-Bellteam-Seat': '${AITERM_SESSION_ID}',
@@ -68,10 +72,10 @@ export const remoteSeatNotStarted = (bot, deliveryId, error) =>
 // Throughline's public CLI runs on the server as the seat user (Rivalin remote-ingest.md, Throughline >= 0.17.0). The seat
 // runner passes argv only, so this bridge feeds the JSON pieces to the CLI's stdin and prints its one JSON result.
 export const THROUGHLINE_SCRIPT = `const { spawn } = require('node:child_process')
-const [args, ...parts] = process.argv.slice(1)
+const [bin, args, ...parts] = process.argv.slice(1)
 let out = '', done = false
 const finish = text => { if (!done) { done = true; process.stdout.write(text) } }
-const child = spawn('throughline', JSON.parse(args), { stdio: ['pipe', 'pipe', 'ignore'] })
+const child = spawn(bin, JSON.parse(args), { stdio: ['pipe', 'pipe', 'ignore'] })
 child.stdout.setEncoding('utf8').on('data', chunk => { out += chunk })
 child.on('error', () => finish(JSON.stringify({ status: 'error', code: 'THROUGHLINE_UNAVAILABLE' })))
 child.on('close', () => finish(out || JSON.stringify({ status: 'error', code: 'THROUGHLINE_EMPTY' })))
@@ -115,7 +119,8 @@ const forwardPort = async (client, args) => {
 export class RemoteSeats {
   // recorded(sessionName) reads the transport's launch record (D5), which keeps a remote seat's target, botId and launchId
   // across a body restart.
-  constructor({ terminals, ingress, launchContext, emitQueue = () => {}, notify = () => {}, seatCommand = null, recorded = async () => null, ratchetEntries = RATCHET_E1 }) {
+  constructor({ terminals, ingress, launchContext, emitQueue = () => {}, notify = () => {}, seatCommand = null, recorded = async () => null, ratchetEntries = RATCHET_E1, throughlineBinary = resolveThroughlineBinary }) {
+    this.throughlineBinary = throughlineBinary
     this.ratchetEntries = ratchetEntries
     this.seatCommand = seatCommand
     this.recorded = recorded
@@ -143,7 +148,7 @@ export class RemoteSeats {
       const forkCwd = parent?.botId === bot.id && parent.terminalId === bot.terminalId ? parent.projectRoot : null
       const { projectRoot, workspaceRevision, shared } = forkCwd ? { projectRoot: forkCwd } : await this.startupTarget(bot)
       const launchTarget = { ...bot, projectRoot }
-      const { terminal, remote, forward, cwd, accountOwner, codexHome } = await this.target(launchTarget, harness, workspaceRevision)
+      const { terminal, remote, forward, cwd, accountOwner, codexHome, mcpServers: terminalMcp = {} } = await this.target(launchTarget, harness, workspaceRevision)
       // After target(): the codex hook trust goes into the codex home that target() prepares.
       if (!forkCwd) await this.writeRuleHooks(bot, shared, args.harness)
       // job-titles.md: writeStatic asks members to put the static layers into the terminal project AGENTS.md and return only the dynamic part.
@@ -184,21 +189,30 @@ export class RemoteSeats {
       // Only with the container Aiterm that keeps a terminal's own same-name server (a138, >= 0.70.62): there the managed
       // servers carry replace (every terminal has its own stdio call-bridge) and user tools never do. Older: as before.
       const callerReplace = this.ingress.userTools?.callerReplace === true
-      let userTools = []
+      let userMcp = []
       if (callerReplace) {
-        try { userTools = await this.ingress.userTools.list(bot.id) ?? [] }
-        catch (error) { process.stderr.write(`BellTeam remote seat: user tools unavailable: ${bot.id}: ${error?.code ?? 'USER_TOOL_LIST_FAILED'}\n`) }
+        try { userMcp = (await this.ingress.userTools.list(bot.id) ?? []).map(({ name }) => name) }
+        catch (error) {
+          process.stderr.write(`BellTeam remote seat: user tools unavailable: ${bot.id}: ${error?.code ?? 'USER_TOOL_LIST_FAILED'}\n`)
+          // A failed list means unknown, not none: keep the names this session's last launch carried.
+          userMcp = (await Promise.resolve(this.recorded(sessionName)).catch(() => null))?.userMcp ?? []
+        }
       }
       const managed = callerReplace ? { replace: true } : {}
-      const userServers = Object.fromEntries(userTools.map(({ name }) => [name, { type: 'http', url: `${seatUrl}/user/${name}`, headers }]))
+      const userServers = names => Object.fromEntries(names.map(name => [name, { type: 'http', url: `${seatUrl}/user/${name}`, headers }]))
       // Owner ruling: the Owner's 1st/2nd login applies only on the Owner's terminals; others use the terminal's own login.
       // One login per slot (harness-accounts.md 2026-11-11): every slot, the 1st too, so no host login is needed.
       const claudeLogin = accountOwner === 'owner' && slot ? slot : null
       const root = workspaceRootFor(shared, projectRoot)
+      // remote-seat.md "... across a resume": on a name clash BellTeam's own servers win, then the terminal's product server, then the user tool.
+      const configFor = (products, userNames = userMcp) => ({ mcpServers: { ...products, ...userServers(userNames.filter(name => !Object.hasOwn(products, name))), bellteam: { type: 'http', url: seatUrl, headers, ...managed }, 'call-bridge': { type: 'http', url: `${seatUrl}/call-bridge`, headers, ...managed } } })
       const extraEnv = { ...gitIdentityEnv(), ...(root ? { BELLTEAM_ROOT: root } : {}), ...(typeof codexHome === 'string' && codexHome ? { CODEX_HOME: codexHome } : {}), ...(ratchetUrl ? { BELLTEAM_RATCHET_URL: ratchetUrl } : {}) }
       return {
         args: { ...args, ...(route ? { remote: route.remote } : { terminal }), cwd, append_system_prompt: text,
-          mcp_config: { mcpServers: { ...userServers, bellteam: { type: 'http', url: seatUrl, headers, ...managed }, 'call-bridge': { type: 'http', url: `${seatUrl}/call-bridge`, headers, ...managed } } } },
+          mcp_config: configFor(terminalMcp) },
+        terminalMcp,
+        userMcp,
+        configFor,
         claudeLogin,
         rules: context0.rulesRevision,
         route,
@@ -544,9 +558,11 @@ export class RemoteSeats {
     return ''
   }
 
-  throughline(args, input = '') {
-    if (!this.seatCommand) return Promise.reject(Object.assign(new Error('THROUGHLINE_UNAVAILABLE'), { code: 'THROUGHLINE_UNAVAILABLE' }))
-    return this.seatCommand({ executable: globalThis.process.execPath, args: ['-e', THROUGHLINE_SCRIPT, JSON.stringify(args), ...pieces(input)] }, null)
+  async throughline(args, input = '') {
+    if (!this.seatCommand) throw Object.assign(new Error('THROUGHLINE_UNAVAILABLE'), { code: 'THROUGHLINE_UNAVAILABLE' })
+    // The server's own binary, never a name looked up on a Bot's PATH; an unreadable runtime selection rejects here.
+    const binary = await this.throughlineBinary()
+    return this.seatCommand({ executable: globalThis.process.execPath, args: ['-e', THROUGHLINE_SCRIPT, binary, JSON.stringify(args), ...pieces(input)] }, null)
   }
 
   // Aiterm's transcript read, the same command for local and terminal seats (aiterm.transcript-read.v1).
@@ -595,5 +611,5 @@ export class RemoteSeats {
     } catch { return null }
   }
 
-  close() { this.unwatch() }
+  close() { this.unwatch(); this.routes.stopKeeper() }
 }

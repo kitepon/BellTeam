@@ -7,6 +7,7 @@ import { isAbsolute, join, posix, relative, resolve, win32 } from 'node:path'
 import { normalizeSchedule, scheduleDeadline, scheduleDocument, validateScheduleTurn } from './schedule-definition.mjs'
 import { validateAvatar } from './avatar-value.mjs'
 import { exists, writeAtomic } from './json-file.mjs'
+import { antigravityModelId } from './antigravity-model-id.mjs'
 export { normalizeSchedule, scheduleDocument } from './schedule-definition.mjs'
 export { validateAvatar } from './avatar-value.mjs'
 export { exists, writeAtomic } from './json-file.mjs'
@@ -43,6 +44,8 @@ export class BotRegistry extends Map {
   #previewBases = new WeakMap()
   #instructionWrites = new Map()
   #removalOperations = new Map()
+  #rebinds = new Map()
+  #docsDrains = new Map()
 
   constructor(options) {
     const { seedPath, botsRoot, now = () => new Date(), id = randomUUID, botId = () => `bot-${randomUUID().slice(0, 8)}`, onChange = async () => {}, models = new LiveModelCatalog(), migrateV8 = true } = options
@@ -163,24 +166,43 @@ export class BotRegistry extends Map {
     return result
   }
 
+  // One Bot's refresh: the same cache and membership rule as refresh(), without touching the others (F53).
+  refreshOne(id) {
+    const result = this.#refreshQueue.then(async () => {
+      const profile = BOT_ID.test(id) ? await this.#readCurrent(id) : null
+      if (!profile) this.#profileCache.delete(id)
+      if (profile && !this.deletionIntents.has(id)) this.set(id, Object.freeze(profile))
+      else this.delete(id)
+      return this
+    })
+    this.#refreshQueue = result.catch(() => {})
+    return result
+  }
+
+  async #profileKey(id) {
+    try {
+      const value = await stat(join(this.stateRoot, id, 'bot.json'), { bigint: true })
+      return [value.dev, value.ino, value.size, value.mtimeNs, value.ctimeNs].join(':')
+    } catch (error) { if (error.code === 'ENOENT') return null; throw error }
+  }
+
+  // Large avatars stay in one parsed profile; only file metadata is compared.
+  async #readCurrent(id, observed) {
+    const key = observed ?? await this.#profileKey(id)
+    if (!key) return null
+    const cached = this.#profileCache.get(id)
+    if (cached?.key === key) return cached.profile
+    const profile = await this.readProfile(id)
+    if (await this.#profileKey(id) === key) this.#profileCache.set(id, { key, profile })
+    else this.#profileCache.delete(id)
+    return profile
+  }
+
   async #readProfiles() {
     const profiles = []
     const entries = (await readdir(this.stateRoot, { withFileTypes: true })).filter(entry => entry.isDirectory() && BOT_ID.test(entry.name))
-    const identity = value => [value.dev, value.ino, value.size, value.mtimeNs, value.ctimeNs].join(':')
-    const observed = await Promise.all(entries.map(async entry => {
-      const path = join(this.stateRoot, entry.name, 'bot.json')
-      try { return { id: entry.name, path, key: identity(await stat(path, { bigint: true })) } }
-      catch (error) { if (error.code === 'ENOENT') return null; throw error }
-    }))
-    // Large avatars stay in one parsed profile; only file metadata is read in parallel.
-    for (const item of observed.filter(Boolean)) {
-      const cached = this.#profileCache.get(item.id)
-      if (cached?.key === item.key) { profiles.push(cached.profile); continue }
-      const profile = await this.readProfile(item.id)
-      if (identity(await stat(item.path, { bigint: true })) === item.key) this.#profileCache.set(item.id, { key: item.key, profile })
-      else this.#profileCache.delete(item.id)
-      profiles.push(profile)
-    }
+    const observed = await Promise.all(entries.map(async entry => ({ id: entry.name, key: await this.#profileKey(entry.name) })))
+    for (const item of observed.filter(item => item.key)) profiles.push(await this.#readCurrent(item.id, item.key))
     const present = new Set(profiles.map(profile => profile.id))
     for (const id of this.#profileCache.keys()) if (!present.has(id)) this.#profileCache.delete(id)
     profiles.sort((a, b) => a.id.localeCompare(b.id))
@@ -273,9 +295,9 @@ export class BotRegistry extends Map {
         const sources = new Set([current.terminalId, ...(current[pendingDocsSources] ?? [])])
         sources.delete(profile.terminalId)
         profile[pendingDocsSources] = [...sources]
+        this.#rebinds.set(id, (this.#rebinds.get(id) ?? 0) + 1)
       }
       await this.writeProfile(profile)
-      if (rebound && (!profile.terminalId || saved.folderCheck?.checked)) await this.#syncPendingDocs(profile)
       await this.refresh()
     })
     const previous = this.#instructionWrites.get(id) ?? Promise.resolve()
@@ -389,33 +411,49 @@ export class BotRegistry extends Map {
     saved.folderCheck = { checked: reason === null && result.botDir?.ready === true, reason, observedAt, ...(action ? { action } : {}) }
   }
 
-  async retryPendingDocs(id, terminalId) {
-    if (!this.get(id)?.[pendingDocsSources]?.length) return
-    await this.#mutateProfile(id, async () => {
-      await this.refresh()
-      const profile = this.get(id)
-      if (profile?.terminalId === terminalId) await this.#syncPendingDocs(profile)
-    })
+  // remote-seat.md "Pending-docs drain": one job per Bot; the profile lock is never held during the copy.
+  drainPendingDocs(id, proceed = () => true) {
+    let job = this.#docsDrains.get(id)
+    if (!job) {
+      job = this.#drainPendingDocs(id, proceed).finally(() => this.#docsDrains.delete(id))
+      this.#docsDrains.set(id, job)
+    }
+    return job
   }
 
-  async #syncPendingDocs(profile) {
-    const sources = profile[pendingDocsSources]
-    if (!sources?.length || !this.terminals.syncDocs || profile.terminalId === 'container') return
-    const botId = profile.id, to = profile.terminalId || 'container'
-    const remaining = []
-    for (const terminalId of sources) {
-      // The provider reserves this endpoint for the local container.
-      if (terminalId === 'container') { remaining.push(terminalId); continue }
-      const from = terminalId || 'container'
-      try {
-        const receipt = await this.terminals.syncDocs({ botId, from, to })
-        if (receipt?.botId === botId && receipt.from === from && receipt.to === to && receipt.reason === null) continue
-      } catch { /* Keep the source queued if the provider is unavailable or the transfer was interrupted. */ }
-      remaining.push(terminalId)
-    }
-    if (remaining.length < sources.length) {
-      await this.writeProfile({ ...profile, [pendingDocsSources]: remaining })
-      await this.refresh()
+  async #drainPendingDocs(id, proceed) {
+    let again = true
+    while (again && proceed() && this.get(id)?.[pendingDocsSources]?.length && this.terminals.syncDocs) {
+      again = false
+      let profile, rebinds
+      await this.#mutateProfile(id, async () => {
+        await this.refresh()
+        profile = this.get(id)
+        rebinds = this.#rebinds.get(id)
+      })
+      const sources = profile?.[pendingDocsSources]
+      if (!sources?.length || profile.terminalId === 'container') return
+      const to = profile.terminalId || 'container', copied = new Set()
+      for (const terminalId of sources) {
+        if (!proceed()) break
+        // The provider reserves this endpoint for the local container.
+        if (terminalId === 'container') continue
+        const from = terminalId || 'container'
+        try {
+          const receipt = await this.terminals.syncDocs({ botId: id, from, to })
+          if (receipt?.botId === id && receipt.from === from && receipt.to === to && receipt.reason === null) copied.add(terminalId)
+        } catch { /* Keep the source queued if the provider is unavailable or the transfer was interrupted. */ }
+      }
+      await this.#mutateProfile(id, async () => {
+        await this.refresh()
+        const latest = this.get(id)
+        if (!latest) return
+        // A rebind during the copy: the files may have gone to a former target, or a source was written again.
+        if (this.#rebinds.get(id) !== rebinds) { again = true; return }
+        if (!copied.size) return
+        await this.writeProfile({ ...latest, [pendingDocsSources]: (latest[pendingDocsSources] ?? []).filter(source => !copied.has(source)) })
+        await this.refresh()
+      })
     }
   }
 
@@ -843,7 +881,6 @@ export class BotRegistry extends Map {
     await this.refresh()
     const profile = this.get(id)
     if (!profile) throw new Error(`BOT_NOT_FOUND: ${id}`)
-    if (!profile.terminalId) await this.retryPendingDocs(id, '')
     await this.projectFiles.prepareStartupContext(profile, `${shortTermMemory.trim()}\n`, await this.#body(profile, shortTermMemory.trim()))
   }
 
@@ -907,8 +944,12 @@ function normalizeProfile(value) {
   const assignment = typeof value.assignment === 'string' ? value.assignment.trim() : typeof value.position === 'string' ? value.position.trim() : ''
   const jobTitleId = typeof value.jobTitleId === 'string' ? value.jobTitleId : null
   const role = typeof value.role === 'string' && value.role.length > 0 ? value.role : legacy.role
-  const model = typeof value.model === 'string' ? value.model.trim() : ''
-  const reasoningEffort = typeof value.reasoningEffort === 'string' ? value.reasoningEffort.trim() : ''
+  const stored = {
+    model: typeof value.model === 'string' ? value.model.trim() : '',
+    reasoningEffort: typeof value.reasoningEffort === 'string' ? value.reasoningEffort.trim() : '',
+  }
+  // limit-wait.md "Part 1": reading and saving share this, so only the spelling changes, never the configuration.
+  const { model, reasoningEffort } = value.harness === 'antigravity' ? antigravityModelId(stored.model, stored.reasoningEffort) : stored
   const session = typeof value.session === 'string' && value.session.trim() ? value.session.trim() : value.id
   if (!name || name.length > 100) throw new Error('BOT_NAME_INVALID')
   if (assignment.length > 100) throw new Error('BOT_ASSIGNMENT_INVALID')

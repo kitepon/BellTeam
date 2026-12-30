@@ -219,7 +219,11 @@ test('a delivery_wait failure keeps unsettled, its AITERM_TURN code and the wait
   assert.equal(envelope.waitOutcome, 'unknown'); assert.equal(envelope.turnCode, 'AITERM_TURN_UNDEFINED'); assert.equal(envelope.waitFailureCode, 'AITERM_WAIT_FAILED')
   const uncoded = row(Object.assign(new Error('AITERM_TURN_UNDEFINED'), { waitFailure: { kind: 'metadata', code: null } }))
   assert.deepEqual(uncoded.waitFailure, { kind: 'metadata', code: null })
-  assert.equal(row(Object.assign(new Error('AITERM_TURN_UNDEFINED'), { waitFailure: { kind: 'metadata', code: 'secret words' } })).waitFailure, undefined)
+  const waitFailure = (kind, code) => row(Object.assign(new Error('AITERM_TURN_UNDEFINED'), { waitFailure: { kind, code } })).waitFailure
+  assert.deepEqual(waitFailure('other', 'ERR_STRING_TOO_LONG'), { kind: 'other', code: 'ERR_STRING_TOO_LONG' })
+  assert.deepEqual(waitFailure('input_changed', null), { kind: 'input_changed', code: null })
+  for (const code of ['secret words', 'ENV=1', 'ENOENT\n', 1]) assert.deepEqual(waitFailure('metadata', code), { kind: 'metadata', code: 'UNKNOWN' })
+  assert.equal(waitFailure('secret words', 'ENOENT'), undefined)
   const hostile = row(Object.assign(new Error('secret words'), { waitOutcome: 'x', waitFailureCode: 'secret words' }))
   assert.equal(hostile.turnCode, undefined); assert.equal(hostile.waitFailureCode, undefined); assert.doesNotMatch(JSON.stringify(hostile), /secret/u)
 })

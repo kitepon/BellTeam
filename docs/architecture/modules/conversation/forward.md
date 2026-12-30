@@ -66,7 +66,7 @@ origin := { kind: "forward", from: {id, name}, at, content_start }
 | --- | --- |
 | `message` | the composed text of the row: the Owner's comment, a blank line, then the content (forward: the original's text, whole; share: `share.text`, then each URL on its own line). With no comment it is the content alone. This is what a released client shows, so it always reads as a normal message |
 | `origin.content_start` | offset in Unicode code points where the content starts inside `message`; `0` when there is no comment. A client that knows `origin` draws `message[0, content_start)` as the comment and `message[content_start…]` as the forwarded or shared content |
-| `origin.from`, `origin.at` | forward only: sender and time of the original. When the original is itself a forward, these name the **original author** it came from, not the Owner |
+| `origin.from`, `origin.at` | forward only: sender and time of the original. When the original is itself a forward, these name the **original author** it came from, not the Owner. A clone author adds `origin.from.clone: {number?}` ([clone-chat.md](clone-chat.md#rows)) |
 | `origin.app`, `origin.urls` | share only, as sent (`urls` repeated so clients can make them tappable without parsing) |
 | images | forwarded images are **copied** into new saved images of the destination row, so the forward survives the original's Bot being removed (read through the parent effect in [Forwarded images](#forwarded-images)); shared images are saved like any attached image. Both use the usual `image`, `image_count`, `image_asset(s)` fields and the [image original](image-original.md) URLs |
 

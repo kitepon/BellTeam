@@ -1,4 +1,5 @@
 import { CardTimelines } from './card-timelines.mjs'
+import { message } from './usage/messages.mjs'
 import { randomUUID } from 'node:crypto'
 import { EventEmitter } from 'node:events'
 import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
@@ -62,7 +63,7 @@ export class SecretRequests {
     return { ...item, inputOptions: { preferred: 'stored', onePasswordAvailable: false } }
   }
 
-  async create({ botId, roomId = null, toolId, label, message, oneTime = false }) {
+  async create({ botId, roomId = null, toolId, label, message, oneTime = false, cloneId }) {
     await this.bots.refresh?.()
     if (!this.bots.has(botId)) throw new Error('BOT_NOT_FOUND')
     if (typeof toolId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/u.test(toolId)
@@ -76,7 +77,7 @@ export class SecretRequests {
     }
     const item = {
       id: randomUUID(), botId, roomId, toolId, label, message,
-      at: new Date().toISOString(), status: 'pending', ...(oneTime ? { oneTime } : {}),
+      at: new Date().toISOString(), status: 'pending', ...(oneTime ? { oneTime } : {}), ...(cloneId ? { cloneId } : {}),
     }
     await this.save(item)
     this.onRequest(this.get(item.id))
@@ -147,7 +148,7 @@ export class SecretRequests {
     this.events.emit('change', { all: false, topics: ['requests'], botIds: [item.botId], roomIds: item.roomId ? [item.roomId] : [] })
   }
 
-  async submit(id, value) {
+  async submit(id, value, _context, locale) {
     if (this.get(id).botId === null && this.get(id).status === 'submitted') return this.terminalKeyOperation(async () => {
       const item = this.getPrivate(id)
       if (item.terminalSuperseded) throw new Error('SECRET_REQUEST_CLOSED')
@@ -165,7 +166,7 @@ export class SecretRequests {
     if (login) return this.finish(id, async item => {
       this.loginValues.set(item.id, value)
       return { ...item, status: 'submitted' }
-    }).catch(failure => { if (this.getPrivate(id).status !== 'submitted') this.loginValues.delete(id); throw failure })
+    }, { locale }).catch(failure => { if (this.getPrivate(id).status !== 'submitted') this.loginValues.delete(id); throw failure })
     return this.finish(id, async item => {
       const directory = join(this.toolsDirectory, item.toolId, 'secrets')
       await mkdir(directory, { recursive: true, mode: 0o700 })
@@ -173,7 +174,7 @@ export class SecretRequests {
       // 再送や中断後の再操作で、登録済みのファイルを上書きしない。
       await writeFile(path, value, { mode: 0o600, flag: 'wx' })
       return { ...item, status: 'submitted', path }
-    })
+    }, { locale })
   }
 
   // Only a trusted composition can register a fixed provider capability.
@@ -201,9 +202,9 @@ export class SecretRequests {
   watchRecovery(listener) { this.events.on('recovery', listener); return () => this.events.off('recovery', listener) }
   close() { this.credentials.close() }
 
-  async cancel(id) {
-    if (this.#submittedBotRequest(id)) return this.erase(id)
-    return this.finish(id, async item => ({ ...item, status: 'cancelled' }))
+  async cancel(id, _context, locale) {
+    if (this.#submittedBotRequest(id)) return this.erase(id, {}, { locale })
+    return this.finish(id, async item => ({ ...item, status: 'cancelled' }), { locale })
   }
 
   // 依頼したBotが、未入力の自分の依頼を取り下げる。画面のカードはオーナーの取消と同じ「取消」になる。
@@ -225,17 +226,17 @@ export class SecretRequests {
     }, { ...options, from: 'submitted' })
   }
 
-  async finish(id, update, { notify = true } = {}) {
+  async finish(id, update, { notify = true, locale } = {}) {
     if (this.get(id).botId === null) return this.terminalKeyOperation(() => this.finishRequest(id, update, { notify: false }))
-    return this.finishRequest(id, update, { notify })
+    return this.finishRequest(id, update, { notify, locale })
   }
 
-  async finishRequest(id, update, { notify = true, from = 'pending' } = {}) {
+  async finishRequest(id, update, { notify = true, from = 'pending', locale } = {}) {
     const item = this.get(id)
     if (item.status !== from || this.busy.has(id)) throw new Error('SECRET_REQUEST_CLOSED')
     this.busy.add(id)
     try {
-      const result = await update(item)
+      const result = { ...await update(item), ...(locale ? { locale } : {}) }
       if (!notify) {
         await this.save({ ...result, notification: 'not_needed' })
         if (result.botId === null && result.status === 'submitted') await this.bindCredential(id, { terminalId: result.terminalId, purpose: result.purpose })
@@ -269,9 +270,9 @@ export class SecretRequests {
 }
 
 export function secretCompletionMessage(item) {
-  const destination = item.roomId ? `ルーム ${item.roomId} で依頼した` : 'あなたが依頼した'
-  const result = item.status === 'submitted'
-    ? `登録されました。${item.path ? `保存先: ${item.path}\n利用するプログラムからこのファイルを読み込み、標準入力や認証APIへ渡してください。` : '利用するプログラムへ、秘密入力の承認済み解決窓口から直接渡してください。'}本体と席のユーザーが異なる場合は、承認済みの管理経路で利用するプログラムへ直接渡してください。値を表示したり、会話・ツール出力・ログ・Gitへ書いたりしないでください。`
-    : '入力は取り消されました。'
-  return `${destination}「${item.label}」の秘密情報入力（${item.id}）について、${result}`
+  const text = (key, values) => message(key, values, item.locale)
+  const care = () => ({ care: text('secret.completion.care') })
+  const result = item.status !== 'submitted' ? text('secret.completion.cancelled')
+    : item.path ? text('secret.completion.savedFile', { path: item.path, ...care() }) : text('secret.completion.direct', care())
+  return text(item.roomId ? 'secret.completion.room' : 'secret.completion.own', { roomId: item.roomId, label: item.label, id: item.id, result })
 }

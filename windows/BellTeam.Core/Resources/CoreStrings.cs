@@ -109,6 +109,7 @@ internal static class CoreStrings
     public static string Approvals_Field_3 => Get("Approvals_Field_3");
     public static string Approvals_Field_5 => Get("Approvals_Field_5");
     public static string Approvals_Field_6 => Get("Approvals_Field_6");
+    public static string Approvals_QuoteHeader => Get("Approvals_QuoteHeader");
     public static string Approvals_HistoryRows_1 => Get("Approvals_HistoryRows_1");
     public static string Approvals_HistoryRows_10 => Get("Approvals_HistoryRows_10");
     public static string Approvals_HistoryRows_2(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Approvals_HistoryRows_2"), a0);
@@ -354,6 +355,24 @@ internal static class CoreStrings
     public static string LatticeChart_StateInfo_2 => Get("LatticeChart_StateInfo_2");
     public static string LatticeChart_StateInfo_3 => Get("LatticeChart_StateInfo_3");
     public static string LatticeChart_StateInfo_6 => Get("LatticeChart_StateInfo_6");
+    public static string LatticeDetail_Done => Get("LatticeDetail_Done");
+    public static string LatticeDetail_Retired => Get("LatticeDetail_Retired");
+    public static string LatticeDetail_Blocked => Get("LatticeDetail_Blocked");
+    public static string LatticeDetail_WaitDecision => Get("LatticeDetail_WaitDecision");
+    public static string LatticeDetail_WaitPrevious => Get("LatticeDetail_WaitPrevious");
+    public static string LatticeDetail_More(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("LatticeDetail_More"), a0);
+    public static string LatticeDetail_WaitConnection => Get("LatticeDetail_WaitConnection");
+    public static string LatticeDetail_WaitOwner(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("LatticeDetail_WaitOwner"), a0);
+    public static string LatticeDetail_Ready => Get("LatticeDetail_Ready");
+    public static string LatticeDetail_ReadyUnassigned => Get("LatticeDetail_ReadyUnassigned");
+    public static string LatticeDetail_NotStarted => Get("LatticeDetail_NotStarted");
+    public static string LatticeDetail_Links(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("LatticeDetail_Links"), a0, a1);
+    public static string LatticeDetail_Record => Get("LatticeDetail_Record");
+    public static string LatticeDetail_Finished(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("LatticeDetail_Finished"), a0);
+    public static string LatticeDetail_Time(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("LatticeDetail_Time"), a0);
+    public static string LatticeDetail_ShowAll => Get("LatticeDetail_ShowAll");
+    public static string LatticeDetail_Fold => Get("LatticeDetail_Fold");
+    public static string LatticeDetail_Now => Get("LatticeDetail_Now");
     public static string LatticeChart_Title_1 => Get("LatticeChart_Title_1");
     public static string LatticeChart_Unassigned_1 => Get("LatticeChart_Unassigned_1");
     public static string LatticeChart_UnavailableNext_1 => Get("LatticeChart_UnavailableNext_1");
@@ -1117,4 +1136,13 @@ internal static class CoreStrings
     public static string SettingsStatus_Detail_Memory => Get("SettingsStatus_Detail_Memory");
     public static string SettingsStatus_Title_JobTitles => Get("SettingsStatus_Title_JobTitles");
     public static string SettingsStatus_Detail_JobTitles => Get("SettingsStatus_Detail_JobTitles");
+    public static string CloneChat_All => Get("CloneChat_All");
+    public static string CloneChat_Main => Get("CloneChat_Main");
+    public static string CloneChat_Tab(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("CloneChat_Tab"), a0);
+    public static string CloneChat_TabUnnumbered => Get("CloneChat_TabUnnumbered");
+    public static string CloneChat_Name(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("CloneChat_Name"), a0, a1);
+    public static string CloneChat_NameUnnumbered(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("CloneChat_NameUnnumbered"), a0);
+    public static string CloneChat_SendTo(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("CloneChat_SendTo"), a0);
+    public static string SettingsStatus_Title_Retention => Get("SettingsStatus_Title_Retention");
+    public static string SettingsStatus_Detail_Retention => Get("SettingsStatus_Detail_Retention");
 }

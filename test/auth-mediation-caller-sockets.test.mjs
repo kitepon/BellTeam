@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
 import { chmod, lstat, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises'
-import { connect } from 'node:net'
+import { connect, createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import { createAuthMediationCallerSockets } from '../src/auth-mediation-caller-sockets.mjs'
 import { relayAnswer } from '../src/auth-mediation-relay.mjs'
-import { validateAuthMediationRequest } from '../src/auth-mediation-protocol.mjs'
+import { validateAuthMediationRequest, HTTP_LINE_CEILING, CALLER_LINE_COST, CALLER_LINE_BUDGET, CALLER_LINE_IDLE_MS, CALLER_LINE_BASE_MS, CALLER_LINE_MIN_RATE, CALLER_MAX_DRAINING } from '../src/auth-mediation-protocol.mjs'
 
 const ask = (path, line) => new Promise((resolve, reject) => { const c = connect(path); let out = ''; c.setEncoding('utf8'); c.on('error', reject); c.on('data', d => { out += d }); c.on('end', () => resolve(out)); c.on('connect', () => c.write(line)) })
 const setup = async t => { const dir = await mkdtemp(join(tmpdir(), 'body-callers-')); t.after(() => rm(dir, { recursive: true, force: true })); return dir }
@@ -175,4 +175,110 @@ test('relay start removes the socket a retired caller left, and nothing else', a
   await new Promise((resolve, reject) => { relay.stdout.once('data', resolve); relay.once('exit', code => reject(new Error('relay exit ' + code))) })
   await assert.rejects(lstat(sock('poly-daily')), { code: 'ENOENT' })
   assert.equal((await lstat(sock('plain'))).isFile(), true); assert.equal((await lstat(sock('mmobank'))).isSocket(), true)
+})
+
+// Caller request-line admission (README "Caller request-line admission", SEC-342).
+const BUSY = { outcome: 'error', error: 'The module is busy; try again.' }
+const wrapLine = (data = 'AA==') => JSON.stringify({ op: 'wrap', name: 'k', data }) + '\n'
+// Opens a connection, sends part of a line and keeps it: rest() sends the remainder; answer is what came back.
+const hold = async (path, first) => {
+  const c = connect({ path, allowHalfOpen: true }); let out = '', failed = false; c.setEncoding('utf8'); c.on('error', () => { failed = true }); c.on('data', d => { out += d })
+  const answer = new Promise(resolve => { const end = () => resolve(out ? JSON.parse(out) : null); c.once('end', end); c.once('close', end) })
+  await new Promise(resolve => c.once('connect', resolve))
+  if (first) await new Promise(resolve => c.write(first, resolve))
+  // true once a later write is refused: the other end closed, not merely finished writing
+  const closed = async () => { c.write(' '); await pause(50); return failed }
+  return { c, answer, closed, rest: text => c.write(text) }
+}
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms))
+const served = async (t, facade, options = {}) => {
+  const dir = await setup(t), physicalRoot = join(dir, 'protected')
+  for (const name of ['one', 'two']) await mkdir(join(physicalRoot, name), { recursive: true, mode: 0o750 })
+  const hosted = createAuthMediationCallerSockets({ facade, root: join(dir, 'logical'), physicalRoot, streamDir: join(dir, '.s'), ...options })
+  await hosted.start(); t.after(() => hosted.close())
+  return name => join(physicalRoot, name, name + '.sock')
+}
+const granted = { keyuse: async () => ({ outcome: 'granted' }) }
+const small = { budget: 64 * 1024, cost: 1024, idleMs: 2000, baseMs: 5000, minRate: 1 << 20, maxDraining: 2 }
+
+test('admission with the real limits: two 100 MiB image requests of one caller and one of another are answered, and a small call of the same caller passes while two maximal lines are held', async t => {
+  const path = await served(t, granted), image = 'A'.repeat(Math.ceil((100 << 20) / 3) * 4), full = wrapLine(image)
+  for (const reply of await Promise.all([ask(path('one'), full), ask(path('one'), full), ask(path('two'), full)])) assert.equal(JSON.parse(reply).outcome, 'granted')
+  const maximal = wrapLine('A'.repeat(HTTP_LINE_CEILING - wrapLine('').length + 1)), open = maximal.slice(0, -1)
+  const held = [await hold(path('one'), open), await hold(path('one'), open)]
+  await pause(500)
+  assert.equal(JSON.parse(await ask(path('one'), wrapLine())).outcome, 'granted')
+  for (const one of held) { one.rest('\n'); assert.equal((await one.answer).outcome, 'granted') }
+})
+
+test('admission: only the excess connection of a caller is busy, the held one and the other caller are answered, and the budget comes back', async t => {
+  const path = await served(t, granted, { limits: small }), half = 'A'.repeat(40 * 1024)
+  const first = await hold(path('one'), '{"op":"wrap","name":"k","data":"' + half)
+  await pause(50)
+  assert.deepEqual(JSON.parse(await ask(path('one'), wrapLine(half))), BUSY)
+  assert.equal(JSON.parse(await ask(path('two'), wrapLine(half))).outcome, 'granted')
+  first.rest('"}\n'); assert.equal((await first.answer).outcome, 'granted')
+  assert.equal(JSON.parse(await ask(path('one'), wrapLine(half))).outcome, 'granted')
+})
+
+test('admission: refused connections past the draining bound are closed at once', async t => {
+  const path = await served(t, granted, { limits: { ...small, budget: 1024 } })
+  await hold(path('one')); await pause(50)
+  const started = Date.now(), drained = [await hold(path('one')), await hold(path('one'))]
+  await pause(50)
+  const past = await hold(path('one'))
+  assert.deepEqual(await past.answer, BUSY); assert.ok(Date.now() - started < 1000)
+  assert.deepEqual([await drained[0].closed(), await drained[1].closed(), await past.closed()], [false, false, true])
+})
+
+test('admission: a trickled line is ended by the total deadline, which grows with the bytes received', async t => {
+  const path = await served(t, granted, { limits: { ...small, idleMs: 400, baseMs: 600, minRate: 1024 } })
+  const trickle = async (first, forMs) => {
+    const one = await hold(path('one'), first), started = Date.now()
+    const timer = setInterval(() => { if (Date.now() - started < forMs) one.rest(' '); else clearInterval(timer) }, 100)
+    const reply = await one.answer; clearInterval(timer)
+    return { reply, ms: Date.now() - started }
+  }
+  const slow = await trickle('{', 5000), bigger = await trickle('{' + ' '.repeat(2048), 5000)
+  assert.equal(slow.reply.error, 'Bad request.'); assert.ok(slow.ms >= 500 && slow.ms < 1500, String(slow.ms))
+  assert.ok(bigger.ms >= 2300, String(bigger.ms)) // 600 ms + 2 KiB at 1 KiB/s
+})
+
+test('admission: a timed-out http-stream keeps its request charged until the facade call settles', async t => {
+  let settle; const facade = { ...granted, http: () => new Promise(resolve => { settle = resolve }) }
+  const path = await served(t, facade, { limits: small, setTimer: (fn, ms) => setTimeout(fn, ms === 75000 ? 50 : ms) })
+  const big = 'A'.repeat(40 * 1024)
+  const reply = JSON.parse(await ask(path('one'), JSON.stringify({ op: 'http-stream', name: 'n', method: 'POST', path: '/', body: big }) + '\n'))
+  assert.equal(reply.error, 'Timed out.')
+  assert.deepEqual(JSON.parse(await ask(path('one'), wrapLine(big))), BUSY)
+  settle({ outcome: 'denied' }); await pause(50)
+  assert.equal(JSON.parse(await ask(path('one'), wrapLine(big))).outcome, 'granted')
+})
+
+test('admission: relay.py repeats the protocol numbers', () => {
+  const py = spawnSync('python3', ['-c', 'import importlib.util as u,sys; s=u.spec_from_file_location("r",sys.argv[1]); r=u.module_from_spec(s); s.loader.exec_module(r); print(r.CALLER_LINE_COST,r.CALLER_LINE_BUDGET,r.CALLER_LINE_IDLE*1000,r.CALLER_LINE_BASE*1000,r.CALLER_LINE_MIN_RATE,r.CALLER_MAX_DRAINING)', RELAY], { encoding: 'utf8', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } })
+  assert.equal(py.stdout.trim(), [CALLER_LINE_COST, CALLER_LINE_BUDGET, CALLER_LINE_IDLE_MS, CALLER_LINE_BASE_MS, CALLER_LINE_MIN_RATE, CALLER_MAX_DRAINING].join(' '), py.stderr)
+})
+
+test('admission in relay.py: excess is busy, others are answered, the draining bound holds, a trickled line ends', async t => {
+  const dir = await setup(t), bodyPath = join(dir, 'body.sock')
+  const body = createServer(c => { let buf = ''; c.on('data', d => { buf += d; if (buf.includes('\n')) c.end('{"outcome":"granted"}\n') }) })
+  await new Promise(resolve => body.listen(bodyPath, resolve)); t.after(() => body.close())
+  const boot = 'import importlib.util as u,sys; s=u.spec_from_file_location("r",sys.argv[1]); r=u.module_from_spec(s); s.loader.exec_module(r); r.CALLER_LINE_COST=1024; r.CALLER_LINE_BUDGET=65536; r.CALLER_LINE_IDLE=2; r.CALLER_LINE_BASE=1; r.CALLER_MAX_DRAINING=2; r.main()'
+  const child = spawn('python3', ['-c', boot, RELAY], { env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', AUTH_RELAY_DIR: join(dir, 'share'), AUTH_RELAY_BODY: bodyPath } })
+  t.after(() => child.kill('SIGTERM')); await new Promise(resolve => child.stdout.once('data', resolve))
+  const path = name => join(dir, 'share', 'callers', name, name + '.sock'), half = 'A'.repeat(40 * 1024)
+  const first = await hold(path('mmobank'), '{"op":"wrap","data":"' + half)
+  await pause(100)
+  assert.deepEqual(JSON.parse(await ask(path('mmobank'), wrapLine(half))), BUSY)
+  assert.equal(JSON.parse(await ask(path('books'), wrapLine(half))).outcome, 'granted')
+  assert.equal(JSON.parse(await ask(path('mmobank'), wrapLine())).outcome, 'granted')
+  first.rest('"}\n'); assert.equal((await first.answer).outcome, 'granted')
+  assert.equal(JSON.parse(await ask(path('mmobank'), wrapLine(half))).outcome, 'granted')
+  const started = Date.now(), slow = await hold(path('books'), '{')
+  assert.equal((await slow.answer).error, 'Bad request.'); assert.ok(Date.now() - started < 1900)
+  const filler = await hold(path('ip-mcp'), 'x'.repeat(65000)); await pause(100)
+  const refused = []; for (let i = 0; i < 4; i++) refused.push(await hold(path('ip-mcp')))
+  for (const one of refused) assert.deepEqual(await one.answer, BUSY)
+  filler.c.destroy()
 })

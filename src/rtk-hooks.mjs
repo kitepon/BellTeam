@@ -29,16 +29,21 @@ export async function trustCodexHook(home, hooksFile, withCodexAppServer, env, c
 }
 
 // 公式App Server（`codex app-server`）へstdioでつなぎ、threadもturnも作らずに設定だけを扱う。
-export async function codexAppServer(env, use) {
+// State: open -> dead(reason). Every request has its own deadline; once dead, request() refuses at once and the next call spawns a new child.
+export async function codexAppServer(env, use, { timeoutMs = 30_000 } = {}) {
   const child = spawn('codex', ['app-server', '--listen', 'stdio://'], { env, stdio: ['pipe', 'pipe', 'pipe'] })
   let buffer = ''
   let nextId = 0
   const waiting = new Map()
-  const fail = error => { for (const { reject } of waiting.values()) reject(error); waiting.clear() }
+  let dead = null
+  const settle = id => { const pending = waiting.get(id); if (pending) { clearTimeout(pending.timer); waiting.delete(id) } return pending }
+  const die = error => { dead ??= error; for (const id of [...waiting.keys()]) settle(id).reject(dead) }
   child.stderr.resume()
-  child.on('error', fail)
+  child.on('error', die)
+  // EPIPE can arrive before 'error'/'exit'; those carry the real reason (ENOENT, exit code), and a half-closed stdin hits the deadline.
+  child.stdin.on('error', () => {})
   // Messages reach the body log: Codex's stderr and remote error objects can echo config values (tokens), so only codes go out.
-  child.on('exit', code => fail(new Error(`CODEX_APP_SERVER_EXITED: ${code}`)))
+  child.on('exit', code => die(new Error(`CODEX_APP_SERVER_EXITED: ${code}`)))
   child.stdout.on('data', data => {
     buffer += data
     let index
@@ -47,23 +52,25 @@ export async function codexAppServer(env, use) {
       buffer = buffer.slice(index + 1)
       let message
       try { message = JSON.parse(line) } catch { continue }
-      const pending = waiting.get(message.id)
+      const pending = settle(message.id)
       if (!pending) continue
-      waiting.delete(message.id)
       if (message.error) pending.reject(new Error(`CODEX_APP_SERVER_ERROR: ${Number.isInteger(message.error?.code) ? message.error.code : '不明'}`))
       else pending.resolve(message.result)
     }
   })
   const request = (method, params) => new Promise((resolve, reject) => {
+    if (dead) return reject(dead)
     const id = ++nextId
-    waiting.set(id, { resolve, reject })
+    const timer = setTimeout(() => { die(new Error('CODEX_APP_SERVER_TIMEOUT')); child.kill('SIGKILL') }, timeoutMs)
+    waiting.set(id, { resolve, reject, timer })
     child.stdin.write(`${JSON.stringify({ id, method, params })}\n`)
   })
   try {
     await request('initialize', { clientInfo: { name: 'bellteam', version: '1' }, capabilities: { experimentalApi: true } })
-    child.stdin.write(`${JSON.stringify({ method: 'initialized' })}\n`)
+    if (!dead) child.stdin.write(`${JSON.stringify({ method: 'initialized' })}\n`)
     return await use(request)
   } finally {
+    for (const id of [...waiting.keys()]) settle(id)
     child.kill()
   }
 }

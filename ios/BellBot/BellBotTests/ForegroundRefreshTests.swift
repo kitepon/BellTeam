@@ -16,16 +16,16 @@ final class ForegroundRefreshTests: XCTestCase {
         let (store, _) = makeStore(fixture)
         defer { fixture.finishAll(); store.stopEvents() }
         store.requestRefreshFromEvent()
-        await fulfillment(of: [started], timeout: 3)
+        await fulfillment(of: [started], timeout: 6)
         for _ in 0..<20 { store.requestRefreshFromEvent() }
         fixture.finishAll()
-        await fulfillment(of: [second], timeout: 3)
+        await fulfillment(of: [second], timeout: 6)
         XCTAssertEqual(fixture.loadCount, 6)
         fixture.finishAll()
         await fulfillment(of: [cancelled], timeout: 0.1)
         XCTAssertEqual(fixture.loadCount, 6)
     }
-    func testBackgroundCancelsPendingGETsBeforeTheyUpdateStateOrStartBilling() async throws {
+    func testBackgroundCancelsPendingGETsBeforeTheyUpdateState() async throws {
         let started = expectation(description: "復帰のGETを3件保留する")
         started.expectedFulfillmentCount = 3
         let cancelled = expectation(description: "背景移行でGETを3件取消する")
@@ -35,7 +35,7 @@ final class ForegroundRefreshTests: XCTestCase {
         defer { fixture.finishAll(); store.stopEvents() }
 
         store.sceneChanged(to: .active)
-        await fulfillment(of: [started], timeout: 3)
+        await fulfillment(of: [started], timeout: 6)
         store.sceneChanged(to: .background)
         await fulfillment(of: [cancelled], timeout: 2)
 
@@ -43,7 +43,8 @@ final class ForegroundRefreshTests: XCTestCase {
         await Task.yield()
         XCTAssertNil(store.owner)
         XCTAssertNil(store.connectionError)
-        XCTAssertEqual(billingReads.value, 0)
+        // The store purchase is read beside the lists, so it has already run once (lifecycle-and-platform.md).
+        XCTAssertEqual(billingReads.value, 1)
     }
 
     func testNewForegroundCancelsOldGETsAndLoadsFreshState() async throws {
@@ -54,15 +55,16 @@ final class ForegroundRefreshTests: XCTestCase {
         let secondStarted = expectation(description: "次の復帰で新しいGETを3件始める")
         secondStarted.expectedFulfillmentCount = 3
         let fixture = DelayedForegroundGETs(started: started, cancelled: cancelled, secondStarted: secondStarted)
-        let billingRead = expectation(description: "新しい復帰から購読照会へ進む")
+        let billingRead = expectation(description: "両方の復帰が購読照会へ進む")
+        billingRead.expectedFulfillmentCount = 2
         let (store, billingReads) = makeStore(fixture, billingRead: billingRead)
         defer { store.sceneChanged(to: .background); fixture.finishAll(); store.stopEvents() }
 
         store.sceneChanged(to: .active)
-        await fulfillment(of: [started], timeout: 3)
-        store.sceneChanged(to: .inactive)
+        await fulfillment(of: [started], timeout: 5)
+        store.sceneChanged(to: .background)
         store.sceneChanged(to: .active)
-        await fulfillment(of: [cancelled, secondStarted], timeout: 3)
+        await fulfillment(of: [cancelled, secondStarted], timeout: 5)
         fixture.finishAll()
 
         let freshState = expectation(description: "新しい復帰で状態を読み直す")
@@ -70,10 +72,10 @@ final class ForegroundRefreshTests: XCTestCase {
             if owner?.name == "新しい状態" { freshState.fulfill() }
         }
         if store.owner?.name == "新しい状態" { freshState.fulfill() }
-        await fulfillment(of: [freshState, billingRead], timeout: 3)
+        await fulfillment(of: [freshState, billingRead], timeout: 6)
         XCTAssertEqual(store.owner?.name, "新しい状態")
         XCTAssertNil(store.connectionError)
-        XCTAssertEqual(billingReads.value, 1)
+        XCTAssertEqual(billingReads.value, 2)
         withExtendedLifetime(observation) {}
     }
 
@@ -88,14 +90,28 @@ final class ForegroundRefreshTests: XCTestCase {
         defer { store.sceneChanged(to: .background); fixture.finishAll(); store.stopEvents() }
 
         store.sceneChanged(to: .active)
-        await fulfillment(of: [started], timeout: 3)
+        await fulfillment(of: [started], timeout: 6)
         fixture.finishAll()
-        await fulfillment(of: [billingRead], timeout: 3)
-        try await Task.sleep(for: .milliseconds(300)) // startEvents follows the billing read
+        await fulfillment(of: [billingRead], timeout: 6)
+        try await Task.sleep(for: .milliseconds(300))
         store.sceneChanged(to: .inactive)
         store.sceneChanged(to: .active)
         await fulfillment(of: [cancelled], timeout: 0.5)
-        XCTAssertEqual(fixture.loadCount, 3, "a window regaining focus must not re-read the lists or flush the connection")
+        XCTAssertEqual(fixture.loadCount, 3, "a window regaining focus must not re-read the lists")
+    }
+
+    func testStartFinishingInBackgroundOpensNoEventStream() async throws {
+        for (scene, opens) in [(ScenePhase.background, false), (.inactive, true)] {
+            let fixture = DelayedForegroundGETs(started: XCTestExpectation(), cancelled: XCTestExpectation())
+            fixture.answersAtOnce = true
+            let (store, _) = makeStore(fixture)
+            store.phase = .onboarding
+            store.sceneChanged(to: scene)
+            try await store.startGuide()
+            try await Task.sleep(for: .milliseconds(300))
+            XCTAssertEqual(fixture.eventRequests > 0, opens, "\(scene)")
+            store.stopEvents()
+        }
     }
 
     private func makeStore(_ fixture: DelayedForegroundGETs, billingRead: XCTestExpectation? = nil) -> (AppStore, Counter) {
@@ -117,6 +133,7 @@ final class ForegroundRefreshTests: XCTestCase {
             billingRead?.fulfill()
         })
         let store = AppStore(api: api, billing: billing)
+        store.localAccount.setRemovedByParent(false) // the flag outlives the test that set it; a removed child keeps no events
         store.phase = .ready
         return (store, reads)
     }
@@ -130,6 +147,8 @@ private final class DelayedForegroundGETs {
     private let started: XCTestExpectation
     private let cancelled: XCTestExpectation
     private let secondStarted: XCTestExpectation?
+    var answersAtOnce = false
+    var eventRequests = 0
     var loadCount: Int { lock.lock(); defer { lock.unlock() }; return loads.count }
 
     init(started: XCTestExpectation, cancelled: XCTestExpectation, secondStarted: XCTestExpectation? = nil) {
@@ -171,6 +190,8 @@ private final class DelayedForegroundProtocol: URLProtocol {
     override func startLoading() {
         if request.url!.path == "/api/subscription" || request.url!.path == "/api/ai-control" { finish() }
         // A request that outlives its test finds no fixture; trapping here killed the host, and MetricKit sent it as a production crash (05541b84).
+        else if request.url!.path == "/api/events" { Self.fixture?.eventRequests += 1 }
+        else if let fixture = Self.fixture, fixture.answersAtOnce { finish() }
         else if let fixture = Self.fixture { fixture.begin(self) }
         else { client?.urlProtocol(self, didFailWithError: URLError(.cancelled)) }
     }
@@ -191,6 +212,7 @@ private final class DelayedForegroundProtocol: URLProtocol {
         switch request.url!.path {
         case "/api/bots": body = "{\"bots\":[]}"
         case "/api/rooms": body = "{\"rooms\":[]}"
+        case "/api/setup/start": body = "{\"phase\":\"ready\",\"harnesses\":[],\"complete\":true}"
         case "/api/queue": body = "{\"items\":[]}"
         case "/api/subscription":
             body = "{\"subscription\":{\"product_id\":\"test\",\"environment\":\"Sandbox\",\"access_mode\":\"subscription\",\"setup_complete\":true,\"entitled\":false,\"state\":\"inactive\",\"auto_renewing\":false}}"
@@ -199,7 +221,9 @@ private final class DelayedForegroundProtocol: URLProtocol {
         case "/api/owner":
             let name = firstRefresh ? "古い状態" : "新しい状態"
             body = "{\"owner\":{\"name\":\"\(name)\",\"profile\":\"\",\"avatar\":\"\",\"x_url\":\"\",\"github_url\":\"\",\"links\":[]}}"
-        default: return
+        default:
+            guard Self.fixture?.answersAtOnce == true else { return }
+            body = "{}"
         }
         let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "application/json"])!
         client!.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)

@@ -13,6 +13,8 @@ windows/BellTeam.Core/Approvals.cs|今日
 windows/BellTeam.Core/Workspace.cs|未設定
 linux/BellTeam.Linux/SettingsRatchetRules.cs|、
 windows/BellTeam.App/SettingsRatchetRules.cs|、
+# Work-graph node label "…、×N": behavior-spec.md "Active clones" fixes this separator.
+windows/BellTeam.App/WorkGraphView.cs|、
 # Language names shown by their own script (autonyms) are the same in every UI language; they are not translated.
 file:windows/BellTeam.Core/AppLanguage.cs|the language picker's own-language names
 # Windows twin of the language picker: the same own-language names.
@@ -21,3 +23,8 @@ file:windows/BellTeam.App/AppLanguage.cs|the language picker own-language names
 linux/BellTeam.Linux/MemberEditors.cs|一般
 # a CJK probe character for the Android font match, never shown
 android/BellTeam.Android/AndroidCjkFonts.cs|中
+# Room sender header "<name>（<assignment>）": one format in every language (feat-room-sender-assignment-20261228).
+windows/BellTeam.Core/Models.cs|（
+windows/BellTeam.Core/Models.cs|）
+# work-graph behavior-spec "Active clones": the spoken node label appends 、×<total> on all four OS.
+linux/BellTeam.Linux/WorkGraphView.cs|、

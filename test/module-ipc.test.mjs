@@ -214,3 +214,105 @@ test('a per-endpoint payloadLimit carries a business message above 16 MiB, the d
   }
   assert.throws(() => createModuleEndpoint(pair()[0], { validateResult: () => true, onRequest: () => assert.fail(), payloadLimit: 1024 }), /MODULE_PAYLOAD_LIMIT_INVALID/u)
 })
+
+const MiB = 1024 * 1024
+// A pipe that delivers one frame per tick in order and reports it flushed only then, so unsent bytes pile up as on a real channel (pair() flushes at once).
+function slowPair() {
+  const a = new EventEmitter(), b = new EventEmitter()
+  for (const [local, peer] of [[a, b], [b, a]]) {
+    let tail = Promise.resolve()
+    local.connected = true
+    local.send = (frame, callback) => { tail = tail.then(() => new Promise(resolve => setTimeout(() => { peer.emit('message', frame); callback(); resolve() }, 2))) }
+    local.disconnect = () => { local.connected = false; local.emit('disconnect') }
+  }
+  return [a, b]
+}
+const linked = (t, onParent = () => assert.fail(), onChild = () => () => ({ ok: true })) => {
+  const [parent, child] = slowPair(), options = { errorPrefix: 'FIX', validateResult: () => true }
+  const a = createModuleEndpoint(parent, { ...options, onRequest: onParent })
+  const b = createModuleEndpoint(child, { ...options, onRequest: message => onChild(message, b) })
+  t.after(() => { a.reaped(); b.reaped() })
+  return { a, parent }
+}
+const text = mib => ({ text: 'x'.repeat(mib * MiB) })
+
+test('large roots beyond the byte budget wait and all resolve, and an effect result still fits meanwhile', async t => {
+  const half = 'y'.repeat(MiB / 2)
+  const { a } = linked(t, () => async () => ({ half }),
+    (message, b) => async () => ({ n: (await b.call('effect', 'read', {}, { operation: message.id })).half.length }))
+  const results = await Promise.all(Array.from({ length: 12 }, () => a.call('root', 'run', text(9), { generation: 'fixture' })))
+  assert.deepEqual(results, Array(12).fill({ n: half.length }))
+})
+
+test('a small root behind an expired large head is issued, and disconnect rejects byte waiters', async t => {
+  const { a, parent } = linked(t)
+  const call = (mib, options) => a.call('root', 'run', text(mib), { generation: 'fixture' }, options)
+  const first = [call(15), call(15), call(15)]
+  const head = assert.rejects(call(15, { timeout: 1 }), { code: 'FIX_IPC_TIMEOUT', outcome: 'not_accepted' })
+  const follower = call(1)
+  await head
+  assert.deepEqual(await follower, { ok: true })
+  await Promise.all(first)
+  const issued = [call(15), call(15), call(15)], waiting = call(15)
+  const rejected = assert.rejects(waiting, { code: 'FIX_IPC_DISCONNECTED', outcome: 'not_accepted' })
+  for (const entry of issued) entry.catch(() => {})
+  parent.disconnect()
+  await rejected
+})
+
+// Results stay in flight until flush(), so the sender's byte budget stays taken.
+function held() {
+  const [a, b] = pair(), frames = [], pass = b.send
+  b.send = (frame, callback) => { frames.push(frame); if (frame.type === 'result') parked.push(() => pass(frame, callback)); else pass(frame, callback) }
+  const parked = []
+  return { a, b, frames, flush: () => { for (const deliver of parked.splice(0)) deliver() } }
+}
+const BIG = 'x'.repeat(15 * 1024 * 1024)
+const turn = () => new Promise(resolve => setImmediate(resolve))
+async function answering(t, answer) {
+  const wire = held(), finished = []
+  const caller = createModuleEndpoint(wire.a, { validateResult: () => true, onRequest: () => () => ({}) })
+  const answerer = createModuleEndpoint(wire.b, { validateResult: () => true, onRequest: message => {
+    const operation = () => answer(message.method)
+    operation.finish = () => finished.push(message.method)
+    return operation
+  } })
+  t.after(() => { caller.reaped(); answerer.reaped() })
+  return { ...wire, caller, answerer, finished, results: () => wire.frames.filter(f => f.type === 'result' && f.kind === 'root').map(f => f.id) }
+}
+
+test('root results that do not fit wait in order; small and error replies do not pass them', async t => {
+  let measured = 0
+  const run = await answering(t, method => {
+    if (method === 'small') return { ok: true }
+    if (method === 'broken') throw Object.assign(new Error('x'), { code: 'BROKEN', status: 500 })
+    return method === 'counted' ? { toJSON: () => { measured++; return { body: BIG } } } : { body: BIG }
+  })
+  const call = method => run.caller.call('root', method, {}, {})
+  const calls = []
+  for (const method of ['a', 'b', 'c', 'd', 'counted', 'small', 'broken']) { calls.push(call(method)); calls.at(-1).catch(() => {}); await turn() }
+  const outcome = Promise.allSettled(calls)
+  assert.deepEqual(run.results(), [1, 2, 3, 4])
+  // The frames that cannot wait still pass, and no new root is issued from this side.
+  await run.answerer.call('effect', 'secret', {}, {})
+  const nested = run.answerer.call('root', 'back', {}, {}); nested.catch(() => {})
+  assert.equal(run.frames.some(f => f.type === 'call' && f.kind === 'root'), false)
+  await turn()
+  assert.equal(measured, 2) // the value check and the frame size once; a release never measures a waiting frame again
+  while (run.caller.counts.root) { run.flush(); await turn() }
+  assert.deepEqual(run.results(), [1, 2, 3, 4, 5, 6, 7])
+  assert.deepEqual((await outcome).map(r => r.status), [...Array(6).fill('fulfilled'), 'rejected'])
+  assert.equal((await outcome)[6].reason.code, 'BROKEN')
+})
+
+test('a disconnect ends a waiting result at once and its operation finishes', async t => {
+  const run = await answering(t, () => ({ body: BIG }))
+  for (const method of ['a', 'b', 'c', 'd', 'e']) run.caller.call('root', method, {}, {}).catch(() => {})
+  for (let i = 0; i < 5; i++) await turn()
+  assert.deepEqual(run.finished, [])
+  run.b.disconnect()
+  await turn()
+  assert.deepEqual(run.finished, ['e'])
+  run.flush()
+  await run.answerer.drainIncoming()
+})

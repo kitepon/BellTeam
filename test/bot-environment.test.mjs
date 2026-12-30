@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict'
-import { access, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { access, lstat, mkdir, mkdtemp, readFile, rm, symlink, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { BOT_GIT_IDENTITY, loadBotEnvironment, removeSeatClaudeCopies, restoreBotEnvironments, restoreBotEnvironmentsInBackground } from '../src/bot-environment.mjs'
+import { BOT_GIT_IDENTITY, loadBotEnvironment, removeSeatClaudeCopies, removeSeatThroughlineCopies, pruneHomeCaches, restoreBotEnvironments, restoreBotEnvironmentsInBackground } from '../src/bot-environment.mjs'
 import { AitermClient, AitermTransport } from '../src/aiterm-transport.mjs'
 import { runShellCommand } from '../src/scheduler.mjs'
 import { runtimeEnvironment, runtimeEnvironmentKeys, runtimeHome } from '../src/runtime-home.mjs'
+
+const present = async path => access(path).then(() => true, () => false)
 
 async function fixture(t) {
   const root = await mkdtemp(join(tmpdir(), 'bellteam environment-'))
@@ -34,6 +36,8 @@ test('Bot別のPATH・npm導入先・複雑な環境変数を子プロセスへ�
   assert.equal(envB.npm_config_prefix, join(b, '.local'))
   assert.equal(envA.npm_config_cache, join(a, '.cache/npm'))
   assert.equal(envB.PIP_CACHE_DIR, join(b, '.cache/pip'))
+  assert.equal(envB.SQLITE_TMPDIR, join(b, '.cache/sqlite'))
+  assert.ok((await lstat(envB.SQLITE_TMPDIR)).isDirectory())
   for (const env of [envA, envB]) {
     assert.equal(env.GH_CONFIG_DIR, '/srv/bellteam/shared/tools/github/gh')
     assert.equal(env.GIT_CONFIG_GLOBAL, '/srv/bellteam/shared/tools/github/gitconfig')
@@ -54,6 +58,7 @@ test('席ではClaude Codeを自動更新させず、ハーネス独自の自動
   const env = await loadBotEnvironment(a)
   assert.equal(env.DISABLE_AUTOUPDATER, '1')
   assert.equal(env.CLAUDE_CODE_DISABLE_AUTO_MEMORY, '1')
+  assert.equal(env.CLAUDE_CODE_BASH_EDIT_DIFF, '0')
   const result = await runShellCommand({ cwd: a, command: 'printf "%s:%s" "$DISABLE_AUTOUPDATER" "$CLAUDE_CODE_DISABLE_AUTO_MEMORY"' })
   assert.equal(result.stdout, '1:1')
 })
@@ -96,7 +101,6 @@ test('本体だけが使う合鍵は、席の復元・コマンド予定・CLI�
 
 test('席に出来たClaude Codeの写しとその入口だけを片付け、席のほかの物を残す', async t => {
   const { bots, a, b } = await fixture(t)
-  const present = async path => access(path).then(() => true, () => false)
   // bot-a：自動更新で出来た写しと入口。同じ置き場に、席が入れた別の道具と、同じscopeの別のパッケージがある。
   await mkdir(join(a, '.local/lib/node_modules/@anthropic-ai/claude-code/bin'), { recursive: true })
   await writeFile(join(a, '.local/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe'), 'copy')
@@ -123,6 +127,38 @@ test('席に出来たClaude Codeの写しとその入口だけを片付け、席
   // 2回目は何もしない。
   assert.deepEqual(await removeSeatClaudeCopies(bots, { report: message => reports.push(message) }), [])
   assert.equal(reports.length, 1)
+})
+
+test('a seat\'s own global Throughline and its entry are removed, other files and project dependencies are not', async t => {
+  const { a, b, bots } = await fixture(t)
+  await mkdir(join(a, '.local/lib/node_modules/throughline/bin'), { recursive: true })
+  await writeFile(join(a, '.local/lib/node_modules/throughline/bin/t.mjs'), 'old')
+  await mkdir(join(a, '.local/bin'), { recursive: true })
+  await symlink('../lib/node_modules/throughline/bin/t.mjs', join(a, '.local/bin/throughline'))
+  await mkdir(join(a, 'node_modules/throughline'), { recursive: true })
+  await writeFile(join(a, 'node_modules/throughline/index.js'), 'dependency')
+  // bot-b: the copy is already gone (dangling entry), and lib/node_modules holds another tool.
+  await mkdir(join(b, '.local/bin'), { recursive: true })
+  await symlink('../lib/node_modules/throughline/bin/t.mjs', join(b, '.local/bin/throughline'))
+  assert.deepEqual(await removeSeatThroughlineCopies(bots, { report: () => {} }), ['bot-a', 'bot-b'])
+  assert.equal(await present(join(a, '.local/lib/node_modules/throughline')), false)
+  assert.equal(await present(join(a, '.local/bin/throughline')), false)
+  await assert.rejects(lstat(join(b, '.local/bin/throughline')), { code: 'ENOENT' })
+  assert.equal(await readFile(join(a, 'node_modules/throughline/index.js'), 'utf8'), 'dependency')
+  assert.deepEqual(await removeSeatThroughlineCopies(bots, { report: () => {} }), [])
+})
+
+test('a linked checkout loses only the link, a linked .local is left alone', async t => {
+  const { a, b, bots } = await fixture(t)
+  await mkdir(join(a, 'checkout'), { recursive: true })
+  await writeFile(join(a, 'checkout/keep'), 'x')
+  await mkdir(join(a, '.local/lib/node_modules'), { recursive: true })
+  await symlink(join(a, 'checkout'), join(a, '.local/lib/node_modules/throughline'))
+  await mkdir(join(b, 'elsewhere/lib/node_modules/throughline'), { recursive: true })
+  await symlink(join(b, 'elsewhere'), join(b, '.local'))
+  assert.deepEqual(await removeSeatThroughlineCopies(bots, { report: () => {} }), ['bot-a'])
+  assert.equal(await readFile(join(a, 'checkout/keep'), 'utf8'), 'x')
+  assert.equal(await present(join(b, 'elsewhere/lib/node_modules/throughline')), true)
 })
 
 test('env.sh that leaves a background job holding its output does not stop loading (Rapunzel 2026-12-02)', async t => {
@@ -288,4 +324,25 @@ test('利用者の置き場（HOMEの.local）の中のClaude Codeは、起動�
   assert.equal(await readFile(join(copy, 'cli.js'), 'utf8'), 'shared')
   assert.equal(await readFile(join(place, 'bin/claude'), 'utf8'), 'shared')
   assert.ok(reports.some(message => message.includes('bot-alias') && message.includes('置き場')))
+})
+
+test('home cache retention removes only old files of the two caches and never follows a symlink', async t => {
+  const home = await mkdtemp(join(tmpdir(), 'bt-retention-'))
+  t.after(() => rm(home, { recursive: true, force: true }))
+  const put = async (path, days) => {
+    await mkdir(join(home, path, '..'), { recursive: true })
+    await writeFile(join(home, path), 'x')
+    const at = new Date(Date.now() - days * 86_400_000)
+    await utimes(join(home, path), at, at)
+  }
+  await put('.cache/gh/deep/old', 31)
+  await put('.cache/gh/new', 1)
+  await put('.cache/claude-cli-nodejs/old', 40)
+  await put('.cache/npm/old', 90)
+  await put('outside/old', 90)
+  await symlink(join(home, 'outside'), join(home, '.cache/gh/link'))
+  assert.equal(await pruneHomeCaches(home), 2)
+  for (const kept of ['.cache/gh/new', '.cache/npm/old', 'outside/old']) await access(join(home, kept))
+  await assert.rejects(access(join(home, '.cache/gh/deep/old')))
+  await lstat(join(home, '.cache/gh/link'))
 })

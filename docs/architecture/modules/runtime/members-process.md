@@ -16,7 +16,7 @@ flowchart TD
   External --> Callback[同lease専用保存callback / 新root不要]
   Callback --> Child
   Control[prepare→新root閉鎖 / 旧lease継続] --> Drain[旧子quiesce: 進行中のroot/effect/callback終端60秒<br/>lease完了は待たない（a149b）]
-  Drain -->|quiesce後に届く旧lease root| Hold[旧子は断る→親がwhenOpenでresumeまで待たせ新子で実行]
+  Drain -->|quiesce後に届く旧lease root・callback| Hold[旧子は断る／親がwhenOpenでresumeまで待たせ新子で1回実行]
   Mutex[親の共有exchangeMutex.runExclusive] --> Control
   Drain --> Exit[quiesced後exit5秒 / OS・pipe close]
   Drain -->|"60秒超・quiesce失敗"| Back[旧resumeで受付を開く / 失敗は呼出元へ<br/>次のreplace・reserveを断らない（a149b）]
@@ -31,7 +31,22 @@ flowchart TD
 
 権限は親の認証済みleaseから注入。Owner grantは既専用登録の固定根拠だけからprovision、一般caller自己申告や任意CLI JSONから作らない。同UID内秘密隔離は未提供。未供給grantだけ拒否し、他担当の独立実装を止めない。
 
-容量/期限/unknown/交換・戻しはRoot固定値。送信後期限や断線は取消証明ではなくactiveを実終端まで維持し、別ID再送0。新root閉鎖で旧lease/callbackを拒否しない。親effect中の同Bot保存callbackがmutation lockを待つ循環を作らない。control/診断別枠は常時残す。
+容量/期限/unknown/交換・戻しはRoot固定値。送信後期限や断線は取消証明ではなくactiveを実終端まで維持し、別ID再送0。新root閉鎖で旧lease/callbackを拒否しない（下の表）。親effect中の同Bot保存callbackがmutation lockを待つ循環を作らない。control/診断別枠は常時残す。
+
+## 交換中のlease付きroot・callback（r18、監査済み）
+
+「閉鎖中」= `membersAdmission.exchanging`。親の待たせる条件は root と callback で同じ一つ: `!closed && 閉鎖中 && (子が無い || 子がresume前 || 子がquiesce済み)`。
+
+| members の状態 | 扱い | 出口 |
+|---|---|---|
+| 稼働中・受付中 | 送る | 応答 |
+| 旧子がdrain中（計画quiesce、ready probe失敗後の回復、close） | その子へ送る（drain中の子のeffectがcallbackを待つことがある） | 応答 |
+| 旧子がseal済みで quiesce 応答前 | 子が実行前に `MEMBERS_NOT_ACCEPTING`、親が待たせる | resume |
+| quiesce応答後、旧子が消えるまで | 送らず待たせる | resume |
+| 子が無い／新子がresume前（戻し・回復も同じ） | 待たせ、resume後に1回送る | resume、又は60秒で `MEMBERS_NOT_ACCEPTED`（以後送らない） |
+| 子が異常終了し終端前 | 待たせず即拒否 | 呼出元へ拒否 |
+| quiesceの失敗・期限切れで旧子をresume | 送る。待たせた分は旧子で実行 | 応答 |
+| `closed` | 待たせない | close完了 |
 
 ## 公開接点と固定schema
 
@@ -71,7 +86,7 @@ pinの親projectionは同pendingのprofiles.readだけ受ける。親effectは�
 
 送信前にroot actual completion、親readonly effect開始前にeffect実終端を`trackReadCompletion`へ登録する。caller期限/断線だけで解放せず、finish要請と両completion終端後にのみ解放。既pinはclose後も同generationの元methodだけ継続、新pinは閉鎖中拒否。drain/adoptはKiroのAIleaseとreadpinの双方を待つ。固定readのfresh結果を採用し、投影を認可の代用にしない。
 
-交換・回復・起動は`membersAdmission.drain`（lease完了待ち）を呼ばない。live lease/pinは`adopt`で新generationへ持ち越す（execution/members-admission.md、a149b、キロ合意）。quiesceが進行中の仕事を出し切った時点から（quiesce応答の前から）、旧子はcontinuation rootも`MEMBERS_NOT_ACCEPTING`で断り、resumeまで続ける（members-ipcの`sealed`）。親`request`はlease/pin付きrootを、交換中かつquiescing以外なら、又は旧子に断られたら、既存の`whenOpen`で待たせて新子で実行する。これで旧子が静かになった後に届いた要求で、旧子がSIGKILLされない。
+交換・回復・起動は`membersAdmission.drain`（lease完了待ち）を呼ばない。live lease/pinは`adopt`で新generationへ持ち越す（execution/members-admission.md、a149b、キロ合意）。quiesceが進行中の仕事を出し切った時点から（quiesce応答の前から）、旧子はcontinuation rootも`MEMBERS_NOT_ACCEPTING`で断り、resumeまで続ける（members-ipcの`sealed`）。親の`request`（lease/pin付き）と`callback`は、上の表の条件で、又は旧子に断られたら、既存の`whenOpen`で待たせて新子で実行する。これで旧子が静かになった後に届いた要求で、旧子がSIGKILLされない。
 
 失敗した入れ替え（MEMBERS_DRAIN_TIMEOUT・quiesce失敗）は旧子をresumeし、受付を開いて終わる。旧leaseの完了待ちやquiesceの残りを理由に、次の`replace`/`reserve`を`MEMBERS_NOT_ACCEPTING`で断らない。次の試行は新しいticketでもう一度drainする（2026-11-15 a149b: 本番で失敗直後の再試行が0.1秒で断られた）。二重の入れ替えは既存の`operation`（MEMBERS_UPDATE_IN_PROGRESS）と共有exchangeMutexが防ぐ。
 

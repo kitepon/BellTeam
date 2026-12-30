@@ -20,17 +20,18 @@ internal static class LatticeLook
     public static readonly Color Ink = Color.FromRgb(0x21, 0x29, 0x3D), Muted = Color.FromRgb(0x5A, 0x60, 0x75), Line = Color.FromRgb(0xE5, 0xE3, 0xF0),
         Violet = Color.FromRgb(0x61, 0x47, 0xD4), Red = Color.FromRgb(0xC0, 0x43, 0x2E), Done = Color.FromRgb(0x4F, 0x7F, 0x6E), Amber = Color.FromRgb(0x9A, 0x5A, 0x00), Slate = Color.FromRgb(0x4A, 0x5B, 0x70);
     public static IBrush Brush(Color color, byte alpha = 255) => new ImmutableSolidColorBrush(Color.FromArgb(alpha, color.R, color.G, color.B));
-    public static Color Accent(string? color) => BellColors.Accent(color);
+    public static Color Accent(LatticePerson person) => BellColors.Accent(person.BotId, person.Color);
     // Oldest goal (screen-spec "Card states"): thick orange frame on every focus.cardIds card, the text on a capsule at its top edge, never colour alone.
     public static readonly Color Orange = Color.FromRgb(0xF5, 0x82, 0x0A);
     public static string OldestText(string kind) => kind == "goal" ? LinuxStrings.Lattice_OldestGoal : LinuxStrings.Lattice_OldestTree;
     public static string OldestName(string? kind, string label) => kind is null ? label : $"{OldestText(kind).TrimStart('◆', ' ')}, {label}";
-    public static void MarkOldest(Grid grid, string? kind, double radius, double size = 10.5)
+    // lift: how far the capsule rises above the card. A 32 px tree row has no room inside, so it takes the gap above (screen-spec "Card states").
+    public static void MarkOldest(Grid grid, string? kind, double radius, double size = 10.5, double lift = 4)
     {
         if (kind is null) return;
         grid.Children.Add(new Border { BorderBrush = Brush(Orange), BorderThickness = new Thickness(3), CornerRadius = new CornerRadius(radius), IsHitTestVisible = false });
         var text = new TextBlock { Text = OldestText(kind), FontSize = size, FontWeight = FontWeight.Bold, Foreground = Brush(Color.FromRgb(0xB3, 0x5A, 0x00)) };
-        grid.Children.Add(new Border { Child = text, Background = Brush(Colors.White), BorderBrush = Brush(Orange), BorderThickness = new Thickness(1.2), CornerRadius = new CornerRadius(99), Padding = new Thickness(7, 0, 7, 1), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(10, -4, 0, 0), IsHitTestVisible = false });
+        grid.Children.Add(new Border { Child = text, Background = Brush(Colors.White), BorderBrush = Brush(Orange), BorderThickness = new Thickness(1.2), CornerRadius = new CornerRadius(99), Padding = new Thickness(7, 0, 7, 1), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(10, -lift, 0, 0), IsHitTestVisible = false });
     }
     // Linux has no system-wide "animations off" setting to read, so motion is on except for the render modes (screenshots are taken at a fixed clock).
     public static bool Motion { get; set; } = true;
@@ -156,7 +157,7 @@ internal sealed class LatticeAvatar : Grid
     public LatticeAvatar(LatticePerson? person, double size, Func<string, string, Task<Bitmap>>? load)
     {
         Width = Height = size; VerticalAlignment = VerticalAlignment.Center; IsHitTestVisible = false;
-        var accent = person is { Known: true } ? LatticeLook.Accent(person.Color) : Color.FromRgb(0xA4, 0xA7, 0xB6);
+        var accent = person is { Known: true } ? LatticeLook.Accent(person) : Color.FromRgb(0xA4, 0xA7, 0xB6);
         var initial = person is null ? "–" : !person.Known && !person.Authored ? "?" : person.Name.Length > 0 ? person.Name[..1] : "?";
         var letter = new TextBlock { Text = initial, FontSize = size * .42, FontWeight = FontWeight.Bold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         var face = new Border

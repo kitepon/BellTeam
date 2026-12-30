@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Check the format of the settings change.",
   "backgroundAgent.harnessInvalid": "Choose an available harness.",
   "backgroundAgent.modelInvalid": "Choose a model available for this harness.",
+  "backgroundAgent.modelUnavailable": "Your account's plan does not include this model. The previous choice is kept.",
+  "backgroundAgent.modelRefused": "Your account's plan does not include the saved model, so no summaries are written. Choose another model.",
   "backgroundAgent.effortInvalid": "Choose an effort level available for this model.",
   "backgroundAgent.revisionConflict": "The settings have changed. Reload and review them.",
   "backgroundAgent.modelsUnavailable": "The model list cannot be checked. Nothing was saved.",
@@ -122,5 +124,12 @@
   "onboarding.guide.speechStyle": "Speaks warmly in the user's language and explains technical terms. Does not pile up questions; asks only what is needed, one step at a time.",
   "onboarding.guide.role": "Talks with the user to create and test the first AI team and, on request, sets up additional features.",
   "models.checking": "Checking…",
-  "models.listFailed": "Couldn't get the model list for {name}."
+  "models.listFailed": "Couldn't get the model list for {name}.",
+  "question.answered": "This is the answer to your choice question \"{question}\".\n\n{answer}",
+  "secret.completion.own": "About the secret input \"{label}\" ({id}) that you requested: {result}",
+  "secret.completion.room": "About the secret input \"{label}\" ({id}) requested in room {roomId}: {result}",
+  "secret.completion.savedFile": "It has been registered. Saved at: {path}\nHave the program that needs it read this file and pass it to standard input or an authentication API. {care}",
+  "secret.completion.direct": "It has been registered. Pass it to the program that needs it directly through the approved secret resolution endpoint. {care}",
+  "secret.completion.care": "If the server and the seat run as different users, pass it directly to the program through an approved administrative path. Do not display the value or write it to the conversation, tool output, logs or Git.",
+  "secret.completion.cancelled": "The input was cancelled."
 }

@@ -62,6 +62,12 @@ struct ApprovalsHomeView: View {
 
 // MARK: Atoms
 
+/// 決裁の文は範囲選択とコピーができる（screen-spec "Copy and quote"）。
+private func selectable(_ text: String, _ size: CGFloat, _ weight: UIFont.Weight = .regular, color: Color = LatticePalette.muted,
+                        strikethrough: Bool = false, lines: Int = 0, onTap: (() -> Void)? = nil) -> SelectableText {
+    SelectableText(text, font: .systemFont(ofSize: size, weight: weight), color: color, strikethrough: strikethrough, lineLimit: lines, onTap: onTap)
+}
+
 private struct ApprovalBadge: View {
     let text: String
     let symbol: String
@@ -70,7 +76,7 @@ private struct ApprovalBadge: View {
     var body: some View {
         Label { Text(text).lineLimit(1) } icon: { Image(systemName: symbol) }
             .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(tone)
+            .foregroundStyle(LatticePalette.readable(tone, over: LatticePalette.lane))
             .padding(.horizontal, 8).padding(.vertical, 3)
             .background(tone.opacity(0.12), in: Capsule())
     }
@@ -85,7 +91,7 @@ private struct ApprovalOriginFace: View {
     var body: some View {
         if decision.origin.isBellTeam {
             if let bot = store.bots.first(where: { $0.id == decision.requester?.botId }) {
-                AvatarView(name: bot.displayName, avatar: bot.avatar, color: BellTheme.accent(bot.color), size: size)
+                AvatarView(name: bot.displayName, avatar: bot.avatar, color: AvatarTone.accent(for: bot), size: size)
             } else {
                 tile(nil, symbol: decision.origin.tileSymbol)
             }
@@ -110,6 +116,7 @@ private struct ApprovalCard: View {
     let selected: Bool
     let done: Bool
     var chatInset = false
+    var onTap: () -> Void = {}
 
     var body: some View {
         let held = decision.isHeld
@@ -132,27 +139,27 @@ private struct ApprovalCard: View {
                 }
                 HStack(spacing: 8) {
                     ApprovalOriginFace(decision: decision, size: 22)
-                    Text(ApprovalText.originCaption(decision)).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(LatticePalette.muted).lineLimit(1)
+                    selectable(ApprovalText.originCaption(decision), 12.5, .semibold, lines: 1, onTap: onTap)
                 }
-                Text(verbatim: decision.title)
-                    .font(.system(size: 15, weight: .semibold)).foregroundStyle(LatticePalette.ink)
-                    .strikethrough(cancelled).lineLimit(2).multilineTextAlignment(.leading)
+                selectable(decision.title, 15, .semibold, color: LatticePalette.ink, strikethrough: cancelled, lines: 2, onTap: onTap)
                 if done {
                     if cancelled, let reason = decision.cancelReason, !reason.isEmpty {
-                        Text(verbatim: reason).font(.system(size: 12.5)).foregroundStyle(LatticePalette.muted).lineLimit(2)
+                        selectable(reason, 12.5, lines: 2, onTap: onTap)
                     } else if let answer = decision.answer {
                         HStack(spacing: 6) {
-                            Text("あなたの答え：\(answerText(answer))").lineLimit(1)
+                            selectable(String(localized: "あなたの答え：\(answerText(answer))"), 12.5, lines: 1, onTap: onTap)
                             Text(LatticeTime.stopTime(answer.answeredAt, now: Date()))
                         }
                         .font(.system(size: 12.5)).foregroundStyle(LatticePalette.muted)
                         deliveryBadge
                     }
                 } else {
-                    Label { Text(held ? (decision.origin.isExternal ? ApprovalText.heldExternal : ApprovalText.held) : decision.linkNote).lineLimit(2) } icon: {
+                    let note: String = held ? (decision.origin.isExternal ? ApprovalText.heldExternal : ApprovalText.held) : decision.linkNote
+                    let noteTone: Color = decision.linkIsMuted || held ? LatticePalette.muted : BellTheme.violet
+                    Label { selectable(note, 12, color: noteTone, lines: 2, onTap: onTap) } icon: {
                         Image(systemName: decision.linkIsMuted ? "link.badge.plus" : "link")
                     }
-                    .font(.system(size: 12)).foregroundStyle(decision.linkIsMuted || held ? LatticePalette.muted : BellTheme.violet)
+                    .font(.system(size: 12)).foregroundStyle(noteTone)
                     HStack(spacing: 6) {
                         if let deadline = ApprovalText.deadline(decision.deadline) {
                             ApprovalBadge(text: deadline, symbol: "clock", tone: LatticePalette.muted)
@@ -286,9 +293,10 @@ private struct ApprovalsScreen: View {
         return id
     }
 
-    private func openChat(_ botId: String) {
+    private func openChat(_ botId: String, quoting d: ApprovalDecision) {
         store.approvalsScreenOpen = false
         store.openConversation(.bot(botId))
+        store.draft(for: .bot(botId)).quoteDecision(title: d.title, context: d.context)
         #if targetEnvironment(macCatalyst)
         MainWindow.bringToFront(open: { openWindow(id: MainWindow.id) }) { _ in }
         #endif
@@ -430,7 +438,7 @@ private struct ApprovalsScreen: View {
             let hidden = origin == .bellteam ? count(tab == .held ? held : pending, .external) : 0
             if hidden > 0 {
                 HStack(spacing: 8) {
-                    Text(ApprovalText.filter(hidden: hidden)).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(LatticePalette.amber)
+                    Text(ApprovalText.filter(hidden: hidden)).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(LatticePalette.amberText)
                     Button("すべてを見る") { origin = .all }.font(.system(size: 12.5, weight: .semibold))
                 }
             }
@@ -478,12 +486,14 @@ private struct ApprovalsScreen: View {
     private func cardButton(_ d: ApprovalDecision, done: Bool) -> some View {
         let chat = chatBotId(d)
         return ZStack(alignment: .bottomTrailing) {
-            Button { open(d, wide: isWide) } label: {
-                ApprovalCard(decision: d, selected: selected == d.id, done: done, chatInset: chat != nil)
-            }
-            .buttonStyle(.plain)
+            // Not a Button: a button swallows the touches of the selectable text inside it.
+            ApprovalCard(decision: d, selected: selected == d.id, done: done, chatInset: chat != nil) { open(d, wide: isWide) }
+                .contentShape(Rectangle())
+                .onTapGesture { open(d, wide: isWide) }
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { open(d, wide: isWide) }
             if let chat {
-                Button { openChat(chat) } label: {
+                Button { openChat(chat, quoting: d) } label: {
                     Image(systemName: "bubble.left.and.text.bubble.right").font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(BellTheme.violet).frame(width: 36, height: 36).contentShape(Rectangle())
                 }
@@ -551,7 +561,7 @@ private struct ApprovalDetailView: View {
                     section("背景") { linkified(d.context) }
                     if !d.requestAttachments.isEmpty { section("添付") { attachments(d) } }
                     if let recommended = d.recommended, d.isOpen, !d.isSecret {
-                        Label { Text("AIの推奨：\(recommended.label)") } icon: { Image(systemName: "star") }
+                        Label { selectable(String(localized: "AIの推奨：\(recommended.label)"), 13.5, .semibold, color: BellTheme.violet) } icon: { Image(systemName: "star") }
                             .font(.system(size: 13.5, weight: .semibold)).foregroundStyle(BellTheme.violet)
                     }
                     actions(d)
@@ -580,18 +590,17 @@ private struct ApprovalDetailView: View {
                 Spacer()
                 if let onClose { Button(action: onClose) { Image(systemName: "xmark.circle.fill").font(.title3) }.foregroundStyle(LatticePalette.muted).accessibilityLabel("閉じる") }
             }
-            Text(verbatim: d.title).font(.system(size: 19, weight: .bold)).foregroundStyle(LatticePalette.ink)
+            selectable(d.title, 19, .bold, color: LatticePalette.ink)
             HStack(spacing: 8) {
                 ApprovalOriginFace(decision: d, size: 24)
-                Text(ApprovalText.originCaption(d)).font(.system(size: 13, weight: .semibold)).foregroundStyle(LatticePalette.muted)
+                selectable(ApprovalText.originCaption(d), 13, .semibold)
             }
             HStack(spacing: 12) {
-                Text("受付 \(LatticeTime.jstText(d.createdAt))")
-                if let deadline = ApprovalText.deadline(d.deadline) { Text(deadline) }
+                selectable(String(localized: "受付 \(LatticeTime.jstText(d.createdAt))"), 12)
+                if let deadline = ApprovalText.deadline(d.deadline) { selectable(deadline, 12) }
             }
-            .font(.system(size: 12)).foregroundStyle(LatticePalette.muted)
             if d.amended.is, let note = d.amended.note, !note.isEmpty {
-                Text(verbatim: note).font(.system(size: 12.5)).foregroundStyle(BellTheme.violet)
+                selectable(note, 12.5, color: BellTheme.violet)
             }
         }
     }
@@ -600,9 +609,9 @@ private struct ApprovalDetailView: View {
         HStack(alignment: .top, spacing: 12) {
             ApprovalOriginFace(decision: d, size: 34)
             VStack(alignment: .leading, spacing: 3) {
-                Text("BellTeamの外から届いた決裁です").font(.system(size: 13.5, weight: .bold)).foregroundStyle(LatticePalette.ink)
-                Text(d.origin.toolName + (d.origin.viaText.isEmpty ? "" : " · \(d.origin.viaText)")).font(.system(size: 12.5)).foregroundStyle(LatticePalette.muted)
-                if let label = d.origin.sessionLabel, !label.isEmpty { Text(verbatim: label).font(.system(size: 12.5)).foregroundStyle(LatticePalette.muted) }
+                selectable(String(localized: "BellTeamの外から届いた決裁です"), 13.5, .bold, color: LatticePalette.ink)
+                selectable(d.origin.toolName + (d.origin.viaText.isEmpty ? "" : " · \(d.origin.viaText)"), 12.5)
+                if let label = d.origin.sessionLabel, !label.isEmpty { selectable(label, 12.5) }
             }
         }
         .padding(12).frame(maxWidth: .infinity, alignment: .leading)
@@ -618,12 +627,12 @@ private struct ApprovalDetailView: View {
 
     /// 背景: plain text; a link opens the browser in one tap.
     private func linkified(_ text: String) -> some View {
-        var attributed = AttributedString(text)
+        let attributed = NSMutableAttributedString(string: text, attributes: [.font: UIFont.systemFont(ofSize: 14), .foregroundColor: UIColor(LatticePalette.ink)])
         let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
         for match in detector?.matches(in: text, range: NSRange(text.startIndex..., in: text)) ?? [] {
-            if let range = Range(match.range, in: attributed), let url = match.url, ["http", "https"].contains(url.scheme) { attributed[range].link = url }
+            if let url = match.url, ["http", "https"].contains(url.scheme) { attributed.addAttribute(.link, value: url, range: match.range) }
         }
-        return Text(attributed).font(.system(size: 14)).foregroundStyle(LatticePalette.ink).fixedSize(horizontal: false, vertical: true)
+        return SelectableText(text: attributed)
     }
 
     private func attachments(_ d: ApprovalDecision) -> some View {
@@ -647,7 +656,7 @@ private struct ApprovalDetailView: View {
             if d.status == "answered" {
                 answered(d)
             } else if d.status == "cancelled" {
-                if let reason = d.cancelReason, !reason.isEmpty { Text(verbatim: String(localized: "AIが取り下げました：\(reason)")).font(.system(size: 13.5)).foregroundStyle(LatticePalette.muted) }
+                if let reason = d.cancelReason, !reason.isEmpty { selectable(String(localized: "AIが取り下げました：\(reason)"), 13.5) }
             } else if d.isPending {
                 if sending {
                     HStack(spacing: 8) { ProgressView(); Text("答えを送っています…") }.font(.system(size: 14, weight: .semibold)).foregroundStyle(LatticePalette.muted)
@@ -706,6 +715,7 @@ private struct ApprovalDetailView: View {
                         .background(o.recommended ? AnyShapeStyle(BellTheme.violet) : AnyShapeStyle(LatticePalette.lane), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
                     .buttonStyle(.plain)
+                    .contextMenu { Button { UIPasteboard.general.string = o.label } label: { Label("コピー", systemImage: "doc.on.doc") } }
                     .accessibilityLabel(o.recommended ? [o.label, String(localized: "推奨")].listJoined() : o.label)
                 }
                 Button { choice = .text } label: { Label("選ばずに、指示を書いて返す", systemImage: "pencil") }
@@ -720,8 +730,7 @@ private struct ApprovalDetailView: View {
             switch choice {
             case .option(let id):
                 let label = d.options.first { $0.id == id }?.label ?? ""
-                Text(ApprovalText.confirm(label: label, d: d)).font(.system(size: 14, weight: .semibold)).foregroundStyle(LatticePalette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+                selectable(ApprovalText.confirm(label: label, d: d), 14, .semibold, color: LatticePalette.ink)
                 TextField("コメント（任意）", text: $comment, prompt: BellTheme.prompt("コメント（任意）"), axis: .vertical).lineLimit(1...5)
                     .padding(8).background(LatticePalette.lane, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .accessibilityIdentifier("approval-comment")
@@ -729,7 +738,7 @@ private struct ApprovalDetailView: View {
                 HStack {
                     Button("答える") {
                         let note = comment.trimmingCharacters(in: .whitespacesAndNewlines)
-                        Task { await model.answer(d, optionId: id, text: note.isEmpty ? nil : note, files: files); resetAnswerInput() }
+                        Task { if await model.answer(d, optionId: id, text: note.isEmpty ? nil : note, files: files) { resetAnswerInput() } }
                     }
                         .buttonStyle(.borderedProminent).accessibilityIdentifier("approval-confirm")
                     Button("やめる") { resetAnswerInput() }.buttonStyle(.bordered)
@@ -740,11 +749,11 @@ private struct ApprovalDetailView: View {
                     .overlay(alignment: .topLeading) { if draft.isEmpty { Text("AIへの指示を書いてください").foregroundStyle(LatticePalette.muted).padding(12).allowsHitTesting(false) } }
                 let trimmed = draft.trimmingCharacters(in: .whitespacesAndNewlines)
                 if !trimmed.isEmpty {
-                    Text("この指示で返しますか？ 答えると、\(d.addressee)に届きます。").font(.system(size: 14, weight: .semibold)).foregroundStyle(LatticePalette.ink)
+                    selectable(String(localized: "この指示で返しますか？ 答えると、\(d.addressee)に届きます。"), 14, .semibold, color: LatticePalette.ink)
                 }
                 attachments()
                 HStack {
-                    Button("指示を送る") { Task { await model.answer(d, optionId: nil, text: trimmed.isEmpty ? nil : trimmed, files: files); resetAnswerInput() } }
+                    Button("指示を送る") { Task { if await model.answer(d, optionId: nil, text: trimmed.isEmpty ? nil : trimmed, files: files) { resetAnswerInput() } } }
                         .buttonStyle(.borderedProminent).disabled(trimmed.isEmpty && files.isEmpty).accessibilityIdentifier("approval-text-confirm")
                     Button("やめる") { resetAnswerInput() }.buttonStyle(.bordered)
                 }
@@ -778,8 +787,8 @@ private struct ApprovalDetailView: View {
         if let answer = d.answer, answer.secretSubmitted == true {
             section("あなたの答え") {
                 VStack(alignment: .leading, spacing: 6) {
-                    Label { Text("秘密情報を送りました（内容は保存していません）") } icon: { Image(systemName: "lock") }.font(.system(size: 14.5, weight: .semibold))
-                    Text(LatticeTime.jstText(answer.answeredAt)).font(.system(size: 12)).foregroundStyle(LatticePalette.muted)
+                    Label { selectable(String(localized: "秘密情報を送りました（内容は保存していません）"), 14.5, .semibold, color: LatticePalette.ink) } icon: { Image(systemName: "lock") }.font(.system(size: 14.5, weight: .semibold))
+                    selectable(LatticeTime.jstText(answer.answeredAt), 12)
                 }
                 .foregroundStyle(LatticePalette.ink)
             }
@@ -787,11 +796,11 @@ private struct ApprovalDetailView: View {
             section("あなたの答え") {
                 VStack(alignment: .leading, spacing: 6) {
                     if let optionId = answer.optionId, let label = d.options.first(where: { $0.id == optionId })?.label {
-                        Label { Text(verbatim: label) } icon: { Image(systemName: "checkmark.seal") }.font(.system(size: 14.5, weight: .semibold))
+                        Label { selectable(label, 14.5, .semibold, color: LatticePalette.ink) } icon: { Image(systemName: "checkmark.seal") }.font(.system(size: 14.5, weight: .semibold))
                     }
-                    if let text = answer.text, !text.isEmpty { Text(verbatim: text).font(.system(size: 14)) }
-                    ForEach(answer.attachments) { a in Label { Text(verbatim: a.name) } icon: { Image(systemName: "paperclip") }.font(.system(size: 12.5)) }
-                    Text(LatticeTime.jstText(answer.answeredAt)).font(.system(size: 12)).foregroundStyle(LatticePalette.muted)
+                    if let text = answer.text, !text.isEmpty { selectable(text, 14, color: LatticePalette.ink) }
+                    ForEach(answer.attachments) { a in Label { selectable(a.name, 12.5, color: LatticePalette.ink) } icon: { Image(systemName: "paperclip") }.font(.system(size: 12.5)) }
+                    selectable(LatticeTime.jstText(answer.answeredAt), 12)
                 }
                 .foregroundStyle(LatticePalette.ink)
             }
@@ -810,8 +819,7 @@ private struct ApprovalDetailView: View {
     }
 
     private func noteView(_ note: ApprovalsModel.Note) -> some View {
-        Text(verbatim: note.text).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(note.tone.color)
-            .fixedSize(horizontal: false, vertical: true)
+        selectable(note.text, 13.5, .semibold, color: note.tone.color)
             .padding(10).frame(maxWidth: .infinity, alignment: .leading)
             .background(note.tone.color.opacity(0.1), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .accessibilityIdentifier("approval-note")
@@ -823,10 +831,9 @@ private struct ApprovalDetailView: View {
                 ForEach(Array(d.history.enumerated()), id: \.offset) { _, entry in
                     if let text = Self.historyText(entry) {
                         HStack(alignment: .top, spacing: 8) {
-                            Text(LatticeTime.jstText(entry.at)).monospacedDigit().foregroundStyle(LatticePalette.muted)
-                            Text(text).foregroundStyle(LatticePalette.ink)
+                            SelectableText(LatticeTime.jstText(entry.at), font: .monospacedDigitSystemFont(ofSize: 12.5, weight: .regular), color: LatticePalette.muted)
+                            selectable(text, 12.5, color: LatticePalette.ink)
                         }
-                        .font(.system(size: 12.5))
                     }
                 }
             }
@@ -895,8 +902,7 @@ private struct ApprovalChainPanel: View {
                 miniCard(link.task, highlight: true, label: "この決裁の工程")
                 ForEach(Array(link.next.enumerated()), id: \.offset) { _, t in miniCard(t, highlight: false, label: "次の工程") }
                 if decision.isOpen {
-                    Text("答えると、「\(link.task.title)」が済みになり、\(nextLine(link))答えで決まらない時は、新しい決裁が工程に差し込まれます。")
-                        .font(.system(size: 13)).foregroundStyle(LatticePalette.ink).fixedSize(horizontal: false, vertical: true)
+                    selectable(String(localized: "答えると、「\(link.task.title)」が済みになり、\(nextLine(link))答えで決まらない時は、新しい決裁が工程に差し込まれます。"), 13, color: LatticePalette.ink)
                 }
                 if let card = link.task.cardId {
                     Button { openChart(link, card) } label: { Label("工程表の工程を開く", systemImage: "arrow.up.right.square") }
@@ -904,13 +910,13 @@ private struct ApprovalChainPanel: View {
                 }
             } else if decision.origin.isExternal {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("つながっていません。この決裁は、BellTeamの外から届きました。工程は作りません。").font(.system(size: 13, weight: .semibold))
-                    Text("答えは、出したAI（\(decision.addressee)）へそのまま届きます。BellTeamの工程には何も起こりません。").font(.system(size: 12.5))
+                    selectable(String(localized: "つながっていません。この決裁は、BellTeamの外から届きました。工程は作りません。"), 13, .semibold)
+                    selectable(String(localized: "答えは、出したAI（\(decision.addressee)）へそのまま届きます。BellTeamの工程には何も起こりません。"), 12.5)
                 }
-                .foregroundStyle(LatticePalette.muted).padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                .padding(12).frame(maxWidth: .infinity, alignment: .leading)
                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(LatticePalette.line, style: StrokeStyle(lineWidth: 1.2, dash: [5, 4])))
             } else {
-                Text(decision.linkNote).font(.system(size: 13)).foregroundStyle(LatticePalette.muted)
+                selectable(decision.linkNote, 13)
                     .padding(12).frame(maxWidth: .infinity, alignment: .leading)
                     .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(LatticePalette.line, style: StrokeStyle(lineWidth: 1.2, dash: [5, 4])))
             }
@@ -927,7 +933,7 @@ private struct ApprovalChainPanel: View {
         let words = ["done": String(localized: "済み"), "ready": String(localized: "着手可"), "in-progress": String(localized: "作業中"), "blocked": String(localized: "止まり"), "pending": String(localized: "待ち"), "retired": String(localized: "取り下げ")]
         return VStack(alignment: .leading, spacing: 4) {
             Text(label).font(.system(size: 10.5, weight: .semibold)).foregroundStyle(LatticePalette.muted)
-            Text(verbatim: task.title).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(LatticePalette.ink).lineLimit(2)
+            selectable(task.title, 13.5, .semibold, color: LatticePalette.ink, lines: 2)
             Text(words[task.state] ?? String(localized: "その他")).font(.system(size: 11.5)).foregroundStyle(LatticePalette.muted)
         }
         .padding(10).frame(maxWidth: .infinity, alignment: .leading)

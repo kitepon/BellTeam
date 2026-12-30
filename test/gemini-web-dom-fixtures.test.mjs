@@ -50,6 +50,19 @@ const consentReplay = async ([name, tool, always, once]) => {
 }
 test('consent-card-jp: the real CONSENT_OF and ALWAYS_BTN find the card and only its always-allow button (fixture-jp-consent)', () => consentReplay(['consent-card-jp', 'sendmessage', '常に許可', '今回のみ許可']))
 test('consent-card-en: the real CONSENT_OF and ALWAYS_BTN find the card and only its always-allow button (fixture-en-consent)', () => consentReplay(['consent-card-en', 'sendmessage', 'Always allow', 'Allow once']))
+test('consent-card-draft-approval: only the Bellteam Mcp card may be pressed; another connector is detected only; a settled card stops counting (fixture-draft-approval)', async () => {
+  const { sandbox } = await page('consent-card-draft-approval')
+  assert.match(runInNewContext(CONSENT_OF, sandbox), /Bellteam Mcp[\s\S]*許可しますか/u)
+  assert.equal(runInNewContext(ALWAYS_BTN, sandbox).innerText, '許可する')
+  const other = await page('consent-card-draft-approval', s => { findSpec(s, e => e.x === 'Bellteam Mcp').x = 'X Article Mcp' })
+  assert.match(runInNewContext(CONSENT_OF, other.sandbox), /X Article Mcp/u)
+  assert.equal(runInNewContext(ALWAYS_BTN, other.sandbox), null)
+  // a tool-provided heading in the preview does not stand in for the card's own
+  const spoof = await page('consent-card-draft-approval', s => { findSpec(s, e => e.x === 'Bellteam Mcp').t = 'div'; findSpec(s, e => e.a?.['data-test-id'] === 'confirmation-body').c.push({ t: 'h3', x: 'Bellteam Mcp' }) })
+  assert.equal(runInNewContext(ALWAYS_BTN, spoof.sandbox), null)
+  const settled = await page('consent-card-draft-approval', s => { for (const x of ['許可しない', '許可する']) Object.assign(findSpec(s, e => e.x === x).a, { disabled: '', 'aria-disabled': 'true' }) })
+  assert.equal(runInNewContext(CONSENT_OF, settled.sandbox), '')
+})
 test('finished-reply-ghost-stop: a finished reply with a visible stop-button and no send-button is a ghost Stop (fixture-ghost-stop)', async () => {
   const { sandbox } = await page('finished-reply-ghost-stop')
   const stops = sandbox.document.querySelectorAll(SEL.stop)

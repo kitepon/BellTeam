@@ -14,13 +14,17 @@ const start = async env => {
 const stop = async child => { child.kill(); await once(child, 'exit') }
 const lanAddress = Object.values(networkInterfaces()).flat().find(item => item.family === 'IPv4' && !item.internal)?.address
 
+// True only when THIS fixture answers on `address`: a parallel test's server can hold the same port on the other address.
+const answersOn = (child, url, address) => fetch(`http://${address}:${new URL(url).port}/test/proof`)
+  .then(response => response.json()).then(proof => proof.instance === child.pid, () => false)
+
 for (const [name, value] of [['未指定', undefined], ['空文字', '']]) {
   test(`${name}はローカルだけで待ち受ける`, async () => {
     const { child, url } = await start({ AUTH_UI_FIXTURE_HOST: value })
     try {
       assert.match(url, /^http:\/\/127\.0\.0\.1:\d+$/u)
       assert.equal((await fetch(`${url}/test/reset`)).status, 200)
-      if (lanAddress) await assert.rejects(fetch(url.replace('127.0.0.1', lanAddress) + '/test/reset'))
+      assert.equal(await answersOn(child, url, lanAddress ?? '127.0.0.1'), !lanAddress)
     } finally { await stop(child) }
   })
 }
@@ -30,6 +34,6 @@ test('指定したLANアドレスで待ち受け、同じ値をURLに返す', { 
   try {
     assert.equal(new URL(url).hostname, lanAddress)
     assert.equal((await fetch(`${url}/test/reset`)).status, 200)
-    await assert.rejects(fetch(url.replace(lanAddress, '127.0.0.1') + '/test/reset'))
+    assert.equal(await answersOn(child, url, '127.0.0.1'), false)
   } finally { await stop(child) }
 })

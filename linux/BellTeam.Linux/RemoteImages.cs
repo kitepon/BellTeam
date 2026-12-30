@@ -82,9 +82,11 @@ public sealed class RemoteImage : Grid
     {
         try
         {
-            var bytes = await workspace.ImageAsync(path, token);
-            var bitmap = decodeWidth > 0 ? await AvaloniaImageCodec.Instance.DecodeToWidthAsync(bytes, decodeWidth) : await AvaloniaImageCodec.Instance.DecodeAsync(bytes);
-            token.ThrowIfCancellationRequested(); if (decodeWidth == 0) Bytes = bytes; Bitmap = bitmap; image.Source = bitmap; status.IsVisible = false; MinHeight = 0;
+            // F5: card pictures share Workspace's decoded cache, so re-opening a conversation reads nothing again; the viewer keeps the original bytes.
+            byte[]? bytes = null;
+            var bitmap = decodeWidth > 0 ? await workspace.ThumbnailAsync(path, decodeWidth, data => AvaloniaImageCodec.Instance.DecodeToWidthAsync(data, decodeWidth), token)
+                : await AvaloniaImageCodec.Instance.DecodeAsync(bytes = await workspace.ImageAsync(path, token));
+            token.ThrowIfCancellationRequested(); Bytes = bytes; Bitmap = bitmap; image.Source = bitmap; status.IsVisible = false; MinHeight = 0;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception error) { if (!token.IsCancellationRequested) { status.Text = LinuxStrings.RemoteImages_LoadAsync_1; status.Foreground = Brushes.Firebrick; ToolTip.SetTip(this, error.Message); } }

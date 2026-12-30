@@ -203,9 +203,9 @@ export function createMembersChildChannel({ validateRequest, dispatch, validateC
       }
       check(['root', 'callback'].includes(message.kind) && contextValid(message.context)
         && message.context.generation === generation && message.context.rootId === String(message.id))
-      // A sealed child (quiesce drained its in-flight work) takes no further root, continuation included: the parent holds it
+      // A sealed child (quiesce drained its in-flight work) takes no further root or callback, continuation included: the parent holds it
       // for the next generation, so no late root can keep exit from succeeding (a149b).
-      check(received[message.kind] < MODULE_CONCURRENCY && (message.kind === 'callback' || accepting || message.context.continuation && !sealed), 'MEMBERS_NOT_ACCEPTING')
+      check(received[message.kind] < MODULE_CONCURRENCY && (message.kind === 'callback' ? !sealed : accepting || message.context.continuation && !sealed), 'MEMBERS_NOT_ACCEPTING')
       const validate = message.kind === 'callback' ? validateCallback : validateRequest
       check(validate(message.method, message.params, message.context) !== false)
       const context = Object.freeze({ ...message.context })
@@ -225,7 +225,8 @@ export function createMembersChildChannel({ validateRequest, dispatch, validateC
       check(validateEffect(method, params, context) !== false)
     }
     else check(validateProjection(params, context) !== false)
-    const attempt = channel.call(kind, method, params, context)
+    // A cold terminal's docs copy outlasts the 60 s default: same value as terminals DOCS_MAX_MS (remote-seat.md "Effect deadline").
+    const attempt = channel.call(kind, method, params, context, method === 'terminals.docs.sync' ? { timeout: 300_000 } : undefined)
     active.add(attempt.completion)
     void attempt.completion.finally(() => active.delete(attempt.completion)).catch(() => {})
     return attempt

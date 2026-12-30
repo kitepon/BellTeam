@@ -4,6 +4,7 @@ const ROOT = 'https://gmail.googleapis.com/gmail/v1/users/me/', TOKEN_URL = 'htt
 const BODY_MAX = 1048576
 import { randomUUID } from 'node:crypto'
 import { ADDRESS, clean, buildMessage } from './mail.mjs'
+import { oneLogin } from './http.mjs'
 const MESSAGE_ID = /^<[^<>\s@]{1,100}@[^<>\s@]{1,100}>$/u
 export const GMAIL_REJECTED = 'GMAIL_REJECTED', GMAIL_FAILED = 'GMAIL_FAILED', GMAIL_AUTH = 'GMAIL_AUTH'
 const fail = (code, why) => Object.assign(new Error(code), { code, why })
@@ -55,12 +56,14 @@ export async function callGmail(fields, request, { tokens, name, fetchImpl = fet
   } else throw fail(GMAIL_REJECTED, 'action')
   let token = tokens.get(name)
   if (!token || token.until <= now()) {
-    let answer
-    try { answer = await fetchImpl(TOKEN_URL, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'refresh_token', client_id: id, client_secret: secret, refresh_token: refresh }), redirect: 'manual', signal: AbortSignal.timeout(20000) }) }
-    catch { throw fail(GMAIL_FAILED, 'token request') }
-    const parsed = await answer.json().catch(() => ({}))
-    if (!answer.ok || typeof parsed.access_token !== 'string') throw fail(GMAIL_AUTH, 'token ' + answer.status)
-    token = { value: parsed.access_token, until: now() + Math.max(60, Math.min(Number(parsed.expires_in) || 3600, 3600) - 60) * 1000 }
+    token = await oneLogin(JSON.stringify(['gmail', id, secret, refresh]), async () => {
+      let answer
+      try { answer = await fetchImpl(TOKEN_URL, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'refresh_token', client_id: id, client_secret: secret, refresh_token: refresh }), redirect: 'manual', signal: AbortSignal.timeout(20000) }) }
+      catch { throw fail(GMAIL_FAILED, 'token request') }
+      const parsed = await answer.json().catch(() => ({}))
+      if (!answer.ok || typeof parsed.access_token !== 'string') throw fail(GMAIL_AUTH, 'token ' + answer.status)
+      return { value: parsed.access_token, until: now() + Math.max(60, Math.min(Number(parsed.expires_in) || 3600, 3600) - 60) * 1000 }
+    })
     tokens.set(name, token)
   }
   if (readLabels.length && request.action === 'modify') { // a close only goes out for a thread that is in the bound labels now (checked just before; no check, no modification)

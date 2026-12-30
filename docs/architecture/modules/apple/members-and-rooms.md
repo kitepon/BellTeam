@@ -2,6 +2,8 @@
 
 [全体図](overview.md) / [同期](state-and-sync.md) / [プロフィール画像](settings-and-profile.md) / [関数索引](function-index.md)。固定sourceは全体図に記載。以下の実装名は`ios/BellBot/BellBot/`からの相対名。
 
+メンバーの色は`Design/AvatarTone.swift`の一か所で決める（一覧・会話・ルーム・作業グラフ・予定・決裁箱・プロフィール・工程表）。アバター画像の代表色を使い、画像が無いか色が取れなければ設定の色。
+
 ## 一覧の素材と検索語の所有
 
 ```mermaid
@@ -16,6 +18,7 @@ flowchart TD
   PhoneOrder --> PhoneRows["RoomRow / BotRow<br/>共通の行HomeRow・縦並び"]
   WideOrder --> WideRows["row<br/>引数subtitleを表示"]
   Models -->|"Bot.seatLaunch.line<br/>(null・欠落・不正は無し)"| Notice["SeatLaunchLine<br/>BotRow・SidebarRowLabel・会話ヘッダー"]
+  Models -->|"Bot.limitWait.line<br/>(null・欠落・不正は無し)"| Notice
   PhoneRows --> Nav["ChatTargetを選択<br/>AppStore.chatPath"]
   WideRows --> Nav
 ```
@@ -30,6 +33,8 @@ flowchart TD
 | iPad/MacのRoom行 | メンバーと同じ`SidebarRowLabel`の行へ`name`と`Room.listSubtitle`を渡す |
 | RecentMessage.preview | messageの前後空白・改行を除き、空なら「画像」、本文の改行は半角空白へ置換。副題専用の追加HTTPなし |
 | 起動できない理由（`seatLaunch`） | `GET /api/bots`のBot項目`seatLaunch`（`null` \| `{code, action, terminalId, at}`。契約は[execution remote-seat](../execution/remote-seat.md)の「Launch notice」）。全項目を省略可で読み、型の違う項目は無いものとして扱い、`seatLaunch`自体が不正な値（文字列・数・配列など）でも名簿の読込は壊さず「無し」と同じ扱い。表示は赤い1行「端末で起動できません：<action>」で、`action`が空・空白だけ・無い時は`code`。両方空なら「端末で起動できません。」。`null`・欠落（旧本体）でも出さない。置き場所はiPhoneのBotRowとiPad/Macの`SidebarRowLabel`（副題の下。Roomには無い）と、Botの会話ヘッダー（ナビゲーションバー直下に同じ行を最大3行で折り返して出す。状態語は残す）。変更はSSE topic `bots`（既存の`requestRefreshFromEvent`）で読み直す。新しい取得・状態・保存は無い |
+| 利用上限の待ち（`limitWait`） | `GET /api/bots`のBot項目`limitWait`（待っている時だけ`{resetAt}`。契約は[execution limit-wait](../execution/limit-wait.md)）。欠落（旧本体）・`null`・不正な値は「無し」で何も出さない。文は時刻があれば「利用上限で待っています。{time}から使えます」、無い・読めない時は「利用上限で待っています」。`{time}`は日付と時刻を、アプリの表示言語と端末のタイムゾーンで書く。「端末で起動できません：」は付けない。置き場所は`seatLaunch`と同じ3か所（行の副題の下と会話ヘッダー。Roomには無い）で、`SeatLaunchLine`を注意の色で使う。変更はSSE topic `bots`の読み直しで反映する |
+| クローン数（`×N`） | 仕様は[work-graph behavior-spec.md](../work-graph/behavior-spec.md)の「Active clones」。`Bot.activeCloneCount`（省略可）が1以上の時だけ、`CloneCount.total`（本体の席＋クローン）を`CloneCountBadge`（`×N`のカプセル）として名前の直前に出す（iPhoneの`HomeRow`、iPad/Macの`SidebarRowLabel`）。札は縮まず、幅は名前が譲る。現在の仕事と無関係で、Roomには無い |
 | ピン留め（a480） | 契約は[members/profiles.md](../members/profiles.md)のピン留め。`Bot.pinnedAt`（ISO文字列、`null`・欠落・不正は未ピン）を読み、`isPinned = pinnedAt != nil`。並びは`[Bot].pinnedFirst()`：ピン済みを`pinnedAt`昇順（同時刻は`id`）で先頭へ、残りは直前の並び（iPhoneはrecentFirst、iPad/Macは`recent.at`降順）のまま。iPhoneの`HomeView.bots`とiPad/Macの`DesktopWorkspaceView.visibleBots`が検索の後に適用（検索中もピン済みが先）。ピン済みの行はピンの印`PinMark`（`pin.fill`、ラベル「ピン留め中」）を名前の横に出す（iPhoneの`BotRow`、iPad/Macの`SidebarRowLabel`）。操作はBot行の長押し（Macは右クリック）の`botPinMenu`：「ピン留めする」／「ピン留めを外す」。押すと`AppStore.setPinned(bot, pinned)`が`PATCH /api/bots/:id`へ`{"pinned": bool}`を1回送り（冪等）、成功したら名簿を読み直して本体の順を取る（画面側で先に並べ替えない）。認証拒否はログインへ。それ以外の失敗は`AppStore.pinError`に理由を置き、`pinErrorAlert`の警告で「ピン留めを変えられませんでした」と出す（診断に`.write`で記録）。自動再送はせず、利用者が操作し直す。Roomにはピンが無い。新しい取得・保存の経路は無い |
 | 稼働丸・ファスト表示 | BotPresenceDotは`Bot.isWorking`（`currentWork.state == working`。Web・相関図と同じ判定で、配達の列からは作らない）なら赤点滅、onlineなら緑、それ以外は灰色。fastModeはBotFastModeBadge。BotRowの日時は`BellDate.short(recent.at)` |
 | 画像の項目 | 一覧の`avatar`（Bot・Room・Owner）は省略可で、無ければ空として読む。画像は`avatarVersion`付きの個別URLから取る。他の画像本体の項目（avatarLarge等）は一覧から読まない |

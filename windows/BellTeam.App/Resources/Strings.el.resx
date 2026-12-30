@@ -270,8 +270,7 @@
   <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Αποστολή στοιχείων</value></data>
   <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>Το URL του επίσημου ιστότοπου δεν είναι διαθέσιμο. Ανανεώστε την κατάσταση.</value></data>
   <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>Δεν εντοπίστηκε ο στόχος της ενέργειας. Ανανεώστε την κατάσταση.</value></data>
-  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Κωδικός επαλήθευσης</value></data>
-  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Αποστολή…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Ταυτοποίηση…</value></data>
   <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Αποστολή κωδικού</value></data>
   <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Άνοιγμα επίσημου ιστότοπου</value></data>
   <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Αδυναμία ανοίγματος του επίσημου ιστότοπου. {0}</value></data>
@@ -356,6 +355,8 @@
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Απόφαση</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Άνοιγμα απόφασης</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Οι λεπτομέρειες και οι σημειώσεις διαγράφηκαν</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Οι λεπτομέρειες και οι σημειώσεις μεταφέρθηκαν στο αρχείο</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Δέντρο</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Ιστορικό {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Εργαλείο</value></data>
@@ -542,16 +543,13 @@
   <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Απάντηση</value></data>
   <data name="MessageCard_replyButton_2" xml:space="preserve"><value>Απάντηση στο μήνυμα</value></data>
   <data name="OnboardingView_Accept_1" xml:space="preserve"><value>Αδυναμία ανάγνωσης της κατάστασης σύνδεσης.</value></data>
-  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Η ταυτοποίηση ολοκληρώθηκε. Επιβεβαιώστε για να μιλήσετε με τον οδηγό.</value></data>
   <data name="OnboardingView_Description_2" xml:space="preserve"><value>Δείτε τα βήματα ταυτοποίησης.</value></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>Η ταυτοποίηση απέτυχε. Δείτε την αιτία που εμφανίζεται.</value></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>Αναμονή ολοκλήρωσης επίσημης ταυτοποίησης.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>Έναρξη BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Επιλέξτε το πρώτο AI και συνδεθείτε στον επίσημο ιστότοπο. Έπειτα συνεχίστε τη ρύθμιση συνομιλώντας με τον οδηγό.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Επιλέξτε ένα AI για αρχή και συνδεθείτε στον επίσημο ιστότοπο. Μπορείτε να προσθέσετε κι άλλα AI αργότερα από τις Ρυθμίσεις.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Επίσημη ταυτοποίηση</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Επιβεβαίωση και έναρξη</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Ανανέωση κατάστασης</value></data>
-  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Αλλαγή AI</value></data>
   <data name="OnboardingView_Render_7" xml:space="preserve"><value>Αλλαγή διακομιστή</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Η οθόνη ταυτοποίησης ενημερώθηκε. Ελέγξτε την κατάσταση πριν συνεχίσετε.</value></data>
   <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Ολοκληρώστε την επίσημη ταυτοποίηση και ελέγξτε ξανά.</value></data>
@@ -848,8 +846,8 @@
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Δεν άνοιξε το πρόγραμμα περιήγησης. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Δεν βρέθηκε ο ενσωματωμένος πόρος {0}.</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>Λείπει το {0} από το product.json.</value></data>
-  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Εγκατάσταση με AI</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Δώστε το URL του GitHub και το αίτημα σε AI που μπορεί να χειριστεί το PC.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Ρύθμιση από AI (συνιστάται)</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Δώστε τις οδηγίες σε AI που χειρίζεται τον υπολογιστή (Claude Code, Codex, Cursor κ.ά.) για να εκκινήσει τον διακομιστή. Εισαγάγετε το URL που θα εμφανιστεί στην προηγούμενη οθόνη.</value></data>
   <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>Αντιγραφή URL και αιτήματος</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Άνοιγμα GitHub στον περιηγητή</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Οδηγίες και αρχεία για PC</value></data>
@@ -857,9 +855,9 @@
   <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>Συνέχεια</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Εκτελέστε το BellTeam στο PC ή στον διακομιστή σας και συνδεθείτε από την εφαρμογή.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Πρώτη χρήση</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Από τη ρύθμιση του Docker έως τη σύνδεση της εφαρμογής</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Ρύθμιση από AI ή σε 3 βήματα στον υπολογιστή</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Έχω ήδη διακομιστή</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Στο ίδιο μηχάνημα, εισαγάγετε «http://localhost:18891». Σε άλλο μηχάνημα στο ίδιο δίκτυο, εισαγάγετε το URL του BellTeam. Για εξωτερικές συνδέσεις χρησιμοποιήστε HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Εισαγάγετε το URL που εμφανίστηκε κατά την εκκίνηση (στον ίδιο υπολογιστή http://localhost:18891, σε κινητό ή άλλον υπολογιστή π.χ. http://192.168.x.x:18891). Για εξωτερικές συνδέσεις χρησιμοποιήστε HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL σύνδεσης BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Αδυναμία σύνδεσης στο BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Βεβαιωθείτε ότι ο διακομιστής λειτουργεί και ότι η συσκευή είναι στο ίδιο δίκτυο. Δοκιμάστε ξανά.</value></data>
@@ -1125,7 +1123,7 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Ο προγραμματισμός «{0}» θα διαγραφεί οριστικά. Τα αποτελέσματα προηγούμενων εκτελέσεων θα διατηρηθούν.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Όροι χρήσης</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Διαχείριση: kitepon.dev　Επικοινωνία: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Συνέχεια χωρίς συνδρομή (δωρεάν: συνομιλία με τον οδηγό στην αρχική ρύθμιση, προβολή, εξαγωγή)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Δωρεάν σύνδεση με διακομιστή και αρχική ρύθμιση</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Όροι χρήσης</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Πολιτική απορρήτου</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Υποστήριξη</value></data>
@@ -1195,4 +1193,83 @@
   <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>Αυτό το MCP δεν μπορεί να τροποποιηθεί.</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Το MCP δεν βρέθηκε (έχει ήδη διαγραφεί).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Τα στοιχεία δεν έγιναν δεκτά: {0}</value></data>
+  <data name="AuthGuide_LeadPasteCode" xml:space="preserve"><value>Συνδεθείτε στον επίσημο ιστότοπο και επικολλήστε τον κωδικό ταυτοποίησης που θα εμφανιστεί.</value></data>
+  <data name="AuthGuide_LeadDeviceCode" xml:space="preserve"><value>Αντιγράψτε τον παρακάτω κωδικό επιβεβαίωσης, ανοίξτε τον επίσημο ιστότοπο και εισαγάγετε τον κωδικό για να συνδεθείτε.</value></data>
+  <data name="AuthGuide_LeadOpenUrl" xml:space="preserve"><value>Ανοίξτε τον επίσημο ιστότοπο και ολοκληρώστε τη σύνδεση. Η οθόνη θα αλλάξει αυτόματα.</value></data>
+  <data name="AuthGuide_LeadSelect" xml:space="preserve"><value>Επιλέξτε τρόπο σύνδεσης στον επίσημο ιστότοπο.</value></data>
+  <data name="AuthGuide_Step1Open" xml:space="preserve"><value>1. Ανοίξτε τον επίσημο ιστότοπο και συνδεθείτε</value></data>
+  <data name="AuthGuide_Step1Caption" xml:space="preserve"><value>Αν εμφανιστεί κωδικός ταυτοποίησης μετά τη σύνδεση, αντιγράψτε τον.</value></data>
+  <data name="AuthGuide_CopyUrl" xml:space="preserve"><value>Αντιγραφή URL</value></data>
+  <data name="AuthGuide_Step1Code" xml:space="preserve"><value>1. Αντιγράψτε τον κωδικό επιβεβαίωσης</value></data>
+  <data name="AuthGuide_Step2Code" xml:space="preserve"><value>2. Ανοίξτε τον επίσημο ιστότοπο και εισαγάγετε τον κωδικό</value></data>
+  <data name="AuthGuide_WaitingDevice" xml:space="preserve"><value>Αυτόματη αναμονή σύνδεσης…</value></data>
+  <data name="AuthGuide_Step2Paste" xml:space="preserve"><value>2. Επικολλήστε τον κωδικό ταυτοποίησης που εμφανίστηκε</value></data>
+  <data name="AuthGuide_CodePrompt" xml:space="preserve"><value>Επικολλήστε τον κωδικό ταυτοποίησης</value></data>
+  <data name="AuthGuide_Paste" xml:space="preserve"><value>Επικόλληση</value></data>
+  <data name="AuthGuide_WaitingBrowser" xml:space="preserve"><value>Αναμονή σύνδεσης στο πρόγραμμα περιήγησης… (η οθόνη θα αλλάξει αυτόματα)</value></data>
+  <data name="AuthGuide_TerminalDisclosure" xml:space="preserve"><value>Εμφάνιση τερματικού και πλήκτρων (αν παρουσιαστεί πρόβλημα)</value></data>
+  <data name="AuthGuide_TerminalStarting" xml:space="preserve"><value>Εκκίνηση CLI…</value></data>
+  <data name="Onboarding_PhaseTitle" xml:space="preserve"><value>Επίσημη σύνδεση στο {0}</value></data>
+  <data name="Onboarding_SwitchAi" xml:space="preserve"><value>Επιλογή άλλου AI</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>Η σύνδεση ολοκληρώθηκε</value></data>
+  <data name="Onboarding_DoneBody" xml:space="preserve"><value>Ξεκινήστε μια συνομιλία με τον οδηγό για να δημιουργήσετε την πρώτη σας ομάδα AI.</value></data>
+  <data name="Onboarding_StartGuide" xml:space="preserve"><value>Έναρξη συνομιλίας με τον οδηγό</value></data>
+  <data name="Onboarding_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max ή Anthropic API)</value></data>
+  <data name="Onboarding_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro ή OpenAI API)</value></data>
+  <data name="Onboarding_CueGrok" xml:space="preserve"><value>xAI Grok CLI (λογαριασμός xAI ή API)</value></data>
+  <data name="Onboarding_CueCursor" xml:space="preserve"><value>Cursor CLI (λογαριασμός Cursor)</value></data>
+  <data name="Onboarding_CueAntigravity" xml:space="preserve"><value>Google Antigravity (συνιστάται λογαριασμός Google αποκλειστικά για AI)</value></data>
+  <data name="Onboarding_AntigravityTitle" xml:space="preserve"><value>Ελέγξτε τον λογαριασμό Google για το Antigravity</value></data>
+  <data name="Onboarding_AntigravityBody" xml:space="preserve"><value>Συνιστούμε να συνδεθείτε με ξεχωριστό λογαριασμό Google αποκλειστικά για το Antigravity, διαφορετικό από αυτόν που χρησιμοποιείτε καθημερινά. Θέλετε να συνεχίσετε;</value></data>
+  <data name="Onboarding_PreparingInstall" xml:space="preserve"><value>Προετοιμασία του επίσημου εργαλείου… (περίπου 20–30 δευτερόλεπτα την πρώτη φορά)</value></data>
+  <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Προετοιμασία της επίσημης σελίδας σύνδεσης…</value></data>
+  <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>Ο διακομιστής BellTeam λειτουργεί σε Mac, υπολογιστή Windows ή Linux (απαιτείται υπολογιστής, το κινητό μόνο του δεν αρκεί). Αν λειτουργεί ήδη, εισαγάγετε το URL στην προηγούμενη οθόνη.</value></data>
+  <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Ο οδηγός εγκατάστασης διακομιστή, η αρχική ρύθμιση με τον οδηγό, η προβολή και η εξαγωγή παρέχονται δωρεάν</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Διαγραφή (προεπιλογή)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Περίοδος διατήρησης</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Ιστορικό συνομιλιών</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Φάκελοι εργασίας</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Αρχεία καταγραφής εκτέλεσης AI</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Ληφθείσες βιβλιοθήκες και παραγόμενα αρχεία</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Ολοκληρωμένες εργασίες</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} ημέρες</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Χωρίς λήξη</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Τα δεδομένα που υπερβαίνουν την περίοδο διατήρησης διαγράφονται οριστικά.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Τα δεδομένα που ξεπερνούν την περίοδο διατήρησης αντιγράφονται στον προορισμό και, μετά την επαλήθευση, διαγράφονται από αυτόν τον διακομιστή. Οι ληφθείσες βιβλιοθήκες και τα παραγόμενα αρχεία διαγράφονται χωρίς αντιγραφή. Όποιος έχει πρόσβαση στον προορισμό μπορεί να διαβάσει το περιεχόμενό του. Το αντίγραφο στον προορισμό ενδέχεται να είναι το μοναδικό. Αντιγράφονται επίσης τα αρχεία ελέγχου ταυτοποίησης (πηγή κλήσης, όνομα στοιχείου, φάκελος και διαδρομή API, χωρίς μυστικές τιμές).</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Το παλιό ιστορικό συνομιλιών δεν θα εμφανίζεται πλέον.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Οι φάκελοι εργασίας που δεν χρησιμοποιούνται μεταφέρονται στον προορισμό. Το Bot θα τους επαναφέρει όταν χρειαστούν.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Μετά τη λήξη της περιόδου διατήρησης, αφαιρούνται οι λεπτομέρειες και οι σημειώσεις των ολοκληρωμένων εργασιών. Ο τίτλος και η ημερομηνία διατηρούνται. Τα αντίγραφα στο ιστορικό Git του διαγράμματος παραμένουν.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Δεν διαγράφηκε τίποτα. Αιτία: {0}. Ωστόσο, τα αρχεία ελέγχου ταυτοποίησης διαγράφονται μετά από 90 ημέρες.</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Αποθήκευση</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>Ρυθμίσεις NAS</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Διακομιστής</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Όνομα κοινόχρηστου πόρου</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Φάκελος</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Όνομα χρήστη</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Κωδικός πρόσβασης</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Σύνδεση και έλεγχος</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Έτοιμο για χρήση</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Ρυθμίσεις Google Drive</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Σύνδεση</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Εισαγάγετε αυτόν τον κωδικό στην οθόνη σύνδεσης: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Άνοιγμα οθόνης σύνδεσης</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Τελευταία εκτέλεση: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Διαγραφές {0} · Μετακινήσεις {1} · Αποτυχίες {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Οι ρυθμίσεις διατήρησης δεδομένων δεν είναι διαθέσιμες σε αυτόν τον διακομιστή.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Φόρτωση…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Αποτυχία φόρτωσης ρυθμίσεων: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Δεν έχει οριστεί προορισμός</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>Αδυναμία σύνδεσης στον προορισμό</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Αποτυχία ταυτοποίησης στον προορισμό</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Ο κοινόχρηστος φάκελος δεν βρέθηκε</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>Ο προορισμός διαφέρει από τον αρχικά ορισμένο</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Αναμονή ολοκλήρωσης σύνδεσης</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Η σύνδεση απορρίφθηκε</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Η προθεσμία σύνδεσης έληξε</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>Δεν υπάρχει ελεύθερος χώρος στον προορισμό</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Αδυναμία εγγραφής στον προορισμό</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>Το αντίγραφο δεν συμφωνεί με το πρωτότυπο</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Αδυναμία ανάγνωσης των ρυθμίσεων διατήρησης</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Παρουσιάστηκε σφάλμα στον προορισμό</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Τίποτα δεν θα διαγραφεί μέχρι να επιλέξετε μέθοδο και να αποθηκεύσετε.</value></data>
 </root>

@@ -27,5 +27,17 @@
   "kind.sudo": "sudo-lösenord",
   "secret.label": "{kind} för terminal {id}",
   "secret.loginLabel": "Inloggningslösenord för {os} på terminal {id}",
-  "folder.insideGit": "Den här mappen ligger i ett Git-repository på {os}. Välj en mapp utanför alla repositorier."
+  "folder.insideGit": "Den här mappen ligger i ett Git-repository på {os}. Välj en mapp utanför alla repositorier.",
+  "products.node": "Uppdatera Node.js på den här terminalen till version 22 eller senare.",
+  "products.install": "Installationen misslyckades på den här terminalen. Ett nytt försök görs vid nästa start.",
+  "products.addon": "Detta kräver KiteTab 1.0.0 (versionen med Chrome-tillägg), som inte är släppt än. Du behöver inte göra något nu.",
+  "products.openChrome": "KiteTab fungerar när Chrome är öppet och KiteTab-tillägget har godkänts. En session som startats innan dess måste startas om.",
+  "products.access": "Tillåt styrning via SSH under Hjälpmedel på den här terminalen.",
+  "products.desktop": "Den här anslutningen kan inte styra skrivbordet (det finns ingen interaktiv skrivbordssession).",
+  "products.retry": "Den här terminalen kunde inte kontrolleras. Ett nytt försök görs vid nästa start.",
+  "products.uv": "Installera uv på den här terminalen.",
+  "products.recallRun": "Kör detta på terminalen för att använda KiteRecall: {command}",
+  "products.typesafeKey": "Skriv din TypeSafe-API-nyckel i en fil och kör: {command} (ta över jev-bookmarks-inställningar: kiterecall install)",
+  "products.history": "Chrome-historiken kan inte läsas. Starta Chrome en gång på den här terminalen och tillåt åtkomst till historiken.",
+  "products.typesafe": "KiteRecall skickar sidtitlar, värdnamn och sökvägar (vid keep även maskerad sidtext) till TypeSafe med din egen nyckel."
 }

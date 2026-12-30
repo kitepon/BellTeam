@@ -5,7 +5,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { createLatticeParentChannel } from '../src/lattice-ipc.mjs'
+import { createLatticeChildChannel, createLatticeParentChannel } from '../src/lattice-ipc.mjs'
 import { LATTICE_STATE_COMPATIBILITY, validateLatticeControl, validateLatticeControlResult, validateLatticeEffect, validateLatticeEffectResult,
   validateLatticeReady, validateLatticeRequest, validateLatticeResult, latticeWireError, latticeCliCode, latticeRunReads } from '../src/lattice-protocol.mjs'
 import { waitNotificationsChildClose } from '../src/notifications-ipc.mjs'
@@ -16,7 +16,7 @@ const bad = (fn, code) => assert.throws(fn, error => code ? error.code === code 
 
 test('protocol: latticeRunReads names only commands that write nothing (README L3)', () => {
   for (const args of [['--version'], ['help'], ['status', '--json'], ['session-context'], ['plan', 'show', '--plan', 'p'], ['todo', 'show', '--plan', 'p', '--task', 't'],
-    ['todo', 'status'], ['todo', 'blockers', '--json'], ['todo', 'display', 'read', '--json'], ['todo', 'note', 'list'], ['todo', 'notice', 'list']]) assert.equal(latticeRunReads({ args }), true, args.join(' '))
+    ['todo', 'status'], ['todo', 'blockers', '--json'], ['todo', '--help'], ['plan', 'revise', '--help'], ['plan', 'create', '--template', '--json'], ['plan', 'backchain', '--plan', 'p', '--template', '--json'], ['todo', 'display', 'read', '--json'], ['todo', 'note', 'list'], ['todo', 'notice', 'list']]) assert.equal(latticeRunReads({ args }), true, args.join(' '))
   for (const args of [['todo', 'start'], ['todo', 'note', '--message', 'x'], ['todo', 'notice', 'ack'], ['todo', 'add'], ['plan', 'create'], ['plan', 'revise'], ['todo'], [], 'status'])
     assert.equal(latticeRunReads({ args }), false, String(args))
   assert.equal(latticeRunReads({ args: ['status'], input: { a: 1 } }), false, 'an input always writes')
@@ -225,7 +225,7 @@ const read = { state: 'verified', verified_at: '2026-11-11T10:00:00.000Z', store
   tasks: [{ task_id: 't1', status: 'in-progress' }], activity: { first: { at: '2026-11-11T10:00:00.000Z', agent: 'a' }, last_at: '2026-11-11T10:00:00.000Z', tasks: [{ task_id: 't1', changed_at: '2026-11-11T10:00:00.000Z', started: { at: '2026-11-11T10:00:00.000Z', agent: 'a' } }] }, cross_plan_dependencies: [] }] } }
 const ok = value => ({ exitCode: 0, stdout: JSON.stringify(value), stderr: '' })
 const cli = { coordinator: async () => ({ state: 'absent' }), list: async () => [{ id: 'alpha', name: 'Lattice組込', createdBy: null, source: 's1' }], sources: async ids => new Map(ids.map(id => [id, id === 'alpha' ? 's1' : null])),
-  exists: async id => id === 'alpha', readOwnerRecord: async () => ({}), setName: async () => {}, migrateLegacy: async () => ({ names: 0, record: false }),
+  exists: async id => id === 'alpha', readOwnerRecord: async () => ({}), readArchiveRecord: async () => ({ alpha: { at: '2026-11-11T10:00:00.000Z' } }), setName: async () => {}, migrateLegacy: async () => ({ names: 0, record: false }),
   run: async ({ args, env }) => args.join(' ') === 'todo display read --json --open' ? ok({ ...read, closed: { trees: 1, tasks: 4 } })
     : args[2] === 'history' ? ok({ schema: 'lattice.todo_display_history_result.v1', state: 'verified', closed: { trees: 1, tasks: 4 }, next_cursor: null, tasks: [{ tree_id: 'p1/h', plan_key: 'p1', task_id: 'h', title: 'Old', lane: null, phase_id: 'ph', parent_task_id: null, design_memo: 'm', done_condition: null, status: 'done', done_at: '2026-11-11T09:00:00.000Z', finished_at: '2026-11-11T09:00:00.000Z', activity: { changed_at: '2026-11-11T09:00:00.000Z', started: { at: '2026-11-11T08:00:00.000Z', agent: 'a' } } }] }) : args.join(' ') === 'todo status --json' ? ok({ next_ready: [] })
     : args[0] === 'todo' && args[1] === 'slow' ? new Promise(resolve => setTimeout(() => resolve(ok({ slow: true })), 800))
@@ -309,27 +309,19 @@ test('actual IPC: initialize, ready, resume, charts, chart, refresh, run, errors
   assert.equal(stderr, '')
 })
 
-test('actual IPC: quiesce cancels list hydration before draining an independent SSE refresh', { timeout: 5000 }, async t => {
+test('actual IPC: quiesce cancels list hydration while an SSE refresh keeps the read it shares', { timeout: 5000 }, async t => {
   const dir = await mkdtemp(join(tmpdir(), 'lattice-quiesce-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   const script = join(dir, 'child.mjs')
   await writeFile(script, CHILD(new URL('..', import.meta.url).pathname.replace(/\/$/u, ''), `
 const run = cli.run
-let backgroundAborted
-const cancellation = new Promise(resolve => { backgroundAborted = resolve })
 cli.run = async call => {
   if (call.args.join(' ') !== 'todo display read --json --open') return run(call)
-  if (call.signal) {
-    return new Promise((resolve, reject) => {
-      call.signal.addEventListener('abort', () => {
-        backgroundAborted()
-        reject(call.signal.reason)
-      }, { once: true })
-      console.error('background started')
-    })
-  }
-  console.error('foreground started')
-  await cancellation
+  console.error('read started')
+  await new Promise((resolve, reject) => {
+    setTimeout(resolve, 200)
+    call.signal?.addEventListener('abort', () => reject(call.signal.reason), { once: true })
+  })
   return run(call)
 }
 `))
@@ -353,14 +345,65 @@ cli.run = async call => {
   await channel.ready
   await channel.control('resume')
   const listing = channel.request('charts', {}).then(() => null, error => error)
-  await waitFor('background started')
+  await waitFor('read started')
   const refresh = channel.request('refresh', { projectIds: ['alpha'] })
-  await waitFor('foreground started')
+  await new Promise(resolve => setTimeout(resolve, 50))
   const [quiesced, result] = await Promise.all([channel.control('quiesce', {}, 1000), refresh])
+  assert.equal(stderr.split('read started').length - 1, 1, 'one display read for the list refresh and the SSE refresh')
   assert.deepEqual(quiesced, { quiesced: true })
   await listing // a list still waiting for the first read ends with quiesce, answered or refused
 
   assert.deepEqual(result.snapshots.map(snapshot => snapshot.projectId), ['alpha'])
   await channel.control('resume')
   assert.equal((await channel.request('charts', {})).charts[0].counts.total, 1)
+})
+
+// Parent and child channels over an in-memory pipe, the child with a stub dispatcher that waits for its signal or a release.
+async function linked(t) {
+  const ends = [new EventEmitter(), new EventEmitter()], frames = []
+  ends.forEach((end, i) => Object.assign(end, { connected: true, disconnect() { this.connected = false },
+    send: (message, done) => { if (i === 0) frames.push(message); setImmediate(() => ends[1 - i].emit('message', structuredClone(message))); done?.(); return true } }))
+  const runs = []
+  const channel = createLatticeParentChannel(ends[0], { generation, onEffect: async () => ({}) })
+  createLatticeChildChannel({ event: ends[1], versionId: null, dispatcher: {
+    validateRequest: () => {}, disconnect: async () => {}, stopListRefresh: () => {},
+    control: async method => method === 'initialize' ? { stateCompatibility: LATTICE_STATE_COMPATIBILITY } : { resumed: true },
+    dispatch: (method, params, context, effect, signal) => new Promise(resolve => {
+      const answer = stderr => resolve({ exitCode: 0, result: null, stdout: '', stderr })
+      runs.push({ signal, answer })
+      signal?.addEventListener('abort', () => answer('killed'), { once: true })
+    })
+  } })
+  await channel.control('initialize', { generation, mode: 'bootstrap' }); await channel.ready
+  await channel.control('resume')
+  t.after(() => channel.dispose())
+  const run = (args, options) => channel.request('run', { from: 'bot-a', projectId: 'p1', args, input: null }, options)
+  return { run, runs, cancels: () => frames.filter(frame => frame.method === 'cancel').length }
+}
+
+test('F46: aborting a read run cancels it in the child; a write and plan list are never cancelled', async t => {
+  const { run, runs, cancels } = await linked(t)
+  const controller = new AbortController(), options = { signal: controller.signal }
+  const read = run(['status'], options), write = run(['todo', 'start'], options), list = run(['plan', 'list'], options)
+  while (runs.length < 3) await tick()
+  assert.deepEqual(runs.map(item => !!item.signal), [true, false, false])
+  controller.abort()
+  assert.equal((await read).stderr, 'LATTICE_CANCELLED')
+  await tick()
+  assert.equal(cancels(), 1)
+  runs[1].answer('wrote'); runs[2].answer('listed')
+  assert.deepEqual([(await write).stderr, (await list).stderr], ['wrote', 'listed'])
+  assert.equal((await run(['status'], options)).stderr, 'LATTICE_CANCELLED')
+  assert.equal(runs.length, 3, 'an already aborted read sends nothing')
+})
+
+test('F46: a read that finished is left alone by a late abort', async t => {
+  const { run, runs, cancels } = await linked(t)
+  const controller = new AbortController()
+  const read = run(['status'], { signal: controller.signal })
+  while (!runs.length) await tick()
+  runs[0].answer('done')
+  assert.equal((await read).stderr, 'done')
+  await tick(); controller.abort(); await tick()
+  assert.equal(cancels(), 0, 'the listener is gone')
 })

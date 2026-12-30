@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto'
-import { appendFile, mkdir, readdir, stat } from 'node:fs/promises'
+import { mkdir, readdir, stat } from 'node:fs/promises'
 import { EventEmitter } from 'node:events'
 import { join } from 'node:path'
 import { TimelineIndex, cardWindow, pageLimit } from './timeline-index.mjs'
-import { backward, forward, head, parseRecord, withMachineStreamWriteLock } from './machine-stream-file.mjs'
+import { appendLines, backward, forward, head, parseRecord, withMachineStreamWriteLock } from './machine-stream-file.mjs'
 import displayRules from './machine-display-rules.json' with { type: 'json' }
 
 // A machine seat's stream-json as the chat log (conversation/machine-stream.md, a471).
@@ -495,7 +495,7 @@ export class MachineStream {
 
   async write(botId, records) {
     const path = this.path(botId)
-    await withMachineStreamWriteLock(path, () => appendFile(path, records.map(r => JSON.stringify(r)).join('\n') + '\n', { mode: 0o600 }))
+    await withMachineStreamWriteLock(path, () => appendLines(path, records.map(r => JSON.stringify(r)).join('\n') + '\n'))
   }
 
   // Every write to one Bot's log goes through this chain: seq and the cursor stay in one order.
@@ -629,6 +629,38 @@ export class MachineStream {
     if (target.roomId) return new TimelineIndex()
     const bot = this.state.get(target.botId), quiet = !this.thinkingShown()
     return bot?.[recent ? (quiet ? 'shownQuiet' : 'shown') : (quiet ? 'quiet' : 'rows')] ?? new TimelineIndex()
+  }
+
+  // README.md "メンバーの書き出し": every row of the file up to the end taken here, oldest first, in one forward pass. It keeps one batch
+  // (at most 1000 lines) and one tool run state, and changes nothing of the seat's state.
+  async *exportRows(botId) {
+    const bot = this.state.get(botId)
+    if (!bot) return
+    let index
+    try { index = await this.history(bot, botId) } // cards below the window
+    catch (error) { if (error.code === 'ENOENT') return; throw error }
+    const end = index.offset, quiet = !this.thinkingShown()
+    const run = { requests: bot.requests, folds: new Map(), toolRun: false }
+    // A batch is whole once its cursor is read. A seq that does not rise is the resend of a batch a Body stop cut: it replaces the torn lines.
+    let batch = []
+    for await (const { line } of forward(this.path(botId), 0, end)) {
+      const record = parseRecord(line)
+      if (!record) continue
+      while (batch.length && batch.at(-1).seq >= record.seq) batch.pop()
+      if (record.type !== 'line' && record.type !== 'cursor') continue
+      if (record.type === 'line') batch.push(record)
+      if (record.cursor_after === null) continue
+      for (const held of batch) {
+        const rows = []
+        partsOf(held).forEach((part, n) => {
+          this.openOrCloseToolRun(run, held, n, autoPart(run.requests, held, part))
+          if (!omittedOf(autoPart(run.requests, held, part), this.rules) && !(quiet && part.view === 'thinking')) rows.push(this.row(run, botId, held, n, part))
+        })
+        run.folds.clear()
+        yield* rows
+      }
+      batch = []
+    }
   }
 
   // Quote / forward of one drawn row (reply.md, forward.md): the same {sender, at, text} the saved rows give.
@@ -778,6 +810,18 @@ export class MachineStream {
       }
     }
     bot.floor = floor
+  }
+
+  // chat-retention.md: these records left the file; their rows leave memory too.
+  forget(botId, seqs, roomIds = []) {
+    const bot = this.state.get(botId)
+    if (!bot) return Promise.resolve()
+    return this.chained(bot, () => {
+      for (const rows of [bot.rows, bot.shown, bot.quiet, bot.shownQuiet]) rows.retain(item => !seqs.has(item.machine_event.seq))
+      for (const id of bot.folds.keys()) if (seqs.has(seqOfId(id))) bot.folds.delete(id)
+      for (const [id, request] of bot.requests) if (seqs.has(request.seq) && request.status !== 'pending') { bot.requests.delete(id); bot.sources.delete(id) }
+      this.events.emit('change', { all: false, topics: ['timeline'], botIds: [botId], roomIds })
+    })
   }
 
   find(requestId) {

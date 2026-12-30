@@ -4,6 +4,7 @@ import { AitermClient, accountLoginEnvironment, runtimeLaunchEnv } from './aiter
 import { authenticationPreflightFailure, launchRefusal, startupScreenExcerpt } from './agent-launch-error.mjs'
 import { mcpRequestContext } from './mcp-request-context.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'
+import { cloneLaunchCwd } from './seat-command.mjs'
 import { isTerminalPath } from './terminals/paths.mjs'
 
 let client, issued = false
@@ -20,12 +21,15 @@ try {
   let names = request.privateEnvNames
   const privateEnv = request.privateEnv ?? {}
   const name = key => typeof key === 'string' && /^[A-Za-z_][A-Za-z0-9_]{0,127}$/.test(key)
-  if (!request.launch || Object.hasOwn(request.launch, 'env_vars')
+  // A clone launch (local only) is the clone's folder together with its three names; neither is accepted alone.
+  const clone = Object.hasOwn(request, 'cloneEnv')
+  const cwd = clone ? cloneLaunchCwd(process.cwd(), request.cloneEnv) : process.cwd()
+  if (!request.launch || (clone && (terminal || cwd === null)) || Object.hasOwn(request.launch, 'env_vars')
     || (terminal ? !['macos', 'windows'].some(os => isTerminalPath(os, request.launch.cwd))
       || !Array.isArray(names) || names.length < 1 || names.length > 16 || !names.every(name) || new Set(names).size !== names.length
       || !privateEnv || typeof privateEnv !== 'object' || Array.isArray(privateEnv)
       || !Object.entries(privateEnv).every(([key, value]) => names.includes(key) && key !== 'CLAUDE_CODE_OAUTH_TOKEN' && typeof value === 'string' && value.length > 0)
-      : request.launch.cwd !== process.cwd() || Object.hasOwn(request, 'privateEnvNames') || Object.hasOwn(request, 'privateEnv')))
+      : request.launch.cwd !== cwd || Object.hasOwn(request, 'privateEnvNames') || Object.hasOwn(request, 'privateEnv')))
     throw Error('SEAT_LAUNCH_ARGUMENTS')
   // The launch's captured runtime must be in this MCP process's env before it starts (Aiterm reads its own process.env).
   if (request.runtime) Object.assign(process.env, runtimeLaunchEnv(request.runtime, process.env.PATH))
@@ -35,7 +39,7 @@ try {
   // A legacy 1st (no token file yet) adds no login: the terminal keeps its own, so the name is not forwarded.
   if (terminal && process.env.CLAUDE_CODE_OAUTH_TOKEN === undefined) names = names.filter(key => key !== 'CLAUDE_CODE_OAUTH_TOKEN')
   // stdin only: never argv, disk or log. The login token still comes only from claudeLogin.
-  Object.assign(process.env, privateEnv)
+  Object.assign(process.env, privateEnv, request.cloneEnv)
   if (terminal && !names.every(key => typeof process.env[key] === 'string' && process.env[key])) throw Error('SEAT_LAUNCH_ARGUMENTS')
   client = new AitermClient({ command: request.command, args: request.args, env: process.env, ...(request.runtime ? { runtimeCapture: request.runtime } : {}) })
   // Aiterm takes names and reads values from its own seat-owned MCP process. A terminal gets only the named ones, never server PATH/HOME.
@@ -53,7 +57,7 @@ try {
     const mcp_error = returnedMcpError(error)
     const mcp_request = mcpRequestContext(error)
     response = { error: { ...Object.fromEntries(['message', 'code', 'status', 'publicMessage',
-      'aitermResponseReturned', 'executionError', 'launch', 'resumeUnavailable', 'effect',
+      'aitermResponseReturned', 'aitermErrorCode', 'executionError', 'launch', 'resumeUnavailable', 'effect',
       // Closed tokens AitermClient built for the restart-resume row (BugHub d23c7c27); without them the row named neither.
       'resumeFailure', 'metaKeys', 'launchMeta'].filter(key => error[key] !== undefined).map(key => [key, error[key]])),
     ...(mcp_request ? { mcp_request } : {}), ...(agentLaunchError ? { agentLaunchError } : {}), ...(refusal ? { launchRefusal: refusal } : {}), ...(excerpt ? { startupScreenExcerpt: excerpt } : {}), ...(mcp_error ? { mcp_error } : {}) } }

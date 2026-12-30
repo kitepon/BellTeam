@@ -68,7 +68,7 @@ test('an accepted delivery that fails tells its sending Bot once, and never a us
   await transport.idle(bot.id)
   assert.equal(sent.length, 1)
   assert.equal(sent[0].from, 'bot-sender')
-  assert.match(sent[0].message, /d1.*BOT_DELIVERY_FAILED.*Resend/s)
+  assert.match(sent[0].message, /d1.*BOT_LAUNCH_FAILED.*Resend/s)
 })
 
 test('a sent turn that times out or hits the limit is a turn-end failure; before sent or for other codes it is not', async () => {
@@ -233,6 +233,27 @@ test('login lost in the middle of a turn: the same turn waits (not failed, not c
   const f = fixture({ run: async () => { throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_AUTH_REQUIRED' }) } })
   await assert.rejects(f.transport.notify(bot, 'hello', {}), { code: 'BOT_AWAITING_USER' })
   assert.equal(f.transport.seatLaunch(bot.id).code, 'GEMINI_WEB_LOGIN')
+})
+
+test('browser lost before sent: BOT_BROWSER_WAIT, no failed row or filing for a receipt; other pre-sent errors stay not_started; after sent unchanged', async () => {
+  let code = 'BROWSER_CDP_CLOSED', send = false
+  const { transport } = fixture({ run: async ({ emit }) => { if (send) emit({ kind: 'sent' }); throw Object.assign(new Error('x'), { code }) } })
+  const filed = []
+  transport.recordDeliveryFailure = async (...args) => { filed.push(args) }
+  const attempt = async options => {
+    const statuses = []
+    const error = await transport.notify(bot, 'hello', { ...options, onStatus: s => statuses.push(s) }).then(() => null, e => e)
+    await transport.idle(bot.id)
+    return { statuses, error }
+  }
+  const lost = await attempt({ durableReceipt: true })
+  assert.deepEqual([lost.error.code, lost.error.effect, lost.error.cause.code, lost.statuses, filed.length], ['BOT_BROWSER_WAIT', 'not_started', 'BROWSER_CDP_CLOSED', [], 0])
+  code = 'GEMINI_WEB_SELECTOR_BROKEN'
+  const broken = await attempt({ durableReceipt: true })
+  assert.deepEqual([broken.error.executionError.effect, broken.statuses, filed.length], ['not_started', ['failed'], 0])
+  code = 'BROWSER_CDP_CLOSED'; send = true
+  const sent = await attempt({ durableReceipt: true })
+  assert.deepEqual(sent.statuses, ['running', 'failed'])
 })
 
 test('no port: GEMINI_WEB_UNAVAILABLE, not started, a visible failure', async () => {
@@ -510,6 +531,50 @@ test('IT-01: the image tray opens at a main turn, flushes after delivered with t
 })
 
 
+test('r50: the turn report waits for the image follow-up and uses the current turn\'s own onTurnEnd', async () => {
+  for (const followUp of ['delivered', 'failed before sent']) {
+    let turns = 0
+    const f = fixture({ run: async () => { if (++turns === 2 && followUp !== 'delivered') throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' }); return { text: 'ok' } } })
+    f.transport.geminiWebSeats.imageTray = { beginTurn: () => turns, discardTurn: async () => {}, forget: async () => {},
+      flushTurn: async () => ({ delivered: turns === 1 ? 4 : 0 }) }
+    const first = [], second = []
+    await f.transport.notify(bot, 'makes images', { onStatus: () => {}, onTurnEnd: window => first.push(window) })
+    await f.transport.idle(bot.id)
+    assert.deepEqual(first, [])
+    const before = f.transport.geminiWebSeats.reports.get(bot.id)
+    await f.transport.notify(bot, 'image follow-up', { onStatus: () => {}, onTurnEnd: window => second.push(window) }).catch(() => {})
+    await f.transport.idle(bot.id)
+    assert.deepEqual(first, [], 'an earlier delivery\'s callback is never called later')
+    assert.equal(second.length, 1, followUp)
+    assert.equal(second[0].startedAt, before)
+    assert.equal(f.transport.geminiWebSeats.reports.size, 0)
+  }
+})
+
+test('r50 B4: an Owner turn reports after its tray step, waits for an image follow-up, and a failed one keeps the pending report', async () => {
+  let delivered = 0, fail = false
+  const f = fixture({ run: async () => { if (fail) throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' }); return { text: '' } } })
+  f.transport.geminiWebSeats.imageTray = { beginTurn: () => 1, discardTurn: async () => {}, forget: async () => {}, flushTurn: async () => ({ delivered }) }
+  const settle = async () => { await f.transport.idle(bot.id); await new Promise(resolve => setImmediate(resolve)) }
+  const windows = []
+  const owner = async () => { await f.transport.turn(bot, 'owner', { onTurnEnd: window => windows.push(window) }).catch(() => {}); await settle() }
+  await owner()
+  assert.equal(windows.length, 1)
+  delivered = 4; windows.length = 0
+  await owner()
+  assert.deepEqual(windows, [])
+  const since = f.transport.geminiWebSeats.reports.get(bot.id)
+  delivered = 0; fail = true
+  await owner()
+  assert.deepEqual(windows, [])
+  assert.equal(f.transport.geminiWebSeats.reports.get(bot.id), since)
+  fail = false
+  await f.transport.notify(bot, 'image follow-up', { onStatus: () => {}, onTurnEnd: window => windows.push(window) })
+  await settle()
+  assert.equal(windows.length, 1)
+  assert.equal(windows[0].startedAt, since)
+})
+
 // gemini-web-seat.md "Rate limit and configured fallback".
 const NOW = Date.parse('2026-12-24T00:00:00Z')
 const limited = resetAt => Object.assign(new Error('limited'), { code: 'GEMINI_WEB_RATE_LIMITED', model: 'carbon', resetAt, notice: 'limit' })
@@ -540,7 +605,9 @@ test('a rate limit before sent queues the delivery, the next one takes the fallb
   assert.deepEqual(f.statuses, [])
   assert.deepEqual(f.tray, ['begin', 'forget'])
   assert.equal(f.accounts.limitFor('gemini-web', '1st', 'carbon')[0].resetAt, resetAt)
-  assert.equal((await f.accounts.list()).harnesses.some(row => row.harness === 'gemini-web'), false)
+  const row = (await f.accounts.list()).harnesses.find(row => row.harness === 'gemini-web')
+  assert.deepEqual(row.slots[0].limits.map(limit => [limit.scope, limit.resetAt]), [['model:carbon', resetAt]])
+  assert.deepEqual(row.allLimited, [{ scope: 'model:carbon', earliestResetAt: resetAt }])
 
   await f.deliver().catch(() => {})
   assert.match(f.member.session, /^bot-gw-1st-fallback/u)
@@ -585,4 +652,68 @@ test('a rate limit after sent records one hour and fails the delivery without a 
   assert.equal(f.runs.length, 1)
   assert.equal(f.accounts.limitFor('gemini-web', '1st', 'carbon')[0].resetAt, new Date(NOW + 3_600_000).toISOString())
   assert.equal(f.statuses.at(-1), 'failed')
+})
+
+// gemini-web-seat.md "Steer into a running turn": the fake driver holds the main turn open and takes steers like port.steer.
+async function steering() {
+  const steers = []
+  let finish
+  const f = fixture({ run: ({ emit }) => { emit({ kind: 'sent' }); return new Promise(resolve => { finish = () => resolve({ text: 'answer' }) }) },
+    stop: async () => { for (const steer of steers) steer.reject(Object.assign(new Error('x'), { code: 'GEMINI_WEB_NOT_STEERABLE' })); finish() } })
+  f.port.steer = request => new Promise((resolve, reject) => steers.push({ ...request, resolve, reject }))
+  const statuses = []
+  const main = f.transport.submit(bot, 'first', { onStatus: () => {} })
+  await main.accepted
+  const send = (extra = {}) => f.transport.submit(bot, 'second', { onStatus: (status, error, tracking, mark) => statuses.push([status, mark?.steered]), durableReceipt: true, ...extra })
+  const reached = async () => { while (!steers.length) await new Promise(resolve => setImmediate(resolve)) }
+  return { ...f, steers, statuses, main, send, reached, finish: () => finish() }
+}
+
+test('steer: a second delivery goes into the running turn and ends delivered as steered, with no second port.run', async () => {
+  const f = await steering()
+  const second = f.send()
+  await f.reached()
+  assert.equal(f.steers[0].text, 'second')
+  assert.equal(f.transport.queueItems({}).filter(item => item.steered).length, 1)
+  f.steers[0].onReady()
+  assert.deepEqual(await second.accepted, { delivery: 'steered' })
+  f.steers[0].resolve({ delivery: 'steered' })
+  await second
+  assert.deepEqual(f.statuses, [['running', undefined], ['delivered', true]])
+  f.finish(); await f.main
+  assert.equal(f.calls.length, 1)
+})
+
+test('steer: a stop before the paste leaves the delivery queued, not stopped', async () => {
+  const f = await steering()
+  const second = f.send()
+  second.accepted.catch(() => {})
+  await f.reached()
+  await f.transport.geminiWebSeats.stop(bot)
+  await assert.rejects(second, { code: 'BOT_AWAITING_USER', effect: 'not_started' })
+  assert.deepEqual(f.statuses, [])
+  assert.equal(f.calls.length, 1)
+})
+
+test('steer: a turn that ended before the paste runs the same job as a normal turn', async () => {
+  const f = await steering()
+  const second = f.send()
+  await f.reached()
+  f.finish()
+  f.steers[0].reject(Object.assign(new Error('x'), { code: 'GEMINI_WEB_NOT_STEERABLE' }))
+  while (f.calls.length < 2) await new Promise(resolve => setImmediate(resolve))
+  f.finish()
+  await second
+  assert.equal(f.calls[1].text, 'second')
+  assert.deepEqual(f.statuses.map(([status]) => status), ['running', 'delivered'])
+})
+
+test('steer: a message with a file attachment keeps the busy refusal', async () => {
+  const f = await steering()
+  f.transport.imageFiles = async () => []
+  const second = f.send({ files: [{ name: 'a.txt' }] })
+  second.accepted.catch(() => {})
+  await assert.rejects(second, { code: 'BOT_AWAITING_USER' })
+  assert.equal(f.steers.length, 0)
+  f.finish(); await f.main
 })

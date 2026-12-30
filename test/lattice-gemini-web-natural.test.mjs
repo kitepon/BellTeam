@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { nudgeMessage, processWaitEntry } from '../src/lattice/nudge.mjs'
 import { brokenWaitMessage, orphanCardMessage, scheduleWaitMessage, waitAlertMessage, waitAlertSweep } from '../src/lattice/wait-alerts.mjs'
-import { addCheckRefusal, startCheckRefusal, doneRootCauseRefusal, taskKindRefusal, assertBugFixDone, createAddGate, isGeminiWeb } from '../src/lattice/add-gate.mjs'
+import { addCheckRefusal, startReminder, doneRootCauseRefusal, taskKindRefusal, assertBugFixDone, createAddGate, isGeminiWeb } from '../src/lattice/add-gate.mjs'
 import { noticeMessage, auditMessage, connectionMessage, createNoticeDelivery } from '../src/lattice/notices.mjs'
 import { ownerDecisions } from '../src/lattice/owner-decisions.mjs'
 import { nudgeSweep } from '../src/lattice/nudge.mjs'
@@ -10,7 +10,7 @@ import { laneResolver } from '../src/lattice/projection.mjs'
 import { latticeToolHandlers } from '../src/lattice/mcp.mjs'
 
 // Owner 2026-12-17 14:20 JST: nothing sent to a gemini-web seat may carry a command, a flag, a JSON arg array or a local skill path.
-const COMMAND = /\blattice (todo|plan|status)|\blattice tool args|--[a-z]|\["|\{"|SKILL\.md|who-owns|request_decision|todo (start|retract|done|block|retire|waits)|plan (show|revise|backchain)|\bargs\b|\{id,/u
+const COMMAND = /\blattice (todo|plan|status)|\blattice tool args|--[a-z]|\["|\{"|SKILL\.md|who-owns|todo (start|retract|done|block|retire|waits)|plan (show|revise|backchain)|\bargs\b|\{id,/u
 const card = (taskId, state) => ({ plan: 'p1', taskId, title: 'T-' + taskId, state, lane: 'bot-a', id: 'p1/' + taskId })
 const phase = status => ({ plan: 'p1', phaseId: 'main', title: 'M', status, auditRequired: status === 'gate_ready' })
 const news = { item: { ref: 'beta/p/t9', kind: 'task', state: 'settled', targetTitle: 'X' }, stateChanged: true, contentChanged: false }
@@ -25,8 +25,8 @@ const wait = processWaitEntry({ id: 'pw-1', name: 'build', leaseCount: 2, ownerI
 test('nudge: every web text is plain words; the standard text keeps its commands', () => {
   const web = nudgeMessage([...entries, wait], true), standard = nudgeMessage([...entries, wait], false)
   assert.doesNotMatch(web, COMMAND)
-  assert.match(web, /can start -> start it now/u)
-  assert.match(standard, /`lattice todo start --plan p1 --task t1`/u)
+  assert.match(web, /: can start/u)
+  assert.match(standard, /Run `todo start` before working on a task/u)
   assert.match(standard, /`todo retract`/u)
 })
 
@@ -48,6 +48,9 @@ test('wait alerts: deadlock, broken, dead schedule and missing card messages for
   for (const text of texts) assert.doesNotMatch(text, COMMAND)
   assert.match(waitAlertMessage(chain), /"args":\["todo"/u)
   assert.match(orphanCardMessage({ project: 'alpha', plan: 'p', task: 't1' }), /session_label/u)
+  // gemini-web seats can file cards: the web text must send them to the card, never straight to retiring the gate.
+  assert.match(texts[3], /request_decision and session_label "Lattice alpha p\/t1"/u)
+  assert.match(texts[3], /Only if no decision is needed any more/u)
 })
 
 test('wait alerts sweep: a gemini-web owner gets the plain text, another owner the exact call', async () => {
@@ -63,7 +66,7 @@ test('add-gate: refusals to a gemini-web seat name no skill path, script or comm
   const web = { id: 'bot-w', name: 'W', harness: 'gemini-web' }, target = { projectId: 'p', plan: 'p1', task: 't1' }
   assert.equal(isGeminiWeb(web), true)
   assert.equal(isGeminiWeb({ id: 'x' }), false)
-  const texts = [addCheckRefusal([web], web).message, startCheckRefusal(target, web).message, doneRootCauseRefusal(target, 'x', true).message, taskKindRefusal(['tasks[0]'], true).message]
+  const texts = [addCheckRefusal([web], web).message, startReminder(target, web), doneRootCauseRefusal(target, 'x', true).message, taskKindRefusal(['tasks[0]'], true).message]
   const cards = [{ plan: 'p1', taskId: 't1', kind: 'bug', state: 'in-progress' }]
   for (const message of ['', '原因: unknown', '止血: 暫定措置です']) {
     texts.push(await assertBugFixDone({ ...target, message }, async () => cards, true).then(() => '', error => error.message))
@@ -71,15 +74,17 @@ test('add-gate: refusals to a gemini-web seat name no skill path, script or comm
   assert.ok(texts.every(text => text.length > 0))
   for (const text of texts) assert.doesNotMatch(text, COMMAND)
   assert.match(addCheckRefusal([web], { id: 'bot-s' }).message, /SKILL\.md/u)
-  assert.match(startCheckRefusal(target, null).message, /who-owns\.mjs/u)
+  assert.match(startReminder(target, null), /who-owns\.mjs/u)
 })
 
-test('mcp: a gemini-web caller gets the plain first refusal of todo start and of todo block; others keep the old text', async () => {
+test('mcp: a gemini-web caller gets the plain start reminder and todo block refusal; others keep the old text', async () => {
   const registry = new Map([['bot-w', { id: 'bot-w', name: 'W', harness: 'gemini-web' }], ['bot-s', { id: 'bot-s', name: 'S' }]])
   const call = (from, args) => latticeToolHandlers.lattice({ lattice: { run: async () => ({ exitCode: 0, result: {} }) }, from, args: { project: 'p', args }, registry, addGate: createAddGate() })
   const start = ['todo', 'start', '--plan', 'p1', '--task', 't1']
-  await assert.rejects(call('bot-w', start), error => { assert.doesNotMatch(error.message, COMMAND); return /TODO_START_OWNER_CHECK_REQUIRED/u.test(error.message) })
-  await assert.rejects(call('bot-s', start), /who-owns\.mjs/u)
+  const plain = (await call('bot-w', start)).advisory
+  assert.ok(plain.includes('取り下げ'))
+  assert.doesNotMatch(plain, COMMAND)
+  assert.match((await call('bot-s', start)).advisory, /who-owns\.mjs/u)
   await assert.rejects(call('bot-w', ['todo', 'block']), error => { assert.doesNotMatch(error.message, COMMAND); return true })
   await assert.rejects(call('bot-s', ['todo', 'block']), /todo block is retired/u)
 })
@@ -119,13 +124,14 @@ test('owner hand-over: the creator being a gemini-web seat gets plain words for 
   await ownerDecisions([chart], args)
   assert.equal(sent.length, 2)
   for (const text of sent) assert.doesNotMatch(text, COMMAND)
+  assert.match(sent[0], /request_decision[\s\S]*Lattice alpha p1\/t1/u)
 })
 
 test('nudge: a failed claude.load sends plain words to every Bot, never a command', async () => {
   const sent = {}
   const effect = async (method, params) => { if (method === 'claude.load') throw new Error('down'); return method === 'turns.read' ? { turns: {} } : (sent[params.target] = params.message, { delivery: 'running' }) }
   await nudgeSweep([{ projectId: 'alpha', cards: [card('t1', 'ready')] }], { laneOf: laneResolver([{ id: 'bot-a', name: 'a' }]), log() {}, effect })
-  assert.match(sent['bot-a'], /start it now/u)
+  assert.match(sent['bot-a'], /: can start/u)
   assert.doesNotMatch(sent['bot-a'], COMMAND)
 })
 

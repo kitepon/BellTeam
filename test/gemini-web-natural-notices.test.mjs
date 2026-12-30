@@ -61,6 +61,8 @@ test('gemini-web process-wait notices carry no tag, tool name, exit code or reas
       await service.settle({ ...base, ...extra, status: 'settling', settleAction: 'resolve', settleAttempts: 0, latticeDone: true, told: false, endedAt: '2026-12-17T00:05:00.000Z' })
     }
     assert.equal(sent.length, 5)
+    // Both seat kinds get the same todo start line, on completion only.
+    assert.deepEqual(sent.map(message => message.endsWith('まず Lattice で p/pl/t を todo start してから作業を再開すること。')), [false, true, false, false, false])
     for (const message of sent) natural ? assert.doesNotMatch(message, CLI_LEAK) : assert.match(message, /^\[BellTeam process wait pw-1\]/u)
   }
 })

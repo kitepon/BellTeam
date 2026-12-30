@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "请检查设置变更的格式。",
   "backgroundAgent.harnessInvalid": "请选择可用的harness。",
   "backgroundAgent.modelInvalid": "请选择此harness可用的模型。",
+  "backgroundAgent.modelUnavailable": "您账户的套餐不包含此模型。已保留之前的选择。",
+  "backgroundAgent.modelRefused": "您账户的套餐不包含已保存的模型，因此不会生成摘要。请选择其他模型。",
   "backgroundAgent.effortInvalid": "请选择此模型可用的effort。",
   "backgroundAgent.revisionConflict": "设置已被更改。请重新读取并确认。",
   "backgroundAgent.modelsUnavailable": "无法确认模型列表。未保存。",
@@ -122,5 +124,12 @@
   "onboarding.guide.speechStyle": "用用户的语言亲切地交流，并解释专业术语。不一次堆砌问题，每次只问必要的事。",
   "onboarding.guide.role": "与用户交流，创建并验证第一支 AI 团队，并按需要设置附加功能。",
   "models.checking": "正在检查…",
-  "models.listFailed": "无法获取 {name} 的模型列表。"
+  "models.listFailed": "无法获取 {name} 的模型列表。",
+  "question.answered": "这是对你的选项提问“{question}”的回答。\n\n{answer}",
+  "secret.completion.own": "关于你请求的机密信息输入“{label}”（{id}）：{result}",
+  "secret.completion.room": "关于在房间 {roomId} 请求的机密信息输入“{label}”（{id}）：{result}",
+  "secret.completion.savedFile": "已登记。保存位置：{path}\n请让需要它的程序读取此文件，并传给标准输入或认证 API。{care}",
+  "secret.completion.direct": "已登记。请通过已批准的机密解析窗口直接交给需要它的程序。{care}",
+  "secret.completion.care": "如果主程序与席位的用户不同，请通过已批准的管理路径直接交给程序。不要显示该值，也不要写入对话、工具输出、日志或 Git。",
+  "secret.completion.cancelled": "输入已取消。"
 }

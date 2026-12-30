@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import subprocess
 from pathlib import Path
 import tempfile
 import threading
@@ -29,7 +30,7 @@ class HostTest(unittest.TestCase):
     def writable(self):
         for root,_,_ in os.walk(self.prefix):os.chmod(root,0o700)
     def join(self):
-        self.release.set()
+        self.release.set();self.updater.wait_launches()
         for thread in self.threads:thread.join(3);self.assertFalse(thread.is_alive())
     def test_same_image_is_planned_only_while_the_siblings_are_not_converged(self):
         self.current['imageRef']='ghcr.io/kitepon/bellteam-server@sha256:'+'e'*64
@@ -122,13 +123,27 @@ class HostTest(unittest.TestCase):
         self.updater.start({**args,'confirmContainerRestart':True})
         with self.assertRaises(module.Failure) as error:self.updater.start({**args,'requestId':str(uuid.uuid4()),'confirmContainerRestart':True})
         self.assertEqual(error.exception.code,'HOST_UPDATE_IN_PROGRESS')
+    def test_slow_launch_is_queued_not_failed_and_the_claim_deadline_starts_when_it_ends(self):
+        plan=self.plan();identifier=str(uuid.uuid4());slow=threading.Event()
+        self.updater.launcher=lambda request:slow.wait(5)
+        args={'requestId':identifier,'planId':plan['planId'],'confirmContainerRestart':True}
+        self.assertEqual(self.updater.start(args)['state'],'queued')
+        later=module.time.time()+120
+        with patch.object(module.time,'time',return_value=later):
+            self.assertEqual(self.updater.get(identifier)['state'],'queued')
+        with patch.object(module,'stamp',return_value=module.dt.datetime.fromtimestamp(later,module.dt.timezone.utc).isoformat()):
+            slow.set();self.updater.wait_launches()
+        with patch.object(module.time,'time',return_value=later+29):
+            self.assertEqual(self.updater.get(identifier)['state'],'queued')
+        with patch.object(module.time,'time',return_value=later+31):
+            self.assertEqual(self.updater.get(identifier)['reason']['code'],'HOST_UPDATE_HANDOFF_FAILED')
     def test_handoff_failure_is_durable_and_never_relaunches(self):
         plan=self.plan();identifier=str(uuid.uuid4());calls=[]
         def lost(request):calls.append(request);raise OSError()
         self.updater.launcher=lost
         args={'requestId':identifier,'planId':plan['planId'],'confirmContainerRestart':True}
         for _ in range(2):
-            result=self.updater.start(args)
+            self.updater.start(args);self.updater.wait_launches();result=self.updater.start(args)
             self.assertEqual(result['state'],'failed')
             self.assertEqual(result['reason']['code'],'HOST_UPDATE_HANDOFF_FAILED')
         self.assertEqual(calls,[identifier])
@@ -272,6 +287,17 @@ class HostTest(unittest.TestCase):
         self.assertIsNone(observed['error'])
         self.assertEqual(module.read_json(path,os.getuid())['phase'],'completed')
         self.assertEqual(self.calls,[])
+    def test_plan_waits_for_a_held_ledger_instead_of_refusing(self):
+        entered=threading.Event();actual_locked=module.locked
+        def entering_lock(*args,**kwargs):
+            entered.set();return actual_locked(*args,**kwargs)
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            with actual_locked(self.prefix/'state/ledger.lock'):
+                with patch.object(module,'locked',side_effect=entering_lock):
+                    result=pool.submit(self.plan)
+                    self.assertTrue(entered.wait(1))
+                    with self.assertRaises(TimeoutError):result.result(timeout=0.05)
+            self.assertIn('planId',result.result(timeout=1))
     def executor_fixture(self, fail=False):
         import subprocess
         release=self.prefix/'releases'/('a'*40);(release/'scripts').mkdir(parents=True)
@@ -356,6 +382,15 @@ touch "$BELLTEAM_INSTALL_DIR/applied"
         self.assertFalse((install/'applied').exists());self.assertEqual(module.read_json(directory/'preflight.json',os.getuid())['result'],'fail')
         verdict='not json';second=self.prefix/'state/fixture-result-2';second.mkdir()
         self.assertEqual(module.execute_installer(self.updater,self.plan(),second)['verification'],'succeeded')
+    def test_writer_preflight_refusal_changes_nothing_and_names_the_container(self):
+        install=self.executor_fixture()
+        (self.prefix/'releases'/('a'*40)/'install.sh').write_text(
+            "#!/bin/sh\necho 'writer-check-detail=container=abc name=other source=/tmp/x'\necho writer-preflight=failed\nexit 1\n")
+        directory=self.prefix/'state/fixture-result';directory.mkdir()
+        result=module.execute_installer(self.updater,self.plan(),directory)
+        self.assertEqual((result['error'],result['rollback'],result['detail']),
+                         ('HOST_UPDATE_WRITER_PREFLIGHT_FAILED','not_needed','container=abc name=other source=/tmp/x'))
+        self.assertFalse((install/'recovered').exists())
     def sidecar_case(self,cat,pull_fails=False):
         install=self.executor_fixture()
         old={'image':'ghcr.io/kitepon/bellteam-browser@sha256:'+'1'*64,'mem_limit':'4g','shm_size':'1gb'}
@@ -406,9 +441,69 @@ touch "$BELLTEAM_INSTALL_DIR/applied"
         # Centi dc656aef: Compose saves the limits as bytes, which must count as the pin's 16g/4gb
         write({'image':pin['image'],'mem_limit':'17179869184','shm_size':'4294967296'});self.assertTrue(self.updater.sidecar_converged(self.current))
         write({'image':pin['image'],'mem_limit':'17179869184','shm_size':'1073741824'});self.assertFalse(self.updater.sidecar_converged(self.current))
-        write(None);self.assertTrue(self.updater.sidecar_converged(self.current))     # no sidecar installed
+        with patch.object(module,'sidecar_definition',return_value=None):
+            write(None);self.assertTrue(self.updater.sidecar_converged(self.current))  # no sidecar, the Body ships none
+        with patch.object(module,'sidecar_definition',return_value={'service':{}}):
+            write(None);self.assertFalse(self.updater.sidecar_converged(self.current)) # no sidecar, the Body ships it: one more run
         write(old);cat[0]=None;self.assertTrue(self.updater.sidecar_converged({**self.current,'imageId':'sha256:'+'9'*64}))  # another Body that ships no pin
         cat[0]=pin;(self.prefix/'installation/normal.json').write_text('x');self.assertTrue(self.updater.sidecar_converged(self.current))  # unreadable normal
+    def test_missing_sidecar_is_added_and_never_blocks_a_new_body(self):
+        pin={'schema':'bellteam.browser-sidecar-service.v1','image':'ghcr.io/kitepon/bellteam-browser@sha256:'+'2'*64,'mem_limit':'16g','shm_size':'4gb'}
+        definition={'service':{'image':'x'},'volumes':{'browser-profiles':{'name':'bellteam_browser-profiles'}},'endpoint':'http://bellteam-browser:7788'}
+        self.updater.config['docker']='docker';failing=[False]
+        def command(args,**_):
+            if failing[0]:raise module.subprocess.CalledProcessError(1,args)
+            return b''
+        self.updater.command=command
+        model=lambda env=None:{'name':'bellteam','volumes':{},'services':{'bellteam':{'environment':env or {}}}}
+        with patch.object(module,'sidecar_definition',return_value=definition),patch.object(module,'sidecar_pin',return_value=pin):
+            normal=model();module.apply_sidecar(self.updater,'ref',normal)
+            self.assertEqual(normal['services']['bellteam-browser']['image'],pin['image'])
+            self.assertEqual(normal['services']['bellteam']['environment']['BELLTEAM_BROWSER_SIDECAR'],definition['endpoint'])
+            self.assertIn('browser-profiles',normal['volumes'])
+            for env in ({'BELLTEAM_BROWSER_SIDECAR':'http://own:1'},['BELLTEAM_BROWSER_SIDECAR=http://own:1']):
+                normal=model(env);module.apply_sidecar(self.updater,'ref',normal);self.assertEqual(normal,model(env))  # the operator's own sidecar
+            failing[0]=True
+            normal=model();module.apply_sidecar(self.updater,'ref',normal);self.assertEqual(normal,model())         # new Body goes on without it
+            with self.assertRaises(module.Failure):module.apply_sidecar(self.updater,'ref',model(),converge=True)
+    def test_tcp_sidecar_model_is_rewired_to_the_socket_as_one_step(self):
+        pin={'schema':'bellteam.browser-sidecar-service.v1','image':'ghcr.io/kitepon/bellteam-browser@sha256:'+'2'*64,'mem_limit':'16g','shm_size':'4gb'}
+        mount={'type':'volume','source':'browser-control','target':'/run/bellteam-browser','volume':{'nocopy':True}}
+        side_mount={'type':'volume','source':'browser-control','target':'/run/bellteam-browser','volume':{}}
+        definition={'service':{'image':'x','environment':{'BELLTEAM_BROWSER_LISTEN':'127.0.0.1:7788'},'volumes':[side_mount]},
+                    'volumes':{'browser-control':{'name':'bellteam_browser-control'}},'mount':mount,'endpoint':'/run/bellteam-browser/sidecar.sock'}
+        self.updater.config['docker']='docker';self.updater.command=lambda args,**_:b''
+        old=lambda endpoint='http://bellteam-browser:7788':{'name':'bellteam','volumes':{},'services':{'bellteam':{'environment':{'BELLTEAM_BROWSER_SIDECAR':endpoint},'volumes':[]},
+            'bellteam-browser':{**pin,'environment':{'BELLTEAM_BROWSER_LISTEN':'0.0.0.0:7788'},'tmpfs':['/tmp:exec','/run/bellteam-browser:uid=1002'],'volumes':[]}}}
+        (self.prefix/'installation').mkdir(mode=0o700)
+        converged=lambda model:(module.atomic(self.prefix/'installation/normal.json',model),self.updater.sidecar_converged(self.current))[1]
+        with patch.object(module,'sidecar_definition',return_value=definition),patch.object(module,'sidecar_pin',return_value=pin):
+            self.assertFalse(converged(old()))                       # current pin, TCP endpoint, socket Body
+            normal=old();module.apply_sidecar(self.updater,'ref',normal)
+            body,side=normal['services']['bellteam'],normal['services']['bellteam-browser']
+            self.assertEqual((body['environment']['BELLTEAM_BROWSER_SIDECAR'],body['volumes']),(definition['endpoint'],[mount]))
+            self.assertEqual((side['environment']['BELLTEAM_BROWSER_LISTEN'],side['tmpfs'],side['volumes']),('127.0.0.1:7788',['/tmp:exec'],[side_mount]))
+            self.assertIn('browser-control',normal['volumes']);self.assertTrue(converged(normal))
+            own=old('http://own:1');self.assertTrue(converged(own));module.apply_sidecar(self.updater,'ref',own)
+            self.assertEqual((own['services']['bellteam']['volumes'],own['services']['bellteam-browser']['environment']['BELLTEAM_BROWSER_LISTEN']),([],'0.0.0.0:7788'))
+            half=old(definition['endpoint']);half['volumes']=dict(definition['volumes']);half['services']['bellteam-browser']=json.loads(json.dumps({**pin,**definition['service'],**pin}))
+            self.assertFalse(converged(half))                        # old updater's add path: socket endpoint, no Body mount
+            module.apply_sidecar(self.updater,'ref',half);self.assertEqual(half['services']['bellteam']['volumes'],[mount]);self.assertTrue(converged(half))
+            added={'name':'bellteam','services':{'bellteam':{}}};module.apply_sidecar(self.updater,'ref',added);self.assertTrue(converged(added))
+            self.assertEqual((added['services']['bellteam']['environment']['BELLTEAM_BROWSER_SIDECAR'],added['services']['bellteam']['volumes']),(definition['endpoint'],[mount]))
+    def test_sidecar_definition_is_read_from_the_shipped_compose(self):
+        compose=(Path(__file__).resolve().parent.parent/'distribution/server/compose.yaml').read_bytes()
+        self.updater.config.update(docker='docker',projectName='bellteam')
+        self.updater.command=lambda args,**_:compose if 'run' in args else subprocess.check_output(args)
+        found=module.sidecar_definition(self.updater,'sha256:'+'a'*64)
+        self.assertEqual(found['endpoint'],'/run/bellteam-browser/sidecar.sock')
+        self.assertEqual(found['mount']['source'],'browser-control')
+        self.assertNotIn('driver_opts',found['volumes']['browser-control'])
+        self.assertTrue(found['mount']['volume']['nocopy'])
+        fresh={'volumes':found['volumes'],'services':{'bellteam':{'environment':{'BELLTEAM_BROWSER_SIDECAR':found['endpoint']},'volumes':[found['mount']]},'bellteam-browser':found['service']}}
+        self.assertFalse(module.sidecar_needs_wiring(fresh,found))    # a fresh install of this compose.yaml offers no converge
+        self.assertEqual(found['volumes']['browser-profiles']['name'],'bellteam_browser-profiles')
+        self.assertIn('bellteam-browser@sha256:',found['service']['image'])
     def test_sidecar_pin_reads_an_image_id_once_and_keeps_no_failure(self):
         runs=[];self.updater.config['docker']='docker'
         answers=[module.subprocess.CalledProcessError(1,'docker'),module.subprocess.CalledProcessError(75,'docker')]
@@ -420,7 +515,7 @@ touch "$BELLTEAM_INSTALL_DIR/applied"
         self.assertEqual(len(runs),2)
     def test_shipped_sidecar_pin_matches_the_compose_limits(self):
         pin=json.loads((Path(__file__).resolve().parent.parent/'scripts/browser-sidecar-service.json').read_text())
-        compose=(Path(__file__).resolve().parent.parent/'distribution/server/compose.browser-sidecar.yaml').read_text()
+        compose=(Path(__file__).resolve().parent.parent/'distribution/server/compose.yaml').read_text()
         self.assertTrue(module.SIDECAR_IMAGE.fullmatch(pin['image']))
         # Centi 41842efe: the Body image is packaged from this allowlist; an unlisted file never reaches the image.
         self.assertIn("'scripts/browser-sidecar-service.json'",(Path(__file__).resolve().parent.parent/'scripts/package-server.mjs').read_text())
@@ -495,6 +590,24 @@ touch "$BELLTEAM_INSTALL_DIR/applied"
         self.assertFalse(self.updater.capabilities()['supported'])
         self.install_catalog(candidate)
         self.assertTrue(self.updater.capabilities()['supported'])
+    def test_superseded_catalogs_are_pruned_and_each_release_is_read_once(self):
+        releases=self.prefix/'catalog/releases';first=self.digest
+        runtime=self.prefix/'catalog/runtime';runtime.mkdir()
+        (runtime/(first+'.json')).write_text('{}')
+        for seconds in range(-50,-40):self.install_catalog(self.make_catalog(seconds))
+        self.assertEqual(len(list(releases.iterdir())),module.CATALOG_KEEP)
+        self.assertFalse((releases/first).exists());self.assertFalse((runtime/(first+'.json')).exists())
+        self.updater.catalog(self.digest)
+        read=[];original=module.read_json
+        def spy(path,*args,**kwargs):
+            read.append(Path(path));return original(path,*args,**kwargs)
+        with patch.object(module,'read_json',side_effect=spy):self.updater.catalog(self.digest)
+        self.assertEqual([p.parent.name for p in read if p.name=='installation.json'],[self.digest])
+        with patch.object(module,'atomic',side_effect=OSError('simulated disk failure')):
+            with self.assertRaises(OSError):self.install_catalog(self.make_catalog(-20))
+        with self.assertRaises(module.Failure) as raised:self.updater.catalog(self.digest)
+        self.assertEqual(raised.exception.code,'HOST_UPDATE_CATALOG_COMMIT_INCOMPLETE')
+
     def test_current_storage_model_must_match_actual_bind_volume_and_subpath(self):
         normal={'services':{'bellteam':{'volumes':[{'type':'bind','source':'/fixed/data','target':'/srv/bellteam'},
           {'type':'volume','source':'state','target':'/srv/bellteam/state','volume':{'nocopy':True,'subpath':'state'}}]}},'volumes':{'state':{'name':'fixed-state'}}}
@@ -617,7 +730,7 @@ touch "$BELLTEAM_INSTALL_DIR/applied"
             plan=self.updater.plan({'planId':str(uuid.uuid4()),'catalogSha256':self.digest,'componentId':'runtime-codex','versionId':'f'*64})
             request=str(uuid.uuid4())
             self.updater.launcher=lambda identifier:None
-            self.updater.start({'requestId':request,'planId':plan['planId'],'confirmContainerRestart':False})
+            self.updater.start({'requestId':request,'planId':plan['planId'],'confirmContainerRestart':False});self.updater.wait_launches()
             directory=self.prefix/'state/operations'/request
             with module.locked(self.prefix/'state/ledger.lock',wait=True):
                 for state in ['downloading','verifying','swapping']:self.updater.set_job(request,state)

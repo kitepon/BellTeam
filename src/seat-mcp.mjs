@@ -1,14 +1,16 @@
 // 席のCLIがHTTPでつなぐMCPの入口。supervisorの内部入口（loopback）だけで開く。
 // 席ごとにnodeを起こさないよう、bellteamの道具と通話ブリッジへの中継をここで受ける。
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto'
-import { createServer } from 'node:http'
+import { createServer, request as httpRequest } from 'node:http'
+import { text } from 'node:stream/consumers'
 
 import { Server } from '@modelcontextprotocol/sdk/server/index.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { CallToolRequestSchema, ListToolsRequestSchema, isInitializeRequest } from '@modelcontextprotocol/sdk/types.js'
 
-import { bellTeamTools, callBellTeamTool, callOwnerSeatTool, forkWritesProject, ownerSeatTools } from './mcp-tools.mjs'
+import { bellTeamTools, callBellTeamTool, callOwnerSeatTool, cloneRefusal, forkWritesProject, ownerSeatTools } from './mcp-tools.mjs'
 import { MCP_IMAGE } from './members/profiles-mcp.mjs'
+import { isCloneSessionName, seatCandidates } from './seat-name.mjs'
 import { readJson } from './http-response.mjs'
 import { MESSAGE_MAX_BYTES } from './message-assets.mjs'
 import { hostRefusal } from './server-address.mjs'
@@ -18,6 +20,7 @@ import { readMemberSummary } from './members-facade.mjs'
 // 席の名札。各CLIの設定が、席のCLIの環境変数 AITERM_SESSION_ID をこのヘッダへ写す（harness-config.mjs）。
 // Aitermは席のCLIを Bot ID（アカウント席は `<botId>-<1st|2nd>-<base36>`）の名前のセッションで起こし、この変数をセッションごとに必ず付ける。
 // 席が起こした子は自分のセッション名を持つので、台帳に無い名札になる。
+export { seatCandidates }
 export const SEAT_HEADER = 'X-Bellteam-Seat'
 export const SEAT_VARIABLE = 'AITERM_SESSION_ID'
 export const LAUNCH_HEADER = 'X-Bellteam-Launch-Id'
@@ -41,16 +44,6 @@ export const SEAT_SESSION_IDLE_MS = 6 * 60 * 60 * 1000
 const FORK_CALL_KEYS = 256
 
 const INSTRUCTIONS = 'BellTeamのBot、プロフィール、アバター、予定、直接会話、ルーム、長期記憶、RAGはこのMCPで扱う。セキュリティの問題（SEC番号の所見）の一覧・詳細・登録・編集・完了・再開は、bughub_で始まる道具でBugHubへ記録する。'
-
-// Bot ids the seat name can speak for: the name itself, then for an account seat
-// (`<botId>-<1st|2nd>-<base36>`, execution harness-accounts ACCOUNT_SLOTS) the Bot id before that suffix.
-// A fork session name never speaks by name; only execution's forkSeat registry
-// or a fork credential makes it a seat (remote-seat-ingress.md SK02).
-export function seatCandidates(value) {
-  if (typeof value !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/u.test(value) || value.includes('-fork-')) return []
-  const account = /^(.+)-(?:1st|2nd)-[a-z0-9]+$/u.exec(value)?.[1]
-  return account ? [value, account] : [value]
-}
 
 export async function seatCredentialMatches({ botId, sessionName, kind }, forkSeat) {
   if (typeof botId !== 'string' || typeof sessionName !== 'string') return false
@@ -78,11 +71,25 @@ export async function resolveSeatBotId(request, bots) {
   return null
 }
 
+// SC3 (seat-clones README): a clone session resolves only through the live registry; cloneSeat = seat-clones resolveSession,
+// null when the module is absent. null answer = unresolved, a throw = 503, never a name match.
+export async function resolveCloneSeat(name, bots, cloneSeat) {
+  let found
+  try { found = await cloneSeat?.(name) ?? null }
+  catch { throw Object.assign(new Error('SEAT_CLONES_UNAVAILABLE'), { code: 'SEAT_CLONES_UNAVAILABLE', status: 503 }) }
+  const botId = found ? await memberId(found.botId, bots) : null
+  return botId ? { botId, clone: { cloneId: found.cloneId, cloneNumber: found.cloneNumber, sessionName: name, taskKeys: found.taskKeys, cloneDir: found.cloneDir } } : null
+}
+
 // SK07: the internal HTTP API's seat. A running fork (execution's forkSeat registry) speaks for its Bot on every
 // method; its project-folder writes are refused per tool at the seat MCP (SK04), not here.
-export async function resolveInternalSeat(request, bots, forkSeat) {
-  const botId = await resolveSeatBotId(request, bots)
+export async function resolveInternalSeat(request, bots, forkSeat, cloneSeat = null) {
   const name = request.headers[SEAT_HEADER.toLowerCase()]
+  if (isCloneSessionName(name)) {
+    const found = await resolveCloneSeat(name, bots, cloneSeat)
+    return found ? { ...found, fork: null } : { botId: null, fork: null }
+  }
+  const botId = await resolveSeatBotId(request, bots)
   if (botId || typeof forkSeat !== 'function' || typeof name !== 'string' || !name.includes('-fork-')) return { botId, fork: null }
   let fork
   try { fork = await forkSeat(name) ?? null }
@@ -197,11 +204,21 @@ export function createMcpBridgeServer({ tokenSha256, seatMcp }) {
   })
 }
 
+// fetch gives up after 300 s without response headers; a fork waiting on a peer fork can take longer (fork-inquiry.md "Fork wait continuation").
+// node:http with agent: false has no client deadline. Returns the part of a fetch Response that internalApi reads.
+const untimedRequest = (url, { method, headers, body }) => new Promise((resolve, reject) => {
+  httpRequest(url, { method, headers, agent: false }, response => text(response).then(raw => resolve({
+    ok: response.statusCode >= 200 && response.statusCode < 300, status: response.statusCode, json: async () => JSON.parse(raw) }), reject))
+    .on('error', reject).end(body)
+})
+
 // 道具のうち、配送・設定・再起動は本体のAPIと同じ経路を通す。
-export function internalApi(port, request = fetch, { executionSource } = {}) {
-  const call = async (path, body, method = 'POST') => {
-    const response = await request(`http://127.0.0.1:${port}${path}`, {
+export function internalApi(port, request = fetch, { executionSource, signal } = {}) {
+  const call = async (path, body, method = 'POST', send = request) => {
+    const response = await send(`http://127.0.0.1:${port}${path}`, {
       method,
+      // A cancelled tool call aborts its reads; a write is never cut.
+      ...(method === 'GET' && signal ? { signal } : {}),
       headers: { ...(executionSource?.sourceSession ? { [SEAT_HEADER]: executionSource.sourceSession } : {}), ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     })
@@ -215,7 +232,8 @@ export function internalApi(port, request = fetch, { executionSource } = {}) {
   }
   return {
     deliverMessage: value => call('/api/deliveries/direct', executionSource ? { ...value, executionSource } : value),
-    deliverForkInquiry: value => call('/api/deliveries/fork', executionSource ? { ...value, executionSource } : value),
+    // An injected request (tests, callers) is kept; only the default fetch is replaced.
+    deliverForkInquiry: value => call('/api/deliveries/fork', executionSource ? { ...value, executionSource } : value, 'POST', request === fetch ? untimedRequest : request),
     listQueued: async botId => {
       const result = await call('/api/queue', undefined, 'GET')
       return { items: botId ? result.items.filter(item => item.botId === botId) : result.items }
@@ -237,7 +255,7 @@ export function internalApi(port, request = fetch, { executionSource } = {}) {
 
 // tools: callBellTeamTool へ渡す依存（台帳・配送・記憶など）。callBridge: () => ({ url, headersFile }) または null。
 // forkSeat(sessionName) -> {botId, forkId} | null: execution's live registry of local fork seats (SK01).
-export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runTool = (_from, operation) => operation(), runOwner = operation => operation(), callBridge = () => null, assertWorkAllowed = () => {}, admitWork = () => assertWorkAllowed, forkSeat = () => null, now = Date.now }) {
+export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runTool = (_from, operation) => operation(), runOwner = operation => operation(), callBridge = () => null, assertWorkAllowed = () => {}, admitWork = () => assertWorkAllowed, forkSeat = () => null, cloneSeat = null, now = Date.now }) {
   const relays = new Set()
   // SM01: session id -> { transport, seat, lastSeen }; memory only, so a body restart empties it (SM03).
   const sessions = new Map()
@@ -249,9 +267,12 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
   // GF-02: fork session name -> tools/call count, so a gemini-web fork's driver reads its own count, never the main seat's concurrent turn.
   // Bounded: the oldest fork key goes first (a finished fork is never read again).
   const forkCalls = new Map()
-  const createServer = ({ from, fork, seatName, executionSource, owner = false }) => {
+  // seat-clones: a clone counts under its own session name, kept while the registry resolves it.
+  const cloneCalls = new Map()
+  const createServer = ({ from, fork, seatRef = {}, seatName, executionSource, owner = false }) => {
     // SM08: the session keeps only the capability advertisement; each call re-selects the current execution generation.
-    const scoped = () => ({ ...tools, ...toolsForSource(executionSource), fork: Boolean(fork) })
+    // signal: this call's cancellation, for reads only.
+    const scoped = signal => ({ ...tools, ...toolsForSource(executionSource, { signal }), fork: Boolean(fork) })
     const server = new Server({ name: 'bellteam', version: '0.1.0' }, { capabilities: { tools: { listChanged: true },
       experimental: { 'ai.bellteam/tools.v1': { digest: SEAT_TOOLS_DIGEST },
         ...(scoped().configureFromMcp ? { 'ai.aiterm/handoff.v1': { version: 1, tools: ['update_self'] } } : {}) },
@@ -260,19 +281,24 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
     server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: owner ? ownerSeatTools : bellTeamTools }))
     server.setRequestHandler(CallToolRequestSchema, async (call, fullExtra) => {
       if (owner) {
-        const value = await runOwner(() => callOwnerSeatTool({ ...tools, name: call.params.name, arguments: call.params.arguments }))
+        const value = await runOwner(() => callOwnerSeatTool({ ...tools, signal: fullExtra.signal, name: call.params.name, arguments: call.params.arguments }))
         return { content: [{ type: 'text', text: JSON.stringify(value) }] }
       }
       // Counted on arrival, failures included; a fork counts under its own session name, the Owner seat (no Bot) not at all.
-      if (!fork) calls.set(from, (calls.get(from) ?? 0) + 1)
+      // seatRef follows the registry: a clone's taskKeys change during its session.
+      const clone = seatRef.clone ?? null
+      if (clone) cloneCalls.set(clone.sessionName, (cloneCalls.get(clone.sessionName) ?? 0) + 1)
+      else if (!fork) calls.set(from, (calls.get(from) ?? 0) + 1)
       else if (typeof seatName === 'string') {
         forkCalls.set(seatName, (forkCalls.get(seatName) ?? 0) + 1)
         if (forkCalls.size > FORK_CALL_KEYS) forkCalls.delete(forkCalls.keys().next().value)
       }
       if (fork && forkWritesProject(call.params.name, call.params.arguments)) throw new Error(`FORK_PROJECT_WRITE_REFUSED: ${call.params.name}`)
+      if (clone && cloneRefusal(call.params.name)) throw new Error(`CLONE_MAIN_MUTATION_REFUSED: ${call.params.name}`)
       let handoffMetadata = null
-      const scopedTools = scoped()
-      const configure = scopedTools.configureFromMcp ? async (botId, changes) => {
+      const scopedTools = scoped(fullExtra.signal)
+      // The handoff captures the calling turn, and a clone's turn is not the main seat's: a clone takes the plain configure path.
+      const configure = scopedTools.configureFromMcp && !clone ? async (botId, changes) => {
         const result = await scopedTools.configureFromMcp(botId, changes, {
           schema: 'bellteam.mcp-configuration-ingress.v1', actor: { kind: 'bot', botId: from },
           toolName: call.params.name, originalMcpRequestId: fullExtra.requestId,
@@ -283,7 +309,7 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
         handoffMetadata = result.handoffMetadata
         return result.value
       } : scopedTools.configure
-      const value = await runTool(from, () => callBellTeamTool({ ...scopedTools, configure, name: call.params.name, arguments: call.params.arguments, from }))
+      const value = await runTool(from, () => callBellTeamTool({ ...scopedTools, configure, signal: fullExtra.signal, name: call.params.name, arguments: call.params.arguments, from, ...(clone && { clone }) }))
       const image = value?.[MCP_IMAGE]
       return { content: [{ type: 'text', text: JSON.stringify(value) }, ...(image ? [{ type: 'image', ...image }] : [])],
         ...(handoffMetadata && !fullExtra.signal.aborted ? { _meta: { 'ai.aiterm/handoff.v1': handoffMetadata } } : {}),
@@ -308,15 +334,22 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
     // 名札が無い・展開前の文字列のまま・台帳に無い要求は、どちらの入口でも席を決めずに拒む。
     // 403 は返さない。Claude Code は 403 を「認証が要る」と判定して、全席共有の ~/.claude/mcp-needs-auth-cache.json へ
     // サーバー名で記録し、その後しばらく本物の席の接続まで飛ばす（2026-10-04、試験用の席1つで2席が道具なしで起きた）。
-    let from
+    let from, clone = null
     try {
+      const cloneName = request.headers[SEAT_HEADER.toLowerCase()]
       if (owner) from = OWNER_SEAT
+      else if (!fork && isCloneSessionName(cloneName)) {
+        const found = await resolveCloneSeat(cloneName, bots, cloneSeat)
+        if (!found) cloneCalls.delete(cloneName)
+        from = found?.botId ?? null
+        clone = found?.clone ?? null
+      }
       else if (!fork) {
         const name = request.headers[SEAT_HEADER.toLowerCase()]
         try { fork = typeof name === 'string' ? await forkSeat(name) ?? null : null }
         catch { return reply(response, 503, { error: 'EXECUTION_UNAVAILABLE' }) }
       }
-      if (!owner) from = fork ? await memberId(fork.botId, bots) : await resolveSeatBotId(request, bots)
+      if (!owner && !clone && !isCloneSessionName(cloneName)) from = fork ? await memberId(fork.botId, bots) : await resolveSeatBotId(request, bots)
     }
     catch (error) { return reply(response, error.status ?? 503, { error: error.code ?? 'MEMBERS_UNAVAILABLE' }) }
     if (!from) return reply(response, 400, { error: 'BELLTEAM_SEAT_UNRESOLVED' })
@@ -329,25 +362,27 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
       catch (error) { return reply(response, error.status ?? 502, { error: error.code ?? 'CALL_BRIDGE_UNAVAILABLE' }) }
       return relayCallBridge(request, response, { from, callBridge, relays, assertWorkAllowed: check })
     }
-    const executionSource = owner ? { sourceSession: null, source: { launch: null, boundary: null } } : fork ? forkExecutionSource(request) : seatExecutionSource(request, bots, from)
+    const executionSource = owner ? { sourceSession: null, source: { launch: null, boundary: null } } : fork || clone ? forkExecutionSource(request) : seatExecutionSource(request, bots, from)
     // The session belongs to the seat that opened it: same seat name, Bot and fork.
-    const seat = JSON.stringify([request.headers[SEAT_HEADER.toLowerCase()] ?? null, from, fork?.forkId ?? fork?.botId ?? null])
+    const seat = JSON.stringify([request.headers[SEAT_HEADER.toLowerCase()] ?? null, from, clone?.cloneId ?? fork?.forkId ?? fork?.botId ?? null])
     const sessionId = request.headers['mcp-session-id']
     if (typeof sessionId === 'string') {
       const session = sessions.get(sessionId)
       // SM03: unknown (body restarted, closed) or another seat's id -> 404; the client initializes again and re-lists.
       if (!session || session.seat !== seat) return reply(response, 404, { jsonrpc: '2.0', error: { code: -32001, message: 'Session not found' }, id: null })
       session.lastSeen = now()
+      session.seatRef.clone = clone
       return session.transport.handleRequest(request, response, request.method === 'POST' ? await readBody(request, bodyLimit) : undefined)
     }
     if (request.method !== 'POST') return reply(response, 405, { error: 'METHOD_NOT_ALLOWED' }, { allow: 'POST' })
     const body = await readBody(request, bodyLimit)
-    const server = createServer({ from, fork, seatName, executionSource, owner })
+    const seatRef = { clone }
+    const server = createServer({ from, fork, seatRef, seatName, executionSource, owner })
     if (isInitializeRequest(body)) {
       // SM01: a session per initialize.
       closeIdle()
       const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: randomUUID, enableJsonResponse: true,
-        onsessioninitialized: id => { sessions.set(id, { transport, seat, lastSeen: now() }) } })
+        onsessioninitialized: id => { sessions.set(id, { transport, seat, seatRef, lastSeen: now() }) } })
       transport.onclose = () => { if (transport.sessionId) sessions.delete(transport.sessionId); server.close().catch(() => {}) }
       await server.connect(transport)
       return transport.handleRequest(request, response, body)
@@ -361,7 +396,7 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
   // 応答が流れている途中の中継は自分からは終わらない。本体を止める時にここで終え、セッションも閉じる（SM07）。
   handle.seen = name => seen.get(name) ?? null
   // Port for the gemini-web driver: monotonic per Bot id or fork session name, 0 for an unknown seat.
-  handle.callCount = name => calls.get(name) ?? forkCalls.get(name) ?? 0
+  handle.callCount = name => calls.get(name) ?? forkCalls.get(name) ?? cloneCalls.get(name) ?? 0
   handle.close = () => {
     for (const end of relays) end()
     for (const [id, session] of sessions) { sessions.delete(id); session.transport.close().catch(() => {}) }
@@ -377,11 +412,12 @@ async function memberId(id, bots) {
 }
 
 // SK08 (N102 fork-inquiry): askerSeat on a delivery POST comes only from the resolved seat; a body copy is dropped.
-export async function bindAskerSeat(request, fork) {
+export async function bindAskerSeat(request, fork, clone = null) {
   const body = await readJson(request)
   if (body && typeof body === 'object' && !Array.isArray(body)) {
     delete body.askerSeat
     if (fork) body.askerSeat = { kind: 'fork', forkId: fork.forkId }
+    if (clone) body.askerSeat = { kind: 'clone', cloneId: clone.cloneId, cloneNumber: clone.cloneNumber }
   }
   const bytes = Buffer.from(JSON.stringify(body))
   // The delivery API reads the request with for-await; hand it the rewritten body instead of the consumed stream.

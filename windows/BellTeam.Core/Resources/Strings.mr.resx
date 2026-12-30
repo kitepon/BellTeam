@@ -101,6 +101,7 @@
   <data name="Approvals_Field_3" xml:space="preserve"><value>पार्श्वभूमी</value></data>
   <data name="Approvals_Field_5" xml:space="preserve"><value>तातडी</value></data>
   <data name="Approvals_Field_6" xml:space="preserve"><value>शिफारस</value></data>
+  <data name="Approvals_QuoteHeader" xml:space="preserve"><value>Approval Box “{title}”</value></data>
   <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>तुम्ही</value></data>
   <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>इतर हालचाल झाली</value></data>
   <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>{0} यांनी विनंती केली</value></data>
@@ -348,6 +349,24 @@
   <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>कार्यरत</value></data>
   <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>अवरोधित</value></data>
   <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>सुरू नाही</value></data>
+  <data name="LatticeDetail_Done" xml:space="preserve"><value>पूर्ण झाले</value></data>
+  <data name="LatticeDetail_Retired" xml:space="preserve"><value>मागे घेतले गेले</value></data>
+  <data name="LatticeDetail_Blocked" xml:space="preserve"><value>अवरोधित आहे</value></data>
+  <data name="LatticeDetail_WaitDecision" xml:space="preserve"><value>निर्णयाची प्रतीक्षा आहे</value></data>
+  <data name="LatticeDetail_WaitPrevious" xml:space="preserve"><value>मागील काम पूर्ण होण्याची प्रतीक्षा आहे</value></data>
+  <data name="LatticeDetail_More" xml:space="preserve"><value>आणखी {0}</value></data>
+  <data name="LatticeDetail_WaitConnection" xml:space="preserve"><value>जोडणीची प्रतीक्षा आहे</value></data>
+  <data name="LatticeDetail_WaitOwner" xml:space="preserve"><value>{0} यांच्या कृतीची प्रतीक्षा आहे</value></data>
+  <data name="LatticeDetail_Ready" xml:space="preserve"><value>सुरू करता येईल</value></data>
+  <data name="LatticeDetail_ReadyUnassigned" xml:space="preserve"><value>जबाबदारी सोपवल्यावर सुरू करता येईल</value></data>
+  <data name="LatticeDetail_NotStarted" xml:space="preserve"><value>अजून सुरू झालेले नाही</value></data>
+  <data name="LatticeDetail_Links" xml:space="preserve"><value>मागील कामे {0} ・ पुढील कामे {1}</value></data>
+  <data name="LatticeDetail_Record" xml:space="preserve"><value>नोंद</value></data>
+  <data name="LatticeDetail_Finished" xml:space="preserve"><value>समाप्ती {0} JST</value></data>
+  <data name="LatticeDetail_Time" xml:space="preserve"><value>{0} JST</value></data>
+  <data name="LatticeDetail_ShowAll" xml:space="preserve"><value>सर्व दाखवा</value></data>
+  <data name="LatticeDetail_Fold" xml:space="preserve"><value>बंद करा</value></data>
+  <data name="LatticeDetail_Now" xml:space="preserve"><value>आत्ता</value></data>
   <data name="LatticeChart_Title_1" xml:space="preserve"><value>अनाम कार्य</value></data>
   <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>जबाबदार नाही</value></data>
   <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>नोंदी तयार झाल्यावर हे आपोआप दिसेल.</value></data>
@@ -1147,4 +1166,13 @@ AI प्रकार: {7}
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>पदे</value></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>पदनिहाय नियम व बदलाचा अर्ज</value></data>
   <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>MCP सूची आणि वैयक्तिक MCP जोडा</value></data>
+  <data name="CloneChat_All" xml:space="preserve"><value>सर्व</value></data>
+  <data name="CloneChat_Main" xml:space="preserve"><value>मूळ</value></data>
+  <data name="CloneChat_Tab" xml:space="preserve"><value>क्लोन {0}</value></data>
+  <data name="CloneChat_TabUnnumbered" xml:space="preserve"><value>क्लोन</value></data>
+  <data name="CloneChat_Name" xml:space="preserve"><value>{0} (क्लोन {1})</value></data>
+  <data name="CloneChat_NameUnnumbered" xml:space="preserve"><value>{0} (क्लोन)</value></data>
+  <data name="CloneChat_SendTo" xml:space="preserve"><value>पाठवा: {0}</value></data>
+  <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>जुना डेटा</value></data>
+  <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>जुना डेटा हटवणे आणि हलवणे</value></data>
 </root>

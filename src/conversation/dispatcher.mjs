@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
+import { noteOperation } from '../loop-stall-log.mjs'
 import { join } from 'node:path'
 import { BellTeamMessenger } from '../messenger.mjs'
 import { forwardConversationWriter } from '../conversation-writer.mjs'
@@ -14,7 +15,7 @@ import { RoomFanIn } from '../room-fan-in.mjs'
 import { ConversationNative } from './native.mjs'
 import { ConversationBackground } from './background.mjs'
 import { ConversationRouting } from './routing.mjs'
-import { conversationHistoryPage, recentTimeline, roomPreviewRow } from '../timeline-index.mjs'
+import { conversationHistoryPage, newestPage, roomRowPeer, recentTimeline, roomPreviewRow } from '../timeline-index.mjs'
 import { readSelfTurnsState } from './restore.mjs'
 import { CONVERSATION_STATE_COMPATIBILITY } from './state-compatibility.mjs'
 import { validateConversationRequest, validateConversationControl } from './requests.mjs'
@@ -81,7 +82,7 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
   const logPath = join(root, 'logs/direct-messages.jsonl'), store = new ConversationStore({ logPath, onCorruption: report => diagnostic(report),
     machineRow: async (botId, rowId) => (await invoke('machine.rowSource', { botId, rowId })).source,
     machineRecent: async (botId, since, limit) => (await invoke('machine.recentRows', { botId, since, limit })).rows })
-  const rooms = new RoomRegistry({ roomsRoot: join(root, 'rooms'), bots })
+  const rooms = new RoomRegistry({ roomsRoot: join(root, 'rooms'), bots, onCorruption: report => diagnostic(report) })
   const assets = new MessageAssets({ root, botsAssetsRoot: join(root, 'state/bots'),
     readImage: async (image, _maxBytes, leaseId) => Buffer.from((await invoke('runtime.image.read', { image, leaseId })).data, 'base64'),
     // forward.md "Forwarded images": an existing saved image is read by the parent inside the same save lease.
@@ -151,7 +152,7 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
     shown: botId => invoke('execution.shown.read', { botId }),
     consumeShown: (botId, shown) => invoke('execution.shown.consume', { botId, shownId: shown.shownId }),
     appendAnswer: (botId, groupId, text) => messenger.appendInterimWords(botId, groupId, [{ text, kind: 'answer' }]),
-    afterTurn, report: (_message, { reason } = {}) => { void Promise.resolve(diagnostic({ code: 'CONVERSATION_OBSERVATION_FAILED', reason: reason ?? 'OBSERVATION_FAILED' })).catch(() => {}) } })
+    afterTurn, report: (_message, { reason, target } = {}) => { void Promise.resolve(diagnostic({ code: 'CONVERSATION_OBSERVATION_FAILED', reason: reason ?? 'OBSERVATION_FAILED', ...(target ? { target } : {}) })).catch(() => {}) } })
 
   function assertContext(context) {
     if (!initialized || exiting || context.generation !== generation) throw failure('CONVERSATION_UNAVAILABLE')
@@ -198,6 +199,7 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
     return method === 'user.turn' ? completion : completion[early]
   }
   function execute(method, params) {
+    noteOperation(method, params)
     const actor = current().context.actor
     if (actor.kind === 'bot' && ['direct.post', 'fork.ask', 'room.post'].includes(method) && params.from !== actor.botId)
       throw Object.assign(new Error('CONVERSATION_SENDER_FORBIDDEN'), { status: 403 })
@@ -243,10 +245,20 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
       }
       case 'history.page': {
         let base
+        if (params.kind === 'room-list' || params.kind === 'room-source') {
+          authorizeRoom(params.id)
+          const query = Object.fromEntries(Object.entries(params.query).filter(([, value]) => value !== null))
+          const reply = (items, has_more) => history([{ items: items.map(item => ({ source: 0, item })), has_more }])
+          if (params.kind === 'room-source') return rooms.forwardSource(params.id, query.id).then(source => reply(source ? [source] : [], false))
+          return rooms.messageView(params.id).then(index => {
+            const page = newestPage(index, { ...query, limit: query.limit && Number(query.limit) }, roomRowPeer)
+            return reply(page.items, page.has_more)
+          })
+        }
         if (params.kind === 'rooms') { authorizeRoom(params.id); base = rooms.messageView(params.id) }
         else {
           if (!bots.has(params.id)) throw new Error(`BOT_NOT_FOUND: ${params.id}`)
-          base = store.timelineView(params.id)
+          base = store.timelineView(params.id, params.query.seat ?? undefined)
         }
         return base.then(index => history([conversationHistoryPage(index, params)]))
       }
@@ -295,7 +307,7 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
       await bots.refresh()
       if (method.startsWith('room') || ['history.listRoomMessages', 'member.removeFromRooms'].includes(method)
         || method === 'history.recentRooms'
-        || method === 'history.page' && params.kind === 'rooms'
+        || method === 'history.page' && params.kind !== 'bots'
         || ['history.deliveryAnchor', 'history.workInput'].includes(method) && params.context === 'room') await rooms.refresh()
       const result = execute(method, params)
       if (accepted) Promise.resolve(result.accepted).then(value => { validateConversationResult('user.post', value); accepted.resolve(value) }, accepted.reject).catch(accepted.reject)

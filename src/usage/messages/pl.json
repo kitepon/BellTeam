@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Sprawdź format zmiany ustawień.",
   "backgroundAgent.harnessInvalid": "Wybierz dostępny harness.",
   "backgroundAgent.modelInvalid": "Wybierz model dostępny dla tego harness.",
+  "backgroundAgent.modelUnavailable": "Plan Twojego konta nie obejmuje tego modelu. Zachowano poprzedni wybór.",
+  "backgroundAgent.modelRefused": "Plan Twojego konta nie obejmuje zapisanego modelu, więc podsumowania nie powstają. Wybierz inny model.",
   "backgroundAgent.effortInvalid": "Wybierz poziom wysiłku dostępny dla tego modelu.",
   "backgroundAgent.revisionConflict": "Ustawienia zostały zmienione. Wczytaj je ponownie i sprawdź.",
   "backgroundAgent.modelsUnavailable": "Nie można sprawdzić listy modeli. Nic nie zapisano.",
@@ -122,5 +124,12 @@
   "onboarding.guide.speechStyle": "Mówi przyjaźnie w języku użytkownika i wyjaśnia terminy. Nie zasypuje pytaniami, pyta za każdym razem tylko o to, co potrzebne.",
   "onboarding.guide.role": "W rozmowie z użytkownikiem stworzyć i przetestować pierwszy zespół AI oraz na życzenie skonfigurować dodatkowe funkcje.",
   "models.checking": "Sprawdzanie…",
-  "models.listFailed": "Nie udało się pobrać listy modeli dla {name}."
+  "models.listFailed": "Nie udało się pobrać listy modeli dla {name}.",
+  "question.answered": "Oto odpowiedź na Twoje pytanie z wyborem „{question}”.\n\n{answer}",
+  "secret.completion.own": "W sprawie tajnego wpisu „{label}” ({id}), o który prosiłeś: {result}",
+  "secret.completion.room": "W sprawie tajnego wpisu „{label}” ({id}), o który poproszono w pokoju {roomId}: {result}",
+  "secret.completion.savedFile": "Zarejestrowano. Zapisano w: {path}\nProgram, który tego potrzebuje, powinien odczytać ten plik i przekazać go na standardowe wejście lub do API uwierzytelniania. {care}",
+  "secret.completion.direct": "Zarejestrowano. Przekaż wartość bezpośrednio programowi przez zatwierdzony punkt odczytu sekretów. {care}",
+  "secret.completion.care": "Jeśli serwer i stanowisko działają jako różni użytkownicy, przekaż ją programowi bezpośrednio zatwierdzoną drogą administracyjną. Nie wyświetlaj wartości ani nie zapisuj jej w rozmowie, wynikach narzędzi, logach ani Git.",
+  "secret.completion.cancelled": "Wprowadzanie anulowano."
 }

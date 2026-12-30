@@ -6,12 +6,13 @@ import { createRequire, syncBuiltinESMExports } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { checkSeatArgs, createLatticeCli, urgently } from '../src/lattice/cli.mjs'
+import { checkSeatArgs, createLatticeCli } from '../src/lattice/cli.mjs'
 import { createLatticeCore } from '../src/lattice/core.mjs'
 import { createLatticeApi } from '../src/lattice/http-api.mjs'
 import { latticeToolHandlers, latticeTools } from '../src/lattice/mcp.mjs'
 import { projectChart, projectHistory } from '../src/lattice/projection.mjs'
 import { validateLatticeResult } from '../src/lattice-protocol.mjs'
+import { createLatticeDispatcher } from '../src/lattice-dispatcher.mjs'
 
 const ref = (plan, task) => ({ plan_key: plan, task_id: task })
 const at = minute => `2026-11-11T10:${String(minute).padStart(2, '0')}:00.000Z`
@@ -309,6 +310,33 @@ test('projection: waits are oldest first, unknown time last', () => {
   assert.deepEqual(projectChart({ read: readOf([plan]), members: [] }).waits.map(wait => [wait.forCard, wait.since]), [['p1/c', at(20)], ['p1/a', at(30)]])
 })
 
+test('projection: task creation time is off the wire card; plan genesis is the fallback, a raw read has none', () => {
+  const tasks = [{ task_id: 'a' }, { task_id: 'b' }], states = [['a', 'pending'], ['b', 'pending']]
+  const plan = planMember({ tasks, states, events: [ev('add', 'a', 'bot-a', 7)] })
+  const times = member => { const result = projectChart({ read: readOf([member]), members: [] }); assert.ok(result.cards.every(card => !('addedAt' in card))); return [...result.addedAt] }
+  assert.deepEqual(times(plan), [['p1/a', at(7)]])
+  assert.deepEqual(times({ ...plan, plan_created_at: at(3), created_by: { at: at(4) } }), [['p1/a', at(7)], ['p1/b', at(3)]])
+  assert.deepEqual(times({ ...plan, created_by: { at: at(4) } }), [['p1/a', at(7)], ['p1/b', at(4)]])
+  const raw = projectChart({ read: { ...readOf([{ plan: plan.plan, snapshot: { tasks: plan.tasks }, plan_created_at: at(3) }]), state: 'unverified' }, members: [] })
+  assert.deepEqual([raw.cards.length, raw.addedAt.size], [2, 0])
+})
+
+test('core.nudge: the task-added clone grace runs on the injected clock', async () => {
+  const x = rig({ firstNudgeMs: 0 })
+  x.cli.reads.alpha = readOf([planMember({ tasks: [{ task_id: 't1', lane: 'bot-a' }], states: [['t1', 'pending']], events: [ev('add', 't1', 'bot-a', 0)] })])
+  x.cli.ready.alpha = ['t1']
+  let dispatched = 0
+  const effect = async method => method === 'members.list' ? { members: x.world.members } : method === 'schedules.read' ? { schedules: [] }
+    : method === 'turns.read' ? { turns: { 'bot-a': 'working' } } : method === 'turns.workingSince' ? { workingSince: { 'bot-a': 0 } }
+      : method === 'clones.held' ? { available: true, heldTaskKeys: [], leasedTaskKeys: [], openKeys: ['alpha/p1/t1'] }
+        : method === 'clones.dispatch' ? (dispatched++, { spawnedCloneId: null }) : {}
+  await x.core.nudge({ projectIds: ['alpha'] }, effect)
+  assert.equal(dispatched, 0)
+  x.clock.now += 120_000
+  await x.core.nudge({ projectIds: ['alpha'] }, effect)
+  assert.equal(dispatched, 1)
+})
+
 function rig(extra = {}) {
   const clock = { now: Date.parse('2026-11-11T10:00:00.000Z') }
   const reply = value => ({ exitCode: 0, stdout: JSON.stringify(value), stderr: '' })
@@ -325,8 +353,12 @@ function rig(extra = {}) {
     async setName(id, name, from) { cli.named.push([id, name, from]); cli.metas[id] = { ...cli.metas[id], name }; cli.tokens[id] = Number(cli.tokens[id] ?? 0) + 1 }, // K1: an identity change moves the token
     async migrateLegacy() { return { names: 0, record: false } },
     news: {}, async readNewsRecord() { return cli.news }, async writeNewsRecord(value) { cli.news = JSON.parse(JSON.stringify(value)) },
+    archived: [], archiveReply: { exitCode: 0, stdout: '{"archived":[]}', stderr: '' }, record: {},
+    hold: {}, async readRetractHoldRecord() { return structuredClone(cli.hold) }, async writeRetractHoldRecord(value) { cli.hold = structuredClone(value) },
+    async readArchiveRecord() { return structuredClone(cli.record) }, async writeArchiveRecord(value) { cli.record = structuredClone(value) },
     async run({ id, args, env, input }) {
       const key = args.join(' ')
+      if (key === 'todo archive --json') { cli.archived.push(id); return cli.archiveReply }
       cli.calls.push(key === READ ? `${key} ${id}` : key)
       if (key.startsWith('todo display history --json')) return cli.fail.has('history') ? { exitCode: cli.historyExit, stdout: '', stderr: 'boom' } : reply(cli.historyReply)
       if (key === 'todo status --json') return cli.fail.has('status') ? { exitCode: 1, stdout: '', stderr: 'boom' } : reply({ schema: 'lattice.todo_status_result.v13', ...cli.focus?.[id] ?? { focus_plan_key: null }, next_ready: (cli.ready[id] ?? []).map(task => ({ plan_key: 'p1', task_id: task })) })
@@ -420,6 +452,16 @@ test('core: a name on a command of an existing chart is ignored; the command tha
   assert.deepEqual([x.cli.metas.alpha.name, x.cli.named.some(([id]) => id === 'alpha')], ['元の名前', false], 'a placeholder on an ordinary call renames nothing')
   await x.core.run({ from: 'bot-a', projectId: 'alpha', args: [], input: null, name: '付け直し' })
   assert.equal(x.cli.metas.alpha.name, '付け直し', 'the rename form still renames')
+})
+
+test('core: a command word sent as name is refused with nothing written (bug 2026-12-07)', async () => {
+  const x = rig()
+  x.cli.metas.alpha = { name: '元の名前' }
+  for (const [name, args] of [['session-context', []], ['todo', ['show', '--plan', 'p1']]]) {
+    const refused = await x.core.run({ from: 'bot-a', projectId: 'alpha', args, input: null, name })
+    assert.deepEqual([refused.exitCode, refused.result.code], [1, 'LATTICE_NAME_IS_COMMAND'])
+  }
+  assert.deepEqual([x.cli.metas.alpha.name, x.cli.named, x.cli.runs], ['元の名前', [], []])
 })
 
 test('core: the creator is recorded once and never follows a later plan (Trony finding 2026-11-12)', async () => {
@@ -691,8 +733,17 @@ test('core: a chart that was never readable is unavailable, empty and degraded',
   assert.deepEqual([snapshot.state, snapshot.cards, snapshot.members, snapshot.degraded, snapshot.coordinator], ['unavailable', [], [], ['lattice-read'], false])
   const timeout = rig()
   timeout.cli.run = async () => ({ exitCode: null, stdout: '', stderr: 'LATTICE_CLI_TIMEOUT' })
+  timeout.cli.record = { alpha: { at: at(1) } }
   await timeout.chart()
   assert.deepEqual(timeout.logs, ['lattice-read alpha LATTICE_CLI_TIMEOUT'])
+})
+
+test('core: a seat write killed without an exit code fails as unknown, never as a refusal; a read keeps its answer', async () => {
+  const x = rig()
+  x.cli.run = async () => ({ exitCode: null, stdout: '', stderr: 'LATTICE_CLI_TIMEOUT' })
+  const run = args => x.core.run({ from: 'bot-a', projectId: 'alpha', args, input: null }, x.effect)
+  await assert.rejects(run(['todo', 'note', '--plan', 'p1', '--task', 't1', '--message', 'm']), { code: 'LATTICE_CLI_TIMEOUT' })
+  assert.equal((await run(['status'])).exitCode, null)
 })
 
 test('core: a failed roster read keeps the last roster and reports members', async () => {
@@ -810,8 +861,9 @@ test('cli: host calls go through the contract only (K1 list, K2 sources, K4 char
     'chart set --name 新しい名前 --json': { project_id: 'alpha', name: '新しい名前', created_by: 'bot-a' },
     'chart set --no-code-lane approval-box,x --json': { no_code_lanes: ['approval-box', 'x'], unchanged: false },
     'chart repo bind --url u --branch main --json': { status: 'bound' }, 'chart repo sync --json': { status: 'synced', tip: 't' } }
-  const spawned = fakeSpawn(child => {
-    const key = spawned.calls.at(-1).args.slice(1).join(' ')
+  // Answer by the child's own args: the re-read after setName (README L6a) spawns in the background, so calls.at(-1) may be another child.
+  const spawned = fakeSpawn((child, args) => {
+    const key = args.slice(1).join(' ')
     if (answers[key]) child.stdout.emit('data', Buffer.from(JSON.stringify(answers[key]))); else child.stderr.emit('data', Buffer.from('nope'))
     child.emit('close', answers[key] ? 0 : 1)
   })
@@ -861,6 +913,8 @@ test('cli: allowlist and input conflict', async t => {
   assert.throws(() => checkSeatArgs(['todo', 'block']), { code: 'LATTICE_COMMAND_NOT_SEAT_SURFACE' })
   checkSeatArgs(['todo', 'unblock'])
   checkSeatArgs(['todo', 'blockers'])
+  for (const verb of ['export', 'remove', 'restore']) assert.throws(() => checkSeatArgs(['todo', 'archive', verb, '--plan', 'p']), { code: 'LATTICE_COMMAND_NOT_SEAT_SURFACE' })
+  checkSeatArgs(['todo', 'archive']); checkSeatArgs(['todo', 'archive', 'list'])
   const ok = (args, input = null) => assert.doesNotThrow(() => checkSeatArgs(args, input))
   const refusedFile = (args, input = null) => assert.throws(() => checkSeatArgs(args, input), error => error.code === 'LATTICE_COMMAND_NOT_SEAT_SURFACE' && error.status === 400 && /file flag/u.test(error.detail))
   ok(['session-context']); ok(['todo', 'note', '--plan', 'p', '--task', 't', '--message', 'text']); ok(['plan', 'backchain', '--json'], { steps: [] })
@@ -877,7 +931,7 @@ function fakeSpawn(behave) {
   const impl = (command, args, options) => {
     const child = Object.assign(new EventEmitter(), { stdout: new EventEmitter(), stderr: new EventEmitter(), killed: [], kill(signal) { this.killed.push(signal) } })
     calls.push({ command, args, options, child })
-    setImmediate(() => behave(child))
+    setImmediate(() => behave(child, args))
     return child
   }
   return { impl, calls }
@@ -899,77 +953,59 @@ test('cli: a hung process is killed at the timeout and the next call runs', asyn
   assert.deepEqual((await createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: fine.impl }).run({ id: 'alpha', args: ['status'] })).exitCode, 3)
 })
 
-test('cli: at most maxChildren CLI children run at once, the rest wait, and a slot frees on exit, kill or spawn error (a466f)', async t => {
+test('cli: no spawn gate: three long writes and a read all start at once, and the read answers (bug-875b8287f496-r17)', async t => {
   const chartsRoot = await chartsWithAlpha(t)
-  const open = []
-  let live = 0, peak = 0
-  const gated = fakeSpawn(child => { live++; peak = Math.max(peak, live); open.push(child) })
-  const cli = createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: gated.impl, maxChildren: 2, timeoutMs: 40 })
-  const finished = []
-  const calls = [1, 2, 3, 4, 5].map(n => cli.run({ id: 'alpha', args: ['status', String(n)] }).then(result => finished.push([n, result.stderr])))
-  await new Promise(resolve => setTimeout(resolve, 10))
-  assert.deepEqual([gated.calls.length, peak], [2, 2])
-  open[0].emit('close', 0); live--
-  await new Promise(resolve => setTimeout(resolve, 5))
-  assert.equal(gated.calls.length, 3)
-  // The two never closed are killed at the timeout and free their slots; the last two then run.
-  await new Promise(resolve => setTimeout(resolve, 60))
-  assert.deepEqual(gated.calls.map(call => call.args.at(-1)).sort(), ['1', '2', '3', '4', '5'])
-  for (const child of open.slice(3)) child.emit('close', 0)
-  await Promise.all(calls)
-  const broken = fakeSpawn(child => child.emit('error', new Error('ENOENT')))
-  const one = createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: broken.impl, maxChildren: 1 })
-  assert.deepEqual((await Promise.all([1, 2, 3].map(() => one.run({ id: 'alpha', args: ['status'] })))).map(result => result.stderr), Array(3).fill('LATTICE_CLI_SPAWN_FAILED'))
+  const held = []
+  const spawn = fakeSpawn((child, argv) => { if (argv[1] === 'status') child.emit('close', 0); else held.push(child) })
+  const cli = createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: spawn.impl })
+  const writes = [1, 2, 3].map(n => cli.run({ id: 'alpha', args: ['todo', 'note', String(n)] }))
+  assert.equal((await cli.run({ id: 'alpha', args: ['status'] })).exitCode, 0)
+  while (held.length < 3) await new Promise(resolve => setImmediate(resolve)) // every write runs, none finished
+  for (const child of held) child.emit('close', 0)
+  await Promise.all(writes)
 })
 
-test('cli: probes still waiting for a slot merge into one process; one that has started is not joined (bug-875b8287f496-r11)', async t => {
+test('cli: probes of one turn share one process; a later turn shares a running probe of the same chart until a write (L4a)', async t => {
   const chartsRoot = await chartsWithAlpha(t)
   const open = []
   const spawn = fakeSpawn(child => { open.push(child) })
-  const cli = createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: spawn.impl, maxChildren: 1 })
+  const cli = createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: spawn.impl })
   const settle = () => new Promise(resolve => setTimeout(resolve, 15))
   const answer = (child, body) => { child.stdout.emit('data', Buffer.from(body)); child.emit('close', 0) }
-  const occupied = cli.run({ id: 'alpha', args: ['status'] })
+  const [a, b] = [cli.sources(['alpha']), cli.sources(['beta', 'alpha'])]
   await settle()
-  const [a, b, exists] = [cli.sources(['alpha']), cli.sources(['beta', 'alpha']), cli.exists('alpha')]
-  const lists = [cli.list(), cli.list()]
+  const late = cli.sources(['alpha']) // shares the running probe
+  const mixed = cli.sources(['alpha', 'gamma']) // only gamma starts a process
   await settle()
-  assert.equal(spawn.calls.length, 1) // everything waits behind the occupied slot
-  open[0].emit('close', 0)
+  const probe = (...ids) => ['charts', 'source', ...ids.flatMap(id => ['--project', id]), '--json']
+  const spawned = () => spawn.calls.map(call => call.args.slice(1))
+  assert.deepEqual(spawned(), [probe('alpha', 'beta'), probe('gamma')])
+  // A notice ack moves no token, so the running probe stays shared; any other write ends that.
+  const ack = cli.run({ id: 'alpha', args: ['todo', 'notice', 'ack', '--lane', 'x', '--notice', 'n'] })
   await settle()
-  assert.deepEqual(spawn.calls.slice(1).map(call => call.args.slice(1)), [['charts', 'source', '--project', 'alpha', '--project', 'beta', '--json']])
-  const late = cli.sources(['alpha']) // the merged child has started: this call opens its own
-  answer(open[1], '{"charts":{"alpha":"s1","beta":null}}')
-  assert.deepEqual([[...await a], [...await b], await exists], [[['alpha', 's1']], [['beta', null], ['alpha', 's1']], true])
+  const afterAck = cli.sources(['alpha'])
   await settle()
-  assert.deepEqual(spawn.calls[2].args.slice(1, 3), ['charts', 'list']) // the two list calls share one child, queued before the late probe
-  answer(open[2], '{"charts":[]}')
+  assert.deepEqual(spawned().slice(2), [['todo', 'notice', 'ack', '--lane', 'x', '--notice', 'n']])
+  const written = cli.run({ id: 'alpha', args: ['todo', 'note', '1'] })
   await settle()
-  answer(open[3], '{"charts":{"alpha":"s2"}}')
-  assert.deepEqual([await Promise.all(lists), [...await late], spawn.calls.length], [[[], []], [['alpha', 's2']], 4])
-  await occupied
+  const during = cli.sources(['alpha'])
+  await settle()
+  answer(open[3], '{}')
+  await written
+  const afterWrite = cli.sources(['alpha'])
+  await settle()
+  assert.deepEqual(spawned().slice(3).map(args => args[1]), ['note', 'source', 'source'], 'mid-write probe is not reused after the write')
+  answer(open[0], '{"charts":{"alpha":"s1","beta":null}}')
+  answer(open[1], '{"charts":{"gamma":null}}')
+  answer(open[2], '{}')
+  answer(open[4], '{"charts":{"alpha":"s2"}}')
+  answer(open[5], '{"charts":{"alpha":"s3"}}')
+  await ack
+  assert.deepEqual([[...await a], [...await b], [...await late], [...await mixed], [...await afterAck], [...await during], [...await afterWrite]],
+    [[['alpha', 's1']], [['beta', null], ['alpha', 's1']], [['alpha', 's1']], [['alpha', 's1'], ['gamma', null]], [['alpha', 's1']], [['alpha', 's2']], [['alpha', 's3']]])
 })
 
-test('cli: a foreground call takes the next free slot ahead of waiting background calls (bug-875b8287f496-r11)', async t => {
-  const chartsRoot = await chartsWithAlpha(t)
-  const open = []
-  const spawn = fakeSpawn(child => { open.push(child) })
-  const cli = createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: spawn.impl, maxChildren: 1 })
-  const settle = () => new Promise(resolve => setTimeout(resolve, 15))
-  const calls = [cli.run({ id: 'alpha', args: ['status', 'first'] })]
-  await settle()
-  calls.push(cli.run({ id: 'alpha', args: ['status', 'background-1'] }))
-  await settle()
-  calls.push(cli.run({ id: 'alpha', args: ['status', 'background-2'] }))
-  await settle()
-  calls.push(urgently(() => cli.run({ id: 'alpha', args: ['status', 'seat-write'] })))
-  await settle()
-  for (let i = 0; i < 4; i++) { open[i].emit('close', 0); await settle() }
-  assert.deepEqual(spawn.calls.map(call => call.args.at(-1)), ['first', 'seat-write', 'background-1', 'background-2'])
-  await Promise.all(calls)
-})
-
-test('cli: concurrent catalogue calls bypass saturated ordinary slots in one process', async t => {
+test('cli: list callers without a kept copy join the running K1 read while another call runs', async t => {
   const { home, chartsRoot } = await scratch(t)
   let started
   const running = new Promise(resolve => { started = resolve })
@@ -978,7 +1014,7 @@ test('cli: concurrent catalogue calls bypass saturated ordinary slots in one pro
     child.stdout.emit('data', Buffer.from('{"charts":[]}'))
     child.emit('close', 0)
   })
-  const cli = createLatticeCli({ bin: '/x', home, chartsRoot, spawnImpl: spawn.impl, maxChildren: 1, timeoutMs: 1000 })
+  const cli = createLatticeCli({ bin: '/x', home, chartsRoot, spawnImpl: spawn.impl, timeoutMs: 1000 })
   const occupied = cli.run({ id: 'alpha', args: ['status'] })
   const active = await running
   try {
@@ -992,7 +1028,7 @@ test('cli: concurrent catalogue calls bypass saturated ordinary slots in one pro
   }
 })
 
-test('cli: aborting list hydration kills its active CLI and releases the ordinary slot', async t => {
+test('cli: aborting list hydration kills its active CLI; the next call runs', async t => {
   const { home, chartsRoot } = await scratch(t)
   let started
   const running = new Promise(resolve => { started = resolve })
@@ -1004,7 +1040,7 @@ test('cli: aborting list hydration kills its active CLI and releases the ordinar
       child.emit('close', 0)
     }
   })
-  const cli = createLatticeCli({ bin: '/x', home, chartsRoot, spawnImpl: spawn.impl, maxChildren: 1 })
+  const cli = createLatticeCli({ bin: '/x', home, chartsRoot, spawnImpl: spawn.impl })
   const controller = new AbortController()
   const background = cli.run({ id: 'alpha', args: ['status'], signal: controller.signal })
   const active = await running
@@ -1258,6 +1294,98 @@ test('a stale summary omits its stamp and a fresh detail never joins its backgro
     [1, at(21), latest.epoch, latest.version], 'an older background result cannot overwrite the fresh detail')
 })
 
+test('core: callers of one chart at one token share one display read, and one cancel keeps it for the others', async () => {
+  const x = rig()
+  await x.chart()
+  x.cli.tokens.alpha = 2
+  const run = x.cli.run
+  let release, started = 0, killed = 0
+  const gate = new Promise(resolve => { release = resolve })
+  x.cli.run = async call => {
+    if (call.args.join(' ') !== READ) return run(call)
+    started++
+    call.signal?.addEventListener('abort', () => killed++, { once: true })
+    await gate
+    return run(call)
+  }
+  await x.core.charts({}, x.effect) // the cancellable list refresh
+  await new Promise(resolve => setImmediate(resolve))
+  await new Promise(resolve => setImmediate(resolve))
+  const chart = x.chart(), state = x.core['tasks.state']({ taskKeys: ['alpha/p1/t1'] }, x.effect) // with and without a catalogue row
+  await new Promise(resolve => setImmediate(resolve))
+  x.cli.tokens.alpha = 3 // a write lands while the read runs
+  await x.core.refresh({ projectIds: ['alpha'] }, x.effect) // a live round does not start a second read
+  await x.core.stopListRefresh()
+  release()
+  await Promise.all([chart, state])
+  assert.deepEqual([started, killed], [1, 0])
+})
+
+test('core: a chart deadline that passes before the display read starts no child (Eternity D1)', async () => {
+  const x = rig({ chartDeadlineMs: 20 })
+  await x.chart()
+  const sources = x.cli.sources
+  x.cli.sources = async ids => { await new Promise(resolve => setTimeout(resolve, 60)); return sources.call(x.cli, ids) }
+  x.cli.tokens.alpha = 2
+  const before = x.count(READ)
+  assert.deepEqual((await x.chart()).degraded, ['lattice-read'])
+  await new Promise(resolve => setTimeout(resolve, 80)) // an unhandled rejection here would fail the run
+  assert.equal(x.count(READ), before)
+})
+
+test('core: a late joiner of a slow read keeps the re-read gap of the whole read (Eternity D2)', async () => {
+  const x = rig()
+  await x.chart()
+  const run = x.cli.run
+  let release
+  const gate = new Promise(resolve => { release = resolve })
+  x.cli.run = async call => { if (call.args.join(' ') === READ) await gate; return run(call) }
+  const tick = () => new Promise(resolve => setImmediate(resolve))
+  x.cli.tokens.alpha = 2
+  const first = x.chart()
+  await tick(); await tick()
+  x.clock.now += 30_000
+  const late = x.core['tasks.state']({ taskKeys: ['alpha/p1/t1'] }, x.effect)
+  await tick(); await tick()
+  release()
+  await Promise.all([first, late])
+  const reads = x.count(READ)
+  x.cli.tokens.alpha = 3
+  x.clock.now += 20_000
+  await x.core.refresh({ projectIds: ['alpha'] }, x.effect)
+  assert.equal(x.count(READ), reads)
+})
+
+test('core: a chart is archived once before its first display read, and never again once recorded', async () => {
+  const x = rig()
+  const run = x.cli.run, order = []
+  x.cli.run = async call => { if (call.args.join(' ') === READ) order.push(x.cli.archived.length); return run(call) }
+  await x.chart()
+  x.cli.tokens.alpha = 2
+  await x.chart()
+  await x.core.drainArchives()
+  assert.deepEqual([x.cli.archived, order, Object.keys(x.cli.record)], [['alpha'], [1, 1], ['alpha']])
+  const next = rig()
+  next.cli.record = { alpha: { at: at(1) } }
+  await next.chart()
+  assert.deepEqual(next.cli.archived, [])
+  const empty = rig()
+  empty.cli.archiveReply = { exitCode: 1, stdout: '', stderr: '{"code":"STORE_UNINITIALIZED"}' }
+  await empty.chart()
+  assert.deepEqual([Object.keys(empty.cli.record), empty.logs], [['alpha'], []])
+  const broken = rig()
+  broken.cli.archiveReply = { exitCode: null, stdout: '', stderr: 'LATTICE_CLI_TIMEOUT' }
+  assert.equal((await broken.chart()).state, 'verified')
+  assert.deepEqual([broken.cli.record, broken.logs], [{}, ['lattice-archive alpha LATTICE_CLI_TIMEOUT']])
+})
+
+test('projection: a finished tree still in the working store is counted in closed, not shown as cards; archived activity moves updatedAt', () => {
+  const member = planMember({ tasks: [{ task_id: 't1' }, { task_id: 't2' }], states: [['t1', 'done'], ['t2', 'pending']], events: [ev('plan', 't1', 'bot-a', 1)] })
+  const trees = [{ tree_id: 'p1/t1', tasks: [ref('p1', 't1')], total: 1, finished: 1 }, { tree_id: 'p1/t2', tasks: [ref('p1', 't2')], total: 1, finished: 0 }]
+  const out = projectChart({ read: readOf([member], { trees, closed: { trees: 1, tasks: 1 }, archive: { state: 'read', last_activity_at: at(50) } }) })
+  assert.deepEqual([out.cards.map(card => card.taskId), out.closedTasks, out.updatedAt], [['t2'], 1, at(50)])
+})
+
 test('core: a chart read answers at its deadline, degraded, and cancels its own display read (d0a42588)', async () => {
   const x = rig({ chartDeadlineMs: 20 })
   assert.equal((await x.chart()).degraded.length, 0)
@@ -1288,20 +1416,20 @@ test('core: a write that moves the token does not list every chart again (d0a425
   assert.deepEqual([x.count('list'), x.count(READ)], [lists, 2])
 })
 
-test('cli: code chart maintenance never holds one of the gate slots (d0a42588)', async t => {
+test('cli: code chart maintenance runs one at a time beside seat runs (d0a42588)', async t => {
   const home = await mkdtemp(join(tmpdir(), 'lattice-home-')); t.after(() => rm(home, { recursive: true, force: true }))
   const held = []
-  const spawned = fakeSpawn(child => {
-    const args = spawned.calls.at(-1).args.slice(1)
+  const spawned = fakeSpawn((child, argv) => {
+    const args = argv.slice(1)
     const finish = () => { child.stdout.emit('data', Buffer.from('{"status":"synced"}')); child.emit('close', 0) }
     if (args[1] === 'repo') held.push(finish); else finish()
   })
-  const cli = createLatticeCli({ bin: '/x/lattice.mjs', chartsRoot: '/charts', home, spawnImpl: spawned.impl, maxChildren: 1 })
+  const cli = createLatticeCli({ bin: '/x/lattice.mjs', chartsRoot: '/charts', home, spawnImpl: spawned.impl })
   const syncs = [cli.repoSync('alpha'), cli.repoSync('beta')]
   while (!held.length) await new Promise(resolve => setImmediate(resolve))
   assert.equal((await cli.run({ id: 'alpha', args: ['status'] })).exitCode, 0, 'a seat run goes through while a sync runs')
   assert.equal(held.length, 1, 'one maintenance child at a time')
-  // Either sync may reach the slot first: finish whichever child is held.
+  // Either sync may start first: finish whichever child is held.
   for (let done = 0; done < 2; done++) {
     while (!held.length) await new Promise(resolve => setImmediate(resolve))
     held.shift()()
@@ -1309,7 +1437,7 @@ test('cli: code chart maintenance never holds one of the gate slots (d0a42588)',
   await Promise.all(syncs)
 })
 
-test('core + cli: the receipt read goes ahead of background runs and answers unknown at its deadline (d0a42588)', async t => {
+test('core + cli: the receipt read runs beside background runs and answers unknown at its deadline (d0a42588)', async t => {
   const home = await mkdtemp(join(tmpdir(), 'lattice-home-')); t.after(() => rm(home, { recursive: true, force: true }))
   const held = []
   const spawned = fakeSpawn(child => {
@@ -1317,30 +1445,20 @@ test('core + cli: the receipt read goes ahead of background runs and answers unk
     if (args[1] === 'source') { child.stdout.emit('data', Buffer.from('{"charts":{"alpha":"s1"}}')); child.emit('close', 0) }
     else held.push({ args, child })
   })
-  const cli = createLatticeCli({ bin: '/x/lattice.mjs', chartsRoot: '/charts', home, spawnImpl: spawned.impl, maxChildren: 1 })
+  const cli = createLatticeCli({ bin: '/x/lattice.mjs', chartsRoot: '/charts', home, spawnImpl: spawned.impl })
   const core = createLatticeCore({ cli, log: () => {}, chartDeadlineMs: 200 })
   const until = async count => { while (held.length < count) await new Promise(resolve => setImmediate(resolve)) }
   const receipt = () => core.ownerTaskReceipt({ projectId: 'alpha', operationId: 'op' })
   const unknown = { projectId: 'alpha', operationId: 'op', invocationId: null, outcome: 'unknown', receipt: null }
-  // One background run holds the slot and two wait. The K2 probe takes a slot of its own, so one waiter may slip in between it and the read; the read then goes ahead of the rest.
+  // Background runs in flight do not delay the read; at the deadline the answer is unknown and its child is killed.
   const first = cli.run({ id: 'alpha', args: ['status'] }); await until(1)
-  const second = cli.run({ id: 'alpha', args: ['help'] }), third = cli.run({ id: 'alpha', args: ['--version'] })
   const asked = receipt()
-  await new Promise(resolve => setTimeout(resolve, 20))
-  held[0].child.emit('close', 0); await until(2)
-  await new Promise(resolve => setTimeout(resolve, 20)) // the probe has answered; let the read join the queue
-  held[1].child.emit('close', 0); await until(3)
-  assert.equal(held[2].args[1], 'operation')
-  // Running at the deadline: unknown, and its child is killed.
+  await until(2)
+  assert.equal(held[1].args[1], 'operation')
   assert.deepEqual(await asked, unknown)
-  assert.deepEqual(held[2].child.killed, ['SIGKILL'])
-  held[2].child.emit('close', null); await until(4)
-  // Still queued for a slot at the deadline: unknown, and it never spawns.
-  cli.exists = async () => true
-  assert.deepEqual(await receipt(), unknown)
-  held[3].child.emit('close', 0)
-  await Promise.all([first, second, third])
-  assert.equal(held.length, 4)
+  assert.deepEqual(held[1].child.killed, ['SIGKILL'])
+  held[1].child.emit('close', null); held[0].child.emit('close', 0)
+  await first
   // A stuck K2 probe: unknown, and no run after the probe answers late.
   let answer
   let runs = 0
@@ -1354,6 +1472,7 @@ test('core + cli: the receipt read goes ahead of background runs and answers unk
 test('stopping list refresh cancels its active read and drops pending charts', async () => {
   const x = rig({ firstListWaitMs: 20 })
   x.cli.charts.push('beta')
+  x.cli.record = { alpha: { at: at(1) }, beta: { at: at(1) } }
   const reads = []
   x.cli.run = ({ id, signal }) => {
     reads.push(id)
@@ -1457,4 +1576,138 @@ test('core: a cold one-chart read is one probe and one open read; the catalogue 
   const listed = x.cli.calls.filter(call => call === 'list'), probes = x.cli.calls.filter(call => call.startsWith(SOURCE))
   assert.deepEqual([listed.length, probes.length], [1, 2], x.cli.calls.join(' | '))
   await assert.rejects(read('gone'), { code: 'LATTICE_CHART_NOT_FOUND' })
+})
+
+// Stage-4 F43 / F54 / F55: how many Lattice processes a list, a known-chart read and a sweep cost.
+const ALERT = 'a'.repeat(64)
+async function spawnCounter(t) {
+  const home = await mkdtemp(join(tmpdir(), 'lattice-s4-')); t.after(() => rm(home, { recursive: true, force: true }))
+  const world = { calls: [], charts: ['alpha', 'beta'], now: 0, hold: null }
+  const answer = args => {
+    if (args[0] === 'charts' && args[1] === 'list') return { charts: world.charts.map(id => ({ project_id: id, name: id, created_by: 'bot-a', source: id })),
+      wait_alerts: { deadlocks: [], broken_waits: [{ id: ALERT, task_ref: 'task:alpha/p/t', kind: 'k' }] } }
+    if (args[0] === 'charts') return { charts: Object.fromEntries(args.filter((_, i) => args[i - 1] === '--project').map(id => [id, world.charts.includes(id) ? id : null])) }
+    if (args[0] === 'todo' && args[1] === 'waits') return { waiting: [], deadlocks: [], broken_waits: [] }
+    return { state: 'unavailable' }
+  }
+  const spawnImpl = (node, argv) => {
+    const args = argv.slice(1), child = Object.assign(new EventEmitter(), { stdout: new EventEmitter(), stderr: new EventEmitter(), kill() {} })
+    world.calls.push(args.join(' '))
+    const finish = () => {
+      const gone = args[0] === 'status' && world.gone
+      if (gone) child.stderr.emit('data', Buffer.from(JSON.stringify({ code: 'CHART_NOT_FOUND' })))
+      else child.stdout.emit('data', Buffer.from(JSON.stringify(answer(args))))
+      child.emit('close', gone ? 1 : 0)
+    }
+    if (world.hold && args[1] === 'note') world.hold.push(finish); else setImmediate(finish)
+    return child
+  }
+  const cli = createLatticeCli({ bin: '/x', chartsRoot: '/charts', home, stateDir: join(home, 'state'), spawnImpl, now: () => world.now })
+  return { world, cli, count: prefix => world.calls.filter(call => call.startsWith(prefix)).length }
+}
+const summary = cli => cli.list({ forSummary: true })
+
+const settle = () => new Promise(resolve => setTimeout(resolve, 20))
+
+test('F54: the app list is served from the kept catalogue; a write re-reads only its row', async t => {
+  const { world, cli, count } = await spawnCounter(t)
+  await summary(cli); await summary(cli)
+  await cli.run({ id: 'alpha', args: ['status'] })
+  await cli.run({ id: 'alpha', args: ['todo', 'operation', 'show', '--json'] })
+  assert.deepEqual([count('charts list'), count('charts source')], [1, 0], 'reads change nothing')
+  world.hold = []
+  const write = cli.run({ id: 'alpha', args: ['todo', 'note'] })
+  while (!world.hold.length) await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual((await summary(cli)).map(row => row.source), [undefined, 'beta'], 'the written row is unknown, never its old token')
+  world.hold[0](); await write; await settle()
+  assert.deepEqual((await summary(cli)).map(row => row.source), ['alpha', 'beta'])
+  await cli.setName('alpha', 'n', 'bot-a'); await settle()
+  assert.equal((await summary(cli))[0].name, 'n')
+  assert.deepEqual([count('charts list'), count('charts source')], [1, 2])
+})
+
+test('F54: a new chart or a failed row read drops the copy; a refused write does not', async t => {
+  const { world, cli, count } = await spawnCounter(t)
+  await summary(cli)
+  world.gone = true
+  await cli.run({ id: 'typo', args: ['status'] })
+  assert.equal((await cli.run({ id: 'typo', args: ['todo', 'start'] })).exitCode, 0)
+  await summary(cli)
+  assert.equal(count('charts list'), 2, 'a write of a chart the copy does not have')
+  world.charts = ['beta']
+  await cli.run({ id: 'alpha', args: ['todo', 'start'] }); await settle()
+  assert.deepEqual((await summary(cli)).map(row => row.id), ['beta'], 'the row read answered null')
+  assert.equal(count('charts list'), 3)
+})
+
+test('F54: a 90 s old copy is served at once and read behind; an overlapping write is re-read', async t => {
+  const { world, cli, count } = await spawnCounter(t)
+  await summary(cli)
+  world.now = 89999; await summary(cli)
+  assert.equal(count('charts list'), 1)
+  world.now = 90000; await summary(cli); await summary(cli); await settle()
+  assert.equal(count('charts list'), 2, 'one shared read behind')
+  world.hold = []
+  const write = cli.run({ id: 'alpha', args: ['todo', 'note'] })
+  while (!world.hold.length) await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual((await cli.list()).map(row => row.source), [undefined, 'beta'], 'a read during a write leaves that row unknown')
+  world.hold[0](); await write; await settle()
+  assert.deepEqual((await summary(cli)).map(row => row.source), ['alpha', 'beta'])
+})
+
+test('F43: a sweep with {} applies the switches itself and lists once, wait alerts included', async t => {
+  const { cli, count, world } = await spawnCounter(t)
+  let switches = { default: false, charts: {} }
+  const effect = async method => {
+    if (method === 'reminders.read') return switches
+    if (method === 'members.list') return { members: roster(['bot-a']) }
+    if (method === 'schedules.read') return { schedules: [] }
+    if (method === 'messages.send') return { delivery: 'running' }
+    return {}
+  }
+  const core = createLatticeCore({ cli, firstNudgeMs: 0, log: () => {} })
+  assert.equal((await core.nudge({}, effect)).charts, 0)
+  assert.equal(world.calls.length, 0, 'every switch OFF and no process wait: no Lattice process')
+  switches = { default: true, charts: { beta: false } }
+  assert.equal((await core.nudge({}, effect)).charts, 1)
+  assert.equal(count('charts list'), 1)
+  assert.equal(count('todo waits'), 2, 'the dead-schedule check, plus the chain fetch for the alert that rode that one list')
+})
+
+test('F55: a chart of the last list is read without a probe; a removed one answers 404 and is forgotten', async t => {
+  const { world, cli, count } = await spawnCounter(t)
+  const core = createLatticeCore({ cli, log: () => {} })
+  const effect = async () => ({ members: [] })
+  await core.deliver({}, effect)
+  const before = count('charts source')
+  await core.run({ from: 'bot-a', projectId: 'alpha', args: ['status'] }, effect)
+  assert.equal(count('charts source'), before, 'known chart: one process')
+  world.gone = true; world.charts = ['beta']
+  assert.equal((await core.run({ from: 'bot-a', projectId: 'alpha', args: ['status'] }, effect)).result.code, 'CHART_NOT_FOUND')
+  await core.run({ from: 'bot-a', projectId: 'alpha', args: ['todo', 'blockers'] }, effect)
+  assert.ok(count('charts source') > before, 'forgotten: probed again')
+})
+
+test('F55: plan list of a chart removed after the last list is 404, not 503', async t => {
+  const { world, cli } = await spawnCounter(t)
+  const core = createLatticeCore({ cli, log: () => {} })
+  const effect = async () => ({ members: [] })
+  await core.deliver({}, effect)
+  world.charts = ['beta']
+  await assert.rejects(core.run({ from: 'bot-a', projectId: 'alpha', args: ['plan', 'list'] }, effect), { code: 'LATTICE_CHART_NOT_FOUND' })
+})
+
+test('dispatcher: quiesce waits for the ack queues and exit refuses while one runs (L11a)', async () => {
+  let release, busy = true
+  const drained = new Promise(resolve => { release = () => { busy = false; resolve() } })
+  const dispatcher = createLatticeDispatcher({ core: { drainAcks: () => drained, acksPending: () => busy } })
+  await dispatcher.control('initialize', { generation: 'builtin:fixture', mode: 'restore' })
+  let done = false
+  const quiesce = dispatcher.control('quiesce', {}).then(value => { done = true; return value })
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(done, false)
+  release()
+  assert.deepEqual(await quiesce, { quiesced: true })
+  busy = true
+  await assert.rejects(dispatcher.control('exit', {}), { code: 'LATTICE_NOT_QUIESCED' })
 })

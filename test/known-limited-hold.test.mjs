@@ -57,6 +57,24 @@ test('not limited (a slot or the limit freed): the same dispatch sends', async (
 })
 
 // Fallback hardening (stage2 s02): items 1-3 of the plan.
+test('F59: a remote Bot reads accountOwner from the registry, only when something is limited', async t => {
+  let reads = 0, opened = 0
+  const { transport } = setup({ limited: null })
+  t.after(() => transport.close())
+  delete transport.ownerAccountDomain
+  const bot = { id: 'bot-r', session: 'bot-r', harness: 'claude', model: 'sonnet', project: '/tmp', terminalId: 'mac' }
+  transport.remoteSeats = { terminals: { connection: { target: async () => { opened++; return { accountOwner: 'owner' } } },
+    registry: { get: async () => { reads++; return { accountOwner: 'owner' } } } } }
+  assert.equal((await transport.fallbackSkip(bot, [{ harness: 'claude', model: 'opus' }]))({ harness: 'claude', model: 'opus' }), false)
+  assert.equal(reads, 0, 'nothing limited: no registry read')
+  assert.equal(await transport.ownerAccountDomain(bot), true)
+  assert.deepEqual([reads, opened], [1, 0])
+  delete transport.remoteSeats.terminals.registry
+  assert.equal(await transport.ownerAccountDomain(bot), true)
+  assert.equal(opened, 1, 'a parent without the registry port keeps the old read')
+  transport.remoteSeats = null
+})
+
 function routing({ limitedModels = [], agyLimited = true, owner = true, current = null } = {}) {
   const records = []
   const future = new Date(Date.now() + 3600_000).toISOString()

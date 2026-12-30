@@ -1,14 +1,16 @@
 // Prompt sweep (README L13-L15; Owner 2026-11-12): every chart's cards and verified audit_pending phases from the memo projection (the screens' read,
 // no `todo nudge`) -> ONE prompt per lane/owner Bot that is not running and has an in-progress/startable task or an audit_pending phase waiting to be closed.
 // A card whose lane is no Bot and not the Owner goes to the chart's creator Bot instead, asking it to reassign the card (a145).
+import { CLONE_SESSION } from '../lattice-protocol.mjs'
+
 const LIMIT = 4000
-// gemini-web seats (Owner 2026-12-16) reach Lattice only through the `lattice` MCP tool {project, args}: no shell, no request_decision, no schedule tool.
+// gemini-web seats (Owner 2026-12-16) reach Lattice only through the `lattice` MCP tool {project, args}: no shell, no schedule tool.
 // Owner 2026-12-17 14:20 JST: a gemini-web seat is never sent a command, flag or JSON arg array; it gets `plain` words (README "Gemini Web: natural language only").
 const act = (web, text, plain) => web ? plain : `\`lattice ${text}\``
-const HEAD_WEB = 'Lattice: you are not running, and you have tasks in progress or tasks that can start (every prerequisite is done). Start at least one now with the lattice tool.\n'
+const HEAD_WEB = 'Lattice: you are not running, and you have tasks in progress or tasks that can start (every prerequisite is done). Work on at least one now with the lattice tool: continue in-progress tasks first. Mark a task as started before working on it.\n'
   + 'If you have nothing you can move right now, your chart setup is wrong (the wait is not linked, or the task is still in-progress): do not just reply \"waiting\". '
   + 'Link the wait as a 前工程 or a cross-chart task 接続 to the member that settles it, or, if the task is in progress, undo its start so it returns to pending and this nudge stops.\n'
-const HEAD = 'Lattice: you are not running, and you have tasks in progress or tasks that can start (every prerequisite is done). Start at least one now.\n'
+const HEAD = 'Lattice: you are not running, and you have tasks in progress or tasks that can start (every prerequisite is done). Work on at least one now: continue in-progress tasks first. Run `todo start` before working on a task.\n'
   // Owner-approved 2026-11-28 (Tronie): the CLI how-to lived here and repeated common rules SECTION waiting; two lines point there.
   // Owner-approved 2026-12-07 (Snow White f1): bots replied "waiting" to this nudge and left the chart wrong; name the cause and the `todo retract` fix.
   + 'If you have nothing you can move right now, your chart setup is wrong (the wait is not linked, or the task is still in-progress): do not just reply "waiting". '
@@ -26,6 +28,10 @@ const REASSIGN_WEB = 'Lattice: on charts you created, these tasks are in progres
 
 // Connection news (README L26, Tronie 2026-11-28): what changed about the thing a task is connected to, from Lattice's own state and content digest; one line, information only.
 const NEWS = 'Lattice: something a task of yours is connected to has changed.\n'
+// Never told (README "L26 entries never told"): a closed card, and a finished process wait (its result already went to the seat that started it).
+const closedCard = card => card.state === 'done' || card.state === 'retired'
+const untold = (card, item) => closedCard(card) || item.kind === 'schedule' && item.ref.startsWith('pw-') && item.state === 'settled'
+
 // Audit-pending phases (Lattice ADR 0148/0159/0200): all tasks in the phase are done, so the phase waits to be closed explicitly.
 // Starts with "Lattice: you are not running" so BellTeam's sweep launch gate (SWEEP_PROMPT) applies identically when a Bot has only audit_pending phases.
 const AUDIT = 'Lattice: you are not running, and every task in these phases is finished, so the phase is waiting to be closed (audit_pending). Review/accept or close unaudited so the plan does not stay open forever.\n'
@@ -35,7 +41,7 @@ const STATE_TEXT = item => item.state === 'open' ? (item.kind === 'schedule' ? '
 const newsLine = ({ card, news: { item, stateChanged, contentChanged } }, web) => {
   const what = [stateChanged && STATE_TEXT(item), contentChanged && (stateChanged ? 'its content also changed' : "the target's content changed (title, done condition, lane or split)")].filter(Boolean).join('; ')
   return `- ${card.plan}/${card.taskId} 「${card.title}」 is connected to ${item.ref}${item.targetTitle ? ` 「${item.targetTitle}」` : ''}${item.chartName ? ` (${item.chartName})` : ''}: ${what}`
-    + (card.state === 'ready' ? ` -> it can start now: ${act(web, `todo start --plan ${card.plan} --task ${card.taskId}`, 'start it now')}` : '')
+    + (card.state === 'ready' ? ' -> it can start now' : '')
 }
 
 // Tree order (README L13, Lattice >= 0.136.0): (tree_severity_rank, tree_goal_created_at with null last, tree_rank, projectId, plan, task) ascending; tree_rank is chart-local, so across charts the first two decide.
@@ -46,12 +52,9 @@ const cmp = (a, b) => a === b ? 0 : a < b ? -1 : 1
 const byTree = (a, b) => { const x = a.focus.tree, y = b.focus.tree
   return x.severity - y.severity || cmp(time(x.goal), time(y.goal)) || x.rank - y.rank || cmp(a.projectId, b.projectId) || cmp(a.card.plan, b.card.plan) || cmp(a.card.taskId, b.card.taskId) }
 const byFocus = (a, b) => focusOf(a).rank - focusOf(b).rank || cmp(time(focusOf(a).goal), time(focusOf(b).goal)) || cmp(a.card.plan, b.card.plan) || cmp(a.card.taskId, b.card.taskId)
-const FIRST = 'Start this one first (first tree in the shared order: severity, then oldest goal): '
-const FIRST_OLD = 'Start this one first (severity first, then oldest goal): '
 
-const line = (card, web) => card.state === 'ready'
-  ? `- ${card.plan}/${card.taskId} 「${card.title}」: can start -> ${act(web, `todo start --plan ${card.plan} --task ${card.taskId}`, 'start it now')}`
-  : `- ${card.plan}/${card.taskId} 「${card.title}」: in progress`
+// Owner 2026-12-29: the message never tells a Bot which ready task to start; it lists them and the Bot (or clone) chooses.
+const line = card => `- ${card.plan}/${card.taskId} 「${card.title}」: ${card.state === 'ready' ? 'can start' : 'in progress'}`
 const auditLine = (phase, web) => {
   const target = `--plan ${phase.plan} --phase ${phase.phaseId}`
   const label = `${phase.plan}/${phase.phaseId}${phase.title ? ` 「${phase.title}」` : ''}`
@@ -61,7 +64,7 @@ const auditLine = (phase, web) => {
     ? `- ${label}: gate_ready (audit required) -> ${act(web, `todo phase review ${target} --reason <text>`, 'send the phase to review and say why')}`
     : `- ${label}: gate_ready -> ${act(web, `todo phase close-unaudited ${target} --reason <text>`, 'close the phase without an audit and say why')} (or ${act(web, `todo phase review ${target} --reason <text>`, 'send it to review and say why')})`
 }
-const lineOf = (card, reassign, entry, web) => entry?.news ? newsLine(entry, web) : entry?.auditPhase ? auditLine(entry.auditPhase, web) : reassign ? `- ${card.plan}/${card.taskId} 「${card.title}」: lane ${card.lane ? `"${card.lane}" is not a Bot` : 'is empty'}` : line(card, web)
+const lineOf = (card, reassign, entry, web) => entry?.news ? newsLine(entry, web) : entry?.auditPhase ? auditLine(entry.auditPhase, web) : reassign ? `- ${card.plan}/${card.taskId} 「${card.title}」: lane ${card.lane ? `"${card.lane}" is not a Bot` : 'is empty'}` : line(card)
 
 // ONE message per Bot per tick (Owner; Epinel gate): each part's head once, then a header per chart and its task lines, within LIMIT.
 // Lines that do not fit are left out and counted in the last line, so the Bot still gets exactly one prompt.
@@ -86,18 +89,21 @@ export function nudgeMessage(entries, web = false) {
   const rest = entries.filter(entry => !entry.wait)
   return rest.length ? text + '\n\n' + taskMessage(rest, web, LIMIT - text.length - 2) : text
 }
+// The startable tasks across every chart in the shared order.
+const readyOrder = entries => {
+  const ready = entries.filter(entry => !entry.reassign && !entry.news && !entry.auditPhase && entry.card?.state === 'ready')
+  return ready.sort(ready.every(entry => entry.focus?.tree) ? byTree : byFocus)
+}
+const keyOf = entry => `${entry.projectId}/${entry.card.plan}/${entry.card.taskId}`
+const isOwn = entry => entry.card && !entry.reassign && !entry.news
 function taskMessage(entries, web, limit) {
   const plain = entries.filter(entry => !entry.reassign && !entry.news && !entry.auditPhase)
-  // The startable tasks across every chart in focus order, then the in-progress ones; the first startable one is named as the task to start.
-  const ready = plain.filter(entry => entry.card.state === 'ready'), treed = ready.every(entry => entry.focus?.tree)
-  const startable = ready.sort(treed ? byTree : byFocus)
-  const own = [...startable, ...plain.filter(entry => entry.card.state !== 'ready')]
-  const first = startable[0]
-  const firstLine = first ? `${treed ? FIRST : FIRST_OLD}${first.card.plan}/${first.card.taskId} 「${first.card.title}」 (chart ${first.projectId}) -> ${act(web, `todo start --plan ${first.card.plan} --task ${first.card.taskId}`, 'start it now')}\n` : ''
+  // In-progress tasks first (finish WIP), then the startable ones across every chart in the shared order.
+  const own = [...plain.filter(entry => entry.card.state !== 'ready'), ...readyOrder(plain)]
   const other = entries.filter(entry => entry.reassign)
   const audits = entries.filter(entry => entry.auditPhase)
   const told = entries.filter(entry => entry.news)
-  const sections = [[(web ? HEAD_WEB : HEAD) + firstLine, own], [web ? REASSIGN_WEB : REASSIGN, other], [AUDIT, audits], [NEWS, told]].filter(([, part]) => part.length)
+  const sections = [[web ? HEAD_WEB : HEAD, own], [web ? REASSIGN_WEB : REASSIGN, other], [AUDIT, audits], [NEWS, told]].filter(([, part]) => part.length)
   let room = limit - more(entries.length, web).length - sections.map(([head]) => head).join('\n\n').length
   let text = '', left = 0
   for (const [head, part] of sections) {
@@ -125,12 +131,20 @@ function taskMessage(entries, web, limit) {
 export const AGAIN_MIN = [1, 5, 15]
 // A Bot whose turn ended less than this ago is not swept: its async chart write or projection may not have landed yet (Trony 2026-12-20, NC-01..NC-04). Self-exits by elapsed time.
 export const POST_TURN_COOLDOWN_MS = 60_000
-export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warned = new Map(), news = null, promptedAt = new Map(), again = new Map(), clock = Date.now, fresh = async entries => entries }) {
+// A main seat that began working less than this ago may not have run `todo start` yet: no seat clone for it (Owner 2026-12-29). Self-exits by elapsed time.
+export const CLONE_WORKING_GRACE_MS = 50_000
+// A task created less than this ago may still be waiting for its creator's `todo start`: no seat clone for it (Owner 2026-12-29; 120 s since 2026-12-30). Self-exits by elapsed time.
+export const CLONE_TASK_ADDED_GRACE_MS = 120_000
+export const RETRACT_HOLD_MS = 30 * 60_000
+// A retract-holds.json row that still holds (README "Retract hold"); corrupt or future rows hold nothing. Self-exits by elapsed time.
+export const liveHold = (row, nowMs) => (row?.session === null || typeof row?.session === 'string') && Number.isFinite(row.retractedAt) && nowMs - row.retractedAt >= 0 && nowMs - row.retractedAt < RETRACT_HOLD_MS
+export async function nudgeSweep(charts, { retractHeld = () => false, waits = [], laneOf, log, effect, warned = new Map(), news = null, promptedAt = new Map(), again = new Map(), clock = Date.now, fresh = async entries => entries,
+  unjudged = new Set(), independence = async () => null }) {
   const lanes = new Map(), orphans = new Set(), current = new Set(), out = { charts: charts.length, prompted: 0, skipped: 0, failed: 0 }
   const record = await news?.read().catch(error => (log(`lattice-news-record ${error?.code ?? 'FAILED'}`), null)) ?? null, seen = new Set()
   let recordDirty = false, selfRemoved = null
   const flush = async () => { if (recordDirty) { recordDirty = false; await news.write(record).catch(error => log(`lattice-news-record ${error?.code ?? 'FAILED'}`)) } }
-  for (const { projectId, createdBy, cards, focus } of charts) for (const card of cards) {
+  for (const { projectId, createdBy, cards, focus, sessions, addedAt } of charts) for (const card of cards) {
     if (card.state !== 'in-progress' && card.state !== 'ready') continue
     const bot = laneOf(card.lane)
     if (bot === 'owner') continue
@@ -139,7 +153,8 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
     if (!target || target === 'owner') { orphans.add(projectId); continue }
     const key = bot ? null : `${projectId}\0${card.plan}\0${card.taskId}\0${card.lane ?? ''}\0${card.state}`
     if (key) { current.add(key); if (warned.get(key) === target) continue }
-    lanes.set(target, [...lanes.get(target) ?? [], { projectId, card, reassign: !bot, key, focus: focus?.get(`${card.plan}/${card.taskId}`) }])
+    lanes.set(target, [...lanes.get(target) ?? [], { projectId, card, reassign: !bot, key, focus: focus?.get(`${card.plan}/${card.taskId}`),
+      session: sessions?.get(card.id) ?? null, addedAt: addedAt?.get(card.id) ?? null }])
   }
   for (const { projectId, createdBy, auditPending = [] } of charts) for (const phase of auditPending) {
     const target = laneOf(phase.owner) ?? laneOf(createdBy)
@@ -156,7 +171,7 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
       const stateChanged = !!was && was.state !== item.state, contentChanged = !!was?.content && !!item.content && was.content !== item.content
       if (!stateChanged && !contentChanged) { if (!was || was.content !== next.content) { record[key] = next; recordDirty = true } continue }
       const bot = laneOf(card.lane)
-      if (bot === 'owner') { record[key] = next; recordDirty = true; continue }
+      if (bot === 'owner' || untold(card, item)) { record[key] = next; recordDirty = true; continue }
       // Its own Bot removed this schedule (README L26, Owner 2026-12-16): nothing to tell it; the record advances. An unreadable list is not self.
       if (item.kind === 'schedule' && item.state === 'gone' && item.reason === 'schedule_removed') {
         selfRemoved ??= new Set(await effect('schedules.selfRemoved', {}).then(value => value.ids, () => []))
@@ -179,6 +194,20 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
   for (const projectId of orphans) log(`lattice-nudge-lane ${projectId} no-creator`)
   for (const bot of again.keys()) if (!lanes.has(bot)) again.delete(bot) // nothing to prompt it with: forgotten, so a new card starts at 1 min
   if (!lanes.size) { await flush(); return out }
+  // Seat clones, step 1 (README "Seat clones"): before every skip, ask which tasks a clone holds and drop them from the main seat's message.
+  const clones = new Map()
+  for (const [bot, entries] of lanes) {
+    const own = entries.filter(isOwn)
+    if (!own.length) continue
+    const cloneTasks = own.filter(entry => entry.card.state === 'in-progress' && CLONE_SESSION.test(entry.session ?? ''))
+    const value = await effect('clones.held', { botId: bot, readyKeys: readyOrder(own).map(keyOf),
+      inProgressCloneTasks: cloneTasks.map(entry => ({ taskKey: keyOf(entry), sessionName: entry.session })) }).catch(() => null)
+    const held = new Set(value?.available ? value.heldTaskKeys : cloneTasks.map(keyOf))
+    if (value?.available && value.openKeys.length) clones.set(bot, { own, open: value.openKeys, leased: new Set(value.leasedTaskKeys) })
+    // A clone's lease outlives its retract: it never hides a retracted ready task, or one the main seat now runs, from main.
+    const mains = ({ card, session, ...entry }) => card.state === 'ready' ? Boolean(card.startedAt || retractHeld(keyOf({ card, ...entry }))) : card.state === 'in-progress' && Boolean(session) && !CLONE_SESSION.test(session)
+    if (held.size) lanes.set(bot, entries.filter(entry => !isOwn(entry) || !held.has(keyOf(entry)) || mains(entry)))
+  }
   // Only 'working' proves the Bot is running (script/CI waits included, bellteam-running); unknown or a failed read is prompted.
   const turns = await effect('turns.read', { botIds: [...lanes.keys()] }).then(value => value.turns, () => ({}))
   // An old body lacks the effect: no endedAt, no cooldown (fail open). A clock stepped back (ended > now) never cools down.
@@ -197,6 +226,7 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
   const skip = (bot, reason) => { out.skipped++; log(`lattice-nudge-skip ${bot} ${reason}`) }
   let capped = 0
   for (const [bot, entries] of order) {
+    if (!entries.length) { skip(bot, 'clone-held'); again.delete(bot); continue }
     if (turns[bot] === 'working') { skip(bot, 'working-batch'); continue }
     if (cooling(endedAt[bot])) { skip(bot, 'post-turn-cooldown'); continue }
     const sig = entries.map(entry => entry.wait ? `pw:${entry.wait.id}/${entry.wait.leaseCount}` : entry.auditPhase
@@ -210,7 +240,12 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
     // A turn can end during an earlier slow send of this tick: read its end time again right before the send.
     if (cooling((await endedAtOf([bot]))[bot] ?? endedAt[bot])) { skip(bot, 'post-turn-cooldown'); continue }
     // The batch read above is up to a whole tick old (sends run one by one): a card done since then is dropped, or its text renewed, just before the send (Hammering 2026-11-30 15:1x, three prompts for a done task).
-    const open = await fresh(entries)
+    const open = (await fresh(entries)).filter(entry => {
+      if (!entry.news || !closedCard(entry.card)) return true
+      record[entry.newsKey] = entry.next
+      recordDirty = true
+      return false
+    })
     if (!open.length) { skip(bot, 'no-open'); continue }
     const message = nudgeMessage(open, readFailed || geminiWeb.has(bot))
     const value = await effect('messages.send', { from: 'scheduler', target: bot, message })
@@ -230,7 +265,62 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
       log(`lattice-nudge-send ${bot} not accepted ${delivery} code=${code} length=${message.length}`)
     }
   }
+  // Seat clones, step 2: after the main sends, so a slow conflict read never delays a nudge. Only while the main seat runs.
+  const conflicts = new Map()
+  const readConflicts = (projectId, plan) => { const id = `${projectId}/${plan}`; if (!conflicts.has(id)) conflicts.set(id, independence(projectId, plan).catch(() => null)); return conflicts.get(id) }
+  // An old body lacks the effect, and null or a future time is unknown: no grace (fail open).
+  const workingSinceOf = ids => effect('turns.workingSince', { botIds: ids }).then(value => value.workingSince ?? {}, () => ({}))
+  const warmingUp = since => { const nowMs = clock(); return typeof since === 'number' && Number.isFinite(since) && since >= 0 && since <= nowMs && nowMs - since < CLONE_WORKING_GRACE_MS }
+  const freshlyAdded = (at, nowMs) => { const ms = typeof at === 'string' ? Date.parse(at) : at; return typeof ms === 'number' && ms >= 0 && ms <= nowMs && nowMs - ms < CLONE_TASK_ADDED_GRACE_MS }
+  for (const [bot] of order) {
+    const clone = clones.get(bot)
+    if (!clone) continue
+    const open = new Set(clone.open)
+    if (!open.size || claude.has(bot) && places <= 0) continue
+    if (await effect('turns.read', { botIds: [bot] }).then(value => value.turns[bot], () => 'unknown') !== 'working') continue
+    if (warmingUp((await workingSinceOf([bot]))[bot])) continue
+    const nowMs = clock()
+    const candidates = readyOrder(clone.own).filter(entry => open.has(keyOf(entry)))
+    const warming = new Set(candidates.filter(entry => freshlyAdded(entry.addedAt, nowMs)).map(keyOf))
+    // A retract hold skips the task alone: unlike a warming one it holds no conflict partner back (README "Retract hold").
+    const ready = candidates.filter(entry => !warming.has(keyOf(entry)) && !retractHeld(keyOf(entry)))
+    if (!ready.length) continue
+    const demand = await demandOf(ready, clone.leased, charts, readConflicts, warming)
+    if (!demand.length) continue
+    const web = readFailed || geminiWeb.has(bot)
+    const value = await effect('clones.dispatch', { botId: bot, mainRunning: true, allowSpawn: true, nudgePrompt: nudgeMessage(demand.map(item => item.entry), web), inProgressCloneTasks: [],
+      readyTasks: demand.map(({ entry, conflict }) => ({ taskKey: keyOf(entry), projectId: entry.projectId, planKey: entry.card.plan, taskId: entry.card.taskId, title: entry.card.title, conflict })) })
+      .catch(error => (log(`lattice-clone-dispatch ${bot} ${error?.code ?? 'FAILED'}`), null))
+    for (const item of demand) item.conflict === 'unjudged' ? unjudged.add(keyOf(item.entry)) : unjudged.delete(keyOf(item.entry))
+    if (value?.spawnedCloneId && claude.has(bot)) places--
+  }
   if (capped) log(`lattice-nudge-cap ${load.working.length}/${load.cap}`)
   await flush()
   return out
+}
+
+// The demand tasks of the first plan (in the shared order) that has one: no conflict with an in-progress or leased task, one of each conflicting ready pair.
+// A conflict partner of a `warming` (just created) task is held back too: a clone on it would block that task's `todo start`.
+async function demandOf(startable, leased, charts, readConflicts, warming) {
+  const plans = new Map()
+  for (const entry of startable) { const id = `${entry.projectId}/${entry.card.plan}`; plans.set(id, [...plans.get(id) ?? [], entry]) }
+  for (const [planId, entries] of plans) {
+    const { projectId, card: { plan } } = entries[0]
+    const read = await readConflicts(projectId, plan)
+    const running = new Set(charts.find(chart => chart.projectId === projectId).cards.filter(card => card.state === 'in-progress').map(card => `${projectId}/${card.id}`))
+    const demand = [], chosen = new Set()
+    for (const entry of entries) {
+      const id = entry.card.taskId
+      const partners = [...new Set([
+        ...(read?.frontier?.serialize_pairs ?? []).filter(pair => pair.task_ids.includes(id)).map(pair => pair.task_ids.find(other => other !== id)),
+        ...(read?.frontier?.conflicts_with_active ?? []).filter(item => item.ready_task_id === id).map(item => item.active_task_id),
+      ])].map(other => `${planId}/${other}`)
+      if (partners.some(key => running.has(key) || leased.has(key) || warming.has(key) || chosen.has(key))) continue
+      const judged = read?.coverage === 'verified' && !read.uncovered_active_task_ids?.length && !read.frontier.unknown.some(item => item.task_id === id)
+      chosen.add(keyOf(entry))
+      demand.push({ entry, conflict: partners.length ? { conflictsWith: partners } : judged ? 'clear' : 'unjudged' })
+    }
+    if (demand.length) return demand
+  }
+  return []
 }

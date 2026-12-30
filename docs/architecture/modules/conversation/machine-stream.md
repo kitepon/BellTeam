@@ -39,6 +39,7 @@ flowchart LR
 | `MachineStream.project(line)` | raw line to entry view | The one place that knows event kinds. Unknown kinds become the `unknown` view |
 | `MachineStream.page(botId, {limit, before, after, hint})` | to `{rows, skipped}` | The machine rows of one Bot page: the window, or the file below it (see The body holds a window). Replaces the whole-list `cardWindow` for this source |
 | `MachineStream.line(botId, seq)`, `rowSource(botId, rowId)` | to `{seq, line}` / `{sender, at, text}` or `null` (asynchronous) | Read the stored line / the drawn row of one `seq`, from the file when it is below the window |
+| `MachineStream.exportRows(botId)` | async iterator of drawn rows | The member export reads the file once, forward, to the end taken at the start ([README.md](README.md) 「メンバーの書き出し」). No seat state changes |
 | `MachineStream.answer(requestId, body)` | Owner route to `streamSend` | Validate against the stored request, build the `control_response` line, send, mark answered after Aiterm accepted |
 | `streamSend(bot, {lines})` | execution dispatch (screenApproval IPC form) | Owner-only caller. Execution forwards to `stream_send` and returns Aiterm's result or error as is. An old module answers `EXECUTION_REQUEST_INVALID` (503) |
 
@@ -392,7 +393,7 @@ Owner 2026-11-21 06:4x JST, on seeing the answer once as plain text and once as 
 - **Apps** draw a `words` entry with `bubble: true` as an ordinary incoming message bubble (the same look and Markdown rendering as a saved message; `**` is never shown raw), and any other `words` entry (the replayed input) as before. The app does not decide which words count; it reads `bubble`. Apps already draw exactly this; nothing changes in them.
 - The Bot list preview (`recent`) is unchanged: the latest `display: show` entry.
 - **The turn report check** (`turn-reports.mjs`) used `bubble` to find the turn's closing words. Every words row is a bubble now, so it takes the last words row of the turn as the final message and the earlier ones as progress notes, as before.
-- **Rule for every in-place change** (kept): it must sit within the newest 10 rows of the moment it is made, because the clients re-read only the newest 10 rows on a change event; a later rule that changes an older row has to say how the clients get it.
+- **Rule for every in-place change** (kept): it must sit within the newest 10 rows of the moment it is made, because the clients re-read only the newest 10 rows on a change event; a later rule that changes an older row has to say how the clients get it. Delivery status is such a change: see [Held unfinished rows](#held-unfinished-rows-are-re-read).
 
 ```mermaid
 flowchart LR
@@ -401,6 +402,46 @@ flowchart LR
   Row --> Page["Bot page / SSE: machine_event.bubble"]
   Page --> Apps["apps: bubble true = message bubble"]
   Row --> Report["turn report check: last words row = final, earlier = progress"]
+```
+
+## Held unfinished rows are re-read
+
+A sent row's `delivery` (and each `deliveries[].delivery` of a room post) changes in place, however many rows follow it. Without this rule a client that re-reads only the newest 10 rows keeps 「処理中」 until it reloads. No server change: the existing `/messages` cursors are enough.
+
+**Unfinished** = `delivery`, or any `deliveries[].delivery`, is `queued`, `dispatching`, `running`, `steered` or `unknown` (an unconfirmed send can still be reported `running` or `delivered` later, so a row that stays `unknown` for good costs one bounded page per refresh). Every other value (and a row without one) is finished.
+
+On every refresh of a conversation (change event, reconnect, return to the app), after the existing `?limit=10` and `?after=<last held id>` reads:
+
+1. After merging the existing reads, take each held server row (not a local echo) that is unfinished and that neither read returned.
+2. `S` is the held server row right after it in the merged list. Read `<conversation>/messages?limit=10&before=<S.id>&before_at=<S.at>`. The page ends just before `S`, so it holds the unfinished row. A row already returned by such a page in this refresh needs no read of its own.
+3. Upsert the returned rows by `id`. Rows of this page that are not held are inserted, in page order, right before `S`; they do not count as new messages. This page changes only rows: not `has_more`, the older-page cursor, the scroll position or the unread mark.
+4. If the page does not hold the row, repeat in the same refresh: with the new successor when the page brought a row that was not held, otherwise with the next held row after `S`. Stop when the row is returned or the cursor reaches the rows of the base reads. Each step adds a row or moves the cursor forward, so it ends.
+
+A failed extra page does not discard the merged base reads and shows no conversation error.
+
+| Held row | Event | Next |
+| --- | --- | --- |
+| unfinished, within the newest 10 or after the last held id | refresh | updated by the existing reads |
+| unfinished, older | refresh | read with `before=<successor>`; finished → no further reads for it |
+| unfinished, older | the page does not hold it, and brought rows not held | insert them; read again in this refresh with the new successor |
+| unfinished, older | the page does not hold it, and brought nothing new | read again in this refresh with the next held row after `S`; stop at the base reads' rows |
+| unfinished | the read fails | unchanged; asked again on the next refresh |
+| unfinished, older | `S` is no longer listed by the server (history replaced, or a thinking row after thinking display is turned off) | `before_at` cuts the machine rows at that time, so the answer is not simply the newest page: the row can still be in it, and is missed when 10 or more saved (non-machine) rows follow it. Step 4 moves on to the next `S` |
+
+The cost is one bounded page per unfinished row outside the newest 10 (usually none or one; more only while step 4 is closing in).
+
+Known small limit: within one dispatch `failed` can go back to `queued`. A client that reads in that instant keeps `failed` when the row is already outside the newest 10.
+
+Client tests: 9, 10, 12 and 25 rows after the sent row; the unfinished row is the last held one and 25 rows arrive in one refresh; the first extra page brings 10 rows without it. Do **not** move the `after` cursor back to before the unfinished row instead: `after` has no limit, and a long turn would re-read all its rows on every event.
+
+```mermaid
+flowchart LR
+  Event["change event / reconnect"] --> Base["?limit=10 and ?after=last"]
+  Base --> Held{"held unfinished row not returned?"}
+  Held -->|yes| Back["?limit=10&before=successor&before_at=successor.at"]
+  Held -->|no| Done["merge by id"]
+  Back -->|row not in page| Back
+  Back --> Done
 ```
 
 ## Thinking is drawn as a bubble (a471-thinking-bubble)
@@ -573,3 +614,5 @@ The rows a Bot's chat draws (`machine_event`, not omitted, not thinking) are als
 | ACP (Cursor, Grok, Antigravity) | `tool_call.rawInput` / the completed or failed update's `rawInput` | a `tool_call` without `rawInput` (`tool.summary` is the kind, `name` the title: neither is an input); a later in-progress `tool_call_update` carrying `rawInput` is not projected |
 
 Active group for the collapsed header: the existing tool run (see Tool calls fold); it is the live one while its last member has no later `show` entry and no turn `result`, and the Bot is working. The header previews the `tool.input` of the newest `tool_use` in the run, and a click still expands the same run. A closed run keeps its count and order. No new signal is added.
+
+Lines a host stop damaged (zero bytes in front of a record): the writer adds an LF before appending to a file that does not end with one, and every read skips the zeros. Table: [rooms.md](rooms.md#machine-stream-and-retention).

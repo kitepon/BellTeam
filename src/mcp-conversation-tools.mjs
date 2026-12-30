@@ -1,12 +1,12 @@
+import { splitCloneAddress } from './direct-log-record.mjs'
 import { objectSchema } from './mcp-schema.mjs'
 import { resolveBotImagePath } from './bot-image-path.mjs'
 import { requireRoom, requireRoomMember } from './room-access.mjs'
 import { sendGate as defaultSendGate, replyOwed, REPLY_REMINDER } from './conversation/send-gate.mjs'
-import { TimelineIndex } from './timeline-index.mjs'
+import { TimelineIndex, LIST_DEFAULT_LIMIT, LIST_MAX_LIMIT, newestPage, roomRowPeer } from './timeline-index.mjs'
 
 // F3 (Jiz 2026-12-06): a Bot's context takes a page, never the whole log (100k rows = 57 MB, 0.5 s of the body's loop). Newest first page by default; "before" is a row id.
-const DEFAULT_LIMIT = 100, MAX_LIMIT = 500
-const pageSchema = { limit: { type: 'integer', minimum: 1, maximum: MAX_LIMIT, description: `新しい方から返す件数。既定${DEFAULT_LIMIT}、最大${MAX_LIMIT}` }, before: { type: 'string', minLength: 1, description: 'この行IDより古い行を返す（前のページのitems[0].id）' } }
+const pageSchema = { limit: { type: 'integer', minimum: 1, maximum: LIST_MAX_LIMIT, description: `新しい方から返す件数。既定${LIST_DEFAULT_LIMIT}、最大${LIST_MAX_LIMIT}` }, before: { type: 'string', minLength: 1, description: 'この行IDより古い行を返す（前のページのitems[0].id）' } }
 // D2: peer and since are judged on the index nodes (Ref from/target/at, or the already drawn room item): no row body is read for a row that is not returned.
 const filterSchema = { since: { type: 'string', minLength: 1, description: 'この時刻（ISO 8601）以降の行だけを返す' } }
 const peerSchema = { peer: { type: 'string', minLength: 1, description: 'この相手との行だけを返す（Bot名・Bot ID・user。userはオーナーとの行）' } }
@@ -16,34 +16,6 @@ function botRowPeer(index, node, bot) {
   const item = index.value(node)
   return item?.kind === 'peer' ? item.peer : 'user'
 }
-function roomRowPeer(index, node) {
-  const item = index.value(node)
-  return item?.direction === 'outgoing' ? 'user' : item?.bot?.id ?? item?.botId
-}
-function newestPage(index, { limit = DEFAULT_LIMIT, before, since, peer }, rowPeer) {
-  const end = before === undefined ? index.length : Math.max(0, index.indexOfId(before))
-  const cap = Math.min(MAX_LIMIT, limit)
-  if (since === undefined && peer === undefined) {
-    const start = Math.max(0, end - cap)
-    const items = []
-    for (let i = start; i < end; i++) items.push(index.at(i))
-    return { items, has_more: start > 0 }
-  }
-  const floor = since === undefined ? -Infinity : Date.parse(since)
-  if (Number.isNaN(floor)) throw new Error('TOOL_ARGUMENT_INVALID: since')
-  const hits = []
-  let has_more = false
-  // Rows are in time order, so the scan stops at the first row older than since.
-  for (let i = end - 1; i >= 0; i--) {
-    const node = index.nodes[i]
-    if (Date.parse(node.at) < floor) break
-    if (peer !== undefined && rowPeer(index, node) !== peer) continue
-    if (hits.length === cap) { has_more = true; break }
-    hits.push(i)
-  }
-  return { items: hits.reverse().map(i => index.at(i)), has_more }
-}
-
 export const conversationTools = Object.freeze([
   {
     name: 'sendmessage',
@@ -145,9 +117,15 @@ export async function callConversationTool({ name, args, from, registry, messeng
   if (name === 'sendmessage') {
     const { image, ...message } = args
     const many = Array.isArray(args.target)
-    const targets = [...new Set((many ? args.target : [args.target]).map(name => name === 'user' ? 'user' : resolveBotTarget(registry, name)))]
+    const resolve = name => {
+      if (name === 'user') return 'user'
+      const { botId, cloneId } = splitCloneAddress(name)
+      return cloneId ? `${resolveBotTarget(registry, botId)}#${cloneId}` : resolveBotTarget(registry, name)
+    }
+    const targets = [...new Set((many ? args.target : [args.target]).map(resolve))]
+    const botOf = target => splitCloneAddress(target).botId
     // send-gate.md: the first call to a Bot is not sent; the pair is settled only after the delivery is accepted. A2: one reply per inbound DM is exempt (rows of the caller's own timeline, no body read).
-    const bots = targets.filter(id => id !== 'user')
+    const bots = [...new Set(targets.filter(id => id !== 'user').map(botOf))]
     let owed = () => false
     if (bots.length) {
       const index = store?.timelineView ? await store.timelineView(from) : null
@@ -160,7 +138,7 @@ export async function callConversationTool({ name, args, from, registry, messeng
     const imageInput = image ? { path: await imagePath(registry.get(from), image) } : null
     const one = async target => {
       const receipt = await deliver({ from, ...message, target, image: imageInput })
-      const settle = settles.get(target)
+      const settle = settles.get(botOf(target))
       settle?.()
       return settle?.exempt ? { ...receipt, owner_check: REPLY_REMINDER(registry.get(from)) } : receipt
     }
@@ -219,6 +197,15 @@ export async function callConversationTool({ name, args, from, registry, messeng
   if (name === 'list_room_messages') {
     requireRoomMember(rooms, args.roomId, from)
     const peer = args.peer === undefined || args.peer === 'user' ? args.peer : resolveBotTarget(registry, args.peer)
+    // Stage-4 F3: with a conversation child the page is cut there; the body never receives the whole room log.
+    if (store?.messagePage) {
+      const limit = Math.min(LIST_MAX_LIMIT, args.limit ?? LIST_DEFAULT_LIMIT)
+      if (!Number.isInteger(limit) || limit < 1) throw new Error('TOOL_ARGUMENT_INVALID: limit')
+      if (args.since !== undefined && Number.isNaN(Date.parse(args.since))) throw new Error('TOOL_ARGUMENT_INVALID: since')
+      const page = await store.messagePage({ kind: 'room-list', id: args.roomId, cards: [],
+        query: { limit: String(limit), before: args.before ?? null, since: args.since ?? null, peer: peer ?? null } })
+      return { items: page.items.map(row => row.item), has_more: page.has_more }
+    }
     return newestPage(rooms.messageView ? await rooms.messageView(args.roomId) : new TimelineIndex(await rooms.messages(args.roomId)), { ...args, peer }, roomRowPeer)
   }
   throw new Error(`TOOL_NOT_FOUND: ${name}`)

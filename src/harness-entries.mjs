@@ -8,6 +8,7 @@ import { isDeepStrictEqual, promisify } from 'node:util'
 import { writeAtomic } from './json-file.mjs'
 import { codexAppServer, trustCodexHook } from './rtk-hooks.mjs'
 import { runtimeEnvironment } from './runtime-home.mjs'
+import { throughlineBinary } from './throughline-runner.mjs'
 
 const HARNESSES = ['claude', 'codex', 'grok', 'cursor', 'gemini', 'antigravity']
 const HOOK_HARNESSES = ['claude', 'codex', 'cursor', 'grok', 'antigravity']
@@ -126,7 +127,8 @@ const fill = (part, values) => part.replace(/\{(\w+)\}/gu, (_, name) => {
 })
 
 async function readCommandEntries(product, command, { vars, home, run, env }) {
-  const program = fill(command[0], { home })
+  // Throughline is the server's own binary, never the registry's bare name looked up on PATH (container-update-bundled.md).
+  const program = product === 'throughline' ? await throughlineBinary() : fill(command[0], { home })
   const args = command.slice(1).map(part => fill(part, { ...vars, home }))
   if (product === 'throughline') {
     const { stdout = '' } = await run(program, ['--version'], { env }).catch(() => ({}))

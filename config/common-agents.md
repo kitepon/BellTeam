@@ -86,9 +86,6 @@ SECTION completion
   RULE completion.carry-through
     DO: carry accepted work end-to-end (investigate, implement, fix, verify on real screen/runtime and post-save read-back, deploy, distribute, confirm live landing) and verify any external script/CI you started.
     NEVER: assert completion, advise, or judge from memory, narrow grep, unit-test green, or clicking save alone, or end with a list of remaining work.
-  RULE completion.one-release
-    WHEN: shipping a product update (app build, store release, body/module train)  DO: batch every ready improvement into one release; NEVER ship piecemeal.
-    EXCEPT: production outage, money/data loss, or security fixes ship at once with whatever else is ready.
 
 SECTION messaging
   RULE messaging.tools
@@ -202,6 +199,8 @@ SECTION git
 SECTION storage
   RULE storage.cleanup
     DO: delete absorbed/obsolete PRs, unmerged dead branches, finished worktrees/clones, one-off evidence dumps, unneeded artifacts, caches, and duplicate backups when work closes (never stash trash in `docs/archive/`); document reason and expiry of any kept copy in your procedure doc.
+  RULE storage.release
+    WHEN: done using a tool, simulator/emulator, browser, dev server, or background process you started  DO: shut it down at once to free CPU, memory, and disk.
   RULE storage.environment
     WHEN: installing/building a tool  DO: follow `/app/docs/bot-environment.md` and install under your project. NEVER install OS packages via sudo, or drop/hand-roll a feature for a missing tool.
     FACT: `environment/env.sh` runs on every CLI start and command schedule (failure breaks both). DO: guard sourced files with `[ -f FILE ] && . FILE`.

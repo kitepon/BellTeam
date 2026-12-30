@@ -35,14 +35,14 @@ test('a checkpoint gives the same index as reading the log in full, including ro
     await writeFile(log, records(0, 60).join('') + '{broken\n')
     const first = new ConversationStore(options(log))
     await first.snapshot(); await new Promise(resolve => setTimeout(resolve, 300)) // the background write
-    assert.ok((await readFile(join(dir, 'direct-messages.index.json'), 'utf8')).includes('bellteam.direct-index.v1'))
+    assert.ok((await readFile(join(dir, 'direct-messages.index.json'), 'utf8')).includes('bellteam.direct-index.v2'))
     await appendFile(log, records(60, 80).join(''))
     const found = []
     const restored = new ConversationStore({ ...options(log), onCorruption: value => found.push(value.reason) })
     const full = new ConversationStore({ ...options(log), indexPath: null })
     assert.deepEqual(await observe(restored), await observe(full))
     assert.deepEqual(found, ['syntax'], 'the bad line found before the checkpoint is reported again')
-    assert.equal((await observe(restored)).queued, 'MESSAGE_LOG_INVALID')
+    assert.ok((await observe(restored)).queued.length > 0, 'a bad line does not stop durable dispatch')
   } finally { await rm(dir, { recursive: true, force: true }) }
 })
 

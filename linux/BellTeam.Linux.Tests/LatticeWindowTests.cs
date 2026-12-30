@@ -28,6 +28,26 @@ public sealed class LatticeWindowTests
         LatticeWindow.Current!.Close();
     });
 
+    // F90: a poll that brings the same list keeps the page (cards and scroll position).
+    [Fact]
+    public Task AnUnchangedChartListIsNotRedrawn() => Ui.Run(async () =>
+    {
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, new LatticeFixture("list-many")));
+        await workspace.ConnectAsync("http://localhost", listen: false);
+        var window = new LatticeWindow(workspace, _ => Task.CompletedTask) { Height = 600 };
+        window.Show();
+        for (var wait = 0; wait < 100 && !window.ListSettled; wait++) await Task.Delay(20);
+        window.UpdateLayout();
+        window.ScrollListToEnd(); window.UpdateLayout();
+        Avalonia.Controls.ScrollViewer List() => Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<Avalonia.Controls.ScrollViewer>().First();
+        var (view, offset) = (List(), List().Offset.Y);
+        Assert.True(offset > 0);
+        window.RenderList(); window.UpdateLayout();
+        Assert.Same(view, List());
+        Assert.Equal(offset, List().Offset.Y);
+        window.Close();
+    });
+
     // Oldest goal (screen-spec "Card states"): a marked card gets the orange frame and the text capsule, an unmarked one nothing, and the spoken name carries the text.
     [Fact]
     public Task OldestGoalMarksTheCardWithFrameAndText() => Ui.Run(() =>
@@ -40,6 +60,38 @@ public sealed class LatticeWindowTests
         Assert.Equal($"{LinuxStrings.Lattice_OldestGoal.TrimStart('◆', ' ')}, x", LatticeLook.OldestName("goal", "x"));
         Assert.Equal("x", LatticeLook.OldestName(null, "x"));
         return Task.CompletedTask;
+    });
+
+    // The oldest-goal capsule sits above the tree card's title, and nothing clips it away.
+    [Fact]
+    public Task TheOldestGoalCapsuleStaysOffTheTreeCardTitle() => Ui.Run(async () =>
+    {
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, new LatticeFixture("chart")));
+        await workspace.ConnectAsync("http://localhost", listen: false);
+        var view = LatticeChartPage.View; LatticeChartPage.View = "tree";
+        var window = new LatticeWindow(workspace, _ => Task.CompletedTask);
+        try
+        {
+            window.Show(); window.OpenChart("lattice");
+            for (var wait = 0; wait < 100 && window.Chart!.Feed.Snapshot is null; wait++) await Task.Delay(20);
+            var snapshot = window.Chart!.Feed.Snapshot!;
+            string[] ids = [.. snapshot.Cards.Select(card => card.Id)];
+            var tree = window.Chart.Tree;
+            tree.Show(snapshot with { Focus = new LatticeFocus { GoalCardIds = ids[..1], CardIds = ids } }, "工程表"); window.UpdateLayout();
+            var cards = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(tree).OfType<Avalonia.Controls.Button>().ToList();
+            Assert.NotEmpty(cards);
+            foreach (var card in cards)
+            {
+                var all = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(card).ToList();
+                var title = all.OfType<Avalonia.Controls.TextBlock>().First(text => text.FontSize == 13);
+                var capsule = (Avalonia.Controls.Border)all.OfType<Avalonia.Controls.TextBlock>().Single(text => text.Text == LinuxStrings.Lattice_OldestGoal || text.Text == LinuxStrings.Lattice_OldestTree).Parent!;
+                double Top(Avalonia.Visual visual) => Avalonia.VisualExtensions.TranslatePoint(visual, default, card)!.Value.Y;
+                Assert.True(Top(capsule) + capsule.Bounds.Height <= Top(title) + 1, $"capsule {Top(capsule)}+{capsule.Bounds.Height} title {Top(title)}+{title.Bounds.Height}");
+                for (var parent = Avalonia.VisualTree.VisualExtensions.GetVisualParent(capsule); parent is not null && parent != tree; parent = Avalonia.VisualTree.VisualExtensions.GetVisualParent(parent))
+                    Assert.False(parent.ClipToBounds, parent.GetType().Name);
+            }
+        }
+        finally { LatticeChartPage.View = view; window.Close(); }
     });
 
     // 0/0 charts are not listed, and they do not count for the one-chart shortcut (screen-spec 一覧, task a107).
@@ -91,6 +143,34 @@ public sealed class LatticeWindowTests
         Assert.Equal((2, 10), (node["root"].Done, node["root"].Total));
         Assert.Equal((2, 2), (node["phase:p1/ph1"].Done, node["phase:p1/ph1"].Total));
         window.Close();
+    });
+
+    // At phone width every header control stays inside the page and left of the gear, and the tree opens on a card.
+    [Fact]
+    public Task APhoneWidthChartKeepsTheHeaderUncutAndOpensTheTreeOnACard() => Ui.Run(async () =>
+    {
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, new LatticeFixture("chart")));
+        await workspace.ConnectAsync("http://localhost", listen: false);
+        var view = LatticeChartPage.View; LatticeChartPage.View = "tree";
+        var window = new LatticeWindow(workspace, _ => Task.CompletedTask) { MinWidth = 0, Width = 400, Height = 800 };
+        try
+        {
+            window.Show(); window.OpenChart("lattice");
+            for (var wait = 0; wait < 100 && window.Chart!.Feed.Snapshot is null; wait++) await Task.Delay(20);
+            window.UpdateLayout(); await Task.Delay(100); window.UpdateLayout();
+            var controls = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<Avalonia.Controls.Button>().ToList();
+            Avalonia.Rect At(Avalonia.Controls.Control control) => new(Avalonia.VisualExtensions.TranslatePoint(control, default, window)!.Value, control.Bounds.Size);
+            Avalonia.Controls.Button Id(string id) => controls.Single(button => Avalonia.Automation.AutomationProperties.GetAutomationId(button) == id);
+            var gear = At(Id("lattice-chart-settings"));
+            foreach (var id in new[] { "lattice-switcher", "lattice-view-tree", "lattice-view-lanes", "lattice-view-history" })
+            {
+                Assert.True(At(Id(id)).Right <= gear.Left, id);
+                Assert.False(At(Id(id)).Intersects(gear), id);
+            }
+            var scroller = Avalonia.VisualTree.VisualExtensions.FindAncestorOfType<Avalonia.Controls.ScrollViewer>(window.Chart!.Tree)!;
+            Assert.True(scroller.Offset.X > 0);
+        }
+        finally { LatticeChartPage.View = view; window.Close(); }
     });
 
     // The card entrance, the change settle, the completion bloom and the card-to-detail morph start their animations on real controls (a wrong target type throws when the animation is applied).
@@ -196,6 +276,21 @@ public sealed class LatticeWindowTests
         Assert.NotNull(red);
         Assert.True(red!.Value.R > red.Value.G * 2 && red.Value.R > red.Value.B * 2);
         Assert.Null(WorkGraphColors.Representative(Solid(128, 128, 128)));
+
+        // Member accent: the picture's colour; the profile colour without a picture or for a grey one; text stays readable on white.
+        var rose = BellColors.Accent("rose");
+        Assert.True(await BellColors.ReadTonesAsync([("tone-red", "1"), ("tone-grey", "1")], source => Task.FromResult(Solid(220, 30, 30))));
+        Assert.Equal(red.Value, BellColors.Accent("tone-red", "rose"));
+        Assert.True(await BellColors.ReadTonesAsync([("tone-red", "2")], _ => Task.FromResult(Solid(128, 128, 128))));
+        Assert.Equal(rose, BellColors.Accent("tone-red", "rose"));
+        Assert.True(await BellColors.ReadTonesAsync([("tone-grey", null)], _ => throw new InvalidOperationException()));
+        Assert.Equal(rose, BellColors.Accent("tone-grey", "rose"));
+        foreach (var name in new[] { "violet", "rose", "indigo", "sky", "mint", "amber" })
+        {
+            var ink = BellColors.Readable(BellColors.Accent(name));
+            static double L(byte v) { var c = v / 255.0; return c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4); }
+            Assert.True(1.05 / (0.2126 * L(ink.R) + 0.7152 * L(ink.G) + 0.0722 * L(ink.B) + 0.05) >= 4.5, name);
+        }
         await Task.CompletedTask;
     });
 }

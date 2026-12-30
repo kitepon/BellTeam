@@ -63,6 +63,11 @@ test('seat launch fields: sanitized reportable MCP fields survive while private 
   }
 })
 
+test("seat launch fields: Aiterm's typed refusal code survives the fixed boundary", async () => {
+  const value = await crossBoundary(Object.assign(new Error('synthetic refusal'), { aitermErrorCode: 'READONLY_UNENFORCEABLE' }))
+  assert.equal(value.aitermErrorCode, 'READONLY_UNENFORCEABLE')
+})
+
 test('seat launch fields: the resume diagnostics survive the fixed boundary (BugHub d23c7c27)', async () => {
   const value = await crossBoundary(Object.assign(new Error('synthetic refusal'), { resumeFailure: { phase: 'vendor_start' },
     metaKeys: ['aiterm/resume_error'], stack: secret }))

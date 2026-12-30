@@ -157,7 +157,9 @@ export class HarnessAccounts {
     Object.assign(this, { home, statePath, seat, readUsage, now, timers, timeZone, log })
     this.labels = new Map()
     this.tokenStamps = new Map()
-    this.state = { schema: SCHEMA, limits: [], seats: {}, logins: {}, signedOut: [], renew: [], stops: {}, resumed: {}, inputs: {} }
+    this.state = { schema: SCHEMA, limits: [], seats: {}, logins: {}, signedOut: [], renew: [], stops: {}, resumed: {}, inputs: {}, cuts: {} }
+    // Assumed (no provider time) limits seen by this engine, for the doubling in recordLimit.
+    this.assumed = new Map()
     this.listeners = new Set()
     this.resetTimers = new Map()
     this.reread = null
@@ -189,6 +191,8 @@ export class HarnessAccounts {
         // A `pending` key (execution dc4b63be / eb8c94a5) is dropped: the continuation is derived from Aiterm's limit end.
         stops: Object.fromEntries(Object.entries(value.stops ?? {}).filter(([, at]) => typeof at === 'string' && Number.isFinite(Date.parse(at)))),
         inputs: Object.fromEntries(Object.entries(value.inputs ?? {}).filter(([, at]) => typeof at === 'string' && Number.isFinite(Date.parse(at)))),
+        cuts: Object.fromEntries(Object.entries(value.cuts ?? {}).filter(([, entry]) => typeof entry?.at === 'string' && Number.isFinite(Date.parse(entry.at))
+          && (entry.deliveryId === null || typeof entry.deliveryId === 'string'))),
         resumed: Object.fromEntries(Object.entries(value.resumed ?? {}).filter(([, entry]) => typeof entry?.at === 'string' && Number.isFinite(Date.parse(entry.at))
           && (entry.deliveryId === null || typeof entry.deliveryId === 'string'))),
       }
@@ -268,6 +272,11 @@ export class HarnessAccounts {
       this.log(`BellTeam accounts: accepted input not written: ${botId} ${error?.code ?? error?.message ?? 'UNKNOWN'}`)
       throw error
     })
+  }
+  // harness-accounts.md "A cut turn of any AI": the member's last turn that a provider limit cut where Aiterm lists no limit_end.
+  cut(botId) { return this.state.cuts[botId] ?? null }
+  recordCut(botId, at, deliveryId = null) {
+    return this.update(state => Date.parse(state.cuts[botId]?.at ?? '') >= Date.parse(at) ? state : { ...state, cuts: { ...state.cuts, [botId]: { at, deliveryId } } })
   }
   // harness-accounts.md "one continuation": {at, deliveryId|null} per member. The intent (deliveryId null) is written before the
   // send and never suppresses a resend; the accepted continuation message claims it (deliveryId), at the send and again at the
@@ -429,6 +438,8 @@ export class HarnessAccounts {
   // null, or { resetAt } (ISO, null = unknown) when every usable slot has a live confirmed limit for this model: the earliest slot
   // that frees, a slot freeing when its last live limit ends. Used by dispatch to hold a delivery instead of calling the limited harness.
   async knownLimit(model) {
+    // Audit F19: with no limit recorded on any slot the answer is null whatever the logins are; skip the stamp read.
+    if (!ACCOUNT_SLOTS.some(slot => this.limitFor('claude', slot, model).length)) return null
     const stamps = await this.stamps('claude')
     const loggedIn = ACCOUNT_SLOTS.filter(slot => this.loggedInAt('claude', slot, stamps[slot]))
     return this.knownLimitForModel(model, loggedIn, this.now())
@@ -479,8 +490,12 @@ export class HarnessAccounts {
       if (harness === 'cursor' && quotaGroup === 'Other Models') scope = 'other_models:' + (model ?? '')
       if (harness === 'gemini-web') scope = geminiWebScope(model) ?? 'all'
       if (!validScope(harness, scope)) throw fail('ACCOUNT_LIMIT_SCOPE_INVALID')
+      // An assumed limit hit again right after it ended doubles: 1, 2, 4, then 6 h.
+      const now = this.now(), key = `${harness}:${slot}:${scope}`, prior = this.assumed.get(key)
+      const assumed = !prior || now > prior.until + ASSUMED_LIMIT_MS ? ASSUMED_LIMIT_MS : now < prior.until ? prior.ms : Math.min(prior.ms * 2, 6 * ASSUMED_LIMIT_MS)
+      if (!known) this.assumed.set(key, { ms: assumed, until: now + assumed })
       const entry = { harness, slot, scope, scopeConfirmed: true, since: new Date(this.now()).toISOString(), limitId: randomUUID(),
-        resetAt: new Date(known ? Date.parse(given) : this.now() + ASSUMED_LIMIT_MS).toISOString(), resetSource: known ? 'provider' : 'assumed',
+        resetAt: new Date(known ? Date.parse(given) : now + assumed).toISOString(), resetSource: known ? 'provider' : 'assumed',
         text: String(text ?? '').slice(0, 300) }
       this.log(`BellTeam accounts: ${harness} ${slot} limited for ${scope} until ${entry.resetAt} (source ${entry.resetSource})`)
       await this.update(state => ({ ...state, limits: [...state.limits.filter(value => this.key(value) !== this.key(entry)), entry] }))
@@ -561,7 +576,7 @@ export class HarnessAccounts {
   async resetLimits(slot, observedLimits, harness = 'claude') {
     if (!ACCOUNT_SLOTS_OF[harness]) throw fail('ACCOUNT_HARNESS_INVALID')
     if (!hasSlot(harness, slot)) throw fail('ACCOUNT_SLOT_INVALID')
-    if (!Array.isArray(observedLimits) || (harness !== 'cursor' && observedLimits.length > SCOPES.size)) throw fail('ACCOUNT_LIMIT_RESET_INVALID')
+    if (!Array.isArray(observedLimits) || (harness !== 'cursor' && harness !== 'gemini-web' && observedLimits.length > SCOPES.size)) throw fail('ACCOUNT_LIMIT_RESET_INVALID')
     const observed = new Map()
     for (const entry of observedLimits) {
       if (!validScope(harness, entry?.scope) || typeof entry.limitId !== 'string'
@@ -635,8 +650,7 @@ export class HarnessAccounts {
     const seats = Object.entries(this.state.seats).map(([botId, slot]) => ({ botId, harness: 'claude', slot }))
     const harnesses = []
     const claudeStamps = await this.stamps('claude')
-    // gemini-web limits are execution's own routing fact; the settings contract has no row for them.
-    for (const harness of ACCOUNT_HARNESSES.filter(name => name !== 'gemini-web')) {
+    for (const harness of ACCOUNT_HARNESSES) {
       const slots = []
       for (const slot of ACCOUNT_SLOTS_OF[harness]) {
         const limits = this.state.limits.filter(entry => entry.harness === harness && entry.slot === slot).map(publicLimit)
@@ -651,7 +665,7 @@ export class HarnessAccounts {
       }
       const scopes = [...new Set(this.state.limits.filter(entry => entry.harness === harness).map(entry => entry.scope))]
       const allLimited = scopes.flatMap(scope => {
-        const model = scope === 'all' ? '' : scope.replace(/^other_models:/u, '')
+        const model = scope === 'all' ? '' : scope.replace(/^(?:other_models|model):/u, '')
         const entries = ACCOUNT_SLOTS_OF[harness].map(slot => this.limitFor(harness, slot, model))
         if (entries.some(list => !list.length)) return []
         const known = entries.flat().map(entry => entry.resetAt).filter(Boolean).sort()

@@ -101,6 +101,7 @@
   <data name="Approvals_Field_3" xml:space="preserve"><value>Bakgrunn</value></data>
   <data name="Approvals_Field_5" xml:space="preserve"><value>Hastegrad</value></data>
   <data name="Approvals_Field_6" xml:space="preserve"><value>Anbefaling</value></data>
+  <data name="Approvals_QuoteHeader" xml:space="preserve"><value>Approval Box «{title}»</value></data>
   <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>Du</value></data>
   <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>Annen aktivitet fant sted</value></data>
   <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>{0} sendte forespørselen</value></data>
@@ -348,6 +349,24 @@
   <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>Pågår</value></data>
   <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Blokkert</value></data>
   <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>Ikke startet</value></data>
+  <data name="LatticeDetail_Done" xml:space="preserve"><value>Fullført</value></data>
+  <data name="LatticeDetail_Retired" xml:space="preserve"><value>Trukket tilbake</value></data>
+  <data name="LatticeDetail_Blocked" xml:space="preserve"><value>Blokkert</value></data>
+  <data name="LatticeDetail_WaitDecision" xml:space="preserve"><value>Venter på avgjørelse</value></data>
+  <data name="LatticeDetail_WaitPrevious" xml:space="preserve"><value>Venter på at forrige oppgave fullføres</value></data>
+  <data name="LatticeDetail_More" xml:space="preserve"><value>{0} til</value></data>
+  <data name="LatticeDetail_WaitConnection" xml:space="preserve"><value>Venter på tilkobling</value></data>
+  <data name="LatticeDetail_WaitOwner" xml:space="preserve"><value>Venter på {0}</value></data>
+  <data name="LatticeDetail_Ready" xml:space="preserve"><value>Kan startes</value></data>
+  <data name="LatticeDetail_ReadyUnassigned" xml:space="preserve"><value>Kan startes når en ansvarlig er valgt</value></data>
+  <data name="LatticeDetail_NotStarted" xml:space="preserve"><value>Ikke startet ennå</value></data>
+  <data name="LatticeDetail_Links" xml:space="preserve"><value>Forrige {0} ・ Neste {1}</value></data>
+  <data name="LatticeDetail_Record" xml:space="preserve"><value>Logg</value></data>
+  <data name="LatticeDetail_Finished" xml:space="preserve"><value>Avsluttet {0} JST</value></data>
+  <data name="LatticeDetail_Time" xml:space="preserve"><value>{0} JST</value></data>
+  <data name="LatticeDetail_ShowAll" xml:space="preserve"><value>Vis alle</value></data>
+  <data name="LatticeDetail_Fold" xml:space="preserve"><value>Lukk</value></data>
+  <data name="LatticeDetail_Now" xml:space="preserve"><value>Nå</value></data>
   <data name="LatticeChart_Title_1" xml:space="preserve"><value>Navnløs oppgave</value></data>
   <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Ingen ansvarlig</value></data>
   <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>Vises automatisk når loggen er klar.</value></data>
@@ -1147,4 +1166,13 @@ Deltakere
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>Stillinger</value></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>Regler per stilling og søknad om endring</value></data>
   <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>Se MCP-servere og legg til egne</value></data>
+  <data name="CloneChat_All" xml:space="preserve"><value>Alle</value></data>
+  <data name="CloneChat_Main" xml:space="preserve"><value>Original</value></data>
+  <data name="CloneChat_Tab" xml:space="preserve"><value>Klon {0}</value></data>
+  <data name="CloneChat_TabUnnumbered" xml:space="preserve"><value>Klon</value></data>
+  <data name="CloneChat_Name" xml:space="preserve"><value>{0} (klon {1})</value></data>
+  <data name="CloneChat_NameUnnumbered" xml:space="preserve"><value>{0} (klon)</value></data>
+  <data name="CloneChat_SendTo" xml:space="preserve"><value>Send til: {0}</value></data>
+  <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Gamle data</value></data>
+  <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Slett og flytt gamle data</value></data>
 </root>

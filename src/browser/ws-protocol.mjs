@@ -44,8 +44,16 @@ function attachFrameParser(socket, { expectMasked, onText, onBinary, onClose, on
   let fragments = []
   let fragmentBytes = 0
 
+  // Join chunks only once the next frame is complete: a multi-MiB reply would otherwise be copied once per TCP chunk.
+  let chunks = [], chunkBytes = 0, need = 0
   socket.on('data', chunk => {
-    buffer = buffer.length === 0 ? chunk : Buffer.concat([buffer, chunk])
+    chunks.push(chunk)
+    chunkBytes += chunk.length
+    if (buffer.length + chunkBytes < need) return
+    buffer = buffer.length === 0 && chunks.length === 1 ? chunk : Buffer.concat([buffer, ...chunks])
+    chunks = []
+    chunkBytes = 0
+    need = 0
     while (buffer.length >= 2) {
       const first = buffer[0], second = buffer[1]
       const fin = (first & 0x80) !== 0
@@ -70,7 +78,7 @@ function attachFrameParser(socket, { expectMasked, onText, onBinary, onClose, on
       }
       if (len > maxPayload) { socket.destroy(); return }
       const maskBytes = masked ? 4 : 0
-      if (buffer.length < offset + maskBytes + len) return
+      if (buffer.length < offset + maskBytes + len) { need = offset + maskBytes + len; return }
       let payload = buffer.subarray(offset + maskBytes, offset + maskBytes + len)
       if (masked) {
         const maskKey = buffer.subarray(offset, offset + 4)
@@ -80,7 +88,8 @@ function attachFrameParser(socket, { expectMasked, onText, onBinary, onClose, on
       } else {
         payload = Buffer.from(payload)
       }
-      buffer = buffer.subarray(offset + maskBytes + len)
+      const end = offset + maskBytes + len
+      buffer = end === buffer.length ? Buffer.alloc(0) : buffer.subarray(end) // an empty view would still pin a multi-MiB reply
 
       if (opcode === 0x8) { onClose?.(); return }
       if (opcode === 0x9) { onPing?.(payload); continue }
@@ -141,25 +150,32 @@ export function acceptWebSocketUpgrade(request, socket, head = Buffer.alloc(0), 
   })
   socket.once('close', finishClose)
   socket.once('error', () => finishClose())
+  socket.on('drain', () => { if (!closed && !socket.destroyed) emitter.emit('drain') })
   if (head?.length) queueMicrotask(() => { if (!closed && !socket.destroyed) socket.emit('data', head) })
 
+  // defineProperty, not getters in Object.assign (assign would copy each value once)
+  Object.defineProperties(emitter, {
+    closed: { get: () => closed || socket.destroyed },
+    congested: { get: () => socket.writableNeedDrain === true },
+  })
   return Object.assign(emitter, {
-    get closed() { return closed || socket.destroyed },
     send(data) {
       if (closed || socket.destroyed) return false
       if (binary) return socket.write(encodeFrame(0x02, Buffer.from(data), false))
       const raw = typeof data === 'string' ? Buffer.from(data, 'utf8') : Buffer.from(JSON.stringify(data), 'utf8')
       return socket.write(encodeFrame(0x01, raw, false))
     },
-    close() {
+    close(code, reason = '') {
       if (closed) return
-      if (!socket.destroyed) socket.end(encodeFrame(0x08, Buffer.alloc(0), false))
+      // A close frame holds at most 125 bytes: 2 of status code, the rest the reason.
+      const payload = code ? Buffer.concat([Buffer.from([code >> 8, code & 0xff]), Buffer.from(String(reason)).subarray(0, 123)]) : Buffer.alloc(0)
+      if (!socket.destroyed) socket.end(encodeFrame(0x08, payload, false))
       finishClose()
     },
   })
 }
 
-export function connectWebSocketClient(wsUrl, { headers = {}, socketPath = null } = {}) {
+export function connectWebSocketClient(wsUrl, { headers = {}, socketPath = null, maxPayload } = {}) {
   return new Promise((resolve, reject) => {
     const parsed = new URL(wsUrl)
     const isSecure = parsed.protocol === 'wss:'
@@ -196,7 +212,7 @@ export function connectWebSocketClient(wsUrl, { headers = {}, socketPath = null 
         emitter.emit('close')
       }
       attachFrameParser(socket, {
-        expectMasked: false,
+        expectMasked: false, maxPayload,
         onText: text => emitter.emit('message', text),
         onPing: payload => { if (!closed && !socket.destroyed) socket.write(encodeFrame(0x0a, payload, true)) },
         onClose: () => {

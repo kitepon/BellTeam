@@ -38,7 +38,7 @@ export function createMemberDeletionApi({ administration, resolveSeat = null }) 
 }
 
 // Pending targets have already retired; never start or close another native session to resume cleanup.
-export async function startMemberRemoval(botId, { bots, rooms, transport, writeLog, onRemoved, trackCompletion = () => {}, moduleOperations = null }) {
+export async function startMemberRemoval(botId, { bots, rooms, transport, writeLog, onRemoved, trackCompletion = () => {}, moduleOperations = null, seatClones = null }) {
   const admission = transport.membersAdmission
   const lease = moduleOperations ? null : admission?.enter()
   const options = moduleOperations ? moduleOperations.reserve() : lease ? { membersLease: lease } : {}
@@ -54,14 +54,27 @@ export async function startMemberRemoval(botId, { bots, rooms, transport, writeL
   const reportSync = result => {
     if (result?.configurationSync) writeLog(`BellTeam CLI configuration sync error after delete: ${botId}: ${JSON.stringify(result.configurationSync)}\n`)
   }
+  // A seat-clones failure never blocks the removal; the child reconciles when it starts.
+  const clonesDown = error => { writeLog(`BellTeam delete: seat-clones error: ${botId}: ${error.message}\n`) }
   const completion = (async () => {
-    if (bot) {
-      await transport.stop(bot, undefined, { ...options, allSessions: true })
-      await rooms.removeBot(botId, options)
+    let barrier = false, removed = false
+    try {
+      if (bot) {
+        await transport.stop(bot, undefined, { ...options, allSessions: true })
+        // bots.remove deletes work/.clones, so the clone sessions stop first. The barrier may be set even when stopBot throws.
+        barrier = Boolean(seatClones)
+        const stopped = await seatClones?.stopBot(botId, { removal: true }).catch(clonesDown)
+        if (stopped?.unconfirmedCloneSessions?.length) throw new Error(`CLONE_STOP_UNCONFIRMED: ${stopped.unconfirmedCloneSessions.join(', ')}`)
+        await rooms.removeBot(botId, options)
+      }
+      const result = await bots.remove(botId, options)
+      removed = true
+      await seatClones?.removeBot(botId).catch(clonesDown)
+      onRemoved(botId)
+      reportSync(result)
+    } finally {
+      if (barrier && !removed) await seatClones.abortBotRemoval(botId).catch(clonesDown)
     }
-    const result = await bots.remove(botId, options)
-    onRemoved(botId)
-    reportSync(result)
   })().catch(error => {
     reportSync(error)
     writeLog(`BellTeam delete error: ${botId}: ${error.stack ?? error.message}\n`)

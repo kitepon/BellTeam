@@ -375,6 +375,40 @@ for (const proven of [true, false]) {
   })
 }
 
+test('a thrown status-stage launch failure names the Aiterm cause in diagnostic_log (BugHub 3beb1932 r16)', async t => {
+  const rows = []
+  const f = await fixture(t, { onError: (error, context) => { rows.push(directFailureReport(error, context)) }, createTransport: ({ membersAdmission }) => ({ membersAdmission, isIdle: () => false, watchQueue: () => () => {}, async close() {},
+    async notify(_bot, _envelope, options) {
+      await options.onStatus('failed', { code: 'BOT_LAUNCH_FAILED', delivery_error: { code: 'BOT_LAUNCH_FAILED' } })
+      throw Object.assign(new Error('aiterm: AGENT_LAUNCH_UNCONFIRMED: private words native_reason=process_start_unreadable'), { aitermResponseReturned: true })
+    } }) })
+  f.direct.start(); f.aiControl.enable()
+  await f.conversation.run({ kind: 'bot', botId: 'bot-peer' }, () => f.direct.messenger.sendmessage({ from: 'bot-peer', target: 'bot-quincy', message: 'wake' }))
+  await settled(() => rows.length > 0)
+  const log = JSON.parse(rows[0].diagnostic_log)
+  assert.deepEqual([log.cause_code, log.returned, log.evidence_code, log.native_reason],
+    ['AGENT_LAUNCH_UNCONFIRMED', true, 'AGENT_LAUNCH_UNCONFIRMED', 'process_start_unreadable'])
+  assert.doesNotMatch(rows[0].diagnostic_log, /private words/u)
+  await f.direct.close()
+})
+
+test('a thrown non-Aiterm status-stage failure keeps its evidence code and cause in diagnostic_log (BugHub 19f8721f r8)', async t => {
+  const rows = []
+  const f = await fixture(t, { onError: (error, context) => { rows.push(directFailureReport(error, context)) }, createTransport: ({ membersAdmission }) => ({ membersAdmission, isIdle: () => false, watchQueue: () => () => {}, async close() {},
+    async notify(_bot, _envelope, options) {
+      await options.onStatus('failed', { code: 'BOT_DELIVERY_FAILED', delivery_error: { code: 'BOT_DELIVERY_FAILED' } })
+      throw Object.assign(new Error('private words', { cause: Object.assign(new Error('socket'), { code: 'ECONNRESET' }) }), { code: 'BROWSER_CDP_CLOSED' })
+    } }) })
+  f.direct.start(); f.aiControl.enable()
+  await f.conversation.run({ kind: 'bot', botId: 'bot-peer' }, () => f.direct.messenger.sendmessage({ from: 'bot-peer', target: 'bot-quincy', message: 'wake' }))
+  await settled(() => rows.length > 0)
+  const log = JSON.parse(rows[0].diagnostic_log)
+  assert.deepEqual([log.code, log.evidence_code, log.failure.error_type, log.failure.cause_code],
+    ['BOT_DELIVERY_FAILED', 'BROWSER_CDP_CLOSED', 'Error', 'ECONNRESET'])
+  assert.doesNotMatch(rows[0].diagnostic_log, /private words/u)
+  await f.direct.close()
+})
+
 test('a continuation refused as superseded (typed not_started) files no delivery-failure report (BugHub 19f8721f)', async t => {
   let seen = 0
   const f = await fixture(t, { createTransport: ({ membersAdmission }) => ({ membersAdmission, isIdle: () => false, watchQueue: () => () => {}, async close() {},
@@ -599,6 +633,18 @@ test('a known-limited wait (BOT_RATE_LIMIT_WAIT) files no report and no failed r
   assert.deepEqual(f.errors, [])
 })
 
+test('a browser loss before any input (BOT_BROWSER_WAIT) files no report and no failed row (bug-ade188e47021-r8)', async t => {
+  let notified = 0
+  const f = await fixture(t, { createTransport: ({ membersAdmission }) => ({ membersAdmission, isIdle: () => false, watchQueue: () => () => {}, async close() {},
+    async notify() { notified++; throw Object.assign(new Error('BOT_BROWSER_WAIT'), { code: 'BOT_BROWSER_WAIT', effect: 'not_started' }) } }) })
+  f.direct.start(); f.aiControl.enable()
+  const saved = await f.conversation.run({ kind: 'bot', botId: 'bot-peer' }, () => f.direct.messenger.sendmessage({ from: 'bot-peer', target: 'bot-quincy', message: 'while the sidecar restarts' }))
+  await settled(async () => notified >= 1)
+  const rows = (await f.direct.receipts.store.records()).filter(row => row.delivery_id === saved.delivery_id).map(row => row.delivery)
+  assert.equal(rows.includes('failed'), false)
+  assert.deepEqual(f.errors, [])
+})
+
 // BugHub 3beb1932: the same delivery's launch refusal (a seat not ready, typed not_started), asked again with a growing wait, is filed once per delivery.
 test('a not-started launch refusal asked again is filed once per delivery', async t => {
   let asks = 0
@@ -622,4 +668,41 @@ test('a failure that carries the cleaned Aiterm error names it in the diagnostic
   const log = JSON.parse(directFailureReport(Object.assign(new Error('x'), { code: 'BOT_SEND_FAILED', mcp_error }), { stage: 'status' }).diagnostic_log)
   assert.deepEqual(log.mcp_error, mcp_error)
   assert.equal(JSON.parse(directFailureReport({ code: 'BOT_SEND_FAILED', mcp_error: { tool: 'agent_launch', message: 'secret', truncated: false } }, { stage: 'status' }).diagnostic_log).mcp_error, null)
+})
+
+// message-receipt.md "Close at Body shutdown" (bug-body-restart-45s-outage-20261228 e5): no turn completion is awaited.
+const turnTransport = turns => ({ membersAdmission }) => ({ membersAdmission, watchQueue: () => () => {}, async close() {},
+  turn(_bot, _text, options) { const turn = Promise.withResolvers(); turn.promise.accepted = Promise.resolve({ delivery: 'running' }); turns.push({ ...turn, options }); return turn.promise } })
+
+test('close() does not wait for a running Owner turn; a reply between stop() and close() is saved, one after close() writes nothing', async t => {
+  const turns = []
+  const f = await fixture(t, { createTransport: turnTransport(turns) })
+  f.aiControl.enable()
+  const post = message => f.conversation.run({ kind: 'owner' }, () => f.direct.messenger.enqueueUserTurn({ target: 'bot-quincy', message }))
+  await post('first'); f.direct.start(); await settled(() => turns.length === 1)
+  await post('second'); f.direct.requestDrain(); await settled(() => turns.length === 2)
+  const answers = async () => (await f.direct.receipts.store.records()).map(row => row.message).filter(text => text?.startsWith('answer'))
+  await f.direct.stop()
+  turns[0].resolve('answer one')
+  await settled(async () => (await answers()).length === 1)
+  await f.direct.close()
+  const before = (await f.direct.receipts.store.records()).length
+  turns[1].resolve('answer two'); await turns[1].options.onStatus('delivered'); await tick(); await tick()
+  assert.deepEqual(await answers(), ['answer one'])
+  assert.equal((await f.direct.receipts.store.records()).length, before)
+  assert.equal(f.errors.length, 0)
+})
+
+test('stop() during the seat setup wait leaves the receipt queued without a transport call', async t => {
+  const turns = []
+  let waiting = false
+  const f = await fixture(t, { createTransport: turnTransport(turns), environmentReady: () => { waiting = true; return new Promise(() => {}) } })
+  f.bots.get('bot-quincy').project = f.root
+  f.aiControl.enable()
+  const owner = await f.conversation.run({ kind: 'owner' }, () => f.direct.messenger.enqueueUserTurn({ target: 'bot-quincy', message: 'held' }))
+  f.direct.start(); await settled(() => waiting)
+  await f.direct.close()
+  assert.equal(turns.length, 0)
+  assert.deepEqual((await f.direct.receipts.pending()).map(row => row.delivery_id), [owner.delivery_id])
+  assert.equal(f.errors.length, 0)
 })

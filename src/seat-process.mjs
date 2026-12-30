@@ -26,14 +26,19 @@ export function createSeatProcessRunner(project, { environment = 'configured', s
       const child = spawnProcess(spec.command, spec.args, { env: spec.env, stdio: ['pipe', 'pipe', 'pipe'] })
       onSpawn?.(child.pid) // the sudo entry's pid: the seat wrapper owns the group, so this is the liveness handle only
       const stdout = [], stderr = []
-      let size = 0, stopped = null, spawnError = null, inputError = null
+      let size = 0, stopped = null, spawnError = null, inputError = null, exited = false
+      // A process outside the command's group (ssh ControlMaster) can keep a pipe open after the entry exits, so 'close'
+      // never comes. A stopped run's output is discarded anyway; a run that was not stopped still reads to the end.
+      const release = () => { for (const pipe of [child.stdin, child.stdout, child.stderr]) pipe.destroy() }
       const stop = error => {
         if (stopped) return
         stopped = error
         // sudo forwards this to the fixed wrapper, which starts escalation at
         // signal receipt. Do not report cancellation before its stdio closes.
         child.kill('SIGTERM')
+        if (exited) release() // no further exit will come
       }
+      child.once('exit', () => { exited = true; if (stopped) release() })
       const abort = () => stop(failure('ABORT_ERR', { name: 'AbortError' }))
       signal?.addEventListener('abort', abort, { once: true })
       if (signal?.aborted) abort()

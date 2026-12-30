@@ -101,6 +101,7 @@
   <data name="Approvals_Field_3" xml:space="preserve"><value>Контекст</value></data>
   <data name="Approvals_Field_5" xml:space="preserve"><value>Срочность</value></data>
   <data name="Approvals_Field_6" xml:space="preserve"><value>Рекомендация</value></data>
+  <data name="Approvals_QuoteHeader" xml:space="preserve"><value>Approval Box «{title}»</value></data>
   <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>Вы</value></data>
   <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>Были другие изменения</value></data>
   <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>{0}: заявка отправлена</value></data>
@@ -348,6 +349,24 @@
   <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>В работе</value></data>
   <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Блокировано</value></data>
   <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>Не начато</value></data>
+  <data name="LatticeDetail_Done" xml:space="preserve"><value>Завершено</value></data>
+  <data name="LatticeDetail_Retired" xml:space="preserve"><value>Отозвано</value></data>
+  <data name="LatticeDetail_Blocked" xml:space="preserve"><value>Заблокировано</value></data>
+  <data name="LatticeDetail_WaitDecision" xml:space="preserve"><value>Ожидание решения</value></data>
+  <data name="LatticeDetail_WaitPrevious" xml:space="preserve"><value>Ожидание завершения предыдущей задачи</value></data>
+  <data name="LatticeDetail_More" xml:space="preserve"><value>Ещё {0}</value></data>
+  <data name="LatticeDetail_WaitConnection" xml:space="preserve"><value>Ожидание связи</value></data>
+  <data name="LatticeDetail_WaitOwner" xml:space="preserve"><value>Ожидание действий от {0}</value></data>
+  <data name="LatticeDetail_Ready" xml:space="preserve"><value>Можно начать</value></data>
+  <data name="LatticeDetail_ReadyUnassigned" xml:space="preserve"><value>Можно начать после назначения исполнителя</value></data>
+  <data name="LatticeDetail_NotStarted" xml:space="preserve"><value>Ещё не начато</value></data>
+  <data name="LatticeDetail_Links" xml:space="preserve"><value>Предыдущие {0} ・ Следующие {1}</value></data>
+  <data name="LatticeDetail_Record" xml:space="preserve"><value>Журнал</value></data>
+  <data name="LatticeDetail_Finished" xml:space="preserve"><value>Завершено {0} JST</value></data>
+  <data name="LatticeDetail_Time" xml:space="preserve"><value>{0} JST</value></data>
+  <data name="LatticeDetail_ShowAll" xml:space="preserve"><value>Показать всё</value></data>
+  <data name="LatticeDetail_Fold" xml:space="preserve"><value>Свернуть</value></data>
+  <data name="LatticeDetail_Now" xml:space="preserve"><value>Сейчас</value></data>
   <data name="LatticeChart_Title_1" xml:space="preserve"><value>Задача без названия</value></data>
   <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Без исполнителя</value></data>
   <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>Данные появятся автоматически, когда будут готовы.</value></data>
@@ -1147,4 +1166,13 @@
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>Должности</value></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>Правила по должностям и заявки на смену</value></data>
   <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>Список MCP и добавление личных</value></data>
+  <data name="CloneChat_All" xml:space="preserve"><value>Все</value></data>
+  <data name="CloneChat_Main" xml:space="preserve"><value>Оригинал</value></data>
+  <data name="CloneChat_Tab" xml:space="preserve"><value>Клон {0}</value></data>
+  <data name="CloneChat_TabUnnumbered" xml:space="preserve"><value>Клон</value></data>
+  <data name="CloneChat_Name" xml:space="preserve"><value>{0} (клон {1})</value></data>
+  <data name="CloneChat_NameUnnumbered" xml:space="preserve"><value>{0} (клон)</value></data>
+  <data name="CloneChat_SendTo" xml:space="preserve"><value>Кому: {0}</value></data>
+  <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Старые данные</value></data>
+  <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Удаление и перенос старых данных</value></data>
 </root>

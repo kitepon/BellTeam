@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using BellTeam.App;
 using BellTeam.Core;
 using Xunit;
 
@@ -36,11 +35,59 @@ public sealed class MessageWindowTests
     }
 
     [Fact]
+    public void KeepsItsTopRowWhileNotFollowingAndTrimsWhenFollowingAgain()
+    {
+        var source = new ObservableCollection<MessageItem>(Enumerable.Range(0, 30).Select(Row));
+        var window = new MessageWindow(source);
+        window.SetFollowing(false);
+        var top = window[0];
+        foreach (var index in Enumerable.Range(30, 8)) source.Add(Row(index));
+        Assert.Same(top, window[0]); Assert.Equal(Ids(source.Skip(source.IndexOf(top))), Ids(window));
+        var drawn = window.Count; window.Grow(); Assert.Equal(drawn + MessageWindow.Step, window.Count);
+        window.SetFollowing(true);
+        foreach (var index in Enumerable.Range(38, 8)) source.Add(Row(index));
+        Assert.Equal(Ids(source.TakeLast(drawn + MessageWindow.Step)), Ids(window));
+        while (source.Count > 0) source.RemoveAt(0);
+        foreach (var index in Enumerable.Range(100, 30)) source.Add(Row(index));
+        Assert.Equal(Ids(source.TakeLast(MessageWindow.Step)), Ids(window));
+    }
+
+    [Fact]
+    public void AFarRowIsDrawnWithItsNeighboursAndGrowsBothWaysToTheNewest()
+    {
+        var source = new ObservableCollection<MessageItem>(Enumerable.Range(0, 1000).Select(Row));
+        var window = new MessageWindow(source);
+        window.Include(source[100]);
+        Assert.Equal(Ids(source.Skip(95).Take(16)), Ids(window)); Assert.True(window.HasHidden); Assert.True(window.HasNewer);
+        window.Include(source[105]); Assert.Equal(16, window.Count);
+        source.Add(Row(1000)); source.Insert(0, Row(2000));
+        Assert.Equal("m95", window[0].Message.Id); Assert.Equal("m110", window[^1].Message.Id);
+        window.Grow(); Assert.Equal("m90", window[0].Message.Id); Assert.Equal("m110", window[^1].Message.Id);
+        window.GrowNewer(); Assert.Equal("m115", window[^1].Message.Id);
+        while (window.HasNewer) window.GrowNewer();
+        Assert.Equal("m90", window[0].Message.Id); Assert.Same(source[^1], window[^1]);
+    }
+
+    [Fact]
+    public void ARangeEndsOnShowNewestOnANearRowOnEmptyAndAtTheFirstRowStillPagesOlder()
+    {
+        var source = new ObservableCollection<MessageItem>(Enumerable.Range(0, 1000).Select(Row));
+        var window = new MessageWindow(source);
+        window.Include(source[0]); Assert.False(window.HasHidden); Assert.True(window.HasNewer);
+        window.ShowNewest(); Assert.False(window.HasNewer); Assert.Equal(Ids(source.TakeLast(MessageWindow.Step)), Ids(window));
+        window.Include(source[100]); window.Include(source[980]);
+        Assert.False(window.HasNewer); Assert.Equal(Ids(source.Skip(975)), Ids(window));
+        window.Include(source[100]);
+        while (source.Count > 0) source.RemoveAt(source.Count - 1);
+        Assert.Empty(window); Assert.False(window.HasNewer);
+    }
+
+    [Fact]
     public void IncludeDrawsAHiddenRow()
     {
         var source = new ObservableCollection<MessageItem>(Enumerable.Range(0, 100).Select(Row));
         var window = new MessageWindow(source);
-        window.Include(source[10]);
-        Assert.Contains(source[10], window); Assert.Equal(Ids(source.Skip(10)), Ids(window));
+        window.Include(source[70]);
+        Assert.Contains(source[70], window); Assert.Equal(Ids(source.Skip(70)), Ids(window));
     }
 }

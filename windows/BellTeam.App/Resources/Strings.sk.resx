@@ -270,8 +270,7 @@ Nepodarilo sa ani dokončiť vypínanie oznámení. {0}</value></data>
   <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Odoslať údaje</value></data>
   <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>URL oficiálnej stránky sa nedá overiť. Obnovte stav.</value></data>
   <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>Cieľ operácie sa nedá overiť. Obnovte stav.</value></data>
-  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Overovací kód</value></data>
-  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Odosiela sa…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Overuje sa…</value></data>
   <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Odoslať kód</value></data>
   <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Otvoriť oficiálny web</value></data>
   <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Oficiálny web sa nepodarilo otvoriť. {0}</value></data>
@@ -356,6 +355,8 @@ Nepodarilo sa ani dokončiť vypínanie oznámení. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Rozhodnutie</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Otvoriť rozhodnutie</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Podrobnosti a poznámky boli odstránené</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Podrobnosti a poznámky boli presunuté do úložiska</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Strom</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>História {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Nástroj</value></data>
@@ -542,16 +543,13 @@ Nepodarilo sa ani dokončiť vypínanie oznámení. {0}</value></data>
   <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Odpovedať</value></data>
   <data name="MessageCard_replyButton_2" xml:space="preserve"><value>Odpovedať na túto správu</value></data>
   <data name="OnboardingView_Accept_1" xml:space="preserve"><value>Stav overenia sa nepodarilo načítať.</value></data>
-  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Overené. Potvrďte a začnite konverzáciu so sprievodcom.</value></data>
   <data name="OnboardingView_Description_2" xml:space="preserve"><value>Skontrolujte kroky potrebné na overenie.</value></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>Overenie zlyhalo. Skontrolujte uvedený dôvod.</value></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>Čaká sa na dokončenie oficiálneho overenia.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>Začať s BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Vyberte AI a overte ju na oficiálnej stránke. Nastavenie potom dokončíte so sprievodcom v chate.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Vyberte si prvú AI a prihláste sa na oficiálnej stránke. Ďalšie AI môžete kedykoľvek pridať v nastaveniach.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Oficiálne overenie</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Overiť a začať</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Obnoviť stav</value></data>
-  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Zmeniť AI</value></data>
   <data name="OnboardingView_Render_7" xml:space="preserve"><value>Zmeniť server</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Obrazovka overenia sa aktualizovala. Pred ďalším krokom skontrolujte stav.</value></data>
   <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Dokončite oficiálne overenie a znova skontrolujte stav.</value></data>
@@ -848,8 +846,8 @@ Chcem to nastaviť</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Prehliadač sa nepodarilo otvoriť. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Pribalený súbor {0} sa nenašiel.</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>V product.json chýba {0}.</value></data>
-  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Nastavenie pomocou AI</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>URL z GitHub a zadanie odovzdáte AI, ktorá vie ovládať PC.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Nastavenie cez AI (odporúčané)</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Odovzdajte pokyny AI, ktorá vie ovládať PC (Claude Code, Codex, Cursor a pod.). Nechajte ju spustiť server a zobrazenú URL zadajte na predošlej obrazovke.</value></data>
   <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>Kopírovať URL a zadanie</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Otvoriť GitHub v prehliadači</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Otvoriť návod a súbory pre PC</value></data>
@@ -857,9 +855,9 @@ Chcem to nastaviť</value></data>
   <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>Pokračovať</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Spustite BellTeam na svojom PC alebo serveri a pripojte sa z tejto aplikácie.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Prvé nastavenie</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Od prípravy Docker po pripojenie aplikácie</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Nastavenie cez AI alebo v 3 krokoch na PC</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Server už mám</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Na tom istom zariadení zadajte http://localhost:18891, na inom zariadení v rovnakej sieti zadajte URL servera BellTeam. Na externé pripojenie použite HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Zadajte URL zobrazenú pri spustení (na tom istom PC http://localhost:18891, na mobile či inom PC napr. http://192.168.x.x:18891). Na externé pripojenie použite HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL servera BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Pripojenie k BellTeam zlyhalo</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Overte, či server beží a či je toto zariadenie v rovnakej sieti. Potom to skúste znova.</value></data>
@@ -1125,7 +1123,7 @@ Chcem to nastaviť</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Plán „{0}“ sa odstráni. Doterajšie výsledky zostanú zachované. Odstránenie plánu je nevratné.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Podmienky používania</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Prevádzkovateľ: kitepon.dev　Kontakt: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Pokračovať bez predplatného (zadarmo: čet so sprievodcom pri úvodnom nastavení, prezeranie, export)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Bezplatne pripojiť server a začať nastavenie</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Podmienky používania</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Zásady ochrany súkromia</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Podpora</value></data>
@@ -1195,4 +1193,83 @@ Chcem to nastaviť</value></data>
   <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>Toto MCP nemožno upraviť.</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Toto MCP sa nenašlo (už bolo odstránené).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Zadané údaje sa nepodarilo prijať: {0}</value></data>
+  <data name="AuthGuide_LeadPasteCode" xml:space="preserve"><value>Prihláste sa na oficiálnej stránke a prilepte zobrazený overovací kód.</value></data>
+  <data name="AuthGuide_LeadDeviceCode" xml:space="preserve"><value>Skopírujte potvrdzovací kód nižšie, otvorte oficiálnu stránku a zadaním kódu sa prihláste.</value></data>
+  <data name="AuthGuide_LeadOpenUrl" xml:space="preserve"><value>Otvorte oficiálnu stránku a dokončite prihlásenie. Obrazovka sa potom automaticky prepne.</value></data>
+  <data name="AuthGuide_LeadSelect" xml:space="preserve"><value>Vyberte spôsob prihlásenia na oficiálnej stránke.</value></data>
+  <data name="AuthGuide_Step1Open" xml:space="preserve"><value>1. Otvorte oficiálnu stránku a prihláste sa</value></data>
+  <data name="AuthGuide_Step1Caption" xml:space="preserve"><value>Ak sa po prihlásení zobrazí overovací kód, skopírujte ho.</value></data>
+  <data name="AuthGuide_CopyUrl" xml:space="preserve"><value>Kopírovať URL</value></data>
+  <data name="AuthGuide_Step1Code" xml:space="preserve"><value>1. Skopírujte potvrdzovací kód</value></data>
+  <data name="AuthGuide_Step2Code" xml:space="preserve"><value>2. Otvorte oficiálnu stránku a zadajte kód</value></data>
+  <data name="AuthGuide_WaitingDevice" xml:space="preserve"><value>Čaká sa na dokončenie prihlásenia…</value></data>
+  <data name="AuthGuide_Step2Paste" xml:space="preserve"><value>2. Prilepte zobrazený overovací kód</value></data>
+  <data name="AuthGuide_CodePrompt" xml:space="preserve"><value>Prilepte overovací kód</value></data>
+  <data name="AuthGuide_Paste" xml:space="preserve"><value>Prilepiť</value></data>
+  <data name="AuthGuide_WaitingBrowser" xml:space="preserve"><value>Čaká sa na prihlásenie v prehliadači… (Obrazovka sa potom automaticky prepne.)</value></data>
+  <data name="AuthGuide_TerminalDisclosure" xml:space="preserve"><value>Zobraziť terminál a ovládanie klávesmi (pri problémoch)</value></data>
+  <data name="AuthGuide_TerminalStarting" xml:space="preserve"><value>Spúšťa sa CLI…</value></data>
+  <data name="Onboarding_PhaseTitle" xml:space="preserve"><value>Oficiálne prihlásenie do {0}</value></data>
+  <data name="Onboarding_SwitchAi" xml:space="preserve"><value>Vybrať inú AI</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>Prihlásenie dokončené</value></data>
+  <data name="Onboarding_DoneBody" xml:space="preserve"><value>Začnite rozhovor so sprievodcom a vytvorte si prvý tím AI.</value></data>
+  <data name="Onboarding_StartGuide" xml:space="preserve"><value>Začať rozhovor so sprievodcom</value></data>
+  <data name="Onboarding_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max alebo Anthropic API)</value></data>
+  <data name="Onboarding_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro alebo OpenAI API)</value></data>
+  <data name="Onboarding_CueGrok" xml:space="preserve"><value>xAI Grok CLI (účet xAI alebo API)</value></data>
+  <data name="Onboarding_CueCursor" xml:space="preserve"><value>Cursor CLI (účet Cursor)</value></data>
+  <data name="Onboarding_CueAntigravity" xml:space="preserve"><value>Google Antigravity (odporúčame účet Google len pre AI)</value></data>
+  <data name="Onboarding_AntigravityTitle" xml:space="preserve"><value>Skontrolujte účet Google pre Antigravity</value></data>
+  <data name="Onboarding_AntigravityBody" xml:space="preserve"><value>Odporúčame prihlásiť sa samostatným účtom Google určeným výhradne pre Antigravity, oddeleným od vášho bežného účtu. Chcete pokračovať?</value></data>
+  <data name="Onboarding_PreparingInstall" xml:space="preserve"><value>Pripravuje sa oficiálny nástroj… (Prvýkrát to trvá asi 20 až 30 sekúnd.)</value></data>
+  <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Pripravuje sa oficiálna prihlasovacia obrazovka…</value></data>
+  <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>Server BellTeam beží na počítači Mac alebo PC so systémom Windows či Linux. Samotný mobil nestačí. Ak už server beží, zadajte URL na predošlej obrazovke.</value></data>
+  <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Návod na inštaláciu servera, úvodné nastavenie so sprievodcom, prezeranie a export sú bezplatné.</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Odstrániť (predvolené)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Doba uchovávania</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>História konverzácií</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Pracovné priečinky</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Záznamy o činnosti AI</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Stiahnuté knižnice a výstupy</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Dokončené úlohy</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} dní</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Bez obmedzenia</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Údaje staršie ako určená doba sa odstránia. Tento krok je nevratný.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Údaje staršie ako nastavené obdobie skopírujeme do cieľového úložiska a po overení ich z tohto servera odstránime. Stiahnuté knižnice a vygenerované súbory odstránime bez kopírovania. Každý, kto má prístup k cieľovému úložisku, môže čítať jeho obsah. Kópia v ňom môže byť jedinou zálohou. Skopírujeme tam aj záznamy auditu overovania totožnosti (volajúci, názov položky, priečinok a cesta API, bez tajných hodnôt).</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Staršia história konverzácií sa už nebude zobrazovať.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Nepoužívané pracovné priečinky sa presunú do cieľového úložiska. Bot ich v prípade potreby vráti.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Po uplynutí lehoty sa z dokončených úloh odstránia podrobnosti a poznámky. Názvy a dátumy zostanú zachované. Kópie v histórii Git plánu zostanú zachované.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nič sme neodstránili. Dôvod: {0}. Záznamy auditu overovania totožnosti sa však po 90 dňoch odstránia.</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Uložiť</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>Nastavenia NAS</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Názov zdieľania</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Priečinok</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Používateľské meno</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Heslo</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Pripojiť a overiť</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Pripravené</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Nastavenia Google Drive</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Prihlásiť sa</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Na prihlasovacej obrazovke zadajte tento kód: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Otvoriť prihlasovaciu obrazovku</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Posledné spustenie: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Odstránené: {0} · Presunuté: {1} · Zlyhania: {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Nastavenia uchovávania údajov nie sú na tomto serveri dostupné.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Načítava sa…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Nastavenia sa nepodarilo načítať: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Cieľové úložisko nie je nastavené</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>K cieľovému úložisku sa nedá pripojiť</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Prihlásenie do cieľového úložiska zlyhalo</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Zdieľaný priečinok sa nenašiel</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>Cieľové úložisko sa líši od pôvodne nastaveného</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Čaká sa na dokončenie prihlásenia</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Prihlásenie bolo zamietnuté</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Čas na prihlásenie vypršal</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>V cieľovom úložisku nie je voľné miesto</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Do cieľového úložiska sa nedá zapisovať</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>Kópia sa nezhoduje s originálom</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Nastavenia doby uchovávania sa nedajú načítať</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>V cieľovom úložisku nastala chyba</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Kým nevyberiete a neuložíte spôsob, nič sa neodstráni.</value></data>
 </root>

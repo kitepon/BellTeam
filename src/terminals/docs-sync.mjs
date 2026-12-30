@@ -240,9 +240,27 @@ export const exportLocal = async (fs, path, crypto, dir) => exportDir(fs, path, 
 export const importLocal = async (fs, path, crypto, dir, bundle) => importBundle(fs, path, crypto, dir, bundle, LIMITS)
 export const prepareCodexHomeLocal = async (fs, path, os, dir) => prepareCodexHome(fs, path, os, dir)
 
-// The terminal's program: argv = <export|import|mirror|write|hooks|codex-home|harness-hooks> <dir>; the bundle comes in on stdin (import/mirror/write/hooks/harness-hooks) or out on stdout (export/codex-home), one JSON line, exit 0.
+// The folder pass as one command: refuses a root inside a Git work tree (nothing made), else makes whatever is missing of the Bot folder layout and
+// proves each folder writable by creating a file (access() ignores NTFS ACLs and macOS TCC). Any failure answers an error and the caller runs the serial pass.
+function ensureLayout(fs, path, crypto, botDir) {
+  const bots = path.dirname(botDir), root = path.dirname(bots)
+  for (let at = root; ; at = path.dirname(at)) {
+    try { fs.lstatSync(path.join(at, '.git')); return { git: true } } catch (error) { if (error.code !== 'ENOENT') throw error } // unreadable is not absent
+    if (path.dirname(at) === at) break
+  }
+  const dirs = [root, bots, path.join(root, 'shared'), botDir, ...['docs', 'work', 'environment', 'assets', 'assets/character-sheet'].map(name => path.join(botDir, ...name.split('/')))]
+  for (const dir of dirs) {
+    fs.mkdirSync(dir, { recursive: true }) // throws on a file or a broken link in the way
+    const probe = path.join(dir, `.bellteam-tmp-${crypto.randomBytes(6).toString('hex')}`)
+    fs.writeFileSync(probe, '', { flag: 'wx' })
+    fs.rmSync(probe)
+  }
+  return { dirs: dirs.length }
+}
+
+// The terminal's program: argv = <layout|export|import|mirror|write|hooks|codex-home|harness-hooks> <dir>; the bundle comes in on stdin (import/mirror/write/hooks/harness-hooks) or out on stdout (export/codex-home), one JSON line, exit 0.
 // A failure is {"error":CODE} on stdout with exit 0, so ssh's own failure (255) stays distinguishable.
-const REMOTE_FNS = { export: ['exportDir', exportDir], import: ['importBundle', importBundle], mirror: ['importBundle', importBundle], write: ['writeFileAtomic', writeFileAtomic], hooks: ['mergeHooksFile', mergeHooksFile], 'codex-home': ['prepareCodexHome', prepareCodexHome], 'harness-hooks': ['writeHarnessHooksFile', writeHarnessHooksFile] }
+const REMOTE_FNS = { export: ['exportDir', exportDir], import: ['importBundle', importBundle], mirror: ['importBundle', importBundle], write: ['writeFileAtomic', writeFileAtomic], hooks: ['mergeHooksFile', mergeHooksFile], 'codex-home': ['prepareCodexHome', prepareCodexHome], 'harness-hooks': ['writeHarnessHooksFile', writeHarnessHooksFile], layout: ['ensureLayout', ensureLayout] }
 export const remoteScript = mode => {
   const [fnName, fn] = REMOTE_FNS[mode]
   // only the function this mode runs: the Windows cmd line is short. 'mirror' is import that may replace a differing file, so it also carries writeFileAtomic.
@@ -253,6 +271,7 @@ export const remoteScript = mode => {
     + `const fail=e=>{process.stdout.write(JSON.stringify({error:e&&/^DOCS_/.test(e.code)?e.code:'DOCS_IO_FAILED'})+'\\n')};`
     + `const dir=process.argv[2],out=r=>process.stdout.write(JSON.stringify({ok:r})+'\\n');`
     + (mode === 'export' ? `try{out(exportDir(fs,path,crypto,dir,L))}catch(e){fail(e)}`
+      : mode === 'layout' ? `try{out(ensureLayout(fs,path,crypto,dir))}catch(e){fail(e)}`
       : mode === 'codex-home' ? `try{out(prepareCodexHome(fs,path,os,dir))}catch(e){fail(e)}`
       : mode === 'harness-hooks' ? `const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>new Promise(r=>r(writeHarnessHooksFile(fs,path,crypto,os,cp,dir,Buffer.concat(c),L))).then(out,fail))`
         : `const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{try{const b=Buffer.concat(c);out(${mode === 'write' ? 'writeFileAtomic(fs,path,crypto,dir,b,L)' : mode === 'hooks' ? 'mergeHooksFile(fs,path,crypto,dir,b,L)' : 'importBundle(fs,path,crypto,dir,JSON.parse(b.toString()),L)'})}catch(e){fail(e)}})`)

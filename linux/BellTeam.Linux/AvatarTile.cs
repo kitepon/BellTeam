@@ -18,15 +18,18 @@ public sealed class AvatarTile : Border
     private readonly Image image = new() { Stretch = Stretch.UniformToFill };
     private readonly Shapes.Path roomSymbol = new() { Data = RoomSymbol, Fill = Brushes.White, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
     private readonly TextBlock label = new() { FontWeight = FontWeight.Bold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+    // Clips to the inner edge of the frame; the outer clip alone lets the picture paint over the stroke at the corners.
+    private readonly Border face = new() { ClipToBounds = true };
     public AvatarTile()
     {
         ClipToBounds = true;
-        Child = new Grid { Children = { label, roomSymbol, image } };
+        face.Child = new Grid { Children = { label, roomSymbol, image } };
+        Child = face;
     }
     public double CornerFactor { get; init; } = .31;
     protected override Size ArrangeOverride(Size finalSize)
     {
-        CornerRadius = new CornerRadius(finalSize.Width * CornerFactor); label.FontSize = finalSize.Width * .42; roomSymbol.Width = finalSize.Width * .62; roomSymbol.Height = finalSize.Height * .62;
+        CornerRadius = new CornerRadius(finalSize.Width * CornerFactor); face.CornerRadius = new CornerRadius(Math.Max(0, finalSize.Width * CornerFactor - BorderThickness.Left)); label.FontSize = finalSize.Width * .42; roomSymbol.Width = finalSize.Width * .62; roomSymbol.Height = finalSize.Height * .62;
         return base.ArrangeOverride(finalSize);
     }
     private async Task LoadAsync()
@@ -34,7 +37,7 @@ public sealed class AvatarTile : Border
         image.Source = null; ToolTip.SetTip(this, null);
         var entry = Entry; var workspace = Workspace;
         label.Text = entry?.Target.IsRoom == true ? "" : entry?.Initial ?? ""; roomSymbol.IsVisible = entry?.Target.IsRoom == true;
-        var accent = BellColors.Accent(entry?.Bot?.Color);
+        var accent = BellColors.Accent(entry?.Bot?.Id, entry?.Bot?.Color);
         Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative), GradientStops = [new GradientStop(Color.FromArgb(190, accent.R, accent.G, accent.B), 0), new GradientStop(accent, 1)] };
         if (entry?.AvatarUrl is not { } url || workspace is null)
         {

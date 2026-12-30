@@ -67,6 +67,33 @@ const poolRunner = (spawnProcess, extra = {}) => createBackgroundSummaryRunner({
   models: { forHarness: async () => ({ models: [{ id: 'chosen', efforts: ['high'] }, { id: 'other', efforts: ['high'] }, { id: 'third', efforts: ['high'] }] }) },
   captureRuntime: async () => releaseRuntime, ...extra })
 
+test('Claude summary runs with the login of the slot in use; only the slot name is in argv, and another slot is another worker', async () => {
+  const fake = fakeSpawn(text => `確認 ${text}`), { spawned } = fake
+  let slot = '2nd'
+  const run = poolRunner(fake.spawnProcess, { claudeSlot: async () => slot })
+  const selection = { harness: 'claude', model: 'chosen', reasoningEffort: 'high' }
+  await run(selection, 'one'); slot = '1st'; await run(selection, 'two')
+  assert.equal(spawned.length, 2)
+  for (const [index, name] of ['2nd', '1st'].entries()) {
+    const at = spawned[index].args.findIndex(value => value.endsWith('/run-summary-claude.mjs'))
+    assert.deepEqual(spawned[index].args.slice(at + 1, at + 3), [name, '/rt/claude/bin/claude'])
+    assert.ok(!spawned[index].args.some(value => value.includes('sk-ant-')))
+  }
+  await run.close()
+})
+
+test('the summary launcher puts the slot token in the CLI environment only', async t => {
+  const { execFile } = await import('node:child_process'), { promisify } = await import('node:util')
+  const { mkdtemp, mkdir, rm, writeFile } = await import('node:fs/promises'), { tmpdir } = await import('node:os'), { join } = await import('node:path')
+  const home = await mkdtemp(join(tmpdir(), 'summary-login-')); t.after(() => rm(home, { recursive: true, force: true }))
+  const token = 'sk-ant-oat01-' + 'x'.repeat(24), folder = join(home, '.bellteam-accounts/claude/1st')
+  const launch = () => promisify(execFile)(process.execPath, [new URL('../src/run-summary-claude.mjs', import.meta.url).pathname, '1st',
+    process.execPath, '-e', 'process.stdout.write(process.env.CLAUDE_CODE_OAUTH_TOKEN ?? "none")'], { env: { PATH: process.env.PATH, BELLTEAM_HOME: home } })
+  assert.equal((await launch()).stdout, 'none') // no token file in the 1st slot: the CLI's own login, as before
+  await mkdir(folder, { recursive: true }); await writeFile(join(folder, 'oauth-token'), token + '\n')
+  assert.equal((await launch()).stdout, token)
+})
+
 test('one actual run across bots; new queued input replaces only its earlier input', async t => {
   const held = deferred(), starts = []; let live = 0, maximum = 0
   const f = fixture(t, { run: async (_s, prompt) => {
@@ -153,7 +180,7 @@ test('unconfigured/invalid input and unsupported harness never start a process o
   assert.equal(f.calls.length, 0); assert.equal(f.view('bot-a').summaryStatus, 'missing')
   let processes = 0
   const run = createBackgroundSummaryRunner({ project: '/unused', models: { forHarness: async () => ({ models: [{ id: 'chosen', efforts: ['high'] }] }) }, runner: async () => { processes++ } })
-  await assert.rejects(run({ ...first.selection, harness: 'grok' }, '{}'), { code: 'BACKGROUND_SUMMARY_HARNESS_UNSUPPORTED' })
+  await assert.rejects(run({ ...first.selection, harness: 'antigravity' }, '{}'), { code: 'BACKGROUND_SUMMARY_HARNESS_UNSUPPORTED' })
   await assert.rejects(run({ ...first.selection, model: 'missing' }, '{}'), { code: 'BACKGROUND_SUMMARY_MODEL_INVALID' })
   assert.equal(processes, 0)
 })
@@ -433,4 +460,55 @@ test('transport: the request summary is handed to each registered delivery once 
   requests[0].options.ready(); await new Promise(resolve => setImmediate(resolve))
   assert.deepEqual(calls, [], 'no summary, no callback')
   for (const value of [a, b, c]) transport.activity.release(value)
+})
+test('grok and cursor run tool-free, one process per run; a tool, a tool list or a refused model publishes nothing', async () => {
+  const init = { type: 'system', subtype: 'init', tools: [], mcp_servers: [], skills: [] }
+  const result = { type: 'result', subtype: 'success', is_error: false, result: '修正を実装中' }
+  let captured, response
+  const run = createBackgroundSummaryRunner({ project: '/unused', models: { forHarness: async () => ({ models: [{ id: 'm', efforts: ['low'] }] }) },
+    runner: async (...args) => { captured = args; return response }, captureRuntime: async () => assert.fail('no runtime component') })
+  const answer = (events, extra = {}) => ({ stdout: events.map(event => JSON.stringify(event)).join('\n') + '\n', stderr: '', code: 0, signal: null, ...extra })
+  const pick = harness => ({ harness, model: 'm', reasoningEffort: 'low' })
+  for (const [harness, good, bad] of [
+    ['grok', [init, result], [[result], [{ ...init, tools: ['read_file'] }, result], [{ ...init, skills: ['x'] }, result], [init, { ...result, is_error: true }]]],
+    ['cursor', [result], [[{ type: 'tool_call' }, result], [result, result], []]],
+  ]) {
+    response = answer(good)
+    assert.equal(await run(pick(harness), '{"text":"限定本文"}'), '修正を実装中')
+    const [command, args, options] = captured
+    assert.equal(command, 'sh'); assert.equal(args[0], '-c'); assert.match(args[1], /trap/); assert.ok(options.input.includes('限定本文'))
+    if (harness === 'grok') { assert.equal(args[args.indexOf('--tools') + 1], 'web_search'); assert.ok(args.includes('--disable-web-search')); assert.equal(args[args.indexOf('--reasoning-effort') + 1], 'low') }
+    else { assert.equal(args[args.indexOf('--mode') + 1], 'ask'); assert.equal(args[args.indexOf('--model') + 1], 'm-low'); assert.match(args[1], /failClosed/); assert.equal(args[3], '/unused/cursor-home') }
+    for (const events of bad) { response = answer(events); await assert.rejects(run(pick(harness), '{}'), { code: 'BACKGROUND_SUMMARY_RESULT_INVALID' }) }
+    response = answer([], { code: 1, stderr: 'ActionRequiredError: Model unavailable on Plus' })
+    await assert.rejects(run(pick(harness), '{}'), { code: 'BACKGROUND_SUMMARY_MODEL_UNAVAILABLE' })
+    response = answer([{ type: 'error', message: 'ActionRequiredError: Model unavailable' }], { code: 1 })
+    await assert.rejects(run(pick(harness), '{}'), { code: 'BACKGROUND_SUMMARY_MODEL_UNAVAILABLE' })
+    response = answer([], { code: 1 })
+    await assert.rejects(run(pick(harness), '{}'), { code: 'SEAT_PROCESS_FAILED' })
+    const phrase = 'ActionRequiredError: Model unavailable'
+    response = answer([{ type: 'user', message: phrase }], { code: 1, stderr: 'network error' })
+    await assert.rejects(run(pick(harness), phrase), { code: 'SEAT_PROCESS_FAILED' })
+  }
+  await run.close()
+})
+
+test('a refused model is probed for cursor only and remembered for the current revision until a success or a new one', async () => {
+  let outcome = 'refused', runs = 0
+  const summary = new TeamBackgroundSummary({ configuration: async () => null, readInput: async () => null, run: async () => {
+    runs++
+    if (outcome === 'ok') return '実装中'
+    throw Object.assign(new Error(outcome), { code: outcome === 'refused' ? 'BACKGROUND_SUMMARY_MODEL_UNAVAILABLE' : 'SEAT_PROCESS_FAILED' })
+  } })
+  const selection = { harness: 'cursor', model: 'm', reasoningEffort: '' }
+  assert.equal(await summary.refused({ ...selection, harness: 'grok' }), false); assert.equal(runs, 0)
+  assert.equal(await summary.refused(selection), true); assert.equal(summary.refusedRevision(), null, 'a probe is not a real run')
+  const revision = '00000000-0000-4000-8000-000000000001', options = { signal: new AbortController().signal }
+  summary.configure({ revision, selection })
+  await assert.rejects(summary.summarize(selection, '{}', options, 160)); assert.equal(summary.refusedRevision(), revision)
+  outcome = 'ok'; await summary.summarize(selection, '{}', options, 160); assert.equal(summary.refusedRevision(), null)
+  outcome = 'refused'; await assert.rejects(summary.summarize(selection, '{}', options, 160))
+  summary.configure({ revision: revision.replace(/1$/, '2'), selection }); assert.equal(summary.refusedRevision(), null)
+  outcome = 'failed'; assert.equal(await summary.refused(selection), false)
+  await summary.close()
 })

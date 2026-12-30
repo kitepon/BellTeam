@@ -95,7 +95,7 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
 
     public async Task InitializeAsync(SettingsPage page = SettingsPage.Profile)
     {
-        var loads = new List<Task> { ReloadHomeAsync() };
+        var loads = new List<Task> { ReloadHomeAsync(), ProbeRetentionAsync() };
         // The profile page reads the owner itself and updates the list row from that.
         if (page != SettingsPage.Profile) loads.Add(LoadOwnerAsync());
         initializing = true;
@@ -122,7 +122,7 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
             {
                 SettingsPage.Profile => ProfilePageAsync(token), SettingsPage.Rules => RulesPageAsync(token), SettingsPage.RatchetRules => RatchetRulesPageAsync(token), SettingsPage.JobTitles => JobTitlesPageAsync(token),
                 SettingsPage.Ai => AiPageAsync(token), SettingsPage.Summary => SummaryPageAsync(token), SettingsPage.Terminals => TerminalsPageAsync(token),
-                SettingsPage.Integrations or SettingsPage.Features => IntegrationsPageAsync(token), SettingsPage.Mcp => McpPageAsync(token), SettingsPage.Advanced => AdvancedPageAsync(token),
+                SettingsPage.Integrations or SettingsPage.Features => IntegrationsPageAsync(token), SettingsPage.Mcp => McpPageAsync(token), SettingsPage.Retention => RetentionPageAsync(token), SettingsPage.Advanced => AdvancedPageAsync(token),
                 SettingsPage.Fallback => FallbackPageAsync(token), SettingsPage.Memory => MemoryPageAsync(token), SettingsPage.Exclusions => ExclusionsPageAsync(token), SettingsPage.Notifications => NotificationsPageAsync(token), SettingsPage.Connection => ConnectionPageAsync(token), SettingsPage.Display => DisplayPageAsync(token),
                 SettingsPage.Billing => BillingPage(), SettingsPage.Update => UpdatePageAsync(), SettingsPage.About => AboutPage(), _ => StopPageAsync(token)
             });
@@ -165,7 +165,9 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
                 Grid.SetColumn(labels, 1); grid.Children.Add(labels);
                 var badge = new ContentControl { VerticalAlignment = VerticalAlignment.Center, Focusable = false }; Grid.SetColumn(badge, 2); grid.Children.Add(badge);
                 rowStates[page] = (detail, badge);
-                list.Children.Add(CategoryRow(page, rowTitle, grid, new Thickness(0, first && section.Heading is null ? 14 : 0, 0, 0))); first = false;
+                var categoryRow = CategoryRow(page, rowTitle, grid, new Thickness(0, first && section.Heading is null ? 14 : 0, 0, 0)); first = false;
+                if (page == SettingsPage.Retention) categoryRow.IsVisible = retentionOffered;
+                list.Children.Add(categoryRow);
             }
             sectionIndex++;
         }

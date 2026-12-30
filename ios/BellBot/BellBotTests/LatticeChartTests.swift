@@ -44,6 +44,58 @@ final class LatticeChartTests: XCTestCase {
         return try JSONDecoder().decode(LatticeChartSnapshot.self, from: Data(json.utf8))
     }
 
+    func testAccentTextReadsAt45OnLightAndDarkSurfaces() {
+        for name in ["violet", "rose", "indigo", "sky", "mint", "amber"] {
+            for style in [UIUserInterfaceStyle.light, .dark] {
+                let traits = UITraitCollection(userInterfaceStyle: style)
+                let text = UIColor(LatticePalette.readable(BellTheme.accent(name))).resolvedColor(with: traits)
+                let surface = UIColor(LatticePalette.surface).resolvedColor(with: traits)
+                XCTAssertGreaterThanOrEqual(LatticePalette.contrast(text, surface), 4.5, "\(name) \(style.rawValue)")
+            }
+        }
+    }
+
+    /// Status words on their own 12% raw tint over the darkest light paper; raw amber and live read at about 2:1.
+    func testStatusWordsReadAt45OnTheirPill() {
+        let traits = UITraitCollection(userInterfaceStyle: .light)
+        func rgb(_ color: Color) -> (CGFloat, CGFloat, CGFloat) {
+            var (r, g, b, a) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
+            UIColor(color).resolvedColor(with: traits).getRed(&r, green: &g, blue: &b, alpha: &a)
+            return (r, g, b)
+        }
+        for (name, raw, words) in [("red", LatticePalette.red, LatticePalette.redText), ("amber", LatticePalette.amber, LatticePalette.amberText),
+                                   ("live", LatticePalette.live, LatticePalette.liveText)] {
+            let (c, p) = (rgb(raw), rgb(LatticePalette.lane))
+            let pill = UIColor(red: p.0 + (c.0 - p.0) * 0.12, green: p.1 + (c.1 - p.1) * 0.12, blue: p.2 + (c.2 - p.2) * 0.12, alpha: 1)
+            let ratio = LatticePalette.contrast(UIColor(words).resolvedColor(with: traits), pill)
+            print("contrast \(name) \(ratio)")
+            XCTAssertGreaterThanOrEqual(ratio, 4.5, name)
+        }
+    }
+
+    func testStoredHistoryCardSaysWhereTheDetailsWent() throws {
+        func note(_ stored: String) throws -> String? {
+            try JSONDecoder().decode(LatticeCard.self, from: Data(#"{"id":"p/t","title":"t","state":"done"\#(stored)}"#.utf8)).storedNote
+        }
+        XCTAssertEqual(try note(#","stored":"elsewhere""#), "詳細とメモは保管先へ移しました")
+        XCTAssertEqual(try note(#","stored":"deleted""#), "詳細とメモは削除しました")
+        XCTAssertNil(try note(""))
+    }
+
+    /// Conversation sender names sit on an 18% tint of the raw accent; green and yellow avatars read at 1.7:1 before.
+    func testAccentNameReadsAt45OnItsOwnBubble() {
+        let traits = UITraitCollection(userInterfaceStyle: .light)
+        let paper = UIColor(BellTheme.violetLight).resolvedColor(with: traits)
+        for accent in [Color.green, .yellow, .orange, .white, BellTheme.accent("mint")] {
+            let text = UIColor(LatticePalette.readable(accent, over: BellTheme.violetLight, fill: 0.18)).resolvedColor(with: traits)
+            var (r, g, b, a, r2, g2, b2, a2) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
+            UIColor(accent).resolvedColor(with: traits).getRed(&r, green: &g, blue: &b, alpha: &a)
+            paper.getRed(&r2, green: &g2, blue: &b2, alpha: &a2)
+            let bubble = UIColor(red: r2 + (r - r2) * 0.18, green: g2 + (g - g2) * 0.18, blue: b2 + (b - b2) * 0.18, alpha: 1)
+            XCTAssertGreaterThanOrEqual(LatticePalette.contrast(text, bubble), 4.5, "\(accent)")
+        }
+    }
+
     func testCountsAndUnknownStateIsPending() throws {
         let chart = try snapshot()
         let counts = LatticeCounts(chart)
@@ -192,12 +244,22 @@ final class LatticeChartTests: XCTestCase {
         XCTAssertEqual(LatticeLayout(snapshot).lanes.map(\.id), ["owner"], "メンバーと同じく自分のレーン")
     }
 
+    /// screen-spec "いま block": open predecessors come first; 次の一手 only when nothing else holds the card.
+    func testDetailSaysWhatHoldsTheCard() throws {
+        let held = try XCTUnwrap(LatticeDetail(try snapshot(), cardId: "p1/t08", now: now))
+        XCTAssertFalse(held.openPrevious.isEmpty)
+        XCTAssertNil(held.nextStep)
+        let working = try XCTUnwrap(LatticeDetail(try snapshot(), cardId: "p1/t04", now: now))
+        XCTAssertTrue(working.openPrevious.isEmpty)
+        XCTAssertEqual(working.nextStep, working.stateText)
+    }
+
     func testDetailLinksAndPlainMemo() throws {
         let detail = try XCTUnwrap(LatticeDetail(try snapshot(), cardId: "p1/t08", now: now))
         XCTAssertEqual(detail.previous.map(\.id), ["p1/t04", "p1/t06", "p1/t07"])
         XCTAssertEqual(detail.next.map(\.id), ["p1/t09"])
         XCTAssertEqual(detail.stateText, "未着手: 担当 フローラ")
-        XCTAssertEqual(detail.startedText, "まだ着手されていません")
+        XCTAssertNil(detail.startedText)
         XCTAssertEqual(detail.card.designMemo, "**太字**のまま")
         let started = try XCTUnwrap(LatticeDetail(try snapshot(), cardId: "p1/t04", now: now))
         XCTAssertEqual(started.next.map(\.id), ["p1/t08"], "取り下げた後続（t03）は次の工程に出さない")

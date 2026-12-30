@@ -44,7 +44,9 @@ function target(fields, request) {
   // A host name (a Compose service) is taken only for a bearer item; callHttp then connects only to an address it has verified as private.
   const plainOk = base.protocol === 'http:' && fields.http_allow_plain === '1' && (privateAddress(base.hostname) || (fields.http_auth === 'bearer' && isName(base.hostname)))
   if ((base.protocol !== 'https:' && !plainOk) || base.username || base.password || base.search || base.hash) throw refuse('The key item has no usable base URL.')
-  const methods = (fields.http_methods ?? 'GET').toUpperCase().split(/[\s,]+/u).filter(Boolean)
+  const listed = (fields.http_methods ?? 'GET').toUpperCase().split(/[\s,]+/u).filter(Boolean)
+  const methods = request.readOnly ? listed.filter(m => m === 'GET') : listed // readOnly: the caller holds only the "http <name> GET" grant
+  if (request.readOnly && request.body !== undefined) throw refuse('This method is not allowed for this key.')
   if (!METHODS.includes(request.method) || !methods.includes(request.method)) throw refuse('This method is not allowed for this key.')
   // An encoded slash, backslash, NUL or dot could be read as a separator by the server but not by the URL check below: a path that hides a separator is refused outright.
   if (!/^\/[^\s#\\]*$/u.test(request.path) || /%(?:2f|5c|00|2e|3f|23)/iu.test(request.path.split('?')[0])) throw refuse('The path is not usable.')
@@ -55,6 +57,14 @@ function target(fields, request) {
   if (exact || relative) url.search = request.path.includes('?') ? request.path.slice(request.path.indexOf('?')) : ''
   const prefix = base.pathname.replace(/\/$/u, '')
   if (url.origin !== base.origin || (url.pathname + '/').slice(0, prefix.length + 1) !== prefix + '/') throw refuse('The path leaves the key\'s API.')
+  // Some APIs (Graph) let a query override the method: an override must be a method this request may use. A "method" parameter with another value is an ordinary parameter.
+  for (const [key, value] of url.searchParams) if (/^_?method$/iu.test(key) && /^(?:get|head|post|put|patch|delete|options|trace|connect)$/iu.test(value) && !methods.includes(value.toUpperCase())) throw refuse('This method is not allowed for this key.')
+  // The module rotates the token itself; a caller on that path would be handed a NEW token, which the output scrubbing does not know.
+  if (fields.http_rotate_path !== undefined) {
+    const plain = path => path.toLowerCase().replace(/\/+/gu, '/').replace(/\/$/u, '')
+    let asked; try { asked = decodeURIComponent(url.pathname) } catch { throw refuse('The path is not usable.') }
+    if (plain(asked).endsWith(plain(fields.http_rotate_path))) throw refuse('The path is not usable.')
+  }
   // Per-method path limits: "GET:/messages/,POST:/" = a method listed here may only be used under its paths (relative to the base path). A method not listed is limited only by http_methods.
   const limits = (fields.http_method_paths ?? '').split(',').map(x => x.trim()).filter(Boolean).map(x => { const i = x.indexOf(':'); return [x.slice(0, i).toUpperCase(), x.slice(i + 1)] })
   if (limits.some(([m, p]) => !METHODS.includes(m) || !p.startsWith('/'))) throw refuse('The key item has a path limit that cannot be read.') // fail closed: a typo must not leave the method unlimited
@@ -160,10 +170,17 @@ function jwt(fields, headers) {
 
 // OAuth2 password grant kept in the module: the item names the token path and the form fields (username, password). The token stays in memory only and is renewed on 401.
 const tokens = new Map()
+// Calls that find no usable session at the same moment share one login (the OAuth refresh below does the same with "refreshing").
+const loggingIn = new Map()
+export const oneLogin = (key, login) => loggingIn.get(key) ?? loggingIn.set(key, login().finally(() => loggingIn.delete(key))).get(key)
 async function bearerFor(fields, fetchImpl, fresh) {
   const key = createHash('sha256').update(JSON.stringify([fields.http_base, fields.http_token_path, fields.http_token_fields])).digest('hex')
   const kept = tokens.get(key)
   if (!fresh && kept && kept.until > Date.now()) return { token: kept.token, secrets: kept.secrets, drop: () => tokens.delete(key) }
+  return oneLogin(key, () => passwordLogin(fields, fetchImpl, key))
+}
+
+async function passwordLogin(fields, fetchImpl, key) {
   const pairs = new URLSearchParams(fields.http_token_fields ?? '')
   const tokenPath = fields.http_token_path ?? ''
   if (!/^\/[^\s#?\\]*$/u.test(tokenPath) || ![...pairs.keys()].length) throw refuse('The key item has no credential.')
@@ -284,6 +301,10 @@ async function qtsSession(fields, item, fetchImpl, fresh) {
   if (!fields.http_qts_user || !fields.http_secret) throw refuse('The key item has no credential.')
   const key = qtsKey(item, fields), kept = qtsSessions.get(key), secrets = [fields.http_secret, Buffer.from(fields.http_secret).toString('base64')]
   if (!fresh && kept && kept.until > Date.now()) return { sid: kept.sid, secrets: [...secrets, kept.sid], drop: () => qtsSessions.delete(key) }
+  return oneLogin(key, () => qtsLogin(fields, fetchImpl, key, secrets))
+}
+
+async function qtsLogin(fields, fetchImpl, key, secrets) {
   const base = new URL(fields.http_base)
   const form = new URLSearchParams({ user: fields.http_qts_user, pwd: Buffer.from(fields.http_secret).toString('base64'), remme: '0' })
   let text
@@ -337,12 +358,16 @@ const scrubText = (text, secret) => secret.length < 6 ? text : [secret, Buffer.f
 const scrubAll = (text, secrets) => secrets.reduce((out, s) => scrubText(out, s), text)
 const scrub = (buffer, secrets) => Buffer.from(scrubAll(buffer.toString('latin1'), secrets), 'latin1')
 
+// Stream mode: the header wait ends before the listener stops waiting for the answer line (relay.py BODY_SECONDS = 45).
+const HTTP_STREAM_HEADER_MS = 40000
+
 export async function callHttp(fields, request, fetchImpl = fetch, rotation = null, proxyDeps = {}, streamMode = null, idleMs = HTTP_IDLE_MS) {
   const directFetch = fetchImpl // token requests go direct even when the request itself goes through a proxy
   if (fields.http_rotate_path !== undefined) {
     if (!rotation || !/^\/[^\s#?\\]*$/u.test(fields.http_rotate_path)) throw refuse('The key item cannot be refreshed here.')
     let basePath; try { basePath = new URL(fields.http_base).pathname } catch { throw refuse('The key item has no usable base URL.') }
-    target({ ...fields, http_methods: 'GET' }, { method: 'GET', path: basePath }) // the same https / private-plain rule as the request itself, BEFORE the token is sent anywhere
+    target({ ...fields, http_methods: 'GET', http_rotate_path: undefined }, { method: 'GET', path: basePath }) // the same https / private-plain rule as the request itself, BEFORE the token is sent anywhere
+    target(fields, request) // a request that will be refused must not trigger a token refresh
     fields = { ...fields, http_secret: await rotated(fields, rotation.item, rotation.state, fetchImpl, rotation.audit) }
   }
   const url = target(fields, request)
@@ -358,7 +383,7 @@ export async function callHttp(fields, request, fetchImpl = fetch, rotation = nu
   }
   if (fields.http_pin_sha256) { if (fields.http_proxy_host || fields.http_proxy_discover) throw refuse('A pinned origin cannot go through a proxy.'); if (!/^[0-9A-Fa-f:]{64,95}$/u.test(fields.http_pin_sha256)) throw refuse('The key item has no usable pin.'); fetchImpl = pinnedFetch(fields.http_pin_sha256, proxyDeps.pinTls) }
   const headers = {}
-  const allowed = (fields.http_allow_headers ?? '').split(',').map(h => h.trim().toLowerCase()).filter(h => /^[a-z0-9-]{1,64}$/u.test(h) && h !== 'authorization' && h !== 'host' && h !== 'content-length') // item-listed extra caller headers
+  const allowed = (request.readOnly ? '' : fields.http_allow_headers ?? '').split(',').map(h => h.trim().toLowerCase()).filter(h => /^[a-z0-9-]{1,64}$/u.test(h) && h !== 'authorization' && h !== 'host' && h !== 'content-length') // item-listed extra caller headers
   for (const [name, value] of Object.entries(request.headers ?? {})) if ((SAFE_REQUEST_HEADER.test(name.toLowerCase()) || allowed.includes(name.toLowerCase())) && typeof value === 'string') headers[name.toLowerCase()] = value
   let body = request.body === undefined ? undefined : Buffer.from(request.body, 'base64')
   let secrets = [], oauth = null, qts = null
@@ -411,8 +436,8 @@ export async function callHttp(fields, request, fetchImpl = fetch, rotation = nu
   const timedOut = () => Object.assign(new Error('The request timed out.'), { code: 'HTTP_FAILED' })
   // No total deadline: timeoutSec (default 30 s) bounds only the wait for the response headers; the body is bounded by silence (idleMs), see the protocol file.
   const send = async () => {
-    const control = new AbortController(), timer = streamMode ? null : setTimeout(() => control.abort(), (request.timeoutSec ?? 30) * 1000)
-    try { return await fetchImpl(url, { method: request.method, headers, ...(body ? { body } : {}), redirect: 'manual', signal: streamMode?.signal ?? control.signal }) }
+    const control = new AbortController(), timer = setTimeout(() => control.abort(), streamMode ? streamMode.headerMs ?? HTTP_STREAM_HEADER_MS : (request.timeoutSec ?? 30) * 1000) // a stream too: its headers must come while the Body's place for this call is worth holding
+    try { return await fetchImpl(url, { method: request.method, headers, ...(body ? { body } : {}), redirect: 'manual', signal: streamMode ? AbortSignal.any([streamMode.signal, control.signal]) : control.signal }) }
     catch (error) { throw Object.assign(new Error(control.signal.aborted || error?.name === 'TimeoutError' ? 'The request timed out.' : 'The request failed.'), { code: 'HTTP_FAILED' }) }
     finally { clearTimeout(timer) }
   }

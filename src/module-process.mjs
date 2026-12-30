@@ -25,9 +25,11 @@ const within = async (value, milliseconds, code) => {
 export function createModuleProcess({ component, root, createChannel, prepareRelease, validateReady,
   initializeParams = ({ generation, mode }) => ({ generation, mode }),
   exportHandoff = async () => undefined, admission, canContinue = () => false,
-  onGeneration = () => {}, onState = () => {}, beforeExchange = async () => {}, onModuleChildExit, onModuleRestartLimit, probeCandidate, investigationsFile = null,
-  startPaused = false, restoreAfterRestart = async () => {}, exchangeMutex = null, spawnProcess = spawn, requestWaitMs = REQUEST_ADMISSION_WAIT_MS }) {
-  if (!['conversation', 'usage', 'diagnostics', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation'].includes(component) || typeof root !== 'string'
+  onGeneration = () => {}, onState = () => {}, beforeExchange = null, onModuleChildExit, onModuleRestartLimit, probeCandidate, investigationsFile = null,
+  startPaused = false, restoreAfterRestart = async () => {}, exchangeMutex = null, spawnProcess = spawn, requestWaitMs = REQUEST_ADMISSION_WAIT_MS,
+  // Optional (lattice): which calls only read. They keep the old child while writes drain and are sent again if it is retired under them.
+  readOnly = null, abandonOnClose = null, killGroup = pid => process.kill(-pid, 'SIGKILL') }) {
+  if (!['conversation', 'usage', 'diagnostics', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones'].includes(component) || typeof root !== 'string'
     || typeof createChannel !== 'function' || typeof prepareRelease !== 'function' || typeof validateReady !== 'function'
     || component !== 'diagnostics' && investigationsFile !== null
     || startPaused && component !== 'usage'
@@ -39,6 +41,7 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
   let initialized = false, closed = false, available = false, phase = 'unavailable', exchanging = false
   let operation = null, closing = null, update = null, reservation = null, startingReservation = false
   let proofHeld = false
+  let readWindow = null // the exchanging child that still answers reads
   let recoveryAttempt = 0, childSequence = 0
   const recoveryEvidence = new Set()
   const recovery = createModuleChildRestart(async () => {
@@ -104,9 +107,9 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
     try { onState(snapshot()) } catch {}
   }
   const activeInfo = new Map()
-  const track = (promise, label = 'internal') => {
+  const track = (promise, label = 'internal', read = false, abandon = false) => {
     const completion = promise.completion ?? promise
-    active.add(completion); activeInfo.set(completion, { label, at: performance.now() })
+    active.add(completion); activeInfo.set(completion, { label, read, abandon, at: performance.now() })
     const done = () => { active.delete(completion); activeInfo.delete(completion) }
     completion.then(done, done)
     return promise
@@ -114,6 +117,19 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
   // Names (never params) of the calls still running, for the drain-failure line.
   const activeCalls = () => [...activeInfo.values()].map(item => ({ call: item.label, ageMs: Math.round(performance.now() - item.at) }))
   const waitActive = async () => { while (active.size) await Promise.allSettled([...active]) }
+  const running = read => [...activeInfo].filter(([, info]) => info.read === read).map(([completion]) => completion)
+  // At close, a call nobody waits on (abandonOnClose) is not waited for either (body-shutdown.md C); an exchange waits for it like any write.
+  const waitWrites = async forClose => {
+    const writes = () => [...activeInfo].filter(([, info]) => !info.read && !(forClose && info.abandon)).map(([completion]) => completion)
+    for (let left; (left = writes()).length;) await Promise.allSettled(left)
+  }
+  const abandoned = () => [...activeInfo.values()].some(info => info.abandon)
+  // Ends the child with whatever still runs under it: its process group, so the CLI processes it started end too.
+  const retireGroup = async target => {
+    target.intentional = true; target.parentSignal = 'SIGKILL'
+    if (target.child.pid) killGroup(target.child.pid); else target.child.kill('SIGKILL')
+    await target.end
+  }
   const prepare = async (versionId, expectedRelease) => {
     if (versionId === null) return
     if (!versionValid(versionId)) throw fail('VERSION_INVALID', 400)
@@ -162,6 +178,8 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
     recovery.restarting()
     const child = spawnProcess(`/usr/local/libexec/bellteam-${component}-start`, [versionId ?? 'builtin'], {
       env, serialization: 'advanced', stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
+      // Its own process group, so the reads it runs end with it.
+      ...((readOnly || abandonOnClose) && { detached: true }),
     })
     // Pipes are drained; only masked complete stderr lines are kept (module-process.md ML01-ML05).
     child.stdout?.resume(); child.stderr?.resume()
@@ -220,7 +238,7 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
       markStage('channel')
       target.channel = createChannel(child, { generation: nextGeneration })
       // work-graph, lattice and approval-box-extension effects run only inside their root calls, which waitActive already drains.
-      if (!['diagnostics', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation'].includes(component) && typeof target.channel.drainIncoming !== 'function') throw fail('CHANNEL_INVALID')
+      if (!['diagnostics', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones'].includes(component) && typeof target.channel.drainIncoming !== 'function') throw fail('CHANNEL_INVALID')
       markStage('initialize')
       const params = await initializeParams({ generation: nextGeneration, mode, handoff })
       const initializing = target.channel.control('initialize', params, 45000)
@@ -257,11 +275,16 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
   const drainAdmission = (ticket, forClose) => forClose && component === 'conversation' && admission?.drainForClose
     ? admission.drainForClose(ticket) : admission?.drain(ticket)
   // resumable: the caller resumes this same child afterwards (install proof), so conversation must keep the full quiesce; a sealed writer rejects resume.
-  const drain = async (target, ticket, markStage = () => {}, forClose = false, resumable = false) => {
+  const drain = async (target, ticket, markStage = () => {}, forClose = false, resumable = false, readsStay = false) => {
     const started = Date.now()
     markStage('parent_drain')
-    const [, admissionResult] = await within(Promise.all(component === 'conversation' ? [] : [waitActive(), drainAdmission(ticket, forClose)]), 60000, `${prefix}_DRAIN_TIMEOUT`)
+    const [, admissionResult] = await within(Promise.all(component === 'conversation' ? [] : [readsStay ? waitWrites(forClose) : waitActive(), drainAdmission(ticket, forClose)]), 60000, `${prefix}_DRAIN_TIMEOUT`)
     if (admissionResult?.status === 'busy') throw fail('DRAIN_TIMEOUT')
+    if (readsStay) {
+      readWindow = null; markStage('reads_sealed')
+      // A quiesce would wait for these reads; the child is retired under them instead.
+      if (running(true).length || forClose && abandoned()) return
+    }
     const remaining = Math.max(1, 60000 - (Date.now() - started))
     markStage('child_quiesce')
     // Conversation: only the live writer is sealed; a native delivery closes when its Bot execution ends and gates nothing (Owner 2026-11-07).
@@ -325,7 +348,8 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
       if (admissionDeadline !== undefined && performance.now() >= admissionDeadline) throw fail('NOT_ACCEPTING')
       const target = instance
       if (component !== 'conversation' && proofHeld) throw fail('PROOF_UNAVAILABLE')
-      if (!target || target.ended || component !== 'conversation' && kind === 'request' && !available && !canContinue(method, options, target.generation)) {
+      const read = Boolean(readOnly?.(method, params))
+      if (!target || target.ended || component !== 'conversation' && kind === 'request' && !available && !(read && readWindow === target) && !canContinue(method, options, target.generation)) {
         if (kind === 'request' && !closed) {
           const now = performance.now()
           const deadline = admissionDeadline ?? now + requestWaitMs
@@ -333,7 +357,10 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
         }
         throw fail('NOT_ACCEPTING')
       }
-      return track(target.channel[kind](method, params, options), `${kind}:${method}`)
+      const call = track(target.channel[kind](method, params, options), `${kind}:${method}`, read, Boolean(abandonOnClose?.(method, params)))
+      if (!read) return call
+      // A read writes nothing, so one cut off by an exchange is sent again rather than failed.
+      return call.catch(error => { if (!target.replaced || closed) throw error; return invoke(kind, method, params, options) })
     } catch (error) { return Promise.reject(error) }
   }
   const replace = (requested, { expectedRelease } = {}) => {
@@ -358,12 +385,13 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
       if (closed) throw fail('CLOSED')
       const old = instance, oldVersion = currentVersionId, oldPrevious = previousVersionId
       // Calls that live as long as a session (auth-mediation provider-open) end here, while requests are still accepted, so the drain never waits on them.
-      try { await beforeExchange() } catch {}
+      try { await beforeExchange?.() } catch {}
       const ticket = closeAdmission('module_replace')
       exchanging = true; state('quiescing')
       let handoff
+      if (readOnly) readWindow = old
       try {
-        await drain(old, ticket, markStage)
+        await drain(old, ticket, markStage, false, false, Boolean(readOnly))
         markStage('export_handoff')
         const exporting = track(exportHandoff(old.channel))
         handoff = (await within(Promise.all([exporting, exporting.completion]), 60000, `${prefix}_DRAIN_TIMEOUT`))[0]
@@ -373,7 +401,7 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
         // The old module cannot veto its replacement (Owner 2026-11-08): it is stopped below like a crashed child and
         // the candidate restores from durable state, exactly as after an unexpected exit.
         handoff = undefined
-      }
+      } finally { readWindow = null }
       markStage('recheck_release')
       try { await prepare(versionId, expected) } catch (error) {
         exchanging = false
@@ -391,7 +419,11 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
       }
       if (closed) throw fail('CLOSED')
       markStage('retire')
-      if (old && !old.ended) await finishExit(old)
+      if (old && !old.ended) {
+        old.replaced = true
+        if (running(true).length && !running(false).length) await retireGroup(old)
+        else await finishExit(old)
+      }
       if (closed) throw fail('CLOSED')
       state('starting')
       markStage('spawn')
@@ -460,15 +492,26 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
   }
   const close = () => {
     if (closing) return closing
-    closed = true; recovery.close(); available = false; reservation?.cancel()
+    closed = true; recovery.close(); reservation?.cancel()
+    // beforeExchange sends requests of its own (provider-close), so the child still accepts them until it returns.
+    if (!beforeExchange) available = false
     closing = (async () => {
       const retainCloseFailure = component === 'conversation' && typeof admission?.drainForClose === 'function'
       try {
         await operation?.catch(() => {})
+        if (beforeExchange) {
+          if (instance && available) try { await beforeExchange() } catch {}
+          available = false
+        }
         const target = instance
         if (target) {
           const ticket = closeAdmission('module_close')
-          try { await drain(target, ticket, () => {}, true); await finishExit(target) }
+          const readsStay = Boolean(readOnly || abandonOnClose)
+          try {
+            await drain(target, ticket, () => {}, true, false, readsStay)
+            if (readsStay && (running(true).length || abandoned())) await retireGroup(target)
+            else await finishExit(target)
+          }
           catch (error) {
             if (target.child.connected) target.child.disconnect()
             await target.end

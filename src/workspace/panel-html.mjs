@@ -33,6 +33,7 @@ button:hover { border-color: var(--accent); }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 button.danger { color: var(--red); border-color: var(--danger-border); }
 input, select, textarea { background: var(--inset); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 .spacer { flex: 1; }
 .roots { display: flex; gap: 4px; align-items: center; overflow-x: auto; padding: 4px 8px; border-bottom: 1px solid var(--border); }
@@ -55,25 +56,27 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .st-M { color: var(--yellow); } .st-A, .st-\? { color: var(--green); } .st-D { color: var(--red); }
 .cnt-add { color: var(--green); font-weight: 600; } .cnt-del { color: var(--red); font-weight: 600; }
 .tree-row:hover { background: var(--panel-alt); }
-.tree-row.active { background: var(--accent-bg); color: var(--accent); }
+.tree-row.active { background: var(--accent-bg); color: var(--bd-violet); }
 .workspace-body { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.topbar { position: relative; display: flex; align-items: center; gap: 4px; height: 52px; padding: 4px 8px; background: var(--bg); border-bottom: 1px solid var(--border); }
-.topbar > button { flex-shrink: 0; min-width: 44px; height: 44px; padding: 0 8px; }
+.topbar { position: relative; display: flex; align-items: center; gap: 4px; height: 44px; padding: 2px 6px; background: var(--bg); border-bottom: 1px solid var(--border); }
+.topbar > button { flex-shrink: 0; min-width: 36px; height: 40px; padding: 0 6px; }
+#hostCloseBtn { flex-shrink: 0; min-width: 36px; height: 40px; display: inline-flex; align-items: center; justify-content: center; color: inherit; text-decoration: none; font-size: 20px; -webkit-touch-callout: none; }
+.rail-right #hostCloseBtn { order: -1; width: 44px; }
 .tab-strip { flex: 1; display: flex; gap: 4px; overflow-x: auto; min-width: 0; scrollbar-width: none; }
 .tab-strip::-webkit-scrollbar { display: none; }
-.tab-chip { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 6px 0 10px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; font-size: 12px; color: var(--muted); white-space: nowrap; flex-shrink: 0; max-width: 180px; }
+.tab-chip { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 6px 0 10px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; font-size: 12px; color: var(--muted); white-space: nowrap; flex-shrink: 0; max-width: 180px; }
 .tab-chip span.t { overflow: hidden; text-overflow: ellipsis; }
 .tab-chip:hover { background: var(--panel-alt); }
 .tab-chip.active { background: var(--panel); border-color: var(--border); color: var(--text); font-weight: 600; }
 .tab-chip .x { padding: 0 4px; border-radius: 4px; }
-.tab-chip .x:hover { background: var(--accent-bg); color: var(--accent); }
-.popover { position: absolute; right: 8px; top: 50px; z-index: 40; display: none; flex-direction: column; min-width: 190px; padding: 4px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px var(--shadow); }
+.tab-chip .x:hover { background: var(--accent-bg); color: var(--bd-violet); }
+.popover { position: absolute; right: 8px; top: 42px; z-index: 40; display: none; flex-direction: column; min-width: 190px; padding: 4px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px var(--shadow); }
 .popover.open { display: flex; }
 .popover button { text-align: left; border: none; background: transparent; padding: 8px 10px; border-radius: 6px; }
 .popover button:hover { background: var(--accent-bg); }
 .pill { display: inline-flex; background: var(--panel-alt); border: 1px solid var(--border); border-radius: 999px; padding: 2px; }
 .pill button { border: none; background: transparent; border-radius: 999px; padding: 2px 10px; color: var(--muted); }
-.pill button.active { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+.pill button.active { background: var(--accent-bg); color: var(--bd-violet); font-weight: 600; }
 .more { position: relative; }
 .more summary { cursor: pointer; list-style: none; padding: 2px 8px; border: 1px solid var(--border); border-radius: 6px; }
 .more > div { position: absolute; right: 0; top: 28px; z-index: 40; display: flex; flex-direction: column; gap: 4px; padding: 6px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px var(--shadow); }
@@ -82,8 +85,10 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .rail-right .topbar { grid-column: 2; grid-row: 1 / span 2; flex-direction: column; width: 52px; height: auto; padding: 6px 4px; border-bottom: none; border-left: 1px solid var(--border); }
 .rail-right .topbar > button { width: 44px; }
 @media (pointer: coarse) { .browser-bar button, .editor-toolbar button, .more summary { min-width: 44px; min-height: 44px; } }
+/* iOS zooms the page when a focused field's text is under 16px, pushing the edge buttons off screen. */
+@media (pointer: coarse) { input, select { font-size: 16px; } }
 #homeBtn { display: inline-flex; align-items: center; justify-content: center; }
-#homeBtn.active { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); }
+#homeBtn.active { background: var(--accent-bg); color: var(--bd-violet); border-color: var(--accent); }
 .rail-right .tab-strip { flex-direction: column; overflow-x: hidden; overflow-y: auto; width: 100%; align-items: center; }
 .rail-right .tab-chip { position: relative; flex-direction: column; justify-content: center; gap: 0; width: 44px; height: 44px; max-width: none; padding: 2px; border-radius: 10px; }
 .rail-right .tab-chip .ic { display: block; font-size: 16px; line-height: 1; }
@@ -147,10 +152,17 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .data-table th, .data-table td { padding: 5px 12px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); max-width: 360px; overflow: hidden; text-overflow: ellipsis; }
 .data-table tbody tr:nth-child(even) td { background: var(--panel-alt); }
 .md-preview { flex: 1; overflow: auto; padding: 20px 28px; line-height: 1.65; max-width: 960px; }
-.browser-bar { display: flex; gap: 4px; padding: 4px 6px; background: var(--panel); border-bottom: 1px solid var(--border); align-items: center; flex-wrap: nowrap; }
-.browser-bar > button { flex-shrink: 0; padding: 4px 8px; }
-.browser-bar select { flex: 0 1 96px; min-width: 0; }
-.browser-bar input { flex: 1; min-width: 0; font-family: var(--font-mono); }
+.browser-bar { display: flex; gap: 4px; height: 44px; padding: 0 4px; background: var(--panel); border-bottom: 1px solid var(--border); align-items: center; flex-wrap: nowrap; flex-shrink: 0; }
+/* after the coarse-pointer 44px rule: this bar gives width to the address field instead */
+.browser-bar > button, .browser-bar .more > summary { flex-shrink: 0; min-width: 36px; min-height: 40px; padding: 0 4px; }
+.browser-bar .more > summary { display: flex; align-items: center; justify-content: center; }
+.browser-bar .more > div { top: 100%; }
+.url-field { flex: 1; min-width: 0; display: flex; align-items: center; height: 40px; background: var(--inset); border: 1px solid var(--border); border-radius: 8px; }
+.url-field input { flex: 1; min-width: 0; font-family: var(--font-mono); border: none; background: transparent; }
+.url-field button { flex-shrink: 0; min-width: 32px; height: 44px; min-height: 44px; padding: 0; border: none; background: transparent; }
+#handoffDoneBtn { margin: 4px 6px; flex-shrink: 0; }
+#textBarBtn { position: absolute; right: 8px; bottom: 8px; z-index: 3; min-width: 44px; min-height: 44px; box-shadow: 0 4px 12px var(--shadow); }
+.browser-tabs:empty { display: none !important; }
 #pane-browser .instruct-bar { flex-wrap: nowrap; padding: 4px 6px; }
 #pane-browser .instruct-bar input { min-width: 0; }
 #pane-browser .instruct-bar button { flex-shrink: 0; }
@@ -175,6 +187,9 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .browser-stage.rtc-on .rtc-video { display: block; }
 .browser-stage.rtc-on #browserCanvas { display: none; }
 .browser-canvas { max-width: 100%; max-height: 100%; border: 0; cursor: crosshair; touch-action: none; }
+/* Key sink: unseen until an IME composes into it, then the unconfirmed text shows and the candidate window sits by it. */
+#browserKeys { position: absolute; left: 8px; bottom: 8px; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; resize: none; overflow: hidden; font-size: 16px; }
+#browserKeys.composing { width: min(420px, 90%); height: 2.2em; padding: 4px 8px; border: 1px solid var(--accent); border-radius: 8px; background: var(--panel); color: var(--text); opacity: 1; z-index: 3; }
 .modal-backdrop { position: fixed; inset: 0; background: var(--scrim); display: none; align-items: flex-start; justify-content: center; padding-top: 8vh; z-index: 50; }
 .modal-backdrop.open { display: flex; }
 .modal { width: min(640px, 94vw); background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; box-shadow: 0 16px 48px var(--shadow); }
@@ -187,7 +202,7 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .app.is-empty .sidebar:not(.hidden) ~ .workspace-body { display: none; }
 @media (max-width: 900px) { .hint-wide { display: none; } }
 @media (max-width: 520px) {
-  .topbar { gap: 4px; padding: 4px 6px; }
+  .topbar { gap: 4px; padding: 2px 6px; }
   .mode-tabs button { padding: 4px 7px; }
 }
 @media (max-width: 820px) {
@@ -199,7 +214,7 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 
 const escHtml = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;')
 
-export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', initialLine = 0, initialRoomId = '', rail = '', tab = '', acceptLanguage = '' } = {}) {
+export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', initialLine = 0, initialRoomId = '', rail = '', tab = '', hostClose = false, acceptLanguage = '' } = {}) {
   const locale = resolveLocale(acceptLanguage)
   const catalog = catalogFor(locale)
   const t = (key, params) => escHtml(format(catalog[key] ?? key, params))
@@ -226,7 +241,8 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
         <button data-add="pick">${t('add.pick')}</button>
         <button data-add="browser">${t('add.browser')}</button>
         <button data-add="diff">${t('add.diff')}</button>
-      </div>
+      </div>${hostClose ? `
+      <a id="hostCloseBtn" href="/api/workspace/panel/close" title="${t('search.close')}" aria-label="${t('search.close')}">×</a>` : ''}
     </header>
 
     <div class="main">
@@ -316,22 +332,25 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
 
         <div class="pane" id="pane-browser">
           <div class="browser-bar">
-            <select id="browserSessionSelect" title="${t('browser.sessionTitle')}"></select>
-            <div class="pill" id="renderPill" title="${t('browser.renderMode')}"><button data-rm="dom">DOM</button><button data-rm="video" id="rmVideoBtn">${t('browser.video')}</button></div>
             <button id="navBackBtn" title="${t('browser.back')}" aria-label="${t('browser.back')}">←</button>
             <button id="navForwardBtn" title="${t('browser.forward')}" aria-label="${t('browser.forward')}">→</button>
-            <button id="navReloadBtn" title="${t('browser.reload')}" aria-label="${t('browser.reload')}">↻</button>
-            <input id="browserUrlInput" type="url" inputmode="url" placeholder="https://..." aria-label="${t('browser.urlLabel')}" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" />
-            <button id="browserGoBtn" title="${t('browser.go')}" aria-label="${t('browser.go')}">⏎</button>
-            <button id="handoffDoneBtn" class="primary" title="${t('browser.handoffTitle')}" style="display:none">${t('browser.handoffDone')}</button>
+            <div class="url-field">
+              <input id="browserUrlInput" type="url" inputmode="url" placeholder="https://..." aria-label="${t('browser.urlLabel')}" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" />
+              <button id="navReloadBtn" title="${t('browser.reload')}" aria-label="${t('browser.reload')}">↻</button>
+              <button id="browserGoBtn" title="${t('browser.go')}" aria-label="${t('browser.go')}">⏎</button>
+            </div>
             <details class="more"><summary aria-label="${t('browser.open')} / ${t('profile.label')}">…</summary><div>
+              <div class="pill" id="renderPill" title="${t('browser.renderMode')}"><button data-rm="dom">DOM</button><button data-rm="video" id="rmVideoBtn">${t('browser.video')}</button></div>
+              <select id="browserSessionSelect" title="${t('browser.sessionTitle')}"></select>
               <label class="menu-row">${t('profile.label')}<select class="profile-select" title="${t('profile.selectTitle')}"></select></label>
               <span class="profile-note"></span>
               <button id="openOwnerBrowserBtn" data-open="url" title="${t('browser.openWithProfileTitle')}">${t('browser.open')}</button>
               <button data-open="google" title="${t('browser.googleTitle')}">${t('browser.googleLogin')}</button>
+              <button id="textBarToggle" disabled>${t('browser.sendText')}</button>
               <button id="closeBrowserSessionBtn" class="danger" disabled>${t('browser.closeSession')}</button>
             </div></details>
           </div>
+          <button id="handoffDoneBtn" class="primary" title="${t('browser.handoffTitle')}" style="display:none">${t('browser.handoffDone')}</button>
           <div class="browser-tabs" id="browserSessionStrip" style="display:none;"></div>
           <div class="browser-tabs" id="browserTabStrip"></div>
           <div class="browser-stage">
@@ -339,6 +358,8 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
             <iframe id="domFrameB" class="dom-frame" sandbox="allow-same-origin" referrerpolicy="no-referrer" title="DOM mirror"></iframe>
             <canvas id="browserCanvas" class="browser-canvas" width="1280" height="800" tabindex="0"></canvas>
             <video id="rtcVideo" class="browser-canvas rtc-video" autoplay playsinline muted tabindex="0"></video>
+            <textarea id="browserKeys" rows="1" tabindex="-1" aria-label="${t('browser.insertLabel')}" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" writingsuggestions="false"></textarea>
+            <button id="textBarBtn" style="display:none">${t('browser.sendText')}</button>
             <div id="browserConnStatus" class="browser-conn" role="status" aria-live="polite" style="display:none"></div>
             <div id="browserEmptyHint" class="browser-empty">
               <div class="be-title">${t('browser.emptyTitle')}</div>
@@ -348,11 +369,12 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
               <div class="be-sub">${t('browser.emptySub')}</div>
             </div>
           </div>
-          <div class="instruct-bar">
+          <div class="instruct-bar" id="textBar" style="display:none">
             <span class="hint-wide" style="font-size:11px;color:var(--muted);">${t('browser.insertLabel')}</span>
             <input id="browserInsertText" placeholder="${t('browser.insertPlaceholder')}" aria-label="${t('browser.insertLabel')}" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" />
             <button id="browserSendTextBtn">${t('browser.sendText')}</button>
             <button id="browserEnterKeyBtn">Enter</button>
+            <button id="textBarClose" title="${t('search.close')}" aria-label="${t('search.close')}">×</button>
           </div>
         </div>
         <div class="change-dock" id="changeDock" style="display:none">

@@ -88,6 +88,8 @@ public sealed record LatticeCard
     /// <summary>In the progress fractions: its tree is not fully finished (a96, server rule). Null (an older child) = not archived.</summary>
     public bool? Counted { get; init; }
     public bool IsCounted => Counted ?? !Archived;
+    /// <summary>"elsewhere" | "deleted" on a history card whose details and notes data retention removed (screen-spec L31); null otherwise.</summary>
+    public string? Stored { get; init; }
     /// <summary>Open 接続 (a161, Lattice 0.104.0; missing = none, an older server): a task of another chart, a schedule or a 優先接続. Never an edge; read through LatticeChart.OpenConnections.</summary>
     public LatticeConnectionEntry[] Connections { get; init; } = [];
     /// <summary>The tasks of OTHER charts whose open 接続 points at this card (2026-11-28, Lattice K11 (b); missing = none, an older server): listed under 次の工程 in 詳細, never an edge or a count. Read through LatticeChart.Detail.</summary>
@@ -124,6 +126,8 @@ public sealed record LatticeLink(string Id, string Title, string State, LatticeP
 /// <summary>A waiter row of 詳細 (a task of another chart): tapping it opens that chart at that card.</summary>
 public sealed record LatticeWaiter(LatticeCardRef External, string Title, string Chart, LatticePerson? Producer, string State, string StateText, LatticeStateInfo Info, string Reason, string Label);
 public sealed record LatticeDetail(LatticeCard Card, LatticePerson? Producer, LatticeStateInfo Info, string StateText, IReadOnlyList<LatticeLink> Previous, IReadOnlyList<LatticeLink> Next, string StartedText, IReadOnlyList<LatticeWaiter>? Waiting = null);
+/// <summary>The いま block of 詳細 (screen-spec "いま block"): the headline of the first part that applies, and every part's rows. A finished card has only Headline and Time.</summary>
+public sealed record LatticeNow(string Headline, string Time, bool Alert, string BlockedReason, IReadOnlyList<LatticeLink> Previous, IReadOnlyList<LatticeConnectionRow> Connections, IReadOnlyList<LatticeConnectionRow> Priority);
 public sealed record LatticeBanner(string Tone, string Text, string Next, bool Dim);
 /// <summary>A tree box: Kind root / phase / card. Root and phase carry done/total and the phase tone (blocked, in-progress, done, pending).</summary>
 public sealed record LatticeTreeNode(string Key, string Kind, string Label, LatticeCard? Card, double X, double Y, double Width, double Height, int Done, int Total, string Tone);
@@ -177,7 +181,7 @@ public static class LatticeChart
         => (int)Math.Min(30000, Math.Round(Math.Min(30000, 1000 * Math.Pow(2, Math.Max(0, attempt))) * (0.8 + 0.4 * (random ?? Random.Shared.NextDouble)())));
 
     private static readonly TimeZoneInfo Jst = TimeZoneInfo.CreateCustomTimeZone("JST", TimeSpan.FromHours(9), "JST", "JST");
-    public static string FormatJst(DateTimeOffset? value) => value is { } at ? TimeZoneInfo.ConvertTime(at, Jst).ToString(CoreStrings.LatticeChart_FormatJst_1) : "";
+    public static string FormatJst(DateTimeOffset? value) => value is { } at ? TimeZoneInfo.ConvertTime(at, Jst).ToString(CoreStrings.LatticeChart_FormatJst_1, CultureInfo.CurrentUICulture) : "";
     public static string SinceText(DateTimeOffset? value, DateTimeOffset now)
     {
         var minutes = value is { } at ? Math.Max(0, (int)Math.Floor((now - at).TotalMinutes)) : 0;
@@ -329,9 +333,9 @@ public static class LatticeChart
         foreach (var card in rows)
         {
             var day = card.DoneAt is { } at ? Local(at).Date : (DateTime?)null;
-            var heading = day is not { } date ? CoreStrings.LatticeChart_History_1 : date == today ? CoreStrings.Approvals_DayHeading_1 : date == today.AddDays(-1) ? CoreStrings.Approvals_DayHeading_2 : date.ToString(CoreStrings.LatticeChart_History_4);
+            var heading = day is not { } date ? CoreStrings.LatticeChart_History_1 : date == today ? CoreStrings.Approvals_DayHeading_1 : date == today.AddDays(-1) ? CoreStrings.Approvals_DayHeading_2 : date.ToString(CoreStrings.LatticeChart_History_4, CultureInfo.CurrentUICulture);
             if (groups.Count == 0 || groups[^1].Heading != heading) groups.Add((heading, []));
-            var owner = ownerOf(card); var info = StateInfo(card.State); var time = card.DoneAt is { } done ? Local(done).ToString(CoreStrings.Pattern_TimePadded) : "";
+            var owner = ownerOf(card); var info = StateInfo(card.State); var time = card.DoneAt is { } done ? Local(done).ToString(CoreStrings.Pattern_TimePadded, CultureInfo.CurrentUICulture) : "";
             groups[^1].Rows.Add(new(card.Id, card, owner, info, time, CoreStrings.LatticeChart_History_6(Title(card), info.Badge, (time.Length > 0 ? CoreStrings.LatticeChart_History_5(heading, time) : ""), NameOf(owner))));
         }
         return new(rows.Count, groups.Select(group => new LatticeHistoryGroup(group.Heading, group.Rows)).ToList());
@@ -455,6 +459,28 @@ public static class LatticeChart
             snapshot.Edges.Where(edge => edge.From == cardId).Select(edge => Link(edge.To)).OfType<LatticeLink>().Where(link => link.State != "retired").ToList(),   // a retired card is no live successor (a185, as Web)
             card.StartedAt is { } started ? CoreStrings.LatticeChart_Detail_1(FormatJst(started)) : CoreStrings.LatticeChart_Detail_2, Waiters(snapshot, card, now));
     }
+    /// <summary>Why the card is where it is and what happens next. A decision is shown by the caller; only a pending or held one takes the headline.</summary>
+    public static LatticeNow Now(LatticeSnapshot snapshot, LatticeDetail detail, LatticeDecision? decision, DateTimeOffset now)
+    {
+        var card = detail.Card;
+        if (Finished(card.State))
+            return new(card.State == "done" ? CoreStrings.LatticeDetail_Done : CoreStrings.LatticeDetail_Retired, card.State == "done" && card.DoneAt is { } at ? CoreStrings.LatticeDetail_Time(FormatJst(at)) : "", false, "", [], [], []);
+        var blocked = card.State == "blocked";
+        var previous = detail.Previous.Where(link => !Finished(link.State)).ToList();
+        var rows = ConnectionRows(snapshot, now).Where(row => row.CardId == card.Id).ToList();
+        var connections = rows.Where(row => row.Kind is "task" or "schedule").ToList();
+        var headline = blocked ? CoreStrings.LatticeDetail_Blocked
+            : decision?.Status is "pending" or "held" ? CoreStrings.LatticeDetail_WaitDecision
+            : previous.Count > 0 ? CoreStrings.LatticeDetail_WaitPrevious
+            : connections.Count > 0 ? CoreStrings.LatticeDetail_WaitConnection
+            : card.State switch
+            {
+                "in-progress" => detail.StateText,
+                "ready" => card.Producer == OwnerId ? CoreStrings.LatticeDetail_WaitOwner(NameOf(detail.Producer)) : detail.Producer is null ? CoreStrings.LatticeDetail_ReadyUnassigned : CoreStrings.LatticeDetail_Ready,
+                _ => CoreStrings.LatticeDetail_NotStarted
+            };
+        return new(headline, "", blocked, blocked ? card.BlockedReason ?? "" : "", previous, connections, rows.Where(row => row.Kind == "priority").ToList());
+    }
     // After the same-chart successors, oldest since first; a retired waiter is no next step. The waiter's facts come from externals[] as for a 接続 (unread = 読めていません).
     private static List<LatticeWaiter> Waiters(LatticeSnapshot snapshot, LatticeCard card, DateTimeOffset now)
     {
@@ -504,6 +530,18 @@ public static class LatticeChart
                 CoreStrings.LatticeChart_ListItems_6(name, (chart.Coordinator ? CoreStrings.LatticeChart_ListItems_2 : ""), counts.Done, counts.Total, counts.Connections, (chart.Reminders == true ? CoreStrings.LatticeChart_ListItems_3 : ""), (members.Count > 0 ? CoreStrings.LatticeChart_ListItems_5(string.Join(CoreStrings.Approvals_CardRow_3, members.Select(member => member.Name))) : "")), chart.Reminders == true);
         }).ToList();
     public static string? CoordinatorBotId(LatticeChartList list) => list.Charts.FirstOrDefault(chart => chart.Coordinator && chart.CreatedBy is { Length: > 0 })?.CreatedBy;
+}
+
+/// <summary>The words of 詳細 shared by the clients.</summary>
+public static class LatticeDetailText
+{
+    public static string Now => CoreStrings.LatticeDetail_Now;
+    public static string More(int count) => CoreStrings.LatticeDetail_More(count);
+    public static string Links(int previous, int next) => CoreStrings.LatticeDetail_Links(previous, next);
+    public static string Record => CoreStrings.LatticeDetail_Record;
+    public static string Finished(string at) => CoreStrings.LatticeDetail_Finished(at);
+    public static string ShowAll => CoreStrings.LatticeDetail_ShowAll;
+    public static string Fold => CoreStrings.LatticeDetail_Fold;
 }
 
 public enum LatticeConnection { Connecting, Live, Reconnecting, NotFound, Unsupported, Login }

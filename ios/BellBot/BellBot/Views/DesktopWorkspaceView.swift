@@ -149,7 +149,7 @@ struct DesktopWorkspaceView: View {
                     if inspectorVisible && (!selection.isRoom || workspaceRequest != nil) {
                         GeometryReader { area in
                             HStack(spacing: 0) {
-                                ConversationView(target: selection, onOpenWorkspace: openWorkspace)
+                                ConversationView(target: selection, onOpenWorkspace: openWorkspace, paneBar: paneBar)
                                     .frame(width: (area.size.width - 1) / 2)
                                 Divider()
                                 DesktopInspector(target: selection, showingScreen: $inspectorScreenVisible, workspace: workspaceBinding)
@@ -159,7 +159,7 @@ struct DesktopWorkspaceView: View {
                         }
                     } else {
                         HStack(spacing: 0) {
-                            ConversationView(target: selection, onOpenWorkspace: openWorkspace)
+                            ConversationView(target: selection, onOpenWorkspace: openWorkspace, paneBar: paneBar)
                                 .frame(minWidth: 410, maxWidth: .infinity)
                             if inspectorVisible {
                                 Divider()
@@ -171,7 +171,7 @@ struct DesktopWorkspaceView: View {
                     }
                     #else
                     // No GeometryReader around this: it rebuilt the whole conversation on every width tick (build 240 watchdog hang).
-                    ConversationView(target: selection, onOpenWorkspace: openWorkspace)
+                    ConversationView(target: selection, onOpenWorkspace: openWorkspace, paneBar: paneBar)
                         .inspector(isPresented: $inspectorVisible) {
                             DesktopInspector(target: selection, showingScreen: $inspectorScreenVisible, workspace: workspaceBinding)
                                 .id(selection)
@@ -182,15 +182,8 @@ struct DesktopWorkspaceView: View {
                 } else { welcome }
             }
         }
+        .toolbar(paneBar == nil ? .automatic : .hidden, for: .navigationBar)
         .toolbar {
-            if wideWorkspace {
-                // S2 collapses the member list and the system toggle is absent from the detail bar: S2 -> S0.
-                ToolbarItem(placement: .topBarLeading) {
-                    Button { sidebarBeforeWorkspace = nil; workspaceRequest = nil; columnVisibility = .all } label: { Image(systemName: "sidebar.left") }
-                        .accessibilityLabel("メンバー一覧")
-                        .accessibilityIdentifier("conversation-sidebar")
-                }
-            }
             ToolbarItemGroup(placement: .topBarTrailing) {
                 if store.selectedTab == 0 {
                     if selection != nil {
@@ -206,6 +199,13 @@ struct DesktopWorkspaceView: View {
                 }
             }
         }
+    }
+
+    private var paneBar: PaneBar? {
+        guard horizontalSizeClass == .regular, store.selectedTab == 0, selection != nil, inspectorVisible, workspaceRequest != nil else { return nil }
+        // S2 -> S0: the member list is collapsed and the hidden bar has no system toggle.
+        let showSidebar: () -> Void = { sidebarBeforeWorkspace = nil; workspaceRequest = nil; columnVisibility = .all }
+        return PaneBar(showSidebar: wideWorkspace ? showSidebar : nil, closeWorkspace: closeWorkspace)
     }
 
     /// The user closed the workspace: forget it for this conversation too.
@@ -288,10 +288,11 @@ struct DesktopWorkspaceView: View {
                     if membersExpanded {
                         ForEach(visibleBots) { bot in
                             row(target: .bot(bot.id), name: bot.displayName, subtitle: CurrentWork.label(bot.currentWork),
-                                avatar: bot.avatar, color: BellTheme.accent(bot.color), online: bot.online,
+                                avatar: bot.avatar, color: AvatarTone.accent(for: bot), online: bot.online,
                                 working: bot.isWorking, fastMode: bot.fastMode,
-                                seatLaunch: bot.seatLaunch?.line, pinned: bot.isPinned,
-                                approvalPending: store.seatApprovalBots.contains(bot.id))
+                                seatLaunch: bot.seatLaunch?.line, limitWait: bot.limitWait?.line, pinned: bot.isPinned,
+                                approvalPending: store.seatApprovalBots.contains(bot.id),
+                                cloneTotal: CloneCount.total(bot.activeCloneCount))
                             .botPinMenu(bot)
                         }
                     }
@@ -355,14 +356,15 @@ struct DesktopWorkspaceView: View {
 
     private func row(target: ChatTarget, name: String, subtitle: String, avatar: String, color: Color,
                      online: Bool, working: Bool = false, fastMode: Bool = false, seatLaunch: String? = nil,
-                     pinned: Bool = false, approvalPending: Bool = false) -> some View {
+                     limitWait: String? = nil, pinned: Bool = false, approvalPending: Bool = false, cloneTotal: Int? = nil) -> some View {
         Button {
             store.selectedTab = 0
             store.chatPath = [target]
             compactColumn = .detail
         } label: {
             SidebarRowLabel(name: name, subtitle: subtitle, avatar: avatar, color: color, isRoom: target.isRoom,
-                            online: online, working: working, fastMode: fastMode, seatLaunch: seatLaunch, pinned: pinned, approvalPending: approvalPending,
+                            online: online, working: working, fastMode: fastMode, seatLaunch: seatLaunch, limitWait: limitWait, pinned: pinned, approvalPending: approvalPending,
+                            cloneTotal: cloneTotal,
                             selected: selection == target && store.selectedTab == 0, metrics: .current)
             .contentShape(Rectangle())
         }
@@ -417,7 +419,7 @@ private struct DesktopInspector: View {
     private var content: some View {
         Group {
             if let request = workspace {
-                WorkspacePanelView(botId: target.isRoom ? nil : target.id, roomId: target.isRoom ? target.id : nil, path: request.path, rail: panelRail, tab: request.tab, onClose: { workspace = nil })
+                WorkspacePanelView(botId: target.isRoom ? nil : target.id, roomId: target.isRoom ? target.id : nil, path: request.path, rail: panelRail, tab: request.tab, keep: true, requestID: request.id, onClose: { workspace = nil })
                     .id(request.id)
                     .accessibilityIdentifier("conversation-workspace-pane")
             } else if showingScreen, let bot {
@@ -467,7 +469,7 @@ private struct DesktopInspector: View {
                         if let member = store.bots.first(where: { $0.id == id }) {
                             Button { store.chatPath = [.bot(id)] } label: {
                                 HStack(spacing: 10) {
-                                    AvatarView(name: member.name, avatar: member.avatar, color: BellTheme.accent(member.color), size: 34)
+                                    AvatarView(name: member.name, avatar: member.avatar, color: AvatarTone.accent(for: member), size: 34)
                                     VStack(alignment: .leading, spacing: 1) {
                                         Text(member.name).font(BellTheme.profileMemberFont.weight(.semibold))
                                         if !member.position.isEmpty {
@@ -562,8 +564,10 @@ struct SidebarRowLabel: View {
     var working = false
     var fastMode = false
     var seatLaunch: String?
+    var limitWait: String?
     var pinned = false
     var approvalPending = false
+    var cloneTotal: Int? = nil
     var selected = false
     var metrics: SidebarRowMetrics = .current
 
@@ -575,6 +579,7 @@ struct SidebarRowLabel: View {
                 }
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
+                    if let cloneTotal { CloneCountBadge(total: cloneTotal) }
                     Text(name).font(.system(size: metrics.nameFont, weight: .semibold)).lineLimit(1)
                     if fastMode { BotFastModeBadge() }
                     if pinned { PinMark() }
@@ -584,6 +589,7 @@ struct SidebarRowLabel: View {
                 Text(subtitle).font(.system(size: metrics.detailFont)).foregroundStyle(BellTheme.muted)
                     .lineLimit(isRoom ? 1 : 2).fixedSize(horizontal: false, vertical: true)
                 if let seatLaunch { SeatLaunchLine(text: seatLaunch, size: metrics.detailFont) }
+                if let limitWait { SeatLaunchLine(text: limitWait, size: metrics.detailFont, color: BellTheme.warning, identifier: "limit-wait-line") }
             }
             Spacer(minLength: 0)
         }

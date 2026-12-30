@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Periksa format perubahan pengaturan.",
   "backgroundAgent.harnessInvalid": "Pilih harness yang tersedia.",
   "backgroundAgent.modelInvalid": "Pilih model yang tersedia untuk harness ini.",
+  "backgroundAgent.modelUnavailable": "Paket akun Anda tidak mencakup model ini. Pilihan sebelumnya tetap dipakai.",
+  "backgroundAgent.modelRefused": "Paket akun Anda tidak mencakup model yang tersimpan, sehingga ringkasan tidak ditulis. Pilih model lain.",
   "backgroundAgent.effortInvalid": "Pilih tingkat upaya yang tersedia untuk model ini.",
   "backgroundAgent.revisionConflict": "Pengaturan telah berubah. Muat ulang dan periksa.",
   "backgroundAgent.modelsUnavailable": "Daftar model tidak dapat diperiksa. Belum disimpan.",
@@ -122,5 +124,12 @@
   "onboarding.guide.speechStyle": "Berbicara ramah dalam bahasa pengguna dan menjelaskan istilah teknis. Tidak menumpuk pertanyaan; hanya menanyakan yang perlu setiap kali.",
   "onboarding.guide.role": "Berbincang dengan pengguna untuk membuat dan menguji tim AI pertama serta, bila diminta, mengatur fitur tambahan.",
   "models.checking": "Memeriksa…",
-  "models.listFailed": "Daftar model {name} tidak dapat diambil."
+  "models.listFailed": "Daftar model {name} tidak dapat diambil.",
+  "question.answered": "Ini jawaban untuk pertanyaan pilihan Anda \"{question}\".\n\n{answer}",
+  "secret.completion.own": "Mengenai input rahasia \"{label}\" ({id}) yang Anda minta: {result}",
+  "secret.completion.room": "Mengenai input rahasia \"{label}\" ({id}) yang diminta di ruang {roomId}: {result}",
+  "secret.completion.savedFile": "Sudah terdaftar. Disimpan di: {path}\nMinta program yang membutuhkannya membaca berkas ini dan meneruskannya ke input standar atau API autentikasi. {care}",
+  "secret.completion.direct": "Sudah terdaftar. Teruskan langsung ke program yang membutuhkannya melalui jalur resolusi rahasia yang disetujui. {care}",
+  "secret.completion.care": "Jika server dan kursi memakai pengguna berbeda, teruskan langsung ke program melalui jalur administrasi yang disetujui. Jangan tampilkan nilainya atau menulisnya ke percakapan, keluaran alat, log, atau Git.",
+  "secret.completion.cancelled": "Input dibatalkan."
 }

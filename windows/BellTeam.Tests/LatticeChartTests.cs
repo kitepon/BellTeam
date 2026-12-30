@@ -2,6 +2,7 @@ using System.Net;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 using BellTeam.App;
 using BellTeam.Core;
@@ -251,6 +252,20 @@ public sealed class LatticeChartTests
         Assert.Equal("A、完了 1/3、接続 2、催促オン", items[0].Label);
         Assert.Equal("B、完了 0/2、接続 0", items[1].Label);
     }
+    // F90: a poll that brings the same list keeps the page (cards and scroll position).
+    [Fact]
+    public void AnUnchangedChartListIsNotRedrawn() => RunSta(() =>
+    {
+        using var workspace = new Workspace(origin => new BellApi(origin, new LatticeFixture("list-nudge")));
+        Await(workspace.ConnectAsync("http://localhost", listen: false));
+        var window = new LatticeWindow(workspace, _ => Task.CompletedTask) { Rendering = true };
+        window.Sync(); Until(() => window.ListSettled);
+        Button Card() => LogicalTree.Find<Button>(window.Content).First(button => System.Windows.Automation.AutomationProperties.GetAutomationId(button) == "lattice-chart-card");
+        var before = Card();
+        window.RenderList();
+        Assert.Same(before, Card());
+        window.Close();
+    });
     [Fact]
     public void ThePinnedAndTheOtherCardsShowTheNudgeBadgeOnlyOnChartsWithNudgeOn() => RunSta(() =>
     {
@@ -342,6 +357,108 @@ public sealed class LatticeChartTests
         Assert.Equal(scene == "unknown", texts.Contains(LatticeChart.UnknownMember));
         Assert.Equal(scene == "unverified", LogicalTree.Find<Button>(window.Content).Any(button => button.Content as string == "統括と話す"));
         chart.Stop(); window.Close();
+    });
+
+    // screen-spec "いま block": the headline is that of the first part that applies; a finished card has nothing else.
+    [Fact]
+    public void TheNowBlockTakesTheHeadlineOfTheFirstPartThatApplies() => RunSta(() =>
+    {
+        using var workspace = new Workspace(origin => new BellApi(origin, new LatticeFixture("detail-long")));
+        Await(workspace.ConnectAsync("http://localhost", listen: false));
+        var window = new LatticeWindow(workspace, _ => Task.CompletedTask) { Rendering = true };
+        window.Sync(); Until(() => window.ListSettled);
+        window.OpenChart("lattice"); var chart = window.Chart!;
+        Until(() => chart.Feed.Snapshot is not null);
+        var snapshot = chart.Feed.Snapshot!; var at = window.Now();
+        LatticeNow Of(string id, LatticeDecision? decision = null) => LatticeChart.Now(snapshot, LatticeChart.Detail(snapshot, id, at)!, decision, at);
+        var blocked = Of("p1/t08", new LatticeDecision("K-1", "pending"));
+        Assert.Equal(("ブロックされています", true), (blocked.Headline, blocked.Alert));
+        Assert.Equal(23, blocked.Previous.Count); Assert.Single(blocked.Priority); Assert.Empty(blocked.Connections);
+        Assert.Equal("決裁を待っています", Of("p1/t11", new LatticeDecision("K-1", "held")).Headline);
+        Assert.Equal("前の工程が終わるのを待っています", Of("p1/t11", new LatticeDecision("K-1", "answered")).Headline);
+        Assert.Equal("前の工程が終わるのを待っています", Of("p1/t10").Headline);
+        Assert.Equal(2, Of("p1/t10").Connections.Count);
+        Assert.StartsWith("作業中", Of("p1/t05").Headline);
+        Assert.Equal("着手できます", Of("p1/t07").Headline);
+        var done = Of("p1/t01");
+        Assert.Equal("終わりました", done.Headline); Assert.EndsWith("JST", done.Time); Assert.Empty(done.Previous);
+        Assert.Equal("取り下げられました", Of("p1/t03").Headline);
+        chart.Stop(); window.Close();
+    });
+
+    // screen-spec "詳細": a fixed header, then いま first; what the reader opened survives a redraw of the same card.
+    [Fact]
+    public void TheDetailKeepsWhatTheReaderOpenedWhenItIsDrawnAgain() => RunSta(() =>
+    {
+        using var workspace = new Workspace(origin => new BellApi(origin, new LatticeFixture("detail-long")));
+        Await(workspace.ConnectAsync("http://localhost", listen: false));
+        var window = new LatticeWindow(workspace, _ => Task.CompletedTask) { Rendering = true };
+        window.Sync(); Until(() => window.ListSettled);
+        window.OpenChart("lattice"); var chart = window.Chart!;
+        Until(() => chart.Feed.Snapshot is not null);
+        chart.OpenDetail("p1/t08", morph: false);
+        LatticeDetailPanel Panel() => LogicalTree.Find<LatticeDetailPanel>(window.Content).Single();
+        Expander Links() => LogicalTree.Find<Expander>(Panel()).Single();
+        TextBox Memo() => LogicalTree.Find<TextBox>(Panel()).Single(box => box.Text.StartsWith("設計メモの1行目", StringComparison.Ordinal));
+        var panel = Panel(); var memo = Memo();
+        Assert.False(Links().IsExpanded);
+        Assert.Equal("前の工程 23 ・ 次の工程 3", Links().Header);
+        Links().IsExpanded = true;
+        LogicalTree.Find<Button>(panel).First(button => button.Tag as string == "all:memo").RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        memo.Select(0, 4);
+        chart.OpenDetail("p1/t08", morph: false);
+        Assert.Same(panel, Panel()); Assert.Same(memo, Memo()); Assert.Equal("設計メモ", memo.SelectedText);
+        Assert.True(Links().IsExpanded); Assert.Equal(double.PositiveInfinity, memo.MaxHeight);
+        chart.OpenDetail("p1/t04", morph: false);
+        Assert.NotSame(panel, Panel());
+        chart.Stop(); window.Close();
+    });
+
+    // screen-spec L31: a stored history card shows one line instead of the memo and done condition.
+    [Theory]
+    [InlineData("elsewhere", "詳細とメモは保管先へ移しました")]
+    [InlineData("deleted", "詳細とメモは削除しました")]
+    public void AStoredCardSaysWhereItsDetailsWent(string stored, string line) => RunSta(() =>
+    {
+        using var workspace = new Workspace(origin => new BellApi(origin, new LatticeFixture("detail-long")));
+        Await(workspace.ConnectAsync("http://localhost", listen: false));
+        var window = new LatticeWindow(workspace, _ => Task.CompletedTask) { Rendering = true };
+        window.Sync(); Until(() => window.ListSettled);
+        window.OpenChart("lattice"); var chart = window.Chart!;
+        Until(() => chart.Feed.Snapshot is not null);
+        var snapshot = chart.Feed.Snapshot!; var at = window.Now();
+        var detail = LatticeChart.Detail(snapshot, "p1/t08", at)!;
+        var panel = new LatticeDetailPanel("p1/t08", new(() => { }, _ => { }, _ => { }, _ => { }, null, (_, _) => new TaskCompletionSource<System.Windows.Media.Imaging.BitmapSource>().Task));
+        panel.Draw(detail with { Card = detail.Card with { Stored = stored } }, LatticeChart.Now(snapshot, detail, null, at), null);
+        Assert.Contains(LogicalTree.Find<TextBlock>(panel), block => block.Text == line);
+        Assert.DoesNotContain(LogicalTree.Find<TextBox>(panel), box => box.Text.StartsWith("設計メモの1行目", StringComparison.Ordinal));
+        chart.Stop(); window.Close();
+    });
+
+    // A redraw restores the focus; the focus must not scroll the body to the focused control.
+    [Fact]
+    public void ARedrawWithFocusInTheDetailKeepsTheReadingPlace() => RunSta(() =>
+    {
+        using var workspace = new Workspace(origin => new BellApi(origin, new LatticeFixture("detail-long")));
+        Await(workspace.ConnectAsync("http://localhost", listen: false));
+        var window = new LatticeWindow(workspace, _ => Task.CompletedTask) { Rendering = true };
+        window.Sync(); Until(() => window.ListSettled);
+        window.OpenChart("lattice"); var chart = window.Chart!;
+        Until(() => chart.Feed.Snapshot is not null);
+        window.Show(); window.Activate();
+        try
+        {
+        chart.OpenDetail("p1/t08", morph: false); Pump();
+        var panel = LogicalTree.Find<LatticeDetailPanel>(window.Content).Single();
+        Button All() => LogicalTree.Find<Button>(panel).First(button => button.Tag as string == "all:memo");
+        All().RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); Pump();
+        var scroll = LogicalTree.Find<ScrollViewer>(panel).Single(view => view.Content is StackPanel);
+        All().Focus(); Pump(); Assert.True(All().IsKeyboardFocused);
+        scroll.ScrollToVerticalOffset(200); Pump(); Assert.Equal(200, scroll.VerticalOffset);
+        chart.OpenDetail("p1/t08", morph: false); Pump();
+        Assert.True(All().IsKeyboardFocused); Assert.Equal(200, scroll.VerticalOffset);
+        }
+        finally { chart.Stop(); window.Close(); }
     });
 
     [Fact]

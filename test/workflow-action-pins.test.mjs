@@ -34,3 +34,7 @@ test('publish-server-image.yml: packages: write only on the jobs that push', asy
   assert.match(job('candidate'), /packages:\s*write/u)
   assert.match(job('bundled-swap'), /packages:\s*read/u)
 })
+
+test('publish-server-image.yml: no attestation manifest in the pushed image (promotion accepts only the two platforms)', async () => {
+  assert.match(await readFile(new URL('publish-server-image.yml', dir), 'utf8'), /docker build [^\n]*--provenance=false/)
+})

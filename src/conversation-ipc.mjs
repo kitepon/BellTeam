@@ -23,9 +23,11 @@ const validEvent = value => {
 const validDiagnostic = value => {
   const corruption = value?.code === 'MESSAGE_LOG_INVALID', observation = value?.code === 'CONVERSATION_OBSERVATION_FAILED'
   // A retained child still sends the observation failure code-only.
-  check((exact(value, corruption ? 'code,line,offset,length,reason' : 'code') || observation && exact(value, 'code,reason'))
+  check((exact(value, corruption ? 'code,line,offset,length,reason' : 'code') || observation && (exact(value, 'code,reason') || exact(value, 'code,reason,target')))
     && typeof value.code === 'string' && /^[A-Z][A-Z0-9_]{0,99}$/u.test(value.code))
   if (observation && Object.hasOwn(value, 'reason')) check(typeof value.reason === 'string' && /^[A-Z][A-Z0-9_]{0,99}$/u.test(value.reason))
+  // The SelfTurns.fail key (observation.md "Closed reason and target").
+  if (Object.hasOwn(value, 'target')) check(typeof value.target === 'string' && /^(?:check|poll|state|child-result|bot-[a-z0-9_-]{1,64})$/u.test(value.target))
   if (corruption) check(Number.isSafeInteger(value.line) && value.line >= 1
     && Number.isSafeInteger(value.offset) && value.offset >= 0 && Number.isSafeInteger(value.length) && value.length >= 0
     && ['nul', 'syntax', 'schema'].includes(value.reason))
@@ -195,13 +197,15 @@ export function createConversationParentChannel(child, { generation, admission, 
       if (method === 'user.turn') rejected.accepted = rejected
       return rejected
     }
-    const nativeTarget = kind === 'root' && method === 'user.turn' ? params.target : null
+    // The two calls whose caller deadline waits on a native delivery (process.md continuation, fork-inquiry.md "Fork wait continuation").
+    const continues = kind === 'root' && (method === 'user.turn' || method === 'fork.ask')
+    const nativeTarget = continues ? params.target : null
     return peer.call(kind, method, params, {
       timeout: method === 'fork.ask' ? FORK_IPC_TIMEOUT : undefined,
       context: Object.freeze({ generation, operationId: lease.correlation, actor: Object.freeze({ ...actor }), continuation: lease.epoch !== admission.capture().epoch }),
       onChunk: options.onChunk,
       getNativeContinuation: () => {
-        if (kind !== 'root' || method !== 'user.turn') return null
+        if (!continues) return null
         const record = records.get(requestId)
         if (!record) return null
         live(requestId, record.context)

@@ -35,4 +35,4 @@ if [ "$(cat /proc/sys/net/ipv6/conf/all/disable_ipv6 2>/dev/null || echo 1)" = 0
   done
   [ "$(ip6tables -S OUTPUT | grep -c -- '-j REJECT')" -ge 9 ]
 fi
-exec setpriv --reuid=1002 --regid=1002 --clear-groups --bounding-set=-all --inh-caps=-all --no-new-privs node /app/launcher.mjs
+exec setpriv --reuid=1002 --regid=1002 --groups=1001 --bounding-set=-all --inh-caps=-all --no-new-privs node /app/launcher.mjs

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createLatticeFacade, createLatticeEffects, lateAnswerText, MAX_WRITES, NUDGE_MS, QUEUE_WAIT_MS, SEAT_ANSWER_MS } from '../src/lattice-facade.mjs'
+import { createExecutionFacade } from '../src/execution-facade.mjs'
 
 const tick = () => new Promise(resolve => setImmediate(resolve))
 // A reminder store with the shape of lattice/reminders.mjs; `state` may change between calls.
@@ -399,9 +400,23 @@ test('nudge: one 60 s timer from creation, re-armed after each call, failures sw
   assert.equal(f.nudges.length, 1, 'an old child refusing nudge does not stop the timer')
 })
 
-test('a sweep queued behind a write of its lane uses the switches saved before dispatch', async () => {
+test('a sweep is one unscoped nudge: the child applies the switches, no chart list is read first', async () => {
+  const f = fixture({ reminders: switches({ default: true, charts: {} }) })
+  f.nudges.shift().run()
+  await tick()
+  assert.deepEqual(f.calls, [['nudge', {}]])
+})
+
+test('an older child refuses the unscoped nudge: the switches saved at dispatch are sent, and the lane stays held', async () => {
   const state = { default: false, charts: { alpha: true } }
-  const f = fixture({ respond: method => method === 'charts' ? { charts: [{ projectId: 'alpha' }, { projectId: 'beta' }] } : null, reminders: switches(state) })
+  let f, later
+  const respond = (method, params) => {
+    if (method === 'charts') return { charts: [{ projectId: 'alpha' }, { projectId: 'beta' }] }
+    if (method !== 'nudge' || params.projectIds) return null
+    later = f.facade.link({ projectId: 'beta', plan: 'p', taskId: 't' })
+    return Object.assign(new Error('old'), { code: 'LATTICE_INVALID' })
+  }
+  f = fixture({ respond, reminders: switches(state) })
   const release = f.hold()
   const write = f.facade.link({ projectId: 'alpha', plan: 'p', taskId: 't' })
   f.nudges.shift().run()
@@ -409,8 +424,10 @@ test('a sweep queued behind a write of its lane uses the switches saved before d
   state.charts = { beta: true }
   release()
   await write
-  await tick()
-  assert.deepEqual(f.calls.at(-1), ['nudge', { projectIds: ['beta'] }])
+  for (let i = 0; i < 5; i++) await tick()
+  await later
+  assert.deepEqual(f.calls.map(([method]) => method), ['link', 'nudge', 'charts', 'nudge', 'link'])
+  assert.deepEqual(f.calls[3], ['nudge', { projectIds: ['beta'] }])
 })
 
 test('reminders.read: the body\'s switches reach the child; no store is unavailable', async () => {
@@ -441,6 +458,20 @@ test('turns.lastEndedAt: finite non-negative epoch ms pass; a throw, a rejection
   assert.deepEqual(await createLatticeEffects({ bots: {}, transport: { lastTurnEndedAt: id => ({ ok: 1_700_000_000_000, zero: 0, nan: NaN, neg: -5, str: '7', inf: Infinity })[id] } })('turns.lastEndedAt', { botIds: ['ok', 'zero', 'nan', 'neg', 'str', 'inf', 'missing'] }),
     { endedAt: { ok: 1_700_000_000_000, zero: 0, nan: null, neg: null, str: null, inf: null, missing: null } })
   assert.deepEqual(await createLatticeEffects({ bots: {} })('turns.lastEndedAt', { botIds: ['a'] }), { endedAt: { a: null } })
+})
+
+test('turns.workingSince: valid epoch ms pass; a throw, a rejection, an invalid value or no port read null', async () => {
+  const transport = { workingSince: id => { if (id === 'thr') throw new Error('down'); return id === 'rej' ? Promise.reject(new Error('down')) : ({ ok: 1_700_000_000_000, zero: 0, nan: NaN, neg: -5, str: '7', inf: Infinity })[id] } }
+  assert.deepEqual(await createLatticeEffects({ bots: {}, transport })('turns.workingSince', { botIds: ['ok', 'zero', 'nan', 'neg', 'str', 'inf', 'thr', 'rej', 'missing'] }),
+    { workingSince: { ok: 1_700_000_000_000, zero: 0, nan: null, neg: null, str: null, inf: null, thr: null, rej: null, missing: null } })
+  assert.deepEqual(await createLatticeEffects({ bots: {} })('turns.workingSince', { botIds: ['a'] }), { workingSince: { a: null } })
+})
+
+test('turns.workingSince through the execution facade: the engine value passes; an older engine reads null', async () => {
+  const read = project => createLatticeEffects({ bots: {}, transport: createExecutionFacade({ getController: () => ({ project, dispatch() {}, close() {} }), client: {}, membersAdmission: {}, requestStop() {}, watchQueue: () => () => {} }).transport })('turns.workingSince', { botIds: ['a'] })
+  assert.deepEqual(await read(({ method, args }) => method === 'transport.workingSince' && args[0] === 'a' ? 42 : null), { workingSince: { a: 42 } })
+  assert.deepEqual(await read(() => -1), { workingSince: { a: null } })
+  assert.deepEqual(await read(() => { throw new Error('METHOD_NOT_SUPPORTED') }), { workingSince: { a: null } })
 })
 
 test('claude.load: the Claude seats that work now and the cap (LATTICE_CLAUDE_CAP, default 5); deleting and other harnesses are left out', async () => {
@@ -595,4 +626,64 @@ test('schedules.selfRemoved: the parent scheduler\'s ids reach the child; no get
   assert.deepEqual(result, { ids: ['s-1', 's-2'] }); validateLatticeEffectResult('schedules.selfRemoved', result)
   assert.deepEqual(await createLatticeEffects({ bots: {} })('schedules.selfRemoved', {}), { ids: [] })
   assert.throws(() => validateLatticeEffectResult('schedules.selfRemoved', { ids: [''] }), { code: 'LATTICE_IPC_INVALID' })
+})
+
+test('close stops the timers: no nudge, deliver or refresh starts afterwards', async () => {
+  const f = fixture()
+  f.facade.subscribe('alpha', () => {})
+  await tick()
+  const sent = f.calls.length
+  f.facade.stop()
+  assert.ok(f.nudges[0].cleared)
+  assert.equal(await f.facade.nudge(), null)
+  assert.equal(await f.facade.deliver(), null)
+  f.nudges[0].run(); await f.fire()
+  assert.equal(f.calls.length, sent)
+})
+
+test('close drops a deliver still queued behind a nudge', async () => {
+  const f = slowChild()
+  const nudge = f.facade.nudge()
+  await tick()
+  const deliver = f.facade.deliver()
+  await tick()
+  const link = f.facade.link({ projectId: 'alpha', plan: 'p', taskId: 't' })
+  link.catch(() => {})
+  // The sweep and what waits behind its lane do not hold close.
+  await f.facade.close()
+  assert.equal(await deliver, null)
+  assert.deepEqual(f.sent, ['nudge'])
+})
+
+test('close waits for the seat writes already accepted, queued ones too, and takes no new one', async () => {
+  const f = slowChild()
+  const writes = [writeOn(f, 'alpha', 'a1'), writeOn(f, 'alpha', 'a2')]
+  await tick()
+  let closed = false
+  const closing = f.facade.close().then(() => { closed = true })
+  await assert.rejects(writeOn(f, 'alpha', 'late'), { code: 'LATTICE_UNAVAILABLE', cause: 'FACADE_CLOSING' })
+  f.finish[0]()
+  await tick(); await tick()
+  assert.deepEqual(f.sent, ['a1', 'a2'])
+  assert.equal(closed, false)
+  f.finish[1]()
+  await closing
+  await Promise.all(writes)
+})
+
+test('a read cut off by the Body close reaches its caller and is not filed; the same failure before it is filed', async () => {
+  const filed = []
+  const dropped = Object.assign(new Error('LATTICE_IPC_DISCONNECTED'), { code: 'LATTICE_IPC_DISCONNECTED' })
+  const f = fixture({ respond: () => dropped, onUnavailable: item => filed.push(item) })
+  await assert.rejects(f.facade.chart('alpha'), { code: 'LATTICE_UNAVAILABLE', cause: 'CHILD_IPC_DISCONNECTED' })
+  assert.deepEqual(filed, [{ cause: 'CHILD_IPC_DISCONNECTED', method: 'chart' }])
+  f.facade.stop()
+  await assert.rejects(f.facade.chart('alpha'), { code: 'LATTICE_UNAVAILABLE', cause: 'CHILD_IPC_DISCONNECTED' })
+  assert.equal(filed.length, 1)
+})
+
+test('tasksNote writes through tasks.note and turns a refusal into a permanent error', async () => {
+  const f = fixture({ respond: (method, params) => method === 'tasks.note' ? (params.taskKey === 'p/x/1' ? { ok: true } : { refused: 'TASK_UNKNOWN' }) : null })
+  assert.deepEqual(await f.facade.tasksNote({ botId: 'bot-a', taskKey: 'p/x/1', text: 'folded' }), { ok: true })
+  await assert.rejects(f.facade.tasksNote({ botId: 'bot-a', taskKey: 'p/x/2', text: 'folded' }), { code: 'TASK_UNKNOWN', permanent: true })
 })

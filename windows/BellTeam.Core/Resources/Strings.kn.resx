@@ -101,6 +101,7 @@
   <data name="Approvals_Field_3" xml:space="preserve"><value>ಹಿನ್ನೆಲೆ</value></data>
   <data name="Approvals_Field_5" xml:space="preserve"><value>ತುರ್ತು ಮಟ್ಟ</value></data>
   <data name="Approvals_Field_6" xml:space="preserve"><value>ಶಿಫಾರಸು</value></data>
+  <data name="Approvals_QuoteHeader" xml:space="preserve"><value>Approval Box “{title}”</value></data>
   <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>ನೀವು</value></data>
   <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>ಇತರ ಚಟುವಟಿಕೆ ನಡೆದಿದೆ</value></data>
   <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>{0} ಅರ್ಜಿ ಸಲ್ಲಿಸಿದ್ದಾರೆ</value></data>
@@ -348,6 +349,24 @@
   <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>ಕೆಲಸದಲ್ಲಿದೆ</value></data>
   <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>ತಡೆ</value></data>
   <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>ಆರಂಭಿಸಿಲ್ಲ</value></data>
+  <data name="LatticeDetail_Done" xml:space="preserve"><value>ಮುಗಿದಿದೆ</value></data>
+  <data name="LatticeDetail_Retired" xml:space="preserve"><value>ಹಿಂಪಡೆಯಲಾಗಿದೆ</value></data>
+  <data name="LatticeDetail_Blocked" xml:space="preserve"><value>ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ</value></data>
+  <data name="LatticeDetail_WaitDecision" xml:space="preserve"><value>ನಿರ್ಣಯಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ</value></data>
+  <data name="LatticeDetail_WaitPrevious" xml:space="preserve"><value>ಹಿಂದಿನ ಕಾರ್ಯ ಮುಗಿಯಲು ಕಾಯುತ್ತಿದೆ</value></data>
+  <data name="LatticeDetail_More" xml:space="preserve"><value>ಇನ್ನೂ {0}</value></data>
+  <data name="LatticeDetail_WaitConnection" xml:space="preserve"><value>ಸಂಪರ್ಕಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ</value></data>
+  <data name="LatticeDetail_WaitOwner" xml:space="preserve"><value>{0} ಅವರ ಕ್ರಮಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ</value></data>
+  <data name="LatticeDetail_Ready" xml:space="preserve"><value>ಆರಂಭಿಸಬಹುದು</value></data>
+  <data name="LatticeDetail_ReadyUnassigned" xml:space="preserve"><value>ಹೊಣೆಗಾರರನ್ನು ನೇಮಿಸಿದರೆ ಆರಂಭಿಸಬಹುದು</value></data>
+  <data name="LatticeDetail_NotStarted" xml:space="preserve"><value>ಇನ್ನೂ ಆರಂಭವಾಗಿಲ್ಲ</value></data>
+  <data name="LatticeDetail_Links" xml:space="preserve"><value>ಹಿಂದಿನ ಕಾರ್ಯ {0} ・ ಮುಂದಿನ ಕಾರ್ಯ {1}</value></data>
+  <data name="LatticeDetail_Record" xml:space="preserve"><value>ದಾಖಲೆ</value></data>
+  <data name="LatticeDetail_Finished" xml:space="preserve"><value>ಮುಕ್ತಾಯ {0} JST</value></data>
+  <data name="LatticeDetail_Time" xml:space="preserve"><value>{0} JST</value></data>
+  <data name="LatticeDetail_ShowAll" xml:space="preserve"><value>ಎಲ್ಲವನ್ನೂ ತೋರಿಸಿ</value></data>
+  <data name="LatticeDetail_Fold" xml:space="preserve"><value>ಮುಚ್ಚಿ</value></data>
+  <data name="LatticeDetail_Now" xml:space="preserve"><value>ಈಗ</value></data>
   <data name="LatticeChart_Title_1" xml:space="preserve"><value>ಹೆಸರಿಲ್ಲದ ಕಾರ್ಯ</value></data>
   <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>ಹೊಣೆಗಾರರಿಲ್ಲ</value></data>
   <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>ದಾಖಲೆ ಸಿದ್ಧವಾದಾಗ ಸ್ವಯಂ ತೋರಿಸುತ್ತದೆ.</value></data>
@@ -1147,4 +1166,13 @@ AI ಪ್ರಕಾರ: {7}
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>ಹುದ್ದೆಗಳು</value></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>ಹುದ್ದೆಯ ನಿಯಮಗಳು ಮತ್ತು ಬದಲಾವಣೆಗೆ ಅರ್ಜಿ</value></data>
   <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>MCP ಪಟ್ಟಿ ಮತ್ತು ವೈಯಕ್ತಿಕ ಸೇರ್ಪಡೆ</value></data>
+  <data name="CloneChat_All" xml:space="preserve"><value>ಎಲ್ಲವೂ</value></data>
+  <data name="CloneChat_Main" xml:space="preserve"><value>ಮೂಲ</value></data>
+  <data name="CloneChat_Tab" xml:space="preserve"><value>ತದ್ರೂಪ{0}</value></data>
+  <data name="CloneChat_TabUnnumbered" xml:space="preserve"><value>ತದ್ರೂಪ</value></data>
+  <data name="CloneChat_Name" xml:space="preserve"><value>{0} (ತದ್ರೂಪ{1})</value></data>
+  <data name="CloneChat_NameUnnumbered" xml:space="preserve"><value>{0} (ತದ್ರೂಪ)</value></data>
+  <data name="CloneChat_SendTo" xml:space="preserve"><value>ಸ್ವೀಕರಿಸುವವರು: {0}</value></data>
+  <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>ಹಳೆಯ ಡೇಟಾ</value></data>
+  <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>ಹಳೆಯ ಡೇಟಾ ಅಳಿಸುವುದು ಮತ್ತು ಸ್ಥಳಾಂತರಿಸುವುದು</value></data>
 </root>

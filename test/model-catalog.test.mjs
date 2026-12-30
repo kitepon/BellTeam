@@ -136,6 +136,20 @@ test('each harness read logs one line: harness, start, end, ms and outcome, plus
   assert.match(lines.find(line => line.includes('harness=codex ')), /ms=\d+ outcome=ok$/u)
 })
 
+test('F62: forHarnessCached reads one harness once a minute', async () => {
+  let opened = 0, clock = 0
+  const catalog = new LiveModelCatalog({ client: () => ({
+    call: async (name, args) => { opened++; return response(args.harness, 'm') }, close: async () => {},
+  }) })
+  const options = { now: () => clock }
+  await catalog.forHarnessCached('codex', options)
+  await catalog.forHarnessCached('codex', options)
+  assert.equal(opened, 1)
+  clock = 61_000
+  await catalog.forHarnessCached('codex', options)
+  assert.equal(opened, 2)
+})
+
 test('F47: listCached reads Aiterm once inside the ttl (5 connections, not 5 per call); list stays live', async () => {
   let opened = 0, clock = 0
   const catalog = new LiveModelCatalog({ client: () => ({
@@ -151,4 +165,72 @@ test('F47: listCached reads Aiterm once inside the ttl (5 connections, not 5 per
   await catalog.list()
   assert.equal(opened, 15, 'list is never cached')
   await assert.rejects(catalog.listCached('nope', options), { code: 'MODEL_HARNESS_INVALID' })
+})
+
+test('labelOf answers from memory: one background read per miss, quiet for 10 minutes, none while the CLI is not ready', async () => {
+  let clock = 0, reads = 0, state = 'checking', name = ' Orchestrator (Carbon) ', fail = false
+  const catalog = new LiveModelCatalog({ now: () => clock, log: () => {}, harnessCli: () => ({ installed: () => ({ claude: { state } }) }), client: () => ({
+    call: async () => {
+      reads++
+      if (fail) throw new Error('down')
+      return { structuredContent: { ...response('claude-code', 'a').structuredContent, models: [{ id: 'a', display_name: name, efforts: [] }, { id: 'blank', display_name: '  ', efforts: [] }] } }
+    }, close: async () => {} }) })
+  const changed = [], settle = () => new Promise(resolve => setImmediate(resolve))
+  catalog.watchLabels(harness => changed.push(harness))
+  assert.equal(catalog.labelOf('claude', ''), null)
+  assert.equal(catalog.labelOf('claude', 'a'), null); await settle()
+  assert.equal(reads, 0)
+  state = 'installed'
+  assert.equal(catalog.labelOf('claude', 'a'), null, 'not quiet after checking'); catalog.labelOf('claude', 'a'); await settle(); await settle()
+  assert.equal(reads, 1)
+  assert.equal(catalog.labelOf('claude', 'a'), 'Orchestrator (Carbon)')
+  assert.equal(catalog.labelOf('claude', 'blank'), null); await settle()
+  assert.equal(reads, 1, 'quiet')
+  clock = 600_000; fail = true
+  catalog.labelOf('claude', 'gone'); await settle(); await settle()
+  assert.equal(reads, 2)
+  assert.equal(catalog.labelOf('claude', 'a'), 'Orchestrator (Carbon)', 'a failed read keeps the labels')
+  fail = false; name = 'Renamed'
+  await catalog.forHarness('claude')
+  assert.equal(catalog.labelOf('claude', 'a'), 'Renamed')
+  assert.deepEqual(changed, ['claude', 'claude'])
+  assert.equal(catalog.labelOf('nope', 'a'), null)
+})
+
+test('a gemini-web or unknown harness label miss never reads; an asked read still feeds the labels', async () => {
+  let reads = 0
+  const lines = []
+  const catalog = new LiveModelCatalog({ log: line => lines.push(line), harnesses: ['gemini-web'], geminiWeb: { listModels: async () => { reads++; return { models: [{ id: 'g', label: 'Gemini', efforts: [] }] } } } })
+  assert.equal(catalog.labelOf('gemini-web', 'g'), null)
+  assert.equal(catalog.labelOf('retired', 'g'), null)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(reads, 0)
+  assert.deepEqual([lines, catalog.labelQuietUntil.size], [[], 0])
+  await catalog.forHarness('gemini-web')
+  assert.equal(catalog.labelOf('gemini-web', 'g'), 'Gemini')
+  assert.equal(reads, 1)
+})
+
+test('effort-suffixed Antigravity IDs take their family label; a listed ID wins in either order', () => {
+  const family = { id: 'gemini-4-neon', display_name: 'Gemini Neon', efforts: ['medium', 'high'] }
+  const listed = { id: 'gemini-4-neon-high', display_name: 'Listed', efforts: [] }
+  const plain = { id: 'gemini-pro-orchestrator', display_name: 'Orchestrator (Carbon)', efforts: [] }
+  for (const models of [[family, listed, plain], [listed, family, plain]]) {
+    const catalog = new LiveModelCatalog({ client: () => { throw new Error('no read expected') } })
+    let changes = 0
+    catalog.watchLabels(() => changes++)
+    catalog.holdLabels('antigravity', models)
+    catalog.holdLabels('antigravity', models)
+    assert.equal(changes, 1)
+    assert.equal(catalog.labelOf('antigravity', 'gemini-4-neon'), 'Gemini Neon')
+    assert.equal(catalog.labelOf('antigravity', 'gemini-4-neon-medium'), 'Gemini Neon')
+    assert.equal(catalog.labelOf('antigravity', 'gemini-4-neon-high'), 'Listed')
+    assert.equal(catalog.labelOf('antigravity', 'gemini-pro-orchestrator'), 'Orchestrator (Carbon)')
+    catalog.labelQuietUntil.set('antigravity', Infinity) // an unknown ID stays unknown without a read here
+    assert.equal(catalog.labelOf('antigravity', 'gemini-4-neon-low'), null)
+  }
+  const other = new LiveModelCatalog()
+  other.holdLabels('codex', [family])
+  other.labelQuietUntil.set('codex', Infinity)
+  assert.equal(other.labelOf('codex', 'gemini-4-neon-medium'), null)
 })

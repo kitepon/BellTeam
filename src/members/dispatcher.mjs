@@ -2,7 +2,7 @@ import { avatarVersion } from '../avatar-value.mjs'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { readFile } from 'node:fs/promises'
+import { lstat, readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { BotRegistry, remoteBindingRevision, remoteProjectRoot } from '../bot-registry.mjs'
 import { OwnerProfile } from '../owner-profile.mjs'
@@ -181,8 +181,36 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     return call('project.composeInstructions', { botId: profile.id, body: renderBotInstructions(profile, shortTermMemory, await titleOf(profile)) })
   }
   const staticOf = async (member, harness) => `${await globalBody(harness)}\n\n${member.slice(0, member.lastIndexOf(MEMORY_HEADING))}`
-  const rulesRevision = async botId => { const profile = await currentBot(botId); return rulesHash(await staticOf(await composeMember(profile, ''), profile.harness)) }
-  // Remote seat C1/C6: compose home and project instructions, after any pending docs copy for this cwd.
+  // AGENTS.local.md is the one material only the seat writer reads; its stat stands in for it. null = never cache.
+  async function localStamp(botId) {
+    const project = join(root, 'bots', botId)
+    try {
+      const bots = await lstat(join(root, 'bots'), { bigint: true }), dir = await lstat(project, { bigint: true })
+      // A symlinked directory must reach the writer's refusal, so it is never cached.
+      if (!bots.isDirectory() || !dir.isDirectory()) return null
+      const owner = [dir.dev, dir.ino, dir.uid, dir.mode].join(':')
+      let local
+      try { local = await lstat(join(project, 'AGENTS.local.md'), { bigint: true }) } catch (error) { if (error.code === 'ENOENT') return `${owner}:none`; throw error }
+      if (!local.isFile() || local.nlink !== 1n) return null
+      return [owner, local.dev, local.ino, local.uid, local.mode, local.nlink, local.size, local.mtimeNs, local.ctimeNs].join(':')
+    } catch { return null }
+  }
+  // Every delivery asks for this, so the seat process runs only when a material changed (F60).
+  const rulesCache = new Map()
+  const rulesRevision = async botId => {
+    const profile = await currentBot(botId)
+    const common = await globalBody(profile.harness)
+    const body = renderBotInstructions(profile, '', await titleOf(profile))
+    const stamp = await localStamp(botId)
+    const key = stamp && createHash('sha256').update(JSON.stringify([profile.harness, common, body, stamp])).digest('hex')
+    const cached = rulesCache.get(botId)
+    if (key && cached?.key === key) return cached.revision
+    const member = await call('project.composeInstructions', { botId, body })
+    const revision = rulesHash(`${common}\n\n${member.slice(0, member.lastIndexOf(MEMORY_HEADING))}`)
+    if (key && await localStamp(botId) === stamp) rulesCache.set(botId, { key, revision })
+    return revision
+  }
+  // Remote seat C1/C6: compose home and project instructions.
   async function launchContext({ botId, shortTermMemory, forkCwd, writeStatic }) {
     const profile = await withWorkspace(await currentBot(botId))
     if (!profile.terminalId) {
@@ -195,7 +223,6 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     }
     if (!profile.projectRoot && forkCwd === undefined) throw new Error('TERMINAL_NOT_FOUND')
     const serverDocs = forkCwd !== undefined && forkCwd !== profile.projectRoot
-    if (!serverDocs) await bots.retryPendingDocs(botId, profile.terminalId)
     const member = await composeMember(profile, shortTermMemory.trim())
     // Static layers 1-4, then the remote note and the short-term memory (job-titles.md, remote seats).
     const at = member.lastIndexOf(MEMORY_HEADING)
@@ -212,7 +239,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     return { text: dynamicText, staticWritten: true, revision, rulesRevision: rules }
   }
   async function currentBot(botId) {
-    await bots.refresh()
+    await bots.refreshOne(botId)
     const bot = bots.get(botId)
     if (!bot) throw Object.assign(new Error('BOT_NOT_FOUND'), { code: 'BOT_NOT_FOUND', status: 404 })
     return bot
@@ -268,14 +295,14 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
       case 'profiles.cli': await bots.refresh(); return { botIds: [...bots.keys()] }
       case 'profiles.read': return { revision: await snapshot(contexts.getStore()) }
       case 'profile.read': {
-        await bots.refresh()
+        await bots.refreshOne(params.botId)
         const bot = bots.get(params.botId) ?? (params.includeDeleting ? (await bots.listForClient()).find(bot => bot.id === params.botId) : undefined)
         if (!bot) throw Object.assign(new Error('BOT_NOT_FOUND'), { code: 'BOT_NOT_FOUND', status: 404 })
         const profile = await titled(await withWorkspace(bot))
         return { bot: params.summary ? withoutImageBodies(profile) : profile }
       }
       case 'profile.preview': await harnessGate(params.changes.harness); return { bot: await titled(await withWorkspace(await bots.previewUpdate(params.botId, params.changes))) }
-      case 'profile.remove': return bots.remove(params.botId)
+      case 'profile.remove': rulesCache.delete(params.botId); return bots.remove(params.botId)
       case 'profile.update': { await harnessGate(params.changes.harness); const saved = {}; const bot = await bots.update(params.botId, params.changes, saved); return { bot: await titled(await withWorkspace(bot)), ...saved } }
       case 'profile.create': {
         await harnessGate(params.input.harness)
@@ -283,6 +310,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
         const bot = await bots.create(params.input, params.id === undefined ? { saved } : { id: params.id, saved })
         return { bot: await titled(await withWorkspace(bot)), ...saved }
       }
+      case 'profile.syncPendingDocs': await bots.drainPendingDocs(params.botId, () => accepting && !exiting); return { done: true }
       case 'profile.launchContext': return { launchContext: await launchContext(params) }
       case 'docs.list': await currentBot(params.botId); return { files: await call('project.docs.list', { botId: params.botId }) }
       case 'docs.read': await currentBot(params.botId); return call('project.docs.read', params)
@@ -378,7 +406,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     ;(callback ? validateMembersCallback : validateMembersRequest)(method, params, context)
     assertContext(context)
     return track(() => contexts.run(context, async () => {
-      const changesProjection = !['profiles.cli', 'profiles.read', 'profile.read', 'profile.preview', 'removals.read', 'owner.read', 'rules.read', 'rules.history', 'schedules.list', 'profile.launchContext', 'profile.rulesRevision', 'docs.list', 'docs.read', 'docs.write', 'jobTitles.read', 'jobTitles.request', 'jobTitles.requests'].includes(method)
+      const changesProjection = !['profiles.cli', 'profiles.read', 'profile.read', 'profile.preview', 'removals.read', 'owner.read', 'rules.read', 'rules.history', 'schedules.list', 'profile.launchContext', 'profile.syncPendingDocs', 'profile.rulesRevision', 'docs.list', 'docs.read', 'docs.write', 'jobTitles.read', 'jobTitles.request', 'jobTitles.requests'].includes(method)
       try {
         const result = await execute(method, params)
         validateMembersResult(method, result)

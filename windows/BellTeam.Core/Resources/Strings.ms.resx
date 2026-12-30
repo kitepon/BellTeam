@@ -101,6 +101,7 @@
   <data name="Approvals_Field_3" xml:space="preserve"><value>Latar belakang</value></data>
   <data name="Approvals_Field_5" xml:space="preserve"><value>Keutamaan</value></data>
   <data name="Approvals_Field_6" xml:space="preserve"><value>Syor</value></data>
+  <data name="Approvals_QuoteHeader" xml:space="preserve"><value>Approval Box “{title}”</value></data>
   <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>Anda</value></data>
   <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>Ada aktiviti lain</value></data>
   <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>{0} menghantar permohonan</value></data>
@@ -348,6 +349,24 @@
   <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>Berjalan</value></data>
   <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Disekat</value></data>
   <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>Belum mula</value></data>
+  <data name="LatticeDetail_Done" xml:space="preserve"><value>Selesai</value></data>
+  <data name="LatticeDetail_Retired" xml:space="preserve"><value>Ditarik balik</value></data>
+  <data name="LatticeDetail_Blocked" xml:space="preserve"><value>Disekat</value></data>
+  <data name="LatticeDetail_WaitDecision" xml:space="preserve"><value>Menunggu keputusan</value></data>
+  <data name="LatticeDetail_WaitPrevious" xml:space="preserve"><value>Menunggu tugas sebelumnya selesai</value></data>
+  <data name="LatticeDetail_More" xml:space="preserve"><value>{0} lagi</value></data>
+  <data name="LatticeDetail_WaitConnection" xml:space="preserve"><value>Menunggu sambungan</value></data>
+  <data name="LatticeDetail_WaitOwner" xml:space="preserve"><value>Menunggu tindakan {0}</value></data>
+  <data name="LatticeDetail_Ready" xml:space="preserve"><value>Boleh dimulakan</value></data>
+  <data name="LatticeDetail_ReadyUnassigned" xml:space="preserve"><value>Boleh mula selepas ditugaskan</value></data>
+  <data name="LatticeDetail_NotStarted" xml:space="preserve"><value>Belum bermula</value></data>
+  <data name="LatticeDetail_Links" xml:space="preserve"><value>Tugas sebelumnya {0} ・ Tugas seterusnya {1}</value></data>
+  <data name="LatticeDetail_Record" xml:space="preserve"><value>Rekod</value></data>
+  <data name="LatticeDetail_Finished" xml:space="preserve"><value>Tamat {0} JST</value></data>
+  <data name="LatticeDetail_Time" xml:space="preserve"><value>{0} JST</value></data>
+  <data name="LatticeDetail_ShowAll" xml:space="preserve"><value>Tunjuk semua</value></data>
+  <data name="LatticeDetail_Fold" xml:space="preserve"><value>Tutup</value></data>
+  <data name="LatticeDetail_Now" xml:space="preserve"><value>Kini</value></data>
   <data name="LatticeChart_Title_1" xml:space="preserve"><value>Tugas tanpa nama</value></data>
   <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Tiada petugas</value></data>
   <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>Akan dipaparkan secara automatik apabila rekod tersedia.</value></data>
@@ -1147,4 +1166,13 @@ Ahli terlibat
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>Jawatan</value></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>Peraturan jawatan dan permohonan pindaan</value></data>
   <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>Senarai MCP dan tambah MCP peribadi</value></data>
+  <data name="CloneChat_All" xml:space="preserve"><value>Semua</value></data>
+  <data name="CloneChat_Main" xml:space="preserve"><value>Utama</value></data>
+  <data name="CloneChat_Tab" xml:space="preserve"><value>Klon {0}</value></data>
+  <data name="CloneChat_TabUnnumbered" xml:space="preserve"><value>Klon</value></data>
+  <data name="CloneChat_Name" xml:space="preserve"><value>{0} (Klon {1})</value></data>
+  <data name="CloneChat_NameUnnumbered" xml:space="preserve"><value>{0} (Klon)</value></data>
+  <data name="CloneChat_SendTo" xml:space="preserve"><value>Hantar ke: {0}</value></data>
+  <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Data lama</value></data>
+  <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Padam dan pindahkan data lama</value></data>
 </root>

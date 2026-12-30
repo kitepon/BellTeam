@@ -97,6 +97,7 @@ public sealed class WorkGraphCanvas : Control
     /// <summary>One frame: step the simulation, place the chips, and draw. Time is passed in so a seam can run the graph without waiting.</summary>
     internal void Frame(double now)
     {
+        Model.ReduceMotion = SystemMotion.Reduced();
         if (Bounds.Width < 1 || Bounds.Height < 1) return;
         lastFrame = frameNow = now;
         Model.Step(now, new GraphSize(Bounds.Width, Bounds.Height), default);
@@ -195,7 +196,7 @@ public sealed class WorkGraphCanvas : Control
 
     /// <summary>The requester's colour: the avatar picture's representative colour, else the node's colour (Mac AvatarTone).</summary>
     private Color Tone(string botId) =>
-        Model.Bodies.TryGetValue(botId, out var body) ? Slot(body.Node).Tone ?? BellColors.Accent(body.Node.Color) : BellColors.Accent("violet");
+        Model.Bodies.TryGetValue(botId, out var body) ? Slot(body.Node).Tone ?? BellColors.Accent(botId, body.Node.Color) : BellColors.Accent("violet");
 
     // MARK: Drawing
 
@@ -275,7 +276,7 @@ public sealed class WorkGraphCanvas : Control
         var (avatar, nameFrame) = Model.Frames(body, now);
         var node = body.Node; var slot = Slot(node);
         Color Tint(Color color) => live ? color : WorkGraphColors.Dim(color);
-        var accent = Tint(BellColors.Accent(node.Color));
+        var accent = Tint(Tone(node.BotId));
         var ringTone = Tint(Tone(node.BotId)); // the ring follows the avatar's representative colour like the request lines (Mac AvatarTone), else node.Color
         using var all = context.PushOpacity(look.Opacity);
         if (node.Working)
@@ -289,7 +290,33 @@ public sealed class WorkGraphCanvas : Control
         }
         // A linked member (it only receives requests) is drawn fainter.
         var tile = R(avatar); var corner = tile.Width * 0.31;
-        using (context.PushOpacity(node.Working ? 1 : 0.55))
+        var dimming = node.Working ? 1 : 0.55;
+        // behavior-spec "Active clones": the same avatar once more behind, up and right, then a canvas outline so two flat tiles stay two.
+        if (node.ActiveCloneCount >= 1)
+        {
+            using (context.PushOpacity(dimming * 0.7)) DrawTile(tile.Translate(new Vector(0.14 * tile.Width, -0.14 * tile.Width)));
+            // Outside the dimming: an opaque underlay, so the back copy cannot show through a see-through front tile and the front looks as it does alone.
+            context.DrawRectangle(WorkGraphText.Canvas, new Pen(WorkGraphText.Canvas, 2), tile.Inflate(1), corner + 1, corner + 1);
+        }
+        using (context.PushOpacity(dimming)) DrawTile(tile);
+        if (IsFocused && FocusedMember == node.BotId)
+        {
+            var focus = new Rect(tile.X - 6, tile.Y - 6, tile.Width + 12, tile.Height + 12);
+            context.DrawRectangle(null, new Pen(BellTheme.Violet, 2), focus, corner + 6, corner + 6);
+        }
+        if (!Model.NameHidden(body, now)) DrawName(context, node, nameFrame);
+        // ×total from three seats on, centered on the front tile's bottom-right corner, over the name.
+        if (node.ActiveCloneCount >= 2)
+        {
+            using var dim = context.PushOpacity(node.Working ? 1 : 0.55);
+            var text = new FormattedText(CloneCount.Badge(node.ActiveCloneCount)!, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, WorkGraphText.Letter, 11, Brushes.White);
+            var width = Math.Max(text.Width + 10, text.Height + 2); var height = text.Height + 2;
+            var capsule = new Rect(tile.Right - width / 2, tile.Bottom - height / 2, width, height);
+            context.DrawRectangle(Solid(Tint(BellColors.Accent("violet"))), new Pen(WorkGraphText.Canvas, 1.5), capsule, height / 2, height / 2);
+            context.DrawText(text, new Point(capsule.X + (width - text.Width) / 2, capsule.Y + 1));
+        }
+
+        void DrawTile(Rect tile)
         {
             using (context.PushClip(new RoundedRect(tile, corner)))
             {
@@ -306,17 +333,10 @@ public sealed class WorkGraphCanvas : Control
                 else
                 {
                     var letter = new FormattedText(slot.Failed ? "!" : StringInfo.GetNextTextElement(node.Name), CultureInfo.GetCultureInfo("ja-JP"), FlowDirection.LeftToRight, WorkGraphText.Letter, tile.Width * 0.42, Brushes.White);
-                    context.DrawText(letter, new Point(tile.X + (tile.Width - letter.Width) / 2, tile.Y + (tile.Height - letter.Height) / 2));
-                }
+                    context.DrawText(letter, new Point(tile.X + (tile.Width - letter.Width) / 2, tile.Y + (tile.Height - letter.Height) / 2));                }
             }
             context.DrawRectangle(null, new Pen(Solid(Colors.White, 0.7), 1), new Rect(tile.X + 0.5, tile.Y + 0.5, Math.Max(0, tile.Width - 1), Math.Max(0, tile.Height - 1)), corner, corner);
         }
-        if (IsFocused && FocusedMember == node.BotId)
-        {
-            var focus = new Rect(tile.X - 6, tile.Y - 6, tile.Width + 12, tile.Height + 12);
-            context.DrawRectangle(null, new Pen(BellTheme.Violet, 2), focus, corner + 6, corner + 6);
-        }
-        if (!Model.NameHidden(body, now)) DrawName(context, node, nameFrame);
     }
 
     /// <summary>A name with a 3 pt halo in the canvas colour, so a line or chip below it cannot cut through the letters (behavior-spec.md "Clearance").</summary>
@@ -503,7 +523,8 @@ public sealed class WorkGraphCanvas : Control
         {
             if (!Model.Bodies.TryGetValue(item.Id, out var body)) return null;
             var minutes = Math.Max(0, (int)((Model.Clock() - body.ActiveSince) / 60));
-            return body.Node.Working ? LinuxStrings.WorkGraphView_Describe_1(body.Node.Name, minutes) : LinuxStrings.WorkGraphView_Describe_2(body.Node.Name);
+            var said = body.Node.Working ? LinuxStrings.WorkGraphView_Describe_1(body.Node.Name, minutes) : LinuxStrings.WorkGraphView_Describe_2(body.Node.Name);
+            return CloneCount.Badge(body.Node.ActiveCloneCount) is { } total ? $"{said}、{total}" : said;
         }
         if (!Model.Lines.TryGetValue(item.Id, out var line)) return null;
         string Name(string id) => Model.Bodies.TryGetValue(id, out var body) ? body.Node.Name : id;

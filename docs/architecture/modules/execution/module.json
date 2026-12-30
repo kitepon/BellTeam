@@ -5,6 +5,8 @@
   "scope": "起動・配送実行・完了観測、モデル適用と再開、停止・session・Goal。Aiterm内部は担当外",
   "external": false,
   "provides": [
+    "clone-seats",
+    "model-catalog",
     "turn",
     "configuration",
     "stop",
@@ -14,6 +16,7 @@
     "fork"
   ],
   "uses": [
+    { "module": "runtime", "port": "throughline-runner" },
     {
       "module": "usage",
       "port": "harnessCli (installed, watch)"
@@ -56,6 +59,10 @@
     },
     {
       "module": "terminals",
+      "port": "registry"
+    },
+    {
+      "module": "terminals",
       "port": "reachability"
     },
     {
@@ -93,6 +100,7 @@
     "src/execution-generation.mjs",
     "src/execution-dispatcher.mjs",
     "src/aiterm-transport.mjs",
+    "src/antigravity-model-id.mjs",
     "src/execution-transport.mjs",
     "src/execution-bridge.mjs",
     "src/capacity-continuation.mjs",
@@ -170,6 +178,7 @@
     "src/seat-approvals.mjs",
     "src/seat-turns.mjs",
     "src/idle-sessions.mjs",
+    "src/clone-seats.mjs",
     "src/seat-oom-bias.mjs",
     "src/bot-administration.mjs",
     "src/automatic-configuration-application.mjs",
@@ -178,6 +187,7 @@
     "src/team-background-summary.mjs",
     "src/background-summary-runner.mjs",
     "src/background-summary-worker.mjs",
+    "src/run-summary-claude.mjs",
     "src/harness-cli-wait.mjs",
     "src/gemini-web-seat.mjs",
     "src/model-catalog.mjs",
@@ -227,8 +237,11 @@
     "test/approval-box-client.test.mjs",
     "test/automatic-configuration-application.test.mjs",
     "test/bot-administration.test.mjs",
+    "test/reconfigure-restart-path.test.mjs",
     "test/bot-configuration-lock-http.test.mjs",
     "test/bot-goals.test.mjs",
+"test/delivery-failure-report.test.mjs",
+"test/goal-read-short-circuit.test.mjs",
     "test/bot-session-state.test.mjs",
     "test/capacity-continuation.test.mjs",
     "test/command-wait-running.test.mjs",
@@ -284,6 +297,8 @@
     "test/helpers/execution-runtime-guest.mjs",
     "test/http-seat-capabilities.test.mjs",
     "test/idle-sessions.test.mjs",
+    "test/clone-seats.test.mjs",
+    "test/execution-shutdown-waits.test.mjs",
     "test/known-limited-hold.test.mjs",
     "test/launch-count.test.mjs",
     "test/launch-gate.test.mjs",
@@ -332,13 +347,17 @@
     "test/seat-activity.test.mjs",
     "test/seat-approvals.test.mjs",
     "test/seat-image.test.mjs",
+    "test/seat-in-use.test.mjs",
     "test/seat-launch-error-fields.test.mjs",
     "test/seat-oom-bias.test.mjs",
     "test/seat-turns.test.mjs",
+    "test/turbo-auto-approve.test.mjs",
     "test/seat-view-shadow.test.mjs",
     "test/stop-failure-report.test.mjs",
     "test/sweep-refusal.test.mjs",
     "test/team-background-summary.test.mjs",
+    "test/limit-wait.test.mjs",
+    "test/cut-turn-resume.test.mjs",
     "test/terminal-history.test.mjs",
     "test/update-hold.test.mjs"
   ]

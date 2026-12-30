@@ -64,12 +64,27 @@ flowchart TD
 | env選択 | `run-seat-command` → `baseBotEnvironment/loadBotEnvironment` | configuredのみprojectのenv.shを評価。baseはsetupや短命操作用。env.shのJSON値を通常logへ出さない。シェルの出力はpipeでなくfileで受け、終了だけを待つ（env.shの背景jobがpipeを握っても起動は止まらない） |
 | H1固定base | `fixedResumeBase/checkResumeEnvironment` | 信頼済み固定pathをclearenv後に適用し、configured読込後の逸脱は拒否。汎用dynamic envは許可しない |
 | 子の取消 | `run-seat-command.run/signalGroup` | detached process groupへsignal。250ms後のKILLを受信時に予約し、leader終了後もgroupが残れば待つ |
-| JSONの回収 | `createSeatProcessRunner` | stdout/stderr合計maxBuffer（長く動かし続けるコマンドだけ`discardOutput: true`で出力を保持せず数えもしない。端末鍵保持が合計で64KiBを超えて殺される不具合の修理）、stdin EOF、start/input/nonzero/abortを区別。stdio close前に取消完了を返さない |
+| JSONの回収 | `createSeatProcessRunner` | stdout/stderr合計maxBuffer（長く動かし続けるコマンドだけ`discardOutput: true`で出力を保持せず数えもしない。端末鍵保持が合計で64KiBを超えて殺される不具合の修理）、stdin EOF、start/input/nonzero/abortを区別。stdio close前に取消完了を返さない。止めた実行だけは[Stopped seat runs](#stopped-seat-runs-child-exit-ends-the-wait)の契約で子のexit後にstdioを閉じる |
 | 許可操作 | `run-seat-runtime.operate` | UID/cwd/root/home検証後、project/memoryは公開method集合だけ。通常memory操作で全件initializeしない |
 | 会話添付の一時file | `SeatRuntime.writeTemporaryImage/removeTemporaryImage` | UID1000で生成名の画像を0600/wx作成・削除し、読むCLIと所有者を揃える。server UID1001で作らない |
 | project管理 | `ProjectFiles.claim/initialize/writeInstructions/prepareStartupContext/remove` | 既存projectをclaimしない。docs/environment/設定画、git初期化、個別AGENTSと短期記憶を所有 |
 | 設定画 | `CharacterSheets.list/open` | 正本直下の許可画像のみ。openはO_NOFOLLOWとfile検証。draftsを一覧へ出さない |
 | 画像stream | `createSeatStreamRunner/run-seat-character-sheet` | 先頭metadata→body、size/終了codeを確認するまで最後の1byteを保留。HTTP切断で子を停止 |
+
+### Stopped seat runs: child exit ends the wait
+
+Owner: Molly. From `bug-body-restart-45s-outage-20261228` (e4).
+
+A process that left the command's process group (Aiterm's ssh ControlMaster) keeps a copy of the run's stderr, so `close` never fires although the privileged entry has exited. A *stopped* run (abort or `SEAT_BUFFER_EXCEEDED`) discards its output anyway, so once the entry has exited `createSeatProcessRunner` destroys the child's stdin/stdout/stderr and lets `close` follow. A run that was not stopped still reads to the end. On a forwarded signal the entry exits only after the command's group is gone (`run-seat-command`). If the entry had already exited before the abort, it left without checking the group, so a same-group background job may still run when `ABORT_ERR` is reported; this is accepted (no wait or guard). Error codes are unchanged; no timeout is added and nothing calls `process.exit()`.
+
+| State | Event | Next |
+|---|---|---|
+| running | abort / output over maxBuffer | stopped: SIGTERM to the entry |
+| running | entry exit, pipes still open | exited: keep reading |
+| running / exited | `close` | settled by exit code |
+| stopped | entry exit | destroy stdio -> `close` -> reject with the stop error |
+| exited | abort (Body shutdown included) / output over maxBuffer | stopped: destroy stdio at once (no further exit will come) |
+| stopped | entry does not exit | stays pending (unchanged; the wrapper escalates to SIGKILL after 250 ms) |
 
 streamの役割は巨大な画像を全量JSONへ載せないこと。通常の`SeatRuntime.readImage`は小さい会話添付をbase64で回収する別窓口であり、二つを同じbuffer方式へ統合しない。
 
@@ -220,7 +235,7 @@ flowchart LR
   Consumer -->|各project既read + signal| Read[Throughline公開read]
 ```
 
-consumerは既createSeatProcessRunner(root,{environment:'base'})を直接使う。inputはUTF8 1MiB以内、stdout/stderr合計は既16MiB、input+EOF/close/非0拒否/取消時の子回収は既runnerの契約のまま。signalをJSONへ入れずoptionsへ渡す。結果schema/両上限での編成・分割/pending/消費cursor/tokenの保存はruntimeへ移さない。ThroughlineのDB/WAL fallbackや新しいruntime業務handler、daemonは加えない。
+consumerは既createSeatProcessRunner(root,{environment:'base'})を直接使う。inputはUTF8 1MiB以内、stdout/stderr合計は既16MiB、input+EOF/close/取消時の子回収は既runnerの契約のまま。非0終了はacceptNonzeroで受け、閉じた符号に分類してthrowする（[observation](../conversation/observation.md#closed-reason-and-target)）。signalをJSONへ入れずoptionsへ渡す。結果schema/両上限での編成・分割/pending/消費cursor/tokenの保存はruntimeへ移さない。ThroughlineのDB/WAL fallbackや新しいruntime業務handler、daemonは加えない。
 
 runtimeの限定確認は旧method非公開と旧dispatch拒否、残存callerの責任確認だけ。conversation-services/self-turnsの旧callerはN102のconsumer差分で外すため、runtime単独では採用しない。既runner人工8case/製品試験/実DB/席/Host/本番は再走しない。
 

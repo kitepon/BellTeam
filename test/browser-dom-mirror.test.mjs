@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { createBrowserService } from '../src/browser/engine.mjs'
+import { optInAuto } from './browser-opt-in-auto.mjs'
 import { sanitizeMirrorHtml } from '../src/browser/dom-mirror.mjs'
 
 test('ミラーのHTMLからscript/noscript/object/embed・on*・javascript:を除き、CSPとbaseを入れる', () => {
@@ -45,6 +46,7 @@ async function open(t, options) {
   await browser.initialize()
   t.after(() => browser.close())
   const session = await browser.openSession({ actorKind: 'owner', url: 'https://example.org/' })
+  optInAuto(browser, session.sessionId, env.calls)
   const attach = () => { const s = env.sub(); browser.attachLiveSubscriber(session.sessionId, s); return s }
   const send = (s, msg) => s.handlers.message(JSON.stringify(msg))
   return { ...env, browser, session, attach, send }
@@ -125,6 +127,7 @@ test('domInputはbtIdとx,yを渡し、不正な操作とvideo中は無視する
   e.send(a, { type: 'domInput', action: 'drop-table' })
   await until(() => e.calls.inputs.length === 2)
   assert.deepEqual(e.calls.inputs.map(i => [i.action, i.btId, i.x, i.y, i.value]), [['click', 'bt-1', 3, 4, ''], ['input', 'bt-2', undefined, undefined, 'Crucial DDR5']])
+  e.state.html = '<html><head></head><body>changed</body></html>'
   e.emit({ type: 'domChanged', targetId: e.session.activeTargetId, payload: 'd' })
   await until(() => a.got.filter(m => m.type === 'dom_snapshot').length >= 2)
   assert.equal(a.got.filter(m => m.type === 'dom_snapshot').at(-1).seq >= 2, true)
@@ -151,4 +154,22 @@ test('購読者が0になるとDOM配信もScreencastも止まり、再接続で
   const b = e.attach()
   await until(() => types(b).includes('dom_snapshot'))
   assert.equal(e.calls.watch, 2)
+})
+
+test('rm-default rm-close a new session starts pinned to video: no DOM work until dom is asked, and closing stops it', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-dom-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const env = setup()
+  const bots = new Map(); bots.refresh = async () => {}
+  const browser = createBrowserService({ root, bots, driverFactory: async () => env.driver })
+  await browser.initialize()
+  t.after(() => browser.close())
+  const { sessionId } = await browser.openSession({ actorKind: 'owner', url: 'https://example.org/' })
+  const s = env.sub(); browser.attachLiveSubscriber(sessionId, s)
+  assert.deepEqual(s.got.find(m => m.type === 'renderMode'), { type: 'renderMode', mode: 'video', reason: 'default', pinned: 'video', webrtcAvailable: false, iceServers: [] })
+  assert.deepEqual([env.calls.screencast, env.calls.watch, env.calls.snapshot], [1, 0, 0])
+  s.handlers.message(JSON.stringify({ type: 'setRenderMode', pinned: 'dom' }))
+  await until(() => types(s).includes('dom_snapshot'))
+  await browser.close()
+  assert.equal(env.calls.unwatch > 0, true)
 })

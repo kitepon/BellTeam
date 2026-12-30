@@ -50,6 +50,21 @@ public sealed class SettingsFallbackTests
     }
 
     [Fact]
+    public void GeminiWebLimitsMatchTheBareModelName()
+    {
+        var next = new FallbackStep("claude", "claude-opus");
+        int? Active(string model, string scope) => RateLimitFallback.ActiveStep(new([new("gemini-web", model), next]),
+            new() { Harnesses = [new() { Harness = "gemini-web", Slots = [new() { Limits = [new(scope, null, null, null)] }] }, new() { Harness = "claude", KnownLimited = [] }] });
+        Assert.Equal(1, Active("4-carbon", "model:carbon"));
+        Assert.Equal(1, Active("4-carbon", "all"));
+        Assert.Equal(1, Active("", "all"));
+        Assert.Null(Active("4-carbon", "model:neon"));
+        Assert.Null(Active("", "model:carbon"));
+        Assert.Null(Active("gemini-web", "model:carbon"));
+        Assert.Equal("Carbon", AccountText.ScopeLabel("model:carbon"));
+    }
+
+    [Fact]
     public void GeminiWebIsAHomeChoiceOnlyAndNeverAFallbackTarget()
     {
         string[] Ids(int index, bool listed, string current) => [.. RateLimitFallback.Choices(index, listed, current).Select(item => item.Id)];

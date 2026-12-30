@@ -27,5 +27,17 @@
   "kind.sudo": "Contraseña de sudo",
   "secret.label": "{kind} de la terminal {id}",
   "secret.loginLabel": "Contraseña de inicio de sesión del {os} de la terminal {id}",
-  "folder.insideGit": "Esta carpeta está dentro de un repositorio Git en el {os}. Elige una carpeta fuera de cualquier repositorio."
+  "folder.insideGit": "Esta carpeta está dentro de un repositorio Git en el {os}. Elige una carpeta fuera de cualquier repositorio.",
+  "products.node": "Actualiza Node.js en esta terminal a la versión 22 o posterior.",
+  "products.install": "La instalación falló en esta terminal. Se reintentará en el próximo inicio.",
+  "products.addon": "Se necesita KiteTab 1.0.0 (la versión con complemento de Chrome), que todavía no se publicó. Por ahora no hay nada que hacer.",
+  "products.openChrome": "KiteTab funciona cuando Chrome está abierto y se aceptó el complemento KiteTab. Una sesión iniciada antes debe iniciarse de nuevo.",
+  "products.access": "Permite el control desde SSH en Accesibilidad en esta terminal.",
+  "products.desktop": "Esta conexión no puede controlar el escritorio (no hay una sesión de escritorio interactiva).",
+  "products.retry": "No se pudo revisar esta terminal. Se reintentará en el próximo inicio.",
+  "products.uv": "Instala uv en esta terminal.",
+  "products.recallRun": "Para usar KiteRecall, ejecuta en esta terminal: {command}",
+  "products.typesafeKey": "Escribe tu clave de API de TypeSafe en un archivo y ejecuta: {command} (para conservar la configuración de jev-bookmarks: kiterecall install)",
+  "products.history": "No se puede leer el historial de Chrome. Abre Chrome una vez en esta terminal y permite el acceso a su historial.",
+  "products.typesafe": "KiteRecall envía títulos, nombres de host y rutas de páginas (y, con keep, texto parcialmente oculto) a TypeSafe con tu propia clave."
 }

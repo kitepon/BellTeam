@@ -49,6 +49,30 @@ test('a user.complete that says stream:true marks the prepared turn, so the save
   assert.deepEqual(seen, { stream: true, reply: 'PONG' })
 })
 
+test('an Owner delivery reports once, from execution\'s onTurnEnd, after the reply row (r50 B4)', async t => {
+  const turns = []
+  let callTurnEnd = true
+  const f = await fixture(t, { onTurnEnd: turn => turns.push(turn), dispatch: async ({ callbacks }) => {
+    await callbacks.onStatus('running')
+    if (callTurnEnd) callbacks.onTurnEnd({ startedAt: '2000-01-01T00:00:00.000Z', endedAt: '2000-01-01T00:00:01.000Z' })
+    await new Promise(setImmediate)
+    assert.equal(turns.length, 0, 'held until the reply row is saved')
+    await callbacks.onUserComplete('answer')
+    return { delivery: 'running' }
+  } })
+  const send = async () => f.service.dispatchSaved((await f.service.receive({ ...f.input, from: 'user' })).delivery_id)
+  await send()
+  const rows = (await readFile(f.service.logPath, 'utf8')).trim().split('\n').map(JSON.parse)
+  const reply = rows.find(row => row.message === 'answer')
+  assert.equal(turns.length, 1)
+  assert.equal(turns[0].context, 'owner')
+  assert.equal(turns[0].startedAt, '2000-01-01T00:00:00.000Z')
+  assert.ok(turns[0].endedAt >= reply.at)
+  turns.length = 0; callTurnEnd = false // a follow-up is queued: execution keeps the report, finishUserTurn must not fire its own
+  await send()
+  assert.equal(turns.length, 0)
+})
+
 test('write failure rejects receipt; failed claim does not call execution', async t => {
   let dispatches = 0
   const f = await fixture(t, { dispatch: async () => { dispatches++; return { delivery: 'running' } } })

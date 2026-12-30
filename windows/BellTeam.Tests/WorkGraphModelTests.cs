@@ -55,6 +55,19 @@ public sealed class WorkGraphModelTests
         Assert.NotNull(model.Lines["c>a"].EndedAt);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)] // the snapshot can arrive before the canvas has a size
+    public void ALoneMemberStandsInTheMiddle(bool sizedFirst)
+    {
+        var model = NewModel(); var size = new GraphSize(800, 600);
+        if (sizedFirst) Frame(model, 0, size);
+        model.Apply(Snapshot("e", 1, [], [Node("a")], []), 0);
+        foreach (var t in Stride(0, 20, 1.0 / 60)) Frame(model, t, size);
+        var at = model.Bodies["a"].Position;
+        Assert.True(Math.Abs(at.X - 400) < 2 && Math.Abs(at.Y - 300) < 2, at.ToString());
+    }
+
     [Fact]
     public void LayoutStaysInsideAndApartWithManyMembers()
     {
@@ -232,6 +245,40 @@ public sealed class WorkGraphModelTests
         Frame(model, 15.0 / 30, size); Frame(twin, 15.0 / 30, size);
         Assert.Equal(2, model.Bodies.Values.Count(body => body.GlideFrom is not null)); // 30 frames: exactly one pair swaps
         Assert.Equal(twin.Heat, model.Heat, 1e-12); // alpha is not changed
+    }
+
+    [Fact]
+    public void TheLayoutSettlesAndAChangeStartsItAgain()
+    {
+        var size = new GraphSize(800, 800);
+        var model = NewModel();
+        Frame(model, 0, size);
+        model.Apply(Snapshot("e", 1, [], [Node("a"), Node("b")], [Edge("a", "b")]), 0);
+        Assert.Equal(1, model.Heat);
+        foreach (var t in Stride(0, 8, 1.0 / 60)) Frame(model, t, size);
+        Assert.Equal(0, model.Heat);
+        Assert.All(model.Bodies.Values, body => Assert.Equal(default, body.Velocity));
+        var placed = model.Bodies.Values.Select(body => body.Position).ToArray();
+        foreach (var t in Stride(8, 20, 1.0 / 60)) Frame(model, t, size);
+        Assert.Equal(placed, model.Bodies.Values.Select(body => body.Position));
+        Assert.Equal(WorkGraphClock.Working, model.ClockState(20));
+        model.ReduceMotion = true;
+        Assert.Equal(WorkGraphClock.Still, model.ClockState(20));
+        model.ReduceMotion = false;
+        model.Apply(Batch(2, new WorkGraphChange.MemberUpdate(Node("a", "linked")), new WorkGraphChange.MemberUpdate(Node("b", "linked"))), 20);
+        Assert.Equal(1, model.Heat);
+        Assert.Equal(WorkGraphClock.Moving, model.ClockState(20));
+        foreach (var t in Stride(20, 28, 1.0 / 60)) Frame(model, t, size);
+        Assert.Equal(WorkGraphClock.Still, model.ClockState(28)); // nobody works
+    }
+
+    [Fact]
+    public void AnEmptyGraphCoolsToo()
+    {
+        var model = NewModel();
+        model.Apply(Snapshot("e", 1, [], [], []), 0);
+        foreach (var t in Stride(0, 8, 1.0 / 60)) Frame(model, t, new GraphSize(800, 800));
+        Assert.Equal(WorkGraphClock.Still, model.ClockState(8));
     }
 
     [Fact]

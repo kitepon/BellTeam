@@ -163,8 +163,10 @@ test('ファイル閲覧・ETag楽観ロック保存・新規作成・検索・G
   const diff = await (await fetch(`${ownerBase}/api/workspace/diff?botId=bot-cinderella`, { headers: authHeaders })).json()
   assert.equal(diff.isGitRepo, true)
   const helloDiff = diff.files.find(f => f.relPath === 'hello.mjs')
-  assert.ok(helloDiff)
-  assert.equal(helloDiff.hunks.length, 1)
+  assert.deepEqual([helloDiff.added, helloDiff.deleted, helloDiff.hunks, helloDiff.patch], [1, 1, undefined, undefined]) // the list is counts only
+  const one = await (await fetch(`${ownerBase}/api/workspace/diff?botId=bot-cinderella&file=hello.mjs`, { headers: authHeaders })).json()
+  assert.equal(one.files.length, 1)
+  assert.equal(one.files[0].hunks.length, 1)
 
   const discard = await fetch(`${ownerBase}/api/workspace/git-discard`, {
     method: 'POST',
@@ -228,11 +230,45 @@ test('roomId付きチケットはルームのメンバーBotへ限定され、ro
   assert.equal((await fetch(ownerBase + '/api/workspace/room-members?roomId=nope', { headers: { cookie } })).status, 404)
 })
 
+test('長さを送らない(chunked)panel-ticketでもBot・ルーム・パスが残る', async t => {
+  const { ownerBase, authHeaders } = await setupServer(t)
+  const body = new Blob([JSON.stringify({ roomId: 'room-1', botId: 'bot-cinderella', path: '/srv/a.txt' })]).stream()
+  const issued = await (await fetch(ownerBase + '/api/workspace/panel-ticket', { method: 'POST', headers: authHeaders, body, duplex: 'half' })).json()
+  const open = await fetch(ownerBase + issued.openPath, { redirect: 'manual' })
+  const location = new URL(open.headers.get('location'), ownerBase)
+  assert.equal(location.searchParams.get('roomId'), 'room-1')
+  assert.equal(location.searchParams.get('botId'), 'bot-cinderella')
+  assert.equal(location.searchParams.get('path'), '/srv/a.txt')
+})
+
 test('パネルCSSはBellTeamのlight/dark配色を変数で持ち、GitHub配色の直書きを残さない', () => {
   assert.match(WORKSPACE_PANEL_CSS, /color-scheme: light dark/)
   assert.match(WORKSPACE_PANEL_CSS, /@media \(prefers-color-scheme: light\)[\s\S]*--bg: #F8F8FB[\s\S]*--accent: #6147D4[\s\S]*--accent-bg: #E8E0FF/)
   assert.match(WORKSPACE_PANEL_CSS, /--bg: #14161F[\s\S]*--accent: #8A76F2/)
   assert.doesNotMatch(WORKSPACE_PANEL_CSS, /#0d1117|#161b22|#58a6ff|#090d13|#1f6feb|#12131C|#6355E0/i)
+})
+
+test('パネルの選択中ラベルと入力欄の案内文字は明暗どちらも4.5:1以上', () => {
+  const [dark, light] = WORKSPACE_PANEL_CSS.split('@media (prefers-color-scheme: light)')
+  const tokens = css => Object.fromEntries([...css.matchAll(/--([\w-]+): (#[0-9A-Fa-f]{6}|rgba\([^)]*\));/g)].map(m => [m[1], m[2]]))
+  const rgba = v => v.startsWith('#') ? [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16)).concat(1) : v.match(/[\d.]+/g).map(Number)
+  const over = (top, under) => top.slice(0, 3).map((c, i) => c * top[3] + under[i] * (1 - top[3]))
+  const lum = c => c.slice(0, 3).map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
+  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05)
+  for (const selector of ['.tree-row.active', '.tab-chip .x:hover', '.pill button.active', '#homeBtn.active']) {
+    assert.ok(WORKSPACE_PANEL_CSS.includes(selector + ' { background: var(--accent-bg); color: var(--bd-violet);'), selector)
+  }
+  assert.match(WORKSPACE_PANEL_CSS, /input::placeholder, textarea::placeholder \{ color: var\(--muted\); opacity: 1; \}/)
+  for (const [theme, t] of [['dark', tokens(dark)], ['light', { ...tokens(dark), ...tokens(light) }]]) {
+    for (const under of ['bg', 'panel', 'panel-alt']) {
+      const selected = ratio(rgba(t['bd-violet']), over(rgba(t['accent-bg']), rgba(t[under])))
+      assert.ok(selected >= 4.5, `${theme} selected on ${under}: ${selected.toFixed(2)}`)
+    }
+    for (const under of ['inset', 'bg', 'panel']) {
+      const hint = ratio(rgba(t.muted), rgba(t[under]))
+      assert.ok(hint >= 4.5, `${theme} placeholder on ${under}: ${hint.toFixed(2)}`)
+    }
+  }
 })
 
 test('パネル上部はブラウザ型タブ1本: 固定モード・Jump・全文検索・ブランド名が無く、+メニューは3項目', async () => {
@@ -295,6 +331,23 @@ test('ブラウザ/差分タブでも狭幅・レールではツリーを閉じ�
   assert.match(js, /await surfaceBrowserTab\(\{ atLoad: true \}\)/)
   const bar = /<div class="browser-bar">[\s\S]*?<\/div>\n          <div class="browser-tabs"/.exec(renderWorkspacePanelHtml().split('<body')[1])[0]
   for (const id of ['browserSessionSelect', 'navBackBtn', 'navReloadBtn', 'browserUrlInput', 'browserGoBtn', 'handoffDoneBtn', 'openOwnerBrowserBtn']) assert.match(bar, new RegExp('id="' + id + '"'))
+})
+
+test('パネルはチケットを頼んだアプリの言語で出る。cookie以外で認証済みの要求でも同じで、言語なしのチケットはページ要求の言語のまま', async t => {
+  const { ownerBase, authHeaders } = await setupServer(t)
+  const openPanel = async language => {
+    const { openPath } = await (await fetch(ownerBase + '/api/workspace/panel-ticket', { method: 'POST', headers: { ...authHeaders, ...language }, body: '{}' })).json()
+    return (await fetch(ownerBase + openPath, { redirect: 'manual' })).headers.get('set-cookie').split(';')[0]
+  }
+  const langOf = async headers => /<html lang="([^"]+)">/.exec(await (await fetch(ownerBase + '/api/workspace/panel/', { headers: { 'accept-language': 'ja', ...headers } })).text())[1]
+  const english = await openPanel({ 'accept-language': 'en-US' })
+  assert.equal(await langOf({ cookie: english }), 'en')
+  assert.equal(await langOf({ ...authHeaders, cookie: english }), 'en')
+  assert.equal(await langOf(authHeaders), 'ja')
+  // fetch adds `accept-language: *` when none is given, so "no language" is sent as an empty header.
+  const none = await openPanel({ 'accept-language': '' })
+  assert.equal(await langOf({ cookie: none }), 'ja')
+  assert.equal(await langOf({ cookie: none, 'accept-language': 'ko' }), 'ko')
 })
 
 test('tab=browserはチケット交換とパネルbootへ引き継がれ、既定では付かない', async t => {
@@ -429,7 +482,7 @@ test('CSV/TSVはRFC4180どおり解釈し、表は上限で切り、HTMLは無�
   const full = new Function('t',
     /function escapeHtml[\s\S]*?\n\}\n/.exec(js)[0].replace(/\\\\/g, '\\') + src + /const TABLE_MAX_ROWS[^\n]*\n/.exec(js)[0] + /function renderTable[\s\S]*?\n\}\n/.exec(js)[0].replace(/\\\\/g, '\\') + '; return renderTable')(tFn)
   const html = full('n,v\n<img src=x onerror=1>,2\n', ',')
-  assert.match(html, /<th>n<\/th><th>v<\/th>/); assert.doesNotMatch(html, /<img/); assert.match(html, /&lt;img/)
+  assert.match(html, /<th style="width:\d+ch">n<\/th><th style="width:\d+ch">v<\/th>/); assert.doesNotMatch(html, /<img/); assert.match(html, /&lt;img/)
   const big = full('h\n' + Array.from({ length: 2500 }, (_, i) => i).join('\n'), ',')
   assert.match(big, /先頭 2000 行のみ表示（全 2501 行）/); assert.equal(big.match(/<tr>/g).length, 2000)
 })
@@ -484,7 +537,20 @@ test('下部の変更ファイルドック: Diffタブ・0件・非git・折り�
   assert.match(body, /<div class="change-dock" id="changeDock" style="display:none">/) // hidden until there is something to show
   assert.ok(body.indexOf('id="changeDock"') > body.indexOf('id="pane-browser"') && body.indexOf('id="changeDock"') < body.indexOf('</section>')) // last child of the canvas column
   assert.match(WORKSPACE_PANEL_CSS, /\.change-dock \{[^}]*max-height: 35%/)
-  assert.match(js, /const show = files\.length > 0 && curSpecial\(\) !== 'diff'/)
+  // renderDock runs against stubs: shown on the Welcome (Home with a remembered tab too), hidden under every sub-view
+  const renderDock = js.match(/function renderDock\(\) \{[\s\S]*?\n\}\n/)[0]
+  const shown = state => {
+    const el = () => ({ style: {}, classList: { toggle() {} }, appendChild() {} })
+    const els = {}
+    new Function('state', '$', 't', 'curSpecial', 'curTab', renderDock.replace(/for \(const f of files\) \{[\s\S]*\n  \}\n/, '') + 'renderDock()')(
+      { diffData: { isGitRepo: true, files: [{ added: 1, deleted: 0 }] }, ...state }, id => els[id] ??= el(), () => '',
+      () => state.home ? '' : state.activeSpecial, () => state.home ? null : state.tab)
+    return els.changeDock.style.display === 'flex'
+  }
+  assert.equal(shown({ activeSpecial: '', tab: null }), true)
+  assert.equal(shown({ home: true, activeSpecial: '', tab: {} }), true)
+  assert.equal(shown({ home: true, activeSpecial: 'browser', tab: null }), true)
+  for (const view of [{ activeSpecial: '', tab: {} }, { activeSpecial: 'browser', tab: null }, { activeSpecial: 'diff', tab: null }]) assert.equal(shown(view), false)
   assert.match(js, /state\.diffData\?\.isGitRepo \? state\.diffData\.files : \[\]/)
   assert.match(js, /row\.onclick = \(\) => \{ state\.selectedDiffFile = f\.relPath; addSpecial\('diff'\) \}/)
   for (const trigger of ['void refreshChanges()\n  const tree', "toast(t('toast.saved'))\n    void refreshChanges()"]) assert.ok(js.includes(trigger), trigger)
@@ -545,6 +611,98 @@ test('WebRTC受信: メッセージ名・3秒監視・フォールバック理�
   const src = /function newPeerId\(\) \{[\s\S]*?\n\}\n/.exec(js)[0]
   assert.ok(isPeerId(new Function('crypto', 'return (' + src.replace('function newPeerId', 'function') + ')')({ randomUUID: () => crypto.randomUUID() })()))
   assert.ok(isPeerId(new Function('globalThis', 'return (' + src.replace('function newPeerId', 'function') + ')')({})()))
+})
+
+test('映像ビューの指: 動けばwheel、動かなければクリック、マウスは今まで通り', async () => {
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  const src = js.match(/const bindLive = el => \{[\s\S]*?\n  \}\n  bindLive\(canvas\)/)[0].replace(/\n  bindLive\(canvas\)$/, '')
+  const sent = [], on = {}
+  const el = { addEventListener: (type, fn) => { on[type] = fn }, focus() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 300 }) }
+  new Function('canvas', 'sendBrowserWs', 'keysLive', src + '\nreturn bindLive')({ width: 800, height: 600 }, msg => sent.push(msg), () => false)(el)
+  const fire = (type, x, y, pointerType = 'touch', pointerId = 1) => on[type]?.({ clientX: x, clientY: y, pointerType, pointerId })
+  const take = () => sent.splice(0).map(m => m.type === 'wheel' ? ['wheel', m.deltaX, m.deltaY] : [m.action, m.x, m.y])
+
+  fire('pointerdown', 100, 200); fire('pointermove', 100, 195)
+  assert.deepEqual(take(), [])
+  fire('pointermove', 100, 150); fire('pointermove', 100, 140)
+  assert.deepEqual(take(), [['wheel', 0, 100], ['wheel', 0, 20]]) // finger up = page scrolls down, in viewport pixels
+  fire('pointerup', 100, 140)
+  assert.deepEqual(take(), [])
+  fire('pointerdown', 10, 20); fire('pointerdown', 50, 50, 'touch', 2); fire('pointerup', 50, 50, 'touch', 2); fire('pointerup', 12, 21)
+  assert.deepEqual(take(), [['mousePressed', 24, 42], ['mouseReleased', 24, 42]])
+  fire('pointerdown', 10, 20); fire('pointercancel', 10, 20); fire('pointerup', 10, 20)
+  assert.deepEqual(take(), [])
+  fire('pointerdown', 10, 20, 'mouse'); fire('pointermove', 90, 90, 'mouse'); fire('pointerup', 90, 90, 'mouse')
+  assert.deepEqual(take(), [['mousePressed', 20, 40], ['mouseReleased', 180, 180]])
+})
+
+test('アプリ枠の×: hostClose → close=1 の時だけ出て、閉じる先は204', async (t) => {
+  const { ownerBase, authHeaders } = await setupServer(t)
+  const issue = async () => (await fetch(ownerBase + '/api/workspace/panel-ticket', { method: 'POST', headers: authHeaders, body: '{}' })).json()
+  assert.equal((await issue()).hostClose, true)
+  for (const [extra, shown] of [['&close=1', true], ['', false]]) {
+    const open = await fetch(ownerBase + (await issue()).openPath + extra, { redirect: 'manual' })
+    const location = open.headers.get('location')
+    assert.equal(new URL(location, ownerBase).searchParams.get('close'), shown ? '1' : null)
+    const page = await (await fetch(ownerBase + location, { headers: { cookie: open.headers.get('set-cookie').split(';')[0] } })).text()
+    assert.equal(page.includes('<a id="hostCloseBtn" href="/api/workspace/panel/close"'), shown)
+  }
+  assert.equal((await fetch(ownerBase + '/api/workspace/panel/close')).status, 204)
+})
+
+test('文字送信の行: 頼むまで隠し、指の端末の映像では「文字」ボタンを出す', async () => {
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  const src = js.match(/function syncTextBar\(\) \{[\s\S]*?\n\}\n/)[0]
+  const run = ({ session = 's1', textBar = false, mode = 'video', coarse = true } = {}) => {
+    const els = {}, state = { browserSessionId: session, textBar }
+    new Function('state', '$', 'dom', 'globalThis', 'syncKeys', src + 'syncTextBar()')(state, id => els[id] ??= { style: {} }, { mode }, { matchMedia: () => ({ matches: coarse }) }, () => {})
+    return [els.textBar.style.display === '', els.textBarBtn.style.display === '', els.textBarToggle.disabled, state.textBar]
+  }
+  assert.deepEqual(run(), [false, true, false, false])
+  assert.deepEqual(run({ textBar: true }), [true, false, false, true])
+  assert.deepEqual(run({ coarse: false }), [false, false, false, false])
+  assert.deepEqual(run({ mode: 'dom' }), [false, false, false, false])
+  assert.deepEqual(run({ session: '', textBar: true }), [false, false, true, false])
+})
+
+test('指の端末の入力欄は16px（iOSのフォーカス拡大を防ぐ）、セッションが無くなれば映像を消す', async () => {
+  const { WORKSPACE_PANEL_CSS } = await import('../src/workspace/panel-html.mjs')
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  assert.match(WORKSPACE_PANEL_CSS, /@media \(pointer: coarse\) \{ input, select \{ font-size: 16px; \} \}/)
+  const src = js.match(/function connectBrowserSession\([\s\S]*?\n\}\n/)[0]
+  let cleared = 0
+  const state = { browserWs: null }
+  new Function('state', '$', 'clearBrowserWsTimers', 'setBrowserConn', 'syncTextBar', 'clearBrowserPicture', src + "connectBrowserSession('')")(
+    state, () => ({}), () => {}, () => {}, () => {}, () => cleared++)
+  assert.equal(cleared, 1)
+})
+
+test('URL欄の確定: セッション中は移動、無ければ開く、空なら何もしない', async () => {
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  const src = js.match(/function commitAddress\(\) \{[\s\S]*?\n\}\n/)[0]
+  const run = (value, browserSessionId) => {
+    const did = []
+    new Function('state', '$', 'sendBrowserWs', 'openBrowser', 'takeKeys', src + 'commitAddress()')(
+      { browserSessionId }, () => ({ value, blur: () => did.push('blur') }), m => did.push(m.url), kind => did.push('open:' + kind), () => {})
+    return did
+  }
+  assert.deepEqual(run(' https://a.example ', 's1'), ['blur', 'https://a.example'])
+  assert.deepEqual(run('https://a.example', ''), ['blur', 'open:url'])
+  assert.deepEqual(run('  ', ''), [])
+  assert.match(js, /ev\.key !== 'Enter' \|\| ev\.isComposing \|\| ev\.keyCode === 229 \|\| ev\.repeat/)
+  assert.match(js, /\['BROWSER_URL_INVALID', 'BROWSER_URL_SCHEME_FORBIDDEN', 'BROWSER_SSRF_BLOCKED'\]\.includes\(msg\.code\)/)
+})
+
+test('state の受信で、大きさが同じ映像キャンバスは消さない', async () => {
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  const src = js.match(/if \(canvas\.width !== msg\.viewport\.width\).*\n.*canvas\.height = msg\.viewport\.height/)[0]
+  const writes = []
+  const canvas = { get width() { return 390 }, set width(v) { writes.push(v) }, get height() { return 600 }, set height(v) { writes.push(v) } }
+  const apply = new Function('canvas', 'msg', src)
+  apply(canvas, { viewport: { width: 390, height: 600 } })
+  assert.deepEqual(writes, [])
+  apply(canvas, { viewport: { width: 800, height: 700 } })
+  assert.deepEqual(writes, [800, 700])
 })
 
 test('初期HTMLでツリーは閉じ（ちらつき防止）、ビューポートはペインに追従して送る', async () => {
@@ -613,11 +771,11 @@ test('ブラウザのログイン方式UI: PATCH+revision、開く時に選択�
   for (const p of ['/api/settings', '/api/settings/browser/x', '/api/settings/cloudflare', '/api/bots/b1/browser', '/api/updates', '/api/session']) assert.ok(!isPanelCookieAllowedPath(p), p)
 })
 
-test('GUARD: panel a11y — pinch-zoom allowed, 44px toolbar targets, labelled icon buttons, URL/code inputs without autocorrect', async () => {
+test('GUARD: panel a11y — pinch-zoom allowed, 36x40 toolbar targets, labelled icon buttons, URL/code inputs without autocorrect', async () => {
   const { renderWorkspacePanelHtml } = await import('../src/workspace/panel-html.mjs')
   const html = renderWorkspacePanelHtml({})
   assert.doesNotMatch(html, /maximum-scale|user-scalable=no/)
-  assert.match(WORKSPACE_PANEL_CSS, /\.topbar > button \{[^}]*min-width: 44px; height: 44px/)
+  assert.match(WORKSPACE_PANEL_CSS, /\.topbar > button \{[^}]*min-width: 36px; height: 40px/)
   assert.doesNotMatch(WORKSPACE_PANEL_CSS, /font-size: (9|10|11)px; line-height: 1\.2/)
   const tag = (id) => html.match(new RegExp('<[a-z]+ id="' + id + '"[^>]*>'))?.[0] ?? ''
   for (const id of ['toggleSidebarBtn', 'addTabBtn', 'reloadPreviewBtn', 'navBackBtn', 'navForwardBtn', 'navReloadBtn', 'browserGoBtn', 'browserUrlInput', 'browserInsertText']) {

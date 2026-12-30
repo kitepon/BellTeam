@@ -1,12 +1,17 @@
 import { closeSync, openSync, readSync } from 'node:fs'
-import { appendFile, open } from 'node:fs/promises'
-import { withMachineStreamWriteLock } from './machine-stream-file.mjs'
-import { TimelineIndex } from './timeline-index.mjs'
+import { open, rm } from 'node:fs/promises'
+import { basename, dirname } from 'node:path'
+import { cloneMark } from './direct-log-record.mjs'
+import { loadRoomCheckpoint, saveRoomCheckpoint, tailHashOf } from './conversation-index-checkpoint.mjs'
+import { appendLines, withMachineStreamWriteLock } from './machine-stream-file.mjs'
+import { TimelineIndex, roomPeerOf, roomPreviewRow } from './timeline-index.mjs'
 
 // room-v2 (rooms.md "Unified room log"): one append-only log per room, written when a member's normal chat row appears or changes.
 // Reading a room reads only this file (no per-member fan-out). A later entry with the same row id replaces the earlier one (status, answer).
 export const ROOM_TIMELINE_SCHEMA = 'bellteam.room-timeline.v1'
 const ROOM_TIMELINE_CHUNK_BYTES = 8 * 1024 * 1024, ROOM_TIMELINE_PRIME = 32
+// rooms.md "Thresholds and budget": rooms.list pays the sum over rooms, so the minimum is small and the step grows with the log.
+const ROOM_CHECKPOINT_BYTES = 4 << 20, ROOM_CHECKPOINT_MAX_STEP = 64 << 20
 
 // A member's chat row, carried into the room log under a room-unique id and with the member's identity.
 export function roomEntry(bot, item) {
@@ -16,7 +21,22 @@ export function roomEntry(bot, item) {
 // The conversation child (direct rows) and the body (machine rows, cards) both append to one room log: one line per entry, under the same
 // cross-process write lock the machine stream file uses, so two writers never interleave bytes.
 export const appendRoomEntries = (path, entries) =>
-  withMachineStreamWriteLock(path, () => appendFile(path, entries.map(entry => `${JSON.stringify(entry)}\n`).join(''), { mode: 0o600 }))
+  withMachineStreamWriteLock(path, () => appendLines(path, entries.map(entry => `${JSON.stringify(entry)}\n`).join('')))
+
+// rooms.md "Bad lines in a room log": a row starts with these bytes, and they cannot appear inside a JSON string.
+const ROW_HEAD = Buffer.from(`{"schema":"${ROOM_TIMELINE_SCHEMA}",`)
+const json = bytes => { try { return JSON.parse(bytes.toString('utf8')) } catch { return undefined } }
+const isRow = value => value?.schema === ROOM_TIMELINE_SCHEMA && typeof value.item?.id === 'string'
+
+// One complete line: the row it holds (or null) and `start`, the length of the bad bytes before it, with why they are bad.
+export function roomLine(line) {
+  const whole = json(line)
+  if (isRow(whole)) return { record: whole, start: 0 }
+  const at = line.lastIndexOf(ROW_HEAD), rest = at > 0 ? json(line.subarray(at)) : undefined
+  const record = isRow(rest) ? rest : null, start = record ? at : line.length
+  const bad = line.subarray(0, start)
+  return { record, start, reason: bad.includes(0) ? 'nul' : json(bad) === undefined ? 'syntax' : 'schema' }
+}
 
 // A Bot's own row (words, answer, seat row) names its author as `sender`, as the member's own chat rows do; older rows were written without it,
 // so it is added when the log is read (clients draw the header from sender and fall back to bot).
@@ -26,7 +46,12 @@ export function withSender(item) {
 }
 
 export class RoomTimeline {
-  constructor(path, { chunkBytes = ROOM_TIMELINE_CHUNK_BYTES } = {}) { this.path = path; this.chunkBytes = chunkBytes; this.state = this.#empty(); this.queue = Promise.resolve() }
+  constructor(path, { chunkBytes = ROOM_TIMELINE_CHUNK_BYTES, checkpointMinBytes = ROOM_CHECKPOINT_BYTES, checkpointStepBytes = ROOM_CHECKPOINT_BYTES, onCorruption = null } = {}) {
+    this.onCorruption = onCorruption; this.reporting = null
+    this.path = path; this.chunkBytes = chunkBytes; this.state = this.#empty(); this.queue = Promise.resolve()
+    this.indexPath = path.replace(/\.jsonl$/u, '') + '.index.json'
+    this.checkpointMinBytes = checkpointMinBytes; this.checkpointStepBytes = checkpointStepBytes; this.saving = null
+  }
 
   snapshot() {
     const run = this.queue.then(() => this.readAppended())
@@ -38,63 +63,157 @@ export class RoomTimeline {
   // forward.md / reply.md: any shown text row of the room can be forwarded or quoted; the sender is the member (or the Owner for an Owner row).
   async source(id) {
     const index = (await this.snapshot()).index, at = index.indexOfId(id), item = at < 0 ? null : index.at(at)
-    if (!item || typeof item.message !== 'string') return null
-    const sender = item.direction === 'outgoing' ? { id: 'user', name: 'ユーザー' } : { id: item.bot.id, name: item.bot.name }
-    return { sender, at: item.at, message: item.message, image: item.image === true, imageAssets: item.imageAssets ?? [] }
+    // Cards (secret requests, questions), status rows and folded tool lines are not forwardable or quotable (forward.md).
+    if (!item || typeof item.message !== 'string' || item.kind && !['message', 'interim', 'peer', 'machine_event'].includes(item.kind)
+      || !roomPreviewRow(item)) return null
+    // A received peer row was written by the peer (outside the room), not by the member it is carried under.
+    const sender = item.kind === 'peer' && item.direction === 'received' ? { id: item.peer, name: item.peerName ?? item.peer }
+      : item.direction === 'outgoing' ? { id: 'user', name: 'ユーザー' } : { id: item.bot.id, name: item.bot.name }
+    // from_seat always belongs to the named sender (an Owner row carries none).
+    return { sender: { ...sender, ...cloneMark(item.from_seat) }, at: item.at, message: item.message, image: item.image === true, imageAsset: item.imageAsset ?? null,
+      imageAssets: item.imageAssets ?? [], file_assets: item.file_assets, origin: item.origin }
   }
 
-  #empty() { return { ino: null, offset: 0, signature: null, keys: new Map(), fd: null, index: new TimelineIndex([], [], ref => this.#draw(ref)) } }
+  #empty() {
+    const state = { ino: null, offset: 0, signature: null, keys: new Map(), fd: null, restored: false, suspect: false, checkpointOffset: 0 }
+    state.index = new TimelineIndex([], [], ref => this.#draw(ref, state))
+    return state
+  }
   #reset() { this.#closeFd(); return this.state = this.#empty() }
   #closeFd() { if (this.state.fd !== null) try { closeSync(this.state.fd) } catch { /* already closed */ } }
   // shortcut: one fd per room log, closed on a reset only; a RoomTimeline dropped with its room leaves it to the process exit.
-  #draw(ref) {
+  #draw(ref, state) {
     this.state.fd ??= openSync(this.path, 'r')
     const buffer = Buffer.alloc(ref.len)
-    if (readSync(this.state.fd, buffer, 0, ref.len, ref.off) !== ref.len) throw new TypeError('ROOM_TIMELINE_INVALID')
-    const record = JSON.parse(buffer.toString('utf8'))
-    if (record?.schema !== ROOM_TIMELINE_SCHEMA || record.item?.id !== ref.id) throw new TypeError('ROOM_TIMELINE_INVALID')
+    const read = readSync(this.state.fd, buffer, 0, ref.len, ref.off)
+    let record = null
+    if (read === ref.len) try { record = JSON.parse(buffer.toString('utf8')) } catch { /* not a row of the log */ }
+    if (record?.schema !== ROOM_TIMELINE_SCHEMA || record.item?.id !== ref.id) {
+      // A wrong ref from a checkpoint would survive every restart. This runs outside the queue, so the next read drops the file.
+      if (state.restored) state.suspect = true
+      throw new TypeError('ROOM_TIMELINE_INVALID')
+    }
     return withSender(record.item)
   }
 
+  // The checkpoint of this very log, or null: any doubt means the log is read in full.
+  async #checkpoint(file, ino, size) {
+    const saved = await loadRoomCheckpoint(this.indexPath)
+    if (!saved || saved.ino !== ino || saved.offset > size) return null
+    return await this.#tailHash(file, saved.offset) === saved.tailHash ? saved : null
+  }
+  #tailHash(file, offset) {
+    return tailHashOf((buffer, position) => file.read(buffer, 0, buffer.length, position).then(result => result.bytesRead), offset)
+  }
+
+  // In the background; the tail hash comes from the handle that was read (a path opened later can be another file).
+  async #saveLater(file) {
+    const state = this.state, { ino, offset } = state
+    const step = Math.max(this.checkpointStepBytes, Math.min(ROOM_CHECKPOINT_MAX_STEP, offset / 16))
+    if (this.saving || offset < this.checkpointMinBytes || offset - state.checkpointOffset < step) return
+    const tailHash = await this.#tailHash(file, offset)
+    if (!tailHash) return
+    this.saving = saveRoomCheckpoint(this.indexPath, { ino, offset, tailHash, refs: [...state.keys.values()] }, { stillCurrent: () => this.state === state })
+      .then(done => { if (done) state.checkpointOffset = offset })
+      .catch(() => {}) // a cache: a failed write costs only the next start's time
+      .finally(() => { this.saving = null })
+  }
+
+  // `bad` is in file order. The stderr line is the only report that names the room; it passes the module stderr mask (no quotes).
+  async #report(bad) {
+    const room = basename(dirname(this.path))
+    let line = 1, at = 0
+    try {
+      const file = await open(this.path, 'r')
+      try {
+        const buffer = Buffer.alloc(1 << 20)
+        for (const entry of bad) {
+          while (at < entry.offset) {
+            const { bytesRead } = await file.read(buffer, 0, Math.min(buffer.length, entry.offset - at), at)
+            if (!bytesRead) break
+            for (let i = buffer.indexOf(10); i >= 0 && i < bytesRead; i = buffer.indexOf(10, i + 1)) line++
+            at += bytesRead
+          }
+          entry.line = line
+        }
+      } finally { await file.close() }
+    } catch { /* the file went away: the report goes out with the lines counted so far */ }
+    for (const { offset, length, reason, line: number = line } of bad) {
+      console.error(`BellTeam room log invalid: room=${room} offset=${offset} length=${length} reason=${reason}`)
+      try { await this.onCorruption?.(Object.freeze({ code: 'MESSAGE_LOG_INVALID', line: number, offset, length, reason })) }
+      catch { /* a failed report never fails a read */ }
+    }
+  }
+
   async readAppended() {
+    if (this.state.suspect) { await rm(this.indexPath, { force: true }); this.#reset() }
     let file
     try { file = await open(this.path, 'r') }
     catch (error) { if (error.code !== 'ENOENT') throw error; return this.#reset() }
     try {
       const info = await file.stat({ bigint: true }), size = Number(info.size), ino = `${info.dev}:${info.ino}`
       const signature = `${info.mtimeNs}:${info.ctimeNs}`
+      if (ino !== this.state.ino || size < this.state.offset || (size === this.state.offset && signature !== this.state.signature)) this.#reset()
       const state = this.state
-      if (ino !== state.ino || size < state.offset || (size === state.offset && signature !== state.signature)) this.#reset()
-      Object.assign(this.state, { ino })
-      if (size === this.state.offset) { this.state.signature = signature; return this.state }
-      // Bounded pieces, never the whole file as one string: a log over 512 MiB (V8's string limit) made the first read throw ERR_STRING_TOO_LONG (rooms.md).
-      for (let piece = this.chunkBytes; this.state.offset < size;) {
-        const buffer = Buffer.alloc(Math.min(piece, size - this.state.offset))
-        const { bytesRead } = await file.read(buffer, 0, buffer.length, this.state.offset)
-        const complete = bytesRead ? buffer.lastIndexOf(0x0a, bytesRead - 1) + 1 : 0
-        if (complete === 0) {
-          if (bytesRead < piece) break // the last line is still being written: the next read takes it
-          piece *= 2; continue // one line longer than the piece
+      state.ino = ino
+      if (size === state.offset) { state.signature = signature; return state }
+      // One index.setMany per read: each call sorts every node, so a call per piece makes a large first read quadratic (rooms.md).
+      const entries = [], unconfirmed = new Set(), bad = []
+      let offset = state.offset
+      const saved = offset === 0 ? await this.#checkpoint(file, ino, size) : null
+      if (saved) {
+        for (const ref of saved.refs) {
+          state.keys.set(ref.id, ref); entries.push([ref, { id: ref.id, at: ref.at }])
+          if (ref.off + ref.len > saved.offset) unconfirmed.add(ref)
         }
-        // The index keeps only a Ref (off/len in the file), the time and the id per row; the row is read when it is drawn (rooms.md "索引は行の本文を持たない").
-        const entries = []
-        for (let start = 0, end = buffer.indexOf(0x0a); end !== -1 && start < complete; start = end + 1, end = buffer.indexOf(0x0a, start)) {
-          if (end === start) continue
-          const record = JSON.parse(buffer.toString('utf8', start, end))
-          if (record?.schema !== ROOM_TIMELINE_SCHEMA || typeof record.item?.id !== 'string') throw new TypeError('ROOM_TIMELINE_INVALID')
-          const { id, at } = record.item, off = this.state.offset + start, len = end - start
-          let ref = this.state.keys.get(id)
-          if (ref) Object.assign(ref, { off, len }); else this.state.keys.set(id, ref = { id, off, len })
-          entries.push([ref, { id, at }, record.item])
-        }
-        this.state.index.setMany(entries)
-        // A small batch (a normal append) was just parsed: keep those rows drawn, so reading them next does not parse them again.
-        if (entries.length <= ROOM_TIMELINE_PRIME) for (const [ref, , item] of entries) this.state.index.prime(ref, withSender(item))
-        this.state.offset += complete; piece = this.chunkBytes
+        offset = state.checkpointOffset = saved.offset
+        state.restored = true
       }
-      this.state.signature = signature
-      return this.state
+      try {
+        // Bounded pieces, never the whole file as one string: a log over 512 MiB (V8's string limit) made the first read throw ERR_STRING_TOO_LONG (rooms.md).
+        for (let piece = this.chunkBytes; offset < size;) {
+          const buffer = Buffer.alloc(Math.min(piece, size - offset))
+          const { bytesRead } = await file.read(buffer, 0, buffer.length, offset)
+          const complete = bytesRead ? buffer.lastIndexOf(0x0a, bytesRead - 1) + 1 : 0
+          if (complete === 0) {
+            if (bytesRead < piece) break // the last line is still being written: the next read takes it
+            piece *= 2; continue // one line longer than the piece
+          }
+          // The index keeps only a Ref (off/len in the file), the time and the id per row; the row is read when it is drawn (rooms.md "索引は行の本文を持たない").
+          const rows = []
+          for (let start = 0, end = buffer.indexOf(0x0a); end !== -1 && start < complete; start = end + 1, end = buffer.indexOf(0x0a, start)) {
+            if (end === start) continue
+            const { record, start: skipped, reason } = roomLine(buffer.subarray(start, end))
+            if (skipped) bad.push({ offset: offset + start, length: skipped, reason })
+            if (!record) continue
+            const { id, at } = record.item, off = offset + start + skipped, len = end - start - skipped
+            let ref = state.keys.get(id)
+            const peer = roomPeerOf(record.item)
+            if (ref) Object.assign(ref, { off, len, peer, at }); else state.keys.set(id, ref = { id, off, len, peer, at })
+            unconfirmed.delete(ref)
+            rows.push([ref, { id, at }, entries.length + rows.length < ROOM_TIMELINE_PRIME ? record.item : null])
+          }
+          for (const row of rows) entries.push(row)
+          offset += complete; piece = this.chunkBytes
+        }
+      } finally {
+        // Not awaited: the report reads the file to number the lines, and the room list does not wait for that.
+        if (bad.length) this.reporting = this.#report(bad)
+        // Also when a later line throws: offset and index move together.
+        state.index.setMany(entries)
+        // A small batch (a normal append) was just parsed: keep those rows drawn, so reading them next does not parse them again.
+        if (entries.length <= ROOM_TIMELINE_PRIME) for (const [ref, , item] of entries) if (item) state.index.prime(ref, withSender(item))
+        state.offset = offset
+      }
+      // A checkpoint ref past its offset that no later line set again (the log lost its tail in a crash) means the file is not this log's.
+      if (!unconfirmed.size) {
+        state.signature = signature
+        await this.#saveLater(file)
+        return state
+      }
     } finally { await file.close() }
+    await rm(this.indexPath, { force: true })
+    this.#reset()
+    return this.readAppended()
   }
 }
-

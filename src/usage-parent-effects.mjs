@@ -52,7 +52,7 @@ export async function antigravityReloginAvailable(client) {
 }
 
 // The caller owns validated channel context, actor authority and callback lifetime.
-export function createUsageParentEffects({ getServices, getFeatures, seatRuntime, cli = null }) {
+export function createUsageParentEffects({ getServices, getFeatures, seatRuntime, cli = null, probeMs = 20_000 }) {
   // a451: the parent runs the vendor installers for the usage child (runtime/user-cli-place.md). Built on first use.
   let cliEffects = cli
   // session_id -> { terminalId, revision }: the connection revision a remote login started on (wrong-target guard).
@@ -85,6 +85,10 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
         result = catalog.models.map(({ id, efforts }) => ({ id, efforts }))
         break
       }
+      case 'backgroundAgent.probe':
+        // The limit lives here: no abort crosses the usage channel, and Windows cancels the whole PATCH at 30 s.
+        result = { refused: await complete(services.backgroundSummary?.refused?.(params, { signal: AbortSignal.timeout(probeMs) })) === true }
+        break
       case 'backgroundAgent.changed':
         try {
           if (typeof services.backgroundSummary?.configure !== 'function') throw usageError('BACKGROUND_AGENT_UNAVAILABLE')
@@ -236,7 +240,7 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
       case 'secret.created': await complete(notifications.secret(params.item)); break
       case 'question.created': await complete(notifications.question(params.item)); break
       case 'secret.completed': case 'question.answered':
-        await complete(messenger.enqueueUserTurn({ target: params.botId, message: params.message }))
+        await complete(messenger.enqueueUserTurn({ target: params.botId, message: params.message, ...(params.cloneId ? { cloneId: params.cloneId } : {}) }))
         break
       case 'subscription.setupTest': {
         const bot = await readMember(bots, params.botId, context)
@@ -245,7 +249,11 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
         break
       }
       case 'cli.probe': result = await cliPort().probe(params.harness); break
-      case 'cli.install': result = await cliPort().install(params.harness); break
+      case 'cli.install':
+        result = await cliPort().install(params.harness)
+        // Registered before usage learns the CLI is ready, so no seat starts without its MCP entries and hooks.
+        await getServices().cliRegistration?.installed(params.harness)
+        break
       default: throw usageError('USAGE_EFFECT_UNSUPPORTED')
     }
     if (!usageEffectResultValid(method, result)) throw usageError('USAGE_EFFECT_RESULT_INVALID', 502)

@@ -18,7 +18,7 @@ flowchart TD
   Page --> Memory["メモリ制御: MemoryBudgetView"]
   Page --> Summary["仕事の要約を書くAI: BackgroundAgentEditor"]
   Page --> Terminals["端末: TerminalListPage<br/>terminals.md"]
-  Page --> OnePw["1Password: OnePasswordPage / OnePasswordSettingEditor"]
+  Page --> OnePw["外部連携の1Passwordの行（返す旧本体だけ）: OnePasswordSettingEditor"]
   Page --> Rules["チームの決まり: UserRulesPage<br/>読む表示 + 全文編集のsheet"]
   Page --> Ratchet["禁止ルール: RatchetRulesPage<br/>組み込み（読むだけ）と追加（全文編集のsheet）"]
   Page --> Mcp["MCP: McpInventoryPage<br/>商用標準（読むだけ）と個人用（追加・削除）"]
@@ -27,6 +27,7 @@ flowchart TD
   Page --> Session["接続: host・ログイン方法<br/>AppStore.changeServer / signOut"]
   Page --> Opening["表示: 会話の開き方Picker<br/>AppStorage conversationOpening<br/>言語Picker（端末の言語に合わせる＋43言語の自称）AppLanguage"]
   Page --> Billing["利用と課金: SubscriptionCard / BillingStore"]
+  Page --> Retention["古いデータ: DataRetentionPage<br/>下の Old data"]
   Page --> Update["アップデート: UpdateContent(store.updates)"]
   Page --> About["このアプリについて: Bundleの版・接続先"]
   Page --> Control["全体停止: AppStoreのAI停止状態<br/>赤い別グループ"]
@@ -35,6 +36,31 @@ flowchart TD
 札は`BellBadge`（`Design/BellTheme.swift`）、サブページの先頭は`SettingsSubHeader`、主ボタンは`SettingsMainButton`、枠は`settingsSubPage()`（[型](settings-user-flow.md#49b-サブページの型すべての設定のサブページ)）。追加機能の編集は、保存した値を「登録済み」＋「変更」で出し、通常の保存値は閉じた「詳細」にだけ出す。端末の詳細は先頭に札3つ（つながるか・SSH鍵・sudo鍵）。
 
 項目は`SettingsPage`（題名・旧来の一行・SF Symbol・色・`accessibilityID`）が一か所で持つ。一覧の各行はアイコン・題名・いまの状態の一行・札で、一行と札は`SettingsSummary`（純関数）が`SettingsHomeState`の読んだ値から決める（旧来の一行は、まだ読めていない時・データを返さない旧本体の時だけ）。一覧の最上段に要対応の帯（失敗・ログインし直す・確認できません・更新あり・停止中、`settings-attention-<項目>`）。各ページの先頭は`SettingsPageHeader`（札・状態の一文・主ボタン。Mac/iPadはページの題も）。Mac/iPadでページ内の行は右ページの`SettingsPageNavigator`へ積み（窓の詳細列の自前のNavigationStackへ積むと設定の列ごと置き換わるため）、iPhoneは従来のNavigationLink（`SettingsNavLink`が両方を受け持つ）。失敗は`SettingsBanner`で平易な文を出し、生の文は「詳細」の中だけに置く。全体停止は一覧の最下部の単独グループで赤く表示する。プロフィールはsheetでなくページとして開き、保存ボタンはフォームの中で、結果はそのすぐ下に出す。通知の状態は`BellNotifications`の`authorization`（OS）・`registered`・`failure`と、サーバーの機能設定から`NotificationState.decide`が決める。会話の開き方はrise/fadeの端末設定で、HTTPへ保存しない。表示ページの言語は`AppLanguage`（Core/AppLanguage.swift）が持つ：「端末の言語に合わせる」（既定）＋config/i18n-locales.jsonの43言語を各言語の自称（`Locale.localizedString(forIdentifier:)`）で並べ、選んだ値はUserDefaults（`bellteam.appLanguage`）と`AppleLanguages`へ書き、再起動なしで即座に反映する：`LiveBundle`（`Bundle.main`の差し替え）が選んだ.lprojから全文言を引き、モジュール内の`String(localized:)`は同じ.lprojと選んだロケールで引き、`LiveLanguage.revision`が変わると各窓の根が`.liveLanguage()`で組み直される（根の`\.locale`も更新）。選んだ直後に`AppStore.refresh`と`refreshSettings`を読み直し、サーバーの文も新しい`Accept-Language`で返る。文言を保つ`static let`は持たず、起動時に固定される文字列・書式を作らない（`static var`で毎回引く）。上書き中だけ`BellAPI.request`が`Accept-Language`を付ける。端末の言語に戻すと両方を消す。HTTPへ保存しない。Cloudflareの時だけ接続ページにログアウトを出す。UI試験は`settings-profile`と`settings-row-<page>`で入る。DEBUGの`-bellbot-preview-settings <page>`は試料データ（`AppStore.prepareSettingsPreview`）でそのページを開く。認証・購読・通知の実装全体は[全体図](overview.md)と[索引](function-index.md)へ接続する。
+
+## Old data (data retention)
+
+`Views/DataRetentionView.swift` and `Core/DataRetention.swift`. The contract is [data-retention.md "Settings screen and HTTP"](../runtime/data-retention.md); Apple keeps no copy of the policy. Place: server management, `SettingsPage.retention` (`settings-row-retention`), same page on iPhone, iPad and Mac.
+
+```mermaid
+flowchart LR
+  Home[SettingsHomeState] -->|GET /api/retention| API[Body]
+  Home -->|404 / 503: no entry| List[settings list]
+  Page[DataRetentionPage] -->|reads the same answer| Home
+  Page -->|PUT /api/retention/policy| API
+  Page -->|POST /api/retention/destination, 90 s| API
+```
+
+| State \ event | GET ok | GET 404/503 | save / connect | refused (400/422) | Drive code waiting |
+| --- | --- | --- | --- | --- | --- |
+| Unknown (entry hidden) | Shown | Hidden | - | - | - |
+| Shown | Shown, saved values | Hidden | Busy | - | - |
+| Busy (buttons off) | - | - | - | Shown, reason from the closed list, input kept | - |
+| Busy, answered 200 | Shown after GET | Hidden | - | - | - |
+| Shown with `signIn` | Shown | Hidden | - | - | GET every 5 s while the page is open |
+
+When the server lists the `lattice` kind, its period row carries one line: finished plans older than the period lose details and notes, titles and dates stay, a Git-history copy remains.
+
+A failed GET other than 404/503 shows the entry and the page says it could not be read, with a reload button. `waiting: no_choice` replaces the delete sentence. `policy: null` selects nothing and save stays off. No confirmation dialogs.
 
 ## Shared rate-limit fallback
 
@@ -198,11 +224,11 @@ flowchart TD
 
 ### 1Password連携（`onePassword`、usage #838）
 
-契約は[secret credentials「Settings 1Password連携 token field」](../usage/secret-credentials.md#settings-1password連携-token-field-2026-11-09-owner-ask-trony-un-hold)。Webの設定画面（`web/onboarding.js`）と同じ文・同じ状態にする。`FeatureSetting`は`guide`と`connection`を省略可・読めなければnilで読み、旧本体や崩れた本体でも一覧の読込を失敗させない。
+契約は[secret credentials「Settings 1Password連携 token field」](../usage/secret-credentials.md#settings-1password連携-token-field-2026-11-09-owner-ask-trony-un-hold)。Webの設定画面（`web/onboarding.js`）と同じ文・同じ状態にする。`FeatureSetting`は`guide`と`connection`を省略可・読めなければnilで読み、旧本体や崩れた本体でも一覧の読込を失敗させない。現行の本体は`onePassword`項目を返さないので、この節は返す旧本体だけに当たる。
 
 ```mermaid
 flowchart TD
-  List["設定のホーム: 1Passwordの行（札 = 連携中・未連携・失敗）<br/>→ OnePasswordPage（項目が無い旧本体は一行で言う）"] --> Editor["OnePasswordSettingEditor<br/>Form（ヘッダ・案内・token・主ボタン）"]
+  List["設定の「外部連携」: 1Passwordの行（札 = 連携中・未連携・失敗）<br/>項目を返さない本体には行が無い"] --> Editor["OnePasswordSettingEditor<br/>Form（ヘッダ・案内・token・主ボタン）"]
   Editor --> Load["load: GET /api/settings<br/>enabled初期値 = enabled または 未設定"]
   Load --> View["ヘッダ: バッジ（連携中/未連携/失敗）<br/>連携中: 読める保管庫と鍵の数の一行<br/>案内: 未連携は開く、連携中は「作り方を見る」の中<br/>開いた時に失敗済みなら、結果の一行に1回だけ出す"]
   Editor --> Save["保存して連携を確かめる"]

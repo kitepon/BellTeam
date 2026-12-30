@@ -30,6 +30,12 @@ public sealed class SettingsStore(string directory)
         Directory.CreateDirectory(directory);
         var temporary = FilePath + ".tmp";
         File.WriteAllText(temporary, JsonSerializer.Serialize(settings, BellApi.Json));
-        File.Move(temporary, FilePath, true);
+        long? deadline = null;
+        while (true)
+        {
+            try { File.Move(temporary, FilePath, true); return; }
+            // Windows: another process can hold the file for a moment and signals no release.
+            catch (UnauthorizedAccessException) when (Environment.TickCount64 < (deadline ??= Environment.TickCount64 + 500)) { Thread.Sleep(10); }
+        }
     }
 }

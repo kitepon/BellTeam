@@ -28,7 +28,7 @@ flowchart TD
 
 ## 公開入力と権限
 
-既Owner認証済みGET/plan/start/get、元UUID、明示containerRestart確認、既NDJSONの64KiB/5秒/16接続を維持。任意shell/path/env/URL/image/Docker引数やDocker API proxyを公開しない。container targetは既正式catalogのOCI index/source/platform/containerUpdate1だけ。module catalog/planは専用module backendへ残す。
+既Owner認証済みGET/plan/start/get、元UUID、明示containerRestart確認、既NDJSONの64KiB/受信5秒/16接続を維持（client側の応答待ちは[update-jobs](update-jobs.md)）。任意shell/path/env/URL/image/Docker引数やDocker API proxyを公開しない。container targetは既正式catalogのOCI index/source/platform/containerUpdate1だけ。module catalog/planは専用module backendへ残す。
 
 `container-update-compose.mjs`はnormalのbellteam image ID/projectから別modelを作る。normalへ専用socket親をRO mountし、module socketを維持。専用serviceだけrootでDocker socketと専用root/socket volumeを持つ。任意利用者environment/mount/port/service/entryを転送せず、readonly image・cap drop ALL/CHOWN/DAC_OVERRIDE/FOWNER・no-new-privileges・固定resource上限・TCP公開無し。古い明示Host socket構成は既Hostを維持し、この別serviceを重複導入しない。
 
@@ -56,7 +56,7 @@ Contract: the Body image carries `/app/scripts/browser-sidecar-service.json` = `
 
 | state | event | next state |
 |---|---|---|
-| normal has no `bellteam-browser` service | swap | unchanged (sidecar not installed) |
+| normal has no `bellteam-browser` service | swap | the default-on add rule below ([Built-in browser](#built-in-browser-is-part-of-the-standard-installation-default-on-molly-2026-12-27-jst)) |
 | target image has no `browser-sidecar-service.json` (older Body; the image read exits 75) | swap | sidecar unchanged |
 | the image read fails any other way | swap | job fails `HOST_UPDATE_SIDECAR_UNAVAILABLE` before any change (never mistaken for an older Body) |
 | `browser-sidecar-service.json` invalid (schema, image not `ghcr.io/kitepon/bellteam-browser@sha256:<64 hex>`, limits not `^[0-9]+(b\|k\|m\|g)b?# 公開箱の本体更新serviceと独立worker
@@ -89,7 +89,7 @@ flowchart TD
 
 ## 公開入力と権限
 
-既Owner認証済みGET/plan/start/get、元UUID、明示containerRestart確認、既NDJSONの64KiB/5秒/16接続を維持。任意shell/path/env/URL/image/Docker引数やDocker API proxyを公開しない。container targetは既正式catalogのOCI index/source/platform/containerUpdate1だけ。module catalog/planは専用module backendへ残す。
+既Owner認証済みGET/plan/start/get、元UUID、明示containerRestart確認、既NDJSONの64KiB/受信5秒/16接続を維持（client側の応答待ちは[update-jobs](update-jobs.md)）。任意shell/path/env/URL/image/Docker引数やDocker API proxyを公開しない。container targetは既正式catalogのOCI index/source/platform/containerUpdate1だけ。module catalog/planは専用module backendへ残す。
 
 `container-update-compose.mjs`はnormalのbellteam image ID/projectから別modelを作る。normalへ専用socket親をRO mountし、module socketを維持。専用serviceだけrootでDocker socketと専用root/socket volumeを持つ。任意利用者environment/mount/port/service/entryを転送せず、readonly image・cap drop ALL/CHOWN/DAC_OVERRIDE/FOWNER・no-new-privileges・固定resource上限・TCP公開無し。古い明示Host socket構成は既Hostを維持し、この別serviceを重複導入しない。
 
@@ -111,6 +111,7 @@ workerは固定image/entry/元UUIDの別Docker containerとして起動し、res
 | valid, pulled | swap | input normal gets `image`, `mem_limit`, `shm_size` of `bellteam-browser`; install.sh recreates the sidecar with the Body |
 | install or verification fails | recover | `previous-normal.json` (copied before the edit) restores the old sidecar image and limits with the old Body |
 | same pin as running | swap | no-op recreate (compose sees no change) |
+| Body endpoint is a shipped default, the target ships the socket endpoint and part of the wiring is missing (SEC-359) | swap by this updater, or converge (the same Body is planned again) | `wire_sidecar` sets the Body endpoint, Body mount, `browser-control` volume, sidecar LISTEN / tmpfs / mount in one step; an operator's own endpoint is left alone; recover restores `previous-normal.json` |
 
 ```mermaid
 flowchart LR
@@ -124,6 +125,30 @@ flowchart LR
 ```
 
 Ports: entry `execute_installer(updater, plan, directory)` (runtime owner); input the target image file above; state owner `installation/normal.json` (written only from the saved generation after verification, as before); failure codes above. Release step (Molly): after publishing the sidecar image, update `scripts/browser-sidecar-service.json` in a normal main PR before the Body that carries it is built. The file must be in `scripts/package-server.mjs` (the Body image is packaged from that allowlist; Centi 41842efe found it missing). On a bundled install the container-updater runs from the Body image, so the sidecar moves on the swap done by the NEW updater (the second swap); on a host updater the root code is installed first and the first swap moves it. The first Body with this file moves the sidecar only after the root updater code of that Body is installed (root code path), because the running updater is still the old code.
+
+## Built-in browser is part of the standard installation (default-on, Molly 2026-12-27 JST)
+
+Owner directive 2026-12-27 13:31 JST. The shipped `distribution/server/compose.yaml` contains the `bellteam-browser` service, the `browser-profiles` volume and the body environment `BELLTEAM_BROWSER_SIDECAR` (no body mount, port or network change). Its default image is the digest of `scripts/browser-sidecar-service.json` (a test keeps them equal). `BELLTEAM_BROWSER_IMAGE_DIGEST` is not in compose: `install.sh` derives it from the actual `@sha256:` reference when it writes `normal.json`, and leaves it out for a tag. `compose.browser-sidecar.yaml` is an empty `services: {}` file so an existing `COMPOSE_FILE` that names it keeps working; an older local copy still overlays (its `:latest` image wins, no digest is reported, and the next converge run sets the pin).
+
+Rule: **the sidecar never decides the Body result.** `install.sh` pulls and starts `bellteam-browser` separately; a failure prints one line and the run goes on, and success is decided on the other services. It is started (and waited for, at most 120 s) **before** them, in the forward run and in recovery, so the Body never serves a browser call to a sidecar that is about to be recreated (bug-ade188e47021-r8). The status then shows `unreachable` and the existing restart (which does not stop the Body) is the retry. There is no opt-out switch (not requested).
+
+"The Body ships the sidecar" = `/app/compose.yaml` of that image has `services.bellteam-browser` (`docker run` read + `docker compose config --format json`; kept per image id). A missing `/app/compose.yaml` means "does not ship it"; any other read failure is a failure, not that.
+
+| state (installed normal) | event | next state |
+|---|---|---|
+| any | fresh install or manual `sh install.sh` with the new compose.yaml (also `--no-pull`: only a missing sidecar image is pulled) | Body installed; sidecar running, or one warning line and Body installed |
+| no sidecar, own `BELLTEAM_BROWSER_SIDECAR` | any | unchanged, converged (the operator's endpoint is not overwritten) |
+| no sidecar | Body swap, Body ships none | unchanged, converged |
+| no sidecar | Body swap by the old updater | Body moves; the new updater reports not converged (`UPDATE_CONVERGE`) |
+| no sidecar | converge run (same Body) | service, volume, body endpoint, pinned image and limits added |
+| no sidecar | new Body: read or pull fails | Body swap goes on without it, offered again later |
+| no sidecar | same Body: read or pull fails | fails before any change (no pointless stop) |
+| sidecar added | it does not start | run succeeds; normal keeps it, converged; runtime row offers restart |
+| sidecar added | the Body fails | recover removes the added container (profile volume kept) and restores the previous Body and normal |
+| has sidecar | swap | the t2s table above |
+| has sidecar, image not present locally | restart | pulls the pin, then recreates |
+
+Self-exit: the converge run saves a normal that has the service, so `converged` becomes true whether or not the sidecar starts.
 
 ## 再接続・後続の公開installer
 
@@ -201,7 +226,7 @@ stateDiagram-v2
   Stopping --> Failed: exact CID missing, stop fails, installer exits non-zero
 ```
 
-The deadline is `now + 300 s`, capped at installer start + 1800 − 330 s so the stop grace and body start still fit the worker's budget; the helper ends at that deadline on its own, so the wait is bounded without a separate timer in sh. `stop_grace_period: 30s` is set on the body service in `compose.yaml`, `distribution/server/compose.yaml` and by `container-update-compose.mjs` on every bundled swap; `module-update-compose.mjs` leaves the body service as is. The legacy host-socket layout keeps its model unchanged, and the explicit `--time 30` covers its installer stop.
+The deadline is `now + 300 s`, capped at installer start + 1800 − 450 s so the stop grace, the sidecar wait and body start still fit the worker's budget; the helper ends at that deadline on its own, so the wait is bounded without a separate timer in sh. `stop_grace_period: 30s` is set on the body service in `compose.yaml`, `distribution/server/compose.yaml` and by `container-update-compose.mjs` on every bundled swap; `module-update-compose.mjs` leaves the body service as is. The legacy host-socket layout keeps its model unchanged, and the explicit `--time 30` covers its installer stop.
 
 Next runtime slices, not in this one: the durable execution hold/drain that replaces the default handler (Kiro); the `afterListenReady` recovery hook and early signal registration (done in [slice 2](#lifecycle-contact-points-z-c-slice-2-2026-11-08)); the same-backing preserve update mode (done in [slice 3](#same-backing-aiterm-state-on-a-bundled-body-swap-z-c-slice-3-2026-11-08)).
 
@@ -317,6 +342,7 @@ stateDiagram-v2
   recheck --> failed: HOST_UPDATE_CURRENT_CHANGED (body changed during preflight)
   preflight --> failed: definite fail / HOST_UPDATE_PREFLIGHT_FAILED / old body untouched, rollback not_needed
   failed --> [*]: next target gets a fresh plan and a fresh preflight
+  swapping --> failed: install.sh writer preflight refused / HOST_UPDATE_WRITER_PREFLIGHT_FAILED / nothing stopped, rollback not_needed (recovery.md)
   swapping --> [*]: install.sh as before
 ```
 
@@ -332,7 +358,7 @@ A host reboot during a Body swap loses the worker (`HOST_UPDATE_WORKER_LOST`). T
 
 `converged` (`HostUpdater.converged`) = the running updater's `config.workerImage` equals the running body's image id AND a module-installer container of the project runs. `config.release` is not compared (an emergency body may sit on an older updater). `capabilities()` reports `converged`; if inspecting fails it reports true (unknown keeps the offer as before). Offer: `comparison.state` is `up_to_date` only when converged; otherwise `update_available` of the same release with `comparison.reason = UPDATE_CONVERGE` (capability stays `{supported:true, reason:null}`, so an older client sees a normal update). Plan: `HOST_UPDATE_ALREADY_CURRENT` only when the ref equals and converged. Start: `execute_installer` reruns `install.sh` against the same image; it is idempotent for a same-image rerun (body kept, module-installer up, target `--configure` first, then the updater is force-recreated), and the rollback target is the same image.
 
-t2s addendum (Molly 2026-12-18 JST): `converged` is also false while `installation/normal.json` has `services.bellteam-browser` whose `image`, `mem_limit` or `shm_size` differ from `scripts/browser-sidecar-service.json` of the RUNNING Body (`HostUpdater.sidecar_converged`; `mem_limit`/`shm_size` are compared as bytes because Compose saves `16g`/`4gb` into `normal.json` as `17179869184`/`4294967296`; no sidecar service, no pin file in the Body, or an unreadable normal/pin counts as converged, so there is no extra swap). Why: a first swap done by an older updater moves the Body but not the sidecar, and "nothing left to update" would leave the new Body driving the old sidecar (no `/v1/profiles/release`, files, downloads; 4g). The existing UPDATE_CONVERGE offer below then re-applies the same release with the new updater; `apply_sidecar` moves the sidecar; the rerun makes `converged` true (self-exit).
+t2s addendum (Molly 2026-12-18 JST): `converged` is also false while `installation/normal.json` has `services.bellteam-browser` whose `image`, `mem_limit` or `shm_size` differ from `scripts/browser-sidecar-service.json` of the RUNNING Body (`HostUpdater.sidecar_converged`; `mem_limit`/`shm_size` are compared as bytes because Compose saves `16g`/`4gb` into `normal.json` as `17179869184`/`4294967296`; a missing sidecar service counts as converged only when the running Body ships none or the body already has its own `BELLTEAM_BROWSER_SIDECAR`; no pin file or an unreadable normal/pin/compose counts as converged, so there is no extra swap). Why: a first swap done by an older updater moves the Body but not the sidecar, and "nothing left to update" would leave the new Body driving the old sidecar (no `/v1/profiles/release`, files, downloads; 4g). The existing UPDATE_CONVERGE offer below then re-applies the same release with the new updater; `apply_sidecar` moves the sidecar; the rerun makes `converged` true (self-exit).
 
 ```mermaid
 stateDiagram-v2
@@ -375,3 +401,33 @@ stateDiagram-v2
 | Evidence | runtime | stderr lines above (BODY_STOP_PENDING / BODY_STOP_SLOW / BODY_EXIT_HELD) are the record of what did not finish; the lab reads them with `docker logs` after `docker stop`. |
 
 Test: `test/body-stop-order.test.mjs` (the public port answers 200 until the end of `stop()`; a slow step is awaited and names itself); `test/application-runtime.test.mjs` (close order, stream end). Lab: Centi runs `docker stop` on the new Body and reads the exit time and the log lines.
+
+## Throughline run by the server (BugHub abf1b020a986 r6)
+
+Cause: BellTeam's server-side reads ran the bare name `throughline` on the Bot project's `PATH`, whose first entry is `<project>/.local/bin`. A Bot's own older copy (v0.24.0, DB schema 13) shadowed the server's (v0.27.3, schema 14) and every read failed with `E_OBSERVER_READ_DB_SCHEMA`.
+
+Rule: every Throughline process the server starts is the server's own binary, never a name looked up on a Bot's `PATH`.
+
+```mermaid
+flowchart LR
+  OC["observer-check"] --> H
+  OR["observer-read (self-turns)"] --> H
+  TC["handoff-context / activity (throughline-context)"] --> H
+  RS["remote-ingest / remote-handoff-context (remote-seats)"] --> H
+  GW["turn-ingest / handoff-context (gemini-web memory)"] --> H
+  H["src/throughline-runner.mjs"] -->|"captureRuntime() runtime-throughline bin"| Sel["runtime selection<br/>(builtin: /usr/local/bin/throughline)"]
+  H -->|"seat user, cwd and env anchored at the installation root, environment: base"| TL["Throughline public CLI"]
+```
+
+| Port | Contract | State owner | Failure |
+| --- | --- | --- | --- |
+| `throughlineBinary()` | the `bin.throughline` of `captureRuntime().components['runtime-throughline']`, resolved for each call, so a runtime update applies to the next call | runtime selection (no state here) | an established selection that cannot be read throws `captureRuntime`'s error; it is never replaced by the older builtin binary (same rule as a launch: an older binary on a newer DB is the failure this removes) |
+| runner for seat installations | `createSeatProcessRunner(root, { environment: 'base' })(<that path>, args, options)`; options (`input`, `signal`, `maxBuffer`, `acceptNonzero`) pass through | none | the seat runner's closed codes, unchanged |
+| standalone (no seats) | `execFile(<that path>, args, { env: runtimeEnvironment() })` | none | unchanged |
+| remote-seats bridge | the path is an argv value of `THROUGHLINE_SCRIPT`, which spawns it instead of the bare name | none | `THROUGHLINE_UNAVAILABLE` as today; an unreadable selection rejects with `RUNTIME_BINDING_UNAVAILABLE` before the script runs |
+
+The project is always named by an argument or the input (`--project`, `--bot`, `projectPath`), so anchoring at the root does not change which records are read or written. A Bot's `environment/env.sh` is not sourced for these calls (gemini-web memory sourced it until now).
+
+### Bot-local copies
+
+The boot step that removes a Bot's own Claude Code copy (`removeSeatClaudeCopies`, before `setup.sh`) also removes a Bot's own global Throughline: `<project>/.local/lib/node_modules/throughline` and the `<project>/.local/bin/throughline` entry that points into it (a linked checkout loses the link, never its target). The protection named: installed hooks already bake an absolute binary path, but a seat that runs a bare `throughline` command (`throughline recall`/`detail` from a handoff prompt or a shell script) resolves `<project>/.local/bin` first, so an old copy writes to and reads the shared DB with an old schema. Not touched: anything under the user place `/home/bell/.local`, a project's `node_modules` (a Bot's own project dependency), and other files of `.local`. A removal failure is reported and does not stop the boot; the server calls above do not depend on it. A `setup.sh` that installs Throughline again keeps that seat's copy until the next boot, as with Claude Code.

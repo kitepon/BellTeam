@@ -13,7 +13,7 @@ If you are connecting from a native app for the first time, start with the step-
 3. Choose your initial AI (**Claude, Codex, Grok, or Cursor**) in the app. AI vendor CLIs are not bundled into the server image — install the latest official CLI from onboarding or **AI Authentication** ("Install latest") and complete official sign-in on the vendor page. Inside the isolated container, BellTeam members run Claude Code in **Bypass Permissions** mode (`hasCompletedOnboarding` in `~/.claude.json` and `skipDangerousModePermissionPrompt` in `~/.claude/settings.json` are written automatically; Terms of Service updates are never auto-accepted).
 4. Once authenticated, chat with the Guide Bot to spin up your team members, rooms, and any optional features.
 
-The server itself is free and open source under the MIT License. Day-to-day native app usage (iPhone, iPad, Mac, Windows, Linux, Android) uses the unified monthly store subscription, or you can build from source yourself (self-built deployments support member chats, Bot-to-Bot delivery, and schedules in full; mobile push notifications routed through the operator relay require an active subscription). You bring your own AI vendor accounts and external service credentials.
+BellTeam's source code is MIT-licensed. The server also bundles Lattice, licensed under PolyForm Noncommercial 1.0.0, which is free for noncommercial use. While your BellTeam subscription is active, you may also use it for business as part of BellTeam. Any other commercial use requires a separate license. The server itself is free for noncommercial use. Day-to-day native app usage (iPhone, iPad, Mac, Windows, Linux, Android) uses the unified monthly store subscription, or, for noncommercial use, you can build from source yourself (self-built deployments support member chats, Bot-to-Bot delivery, and schedules in full; mobile push notifications routed through the operator relay require an active subscription). You bring your own AI vendor accounts and external service credentials.
 
 ## Host Binding, Volumes & Image Pinning (`.env`)
 
@@ -126,22 +126,17 @@ All optional integrations remain disabled until configured in app Settings or wi
 
 For remote access outside your LAN, configure Cloudflare Tunnel + Cloudflare Access pointing to TCP port `18891` on your host. Call Bridge MCP ships as a separate public container; using the optional [Bridge Distribution Setup (JA)](../distribution/server/bridge/README.md) lets you deploy and update it standalone and link it to BellTeam on demand. Full setup details and HTTP APIs are documented in [First-Time Onboarding & Optional Features](onboarding.en.md).
 
-## Optional Built-in Browser Sidecar (`compose.browser-sidecar.yaml`)
+## Built-in Browser Sidecar
 
-BellTeam's Isolated Live Browser (where Bots open and inspect web pages and the Owner can watch or take over live) runs inside a dedicated Chromium sidecar container (`bellteam-browser`). It is **opt-in** and disabled by default — when omitted, browser tool calls simply return `BROWSER_SIDECAR_UNAVAILABLE` while all other server features operate normally.
+BellTeam's Isolated Live Browser (where Bots open and inspect web pages and the Owner can watch or take over live) runs inside a dedicated Chromium sidecar container (`bellteam-browser`). It is part of the standard installation. If its image pull or start fails, installing or updating the server still succeeds and only browser tool calls are unavailable; retry from the update screen's restart or by running `sh install.sh` again.
 
-To enable it, download `compose.browser-sidecar.yaml` alongside `compose.yaml` (if not already present), add it to `COMPOSE_FILE` in `.env`, and run `sh install.sh`:
-
-```dotenv
-COMPOSE_FILE=compose.yaml:compose.browser-sidecar.yaml
-```
+Existing installs get it by re-downloading `compose.yaml` and `install.sh` and running `sh install.sh`, or from the app: after a server update, the same version is offered once more and that run adds the sidecar.
 
 Key architectural properties of the sidecar:
 - Runs on the same internal Compose network as `bellteam` without adding any mounts to the `bellteam` body container.
-- Capped at **4 GB RAM**; browser login sessions live in a dedicated `browser-profiles` Docker volume (excluded from core server backups).
+- Capped at **16 GB RAM**; browser login sessions live in a dedicated `browser-profiles` Docker volume (excluded from core server backups).
 - Outbound traffic is locked down at container startup via `iptables` so the browser cannot reach private LANs, loopback, link-local, CGNAT ranges, or the `bellteam` container itself (preventing SSRF). The container holds `NET_ADMIN` momentarily during startup strictly to install those egress rules, then drops privileges (`CapEff=0`) before running Chromium as an unprivileged user.
-- Override the image via `BELLTEAM_BROWSER_IMAGE` (defaults to `ghcr.io/kitepon/bellteam-browser:latest`).
-- **Disabling the sidecar**: After removing `compose.browser-sidecar.yaml` from `COMPOSE_FILE` and running `sh install.sh`, run `docker compose rm -sf bellteam-browser` to stop and remove the running sidecar container (otherwise the old sidecar container stays running and continues reserving up to 4 GB of RAM).
+- Override the image via `BELLTEAM_BROWSER_IMAGE` (the default is pinned by digest).
 
 ## Subscription & Data Persistence
 
@@ -171,6 +166,17 @@ In bundled installations, `sh install.sh` starts `bellteam`, `module-installer`,
 *(For legacy pre-Q-1 installations requiring the targeted combination repair image, follow [Existing Install Repair Procedure (JA)](../distribution/server/existing-install-repair.md) instead.)*
 
 On standard bundled installations, open **Update** in the app, select **BellTeam Server Body**, review the published version and restart impact, finish any active member tasks, and confirm the planned restart. Your app connection will drop briefly while the container replaces; once reconnected, verify the active version and job status.
+
+To update from the command line, run the following inside your existing install directory. It refreshes only `compose.yaml` and `install.sh` while keeping your `.env`, override files, and saved data intact. Wait for active member tasks to finish before restarting:
+
+```sh
+curl -fL https://raw.githubusercontent.com/kitepon/BellTeam/main/distribution/server/compose.yaml -o compose.yaml &&
+curl -fL https://raw.githubusercontent.com/kitepon/BellTeam/main/distribution/server/install.sh -o install.sh &&
+docker compose config --quiet &&
+sh install.sh
+```
+
+On bundled installations, `sh install.sh` starts `bellteam`, `module-installer`, and `container-updater` together. Only `container-updater` holds the host Docker socket (elevated container and volume privileges); the `bellteam` server, Bots, and `module-installer` never receive Docker socket access.
 
 #### Receiving Pre-Test Candidate Builds
 
@@ -246,6 +252,8 @@ BELLTEAM_SERVER_IMAGE=bellteam-server:local sh install.sh --no-pull
 `--no-pull` instructs `install.sh` to use your local `bellteam-server:local` image while running the exact same storage validation and startup checks as public releases (internet access is still required during `docker build`). To update a source-built server later, run `git pull --ff-only` in the repository and repeat the commands from `mkdir -p runtime`, passing `BELLTEAM_SERVER_IMAGE=bellteam-server:local sh install.sh --no-pull` while preserving `../bellteam-server/runtime` and all Docker volumes.
 
 ## Migration & Recovery
+
+To back up, restore, move to another machine or remove a server, and for memory and disk figures, see [Back up, restore, move and remove](server-backup.en.md).
 
 Core settings, conversations, and schedules live in the external `bellteam-server-state` volume (backed by `runtime/server-only/state-data/` on native Linux filesystems where permission enforcement passes, or an internal Docker Engine volume on macOS Docker Desktop; on Windows, always place the install directory inside the WSL 2 Linux filesystem). Even `docker compose down -v` leaves external volumes intact — **never run `docker volume rm` on `bellteam-server-state` or `<project>-container-updater`**. Include `./runtime/`, active `.bellteam-compose.*` snapshots, `bellteam-server-state`, and `<project>-container-updater` in private backups.
 

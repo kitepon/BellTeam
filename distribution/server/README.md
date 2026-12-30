@@ -11,7 +11,7 @@ Docker Engine 26以降とvolume subpathに対応したDocker Composeを使い、
 3. 最初に使うClaude・Codex・Grok・Cursorをアプリの画面で選びます。AIのCLIはこのイメージに含まれていません。AIの認証の「最新版を入れる」を押して入れ、表示される公式サイトで認証します。公式CLIの初回設定も画面の案内に従って完了します。BellTeamのメンバーは、コンテナの中で、Claude Codeの「Bypass Permissions」（操作のたびに許可を求めない）モードで動きます。そのため、BellTeamはメンバー用のClaude Codeの初回案内と、このモードの確認画面に、自分で答えます（`~/.claude.json`の`hasCompletedOnboarding`と`~/.claude/settings.json`の`skipDangerousModePermissionPrompt`を書きます）。利用規約の更新への同意は書きません。
 4. 認証後、案内役との会話が始まります。メンバーや追加機能など、希望する使い方を案内役へ伝えて設定します。
 
-サーバーは無料です（MITライセンスのオープンソース）。アプリ（iPhone・iPad・Mac・Windows・Linux・Android）の利用には購読が必要です。無料で使いたい場合は、ソースから自分でビルドして使えます。自分でビルドした場合も、メンバーとの会話、メンバー間の配送、予定の実行はすべて使えます（運営側を通るスマホへの通知には購読が必要です）。AI各社や追加機能に使う外部サービスの契約は自分で用意します。
+BellTeam本体のソースコードはMITライセンスです。サーバーに同梱するLatticeはPolyForm Noncommercial 1.0.0で、非商用の利用は無料です。BellTeamの購読中は、BellTeamの一部として業務にも使えます。それ以外の商用利用には、別途ライセンスが必要です。サーバーは非商用なら無料です。アプリ（iPhone・iPad・Mac・Windows・Linux・Android）の利用には購読が必要です。非商用で無料で使いたい場合は、ソースから自分でビルドして使えます。自分でビルドした場合も、メンバーとの会話、メンバー間の配送、予定の実行はすべて使えます（運営側を通るスマホへの通知には購読が必要です）。AI各社や追加機能に使う外部サービスの契約は自分で用意します。
 
 ## 設置先とイメージの指定
 
@@ -161,17 +161,19 @@ services:
 
 6. BellTeamの通話設定には、接続先のURLだけを入れます。
 
-## 内蔵ブラウザのサイドカー（任意）
+## 内蔵ブラウザのサイドカー
 
-内蔵ブラウザ（Botがページを開き、オーナーが画面を引き継ぐ機能）は、専用のChromiumコンテナ（サイドカー）で動きます。既定では入りません。入れない場合、内蔵ブラウザは「サイドカーに繋がらない」（`BROWSER_SIDECAR_UNAVAILABLE`）と答えるだけで、他の機能は変わりません。
+内蔵ブラウザ（Botがページを開き、オーナーが画面を引き継ぐ機能）は、専用のChromiumコンテナ（サイドカー）で動き、標準で入ります。追加の設定は要りません。サイドカーの取得や起動に失敗しても、本体の設置と更新は成功し、内蔵ブラウザだけが使えません（install.shが1行表示します。アプリの更新画面の再起動か、もう一度の`sh install.sh`でやり直せます）。
 
-使うときは、`.env`のCOMPOSE_FILEへ`compose.browser-sidecar.yaml`を足して、`sh install.sh`を実行します。
+サイドカーは本体と同じComposeの内部ネットワークで動きます。本体とのやり取りは、専用のvolume `browser-control`（本体のサーバー利用者だけが入れる）のソケットを使い、AIの席からは直接つなげません。メモリの上限は16GB（予約ではありません。開く画面が多いと、その分だけ使います）、ブラウザのプロファイル（ログイン状態）は専用のvolume `browser-profiles`へ保存され、本体のバックアップには入りません。サイドカーの外向きの通信は、起動時にLAN・ループバック・リンクローカル・CGNATの範囲へ出られないように制限されます（本体のコンテナにも繋げません）。そのためにコンテナは`NET_ADMIN`などの権限を一時的に持ちますが（起動時に権限を捨ててから）、ブラウザが動くときは権限を持たない利用者で動きます。画像は`BELLTEAM_BROWSER_IMAGE`で変えられます（既定は版を固定した`ghcr.io/kitepon/bellteam-browser`）。
 
-```dotenv
-COMPOSE_FILE=compose.yaml:compose.browser-sidecar.yaml
+すでに設置している場合は、`compose.yaml`と`install.sh`を取り直して`sh install.sh`を実行すると入ります。アプリから更新する場合は、本体の更新のあと同じ版の更新がもう一度案内され、それで入ります。以前の`COMPOSE_FILE`に`compose.browser-sidecar.yaml`がある場合は、そのままで動きます。手元の古いfileは外してかまいません。
+
+Docker Desktop（Mac・Windows）で外部サイトの名前が引けるかは、次のコマンドで確かめられます（4項目がすべてtrueなら正常です）。
+
+```sh
+docker compose exec -u 1002 bellteam-browser node /app/egress-check.mjs
 ```
-
-サイドカーは本体と同じComposeの内部ネットワークで動き、本体のコンテナへ新しい保存先は足しません。メモリは最大4GB、ブラウザのプロファイル（ログイン状態）は専用のvolume `browser-profiles`へ保存され、本体のバックアップには入りません。サイドカーの外向きの通信は、起動時にLAN・ループバック・リンクローカル・CGNATの範囲へ出られないように制限されます（本体のコンテナにも繋げません）。そのためにコンテナは`NET_ADMIN`などの権限を一時的に持ちますが（起動時に権限を捨ててから）、ブラウザが動くときは権限を持たない利用者で動きます。画像は`BELLTEAM_BROWSER_IMAGE`で変えられます（既定は`ghcr.io/kitepon/bellteam-browser:latest`）。外すときは、COMPOSE_FILEから外して`sh install.sh`を実行したあと、`docker compose rm -sf bellteam-browser`でサイドカーを止めて消してください（外しただけでは、古いサイドカーが動いたまま残り、最大4GBのメモリを使い続けます）。
 
 ## 認証仲介の長く動く実行コンテナ（任意）
 
@@ -184,6 +186,18 @@ COMPOSE_FILE=compose.yaml:compose.run-host.yaml
 ```
 
 実行コンテナは本体と同じ画像で動く別のコンテナで、本体のコンテナへ新しい保存先も環境値も足しません。権限を持たず、読み取り専用で、メモリは最大512MBです。見えるのは、道具のフォルダ（読み取り専用）、実行用の2つの共有フォルダ、状態の2つの専用フォルダだけで、認証仲介の方針や他の状態は見えません。本体を更新しても止まりません。この実行コンテナ自体を更新（作り直し）すると、動いている実行は一度終わります。外すときは、COMPOSE_FILEから外して`sh install.sh`を実行したあと、`docker compose rm -sf run-host run-host-prepare`で止めて消してください。
+
+## 業者を呼ぶコンテナ（任意）
+
+認証仲介モジュールの`vendor`操作（SwitchBot・Nature Remo・Tuyaの鍵を、呼び出し元へ値を返さずに使う）には、業者を呼ぶ専用のコンテナ（vendor host）が必要です。既定では入りません。入れない場合は、`vendor`操作だけが使えません。
+
+使うときは、本体が一度起動してから、`.env`のCOMPOSE_FILEへ`compose.vendor-host.yaml`を足して、`sh install.sh`を実行します。
+
+```dotenv
+COMPOSE_FILE=compose.yaml:compose.vendor-host.yaml
+```
+
+このコンテナは本体と同じ画像で動き、見えるのは接続用のフォルダだけです。外への通信は、DNSと公開のHTTPSだけに制限します。外すときは、COMPOSE_FILEから外して`sh install.sh`を実行したあと、`docker compose rm -sf vendor-host vendor-host-prepare`で止めて消してください。
 
 ## 購読とデータ
 
@@ -223,6 +237,17 @@ a540以降、サーバーは契約を確かめず何も止めません。`BELLTE
 修正済みのQ-1修復イメージへ切り替える既存の設置は、範囲を絞った[本体と機能導入プログラムの組み合わせ修復手順](existing-install-repair.md)に従ってください。保存先と設定は引き継がれ、`container-updater`は変わりません。本体の再起動と導入プログラムの入れ替えが1回ずつ必要です。新規の設置や、通常の`sh install.sh`による更新とは別の手順です。
 
 同梱版では、アプリのUpdateでBellTeam本体を選び、公開版と再起動の影響を確認して計画を作成します。実行中の作業を終え、表示された本体再起動を明示的に確認して実行してください。更新中は接続が切れます。再接続後は同じ操作の結果と実際に起動した版を確認します。結果不明の場合は同じ要求を再送せず、その操作結果を確認してください。
+
+コマンドから更新する場合は、現在の設置フォルダで次を実行します。自分の `.env`・追加設定ファイル・保存データを残したまま、配布ファイル（`compose.yaml` と `install.sh`）だけを取り直して再起動します。実行中のメンバーは停止するため、作業を終えてから実行してください。
+
+```sh
+curl -fL https://raw.githubusercontent.com/kitepon/BellTeam/main/distribution/server/compose.yaml -o compose.yaml &&
+curl -fL https://raw.githubusercontent.com/kitepon/BellTeam/main/distribution/server/install.sh -o install.sh &&
+docker compose config --quiet &&
+sh install.sh
+```
+
+同梱版では `sh install.sh` が `bellteam` 本体・機能導入プログラム（`module-installer`）・本体更新専用プログラム（`container-updater`）をまとめて起動します。ホストの Docker socket（コンテナや保存領域を操作する権限）を持つのは `container-updater` だけであり、`bellteam` 本体・Bot・`module-installer` には渡しません。`BELLTEAM_SERVER_IMAGE` で古いイメージを明示指定して `MODULE_INSTALLER_NOT_BUNDLED` と表示された場合、その版には機能導入プログラムが同梱されていません（本体の通常利用は続けられます）。
 
 #### 試験前の先行版を受け取る
 

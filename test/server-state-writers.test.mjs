@@ -62,6 +62,18 @@ test('missing or malformed observations and canonical identities do not become n
   assert.throws(() => assertStateWritersStopped(plan, containers, [...aliases(containers), aliases(containers)[0]]), /WRITER_METADATA_INVALID/)
 })
 
+test('a running sidecar on the plain browser-control volume passes the swap check, forward and recovery (SEC-359)', () => {
+  const id = 'b'.repeat(64), name = 'fixture_browser-control', mountpoint = '/docker/browser-control'
+  const sidecar = container([{ Type: 'volume', Name: name, Source: mountpoint, RW: true }], { restartPolicy: 'unless-stopped' })
+  const stopped = container([{ Type: 'volume', Name: name, Source: mountpoint, RW: true }], { id, running: false, restartPolicy: 'unless-stopped' })
+  const plain = [volumeInfo(name, mountpoint)]
+  for (const [target, containers] of [[plan, [sidecar]], [{ ...plan, stoppedContainer: id }, [sidecar, stopped]]]) {
+    assert.deepEqual(assertStateWritersStopped(target, containers, aliases(containers, plain, target), plain), { writers: 0 })
+  }
+  const tmpfs = [volumeInfo(name, mountpoint, { optionCount: 3, device: 'tmpfs', options: 'uid=1002' })]
+  assert.throws(() => stateWriterSources(plan, [sidecar], tmpfs), /WRITER_METADATA_INVALID/)
+})
+
 test('normal image CLI accepts Compose on stdin without echoing environment', async () => {
   const child = spawn(process.execPath, [new URL('../src/server-state-writers.mjs', import.meta.url).pathname, 'plan'])
   const output = [], errors = []
@@ -114,7 +126,7 @@ test('run host siblings writing only run-state and run-host-control do not block
   const volumes = [volumeInfo('state-vol', '/docker/state-vol/_data', { optionCount: 3, type: 'none', device, options: 'bind' })]
   const dir = name => device + '/state/auth-mediation/' + name
   const run = mounts => { const cs = [container(mounts)]; return () => assertStateWritersStopped(sPlan, cs, aliases(cs, volumes, sPlan), volumes) }
-  assert.deepEqual(run([bind(dir('run-state')), bind(dir('run-host-control')), bind(dir('run-state') + '/sub')])(), { writers: 0 })
+  assert.deepEqual(run([bind(dir('run-state')), bind(dir('run-host-control')), bind(dir('run-state') + '/sub'), bind(dir('vendor-socket'))])(), { writers: 0 })
   for (const source of [device + '/state', device + '/state/auth-mediation', dir('run-state-other'), device + '/state/rooms', device + '/owner']) {
     assert.throws(run([bind(dir('run-state')), bind(source)]), /WRITERS_RUNNING/)
   }
@@ -128,7 +140,8 @@ test('run host subpath mounts of the state volume do not block; any other RW mou
   const cfg = (target, Subpath) => ({ Type: 'volume', Source: 'state-vol', Target: target, VolumeOptions: { NoCopy: true, ...(Subpath ? { Subpath } : {}) } })
   const run = (mounts, configMounts) => { const cs = [container(mounts, { configMounts })]; return () => assertStateWritersStopped(sPlan, cs, aliases(cs, volumes, sPlan), volumes) }
   const a = '/srv/bellteam/state/auth-mediation/run-state', b = '/srv/bellteam/state/auth-mediation/run-host-control'
-  const ok = [sub(a), sub(b)], okCfg = [cfg(a, 'state/auth-mediation/run-state'), cfg(b, 'state/auth-mediation/run-host-control/inner')]
+  const c = '/srv/bellteam/state/auth-mediation/vendor-socket'
+  const ok = [sub(a), sub(b), sub(c)], okCfg = [cfg(a, 'state/auth-mediation/run-state'), cfg(b, 'state/auth-mediation/run-host-control/inner'), cfg(c, 'state/auth-mediation/vendor-socket')]
   assert.deepEqual(run(ok, okCfg)(), { writers: 0 })
   assert.throws(run(ok, undefined), /WRITERS_RUNNING/)
   assert.throws(run(ok, null), /WRITERS_RUNNING/)

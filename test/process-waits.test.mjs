@@ -48,6 +48,7 @@ test('exit 0 resolves with metadata only, tells the owner with the tail, then cl
   assert.deepEqual(s.calls, ['add', 'resolve:message'])
   assert.match(s.sent[0].message, /終了コード0/)
   assert.ok(s.sent[0].message.includes('a\nb'))
+  assert.ok(s.sent[0].message.endsWith('\n他の操作（マージ・編集・確認など）をする前に、まず Lattice で bellteam/p/t を todo start してから作業を再開すること。'))
   assert.ok(s.logs.every(line => !line.includes('a\nb')))
 })
 
@@ -77,13 +78,36 @@ test('lease expiry keeps the process alive, asks the owner, extend resumes it', 
   assert.equal(r.status, 'running'); assert.equal(r.leaseCount, 3)
 })
 
+test('taskEnded answers while the Lattice write is held; the next tick writes', async () => {
+  const writes = []
+  let release
+  const held = new Promise(resolve => { release = resolve })
+  const s = setup({ run: async (from, project, args) => {
+    if (args[3] === 'add') return ok
+    writes.push(args[3])
+    await held
+    return ok
+  } })
+  const { wait } = await start(s.host)
+  await tick()
+  assert.deepEqual(await s.host.taskEnded([wait.id]), { accepted: [wait.id] })
+  assert.equal(s.host.records.get(wait.id).status, 'settling')
+  assert.equal(s.host.jobs.size, 0)
+  assert.deepEqual(writes, [])
+  const settling = s.host.tick()
+  release(); await settling
+  assert.deepEqual(writes, ['remove'])
+  assert.equal(s.host.records.get(wait.id).status, 'closed')
+})
+
 test('owner isolation, fork refusal, cancel, task_ended and bot deletion', async () => {
   const s = setup()
   const { wait } = await start(s.host)
   await assert.rejects(s.host.cancel({ ownerId: 'bot-b', id: wait.id }), { code: 'PROCESS_WAIT_NOT_FOUND' })
   await assert.rejects(processWaitToolHandlers.cancel_process_wait({ processWaits: s.host, from: 'bot-a', args: { id: wait.id }, fork: true }), { code: 'PROCESS_WAIT_FORK_FORBIDDEN' })
   assert.deepEqual(await s.host.taskEnded([wait.id, 'pw-none']), { accepted: [wait.id] })
-  await tick()
+  assert.equal(s.host.records.get(wait.id).status, 'settling')
+  await s.host.tick()
   assert.equal(s.host.records.get(wait.id).reason, 'task_ended')
   assert.equal(s.host.records.get(wait.id).status, 'closed'); assert.equal(s.sent.length, 0)
   const second = await start(s.host)
@@ -201,7 +225,9 @@ test('NOTE_TASK_NOT_FOUND settles without touching the missing task; a notice re
 })
 
 // The real CLI decides what resolve/remove answer on an ended task; the wrapper maps it to the runLattice shape.
-const latticeBin = '/app/src/lattice/node_modules/@quolu/lattice/bin/lattice.mjs'
+// The image's bundled bin, else the one `npm ci --prefix distribution/lattice` installs (a CI runner has no /app).
+const latticeBin = ['/app/src/lattice/node_modules/@quolu/lattice/bin/lattice.mjs',
+  new URL('../distribution/lattice/node_modules/@quolu/lattice/bin/lattice.mjs', import.meta.url).pathname].find(path => existsSync(path)) ?? ''
 test('real Lattice: resolve on a done or retired task exits 0, so the wait closes without a notice', { skip: !existsSync(latticeBin) }, async () => {
   const root = mkdtempSync(join(tmpdir(), 'pw-lattice-'))
   const cli = (args, input) => {
@@ -221,4 +247,24 @@ test('real Lattice: resolve on a done or retired task exits 0, so the wait close
     s.finish(); await tick(); await tick(); await tick()
     assert.equal(s.host.records.get(wait.id).status, 'closed', task); assert.equal(s.host.records.get(wait.id).lastLatticeOutcome, 'ok'); assert.equal(s.sent.length, 0)
   }
+})
+
+test('ticks during a slow todo show send one notice, and an extend during it wins (F56)', async () => {
+  let answer
+  const slow = () => new Promise(resolve => { answer = () => resolve({ ok: true, value: { result: { state: { status: 'in-progress' } } } }) })
+  const s = setup({ run: async (from, project, args) => args[1] === 'show' ? slow() : ok })
+  const { wait } = await start(s.host)
+  const r = s.host.records.get(wait.id)
+  s.tick(6 * 60_000)
+  const first = s.host.tick(), firstAnswer = answer
+  await s.host.tick(); await s.host.tick()
+  assert.equal(answer, firstAnswer)
+  answer(); await first
+  assert.equal(r.status, 'needs_decision'); assert.equal(s.sent.length, 1)
+  await s.host.extend({ ownerId: 'bot-a', id: wait.id, checkAfterMinutes: 1 })
+  s.tick(2 * 60_000)
+  const second = s.host.tick()
+  await s.host.extend({ ownerId: 'bot-a', id: wait.id, checkAfterMinutes: 10 })
+  answer(); await second
+  assert.equal(r.status, 'running'); assert.equal(s.sent.length, 1); assert.equal(s.host.busy.size, 0)
 })

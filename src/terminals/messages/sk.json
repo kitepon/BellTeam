@@ -27,5 +27,17 @@
   "kind.sudo": "Heslo sudo",
   "secret.label": "{kind} terminálu {id}",
   "secret.loginLabel": "Prihlasovacie heslo zariadenia ({os}) terminálu {id}",
-  "folder.insideGit": "Tento priečinok je na zariadení {os} vo vnútri repozitára Git. Vyberte priečinok mimo akéhokoľvek repozitára."
+  "folder.insideGit": "Tento priečinok je na zariadení {os} vo vnútri repozitára Git. Vyberte priečinok mimo akéhokoľvek repozitára.",
+  "products.node": "Aktualizujte Node.js na tomto termináli na verziu 22 alebo novšiu.",
+  "products.install": "Inštalácia na tomto termináli zlyhala. Pri ďalšom spustení sa zopakuje.",
+  "products.addon": "Je potrebný KiteTab 1.0.0 (verzia s doplnkom pre Chrome), ktorá ešte nevyšla. Zatiaľ netreba nič robiť.",
+  "products.openChrome": "KiteTab funguje, keď je otvorený Chrome a doplnok KiteTab je odsúhlasený. Reláciu spustenú skôr treba spustiť znova.",
+  "products.access": "Povoľte na tomto termináli v Prístupnosti ovládanie cez SSH.",
+  "products.desktop": "Toto pripojenie nemôže ovládať plochu (nie je k dispozícii interaktívna relácia plochy).",
+  "products.retry": "Tento terminál sa nepodarilo skontrolovať. Pri ďalšom spustení sa to skúsi znova.",
+  "products.uv": "Nainštalujte na tomto termináli uv.",
+  "products.recallRun": "Ak chcete používať KiteRecall, spustite na tomto termináli: {command}",
+  "products.typesafeKey": "Zapíšte svoj kľúč API TypeSafe do súboru a spustite: {command} (prevzatie nastavení jev-bookmarks: kiterecall install)",
+  "products.history": "Históriu Chromu nemožno čítať. Spustite na tomto termináli raz Chrome a povoľte prístup k histórii.",
+  "products.typesafe": "KiteRecall odosiela do TypeSafe s vaším vlastným kľúčom názvy stránok, hostiteľov a cesty (pri keep aj maskovaný text)."
 }

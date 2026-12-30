@@ -126,7 +126,7 @@ runtime.image.readはimage/wireleaseIdから親の同operation gateを照合し�
 
 history.listMessages/listRoomMessagesは同snapshotのAsyncIterable JSON値そのものを返し、runtimeだけが専用history streamへencodeする。export/full timeline窓口は保持する。history.recentは指定Botの末尾1件を`{message: 行|null}`で返す。history.recentBatchは`{botIds}`を受け、既Store.timelineViewsの一snapshotから入力順（重複も保持）の`{botId,message: 行|null}`列をhistory streamへ返す。親は専用recentViewsで既TimelineIndexへ戻し、timelineViews全件の契約を縮退しない。元Promiseの実completionと同actor/optionsを待つ。history.recentRoomsは`{roomIds}`（Room id列、各idは呼び出しactorのmember認可を通す）を受け、各Roomの一覧表示行（最新の通常行。畳まれたmachine_event行は飛ばす。`roomPreviewRow`）だけを入力順の`{roomId,message: 行|null}`列としてhistory streamへ返す。親は`rooms.recentViews`で既TimelineIndex（0〜1行）へ戻す。GET /api/roomsだけがこの窓口を使い、Room全件行は親へ渡らない。history.listRoomMessages・history.pageの契約は変えない。
 
-Owner裁定2026-11-04によりhistory.pageを子wire rootへ移す。入力は`{kind:'bots'|'rooms',id,query:{limit,before,after},cards}`。query値はURLの元文字列又はnull、cardsは同snapshot/同順序の各`{id,at}`列でBotはsecret/questionの2列、Roomはsecretの1列。子はfresh members/Room資格と既Store/Room索引を使い、既timelinePageで履歴/カードを合成して1ページをhistory streamの1要素で返す。itemsは履歴`{source:0,item:行}`又はカード`{source:1|2,index:元列位置}`。親が捕捉した同じカード本文へ戻し、既webMessage/ownerSecretGuideを適用する。カード本文/secret値/親authorityを子へ送らない。同時刻順、重複ID先頭、未知cursor、after既知の全後続、fractional limit、has_more/remaining_beforeは既algorithmそのもの。history.page/recent/recentBatchはowner/botの既読取ceilingだけに許可し、export/assets.openは親窓口に残す。専用history streamと元実completion/資源寿命はlist2と同じ。親facadeはdecode直後にresults.mjsのvalidateConversationPageRows(rows,cards)/validateConversationRecentRows(rows,botIds)を呼ぶ。前者はarray長1/閉page/閉参照/カードsource・index範囲、後者は要求と同件数・順序・IDと閉rowを確認し、不正はCONVERSATION_RESULT_INVALIDで拒否する。 a471-page-request-bound: cardsは親がページに入り得る分（各列の最後のlimit件。before/afterは基準時刻の前後）だけに絞り、絞って除いた各列の古い件数を入力`skipped`（cardsと同順の整数列、省略は全0）で渡す。子はskippedをremaining_beforeとhas_moreの判定に足す。基準時刻が分からない読み出しは従来どおり全件を渡す。詳細はmachine-stream.mdの「History pages of a long stream」。
+Owner裁定2026-11-04によりhistory.pageを子wire rootへ移す。部屋の1ページと転送元1行の`kind:'room-list'|'room-source'`（`cards:[]`）は[history-store.md](history-store.md#room-reads-that-stay-in-the-child-stage-4-f3-eternity-audit-2026-12-26-conditional-pass-conditions-folded-in)が正本。入力は`{kind:'bots'|'rooms',id,query:{limit,before,after},cards}`。query値はURLの元文字列又はnull、cardsは同snapshot/同順序の各`{id,at}`列でBotはsecret/questionの2列、Roomはsecretの1列。子はfresh members/Room資格と既Store/Room索引を使い、既timelinePageで履歴/カードを合成して1ページをhistory streamの1要素で返す。itemsは履歴`{source:0,item:行}`又はカード`{source:1|2,index:元列位置}`。親が捕捉した同じカード本文へ戻し、既webMessage/ownerSecretGuideを適用する。カード本文/secret値/親authorityを子へ送らない。同時刻順、重複ID先頭、未知cursor、after既知の全後続、fractional limit、has_more/remaining_beforeは既algorithmそのもの。history.page/recent/recentBatchはowner/botの既読取ceilingだけに許可し、export/assets.openは親窓口に残す。専用history streamと元実completion/資源寿命はlist2と同じ。親facadeはdecode直後にresults.mjsのvalidateConversationPageRows(rows,cards)/validateConversationRecentRows(rows,botIds)を呼ぶ。前者はarray長1/閉page/閉参照/カードsource・index範囲、後者は要求と同件数・順序・IDと閉rowを確認し、不正はCONVERSATION_RESULT_INVALIDで拒否する。 a471-page-request-bound: cardsは親がページに入り得る分（各列の最後のlimit件。before/afterは基準時刻の前後）だけに絞り、絞って除いた各列の古い件数を入力`skipped`（cardsと同順の整数列、省略は全0）で渡す。子はskippedをremaining_beforeとhas_moreの判定に足す。基準時刻が分からない読み出しは従来どおり全件を渡す。詳細はmachine-stream.mdの「History pages of a long stream」。
 
 ## root result・回復handle・quiesce
 
@@ -170,7 +170,7 @@ eventは`{type:'changed',topics,all,botIds,roomIds}`だけで、本文/資格/�
 
 ## 会話固有channel/entryの所有変更
 
-diagnosticは既channelの子送信/親受信で同じ固定unionを検証し、MESSAGE_LOG_INVALIDだけexact {code,line,offset,length,reason}（lineは1以上、offset/lengthは0以上のsafe整数、reasonはnul/syntax/schema）を許す。CONVERSATION_OBSERVATION_FAILEDはexact {code,reason}（reasonは`^[A-Z][A-Z0-9_]{0,99}$`の固定分類）を許し、旧子のcode-onlyも受ける。他はcode-onlyを維持して本文/自由例外/stderrを転送せず親onDiagnosticへ渡す。親portがreasonを保存するかは本体のDiagnostics登録（Molly）が持つ。
+diagnosticは既channelの子送信/親受信で同じ固定unionを検証し、MESSAGE_LOG_INVALIDだけexact {code,line,offset,length,reason}（lineは1以上、offset/lengthは0以上のsafe整数、reasonはnul/syntax/schema）を許す。CONVERSATION_OBSERVATION_FAILEDはexact {code,reason}（reasonは`^[A-Z][A-Z0-9_]{0,99}$`の固定分類）と任意の`target`（[observation.md](observation.md#closed-reason-and-target)の閉じた形）を許し、旧子のcode-onlyも受ける。他はcode-onlyを維持して本文/自由例外/stderrを転送せず親onDiagnosticへ渡す。親portがreasonを保存するかは本体のDiagnostics登録（Molly）が持つ。
 
 Root21:55分担により会話固有parent/child adapterと薄いentryはN102が所有。Epiの共通module-streams、input budget、background/delivery-release、C/locks/controllerをそのまま使用し複製しない。同lease/correlationで複数の順次・同時rootを許し、各RPCの数値封筒idと親captured method/authorityを個別に保持する。
 
@@ -209,16 +209,16 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  Accepted[user.turn / fork.ask admitted] --> Deadline[通常無進行60秒]
+  Accepted[user.turn admitted / root fork.ask] --> Deadline[通常無進行60秒]
   Deadline --> Proof[親の同RPC・元delivery・完全binding照合]
   Proof -->|native受付陽性・元Promise未終端| Native[元native実待ち＋callback保存ACK]
   Native -->|実終端・拒否とも| Deadline
   Proof -->|根拠なし| Timeout[callerだけtimeout / 実completionは保持]
 ```
 
-親requestは同RPC recordと未派生deliveryのgeneration/operationId/deliveryId/targetを元gateの`getNativeContinuation`へ渡す。admitted済みuser.turnと、execution.forkを待つ親からのroot fork.askのcaller期限に限り、その公開口が返す元native実completion Promiseの同identityを待ち、実終端後に通常60秒を再開する。登録/claimだけ・別RPC/別世代/別target・unknown・lease全体activeは継続根拠にしない。hookは親closureだけでwireやcaller optionsへ公開せず、channelに第二native状態を作らない。native Promiseのrejectは成功に変換せず期限再開だけを行う。通常callの無進行60秒、ACK5秒、stream credit、control/drain60秒と元RPC実completion/資源保持は変更しない。
+親requestは同RPC recordと未派生deliveryのgeneration/operationId/deliveryId/targetを元gateの`getNativeContinuation`へ渡す。admitted済みuser.turnと、親からのroot fork.ask（admittedを要さない。[fork-inquiry](fork-inquiry.md#fork-wait-continuation-bughub-ef83d4ee-r10)）のcaller期限に限り、その公開口が返す元native実completion Promiseの同identityを待ち、実終端後にその要求の通常期限（user.turnは60秒、fork.askは240秒）を再開する。登録/claimだけ・別RPC/別世代/別target・unknown・lease全体activeは継続根拠にしない。hookは親closureだけでwireやcaller optionsへ公開せず、channelに第二native状態を作らない。native Promiseのrejectは成功に変換せず期限再開だけを行う。通常callの無進行60秒、ACK5秒、stream credit、control/drain60秒と元RPC実completion/資源保持は変更しない。
 
-`createConversationObserverParentEffects({snapshot,current,check,read})`は親だけの窓口。snapshot(context)→既同operationから実Bot配列、current(botId,context)→現在実Bot、check/readは既public CLI runnerのclosureを注入する。親channelは同rootの非native effect contextを同identityで保持し、factoryはWeakMapで同poll/generationへ実Botのid/projectを値で束縛する。子は実path/CLI引数を指定できない。runtime.observer.snapshot {}→{projects:[{botId,scope,projectBytes}]}、check {projects:[{id,scope,after}]}→既公開check結果、read {botId,scope,afterCursor?,throughCursor?,pageToken?}→既v2消費fieldだけ。
+`createConversationObserverParentEffects({snapshot,current,check,read})`は親だけの窓口。snapshot(context)→既同operationから実Bot配列、current(botId,context)→現在実Bot、check/readは既public CLI runnerのclosureを注入する。checkは前後それぞれsnapshot 1回（全Bot分の新しい名簿）で束縛を照合し、Botごとのcurrentを呼ばない（Stage-4 F53）。readは前後ともcurrent(botId)。削除されたBotはどちらでも拒否する。親channelは同rootの非native effect contextを同identityで保持し、factoryはWeakMapで同poll/generationへ実Botのid/projectを値で束縛する。子は実path/CLI引数を指定できない。runtime.observer.snapshot {}→{projects:[{botId,scope,projectBytes}]}、check {projects:[{id,scope,after}]}→既公開check結果、read {botId,scope,afterCursor?,throughCursor?,pageToken?}→既v2消費fieldだけ。
 
 scopeはprojectのSHA256不透明値で、記録元やcursor/tokenの新方式ではない。旧state.projectの実pathは同hashで照合してcursor/token/seenを保持し、完読時だけ不透明scopeへ束縛する。通常親SelfTurnsもraw/opaque両projectを照合できる。同schema v1内のproject関連付けでありready中の保存/修理は0。新scope不一致は既project変更と同じ初回snapshot扱い。JSON path幅はBuffer.byteLength(JSON.stringify(projectPath),'utf8')を使い、子が既256/1MiBと同じchunkを組み立てる。
 
@@ -362,7 +362,7 @@ reverse effectは呼出結果とpeerの実completionを両方追跡する。call
 
 子peerは最初の終了理由を一回だけstderrへ一行のexact `{code:'CONVERSATION_CHILD_EXIT_ORIGIN',origin,failureCode}`として記録する。originはpeer_failure/parent_disconnect/exit_control/exit_writer_controlのみ。failureCodeはCONVERSATION_接頭辞のIPC_INVALID/IPC_DISCONNECTED/IPC_TIMEOUT/IPC_ACK_TIMEOUT/IPC_SEND_FAILED/CHILD_EXITED/BACKGROUND_UNCONFIRMED/DELIVERY_RELEASE_UNCONFIRMED/PROTOCOL_UNCONFIRMEDかnull。自由例外、本文、生世代は渡さない。
 
-親peerは、自分が失敗で通信路を閉じた時だけ、本体（親）のconsoleへ一回だけexact3key `{code:'CONVERSATION_PARENT_PEER_FAILED',failureCode,reason}` を記録する。failureCodeは子の閉9種に加えてCONVERSATION_STREAM_IDLE/STREAM_ABORTED/STREAM_INVALID/STREAM_BUSY/STREAM_UNCONSUMED/IPC_INVALIDの閉集合か`OTHER`（reasonはknown/unlisted）。通常のdisconnect（CONVERSATION_IPC_DISCONNECTED）と原因なしの`fail()`は記録しない。子が`parent_disconnect`しか言えない時の、親側の原因を残すためで、子のstderrや診断のschemaは変えない。
+親peerは、自分が失敗で通信路を閉じた時だけ、本体（親）のconsoleへ一回だけexact3key `{code:'CONVERSATION_PARENT_PEER_FAILED',failureCode,reason}` を記録する。failureCodeは子の閉9種に加えてCONVERSATION_STREAM_IDLE/STREAM_ABORTED/STREAM_INVALID/STREAM_BUSY/STREAM_UNCONSUMED/IPC_INVALID/JSON_INVALID/BODY_TOO_LARGEの閉集合か`OTHER`（reasonはknown/unlisted）。通常のdisconnect（CONVERSATION_IPC_DISCONNECTED）と原因なしの`fail()`は記録しない。子が`parent_disconnect`しか言えない時の、親側の原因を残すためで、子のstderrや診断のschemaは変えない。
 
 ```mermaid
 flowchart LR

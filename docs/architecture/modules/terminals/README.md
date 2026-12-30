@@ -617,6 +617,28 @@ The contract of the switch between Aiterm's two inputs for a terminal's launch. 
 
 State (switched together in one train, each terminal on its own conditions): each terminal `terminal` --`set_terminal_launch_input remote`--> `remote` requested (`launchInput: 'remote'`) --every condition holds at a target--> launches get `remote` beside `terminal`; any condition fails at a target --> that launch gets `terminal` alone (reason in the evidence) and the next target tries again; `set ... terminal` --> back to today. No guard is added: nothing is refused or stopped; the exit of every unmet condition is the next target (the agent is loaded by the next key load, the copy by the next C8 open).
 
+### Which calls the launch switch gates (Stage-4 Section 8 note 1, 2026-12-26)
+
+`launchInput` chooses the **seat route** only: `remote`/`forward` beside the launch target and `connection.remoteFor`. Terminals' own one-shot pinned-ssh operations have no second path, so they do not depend on it; like harness auth they ask `remoteForNow(terminalId, {direct: true})`: no switch, a missing or stale trust copy is made and awaited, an empty agent gets the key again.
+
+```mermaid
+flowchart LR
+  Route["seat route: target remote/forward, remoteFor"] --> Gate{launchInput = remote?}
+  Gate -->|no| Off["NOT_SWITCHED / terminal input"]
+  Gate -->|yes| Asm[assembleRemote]
+  Direct["direct: docs.sync, tool mirror, writeInstructions, writeClaudeHooks, writeHarnessHooks, codex-home, runOnTerminalStdin, runNodeOnTerminal, resolveAuthTarget"] --> Copy["trust copy made if missing or stale (awaited)"] --> Asm
+  Asm --> Ssh[pinned ssh]
+```
+
+| State of the terminal | Direct call | Exit |
+| --- | --- | --- |
+| switched or not, handle key, trust copy current | runs over pinned ssh | - |
+| trust copy missing or stale | copied first, then runs; a failed copy answers `TRUST_COPY_MISSING` | next call copies again |
+| agent empty (body restart) | key loaded, then runs; a failed load answers `AGENT_EMPTY` | next call loads again |
+| native key file (`keySource: 'terminal-native'`) | `KEY_NOT_IN_AGENT`: Aiterm holds the key, no pinned-ssh operation can use it, so remote Codex launch (`writeInstructions`) fails there | the key is set through the secret card (`keySource: 'secret'`) |
+
+No registry field, no new guard: this removes a refusal. A file operation's answer keeps its own reasons; `NOT_SWITCHED` is no longer one of them.
+
 ### Stage 5: check, C8 and folder commands on the pinned-ssh CLIs (Elegg R31, aiterm-mcp 0.70.112; design 2026-11-23)
 
 Aiterm now offers the check/C8/folder operations on `remote`+`ssh` as two one-shot CLIs of `aiterm-remote` (each prints ONE JSON line; a failure is one `aiterm.remote-binding-error.v1` line, exit 2): `probe` -> `{remoteVersion, platform}` (what `remote_terminal_open` returned) and `command --op OP [--harness H] [--path-base64 B]` -> exactly the object `remote_terminal_command` returned (`cli_version|cli_install|cli_update|cli_auth_status` with a harness, the `claude_*` aliases, `path_status`, `make_dir`, `list_dirs`), with the same version gates and error codes; the flags are `--host --user --port --known-hosts FILE [--host-key-alias A] --identity-agent SOCK`. No connection is kept between calls. This moves terminals' own check, C8 and folder commands off the binding and `aiterm-remote-terminal serve`, the last functional use of the `terminal` binding besides provision and authorize-key (stage 6's condition).
@@ -696,6 +718,103 @@ flowchart LR
 | Reasons (fixed, no native text) | `TERMINAL_NOT_FOUND`, `TRUST_COPY_MISSING`, `TRUST_FILE_FAILED`, `KEY_NOT_IN_AGENT`, `AGENT_EMPTY`, `CREDENTIAL_UNAVAILABLE`, `TERMINAL_UNAVAILABLE` (also a failed probe, dispose or a registry change meanwhile), `AITERM_TOO_OLD` |
 | Protections kept | Host, user, port, known_hosts file and agent socket come from the registry and the host trust; the caller supplies only the terminal id. Key bytes are never in the answer. No new registry field; launch, check, C8, folder, `remoteFor` (still `NOT_SWITCHED` for an unswitched terminal) and `runOnTerminalStdin` are unchanged. The copy is the public host trust Aiterm already holds for this binding: nothing is trusted here that the Owner or the first-use rule did not. `antigravity` (`antigravity-machine`) keeps C8 skipped; whether its login needs `agy` installed on the terminal is Aiterm's (Elegg), not decided here |
 
+## Terminal products: KiteTab and agent-desktop upkeep (I4, isabel-commercial-integration.md sections 4, 7, 8)
+
+`terminals.connection` owns installing and checking the two products on a registered terminal. It starts near the end of `target()`, **after C8 has settled** (both may reload the per-terminal ssh agent), and is **never awaited**: a launch is never delayed or refused by it. It is not in `track()`, so `dispose()` does not wait for it (as `provisionOnce`, `copyTrustOnce`).
+
+```mermaid
+flowchart LR
+  Exec[execution] -->|target terminalId harness| T[connection.target]
+  T -->|after C8, not awaited, one run per terminal| U[product upkeep]
+  U -->|one pinned-ssh node script: pins| S[terminal: BellTeam npm prefix, self-checks, lock file]
+  K["KiteTab Chrome add-on: native host folder (kitetab setup, not BellTeam)"] -->|host config.json version, read only| S
+  O["a KiteTab relay already running (not BellTeam's to install)"] -->|endpoint file + proof upgrade, read only| S
+  S -->|one JSON line: state per product + absolute paths| M[("stored result: terminal-products.json")]
+  M --> L[registry projection products / maintenance.products]
+  M -->|ready products, harness that accepts stdio| T
+  T -->|receipt field mcpServers| Exec
+  Exec -->|merged first in this launch's mcp_config, execution's change| A[Aiterm: parses caller mcp_config] --> Seat[seat on the terminal]
+```
+
+| Port | Contract |
+| --- | --- |
+| `maintenance.products(terminalId)` and the registry projection field `products` | `null` before a run, else `{observedAt, running, kitetab: {state, reason?, action?, note?, version?}, agentDesktop: {…}}`; `state`: `unknown` / `ready` / `needs-person` / `failed`; `action` is the translated next step (`messages.mjs`, as `lastCheck`). Shown by `list_terminals` and the Web / Apple terminal screens (their owners' change) |
+| `target()` receipt `mcpServers` (new, optional) | `{kitetab: {command: <node>, args: [<our kitetab.mjs>, 'mcp']}, 'agent-desktop': {command: <our native binary; Linux: our agent-desktop-session script>, args: ['mcp']}}`, agent-desktop when its stored state is `ready`; KiteTab when its stored state is `ready` (with the add-on, `ready` does not need Chrome to be open: the client reads the endpoint file on every start). Only for a harness whose Aiterm parser accepts a stdio server: `claude-code` always; `codex-cli`, `codex-machine`, `grok-cli`, `grok-machine`, `cursor-cli`, `cursor-machine`, `antigravity-cli`, `antigravity-machine` only when the container's and the terminal's Aiterm are both >= 0.70.193 (older ones refuse the whole launch; unknown counts as older). No user harness config on the terminal is written |
+| Merge (execution) | On a name clash `bellteam` / `call-bridge` win over these servers, and these win over a same-name user tool served through the Body ([remote-seat](../execution/remote-seat.md)); no `replace`. **A resume keeps the server names saved at that seat's launch; only a fresh launch takes a new set** (Aiterm answers `AGENT_RESUME_CONFLICT` when the names differ). Execution does not merge until it does this |
+| Stored result | A result stored by an earlier program form is ignored. The last finished run (states, versions, absolute paths; nothing secret) is kept in `<stateRoot>/terminal-products.json` with the `host`/`user`/`port`/`os` it was made on (not in `terminals.json`: a previous version would reject the whole store). No revision bump, no event. Ignored when `host`, `user`, `port` or `os` differ; deleted when the terminal is removed, so a body restart does not take the tools from the next seat |
+| Pins | the higher of the Body's `KITETAB_VERSION` and `0.2.1` (the client copy a seat runs: `kitetab mcp`); agent-desktop `1.4.1` |
+| Transport | pinned direct ssh only (`runRemote`). No direct remote: `unknown` with that reason (for example `KEY_NOT_IN_AGENT`) |
+
+| Step | Rule | Failure |
+| --- | --- | --- |
+| Lock | exclusive file `~/.bellteam/products/lock` holding the pid and start time; a dead pid frees it, and so does an age over 10 minutes. The npm child is limited to 8 min, the ssh call to 10 | a live holder: answer `busy`, the stored state stays |
+| Node | Node >= 22 | `failed: NODE_TOO_OLD` |
+| Install | `npm install -g --prefix ~/.bellteam/products <name>@<pin>` when the copy **in that prefix** differs (on Windows npm runs as `node npm-cli.js`). The person's own global packages are never read or changed; no sudo | `failed: NPM_INSTALL_FAILED`; the old copy stays |
+| KiteTab service | **BellTeam never installs, starts, restarts or rewrites a KiteTab relay service on any OS** (Owner 2026-12-30: the only AI route into Chrome is KiteTab's add-on in its tab group; the 0.2 relay uses Chrome's debugging port). An existing service or relay is left as it is; `kitetab setup` of the add-on retires 0.2 services | |
+| KiteTab add-on | set up = the native host folder's `config.json` says version >= `1.0.0`: Linux `$XDG_DATA_HOME` or `~/.local/share`, then `kitetab/host`; macOS `~/Library/Application Support/KiteTab/host`; Windows `%LOCALAPPDATA%\KiteTab\host`. Written by `kitetab setup` before the extension is loaded or agreed to, so it says set up, not working. The endpoint checked is its `stateFile` | |
+| KiteTab self-check | our `kitetab --version` = pin, then the rows below. The proof is an upgrade to `/devtools/browser/<unused scope>/close` with `X-KiteTab-Nonce` answered by a valid `X-KiteTab-Proof` | |
+| add-on set up, the endpoint answers the proof and says mode `extension` | `ready` | |
+| add-on set up, nothing answers | `ready` with note `KITETAB_OPEN_CHROME`. Known limit: `kitetab mcp` exits when there is no endpoint file, so a seat started while Chrome is closed has no KiteTab until it is started again (KiteTab's to change) | |
+| add-on set up, an endpoint without mode `extension` answers (an old relay holds it) | not handed out | `needs-person: KITETAB_ADDON` |
+| no add-on `config.json`, or older | not handed out, whatever relay runs. BellTeam never asks a person to turn remote debugging on | `needs-person: KITETAB_ADDON` |
+| agent-desktop command, Linux | an ssh login (upkeep, and a seat started over it) has no `DISPLAY` / `WAYLAND_DISPLAY`; only the systemd user manager holds them. So the upkeep writes `~/.bellteam/products/agent-desktop-session` (sh): when both are unset it takes `DISPLAY`, `WAYLAND_DISPLAY`, `XAUTHORITY`, and (only if unset) `DBUS_SESSION_BUS_ADDRESS`, `XDG_RUNTIME_DIR` from `systemctl --user show-environment`, seeding `XDG_RUNTIME_DIR=/run/user/<uid>` first because a harness may scrub its MCP children's environment (read at every start, so a re-login is followed; no `eval`), then `exec`s the native binary. Written atomically on every Linux upkeep. That script is the `command` handed to a seat and the one self-checked. No graphical login: nothing is set | |
+| agent-desktop self-check | the handed-out command's `status` accessibility `granted` and `list-windows` succeeds; on Windows and Linux the list is not empty (macOS may simply have no window open) | `needs-person: ACCESSIBILITY` / `needs-person: NO_DESKTOP_SESSION` |
+
+| State (terminal) | Event | Next |
+| --- | --- | --- |
+| no run | `target()` | same stored result, `running: true` |
+| running | a second `target()` | joins the run |
+| running | the run finishes | per product: ready / needs-person(reason) / failed(reason); `running: false`; stored |
+| running | the run itself fails (ssh, 10 min, unreadable answer, `busy`) | the previous states kept, the reason shown; none before: `failed: TERMINAL_UNAVAILABLE`, or `unknown: BUSY` for `busy` (the terminal did answer). The next `target()` runs again |
+| any | `host` / `user` / `port` / `os` change or removal | dropped (a stale run's answer too). BellTeam uninstalls nothing |
+| running | body restart | the stored result stays; the script on the terminal may go on and holds its lock |
+| resumed seat | terminal states changed since its launch | keeps its saved server names |
+
+No guard is added: every outcome only records, and the next launch retries (self-exit).
+
+Real terminals, 2026-12-28, read only: on the Mac (macOS 27.3) `agent-desktop status` over ssh answers accessibility `granted` and TCC holds that grant for `/usr/libexec/sshd-keygen-wrapper`, not for agent-desktop. On Windows the same `status` answers `granted` but `list-windows` over ssh is empty while the user is logged in on the console (ssh runs outside that desktop session); on Linux `list-windows` over ssh answers `PLATFORM_NOT_SUPPORTED` (no display). So `status` alone does not prove Ready. The check runs under sshd and the tool under the seat's process tree: I5 compares both from a real seat on the Mac before `ready` is relied on.
+
+## Terminal products: KiteRecall (I6, isabel-commercial-integration.md sections 5, 7)
+
+Same upkeep run, lock, port, stored result and projection as KiteTab / agent-desktop above; this adds the product `kiterecall` to them. It runs after KiteTab in the same script. **Terminals only**: there is no server harness entry, because the Body cannot read a Chrome History.
+
+KiteRecall is used through its own public surfaces, set up as its README says, because its entry commands (`open` / `keep`) are a CLI a seat reaches by PATH and its skill: an MCP server alone cannot open a page.
+
+```mermaid
+flowchart LR
+  U[product upkeep script] --> Q{"uv found"}
+  Q -->|no| N1[needs-person UV_MISSING]
+  Q -->|yes| I["install or keep: ours / the person's own / removed by the person"]
+  I --> P{"kiterecall resolves on the seat's PATH"}
+  P -->|no| N3[needs-person KITERECALL_PATH]
+  P -->|yes| K{"set up: kiterecall install with KITERECALL_HOME = its default"}
+  K -->|no| N2[needs-person TYPESAFE_KEY]
+  K -->|yes| H["kiterecall harness install, one harness at a time"]
+  H --> S["history readable, KiteTab ready, PATH kitetab >= 1.0.0"]
+  S --> R[ready / needs-person]
+```
+
+| Port | Contract |
+| --- | --- |
+| projection field `products.kiterecall` | same shape as the other products; `note` on every state except `failed`: page titles, host and path (and, on `keep`, masked page text) are sent to TypeSafe with the user's own key |
+| receipt `mcpServers.kiterecall` | `{command: <absolute kiterecall>, args: ['mcp']}`, same harnesses as above, when its state is `ready` (otherwise KiteRecall, finding no endpoint, would start a `kitetab relay` that uses the debugging port). Execution's resume rule (i4b) covers the new name |
+| Pin | `0.4.1` (SEC-349), the GitHub source archive of commit `bab3ea7b7ff1e3f14a21f9a89aaa36e6292aee59`, installed with the constraints of its `uv.lock` carried beside the pin. The parent gate `t8` attested `0.4.0`; `0.4.1` has its own audit, CI and SEC-349 closure |
+| Secrets | BellTeam ships, reads and stores no TypeSafe key. The person writes their env file and runs `kiterecall install --typesafe-env <file>` |
+
+| Step | Rule | Failure |
+| --- | --- | --- |
+| uv | looked up on the seat's PATH, then `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin`. BellTeam does not install uv | `needs-person: UV_MISSING` |
+| Ownership | **Ours** = the marker `~/.bellteam/products/kiterecall` exists **and** `uv tool list --show-version-specifiers` shows our archive as the source. Ours is installed when not the pin. Anything else is the person's own and never replaced (older than the pin: `needs-person: KITERECALL_OLD`). Marker but no tool = the person removed it: nothing is installed (`needs-person: KITERECALL_REMOVED` with the command that brings it back) | `failed: KITERECALL_INSTALL_FAILED` |
+| Seat PATH | Aiterm's rule: the login shell's PATH (`$SHELL -lc env`) on macOS / Linux, the user's PATH on Windows. uv's tool bin directory reaches a seat only through it; BellTeam edits no profile | `needs-person: KITERECALL_PATH`, action `uv tool update-shell` |
+| kitetab | KiteRecall finds `kitetab` on PATH only, and starts `kitetab relay` when no endpoint answers (Chrome closed). Only `1.0.0` or later refuses to use the debugging port. None there: a link (Windows: `kitetab.cmd`) to our copy in uv's tool bin directory, only when our copy is >= `1.0.0`; an earlier link to our older copy is removed; a person's file is never touched | PATH's kitetab < `1.0.0` or none, or KiteTab not `ready`: `needs-person: KITETAB_ADDON`, not handed out |
+| Set up | only KiteRecall's own settings count: `kiterecall install` without an argument, with `KITERECALL_HOME` set to the product default (parent of `phonebooks` in `kiterecall status`; confirmed supported by its owner). jev-bookmarks settings are never migrated by BellTeam. It proves a key is written, not that it works | `needs-person: TYPESAFE_KEY` |
+| Skill | only once set up. First time: `harness install <name>` for each detected harness; later only where installed and not current, so a removed skill stays removed. A foreign skill or no harness is not a failure | |
+| Self-check | `kiterecall status` `history_readable`, then the kitetab row above | `needs-person: CHROME_HISTORY` / `KITETAB_ADDON` |
+
+Without the add-on and without a running relay, a KiteRecall the person runs by hand may still start a relay of its own: that is KiteRecall's behaviour, not something BellTeam starts or hands to a seat.
+
+State transitions are those of the upkeep run above. Terminal removal uninstalls nothing (`kiterecall uninstall`, `uv tool uninstall kiterecall` stay valid).
+
 ## Terminal workspace root and container-mirrored Bot layout (Owner ruling 2026-12-09 19:14 JST)
 
 Supersedes per-member folder selection: the Owner configures **one BellTeam remote folder (`workspaceRoot`) per registered terminal** in the Terminal settings UI, and members select only `terminalId` (`''` = container seat, `<terminalId>` = remote seat on that terminal). Under `workspaceRoot`, the remote terminal mirrors the container `/srv/bellteam/` hierarchy identically.
@@ -715,11 +834,45 @@ flowchart LR
 | Terminal UI (all clients) | Web, Apple, Windows, Linux, and Android expose the BellTeam remote folder (`workspaceRoot`) field on the Terminal add/edit screen, prefilled with the OS default above and selectable via the existing S6 folder picker (`GET /api/terminals/:id/folders` + `POST /api/terminals/:id/folder`, or native Mac panel when editing local Mac). Member editors remove per-Bot folder selection and 409 `FOLDER_MISSING` retry loops |
 | Container-mirrored layout | Under `<workspaceRoot>`, BellTeam provisions `<workspaceRoot>/bots/<botId>/` (`cwd` of the remote seat) with `docs/`, `work/`, `environment/`, `assets/`, `assets/character-sheet/`, plus `<workspaceRoot>/shared/` when multi-Bot shared tools (`shared/tools/<tool-id>/`) are used on that terminal. Product repositories are cloned or referenced under `work/` (never enclosing `<workspaceRoot>` or `bots/<botId>/`) |
 | Git-worktree collision guard & boundary | `workspaceRoot` (and its ancestor chain) must NOT lie inside an existing Git working tree: `BellTeam/src/terminals/` walks `parentPath(os, dir)` from `workspaceRoot` up to root and calls existing generic Aiterm `path_status({ path: childPath(os, dir, '.git') })`, refusing with `FOLDER_INSIDE_GIT_REPO` (localized action instructing the user to choose a non-repository folder) if any `.git` exists. Because no ancestor Git tree exists, no empty `git init` is needed inside `bots/<botId>/`; `terminals.connection` idempotently creates `<workspaceRoot>/bots/<botId>/{docs,work,environment,assets,assets/character-sheet}` and `<workspaceRoot>/shared/` via existing generic `make_dir` (`aiterm-mcp` stays unchanged per `a532`) |
-| Port `workspace` (implemented) | `core.workspace({terminalId, botId?})` / `POST /api/terminals/:id/workspace {botId?}` -> `{terminalId, observedAt, workspaceRoot, reason, action?, botDir?}`. One session: walks `workspaceRoot` and every ancestor with `path_status(<dir>/.git)`; any hit -> `reason: FOLDER_INSIDE_GIT_REPO` (localized `action`, 43 locales) and nothing is made. Else with `botId` (`[A-Za-z0-9_-]{1,64}`, else 400 `INVALID_BOT_ID`) `make_dir` in parent-first order: `workspaceRoot`, `bots`, `shared`, `bots/<botId>`, `docs`, `work`, `environment`, `assets`, `assets/character-sheet`; `botDir: {path, docs, work, environment, assets, characterSheet, shared, ready}` (`ready` only when every one exists and is writable, else `FOLDER_MISSING` / `FOLDER_NOT_DIRECTORY` / `FOLDER_NOT_WRITABLE`). Idempotent (launch and startup repeat it); availability is a reason, never a throw; no `botId` = the Git guard only. The registry itself never reaches the host, so register/update only validate the path form (400 `INVALID_TERMINAL`) |
+| Port `workspace` (implemented) | `core.workspace({terminalId, botId?})` / `POST /api/terminals/:id/workspace {botId?}` -> `{terminalId, observedAt, workspaceRoot, reason, action?, botDir?}`. One session: walks `workspaceRoot` and every ancestor with `path_status(<dir>/.git)`; any hit -> `reason: FOLDER_INSIDE_GIT_REPO` (localized `action`, 43 locales) and nothing is made. Else with `botId` (`[A-Za-z0-9_-]{1,64}`, else 400 `INVALID_BOT_ID`) `make_dir` in parent-first order: `workspaceRoot`, `bots`, `shared`, `bots/<botId>`, `docs`, `work`, `environment`, `assets`, `assets/character-sheet`; `botDir: {path, docs, work, environment, assets, characterSheet, shared, ready}` (`ready` only when every one exists and is writable, else `FOLDER_MISSING` / `FOLDER_NOT_DIRECTORY` / `FOLDER_NOT_WRITABLE`). Idempotent (launch and startup repeat it); availability is a reason, never a throw; no `botId` = the Git guard only. The registry itself never reaches the host, so register/update only validate the path form (400 `INVALID_TERMINAL`) With `botId` the guard and the folders run as one command ("One-command folder pass"). |
 | Workspace pin (r03c) | Every `workspace` answer carries `workspaceRevision`, an opaque 16-hex digest of `[terminalId, registry revision, effective workspaceRoot, connection generation, host, user, port, os]` read at the start of that run (the generation counts every registry change including removal, so a terminal removed and registered again under the same ID, whose revision restarts at 1, never accepts an old pin; it resets on a process restart, which also drops Execution's in-memory pin). `workspace({..., workspaceRevision?})` and `target({..., workspaceRevision?})` refuse a pin that no longer applies with `reason: TERMINAL_TARGET_CHANGED` (workspace, before the terminal is opened) / thrown `code: TERMINAL_TARGET_CHANGED` (target, before any new target is returned; added to `CONNECTION_CODES`). Omitting the pin keeps today's behavior (legacy sessions, fork parents). Execution passes the receipt's pin to `target` and reuses it on credential reload. A registry change while `workspace` runs (generation check before and after every `path_status` / `make_dir`) ends the run with `TERMINAL_UNAVAILABLE`: `botDir.ready` is never true for the old workspace |
 | Rollback of a stored `workspaceRoot` | A previous version's stored-record validator rejects the unknown field `workspaceRoot` and the whole `terminals.json` becomes `INVALID_TERMINAL_STORE`. Before swapping a previous version in: `node -e "const f=process.argv[1],fs=require('fs'),d=JSON.parse(fs.readFileSync(f));for(const r of d.terminals)delete r.workspaceRoot;fs.writeFileSync(f,JSON.stringify(d))" <stateRoot>/terminals.json` (stop writers first; keep a copy). Nothing else is lost; each terminal returns to the OS default root, so re-enter custom roots after rolling forward. The new version reads a stripped or older store unchanged (`test/terminals-self-service.test.mjs` rollback test) |
 | Event `watchWorkspaceRoot` (implemented) | `core.watchWorkspaceRoot(listener) -> unsubscribe`; `listener({terminalId})` runs after the registry write for a terminal whose effective `workspaceRoot` (stored, or the OS/user default) changed, a newly registered terminal, or a removed one (a removed terminal reads `registry.get -> null`). Unrelated edits and an unchanged root do not notify. Separate from `core.watch` (reachability), whose semantics are unchanged; a throwing listener never blocks others or the write. Members re-derives `projectRoot` from `registry.get` on it |
 | Derived `projectRoot` & compatibility | Members and all read/launch paths (`GET /api/bots*`, `launchContext`, `seatTarget`, `bot-image-path`, workspace file links, and `runOnTerminalStdin`) dynamically derive `projectRoot = childPath(os, childPath(os, currentTerminal.workspaceRoot, 'bots'), botId)` from the terminal's current `workspaceRoot` rather than trusting any stale stored `bot.json.projectRoot`, so editing `terminal.workspaceRoot` immediately propagates to projections and flips `bindingRevision` at the next idle boundary without breaking live clients |
+
+### One-command folder pass (F61 / F98, bug-0a8125e875ae)
+
+A full folder pass as `path_status` / `make_dir` calls is 13 remote commands, each its own `aiterm-remote` run (platform probe, version read, the op): about 4.4 s each on a Windows terminal, so a first launch after a body restart took about 61 s and passed the 60 s members IPC limit. `workspace` with a `botId` therefore does the whole pass in **one** pinned-ssh command, on the first call and on every repeat.
+
+```mermaid
+flowchart LR
+  W[workspace terminalId botId] -->|open session: check and aiterm evidence, as today| S[session]
+  S -->|one ssh: node layout script, botDir| T[terminal: .git on workspaceRoot and every ancestor, then nine folders: mkdir + probe file]
+  T -->|ok| R[ready receipt, pin remembered]
+  T -->|inside a Git work tree| G[FOLDER_INSIDE_GIT_REPO, nothing made]
+  T -->|no verdict: no direct remote, ssh / node / folder failure, timeout| P[serial path_status / make_dir pass in the same session: names the FOLDER_* reason]
+```
+
+| Script answer | Meaning |
+| --- | --- |
+| `{ok:{dirs}}` | no `.git` from `workspaceRoot` up to the drive root, and each of `workspaceRoot`, `bots`, `shared`, `bots/<botId>`, `docs`, `work`, `environment`, `assets`, `assets/character-sheet` is a folder where a probe file can be created |
+| `{ok:{git:true}}` | a `.git` exists there; checked before anything is made |
+| anything else (an unreadable ancestor counts) | no verdict: the serial pass runs, its Git guard first |
+
+No `cwd` under the workspace root (it may be gone), 20 s limit, the pin re-checked before and after. No port, receipt, reason code or caller changes.
+
+The connection remembers, per `terminalId` + `botId`, the `workspaceRevision` of the last ready receipt (memory only). Only the writers read it: `writeInstructions`, `writeClaudeHooks`, `writeHarnessHooks` skip the folder pass, read the record and pin again and write (`docsRun` re-verifies the pin right before the ssh).
+
+| State | Event | Next |
+| --- | --- | --- |
+| unknown | `workspace({terminalId, botId})` ends ready (after the session closed with no registry change) | remembered |
+| remembered | registry change of that terminal, dispose (body restart) | unknown |
+| remembered | a `workspace({terminalId, botId})` answer with a reason, a failed or thrown write, `TERMINAL_TARGET_CHANGED` | unknown (the next write runs `workspace` first) |
+| remembered | a write refused before any ssh (`KEY_NOT_IN_AGENT`, `UNSUPPORTED`, input too large) | unchanged |
+
+`workspace` without a `botId` neither reads nor changes the memory and keeps the serial Git guard.
+
+Kept: the Git guard runs on every `workspace` before any write; wrong-target pin; the receipt shape. A native-key terminal (`KEY_NOT_IN_AGENT`) has no pinned ssh for the script, so it runs the serial pass. `codex app-server` still runs on every Codex hook write: measured 2026-12-27 on Linux (Codex 0.177.3, 10 repeats) the whole hook script took 87-106 ms median against 25-27 ms for node alone, under the 200 ms threshold, so there is no digest skip.
 
 ## Run on the Bot's own terminal, secret on stdin (Owner approved Option A 2026-12-03 JST; Tronie remote-use-secret)
 
@@ -729,7 +882,7 @@ flowchart LR
 flowchart LR
   Use[usage: use_secret, Bot with terminalId] -->|runOnTerminalStdin botId terminalId cwd command args stdin timeoutMs| Run[terminals.connection.runOnTerminalStdin]
   Run -->|botId: terminalId, projectRoot| Members[members registry, read only lookup memberTerminal]
-  Run --> Remote[remoteForNow: pinned known_hosts + module agent socket]
+  Run --> Remote[remoteForNow direct: pinned known_hosts + module agent socket]
   Run -->|ssh -T pinned options, command line without secret; stdin = the value| Term[the Bot's registered terminal, cwd = projectRoot]
   Term -->|exitCode stdout stderr| Run
 ```
@@ -739,9 +892,34 @@ flowchart LR
 | Call | `runOnTerminalStdin({botId, terminalId, cwd, command, args[], stdin, timeoutMs}) -> {exitCode, stdout, stderr}`, on `connection` (usage `uses`: terminals :: connection). `command`/`args` carry no secret; `stdin` is the value. Output cap 1 MiB (as the local path); `timeoutMs` default and maximum 10 min |
 | Guardrail 1 | The value goes only to the stdin of the one `ssh` process. Never argv, env, a file, a log, a receipt or an error. Output is not scanned here: usage masks it as on the local path |
 | Guardrail 2 | The terminal must be the one members holds for `botId` (`memberTerminal(botId) -> {terminalId, projectRoot}`, read only), `terminalId` must equal it and `cwd` must equal its `projectRoot`; otherwise `TERMINAL_NOT_REGISTERED` before any key or connection is touched. The host, user, port, known_hosts file and agent socket come from the registry, never from the caller. No arbitrary host or directory |
-| Guardrail 3 | Nothing existing changes: a new function on the same factory, no registry field, no change to launch, check, C8, folder. It needs the terminal switched to `remote` (the same condition as `remoteFor`) |
-| Errors (fixed codes, no secret text) | `COMMAND_INVALID`, `TERMINAL_NOT_REGISTERED`, `TERMINAL_OS_UNSUPPORTED` (windows: its shell quoting is different, not built), `TERMINAL_UNAVAILABLE` (not switched, agent empty, trust missing, ssh exit 255), `TERMINAL_TIMEOUT`, `OUTPUT_TOO_LARGE`. A nonzero exit of the command itself is a result, not an error |
+| Guardrail 3 | Nothing existing changes: a new function on the same factory, no registry field, no change to launch, check, C8, folder. It does not need `launchInput` ("Which calls the launch switch gates") |
+| Errors (fixed codes, no secret text) | `COMMAND_INVALID`, `TERMINAL_NOT_REGISTERED`, `TERMINAL_OS_UNSUPPORTED` (windows: its shell quoting is different, not built), `TERMINAL_UNAVAILABLE` (agent empty, trust missing, native key file, ssh exit 255), `TERMINAL_TIMEOUT`, `OUTPUT_TOO_LARGE`. A nonzero exit of the command itself is a result, not an error |
 | ssh | `ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=<copied trust> -o IdentityAgent=<agent socket> -o IdentitiesOnly=no -o ForwardAgent=no -o ClearAllForwardings=yes -p <port> <user>@<host> -- "cd '<cwd>' && exec '<command>' '<arg>'..."`; every word single-quoted. Shortcut: macOS/Linux POSIX shells only; windows when a Windows terminal needs it |
+
+## Workspace file operations on the Bot's terminal: `connection.runNodeOnTerminal` (w1, 2026-12-30)
+
+The workspace panel reaches a member on another terminal through this port on macOS, Windows and Linux. `runOnTerminalStdin` stays as it is for `use_secret` (secret on stdin, Windows refused): its command line cannot carry a script on Windows and its answer stops at 1 MiB. Consumer: workspace (`uses` terminals :: connection).
+
+```mermaid
+flowchart LR
+  WS[workspace fs-backend: its own Node program, request embedded as a literal] -->|runNodeOnTerminal botId terminalId cwd program timeoutMs maxBuffer| Port[terminals.connection.runNodeOnTerminal]
+  Port -->|botId: terminalId, projectRoot| Members[members registry, read only lookup memberTerminal]
+  Port --> Remote[remoteForNow direct: pinned known_hosts + module agent socket]
+  Port -->|ssh -T pinned options, line: node -; stdin: chdir cwd + program| Term[the Bot's registered terminal]
+  Term -->|exitCode stdout stderr| Port
+```
+
+| Piece | Contract |
+| --- | --- |
+| Call | `runNodeOnTerminal({botId, terminalId, cwd, program, timeoutMs, maxBuffer}) -> {exitCode, stdout, stderr}`. `program` is CommonJS source for the terminal's Node; the port runs `node -` with the program on stdin. It encloses `process.chdir(<cwd>)` and the program in one function closed at the very end, so a program cut by a lost connection is a syntax error and never runs in part. The caller embeds its request in the program (`JSON.stringify`) alone on its own line; nothing of it is on the command line, so no shell reads it. `stderr` may hold file text (node prints the failing source line): neither side logs it or shows it. An answer without the program's own JSON line means node is missing or the program failed; a program must not exit 255 (read as unreachable) |
+| Limits | `program` maximum 16 MiB; `maxBuffer` default 1 MiB, maximum 24 MiB, stdout and stderr together; `timeoutMs` default 20 s, maximum 10 min; `ConnectTimeout=10`. Above a limit is a fixed code, never a cut answer |
+| Terminal guard | The same inner function as `runOnTerminalStdin`: the terminal must be the one members holds for `botId`, `terminalId` equal to it and `cwd` equal to its `projectRoot`, else `TERMINAL_NOT_REGISTERED` before any key or connection. Named protection: wrong target. Exit: the caller passes the member's current record. Paths the program opens are the caller's to check; the port adds no file rule |
+| Errors \(fixed codes\) | `COMMAND_INVALID`, `TERMINAL_NOT_REGISTERED` and a remote that is not ready mean nothing ran (`effect: 'not_started'`). `TERMINAL_TIMEOUT`, `OUTPUT_TOO_LARGE` and `TERMINAL_UNAVAILABLE` after ssh started mean the effect is unknown (`effect: 'unknown'`): the program may have finished or may still be running. The port never repeats a run; the caller reads the state back before it repeats a change. A nonzero exit is a result: a missing folder (chdir) or a program error is exit 1 |
+| State | None. No registry field, receipt or file of terminals; launch, check, C8 and the other ports are unchanged |
+
+State: request -> guard refuses (end) \| remote not ready (`TERMINAL_UNAVAILABLE`, end; the next request asks again) \| ssh run -> answer, timeout, overflow or unreachable (end). Nothing persists across requests or restarts.
+
+Measured 2026-12-30 on fox (Windows, PowerShell 7, Node 24.23.0) with that ssh line: a 7 MB program on stdin ran and its 3,000,000 Japanese and emoji characters hashed the same as locally; a 2.1 MB UTF-8 answer came back intact, including quotes and `% ^ & | < > !`. The line and wrapper then wrote, read, listed and removed files in a folder whose name has spaces, a quote and Japanese; a missing folder was exit 1 and ran nothing.
 
 ## Impact: workspace provisioning, pin and root event (#3857 / r03b-r03c)
 
@@ -796,7 +974,7 @@ Execution registers the custom-rule hook of a remote Codex, Cursor, Grok or Anti
 ```mermaid
 flowchart LR
   Ex[execution: RemoteSeats] -->|"writeHarnessHooks {terminalId, botId, harness, hooks}"| P[terminals.connection]
-  P --> WS[workspace: layout + git guard + pin]
+  P --> WS["workspace: layout + git guard + pin (skipped while the pin is remembered)"]
   P -->|"pinned ssh node -e, mode harness-hooks"| F["terminal: the harness's hook file"]
   F -->|codex only| A["terminal: codex app-server (CODEX_HOME = workspaceRoot/codex-home when present)"]
   A --> C["that CODEX_HOME config.toml: features.hooks, project trust, trusted_hash of this file's handlers"]
@@ -840,11 +1018,11 @@ flowchart LR
 | Item | Contract |
 | --- | --- |
 | Save-time check | In `core.save`, when `workspaceRoot` is given, differs from the stored effective root and the target (host/user/port/os) is unchanged, `connection.checkWorkspaceRoot({terminalId, workspaceRoot})` walks the root and every ancestor with `path_status(<dir>/.git)` and probes the root itself. `.git` found -> throws `FOLDER_INSIDE_GIT_REPO` (status 409, localized `action`); the root exists as a file -> `FOLDER_NOT_DIRECTORY` (409). Nothing is saved on refusal. Any other outcome (asleep, no key, unreachable, new registration whose key is not bound yet) is a reason only: the save goes through unchecked, and `workspace` repeats the `.git` guard at provisioning. It creates nothing |
-| `core.docs.sync({botId, from, to})` | `from` / `to` are `"container"` or a terminal id, different, `botId` `[A-Za-z0-9_-]{1,64}` (else 400 `INVALID_DOCS_SYNC`). Container docs = `<botsRoot>/<botId>/docs` (`botsRoot` option, default `/srv/bellteam/bots`); terminal docs = `<workspaceRoot>/bots/<botId>/docs`, made first by `workspace` (so a root inside a Git work tree gets no files). Answer `{botId, from, to, observedAt, reason, sourceExists, sourceFiles, skipped, written[], same[], conflicts[]}`; failures are reasons, never throws: `FOLDER_INSIDE_GIT_REPO`, `TERMINAL_NOT_FOUND`, `NOT_SWITCHED` / agent reasons of `remoteFor`, `DOCS_TOO_LARGE`, `DOCS_BUNDLE_INVALID`, `DOCS_NOT_DIRECTORY`, `DOCS_IO_FAILED`, `DOCS_NODE_UNAVAILABLE` (non-zero exit: no `node` on the terminal's PATH, or a shell that is not cmd/sh), `TERMINAL_TIMEOUT` (5 min), `OUTPUT_TOO_LARGE` |
+| `core.docs.sync({botId, from, to})` | `from` / `to` are `"container"` or a terminal id, different, `botId` `[A-Za-z0-9_-]{1,64}` (else 400 `INVALID_DOCS_SYNC`). Container docs = `<botsRoot>/<botId>/docs` (`botsRoot` option, default `/srv/bellteam/bots`); terminal docs = `<workspaceRoot>/bots/<botId>/docs`, made first by `workspace` (so a root inside a Git work tree gets no files). Answer `{botId, from, to, observedAt, reason, sourceExists, sourceFiles, skipped, written[], same[], conflicts[]}`; failures are reasons, never throws: `FOLDER_INSIDE_GIT_REPO`, `TERMINAL_NOT_FOUND`, `TRUST_COPY_MISSING` / `KEY_NOT_IN_AGENT` / `AGENT_EMPTY` / `TRUST_FILE_FAILED` (direct remote), `DOCS_TOO_LARGE`, `DOCS_BUNDLE_INVALID`, `DOCS_NOT_DIRECTORY`, `DOCS_IO_FAILED`, `DOCS_NODE_UNAVAILABLE` (non-zero exit: no `node` on the terminal's PATH, or a shell that is not cmd/sh), `TERMINAL_TIMEOUT` (5 min), `OUTPUT_TOO_LARGE` |
 | Non-destructive | Export only reads. Import writes a file only when it is missing (temp file + hard link, so a file that appeared meanwhile is not replaced); same content is `same[]`; different content stays as it is and is listed in `conflicts[]` with both SHA-256; nothing is ever deleted or overwritten; the whole bundle is validated (relative `/`-separated names, no `..`, no `\ : * ? \" < > |`, SHA-256 match, limits) before the first write. Symlinks, devices and non-portable names are skipped and counted in `skipped` |
 | One terminal state | The `workspace` receipt's `workspaceRevision` pin is re-verified against a fresh registry read when the side is resolved and again right before the ssh (after the native target was built), and after an export before its files are imported; a registry change, other host/user/port/os or root in between answers `TERMINAL_TARGET_CHANGED` with no ssh and no files. Receipt shape unchanged |
-| `core.project.writeInstructions({terminalId, botId, body})` | Replaces `<workspaceRoot>/bots/<botId>/AGENTS.md` on one registered terminal (Members effect `terminals.project.writeInstructions`, a lease-held parent effect; used for Codex remote launches whose static instructions exceed the 64 KiB argv limit, job-titles.md). Same `workspace` layout + Git-repo guard, same pinned target (`workspaceRevision` re-verified before the ssh: `TERMINAL_TARGET_CHANGED`) and same `node -e` transport (`write` mode, body on stdin as raw bytes) as `docs.sync`. The file is replaced whole by temp file + rename (a reader sees the old or the new text); a symlink or directory at the path is refused (`DOCS_NOT_FILE`), the body is at most 4 MiB bytes (`DOCS_TOO_LARGE`). Answer `{terminalId, botId, observedAt, reason, action?, bytes?}`: failures are reasons (`FOLDER_INSIDE_GIT_REPO`, `TERMINAL_NOT_FOUND`, `TERMINAL_UNAVAILABLE`, `DOCS_NODE_UNAVAILABLE`, `DOCS_*`), never throws; a bad id or non-text body is 400 `INVALID_PROJECT_INSTRUCTIONS`. The body is never logged or stored by Terminals |
-| `core.project.writeClaudeHooks({terminalId, botId, hooks})` | Merges ONLY the top-level `hooks` key into `<workspaceRoot>/bots/<botId>/.claude/settings.json` on one registered terminal (project scope: the file lives in the Bot's own folder, the host user's `~/.claude` is never read or written; Execution's remote seat registration calls it, remote-seat.md). `hooks` must be a plain JSON object (else 400 `INVALID_PROJECT_HOOKS`). Same `workspace` layout + Git-repo guard, same pinned target and `node -e` transport as `project.writeInstructions` (script mode `hooks`, the hooks JSON on stdin). On the terminal: a missing file or folder is created; an existing file is parsed and every other key is kept as it is, `hooks` is replaced whole by the given object; an existing file that is not a JSON object is left untouched (`DOCS_SETTINGS_INVALID`); the result is replaced whole by temp file + rename (`DOCS_NOT_FILE` for a symlink or directory, `DOCS_TOO_LARGE` over 4 MiB). Answer `{terminalId, botId, observedAt, reason, action?, bytes?}`; failures are reasons, never throws, a bad id or non-object `hooks` is 400 `INVALID_PROJECT_HOOKS`. The content is never logged or stored by Terminals |
+| `core.project.writeInstructions({terminalId, botId, body})` | Replaces `<workspaceRoot>/bots/<botId>/AGENTS.md` on one registered terminal (Members effect `terminals.project.writeInstructions`, a lease-held parent effect; used for Codex remote launches whose static instructions exceed the 64 KiB argv limit, job-titles.md). Same `workspace` layout + Git-repo guard, same pinned target (`workspaceRevision` re-verified before the ssh: `TERMINAL_TARGET_CHANGED`) and same `node -e` transport (`write` mode, body on stdin as raw bytes) as `docs.sync`. The file is replaced whole by temp file + rename (a reader sees the old or the new text); a symlink or directory at the path is refused (`DOCS_NOT_FILE`), the body is at most 4 MiB bytes (`DOCS_TOO_LARGE`). Answer `{terminalId, botId, observedAt, reason, action?, bytes?}`: failures are reasons (`FOLDER_INSIDE_GIT_REPO`, `TERMINAL_NOT_FOUND`, `TERMINAL_UNAVAILABLE`, `TRUST_COPY_MISSING`, `KEY_NOT_IN_AGENT`, `AGENT_EMPTY`, `TRUST_FILE_FAILED`, `DOCS_NODE_UNAVAILABLE`, `DOCS_*`), never throws; a bad id or non-text body is 400 `INVALID_PROJECT_INSTRUCTIONS`. The body is never logged or stored by Terminals The folder pass is skipped while the pin is remembered ("One full folder pass per terminal state"). |
+| `core.project.writeClaudeHooks({terminalId, botId, hooks})` | Merges ONLY the top-level `hooks` key into `<workspaceRoot>/bots/<botId>/.claude/settings.json` on one registered terminal (project scope: the file lives in the Bot's own folder, the host user's `~/.claude` is never read or written; Execution's remote seat registration calls it, remote-seat.md). `hooks` must be a plain JSON object (else 400 `INVALID_PROJECT_HOOKS`). Same `workspace` layout + Git-repo guard, same pinned target and `node -e` transport as `project.writeInstructions` (script mode `hooks`, the hooks JSON on stdin). On the terminal: a missing file or folder is created; an existing file is parsed and every other key is kept as it is, `hooks` is replaced whole by the given object; an existing file that is not a JSON object is left untouched (`DOCS_SETTINGS_INVALID`); the result is replaced whole by temp file + rename (`DOCS_NOT_FILE` for a symlink or directory, `DOCS_TOO_LARGE` over 4 MiB). Answer `{terminalId, botId, observedAt, reason, action?, bytes?}`; failures are reasons, never throws, a bad id or non-object `hooks` is 400 `INVALID_PROJECT_HOOKS`. The content is never logged or stored by Terminals The folder pass is skipped while the pin is remembered, as for `writeInstructions`. |
 | Bounds | At most 2000 files, 16 MiB in total, 4 MiB per file; larger = `DOCS_TOO_LARGE` with nothing transferred |
 | Transport | The container reads/writes its own folder. A terminal runs `node -e <script> export|import <docsDir>` over the pinned `ssh` of `native.runRemote` (known_hosts file + module agent socket, as `runOnTerminalStdin`); the script is the same source text as the container's code (`src/terminals/docs-sync.mjs`), travels base64 so neither sh nor cmd interprets it, and talks JSON on stdin/stdout. A Windows terminal answers in whatever its OpenSSH DefaultShell is (stock cmd; fox-windows: PowerShell 7), so the line is the form both read alike: `node -e "<script>" <mode> "<path>"` (plain words bare, others in double quotes, no `cd`, no `&&`, no quoted command name; the script and paths are absolute so the start folder does not matter); a word with `" % ^ & | < > ! $` or a backtick is refused (`COMMAND_INVALID`). No Aiterm change; the terminal needs `node` on PATH (Aiterm itself needs it). A terminal to terminal sync is export on A, import on B through this process. On a macOS/Linux terminal the ssh shell is non-interactive with a bare PATH (macbook: no `/opt/homebrew/bin`), so for the command `node` `runRemote` first runs `export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"` (the user's own PATH stays first). A nonzero exit is `DOCS_NODE_UNAVAILABLE` only for 127 (no node found), otherwise `DOCS_IO_FAILED`; ssh itself failing is `TERMINAL_UNAVAILABLE`.
 

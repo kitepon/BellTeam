@@ -118,7 +118,13 @@ test('F9: agentWaitInput maps a plain local aiterm-wait command and refuses anyt
   assert.deepEqual(agentWaitInput(receiptOf(['--session', 'bot-a', '--cursor', '7', '--operation', 'sha256:' + 'a'.repeat(64)])),
     { session_id: 'bot-a', cursor: 7, operation_id: 'sha256:' + 'a'.repeat(64), wait_ms: 600_000 })
   assert.equal(agentWaitInput(receiptOf(['--session', 'bot-a', '--timeout', '30'])).wait_ms, 30_000)
+  // What Aiterm really puts on every local TUI/machine receipt: without this mapping no wait ever used agent_wait.
+  assert.deepEqual(agentWaitInput(receiptOf(['--session', 'bot-a', '--cursor', '0', '--launch', 'a'.repeat(32), '--input', 'b'.repeat(32)])),
+    { session_id: 'bot-a', cursor: 0, expected_launch_id: 'a'.repeat(32), input_id: 'b'.repeat(32), wait_ms: 600_000 })
   assert.equal(agentWaitInput(receiptOf(['--session', 'other'])), null, 'another session')
+  const watched = { wait_process: receiptOf(['--session', 'bot-a']).wait_process } // a seat_turns row has no session_id
+  assert.equal(agentWaitInput(watched, 'bot-a').session_id, 'bot-a')
+  assert.equal(agentWaitInput(watched), null)
   assert.equal(agentWaitInput(receiptOf(['--session', 'bot-a', '--surprise', 'x'])), null, 'unknown flag')
   assert.equal(agentWaitInput(receiptOf(['--session', 'bot-a', '--timeout', '9999'])), null, 'longer than agent_wait takes')
   assert.equal(agentWaitInput({ session_id: 'bot-a', wait_process: { executable: 'ssh', args: ['host', 'aiterm-wait --session bot-a'] } }), null, 'remote ssh string')
@@ -143,6 +149,19 @@ test('F9: waitStep waits over the MCP connection when the Aiterm lists agent_wai
   assert.equal((await transport.waitStep(receipt, null, 'bot-a', client)).via, 'process', 'an error of the call')
   assert.equal((await transport.waitStep(receipt, null, 'bot-a', client)).via, 'process', 'and not tried again for a while')
   assert.equal(spawned.length, 4)
+})
+
+test('F9: a watched turn (no session_id on the row) waits by agent_wait with its abort signal', async () => {
+  const seen = []
+  const client = { readToolSchemas: async () => [{ name: 'agent_wait' }],
+    call: async (name, input, options) => { seen.push([name, input.session_id, options?.signal]); return { structuredContent: { schema: 'aiterm.agent-wait-result.v1', outcome: 'done' } } } }
+  const transport = new AitermTransport({ waitProcess: async () => { throw new Error('process path must not run') } })
+  const controller = new AbortController()
+  await transport.waitUntilDone({ wait_process: receiptOf(['--session', 'bot-a', '--cursor', '3']).wait_process }, controller.signal, 'bot-a', null, client)
+  assert.deepEqual(seen.map(row => row.slice(0, 2)), [['agent_wait', 'bot-a']])
+  // The wait gets the watch's signal combined with the engine's leaving signal (body shutdown).
+  controller.abort()
+  assert.equal(seen[0][2].aborted, true)
 })
 
 test('F9: an abort ends the agent_wait wait at once', async () => {

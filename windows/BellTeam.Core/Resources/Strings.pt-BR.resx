@@ -101,6 +101,7 @@
   <data name="Approvals_Field_3" xml:space="preserve"><value>Contexto</value></data>
   <data name="Approvals_Field_5" xml:space="preserve"><value>Urgência</value></data>
   <data name="Approvals_Field_6" xml:space="preserve"><value>Recomendação</value></data>
+  <data name="Approvals_QuoteHeader" xml:space="preserve"><value>Approval Box “{title}”</value></data>
   <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>Você</value></data>
   <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>Houve outra atividade</value></data>
   <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>{0} enviou a solicitação</value></data>
@@ -348,6 +349,24 @@
   <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>Em andamento</value></data>
   <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Bloqueada</value></data>
   <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>Não iniciada</value></data>
+  <data name="LatticeDetail_Done" xml:space="preserve"><value>Concluída</value></data>
+  <data name="LatticeDetail_Retired" xml:space="preserve"><value>Retirada</value></data>
+  <data name="LatticeDetail_Blocked" xml:space="preserve"><value>Bloqueada</value></data>
+  <data name="LatticeDetail_WaitDecision" xml:space="preserve"><value>Aguardando decisão</value></data>
+  <data name="LatticeDetail_WaitPrevious" xml:space="preserve"><value>Aguardando o fim da tarefa anterior</value></data>
+  <data name="LatticeDetail_More" xml:space="preserve"><value>Mais {0}</value></data>
+  <data name="LatticeDetail_WaitConnection" xml:space="preserve"><value>Aguardando conexão</value></data>
+  <data name="LatticeDetail_WaitOwner" xml:space="preserve"><value>Aguardando ação de {0}</value></data>
+  <data name="LatticeDetail_Ready" xml:space="preserve"><value>Pronta para iniciar</value></data>
+  <data name="LatticeDetail_ReadyUnassigned" xml:space="preserve"><value>Pode iniciar após definir o responsável</value></data>
+  <data name="LatticeDetail_NotStarted" xml:space="preserve"><value>Ainda não iniciada</value></data>
+  <data name="LatticeDetail_Links" xml:space="preserve"><value>Anteriores {0} · Próximas {1}</value></data>
+  <data name="LatticeDetail_Record" xml:space="preserve"><value>Histórico</value></data>
+  <data name="LatticeDetail_Finished" xml:space="preserve"><value>Fim {0} JST</value></data>
+  <data name="LatticeDetail_Time" xml:space="preserve"><value>{0} JST</value></data>
+  <data name="LatticeDetail_ShowAll" xml:space="preserve"><value>Ver tudo</value></data>
+  <data name="LatticeDetail_Fold" xml:space="preserve"><value>Fechar</value></data>
+  <data name="LatticeDetail_Now" xml:space="preserve"><value>Agora</value></data>
   <data name="LatticeChart_Title_1" xml:space="preserve"><value>Tarefa sem nome</value></data>
   <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Sem responsável</value></data>
   <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>Aparecerá automaticamente quando os registros estiverem prontos.</value></data>
@@ -1147,4 +1166,13 @@ Membros participantes
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>Cargos</value></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>Regras por cargo e pedidos de mudança</value></data>
   <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>Listar MCPs e adicionar pessoais</value></data>
+  <data name="CloneChat_All" xml:space="preserve"><value>Todos</value></data>
+  <data name="CloneChat_Main" xml:space="preserve"><value>Principal</value></data>
+  <data name="CloneChat_Tab" xml:space="preserve"><value>Clone {0}</value></data>
+  <data name="CloneChat_TabUnnumbered" xml:space="preserve"><value>Clone</value></data>
+  <data name="CloneChat_Name" xml:space="preserve"><value>{0} (Clone {1})</value></data>
+  <data name="CloneChat_NameUnnumbered" xml:space="preserve"><value>{0} (Clone)</value></data>
+  <data name="CloneChat_SendTo" xml:space="preserve"><value>Enviar para: {0}</value></data>
+  <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Dados antigos</value></data>
+  <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Excluir e mover dados antigos</value></data>
 </root>

@@ -1,10 +1,18 @@
-import { pipeline } from 'node:stream'
+import { pipeline, Readable } from 'node:stream'
+import { CLONE_ID } from './direct-log-record.mjs'
 import { json, readJson } from './http-response.mjs'
 import { withWorkingWord } from './working-words.mjs'
 import { webMessage, messageImages, MESSAGE_MAX_BYTES } from './http-messages.mjs'
 import { validReplyQuote, validReplyTo } from './reply-reference.mjs'
 import { originFailure, readOrigin } from './origin-reference.mjs'
 import { readMemberSummary } from './members-facade.mjs'
+
+// The export body, written row by row: a conversation can be far larger than what should be held as one string.
+async function* exportBody(head, first, items) {
+  yield `${JSON.stringify(head).slice(0, -1)},"messages":[`
+  for (let next = first, comma = ''; !next.done; next = await items.next(), comma = ',') yield comma + JSON.stringify(next.value)
+  yield ']}'
+}
 
 export function createConversationApi({ bots, rooms, timeline }) {
   return async (request, response, url) => {
@@ -14,12 +22,15 @@ export function createConversationApi({ bots, rooms, timeline }) {
       if (kind === 'rooms') await rooms.refresh()
       const target = (kind === 'rooms' ? rooms : bots).get(id)
       if (!target) return json(response, 404, { error: kind === 'rooms' ? 'ROOM_NOT_FOUND' : 'BOT_NOT_FOUND' })
-      return json(response, 200, {
-        format: 'bellteam.conversation.v1',
-        exportedAt: new Date().toISOString(),
-        target: { kind, id, name: target.displayName ?? target.name ?? id },
-        messages: (await timeline(kind, id)).map(webMessage),
-      })
+      const head = { format: 'bellteam.conversation.v1', exportedAt: new Date().toISOString(), target: { kind, id, name: target.displayName ?? target.name ?? id } }
+      const items = timeline.rows(kind, id)
+      const first = await items.next() // a read failure before the first row is still an ordinary error answer
+      // The route owns the row stream and ends it on every way out: it holds the record file open between rows.
+      const close = () => items.return().catch(() => {})
+      if (response.destroyed) { await close(); return response } // the caller left before the first row
+      response.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
+      pipeline(Readable.from(exportBody(head, first, items)), response, close)
+      return response
     }
 
     return false
@@ -45,7 +56,11 @@ export function createBotConversationApi({ bots, transport, messagePage, messeng
     if (match) {
       const botId = match[1]
       if (!(request.method === 'GET' ? await exists(botId) : bots.has(botId))) return json(response, 404, { error: 'BOT_NOT_FOUND' })
-      if (request.method === 'GET') return json(response, 200, await messagePage('bots', botId, url))
+      if (request.method === 'GET') {
+        const seat = url.searchParams.get('seat')
+        if (seat !== null && seat !== 'main' && !CLONE_ID.test(seat)) return json(response, 400, { error: 'SEAT_INVALID' })
+        return json(response, 200, await messagePage('bots', botId, url))
+      }
       if (request.method === 'POST') {
         // The client closed before the whole body arrived: nothing was read, saved or accepted and no one can read an answer (BugHub 6c6db2ae).
         const body = await readJson(request, MESSAGE_MAX_BYTES).catch(error => { if (error?.code === 'ECONNRESET' && error.message === 'aborted') return ABORTED; throw error })
@@ -56,10 +71,11 @@ export function createBotConversationApi({ bots, transport, messagePage, messeng
         if (origin.error) return json(response, origin.status, { error: origin.error, ...(origin.message ? { message: origin.message } : {}) })
         if (!message && !images.length && !Object.keys(origin.fields).length)
           return json(response, 400, { error: 'MESSAGE_REQUIRED' })
+        if (body.clone_id != null && !(typeof body.clone_id === 'string' && CLONE_ID.test(body.clone_id))) return json(response, 400, { error: 'CLONE_ID_INVALID' })
         if (body.reply_to != null && !validReplyTo(body.reply_to)) return json(response, 400, { error: 'REPLY_TO_INVALID' })
         if (body.reply_quote != null && (body.reply_to == null || !validReplyQuote(body.reply_quote))) return json(response, 400, { error: 'REPLY_QUOTE_INVALID' })
         let result
-        try { result = await messenger.enqueueUserTurn({ target: botId, message, images, ...(body.reply_to != null ? { replyTo: body.reply_to } : {}), ...(body.reply_quote != null ? { replyQuote: body.reply_quote } : {}), ...origin.fields }) }
+        try { result = await messenger.enqueueUserTurn({ target: botId, message, images, ...(body.clone_id != null ? { cloneId: body.clone_id } : {}), ...(body.reply_to != null ? { replyTo: body.reply_to } : {}), ...(body.reply_quote != null ? { replyQuote: body.reply_quote } : {}), ...origin.fields }) }
         catch (error) {
           const refusal = originFailure(error)
           if (!refusal) throw error

@@ -5,6 +5,7 @@
 - [自動設定操作の閉DTO・同期snapshotと同ID読取](automatic-configuration.md)
 - [元MCP invocationへ束縛した設定切替](model-handoff.md)
 - [AI設定の固定（Aitermへ固定を伝える）](configuration-lock.md)
+- Port `model-catalog` (`LiveModelCatalog`): `labelOf` / `watchLabels` give the catalog's `display_name` from memory, fed by every successful read. Contract and state: [members profiles](../members/profiles.md) "Model pill display label".
 
 起動・配送実行・完了観測、モデル適用と再開、停止・session・Goal。Aiterm内部は担当外。
 
@@ -17,9 +18,11 @@
 - [host内の実engine factoryと交換](host-factory.md)
 
 - [待機outcomeと設定適用の契約](wait-contract.md)
+- [配送失敗の診断を誰がどの符号で起票するか](delivery-failure-report.md)
 - [会話交換のcallback・実終端参照](conversation-lifetimes.md)
 - [capacityと利用上限からの新しい継続](capacity-continuation.md)
 - [全体バックグラウンド要約と実行状態の投影](current-work.md)
+- [旧Antigravityモデル名と、利用上限で待つことの通知（設計）](limit-wait.md)
 - [members交換中の親admission・lease](members-admission.md)
 - [原要求を保持する設定適用・照合](configuration-requests.md)
 - [設定不明と通常配送を分離する契約](configuration-delivery.md)
@@ -36,6 +39,7 @@
 - [AI CLI not installed: wait, notice, continue (a451)](cli-not-installed.md)
 - [Remote seats: lifecycle through terminals, pending while away, capture (C2/C7)](remote-seat.md)
 - [Fork port: forkInquiry / forkSeat (project-write-banned fork of the main seat)](fork.md)
+- [Clone seats: SC2 launch, delivery, stop and hibernation](clone-seats.md)
 - [Gemini Web seat harness (developer-only, Freesia)](../gemini-web/README.md)
 - [Gemini Web seat: execution routing, stop, wait and seatStream (gw05); its prompt text is pure natural language, no container paths](gemini-web-seat.md)
 

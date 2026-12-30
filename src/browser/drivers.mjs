@@ -53,7 +53,7 @@ export function sidecarJsonRequest(endpoint, method, path, body = null) {
 export const releaseSidecarProfile = (endpoint, profileSlot) =>
   sidecarJsonRequest(endpoint, 'POST', '/v1/profiles/release', { profileSlot })
 
-function sidecarStageFile(endpoint, slot, { localPath = null, buffer = null, fileName, bytes }) {
+export function sidecarStageFile(endpoint, slot, { localPath = null, buffer = null, fileName, bytes }) {
   return new Promise((resolve, reject) => {
     const path = `/v1/files/stage?slot=${encodeURIComponent(slot)}&name=${encodeURIComponent(fileName)}`
     const req = httpRequest(sidecarHttpOpts(endpoint, 'POST', path, { 'content-type': 'application/octet-stream', 'content-length': bytes }), res => {
@@ -102,14 +102,25 @@ function sidecarTakeDownload(endpoint, slot, guid) {
   })
 }
 
+// Replies from our own sidecar (accessibility tree, DOM capture, screenshots) easily pass the 2 MiB app-facing cap.
+const MAX_CDP_MESSAGE_BYTES = 64 * 1024 * 1024
 const INPUT_AX_ROLES = new Set(['textbox', 'searchbox', 'combobox', 'spinbutton'])
 
-export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdpTimeoutMs = 20_000 }) {
+// Ensures the slot's Chromium and opens one CDP connection to it (the driver, and each browser-cdp client).
+export async function connectSidecarCdp(sidecarEndpoint, profileSlot) {
   const launched = await sidecarJsonRequest(sidecarEndpoint, 'POST', '/v1/profiles/ensure', { profileSlot })
   if (!launched?.wsEndpoint) throw browserError('BROWSER_SIDECAR_INVALID', 502, 'Sidecar did not return a CDP WebSocket endpoint')
   // The sidecar's Chromium listens on its own loopback only; the parent reaches CDP through the sidecar: its unix socket, or http://host:port on the project network.
   const tcp = /^https?:\/\//u.test(sidecarEndpoint)
-  const ws = await connectWebSocketClient(tcp ? new URL(new URL(launched.wsEndpoint).pathname, sidecarEndpoint.replace(/^http/u, 'ws')).href : launched.wsEndpoint, tcp ? {} : { socketPath: sidecarEndpoint })
+  const ws = await connectWebSocketClient(tcp ? new URL(new URL(launched.wsEndpoint).pathname, sidecarEndpoint.replace(/^http/u, 'ws')).href : launched.wsEndpoint, { maxPayload: MAX_CDP_MESSAGE_BYTES, ...(tcp ? {} : { socketPath: sidecarEndpoint }) })
+  return { ws, launched }
+}
+
+// Visits by Bots must not count as customers: the kitepon.dev counters load nothing while this cookie is set (README "Analytics opt-out").
+const optOutCookies = () => [{ name: 'kitepon_analytics_optout', value: '1', domain: '.kitepon.dev', path: '/', secure: true, sameSite: 'Lax', expires: Math.floor(Date.now() / 1000) + 365 * 86_400 }]
+
+export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdpTimeoutMs = 20_000 }) {
+  const { ws, launched } = await connectSidecarCdp(sidecarEndpoint, profileSlot)
 
   let nextId = 1
   const pending = new Map()
@@ -170,6 +181,11 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
     ws.close()
     throw err
   }
+  // A failure is logged, not thrown: it costs one counted visit, not the Bot's browser.
+  const setOptOut = browserContextId => sendCdp('Storage.setCookies', { cookies: optOutCookies(), ...(browserContextId ? { browserContextId } : {}) })
+    .catch(err => console.warn('[browser] analytics opt-out cookie not set:', err?.code ?? err?.message))
+  // Bot profiles only: the owner profile is the Owner's own browsing.
+  if (profileSlot === 'shared' || profileSlot.startsWith('seat-')) await setOptOut()
 
   eventListeners.add(msg => {
     if (msg.method === 'Browser.downloadWillBegin' && msg.params?.guid) {
@@ -195,8 +211,16 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
     }
   })
 
-  async function ensureAttached(targetId) {
-    if (targetSessions.has(targetId)) return targetSessions.get(targetId)
+  // Concurrent callers share one attach: a later input must not be sent while the tab is still being set up.
+  const attaching = new Map() // targetId -> promise of the attach in flight
+  function ensureAttached(targetId) {
+    if (attaching.has(targetId)) return attaching.get(targetId)
+    if (targetSessions.has(targetId)) return Promise.resolve(targetSessions.get(targetId))
+    const attach = attachTarget(targetId).finally(() => attaching.delete(targetId))
+    attaching.set(targetId, attach)
+    return attach
+  }
+  async function attachTarget(targetId) {
     const { sessionId } = await sendCdp('Target.attachToTarget', { targetId, flatten: true })
     targetSessions.set(targetId, sessionId)
     await sendCdp('Page.enable', {}, sessionId)
@@ -267,6 +291,7 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
     async createIsolatedTab() {
       const { browserContextId } = await sendCdp('Target.createBrowserContext')
       try {
+        await setOptOut(browserContextId)
         const { targetId } = await sendCdp('Target.createTarget', { url: 'about:blank', browserContextId })
         isolatedContexts.set(targetId, browserContextId)
         await ensureAttached(targetId)
@@ -331,8 +356,8 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
       const axTree = await sendCdp('Accessibility.getFullAXTree', {}, sid).catch(() => null)
       const axCandidates = Array.isArray(axTree?.nodes) ? extractAxInteractiveCandidates(axTree.nodes) : []
       if (axCandidates.length > 0) {
-        const enriched = []
-        for (const cand of axCandidates.slice(0, limit * 2)) {
+        // Sent together on the one CDP link: a round trip per element took 120 ms for 600 of them.
+        const enriched = await Promise.all(axCandidates.slice(0, limit * 2).map(async cand => {
           const boxRes = await sendCdp('DOM.getBoxModel', { backendNodeId: cand.backendNodeId }, sid).catch(() => null)
           const box = boxFromQuad(boxRes?.model?.content)
           // The AX tree exposes no input type: ask the backing DOM node, and never let a password's value reach the snapshot (text falls back to value when unnamed).
@@ -343,8 +368,8 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
             secret = String(desc?.node?.nodeName ?? '').toLowerCase() === 'input'
               && attrs.some((a, idx) => idx % 2 === 0 && a.toLowerCase() === 'type' && String(attrs[idx + 1] ?? '').toLowerCase() === 'password')
           }
-          enriched.push({ ...(secret ? { ...cand, value: '', text: cand.name, type: 'password' } : cand), visible: Boolean(box), box })
-        }
+          return { ...(secret ? { ...cand, value: '', text: cand.name, type: 'password' } : cand), visible: Boolean(box), box }
+        }))
         const ordered = enriched.filter(e => e.visible).concat(enriched.filter(e => !e.visible)).slice(0, limit)
         const numbers = targetUidNumbers.get(targetId) ?? { next: 1, byNode: new Map() }
         const interactive = ordered.map((item, i) => {
@@ -640,6 +665,7 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
 
         // Non-input button or hidden file input: intercept the opened FileChooser dialog and inject the staged file.
         await sendCdp('Page.setInterceptFileChooserDialog', { enabled: true }, sid)
+        let cancelChooser = () => {}
         try {
           const chooserPromise = new Promise((resolveChooser, rejectChooser) => {
             const timer = setTimeout(() => {
@@ -655,7 +681,10 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
               }
             }
             eventListeners.add(onChooser)
+            cancelChooser = () => { clearTimeout(timer); eventListeners.delete(onChooser) }
           })
+          // The click may throw or outlast the 5 s timer before the await below: an unhandled rejection would end the whole Body process.
+          chooserPromise.catch(() => {})
           await this.interact(targetId, { action: 'click', uid, selector, text })
           const chooser = await chooserPromise
           if (!Number.isInteger(chooser.backendNodeId)) {
@@ -665,6 +694,7 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
           attached = true
           return { ok: true, mode: 'file_chooser', fileName, bytes }
         } finally {
+          cancelChooser()
           await sendCdp('Page.setInterceptFileChooserDialog', { enabled: false }, sid).catch(() => {})
         }
       } finally {
@@ -737,8 +767,8 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
         await sendCdp('Input.insertText', { text: msg.text }, sid)
       } else if (msg.type === 'key' && typeof msg.key === 'string') {
         const code = msg.key === 'Enter' ? 13 : msg.key === 'Backspace' ? 8 : msg.key === 'Tab' ? 9 : 0
-        await sendCdp('Input.dispatchKeyEvent', { type: 'keyDown', key: msg.key, windowsVirtualKeyCode: code }, sid)
-        await sendCdp('Input.dispatchKeyEvent', { type: 'keyUp', key: msg.key, windowsVirtualKeyCode: code }, sid)
+        // Both frames go out at once, so no later input slips between them.
+        await Promise.all(['keyDown', 'keyUp'].map(type => sendCdp('Input.dispatchKeyEvent', { type, key: msg.key, windowsVirtualKeyCode: code }, sid)))
       } else if (msg.type === 'mouse') {
         await sendCdp('Input.dispatchMouseEvent', {
           type: msg.action,
@@ -818,8 +848,9 @@ function parseMcpToolJson(result, method) {
   catch { throw browserError('EXTERNAL_BROWSER_INVALID_RESPONSE', 502, `Invalid JSON from chrome-ops-mcp ${method}`) }
 }
 
-export function wrapChromeOpsToolCaller({ callTool, close = async () => {} }) {
+export function wrapChromeOpsToolCaller({ callTool, close = async () => {}, closed = undefined }) {
   return {
+    closed,
     async checkConnected() {
       const status = await callTool('chrome_status', {})
       if (!status?.connected) {
@@ -866,6 +897,7 @@ export function createChromeOpsMcpClientFactory({ project, terminals = () => nul
         ...(target.ssh.host_key_alias ? ['-o', `HostKeyAlias=${target.ssh.host_key_alias}`] : []),
         '-o', `IdentityAgent=${target.ssh.identity_agent}`,
         '-o', 'ForwardAgent=no', '-o', 'ClearAllForwardings=yes',
+        '-o', 'ServerAliveInterval=30', '-o', 'ServerAliveCountMax=3', // a dead network ends ssh, which closes the transport
         '-p', String(target.port ?? 22),
         `${target.user}@${target.host}`, '--', command,
       ]
@@ -875,6 +907,7 @@ export function createChromeOpsMcpClientFactory({ project, terminals = () => nul
     }
 
     const mcpClient = new Client({ name: 'bellteam-browser-external', version: '0.1.0' }, { capabilities: {} })
+    const closed = new Promise(resolve => { mcpClient.onclose = resolve }) // child exit or close(); a promise so a late listener still hears it
     try {
       await mcpClient.connect(new StdioClientTransport({ ...transportSpec, stderr: 'ignore' }))
     } catch {
@@ -883,6 +916,7 @@ export function createChromeOpsMcpClientFactory({ project, terminals = () => nul
     const wrapped = wrapChromeOpsToolCaller({
       callTool: async (name, args = {}) => parseMcpToolJson(await mcpClient.callTool({ name, arguments: args }), name),
       close: () => mcpClient.close().catch(() => {}),
+      closed,
     })
     try {
       await wrapped.checkConnected()
@@ -899,7 +933,7 @@ export function createExternalChromeOpsDriver({ externalClient }) {
     throw browserError('EXTERNAL_BROWSER_OFFLINE', 503, 'External Chrome Ops MCP is not configured or reachable')
   }
   return {
-    onTargetEvent() { return () => {} },
+    onTargetEvent(handler) { void externalClient.closed?.then(() => handler({ type: 'closed' })); return () => {} },
     async createTab(url) {
       const res = await externalClient.openTab(url)
       return { targetId: String(res.tabId), url: res.url ?? url, title: res.title ?? url }

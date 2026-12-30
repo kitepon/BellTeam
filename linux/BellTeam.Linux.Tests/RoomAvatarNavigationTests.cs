@@ -30,11 +30,14 @@ public sealed class RoomAvatarNavigationTests
                 .Where(button => AutomationProperties.GetAutomationId(button) == "room-member-avatar").ToArray();
             Assert.Equal(2, avatars.Length);
             var unknown = Assert.Single(avatars, button => AutomationProperties.GetName(button) == "Former member");
-            var sender = Assert.Single(avatars, button => AutomationProperties.GetName(button) == "Sender");
+            var sender = Assert.Single(avatars, button => AutomationProperties.GetName(button) == "Sender Android");
             Assert.False(unknown.IsEnabled);
             Assert.True(sender.IsEnabled);
             Assert.Equal(StandardCursorType.Hand.ToString(), sender.Cursor?.ToString());
 
+            var names = window.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text).ToArray();
+            Assert.Contains("Sender（Android）", names);
+            Assert.Contains("Former member", names);
             Click(window, unknown, MouseButton.Left);
             Click(window, sender, MouseButton.Right);
             Assert.Equal(room.Target, workspace.Selected?.Target);
@@ -62,7 +65,7 @@ public sealed class RoomAvatarNavigationTests
         {
             var body = request.RequestUri!.AbsolutePath switch
             {
-                "/api/bots" => """{"bots":[{"id":"b1","name":"Recipient","displayName":"Recipient","online":true},{"id":"b2","name":"Sender","displayName":"Sender","online":true}]}""",
+                "/api/bots" => """{"bots":[{"id":"b1","name":"Recipient","displayName":"Recipient","online":true},{"id":"b2","name":"Sender","displayName":"Sender Android","online":true,"position":" Android "}]}""",
                 "/api/rooms" => """{"rooms":[{"id":"r1","name":"Room","memberIds":["b1","b2"]}]}""",
                 "/api/rooms/r1/messages" => """
                     {"items":[

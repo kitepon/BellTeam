@@ -93,6 +93,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
   const rateLimitFallback = new RateLimitFallbackSettings({ root })
   const backgroundAgent = new BackgroundAgentSettings({ root,
     models: harness => callEffect('backgroundAgent.models', { harness }),
+    probe: selection => callEffect('backgroundAgent.probe', selection),
     onChange: configuration => {
       publish(settingsProjection())
       return callEffect('backgroundAgent.changed', { configuration })
@@ -125,11 +126,11 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
   const secretRequests = new SecretRequests({ root, bots, rooms, secretProviders, credentialRetryMs: 0,
     onSave: item => { if (initialized) publish({ type: 'secret', value: item }) },
     onRequest: item => background('secret.created', { item }),
-    notify: item => callEffect('secret.completed', { botId: item.botId, message: secretCompletionMessage(item) }) })
+    notify: item => callEffect('secret.completed', { botId: item.botId, message: secretCompletionMessage(item), ...(item.cloneId ? { cloneId: item.cloneId } : {}) }) })
   const ownerQuestions = new OwnerQuestions({ root, bots,
     onSave: item => publish({ type: 'question', value: item }),
     onRequest: item => background('question.created', { item }),
-    notify: item => callEffect('question.answered', { botId: item.botId, message: ownerAnswerMessage(item) }) })
+    notify: item => callEffect('question.answered', { botId: item.botId, message: ownerAnswerMessage(item), ...(item.cloneId ? { cloneId: item.cloneId } : {}) }) })
   const assertOpen = (method, actor) => {
     if (projectionFailed) throw usageError('USAGE_PROJECTION_UNAVAILABLE')
     if (!initialized && settingsReady && !stopped && actor.kind === 'system' && ['settings.list', 'settings.configuration', 'settings.setError', 'settings.backgroundAgent', 'settings.memoryBudget'].includes(method)) return
@@ -189,7 +190,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
     'secrets.put': ({ scope, value }) => secretRequests.putCredential(scope, value),
     'secrets.erase': ({ scope }) => secretRequests.eraseCredential(scope),
     'secrets.refresh': () => secretRequests.credentials.refreshAvailability(),
-    'secrets.submit': ({ id, value }) => secretRequests.submit(id, value), 'secrets.cancel': ({ id }) => secretRequests.cancel(id),
+    'secrets.submit': ({ id, value, locale }) => secretRequests.submit(id, value, null, locale), 'secrets.cancel': ({ id, locale }) => secretRequests.cancel(id, null, locale),
     'secrets.withdraw': ({ id }, actor) => secretRequests.withdraw(id, actor.botId),
     'secrets.notifyOwnerGuide': ({ id }) => secretRequests.notifyOwnerGuide(id),
     'secrets.timeline': ({ target }) => secretRequests.timeline(target),

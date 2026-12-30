@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Controlla il formato della modifica delle impostazioni.",
   "backgroundAgent.harnessInvalid": "Scegli un harness disponibile.",
   "backgroundAgent.modelInvalid": "Scegli un modello disponibile con questo harness.",
+  "backgroundAgent.modelUnavailable": "Il piano del tuo account non include questo modello. La scelta precedente resta invariata.",
+  "backgroundAgent.modelRefused": "Il piano del tuo account non include il modello salvato, quindi i riepiloghi non vengono scritti. Scegli un altro modello.",
   "backgroundAgent.effortInvalid": "Scegli un livello di impegno disponibile con questo modello.",
   "backgroundAgent.revisionConflict": "Le impostazioni sono state modificate. Ricaricale per verificarle.",
   "backgroundAgent.modelsUnavailable": "Impossibile verificare l'elenco dei modelli. Non è stato salvato nulla.",
@@ -122,5 +124,12 @@
   "onboarding.guide.speechStyle": "Parla in modo cordiale nella lingua dell’utente e spiega i termini tecnici. Non accumula domande e chiede ogni volta solo il necessario.",
   "onboarding.guide.role": "Parlare con l’utente per creare e provare il primo team di IA e, su richiesta, configurare funzioni aggiuntive.",
   "models.checking": "Verifica in corso…",
-  "models.listFailed": "Impossibile ottenere l’elenco dei modelli di {name}."
+  "models.listFailed": "Impossibile ottenere l’elenco dei modelli di {name}.",
+  "question.answered": "Questa è la risposta alla tua domanda a scelta \"{question}\".\n\n{answer}",
+  "secret.completion.own": "Sull’inserimento segreto \"{label}\" ({id}) che hai richiesto: {result}",
+  "secret.completion.room": "Sull’inserimento segreto \"{label}\" ({id}) richiesto nella stanza {roomId}: {result}",
+  "secret.completion.savedFile": "È stato registrato. Salvato in: {path}\nFai leggere questo file al programma che ne ha bisogno e passalo allo standard input o a un’API di autenticazione. {care}",
+  "secret.completion.direct": "È stato registrato. Passalo direttamente al programma tramite il punto di risoluzione dei segreti approvato. {care}",
+  "secret.completion.care": "Se il server e la postazione usano utenti diversi, passalo direttamente al programma attraverso un percorso amministrativo approvato. Non mostrare il valore e non scriverlo nella conversazione, nell’output degli strumenti, nei log o in Git.",
+  "secret.completion.cancelled": "L’inserimento è stato annullato."
 }

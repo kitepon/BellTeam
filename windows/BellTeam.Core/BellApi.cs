@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -37,8 +39,17 @@ public sealed class BellApi : IDisposable
     public string? SessionToken
     {
         get => client.DefaultRequestHeaders.Authorization?.Parameter;
-        set => client.DefaultRequestHeaders.Authorization = string.IsNullOrEmpty(value) ? null : new AuthenticationHeaderValue("Bearer", value);
+        set
+        {
+            if (value != SessionToken) ClearCache();
+            client.DefaultRequestHeaders.Authorization = string.IsNullOrEmpty(value) ? null : new AuthenticationHeaderValue("Bearer", value);
+        }
     }
+
+    // F71: the last member list body per path, sent back as If-None-Match; memory only.
+    private readonly ConcurrentDictionary<string, (EntityTagHeaderValue ETag, byte[] Body)> held = new();
+    public void ClearCache() => held.Clear();
+    private static bool IsMemberList(string path) => path == "/api/bots" || path.StartsWith("/api/bots?", StringComparison.Ordinal);
 
     public BellApi(Uri origin, HttpMessageHandler? handler = null, CookieContainer? cookies = null)
     {
@@ -76,13 +87,14 @@ public sealed class BellApi : IDisposable
     // Returns the id the history will carry for this message (Mac messageID(for:)): a room answers "id", a member "delivery_id"
     // (src/conversation/results.mjs user.post; the Mac reads it through convertFromSnakeCase).
     private static bool IsImage(ImageAttachment attachment) => attachment.Mime.StartsWith("image/", StringComparison.Ordinal);
-    public async Task<string> SendAsync(ChatTarget target, string text, ImageAttachment[] images, string[]? targets, CancellationToken token = default, string? replyTo = null, QuoteSelection? selection = null, ForwardSource? forward = null, ShareContent? share = null, string? mode = null)
+    public async Task<string> SendAsync(ChatTarget target, string text, ImageAttachment[] images, string[]? targets, CancellationToken token = default, string? replyTo = null, QuoteSelection? selection = null, ForwardSource? forward = null, ShareContent? share = null, string? mode = null, string? cloneId = null)
     {
         // reply_to is left out unless set: the server refuses anything that is not a non-empty string (reply.md "Request").
         var body = new Dictionary<string, object?> { ["message"] = TextContent.Normalize(text), ["images"] = images.Where(IsImage).Select(image => new ImagePayload(image.Mime, Convert.ToBase64String(image.Bytes))).ToArray(), ["targets"] = targets };
         // files only when there are some, so a post without files is exactly as before (forward.md "Files").
         if (images.Where(image => !IsImage(image)).Select(file => new FilePayload(file.Name, file.Mime, Convert.ToBase64String(file.Bytes))).ToArray() is { Length: > 0 } files) body["files"] = files;
         if (mode is not null && target.IsRoom) body["mode"] = mode;
+        if (cloneId is not null && !target.IsRoom) body["clone_id"] = cloneId;
         if (replyTo is not null) body["reply_to"] = replyTo;
         if (share is not null)
         {
@@ -107,8 +119,12 @@ public sealed class BellApi : IDisposable
         var (result, status) = await JsonWithStatusAsync<BotStopResponse>(request, token);
         return result.Outcome(status, botId) ?? throw new BellApiException(CoreStrings.BellApi_StopBotAsync_1);
     }
-    public async Task<Uri> WorkspacePanelAsync(string? botId, string? path, CancellationToken token = default, string? roomId = null)
-        => new Uri(Origin, (await PostAsync<PanelTicket>("/api/workspace/panel-ticket", new { botId, roomId, path }, token)).OpenPath);
+    // hostClose: the caller embeds the panel and can intercept its ×; a server that draws it says so and gets close=1 (workspace README "App frames").
+    public async Task<Uri> WorkspacePanelAsync(string? botId, string? path, CancellationToken token = default, string? roomId = null, bool hostClose = false)
+    {
+        var ticket = await PostAsync<PanelTicket>("/api/workspace/panel-ticket", new { botId, roomId, path }, token);
+        return new Uri(Origin, hostClose && ticket.HostClose ? ticket.OpenPath + (ticket.OpenPath.Contains('?') ? "&" : "?") + "close=1" : ticket.OpenPath);
+    }
     public async Task<T> PostAsync<T>(string path, object body, CancellationToken token = default, TimeSpan? limit = null)
         => await WriteAsync<T>(HttpMethod.Post, path, body, token, limit);
     // Following the OS language sends no Accept-Language; a request whose answer or stored text depends on it names the UI culture in effect.
@@ -171,12 +187,71 @@ public sealed class BellApi : IDisposable
         return await response.Content.ReadAsByteArrayAsync(timeout.Token);
     }
 
-    public async Task<byte[]> ExportAsync(ChatTarget target, CancellationToken token = default)
+    // A large member takes minutes to export, so there is no total limit: only silence ends it, longer than the server's 30 s promise.
+    public TimeSpan ExportSilenceLimit { get; init; } = TimeSpan.FromSeconds(60);
+
+    // The answer goes to a temporary file beside `path`, which replaces it only when the whole document has arrived.
+    public async Task ExportAsync(ChatTarget target, string path, CancellationToken token = default)
     {
-        var document = await GetAsync<JsonElement>(target.Path + "/export", token, TimeSpan.FromSeconds(30));
-        if (document.ValueKind != JsonValueKind.Object || !document.TryGetProperty("format", out var format) || format.GetString() != "bellteam.conversation.v1")
-            throw new BellApiException(CoreStrings.BellApi_ExportAsync_1);
-        return JsonSerializer.SerializeToUtf8Bytes(document, new JsonSerializerOptions(Json) { WriteIndented = true });
+        using var silence = CancellationTokenSource.CreateLinkedTokenSource(token);
+        silence.CancelAfter(ExportSilenceLimit);
+        using var request = new HttpRequestMessage(HttpMethod.Get, target.Path + "/export");
+        NameUiLanguage(request);
+        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, silence.Token);
+        await ValidateAsync(response, silence.Token);
+        if (response.Content.Headers.ContentType?.MediaType != "application/json")
+            throw new BellApiException(CoreStrings.BellApi_JsonWithStatusAsync_1);
+        var part = path + "." + Guid.NewGuid().ToString("N") + ".part";
+        try
+        {
+            await using (var source = await response.Content.ReadAsStreamAsync(silence.Token))
+            await using (var file = File.Create(part))
+            {
+                var buffer = new byte[81920];
+                while (true)
+                {
+                    silence.CancelAfter(ExportSilenceLimit);
+                    var read = await source.ReadAsync(buffer, silence.Token);
+                    if (read == 0) break;
+                    await file.WriteAsync(buffer.AsMemory(0, read), token);
+                }
+            }
+            if (!await Task.Run(() => IsExport(part), token)) throw new BellApiException(CoreStrings.BellApi_ExportAsync_1);
+            File.Move(part, path, true);
+        }
+        finally { File.Delete(part); }
+    }
+
+    // Reads the saved document a block at a time: whole, well-formed JSON with the export format at its top level.
+    private static bool IsExport(string path)
+    {
+        using var file = File.OpenRead(path);
+        var buffer = new byte[65536];
+        var held = 0;
+        var state = new JsonReaderState();
+        bool formatNext = false, format = false;
+        try
+        {
+            while (true)
+            {
+                var read = file.Read(buffer, held, buffer.Length - held);
+                held += read;
+                var reader = new Utf8JsonReader(buffer.AsSpan(0, held), read == 0, state);
+                while (reader.Read())
+                {
+                    if (formatNext) format = reader.TokenType == JsonTokenType.String && reader.ValueTextEquals("bellteam.conversation.v1");
+                    formatNext = reader.TokenType == JsonTokenType.PropertyName && reader.CurrentDepth == 1 && reader.ValueTextEquals("format");
+                }
+                if (read == 0) return format;
+                state = reader.CurrentState;
+                var used = (int)reader.BytesConsumed;
+                buffer.AsSpan(used, held - used).CopyTo(buffer);
+                held -= used;
+                if (held == buffer.Length) Array.Resize(ref buffer, buffer.Length * 2); // one token longer than the block
+            }
+        }
+        catch (JsonException) { return false; }
     }
 
     /// <summary>One call whose error bodies the caller maps itself (the 決裁箱 routes answer 402/403/409 with {error:{code,state,decision}}): the status and the JSON body, never thrown for a 4xx/5xx.
@@ -208,15 +283,38 @@ public sealed class BellApi : IDisposable
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(limit ?? TimeSpan.FromSeconds(30));
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        var list = request.Method == HttpMethod.Get && request.RequestUri?.OriginalString is { } path && IsMemberList(path) ? path : null;
+        (EntityTagHeaderValue ETag, byte[] Body) sent = default;
+        if (list is not null)
+        {
+            request.Headers.AcceptEncoding.Add(new StringWithQualityHeaderValue("gzip"));
+            if (held.TryGetValue(list, out sent)) request.Headers.IfNoneMatch.Add(sent.ETag);
+        }
         using var response = await client.SendAsync(request, timeout.Token);
+        // Before ValidateAsync: a 304 is this read's success, not a redirect to a sign-in.
+        if (response.StatusCode == HttpStatusCode.NotModified && sent.Body is not null) return (Parse<T>(sent.Body), 200);
         await ValidateAsync(response, timeout.Token);
         if (response.Content.Headers.ContentType?.MediaType != "application/json")
             throw new BellApiException(CoreStrings.BellApi_JsonWithStatusAsync_1);
-        try
+        var body = await response.Content.ReadAsByteArrayAsync(timeout.Token);
+        // The apps' handlers do not decompress, so the one request that asks for gzip reads it here.
+        if (response.Content.Headers.ContentEncoding.Contains("gzip"))
         {
-            return (await response.Content.ReadFromJsonAsync<T>(Json, timeout.Token)
-                ?? throw new BellApiException(CoreStrings.BellApi_JsonWithStatusAsync_2), (int)response.StatusCode);
+            using var plain = new MemoryStream();
+            using (var zip = new GZipStream(new MemoryStream(body), CompressionMode.Decompress)) zip.CopyTo(plain);
+            body = plain.ToArray();
         }
+        var value = Parse<T>(body);
+        if (list is not null)
+        {
+            if (response.Headers.ETag is { } tag) held[list] = (tag, body); else held.TryRemove(list, out _);
+        }
+        return (value, (int)response.StatusCode);
+    }
+
+    private static T Parse<T>(byte[] body)
+    {
+        try { return JsonSerializer.Deserialize<T>(new MemoryStream(body), Json) ?? throw new BellApiException(CoreStrings.BellApi_JsonWithStatusAsync_2); }
         catch (JsonException error) { throw new BellApiException(CoreStrings.BellApi_JsonWithStatusAsync_3(error.Message)); }
     }
 
@@ -331,5 +429,5 @@ public sealed class BellApi : IDisposable
         catch { response.Dispose(); throw; }
     }
 
-    public void Dispose() => client.Dispose();
+    public void Dispose() { ClearCache(); client.Dispose(); }
 }

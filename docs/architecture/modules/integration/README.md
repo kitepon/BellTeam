@@ -79,9 +79,9 @@ flowchart TD
 | HTTP request | Public contract |
 | --- | --- |
 | `GET /api/accounts` | The legacy response contains Claude and Antigravity. Claude's slot limits and `allLimited` are unchanged, and the exact-only `knownLimited` field is omitted. Antigravity's slot limits and `allLimited` contain only the account-wide `all` scope. An Antigravity row still uses null for `loggedIn` and `label` and an empty `seats` array. |
-| `GET /api/accounts?limitScopes=exact` | Return `execution.accounts.list()` with its exact scopes and opaque `limitId` values. This includes Antigravity `third_party` and Codex, Grok and Cursor when the engine lists them. Scope-aware clients use literal observations, including Cursor `other_models:<model>`, and label each scope according to its meaning. The Claude harness row carries Execution's `knownLimited` when supplied. |
+| `GET /api/accounts?limitScopes=exact` | Return `execution.accounts.list()` with its exact scopes and opaque `limitId` values. This includes Antigravity `third_party`, and Codex, Grok, Cursor and `gemini-web` when the engine lists them. `gemini-web` scopes are `all` and `model:<name>` ([execution contract](../execution/harness-accounts.md#gemini-web-in-the-account-list-bug-gemini-web-settings-limit-20261228)). Scope-aware clients use literal observations, including Cursor `other_models:<model>`, and label each scope according to its meaning. The Claude harness row carries Execution's `knownLimited` when supplied. |
 | `POST /api/accounts/:harness/:slot/limits/reset` | Legacy reset accepts Claude (`1st`, `2nd`) and Antigravity (`1st`, `all` only). The returned Antigravity limits contain only `all`. |
-| `POST /api/accounts/:harness/:slot/limits/reset?limitScopes=exact` | Scope-aware reset additionally accepts Codex, Grok and Cursor (`1st`), and the exact scopes supported by the engine, including Antigravity `third_party`. The result includes exact cleared scopes and remaining limits. |
+| `POST /api/accounts/:harness/:slot/limits/reset?limitScopes=exact` | Scope-aware reset additionally accepts Codex, Grok, Cursor and `gemini-web` (`1st`), and the exact scopes supported by the engine, including Antigravity `third_party`. The result includes exact cleared scopes and remaining limits. |
 
 Both reset requests are Owner-only and receive `{"observedLimits":[{"scope":"sonnet","limitId":"<opaque value from GET /api/accounts>"}]}`. The client sends the exact observations it showed at confirmation. Integration forwards them unchanged to `execution.accounts.resetLimits(slot, observedLimits, harness)`; Execution validates scopes and compares each pair with the current observation before clearing it. For a non-Claude reset Integration first checks for the matching harness in `accounts.list()` (404 `NOT_FOUND` when absent), protecting the Claude slot when an older engine ignores the harness argument. The Claude path never rereads the list. `ACCOUNT_HARNESS_INVALID`, `ACCOUNT_SLOT_INVALID` and `ACCOUNT_LIMIT_RESET_INVALID` answer 400. The HTTP projection does not change the registry, routing or SSE event contract.
 
@@ -198,6 +198,14 @@ flowchart LR
 - 状態: セッションは席名`owner`のものとして既存のseat-mcpが持つ。Botの席のセッションidでは入れない。
 - 失敗: 橋の合言葉が合わなければ従来どおり401。`owner`席でBotの席名のふりをすることはできない（席名は1つ）。
 
+## P-CDP upgrade route (browser README "P-CDP", 2026-12-28)
+
+```
+seat client --WS upgrade /api/browser/cdp, internal listener, X-Bellteam-Seat--> resolveInternalSeat --browser.upgradeCdp(request, socket, head, {botId})--> browser
+```
+
+Entry: the internal listener only, exact URL (no query). The parent resolves the seat (a fork is its Bot) and passes `botId`, or null; the browser answers every refusal itself (`BELLTEAM_SEAT_UNRESOLVED` 403 and the rest). A failed seat resolution (execution unavailable) closes the socket. Every other upgrade on the internal listener stays 403; the public listener does not serve this path to a seat. State: none in the parent.
+
 ## Built-in browser auto-login wiring (2026-12-17, Owner-approved Option A)
 
 The parent assembles one internal edge: browser `googleAutoLogin` -> auth-mediation `browserLogin.acquire`. Unlike the other auth-mediation calls, the answer carries secret values (`{ ok: true, username, password, totpCode: string|null }`, or `{ ok: false, outcome }`; Trony's t01 contract, Rai's child). The parent is only a pass-through: the closure returns the answer to the built-in browser code that types it into accounts.google.com, and nothing else receives it (contract: auth-mediation README `browser-login` port, Rai; browser side: browser README `googleAutoLogin`, Ink).
@@ -224,7 +232,7 @@ flowchart LR
 
 ## Browser cookie export wiring (2026-12-20, t3b)
 
-- Contract (entry): after `browser.initialize()`, only when `developerAccessAllowed === true`, the parent builds `createCookieExport({ geminiTab, sourceBotId: MODELS_TAB, developerAccessAllowed, seatRun: createUserPlaceRunner(environment), inboxDir: BELLTEAM_COOKIE_EXPORT_INBOX ?? DEFAULT_COOKIE_INBOX })` and calls `start()`. The facade is in-process only (browser `browser-cookie-export`, [cookie-export.md](../browser/cookie-export.md)); it is not on any route, MCP tool, caller socket or services object a seat reaches.
+- Contract (entry): after `browser.initialize()`, only when `developerAccessAllowed === true`, the parent builds `createCookieExport({ geminiTab, sourceBotId: MODELS_TAB, developerAccessAllowed, seatRun: createUserPlaceRunner(environment), inboxDir: BELLTEAM_COOKIE_EXPORT_INBOX ?? cookieInboxDir(root) })` and calls `start()`. The facade is in-process only (browser `browser-cookie-export`, [cookie-export.md](../browser/cookie-export.md)); it is not on any route, MCP tool, caller socket or services object a seat reaches.
 - I/O: the parent passes one `geminiTab` instance, the same one the gemini-web seat receives, so fork-slot accounting is shared. The inbox is read and written only as the user place (uid 1000) through `createUserPlaceRunner`; the Body (uid 1001) never opens it. No compose mount or group change.
 - State owner: the cookie-export facade owns its poll timer and status; the parent only holds the handle (`cookieExport`) to stop it. The inbox directory must exist and be writable by uid 1000 (host setup, not the Body).
 - Failure impact: a failing export answers through `last-export.json` reasons and never blocks start-up. Shutdown calls `cookieExport.stop()` before `browser.close()` (start-up failure list in `application-services`, normal list in `application-runtime`).
@@ -245,7 +253,7 @@ flowchart LR
 | Port | Entry | Input -> output | State owner | Failure |
 |---|---|---|---|---|
 | `show_image` | seat-mcp tool (`src/mcp-show-image.mjs`) | `images: [{data base64, mime png/jpeg/webp, label}]` -> `{queued: n, deliveryId}` | the conversation queue (existing); this tool keeps none | no count, per-image or per-call cap (Trony ruling 2026-12-19); a request body over the one ceiling -> 413 `REQUEST_TOO_LARGE` for that request alone; bad mime/base64 -> `IMAGE_INVALID`; fork caller -> `SHOW_IMAGE_NOT_ALLOWED`; unknown seat -> the entrance's `BELLTEAM_SEAT_UNRESOLVED` before any tool runs; a delivery that fails after accept reaches the sender seat through the existing failure notice |
-| `read_evidence_image` (wiring only; reader is `members`, `src/members/profiles-mcp.mjs`) | `callBellTeamTool` passes `deliverAttachment` = the `show_image` sender (`scheduledMessage ?? messenger.sendmessage`), none for a fork | `{botId?, path}` -> `{path, mimeType, bytes, naturalWidth, naturalHeight, modifiedAt, deliveryId}` (metadata only; the checked file travels as the follow-up's `images: [{path}]`, never as bytes through seat-mcp, BellTeamMCP, auth-mediation or module IPC, no base64) | the conversation queue (existing) | fork caller -> `EVIDENCE_DELIVERY_UNAVAILABLE`, nothing sent; checks and 413 are the members reader's (`members/evidence-reader.md`) |
+| `read_evidence_image` (wiring only; reader is `members`, `src/members/profiles-mcp.mjs`) | `callBellTeamTool` passes `deliverAttachment` = the `show_image` sender (`scheduledMessage ?? messenger.sendmessage`), none for a fork | `{botId?, path}` -> `{path, mimeType, bytes, naturalWidth, naturalHeight, modifiedAt, deliveryId}`, plus `staged, pendingTotal` (`deliveryId: null`, delivered at the turn's end) or `dropped` from the seat image tray below (metadata only; the checked file travels as the follow-up's `images: [{path}]`, never as bytes through seat-mcp, BellTeamMCP, auth-mediation or module IPC, no base64) | the conversation queue (existing) | fork caller -> `EVIDENCE_DELIVERY_UNAVAILABLE`, nothing sent; checks and 413 are the members reader's (`members/evidence-reader.md`) |
 | browser tools | seat-mcp tools of `browser/mcp.mjs` | the calling seat's own isolated tab set | browser module | browser errors pass through as tool errors |
 
 The follow-up runs in the scheduler actor scope (`tools.scheduledMessage`, built in `application-runtime.mjs`), never in the calling seat's bot scope: a bot actor may send only as itself (`CONVERSATION_SENDER_FORBIDDEN`, conversation-assembly captureReceipt), which is what failed on rabbit with a stub-only test. `test/mcp-show-image-conversation.test.mjs` pins both with the real assembly.
@@ -315,7 +323,20 @@ flowchart LR
   C["application-runtime"] -- "sharedToolsRoot = root/shared/tools" --> T --> M
 ```
 
-The gates are `context.sendGate` / `context.addGate`, else the module singletons. `get_self` and the Owner seat arm nothing. State lives in the two gates (their READMEs); integration holds none. `shared/tools` itself is mode 0755 (server-state ownership) so the Body user can list it.
+The gates are `context.sendGate` / `context.addGate`, else the module singletons. A seat clone's read arms them as a main-seat read does. `get_self` and the Owner seat arm nothing. State lives in the two gates (their READMEs); integration holds none. `shared/tools` itself is mode 0755 (server-state ownership) so the Body user can list it.
+
+## Seat-clone calls at the entrance (Owner ruling 2026-12-30)
+
+A clone has its main seat's authority. The contract and the per-tool effects are in the [seat-clones README](../seat-clones/README.md) §3; the entrance does only this:
+
+```mermaid
+flowchart LR
+  C["clone seat: tools/call"] -- "browser_*" --> X["CLONE_MAIN_MUTATION_REFUSED"]
+  C -- "any other tool, clone = resolved seat" --> T["mcp-tools callBellTeamTool"]
+  C -- "update_self / update_bot: plain configure, no handoff" --> T
+  T -- "clone.cloneDir: relative image paths" --> H["members / conversation handlers"]
+  B["clone seat: /mcp/call-bridge"] -- "caller id = Bot id" --> R["relayCallBridge"]
+```
 
 ## 席のMCPのセッションと道具一覧の更新（C5）
 
@@ -342,7 +363,7 @@ stateDiagram-v2
 | SM05 | 道具一覧は`bellTeamTools`（freeze済み）で、プロセスの中では変わらない。一覧が変わるのは本体の再起動だけで、SM03で届く。`notifications/tools/list_changed`を送る契機はプロセス内に無い。 |
 | SM06 | 一覧のdigest（`SEAT_TOOLS_DIGEST`、道具一覧JSONのsha256）を`initialize`応答の`capabilities.experimental['ai.bellteam/tools.v1'].digest`に載せる。予備策B（executionが、digestの変わった席を待機中に休止・再開する）だけが読む。 |
 | SM07 | 6時間要求の無いセッションは、次の`initialize`の時に閉じる。CLIは次の要求の404から初期化し直す。`handle.close()`は中継（応答が流れている途中のPOST）と全セッションを閉じる。 |
-| SM08 | セッションが初期化時に持つのは、能力の広告（`ai.aiterm/handoff.v1`）だけ。道具の呼出しは、要求ごとに`toolsForSource`を呼び直し、その時の実行世代を選ぶ（[model-handoff](model-handoff.md) 要求ごとのMCP closure）。実行の世代が変わっても、同じセッションの次の`update_self`は新しい世代で受け付ける。 |
+| SM08 | セッションが初期化時に持つのは、能力の広告（`ai.aiterm/handoff.v1`）だけ。道具の呼出しは、要求ごとに`toolsForSource`を呼び直し、その時の実行世代を選ぶ（[model-handoff](model-handoff.md) 要求ごとのMCP closure）。実行の世代が変わっても、同じセッションの次の`update_self`は新しい世代で受け付ける。呼出しの取消し信号（SDKの`fullExtra.signal`）はその呼出しの`toolsForSource(executionSource, {signal})`と道具の`context.signal`へ渡し、内部APIの`GET`だけを中断する（書き込みの`POST`/`PATCH`/`DELETE`には渡さない。時間切れは足さない。Stage-4 F46）。本体内の読み道具では、`recall_memory`と`search_knowledge`が取消し信号を記憶の窓口へ渡し（[記憶runner](../runtime/memory-process.md)が子を止める）、`lattice`は信号を道具handlerとfacadeの`run(params, {signal})`へ渡す。facadeは読みの`run`だけ`controller.request(method, params, {signal})`へ渡し、取り消した読みは不通の診断を出さず`AbortError`のまま返す。書き込みは取り消さない。工程表の子がCLIを止めるのはlattice部品の窓口が受ける。 |
 | SM09 | 席の入口は、要求と結び付かない流れ（GETのSSE）を出さない。`/mcp`と`/mcp/call-bridge`のGETは、idの有無によらず405（`Allow: POST, DELETE`）で、通話ブリッジへも流さない。応答はPOSTの返りだけで届く。理由と実測は下の「本体の再起動をまたぐ席」。 |
 | SM10 | 席の名札が決まった要求（`from`の解決を通った後。初期化・セッションのPOST・SM04のPOST・DELETE・通話ブリッジへの中継・SM03の404になるPOSTも含む）ごとに、名札の生の値（execution の知る session 名）→ `now()` ms を覚える。解決前（名札なし・展開前・台帳に無い、400/503）とGET（405、SM09）は覚えない。記憶だけで、本体の再起動で空になる（再起動の後に来た席だけが残る）。`createSeatMcp` の返す handle が `seen(sessionName) -> ms \| null`（同期、ほかの値なし）を持ち、親がそれを execution へ `ports.ingress.seatMcp.seen` として渡す（factory が `supportsSeatMcpSeen === true` の時だけ。古いengineは知らない port を拒む）。execution の使い道は [remote-seat](../execution/remote-seat.md)「経路が戻った後の再開」。 |
 | SM11 | 通話ブリッジへの中継（`relayCallBridge`）は、合言葉を持たず、要求を本体専用の呼び出し元ソケット（`callers/bellteam-body`）で認証仲介の `http-stream`（項目 `http call-bridge-mcp-bellteam`）へ渡し、状態・許可した応答header・本文を流す。席の `Authorization` と名札は流さず、本体が名札 `X-Call-Bridge-Caller-Id` だけを付ける。断りは502 `CALL_BRIDGE_AUTH_FAILED`、届かない・混んでいるは502 `CALL_BRIDGE_UNREACHABLE`。正本は[usage flows](../usage/flows.md)「通話ブリッジの合言葉を設定に置かない」。 |
@@ -374,7 +395,7 @@ shortcut: SM07の6時間は、席の数（数十）での記憶の上限が要�
 
 ## Claudeの1st/2ndアカウント
 
-[harness-accounts](../execution/harness-accounts.md)の公開HTTPを親が持つ。`GET /api/accounts` reads `execution.accounts.list()` and applies the [public accounts projection](#account-limit-reset). アカウントの選択は上限だけで決まり、好みのルールは無い（オーナー裁定 2026-11-09）。`POST /api/accounts/rules`は削除済みで、他の未知の経路と同じ404になる。accountsが無い本体と、`EXECUTION_REQUEST_INVALID`を返す古いengineは404で、端末は旧カードを出す。Bot項目（GET `/api/bots`、`/api/bots/:id`）の`account`は`transport.seatAccount(botId)`の値（席に無ければnull）で、対応の無い本体では項目ごと出さない。同じ規則で`seatLaunch`は`transport.seatLaunch(botId)`の値（端末の席の起動が始まらずに終わった時の`{code, action, terminalId, at}`、無ければnull。起動の成功で消える。契約は[remote-seat](../execution/remote-seat.md)「Launch notice for the Owner」）。どちらも`readSeatProjection`：methodが無い・`EXECUTION_REQUEST_INVALID`は項目なし、その他の失敗はnull、値はstructuredClone。一覧で削除中の項目はnull。変更は既change stream `{topics:['bots']}`で端末が`/api/bots`を読み直す。`accounts`は同じ実体をusageServicesと予備HarnessAuthへも渡す（usageのprivate effect `auth.prepareAccount`）。台帳の変更は次節のSSE `settings`で知らせる。
+[harness-accounts](../execution/harness-accounts.md)の公開HTTPを親が持つ。`GET /api/accounts` reads `execution.accounts.list()` and applies the [public accounts projection](#account-limit-reset). アカウントの選択は上限だけで決まり、好みのルールは無い（オーナー裁定 2026-11-09）。`POST /api/accounts/rules`は削除済みで、他の未知の経路と同じ404になる。accountsが無い本体と、`EXECUTION_REQUEST_INVALID`を返す古いengineは404で、端末は旧カードを出す。Bot項目（GET `/api/bots`、`/api/bots/:id`）の`account`は`transport.seatAccount(botId)`の値（席に無ければnull）で、対応の無い本体では項目ごと出さない。同じ規則で`seatLaunch`は`transport.seatLaunch(botId)`の値（端末の席の起動が始まらずに終わった時の`{code, action, terminalId, at}`、無ければnull。起動の成功で消える。契約は[remote-seat](../execution/remote-seat.md)「Launch notice for the Owner」）。どちらも`readSeatProjection`：methodが無い・`EXECUTION_REQUEST_INVALID`は項目なし、その他の失敗はnull、値はstructuredClone。一覧で削除中の項目はnull。GETの`seatLaunch.action`だけは呼び出し元の`Accept-Language`の言語で返す（usageの公開`localizeJsonText`、既定は日本語）。変更は既change stream `{topics:['bots']}`で端末が`/api/bots`を読み直す。`accounts`は同じ実体をusageServicesと予備HarnessAuthへも渡す（usageのprivate effect `auth.prepareAccount`）。台帳の変更は次節のSSE `settings`で知らせる。
 
 ## SSE topicの対応
 
@@ -444,7 +465,7 @@ executionは`SERVER_MODEL_CONFIGURATION_FAILED`（bots）と`SERVER_TURN_TRACKIN
 
 ```mermaid
 flowchart LR
-  HTTP["業務HTTP: 認証→control→members refresh→feature"] --> Error["http-errors: 型付き503を選択"]
+  HTTP["業務HTTP: 認証→control→members 名簿（Owner GETはreadCached、他はrefresh）→feature"] --> Error["http-errors: 型付き503を選択"]
   Error --> Hold{"BOT_UPDATE_HOLD?"}
   Hold -- "はい（設計どおりの保留。解除が自己脱出）: 記録しない" --> Response
   Hold -- "いいえ" --> Cut{"応答先の接続が既に無い？（本体の停止で切られた要求）"}
@@ -994,7 +1015,7 @@ candidate失敗と旧exit前drain timeoutの診断はruntimeの単一`validateMo
 
 既typed503の安全なroute正規化にroom/bot avatarを加え、queueと同じ固定code/HTTP段階/timeだけを既診断writerへ保存する。原request ID/本文/query/header/例外自由文は保存しない。22:50新room-avatar/全体queue事象は原code欠測のため根因未確定、PR287の前段profiles.read pin適用範囲と後段rooms/queueの担当確認を分け、過去の別scopeへ同根因を補完しない。
 
-Owner GET /api/queueはexecutionの同期queueItems投影だけを使い、不要な全members refreshを先行させない。Owner認証は既入口のまま、内部Bot APIの既fresh処理は保持する。room avatarはRoomRegistry.refreshの全room/member正規化に依存するため、前段freshを投影認可へ置き換えずPR287のprofiles.read pinを保持する。
+Owner GET /api/queueはexecutionの同期queueItems投影だけを使い、不要な全members refreshを先行させない。Owner認証は既入口のまま、内部Bot APIの既fresh処理は保持する。directReadでないfeature経路の名簿は、Ownerの`GET`（`/api/rooms`と`/api/rooms/`配下を除く）だけ`bots.readCached`（ACK済みの投影。使えない時と世代が違う時だけ読み直す、[profiles.md](../members/profiles.md)）を使い、内部Bot、`GET`以外、rooms配下は`bots.refresh`のまま（Stage-4 F7: 画面の定期読みが毎秒2回の全件読みを起こしていた）。room avatarはRoomRegistry.refreshの全room/member正規化に依存するため、前段freshを投影認可へ置き換えずPR287のprofiles.read pinを保持する。
 
 ### diagnosticsの親facadeと同controller
 
@@ -1075,7 +1096,7 @@ flowchart LR
 
 新しい公開HTTP/MCP schema・保存writerを増やさない。公開operation UUIDと各設置stepのUUIDは別に耐久保存する。catalog/互換が固定され、既readerがENOENTとなった更新だけHost planへ渡す。改竄・不適合・権限エラーは設置で隠さない。戻しは既配置だけ使う。Host plan/operationはcatalog・component・source・SHA・planId・requestIdを照合し、containerRestart:falseを確認する。失敗/unknown/応答不整合ではreplaceせず、未確定Hostがある間は新更新を拒否する。再起動時は保存済みUUIDの結果照会だけ許し、既設置済みと判明しても中断moduleのreplaceは自動再発行しない。Hostが明示的に未受付と返した設置はfailedとして確定し、未知の受付と区別する。初回Host機構と同image installerの導入・本番承認は別条件。
 
-会話子のStore固定診断はdispatcher→厳密なIPC union→親onDiagnostic→同Diagnostics writerへ保存する。MESSAGE_LOG_INVALIDのcode/物理line/byte offset/length/固定reasonだけを渡し、本文や自由例外を診断へ含めない。CONVERSATION_OBSERVATION_FAILEDは固定code表(moduleはconversation)に載り、子のexact {code, reason}（reasonはcode形の語だけ。子が対象ごと・reason変化ごとに1回だけ送る）をMESSAGE_LOG_INVALIDと同じくdiagnostic_logのJSONとして保存する。行は既存どおりcode:moduleで1行に集約され、occurrence_countと最後のreasonが残る。module modeではfacadeのrecordは選択中のdiagnostics子へ渡り、子は自分のdiagnostics.mjsの固定code表で検証する。このcodeを含まない旧diagnostics子は拒否する（stderrのUNRECORDEDだけで会話処理は失敗しない）。配備順: このcodeを含むdiagnostics実装（新本体builtin、または同sourceから作ったdiagnostics module）を先に有効にし、その後でreasonを送る新conversation moduleへ交換する。本体#1071+#1072は新conversation moduleより前。旧fallback Storeも同じ診断writerへ接続する。
+会話子のStore固定診断はdispatcher→厳密なIPC union→親onDiagnostic→同Diagnostics writerへ保存する。MESSAGE_LOG_INVALIDのcode/物理line/byte offset/length/固定reasonだけを渡し、本文や自由例外を診断へ含めない。CONVERSATION_OBSERVATION_FAILEDは固定code表(moduleはconversation)に載り、子のexact {code, reason, target?}（targetは[observation](../conversation/observation.md#closed-reason-and-target)の閉じた形。reasonはcode形の語だけ。子が対象ごと・reason変化ごとに1回だけ送る）をMESSAGE_LOG_INVALIDと同じくdiagnostic_logのJSONとして保存する。行は既存どおりcode:moduleで1行に集約され、occurrence_countと最後のreasonが残る。module modeではfacadeのrecordは選択中のdiagnostics子へ渡り、子は自分のdiagnostics.mjsの固定code表で検証する。このcodeを含まない旧diagnostics子は拒否する（stderrのUNRECORDEDだけで会話処理は失敗しない）。配備順: このcodeを含むdiagnostics実装（新本体builtin、または同sourceから作ったdiagnostics module）を先に有効にし、その後でreasonを送る新conversation moduleへ交換する。本体#1071+#1072は新conversation moduleより前。旧fallback Storeも同じ診断writerへ接続する。
 
 ### 会話子診断の受領と保存結果の分離
 
@@ -1368,3 +1389,20 @@ flowchart LR
   P[PR changed files + GITHUB_EVENT_PATH body] --> D[evaluateDiff --diff]
   D --> C
 ```
+
+## Body loop-stall line (bug-332bfe76b23b-r2, 2026-12-30)
+
+The Body writes the same `BellTeam loop stall:` line as the conversation child, so a 5 s acknowledgement lost to a Body stall is read, not replayed. Log only: no behaviour, limit, guard or stored state changes.
+
+```mermaid
+flowchart LR
+  Run["application-runtime start()"] --> Watch["watchLoopStalls({processName: 'body'}) (conversation loop-stall-log)"]
+  Watch -->|"stall >= 500 ms"| Log["Body stderr line"]
+  Close["application-runtime close(), after the last stop step"] --> End["call the returned stop function"]
+```
+
+| Port | Provider | User | Input -> output | State owner | Failure |
+|---|---|---|---|---|---|
+| `loop-stall-log` (`watchLoopStalls`) | conversation (N102) | integration / application-runtime | `{processName}` -> stop function | the watcher's own unref'd 100 ms timer and GC observer | none of its own: the timer never holds the process; a runtime closed before start has nothing to stop |
+
+The Body records no operations (`noteOperation` is called only by the conversation child), so `operations` is empty in Body lines.

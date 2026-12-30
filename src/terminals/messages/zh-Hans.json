@@ -27,5 +27,17 @@
   "kind.sudo": "sudo 密码",
   "secret.label": "终端 {id} 的{kind}",
   "secret.loginLabel": "终端 {id} 的 {os} 登录密码",
-  "folder.insideGit": "此文件夹位于 {os} 上的 Git 仓库内。请选择任何仓库之外的文件夹。"
+  "folder.insideGit": "此文件夹位于 {os} 上的 Git 仓库内。请选择任何仓库之外的文件夹。",
+  "products.node": "请将此终端的 Node.js 更新到 22 或更高版本。",
+  "products.install": "在此终端上安装失败。下次启动时会重试。",
+  "products.addon": "此功能需要尚未发布的 KiteTab 1.0.0（Chrome 扩展版）。目前无需任何操作。",
+  "products.openChrome": "打开 Chrome 并在 KiteTab 扩展中同意后，即可使用 KiteTab。在此之前启动的会话需要重新启动。",
+  "products.access": "请在此终端的“辅助功能”中允许来自 SSH 的控制。",
+  "products.desktop": "此连接无法操作桌面（没有可交互的桌面会话）。",
+  "products.retry": "无法检查此终端。下次启动时会重试。",
+  "products.uv": "请在此终端上安装 uv。",
+  "products.recallRun": "要使用 KiteRecall，请在此终端上运行：{command}",
+  "products.typesafeKey": "将您的 TypeSafe API 密钥写入文件，然后运行：{command}（沿用 jev-bookmarks 设置请运行 kiterecall install）",
+  "products.history": "无法读取 Chrome 浏览记录。请在此终端上启动一次 Chrome 并允许访问其记录。",
+  "products.typesafe": "KiteRecall 使用您自己的密钥将网页标题、主机名和路径（执行 keep 时还包括经过遮盖的页面文字）发送到 TypeSafe。"
 }

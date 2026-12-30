@@ -16,7 +16,7 @@ const raw = (id, extra = {}) => ({ id, title: '請求を同じにするか', con
   source: { client: 'claude-code', session_label: 'ブレッディ / billing', requester: 'ブレッディ', requester_bot_id: 'bot-823b56e9', via: 'connector' }, ...extra })
 
 // A fake Approval Box + a fake parent. calls records every effect; `server` answers /v1 paths.
-function harness({ decisions = [], session = { token: 'kss_x', expiresAt: null }, cards = [], me = ME, pairing = null, rowsText = null, bookText = null, toldText = null, charts = null, answeredPageSize = Infinity, readChart = null, seatMessage = null, p1 = null, now = () => Date.parse('2026-11-15T03:00:00Z') } = {}) {
+function harness({ decisions = [], session = { token: 'kss_x', expiresAt: null }, cards = [], me = ME, pairing = null, rowsText = null, bookText = null, toldText = null, charts = null, answeredPageSize = Infinity, readChart = null, seatMessage = null, p1 = null, now = () => Date.parse('2026-11-15T03:00:00Z'), events = null, answeredPage = null } = {}) {
   const calls = [], writes = new Map(), files = new Map(), box = { decisions: new Map(decisions.map(d => [d.id, d])), me, hits: [], answers: [] }
   let stored = session && JSON.stringify(session)
   const client = {
@@ -29,6 +29,8 @@ function harness({ decisions = [], session = { token: 'kss_x', expiresAt: null }
         const statuses = params.get('status').split(',')
         const items = [...box.decisions.values()].filter(d => statuses.includes(d.status))
         if (!statuses.includes('answered')) return { status: 200, json: { items } }
+        const failed = await answeredPage?.(Number(params.get('cursor')))
+        if (failed) return failed
         const start = Number(params.get('cursor')), end = start + answeredPageSize
         return { status: 200, json: { items: items.slice(start, end), ...(end < items.length ? { next_cursor: String(end) } : {}) } }
       }
@@ -44,7 +46,7 @@ function harness({ decisions = [], session = { token: 'kss_x', expiresAt: null }
     },
     startPairing: async () => ({ pairing_id: 'p1', code: 'C', qr_url: 'https://approval-box.kitepon.dev/pair?c=C', poll_secret: 's', expires_at: '2099-01-01T00:00:00Z' }),
     pollPairing: async () => pairing ?? { status: 'waiting' },
-    async *events() { await new Promise(() => {}) },
+    events: events ?? (async function* () { await new Promise(() => {}) }),
   }
   const chartEffect = readChart && createApprovalBoxExtensionEffects({ lattice: { chart: readChart } })
   const l20 = l20Fake()
@@ -741,4 +743,65 @@ test('t2: the owner scan reads cold charts ahead (bounded), so a restart does no
   await h.core.refresh({ since: 0 }, h.effect)
   assert.equal(started, 12) // every chart read once in one scan
   assert.ok(peak > 1 && peak <= 4, `peak in flight ${peak}`)
+})
+
+// Stage-4 F57, README "Catch-up depth": the answered list is newest updated_at first; one item per page here.
+function depthHarness({ ages = [1, 48, 72], ...options } = {}) {
+  let clock = Date.parse('2026-11-20T00:00:00Z')
+  const ago = hours => new Date(clock - hours * 3_600_000).toISOString()
+  const decisions = ages.map((age, i) => raw(`K-OLD${i}`, { status: 'answered', updated_at: age === null ? undefined : ago(age), answer: { option_id: 'o1', answered_at: ago(age ?? 48) } }))
+  const h = harness({ decisions, answeredPageSize: 1, now: () => clock, seatMessage: () => ({ delivery: 'queued' }), ...options })
+  const pass = async (minutes = 6) => {
+    clock += minutes * 60_000
+    const before = h.box.hits.length
+    await h.core.refresh({ since: 1 }, h.effect) // since 0 would add the summary's own list reads
+    return h.box.hits.slice(before).filter(hit => hit.includes('status=answered')).length
+  }
+  return { ...h, pass }
+}
+
+test('F57: the first catch-up reads every page; the 5-minute one stops after a page older than 24 h', async () => {
+  const h = depthHarness()
+  assert.equal(await h.pass(0), 3)
+  assert.equal(await h.pass(), 2)
+})
+
+test('F57: an item without updated_at does not stop the recent catch-up', async () => {
+  const h = depthHarness({ ages: [1, null, 72] })
+  await h.pass(0)
+  assert.equal(await h.pass(), 3)
+})
+
+test('F57: a failed answered page keeps the full read owed', async () => {
+  let failing = true
+  const h = depthHarness({ answeredPage: cursor => failing && cursor === 1 ? { status: 503, json: null } : null })
+  assert.equal(await h.pass(0), 2)
+  failing = false
+  assert.equal(await h.pass(), 3)
+  assert.equal(await h.pass(), 2)
+})
+
+test('F57: a stream gap during or after a pass owes a full read again', async () => {
+  let fail = null, midPass = true
+  const gap = async () => { // resolves once the core has seen the error and reconnected
+    const reject = fail
+    fail = null; reject(new Error('gap'))
+    while (!fail) await new Promise(resolve => setTimeout(resolve, 1))
+  }
+  const h = depthHarness({
+    events: async function* () { await new Promise((resolve, reject) => { fail = reject }) },
+    answeredPage: async cursor => { if (midPass && cursor === 1) { midPass = false; await gap() } },
+  })
+  assert.equal(await h.pass(0), 3)
+  assert.equal(await h.pass(0), 3) // the next tick, without the 5-minute wait
+  assert.equal(await h.pass(), 2)
+  await gap()
+  assert.equal(await h.pass(0), 3)
+})
+
+test('F57: an unbooked answer inside the window is relayed from page 2; one older than the window is not queued', async () => {
+  const h = depthHarness({ ages: [1, 2, 48], bookText: JSON.stringify({ version: 2, since: '2026-11-01T00:00:00Z', rows: [] }) })
+  await h.pass(0)
+  assert.equal(h.calls.filter(([method]) => method === 'seat.message').length, 2)
+  assert.ok(!h.box.hits.includes('GET /v1/decisions/K-OLD2'))
 })

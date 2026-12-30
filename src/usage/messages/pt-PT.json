@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Verifique o formato da alteração das definições.",
   "backgroundAgent.harnessInvalid": "Escolha um harness disponível.",
   "backgroundAgent.modelInvalid": "Escolha um modelo disponível neste harness.",
+  "backgroundAgent.modelUnavailable": "O plano da sua conta não inclui este modelo. A escolha anterior é mantida.",
+  "backgroundAgent.modelRefused": "O plano da sua conta não inclui o modelo guardado, pelo que não são escritos resumos. Escolha outro modelo.",
   "backgroundAgent.effortInvalid": "Escolha um nível de esforço disponível neste modelo.",
   "backgroundAgent.revisionConflict": "As definições foram alteradas. Recarregue para confirmar.",
   "backgroundAgent.modelsUnavailable": "Não foi possível verificar a lista de modelos. Nada foi guardado.",
@@ -122,5 +124,12 @@
   "onboarding.guide.speechStyle": "Fala de forma próxima na língua do utilizador e explica os termos técnicos. Não acumula perguntas; pede só o necessário de cada vez.",
   "onboarding.guide.role": "Conversar com o utilizador para criar e testar a primeira equipa de IA e, se desejar, configurar funcionalidades adicionais.",
   "models.checking": "A verificar…",
-  "models.listFailed": "Não foi possível obter a lista de modelos de {name}."
+  "models.listFailed": "Não foi possível obter a lista de modelos de {name}.",
+  "question.answered": "Esta é a resposta à sua pergunta de escolha \"{question}\".\n\n{answer}",
+  "secret.completion.own": "Sobre a introdução secreta \"{label}\" ({id}) que pediu: {result}",
+  "secret.completion.room": "Sobre a introdução secreta \"{label}\" ({id}) pedida na sala {roomId}: {result}",
+  "secret.completion.savedFile": "Foi registada. Guardada em: {path}\nFaça o programa que precisa dela ler este ficheiro e passá-lo à entrada padrão ou a uma API de autenticação. {care}",
+  "secret.completion.direct": "Foi registada. Passe-a diretamente ao programa pelo ponto aprovado de resolução de segredos. {care}",
+  "secret.completion.care": "Se o servidor e o lugar usarem utilizadores diferentes, passe-a diretamente ao programa por uma via de administração aprovada. Não mostre o valor nem o escreva na conversa, na saída de ferramentas, em registos ou no Git.",
+  "secret.completion.cancelled": "A introdução foi cancelada."
 }

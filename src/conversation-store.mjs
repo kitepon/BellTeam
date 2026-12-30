@@ -1,4 +1,5 @@
 import { deliveryError } from './conversation-writer.mjs'
+import { cloneMark, cloneName } from './direct-log-record.mjs'
 import { deliveryTracking } from './delivery-tracking.mjs'
 import { closeSync, fstatSync, openSync, readSync, watch } from 'node:fs'
 import { mkdir, stat } from 'node:fs/promises'
@@ -61,7 +62,6 @@ export class ConversationStore {
   }
   async durableState() {
     await this.snapshot()
-    if (this.read.anchorInvalid) throw Object.assign(new Error('MESSAGE_LOG_INVALID'), { code: 'MESSAGE_LOG_INVALID' })
     // Preview rows without LF are display-only, never execution authority.
     return this.read
   }
@@ -90,7 +90,7 @@ export class ConversationStore {
     await this.snapshot()
     const state = this.read
     const refs = state.byDelivery.get(deliveryId), record = refs?.length === 1 ? load(state, refs[0]) : null
-    return !state.anchorInvalid && record?.target === target && typeof record.from === 'string'
+    return record?.target === target && typeof record.from === 'string'
       && typeof record.message === 'string' && typeof record.at === 'string'
       ? { deliveryId, target, context, contextId } : null
   }
@@ -98,7 +98,7 @@ export class ConversationStore {
     await this.snapshot()
     const state = this.read
     const refs = state.byDelivery.get(input.deliveryId), record = refs?.length === 1 ? load(state, refs[0]) : null
-    if (state.anchorInvalid || input.context !== 'direct' || input.contextId !== input.botId
+    if (input.context !== 'direct' || input.contextId !== input.botId
       || record?.target !== input.botId || typeof record.from !== 'string' || typeof record.at !== 'string'
       || typeof record.message !== 'string' || !record.message.trim()) return null
     const status = (state.statuses.get(input.deliveryId) ?? record).delivery
@@ -117,9 +117,9 @@ export class ConversationStore {
     const state = await this.snapshot()
     const rows = state.byDelivery.get(id), row = rows?.length === 1 ? load(state, rows[0]) : null
     if (row && ((row.from === 'user' && row.target === botId) || (row.from === botId && row.target === 'user')))
-      return { sender: { id: row.from, ...(row.from_identity?.name ? { name: row.from_identity.name } : {}) }, at: row.at, text: row.message, image: row.image === true }
+      return { sender: { id: row.from, ...(row.from_identity?.name ? { name: sourceName(row) } : {}), ...cloneMark(row.from_seat) }, at: row.at, text: row.message, image: row.image === true }
     const ref = state.interims.get(interimKey(botId, id)), words = ref ? load(state, ref) : null
-    return words ? { sender: { id: botId }, at: words.at, text: words.text, image: false } : null
+    return words ? { sender: { id: botId, ...cloneMark(words.from_seat) }, at: words.at, text: words.text, image: false } : null
   }
   // forward.md "What can be forwarded": a row of this Bot's conversation (Owner, Bot, peer) or the Bot's in-turn words.
   async forwardSource(botId, id) {
@@ -127,10 +127,10 @@ export class ConversationStore {
     const state = await this.snapshot()
     const rows = state.byDelivery.get(id), row = rows?.length === 1 ? load(state, rows[0]) : null
     if (row && (row.from === botId || row.target === botId))
-      return { sender: { id: row.from, ...(row.from_identity?.name ? { name: row.from_identity.name } : {}) }, at: row.at,
+      return { sender: { id: row.from, ...(row.from_identity?.name ? { name: sourceName(row) } : {}), ...cloneMark(row.from_seat) }, at: row.at,
         text: contentOf(row), imageAssets: row.image_assets ?? (row.image_asset ? [row.image_asset] : []), fileAssets: row.file_assets ?? [], origin: row.origin }
     const ref = state.interims.get(interimKey(botId, id)), words = ref ? load(state, ref) : null
-    return words ? { sender: { id: botId }, at: words.at, text: words.text, imageAssets: [] } : null
+    return words ? { sender: { id: botId, ...cloneMark(words.from_seat) }, at: words.at, text: words.text, imageAssets: [] } : null
   }
   async entries() {
     const state = await this.snapshot()
@@ -154,10 +154,7 @@ export class ConversationStore {
     for (const [id, text] of value.summaries) state.summaries.set(id, text)
     state.offset = value.offset; state.lines = value.lines; state.checkpointOffset = value.offset
     state.corrupt = value.corrupt
-    if (value.corrupt.length) {
-      state.anchorInvalid = true
-      for (const diagnostic of value.corrupt) { try { Promise.resolve(this.onCorruption(Object.freeze({ ...diagnostic }))).catch(() => logCorruption(diagnostic)) } catch { logCorruption(diagnostic) } }
-    }
+    for (const diagnostic of value.corrupt) { try { Promise.resolve(this.onCorruption(Object.freeze({ ...diagnostic }))).catch(() => logCorruption(diagnostic)) } catch { logCorruption(diagnostic) } }
   }
 
   // After a read that left the index CHECKPOINT_STEP_BYTES past the last checkpoint (and past the minimum size), write a new one in the
@@ -199,7 +196,6 @@ export class ConversationStore {
       const fd = this.read.reader.open(this.logPath)
       if (reset && this.indexPath) await this.restoreCheckpoint(fd, ino, size)
       const onCorruption = diagnostic => {
-        this.read.anchorInvalid = true
         this.read.corrupt.push(diagnostic)
         // 診断先の失敗や未終端Promiseで、有効な履歴の読取りを止めない。
         try { Promise.resolve(this.onCorruption(diagnostic)).catch(() => logCorruption(diagnostic)) }
@@ -248,9 +244,17 @@ export class ConversationStore {
       return this.preview.state
     }
   }
-  async timelineView(botId) {
+  // seat: 'main' or a cloneId (clone-chat.md "Log filter"); paging counts only the matching rows.
+  async timelineView(botId, seat) {
     const state = await this.snapshot()
-    return botView(state, botId).index
+    if (!seat) return botView(state, botId).index
+    // shortcut: built per request over the Bot's whole list; cache it beside botView if a seat page gets slow.
+    const shown = (state.byBot.get(botId) ?? []).filter(ref => listed(ref) && inSeat(ref, botId, seat))
+    return new TimelineIndex(shown, shown, ref => display(load(state, ref), botId, state.statuses, state.summaries))
+  }
+  // Whether this Bot already has the interim row id (recordCloneTurn saves one row per id).
+  async hasInterim(botId, id) {
+    return (await this.snapshot()).interims.has(interimKey(botId, id))
   }
   async timeline(botId) {
     const state = await this.snapshot(), view = botView(state, botId)
@@ -287,6 +291,8 @@ export class ConversationStore {
   }
 }
 
+const sourceName = row => row.from_seat?.kind === 'clone' ? cloneName(row.from_identity.name, row.from_seat.number) : row.from_identity.name
+
 function messageItem(record, direction) {
   return {
     id: record.delivery_id,
@@ -299,7 +305,11 @@ function messageItem(record, direction) {
     imageAsset: record.image_asset ?? null,
     imageAssets: record.image_assets ?? [],
     ...(record.seat ? { seat: record.seat } : {}),
+    // A clone's row to the Owner names itself; a room draws its header from sender.
+    ...(direction === 'incoming' && record.from_seat?.kind === 'clone' && record.from_identity?.name
+      ? { sender: { id: record.from, name: cloneName(record.from_identity.name, record.from_seat.number) } } : {}),
     ...(record.from_seat ? { from_seat: record.from_seat } : {}),
+    ...(record.to_seat ? { to_seat: record.to_seat } : {}),
     delivery: record.delivery ?? 'delivered',
     ...(deliveryError(record.delivery, record.delivery_error) ? { delivery_error: deliveryError(record.delivery, record.delivery_error) } : {}),
     ...(deliveryTracking(record.delivery, record.delivery_tracking) ? { deliveryTracking: deliveryTracking(record.delivery, record.delivery_tracking) } : {}),
@@ -323,19 +333,23 @@ function interimItem(record) {
     imageAsset: null,
     delivery: 'delivered',
     ...(record.seat ? { seat: record.seat } : {}),
+    ...(record.from_seat?.kind === 'clone' && record.from_identity?.name
+      ? { sender: { id: record.bot, name: cloneName(record.from_identity.name, record.from_seat.number) } } : {}),
     ...(record.from_seat ? { from_seat: record.from_seat } : {}),
+    ...(record.to_seat ? { to_seat: record.to_seat } : {}),
   }
 }
 
 function peerItem(record, direction, peer, requestSummary) {
   const identity = direction === 'sent' ? record.target_identity : record.from_identity
+  const clone = direction === 'received' && record.from_seat?.kind === 'clone' && identity?.name
   return {
     id: record.delivery_id,
     kind: 'peer',
     direction,
     at: record.at,
     peer,
-    peerName: identity?.name ?? peer,
+    peerName: clone ? cloneName(identity.name, record.from_seat.number) : identity?.name ?? peer,
     peerPosition: identity?.position ?? '',
     peerRole: identity?.role ?? '',
     message: record.message,
@@ -345,6 +359,7 @@ function peerItem(record, direction, peer, requestSummary) {
     imageAssets: record.image_assets ?? [],
     ...(record.seat ? { seat: record.seat } : {}),
     ...(record.from_seat ? { from_seat: record.from_seat } : {}),
+    ...(record.to_seat ? { to_seat: record.to_seat } : {}),
     delivery: record.delivery ?? 'delivered',
     ...(deliveryError(record.delivery, record.delivery_error) ? { delivery_error: deliveryError(record.delivery, record.delivery_error) } : {}),
     ...(deliveryTracking(record.delivery, record.delivery_tracking) ? { deliveryTracking: deliveryTracking(record.delivery, record.delivery_tracking) } : {}),
@@ -354,7 +369,7 @@ function peerItem(record, direction, peer, requestSummary) {
 }
 
 function emptyRead() {
-  return { ino: null, mtimeMs: null, offset: 0, lines: 0, anchorInvalid: false, corrupt: [], checkpointOffset: 0, entries: [], statuses: new Map(), summaries: new Map(), byBot: new Map(), byDelivery: new Map(), interims: new Map(), views: new Map(), reader: new Reader() }
+  return { ino: null, mtimeMs: null, offset: 0, lines: 0, corrupt: [], checkpointOffset: 0, entries: [], statuses: new Map(), summaries: new Map(), byBot: new Map(), byDelivery: new Map(), interims: new Map(), views: new Map(), reader: new Reader() }
 }
 // One small index row per saved record; the body stays in the file at [off, off + len).
 class Ref {
@@ -369,6 +384,8 @@ class Ref {
     this.durable = direct && record.durable_receipt === true
     this.delivery = word(record.delivery)
     this.interest = fork || (direct && typeof record.in_reply_to === 'string')
+    this.fromClone = word(record.from_seat?.kind === 'clone' ? record.from_seat.clone_id : undefined)
+    this.toClone = word(record.to_seat?.kind === 'clone' ? record.to_seat.clone_id : undefined)
     this.off = off; this.len = len
   }
 }
@@ -381,6 +398,7 @@ function restoreRef(ref, row, strings) {
   ref.delivery = at(row[6])
   ref.interest = (flags & 4) !== 0
   ref.off = row[8]; ref.len = row[9]
+  ref.fromClone = at(row[10]); ref.toClone = at(row[11])
 }
 // The file is read through one descriptor per file generation; a replaced file's descriptor closes a minute after its state is dropped.
 class Reader {
@@ -412,6 +430,12 @@ const record = (state, ref) => {
   return ref.schema === DIRECT && state.statuses.has(ref.id) ? resolveStatus(value, state.statuses) : value
 }
 const interimKey = (bot, id) => `${bot}\0${id}`
+// Directional per viewed Bot: one peer row is listed for both Bots, and the other Bot's clone is this Bot's main.
+function inSeat(ref, bot, seat) {
+  const clones = (ref.schema === INTERIM ? [ref.bot === bot && ref.fromClone]
+    : [ref.from === bot && ref.fromClone, ref.target === bot && ref.toClone]).filter(Boolean)
+  return seat === 'main' ? !clones.length : clones.includes(seat)
+}
 function participants(record) {
   return record.schema === 'bellteam.interim-word.v1' ? [record.bot]
     : [...new Set([record.from, record.target].filter(id => id !== 'user'))]

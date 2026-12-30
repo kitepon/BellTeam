@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Skontrolujte formát zmeny nastavení.",
   "backgroundAgent.harnessInvalid": "Vyberte dostupný harness.",
   "backgroundAgent.modelInvalid": "Vyberte model dostupný pre tento harness.",
+  "backgroundAgent.modelUnavailable": "Plán vášho účtu tento model nezahŕňa. Zostáva predchádzajúca voľba.",
+  "backgroundAgent.modelRefused": "Plán vášho účtu nezahŕňa uložený model, preto sa súhrny nepíšu. Vyberte iný model.",
   "backgroundAgent.effortInvalid": "Vyberte effort dostupný pre tento model.",
   "backgroundAgent.revisionConflict": "Nastavenia sa zmenili. Načítajte ich znova a skontrolujte.",
   "backgroundAgent.modelsUnavailable": "Zoznam modelov sa nedá overiť. Nič sa neuložilo.",
@@ -122,5 +124,12 @@
   "onboarding.guide.speechStyle": "Hovorí priateľsky jazykom používateľa a vysvetľuje odborné pojmy. Nehromadí otázky, pýta sa vždy len na potrebné.",
   "onboarding.guide.role": "V rozhovore s používateľom vytvoriť a vyskúšať prvý AI tím a na želanie nastaviť ďalšie funkcie.",
   "models.checking": "Overuje sa…",
-  "models.listFailed": "Zoznam modelov pre {name} sa nepodarilo získať."
+  "models.listFailed": "Zoznam modelov pre {name} sa nepodarilo získať.",
+  "question.answered": "Toto je odpoveď na vašu otázku s výberom „{question}“.\n\n{answer}",
+  "secret.completion.own": "K tajnému zadaniu „{label}“ ({id}), o ktoré ste požiadali: {result}",
+  "secret.completion.room": "K tajnému zadaniu „{label}“ ({id}) vyžiadanému v miestnosti {roomId}: {result}",
+  "secret.completion.savedFile": "Bolo zaregistrované. Uložené v: {path}\nProgram, ktorý hodnotu potrebuje, nech prečíta tento súbor a odovzdá ho na štandardný vstup alebo do overovacieho API. {care}",
+  "secret.completion.direct": "Bolo zaregistrované. Odovzdajte hodnotu programu priamo cez schválené rozhranie na získanie tajných údajov. {care}",
+  "secret.completion.care": "Ak server a sedadlo bežia pod rôznymi používateľmi, odovzdajte ju programu priamo schválenou správcovskou cestou. Hodnotu nezobrazujte ani nezapisujte do konverzácie, výstupu nástrojov, protokolov ani Gitu.",
+  "secret.completion.cancelled": "Zadanie bolo zrušené."
 }

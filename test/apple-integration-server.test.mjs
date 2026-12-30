@@ -31,7 +31,17 @@ async function fixture(t) {
       } finally { clearTimeout(timeout) }
     }
     assert.deepEqual(await next(), { event: 'ready', text: '{}' })
-    return { abort, next, message: async () => JSON.parse((await next()).text) }
+    const message = async () => JSON.parse((await next()).text)
+    // Changes within one 50ms window share a frame and one step can emit several, so wait for the wanted topic.
+    const until = async topic => {
+      for (;;) {
+        const change = await message()
+        if (!change.topics.includes(topic)) continue
+        assert.equal(change.all, false)
+        return change
+      }
+    }
+    return { abort, next, message, until }
   }
   return { ...server, get, connect }
 }
@@ -77,17 +87,17 @@ test('Apple結合入口のqueue/カード/予定/ownerは実GETと対応する�
     assert.equal((await f.get('/api/rooms/planning/queue')).items.length, active === '1' ? 1 : 0)
   }
   const request = await f.get('/test/request?bot=bot-one&room=planning')
-  let change = await sse.message(); assert.deepEqual(change.topics, ['requests']); assert.deepEqual(change.roomIds, ['planning'])
+  let change = await sse.until('requests'); assert.ok(change.roomIds.includes('planning'))
   assert.ok((await f.get('/api/rooms/planning/messages')).items.some(x => x.id === request.id && x.secret_request.status === 'pending'))
-  await f.get('/test/request-cancel'); await sse.message()
+  await f.get('/test/request-cancel'); await sse.until('requests')
   assert.ok((await f.get('/api/rooms/planning/messages')).items.some(x => x.id === request.id && x.secret_request.status === 'cancelled'))
   const question = await f.get('/test/question')
-  change = await sse.message(); assert.deepEqual(change.topics, ['questions']); assert.deepEqual(change.botIds, ['bot-three'])
-  await f.get('/test/answer'); await sse.message()
+  change = await sse.until('questions'); assert.ok(change.botIds.includes('bot-three'))
+  await f.get('/test/answer'); await sse.until('questions')
   assert.ok((await f.get('/api/bots/bot-three/messages')).items.some(x => x.id === question.id && x.owner_question.status === 'answered'))
   for (const kind of ['bot', 'room']) {
-    const item = await f.get(`/test/${kind}-schedule`), notice = await sse.message()
-    assert.equal(notice.all, false); assert.deepEqual(notice.topics, ['schedules'])
+    const item = await f.get(`/test/${kind}-schedule`)
+    await sse.until('schedules')
     const path = kind === 'bot' ? '/api/bots/bot-one/schedules' : '/api/rooms/planning/schedules'
     assert.equal(item.enabled, true)
     assert.equal(item.nextRunAt, '2099-01-01T00:00:00.000Z')
@@ -98,8 +108,7 @@ test('Apple結合入口のqueue/カード/予定/ownerは実GETと対応する�
     else assert.ok(listed.some(x => x.id === item.id && x.enabled && x.nextRunAt === item.nextRunAt))
     assert.equal((await fetch(f.url + `${path}/${item.id}/run`, { method: 'POST' })).status, 405)
   }
-  await f.get('/test/owner?text=人工利用者'); change = await sse.message()
-  assert.deepEqual(change.topics, ['owner']); assert.equal(change.all, false)
+  await f.get('/test/owner?text=人工利用者'); await sse.until('owner')
   assert.equal((await f.get('/api/owner')).owner.name, '人工利用者')
   assert.ok((await f.get('/test/proof')).cli.every(x => ['pty_list', 'pty_read'].includes(x.name)))
   sse.abort.abort()

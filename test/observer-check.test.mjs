@@ -3,7 +3,8 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { observerCheckRequests, checkObserverProjects, validateObserverCheckResult, runObserverCommand } from '../src/observer-check.mjs'
+import { observerCheckRequests, checkObserverProjects, validateObserverCheckResult } from '../src/observer-check.mjs'
+import { runObserverCommand } from '../src/throughline-runner.mjs'
 import { SelfTurns, readObserverTurns } from '../src/self-turns.mjs'
 
 const schema = 'throughline.observer_check_result.v1'
@@ -299,9 +300,8 @@ test('public adapters pass JSON+EOF, same signal, default 16MiB and base environ
   const signal = new AbortController().signal
   const request = observerCheckRequests([{ id: 'b', projectPath: '/p', after: null }])[0]
   const result = changed(request), calls = []
-  const run = async (command, args, options) => { calls.push({ command, args, options }); return { stdout: JSON.stringify(result), stderr: '' } }
+  const run = async (args, options) => { calls.push({ args, options }); return { stdout: JSON.stringify(result), stderr: '' } }
   await checkObserverProjects(request, { run, seatCommands: true, root: '/root-fixture', signal })
-  assert.equal(calls[0].command, 'throughline')
   assert.deepEqual(calls[0].args, ['observer-check', '--json'])
   assert.equal(calls[0].options.input, JSON.stringify(request))
   assert.equal(calls[0].options.signal, signal)
@@ -314,7 +314,7 @@ test('public adapters pass JSON+EOF, same signal, default 16MiB and base environ
   const abort = new AbortController(); abort.abort()
   await assert.rejects(checkObserverProjects(request, { run: () => assert.fail('already aborted'), signal: abort.signal }))
   const readCalls = []
-  await readObserverTurns({ project: '/p' }, { seatCommands: true, signal, run: async (_c, _a, options) => {
+  await readObserverTurns({ project: '/p' }, { seatCommands: true, signal, run: async (_a, options) => {
     readCalls.push(options); return { stdout: JSON.stringify({ schema: 'throughline.observer_read.v2' }) }
   } })
   assert.equal(readCalls[0].signal, signal)
@@ -332,4 +332,15 @@ test('local CLI input reaches EOF and early cancellation rejects after collectio
   pending.catch(() => {})
   controller.abort()
   await assert.rejects(pending, { name: 'AbortError' })
+})
+
+test('a failed Throughline read throws one closed code, from a runner result in either mode (BugHub 9d0288c9 r5)', async () => {
+  const reason = async (run, seatCommands) => readObserverTurns({ project: '/fixture/0' }, { run, seatCommands }).then(() => 'resolved', error => error.code)
+  const seat = result => async (_args, options) => { assert.equal(options.acceptNonzero, true); return { stdout: 'ignored', stderr: '', ...result } }
+  const closed = '{"status":"error","code":"E_OBSERVER_READ_DB_IO","message":"private"}\n'
+  assert.equal(await reason(seat({ code: 1, signal: null, stderr: closed }), true), 'E_OBSERVER_READ_DB_IO')
+  assert.equal(await reason(seat({ code: 1, stderr: 'BELLTEAM_SEAT_COMMAND_FAILED\n' }), true), 'BELLTEAM_SEAT_COMMAND_FAILED')
+  assert.equal(await reason(seat({ code: null, signal: 'SIGKILL' }), true), 'SEAT_PROCESS_SIGNAL_SIGKILL')
+  assert.equal(await reason(seat({ code: 1, stderr: '/private/path failed' }), true), 'SEAT_PROCESS_FAILED')
+  assert.equal(await reason(seat({ code: 1, signal: null, stderr: closed }), false), 'E_OBSERVER_READ_DB_IO')
 })

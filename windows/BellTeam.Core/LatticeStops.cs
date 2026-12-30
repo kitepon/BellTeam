@@ -51,7 +51,7 @@ public static partial class LatticeStops
     {
         if (At(value) is not { } at) return "";
         var local = TimeZoneInfo.ConvertTime(at, Jst); var today = TimeZoneInfo.ConvertTime(now, Jst).Date;
-        var time = local.ToString(CoreStrings.Pattern_TimePadded);
+        var time = local.ToString(CoreStrings.Pattern_TimePadded, CultureInfo.CurrentUICulture);
         return local.Date == today ? CoreStrings.LatticeStops_StopTime_1(time) : local.Date == today.AddDays(-1) ? CoreStrings.LatticeStops_StopTime_2(time) : LatticeChart.FormatJst(at);
     }
 

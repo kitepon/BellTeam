@@ -270,8 +270,7 @@
   <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>உள்ளீட்டை அனுப்பு</value></data>
   <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>அதிகாரப்பூர்வ தளத்தின் URL கிடைக்கவில்லை. நிலையைப் புதுப்பிக்கவும்.</value></data>
   <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>செயல் எதற்கானது எனக் கண்டறிய முடியவில்லை. நிலையைப் புதுப்பிக்கவும்.</value></data>
-  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>அங்கீகாரக் குறியீடு</value></data>
-  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>அனுப்புகிறது…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>சரிபார்க்கிறது…</value></data>
   <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>குறியீட்டை அனுப்பு</value></data>
   <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>அதிகாரப்பூர்வ தளத்தைத் திற</value></data>
   <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>அதிகாரப்பூர்வ தளத்தைத் திறக்க முடியவில்லை. {0}</value></data>
@@ -356,6 +355,8 @@
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>முடிவு</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>முடிவைத் திற</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>விவரங்களும் குறிப்புகளும் நீக்கப்பட்டன</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>விவரங்களும் குறிப்புகளும் காப்பகத்துக்கு நகர்த்தப்பட்டன</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>மரம்</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>வரலாறு {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>கருவி</value></data>
@@ -542,16 +543,13 @@
   <data name="MessageCard_replyButton_1" xml:space="preserve"><value>பதில்</value></data>
   <data name="MessageCard_replyButton_2" xml:space="preserve"><value>இச்செய்திக்குப் பதிலளி</value></data>
   <data name="OnboardingView_Accept_1" xml:space="preserve"><value>அங்கீகார நிலையைப் படிக்க முடியவில்லை.</value></data>
-  <data name="OnboardingView_Description_1" xml:space="preserve"><value>அங்கீகாரம் முடிந்தது. உறுதிசெய்து வழிகாட்டியுடன் உரையாடலைத் தொடங்கவும்.</value></data>
   <data name="OnboardingView_Description_2" xml:space="preserve"><value>அங்கீகாரத்துக்குத் தேவையான படிகளைப் பார்க்கவும்.</value></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>அங்கீகாரம் தோல்வியடைந்தது. காட்டிய காரணத்தைப் பார்க்கவும்.</value></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>அதிகாரப்பூர்வ அங்கீகாரத்துக்காகக் காத்திருக்கிறது.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>BellTeam தொடக்கம்</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>முதலில் AI-ஐத் தேர்ந்தெடுத்து, அதிகாரப்பூர்வத் தளத்தில் அங்கீகரிக்கவும். பிறகு வழிகாட்டியுடன் பேசி அமைப்பைத் தொடரலாம்.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>முதலில் ஓர் AI-ஐத் தேர்ந்தெடுத்து அதிகாரப்பூர்வ தளத்தில் உள்நுழையுங்கள். பிற AI-களைப் பின்னர் எப்போது வேண்டுமானாலும் அமைப்புகளில் சேர்க்கலாம்.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>அதிகாரப்பூர்வ அங்கீகாரம்</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>அங்கீகாரத்தை உறுதிசெய்து தொடங்கு</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>அங்கீகார நிலையைப் புதுப்பி</value></data>
-  <data name="OnboardingView_Render_6" xml:space="preserve"><value>AI-ஐ மாற்று</value></data>
   <data name="OnboardingView_Render_7" xml:space="preserve"><value>இணைப்பிடத்தை மாற்று</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>அங்கீகாரத் திரை புதுப்பிக்கப்பட்டது. நிலையைச் சரிபார்த்துத் தொடரவும்.</value></data>
   <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>அதிகாரப்பூர்வ அங்கீகாரத்தை முடித்து மீண்டும் சரிபார்க்கவும்.</value></data>
@@ -848,8 +846,8 @@
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>உலாவியைத் திறக்க முடியவில்லை. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>உள்ளமைந்த ஆவணம் {0} கிடைக்கவில்லை.</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>product.json இல் {0} இல்லை.</value></data>
-  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>அமைப்பை AI வசம் ஒப்படை</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>GitHub URL மற்றும் கோரிக்கையை PCயை இயக்கக்கூடிய AIக்கு அனுப்பும்.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>AI மூலம் அமைக்கவும் (பரிந்துரை)</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>PC-ஐ இயக்கக்கூடிய AI-யிடம் (Claude Code, Codex, Cursor போன்றவை) இதைக் கொடுத்து இயக்கச் சொல்லுங்கள். காட்டப்படும் URL-ஐ முந்தைய திரையில் உள்ளிடுங்கள்.</value></data>
   <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>URL, கோரிக்கையை நகலெடு</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>GitHubஐ உலாவியில் திற</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>PCக்கான வழிமுறைகளையும் விநியோகக் கோப்புகளையும் திற</value></data>
@@ -857,9 +855,9 @@
   <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>தொடர்</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>உங்கள் PC அல்லது சேவையகத்தில் BellTeamஐ இயக்கி, இந்தச் செயலி மூலம் இணைந்துப் பயன்படுத்துங்கள்.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>முதல் பயன்பாடு</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker அமைப்பு முதல் செயலி இணைப்பு வரை</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>AI மூலம் அல்லது PC-யில் 3 படிகளில் அமைக்கலாம்</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>சேவையகம் தயாராக உள்ளது</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>இதே கணினியில் இருந்தால் http://localhost:18891, இதே நெட்வொர்க்கில் வேறு கணினியில் இருந்தால் அதன் BellTeam URL-ஐ உள்ளிடவும். வெளிப்புற இணைப்புகளுக்கு HTTPS பயன்படுத்தவும்.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>தொடங்கும்போது காட்டப்பட்ட URL-ஐ உள்ளிடுங்கள் (அதே PC எனில் http://localhost:18891, ஸ்மார்ட்போன் அல்லது வேறு PC எனில் http://192.168.x.x:18891 போன்றவை). வெளிப்புற இணைப்புகளுக்கு HTTPS பயன்படுத்துங்கள்.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam இணைப்பு URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam உடன் இணைய முடியவில்லை</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>சேவையகம் இயங்குவதையும் இந்தச் சாதனம் அதே பிணையத்தில் இருப்பதையும் சரிபார்த்து மீண்டும் முயலுங்கள்.</value></data>
@@ -1125,7 +1123,7 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>அட்டவணை «{0}» நீக்கப்படும். ஏற்கெனவே கிடைத்த முடிவுகள் அப்படியே இருக்கும். இந்த அட்டவணையை மீட்க முடியாது.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>பயன்பாட்டு விதிமுறைகள்</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>நிர்வாகம்: kitepon.dev　தொடர்பு: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>சந்தா இல்லாமல் தொடரவும் (இலவசம்: ஆரம்ப அமைப்பின்போது வழிகாட்டியுடன் உரையாடல், பார்வையிடல், ஏற்றுமதி)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>இலவசமாகச் சேவையக இணைப்பையும் தொடக்க அமைப்பையும் தொடங்கவும்</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>பயன்பாட்டு விதிமுறைகள்</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>தனியுரிமைக் கொள்கை</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>ஆதரவு</value></data>
@@ -1195,4 +1193,83 @@
   <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>இந்த MCP ஐ மாற்ற முடியாது.</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>இந்த MCP கிடைக்கவில்லை (ஏற்கெனவே நீக்கப்பட்டது).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>உள்ளீட்டை ஏற்க முடியவில்லை: {0}</value></data>
+  <data name="AuthGuide_LeadPasteCode" xml:space="preserve"><value>அதிகாரப்பூர்வ தளத்தில் உள்நுழைந்து, காட்டப்படும் அங்கீகாரக் குறியீட்டை ஒட்டுங்கள்.</value></data>
+  <data name="AuthGuide_LeadDeviceCode" xml:space="preserve"><value>கீழுள்ள சரிபார்ப்புக் குறியீட்டை நகலெடுத்து, அதிகாரப்பூர்வ தளத்தைத் திறந்து, குறியீட்டை உள்ளிட்டு உள்நுழையுங்கள்.</value></data>
+  <data name="AuthGuide_LeadOpenUrl" xml:space="preserve"><value>அதிகாரப்பூர்வ தளத்தைத் திறந்து உள்நுழைவை முடிக்கவும். முடிந்ததும் திரை தானாக மாறும்.</value></data>
+  <data name="AuthGuide_LeadSelect" xml:space="preserve"><value>அதிகாரப்பூர்வ உள்நுழைவு முறையைத் தேர்ந்தெடுக்கவும்.</value></data>
+  <data name="AuthGuide_Step1Open" xml:space="preserve"><value>1. அதிகாரப்பூர்வ தளத்தைத் திறந்து உள்நுழையவும்</value></data>
+  <data name="AuthGuide_Step1Caption" xml:space="preserve"><value>உள்நுழைந்ததும் அங்கீகாரக் குறியீடு காட்டப்பட்டால் அதை நகலெடுக்கவும்.</value></data>
+  <data name="AuthGuide_CopyUrl" xml:space="preserve"><value>URL-ஐ நகலெடு</value></data>
+  <data name="AuthGuide_Step1Code" xml:space="preserve"><value>1. சரிபார்ப்புக் குறியீட்டை நகலெடுக்கவும்</value></data>
+  <data name="AuthGuide_Step2Code" xml:space="preserve"><value>2. அதிகாரப்பூர்வ தளத்தைத் திறந்து குறியீட்டை உள்ளிடவும்</value></data>
+  <data name="AuthGuide_WaitingDevice" xml:space="preserve"><value>உள்நுழைவு முடியக் காத்திருக்கிறது…</value></data>
+  <data name="AuthGuide_Step2Paste" xml:space="preserve"><value>2. காட்டப்பட்ட அங்கீகாரக் குறியீட்டை ஒட்டவும்</value></data>
+  <data name="AuthGuide_CodePrompt" xml:space="preserve"><value>அங்கீகாரக் குறியீட்டை ஒட்டவும்</value></data>
+  <data name="AuthGuide_Paste" xml:space="preserve"><value>ஒட்டு</value></data>
+  <data name="AuthGuide_WaitingBrowser" xml:space="preserve"><value>உலாவியில் உள்நுழைவு முடியக் காத்திருக்கிறது… (முடிந்ததும் திரை தானாக மாறும்)</value></data>
+  <data name="AuthGuide_TerminalDisclosure" xml:space="preserve"><value>டெர்மினல் திரையையும் விசைச் செயல்களையும் காட்டு (சிக்கல் ஏற்பட்டால்)</value></data>
+  <data name="AuthGuide_TerminalStarting" xml:space="preserve"><value>CLI தொடங்குகிறது…</value></data>
+  <data name="Onboarding_PhaseTitle" xml:space="preserve"><value>{0} அதிகாரப்பூர்வ உள்நுழைவு</value></data>
+  <data name="Onboarding_SwitchAi" xml:space="preserve"><value>வேறு AI-க்கு மாறு</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>உள்நுழைவு முடிந்தது</value></data>
+  <data name="Onboarding_DoneBody" xml:space="preserve"><value>வழிகாட்டியுடன் உரையாடி உங்கள் முதல் AI குழுவை உருவாக்கலாம்.</value></data>
+  <data name="Onboarding_StartGuide" xml:space="preserve"><value>வழிகாட்டியுடன் உரையாடலைத் தொடங்கு</value></data>
+  <data name="Onboarding_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max அல்லது Anthropic API)</value></data>
+  <data name="Onboarding_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro அல்லது OpenAI API)</value></data>
+  <data name="Onboarding_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI கணக்கு அல்லது API)</value></data>
+  <data name="Onboarding_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor கணக்கு)</value></data>
+  <data name="Onboarding_CueAntigravity" xml:space="preserve"><value>Google Antigravity (AI-க்கெனத் தனி Google கணக்கு பரிந்துரைக்கப்படுகிறது)</value></data>
+  <data name="Onboarding_AntigravityTitle" xml:space="preserve"><value>Antigravity-க்கான Google கணக்கைச் சரிபார்க்கவும்</value></data>
+  <data name="Onboarding_AntigravityBody" xml:space="preserve"><value>வழக்கமாகப் பயன்படுத்தும் Google கணக்கிலிருந்து தனியாக, Antigravity-க்கென ஒரு Google கணக்கில் உள்நுழையப் பரிந்துரைக்கிறோம். இப்படியே தொடரவா?</value></data>
+  <data name="Onboarding_PreparingInstall" xml:space="preserve"><value>அதிகாரப்பூர்வ கருவி தயாராகிறது… (முதல் முறை சுமார் 20–30 வினாடிகள் ஆகும்)</value></data>
+  <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>அதிகாரப்பூர்வ உள்நுழைவுத் திரை தயாராகிறது…</value></data>
+  <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>BellTeam சேவையகம் Mac, Windows PC அல்லது Linux-இல் இயங்கும் (ஸ்மார்ட்போனில் மட்டும் இயங்காது). ஏற்கெனவே இயங்கினால் முந்தைய திரையில் URL-ஐ உள்ளிடுங்கள்.</value></data>
+  <data name="FirstScreen_FreeScope" xml:space="preserve"><value>சேவையக நிறுவல் வழிகாட்டி, வழிகாட்டியுடன் தொடக்க அமைப்பு, பார்வையிடல், ஏற்றுமதி ஆகியவை இலவசம்</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>நீக்கு (இயல்பு)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>சேமிப்புக் காலம்</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>உரையாடல் வரலாறு</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>பணிக் கோப்புறைகள்</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI இயக்கப் பதிவுகள்</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>பதிவிறக்கிய நூலகங்களும் உருவாக்கிய கோப்புகளும்</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>முடிந்த பணிகள்</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} நாட்கள்</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>காலவரம்பில்லை</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>காலவரம்பை கடந்த தரவு நீக்கப்படும். மீட்டெடுக்க முடியாது.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>குறிப்பிட்ட காலத்தைவிடப் பழைய தரவைச் சேமிப்பிடத்துக்கு நகலெடுத்து, சரிபார்த்த பின் இந்தச் சேவையகத்திலிருந்து நீக்குவோம். பதிவிறக்கிய நிரலகங்களையும் உருவாக்கப்பட்ட கோப்புகளையும் நகலெடுக்காமல் நீக்குவோம். சேமிப்பிடத்தை அணுகக்கூடியவர்கள் அதன் உள்ளடக்கத்தைப் படிக்கலாம். அங்குள்ள நகல் மட்டுமே எஞ்சக்கூடும். அங்கீகாரத் தணிக்கைப் பதிவுகளையும் (அழைத்தவர், உருப்படிப் பெயர், கோப்புறை, API பாதை ஆகியவை மட்டும், ரகசிய மதிப்புகள் இல்லை) சேமிப்பிடத்துக்கு நகலெடுப்போம்.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>பழைய உரையாடல் வரலாறு இனி திரையில் தெரியாது.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>பயன்பாட்டில் இல்லாத பணிக் கோப்புறைகள் சேமிப்பிடத்திற்கு நகர்த்தப்படும். தேவைப்படும்போது Bot அவற்றை மீட்டெடுக்கும்.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>காலம் கடந்த முடிந்த பணிகளின் விவரங்களும் குறிப்புகளும் அகற்றப்படும். தலைப்பும் தேதியும் இருக்கும். பணிவரைபடத்தின் Git வரலாற்றில் உள்ள நகல்களும் இருக்கும்.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>எதுவும் நீக்கப்படவில்லை. காரணம்: {0}. எனினும் அங்கீகாரத் தணிக்கைப் பதிவுகள் 90 நாட்களில் நீக்கப்படும்.</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>சேமி</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>NAS அமைப்புகள்</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>சேவையகம்</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>பகிர்வின் பெயர்</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>கோப்புறை</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>பயனர்பெயர்</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>கடவுச்சொல்</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>இணைத்துச் சரிபார்</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>பயன்படுத்தலாம்</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Google Drive அமைப்புகள்</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>உள்நுழை</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>உள்நுழைவுத் திரையில் இந்தக் குறியீட்டை உள்ளிடவும்: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>உள்நுழைவுத் திரையைத் திற</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>கடைசி இயக்கம்: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>நீக்கியவை {0}・நகர்த்தியவை {1}・தோல்விகள் {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>இந்தச் சேவையகத்தில் பழைய தரவுக்கான அமைப்புகள் கிடைக்கவில்லை.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>ஏற்றுகிறது…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>அமைப்புகளை ஏற்ற முடியவில்லை: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>சேமிப்பிடம் அமைக்கப்படவில்லை</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>சேமிப்பிடத்துடன் இணைக்க முடியவில்லை</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>சேமிப்பிடத்தில் உள்நுழைய முடியவில்லை</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>பகிரப்பட்ட கோப்புறை கிடைக்கவில்லை</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>இது முதலில் அமைத்த சேமிப்பிடம் அல்ல</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>உள்நுழைவு முடியக் காத்திருக்கிறது</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>உள்நுழைவு மறுக்கப்பட்டது</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>உள்நுழைவுக்கான நேரம் முடிந்தது</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>சேமிப்பிடத்தில் இடமில்லை</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>சேமிப்பிடத்தில் எழுத முடியவில்லை</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>சரிபார்ப்பில் நகல் பொருந்தவில்லை</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>சேமிப்புக் கால அமைப்புகளைப் படிக்க முடியவில்லை</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>சேமிப்பிடத்தில் பிழை ஏற்பட்டது</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>முறையைத் தேர்ந்தெடுத்துச் சேமிக்கும் வரை எதுவும் நீக்கப்படாது.</value></data>
 </root>

@@ -1,3 +1,4 @@
+import { createProductUpkeep } from './products.mjs'
 import { createHash, randomBytes } from 'node:crypto'
 import fs from 'node:fs'
 import nodePath from 'node:path'
@@ -101,7 +102,7 @@ function classify(error, target) {
 // Trony ruling (2026-11-09 16:1x JST): ONE launch path. Execution passes the returned `terminal` + `cwd` to Aiterm's own
 // agent_launch; send/wait/transcript go through Aiterm like a local seat. terminals opens a remote process only for
 // reachability (open -> close) and C8 upkeep (version/update/install, login for codex/grok), never for a seat.
-export function createTerminalConnection({ registry, secrets, native, keyReader = null, memberTerminal = null, botsRoot = '/srv/bellteam/bots', sharedRoot = '/srv/bellteam/shared', report = null, now = () => new Date(), probeDelays = { first: 30_000, max: 300_000 } } = {}) {
+export function createTerminalConnection({ registry, secrets, native, keyReader = null, memberTerminal = null, botsRoot = '/srv/bellteam/bots', sharedRoot = '/srv/bellteam/shared', report = null, now = () => new Date(), probeDelays = { first: 30_000, max: 300_000 }, productsFile = null } = {}) {
   if (!registry?.target || typeof secrets?.withResolved !== 'function' || typeof native?.connect !== 'function') throw new TypeError('Invalid terminal connection configuration')
   const wanted = new Map() // terminalId -> probe state
   const codexHomeFallbacks = new Map() // terminalId -> reason of the codex-home fallback last reported
@@ -299,22 +300,31 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     return built.fields.remote
   }
 
+  // A reload is `ssh-add -D` then `ssh-add`: callers that find the agent empty at the same time share one, so none wipes a sibling's key.
+  const reloads = new Map()
+  const reloadKey = (record, binding, current) => {
+    let run = reloads.get(record.terminalId)
+    if (!run) { run = loadKey(record, binding, current).finally(() => reloads.delete(record.terminalId)); reloads.set(record.terminalId, run) }
+    return run
+  }
+
   // a532b4 stage 3 (Tronie ruling B, 2026-11-23): execution carries `remote` on every later call of a switched seat through one route table, filled
   // at launch and rebuilt from here after a body restart. By terminal id, any time: no launch, no C8, no member. The agent dies with the
   // container, so an empty agent gets the key again first (the same Mika callback as a launch). The Aiterm version gate is not repeated: an
   // existing seat passed it at launch. `revision` changes when the registry or the host trust does (the known_hosts file name carries it).
-  // `auth` (harness sign-in): no launch switch (there is no other route), the missing trust copy is made now, and the binding ref comes back.
-  async function remoteForNow(terminalId, { auth = false } = {}) {
+  // `direct` (terminals' own one-shot pinned-ssh operations and harness sign-in; there is no other route): no launch switch, the missing trust copy
+  // is made now, and the binding ref comes back.
+  async function remoteForNow(terminalId, { direct = false } = {}) {
     const generation = generations.get(terminalId) ?? 0
     const current = () => !disposed && (generations.get(terminalId) ?? 0) === generation
     let record = await registry.target(terminalId).catch(() => null)
     if (!current()) return { reason: 'TERMINAL_UNAVAILABLE' }
     if (!record) return { reason: 'TERMINAL_NOT_FOUND' }
-    if (!auth && record.launchInput !== 'remote') return { reason: 'NOT_SWITCHED' }
+    if (!direct && record.launchInput !== 'remote') return { reason: 'NOT_SWITCHED' }
     let binding
     try { binding = await resolveBinding(record, null) } catch (error) { return { reason: typeof error?.code === 'string' && CODE.test(error.code) ? error.code : 'TERMINAL_UNAVAILABLE' } }
     if (!current()) return { reason: 'TERMINAL_UNAVAILABLE' }
-    if (auth) {
+    if (direct) {
       try { await copyTrustOnce(record, binding.ref, {}) } catch (error) {
         // Aiterm trusts a newer revision than the registry holds: bind it, so the next call copies it.
         if (error?.code === 'TRUST_REVISION_CHANGED') await rebindTrust(record, binding.ref)
@@ -325,10 +335,10 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     }
     let built = await assembleRemote(record, binding)
     if (built.reason === 'AGENT_EMPTY') {
-      try { await loadKey(record, binding, current) } catch { return { reason: 'AGENT_EMPTY' } }
+      try { await reloadKey(record, binding, current) } catch { return { reason: 'AGENT_EMPTY' } }
       built = await assembleRemote(record, binding)
     }
-    return built.fields ? { ...built.fields, revision: built.revision, ...(auth ? { ref: binding.ref } : {}) } : { reason: built.reason }
+    return built.fields ? { ...built.fields, revision: built.revision, ...(direct ? { ref: binding.ref } : {}) } : { reason: built.reason }
   }
 
   // One transient remote process; closed before returning. Classified like a launch would be.
@@ -406,6 +416,8 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     return record
   }
 
+  const products = createProductUpkeep({ native, registry, remoteFor: terminalId => remoteForNow(terminalId, { direct: true }), file: productsFile, now, stopped: () => disposed })
+
   function track(run) {
     const operation = Promise.resolve().then(run)
     operations.add(operation)
@@ -419,19 +431,39 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   // caller's; the value is the stdin of one pinned ssh (README "Run on the Bot's own terminal"). Errors carry fixed codes only.
   const RUN_MAX_MS = 10 * 60 * 1000
   const runError = code => Object.assign(new Error(code), { code, effect: 'not_started' })
-  const runOnTerminalStdin = request => track(async () => {
-    const { botId, terminalId, cwd, command, args = [], stdin, timeoutMs = RUN_MAX_MS } = request ?? {}
-    if (typeof command !== 'string' || !command || command.includes('\0') || !Array.isArray(args) || args.length > 256 || !args.every(value => typeof value === 'string' && !value.includes('\0'))
-      || typeof cwd !== 'string' || cwd.includes('\0') || typeof stdin !== 'string' || !Number.isSafeInteger(timeoutMs) || timeoutMs < 1) throw runError('COMMAND_INVALID')
+  // The one guard of both run ports: the terminal and folder must be members' record of that Bot, then the pinned remote. `refuse` sees the record first.
+  const onBotTerminal = async ({ botId, terminalId, cwd }, run, refuse) => {
     const own = typeof botId === 'string' && typeof memberTerminal === 'function' ? await Promise.resolve(memberTerminal(botId)).catch(() => null) : null
     if (!own?.terminalId || own.terminalId !== terminalId || own.projectRoot !== cwd) throw runError('TERMINAL_NOT_REGISTERED')
     if (disposed || typeof native.runRemote !== 'function') throw runError('TERMINAL_UNAVAILABLE')
     const record = await registry.target(terminalId).catch(() => null)
     if (!record) throw runError('TERMINAL_NOT_REGISTERED')
-    if (record.os === 'windows') throw runError('TERMINAL_OS_UNSUPPORTED')
-    const built = await remoteForNow(terminalId)
+    refuse?.(record)
+    const built = await remoteForNow(terminalId, { direct: true })
     if (!built.remote) throw runError('TERMINAL_UNAVAILABLE')
-    return native.runRemote({ remote: built.remote, cwd, command, args, input: stdin, timeoutMs: Math.min(timeoutMs, RUN_MAX_MS) })
+    return run(built.remote, record)
+  }
+  const runOnTerminalStdin = request => track(async () => {
+    const { botId, terminalId, cwd, command, args = [], stdin, timeoutMs = RUN_MAX_MS } = request ?? {}
+    if (typeof command !== 'string' || !command || command.includes('\0') || !Array.isArray(args) || args.length > 256 || !args.every(value => typeof value === 'string' && !value.includes('\0'))
+      || typeof cwd !== 'string' || cwd.includes('\0') || typeof stdin !== 'string' || !Number.isSafeInteger(timeoutMs) || timeoutMs < 1) throw runError('COMMAND_INVALID')
+    return onBotTerminal({ botId, terminalId, cwd },
+      remote => native.runRemote({ remote, cwd, command, args, input: stdin, timeoutMs: Math.min(timeoutMs, RUN_MAX_MS) }),
+      record => { if (record.os === 'windows') throw runError('TERMINAL_OS_UNSUPPORTED') })
+  })
+  // w1: workspace's file operations (README "runNodeOnTerminal"). The program travels on stdin of `node -`, so no shell reads it on any OS.
+  const NODE_PROGRAM_MAX = 16 * 1024 * 1024, NODE_ANSWER_MAX = 24 * 1024 * 1024
+  const within = (value, max) => Number.isSafeInteger(value) && value >= 1 && value <= max
+  const runNodeOnTerminal = request => track(async () => {
+    const { botId, terminalId, cwd, program, timeoutMs = 20_000, maxBuffer = 1024 * 1024 } = request ?? {}
+    if (typeof cwd !== 'string' || cwd.includes('\0') || typeof program !== 'string' || !program || Buffer.byteLength(program) > NODE_PROGRAM_MAX
+      || !within(timeoutMs, RUN_MAX_MS) || !within(maxBuffer, NODE_ANSWER_MAX)) throw runError('COMMAND_INVALID')
+    // One function closed on the last line: a program cut by a lost connection is a syntax error and runs nothing.
+    const input = `(function () { process.chdir(${JSON.stringify(cwd)});\n${program}\n})()\n`
+    return onBotTerminal({ botId, terminalId, cwd }, (remote, record) =>
+      native.runRemote({ remote, os: record.os, cwd: '/', command: 'node', args: ['-'], input, timeoutMs, maxBuffer, connectTimeout: 10 })
+        // ssh had started: the program may have run, or still be running. The port never repeats it.
+        .catch(error => { throw Object.assign(error, { effect: 'unknown' }) }))
   })
   // Owner-approved harness auth on a registered terminal (2026-12-07): the pinned remote, the OS and the receiver's Aiterm version for usage's
   // agent_auth(remote=...), by terminal id only. remoteForNow's conditions (without the launch switch) plus one aiterm-remote probe
@@ -440,7 +472,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   async function authTargetNow(terminalId) {
     const generation = generations.get(terminalId) ?? 0
     const current = () => !disposed && (generations.get(terminalId) ?? 0) === generation
-    const built = await remoteForNow(terminalId, { auth: true })
+    const built = await remoteForNow(terminalId, { direct: true })
     if (!built.remote) return { reason: built.reason }
     const record = await registry.target(terminalId).catch(() => null)
     if (!record || !current()) return { reason: 'TERMINAL_UNAVAILABLE' }
@@ -511,7 +543,8 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
       if (!current()) throw failure('TERMINAL_UNAVAILABLE')
       let codexHome, codexHomeFallback
       if ((harness === 'codex-cli' || harness === 'codex-machine') && typeof native.runRemote === 'function') {
-        const remote = inputFields.remote ?? (await remoteForNow(terminalId)).remote
+        const built = inputFields.remote ? inputFields : await remoteForNow(terminalId, { direct: true })
+        const remote = built.remote
         if (!current()) throw failure('TERMINAL_UNAVAILABLE')
         if (remote) {
           const root = workspaceRootOf(record)
@@ -526,11 +559,16 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
             else codexHomeFallback = answer.exitCode === 127 ? 'DOCS_NODE_UNAVAILABLE' : /^DOCS_[A-Z_]+$/.test(parsed?.error ?? '') ? parsed.error : 'DOCS_IO_FAILED'
           } catch { codexHomeFallback = 'TERMINAL_UNAVAILABLE' }
           if (!current()) throw failure('TERMINAL_UNAVAILABLE')
-          // One diagnostic per fallback episode (until it clears or the reason changes), not one per launch.
-          if (!codexHomeFallback) codexHomeFallbacks.delete(terminalId)
-          else if (codexHomeFallbacks.get(terminalId) !== codexHomeFallback) { codexHomeFallbacks.set(terminalId, codexHomeFallback); report?.({ code: 'TERMINAL_CODEX_HOME_FALLBACK', terminalId, cause_code: codexHomeFallback }) }
-        }
+        } else if (built.reason !== 'UNSUPPORTED') codexHomeFallback = built.reason
+        // One diagnostic per fallback episode (until it clears or the reason changes), not one per launch.
+        if (!codexHomeFallback) codexHomeFallbacks.delete(terminalId)
+        else if (codexHomeFallbacks.get(terminalId) !== codexHomeFallback) { codexHomeFallbacks.set(terminalId, codexHomeFallback); report?.({ code: 'TERMINAL_CODEX_HOME_FALLBACK', terminalId, cause_code: codexHomeFallback }) }
       }
+      // Beside C8, after it: both may reload the per-terminal agent. Never awaited.
+      products.start(record)
+      const container = harness === 'claude-code' ? null : await native.containerAitermVersion?.().catch(() => null)
+      if (!current()) throw failure('TERMINAL_UNAVAILABLE')
+      const mcpServers = products.mcpServers(record, harness, { container, terminal: aitermVersion })
       return {
         terminal: { ref: binding.ref, target: { host: record.host, user: record.user, port: record.port }, trustRevision: record.hostTrust.revision,
           ...(binding.credential ? { credential: binding.credential } : { credentialRevision: binding.credentialRevision }),
@@ -541,6 +579,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
         ...(codexHome ? { codexHome } : {}),
         ...(codexHomeFallback ? { codexHomeFallback } : {}),
         ...(aitermVersion ? { aitermVersion } : {}),
+        ...(mcpServers ? { mcpServers } : {}),
         ...inputFields
       }
     } catch (error) { if (error.code !== 'TARGET_MISMATCH' && error.code !== 'AGENT_AUTH_REQUIRED' && current()) want(terminalId); throw error }
@@ -608,6 +647,22 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   // Terminal workspace root (Owner ruling 2026-12-09 19:14 JST): with the existing path_status/make_dir only (no Aiterm op), refuse a root that is or lies
   // inside a Git work tree (a `.git` at or above it), then make <root>/bots/<botId>/{docs,work,environment,assets,assets/character-sheet} and <root>/shared.
   // Idempotent, so launch and startup repeat it. Availability is a reason, never a throw.
+  // F61: the workspaceRevision of the last ready receipt per terminal and Bot; only the writers read it (terminals/README.md "One-command folder pass").
+  const remembered = new Map()
+  const folderKey = (terminalId, botId) => `${terminalId}\n${botId}`
+  // The whole folder pass as one command on the pinned ssh: 'ready', 'git', or null = no verdict (no direct remote, any failure or a moved pin).
+  // No cwd under the workspace root: it may be gone.
+  async function layoutPass(record, botDir, pin, current) {
+    if (typeof native.runRemote !== 'function') return null
+    try {
+      const built = await remoteForNow(record.terminalId, { direct: true })
+      if (!built.remote || !current() || !await docsPinned(record.terminalId, { pin })) return null
+      const answer = await native.runRemote({ remote: built.remote, os: record.os, cwd: '/', ...remoteCommand('layout', botDir), input: '', timeoutMs: 20_000, maxBuffer: 65536 })
+      const ok = answer.exitCode === 0 ? JSON.parse(String(answer.stdout).trim().split('\n').at(-1)).ok : null
+      const verdict = ok?.git === true ? 'git' : Number.isInteger(ok?.dirs) ? 'ready' : null
+      return current() && await docsPinned(record.terminalId, { pin }) ? verdict : null
+    } catch { return null }
+  }
   const workspace = request => {
     const { terminalId, botId, workspaceRevision } = request ?? {}
     if (botId !== undefined && !(typeof botId === 'string' && BOT_ID.test(botId))) throw Object.assign(new Error('botId must be a member ID (letters, digits, - and _)'), { code: 'INVALID_BOT_ID', status: 400 })
@@ -618,25 +673,39 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
       observation.workspaceRevision = workspacePin(record, generation)
       return workspaceRevision !== undefined && workspaceRevision !== observation.workspaceRevision ? 'TERMINAL_TARGET_CHANGED' : null
     }
-    return track(() => onFolder(terminalId, observation, null, {}, null, async (session, record, current) => {
+    return track(async () => {
+      const answer = await onFolder(terminalId, observation, null, {}, null, async (session, record, current) => {
       const os = record.os
       const root = observation.workspaceRoot
       // A registry change in flight (or a sleeping host that answers late) never yields a ready receipt for the old workspace.
       const run = stepper(session, current)
-      if (await insideGit(run, os, root)) return 'FOLDER_INSIDE_GIT_REPO'
-      if (botId === undefined) return null
+      if (botId === undefined) return await insideGit(run, os, root) ? 'FOLDER_INSIDE_GIT_REPO' : null
       const bot = childPath(os, childPath(os, root, 'bots'), botId)
       const at = (...names) => names.reduce((dir, name) => childPath(os, dir, name), bot)
       const layout = { docs: at('docs'), work: at('work'), environment: at('environment'), assets: at('assets'), characterSheet: at('assets', 'character-sheet') }
-      observation.botDir = { path: bot, ...layout, shared: childPath(os, root, 'shared'), ready: false }
+      const botDir = { path: bot, ...layout, shared: childPath(os, root, 'shared'), ready: false }
+      const usable = made => made?.exists && made.directory && made.writable
+      const verdict = await layoutPass(record, bot, observation.workspaceRevision, current)
+      if (verdict === 'git') return 'FOLDER_INSIDE_GIT_REPO'
+      if (verdict === 'ready') { observation.botDir = { ...botDir, ready: true }; return null }
+      // No verdict: the serial pass in this same session, which names the FOLDER_* reason.
+      if (await insideGit(run, os, root)) return 'FOLDER_INSIDE_GIT_REPO'
+      observation.botDir = botDir
       // Parents first: make_dir is not assumed to create them.
       for (const dir of [root, childPath(os, root, 'bots'), observation.botDir.shared, bot, layout.docs, layout.work, layout.environment, layout.assets, layout.characterSheet]) {
         const made = await run('make_dir', { path: dir })
-        if (!(made?.exists && made.directory && made.writable)) return !made?.exists ? 'FOLDER_MISSING' : !made.directory ? 'FOLDER_NOT_DIRECTORY' : 'FOLDER_NOT_WRITABLE'
+        if (!usable(made)) return !made?.exists ? 'FOLDER_MISSING' : !made.directory ? 'FOLDER_NOT_DIRECTORY' : 'FOLDER_NOT_WRITABLE'
       }
       observation.botDir.ready = true
       return null
-    }, guard))
+      }, guard)
+      if (botId !== undefined) {
+        const key = folderKey(terminalId, botId)
+        if (answer.reason !== null || !answer.botDir?.ready) remembered.delete(key)
+        else remembered.set(key, answer.workspaceRevision)
+      }
+      return answer
+    })
   }
 
   // docs/ transfer (h01): container <-> terminal and terminal A -> terminal B, by Bot id only. The terminal's docs folder is
@@ -662,7 +731,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   }
   const docsRun = async (place, mode, bundle) => {
     if (!place.record) return mode === 'export' ? { ok: await exportLocal(fs, nodePath, { createHash, randomBytes }, place.dir) } : { ok: await importLocal(fs, nodePath, { createHash, randomBytes }, place.dir, bundle) }
-    const built = await remoteForNow(place.record.terminalId)
+    const built = await remoteForNow(place.record.terminalId, { direct: true })
     if (!built.remote) return { reason: built.reason }
     if (!await docsPinned(place.record.terminalId, place)) return { reason: 'TERMINAL_TARGET_CHANGED' }
     const answer = await native.runRemote({ remote: built.remote, os: place.record.os, cwd: place.cwd, ...remoteCommand(mode, place.dir),
@@ -718,6 +787,22 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     }
   })
 
+  // Where a Bot-folder write goes: the remembered pin when it is still the current one (no folder pass), else a full `workspace`.
+  // `docsRun` re-verifies the pin right before the ssh either way.
+  const NO_REMOTE_IO = new Set(['KEY_NOT_IN_AGENT', 'UNSUPPORTED']) // refused before any ssh: says nothing about the folders
+  async function writePlace(terminalId, botId) {
+    let pin = remembered.get(folderKey(terminalId, botId)), record = pin ? await docsPinned(terminalId, { pin }) : null
+    if (!record) {
+      const ready = await workspace({ terminalId, botId })
+      if (ready.reason || !ready.botDir?.ready) return { failed: { reason: ready.reason ?? 'TERMINAL_UNAVAILABLE', ...(ready.action ? { action: ready.action } : {}) } }
+      pin = ready.workspaceRevision
+      record = await docsPinned(terminalId, { pin })
+      if (!record) { remembered.delete(folderKey(terminalId, botId)); return { failed: { reason: 'TERMINAL_TARGET_CHANGED' } } }
+    }
+    const root = workspaceRootOf(record)
+    return { record, pin, cwd: root, botPath: childPath(record.os, childPath(record.os, root, 'bots'), botId) }
+  }
+
   // terminals.project.writeInstructions: <workspaceRoot>/bots/<botId>/AGENTS.md on a registered terminal, through the same workspace layout and Git-repo
   // guard, pinned target and node transport as docsSync (Codex remote launches whose static instructions exceed the 64 KiB argv limit). Reasons, never throws.
   const writeInstructions = request => track(async () => {
@@ -728,15 +813,13 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     const data = Buffer.from(body)
     if (data.length > LIMITS.file) return { ...result, reason: 'DOCS_TOO_LARGE' }
     try {
-      const ready = await workspace({ terminalId, botId })
-      if (ready.reason || !ready.botDir?.ready) return { ...result, reason: ready.reason ?? 'TERMINAL_UNAVAILABLE', ...(ready.action ? { action: ready.action } : {}) }
-      const pinned = { cwd: ready.workspaceRoot, pin: ready.workspaceRevision }
-      const record = await docsPinned(terminalId, pinned)
-      if (!record) return { ...result, reason: 'TERMINAL_TARGET_CHANGED' }
-      const place = { ...pinned, dir: childPath(record.os, ready.botDir.path, 'AGENTS.md') }
-      const written = await docsRun({ ...place, record }, 'write', data)
+      const { botPath, failed, ...at } = await writePlace(terminalId, botId)
+      if (failed) return { ...result, ...failed }
+      const written = await docsRun({ ...at, dir: childPath(at.record.os, botPath, 'AGENTS.md') }, 'write', data)
+      if (written.reason && !NO_REMOTE_IO.has(written.reason)) remembered.delete(folderKey(terminalId, botId))
       return written.reason ? { ...result, reason: written.reason } : { ...result, ...written.ok }
     } catch (error) {
+      remembered.delete(folderKey(terminalId, botId))
       return { ...result, reason: thrownReason(error) }
     }
   })
@@ -751,15 +834,13 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     const data = Buffer.from(JSON.stringify(hooks))
     if (data.length > LIMITS.file) return { ...result, reason: 'DOCS_TOO_LARGE' }
     try {
-      const ready = await workspace({ terminalId, botId })
-      if (ready.reason || !ready.botDir?.ready) return { ...result, reason: ready.reason ?? 'TERMINAL_UNAVAILABLE', ...(ready.action ? { action: ready.action } : {}) }
-      const pinned = { cwd: ready.workspaceRoot, pin: ready.workspaceRevision }
-      const record = await docsPinned(terminalId, pinned)
-      if (!record) return { ...result, reason: 'TERMINAL_TARGET_CHANGED' }
-      const place = { ...pinned, dir: childPath(record.os, childPath(record.os, ready.botDir.path, '.claude'), 'settings.json') }
-      const written = await docsRun({ ...place, record }, 'hooks', data)
+      const { botPath, failed, ...at } = await writePlace(terminalId, botId)
+      if (failed) return { ...result, ...failed }
+      const written = await docsRun({ ...at, dir: childPath(at.record.os, childPath(at.record.os, botPath, '.claude'), 'settings.json') }, 'hooks', data)
+      if (written.reason && !NO_REMOTE_IO.has(written.reason)) remembered.delete(folderKey(terminalId, botId))
       return written.reason ? { ...result, reason: written.reason } : { ...result, ...written.ok }
     } catch (error) {
+      remembered.delete(folderKey(terminalId, botId))
       return { ...result, reason: thrownReason(error) }
     }
   })
@@ -774,14 +855,13 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     const data = Buffer.from(JSON.stringify({ harness, hooks }))
     if (data.length > LIMITS.file) return { ...result, reason: 'DOCS_TOO_LARGE' }
     try {
-      const ready = await workspace({ terminalId, botId })
-      if (ready.reason || !ready.botDir?.ready) return { ...result, reason: ready.reason ?? 'TERMINAL_UNAVAILABLE', ...(ready.action ? { action: ready.action } : {}) }
-      const pinned = { cwd: ready.workspaceRoot, pin: ready.workspaceRevision }
-      const record = await docsPinned(terminalId, pinned)
-      if (!record) return { ...result, reason: 'TERMINAL_TARGET_CHANGED' }
-      const written = await docsRun({ ...pinned, dir: ready.botDir.path, record }, 'harness-hooks', data)
+      const { botPath, failed, ...at } = await writePlace(terminalId, botId)
+      if (failed) return { ...result, ...failed }
+      const written = await docsRun({ ...at, dir: botPath }, 'harness-hooks', data)
+      if (written.reason && !NO_REMOTE_IO.has(written.reason)) remembered.delete(folderKey(terminalId, botId))
       return written.reason ? { ...result, reason: written.reason } : { ...result, ...written.ok }
     } catch (error) {
+      remembered.delete(folderKey(terminalId, botId))
       return { ...result, reason: thrownReason(error) }
     }
   })
@@ -876,6 +956,8 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   function onRegistryChange({ terminalId, removed }) {
     generations.set(terminalId, (generations.get(terminalId) ?? 0) + 1)
     lastChecks.delete(terminalId)
+    if (removed) products.drop(terminalId)
+    for (const key of [...remembered.keys()]) if (key.startsWith(`${terminalId}\n`)) remembered.delete(key)
     if (removed) { clearTimeout(wanted.get(terminalId)?.timer); wanted.delete(terminalId); return }
     emitAvailable(terminalId)
   }
@@ -894,6 +976,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     remoteFor,
     resolveAuthTarget,
     runOnTerminalStdin,
+    runNodeOnTerminal,
     check,
     folder,
     workspace,
@@ -910,11 +993,12 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     observe(terminalId) { if (typeof terminalId === 'string') want(terminalId) },
     onAvailable(listener) { listeners.add(listener); return () => listeners.delete(listener) },
     lastCheck: terminalId => structuredClone(lastChecks.get(terminalId) ?? null),
-    maintenance: { last: (terminalId, harness = 'claude-code') => structuredClone(maintenance.get(`${terminalId}\0${harness}`) ?? null) },
+    maintenance: { last: (terminalId, harness = 'claude-code') => structuredClone(maintenance.get(`${terminalId}\0${harness}`) ?? null), products: record => products.view(record), productsSettled: () => products.settled() },
     onRegistryChange,
     onCredentialEvent,
     async dispose() {
       disposed = true
+      remembered.clear()
       for (const probe of wanted.values()) clearTimeout(probe.timer)
       wanted.clear()
       while (operations.size) await Promise.allSettled([...operations])

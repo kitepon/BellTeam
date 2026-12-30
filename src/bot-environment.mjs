@@ -1,7 +1,7 @@
 import { execFile, spawn } from 'node:child_process'
-import { access, chmod, lstat, mkdir, mkdtemp, open, readFile, realpath, rename, rm, rmdir, writeFile } from 'node:fs/promises'
+import { access, chmod, lstat, mkdir, mkdtemp, open, readdir, readFile, readlink, realpath, rename, rm, rmdir, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { basename, dirname, isAbsolute, join } from 'node:path'
+import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { runtimeEnvironment, runtimeHome } from './runtime-home.mjs'
@@ -48,6 +48,8 @@ export async function ensureSharedGitConfig(installRoot, { report = message => p
 // Claude Code の Auto-Memory (~/.claude/projects/<slug>/memory/) は既定ONで、席リセット後も旧規範時代のメモを再注入して4層規範を上書きする。
 // グローバル設定やリモート端末の個人設定は書き換えず、Bot 起動プロセス単位の環境変数だけで抑止し、BellTeam 本体の memory/RAG と docs/ へ一本化する。
 export const SEAT_HARNESS_MEMORY_ENV = Object.freeze({ CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' })
+// Claude Code keeps git snapshots of Bash edits under /tmp until it exits; seats stay open, so they would fill the /tmp all seats share.
+const SEAT_TMP_ENV = Object.freeze({ CLAUDE_CODE_BASH_EDIT_DIFF: '0' })
 
 export function baseBotEnvironment(project, inherited = process.env) {
   return {
@@ -57,6 +59,8 @@ export function baseBotEnvironment(project, inherited = process.env) {
     npm_config_prefix: join(project, '.local'),
     npm_config_cache: join(project, '.cache/npm'),
     PIP_CACHE_DIR: join(project, '.cache/pip'),
+    // The container root is read-only, so SQLite cannot use /var/tmp and would spill sorts into the /tmp all seats share.
+    SQLITE_TMPDIR: join(project, '.cache/sqlite'),
     GH_CONFIG_DIR: join(github, 'gh'),
     GIT_CONFIG_GLOBAL: join(github, 'gitconfig'),
     ...identityEnvironment(readGitIdentity(root)),
@@ -65,6 +69,7 @@ export function baseBotEnvironment(project, inherited = process.env) {
     // 席では更新させず、全席がコンテナの物を使う。版は、ほかのCLIと同じく反映の時に変わる（オーナーの指摘 2026-10-06）。
     DISABLE_AUTOUPDATER: '1',
     ...SEAT_HARNESS_MEMORY_ENV,
+    ...SEAT_TMP_ENV,
   }
 }
 
@@ -119,6 +124,23 @@ export async function purgeBotsClaudeAutoMemory(projects, options = {}) {
   return purged
 }
 
+// docs/architecture/modules/runtime/data-retention.md phase 1: only these two caches, only by age, never through a symlink.
+export async function pruneHomeCaches(home, { now = Date.now(), maxAgeMs = 30 * 24 * 60 * 60 * 1000 } = {}) {
+  let removed = 0
+  const sweep = async dir => {
+    for (const entry of await readdir(dir, { withFileTypes: true }).catch(() => [])) {
+      const path = join(dir, entry.name)
+      if (entry.isDirectory()) await sweep(path)
+      else if (entry.isFile() && await lstat(path).then(info => now - info.mtimeMs > maxAgeMs && unlink(path).then(() => true), () => false).catch(() => false)) removed += 1
+    }
+  }
+  for (const name of ['gh', 'claude-cli-nodejs']) {
+    const root = join(home, '.cache', name)
+    if ((await lstat(root).catch(() => null))?.isDirectory()) await sweep(root)
+  }
+  return removed
+}
+
 const insideUserPlace = async path => {
   const place = await realpath(join(runtimeHome(), '.local')).catch(() => null)
   const target = await realpath(path).catch(() => null)
@@ -152,6 +174,37 @@ export async function removeSeatClaudeCopies(bots, { report = message => process
   return removed
 }
 
+// 席の `.local` に自分で入れたThroughlineを片付ける（container-update-bundled.md "Bot-local copies"）。
+// 古い写しは、素の名前で呼ぶ席の手で共有DBを古いschemaのまま読み書きする。
+// 親のどれかがリンクなら触らない（リンク先は席の外かもしれない）。写しがリンクならリンクだけを外す。
+export async function removeSeatThroughlineCopies(bots, { report = message => process.stderr.write(`${message}\n`) } = {}) {
+  const removed = []
+  const stat = path => lstat(path).catch(error => { if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return null; throw error })
+  for (const bot of bots.values()) {
+    const prefix = join(bot.project, '.local')
+    const copy = join(prefix, 'lib/node_modules/throughline')
+    const entry = join(prefix, 'bin/throughline')
+    try {
+      let linkedParent = false
+      for (const dir of [prefix, join(prefix, 'lib'), join(prefix, 'lib/node_modules'), join(prefix, 'bin')]) if ((await stat(dir))?.isSymbolicLink()) linkedParent = true
+      if (linkedParent) continue
+      // Only a link into the copy (also a dangling one) is the copy's entry; a file the seat put there stays.
+      const link = (await stat(entry))?.isSymbolicLink() ? resolve(dirname(entry), await readlink(entry)) : null
+      const ownEntry = link?.startsWith(`${copy}/`)
+      const found = await stat(copy)
+      if (!found && !ownEntry) continue
+      if (found && !found.isSymbolicLink() && await insideUserPlace(copy)) { report(`BellTeam environment ${bot.id}: 利用者の置き場の中なので、Throughlineを片付けません`); continue }
+      if (ownEntry) await unlink(entry)
+      if (found) await (found.isSymbolicLink() ? unlink(copy) : rm(copy, { recursive: true }))
+      removed.push(bot.id)
+      report(`BellTeam environment ${bot.id}: 席のThroughlineの写しを片付けました`)
+    } catch (error) {
+      report(`BellTeam environment ${bot.id}: 席のThroughlineの写しを片付けられませんでした（${error.message}）`)
+    }
+  }
+  return removed
+}
+
 // env.shはBot自身が所有するシェル設定。値をツール引数やログへ出さない。
 // run(command, args, { cwd, env, stdio }) resolves { code } when the process EXITS (not when its pipes close); the seat wrapper passes its own
 // that also kills the process group on cancel.
@@ -163,6 +216,8 @@ const exitOf = (command, args, options) => new Promise((resolve, reject) => {
 
 export async function loadBotEnvironment(project, inherited = process.env, { run = exitOf } = {}) {
   const env = baseBotEnvironment(project, inherited)
+  // SQLite ignores a missing SQLITE_TMPDIR. A failed mkdir only means /tmp as before, so it must not stop the launch.
+  if (await exists(project)) await mkdir(env.SQLITE_TMPDIR, { recursive: true }).catch(() => {})
   const path = join(project, 'environment/env.sh')
   if (!await exists(path)) return env
   // Files, not pipes: an env.sh that leaves a background job (`( cd d && cmd & )` keeps a subshell holding stdout/stderr) kept execFile
@@ -180,7 +235,7 @@ export async function loadBotEnvironment(project, inherited = process.env, { run
     } finally { await log.close() }
     if (code !== 0) throw new Error(`Command failed: bellteam-environment (${code})\n${(await readFile(errors, 'utf8')).slice(-4096)}`)
     // CLAUDE_CODE_DISABLE_AUTO_MEMORY=0 は逆に強制有効化として働くため、env.sh の後でも常に無効化値を維持する。
-    return Object.assign(checkResumeEnvironment(runtimeEnvironment(JSON.parse(await readFile(result, 'utf8')), env.BELLTEAM_HOME), inherited), SEAT_HARNESS_MEMORY_ENV)
+    return Object.assign(checkResumeEnvironment(runtimeEnvironment(JSON.parse(await readFile(result, 'utf8')), env.BELLTEAM_HOME), inherited), SEAT_HARNESS_MEMORY_ENV, SEAT_TMP_ENV)
   } finally { await rm(dir, { recursive: true, force: true }) }
 }
 

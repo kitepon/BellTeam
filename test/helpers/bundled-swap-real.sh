@@ -24,13 +24,16 @@ docker run --rm --network none --read-only --user 1000:1000 --cap-drop ALL --mou
   --entrypoint /bin/sh "$old_id" -c 'printf ci-sentinel > /s/.ci-swap-sentinel'
 
 updater=bundled-swap-container-updater
+# The daemon's socket on this host (a rootless runner sets DOCKER_HOST); inside the container it stays /var/run/docker.sock.
+sock=${DOCKER_HOST:-unix:///var/run/docker.sock}
+sock=${sock#unix://}
 root=$(docker volume inspect --format '{{.Mountpoint}}' "$updater")
 # Same launch as ContainerUpdater.launch_service; the harness replaces only the ledger entry point.
 docker run --rm --init --read-only --user 0:0 --cap-drop ALL --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER \
   --security-opt no-new-privileges:true --tmpfs /tmp:rw,nosuid,nodev,size=64m \
   --mount "type=volume,source=$updater,target=/srv/bellteam-container-updater,volume-nocopy" \
   --mount "type=volume,source=$updater,target=$root,volume-nocopy" \
-  --mount type=bind,source=/var/run/docker.sock,target=/var/run/docker.sock \
+  --mount "type=bind,source=$sock,target=/var/run/docker.sock" \
   --mount "type=bind,source=$here/bundled-swap-worker.py,target=/ci/bundled-swap-worker.py,readonly" \
   --entrypoint /usr/bin/python3 "$old_id" -I -B /ci/bundled-swap-worker.py "$new" "$source" > swap.json
 

@@ -27,5 +27,17 @@
   "kind.sudo": "sudoパスワード",
   "secret.label": "端末 {id} の{kind}",
   "secret.loginLabel": "端末 {id} の{os}のログインパスワード",
-  "folder.insideGit": "{os}のこのフォルダはGitリポジトリの中にあります。リポジトリの外のフォルダを選んでください。"
+  "folder.insideGit": "{os}のこのフォルダはGitリポジトリの中にあります。リポジトリの外のフォルダを選んでください。",
+  "products.node": "この端末のNode.jsを22以上に更新してください。",
+  "products.install": "この端末でのインストールに失敗しました。次の起動でもう一度試します。",
+  "products.addon": "これには KiteTab 1.0.0（Chrome拡張の版）が必要ですが、まだ公開されていません。今は何もしなくて構いません。",
+  "products.openChrome": "Chrome を開き、KiteTab拡張で同意すると KiteTab が使えます。それより前に起動した席は、起動し直してください。",
+  "products.access": "この端末の「アクセシビリティ」で、SSHからの操作を許可してください。",
+  "products.desktop": "この接続からはデスクトップを操作できません（画面のある操作セッションがありません）。",
+  "products.retry": "この端末を確認できませんでした。次の起動でもう一度試します。",
+  "products.uv": "この端末に uv をインストールしてください。",
+  "products.recallRun": "KiteRecall を使うには、この端末で次を実行してください: {command}",
+  "products.typesafeKey": "TypeSafe の API キーをファイルに書いてから、次を実行してください: {command}（jev-bookmarks の設定を引き継ぐ場合は kiterecall install）",
+  "products.history": "Chrome の閲覧履歴を読めません。この端末で Chrome を一度起動し、履歴へのアクセスを許可してください。",
+  "products.typesafe": "KiteRecall は、あなた自身のキーで、ページのタイトル・ホスト名・パス（keep の時は伏せ字にした本文の一部も）を TypeSafe に送ります。"
 }

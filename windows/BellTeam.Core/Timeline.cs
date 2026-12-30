@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 
 namespace BellTeam.Core;
@@ -22,6 +23,14 @@ public static class Timeline
         }
         foreach (var worst in new[] { "failed", "running", "queued", "stopped" }) if (values.Contains(worst)) return worst;
         return values.Count == 0 ? null : "delivered";
+    }
+
+    // machine-stream.md "Held unfinished rows are re-read": a delivery that can still change.
+    public static bool IsUnfinished(TimelineMessage message)
+    {
+        static bool Open(string? status) => status is "queued" or "dispatching" or "running" or "steered" or "unknown";
+        return Open(message.Delivery) || message.Deliveries.ValueKind == JsonValueKind.Array
+            && message.Deliveries.EnumerateArray().Any(item => item.ValueKind == JsonValueKind.Object && item.TryGetProperty("delivery", out var status) && status.ValueKind == JsonValueKind.String && Open(status.GetString()));
     }
 
     public static string StatusText(string? status) => status switch
@@ -120,9 +129,9 @@ public static class Timeline
     public static string ShortTime(DateTimeOffset at, DateTimeOffset now)
     {
         var local = at.ToLocalTime(); var today = now.ToLocalTime().Date;
-        return local.Date == today ? local.ToString(CoreStrings.Pattern_Time) : local.Date == today.AddDays(-1) ? CoreStrings.Approvals_DayHeading_2 : CoreStrings.Approvals_DayHeading_3(local.Month, local.Day);
+        return local.Date == today ? local.ToString(CoreStrings.Pattern_Time, CultureInfo.CurrentUICulture) : local.Date == today.AddDays(-1) ? CoreStrings.Approvals_DayHeading_2 : CoreStrings.Approvals_DayHeading_3(local.Month, local.Day);
     }
-    public static string LongTime(DateTimeOffset at) => at.ToLocalTime().ToString(CoreStrings.Timeline_LongTime_1);
+    public static string LongTime(DateTimeOffset at) => at.ToLocalTime().ToString(CoreStrings.Timeline_LongTime_1, CultureInfo.CurrentUICulture);
 
     // 最新ページは既存行の本文・配送状態を更新し、差分ページは30件を超える新着を補う。
     public static TimelineMessage[] Merge(IEnumerable<TimelineMessage> loaded, IEnumerable<TimelineMessage> updates)

@@ -15,7 +15,7 @@ public sealed class RoomSummaryTests
             {
                 "/api/session" => """{"authenticated":true,"authMode":"local"}""",
                 "/api/setup" => """{"phase":"ready","harnesses":[],"complete":true}""",
-                "/api/bots?avatar=omit" => """{"bots":[]}""",
+                "/api/bots?avatar=omit&profile=omit" => """{"bots":[]}""",
                 "/api/rooms?avatar=omit" => """{"rooms":[{"id":"r1","name":"A","purpose":"P1","memberIds":[],"summary":{"text":"working on the PR","botId":"b1","at":"2026-12-04T09:00:00Z"},"recent":{"id":"1","at":"2026-12-04T08:00:00Z","message":"hello","direction":"incoming"}},{"id":"r2","name":"B","purpose":"P2","memberIds":[],"summary":null,"recent":{"id":"2","at":"2026-12-04T08:00:00Z","message":"newest log","direction":"incoming"}},{"id":"r3","name":"C","purpose":"P3","memberIds":[]}]}""",
                 "/api/queue" => """{"items":[]}""",
                 "/api/owner?avatar=omit" => """{"owner":{"name":"me"}}""",

@@ -201,7 +201,7 @@ test('休止の後の起動が失敗しても記録は休止のまま残り、�
   const run = await deliver(t, { sends: [notReady, notReady, notReady, notReady], hibernate: 'ok', launches: [unconfirmed] }, 'codex', async report => { reports.push(report) })
   await assert.rejects(run.delivered)
   assert.deepEqual(run.calls.filter(([name]) => name === 'pty_close').map(([, args]) => args), [{ session_id: 'bot-a', hibernate: true }])
-  const logged = reports.filter(report => report.code === 'SERVER_TURN_TRACKING_FAILED').map(report => JSON.parse(report.diagnostic_log))
+  const logged = reports.filter(report => report.code === 'SERVER_DELIVERY_LAUNCH_FAILED').map(report => JSON.parse(report.diagnostic_log))
   assert.deepEqual(logged.map(({ code, cause, native_reason }) => ({ code, cause, native_reason })),
     [{ code: 'BOT_LAUNCH_FAILED', cause: 'AGENT_LAUNCH_UNCONFIRMED', native_reason: 'native_condition_refused' }])
 })

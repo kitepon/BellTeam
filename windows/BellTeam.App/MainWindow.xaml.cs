@@ -41,10 +41,10 @@ public partial class MainWindow : Window, IInspectorHost
         this.model = model; settingsStore = settings ?? new SettingsStore(SettingsStore.UserDirectory);
         this.access = access;        this.notifications = notifications;
         SetResourceReference(StyleProperty, typeof(Window));
-        InitializeComponent(); ProfilePanel.Host = this;
+        InitializeComponent(); ProfilePanel.Host = this; LayoutUpdated += (_, _) => FitSidebar();
         DataContext = model;
         this.approvalBox = approvalBox;
-        approvals = new ApprovalsHub(model, device: approvalBox?.Device) { Show = decisionId => ShowApprovals(decisionId), OpenChart = (project, card) => ShowLattice()?.OpenCard(project, card), OpenChat = botId => { if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); _ = OpenFromLatticeAsync(botId); } };
+        approvals = new ApprovalsHub(model, device: approvalBox?.Device) { Show = decisionId => ShowApprovals(decisionId), OpenChart = (project, card) => ShowLattice()?.OpenCard(project, card), OpenChat = (botId, decision) => { if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); _ = OpenFromDecisionAsync(botId, decision); } };
         ApprovalsHub.Current = approvals; ApprovalsEntry.Attach(approvals); approvalBox?.Attach(approvals);
         if (notifications is not null) { System.ComponentModel.PropertyChangedEventHandler onNotifications = (_, args) => { if (args.PropertyName == nameof(DesktopNotifications.Error) && notifications.Error is { } error) Dispatcher.Invoke(() => model.ReportActionError(error)); }; notifications.PropertyChanged += onNotifications; unhook.Add(() => notifications.PropertyChanged -= onNotifications); }
         Action<MessageNotification> onArrived = async message =>
@@ -57,10 +57,12 @@ public partial class MainWindow : Window, IInspectorHost
         UpdateWelcome(); ProfileLayout();
         System.Collections.Specialized.NotifyCollectionChangedEventHandler onMessages = (_, _) => UpdateWelcome(); model.Messages.CollectionChanged += onMessages; unhook.Add(() => model.Messages.CollectionChanged -= onMessages);
         shown = new MessageWindow(model.Messages); MessageList.ItemsSource = shown; unhook.Add(shown.Detach);
-        MessageHost.Rows = MessageList; MarkdownView.OpenPath = path => ShowWorkspace(path); model.BrowserSessionOpened += BrowserSessionOpened; unhook.Add(() => model.BrowserSessionOpened -= BrowserSessionOpened);
+        MessageHost.Rows = MessageList; MessageHost.HasNewer = () => shown.HasNewer; MarkdownView.OpenPath = path => ShowWorkspace(path); model.BrowserSessionOpened += BrowserSessionOpened; unhook.Add(() => model.BrowserSessionOpened -= BrowserSessionOpened);
         MessageScroll.ScrollChanged += async (_, args) =>
         {
             if (!ReferenceEquals(args.OriginalSource, MessageScroll)) return;
+            shown.SetFollowing(MessageHost.IsNewest);
+            FillBelow();
             ShowLatestButton();
             NoteScrollUp(args);
             await PrefetchOlderAsync();
@@ -70,7 +72,7 @@ public partial class MainWindow : Window, IInspectorHost
         Closing += (_, args) => { if (!Reloading && page?.CanNavigateAway == false) args.Cancel = true; };
         DataObject.AddPastingHandler(Composer, Composer_Pasting);
         // a471-open-newest: the view is anchored to the newest end (BottomAnchoredScroller), so a new row at the end moves nothing to follow. Opening or sending anchors it there again; a reader elsewhere is told.
-        Action<bool> onScrollToBottom = force => { if (force) MessageHost.FollowNewest(); else if (!MessageHost.IsNewest) { unreadNew = true; ShowLatestButton(); } };
+        Action<bool> onScrollToBottom = force => { if (force) { shown.ShowNewest(); MessageHost.FollowNewest(); } else if (!MessageHost.IsNewest) { unreadNew = true; ShowLatestButton(); } };
         model.ScrollToBottom += onScrollToBottom; unhook.Add(() => model.ScrollToBottom -= onScrollToBottom);
         Action<string, ReplyReference?> onScrollToMessage = (id, quote) => Dispatcher.BeginInvoke(() => ScrollToMessageRow(id, quote), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         model.ScrollToMessage += onScrollToMessage; unhook.Add(() => model.ScrollToMessage -= onScrollToMessage);
@@ -156,6 +158,7 @@ public partial class MainWindow : Window, IInspectorHost
     }
     private bool touchDriven;
     private async void Send_Click(object sender, RoutedEventArgs e) => await model.SendAsync();
+    private async void SeatTab_Click(object sender, RoutedEventArgs e) { if (sender is FrameworkElement { DataContext: ChatSeatTab tab }) await model.SelectSeatAsync(tab.Seat); }
     // a471-scrollback (machine-stream.md "History pages of a long stream"): older pages are read from the scroll motion, before the Owner runs out of rows, never only when the list is empty.
     // Speed is how fast the view moves up (px/s, smoothed); only a user's move counts (a move that comes with an extent change is the anchor or a new row).
     private double scrollSpeed; private long lastScrollUp;
@@ -190,6 +193,25 @@ public partial class MainWindow : Window, IInspectorHost
         finally { prefetching = false; }
     }
     private bool prefetching;
+    // F96, the Fill rule downward: draw newer held rows while less than one screen is drawn below the view. Each step adds rows, so it ends.
+    // The rows are laid out between steps: ScrollChanged comes from inside a layout pass, where the sizes are still the old ones.
+    private async void FillBelow()
+    {
+        if (fillingBelow || !shown.HasNewer) return;
+        fillingBelow = true;
+        try
+        {
+            while (true)
+            {
+                await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
+                MessageScroll.UpdateLayout();
+                if (!shown.HasNewer || MessageHost.ExtentHeight - MessageHost.VerticalOffset >= 2 * MessageHost.ViewportHeight) break;
+                shown.GrowNewer();
+            }
+        }
+        finally { fillingBelow = false; }
+    }
+    private bool fillingBelow;
     // At the newest (the open, nothing scrolled) an older page is read only while the drawn rows do not fill one screen; once the reader scrolls up, the margin rule applies (machine-stream.md "Fill rule").
     private bool NeedsOlder() => MessageHost.IsNewest
         ? HistoryPaging.NeedsFirstScreen(MessageList.ActualHeight, MessageScroll.ViewportHeight)
@@ -409,6 +431,17 @@ public partial class MainWindow : Window, IInspectorHost
         if (page?.CanNavigateAway == false) { model.ReportActionError(AppStrings.MainWindow_xaml_OpenFromLatticeAsync_1); return; }
         await OpenConversationAsync(new ChatTarget(botId, false), AppStrings.MainWindow_xaml_OpenFromLatticeAsync_2);
     }
+    // approval-box-extension "Quote when opening the requester's chat": written to that member's draft by id as soon as the conversation is selected, before its history loads.
+    public async Task OpenFromDecisionAsync(string botId, ViewDecision decision)
+    {
+        var opening = OpenFromLatticeAsync(botId); var target = new ChatTarget(botId, false);
+        if (page?.CanNavigateAway != false && model.Selected?.Target == target)
+        {
+            model.QuoteDecision(target, decision.Title ?? "", decision.Context);
+            _ = Dispatcher.BeginInvoke(() => { Composer.Focus(); Composer.CaretIndex = Composer.Text.Length; }, System.Windows.Threading.DispatcherPriority.Input);
+        }
+        await opening;
+    }
     public void ShowGoals() { if (!model.Connected) return; var editor = new GoalsWindow(model, this); if (ShowPage(editor)) PageReady = editor.InitializeAsync(); }
     private void UpdateGoalBar()
     {
@@ -452,6 +485,14 @@ public partial class MainWindow : Window, IInspectorHost
         InspectorColumn.MinWidth = show ? 260 : 0; InspectorColumn.Width = show ? model.IsRoom ? new GridLength(280) : new GridLength(1, GridUnitType.Star) : new GridLength(0);
         UpdateCornerButtons();
     }
+    // A widened sidebar gives way before the other columns: WPF does not shrink a pixel column, it cuts off the right edge.
+    private void FitSidebar()
+    {
+        var width = System.Windows.Controls.Primitives.LayoutInformation.GetLayoutSlot(Root).Width; // ActualWidth grows with the overflow, the slot does not
+        if (width == 0) return;
+        var inspector = InspectorColumn.Width.IsAbsolute ? InspectorColumn.Width.Value : InspectorColumn.MinWidth;
+        SidebarColumn.MaxWidth = Math.Clamp(width - Root.ColumnDefinitions[1].MinWidth - inspector, SidebarColumn.MinWidth, 420);
+    }
     // Mac toolbar: the inspector toggle and the export belong to the conversation, so a page (settings, schedules, goals) or an empty window shows neither.
     private void UpdateCornerButtons() => CornerButtons.Visibility = ConversationArea.Visibility == Visibility.Visible && model.HasSelection ? Visibility.Visible : Visibility.Collapsed;
     // Mac ConversationContent: spinner while the first read runs, then the empty or failed state when there is nothing (not even a queue line) to show.
@@ -479,7 +520,7 @@ public partial class MainWindow : Window, IInspectorHost
         var quote = model.Quote;
         QuoteBar.Visibility = quote is null ? Visibility.Collapsed : Visibility.Visible;
         if (quote is null) { shownQuote = null; return; }
-        QuoteBarName.Text = (quote.SenderName ?? "") + (quote.Part ? AppStrings.MainWindow_xaml_UpdateQuoteBar_1 : AppStrings.MainWindow_xaml_UpdateQuoteBar_2); QuoteBarText.Text = Timeline.QuoteBody(quote).ReplaceLineEndings(" ");
+        QuoteBarName.Text = (model.QuoteSender(quote) ?? "") + (quote.Part ? AppStrings.MainWindow_xaml_UpdateQuoteBar_1 : AppStrings.MainWindow_xaml_UpdateQuoteBar_2); QuoteBarText.Text = Timeline.QuoteBody(quote).ReplaceLineEndings(" ");
         if (shownQuote?.Id != quote.Id) Composer.Focus();
         shownQuote = quote;
     }
@@ -491,6 +532,7 @@ public partial class MainWindow : Window, IInspectorHost
         shown.Include(item); MessageScroll.UpdateLayout();
         if (MessageList.ItemContainerGenerator.ContainerFromItem(item) is not FrameworkElement row) return;
         MessageScroll.UpdateLayout(); MessageHost.Reveal(row);
+        MessageScroll.UpdateLayout(); FillBelow(); ShowLatestButton();
         if (VisualTreeHelper.GetChildrenCount(row) > 0 && VisualTreeHelper.GetChild(row, 0) is MessageCard card) card.Flash(quote);
     }
     private void ShowLatestButton()
@@ -500,7 +542,7 @@ public partial class MainWindow : Window, IInspectorHost
         System.Windows.Automation.AutomationProperties.SetName(NewMessagesButton, unreadNew ? AppStrings.MainWindow_xaml_ShowLatestButton_1 : AppStrings.MainWindow_xaml_ShowLatestButton_2);
         NewMessagesBand.Visibility = atBottom && !unreadNew ? Visibility.Collapsed : Visibility.Visible;
     }
-    private void NewMessages_Click(object sender, RoutedEventArgs e) { unreadNew = false; MessageHost.FollowNewest(); NewMessagesBand.Visibility = Visibility.Collapsed; }
+    private void NewMessages_Click(object sender, RoutedEventArgs e) { unreadNew = false; shown.ShowNewest(); MessageHost.FollowNewest(); NewMessagesBand.Visibility = Visibility.Collapsed; }
     private async void Reload_Click(object sender, RoutedEventArgs e) { if (model.Selected is { } entry) await model.SelectAsync(entry); }
     private async void StopBot_Click(object sender, RoutedEventArgs e) { if (sender is Button { Tag: ActivityRow { StopBotId: { } id } row }) await model.StopAsync(id, row.Name); }
     private async void StopCurrent_Click(object sender, RoutedEventArgs e) => await model.StopCurrentAsync();
@@ -508,7 +550,7 @@ public partial class MainWindow : Window, IInspectorHost
     private void ReplyTarget_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button button) return;
-        static TextBlock Check(bool on) => new() { Text = on ? "\uE73E" : "\uE91F", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets") };
+        static TextBlock Check(bool on) => new() { Text = on ? "\uE73E" : "\uEA3A", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets") };
         var menu = new ContextMenu { PlacementTarget = button, Placement = System.Windows.Controls.Primitives.PlacementMode.Top };
         foreach (var mode in new[] { RoomSendMode.Default, RoomSendMode.Auto, RoomSendMode.All })
         {

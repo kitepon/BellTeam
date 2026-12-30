@@ -10,7 +10,7 @@ Production 2026-11-26 10:47 JST (heap snapshot of the conversation module, Z202)
 
 | Kept (per record, one `Ref`) | Read from the file when asked |
 | --- | --- |
-| `schema`, `id` (delivery id, or the words id), `at`, `from`, `target`, `bot`, `stream`, `durable`, first `delivery`, `interest` (fork inquiry or relay), byte `off` and `len`. Repeated strings (ids, schema, state) are one string each. | the body of a record: `message`, `text`, identities, image / file assets, tracking, `origin`, ... |
+| `schema`, `id` (delivery id, or the words id), `at`, `from`, `target`, `bot`, `stream`, `durable`, first `delivery`, `interest` (fork inquiry or relay), `fromClone` / `toClone` (the clone id of `from_seat` / `to_seat`, for the `seat` filter of [clone-chat.md](clone-chat.md#log-filter-seat)), byte `off` and `len`. Repeated strings (ids, schema, state) are one string each. | the body of a record: `message`, `text`, identities, image / file assets, tracking, `origin`, ... |
 | the latest status per delivery: `delivery`, `delivery_error`, `delivery_tracking`, `steered` (a status record is not kept as a row) | |
 | the maps `byDelivery` (id → Refs), `byBot` (Bot → Refs), `interims` (Bot + words id → Ref) | |
 | per Bot a `TimelineIndex` of Refs: key, `at`, `id` only | the row drawn from a Ref (`display`): the page, a cursor row, the newest row. The last 256 rows drawn per Bot stay; a status change drops the row's drawn copy (`touch`) |
@@ -38,7 +38,7 @@ flowchart LR
 | `timelineView(botId)` / `timelineViews(ids)` | a lazy `TimelineIndex`: `length`, `at(i)`, `indexOfId`, `get(key)` read the row from the file on demand | history page (`conversationHistoryPage`), recent, the parent's Owner reads |
 | `timeline(botId)` | every row of the Bot in log order, drawn for this call and not kept | the MCP list tool, the user-rules update (a whole-history call; its cost is the Bot's history, not resident memory) |
 | `byId(deliveryId)` | the direct rows of one delivery id with status | fork refusal settle, resume / close of a delivery, `runSaved` |
-| `durableOf(deliveryId)`, `durableQueued()` | the durable rows of one id; every durable row still `queued` (status read from the map, only those bodies loaded). Both refuse with `MESSAGE_LOG_INVALID` while a bad line was found, as `durableReceipts()` did, and never read the unterminated preview | `runSaved`, `pending` |
+| `durableOf(deliveryId)`, `durableQueued()` | the durable rows of one id; every durable row still `queued` (status read from the map, only those bodies loaded). A bad line is reported and does not stop them (see below); they never read the unterminated preview | `runSaved`, `pending` |
 | `turnEntries(botId, from, to)` | the Bot's rows whose `at` is in the range (index scan, bodies of the matches only) | turn reports |
 | `forkEntries()` | rows flagged `interest` | the first fork sweep of a process |
 | `records()`, `entries()`, `durableReceipts()` | the whole log with bodies, for this call only | tests and tools; no per-message production path calls them |
@@ -65,7 +65,7 @@ The production log is half that size, so the module's 405 MB heap should fall to
 
 Production 2026-12-06: 603,003 records, 385 MB (129,059 direct, 331,855 status, 139,531 interim words, 2,558 summaries); a start read all of it (about 1.7 s on the 603k-record synthetic log below, more with production's longer bodies) in both the conversation module and the body.
 
-`direct-messages.index.json` (next to the log; `conversation-index-checkpoint.mjs`) is a cache of the index: the Ref fields of every record before `offset`, the latest status and first summary per delivery, the bad lines found, `lines`, the log's inode and the sha-256 of the 64 KiB just before `offset`. It carries no message body and is never the truth.
+`direct-messages.index.json` (next to the log; `conversation-index-checkpoint.mjs`) is a cache of the index (schema `bellteam.direct-index.v2`; any other schema is ignored and the log is read in full): the Ref fields of every record before `offset`, the latest status and first summary per delivery, the bad lines found, `lines`, the log's inode and the sha-256 of the 64 KiB just before `offset`. It carries no message body and is never the truth.
 
 ```mermaid
 flowchart LR
@@ -81,7 +81,7 @@ flowchart LR
 ```
 
 - Any doubt means "no checkpoint": the log is read in full. A failed or interrupted write leaves the old file and costs only the next start's time; nothing waits for it and nothing is refused because of it, so the cache is not a guard.
-- Bad lines found before the offset are stored and reported again to `onCorruption`, and keep `anchorInvalid`, so the durable-dispatch refusal of "a bad line exists" is the same as after a full read.
+- Bad lines found before the offset are stored and reported again to `onCorruption`.
 - The conversation module and the body each keep their own index (two processes) and may write the same file; each write is a whole file renamed into place, valid for its own offset.
 - The log is not truncated, rewritten or rotated; no reader or writer contract changes. Both stores need the checkpoint of their process only through the file system.
 
@@ -89,8 +89,57 @@ Measured (603k-record synthetic log, 225 MB, 301k Refs; first read of one Bot's 
 
 ## Self-exit of the guard
 
-The only refusals are the ones that already existed (`MESSAGE_LOG_INVALID` from a bad line, and now from a body that moved). Each leaves by itself on the next `snapshot()`: a replaced / shortened file resets the index; an unchanged file with a bad line keeps refusing durable dispatch, as before.
+The only refusal is `MESSAGE_LOG_INVALID` from a body that moved, and it leaves by itself on the next `snapshot()`: a replaced / shortened file resets the index.
+
+A bad line refuses nothing (removed 2026-12-30: one line kept `durableQueued` / `durableOf` refusing for every Bot, across restarts, with no self-exit). What the refusal was for, not sending a message twice, holds without it: every append, the `dispatching` claim included, is fsynced before dispatch begins, so the zeros of a host stop cannot hide a claim. The writer adds an LF before a record when the file does not end with one, so a crash fragment stays alone on its line and the next good row is read ([log-append.md](log-append.md)); the reader does not restore a row joined by other damage.
 
 ## list_messages peer and since (2026-12-17, t02a D2)
 
-`list_messages` takes optional `peer` (a Bot id or name as `resolveBotTarget` accepts, or `user`, which covers Owner rows and interim words) and `since` (ISO time; rows at or after it). `list_room_messages` takes `since` and `peer` (a member id, or `user` for Owner rows). The filters read only in-memory index nodes (Ref `from`/`target`/`at`, or the already-drawn room item): zero body I/O. `before` is a row id of the full sequence; `has_more` is true when a further matching row exists before the page, so both work over the filtered sequence.
+`list_messages` takes optional `peer` (a Bot id or name as `resolveBotTarget` accepts, or `user`, which covers Owner rows and interim words) and `since` (ISO time; rows at or after it). `list_room_messages` takes `since` and `peer` (a member id, or `user` for Owner rows). The filters read only in-memory index nodes (direct: Ref `from`/`target`/`at`; room: Ref `peer`/`at`, `peer` set from the row when the room log line is indexed): zero body I/O for a row that is not returned. `before` is a row id of the full sequence; `has_more` is true when a further matching row exists before the page, so both work over the filtered sequence. An unknown `before` gives an empty page.
+
+## Room reads that stay in the child (Stage-4 F3, Eternity audit 2026-12-26: conditional pass, conditions folded in)
+
+Problem: `list_room_messages` and a forward from a room asked the child for every room row (`history.listRoomMessages`), then kept one page or one row (300k rows: `Invalid string length`). Two new shapes of the existing `history.page` method (same authority, same history stream, same room authorisation and `rooms.refresh` as `kind:'rooms'`; `cards` is `[]`):
+
+| `kind` | `query` (every value string or null) | Child work | Reply (one stream element) | Parent use |
+| --- | --- | --- | --- | --- |
+| `room-list` | `{limit, before, since, peer}` (`limit` `"1"`..`"500"`; `null` = omitted, default 100) | `newestPage` over the room index (moved unchanged from the MCP tool to `timeline-index.mjs`) | `{items:[{source:0,item}], has_more}` | `list_room_messages` |
+| `room-source` | `{id}` (message id, 1..200, no NUL) | `RoomRegistry.forwardSource(roomId, id)` (one row drawn) | `{items:[{source:0,item: source}] or [], has_more:false}` | forward from a room |
+
+```mermaid
+flowchart LR
+  Tool["MCP list_room_messages (parent): membership check, peer name -> id"] -->|"history.page room-list"| Child["conversation child: authorise room, rooms.refresh"]
+  Fwd["parent forwardSource (application-services, integration owner)"] -->|"history.page room-source"| Child
+  Child --> Index["RoomTimeline index (Ref off/len/at/id/peer)"]
+  Index -->|"read returned rows only"| Log["room timeline log"]
+  Child -->|"at most one page / one row"| Tool
+  Child --> Fwd
+```
+
+- Unchanged: tool arguments and result, default 100 / max 500, membership check in the tool and in the child. `history.listRoomMessages` stays for the full read (export). An assembly without a conversation child (no `store.messagePage`) keeps the in-process view.
+- Forward changes in one point: the parent today applies `roomForwardSource` to the raw row, so a row without `sender` (the Owner's own row) is not found; `RoomRegistry.forwardSource` (the port [forward.md](forward.md) names, already used by the child) names it `user`. `RoomTimeline.source` carries the row's images (drawn rows say `imageAsset(s)`), `file_assets` (so a file forward is refused `FILE_NOT_SUPPORTED`) and `origin` (a forward of a forward keeps the original author and drops the earlier comment), names the peer as the sender of a received peer row, and refuses cards, status rows and folded tool lines. The parent's no-child fallback uses the same `rooms.forwardSource`.
+- Both kinds require a room id and `cards: []`, their `query` keys are closed, and `rooms.refresh` runs before the room authorisation.
+- Failure: an unknown room or a non-member is refused as for `kind:'rooms'`; a bad `since` is refused by the tool before the call; a forward lookup failure stays `FORWARD_SOURCE_NOT_FOUND`. No state is added or persisted (`Ref.peer` is rebuilt with the index), so there is no new state transition. An old child refuses the new `kind` (`CONVERSATION_REQUEST_INVALID`): the conversation module goes live with, or before, the body that calls it.
+- Limit: this change does not alter the first read of a room after a child start; that is bounded by the room log index checkpoint ([rooms.md](rooms.md#room-log-index-checkpoint-bug-6c872f8d486f-r5-design-eternity-audit-conditional_pass-at-a616e773-findings-1-6-folded-in)).
+
+## Late rows and the acknowledgement limit (2026-12-30)
+
+A room log is appended by both the Body and the child, so a row older than the newest one is normal. `TimelineIndex` orders and numbers only from the earliest position a change can reach (`set` and `setMany` share that path); rebuilding the whole id map per late row blocked the child past the Body's 5 s acknowledgement limit on a 620 k-row room. The limit is unchanged.
+
+The child and the Body each write one `BellTeam loop stall:` line when their event loop stands still for 500 ms or more (start, ms, thread CPU and run-queue wait, GC, the calls started last; the Body's side is in [integration](../integration/README.md#body-loop-stall-line-bug-332bfe76b23b-r2-2026-12-30)). The line is written one timer tick after the stall, because GC entries arrive after the pause; a failed `/proc` read leaves the CPU fields empty. Module: `src/loop-stall-log.mjs` (`watchLoopStalls`, `noteOperation`).
+
+```mermaid
+flowchart LR
+  Entry["conversation-entry"] --> Watch["watchLoopStalls (100 ms timer)"]
+  Dispatch["dispatcher.execute"] --> Note["noteOperation"] --> Watch
+  Watch -->|"stall >= 500 ms"| Log["stderr line"]
+```
+
+Line format (both processes): the module stderr record masks quoted text, redacts runs of 40 or more `[A-Za-z0-9+=_-]` and cuts at 300 characters ([module-process.md](../runtime/module-process.md) ML02, unchanged), so the line has no quotes and no JSON:
+
+```
+BellTeam loop stall: process=conversation start=2026-12-30T09:54:38.123Z ms=663 cpuMs=700 runqueueMs=38 gcMs=0 ops=room.post,history.page:room-6d9a1bb0
+```
+
+- Fields in this order; a time that cannot be read is `-`. `ms` is the time beyond the 100 ms timer interval, so the end is `start` + `ms` + 100 ms.
+- `ops` is last and newest first, `method` or `method:id`, joined by commas, so the 300-character cut drops only the oldest calls. `:` and `,` end a token, so a method, a Bot or room id or a UUID stays readable; an id of 40 or more such characters is redacted.

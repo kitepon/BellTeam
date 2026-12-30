@@ -55,7 +55,7 @@ struct AccountLimitResetRequest: Encodable {
     private enum CodingKeys: String, CodingKey { case observedLimits }
 
     init?(harness: String = "claude", slot: AccountSlot) {
-        guard let harness = RateLimitFallbackHarness(rawValue: harness), harness != .geminiWeb,
+        guard let harness = RateLimitFallbackHarness(rawValue: harness),
               slot.slot == "1st" || (harness == .claude && slot.slot == "2nd"),
               !slot.limits.isEmpty else { return nil }
         let observations = slot.limits.compactMap { limit in
@@ -96,7 +96,9 @@ enum AccountText {
     static func slotName(_ slot: String) -> String { slot == "2nd" ? String(localized: "2つ目のアカウント") : String(localized: "1つ目のアカウント") }
 
     static func scopeName(_ scope: String) -> String {
-        ["fable": "Fable", "opus": "Opus", "sonnet": "Sonnet", "haiku": "Haiku"][scope] ?? scope
+        // Gemini Web scopes are model:<name> (harness-accounts.md "Gemini Web in the account list").
+        if scope.hasPrefix("model:") { let name = scope.dropFirst("model:".count); return name.prefix(1).uppercased() + name.dropFirst() }
+        return ["fable": "Fable", "opus": "Opus", "sonnet": "Sonnet", "haiku": "Haiku"][scope] ?? scope
     }
 
     /// 日本時間の「HH:mm」（今日以外は「M/d HH:mm」）。読めなければnil。

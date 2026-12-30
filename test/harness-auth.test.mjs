@@ -296,3 +296,31 @@ test('初期設定のrelogin: falseは、認証済みの所からログインを
   assert.equal(snapshot.auth.status, 'authenticated')
   assert.equal(Object.hasOwn(client.calls.at(-1)[1], 'relogin'), false)
 })
+
+const laneReply = { structuredContent: { schema: 'aiterm.agent-auth-result.v1', status: 'authenticated' } }
+const tick = () => new Promise(resolve => setImmediate(resolve))
+
+test('a slow terminal delays no other login (F63)', async () => {
+  const auth = new HarnessAuth({ bots: new Map(), client: { call: (_name, args) =>
+    args.terminalId === 'slow' ? new Promise(() => {}) : Promise.resolve(laneReply) } })
+  auth.status('codex', { terminalId: 'slow' })
+  // claude:2nd has no accounts port here, so it rejects; it only has to settle.
+  await Promise.all([auth.status('claude'), auth.status('claude', { slot: '2nd' }).catch(() => {}),
+    auth.status('codex'), auth.status('codex', { terminalId: 'fast' })])
+})
+
+test('same login stays in order past a rejection, and settled lanes are dropped (F63)', async () => {
+  const calls = []
+  const auth = new HarnessAuth({ bots: new Map(), client: { call: () => new Promise((resolve, reject) => calls.push({ resolve, reject })) } })
+  const first = auth.status('claude'), second = auth.status('claude', { slot: '1st' }), third = auth.status('claude', { slot: undefined })
+  const failed = assert.rejects(first, /first/u)
+  await tick(); assert.equal(calls.length, 1)
+  calls[0].reject(new Error('first')); await failed
+  await tick(); assert.equal(calls.length, 2)
+  calls[1].resolve(laneReply); await second
+  await tick(); assert.equal(calls.length, 3)
+  calls[2].resolve(laneReply); await third
+  await assert.rejects(auth.status('codex', { terminalId: 5 }), { code: 'HARNESS_AUTH_TERMINAL_INVALID' })
+  await assert.rejects(auth.status('nope'), { code: 'HARNESS_AUTH_HARNESS_INVALID' })
+  assert.equal(auth.pending.size, 0)
+})

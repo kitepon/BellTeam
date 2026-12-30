@@ -27,12 +27,14 @@
   ],
   "source": [
     "scripts/package-server.mjs",
+    "THIRD_PARTY_NOTICES.md",
     "scripts/test.mjs",
     "scripts/promote-server-image.mjs",
     "distribution/server/compose.yaml",
     ".github/workflows/pr-main.yml",
     "scripts/prune-absorbed-branches.sh",
     "test/prune-absorbed-branches.test.mjs",
+    "test/test-runner-hang.test.mjs",
     ".github/workflows/publish-server-image.yml",
     "compose.yaml",
     "distribution/server/compose.aiterm-checkpoint.yaml",
@@ -52,6 +54,7 @@
     "scripts/package-notifications.py",
     "scripts/verify-notifications.py",
     "scripts/module_artifact_package.py",
+    "test/web-gateway-payload.test.py",
     "scripts/module_artifact_verifier.py",
     "config/notifications-verification.json",
     ".github/workflows/publish-notifications.yml",
@@ -118,6 +121,7 @@
     "docs/evidence/2026-10-25-sec021-review-ca-preparation.md",
     "docs/privacy-policy-draft.md",
     "docs/server-administration.en.md",
+    "docs/server-backup.en.md",
     "docs/server-distribution.md",
     "docs/server-installation.en.md",
     "docs/server-installation.md",
@@ -164,7 +168,6 @@
     "test/sce-headers-installer.py",
     "test/sce-headers-installer.test.mjs",
     "test/server-aiterm-checkpoint-compose.test.mjs",
-    "test/server-image-paths.test.mjs",
     "test/update-catalog.test.py",
     "test/workflow-action-pins.test.mjs"
   ]

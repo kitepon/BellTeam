@@ -134,6 +134,7 @@ test('scope-aware reset preserves exact observations and leaves stale limits in 
     ['codex', 'all'],
     ['grok', 'all'],
     ['cursor', 'other_models:composer-2'],
+    ['gemini-web', 'model:carbon'],
   ]
   for (const [harness, scope] of observations) {
     const remaining = [{ scope, limitId: 'new-observation' }]

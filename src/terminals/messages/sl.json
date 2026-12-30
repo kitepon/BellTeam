@@ -27,5 +27,17 @@
   "kind.sudo": "geslo sudo",
   "secret.label": "{kind} terminala {id}",
   "secret.loginLabel": "Geslo za prijavo naprave {os} terminala {id}",
-  "folder.insideGit": "Ta mapa je na napravi {os} znotraj repozitorija Git. Izberite mapo zunaj vseh repozitorijev."
+  "folder.insideGit": "Ta mapa je na napravi {os} znotraj repozitorija Git. Izberite mapo zunaj vseh repozitorijev.",
+  "products.node": "Posodobite Node.js v tem terminalu na različico 22 ali novejšo.",
+  "products.install": "Namestitev v tem terminalu ni uspela. Ob naslednjem zagonu bo ponovljena.",
+  "products.addon": "Potreben je KiteTab 1.0.0 (različica z dodatkom za Chrome), ki še ni izšla. Za zdaj ni treba storiti ničesar.",
+  "products.openChrome": "KiteTab deluje, ko je Chrome odprt in je dodatek KiteTab sprejet. Sejo, zagnano prej, je treba zagnati znova.",
+  "products.access": "V tem terminalu med pripomočki za ljudi s posebnimi potrebami dovolite upravljanje prek SSH.",
+  "products.desktop": "Ta povezava ne more upravljati namizja (ni interaktivne seje namizja).",
+  "products.retry": "Tega terminala ni bilo mogoče preveriti. Ob naslednjem zagonu bo poskus ponovljen.",
+  "products.uv": "V ta terminal namestite uv.",
+  "products.recallRun": "Če želite uporabljati KiteRecall, v tem terminalu zaženite: {command}",
+  "products.typesafeKey": "Zapišite svoj ključ API TypeSafe v datoteko in zaženite: {command} (prevzem nastavitev jev-bookmarks: kiterecall install)",
+  "products.history": "Zgodovine Chroma ni mogoče prebrati. V tem terminalu enkrat zaženite Chrome in dovolite dostop do zgodovine.",
+  "products.typesafe": "KiteRecall z vašim ključem pošilja v TypeSafe naslove strani, imena gostiteljev in poti (pri keep tudi zakrito besedilo)."
 }

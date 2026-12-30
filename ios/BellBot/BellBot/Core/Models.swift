@@ -1,9 +1,43 @@
 import Foundation
 
+/// conversation clone-chat.md: an addressable clone of a Bot (`GET /api/bots` `clones[]`).
+struct CloneRef: Decodable, Equatable, Identifiable {
+    let cloneId: String
+    var number: Int? = nil
+    var id: String { cloneId }
+    var label: String { number.map { String(localized: "分身\($0)") } ?? String(localized: "分身") }
+}
+
+/// Owner ↔ clone chat: the tab is nil (all), `main`, or a clone id.
+enum CloneChat {
+    static func address(_ botId: String, _ cloneId: String) -> String { "\(botId)#\(cloneId)" }
+    static func botId(of address: String) -> String { String(address.prefix { $0 != "#" }) }
+    /// Appended to a direct history read.
+    static func query(_ tab: String?) -> String { tab.map { "&seat=\($0)" } ?? "" }
+    /// Only a clone tab addresses a clone; all and 本体 send to main.
+    static func sendCloneId(_ tab: String?, clones: [CloneRef]) -> String? { clones.first { $0.cloneId == tab }?.cloneId }
+    /// A tab whose clone is gone returns to all.
+    static func tab(_ tab: String?, clones: [CloneRef]) -> String? { tab == "main" || clones.contains { $0.cloneId == tab } ? tab : nil }
+    /// Room targets without clones that are gone.
+    static func targets(_ targets: Set<String>, clones: [String: [CloneRef]]) -> Set<String> {
+        targets.filter { target in !target.contains("#") || clones[botId(of: target)]?.contains { address(botId(of: target), $0.cloneId) == target } == true }
+    }
+}
+
+/// Active clones (work-graph behavior-spec.md): the main seat plus its clones; nil when nothing clone-related is drawn.
+enum CloneCount {
+    static func total(_ activeCloneCount: Int?) -> Int? { activeCloneCount.flatMap { $0 > 0 ? $0 + 1 : nil } }
+}
+
 struct Bot: Decodable, Identifiable, Equatable {
     let id: String
     let name: String
     let displayName: String
+    /// Room bubble header: `name（担当）`, or the name alone without an assignment (conversation.md).
+    var roomSenderName: String {
+        let duty = position.trimmingCharacters(in: .whitespacesAndNewlines)
+        return duty.isEmpty ? name : "\(name)（\(duty)）"
+    }
     let harness: String
     let model: String
     let reasoningEffort: String
@@ -34,6 +68,8 @@ struct Bot: Decodable, Identifiable, Equatable {
     var projectRoot: String? = nil
     /// remote-seat.md "Launch notice" (#892). nil = no notice, an older body, or a malformed value.
     var seatLaunch: SeatLaunch? = nil
+    /// execution limit-wait.md. nil = not waiting for a usage limit, an older body, or a malformed value.
+    var limitWait: LimitWait? = nil
     /// execution configuration-requests.md "Application view". nil = no record, an older body, or a malformed value.
     var configurationApplication: ConfigurationApplication? = nil
     /// Read-only; set only for a member still on a retired harness (a365). Never sent back in a PATCH.
@@ -43,10 +79,18 @@ struct Bot: Decodable, Identifiable, Equatable {
     var isPinned: Bool { pinnedAt != nil }
     /// Set only while the member runs on a rate-limit fallback step. nil = not in fallback, an older body, or a malformed value.
     var activeFallback: ActiveFallback? = nil
+    /// Addressable clones. nil = none, or a body that predates them.
+    var clones: [CloneRef]? = nil
+    /// seat-clones SC6. nil = no clones, or a body that predates them.
+    var activeCloneCount: Int? = nil
+
+    /// Catalog display name of `model` (members/profiles.md "Model pill display label"). nil = unknown or an older body.
+    var modelLabel: String? = nil
 
     /// Composer model pill text: the fallback model and effort while in fallback, else the configured ones.
     var modelPillText: String {
-        let model = activeFallback?.model ?? self.model
+        let label = activeFallback.map(\.modelLabel) ?? modelLabel
+        let model = label.flatMap { $0.isEmpty ? nil : $0 } ?? activeFallback?.model ?? self.model
         let effort = activeFallback.map { $0.reasoningEffort ?? "" } ?? reasoningEffort
         return (model.isEmpty ? String(localized: "既定モデル") : model) + (effort.isEmpty ? "" : " · \(EffortText.label(effort))")
     }
@@ -56,6 +100,19 @@ struct ActiveFallback: Decodable, Equatable {
     let harness: String
     let model: String
     var reasoningEffort: String? = nil
+    var modelLabel: String? = nil
+}
+
+/// Bot `limitWait`: the member waits for a usage limit. `resetAt` (ISO) is when it can be used again, if known.
+struct LimitWait: Decodable, Equatable {
+    var resetAt: String?
+
+    /// The line under the name, in the app's language and the device's time zone. The date is shown: a wait can last days.
+    var line: String {
+        guard let date = resetAt.flatMap(BellDate.parse) else { return String(localized: "利用上限で待っています") }
+        let at = date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(AppLanguage.locale))
+        return String(localized: "利用上限で待っています。\(at)から使えます")
+    }
 }
 
 extension Array where Element == Bot {
@@ -132,7 +189,7 @@ extension Bot {
     private enum CodingKeys: String, CodingKey {
         case id, name, displayName, harness, model, reasoningEffort, fastMode, interactionMode, runtimeMode, configurationLocked, color, profileText, personality
         case speechStyle, position, assignment, jobTitleId, jobTitle, role, avatar, avatarVersion, avatarLargeVersion, deleting, online, recent, currentWork, account
-        case terminalId, projectRoot, seatLaunch, configurationApplication, harnessNotice, pinnedAt, activeFallback
+        case terminalId, projectRoot, seatLaunch, limitWait, configurationApplication, harnessNotice, pinnedAt, activeFallback, clones, activeCloneCount, modelLabel
     }
 
     init(from decoder: Decoder) throws {
@@ -167,10 +224,14 @@ extension Bot {
         projectRoot = try c.decodeIfPresent(String.self, forKey: .projectRoot)
         // A malformed notice must not break the member list: read it as absent.
         seatLaunch = try? c.decodeIfPresent(SeatLaunch.self, forKey: .seatLaunch)
+        limitWait = try? c.decodeIfPresent(LimitWait.self, forKey: .limitWait)
         configurationApplication = try? c.decodeIfPresent(ConfigurationApplication.self, forKey: .configurationApplication)
         harnessNotice = try? c.decodeIfPresent(String.self, forKey: .harnessNotice)
         pinnedAt = try? c.decodeIfPresent(String.self, forKey: .pinnedAt)
         activeFallback = try? c.decodeIfPresent(ActiveFallback.self, forKey: .activeFallback)
+        clones = try? c.decodeIfPresent([CloneRef].self, forKey: .clones)
+        activeCloneCount = try? c.decodeIfPresent(Int.self, forKey: .activeCloneCount)
+        modelLabel = try? c.decodeIfPresent(String.self, forKey: .modelLabel)
     }
 }
 
@@ -315,7 +376,7 @@ struct TimelineMessage: Decodable, Identifiable, Equatable {
     let id: String
     let kind: String?
     let direction: String?
-    let sender: Member?
+    var sender: Member?
     let targets: [Member]?
     let at: String
     var message: String?
@@ -326,12 +387,17 @@ struct TimelineMessage: Decodable, Identifiable, Equatable {
     let delivery: String?
     let deliveries: [Delivery]?
     let routing: RoomRouting?
-    let peerName: String?
+    var peerName: String?
+    /// Peer rows only: the other member's id.
+    var peer: String? = nil
     let peerPosition: String?
     let secretRequest: SecretRequest?
     let ownerQuestion: OwnerQuestion?
     /// conversation fork-inquiry.md "Records and display". Absent on the main seat and on old bodies.
     var seat: MessageSeat? = nil
+    /// clone-chat.md: set on a clone's row (`fromSeat`) and on an Owner row addressed to a clone (`toSeat`).
+    var fromSeat: MessageSeat? = nil
+    var toSeat: MessageSeat? = nil
     /// Direct rows only. A room row never reads a top-level value; its evidence is `deliveries[i].deliveryTracking`.
     var deliveryTracking: DeliveryTracking? = nil
     /// conversation reply.md. Absent when the row is not a reply and on old bodies.
@@ -358,6 +424,32 @@ struct TimelineMessage: Decodable, Identifiable, Equatable {
 
     var isOutgoing: Bool { direction == "outgoing" || sender?.id == "user" }
     var isFork: Bool { seat?.kind == "fork" }
+    /// A bubble spoken by the log's own clone. A peer row from another Bot's clone does not count.
+    var isCloneSpeech: Bool { !isOutgoing && !isPeer && fromSeat?.kind == "clone" }
+    /// "→ 分身N" on a row addressed to a clone.
+    var cloneRecipient: String? {
+        guard isOutgoing, toSeat?.kind == "clone" else { return nil }
+        return CloneRef(cloneId: toSeat?.cloneId ?? "", number: toSeat?.number).label
+    }
+    /// The row belongs to a clone on this log's own side, so the Bot's rows need speaker headers.
+    var hasOwnClone: Bool { isCloneSpeech || cloneRecipient != nil }
+    /// conversation clone-chat.md "Speaker name": the server's names for a clone are Japanese, so the app names it from the
+    /// member's name in its own list and its own label. A member the list does not have keeps the server's name.
+    func namingClones(_ memberName: (String) -> String?) -> TimelineMessage {
+        func built(_ id: String?, _ seat: MessageSeat?) -> String? {
+            guard let id, let member = memberName(id) else { return nil }
+            let label = CloneRef(cloneId: "", number: seat?.number).label
+            return String(localized: "\(member)（\(label)）")
+        }
+        var row = self
+        if isCloneSpeech, let sender, let name = built(sender.id, fromSeat) {
+            row.sender = Member(id: sender.id, name: name, displayName: nil, position: sender.position)
+        }
+        if isPeer, direction == "received", fromSeat?.kind == "clone", let name = built(peer, fromSeat) { row.peerName = name }
+        if let clone = replyTo?.senderClone, let name = built(replyTo?.senderID, clone) { row.replyTo?.senderName = name }
+        if let clone = origin?.fromClone, let name = built(origin?.fromID, clone) { row.origin?.fromName = name }
+        return row
+    }
     /// conversation forward.md "What can be forwarded": message / interim / peer rows and room messages. Not cards, not a row the server has not saved.
     var isForwardable: Bool {
         guard secretRequest == nil, ownerQuestion == nil, !id.hasPrefix("local-pending-") else { return false }
@@ -395,19 +487,25 @@ struct TimelineMessage: Decodable, Identifiable, Equatable {
 /// 転送・共有された行の印（conversation forward.md）。`message`はコメント＋内容で、`contentStart`（Unicodeスカラー数）で分ける。
 struct MessageOrigin: Decodable, Equatable {
     let kind: String
-    let fromName: String?
+    var fromName: String?
+    var fromID: String? = nil
+    /// `from.clone: {number?}`: the original author was a clone.
+    var fromClone: MessageSeat? = nil
     let at: String?
     let contentStart: Int
     let app: String?
     let urls: [String]
 
     private enum CodingKeys: String, CodingKey { case kind, from, at, contentStart, app, urls }
-    private struct From: Decodable { let name: String? }
+    private struct From: Decodable { let id: String?; let name: String?; let clone: MessageSeat? }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         kind = (try? c.decode(String.self, forKey: .kind)) ?? ""
-        fromName = (try? c.decode(From.self, forKey: .from))?.name
+        let from = try? c.decode(From.self, forKey: .from)
+        fromName = from?.name
+        fromID = from?.id
+        fromClone = from?.clone
         at = try? c.decode(String.self, forKey: .at)
         contentStart = max(0, (try? c.decode(Int.self, forKey: .contentStart)) ?? 0)
         app = try? c.decode(String.self, forKey: .app)
@@ -435,7 +533,9 @@ struct ReplyReference: Decodable, Equatable {
     let id: String
     let available: Bool
     let senderID: String?
-    let senderName: String?
+    var senderName: String?
+    /// `sender.clone: {number?}`: the quoted row was a clone's.
+    var senderClone: MessageSeat? = nil
     let text: String
     let truncated: Bool
     let image: Bool
@@ -447,7 +547,7 @@ struct ReplyReference: Decodable, Equatable {
     let selection: String?
 
     private enum CodingKeys: String, CodingKey { case id, available, sender, text, truncated, image, part, range }
-    private struct Sender: Decodable { let id: String?; let name: String? }
+    private struct Sender: Decodable { let id: String?; let name: String?; let clone: MessageSeat? }
     private struct Range: Decodable { let start: Int? }
 
     init(from decoder: Decoder) throws {
@@ -457,6 +557,7 @@ struct ReplyReference: Decodable, Equatable {
         let sender = try? c.decode(Sender.self, forKey: .sender)
         senderID = sender?.id
         senderName = sender?.name
+        senderClone = sender?.clone
         text = (try? c.decode(String.self, forKey: .text)) ?? ""
         truncated = (try? c.decode(Bool.self, forKey: .truncated)) ?? false
         image = (try? c.decode(Bool.self, forKey: .image)) ?? false
@@ -492,11 +593,16 @@ struct ReplyReference: Decodable, Equatable {
 /// `kind` nil (or unknown) so the row stays a main-seat row and never breaks the timeline.
 struct MessageSeat: Decodable, Equatable {
     let kind: String?
+    var cloneId: String? = nil
+    var number: Int? = nil
 
-    private enum CodingKeys: String, CodingKey { case kind }
+    private enum CodingKeys: String, CodingKey { case kind, cloneId, number }
 
     init(from decoder: Decoder) {
-        kind = try? decoder.container(keyedBy: CodingKeys.self).decodeIfPresent(String.self, forKey: .kind)
+        let container = try? decoder.container(keyedBy: CodingKeys.self)
+        kind = try? container?.decodeIfPresent(String.self, forKey: .kind)
+        cloneId = try? container?.decodeIfPresent(String.self, forKey: .cloneId)
+        number = try? container?.decodeIfPresent(Int.self, forKey: .number)
     }
 }
 
@@ -1157,6 +1263,8 @@ struct SendMessageBody: Encodable {
     var mode: String? = nil
     /// conversation reply.md: the id of the picked item of this conversation. Omitted when the send is not a reply.
     var replyTo: String? = nil
+    /// conversation clone-chat.md: a direct post to a clone. Omitted for main.
+    var cloneId: String? = nil
     /// conversation reply.md "Quoting a selected part": the selected text as shown. The offset hint is omitted because the text is rendered Markdown.
     var replyQuote: ReplyQuoteBody? = nil
     /// conversation forward.md: which existing message to copy. The server builds the text; the client sends only where it is.
@@ -1164,7 +1272,7 @@ struct SendMessageBody: Encodable {
 
     private enum CodingKeys: String, CodingKey {
         case message, images, files, targets, mode, forward
-        case replyTo = "reply_to", replyQuote = "reply_quote"
+        case replyTo = "reply_to", replyQuote = "reply_quote", cloneId = "clone_id"
     }
 }
 

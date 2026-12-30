@@ -270,8 +270,7 @@ Az értesítések leállítása is sikertelen. {0}</value></data>
   <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Küldés</value></data>
   <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>A hivatalos webhely URL-je nem ellenőrizhető. Frissítse az állapotot.</value></data>
   <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>A művelet célja nem azonosítható. Frissítse az állapotot.</value></data>
-  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Hitelesítési kód</value></data>
-  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Küldés…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Hitelesítés…</value></data>
   <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Kód küldése</value></data>
   <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Hivatalos webhely</value></data>
   <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>A hivatalos webhely nem nyitható meg. {0}</value></data>
@@ -356,6 +355,8 @@ Az értesítések leállítása is sikertelen. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Döntés</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Döntés megnyitása</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>A részleteket és a jegyzeteket töröltük</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>A részleteket és a jegyzeteket a tárolási helyre helyeztük át</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Fa</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Napló {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Eszköz</value></data>
@@ -542,16 +543,13 @@ Az értesítések leállítása is sikertelen. {0}</value></data>
   <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Válasz</value></data>
   <data name="MessageCard_replyButton_2" xml:space="preserve"><value>Válasz az üzenetre</value></data>
   <data name="OnboardingView_Accept_1" xml:space="preserve"><value>A hitelesítés állapota nem olvasható.</value></data>
-  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Sikeres hitelesítés. Erősítse meg, majd kezdjen beszélgetni a segítővel.</value></data>
   <data name="OnboardingView_Description_2" xml:space="preserve"><value>Nézze át a hitelesítés lépéseit.</value></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>Sikertelen hitelesítés. Nézze meg a megjelenített okot.</value></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>Várakozás a hivatalos hitelesítésre.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>A BellTeam első lépései</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Válasszon AI-t, majd hitelesítsen a hivatalos oldalon. Ezután a segítővel beszélgetve folytathatja a beállítást.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Válassz egy AI-t a kezdéshez, és jelentkezz be a hivatalos oldalán. Később bármikor hozzáadhatsz más AI-kat a beállításokban.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Hivatalos hitelesítés</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Ellenőrzés és indítás</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Állapot frissítése</value></data>
-  <data name="OnboardingView_Render_6" xml:space="preserve"><value>AI váltása</value></data>
   <data name="OnboardingView_Render_7" xml:space="preserve"><value>Szerver váltása</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>A hitelesítési képernyő frissült. Folytatás előtt ellenőrizze az állapotot.</value></data>
   <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Fejezze be a hivatalos hitelesítést, majd ellenőrizze újra.</value></data>
@@ -848,8 +846,8 @@ Szeretném ezt beállítani.</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Nem nyitható meg a böngésző. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Hiányzik a beépített dokumentum: {0}.</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>A product.json fájlból hiányzik: {0}.</value></data>
-  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Beállítás AI segítségével</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>A GitHub URL-jét és a kérést a PC-t kezelni tudó AI kapja meg.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Beállítás AI-val (ajánlott)</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Add át a PC-t kezelni képes AI-nak (Claude Code, Codex, Cursor stb.), hogy elindítsa a szervert, majd írd be a megjelenő URL-t az előző képernyőn.</value></data>
   <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>URL és kérés másolása</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>GitHub megnyitása böngészőben</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Útmutató és fájlok megnyitása PC-n</value></data>
@@ -857,9 +855,9 @@ Szeretném ezt beállítani.</value></data>
   <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>Tovább</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Futtassa a BellTeam szervert saját PC-jén vagy szerverén, és csatlakozzon innen.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Első beállítás</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>A Docker beállításától a csatlakozásig</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Bízd az AI-ra, vagy állítsd be PC-n 3 lépésben</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Már van szerverem</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Ezen a gépen a http://localhost:18891 címet, a helyi hálózat másik gépén a BellTeam URL-jét adja meg. Külső kapcsolathoz HTTPS-t használjon.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Írd be az indításkor megjelenő URL-t (ugyanazon a PC-n http://localhost:18891, telefonon vagy másik PC-n például http://192.168.x.x:18891). Külső kapcsolathoz használj HTTPS-t.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam szerver URL-je</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>A BellTeam nem érhető el</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Ellenőrizze, hogy fut-e a szerver, és ez az eszköz ugyanazon a hálózaton van-e, majd próbálja újra.</value></data>
@@ -1125,7 +1123,7 @@ Szeretném ezt beállítani.</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>A(z) „{0}” ütemezés törlődik. A korábbi futások eredményei megmaradnak. A törlés végleges.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Felhasználási feltételek</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Üzemeltető: kitepon.dev　Kapcsolat: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Folytatás előfizetés nélkül (ingyenes: beszélgetés az útmutatóval a kezdeti beállításkor, megtekintés, exportálás)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Ingyenes csatlakozás a szerverhez és kezdeti beállítás</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Felhasználási feltételek</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Adatvédelmi szabályzat</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Támogatás</value></data>
@@ -1195,4 +1193,83 @@ Szeretném ezt beállítani.</value></data>
   <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>Ez az MCP nem módosítható.</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Ez az MCP nem található (már törölték).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>A megadott adatok nem fogadhatók el: {0}</value></data>
+  <data name="AuthGuide_LeadPasteCode" xml:space="preserve"><value>Jelentkezz be a hivatalos oldalon, majd illeszd be a megjelenő hitelesítési kódot.</value></data>
+  <data name="AuthGuide_LeadDeviceCode" xml:space="preserve"><value>Másold ki az alábbi ellenőrző kódot, nyisd meg a hivatalos oldalt, majd add meg a kódot a bejelentkezéshez.</value></data>
+  <data name="AuthGuide_LeadOpenUrl" xml:space="preserve"><value>Nyisd meg a hivatalos oldalt, és fejezd be a bejelentkezést. Ezután a képernyő automatikusan átvált.</value></data>
+  <data name="AuthGuide_LeadSelect" xml:space="preserve"><value>Válaszd ki a hivatalos bejelentkezés módját.</value></data>
+  <data name="AuthGuide_Step1Open" xml:space="preserve"><value>1. Nyisd meg a hivatalos oldalt, és jelentkezz be</value></data>
+  <data name="AuthGuide_Step1Caption" xml:space="preserve"><value>Ha bejelentkezés után megjelenik egy hitelesítési kód, másold ki.</value></data>
+  <data name="AuthGuide_CopyUrl" xml:space="preserve"><value>URL másolása</value></data>
+  <data name="AuthGuide_Step1Code" xml:space="preserve"><value>1. Másold ki az ellenőrző kódot</value></data>
+  <data name="AuthGuide_Step2Code" xml:space="preserve"><value>2. Nyisd meg a hivatalos oldalt, és add meg a kódot</value></data>
+  <data name="AuthGuide_WaitingDevice" xml:space="preserve"><value>Várakozás a bejelentkezés befejezésére…</value></data>
+  <data name="AuthGuide_Step2Paste" xml:space="preserve"><value>2. Illeszd be a megjelenő hitelesítési kódot</value></data>
+  <data name="AuthGuide_CodePrompt" xml:space="preserve"><value>Hitelesítési kód beillesztése</value></data>
+  <data name="AuthGuide_Paste" xml:space="preserve"><value>Beillesztés</value></data>
+  <data name="AuthGuide_WaitingBrowser" xml:space="preserve"><value>Várakozás a böngészős bejelentkezésre… (Utána a képernyő automatikusan átvált.)</value></data>
+  <data name="AuthGuide_TerminalDisclosure" xml:space="preserve"><value>Terminál és billentyűleütések megjelenítése (ha elakadtál)</value></data>
+  <data name="AuthGuide_TerminalStarting" xml:space="preserve"><value>CLI indítása…</value></data>
+  <data name="Onboarding_PhaseTitle" xml:space="preserve"><value>{0} – hivatalos bejelentkezés</value></data>
+  <data name="Onboarding_SwitchAi" xml:space="preserve"><value>Másik AI választása</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>Sikeres bejelentkezés</value></data>
+  <data name="Onboarding_DoneBody" xml:space="preserve"><value>Kezdj beszélgetést a segítővel, és hozd létre első AI-csapatodat.</value></data>
+  <data name="Onboarding_StartGuide" xml:space="preserve"><value>Beszélgetés indítása a segítővel</value></data>
+  <data name="Onboarding_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max vagy Anthropic API)</value></data>
+  <data name="Onboarding_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro vagy OpenAI API)</value></data>
+  <data name="Onboarding_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI-fiók vagy API)</value></data>
+  <data name="Onboarding_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor-fiók)</value></data>
+  <data name="Onboarding_CueAntigravity" xml:space="preserve"><value>Google Antigravity (külön Google-fiók ajánlott az AI-hoz)</value></data>
+  <data name="Onboarding_AntigravityTitle" xml:space="preserve"><value>Ellenőrizd az Antigravityhez használt Google-fiókot</value></data>
+  <data name="Onboarding_AntigravityBody" xml:space="preserve"><value>Javasoljuk, hogy a mindennap használt Google-fiókodtól külön, csak az Antigravityhez létrehozott Google-fiókkal jelentkezz be. Folytatod így?</value></data>
+  <data name="Onboarding_PreparingInstall" xml:space="preserve"><value>A hivatalos eszköz előkészítése… (Első alkalommal kb. 20–30 másodperc.)</value></data>
+  <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>A hivatalos bejelentkezési oldal előkészítése…</value></data>
+  <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>A BellTeam szerver Macen, Windows PC-n vagy Linuxon fut (telefonon önmagában nem). Ha már fut, írd be az URL-t az előző képernyőn.</value></data>
+  <data name="FirstScreen_FreeScope" xml:space="preserve"><value>A szervertelepítési útmutató, a segítővel végzett kezdeti beállítás, a megtekintés és az exportálás ingyenes.</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Törlés (alapértelmezett)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Megőrzési idő</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Beszélgetési előzmények</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Munkamappák</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI-futtatási naplók</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Letöltött könyvtárak és létrehozott fájlok</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Befejezett feladatok</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} nap</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Korlátlan</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>A megadott időnél régebbi adatok törlődnek. Ez nem vonható vissza.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>A megadott időszaknál régebbi adatokat a célhelyre másoljuk, majd ellenőrzés után töröljük erről a szerverről. A letöltött programkönyvtárakat és a generált fájlokat másolás nélkül töröljük. Aki hozzáfér a célhelyhez, elolvashatja az adatokat. Előfordulhat, hogy a célhelyen lévő másolat az egyetlen biztonsági másolat. A hitelesítési naplóbejegyzéseket is a célhelyre másoljuk (hívó fél, elemnév, mappa, API-útvonal, titkos értékek nélkül).</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>A régi beszélgetési előzmények többé nem jelennek meg.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>A nem használt munkamappákat a célhelyre helyezzük át. Szükség esetén a Bot visszahelyezi őket.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>A megőrzési idő lejártával eltávolítjuk a befejezett feladatok részleteit és jegyzeteit. A cím és a dátum megmarad. A másolatok a terv Git-előzményeiben is megmaradnak.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Semmit sem töröltünk. Ok: {0}. A hitelesítési naplóbejegyzések azonban 90 nap után törlődnek.</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Mentés</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>NAS-beállítások</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Szerver</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Megosztás neve</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Mappa</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Felhasználónév</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Jelszó</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Kapcsolat tesztelése</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Használható</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Google Drive beállításai</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Bejelentkezés</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>A bejelentkezési képernyőn add meg ezt a kódot: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Bejelentkezési oldal megnyitása</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Utolsó futtatás: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Törölve: {0} · Áthelyezve: {1} · Sikertelen: {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Ezen a szerveren az adatmegőrzési beállítások nem érhetők el.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Betöltés…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Nem sikerült betölteni a beállításokat: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Nincs beállítva célhely</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>A célhely nem érhető el</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Nem sikerült bejelentkezni a célhelyre</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>A megosztott mappa nem található</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>A célhely eltér a beállítottól</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Várakozás a bejelentkezés befejezésére</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>A bejelentkezést elutasították</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>A bejelentkezési idő lejárt</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>Nincs szabad hely a célhelyen</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Nem lehet írni a célhelyre</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>A másolat nem egyezik az eredetivel</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>A megőrzési idő beállításai nem olvashatók</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Hiba történt a célhelyen</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Amíg nem választ és ment egy módszert, semmit sem törlünk.</value></data>
 </root>

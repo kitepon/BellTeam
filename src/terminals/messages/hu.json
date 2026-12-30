@@ -27,5 +27,17 @@
   "kind.sudo": "sudo-jelszó",
   "secret.label": "{id} terminál – {kind}",
   "secret.loginLabel": "{id} terminál – {os} bejelentkezési jelszava",
-  "folder.insideGit": "Ez a mappa a(z) {os} eszközön egy Git-tárolón belül van. Válasszon tárolón kívüli mappát."
+  "folder.insideGit": "Ez a mappa a(z) {os} eszközön egy Git-tárolón belül van. Válasszon tárolón kívüli mappát.",
+  "products.node": "Frissítse a Node.js-t ezen a terminálon 22-es vagy újabb verzióra.",
+  "products.install": "A telepítés sikertelen volt ezen a terminálon. A következő indításkor újra megpróbáljuk.",
+  "products.addon": "Ehhez a KiteTab 1.0.0 (a Chrome-bővítményes változat) szükséges, amely még nem jelent meg. Most nincs teendő.",
+  "products.openChrome": "A KiteTab akkor működik, ha a Chrome nyitva van, és a KiteTab bővítményt elfogadták. Az előtte indított munkamenetet újra kell indítani.",
+  "products.access": "Engedélyezze ezen a terminálon a Kisegítő lehetőségeknél az SSH-ról történő vezérlést.",
+  "products.desktop": "Ez a kapcsolat nem tudja vezérelni az asztalt (nincs interaktív asztali munkamenet).",
+  "products.retry": "Ezt a terminált nem sikerült ellenőrizni. A következő indításkor újra megpróbáljuk.",
+  "products.uv": "Telepítse az uv eszközt ezen a terminálon.",
+  "products.recallRun": "A KiteRecall használatához futtassa ezen a terminálon: {command}",
+  "products.typesafeKey": "Írja a TypeSafe API-kulcsát egy fájlba, majd futtassa: {command} (a jev-bookmarks beállításainak átvétele: kiterecall install)",
+  "products.history": "A Chrome előzményei nem olvashatók. Indítsa el egyszer a Chrome-ot ezen a terminálon, és engedélyezze az előzmények elérését.",
+  "products.typesafe": "A KiteRecall a saját kulcsával elküldi a TypeSafe-nek az oldalcímeket, a gazdagépneveket és az útvonalakat (keep esetén kitakart szöveget is)."
 }

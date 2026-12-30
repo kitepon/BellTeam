@@ -270,8 +270,7 @@ Proses menghentikan pemberitahuan juga gagal. {0}</value></data>
   <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Hantar input</value></data>
   <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>URL laman rasmi tidak dapat disahkan. Muat semula status.</value></data>
   <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>Sasaran tindakan tidak dapat disahkan. Muat semula status.</value></data>
-  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Kod pengesahan</value></data>
-  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Menghantar…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Mengesahkan…</value></data>
   <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Hantar kod pengesahan</value></data>
   <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Buka laman rasmi</value></data>
   <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Gagal membuka laman rasmi. {0}</value></data>
@@ -356,6 +355,8 @@ Proses menghentikan pemberitahuan juga gagal. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Keputusan</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Buka keputusan</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Butiran dan nota telah dipadam</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Butiran dan nota dipindahkan ke storan</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Pokok</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Log lama {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Alat</value></data>
@@ -542,16 +543,13 @@ Proses menghentikan pemberitahuan juga gagal. {0}</value></data>
   <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Balas</value></data>
   <data name="MessageCard_replyButton_2" xml:space="preserve"><value>Balas mesej ini</value></data>
   <data name="OnboardingView_Accept_1" xml:space="preserve"><value>Gagal membaca status pengesahan.</value></data>
-  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Disahkan. Sahkan untuk mula berbual dengan pembimbing.</value></data>
   <data name="OnboardingView_Description_2" xml:space="preserve"><value>Semak langkah pengesahan.</value></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>Pengesahan gagal. Semak sebab yang dipaparkan.</value></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>Menunggu pengesahan rasmi selesai.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>Mulakan BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Pilih AI pertama dan sahkan di laman rasmi. Kemudian, teruskan persediaan dengan berbual bersama pembimbing.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Pilih satu AI untuk bermula dan log masuk di laman rasmi. Anda boleh menambah AI lain pada bila-bila masa dalam Tetapan.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Pengesahan rasmi</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Sahkan dan mula</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Segar semula status</value></data>
-  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Tukar AI</value></data>
   <data name="OnboardingView_Render_7" xml:space="preserve"><value>Tukar pelayan</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Skrin pengesahan dikemas kini. Semak status sebelum meneruskan.</value></data>
   <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Selesaikan pengesahan rasmi, kemudian semak semula.</value></data>
@@ -848,8 +846,8 @@ Saya mahu sediakan ini</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Gagal membuka pelayar. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Bahan terbina dalam {0} tidak ditemui.</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>{0} tiada dalam product.json.</value></data>
-  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Serahkan persediaan kepada AI</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Berikan URL GitHub dan teks permintaan kepada AI yang boleh mengendalikan PC.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Serahkan persediaan kepada AI (disyorkan)</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Berikan arahan ini kepada AI yang boleh mengawal PC (Claude Code, Codex, Cursor dll.) untuk memulakan pelayan, kemudian masukkan URL yang dipaparkan pada skrin sebelumnya.</value></data>
   <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>Salin URL dan permintaan</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Buka GitHub dalam pelayar</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Buka panduan PC dan fail edaran</value></data>
@@ -857,9 +855,9 @@ Saya mahu sediakan ini</value></data>
   <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>Teruskan</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Jalankan BellTeam pada PC atau pelayan anda, kemudian sambung melalui aplikasi ini.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Kali pertama</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Dari persediaan Docker hingga sambungan aplikasi</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Serahkan kepada AI atau ikut 3 langkah di PC</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Pelayan sudah sedia</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Masukkan http://localhost:18891 jika pada mesin yang sama, atau URL BellTeam jika pada mesin lain dalam rangkaian yang sama. Gunakan HTTPS untuk sambungan luar.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Masukkan URL yang dipaparkan semasa pelayan dimulakan (http://localhost:18891 pada PC yang sama atau http://192.168.x.x:18891 pada telefon atau PC lain). Gunakan HTTPS untuk sambungan luar.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Gagal menyambung ke BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Pastikan pelayan berjalan dan peranti ini berada pada rangkaian yang sama, kemudian cuba lagi.</value></data>
@@ -1125,7 +1123,7 @@ Saya mahu sediakan ini</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Jadual “{0}” akan dipadam. Hasil pelaksanaan terdahulu kekal. Jadual ini tidak boleh dipulihkan.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Syarat Penggunaan</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Pengendali: kitepon.dev　Pertanyaan: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Teruskan tanpa langganan (percuma: sembang dengan pemandu semasa persediaan awal, lihat, eksport)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Sambung ke pelayan dan mulakan persediaan secara percuma</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Terma Penggunaan</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Dasar Privasi</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Sokongan</value></data>
@@ -1195,4 +1193,83 @@ Saya mahu sediakan ini</value></data>
   <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>MCP ini tidak boleh diubah.</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>MCP ini tidak ditemui (sudah dipadam).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Input tidak dapat diterima: {0}</value></data>
+  <data name="AuthGuide_LeadPasteCode" xml:space="preserve"><value>Log masuk di laman rasmi dan tampal kod pengesahan yang dipaparkan.</value></data>
+  <data name="AuthGuide_LeadDeviceCode" xml:space="preserve"><value>Salin kod pengesahan di bawah, buka laman rasmi dan masukkan kod untuk log masuk.</value></data>
+  <data name="AuthGuide_LeadOpenUrl" xml:space="preserve"><value>Buka laman rasmi dan selesaikan log masuk. Skrin akan bertukar secara automatik.</value></data>
+  <data name="AuthGuide_LeadSelect" xml:space="preserve"><value>Pilih cara untuk log masuk di laman rasmi.</value></data>
+  <data name="AuthGuide_Step1Open" xml:space="preserve"><value>1. Buka laman rasmi dan log masuk</value></data>
+  <data name="AuthGuide_Step1Caption" xml:space="preserve"><value>Salin kod pengesahan jika dipaparkan selepas log masuk.</value></data>
+  <data name="AuthGuide_CopyUrl" xml:space="preserve"><value>Salin URL</value></data>
+  <data name="AuthGuide_Step1Code" xml:space="preserve"><value>1. Salin kod pengesahan</value></data>
+  <data name="AuthGuide_Step2Code" xml:space="preserve"><value>2. Buka laman rasmi dan masukkan kod</value></data>
+  <data name="AuthGuide_WaitingDevice" xml:space="preserve"><value>Menunggu log masuk selesai secara automatik…</value></data>
+  <data name="AuthGuide_Step2Paste" xml:space="preserve"><value>2. Tampal kod pengesahan yang dipaparkan</value></data>
+  <data name="AuthGuide_CodePrompt" xml:space="preserve"><value>Tampal kod pengesahan</value></data>
+  <data name="AuthGuide_Paste" xml:space="preserve"><value>Tampal</value></data>
+  <data name="AuthGuide_WaitingBrowser" xml:space="preserve"><value>Menunggu log masuk di pelayar selesai… (Skrin akan bertukar secara automatik)</value></data>
+  <data name="AuthGuide_TerminalDisclosure" xml:space="preserve"><value>Tunjukkan skrin terminal dan kawalan kekunci (jika ada masalah)</value></data>
+  <data name="AuthGuide_TerminalStarting" xml:space="preserve"><value>Memulakan CLI…</value></data>
+  <data name="Onboarding_PhaseTitle" xml:space="preserve"><value>Log masuk rasmi {0}</value></data>
+  <data name="Onboarding_SwitchAi" xml:space="preserve"><value>Pilih AI lain</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>Berjaya log masuk</value></data>
+  <data name="Onboarding_DoneBody" xml:space="preserve"><value>Mulakan perbualan dengan pembimbing untuk membina pasukan AI pertama anda.</value></data>
+  <data name="Onboarding_StartGuide" xml:space="preserve"><value>Mula berbual dengan pembimbing</value></data>
+  <data name="Onboarding_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max atau Anthropic API)</value></data>
+  <data name="Onboarding_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro atau OpenAI API)</value></data>
+  <data name="Onboarding_CueGrok" xml:space="preserve"><value>xAI Grok CLI (akaun xAI atau API)</value></data>
+  <data name="Onboarding_CueCursor" xml:space="preserve"><value>Cursor CLI (akaun Cursor)</value></data>
+  <data name="Onboarding_CueAntigravity" xml:space="preserve"><value>Google Antigravity (akaun Google khas untuk AI disyorkan)</value></data>
+  <data name="Onboarding_AntigravityTitle" xml:space="preserve"><value>Semak akaun Google untuk Antigravity</value></data>
+  <data name="Onboarding_AntigravityBody" xml:space="preserve"><value>Kami mengesyorkan anda log masuk dengan akaun Google khas untuk Antigravity yang berasingan daripada akaun Google harian anda. Teruskan?</value></data>
+  <data name="Onboarding_PreparingInstall" xml:space="preserve"><value>Menyediakan alat rasmi… (Kali pertama mengambil masa kira-kira 20–30 saat)</value></data>
+  <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Menyediakan skrin log masuk rasmi…</value></data>
+  <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>Pelayan BellTeam memerlukan Mac, PC Windows atau Linux (telefon sahaja tidak mencukupi). Jika pelayan sudah berjalan, masukkan URL pada skrin sebelumnya.</value></data>
+  <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Panduan pemasangan pelayan, persediaan awal bersama pembimbing, paparan dan eksport adalah percuma.</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Padam (lalai)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Tempoh simpanan</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Sejarah perbualan</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Folder kerja</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Log pelaksanaan AI</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Pustaka dimuat turun dan artifak terjana</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Tugas selesai</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} hari</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Tanpa had masa</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Data yang melebihi tempoh simpanan akan dipadam. Tindakan ini tidak boleh dibuat asal.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Data yang melebihi tempoh simpanan akan disalin ke destinasi, disahkan, kemudian dipadam daripada pelayan ini. Pustaka yang dimuat turun dan fail yang dijana akan dipadam tanpa disalin. Sesiapa yang boleh mengakses destinasi boleh membaca kandungannya. Salinan di destinasi mungkin menjadi satu-satunya salinan sandaran. Rekod audit pengesahan (pemanggil, nama item, folder dan laluan API, tanpa nilai rahsia) juga akan disalin ke destinasi.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Sejarah perbualan lama tidak akan dipaparkan lagi.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Folder kerja yang tidak digunakan akan dipindahkan ke destinasi. Bot akan memulihkannya apabila diperlukan.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Butiran dan nota tugas yang telah selesai akan dibuang selepas tempoh tamat. Tajuk dan tarikh dikekalkan. Salinan dalam sejarah Git carta juga dikekalkan.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Tiada apa-apa dipadam. Sebab: {0}. Namun, rekod audit pengesahan akan dipadam selepas 90 hari.</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Simpan</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>Tetapan NAS</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Pelayan</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Nama perkongsian</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Nama pengguna</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Kata laluan</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Sambung dan semak</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Sedia digunakan</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Tetapan Google Drive</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Log masuk</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Masukkan kod ini pada skrin log masuk: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Buka skrin log masuk</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Pelaksanaan terakhir: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>{0} dipadam・{1} dipindahkan・{2} gagal</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Tetapan data lama tidak tersedia pada pelayan ini.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Memuatkan…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Gagal memuatkan tetapan: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Destinasi belum ditetapkan</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>Tidak dapat menyambung ke destinasi</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Gagal log masuk ke destinasi</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Folder kongsi tidak ditemui</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>Destinasi berbeza daripada yang ditetapkan</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Menunggu log masuk selesai</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Log masuk ditolak</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Tempoh log masuk telah tamat</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>Tiada ruang kosong di destinasi</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Tidak dapat menulis ke destinasi</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>Salinan tidak sepadan dengan data asal</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Tidak dapat membaca tetapan tempoh simpanan</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Ralat berlaku di destinasi</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Tiada apa-apa dipadam sehingga anda memilih kaedah dan menyimpannya.</value></data>
 </root>

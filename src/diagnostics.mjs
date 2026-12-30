@@ -61,7 +61,7 @@ const assessments = { info: '適切に処理した参考記録', warn: '影響�
 const referenceGrounds = [/^user_impact=none$/mu, /^app_handling=\S/mu]
 const modules = new Set(['app', 'session', 'conversation', 'events', 'image', 'bots', 'rooms', 'owner', 'schedules', 'settings', 'queue', 'server', 'secrets', 'notifications', 'goals', 'execution', 'terminals', 'integration', 'update'])
 
-const exitComponents = ['conversation', 'usage', 'diagnostics', 'members', 'notifications', 'web-gateway', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation']
+const exitComponents = ['conversation', 'usage', 'diagnostics', 'members', 'notifications', 'web-gateway', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones']
 const exitSignals = ['SIGABRT', 'SIGBUS', 'SIGFPE', 'SIGHUP', 'SIGILL', 'SIGINT', 'SIGKILL', 'SIGPIPE', 'SIGQUIT', 'SIGSEGV', 'SIGTERM']
 const exitCodes = ['ERR_IPC_CHANNEL_CLOSED', 'ERR_OUT_OF_RANGE', 'ERR_WORKER_OUT_OF_MEMORY', 'ERR_MODULE_NOT_FOUND']
 // Same closed lists as module-child-restart observeModuleChild(); the conversation child's own exit-origin line.

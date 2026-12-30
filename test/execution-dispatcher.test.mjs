@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os'
 import { AitermGenerationClient } from '../src/aiterm-generation-client.mjs'
 import { MembersAdmission } from '../src/members-admission.mjs'
 import { createExecutionFacade } from '../src/execution-facade.mjs'
+import { AitermTransport } from '../src/aiterm-transport.mjs'
 
 const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no }); return { promise, resolve, reject } }
 const tick = () => new Promise(resolve => setImmediate(resolve))
@@ -36,7 +37,7 @@ async function fixture(t, nativeCall, { handoff, generation = 'first', waitProce
     JSON.stringify({ schema: 'bellteam.harness-accounts.v1', limits }))
   if (remote) {
     bots.launchContext = async () => ({})
-    Object.assign(ports, { terminals: { connection: { target: remote.target } }, ingress: { seatCredential: {} } })
+    Object.assign(ports, { terminals: { connection: { target: remote.target, remoteFor: remote.remoteFor } }, ingress: { seatCredential: {} } })
     await writeFile(join(storageRoot, 'execution-runtime-launches.json'), JSON.stringify({ launches: remote.launches }))
   }
   const engine = createExecutionDispatcher({ generation, ports, handoff })
@@ -77,6 +78,25 @@ test('the parent accounts facade can clear a legacy observation on only the sele
   const [second] = (await accounts.list()).harnesses[0].slots[1].limits
   assert.notEqual(second.limitId, limitId)
   assert.deepEqual(await accounts.resetLimits('2nd', [{ scope, limitId }]), { slot: '2nd', clearedScopes: [], limits: [second] })
+})
+
+test('the parent reads the slot in use through the real accounts facade, also while the engine quiesces (summary sign-in)', async t => {
+  const { engine, ports } = await fixture(t)
+  const { accounts } = createExecutionFacade({ getController: () => ({ ...engine, close: engine.disconnect }), client: ports.native,
+    membersAdmission: ports.membersAdmission, requestStop() {}, watchQueue: () => () => {} })
+  assert.ok(['1st', '2nd'].includes(await accounts.effectiveSlot('claude', 'sonnet')))
+  await engine.control('quiesce')
+  assert.ok(['1st', '2nd'].includes(await accounts.effectiveSlot('claude', 'sonnet')))
+})
+
+test('an open keeper call does not hold up a quiesce or the exit of the engine', async t => {
+  let kept = 0
+  const { engine } = await fixture(t, name => name === 'ensure_forward' ? (kept++, new Promise(() => {})) : undefined, { remote: {
+    remoteFor: async () => ({ remote: { host: 'mac' }, forward: { id: 'mac' }, revision: 'r1' }),
+    launches: { 'bot-remote-1st-fallback': { route: 'remote', botId: 'bot-remote', target: 'mac-1\n/work' } } } })
+  await tick(); assert.equal(kept, 1)
+  await engine.control('quiesce', { timeoutMs: 200 })
+  await engine.disconnect()
 })
 
 test('the engine native allowlist lets the machine seat stream_send through (a471-card-missing)', async t => {
@@ -257,6 +277,24 @@ test('handoff carries lastTurnEndedAt; a predecessor that exports none starts th
   const older = f.engine.exportState(); delete older.metadata.lastTurnEndedAt
   const o = await fixture(t, null, { generation: 'third', handoff: older })
   assert.equal(o.engine.project(request('transport.lastTurnEndedAt', bot.id)), null)
+})
+
+test('workingSince is a project port and its Map survives a handover; a predecessor that exports none starts empty', async t => {
+  const f = await fixture(t)
+  const facade = createExecutionFacade({ getController: () => ({ ...f.engine, close: f.engine.disconnect }), client: {}, membersAdmission: {}, requestStop() {}, watchQueue: () => () => {} })
+  await f.engine.control('quiesce')
+  const state = f.engine.exportState()
+  assert.equal(f.engine.project(request('transport.workingSince', bot.id)), null)
+  assert.equal(facade.transport.workingSince(bot.id), null)
+  state.metadata.workingSince.set(bot.id, 1_800_000_000_000)
+  const n = await fixture(t, null, { generation: 'second', handoff: state })
+  const nextFacade = createExecutionFacade({ getController: () => ({ ...n.engine, close: n.engine.disconnect }), client: {}, membersAdmission: {}, requestStop() {}, watchQueue: () => () => {} })
+  // The successor adopted this very Map: its read of a seat that is not working drops the entry.
+  assert.equal(nextFacade.transport.workingSince(bot.id), null)
+  assert.equal(state.metadata.workingSince.has(bot.id), false)
+  const older = f.engine.exportState(); delete older.metadata.workingSince
+  const o = await fixture(t, null, { generation: 'third', handoff: older })
+  assert.equal(o.engine.project(request('transport.workingSince', bot.id)), null)
 })
 
 test('an engine handover warms the recorded remote seats again (routes are not exported)', async t => {
@@ -499,4 +537,41 @@ test('seat-approvals: the engine native allowlist lets the screen approval tools
   assert.equal(result.status, 'approval_required')
   assert.equal(result.promptDigest, digest)
   assert.ok(f.calls.includes('agent_approval'))
+})
+
+// bug-ade188e47021: a hot swap hands over the previous release's SeatActivity, whose class lacks newer methods and fields.
+test('handover rebinds an older release SeatActivity in place and names the session of its watches', async t => {
+  const f = await fixture(t)
+  await f.engine.control('quiesce', { handover: true })
+  const state = f.engine.exportState({ handover: true })
+  const activity = state.activity
+  class OlderSeatActivity {}
+  for (const name of Object.getOwnPropertyNames(Object.getPrototypeOf(activity)))
+    if (!['constructor', 'sessionInUse'].includes(name)) Object.defineProperty(OlderSeatActivity.prototype, name,
+      Object.getOwnPropertyDescriptor(Object.getPrototypeOf(activity), name))
+  Object.setPrototypeOf(activity, OlderSeatActivity.prototype)
+  delete activity.forks
+  state.metadata.sessions.set(bot.id, 'bot-synthetic-1st-adopted')
+  const watch = { id: 'watch-1', bot, turnId: 'turn', shown: {}, info: {} }
+  activity.watches.set(bot.id, watch); activity.active.set(watch.id, watch)
+  const next = await fixture(t, null, { generation: 'second', handoff: state, initialize: false })
+  assert.equal(state.activity, activity)
+  assert.equal(activity.sessionInUse(bot.id, 'bot-synthetic-1st-adopted'), true)
+  assert.ok(activity.forks instanceof Map)
+  activity.endWatch(watch)
+  assert.equal(activity.sessionInUse(bot.id, 'bot-synthetic-1st-adopted'), false)
+  await next.engine.disconnect(); await f.engine.disconnect()
+})
+
+test('a retired generation drops its error report without recording or throwing', async t => {
+  let transport
+  const resume = AitermTransport.prototype.resumeMachineStreams
+  t.mock.method(AitermTransport.prototype, 'resumeMachineStreams', function () { transport = this; return resume.call(this) })
+  const f = await fixture(t), recorded = []
+  f.ports.diagnostics.record = report => { recorded.push(report.code) }
+  await transport.reportError({ code: 'BEFORE', module: 'execution' })
+  await f.engine.control('quiesce')
+  await f.engine.disconnect()
+  await transport.reportError({ code: 'AFTER', module: 'execution' })
+  assert.deepEqual(recorded, ['BEFORE'])
 })

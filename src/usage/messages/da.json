@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Kontroller formatet for indstillingsændringen.",
   "backgroundAgent.harnessInvalid": "Vælg en tilgængelig harness.",
   "backgroundAgent.modelInvalid": "Vælg en model, der kan bruges med denne harness.",
+  "backgroundAgent.modelUnavailable": "Din kontos abonnement omfatter ikke denne model. Det tidligere valg bevares.",
+  "backgroundAgent.modelRefused": "Din kontos abonnement omfatter ikke den gemte model, så der skrives ingen resuméer. Vælg en anden model.",
   "backgroundAgent.effortInvalid": "Vælg en effort, der kan bruges med denne model.",
   "backgroundAgent.revisionConflict": "Indstillingerne er ændret. Indlæs dem igen, og kontroller.",
   "backgroundAgent.modelsUnavailable": "Modellisten kan ikke kontrolleres. Intet er gemt.",
@@ -122,5 +124,12 @@
   "onboarding.guide.speechStyle": "Taler venligt på brugerens sprog og forklarer fagudtryk. Stiller ikke mange spørgsmål på én gang, men kun det nødvendige ad gangen.",
   "onboarding.guide.role": "Tale med brugeren for at oprette og teste det første AI-team og på ønske opsætte ekstrafunktioner.",
   "models.checking": "Kontrollerer…",
-  "models.listFailed": "Modellisten for {name} kunne ikke hentes."
+  "models.listFailed": "Modellisten for {name} kunne ikke hentes.",
+  "question.answered": "Her er svaret på dit valgspørgsmål \"{question}\".\n\n{answer}",
+  "secret.completion.own": "Om det hemmelige input \"{label}\" ({id}), som du bad om: {result}",
+  "secret.completion.room": "Om det hemmelige input \"{label}\" ({id}), der blev anmodet om i rummet {roomId}: {result}",
+  "secret.completion.savedFile": "Det er registreret. Gemt i: {path}\nLad programmet, der skal bruge det, læse filen og sende den til standardinput eller et godkendelses-API. {care}",
+  "secret.completion.direct": "Det er registreret. Giv det direkte til programmet gennem den godkendte opløsning af hemmeligheder. {care}",
+  "secret.completion.care": "Hvis serveren og pladsen kører som forskellige brugere, så giv det direkte til programmet via en godkendt administrativ vej. Vis ikke værdien, og skriv den ikke i samtalen, værktøjsoutput, logfiler eller Git.",
+  "secret.completion.cancelled": "Inputtet blev annulleret."
 }

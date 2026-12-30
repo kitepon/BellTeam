@@ -23,7 +23,7 @@ internal sealed class LiveTerminalPanel : StackPanel
         scroll = new ScrollViewer { MaxHeight = 320, MinHeight = 120, HorizontalScrollBarVisibility = OperatingSystem.IsAndroid() ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = screen };
         if (OperatingSystem.IsAndroid()) screen.TextWrapping = TextWrapping.Wrap;   // a phone card cuts OAuth URLs off at its edge
         AutomationProperties.SetName(screen, LinuxStrings.HarnessAuthenticationWindow_Render_14); screen.Name = "harness-auth-terminal";
-        AutomationProperties.SetName(text, LinuxStrings.OnboardingView_code_1); text.Name = "harness-auth-input";
+        AutomationProperties.SetName(text, LinuxStrings.OnboardingView_code_1); text.Name = "harness-auth-terminal-input";
         box = new Border { Background = BellTheme.ButtonFill, CornerRadius = new CornerRadius(8), Child = scroll, IsVisible = false };
         Children.Add(box);
         void Send() { var value = text.Text ?? ""; if (value.Length == 0) return; text.Clear(); _ = sendText(value, true); }
@@ -39,7 +39,10 @@ internal sealed class LiveTerminalPanel : StackPanel
     public void Update(AuthenticationTerminal terminal, bool alive)
     {
         // Aiterm sends the whole viewport: without this, ScrollToEnd lands on the blank rows below the text and the box looks empty.
-        screen.Text = Drawable(terminal.Screen.TrimEnd().TrimStart('\n'), OperatingSystem.IsAndroid()); box.IsVisible = screen.Text.Length > 0; controls.IsVisible = alive; scroll.ScrollToEnd();
+        var drawn = Drawable(terminal.Screen.TrimEnd().TrimStart('\n'), OperatingSystem.IsAndroid());
+        var starting = drawn.Length == 0 && alive;
+        screen.Text = starting ? LinuxStrings.GuidedAuth_StartingCli : drawn; screen.Foreground = starting ? BellTheme.Muted : BellTheme.Ink;
+        box.IsVisible = screen.Text.Length > 0; controls.IsVisible = alive; scroll.ScrollToEnd();
     }
     public void Clear() => text.Clear();
     // Android draws block elements (the CLI's banner art) as missing-glyph boxes; ASCII stand-ins keep the columns.

@@ -172,6 +172,14 @@ test('refusal recovery never replaces a seat on uncertain input, and never close
   assert.equal(f.calls.filter(c => c.name === 'agent_launch').length, 2)
 })
 
+// A turn may end only after the transport has handled the refusal (its stderr line); a fixed sleep lost this race under host load.
+function refusalHandled(t) {
+  const handled = Promise.withResolvers(), write = process.stderr.write
+  process.stderr.write = function (chunk, ...rest) { if (String(chunk).includes('not applied while a turn runs')) handled.resolve(); return write.call(this, chunk, ...rest) }
+  t.after(() => { process.stderr.write = write })
+  return handled.promise
+}
+
 // a53 (production 2026-11-13 06:33Z): the after_turn delivery started the next turn before BellTeam saw the captured turn end.
 // The apply then met a running turn, Aiterm refused it (not_applied, not issued), and nothing applied it later.
 test('settings refused because a new turn already runs are applied again when that turn ends', { timeout: 3000 }, async t => {
@@ -190,8 +198,9 @@ test('settings refused because a new turn already runs are applied again when th
   const next = f.transport.turn(f.bot, 'continue', { queue: { groupId: 'next' } })
   await next.accepted
   f.refuseConfigure = 1
+  const handled = refusalHandled(t)
   waits[0].resolve()
-  await new Promise(resolve => setTimeout(resolve, 20))
+  await handled
   assert.equal(f.calls.filter(c => c.name === 'agent_configure').length, 1, 'refused while the new turn runs')
   waits[1].resolve()
   await change.catch(() => {})
@@ -278,12 +287,9 @@ test('a Claude in-turn apply that Aiterm refuses while the turn runs is applied 
   f.bot.model = 'opus'
   f.refuseConfigure = 1
   const requestId = 'ab1c2d3e-4a5b-4c6d-8e7f-0123456789ab'
-  // The turn may end only after the transport has handled the refusal (its stderr line); a fixed sleep lost this race under host load.
-  const handled = Promise.withResolvers(), write = process.stderr.write
-  process.stderr.write = function (chunk, ...rest) { if (String(chunk).includes('not applied while a turn runs')) handled.resolve(); return write.call(this, chunk, ...rest) }
-  t.after(() => { process.stderr.write = write })
+  const handled = refusalHandled(t)
   const change = f.transport.reconfigure(old, f.bot, { requestId })
-  await handled.promise
+  await handled
   assert.equal(f.calls.filter(c => c.name === 'agent_configure' && c.args.action === 'apply').length, 1, 'refused mid-turn')
   wait.resolve()
   await change

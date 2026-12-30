@@ -16,7 +16,7 @@ PR4の再起動操作と二つのcallback、直接試験は、固定source `22d5
 
 | 型・関数・算出値 | 機能 |
 | --- | --- |
-| [Bot](../../../../ios/BellBot/BellBot/Core/Models.swift#L3)（`seatLaunch`・`configurationApplication`・`pinnedAt`は不正値を「無し」として読む。`isPinned`、`[Bot].pinnedFirst()`はピン済みを`pinnedAt`昇順・同時刻は`id`で先頭へ置き残りの順を保つ。a480）、[Room](../../../../ios/BellBot/BellBot/Core/Models.swift#L25)、[Owner](../../../../ios/BellBot/BellBot/Core/Models.swift#L36) | 名簿・OwnerのHTTP応答素材。画像版とBotのdeletingも保持 |
+| [Bot](../../../../ios/BellBot/BellBot/Core/Models.swift#L3)（`seatLaunch`・`limitWait`・`configurationApplication`・`pinnedAt`は不正値を「無し」として読む。`isPinned`、`[Bot].pinnedFirst()`はピン済みを`pinnedAt`昇順・同時刻は`id`で先頭へ置き残りの順を保つ。a480）、[Room](../../../../ios/BellBot/BellBot/Core/Models.swift#L25)、[Owner](../../../../ios/BellBot/BellBot/Core/Models.swift#L36) | 名簿・OwnerのHTTP応答素材。画像版とBotのdeletingも保持 |
 | `ConfigurationApplication`（`Core/Models.swift`、Bot項目`configurationApplication`の`state`・`message`を省略可で読む）、`ConfigurationApplication.line(for:)`・`symbol(for:)` | メンバー編集画面「AI」節の適用状態の1行と状態の印（新規は無し、記録なしは稼働中か停止中の既定文、[図](members-and-rooms.md)） |
 | `OnePasswordKey.choices(_:sudo:search:)`・`OnePasswordKey.countLine(shown:search:noun:)`（`Core/Models.swift`） | 秘密入力の一覧の行：sudoは`/password`で終わる参照だけ、名前か保管庫の大文字小文字を区別しない絞り込み、先頭の「N件から選んでください」（[図](requests-and-auth.md)） |
 | [OwnerLink.id](../../../../ios/BellBot/BellBot/Core/Models.swift#L49)、[Member.title](../../../../ios/BellBot/BellBot/Core/Models.swift#L58) | リンクの識別と返信者表示名 |
@@ -164,7 +164,7 @@ PR4の再起動操作と二つのcallback、直接試験は、固定source `22d5
 | [events](../../../../ios/BellBot/BellBot/Core/BellAPI.swift#L261) | byte列からSSE callback |
 | [data](../../../../ios/BellBot/BellBot/Core/BellAPI.swift#L287) | status無しData窓口 |
 | [dataWithStatus](../../../../ios/BellBot/BellBot/Core/BellAPI.swift#L292) | body設定、HTTP/JSON MIME検査、取消伝播 |
-| [load](../../../../ios/BellBot/BellBot/Core/BellAPI.swift#L315) | 通信計測・接続喪失GETの一回再取得 |
+| [load](../../../../ios/BellBot/BellBot/Core/BellAPI.swift#L315) | 通信計測・接続喪失GETの一回再取得・GET以外は要求ごとの専用セッションで1回だけ送信 |
 | [load内recordedAttempt](../../../../ios/BellBot/BellBot/Core/BellAPI.swift#L325) | 壁時計・単調時計・連続時計とアプリ状態の記録 |
 | [traced](../../../../ios/BellBot/BellBot/Core/BellAPI.swift#L396) | URLError/HTTPエラーにtraceを付ける |
 | [decode](../../../../ios/BellBot/BellBot/Core/BellAPI.swift#L408) | DecodingErrorへroute/statusを付ける |
@@ -190,7 +190,7 @@ PR4の再起動操作と二つのcallback、直接試験は、固定source `22d5
 | [botsSection](../../../../ios/BellBot/BellBot/Views/HomeView.swift#L154) | BotRowと会話へのリンク |
 | [sectionTitle](../../../../ios/BellBot/BellBot/Views/HomeView.swift#L174) | 一覧見出し |
 | [RoomRow.body / HomeRow](../../../../ios/BellBot/BellBot/Views/HomeView.swift#L180) | ルームの名前・日時・副題1行。HomeRowはBotRowと共通の行 |
-| [BotRow.body](../../../../ios/BellBot/BellBot/Views/HomeView.swift#L226) | Botの名前・副題・日時・稼働丸。`seatLaunch.line`があれば副題の下に`SeatLaunchLine` |
+| [BotRow.body](../../../../ios/BellBot/BellBot/Views/HomeView.swift#L226) | Botの名前・副題・日時・稼働丸。`seatLaunch.line`・`limitWait.line`があれば副題の下に`SeatLaunchLine` |
 
 ## Views/DesktopWorkspaceView.swift
 
@@ -203,7 +203,7 @@ PR4の再起動操作と二つのcallback、直接試験は、固定source `22d5
 | stacklessDetail | 相関図（iPad）・会話と詳細パネル・はじめの画面。`.toolbar`の詳細パネルの切り替え（会話だけ） |
 | [sidebar](../../../../ios/BellBot/BellBot/Views/DesktopWorkspaceView.swift#L114) | 検索focus、行素材、予定/goal/設定への移動 |
 | [sectionTitle](../../../../ios/BellBot/BellBot/Views/DesktopWorkspaceView.swift#L191) | 種別と件数 |
-| [row](../../../../ios/BellBot/BellBot/Views/DesktopWorkspaceView.swift#L196) | 選択操作・subtitle表示・稼働丸・`seatLaunch`の行（`SidebarRowLabel`の副題の下） |
+| [row](../../../../ios/BellBot/BellBot/Views/DesktopWorkspaceView.swift#L196) | 選択操作・subtitle表示・稼働丸・`seatLaunch`と`limitWait`の行（`SidebarRowLabel`の副題の下） |
 | [rowAvatarSize / rowVerticalPadding](../../../../ios/BellBot/BellBot/Views/DesktopWorkspaceView.swift#L224) | platform別の行寸法 |
 | [welcome](../../../../ios/BellBot/BellBot/Views/DesktopWorkspaceView.swift#L240) | 未選択時の案内 |
 | [DesktopInspector.bot / room](../../../../ios/BellBot/BellBot/Views/DesktopWorkspaceView.swift#L266) | target.idで共通一覧を参照 |
@@ -252,6 +252,8 @@ PR4の再起動操作と二つのcallback、直接試験は、固定source `22d5
 | [UserRulesResponse / UserRulesRequest / OwnerRequest / OwnerLinkRequest / LinkDraft](../../../../ios/BellBot/BellBot/Views/SettingsView.swift#L164) | Owner・規範の入出力とリンクdraft |
 | [RatchetRulesPage / RatchetRulesEditor](../../../../ios/BellBot/BellBot/Views/RatchetRulesView.swift) | 禁止ルールの表示・検査・保存（409は最新を読み直し、422は行ごとの誤り） |
 | [RatchetRulesSnapshot / RatchetSaveOutcome / BellAPI.saveRatchetRules](../../../../ios/BellBot/BellBot/Core/RatchetRules.swift) | 禁止ルールの入出力と、PUTの200/409/422の読み分け |
+| [DataRetentionPage](../../../../ios/BellBot/BellBot/Views/DataRetentionView.swift) | 古いデータ（消す・NAS・Google Drive、残す期間、前回の実行） |
+| [RetentionStatus / RetentionPolicy / RetentionReason / BellAPI.setRetentionDestination](../../../../ios/BellBot/BellBot/Core/DataRetention.swift) | `/api/retention`の入出力と理由の文 |
 | [McpInventoryPage / McpAddSheet](../../../../ios/BellBot/BellBot/Views/McpInventoryView.swift) | MCPの商用標準（読むだけ）と個人用（追加・削除・再同期）の表示 |
 | [McpInventory / McpAddForm / McpWriteOutcome / BellAPI.addMcpServer・deleteMcpServer・resyncMcpServers](../../../../ios/BellBot/BellBot/Core/McpInventory.swift) | MCP一覧の入出力、追加フォームの本文化、書き込みの200系と拒否の読み分け |
 | [ProfileEditor.body](../../../../ios/BellBot/BellBot/Views/SettingsView.swift#L198) | Owner・リンク・規範・画像の編集 |
@@ -292,7 +294,7 @@ PR4の再起動操作と二つのcallback、直接試験は、固定source `22d5
 
 | 型・関数・算出値 | 機能 |
 | --- | --- |
-| `SeatLaunchLine`（ファイル末尾） | `Bot.seatLaunch.line`の赤い1行。BotRow・SidebarRowLabel・会話ヘッダーが共用（[図](members-and-rooms.md)） |
+| `SeatLaunchLine`（ファイル末尾） | `Bot.seatLaunch.line`の赤い1行と、`Bot.limitWait.line`の注意色の1行。BotRow・SidebarRowLabel・会話ヘッダーが共用（[図](members-and-rooms.md)） |
 | [BotProfileImageState.usesSmallImage](../../../../ios/BellBot/BellBot/Views/BotProfileComponents.swift#L18) | 大画像版から小画像共用を判定 |
 | [loadDrafts](../../../../ios/BellBot/BellBot/Views/BotProfileComponents.swift#L22) | AppStoreからID別画像draftを復元 |
 | [openImageActions](../../../../ios/BellBot/BellBot/Views/BotProfileComponents.swift#L26) | variant選択とシート状態初期化 |

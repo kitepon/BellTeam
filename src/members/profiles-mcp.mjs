@@ -1,5 +1,5 @@
 import { readFile, realpath } from 'node:fs/promises'
-import { extname, sep } from 'node:path'
+import { extname, posix, sep } from 'node:path'
 import { objectSchema } from '../mcp-schema.mjs'
 import { MEMBER_HARNESSES } from './harnesses.mjs'
 import { resolveBotImagePath } from '../bot-image-path.mjs'
@@ -83,7 +83,7 @@ export const memberReadTools = [
   {
     name: 'read_evidence_image',
     annotations: { readOnlyHint: true },
-    description: 'docs/evidence/配下のpng/jpeg/webp画像を、呼び出した席自身の会話へ添付ファイルとしてそのまま届ける（読み取りのみ。合計100MiBまで）。pathかpaths（複数を1回で、1通の添付にまとめる）のどちらか一方を渡す。pathの結果は文字だけで、path・mimeType・bytes・naturalWidth・naturalHeight・deliveryIdを返す。pathsの結果は{files:[上と同じ情報],queued,deliveryId}。1つでも断られたら何も届けない。',
+    description: 'docs/evidence/配下のpng/jpeg/webp画像を、呼び出した席自身の会話へ添付ファイルとしてそのまま届ける（読み取りのみ。合計100MiBまで）。pathかpaths（複数を1回で、1通の添付にまとめる）のどちらか一方を渡す。pathの結果は文字だけで、path・mimeType・bytes・naturalWidth・naturalHeight・deliveryIdを返す。pathsの結果は{files:[上と同じ情報],queued,deliveryId}。席のターン中に呼んだ画像は貯められ、ターンの終わりにまとめて1通の次のメッセージで届く（結果はdeliveryId:null・staged・pendingTotal。失敗ではないのでターンを終える）。中断されたターンの直後は捨てる（dropped:true）。1つでも断られたら何も届けない。',
     inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 }, path: { type: 'string', minLength: 1, maxLength: 4096 }, paths: { type: 'array', minItems: 1, items: { type: 'string', minLength: 1, maxLength: 4096 } } }),
   },
   {
@@ -245,7 +245,7 @@ function refuseJobTitleInput(args) {
   if (Object.hasOwn(args, 'position')) throw refused('BOT_UPDATE_FIELD_INVALID', 'position was renamed; use assignment')
 }
 
-export async function callMemberTool({ name, args = {}, from, registry, botView = bot => bot, configure, memory, ownerProfile, userRules, jobTitles = userRules?.jobTitles, store, deliverMessage, deliverAttachment, onRolesRead, sharedToolsRoot = SHARED_TOOLS_ROOT }) {
+export async function callMemberTool({ name, args = {}, from, registry, botView = bot => bot, configure, memory, ownerProfile, userRules, jobTitles = userRules?.jobTitles, store, deliverMessage, deliverAttachment, onRolesRead, sharedToolsRoot = SHARED_TOOLS_ROOT, clone }) {
   if (name === 'list_bots') {
     // The ingress already refreshed the registry (mcp-tools callBellTeamTool / callOwnerSeatTool).
     const query = typeof args.query === 'string' ? args.query.trim().toLowerCase() : ''
@@ -273,7 +273,7 @@ export async function callMemberTool({ name, args = {}, from, registry, botView 
   if (name === 'get_self') return { bot: mcpBot(botView(registry.readMember ? await readSummary(from) : registry.get(from))) }
   if (name === 'get_owner_profile') return { owner: await ownerProfile.get() }
   if (name === 'get_user_rules') return { text: await userRules.get() }
-  if (name === 'update_user_rules') return updateUserRules({ args, from, registry, userRules, store, deliverMessage })
+  if (name === 'update_user_rules') return updateUserRules({ args, from, registry, userRules, store, deliverMessage, clone })
   if (name === 'update_self' || name === 'update_bot') {
     refuseJobTitleInput(args)
     const { botId, ...changes } = name === 'update_self' ? { ...args, botId: from } : args
@@ -284,7 +284,8 @@ export async function callMemberTool({ name, args = {}, from, registry, botView 
   if (name === 'set_avatar') {
     const botId = args.botId ?? from
     const caller = registry.get(from)
-    const source = await resolveBotImagePath(caller, args.path)
+    // A clone's relative path names a file in its own folder, not the main project's.
+    const source = await resolveBotImagePath(clone ? { ...caller, project: clone.cloneDir } : caller, args.path)
     // SEC-173(c): a remote seat's own files are on its terminal; on the body it may read only inside its own project folder.
     if (caller?.terminalId) {
       const [real, root] = await Promise.all([realpath(source), realpath(caller.project)])
@@ -318,8 +319,10 @@ export async function callMemberTool({ name, args = {}, from, registry, botView 
     const describe = ({ meta }) => meta.path + ' (' + meta.naturalWidth + 'x' + meta.naturalHeight + ', ' + meta.bytes + ' bytes)'
     const message = args.paths ? items.map((item, index) => (index + 1) + '. ' + describe(item)).join('\n') : 'Evidence image ' + describe(items[0]) + ', attached.'
     const receipt = await deliverAttachment({ from: 'scheduler', target: from, message, images: items.map(({ path }) => ({ path })) })
-    const deliveryId = receipt?.delivery_id ?? receipt?.deliveryId ?? null
-    return args.paths ? { files: items.map(item => item.meta), queued: items.length, deliveryId } : { ...items[0].meta, deliveryId }
+    // An open seat turn stages the images for one follow-up at its end (staged/pendingTotal); an aborted turn drops them (dropped).
+    const { staged, pendingTotal, dropped } = receipt ?? {}
+    const delivery = { deliveryId: receipt?.delivery_id ?? receipt?.deliveryId ?? null, ...(staged !== undefined && { staged }), ...(pendingTotal !== undefined && { pendingTotal }), ...(dropped && { dropped }) }
+    return args.paths ? { files: items.map(item => item.meta), queued: receipt?.queued ?? items.length, ...delivery } : { ...items[0].meta, ...delivery }
   }
   // C6: write is always the caller's own project (`from` is the ingress-resolved botId); list/read may name a peer's botId, validated by docs.* currentBot.
   if (name === 'list_member_docs') return { files: await registry.docs.list(args.botId ?? from) }
@@ -333,17 +336,19 @@ export async function callMemberTool({ name, args = {}, from, registry, botView 
   }
   if (name === 'write_member_doc') {
     if (args.botId !== undefined) throw refused('MEMBER_DOC_ARGS_INVALID', 'write_member_doc writes only your own docs')
-    if (!Array.isArray(args.edits)) return registry.docs.write(from, args.path, args.content)
+    if (!Array.isArray(args.edits)) return oneAtATime(from, args.path, () => registry.docs.write(from, args.path, args.content))
     if (args.content !== undefined || args.edits.length < 1 || args.edits.length > 50) throw refused('MEMBER_DOC_ARGS_INVALID', 'give content or 1 to 50 edits, not both')
-    // shortcut: read-then-write, so a concurrent writer of the same file between the two is overwritten; upgrade if two seats edit one doc.
-    let text = (await registry.docs.read(from, args.path)).content
-    for (const [index, { old, new: next }] of args.edits.entries()) {
-      const at = text.indexOf(old)
-      if (at < 0) throw refused('MEMBER_DOC_EDIT_NOT_FOUND', `edit ${index + 1}`)
-      if (text.indexOf(old, at + 1) >= 0) throw refused('MEMBER_DOC_EDIT_AMBIGUOUS', `edit ${index + 1}`)
-      text = text.slice(0, at) + next + text.slice(at + old.length)
-    }
-    return registry.docs.write(from, args.path, text)
+    // Main and clone seats share docs/: read, edit and write as one step, so a second edit applies to the first one's result.
+    return oneAtATime(from, args.path, async () => {
+      let text = (await registry.docs.read(from, args.path)).content
+      for (const [index, { old, new: next }] of args.edits.entries()) {
+        const at = text.indexOf(old)
+        if (at < 0) throw refused('MEMBER_DOC_EDIT_NOT_FOUND', `edit ${index + 1}`)
+        if (text.indexOf(old, at + 1) >= 0) throw refused('MEMBER_DOC_EDIT_AMBIGUOUS', `edit ${index + 1}`)
+        text = text.slice(0, at) + next + text.slice(at + old.length)
+      }
+      return registry.docs.write(from, args.path, text)
+    })
   }
   if (name === 'create_bot') {
     refuseJobTitleInput(args)
@@ -352,6 +357,17 @@ export async function callMemberTool({ name, args = {}, from, registry, botView 
     return { bot: mcpBot(bot) }
   }
   throw new Error(`TOOL_NOT_FOUND: ${name}`)
+}
+
+// One write at a time per (Bot, doc) in this Body; a failed one does not block the next.
+const docWrites = new Map()
+function oneAtATime(botId, path, work) {
+  const key = `${botId}/${posix.normalize(String(path))}`
+  const run = (docWrites.get(key) ?? Promise.resolve()).then(work, work)
+  docWrites.set(key, run)
+  const drop = () => { if (docWrites.get(key) === run) docWrites.delete(key) }
+  run.then(drop, drop)
+  return run
 }
 
 function requireJobTitles(jobTitles) {
@@ -413,16 +429,18 @@ function avatarMime(path) {
 const jst = at => `${new Date(at).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' })} JST`
 
 // No approval step (Owner order 2026-11-15, a150): the call saves at once. The Owner sees every save as the automatic
-// record with the diff and can revert from the history; the latest Owner message to the caller is cited when there is one.
-async function updateUserRules({ args, from, registry, userRules, store, deliverMessage, now = Date.now() }) {
+// record with the diff and can revert from the history; the latest Owner message to the calling seat is cited when there is one.
+async function updateUserRules({ args, from, registry, userRules, store, deliverMessage, clone, now = Date.now() }) {
   if (typeof args.text !== 'string') throw Object.assign(new Error('USER_RULES_INVALID'), { code: 'USER_RULES_INVALID', status: 400 })
   const before = await userRules.get()
   const after = normalizeUserRules(args.text)
   if (after === before) return { text: before, changed: false }
   // outgoing = a from=user row, written only by user.post, which Bots lack (conversation authority); a recorded non-user author never counts.
+  // A row without to_seat went to the main seat; a seat never cites what the Owner told another one.
   // Newest first: only the latest Owner message is cited, so a long log is not read whole when the store has an index.
   const mine = item => item?.kind === 'message' && item.direction === 'outgoing'
     && (item.messageAuthor?.kind ?? 'user') === 'user' && String(item.message ?? '').trim()
+    && item.to_seat?.clone_id === clone?.cloneId
   let request
   if (store.timelineView) {
     const index = await store.timelineView(from)

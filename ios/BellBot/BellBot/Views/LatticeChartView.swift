@@ -252,7 +252,7 @@ struct LatticeChartScreen: View {
             Circle().fill(live ? LatticePalette.live : LatticePalette.muted).frame(width: 7, height: 7)
             Text(live ? "ライブ" : "再接続中").font(.system(size: 12, weight: .semibold))
         }
-        .foregroundStyle(live ? LatticePalette.live : LatticePalette.muted)
+        .foregroundStyle(live ? LatticePalette.liveText : LatticePalette.muted)
         .padding(.horizontal, 10).padding(.vertical, 5)
         .background((live ? LatticePalette.live : LatticePalette.muted).opacity(0.12), in: Capsule())
     }
@@ -342,20 +342,27 @@ struct LatticeChartScreen: View {
                             LatticeLegend().padding(.horizontal, 14).padding(.vertical, 10)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        if let id = selected, let detail = LatticeDetail(snapshot.merged(model.history), cardId: id, now: now) {
-                            LatticeDetailPanel(detail: detail, compact: false, close: { select(nil) },
-                                               open: { select($0, scroll: true) }, openExternal: { openCard($0, $1) },
-                                               chat: { chat($0) }, loadDecision: loadDecision)
-                                .frame(width: 350)
-                                .background {
-                                    // Opaque: cards behind must not show through the detail (Owner a110).
-                                    RoundedRectangle(cornerRadius: 22, style: .continuous).fill(LatticePalette.surface)
-                                        .shadow(color: .black.opacity(0.16), radius: 24, y: 10)
-                                        .matchedGeometryEffect(id: id, in: namespace)
+                        if let id = selected {
+                            GeometryReader { area in
+                                LatticeDetailHost(detail: LatticeDetail(snapshot.merged(model.history), cardId: id, now: now)) { detail in
+                                    LatticeDetailPanel(detail: detail, compact: false, height: area.size.height - 32, close: { select(nil) },
+                                                       open: { select($0, scroll: true) }, openExternal: { openCard($0, $1) },
+                                                       chat: { chat($0) }, loadDecision: loadDecision)
+                                        // A linked card opens at the top with everything folded.
+                                        .id(id)
+                                        .frame(width: 350)
+                                        .background {
+                                            // Opaque: cards behind must not show through the detail (Owner a110).
+                                            RoundedRectangle(cornerRadius: 22, style: .continuous).fill(LatticePalette.surface)
+                                                .shadow(color: .black.opacity(0.16), radius: 24, y: 10)
+                                                .matchedGeometryEffect(id: id, in: namespace)
+                                        }
+                                        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(.white.opacity(0.4), lineWidth: 0.5))
+                                        .padding(16)
+                                        .transition(.opacity)
                                 }
-                                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(.white.opacity(0.4), lineWidth: 0.5))
-                                .padding(16)
-                                .transition(.opacity)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                            }
                         }
                     }
                     Divider()
@@ -621,12 +628,13 @@ struct LatticeChartScreen: View {
             }
         }
         .sheet(item: Binding(get: { selected.map(LatticeSelection.init) }, set: { selected = $0?.id })) { selection in
-            if let detail = LatticeDetail(snapshot.merged(model.history), cardId: selection.id, now: now) {
-                ScrollView {
-                    LatticeDetailPanel(detail: detail, compact: true, close: { selected = nil },
+            LatticeDetailHost(detail: LatticeDetail(snapshot.merged(model.history), cardId: selection.id, now: now)) { detail in
+                GeometryReader { area in
+                    LatticeDetailPanel(detail: detail, compact: true, height: area.size.height, close: { selected = nil },
                                        open: { id in selected = id; scrollTarget = id }, openExternal: { project, card in selected = nil; openCard(project, card) },
                                        chat: { id in selected = nil; chat(id) },
                                        loadDecision: loadDecision)
+                        .id(selection.id)
                 }
                 .presentationDetents([.height(160), .medium, .large], selection: $detent)
                 .presentationBackgroundInteraction(.enabled(upThrough: .medium))
@@ -988,6 +996,7 @@ struct LatticeCardView: View {
                     .font(.system(size: 11, weight: .semibold))
                 Text(status == .inProgress ? "\(status.badge) · \(LatticeTime.since(card.startedAt, now: now))" : status.badge)
                     .font(.system(size: 11, weight: .semibold)).lineLimit(1)
+                    .foregroundStyle(LatticePalette.textTone(status, accent: accent))
                 Spacer(minLength: 2)
                 LatticeWorkingFace(person: producer, size: 22, working: status == .inProgress, reduceMotion: reduceMotion)
             }
@@ -997,7 +1006,7 @@ struct LatticeCardView: View {
             Spacer(minLength: 0)
             Text(LatticeText.cardNote(card, owner: producer)).font(.system(size: 11)).lineLimit(1)
                 .layoutPriority(1)
-                .foregroundStyle(status == .blocked ? LatticePalette.red : LatticePalette.muted)
+                .foregroundStyle(status == .blocked ? LatticePalette.redText : LatticePalette.muted)
         }
         .padding(11)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -1072,7 +1081,7 @@ struct LatticeRailRow: View {
                         .foregroundStyle(status.finished ? LatticePalette.muted : LatticePalette.ink)
                         .strikethrough(status == .retired)
                     if let line = detailLine {
-                        Text(line).font(.system(size: 11.5)).foregroundStyle(status == .blocked ? LatticePalette.red : LatticePalette.muted).lineLimit(2)
+                        Text(line).font(.system(size: 11.5)).foregroundStyle(status == .blocked ? LatticePalette.redText : LatticePalette.muted).lineLimit(2)
                     }
                 }
                 Spacer(minLength: 4)
@@ -1130,8 +1139,8 @@ struct LatticeGlyph: View {
 
     var body: some View {
         Image(systemName: status.symbol)
-            .symbolEffect(.pulse, options: .repeating, isActive: status == .blocked && !reduceMotion)
             .symbolEffect(.bounce, value: reduceMotion ? nil : completedAt)
+            .breathing(status == .blocked && !reduceMotion, low: 0.35, duration: 0.9)
             .accessibilityHidden(true)
     }
 }
@@ -1158,21 +1167,60 @@ struct LatticeWorkingArc: View {
     let reduceMotion: Bool
 
     var body: some View {
-        if reduceMotion {
-            arc(0)
-        } else {
-            TimelineView(.animation(minimumInterval: 1.0 / 30)) { timeline in
-                arc(timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 8) / 8 * 360)
+        Group {
+            if reduceMotion {
+                Circle().trim(from: 0, to: 0.3).stroke(color, style: StrokeStyle(lineWidth: line, lineCap: .round))
+            } else {
+                LatticeSpinningArc(color: color, diameter: diameter, line: line)
             }
         }
+        .frame(width: diameter, height: diameter)
+        .allowsHitTesting(false)
     }
+}
 
-    private func arc(_ degrees: Double) -> some View {
-        Circle().trim(from: 0, to: 0.3)
-            .stroke(color, style: StrokeStyle(lineWidth: line, lineCap: .round))
-            .frame(width: diameter, height: diameter)
-            .rotationEffect(.degrees(degrees))
-            .allowsHitTesting(false)
+/// One turn per 8 s, run by Core Animation so the app draws nothing while it turns.
+private struct LatticeSpinningArc: UIViewRepresentable {
+    let color: Color
+    let diameter: CGFloat
+    let line: CGFloat
+
+    func makeUIView(context: Context) -> ArcView { ArcView() }
+    func updateUIView(_ view: ArcView, context: Context) { view.update(color: UIColor(color), diameter: diameter, line: line) }
+
+    final class ArcView: UIView {
+        private let arc = CAShapeLayer()
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+            clipsToBounds = false
+            arc.fillColor = nil
+            arc.lineCap = .round
+            layer.addSublayer(arc)
+            let spin = CABasicAnimation(keyPath: "transform.rotation.z")
+            spin.fromValue = 0
+            spin.toValue = 2 * Double.pi
+            spin.duration = 8
+            spin.repeatCount = .infinity
+            spin.timeOffset = Date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 8)
+            spin.isRemovedOnCompletion = false
+            arc.add(spin, forKey: "spin")
+        }
+
+        required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+        func update(color: UIColor, diameter: CGFloat, line: CGFloat) {
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            defer { CATransaction.commit() }
+            let center = CGPoint(x: diameter / 2, y: diameter / 2)
+            arc.bounds = CGRect(x: 0, y: 0, width: diameter, height: diameter)
+            arc.position = center
+            arc.path = UIBezierPath(arcCenter: center, radius: diameter / 2, startAngle: 0, endAngle: 0.6 * .pi, clockwise: true).cgPath
+            arc.strokeColor = color.resolvedColor(with: traitCollection).cgColor
+            arc.lineWidth = line
+        }
     }
 }
 
@@ -1208,14 +1256,26 @@ struct LatticeEdgesLayer: View {
     let animate: Bool
 
     var body: some View {
-        let hasWaiting = snapshot.edgeList.contains(where: \.waiting)
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !animate || !hasWaiting)) { timeline in
-            Canvas { context, _ in draw(&context, now: timeline.date.timeIntervalSinceReferenceDate) }
+        // The edges are drawn when the chart changes; the particles move in Core Animation (lattice-chart.md).
+        Canvas { context, _ in draw(&context) }
+            .overlay { LatticeParticles(particles: animate ? particles() : []) }
+    }
+
+    private var cards: [String: LatticeCard] { Dictionary(snapshot.cardList.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }) }
+
+    private func particles() -> [LatticeParticles.Particle] {
+        let cards = cards
+        return snapshot.edgeList.compactMap { edge in
+            guard edge.waiting, let from = layout.frames[edge.from], let to = layout.frames[edge.to] else { return nil }
+            let lit = highlighted == nil || highlighted!.contains(edge.from) || highlighted!.contains(edge.to)
+            let blocked = cards[edge.from]?.status == .blocked
+            let color = blocked ? LatticePalette.red : LatticePalette.accent(lookup(cards[edge.from]?.owner))
+            return LatticeParticles.Particle(id: edge.id, path: LatticeCurve(from: from, to: to).path, color: color, slow: blocked, fade: lit ? 1.0 : 0.18)
         }
     }
 
-    private func draw(_ context: inout GraphicsContext, now: Double) {
-        let cards = Dictionary(snapshot.cardList.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    private func draw(_ context: inout GraphicsContext) {
+        let cards = cards
         // 満たされた辺を先に、前工程を待つ辺を上に描く。
         for edge in snapshot.edgeList.sorted(by: { !$0.waiting && $1.waiting }) {
             guard let from = layout.frames[edge.from], let to = layout.frames[edge.to] else { continue }
@@ -1242,14 +1302,80 @@ struct LatticeEdgesLayer: View {
             head.addLine(to: CGPoint(x: curve.p3.x - 8, y: curve.p3.y + 4.5))
             head.closeSubpath()
             context.fill(head, with: .color(onBranch ? LatticePalette.oldest.opacity(fade) : waiter.opacity(fade)))
-            guard animate else { continue }
-            for t in LatticeFlow.positions(now: now, slow: blocked) {
-                let point = curve.point(CGFloat(t))
-                let alpha = LatticeFlow.opacity(t) * fade
-                context.fill(Path(ellipseIn: CGRect(x: point.x - 6, y: point.y - 6, width: 12, height: 12)), with: .color(producer.opacity(0.22 * alpha)))
-                context.fill(Path(ellipseIn: CGRect(x: point.x - 3, y: point.y - 3, width: 6, height: 6)), with: .color(producer.opacity(alpha)))
-                context.fill(Path(ellipseIn: CGRect(x: point.x - 1.2, y: point.y - 1.2, width: 2.4, height: 2.4)), with: .color(.white.opacity(0.8 * alpha)))
+        }
+    }
+}
+
+/// The particles of the waiting edges: one per `LatticeFlow.spawn`, `travel` along the curve, repeated by the render server.
+struct LatticeParticles: UIViewRepresentable {
+    struct Particle: Equatable { let id: String; let path: Path; let color: Color; let slow: Bool; let fade: Double }
+    let particles: [Particle]
+
+    func makeUIView(context: Context) -> LayerView {
+        let view = LayerView()
+        view.isUserInteractionEnabled = false
+        view.backgroundColor = .clear
+        return view
+    }
+
+    func updateUIView(_ view: LayerView, context: Context) { view.update(particles) }
+
+    final class LayerView: UIView {
+        private var layers: [String: (particle: Particle, layer: CALayer)] = [:]
+
+        /// Only a changed edge is rebuilt, so a redraw of the chart does not restart the others.
+        func update(_ particles: [Particle]) {
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            defer { CATransaction.commit() }
+            let keep = Set(particles.map(\.id))
+            for (id, entry) in layers where !keep.contains(id) { entry.layer.removeFromSuperlayer(); layers[id] = nil }
+            for particle in particles where layers[particle.id]?.particle != particle {
+                layers[particle.id]?.layer.removeFromSuperlayer()
+                let made = make(particle)
+                layer.addSublayer(made)
+                layers[particle.id] = (particle, made)
             }
+        }
+
+        private func make(_ particle: Particle) -> CALayer {
+            let slow = particle.slow ? 2.0 : 1.0
+            let spawn = LatticeFlow.spawn * slow, travel = LatticeFlow.travel * slow
+            let count = Int((travel / spawn).rounded(.up))
+            let cycle = spawn * Double(count)
+
+            let dot = CALayer()
+            let color = UIColor(particle.color).resolvedColor(with: traitCollection)
+            for (size, fill) in [(12.0, color.withAlphaComponent(0.22 * particle.fade)), (6.0, color.withAlphaComponent(particle.fade)),
+                                 (2.4, UIColor.white.withAlphaComponent(0.8 * particle.fade))] {
+                let circle = CALayer()
+                circle.frame = CGRect(x: -size / 2, y: -size / 2, width: size, height: size)
+                circle.cornerRadius = size / 2
+                circle.backgroundColor = fill.cgColor
+                dot.addSublayer(circle)
+            }
+            dot.opacity = 0
+
+            let move = CAKeyframeAnimation(keyPath: "position")
+            move.path = particle.path.cgPath
+            move.duration = travel
+            let fade = CAKeyframeAnimation(keyPath: "opacity")
+            fade.values = [0, 1, 1, 0]
+            fade.keyTimes = [0, 0.07, 0.77, 1]
+            fade.duration = travel
+            let group = CAAnimationGroup()
+            group.animations = [move, fade]
+            group.duration = cycle
+            group.repeatCount = .infinity
+            group.beginTime = CACurrentMediaTime() - cycle
+            group.isRemovedOnCompletion = false
+            dot.add(group, forKey: "flow")
+
+            let replicator = CAReplicatorLayer()
+            replicator.instanceCount = count
+            replicator.instanceDelay = spawn
+            replicator.addSublayer(dot)
+            return replicator
         }
     }
 }
@@ -1265,7 +1391,7 @@ struct LatticeEdgeChip: View {
             LatticeAvatar(person: person, size: 16)
             Text(text).font(.system(size: 11.5, weight: .semibold)).lineLimit(1).fixedSize()
         }
-        .foregroundStyle(blocked ? LatticePalette.red : LatticePalette.ink)
+        .foregroundStyle(blocked ? LatticePalette.redText : LatticePalette.ink)
         .padding(.horizontal, 8)
         .frame(maxHeight: .infinity)
         .background(.regularMaterial, in: Capsule())
@@ -1332,7 +1458,7 @@ struct LatticeRail: View {
             .background {
                 if item.ready && !item.working {
                     Circle().stroke(accent.opacity(0.35), lineWidth: 4).blur(radius: 1.5).frame(width: 54, height: 54)
-                        .phaseAnimator(reduceMotion ? [1.0] : [0.35, 1.0]) { view, phase in view.opacity(phase) } animation: { _ in .easeInOut(duration: 1.6) }
+                        .breathing(!reduceMotion, low: 0.35, duration: 1.6)
                 }
             }
             .overlay {
@@ -1390,7 +1516,7 @@ struct LatticeCounters: View {
     private func cell(_ value: Int, _ title: String, _ color: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("\(value)").font(.system(size: 22, weight: .bold, design: .rounded)).monospacedDigit()
-                .foregroundStyle(title == String(localized: "ブロック") && value > 0 ? LatticePalette.red : LatticePalette.ink)
+                .foregroundStyle(title == String(localized: "ブロック") && value > 0 ? LatticePalette.redText : LatticePalette.ink)
                 .contentTransition(.numericText())
             HStack(spacing: 4) {
                 Circle().fill(color).frame(width: 6, height: 6)
@@ -1458,7 +1584,8 @@ struct LatticeBannerView: View {
             Text(banner.text).font(.system(size: 13)).foregroundStyle(LatticePalette.ink).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 6)
             if let talk {
-                Button("統括と話す", action: talk).buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.small).tint(tone)
+                Button("統括と話す", action: talk).buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.small)
+                    .tint(banner.tone == .amber ? LatticePalette.amberText : tone)
             }
         }
         .padding(12)
@@ -1526,7 +1653,7 @@ struct LatticeConnectionHandle: View {
                 Image(systemName: "chevron.left.2").font(.system(size: 12, weight: .semibold)).foregroundStyle(LatticePalette.muted)
                 Image(systemName: "link").font(.system(size: 16, weight: .semibold)).foregroundStyle(LatticePalette.ink)
                 Text("\(count)").font(.system(size: 13, weight: .bold)).monospacedDigit()
-                    .foregroundStyle(emphasized ? LatticePalette.red : BellTheme.violet)
+                    .foregroundStyle(emphasized ? LatticePalette.redText : BellTheme.violet)
                     .padding(.horizontal, 7).padding(.vertical, 2)
                     .background((emphasized ? LatticePalette.red : BellTheme.violet).opacity(0.12), in: Capsule())
                 Spacer()
@@ -1560,7 +1687,7 @@ struct LatticeConnectionRowView: View {
                     Text(row.title).font(.system(size: compact ? 16 : 14, weight: .bold)).foregroundStyle(LatticePalette.ink).lineLimit(2)
                     Spacer(minLength: 4)
                     Text("接続 \(row.length)").font(.system(size: 12, weight: .semibold)).monospacedDigit()
-                        .foregroundStyle(row.emphasized ? LatticePalette.red : LatticePalette.muted)
+                        .foregroundStyle(row.emphasized ? LatticePalette.redText : LatticePalette.muted)
                 }
                 Text(row.ownerLine).font(.system(size: 12)).foregroundStyle(LatticePalette.muted).lineLimit(1).padding(.leading, 27)
                 if !row.reason.isEmpty {
@@ -1588,7 +1715,7 @@ struct LatticeConnectionRowView: View {
                         .accessibilityIdentifier("lattice-open-chat")
                     }
                     Button { go(row) } label: { Label("工程へ移動", systemImage: "scope") }
-                        .buttonStyle(.borderedProminent).tint(row.emphasized ? LatticePalette.red : BellTheme.violet)
+                        .buttonStyle(.borderedProminent).tint(row.emphasized ? LatticePalette.redFill : BellTheme.violet)
                         .accessibilityIdentifier("lattice-go-card")
                     if compact { Spacer(minLength: 0) }
                 }
@@ -1634,107 +1761,64 @@ struct LatticeConnectionRowView: View {
 
 // MARK: Detail
 
-/// 詳細：題名、状態と担当、設計メモ、終了条件、前の工程・次の工程（押すとその詳細へ）、着手の時刻。
+/// Keeps the last drawn card: a card that leaves the snapshot (its tree finished) stays until the reader closes it.
+struct LatticeDetailHost<Content: View>: View {
+    let detail: LatticeDetail?
+    @ViewBuilder let content: (LatticeDetail) -> Content
+    @State private var last: LatticeDetail?
+
+    var body: some View {
+        Group { if let shown = detail ?? last { content(shown) } }
+            .onChange(of: detail, initial: true) { _, next in if let next { last = next } }
+    }
+}
+
+/// 詳細（screen-spec 「詳細: layout and order」）：動かない見出しと、縦だけに送る本体（いま／終了条件／設計メモ／前後の工程／記録）。
 struct LatticeDetailPanel: View {
     let detail: LatticeDetail
     let compact: Bool
+    /// The room the panel may take; the header keeps to half of it.
+    let height: CGFloat
     let close: () -> Void
     let open: (String) -> Void
-    /// A waiter of another chart: that chart at that card.
+    /// A waiter or an awaited task of another chart: that chart at that card.
     let openExternal: (String, String) -> Void
     let chat: (String) -> Void
     let loadDecision: (LatticeCard) async -> LatticeDecision?
     @State private var shown = false
     @State private var decision: LatticeDecision?
+    @State private var titleOpen = false
+    @State private var linksOpen = false
+    @State private var allPrevious = false
+    @State private var allConnections = false
+    @State private var bodyHeight: CGFloat = 0
+    @State private var openTitleHeight: CGFloat = 0
     @EnvironmentObject private var store: AppStore
 
     private var status: LatticeTaskState { detail.card.status }
+    /// The iPhone sheet at its 160 pt stop: badge and owner share a row and 会話を開く moves into the body.
+    private var small: Bool { height < 240 }
+    private var titleFont: UIFont { .systemFont(ofSize: compact ? 21 : 18, weight: .bold) }
+    /// What the header may give the title: half the panel less the badge and owner rows.
+    private var titleRoom: CGFloat { height / 2 - (small ? 52 : 118) }
+    private var titleLines: Int { small ? 1 : max(1, min(3, Int(titleRoom / titleFont.lineHeight))) }
+    private var chatBot: String? { detail.producer.flatMap { $0.known ? $0.botId : nil } }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .top, spacing: 12) {
-                LatticeGlyph(status: status, completedAt: nil, reduceMotion: true)
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(LatticePalette.tone(status, accent: LatticePalette.accent(detail.producer)))
-                    .frame(width: 38, height: 38)
-                    .background(LatticePalette.surface.opacity(0.8), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(detail.card.title).font(.system(size: compact ? 21 : 18, weight: .bold)).foregroundStyle(LatticePalette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: 5) {
-                        LatticeAvatar(person: detail.producer, size: 16)
-                        Text("\(latticeName(detail.producer)) · \(detail.stateText)").font(.system(size: 12.5)).foregroundStyle(LatticePalette.muted)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                Spacer(minLength: 0)
-                if !compact {
-                    Button(action: close) {
-                        Image(systemName: "xmark").font(.system(size: 11, weight: .bold)).foregroundStyle(LatticePalette.muted)
-                            .frame(width: 26, height: 26).background(LatticePalette.line.opacity(0.6), in: Circle())
-                    }
-                    .buttonStyle(.plain)
-                    .keyboardShortcut(.cancelAction)
-                    .accessibilityLabel("閉じる")
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            header.padding([.horizontal, .top], compact ? 20 : 18).padding(.bottom, 10)
+            Divider()
+            ScrollView(.vertical) {
+                content
+                    .padding(compact ? 20 : 18)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bodyHeight = $0 }
             }
-            if compact, let producer = detail.producer, producer.known {
-                chatButton(producer.botId)
-            }
-            Group {
-                if let memo = detail.card.designMemo, !memo.isEmpty {
-                    section(String(localized: "設計メモ")) {
-                        Text(verbatim: memo).font(.system(size: 13.5)).foregroundStyle(LatticePalette.ink).fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                if let condition = detail.card.doneCondition, !condition.isEmpty {
-                    section(String(localized: "終了条件")) {
-                        Label { Text(verbatim: condition).fixedSize(horizontal: false, vertical: true) } icon: {
-                            Image(systemName: "checkmark").foregroundStyle(BellTheme.mintText)
-                        }
-                        .font(.system(size: 13.5, weight: .medium)).foregroundStyle(LatticePalette.ink)
-                    }
-                }
-                if let decision, let state = decision.stateText {
-                    section(String(localized: "決裁")) {
-                        Label { Text(verbatim: decision.title.isEmpty ? String(localized: "決裁（\(state)）") : String(localized: "\(decision.title)（\(state)）")).fixedSize(horizontal: false, vertical: true) } icon: {
-                            Image(systemName: "checkmark.seal").foregroundStyle(LatticePalette.amber)
-                        }
-                        .font(.system(size: 13.5, weight: .medium)).foregroundStyle(LatticePalette.ink)
-                        Button { store.openApprovals(decision: decision.decisionId) } label: { Label("決裁を開く", systemImage: "tray") }
-                            .font(.system(size: 13, weight: .semibold))
-                            .accessibilityIdentifier("lattice-detail-open-decision")
-                    }
-                    .accessibilityIdentifier("lattice-detail-decision")
-                }
-                if !detail.previous.isEmpty {
-                    section(String(localized: "前の工程 · \(detail.previous.count)")) {
-                        VStack(spacing: 6) { ForEach(detail.previous) { link in linkRow(link) } }
-                    }
-                }
-                if !detail.next.isEmpty || !detail.waiters.isEmpty {
-                    section(String(localized: "次の工程 · \(detail.next.count + detail.waiters.count)")) {
-                        if !detail.next.isEmpty {
-                            LatticeFlowLayout(spacing: 6) {
-                                ForEach(detail.next) { link in linkChip(link) }
-                            }
-                        }
-                        if !detail.waiters.isEmpty {
-                            VStack(spacing: 6) { ForEach(detail.waiters) { waiter in waiterRow(waiter) } }
-                                .accessibilityIdentifier("lattice-detail-waiters")
-                        }
-                    }
-                }
-                Divider()
-                HStack {
-                    Label(detail.startedText, systemImage: "clock").font(.system(size: 12)).foregroundStyle(LatticePalette.muted)
-                    Spacer()
-                    if !compact, let producer = detail.producer, producer.known { chatButton(producer.botId) }
-                }
-            }
+            // The wide panel follows its content and stops at the area; the sheet fills its own height.
+            .frame(maxHeight: compact ? .infinity : bodyHeight)
+            .accessibilityIdentifier("lattice-detail-body")
             .opacity(shown ? 1 : 0)
         }
-        .padding(compact ? 20 : 18)
         .onAppear { withAnimation(.easeIn(duration: 0.2).delay(compact ? 0 : 0.22)) { shown = true } }
         // Once per opened card, not per snapshot (screen-spec 詳細 of an Owner-lane card).
         .task(id: detail.card.id) {
@@ -1744,6 +1828,192 @@ struct LatticeDetailPanel: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("lattice-detail")
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                LatticeGlyph(status: status, completedAt: nil, reduceMotion: true)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(LatticePalette.tone(status, accent: LatticePalette.accent(detail.producer)))
+                Text(status.badge).font(.system(size: 12, weight: .semibold)).foregroundStyle(LatticePalette.muted)
+                if small { owner }
+                Spacer(minLength: 0)
+                if !compact {
+                    Button(action: close) {
+                        Image(systemName: "xmark").font(.system(size: 11, weight: .bold)).foregroundStyle(LatticePalette.muted)
+                            .frame(width: 26, height: 26).background(LatticePalette.line.opacity(0.6), in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .keyboardShortcut(.cancelAction)
+                    .accessibilityLabel("閉じる")
+                    .accessibilitySortPriority(1)
+                }
+            }
+            title
+            if !small {
+                HStack(spacing: 8) {
+                    owner
+                    Spacer(minLength: 4)
+                    if let chatBot { chatButton(chatBot) }
+                }
+            }
+        }
+    }
+
+    private var owner: some View {
+        HStack(spacing: 5) {
+            LatticeAvatar(person: detail.producer, size: 16)
+            Text(latticeName(detail.producer)).font(.system(size: 12.5)).foregroundStyle(LatticePalette.muted).lineLimit(1)
+        }
+    }
+
+    @ViewBuilder private var title: some View {
+        let full = Text(detail.card.title).font(Font(titleFont)).foregroundStyle(LatticePalette.ink)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        Group {
+            if titleOpen {
+                ScrollView(.vertical) {
+                    full.fixedSize(horizontal: false, vertical: true)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { openTitleHeight = $0 }
+                }
+                .frame(height: min(openTitleHeight, max(titleRoom, titleFont.lineHeight)))
+            } else {
+                full.lineLimit(titleLines)
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { titleOpen.toggle() }
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if small, let chatBot { chatButton(chatBot) }
+            now
+            if let note = detail.card.storedNote {
+                Label(note, systemImage: "archivebox").font(.system(size: 13)).foregroundStyle(LatticePalette.muted)
+                    .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("lattice-detail-stored")
+            }
+            if let condition = detail.card.doneCondition, !condition.isEmpty {
+                section(String(localized: "終了条件")) { LatticeClampedText(text: condition) }
+            }
+            if let memo = detail.card.designMemo, !memo.isEmpty {
+                section(String(localized: "設計メモ")) { LatticeClampedText(text: memo) }
+            }
+            links
+            if detail.startedText != nil || detail.finishedText != nil || (detail.isFinished && decision?.stateText != nil) {
+                section(String(localized: "記録")) {
+                    ForEach([detail.startedText, detail.finishedText].compactMap { $0 }, id: \.self) { line in
+                        Label(line, systemImage: "clock").font(.system(size: 12)).foregroundStyle(LatticePalette.muted)
+                    }
+                    if detail.isFinished { decisionRow }
+                }
+            }
+        }
+    }
+
+    /// いま: why the card is where it is and what happens next. The headline is that of the first part that applies.
+    private var now: some View {
+        let waiting = !detail.isFinished && (decision?.status == "pending" || decision?.status == "held")
+        let headline: String = if status == .done { String(localized: "終わりました") }
+            else if status == .retired { String(localized: "取り下げられました") }
+            else if status == .blocked { String(localized: "ブロックされています") }
+            else if waiting { String(localized: "決裁を待っています") }
+            else if !detail.openPrevious.isEmpty { String(localized: "前の工程が終わるのを待っています") }
+            else if !detail.connections.isEmpty { String(localized: "接続を待っています") }
+            else { detail.nextStep ?? "" }
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("いま").font(.system(size: 11.5, weight: .semibold)).foregroundStyle(LatticePalette.muted)
+            Text(headline).font(.system(size: 14.5, weight: .bold)).foregroundStyle(LatticePalette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("lattice-detail-now")
+            if detail.isFinished {
+                if let finished = detail.finishedText { Text(finished).font(.system(size: 12.5)).foregroundStyle(LatticePalette.muted) }
+            } else {
+                if status == .blocked, let reason = detail.card.blockedReason, !reason.isEmpty { LatticeClampedText(text: reason) }
+                decisionRow
+                folded(detail.openPrevious, all: $allPrevious) { linkRow($0) }
+                folded(detail.connections, all: $allConnections) { connectionRow($0) }
+                ForEach(detail.priorities) { row in
+                    Text(row.mark).font(.system(size: 12)).foregroundStyle(LatticePalette.muted).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+        .background(LatticePalette.tone(status, accent: LatticePalette.accent(detail.producer)).opacity(0.09), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    @ViewBuilder private var decisionRow: some View {
+        if let decision, let state = decision.stateText {
+            VStack(alignment: .leading, spacing: 6) {
+                Label { Text(verbatim: decision.title.isEmpty ? String(localized: "決裁（\(state)）") : String(localized: "\(decision.title)（\(state)）")).fixedSize(horizontal: false, vertical: true) } icon: {
+                    Image(systemName: "checkmark.seal").foregroundStyle(LatticePalette.amber)
+                }
+                .font(.system(size: 13.5, weight: .medium)).foregroundStyle(LatticePalette.ink)
+                Button { store.openApprovals(decision: decision.decisionId) } label: { Label("決裁を開く", systemImage: "tray") }
+                    .font(.system(size: 13, weight: .semibold))
+                    .accessibilityIdentifier("lattice-detail-open-decision")
+            }
+            .accessibilityIdentifier("lattice-detail-decision")
+        }
+    }
+
+    /// The first 3 rows, then 「ほか N 件」 which unfolds the rest.
+    @ViewBuilder private func folded<Item: Identifiable, Row: View>(_ items: [Item], all: Binding<Bool>, @ViewBuilder row: @escaping (Item) -> Row) -> some View {
+        ForEach(all.wrappedValue ? items : Array(items.prefix(3))) { row($0) }
+        if items.count > 3 && !all.wrappedValue {
+            Button("ほか \(items.count - 3) 件") { all.wrappedValue = true }.font(.system(size: 13, weight: .semibold))
+        }
+    }
+
+    private func connectionRow(_ row: LatticeConnectionRow) -> some View {
+        Button { if let target = row.external { openExternal(target.projectId, target.cardId) } } label: {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(row.mark).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(LatticePalette.ink)
+                if row.kind == .task {
+                    Text(String(localized: "「\(row.awaitedTitle)」（\(row.chart)）、\(row.stateText)")).font(.system(size: 12)).foregroundStyle(LatticePalette.muted)
+                }
+                if !row.reason.isEmpty { Text(verbatim: row.reason).font(.system(size: 11.5)).foregroundStyle(LatticePalette.muted).lineLimit(2) }
+            }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 10).padding(.vertical, 8)
+            .background(LatticePalette.surface.opacity(0.85), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .buttonStyle(LatticePressStyle())
+    }
+
+    @ViewBuilder private var links: some View {
+        let next = detail.next.count + detail.waiters.count
+        if !detail.previous.isEmpty || next > 0 {
+            DisclosureGroup(isExpanded: $linksOpen) {
+                VStack(alignment: .leading, spacing: 10) {
+                    if !detail.previous.isEmpty {
+                        section(String(localized: "前の工程 · \(detail.previous.count)")) {
+                            ForEach(detail.previous) { link in linkRow(link) }
+                        }
+                    }
+                    if next > 0 {
+                        section(String(localized: "次の工程 · \(next)")) {
+                            if !detail.next.isEmpty {
+                                LatticeFlowLayout(spacing: 6) {
+                                    ForEach(detail.next) { link in linkChip(link) }
+                                }
+                            }
+                            if !detail.waiters.isEmpty {
+                                VStack(spacing: 6) { ForEach(detail.waiters) { waiter in waiterRow(waiter) } }
+                                    .accessibilityIdentifier("lattice-detail-waiters")
+                            }
+                        }
+                    }
+                }
+                .padding(.top, 8)
+            } label: {
+                Text("前の工程 \(detail.previous.count) ・ 次の工程 \(next)").font(.system(size: 13, weight: .semibold)).foregroundStyle(LatticePalette.ink)
+            }
+            .tint(LatticePalette.muted)
+            .accessibilityIdentifier("lattice-detail-links")
+        }
     }
 
     private func chatButton(_ botId: String) -> some View {
@@ -1767,7 +2037,7 @@ struct LatticeDetailPanel: View {
                 Spacer(minLength: 4)
                 Label(link.status == .inProgress ? link.stateText : link.status.badge, systemImage: link.status.symbol)
                     .font(.system(size: 11, weight: .semibold)).lineLimit(1)
-                    .foregroundStyle(LatticePalette.tone(link.status, accent: LatticePalette.accent(link.producer)))
+                    .foregroundStyle(LatticePalette.textTone(link.status, accent: LatticePalette.accent(link.producer)))
             }
             .padding(.horizontal, 10).padding(.vertical, 8)
             .background(LatticePalette.surface.opacity(0.85), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -1785,7 +2055,7 @@ struct LatticeDetailPanel: View {
                     Text(waiter.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(LatticePalette.ink).lineLimit(1)
                     Spacer(minLength: 4)
                     Text(waiter.stateText).font(.system(size: 11, weight: .semibold)).lineLimit(1)
-                        .foregroundStyle(waiter.status.map { LatticePalette.tone($0, accent: LatticePalette.accent(waiter.producer)) } ?? LatticePalette.muted)
+                        .foregroundStyle(waiter.status.map { LatticePalette.textTone($0, accent: LatticePalette.accent(waiter.producer)) } ?? LatticePalette.muted)
                 }
                 Text(waiter.chart).font(.system(size: 11.5)).foregroundStyle(LatticePalette.muted).lineLimit(1)
                 if !waiter.reason.isEmpty {
@@ -1813,6 +2083,30 @@ struct LatticeDetailPanel: View {
         }
         .buttonStyle(LatticePressStyle())
         .accessibilityLabel("\(link.title)、\(link.status.badge)")
+    }
+}
+
+/// 6行までで畳む、選んでコピーできる本文。長い時だけ「すべて表示」。
+private struct LatticeClampedText: View {
+    let text: String
+    private let font = UIFont.systemFont(ofSize: 13.5)
+    @State private var expanded = false
+    @State private var width: CGFloat = 0
+
+    private var overflows: Bool {
+        width > 0 && (text as NSString).boundingRect(with: CGSize(width: width, height: .greatestFiniteMagnitude), options: .usesLineFragmentOrigin,
+                                                     attributes: [.font: font], context: nil).height > font.lineHeight * 6 + 1
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            SelectableText(text, font: font, color: LatticePalette.ink, lineLimit: expanded ? 0 : 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            if overflows {
+                Button(expanded ? "閉じる" : "すべて表示") { expanded.toggle() }.font(.system(size: 13, weight: .semibold))
+            }
+        }
     }
 }
 

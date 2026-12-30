@@ -27,5 +27,17 @@
   "kind.sudo": "parola sudo",
   "secret.label": "{kind} a terminalului {id}",
   "secret.loginLabel": "Parola de autentificare a {os} de pe terminalul {id}",
-  "folder.insideGit": "Acest dosar se află într-un depozit Git pe {os}. Alegeți un dosar în afara oricărui depozit."
+  "folder.insideGit": "Acest dosar se află într-un depozit Git pe {os}. Alegeți un dosar în afara oricărui depozit.",
+  "products.node": "Actualizați Node.js pe acest terminal la versiunea 22 sau mai nouă.",
+  "products.install": "Instalarea a eșuat pe acest terminal. Se va reîncerca la următoarea pornire.",
+  "products.addon": "Este nevoie de KiteTab 1.0.0 (versiunea cu extensie Chrome), care nu a fost încă lansată. Deocamdată nu aveți nimic de făcut.",
+  "products.openChrome": "KiteTab funcționează după ce Chrome este deschis și extensia KiteTab a fost acceptată. O sesiune pornită înainte trebuie repornită.",
+  "products.access": "Permiteți pe acest terminal controlul prin SSH din Accesibilitate.",
+  "products.desktop": "Această conexiune nu poate controla desktopul (nu există o sesiune de desktop interactivă).",
+  "products.retry": "Acest terminal nu a putut fi verificat. Se va reîncerca la următoarea pornire.",
+  "products.uv": "Instalați uv pe acest terminal.",
+  "products.recallRun": "Pentru a folosi KiteRecall, rulați pe acest terminal: {command}",
+  "products.typesafeKey": "Scrieți cheia API TypeSafe într-un fișier, apoi rulați: {command} (pentru a prelua setările jev-bookmarks: kiterecall install)",
+  "products.history": "Istoricul Chrome nu poate fi citit. Porniți o dată Chrome pe acest terminal și permiteți accesul la istoric.",
+  "products.typesafe": "KiteRecall trimite către TypeSafe, cu cheia dvs., titlurile, numele de gazdă și căile paginilor (la keep și text mascat)."
 }

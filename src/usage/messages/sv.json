@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Kontrollera formatet på inställningsändringen.",
   "backgroundAgent.harnessInvalid": "Välj en tillgänglig harness.",
   "backgroundAgent.modelInvalid": "Välj en modell som är tillgänglig för den här harnessen.",
+  "backgroundAgent.modelUnavailable": "Ditt kontos abonnemang omfattar inte den här modellen. Det tidigare valet behålls.",
+  "backgroundAgent.modelRefused": "Ditt kontos abonnemang omfattar inte den sparade modellen, så inga sammanfattningar skrivs. Välj en annan modell.",
   "backgroundAgent.effortInvalid": "Välj en effort som är tillgänglig för den här modellen.",
   "backgroundAgent.revisionConflict": "Inställningarna har ändrats. Läs in dem igen och kontrollera.",
   "backgroundAgent.modelsUnavailable": "Det går inte att kontrollera modelllistan. Ingenting sparades.",
@@ -122,5 +124,12 @@
   "onboarding.guide.speechStyle": "Talar vänligt på användarens språk och förklarar facktermer. Staplar inte frågor utan frågar bara det nödvändiga varje gång.",
   "onboarding.guide.role": "Prata med användaren för att skapa och testa det första AI-teamet och vid önskemål ställa in extrafunktioner.",
   "models.checking": "Kontrollerar…",
-  "models.listFailed": "Det gick inte att hämta modellistan för {name}."
+  "models.listFailed": "Det gick inte att hämta modellistan för {name}.",
+  "question.answered": "Här är svaret på din valfråga ”{question}”.\n\n{answer}",
+  "secret.completion.own": "Om den hemliga inmatningen ”{label}” ({id}) som du begärde: {result}",
+  "secret.completion.room": "Om den hemliga inmatningen ”{label}” ({id}) som begärdes i rummet {roomId}: {result}",
+  "secret.completion.savedFile": "Den har registrerats. Sparad i: {path}\nLåt programmet som behöver den läsa filen och skicka den till standard in eller ett autentiserings-API. {care}",
+  "secret.completion.direct": "Den har registrerats. Ge den direkt till programmet via den godkända hämtningen av hemligheter. {care}",
+  "secret.completion.care": "Om servern och platsen körs som olika användare, ge den direkt till programmet via en godkänd administrativ väg. Visa inte värdet och skriv det inte i konversationen, verktygsutdata, loggar eller Git.",
+  "secret.completion.cancelled": "Inmatningen avbröts."
 }

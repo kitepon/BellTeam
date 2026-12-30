@@ -20,6 +20,17 @@ flowchart LR
 
 ルームv2（契約は[rooms.md](architecture/modules/conversation/rooms.md)）：ルームの履歴は各メンバーの通常の会話の行を一本に集めた統合ログで、行は`bot:{id,name}`を持つ。Windowsは`TimelineMessage.RoomMember`（`bot`、無ければ`sender`）で行の持ち主を決め、受信の行には名前とアバター、送信の行には「名前宛て」を出す。入力欄の送信先は`RoomSendMode`の4つで、デフォルト（`room.defaultBotId`＝統括。外れていれば最初のメンバー）・自動判定（Jev）・全員・メンバーを選んだ個別。`Workspace.SetSendMode`が既定・自動・全員を選び、メンバーを1人でも選ぶと個別（`mode:"member"`＋`targets`）になる。`POST /api/rooms/:id/messages`には`mode`を付け、自動判定が使えない時のdefaultへの戻しはサーバーが決める（クライアントは設定を読まない）。ルームの編集は「デフォルトの送信先」（`defaultBotId`。空は最初のメンバー）を持つ。ルーム宛ての予定と、返信者の判定中・失敗の表示は無くなった。予定の担当はメンバーだけで、一覧の`room`の源は読み捨てる。
 
+## Room bubble sender line
+
+```mermaid
+flowchart LR
+  row[Room timeline row: sender bot id] --> card[MessageCard]
+  roster["Workspace.Bots (GET /api/bots: name, assignment)"] --> card
+  card --> line["name（assignment） — name only when assignment is empty; one line, ellipsis"]
+```
+
+Rows from a non-member and outgoing rows keep the name the row carries. A server without `assignment` sends the same value as `position`.
+
 ## Machine seat controls in member conversations
 
 ```mermaid
@@ -49,6 +60,146 @@ Machine stream rows keep their existing fold behavior. When the public [tool det
 
 The shared fallback client retains the existing revision-based HTTP contract.
 Windows has no fallback editor under Settings → AI.
+
+## Sidebar list refresh: conditional read and incremental rows (Stage-4 F71, F49)
+
+```mermaid
+flowchart LR
+  SSE[event stream] --> R[Workspace.RefreshAsync]
+  R -->|"GET /api/bots?avatar=omit + Accept-Encoding: gzip + If-None-Match"| API[server members/profiles-http: ETag, gzip, 304]
+  R --> A["all: ConversationEntry per target (held instance reused when content is equal)"]
+  A -->|"Filter: Remove / Insert / Move / Replace only"| E[Workspace.Entries]
+  E --> W[Windows ListBox] & L[Linux and Android rebuild on CollectionChanged]
+```
+
+The held list body is owned by one `BellApi` instance (memory only, one entry per `/api/bots` path). The server contract is the existing one; no request or response shape changes.
+
+| State | Event | Next state / effect |
+|---|---|---|
+| none | GET, 200 with ETag | held (etag, body); parse and return |
+| none | GET, 200 without ETag (older server) | none; parse and return |
+| held | GET with If-None-Match, 304 | held; parse the body held when the request was sent |
+| held | GET, 200 with ETag | held (new etag, new body) |
+| held | GET, 200 without ETag | none |
+| held | non-success status, timeout, cancel | held unchanged; the error and the one timeout retry are as before |
+| any | `ClearCache` (sign-out, `BellApi` disposed, session token changed), app restart | gone |
+
+A held body is per path: exactly `/api/bots` or `/api/bots?…`, never `/api/bots/{id}/…`. The 304 is handled before the sign-in check (a 3xx otherwise means "sign in again"). `BellApi` asks for gzip on these reads only and decompresses when `Content-Encoding` says so.
+
+A 304 means the server built the body for this request and its hash equals the held one, so a held body can never show another account's list. Concurrent reads: the last 200 wins.
+
+Rows: content equality is record equality of the `ConversationEntry` (Bot and room included), with the two arrays it holds (room member ids, seat approval choices) compared by content.
+
+| Row on screen | Refresh or search result | Effect |
+|---|---|---|
+| held | equal content, same place | same instance, no notification |
+| held | equal content, other place | Move |
+| held | changed content | Replace (moved first if needed) |
+| selected | replaced, or inserted again (search) | `Selected` is raised after, so the list restores its selection |
+| none | new target | Insert |
+| held | target gone or filtered out | Remove |
+
+The Windows sidebar's fold state (`SidebarFold`) is read from its file once and then held in memory.
+
+## Member list without profile texts (Stage-4 r2 F71 client side)
+
+The server contract is owned by the members module: `GET /api/bots?profile=omit` leaves out the keys `profileText`, `personality`, `speechStyle`, `role`; `GET /api/bots/:id` returns them; the client adds `avatar=omit` there (this read only), so the image bodies are not sent. The default `GET /api/bots/:id` is unchanged, and an older server ignores the query. Absent means "not loaded", never blank. A server that ignores `profile=omit` returns them in the list.
+
+```mermaid
+flowchart LR
+  L["Workspace.RefreshAsync"] -->|"GET /api/bots?avatar=omit&profile=omit"| S[members server]
+  Sel["Workspace.SelectAsync (member)"] -->|"GET /api/bots/:id?avatar=omit"| S
+  Sel --> C["profiles: botId -> four texts (memory, Core)"]
+  C --> M["entry.Bot = list item + held texts"]
+  L --> M
+  M --> V["Windows / Linux / Android profile views (only when Bot.ProfileLoaded)"]
+```
+
+Port: `Bot.ProfileLoaded` is false while the four texts are absent (they then read as ""); profile views draw the text cards only when it is true. The member editor already reads the full `GET /api/bots/:id` and saves from that, so an absent key is never written back.
+
+| State (per member) | Event | Next state / effect |
+|---|---|---|
+| none | list item carries the texts (older server) | none; drawn from the list; no detail read |
+| none | member opened, texts absent | loading; one `GET /api/bots/:id?avatar=omit` |
+| loading | 200 | held; the four texts are merged into the row, `Selected` raised |
+| loading | error or timeout | none; the error is shown as an action error; opening again retries |
+| held | list refresh | held texts merged into the new row (an unchanged row keeps its instance) |
+| held | member opened again, or a management save read the list again for the selected member | held; read again, replaced on 200 |
+| held, not selected | a management save read the list again | none; read when opened |
+| any | sign-out or another connection, app restart | none |
+
+A detail answer is applied only on the connection that asked for it, to the member it names (never to another selection's row).
+
+## Shared row window (Stage-4 F5)
+
+`BellTeam.Core.MessageWindow` is public because Windows, Linux and Android draw the same conversation rows. A view that never calls `SetFollowing` gets a plain newest-rows window.
+
+```mermaid
+flowchart LR
+  S["Workspace.Messages (Core, owns the rows)"] -->|CollectionChanged| M["Core.MessageWindow: newest N rows, same instances"]
+  M -->|ItemsSource| W[Windows] & L[Linux] & A[Android]
+  W & L & A -->|"Grow / Include / SetFollowing / Detach"| M
+```
+
+Port: constructed per view on `Workspace.Messages`; `Step`, `HasHidden`, `Grow()`, `Include(item)`, `SetFollowing(following)`, `Detach()`. State (window size, following) is owned by the instance. A view calls `SetFollowing(false)` while the reader is away from the newest row and `true` when back (Windows: on every scroll change).
+
+| State | Event | Next state |
+|---|---|---|
+| size N | `Grow` | max(N, rows drawn) + Step |
+| size N | `Include(row)` older than the window | size reaching that row |
+| any | source empty (reset or last row removed) | Step, following |
+| following, size N | other source change | N, the newest N rows of the source |
+| not following | other source change | N, rows from the current top row to the newest: the top row is never dropped |
+| not following | `SetFollowing(true)` | following, trimmed to the newest N rows |
+
+### Window around a quoted row (Stage-4 r2 F96)
+
+A quote jump 500 rows back drew every row from the target to the newest (Windows 3.8-4.1 s, Linux 3.1-3.2 s). A far jump draws only the rows around the target. The window then has two states: **tail** (the table above; its end is the newest row) and **range** (first and last drawn row held by instance; newer rows are held but not drawn).
+
+Port changes (the rest is unchanged): `Include(item)` may enter range; `HasHidden` = held rows above the first drawn one; new `HasNewer` (range only), `GrowNewer()`, `ShowNewest()`. `Reach` = 40 rows.
+
+| State | Event | Next state / effect |
+|---|---|---|
+| tail | `Include(row)` drawn | unchanged |
+| tail | `Include(row)` within `Reach` of the newest | tail, size reaching that row |
+| tail or range | `Include(row)` hidden and farther than `Reach` | range: `Step` rows before it, the row, `2 * Step` rows after it |
+| range | `Include(row)` drawn | unchanged |
+| range | `Grow` | range, `Step` more rows above |
+| range | `GrowNewer` not reaching the newest | range, `Step` more rows below |
+| range | `GrowNewer` reaching the newest | tail, size = rows from the first drawn row to the newest (nothing above the view is dropped); following unchanged |
+| range | `Include(row)` within `Reach`, not drawn | tail, size = rows from the row to the newest + `Step` |
+| range | `ShowNewest` | tail, `Step`, following |
+| range | rows appended, inserted or replaced in the source | range between the same first and last instances; if one left the source, the nearest surviving drawn row takes its place |
+| range | no drawn row survives, or source empty | tail, `Step`, following |
+| any | `SetFollowing` | stored; it only shapes the tail state |
+
+Self-exit: range ends by scrolling down (`GrowNewer`), by "latest" or sending (`ShowNewest`), by switching conversation (source empty), and with the view (`Detach`); it is never persisted.
+
+View obligations (all three apps): while `HasNewer`, the bottom of the drawn rows is not the newest end. The view keeps its row anchor there, calls `GrowNewer` while less than one screen is drawn below (the Fill rule, downward; also right after a jump), and shows the "latest" control. "Latest", sending and opening call `ShowNewest` before following the newest end. Windows: `BottomAnchoredScroller` asks the window for `HasNewer`; while it is true neither a layout pass nor a scroll to the bottom turns into "at the newest", and the scroll keeps its row anchor.
+| any | `Detach` (view closed) | stops following; the view drops it |
+
+## メンバーの色（オーナー 2026-12-30）
+
+メンバーの色は、アバター画像の代表色。アバターが無い、または色が取れない（白黒）時だけプロフィールのテーマ色。持ち主は`MemberAccent`だけで、描く側は`MemberAccent.Of(botId, テーマ色)`を使う（吹き出し・見出し、アバター下地、プロフィール、工程表の札・線・粒・左の列・ツリー・詳細、稼働図）。文字に使う時は`MemberAccent.Ink`（自分の色を薄く敷いた地に対し4.5:1）。Ownerと名簿にないメンバーの扱い、ブロックの赤、最古ゴールの橙、完了の灰、色の設定欄は変えない。保存する状態はない。
+
+```mermaid
+flowchart LR
+  R[Workspace 名簿の読み直し<br/>RosterChanged] -->|botId と AvatarUrl| M[MemberAccent]
+  M -->|AvatarAsync url| C[Workspace 画像cache]
+  C -->|画像| P[WorkGraphColors.Representative] -->|色または無し| M
+  M -->|Of / Changed| V[画面: 会話・アバター・プロフィール・工程表・稼働図]
+```
+
+| 状態（botIdごと） | 出来事 | 次 |
+|---|---|---|
+| 色なし | 名簿にアバターURL U | 読込中(U) |
+| 読込中(U) | 色が取れた | 色あり(U) |
+| 読込中(U) | 白黒 | 色なし(U確定。読み直さない) |
+| 読込中(U) | 読めない | 直前の色のまま、次の名簿読みで再試行 |
+| 色あり・色なし | URLがU2へ | 読込中(U2)。直前の色のまま |
+| どれでも | アバターやメンバーが無くなる | 色なし |
+| どれでも | 接続先が替わる | 全部消す |
+| 読込中(U) | U以外の古い結果 | 捨てる |
 
 ## 画面構成（Mac版と同じ構成）
 
@@ -224,8 +375,9 @@ flowchart LR
 - 決裁箱の窓（[決裁箱拡張 screen-spec](architecture/modules/approval-box-extension/screen-spec.md)、a183、[client-v0.5](architecture/modules/approval-box-extension/client-v0.5.md)）。BellTeamの決裁箱は**Approval Boxのクライアント**（トロニーの裁定 2026-11-24）：窓はポート`IApprovalSource`（状態・決裁の一覧・答え・保留・添付・更新・つなぎ直し）だけを見て、`/v1`も`/pc/v1`も名指さない。ポートの後ろは1つだけ：`ClientApprovalSource`が、Indivilia（Approval Box）のパッケージ`Kitepon.ApprovalBox.Client`の`ApprovalBoxClient`（0.1.3、`windows/packages-approval-box`（専用のソース。同じフォルダだとNuGetが1つのソースにまとめてしまうので分ける）にsha256 `9a640e71…1163`で固定。契約はkitepon/approval-box-appsの`docs/client-component.md`）を包む。道の選びも`/v1`のアダプタ（一覧・答え・保留・添付・SSE・状態・バックオフ）もpc/1核も、パッケージが持つ：`GET /v1/auth/config`の`peer_channel`を起動時・つなぎ直しのたび・サインインのあとに読み、`true`ならpc/1核、`false`か項目なしなら`/v1`。BellTeamが渡すのは、`Join`（`ChildJoinOptions`＝この端末が決裁箱へ子の端末として入る。パッケージ0.5.4。`PassProvider`は渡さない）、`Transport`（試験用）、`Peer`（`DpapiPeerStorage`＝端末鍵・履歴・画像をDPAPIで封じる）。`Join`は、状態の置き場`approval-box-child`（BellTeamのlogin-billingの置き場・端末の履歴とは別）、audience（BellTeamのGoogle・Appleのclient id）、GoogleのDesktopクライアント、AppleのServices IDと戻りページ、ブラウザーの開き方（既定はシステムブラウザー）を持つ。パッケージの`Decision`（出どころの規則なし、`Source`は生）は`ClientApprovalSource`が画面の`ViewDecision`に写し、`ClientState`は画面の`RuntimeState`に（Joining＝Connecting、Reconnecting＝Retrying、NeedsApproval・Waiting＝NeedsAdmission、UpdateRequired＝この版では使えない）、`AnswerResult`は画面の`SendOutcome`の言葉に（Accepted＝ok、Conflict＝refused:stale_version、AlreadyDecided＝refused:already_decided、Unknown＝unknown、Refused＝refused:コード、Gone、NoSession）写す。答えの本文は`version`と`Idempotency-Key`つきで、無い項目は送らない（サーバーのスキーマはnullを400で拒む）。pc/1核は`peer_channel`が`false`の間は作られず、動かない。端末の部品を入れる環境変数`BELLTEAM_APPROVAL_BOX_DEVICE`は無くなった。サインインは窓の子参加（上の「決裁箱の窓の子参加」）で、BellTeamのサインインとは別、購入はしない。参加が済むと（`joined`）`Start`でパッケージが`peer_channel`を読む。BellTeamのサーバーに引くのは2つだけ：決裁ごとの工程のつながり（`GET /api/approvals/by-decision?id=`、IDと状態だけ。`ApprovalLinks`が60秒の新しさで読み、404は「この決裁に合う工程は、工程表に見つかっていません」（エンジンの答えとして覚え、30秒おきに聞き直す。読む前と読めなかった時は「工程表につなげています」のまま）、読めない時はバッジなし）と、1本の「工程表との連携」（`GET /api/approvals/connection`・`POST /connect`・`DELETE /connect`・`DELETE /connection`）。BellTeamのサーバーの`/api/approvals`の一覧・summary・events・答え・保留・添付は、新しい版は呼ばない（無くなっても失敗の画面は出さない）。出どころ（BellTeam／外部／不明）はクライアントで決める（`ApprovalOriginRule`、4規則）。言葉・札・つながり・数え方（`Approvals.SummaryOf`）・答えの確認文はCoreの`Approvals`が決める。窓は`ApprovalsHub`を使い、保存はしない。ソースの変更は、画面へ最大500ミリ秒に1回まとめて知らせる（最初の1回はすぐ、残りは最新の状態を読む1回。起動時は`Last-Event-ID`なしで口座の履歴全体がイベントで再生され、イベント1件ごとに画面を作り直すと本線を塞ぐため。abx-v1-replay-desktop）。入口は左メニュー一番上の固定の行（数・急ぎは稲妻、0の時は「待っている決裁はありません」）で、数は出どころの絞り込みに関係なく全部。一覧は待ち／保留／済み、出どころは既定「すべて」で何も隠さず、絞った間は「外部の決裁 N件を隠しています。」を出す。答えは選ぶ→その場の確認→答える：確認の「答える」だけがソースへ送り（Returnだけでは送らない）、送信中は「答えを送っています…」。版が変わっていれば（409）決裁を最新に差し替えて「内容が直されました。もう一度確かめてください。」（入力は残し、自動では答えない）、届いたかは届きました／会話に戻ると届きます。保留・保留を戻すも1回送り、失敗はその下に一行。状態は一覧の上の1枚の帯で、決裁は消さない：つながっていない＝子参加の画面（窓全体。「決裁箱につなぎます」…）、契約（`/v1`の402、`/me`の`plan`が`expired`）＝「Approval Boxの契約が必要です。契約はApproval Boxのアプリで行います。」と「確かめ直す」（価格・購入・レシートは出さない）、親に外された（401）＝「決裁箱で、この端末のつなぎが外されました。」を未接続の画面の上に（鍵とサインインはパッケージが消す）、通信・5xx・429＝前の画面のまま「つなぎ直しています」と「今すぐ試す」（1, 2, 4 … 60秒、上限なし）。「工程表との連携」は、ツールバーのボタンで列の代わりに開く小さなパネル：状態を`GET /api/approvals/connection`で読み、「決裁箱につなぐ」はモジュールが返したhttpsの同意ページをブラウザで開いて待ち、つながっている間は「つなぎを外す」（二段）。一覧の前提ではない。添付は一覧にサムネイルだけ（png/jpeg/gif/webpで、大きさとsha256が本文と合うものだけ描く）。画面に決裁・Bot・工程のIDは出さない。工程表の詳細（Owner（lane approval-box）の札）の「決裁を開く」でこの窓がその決裁の詳細を開く（`by-task`は決裁IDと状態だけを返し、題名は無くてもよい）。最小幅は1000（3列を保つ）。
 - 決裁箱の答え（ab-win、2026-12-06）：選択肢・コメント・添付を1回の答えで送る（Kitepon.ApprovalBox.Client 0.9.0、SHA-256 f532ac2f…03e3）。`IApprovalSource.AnswerAsync(…, attachmentIds)`が`option_id`＋`text`＋`attachment_ids`を運び、添付は答えの下書きとして`UploadDraftAsync`／`DeleteDraftAsync`で決裁箱側に置く（1つ20MB、画像と文書だけ。拒否は`refused:too_large`・`refused:unsupported_type`として画面に出す）。選択肢の横に書いたコメントは、選んだ選択肢と一緒に送る。BellTeamの拡張部品（デルタ #3470）の経路は通らない。
 - 決裁箱の秘密入力（t03b、2026-12-16、Kitepon.ApprovalBox.Client 0.10.0、SHA-256 dfcc3d97…758d）：`ViewDecision.IsSecret`（部品の`Decision.IsSecret`）のカードは選択肢の代わりに、伏せ字の入力欄（表示の切替つき）・「答える」・「入力しない」を出す。値は`IApprovalSource.AnswerSecretAsync(id, secret)`で1回だけ送り（`null`は入力しない）、入力欄は結果にかかわらず送信の直前に空にする。値はこの画面のメモリ以外のどこにも置かず、ログにも出さない。答え済みの行は「秘密を送りました」（`SecretSubmitted`）。ピア経路は`refused:secret_unsupported`を返し、画面は「送れませんでした」を出す。
-- 工程表の窓（[lattice screen-spec](architecture/modules/lattice/screen-spec.md)）はWindowsの状態を何も保存しない。一覧は`LatticeWindow`、開いた1枚の最後のsnapshotと接続は`LatticeChartFeed`だけが持ち、窓を閉じる・最小化する・一覧へ戻ると読むのを止める。接続先が替わると一覧から始め直す。画面の文字と読み上げに`projectId`・Bot ID・符号・パスを出さない（工程表の名前は`LatticeChart.ChartName`）。王冠と「統括」は`coordinator: true`の工程表だけ。名簿にない担当は「?」と「名簿にないメンバー」で、会話を開くは押せない。担当は[lattice README](architecture/modules/lattice/README.md)の「Owner on screen」どおり`LatticeChart.Owner`一つで決める（レーン・接続の欄・詳細が同じ規則）。書かれたlaneの文字は頭文字の顔と文字だけで、メンバーの後ろに自分のレーンを持ち、左の列に出ず、会話を開けない。札の本文は状態の行・題（2行まで）・一行の注記を縦に積み、注記は題に重ならない。ツリー／担当／過去ログと、接続の欄を開いているか（既定は閉じる。Owner 2026-11-14）は、アプリを開いている間だけ覚え（保存しない）。進み具合の分数（上の帯の輪・ツリーの工程表とまとまりの完了数）は`counted`の工程だけで数える（終わりきっていない木の工程すべて、描かない工程も含む。終わりきった木はどこにも数えない。`counted`が無い古い子では archived でない工程。Owner 2026-11-14、a96。[lattice README](architecture/modules/lattice/README.md)のProjection rules）。作業中・接続・ブロックの数は変わらない（接続＝終わりきっていない木の工程が持つ、開いている接続の数）。工程へ移動・前後の工程は描かれていない工程でも詳細を開く。producerの予約値`owner`は指揮官で、窓が各snapshotへ載せたOwnerのプロフィール（Workspace.Ownerの名前と`/api/owner/avatar`、読めるまでは「指揮官」と頭文字）で描き、自分のレーンを持ち、左の列に出ず、会話を開けない、詳細・強調・選んだ工程の位置は切り替えても残る。Ownerの札（producerが`owner`）の詳細は、開いた時に一度だけ決裁箱拡張へ`GET /api/approvals/by-task`を聞き（snapshotごとには聞かない）、200 `{decisionId, status, title}`なら終了条件の下に「決裁」と題（待ち／保留／回答済み／取り下げ）を出す。404・401・503・通信・形違いは何も出さず読み直さない（次に詳細を開くとまた聞く）。決裁のIDは出さない。決裁を開くは、決裁箱の窓（a183）をその決裁の詳細で開く（R3、screen-specの「詳細 of an Owner-lane card」）。接続の欄（a161）は札の`connections`（開いているものだけ。`waits[]`・辺は使わない）だけから作り、古い順に並べる。行は単独で読める形（接続している工程と担当・理由の一行→種類の文）。task＝ほかの工程表の工程（「この工程の完了が条件になっています」→題→工程表→つくっている人と状態、会話を開く・工程へ移動）、schedule＝「予定の結果が条件になっています」（ボタンなし）、priority＝「◯◯が、着手できるようになったらすぐ動きたいと伝えています」（工程へ移動だけ）。ほかの工程表の工程（snapshotの`externals[]`）は文字だけで描き（題、無ければ「ほかの工程表の工程」と「<工程表の名前、無ければほかの工程表>の工程表」、読めていない状態は「読めていません」）、接続は担当にもツリーにも線を引かず、欄と札の「接続 N」だけに出す。その工程へ移動はその工程表をその工程の詳細で開く（ブロック一覧の行と同じ`LatticeWindow.OpenCard`）。詳細の前の工程・次の工程は同じ工程表の辺だけで、次の工程は取り下げた工程を出さない（続きではない。a185、Webと同じ。前の工程は変えない）。次の工程の同じ見出しの下、辺の続きのあとに、札の`waiters[]`（ほかの工程表で、この札の完了を接続で待つ工程。Tronie 2026-11-28。`ref`は`externals[]`の項目。無い・空なら何も出さない旧本体）を古い順に並べる（Neon版のCore `LatticeChart.Detail`の`Waiting`、#2826。取り下げた工程は出さない）。行は題・「<工程表の名前>の工程表」・つくっている人と状態・理由の一行で、読み上げは「次の工程：「題」（工程表）、状態」。辺・線・接続の札・数には入れず、押すとその工程表をその工程で開く（`LatticeWindow.OpenCard`）。前工程の辺の札は「前工程：◯◯」（◯◯＝辺の始まりの工程の担当、無ければ担当なし）。強調は札と、その担当の接続（担当・つくっている人・優先接続を伝えた人）だけを残し、辺は両端のどちらかが担当の札なら残す。画面の状態遷移は[lattice screen-spec](architecture/modules/lattice/screen-spec.md)の状態図に従う。最古ゴール（Owner 2026-12-19、a3）：Coreの`LatticeSnapshot.Focus`（`{PlanKey, GoalCardIds, CardIds}`。線は`snapshot.focus`のまま、無い・null・`goalCardIds`が無い古い本体は印なし／木だけ）を`LatticeChart.Oldest`が札ごとに goal／tree／なしへ分け、ツリー・担当の札（`LatticeLook.MarkOldest`）に橙の太い枠と上辺の「◆ 最古ゴール」（goalだけ）／「最古ゴールの木」を描き、読み上げの先頭に同じ文を付ける。両端が木の中の辺は橙の太線。色だけにしない。動きを減らす設定（Windowsのアニメーション効果オフ）では粒・回転・脈・花を出さない。ブロック一覧（`LatticeStopsPage`）は開いている間だけ読み、読めている間はタイマーで読まない。外すの答え（行の消去・理由・後で）は行ごとに出し、次の外すまで残す。消える行は200 msで薄れる（動きを減らす設定では即座）。色はライトだけ（アプリ全体と同じ）。工程表の設定（[lattice screen-spec](architecture/modules/lattice/screen-spec.md#工程表の設定)、Linux・Appleと同じ入口と文）：上の帯の歯車（読み上げ名「工程表の設定」、ツリー・担当・過去ログのどれでも、図が読めない時も出る）が工程表の上に1枚のシート「工程表の設定」を開く（背景は暗くし、タブはシートの中を回る）。工程表の名前、スイッチ「1分ごとの催促」（読み込み中・保存中は押せない）、値の「オン／オフ／未確認」、補足の文、状態の行。開いた時と再接続のたび（ライブに戻った時）に `GET /api/lattice/charts/{id}/reminders` で保存値を読み、スイッチを押すと値を決めた1回の `PUT`（本文は `{enabled}` だけ）を送り、サーバーが返した値を出す。応答は schema `bellteam.lattice-reminders.v1`・同じprojectId・真偽値だけを受ける。PUTが失敗したら「設定を保存できませんでした。」を出し、書き直さずにGETで本体の値を確かめ直す（不確かな書き込みの突き合わせ）。読めない時は最後に確かめた値を残し、理由と「再試行します。」を出して 1, 2, 4 … 30秒で読み続け（上限なし）、「読み直す」で待ちを直ちに終える。route全体の404（`NOT_FOUND`）は「このサーバーでは催促の設定を変更できません。」で、工程表は使えるまま・再試行しない。工程表の404（`LATTICE_CHART_NOT_FOUND`）は「この工程表は見つかりません。」と「一覧へ戻る」。401などはサインインの文、403（コード付き）は権限の文と「読み直す」。閉じる（ボタン・Esc）はどの状態でも効き、同じ工程表に戻る。工程表を離れる・窓を隠す・接続先が替わるとシートは閉じ、要求も捨てる。一覧の催促バッジ（chart-nudge-badge-windows、オーナー 2026-11-27）：`GET /api/lattice/charts`の各行の`reminders`（Coreの`LatticeChartSummary.Reminders`→`LatticeListItem.Reminders`。スナップショットとSSEには無く、一覧を読み直した時に変わる）が`true`の工程表の札（ピン留めも「すべての工程表」も）に、`LatticeWindow.ListCard`が「接続 N」の左へ「催促」の札（鈴の絵と文字、紫の字と12%の紫の地、左右9・上下4、接続との間6px、12pt太字。Apple版 ラピの基準、トロニー承認 2026-11-27）を出す。`false`と項目なしは出さない。札の読み上げは「、催促オン」。確認は`--render-lattice list-nudge`。
+- 工程表の窓（[lattice screen-spec](architecture/modules/lattice/screen-spec.md)）はWindowsの状態を何も保存しない。一覧は`LatticeWindow`、開いた1枚の最後のsnapshotと接続は`LatticeChartFeed`だけが持ち、窓を閉じる・最小化する・一覧へ戻ると読むのを止める。接続先が替わると一覧から始め直す。画面の文字と読み上げに`projectId`・Bot ID・符号・パスを出さない（工程表の名前は`LatticeChart.ChartName`）。王冠と「統括」は`coordinator: true`の工程表だけ。名簿にない担当は「?」と「名簿にないメンバー」で、会話を開くは押せない。担当は[lattice README](architecture/modules/lattice/README.md)の「Owner on screen」どおり`LatticeChart.Owner`一つで決める（レーン・接続の欄・詳細が同じ規則）。書かれたlaneの文字は頭文字の顔と文字だけで、メンバーの後ろに自分のレーンを持ち、左の列に出ず、会話を開けない。札の本文は状態の行・題（2行まで）・一行の注記を縦に積み、注記は題に重ならない。ツリー／担当／過去ログと、接続の欄を開いているか（既定は閉じる。Owner 2026-11-14）は、アプリを開いている間だけ覚え（保存しない）。進み具合の分数（上の帯の輪・ツリーの工程表とまとまりの完了数）は`counted`の工程だけで数える（終わりきっていない木の工程すべて、描かない工程も含む。終わりきった木はどこにも数えない。`counted`が無い古い子では archived でない工程。Owner 2026-11-14、a96。[lattice README](architecture/modules/lattice/README.md)のProjection rules）。作業中・接続・ブロックの数は変わらない（接続＝終わりきっていない木の工程が持つ、開いている接続の数）。工程へ移動・前後の工程は描かれていない工程でも詳細を開く。producerの予約値`owner`は指揮官で、窓が各snapshotへ載せたOwnerのプロフィール（Workspace.Ownerの名前と`/api/owner/avatar`、読めるまでは「指揮官」と頭文字）で描き、自分のレーンを持ち、左の列に出ず、会話を開けない、詳細・強調・選んだ工程の位置は切り替えても残る。Ownerの札（producerが`owner`）の詳細は、開いた時に一度だけ決裁箱拡張へ`GET /api/approvals/by-task`を聞き（snapshotごとには聞かない）、200 `{decisionId, status, title}`なら終了条件の下に「決裁」と題（待ち／保留／回答済み／取り下げ）を出す。404・401・503・通信・形違いは何も出さず読み直さない（次に詳細を開くとまた聞く）。決裁のIDは出さない。決裁を開くは、決裁箱の窓（a183）をその決裁の詳細で開く（R3、screen-specの「詳細 of an Owner-lane card」）。接続の欄（a161）は札の`connections`（開いているものだけ。`waits[]`・辺は使わない）だけから作り、古い順に並べる。行は単独で読める形（接続している工程と担当・理由の一行→種類の文）。task＝ほかの工程表の工程（「この工程の完了が条件になっています」→題→工程表→つくっている人と状態、会話を開く・工程へ移動）、schedule＝「予定の結果が条件になっています」（ボタンなし）、priority＝「◯◯が、着手できるようになったらすぐ動きたいと伝えています」（工程へ移動だけ）。ほかの工程表の工程（snapshotの`externals[]`）は文字だけで描き（題、無ければ「ほかの工程表の工程」と「<工程表の名前、無ければほかの工程表>の工程表」、読めていない状態は「読めていません」）、接続は担当にもツリーにも線を引かず、欄と札の「接続 N」だけに出す。その工程へ移動はその工程表をその工程の詳細で開く（ブロック一覧の行と同じ`LatticeWindow.OpenCard`）。詳細の前の工程・次の工程は同じ工程表の辺だけで、次の工程は取り下げた工程を出さない（続きではない。a185、Webと同じ。前の工程は変えない）。次の工程の同じ見出しの下、辺の続きのあとに、札の`waiters[]`（ほかの工程表で、この札の完了を接続で待つ工程。Tronie 2026-11-28。`ref`は`externals[]`の項目。無い・空なら何も出さない旧本体）を古い順に並べる（Neon版のCore `LatticeChart.Detail`の`Waiting`、#2826。取り下げた工程は出さない）。行は題・「<工程表の名前>の工程表」・つくっている人と状態・理由の一行で、読み上げは「次の工程：「題」（工程表）、状態」。辺・線・接続の札・数には入れず、押すとその工程表をその工程で開く（`LatticeWindow.OpenCard`）。前工程の辺の札は「前工程：◯◯」（◯◯＝辺の始まりの工程の担当、無ければ担当なし）。強調は札と、その担当の接続（担当・つくっている人・優先接続を伝えた人）だけを残し、辺は両端のどちらかが担当の札なら残す。画面の状態遷移は[lattice screen-spec](architecture/modules/lattice/screen-spec.md)の状態図に従う。最古ゴール（Owner 2026-12-19、a3）：Coreの`LatticeSnapshot.Focus`（`{PlanKey, GoalCardIds, CardIds}`。線は`snapshot.focus`のまま、無い・null・`goalCardIds`が無い古い本体は印なし／木だけ）を`LatticeChart.Oldest`が札ごとに goal／tree／なしへ分け、ツリー・担当の札（`LatticeLook.MarkOldest`）に橙の太い枠と上辺の「◆ 最古ゴール」（goalだけ）／「最古ゴールの木」を描き（ツリーの札は一行なので、文は札の上の行間に持ち上げて題に重ねない）、読み上げの先頭に同じ文を付ける。両端が木の中の辺は橙の太線。色だけにしない。動きを減らす設定（Windowsのアニメーション効果オフ）では粒・回転・脈・花を出さない。ブロック一覧（`LatticeStopsPage`）は開いている間だけ読み、読めている間はタイマーで読まない。外すの答え（行の消去・理由・後で）は行ごとに出し、次の外すまで残す。消える行は200 msで薄れる（動きを減らす設定では即座）。色はライトだけ（アプリ全体と同じ）。工程表の設定（[lattice screen-spec](architecture/modules/lattice/screen-spec.md#工程表の設定)、Linux・Appleと同じ入口と文）：上の帯の歯車（読み上げ名「工程表の設定」、ツリー・担当・過去ログのどれでも、図が読めない時も出る）が工程表の上に1枚のシート「工程表の設定」を開く（背景は暗くし、タブはシートの中を回る）。工程表の名前、スイッチ「1分ごとの催促」（読み込み中・保存中は押せない）、値の「オン／オフ／未確認」、補足の文、状態の行。開いた時と再接続のたび（ライブに戻った時）に `GET /api/lattice/charts/{id}/reminders` で保存値を読み、スイッチを押すと値を決めた1回の `PUT`（本文は `{enabled}` だけ）を送り、サーバーが返した値を出す。応答は schema `bellteam.lattice-reminders.v1`・同じprojectId・真偽値だけを受ける。PUTが失敗したら「設定を保存できませんでした。」を出し、書き直さずにGETで本体の値を確かめ直す（不確かな書き込みの突き合わせ）。読めない時は最後に確かめた値を残し、理由と「再試行します。」を出して 1, 2, 4 … 30秒で読み続け（上限なし）、「読み直す」で待ちを直ちに終える。route全体の404（`NOT_FOUND`）は「このサーバーでは催促の設定を変更できません。」で、工程表は使えるまま・再試行しない。工程表の404（`LATTICE_CHART_NOT_FOUND`）は「この工程表は見つかりません。」と「一覧へ戻る」。401などはサインインの文、403（コード付き）は権限の文と「読み直す」。閉じる（ボタン・Esc）はどの状態でも効き、同じ工程表に戻る。工程表を離れる・窓を隠す・接続先が替わるとシートは閉じ、要求も捨てる。一覧の催促バッジ（chart-nudge-badge-windows、オーナー 2026-11-27）：`GET /api/lattice/charts`の各行の`reminders`（Coreの`LatticeChartSummary.Reminders`→`LatticeListItem.Reminders`。スナップショットとSSEには無く、一覧を読み直した時に変わる）が`true`の工程表の札（ピン留めも「すべての工程表」も）に、`LatticeWindow.ListCard`が「接続 N」の左へ「催促」の札（鈴の絵と文字、紫の字と12%の紫の地、左右9・上下4、接続との間6px、12pt太字。Apple版 ラピの基準、トロニー承認 2026-11-27）を出す。`false`と項目なしは出さない。札の読み上げは「、催促オン」。確認は`--render-lattice list-nudge`。
 - メンバーを開くと`MainWindow.OpenFromWorkGraphAsync`が、通知と同じ会話の開き方（`OpenConversationAsync`）で本体の窓の会話を開く。相関図の窓は残る。
+- 分身の名前（clone-chat.md「Speaker name」）：サーバーが組んだ日本語の名前は描かず、Coreがメンバー一覧の名前と席の番号からアプリの言語で組む（`CloneChat.Sender`＝会話・ルーム・受けたBot間連絡の行、`CloneChat.Marked`＝引用と転送の`clone`の印、`MessageNotification.FromRecent`＝ルームの通知）。一覧に無いメンバーで行に素の名前も無ければサーバーの名前のまま（既知の限界）。状態は持たない。
 - メンバーの状態の行（W-MAC 17）：Coreは`/api/bots`の`seatLaunch`・`configurationApplication`と`messages`の`seat`を、型の違う値を「無し」として読む（`MemberState.cs`）。画面は、サイドバーの行と会話の上端に赤い「端末で起動できません：…」、メンバー編集の「AI」の最後に状態の印付きの1行、時刻の前の「分身」の札を出す。モデル候補は`display_name`（空ならid）を見せ、選ぶ値と保存する値はid。再起動は1回だけ送り、待ちは180秒。新しい状態の保存は無い。
 - 設定の作り直し（W-MAC 20、Mac #1114。正本は[設定の導線](architecture/modules/apple/settings-user-flow.md)）：項目・題名・順・旧来の一行はCoreの`SettingsPages`、各項目のいまの状態の一行と札（灰・緑・紫・橙）と要対応はCoreの`SettingsSummary`（認証の段階は`AuthenticationProgress`、決まりの読み分けは`UserRules.cs`。`SECTION <topic>`の見出しの下に`RULE <id>`を札の題として並べ、`; KEYWORD:`で続く節と`EXCEPT`も別の節に分け、全ての節を札つきで出す。`NEVER`は赤、`EXCEPT`は橙）が決める。`SettingsWindow`は設定を開いた時と主窓が前面に戻った時に全項目を読み（AIの認証は`GET /api/harness-auth`・`/api/accounts`・各AIの状態、ほかは`/api/settings`・`/api/models`・`/api/user-rules`・`/api/ai-control`・`/api/updates`・`/api/terminals`）、読み終えるたびに左の行・要対応の帯・開いているページの先頭を描き直す。Updateの新着（`UpdatesChanged`）と端末の一覧の変化でも描き直す。要対応の行はその項目へ、AIの認証はそのAI・スロットのログインの窓へ直接行く。通知は、Windowsが端末の登録をせず起動中だけ通知するので、Macの4状態のうち「届きます」「未登録」（と登録の失敗）だけを使う。「利用と課金」はアプリ内で購読を売らないので旧来のWindowsの一行のまま。接続先を変える前に確認を出す。「このアプリについて」は版だけ。
 - AI Authentication & Switch reads one exact account snapshot for all harnesses. Each slot displays each scope and its recovery date/time in the device time zone, or a localized unknown time. Reflect Reset confirms the harness and slot and sends the observed scope/ID pairs unchanged, once. The result is shown before the accounts are read again. A failed read offers a read retry. The [HTTP contract](architecture/modules/integration/README.md#account-limit-reset) owns the scopes and reset semantics.
@@ -271,6 +423,20 @@ flowchart LR
 - 端末と鍵の値はこのPCに置かない。鍵・パスワードは秘密の入力カードから本体へ送るだけで、一般の欄やログへ書かない。
 
 - 端末のAIログイン（2026-12-08 裁定、チャートremote-terminal-harness-auth-20261208、契約は[harness-accounts](architecture/modules/usage/harness-accounts.md)）：設定「端末」の詳細に「AIのログイン」（5つのAI）を置き、押すと同じ`HarnessAuthenticationWindow`が`HarnessAuthenticationApi(api, terminalId)`で`?terminalId=`付きの`/api/harness-auth/:id[/start|input|cancel]`を呼ぶ（`?slot=`とは併用せず、導入の操作は出さない）。応答は`terminalId`が自分の端末と一致する時だけ受け、一致しない（`?terminalId=`を知らない古い本体の自分のログイン）ものは断る。`reloginSupported`は端末ごとに読み、falseなら始めるを出さない。409 `HARNESS_AUTH_RELOGIN_UNSUPPORTED`・`HARNESS_AUTH_REMOTE_TARGET_CHANGED`（始めた状態を捨てる）と503 `HARNESS_AUTH_TERMINAL_UNAVAILABLE`はサーバーの文をそのまま出して「状態を更新」を残す。画面を離れる（戻る・閉じる）時、始めた認証が開いていれば`cancel`を1回送る。起動通知`seatLaunch`が`AGENT_AUTH_REQUIRED`で`terminalId`を持つ時は、会話上部の通知に「この端末でログインする」を出し、設定の端末の詳細を経ずにそのAIのログイン画面へ行く。実装は`TerminalDetailView`・`SettingsWindow.OpenTerminalLoginAsync`・`MainWindow.SeatLogin_Click`・`SeatLaunch.NeedsTerminalLogin`。
+- 公式ログインの案内（`AuthenticationGuide`、improve-server-setup-guide-20261227。Yanの仕様 §3–4）：初回設定（`OnboardingView`）、設定の「AIの認証」、端末のAI認証（`HarnessAuthenticationWindow`）が同じ部品を使う。状態の所有者はサーバーの認証（`auth`・`auth_ui`・`terminal`）で、部品は表示と入力の取り次ぎだけを持つ。出口は従来と同じ `…/auth/input`（`InputAsync`・`RespondAsync`）で、APIの形は変えない。
+
+| 観測した状態 | 案内カード | ターミナル欄（`terminal`があるときだけ置く） |
+| --- | --- | --- |
+| `paste_code` | 1 公式サイトを開く・URLをコピー → 2 コード欄・ペースト・送る。送信は`terminal`が入力可なら端末へ1行、そうでなければ型付きの返答 | 閉じる |
+| `device_code` | 1 確認コードをコピー → 2 公式サイトを開いて入力（完了待ち） | 閉じる |
+| `open_url`・`waiting` | 公式サイトを開く・URLをコピー・完了待ち | 閉じる |
+| `select` | 選択肢のボタン | 閉じる |
+| `complete` | 完了待ちの表示 | 閉じる |
+| `auth_ui`なし | URLと利用者コードの手掛かりだけ | 開く |
+| `unavailable`・`status=failed` | サーバーの理由 | 開く |
+| 送信の失敗 | 理由を表示し、状態を更新するまで再送しない | 変えない |
+
+利用者が欄を開閉したら、自動の開閉が切り替わる状態変化まで保つ。再起動・画面の開き直しでは部品は何も持ち越さず、サーバーの状態から描き直す。入力中のコードは、状態が変わる・窓が非アクティブになる・画面を閉じると消す。
 - AI CLIの導入（a451、正本は[harness-cli](architecture/modules/usage/harness-cli.md)）：`GET /api/harness-auth`の各AIの`install`をそのまま読み、Windowsは状態を判断しない。AIの認証の各行と、そのログイン画面は`install.message`をサーバーの言葉のまま出し、`action`が`install`の時だけ「最新版を入れる」を出す（同じ押下が更新）。押すと`POST /api/harness-auth/:id/install`を1回送り、`busy`か`checking`の間`GET`を3秒ごとに読む（読み取りの失敗は理由を出して間隔を倍にし30秒を上限に続ける）。入っていない・入れている・失敗の間はログインの読み取り（サーバーが409 `HARNESS_NOT_INSTALLED`で断る）も操作も出さず、入ったらログインを1回読む。`not_installed`・`failed`は設定ホームの要対応に数え（`installing`と`checking`は自分で進むので数えない。Claudeは2アカウントでも1件）、そのAIの画面へ行く。初回導入は選んだAIが未導入なら一文と「最新版を入れる」（`POST /api/setup/install`。サーバーが導入の後にログインを始める）を出し、導入中は`GET /api/setup`を3秒ごとに読む。Botの編集のAIは、選んだCLIが動けない（`not_installed`・`installing`・`failed`）時だけ、橙の一文と灰色の「設定の「AIの認証」で入れられます。」を出す。一文の色・主ボタン・「始めています…」（押下の`POST`が飛んでいる間だけ）・スピナーはMacの`CLIInstallSection`と同じで、`InstallLook`と`HarnessCliInstall.Warns`が持つ。実装は`HarnessInstallRunner`・`HarnessAuthenticationWindow`・`SettingsPages`・`OnboardingView`・`ModelPicker`。
 - 失敗の扱い：理由を表示する。接続の失敗（起動の失敗の画面と新着のSSE）は、Mac・Webと同じ段階で自動に再接続する。新着は、切れた時（「更新の接続が切れました。再接続しています。」）と、つながらない・429・5xx（「更新へ接続できません。再接続しています。」）で続け、30秒を超えて保てた接続の後は段階を最初に戻す。止めるのは認証が必要・取り消し・ログアウトの時だけで、形式の異常など想定外の失敗も理由を添えて再接続を続ける。その他の操作の失敗（送信など）は自動で繰り返さない。例外はMac版と同じ定期の読み取り（Botの画面と許可の確認は1秒ごと、AIの認証待ちは3秒ごと）で、表示している間だけ動かす。
 
@@ -630,3 +796,50 @@ owns validation, revisions and persistence.
 - 共有先への登録（F13）：`register-windows-share-target.ps1` はWindows SDKの makeappx で署名付きの疎パッケージを作り、証明書を信頼するUACが一度要る。公開版の導入（`-FromRelease`）はどちらも持たないので登録せず、導入の終わりにその旨を出す。登録はソースの取得先からの導入だけ。
 
 - 性能（Jizの第2段監査 F4/F6/F13/F14/F15）：`Workspace.ListenAsync` は事件ごとに一覧を読み直さず、実行中の更新があれば次の一回にまとめる（`RequestRefresh`、同時に走るのは一つ。失敗は流れを閉じて再接続の道へ。まとめた次の一回は直前の読み取りの1秒後に始める、`RefreshSpacing`）。`BellApi.GetAsync` の読み取りは1回15秒（`ReadTimeout`、書き出しは30秒）で、切れた使い回しの接続で時間切れになったGETは新しい接続で一度だけ送り直す（Apple #4057、BugHub 52b5ec54。窓に戻した時は流れを張り直さない：`PauseListening`/`ResumeListeningAsync`を呼ぶ所はWindowsに無く、`Activated`は目標の帯だけ読み直す）。`RefreshAsync` の六つの読み取りは並べて走らせる。`Timeline.VisibleMachine` は折りたたみ行を一度だけ組む。メッセージの画像は表示幅の二倍で復号して `Workspace.ThumbnailAsync` に64件まで共有し、サインアウトと新しい接続で空にする（ギャラリーは原寸のまま）。席の画面（`OpenScreenAsync`）は機械席なら一度だけ読み、窓を最小化している間は読まない（`ScreenReading`）。F5（会話一覧の仮想化）は別の変更とする。
+
+## Old data settings (data retention)
+
+Contract: [data-retention.md](architecture/modules/runtime/data-retention.md) "Settings screen and HTTP". Owner-only. The server owns the policy, destinations, run state and every secret; the app keeps only an unsaved draft in memory.
+
+```mermaid
+flowchart LR
+  H["SettingsWindow.ReloadHomeAsync"] --> C["Core Retention client"]
+  V["RetentionView (SettingsPage.Retention)"] --> C
+  C -->|"GET /api/retention, PUT /policy, POST /destination"| S["server"]
+  H -->|"404 / 503: row hidden"| N["sidebar row"]
+```
+
+| Port | Contract |
+| --- | --- |
+| entry | Windows sidebar row before 詳細設定. Shown only after a read answers 200; hidden again on 404/503/403. Not in Core `SettingsPages.Sections` (Linux and Android add their own entry). |
+| read | `{policy, destinations, lastRun, waiting}`. Only the kinds in `policy.days` and the destinations in `destinations` are shown. |
+| save | `PUT policy` with the draft: delete → `destination:null`; Google Drive / NAS → `mode:move`. Followed by a read. Disabled while no choice is selected. No confirmation dialog. |
+| NAS setup | server, share, folder, user, password (`PasswordBox`, cleared after the request and on leaving the page, never stored or logged). 90 s. Does not select the destination. |
+| Drive sign-in | `POST destination {kind:drive}`; show the code and URL; read again every 5 s while `signIn` is present and the page is open. |
+| failure | A first read failure shows its text and a reload button. A later read failure keeps the screen and the draft and shows its text. A refused write shows the contract's reason text (422) or the editor failure text; the draft stays. |
+
+| State \ event | read ok | read 404/503/403 | read other error | edit | save / setup sent | reply ok | reply refused | leave page / restart |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Loading | Shown (draft = saved policy) | Hidden row, page says unavailable | Failed | - | - | - | - | gone |
+| Failed | (reload button) Loading | | | - | - | - | - | gone |
+| Shown | Shown (draft kept) | Hidden row, page says unavailable | Shown (draft and 5 s reads kept, error text) | Shown (draft changed) | Sending | - | - | draft and password dropped |
+| Sending | - | - | - | - | - | apply the 200 reply, then read → Shown (after save: draft = saved policy; after setup: draft kept); a failed read still ends in Shown with its text | Shown with reason | request cancelled; the server keeps what it accepted |
+
+The draft choice is `none` when `policy` is null or a `move` policy names a destination the server does not offer; nothing is selected and 保存 is disabled until a choice is made. With `policy:null` the draft has no days (no period rows) until a reply brings them.
+
+`Sign-in waiting` is Shown with `destinations.drive.signIn`: each 5 s read replaces the server facts and keeps the draft; it ends when `signIn` disappears (ready, denied, expired, or `not_configured` after a server restart) or the page is left.
+
+Screen text: title 古いデータ. Choices 削除（既定）/ Google Drive / NAS, then one period row per offered kind, the design table's delete or move text (plus chat, and in move mode workdirs), and 保存. While `waiting` is `no_choice` the delete/move text is replaced by the `no_choice` text. `lastRun` shows time, removed, moved, failed count and, when `blocked`, the `unavailable` text with its reason. A destination that is not ready shows its reason under its own setup form. When the `lattice` kind is offered, its note (data-retention.md "lattice (archived plans)") stands under the period rows.
+
+工程表の詳細: a history card with `stored` (screen-spec L31, set by the server) shows one line in place of 設計メモ and 終了条件. No new state or action.
+
+## Settings save (SettingsStore.Save)
+
+`SettingsStore` (Core, shared by Windows, Linux and Android) owns `settings.json`. Entry: `Save(LocalSettings)`. Failure: the original exception reaches the caller; nothing is swallowed.
+
+| State \ event | ok | replace refused (`UnauthorizedAccessException`), under 500 ms since the first refusal | refused, 500 ms passed | any other error | process ends |
+| --- | --- | --- | --- | --- | --- |
+| Writing `settings.json.tmp` | Replacing | - | - | throw | old file kept |
+| Replacing (`File.Move` overwrite) | done | wait 10 ms, Replacing | throw | throw | old or new file, never a partial one |
+
+Why the replace waits: on Windows another process can hold the file for a moment and Windows signals no release (FOX probe: 61 refusals in 400,000 saves, all cleared within 28 ms). Only this step repeats.

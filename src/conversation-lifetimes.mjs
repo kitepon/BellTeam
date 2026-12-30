@@ -136,6 +136,15 @@ export class ConversationLifetimes {
     })
     this.trackCompletion(lease, completion)
   }
+  // fork-inquiry.md "Fork wait continuation": a fork's background suspends the root deadline; it is never the main seat's unknown turn.
+  trackForkContinuation(lease, completion) {
+    const record = this.#record(lease)
+    if (record.kind !== 'delivery' || !record.nativeClaimed || record.nativeContinuation || !(completion instanceof Promise))
+      throw this.#protocol(lease, 'track_fork_continuation')
+    const native = record.nativeContinuation = { completion, pending: true }
+    const settled = () => { native.pending = false }
+    completion.then(settled, settled)
+  }
   confirmNativeClosure(lease, receipt, closure) {
     const record = this.#records.get(lease), native = record?.nativeContinuation
     if (!record?.live || record.kind !== 'delivery' || !native || native.receipt !== receipt
@@ -298,7 +307,7 @@ export const CONVERSATION_ADMISSION_CLOSE_SOURCES = Object.freeze([
   'unknown', 'module_start', 'module_replace', 'module_close', 'module_child_exit', 'module_recovery', 'module_protocol_failure',
 ])
 const failureSources = ['assert_current_lease', 'register_delivery', 'delivery_for', 'assert_delivery',
-  'track_native_continuation', 'binding', 'assert_callback', 'claim_native', 'invoke', 'run_background', 'derive_report']
+  'track_native_continuation', 'track_fork_continuation', 'binding', 'assert_callback', 'claim_native', 'invoke', 'run_background', 'derive_report']
 const transitions = ['close', 'protocol', 'adopt', 'recover', 'recover_failed_generation', 'resume']
 const keys = ['schema', 'ticket', 'failed', 'active', 'unconfirmed', 'writerRevision', 'closedBy', 'closedAt',
   'closedWriterRevision', 'failureSource', 'failureAt', 'failureWriterRevision', 'transition', 'transitionAt', 'revision'].sort().join(',')

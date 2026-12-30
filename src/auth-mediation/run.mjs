@@ -77,7 +77,7 @@ export function planRun(fields) {
 export async function attachRun(item, holder, stream, { connect = netConnect } = {}) {
   const run = [...live.values()].find(r => r.item === item && r.survive)
   if (!run) return false
-  if (run.holder !== holder) throw refuse('This key is already in use.')
+  if (run.holder !== holder || !run.attach) throw refuse('This key is already in use.') // no attach yet: that run is still starting
   const socket = await new Promise((resolve, reject) => { const s = connect({ path: stream, allowHalfOpen: true }); s.once('connect', () => resolve(s)); s.once('error', () => reject(refuse('The caller is gone.'))) })
   run.attach(socket)
   return true
@@ -87,13 +87,19 @@ const frame = (tag, data) => { const head = Buffer.alloc(5); head[0] = tag; head
 
 // Starts the run and returns once the process is spawned and joined to the caller's stream; the end (exit code, counts) goes to onEnd.
 export async function startRun(plan, { item, stream, onEnd, holder = null, spawn = nodeSpawn, connect = netConnect, root = RUN_ROOT, stateRoot = STATE_ROOT, socketRoot = SOCKET_ROOT, logRoot = LOG_ROOT, logMax = LOG_MAX }) {
-  if (live.size >= MAX_RUNS) throw refuse('Too many runs are in progress.')
   if (!plan.parallel && [...live.values()].some(run => run.item === item)) throw refuse('This key is already in use.')
-  await mkdir(root, { recursive: true, mode: 0o700 })
-  const dir = await mkdtemp(join(root, 'run-')), id = dir.slice(-12), agents = []
+  // A permanent single-instance run (run_max_seconds=0, not run_parallel) takes no slot: there is at most one per item, and services must not starve short runs.
+  const counted = !(plan.seconds === 0 && !plan.parallel)
+  if (counted && [...live.values()].filter(run => run.counted).length >= MAX_RUNS) throw refuse('Too many runs are in progress.')
+  let finish; const done = new Promise(resolve => { finish = resolve })
+  // Reserved before the first await, so concurrent starts see it and a stop during startup is not lost.
+  const id = Symbol(), slot = { item, counted, survive: plan.survive, holder, done, attach: null, stopped: false, kill: () => { slot.stopped = true } }
+  live.set(id, slot)
+  const release = () => { live.delete(id); finish() }
+  const dir = await mkdir(root, { recursive: true, mode: 0o700 }).then(() => mkdtemp(join(root, 'run-'))).catch(error => { release(); throw error })
+  const agents = []
   const record = group => writeFileSync( // sync: a yield between spawn and its listeners loses a quick command's output and close
     join(dir, 'pids.json'), JSON.stringify({ procs: [...agents.map(a => ({ pid: a.pid, start: startOf(a.pid), group: false })), ...(group ? [{ pid: group, start: startOf(group), group: true }] : [])] }), { mode: 0o600 })
-  let finish; const done = new Promise(resolve => { finish = resolve })
   const cleanup = async () => { for (const a of agents) try { a.kill('SIGKILL') } catch {}; await rm(dir, { recursive: true, force: true }).catch(() => {}) }
   let socket
   try {
@@ -113,6 +119,7 @@ export async function startRun(plan, { item, stream, onEnd, holder = null, spawn
     }
     socket = await new Promise((resolve, reject) => { const s = connect({ path: stream, allowHalfOpen: true }); s.once('connect', () => resolve(s)); s.once('error', () => reject(refuse('The caller is gone.'))) })
     const log = plan.log ? await openRunLog(logRoot, folder, plan.secrets, logMax) : null // before spawn: an await after it could miss the child's close
+    if (slot.stopped) throw refuse('This key was stopped.') // no await between this check and the spawn
     const child = spawn(plan.argv[0], plan.argv.slice(1), { env, cwd: dir, detached: true, stdio: [plan.stdin || plan.prefix ? 'pipe' : 'ignore', 'pipe', 'pipe'] }) // own process group: a kill reaches what the command started
     await new Promise((resolve, reject) => { child.once('spawn', resolve); child.once('error', () => reject(refuse('The command cannot start.'))) })
     log?.note(`start pid ${child.pid}`)
@@ -126,7 +133,8 @@ export async function startRun(plan, { item, stream, onEnd, holder = null, spawn
     // A stream that ends kills the run (hangup), except a survive run: it detaches and a later attach takes the next stream.
     const watch = s => { const lost = () => { if (out === s) out = null; if (!plan.survive) kill('hangup') }; s.on('close', lost); s.on('error', lost) }
     const attach = next => { const old = out; out = next; watch(next); try { old?.destroy() } catch {} }
-    live.set(id, { item, kill, done, survive: plan.survive, holder, attach }); record(child.pid)
+    Object.assign(slot, { kill, attach }); record(child.pid)
+    if (slot.stopped) kill() // a stop that came between the spawn and here
     // A heartbeat frame (tag 4, empty) every 15 s: when the caller is gone, the relay's write fails and it closes the stream, so a silent long-lived command (cloudflared) still ends with its caller.
     const beat = setInterval(() => { try { out?.write(frame(4, Buffer.alloc(0))) } catch {} }, HEARTBEAT_MS)
     const timer = plan.seconds ? setTimeout(() => kill('time'), plan.seconds * 1000) : null
@@ -158,5 +166,5 @@ export async function startRun(plan, { item, stream, onEnd, holder = null, spawn
       await cleanup(); finish()
       onEnd?.(summary)
     })
-  } catch (error) { socket?.destroy(); await cleanup(); finish(); throw error }
+  } catch (error) { socket?.destroy(); await cleanup(); release(); throw error }
 }

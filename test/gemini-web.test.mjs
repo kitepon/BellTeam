@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawn } from 'node:child_process'
@@ -7,9 +7,10 @@ import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { SEL, createForegroundLock, modelOf, chatUrlOf, createDriver as createFrozenDriver, createGeminiPage, createGeminiWebSeat, createGeminiWebSeatPort, MAX_PASTE_CHARS, splitMessage, createSeatFs, createSessionStore, createToolHub, createMcpBackend, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
 import { bindRatchet } from '../src/gemini-web/assemble.mjs'
-import { GEMINI_REFUSAL_NOTICE } from '../src/gemini-web/driver.mjs'
+import { GEMINI_REFUSAL_NOTICE, STEER_NOTE } from '../src/gemini-web/driver.mjs'
 import { resetIso } from '../src/gemini-web/gemini-page.mjs'
 import { createMemory } from '../src/gemini-web/memory.mjs'
+import { createCloneStore } from '../src/gemini-web/session-store.mjs'
 
 // The tool-loop tests below run the old loop on purpose (pseudoMcp: true); the frozen default is tested at the end.
 const createDriver = options => createFrozenDriver({ pseudoMcp: true, connectorMention: '', ...options })
@@ -325,6 +326,18 @@ test('assembly: seat-mcp gets the seat header, login wait ends by itself when th
   host = 'gemini.google.com'
   await new Promise(resolve => setTimeout(resolve, 60))
   assert.deepEqual(events, ['login_required', 'ready'])
+})
+
+test('assembly: a clone gets the call-bridge backend as the Bot, with its own seat header (seat-clones §3)', async () => {
+  const made = []
+  const mcpBackend = opts => { made.push(opts); return { init: async () => {}, names: () => [], call: async () => '', close: async () => {} } }
+  const cdp = { send: async () => { throw new Error('tab gone') } }
+  const tab = { acquire: async () => ({ cdp }), acquireFork: async () => ({ cdp, close: async () => {} }), requestOwnerLogin: async () => ({ ok: true }) }
+  const dir = await mkdtemp(join(tmpdir(), 'gw-'))
+  const cwd = join(dir, 'work', '.clones', '0123456789ab')
+  const seat = createGeminiWebSeat({ pseudoMcp: true, userTools: () => [], geminiTab: tab, launchContext: async () => 'CTX', projectRoot: () => dir, internalPort: 4181, callBridgeEnabled: true, mcpBackend, seatRunner: () => localRun })
+  await assert.rejects(seat.run({ mode: 'clone', botId: 'b', sessionName: 'b-clone-0123456789ab', cwd, text: 'task', addendumPrompt: 'a' }), /tab gone/u)
+  assert.deepEqual(made.map(m => m.headers), [{ 'X-Bellteam-Seat': 'b-clone-0123456789ab' }, { 'X-Call-Bridge-Caller-Id': 'b', 'X-Bellteam-Seat': 'b-clone-0123456789ab' }])
 })
 
 test('gw04f: chatUrlOf keeps only /app/<chatId>; awaitReply re-reads the SPA url so the root /app is never saved', async () => {
@@ -716,16 +729,16 @@ test('gw46: English connector consent cards (Allow once) are caught like the Jap
 })
 
 // gw47: fake page where a card has 許可しない / 今回のみ許可 / 常に許可 (or EN); a real mouse press on a button runs its onPress.
-const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs } = {}) => {
+const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs, foreground } = {}) => {
   
   const state = { cards: [labels], pressed: [], calls: [], pasted: 0, reply: null }
   // gw68: a live button keeps its attributes across Runtime.evaluate calls (one element per card array and position, as in the real DOM); a replaced card is a new array.
   const els = new Map()
-  const mk = (text, i, card, k) => { const e = (els.get(card) ?? els.set(card, []).get(card))[k] ??= { innerText: text, disabled: false, isConnected: true, attrs: {}, parentElement: { parentElement: { innerText: 'Let Gemini use sendmessage?' } }, getAttribute(n) { return this.attrs[n] ?? null }, setAttribute(n, v) { this.attrs[n] = String(v) }, scrollIntoView() { state.scrolled = true }, click() { state.clicked = (state.clicked ?? 0) + 1 }, getBoundingClientRect() { return { left: 100 * this.i, top: 10, width: 50, height: Date.now() < (state.flatUntil ?? 0) ? 0 : 20 } } }; e.i = i; return e }
+  const mk = (text, i, card, k) => { const e = (els.get(card) ?? els.set(card, []).get(card))[k] ??= { innerText: text, disabled: false, isConnected: true, attrs: {}, parentElement: { parentElement: { innerText: 'Let Gemini use sendmessage?' } }, getAttribute(n) { return this.attrs[n] ?? (n === 'data-test-id' ? state.testIds?.[text] ?? null : null) }, setAttribute(n, v) { this.attrs[n] = String(v) }, closest: () => (state.connector ? { querySelector: () => ({ innerText: state.connector, closest: () => null }) } : null), scrollIntoView() { state.scrolled = true }, click() { state.clicked = (state.clicked ?? 0) + 1 }, getBoundingClientRect() { return { left: 100 * this.i, top: 10, width: 50, height: Date.now() < (state.flatUntil ?? 0) ? 0 : 20 } } }; e.i = i; return e }
   const buttons = () => { let n = 0; return [...state.cards, ...(state.late && !state.late.done && Date.now() >= state.late.at ? [state.late.card ??= [...labels]] : [])].flatMap(card => card.map((l, k) => mk(l, n++, card, k))) }
   const stopEl = { getBoundingClientRect: () => ({ width: 5, height: 5 }) }
   let grown = 0
-  const ghostNode = { get innerText() { return 'finished answer' + 'x'.repeat(state.grow ? grown++ : 0) }, setAttribute() {}, querySelectorAll: () => [{ textContent: 'thumb_up' }], querySelector: () => null, closest: () => null }
+  const ghostNode = { get innerText() { return 'finished answer' + 'x'.repeat(state.grow ? grown++ : 0) }, setAttribute() {}, querySelectorAll: () => (state.noThumb ? [] : [{ textContent: 'thumb_up' }]), querySelector: () => null, closest: () => null }
   const input = { innerText: '', focus() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }), dispatchEvent() { state.pasted++; if (state.keepText) input.innerText = 'hello'; state.pastedAt = Date.now(); state.pastedBusy = !!state.stopAt?.(Date.now()); return true } }
   const node = { cloneNode: () => ({ querySelectorAll: () => [], innerText: 'the real reply' }), querySelectorAll: () => [], querySelector: () => null, closest: () => null }
   const sandbox = { location: { hostname: 'gemini.google.com', href: 'h' }, getComputedStyle: () => ({ visibility: 'visible' }), document: { execCommand: () => true, elementFromPoint: () => null, body: { innerText: '', appendChild() {} }, createElement: () => ({ style: {}, appendChild() {}, remove() {} }),
@@ -733,9 +746,11 @@ const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs
     querySelector: s => (s.includes('ql-editor') ? input : /^button\[data-bt-allow-press=/u.test(s) ? buttons().find(e => s === `button[data-bt-allow-press="${e.attrs['data-bt-allow-press']}"]`) ?? null : s === SEL.stop && state.stopAt?.(Date.now()) ? { click() { state.clicks = (state.clicks ?? 0) + 1; state.stopAt = () => false } } : null) }, atob, getComputedStyle: () => ({ visibility: 'visible' }), setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class { constructor(_b, name, o) { (state.files ??= []).push({ name, type: o.type }) } }, ClipboardEvent: class {} }
   const cdp = { send: async (m, p) => {
     state.calls.push(m + (m === 'Runtime.evaluate' && /behavior: 'instant'/u.test(p.expression) ? ':rect' : ''))
-    if (m === 'Input.dispatchMouseEvent' && p.type === 'mousePressed') { const b = buttons().find(e => e.i * 100 + 25 === p.x); state.pressed.push(b?.innerText); if (/^(?:常に許可|Always allow)$/iu.test(b?.innerText)) onAlways(state); if (state.late && Date.now() >= state.late.at) state.late.done = true }
+    if (state.throwFront && m === 'Page.bringToFront') throw new Error('no front')
+    if (state.onSendClick && m === 'Runtime.evaluate' && p.expression.endsWith('?.click()') && p.expression.includes('send-button')) state.onSendClick()
+    if (m === 'Input.dispatchMouseEvent' && p.type === 'mousePressed') { const b = buttons().find(e => e.i * 100 + 25 === p.x); state.pressed.push(b?.innerText); if (/^(?:常に許可|Always allow|許可する)$/iu.test(b?.innerText)) onAlways(state); if (state.late && Date.now() >= state.late.at) state.late.done = true }
     return m === 'Runtime.evaluate' ? { result: { value: await runInNewContext(p.expression, sandbox) } } : {} } }
-  return { state, page: createGeminiPage({ cdp, pollMs: 1, settleMs, ...(replyTimeoutMs ? { replyTimeoutMs } : {}) }) }
+  return { state, page: createGeminiPage({ cdp, pollMs: 1, settleMs, ...(replyTimeoutMs ? { replyTimeoutMs } : {}), ...(foreground ? { foreground } : {}) }) }
 }
 for (const labels of [['許可しない', '今回のみ許可', '常に許可'], ["Don't allow", 'Allow once', 'Always allow']]) {
   test(`gw47: ${labels[2]}: awaitReply presses only the always-allow button, logs once, and keeps waiting for the real reply (gw47-await-allow)`, async () => {
@@ -766,6 +781,21 @@ for (const labels of [['許可しない', '今回のみ許可', '常に許可'],
     } finally { console.warn = warn }
   })
 }
+test('draftApproval card (許可する, no 常に許可): the card of another connector makes awaitReply and send fail with CONNECTOR_CONSENT, press nothing, and never return the card text as the reply (gw47-draft-approval)', async () => {
+  const card = () => { const c = consentPage(['許可しない', '許可する']); c.state.connector = 'X Article Mcp'; c.state.reply = true; c.state.testIds = { 許可する: 'confirmation-primary-button-0' }; return c }
+  const a = card()
+  await assert.rejects(a.page.awaitReply(), err => err.code === 'GEMINI_WEB_CONNECTOR_CONSENT' && /has no button that may be pressed/u.test(err.message))
+  const b = card()
+  await assert.rejects(b.page.send('hello'), err => err.code === 'GEMINI_WEB_CONNECTOR_CONSENT' && /nothing sent/u.test(err.message))
+  assert.deepEqual([a.state.pressed, b.state.pressed, b.state.pasted], [[], [], 0])
+})
+test('draftApproval card of Bellteam Mcp: only 許可する is pressed, once, and awaitReply goes on to the real reply (gw47-bellteam-approval)', async () => {
+  const { state, page } = consentPage(['許可しない', '許可する'], { onAlways: s => { s.cards = []; s.reply = true } })
+  state.connector = 'Bellteam Mcp'; state.testIds = { 許可する: 'confirmation-primary-button-0' }
+  const warn = console.warn; console.warn = () => {}
+  try { assert.equal(await page.awaitReply(), 'the real reply') } finally { console.warn = warn }
+  assert.deepEqual(state.pressed, ['許可する'])
+})
 test('gw68: more than 10 distinct consent cards in one turn are each allowed once; only a card that stays is a failure (gw68-many-cards)', async () => {
   const labels = ['許可しない', '今回のみ許可', '常に許可'], warn = console.warn; console.warn = () => {}
   const { state, page } = consentPage(labels, { onAlways: s => { s.n = (s.n ?? 0) + 1; if (s.n < 12) s.cards = [[...labels]]; else { s.cards = []; s.reply = true } } })
@@ -943,11 +973,29 @@ test('gw49: a stop signal during the post-allow wait ends send at once with GEMI
   page.useSignal(ac.signal)
   try { const t = Date.now(); await assert.rejects(page.send('hello'), err => err.code === 'GEMINI_WEB_STOPPED'); assert.ok(Date.now() - t < 1000); assert.equal(state.pasted, 0) } finally { console.warn = warn }
 })
-test('gw48: a generation that starts at the paste instant fails without sending (gw48-paste-race)', async () => {
+test('gw48: a generation that starts at the paste instant is waited out, then sent once, within the one send deadline (gw48-paste-race)', async () => {
   const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'])
-  let calls = 0; state.cards = []; state.stopAt = () => ++calls === 2 // the dry look sees no Stop, the pasting look does
-  await assert.rejects(page.send('hello'), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /started generating/u.test(err.message))
-  assert.equal(state.pasted, 0)
+  let calls = 0, ready = 0; state.cards = []; state.stopAt = () => ++calls === 2 // the dry look sees no Stop, the pasting look does
+  await page.send('hello', [], () => { ready++; assert.equal(state.pasted, 1, 'onReady fires after the paste') })
+  assert.equal(state.pasted, 1); assert.equal(ready, 1)
+  const b = consentPage(['許可しない', '今回のみ許可', '常に許可'], { replyTimeoutMs: 60 })
+  let looks = 0; b.state.cards = []; b.state.stopAt = () => ++looks % 2 === 0 // idle on every dry look, busy on every pasting look
+  await assert.rejects(b.page.send('hello', [], () => assert.fail('onReady')), { code: 'GEMINI_WEB_REPLY_TIMEOUT' })
+  assert.equal(b.state.pasted, 0)
+})
+test('r50: a stop while send waits for the foreground lock fires no onReady and sends nothing (gw50-lock-stop)', async () => {
+  const ac = new AbortController()
+  const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'], { foreground: async fn => { ac.abort(); return fn() } })
+  page.useSignal(ac.signal); state.cards = []
+  await assert.rejects(page.send('hello', [], () => assert.fail('onReady')), { code: 'GEMINI_WEB_STOPPED' })
+  assert.ok(!state.calls.some(m => m.startsWith('Input.') || m === 'Page.bringToFront')); assert.ok(!state.clicked)
+})
+test('r50: onReady has fired exactly once before the fallback click when bringToFront throws (gw50-ready-fallback)', async () => {
+  let ready = 0, atClick = null
+  const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'], { foreground: fn => { state.throwFront = true; return fn() } })
+  state.cards = []; state.onSendClick = () => { atClick = ready }
+  await page.send('hello', [], () => ready++)
+  assert.equal(ready, 1); assert.equal(atClick, 1)
 })
 test('g0e: seat-port passes { data, mime } images through without reading a file and still reads path strings as png (g0e-seat-port-images)', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'gw-'))
@@ -1668,6 +1716,24 @@ test('GF-02: the port aborts a fork by sessionName, not botId (gw-fork-stop-key)
   assert.deepEqual(stops, ['f1'])
 })
 
+test('an abort whose driver.stop rejects (CDP gone) is not an uncaught exception (gw-stop-reject)', async () => {
+  const ac = new AbortController()
+  const driver = { run: async () => { ac.abort(); await new Promise(resolve => setTimeout(resolve, 10)); return { state: 'stopped' } }, stop: async () => { throw new Error('BROWSER_CDP_CLOSED') } }
+  const port = createGeminiWebSeatPort({ driver, instructions: async () => '' })
+  await assert.rejects(port.run({ botId: 'b', sessionName: 'f1', mode: 'fork', text: 'q', signal: ac.signal }), { code: 'ABORT_ERR' })
+})
+
+test('a stop outside driver.run is not lost: context read and auto-login, main and fork (gw-stop-early)', async () => {
+  for (const [mode, at] of [['main', 'context'], ['fork', 'context'], ['main', 'returned'], ['main', 'login-ok'], ['main', 'login-failed']]) {
+    const ac = new AbortController(), calls = []
+    const driver = { run: async () => { calls.push('run'); if (at === 'returned') ac.abort(); return { state: 'awaiting_login' } }, stop: async () => {} }
+    const port = createGeminiWebSeatPort({ driver, instructions: async () => { if (at === 'context') ac.abort(); return '' }, requestLogin: async () => { calls.push('pane') },
+      ensureGoogleLogin: async () => { calls.push('login'); ac.abort(); return { ok: at === 'login-ok' } } })
+    await assert.rejects(port.run({ botId: 'b', sessionName: 's', mode, text: 'q', signal: ac.signal }), { code: 'ABORT_ERR' })
+    assert.deepEqual(calls, { context: [], returned: ['run'], 'login-ok': ['run', 'login'], 'login-failed': ['run', 'login'] }[at], mode + ' ' + at)
+  }
+})
+
 test('gw70-ja-model-names: localized Japanese Task model names map to the English ids; unknown names stay as shown', () => {
   assert.deepEqual(['説明文\nヘリウム', '説明文\n4 カーボン', '説明文\nネオン\n新機能', 'コード向け\n4 | ハイドロジェン'].map(text => modelOf({ text }).id), ['helium', '4-carbon', 'neon', '4-hydrogen'])
   assert.equal(modelOf({ text: '説明文\nXenon' }).id, 'xenon')
@@ -1705,13 +1771,13 @@ const memSeat = async ({ handoff = { sessionId: 'cli-1', context: 'CLI WORK', at
   const store = createSessionStore(() => dir, () => localRun)
   if (session) await store.save('b', session)
   const ingested = [], warnings = []
-  const runFor = () => async (command, args, { input }) => {
-    assert.equal(command, 'throughline')
+  const run = async (args, { input, acceptNonzero }) => {
+    assert.equal(acceptNonzero, true)
     if (args[0] === 'turn-ingest') { ingested.push(JSON.parse(input)); return ingest() }
     if (!handoff) throw Object.assign(new Error('timeout'), { code: 'ABORT_ERR' })
     return { code: 0, stdout: JSON.stringify({ schema: 'throughline.handoff_context.v1', status: 'ready', sessionId: handoff.sessionId, context: handoff.context, sessions: [{ lastTurnAt: handoff.at }] }) }
   }
-  const memory = createMemory({ runFor, projectRoot: () => '/p', warn: (...a) => warnings.push(a.join(' ')) })
+  const memory = createMemory({ run, projectRoot: () => '/p', warn: (...a) => warnings.push(a.join(' ')) })
   const turn = async (text, reply = 'answer') => {
     const page = fakePage([reply])
     await createFrozenDriver({ acquire: async () => page, store, hubFor: async () => ({}), memory, summary: async () => 'ROWS' }).run({ botId: 'b', text })
@@ -1800,4 +1866,205 @@ test('gw76: a chat that reached 20 rounds is left at the head of the next delive
   assert.equal((await go('d', ['ok'], { text: '/new x' })).state.chatTurns, 1)
   await store.save('e', { chatUrl: URL0, chars: 99, turns: 5, chatTurns: 5 })
   assert.equal((await go('e', ['ok'], { extra: { maxChars: 5 } })).state.chatTurns, 1)
+})
+
+// Steer rows (gemini-web README "返信の途中の差し込み").
+const tick = () => new Promise(r => setImmediate(r))
+// A page whose first reply waits until the test releases it; interrupting = the page saw flowing text and pressed Stop.
+const steerPage = (replies, { flowing = true, onSend } = {}) => {
+  const page = fakePage(replies), events = []
+  let release
+  const gate = new Promise(r => { release = r })
+  let waiting
+  const started = new Promise(r => { waiting = r })
+  const send = page.send
+  page.send = async (text, images, onReady, opts) => { await onSend?.(text, onReady); await send(text, images, onReady); page.sent.at(-1).opts = opts }
+  const next = page.awaitReply
+  let first = true
+  page.awaitReply = async steer => {
+    if (first) { first = false; waiting(); await gate; if (flowing && steer.interrupt()) { events.push('stop'); steer.onInterrupt() } }
+    return next()
+  }
+  return { page, events, release, started }
+}
+const steerDriver = async page => {
+  const dir = await mkdtemp(join(tmpdir(), 'gw-'))
+  return createFrozenDriver({ acquire: async () => page, store: createSessionStore(() => dir, () => localRun), connectorMention: '', log: () => {} })
+}
+
+test('a steer while text flows stops the reply, is sent into the same chat and both answers are delivered (gw80-steer-interrupt) (gw80-steer-sent)', async () => {
+  const s = steerPage(['half', 'second'])
+  const driver = await steerDriver(s.page)
+  const turn = driver.run({ botId: 'b', text: 'first' })
+  await s.started
+  const readied = []
+  const a = driver.steer('b', { text: 'more', images: [{ data: 'A', mime: 'image/png' }], onReady: () => readied.push('a') })
+  const b = driver.steer('b', { text: 'and more', images: [{ data: 'B', mime: 'image/png' }] })
+  s.release()
+  assert.deepEqual(await a, { delivery: 'steered' }); assert.deepEqual(await b, { delivery: 'steered' })
+  assert.deepEqual(await turn, { state: 'done', text: 'half\n\nsecond' })
+  assert.deepEqual([s.events, readied, s.page.sent.length], [['stop'], ['a'], 2])
+  assert.equal(s.page.sent[1].text, STEER_NOTE + '\n\nmore\n\nand more')
+  assert.deepEqual(s.page.sent[1].images.map(i => i.data), ['A', 'B'])
+  assert.deepEqual(s.page.sent[1].opts, { afterStop: true })
+})
+
+test('a steer whose reply ends by itself becomes the next round without the stop note (gw80-steer-natural-end)', async () => {
+  const s = steerPage(['one', 'two'], { flowing: false })
+  const driver = await steerDriver(s.page)
+  const turn = driver.run({ botId: 'b', text: 'first' })
+  await s.started
+  const a = driver.steer('b', { text: 'more' })
+  s.release()
+  await a
+  assert.equal((await turn).text, 'one\n\ntwo')
+  assert.deepEqual([s.events, s.page.sent[1].text], [[], 'more'])
+})
+
+test('a turn that is stopped, has ended or cannot take the text refuses with GEMINI_WEB_NOT_STEERABLE, nothing typed (gw80-steer-unsent)', async () => {
+  const s = steerPage(['x'])
+  const driver = await steerDriver(s.page)
+  const refused = { code: 'GEMINI_WEB_NOT_STEERABLE' }
+  await assert.rejects(driver.steer('b', { text: 'early' }), refused)
+  const turn = driver.run({ botId: 'b', text: 'first' })
+  await s.started
+  await assert.rejects(driver.steer('b', { text: '/new other' }), refused)
+  const a = assert.rejects(driver.steer('b', { text: 'more' }), refused)
+  await driver.stop('b'); s.release()
+  assert.deepEqual(await turn, { state: 'stopped' })
+  await a
+  assert.equal(s.page.sent.length, 1)
+  await assert.rejects(driver.steer('b', { text: 'late' }), refused)
+})
+
+test('a send failure after onReady rejects the steer with the turn error (gw80-steer-send-fail)', async () => {
+  const boom = Object.assign(new Error('boom'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' })
+  const s = steerPage(['one'], { onSend: (text, onReady) => { if (text.endsWith('more')) { onReady(); throw boom } } })
+  const driver = await steerDriver(s.page)
+  const turn = assert.rejects(driver.run({ botId: 'b', text: 'first' }), boom)
+  await s.started
+  const a = assert.rejects(driver.steer('b', { text: 'more' }), boom)
+  s.release()
+  await a; await turn
+})
+
+// The real awaitReply over a scripted page state: what decides the Stop press.
+const scripted = states => {
+  let clicks = 0
+  const cdp = { send: async (m, p) => {
+    if (p?.expression?.endsWith('?.click()')) { clicks++; return { result: {} } }
+    return { result: { value: states.length > 1 ? states.shift() : states[0] } }
+  } }
+  return { page: createGeminiPage({ cdp, pollMs: 1, settleMs: 5 }), clicks: () => clicks }
+}
+const state = extra => ({ count: 1, text: 'abc', busy: true, ghost: false, thoughts: 0, consent: '', login: false, href: '', ...extra })
+
+test('awaitReply presses Stop for a waiting steer only while reply text flows (gw80-steer-defer)', async () => {
+  const quiet = scripted([state({ count: 0, text: '' }), state({ text: '' }), state({ busy: false, text: 'done' })])
+  let cut = 0
+  assert.equal(await quiet.page.awaitReply({ interrupt: () => true, onInterrupt: () => cut++ }), 'done')
+  assert.deepEqual([quiet.clicks(), cut], [0, 0])
+  const flowing = scripted([state(), state({ busy: false, text: 'abcd' })])
+  assert.equal(await flowing.page.awaitReply({ interrupt: () => true, onInterrupt: () => cut++ }), 'abcd')
+  assert.deepEqual([flowing.clicks(), cut], [1, 1])
+})
+
+test('a Stop left by our own interrupt is pressed again before the paste although the cut reply has no thumb_up (gw80-steer-ghost)', async () => {
+  const warn = console.warn; console.warn = () => {}
+  try {
+    const cut = () => { const c = consentPage(['許可しない', '今回のみ許可', '常に許可'], { settleMs: 20, replyTimeoutMs: 200 }); Object.assign(c.state, { cards: [], ghostNode: true, noThumb: true, stopAt: () => true }); return c }
+    const after = cut()
+    await after.page.send('hello', [], undefined, { afterStop: true }).catch(err => assert.notEqual(err.code, 'GEMINI_WEB_REPLY_TIMEOUT'))
+    assert.deepEqual([after.state.clicks, after.state.pasted], [1, 1])
+    const usual = cut() // without that flag a silent generation is never stopped
+    await assert.rejects(usual.page.send('hello'), { code: 'GEMINI_WEB_REPLY_TIMEOUT' })
+    assert.equal(usual.state.clicks ?? 0, 0)
+  } finally { console.warn = warn }
+})
+
+test('the notice Gemini puts in a reply we stopped is not part of the reply (gw80-steer-interrupt)', async () => {
+  for (const [shown, kept] of [['stop_circle\n停止しました', ''], ['half\n\nstop_circle\n停止しました', 'half'], ['stop_circle\n\n停止しました\n\nhalf', 'half'], ['half\nYou stopped this response', 'half']]) {
+    const cut = scripted([state(), state({ busy: false, text: shown })])
+    assert.equal(await cut.page.awaitReply({ interrupt: () => true, onInterrupt: () => {} }), kept)
+  }
+})
+
+// seat-clones SC2b: clone mode. A real clone store under a temp work/.clones/<12hex>, fake pages.
+const cloneRig = async ({ reply = () => 'ok', login = () => false, instructions = async () => 'CTX', ensureGoogleLogin = null, stopBoundMs, gate = null } = {}) => {
+  const cwd = join(await mkdtemp(join(tmpdir(), 'gw-')), 'work', '.clones', '0123456789ab')
+  const cloneStoreFor = () => createCloneStore(cwd, localRun)
+  const log = { sent: [], closed: 0, tabs: 0, events: [], atReply: null }
+  const newPage = () => ({ open: async url => url ?? 'https://gemini.google.com/app', url: () => 'https://gemini.google.com/app/c1', loginRequired: async () => login(), stop: async () => {},
+    send: async (text, images, onReady) => { onReady?.(); log.sent.push(text) },
+    awaitReply: async opts => { opts?.onUrl?.('https://gemini.google.com/app/c1'); for (let i = 0; i < 500 && !(log.atReply = await cloneStoreFor().load())?.chatUrl; i++) await new Promise(r => setTimeout(r, 10)); await gate; return reply() } })
+  const driver = createFrozenDriver({ cloneStoreFor, acquire: async () => newPage(), acquireFork: async () => { log.tabs++; return { page: newPage(), close: async () => { log.closed++ } } }, store: { load: async () => assert.fail('a clone never reads the member session'), save: async () => assert.fail('nor writes it') }, hubFor: async () => ({}), memory: { read: async () => assert.fail('no Throughline'), queue: () => assert.fail('no Throughline') }, summary: async () => assert.fail('no member summary') })
+  const port = createGeminiWebSeatPort({ driver, instructions, cloneStoreFor, ensureGoogleLogin, openMainTab: async () => log.events.push('openMain'), requestLogin: async () => log.events.push('ownerLogin'), ...(stopBoundMs ? { stopBoundMs } : {}) })
+  const run = (extra = {}) => port.run({ mode: 'clone', botId: 'b', sessionName: 'b-clone-0123456789ab', cwd, text: 'do the task', emit: e => log.events.push(e.kind), ...extra })
+  const stop = () => port.stop({ sessionName: 'b-clone-0123456789ab', botId: 'b', cwd })
+  return { cwd, log, driver, port, run, stop, record: () => cloneStoreFor().load(), store: cloneStoreFor() }
+}
+
+test('a clone launch saves its record and chat URL before the reply, speaks as its sessionName and closes its tab; the next delivery resumes the chat (gw-clone-run)', async () => {
+  const c = await cloneRig()
+  assert.deepEqual(await c.run({ addendumPrompt: 'ADD' }), { text: 'ok' })
+  assert.match(c.log.sent[0], /\(seatId: b-clone-0123456789ab\) You are a clone seat[\s\S]*CTX[\s\S]*ADD[\s\S]*do the task/u)
+  assert.equal(c.log.atReply.chatUrl, 'https://gemini.google.com/app/c1', 'saved while the reply was still being written')
+  await c.run({ text: 'nudge' })
+  assert.doesNotMatch(c.log.sent[1], /CTX/u); assert.equal(c.log.closed, 2); assert.equal((await c.record()).turns, 2)
+})
+test('a blank chat of a clone gets the start context, addendum, task and newest exchanges (gw-clone-memory)', async () => {
+  const c = await cloneRig({ reply: () => 'did step one' })
+  await c.run({ addendumPrompt: 'ADD' })
+  await c.store.save({ ...(await c.record()), chatTurns: 20 })
+  await c.run({ text: 'nudge' })
+  assert.match(c.log.sent[1], /CTX[\s\S]*ADD[\s\S]*Your task:\ndo the task[\s\S]*did step one[\s\S]*nudge/u)
+})
+test('no record and no addendum, or an unreadable record, starts nothing (gw-clone-gone)', async () => {
+  const c = await cloneRig()
+  await assert.rejects(c.run(), { code: 'GEMINI_WEB_CLONE_GONE', status: 409, effect: 'not_started' })
+  await mkdir(join(c.cwd, '.gemini-web', 'session.json'), { recursive: true })
+  await assert.rejects(c.run({ addendumPrompt: 'ADD' }), { code: 'GEMINI_WEB_CLONE_RECORD_UNREADABLE', effect: 'not_started' })
+  assert.equal(c.log.tabs, 0)
+  await assert.rejects(c.port.stop({ sessionName: 's', botId: 'b', cwd: '/srv/bellteam/bots/b' }), { code: 'GEMINI_WEB_CLONE_CWD_INVALID' })
+})
+test('a second run of a running clone is refused; stop ends it and deletes the record, a signal keeps it (gw-clone-busy, gw-clone-stop)', async () => {
+  let release; const gate = new Promise(r => { release = r })
+  const c = await cloneRig({ gate })
+  const first = c.run({ addendumPrompt: 'ADD' })
+  await assert.rejects(c.run(), { code: 'GEMINI_WEB_CLONE_BUSY', status: 409, effect: 'not_started' })
+  await new Promise(r => setTimeout(r, 60))
+  const stopping = c.stop(); release()
+  await assert.rejects(first, { code: 'ABORT_ERR' }); await stopping
+  assert.equal(await c.record(), null); await c.stop() // idempotent
+  const d = await cloneRig(), ac = new AbortController(); ac.abort()
+  await d.run({ addendumPrompt: 'ADD' })
+  await assert.rejects(d.run({ signal: ac.signal }), { code: 'ABORT_ERR' }); assert.ok(await d.record())
+})
+test('a stop during the start-context read sends nothing and leaves no record (gw-clone-stop-early)', async () => {
+  let release; const held = new Promise(r => { release = r })
+  const c = await cloneRig({ instructions: () => held })
+  const run = c.run({ addendumPrompt: 'ADD' }), stopping = c.stop(); release('CTX')
+  await assert.rejects(run, { code: 'ABORT_ERR' }); await stopping
+  assert.equal(c.log.sent.length, 0); assert.equal(await c.record(), null)
+})
+test('a turn that does not end within the bound rejects the stop and keeps the record (gw-clone-stop-timeout)', async () => {
+  let release; const gate = new Promise(r => { release = r })
+  const c = await cloneRig({ gate, stopBoundMs: 20 })
+  const run = c.run({ addendumPrompt: 'ADD' }).catch(() => {})
+  while (!c.log.atReply?.chatUrl) await new Promise(r => setTimeout(r, 10)) // the turn must be held at the gate before the stop
+  await assert.rejects(c.stop(), { code: 'GEMINI_WEB_CLONE_STOP_TIMEOUT' }); assert.ok(await c.record())
+  await assert.rejects(c.run(), { code: 'GEMINI_WEB_CLONE_BUSY' })
+  const [one, two] = [c.stop(), c.stop()] // overlapping stops: neither reports success while the turn still runs
+  await assert.rejects(one, { code: 'GEMINI_WEB_CLONE_STOP_TIMEOUT' }); await assert.rejects(two, { code: 'GEMINI_WEB_CLONE_STOP_TIMEOUT' }); assert.ok(await c.record())
+  release(); await run; await c.stop(); assert.equal(await c.record(), null)
+})
+test('a signed-out clone logs in on the main tab, and leaves it alone while the main turn runs (gw-clone-login)', async () => {
+  let out = true
+  const c = await cloneRig({ login: () => out, ensureGoogleLogin: async () => { out = false; return { ok: true } } })
+  assert.deepEqual(await c.run({ addendumPrompt: 'ADD' }), { text: 'ok' })
+  assert.equal(c.log.events.filter(e => e === 'openMain').length, 1)
+  const d = await cloneRig({ login: () => true })
+  d.driver.busy = () => true
+  await assert.rejects(d.run({ addendumPrompt: 'ADD' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+  assert.ok(!d.log.events.includes('openMain') && !d.log.events.includes('ownerLogin'))
 })

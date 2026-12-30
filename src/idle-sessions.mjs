@@ -66,6 +66,8 @@ export class IdleSessions {
         this.report(`BellTeam idle sessions: ${bot.id} を観測できませんでした（${error.message}）`)
       }
     }
+    // execution/clone-seats.md: the Bots' clone seats sleep by the same quiet rule.
+    if (this.allowClose()) await this.transport.closeIdleClones?.({ bots: this.bots, idleMs: this.hot ? 0 : typeof this.idleMs === 'function' ? this.idleMs() : this.idleMs, pendingDecisions: this.pendingDecisions })
     // harness-accounts.md "Old seat exit" (a48): seats an account move left, only where no Approval Box answer can be waiting unseen.
     if (!this.allowClose() || !this.transport.closeOldSeats) return
     const bots = []

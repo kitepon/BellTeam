@@ -23,7 +23,7 @@ const observation = receipt => ({ schema: 'aiterm.agent-wait-result.v1', outcome
 
 // The continuation is delivered after the recovery settles (the messenger's queue): wait for the n-th pty_send.
 async function sent(f, n) {
-  for (let i = 0; i < 200 && f.calls.filter(x => x.name === 'pty_send').length < n; i++) await new Promise(resolve => setTimeout(resolve, 5))
+  for (const end = Date.now() + 10_000; Date.now() < end && f.calls.filter(x => x.name === 'pty_send').length < n;) await new Promise(resolve => setTimeout(resolve, 5))
   assert.equal(f.calls.filter(x => x.name === 'pty_send').length, n)
 }
 
@@ -103,7 +103,8 @@ async function fixture(t, { failures = 1, onAuth = () => {}, changeFailure = x =
   transport.continuation = recovery
   t.after(() => transport.close())
   const start = () => messenger.sendmessage({ from: 'scheduler', target: bot.id, message: 'ORIGINAL_PRIVATE_BODY' })
-  const settle = async () => { for (let i = 0; i < 100; i++) { await new Promise(resolve => setTimeout(resolve, 2)); if (!recovery.pending.size && !transport.jobs.size && !transport.accountMoves.size && !moves.size) return } throw Error('recovery did not settle') }
+  // A wall-clock deadline, not an iteration count: recovery does real file writes and outran 100 x 2 ms on a loaded runner.
+  const settle = async () => { for (const end = Date.now() + 10_000; Date.now() < end;) { await new Promise(resolve => setTimeout(resolve, 2)); if (!recovery.pending.size && !transport.jobs.size && !transport.accountMoves.size && !moves.size) return } throw Error('recovery did not settle') }
   const bindMachine = (session, harness, vendorSessionId) => launched.set(session, {
     harness, launchId: randomUUID().replaceAll('-', ''), vendorSessionId,
   })
@@ -123,6 +124,14 @@ test('bound Fable capacity error closes old native, selects live latest Sol and 
   const rows = (await readFile(join(f.root, 'messages.jsonl'), 'utf8')).trim().split('\n').map(JSON.parse)
   assert.ok(rows.some(x => x.delivery_id === original.delivery_id && x.delivery === 'failed'))
   assert.equal(rows.filter(x => x.schema === 'bellteam.direct-message.v1').length, 2)
+})
+
+test('a switch whose launch waits on a login still sends the continuation (application dropped)', async t => {
+  const f = await fixture(t, { changeFailure: x => ({ ...x, failure: { ...x.failure, category: 'capacity' } }) })
+  f.transport.reconfigure = async () => { throw Object.assign(Error('AGENT_AUTH_REQUIRED'), { code: 'AGENT_AUTH_REQUIRED', effect: 'not_started', preLaunch: true }) }
+  f.transport.seatLaunch = () => ({ code: 'AGENT_AUTH_REQUIRED' })
+  await f.start(); await f.settle(); await sent(f, 2)
+  assert.equal(f.admin.applications.size, 0)
 })
 
 test('capacity recovery reaches Antigravity when the other harnesses are signed out', async t => {
@@ -330,7 +339,8 @@ async function sharedQuotaFallback(t, target, nativeHarness, provider = 'codex')
     [first.model, undefined, null], [second.model, 'low', target === 'claude' ? '1st' : null],
   ])
   const sentInputs = f.calls.filter(x => x.name === 'pty_send' && x.accepted)
-  assert.equal(sentInputs.filter(x => /継続キー/.test(x.args.text)).length, 1)
+  // The account recovery's continuation and the fallback step's: each limit end carries its own key.
+  assert.equal(sentInputs.filter(x => /継続キー/.test(x.args.text)).length, 2)
   assert.equal(sentInputs.length, advanceInput + 2, 'each original or continuation input is accepted once')
   recovered = true
   await accounts.rereadLimits()
@@ -607,11 +617,11 @@ test('bound Antigravity individual quota is recorded for the account: the home m
   assert.deepEqual(rows.map(row => [row.scope, row.resetAt, row.resetSource]), [['all', resetAt, 'provider']])
   const listed = (await accounts.list()).harnesses.find(item => item.harness === 'antigravity')
   assert.deepEqual(listed.slots.map(slot => [slot.slot, slot.limits.map(limit => limit.limitId)]), [['1st', [rows[0].limitId]]])
-  // One continuation message: the delivery text again, once, with the one-line reason; no limit-end key (not a Claude limit end).
+  // One continuation message: the delivery text again, once, with the one-line reason and the key of the recorded cut.
   assert.equal(sends().length, 2)
   assert.match(sends()[1].args.text, /利用上限で、この依頼の途中で止まりました/)
   assert.equal(sends()[1].args.text.split('ORIGINAL_PRIVATE_BODY').length - 1, 1)
-  assert.doesNotMatch(sends()[1].args.text, /継続キー/)
+  assert.match(sends()[1].args.text, new RegExp(`継続キー: ${accounts.cut(f.bot.id).at}`))
   assert.deepEqual(launches().map(x => x.args.harness), ['claude-machine'])
   const saved = f.bots.get(f.bot.id)
   assert.deepEqual([saved.harness, saved.model, saved.reasoningEffort], ['antigravity', 'gemini-4-neon-medium', 'medium'])

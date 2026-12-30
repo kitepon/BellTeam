@@ -211,8 +211,11 @@ public sealed class PhaseTwoTests
             return StubHandler.Json(QuestionJson);
         }));
         Assert.Equal("answered", (await api.AnswerAsync("question-a", "A", null)).Status);
-        using var exported = JsonDocument.Parse(await api.ExportAsync(new("bot-bell", false)));
+        var path = Path.Combine(Directory.CreateTempSubdirectory().FullName, "export.json");
+        await api.ExportAsync(new("bot-bell", false), path);
+        using var exported = JsonDocument.Parse(await File.ReadAllBytesAsync(path));
         Assert.Equal("保持", exported.RootElement.GetProperty("extra").GetString());
+        Directory.Delete(Path.GetDirectoryName(path)!, true);
     }
 
     [Fact]

@@ -12,6 +12,11 @@ enum BellTheme {
     static let violetText = text((0.38, 0.28, 0.83), dark: UIColor(red: 0.70, green: 0.64, blue: 1.0, alpha: 1))
     static let success = text((0.0, 0.45, 0.18), dark: .systemGreen)
     static let mintText = text((0.04, 0.45, 0.38), dark: UIColor(red: 0.18, green: 0.70, blue: 0.62, alpha: 1))
+    /// Profile section headings on their own 6% tint: >= 4.5:1 in both appearances, same hue as the system tint.
+    static let headingBlue = text((0.0, 0.36, 0.78), dark: UIColor(red: 0.40, green: 0.69, blue: 1.0, alpha: 1))
+    static let headingPink = text((0.76, 0.07, 0.27), dark: UIColor(red: 1.0, green: 0.45, blue: 0.56, alpha: 1))
+    static let headingTeal = text((0.0, 0.42, 0.48), dark: .systemTeal)
+    static let headingOrange = text((0.63, 0.29, 0.0), dark: .systemOrange)
     /// Badge fill: the tone at 13%, mixed opaquely with white in light mode so the surface below cannot lower the contrast.
     static func pill(_ tint: Color) -> Color {
         Color(UIColor { traits in

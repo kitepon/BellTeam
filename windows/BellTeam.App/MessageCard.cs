@@ -47,7 +47,7 @@ public sealed class MessageCard : ContentControl
     private QuestionCard? question;
     private MachineEntry? machine;
     private Border? bubble;
-    private string? accentName;
+    private Color? accentShown;
     private readonly TextBlock delivery = new() { FontSize = 14, Foreground = Muted, VerticalAlignment = VerticalAlignment.Center };
     // Mac MessageRow time line: HStack(spacing 6) { ForkSeatBadge, time and status }, padded 5 on both sides.
     private readonly Border forkBadge = ForkBadge();
@@ -69,6 +69,7 @@ public sealed class MessageCard : ContentControl
         replyButton.Click += (_, _) => Workspace.StartQuote(Message);
         forwardButton.Click += (_, _) => (Window.GetWindow(this) as MainWindow)?.ShowForwardSheet(Message);
         copyButton.Click += (_, _) => CopyText();
+        MemberAccent.Watch(this, UpdateAccent);
         Loaded += (_, _) =>
         {
             if (entered || Workspace is null || DataContext is not MessageItem item) return;
@@ -101,8 +102,11 @@ public sealed class MessageCard : ContentControl
         }
         card.Render();
     }
+    // Whether this card was built with a 1-on-1 speaker header (clone-chat.md).
+    private bool speakers;
     private void WorkspaceUpdated(object? sender, PropertyChangedEventArgs args)
     {
+        if (args.PropertyName == nameof(BellTeam.App.Workspace.ShowSpeakers)) { if (speakers != Workspace.ShowSpeakers) Render(); return; }
         if (args.PropertyName != nameof(BellTeam.App.Workspace.Selected)) return;
         UpdateAccent();
         if (layout is not null) UpdateAvatar();
@@ -110,13 +114,13 @@ public sealed class MessageCard : ContentControl
     private void UpdateAccent()
     {
         if (bubble is null || Message is not { } message || Workspace is null) return;
-        var name = (Workspace.IsRoom ? Workspace.Bots.FirstOrDefault(bot => bot.Id == message.HeaderMember?.Id)?.Color : Workspace.Selected?.Bot?.Color) ?? "violet";
-        if (accentName == name) return;
-        accentName = name; var accent = BellColors.Accent(name);
+        var member = Workspace.IsRoom ? Workspace.Bots.FirstOrDefault(bot => bot.Id == message.HeaderMember?.Id) : Workspace.Selected?.Bot;
+        var accent = MemberAccent.Of(member?.Id, member?.Color);
+        if (accentShown == accent) return;
+        accentShown = accent; var ink = new SolidColorBrush(MemberAccent.Ink(accent));
         bubble.Background = new SolidColorBrush(message.IsOutgoing ? Colors.White : Color.FromArgb(46, accent.R, accent.G, accent.B));
         bubble.BorderBrush = new SolidColorBrush(message.IsOutgoing ? Color.FromRgb(229, 227, 240) : Color.FromArgb(90, accent.R, accent.G, accent.B));
-        var label = new SolidColorBrush(message.IsOutgoing ? Color.FromRgb(95, 100, 121) : accent);
-        heading!.Foreground = label; stackName!.Foreground = new SolidColorBrush(accent);
+        heading!.Foreground = message.IsOutgoing ? new SolidColorBrush(Color.FromRgb(95, 100, 121)) : ink; stackName!.Foreground = ink;
     }
     private static TextBlock Glyph(string text, double size, Brush brush) => new() { Text = text, FontFamily = Icons, FontSize = size, Foreground = brush, VerticalAlignment = VerticalAlignment.Center };
     private void Render()
@@ -127,7 +131,8 @@ public sealed class MessageCard : ContentControl
         var thinking = Timeline.IsThinkingBubble(original);
         var asBubble = thinking || original.MachineEvent is { View: "words", Bubble: true };
         var message = asBubble ? original with { Message = original.MachineEvent!.Text, MachineEvent = null } : original;
-        var shape = asBubble ? message.Id + (thinking ? "#thinking" : "#bubble") : message.Id; // the mark reaches the same row id later, so the card is built again
+        speakers = Workspace.ShowSpeakers;
+        var shape = (asBubble ? message.Id + (thinking ? "#thinking" : "#bubble") : message.Id) + (speakers ? "#speaker" : ""); // the mark reaches the same row id later, so the card is built again
         if (messageId != shape)
         {
             messageId = shape; secret = null; question = null; machine = null;
@@ -157,7 +162,7 @@ public sealed class MessageCard : ContentControl
         Content = button; peerLabel = label;
     }
     private TextBlock? peerLabel, peerSummary;
-    private string PeerRoute(TimelineMessage message) => Timeline.PeerRoute(message, message.Bot?.Name ?? Workspace.SelectedBotName ?? Author, message.PeerName ?? AppStrings.MemberEditors_Build_11);
+    private string PeerRoute(TimelineMessage message) => Timeline.PeerRoute(message, message.Bot?.Name ?? Workspace.SelectedBotName ?? Author, Workspace.PeerName(message) ?? AppStrings.MemberEditors_Build_11);
     // N102 `requestSummary`: absent on older rows and servers, then nothing is shown.
     private void ShowSummary(TimelineMessage message) { peerSummary!.Text = message.RequestSummary ?? ""; peerSummary.Visibility = string.IsNullOrWhiteSpace(message.RequestSummary) ? Visibility.Collapsed : Visibility.Visible; }
 
@@ -180,9 +185,9 @@ public sealed class MessageCard : ContentControl
     private void BuildRow(TimelineMessage message)
     {
         var outgoing = message.IsOutgoing;
-        stackName = new TextBlock { FontSize = 14, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 5), HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left };
+        stackName = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 14, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 5), HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left };
         stackImages = new RemoteImages(Workspace) { Margin = new Thickness(0, 0, 0, 8) };
-        heading = new TextBlock { FontSize = 14, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center };
+        heading = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 14, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center };
         images = new RemoteImages(Workspace);
         imageLabel = new TextBlock { FontSize = 15, VerticalAlignment = VerticalAlignment.Center };
         imagePlaceholder = new StackPanel { Orientation = Orientation.Horizontal, Children = { Glyph("", 15, Brushes.SlateGray), imageLabel } };
@@ -208,7 +213,7 @@ public sealed class MessageCard : ContentControl
         originMark = new TextBlock { FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = Frozen(Color.FromRgb(0x61, 0x47, 0xD4)) };
         contentBody = new MarkdownView { FontSize = 18, Margin = new Thickness(-5, 0, -5, 0), ContextMenu = menu };
         contentBorder = new Border { BorderBrush = Muted, BorderThickness = new Thickness(3, 0, 0, 0), Padding = new Thickness(10, 2, 0, 2), Child = contentBody };
-        if (Workspace.IsRoom && !outgoing)
+        if ((Workspace.IsRoom || speakers) && !outgoing)
         {
             // Owner 2026-12-07 (card A'): a 44 avatar at the left; beside it the name on top and the first paragraph on the avatar's bottom edge; the rest of the text runs the full card width under this row.
             avatar = new AvatarTile { Width = 44, Height = 44, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Top, Workspace = Workspace };
@@ -233,7 +238,7 @@ public sealed class MessageCard : ContentControl
         else { avatar = null; avatarChat = null; leadBody = null; headRow = new StackPanel { Orientation = Orientation.Horizontal, Children = { heading } }; }
         stack = new StackPanel { Children = { quoteButton, originMark, headRow, images, imagePlaceholder, body, contentBorder } };
         bubble = new Border { Child = stack, Padding = new Thickness(14, 12, 14, 12), CornerRadius = new CornerRadius(21), BorderThickness = new Thickness(1) };
-        accentName = null;
+        accentShown = null;
         // The time line sits at the sender's side of the bubble, the action icons at its bottom right.
         timeLine.HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left; timeLine.VerticalAlignment = VerticalAlignment.Center;
         if (timeLine.Parent is Panel previousParent) previousParent.Children.Remove(timeLine);
@@ -281,7 +286,7 @@ public sealed class MessageCard : ContentControl
     {
         if (avatar is null || avatarChat is null) return;
         var conversation = AvatarConversation();
-        var entry = conversation ?? (Message?.HeaderMember is { } sender
+        var entry = conversation ?? (speakers ? Workspace.Selected : Message?.HeaderMember is { } sender
             ? new ConversationEntry(new(sender.Id, false), sender.Title, "", DateTimeOffset.MinValue, null, null)
             : null);
         if (avatar.Entry?.Target != entry?.Target || avatar.Entry?.AvatarUrl != entry?.AvatarUrl ||
@@ -293,7 +298,11 @@ public sealed class MessageCard : ContentControl
     private void UpdateRow(TimelineMessage message)
     {
         var outgoing = message.IsOutgoing; var urls = message.DisplayedImageUrls; var isRoom = Workspace.IsRoom;
-        var senderName = message.Kind == "peer" ? message.PeerName : isRoom && message.HeaderMember is { } who ? outgoing ? ReplyTarget.RoomRowTo(who.Title) : who.Title : null;
+        var senderName = message.Kind == "peer" ? Workspace.PeerName(message) : isRoom && message.HeaderMember is { } who ? outgoing ? ReplyTarget.RoomRowTo(who.Title) : Workspace.CloneSender(message) ?? who.Title : Workspace.SpeakerName(message);
+        // An Owner row to a clone names the clone.
+        if (isRoom && outgoing && message.ToSeat is { IsClone: true } to && Workspace.Bots.FirstOrDefault(bot => bot.Id == message.HeaderMember?.Id) is { } target) senderName = ReplyTarget.RoomRowTo(CloneChat.Name(target.Name, to.Number));
+        // A room bubble from a member also names their 担当; a peer row's member is its sender, not the room row's owner.
+        if (isRoom && !outgoing && message.FromSeat?.IsClone != true && Workspace.Bots.FirstOrDefault(bot => bot.Id == (message.Kind == "peer" ? message.Sender?.Id : message.HeaderMember?.Id)) is { } member) senderName = member.RoomHeader;
         var hasStack = urls.Length > 1;
         var text = message.Message ?? "";
         var quote = message.ReplyTo;
@@ -318,13 +327,13 @@ public sealed class MessageCard : ContentControl
         if (leadBody is not null) leadBody.Visibility = lead.Length != 0 ? Visibility.Visible : Visibility.Collapsed;
         body!.Visibility = rest.Length != 0 ? Visibility.Visible : Visibility.Collapsed;
         contentBorder!.Visibility = content.Length != 0 ? Visibility.Visible : Visibility.Collapsed;
-        originMark!.Text = origin is null ? "" : string.Join(" · ", new[] { Timeline.OriginMark(origin), origin.IsForward ? origin.FromName : null, origin.IsForward && origin.At is { } at ? Timeline.ShortTime(at, DateTimeOffset.Now) : null }.Where(part => !string.IsNullOrEmpty(part)));
+        originMark!.Text = origin is null ? "" : string.Join(" · ", new[] { Timeline.OriginMark(origin), origin.IsForward ? Workspace.ForwardedFrom(origin) : null, origin.IsForward && origin.At is { } at ? Timeline.ShortTime(at, DateTimeOffset.Now) : null }.Where(part => !string.IsNullOrEmpty(part)));
         originMark.Visibility = originMark.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         quoteButton!.Visibility = quote is null ? Visibility.Collapsed : Visibility.Visible;
         if (quote is not null)
         {
             // An unavailable original draws only the fixed line and is not tappable (reply.md "Original not available").
-            quoteName!.Text = quote.Available ? quote.SenderName ?? "" : ""; quoteName.Visibility = quoteName.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+            quoteName!.Text = quote.Available ? Workspace.QuoteSender(quote) ?? "" : ""; quoteName.Visibility = quoteName.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
             quoteText!.Text = Timeline.QuoteBody(quote);
             quoteNote!.Text = Timeline.QuoteNote(quote) ?? ""; quoteNote.Visibility = quoteNote.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
             quoteButton.IsHitTestVisible = quoteButton.Focusable = quote.Available;

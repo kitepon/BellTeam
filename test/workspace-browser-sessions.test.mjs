@@ -8,13 +8,14 @@ const SRC = ['roomBrowserSessions', 'scopedBrowserSessions', 'refreshBrowserSess
 // Minimal DOM/state fakes: enough to run the session-list code of the real panel script.
 function harness({ sessions, roomId = '', botId = 'bot-r', browserSessionId = '', failDelete = false }) {
   const els = new Map()
-  const el = () => ({ style: {}, children: [], disabled: false, value: '', appendChild(c) { this.children.push(c) }, setAttribute() {}, set innerHTML(v) { this.children = [] }, get innerHTML() { return '' } })
+  const el = () => ({ style: {}, children: [], disabled: false, value: '', appendChild(c) { this.children.push(c) }, setAttribute() {}, blur() {}, set innerHTML(v) { this.children = [] }, get innerHTML() { return '' } })
   const $ = id => { if (!els.has(id)) els.set(id, el()); return els.get(id) }
   const calls = { api: [], connect: [], toast: [] }
   const state = { roomId, botId, bots: [], browserSessionId, lastSessions: [] }
   const env = {
     $, state, calls,
     t: (k, p) => k + (p ? JSON.stringify(p) : ''),
+    takeKeys: () => {},
     document: { createElement: () => el(), querySelectorAll: () => [] },
     toast: m => calls.toast.push(m),
     api: async (path, opts = {}) => {
@@ -79,7 +80,8 @@ test('close failure is a toast, the list is untouched', async () => {
 })
 
 test('tab chips send closeTab only when the session has 2+ tabs, and never shadow the translator', () => {
-  assert.match(JS, /if \(msg\.tabs\.length > 1\) strip\.appendChild\(closeChipButton\(t\('browser\.closeTab'\), \(\) => sendBrowserWs\(\{ type: 'closeTab', targetId: tab\.targetId \}\)\)\)/)
+  assert.match(JS, /for \(const tab of \(msg\.tabs\?\.length > 1 \? msg\.tabs : \[\]\)\)/) // one page shows no chip
+  assert.match(JS, /strip\.appendChild\(closeChipButton\(t\('browser\.closeTab'\), \(\) => sendBrowserWs\(\{ type: 'closeTab', targetId: tab\.targetId \}\)\)\)/)
   assert.doesNotMatch(JS, /for \(const t of /)
 })
 

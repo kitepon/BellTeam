@@ -6,14 +6,18 @@
 
 `wait_process`はreceiptを返したAiterm世代のもの。待つ間、その配送jobか席ターンのwatchがその世代をpinする（[aiterm-generation-pin.md](aiterm-generation-pin.md)）。
 
-**agent_wait（監査F9、aiterm-mcp 0.70.154）**: 配送jobの待ちは、そのjobがpinしたAitermのMCP接続で `agent_wait` を呼ぶ（`AitermTransport.waitStep`）。席ごとに待ち1本・timeout/runningは待ち直す・結果の項目と終わりの規則は、processの待ちと同じ（`aiterm.agent-wait-result.v1`）。使うのは、`wait_process` が `aiterm-wait` のflag（`--session --cursor --input --input-ref --operation --timeout`）だけで、sessionがreceiptと一致するlocalの席。`agent_wait` を持たないAiterm、remoteのssh文字列、job無しの待ち（席ターンのwatch・fork）、呼び出しの失敗は、今までのprocess（sudo→seat-exec→aiterm-wait-cli）に戻る。効果: 走っているターン1つにつき約60〜70MB（本番実測）。待ち中の取り消しは、呼び出しを待たずに終える。`agent_wait` の有無は、pinしたclientの `readToolSchemas`（nativeの許可リストに `agent_wait` を足した）で読み、10分間覚える。失敗した呼び出しも、10分はprocessに戻す。呼び出しの待ち時間は `wait_ms`+60秒（`AitermClient.call`）。
+**agent_wait（監査F9、aiterm-mcp 0.70.154）**: 配送jobの待ちは、そのjobがpinしたAitermのMCP接続で `agent_wait` を呼ぶ（`AitermTransport.waitStep`）。席ごとに待ち1本・timeout/runningは待ち直す・結果の項目と終わりの規則は、processの待ちと同じ（`aiterm.agent-wait-result.v1`）。使うのは、`wait_process` が `aiterm-wait` のflag（`--session --cursor --launch --input --input-ref --operation --timeout`。`--launch` は `expected_launch_id`。Aitermは起動世代のあるすべての受付に付ける）だけで、sessionが待つ席と一致するlocalの席（`seat_turns` の行に `session_id` は無いので、watchが席を渡す）。clientは、配送jobの待ちはjobがpin、席ターンのwatchはwatchがpin、forkはfork自身がpinしたもの。`agent_wait` を持たないAiterm、remoteのssh文字列、clientの無い待ち、呼び出しの失敗は、process（sudo→seat-exec→aiterm-wait-cli）に戻る。効果: 走っているターン1つにつき約60〜70MB（本番実測）。待ちの取り消し（watchの終了）はAbortSignalをMCPの要求まで渡し、Aiterm側の待ちも終える（`quiesce` が待たされない）。`agent_wait` の有無は、pinしたclientの `readToolSchemas` で読み、10分間覚える。呼び出しの失敗は10分processに戻すが、Aitermが返した断り（`aitermResponseReturned`。その席だけの事情）は次の待ちでまた試す。呼び出しの待ち時間は `wait_ms`+60秒（`AitermClient.call`）。
 
 ```mermaid
 flowchart TD
   Descriptor["nativeが返したwait_process"] --> Share["席ごとに待ちのprocessは同時に1つ<br/>後から来た配送の待ちと、席ターンのwatchの待ち（seat_turnsの行にsession_idは無く、watchが席を渡す）は、前の待ちが終わってから始める"]
-  Share --> Caller["runWaitProcess"]
+  Share --> Route{"clientがありagent_waitを持ち<br/>localのaiterm-waitか"}
+  Route -->|"yes"| AgentWait["agent_wait（pinしたMCP接続・AbortSignal）"]
+  Route -->|"no"| Caller["runWaitProcess"]
+  AgentWait -->|"呼び出し失敗"| Caller
+  AgentWait --> Outcome
   Caller --> Seat{"seatProject指定あり"}
-  Seat -->|"あり"| Runner["SeatProcessRunner<br/>このcallerだけacceptNonzero"]
+  Seat -->|"あり"| Runner["SeatProcessRunner<br/>このcallerはacceptNonzero"]
   Seat -->|"なし"| Spawn["従来のprocess実行"]
   Runner --> JSON["stdout JSONを解釈"]
   Spawn --> JSON
@@ -38,7 +42,7 @@ flowchart TD
 | 境界 | 入力・出力と失敗の責任 |
 | --- | --- |
 | `runWaitProcess(waitProcess, signal, {seatProject})` | native公開返却のexecutable/argsを実行し、stdoutのJSONをそのまま返す。終了値だけでJSONのoutcomeを捨てない。席での実行方式・環境・UID・取消はruntimeの機構へ委譲する |
-| `createSeatProcessRunner` | 既定のnonzero拒否を維持する。wait callerだけが既存のacceptNonzeroを使う。起動・入力・取消・合計出力上限の失敗はJSONへ置換しない |
+| `createSeatProcessRunner` | 既定のnonzero拒否を維持する。既存のacceptNonzeroはwait callerと、observer-check/observer-readの終了分類（[observation](../conversation/observation.md#closed-reason-and-target)）が使う。起動・入力・取消・合計出力上限の失敗はJSONへ置換しない |
 | `waitUntilDone` | `timeout/running`なら同じreceiptの待機を続ける。ただし機械席（stream readerあり）の席自身のstreamが「idle・pending無し」を120秒以上言い続けているなら続けず、`AITERM_TURN_UNSETTLED`（`waitOutcome: 'unsettled'`、`turnCompleted`なし）で追跡例外にする（下の「Stopが記録されなかったターン」）。`done`でだけ正常完了。`closed/error/rate_limited/not_taken`等は既存の終了異常へ写す |
 | 受付後の追跡失敗の占有 | `nativeUnconfirmed`のjobは活動に残り`whenIdle`を拒否する。出口は明示restartのclosure、または失敗後に始まった有効な観測が同sessionをidle/absentと読むかdone（[control-details](../../control-details.md#受付後の追跡失敗の自己退役2026-11-11)）。履歴のcompletion unknownは保持 |
 | `watchTurn` / `SeatActivity.whenIdle` | timeout/runningと追跡の実故障ではwatchを活動として保持する。実故障後は既SeatTurnsが現在turnのidle/消失を観測するまでconfigureへ進めない。別running turnには活動の隙間なく引き継ぎ、古いwatchのfinallyで新watchを除かない |
@@ -84,7 +88,7 @@ flowchart LR
   Hook -->|"診断保存失敗"| Preserve["元操作・元例外を維持 / 再送しない"]
 ```
 
-reportErrorは任意constructor引数。設定失敗は`SERVER_MODEL_CONFIGURATION_FAILED`/bots、待機追跡故障は`SERVER_TURN_TRACKING_FAILED`/queueとして{code,module,diagnostic_log}を提供する。JSONは`bellteam.execution-failure.v1`の対象/工程、許可した元code、存在するexitCode/signal、既知waitOutcome（`unsettled`を含む。未対応値は固定unknown）、delivery_waitでは自前のmessage先頭`AITERM_TURN_*`コード（`turnCode`）とwait envelope（`{ok:false,code}`）の閉じたcode token（`waitFailureCode`）、その`failure`の閉じた`{kind,code}`（`waitFailure`。`code`はAitermが`null`で返せばそのまま`null`。Aitermの`probe`/`signal`は載せない）、適用outcome/effectと下記の配送wait文脈だけ。生message/stack/stdio/env/本文は含めない。不正JSONでも取得済みのprocess終了値とsignalを例外に残す。正常timeout/runningとnativeが返す既知の終了error/rate_limitedは、追跡機構の故障として報告しない。診断callbackの例外は操作結果を変えない。
+reportErrorは任意constructor引数。設定失敗は`SERVER_MODEL_CONFIGURATION_FAILED`/bots、待機追跡故障は`SERVER_TURN_TRACKING_FAILED`/queueとして{code,module,diagnostic_log}を提供する。JSONは`bellteam.execution-failure.v1`の対象/工程、許可した元code、存在するexitCode/signal、既知waitOutcome（`unsettled`を含む。未対応値は固定unknown）、delivery_waitでは自前のmessage先頭`AITERM_TURN_*`コード（`turnCode`）とwait envelope（`{ok:false,code}`）の閉じたcode token（`waitFailureCode`）、その`failure`の`{kind,code}`（`waitFailure`。射影は`src/execution-error.mjs`の`returnedWaitFailure`だけが持ち、transportと報告が同じ規則を使う。`kind`は`process_probe`・`tmux`・`metadata`・`stale_generation`・`input_invalid`・`input_changed`・`other`で、それ以外は`waitFailure`を載せない。`code`は`kind`と別に判定し、`null`と、`^E[A-Z0-9_]{2,63}$`（`ENOENT`、`ERR_STRING_TOO_LONG`、`EXECUTION_BUSY`）・`UNKNOWN`・`timeout`・`output_limit`はそのまま、ほかは`UNKNOWN`にして`kind`を残す。Aitermの`probe`/`signal`は載せない）、適用outcome/effectと下記の配送wait文脈だけ。生message/stack/stdio/env/本文は含めない。不正JSONでも取得済みのprocess終了値とsignalを例外に残す。正常timeout/runningとnativeが返す既知の終了error/rate_limitedは、追跡機構の故障として報告しない。診断callbackの例外は操作結果を変えない。
 
 `AITERM_WAIT_INVALID` (a444, BugHub 7681ba25 2026-11-19 03:35:21Z: a remote seat's waiter at body start ended exit 1 with no JSON, and nothing said which layer failed) also carries `waitLayer`, a fixed word read from the waiter's stderr and exit code only: `seat_command` (BellTeam's seat wrapper printed `BELLTEAM_SEAT_COMMAND_FAILED`: the seat environment or identity step failed, or the waiter executable could not be started (ENOENT), before the waiter ran; a464: Aiterm relayed a remote host's own node path as `wait_process`, fixed in Aiterm 0.70.79), `ssh` (exit 255: the SSH hop of a terminal seat's waiter failed), `waiter` (any other exit with stdout that is not one JSON line), `empty` (no output at all). No stderr text is kept. Used by: the BugHub owner to classify the next sample.
 
@@ -257,3 +261,60 @@ flowchart TD
 | Typed end | a wait failure with outcome `closed` or none while `seatClosing` ends as `BOT_STOPPED` (status `stopped`, no resend, same as the confirmed-stop path) |
 | Report | `executionFailureReport` returns null for the same pair; any other outcome during the close (for example `error`) is still reported |
 | Self-exit | the restart relaunches the seat and later deliveries use the new session; the flag lives on the retired job only |
+
+## Body shutdown ends turn waits (bug-body-restart-45s-outage-20261228, e3; a3 audited)
+
+Cause (Enikk, e3; reproduced): `retire({shutdown:true})` leaves turn waits running. The parent then closes the Aiterm client, `waitStep` reads the broken `agent_wait` as an Aiterm fault and starts one `aiterm-wait` process per turn (up to 600 s). Those children, and process-path waits already running, keep the Body alive until SIGKILL.
+
+Rule: a shutting-down engine ends its own waits, starts no new one, and settles nothing. A wait ended this way stays pending forever, so no delivery status, notice or BugHub row follows from it, and a leaving engine never removes a resume record on a delivery's end: what is on disk is what a kill at that moment would leave, and the next Body's existing resume applies.
+
+```mermaid
+flowchart TD
+  V["parent: conversationAssembly.close()"] --> G["transport.close(): generation close"]
+  G --> O["disconnect({shutdown:true}) on engines still finishing their own turns"]
+  G --> D["dispose(current, shutdown): quiesce, then disconnect({shutdown:true})"]
+  O --> R["retire: transport.endTurnWaits() first"]
+  D --> R
+  R --> L["transport leaving signal aborted"]
+  L --> A["running waits: agent_wait aborted / seat wait process SIGTERM (existing runner abort)"]
+  L --> B["later waitStep: no agent_wait, no process"]
+  L --> F["interim followers: sleep woken, loop ends, no further read"]
+  R --> C["parent: transport.client.close(): no fallback, no reconnect"]
+  C --> X["event loop empties, Body exits"]
+```
+
+| Wait state | Event | Next | Effect |
+| --- | --- | --- | --- |
+| queued behind the seat's wait (`#takeSeatWait`) | engine leaving | parked | the head never releases, so it never starts |
+| delivery accepted after leaving (`pty_send` returns late) | the rest of the delivery is refused (`EXECUTION_GENERATION_RETIRED`) | rejected in memory | activity entry kept: `finishActivity` does nothing while leaving |
+| answer being read at leaving (wait already done) | read fails or is refused | rejected in memory | activity entry kept, same reason |
+| tool-list read before `agent_wait` | engine leaving | parked | no call, no process |
+| not started (turn accepted late, `timeout`/`running` re-wait) | `waitStep` while leaving | parked | nothing spawned, no Aiterm call |
+| `agent_wait` in flight | engine leaving | parked | call aborted; `agentWaitSeen` unchanged; no process fallback |
+| process wait in flight (group A: remote seat, no pinned client, 10 min fallback) | engine leaving | parked | child gets SIGTERM: `waitStep` always passes the leaving signal, combined with the caller's if any (a fork has none) |
+| any wait | its outcome or error arrives after leaving | parked | discarded |
+| any wait | its own caller's stop/abort while not leaving | unchanged | existing paths |
+| parked | process exit | gone | next Body: resume below |
+
+"Parked" is a promise that never settles; it holds no handle. It is not a guard on a running Body: the only trigger is shutdown of this engine, and process exit is its end. Protection: a wait ended by shutdown must not be recorded as a failed or stopped delivery, nor drop the resume record.
+
+Records at shutdown (nothing below is written by ending a wait):
+
+| Record | Writer | State left | Next Body |
+| --- | --- | --- | --- |
+| `execution-activity.json` (restart activity) | execution | entry kept: a parked wait settles nothing, and `finishActivity` does nothing once leaving. `workState.invalidate` (confirmed stop, session change) still removes it | `takeRestartActivity` → `resumePreviouslyActive` (restart-resume.md) |
+| delivery status (conversation row, direct receipt) | its holder, on `onStatus` | as last saved (accepted / running); no `failed`, no `delivery_tracking`, no sender notice | the holder's existing restart handling, same as after a kill; unchanged here |
+| update-hold interrupted markers | parent `UpdateHold` | as saved by quiesce / `onShutdownSignal` | unchanged |
+| seat-turn watch, fork, clone turn | memory | dropped | existing rediscovery, as after a kill |
+
+Ports: no new public port. `endTurnWaits()` is internal to the module; `disconnect({shutdown:true})` (host-factory.md) gains the meaning above. Callers of `waitStep` do not change. A hot module exchange does not call it: the old engine still finishes its own turns.
+
+| Engine phase | `disconnect({shutdown:true})` | `disconnect()` |
+| --- | --- | --- |
+| created, failed, quiesced | waits ended → retired | retired (quiesced: only when idle or handed over) |
+| running, quiescing | waits ended → retired; a drain loop ends at once and never writes `quiesced` | `EXECUTION_BUSY` |
+| retired | `{closed:true}` | `{closed:true}` |
+
+Generation close reaches every engine not yet disconnected, including an old one still finishing its own turns; one failing engine does not skip the others. A failed shutdown quiesce still disconnects. A retired engine drops its seat-turn and idle poll reports, as A4 does for `reportError`, so `observer.stop()` / `idle.stop()` in `retire` do not reject.
+
+Code: `aiterm-transport.mjs` (`endTurnWaits`, `waitStep`, `followInterim`, `finishActivity`), `execution-dispatcher.mjs` (`retire`, the drain loop), `execution-generation.mjs` (`close`, `dispose`). Tests: `test/execution-shutdown-waits.test.mjs`.

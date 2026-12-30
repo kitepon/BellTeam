@@ -70,6 +70,23 @@ class PlanBoundary(unittest.TestCase):
             self.assertEqual(set(lines[0]['targetImages']), {stale, old})
             self.assertNotIn('removed', lines[0])
 
+    def test_parent_image_docker_keeps_untagged_counts_as_removed(self):
+        image = dict(Id='sha256:' + 'a' * 64, RepoTags=['bellteam-server:old'])
+        kept = dict(image, RepoTags=[])
+        done = cleanup.subprocess.CompletedProcess([], 0, '', '')
+        with patch.object(cleanup, 'inspected', side_effect=[image, kept]), \
+             patch.object(cleanup, 'references', return_value=set()) as references, \
+             patch.object(cleanup.subprocess, 'run', return_value=done), \
+             contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(cleanup.remove_image(image)['commands'], 1)
+            self.assertEqual(references.call_count, 1)
+        with patch.object(cleanup, 'inspected', return_value=kept), \
+             patch.object(cleanup, 'references', return_value=set()), \
+             patch.object(cleanup.subprocess, 'run') as run:
+            with self.assertRaisesRegex(RuntimeError, 'tags changed'):
+                cleanup.remove_image(image)
+            run.assert_not_called()
+
 
 if __name__ == '__main__':
     unittest.main()

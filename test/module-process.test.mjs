@@ -33,7 +33,7 @@ async function fixture(t, options = {}) {
     child.emit('exit', 0, null); child.emit('close', 0, null)
   }
   const process = createModuleProcess({ component, root, investigationsFile: component === 'diagnostics' ? '/fixture/notes.json' : null,
-    exchangeMutex: options.exchangeMutex, admission: options.admission, requestWaitMs: options.requestWaitMs,
+    exchangeMutex: options.exchangeMutex, admission: options.admission, requestWaitMs: options.requestWaitMs, readOnly: options.readOnly, abandonOnClose: options.abandonOnClose, beforeExchange: options.beforeExchange,
     probeCandidate: channel => behavior.probe ? behavior.probe(channel) : Promise.resolve(),
     exportHandoff: () => behavior.export?.() ?? Promise.resolve(undefined),
     prepareRelease: async (versionId, expected) => {
@@ -59,7 +59,7 @@ async function fixture(t, options = {}) {
       if (child.versionId && behavior.failChannel) throw new Error('fixture channel construction failed')
       return {
       ready: Promise.resolve({ versionId: child.versionId, protocolVersion: 1 }),
-      request: (method, params, requestOptions) => { requests.push({ method, params, requestOptions, generation }); return behavior.request() },
+      request: (method, params, requestOptions) => { requests.push({ method, params, requestOptions, generation }); return behavior.request(method, child) },
       callback: () => Promise.resolve('callback'),
       control: (method, params) => {
         const result = (async () => {
@@ -524,4 +524,56 @@ test('conversation recheck failure after the writer seal restores the old versio
   assert.equal(f.children.length, 2)
   assert.equal(f.children[1].versionId, null)
   assert.equal(f.process.snapshot().available, true)
+})
+
+test('reads stay on the old child while writes drain, and a read cut off by the retirement is answered by the new child', async t => {
+  const write = deferred(), slow = deferred()
+  const fx = await fixture(t, { component: 'lattice', readOnly: method => method !== 'write', requestWaitMs: 60000,
+    request: (method, child) => method === 'write' ? write.promise : !child.versionId && method === 'slow' ? slow.promise : Promise.resolve(method + ':' + (child.versionId ? 'new' : 'old')) })
+  fx.behavior.reaping = () => slow.reject(new Error('child gone'))
+  await fx.process.start()
+  const writing = fx.process.request('write', {}), reading = fx.process.request('slow', {})
+  const replacing = fx.process.replace(sha)
+  await eventually(() => !fx.process.snapshot().available, 'admission closed')
+  assert.equal(await fx.process.request('poll', {}), 'poll:old')
+  assert.ok(!fx.controls.some(c => c.method === 'quiesce'), 'the write is still draining')
+  write.resolve('written')
+  assert.equal(await writing, 'written')
+  await replacing
+  assert.equal(await reading, 'slow:new')
+  assert.ok(!fx.controls.some(c => c.method === 'quiesce' || c.method === 'exit'), 'the old child is retired without waiting for its read')
+})
+
+test('close waits for writes, not for reads or an abandonable call, and ends the child that still runs them', async t => {
+  const write = deferred(), never = deferred()
+  const fx = await fixture(t, { component: 'lattice', readOnly: method => method === 'read', abandonOnClose: method => method === 'nudge',
+    request: method => method === 'write' ? write.promise : never.promise })
+  await fx.process.start()
+  for (const method of ['read', 'nudge']) fx.process.request(method, {}).catch(() => {})
+  const writing = fx.process.request('write', {})
+  let closed = false
+  const closing = fx.process.close().then(() => { closed = true })
+  for (let i = 0; i < 20; i++) await turn()
+  assert.equal(closed, false, 'the write is still draining')
+  write.resolve('written')
+  assert.equal(await writing, 'written')
+  await closing
+  assert.ok(!fx.controls.some(c => c.method === 'quiesce' || c.method === 'exit'))
+  assert.equal(fx.children[0].exitCode, 0)
+})
+
+test('close without reads or abandonable calls still quiesces and exits the child', async t => {
+  const fx = await fixture(t, { component: 'lattice', readOnly: method => method === 'read' })
+  await fx.process.start()
+  await fx.process.close()
+  assert.deepEqual(fx.controls.map(c => c.method).filter(method => method === 'quiesce' || method === 'exit'), ['quiesce', 'exit'])
+})
+
+test('close runs beforeExchange while the child still accepts its requests', async t => {
+  let fx
+  const seen = []
+  fx = await fixture(t, { component: 'auth-mediation', beforeExchange: async () => { seen.push(await fx.process.request('provider-close', {})) } })
+  await fx.process.start()
+  await fx.process.close()
+  assert.deepEqual(seen, ['result'])
 })

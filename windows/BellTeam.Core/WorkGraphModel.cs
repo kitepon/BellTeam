@@ -8,12 +8,13 @@ namespace BellTeam.Core;
 // 相関図 (work graph) data contract (docs/architecture/modules/work-graph/README.md) and motion (behavior-spec.md).
 // Port of Mac Core/WorkGraphModel.swift. Unknown keys are ignored. Only `seat` is read leniently (a wrong type means no seat); any other key of the wrong type throws JsonException.
 
-public sealed record WorkGraphNode(string BotId, string Name, string Color, string? AvatarVersion, string State, string? ActiveSince)
+public sealed record WorkGraphNode(string BotId, string Name, string Color, string? AvatarVersion, string State, string? ActiveSince, int ActiveCloneCount = 0)
 {
     public bool Working => State == "working";
 
     public static WorkGraphNode From(JsonElement json) => new(WorkGraphJson.Required(json, "botId"), WorkGraphJson.Required(json, "name"), WorkGraphJson.Required(json, "color"),
-        WorkGraphJson.Optional(json, "avatarVersion"), WorkGraphJson.Required(json, "state"), WorkGraphJson.Optional(json, "activeSince"));
+        WorkGraphJson.Optional(json, "avatarVersion"), WorkGraphJson.Required(json, "state"), WorkGraphJson.Optional(json, "activeSince"),
+        json.TryGetProperty("activeCloneCount", out _) ? WorkGraphJson.RequiredInt(json, "activeCloneCount") : 0);
 }
 
 /// <summary><c>seat: {kind: "fork", forkId}</c>: a read-only inquiry answered by the receiver's fork. Null on an edge means the main seat.</summary>
@@ -132,6 +133,8 @@ public struct WorkGraphPress
 }
 
 public enum WorkGraphConnection { Connecting, Live, Reconnecting, Unreadable, Unsupported, Failed }
+/// <summary>behavior-spec.md "Clock and frame rate": frames at up to 30 a second, at 15, or none.</summary>
+public enum WorkGraphClock { Still, Working, Moving }
 
 /// <summary>Measures a chip: the whole chip box (padding and icon included) for a text wrapped at most <paramref name="maxWidth"/> wide, never truncated.</summary>
 public delegate GraphSize ChipMeasurer(string text, double maxWidth);
@@ -222,7 +225,14 @@ public sealed class WorkGraphModel(Func<string, double> measureName)
     public IReadOnlyDictionary<string, double> PeekScroll { get; private set; } = new Dictionary<string, double>();
     private IReadOnlyList<EdgePath> paths = [];
 
-    public WorkGraphConnection Connection { get; private set; } = WorkGraphConnection.Connecting;
+    public WorkGraphConnection Connection
+    {
+        get => connection;
+        private set { if (connection == value) return; connection = value; Changed?.Invoke(); }
+    }
+    private WorkGraphConnection connection = WorkGraphConnection.Connecting;
+    /// <summary>Raised when a change was applied or the connection changed, so a view that stopped its clock draws again.</summary>
+    public event Action? Changed;
     /// <summary>The message while <see cref="Connection"/> is Failed.</summary>
     public string? FailedMessage { get; private set; }
     public bool Degraded { get; private set; }
@@ -404,6 +414,7 @@ public sealed class WorkGraphModel(Func<string, double> measureName)
             IsEmpty = empty;
             if (empty) EmptySince = now;
         }
+        Changed?.Invoke();
     }
 
     private void Enter(WorkGraphNode node, double now)
@@ -460,10 +471,11 @@ public sealed class WorkGraphModel(Func<string, double> measureName)
         lastStep = now;
         foreach (var (id, body) in Bodies.ToList()) if (body.LeavingAt is { } leavingAt && now - leavingAt > LeaveSeconds) { Bodies.Remove(id); Order.Remove(id); }
         foreach (var (id, line) in Lines.ToList()) if (line.EndedAt is { } endedAt && now - endedAt > EdgeEndSeconds) Lines.Remove(id);
-        if (!(dt > 0)) return;
+        if (!(dt > 0) || Heat == 0) return; // settled: nothing moves until a change batch or a resize
+        var frames = dt * FramesPerSecond;
         // behavior-spec.md "Layout: force-directed, normalized to the drawable rect" (same constants as layout-sim.mjs).
         var ids = Order.Where(id => Bodies[id].LeavingAt is null).ToList();
-        if (ids.Count == 0) return;
+        if (ids.Count == 0) { Cool(frames); return; }
         var d = Drawable; var w = d.Width; var h = d.Height;
         double n = ids.Count;
         var s = Side(ids.Count);
@@ -503,9 +515,9 @@ public sealed class WorkGraphModel(Func<string, double> measureName)
         // Each axis: weaker gravity under 88 % filled, stronger over it.
         static double Gravity(double fill) => GravityBase * Math.Min(GravityMax, Math.Max(GravityMin, Math.Pow(fill / GravityTargetFill, GravityExponent)));
         var us = ids.Select(id => u[id]).ToList();
-        var gu = Gravity(us.Max(p => p.X) - us.Min(p => p.X) + s / w);
-        var gv = Gravity(us.Max(p => p.Y) - us.Min(p => p.Y) + (s + nameHeight) / h);
-        var frames = dt * FramesPerSecond;
+        // A lone member has no span to fill, so span-following gravity would leave it where it entered: pull it to the middle.
+        var gu = ids.Count == 1 ? GravityBase : Gravity(us.Max(p => p.X) - us.Min(p => p.X) + s / w);
+        var gv = ids.Count == 1 ? GravityBase : Gravity(us.Max(p => p.Y) - us.Min(p => p.Y) + (s + nameHeight) / h);
         foreach (var id in ids)
         {
             var body = Bodies[id]; var p = u[id]; var f = force[id];
@@ -541,7 +553,27 @@ public sealed class WorkGraphModel(Func<string, double> measureName)
             uncrossFrames -= UncrossEveryFrames;
             Uncross(now);
         }
-        Heat = Math.Max(HeatFloor, Heat * Math.Pow(HeatDecay, frames));
+        Cool(frames);
+    }
+
+    private void Cool(double frames)
+    {
+        Heat *= Math.Pow(HeatDecay, frames);
+        if (Heat >= HeatMin) return;
+        Heat = 0;
+        foreach (var body in Bodies.Values) body.Velocity = default;
+    }
+
+    /// <summary>behavior-spec.md "Clock and frame rate", after the step and the chip layout of the frame at <paramref name="now"/>.</summary>
+    public WorkGraphClock ClockState(double now)
+    {
+        var glide = ReduceMotion ? ReduceMotionSeconds : GlideSeconds;
+        if (Heat > 0
+            || Bodies.Values.Any(body => body.LeavingAt is not null || now - body.EnteredAt < EnterTime || (body.GlideFrom is not null && now - body.GlideAt < glide))
+            || Lines.Values.Any(line => line.EndedAt is not null || now - line.StartedAt < EdgeGrowSeconds
+                || (line.Chip is { } chip && (now - chip.AppearAt < ChipFadeInSeconds || now - chip.NullAt < EdgeEndSeconds))))
+            return WorkGraphClock.Moving;
+        return Connection == WorkGraphConnection.Live && !ReduceMotion && Bodies.Values.Any(body => body.Node.Working) ? WorkGraphClock.Working : WorkGraphClock.Still;
     }
 
     /// <summary>Request order: server start, then edge id (behavior-spec.md "Edges"; oldest placed first).</summary>

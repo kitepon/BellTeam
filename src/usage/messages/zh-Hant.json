@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "請檢查設定變更的格式。",
   "backgroundAgent.harnessInvalid": "請選擇可用的harness。",
   "backgroundAgent.modelInvalid": "請選擇此harness可用的模型。",
+  "backgroundAgent.modelUnavailable": "您帳戶的方案不包含此模型。已保留先前的選擇。",
+  "backgroundAgent.modelRefused": "您帳戶的方案不包含已儲存的模型，因此不會產生摘要。請選擇其他模型。",
   "backgroundAgent.effortInvalid": "請選擇此模型可用的effort。",
   "backgroundAgent.revisionConflict": "設定已被變更。請重新讀取並確認。",
   "backgroundAgent.modelsUnavailable": "無法確認模型清單。尚未儲存。",
@@ -122,5 +124,12 @@
   "onboarding.guide.speechStyle": "用使用者的語言親切地交流，並解說專業術語。不一次堆疊問題，每次只問必要的事。",
   "onboarding.guide.role": "與使用者交流，建立並驗證第一支 AI 團隊，並視需要設定附加功能。",
   "models.checking": "正在檢查…",
-  "models.listFailed": "無法取得 {name} 的模型清單。"
+  "models.listFailed": "無法取得 {name} 的模型清單。",
+  "question.answered": "這是對你的選項提問「{question}」的回答。\n\n{answer}",
+  "secret.completion.own": "關於你要求的機密資訊輸入「{label}」（{id}）：{result}",
+  "secret.completion.room": "關於在聊天室 {roomId} 要求的機密資訊輸入「{label}」（{id}）：{result}",
+  "secret.completion.savedFile": "已登記。儲存位置：{path}\n請讓需要它的程式讀取此檔案，並傳給標準輸入或認證 API。{care}",
+  "secret.completion.direct": "已登記。請透過已核准的機密解析窗口直接交給需要它的程式。{care}",
+  "secret.completion.care": "如果主程式與席位的使用者不同，請透過已核准的管理路徑直接交給程式。不要顯示該值，也不要寫入對話、工具輸出、日誌或 Git。",
+  "secret.completion.cancelled": "輸入已取消。"
 }

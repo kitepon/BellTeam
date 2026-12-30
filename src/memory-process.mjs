@@ -14,6 +14,14 @@ import { createModuleChildRestart } from './module-child-restart.mjs'
 // Ready probe read: the real search validator rejects an empty query, so a fixed word is required.
 export const MEMORY_READY_PROBE = Object.freeze({ args: [Object.freeze({ scope: 'shared', query: 'ready', limit: 1 })], profiles: [] })
 const versionValid = value => typeof value === 'string' && /^[a-f0-9]{64}$/u.test(value)
+const CANCELLABLE = new Set(['recallMemory', 'searchKnowledge'])
+// Ends a wait on cancel; the work behind it either never started or takes the signal itself.
+const abortable = (signal, task) => signal ? new Promise((resolve, reject) => {
+  const abort = () => reject(signal.reason)
+  signal.addEventListener('abort', abort, { once: true })
+  if (signal.aborted) abort()
+  task.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort))
+}) : task
 const failure = (code, outcome = 'not_accepted') => Object.assign(new Error(code), { code, status: 503, outcome })
 const within = async (task, code) => {
   let timer
@@ -50,10 +58,10 @@ export function createMemoryProcess({ root, run = createSeatProcessRunner(root, 
     assertMemoryStateCompatibility(value.stateCompatibility)
     return value
   }
-  const execute = (target, epoch, method, params) => {
+  const execute = (target, epoch, method, params, signal) => {
     const task = (async () => {
     const { stdout } = await run(process.execPath, [join(target.appRoot, 'src/run-memory-runtime.mjs')], {
-      input: JSON.stringify({ root, generation: epoch, method, params }),
+      input: JSON.stringify({ root, generation: epoch, method, params }), signal,
     })
     let value
     try { value = JSON.parse(stdout) } catch { throw failure('MEMORY_RESULT_UNCONFIRMED', 'unknown') }
@@ -107,11 +115,19 @@ export function createMemoryProcess({ root, run = createSeatProcessRunner(root, 
     if (closed || phase !== 'unavailable') throw error
     return recovery.wait().then(() => { if (closed) throw error; return snapshot() })
   })
-  const request = async (method, params) => {
-    await start()
-    if (!closed && MEMORY_METHODS.includes(method) && (!available || changing)) return recovery.hold(() => request(method, params), () => failure('MEMORY_NOT_ACCEPTED'))
+  // Only the two read tools may be cancelled; the signal never reaches the serialized request.
+  const request = (method, params) => {
+    if (!CANCELLABLE.has(method) || !params?.args?.[0]) return admit(method, params)
+    const [{ signal, ...args }, ...others] = params.args
+    // Anything else under that name (a stray tool argument) is dropped, never used as a signal.
+    return admit(method, { ...params, args: [args, ...others] }, signal instanceof AbortSignal ? signal : undefined)
+  }
+  const admit = async (method, params, signal) => {
+    signal?.throwIfAborted()
+    await abortable(signal, start())
+    if (!closed && MEMORY_METHODS.includes(method) && (!available || changing)) return abortable(signal, recovery.hold(() => admit(method, params, signal), () => failure('MEMORY_NOT_ACCEPTED')))
     if (!available || changing || closed || !MEMORY_METHODS.includes(method)) throw failure('MEMORY_NOT_ACCEPTED')
-    return execute(descriptor, generation, method, params)
+    return execute(descriptor, generation, method, params, signal)
   }
   const replace = async (requested, { expectedRelease } = {}) => {
     await start()

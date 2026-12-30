@@ -381,6 +381,8 @@
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>विवरण बंद करें</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>डिज़ाइन नोट्स</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>पूर्णता शर्तें</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>विवरण और नोट स्टोरेज में ले जाए गए</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>विवरण और नोट हटा दिए गए</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>अनुमोदन</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>अनुमोदन खोलें</value></data>
@@ -483,8 +485,8 @@
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>सर्वर सेटअप गाइड</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>संबंध-चित्र सदस्य की बातचीत नहीं मिली।सदस्य और रूम की सूची अपडेट करें।</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>{0} की मौजूदा कार्रवाई रोकें</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>के संदेश के अंश का जवाब</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>को जवाब</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}के संदेश के अंश का जवाब</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}को जवाब</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>{0} से बात करें</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>संदेश लिखें…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>नवीनतम</value></data>
@@ -598,9 +600,9 @@
   <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>प्रमाणीकरण कोड भेजें</value></data>
   <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>कार्रवाई का लक्ष्य नहीं मिला। स्थिति अपडेट करें।</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>BellTeam शुरू करें</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>पहले इस्तेमाल होने वाला AI चुनकर आधिकारिक साइट पर प्रमाणित करें। फिर मार्गदर्शक से बात करते हुए सेटअप कर सकते हैं।</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>पहले एक AI चुनें और उसकी आधिकारिक साइट पर लॉग इन करें। अन्य AI बाद में सेटिंग्स से कभी भी जोड़ सकते हैं।</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>आधिकारिक प्रमाणीकरण</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>प्रमाणीकरण जाँचकर शुरू करें</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>मार्गदर्शक से बातचीत शुरू करें</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>प्रमाणीकरण स्थिति अपडेट करें</value></data>
   <data name="OnboardingView_Render_6" xml:space="preserve"><value>AI बदलें</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>प्रमाणीकरण स्क्रीन अपडेट हुई। कार्रवाई से पहले स्थिति जाँचें।</value></data>
@@ -910,21 +912,21 @@
   <data name="StartupViews_Open_1" xml:space="preserve"><value>अंतर्निहित सामग्री {0} नहीं मिली।</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>फिर जाँचें</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>product.json में {0} नहीं है।</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>सेटअप AI को सौंपें</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>AI से सेट अप कराएँ (सुझाया गया)</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>GitHub को ब्राउज़र में खोलें</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>PC के निर्देश और वितरण फ़ाइलें खोलें</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>अपने PC या सर्वर पर BellTeam चलाएँ और इस ऐप से कनेक्ट करके इस्तेमाल करें।</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>पहली बार</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker की तैयारी से ऐप कनेक्शन तक</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>AI से या PC पर 3 चरणों में तैयार करें</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>जिनका सर्वर तैयार है</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>उसी मशीन पर http://localhost:18891 और दूसरी मशीन पर LAN में BellTeam का URL डालें। बाहरी कनेक्शन के लिए HTTPS इस्तेमाल करें।</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>शुरू करते समय दिखा URL डालें (इसी PC पर http://localhost:18891, फ़ोन या दूसरे PC पर http://192.168.x.x:18891 आदि)। बाहरी कनेक्शन के लिए HTTPS इस्तेमाल करें।</value></data>
   <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>जारी रखें</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>कनेक्ट नहीं हो सका</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>फिर कोशिश करें</value></data>
   <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>BellTeam खुल रहा है</value></data>
   <data name="StartupViews_address_1" xml:space="preserve"><value>BellTeam कनेक्शन URL</value></data>
   <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>इन निर्देशों का URL कॉपी करें</value></data>
-  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>GitHub URL और अनुरोध कॉपी करें</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>URL और अनुरोध कॉपी करें</value></data>
   <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>“{0}” से {1} हटाएँ?</value></data>
   <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>हटाने पर, कुंजी दोबारा सेट होने तक इस डिवाइस से कनेक्ट नहीं कर पाएँगे। लंबित इनपुट फ़ील्ड भी रद्द हो जाएगा।</value></data>
   <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>हटाने पर, कुंजी दोबारा सेट होने तक sudo वाले काम रुकेंगे। लंबित इनपुट फ़ील्ड भी रद्द हो जाएगा।</value></data>
@@ -1120,8 +1122,8 @@
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>इस सर्वर की बातचीत और सेटिंग नहीं मिटेंगी। फिर उपयोग करने के लिए लॉगिन करना होगा।</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>क्या「{0}」हटाएँ？</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam आपके अपने परिवेश (Docker) में चलता है और आपके अपने AI (जैसे Claude Code या Codex) के खातों से जुड़ता है।</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>बिना सदस्यता जारी रखें (मुफ़्त: शुरुआती सेटअप के दौरान मार्गदर्शक से चैट, देखना, निर्यात)</value></data>
-  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>LAN पर BellTeam का URL दर्ज करें। बाहरी कनेक्शन के लिए HTTPS उपयोग होता है।</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>पहले मुफ़्त में सर्वर कनेक्शन और शुरुआती सेट अप करें</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>PC पर शुरू करते समय दिखा URL डालें (जैसे http://192.168.x.x:18891)। बाहरी कनेक्शन के लिए HTTPS इस्तेमाल करें।</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>काम नहीं हुआ। कनेक्शन जाँचें, थोड़ा रुकें और फिर प्रयास करें।</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>ब्लॉक सूची</value></data>
   <data name="Stops_Back" xml:space="preserve"><value>सभी प्लान चार्ट</value></data>
@@ -1191,4 +1193,91 @@
   <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>अन्य 1 डिवाइस से साइन आउट किया।</value></data>
   <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>इस डिवाइस की भूमिका: पैरेंट</value></data>
   <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>इस डिवाइस की भूमिका: चाइल्ड</value></data>
+  <data name="GuidedAuth_OpenTitle" xml:space="preserve"><value>1. आधिकारिक साइट खोलकर लॉग इन करें</value></data>
+  <data name="GuidedAuth_CopyAfterSignIn" xml:space="preserve"><value>लॉग इन के बाद प्रमाणीकरण कोड दिखे, तो उसे कॉपी करें।</value></data>
+  <data name="GuidedAuth_CopyUrl" xml:space="preserve"><value>URL कॉपी करें</value></data>
+  <data name="GuidedAuth_PasteTitle" xml:space="preserve"><value>2. दिखाया गया प्रमाणीकरण कोड पेस्ट करें</value></data>
+  <data name="GuidedAuth_CodePrompt" xml:space="preserve"><value>प्रमाणीकरण कोड पेस्ट करें</value></data>
+  <data name="GuidedAuth_Paste" xml:space="preserve"><value>पेस्ट करें</value></data>
+  <data name="GuidedAuth_Submit" xml:space="preserve"><value>प्रमाणीकरण कोड भेजें</value></data>
+  <data name="GuidedAuth_Verifying" xml:space="preserve"><value>प्रमाणीकरण हो रहा है…</value></data>
+  <data name="GuidedAuth_CopyCodeTitle" xml:space="preserve"><value>1. सत्यापन कोड कॉपी करें</value></data>
+  <data name="GuidedAuth_CopyCode" xml:space="preserve"><value>कोड कॉपी करें</value></data>
+  <data name="GuidedAuth_EnterCodeTitle" xml:space="preserve"><value>2. आधिकारिक साइट खोलकर कोड डालें</value></data>
+  <data name="GuidedAuth_WaitingCode" xml:space="preserve"><value>लॉग इन पूरा होने की प्रतीक्षा हो रही है…</value></data>
+  <data name="GuidedAuth_WaitingBrowser" xml:space="preserve"><value>ब्राउज़र में लॉग इन पूरा होने की प्रतीक्षा है… (पूरा होते ही अपने आप बदल जाएगा)</value></data>
+  <data name="GuidedAuth_TerminalDisclosure" xml:space="preserve"><value>टर्मिनल स्क्रीन और कुंजी संचालन दिखाएँ (समस्या होने पर)</value></data>
+  <data name="GuidedAuth_StartingCli" xml:space="preserve"><value>CLI शुरू हो रहा है…</value></data>
+  <data name="OnboardingView_LeadPaste" xml:space="preserve"><value>आधिकारिक साइट पर लॉग इन करके दिखाया गया प्रमाणीकरण कोड पेस्ट करें।</value></data>
+  <data name="OnboardingView_LeadDevice" xml:space="preserve"><value>नीचे का सत्यापन कोड कॉपी करें, फिर आधिकारिक साइट खोलकर कोड डालें और लॉग इन करें।</value></data>
+  <data name="OnboardingView_LeadOpen" xml:space="preserve"><value>आधिकारिक साइट खोलकर लॉग इन पूरा करें। पूरा होते ही अपने आप बदल जाएगा।</value></data>
+  <data name="OnboardingView_LeadSelect" xml:space="preserve"><value>आधिकारिक लॉग इन का तरीका चुनें।</value></data>
+  <data name="OnboardingView_SignInTo" xml:space="preserve"><value>{0} का आधिकारिक लॉग इन</value></data>
+  <data name="OnboardingView_SwitchAi" xml:space="preserve"><value>दूसरा AI चुनें</value></data>
+  <data name="OnboardingView_DoneTitle" xml:space="preserve"><value>लॉग इन पूरा हुआ</value></data>
+  <data name="OnboardingView_DoneBody" xml:space="preserve"><value>मार्गदर्शक से बातचीत शुरू करके अपनी पहली AI टीम बनाएँ।</value></data>
+  <data name="OnboardingView_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max या Anthropic API)</value></data>
+  <data name="OnboardingView_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro या OpenAI API)</value></data>
+  <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI खाता या API)</value></data>
+  <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor खाता)</value></data>
+  <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (AI के लिए अलग Google खाता सुझाया जाता है)</value></data>
+  <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Antigravity के लिए Google खाता जाँचें</value></data>
+  <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>अपने रोज़मर्रा के Google खाते से अलग, केवल Antigravity के लिए Google खाते से लॉग इन करना सुझाया जाता है। क्या आगे बढ़ें?</value></data>
+  <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>आधिकारिक टूल तैयार हो रहा है… (पहली बार लगभग 20–30 सेकंड लगेंगे)</value></data>
+  <data name="OnboardingView_PreparingSignIn" xml:space="preserve"><value>आधिकारिक लॉग इन स्क्रीन तैयार हो रही है…</value></data>
+  <data name="OnboardingView_Installing" xml:space="preserve"><value>आधिकारिक टूल इंस्टॉल हो रहा है… पूरा होते ही लॉग इन स्क्रीन अपने आप खुल जाएगी।</value></data>
+  <data name="StartupViews_GuidePrerequisite" xml:space="preserve"><value>BellTeam सर्वर Mac, Windows PC या Linux पर चलता है (केवल फ़ोन पर नहीं)। अगर चल रहा है, तो पिछली स्क्रीन पर URL डालें।</value></data>
+  <data name="StartupViews_GuidePathAbout" xml:space="preserve"><value>इसे PC चला सकने वाले AI (Claude Code, Codex, Cursor आदि) को देकर शुरू कराएँ, फिर दिखा URL पिछली स्क्रीन पर डालें।</value></data>
+  <data name="AccountGate_FreeCaption" xml:space="preserve"><value>सर्वर इंस्टॉलेशन गाइड, मार्गदर्शक के साथ शुरुआती सेट अप, देखना और निर्यात मुफ़्त हैं</value></data>
+  <data name="Retention_Title" xml:space="preserve"><value>पुराना डेटा</value></data>
+  <data name="Retention_Detail" xml:space="preserve"><value>रखने की अवधि और गंतव्य</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>लोड हो रहा है…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>लोड नहीं हो सका।{0}</value></data>
+  <data name="Retention_DeleteChoice" xml:space="preserve"><value>मिटाएँ</value></data>
+  <data name="Retention_NasChoice" xml:space="preserve"><value>NAS में ले जाएँ</value></data>
+  <data name="Retention_DriveChoice" xml:space="preserve"><value>Google Drive में ले जाएँ</value></data>
+  <data name="Retention_DeleteText" xml:space="preserve"><value>तय अवधि से पुराना डेटा मिटा दिया जाएगा। इसे वापस नहीं लाया जा सकता।</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>तय अवधि से पुराना डेटा गंतव्य पर कॉपी किया जाएगा और जाँच के बाद इस सर्वर से मिटाया जाएगा। डाउनलोड की गई लाइब्रेरी और जनरेट किए गए आउटपुट बिना कॉपी किए मिटा दिए जाएँगे। गंतव्य खोल सकने वाले लोग इसकी सामग्री पढ़ सकते हैं। गंतव्य की कॉपी ही एकमात्र बैकअप हो सकती है। प्रमाणीकरण के ऑडिट रिकॉर्ड (कॉल करने वाले, आइटम के नाम, फ़ोल्डर, API पाथ; कोई गुप्त मान नहीं) भी वहाँ कॉपी किए जाते हैं।</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>पुरानी बातचीत का इतिहास अब स्क्रीन पर नहीं दिखेगा।</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>इस्तेमाल न हो रहे कार्य फ़ोल्डर गंतव्य पर ले जाए जाएँगे। ज़रूरत पड़ने पर Bot उन्हें वापस लाएगा।</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>कुछ भी नहीं मिटाया गया। कारण: {0}. प्रमाणीकरण के ऑडिट रिकॉर्ड फिर भी 90 दिन बाद समाप्त हो जाते हैं।</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>जब तक आप कोई तरीका चुनकर सेव नहीं करते, कुछ भी नहीं मिटाया जाएगा।</value></data>
+  <data name="Retention_Periods" xml:space="preserve"><value>रखने की अवधि</value></data>
+  <data name="Retention_KindChat" xml:space="preserve"><value>बातचीत का इतिहास</value></data>
+  <data name="Retention_KindWorkdirs" xml:space="preserve"><value>कार्य फ़ोल्डर</value></data>
+  <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI निष्पादन लॉग</value></data>
+  <data name="Retention_KindProjects" xml:space="preserve"><value>लाइब्रेरी और आउटपुट</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>पूर्ण योजनाएँ</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>अवधि से पुरानी पूर्ण योजनाओं के विवरण और नोट हटा दिए जाते हैं; शीर्षक और तारीखें बनी रहती हैं। चार्ट के Git इतिहास में मौजूद प्रति बनी रहती है।</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>{0} दिन</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>कभी नहीं</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>सर्वर</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>साझा फ़ोल्डर</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>फ़ोल्डर</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>उपयोगकर्ता नाम</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>पासवर्ड</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>कनेक्ट करके सेट करें</value></data>
+  <data name="Retention_Connecting" xml:space="preserve"><value>कनेक्शन जाँचा जा रहा है…</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>गंतव्य इस्तेमाल के लिए तैयार है</value></data>
+  <data name="Retention_Invalid" xml:space="preserve"><value>दर्ज जानकारी जाँचें</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Google से साइन इन करें</value></data>
+  <data name="Retention_SignInStep" xml:space="preserve"><value>अगला पेज खोलें और कोड दर्ज करें।</value></data>
+  <data name="Retention_OpenPage" xml:space="preserve"><value>पेज खोलें</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>सहेजें</value></data>
+  <data name="Retention_Saved" xml:space="preserve"><value>सहेज लिया गया</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>पिछला निष्पादन</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>मिटाए {0}・ले जाए गए {1}・विफल {2}</value></data>
+  <data name="Retention_not_configured" xml:space="preserve"><value>गंतव्य सेट नहीं है</value></data>
+  <data name="Retention_unreachable" xml:space="preserve"><value>गंतव्य से कनेक्ट नहीं हो सका</value></data>
+  <data name="Retention_auth_failed" xml:space="preserve"><value>गंतव्य में साइन इन नहीं हो सका</value></data>
+  <data name="Retention_share_not_found" xml:space="preserve"><value>साझा फ़ोल्डर नहीं मिला</value></data>
+  <data name="Retention_marker_missing" xml:space="preserve"><value>गंतव्य सेटअप के समय वाले से अलग है</value></data>
+  <data name="Retention_sign_in_pending" xml:space="preserve"><value>साइन इन पूरा होने की प्रतीक्षा है</value></data>
+  <data name="Retention_sign_in_denied" xml:space="preserve"><value>साइन इन अस्वीकार कर दिया गया</value></data>
+  <data name="Retention_sign_in_expired" xml:space="preserve"><value>साइन इन की समय-सीमा समाप्त हो गई</value></data>
+  <data name="Retention_destination_full" xml:space="preserve"><value>गंतव्य में जगह नहीं है</value></data>
+  <data name="Retention_write_refused" xml:space="preserve"><value>गंतव्य पर लिखा नहीं जा सका</value></data>
+  <data name="Retention_copy_mismatch" xml:space="preserve"><value>कॉपी का सत्यापन मेल नहीं खाया</value></data>
+  <data name="Retention_policy_unreadable" xml:space="preserve"><value>रखने की अवधि की सेटिंग पढ़ी नहीं जा सकी</value></data>
+  <data name="Retention_failed" xml:space="preserve"><value>गंतव्य पर त्रुटि हुई</value></data>
 </root>

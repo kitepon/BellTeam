@@ -28,7 +28,9 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     private readonly Button sheetSave = new() { Classes = { "plain" }, Background = BellTheme.ProminentFill, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 12, 0), Padding = new Thickness(16, 6), IsVisible = false };
     private ISheetSave? sheetSaving;
     // The "windows" of the linked Linux screens (approvals, chart, graph) are pages of this stack: Window.Show pushes one, Window.Close pops it.
-    private readonly Grid pageLayer = new() { Background = BellTheme.Canvas, IsVisible = false, RowDefinitions = new RowDefinitions("52,*") };
+    private readonly Grid pageLayer = new() { Background = BellTheme.Canvas, IsVisible = false, RowDefinitions = new RowDefinitions("Auto,*") };
+    private Grid pageHeader = null!;
+    private void ShowPageHeader() => pageHeader.IsVisible = pages.Count == 0 || pages[^1].Content is not WorkspacePanelPage { HeaderHidden: true };
     private readonly TextBlock pageTitle = new() { FontSize = 17, FontWeight = FontWeight.SemiBold, Foreground = BellTheme.Ink, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
     private readonly ContentControl pageBody = new();
     private readonly List<Window> pages = [];
@@ -48,12 +50,13 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     // The Mac window-wide band: one strip under whichever page is showing (list, conversation, settings).
     private readonly Border statusStrip = new() { Background = BellTheme.BandFill, Padding = new Thickness(12, 6), IsVisible = false };
     private readonly Grid listPage = new() { RowDefinitions = new RowDefinitions("Auto,*"), Background = BellTheme.SidebarFill };
-    private readonly Grid conversationPage = new() { RowDefinitions = new RowDefinitions("52,*,Auto"), Background = BellTheme.ConversationBackground, IsVisible = false };
+    private readonly Grid conversationPage = new() { RowDefinitions = new RowDefinitions("Auto,*,Auto"), Background = BellTheme.ConversationBackground, IsVisible = false };
     private readonly Grid settingsPage = new() { RowDefinitions = new RowDefinitions("52,*"), Background = BellTheme.ConversationBackground, IsVisible = false };
     private PhoneSettingsPage? settingsBody;
     private CancellationTokenSource? settingsLife;
     private readonly ScrollViewer messageScroll = new() { VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
     private readonly NewestColumn messageColumn = new();
+    private readonly MessageWindow shown; // the rows the list draws
     private bool unreadNew; // a row arrived while the reader was away from the newest
     // The same button as the Linux window (a471-latest-button-android): 最新へ when away from the newest, 新着メッセージ when a row arrived below; a tap returns to the newest and follows again.
     private readonly SeatApprovalBar seatApprovalBar = new();
@@ -82,7 +85,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     public void Retire()
     {
         retired = true; generation++; retry?.Cancel(); EndSettings();
-        (startupHost.Child as IDisposable)?.Dispose(); AccountStore.Foreground -= RefreshEntitlement; approvals.Dispose(); _ = approvalBox?.DisposeAsync(); model.Dispose();
+        (startupHost.Child as IDisposable)?.Dispose(); shown.Detach(); AccountStore.Foreground -= RefreshEntitlement; approvals.Dispose(); _ = approvalBox?.DisposeAsync(); model.Dispose();
     }
     private CancellationTokenSource? retry;
     private bool syncingComposer, listQueued;
@@ -106,8 +109,11 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         MarkdownView.LinkFailed = message => model.ReportActionError(message);
         MarkdownView.OpenPath = path => _ = WorkspacePanel.OpenAsync(model, path);
         WorkspacePanel.AutoOpenBrowser(model);
-        WorkspacePanel.Show = address => { var key = WorkspacePanel.ShownFor; var panel = new Window { Title = LinuxStrings.Workspace_Title, Content = new WorkspacePanelPage(address) }; panel.Closed += (_, _) => WorkspacePanel.Closed(key, !switchingConversation); panel.Show(); };
+        WorkspacePanel.HostsClose = true;
+        WorkspacePanel.Show = address => { var key = WorkspacePanel.ShownFor; var page = new WorkspacePanelPage(address); var panel = new Window { Title = LinuxStrings.Workspace_Title, Content = page }; panel.Closed += (_, _) => WorkspacePanel.Closed(key, !switchingConversation); page.CloseRequested += panel.Close; page.HeaderChanged += ShowPageHeader; panel.Show(); };
         // Links in messages and guides open in the system browser (there is no shell to execute an address on Android).
+        // "Remove animations" (and animator duration scale off) turns the animators off.
+        SystemMotion.Reduced = () => !global::Android.Animation.ValueAnimator.AreAnimatorsEnabled();
         ExternalLink.Opener = uri => MainActivity.Current.StartActivity(new global::Android.Content.Intent(global::Android.Content.Intent.ActionView, global::Android.Net.Uri.Parse(uri.AbsoluteUri)));
         back = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.ChevronRight, 22, BellTheme.Ink), Background = Brushes.Transparent, RenderTransform = new ScaleTransform(-1, 1), Width = 52, Height = 52 };
         Avalonia.Automation.AutomationProperties.SetName(back, AndroidStrings.PhoneShell_A11y_Back);
@@ -148,14 +154,18 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         var scroll = new ScrollViewer { Content = list }; Grid.SetRow(scroll, 1); listPage.Children.Add(scroll);
         search.TextChanged += (_, _) => model.Search = search.Text ?? "";
 
-        var messages = new ItemsControl { ItemsSource = model.Messages, ItemTemplate = new FuncDataTemplate<MessageItem>((item, _) => new MessageCard(item, model, Select)) };
-        messageScroll.ScrollChanged += (_, args) => { ShowLatestButton(); NoteScrollUp(args); FillScreen(); };
+        shown = new MessageWindow(model.Messages); messageColumn.Rows = shown;
+        // A trim on the way back waits for the layout pass that reported it.
+        messageColumn.FollowingChanged += () => { if (!messageColumn.Following) shown.SetFollowing(false); else Dispatcher.UIThread.Post(() => shown.SetFollowing(messageColumn.Following)); };
+        shown.CollectionChanged += (_, _) => messageColumn.LayoutChanging();
+        var messages = new ItemsControl { ItemsSource = shown, ItemTemplate = new FuncDataTemplate<MessageItem>((item, _) => new MessageCard(item, model, Select)) };
+        messageScroll.ScrollChanged += (_, args) => { ShowLatestButton(); NoteScrollUp(args); messageColumn.FillBelow(messageScroll); FillScreen(); };
         messageScroll.PropertyChanged += (_, args) => { if (args.Property == ScrollViewer.ViewportProperty) { messageColumn.MinHeight = messageScroll.Viewport.Height; FillScreen(); } };
         messageStack = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(8, 12), Children = { messages } };
         messageStack.PropertyChanged += (_, args) => { if (args.Property == BoundsProperty) FillScreen(); };
         messageColumn.Children.Add(messageStack); messageScroll.Content = messageColumn;
         Grid.SetRow(messageScroll, 1); Grid.SetRow(latest, 1);
-        latest.Click += (_, _) => { unreadNew = false; messageColumn.FollowNewest(); latest.IsVisible = false; };
+        latest.Click += (_, _) => { unreadNew = false; shown.ShowNewest(); messageColumn.FollowNewest(); latest.IsVisible = false; };
         composer.TextChanged += (_, _) => { if (syncingComposer) return; syncingComposer = true; try { model.DraftText = composer.Text ?? ""; } finally { syncingComposer = false; } };
         send.Click += async (_, _) => { await model.SendAsync(); if (model.DraftText.Length == 0 && model.SendError is null && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not TextBox) DismissKeyboard(); };   // the send is asynchronous: a field the user moved on to keeps its focus
         // The single-line search field's Done key ends the entry; the multiline composer keeps Enter as a new line.
@@ -173,12 +183,12 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         Avalonia.Automation.AutomationProperties.SetName(cancelQuote, AndroidStrings.PhoneShell_A11y_CancelQuote);
         cancelQuote.Click += (_, _) => model.CancelQuote(); Grid.SetColumn(cancelQuote, 1);
         quoteBar.Child = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { quoteName, quoteText } }, cancelQuote } };
-        var band = new Border { Background = BellTheme.BandFill, Child = new StackPanel { Margin = new Thickness(12, 8), Children = { sendError, stopNotice, attachmentScroll, replyTarget, quoteBar, workingLine, pill, goalPill, seatControlBar } } };
+        var band = new Border { Background = BellTheme.BandFill, Child = new StackPanel { Margin = new Thickness(12, 8), Children = { sendError, stopNotice, attachmentScroll, replyTarget, new SeatTargetLine(model), quoteBar, workingLine, pill, goalPill, seatControlBar } } };
         Grid.SetRow(band, 2);
         // seat-approval-clients: the Bot's tool approvals over the top of its messages (the same SeatApprovalBar as Linux).
         seatApprovalBar.Attach(model); seatLaunchBar.Attach(model, () => OwnerWindow.Of(this));
         var topNotices = new StackPanel { Children = { seatLaunchBar, seatApprovalBar }, VerticalAlignment = VerticalAlignment.Top }; Grid.SetRow(topNotices, 1);
-        conversationPage.Children.Add(header); conversationPage.Children.Add(messageScroll); conversationPage.Children.Add(latest); conversationPage.Children.Add(band); conversationPage.Children.Add(topNotices);
+        header.Height = 52; conversationPage.Children.Add(new StackPanel { Background = BellTheme.BandFill, Children = { header, new SeatTabBar(model) } }); conversationPage.Children.Add(messageScroll); conversationPage.Children.Add(latest); conversationPage.Children.Add(band); conversationPage.Children.Add(topNotices);
 
         settingsBack = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.ChevronRight, 22, BellTheme.Ink), Background = Brushes.Transparent, RenderTransform = new ScaleTransform(-1, 1), Width = 52, Height = 52 };
         Avalonia.Automation.AutomationProperties.SetName(settingsBack, AndroidStrings.PhoneShell_A11y_Back);
@@ -200,7 +210,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         var pageBack = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.ChevronRight, 22, BellTheme.Ink), Background = Brushes.Transparent, RenderTransform = new ScaleTransform(-1, 1), Width = 52, Height = 52 };
         Avalonia.Automation.AutomationProperties.SetName(pageBack, AndroidStrings.PhoneShell_A11y_Back);
         pageBack.Click += (_, _) => GoBackPage();
-        var pageHeader = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Background = BellTheme.BandFill, Children = { pageBack, pageTitle } }; Grid.SetColumn(pageTitle, 1);
+        pageHeader = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Background = BellTheme.BandFill, Children = { pageBack, pageTitle } }; Grid.SetColumn(pageTitle, 1);
         pageLayer.Children.Add(pageHeader); Grid.SetRow(pageBody, 1); pageLayer.Children.Add(pageBody);
         root.Child = new Grid { Children = { column, pageLayer, startupHost, sheetLayer, galleryLayer, deletedLayer } };
         Content = root;
@@ -212,9 +222,14 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         // a471-open-newest-linux: the newest row is the anchor (NewestColumn, shared with the Linux window): opening or sending asks to be at the newest; a row that arrives there is at the newest in the same layout pass, one that arrives while the reader reads older rows leaves the view where it is.
         model.ScrollToBottom += force =>
         {
-            if (force) messageColumn.FollowNewest();
+            if (force) { shown.ShowNewest(); messageColumn.FollowNewest(); }
             else if (!messageColumn.Following) { unreadNew = true; ShowLatestButton(); }
         };
+        model.ScrollToMessage += (id, quote) => Dispatcher.UIThread.Post(() =>
+        {
+            if (model.Messages.FirstOrDefault(item => item.Message.Id == id) is not { } item) return;
+            messageColumn.Reveal(messageScroll, item, quote); ShowLatestButton();
+        }, DispatcherPriority.Background);
         model.ThisPc = new NoThisPc();
         // A field that gets focus scrolls into view once the keyboard has taken its space.
         AddHandler(GotFocusEvent, (_, e) => { if (e.Source is TextBox box) { Dispatcher.UIThread.Post(() => Reveal(box), DispatcherPriority.Background); DispatcherTimer.RunOnce(() => Reveal(box), TimeSpan.FromMilliseconds(350)); } });
@@ -231,11 +246,11 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     private void Attached()
     {
         if (TopLevel.GetTopLevel(this) is not { } top) return;
-        // The soft keyboard covers the bottom of the page: lift the page by the height it occupies so the focused field stays visible.
+        // Android 15+ (edge-to-edge) leaves the window full height under the keyboard, so the page is lifted here; older versions already shrink it (AdjustResize), and lifting again doubles the gap.
         if (top.InputPane is { } pane) pane.StateChanged += (_, e) =>
         {
             if (retired) return;
-            root.Margin = new Thickness(0, 0, 0, e.NewState == Avalonia.Controls.Platform.InputPaneState.Open ? e.EndRect.Height : 0);
+            root.Margin = new Thickness(0, 0, 0, e.NewState == Avalonia.Controls.Platform.InputPaneState.Open && OperatingSystem.IsAndroidVersionAtLeast(35) ? e.EndRect.Height : 0);
             DispatcherTimer.RunOnce(() => Reveal(top.FocusManager?.GetFocusedElement() as Control), TimeSpan.FromMilliseconds(150));
         };
         top.BackRequested += (_, e) =>
@@ -342,25 +357,26 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     {
         UpdateViewing();
         if (pages.Count == 0) { pageBody.Content = null; pageLayer.IsVisible = false; return; }
-        var top = pages[^1]; pageTitle.Text = top.Title ?? ""; pageBody.Content = top; pageLayer.IsVisible = true; Place();
+        var top = pages[^1]; pageTitle.Text = top.Title ?? ""; pageBody.Content = top; ShowPageHeader(); pageLayer.IsVisible = true; Place();
     }
-    private void GoBackPage() { if (pages.Count == 0) return; var top = pages[^1]; if (top is IPageBack back && back.GoBack()) return; top.Close(); }
+    private void GoBackPage() { if (pages.Count == 0) return; var top = pages[^1]; if (top is IPageBack back && back.GoBack() || top.Content is IPageBack inside && inside.GoBack()) return; top.Close(); }
     private void CloseAllPages() { foreach (var window in pages.ToArray()) window.Close(); }
     // Opening another conversation closes the panel page without the user closing it: its open state stays, and returning to that conversation reopens it.
     private bool switchingConversation;
-    private async Task OpenConversationAsync(ConversationEntry entry)
+    // opened: runs once that conversation is selected and shown, before its history loads.
+    private async Task OpenConversationAsync(ConversationEntry entry, Action? opened = null)
     {
         // The open conversation: the pages close as the person's own close (the panel stays closed); its messages and scroll position stay.
-        if (model.Selected?.Target == entry.Target) { if (ClearPages()) ShowConversation(); return; }
+        if (model.Selected?.Target == entry.Target) { if (ClearPages()) { ShowConversation(); opened?.Invoke(); } return; }
         switchingConversation = true; var cleared = false; try { cleared = ClearPages(); } finally { switchingConversation = false; }
         if (!cleared) return;
-        ShowConversation(); await model.SelectAsync(entry); _ = WorkspacePanel.RestoreAsync(model);
+        ShowConversation(); var loading = model.SelectAsync(entry); opened?.Invoke(); await loading; _ = WorkspacePanel.RestoreAsync(model);
     }
 
     private void ShowApprovals(string? decisionId = null)
     {
         if (!model.Connected) return;
-        var window = ApprovalsWindow.Open(approvals, model, (project, card) => ShowLattice()?.OpenCard(project, card), botId => _ = OpenChatAsync(botId, AndroidStrings.PhoneShell_ShowApprovals_1));
+        var window = ApprovalsWindow.Open(approvals, model, (project, card) => ShowLattice()?.OpenCard(project, card), (botId, decision) => _ = OpenChatAsync(botId, AndroidStrings.PhoneShell_ShowApprovals_1, decision));
         window.Compact = true; window.Show(); if (decisionId is not null) window.Select(decisionId);
     }
     private LatticeWindow? ShowLattice()
@@ -438,11 +454,17 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         WorkGraphWindow.Open(model, botId => OpenChatAsync(botId, AndroidStrings.PhoneShell_ShowWorkGraph_1)).Show();
     }
     // A member's chat opens over the pages, as from a notification.
-    private async Task OpenChatAsync(string botId, string missing)
+    // A decision's chat button also writes the decision into that member's composer; nothing is sent.
+    private async Task OpenChatAsync(string botId, string missing, ViewDecision? quote = null)
     {
         var entry = model.Conversations.FirstOrDefault(item => item.Target == new ChatTarget(botId, false));
         if (entry is null) { model.ReportActionError(missing); return; }
-        await OpenConversationAsync(entry);
+        await OpenConversationAsync(entry, quote is null ? null : () =>
+        {
+            model.QuoteDecision(entry.Target, quote.Title ?? "", quote.Context);
+            // Posted: the composer takes the draft on a posted model change, and the cursor goes after it.
+            Dispatcher.UIThread.Post(() => { composer.Focus(); composer.CaretIndex = composer.Text?.Length ?? 0; });
+        });
     }
     private void UpdateApprovalsEntry()
     {
@@ -456,7 +478,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         var quote = model.Quote;
         quoteBar.IsVisible = quote is not null;
         if (quote is null) return;
-        quoteName.Text = (quote.SenderName ?? "") + (quote.Part ? AndroidStrings.PhoneShell_UpdateQuoteBar_1 : AndroidStrings.PhoneShell_UpdateQuoteBar_2); quoteText.Text = Timeline.QuoteBody(quote).ReplaceLineEndings(" ");
+        quoteName.Text = (model.QuoteSender(quote) ?? "") + (quote.Part ? AndroidStrings.PhoneShell_UpdateQuoteBar_1 : AndroidStrings.PhoneShell_UpdateQuoteBar_2); quoteText.Text = Timeline.QuoteBody(quote).ReplaceLineEndings(" ");
         composer.Focus();
     }
 
@@ -595,19 +617,20 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     private double scrollSpeed; private long lastScrollUp; private bool loadingOlder, prefetching;
     private void NoteScrollUp(ScrollChangedEventArgs args)
     {
-        if (args.OffsetDelta.Y >= 0 || args.ExtentDelta.Y != 0) return;   // a move that comes with an extent change is the anchor or a new row, not the Owner's
+        if (args.OffsetDelta.Y >= 0 || args.ExtentDelta.Y != 0 || Math.Abs(messageScroll.Offset.Y - messageColumn.JumpedTo) < 0.5) return;   // a move that comes with an extent change is the anchor or a new row, not the Owner's
         var now = Environment.TickCount64; var seconds = Math.Max(0.016, (now - lastScrollUp) / 1000.0);
         scrollSpeed = (ScrollSpeed - args.OffsetDelta.Y / seconds) / 2; lastScrollUp = now;
     }
     private double ScrollSpeed => Environment.TickCount64 - lastScrollUp < 500 ? scrollSpeed : 0;
     private void ShowLatestButton()
     {
-        var atBottom = messageScroll.Extent.Height - messageScroll.Viewport.Height - messageScroll.Offset.Y < 80;
+        var atBottom = !shown.HasNewer && messageScroll.Extent.Height - messageScroll.Viewport.Height - messageScroll.Offset.Y < 80;
         if (atBottom) unreadNew = false;
         Avalonia.Automation.AutomationProperties.SetName(latest, unreadNew ? AndroidStrings.PhoneShell_ShowLatestButton_1 : AndroidStrings.PhoneShell_latest_1);
         latest.IsVisible = !(atBottom && !unreadNew) && model.HasSelection && model.Messages.Count != 0;
     }
-    private bool CanReadOlder() => model.HasSelection && model.HasMore && !model.Loading;
+    // A hidden conversation has no height to fill: it draws and reads nothing until it is shown again.
+    private bool CanReadOlder() => model.HasSelection && conversationPage.IsVisible && pages.Count == 0 && (shown.HasHidden || model.HasMore && !model.Loading);
     private void FillScreen() => _ = PrefetchOlderAsync();
     private async Task PrefetchOlderAsync()
     {
@@ -617,10 +640,10 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         {
             while (CanReadOlder() && NeedsOlder())
             {
-                var before = model.Messages.Count;
+                var (before, oldest) = (model.Messages.Count + shown.Count, shown.FirstOrDefault()?.Message.Id);
                 await LoadOlderPreservingPositionAsync();
                 await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);   // the new rows are laid out and input is handled before the next page
-                if (model.Messages.Count == before) break;
+                if (model.Messages.Count + shown.Count == before && shown.FirstOrDefault()?.Message.Id == oldest) break;   // no row was drawn or read
             }
         }
         finally { prefetching = false; }
@@ -634,7 +657,8 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         if (loadingOlder) return;
         loadingOlder = true; var count = model.Messages.Count;
         // a471-scroll-jump: the rows are added above the view and the scroll view's anchor (each MessageCard registers) keeps the row being looked at where it is, whatever the Owner scrolled while the page was on its way.
-        try { await model.LoadOlderAsync(); messageScroll.UpdateLayout(); }
+        // Rows already read but not yet drawn come first (MessageWindow); the server is asked only when none is hidden.
+        try { if (shown.HasHidden) shown.Grow(); else await model.LoadOlderAsync(); messageScroll.UpdateLayout(); }
         finally { loadingOlder = false; }
         if (model.Messages.Count != count) FillScreen();
     }

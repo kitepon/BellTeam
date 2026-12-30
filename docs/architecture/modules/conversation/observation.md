@@ -39,11 +39,47 @@ flowchart TD
 
 公開checkはthroughline.observer_check_request.v1/result.v1、request順の結果全体を検証してから処理する。N0は起動0。unchangedは旧確認値と一致する時だけreadを省略する。check失効/errorでread cursorを消さず、resync_requiredはread成功後にcheck確認値だけnullへ戻す。errorのnullを新確認値として採用しない。check/read間の追加完了に対し、readが先まで進んでも採用するのはcheck時のtokenだけ。先行成功chunkは後続失敗で撤回しない。
 
-全対象のid一意/UTF8 bytes・絶対project/after bytesを検証し、件数と符号化後bytesの両方で分割する。単一項目超過は明示失敗、切捨て/空chunkなし。失敗時の例外本文/任意path/stdioを画面へ流さず固定分類だけをlogへ出す。SelfTurnsの失敗報告はreport(message,{reason})で、reasonは例外のcode（無ければmessage先頭の符号、それも無ければ固定名）だけ。同じ対象（Bot/check/poll/state）の同じreasonは再試行のたびに報告せず、理由が変わった時と、成功で記録を消した後の失敗だけ報告する。子assemblyはこれをdiagnostic {code:CONVERSATION_OBSERVATION_FAILED,reason}へ渡す。
+全対象のid一意/UTF8 bytes・絶対project/after bytesを検証し、件数と符号化後bytesの両方で分割する。単一項目超過は明示失敗、切捨て/空chunkなし。失敗時の例外本文/任意path/stdioを画面へ流さず固定分類だけをlogへ出す。SelfTurnsの失敗報告はreport(message,{reason})で、reasonは例外のcode（無ければmessage先頭の符号、それも無ければ固定名）だけ。同じ対象（Bot/check/poll/state）の同じreasonは再試行のたびに報告せず、理由が変わった時と、成功で記録を消した後の失敗だけ報告する。子assemblyはこれをdiagnostic {code:CONVERSATION_OBSERVATION_FAILED,reason,target?}へ渡す（[closed reason and target](#closed-reason-and-target)）。
 
-checkは共通rootの既runnerをbase環境で使い、readは各projectの既接続を使う。stdinはJSON+EOF、AbortSignalはoptions、合計16MiB既上限/nonzero拒否/stdio close後回収はruntime契約を保持。停止後に次の起動をしない。runtimeの旧signature窓口除去は担当差分と同時結合した。製品契約/内部図はThroughline担当の正本へ辿り、正式package/公開/本番の成立は固定開発候補の受領とは分ける。
+checkとreadは共通rootのrunnerをbase環境で使い、serverが持つThroughlineの実体を絶対pathで起こす（対象projectは引数で渡す）。stdinはJSON+EOF、AbortSignalはoptions、合計16MiB既上限/nonzeroは符号に分類してthrow/stdio close後回収はruntime契約を保持。停止後に次の起動をしない。runtimeの旧signature窓口除去は担当差分と同時結合した。製品契約/内部図はThroughline担当の正本へ辿り、正式package/公開/本番の成立は固定開発候補の受領とは分ける。
 
 この二つは観測元も責任も違う。新しい共通poll managerを作る理由にはならない。Throughline内部やAiterm内部のターン判定は、公開返却との境界で留める。
+
+## Observation failures (BugHub 9d0288c9 r5)
+
+Cause: one unreadable historical rollout makes `observer-check` answer `status: error` (`E_OBSERVER_CHECK_SOURCE`) for that project on every cycle. SelfTurns treats it as changed with no token, so it reads the Bot every 5 s forever. Command failures also lose their code (`SEAT_PROCESS_FAILED` only) and their target. The source defect is Throughline's (tl1); the contracts below are BellTeam's side.
+
+### No read pacing on check error
+
+While check answers `error`, SelfTurns keeps reading that Bot every cycle. Slowing the reads would show a finished self-started turn late, and a late read can repeat words already on screen, because the parent keeps shown words for the latest watched turn only. The loop's cause is removed at its source: Throughline 0.27.3 (tl1) for the truncated rollouts; an error from a corrupt newline-terminated line is Throughline's own bug to fix (Eternity a1, H1).
+
+### Environment of Throughline reads
+
+`observer-check` and `observer-read` run through the shared server-owned Throughline runner ([contract](../runtime/container-update-bundled.md#throughline-run-by-the-server-bughub-abf1b020a986-r6)): the server's own binary, seat user, installation root, `environment: 'base'`. A Bot's `environment/env.sh` and `PATH` take no part. The same applies to `src/throughline-context.mjs` (execution), `src/remote-seats.mjs` and `src/gemini-web/memory.mjs`.
+
+### Closed reason and target
+
+`observer-check` (`src/observer-check.mjs`) and `observer-read` (`src/self-turns.mjs`) call the seat runner with `{ acceptNonzero: true }` and classify a non-zero exit with one shared function exported by `observer-check.mjs`. First match wins:
+
+| Input | `reason` |
+| --- | --- |
+| exit signal | `SEAT_PROCESS_SIGNAL_<SIGNAL>` (e.g. `SEAT_PROCESS_SIGNAL_SIGKILL`) |
+| stderr has the wrapper line `BELLTEAM_SEAT_COMMAND_FAILED` | `BELLTEAM_SEAT_COMMAND_FAILED` |
+| a stderr JSON line whose `code` matches `^E_OBSERVER_[A-Z_]{1,60}$` (Throughline writes its closed error there and exits 1) | that code |
+| anything else | `SEAT_PROCESS_FAILED` |
+
+A non-zero exit or a signal always throws, and stdout is not parsed in that case. The standalone path (`runObserverCommand`, `execFile`) ignores `acceptNonzero` and rejects with a numeric exit code and stderr; the same classifier is applied to that rejection. No other stderr text, path or message leaves the function. The code crosses the existing `runtime.observer.check/read` effect as the error `code`.
+
+The child diagnostic is `{code: 'CONVERSATION_OBSERVATION_FAILED', reason, target?}`. `target` is the existing `SelfTurns.fail` key: `check`, `poll`, `state`, `child-result`, or a Bot ID `^bot-[a-z0-9_-]{1,64}$`; a key of any other shape is left out. Report frequency is unchanged (once per target until its reason changes or it succeeds).
+
+| Step | Contract | Owner / task |
+| --- | --- | --- |
+| `self-turns.mjs` `fail()` | `report(message, {reason, target})` | N102, n1 |
+| `conversation/dispatcher.mjs` report | diagnostic carries `target` when present | N102, n1 |
+| `conversation-ipc.mjs` `validDiagnostic` | accepts exact `code`, `code,reason`, or `code,reason,target` with the closed shape above; a retained child without `target` stays valid | Molly, m1 |
+| diagnostics record | no change: `conversationDiagnosticPort` already stores `JSON.stringify(report)` in `diagnostic_log`; fingerprint stays `code:module` | none (s1 has nothing to implement) |
+
+Order: an older parent rejects the extra key and closes the channel. Roll out m1 (parent) before the conversation child that sends `target`; roll back the conversation child first, then the Body.
 
 ## 報告が不足した時だけ、通常通知へ戻す
 
@@ -64,8 +100,51 @@ flowchart TD
 
 同じBotの窓は一度だけ確かめる（2026-11-27、実行は配送jobごとにonTurnEndを呼ぶため、同じターンに終わるN件の配送がN個の重なる窓になる）。`afterTurn`は同期でBotごとに「確かめ済みの終端」を持ち、終端がそれ以前の窓は確かめず（logに残す）、重なる窓は確かめ済みの終端から始める。その窓は「表示なし」と判定しない（確かめ済みの部分にオーナーへ出た行があり得る）。報告を頼む時は理由と窓をlogに残す。追加notify自体も通常の全体停止/入力制御を通る。
 
+### Owner turn report order (r50 B4)
+
+The report of an Owner turn must not reach the seat ahead of that turn's tool-image follow-up. Only execution knows whether a follow-up was queued, so the Owner turn hands its `onTurnEnd` to execution like every other delivery; conversation only makes it wait for the saved reply row. Scope: saved Owner deliveries (`DurableMessageReceipts.runSaved`, `record.from === 'user'`: Owner HTTP posts, Owner room posts).
+
+```mermaid
+sequenceDiagram
+  participant C as conversation (receipts + Messenger)
+  participant E as execution (turn)
+  participant T as image tray
+  C->>E: turn(..., onTurnEnd) then completion.then(finishUserTurn)
+  E-->>C: reply text
+  C->>C: save the reply row, resolve replySaved
+  E->>T: gemini-web only: flushTurn, one macrotask after the reply is returned
+  alt follow-up queued, or another turn holds the seat
+    E->>E: keep the pending startedAt, the follow-up's end reports
+  else nothing queued
+    E->>C: onTurnEnd({startedAt, endedAt})
+    C->>C: await replySaved, then TurnReports.afterTurn with endedAt = now
+  end
+```
+
+| Port | Contract | State owner | Failure |
+| --- | --- | --- | --- |
+| `transport.turn(bot, message, {onTurnEnd})` (execution) | forwards `onTurnEnd` to the turn, called at most once when a turn that started ends, never for a steer, and **never awaited**: the callback waits for the reply row, which is written only after `turn()` returns, so an await would deadlock the delivery. An Aiterm seat calls it after `delivered`. A gemini-web seat applies its turn-end report step (execution `gemini-web-seat.md`) after the tray step, including for `transcript` turns, whose tray step stays one macrotask after the return | execution (pending `startedAt`) | a turn that fails or stops calls it only where that step already says so. A `transcript` turn that did not complete leaves an older pending report untouched (conversation drops a failed turn's callback); the next delivered turn takes it |
+| saved Owner delivery (conversation) | `finishUserTurn` does not fire `onTurnEnd` itself; it passes context `owner` (not `direct`), the callback waits until the reply row is saved (or found empty) and replaces `endedAt` with the current time, so the window holds the reply | conversation (`replySaved`, memory only) | the reply save fails: no report, as today (`finishUserTurn` threw before firing) |
+| other Owner turns (`recordUser: false`, conversation child) | unchanged: `finishUserTurn` fires it. Their lease does not allow `turn.end` | conversation | unchanged |
+
+| State (one Owner delivery) | Event | Effect | Next |
+| --- | --- | --- | --- |
+| Running | reply row saved or reply empty | resolve `replySaved` | Saved |
+| Running | `onTurnEnd` | hold behind `replySaved` | Held |
+| Held | reply row saved or reply empty | `afterTurn`, `endedAt` = now | Reported |
+| Saved | `onTurnEnd` | `afterTurn`, `endedAt` = now | Reported |
+| Saved | `onTurnEnd` not called (follow-up queued) | nothing; the follow-up delivery's end reports from the kept `startedAt` | Done |
+| Running / Held | reply save or turn fails | dropped with the delivery | Done |
+| any | Owner turn fails while an older report is pending | execution calls nothing and keeps the pending `startedAt` | Done, report still pending |
+| any | `steered` | execution does not call it; `finishUserTurn` returns before saving | Done |
+| any | Body restart | memory only, no report (same as TurnReports today) | - |
+
+### State write (Stage-4 F34)
+
+`logs/self-turns.json` is written only when the serialized state differs from the last successful write of this process; a read that changes nothing writes nothing. A failed write keeps the old value, so the next save writes again; the first save after a start always writes.
+
 ### Bot left the set or changed project mid-read (BugHub 9d0288c9, 2026-12-05)
 
 `consume()` rolls the cursor, check token and project back when `assertCurrent` throws `OBSERVER_PROJECT_CHANGED`, and `seen` dedups what `accept()` already showed. While the Bot stays in the set, the next poll reads the same turns again, so no self-started turn is lost on this path; a Bot that left the set has nothing left to read (`pending` is cleared). It is therefore one `log` line (`action: 'project-changed'`, no BugHub diagnostic), like a clean resync. A project change starts the new project from its current position by design (`stateFor`); that is unchanged. Test: `test/self-turns.test.mjs` (left mid-read: no report, no answer, one log line, back in the set: the turn shown once).
 
-The same departure also reaches the child as `BOT_NOT_FOUND` when the parent's `runtime.observer.check/read` re-reads the Bot (`bound()` in `observer-parent.mjs`) after it was removed from members: BugHub 9d0288c9 kept 6061 rows this way (+188 from 2026-11-15 to 2026-12-13, one per Bot removal race; 97 removed Bots are still keys in `self-turns.json`, which is unrelated). `BOT_NOT_FOUND` from `consume` or `check` is the same event, so it is a `log` line (`action: 'bot-gone'`), not a diagnostic. The cursor is rolled back and `pending` keeps the Bot; the next snapshot no longer lists a removed Bot, and a Bot that is still listed is read again. Test: `test/self-turns.test.mjs` (read and check throwing `BOT_NOT_FOUND`: no report, one log line, a later poll succeeds).
+The same departure also reaches the child from the parent's `observer-parent.mjs`: `runtime.observer.read` re-reads the one Bot (`bound()`), `runtime.observer.check` reads the whole roster before and after. A captured Bot missing from either answers `BOT_NOT_FOUND`, one whose project changed answers `OBSERVER_PROJECT_CHANGED` (`log` `action: 'project-changed'`); only a scope or ID mismatch stays `CONVERSATION_OBSERVER_SOURCE_CHANGED` and is reported. History: BugHub 9d0288c9 kept 6061 rows this way (+188 from 2026-11-15 to 2026-12-13, one per Bot removal race; 97 removed Bots are still keys in `self-turns.json`, which is unrelated). `BOT_NOT_FOUND` from `consume` or `check` is the same event, so it is a `log` line (`action: 'bot-gone'`), not a diagnostic. The cursor is rolled back and `pending` keeps the Bot; the next snapshot no longer lists a removed Bot, and a Bot that is still listed is read again. Test: `test/self-turns.test.mjs` (read and check throwing `BOT_NOT_FOUND`: no report, one log line, a later poll succeeds).

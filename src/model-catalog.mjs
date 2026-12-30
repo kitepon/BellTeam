@@ -20,13 +20,56 @@ export class LiveModelCatalog {
   // harnessCli: usage's window or a function returning it (a451, cli-not-installed.md N6); null reads every CLI as installed.
   // harnesses: members' harness list (array or function returning it), the only holder of the developer gate (gemini-web README section 6); null = no gemini-web.
   // geminiWeb: the geminiWebSeat port or a function returning it (gemini-web-seat.md "Models and settings"); the parent attaches it where it builds the seat.
-  constructor({ client = () => new AitermClient(), cwd = process.env.BELLTEAM_ROOT ?? process.cwd(), harnessCli = null, harnesses = null, geminiWeb = null, log = line => process.stdout.write(`${line}\n`) } = {}) {
+  constructor({ client = () => new AitermClient(), cwd = process.env.BELLTEAM_ROOT ?? process.cwd(), harnessCli = null, harnesses = null, geminiWeb = null, log = line => process.stdout.write(`${line}\n`), now = Date.now } = {}) {
     this.harnesses = harnesses
     this.geminiWeb = geminiWeb
     this.client = client
     this.log = log
     this.harnessCli = harnessCli
     this.cwd = cwd
+    this.now = now
+    this.labels = new Map() // harness -> Map(model id -> display_name), memory only
+    this.labelFills = new Set()
+    this.labelQuietUntil = new Map()
+    this.labelWatchers = new Set()
+  }
+
+  // Port `model-catalog` (members/profiles.md "Model pill display label"): never waits and never throws; a miss fills in the background.
+  labelOf(harness, modelId) {
+    if (!modelId) return null
+    const label = this.labels.get(harness)?.get(modelId)
+    if (label) return label
+    // Only the CLI catalogs fill on a miss: gemini-web is read when asked (signed out, its read opens the Owner's login pane).
+    if (Object.hasOwn(HARNESSES, harness) && !this.labelFills.has(harness) && !(this.now() < this.labelQuietUntil.get(harness))) {
+      this.labelFills.add(harness)
+      // The read logs its own failure (forHarness); the labels already held stay.
+      this.forHarness(harness).catch(() => {}).finally(() => this.labelFills.delete(harness))
+    }
+    return null
+  }
+
+  watchLabels(listener) {
+    this.labelWatchers.add(listener)
+    return () => this.labelWatchers.delete(listener)
+  }
+
+  holdLabels(harness, models) {
+    const next = new Map(), older = []
+    for (const model of models) {
+      const label = typeof model.display_name === 'string' ? model.display_name.trim() : ''
+      if (!label) continue
+      next.set(model.id, label)
+      // profiles.md "Effort-suffixed Antigravity IDs": saved profiles still hold the older <family>-<effort> IDs Aiterm accepts.
+      if (harness === 'antigravity') for (const effort of model.efforts ?? []) older.push([`${model.id}-${effort}`, label])
+    }
+    // After every listed ID, so a listed one wins whatever the order.
+    for (const [id, label] of older) if (!next.has(id)) next.set(id, label)
+    const held = this.labels.get(harness)
+    this.labels.set(harness, next)
+    if (next.size === (held?.size ?? 0) && [...next].every(([id, label]) => held?.get(id) === label)) return
+    for (const listener of this.labelWatchers) {
+      try { listener(harness) } catch (error) { this.log(`model-catalog labels listener failed: ${error.message}`) }
+    }
   }
 
   attachGeminiWeb(geminiWeb) { this.geminiWeb = geminiWeb }
@@ -53,7 +96,21 @@ export class LiveModelCatalog {
       source: 'gemini-web picker', harnessVersion: null, defaultModel: value.models[0].id, fastUnavailable: null }
   }
 
+  // Every successful read feeds the labels. A read that ended is not repeated for a label for 10 minutes;
+  // a CLI that is not ready yet spawned nothing, so the next miss asks again.
   async forHarness(harness) {
+    let value
+    try { value = await this.readHarness(harness) }
+    catch (error) {
+      if (error?.code !== HARNESS_NOT_INSTALLED) this.labelQuietUntil.set(harness, this.now() + 600_000)
+      throw error
+    }
+    this.labelQuietUntil.set(harness, this.now() + 600_000)
+    this.holdLabels(harness, value.models)
+    return value
+  }
+
+  async readHarness(harness) {
     if (harness === 'gemini-web' && this.servesGeminiWeb()) return this.forGeminiWeb()
     const kind = HARNESSES[harness]
     if (!Object.hasOwn(HARNESSES, harness)) throw new ModelCatalogError('MODEL_HARNESS_INVALID', harness, '未対応のCLIです')
@@ -97,10 +154,19 @@ export class LiveModelCatalog {
   }
 
   // Audit F47: the MCP's `list_models` is asked by seats again and again; it may read one list a minute (the settings screen keeps reading live).
-  listCached(harness, { ttlMs = 60_000, now = Date.now } = {}) {
-    const key = harness ?? '', hit = (this.cached ??= new Map()).get(key)
+  listCached(harness, options) {
+    return this.#cached(harness ?? '', () => this.list(harness), options)
+  }
+
+  // Audit F62: background summaries check the selected model on every run; one CLI read a minute is enough.
+  forHarnessCached(harness, options) {
+    return this.#cached(`one:${harness}`, () => this.forHarness(harness), options)
+  }
+
+  #cached(key, load, { ttlMs = 60_000, now = Date.now } = {}) {
+    const hit = (this.cached ??= new Map()).get(key)
     if (hit && now() - hit.at < ttlMs) return hit.read
-    const read = this.list(harness)
+    const read = load()
     this.cached.set(key, { at: now(), read })
     // A refusal (an unsupported harness) is not worth keeping.
     read.catch(() => this.cached.delete(key))

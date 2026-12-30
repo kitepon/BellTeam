@@ -13,8 +13,9 @@ import { sshIdentity, sshSign } from './sshkey.mjs'
 import { sendMail } from './mail.mjs'
 import { createPublicKey } from 'node:crypto'
 import { createDirectEntry, entryKey, validEntry } from './direct-entry.mjs'
-import { BROWSER_CALLER, BROWSER_ITEM, BROWSER_ORIGIN, BROWSER_SCOPE, totpCode } from './browser-login.mjs'
+import { BROWSER_CALLER, BROWSER_ITEM, BROWSER_ORIGIN, BROWSER_SCOPE, SEAT_LOGIN_SCOPE, totpCode } from './browser-login.mjs'
 import { LIMITS, listFolders, openImap, readFolder, sortMessage } from './imap.mjs'
+import { createVendor } from './vendor.mjs'
 
 const NOT_REGISTERED = 'This command is not registered.'
 const refuse = message => Object.assign(new Error(message), { code: 'RUN_REFUSED' })
@@ -24,7 +25,7 @@ const ENTRY_ONLY = ['grant', 'revoke', 'import', 'entry.register', 'entry.remove
 const REFUSALS = { stopped: 'This command is stopped by the operator.', denied: 'This command is not permitted.' }
 
 // store: {read, write}; items: createItemCache; audit: line => Promise; roots: () => {botId: absoluteRoot}.
-export function createAuthCore({ directEntry: entryDeps = null, store, items: itemCache, tokenState = null, runner = startRun, runHost = null, audit, roots, now = () => new Date(), realpath = fsRealpath, fetchImpl = fetch, httpIdleMs, mailConnect, imapConnect }) {
+export function createAuthCore({ directEntry: entryDeps = null, store, items: itemCache, tokenState = null, runner = startRun, runHost = null, audit, roots, now = () => new Date(), realpath = fsRealpath, fetchImpl = fetch, httpIdleMs, mailConnect, imapConnect, vendorHost = () => Promise.reject(Object.assign(new Error('VENDOR_HOST'), { sent: false })) }) {
   // A flush (stop, revoke, flush, a new token) also drops the OAuth tokens the http op keeps in memory: the key is a hash of the item, so all of them go (cost: one new token).
   const items = { ...itemCache, get: (...a) => itemCache.get(...a), flush: name => { itemCache.flush(name); forgetTokens(); stopRuns(name); void runHost?.stop(name).catch(() => {}) } }
   // An audit failure never refuses a request (the diagnostic is the caller's); it is swallowed here by design.
@@ -61,6 +62,8 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     if (request.via === 'mcp' && !(await insideProject(request.cwd, (await roots())[request.botId], realpath))) {
       record(rec, 'denied'); return { outcome: 'denied', error: 'The working folder is outside your project.' }
     }
+    // A browser-login grant opens the browser methods only (F29): through exec it would hand out upper-case, file: or ssh-key fields of the login item.
+    if (BROWSER_ITEM.test(name)) { record(rec, 'denied'); return { outcome: 'denied', error: REFUSALS.denied } }
     const verdict = authorize(policy, caller, name, request.cwd, at.getTime())
     if (verdict !== 'granted') {
       if (verdict === 'stopped') items.flush(name)
@@ -105,7 +108,8 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
       if (!registration?.key) return { outcome: 'error', error: 'entry needs device, account, field' + (verb === 'entry.register' ? ', an https origin, user, label and an Ed25519 device_key.' : '.') }
       policy.direct_entries ??= {}
       if (verb === 'entry.register') policy.direct_entries[registration.key] = registration.value
-      else delete policy.direct_entries[registration.key]    } else if (verb === 'flush') { items.flush(args.command); return { outcome: 'ok' } }
+      else delete policy.direct_entries[registration.key]    } else if (verb === 'flush') { items.flush(args.command); record(base(), verb); return { outcome: 'ok' } }
+    else if (verb === 'token.set' || verb === 'token.clear') { record(base(), verb); return { outcome: 'ok' } } // the service already changed the token
     else if (verb === 'show') return { outcome: 'ok', policy }
     else if (verb === 'import') { const out = importV1(policy, args.policy, args.host); Object.assign(policy, out.policy); result = { count: out.count } }
     else return { outcome: 'error', error: 'Unknown verb.' }
@@ -131,19 +135,22 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     try { const data = request.action === 'sign' ? signData(found.fields, request.data) : request.action === 'sign-digest' ? signDigest(found.fields, request.data) : request.action === 'ssh-identity' ? sshIdentity(found.fields) : request.action === 'ssh-sign' ? sshSign(found.fields, request.data, request.flags) : useKey(request.action, found.fields, request.data, request.aad ?? ''); record(rec, 'granted', { cache }); return { request_id, outcome: 'granted', data } }
     catch { record(rec, 'error', { cache }); return { request_id, outcome: 'error', error: `Cannot ${request.action}.` } }
   }
-  // Browser login (F27): the credential of one fixed origin for the built-in browser. The caller is fixed here (the child's IPC is private to the body; no seat transport maps to this method);
-  // the grant is Sakura's unit grant "internal:bellteam-browser" for the item. Fails closed on any mismatch; only username, password and a computed TOTP code leave, never totp_secret.
-  async function browserLogin(request) {
+  // Browser login: the credential of one fixed origin for the built-in browser. The child's IPC is private to the body and no seat transport maps to these methods.
+  // F27 (Google auto-login): the caller is fixed to "internal:bellteam-browser" (Sakura's unit grant). F29: the Bot the body authenticated, with that Bot's own grant, and a different account_scope.
+  // Fails closed on any mismatch; only username, password and a computed TOTP code leave, never totp_secret.
+  const browserLogin = request => signIn(request, { kind: 'unit', folder: BROWSER_CALLER }, BROWSER_CALLER, BROWSER_SCOPE, 'internal')
+  const browserLoginForBot = request => signIn(request, { kind: 'bot', id: request.botId }, `bot:${request.botId}`, SEAT_LOGIN_SCOPE, 'seat-browser')
+  async function signIn(request, caller, callerName, scope, via) {
     const at = now(), policy = await store.read(), item = request.item
-    const rec = { time: at.toISOString(), request_id: randomUUID(), caller: BROWSER_CALLER, item, via: 'internal', origin: request.origin }
+    const rec = { time: at.toISOString(), request_id: randomUUID(), caller: callerName, item, via, origin: request.origin }
     const refuse = (outcome, extra = {}) => { record(rec, outcome, extra); return { ok: false, outcome } }
     if (!BROWSER_ITEM.test(item) || !BROWSER_ORIGIN.test(request.origin)) return refuse('denied')
-    const verdict = authorize(policy, { kind: 'unit', folder: BROWSER_CALLER }, item, undefined, at.getTime())
+    const verdict = authorize(policy, caller, item, undefined, at.getTime())
     if (verdict !== 'granted') { if (verdict === 'stopped') items.flush(item); return refuse(verdict) }
     const found = await readItem(item, policy.vault, policy.cache_seconds)
     if (!found?.fields) return found ? refuse('error', { op_class: found.opClass }) : refuse('not-registered')
     const { username, password, allowed_origin, account_scope, totp_secret } = found.fields, hasTotp = Boolean(totp_secret), cache = found.hit ? 'hit' : 'miss'
-    if (account_scope !== BROWSER_SCOPE) return refuse('denied', { cache, hasTotp })
+    if (account_scope !== scope) return refuse('denied', { cache, hasTotp })
     if (allowed_origin !== request.origin) return refuse('origin-mismatch', { cache, hasTotp })
     if (!username || !password) return refuse('error', { cache, hasTotp })
     let code = null
@@ -156,16 +163,19 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     const at = now(), policy = await store.read(), caller = await identify(request), item = `http ${request.name}`
     const rec = { time: at.toISOString(), request_id: randomUUID(), caller: caller ? callerKey(caller) : null, item, via: request.via, cwd: request.cwd ?? request.unit, method: request.method, path: request.path.split('?')[0] }
     if (!caller) { record(rec, 'unknown-caller'); return { outcome: 'unknown-caller', error: 'The caller is not registered.' } }
-    const verdict = authorize(policy, caller, item, request.cwd ?? request.unit, at.getTime())
+    let verdict = authorize(policy, caller, item, request.cwd ?? request.unit, at.getTime()), readOnly = false
+    if (verdict === 'denied') { verdict = authorize(policy, caller, `${item} GET`, request.cwd ?? request.unit, at.getTime()); readOnly = verdict === 'granted' }
     if (verdict !== 'granted') { if (verdict === 'stopped') items.flush(item); record(rec, verdict); return { outcome: verdict, error: REFUSALS[verdict] } }
+    if (readOnly) rec.grant = 'get'
+    request = { ...request, readOnly } // always set here, never the caller's value
     const found = await readItem(item, policy.vault, policy.cache_seconds)
     if (!found?.fields) return unread(rec, found)
     if (request.stream) { // streaming mode (README F23): same checks, the body is piped on the relay's stream socket
       const controller = new AbortController(), seconds = Math.min(Number(found.fields.http_stream_max_seconds) || HTTP_STREAM_MAX_SECONDS, 86400), timer = setTimeout(() => controller.abort(), seconds * 1000)
       try {
-        const result = await callHttp(found.fields, request, fetchImpl, tokenState && { state: tokenState, item, audit: () => {} }, {}, { signal: controller.signal })
+        const result = await callHttp(found.fields, request, fetchImpl, tokenState && { state: tokenState, item, audit: () => {} }, {}, { signal: controller.signal, headerMs: request.via === 'caller-socket' ? 70000 : undefined }) // body caller sockets answer within 75 s, the others 45 s
         record(rec, 'granted', { cache: found.hit ? 'hit' : 'miss', status: result.status, stream: true })
-        void pipeHttpStream(result, { stream: request.stream, controller }).catch(() => {}).finally(() => { clearTimeout(timer); record({ ...rec, request_id: randomUUID() }, 'stream-ended') })
+        void pipeHttpStream(result, { stream: request.stream, controller }).catch(() => {}).finally(() => { clearTimeout(timer); controller.abort(); record({ ...rec, request_id: randomUUID() }, 'stream-ended') })
         return { outcome: 'granted' }
       } catch (error) { clearTimeout(timer); record(rec, 'error', { cache: found.hit ? 'hit' : 'miss' }); return { outcome: 'error', error: error?.code?.startsWith?.('HTTP_') ? error.message : 'The request failed.' } }
     }
@@ -284,6 +294,16 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     if (!entry) return { status: 'unavailable' }
     try { return await entry.request({ device: request.device, account: request.account, field: request.field }, { kind: 'bot', id: request.botId }, (await roots())[request.botId], effect, options) } catch { return { status: 'unavailable' } }
   }
+  // Vendor (yui-vendor-keys.md): the grant "vendor <name>", then the item that holds the master key. A missing or unreadable key item is a fault on our side.
+  async function vendorGate(request, item) {
+    const policy = await store.read(), caller = await identify(request)
+    if (!caller) return { outcome: 'unknown-caller', caller: null }
+    const verdict = authorize(policy, caller, item, request.unit, now().getTime())
+    if (verdict !== 'granted') { if (verdict === 'stopped') items.flush(item); return { outcome: verdict, caller: callerKey(caller) } }
+    const found = await readItem(item, policy.vault, policy.cache_seconds)
+    return found?.fields ? { outcome: 'granted', caller: callerKey(caller), fields: found.fields } : { outcome: 'error', caller: callerKey(caller), opClass: found?.opClass ?? 'not-registered' }
+  }
+  const vendorPort = createVendor({ host: vendorHost, open: vendorGate, record, now })
   void reconcileRuns()
-  return { resolve, admin, keyuse, http, mail, gmail, run, browserLogin, reconcileRuns, 'direct-entry': directEntry, openProviderSession: (send, onClose) => entry?.openSession(send, onClose) ?? null }
+  return { vendor: vendorPort.vendor, flushVendor: vendorPort.flush, resolve, admin, keyuse, http, mail, gmail, run, browserLogin, browserLoginForBot, reconcileRuns, 'direct-entry': directEntry, openProviderSession: (send, onClose) => entry?.openSession(send, onClose) ?? null }
 }

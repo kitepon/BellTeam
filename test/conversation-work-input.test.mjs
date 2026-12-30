@@ -101,7 +101,7 @@ test('work input reads only committed unique target originals and closed saved s
   const bounded = await replaced.workInput(expected)
   assert.equal([...bounded.text].length, 4000); assert.equal(bounded.progress, '')
   await appendFile(path, '{broken}\n')
-  assert.equal(await replaced.workInput(expected), null)
+  assert.deepEqual(await replaced.workInput(expected), bounded)
 })
 
 test('work-input dispatcher and real V8 IPC preserve closed binding and actual completion', async t => {

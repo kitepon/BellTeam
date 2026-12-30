@@ -66,15 +66,22 @@ export const BUSY_OF = `(last => { const vis = e => { const r = e.getBoundingCli
 // Gemini asks before a connector tool runs (live 2026-12-16: 'Gemini に lattice の使用を許可しますか？' with 許可しない / 今回のみ許可 / 常に許可) and stays generating until a person answers.
 // gw72: one box test for the card finders and for press(): a card that is animating open or closed has width > 0 and height 0; it is not there yet (BugHub 7681ba25 r34: CONSENT_OF matched it, press() refused it in 0 ms and the click credit was already spent).
 const BOX_VISIBLE = `(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' })`
-const CONSENT_ALL = `[...document.querySelectorAll('button')].filter(e => /^(?:今回のみ許可|常に許可|Allow once|Always allow)$/iu.test((e.innerText ?? '').trim()))`
+// The display name Gemini shows for the BellTeam connector: the @ mention (driver) and the heading of its draftApproval card.
+export const CONNECTOR_NAME = 'Bellteam Mcp'
+const CONSENT_ALL = `[...document.querySelectorAll('button')].filter(e => e.getAttribute('data-test-id') === 'confirmation-primary-button-0' || /^(?:今回のみ許可|常に許可|Allow once|Always allow)$/iu.test((e.innerText ?? '').trim()))`
+// draftApproval card (live 2026-12-27: 許可しない / 許可する, no 常に許可) is matched by its test id: it is a card to stop on, never a reply.
 // gw43: an actionable card is a visible, enabled allow button, whenever it appeared. send() refuses to paste into a thread that still has one (the thread would answer with a canned refusal), awaitReply() ends the wait on one.
-export const CONSENT_OF = `(() => { const b = ${CONSENT_ALL}.filter(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && ${BOX_VISIBLE}(e)); if (!b.length) return ''; let e = b[0], text = (e.innerText ?? '').trim(); for (let i = 0; i < 6 && e.parentElement && !/^(?:BODY|MAIN|SECTION)$/iu.test(e.parentElement.tagName ?? ''); i++) { e = e.parentElement; const t = (e.innerText ?? '').trim(); if (!t) continue; if (t.length > 600) break; text = t; if (/[?？]/u.test(t)) break } return text.slice(0, 200) })()`
-// gw47 (Owner K-V8SEGH): the only button pressed automatically is a visible, enabled 常に許可 / Always allow, scrolled into view; never 許可しない / Don't allow, never 今回のみ許可.
-export const ALWAYS_BTN = `(() => { const b = ${CONSENT_ALL}.find(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && ${BOX_VISIBLE}(e) && /^(?:常に許可|Always allow)$/iu.test((e.innerText ?? '').trim())); b?.scrollIntoView?.({ block: 'center', behavior: 'instant' }); return b ?? null })()`
+export const CONSENT_OF = `(() => { const b = ${CONSENT_ALL}.filter(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && ${BOX_VISIBLE}(e)); if (!b.length) return ''; let e = b[0], text = (e.innerText ?? '').trim(); for (let i = 0; i < 6 && e.parentElement && !(/^(?:BODY|MAIN|SECTION)$/iu.test(e.parentElement.tagName ?? '') && e.parentElement.getAttribute?.('data-test-id') !== 'confirmation-action-card'); i++) { e = e.parentElement; const t = (e.innerText ?? '').trim(); if (!t) continue; if (t.length > 600) break; text = t; if (/[?？]/u.test(t)) break } return text.slice(0, 200) })()`
+// gw47 (Owner K-V8SEGH, amended 2026-12-27 K-DFC5SH): pressed automatically are only a visible, enabled 常に許可 / Always allow, and 許可する / Allow on BellTeam's own draftApproval card, scrolled into view; never 許可しない / Don't allow, never 今回のみ許可.
+// The card heading is its first h3, outside the body and the details preview (which show tool-provided content).
+const BELLTEAM_ALLOW = `(e => { if (e.getAttribute('data-test-id') !== 'confirmation-primary-button-0' || !/^(?:許可する|Allow)$/iu.test((e.innerText ?? '').trim())) return false; const h = e.closest?.('section[data-test-id="confirmation-action-card"][data-card-style="draftApproval"]')?.querySelector('h3'); return !!h && !h.closest('[data-test-id="confirmation-body"], [data-test-id="confirmation-collapsed-details"]') && (h.innerText ?? '').trim() === ${JSON.stringify(CONNECTOR_NAME)} })`
+export const ALWAYS_BTN = `(() => { const b = ${CONSENT_ALL}.find(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && ${BOX_VISIBLE}(e) && (/^(?:常に許可|Always allow)$/iu.test((e.innerText ?? '').trim()) || ${BELLTEAM_ALLOW}(e))); b?.scrollIntoView?.({ block: 'center', behavior: 'instant' }); return b ?? null })()`
 const MAX_CLICKS_PER_CARD = 2
 // gw49: a reply that has finished (thumb_up, no aria-busy) while Stop is still on screen is a ghost Stop; THOUGHTS_OF is part of the progress signature.
 export const FINISHED_OF = `(last => !!last && [...last.querySelectorAll('button')].some(b => (b.textContent || '').trim() === 'thumb_up') && !last.closest('[aria-busy="true"]') && !last.querySelector('[aria-busy="true"]'))`
 const THOUGHTS_OF = `[...document.querySelectorAll('model-thoughts')].reduce((a, e) => a + (e.innerText || '').length, 0)`
+// The notice Gemini renders inside a reply node we stopped (live 2026-12-27, 試験席: 'stop_circle\n停止しました'; en UI: 'You stopped this response'). It is the page's text, not the reply.
+const STOPPED_NOTICE = /^[ \t]*(?:stop_circle[ \t]*\n\s*[^\n]*|You stopped this response[ \t]*)$/gmu
 const IMAGE_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }
 // gw50: the in-page expressions below are exported so the fixture replay tests run the production strings, not copies.
 export const SEGMENT_TASK = `[...document.querySelectorAll(${JSON.stringify(SEL.segment)})].find(b => /^Task$/i.test(b.innerText.trim()))`
@@ -122,7 +129,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
   const allowConsent = async (card, tail) => {
     const stuck = why => fail('GEMINI_WEB_CONNECTOR_CONSENT', `connector consent card ${why}${tail} ${JSON.stringify(card)}`)
     const prev = await evaluate(`(() => { const b = ${ALWAYS_BTN}; return b ? Number(b.getAttribute('data-bt-allow-clicks') || 0) : null })()`)
-    if (prev === null) throw stuck('has no 常に許可 / Always allow button')
+    if (prev === null) throw stuck('has no button that may be pressed (常に許可 / Always allow, or 許可する on a ' + CONNECTOR_NAME + ' card)')
     if (prev >= MAX_CLICKS_PER_CARD) throw stuck('stays after auto-allow')
     const seq = String(++pressSeq), mine = `button[data-bt-allow-press="${seq}"]`
     await evaluate(`(() => { const b = ${ALWAYS_BTN}; b?.setAttribute('data-bt-allow-press', '${seq}') })()`)
@@ -246,7 +253,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         await sleep(every)
       }
     },
-    async send(text, images = [], onReady) {
+    async send(text, images = [], onReady, { afterStop = false } = {}) {
       const files = images.map((i, n) => { const mime = IMAGE_EXT[i?.mime] ? i.mime : 'image/png'; return { data: typeof i === 'string' ? i : i.data, mime, name: `image-${n + 1}.${IMAGE_EXT[mime]}` } }) // g0e: { data, mime } or a legacy base64 string (png)
       // dry: only look (card / generating) and paste nothing. gw48: a generating thread has Stop where Send should be, so nothing is pasted until it is idle.
       const prepare = dry => evaluate(`(async () => {
@@ -279,22 +286,25 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       // gw48: an unanswered card poisons the thread: allow it, then wait out the generation it resumes (follow-up cards are allowed too). Right after a click Stop is not rendered yet, so idle counts only once it has lasted settleMs.
       const giveUpAt = Date.now() + replyTimeoutMs // self-exit: a Stop button that never goes away must not hang the seat turn
       // gw49: Stop can stay on screen after the reply has finished (ghost): when the last reply is finished and the page has not changed for settleMs, press Stop (2 tries).
-      let quietSince = Date.now(), afterClick = false, look = await prepare(true), ghostSig = null, ghostSince = 0, ghostPresses = 0
+      let quietSince = Date.now(), afterClick = false, look = await prepare(true), ghostSig = null, ghostSince = 0, ghostPresses = 0, prep
+      for (;;) {
       while (look?.consent || look?.busy || (afterClick && Date.now() - quietSince < settleMs)) {
         if (Date.now() >= giveUpAt) throw fail('GEMINI_WEB_REPLY_TIMEOUT', 'thread still busy after ' + replyTimeoutMs + 'ms, nothing sent')
         if (look?.consent && await allowConsent(look.consent, ' in the thread, nothing sent')) afterClick = true
         if (look?.consent || look?.busy) quietSince = Date.now()
-        if (look?.busy && look.ghost) {
+        if (!look?.busy) afterStop = false
+        // gw-steer-ghost: a reply cut by our own Stop has no thumb_up; only the send right after that Stop treats it as a ghost.
+        if (look?.busy && (look.ghost || afterStop)) {
           if (look.sig !== ghostSig) { ghostSig = look.sig; ghostSince = Date.now() }
           else if (Date.now() - ghostSince >= settleMs && ghostPresses < 2) { ghostPresses++; ghostSince = Date.now(); console.warn('[gemini-web] ghost stop button on a finished reply, pressing it'); await page.stop() }
         } else ghostSig = null
         await sleep(pollMs)
         look = await prepare(true)
       }
-      onReady?.() // the thread is clear: the paste is next (gw69)
-      const prep = await prepare(false)
-      if (prep?.consent) throw fail('GEMINI_WEB_CONNECTOR_CONSENT', 'unanswered connector consent card in the thread, nothing sent ' + JSON.stringify(prep.consent))
-      if (prep?.busy) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'the thread started generating before the paste')
+      prep = await prepare(false) // looks again in the same page call before pasting
+      if (!prep?.consent && !prep?.busy) break
+      look = prep // r50: a card or a generation appeared since the dry look: nothing is pasted, back to the same bounded wait
+      }
       if (typeof prep === 'string' || !prep) throw fail('GEMINI_WEB_SELECTOR_BROKEN', SEL[prep] ?? String(prep))
       // Submitted = the composer emptied; a click on a dead composer must not count as sent. Null when submitted, else the diagnostic.
       const verify = () => prep.inputLenBefore ? evaluate(`(async () => {
@@ -312,6 +322,9 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       let diag
       // The foreground window: bringToFront + real mouse/key input + the short submit check, one tab at a time (README section 4).
       const submitted = await foreground(async () => {
+        // r50: the point of no return. Both stay ahead of any await and outside the try: a stop during the lock wait sends nothing, and the fallback click never sends without onReady.
+        if (signal?.aborted) throw stopped()
+        onReady?.()
         try {
           await cdp.send('Page.bringToFront') // a background tab ignores input
           await press(prep.ex, prep.ey) // focus the composer with a real click
@@ -329,7 +342,8 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'send not submitted ' + JSON.stringify(diag))
     },
     // Done when the stop button is gone and the text of the new (unmarked) reply node is non-empty and has not changed for settleMs.
-    async awaitReply() {
+    // steer: { interrupt() -> true while a steer waits, onInterrupt() } (gw-steer-interrupt).
+    async awaitReply(steer) {
       const read = () => evaluate(`(() => { const n = document.querySelectorAll(${q(REPLY_NEW)}); const last = n[n.length - 1]; return { count: n.length, text: last ? ${TEXT_OF}(last) : '', busy: ${BUSY_OF}(last), ghost: (${BUSY_OF})(null) && ${FINISHED_OF}(last), thoughts: ${THOUGHTS_OF}, consent: ${CONSENT_OF}, login: location.hostname === 'accounts.google.com' || ${SIGNED_OUT}, href: location.href } })()`)
       const start = Date.now()
       let last = null, since = Date.now(), seenBusy = false, warned = false, state = {}, busyAt = start, progress = null, noReplySince = null, cardKey = null, cardRepeats = 0, carded = false
@@ -353,6 +367,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         cardKey = null
         if (state.login) return ''
         lastUrl = chatUrlOf(state.href) // send() moves the SPA to /app/<chatId>: remember it so the next turn reopens this chat
+        steer?.onUrl?.(lastUrl)
         // A running stop button is a new reply too, whatever the node count (live: stop appears right after a submit).
         if (!state.count && !seenBusy && !state.busy) {
           if (!warned && Date.now() - start >= warnAfterMs) { warned = true; console.warn('gemini-web: no new reply yet ' + trace()) }
@@ -362,6 +377,13 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         }
         seenBusy ||= state.busy
         const text = String(state.text ?? '')
+        // Stop only while the reply text is flowing: never during a tool or thinking phase (no text yet) or on a consent card (gw-steer-defer).
+        if (steer?.interrupt?.() && state.count && text.trim() && state.busy && !state.ghost) {
+          await page.stop(); steer.onInterrupt()
+          let after = state
+          for (let i = 0; i < Math.ceil(3000 / pollMs) && after.busy; i++) { await sleep(pollMs); after = await read() }
+          return String(after.text || text).replace(STOPPED_NOTICE, '').trim()
+        }
         if (text !== last || (state.busy && !state.ghost)) { last = text; since = Date.now() }
         // A finished reply with a ghost Stop still settles: press the Stop once and return the text.
         if (text.trim() && (!state.busy || state.ghost) && Date.now() - since >= settleMs) { if (state.busy) await page.stop(); return text }

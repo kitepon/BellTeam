@@ -6,9 +6,18 @@ import { createHttpGatewayProcess } from './http-gateway-process.mjs'
 import { prepareGatewayRelease } from './web-gateway-release.mjs'
 import { createWebGatewayControl } from './web-gateway-control.mjs'
 import { createApplicationServices } from './application-services.mjs'
+import { createRetention, REASONS as RETENTION_REASONS } from './retention/run.mjs'
+import { createWorkFolders } from './retention/work-folders.mjs'
+import { createProjectsRetention } from './retention/projects.mjs'
+import { createTranscriptsRetention } from './retention/transcripts.mjs'
+import { createNasDestination } from './retention/nas.mjs'
+import { createChatRetention } from './chat-retention.mjs'
+import { createLatticeRetention } from './retention/lattice.mjs'
+import { createAuditRetention } from './retention/audit.mjs'
+import { createDriveDestination, readClientSecret } from './retention/drive.mjs'
 import { createApplicationFeatures } from './application-features.mjs'
 import { createBellTeamServer } from './http-server.mjs'
-import { createMcpInventory } from './mcp-inventory.mjs'
+import { createCliRegistration, createMcpInventory } from './mcp-inventory.mjs'
 import { createDeviceRoleApi } from './usage/device-roles.mjs'
 import { createMcpBridgeServer, createRemoteSeatIngress, createRemoteSeatServer, createSeatMcp, internalApi, mcpBridgeConfig } from './seat-mcp.mjs'
 import { createBugHubSecurity } from './bughub-security.mjs'
@@ -17,6 +26,7 @@ import { runtimeHome } from './runtime-home.mjs'
 import { readServerSourceCommit } from './server-source.mjs'
 import { remoteSeatPort } from './remote-seat-port.mjs'
 import { listenBodyQuiesce } from './body-quiesce.mjs'
+import { watchLoopStalls } from './loop-stall-log.mjs'
 
 // Fixed bounds for the optional lifecycle contacts (Z-c slice 2); the shutdown one leaves most of the 30 s stop grace to close().
 // A pipe or TTY handle alone says nothing; name each live child (pid, program) and socket/server (fd, direction) so a holder has an owner.
@@ -59,8 +69,34 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
       for (const bot of bots.values()) if (running.has(bot.id)) transport.stopForConfiguration(bot).catch(() => process.stderr.write('BellTeam: MCP設定をメンバーへ反映できませんでした (' + bot.id + ')\n'))
     },
   }) : null
+  const harnessCli = services.usageAssembly?.harnessCli
+  const cliRegistration = mcpInventory && harnessCli ? createCliRegistration({ harnessCli, resync: () => mcpInventory.resync(), stopped: () => stopRequested }) : null
+  if (cliRegistration) services.usageServices.cliRegistration = cliRegistration
   const webGatewayControl = createWebGatewayControl({ gateway: () => gateway, notify: () => services.updateCenter.notify() })
+  // seat-clones SC3: the live clone registry; null when the module is absent.
+  const cloneSeat = services.seatClones ? sessionName => services.seatClones.resolveSession({ sessionName }) : null
+  // data-retention.md: data owners and destinations plug in here.
+  // A build without the Google client secret does not offer Drive.
+  const driveSecret = readClientSecret()
+  const retentionDestinations = { nas: createNasDestination({ root }), ...(driveSecret ? { drive: createDriveDestination({ root, clientSecret: driveSecret }) } : {}) }
+  const workFolders = createWorkFolders({ root, bots: () => [...bots.values()].map(({ id, project }) => ({ id, project })),
+    commands: async () => Object.fromEntries(await Promise.all([...bots.keys()].map(async id =>
+      [id, (await bots.listSchedules(id)).filter(schedule => schedule.enabled && schedule.command).map(schedule => schedule.command)]))) })
+  const retention = { root, destinations: retentionDestinations, retention: createRetention({ root, destinations: retentionDestinations, owners: [workFolders.owner, createChatRetention({ root, machineStream }),
+    createProjectsRetention({ bots: () => [...bots.values()].map(({ id, project }) => ({ id, project })) }), createTranscriptsRetention({ root, home, aiterm: { call: (...args) => transport.client.call(...args) } }),
+    ...services.lattice ? [createLatticeRetention({ root, port: services.lattice.retention })] : [],
+    ...services.authMediationRetention ? [createAuditRetention({ port: services.authMediationRetention })] : []],
+    notify: reason => {
+      // The Owner reads Bot conversations only, so the notice goes out as the first Bot's (as a failed schedule's does), inside the scheduler context.
+      const from = [...bots.values()][0]?.id
+      if (!from) throw Object.assign(new Error('RETENTION_NOTICE_NO_BOT'), { code: 'RETENTION_NOTICE_NO_BOT' })
+      return services.noticeMessenger.sendmessage({ from, target: 'user', message: `BellTeamからのお知らせ: 古いデータの整理が止まっています。何も消していません。理由: ${RETENTION_REASONS[reason]}。ただし認証の監査記録は90日で消えます。` })
+    } }) }
+  retention.restoreWorkFolder = (botId, name) => workFolders.restore(botId, name, retentionDestinations)
   const serverOptions = {
+    retention,
+    cloneSeat,
+    seatClones: services.seatClones,
     webGatewayControl,
     notificationsReleaseControl: notifications.controller,
     updateCenter: services.updateCenter,
@@ -73,6 +109,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     accounts: services.accounts,
     membersAuthorization: services.membersAuthorization,
     usageAssembly: services.usageAssembly,
+    backgroundSummary: services.backgroundSummary,
     homeFront: services.homeFront,
     conversationAssembly: services.conversationAssembly,
     ownerSecretGuide: input => olrwAuthCaller?.ownerSecretGuide(input) ?? null,
@@ -129,9 +166,9 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     bots,
     runTool: (from, operation) => services.conversationAssembly ? services.conversationAssembly.run({ kind: 'bot', botId: from }, operation) : operation(),
     runOwner: operation => services.conversationAssembly ? services.conversationAssembly.run({ kind: 'owner' }, operation) : operation(),
-    toolsForSource: executionSource => {
+    toolsForSource: (executionSource, { signal } = {}) => {
       const generation = services.modelHandoffGeneration()
-      return { ...internalApi(internalPort, fetch, { executionSource }),
+      return { ...internalApi(internalPort, fetch, { executionSource, signal }),
         ...(generation ? { configureFromMcp: (botId, changes, context) => {
           if (services.modelHandoffGeneration() !== generation)
             throw Object.assign(new Error('EXECUTION_NOT_ACCEPTING'), { code: 'EXECUTION_NOT_ACCEPTING', status: 503, effect: 'not_started' })
@@ -145,8 +182,9 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     admitWork: () => aiControl.admit(),
     // SK01: engines without the registry have no fork seats.
     forkSeat: name => typeof transport.forkSeat === 'function' ? transport.forkSeat(name) : null,
+    cloneSeat,
     assertWorkAllowed: () => aiControl.assertEnabled(),
-    tools: { processWaits: () => services.processWaits, imageTray: () => services.imageTray, registry: bots,
+    tools: { retention, seatClones: () => services.seatClones, processWaits: () => services.processWaits, imageTray: () => services.imageTray, registry: bots,
       // show_image's follow-up is the scheduler's message to the calling seat; the seat's own bot actor scope may only send as itself (conversation-assembly captureReceipt).
       scheduledMessage: input => services.conversationAssembly ? services.conversationAssembly.run({ kind: 'scheduler' }, () => messenger.sendmessage(input)) : messenger.sendmessage(input),
       botView: bot => administration.view(bot), sharedToolsRoot: join(root, 'shared/tools'), messenger, store, rooms, roomMessenger, memory, ownerProfile, userRules, bugHubSecurity: createBugHubSecurity({ root }), terminals: () => services.terminals, terminalKeys: () => services.terminalKeys, runningExclusions: () => services.runningExclusions, authMediation: () => services.authMediation, browser: () => services.browser, internalUrl: `http://127.0.0.1:${internalPort}`, lattice: services.lattice, ...internalApi(internalPort) },
@@ -201,7 +239,9 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
       process.stderr.write(`LIFECYCLE_CONTACT_FAILED ${name} ${error?.code ?? ''}\n`)
     } finally { clearTimeout(timer) }
   }
+  let stopStallWatch = null
   const run = async () => {
+    stopStallWatch = watchLoopStalls({ processName: 'body' }) // first, so a stall during startup is seen
     try {
       await features.initialize(); proceed()
       await server.startMessageWatch(); proceed()
@@ -228,6 +268,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
       services.updateCenter.startNotifications()
       await services.processWaits.reconcileBoot(); services.processWaits.start()
       scheduler.start()
+      retention.retention.start()
       selfTurns.start()
       seatTurns?.start()
       idleSessions?.start()
@@ -254,27 +295,9 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
   const close = () => {
     closing ??= (async () => {
       // Both close paths: no further startup step or remote seat bind/retry once disposal begins.
-      stopRequested = true; services.remoteSeatListener?.close()
+      stopRequested = true; services.remoteSeatListener?.close(); cliRegistration?.close()
       const errors = []
-      for (const stop of [
-        () => quiesceEndpoint?.close(),
-        () => services.directMessages?.close(),
-        () => services.backgroundSummary?.close(),
-        () => services.moduleChildExitReporter.close(),
-        () => olrwAuthCaller?.close(),
-        () => services.updateCenter.close(),
-        () => webGatewayControl.close(),
-        () => scheduler.stop(), () => services.processWaits.stop(), () => services.runningExclusions?.stop(), () => services.seatApprovals?.stop(), () => services.seatEntries?.close(), () => idleSessions?.stop(), () => selfTurns.stop(), () => seatTurns?.stop(),
-        () => closeServer(server), () => closeServer(internalServer), () => closeServer(remoteSeatServer), () => mcpBridgeServer && closeServer(mcpBridgeServer), () => features.close(),
-        // Before the providers they call (usage, diagnostics, native client) close.
-        () => services.cookieExport?.stop(), () => services.browser?.close(),
-        () => services.terminalKeyLoader?.stop(), () => services.credentialRefresh?.stop(), () => services.terminals?.close?.(),
-        () => bootstrap.seatRuntime?.memoryModule?.close(),
-        () => services.conversationAssembly?.close(), () => transport.close(), () => services.execution && transport.client.close(), () => services.members?.close(), () => notifications.close(), () => services.homeFront?.stop(), () => services.usageAssembly?.close(), () => services.diagnosticsModule?.close(), () => services.workGraphModule?.close(), () => services.approvals?.close(), () => services.approvalsModule?.close(), () => services.authMediationRelay?.close(), () => services.authMediationCallerSockets?.close(), () => services.authMediationModule?.close(), () => services.latticeModule?.close(),
-        // The public port (docker 18891 -> the gateway) answers until every other step is done: a swap's outage starts at the kill, not at SIGTERM.
-        () => gateway?.close(),
-        () => socketDirectory && rm(socketDirectory, { recursive: true, force: true }),
-      ]) {
+      const step = async stop => {
         const began = performance.now()
         const label = String(stop).replace(/^\(\) => /, '').slice(0, 60)
         // A step is never cut (stores, ledgers and receipts close inside them): one that is still running after 3 s only names itself.
@@ -283,6 +306,42 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
         // The 30s docker stop grace once hid which step hangs; a slow step names itself in the log.
         const took = Math.round(performance.now() - began)
         if (took >= 200) process.stderr.write(`BODY_STOP_SLOW ${took}ms ${label}\n`)
+      }
+      for (const stop of [
+        // No new chart sweep, deliver or refresh starts while the other steps run (body-shutdown.md C).
+        () => services.lattice?.stop(),
+        // First: live wait and schedule commands keep the event loop alive until SIGKILL (body-shutdown.md A1).
+        () => scheduler.shutdownCommands(),
+        () => quiesceEndpoint?.close(),
+        () => services.directMessages?.stop(),
+        () => services.backgroundSummary?.close(),
+        () => services.moduleChildExitReporter.close(),
+        () => olrwAuthCaller?.close(),
+        () => services.updateCenter.close(),
+        () => webGatewayControl.close(),
+        () => retention.retention.close(), () => retentionDestinations.drive?.close(),
+        () => scheduler.stop(), () => services.processWaits.stop(), () => services.runningExclusions?.stop(), () => services.seatClones?.close(), () => services.seatClonesModule?.close(), () => services.seatApprovals?.stop(), () => services.seatEntries?.close(), () => idleSessions?.stop(), () => selfTurns.stop(), () => seatTurns?.stop(),
+        () => closeServer(server), () => closeServer(internalServer), () => closeServer(remoteSeatServer), () => services.userToolRelay?.closeAll(), () => mcpBridgeServer && closeServer(mcpBridgeServer), () => features.close(),
+        // Before the providers they call (usage, diagnostics, native client) close.
+        () => services.cookieExport?.stop(), () => services.browser?.close(),
+        () => services.terminalKeyLoader?.stop(), () => services.credentialRefresh?.stop(), () => services.terminals?.close?.(),
+        () => bootstrap.seatRuntime?.memoryModule?.close(),
+        // body-shutdown.md A2: approval-box-extension and lattice call each other, so they close in this order; work-graph is independent.
+        [[() => services.workGraphModule?.close()], [() => services.approvals?.close(), () => services.approvalsModule?.close(), () => services.lattice?.close(), () => services.latticeModule?.close()]],
+        // Writers stay open until here, so a turn that ended meanwhile is saved (message-receipt.md).
+        () => services.directMessages?.close(), () => services.conversationAssembly?.close(), () => transport.close(), () => services.execution && transport.client.close(),
+        // After transport, before the members and usage its calls need: its sockets answer as long as they did before.
+        () => services.authMediationRelay?.close(), () => services.authMediationCallerSockets?.close(), () => services.authMediationModule?.close(),
+        () => services.members?.close(), () => notifications.close(), () => services.homeFront?.stop(), () => services.usageAssembly?.close(), () => services.diagnosticsModule?.close(),
+        // The public port (docker 18891 -> the gateway) answers until every other step is done: a swap's outage starts at the kill, not at SIGTERM.
+        () => gateway?.close(),
+        () => socketDirectory && rm(socketDirectory, { recursive: true, force: true }),
+        // Last: a stall during shutdown is still written.
+        () => stopStallWatch?.(),
+      ]) {
+        // An array is chains that run side by side, each in its own order.
+        if (Array.isArray(stop)) await Promise.all(stop.map(async chain => { for (const item of chain) await step(item) }))
+        else await step(stop)
       }
       if (errors.length) throw new AggregateError(errors, 'APPLICATION_CLOSE_FAILED')
     })()
@@ -293,7 +352,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
   let stopping = null
   const stop = () => {
     stopping ??= (async () => {
-      stopRequested = true; services.remoteSeatListener?.close()
+      stopRequested = true; services.remoteSeatListener?.close(); cliRegistration?.close()
       interrupt()
       await contact('onShutdownSignal', SHUTDOWN_SIGNAL_MS, { phase: started ? 'running' : 'starting' })
       await starting?.catch(() => {})

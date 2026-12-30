@@ -92,7 +92,7 @@ public sealed class AvatarActionsView : Grid, IDisposable
     {
         const double side = 220;
         var radius = variant == AvatarVariant.Small ? side * .31 : 20;
-        var accent = BellColors.Accent(bot.Color);
+        var accent = BellColors.Accent(bot.Id, bot.Color);
         var box = new Border { Width = side, Height = side, CornerRadius = new CornerRadius(radius), HorizontalAlignment = HorizontalAlignment.Center, Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative), GradientStops = [new GradientStop(Color.FromArgb(190, accent.R, accent.G, accent.B), 0), new GradientStop(accent, 1)] } };
         if (previewImage is not null) box.Background = new ImageBrush(previewImage) { Stretch = Stretch.UniformToFill };
         else if (previewFailed) box.Child = new TextBlock { Text = System.Globalization.StringInfo.GetNextTextElement(bot.Name.Length == 0 ? "B" : bot.Name), FontSize = 72, FontWeight = FontWeight.Bold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };

@@ -32,8 +32,18 @@ function profileInput(body) {
   return Object.hasOwn(rest, 'assignment') ? rest : { ...rest, assignment: position }
 }
 
-export function createMemberProfileApi({ bots, transport, administration, memory, characterSheets, sources, store }) {
+export function createMemberProfileApi({ bots, transport, administration, memory, characterSheets, sources, store, seatClones = null, models = null }) {
   const readMember = id => bots.readMember ? bots.readMember(id) : bots.get(id)
+  // profiles.md "Model pill display label": labelOf is synchronous and never waits; no label means no key.
+  const labelled = (value, harness = value?.harness) => {
+    const modelLabel = value?.model ? models?.labelOf?.(harness, value.model) : null
+    return modelLabel ? { ...value, modelLabel } : value
+  }
+  // limit-wait.md "Part 2": the key is there only while the member waits for a limit.
+  const readLimitWait = id => {
+    const wait = transport?.limitWait?.(id)
+    return wait ? { limitWait: wait } : {}
+  }
   return async (request, response, url, measure = (_stage, run) => run()) => {
     if (request.method === 'GET' && url.pathname === '/api/bots') {
       const all = await measure('profiles.read', () => bots.listForClient ? bots.listForClient() : [...bots.values()])
@@ -44,6 +54,8 @@ export function createMemberProfileApi({ bots, transport, administration, memory
         measure('runningBots', () => transport.runningBots(all.filter(bot => !deleting(bot) && listingState(bot.id) === 'active'))),
         measure('recentViews', () => store.recentViews ? store.recentViews(all.map(bot => bot.id)) : store.timelineViews?.(all.map(bot => bot.id))),
       ])
+      // ?profile=omit leaves the long profile texts out (F71). Absent means "not loaded": the client reads GET /api/bots/:id.
+      const compact = url.searchParams.get('profile') === 'omit'
       const list = await measure('timeline', () => Promise.all(all.map(async bot => {
         const last = recentTimeline(await sources('bots', bot.id, views?.get(bot.id), true))
         const view = administration.view?.(bot)
@@ -68,15 +80,13 @@ export function createMemberProfileApi({ bots, transport, administration, memory
           pinned: Boolean(bot.pinnedAt),
           pinnedAt: bot.pinnedAt ?? null,
           color: bot.color ?? 'violet',
-          profileText: bot.profileText ?? '',
-          personality: bot.personality ?? '',
-          speechStyle: bot.speechStyle ?? '',
+          ...(compact ? {} : { profileText: bot.profileText ?? '', personality: bot.personality ?? '', speechStyle: bot.speechStyle ?? '' }),
           // Position alias boundary (job-titles.md): old clients read position, new ones assignment.
           position: bot.assignment ?? bot.position ?? '',
           assignment: bot.assignment ?? bot.position ?? '',
           jobTitleId: bot.jobTitleId ?? '',
           jobTitle: bot.jobTitle ?? null,
-          role: bot.role ?? '',
+          ...(compact ? {} : { role: bot.role ?? '' }),
           terminalId: bot.terminalId ?? '',
           projectRoot: bot.projectRoot ?? '',
           ...avatars,
@@ -91,19 +101,26 @@ export function createMemberProfileApi({ bots, transport, administration, memory
       })))
       // Serialize only the current listing state after all asynchronous timeline reads.
       const current = []
+      // SC6 (seat-clones README): display only; a Bot without active clones has no key.
+      const cloneCounts = seatClones?.activeCounts?.() ?? {}
+      const addressable = seatClones?.addressableClones?.() ?? {}
       for (const item of list) {
         const state = listingState(item.id)
         if (state === 'absent') continue
         if (state === 'pending') { item.deleting = true; item.online = false }
         item.currentWork = readCurrentWork(transport, state === 'active' ? bots.get(item.id) : null)
+        if (!item.deleting && cloneCounts[item.id] >= 1) item.activeCloneCount = cloneCounts[item.id]
+        // clone-chat.md: only the two public keys; sessionName never leaves the Body.
+        if (!item.deleting && addressable[item.id]?.length) item.clones = addressable[item.id].map(({ cloneId, number }) => ({ cloneId, ...(number ? { number } : {}) }))
         // Bot DTO 'account' (harness-accounts.md): absent when the body or the engine has no accounts.
         const account = readSeatAccount(transport, item.id)
         if (account !== undefined) item.account = state === 'active' ? account : null
         const seatLaunch = readSeatLaunch(transport, item.id)
         if (seatLaunch !== undefined) item.seatLaunch = state === 'active' ? seatLaunch : null
         const activeFallback = readSeatFallback(transport, item.id)
-        if (activeFallback !== undefined) item.activeFallback = state === 'active' ? activeFallback : null
-        current.push(item)
+        if (activeFallback !== undefined) item.activeFallback = state === 'active' ? labelled(activeFallback) : null
+        if (state === 'active') Object.assign(item, readLimitWait(item.id))
+        current.push(labelled(item))
       }
       // a480: pinned Bots first by the time they were pinned, then the rest in the order above (Array sort is stable).
       current.sort((a, b) => Boolean(b.pinnedAt) - Boolean(a.pinnedAt)
@@ -115,7 +132,7 @@ export function createMemberProfileApi({ bots, transport, administration, memory
       if (!input) return json(response, 400, { error: 'BOT_UPDATE_FIELD_INVALID' })
       const bot = await bots.create(input)
       await memory?.ensureScope(bot.id, 'personal')
-      return json(response, 201, { bot })
+      return json(response, 201, { bot: labelled(bot) })
     }
     const sheetListMatch = url.pathname.match(/^\/api\/bots\/([a-z0-9-]+)\/character-sheet$/u)
     if (request.method === 'GET' && sheetListMatch) {
@@ -163,17 +180,23 @@ export function createMemberProfileApi({ bots, transport, administration, memory
     const profileMatch = url.pathname.match(/^\/api\/bots\/([a-z0-9-]+)$/u)
     if (profileMatch) {
       const botId = profileMatch[1]
-      const bot = await readMember(botId)
+      // ?avatar=omit leaves the four image bodies out (F99); avatar editors read without it.
+      const compact = request.method === 'GET' && url.searchParams.get('avatar') === 'omit'
+      const bot = await (compact && bots.readMemberSummary ? bots.readMemberSummary(botId) : readMember(botId))
       if (!bot) return json(response, 404, { error: 'BOT_NOT_FOUND' })
       if (request.method === 'GET') {
         const view = administration.view?.(bot) ?? bot, account = readSeatAccount(transport, botId), seatLaunch = readSeatLaunch(transport, botId), activeFallback = readSeatFallback(transport, botId)
-        return json(response, 200, { bot: { ...view, ...(account === undefined ? {} : { account }), ...(seatLaunch === undefined ? {} : { seatLaunch }), ...(activeFallback === undefined ? {} : { activeFallback }) } })
+        const full = labelled({ ...view, ...readLimitWait(botId), ...(account === undefined ? {} : { account }), ...(seatLaunch === undefined ? {} : { seatLaunch }), ...(activeFallback === undefined ? {} : { activeFallback: labelled(activeFallback) }) })
+        if (!compact) return json(response, 200, { bot: full })
+        // Stripped here too: an older members child and a plain registry answer the full profile.
+        const { avatar, avatarLarge, avatarSource, avatarLargeSource, ...rest } = full
+        return json(response, 200, { bot: { ...rest, hasAvatar: rest.hasAvatar ?? Boolean(avatar), hasAvatarLarge: rest.hasAvatarLarge ?? Boolean(avatarLarge) } })
       }
       if (request.method === 'PATCH') {
         const input = profileInput(await readJson(request))
         if (!input) return json(response, 400, { error: 'BOT_UPDATE_FIELD_INVALID' })
         const updated = await administration.update(botId, input)
-        return json(response, 200, updated)
+        return json(response, 200, updated?.bot ? { ...updated, bot: labelled(updated.bot) } : updated)
       }
     }
 

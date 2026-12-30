@@ -270,8 +270,7 @@
   <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Отправить данные</value></data>
   <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>URL официального сайта недоступен. Обновите статус.</value></data>
   <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>Не удалось определить, к чему применить действие. Обновите статус.</value></data>
-  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Код входа</value></data>
-  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Отправляем…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Выполняется вход…</value></data>
   <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Отправить код</value></data>
   <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Открыть официальный сайт</value></data>
   <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Не удалось открыть официальный сайт. {0}</value></data>
@@ -356,6 +355,8 @@
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Решение</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Открыть решение</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Детали и заметки удалены</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Детали и заметки перенесены в хранилище</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Дерево</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>История {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Инструмент</value></data>
@@ -542,16 +543,13 @@
   <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Ответить</value></data>
   <data name="MessageCard_replyButton_2" xml:space="preserve"><value>Ответить на сообщение</value></data>
   <data name="OnboardingView_Accept_1" xml:space="preserve"><value>Не удалось получить статус входа.</value></data>
-  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Вход выполнен. Подтвердите его и начните беседу с помощником.</value></data>
   <data name="OnboardingView_Description_2" xml:space="preserve"><value>Проверьте, что нужно сделать для входа.</value></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>Не удалось войти. Посмотрите указанную причину.</value></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>Ожидание входа на официальном сайте.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>Начало работы с BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Выберите ИИ и войдите на его официальном сайте. Затем настройте всё в беседе с помощником.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Выберите первый ИИ и войдите на официальном сайте. Другие ИИ можно добавить позже в настройках.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Вход на сайте</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Подтвердить и начать</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Обновить статус</value></data>
-  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Сменить ИИ</value></data>
   <data name="OnboardingView_Render_7" xml:space="preserve"><value>Сменить сервер</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Экран входа обновился. Проверьте статус, прежде чем продолжить.</value></data>
   <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Завершите вход на официальном сайте и проверьте статус снова.</value></data>
@@ -848,8 +846,8 @@
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Не удалось открыть браузер. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Встроенный ресурс {0} не найден.</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>В product.json нет ключа {0}.</value></data>
-  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Поручить настройку ИИ</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Передайте URL GitHub и запрос ИИ, который может управлять ПК.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Поручить настройку ИИ (рекомендуется)</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Передайте инструкцию ИИ с доступом к ПК (Claude Code, Codex, Cursor и др.), чтобы он запустил сервер. Введите полученный URL на предыдущем экране.</value></data>
   <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>Копировать URL и запрос</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Открыть GitHub в браузере</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Открыть инструкцию для ПК и файлы</value></data>
@@ -857,9 +855,9 @@
   <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>Далее</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Запустите BellTeam на своём ПК или сервере и подключитесь из приложения.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Первый запуск</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>От подготовки Docker до подключения</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Доверьте настройку ИИ или выполните 3 шага на ПК</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Сервер уже готов</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>На этом компьютере введите http://localhost:18891, на другом компьютере в той же сети — URL сервера BellTeam. Для внешних подключений используйте HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Введите URL, показанный при запуске (на том же ПК — http://localhost:18891, на смартфоне или другом ПК — например, http://192.168.x.x:18891). Для внешнего подключения используйте HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam недоступен</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Убедитесь, что сервер работает и устройство в той же сети, затем повторите попытку.</value></data>
@@ -1125,7 +1123,7 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Удалить задачу «{0}» из расписания? Результаты запусков сохранятся. Восстановить задачу нельзя.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Условия использования</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Оператор: kitepon.dev　Связь: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Продолжить без подписки (бесплатно: общение с помощником при первоначальной настройке, просмотр, экспорт)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Бесплатно подключить сервер и начать настройку</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Условия использования</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Политика конфиденциальности</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Поддержка</value></data>
@@ -1195,4 +1193,83 @@
   <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>Этот MCP нельзя изменить.</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>MCP не найден (уже удалён).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Не удалось принять данные: {0}</value></data>
+  <data name="AuthGuide_LeadPasteCode" xml:space="preserve"><value>Войдите на официальном сайте и вставьте полученный код авторизации.</value></data>
+  <data name="AuthGuide_LeadDeviceCode" xml:space="preserve"><value>Скопируйте код подтверждения ниже, откройте официальный сайт и введите код для входа.</value></data>
+  <data name="AuthGuide_LeadOpenUrl" xml:space="preserve"><value>Откройте официальный сайт и завершите вход. Экран сменится автоматически.</value></data>
+  <data name="AuthGuide_LeadSelect" xml:space="preserve"><value>Выберите способ входа на официальном сайте.</value></data>
+  <data name="AuthGuide_Step1Open" xml:space="preserve"><value>1. Откройте официальный сайт и войдите</value></data>
+  <data name="AuthGuide_Step1Caption" xml:space="preserve"><value>Если после входа появится код авторизации, скопируйте его.</value></data>
+  <data name="AuthGuide_CopyUrl" xml:space="preserve"><value>Копировать URL</value></data>
+  <data name="AuthGuide_Step1Code" xml:space="preserve"><value>1. Скопируйте код подтверждения</value></data>
+  <data name="AuthGuide_Step2Code" xml:space="preserve"><value>2. Откройте официальный сайт и введите код</value></data>
+  <data name="AuthGuide_WaitingDevice" xml:space="preserve"><value>Ожидание завершения входа…</value></data>
+  <data name="AuthGuide_Step2Paste" xml:space="preserve"><value>2. Вставьте полученный код авторизации</value></data>
+  <data name="AuthGuide_CodePrompt" xml:space="preserve"><value>Вставьте код авторизации</value></data>
+  <data name="AuthGuide_Paste" xml:space="preserve"><value>Вставить</value></data>
+  <data name="AuthGuide_WaitingBrowser" xml:space="preserve"><value>Ожидание входа в браузере… (экран сменится автоматически)</value></data>
+  <data name="AuthGuide_TerminalDisclosure" xml:space="preserve"><value>Показать терминал и управление клавишами (при проблемах)</value></data>
+  <data name="AuthGuide_TerminalStarting" xml:space="preserve"><value>Запуск CLI…</value></data>
+  <data name="Onboarding_PhaseTitle" xml:space="preserve"><value>Вход на официальном сайте {0}</value></data>
+  <data name="Onboarding_SwitchAi" xml:space="preserve"><value>Выбрать другой ИИ</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>Вход выполнен</value></data>
+  <data name="Onboarding_DoneBody" xml:space="preserve"><value>Начните беседу с помощником, чтобы создать свою первую команду ИИ.</value></data>
+  <data name="Onboarding_StartGuide" xml:space="preserve"><value>Начать беседу с помощником</value></data>
+  <data name="Onboarding_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max или Anthropic API)</value></data>
+  <data name="Onboarding_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro или OpenAI API)</value></data>
+  <data name="Onboarding_CueGrok" xml:space="preserve"><value>xAI Grok CLI (аккаунт xAI или API)</value></data>
+  <data name="Onboarding_CueCursor" xml:space="preserve"><value>Cursor CLI (аккаунт Cursor)</value></data>
+  <data name="Onboarding_CueAntigravity" xml:space="preserve"><value>Google Antigravity (рекомендуется отдельный аккаунт Google для ИИ)</value></data>
+  <data name="Onboarding_AntigravityTitle" xml:space="preserve"><value>Проверьте аккаунт Google для Antigravity</value></data>
+  <data name="Onboarding_AntigravityBody" xml:space="preserve"><value>Рекомендуем войти с отдельным аккаунтом Google, предназначенным только для Antigravity, и сохранить основной аккаунт для повседневного использования. Продолжить?</value></data>
+  <data name="Onboarding_PreparingInstall" xml:space="preserve"><value>Подготовка официального инструмента… (при первом запуске около 20–30 секунд)</value></data>
+  <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Подготовка официальной страницы входа…</value></data>
+  <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>Сервер BellTeam работает на Mac, ПК с Windows или Linux. Одного смартфона недостаточно. Если сервер уже запущен, введите URL на предыдущем экране.</value></data>
+  <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Руководство по установке сервера, начальная настройка с помощником, просмотр и экспорт бесплатны</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Удалять (по умолчанию)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Срок хранения</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>История чатов</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Рабочие папки</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Журналы работы ИИ</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Загруженные библиотеки и артефакты</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Завершённые задачи</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} дн.</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Бессрочно</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Данные старше указанного срока будут удалены безвозвратно.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Данные старше указанного срока будут скопированы в место хранения и после проверки удалены с этого сервера. Загруженные библиотеки и созданные файлы будут удалены без копирования. Содержимое доступно всем, у кого есть доступ к месту хранения. Копия там может оказаться единственной. Журнал аудита аутентификации (источник вызова, имя элемента, папка, путь API, без секретных значений) также будет скопирован в место хранения.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Старая история чатов больше не будет отображаться.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Неиспользуемые рабочие папки будут перемещены в хранилище. При необходимости Bot вернёт их.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>По истечении срока у завершённых задач удаляются детали и заметки. Названия и даты сохраняются. Копии остаются в истории Git графика задач.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Ничего не удалено. Причина: {0}. Однако записи аудита аутентификации удаляются через 90 дней.</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Сохранить</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>Настройки NAS</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Сервер</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Имя общего ресурса</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Папка</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Имя пользователя</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Пароль</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Проверить подключение</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Доступно</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Настройки Google Drive</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Войти</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Введите этот код на странице входа: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Открыть страницу входа</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Последний запуск: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Удалено: {0} · Перемещено: {1} · Ошибок: {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Настройки хранения старых данных недоступны на этом сервере.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Загрузка…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Не удалось загрузить настройки: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Хранилище не настроено</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>Хранилище недоступно</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Не удалось войти в хранилище</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Общая папка не найдена</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>Хранилище отличается от указанного при настройке</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Ожидание завершения входа</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Вход запрещён</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Время для входа истекло</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>В хранилище нет свободного места</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Запись в хранилище невозможна</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>При проверке копии обнаружены расхождения</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Не удалось прочитать настройки срока хранения</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Ошибка хранилища</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Ничего не удалим, пока вы не выберете и не сохраните способ.</value></data>
 </root>

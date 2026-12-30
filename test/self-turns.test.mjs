@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -52,6 +52,18 @@ test('初めて見るBotは今の位置から始め、過去のターンを画�
   assert.deepEqual(answers, [])
   const saved = JSON.parse(await readFile(statePath, 'utf8'))
   assert.deepEqual(saved.bots['bot-r'], { project: bots.get('bot-r').project, checkToken: 'tloc1.fixture1', cursor: 'c1', seen: ['a'], lastCompletedAt: 1000 })
+  await cleanup()
+})
+
+test('何も変わらない読みは状態ファイルを書き直さない (F34)', async () => {
+  const same = { status: 'delta', throughCursor: 'c1', page: { complete: true }, turns: [] }
+  const { service, reads, statePath, cleanup } = await feed([{ status: 'snapshot', throughCursor: 'c1', turns: [] }, same], { changed: async () => false })
+  await service.poll()
+  const first = await stat(statePath)
+  service.pending.add('bot-r')
+  await service.poll()
+  assert.equal(reads.length, 2)
+  assert.equal((await stat(statePath)).ino, first.ino)
   await cleanup()
 })
 
@@ -267,9 +279,9 @@ test('読み直しが書きかけに当たった時は位置を変えず、記�
 
 test('Throughlineへv2で全文を求め、v2でない返事は受け取らない', async () => {
   const calls = []
-  const run = async (command, args) => { calls.push([command, args]); return { stdout: JSON.stringify({ schema: 'throughline.observer_read.v2', status: 'delta', turns: [] }) } }
+  const run = async args => { calls.push(args); return { stdout: JSON.stringify({ schema: 'throughline.observer_read.v2', status: 'delta', turns: [] }) } }
   await readObserverTurns({ project: '/p', afterCursor: 'c1', throughCursor: 'c2', pageToken: 't' }, { run })
-  assert.deepEqual(calls, [['throughline', ['observer-read', '--project', '/p', '--wire', 'v2', '--limit', '100', '--json', '--after-cursor', 'c1', '--through-cursor', 'c2', '--page-token', 't']]])
+  assert.deepEqual(calls, [['observer-read', '--project', '/p', '--wire', 'v2', '--limit', '100', '--json', '--after-cursor', 'c1', '--through-cursor', 'c2', '--page-token', 't']])
   const old = async () => ({ stdout: JSON.stringify({ schema: 'throughline.observer_read.v1', status: 'delta', turns: [] }) })
   await assert.rejects(readObserverTurns({ project: '/p' }, { run: old }), /THROUGHLINE_OBSERVER_READ_INVALID/)
 })
@@ -284,7 +296,7 @@ test('同じ理由で失敗し続けるBotは理由つきで1回だけ報告し�
     },
   })
   for (let i = 0; i < 3; i++) await service.poll()
-  assert.deepEqual(reported, [{ message: 'BellTeam self turns: bot-r OBSERVER_CONSUME_FAILED', reason: 'CONVERSATION_OBSERVER_SOURCE_CHANGED' }])
+  assert.deepEqual(reported, [{ message: 'BellTeam self turns: bot-r OBSERVER_CONSUME_FAILED', reason: 'CONVERSATION_OBSERVER_SOURCE_CHANGED', target: 'bot-r' }])
   failing = false
   await service.poll()
   failing = true
@@ -334,7 +346,7 @@ test('windowから落ちた恐れ（historyTruncated）の時だけBugHubへ出�
   assert.equal(logged.length, 1)
   assert.equal(logged[0].historyTruncated, true)
   assert.equal(reported.length, 1)
-  assert.deepEqual(reported[0], { message: 'BellTeam self turns: bot-r の読み直しで、古いターンが記録の窓から落ちた恐れがあります', reason: 'OBSERVER_RESYNC_REQUIRED' })
+  assert.deepEqual(reported[0], { message: 'BellTeam self turns: bot-r の読み直しで、古いターンが記録の窓から落ちた恐れがあります', reason: 'OBSERVER_RESYNC_REQUIRED', target: 'bot-r' })
   await cleanup()
 })
 
@@ -352,7 +364,7 @@ test('読み直しの記録は時刻付きの1行で追記し、書けなくて�
 
 test('since読みの引数は--since-completed-atだけで、cursor系を付けない', async () => {
   const calls = []
-  const run = async (command, args) => { calls.push(args); return { stdout: JSON.stringify({ schema: 'throughline.observer_read.v2', status: 'since', turns: [] }) } }
+  const run = async args => { calls.push(args); return { stdout: JSON.stringify({ schema: 'throughline.observer_read.v2', status: 'since', turns: [] }) } }
   await readObserverTurns({ project: '/p', afterCursor: 'c1', sinceCompletedAt: 1234 }, { run })
   assert.deepEqual(calls, [['observer-read', '--project', '/p', '--wire', 'v2', '--limit', '100', '--json', '--since-completed-at', '1234']])
 })

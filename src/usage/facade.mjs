@@ -8,6 +8,11 @@ import { CLI_IDS } from './harness-cli-notice.mjs'
 export function createUsageFacade({ request, projection, toolsDirectory }) {
   const events = new EventEmitter()
   const call = (method, params, context) => request(method, params, context)
+  // An older usage child refuses locale before accepting; ask once more without it (ja text), so body and usage update in either order.
+  const localized = (locale, send) => locale === undefined ? send({}) : send({ locale }).catch(error => {
+    if (error?.code !== 'USAGE_INPUT_INVALID' || error.outcome !== 'not_accepted') throw error
+    return send({})
+  })
   const fallbackCall = async (method, params, context) => {
     try { return await call(method, params, context) }
     catch (error) {
@@ -94,7 +99,7 @@ export function createUsageFacade({ request, projection, toolsDirectory }) {
       currentCredential: (scope, context) => call('secrets.current', { scope }, context),
       unbindCredential: (handle, scope, context) => call('secrets.unbind', { handle, scope }, context),
       revokeTerminalRequests: (scope, context) => call('secrets.revokeTerminalRequests', { scope }, context),
-      submit: (id, value, context) => call('secrets.submit', { id, value }, context),
+      submit: (id, value, context, locale) => localized(locale, extra => call('secrets.submit', { id, value, ...extra }, context)),
       resolveValue: (id, context) => call('secrets.resolveRequest', { id }, context),
       bindCredential: (id, scope, context) => call('secrets.bind', { id, scope }, context),
       credential: (handle, target, context) => call('secrets.credential', { handle, context: target }, context),
@@ -108,7 +113,7 @@ export function createUsageFacade({ request, projection, toolsDirectory }) {
       putCredential: (scope, value, context) => call('secrets.put', { scope, value }, context),
       eraseCredential: (scope, context) => call('secrets.erase', { scope }, context),
       refreshCredentials: context => call('secrets.refresh', {}, context),
-      cancel: (id, context) => call('secrets.cancel', { id }, context),
+      cancel: (id, context, locale) => localized(locale, extra => call('secrets.cancel', { id, ...extra }, context)),
       withdraw: (id, botId, context) => call('secrets.withdraw', { id }, context),
       notifyOwnerGuide: (id, context) => call('secrets.notifyOwnerGuide', { id }, context),
       // secret-mirror.md: status changes of the projected requests, never a value or a path.
@@ -118,7 +123,7 @@ export function createUsageFacade({ request, projection, toolsDirectory }) {
     ownerQuestions: {
       ...cards('question'),
       create: ({ botId, ...input }, context) => call('questions.create', input, context),
-      answer: (id, input, context) => call('questions.answer', { id, input }, context),
+      answer: (id, { locale, ...input }, context) => localized(locale, extra => call('questions.answer', { id, input: { ...input, ...extra } }, context)),
     },
     // a485: the home part; system calls from the body only. The answer's `row` is the guard's set, kept by the body.
     home: {

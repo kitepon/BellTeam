@@ -270,8 +270,7 @@ Zaustavljanje obavijesti također nije uspjelo.{0}</value></data>
   <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Pošalji unos</value></data>
   <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>URL službene stranice nije dostupan. Osvježite stanje.</value></data>
   <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>Cilj radnje nije poznat. Osvježite stanje.</value></data>
-  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Kôd za prijavu</value></data>
-  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Slanje…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Provjera…</value></data>
   <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Pošalji kôd</value></data>
   <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Otvori službenu stranicu</value></data>
   <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Otvaranje službene stranice nije uspjelo. {0}</value></data>
@@ -356,6 +355,8 @@ Zaustavljanje obavijesti također nije uspjelo.{0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Odluka</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Otvori odluku</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Pojedinosti i bilješke su izbrisane</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Pojedinosti i bilješke premještene su u pohranu</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Stablo</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Povijest {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Alat</value></data>
@@ -542,16 +543,13 @@ Zaustavljanje obavijesti također nije uspjelo.{0}</value></data>
   <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Odgovori</value></data>
   <data name="MessageCard_replyButton_2" xml:space="preserve"><value>Odgovori na ovu poruku</value></data>
   <data name="OnboardingView_Accept_1" xml:space="preserve"><value>Ne mogu očitati status prijave.</value></data>
-  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Prijava je potvrđena. Potvrdite za početak razgovora s vodičem.</value></data>
   <data name="OnboardingView_Description_2" xml:space="preserve"><value>Provjerite korake potrebne za prijavu.</value></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>Prijava nije uspjela. Provjerite prikazani razlog.</value></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>Čeka se dovršetak službene prijave.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>Početak rada s BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Odaberite AI za početak i prijavite se na službenoj stranici. Zatim dovršite postavljanje kroz razgovor s vodičem.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Odaberite prvi AI i prijavite se na službenoj stranici. Ostale možete dodati u postavkama bilo kada.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Službena prijava</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Provjeri i započni</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Osvježi status prijave</value></data>
-  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Promijeni AI</value></data>
   <data name="OnboardingView_Render_7" xml:space="preserve"><value>Promijeni poslužitelj</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Zaslon za prijavu je osvježen. Prije nastavka provjerite status.</value></data>
   <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Dovršite službenu prijavu pa ponovno provjerite status.</value></data>
@@ -848,8 +846,8 @@ Zaustavljanje obavijesti također nije uspjelo.{0}</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Preglednik se nije mogao otvoriti. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Ugrađeni dokument {0} nije pronađen.</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>Nedostaje {0} u datoteci product.json.</value></data>
-  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Prepusti postavljanje AI-ju</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Proslijedite GitHub URL i zahtjev AI-ju koji može upravljati računalom.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Prepustite postavljanje AI-ju (preporučeno)</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Predajte upute AI-ju koji može upravljati računalom (Claude Code, Codex, Cursor itd.) da pokrene poslužitelj pa unesite prikazani URL na prethodnom zaslonu.</value></data>
   <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>Kopiraj URL i zahtjev</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Otvori GitHub u pregledniku</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Otvori upute i datoteke za PC</value></data>
@@ -857,9 +855,9 @@ Zaustavljanje obavijesti također nije uspjelo.{0}</value></data>
   <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>Dalje</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Pokrenite BellTeam na svom računalu ili poslužitelju i povežite se iz ove aplikacije.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Prva uporaba</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Od pripreme za Docker do povezivanja aplikacije</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Prepustite postavljanje AI-ju ili ga obavite u 3 koraka na računalu</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Imam poslužitelj</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Za isto računalo unesite http://localhost:18891, a za drugo računalo na istoj mreži URL njegova poslužitelja BellTeam. Za vanjske veze koristite HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Unesite URL prikazan pri pokretanju (na istom računalu http://localhost:18891, na mobitelu ili drugom računalu npr. http://192.168.x.x:18891). Za vanjske veze koristite HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Veza s BellTeam nije uspjela</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Provjerite radi li poslužitelj i je li ovaj uređaj na istoj mreži pa pokušajte ponovno.</value></data>
@@ -1125,7 +1123,7 @@ Zaustavljanje obavijesti također nije uspjelo.{0}</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Raspored „{0}” bit će izbrisan. Dosadašnji rezultati ostaju. Brisanje je nepovratno.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Uvjeti korištenja</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Pružatelj usluge: kitepon.dev　Kontakt: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Nastavi bez pretplate (besplatno: razgovor s vodičem tijekom početnog postavljanja, pregled, izvoz)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Besplatno nastavite s povezivanjem i početnim postavljanjem poslužitelja</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Uvjeti korištenja</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Pravila privatnosti</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Podrška</value></data>
@@ -1195,4 +1193,83 @@ Zaustavljanje obavijesti također nije uspjelo.{0}</value></data>
   <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>Ovaj MCP nije moguće mijenjati.</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>MCP nije pronađen (već je izbrisan).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Unos nije prihvaćen: {0}</value></data>
+  <data name="AuthGuide_LeadPasteCode" xml:space="preserve"><value>Prijavite se na službenoj stranici i zalijepite prikazani kod za autentifikaciju.</value></data>
+  <data name="AuthGuide_LeadDeviceCode" xml:space="preserve"><value>Kopirajte kod za potvrdu u nastavku, otvorite službenu stranicu i unesite kod za prijavu.</value></data>
+  <data name="AuthGuide_LeadOpenUrl" xml:space="preserve"><value>Otvorite službenu stranicu i dovršite prijavu. Zaslon će se automatski promijeniti.</value></data>
+  <data name="AuthGuide_LeadSelect" xml:space="preserve"><value>Odaberite način prijave na službenoj stranici.</value></data>
+  <data name="AuthGuide_Step1Open" xml:space="preserve"><value>1. Otvorite službenu stranicu i prijavite se</value></data>
+  <data name="AuthGuide_Step1Caption" xml:space="preserve"><value>Ako se nakon prijave prikaže kod za autentifikaciju, kopirajte ga.</value></data>
+  <data name="AuthGuide_CopyUrl" xml:space="preserve"><value>Kopiraj URL</value></data>
+  <data name="AuthGuide_Step1Code" xml:space="preserve"><value>1. Kopirajte kod za potvrdu</value></data>
+  <data name="AuthGuide_Step2Code" xml:space="preserve"><value>2. Otvorite službenu stranicu i unesite kod</value></data>
+  <data name="AuthGuide_WaitingDevice" xml:space="preserve"><value>Čeka se dovršetak prijave…</value></data>
+  <data name="AuthGuide_Step2Paste" xml:space="preserve"><value>2. Zalijepite prikazani kod za autentifikaciju</value></data>
+  <data name="AuthGuide_CodePrompt" xml:space="preserve"><value>Zalijepite kod za autentifikaciju</value></data>
+  <data name="AuthGuide_Paste" xml:space="preserve"><value>Zalijepi</value></data>
+  <data name="AuthGuide_WaitingBrowser" xml:space="preserve"><value>Čeka se prijava u pregledniku… (Zaslon će se automatski promijeniti nakon prijave.)</value></data>
+  <data name="AuthGuide_TerminalDisclosure" xml:space="preserve"><value>Prikaži terminal i pritiske tipki (u slučaju poteškoća)</value></data>
+  <data name="AuthGuide_TerminalStarting" xml:space="preserve"><value>Pokretanje CLI-ja…</value></data>
+  <data name="Onboarding_PhaseTitle" xml:space="preserve"><value>Službena prijava za {0}</value></data>
+  <data name="Onboarding_SwitchAi" xml:space="preserve"><value>Odaberi drugi AI</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>Prijava je dovršena</value></data>
+  <data name="Onboarding_DoneBody" xml:space="preserve"><value>Započnite razgovor s vodičem i sastavite svoj prvi AI tim.</value></data>
+  <data name="Onboarding_StartGuide" xml:space="preserve"><value>Započni razgovor s vodičem</value></data>
+  <data name="Onboarding_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max ili Anthropic API)</value></data>
+  <data name="Onboarding_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro ili OpenAI API)</value></data>
+  <data name="Onboarding_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI račun ili API)</value></data>
+  <data name="Onboarding_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor račun)</value></data>
+  <data name="Onboarding_CueAntigravity" xml:space="preserve"><value>Google Antigravity (preporučuje se zaseban Google račun za AI)</value></data>
+  <data name="Onboarding_AntigravityTitle" xml:space="preserve"><value>Provjerite Google račun za Antigravity</value></data>
+  <data name="Onboarding_AntigravityBody" xml:space="preserve"><value>Preporučujemo da za prijavu koristite zaseban Google račun samo za Antigravity, odvojen od svakodnevnog računa. Želite li nastaviti?</value></data>
+  <data name="Onboarding_PreparingInstall" xml:space="preserve"><value>Priprema službenog alata… (Prvi put traje oko 20–30 sekundi.)</value></data>
+  <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Priprema službenog zaslona za prijavu…</value></data>
+  <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>Poslužitelj BellTeam radi na računalima Mac, Windows i Linux (mobitel sam nije dovoljan). Ako već radi, unesite URL na prethodnom zaslonu.</value></data>
+  <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Vodič za instalaciju poslužitelja, početno postavljanje s vodičem, pregled i izvoz besplatni su.</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Izbriši (zadano)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Razdoblje čuvanja</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Povijest razgovora</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Radne mape</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Zapisi izvršavanja AI-ja</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Preuzete biblioteke i generirane datoteke</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Dovršeni zadaci</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} dana</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Bez ograničenja</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Podaci stariji od zadanog razdoblja trajno će se izbrisati.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Podatke starije od zadanog razdoblja kopiramo na odredište i nakon provjere brišemo s ovog poslužitelja. Preuzete biblioteke i generirane datoteke brišemo bez kopiranja. Svatko tko ima pristup odredištu može čitati sadržaj. Kopija na odredištu može biti jedina preostala kopija. Na odredište kopiramo i revizijske zapise o autentifikaciji (pozivatelj, naziv stavke, mapa i putanja API-ja, bez tajnih vrijednosti).</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Povijest starih razgovora više se neće prikazivati.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Nekorištene radne mape premjestit će se na odredište. Bot će ih vratiti po potrebi.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Nakon isteka roka uklanjaju se pojedinosti i bilješke dovršenih zadataka. Naslov i datumi ostaju. Kopije ostaju u Git povijesti plana.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Ništa nije izbrisano. Razlog: {0}. Revizijski zapisi o autentifikaciji ipak se brišu nakon 90 dana.</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Spremi</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>Postavke NAS-a</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Poslužitelj</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Naziv dijeljene mape</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Mapa</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Korisničko ime</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Lozinka</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Poveži i provjeri</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Spremno</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Postavke za Google Drive</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Prijavi se</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Na zaslonu za prijavu unesite ovaj kod: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Otvori zaslon za prijavu</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Zadnje izvršavanje: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Izbrisano: {0} · Premješteno: {1} · Neuspjelo: {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Postavke čuvanja podataka nisu dostupne na ovom poslužitelju.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Učitavanje…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Učitavanje postavki nije uspjelo: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Odredište nije postavljeno</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>Povezivanje s odredištem nije moguće</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Prijava na odredište nije uspjela</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Dijeljena mapa nije pronađena</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>Odredište se razlikuje od izvorno postavljenog</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Čeka se dovršetak prijave</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Prijava je odbijena</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Vrijeme za prijavu je isteklo</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>Na odredištu nema slobodnog prostora</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Pisanje na odredište nije moguće</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>Kopija se ne podudara s izvornikom</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Nije moguće pročitati postavke razdoblja čuvanja</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Došlo je do pogreške na odredištu</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Ništa se neće izbrisati dok ne odaberete i spremite način.</value></data>
 </root>

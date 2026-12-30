@@ -1,7 +1,7 @@
-import { latticeError } from '../lattice-protocol.mjs'
+import { latticeError, latticeRunReads } from '../lattice-protocol.mjs'
 import { objectSchema } from '../mcp-schema.mjs'
 import { recordBugLock } from './bug-lock.mjs'
-import { ADD_CHECK_CODE, START_CHECK_CODE, DONE_ROOT_CAUSE_CODE, addGate as defaultAddGate, draftLaneBots, isGeminiWeb, missingTaskKinds, taskKindRefusal, releaseAcceptanceAdvisory, todoDoneTarget, todoShowTarget, todoStartTarget } from './add-gate.mjs'
+import { ADD_CHECK_CODE, DONE_ROOT_CAUSE_CODE, addGate as defaultAddGate, draftLaneBots, isGeminiWeb, missingTaskKinds, taskKindRefusal, releaseAcceptanceAdvisory, todoDoneTarget, todoStartTarget, startReminder } from './add-gate.mjs'
 
 const WAIT_FORMS_WEB = 'Link the wait instead: other AI work needs a 前工程 or a connection to the task of the other chart. An Owner decision needs an approval-box 前工程; tell the Owner in your reply. External review or a fixed time needs a schedule connection.'
 const WAIT_FORMS = 'Other AI work needs a 前工程 or cross-chart task 接続. Owner judgment, device action or input needs an approval-box 前工程 and exactly one Approval Box card (request_decision). External review or a fixed time needs a schedule 接続 and no card.'
@@ -22,44 +22,42 @@ export const latticeTools = [
       '作業がぶつからないかの確かめ（witness の計画）で自分の工程が触るコードを、関数で申告する: ["todo","independence","witness","declare","--plan","p1","--task","t23","--owns","src/a.mjs#fn,src/a.mjs#Cls.method","--reads","src/b.mjs#g"]（自分の行だけ書く。全員がそろうと自動で判定し、そろうまでは waiting_for に未申告の工程が出る）。ファイルだけ（#なし）の申告はそのファイル全体を押さえるので、関数のないファイルと新しいファイルにだけ使う。まだ main に無い関数も名前で申告でき、新しい関数として残る（結果の declaration.new_names に近い名前が出るので、書き間違いがないか見る）。' +
       '前工程（同じ工程表の工程の完了を待つ）: ["todo","predecessor","add","--plan","p1","--task","t23","--after","p1/t10","--reason","..."]。他の工程表の工程を待つ時は 他条件に接続: ["todo","connect","condition","add","--plan","p1","--task","t23","--to","task:<工程表ID>/<plan>/<task>","--reason","..."]。set_schedule は、数時間〜数日にわたり再起動をまたぐ待ち（ストア審査、数日かかるnpm公開待ち）と指定時刻待ちだけに使う: template（until必須）かcommandとuntil と connect {project, plan, task} を渡し、指定時刻は kind="once"・at・command="true" と connect を渡す。非同期ジョブの確認用に、推測した遅延を kind="once" の at に置かない（誰かの作業や席の起動待ちは予定に逃がさず、その担当の lane に前工程を足す。終了コード0で接続解消・予定停止、75は次回再確認、非0や期限切れは担当レーンのBotへ一回だけ通知して予定停止）。接続は自分で ["todo","connect","condition","add","--to","schedule:<予定ID>"] と足さない（set_schedule が足す）。main-server の Body コンテナ内で走らせるコマンド（ビルド・テストなど）と、数分〜数十分で終わる外部の待ち（CI は gh run watch --exit-status を包んだ command、auto-merge設定済みPRのマージ、すぐ終わるnpm公開・URL開通の確認）を待つ時は start_process_wait {name, command, checkAfterMinutes, connect {project, plan, task}} を使う（connect は必須。その工程が in-progress なら先に todo retract。接続は本体が足すので schedule:pw-… を自分で足さない）。確認時刻を過ぎても動いていると催促が届くので、extend_process_wait か cancel_process_wait を呼ぶ。リモート席のローカルビルドは席の CLI で待つ。待っている相手の工程が既にあるならそれにつなぐ。無い時だけ、その人の lane に工程を足す。todo block is retired. ' + WAIT_FORMS +
       '優先接続: ["todo","connect","priority","--plan","p1","--task","t23","--reason","..."]。着手できたらすぐ動きたいという意思表示で、付けると、着手できるようになった時に作業中でも割り込んで知らせが届く。割り込まれて構わない時だけ付ける。付けなくても、手が空いていれば1分ごとの見回りが着手を促す（もう着手できる時は startable_now が返る。やめる時は --cancel）。' +
-      '迷ったら ["help"] を呼ぶ。着手（todo start）も工程ごとの最初の一回は TODO_START_OWNER_CHECK_REQUIRED が返るので、スキル assign-owner で自分の担当範囲か・対象設計図（SECTION diagrams）が揃っているか・バグ修正なら上流原因を一次根拠で特定してから編集するか確認し、問題なければ同じ todo start をもう一度呼んで着手する（担当外や図の欠落は着手せず差し戻す）。先に todo show でその工程を読んでいれば（30分以内）一回目で着手できるが、同じ確認は着手前に行う。kind: "bug" のバグ・障害修正工程の完了（todo done）は --message に①「原因: <発生メカニズムと一次根拠>」または②緊急止血のみ先行時に未完の kind: "bug" 根治工程を先に追加した上で「止血: <暫定措置> / 根治工程: <plan/task>」のいずれかが無いと TODO_DONE_ROOT_CAUSE_REQUIRED で拒否される。' +
-      'input は JSON ファイルを受け取るコマンド（plan create / plan revise / plan backchain）に渡す JSON オブジェクト。args に --input を書かない（自動で付く）。工程の lane は担当で、メンバーのBot ID（例: bot-09e6225c）を書くと画面に顔と名前が出る。オーナーの決裁待ちは lane approval-box（決裁箱）の工程にする（lane owner の工程は足さない）。lane は英数字と . _ - だけで、日本語の名前は Lattice に断られる（identifier_invalid）。それ以外の英数字はそのまま担当として出る。' +
+      '迷ったら ["help"] を呼ぶ。着手（todo start）は一回目で着手され、返事の advisory に確認事項が付く。作業の前に、スキル assign-owner で自分の担当範囲か・対象設計図（SECTION diagrams）が揃っているか・バグ修正なら上流原因を一次根拠で特定してから編集するかを確認し、担当外や図の欠落があれば todo retract で取り下げて差し戻す。kind: "bug" のバグ・障害修正工程の完了（todo done）は --message に①「原因: <発生メカニズムと一次根拠>」または②緊急止血のみ先行時に未完の kind: "bug" 根治工程を先に追加した上で「止血: <暫定措置> / 根治工程: <plan/task>」のいずれかが無いと TODO_DONE_ROOT_CAUSE_REQUIRED で拒否される。' +
+      'input は JSON ファイルを受け取るコマンド（plan create / plan revise / plan backchain）に渡す JSON オブジェクト。そのオブジェクトを JSON.stringify した文字列でも渡せる。call_mcp_tool を経由して呼ぶ時は文字列で渡す（入れ子のまま渡すと tasks / phases / steps の中身が欠ける）。args に --input を書かない（自動で付く）。工程の lane は担当で、メンバーのBot ID（例: bot-0123abcd）を書くと画面に顔と名前が出る。オーナーの決裁待ちは lane approval-box（決裁箱）の工程にする（lane owner の工程は足さない）。lane は英数字と . _ - だけで、日本語の名前は Lattice に断られる（identifier_invalid）。それ以外の英数字はそのまま担当として出る。' +
       '結果は {exitCode, result, stdout, stderr}。result は Lattice 自身の JSON で、断られた時も通常の結果として code と next_action（次にすること。detail.next_action のこともある）が入るので、その指示に従って呼び直す。result が null の時は stdout の文章を読む。' +
       '書き込みは数十秒かかることがある。result.code が LATTICE_WRITE_PENDING なら書き込みは受け付けられていて、実行中か他の書き込みの順番待ちなので、再送せず、todo show や todo note list で確かめにも行かない（大きな計画では1回20秒・1.6GBかかる）。終わると、その結果（成功か、断られた理由）が1通のメッセージで届く。',
     inputSchema: objectSchema({
       project: { type: 'string', pattern: '^[a-z0-9][a-z0-9-]{0,62}$', description: '工程表のID（プロジェクトID）。' },
       name: { type: 'string', minLength: 1, maxLength: 40, description: '画面に出る工程表の名前。省略可。' },
       args: { type: 'array', items: { type: 'string' }, description: 'lattice コマンドの引数。例: ["session-context"]' },
-      input: { type: 'object', description: 'plan create などに渡す JSON。省略可。' },
+      input: { anyOf: [{ type: 'object' }, { type: 'string', minLength: 2 }], description: 'plan create などに渡す JSON。オブジェクト、またはそれを JSON.stringify した文字列（call_mcp_tool 経由では文字列で渡す）。省略可。' },
     }, ['project', 'args']),
   },
 ]
 
-// B1: the same publish with --dry-run (no write, no name, no bug lock); a failed dry run adds nothing.
+// input arrives as an object or as its JSON string (mediated call_mcp_tool cuts nested objects); everything after this sees the object.
+function inputObject(input, web) {
+  let value = input
+  if (typeof input === 'string') try { value = JSON.parse(input) } catch { value = undefined }
+  if (value && typeof value === 'object' && !Array.isArray(value)) return value
+  const refusal = latticeError('LATTICE_INVALID')
+  refusal.message = web ? 'LATTICE_INVALID: the input was not readable. Send the input as one complete object.' : 'LATTICE_INVALID: input must be a JSON object, or a string that parses to one'
+  throw refusal
+}
+
+// B1: the same publish with --dry-run (no write, no name, no bug lock); a failed dry run adds nothing. `plan create` has no --dry-run.
 async function dryRunFindings({ lattice, from, args }) {
   const list = args.args
-  if (list?.[0] !== 'plan' || !['create', 'backchain'].includes(list[1]) || list.some(arg => ['--dry-run', '--template', '--help', '-h'].includes(arg))) return ''
+  if (list?.[0] !== 'plan' || list[1] !== 'backchain' || list.some(arg => ['--dry-run', '--template', '--help', '-h'].includes(arg))) return ''
   try {
     const dry = await lattice.run({ from, projectId: args.project, args: [...list, '--dry-run'], input: args.input ?? null })
     return dry?.result ? `\n\n同じ入力を --dry-run で検証した結果（何も書き込んでいません）: ${JSON.stringify(dry.result).slice(0, 3500)}` : ''
   } catch { return '' }
 }
-// B2: the task the caller is about to start, from the body's chart memo; nothing when the memo is not readable or does not answer in time.
-async function taskCard(lattice, start, waitMs) {
-  let timer
-  try {
-    // The catch is on the read itself: a rejection after the wait ended must not go unhandled.
-    const read = Promise.resolve(lattice.chart?.(start.projectId)).catch(() => null)
-    const snapshot = await Promise.race([read, new Promise(resolve => { timer = setTimeout(resolve, waitMs, null) })])
-    const card = Array.isArray(snapshot?.cards) ? snapshot.cards.find(item => item.plan === start.plan && item.taskId === start.task) : null
-    if (!card) return ''
-    return `\n\n着手する工程: 題「${card.title}」 / lane ${card.lane ?? '(なし)'} / 種別 ${card.kind ?? 'task'} / 完了条件: ${card.doneCondition ?? '(なし)'} / 設計メモ: ${String(card.designMemo ?? '(なし)').slice(0, 1500)}`
-  } catch { return '' } finally { clearTimeout(timer) }
-}
-
 export const latticeToolHandlers = {
-  async lattice({ lattice, from, args, registry, addGate = defaultAddGate, fork = false, cardWaitMs = 5000 }) {
+  async lattice({ lattice, from, args, registry, addGate = defaultAddGate, clone = null, signal }) {
     const sender = registry?.get(from) ?? null, web = isGeminiWeb(sender)
+    if (args.input != null) args = { ...args, input: inputObject(args.input, web) }
     if (args.args?.[0] === 'todo' && args.args[1] === 'block')
       throw Object.assign(new Error(web ? `Blocking a task is retired. ${WAIT_FORMS_WEB}` : `todo block is retired. ${WAIT_FORMS}`), { code: 'LATTICE_COMMAND_NOT_SEAT_SURFACE', status: 400 })
     const noKind = missingTaskKinds(args.args, args.input)
@@ -68,10 +66,9 @@ export const latticeToolHandlers = {
     const start = bots.length ? null : todoStartTarget(args.project, args.args)
     const done = bots.length || start ? null : todoDoneTarget(args.project, args.args)
     let settle
-    try { settle = bots.length ? addGate.admit(from, bots, sender) : start ? addGate.admitStart(from, start, sender) : null } catch (error) {
-      // B1/B2 (tool-efficiency t02c): the refusal itself carries what the caller would fetch next; the gate, its key and its consumption are untouched.
+    try { settle = bots.length ? addGate.admit(from, bots, sender) : null } catch (error) {
+      // B1 (tool-efficiency t02c): the refusal itself carries what the caller would fetch next; the gate, its key and its consumption are untouched.
       if (error?.code === ADD_CHECK_CODE && !web) error.message += await dryRunFindings({ lattice, from, args })
-      if (error?.code === START_CHECK_CODE) error.message += await taskCard(lattice, start, cardWaitMs)
       throw error
     }
     if (done && typeof addGate.admitDone === 'function') {
@@ -85,7 +82,9 @@ export const latticeToolHandlers = {
       // C6: one todo show says the kind and whether a cause is recorded (Lattice 0.130.0); the chart memo is read only when that is not enough. A failed show falls to the chart read, which fails closed.
       const shown = await lattice.run({ from, projectId: args.project, args: ['todo', 'show', '--plan', done.plan, '--task', done.task, '--json'], input: null }).catch(() => null)
       const info = shown?.exitCode === 0 ? shown.result : null
-      if (info?.task_kind !== 'task' && info?.has_cause !== true) {
+      // A task, plan or chart that is not there has nothing to gate: the done runs and Lattice names what is wrong.
+      const absent = ['NOTE_TASK_NOT_FOUND', 'PLAN_NOT_FOUND', 'CHART_NOT_FOUND'].includes(shown?.result?.code)
+      if (!absent && info?.task_kind !== 'task' && info?.has_cause !== true) {
         const own = info?.task_kind === 'bug' ? async () => [{ plan: done.plan, taskId: done.task, kind: 'bug' }] : chartCards
         try { await addGate.admitDone(done, own, web) } catch (error) {
           // The first-aid form names a follow-up task, which only the chart memo knows.
@@ -94,16 +93,17 @@ export const latticeToolHandlers = {
         }
       }
     }
-    const result = await lattice.run({ from, projectId: args.project, args: args.args, input: args.input ?? null, ...(args.name !== undefined && { name: args.name }) })
-    // Read-to-Arm: the seat's own successful todo show passes its first todo start; a fork's read is not the Bot's (integration passes fork).
-    const shownTarget = !fork && result?.exitCode === 0 ? todoShowTarget(args.project, args.args) : null
-    if (shownTarget) addGate.armStart?.(from, shownTarget)
+    const params = { from, projectId: args.project, args: args.args, input: args.input ?? null, ...(args.name !== undefined && { name: args.name }),
+      // The clone the MCP entrance resolved (seat-clones SC3); never a tool argument.
+      ...(clone && { session: clone.sessionName }) }
+    // Only a read takes the caller's cancel; the gate reads above never do.
+    const result = await lattice.run(params, ...(signal && latticeRunReads(params) ? [{ signal }] : []))
     // A refused or failed write/start keeps the pass, so fixing and retrying is not refused twice.
     const accepted = result?.exitCode === 0 || result?.result?.code === 'LATTICE_WRITE_PENDING'
     if (accepted) {
       settle?.()
       recordBugLock({ from, project: args.project, args: args.args, result })
-      const advisory = releaseAcceptanceAdvisory(args.args, args.input, registry)
+      const advisory = start ? startReminder(start, sender) : releaseAcceptanceAdvisory(args.args, args.input, registry)
       if (advisory) return { ...result, advisory }
     }
     return result

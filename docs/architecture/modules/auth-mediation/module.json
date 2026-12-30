@@ -5,6 +5,7 @@
   "scope": "認証仲介：固定のコマンド1つにだけ秘密を渡す（独立module子）。Bot用MCP道具・席のscript用socket・main-server用host socket、方針・許可・監査・1Passwordの読取トークンの使用を持つ。秘密の保管はusage、mount・配布は共通組立、item書込はサクラ",
   "external": false,
   "provides": [
+    "vendor (caller socket only, grant \"vendor <name>\": seal a home's vendor keys, make fixed SwitchBot / Nature Remo / Tuya calls and Tuya LAN frames in a separate vendor host; no opened value is returned)",
     "auth-exec (MCP auth_exec; container socket; main-server host socket)",
     "direct-entry (auth_direct_entry on authenticated seats, status only)",
     "auth-admin (stop, resume, show, flush, audit, token, entry-set)",
@@ -16,7 +17,9 @@
     "mail send (the module logs in to the SMTP server and sends; only the result leaves)",
     "gmail (the module holds the OAuth refresh token and makes fixed Gmail API calls; only Google's answer leaves)",
     "OpenD unlock (a fixed run: the helper unlocks trade on one OpenD from the item's stdin secret; only a status leaves)",
-    "browser-login (parent-only: browserLogin.acquire, the body's built-in browser gets username, password and a computed TOTP code for one fixed origin; totp_secret never leaves)"
+    "audit retention archive (parent-only: retention.list / retention.read / retention.archived; offers closed request audit files and marks the copied ones)",
+    "browser-login (parent-only: browserLogin.acquire, the body's built-in browser gets username, password and a computed TOTP code for one fixed origin; totp_secret never leaves)",
+    "browser-login-seat (parent-only: browserLogin.acquireForBot, a Bot's own granted login; username, password and a computed TOTP code go to the body's browser, never to the seat)"
   ],
   "uses": [
     {
@@ -50,6 +53,7 @@
   ],
   "source": [
     "src/auth-mediation/core.mjs",
+    "src/auth-mediation/audit-log.mjs",
     "src/auth-mediation/policy.mjs",
     "src/auth-mediation/items.mjs",
     "src/auth-mediation/env.mjs",
@@ -65,10 +69,13 @@
     "src/auth-mediation/direct-entry.mjs",
     "src/auth-mediation/browser-login.mjs",
     "src/auth-mediation/imap.mjs",
-    "src/auth-mediation/queue-store.mjs",
     "src/auth-mediation/http.mjs",
     "src/auth-mediation/mcp.mjs",
     "src/auth-mediation/runhost-client.mjs",
+    "src/auth-mediation/vendor-contract.mjs",
+    "src/auth-mediation/vendor-client.mjs",
+    "src/auth-mediation/vendor.mjs",
+    "src/auth-mediation-vendorhost.mjs",
     "src/auth-mediation-runhost.mjs",
     "src/auth-mediation-caller-sockets.mjs",
     "src/auth-mediation-protocol.mjs",
@@ -81,6 +88,8 @@
     "scripts/auth-mediation/opend-unlock.mjs",
     "scripts/auth-mediation/auth-admin",
     "test/auth-mediation-audit-tail.test.mjs",
+    "test/auth-mediation-audit-log.test.mjs",
+    "test/auth-mediation-audit-retention.test.mjs",
     "test/auth-mediation-browser-login.test.mjs",
     "test/auth-mediation-caller-sockets.test.mjs",
     "test/auth-mediation-clients.test.mjs",
@@ -108,6 +117,7 @@
     "test/auth-mediation-provider-ingress.test.mjs",
     "test/auth-mediation-direct-entry.test.mjs",
     "test/auth-mediation-ssh.test.mjs",
+    "test/auth-mediation-vendor.test.mjs",
     "test/auth-mediation-starttls.test.mjs",
     "test/auth-mediation.test.mjs",
     "test/fixtures/opend-sdk-oracle.py"

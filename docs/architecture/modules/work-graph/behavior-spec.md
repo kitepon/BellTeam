@@ -94,7 +94,7 @@ Every frame, each node `i`:
 | Collision (points) | if `d < S × 2.2`, push both apart to `S × 2.2` | hard constraint |
 | Bounds (points) | clamp so the whole node (disc and name) stays inside `D` | hard constraint |
 
-`spanU = max(u) − min(u) + S / W` and `spanV = max(v) − min(v) + (S + nameHeight) / H`, over all non-leaving nodes, recomputed each frame. Gravity weakens when an axis is under 88 % filled and strengthens when it is over 88 %. So each axis settles near 88 % for any `n` and any aspect ratio, without a fixed center pull or a hard boundary press. `nameHeight` is the name line height (Apple `listNameFontSize` line, 18 pt on iPhone).
+`spanU = max(u) − min(u) + S / W` and `spanV = max(v) − min(v) + (S + nameHeight) / H`, over all non-leaving nodes, recomputed each frame. Gravity weakens when an axis is under 88 % filled and strengthens when it is over 88 %. So each axis settles near 88 % for any `n` and any aspect ratio, without a fixed center pull or a hard boundary press. A lone member has no span, so with one non-leaving node `gu = gv = 0.02` and it comes to the center of `D`. `nameHeight` is the name line height (Apple `listNameFontSize` line, 18 pt on iPhone).
 
 Integration: `vu = (vu + Fu × α) × 0.82`, `vv = (vv + Fv × α) × 0.82`, then `u += vu × (dt × 60)`, `v += vv × (dt × 60)`. Cap the speed in points: if `hypot(vu × W, vv × H) > 14`, scale both down to 14 pt per frame-equivalent.
 
@@ -192,6 +192,25 @@ The earlier values (`kr = 0.00009 × m³ × min(1, 6/n)`, `L = 0.38 × m`, gravi
   - Hit testing, top first: node (avatar, name, 44×44 pt area, which opens the chat), then unblocked chips, then blocked chips, then edge lines. A chip under hover or tap is drawn above everything else while hovered or tapped, so a blocked chip can be read in full, but a press that starts inside a node's hit area always goes to the node.
 - A name that would overlap another node's disc moves above its own avatar; if that overlaps too, it is hidden until hover (Mac/Web/Windows) or long-press on the node (iPhone). A tap on a node opens a chat instead (see below).
 
+## Active clones
+
+Owner spec 2026-12-29 10:28 JST. One rule for all four OS (Apple iOS/Mac, Windows, Linux, Android): `total = 1 + activeCloneCount` (the main seat plus its active clones). Nothing clone-related is drawn when the key is absent or 0. There is no upper bound on `total`. The data is `activeCloneCount` on the graph node ([contract](README.md#public-contract)) and on each `GET /api/bots` item.
+
+### Member list
+
+- Badge `×<total>` (`×2`, `×3`, …) immediately **before** the Bot name, in the name line, only when `activeCloneCount >= 1`. It does not depend on `currentWork`.
+- The badge never truncates or wraps; the name gives up the width. Style: a small accent capsule in the app's existing row-badge style. Its text is its accessibility text.
+- The member summary preview under the name takes up to **2 lines** across the whole text column, truncated at the end of line 2. Room rows are unchanged.
+
+### 相関図 node
+
+- `total >= 2`: draw the same avatar twice. The back copy is offset **up and to the right** by `0.14 × S` on each axis and is drawn at `0.7` opacity; the front avatar stays exactly where it is. The front avatar has a 2 pt outline in the canvas color (same rounded shape, drawn above the back copy), so identical flat or initial-letter avatars stay two layers; it stays inside the blink ring at `S/2 + 5`. Never more than these 2 layers.
+- `total >= 3`: in addition, a `×<total>` badge centered on the bottom-right corner of the front avatar, drawn above the avatar and the name. `total = 2` has no badge.
+- Both layers and the badge move, fade, scale, dim (`linked` 0.55) and desaturate (stream drop) with the node.
+- Layout, `S`, collision, bounds, chip obstacles, hit area, ring and clock are unchanged. The back copy may reach into the 24 pt padding of `D`.
+- Accessibility: append `、×<total>` to the node's label.
+- A count change arrives as `member-update` in a change batch, so it follows the existing batch rules (`α = 1`).
+
 ## Empty state
 
 No nodes: centered text `いま動いているメンバーはいません` in muted, `listNameFontSize`, plus one soft accent circle (violet 0.08, 220 pt, blur 50) behind it. No animation. When the first member enters, the text fades out over 300 ms.
@@ -207,6 +226,8 @@ No nodes: centered text `いま動いているメンバーはいません` in mu
 - App backgrounded (iOS) or window hidden: close the stream; on return reconnect and diff.
 
 ## Accessibility and motion
+
+- Reduce Motion is read from the OS on every drawn frame. Windows: client-area animation off. Linux: the desktop portal (`org.freedesktop.appearance reduced-motion` = 1, or `org.gnome.desktop.interface enable-animations` = false), followed while the app runs (`linux/BellTeam.Linux/SystemMotion.cs`); a desktop without the portal reads as motion allowed and is logged once. Android: animators disabled (`ValueAnimator.areAnimatorsEnabled()`).
 
 - Reduce Motion: no fly-in/out (fade 200 ms in place, spawn at a free spot near the center), an uncrossing swap fades each node out and in at its new place over 200 ms instead of gliding, no blink (static ring at 0.8), flow dots replaced by the static arrow.
 - Each node is an accessibility element with the button trait: `<name>、作業中、<n>分前から` (`linked`: `<name>、依頼の相手`), hint `チャットを開く`. Activating it (VoiceOver double-tap, keyboard Enter/Space on Web, Windows) does the same as a tap. Each edge: `<from>から<to>へ依頼: <label>`, or `<from>から<to>へ依頼` when `label` is null.

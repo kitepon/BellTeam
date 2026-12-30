@@ -18,10 +18,16 @@ public sealed class AvatarTile : Border
     private readonly TextBlock label = new() { FontSize = 20, FontWeight = FontWeights.Bold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
     public AvatarTile()
     {
+        MemberAccent.Watch(this, Paint);
         var grid = new Grid(); grid.Children.Add(label); grid.Children.Add(roomSymbol); grid.Children.Add(image); Child = grid;
         SizeChanged += (_, _) => { CornerRadius = new CornerRadius(ActualWidth * .31); Clip = new RectangleGeometry(new Rect(0, 0, ActualWidth, ActualHeight), ActualWidth * .31, ActualHeight * .31); label.FontSize = ActualWidth * .42; roomSymbol.Width = ActualWidth * .62; roomSymbol.Height = ActualHeight * .62; };
     }
     private static void Changed(DependencyObject target, DependencyPropertyChangedEventArgs args) { var tile = (AvatarTile)target; tile.LoadTask = tile.LoadAsync(); }
+    private void Paint()
+    {
+        var accent = MemberAccent.Of(Entry?.Bot?.Id, Entry?.Bot?.Color);
+        Background = new LinearGradientBrush(Color.FromArgb(190, accent.R, accent.G, accent.B), accent, 45);
+    }
     private async Task LoadAsync()
     {
         var entry = Entry; var workspace = Workspace;
@@ -30,8 +36,7 @@ public sealed class AvatarTile : Border
         ToolTip = null;
         System.Windows.Automation.AutomationProperties.SetName(this, AppStrings.AvatarTile_LoadAsync_1((entry?.Name ?? "")));
         label.Text = entry?.Target.IsRoom == true ? "" : entry?.Initial ?? ""; roomSymbol.Visibility = entry?.Target.IsRoom == true ? Visibility.Visible : Visibility.Collapsed;
-        var accent = BellColors.Accent(entry?.Bot?.Color);
-        Background = new LinearGradientBrush(Color.FromArgb(190, accent.R, accent.G, accent.B), accent, 45);
+        Paint();
         if (image.Source is not null && shown?.Key == key) return;
         if (entry?.AvatarUrl is not { } url || workspace is null)
         {

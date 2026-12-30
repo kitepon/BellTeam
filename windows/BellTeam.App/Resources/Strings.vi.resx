@@ -270,8 +270,7 @@ Cũng không thể hoàn tất việc dừng thông báo. {0}</value></data>
   <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Gửi thông tin</value></data>
   <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>Không xác định được URL chính thức. Hãy làm mới trạng thái.</value></data>
   <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>Không xác định được đối tượng thao tác. Hãy làm mới trạng thái.</value></data>
-  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Mã xác thực</value></data>
-  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Đang gửi…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Đang xác thực…</value></data>
   <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Gửi mã xác thực</value></data>
   <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Mở trang chính thức</value></data>
   <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Không mở được trang chính thức. {0}</value></data>
@@ -356,6 +355,8 @@ Cũng không thể hoàn tất việc dừng thông báo. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Quyết định</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Mở quyết định</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Đã xóa chi tiết và ghi chú</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Đã chuyển chi tiết và ghi chú vào kho lưu trữ</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Cây</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Lịch sử {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Công cụ</value></data>
@@ -542,16 +543,13 @@ Cũng không thể hoàn tất việc dừng thông báo. {0}</value></data>
   <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Trả lời</value></data>
   <data name="MessageCard_replyButton_2" xml:space="preserve"><value>Trả lời tin nhắn này</value></data>
   <data name="OnboardingView_Accept_1" xml:space="preserve"><value>Không đọc được trạng thái xác thực.</value></data>
-  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Đã xác thực. Hãy xác nhận để trò chuyện với người hướng dẫn.</value></data>
   <data name="OnboardingView_Description_2" xml:space="preserve"><value>Hãy xem các bước xác thực.</value></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>Xác thực thất bại. Hãy xem lý do hiển thị.</value></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>Đang chờ hoàn tất xác thực chính thức.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>Bắt đầu với BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Chọn AI dùng đầu tiên rồi xác thực trên trang chính thức. Sau đó, bạn có thể trò chuyện với người hướng dẫn để thiết lập.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Chọn một AI để bắt đầu và đăng nhập trên trang chính thức. Bạn có thể thêm AI khác bất cứ lúc nào trong Cài đặt.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Xác thực chính thức</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Xác nhận và bắt đầu</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Cập nhật trạng thái xác thực</value></data>
-  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Đổi AI</value></data>
   <data name="OnboardingView_Render_7" xml:space="preserve"><value>Đổi máy chủ</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Màn hình xác thực đã cập nhật. Hãy kiểm tra trạng thái trước khi tiếp tục.</value></data>
   <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Hãy hoàn tất xác thực chính thức rồi kiểm tra lại.</value></data>
@@ -848,8 +846,8 @@ Muốn cài cái này</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Không mở được trình duyệt. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Không tìm thấy tài liệu tích hợp {0}.</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>Thiếu {0} trong product.json.</value></data>
-  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Nhờ AI thiết lập</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Gửi URL GitHub và yêu cầu cho AI có thể thao tác trên PC.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Để AI thiết lập (khuyên dùng)</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Gửi hướng dẫn cho AI có thể điều khiển PC (Claude Code, Codex, Cursor…) để khởi chạy máy chủ, rồi nhập URL hiển thị vào màn hình trước.</value></data>
   <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>Sao chép URL và yêu cầu</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Mở GitHub trong trình duyệt</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Mở hướng dẫn và tệp tải về trên PC</value></data>
@@ -857,9 +855,9 @@ Muốn cài cái này</value></data>
   <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>Tiếp tục</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Chạy BellTeam trên PC hoặc máy chủ của bạn rồi kết nối từ ứng dụng này.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Dùng lần đầu</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Từ cài đặt Docker đến kết nối ứng dụng</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Để AI thiết lập hoặc làm theo 3 bước trên PC</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Đã có máy chủ</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Nhập http://localhost:18891 nếu dùng cùng máy hoặc URL của BellTeam nếu dùng máy khác trong cùng mạng. Kết nối bên ngoài dùng HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Nhập URL hiển thị khi khởi chạy (http://localhost:18891 trên cùng PC, ví dụ http://192.168.x.x:18891 trên điện thoại hoặc PC khác). Dùng HTTPS khi kết nối từ bên ngoài.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL kết nối BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Không kết nối được với BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Kiểm tra xem máy chủ có đang chạy và thiết bị này có cùng mạng không, rồi thử lại.</value></data>
@@ -1125,7 +1123,7 @@ Muốn cài cái này</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Lịch «{0}» sẽ bị xóa vĩnh viễn. Các kết quả đã có vẫn được giữ.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Điều khoản sử dụng</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Vận hành: kitepon.dev　Liên hệ: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Tiếp tục không đăng ký (miễn phí: trò chuyện với trợ lý hướng dẫn khi thiết lập ban đầu, xem, xuất dữ liệu)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Kết nối máy chủ và thiết lập ban đầu miễn phí</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Điều khoản sử dụng</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Chính sách quyền riêng tư</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Hỗ trợ</value></data>
@@ -1195,4 +1193,83 @@ Muốn cài cái này</value></data>
   <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>Không thể sửa MCP này.</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Không tìm thấy MCP này (đã bị xóa).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Không chấp nhận được dữ liệu nhập: {0}</value></data>
+  <data name="AuthGuide_LeadPasteCode" xml:space="preserve"><value>Đăng nhập trên trang chính thức rồi dán mã xác thực hiển thị.</value></data>
+  <data name="AuthGuide_LeadDeviceCode" xml:space="preserve"><value>Sao chép mã xác minh bên dưới, mở trang chính thức rồi nhập mã để đăng nhập.</value></data>
+  <data name="AuthGuide_LeadOpenUrl" xml:space="preserve"><value>Mở trang chính thức để hoàn tất đăng nhập. Màn hình sẽ tự động chuyển khi xong.</value></data>
+  <data name="AuthGuide_LeadSelect" xml:space="preserve"><value>Chọn cách đăng nhập trên trang chính thức.</value></data>
+  <data name="AuthGuide_Step1Open" xml:space="preserve"><value>1. Mở trang chính thức và đăng nhập</value></data>
+  <data name="AuthGuide_Step1Caption" xml:space="preserve"><value>Nếu mã xác thực xuất hiện sau khi đăng nhập, hãy sao chép mã.</value></data>
+  <data name="AuthGuide_CopyUrl" xml:space="preserve"><value>Sao chép URL</value></data>
+  <data name="AuthGuide_Step1Code" xml:space="preserve"><value>1. Sao chép mã xác minh</value></data>
+  <data name="AuthGuide_Step2Code" xml:space="preserve"><value>2. Mở trang chính thức và nhập mã</value></data>
+  <data name="AuthGuide_WaitingDevice" xml:space="preserve"><value>Đang chờ bạn đăng nhập xong…</value></data>
+  <data name="AuthGuide_Step2Paste" xml:space="preserve"><value>2. Dán mã xác thực đã hiển thị</value></data>
+  <data name="AuthGuide_CodePrompt" xml:space="preserve"><value>Dán mã xác thực</value></data>
+  <data name="AuthGuide_Paste" xml:space="preserve"><value>Dán</value></data>
+  <data name="AuthGuide_WaitingBrowser" xml:space="preserve"><value>Đang chờ đăng nhập trên trình duyệt… (màn hình sẽ tự chuyển khi xong)</value></data>
+  <data name="AuthGuide_TerminalDisclosure" xml:space="preserve"><value>Hiện terminal và thao tác phím (khi gặp sự cố)</value></data>
+  <data name="AuthGuide_TerminalStarting" xml:space="preserve"><value>Đang khởi chạy CLI…</value></data>
+  <data name="Onboarding_PhaseTitle" xml:space="preserve"><value>Đăng nhập chính thức vào {0}</value></data>
+  <data name="Onboarding_SwitchAi" xml:space="preserve"><value>Đổi AI</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>Đăng nhập thành công</value></data>
+  <data name="Onboarding_DoneBody" xml:space="preserve"><value>Bạn có thể trò chuyện với trợ lý hướng dẫn để tạo nhóm AI đầu tiên.</value></data>
+  <data name="Onboarding_StartGuide" xml:space="preserve"><value>Trò chuyện với trợ lý hướng dẫn</value></data>
+  <data name="Onboarding_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max hoặc Anthropic API)</value></data>
+  <data name="Onboarding_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro hoặc OpenAI API)</value></data>
+  <data name="Onboarding_CueGrok" xml:space="preserve"><value>xAI Grok CLI (tài khoản xAI hoặc API)</value></data>
+  <data name="Onboarding_CueCursor" xml:space="preserve"><value>Cursor CLI (tài khoản Cursor)</value></data>
+  <data name="Onboarding_CueAntigravity" xml:space="preserve"><value>Google Antigravity (nên dùng tài khoản Google riêng cho AI)</value></data>
+  <data name="Onboarding_AntigravityTitle" xml:space="preserve"><value>Kiểm tra tài khoản Google dùng cho Antigravity</value></data>
+  <data name="Onboarding_AntigravityBody" xml:space="preserve"><value>Bạn nên đăng nhập bằng tài khoản Google dành riêng cho Antigravity, tách biệt với tài khoản Google thường dùng. Bạn có muốn tiếp tục không?</value></data>
+  <data name="Onboarding_PreparingInstall" xml:space="preserve"><value>Đang chuẩn bị công cụ chính thức… (lần đầu mất khoảng 20–30 giây)</value></data>
+  <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Đang chuẩn bị màn hình đăng nhập chính thức…</value></data>
+  <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>Máy chủ BellTeam chạy trên Mac, PC Windows hoặc Linux (không thể chạy chỉ bằng điện thoại). Nếu máy chủ đang chạy, hãy nhập URL ở màn hình trước.</value></data>
+  <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Hướng dẫn cài máy chủ, thiết lập ban đầu với trợ lý, xem và xuất dữ liệu đều miễn phí</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Xóa (mặc định)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Thời gian lưu</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Lịch sử trò chuyện</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Thư mục làm việc</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Nhật ký chạy AI</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Thư viện đã tải và tệp tạo ra</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Tác vụ đã hoàn tất</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} ngày</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Vô thời hạn</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Dữ liệu quá thời hạn lưu sẽ bị xóa. Không thể hoàn tác.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Dữ liệu quá thời hạn lưu giữ sẽ được sao chép đến nơi lưu, kiểm tra rồi xóa khỏi máy chủ này. Thư viện đã tải xuống và tệp được tạo sẽ bị xóa mà không sao chép. Ai có quyền truy cập nơi lưu đều có thể đọc nội dung. Bản sao ở đó có thể là bản dự phòng duy nhất. Nhật ký kiểm toán xác thực (bên gọi, tên mục, thư mục, đường dẫn API, không gồm giá trị bí mật) cũng sẽ được sao chép đến nơi lưu.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Lịch sử trò chuyện cũ sẽ không còn hiển thị.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Thư mục làm việc không dùng sẽ được chuyển đến nơi lưu. Bot sẽ chuyển về khi cần.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Khi hết hạn lưu trữ, các tác vụ đã hoàn thành sẽ được gỡ bỏ chi tiết và ghi chú. Tiêu đề và ngày tháng vẫn được giữ lại. Bản sao trong lịch sử Git của biểu đồ vẫn được giữ lại.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Chưa xóa gì. Lý do: {0}. Tuy nhiên, nhật ký kiểm toán xác thực sẽ bị xóa sau 90 ngày.</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Lưu</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>Cài đặt NAS</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Máy chủ</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Tên chia sẻ</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Thư mục</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Tên người dùng</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Mật khẩu</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Kết nối và kiểm tra</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Sẵn sàng</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Cài đặt Google Drive</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Đăng nhập</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Nhập mã này trên màn hình đăng nhập: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Mở màn hình đăng nhập</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Lần chạy cuối: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Đã xóa {0} · Đã chuyển {1} · Thất bại {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Máy chủ này không hỗ trợ cài đặt xử lý dữ liệu cũ.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Đang tải…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Không thể tải cài đặt: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Chưa thiết lập nơi lưu</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>Không thể kết nối đến nơi lưu</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Đăng nhập vào nơi lưu thất bại</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Không tìm thấy thư mục chia sẻ</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>Nơi lưu khác với nơi đã thiết lập</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Đang chờ đăng nhập xong</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Yêu cầu đăng nhập bị từ chối</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Yêu cầu đăng nhập đã hết hạn</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>Nơi lưu đã hết dung lượng</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Không thể ghi vào nơi lưu</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>Bản sao không khớp với bản gốc</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Không thể đọc cài đặt thời gian lưu</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Đã xảy ra lỗi tại nơi lưu</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Chưa xóa gì cho đến khi bạn chọn cách và lưu.</value></data>
 </root>

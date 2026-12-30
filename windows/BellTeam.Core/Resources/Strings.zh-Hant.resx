@@ -101,6 +101,7 @@
   <data name="Approvals_Field_3" xml:space="preserve"><value>背景</value></data>
   <data name="Approvals_Field_5" xml:space="preserve"><value>緊急度</value></data>
   <data name="Approvals_Field_6" xml:space="preserve"><value>建議</value></data>
+  <data name="Approvals_QuoteHeader" xml:space="preserve"><value>核准箱「{title}」</value></data>
   <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>你</value></data>
   <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>有其他活動</value></data>
   <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>{0}提出了申請</value></data>
@@ -348,6 +349,24 @@
   <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>進行中</value></data>
   <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>受阻</value></data>
   <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>未開始</value></data>
+  <data name="LatticeDetail_Done" xml:space="preserve"><value>已完成</value></data>
+  <data name="LatticeDetail_Retired" xml:space="preserve"><value>已撤回</value></data>
+  <data name="LatticeDetail_Blocked" xml:space="preserve"><value>已受阻</value></data>
+  <data name="LatticeDetail_WaitDecision" xml:space="preserve"><value>等待核准</value></data>
+  <data name="LatticeDetail_WaitPrevious" xml:space="preserve"><value>等待前置任務完成</value></data>
+  <data name="LatticeDetail_More" xml:space="preserve"><value>另有 {0} 項</value></data>
+  <data name="LatticeDetail_WaitConnection" xml:space="preserve"><value>等待連接</value></data>
+  <data name="LatticeDetail_WaitOwner" xml:space="preserve"><value>等待{0}處理</value></data>
+  <data name="LatticeDetail_Ready" xml:space="preserve"><value>可以開始</value></data>
+  <data name="LatticeDetail_ReadyUnassigned" xml:space="preserve"><value>指定負責人後即可開始</value></data>
+  <data name="LatticeDetail_NotStarted" xml:space="preserve"><value>尚未開始</value></data>
+  <data name="LatticeDetail_Links" xml:space="preserve"><value>前置任務 {0} ・ 後續任務 {1}</value></data>
+  <data name="LatticeDetail_Record" xml:space="preserve"><value>記錄</value></data>
+  <data name="LatticeDetail_Finished" xml:space="preserve"><value>結束於 {0} JST</value></data>
+  <data name="LatticeDetail_Time" xml:space="preserve"><value>{0} JST</value></data>
+  <data name="LatticeDetail_ShowAll" xml:space="preserve"><value>顯示全部</value></data>
+  <data name="LatticeDetail_Fold" xml:space="preserve"><value>收合</value></data>
+  <data name="LatticeDetail_Now" xml:space="preserve"><value>目前</value></data>
   <data name="LatticeChart_Title_1" xml:space="preserve"><value>未命名任務</value></data>
   <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>無負責人</value></data>
   <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>記錄備妥後會自動顯示。</value></data>
@@ -1147,4 +1166,13 @@ AI 類型: {7}
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>職位</value></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>各職位的規則與變更申請</value></data>
   <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>MCP 清單與新增個人用 MCP</value></data>
+  <data name="CloneChat_All" xml:space="preserve"><value>全部</value></data>
+  <data name="CloneChat_Main" xml:space="preserve"><value>本體</value></data>
+  <data name="CloneChat_Tab" xml:space="preserve"><value>分身{0}</value></data>
+  <data name="CloneChat_TabUnnumbered" xml:space="preserve"><value>分身</value></data>
+  <data name="CloneChat_Name" xml:space="preserve"><value>{0}（分身{1}）</value></data>
+  <data name="CloneChat_NameUnnumbered" xml:space="preserve"><value>{0}（分身）</value></data>
+  <data name="CloneChat_SendTo" xml:space="preserve"><value>傳送至: {0}</value></data>
+  <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>舊資料</value></data>
+  <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>刪除與移動舊資料</value></data>
 </root>

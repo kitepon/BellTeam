@@ -140,6 +140,11 @@ test('an accepted wait failure keeps its kind when Aiterm sends code null', asyn
   await assert.rejects(f.start(), error => error.waitFailure?.kind === 'metadata' && error.waitFailure.code === null)
 })
 
+test('the transport keeps input_changed and a long ERR code from the wait envelope', async t => {
+  const f = await fixture(t, { wait: async () => ({ ok: false, code: 'AITERM_WAIT_FAILED', failure: { kind: 'input_changed', code: 'ERR_STRING_TOO_LONG' } }) })
+  await assert.rejects(f.start(), error => error.waitFailure?.kind === 'input_changed' && error.waitFailure.code === 'ERR_STRING_TOO_LONG')
+})
+
 test('unrecognized wait fields and message text do not enter status diagnostics', async t => {
   const failure = Object.assign(new Error('AITERM_TURN_PRIVATE: private canary'), {
     waitOutcome: 'private', code: 'PRIVATE', waitFailureCode: 'PRIVATE',

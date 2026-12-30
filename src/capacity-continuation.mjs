@@ -75,6 +75,9 @@ export class CapacityContinuation {
       this.states.set(context.bot.id, state)
     }
     state.running = true
+    // harness-accounts.md "A cut turn of any AI": written by the engine that processes the failure.
+    if (context.cut) context.recorded ??= Promise.resolve(this.transport?.recordCut?.(context.bot, context.cut))
+      .catch(error => process.stderr.write(`BellTeam accounts: cut turn not recorded: ${context.bot.id} ${error?.code ?? 'UNKNOWN'}\n`))
     const operation = this.continue(context, state).catch(() => {
       process.stderr.write(`BellTeam automatic continuation unconfirmed: ${context.bot.id}\n`)
     })
@@ -91,6 +94,7 @@ export class CapacityContinuation {
   }
 
   async continue(context, state) {
+    await context.recorded
     const guard = message => {
       if (this.closed) throw superseded()
       this.assertEnabled()
@@ -110,9 +114,20 @@ export class CapacityContinuation {
       const moved = context.onFallback
         ? await this.transport?.advanceFallback(context.bot, context.failure, guard)
         : await this.transport?.startHomeFallback(context.bot, context.failure)
-      if (!moved) return
+      if (!moved) {
+        // No usable seat now; a home that is already free again is picked up here.
+        if (context.cut) this.transport?.recoverAccount(context.bot.id)
+        return
+      }
       context.reconfigured?.()
-      await this.resume(context.bot, { slot: null, deliveryId: state.origin ?? context.deliveryId, admissionCheck: guard })
+      const cut = context.cut ? this.accounts?.cut?.(context.bot.id) : null
+      const limitEnd = cut?.at === context.cut?.at ? cut?.at ?? null : null
+      if (limitEnd) {
+        if (!this.transport.continuationDue(context.bot.id, cut)) return
+        await this.accounts.intendResume(context.bot.id, limitEnd)
+      }
+      const sent = await this.resume(context.bot, { slot: null, deliveryId: state.origin ?? context.deliveryId, limitEnd, admissionCheck: guard })
+      if (limitEnd && sent?.delivery_id) await this.accounts.claimResume(context.bot.id, limitEnd, sent.delivery_id)
       return
     }
     // Only the catalogue-based capacity search uses this budget. The configured quota order bounds its own traversal.
@@ -156,9 +171,9 @@ export class CapacityContinuation {
   }
 
   // The account recovery's one message to a member whose limited turn moves to a free slot (harness-accounts.md).
-  async resume(bot, { slot, deliveryId = null, limitEnd = null, admissionCheck = null }) {
+  async resume(bot, { slot, deliveryId = null, limitEnd = null, admissionCheck = null, home = false }) {
     const check = () => { if (this.closed) throw superseded(); this.assertEnabled(); admissionCheck?.(keyed) }
-    const seat = slot ? `同じAIの${slot}アカウントの席` : '一時的に利用できるAIの席'
+    const seat = home ? '上限が解除されたいつものAIの席' : slot ? `同じAIの${slot}アカウントの席` : '一時的に利用できるAIの席'
     const original = this.states.get(bot.id)?.original
     // The key marker is the engine's claim syntax: none from the original text may reach the message.
     const quoted = original ? original.text.replace(/（継続キー: [^）]*）/gu, '') : null

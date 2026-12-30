@@ -65,3 +65,22 @@ test('body stop closes the auth-mediation caller sockets (their listening server
   await runtime.stop()
   assert.equal(closed, 1)
 })
+
+test('body stop kills commands first, closes work-graph beside the approval-box then lattice pair, and keeps auth sockets until after transport', { timeout: 20000 }, async t => {
+  const runtime = await started(t)
+  const order = []
+  const fake = (name, wait = 0) => ({ close: async () => { order.push(`${name}:start`); await new Promise(resolve => setTimeout(resolve, wait)); order.push(`${name}:end`) } })
+  const { services } = runtime
+  const shutdown = services.scheduler.shutdownCommands.bind(services.scheduler)
+  services.scheduler.shutdownCommands = async () => { order.push('commands'); await shutdown() }
+  services.directMessages = { stop: async () => { order.push('direct:stop') }, ...fake('direct') }
+  Object.assign(services, { workGraphModule: fake('workGraph', 50), approvalsModule: fake('approvals', 10), latticeModule: fake('lattice'), authMediationModule: fake('auth'), members: fake('members') })
+  await runtime.stop()
+  const at = name => { const index = order.indexOf(name); assert.ok(index >= 0, `${name} in ${order}`); return index }
+  assert.ok(at('commands') < at('direct:stop'))
+  assert.ok(at('direct:stop') < at('direct:start'), 'writers close after the stop steps')
+  assert.ok(at('lattice:start') < at('workGraph:end'), 'the pair does not wait for work-graph')
+  assert.ok(at('approvals:end') < at('lattice:start'))
+  assert.ok(at('workGraph:end') < at('auth:start'))
+  assert.ok(at('auth:end') < at('members:start'))
+})

@@ -1,7 +1,7 @@
 import { createModuleEndpoint } from './module-ipc.mjs'
 import { LATTICE_STATE_COMPATIBILITY, LATTICE_PROTOCOL_VERSION, validLatticeGeneration, latticeError, latticeObject,
   validateLatticeRequest, validateLatticeEffect, validateLatticeEffectResult, validateLatticeControl,
-  validateLatticeControlResult, validateLatticeReady, validateLatticeResult, latticeWireError, latticeRunReads, latticeWriteLane, LATTICE_READ_METHODS } from './lattice-protocol.mjs'
+  validateLatticeControlResult, validateLatticeReady, validateLatticeResult, latticeWireError, latticeRunReads, latticeRunCancels, latticeCancelled, latticeWriteLane, LATTICE_READ_METHODS } from './lattice-protocol.mjs'
 
 const failure = (code, outcome = 'unknown', status = 503) => Object.assign(new Error(code), { code, outcome, status })
 const check = value => { if (!value) throw failure('LATTICE_IPC_INVALID') }
@@ -14,6 +14,7 @@ const READS = new Set(LATTICE_READ_METHODS)
 const passed = new Map([['LATTICE_DECISIONS_REFUSED', 409], ['LATTICE_DECISIONS_GONE', 404], ['LATTICE_DECISIONS_UNAVAILABLE', 503]])
 const acknowledged = value => latticeObject(value, ['acknowledged']) && value.acknowledged === true
 
+const LONG_CALLS = Object.freeze({ run: 70000, 'retention.list': 70000, 'retention.export': 31 * 60_000, 'retention.remove': 11 * 60_000 })
 export function createLatticeParentChannel(child, { generation, onEffect }) {
   check(validLatticeGeneration(generation) && typeof onEffect === 'function')
   const ready = deferred()
@@ -50,11 +51,26 @@ export function createLatticeParentChannel(child, { generation, onEffect }) {
     },
   })
   return { ready: ready.promise,
-    request: (method, params) => {
+    request: (method, params, { signal } = {}) => {
       try {
         validateLatticeRequest(method, params, { generation })
         // run may spend a 60 s CLI budget plus setup, so it outlives the default root timeout.
-        return channel.call('root', method, params, { generation }, { timeout: method === 'run' ? 70000 : 60000 })
+        // README L31: each outlives the child's CLI limit for it.
+        const timeout = LONG_CALLS[method] ?? 60000
+        if (!signal || method !== 'run' || !latticeRunCancels(params)) return channel.call('root', method, params, { generation }, { timeout })
+        if (signal.aborted) {
+          const done = Promise.resolve(latticeCancelled())
+          return Object.defineProperty(done.then(value => value), 'completion', { value: done })
+        }
+        let id
+        // Best effort: a child of the previous version refuses the unknown control and the run finishes as before.
+        const cancel = () => { channel.call('control', 'cancel', { id }, null, { timeout: 5000 }).catch(() => {}) }
+        // The id exists only once the call is issued (it may wait for a root slot), and the cancel frame must follow the call's own.
+        const root = channel.call('root', method, params, callId => { id = callId; return { generation } }, { timeout,
+          beforeSend: () => { if (signal.aborted) queueMicrotask(cancel); else signal.addEventListener('abort', cancel, { once: true }) } })
+        const unlisten = () => signal.removeEventListener('abort', cancel)
+        root.completion.then(unlisten, unlisten)
+        return root
       } catch (error) {
         const rejected = Promise.reject(error); rejected.catch(() => {})
         Object.defineProperty(rejected, 'completion', { value: rejected })
@@ -74,7 +90,7 @@ export function createLatticeParentChannel(child, { generation, onEffect }) {
 
 export function createLatticeChildChannel({ dispatcher, event = process, versionId = process.argv[2] === 'builtin' ? null : process.argv[2] }) {
   let generation = null, accepting = false, quiesced = false, epoch = 0, orphaned = false, readySent = false, channel
-  const lanes = new Map(), active = new Set()
+  const lanes = new Map(), active = new Set(), readRuns = new Map()
   const drain = async () => { while (active.size) await Promise.allSettled([...active]) }
   const close = () => channel.close()
   const orphan = () => {
@@ -97,6 +113,12 @@ export function createLatticeChildChannel({ dispatcher, event = process, version
     onRequest: message => {
       if (message.kind === 'control') {
         validateLatticeControl(message.method, message.params)
+        // Answered beside everything else, also while quiescing: it only shortens the drain.
+        if (message.method === 'cancel') {
+          const controller = readRuns.get(message.params.id)
+          controller?.abort(latticeError('LATTICE_CANCELLED', 499))
+          return () => ({ cancelled: !!controller })
+        }
         if (message.method === 'initialize') {
           check(generation === null); generation = message.params.generation
         }
@@ -115,7 +137,7 @@ export function createLatticeChildChannel({ dispatcher, event = process, version
         }
       }
       check(message.kind === 'root' && message.context?.generation === generation)
-      // No count cap: callers beyond the 64 root slots already wait in module-ipc and CLI spawns wait in the spawn gate (lattice-child.md, CHILD_NOT_ACCEPTED).
+      // No count cap: callers beyond the 64 root slots already wait in module-ipc; CLI children are not gated (lattice-child.md, CHILD_NOT_ACCEPTED).
       if (!accepting) throw failure('LATTICE_NOT_ACCEPTED', 'not_accepted')
       dispatcher.validateRequest(message.method, message.params, message.context)
       quiesced = false
@@ -124,6 +146,9 @@ export function createLatticeChildChannel({ dispatcher, event = process, version
       const write = !(READS.has(message.method) || (message.method === 'run' && latticeRunReads(message.params))), done = deferred(), lane = write ? latticeWriteLane(message.method, message.params) : null, before = write ? lanes.get(lane) : null
       if (write) lanes.set(lane, done.promise)
       active.add(done.promise)
+      // Only a read gets a controller, so a write cannot be cancelled whatever the parent sends.
+      const controller = message.method === 'run' && latticeRunCancels(message.params) ? new AbortController() : null
+      if (controller) readRuns.set(message.id, controller)
       const effect = async (method, params) => {
         const value = await channel.call('effect', method, params, { operation: message.id }, { timeout: 30000 })
         validateLatticeEffectResult(method, value)
@@ -132,10 +157,13 @@ export function createLatticeChildChannel({ dispatcher, event = process, version
       const run = async () => {
         try {
           if (before) await before
-          return await dispatcher.dispatch(message.method, message.params, message.context, effect)
-        } catch (error) { throw Object.assign(new Error('LATTICE_OPERATION_FAILED'), latticeWireError(error, 'unknown')) }
+          const value = await dispatcher.dispatch(message.method, message.params, message.context, effect, controller?.signal)
+          return controller?.signal.aborted ? latticeCancelled() : value
+        } catch (error) {
+          if (controller?.signal.aborted) return latticeCancelled()
+          throw Object.assign(new Error('LATTICE_OPERATION_FAILED'), latticeWireError(error, 'unknown')) }
       }
-      run.finish = () => { active.delete(done.promise); if (lanes.get(lane) === done.promise) lanes.delete(lane); done.resolve() }
+      run.finish = () => { readRuns.delete(message.id); active.delete(done.promise); if (lanes.get(lane) === done.promise) lanes.delete(lane); done.resolve() }
       return run
     },
   })

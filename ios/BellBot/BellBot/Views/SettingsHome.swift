@@ -17,6 +17,10 @@ final class SettingsHomeState: ObservableObject {
     /// 稼働中に数えない処理 (a64): nil until the first answer. No SSE carries it; read on open, foreground, page open and after a removal.
     @Published private(set) var exclusions: RunningExclusionsRead?
     private var exclusionsReads = 0
+    /// 古いデータ: nil until read, and after a failed read.
+    @Published private(set) var retention: RetentionStatus?
+    /// The entry exists unless the server said 404 or 503 (an older server); unknown until it answers.
+    @Published private(set) var retentionOffered = false
     /// Model names for the 仕事の要約を書くAI line; empty until read (the line then shows the saved id).
     @Published private(set) var modelCatalog: [String: HarnessModels] = [:]
     private weak var store: AppStore?
@@ -62,7 +66,8 @@ final class SettingsHomeState: ObservableObject {
             async let jobTitles: Void = loadJobTitleRequests()
             async let models: Void = loadModels()
             async let authorization: Void = BellNotifications.shared.refreshAuthorization()
-            _ = await (settings, updates, control, rules, exclusions, models, authorization, jobTitles)
+            async let oldData: Void = loadRetention()
+            _ = await (settings, updates, control, rules, exclusions, models, authorization, jobTitles, oldData)
         }
         _ = await (ai, terminals)
     }
@@ -92,6 +97,23 @@ final class SettingsHomeState: ObservableObject {
         catch is CancellationError { }
         catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
         catch { jobTitleRequestCount = nil }  // an older server has no job titles: the row keeps its calm line
+    }
+
+    func loadRetention() async {
+        guard let store else { return }
+        do {
+            retention = try await store.api.get("/api/retention")
+            retentionOffered = true
+        } catch is CancellationError { }
+        catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
+        catch BellAPIError.httpStatus(let status, _, _) where status == 404 || status == 503 {
+            retention = nil
+            retentionOffered = false
+        } catch {
+            retention = nil
+            retentionOffered = true
+            store.api.diagnostics.report(error, path: "/api/retention", method: "GET", observation: .read(error, retainedData: false))
+        }
     }
 
     func loadRules() async {
@@ -143,12 +165,14 @@ final class SettingsHomeState: ObservableObject {
         guard let store else { return }
         struct Target { let option: HarnessAuthenticationOption; let slot: String?; let name: String; let signedOut: Bool; let label: String?; let limitLine: String? }
         do {
-            let list: HarnessAuthenticationsResponse = try await store.api.get("/api/harness-auth")
+            async let listRead: HarnessAuthenticationsResponse = store.api.get("/api/harness-auth")
+            async let accountsRead: HarnessAccountsResponse = store.api.get("/api/accounts")
+            let list = try await listRead
             var claude: HarnessAccounts?
             var antigravity: HarnessAccounts?
             var accounts = ClaudeAccountsRead.listed
             do {
-                let response: HarnessAccountsResponse = try await store.api.get("/api/accounts")
+                let response = try await accountsRead
                 claude = response.harnesses.first { $0.harness == "claude" }
                 antigravity = response.harnesses.first { $0.harness == "antigravity" }
             } catch is CancellationError { throw CancellationError() }
@@ -171,21 +195,19 @@ final class SettingsHomeState: ObservableObject {
                     targets.append(Target(option: option, slot: nil, name: option.name, signedOut: false, label: nil, limitLine: limitLine))
                 }
             }
+            // The row order is fixed first; each login then fills its own place as it arrives (requests-and-auth.md).
+            let previous = aiEntries?.filter { $0 != ClaudeAccountsRead.unreadableEntry } ?? []
             var entries: [AIAuthEntry] = []
+            var reads: [(index: Int, path: String, install: CLIInstall?, signedOut: Bool)] = []
             for target in targets {
-                let path = "/api/harness-auth/\(target.option.id)" + (target.slot == "2nd" ? "?slot=2nd" : "")
-                var progress = AuthenticationProgress.unknown
+                var progress = previous.first { $0.harnessID == target.option.id && $0.slot == target.slot }?.progress ?? .checking
                 if let login = target.option.login {
                     progress = AuthenticationProgress(login: login)
                 } else if let install = target.option.install, install.isMissing {
                     progress = .notInstalled(install)
                 } else {
-                    do {
-                        let response: HarnessAuthenticationResponse = try await store.api.get(path)
-                        progress = AuthenticationProgress(response.auth, install: target.option.install, loaded: true, signedOut: target.signedOut)
-                    } catch is CancellationError { throw CancellationError() }
-                    catch let error where BellAPIError.isAuthenticationError(error) { throw error }
-                    catch { store.api.diagnostics.report(error, path: "/api/harness-auth", method: "GET", observation: .read(error, retainedData: false)) }
+                    let path = "/api/harness-auth/\(target.option.id)" + (target.slot == "2nd" ? "?slot=2nd" : "")
+                    reads.append((entries.count, path, target.option.install, target.signedOut))
                 }
                 entries.append(AIAuthEntry(harnessID: target.option.id, name: target.name, slot: target.slot, progress: progress,
                                            accountLabel: target.label, limitLine: target.limitLine, signedOut: target.signedOut))
@@ -194,6 +216,26 @@ final class SettingsHomeState: ObservableObject {
             harnessOptions = Dictionary(list.harnesses.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             aiEntries = entries
             aiAnswered = true
+            let api = store.api
+            try await withThrowingTaskGroup(of: (Int, AuthenticationProgress).self) { group in
+                for read in reads {
+                    group.addTask { @MainActor in
+                        do {
+                            let response: HarnessAuthenticationResponse = try await api.get(read.path)
+                            return (read.index, AuthenticationProgress(response.auth, install: read.install, loaded: true, signedOut: read.signedOut))
+                        } catch is CancellationError { throw CancellationError() }
+                        catch let error where BellAPIError.isAuthenticationError(error) { throw error }
+                        catch {
+                            api.diagnostics.report(error, path: "/api/harness-auth", method: "GET", observation: .read(error, retainedData: false))
+                            return (read.index, .unknown)
+                        }
+                    }
+                }
+                for try await (index, progress) in group {
+                    entries[index].progress = progress
+                    aiEntries = entries
+                }
+            }
         } catch is CancellationError {
         } catch let error where BellAPIError.isAuthenticationError(error) {
             store.requireLogin(for: error)
@@ -233,6 +275,10 @@ final class SettingsHomeState: ObservableObject {
             return nil
         case .rules: return SettingsSummary.rules(rulesText, unreadable: rulesUnreadable)
         case .ratchet, .mcp: return SettingsStatus(line: page.detail)
+        case .retention:
+            guard let blocked = retention?.lastRun?.blocked else { return SettingsStatus(line: page.detail) }
+            return SettingsStatus(line: String(localized: "何も消していません。理由: \(RetentionReason.text(blocked))。ただし認証の監査記録は90日で消えます。"),
+                                  badge: String(localized: "確認できません"), tone: .orange, needsAttention: true)
         case .jobTitles:
             guard let count = jobTitleRequestCount, count > 0 else { return SettingsStatus(line: page.detail) }
             return SettingsStatus(line: String(localized: "\(count)件"), badge: String(localized: "承認待ち"), tone: .orange, needsAttention: true, attentionRoute: .page(.jobTitles))
@@ -248,6 +294,8 @@ final class SettingsHomeState: ObservableObject {
         case .stop: return SettingsSummary.stop(store.aiControl, unreadable: store.aiControlError != nil)
         }
     }
+
+    func offers(_ page: SettingsPage) -> Bool { page != .retention || retentionOffered }
 
     struct Attention: Identifiable {
         let page: SettingsPage

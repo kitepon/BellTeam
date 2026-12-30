@@ -27,5 +27,17 @@
   "kind.sudo": "sudo parolası",
   "secret.label": "{id} terminalinin {kind} bilgisi",
   "secret.loginLabel": "{id} terminalindeki {os} cihazının oturum açma parolası",
-  "folder.insideGit": "Bu klasör {os} üzerinde bir Git deposunun içinde. Herhangi bir deponun dışında bir klasör seçin."
+  "folder.insideGit": "Bu klasör {os} üzerinde bir Git deposunun içinde. Herhangi bir deponun dışında bir klasör seçin.",
+  "products.node": "Bu terminaldeki Node.js’i 22 veya daha yeni bir sürüme güncelleyin.",
+  "products.install": "Bu terminalde kurulum başarısız oldu. Sonraki başlatmada yeniden denenecek.",
+  "products.addon": "Bunun için henüz yayımlanmamış olan KiteTab 1.0.0 (Chrome eklentisi sürümü) gerekir. Şimdilik yapılacak bir şey yok.",
+  "products.openChrome": "KiteTab, Chrome açıkken ve KiteTab eklentisine onay verildiğinde çalışır. Bundan önce başlatılan oturum yeniden başlatılmalıdır.",
+  "products.access": "Bu terminalde Erişilebilirlik bölümünden SSH üzerinden denetime izin verin.",
+  "products.desktop": "Bu bağlantı masaüstünü denetleyemiyor (etkileşimli masaüstü oturumu yok).",
+  "products.retry": "Bu terminal denetlenemedi. Sonraki başlatmada yeniden denenecek.",
+  "products.uv": "Bu terminale uv yükleyin.",
+  "products.recallRun": "KiteRecall’ı kullanmak için bu terminalde şunu çalıştırın: {command}",
+  "products.typesafeKey": "TypeSafe API anahtarınızı bir dosyaya yazın, ardından şunu çalıştırın: {command} (jev-bookmarks ayarlarını aktarmak için: kiterecall install)",
+  "products.history": "Chrome geçmişi okunamıyor. Bu terminalde Chrome’u bir kez başlatın ve geçmişe erişime izin verin.",
+  "products.typesafe": "KiteRecall, sayfa başlıklarını, sunucu adlarını ve yolları (keep sırasında maskelenmiş metni de) kendi anahtarınızla TypeSafe’e gönderir."
 }

@@ -30,6 +30,12 @@ public sealed class AccountGate : ScrollViewer, IDisposable
         var leave = Capsule(preServer ? LinuxStrings.AccountGate_ContinueFree : LinuxStrings.AccountGate_ReadOnly, SettingsUi.Fill, SettingsUi.Ink, 12, 14, new Thickness(18, 12)); leave.HorizontalAlignment = HorizontalAlignment.Stretch; leave.HorizontalContentAlignment = HorizontalAlignment.Center; leave.Margin = new Thickness(0, 14, 0, 0); leave.IsVisible = !card.Entitled; leave.Click += (_, _) => onLeave(); column.Children.Add(leave);
         leave.Content = new TextBlock { Text = (string)leave.Content!, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };   // long in every language: wrap, never clip
         card.EntitledChanged += () => leave.IsVisible = !card.Entitled;
+        if (preServer)
+        {
+            leave.Name = "first-screen-free-start";
+            var caption = Text(LinuxStrings.AccountGate_FreeCaption, 12, BellTheme.Muted, null, new Thickness(12, 8, 12, 0)); caption.TextAlignment = TextAlignment.Center; caption.TextWrapping = TextWrapping.Wrap;
+            caption.IsVisible = !card.Entitled; card.EntitledChanged += () => caption.IsVisible = !card.Entitled; column.Children.Add(caption);
+        }
         Content = new Border { Padding = new Thickness(16, 40, 16, 24), Background = SettingsUi.Canvas, Child = column };
     }
 }

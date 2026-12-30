@@ -28,28 +28,43 @@ public sealed record RecentMessage
     public string? Kind { get; init; }
     public string? Direction { get; init; }
     public Member? Sender { get; init; }
+    // A room's newest row by a clone; the Bot list's recent carries none.
+    [JsonPropertyName("from_seat"), JsonConverter(typeof(MessageSeatReader))] public MessageSeat? FromSeat { get; init; }
     public string Preview => Kind == "peer" ? CoreStrings.Models_Preview_1 : string.IsNullOrWhiteSpace(Message) ? CoreStrings.Models_Preview_2 : Message.Replace('\n', ' ');
 }
-public sealed record ActiveFallback(string Harness = "", string Model = "", string? ReasoningEffort = null);
+public sealed record ActiveFallback(string Harness = "", string Model = "", string? ReasoningEffort = null, string? ModelLabel = null);
+// Bot item `clones`: the clones the Owner can address now (clone-chat.md "Ports"); absent when none.
+public sealed record CloneRef(string CloneId, int? Number = null);
 public sealed record Bot
 {
+    public CloneRef[]? Clones { get; init; }
+    // GET /api/bots `activeCloneCount`: absent (0) when the member has no active clone.
+    public int ActiveCloneCount { get; init; }
     public required string Id { get; init; }
     public required string Name { get; init; }
     public required string DisplayName { get; init; }
     public string Harness { get; init; } = "";
     public string Model { get; init; } = "";
     public string ReasoningEffort { get; init; } = "";
+    // Server field modelLabel: the catalog's display name of Model; absent while unknown. Shown only, never sent back.
+    public string? ModelLabel { get; init; }
     // Server field activeFallback: the model the seat runs on while it has fallen back; null/absent (an older server) is not in fallback.
     public ActiveFallback? ActiveFallback { get; init; }
-    public string ProfileText { get; init; } = "";
-    public string Personality { get; init; } = "";
-    public string SpeechStyle { get; init; } = "";
+    // F71: the list read with profile=omit leaves these four keys out; absent means "not read yet" (ProfileLoaded), never blank.
+    private string? profileText, personality, speechStyle, role;
+    public string ProfileText { get => profileText ?? ""; init => profileText = value; }
+    public string Personality { get => personality ?? ""; init => personality = value; }
+    public string SpeechStyle { get => speechStyle ?? ""; init => speechStyle = value; }
+    [JsonIgnore] public bool ProfileLoaded => (profileText ?? personality ?? speechStyle ?? role) is not null;
     // Same value as Assignment on a server that has job titles; old servers send only this.
     public string Position { get; init; } = "";
+    public string? Assignment { get; init; }
+    // The sender line of a room bubble: the name, then 担当 when there is one (DisplayName already joins the two, so it is not used here).
+    [JsonIgnore] public string RoomHeader => (Assignment ?? Position).Trim() is { Length: > 0 } assignment ? $"{Name}（{assignment}）" : Name;
     // Absent on a server that predates job titles (members/job-titles.md): "" / null = none.
     public string JobTitleId { get; init; } = "";
     public JobTitleRef? JobTitle { get; init; }
-    public string Role { get; init; } = "";
+    public string Role { get => role ?? ""; init => role = value; }
     public bool Online { get; init; }
     public bool FastMode { get; init; }
     public string InteractionMode { get; init; } = "default";
@@ -110,6 +125,8 @@ public sealed record TimelineMessage
     public string? Direction { get; init; }
     public Member? Sender { get; init; }
     public string? PeerName { get; init; }
+    // The other member's id of a peer row.
+    public string? Peer { get; init; }
     // N102: what a peer row asks for, one line under the sender → recipient label; absent on older rows and servers.
     public string? RequestSummary { get; init; }
     public string? Delivery { get; init; }
@@ -120,6 +137,9 @@ public sealed record TimelineMessage
     // A row of the read-only fork inquiry: `seat.kind == "fork"`. A seat of another type or kind is a normal row.
     [JsonConverter(typeof(MessageSeatReader))] public MessageSeat? Seat { get; init; }
     public bool IsFork => Seat?.Kind == "fork";
+    // A clone's own row carries from_seat, a row sent to a clone to_seat (clone-route.md).
+    [JsonPropertyName("from_seat"), JsonConverter(typeof(MessageSeatReader))] public MessageSeat? FromSeat { get; init; }
+    [JsonPropertyName("to_seat"), JsonConverter(typeof(MessageSeatReader))] public MessageSeat? ToSeat { get; init; }
     // A message that came from elsewhere (conversation forward.md): a forward of another message or content shared in from another app. Absent = a normal message.
     [JsonConverter(typeof(MessageOriginReader))] public MessageOrigin? Origin { get; init; }
     // Reply to one earlier message (conversation reply.md): the snapshot saved when the reply was accepted. Absent = not a reply.
@@ -141,7 +161,9 @@ public sealed record TimelineMessage
     public bool IsOutgoing => Direction == "outgoing" || Sender?.Id == "user";
 }
 // `origin` of a history row. Message holds the Owner's comment then the content; ContentStart is where the content starts, in Unicode code points.
-public sealed record MessageOrigin(string Kind, string? FromName = null, DateTimeOffset? At = null, int ContentStart = 0, string? App = null)
+// A saved copy of a clone's name (clone-chat.md "Rows"): the mark the app builds the name from.
+public sealed record CloneMark(string MemberId, int? Number);
+public sealed record MessageOrigin(string Kind, string? FromName = null, DateTimeOffset? At = null, int ContentStart = 0, string? App = null, CloneMark? FromClone = null)
 {
     public bool IsForward => Kind == "forward";
 }
@@ -152,12 +174,15 @@ public sealed class MessageOriginReader : LenientObjectReader<MessageOrigin>
     {
         var kind = Text(element, "kind");
         if (kind is not ("forward" or "share")) return new("");
-        string? from = null; DateTimeOffset? at = null;
-        if (element.TryGetProperty("from", out var who) && who.ValueKind == JsonValueKind.Object) from = Text(who, "name") ?? Text(who, "id");
+        string? from = null; DateTimeOffset? at = null; CloneMark? clone = null;
+        if (element.TryGetProperty("from", out var who) && who.ValueKind == JsonValueKind.Object) (from, clone) = (Text(who, "name") ?? Text(who, "id"), ReadClone(who));
         if (Text(element, "at") is { } stamp && DateTimeOffset.TryParse(stamp, out var parsed)) at = parsed;
         var start = element.TryGetProperty("content_start", out var offset) && offset.TryGetInt32(out var value) && value >= 0 ? value : 0;
-        return new(kind, from, at, start, Text(element, "app"));
+        return new(kind, from, at, start, Text(element, "app"), clone);
     }
+    internal static CloneMark? ReadClone(JsonElement who)
+        => who.TryGetProperty("clone", out var clone) && clone.ValueKind == JsonValueKind.Object && who.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String
+            ? new(id.GetString()!, clone.TryGetProperty("number", out var number) && number.ValueKind == JsonValueKind.Number && number.TryGetInt32(out var n) ? n : null) : null;
 }
 // Which message the Owner forwards (forward.md "Request"): the conversation it is in and its id; the server copies the content.
 public sealed record ForwardSource(string Kind, string Id, string MessageId);
@@ -173,7 +198,7 @@ public sealed record ShareContent(string? App, string? Text, string[] Urls)
     public static string[] WebLinks(IEnumerable<string> candidates) => candidates.Where(url => url.Length <= UrlLength && Uri.TryCreate(url, UriKind.Absolute, out var parsed) && parsed.Scheme is "http" or "https").Distinct().Take(UrlLimit).ToArray();
 }
 // `reply_to` of a history row. Available false: the original could not be found, so only the fixed line is drawn.
-public sealed record ReplyReference(string Id, bool Available, string? SenderName = null, string Text = "", bool Truncated = false, bool Image = false, bool Part = false, int? RangeStart = null, int? RangeEnd = null)
+public sealed record ReplyReference(string Id, bool Available, string? SenderName = null, string Text = "", bool Truncated = false, bool Image = false, bool Part = false, int? RangeStart = null, int? RangeEnd = null, CloneMark? SenderClone = null)
 {
     public const int TextLimit = 300;
     // The quote the client shows from the moment it picks a message, built like the server snapshot (reply.md: 300 code points, CRLF to LF).
@@ -201,9 +226,10 @@ public sealed class ReplyReferenceReader : JsonConverter<ReplyReference?>
         if (!Flag(e, "available")) return new(key, false, null, part ? text : "", part && Flag(e, "truncated"), false, part);
         int? from = null, to = null;
         if (e.TryGetProperty("range", out var range) && range.ValueKind == JsonValueKind.Object && range.TryGetProperty("start", out var rs) && rs.TryGetInt32(out var start) && range.TryGetProperty("end", out var re) && re.TryGetInt32(out var end) && start >= 0 && end >= start) (from, to) = (start, end);
-        string? sender = null;
-        if (e.TryGetProperty("sender", out var s) && s.ValueKind == JsonValueKind.Object) sender = (s.TryGetProperty("name", out var n) && n.ValueKind == JsonValueKind.String ? n.GetString() : null) ?? (s.TryGetProperty("id", out var i) && i.ValueKind == JsonValueKind.String ? i.GetString() : null);
-        return new(key, true, sender, text, Flag(e, "truncated"), Flag(e, "image"), part, from, to);
+        string? sender = null; CloneMark? clone = null;
+        if (e.TryGetProperty("sender", out var s) && s.ValueKind == JsonValueKind.Object) clone = MessageOriginReader.ReadClone(s);
+        if (s.ValueKind == JsonValueKind.Object) sender = (s.TryGetProperty("name", out var n) && n.ValueKind == JsonValueKind.String ? n.GetString() : null) ?? (s.TryGetProperty("id", out var i) && i.ValueKind == JsonValueKind.String ? i.GetString() : null);
+        return new(key, true, sender, text, Flag(e, "truncated"), Flag(e, "image"), part, from, to, clone);
     }
     public override void Write(Utf8JsonWriter writer, ReplyReference? value, JsonSerializerOptions options) => throw new NotSupportedException();
 }
@@ -316,7 +342,7 @@ public sealed record MachineAnswer { public int[] Indexes { get; init; } = []; p
 // GET /api/bots/:id/machine-events/:seq: the stored raw line, for an entry whose text was cut.
 public sealed record MachineLine { public int Seq { get; init; } public string Line { get; init; } = ""; }
 // POST /api/workspace/panel-ticket (workspace README, workspace-panel): a 30 s single-use ticket; OpenPath is the server path that exchanges it for the panel session.
-public sealed record PanelTicket { public string OpenPath { get; init; } = ""; }
+public sealed record PanelTicket { public string OpenPath { get; init; } = ""; public bool HostClose { get; init; } }
 public sealed record SeatRequestResponse { public required MachineRequest Request { get; init; } }
 public sealed record SecretResponse { public required SecretRequest Request { get; init; } }
 public sealed record QuestionResponse { public required OwnerQuestion Question { get; init; } }

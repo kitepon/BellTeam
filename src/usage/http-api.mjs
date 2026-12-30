@@ -33,7 +33,13 @@ export function localizingModelsResponse(response, acceptLanguage) {
   } }
 }
 
-export function createUsageApi({ onboarding, internal, notify, harnessAuth, settings, secretRequests, subscriptions, bots, transport, notifications, ownerQuestions, authMode, captureUsageContext, resolveSeat, developerAccessAllowed = distributionDeveloperAccess }) {
+// The Owner's app language for the message the Bot conversation gets (absent = ja); it comes from the header, never the body.
+const ownerLocale = request => {
+  const locale = resolveLocale(request.headers?.['accept-language'])
+  return locale === 'ja' ? undefined : locale
+}
+
+export function createUsageApi({ onboarding, internal, notify, harnessAuth, settings, secretRequests, subscriptions, bots, transport, notifications, ownerQuestions, authMode, captureUsageContext, resolveSeat, backgroundSummary, developerAccessAllowed = distributionDeveloperAccess }) {
   // a374: the setup record crosses the usage IPC with its six fields; the notice for a retired AI is added here.
   // a451: an install takes minutes and is one long usage operation. Answer when it has visibly started (the parent copy shows busy) or has ended.
   const started = pending => {
@@ -43,6 +49,12 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
   }
   const handle = async (request, response, url) => {
     const context = method => captureUsageContext?.(request, method)
+    // The asking clone comes only from the resolved seat (seat-clones SC8b); a body cloneId is dropped.
+    const asked = async (request, limit) => {
+      const { cloneId: _, ...body } = await readJson(request, limit) ?? {}
+      const clone = resolveSeat ? (await resolveSeat(request))?.clone : null
+      return clone ? { ...body, cloneId: clone.cloneId } : body
+    }
     if (url.pathname === '/api/setup' && request.method === 'GET') {
       if (!onboarding) return json(response, 200, { phase: 'ready', harness: null, harnesses: [], guideBotId: null, complete: true, auth: null })
       let setup = await onboarding.status(await context('onboarding.status'))
@@ -159,6 +171,9 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       return json(response, 200, {
         settings: settings?.list() ?? [],
         ...(backgroundAgent ? { backgroundAgent } : {}),
+        // A real run of the saved choice was refused by the account's plan (memory only, execution's read-only answer).
+        ...(backgroundAgent?.revision && backgroundSummary?.refusedRevision?.() === backgroundAgent.revision
+          ? { backgroundAgentNotice: message('backgroundAgent.modelRefused', {}, request.headers?.['accept-language']) } : {}),
         ...(memoryBudget ? { memoryBudget } : {}),
       })
     }
@@ -286,7 +301,7 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
     if (url.pathname.startsWith('/api/secret-requests')) {
       if (!secretRequests) return json(response, 404, { error: 'NOT_FOUND' })
       if (request.method === 'POST' && url.pathname === '/api/secret-requests' && internal) {
-        return json(response, 201, { request: await secretRequests.create(await readJson(request, 8192), await context('secrets.create')) })
+        return json(response, 201, { request: await secretRequests.create(await asked(request, 8192), await context('secrets.create')) })
       }
       const match = url.pathname.match(/^\/api\/secret-requests\/([a-f0-9-]+)(?:\/(submit|cancel|use))?$/u)
       if (!match) return json(response, 404, { error: 'NOT_FOUND' })
@@ -300,7 +315,7 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
         if (!seat?.botId) return json(response, 403, { error: 'BELLTEAM_SEAT_UNRESOLVED' })
         if (seat.fork) return json(response, 403, { error: 'FORK_PROJECT_WRITE_REFUSED' })
         const body = await readJson(request, 65536)
-        return json(response, 200, { result: await secretRequests.useValue(id, { command: body?.command, args: body?.args, botId: seat.botId }) })
+        return json(response, 200, { result: await secretRequests.useValue(id, { command: body?.command, args: body?.args, botId: seat.botId, ...(seat.clone ? { cwd: seat.clone.cloneDir } : {}) }) })
       }
       if (internal && request.method === 'POST' && action === 'cancel') {
         const body = await readJson(request, 8192)
@@ -315,22 +330,25 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
         return json(response, 400, { error: 'SECRET_REQUEST_INVALID' })
       }
       const body = await readJson(request, 131072)
+      const locale = ownerLocale(request)
       const result = action === 'submit'
-        ? await secretRequests.submit(id, body?.source === undefined ? body?.value : body, await context('secrets.submit'))
-        : await secretRequests.cancel(id, await context('secrets.cancel'))
+        ? await secretRequests.submit(id, body?.source === undefined ? body?.value : body, await context('secrets.submit'), locale)
+        : await secretRequests.cancel(id, await context('secrets.cancel'), locale)
       return json(response, 200, { request: result })
     }
     if (url.pathname.startsWith('/api/owner-questions')) {
       if (!ownerQuestions) return json(response, 404, { error: 'NOT_FOUND' })
       if (request.method === 'POST' && url.pathname === '/api/owner-questions' && internal) {
-        return json(response, 201, { question: await ownerQuestions.create(await readJson(request, 65536), await context('questions.create')) })
+        return json(response, 201, { question: await ownerQuestions.create(await asked(request, 65536), await context('questions.create')) })
       }
       const match = url.pathname.match(/^\/api\/owner-questions\/([a-f0-9-]+)(?:\/(answer))?$/u)
       if (!match) return json(response, 404, { error: 'NOT_FOUND' })
       const [, id, action] = match
       if (request.method === 'GET' && !action) return json(response, 200, { question: ownerQuestions.read ? await ownerQuestions.read(id, await context('questions.get')) : ownerQuestions.get(id) })
       if (request.method !== 'POST' || !action || internal) return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
-      return json(response, 200, { question: await ownerQuestions.answer(id, await readJson(request, 65536), await context('questions.answer')) })
+      const { locale: _, ...input } = await readJson(request, 65536) ?? {}
+      const locale = ownerLocale(request)
+      return json(response, 200, { question: await ownerQuestions.answer(id, locale ? { ...input, locale } : input, await context('questions.answer')) })
     }
     return false
   }

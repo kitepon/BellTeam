@@ -425,8 +425,8 @@ test('モデルとエフォートをCLI既定へ戻す時は記憶引き継ぎ�
 test('Throughlineからproject限定かつ案内なしで、直近の複数セッションの短期記憶を一回で受け取る', async () => {
   const calls = []
   const context = await latestThroughlineHandoffContext('/srv/bellteam/bots/bot-a/project', {
-    run: async (command, args) => {
-      calls.push([command, args])
+    run: async args => {
+      calls.push(args)
       // 0.15.0 の `--sessions recent` は、今までのキーに `sessions` を足して返す。
       return { stdout: JSON.stringify({
         schema: 'throughline.handoff_context.v1', status: 'ready',
@@ -440,11 +440,8 @@ test('Throughlineからproject限定かつ案内なしで、直近の複数セ�
   })
   assert.equal(context, '直近の会話文脈')
   assert.deepEqual(calls, [[
-    'throughline',
-    [
-      'handoff-context', '--project', '/srv/bellteam/bots/bot-a/project', '--json',
-      '--disclosure', 'silent', '--sessions', 'recent',
-    ],
+    'handoff-context', '--project', '/srv/bellteam/bots/bot-a/project', '--json',
+    '--disclosure', 'silent', '--sessions', 'recent',
   ]])
 })
 
@@ -469,16 +466,13 @@ test('Throughlineに前回会話がなければ空の短期記憶を受け取る
 test('Throughline Observerから現在セッションの完了ターン数だけを受け取る', async () => {
   const calls = []
   const count = await completedThroughlineTurns('/srv/bellteam/bots/bot-a/project', {
-    run: async (command, args) => {
-      calls.push([command, args])
+    run: async args => {
+      calls.push(args)
       return { stdout: JSON.stringify({ schema: 'throughline.observer_read.v1', turns: Array(20).fill({}) }) }
     },
   })
   assert.equal(count, 20)
-  assert.deepEqual(calls, [[
-    'throughline',
-    ['observer-read', '--project', '/srv/bellteam/bots/bot-a/project', '--limit', '20', '--json'],
-  ]])
+  assert.deepEqual(calls, [['observer-read', '--project', '/srv/bellteam/bots/bot-a/project', '--limit', '20', '--json']])
 })
 
 test('停止後は短期記憶を起動指示へ準備してからプロンプトなしで起動する', async () => {
@@ -651,7 +645,8 @@ test('新しく始まった通知のターンが終わると、その時間の�
   await transport.idle(bot.id)
   assert.deepEqual(order, [
     ['status', 'running'], ['answer', '返したよ'], ['status', 'delivered'],
-    ['end', { startedAt: '2026-10-01T00:00:00.000Z', endedAt: '2026-10-01T00:00:01.000Z' }],
+    // この時計は読むたびに1秒進む。job作成と受付（admittedAt）で2回読んだ後が終わりの時刻。
+    ['end', { startedAt: '2026-10-01T00:00:00.000Z', endedAt: '2026-10-01T00:00:02.000Z' }],
   ])
 })
 
@@ -1500,11 +1495,24 @@ test('a478b: エンジン再起動後の読み手は、休止した機械席に�
     return { structuredContent: { sessions: [{ session_id: 's1', current_command: 'node' }, { session_id: 's2', current_command: 'hibernated' }] } }
   } } })
   transport.readRuntimeLaunches = async () => ({ s1: { machine: true, botId: 'a' }, s2: { machine: true, botId: 'b' } })
-  transport.resolveBot = id => ({ id })
+  transport.resolveBot = id => ({ id, session: id === 'a' ? 's1' : 's2' })
   transport.machineStreams.port = {}
   transport.machineStreams.start = (bot, session) => started.push(session)
   await transport.resumeMachineStreams()
   assert.deepEqual(started, ['s1'])
+})
+
+test('machine-stream: a seat-view read offers readers to the current session only, without needing a turn field or a remote body-start row', async () => {
+  const started = [], rows = [{ session_id: 's1', launch_id: 'L', current_command: 'node' }]
+  const extra = { rows: [], unread: ['r1'], listed: [{ session_id: 'r1', launch_id: 'R', current_command: 'node' }, { session_id: 'old', launch_id: 'O', current_command: 'node' }] }
+  const transport = new AitermTransport({ client: { async call() { return { structuredContent: { sessions: rows }, _meta: { 'aiterm/seat_turns': { schema: 'aiterm.seat-turns.v1', seats: [] } } } } } })
+  transport.remoteSeats = { routes: { views: async () => extra, keep: async () => {} } }
+  transport.readRuntimeLaunches = async () => ({ s1: { machine: true, botId: 'a' }, r1: { machine: true, botId: 'b' }, old: { machine: true, botId: 'b' } })
+  transport.resolveBot = id => ({ id, session: id === 'a' ? 's1' : 'r1' })
+  transport.machineStreams.port = {}
+  transport.machineStreams.start = (bot, session) => started.push(session)
+  await transport.seatTurns([])
+  assert.deepEqual(started, ['s1', 'r1'])
 })
 
 test('同じ席の待つ配送は、待ちのprocessを同時に1つだけ持つ（前の配送の待ちが終わってから次を始める）', async () => {
@@ -1560,27 +1568,47 @@ test('行は動いているのに追う手が無い席は、ターンごとに1�
     ['BellTeam seat turn not watched: bot-a bot-a turn=turn-x reason=not_accepting codex=undefined interim_from=v1:900:b:900'])
 })
 
-test('fresh-wake-after-cache: 休止記録は、1時間超かつ20ターン以上の時だけ閉じ、分からない時は残す', async () => {
-  const NOW = Date.parse('2026-11-28T12:00:00Z'), cases = [
-    ['hibernated', { turns: 20, lastCompletedAt: NOW - 61 * 60_000 }, true],
-    ['hibernated', { turns: 20, lastCompletedAt: NOW - 59 * 60_000 }, false],
-    ['hibernated', { turns: 19, lastCompletedAt: NOW - 90 * 60_000 }, false],
-    ['hibernated', { turns: 20, lastCompletedAt: null }, false],
-    ['hibernated', new Error('THROUGHLINE'), false],
-    ['idle', { turns: 20, lastCompletedAt: NOW - 90 * 60_000 }, false],
+test('fresh-wake-after-cache: 休止記録は、200K超か、1時間超かつ20ターン以上の時だけ閉じ、分からない時は残す', async () => {
+  const NOW = Date.parse('2026-11-28T12:00:00Z'), ago = minutes => NOW - minutes * 60_000, cases = [
+    ['hibernated', { turns: 20, lastCompletedAt: ago(61) }, undefined, true],
+    ['hibernated', { turns: 20, lastCompletedAt: ago(59) }, undefined, false],
+    ['hibernated', { turns: 19, lastCompletedAt: ago(90) }, undefined, false],
+    ['hibernated', { turns: 1, lastCompletedAt: ago(5) }, 200_001, true],
+    ['hibernated', { turns: 1, lastCompletedAt: ago(90) }, 200_001, true],
+    ['hibernated', { turns: 20, lastCompletedAt: ago(5) }, 200_000, false],
+    ['hibernated', { turns: 20, lastCompletedAt: ago(90) }, 100_000, true],
+    ['hibernated', { turns: 20, lastCompletedAt: null }, 300_000, false],
+    ['hibernated', new Error('THROUGHLINE'), 300_000, false],
+    ['idle', { turns: 20, lastCompletedAt: ago(90) }, 300_000, false],
+    [['hibernated', 'idle'], { turns: 20, lastCompletedAt: ago(5) }, 300_000, false],
   ]
-  for (const [state, activity, closes] of cases) {
-    const closed = []
+  for (const [state, activity, contextTokens, closes] of cases) {
+    const closed = [], states = [state].flat()
     const client = { async call(name, args) {
-      if (name === 'pty_observe') return { structuredContent: { exists: true, state } }
+      if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: 's1', exists: true, launch_id: 'a'.repeat(32), state: states.length > 1 ? states.shift() : states[0] } }
       if (name === 'pty_close') { closed.push(args); return {} }
       throw new Error(`unexpected ${name}`)
     } }
     const seatActivity = async () => { if (activity instanceof Error) throw activity; return activity }
     const transport = new AitermTransport({ client, seatActivity, now: () => new Date(NOW).toISOString() })
-    const bot = { id: 'bot-a', session: 's1', project: '/p' }
+    transport.runtimeLaunches = { s1: { harness: 'claude-code', contextTokens } }
+    const bot = { id: 'bot-a', session: 's1', project: '/p', harness: 'claude' }
     await transport.discardStaleHibernated(bot, transport.captureStopVersion(bot))
-    assert.equal(closed.length, closes ? 1 : 0, JSON.stringify([state, activity]))
+    assert.equal(closed.length, closes ? 1 : 0, JSON.stringify([state, activity, contextTokens]))
+    assert.equal(await transport.hibernatedPastResume(bot, 's1'), closes)
+  }
+})
+
+test('fresh-wake-after-cache: 休止の直前に会話の大きさを記録し、答えが無ければ消す', async () => {
+  for (const [answer, expected] of [[{ totalTokens: 250_000 }, 250_000], [null, undefined]]) {
+    const client = { async call(name, args) {
+      if (name === 'stream_send') return { structuredContent: { items: [{ request_id: 'r1' }] } }
+      return { structuredContent: { cursor: 'c', lines: args.wait_ms ? [JSON.stringify({ type: 'control_response', response: { request_id: 'r1', subtype: answer ? 'success' : 'error', response: answer } })] : [] } }
+    } }
+    const transport = new AitermTransport({ client })
+    transport.runtimeLaunches = { s1: { harness: 'claude-code', contextTokens: 1 } }
+    await transport.recordContextSize({ id: 'bot-a', session: 's1' }, 's1')
+    assert.equal(transport.runtimeLaunches.s1.contextTokens, expected)
   }
 })
 

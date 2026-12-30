@@ -1,4 +1,9 @@
+import { fuzzyScore } from './fs-worker.mjs'
+import { baseName, parentPath } from './path-input.mjs'
 export const WORKSPACE_PANEL_JS = `
+${fuzzyScore.toString()}
+${parentPath.toString()}
+${baseName.toString()}
 const boot = JSON.parse(document.body.dataset.boot || '{}')
 const I18N = JSON.parse(document.body.dataset.i18n || '{}')
 const t = (key, params) => (I18N[key] ?? key).replace(/\\{(\\w+)\\}/g, (m, name) => (params && name in params ? params[name] : m))
@@ -12,6 +17,9 @@ const state = {
   tabs: [], // { path, content, savedContent, etag, isBinary, imageDataUrl, mime }
   activeTabPath: '',
   dockCollapsed: false,
+  textBar: false, // the browser's text-send row
+  pointerMouse: Boolean(globalThis.matchMedia?.('(pointer: fine)').matches), // kind of the last pointer used in the panel
+  composing: null, // the session an IME composition on the key sink started in
   special: [], // open non-file tabs: 'browser' | 'diff'
   rail: boot.rail || '',
   dismissedSessions: new Set(), // browser sessions whose tab the user closed: do not surface them again
@@ -20,8 +28,12 @@ const state = {
   activeSpecial: '',
   home: false, // Welcome shown while tabs stay open; any tab activation clears it
   sideBySide: window.innerWidth >= 900,
-  diffData: null,
+  diffData: null, // the changed-files list (counts only)
+  diffFile: null, // hunks of selectedDiffFile
   selectedDiffFile: '',
+  queryAbort: null, // the one quick-open / search request in flight
+  jumpFiles: null, // { root, files } read once per quick open
+  browserVisible: true, // what the live socket was last told
   modalKind: 'jump', // 'jump' | 'rg'
   browserWs: null,
   browserPing: null, // heartbeat interval of the current ws
@@ -57,7 +69,7 @@ function highlightCode(text) {
   const esc = escapeHtml(text)
   return esc.replace(/(\\/\\/.*$|#.*$)|("(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*'|\`(?:\\\\.|[^\`\\\\])*\`)|\\b(\\d+(?:\\.\\d+)?)\\b|\\b([A-Za-z_][A-Za-z0-9_]*)\\b/gm, (m, com, str, num, ident) => {
     if (com) return '<span class="tok-com">' + com + '</span>'
-    if (str) return '<span class="tok-str">' + str + '</span>'
+    if (str) return '<span class="tok-str">' + str.replaceAll('\\n', '</span>\\n<span class="tok-str">') + '</span>' // every line is self-contained, so lines can be repainted alone
     if (num) return '<span class="tok-num">' + num + '</span>'
     if (ident && KEYWORDS.has(ident)) return '<span class="tok-kw">' + ident + '</span>'
     return m
@@ -132,18 +144,51 @@ function parseDelimited(text, delim) {
 
 const TABLE_MAX_ROWS = 2000, TABLE_MAX_COLS = 100
 
-function renderTable(text, delim) {
+// Runs the first "step" jobs now and the rest in later tasks, so the first rows paint at once and everything still ends up in the DOM
+// (find and copy work). A newer render of the same box drops the pending jobs.
+function renderInSteps(box, jobs, step) {
+  const token = box.btRender = {}
+  let i = 0
+  const run = () => {
+    if (box.btRender !== token) return
+    for (const end = Math.min(jobs.length, i + step); i < end; i++) jobs[i]()
+    if (i < jobs.length) setTimeout(run)
+  }
+  run()
+}
+
+// With "later", rows past the first screenful are not in the returned HTML: they are pushed there as { step, rows }.
+function renderTable(text, delim, later) {
   const all = parseDelimited(text, delim)
   if (!all.length) return '<div class="table-note">' + t('table.empty') + '</div>'
   const rows = all.slice(0, TABLE_MAX_ROWS)
   const cols = Math.min(TABLE_MAX_COLS, Math.max(...rows.map(r => r.length)))
   const cell = (tag, v) => '<' + tag + '>' + escapeHtml(v ?? '') + '</' + tag + '>'
   const line = (r, tag) => '<tr>' + Array.from({ length: cols }, (_, k) => cell(tag, r[k])).join('') + '</tr>'
+  // Column widths (in monospace characters, wide ones count double, the CSS cap is about 50) are known up front, so the table can use
+  // fixed layout and appending rows never re-measures the rows already there.
+  const widths = Array(cols).fill(1)
+  for (const r of rows) for (let k = 0; k < cols; k++) {
+    const v = r[k] || ''
+    if (widths[k] < 50 && v.length * 2 > widths[k]) {
+      let w = 0
+      for (let i = 0; i < v.length && w < 50; i++) w += v.charCodeAt(i) > 0x2E7F ? 2 : 1
+      if (w > widths[k]) widths[k] = w
+    }
+  }
+  const head = '<tr>' + Array.from({ length: cols }, (_, k) => '<th style="width:' + widths[k] + 'ch">' + escapeHtml(rows[0][k] ?? '') + '</th>').join('') + '</tr>'
+  const total = 'calc(' + widths.reduce((a, b) => a + b, 0) + 'ch + ' + cols * 25 + 'px)'
   const cut = []
   if (all.length > rows.length) cut.push(t('table.cutRows', { rows: rows.length, total: all.length }))
   if (Math.max(...rows.map(r => r.length)) > cols) cut.push(t('table.cutCols', { cols }))
+  let body = rows.slice(1)
+  if (later) {
+    later.step = Math.max(1, Math.floor(4000 / cols)) // about 4,000 cells per task
+    later.rows = body.slice(later.step).map(r => () => line(r, 'td'))
+    body = body.slice(0, later.step)
+  }
   return (cut.length ? '<div class="table-note">' + t('table.note', { cuts: cut.join(' / ') }) + '</div>' : '') +
-    '<div class="table-wrap"><table class="data-table"><thead>' + line(rows[0], 'th') + '</thead><tbody>' + rows.slice(1).map(r => line(r, 'td')).join('') + '</tbody></table></div>'
+    '<div class="table-wrap"><table class="data-table" style="table-layout:fixed;width:' + total + '"><thead>' + head + '</thead><tbody>' + body.map(r => line(r, 'td')).join('') + '</tbody></table></div>'
 }
 
 // An <img> never runs script, so an untrusted SVG is shown through a data URL, never inlined into the panel DOM.
@@ -177,6 +222,8 @@ function showActive() {
   syncPills()
   syncInstructBar()
   renderDock()
+  syncKeys()
+  syncVisibility() // before syncRtc: a hidden peer is closed by the server, without webrtc_close
   syncRtc() // WebRTC only while the Browser tab is on screen
   if (curSpecial() === 'browser') reportViewport() // the pane just became visible
 }
@@ -239,7 +286,7 @@ function renderTabs() {
   }
   for (const tab of state.tabs) {
     const dirty = !tab.isBinary && tab.content !== tab.savedContent
-    const name = tab.path.split('/').pop() || tab.path
+    const name = baseName(tab.path)
     chip(isHtmlTab(tab) ? '📰' : '📄', (dirty ? '● ' : '') + name, !curSpecial() && !state.home && tab.path === state.activeTabPath,
       () => { state.home = false; state.activeSpecial = ''; state.activeTabPath = tab.path; showActive() }, () => closeFileTab(tab.path))
   }
@@ -249,12 +296,26 @@ function renderTabs() {
   box.querySelector('.tab-chip.active')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
 }
 
-function updateEditorHighlight() {
-  const input = $('codeInput')
-  const text = input.value
-  $('codeHighlight').innerHTML = highlightCode(text) + '\\n'
-  const lines = text.split('\\n').length
-  $('lineGutter').textContent = Array.from({ length: lines }, (_, i) => i + 1).join('\\n')
+// One div per line; only the lines that differ are replaced. The gutter and the height (a forced layout) follow the line count.
+function updateEditorHighlight({ resized = false } = {}) {
+  const input = $('codeInput'), pre = $('codeHighlight')
+  const next = highlightCode(input.value).split('\\n')
+  const prev = pre.btLines || []
+  const max = Math.min(prev.length, next.length)
+  let head = 0, tail = 0
+  while (head < max && prev[head] === next[head]) head++
+  while (tail < max - head && prev[prev.length - 1 - tail] === next[next.length - 1 - tail]) tail++
+  const html = next.slice(head, next.length - tail).map(l => '<div>' + l + '\\n</div>').join('')
+  // A change that recolours a long stretch (an opened quote) is cheaper as one rebuild than as thousands of node edits.
+  if ((!head && !tail) || next.length - head - tail > 500) pre.innerHTML = next.map(l => '<div>' + l + '\\n</div>').join('')
+  else {
+    for (let i = prev.length - tail - 1; i >= head; i--) pre.children[i].remove()
+    if (pre.children[head]) pre.children[head].insertAdjacentHTML('beforebegin', html)
+    else pre.insertAdjacentHTML('beforeend', html)
+  }
+  pre.btLines = next
+  if (next.length === prev.length && !resized) return
+  $('lineGutter').textContent = Array.from({ length: next.length }, (_, i) => i + 1).join('\\n')
   input.style.height = Math.max(input.scrollHeight, $('codeStage').clientHeight) + 'px'
 }
 
@@ -266,7 +327,7 @@ function renderEditor() {
     $('codeInput').value = ''
     $('editorWrap').style.display = 'flex'
     $('imagePreviewBox').style.display = 'none'
-    updateEditorHighlight()
+    updateEditorHighlight({ resized: true })
     return
   }
   $('activeFilePath').textContent = tab.path
@@ -282,7 +343,7 @@ function renderEditor() {
   $('editorWrap').style.display = 'flex'
   $('imagePreviewBox').style.display = 'none'
   $('codeInput').value = tab.content
-  updateEditorHighlight()
+  updateEditorHighlight({ resized: true })
 }
 
 async function openFile(path, jumpLine = null) {
@@ -372,10 +433,10 @@ async function loadTree(dirPath) {
   const data = await api(q)
   state.currentDir = data.path
   state.botRoot = data.quickRoots?.[0]?.path || ''
-  const parentDir = data.path.replace(/\\/+$/, '').split('/').slice(0, -1).join('/') || '/'
+  const parentDir = parentPath(data.path)
   const atMemberRoot = state.roomId && data.path.replace(/\\/+$/, '') === state.botRoot.replace(/\\/+$/, '') // in a room, up from a member's root returns to the member list
-  $('upDirBtn').style.visibility = !atMemberRoot && ABOVE_BOT_LIST.includes(parentDir) ? 'hidden' : ''
-  $('curDirName').textContent = data.label || (data.path === '/' ? '/' : data.path.replace(/\\/+$/, '').split('/').pop())
+  $('upDirBtn').style.visibility = !atMemberRoot && (ABOVE_BOT_LIST.includes(parentDir) || parentDir === data.path) ? 'hidden' : ''
+  $('curDirName').textContent = data.label || baseName(data.path)
   $('curDirName').title = data.path
   const rootsBox = $('quickRoots')
   rootsBox.innerHTML = ''
@@ -459,7 +520,10 @@ async function refreshPreview() {
   }
   if (lower.endsWith('.csv') || lower.endsWith('.tsv')) {
     showPreviewKind('table')
-    $('tablePreviewBox').innerHTML = renderTable(tab.content, lower.endsWith('.tsv') ? String.fromCharCode(9) : ',')
+    const box = $('tablePreviewBox'), later = {}
+    box.innerHTML = renderTable(tab.content, lower.endsWith('.tsv') ? String.fromCharCode(9) : ',', later)
+    const body = box.querySelector('tbody')
+    renderInSteps(box, (later.rows || []).map(row => () => body.insertAdjacentHTML('beforeend', row())), later.step || 1)
     return
   }
   if (isPdfTab(tab)) {
@@ -487,10 +551,29 @@ function countBadges(f) {
   return '<span class="cnt-add">+' + f.added + '</span> <span class="cnt-del">-' + f.deleted + '</span>'
 }
 
+function diffUrl(file) {
+  return '/api/workspace/diff?botId=' + encodeURIComponent(state.botId) + '&path=' + encodeURIComponent(state.currentDir) + (file ? '&file=' + encodeURIComponent(file) : '')
+}
+
+// Hunks come one file at a time; a late answer for a file or list no longer shown is dropped.
+async function showDiffFile(relPath, pending) {
+  state.selectedDiffFile = relPath
+  state.diffFile = null
+  renderDiff()
+  if (!relPath) return
+  const list = state.diffData
+  try {
+    const data = await (pending || api(diffUrl(relPath)))
+    if (state.selectedDiffFile !== relPath || state.diffData !== list) return
+    state.diffFile = data.files[0] || null
+    renderDiff()
+  } catch (err) { if (state.selectedDiffFile === relPath) toast(t('err.openFailed', { message: err.message })) }
+}
+
 // The changed-files dock reads the same /diff response as the Diff tab: one fetch feeds both.
 async function refreshChanges() {
   if (state.atMembers) { state.diffData = null; renderDock(); return null }
-  try { state.diffData = await api('/api/workspace/diff?botId=' + encodeURIComponent(state.botId) + '&path=' + encodeURIComponent(state.currentDir)) }
+  try { state.diffData = await api(diffUrl()) }
   catch { state.diffData = null }
   renderDock()
   return state.diffData
@@ -498,7 +581,7 @@ async function refreshChanges() {
 
 function renderDock() {
   const dock = $('changeDock'), files = state.diffData?.isGitRepo ? state.diffData.files : []
-  const show = files.length > 0 && curSpecial() !== 'diff'
+  const show = files.length > 0 && !curSpecial() && !curTab() // the Welcome only: any file or special view hides it
   dock.style.display = show ? 'flex' : 'none'
   if (!show) return
   dock.classList.toggle('collapsed', state.dockCollapsed)
@@ -521,18 +604,20 @@ function renderDock() {
 }
 
 async function loadDiff() {
+  const wanted = state.selectedDiffFile
+  const early = wanted ? api(diffUrl(wanted)) : null // alongside the list, so a dock click does not wait twice
+  early?.catch(() => {}) // reported by showDiffFile when it is the one shown
   const data = await refreshChanges()
   if (!data) return
   $('gitBranchLabel').textContent = data.isGitRepo ? ('branch: ' + data.branch + ' (' + data.files.length + ' changed)') : t('git.notRepo')
-  if (!state.selectedDiffFile || !data.files.some(f => f.relPath === state.selectedDiffFile)) {
-    state.selectedDiffFile = data.files[0]?.relPath || ''
-  }
-  renderDiff()
+  const keep = data.files.some(f => f.relPath === wanted)
+  await showDiffFile(keep ? wanted : data.files[0]?.relPath || '', keep ? early : null)
 }
 
 function renderDiff() {
   const list = $('diffFileList'), view = $('diffContent')
   list.innerHTML = ''; view.innerHTML = ''
+  view.btRender = null
   if (!state.diffData?.files?.length) {
     view.innerHTML = '<div style="color:var(--muted);padding:16px;">' + t('diff.none') + '</div>'
     return
@@ -542,10 +627,11 @@ function renderDiff() {
     row.className = 'tree-row' + (f.relPath === state.selectedDiffFile ? ' active' : '')
     row.innerHTML = '<span class="st st-' + (STATUS_LETTER[f.status] || '?') + '">' + (STATUS_LETTER[f.status] || '?') + '</span> <span class="path"></span> ' + countBadges(f)
     row.querySelector('.path').textContent = f.relPath
-    row.onclick = () => { state.selectedDiffFile = f.relPath; renderDiff() }
+    row.onclick = () => void showDiffFile(f.relPath)
     list.appendChild(row)
   }
-  const file = state.diffData.files.find(f => f.relPath === state.selectedDiffFile) || state.diffData.files[0]
+  const file = state.diffFile
+  if (!file || file.relPath !== state.selectedDiffFile) return
   const topActions = document.createElement('div')
   topActions.style.cssText = 'display:flex;gap:8px;align-items:center;margin-bottom:10px;'
   topActions.innerHTML = '<strong style="flex:1;">' + escapeHtml(file.relPath) + '</strong>'
@@ -566,6 +652,7 @@ function renderDiff() {
   }
   topActions.append(openBtn, discardFileBtn)
   view.appendChild(topActions)
+  const rows = []
 
   for (const hunk of file.hunks) {
     const card = document.createElement('div')
@@ -600,30 +687,27 @@ function renderDiff() {
 
     const table = document.createElement('table')
     table.className = 'diff-table'
-    if (state.sideBySide) {
-      for (const ln of hunk.lines) {
-        const tr = document.createElement('tr')
-        if (ln.type === 'context') {
-          tr.innerHTML = '<td class="diff-ln">' + ln.oldLine + '</td><td>' + escapeHtml(ln.text) + '</td><td class="diff-ln">' + ln.newLine + '</td><td>' + escapeHtml(ln.text) + '</td>'
-        } else if (ln.type === 'del') {
-          tr.innerHTML = '<td class="diff-ln diff-del">' + ln.oldLine + '</td><td class="diff-del">- ' + escapeHtml(ln.text) + '</td><td class="diff-ln"></td><td></td>'
-        } else {
-          tr.innerHTML = '<td class="diff-ln"></td><td></td><td class="diff-ln diff-add">' + ln.newLine + '</td><td class="diff-add">+ ' + escapeHtml(ln.text) + '</td>'
-        }
-        table.appendChild(tr)
-      }
-    } else {
-      for (const ln of hunk.lines) {
-        const tr = document.createElement('tr')
-        const cls = ln.type === 'add' ? 'diff-add' : ln.type === 'del' ? 'diff-del' : ''
-        const prefix = ln.type === 'add' ? '+' : ln.type === 'del' ? '-' : ' '
-        tr.innerHTML = '<td class="diff-ln ' + cls + '">' + (ln.oldLine ?? '') + '</td><td class="diff-ln ' + cls + '">' + (ln.newLine ?? '') + '</td><td class="' + cls + '">' + prefix + ' ' + escapeHtml(ln.text) + '</td>'
-        table.appendChild(tr)
-      }
-    }
+    for (const ln of hunk.lines) rows.push(() => table.appendChild(diffRow(ln)))
     card.appendChild(table)
     view.appendChild(card)
   }
+  renderInSteps(view, rows, 200)
+}
+
+function diffRow(ln) {
+  const tr = document.createElement('tr')
+  if (!state.sideBySide) {
+    const cls = ln.type === 'add' ? 'diff-add' : ln.type === 'del' ? 'diff-del' : ''
+    const prefix = ln.type === 'add' ? '+' : ln.type === 'del' ? '-' : ' '
+    tr.innerHTML = '<td class="diff-ln ' + cls + '">' + (ln.oldLine ?? '') + '</td><td class="diff-ln ' + cls + '">' + (ln.newLine ?? '') + '</td><td class="' + cls + '">' + prefix + ' ' + escapeHtml(ln.text) + '</td>'
+  } else if (ln.type === 'context') {
+    tr.innerHTML = '<td class="diff-ln">' + ln.oldLine + '</td><td>' + escapeHtml(ln.text) + '</td><td class="diff-ln">' + ln.newLine + '</td><td>' + escapeHtml(ln.text) + '</td>'
+  } else if (ln.type === 'del') {
+    tr.innerHTML = '<td class="diff-ln diff-del">' + ln.oldLine + '</td><td class="diff-del">- ' + escapeHtml(ln.text) + '</td><td class="diff-ln"></td><td></td>'
+  } else {
+    tr.innerHTML = '<td class="diff-ln"></td><td></td><td class="diff-ln diff-add">' + ln.newLine + '</td><td class="diff-add">+ ' + escapeHtml(ln.text) + '</td>'
+  }
+  return tr
 }
 
 // Live Browser (Option A: Screencast + custom URL bar + Tab switcher + OAuth popup follow + iPhone text insert)
@@ -644,7 +728,9 @@ async function refreshBrowserSessions() {
     if (state.browserSessionId && sessions.some(s => s.sessionId === state.browserSessionId)) {
       sel.value = state.browserSessionId
     } else if (sessions.length || state.browserSessionId) {
+      const held = state.browserSessionId
       connectBrowserSession(sessions[0]?.sessionId ?? '') // the connected one is gone (closed): take the next, or none
+      if (held) $('browserKeys').blur() // after the new id is set, so an open composition is dropped, not sent to another page
     }
     if (!sessions.length) { $('browserEmptyHint').style.display = ''; $('browserTabStrip').innerHTML = '' }
     $('closeBrowserSessionBtn').disabled = !state.browserSessionId
@@ -662,7 +748,7 @@ function roomBrowserSessions(sessions, memberIds) {
 // Only the selected tab holds a live WS, so only it streams screencast frames.
 function renderBrowserSessionStrip(sessions) {
   const strip = $('browserSessionStrip')
-  strip.style.display = state.roomId || sessions.length > 1 ? 'flex' : 'none'
+  strip.style.display = state.roomId || sessions.length > 1 ? 'flex' : 'none' // an empty strip is hidden by CSS
   strip.innerHTML = ''
   for (const s of sessions) {
     const owner = state.bots.find(b => b.id === s.ownerBotId)?.name ?? t('browser.owner')
@@ -689,6 +775,7 @@ async function closeBrowserSession(sessionId) {
     await api('/api/browser/sessions/' + encodeURIComponent(sessionId), { method: 'DELETE' })
     document.querySelectorAll('details.more').forEach(d => { d.open = false })
     await refreshBrowserSessions()
+    takeKeys()
   } catch (err) { toast(t('toast.browserCloseFailed', { message: err.message })) }
 }
 
@@ -700,7 +787,7 @@ function sendBrowserWs(msg) {
 // script-less sandboxed iframe (no allow-scripts, CSP script-src none inside the document), never executed. Two frames
 // alternate so a refresh swaps in without a flash and keeps the scroll position. Input is sent back as domInput. ----
 const DOM_FALLBACK_REASONS = ['large_canvas_or_webgl', 'active_video', 'large_cross_origin_iframe', 'dom_size_limit', 'asset_error_burst', 'height_mismatch', 'dom_render_error']
-const dom = { mode: null, pinned: 'auto', reason: '', front: 0, key: '', token: 0, scrollUntil: 0, pendingScroll: null, viewport: { width: 1280, height: 800 } }
+const dom = { mode: null, pinned: 'auto', reason: '', front: 0, key: '', token: 0, scrollUntil: 0, pendingScroll: null, resumed: false, viewport: { width: 1280, height: 800 } }
 const domFrames = () => [$('domFrameA'), $('domFrameB')]
 
 function resetDom() {
@@ -726,9 +813,21 @@ function newPeerId() {
   return 'p' + Array.from({ length: 16 }, () => Math.floor(Math.random() * 36).toString(36)).join('')
 }
 
+// A browser view nobody is looking at must not stream (another panel tab, Home, or the whole page hidden).
+function browserVisible() { return !document.hidden && curSpecial() === 'browser' }
+
+function syncVisibility() {
+  const visible = browserVisible()
+  if (visible === state.browserVisible) return
+  state.browserVisible = visible
+  sendBrowserWs({ type: 'visibility', visible })
+  if (!visible) stopRtc({ send: false })
+  else { dom.resumed = true; reportViewport() }
+}
+
 function rtcWanted() {
   return Boolean(dom.mode === 'video' && rtc.available && globalThis.RTCPeerConnection && !rtc.failed
-    && state.browserWs && state.browserWs.readyState === 1 && curSpecial() === 'browser')
+    && state.browserWs && state.browserWs.readyState === 1 && browserVisible())
 }
 
 // Close the peer. send: tell the server (webrtc_close) so it stops encoding for us at once; the JPEG canvas takes over again.
@@ -816,6 +915,43 @@ function onWebrtcClose(msg) {
   if (navigated && rtc.restarts < 3) { rtc.restarts++; syncRtc() } else rtc.failed = true
 }
 
+// ---- Keyboard on the picture (docs: src/workspace/README.md). A transparent textarea takes keys, IME and paste for the canvas / video. ----
+function keysLive() {
+  return state.pointerMouse && curSpecial() === 'browser' && Boolean(state.browserSessionId) && dom.mode !== 'dom' && !$('searchModal').classList.contains('open')
+}
+
+function syncKeys() {
+  const live = keysLive(), sink = $('browserKeys')
+  sink.tabIndex = live ? 0 : -1 // the one tab stop of the picture
+  $('browserCanvas').tabIndex = $('rtcVideo').tabIndex = live ? -1 : 0
+  if (!live && document.activeElement === sink) sink.blur()
+}
+
+// Only for the Owner's own actions: a view change or server message must never pull typing into the remote page.
+function takeKeys() {
+  syncKeys()
+  const el = document.activeElement, sink = $('browserKeys')
+  const inField = el && el !== sink && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)
+  if (keysLive() && !inField) sink.focus({ preventScroll: true })
+}
+
+// The text-send row is hidden until asked for. In video mode a touch device has no other way to type (the picture raises no keyboard), so a one-tap button offers it.
+function syncTextBar() {
+  syncKeys() // every connect and render-mode change passes here
+  const connected = Boolean(state.browserSessionId)
+  if (!connected) state.textBar = false
+  $('textBar').style.display = state.textBar ? '' : 'none'
+  $('textBarToggle').disabled = !connected
+  $('textBarBtn').style.display = connected && !state.textBar && dom.mode === 'video' && globalThis.matchMedia?.('(pointer: coarse)').matches ? '' : 'none'
+}
+
+function showTextBar(show) {
+  state.textBar = show
+  syncTextBar()
+  document.querySelectorAll('details.more').forEach(d => { d.open = false })
+  if (state.textBar) $('browserInsertText').focus()
+}
+
 function setRenderUi(msg) {
   if (msg.mode !== dom.mode) { rtc.failed = false; rtc.restarts = 0 } // a mode change is a fresh chance for WebRTC
   if ('webrtcAvailable' in msg) { rtc.available = msg.webrtcAvailable === true; rtc.iceServers = Array.isArray(msg.iceServers) ? msg.iceServers : [] }
@@ -827,6 +963,7 @@ function setRenderUi(msg) {
   rtc.autoLabel = auto ? dom.reason : ''
   syncRtc()
   updateVideoLabel()
+  syncTextBar()
   document.querySelectorAll('[data-rm]').forEach(b => {
     b.classList.toggle('active', b.dataset.rm === msg.mode)
     if (b.dataset.rm === 'dom') { b.disabled = unsupported; b.title = unsupported ? t('browser.domUnsupported') : '' }
@@ -850,8 +987,9 @@ function applyDomSnapshot(msg) {
   const fresh = key !== dom.key
   const token = ++dom.token
   dom.viewport = msg.viewport || dom.viewport
-  const scroll = dom.pendingScroll || (fresh ? { x: msg.scrollX || 0, y: msg.scrollY || 0 } : frameScroll(front))
-  dom.pendingScroll = null
+  // After a pause the page may have been scrolled meanwhile: take the server's position, not the frame's.
+  const scroll = dom.pendingScroll || (fresh || dom.resumed ? { x: msg.scrollX || 0, y: msg.scrollY || 0 } : frameScroll(front))
+  dom.pendingScroll = null; dom.resumed = false
   let focusId = null, sel = null
   try {
     const active = front.contentDocument?.activeElement
@@ -1008,6 +1146,7 @@ async function openBrowser(kind) {
     document.querySelectorAll('details.more').forEach(d => { d.open = false })
     await refreshBrowserSessions()
     connectBrowserSession(res.session.sessionId)
+    if (document.hasFocus()) takeKeys() // not while the Owner types in a frame around the panel
   } catch (err) { toast(t('toast.browserStartFailed', { message: err.message })) }
 }
 
@@ -1018,16 +1157,35 @@ const WS_DEAD_MS = 50000 // no inbound frame (pong included) for this long = dea
 function clearBrowserWsTimers() { clearInterval(state.browserPing); clearTimeout(state.browserRetry); state.browserPing = state.browserRetry = null }
 function setBrowserConn(text) { const el = $('browserConnStatus'); el.textContent = text; el.style.display = text ? '' : 'none' }
 
+function clearBrowserPicture() {
+  resetDom()
+  const canvas = $('browserCanvas')
+  canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height)
+}
+
+// ↵ / Enter in the address field: navigate the connected session, or open one at the typed URL.
+function commitAddress() {
+  const input = $('browserUrlInput'), url = input.value.trim()
+  if (!url) return
+  input.blur() // the box follows the page again (state messages skip a focused box) and the phone keyboard closes
+  if (state.browserSessionId) { sendBrowserWs({ type: 'navigate', url }); takeKeys() }
+  else void openBrowser('url')
+}
+
 function connectBrowserSession(sessionId, attempt = 0) {
   clearBrowserWsTimers()
   setBrowserConn('')
   if (state.browserWs) { stopRtc(); state.browserWs.close(); state.browserWs = null } // webrtc_close first, so the server stops encoding
   state.browserSessionId = sessionId
   $('browserSessionSelect').value = sessionId
-  if (!sessionId) return
+  syncTextBar()
+  if (!sessionId) { clearBrowserPicture(); return } // nothing left to show: the last frame must not stay behind the empty hint
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:'
-  const ws = new WebSocket(proto + '//' + location.host + '/api/browser/sessions/' + encodeURIComponent(sessionId) + '/ws')
+  state.browserVisible = browserVisible()
+  const hidden = !state.browserVisible // said in the URL too, so the server does not start streaming for a hidden view
+  const ws = new WebSocket(proto + '//' + location.host + '/api/browser/sessions/' + encodeURIComponent(sessionId) + '/ws' + (hidden ? '?visible=0' : ''))
   state.browserWs = ws
+  const mirror = { base: null, asked: false, resync: false } // dom_patch (F70): the last html received on this socket
   view.sent = '' // a new connection is told the size again
   let opened = false, lastRx = Date.now()
   const lost = () => { // only the current ws may reconnect: a replaced/closed one has already left state.browserWs
@@ -1043,6 +1201,7 @@ function connectBrowserSession(sessionId, attempt = 0) {
   ws.onopen = () => {
     opened = true; lastRx = Date.now(); setBrowserConn('')
     state.browserPing = setInterval(() => { if (Date.now() - lastRx > WS_DEAD_MS) lost(); else sendBrowserWs({ type: 'ping' }) }, WS_PING_MS)
+    if (hidden || !state.browserVisible) sendBrowserWs({ type: 'visibility', visible: state.browserVisible })
     reportViewport({ force: true })
   }
   resetDom()
@@ -1059,37 +1218,66 @@ function connectBrowserSession(sessionId, attempt = 0) {
       if (msg.currentUrl && document.activeElement !== $('browserUrlInput')) $('browserUrlInput').value = msg.currentUrl
       if (msg.viewport?.width && msg.viewport?.height) {
         state.browserViewport = msg.viewport
-        canvas.width = msg.viewport.width
-        canvas.height = msg.viewport.height
+        // assigning a canvas size clears it even when unchanged, and a static page sends no new frame
+        if (canvas.width !== msg.viewport.width) canvas.width = msg.viewport.width
+        if (canvas.height !== msg.viewport.height) canvas.height = msg.viewport.height
       }
       const strip = $('browserTabStrip')
       strip.innerHTML = ''
-      for (const tab of (msg.tabs || [])) { // not "t": that is the translator
+      // One page is already named by the address field (it closes through the … menu), so chips show from two pages up.
+      for (const tab of (msg.tabs?.length > 1 ? msg.tabs : [])) { // not "t": that is the translator
         const chip = document.createElement('button')
         chip.textContent = (tab.isPopup ? '🔐 ' : '') + (tab.title || tab.url || 'Tab').slice(0, 28)
         if (tab.targetId === msg.activeTargetId) chip.className = 'primary'
         chip.onclick = () => sendBrowserWs({ type: 'activateTab', targetId: tab.targetId })
         strip.appendChild(chip)
-        // the last tab is the session itself: that one closes through the session chip / … menu
-        if (msg.tabs.length > 1) strip.appendChild(closeChipButton(t('browser.closeTab'), () => sendBrowserWs({ type: 'closeTab', targetId: tab.targetId })))
+        strip.appendChild(closeChipButton(t('browser.closeTab'), () => sendBrowserWs({ type: 'closeTab', targetId: tab.targetId })))
       }
+    } else if (msg.type === 'error' && ['BROWSER_URL_INVALID', 'BROWSER_URL_SCHEME_FORBIDDEN', 'BROWSER_SSRF_BLOCKED'].includes(msg.code)) {
+      toast(t('err.openFailed', { message: msg.message })) // a refused address; other live errors stay quiet
     } else if (msg.type === 'renderMode') {
       setRenderUi(msg)
     } else if (msg.type === 'webrtc_answer' || msg.type === 'webrtc_ice') {
       void onWebrtcMessage(msg)
     } else if (msg.type === 'webrtc_close') {
       onWebrtcClose(msg)
-    } else if (msg.type === 'dom_snapshot') {
-      applyDomSnapshot(msg)
+    } else if (msg.type === 'dom_snapshot' || msg.type === 'dom_patch') {
+      receiveDom(mirror, msg)
     } else if (msg.type === 'dom_scroll') {
       applyDomScroll(msg)
     } else if (msg.type === 'frame' && msg.data && dom.mode !== 'dom') {
       $('browserEmptyHint').style.display = 'none'
       const img = new Image()
-      img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+      img.onload = () => { if (state.browserWs === ws) ctx.drawImage(img, 0, 0, canvas.width, canvas.height) } // a frame still decoding must not outlive its socket
       img.src = 'data:' + (msg.mime || 'image/jpeg') + ';base64,' + msg.data
     }
   }
+}
+
+// Kept in every render mode, so a patch always has its base. Patches are asked for once a full snapshot is here (no second full send),
+// and a patch that does not fit asks for a full one, once.
+function receiveDom(mirror, msg) {
+  if (msg.type === 'dom_snapshot') {
+    if (typeof msg.html !== 'string') return
+    mirror.base = { seq: msg.seq, html: msg.html }
+    mirror.resync = false
+    if (!mirror.asked) { mirror.asked = true; sendBrowserWs({ type: 'domPatch', baseSeq: msg.seq }) }
+    return applyDomSnapshot(msg)
+  }
+  const html = patchedHtml(mirror.base, msg)
+  if (html === null) {
+    mirror.base = null
+    if (!mirror.resync) { mirror.resync = true; sendBrowserWs({ type: 'domPatch', baseSeq: null }) }
+    return
+  }
+  mirror.base = { seq: msg.seq, html }
+  applyDomSnapshot({ ...msg, type: 'dom_snapshot', html })
+}
+
+function patchedHtml(base, { baseSeq, prefix, suffix, insert }) {
+  if (!base || base.seq !== baseSeq || typeof insert !== 'string') return null
+  if (!Number.isInteger(prefix) || !Number.isInteger(suffix) || prefix < 0 || suffix < 0 || prefix + suffix > base.html.length) return null
+  return base.html.slice(0, prefix) + insert + base.html.slice(base.html.length - suffix)
 }
 
 function wireEvents() {
@@ -1119,7 +1307,7 @@ function wireEvents() {
   $('upDirBtn').onclick = () => {
     if (state.atMembers || $('upDirBtn').style.visibility === 'hidden') return
     if (state.roomId && state.currentDir.replace(/\\/+$/, '') === state.botRoot.replace(/\\/+$/, '')) return void loadTree(MEMBERS)
-    const parent = state.currentDir.replace(/\\/+$/, '').split('/').slice(0, -1).join('/') || '/'
+    const parent = parentPath(state.currentDir)
     void loadTree(parent)
   }
   $('refreshTreeBtn').onclick = () => void loadTree(state.atMembers ? MEMBERS : state.currentDir)
@@ -1210,48 +1398,89 @@ function wireEvents() {
   $('refreshDiffBtn').onclick = () => void loadDiff()
   $('dockHead').onclick = () => { state.dockCollapsed = !state.dockCollapsed; renderDock() }
 
+  // One request at a time: opening, closing or typing again drops the one in flight (the server stops its work too).
+  const abortQuery = () => { state.queryAbort?.abort(); state.queryAbort = null }
+  const closeModal = () => {
+    abortQuery()
+    if (!$('searchModal').classList.contains('open')) return
+    $('searchModal').classList.remove('open')
+    takeKeys()
+  }
   const openModal = kind => {
+    abortQuery()
     state.modalKind = kind
+    state.jumpFiles = null
     $('searchModal').classList.add('open')
+    syncKeys()
     $('modalSearchInput').value = ''
     $('modalSearchInput').placeholder = kind === 'jump' ? t('search.placeholderJump') : t('search.placeholderGrep')
     $('modalResults').innerHTML = ''
     $('modalSearchInput').focus()
-    if (kind === 'jump') void runModalQuery('')
+    if (kind === 'jump') void listJumpFiles()
   }
   $('quickOpenBtn').onclick = () => openModal('jump')
   $('globalSearchBtn').onclick = () => openModal('rg')
-  $('closeModalBtn').onclick = () => $('searchModal').classList.remove('open')
-  async function runModalQuery(q) {
-    const box = $('modalResults')
-    if (state.modalKind === 'jump') {
-      const data = await api('/api/workspace/files?botId=' + encodeURIComponent(state.botId) + '&root=' + encodeURIComponent(state.currentDir) + '&query=' + encodeURIComponent(q))
-      box.innerHTML = ''
-      for (const f of data.files) {
-        const div = document.createElement('div')
-        div.className = 'modal-item'
-        div.textContent = f.relPath
-        div.onclick = () => { $('searchModal').classList.remove('open'); void openFile(f.path) }
-        box.appendChild(div)
-      }
-    } else if (q.trim()) {
-      const data = await api('/api/workspace/search?botId=' + encodeURIComponent(state.botId) + '&root=' + encodeURIComponent(state.currentDir) + '&q=' + encodeURIComponent(q))
-      box.innerHTML = ''
-      for (const m of data.matches) {
-        const div = document.createElement('div')
-        div.className = 'modal-item'
-        div.innerHTML = '<div><strong>' + escapeHtml(m.relPath) + ':' + m.line + '</strong></div><div style="color:var(--muted);">' + escapeHtml(m.preview) + '</div>'
-        div.onclick = () => { $('searchModal').classList.remove('open'); void openFile(m.path, m.line) }
-        box.appendChild(div)
-      }
+  $('closeModalBtn').onclick = closeModal
+
+  // The current request's answer, or null when it was dropped or failed (a failure is shown and clears the box).
+  async function queryApi(path) {
+    const controller = state.queryAbort = new AbortController()
+    try {
+      const data = await api(path, { signal: controller.signal })
+      return controller.signal.aborted ? null : data
+    } catch (err) {
+      if (!controller.signal.aborted) { $('modalResults').innerHTML = ''; toast(err.message) }
+      return null
     }
   }
-  $('modalSearchInput').oninput = e => void runModalQuery(e.target.value)
+  const queryBase = () => 'botId=' + encodeURIComponent(state.botId) + '&root=' + encodeURIComponent(state.currentDir)
+  function modalRow(fill, path, line) {
+    const div = document.createElement('div')
+    div.className = 'modal-item'
+    fill(div)
+    div.onclick = () => { closeModal(); void openFile(path, line) }
+    $('modalResults').appendChild(div)
+  }
+  async function listJumpFiles() {
+    const data = await queryApi('/api/workspace/files?all=1&' + queryBase())
+    if (!data) return
+    state.jumpFiles = data
+    renderJump()
+  }
+  function renderJump() {
+    if (!state.jumpFiles) return // still listing: rendered when it arrives
+    const q = $('modalSearchInput').value, root = state.jumpFiles.root.replace(/\\/+$/, '')
+    // The list is cut at the server's cap: only the server can look through every name.
+    if (q && state.jumpFiles.truncated) return void searchJump(q)
+    abortQuery()
+    const best = state.jumpFiles.files.map(rel => ({ rel, score: fuzzyScore(q, rel) })).filter(f => f.score >= 0)
+      .sort((a, b) => b.score - a.score || a.rel.localeCompare(b.rel)).slice(0, 150)
+    $('modalResults').innerHTML = ''
+    for (const { rel } of best) modalRow(div => { div.textContent = rel }, root + '/' + rel)
+  }
+  async function searchJump(q) {
+    abortQuery()
+    const data = await queryApi('/api/workspace/files?' + queryBase() + '&query=' + encodeURIComponent(q))
+    if (!data) return
+    $('modalResults').innerHTML = ''
+    for (const f of data.files) modalRow(div => { div.textContent = f.relPath }, f.path)
+  }
+  async function runSearch(q) {
+    abortQuery()
+    if (!q.trim()) { $('modalResults').innerHTML = ''; return }
+    const data = await queryApi('/api/workspace/search?' + queryBase() + '&q=' + encodeURIComponent(q))
+    if (!data) return
+    $('modalResults').innerHTML = ''
+    for (const m of data.matches) modalRow(div => {
+      div.innerHTML = '<div><strong>' + escapeHtml(m.relPath) + ':' + m.line + '</strong></div><div style="color:var(--muted);">' + escapeHtml(m.preview) + '</div>'
+    }, m.path, m.line)
+  }
+  $('modalSearchInput').oninput = e => { if (state.modalKind === 'jump') renderJump(); else void runSearch(e.target.value) }
 
   window.addEventListener('keydown', e => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); void saveActiveFile(false) }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'p') { e.preventDefault(); openModal('jump') }
-    if (e.key === 'Escape') $('searchModal').classList.remove('open')
+    if (e.key === 'Escape') closeModal()
   })
 
   // Live Browser events
@@ -1260,7 +1489,12 @@ function wireEvents() {
   renderProfile()
   $('browserSessionSelect').onchange = e => connectBrowserSession(e.target.value)
   $('closeBrowserSessionBtn').onclick = () => void closeBrowserSession(state.browserSessionId)
-  $('browserGoBtn').onclick = () => sendBrowserWs({ type: 'navigate', url: $('browserUrlInput').value.trim() })
+  $('browserGoBtn').onclick = commitAddress
+  $('browserUrlInput').onkeydown = ev => {
+    if (ev.key !== 'Enter' || ev.isComposing || ev.keyCode === 229 || ev.repeat) return
+    ev.preventDefault()
+    commitAddress()
+  }
   $('navBackBtn').onclick = () => sendBrowserWs({ type: 'history', delta: -1 })
   $('navForwardBtn').onclick = () => sendBrowserWs({ type: 'history', delta: 1 })
   $('navReloadBtn').onclick = () => sendBrowserWs({ type: 'reload' })
@@ -1276,6 +1510,10 @@ function wireEvents() {
     $('browserInsertText').value = ''
   }
   $('browserEnterKeyBtn').onclick = () => sendBrowserWs({ type: 'key', key: 'Enter' })
+  $('textBarToggle').onclick = () => showTextBar(!state.textBar)
+  $('textBarBtn').onclick = () => showTextBar(true)
+  $('textBarClose').onclick = () => showTextBar(false)
+  $('navReloadBtn').onmousedown = ev => ev.preventDefault() // keep the address field's focus, so a mistaken reload does not lose what is being typed
 
   const canvas = $('browserCanvas')
   // Pointer, wheel and keys work the same on the JPEG canvas and on the WebRTC <video>: positions are scaled to the server viewport.
@@ -1287,8 +1525,32 @@ function wireEvents() {
         y: Math.round((ev.clientY - rect.top) * (canvas.height / Math.max(1, rect.height))),
       }
     }
-    el.addEventListener('pointerdown', ev => { el.focus(); sendBrowserWs({ type: 'mouse', action: 'mousePressed', ...coords(ev), button: 'left', clickCount: 1 }) })
-    el.addEventListener('pointerup', ev => sendBrowserWs({ type: 'mouse', action: 'mouseReleased', ...coords(ev), button: 'left', clickCount: 1 }))
+    const mouse = (action, ev) => sendBrowserWs({ type: 'mouse', action, ...coords(ev), button: 'left', clickCount: 1 })
+    // A finger is a click only if it stays put; a moving one scrolls (wheel), so nothing is pressed until it lifts.
+    let touch = null
+    el.addEventListener('pointerdown', ev => {
+      if (ev.pointerType === 'touch') { touch ??= { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false }; return }
+      if (!keysLive()) { el.focus(); mouse('mousePressed', ev); return }
+      if (state.composing !== null) $('browserKeys').blur() // the confirmed text goes to the old field, before the press moves it
+      mouse('mousePressed', ev)
+      $('browserKeys').focus({ preventScroll: true })
+    })
+    el.addEventListener('mousedown', ev => { if (keysLive()) ev.preventDefault() }) // the picture must not take the focus from the key sink
+    el.addEventListener('pointermove', ev => {
+      if (touch?.id !== ev.pointerId) return
+      const dx = touch.x - ev.clientX, dy = touch.y - ev.clientY
+      if (!touch.moved && Math.hypot(dx, dy) < 10) return
+      Object.assign(touch, { x: ev.clientX, y: ev.clientY, moved: true })
+      const scale = canvas.width / Math.max(1, el.getBoundingClientRect().width)
+      sendBrowserWs({ type: 'wheel', ...coords(ev), deltaX: Math.round(dx * scale), deltaY: Math.round(dy * scale) })
+    })
+    el.addEventListener('pointerup', ev => {
+      if (ev.pointerType !== 'touch') return mouse('mouseReleased', ev)
+      if (touch?.id !== ev.pointerId) return
+      if (!touch.moved) { el.focus(); mouse('mousePressed', ev); mouse('mouseReleased', ev) }
+      touch = null
+    })
+    el.addEventListener('pointercancel', ev => { if (touch?.id === ev.pointerId) touch = null })
     el.addEventListener('wheel', ev => { ev.preventDefault(); sendBrowserWs({ type: 'wheel', ...coords(ev), deltaX: ev.deltaX, deltaY: ev.deltaY }) }, { passive: false })
     el.addEventListener('keydown', ev => {
       ev.preventDefault()
@@ -1298,8 +1560,36 @@ function wireEvents() {
   }
   bindLive(canvas)
   bindLive($('rtcVideo'))
+
+  const sink = $('browserKeys')
+  const send = text => { if (text) sendBrowserWs({ type: 'insertText', text }) }
+  sink.addEventListener('keydown', ev => {
+    if (state.composing !== null || ev.isComposing || ev.keyCode === 229 || ev.key === 'Dead') return // the input method's keys
+    const mod = ev.ctrlKey || ev.metaKey
+    if (mod && ev.key.toLowerCase() === 'v') return // left to the browser, so paste fires
+    if (!mod && ev.key.length === 1) return // text has one way in: input / compositionend
+    ev.preventDefault()
+    sendBrowserWs({ type: 'key', key: ev.key })
+  })
+  sink.addEventListener('paste', ev => { ev.preventDefault(); send(ev.clipboardData?.getData('text/plain')) })
+  sink.addEventListener('input', ev => {
+    if (state.composing !== null || ev.isComposing) return
+    send(sink.value)
+    sink.value = ''
+  })
+  sink.addEventListener('compositionstart', () => { state.composing = state.browserSessionId; sink.classList.add('composing') })
+  sink.addEventListener('compositionend', ev => {
+    if (state.composing === state.browserSessionId) send(ev.data)
+    state.composing = null
+    sink.classList.remove('composing')
+    sink.value = ''
+  })
+  document.addEventListener('pointerdown', ev => { state.pointerMouse = ev.pointerType === 'mouse'; syncKeys() }, true)
+  // Capture + next task: some buttons stop propagation, and their own handler runs first (it may focus a field). detail 0 = keyboard activation.
+  document.addEventListener('click', ev => { if (ev.detail > 0) setTimeout(takeKeys) }, true)
   if (typeof ResizeObserver === 'function') new ResizeObserver(() => reportViewport()).observe(document.querySelector('.browser-stage'))
   window.addEventListener('resize', () => reportViewport())
+  document.addEventListener('visibilitychange', () => { syncVisibility(); syncRtc() })
   window.addEventListener('pagehide', () => stopRtc()) // closing the panel ends the peer on the server too
 }
 
@@ -1335,7 +1625,7 @@ async function init() {
   let opened = false, fileErr = null
   if (boot.initialPath) { try { await openFile(boot.initialPath, boot.initialLine || null); opened = true } catch (err) { fileErr = err } }
   const isFolder = fileErr?.data?.error === 'WORKSPACE_IS_DIRECTORY'
-  const startDir = opened ? (activeTab().path.split('/').slice(0, -1).join('/') || '/') : state.currentDir
+  const startDir = opened ? parentPath(activeTab().path) : state.currentDir
   let treeOk = true
   try { await loadTree(state.roomId && !boot.initialPath ? MEMBERS : startDir) }
   catch (treeErr) {
@@ -1351,6 +1641,10 @@ async function init() {
   // A file opened from a link on a wide screen keeps its folder tree beside it (the tree starts hidden to avoid a flash before this script runs).
   if (opened && !state.rail && window.innerWidth > 820) $('sidebar').classList.remove('hidden')
   await surfaceBrowserTab({ atLoad: true })
+  if (curSpecial() === 'browser') {
+    await refreshBrowserSessions()
+    if (document.hasFocus()) takeKeys()
+  }
   void loadProfile()
 }
 

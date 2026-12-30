@@ -70,15 +70,18 @@ test('an incomplete tail is held by direct and by the room log, never repaired',
   }
 })
 
-test('an unknown schema: direct quarantines the row with a diagnostic, the room log rejects', async t => {
+test('an unknown schema: both readers skip the row with a diagnostic', async t => {
   const { path } = await file(t), found = []
   await writeFile(path, line(fixture.unknownRoom))
   assert.deepEqual(await new ConversationStore({ logPath: path, onCorruption: found.push.bind(found) }).entries(), [])
   assert.deepEqual(found.map(({ code, line, reason }) => ({ code, line, reason })), [{ code: 'MESSAGE_LOG_INVALID', line: 1, reason: 'schema' }])
-  await assert.rejects(new RoomTimeline(path).messages(), /ROOM_TIMELINE_INVALID/u)
+  const room = new RoomTimeline(path, { onCorruption: found.push.bind(found) })
+  assert.deepEqual(await room.messages(), [])
+  await room.reporting
+  assert.deepEqual([found[1].line, found[1].reason], [1, 'schema'])
 })
 
-test('an invalid complete line: direct keeps its valid neighbours and reports once, the room log keeps its snapshot and rejects', async t => {
+test('an invalid complete line: direct keeps its valid neighbours and reports once, the room log skips it too', async t => {
   const direct = await file(t), found = []
   await writeFile(direct.path, line(fixture.direct))
   const store = new ConversationStore({ logPath: direct.path, onCorruption: found.push.bind(found) })
@@ -93,9 +96,7 @@ test('an invalid complete line: direct keeps its valid neighbours and reports on
   const timeline = new RoomTimeline(room.path)
   assert.equal((await timeline.messages()).length, 1)
   await appendFile(room.path, line({ ...roomRow, item: { ...roomRow.item, id: 'second' } }) + 'null\n')
-  await assert.rejects(timeline.messages())
-  assert.equal(timeline.state.offset, Buffer.byteLength(initial))
-  await assert.rejects(timeline.messages())
+  assert.equal((await timeline.messages()).length, 2)
 })
 
 test('missing histories remain empty and an existing self-turn cursor is read without observer calls', async t => {

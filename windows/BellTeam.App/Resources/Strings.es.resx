@@ -270,8 +270,7 @@ Tampoco se pudo completar el cierre de las notificaciones. {0}</value></data>
   <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Enviar datos</value></data>
   <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>No se pudo verificar la URL oficial. Actualiza el estado.</value></data>
   <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>No se pudo identificar el destino. Actualiza el estado.</value></data>
-  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Código de autenticación</value></data>
-  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Enviando…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Autenticando…</value></data>
   <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Enviar código</value></data>
   <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Abrir web oficial</value></data>
   <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>No se pudo abrir la web oficial. {0}</value></data>
@@ -356,6 +355,8 @@ Tampoco se pudo completar el cierre de las notificaciones. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Decisión</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Ver decisión</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Se han eliminado los detalles y las notas</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Se han archivado los detalles y las notas</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Árbol</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Historial {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Herramienta</value></data>
@@ -542,16 +543,13 @@ Tampoco se pudo completar el cierre de las notificaciones. {0}</value></data>
   <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Responder</value></data>
   <data name="MessageCard_replyButton_2" xml:space="preserve"><value>Responder al mensaje</value></data>
   <data name="OnboardingView_Accept_1" xml:space="preserve"><value>No se pudo consultar el estado de autenticación.</value></data>
-  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Autenticación completada. Confírmala para hablar con el asistente de configuración.</value></data>
   <data name="OnboardingView_Description_2" xml:space="preserve"><value>Revisa los pasos para autenticarte.</value></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>Ha fallado la autenticación. Consulta el motivo indicado.</value></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>A la espera de la autenticación oficial.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>Empezar con BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Elige tu primera IA y autentícate en su web oficial. Luego podrás configurar BellTeam hablando con el asistente.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Elige una IA para empezar e inicia sesión en su web oficial. Puedes añadir otras IA cuando quieras desde Ajustes.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Autenticación oficial</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Confirmar y empezar</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Actualizar estado</value></data>
-  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Cambiar IA</value></data>
   <data name="OnboardingView_Render_7" xml:space="preserve"><value>Cambiar servidor</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>La pantalla de autenticación se ha actualizado. Revisa el estado antes de continuar.</value></data>
   <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Completa la autenticación oficial y vuelve a comprobar el estado.</value></data>
@@ -848,8 +846,8 @@ Quiero configurar esto</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>No se pudo abrir el navegador. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>No se encuentra el recurso integrado {0}.</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>Falta {0} en product.json.</value></data>
-  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Configurar con IA</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Pasa la URL de GitHub y la petición a una IA que pueda manejar el PC.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Configuración por IA (recomendada)</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Pásaselo a una IA que pueda controlar tu PC (Claude Code, Codex, Cursor, etc.) para iniciar el servidor e introduce la URL que aparezca en la pantalla anterior.</value></data>
   <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>Copiar URL y petición</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Abrir GitHub en el navegador</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Abrir guía y archivos para PC</value></data>
@@ -857,9 +855,9 @@ Quiero configurar esto</value></data>
   <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>Continuar</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Ejecuta BellTeam en tu PC o servidor y conéctate desde esta app.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Primera vez</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>De configurar Docker a conectar la app</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Configúralo con IA o en 3 pasos en tu PC</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Ya tengo servidor</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Si es el mismo equipo, introduce «http://localhost:18891». Si es otro equipo de la misma red, introduce su URL de BellTeam. Para conexiones externas, usa HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Introduce la URL que aparece al iniciar (http://localhost:18891 en el mismo PC o, por ejemplo, http://192.168.x.x:18891 en el móvil u otro PC). Usa HTTPS para conexiones externas.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL de BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Sin conexión con BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Comprueba que el servidor esté en marcha y que este equipo esté en la misma red. Vuelve a intentarlo.</value></data>
@@ -1125,7 +1123,7 @@ Quiero configurar esto</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Se eliminará la tarea programada «{0}». Se conservarán los resultados anteriores. Esta acción no se puede deshacer.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Condiciones de uso</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Operador: kitepon.dev　Contacto: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Continuar sin suscripción (gratis: chat con el guía durante la configuración inicial, consulta y exportación)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Conectar al servidor y configurarlo gratis</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Términos de uso</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Política de privacidad</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Soporte</value></data>
@@ -1195,4 +1193,83 @@ Quiero configurar esto</value></data>
   <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>Este MCP no se puede modificar.</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>No se encuentra este MCP (ya se ha eliminado).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>No se aceptaron los datos introducidos: {0}</value></data>
+  <data name="AuthGuide_LeadPasteCode" xml:space="preserve"><value>Inicia sesión en la web oficial y pega el código de autenticación que aparezca.</value></data>
+  <data name="AuthGuide_LeadDeviceCode" xml:space="preserve"><value>Copia el código de verificación de abajo, abre la web oficial e introduce el código para iniciar sesión.</value></data>
+  <data name="AuthGuide_LeadOpenUrl" xml:space="preserve"><value>Abre la web oficial y completa el inicio de sesión. La pantalla cambiará automáticamente.</value></data>
+  <data name="AuthGuide_LeadSelect" xml:space="preserve"><value>Elige cómo iniciar sesión en la web oficial.</value></data>
+  <data name="AuthGuide_Step1Open" xml:space="preserve"><value>1. Abre la web oficial e inicia sesión</value></data>
+  <data name="AuthGuide_Step1Caption" xml:space="preserve"><value>Si aparece un código de autenticación tras iniciar sesión, cópialo.</value></data>
+  <data name="AuthGuide_CopyUrl" xml:space="preserve"><value>Copiar URL</value></data>
+  <data name="AuthGuide_Step1Code" xml:space="preserve"><value>1. Copia el código de verificación</value></data>
+  <data name="AuthGuide_Step2Code" xml:space="preserve"><value>2. Abre la web oficial e introduce el código</value></data>
+  <data name="AuthGuide_WaitingDevice" xml:space="preserve"><value>Esperando a que inicies sesión…</value></data>
+  <data name="AuthGuide_Step2Paste" xml:space="preserve"><value>2. Pega el código de autenticación mostrado</value></data>
+  <data name="AuthGuide_CodePrompt" xml:space="preserve"><value>Pega el código de autenticación</value></data>
+  <data name="AuthGuide_Paste" xml:space="preserve"><value>Pegar</value></data>
+  <data name="AuthGuide_WaitingBrowser" xml:space="preserve"><value>Esperando a que inicies sesión en el navegador… (la pantalla cambiará automáticamente al terminar)</value></data>
+  <data name="AuthGuide_TerminalDisclosure" xml:space="preserve"><value>Mostrar terminal y controles de teclado (si hay problemas)</value></data>
+  <data name="AuthGuide_TerminalStarting" xml:space="preserve"><value>Iniciando la CLI…</value></data>
+  <data name="Onboarding_PhaseTitle" xml:space="preserve"><value>Inicio de sesión oficial de {0}</value></data>
+  <data name="Onboarding_SwitchAi" xml:space="preserve"><value>Cambiar de IA</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>Sesión iniciada</value></data>
+  <data name="Onboarding_DoneBody" xml:space="preserve"><value>Habla con el asistente para crear tu primer equipo de IA.</value></data>
+  <data name="Onboarding_StartGuide" xml:space="preserve"><value>Hablar con el asistente</value></data>
+  <data name="Onboarding_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max o Anthropic API)</value></data>
+  <data name="Onboarding_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro u OpenAI API)</value></data>
+  <data name="Onboarding_CueGrok" xml:space="preserve"><value>xAI Grok CLI (cuenta de xAI o API)</value></data>
+  <data name="Onboarding_CueCursor" xml:space="preserve"><value>Cursor CLI (cuenta de Cursor)</value></data>
+  <data name="Onboarding_CueAntigravity" xml:space="preserve"><value>Google Antigravity (se recomienda una cuenta de Google exclusiva para IA)</value></data>
+  <data name="Onboarding_AntigravityTitle" xml:space="preserve"><value>Confirma tu cuenta de Google para Antigravity</value></data>
+  <data name="Onboarding_AntigravityBody" xml:space="preserve"><value>Te recomendamos iniciar sesión con una cuenta de Google exclusiva para Antigravity, distinta de la que usas habitualmente. ¿Quieres continuar?</value></data>
+  <data name="Onboarding_PreparingInstall" xml:space="preserve"><value>Preparando la herramienta oficial… (la primera vez tarda unos 20–30 segundos)</value></data>
+  <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Preparando la pantalla oficial de inicio de sesión…</value></data>
+  <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>El servidor de BellTeam requiere un Mac, un PC con Windows o un equipo con Linux (no funciona solo con un móvil). Si ya está en marcha, introduce la URL en la pantalla anterior.</value></data>
+  <data name="FirstScreen_FreeScope" xml:space="preserve"><value>La guía de instalación del servidor, la configuración inicial con el asistente, la consulta y la exportación son gratuitas.</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Eliminar (por defecto)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Periodo de conservación</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Historial de conversaciones</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Carpetas de trabajo</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Registros de ejecución de la IA</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Bibliotecas descargadas y archivos generados</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Tareas completadas</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} días</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Sin límite</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Se eliminarán los datos anteriores al periodo indicado. Esta acción no se puede deshacer.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Los datos anteriores al periodo indicado se copian en el destino y, tras comprobar la copia, se eliminan de este servidor. Las bibliotecas descargadas y los archivos generados se eliminan sin copiarlos. Quien tenga acceso al destino podrá leer su contenido. La copia de destino puede ser la única que quede. También se copian los registros de auditoría de autenticación (origen de la llamada, nombre del elemento, carpeta y ruta de la API, sin valores secretos).</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>El historial de conversaciones antiguas dejará de mostrarse.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Las carpetas de trabajo en desuso se moverán al destino. El Bot las restaurará cuando las necesite.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Transcurrido el plazo, se retiran los detalles y las notas de las tareas completadas. Se conservan el título y las fechas, así como las copias del historial de Git del gráfico.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>No se ha eliminado nada. Motivo: {0}. Sin embargo, los registros de auditoría de autenticación se eliminan a los 90 días.</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Guardar</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>Ajustes del NAS</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Servidor</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Nombre del recurso compartido</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Carpeta</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Nombre de usuario</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Contraseña</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Conectar y verificar</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Disponible</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Ajustes de Google Drive</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Iniciar sesión</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Introduce este código en la pantalla de inicio de sesión: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Abrir inicio de sesión</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Última ejecución: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Eliminados: {0} · Movidos: {1} · Fallidos: {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Los ajustes de conservación de datos no están disponibles en este servidor.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Cargando…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>No se han podido cargar los ajustes: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>No se ha configurado el destino</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>No se puede conectar con el destino</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>No se ha podido iniciar sesión en el destino</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>No se encuentra la carpeta compartida</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>El destino no coincide con el configurado</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Esperando a que se complete el inicio de sesión</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Se ha denegado el inicio de sesión</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Ha caducado el plazo para iniciar sesión</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>No queda espacio en el destino</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>No se puede escribir en el destino</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>La copia no coincide con el original</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>No se pueden leer los ajustes de conservación</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Se ha producido un error en el destino</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>No se borrará nada hasta que elijas un método y guardes los cambios.</value></data>
 </root>

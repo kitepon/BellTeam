@@ -1,0 +1,203 @@
+# Data retention and archive (design; phase 1 cache pruning implemented)
+
+Owner module: runtime (Molly). Chart: `feat-data-retention-archive-20261230`. Replaces `home-retention.md`.
+Status: audited (a1); the destination request format and the build order passed a2 with E1-E8, which are adopted here. Built: policy, daily run, ports and `GET` / `PUT policy` (S1, not switched on). The browser UI was retired on 2026-11-22, so the settings screens are in the native apps.
+
+**The feature, and no more:** once a day, take what is past its period; delete it, or copy it to the chosen place, check the copy, delete it. Settings: delete / NAS / Google Drive, and the days.
+
+**Rule for every condition:** one exists only if it names losing data the user chose to keep, deleting data in use, deleting data that is not BellTeam's, or writing to the wrong place.
+
+## Function and data flow
+
+```mermaid
+flowchart LR
+  S["Settings"] -->|Owner-only HTTP| P["state/retention/policy.json"]
+  T["daily timer"] --> M["retention run"]
+  P --> M
+  M <-->|list / export / remove| O["data owners"]
+  M -->|delete mode| X["removed"]
+  M -->|move mode: copy, check| D["NAS or Google Drive, through rclone"]
+  A["seat: restore_work_folder(name)"] --> R["restore"]
+  D --> R --> W["bots/<id>/work/<name>"]
+```
+
+## Policy
+
+```json
+{ "version": 1, "mode": "delete | move", "destination": null,
+  "days": { "chat": 90, "workdirs": 14, "transcripts": 30, "projects": 14, "lattice": 30 } }
+```
+
+- `delete` is the default on every install, new or existing; no file means the defaults. The release notes say so. Days: 7, 14, 30, 90, 180, 365 or never.
+- A file that cannot be read: the run is skipped and reported; saving replaces it. The choice may have been `move`.
+- `move` with a destination that is not usable (never signed in, unreachable, full, refused): nothing is deleted, the Owner is told once with the reason, the next day retries. The notice is a row from the first registered Bot to the Owner, prefixed `BellTeamからのお知らせ:`, sent in the scheduler conversation context (the Owner reads Bot conversations only; like any such row it pushes and appears in that Bot's rooms). With no Bot it is not marked told and the next run tries again.
+- The Owner's install is written as `move`, NAS, before the first release with the run is swapped in; nothing is deleted there until the NAS answers.
+
+## The run
+
+| State \ event | daily timer | step succeeds | destination error | item error | Body restart |
+| --- | --- | --- | --- | --- | --- |
+| Idle | Listing (unreadable policy or unusable destination: Idle, reported) | - | - | - | Idle |
+| Listing | unchanged | next item (delete: Removing; move: Copying); none: Idle | Idle, reported | kind skipped | Idle |
+| Copying | unchanged | Checking | Idle, reported; source kept | next item; source kept | Idle; next run copies again |
+| Checking | unchanged | Removing | Idle, reported; source kept | next item; source kept | Idle |
+| Removing | unchanged | next item | - | item kept, next item | Idle; repeating it is safe |
+
+- Checking reads the copy back at the destination (size and sha256) in the same run, directly before Removing. A copy from an earlier run is never taken as proof.
+- On a NAS, the marker file is read again for each item after Checking, directly before Removing: a destination that changed in between is a destination error.
+- A waiting restore goes between two items; it does not wait for the run to end.
+- Body stop: no next item is started, nothing is removed after a copy, and no status or notice is written, so the next start runs again. Stop waits for the step in hand (at most 5 s).
+- A stored name carries the content's digest, so a copy is never overwritten (one chat day can be archived in parts).
+- One item at a time. Folders are sent as a stream (`tar.zst` with the digest taken from the stream), so a full disk does not stop moving. Only a chat day and a Lattice export use scratch space.
+- The data's owner reads and removes its own files (bots' files as UID 1000); rclone and its config run as the server user (UID 1001), bytes through a pipe.
+
+## Data owners
+
+Each kind implements `list(before, mode)`, `export(item)` and `remove(item, digest)`, and optionally `prepare(policy)`, which every run calls before it asks the destination; `remove` answers `changed` and removes nothing when the source differs from what was copied. Only the owner writes its data.
+
+### chat (conversation, N102): first path
+
+- Item: one Bot, one UTC day of machine-stream records past the period, with the matching room log rows.
+- Kept: records of a pending request (in use) and each Bot's last record (the next `seq` continues from it).
+- `remove` rewrites under `withMachineStreamWriteLock` with an atomic rename; `seq` is not renumbered; paging treats the first record in the file as the start.
+- There is no restore into the screen; the files on the destination are readable.
+
+### workdirs (runtime): first path
+
+- Item: one folder `bots/<id>/work/<name>` with everything in it, unpushed and untracked files included. Move mode only; delete mode never touches it.
+- Past the period: no file inside changed for it.
+- In use, so kept: a process has its working directory, an open file or a command-line path inside; it is a linked git worktree or has linked worktrees; another repository borrows its objects (`objects/info/alternates`, at any depth); its path is in the Bot's `env.sh`, `setup.sh` or an active command schedule.
+- Remove: rename to `work/.retention-removing-<name>`, repeat the in-use checks and compare path, size, mtime, mode and link target with what was sent, then delete; a difference renames it back. If `work/<name>` has been made again, the old folder stays as `work/<name>.retention-kept` and is reported. A restart repeats this step.
+- The seat learns it from `work/<name>.moved.md` (when, where, size, unpushed branches, how to call it back); `docs/bot-environment.md` says the same once.
+- `restore_work_folder(name)` (BellTeam MCP, own folders only): fetch, check the digest, unpack. It never overwrites an existing folder, touches the folder so the period starts again, and removes the note.
+
+### Later kinds, each when ready
+
+| Kind | Owner | Item and in-use rule |
+| --- | --- | --- |
+| `transcripts` (30) | runtime | one session or Antigravity family. Kept: used by a running, hibernated or vanished seat (aiterm list; an unreadable record removes nothing), or not started by BellTeam (recorded working folder outside the BellTeam root, or none). Antigravity: `agy conversations clean --yes <id>`, then `brain/<id>/.system_generated`; generated media stays. Codex: `codex delete --force <UUID>` (test on a scratch `CODEX_HOME` first). Claude: the folder `<session>/` belongs to the item; when BellTeam must keep sessions longer than Claude does (move mode, or days over 30) it sets `cleanupPeriodDays` and puts the previous value back afterwards. Built (`src/retention/transcripts.mjs`, `transcripts-seat.mjs`): the seat list is `pty_list` with `include: ['vanished']`, and a non-empty or missing `unreadable_sessions` removes nothing; the records are those under the shared HOME of this server; the period counts from the newest file of the item, judged again before removing; an Antigravity family is a conversation and its child conversations, its folder the parent's workspace; "keeping longer" is set as `cleanupPeriodDays: 36500` in `~/.claude/settings.json` by `prepare` (so also when the destination is down or the kind is `never`), the previous value recorded beside it, and a value someone else wrote meanwhile is left. A moved record has no restore tool; its `tar.zst` holds the paths relative to HOME. |
+| `projects` (14) | runtime | deleted without a copy in both modes (rebuilt by tools): `node_modules`, `target`, `.venv`, `.next` beside their manifest, ignored and untracked, project unchanged, no process inside; `bots/<id>/.cache/{npm,pip,uv,go-build}` unchanged and no process inside. No other `.cache` folder. Built (`src/retention/projects.mjs`, `projects-seat.mjs`): looked for under `bots/<id>/work`; the project is the enclosing git repository (outside one nothing is taken), unchanged by its file times with the rebuildable folders left out; manifests are `package.json`, `Cargo.toml` / `pom.xml`, `pyproject.toml` / `requirements.txt` / `setup.py` / `Pipfile`; everything is judged again directly before deleting. |
+| `audit` | auth-mediation (Rai) | copy closed request day files before the module's own 90-day expiry; nothing else changes. Built (`src/retention/audit.mjs`, parent-only port of [auth-mediation](../auth-mediation/README.md)): `moveOnly`, no policy day, `list` ignores the period, `archived` is not counted as moved. It is the one exception to "nothing is deleted": if copying keeps failing, the 90-day expiry removes the file without a copy |
+| `lattice` (30) | Lattice (module port), runtime (adapter) | finished archived plans; see [lattice](#lattice-archived-plans) |
+
+### lattice (archived plans)
+
+Lattice 0.140.0 or later, its [offload port](https://github.com/kitepon/Lattice/blob/main/docs/architecture/dfd-store-offload.md) (`todo archive list / export / remove`). Built: the module port and the adapter; released by `r1-molly-release-lattice-kind`. The adapter is registered in `application-runtime.mjs`, so every Body release from `main` lists the kind. An item is one archived plan of one chart, `item_id = <project_id>#<plan_key>`. Only Lattice reads or writes the Store.
+
+```mermaid
+flowchart LR
+  M["retention run"] --> A["runtime: src/retention/lattice.mjs (Molly)"]
+  A -->|"charts / list / export / remove"| P["lattice module port lattice-retention (Flora)"]
+  P -->|"todo archive list / export / remove"| L["Lattice CLI, sole writer of the Store"]
+  A -->|"export directory as one tar.zst stream"| D["NAS or Google Drive"]
+```
+
+| Port `lattice-retention` (provider: lattice module) | Answer | Lattice call |
+| --- | --- | --- |
+| `charts()` | `{project_ids}` | `charts list` |
+| `list({project_id, before})` | `{items: [{item_id, bytes, in_git}]}`; one chart per call | `todo archive list --before` |
+| `export({item_id, to})` | `{digest}`; `to` is a new empty directory, a fresh one for every attempt | `todo archive export --plan --to` |
+| `remove({item_id, digest, in_git})` (move) | `removed`, `gone` or `changed` | `todo archive remove --plan --digest` |
+| `remove({item_id, before, in_git})` (delete) | the same | `todo archive remove --plan --delete --before` |
+
+- The port calls Lattice through the module's `host()`. Seats are refused `todo archive export / remove / restore` (bare `todo archive` and `list` stay), from the first module release that carries 0.140.0.
+- `remove` adds `--commit-store` when `in_git` is true, so a committed Store is not left dirty.
+- Time limits: a plan can be gigabytes and the module's 60 s call limit does not fit. `export` is a read with its own long limit; `remove` has its own limit and a lane apart from the project's writes. The adapter clears a directory only after the call has ended. After an unknown `remove` result it asks once more; `gone` with the same digest (delete mode: state deleted) counts as done.
+- A Lattice refusal reaches the adapter as its code and is an item error; nothing is removed. A chart that cannot be listed is added to `lastRun.failed` as `{kind, item: project_id, error}`.
+
+| Adapter (owner port) | Rule |
+| --- | --- |
+| `export` | checks first that free space is at least `bytes` plus 1 GiB, otherwise the item fails and nothing is exported. Exports into `state/retention/lattice-export/<random>/`, streams it as `<plan_key>.tar.zst` packed reproducibly (`--sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner`; a non-zero tar exit destroys the stream) with the Lattice digest as `proof`, then removes the directory, also after a failure. Leftovers are removed at the start of every run |
+| `remove`, move mode | only after the run's read-back check; the port's `digest` is the run's `proof`, not the archive hash. `changed` removes nothing and the next daily run exports again |
+| `remove`, delete mode | the run passes its own `before` (a small change in `run.mjs`), which Lattice checks again under its lock. No export; cannot be undone |
+| `gone` | not counted. Copies already sent stay; the one that restores is the one whose `export.json` digest equals the digest `gone` carries |
+
+The run reads the policy again before each kind, so a `never` saved during a long run counts; a method or destination changed meanwhile ends the run and takes effect at the next one.
+
+**What the Owner sees.** Titles, state, dates and connections stay in the history; details, notes, assignee, done condition and design memo go. A history card carries Lattice's `stored` mark as an optional key and apps show "moved to storage" or "deleted", not an empty memo. The seat answer to `todo show` says where the copy is instead of naming `todo archive restore`. The Apple, Windows, Linux and Android apps show this row (Trony 2026-12-30 08:59 JST: Apple store review does not hold the kind; the Linux period label "Charts" becomes "Finished plans"):
+
+| Key | English | Japanese |
+| --- | --- | --- |
+| lattice | Details and notes of finished plans older than the period are removed; titles and dates stay. A copy in a chart's Git history remains. | 期間を過ぎた完了済みの工程は、詳細とメモを外します。題名と日付は残ります。工程表のGit履歴にある控えは残ります。 |
+
+- No restore from BellTeam in this step: the files at the destination are readable, and the server user in the Body container can run `lattice todo archive restore` on them.
+- Release notes name the kind, 30 days, that deletion is final and where to change it. Poli is told before the release.
+- Release floor: before the release that lists the kind, the lattice module and the Body's built-in Lattice are 0.140.0 or later and Flora has confirmed that every seat runs it; after the first removal neither ever goes below 0.140.0.
+
+`throughline.db` is not in scope: it is the memory that remains.
+
+## Destinations
+
+[rclone](https://rclone.org/) (MIT), pinned and sha256-checked in the image; read-back check with [`check --download`](https://rclone.org/commands/rclone_check/) or an equivalent streamed read. Its configs `state/retention/rclone.conf` (NAS password) and `drive.conf` (Drive token), 0600 and owned by the server user, are separate so that setting up one never rewrites the other; they are never logged, returned by HTTP or put on a command line.
+
+- **NAS:** an SMB server, share, folder, user and password through rclone's [SMB backend](https://rclone.org/smb/); the password is obscured in the config (not encryption; the 0600 file protects it). The marker file `bellteam-archive.json` written at setup must be there, or the share is the wrong one. The copy there may be the only one, so each copy is read back before the source is removed.
+  - The Owner's install (Vesti, 2026-12-30): `//192.168.1.3/bellteam-archive`, folder `body/`, account `bellteam-svc`; SMB3 encryption required. No snapshots and no off-site copy of that share. A mediated run (`n3b-sakura-nas-setup-run`) posts the password to the destination route. Share, account and the tcp/445 exception are live (`n1`, `n2`); an SMB login from the Body and rclone against required encryption are not tested yet.
+- **Google Drive:** the existing `bellteam-drive-cache` project (External, Production, `drive.file` only, branding set) plus a client of the type the [device flow](https://developers.google.com/identity/protocols/oauth2/limited-input-device) needs. The screen shows a code and a URL. BellTeam sees only files it created and never creates a share link. It never deletes a completed copy. Choosing delete or NAS instead revokes the token and removes it from the config; folders already moved there can be called back after signing in again. No encryption of BellTeam's own. Copies go to the folder `BellTeam Archive`.
+  - Client secret: Google's device flow treats an installed app as unable to keep one. It is not in git: the release build passes the repository secret `BELLTEAM_DRIVE_CLIENT_SECRET` as a BuildKit secret, and the image (public) holds it at `/usr/local/share/bellteam/google-drive-client-secret` (server user, 0400). A build without it offers no Drive; the release workflow fails when the file is empty.
+
+## Settings screen and HTTP (Owner only)
+
+Screens: Apple, Windows, Linux and Android apps. Choice: delete (default) / Google Drive / NAS; days per kind; destination setup; the last run and its reason when nothing happened. The gateway forwards these routes like other Owner routes; a seat gets 403.
+
+| Route | Request | Reply |
+| --- | --- | --- |
+| `GET /api/retention` | - | `{policy, destinations:{nas, drive}, lastRun, waiting}`; `policy` is null when the file cannot be read |
+| `PUT /api/retention/policy` | `{version:1, mode, destination:'nas'\|'drive'\|null, days}` | `{policy}`; 400 `RETENTION_POLICY_INVALID` (unknown kinds included) |
+| `POST /api/retention/destination` (NAS) | `{kind:'nas', server, port?, share, folder, user, password}` | 200 `{destination}` after sign-in, marker write and read back; 400 `RETENTION_DESTINATION_INVALID`; 422 `{error:'RETENTION_DESTINATION_UNREACHABLE', reason}`, and the previous setting stays |
+| `POST /api/retention/destination` (Drive) | `{kind:'drive'}` | 200 `{destination}` with `signIn`; a second call replaces the code; 422 as above when Google cannot be reached |
+
+- A kind left out of `days` keeps its saved value. `days` in a reply holds only the kinds that act on this server; an app shows and sends only those.
+- `policy: null`: the screen selects no choice, and saving needs one.
+- `waiting` is always null: nothing waits for a choice. The field stays because released apps read it.
+- `lastRun` is null or `{lastRunAt, blocked, removed, moved, failed:[{kind, item?, error}]}`. Screens show `lastRunAt`, the `blocked` text, the two counts and the number of failed items.
+- A destination this server does not offer is absent from `destinations` (r1 has no `drive`).
+- The NAS password is required in every NAS request, so a saved one is never sent to a changed server. A NAS setup answers within 60 seconds (422 `unreachable` past that); apps wait 90 seconds.
+- The mediated run (`n3b`) calls `http://127.0.0.1:4180`, where a caller from the Body's own container is the Owner (`authMode` local, SEC-049). The route keeps the same Owner check as the other Owner routes. Under enforced login it needs a console-issued session instead.
+- Drive: the token is revoked only when a saved policy changes from `drive` to something else. Starting sign-in again while signed in keeps the working token until the new sign-in succeeds.
+- A `destinations` entry is `{ready, reason?}` plus, for NAS, `server, port, share, folder, user` (never the password), and, while a Drive sign-in waits, `signIn:{userCode, verificationUrl, expiresAt}`.
+- `reason` (destinations and `lastRun.blocked`, also the chat notice) is one of the closed list below; anything else is `failed`.
+
+| reason | English | Japanese |
+| --- | --- | --- |
+| not_configured | No storage is set up. | 保存先が設定されていません |
+| unreachable | The storage cannot be reached. | 保存先につながりません |
+| auth_failed | Sign-in to the storage failed. | 保存先のサインインに失敗しました |
+| share_not_found | The shared folder was not found. | 共有フォルダが見つかりません |
+| marker_missing | This is not the storage that was set up. | 設定した時の保存先と違います |
+| sign_in_pending | Waiting for you to finish signing in. | サインインの完了を待っています |
+| sign_in_denied | Sign-in was refused. | サインインが拒否されました |
+| sign_in_expired | The sign-in code expired. | サインインの期限が切れました |
+| destination_full | The storage is full. | 保存先の空きがありません |
+| write_refused | The storage refused to save. | 保存先へ書き込めません |
+| copy_mismatch | The copy did not match the original. | コピーの確認が合いませんでした |
+| policy_unreadable | The retention settings cannot be read. | 保存期間の設定を読めません |
+| failed | The storage reported an error. | 保存先でエラーが起きました |
+- Drive progress is read with `GET /api/retention`. A Body restart drops a waiting code (`not_configured`); starting again gets a new one.
+- Setting a destination does not select it: `PUT policy` chooses `mode` and `destination`.
+- The request body with the password is never logged.
+
+| Key | English | Japanese |
+| --- | --- | --- |
+| delete | Data older than the period is deleted. It cannot be brought back. | 期間より古いデータは消します。元に戻せません。 |
+| move | Older data is copied to your storage, checked, then removed from this server. Downloaded libraries and build output are deleted without a copy. Anyone who can open the storage can read the files. The copy there may be the only one. The authentication audit records (callers, item names, folders, API paths; no secret values) are copied there too. | 期間より古いデータは保存先へコピーし、確認してからこのサーバーから消します。ダウンロードしたライブラリと生成物はコピーせずに消します。保存先を開ける人は中身を読めます。保存先のコピーが唯一の控えになることがあります。認証の監査記録（呼び出し元、項目名、フォルダ、APIのパス。秘密の値は含みません）も保存先へコピーします。 |
+| chat | Older conversation history no longer appears on screen. | 古い会話の履歴は画面に表示されなくなります。 |
+| workdirs | Unused work folders are moved to your storage; a Bot brings one back when it needs it. | 使っていない作業フォルダは保存先へ移します。必要になったらBotが戻します。 |
+| unavailable | Nothing is being deleted: {reason} Authentication audit records still expire after 90 days. | 何も消していません。理由: {reason}。ただし認証の監査記録は90日で消えます。 |
+
+## Build order
+
+Three releases, each published by Molly. Chart ids in `feat-data-retention-archive-20261230`.
+
+| Release | Contents | Acts where |
+| --- | --- | --- |
+| `r1-molly-release-nas` | `s1` policy and run (built), `s2` work folders and restore, `s3` chat port (N102, built), `s5` NAS through rclone (rclone in the image) | only an install where a policy file was saved (an explicit choice, such as the Owner's NAS) |
+| `r2-molly-release-drive` | `s4` Google Drive and device-flow sign-in (client: `g1`) | same |
+| `r3-molly-default-on` | the run acts on every install; no policy file means the default, delete | every install; the changed terms are live (effective 2026-12-30, Approval Box K-XY44E3). It does not wait for the Apple store review (Owner 2026-12-30: only promotion may follow the end of a review); the iPhone, iPad and Mac apps get the setting from 1.0.16 |
+
+The notes of the release that turns deletion by default on state the 90-day chat default, that deleted data cannot be restored and where to change it. Poli is told before any release deletes or moves another kind or changes a default or the choice of days.
+
+Later, each when ready and each on its own: `transcripts` (runtime; Elegg for the seat list), `projects` (runtime), `audit` (Rai), `lattice` (port: Flora; adapter and release: Molly; see [lattice](#lattice-archived-plans)).
+
+## Implemented today
+
+Phase 1 (Eternity CONDITIONAL_PASS, 2026-12-28): `writeHarnessConfig` prunes regular files older than 30 days (mtime) under the seat user's `.cache/gh` and `.cache/claude-cli-nodejs`. No state; symlinks never followed or removed; the caller waits at most 60s; a failure never fails startup. Excluded: `npm cache clean`, `uv cache prune`, `pnpm store prune`, installed browsers. It stays as it is and is not governed by the policy. The Claude auto-memory purge (`purgeBotsClaudeAutoMemory`) is unrelated.

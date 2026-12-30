@@ -14,6 +14,8 @@ enum LatticePalette {
     static let lane = dynamic(light: (0.94, 0.93, 0.98), dark: (0.15, 0.145, 0.2))
     static let line = dynamic(light: (0.86, 0.85, 0.92), dark: (0.27, 0.26, 0.34))
     static let red = Color(red: 0.878, green: 0.325, blue: 0.239)
+    /// Red behind white button text (4.5:1 and up); `red` is for lines and marks.
+    static let redFill = Color(red: 0.77, green: 0.21, blue: 0.14)
     /// The branch to the oldest goal (Owner 2026-12-19: orange).
     static let oldest = Color(red: 0.96, green: 0.52, blue: 0.08)
     static let amber = Color(red: 0.91, green: 0.62, blue: 0.28)
@@ -27,14 +29,66 @@ enum LatticePalette {
 
     static func accent(_ person: LatticePerson?) -> Color {
         guard let person else { return unknown }
+        if person.known, !person.isOwner, let bot = roster[person.botId], bot.avatar.hasPrefix("data:image/") {
+            // The avatar's representative colour, as in conversations; a grey picture keeps the profile colour.
+            return AvatarTone.accent(for: bot)
+        }
         return person.known || person.isOwner ? BellTheme.accent(person.color) : unknown
+    }
+
+    /// Members by botId, kept by AppStore so every chart part can read an avatar without passing the store down.
+    nonisolated(unsafe) static var roster: [String: Bot] = [:]
+
+    /// red / amber / live for words; icons, dots, lines and fills keep the raw colours. Read against lane, the darkest light paper.
+    static let redText = readable(red, over: lane)
+    static let amberText = readable(amber, over: lane)
+    static let liveText = readable(live, over: lane)
+
+    static func textTone(_ status: LatticeTaskState, accent: Color) -> Color {
+        status == .blocked ? redText : tone(status, accent: accent)
+    }
+
+    /// The accent darkened (light) or lightened (dark) until text reads at 4.5:1 on the surface with its 12% tint.
+    /// `fill`: the accent's opacity under the text; nil means a 12% tint of the darkened text colour itself (chart chips).
+    static func readable(_ accent: Color, over background: Color = surface, fill: Double? = nil) -> Color {
+        Color(uiColor: UIColor { traits in
+            let dark = traits.userInterfaceStyle == .dark
+            let base = UIColor(accent).resolvedColor(with: traits)
+            let paper = UIColor(background).resolvedColor(with: traits)
+            var color = base
+            for step in 0...20 {
+                let t = Double(step) / 20
+                color = mix(base, dark ? .white : .black, t)
+                if contrast(color, mix(paper, fill == nil ? color : base, fill ?? 0.12)) >= 4.5 { break }
+            }
+            return color
+        })
+    }
+
+    private static func mix(_ a: UIColor, _ b: UIColor, _ t: Double) -> UIColor {
+        var (r, g, bl, al) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
+        var (r2, g2, bl2, al2) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
+        a.getRed(&r, green: &g, blue: &bl, alpha: &al)
+        b.getRed(&r2, green: &g2, blue: &bl2, alpha: &al2)
+        return UIColor(red: r + (r2 - r) * t, green: g + (g2 - g) * t, blue: bl + (bl2 - bl) * t, alpha: 1)
+    }
+
+    static func contrast(_ a: UIColor, _ b: UIColor) -> Double {
+        func luminance(_ color: UIColor) -> Double {
+            var (r, g, bl, al) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
+            color.getRed(&r, green: &g, blue: &bl, alpha: &al)
+            let linear = [r, g, bl].map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
+            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+        }
+        let (x, y) = (luminance(a), luminance(b))
+        return (max(x, y) + 0.05) / (min(x, y) + 0.05)
     }
 
     /// 状態の色の系統。色だけでは伝えない（記号と文字が必ず付く）。
     static func tone(_ status: LatticeTaskState, accent: Color) -> Color {
         switch status {
         case .blocked: red
-        case .inProgress, .ready: accent
+        case .inProgress, .ready: readable(accent)
         default: muted
         }
     }
@@ -121,7 +175,7 @@ struct LatticeStatePill: View {
         let tone = LatticePalette.tone(status, accent: accent)
         Label { Text(text).lineLimit(1) } icon: { Image(systemName: status.symbol) }
             .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(tone)
+            .foregroundStyle(LatticePalette.textTone(status, accent: accent))
             .padding(.horizontal, 8).padding(.vertical, 3)
             .background(tone.opacity(0.12), in: Capsule())
     }
@@ -493,7 +547,7 @@ struct LatticeChartCard: View {
                         }
                         Label("接続 \(chart.connections)", systemImage: "link")
                             .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(chart.connections > 0 ? LatticePalette.amber : LatticePalette.muted)
+                            .foregroundStyle(chart.connections > 0 ? LatticePalette.amberText : LatticePalette.muted)
                             .padding(.horizontal, 9).padding(.vertical, 4)
                             .background((chart.connections > 0 ? LatticePalette.amber : LatticePalette.muted).opacity(0.12), in: Capsule())
                     }
@@ -584,7 +638,7 @@ struct LatticeStopsView: View {
             LazyVStack(alignment: .leading, spacing: 12) {
                 if model.phase == .ready && model.unread {
                     Label(LatticeText.stopsUnread, systemImage: "exclamationmark.triangle")
-                        .font(.system(size: 12.5, weight: .medium)).foregroundStyle(LatticePalette.amber)
+                        .font(.system(size: 12.5, weight: .medium)).foregroundStyle(LatticePalette.amberText)
                 }
                 if model.phase == .ready && list.isEmpty {
                     Text(LatticeText.stopsEmpty)
@@ -676,7 +730,7 @@ struct LatticeStopRowView: View {
             // screen-spec: the confirm step moves focus to its 外す; やめる returns it to the row's 外す.
             .onChange(of: asking) { _, now in if now { focus = .confirm } }
             if let note = model.notes[row.stopId] {
-                Text(note).font(.system(size: 12.5)).foregroundStyle(LatticePalette.red).fixedSize(horizontal: false, vertical: true)
+                Text(note).font(.system(size: 12.5)).foregroundStyle(LatticePalette.redText).fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(16)

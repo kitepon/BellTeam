@@ -52,9 +52,12 @@ def remove_image(image):
             if not attempted:
                 raise RuntimeError('image disappeared before cleanup')
             return {'image': image['Id'], 'tags': image['RepoTags'], 'commands': len(attempted)}
+        tags = set(current.get('RepoTags') or [])
+        if attempted and not tags:
+            # The containerd image store keeps an image another one was built from: untagged, nothing left to remove.
+            return {'image': image['Id'], 'tags': image['RepoTags'], 'commands': len(attempted)}
         if image['Id'] in references():
             raise RuntimeError('new container reference')
-        tags = set(current.get('RepoTags') or [])
         if not tags <= original or family(current) != family(image):
             raise RuntimeError('image tags changed before cleanup')
         remaining = tags - attempted

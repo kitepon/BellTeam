@@ -9,7 +9,7 @@ struct SettingsSection: Identifiable, Hashable {
 
 /// One settings category: its own page, reached from the category list (iPhone) or the sidebar (iPad/Mac).
 enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
-    case profile, rules, ratchet, jobTitles, ai, summary, terminals, notifications, display, connection, integrations, mcp, update, advanced, billing, about, stop
+    case profile, rules, ratchet, jobTitles, ai, summary, terminals, notifications, display, connection, integrations, mcp, retention, update, advanced, billing, about, stop
 
     var id: String { rawValue }
 
@@ -19,7 +19,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         SettingsSection(id: "ai-and-members", title: String(localized: "AIとメンバー"), pages: [.ai, .summary, .terminals]),
         SettingsSection(id: "notifications-and-display", title: String(localized: "通知と表示"), pages: [.notifications, .display]),
         SettingsSection(id: "connection-and-integrations", title: String(localized: "接続と外部連携"), pages: [.connection, .integrations, .mcp]),
-        SettingsSection(id: "server-management", title: String(localized: "サーバー管理"), pages: [.update, .advanced]),
+        SettingsSection(id: "server-management", title: String(localized: "サーバー管理"), pages: [.retention, .update, .advanced]),
         SettingsSection(id: "account-and-handover", title: String(localized: "アカウントと端末引き継ぎ"), pages: [.billing, .about]),
         SettingsSection(id: "emergency-stop", title: nil, pages: [.stop]),
     ] }
@@ -40,6 +40,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         case .connection: String(localized: "接続")
         case .integrations: String(localized: "外部連携")
         case .mcp: String(localized: "MCP")
+        case .retention: String(localized: "古いデータ")
         case .update: String(localized: "アップデート")
         case .advanced: String(localized: "詳細設定")
         case .billing: String(localized: "利用と課金・機種変更")
@@ -63,8 +64,9 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         case .connection: String(localized: "つないでいるサーバー・ログイン方法・外部アクセス")
         case .integrations: String(localized: "1Passwordや通話ブリッジなどの外部連携")
         case .mcp: String(localized: "使われているMCPと、個人用MCPの追加・削除")
+        case .retention: String(localized: "期間を過ぎたデータを消すか、保存先へ移すか")
         case .update: String(localized: "サーバーの部品を最新にする")
-        case .advanced: String(localized: "稼働中に数えない処理と不具合の記録送信")
+        case .advanced: String(localized: "稼働中に数えない処理と不具合の記録の読み取り窓口")
         case .billing: String(localized: "購読の確認・購入・機種変更の引き継ぎ")
         case .about: String(localized: "アプリの版")
         case .stop: String(localized: "全員のAIの動作をまとめて止める")
@@ -85,6 +87,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         case .connection: "network"
         case .integrations: "puzzlepiece.extension.fill"
         case .mcp: "point.3.connected.trianglepath.dotted"
+        case .retention: "archivebox.fill"
         case .update: "arrow.down.circle.fill"
         case .advanced: "slider.horizontal.3"
         case .billing: "creditcard.fill"
@@ -107,6 +110,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         case .connection: .blue
         case .integrations: .blue
         case .mcp: .indigo
+        case .retention: .brown
         case .update: .teal
         case .advanced: .mint
         case .billing: .green
@@ -175,7 +179,7 @@ private struct SettingsPhoneView: View {
                 }
                 ForEach(SettingsPage.sections) { section in
                     Section {
-                        ForEach(section.pages) { page in
+                        ForEach(section.pages.filter(home.offers)) { page in
                             NavigationLink(value: SettingsRoute.page(page)) {
                                 if page == .profile { SettingsProfileRow(large: true) }
                                 else { SettingsCategoryRow(page: page) }
@@ -197,6 +201,7 @@ private struct SettingsPhoneView: View {
 
 /// iPad and Mac: category sidebar on the left, the chosen page on the right. Rows inside a page open in the right pane (SettingsDetailPane).
 private struct SettingsSplitView: View {
+    @EnvironmentObject private var home: SettingsHomeState
     @State private var selection: SettingsPage? = SettingsPage.preview ?? .profile
     @State private var pendingRoute: SettingsRoute?
 
@@ -212,7 +217,7 @@ private struct SettingsSplitView: View {
                 }
                 ForEach(SettingsPage.sections) { section in
                     Section {
-                        ForEach(section.pages) { page in
+                        ForEach(section.pages.filter(home.offers)) { page in
                             Group {
                                 if page == .profile { SettingsProfileRow(large: false, selected: selection == page) }
                                 else { SettingsCategoryRow(page: page, selected: selection == page) }
@@ -326,11 +331,14 @@ private struct SettingsCategoryRow: View {
                 Text(page.title).font(titleFont).foregroundStyle(selected ? .white : page == .stop ? BellTheme.danger : .primary)
             } detail: {
                 // Mac's narrow column keeps one line (rows of equal height; the page head says it in full); iPhone and iPad wrap to two.
-                Text(status.line).font(detailFont).foregroundStyle(selected ? .white : BellTheme.muted).lineLimit(detailLines).truncationMode(.tail)
+                Text(status.line).font(detailFont).foregroundStyle(selected ? .white : BellTheme.muted)
+                    // A blocked old-data run ends with the audit-record warning: never cut it.
+                    .lineLimit(page == .retention && status.needsAttention ? nil : detailLines).truncationMode(.tail)
                     .accessibilityIdentifier("settings-state-\(page.rawValue)")
             } badge: {
                 if let badge = status.badge { BellBadge(text: badge, tone: status.tone, onSelection: selected) }
             }
+            .stacked(page == .retention && status.needsAttention)
         }
         .padding(.vertical, 3)
     }
@@ -342,9 +350,27 @@ private struct SettingsRowText<Title: View, Detail: View, Badge: View>: View {
     @ViewBuilder let title: Title
     @ViewBuilder let detail: Detail
     @ViewBuilder let badge: Badge
+    /// A long state line gets the whole row: the badge goes under it instead of squeezing it.
+    var stacked = false
+
+    func stacked(_ value: Bool) -> Self {
+        var copy = self
+        copy.stacked = value
+        return copy
+    }
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
+        if stacked {
+            under
+        } else {
+            ViewThatFits(in: .horizontal) {
+                beside
+                under
+            }
+        }
+    }
+
+    private var beside: some View {
             HStack(spacing: 6) {
                 VStack(alignment: .leading, spacing: 2) {
                     title.lineLimit(1).fixedSize()
@@ -353,13 +379,15 @@ private struct SettingsRowText<Title: View, Detail: View, Badge: View>: View {
                 }
                 badge
             }
+    }
+
+    private var under: some View {
             VStack(alignment: .leading, spacing: 2) {
                 title.lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 detail
                 badge
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-        }
     }
 }
 
@@ -380,10 +408,11 @@ private struct SettingsAttentionSection: View {
                             SettingsRowText {
                                 Text(item.page.title).foregroundStyle(.primary)
                             } detail: {
-                                Text(item.status.line).font(.footnote).foregroundStyle(BellTheme.muted).lineLimit(ProcessInfo.processInfo.isMacCatalystApp ? 1 : 2).truncationMode(.tail)
+                                Text(item.status.line).font(.footnote).foregroundStyle(BellTheme.muted).lineLimit(item.page == .retention ? nil : ProcessInfo.processInfo.isMacCatalystApp ? 1 : 2).truncationMode(.tail)
                             } badge: {
                                 if let badge = item.status.badge { BellBadge(text: badge, tone: item.status.tone) }
                             }
+                            .stacked(item.page == .retention)
                         }
                         .padding(.vertical, 3)
                         .contentShape(Rectangle())
@@ -534,6 +563,7 @@ struct SettingsPageView: View {
             case .connection: ConnectionSettingsPage()
             case .integrations: IntegrationsSettingsPage()
             case .mcp: McpInventoryPage()
+            case .retention: DataRetentionPage()
             case .update:
                 ScrollView {
                     if navigator != nil { Text(page.title).font(.title2.bold()).frame(maxWidth: 620, alignment: .leading).padding(.horizontal, 18).padding(.top, 18) }

@@ -305,7 +305,7 @@ private struct ScheduleCard: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
                 AvatarView(name: entry.ownerName, avatar: bot?.avatar ?? "",
-                           color: BellTheme.accent(bot?.color ?? "violet"), size: 42, isRoom: entry.target.isRoom)
+                           color: AvatarTone.accent(for: bot), size: 42, isRoom: entry.target.isRoom)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(entry.ownerName).font(.system(size: 13, weight: .semibold)).foregroundStyle(BellTheme.violet)
                     Text(entry.schedule.title)

@@ -162,14 +162,14 @@ struct SecretInputSheet: View {
         }
     }
 
-    /// Wording shared with the Web card. Not connected, the paste path says how to get the list.
+    /// The line above the field: where the value goes.
     private var note: String {
         if login { return SecretRequest.loginPasswordText }
         if request.isOneTime { return SecretRequest.oneTimeText }
         if useOnePassword { return picker ? String(localized: "選んだ\(noun)は、使うときに1Passwordから読み出します。\(noun)は会話に送られません。") : String(localized: "参照は会話に送信されません。値は1Passwordから読み出します。") }
-        if sudo { return String(localized: "sudoのパスワードを入力してください。1Passwordを使っている場合は、設定の「1Password連携」を済ませると、ここで一覧から選べます。値は会話に送信されず、BellTeamの利用者領域へ保存します。") }
+        if sudo { return String(localized: "sudoのパスワードを入力してください。値は会話に送信されず、BellTeamの利用者領域へ保存します。") }
         return multiline
-            ? String(localized: "秘密鍵（「-----BEGIN OPENSSH PRIVATE KEY-----」で始まる文字）をそのまま貼ってください。1Passwordを使っている場合は、設定の「1Password連携」を済ませると、ここで鍵を一覧から選べます。値は会話に送信されません。")
+            ? String(localized: "秘密鍵（「-----BEGIN OPENSSH PRIVATE KEY-----」で始まる文字）をそのまま貼ってください。値は会話に送信されません。")
             : String(localized: "値は会話に送信されません。BellTeamの利用者領域へ保存します。")
     }
 

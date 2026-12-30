@@ -1229,3 +1229,30 @@ private final class WorkGraphProtocol: URLProtocol {
     }
     override func stopLoading() {}
 }
+
+final class CloneCountTests: XCTestCase {
+    func testOnlyActiveClonesAreCounted() {
+        XCTAssertNil(CloneCount.total(nil))
+        XCTAssertNil(CloneCount.total(0))
+        XCTAssertEqual(CloneCount.total(1), 2)
+    }
+
+    func testMemberAndNodeReadTheCount() throws {
+        let bot = #"{"id":"b","name":"n","displayName":"n","harness":"claude","model":"","reasoningEffort":"","fastMode":false,"color":"rose","profileText":"","personality":"","speechStyle":"","position":"","role":"","online":true,"activeCloneCount":2}"#
+        XCTAssertEqual(try JSONDecoder().decode(Bot.self, from: Data(bot.utf8)).activeCloneCount, 2)
+        let node = #"{"botId":"b","name":"n","color":"rose","state":"working","activeCloneCount":1}"#
+        XCTAssertEqual(try JSONDecoder().decode(WorkGraphNode.self, from: Data(node.utf8)).activeCloneCount, 1)
+    }
+
+    @MainActor
+    func testNameAtTheCanvasEdgeStaysInside() {
+        let canvas = CGRect(x: 0, y: 0, width: 600, height: 400)
+        for x in [CGFloat(0), 536] {
+            let avatar = CGRect(x: x, y: 100, width: 64, height: 64)
+            let frame = WorkGraphModel.placeName(avatar: avatar, name: "ラプラスラプラス", width: 140, height: 20, others: [], within: canvas).frame
+            let text = min(frame.width, ceil(NSAttributedString(string: "ラプラスラプラス", attributes: [.font: UIFont.systemFont(ofSize: BellTheme.listNameFontSize, weight: .semibold)]).size().width))
+            XCTAssertGreaterThanOrEqual(frame.midX - text / 2, canvas.minX)
+            XCTAssertLessThanOrEqual(frame.midX + text / 2, canvas.maxX)
+        }
+    }
+}

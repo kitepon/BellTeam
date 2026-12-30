@@ -140,3 +140,112 @@ test('プロフィールHTTPはactiveFallbackを単体GETに載せ、未対応�
   assert.equal((await read({ seatFallback: () => null })).activeFallback, null)
   assert.equal(Object.hasOwn(await read({}), 'activeFallback'), false)
 })
+
+test('?profile=omit drops only the four profile texts from the list; other requests are unchanged (F71)', async () => {
+  const bot = { id: 'bot-a', name: 'Synthetic', profileText: 'p', personality: 'c', speechStyle: 's', role: 'r', assignment: 'a' }
+  const api = createMemberProfileApi({ bots: new Map([[bot.id, bot]]), transport: { runningBots: async () => new Set() }, administration: {}, store: {}, sources: async () => [] })
+  const read = async query => {
+    let body
+    await api({ method: 'GET', headers: {} }, { writeHead() {}, end(value) { body = value } }, new URL('http://synthetic/api/bots' + query))
+    return JSON.parse(body).bots[0]
+  }
+  const full = await read(''), compact = await read('?avatar=omit&profile=omit')
+  const { profileText, personality, speechStyle, role, ...rest } = full
+  assert.deepEqual([profileText, personality, speechStyle, role], ['p', 'c', 's', 'r'])
+  assert.deepEqual(compact, rest)
+  assert.deepEqual(await read('?profile=full'), full)
+})
+
+test('list carries activeCloneCount only for Bots with active clones and never while deleting (SC6)', async () => {
+  const bots = new Map(['bot-a', 'bot-b', 'bot-c'].map(id => [id, { id }]))
+  bots.get('bot-c').deleting = true
+  let counts = { 'bot-a': 2, 'bot-c': 1 }
+  const list = async seatClones => {
+    let body
+    const api = createMemberProfileApi({ bots, transport: { runningBots: async () => new Set() }, administration: {}, store: {}, sources: async () => [], seatClones })
+    await api({ method: 'GET', headers: {} }, { writeHead() {}, end(value) { body = value } }, new URL('http://synthetic/api/bots'))
+    return Object.fromEntries(JSON.parse(body).bots.map(bot => [bot.id, bot.activeCloneCount]))
+  }
+  const facade = { activeCounts: () => counts }
+  assert.deepEqual(await list(facade), { 'bot-a': 2, 'bot-b': undefined, 'bot-c': undefined })
+  counts = {}
+  assert.deepEqual(await list(facade), { 'bot-a': undefined, 'bot-b': undefined, 'bot-c': undefined })
+  assert.deepEqual(await list(null), await list(facade))
+})
+
+test('list carries the addressable clones with only their public keys (clone chat)', async () => {
+  const bots = new Map(['bot-a', 'bot-b', 'bot-c'].map(id => [id, { id }]))
+  bots.get('bot-c').deleting = true
+  const clone = { cloneId: 'aaaaaaaaaaaa', sessionName: 'private' }
+  const seatClones = { addressableClones: () => ({ 'bot-a': [{ ...clone, number: 2 }, clone], 'bot-b': [], 'bot-c': [clone] }) }
+  let body
+  const api = createMemberProfileApi({ bots, transport: { runningBots: async () => new Set() }, administration: {}, store: {}, sources: async () => [], seatClones })
+  await api({ method: 'GET', headers: {} }, { writeHead() {}, end(value) { body = value } }, new URL('http://synthetic/api/bots'))
+  assert.deepEqual(Object.fromEntries(JSON.parse(body).bots.map(bot => [bot.id, bot.clones])), {
+    'bot-a': [{ cloneId: clone.cloneId, number: 2 }, { cloneId: clone.cloneId }], 'bot-b': undefined, 'bot-c': undefined,
+  })
+})
+
+test('Bot responses carry modelLabel for the configured and fallback model only when the catalog knows it', async () => {
+  const bot = { id: 'bot-a', name: 'Synthetic', harness: 'antigravity', model: 'gemini-pro-orchestrator' }
+  const bots = new Map([[bot.id, bot]])
+  bots.create = async () => bot
+  const names = { 'antigravity gemini-pro-orchestrator': 'Orchestrator (Carbon)', 'claude opus': 'Claude Opus' }
+  const models = { labelOf: (harness, model) => names[`${harness} ${model}`] ?? null }
+  let fallback = { harness: 'claude', model: 'opus' }
+  const transport = { runningBots: async () => new Set(), seatFallback: () => fallback }
+  const api = createMemberProfileApi({ bots, transport, administration: { update: async () => ({ bot, applying: true }) }, store: {}, sources: async () => [], models })
+  const call = async (method, path, payload) => {
+    let body
+    const request = payload ? Object.assign(Readable.from([Buffer.from(JSON.stringify(payload))]), { method, headers: {} }) : { method, headers: {} }
+    await api(request, { writeHead() {}, end(value) { body = value } }, new URL('http://synthetic' + path))
+    return JSON.parse(body)
+  }
+  for (const value of [(await call('GET', '/api/bots')).bots[0], (await call('GET', '/api/bots/bot-a')).bot]) {
+    assert.equal(value.modelLabel, 'Orchestrator (Carbon)')
+    assert.equal(value.activeFallback.modelLabel, 'Claude Opus')
+  }
+  assert.equal((await call('PATCH', '/api/bots/bot-a', {})).bot.modelLabel, 'Orchestrator (Carbon)')
+  assert.equal((await call('POST', '/api/bots', {})).bot.modelLabel, 'Orchestrator (Carbon)')
+  fallback = { harness: 'claude', model: 'unknown' }
+  assert.equal(Object.hasOwn((await call('GET', '/api/bots')).bots[0].activeFallback, 'modelLabel'), false)
+})
+
+test('Bot responses carry limitWait only while the member waits for a limit', async () => {
+  const bot = { id: 'bot-a', name: 'Synthetic', harness: 'claude', model: 'opus' }
+  const bots = new Map([[bot.id, bot]])
+  let wait = { resetAt: '2026-12-30T12:00:00.000Z' }
+  const transport = { runningBots: async () => new Set(), limitWait: () => wait }
+  const api = createMemberProfileApi({ bots, transport, administration: {}, store: {}, sources: async () => [] })
+  const call = async path => {
+    let body
+    await api({ method: 'GET', headers: {} }, { writeHead() {}, end(value) { body = value } }, new URL('http://synthetic' + path))
+    return JSON.parse(body)
+  }
+  const both = async () => [(await call('/api/bots')).bots[0], (await call('/api/bots/bot-a')).bot]
+  for (const value of await both()) assert.deepEqual(value.limitWait, wait)
+  wait = null
+  for (const value of await both()) assert.equal(Object.hasOwn(value, 'limitWait'), false)
+})
+
+test('GET /api/bots/:id?avatar=omit stays under 20 KB with production-sized avatars; the default is unchanged (F99)', async () => {
+  const image = 'data:image/png;base64,' + 'A'.repeat(250_000)
+  const bot = { id: 'bot-a', name: 'Synthetic', profileText: 'プ'.repeat(600), personality: 'せ'.repeat(600), speechStyle: 'く'.repeat(600), role: 'や'.repeat(600),
+    avatar: image, avatarLarge: image, avatarSource: image, avatarLargeSource: image }
+  const { avatar, avatarLarge, avatarSource, avatarLargeSource, ...rest } = bot
+  const flags = { hasAvatar: true, hasAvatarLarge: true }
+  const read = async (bots, query) => {
+    const out = response()
+    await createMemberProfileApi({ bots, administration: {} })({ method: 'GET' }, out, new URL('http://synthetic/api/bots/bot-a' + query))
+    return out.body.bot
+  }
+  const plain = new Map([[bot.id, bot]])
+  const facade = { readMember: async () => bot, readMemberSummary: async () => ({ ...rest, ...flags }) }
+  for (const bots of [plain, facade]) {
+    const compact = await read(bots, '?avatar=omit')
+    assert.deepEqual(compact, { ...rest, ...flags })
+    assert.ok(Buffer.byteLength(JSON.stringify({ bot: compact })) <= 20_000)
+    assert.deepEqual(await read(bots, ''), bot)
+  }
+  console.log('F99 bytes', Buffer.byteLength(JSON.stringify({ bot: await read(plain, '?avatar=omit') })), Buffer.byteLength(JSON.stringify({ bot })))
+})

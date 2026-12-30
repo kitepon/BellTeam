@@ -156,7 +156,7 @@ struct BotEditor: View {
                     Section {
                         HStack(spacing: 14) {
                             AvatarView(name: opened.displayName, avatar: avatar.isEmpty ? opened.avatar : avatar,
-                                       color: BellTheme.accent(color), size: 64)
+                                       color: AvatarTone.accent(avatar: avatar.isEmpty ? opened.avatar : avatar, color: color), size: 64)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(name.isEmpty ? opened.displayName : name).font(.title2.bold()).foregroundStyle(BellTheme.ink)
                                 if !position.isEmpty { Text(position).font(.subheadline).foregroundStyle(BellTheme.muted) }
@@ -173,7 +173,7 @@ struct BotEditor: View {
                                               onFailure: { errorText = String(localized: "画像を読み込めませんでした。") }) {
                                 VStack(spacing: 8) {
                                     AvatarView(name: name.isEmpty ? "B" : name, avatar: avatar,
-                                               color: BellTheme.accent(color), size: 80)
+                                               color: AvatarTone.accent(avatar: avatar, color: color), size: 80)
                                     Text("小画像を変更").font(BellTheme.secondaryFont)
                                 }
                             }
@@ -666,7 +666,7 @@ private struct RoomMemberRow: View {
     var body: some View {
         Button(action: onToggle) {
             HStack(spacing: 12) {
-                AvatarView(name: bot.displayName, avatar: bot.avatar, color: BellTheme.accent(bot.color), size: 34)
+                AvatarView(name: bot.displayName, avatar: bot.avatar, color: AvatarTone.accent(for: bot), size: 34)
                 VStack(alignment: .leading, spacing: 1) {
                     // displayName is name + position from the server; the row shows them on two lines.
                     Text(bot.name).foregroundStyle(BellTheme.ink)
