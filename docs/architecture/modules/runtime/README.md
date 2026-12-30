@@ -30,6 +30,7 @@ bootstrap、席側短命処理、CLI登録、状態移行、backup/restore、設
 - [Aiterm generation facade and operation references](aiterm-generation-client.md) (adopted hot-update baseline, Elegg/Kiro/Molly)
 - [Data retention and archive (design; phase 1 cache pruning implemented)](data-retention.md)
 - [Run host unit: the long-lived sibling container for run_survive items (2026-12-07)](run-host-unit.md)
+- [Vendor host unit: the sibling container that makes Yui's vendor calls](vendor-host-unit.md)
 - [箱同梱のmodule導入プログラム](module-installer.md)（実装中、標準Docker方式）
 - [アプリからcontainerを更新するHost受付とworker](container-update.md)
 - [Process wait hosting in the Body parent: runner, bootId, AiControl, rollout order (2026-12-16)](process-wait-hosting.md)
