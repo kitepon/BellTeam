@@ -6,6 +6,7 @@ import { createServer, request } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { EXIT_WITH_LAUNCHER, FAKE_XVFB } from './fixtures/browser/cdp-harness.mjs'
 import { createStuckSlots, selfExitAllowed, stopProcess } from '../distribution/browser-sidecar/runtime.mjs'
 
 // The real launcher with a fake Chromium: /v1/status, the slot watchdog, the boot record and L3 (browser README, Managed browser runtime).
@@ -30,12 +31,11 @@ server.on('upgrade', (req, socket, head) => {
   ws?.on('message', text => { if (!existsSync(join(dataDir, 'wedge'))) ws.send(JSON.stringify({ id: JSON.parse(text).id, result: { targetInfos: [] } })) })
 })
 server.listen(0, '127.0.0.1', () => writeFileSync(join(dataDir, 'DevToolsActivePort'), server.address().port + '\n/devtools/browser/fake\n'))
-setInterval(() => {}, 1000)
-`
+`.concat(EXIT_WITH_LAUNCHER)
 
 async function startLauncher(t, { env = {}, dir = mkdtempSync(join(tmpdir(), 'runtime-')) } = {}) {
   const bin = join(dir, 'bin'); mkdirSync(bin, { recursive: true })
-  writeFileSync(join(bin, 'Xvfb'), '#!/bin/sh\nexec sleep 300\n'); chmodSync(join(bin, 'Xvfb'), 0o755)
+  writeFileSync(join(bin, 'Xvfb'), FAKE_XVFB); chmodSync(join(bin, 'Xvfb'), 0o755)
   writeFileSync(join(bin, 'chromium'), FAKE_CHROMIUM); chmodSync(join(bin, 'chromium'), 0o755)
   const port = await freePort()
   const launcher = spawn(process.execPath, [join(root, 'distribution/browser-sidecar/launcher.mjs')], { stdio: 'ignore', env: {

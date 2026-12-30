@@ -62,6 +62,38 @@ public sealed class LatticeWindowTests
         return Task.CompletedTask;
     });
 
+    // The oldest-goal capsule sits above the tree card's title, and nothing clips it away.
+    [Fact]
+    public Task TheOldestGoalCapsuleStaysOffTheTreeCardTitle() => Ui.Run(async () =>
+    {
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, new LatticeFixture("chart")));
+        await workspace.ConnectAsync("http://localhost", listen: false);
+        var view = LatticeChartPage.View; LatticeChartPage.View = "tree";
+        var window = new LatticeWindow(workspace, _ => Task.CompletedTask);
+        try
+        {
+            window.Show(); window.OpenChart("lattice");
+            for (var wait = 0; wait < 100 && window.Chart!.Feed.Snapshot is null; wait++) await Task.Delay(20);
+            var snapshot = window.Chart!.Feed.Snapshot!;
+            string[] ids = [.. snapshot.Cards.Select(card => card.Id)];
+            var tree = window.Chart.Tree;
+            tree.Show(snapshot with { Focus = new LatticeFocus { GoalCardIds = ids[..1], CardIds = ids } }, "工程表"); window.UpdateLayout();
+            var cards = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(tree).OfType<Avalonia.Controls.Button>().ToList();
+            Assert.NotEmpty(cards);
+            foreach (var card in cards)
+            {
+                var all = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(card).ToList();
+                var title = all.OfType<Avalonia.Controls.TextBlock>().First(text => text.FontSize == 13);
+                var capsule = (Avalonia.Controls.Border)all.OfType<Avalonia.Controls.TextBlock>().Single(text => text.Text == LinuxStrings.Lattice_OldestGoal || text.Text == LinuxStrings.Lattice_OldestTree).Parent!;
+                double Top(Avalonia.Visual visual) => Avalonia.VisualExtensions.TranslatePoint(visual, default, card)!.Value.Y;
+                Assert.True(Top(capsule) + capsule.Bounds.Height <= Top(title) + 1, $"capsule {Top(capsule)}+{capsule.Bounds.Height} title {Top(title)}+{title.Bounds.Height}");
+                for (var parent = Avalonia.VisualTree.VisualExtensions.GetVisualParent(capsule); parent is not null && parent != tree; parent = Avalonia.VisualTree.VisualExtensions.GetVisualParent(parent))
+                    Assert.False(parent.ClipToBounds, parent.GetType().Name);
+            }
+        }
+        finally { LatticeChartPage.View = view; window.Close(); }
+    });
+
     // 0/0 charts are not listed, and they do not count for the one-chart shortcut (screen-spec 一覧, task a107).
     [Theory]
     [InlineData("list", 5, false)]
