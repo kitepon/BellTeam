@@ -485,8 +485,8 @@ Cũng không thể hoàn tất việc dừng thông báo. {0}</value></data>
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Hướng dẫn cài máy chủ</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>Không tìm thấy cuộc trò chuyện của thành viên phụ trách Sơ đồ quan hệ. Hãy làm mới danh sách thành viên và phòng.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Dừng thao tác hiện tại của {0}</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>—trả lời một phần tin nhắn</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>—trả lời</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}—trả lời một phần tin nhắn</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}—trả lời</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Hãy trò chuyện với {0}</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Nhập tin nhắn…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>Mới nhất</value></data>

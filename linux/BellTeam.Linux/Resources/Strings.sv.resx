@@ -485,8 +485,8 @@ Aviseringarna kunde inte heller avslutas. {0}</value></data>
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Installationsguide för servern</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>Konversationen med relationsdiagrammets medlem hittades inte. Uppdatera listan över medlemmar och rum.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Stoppa aktuell åtgärd för {0}</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>: svar på en del av meddelandet</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>: svar</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}: svar på en del av meddelandet</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}: svar</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Prata med {0}</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Skriv ett meddelande…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>Senaste</value></data>

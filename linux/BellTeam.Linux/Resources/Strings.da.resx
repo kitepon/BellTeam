@@ -485,8 +485,8 @@ Afslutning af notifikationer kunne heller ikke fuldføres. {0}</value></data>
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Serverinstallationsguide</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>Samtalen med medlemmet for relationsgrafen blev ikke fundet. Opdater listen over medlemmer og rum.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Stop {0}s nuværende handling</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>: svar på en del af beskeden</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>: svar</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}: svar på en del af beskeden</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}: svar</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Tal med {0}</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Skriv en besked…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>Til nyeste</value></data>

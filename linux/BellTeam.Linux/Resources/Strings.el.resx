@@ -485,8 +485,8 @@
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Οδηγός εγκατάστασης διακομιστή</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>Δεν βρέθηκε η συνομιλία του μέλους του χάρτη σχέσεων. Ανανεώστε τη λίστα μελών και αιθουσών.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Διακοπή τρέχουσας ενέργειας: {0}</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>: απάντηση σε μέρος του μηνύματος</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>: απάντηση</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}: απάντηση σε μέρος του μηνύματος</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}: απάντηση</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Μιλήστε με {0}</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Πληκτρολογήστε μήνυμα…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>Στα νεότερα</value></data>

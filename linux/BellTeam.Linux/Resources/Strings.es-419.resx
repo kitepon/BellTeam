@@ -485,8 +485,8 @@ Tampoco se pudieron cerrar las notificaciones. {0}</value></data>
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Guía de instalación del servidor</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>No se encontró la conversación del miembro de Relaciones. Actualiza la lista de miembros y salas.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Detener la acción actual de {0}</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>—respuesta a parte de su mensaje</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>—respuesta</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}—respuesta a parte de su mensaje</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}—respuesta</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Hablemos con {0}</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Escribe un mensaje…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>Ir al final</value></data>

@@ -485,8 +485,8 @@ Ook het afsluiten van meldingen kon niet worden voltooid. {0}</value></data>
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Serverinstallatiegids</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>Gesprek met het lid voor het relatiediagram niet gevonden. Vernieuw de lijst met leden en ruimtes.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Huidige actie van {0} stoppen</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>: deel van bericht beantwoorden</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>: beantwoorden</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}: deel van bericht beantwoorden</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}: beantwoorden</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Praat met {0}</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Typ een bericht…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>Naar nieuwste</value></data>

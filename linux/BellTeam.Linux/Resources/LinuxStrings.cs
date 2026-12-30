@@ -544,8 +544,8 @@ internal static class LinuxStrings
     public static string MainWindow_ShowServerGuide_1 => Get("MainWindow_ShowServerGuide_1");
     public static string MainWindow_ShowWorkGraph_1 => Get("MainWindow_ShowWorkGraph_1");
     public static string MainWindow_UpdateQueue_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("MainWindow_UpdateQueue_1"), a0);
-    public static string MainWindow_UpdateQuoteBar_1 => Get("MainWindow_UpdateQuoteBar_1");
-    public static string MainWindow_UpdateQuoteBar_2 => Get("MainWindow_UpdateQuoteBar_2");
+    public static string MainWindow_UpdateQuoteBar_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("MainWindow_UpdateQuoteBar_1"), a0);
+    public static string MainWindow_UpdateQuoteBar_2(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("MainWindow_UpdateQuoteBar_2"), a0);
     public static string MainWindow_UpdateWelcome_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("MainWindow_UpdateWelcome_1"), a0);
     public static string MainWindow_composer_1 => Get("MainWindow_composer_1");
     public static string MainWindow_latest_1 => Get("MainWindow_latest_1");

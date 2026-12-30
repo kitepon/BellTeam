@@ -485,8 +485,8 @@ Couldn’t complete notification cleanup either. {0}</value></data>
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Server Setup Guide</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>The Work Graph member conversation was not found. Refresh the member and room list.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Stop {0}'s Current Action</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>Reply to Message Excerpt</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>Reply</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>Reply to an excerpt from {0}</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>Reply to {0}</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Talk with {0}</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Type a message…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>Latest</value></data>

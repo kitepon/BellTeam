@@ -485,8 +485,8 @@ Tampoc no s'ha pogut completar el tancament de les notificacions. {0}</value></d
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Guia d’instal·lació del servidor</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>No s’ha trobat la conversa del membre del mapa de relacions. Actualitza la llista de membres i sales.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Atura l’acció actual de {0}</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>Resposta a una part del missatge</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>Resposta a</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>Resposta a una part del missatge de {0}</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>Resposta a {0}</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Parla amb {0}</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Escriu un missatge…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>Més recent</value></data>

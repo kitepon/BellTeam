@@ -485,8 +485,8 @@ Nepodařilo se ani dokončit ukončení oznámení. {0}</value></data>
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Průvodce instalací serveru</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>Konverzace člena mapy vztahů nebyla nalezena. Obnovte seznam členů a místností.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Zastavit aktuální akci: {0}</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>: odpověď na část zprávy</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>: odpověď</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}: odpověď na část zprávy</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}: odpověď</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Promluvte si s {0}</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Napište zprávu…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>Nejnovější</value></data>
