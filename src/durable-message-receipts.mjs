@@ -75,9 +75,12 @@ export class DurableMessageReceipts extends BellTeamMessenger {
   }
 
   async receive(input, { membersLease } = {}) {
-    const allowed = ['from', 'target', 'message', 'image', 'images', 'executionSource', 'askerSeat', 'cloneId', 'replyTo', 'replyQuote', 'forward', 'share', 'files']
+    const allowed = ['from', 'target', 'message', 'image', 'images', 'executionSource', 'askerSeat', 'cloneId', 'replyTo', 'replyQuote', 'forward', 'share', 'files', 'repeatable']
     if (!input || Object.keys(input).some(key => !allowed.includes(key))) fail('MESSAGE_INPUT_INVALID')
     const { from, message: comment, images: sent = input.image ? [input.image] : [], replyTo, replyQuote, forward, share, files: sentFiles } = input
+    // lattice README "AI stop" S2: set by the chart sweep on a prompt a later sweep makes again.
+    const { repeatable } = input
+    if (repeatable !== undefined && typeof repeatable !== 'boolean') fail('MESSAGE_INPUT_INVALID')
     const address = splitCloneAddress(input.target)
     const target = address.botId, cloneId = address.cloneId ?? input.cloneId ?? null
     if (cloneId !== null && (!CLONE_ID.test(cloneId) || target === 'user' || (input.cloneId !== undefined && input.cloneId !== cloneId))) fail('MESSAGE_INPUT_INVALID')
@@ -111,7 +114,7 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     const number = cloneId ? await this.cloneNumberOf(target, cloneId) : undefined
     const label = { ...(fromSeat ? { from_seat: fromSeat } : {}), ...(cloneId ? { to_seat: { kind: 'clone', clone_id: cloneId, ...(isCloneNumber(number) ? { number } : {}) } } : {}) }
     const record = { ...this.record({ deliveryId, from, target, message, images, imageAssets: [...imageAssets, ...(copied?.assets ?? [])], fileAssets,
-      delivery: target === 'user' ? 'delivered' : 'queued', label, replyTo: reply, origin: origin?.origin }), durable_receipt: true }
+      delivery: target === 'user' ? 'delivered' : 'queued', label, replyTo: reply, origin: origin?.origin }), durable_receipt: true, ...(repeatable ? { repeatable } : {}) }
     if (input.executionSource) this.executionSources.set(deliveryId, input.executionSource)
     let receipt
     try { receipt = await this.saveReceipt(record) }
@@ -243,11 +246,39 @@ export class DurableMessageReceipts extends BellTeamMessenger {
   dispatchSaved(deliveryId) {
     if (typeof deliveryId !== 'string' || !deliveryId) return Promise.reject(new Error('DELIVERY_ID_REQUIRED'))
     if (this.claims.has(deliveryId)) return this.claims.get(deliveryId)
+    this.claimWatch?.add(deliveryId)
     const attempt = this.runSaved(deliveryId)
     this.claims.set(deliveryId, attempt)
     const clear = () => this.claims.delete(deliveryId)
     attempt.then(clear, clear)
     return attempt
+  }
+
+  // lattice README "AI stop" S3, called at resume before the first drain: close the queued rows a later sweep makes again.
+  // Each row is taken through `claims`, so an attempt still in flight cannot write `queued` over `stopped`.
+  async settleRepeatable() {
+    const settled = []
+    // A row in an attempt reads `dispatching` now and may go back to `queued`: take every claim alive during the read too.
+    const ids = this.claimWatch = new Set(this.claims.keys())
+    for (const row of await this.pending()) ids.add(row.delivery_id)
+    this.claimWatch = null
+    for (const id of ids) {
+      if ((await this.store.durableOf(id))[0]?.repeatable !== true) continue // never changes on a saved row
+      while (this.claims.has(id)) await this.claims.get(id).catch(() => {}) // no await between this and claims.set
+      const claim = (async () => {
+        const delivery = (await this.store.durableOf(id))[0].delivery
+        if (delivery !== 'queued') return { delivery_id: id, delivery, dispatched: false }
+        await this.appendDeliveryStatus(id, 'stopped')
+        this.backoff.delete(id)
+        this.executionSources.delete(id)
+        this.toMain.delete(id)
+        settled.push(id)
+        return { delivery_id: id, delivery: 'stopped', dispatched: false }
+      })()
+      this.claims.set(id, claim)
+      try { await claim } finally { this.claims.delete(id) }
+    }
+    return settled
   }
 
   async runSaved(deliveryId) {

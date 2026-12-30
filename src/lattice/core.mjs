@@ -40,6 +40,15 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
   log = line => process.stderr.write(line + '\n'), codeCharts = createCodeCharts({ cli, now, log }) }) {
   let quiet = 0 // consecutive refresh rounds that returned no change (F22: 2 s -> 10 s -> 30 s while nothing moves)
   const epoch = randomUUID(), startedAt = now(), memos = new Map(), locks = new Map(), warned = new Map(), promptedAt = new Map(), again = new Map(), endedSent = new Set(), unjudged = new Set()
+  // README "AI stop": null = an older Body without S1, or a failed read: not stopped. A new stop (epoch) forgets the back-off, seen or not by a tick.
+  let pauseEpoch
+  const aiControl = async effect => {
+    const value = await effect('aiControl.read', {}).catch(() => null)
+    if (!value) return null
+    if (value.paused || value.epoch !== pauseEpoch) again.clear()
+    pauseEpoch = value.epoch
+    return value
+  }
   // Seat runs on one chart run one at a time, so a code chart's fast-forward and sensor sync never overlap a write.
   const locked = (id, fn) => {
     const next = (locks.get(id) ?? Promise.resolve()).then(fn, fn)
@@ -463,6 +472,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       const { ids, rows } = await listed()
       // Once per child generation: what BellTeam kept inside Lattice's root before a102 moves out (names to Lattice, the record to BellTeam's state).
       try { const moved = await cli.migrateLegacy([...rows.values()]); if (moved.names) catalogueRows.clear(); if (moved.names || moved.record) log(`lattice-migrated names=${moved.names} record=${moved.record}`) } catch (error) { log(`lattice-migrate ${error?.code ?? 'FAILED'}`) }
+      if ((await aiControl(effect))?.paused) { notices.defer(ids); return { delivered: 0, failed: 0 } }
       await rosterReader(effect)()
       return notices.deliverAll(ids, { roster, effect, lock: locked })
     },
@@ -470,6 +480,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     async nudge({ projectIds }, effect) {
       const empty = { charts: 0, prompted: 0, skipped: 0, failed: 0, filed: 0, routed: 0 }
       if (now() - startedAt < firstNudgeMs) return empty
+      const control = await aiControl(effect)
+      if (control?.paused) return empty
       // README L12: charts the generation's deliver ran out of time for; a failed read or send ends this part of the tick, the next tick retries.
       if (notices.hasUnvisited()) try { await rosterReader(effect)(); await notices.deliverUnvisited({ roster, effect, lock: locked }) } catch (error) { log(`lattice-deliver-resume ${error?.code ?? 'FAILED'}`) }
       // Process waits (README L30): rows of the body's schedules.read; a failed read or an older body is no rows (unknown is never a decision to make).
@@ -514,7 +526,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       }
       const independence = (projectId, plan) => lattice(projectId, ['todo', 'independence', '--plan', plan, '--json'])
       const holds = await retractHolds()
-      const out = await nudgeSweep(charts, { retractHeld: key => liveHold(holds[key], now()), waits, laneOf, log, effect, warned, promptedAt, again, fresh, unjudged, independence, clock: now, news: { read: () => cli.readNewsRecord(), write: value => cli.writeNewsRecord(value) } })
+      const out = await nudgeSweep(charts, { retractHeld: key => liveHold(holds[key], now()), waits, laneOf, log, effect, warned, promptedAt, again, fresh, unjudged, independence, clock: now, stoppable: control !== null, news: { read: () => cli.readNewsRecord(), write: value => cli.writeNewsRecord(value) } })
       // Task end of a process wait (README L30, spec R6): the memo already says whether its task is done or retired; no todo show. Unknown (chart not read, card absent) is never ended.
       for (const id of endedSent) if (!pwRows.some(row => row.id === id)) endedSent.delete(id)
       const memoOf = new Map(charts.map(chart => [chart.projectId, chart]))

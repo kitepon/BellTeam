@@ -106,6 +106,8 @@ export function createNoticeDelivery({ run, log }) {
         const web = isWeb(seats ??= await webSeats(effect), target)
         const value = await effect('messages.send', { from, target, message: audit ? auditMessage(chart, notice, web) : connection ? connectionMessage(notice, web) : noticeMessage(chart, notice, target, web) }).catch(() => null)
         // Only a confirmed acceptance covers a recipient; the notice stays unacked and the chart is re-listed at the next run or generation.
+        // AI stop: kept unacked for the first tick after resume, not a failure.
+        if (value?.delivery === 'stopped') { unvisited.add(chart); complete = false; break }
         if (!ACCEPTED.has(value?.delivery)) { out.failed++; pending.add(chart); complete = false; continue }
         done.add(target)
         out.delivered++
@@ -159,6 +161,8 @@ export function createNoticeDelivery({ run, log }) {
     },
     // Every nudge tick: the charts the last deliver ran out of time for, in the same bounded way.
     hasUnvisited: () => unvisited.size > 0,
+    // AI stop: nothing is listed; the first tick after resume does.
+    defer: ids => { for (const id of ids) unvisited.add(id) },
     deliverUnvisited(ctx) { return ctx.roster.length && unvisited.size ? this.deliverAll([...unvisited], ctx) : { delivered: 0, failed: 0 } },
   }
 }
