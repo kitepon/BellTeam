@@ -27,3 +27,5 @@ Kept, although past the period: the records of a pending request (in use), the B
 A rewrite copies the file without the lock (it is append-only), then takes `withMachineStreamWriteLock` for the tail and an atomic rename, so writers wait only for the tail. `seq` is never renumbered, so row ids, cursors and page cursors of the remaining rows are unchanged. Direct messages, cards and saved images are not part of this kind.
 
 Focused test: `test/chat-retention.test.mjs`.
+
+Lines a host stop damaged (zero bytes in front of a record): the writer adds an LF before appending to a file that does not end with one, and every read skips the zeros. Table: [rooms.md](rooms.md#machine-stream-and-retention).

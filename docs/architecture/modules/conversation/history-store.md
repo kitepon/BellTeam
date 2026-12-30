@@ -38,7 +38,7 @@ flowchart LR
 | `timelineView(botId)` / `timelineViews(ids)` | a lazy `TimelineIndex`: `length`, `at(i)`, `indexOfId`, `get(key)` read the row from the file on demand | history page (`conversationHistoryPage`), recent, the parent's Owner reads |
 | `timeline(botId)` | every row of the Bot in log order, drawn for this call and not kept | the MCP list tool, the user-rules update (a whole-history call; its cost is the Bot's history, not resident memory) |
 | `byId(deliveryId)` | the direct rows of one delivery id with status | fork refusal settle, resume / close of a delivery, `runSaved` |
-| `durableOf(deliveryId)`, `durableQueued()` | the durable rows of one id; every durable row still `queued` (status read from the map, only those bodies loaded). Both refuse with `MESSAGE_LOG_INVALID` while a bad line was found, as `durableReceipts()` did, and never read the unterminated preview | `runSaved`, `pending` |
+| `durableOf(deliveryId)`, `durableQueued()` | the durable rows of one id; every durable row still `queued` (status read from the map, only those bodies loaded). A bad line is reported and does not stop them (see below); they never read the unterminated preview | `runSaved`, `pending` |
 | `turnEntries(botId, from, to)` | the Bot's rows whose `at` is in the range (index scan, bodies of the matches only) | turn reports |
 | `forkEntries()` | rows flagged `interest` | the first fork sweep of a process |
 | `records()`, `entries()`, `durableReceipts()` | the whole log with bodies, for this call only | tests and tools; no per-message production path calls them |
@@ -81,7 +81,7 @@ flowchart LR
 ```
 
 - Any doubt means "no checkpoint": the log is read in full. A failed or interrupted write leaves the old file and costs only the next start's time; nothing waits for it and nothing is refused because of it, so the cache is not a guard.
-- Bad lines found before the offset are stored and reported again to `onCorruption`, and keep `anchorInvalid`, so the durable-dispatch refusal of "a bad line exists" is the same as after a full read.
+- Bad lines found before the offset are stored and reported again to `onCorruption`.
 - The conversation module and the body each keep their own index (two processes) and may write the same file; each write is a whole file renamed into place, valid for its own offset.
 - The log is not truncated, rewritten or rotated; no reader or writer contract changes. Both stores need the checkpoint of their process only through the file system.
 
@@ -89,7 +89,9 @@ Measured (603k-record synthetic log, 225 MB, 301k Refs; first read of one Bot's 
 
 ## Self-exit of the guard
 
-The only refusals are the ones that already existed (`MESSAGE_LOG_INVALID` from a bad line, and now from a body that moved). Each leaves by itself on the next `snapshot()`: a replaced / shortened file resets the index; an unchanged file with a bad line keeps refusing durable dispatch, as before.
+The only refusal is `MESSAGE_LOG_INVALID` from a body that moved, and it leaves by itself on the next `snapshot()`: a replaced / shortened file resets the index.
+
+A bad line refuses nothing (removed 2026-12-30: one line kept `durableQueued` / `durableOf` refusing for every Bot, across restarts, with no self-exit). What the refusal was for, not sending a message twice, holds without it: every append, the `dispatching` claim included, is fsynced before dispatch begins, so the zeros of a host stop cannot hide a claim. The writer adds an LF before a record when the file does not end with one, so a crash fragment stays alone on its line and the next good row is read ([log-append.md](log-append.md)); the reader does not restore a row joined by other damage.
 
 ## list_messages peer and since (2026-12-17, t02a D2)
 
@@ -136,8 +138,8 @@ flowchart LR
 Line format (both processes): the module stderr record masks quoted text, redacts runs of 40 or more `[A-Za-z0-9+=_-]` and cuts at 300 characters ([module-process.md](../runtime/module-process.md) ML02, unchanged), so the line has no quotes and no JSON:
 
 ```
-BellTeam loop stall: process=conversation start=2026-12-30T09:54:38.123Z ms=663 cpuMs=700 runqueueMs=38 gcMs=0 ops=history.page:room-6d9a1bb0,room.post
+BellTeam loop stall: process=conversation start=2026-12-30T09:54:38.123Z ms=663 cpuMs=700 runqueueMs=38 gcMs=0 ops=room.post,history.page:room-6d9a1bb0
 ```
 
-- Fields in this order; a time that cannot be read is `-`. The end is `start` + `ms`.
+- Fields in this order; a time that cannot be read is `-`. `ms` is the time beyond the 100 ms timer interval, so the end is `start` + `ms` + 100 ms.
 - `ops` is last and newest first, `method` or `method:id`, joined by commas, so the 300-character cut drops only the oldest calls. `:` and `,` end a token, so a method, a Bot or room id or a UUID stays readable; an id of 40 or more such characters is redacted.

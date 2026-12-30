@@ -5,7 +5,7 @@ import { PerformanceObserver } from 'node:perf_hooks'
 
 const operations = []
 export function noteOperation(method, params = {}) {
-  operations.push([method, params.botId ?? params.roomId ?? params.id].filter(Boolean).join(' '))
+  operations.push([method, params.botId ?? params.roomId ?? params.id].filter(Boolean).join(':'))
   if (operations.length > 8) operations.shift()
 }
 
@@ -22,10 +22,11 @@ export function watchLoopStalls({ processName, thresholdMs = 500, intervalMs = 1
   let last = performance.now(), before = scheduled()
   const timer = setInterval(() => {
     const now = performance.now(), after = scheduled(), stalled = now - last - intervalMs
-    if (stall) write(`BellTeam loop stall: ${JSON.stringify({ ...stall, gcMs: Math.round(gcSum) })}\n`)
+    // history-store.md "Line format": no quotes (the module stderr mask blanks them), newest call first (the 300-character cut drops the oldest).
+    if (stall) write(`BellTeam loop stall: process=${stall.process} start=${stall.start} ms=${stall.ms} cpuMs=${stall.cpuMs ?? '-'} runqueueMs=${stall.runqueueMs ?? '-'} gcMs=${Math.round(gcSum)} ops=${stall.operations.reverse().join(',')}\n`)
     if (stall || stalled < thresholdMs) gcSum = 0
     const read = before && after
-    stall = stalled < thresholdMs ? null : { process: processName, start: new Date(Date.now() - (now - last)).toISOString(), end: new Date().toISOString(),
+    stall = stalled < thresholdMs ? null : { process: processName, start: new Date(Date.now() - (now - last)).toISOString(),
       ms: Math.round(stalled), cpuMs: read && Math.round(after[0] - before[0]), runqueueMs: read && Math.round(after[1] - before[1]), operations: [...operations] }
     last = now; before = after
   }, intervalMs)

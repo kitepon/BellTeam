@@ -53,7 +53,7 @@ export function createConversationServices({ root, bots, transport, notification
       bots, transport,
       appendInterimWords: (botId, groupId, words) => messenger.appendInterimWords(botId, groupId, words),
     }) : null
-    const rooms = new RoomRegistry({ roomsRoot: join(root, 'rooms'), bots })
+    const rooms = new RoomRegistry({ roomsRoot: join(root, 'rooms'), bots, onCorruption: onLogCorruption })
     await rooms.initialize()
     sourceRooms = rooms
     const roomMessenger = new RoomMessenger({

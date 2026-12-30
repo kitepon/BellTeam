@@ -173,9 +173,11 @@ Room削除も同じmutation境界を通し、進行claimの保存完了後にdir
 
 ## Bad lines in a room log
 
-Production 2026-12-30: the host stopped without a shutdown; six room logs kept a run of zero bytes (the unflushed appends) directly before the next good row, on the same line. `readAppended` threw on that line, so `rooms.list` answered 503 for every room. A room log read never fails on one line: it skips what it cannot read, reports it, and keeps the rest.
+Production 2026-12-30: the host stopped without a shutdown; six room logs kept a run of zero bytes (the unflushed appends) directly before the next good row, on the same line, because the writer appended without looking at the tail. `readAppended` threw on that line, so `rooms.list` answered 503 for every room. Two repairs: a writer never joins a row to a fragment, and a reader never fails on one line.
 
-Rule: parse the line. If it is not a row, parse again from the **last** `{"schema":"bellteam.room-timeline.v1",` in it (a row starts with these bytes, and they cannot appear inside a JSON string). What is before that point, or the whole line if there is no such row, is the bad range. A row is: that schema and a string `item.id`.
+**Writers.** `appendRoomEntries` and the machine stream writer append through one helper (`appendLines`, under the write lock they already hold): if the file does not end with LF, an LF goes first. The reader rule stays for lines already joined and for an older Body still writing.
+
+**Room reader rule.** Parse the line. If it is not a row, parse again from the **last** `{"schema":"bellteam.room-timeline.v1",` in it (a row starts with these bytes, and they cannot appear inside a JSON string). What is before that point, or the whole line if there is no such row, is the bad range. A row is: that schema and a string `item.id`. The function is `roomLine`; retention uses the same one.
 
 ```mermaid
 flowchart LR
@@ -185,9 +187,9 @@ flowchart LR
   Head -->|"yes, and the rest is a row"| Index
   Head -->|"yes: bytes before it"| Bad["bad range: offset, length, reason nul / syntax / schema"]
   Head -->|no| Bad
-  Bad -->|"once, after offset moves past it"| Report["onCorruption"]
-  Report --> Diag["diagnostic MESSAGE_LOG_INVALID {line, offset, length, reason} (existing shape)"]
-  Report --> Err["stderr: BellTeam room log invalid: room=ID offset=N length=N reason=R"]
+  Bad -->|"after offset moves past it, not awaited"| Count["count the line numbers (own handle, one pass)"]
+  Count --> Diag["onCorruption: diagnostic MESSAGE_LOG_INVALID {line, offset, length, reason}"]
+  Count --> Err["stderr: BellTeam room log invalid: room=ID offset=N length=N reason=R"]
 ```
 
 | Line | First read (offset 0) | Append read | Checkpoint | Restart |
@@ -197,10 +199,22 @@ flowchart LR
 | zero run or partial row alone on a line | skipped, reported (`nul` if it holds a zero byte, else `syntax`) | same | offset passes it | same |
 | torn row, then a good row on the same line | row indexed; torn part reported | same | same as above | same |
 | valid JSON, wrong schema or no `item.id` | skipped, reported (`schema`) | same | offset passes it; a newer reader of a new schema must remove the checkpoint | same |
-| last bytes without LF (being written, or zeros left by the stop) | not consumed, not reported | judged by the rows above once LF arrives | offset stays before it | read again |
+| last bytes without LF (being written, or zeros left by the stop) | not consumed, not reported | judged by the rows above once LF arrives (the next append writes it) | offset stays before it | read again |
 | no checkpoint, or checkpoint dropped | the whole log is read, so every bad range is reported again | - | - | - |
 
 - Port: `new RoomTimeline(path, {onCorruption})`, passed by `new RoomRegistry({..., onCorruption})`. The conversation child gives its `diagnostic`; the in-Body assembly gives `onLogCorruption`. Without one (restore, row fan-in, which never reads) the stderr line is the only report. A report that fails never fails the read.
-- The diagnostic keeps the shape the Body already accepts, so the module goes live without a Body change. `line` is counted from the file only when a bad range is found. The room id is only in the stderr line, which passes the module stderr mask (no quotes, tokens under 40).
-- Lost entries are not rebuilt. They are the appends of the last unflushed moment, the log keeps no trace of which rows they were, and their sources were unflushed at the same stop; a row that changes later is appended again, and the member's own chat keeps what its log saved.
-- The log is never rewritten. No new guard: one refusal (the failed read) is removed.
+- The diagnostic keeps the shape the Body already accepts. Diagnostics keeps one row per code and module, so the stderr line is the only record that names the room; it passes the module stderr mask (no quotes, tokens under 40; a room id of 35 characters or more would be redacted, generated ids are `room-` and 8).
+- Line numbers are counted outside the room's read queue, so `rooms.list` does not wait for them.
+- A good row whose own LF was zeroed (row, zeros, row) keeps only the last row (limit).
+- Rows lost from a room log are not restored by this change. A direct row is fsynced to `direct-messages.jsonl` before the fan-in, so it is still there and could be appended again (the same id replaces); a machine row was as unflushed as the room row. A row that changes later is appended again.
+- The log is never rewritten by a reader. No new guard: one refusal (the failed read) is removed.
+
+### Machine stream and retention
+
+| Read | Line with a zero run before a record | Other bad line |
+| --- | --- | --- |
+| window (start, older pages), page from file, cursor, history index, `line(seq)` | the zeros are skipped (`unzeroed`: after the last NUL), the record is read | skipped silently, as before |
+| retention list / export / remove, stream file | same; the export carries the record without the zeros | skipped, kept in the file |
+| retention export / remove, room rows | `roomLine`: the row is found, exported without the bad bytes; removal drops its whole line | kept |
+
+No machine stream read fails on a bad line. These reads and the stream writer run in the Body, so this part is live with the Body image, not with the conversation module alone.

@@ -613,3 +613,5 @@ The rows a Bot's chat draws (`machine_event`, not omitted, not thinking) are als
 | ACP (Cursor, Grok, Antigravity) | `tool_call.rawInput` / the completed or failed update's `rawInput` | a `tool_call` without `rawInput` (`tool.summary` is the kind, `name` the title: neither is an input); a later in-progress `tool_call_update` carrying `rawInput` is not projected |
 
 Active group for the collapsed header: the existing tool run (see Tool calls fold); it is the live one while its last member has no later `show` entry and no turn `result`, and the Bot is working. The header previews the `tool.input` of the newest `tool_use` in the run, and a click still expands the same run. A closed run keeps its count and order. No new signal is added.
+
+Lines a host stop damaged (zero bytes in front of a record): the writer adds an LF before appending to a file that does not end with one, and every read skips the zeros. Table: [rooms.md](rooms.md#machine-stream-and-retention).

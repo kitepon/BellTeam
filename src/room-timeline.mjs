@@ -1,7 +1,8 @@
 import { closeSync, openSync, readSync } from 'node:fs'
-import { appendFile, open, rm } from 'node:fs/promises'
+import { open, rm } from 'node:fs/promises'
+import { basename, dirname } from 'node:path'
 import { loadRoomCheckpoint, saveRoomCheckpoint, tailHashOf } from './conversation-index-checkpoint.mjs'
-import { withMachineStreamWriteLock } from './machine-stream-file.mjs'
+import { appendLines, withMachineStreamWriteLock } from './machine-stream-file.mjs'
 import { TimelineIndex, roomPeerOf, roomPreviewRow } from './timeline-index.mjs'
 
 // room-v2 (rooms.md "Unified room log"): one append-only log per room, written when a member's normal chat row appears or changes.
@@ -19,7 +20,22 @@ export function roomEntry(bot, item) {
 // The conversation child (direct rows) and the body (machine rows, cards) both append to one room log: one line per entry, under the same
 // cross-process write lock the machine stream file uses, so two writers never interleave bytes.
 export const appendRoomEntries = (path, entries) =>
-  withMachineStreamWriteLock(path, () => appendFile(path, entries.map(entry => `${JSON.stringify(entry)}\n`).join(''), { mode: 0o600 }))
+  withMachineStreamWriteLock(path, () => appendLines(path, entries.map(entry => `${JSON.stringify(entry)}\n`).join('')))
+
+// rooms.md "Bad lines in a room log": a row starts with these bytes, and they cannot appear inside a JSON string.
+const ROW_HEAD = Buffer.from(`{"schema":"${ROOM_TIMELINE_SCHEMA}",`)
+const json = bytes => { try { return JSON.parse(bytes.toString('utf8')) } catch { return undefined } }
+const isRow = value => value?.schema === ROOM_TIMELINE_SCHEMA && typeof value.item?.id === 'string'
+
+// One complete line: the row it holds (or null) and `start`, the length of the bad bytes before it, with why they are bad.
+export function roomLine(line) {
+  const whole = json(line)
+  if (isRow(whole)) return { record: whole, start: 0 }
+  const at = line.lastIndexOf(ROW_HEAD), rest = at > 0 ? json(line.subarray(at)) : undefined
+  const record = isRow(rest) ? rest : null, start = record ? at : line.length
+  const bad = line.subarray(0, start)
+  return { record, start, reason: bad.includes(0) ? 'nul' : json(bad) === undefined ? 'syntax' : 'schema' }
+}
 
 // A Bot's own row (words, answer, seat row) names its author as `sender`, as the member's own chat rows do; older rows were written without it,
 // so it is added when the log is read (clients draw the header from sender and fall back to bot).
@@ -29,7 +45,8 @@ export function withSender(item) {
 }
 
 export class RoomTimeline {
-  constructor(path, { chunkBytes = ROOM_TIMELINE_CHUNK_BYTES, checkpointMinBytes = ROOM_CHECKPOINT_BYTES, checkpointStepBytes = ROOM_CHECKPOINT_BYTES } = {}) {
+  constructor(path, { chunkBytes = ROOM_TIMELINE_CHUNK_BYTES, checkpointMinBytes = ROOM_CHECKPOINT_BYTES, checkpointStepBytes = ROOM_CHECKPOINT_BYTES, onCorruption = null } = {}) {
+    this.onCorruption = onCorruption; this.reporting = null
     this.path = path; this.chunkBytes = chunkBytes; this.state = this.#empty(); this.queue = Promise.resolve()
     this.indexPath = path.replace(/\.jsonl$/u, '') + '.index.json'
     this.checkpointMinBytes = checkpointMinBytes; this.checkpointStepBytes = checkpointStepBytes; this.saving = null
@@ -100,6 +117,32 @@ export class RoomTimeline {
       .finally(() => { this.saving = null })
   }
 
+  // `bad` is in file order. The stderr line is the only report that names the room; it passes the module stderr mask (no quotes).
+  async #report(bad) {
+    const room = basename(dirname(this.path))
+    let line = 1, at = 0
+    try {
+      const file = await open(this.path, 'r')
+      try {
+        const buffer = Buffer.alloc(1 << 20)
+        for (const entry of bad) {
+          while (at < entry.offset) {
+            const { bytesRead } = await file.read(buffer, 0, Math.min(buffer.length, entry.offset - at), at)
+            if (!bytesRead) break
+            for (let i = buffer.indexOf(10); i >= 0 && i < bytesRead; i = buffer.indexOf(10, i + 1)) line++
+            at += bytesRead
+          }
+          entry.line = line
+        }
+      } finally { await file.close() }
+    } catch { /* the file went away: the report goes out with the lines counted so far */ }
+    for (const { offset, length, reason, line: number = line } of bad) {
+      console.error(`BellTeam room log invalid: room=${room} offset=${offset} length=${length} reason=${reason}`)
+      try { await this.onCorruption?.(Object.freeze({ code: 'MESSAGE_LOG_INVALID', line: number, offset, length, reason })) }
+      catch { /* a failed report never fails a read */ }
+    }
+  }
+
   async readAppended() {
     if (this.state.suspect) { await rm(this.indexPath, { force: true }); this.#reset() }
     let file
@@ -113,7 +156,7 @@ export class RoomTimeline {
       state.ino = ino
       if (size === state.offset) { state.signature = signature; return state }
       // One index.setMany per read: each call sorts every node, so a call per piece makes a large first read quadratic (rooms.md).
-      const entries = [], unconfirmed = new Set()
+      const entries = [], unconfirmed = new Set(), bad = []
       let offset = state.offset
       const saved = offset === 0 ? await this.#checkpoint(file, ino, size) : null
       if (saved) {
@@ -138,9 +181,10 @@ export class RoomTimeline {
           const rows = []
           for (let start = 0, end = buffer.indexOf(0x0a); end !== -1 && start < complete; start = end + 1, end = buffer.indexOf(0x0a, start)) {
             if (end === start) continue
-            const record = JSON.parse(buffer.toString('utf8', start, end))
-            if (record?.schema !== ROOM_TIMELINE_SCHEMA || typeof record.item?.id !== 'string') throw new TypeError('ROOM_TIMELINE_INVALID')
-            const { id, at } = record.item, off = offset + start, len = end - start
+            const { record, start: skipped, reason } = roomLine(buffer.subarray(start, end))
+            if (skipped) bad.push({ offset: offset + start, length: skipped, reason })
+            if (!record) continue
+            const { id, at } = record.item, off = offset + start + skipped, len = end - start - skipped
             let ref = state.keys.get(id)
             const peer = roomPeerOf(record.item)
             if (ref) Object.assign(ref, { off, len, peer, at }); else state.keys.set(id, ref = { id, off, len, peer, at })
@@ -151,6 +195,8 @@ export class RoomTimeline {
           offset += complete; piece = this.chunkBytes
         }
       } finally {
+        // Not awaited: the report reads the file to number the lines, and the room list does not wait for that.
+        if (bad.length) this.reporting = this.#report(bad)
         // Also when a later line throws: offset and index move together.
         state.index.setMany(entries)
         // A small batch (a normal append) was just parsed: keep those rows drawn, so reading them next does not parse them again.

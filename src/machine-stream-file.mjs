@@ -21,6 +21,17 @@ export async function withMachineStreamWriteLock(path, work) {
   }
 }
 
+// Append whole lines, under the caller's write lock: a crash fragment at the tail is never joined to the next record.
+export async function appendLines(path, text) {
+  const file = await open(path, 'a+', 0o600)
+  try {
+    const { size } = await file.stat()
+    const tail = Buffer.alloc(1)
+    if (size) await file.read(tail, 0, 1, size - 1)
+    await file.writeFile(size && tail[0] !== NEWLINE ? `\n${text}` : text)
+  } finally { await file.close() }
+}
+
 // Line reads of one state/machine-stream/<botId>.jsonl (conversation/machine-stream.md, "The body holds a window").
 // The file is append-only: every function reads a byte range and keeps nothing.
 const BLOCK = 1 << 20
@@ -85,8 +96,12 @@ export async function* forward(path, start, end) {
 }
 
 // {seq, type, at} of a stored line without parsing the whole of it (a record is written as {"seq":N,"type":"..","at":"..",...}).
+// A line without the zero bytes a host stop left in front of it (JSON never holds a raw NUL).
+export const unzeroed = line => line.subarray(line.lastIndexOf(0) + 1)
+
 const HEAD = /^\{"seq":(\d+),"type":"([a-z]+)","at":"([^"]*)"/u
-export function head(line) {
+export function head(raw) {
+  const line = unzeroed(raw)
   const found = HEAD.exec(line.toString('latin1', 0, 160))
   if (found) return { seq: Number(found[1]), type: found[2], at: found[3] }
   const record = parseRecord(line)
@@ -95,7 +110,7 @@ export function head(line) {
 
 export function parseRecord(line) {
   try {
-    const record = JSON.parse(line.toString())
+    const record = JSON.parse(unzeroed(line).toString())
     return Number.isInteger(record?.seq) && typeof record.type === 'string' ? record : null
   } catch { return null }
 }

@@ -43,7 +43,7 @@ test('direct anchor uses committed unique originals without changing preview dis
   assert.equal(await store.deliveryAnchor(input), null)
   await writeFile(path, line(direct) + '{broken}\n')
   const corrupt = new ConversationStore({ logPath: path, onCorruption: () => {} })
-  assert.equal(await corrupt.deliveryAnchor(input), null)
+  assert.deepEqual(await corrupt.deliveryAnchor(input), input) // a bad line is reported, never a refusal without an end
   assert.equal((await corrupt.records()).length, 1)
   await writeFile(path, line({ ...direct, message: null }))
   assert.equal(await new ConversationStore({ logPath: path }).deliveryAnchor(input), null)

@@ -85,7 +85,7 @@ test('a checkpoint ref the log no longer holds means a full read', () => inRoom(
   assert.deepEqual(await observe(open(log)), await observe(full(log)))
 }))
 
-test('one setMany per read; rows before a bad line in a later piece stay indexed', () => inRoom(async log => {
+test('one setMany per read; a bad line in a later piece does not stop the read', () => inRoom(async log => {
   await writeFile(log, rows(0, 60))
   const timeline = open(log, { checkpointMinBytes: Infinity, chunkBytes: 512 })
   const setMany = TimelineIndex.prototype.setMany
@@ -94,8 +94,5 @@ test('one setMany per read; rows before a bad line in a later piece stay indexed
   try { assert.equal((await timeline.view()).length, 60) } finally { TimelineIndex.prototype.setMany = setMany }
   assert.equal(calls, 1)
   await appendFile(log, rows(60, 100) + '{broken\n')
-  await assert.rejects(timeline.snapshot())
-  const count = timeline.state.index.length
-  assert.ok(count > 60)
-  assert.ok(timeline.state.index.indexOfId('r' + (count - 1)) >= 0)
+  assert.equal((await timeline.view()).length, 100)
 }))

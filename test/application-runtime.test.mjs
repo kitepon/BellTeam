@@ -157,7 +157,7 @@ test('隔離した本体を組み立て、公開/内部API・設定通知・終�
   // The started body watches its own loop: a stall writes one line.
   const stderr = [], write = process.stderr.write.bind(process.stderr)
   const block = async () => { for (const until = Date.now() + 700; Date.now() < until;); await new Promise(resolve => setTimeout(resolve, 250)) }
-  const stallLines = () => stderr.filter(line => line.startsWith('BellTeam loop stall:') && line.includes('"process":"body"')).length
+  const stallLines = () => stderr.filter(line => line.startsWith('BellTeam loop stall:') && line.includes('process=body ')).length
   const capture = async () => {
     stderr.length = 0
     process.stderr.write = chunk => { stderr.push(String(chunk)); return true }

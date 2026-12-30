@@ -62,7 +62,6 @@ export class ConversationStore {
   }
   async durableState() {
     await this.snapshot()
-    if (this.read.anchorInvalid) throw Object.assign(new Error('MESSAGE_LOG_INVALID'), { code: 'MESSAGE_LOG_INVALID' })
     // Preview rows without LF are display-only, never execution authority.
     return this.read
   }
@@ -91,7 +90,7 @@ export class ConversationStore {
     await this.snapshot()
     const state = this.read
     const refs = state.byDelivery.get(deliveryId), record = refs?.length === 1 ? load(state, refs[0]) : null
-    return !state.anchorInvalid && record?.target === target && typeof record.from === 'string'
+    return record?.target === target && typeof record.from === 'string'
       && typeof record.message === 'string' && typeof record.at === 'string'
       ? { deliveryId, target, context, contextId } : null
   }
@@ -99,7 +98,7 @@ export class ConversationStore {
     await this.snapshot()
     const state = this.read
     const refs = state.byDelivery.get(input.deliveryId), record = refs?.length === 1 ? load(state, refs[0]) : null
-    if (state.anchorInvalid || input.context !== 'direct' || input.contextId !== input.botId
+    if (input.context !== 'direct' || input.contextId !== input.botId
       || record?.target !== input.botId || typeof record.from !== 'string' || typeof record.at !== 'string'
       || typeof record.message !== 'string' || !record.message.trim()) return null
     const status = (state.statuses.get(input.deliveryId) ?? record).delivery
@@ -155,10 +154,7 @@ export class ConversationStore {
     for (const [id, text] of value.summaries) state.summaries.set(id, text)
     state.offset = value.offset; state.lines = value.lines; state.checkpointOffset = value.offset
     state.corrupt = value.corrupt
-    if (value.corrupt.length) {
-      state.anchorInvalid = true
-      for (const diagnostic of value.corrupt) { try { Promise.resolve(this.onCorruption(Object.freeze({ ...diagnostic }))).catch(() => logCorruption(diagnostic)) } catch { logCorruption(diagnostic) } }
-    }
+    for (const diagnostic of value.corrupt) { try { Promise.resolve(this.onCorruption(Object.freeze({ ...diagnostic }))).catch(() => logCorruption(diagnostic)) } catch { logCorruption(diagnostic) } }
   }
 
   // After a read that left the index CHECKPOINT_STEP_BYTES past the last checkpoint (and past the minimum size), write a new one in the
@@ -200,7 +196,6 @@ export class ConversationStore {
       const fd = this.read.reader.open(this.logPath)
       if (reset && this.indexPath) await this.restoreCheckpoint(fd, ino, size)
       const onCorruption = diagnostic => {
-        this.read.anchorInvalid = true
         this.read.corrupt.push(diagnostic)
         // 診断先の失敗や未終端Promiseで、有効な履歴の読取りを止めない。
         try { Promise.resolve(this.onCorruption(diagnostic)).catch(() => logCorruption(diagnostic)) }
@@ -374,7 +369,7 @@ function peerItem(record, direction, peer, requestSummary) {
 }
 
 function emptyRead() {
-  return { ino: null, mtimeMs: null, offset: 0, lines: 0, anchorInvalid: false, corrupt: [], checkpointOffset: 0, entries: [], statuses: new Map(), summaries: new Map(), byBot: new Map(), byDelivery: new Map(), interims: new Map(), views: new Map(), reader: new Reader() }
+  return { ino: null, mtimeMs: null, offset: 0, lines: 0, corrupt: [], checkpointOffset: 0, entries: [], statuses: new Map(), summaries: new Map(), byBot: new Map(), byDelivery: new Map(), interims: new Map(), views: new Map(), reader: new Reader() }
 }
 // One small index row per saved record; the body stays in the file at [off, off + len).
 class Ref {
