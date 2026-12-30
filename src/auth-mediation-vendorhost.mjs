@@ -54,7 +54,9 @@ export function createVendorCalls({ fetchImpl = fetch, now = Date.now } = {}) {
 
   async function tuyaCall(region, { accessId, secret }, method, path, accessToken, payload, ctx) {
     const t = String(now()), nonce = randomUUID(), body = payload === undefined ? '' : JSON.stringify(payload)
-    const toSign = accessId + accessToken + t + nonce + [method, sha(body), '', path].join('\n')
+    // Tuya verifies over raw values with the query sorted by key, whatever the sent URL encodes.
+    const [route, query] = path.split('?'), signed = query ? route + '?' + query.split('&').sort().map(decodeURIComponent).join('&') : route
+    const toSign = accessId + accessToken + t + nonce + [method, sha(body), '', signed].join('\n')
     const headers = { client_id: accessId, sign: createHmac('sha256', secret).update(toSign).digest('hex').toUpperCase(), t, nonce, sign_method: 'HMAC-SHA256',
       ...(accessToken ? { access_token: accessToken } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }
     const out = await ask(REGIONS[region] + path, { method, headers, ...(body ? { body } : {}) }, ctx)
