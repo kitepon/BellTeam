@@ -33,6 +33,10 @@ jobs:
     # The Fox runner has no sudo; rg and GNU coreutils >= 9.5 (mv --exchange) are preinstalled.
     runs-on: [self-hosted, factory, fox-linux]
     timeout-minutes: 30
+    # One main run at a time: a newer push replaces the one still waiting (it contains it). The running one finishes; pull requests are unaffected.
+    concurrency:
+      group: unit-tests-${{ github.event_name == 'push' && github.ref || github.run_id }}
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

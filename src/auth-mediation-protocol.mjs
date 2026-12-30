@@ -18,7 +18,7 @@ export const HTTP_IDLE_MS = 300000, HTTP_ANSWER_SECONDS = 3600
 export const CALLER_LINE_COST = 64 << 10, CALLER_LINE_BUDGET = 2 * HTTP_LINE_CEILING + 64 * CALLER_LINE_COST
 export const CALLER_LINE_IDLE_MS = 10000, CALLER_LINE_BASE_MS = 30000, CALLER_LINE_MIN_RATE = 256 << 10, CALLER_MAX_DRAINING = 16
 export const AUTH_MEDIATION_STATE_COMPATIBILITY = Object.freeze({ state: 'policy-v2' })
-export const AUTH_MEDIATION_METHODS = Object.freeze(['resolve', 'admin', 'keyuse', 'vendor', 'http', 'mail', 'gmail', 'run', 'direct-entry', 'browserLogin.acquire', 'provider-open', 'provider-data', 'provider-close', 'status', 'retention.list', 'retention.read', 'retention.archived'])
+export const AUTH_MEDIATION_METHODS = Object.freeze(['resolve', 'admin', 'keyuse', 'vendor', 'http', 'mail', 'gmail', 'run', 'direct-entry', 'browserLogin.acquire', 'browserLogin.acquireForBot', 'provider-open', 'provider-data', 'provider-close', 'status', 'retention.list', 'retention.read', 'retention.archived'])
 export const AUTH_MEDIATION_EFFECTS = Object.freeze(['members.roots', 'secret.get', 'secret.put', 'secret.erase', 'seat.run', 'provider.frame'])
 export const authMediationError = (code, status = 400) => Object.assign(new Error(code), { code, status, outcome: 'not_accepted' })
 export const authMediationObject = (value, required, optional = []) => value && typeof value === 'object' && !Array.isArray(value)
@@ -101,7 +101,7 @@ export function validateAuthMediationRequest(method, params, context) {
     && (params.cwd === undefined || path(params.cwd)) && (params.unit === undefined || path(params.unit))
     && ((params.via === undefined || params.via === 'caller-socket') ? params.unit !== undefined : params.cwd !== undefined)
     && (params.aad === undefined || text(params.aad, 256)))
-  else if (method === 'browserLogin.acquire') check(authMediationObject(params, ['item', 'origin']) && text(params.item, 80) && BROWSER_ITEM.test(params.item) && text(params.origin, 270) && BROWSER_ORIGIN.test(params.origin))
+  else if (method === 'browserLogin.acquire' || method === 'browserLogin.acquireForBot') check(authMediationObject(params, method === 'browserLogin.acquire' ? ['item', 'origin'] : ['botId', 'item', 'origin']) && (method === 'browserLogin.acquire' || botId(params.botId)) && text(params.item, 80) && BROWSER_ITEM.test(params.item) && text(params.origin, 270) && BROWSER_ORIGIN.test(params.origin))
   else if (method === 'mail') check(mailRequestOk(params))
   else if (method === 'gmail' && params?.action === 'send') check(gmailSendOk(params))
   else if (method === 'gmail') check(authMediationObject(params, ['action', 'name', 'via'], ['q', 'max_results', 'page_token', 'id', 'format', 'add_labels', 'remove_labels', 'cwd', 'unit']) && ['list', 'get', 'message', 'modify'].includes(params.action)
@@ -195,7 +195,7 @@ export function validateAuthMediationResult(method, value) {
     && (value.truncated === undefined || typeof value.truncated === 'boolean') && JSON.stringify(value).length <= 4 * 1024 * 1024)
   else if (method === 'gmail') need(authMediationObject(value, ['outcome'], ['error', 'detail', 'status', 'body', 'truncated']) && OUTCOMES.includes(value.outcome) && (value.error === undefined || str(value.error)) && (value.detail === undefined || text(value.detail, 64))
     && (value.status === undefined || Number.isInteger(value.status) && value.status >= 100 && value.status <= 599) && (value.body === undefined || str(value.body) && value.body.length <= 1200000) && (value.truncated === undefined || typeof value.truncated === 'boolean'))
-  else if (method === 'browserLogin.acquire') need(value?.ok === true ? authMediationObject(value, ['ok', 'username', 'password', 'totpCode']) && text(value.username, 512) && text(value.password, 1024) && (value.totpCode === null || /^\d{6}$/u.test(value.totpCode))
+  else if (method === 'browserLogin.acquire' || method === 'browserLogin.acquireForBot') need(value?.ok === true ? authMediationObject(value, ['ok', 'username', 'password', 'totpCode']) && text(value.username, 512) && text(value.password, 1024) && (value.totpCode === null || /^\d{6}$/u.test(value.totpCode))
     : authMediationObject(value, ['ok', 'outcome']) && value.ok === false && BROWSER_OUTCOMES.includes(value.outcome))
   else if (method === 'retention.list') need(authMediationObject(value, ['items']) && list(value.items, item => authMediationObject(item, ['item_id']) && auditItem(item.item_id)))
   else if (method === 'retention.read') need(authMediationObject(value, ['name', 'bytes', 'data', 'eof']) && text(value.name, 128) && Number.isSafeInteger(value.bytes) && value.bytes >= 0

@@ -18,7 +18,8 @@
     "gmail (the module holds the OAuth refresh token and makes fixed Gmail API calls; only Google's answer leaves)",
     "OpenD unlock (a fixed run: the helper unlocks trade on one OpenD from the item's stdin secret; only a status leaves)",
     "audit retention archive (parent-only: retention.list / retention.read / retention.archived; offers closed request audit files and marks the copied ones)",
-    "browser-login (parent-only: browserLogin.acquire, the body's built-in browser gets username, password and a computed TOTP code for one fixed origin; totp_secret never leaves)"
+    "browser-login (parent-only: browserLogin.acquire, the body's built-in browser gets username, password and a computed TOTP code for one fixed origin; totp_secret never leaves)",
+    "browser-login-seat (parent-only: browserLogin.acquireForBot, a Bot's own granted login; username, password and a computed TOTP code go to the body's browser, never to the seat)"
   ],
   "uses": [
     {

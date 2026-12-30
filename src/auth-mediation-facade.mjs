@@ -74,3 +74,9 @@ export function createAuthMediationBrowserLogin({ controller }) {
   const call = makeCall(controller)
   return { browserLogin: ({ item, origin }) => call('browserLogin.acquire', { item, origin }) }
 }
+
+// Parent-only port for browser_sign_in (auth-mediation README F29): the login of the Bot the body authenticated, under that Bot's own grant. Handed to the browser service alone.
+export function createAuthMediationSeatBrowserLogin({ controller }) {
+  const call = makeCall(controller)
+  return { seatBrowserLogin: ({ botId, item, origin }) => call('browserLogin.acquireForBot', { botId, item, origin }) }
+}
