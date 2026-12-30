@@ -1,65 +1,23 @@
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { runWorkspaceWorkerOp } from './fs-worker.mjs'
 
 const WORKER_PATH = fileURLToPath(new URL('./fs-worker.mjs', import.meta.url))
 
-// Remote Python helper for SSH-connected remote terminals (macOS / Linux / Windows with python3).
-const REMOTE_PY_SCRIPT = `
-import base64, hashlib, json, os, subprocess, sys, uuid
-req = json.loads(sys.stdin.buffer.read().decode("utf-8") or "{}")
-op, p = req.get("op"), req.get("payload") or {}
-def err(code, status, msg, **extra):
-    print(json.dumps({"ok": False, "error": {"code": code, "status": status, "message": msg, **extra}}))
-    sys.exit(2)
-try:
-    if op == "tree":
-        target = os.path.abspath(p["path"])
-        if not os.path.isdir(target): err("WORKSPACE_NOT_FOUND", 404, "Directory not found")
-        names = os.listdir(target)
-        if not p.get("showHidden", True): names = [n for n in names if not n.startswith(".")]
-        items = []
-        for n in names[:500]:
-            fp = os.path.join(target, n)
-            st = os.lstat(fp)
-            t = "symlink" if os.path.islink(fp) else ("dir" if os.path.isdir(fp) else "file")
-            items.append({"name": n, "path": fp, "type": t, "size": st.st_size if t == "file" else 0, "mtimeMs": int(st.st_mtime * 1000)})
-        items.sort(key=lambda x: (0 if x["type"] == "dir" else 1, x["name"]))
-        print(json.dumps({"ok": True, "data": {"path": target, "items": items, "truncated": len(names) > 500}}))
-    elif op == "read":
-        target = os.path.abspath(p["path"])
-        if not os.path.isfile(target): err("WORKSPACE_NOT_FOUND", 404, "File not found")
-        raw = open(target, "rb").read(8 * 1024 * 1024 + 1)
-        if len(raw) > 8 * 1024 * 1024: err("FILE_TOO_LARGE", 413, "File exceeds 8 MiB")
-        etag = "sha256:" + hashlib.sha256(raw).hexdigest()
-        is_bin = b"\\x00" in raw[:8192]
-        st = os.stat(target)
-        print(json.dumps({"ok": True, "data": {"path": target, "content": None if is_bin else raw.decode("utf-8", "replace"), "encoding": "binary" if is_bin else "utf8", "mime": "text/plain; charset=utf-8", "size": len(raw), "etag": etag, "isBinary": is_bin, "mtimeMs": int(st.st_mtime * 1000)}}))
-    elif op == "write":
-        target = os.path.abspath(p["path"])
-        out = p["content"].encode("utf-8")
-        cur_etag = None
-        mode = None
-        if os.path.exists(target):
-            mode = os.stat(target).st_mode & 0o777
-            old = open(target, "rb").read()
-            cur_etag = "sha256:" + hashlib.sha256(old).hexdigest()
-        exp = p.get("expectedEtag", "__skip__")
-        if not p.get("force") and exp != "__skip__" and exp != cur_etag:
-            err("FILE_MODIFIED", 409, "File modified concurrently", currentEtag=cur_etag)
-        os.makedirs(os.path.dirname(target), exist_ok=True)
-        tmp = os.path.join(os.path.dirname(target), f".bellteam-ws-{uuid.uuid4().hex}.tmp")
-        with open(tmp, "wb") as f: f.write(out)
-        if mode is not None: os.chmod(tmp, mode)
-        os.replace(tmp, target)
-        st = os.stat(target)
-        print(json.dumps({"ok": True, "data": {"ok": True, "path": target, "size": len(out), "etag": "sha256:" + hashlib.sha256(out).hexdigest(), "mtimeMs": int(st.st_mtime * 1000)}}))
-    else:
-        err("REMOTE_OP_UNSUPPORTED", 501, f"Operation {op} is not yet supported on remote SSH seat")
-except SystemExit:
-    raise
-except Exception as e:
-    err("WORKSPACE_REMOTE_FAILED", 500, str(e))
-`.trim()
+// A remote seat (macOS / Linux / Windows) runs this same worker with the terminal's Node, sent as source inside the program.
+const REMOTE_OPS = new Set(['tree', 'read', 'write'])
+let workerUrl
+function remoteProgram(op, payload) {
+  workerUrl ??= `data:text/javascript;base64,${readFileSync(WORKER_PATH).toString('base64')}`
+  // the request stays alone on its own line (terminals README "runNodeOnTerminal")
+  return `const request =
+${JSON.stringify({ op, payload })}
+;
+import('${workerUrl}').then(worker => worker.runWorkspaceWorkerOp(request.op, request.payload)).then(
+  data => ({ ok: true, data }),
+  e => ({ ok: false, error: { code: e.code ?? 'WORKSPACE_FAILED', status: e.status ?? 500, message: e.message, currentEtag: e.currentEtag, currentContent: e.currentContent } }),
+).then(answer => process.stdout.write(JSON.stringify(answer) + '\\n'))`
+}
 
 function unwrapWorkerOutput(stdout) {
   const line = String(stdout ?? '').trim().split('\n').pop()
@@ -96,22 +54,21 @@ export function createWorkspaceBackend({ bots, seatRun = null, terminals = () =>
   // signal stops a local seat process (its whole group, rg included) or the in-process op; a remote run finishes on its own.
   async function execute(bot, op, payload = {}, { signal } = {}) {
     if (bot?.terminalId) {
+      if (!REMOTE_OPS.has(op)) throw Object.assign(new Error(`Operation ${op} is not supported on a remote seat`), { code: 'REMOTE_OP_UNSUPPORTED', status: 501 })
       const termService = typeof terminals === 'function' ? terminals() : terminals
-      if (!termService?.connection?.runOnTerminalStdin) {
+      if (!termService?.connection?.runNodeOnTerminal) {
         throw Object.assign(new Error('Remote terminal service unavailable'), { code: 'TERMINAL_UNAVAILABLE', status: 503 })
       }
-      // shortcut: terminals caps the answer at 1 MiB and refuses Windows; a larger cap and Windows are terminals' port to add.
-      const res = await termService.connection.runOnTerminalStdin({
+      const res = await termService.connection.runNodeOnTerminal({
         botId: bot.id,
         terminalId: bot.terminalId,
         cwd: bot.projectRoot,
-        command: 'python3',
-        args: ['-c', REMOTE_PY_SCRIPT],
-        stdin: JSON.stringify({ op, payload }),
+        program: remoteProgram(op, payload),
         timeoutMs: 20_000,
+        maxBuffer: 24 * 1024 * 1024,
       }).catch(error => {
         // terminals throws a fixed code without an HTTP status
-        throw Object.assign(error, { status: { TERMINAL_OS_UNSUPPORTED: 501, OUTPUT_TOO_LARGE: 413 }[error.code] ?? 503 })
+        throw Object.assign(error, { status: { TERMINAL_TIMEOUT: 504, OUTPUT_TOO_LARGE: 413 }[error.code] ?? 503 })
       })
       return unwrapWorkerOutput(res.stdout)
     }
