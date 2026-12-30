@@ -39,6 +39,11 @@ export function createMemberProfileApi({ bots, transport, administration, memory
     const modelLabel = value?.model ? models?.labelOf?.(harness, value.model) : null
     return modelLabel ? { ...value, modelLabel } : value
   }
+  // limit-wait.md "Part 2": the key is there only while the member waits for a limit.
+  const readLimitWait = id => {
+    const wait = transport?.limitWait?.(id)
+    return wait ? { limitWait: wait } : {}
+  }
   return async (request, response, url, measure = (_stage, run) => run()) => {
     if (request.method === 'GET' && url.pathname === '/api/bots') {
       const all = await measure('profiles.read', () => bots.listForClient ? bots.listForClient() : [...bots.values()])
@@ -114,6 +119,7 @@ export function createMemberProfileApi({ bots, transport, administration, memory
         if (seatLaunch !== undefined) item.seatLaunch = state === 'active' ? seatLaunch : null
         const activeFallback = readSeatFallback(transport, item.id)
         if (activeFallback !== undefined) item.activeFallback = state === 'active' ? labelled(activeFallback) : null
+        if (state === 'active') Object.assign(item, readLimitWait(item.id))
         current.push(labelled(item))
       }
       // a480: pinned Bots first by the time they were pinned, then the rest in the order above (Array sort is stable).
@@ -180,7 +186,7 @@ export function createMemberProfileApi({ bots, transport, administration, memory
       if (!bot) return json(response, 404, { error: 'BOT_NOT_FOUND' })
       if (request.method === 'GET') {
         const view = administration.view?.(bot) ?? bot, account = readSeatAccount(transport, botId), seatLaunch = readSeatLaunch(transport, botId), activeFallback = readSeatFallback(transport, botId)
-        const full = labelled({ ...view, ...(account === undefined ? {} : { account }), ...(seatLaunch === undefined ? {} : { seatLaunch }), ...(activeFallback === undefined ? {} : { activeFallback: labelled(activeFallback) }) })
+        const full = labelled({ ...view, ...readLimitWait(botId), ...(account === undefined ? {} : { account }), ...(seatLaunch === undefined ? {} : { seatLaunch }), ...(activeFallback === undefined ? {} : { activeFallback: labelled(activeFallback) }) })
         if (!compact) return json(response, 200, { bot: full })
         // Stripped here too: an older members child and a plain registry answer the full profile.
         const { avatar, avatarLarge, avatarSource, avatarLargeSource, ...rest } = full
