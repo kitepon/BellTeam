@@ -227,6 +227,8 @@ No nodes: centered text `いま動いているメンバーはいません` in mu
 
 ## Accessibility and motion
 
+- Reduce Motion is read from the OS on every drawn frame. Windows: client-area animation off. Linux: the desktop portal (`org.freedesktop.appearance reduced-motion` = 1, or `org.gnome.desktop.interface enable-animations` = false), followed while the app runs (`linux/BellTeam.Linux/SystemMotion.cs`); a desktop without the portal reads as motion allowed and is logged once. Android: animators disabled (`ValueAnimator.areAnimatorsEnabled()`).
+
 - Reduce Motion: no fly-in/out (fade 200 ms in place, spawn at a free spot near the center), an uncrossing swap fades each node out and in at its new place over 200 ms instead of gliding, no blink (static ring at 0.8), flow dots replaced by the static arrow.
 - Each node is an accessibility element with the button trait: `<name>、作業中、<n>分前から` (`linked`: `<name>、依頼の相手`), hint `チャットを開く`. Activating it (VoiceOver double-tap, keyboard Enter/Space on Web, Windows) does the same as a tap. Each edge: `<from>から<to>へ依頼: <label>`, or `<from>から<to>へ依頼` when `label` is null.
 

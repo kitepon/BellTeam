@@ -283,6 +283,12 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public string ModeLabel(string mode) => ReplyTarget.Label(mode, [], DefaultRecipientName);
     public string? MemberName(string id) => all.FirstOrDefault(entry => entry.Target == new ChatTarget(id, false))?.Bot?.DisplayName;
     public ConversationEntry? MemberEntry(string id) => all.FirstOrDefault(entry => entry.Target == new ChatTarget(id, false));
+    private string? PlainName(string id) => MemberEntry(id)?.Bot?.Name; // without the 担当 that MemberName joins on
+    // The names of rows, quotes and forwards in this app's language (clone-chat.md "Speaker name").
+    public string? CloneSender(TimelineMessage message) => CloneChat.Sender(message, PlainName);
+    public string? PeerName(TimelineMessage message) => CloneSender(message) ?? message.PeerName;
+    public string? QuoteSender(ReplyReference quote) => CloneChat.Marked(quote.SenderClone, PlainName) ?? quote.SenderName;
+    public string? ForwardedFrom(MessageOrigin origin) => CloneChat.Marked(origin.FromClone, PlainName) ?? origin.FromName;
     public string Server => api?.Origin.AbsoluteUri ?? "";
     public bool HasMore { get => hasMore; private set { hasMore = value; Changed(); } }
     public bool Loading { get => loading; private set { loading = value; Changed(); Changed(nameof(CanSend)); } }
@@ -306,7 +312,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public void StartQuote(TimelineMessage message, QuoteSelection? selection = null)
     {
         if (Draft is not { } draft || !Timeline.IsQuotable(message) || selection is { Text: var text } && string.IsNullOrWhiteSpace(text)) return;
-        draft.Quote = ReplyReference.Local(message, message.IsOutgoing ? OwnerName : message.Sender?.Title ?? selected?.Name ?? "", selection);
+        draft.Quote = ReplyReference.Local(message, message.IsOutgoing ? OwnerName : CloneSender(message) ?? message.Sender?.Title ?? selected?.Name ?? "", selection);
         draft.Selection = selection;
         Changed(nameof(Quote));
     }
@@ -523,7 +529,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
                 .Select(entry => previous.TryGetValue(entry.Target, out var held) && SidebarRows.Same(held, entry) ? held : entry).ToList();
             if (notify)
                 foreach (var entry in all)
-                    if (previous.TryGetValue(entry.Target, out var before) && MessageNotification.FromRecent(Server, entry.Target, entry.Bot?.Name ?? entry.Name, before.Bot?.Recent ?? before.Room?.Recent, entry.Bot?.Recent ?? entry.Room?.Recent) is { } notification) MessageArrived?.Invoke(notification);
+                    if (previous.TryGetValue(entry.Target, out var before) && MessageNotification.FromRecent(Server, entry.Target, entry.Bot?.Name ?? entry.Name, before.Bot?.Recent ?? before.Room?.Recent, entry.Bot?.Recent ?? entry.Room?.Recent, PlainName) is { } notification) MessageArrived?.Invoke(notification);
             var usedAvatars = all.SelectMany(entry => new[] { entry.AvatarUrl, entry.LargeAvatarUrl }).ToHashSet(); foreach (var key in avatars.Keys.Where(key => !usedAvatars.Contains(key)).ToArray()) avatars.Remove(key);
             var known = all.Select(entry => entry.Target).ToHashSet();
             foreach (var key in drafts.Keys.Where(key => key.Item1 == Server && !known.Contains(key.Item2)).ToArray())
@@ -998,7 +1004,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     {
         if (api is null || selected is null) return;
         ActionError = null;
-        try { var bytes = await api.ExportAsync(selected.Target, connection!.Token); await File.WriteAllBytesAsync(path, bytes); }
+        try { await api.ExportAsync(selected.Target, path, connection!.Token); }
         catch (Exception error) { ActionError = CoreStrings.Workspace_ExportAsync_1(error.Message); }
     }
     public async Task<byte[]> ImageAsync(string path, CancellationToken token)

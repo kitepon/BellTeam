@@ -1062,7 +1062,7 @@ Macの端末表示中の照会と非表示後の停止、小画像保存の結�
 | testFieldlessFeatureIsOneSwitch | `fields`が空の`thinkingDisplay`のeditorは「有効にする」の切替（初期はオフ）と保存だけで、「設定」の見出しも「必要な項目を登録」の案内も出さない（a479） |
 | testSudoPickerListsPasswordsSearchesAndFallsBack | sudoカードの一覧（`/password`の5件。旧本体がSSH鍵も返す`picker=sshkeys`でも鍵は数えない）、保管庫・名前で絞る、選択が見えなくなったら外れる、合わなければ「「…」に合うパスワードがありません」、選んで登録→submitは`source`/`reference`だけ。SSHカードにも検索欄。一覧404はパスワード入力だけ＋一行、503は「読めませんでした」と入力の選択を残す |
 | testShotsMemberConfigurationStatus | 画面写真だけ：メンバー編集の適用状態の1行（pending・accepted・failed。DEBUGの`-bellbot-preview-configuration <state>`が最初のメンバーへ入れる。記録なしは稼働中の既定文を確かめる） |
-| testSshKeyPickerSubmitsTheChosenReferenceAndFallsBack | SSH鍵カードの一覧（名前と保管庫、参照は出さない、選ぶまで送れない）→選んで登録→submitは`source`/`reference`だけ。未接続は貼り付けだけ＋設定の「1Password連携」への案内。一覧404は選択肢を隠して貼り付け＋一行。一覧503は「読めませんでした」と貼り付けの選択を残す |
+| testSshKeyPickerSubmitsTheChosenReferenceAndFallsBack | SSH鍵カードの一覧（名前と保管庫、参照は出さない、選ぶまで送れない）→選んで登録→submitは`source`/`reference`だけ。未接続は貼り付けだけで、案内は1Passwordに触れない。一覧404は選択肢を隠して貼り付け＋一行。一覧503は「読めませんでした」と貼り付けの選択を残す |
 | testOnePasswordSettingBadgeGuideAndTokenCheck | 1Passwordの項目（`-bellbot-preview-settings onepassword`、札は未連携）、案内が開いている、`ops_`でないtokenはPATCHせず止める、拒否されたtokenは失敗バッジと結果の一行「連携できませんでした。」+サーバーの文（符号なし）、受理で連携中・案内が畳まれ読める保管庫と鍵の数の一行、tokenを画面に返さない、PATCH2回・`values`は`token`だけ。鍵0件の次の一手、項目の無い旧本体は行が増えない |
 | testShotsOnePasswordResultLine | 画面写真だけ：未連携、確かめ中（PATCH応答を5秒保留）、失敗、成功（アプリはInfo.plistでLight固定のため暗い表示は無い）。fixtureの`/test/mode?patchdelay=<ms>` |
 | testShotUpdateWaiting | 画面写真だけ：全部最新＋`incompatible`1つのUpdate画面（見出し「更新できるものはすべて最新です」）。fixtureの`/test/mode?updates=waiting`と`GET /api/events`（readyだけ送る）、`GET /api/updates` |
@@ -1219,6 +1219,9 @@ MCP一覧：GETの本文（商用標準と個人用の分け・札の語・キ�
 禁止ルール：GETの本文（組み込み・追加・`none`の版）、levelとwhenの言葉、PUTの200/409/422の読み分け（本文を保つ）、503・401は誤り。画面操作の試験は持たない（契約はアドミのAPI試験が持つ）。
 
 - `BellBotTests/ApprovalsTests.swift`：決裁箱の契約の見本（`test/fixtures/approvals`）の読み取り・出どころ（BellTeam／外部／出どころ不明は外部として描く）・確認の文・届いたかの文・エラー本文の読み分け（403 not_entitled・409 not_connected・409 conflict・503）・並び。画面は`BellBotUITests/ApprovalsUITests.swift`と`test/helpers/approvals-ui-server.mjs`（`BELLTEAM_APPROVALS_FIXTURE_URL`）で状態ごとに写真に撮る。
+- `BellBotTests/ActiveFallbackTests.swift`の`testLimitWaitLine`：Bot項目`limitWait`の欠落・`null`・型違いは行なし、時刻なしは「利用上限で待っています」、時刻ありは日付と時刻つきの文。
+- `BellBotTests/Stage4PerfFixTests.swift`の`testPanelCacheKeyCarriesTheLanguageInForce`：残すパネルのキーは表示言語を含み、言語を変えると別、戻すと同じ。
+- `BellBotTests/ConversationDraftTests.swift`の`CloneChatTests.testCloneRowsAreNamedInTheAppsLanguage`：分身の行・メンバー間の受信行・返信の引用・転送元の名前はアプリの言語の分身の呼び名で組み、名簿に無いメンバーはサーバーの名前のまま。
 
 ## 単体試験の実行（1回の呼び出し）
 

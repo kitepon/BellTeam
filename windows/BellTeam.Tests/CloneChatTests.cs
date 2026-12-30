@@ -22,6 +22,34 @@ public sealed class CloneChatTests
         Assert.Null(CloneChat.Speaker(row with { FromSeat = null, Direction = "outgoing", Sender = null }, "ベル"));
     }
 
+    // clone-chat.md "Speaker name": the server's Japanese names are not drawn in another language.
+    [Fact]
+    public void ACloneIsNamedInTheLanguageOfTheApp()
+    {
+        var language = System.Globalization.CultureInfo.CurrentUICulture;
+        System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en");
+        try
+        {
+            static T Read<T>(string json) => System.Text.Json.JsonSerializer.Deserialize<T>(json, BellApi.Json)!;
+            Func<string, string?> members = id => id == "bot-bell" ? "Bell" : null;
+            var expected = CloneChat.Name("Bell", 2);
+            Assert.DoesNotContain("分身", expected);
+            var row = Read<TimelineMessage>("""{"id":"1","at":"2026-12-29T00:00:00Z","kind":"message","direction":"incoming","from_seat":{"kind":"clone","clone_id":"aaaaaaaaaaaa","number":2},"sender":{"id":"bot-bell","name":"ベル（分身2）"},"reply_to":{"id":"0","available":true,"sender":{"id":"bot-bell","name":"ベル（分身2）","clone":{"number":2}},"text":"x"},"origin":{"kind":"forward","from":{"id":"bot-bell","name":"ベル（分身2）","clone":{"number":2}}}}""");
+            Assert.Equal(expected, CloneChat.Speaker(row, "Bell"));
+            Assert.Equal(expected, CloneChat.Sender(row, members));
+            Assert.Equal(expected, CloneChat.Marked(row.ReplyTo!.SenderClone, members));
+            Assert.Equal(expected, CloneChat.Marked(row.Origin!.FromClone, members));
+            var peer = row with { Kind = "peer", Direction = "received", Peer = "bot-bell", Sender = null };
+            Assert.Equal(expected, CloneChat.Sender(peer, members));
+            Assert.Null(CloneChat.Sender(peer with { Direction = "sent" }, members));
+            Assert.Null(CloneChat.Sender(row, _ => null));
+            Assert.Equal(expected, CloneChat.Sender(row with { Bot = new Member { Id = "bot-bell", Name = "Bell" } }, _ => null));
+            var recent = Read<RecentMessage>("""{"id":"2","at":"2026-12-29T00:00:00Z","kind":"message","direction":"incoming","from_seat":{"kind":"clone","clone_id":"aaaaaaaaaaaa","number":2},"sender":{"id":"bot-bell","name":"ベル（分身2）"}}""");
+            Assert.StartsWith(expected, MessageNotification.FromRecent("s", new("room", true), "Room", null, recent, members)!.Title);
+        }
+        finally { System.Globalization.CultureInfo.CurrentUICulture = language; }
+    }
+
     [Fact]
     public async Task ATabFiltersTheLogAndSetsTheSendTargetUntilItsCloneFolds()
     {

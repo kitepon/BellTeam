@@ -97,6 +97,7 @@ public sealed class WorkGraphCanvas : Control
     /// <summary>One frame: step the simulation, place the chips, and draw. Time is passed in so a seam can run the graph without waiting.</summary>
     internal void Frame(double now)
     {
+        Model.ReduceMotion = SystemMotion.Reduced();
         if (Bounds.Width < 1 || Bounds.Height < 1) return;
         lastFrame = frameNow = now;
         Model.Step(now, new GraphSize(Bounds.Width, Bounds.Height), default);

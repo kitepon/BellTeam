@@ -298,6 +298,7 @@ struct BotRow: View {
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
             if let line = bot.seatLaunch?.line { SeatLaunchLine(text: line, size: Self.summaryFontSize) }
+            if let line = bot.limitWait?.line { SeatLaunchLine(text: line, size: Self.summaryFontSize, color: BellTheme.warning, identifier: "limit-wait-line") }
         }
     }
 }

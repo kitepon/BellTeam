@@ -164,6 +164,28 @@ final class CloneChatTests: XCTestCase {
         XCTAssertEqual(CloneChat.targets(["a", live, gone], clones: ["b": clones]), ["a", live])
     }
 
+    @MainActor func testCloneRowsAreNamedInTheAppsLanguage() throws {
+        addTeardownBlock { @MainActor in AppLanguage.select(nil) }
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let seat = #""from_seat":{"kind":"clone","clone_id":"0123456789ab","number":2}"#
+        let author = #"{"id":"b","name":"ユキ（分身2）","clone":{"number":2}}"#
+        let rows = try decoder.decode([TimelineMessage].self, from: Data("""
+        [{"id":"1","kind":"interim","direction":"incoming","at":"2026-12-29T00:00:00Z","sender":{"id":"b","name":"ユキ（分身2）"},\(seat)},
+         {"id":"2","kind":"peer","direction":"received","at":"2026-12-29T00:00:00Z","peer":"b","peerName":"ユキ（分身2）",\(seat)},
+         {"id":"3","kind":"message","direction":"incoming","at":"2026-12-29T00:00:00Z","reply_to":{"id":"1","available":true,"sender":\(author)},
+          "origin":{"kind":"forward","from":\(author),"content_start":0}},
+         {"id":"4","kind":"message","direction":"incoming","at":"2026-12-29T00:00:00Z","sender":{"id":"gone","name":"ナギ（分身2）"},\(seat)}]
+        """.utf8))
+        AppLanguage.select("en")
+        let named = rows.map { $0.namingClones { $0 == "b" ? "Yuki" : nil } }
+        XCTAssertEqual(named[0].sender?.title, "Yuki (Alter ego 2)")
+        XCTAssertEqual(named[1].peerName, "Yuki (Alter ego 2)")
+        XCTAssertEqual(named[2].replyTo?.senderName, "Yuki (Alter ego 2)")
+        XCTAssertEqual(named[2].origin?.fromName, "Yuki (Alter ego 2)")
+        XCTAssertEqual(named[3].sender?.title, "ナギ（分身2）", "an unknown member keeps the server's name")
+    }
+
     func testRowsFromTheWire() throws {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase

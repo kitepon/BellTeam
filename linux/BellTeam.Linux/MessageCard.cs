@@ -160,7 +160,7 @@ public sealed class MessageCard : ContentControl
         else if (machineLine is not null) machineLine.Update(message);
         else if (machineWords is not null) machineWords.Text = message.MachineEvent!.Text;
         else if (secret is not null || question is not null) UpdateRequest(message);
-        else if (peerLabel is not null) peerLabel.Text = Timeline.PeerRoute(message, message.Bot?.Name ?? workspace.Selected?.Bot?.Name ?? LinuxStrings.MemberEditors_Build_9, message.PeerName ?? LinuxStrings.MemberEditors_Build_9);
+        else if (peerLabel is not null) peerLabel.Text = Timeline.PeerRoute(message, message.Bot?.Name ?? workspace.Selected?.Bot?.Name ?? LinuxStrings.MemberEditors_Build_9, workspace.PeerName(message) ?? LinuxStrings.MemberEditors_Build_9);
         if (peerSummary is not null) ShowPeerSummary(message);
     }
     private void ShowPeerSummary(TimelineMessage message) { peerSummary!.Text = message.RequestSummary; peerSummary.IsVisible = !string.IsNullOrWhiteSpace(message.RequestSummary); }
@@ -168,7 +168,7 @@ public sealed class MessageCard : ContentControl
     // "<sender> → <recipient> ›": the message itself opens in the 「メンバー間の連絡」 sheet.
     private void BuildPeer(TimelineMessage message)
     {
-        var label = new TextBlock { FontSize = 14, Foreground = BellTheme.Muted, VerticalAlignment = VerticalAlignment.Center, Text = Timeline.PeerRoute(message, message.Bot?.Name ?? workspace.Selected?.Bot?.Name ?? LinuxStrings.MemberEditors_Build_9, message.PeerName ?? LinuxStrings.MemberEditors_Build_9) };
+        var label = new TextBlock { FontSize = 14, Foreground = BellTheme.Muted, VerticalAlignment = VerticalAlignment.Center, Text = Timeline.PeerRoute(message, message.Bot?.Name ?? workspace.Selected?.Bot?.Name ?? LinuxStrings.MemberEditors_Build_9, workspace.PeerName(message) ?? LinuxStrings.MemberEditors_Build_9) };
         var capsule = new Border
         {
             Background = new SolidColorBrush(Color.FromArgb(191, 255, 255, 255)), CornerRadius = new CornerRadius(99), Padding = new Thickness(15, 9, 15, 9),
@@ -303,9 +303,9 @@ public sealed class MessageCard : ContentControl
     private void UpdateRow(TimelineMessage message)
     {
         var outgoing = message.IsOutgoing; var urls = message.DisplayedImageUrls; var isRoom = workspace.IsRoom;
-        var senderName = message.Kind == "peer" ? message.PeerName : !isRoom ? workspace.SpeakerName(message) : message.HeaderMember is not { } who ? null
+        var senderName = message.Kind == "peer" ? workspace.PeerName(message) : !isRoom ? workspace.SpeakerName(message) : message.HeaderMember is not { } who ? null
             : outgoing ? ReplyTarget.RoomRowTo(message.ToSeat is { IsClone: true } to ? CloneChat.Name(workspace.MemberEntry(who.Id)?.Bot?.Name ?? who.Title, to.Number) : who.Title)
-            : message.FromSeat?.IsClone == true ? who.Title : workspace.MemberEntry(who.Id)?.Bot?.RoomHeader ?? who.Title; // a clone's row already names the clone
+            : message.FromSeat?.IsClone == true ? workspace.CloneSender(message) ?? who.Title : workspace.MemberEntry(who.Id)?.Bot?.RoomHeader ?? who.Title;
         var hasStack = urls.Length > 1;
         // A forwarded or shared row: the Owner's comment in the bubble's own text, the content as a quoted block (forward.md "History").
         var origin = message.Origin is { Kind.Length: > 0 } known ? known : null;
@@ -332,13 +332,13 @@ public sealed class MessageCard : ContentControl
         catch (NotSupportedException error) { body!.ShowText(error.Message); }
         body!.IsVisible = bodyText.Length != 0;
         contentBorder!.IsVisible = content.Length != 0;
-        originMark!.Text = origin is null ? "" : string.Join(" · ", new[] { Timeline.OriginMark(origin), origin.IsForward ? origin.FromName : null, origin.IsForward && origin.At is { } at ? Timeline.ShortTime(at, DateTimeOffset.Now) : null }.Where(part => !string.IsNullOrEmpty(part)));
+        originMark!.Text = origin is null ? "" : string.Join(" · ", new[] { Timeline.OriginMark(origin), origin.IsForward ? workspace.ForwardedFrom(origin) : null, origin.IsForward && origin.At is { } at ? Timeline.ShortTime(at, DateTimeOffset.Now) : null }.Where(part => !string.IsNullOrEmpty(part)));
         originMark.IsVisible = originMark.Text.Length != 0;
         quoteButton!.IsVisible = quote is not null;
         if (quote is not null)
         {
             // An unavailable original draws only the fixed line and is not tappable (reply.md "Original not available").
-            quoteName!.Text = quote.Available ? quote.SenderName ?? "" : ""; quoteName.IsVisible = quoteName.Text.Length != 0;
+            quoteName!.Text = quote.Available ? workspace.QuoteSender(quote) ?? "" : ""; quoteName.IsVisible = quoteName.Text.Length != 0;
             quoteText!.Text = Timeline.QuoteBody(quote);
             quoteNote!.Text = Timeline.QuoteNote(quote) ?? ""; quoteNote.IsVisible = quoteNote.Text.Length != 0;
             quoteButton.IsHitTestVisible = quoteButton.Focusable = quote.Available;

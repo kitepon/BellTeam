@@ -42,7 +42,7 @@ public static class WorkGraphSimulation
     public const double GravityMin = 0.001, GravityMax = 50;
     public const double Damping = 0.82;                 // v = (v + F * alpha) * 0.82
     public const double SpeedCap = 14;                  // points per frame-equivalent
-    public const double HeatFloor = 0.04, HeatDecay = 0.985;
+    public const double HeatMin = 0.001, HeatDecay = 0.985;
     public const double CollisionFactor = 2.2;          // collision distance S * 2.2
     public const double MinSide = 36;                   // S = max(36, ...)
     public const double SideAreaFactor = 0.3;           // S <= sqrt(W * H / n) * 0.3
@@ -66,6 +66,7 @@ public static class WorkGraphSimulation
     // Enter / leave (behavior-spec.md "Enter", "Leave").
     public const double EnterSeconds = 0.7, ReduceMotionSeconds = 0.2, LeaveSeconds = 0.6;
     public const double EdgeEndSeconds = 0.3;           // line and chip fade out
+    public const double EdgeGrowSeconds = 0.35;
     public const double ChipFadeInSeconds = 0.2;
 
     // Chips (behavior-spec.md "Edges and the flow effect").

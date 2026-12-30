@@ -738,7 +738,7 @@ private struct ApprovalDetailView: View {
                 HStack {
                     Button("答える") {
                         let note = comment.trimmingCharacters(in: .whitespacesAndNewlines)
-                        Task { await model.answer(d, optionId: id, text: note.isEmpty ? nil : note, files: files); resetAnswerInput() }
+                        Task { if await model.answer(d, optionId: id, text: note.isEmpty ? nil : note, files: files) { resetAnswerInput() } }
                     }
                         .buttonStyle(.borderedProminent).accessibilityIdentifier("approval-confirm")
                     Button("やめる") { resetAnswerInput() }.buttonStyle(.bordered)
@@ -753,7 +753,7 @@ private struct ApprovalDetailView: View {
                 }
                 attachments()
                 HStack {
-                    Button("指示を送る") { Task { await model.answer(d, optionId: nil, text: trimmed.isEmpty ? nil : trimmed, files: files); resetAnswerInput() } }
+                    Button("指示を送る") { Task { if await model.answer(d, optionId: nil, text: trimmed.isEmpty ? nil : trimmed, files: files) { resetAnswerInput() } } }
                         .buttonStyle(.borderedProminent).disabled(trimmed.isEmpty && files.isEmpty).accessibilityIdentifier("approval-text-confirm")
                     Button("やめる") { resetAnswerInput() }.buttonStyle(.bordered)
                 }

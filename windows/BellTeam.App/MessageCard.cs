@@ -162,7 +162,7 @@ public sealed class MessageCard : ContentControl
         Content = button; peerLabel = label;
     }
     private TextBlock? peerLabel, peerSummary;
-    private string PeerRoute(TimelineMessage message) => Timeline.PeerRoute(message, message.Bot?.Name ?? Workspace.SelectedBotName ?? Author, message.PeerName ?? AppStrings.MemberEditors_Build_11);
+    private string PeerRoute(TimelineMessage message) => Timeline.PeerRoute(message, message.Bot?.Name ?? Workspace.SelectedBotName ?? Author, Workspace.PeerName(message) ?? AppStrings.MemberEditors_Build_11);
     // N102 `requestSummary`: absent on older rows and servers, then nothing is shown.
     private void ShowSummary(TimelineMessage message) { peerSummary!.Text = message.RequestSummary ?? ""; peerSummary.Visibility = string.IsNullOrWhiteSpace(message.RequestSummary) ? Visibility.Collapsed : Visibility.Visible; }
 
@@ -298,8 +298,8 @@ public sealed class MessageCard : ContentControl
     private void UpdateRow(TimelineMessage message)
     {
         var outgoing = message.IsOutgoing; var urls = message.DisplayedImageUrls; var isRoom = Workspace.IsRoom;
-        var senderName = message.Kind == "peer" ? message.PeerName : isRoom && message.HeaderMember is { } who ? outgoing ? ReplyTarget.RoomRowTo(who.Title) : who.Title : Workspace.SpeakerName(message);
-        // An Owner row to a clone names the clone; a clone's own row keeps the server's sender name.
+        var senderName = message.Kind == "peer" ? Workspace.PeerName(message) : isRoom && message.HeaderMember is { } who ? outgoing ? ReplyTarget.RoomRowTo(who.Title) : Workspace.CloneSender(message) ?? who.Title : Workspace.SpeakerName(message);
+        // An Owner row to a clone names the clone.
         if (isRoom && outgoing && message.ToSeat is { IsClone: true } to && Workspace.Bots.FirstOrDefault(bot => bot.Id == message.HeaderMember?.Id) is { } target) senderName = ReplyTarget.RoomRowTo(CloneChat.Name(target.Name, to.Number));
         // A room bubble from a member also names their 担当; a peer row's member is its sender, not the room row's owner.
         if (isRoom && !outgoing && message.FromSeat?.IsClone != true && Workspace.Bots.FirstOrDefault(bot => bot.Id == (message.Kind == "peer" ? message.Sender?.Id : message.HeaderMember?.Id)) is { } member) senderName = member.RoomHeader;
@@ -327,13 +327,13 @@ public sealed class MessageCard : ContentControl
         if (leadBody is not null) leadBody.Visibility = lead.Length != 0 ? Visibility.Visible : Visibility.Collapsed;
         body!.Visibility = rest.Length != 0 ? Visibility.Visible : Visibility.Collapsed;
         contentBorder!.Visibility = content.Length != 0 ? Visibility.Visible : Visibility.Collapsed;
-        originMark!.Text = origin is null ? "" : string.Join(" · ", new[] { Timeline.OriginMark(origin), origin.IsForward ? origin.FromName : null, origin.IsForward && origin.At is { } at ? Timeline.ShortTime(at, DateTimeOffset.Now) : null }.Where(part => !string.IsNullOrEmpty(part)));
+        originMark!.Text = origin is null ? "" : string.Join(" · ", new[] { Timeline.OriginMark(origin), origin.IsForward ? Workspace.ForwardedFrom(origin) : null, origin.IsForward && origin.At is { } at ? Timeline.ShortTime(at, DateTimeOffset.Now) : null }.Where(part => !string.IsNullOrEmpty(part)));
         originMark.Visibility = originMark.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         quoteButton!.Visibility = quote is null ? Visibility.Collapsed : Visibility.Visible;
         if (quote is not null)
         {
             // An unavailable original draws only the fixed line and is not tappable (reply.md "Original not available").
-            quoteName!.Text = quote.Available ? quote.SenderName ?? "" : ""; quoteName.Visibility = quoteName.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+            quoteName!.Text = quote.Available ? Workspace.QuoteSender(quote) ?? "" : ""; quoteName.Visibility = quoteName.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
             quoteText!.Text = Timeline.QuoteBody(quote);
             quoteNote!.Text = Timeline.QuoteNote(quote) ?? ""; quoteNote.Visibility = quoteNote.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
             quoteButton.IsHitTestVisible = quoteButton.Focusable = quote.Available;
