@@ -1,12 +1,12 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-30T06:18:31Z",
-  "expiresAt": "2027-01-06T06:18:31Z",
+  "publishedAt": "2026-12-30T08:04:07Z",
+  "expiresAt": "2027-01-06T08:04:07Z",
   "releases": [
     {
       "componentId": "usage",
-      "sourceCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad",
-      "versionId": "883fc23f7417ef8045e22fb1ca1b6f8360ee1714d7432e478079f72ca2776b39",
+      "sourceCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f",
+      "versionId": "af03a45061a984f45d0755a648d7db40dd56bc557865ce9a7a6941493a6b12fb",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -14,16 +14,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035904Z/usage-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-amd64.tar.gz",
-          "bytes": 277213,
-          "sha256": "883fc23f7417ef8045e22fb1ca1b6f8360ee1714d7432e478079f72ca2776b39"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080303Z/usage-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-amd64.tar.gz",
+          "bytes": 281939,
+          "sha256": "af03a45061a984f45d0755a648d7db40dd56bc557865ce9a7a6941493a6b12fb"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035904Z/usage-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10714,
-          "sha256": "06c62b926a3d399a5c11bfac9541bc936bf5c3ae6ddee09d31af3dc1a6a63ebf"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080303Z/usage-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10902,
+          "sha256": "23a669eadf55c486f08d3bfb87b9a58e6f9b9553283f51766bdcbe7d2d9b8677"
         },
-        "signerCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad"
+        "signerCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -47,13 +47,14 @@
         }
       },
       "changes": [
-        "本体の更新に合わせて作り直しました。"
+        "チーム補助AIでGrokやCursorを選んでも要約が作られない不具合を直しました。契約のプランで使えないモデルは、お知らせします。",
+        "古いモデル名が残っていると代わりのAIに切り替わらない不具合を直しました。利用上限で待っているメッセージは、AIの設定を変えるとすぐ配り直します。"
       ]
     },
     {
       "componentId": "usage",
-      "sourceCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad",
-      "versionId": "0f9b0ce9a11e9017d477ff9097f1173c2664e9399a66aa207b1fa302c40528eb",
+      "sourceCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f",
+      "versionId": "5f00fbaef545991daf93dc28d28409a2f1752ad01e6fc592f5eea734f8f74503",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -61,16 +62,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035904Z/usage-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-arm64.tar.gz",
-          "bytes": 277213,
-          "sha256": "0f9b0ce9a11e9017d477ff9097f1173c2664e9399a66aa207b1fa302c40528eb"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080303Z/usage-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-arm64.tar.gz",
+          "bytes": 281939,
+          "sha256": "5f00fbaef545991daf93dc28d28409a2f1752ad01e6fc592f5eea734f8f74503"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035904Z/usage-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10808,
-          "sha256": "92006a22b641bc34786cac3af05d10bf52266605187ea573be05347355935a59"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080303Z/usage-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11000,
+          "sha256": "4d18121a979715ce98b4671a84b1f8f8339118c15d41ce1f1c9fc68d0a131247"
         },
-        "signerCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad"
+        "signerCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -94,7 +95,8 @@
         }
       },
       "changes": [
-        "本体の更新に合わせて作り直しました。"
+        "チーム補助AIでGrokやCursorを選んでも要約が作られない不具合を直しました。契約のプランで使えないモデルは、お知らせします。",
+        "古いモデル名が残っていると代わりのAIに切り替わらない不具合を直しました。利用上限で待っているメッセージは、AIの設定を変えるとすぐ配り直します。"
       ]
     },
     {
@@ -423,8 +425,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad",
-      "versionId": "d823cab12d9e907cf4cfacac8878e0f77e802ed5df987ebb09f3ff50f93de1c5",
+      "sourceCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f",
+      "versionId": "0f7af33a05c8a00c0bd732dd5e160985f746fdf94dead9da001f2e919783104f",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +434,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T040052Z/web-gateway-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-amd64.tar.gz",
-          "bytes": 5692177,
-          "sha256": "d823cab12d9e907cf4cfacac8878e0f77e802ed5df987ebb09f3ff50f93de1c5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080344Z/web-gateway-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-amd64.tar.gz",
+          "bytes": 5706987,
+          "sha256": "0f7af33a05c8a00c0bd732dd5e160985f746fdf94dead9da001f2e919783104f"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T040052Z/web-gateway-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10908,
-          "sha256": "4d498b20d6bb74131d8baed627a94eb22175472de5e10b77f72d10a161c7dd61"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080344Z/web-gateway-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11061,
+          "sha256": "ded0f7e6160900068c7b5e235017be805fe5508c66e6d68642e005c1d117a23f"
         },
-        "signerCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad"
+        "signerCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +452,14 @@
         "containerUpdate": null
       },
       "changes": [
-        "本体の更新に合わせて作り直しました。"
+        "チーム補助AIでGrokやCursorを選んでも要約が作られない不具合を直しました。契約のプランで使えないモデルは、お知らせします。",
+        "Windowsの端末にいるメンバーのフォルダとファイルを開けるようにしました。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad",
-      "versionId": "89fdbfd3bda5c1d54e8e245cf932db3605db35e22a5875bccf2606436826ac9e",
+      "sourceCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f",
+      "versionId": "16afc804ef6cf68ca1444ef182e0ba91d858bfb4a9afaf5085b6bcc89e81212c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +467,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T040052Z/web-gateway-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-arm64.tar.gz",
-          "bytes": 5692178,
-          "sha256": "89fdbfd3bda5c1d54e8e245cf932db3605db35e22a5875bccf2606436826ac9e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080344Z/web-gateway-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-arm64.tar.gz",
+          "bytes": 5706988,
+          "sha256": "16afc804ef6cf68ca1444ef182e0ba91d858bfb4a9afaf5085b6bcc89e81212c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T040052Z/web-gateway-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10767,
-          "sha256": "8a6a26da81a9b2cb3ad66aa46919b1488be2fb992387f8535ed5850d58ade3ad"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080344Z/web-gateway-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11143,
+          "sha256": "a548afbd378df05d8c11c2830d7ae345c1bfbae579fb26348fe8785a9421bc91"
         },
-        "signerCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad"
+        "signerCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,13 +485,14 @@
         "containerUpdate": null
       },
       "changes": [
-        "本体の更新に合わせて作り直しました。"
+        "チーム補助AIでGrokやCursorを選んでも要約が作られない不具合を直しました。契約のプランで使えないモデルは、お知らせします。",
+        "Windowsの端末にいるメンバーのフォルダとファイルを開けるようにしました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad",
-      "versionId": "a9e7d5b8af4cf02191a0ba4e6d66f15b9d90fd31836b3d10364578623f06fda9",
+      "sourceCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f",
+      "versionId": "b0c803079a90258b5e2956ca0db273bb247528a799b67cae990fdb914fa883fd",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +500,52 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035810Z/execution-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-amd64.tar.gz",
-          "bytes": 4153598,
-          "sha256": "a9e7d5b8af4cf02191a0ba4e6d66f15b9d90fd31836b3d10364578623f06fda9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080250Z/execution-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-amd64.tar.gz",
+          "bytes": 4160628,
+          "sha256": "b0c803079a90258b5e2956ca0db273bb247528a799b67cae990fdb914fa883fd"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035810Z/execution-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-amd64.tar.gz.sigstore.json",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080250Z/execution-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10802,
+          "sha256": "b77309d47dbd8d21ae39bee77e4118c1211c7d62c3a42bc49c3d7129b76448a1"
+        },
+        "signerCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f"
+      },
+      "compatibility": {
+        "nodeMajor": 26,
+        "parentProtocol": 1,
+        "stateSchema": null,
+        "containerUpdate": null,
+        "stateCompatibility": "bellteam.execution-state.v1"
+      },
+      "changes": [
+        "新しく入れたサーバーで、メンバーが作業中だと分からず分身が起動しない不具合を直しました。",
+        "チーム補助AIの要約が、Claudeでサインインできないことがある不具合を直しました。",
+        "古いモデル名が残っていると代わりのAIに切り替わらない不具合を直しました。利用上限で待っているメッセージは、AIの設定を変えるとすぐ配り直します。",
+        "Codex、Grok、Cursor、Antigravityでも、利用上限で途切れた作業を上限が明けたあとに再開します。"
+      ]
+    },
+    {
+      "componentId": "execution",
+      "sourceCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f",
+      "versionId": "3ec3724bf6923a5189acfd4898e73b999328c6a1d76663d54dd968063c8d3288",
+      "platform": {
+        "os": "linux",
+        "arch": "arm64"
+      },
+      "artifact": {
+        "kind": "archive",
+        "archive": {
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080250Z/execution-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-arm64.tar.gz",
+          "bytes": 4160628,
+          "sha256": "3ec3724bf6923a5189acfd4898e73b999328c6a1d76663d54dd968063c8d3288"
+        },
+        "bundle": {
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080250Z/execution-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-arm64.tar.gz.sigstore.json",
           "bytes": 10939,
-          "sha256": "6e58d90b6492bd6cfc6b0c2455ff24d018f15845ab210d76741a09ac220ecd43"
+          "sha256": "75b8a84ece06b784afb008b636efc3c509b551ee29e8f96c15c05178c115e218"
         },
-        "signerCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad"
+        "signerCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,46 +555,16 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "本体の更新に合わせて作り直しました。"
-      ]
-    },
-    {
-      "componentId": "execution",
-      "sourceCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad",
-      "versionId": "6a712f2b07666ff581bac7308e0bd3fd31abf648d04303358823e18159e98e27",
-      "platform": {
-        "os": "linux",
-        "arch": "arm64"
-      },
-      "artifact": {
-        "kind": "archive",
-        "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035810Z/execution-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-arm64.tar.gz",
-          "bytes": 4153595,
-          "sha256": "6a712f2b07666ff581bac7308e0bd3fd31abf648d04303358823e18159e98e27"
-        },
-        "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035810Z/execution-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10849,
-          "sha256": "489c88440b739a6db1be13264e91c8cdfc09355973da88a858ca42c47a396407"
-        },
-        "signerCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad"
-      },
-      "compatibility": {
-        "nodeMajor": 26,
-        "parentProtocol": 1,
-        "stateSchema": null,
-        "containerUpdate": null,
-        "stateCompatibility": "bellteam.execution-state.v1"
-      },
-      "changes": [
-        "本体の更新に合わせて作り直しました。"
+        "新しく入れたサーバーで、メンバーが作業中だと分からず分身が起動しない不具合を直しました。",
+        "チーム補助AIの要約が、Claudeでサインインできないことがある不具合を直しました。",
+        "古いモデル名が残っていると代わりのAIに切り替わらない不具合を直しました。利用上限で待っているメッセージは、AIの設定を変えるとすぐ配り直します。",
+        "Codex、Grok、Cursor、Antigravityでも、利用上限で途切れた作業を上限が明けたあとに再開します。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "0a238a8d49d8c172caf1e69c4a84feb1bac897d4",
-      "versionId": "18bd19a265323bef2dc15935879408922338cf9bc0785a997013d1fc904ba619",
+      "sourceCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f",
+      "versionId": "1a33679925cd8d393f8c7c5cd9252edcbf45ca06c8b0314ad2bf0762cf2150f6",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +572,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T043004Z/members-0a238a8d49d8c172caf1e69c4a84feb1bac897d4-linux-amd64.tar.gz",
-          "bytes": 5699039,
-          "sha256": "18bd19a265323bef2dc15935879408922338cf9bc0785a997013d1fc904ba619"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080320Z/members-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-amd64.tar.gz",
+          "bytes": 5714519,
+          "sha256": "1a33679925cd8d393f8c7c5cd9252edcbf45ca06c8b0314ad2bf0762cf2150f6"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T043004Z/members-0a238a8d49d8c172caf1e69c4a84feb1bac897d4-linux-amd64.tar.gz.sigstore.json",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080320Z/members-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-amd64.tar.gz.sigstore.json",
           "bytes": 10993,
-          "sha256": "24c468ebb054b8d57640713990ad577fb2cf13f2523319aa26013f3e82abe0f5"
+          "sha256": "0224a97ce74687cdf80e2622d1274b82129bf50b347a79e334f17729c5204b62"
         },
-        "signerCommit": "0a238a8d49d8c172caf1e69c4a84feb1bac897d4"
+        "signerCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -589,13 +599,13 @@
         }
       },
       "changes": [
-        "部品の入れ替え中に届いた保存が失敗して、起動できたBotへのメッセージが「失敗」になることがある不具合を直しました。"
+        "古いモデル名が残っていると代わりのAIに切り替わらない不具合を直しました。利用上限で待っているメッセージは、AIの設定を変えるとすぐ配り直します。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "0a238a8d49d8c172caf1e69c4a84feb1bac897d4",
-      "versionId": "03e1dfd234edcb87bcbb08837e5b18afc6c664fe3b0c642c504388d67a1cdc7c",
+      "sourceCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f",
+      "versionId": "87ed499367d33aa102a6ecfd2af4812577d9862daa800076625a755842184cdd",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -603,16 +613,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T043004Z/members-0a238a8d49d8c172caf1e69c4a84feb1bac897d4-linux-arm64.tar.gz",
-          "bytes": 5699039,
-          "sha256": "03e1dfd234edcb87bcbb08837e5b18afc6c664fe3b0c642c504388d67a1cdc7c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080320Z/members-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-arm64.tar.gz",
+          "bytes": 5714519,
+          "sha256": "87ed499367d33aa102a6ecfd2af4812577d9862daa800076625a755842184cdd"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T043004Z/members-0a238a8d49d8c172caf1e69c4a84feb1bac897d4-linux-arm64.tar.gz.sigstore.json",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080320Z/members-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-arm64.tar.gz.sigstore.json",
           "bytes": 10993,
-          "sha256": "089d428848cbf2190527bdc78c1440f56de6c7d0e9bea9b54a0f7ad540c8010c"
+          "sha256": "785a5da21b3403f5b1e45bec209cb9fb6176b2dbba4e2bf60dcfc737f9f21e5d"
         },
-        "signerCommit": "0a238a8d49d8c172caf1e69c4a84feb1bac897d4"
+        "signerCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +640,7 @@
         }
       },
       "changes": [
-        "部品の入れ替え中に届いた保存が失敗して、起動できたBotへのメッセージが「失敗」になることがある不具合を直しました。"
+        "古いモデル名が残っていると代わりのAIに切り替わらない不具合を直しました。利用上限で待っているメッセージは、AIの設定を変えるとすぐ配り直します。"
       ]
     },
     {
@@ -705,15 +715,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "54c43bd14978c81d7067dbfabe53a7c0a6edc588",
-      "versionId": "sha256:184e19f7d0ce0d35f472180c493a3e0a02fe84e0a76d7126965efbf036a45995",
+      "sourceCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f",
+      "versionId": "sha256:d9fb8a42d8ec019075310e39f8ea5e115803bae7bff86152dcd903627371d38e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:184e19f7d0ce0d35f472180c493a3e0a02fe84e0a76d7126965efbf036a45995"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:d9fb8a42d8ec019075310e39f8ea5e115803bae7bff86152dcd903627371d38e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +732,27 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Yuiで、Smart Lifeの機器をクラウド経由で2台以上読み取る家に、機器ごとの余分なTuyaの呼び出しが出ていた不具合を直しました。"
+        "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
+        "新しく入れたサーバーで、メンバーが作業中だと分からず分身が起動しない不具合を直しました。",
+        "Codex、Grok、Cursor、Antigravityでも、利用上限で途切れた作業を上限が明けたあとに再開します。",
+        "古いモデル名が残っていると代わりのAIに切り替わらない不具合を直しました。利用上限で待っているメッセージは、AIの設定を変えるとすぐ配り直します。",
+        "チーム補助AIでGrokやCursorを選んでも要約が作られない不具合を直しました。契約のプランで使えないモデルは、お知らせします。",
+        "チーム補助AIの要約が、Claudeでサインインできないことがある不具合を直しました。",
+        "サーバーを復元した時や、ディスクの番号が変わった時に、更新や導入が止まる不具合を直しました。",
+        "Windowsの端末にいるメンバーのフォルダとファイルを開けるようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "54c43bd14978c81d7067dbfabe53a7c0a6edc588",
-      "versionId": "sha256:184e19f7d0ce0d35f472180c493a3e0a02fe84e0a76d7126965efbf036a45995",
+      "sourceCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f",
+      "versionId": "sha256:d9fb8a42d8ec019075310e39f8ea5e115803bae7bff86152dcd903627371d38e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:184e19f7d0ce0d35f472180c493a3e0a02fe84e0a76d7126965efbf036a45995"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:d9fb8a42d8ec019075310e39f8ea5e115803bae7bff86152dcd903627371d38e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +761,14 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Yuiで、Smart Lifeの機器をクラウド経由で2台以上読み取る家に、機器ごとの余分なTuyaの呼び出しが出ていた不具合を直しました。"
+        "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
+        "新しく入れたサーバーで、メンバーが作業中だと分からず分身が起動しない不具合を直しました。",
+        "Codex、Grok、Cursor、Antigravityでも、利用上限で途切れた作業を上限が明けたあとに再開します。",
+        "古いモデル名が残っていると代わりのAIに切り替わらない不具合を直しました。利用上限で待っているメッセージは、AIの設定を変えるとすぐ配り直します。",
+        "チーム補助AIでGrokやCursorを選んでも要約が作られない不具合を直しました。契約のプランで使えないモデルは、お知らせします。",
+        "チーム補助AIの要約が、Claudeでサインインできないことがある不具合を直しました。",
+        "サーバーを復元した時や、ディスクの番号が変わった時に、更新や導入が止まる不具合を直しました。",
+        "Windowsの端末にいるメンバーのフォルダとファイルを開けるようにしました。"
       ]
     },
     {
