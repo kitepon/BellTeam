@@ -896,6 +896,31 @@ flowchart LR
 | Errors (fixed codes, no secret text) | `COMMAND_INVALID`, `TERMINAL_NOT_REGISTERED`, `TERMINAL_OS_UNSUPPORTED` (windows: its shell quoting is different, not built), `TERMINAL_UNAVAILABLE` (agent empty, trust missing, native key file, ssh exit 255), `TERMINAL_TIMEOUT`, `OUTPUT_TOO_LARGE`. A nonzero exit of the command itself is a result, not an error |
 | ssh | `ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=<copied trust> -o IdentityAgent=<agent socket> -o IdentitiesOnly=no -o ForwardAgent=no -o ClearAllForwardings=yes -p <port> <user>@<host> -- "cd '<cwd>' && exec '<command>' '<arg>'..."`; every word single-quoted. Shortcut: macOS/Linux POSIX shells only; windows when a Windows terminal needs it |
 
+## Workspace file operations on the Bot's terminal: `connection.runNodeOnTerminal` (w1, 2026-12-30)
+
+The workspace panel reaches a member on another terminal through this port on macOS, Windows and Linux. `runOnTerminalStdin` stays as it is for `use_secret` (secret on stdin, Windows refused): its command line cannot carry a script on Windows and its answer stops at 1 MiB. Consumer: workspace (`uses` terminals :: connection).
+
+```mermaid
+flowchart LR
+  WS[workspace fs-backend: its own Node program, request embedded as a literal] -->|runNodeOnTerminal botId terminalId cwd program timeoutMs maxBuffer| Port[terminals.connection.runNodeOnTerminal]
+  Port -->|botId: terminalId, projectRoot| Members[members registry, read only lookup memberTerminal]
+  Port --> Remote[remoteForNow direct: pinned known_hosts + module agent socket]
+  Port -->|ssh -T pinned options, line: node -; stdin: chdir cwd + program| Term[the Bot's registered terminal]
+  Term -->|exitCode stdout stderr| Port
+```
+
+| Piece | Contract |
+| --- | --- |
+| Call | `runNodeOnTerminal({botId, terminalId, cwd, program, timeoutMs, maxBuffer}) -> {exitCode, stdout, stderr}`. `program` is CommonJS source for the terminal's Node; the port runs `node -` with `process.chdir(<cwd>)` and then the program on stdin. The caller embeds its request in the program (`JSON.stringify`); nothing of it is on the command line, so no shell reads it |
+| Limits | `maxBuffer` default 1 MiB, maximum 16 MiB; `timeoutMs` default and maximum 10 min. Above a limit is a fixed code, never a cut answer |
+| Terminal guard | Same as `runOnTerminalStdin`: the terminal must be the one members holds for `botId`, `terminalId` equal to it and `cwd` equal to its `projectRoot`, else `TERMINAL_NOT_REGISTERED` before any key or connection. Named protection: wrong target. Exit: the caller passes the member's current record. Paths the program opens are the caller's to check; the port adds no file rule |
+| Errors (fixed codes) | `COMMAND_INVALID` (input shape or over a maximum), `TERMINAL_NOT_REGISTERED`, `TERMINAL_UNAVAILABLE`, `TERMINAL_TIMEOUT`, `OUTPUT_TOO_LARGE`. A nonzero exit is a result: a missing folder (chdir) or a program error is exit 1; POSIX 127 means no `node` |
+| State | None. No registry field, receipt or file of terminals; launch, check, C8 and the other ports are unchanged |
+
+State: request -> guard refuses (end) \| remote not ready (`TERMINAL_UNAVAILABLE`, end; the next request asks again) \| ssh run -> answer, timeout, overflow or unreachable (end). Nothing persists across requests or restarts.
+
+Measured 2026-12-30 on fox (Windows, PowerShell 7, Node 24.23.0) with that ssh line: a 7 MB program on stdin ran and its 3,000,000 Japanese and emoji characters hashed the same as locally; a 2.1 MB UTF-8 answer came back intact, including quotes and `% ^ & | < > !`.
+
 ## Impact: workspace provisioning, pin and root event (#3857 / r03b-r03c)
 
 ```mermaid
