@@ -65,6 +65,7 @@ flowchart LR
 | waiting | refused while switching, or a delivery to the member is accepted | none |
 | waiting | `resetAt` has passed, or the member's harness/model/effort changed (checked when read) | none |
 | waiting-held | account limits changed | none; the released IDs ask again and may re-enter |
+| waiting-held | the member's harness/model/effort is saved (release that member) or the fallback list is saved (release all) | none; the released IDs call `releaseRateLimitWait` and ask again in saved order; still limited = waiting-held with the new `resetAt` |
 | waiting-held | no refusal for 7 h (held IDs re-ask every 6 h at most, so none is held any more: failed or removed) | none |
 | waiting-cut | the member's home provider is no longer limited (checked when read) | none |
 | any | engine restart | none; each held ID asks once, so a member with waiting messages re-enters |
@@ -79,7 +80,7 @@ flowchart LR
 | clone delivery held by a limit | answer only (`judgeLimitWait` with `cloneId`; the main seat may be free) |
 | other waits (CLI not installed, update hold, browser, AI stopped) | unchanged, outside this plan |
 
-- App text (four apps): 「利用上限で待っています。{time}に再開します」, without a time 「利用上限で待っています」. `{time}` includes the date (a wait can last days). A new key, not `seatLaunch`: apps prefix that line with 「端末で起動できません：」, and a server sentence cannot carry the reader's time zone.
+- App text (four apps): 「利用上限で待っています。{time}から使えます」 (true for both kinds: nothing resumes a cut turn), without a time 「利用上限で待っています」. `{time}` includes the date (a wait can last days). A new key, not `seatLaunch`: apps prefix that line with 「端末で起動できません：」, and a server sentence cannot carry the reader's time zone.
 - An older app ignores the key; the sender's answer works without any app change.
 - The Owner's room post drops the answer's new key (`room-messenger.mjs`); the member row covers it. `conversation/results.mjs` has a closed key list: extend it if the answer crosses that boundary.
 - A member with a limit and nobody writing to it shows nothing: nothing is waiting.
@@ -94,5 +95,6 @@ flowchart LR
 | conversation (N102) | save, then `judgeLimitWait` with a short bound; `waiting` on the queued answer |
 | integration (Molly) | pass `waiting` through the seat send answer if it drops unknown keys |
 | Web / Apple / Windows / Android | show `limitWait` |
+| integration (Molly), to be confirmed | call `releaseRateLimitWait` on those two saves. Tests: several held messages, change the model, all arrive in saved order; change to a model that is also limited, all stay queued with the new `resetAt`. |
 
 Check: one profile with `gemini-4-neon-high` falls back; one member without a usable fallback shows `limitWait`; the first message to a limited member carries `resetAt`; an unrelated list does not change `resetAt`; a file with both spellings still loads; a seat hibernated under the old name keeps its conversation.
