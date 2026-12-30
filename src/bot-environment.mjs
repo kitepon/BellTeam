@@ -48,6 +48,8 @@ export async function ensureSharedGitConfig(installRoot, { report = message => p
 // Claude Code の Auto-Memory (~/.claude/projects/<slug>/memory/) は既定ONで、席リセット後も旧規範時代のメモを再注入して4層規範を上書きする。
 // グローバル設定やリモート端末の個人設定は書き換えず、Bot 起動プロセス単位の環境変数だけで抑止し、BellTeam 本体の memory/RAG と docs/ へ一本化する。
 export const SEAT_HARNESS_MEMORY_ENV = Object.freeze({ CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' })
+// Claude Code keeps git snapshots of Bash edits under /tmp until it exits; seats stay open, so they would fill the /tmp all seats share.
+const SEAT_TMP_ENV = Object.freeze({ CLAUDE_CODE_BASH_EDIT_DIFF: '0' })
 
 export function baseBotEnvironment(project, inherited = process.env) {
   return {
@@ -67,6 +69,7 @@ export function baseBotEnvironment(project, inherited = process.env) {
     // 席では更新させず、全席がコンテナの物を使う。版は、ほかのCLIと同じく反映の時に変わる（オーナーの指摘 2026-10-06）。
     DISABLE_AUTOUPDATER: '1',
     ...SEAT_HARNESS_MEMORY_ENV,
+    ...SEAT_TMP_ENV,
   }
 }
 
@@ -232,7 +235,7 @@ export async function loadBotEnvironment(project, inherited = process.env, { run
     } finally { await log.close() }
     if (code !== 0) throw new Error(`Command failed: bellteam-environment (${code})\n${(await readFile(errors, 'utf8')).slice(-4096)}`)
     // CLAUDE_CODE_DISABLE_AUTO_MEMORY=0 は逆に強制有効化として働くため、env.sh の後でも常に無効化値を維持する。
-    return Object.assign(checkResumeEnvironment(runtimeEnvironment(JSON.parse(await readFile(result, 'utf8')), env.BELLTEAM_HOME), inherited), SEAT_HARNESS_MEMORY_ENV)
+    return Object.assign(checkResumeEnvironment(runtimeEnvironment(JSON.parse(await readFile(result, 'utf8')), env.BELLTEAM_HOME), inherited), SEAT_HARNESS_MEMORY_ENV, SEAT_TMP_ENV)
   } finally { await rm(dir, { recursive: true, force: true }) }
 }
 

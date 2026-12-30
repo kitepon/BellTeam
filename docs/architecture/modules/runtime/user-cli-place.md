@@ -8,6 +8,7 @@
 
 - 置き場は既にある：`/home/bell/.local`（compose の named volume `cursor-cli`）。更新（本体・部品）で置き換わらず、コンテナのPATHの先頭（`/home/bell/.local/bin:/usr/local/bin:/usr/bin:/bin`）にある。rootfsは読み取り専用。imageの`~/.local`の中身は、volumeを**初めて作る時だけ**写る種。
 - 席のPATHは `<project>/.local/bin : <project>/node_modules/.bin : コンテナのPATH`（`baseBotEnvironment`）。席のnpm導入先は席ごとの `<project>/.local`、`DISABLE_AUTOUPDATER=1`。
+- 本体の席は `CLAUDE_CODE_BASH_EDIT_DIFF=0`（`env.sh` の後も維持）。Claude CodeがBashの編集差分用に `/tmp` へ残すgit写しは終了まで消えず、全席共有の `/tmp` を埋めるため。端末のリモート席へは付けない。
 - 席の短命処理は `createSeatProcessRunner(project, {environment:'base'})` → `sudo -n bellteam-seat-exec -- node run-seat-command.mjs <project> --base-environment -- <command>`。特権入口 `scripts/seat-exec.c` はuid/gid 1000へ落とし、HOME=/home/bell・固定PATH・`DISABLE_AUTOUPDATER=1`を置いて `exec` するだけで、`project`を検証しない。
 
 ## 契約
