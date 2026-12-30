@@ -170,10 +170,17 @@ function jwt(fields, headers) {
 
 // OAuth2 password grant kept in the module: the item names the token path and the form fields (username, password). The token stays in memory only and is renewed on 401.
 const tokens = new Map()
+// Calls that find no usable session at the same moment share one login (the OAuth refresh below does the same with "refreshing").
+const loggingIn = new Map()
+export const oneLogin = (key, login) => loggingIn.get(key) ?? loggingIn.set(key, login().finally(() => loggingIn.delete(key))).get(key)
 async function bearerFor(fields, fetchImpl, fresh) {
   const key = createHash('sha256').update(JSON.stringify([fields.http_base, fields.http_token_path, fields.http_token_fields])).digest('hex')
   const kept = tokens.get(key)
   if (!fresh && kept && kept.until > Date.now()) return { token: kept.token, secrets: kept.secrets, drop: () => tokens.delete(key) }
+  return oneLogin(key, () => passwordLogin(fields, fetchImpl, key))
+}
+
+async function passwordLogin(fields, fetchImpl, key) {
   const pairs = new URLSearchParams(fields.http_token_fields ?? '')
   const tokenPath = fields.http_token_path ?? ''
   if (!/^\/[^\s#?\\]*$/u.test(tokenPath) || ![...pairs.keys()].length) throw refuse('The key item has no credential.')
@@ -294,6 +301,10 @@ async function qtsSession(fields, item, fetchImpl, fresh) {
   if (!fields.http_qts_user || !fields.http_secret) throw refuse('The key item has no credential.')
   const key = qtsKey(item, fields), kept = qtsSessions.get(key), secrets = [fields.http_secret, Buffer.from(fields.http_secret).toString('base64')]
   if (!fresh && kept && kept.until > Date.now()) return { sid: kept.sid, secrets: [...secrets, kept.sid], drop: () => qtsSessions.delete(key) }
+  return oneLogin(key, () => qtsLogin(fields, fetchImpl, key, secrets))
+}
+
+async function qtsLogin(fields, fetchImpl, key, secrets) {
   const base = new URL(fields.http_base)
   const form = new URLSearchParams({ user: fields.http_qts_user, pwd: Buffer.from(fields.http_secret).toString('base64'), remme: '0' })
   let text

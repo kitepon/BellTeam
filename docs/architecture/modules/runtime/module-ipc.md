@@ -22,7 +22,16 @@ byte予算（Lattice kitepon-bellteam bug-ipc-credit-shared）: rootは `queued 
 | issued | — | ended扱いで呼び手へ失敗（slotはresultまで保持） | ended（`unknown`） | accepted後にended |
 | accepted | — | 同上 | ended（`unknown`） | ended（slotを返し次を調べる） |
 
-限界: 受け側は未送信の自分の結果で予算が埋まっていると受信rootを断り、実行後の結果frameも上限で断り得る。呼び手側の文言（auth-mediationの「動いていない」）は各facadeが持つ。
+rootの最後のframe（成功の結果もerror replyも）は、予算に入らなければ捨てず・失敗にせず、返す側のFIFOで空きを待つ（Eternity 2026-12-30: 上限の結果3件が同時に返ると3件目が、実行済みなのに`IPC_CAPACITY`/`unknown`になった。error replyが落ちると呼び手のroot slotが返らない）。「入る」は `queued + frame + envelope(64KiB) <= 業務buffer`で、待てない小さいframeの余地を残す。列が空でなければ、新しいrootの結果は入る大きさでも末尾に並ぶ。byteが返った次のturnに先頭から送り、列が空になるまで新しいrootを発行しない。frameの大きさは一件につき一度だけ計る。effect/callback/projectionの結果、accepted、小さいframeは従来どおりすぐ予算を調べる。待ちに期限は置かない（呼び手のcaller deadlineは呼び手側で切れ、slotはresultが届くまで残る）。
+
+| 状態 \ 事象 | 列が空で入る | 列がある、または入らない | 他のframeのbyteが返る | 断線・fail() | process再起動 |
+| --- | --- | --- | --- | --- | --- |
+| rootの最後のframeあり | sending | waiting-reply（末尾） | — | ended（列に入れない） | — |
+| waiting-reply | — | 据え置き | 先頭が入れば sending | 待ちをrejectしてended（operationのfinishまで走る。呼び手は`IPC_DISCONNECTED`/`unknown`） | 失う（断線と同じ） |
+| sending | — | — | — | 送信callbackで解放 | 同上 |
+
+抜ける道: 予算を持つのは未送信frame（送信callbackで返る）とdispatch待ちの受信frame（`operation()`の直後に返る）だけで、どちらも待っている結果に依存しない。相手が読まなくなった場合は断線で抜ける。
+限界: 待つ結果は返す側のメモリに残る。上限はendpointあたり 64 × payloadLimit（16MiBの部品で1GiB、auth-mediationは約12.4GB = 64 × 193,054,496）と送信中のframe。auth-mediationの呼び出し元ごとの受付予算は要求のbyteを数えるので、これを抑えない。上限は置かない（相手が生きていればpipeが列を流す。http応答の上限はRaiの別の設計）。受け側の予算が結果で埋まっている間は、大きい受信rootを`not_accepted`で断り得る（何も実行していない）。呼び手側の文言（auth-mediationの「動いていない」）は各facadeが持つ。
 
 Owner PR319により親子root/effect/callback（会話event含む）はMODULE_CONCURRENCY=64を共有する。親admissionのleaseは件数を数えない（a505b）。projection1/control・diagnostic16とstream通常4/全8は別の予約予算。業務buffer64MiBは未送信・dispatch待ちframeの予算であり、稼働中64処理の総RSS上限ではない。
 

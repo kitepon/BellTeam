@@ -259,3 +259,60 @@ test('a small root behind an expired large head is issued, and disconnect reject
   parent.disconnect()
   await rejected
 })
+
+// Results stay in flight until flush(), so the sender's byte budget stays taken.
+function held() {
+  const [a, b] = pair(), frames = [], pass = b.send
+  b.send = (frame, callback) => { frames.push(frame); if (frame.type === 'result') parked.push(() => pass(frame, callback)); else pass(frame, callback) }
+  const parked = []
+  return { a, b, frames, flush: () => { for (const deliver of parked.splice(0)) deliver() } }
+}
+const BIG = 'x'.repeat(15 * 1024 * 1024)
+const turn = () => new Promise(resolve => setImmediate(resolve))
+async function answering(t, answer) {
+  const wire = held(), finished = []
+  const caller = createModuleEndpoint(wire.a, { validateResult: () => true, onRequest: () => () => ({}) })
+  const answerer = createModuleEndpoint(wire.b, { validateResult: () => true, onRequest: message => {
+    const operation = () => answer(message.method)
+    operation.finish = () => finished.push(message.method)
+    return operation
+  } })
+  t.after(() => { caller.reaped(); answerer.reaped() })
+  return { ...wire, caller, answerer, finished, results: () => wire.frames.filter(f => f.type === 'result' && f.kind === 'root').map(f => f.id) }
+}
+
+test('root results that do not fit wait in order; small and error replies do not pass them', async t => {
+  let measured = 0
+  const run = await answering(t, method => {
+    if (method === 'small') return { ok: true }
+    if (method === 'broken') throw Object.assign(new Error('x'), { code: 'BROKEN', status: 500 })
+    return method === 'counted' ? { toJSON: () => { measured++; return { body: BIG } } } : { body: BIG }
+  })
+  const call = method => run.caller.call('root', method, {}, {})
+  const calls = []
+  for (const method of ['a', 'b', 'c', 'd', 'counted', 'small', 'broken']) { calls.push(call(method)); calls.at(-1).catch(() => {}); await turn() }
+  const outcome = Promise.allSettled(calls)
+  assert.deepEqual(run.results(), [1, 2, 3, 4])
+  // The frames that cannot wait still pass, and no new root is issued from this side.
+  await run.answerer.call('effect', 'secret', {}, {})
+  const nested = run.answerer.call('root', 'back', {}, {}); nested.catch(() => {})
+  assert.equal(run.frames.some(f => f.type === 'call' && f.kind === 'root'), false)
+  await turn()
+  assert.equal(measured, 2) // the value check and the frame size once; a release never measures a waiting frame again
+  while (run.caller.counts.root) { run.flush(); await turn() }
+  assert.deepEqual(run.results(), [1, 2, 3, 4, 5, 6, 7])
+  assert.deepEqual((await outcome).map(r => r.status), [...Array(6).fill('fulfilled'), 'rejected'])
+  assert.equal((await outcome)[6].reason.code, 'BROKEN')
+})
+
+test('a disconnect ends a waiting result at once and its operation finishes', async t => {
+  const run = await answering(t, () => ({ body: BIG }))
+  for (const method of ['a', 'b', 'c', 'd', 'e']) run.caller.call('root', method, {}, {}).catch(() => {})
+  for (let i = 0; i < 5; i++) await turn()
+  assert.deepEqual(run.finished, [])
+  run.b.disconnect()
+  await turn()
+  assert.deepEqual(run.finished, ['e'])
+  run.flush()
+  await run.answerer.drainIncoming()
+})
