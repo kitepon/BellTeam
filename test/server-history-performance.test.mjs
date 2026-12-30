@@ -71,8 +71,8 @@ test('ルームの再読取は追記だけをparseし、同じ行IDの後の追�
   await rename(path + '.replacement', path)
   assert.deepEqual((await rooms.messages('room-a')).map(x => x.id), ['other'])
   await appendFile(path, '{broken}\n')
-  await assert.rejects(rooms.messages('room-a'), SyntaxError)
-  await assert.rejects(rooms.messages('room-a'), SyntaxError)
+  // rooms.md "Bad lines in a room log": the bad line is skipped and reported, never thrown.
+  assert.deepEqual((await rooms.messages('room-a')).map(x => x.id), ['other'])
 })
 
 test('過去の配送状態と追記は両Botへ反映し、変更前の応答を書き換えない', async t => {
