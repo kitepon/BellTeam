@@ -19,6 +19,15 @@ export const isWaitOutcome = outcome => waitOutcomes.has(outcome)
 
 const turnCodes = new Set([...waitOutcomes, 'undefined'].map(value => 'AITERM_TURN_' + value.toUpperCase()))
 
+const waitFailureKinds = new Set(['process_probe', 'tmux', 'metadata', 'stale_generation', 'input_invalid', 'input_changed', 'other'])
+
+// Kind and code are judged apart, so a code we do not know yet never costs the record its kind.
+export function returnedWaitFailure(value) {
+  if (!waitFailureKinds.has(value?.kind)) return null
+  const { kind, code } = value
+  return { kind, code: code === null || (typeof code === 'string' && /^(?:E[A-Z0-9_]{2,63}|UNKNOWN|timeout|output_limit)$/u.test(code)) ? code : 'UNKNOWN' }
+}
+
 export function returnedExecutionFailure(value) {
   if (!['wait', 'running', 'answer', 'delivered', 'turn_end', 'completion'].includes(value?.step)) return null
   const detail = { step: value.step }
