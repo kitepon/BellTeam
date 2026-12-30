@@ -49,6 +49,7 @@ src/delivery-tracking.mjs
 src/execution-bridge.mjs
 src/execution-error.mjs
 src/json-file.mjs
+src/loop-stall-log.mjs
 src/machine-stream-file.mjs
 src/member-identity.mjs
 src/message-assets.mjs

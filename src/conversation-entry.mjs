@@ -1,8 +1,10 @@
 import { createConversationChildChannel, verifyConversationLocks } from './conversation-ipc.mjs'
 import { createConversationDispatcher } from './conversation/dispatcher.mjs'
+import { watchLoopStalls } from './loop-stall-log.mjs'
 
 try {
   verifyConversationLocks()
+  watchLoopStalls({ processName: 'conversation' })
   let channel
   const dispatcher = createConversationDispatcher({ root: '/srv/bellteam',
     effect: (...args) => channel.effect(...args), event: (...args) => channel.event(...args),

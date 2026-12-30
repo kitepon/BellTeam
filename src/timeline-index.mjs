@@ -53,63 +53,53 @@ export class TimelineIndex {
       const node = this.nodes[previous]
       if (this.load && node.id === item.id && !compareTime(node, item)) return this.touch(key)
       if (node.item === item) return
-      if (node.id !== item.id || compareTime(node, item)) {
-        Object.assign(node, { item: this.load ? null : item, at: item.at, id: item.id })
-        this.recent.delete(node)
-        this.nodes.sort((a, b) => compareTime(a, b) || a.order - b.order)
-        this.positions.clear(); this.ids.clear()
-        this.nodes.forEach((value, index) => {
-          this.positions.set(value.key, index)
-          if (!this.ids.has(value.id)) this.ids.set(value.id, index)
-        })
-      } else node.item = item
-    } else {
-      const node = { key, item: this.load ? null : item, at: item.at, id: item.id, order: this.nextOrder++ }
-      // 同時刻の行は追記順を保ち、安定ソートする従来のArray.sortと揃える。
-      let index = this.length
-      if (index && compareTime(this.nodes.at(-1), node) > 0) {
-        let low = 0, high = index
-        while (low < high) {
-          const mid = (low + high) >>> 1
-          if (compareTime(this.nodes[mid], node) <= 0) low = mid + 1
-          else high = mid
-        }
-        index = low
-      }
-      this.nodes.splice(index, 0, node)
-      for (let i = index; i < this.length; i++) this.positions.set(this.nodes[i].key, i)
-      // 通常の末尾追記は1つのIDだけを追加する。時刻順の途中へ挿す場合はID位置も更新する。
-      if (index === this.length - 1) {
-        if (!this.ids.has(node.id)) this.ids.set(node.id, index)
-      } else {
-        this.ids.clear()
-        for (let i = 0; i < this.length; i++) if (!this.ids.has(this.nodes[i].id)) this.ids.set(this.nodes[i].id, i)
-      }
+      if (node.id === item.id && !compareTime(node, item)) { node.item = item; this.revision++; this.cached = null; return }
     }
-    this.revision++
-    this.cached = null
+    this.setMany([[key, item]])
   }
-  // Many rows at once (a log's first read): same result as set() in order, but ordered and numbered once instead of after every row.
+  // Append, move or replace rows. Rows before the earliest position a change can reach keep their positions, so only that suffix is
+  // ordered and numbered again: a late row near the end of a 600k-row room must not rebuild the whole index (conversation child ack timeout).
   setMany(entries) {
-    // A small batch (the usual append) keeps set()'s cheap tail path.
-    if (entries.length < 32) { for (const [key, item] of entries) this.set(key, item); return }
+    if (!entries.length) return
+    let from = this.length
+    for (const [key, item] of entries) {
+      const previous = this.positions.get(key)
+      if (previous !== undefined) from = Math.min(from, previous)
+      // 同時刻の行は追記順を保ち、安定ソートする従来のArray.sortと揃える。
+      from = Math.min(from, this.insertion(item.at, previous === undefined ? Infinity : this.nodes[previous].order))
+    }
+    const renamed = []
     for (const [key, item] of entries) {
       const previous = this.positions.get(key)
       const node = previous === undefined ? null : this.nodes[previous]
-      if (node) { Object.assign(node, { item: this.load ? null : item, at: item.at, id: item.id }); this.recent.delete(node) }
-      else {
+      if (node) {
+        if (node.id !== item.id) renamed.push(node.id)
+        Object.assign(node, { item: this.load ? null : item, at: item.at, id: item.id }); this.recent.delete(node)
+      } else {
         this.positions.set(key, this.nodes.length)
         this.nodes.push({ key, item: this.load ? null : item, at: item.at, id: item.id, order: this.nextOrder++ })
       }
     }
-    this.nodes.sort((a, b) => compareTime(a, b) || a.order - b.order)
-    this.positions.clear(); this.ids.clear()
-    this.nodes.forEach((value, index) => {
-      this.positions.set(value.key, index)
-      if (!this.ids.has(value.id)) this.ids.set(value.id, index)
-    })
+    const tail = this.nodes.slice(from).sort((a, b) => compareTime(a, b) || a.order - b.order)
+    for (const id of renamed) if (this.ids.get(id) >= from) this.ids.delete(id)
+    // From the end, so that an id held by several rows ends at its first position; a first position before `from` stays.
+    for (let i = this.length - 1; i >= from; i--) {
+      const node = this.nodes[i] = tail[i - from]
+      this.positions.set(node.key, i)
+      if (!(this.ids.get(node.id) < from)) this.ids.set(node.id, i)
+    }
     this.revision++
     this.cached = null
+  }
+  // The first position holding a row that sorts after (at, order).
+  insertion(at, order) {
+    let low = 0, high = this.length
+    while (low < high) {
+      const mid = (low + high) >>> 1
+      if ((compareTime(this.nodes[mid], { at }) || this.nodes[mid].order - order) <= 0) low = mid + 1
+      else high = mid
+    }
+    return low
   }
   // A lazy index does not keep the list: each call draws every row it returns.
   snapshot() { return this.load ? this.nodes.map(node => this.value(node)) : this.cached ??= this.nodes.map(node => node.item) }

@@ -119,3 +119,16 @@ flowchart LR
 - Both kinds require a room id and `cards: []`, their `query` keys are closed, and `rooms.refresh` runs before the room authorisation.
 - Failure: an unknown room or a non-member is refused as for `kind:'rooms'`; a bad `since` is refused by the tool before the call; a forward lookup failure stays `FORWARD_SOURCE_NOT_FOUND`. No state is added or persisted (`Ref.peer` is rebuilt with the index), so there is no new state transition. An old child refuses the new `kind` (`CONVERSATION_REQUEST_INVALID`): the conversation module goes live with, or before, the body that calls it.
 - Limit: this change does not alter the first read of a room after a child start; that is bounded by the room log index checkpoint ([rooms.md](rooms.md#room-log-index-checkpoint-bug-6c872f8d486f-r5-design-eternity-audit-conditional_pass-at-a616e773-findings-1-6-folded-in)).
+
+## Late rows and the acknowledgement limit (2026-12-30)
+
+A room log is appended by both the Body and the child, so a row older than the newest one is normal. `TimelineIndex` orders and numbers only from the earliest position a change can reach (`set` and `setMany` share that path); rebuilding the whole id map per late row blocked the child past the Body's 5 s acknowledgement limit on a 620 k-row room. The limit is unchanged.
+
+The child writes one `BellTeam loop stall:` line when its event loop stands still for 500 ms or more (start, end, ms, thread CPU and run-queue wait, GC, the calls started last). Module: `src/loop-stall-log.mjs` (`watchLoopStalls`, `noteOperation`).
+
+```mermaid
+flowchart LR
+  Entry["conversation-entry"] --> Watch["watchLoopStalls (100 ms timer)"]
+  Dispatch["dispatcher.execute"] --> Note["noteOperation"] --> Watch
+  Watch -->|"stall >= 500 ms"| Log["stderr line"]
+```
