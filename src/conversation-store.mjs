@@ -1,5 +1,5 @@
 import { deliveryError } from './conversation-writer.mjs'
-import { cloneName } from './direct-log-record.mjs'
+import { cloneMark, cloneName } from './direct-log-record.mjs'
 import { deliveryTracking } from './delivery-tracking.mjs'
 import { closeSync, fstatSync, openSync, readSync, watch } from 'node:fs'
 import { mkdir, stat } from 'node:fs/promises'
@@ -117,9 +117,9 @@ export class ConversationStore {
     const state = await this.snapshot()
     const rows = state.byDelivery.get(id), row = rows?.length === 1 ? load(state, rows[0]) : null
     if (row && ((row.from === 'user' && row.target === botId) || (row.from === botId && row.target === 'user')))
-      return { sender: { id: row.from, ...(row.from_identity?.name ? { name: sourceName(row) } : {}) }, at: row.at, text: row.message, image: row.image === true }
+      return { sender: { id: row.from, ...(row.from_identity?.name ? { name: sourceName(row) } : {}), ...cloneMark(row.from_seat) }, at: row.at, text: row.message, image: row.image === true }
     const ref = state.interims.get(interimKey(botId, id)), words = ref ? load(state, ref) : null
-    return words ? { sender: { id: botId }, at: words.at, text: words.text, image: false } : null
+    return words ? { sender: { id: botId, ...cloneMark(words.from_seat) }, at: words.at, text: words.text, image: false } : null
   }
   // forward.md "What can be forwarded": a row of this Bot's conversation (Owner, Bot, peer) or the Bot's in-turn words.
   async forwardSource(botId, id) {
@@ -127,10 +127,10 @@ export class ConversationStore {
     const state = await this.snapshot()
     const rows = state.byDelivery.get(id), row = rows?.length === 1 ? load(state, rows[0]) : null
     if (row && (row.from === botId || row.target === botId))
-      return { sender: { id: row.from, ...(row.from_identity?.name ? { name: sourceName(row) } : {}) }, at: row.at,
+      return { sender: { id: row.from, ...(row.from_identity?.name ? { name: sourceName(row) } : {}), ...cloneMark(row.from_seat) }, at: row.at,
         text: contentOf(row), imageAssets: row.image_assets ?? (row.image_asset ? [row.image_asset] : []), fileAssets: row.file_assets ?? [], origin: row.origin }
     const ref = state.interims.get(interimKey(botId, id)), words = ref ? load(state, ref) : null
-    return words ? { sender: { id: botId }, at: words.at, text: words.text, imageAssets: [] } : null
+    return words ? { sender: { id: botId, ...cloneMark(words.from_seat) }, at: words.at, text: words.text, imageAssets: [] } : null
   }
   async entries() {
     const state = await this.snapshot()

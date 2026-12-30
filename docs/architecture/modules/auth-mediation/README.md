@@ -494,6 +494,7 @@ Files, in `state/auth-mediation/audit/` (0700; files 0600):
 - `permanent.jsonl`, `request-YYYY-MM-DD.jsonl[.gz]`, `poll-YYYY-MM-DD.jsonl`.
 - The day in a name is the UTC day the line was **written**. A line's `time` is its request's start, so it is never later than that day: expiry by file name never removes a line before its period, and a long stream's end line never lands in a closed file.
 - Expiry is unlinking a whole file. No live file is renamed or rewritten.
+- A power loss can leave a run of NUL bytes where an append was in flight, with the next record on the same line. Readers skip the leading NUL; the bytes stay in the file and in its copies.
 - Admin verbs `token.set`, `token.clear` and `flush` write an `admin` line too (no values).
 - The `audit` verb runs outside the admin queue (it writes no policy), so stop and revoke never wait behind a long read.
 

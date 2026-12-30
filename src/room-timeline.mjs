@@ -1,6 +1,7 @@
 import { closeSync, openSync, readSync } from 'node:fs'
 import { open, rm } from 'node:fs/promises'
 import { basename, dirname } from 'node:path'
+import { cloneMark } from './direct-log-record.mjs'
 import { loadRoomCheckpoint, saveRoomCheckpoint, tailHashOf } from './conversation-index-checkpoint.mjs'
 import { appendLines, withMachineStreamWriteLock } from './machine-stream-file.mjs'
 import { TimelineIndex, roomPeerOf, roomPreviewRow } from './timeline-index.mjs'
@@ -68,7 +69,8 @@ export class RoomTimeline {
     // A received peer row was written by the peer (outside the room), not by the member it is carried under.
     const sender = item.kind === 'peer' && item.direction === 'received' ? { id: item.peer, name: item.peerName ?? item.peer }
       : item.direction === 'outgoing' ? { id: 'user', name: 'ユーザー' } : { id: item.bot.id, name: item.bot.name }
-    return { sender, at: item.at, message: item.message, image: item.image === true, imageAsset: item.imageAsset ?? null,
+    // from_seat always belongs to the named sender (an Owner row carries none).
+    return { sender: { ...sender, ...cloneMark(item.from_seat) }, at: item.at, message: item.message, image: item.image === true, imageAsset: item.imageAsset ?? null,
       imageAssets: item.imageAssets ?? [], file_assets: item.file_assets, origin: item.origin }
   }
 

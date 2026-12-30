@@ -13,6 +13,8 @@ const id = value => text(value) && value.length > 0 && !value.includes('\0')
 // seat-clones display number; a clone without one (older rows) reads 「（分身）」.
 export const isCloneNumber = value => Number.isSafeInteger(value) && value > 0
 export const cloneName = (name, number) => `${name}（分身${number ?? ''}）`
+// clone-chat.md Rows: a saved copy of a name (reply quote, forward origin) marks that the named member's clone wrote it.
+export const cloneMark = seat => seat?.kind === 'clone' ? { clone: seat.number ? { number: seat.number } : {} } : {}
 
 const object = (value, required, optional = {}) => {
   if (!value || typeof value !== 'object' || Array.isArray(value)
@@ -23,11 +25,13 @@ const object = (value, required, optional = {}) => {
 }
 const identity = value => object(value, { id, name: text, position: text, role: text }, { system: text })
 const asset = value => object(value, { owner: id, file: id, mime: text })
+const cloneRef = value => object(value, {}, { number: isCloneNumber })
+const author = value => object(value, { id, name: text }, { clone: cloneRef })
 const replyTo = value => object(value, { id, available: flag => typeof flag === 'boolean' },
-  { sender: sender => object(sender, { id, name: text }), at: id, text, truncated: flag => flag === true, image: flag => flag === true,
+  { sender: author, at: id, text, truncated: flag => flag === true, image: flag => flag === true,
     part: flag => flag === true, range: range => object(range, { start: Number.isSafeInteger, end: Number.isSafeInteger }) })
 const origin = value => value?.kind === 'forward'
-  ? object(value, { kind: kind => kind === 'forward', from: from => object(from, { id, name: text }), at: id, content_start: Number.isSafeInteger })
+  ? object(value, { kind: kind => kind === 'forward', from: author, at: id, content_start: Number.isSafeInteger })
   : object(value, { kind: kind => kind === 'share', content_start: Number.isSafeInteger }, { app: text, urls: urls => Array.isArray(urls) && urls.every(text) })
 const forkSeat = value => object(value, { kind: kind => kind === 'fork', fork_id: id })
 const cloneSeat = value => object(value, { kind: kind => kind === 'clone', clone_id: clone => CLONE_ID.test(clone) }, { number: isCloneNumber })

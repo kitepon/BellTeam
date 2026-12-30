@@ -28,6 +28,8 @@ const parse = text => { try { return JSON.parse(text) } catch { return null } }
 // Every record starts with its time; the full parse is only for a line that does not.
 const timeOf = text => { const t = /^\{"time":"([^"\\]+)"/u.exec(text)?.[1] ?? parse(text)?.time; return typeof t === 'string' && !Number.isNaN(Date.parse(t)) ? t : null }
 
+// A power loss leaves a run of NUL where an append was in flight, and the next record follows it on the same line. The file is not rewritten.
+const unpad = line => line.replace(/^\0+/u, '')
 // Non-empty lines, split on \n only (a JSON string may hold U+2028, which readline would split), one array per chunk.
 async function* lineChunks(path) {
   const file = createReadStream(path)
@@ -39,14 +41,14 @@ async function* lineChunks(path) {
     let start = 0, end
     while ((end = chunk.indexOf('\n', start)) >= 0) {
       parts.push(chunk.slice(start, end))
-      const line = parts.join('')
+      const line = unpad(parts.join(''))
       if (line) out.push(line)
       parts = []; start = end + 1
     }
     parts.push(chunk.slice(start))
     yield out
   }
-  const rest = parts.join('')
+  const rest = unpad(parts.join(''))
   if (rest) yield [rest]
 }
 
