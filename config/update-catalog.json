@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-30T04:30:25Z",
-  "expiresAt": "2027-01-06T04:30:25Z",
+  "publishedAt": "2026-12-30T05:09:06Z",
+  "expiresAt": "2027-01-06T05:09:06Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "0a238a8d49d8c172caf1e69c4a84feb1bac897d4",
-      "versionId": "sha256:86fd927574581cd1afe21000769441f77269d4d5421286e3e754044ce6ee51d2",
+      "sourceCommit": "892ea149de3f34f24aac2c6f78d68fe846d950b0",
+      "versionId": "sha256:6dfcf0890ac66998065224f7134a5c29f739c6e182caf108f29353521478c604",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:86fd927574581cd1afe21000769441f77269d4d5421286e3e754044ce6ee51d2"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6dfcf0890ac66998065224f7134a5c29f739c6e182caf108f29353521478c604"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "部品の入れ替え中に届いた保存が失敗して、起動できたBotへのメッセージが「失敗」になることがある不具合を直しました。"
+        "追加できる「業者を呼ぶ箱」が起動できなかった不具合を直しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "0a238a8d49d8c172caf1e69c4a84feb1bac897d4",
-      "versionId": "sha256:86fd927574581cd1afe21000769441f77269d4d5421286e3e754044ce6ee51d2",
+      "sourceCommit": "892ea149de3f34f24aac2c6f78d68fe846d950b0",
+      "versionId": "sha256:6dfcf0890ac66998065224f7134a5c29f739c6e182caf108f29353521478c604",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:86fd927574581cd1afe21000769441f77269d4d5421286e3e754044ce6ee51d2"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6dfcf0890ac66998065224f7134a5c29f739c6e182caf108f29353521478c604"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "部品の入れ替え中に届いた保存が失敗して、起動できたBotへのメッセージが「失敗」になることがある不具合を直しました。"
+        "追加できる「業者を呼ぶ箱」が起動できなかった不具合を直しました。"
       ]
     },
     {
