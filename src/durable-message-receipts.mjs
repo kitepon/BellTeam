@@ -75,9 +75,12 @@ export class DurableMessageReceipts extends BellTeamMessenger {
   }
 
   async receive(input, { membersLease } = {}) {
-    const allowed = ['from', 'target', 'message', 'image', 'images', 'executionSource', 'askerSeat', 'cloneId', 'replyTo', 'replyQuote', 'forward', 'share', 'files']
+    const allowed = ['from', 'target', 'message', 'image', 'images', 'executionSource', 'askerSeat', 'cloneId', 'replyTo', 'replyQuote', 'forward', 'share', 'files', 'repeatable']
     if (!input || Object.keys(input).some(key => !allowed.includes(key))) fail('MESSAGE_INPUT_INVALID')
     const { from, message: comment, images: sent = input.image ? [input.image] : [], replyTo, replyQuote, forward, share, files: sentFiles } = input
+    // lattice README "AI stop" S2: set by the chart sweep on a prompt a later sweep makes again.
+    const { repeatable } = input
+    if (repeatable !== undefined && typeof repeatable !== 'boolean') fail('MESSAGE_INPUT_INVALID')
     const address = splitCloneAddress(input.target)
     const target = address.botId, cloneId = address.cloneId ?? input.cloneId ?? null
     if (cloneId !== null && (!CLONE_ID.test(cloneId) || target === 'user' || (input.cloneId !== undefined && input.cloneId !== cloneId))) fail('MESSAGE_INPUT_INVALID')
@@ -111,7 +114,7 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     const number = cloneId ? await this.cloneNumberOf(target, cloneId) : undefined
     const label = { ...(fromSeat ? { from_seat: fromSeat } : {}), ...(cloneId ? { to_seat: { kind: 'clone', clone_id: cloneId, ...(isCloneNumber(number) ? { number } : {}) } } : {}) }
     const record = { ...this.record({ deliveryId, from, target, message, images, imageAssets: [...imageAssets, ...(copied?.assets ?? [])], fileAssets,
-      delivery: target === 'user' ? 'delivered' : 'queued', label, replyTo: reply, origin: origin?.origin }), durable_receipt: true }
+      delivery: target === 'user' ? 'delivered' : 'queued', label, replyTo: reply, origin: origin?.origin }), durable_receipt: true, ...(repeatable ? { repeatable } : {}) }
     if (input.executionSource) this.executionSources.set(deliveryId, input.executionSource)
     let receipt
     try { receipt = await this.saveReceipt(record) }
@@ -248,6 +251,29 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     const clear = () => this.claims.delete(deliveryId)
     attempt.then(clear, clear)
     return attempt
+  }
+
+  // lattice README "AI stop" S3, called at resume before the first drain: close the queued rows a later sweep makes again.
+  // Each row is taken through `claims`, so an attempt still in flight cannot write `queued` over `stopped`.
+  async settleRepeatable() {
+    const settled = []
+    for (const { delivery_id: id, repeatable } of await this.pending()) {
+      if (repeatable !== true) continue
+      while (this.claims.has(id)) await this.claims.get(id).catch(() => {})
+      const claim = (async () => {
+        const delivery = (await this.store.durableOf(id))[0].delivery
+        if (delivery !== 'queued') return { delivery_id: id, delivery, dispatched: false }
+        await this.appendDeliveryStatus(id, 'stopped')
+        this.backoff.delete(id)
+        this.executionSources.delete(id)
+        this.toMain.delete(id)
+        settled.push(id)
+        return { delivery_id: id, delivery: 'stopped', dispatched: false }
+      })()
+      this.claims.set(id, claim)
+      try { await claim } finally { this.claims.delete(id) }
+    }
+    return settled
   }
 
   async runSaved(deliveryId) {
