@@ -27,9 +27,10 @@ export function createTranscriptsRetention({ root, aiterm, home = runtimeHome(),
     async prepare({ mode, days }) {
       await seat.call(home, { op: 'claudeCleanup', home, keep: mode === 'move' || days.transcripts === 'never' || days.transcripts > 30 })
     },
-    async list({ before }) {
+    async list({ before, mode, failed = () => {} }) {
       listed.clear()
-      const { items } = await seat.call(home, { op: 'list', home, root, before: before.getTime(), held: await held() })
+      const { items, failed: unlisted = [] } = await seat.call(home, { op: 'list', home, root, before: before.getTime(), held: await held(), mode })
+      for (const { item, error } of unlisted) failed(item, error)
       return items.map(item => {
         const id = `${item.harness}#${item.id}`
         listed.set(id, { ...item, before: before.getTime() })

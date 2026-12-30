@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
-import { access, chmod, mkdir, mkdtemp, readFile, rm, utimes, writeFile } from 'node:fs/promises'
+import { access, chmod, mkdir, mkdtemp, readdir, readFile, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { Readable } from 'node:stream'
 import test from 'node:test'
+import { zstdCompressSync } from 'node:zlib'
 import { savePolicy } from '../src/retention/policy.mjs'
 import { createRetention } from '../src/retention/run.mjs'
 import { createTranscriptsRetention } from '../src/retention/transcripts.mjs'
@@ -141,4 +142,92 @@ test('a moved record is copied with its folder and removed only while unchanged'
   const [[name, archive]] = stored
   assert.match(name, new RegExp(`^transcripts/claude#${id(1)}/[0-9a-f]{16}-${id(1)}[.]tar[.]zst$`, 'u'))
   assert.match(execFileSync('tar', plain(['--zstd', '-tf', '-']), { input: archive }).toString(), new RegExp(`${id(1)}[.]jsonl`, 'u'))
+})
+
+// The real codex CLI on a scratch CODEX_HOME: a stub that removes one file cannot show what a delete takes with it.
+const skip = spawnSync('codex', ['--version']).status === 0 ? false : 'no codex CLI'
+
+async function codexHome(t) {
+  const root = await mkdtemp(join(tmpdir(), 'retention-codex-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const home = join(root, 'home'), base = join(home, '.codex')
+  await mkdir(join(base, 'sessions'), { recursive: true })
+  const cli = n => spawnSync('codex', ['delete', '--force', id(n)], { env: { ...process.env, HOME: home, CODEX_HOME: base }, encoding: 'utf8', timeout: 120_000 })
+  const rollout = async (n, { at = old, meta = {}, suffix = '', zst = false } = {}) => {
+    const path = join(base, 'sessions/2027/01/01', `rollout-2027-01-01T00-00-00-${id(n)}${suffix}.jsonl${zst ? '.zst' : ''}`)
+    const timestamp = '2027-01-01T00:00:00.000Z'
+    const lines = [
+      { type: 'session_meta', payload: { id: id(n), session_id: id(n), timestamp, cwd: root, originator: 'codex_cli_rs', cli_version: '0.177.3', source: 'cli', model_provider: 'openai', ...meta } },
+      { type: 'event_msg', payload: { type: 'user_message', message: 'hello', images: [], local_images: [], text_elements: [] } },
+    ].map(line => JSON.stringify({ timestamp, ...line }) + '\n').join('')
+    await mkdir(dirname(path), { recursive: true })
+    await writeFile(path, zst ? zstdCompressSync(lines) : lines)
+    await utimes(path, at, at)
+    return path
+  }
+  // The CLI makes its databases on first use.
+  await rollout(99)
+  assert.equal(cli(99).status, 0)
+  const sql = async (prefix, statement, ...values) => {
+    const name = (await readdir(base)).filter(file => new RegExp(`^${prefix}_\\d+[.]sqlite$`, 'u').test(file)).sort().at(-1)
+    assert.ok(name, `the CLI made a ${prefix} database`)
+    const database = new DatabaseSync(join(base, name))
+    try { database.prepare(statement).run(...values) } finally { database.close() }
+  }
+  const edge = (parent, child) => sql('state', 'INSERT INTO thread_spawn_edges VALUES (?, ?, ?)', id(parent), id(child), 'closed')
+  const list = async (mode = 'delete') => (await handle({ op: 'list', home, root, before: Date.parse('2027-02-01T00:00:00Z'), held: [], mode })).items.filter(item => item.harness === 'codex')
+  const remove = item => handle({ op: 'remove', home, item: { ...item, before: Date.parse('2027-02-01T00:00:00Z') } })
+  return { base, rollout, edge, sql, list, remove }
+}
+
+test('a Codex family is one item: a reverted thread file and a compressed child are listed, and leave together', { skip }, async t => {
+  const { rollout, edge, list, remove } = await codexHome(t)
+  const files = [await rollout(1), await rollout(1, { suffix: `_${id(50)}` }), await rollout(2, { zst: true }), await rollout(3)]
+  await edge(1, 2); await edge(2, 3)
+  const items = await list()
+  assert.equal(items.length, 1)
+  assert.deepEqual([items[0].id, items[0].ids, items[0].order, items[0].paths.length], [id(1), [id(1), id(2), id(3)], [id(3), id(2), id(1)], 4])
+  assert.equal((await remove(items[0])).outcome, 'removed')
+  assert.deepEqual(await Promise.all(files.map(here)), [false, false, false, false])
+})
+
+test('a newer Codex member keeps the family, also one that appeared after the listing', { skip }, async t => {
+  const { rollout, edge, list, remove } = await codexHome(t)
+  const parent = await rollout(1)
+  const [item] = await list()
+  const child = await rollout(2, { at: recent })
+  await edge(1, 2)
+  assert.deepEqual(await list(), [])
+  assert.equal((await remove(item)).outcome, 'changed')
+  assert.deepEqual([await here(parent), await here(child)], [true, true])
+})
+
+test('a Codex child only the database holds keeps the family in move mode and counts in the age in delete mode', { skip }, async t => {
+  const { base, rollout, edge, sql, list } = await codexHome(t)
+  await rollout(1)
+  await edge(1, 2)
+  // A delete alone does not create the history database; these are the two columns retention reads.
+  const history = new DatabaseSync(join(base, 'thread_history_1.sqlite'))
+  history.exec('CREATE TABLE thread_items (thread_id text, turn_id text, item_id text, rollout_ordinal int, created_at_ms int, item_json text); CREATE TABLE thread_turns (thread_id text)')
+  history.close()
+  await sql('thread_history', 'INSERT INTO thread_items (thread_id, turn_id, item_id, rollout_ordinal, created_at_ms, item_json) VALUES (?, ?, ?, 1, 1, ?)', id(2), 't', 'i', '{}')
+  const updated = at => sql('state', "INSERT OR REPLACE INTO threads (id, rollout_path, created_at, updated_at, updated_at_ms, source, model_provider, cwd, title, sandbox_policy, approval_mode) VALUES (?, '', 1, 1, ?, 'cli', 'openai', '', '', '', '')", id(2), at.getTime())
+  await updated(recent)
+  assert.deepEqual(await list(), [])
+  await updated(old)
+  assert.equal((await list()).length, 1)
+  assert.deepEqual(await list('move'), [])
+})
+
+test('a Codex fork and its base are one item and the fork leaves first; a newer fork keeps the base', { skip }, async t => {
+  const { rollout, list, remove } = await codexHome(t)
+  const base = await rollout(1)
+  const fork = await rollout(2, { meta: { forked_from_id: id(1), history_base: { thread_id: id(1), end_ordinal_exclusive: 1, end_byte_offset: 0 } } })
+  const [item] = await list()
+  assert.deepEqual([item.ids, item.order], [[id(1), id(2)], [id(2), id(1)]])
+  await utimes(fork, recent, recent)
+  assert.deepEqual(await list(), [])
+  await utimes(fork, old, old)
+  assert.equal((await remove(item)).outcome, 'removed')
+  assert.deepEqual([await here(base), await here(fork)], [false, false])
 })
