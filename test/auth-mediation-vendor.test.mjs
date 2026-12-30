@@ -1,11 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
 import { createCipheriv, randomBytes } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
-import { createServer } from 'node:net'
+import { connect, createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createAuthCore } from '../src/auth-mediation/core.mjs'
+import { createAuthMediationFacade } from '../src/auth-mediation-facade.mjs'
+import { relayAnswer } from '../src/auth-mediation-relay.mjs'
 import { createVendorHost, createVendorCalls, decodeFrame, frameOf } from '../src/auth-mediation-vendorhost.mjs'
 import { createVendorHostClient } from '../src/auth-mediation/vendor-client.mjs'
 import { validateAuthMediationRequest, validateAuthMediationResult } from '../src/auth-mediation-protocol.mjs'
@@ -24,7 +27,7 @@ async function fakeVendor(url, init) {
   return answer({ success: true, result: true })
 }
 
-async function setup(t, { grants = ['vendor yui'], call } = {}) {
+async function setup(t, { grants = ['vendor yui'], call, unit = UNIT } = {}) {
   const dir = await mkdtemp(join(tmpdir(), 'vendor-')), socketPath = join(dir, 'v.sock')
   const host = createVendorHost({ socketPath, call: call ?? createVendorCalls({ fetchImpl: fakeVendor }) })
   await host.start()
@@ -32,12 +35,12 @@ async function setup(t, { grants = ['vendor yui'], call } = {}) {
   const fields = { vendor_key: key(), vendor_key_id: 'k1' }, lines = [], clock = { at: Date.parse('2026-12-30T00:10:00Z') }
   let reads = 0
   const core = createAuthCore({
-    store: { read: async () => ({ vault: 'v', cache_seconds: 0, stopped: [], bots: {}, units: { [UNIT]: { grants: grants.map(command => ({ command })) } } }) },
+    store: { read: async () => ({ vault: 'v', cache_seconds: 0, stopped: [], bots: {}, units: { [unit]: { grants: grants.map(command => ({ command })) } } }) },
     items: { get: async () => { reads++; return { fields, hit: false } }, flush() {} }, roots: async () => ({}), audit: line => lines.push(line),
     now: () => new Date(clock.at), vendorHost: createVendorHostClient({ path: socketPath, report: () => {} }),
   })
   const vendor = async (action, args, extra = {}) => {
-    const params = { name: 'yui', action, home: HOME, args, via: 'caller-socket', unit: UNIT, ...extra }
+    const params = { name: 'yui', action, home: HOME, args, via: 'caller-socket', unit, ...extra }
     validateAuthMediationRequest('vendor', params, { generation: 'g' })
     const result = await core.vendor(params)
     validateAuthMediationResult('vendor', result)
@@ -112,4 +115,34 @@ test('vendor: the audit sums calls per hour and holds no home, device or value',
   core.flushVendor()
   assert.deepEqual(lines.filter(l => l.count).map(l => [l.action, l.outcome, l.count]), [['poll', 'granted', 3], ['poll', 'bad_blob', 3]])
   assert.doesNotMatch(JSON.stringify(lines), new RegExp([HOME, 'D1', TOKEN, SECRET].join('|'), 'u'))
+})
+
+test('vendor: a request on the yuihome caller socket reaches the vendor host (relay.py, Body, child, host)', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'vendor-relay-')), unit = join(dir, 'callers', 'yuihome', 'yuihome.sock'), body = join(dir, 'body.sock')
+  const { core } = await setup(t, { unit })
+  const facade = createAuthMediationFacade({ bots: {}, controller: { request: async (method, params) => {
+    validateAuthMediationRequest(method, params, { generation: 'g' })
+    return core[method](params)
+  } } })
+  const server = createServer(c => { let text = ''; c.on('data', async d => { text += d; if (text.includes('\n')) c.end(JSON.stringify(await relayAnswer(JSON.parse(text), facade)) + '\n') }) })
+  await new Promise(resolve => server.listen(body, resolve))
+  const relay = spawn('python3', ['scripts/auth-mediation/relay.py'], { env: { ...process.env, AUTH_RELAY_DIR: dir, AUTH_RELAY_BODY: body }, stdio: ['ignore', 'pipe', 'inherit'] })
+  t.after(async () => { relay.kill('SIGTERM'); server.close(); await rm(dir, { recursive: true, force: true }) })
+  await new Promise((resolve, reject) => { relay.once('exit', reject); relay.stdout.on('data', d => String(d).includes('ready') && resolve()) })
+  const ask = request => new Promise((resolve, reject) => { const c = connect(unit); let out = ''; c.on('connect', () => c.write(JSON.stringify(request) + '\n')); c.on('data', d => { out += d }); c.on('end', () => resolve(JSON.parse(out))); c.on('error', reject) })
+  const base = { op: 'vendor', name: 'yui', home: HOME }
+  const { sealed } = (await ask({ ...base, action: 'seal', args: { kind: 'switchbot', token: TOKEN, secret: SECRET } })).result
+  assert.deepEqual(await ask({ ...base, action: 'switchbot.devices', args: {}, sealed }), { outcome: 'granted', result: { deviceList: [{ deviceId: 'D1', deviceName: 'lamp', deviceType: 'Bot' }] } })
+  assert.deepEqual(await ask({ ...base, action: 'switchbot.devices' }), { outcome: 'error', code: 'refused' })
+})
+
+test('vendor facade: a rejected call is a code, and a command that may have left is never not_sent', async () => {
+  const via = error => createAuthMediationFacade({ bots: {}, controller: { request: async () => { throw error } } }).vendor
+  const original = console.error; console.error = () => {}
+  try {
+    assert.deepEqual(await via({ outcome: 'not_accepted' })({ action: 'remo.light' }), { outcome: 'error', code: 'not_sent' })
+    assert.deepEqual(await via({})({ action: 'remo.light' }), { outcome: 'error', code: 'unknown' })
+    assert.deepEqual(await via({ outcome: 'not_accepted' })({ action: 'batch' }), { outcome: 'error', code: 'unavailable' })
+    assert.deepEqual(await via({ code: 'AUTH_MEDIATION_INVALID' })({ action: 'batch' }), { outcome: 'error', code: 'refused' })
+  } finally { console.error = original }
 })
