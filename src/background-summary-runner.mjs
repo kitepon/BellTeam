@@ -1,4 +1,5 @@
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { createSeatProcessRunner } from './seat-process.mjs'
 import { seatCommandSpec } from './seat-command.mjs'
 import { spawn } from 'node:child_process'
@@ -60,8 +61,9 @@ const GROK_DENY = ['Bash', 'Read', 'Edit', 'Write', 'Grep', 'WebFetch', 'MCPTool
 // current-work.md "Summary workers": Claude runs on a warm persistent worker, the others one process per run;
 // both count against the one pool (at most two processes, none while idle), so there is no global lock.
 const RUN_MS = 60_000
+const CLAUDE_LOGIN = fileURLToPath(new URL('./run-summary-claude.mjs', import.meta.url))
 export function createBackgroundSummaryRunner({ project, models, harnessCli = null, runner = createSeatProcessRunner(project, { environment: 'base' }),
-  captureRuntime = captureSelectedRuntime, spawnProcess = spawn, pool = createWorkerPool() }) {
+  captureRuntime = captureSelectedRuntime, spawnProcess = spawn, pool = createWorkerPool(), claudeSlot = () => '1st' }) {
   if (typeof models?.forHarness !== 'function') fail('BACKGROUND_SUMMARY_MODELS_REQUIRED')
   const run = async (selection, prompt, { signal, purpose = 'work' } = {}) => {
     if (!Object.hasOwn(instructions, purpose)) fail('BACKGROUND_SUMMARY_PURPOSE_INVALID')
@@ -87,11 +89,13 @@ export function createBackgroundSummaryRunner({ project, models, harnessCli = nu
     // A builtin component keeps the previous resolution through the base PATH.
     const component = (await captureRuntime()).components[selection.harness === 'claude' ? 'runtime-claude-code' : 'runtime-codex']
     const executable = component.origin === 'release' ? component.bin[selection.harness] : selection.harness
+    // A new server has no login of its own: Claude runs with the login of the slot the seats use.
+    const slot = selection.harness === 'claude' ? await claudeSlot(selection.model) ?? '1st' : null
     return pooled(selection, purpose, signal, async (lease, merged) => {
       let worker = lease.worker, keep = false
       try {
         if (selection.harness === 'claude') {
-          worker ??= createClaudeWorker({ spec: seatCommandSpec(executable, args, { project, environment: 'base' }), spawnProcess })
+          worker ??= createClaudeWorker({ spec: seatCommandSpec(process.execPath, [CLAUDE_LOGIN, slot, executable, ...args], { project, environment: 'base' }), spawnProcess })
           const text = await worker.ask(prompt, merged)
           keep = worker.usable
           return text
@@ -99,7 +103,7 @@ export function createBackgroundSummaryRunner({ project, models, harnessCli = nu
         const result = await runner(executable, args, { input: prompt, signal: merged, maxBuffer: 65_536 })
         return codexResult(result.stdout)
       } finally { lease.release(selection.harness === 'claude' ? worker : null, { keep }) }
-    })
+    }, slot)
   }
   const oneShot = (selection, prompt, { signal, purpose }) => {
     const effort = selection.reasoningEffort
@@ -123,9 +127,9 @@ export function createBackgroundSummaryRunner({ project, models, harnessCli = nu
       } finally { lease.release(null) }
     })
   }
-  const pooled = async (selection, purpose, signal, use) => {
+  const pooled = async (selection, purpose, signal, use, slot = null) => {
     const stopped = AbortSignal.timeout(RUN_MS), merged = signal ? AbortSignal.any([signal, stopped]) : stopped
-    const key = [selection.harness, selection.model, selection.reasoningEffort, purpose].join('|')
+    const key = [selection.harness, selection.model, selection.reasoningEffort, purpose, slot].join('|')
     try {
       return await use(await pool.acquire(key, merged), merged)
     } catch (error) {

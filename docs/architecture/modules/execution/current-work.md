@@ -110,6 +110,7 @@ Public read and change stream for the members scheduler's `after_turn` (once, pr
 ```mermaid
 flowchart LR
   Poll[SeatTurns poll: every Bot, one pty_list] --> EndRead[CurrentWork.endRead]
+  Poll -->|"agent rows without a turn key (Aiterm < 0.70.108)"| Quit[polling stops; an empty list or only plain terminals is a valid read]
   EndRead -->|row running| Working[working: session+launch+native turn+started_at]
   EndRead -->|row idle| Idle[idle]
   EndRead -->|valid read, no row| Absent[no live seat: absent=true; DTO idle while fresh]
@@ -308,6 +309,8 @@ Inside the Owner's background-agent setting only (subscription CLI, no pay-as-yo
 
 ```mermaid
 flowchart LR
+  Slot["claudeSlot(model): accounts.effectiveSlot, else 1st"] -->|slot name, part of the pool key| Run
+  Run -->|Claude| Login["run-summary-claude.mjs (seat UID): accountLoginEnvironment(slot) into the CLI env only"]
   Delivery[accepted delivery] --> Accept[TeamBackgroundSummary.accept]
   Timer["refresh timer, 30 s while records exist"] --> Queue
   Accept --> Queue[card lane]

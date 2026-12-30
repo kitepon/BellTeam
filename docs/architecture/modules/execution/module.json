@@ -187,6 +187,7 @@
     "src/team-background-summary.mjs",
     "src/background-summary-runner.mjs",
     "src/background-summary-worker.mjs",
+    "src/run-summary-claude.mjs",
     "src/harness-cli-wait.mjs",
     "src/gemini-web-seat.mjs",
     "src/model-catalog.mjs",

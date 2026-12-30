@@ -32,6 +32,16 @@ test('existing observer supplies status; removed self writer adds no RPC and que
   await transport.watchSeatTurns([bot]); assert.equal(transport.queueItems().length, 1)
   assert.equal(transport.currentWork(bot).summary, null)
 })
+test('a new install: a list with no agent seat keeps the read going, and a later running turn reads working', async t => {
+  let sessions = []
+  const { transport } = fixture(t, { client: { async call() { return { structuredContent: { sessions } } } } })
+  assert.equal(await transport.watchSeatTurns([bot]), true)
+  sessions = [{ session_id: 'sign-in', harness: null }]
+  assert.equal(await transport.watchSeatTurns([bot]), true)
+  sessions = [...sessions, seat()]
+  assert.equal(await transport.watchSeatTurns([bot]), true)
+  assert.equal(transport.currentWork(bot).state, 'working')
+})
 test('normal stop acceptance invalidates synchronously and sent is not idle', async t => {
   const { transport } = fixture(t, { requestStop: async () => ({ status: 'sent', targets: [{ status: 'sent', session_id: bot.id }] }) })
   await transport.watchSeatTurns([bot])
