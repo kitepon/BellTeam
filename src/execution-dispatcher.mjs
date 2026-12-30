@@ -61,7 +61,7 @@ const asyncMethods = {
     'judgeLimitWait', 'runClone', 'sendClone', 'stopClone', 'cloneStatus', 'onCloneTurn', 'onCloneWords'],
   administration: ['configureFromMcp', 'update', 'reconcile', 'readConfigurationOperation', 'stop', 'restart', 'remove'],
   goals: ['list', 'inspect', 'mutate'],
-  accounts: ['list', 'prepare', 'resetLimits', 'removeLogin'],
+  accounts: ['list', 'prepare', 'resetLimits', 'removeLogin', 'effectiveSlot'],
 }
 const syncMethods = {
   transport: ['session', 'currentWork', 'currentWorkBinding', 'shownInSelfTurn', 'consumeShownWords',
@@ -119,7 +119,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   const reporter = sink => report => retired() ? Promise.resolve() : track(sink(report))
   const enter = () => { if (phase !== 'running') throw failure('EXECUTION_NOT_ACCEPTING') }
   // Reads stay available while an exchange drains; the old state is a valid (possibly stale) view.
-  const readable = request => request.type === 'project' || ['transport.runningBots', 'transport.seatCapabilities', 'transport.seatInspect'].includes(request.method)
+  const readable = request => request.type === 'project' || ['transport.runningBots', 'transport.seatCapabilities', 'transport.seatInspect', 'accounts.effectiveSlot'].includes(request.method)
   const enterFor = request => { if (!(readable(request) ? ['running', 'quiescing', 'quiesced'].includes(phase) : phase === 'running')) throw failure('EXECUTION_NOT_ACCEPTING') }
   const track = value => {
     if (!value || typeof value.then !== 'function') return value
@@ -288,7 +288,8 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   const engines = { transport, administration, goals,
     accounts: { list: () => accounts.list(), prepare: (harness, slot) => accounts.prepare(harness, slot),
       resetLimits: (slot, observedLimits, harness) => accounts.resetLimits(slot, observedLimits, harness),
-      removeLogin: (harness, slot) => accounts.removeLogin(harness, slot) } }
+      removeLogin: (harness, slot) => accounts.removeLogin(harness, slot),
+      effectiveSlot: (harness, model) => accounts.effectiveSlot(harness, model) } }
   const deliveryMethods = new Set(['transport.turn', 'transport.notify', 'transport.notifyReport', 'transport.setupTest', 'transport.forkInquiry', 'transport.runClone', 'transport.sendClone'])
   const invoke = (request, type) => {
     enterFor({ type, method: request?.method }); validateRequest(request, type)
