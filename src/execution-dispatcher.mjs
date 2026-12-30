@@ -58,7 +58,7 @@ const asyncMethods = {
     'reconcileConfiguration', 'stop', 'interrupt', 'interruptMany', 'reconcileLaunch', 'closeLaunch',
     'observe', 'seatCapabilities', 'seatControl', 'seatInspect', 'goalTargets', 'closeIdle', 'stopForConfiguration', 'turn', 'setupTest', 'notify', 'notifyReport',
     'idle', 'restartIfIdle', 'updateWorkSummary', 'seatTurns', 'watchSeatTurns', 'screenKey', 'screenApproval', 'forkInquiry', 'streamSend', 'streamSendBound', 'readSeatImage',
-    'judgeLimitWait', 'runClone', 'sendClone', 'stopClone', 'cloneStatus', 'onCloneTurn', 'onCloneWords'],
+    'judgeLimitWait', 'reviewCutTurns', 'runClone', 'sendClone', 'stopClone', 'cloneStatus', 'onCloneTurn', 'onCloneWords'],
   administration: ['configureFromMcp', 'update', 'reconcile', 'readConfigurationOperation', 'stop', 'restart', 'remove'],
   goals: ['list', 'inspect', 'mutate'],
   accounts: ['list', 'prepare', 'resetLimits', 'removeLogin'],

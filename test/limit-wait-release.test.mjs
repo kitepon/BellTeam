@@ -29,17 +29,18 @@ async function setup(t) {
     } })
   // The same object shape as the usage settings facade.
   const settings = { updateRateLimitFallback: async input => input }
-  releaseHeldOnSave({ bots, settings, receipts })
+  const reviewed = []
+  releaseHeldOnSave({ bots, settings, receipts, reviewCutTurns: botIds => { reviewed.push(botIds) } })
   const ids = []
   for (const message of ['one', 'two', 'three']) ids.push((await receipts.sendmessage({ from: 'bot-sender', target: 'bot-target', message })).delivery_id)
   await receipts.drain()
   assert.deepEqual(await receipts.drain(), []) // held: execution is not asked again
   state.asked.length = 0
-  return { bots, receipts, settings, state, ids }
+  return { bots, receipts, settings, state, ids, reviewed }
 }
 
 test('a changed model releases the held messages, which arrive in saved order', async t => {
-  const { bots, receipts, state, ids } = await setup(t)
+  const { bots, receipts, state, ids, reviewed } = await setup(t)
   await bots.update('bot-sender', { model: 'new' })
   await bots.update('bot-target', { name: 'renamed' })
   assert.deepEqual(state.asked, []) // another member, or nothing execution launches with
@@ -47,6 +48,7 @@ test('a changed model releases the held messages, which arrive in saved order', 
   assert.deepEqual(state.asked, ids)
   await receipts.drain()
   assert.deepEqual(state.arrived, ['one', 'two', 'three'])
+  assert.deepEqual(reviewed, [['bot-sender'], ['bot-target']]) // each model save, not the rename
 })
 
 test('a change to a model that is limited too keeps them queued until the new reset time', async t => {
@@ -61,7 +63,9 @@ test('a change to a model that is limited too keeps them queued until the new re
 })
 
 test('a saved fallback list releases every held message', async t => {
-  const { settings, state, ids } = await setup(t)
+  const { settings, state, ids, reviewed } = await setup(t)
   assert.deepEqual(await settings.updateRateLimitFallback({ patterns: [] }), { patterns: [] })
   assert.deepEqual(state.asked, ids)
+  await new Promise(setImmediate)
+  assert.deepEqual(reviewed, [undefined]) // every recorded cut
 })
