@@ -3,6 +3,7 @@ import { configurationUUID } from './configuration-request.mjs'
 import { json, readJson } from './http-response.mjs'
 import { createMemberProfileApi } from './members/profiles-http.mjs'
 import { createBotConversationApi } from './http-conversation-api.mjs'
+import { seatNoticesIn } from './http-accounts-api.mjs'
 import { SEAT_CAPABILITIES_SCHEMA } from './execution-seat-capabilities.mjs'
 
 export function createBotApi(options) {
@@ -79,7 +80,10 @@ export function createBotApi(options) {
         return json(response, error?.status ?? 400, { error: error?.code ?? error?.message ?? 'SEAT_CONTROL_FAILED' })
       }
     }
-    const handled = await profiles(request, response, url, measureRoster)
+    // Member reads carry the seat's launch notice; answer it in the caller's Accept-Language.
+    const language = request.method === 'GET' ? request.headers?.['accept-language'] : undefined
+    const read = language ? createMemberProfileApi({ ...options, transport: seatNoticesIn(transport, language) }) : profiles
+    const handled = await read(request, response, url, measureRoster)
     if (handled !== false) return handled
     const operationMatch = url.pathname.match(/^\/api\/bots\/([a-z0-9-]+)\/configuration-operations\/([^/]+)$/u)
     if (operationMatch) {

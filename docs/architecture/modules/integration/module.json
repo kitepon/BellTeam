@@ -339,6 +339,7 @@
     "scripts/dev-home-server.mjs",
     "scripts/i18n/",
     "test/a115-cross-site-write.test.mjs",
+    "test/http-bot-seat-notice.test.mjs",
     "test/a149-members-lease-acceptance.test.mjs",
     "test/application-runtime.test.mjs",
     "test/process-wait-parent-wiring.test.mjs",
