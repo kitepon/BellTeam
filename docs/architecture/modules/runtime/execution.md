@@ -148,6 +148,26 @@ flowchart TD
 | Effect | A bias in the kernel's badness heuristic, like the section above: no victim order is guaranteed, the body is not immune, and a working seat can still be killed when only working seats are left. It adds two short seat commands (about 0.1 s) per turn. |
 | Rollout | Execution module row plus the container row only if rows.py names one; an older body or module simply never biases (no refusal). |
 
+### Body-started commands: same class as a working seat (design, 2026-12-31; not implemented until audited)
+
+Problem: process waits and command schedules run through seat-exec and stay at 1000, so under memory pressure the kernel takes them before every working seat (500). Read back 2026-12-31: a running process wait's `sh` / `bash` tree at 1000; 40 GiB box, `oom_kill` 100 in 78 minutes; two waits ended by SIGKILL (that the OOM killer ended them is inferred, not read from the kernel log). Such a command is not re-run.
+
+```mermaid
+flowchart LR
+  Sched["scheduler.runShellCommand (members)<br/>process wait / command schedule"] -->|"seat runner: /usr/bin/env BELLTEAM_OOM_BIAS=500 sh -c COMMAND"| Entry["seat-exec: adj 1000"]
+  Entry --> Wrapper["run-seat-command (runtime)<br/>writes 500 to itself"]
+  Wrapper --> Cmd["command tree inherits 500"]
+```
+
+| Contract | Value |
+| --- | --- |
+| Port | the existing leading assignment of a `/usr/bin/env` command (same as `BELLTEAM_OOM_BIAS=0`); no new runner option |
+| Accepted values | `0` (the parent's own Aiterm only) and `500` (body-started one-off commands). Any other value is ignored and the command stays at 1000 |
+| State owner | the process's own `oom_score_adj`; nothing is stored, nothing to restore after a restart |
+| Failure | the write fails: the command still starts at 1000 (best effort, as today) |
+
+Order under pressure after the change: quiet seats (1000), then working seats and body-started commands (500, largest first), then the body and its Aiterm (0). The kernel's order stays a bias, not a guarantee. A large job started as a process wait is still chosen before a small one. Memory limits are unchanged.
+
 ## Box memory bound: BellTeam's demand stays inside its own cgroup (Molly, 2026-11-11)
 
 Production 2026-11-09..11 (Trony, Emma's host assessment r20): the host OOM killer fired 30 times in 48 h. The body container had no memory bound (`HostConfig.Memory` 0, cgroup `memory.max` max), so one runaway seat-side process (a `node` at 5.4-8.0 GB anon killed 7 times on 11-09 14:15-14:18 JST; a `grep` at 3.8 GB on 11-10 10:46) plus the other seats pushed the whole host into global OOM. The kernel then also chose processes outside BellTeam (the nightly backup `tar`, spotter, dbus, systemd). The seat bias above only biases victim selection; it never stops BellTeam's demand from reaching the host.
