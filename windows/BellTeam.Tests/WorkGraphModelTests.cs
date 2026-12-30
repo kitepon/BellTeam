@@ -55,6 +55,19 @@ public sealed class WorkGraphModelTests
         Assert.NotNull(model.Lines["c>a"].EndedAt);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)] // the snapshot can arrive before the canvas has a size
+    public void ALoneMemberStandsInTheMiddle(bool sizedFirst)
+    {
+        var model = NewModel(); var size = new GraphSize(800, 600);
+        if (sizedFirst) Frame(model, 0, size);
+        model.Apply(Snapshot("e", 1, [], [Node("a")], []), 0);
+        foreach (var t in Stride(0, 20, 1.0 / 60)) Frame(model, t, size);
+        var at = model.Bodies["a"].Position;
+        Assert.True(Math.Abs(at.X - 400) < 2 && Math.Abs(at.Y - 300) < 2, at.ToString());
+    }
+
     [Fact]
     public void LayoutStaysInsideAndApartWithManyMembers()
     {

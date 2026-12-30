@@ -504,8 +504,9 @@ public sealed class WorkGraphModel(Func<string, double> measureName)
         // Each axis: weaker gravity under 88 % filled, stronger over it.
         static double Gravity(double fill) => GravityBase * Math.Min(GravityMax, Math.Max(GravityMin, Math.Pow(fill / GravityTargetFill, GravityExponent)));
         var us = ids.Select(id => u[id]).ToList();
-        var gu = Gravity(us.Max(p => p.X) - us.Min(p => p.X) + s / w);
-        var gv = Gravity(us.Max(p => p.Y) - us.Min(p => p.Y) + (s + nameHeight) / h);
+        // A lone member has no span to fill, so span-following gravity would leave it where it entered: pull it to the middle.
+        var gu = ids.Count == 1 ? GravityBase : Gravity(us.Max(p => p.X) - us.Min(p => p.X) + s / w);
+        var gv = ids.Count == 1 ? GravityBase : Gravity(us.Max(p => p.Y) - us.Min(p => p.Y) + (s + nameHeight) / h);
         var frames = dt * FramesPerSecond;
         foreach (var id in ids)
         {

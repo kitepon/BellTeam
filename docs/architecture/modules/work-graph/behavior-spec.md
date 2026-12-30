@@ -94,7 +94,7 @@ Every frame, each node `i`:
 | Collision (points) | if `d < S × 2.2`, push both apart to `S × 2.2` | hard constraint |
 | Bounds (points) | clamp so the whole node (disc and name) stays inside `D` | hard constraint |
 
-`spanU = max(u) − min(u) + S / W` and `spanV = max(v) − min(v) + (S + nameHeight) / H`, over all non-leaving nodes, recomputed each frame. Gravity weakens when an axis is under 88 % filled and strengthens when it is over 88 %. So each axis settles near 88 % for any `n` and any aspect ratio, without a fixed center pull or a hard boundary press. `nameHeight` is the name line height (Apple `listNameFontSize` line, 18 pt on iPhone).
+`spanU = max(u) − min(u) + S / W` and `spanV = max(v) − min(v) + (S + nameHeight) / H`, over all non-leaving nodes, recomputed each frame. Gravity weakens when an axis is under 88 % filled and strengthens when it is over 88 %. So each axis settles near 88 % for any `n` and any aspect ratio, without a fixed center pull or a hard boundary press. A lone member has no span, so with one non-leaving node `gu = gv = 0.02` and it comes to the center of `D`. `nameHeight` is the name line height (Apple `listNameFontSize` line, 18 pt on iPhone).
 
 Integration: `vu = (vu + Fu × α) × 0.82`, `vv = (vv + Fv × α) × 0.82`, then `u += vu × (dt × 60)`, `v += vv × (dt × 60)`. Cap the speed in points: if `hypot(vu × W, vv × H) > 14`, scale both down to 14 pt per frame-equivalent.
 
