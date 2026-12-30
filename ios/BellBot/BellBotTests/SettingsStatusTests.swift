@@ -185,7 +185,7 @@ final class SettingsStatusTests: XCTestCase {
         XCTAssertEqual(SettingsPage.sections[1].pages, [.ai, .summary, .terminals])
         XCTAssertEqual(SettingsPage.sections[2].pages, [.notifications, .display])
         XCTAssertEqual(SettingsPage.sections[3].pages, [.connection, .integrations, .mcp])
-        XCTAssertEqual(SettingsPage.sections[4].pages, [.update, .advanced])
+        XCTAssertEqual(SettingsPage.sections[4].pages, [.retention, .update, .advanced])
         XCTAssertEqual(SettingsPage.sections[5].pages, [.billing, .about])
         XCTAssertEqual(SettingsPage.sections[6].pages, [.stop])
         XCTAssertEqual(SettingsPage.billing.title, "利用と課金・機種変更")
