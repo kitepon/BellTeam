@@ -485,8 +485,8 @@ Nici oprirea notificărilor nu a reușit. {0}</value></data>
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Ghid de instalare server</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>Conversația membrului pentru relații nu a fost găsită. Actualizează lista de membri și camere.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Oprește acțiunea curentă a lui {0}</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>—răspuns la un fragment</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>—răspuns</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}—răspuns la un fragment</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}—răspuns</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Vorbește cu {0}</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Scrie un mesaj…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>La cele noi</value></data>

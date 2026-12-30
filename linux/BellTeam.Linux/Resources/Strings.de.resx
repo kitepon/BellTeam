@@ -485,8 +485,8 @@ Auch das Beenden der Benachrichtigungen ist fehlgeschlagen. {0}</value></data>
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Server-Einrichtung</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>Der Chat des Graph-Mitglieds wurde nicht gefunden. Aktualisiere die Liste der Mitglieder und Räume.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Aktuellen Vorgang von {0} stoppen</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>Antwort auf einen Nachrichtenausschnitt</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>Antwort an</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>Antwort auf einen Nachrichtenausschnitt von {0}</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>Antwort an {0}</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Sprich mit {0}</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Nachricht eingeben…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>Zum Neuesten</value></data>

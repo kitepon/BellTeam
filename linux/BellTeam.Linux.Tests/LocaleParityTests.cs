@@ -46,4 +46,19 @@ public class LocaleParityTests
         }
         Assert.True(problems.Count == 0, string.Join("\n", problems.Take(30)));
     }
+
+    // The quote bar is one text per language: the name has a place in it and never runs into a Latin word.
+    [Fact]
+    public void QuoteBarTextPlacesTheSenderInEveryLanguage()
+    {
+        var files = Directory.GetFiles(Path.Combine(RepoRoot(), "linux/BellTeam.Linux/Resources"), "Strings*.resx");
+        Assert.Equal(43, files.Length);
+        foreach (var file in files)
+            foreach (var key in new[] { "MainWindow_UpdateQuoteBar_1", "MainWindow_UpdateQuoteBar_2" })
+            {
+                var text = Load(file)[key];
+                Assert.True(text.Split("{0}").Length == 2 && !Regex.IsMatch(text, @"\{0\}[A-Za-z\u00C0-\u024F]|[A-Za-z\u00C0-\u024F]\{0\}"),
+                    Path.GetFileName(file) + " " + key + ": " + text);
+            }
+    }
 }

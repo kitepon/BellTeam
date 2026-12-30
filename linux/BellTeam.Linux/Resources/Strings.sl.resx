@@ -485,8 +485,8 @@ Tudi ustavitve obvestil ni bilo mogoče dokončati. {0}</value></data>
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Vodnik za namestitev strežnika</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>Pogovora s članom za diagram povezav ni mogoče najti. Osvežite seznam članov in sob.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Ustavi trenutno dejanje za {0}</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>: odgovor na del sporočila</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>: odgovor</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}: odgovor na del sporočila</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}: odgovor</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Klepetajte z {0}</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Vnesite sporočilo…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>Na najnovejše</value></data>

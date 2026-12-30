@@ -485,8 +485,8 @@
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>คู่มือติดตั้งเซิร์ฟเวอร์</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>ไม่พบแชตของสมาชิกในผังความสัมพันธ์ โปรดรีเฟรชรายชื่อสมาชิกและห้อง</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>หยุดการทำงานปัจจุบันของ {0}</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>ตอบบางส่วนของข้อความ</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>ตอบกลับถึง</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>ตอบบางส่วนของข้อความจาก {0}</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>ตอบกลับถึง {0}</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>มาคุยกับ {0} กัน</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>พิมพ์ข้อความ…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>ล่าสุด</value></data>

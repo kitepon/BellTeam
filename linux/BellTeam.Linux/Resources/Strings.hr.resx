@@ -485,8 +485,8 @@ Nije dovršeno ni zaustavljanje obavijesti. {0}</value></data>
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Vodič za postavljanje poslužitelja</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>Razgovor člana grafa odnosa nije pronađen. Osvježite popis članova i soba.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Zaustavi trenutačnu radnju za {0}</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>— odgovor na dio poruke</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>— odgovor</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}— odgovor na dio poruke</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}— odgovor</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Razgovarajmo s {0}</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Unesite poruku…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>Na najnovije</value></data>

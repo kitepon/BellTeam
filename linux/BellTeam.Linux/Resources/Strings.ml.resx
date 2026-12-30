@@ -485,8 +485,8 @@
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>സെർവർ സജ്ജീകരണ ഗൈഡ്</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>ബന്ധചിത്ര അംഗത്തിന്റെ സംഭാഷണം കണ്ടെത്തിയില്ല. അംഗങ്ങളുടെയും റൂമുകളുടെയും പട്ടിക പുതുക്കുക.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>{0}ന്റെ നിലവിലെ പ്രവർത്തനം നിർത്തുക</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>യുടെ സന്ദേശഭാഗത്തിനുള്ള മറുപടി</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>യ്ക്കുള്ള മറുപടി</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}യുടെ സന്ദേശഭാഗത്തിനുള്ള മറുപടി</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}യ്ക്കുള്ള മറുപടി</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>{0}നോട് സംസാരിക്കാം</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>സന്ദേശം നൽകുക…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>പുതിയതിലേക്ക്</value></data>

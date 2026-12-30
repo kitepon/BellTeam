@@ -485,8 +485,8 @@
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>ਸਰਵਰ ਸੈੱਟਅੱਪ ਗਾਈਡ</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>ਸਬੰਧ ਨਕਸ਼ੇ ਦੇ ਮੈਂਬਰ ਦੀ ਗੱਲਬਾਤ ਨਹੀਂ ਮਿਲੀ। ਮੈਂਬਰਾਂ ਅਤੇ ਰੂਮਾਂ ਦੀ ਸੂਚੀ ਤਾਜ਼ਾ ਕਰੋ।</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>{0} ਦੀ ਮੌਜੂਦਾ ਕਾਰਵਾਈ ਰੋਕੋ</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>ਦੇ ਸੁਨੇਹੇ ਦੇ ਹਿੱਸੇ ਦਾ ਜਵਾਬ</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>ਨੂੰ ਜਵਾਬ</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}ਦੇ ਸੁਨੇਹੇ ਦੇ ਹਿੱਸੇ ਦਾ ਜਵਾਬ</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}ਨੂੰ ਜਵਾਬ</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>{0} ਨਾਲ ਗੱਲ ਕਰੋ</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>ਸੁਨੇਹਾ ਲਿਖੋ…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>ਨਵੀਨਤਮ ਵੱਲ</value></data>

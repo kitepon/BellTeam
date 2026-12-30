@@ -485,8 +485,8 @@
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>सर्व्हर स्थापना मार्गदर्शक</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>संबंध आलेखासाठीच्या सदस्याचे संभाषण सापडले नाही. सदस्य आणि रूमची यादी रीफ्रेश करा.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>{0}ची चालू क्रिया थांबवा</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>च्या संदेशाच्या भागाला उत्तर</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>ला उत्तर</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}च्या संदेशाच्या भागाला उत्तर</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}ला उत्तर</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>{0}शी बोला</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>संदेश लिहा…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>नवीनतम</value></data>

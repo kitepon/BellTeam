@@ -485,8 +485,8 @@
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>सर्वर सेटअप गाइड</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>संबंध-चित्र सदस्य की बातचीत नहीं मिली।सदस्य और रूम की सूची अपडेट करें।</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>{0} की मौजूदा कार्रवाई रोकें</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>के संदेश के अंश का जवाब</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>को जवाब</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}के संदेश के अंश का जवाब</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}को जवाब</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>{0} से बात करें</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>संदेश लिखें…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>नवीनतम</value></data>

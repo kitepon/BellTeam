@@ -485,8 +485,8 @@
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Руководство по установке сервера</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>Диалог участника карты связей не найден. Обновите список участников и комнат.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>{0}: остановить текущую операцию</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>: ответ на часть сообщения</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>: ответ</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}: ответ на часть сообщения</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}: ответ</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Начните диалог с {0}</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Введите сообщение…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>К последним</value></data>

@@ -485,8 +485,8 @@ Proses penghentian notifikasi juga gagal diselesaikan. {0}</value></data>
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Panduan instalasi server</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>Percakapan anggota diagram relasi tidak ditemukan. Perbarui daftar anggota dan Ruang.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Hentikan tindakan {0} saat ini</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>Balasan ke sebagian pesan</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>Balasan kepada</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>Balasan ke sebagian pesan {0}</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>Balasan kepada {0}</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Mari bicara dengan {0}</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Tulis pesan…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>Ke terbaru</value></data>

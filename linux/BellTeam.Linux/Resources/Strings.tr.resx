@@ -485,8 +485,8 @@ Bildirimleri kapatma işlemi de tamamlanamadı. {0}</value></data>
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Sunucu kurulum rehberi</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>İlişki Grafiği üyesinin sohbeti bulunamadı. Üye ve oda listesini yenileyin.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>{0} için geçerli işlemi durdur</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>—iletisinin bir kısmına yanıt</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>—yanıt</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}—iletisinin bir kısmına yanıt</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}—yanıt</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>{0} ile konuşun</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Mesaj yazın…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>En yeniye</value></data>
