@@ -1,4 +1,4 @@
-import { TimelineIndex, timelinePage, fullTimeline, cardWindow, pageLimit } from './timeline-index.mjs'
+import { TimelineIndex, timelinePage, fullTimeline, cardWindow, pageLimit, LIST_MAX_LIMIT } from './timeline-index.mjs'
 import { plainQuoteText } from './reply-reference.mjs'
 import { MESSAGE_MAX_BYTES } from './message-assets.mjs'
 
@@ -18,8 +18,7 @@ export function createMessageViews({ rooms, store, secretRequests, ownerQuestion
       : store.timelineView ? await store.timelineView(id, seat) : new TimelineIndex(await store.timeline(id)))
     return [base, ...(isCloneSeat(seat) ? [] : extras(kind, id, recent))]
   }
-  const timeline = async (kind, id) => fullTimeline(await sources(kind, id))
-  const messagePage = async (kind, id, url) => {
+  const messagePage = async (kind, id, url, { guide = true } = {}) => {
     let page
     // clone-chat.md "Log filter": the route validated it. A clone's page holds no cards or machine rows (they are the main seat's).
     const seat = (kind === 'bots' && url.searchParams.get('seat')) || undefined
@@ -39,7 +38,7 @@ export function createMessageViews({ rooms, store, secretRequests, ownerQuestion
     } else page = timelinePage(await sources(kind, id, null, false, seat), url)
     const items = await Promise.all(page.items.map(async entry => {
       const item = webMessage(entry)
-      if (!ownerSecretGuide || item.kind !== 'secret_request' || !item.secret_request) return item
+      if (!guide || !ownerSecretGuide || item.kind !== 'secret_request' || !item.secret_request) return item
       try {
         const request = item.secret_request
         const guide = await ownerSecretGuide({ requestId: request.id, botId: request.botId, roomId: request.roomId ?? null })
@@ -52,6 +51,35 @@ export function createMessageViews({ rooms, store, secretRequests, ownerQuestion
     return { ...page, items }
   }
 
+  // The export holds the whole conversation, oldest first. A member's machine rows below the memory window are only in the file, so it walks
+  // the pages the chat scrolls through: first back to the oldest, keeping the cursors alone, then forward one page at a time (bounded memory).
+  const timeline = async (kind, id) => fullTimeline(await sources(kind, id))
+  async function* exportRows(kind, id) {
+    if (kind !== 'bots' || !store?.messagePage || !machineStream?.page) {
+      for (const item of await timeline(kind, id)) yield webMessage(item)
+      return
+    }
+    const read = before => messagePage(kind, id, new URL(`http://export/?limit=${LIST_MAX_LIMIT}${before ? `&before=${encodeURIComponent(before.id)}&before_at=${encodeURIComponent(before.at)}` : ''}`), { guide: false })
+    let page = await read()
+    const newest = page.items, cursors = [], used = new Set()
+    while (page.has_more && page.items.length) {
+      const first = page.items[0]
+      // A cursor seen twice means the pages do not move back: fail the export, never hand out a part of it as the whole.
+      if (used.has(first.id)) throw new Error('CONVERSATION_EXPORT_STALLED')
+      used.add(first.id)
+      cursors.push(first)
+      page = await read(first)
+    }
+    let previous = new Set()
+    for (let i = cursors.length - 1; i >= -1; i--) {
+      const items = i < 0 ? newest : (await read(cursors[i])).items
+      for (const item of items) if (!previous.has(item.id)) yield item
+      previous = new Set(items.map(item => item.id))
+    }
+  }
+
+  // The export's row stream travels with the full-timeline function the HTTP assembly already hands to the export route.
+  timeline.rows = exportRows
   return { sources, timeline, messagePage }
 }
 

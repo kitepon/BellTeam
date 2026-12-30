@@ -42,6 +42,8 @@
 | machine-stream | execution→`seatStream.ingest/cursor`（席ごとのenvelope）、Ownerの`POST /api/seat-requests/:request_id/answer` | 機械席のstream行を保存・cursor管理し、全種類を`machine_event`として履歴・SSEへ。質問/承認はカード。回答は`streamSend`で席へデータとして返す。本体のメモリには席ごとに直近の窓（2000件）だけを置き、それより古いページ・`line`・`rowSource`はfileから読む（[machine-stream.md](machine-stream.md) 「The body holds a window」）。詳細は[machine-stream.md](machine-stream.md) | MachineStream、createSeatRequestApi |
 | room-access | roomsとroom ID、caller ID | 部屋存在/所属の検証。既存ROOM_NOT_FOUND/ROOM_MEMBER_REQUIREDを返す（代表Botは2026-12-04のOwner指示で廃止。代表の検証は無い） | room-access.mjs |
 
+書き出し（`GET /api/{bots|rooms}/{id}/export`）は会話の全件を古い順に持つ。`createMessageViews().timeline(kind,id)`は1行ずつ返し、席の記録はメモリの窓より古い分もファイルから読む: まず画面と同じ`messagePage`を最古まで戻ってカーソルだけを残し、次に古いページから順に返す（メモリはページ単位）。本文も1行ずつ送る。ページが戻らなくなった時は途中の分を全件として渡さず失敗する。
+
 membership-cleanupの対象Bot画像prepare/drain/opaque lease/cancelと初回readRemovalStates providerは[保存画像の削除境界](delivery.md#対象bot削除の保存境界)、RoomRegistryのclaimDue/skipDueは[予定の消化保存](rooms.md#部屋予定の消化保存)を正本とする。両方とも同じ親実体を保持し、membersは公開窓口だけを呼ぶ。
 
 HTTPの機能固有handlerは`http-conversation-api.mjs`（Bot履歴/投稿/queue、export、SSE/保存画像）。queueの`running`行へ作業中の言葉`workingWord`を付ける契約は[working-word.md](working-word.md)が正本、`http-room-api.mjs`、`http-delivery-api.mjs`に置く。MCPの会話/部屋toolは`mcp-conversation-tools.mjs`のconversationTools/callConversationToolにschema・説明・処理をまとめる。部屋予定のMCP schema/handlerはmembersが持ち、room-accessを使う。
