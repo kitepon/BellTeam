@@ -11,7 +11,7 @@ import { createModuleExchangeMutex } from '../src/module-exchange-mutex.mjs'
 import { MODULE_CONCURRENCY } from '../src/module-ipc.mjs'
 
 const a = 'a'.repeat(64), bad = 'b'.repeat(64), hang = 'c'.repeat(64)
-async function setup(t, { mode = '', prepare = async () => {}, membersAdmission, exchangeMutex } = {}) {
+async function setup(t, { mode = '', prepare = async () => {}, membersAdmission, exchangeMutex, onGeneration = () => {}, onEffect } = {}) {
   const root = await mkdtemp(join(process.cwd(), '.members-controller-')), children = [], generations = []
   await mkdir(join(root, 'state/bots'), { recursive: true }); await mkdir(join(root, 'owner'))
   await writeFile(join(root, 'state/bots/.initialized'), '')
@@ -31,7 +31,7 @@ async function setup(t, { mode = '', prepare = async () => {}, membersAdmission,
     children.push(child); return child
   })
   syncBuiltinESMExports()
-  const controller = createMembersProcess({ root, membersAdmission, exchangeMutex, onGeneration: value => generations.push(value),
+  const controller = createMembersProcess({ root, membersAdmission, exchangeMutex, onEffect, onGeneration: value => { generations.push(value); onGeneration(value) },
     prepareRelease: async (versionId, options) => { await prepare(versionId, options); return { versionId,
       appRoot: `/run/bellteam-maintenance/members/releases/${versionId}/payload`, protocolVersion: 1,
       stateCompatibility: MEMBERS_STATE_COMPATIBILITY, sourceCommit: 'e'.repeat(40), platform: { os: 'linux', arch: 'amd64' } } } })
@@ -219,4 +219,39 @@ test('automatic recovery of the adopted child preserves state without parent rec
   assert.equal(x.controller.snapshot().available, true)
   assert.equal(x.controller.snapshot().currentVersionId, before.currentVersionId)
   await x.controller.close()
+})
+
+test('a callback saved during an exchange is held for the new child, not failed (r18)', async t => {
+  const gate = new MembersAdmission(), sent = []
+  let lease, preparations = 0, generation = 0, x
+  const save = () => { const result = x.controller.callback('profiles.cli', {}, { membersLease: lease }); result.catch(() => {}); sent.push(result) }
+  x = await setup(t, { membersAdmission: gate,
+    // second prepare: the old child answered quiesce and still runs; second generation: the new child is initializing.
+    prepare: async () => { if (++preparations === 2) save() },
+    onGeneration: () => { if (++generation === 2) setImmediate(save) } })
+  await x.controller.start()
+  lease = gate.enter()
+  await x.controller.replace(a)
+  assert.equal(sent.length, 2)
+  for (const result of await Promise.all(sent)) assert.deepEqual(result, { botIds: [] })
+  assert.equal(x.children[0].signalCode, null)
+  gate.finish(lease)
+})
+
+for (const [name, end] of [['close()', x => x.controller.close()], ['a child crash', async x => {
+  x.children[0].kill('SIGKILL')
+  while (x.children.length < 2 || !x.controller.snapshot().available) await new Promise(resolve => setTimeout(resolve, 50))
+}]]) test(`${name} does not hold a callback its own effect is waiting for (r18)`, { timeout: 20000 }, async t => {
+  let x, entered, release
+  const waiting = new Promise(resolve => { entered = resolve }), gate = new Promise(resolve => { release = resolve })
+  x = await setup(t, { mode: 'effect-callback', onEffect: async (method, params, context) => {
+    entered(); await gate
+    await x.controller.callback('profiles.cli', {}, { membersLease: context.membersLease, membersEffect: context.membersEffect }).catch(() => {})
+    return {}
+  } })
+  await x.controller.start()
+  void x.controller.request('removals.read', {}).catch(() => {})
+  await waiting
+  const ending = end(x); setImmediate(release)
+  await ending
 })

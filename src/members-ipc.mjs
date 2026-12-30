@@ -203,9 +203,9 @@ export function createMembersChildChannel({ validateRequest, dispatch, validateC
       }
       check(['root', 'callback'].includes(message.kind) && contextValid(message.context)
         && message.context.generation === generation && message.context.rootId === String(message.id))
-      // A sealed child (quiesce drained its in-flight work) takes no further root, continuation included: the parent holds it
+      // A sealed child (quiesce drained its in-flight work) takes no further root or callback, continuation included: the parent holds it
       // for the next generation, so no late root can keep exit from succeeding (a149b).
-      check(received[message.kind] < MODULE_CONCURRENCY && (message.kind === 'callback' || accepting || message.context.continuation && !sealed), 'MEMBERS_NOT_ACCEPTING')
+      check(received[message.kind] < MODULE_CONCURRENCY && (message.kind === 'callback' ? !sealed : accepting || message.context.continuation && !sealed), 'MEMBERS_NOT_ACCEPTING')
       const validate = message.kind === 'callback' ? validateCallback : validateRequest
       check(validate(message.method, message.params, message.context) !== false)
       const context = Object.freeze({ ...message.context })
