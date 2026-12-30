@@ -36,7 +36,7 @@ flowchart LR
   Model --> Screen["ApprovalsScreen：待ち／保留／済み・出どころの絞り込み（外部だけ。BellTeamの出どころは、工程とのつながりを足す時に加える）・今日の回答の輪<br/>ApprovalCard"]
   Screen -->|"札を押す"| Detail["ApprovalDetailView：背景・添付（blob を id と照合）・答えを選ぶ・指示を書いて返す・保留にする"]
   Detail -->|"answer / hold → ApprovalsModel.send → Link（ApprovalWriteOutcome）→ 部品"| Comp
-  Link -.->|"結果：accepted → 結果の文（届いた）/ closedElsewhere・stale・draftKept・refused → 文を出して選びは残す。自動では再送しない"| Model
+  Link -.->|"結果：accepted → 結果の文（届いた）/ closedElsewhere・stale・draftKept・refused → 文を出して選びは残す。自動では再送しない。打った文と添付は accepted の時だけ消す"| Model
   Model -->|"gate = join"| CJ
   Model -->|"gate = notEntitled / updateRequired"| GateView["ApprovalGateView：文と『確かめ直す』『今すぐ試す』（retryNow）だけ"]
 ```

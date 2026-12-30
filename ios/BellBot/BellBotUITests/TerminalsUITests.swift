@@ -300,13 +300,13 @@ final class TerminalsUITests: XCTestCase {
         XCTAssertEqual(submit["referencePrefix"] as? String, "op://")
         app.terminate()
 
-        // Not connected: only the paste path, with the short guide to 設定の「1Password連携」.
+        // Not connected: only the paste path, with no mention of 1Password.
         _ = try await call("/test/mode?onepassword=0")
         var second = launch(["-bellbot-preview-terminals", "-bellbot-preview-settings", "terminals", "-bellbot-preview-terminal", "setkey:sleeping-mini"])
         XCTAssertTrue(second.textViews["secret-value"].waitForExistence(timeout: 10))
         XCTAssertFalse(second.buttons["1Passwordから選ぶ"].exists)
-        XCTAssertTrue(second.descendants(matching: .any)["secret-note"].label.contains("設定の「1Password連携」"))
-        shot(second, "57-ssh-card-paste-with-guide")
+        XCTAssertFalse(second.descendants(matching: .any)["secret-note"].label.contains("1Password"))
+        shot(second, "57-ssh-card-paste")
         second.terminate()
 
         // An older body without the key list: the paste path and one calm line, no choices.

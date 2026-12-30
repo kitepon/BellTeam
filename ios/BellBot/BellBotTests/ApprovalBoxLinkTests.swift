@@ -127,6 +127,13 @@ final class ApprovalBoxLinkTests: XCTestCase {
         XCTAssertEqual(model.summary?.byOrigin.bellteam, 0)
     }
 
+    func testAnAnswerThatDidNotArriveReportsNotAccepted() async {
+        let model = ApprovalsModel(link: ApprovalBoxLink(origin: URL(string: "https://approval-box.invalid")!, anchor: { ASPresentationAnchor() }, bundleId: "dev.kitepon.bellbot.test.\(UUID().uuidString)"))
+        model.apply([record("d9", created: Date())])
+        let accepted = await model.answer(model.open[0], optionId: "a", text: "comment")
+        XCTAssertFalse(accepted)
+    }
+
     func testChartLinkFromTheIdsAndTheChart() throws {
         let json = #"{"epoch":"e","version":1,"projectId":"p1","name":"BellTeam開発","state":"verified","cards":[{"id":"pl/a","plan":"pl","taskId":"a","title":"前の工程","state":"done"},{"id":"pl/dec-1","plan":"pl","taskId":"dec-1","title":"この決裁の工程","state":"in-progress"},{"id":"pl/c","plan":"pl","taskId":"c","title":"次の工程","state":"pending"}],"edges":[{"from":"pl/a","to":"pl/dec-1","waiting":false},{"from":"pl/dec-1","to":"pl/c","waiting":true}]}"#
         let snapshot = try JSONDecoder().decode(LatticeChartSnapshot.self, from: Data(json.utf8))

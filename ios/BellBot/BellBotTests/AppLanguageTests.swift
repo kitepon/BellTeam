@@ -51,6 +51,18 @@ import XCTest
         XCTAssertTrue(AppLanguage.isJapanese)
     }
 
+    func testRoomHeaderCountsMembersWithPlurals() {
+        addTeardownBlock { @MainActor in AppLanguage.select(nil) }
+        AppLanguage.select("en")
+        XCTAssertEqual(String(localized: "\(1)人のルーム"), "1 member")
+        XCTAssertEqual(String(localized: "\(3)人のルーム"), "3 members")
+        AppLanguage.select("ru")
+        XCTAssertEqual(String(localized: "\(2)人のルーム"), "2 участника")
+        XCTAssertEqual(String(localized: "\(5)人のルーム"), "5 участников")
+        AppLanguage.select("ja")
+        XCTAssertEqual(String(localized: "\(3)人のルーム"), "3人のルーム")
+    }
+
     func testAnUnsupportedValueIsIgnored() {
         let store = defaults()
         store.set("xx", forKey: AppLanguage.storageKey)

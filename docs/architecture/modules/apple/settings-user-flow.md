@@ -70,7 +70,7 @@ flowchart TD
 | MCP | 使われているMCPを商用標準（変更不可）と個人用に分けて見せ、個人用を追加・削除する | `GET /api/mcp-servers` | `POST /api/mcp-servers`、`DELETE /api/mcp-servers/:id`、`POST /api/mcp-servers/sync` | サーバー（Body: personal-mcps） |
 | 外部連携 | 1Password連携（`onePassword`）と通話ブリッジ（`callBridge`） | `GET /api/settings`の`onePassword`・`callBridge` | `PATCH /api/settings/onePassword`、`PATCH /api/settings/callBridge` | サーバー |
 | アップデート | サーバーの部品を最新にする | `GET /api/updates`、保存した要求IDのGET、SSE `updates` | `POST /api/updates/plans`、`POST /api/updates/operations` | サーバー |
-| 詳細設定 | 稼働中に数えない処理（a64）と不具合記録送信（`diagnostics`、その他未知の機能。廃止済み`webPush`は除外） | `GET /api/running-exclusions`、`GET /api/settings`の`diagnostics` | `DELETE /api/running-exclusions/:id`、`PATCH /api/settings/diagnostics` | サーバー |
+| 詳細設定 | 稼働中に数えない処理（a64）と不具合記録の読み取り窓口（`diagnostics`、その他未知の機能。廃止済み`webPush`は除外） | `GET /api/running-exclusions`、`GET /api/settings`の`diagnostics` | `DELETE /api/running-exclusions/:id`、`PATCH /api/settings/diagnostics` | サーバー |
 | 利用と課金・機種変更 | 購読の状態・購入・復元・管理/解約・機種変更の引き継ぎ | `GET /api/subscription`、StoreKit | `POST /api/subscription/verify`、`POST /api/subscription/stripe/manage`、StoreKitの購入 | App Store＋サーバー |
 | このアプリについて | 版 | Bundle | — | この端末 |
 | 全体停止 | 全員のAIを止める・再開 | `GET /api/ai-control`、SSE `ai-control` | `PATCH /api/ai-control` | サーバー |

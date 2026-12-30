@@ -27,6 +27,17 @@ final class Stage4PerfFixTests: XCTestCase {
         XCTAssertEqual(WorkspacePathLinks.linked(source), WorkspacePathLinks.linkify(source))
     }
 
+    func testPanelCacheKeyCarriesTheLanguageInForce() {
+        addTeardownBlock { @MainActor in AppLanguage.select(nil) }
+        func key() -> String { PanelWebCache.key(botId: "a", roomId: nil, rail: "right") }
+        AppLanguage.select("ja")
+        let japanese = key()
+        AppLanguage.select("en")
+        XCTAssertNotEqual(key(), japanese)
+        AppLanguage.select("ja")
+        XCTAssertEqual(key(), japanese)
+    }
+
     func testPanelCacheKeepsTwoAndReadsAgainForANewLinkOrAnOldPage() {
         let cache = PanelWebCache()
         let url = URL(string: "about:blank")!

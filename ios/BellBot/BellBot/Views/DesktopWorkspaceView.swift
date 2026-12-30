@@ -290,7 +290,7 @@ struct DesktopWorkspaceView: View {
                             row(target: .bot(bot.id), name: bot.displayName, subtitle: CurrentWork.label(bot.currentWork),
                                 avatar: bot.avatar, color: AvatarTone.accent(for: bot), online: bot.online,
                                 working: bot.isWorking, fastMode: bot.fastMode,
-                                seatLaunch: bot.seatLaunch?.line, pinned: bot.isPinned,
+                                seatLaunch: bot.seatLaunch?.line, limitWait: bot.limitWait?.line, pinned: bot.isPinned,
                                 approvalPending: store.seatApprovalBots.contains(bot.id),
                                 cloneTotal: CloneCount.total(bot.activeCloneCount))
                             .botPinMenu(bot)
@@ -356,14 +356,14 @@ struct DesktopWorkspaceView: View {
 
     private func row(target: ChatTarget, name: String, subtitle: String, avatar: String, color: Color,
                      online: Bool, working: Bool = false, fastMode: Bool = false, seatLaunch: String? = nil,
-                     pinned: Bool = false, approvalPending: Bool = false, cloneTotal: Int? = nil) -> some View {
+                     limitWait: String? = nil, pinned: Bool = false, approvalPending: Bool = false, cloneTotal: Int? = nil) -> some View {
         Button {
             store.selectedTab = 0
             store.chatPath = [target]
             compactColumn = .detail
         } label: {
             SidebarRowLabel(name: name, subtitle: subtitle, avatar: avatar, color: color, isRoom: target.isRoom,
-                            online: online, working: working, fastMode: fastMode, seatLaunch: seatLaunch, pinned: pinned, approvalPending: approvalPending,
+                            online: online, working: working, fastMode: fastMode, seatLaunch: seatLaunch, limitWait: limitWait, pinned: pinned, approvalPending: approvalPending,
                             cloneTotal: cloneTotal,
                             selected: selection == target && store.selectedTab == 0, metrics: .current)
             .contentShape(Rectangle())
@@ -564,6 +564,7 @@ struct SidebarRowLabel: View {
     var working = false
     var fastMode = false
     var seatLaunch: String?
+    var limitWait: String?
     var pinned = false
     var approvalPending = false
     var cloneTotal: Int? = nil
@@ -588,6 +589,7 @@ struct SidebarRowLabel: View {
                 Text(subtitle).font(.system(size: metrics.detailFont)).foregroundStyle(BellTheme.muted)
                     .lineLimit(isRoom ? 1 : 2).fixedSize(horizontal: false, vertical: true)
                 if let seatLaunch { SeatLaunchLine(text: seatLaunch, size: metrics.detailFont) }
+                if let limitWait { SeatLaunchLine(text: limitWait, size: metrics.detailFont, color: BellTheme.warning, identifier: "limit-wait-line") }
             }
             Spacer(minLength: 0)
         }
