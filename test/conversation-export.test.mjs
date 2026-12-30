@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import test from 'node:test'
 import { createBellTeamServer } from '../src/http-server.mjs'
+import { createConversationApi } from '../src/http-conversation-api.mjs'
+import { createServer, get } from 'node:http'
 
 test('購読がなくてもBotとルームの会話を全件書き出せる', async t => {
   const messages = Array.from({ length: 130 }, (_, i) => ({ id: `m${i}`, message: `会話${i}`, at: new Date(i * 1000).toISOString() }))
@@ -26,5 +28,30 @@ test('購読がなくてもBotとルームの会話を全件書き出せる', as
     assert.equal(exported.messages.length, 130)
     assert.equal(exported.messages[0].image_url, '/api/message-images/bot/image.png')
     assert.equal(exported.messages[0].imageAsset, undefined)
+  }
+})
+
+test('相手がどこで切断しても行の列を閉じる（最初の行の前と送信中）', async t => {
+  for (const sending of [false, true]) {
+    const closed = Promise.withResolvers(), asked = Promise.withResolvers(), gone = Promise.withResolvers()
+    async function* rows() {
+      try {
+        asked.resolve()
+        if (!sending) await gone.promise
+        for (;;) yield { id: 'm', message: 'x'.repeat(65536) }
+      } finally { closed.resolve() }
+    }
+    const api = createConversationApi({ bots: new Map([['bot', { id: 'bot' }]]), rooms: {}, timeline: { rows } })
+    const server = createServer((request, response) => {
+      response.once('close', gone.resolve)
+      api(request, response, new URL(request.url, 'http://x'))
+    })
+    server.listen(0, '127.0.0.1')
+    await once(server, 'listening')
+    t.after(() => server.close())
+    const request = get(`http://127.0.0.1:${server.address().port}/api/bots/bot/export`, response => response.once('data', () => request.destroy()))
+    request.on('error', () => {})
+    if (!sending) { await asked.promise; request.destroy() }
+    await closed.promise
   }
 })
