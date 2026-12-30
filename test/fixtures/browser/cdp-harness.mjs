@@ -134,3 +134,7 @@ export function fakeChromium() {
   }
   return { serve, slot: slotOf, pages: name => [...slotOf(name).targets.values()] }
 }
+
+// Fake Chromium and Xvfb for the sidecar launcher tests. The tests SIGKILL the launcher, so the fakes end themselves once it is gone.
+export const FAKE_XVFB = '#!/bin/sh\nwhile kill -0 $PPID 2>/dev/null; do sleep 0.2; done\n'
+export const EXIT_WITH_LAUNCHER = 'const launcher = process.ppid; setInterval(() => { if (process.ppid !== launcher) process.exit() }, 100)'
