@@ -124,7 +124,7 @@ flowchart LR
 
 A room log is appended by both the Body and the child, so a row older than the newest one is normal. `TimelineIndex` orders and numbers only from the earliest position a change can reach (`set` and `setMany` share that path); rebuilding the whole id map per late row blocked the child past the Body's 5 s acknowledgement limit on a 620 k-row room. The limit is unchanged.
 
-The child and the Body each write one `BellTeam loop stall:` line when their event loop stands still for 500 ms or more (start, end, ms, thread CPU and run-queue wait, GC, the calls started last; the Body's side is in [integration](../integration/README.md#body-loop-stall-line-bug-332bfe76b23b-r2-2026-12-30)). The line is written one timer tick after the stall, because GC entries arrive after the pause; a failed `/proc` read leaves the CPU fields empty. Module: `src/loop-stall-log.mjs` (`watchLoopStalls`, `noteOperation`).
+The child and the Body each write one `BellTeam loop stall:` line when their event loop stands still for 500 ms or more (start, ms, thread CPU and run-queue wait, GC, the calls started last; the Body's side is in [integration](../integration/README.md#body-loop-stall-line-bug-332bfe76b23b-r2-2026-12-30)). The line is written one timer tick after the stall, because GC entries arrive after the pause; a failed `/proc` read leaves the CPU fields empty. Module: `src/loop-stall-log.mjs` (`watchLoopStalls`, `noteOperation`).
 
 ```mermaid
 flowchart LR
@@ -132,3 +132,12 @@ flowchart LR
   Dispatch["dispatcher.execute"] --> Note["noteOperation"] --> Watch
   Watch -->|"stall >= 500 ms"| Log["stderr line"]
 ```
+
+Line format (both processes): the module stderr record masks quoted text, redacts runs of 40 or more `[A-Za-z0-9+=_-]` and cuts at 300 characters ([module-process.md](../runtime/module-process.md) ML02, unchanged), so the line has no quotes and no JSON:
+
+```
+BellTeam loop stall: process=conversation start=2026-12-30T09:54:38.123Z ms=663 cpuMs=700 runqueueMs=38 gcMs=0 ops=history.page:room-6d9a1bb0,room.post
+```
+
+- Fields in this order; a time that cannot be read is `-`. The end is `start` + `ms`.
+- `ops` is last and newest first, `method` or `method:id`, joined by commas, so the 300-character cut drops only the oldest calls. `:` and `,` end a token, so a method, a Bot or room id or a UUID stays readable; an id of 40 or more such characters is redacted.
