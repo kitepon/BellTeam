@@ -10,7 +10,7 @@ export const HTTP_BODY_CEILING = 144004440
 // The same body as base64 text (the http op's `body`, the client line, the reply line) plus 1 MiB of JSON around it.
 export const HTTP_LINE_CEILING = Math.ceil(HTTP_BODY_CEILING / 3) * 4 + (1 << 20)
 // Op 'http' has no fixed total deadline (Sin c5r: a live answer must not be cut). Its bounds: the headers must arrive within timeoutSec (default 30 s), and once they have, a body that sends
-// nothing for HTTP_IDLE_MS ends the call ('The request timed out.'): that protects the child's side-by-side call slots from a dead upstream. Every hop that waits for the answer waits up to
+// nothing for HTTP_IDLE_MS ends the call ('The request timed out.'): that frees the Body's place (64 per module) a dead upstream would hold. Every hop that waits for the answer waits up to
 // HTTP_ANSWER_SECONDS, the one documented upper life of an http call (the same number as the default of http_stream_max_seconds), so no hop cuts a live answer first.
 export const HTTP_IDLE_MS = 300000, HTTP_ANSWER_SECONDS = 3600
 // Caller-socket request-line admission (README "Caller request-line admission", SEC-342); scripts/auth-mediation/relay.py repeats these numbers and a test keeps them equal.

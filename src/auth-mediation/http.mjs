@@ -425,7 +425,7 @@ export async function callHttp(fields, request, fetchImpl = fetch, rotation = nu
   const timedOut = () => Object.assign(new Error('The request timed out.'), { code: 'HTTP_FAILED' })
   // No total deadline: timeoutSec (default 30 s) bounds only the wait for the response headers; the body is bounded by silence (idleMs), see the protocol file.
   const send = async () => {
-    const control = new AbortController(), timer = setTimeout(() => control.abort(), streamMode ? streamMode.headerMs ?? HTTP_STREAM_HEADER_MS : (request.timeoutSec ?? 30) * 1000) // a stream too: its headers must come while the root slot is worth holding
+    const control = new AbortController(), timer = setTimeout(() => control.abort(), streamMode ? streamMode.headerMs ?? HTTP_STREAM_HEADER_MS : (request.timeoutSec ?? 30) * 1000) // a stream too: its headers must come while the Body's place for this call is worth holding
     try { return await fetchImpl(url, { method: request.method, headers, ...(body ? { body } : {}), redirect: 'manual', signal: streamMode ? AbortSignal.any([streamMode.signal, control.signal]) : control.signal }) }
     catch (error) { throw Object.assign(new Error(control.signal.aborted || error?.name === 'TimeoutError' ? 'The request timed out.' : 'The request failed.'), { code: 'HTTP_FAILED' }) }
     finally { clearTimeout(timer) }
