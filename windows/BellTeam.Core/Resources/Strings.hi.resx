@@ -515,6 +515,8 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>{0} पर यह फ़ोल्डर किसी Git रिपॉजिटरी के अंदर है। किसी भी रिपॉजिटरी के बाहर का फ़ोल्डर चुनें।</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>डिवाइस पर शुरू नहीं हो सकता: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>डिवाइस पर शुरू नहीं हो सकता।</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>उपयोग सीमा के कारण प्रतीक्षा में। {0} पर फिर शुरू होगा</value></data>
+  <data name="MemberState_LimitWait_2" xml:space="preserve"><value>उपयोग सीमा के कारण प्रतीक्षा में</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>मौजूदा काम पूरा होने पर सेटिंग लागू होगी। लागू होने की पुष्टि अभी नहीं हुई।</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLI ने सेटिंग बदलाव स्वीकार किया।</value></data>
   <data name="MemberState_Line_5" xml:space="preserve"><value>यह सहेजी गई पसंदीदा सेटिंग है। चालू CLI पर लागू होने की पुष्टि नहीं हुई।</value></data>

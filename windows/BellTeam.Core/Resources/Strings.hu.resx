@@ -515,6 +515,8 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>Ez a mappa a(z) {0} eszközön egy Git-tárolón belül van. Válasszon tárolón kívüli mappát</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Nem indítható az eszközön: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Nem indítható az eszközön.</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>A használati korlát miatt várakozik. Folytatás: {0}</value></data>
+  <data name="MemberState_LimitWait_2" xml:space="preserve"><value>A használati korlát miatt várakozik</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>A beállítások az aktuális munka után lépnek életbe. Az alkalmazásuk még nincs ellenőrizve.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>A CLI elfogadta a beállításmódosítást.</value></data>
   <data name="MemberState_Line_5" xml:space="preserve"><value>Ez a mentett kívánt beállítás. Alkalmazása a futó CLI-re nincs ellenőrizve.</value></data>

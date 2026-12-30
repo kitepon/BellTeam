@@ -515,6 +515,8 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>Den här mappen ligger i ett Git-repository på {0}. Välj en mapp utanför alla repositorier</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Kan inte starta på enheten: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Kan inte starta på enheten.</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Väntar på grund av användningsgränsen. Fortsätter {0}</value></data>
+  <data name="MemberState_LimitWait_2" xml:space="preserve"><value>Väntar på grund av användningsgränsen</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Inställningarna tillämpas när det pågående arbetet är klart. Tillämpningen är ännu inte bekräftad.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLI har tagit emot inställningsändringen.</value></data>
   <data name="MemberState_Line_5" xml:space="preserve"><value>Detta är de sparade önskade inställningarna. Tillämpningen på aktiv CLI är inte bekräftad.</value></data>

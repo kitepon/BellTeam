@@ -515,6 +515,8 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>Acest dosar se află într-un depozit Git pe {0}. Alegeți un dosar în afara oricărui depozit</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Nu poate porni pe dispozitiv: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Nu poate porni pe dispozitiv.</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>În așteptare din cauza limitei de utilizare. Se reia la {0}</value></data>
+  <data name="MemberState_LimitWait_2" xml:space="preserve"><value>În așteptare din cauza limitei de utilizare</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Setările se vor aplica după terminarea lucrării curente. Aplicarea nu este încă confirmată.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLI a acceptat modificarea setărilor.</value></data>
   <data name="MemberState_Line_5" xml:space="preserve"><value>Acestea sunt setările dorite salvate. Aplicarea lor în CLI activ nu este confirmată.</value></data>

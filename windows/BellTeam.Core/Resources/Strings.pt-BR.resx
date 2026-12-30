@@ -515,6 +515,8 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>Esta pasta está dentro de um repositório Git no {0}. Escolha uma pasta fora de qualquer repositório</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Não é possível iniciar no dispositivo: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Não é possível iniciar no dispositivo.</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Aguardando por causa do limite de uso. Retoma em {0}</value></data>
+  <data name="MemberState_LimitWait_2" xml:space="preserve"><value>Aguardando por causa do limite de uso</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>As configurações serão aplicadas após o trabalho atual. A aplicação ainda não foi confirmada.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>A CLI aceitou a mudança de configuração.</value></data>
   <data name="MemberState_Line_5" xml:space="preserve"><value>Estas são as configurações desejadas salvas. A aplicação à CLI em execução não foi confirmada.</value></data>

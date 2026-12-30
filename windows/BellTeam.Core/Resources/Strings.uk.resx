@@ -515,6 +515,8 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>Ця папка на {0} розташована всередині репозиторію Git. Виберіть папку поза будь-яким репозиторієм</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Не запускається на пристрої: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Не запускається на пристрої.</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Очікує через ліміт використання. Продовжить {0}</value></data>
+  <data name="MemberState_LimitWait_2" xml:space="preserve"><value>Очікує через ліміт використання</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Налаштування буде застосовано після завершення поточної роботи. Застосування ще не підтверджено.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLI прийняв зміну налаштувань.</value></data>
   <data name="MemberState_Line_5" xml:space="preserve"><value>Це збережені бажані налаштування. Їх застосування до активного CLI не підтверджено.</value></data>

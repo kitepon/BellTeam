@@ -516,6 +516,8 @@ internal static class CoreStrings
     public static string MemberFolders_Words_6(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("MemberFolders_Words_6"), a0);
     public static string MemberState_Line_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("MemberState_Line_1"), a0);
     public static string MemberState_Line_2 => Get("MemberState_Line_2");
+    public static string MemberState_LimitWait_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("MemberState_LimitWait_1"), a0);
+    public static string MemberState_LimitWait_2 => Get("MemberState_LimitWait_2");
     public static string MemberState_Line_3 => Get("MemberState_Line_3");
     public static string MemberState_Line_4 => Get("MemberState_Line_4");
     public static string MemberState_Line_5 => Get("MemberState_Line_5");

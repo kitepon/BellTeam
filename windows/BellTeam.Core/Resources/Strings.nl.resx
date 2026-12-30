@@ -515,6 +515,8 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>Deze map staat op de {0} in een Git-repository. Kies een map buiten elke repository</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Kan niet op het apparaat worden gestart: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Kan niet op het apparaat worden gestart.</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Wacht vanwege de gebruikslimiet. Gaat verder op {0}</value></data>
+  <data name="MemberState_LimitWait_2" xml:space="preserve"><value>Wacht vanwege de gebruikslimiet</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>De instellingen worden na de huidige taak toegepast. Toepassing is nog niet bevestigd.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLI heeft de gewijzigde instellingen geaccepteerd.</value></data>
   <data name="MemberState_Line_5" xml:space="preserve"><value>Dit zijn de opgeslagen voorkeursinstellingen. Toepassing op de actieve CLI is niet bevestigd.</value></data>

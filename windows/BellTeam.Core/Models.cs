@@ -83,6 +83,7 @@ public sealed record Bot
     public SeatAccount? Account { get; init; }
     // Both are read leniently (MemberState.cs): null, absent and a wrong type are "none" and never break the roster.
     [JsonConverter(typeof(SeatLaunchReader))] public SeatLaunch? SeatLaunch { get; init; }
+    [JsonConverter(typeof(LimitWaitReader))] public LimitWait? LimitWait { get; init; }
     [JsonConverter(typeof(ConfigurationApplicationReader))] public ConfigurationApplication? ConfigurationApplication { get; init; }
 }
 // The member row's second line. Same wording as the Mac CurrentWork.label and the Web workLabel.

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -26,6 +27,16 @@ public sealed record SeatLaunch(string? Code, string? Action, string? TerminalId
     public string Line => new[] { Action, Code }.Select(text => text?.Trim()).FirstOrDefault(text => !string.IsNullOrEmpty(text)) is { } reason ? CoreStrings.MemberState_Line_1(reason) : CoreStrings.MemberState_Line_2;
 }
 public sealed class SeatLaunchReader : LenientObjectReader<SeatLaunch> { protected override SeatLaunch From(JsonElement element) => new(Text(element, "code"), Text(element, "action"), Text(element, "terminalId")); }
+
+// Bot item `limitWait` (execution limit-wait.md): the member waits for a usage limit; resetAt is when it resumes, if known.
+public sealed record LimitWait(string? ResetAt)
+{
+    // Local time of the device in the pattern of the app's language; without a readable time the short line.
+    public string Line => DateTimeOffset.TryParse(ResetAt, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var at)
+        ? CoreStrings.MemberState_LimitWait_1(at.ToLocalTime().ToString(CoreStrings.Pattern_DateTime, CultureInfo.CurrentUICulture))
+        : CoreStrings.MemberState_LimitWait_2;
+}
+public sealed class LimitWaitReader : LenientObjectReader<LimitWait> { protected override LimitWait From(JsonElement element) => new(Text(element, "resetAt")); }
 
 // Bot item `configurationApplication` (execution configuration-requests.md "Application view"): what happened to the last settings change of a running member.
 public sealed record ConfigurationApplication(string? State, string? Message)

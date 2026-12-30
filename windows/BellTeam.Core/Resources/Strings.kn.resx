@@ -515,6 +515,8 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>{0} ನಲ್ಲಿ ಈ ಫೋಲ್ಡರ್ Git ರೆಪೊಸಿಟರಿಯ ಒಳಗೆ ಇದೆ. ಯಾವುದೇ ರೆಪೊಸಿಟರಿಯ ಹೊರಗಿನ ಫೋಲ್ಡರ್ ಆಯ್ಕೆಮಾಡಿ</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>ಸಾಧನದಲ್ಲಿ ಆರಂಭಿಸಲಾಗದು: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>ಸಾಧನದಲ್ಲಿ ಆರಂಭಿಸಲಾಗದು.</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>ಬಳಕೆಯ ಮಿತಿಯಿಂದಾಗಿ ಕಾಯುತ್ತಿದೆ. {0} ಕ್ಕೆ ಪುನರಾರಂಭವಾಗುತ್ತದೆ</value></data>
+  <data name="MemberState_LimitWait_2" xml:space="preserve"><value>ಬಳಕೆಯ ಮಿತಿಯಿಂದಾಗಿ ಕಾಯುತ್ತಿದೆ</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>ಪ್ರಸ್ತುತ ಕೆಲಸ ಮುಗಿದ ನಂತರ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಅನ್ವಯಿಸಲಾಗುತ್ತದೆ. ಅನ್ವಯಿಸಿರುವುದು ಇನ್ನೂ ದೃಢಪಟ್ಟಿಲ್ಲ.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLI ಸೆಟ್ಟಿಂಗ್ ಬದಲಾವಣೆಯನ್ನು ಸ್ವೀಕರಿಸಿದೆ.</value></data>
   <data name="MemberState_Line_5" xml:space="preserve"><value>ಉಳಿಸಿದ ಕೋರಿದ ಸೆಟ್ಟಿಂಗ್‌ಗಳು. ಚಾಲನೆಯಲ್ಲಿರುವ CLIಗೆ ಅನ್ವಯಿಸಿರುವುದು ದೃಢಪಟ್ಟಿಲ್ಲ.</value></data>

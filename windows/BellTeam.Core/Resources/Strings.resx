@@ -515,6 +515,8 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>{0}のこのフォルダはGitリポジトリの中にあります。リポジトリの外のフォルダを選んでください</value><comment>{0} = machine;  | sites: MemberFolders.cs Words: statement</comment></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>端末で起動できません：{0}</value><comment>{0} = reason;  | sites: MemberState.cs:24 Line: - | ja chars: 14</comment></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>端末で起動できません。</value><comment> | sites: MemberState.cs:24 Line: - | ja chars: 11</comment></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>利用上限で待っています。{0}に再開します</value><comment>{0} = date and time; | sites: MemberState.cs LimitWait.Line</comment></data>
+  <data name="MemberState_LimitWait_2" xml:space="preserve"><value>利用上限で待っています</value><comment> | sites: MemberState.cs LimitWait.Line</comment></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>現在の作業が終わった後に設定を反映します。適用はまだ確認できていません。</value><comment> | sites: MemberState.cs:39 Line: statement | ja chars: 36</comment></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLIが設定変更を受け付けました。</value><comment> | sites: MemberState.cs:41 Line: statement | ja chars: 17</comment></data>
   <data name="MemberState_Line_5" xml:space="preserve"><value>保存した希望設定です。稼働中のCLIへの適用は未確認です。</value><comment> | sites: MemberState.cs:42 Line: statement | ja chars: 29</comment></data>

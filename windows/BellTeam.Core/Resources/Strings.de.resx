@@ -515,6 +515,8 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>Dieser Ordner liegt auf dem {0} in einem Git-Repository. Wählen Sie einen Ordner außerhalb jedes Repositorys</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Start auf dem Gerät nicht möglich: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Start auf dem Gerät nicht möglich.</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Wartet wegen des Nutzungslimits. Geht am {0} weiter</value></data>
+  <data name="MemberState_LimitWait_2" xml:space="preserve"><value>Wartet wegen des Nutzungslimits</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Die Einstellungen werden nach Abschluss der aktuellen Arbeit angewendet. Die Anwendung ist noch nicht bestätigt.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>Die CLI hat die Einstellungsänderung angenommen.</value></data>
   <data name="MemberState_Line_5" xml:space="preserve"><value>Dies sind die gespeicherten gewünschten Einstellungen. Die Anwendung auf die laufende CLI ist nicht bestätigt.</value></data>

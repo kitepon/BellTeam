@@ -515,6 +515,8 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>Αυτός ο φάκελος βρίσκεται μέσα σε αποθετήριο Git στο {0}. Επιλέξτε φάκελο εκτός οποιουδήποτε αποθετηρίου</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Δεν είναι δυνατή η εκκίνηση στη συσκευή: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Δεν είναι δυνατή η εκκίνηση στη συσκευή.</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Σε αναμονή λόγω ορίου χρήσης. Συνεχίζει {0}</value></data>
+  <data name="MemberState_LimitWait_2" xml:space="preserve"><value>Σε αναμονή λόγω ορίου χρήσης</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Οι ρυθμίσεις θα εφαρμοστούν μετά την τρέχουσα εργασία. Η εφαρμογή δεν έχει επιβεβαιωθεί ακόμη.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>Το CLI δέχτηκε την αλλαγή ρυθμίσεων.</value></data>
   <data name="MemberState_Line_5" xml:space="preserve"><value>Αυτές είναι οι αποθηκευμένες προτιμώμενες ρυθμίσεις. Η εφαρμογή τους στο ενεργό CLI δεν έχει επιβεβαιωθεί.</value></data>

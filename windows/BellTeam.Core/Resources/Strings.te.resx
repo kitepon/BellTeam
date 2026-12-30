@@ -515,6 +515,8 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>{0}లో ఈ ఫోల్డర్ Git రిపాజిటరీ లోపల ఉంది. ఏ రిపాజిటరీకీ బయట ఉన్న ఫోల్డర్‌ను ఎంచుకోండి</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>పరికరంలో ప్రారంభించలేరు: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>పరికరంలో ప్రారంభించలేరు.</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>వినియోగ పరిమితి వల్ల వేచి ఉంది. {0}కి మళ్లీ ప్రారంభమవుతుంది</value></data>
+  <data name="MemberState_LimitWait_2" xml:space="preserve"><value>వినియోగ పరిమితి వల్ల వేచి ఉంది</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>ప్రస్తుత పని ముగిశాక సెట్టింగ్‌లు వర్తిస్తాయి. వర్తింపును ఇంకా నిర్ధారించలేదు.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLI సెట్టింగ్ మార్పును స్వీకరించింది.</value></data>
   <data name="MemberState_Line_5" xml:space="preserve"><value>ఇవి సేవ్ చేసిన కోరుకున్న సెట్టింగ్‌లు. నడుస్తున్న CLIకి వర్తించాయో నిర్ధారించలేదు.</value></data>

@@ -515,6 +515,8 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>Denne mappe ligger i et Git-repository på {0}. Vælg en mappe uden for ethvert repository</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Kan ikke startes på enheden: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Kan ikke startes på enheden.</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Venter på grund af forbrugsgrænsen. Fortsætter {0}</value></data>
+  <data name="MemberState_LimitWait_2" xml:space="preserve"><value>Venter på grund af forbrugsgrænsen</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Indstillingerne anvendes, når det aktuelle arbejde er færdigt. Anvendelsen er endnu ikke bekræftet.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLI har accepteret ændringen.</value></data>
   <data name="MemberState_Line_5" xml:space="preserve"><value>Dette er de ønskede, gemte indstillinger. Anvendelsen på den aktive CLI er ikke bekræftet.</value></data>

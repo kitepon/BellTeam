@@ -59,6 +59,18 @@ public sealed class MemberStateTests
         Assert.Null(Entry(new("r", true), null).SeatLaunchLine);
     }
 
+    // ---- limitWait ----
+    [Fact]
+    public void AMemberWaitingForALimitShowsWhenItResumes()
+    {
+        ConversationEntry Entry(string fields) => new(new("b", false), "名前", "", DateTimeOffset.MinValue, ReadBot(fields), null);
+        var at = new DateTimeOffset(2027, 1, 3, 0, 10, 4, TimeSpan.Zero).ToLocalTime().ToString("yyyy/M/d H:mm", System.Globalization.CultureInfo.CurrentUICulture);
+        Assert.Equal($"利用上限で待っています。{at}に再開します", Entry(",'limitWait':{'resetAt':'2027-01-03T00:10:04.000Z'}").LimitWaitLine);
+        Assert.Equal("利用上限で待っています", Entry(",'limitWait':{'resetAt':null}").LimitWaitLine);
+        Assert.Null(Entry("").LimitWaitLine);
+        Assert.Null(Entry(",'limitWait':null").LimitWaitLine);
+    }
+
     // ---- configurationApplication ----
     [Theory]
     [InlineData("pending", false, "現在の作業が終わった後に設定を反映します。適用はまだ確認できていません。", "pending")]

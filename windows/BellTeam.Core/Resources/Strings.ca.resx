@@ -515,6 +515,8 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>Aquesta carpeta és dins d'un repositori Git al {0}. Trieu una carpeta fora de qualsevol repositori</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>No es pot iniciar al dispositiu: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>No es pot iniciar al dispositiu.</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Esperant pel límit d’ús. Es reprendrà el {0}</value></data>
+  <data name="MemberState_LimitWait_2" xml:space="preserve"><value>Esperant pel límit d’ús</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>La configuració s’aplicarà quan acabi la tasca actual. Encara no se n’ha confirmat l’aplicació.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>La CLI ha acceptat el canvi de configuració.</value></data>
   <data name="MemberState_Line_5" xml:space="preserve"><value>Aquesta és la configuració desitjada desada. No se n’ha confirmat l’aplicació a la CLI activa.</value></data>

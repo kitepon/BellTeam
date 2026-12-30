@@ -515,6 +515,8 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>โฟลเดอร์นี้อยู่ภายในที่เก็บ Git บน {0} โปรดเลือกโฟลเดอร์ที่อยู่นอกที่เก็บทุกแห่ง</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>เริ่มบนอุปกรณ์ไม่ได้: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>เริ่มบนอุปกรณ์ไม่ได้</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>กำลังรอเนื่องจากถึงขีดจำกัดการใช้งาน จะทำงานต่อ {0}</value></data>
+  <data name="MemberState_LimitWait_2" xml:space="preserve"><value>กำลังรอเนื่องจากถึงขีดจำกัดการใช้งาน</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>จะใช้การตั้งค่าเมื่องานปัจจุบันเสร็จ ยังยืนยันการนำไปใช้ไม่ได้</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLI รับการเปลี่ยนการตั้งค่าแล้ว</value></data>
   <data name="MemberState_Line_5" xml:space="preserve"><value>นี่คือการตั้งค่าที่ต้องการซึ่งบันทึกแล้ว ยังไม่ยืนยันว่าใช้กับ CLI ที่กำลังทำงาน</value></data>

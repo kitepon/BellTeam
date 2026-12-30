@@ -515,6 +515,8 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>{0} પર આ ફોલ્ડર Git રિપોઝિટરીની અંદર છે. કોઈ પણ રિપોઝિટરીની બહારનો ફોલ્ડર પસંદ કરો</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>ડિવાઇસ પર શરૂ થઈ શકતું નથી: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>ડિવાઇસ પર શરૂ થઈ શકતું નથી.</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>વપરાશ મર્યાદાને કારણે રાહ જોઈ રહ્યું છે. {0} વાગ્યે ફરી શરૂ થશે</value></data>
+  <data name="MemberState_LimitWait_2" xml:space="preserve"><value>વપરાશ મર્યાદાને કારણે રાહ જોઈ રહ્યું છે</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>હાલનું કાર્ય પૂરું થયા પછી સેટિંગ્સ લાગુ થશે. લાગુ થયાની હજી ખાતરી નથી.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLIએ સેટિંગ ફેરફાર સ્વીકાર્યો છે.</value></data>
   <data name="MemberState_Line_5" xml:space="preserve"><value>આ સાચવેલી પસંદગીની સેટિંગ્સ છે. ચાલુ CLI પર લાગુ થયાની ખાતરી નથી.</value></data>

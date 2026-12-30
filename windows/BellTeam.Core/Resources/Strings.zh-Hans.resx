@@ -515,6 +515,8 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>此文件夹位于 {0} 上的 Git 仓库内。请选择任何仓库之外的文件夹</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>无法在设备上启动：{0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>无法在设备上启动。</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>因使用上限正在等待。将于 {0} 继续</value></data>
+  <data name="MemberState_LimitWait_2" xml:space="preserve"><value>因使用上限正在等待</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>将在当前工作结束后应用设置。尚未确认已应用。</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLI已接受设置更改。</value></data>
   <data name="MemberState_Line_5" xml:space="preserve"><value>这是已保存的首选设置。尚未确认已应用到运行中的CLI。</value></data>
