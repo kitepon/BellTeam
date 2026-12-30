@@ -11,7 +11,7 @@ import { loadBotEnvironment } from './bot-environment.mjs'
 import { sendStopOperations, sendText, withoutImageText, imagePaths, plainLine } from './execution-transport.mjs'
 import { sendSessionStop, confirmedSessionClosure } from './session-interruption.mjs'
 import { mcpRequestContext, sendOutcomeUnknown } from './mcp-request-context.mjs'
-import { returnedExecutionError } from './execution-error.mjs'
+import { returnedExecutionError, returnedWaitFailure } from './execution-error.mjs'
 import { AitermClient, textResult } from './aiterm-client.mjs'
 import { latestThroughlineHandoffContext, NIGHTLY_RESTART_TURNS } from './throughline-context.mjs'
 import { runWaitProcess } from './aiterm-wait-process.mjs'
@@ -3568,7 +3568,7 @@ export class AitermTransport {
       const envelopeCode = result.ok === false && typeof result.code === 'string' && /^[A-Z][A-Z0-9_]{2,63}$/u.test(result.code) ? result.code : null
       // Aiterm's failure = {kind, probe, code, signal} (Elegg t00c1); only the closed kind and code tokens are kept.
       const failure = envelopeCode && result.failure && typeof result.failure === 'object' ? result.failure : null
-      const waitFailure = failure && ['process_probe', 'tmux', 'metadata', 'stale_generation', 'input_invalid', 'other'].includes(failure.kind) && (failure.code === null || /^(?:E[A-Z0-9]{2,12}|UNKNOWN|timeout|output_limit)$/u.test(failure.code ?? '')) ? { kind: failure.kind, code: failure.code } : null
+      const waitFailure = returnedWaitFailure(failure)
       throw Object.assign(new Error(`AITERM_TURN_${String(result.outcome).toUpperCase()}`), { waitOutcome: result.outcome, ...(envelopeCode ? { waitFailureCode: envelopeCode } : {}), ...(waitFailure ? { waitFailure } : {}) })
     }
     throw new Error('AITERM_WAIT_STOPPED')

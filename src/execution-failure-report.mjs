@@ -1,5 +1,5 @@
 import { constants } from 'node:os'
-import { isProcessCode, isWaitOutcome, returnedExecutionFailure, returnedExecutionError } from './execution-error.mjs'
+import { isProcessCode, isWaitOutcome, returnedExecutionFailure, returnedExecutionError, returnedWaitFailure } from './execution-error.mjs'
 import { diagnosticFailureDetails } from './diagnostic-report-context.mjs'
 import { mcpRequestContext } from './mcp-request-context.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'
@@ -39,9 +39,8 @@ export function executionFailureReport(botId, phase, error, context = {}) {
   if (phase === 'delivery_wait') {
     const turn = /^(AITERM_TURN_[A-Z_]{1,40})\b/u.exec(String(error?.message ?? ''))?.[1]
     if (turn) detail.turnCode = turn
-    const { kind, code } = error?.waitFailure ?? {}
-    if (['process_probe', 'tmux', 'metadata', 'stale_generation', 'input_invalid', 'other'].includes(kind)
-      && (code === null || /^(?:E[A-Z0-9]{2,12}|UNKNOWN|timeout|output_limit)$/u.test(code ?? ''))) detail.waitFailure = { kind, code }
+    const waitFailure = returnedWaitFailure(error?.waitFailure)
+    if (waitFailure) detail.waitFailure = waitFailure
     if (typeof error?.waitFailureCode === 'string' && /^[A-Z][A-Z0-9_]{2,63}$/u.test(error.waitFailureCode)) detail.waitFailureCode = error.waitFailureCode
   }
   if (phase === 'delivery_wait') {
