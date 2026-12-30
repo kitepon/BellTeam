@@ -83,3 +83,11 @@ test('expiry, and one unreadable file is named while the rest is still answered'
   assert.deepEqual(out.unreadable, ['audit/request-2026-12-01.jsonl.gz'])
   assert.equal((await readFile(join(store, 'permanent.jsonl'), 'utf8')).split('\n').length, 2)
 })
+
+test('the NUL a power loss leaves does not hide the record written after it', async () => {
+  const { store, log } = await setup()
+  await mkdir(store)
+  const line = id => JSON.stringify(req(at(0), id)) + '\n'
+  await writeFile(join(store, 'request-2026-12-30.jsonl'), line('before') + '\0'.repeat(3000) + line('after') + '\0\0')
+  assert.deepEqual(ids(await log.read({ last: 10, since: at(0) })), ['before', 'after'])
+})
