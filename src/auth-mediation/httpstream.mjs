@@ -21,7 +21,9 @@ export function makeScrubber(secrets) {
 // result: callHttp's streaming answer {status, headers, response, secrets}; controller: its AbortController (aborted when the caller hangs up).
 export async function pipeHttpStream(result, { stream, controller, connect = netConnect, heartbeatMs = 15000 }) {
   const socket = await new Promise((resolve, reject) => { const s = connect({ path: stream, allowHalfOpen: true }); s.once('connect', () => resolve(s)); s.once('error', () => reject(new Error('The caller is gone.'))) })
-  socket.on('error', () => controller.abort()); socket.on('close', () => controller.abort()); socket.on('data', () => {})
+  socket.on('error', () => controller.abort()); socket.on('close', () => controller.abort()); socket.on('data', () => {}); socket.on('end', () => controller.abort())
+  // Abort (caller gone, maximum life) also ends a write that waits for a reader who stopped reading.
+  controller.signal.addEventListener('abort', () => socket.destroy?.(), { once: true })
   const beat = setInterval(() => { try { socket.write(frame(4, Buffer.alloc(0))) } catch {} }, heartbeatMs)
   const scrubber = makeScrubber(result.secrets); let code = '0'
   try {
