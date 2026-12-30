@@ -15,7 +15,9 @@ for c in cats:
         loc = v.get('localizations', {})
         ja = loc['ja']['stringUnit']['value'] if 'ja' in loc else k
         for l in locales:
-            t = loc.get(l, {}).get('stringUnit', {}).get('value')
-            if not t: bad.append(f'{c} [{l}] missing: {k[:40]}')
-            elif sig(t) != sig(ja): bad.append(f'{c} [{l}] placeholders differ: {k[:40]}')
+            entry = loc.get(l, {})
+            plural = entry.get('variations', {}).get('plural')
+            forms = [f.get('stringUnit', {}).get('value') for f in plural.values()] if plural else [entry.get('stringUnit', {}).get('value')]
+            if not all(forms) or (plural and 'other' not in plural): bad.append(f'{c} [{l}] missing: {k[:40]}')
+            elif any(sig(t) != sig(ja) for t in forms): bad.append(f'{c} [{l}] placeholders differ: {k[:40]}')
 print('\n'.join(bad[:50]) or 'ok'); sys.exit(1 if bad else 0)
