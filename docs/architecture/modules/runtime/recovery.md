@@ -99,6 +99,29 @@ Unsupported volume drivers/options still fail the check: the preflight stops the
 
 Rollout: the checker is extracted from the selected (target) image, so the missing-path, vanished-object and output changes apply to the first update carrying them. `install.sh` is the root code of the installed release, so preflight and the recovery gate apply from the update after that.
 
+## Prepare: no folder-identity receipt
+
+`prepareServerStateRuntime` prepares whatever folder is mounted at `state-data` and keeps no record of which folder that was. It keeps no `.prepared.json` receipt, deletes one left by an older release, and always returns `prepared`.
+
+| State of `state-data` | Event | Next state |
+| --- | --- | --- |
+| Not prepared, prepared, restored copy, or same folder under a new device number | `prepare` (install, update, `migrateServerState`) | Prepared |
+| Any | `prepare` finds a symlink or a non-directory (`state-data`, `memory-code`, `home`), or a chown/chmod fails | Unchanged; installer halts (rerun after fixing the path) |
+| Any | Process or host dies during `prepare` | Partly prepared; the next `prepare` completes it (every step is repeatable) |
+| Prepared by this code | `prepare` of an older release | No receipt, so it writes its own and passes |
+| Prepared | Host restart or body start | Prepared (`prepare` does not run) |
+
+Kept: the directory-type checks, owner/mode setup, and the transaction record checks in `migrateServerState`.
+
+Removed, and why:
+
+- The receipt named no protection. The only case it caught is a copied folder or a changed device number, and neither can be told apart from a valid restore. A wrong volume is rejected earlier by `install.sh` (volume name, driver, labels, bind path).
+- Linux assigns device numbers when a device is set up, so LVM/device-mapper, btrfs and similar storage can report another number after a reboot or a disk change without any restore.
+- That refusal came after the old body was stopped and removed: a manual `install.sh` stays down until `--recover`; an in-app update rolls back and every later update fails the same way.
+- Nothing consumed `already-prepared`. Callers are the maintenance CLI `prepare` (`install.sh`) and `migrateServerState`.
+
+An in-app update runs the `install.sh` maintenance step with the target release image, so updating to the first release with this change also clears a server whose number already changed. A backup made by an earlier release restores that release and still runs the old check: `docs/server-backup.en.md` keeps its `.prepared.json` removal step for such backups.
+
 ## 状態移行の三つの責任
 
 ```mermaid
@@ -116,7 +139,7 @@ flowchart TD
 
 | 責務 | 実関数 | データと不変条件 |
 | --- | --- | --- |
-| 準備と再開 | `prepareServerStateRuntime/migrateServerState/readTransaction` | private rootのdevice/inode、方向/id/時刻を検証。data=fileなら同記録とhidden directoryが必要。settled状態は不用な所有権再設定を省く |
+| 準備と再開 | `prepareServerStateRuntime/migrateServerState/readTransaction` | 移行記録の方向/id/時刻を検証。data=fileなら同記録とhidden directoryが必要。settled状態は不用な所有権再設定を省く |
 | 使用中に見せない | `checkExchange/exchange` | 同filesystemでdirectoryとfileを交換する機能を先に確認。交換後inode対応を確認。途中失敗は記録を手で消して解除しない |
 | 保護root移動 | `relocateServerRoots/copyTree/equalTrees` | state/rooms/owner/logs/settings/APNsだけ。別filesystemはcopy→bytes一致→公開→元retired。既存非空の内容不一致は上書きせず拒否。既知の古いsocketはcopyしない |
 | file移行 | `transferServerState/moveFile/moveTree` | bot.json/schedule.json/assets、subscription/onboarding/AI停止/bridge/BugHub参照。全profile/schedule検証後に元を除く。AI停止は専用schema検証 |
