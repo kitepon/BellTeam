@@ -116,7 +116,7 @@ export function createBackgroundSummaryRunner({ project, models, harnessCli = nu
         const result = await runner('sh', args, { input, signal: merged, maxBuffer: 1_048_576, acceptNonzero: true })
         if (result.code !== 0 || result.signal) {
           // A model the account's plan refuses is not a transient failure: its own code, not retried.
-          if (/Model unavailable/u.test(`${result.stderr}\n${result.stdout}`)) fail('BACKGROUND_SUMMARY_MODEL_UNAVAILABLE')
+          if (planRefused(result)) fail('BACKGROUND_SUMMARY_MODEL_UNAVAILABLE')
           fail('SEAT_PROCESS_FAILED')
         }
         return read(result.stdout)
@@ -142,6 +142,17 @@ export function createBackgroundSummaryRunner({ project, models, harnessCli = nu
 function jsonLines(stdout) {
   try { return String(stdout).split('\n').filter(line => line.trim()).map(line => JSON.parse(line)) }
   catch { return fail('BACKGROUND_SUMMARY_RESULT_INVALID') }
+}
+
+// Only the CLI's own error counts: stdout repeats the prompt, so prompt and user events are never read.
+function planRefused({ stdout, stderr }) {
+  const own = text => text.includes('ActionRequiredError: Model unavailable')
+  return own(String(stderr)) || String(stdout).split('\n').some(line => {
+    try {
+      const event = JSON.parse(line)
+      return (event.type === 'error' || event.type === 'result' && event.is_error === true) && own(line)
+    } catch { return false }
+  })
 }
 
 function oneResult(events) {
