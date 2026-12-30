@@ -265,6 +265,39 @@ The built-in rules sit in a collapsed list (id, level, reason, fix). Typing clea
 
 - 役職（job-title-4layer c09、契約は[job-titles](architecture/modules/members/job-titles.md)、Windows版は[windows-architecture](windows-architecture.md)）：Linux・Android共通の設定「あなたとチーム」に「役職」の頁を持つ（`SettingsWindow.JobTitlesPageAsync`、Coreの`JobTitles`が各経路の窓口）。承認待ちの申請はサーバーが出す`diff`と`affectedBots`をそのまま見せ、承認・却下・すべて承認／却下を置く（クライアントは差分を作らない）。役職の追加・編集・削除は`baseVersion`付きで人が直接行い、削除は二度押し、409は文にして一覧を読み直す。メンバー編集の旧「役職」欄は「担当」（`position`のまま送る）、新しい「役職」の選びは`PUT /api/bots/:id/job-title`で保存時に別送する。新規メンバーの作成画面にも選びを出し、最初は「一般」（サーバーの既定と同じ）で、「一般」以外（または「なし」）を選んだ時だけ`POST /api/bots`の直後に同じ保存の流れで`PUT`する。`job-titles`通知は`Workspace.JobTitlesChanged`（Core）で受け、設定一覧の「申請N件」バッジ・開いている役職頁・開いているメンバー編集の選びを読み直す（頁の編集フォームと書き込み中は上書きしない）。画面は実機の実バイナリで確かめる（古い見本画像は持たない）。
 
+## Member colour
+
+A member's colour is the representative colour of the avatar picture; the profile theme colour (`bot.Color`) is used without an avatar or when the picture gives no colour (grey or empty). The holder is `BellColors` (the static `Tones` table: botId → picture URL and colour); drawing code calls `BellColors.Accent(botId, themeColour)`. Android compiles the same files and behaves the same. Nothing is persisted; a restart starts from the theme colours.
+
+```mermaid
+flowchart LR
+  R[LinuxWorkspace.RosterChanged] -->|botId and AvatarUrl| T[BellColors.ReadTonesAsync]
+  T -->|AvatarAsync url| C[Workspace image cache]
+  C -->|picture| P[WorkGraphColors.Representative] -->|colour or none| T
+  T -->|Accent botId| V[message cards, avatar tile ground, profile, chart]
+  T -->|AccentsChanged| M[MessageCard, LatticeWindow repaint]
+  G[WorkGraphView: reads the picture itself] -->|own tone, else BellColors.Accent| W[work graph]
+```
+
+| State (per botId) | Event | Next |
+|---|---|---|
+| no entry | roster has avatar URL U | reading(U); theme colour shown |
+| reading(U) | picture has a colour | colour(U) |
+| reading(U) | grey picture | no colour(U); theme colour; not read again |
+| reading(U) | load fails | entry removed: theme colour, even if an earlier picture had given a colour; read again at the next roster read |
+| colour(U) or no colour(U) | URL changes to U2 | reading(U2); previous colour kept meanwhile |
+| any | the member has no avatar | entry removed; theme colour |
+| any | the member leaves the roster, or the server changes | entry stays until the app exits |
+
+Text on a light ground uses `BellColors.Readable` (4.5:1 against white).
+
+Differences from the Windows contract ([windows-architecture.md](windows-architecture.md), `MemberAccent`), as the code is now:
+
+- A failed load drops the colour already shown (Windows keeps it). The failure of an older picture also removes the entry of a newer one.
+- A server change and a member leaving the roster do not remove entries (Windows removes both).
+- `AccentsChanged` reaches only `MessageCard` and `LatticeWindow`; the profile and avatar tiles take a late colour when they are next drawn (Windows repaints them on arrival).
+- Text contrast is measured against white, not against the colour's own tint as `MemberAccent.Ink` does.
+
 ## データの流れ
 
 ```mermaid

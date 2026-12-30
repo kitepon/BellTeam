@@ -59,6 +59,10 @@ flowchart LR
 
 A window whose smallest width is 600 dp or more places the list and the detail side by side; see [Android tablet two-pane layout](architecture/modules/android/README.md#android-tablet-two-pane-layout).
 
+## Member colour
+
+The avatar picture decides a member's colour, by the same code as Linux: [Member colour](linux-architecture.md#member-colour).
+
 ## データの流れ
 
 ```mermaid
