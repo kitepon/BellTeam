@@ -609,17 +609,17 @@ struct BotProfileDetails: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            detail("担当する仕事", symbol: "briefcase.fill", tint: .blue, value: bot.role)
-            detail("性格・考え方", symbol: "brain.head.profile", tint: .pink, value: bot.personality)
-            detail("口調", symbol: "text.bubble.fill", tint: .teal, value: bot.speechStyle)
-            detail("背景・見た目・関係性", symbol: "person.text.rectangle.fill", tint: .orange, value: bot.profileText)
+            detail("担当する仕事", symbol: "briefcase.fill", tint: .blue, heading: BellTheme.headingBlue, value: bot.role)
+            detail("性格・考え方", symbol: "brain.head.profile", tint: .pink, heading: BellTheme.headingPink, value: bot.personality)
+            detail("口調", symbol: "text.bubble.fill", tint: .teal, heading: BellTheme.headingTeal, value: bot.speechStyle)
+            detail("背景・見た目・関係性", symbol: "person.text.rectangle.fill", tint: .orange, heading: BellTheme.headingOrange, value: bot.profileText)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// One section as a card with its own icon; long text folds after a few lines (詳しく opens it).
-    private func detail(_ title: LocalizedStringKey, symbol: String, tint: Color, value: String) -> some View {
-        ProfileDetailCard(title: title, symbol: symbol, tint: tint, value: value)
+    private func detail(_ title: LocalizedStringKey, symbol: String, tint: Color, heading: Color, value: String) -> some View {
+        ProfileDetailCard(title: title, symbol: symbol, tint: tint, heading: heading, value: value)
     }
 }
 
@@ -627,13 +627,14 @@ private struct ProfileDetailCard: View {
     let title: LocalizedStringKey
     let symbol: String
     let tint: Color
+    let heading: Color
     let value: String
     @State private var expanded = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Label(title, systemImage: symbol)
-                .font(BellTheme.secondaryFont.weight(.bold)).foregroundStyle(tint)
+                .font(BellTheme.secondaryFont.weight(.bold)).foregroundStyle(heading)
             if value.isEmpty {
                 Text("未設定").font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
             } else if expanded || value.count <= 120 {
