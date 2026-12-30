@@ -77,7 +77,8 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
   const late = (job, outcome) => { if (job.late && onLate) try { Promise.resolve(onLate({ from: job.params.from, to: job.params.session ? `${job.params.from}#${job.params.session.slice(-12)}` : job.params.from, projectId: job.params.projectId, args: job.params.args, natural: naturalFor(job.params), ...outcome })).catch(() => {}) } catch {} }
   // One server log line per refusal, swallowed on failure; the caller of the facade never waits on it.
   // Nobody is refused by the facade's own timers (nudge, deliver, the refresh loop): their errors carry the cause but are not filed; the next tick tries again (BugHub d0a42588).
-  const refuse = (cause, method) => { if (!BACKGROUND.has(method) && method !== 'refresh') try { onUnavailable?.({ cause, method }) } catch {} return unavailable(cause) }
+  // Once the Body close has begun, its own close cuts reads and seals writes: the caller gets the error, nothing is filed (body-shutdown.md C).
+  const refuse = (cause, method) => { if (!stopped && !BACKGROUND.has(method) && method !== 'refresh') try { onUnavailable?.({ cause, method }) } catch {} return unavailable(cause) }
   const fail = (error, method, params) => method === 'run' && error?.code === 'LATTICE_IPC_MESSAGE_LIMIT' ? tooLarge(naturalFor(params)) : PASS.has(error?.code) ? Object.assign(new Error(error.code), { code: error.code, status: error.status ?? 400 }) : refuse(causeOf(error), method)
   // A cancelled read is not an outage: it is rethrown as it is and nothing is filed.
   const send = (method, params, signal) => Promise.resolve().then(() => controller.request(method, params, ...(signal ? [{ signal }] : [])))

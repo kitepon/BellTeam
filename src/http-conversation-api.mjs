@@ -25,8 +25,11 @@ export function createConversationApi({ bots, rooms, timeline }) {
       const head = { format: 'bellteam.conversation.v1', exportedAt: new Date().toISOString(), target: { kind, id, name: target.displayName ?? target.name ?? id } }
       const items = timeline.rows(kind, id)
       const first = await items.next() // a read failure before the first row is still an ordinary error answer
+      // The route owns the row stream and ends it on every way out: it holds the record file open between rows.
+      const close = () => items.return().catch(() => {})
+      if (response.destroyed) { await close(); return response } // the caller left before the first row
       response.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
-      pipeline(Readable.from(exportBody(head, first, items)), response, () => {})
+      pipeline(Readable.from(exportBody(head, first, items)), response, close)
       return response
     }
 

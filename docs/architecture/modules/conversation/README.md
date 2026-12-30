@@ -42,7 +42,60 @@
 | machine-stream | execution→`seatStream.ingest/cursor`（席ごとのenvelope）、Ownerの`POST /api/seat-requests/:request_id/answer` | 機械席のstream行を保存・cursor管理し、全種類を`machine_event`として履歴・SSEへ。質問/承認はカード。回答は`streamSend`で席へデータとして返す。本体のメモリには席ごとに直近の窓（2000件）だけを置き、それより古いページ・`line`・`rowSource`はfileから読む（[machine-stream.md](machine-stream.md) 「The body holds a window」）。詳細は[machine-stream.md](machine-stream.md) | MachineStream、createSeatRequestApi |
 | room-access | roomsとroom ID、caller ID | 部屋存在/所属の検証。既存ROOM_NOT_FOUND/ROOM_MEMBER_REQUIREDを返す（代表Botは2026-12-04のOwner指示で廃止。代表の検証は無い） | room-access.mjs |
 
-書き出し（`GET /api/{bots|rooms}/{id}/export`）は会話の全件を古い順に持つ。`createMessageViews().timeline(kind,id)`は1行ずつ返し、席の記録はメモリの窓より古い分もファイルから読む: まず画面と同じ`messagePage`を最古まで戻ってカーソルだけを残し、次に古いページから順に返す（メモリはページ単位）。本文も1行ずつ送る。ページが戻らなくなった時は途中の分を全件として渡さず失敗する。
+書き出し（`GET /api/{bots|rooms}/{id}/export`）は会話の全件を古い順に持つ。`createMessageViews().timeline(kind,id)`は1行ずつ返し、本文も1行ずつ送る。部屋と、ページ読みを持たない構成は全件の列をそのまま返す。メンバーの書き出しは次節。
+
+### メンバーの書き出し
+
+直す前の事実（本番 5a4ad6a9、2026-12-30、最初の1バイト / 全体 / 大きさ）: bot-208dcbab 52秒 / 93秒 / 199 MB（席の記録 2.7 GB）、bot-0d7da1c1 57 / 94秒 / 153 MB、bot-ed14f4f7 56 / 105秒 / 245 MB。原因: 画面と同じ`messagePage`を最古まで戻ってから順に読み直すので、席の記録を2回解析し、1回目の間は何も送れない。ページごとに記録を後ろ向きに読み直す分も重なる。
+
+席の記録は前から1回だけ読み、残り（直接JSONLの行とカード）だけを従来のページ読みで集めて、2本の列を時刻で併合する。
+
+```mermaid
+flowchart LR
+  Child["会話子 history.page"] --> Chat["チャット列&lt;br/&gt;messagePage(machine: false)&lt;br/&gt;最古まで戻る→順に返す"]
+  Cards["親メモリのカード"] --> Chat
+  File["state/machine-stream/botId.jsonl"] --> Index["MachineStream.history&lt;br/&gt;カードの状態表（process内で保持）"]
+  File --> Rows["MachineStream.exportRows&lt;br/&gt;先頭から開始時の末尾まで1回"]
+  Index --> Rows
+  Chat --> Merge["併合: at順、同時刻はチャット列が先"]
+  Rows --> Merge
+  Merge --> Body["exportBody → pipeline → 応答"]
+```
+
+| 口 | 入力 | 出力 | 状態の持ち主 | 失敗 |
+| --- | --- | --- | --- | --- |
+| `messagePage(kind,id,url,{guide:false,machine:false})` | 従来のカーソル | 席の記録を含まないページ（`machineStream.page`もカード列の席の窓も読まない） | 会話子の索引、親のカード | 従来どおり |
+| `MachineStream.exportRows(botId)` | Bot ID | 表示行を記録順に1件ずつ。席の状態か記録fileが無ければ0件 | 席の状態は変えない。畳みと道具の連なりはこの呼出しだけの仮の状態（畳みの表は記録1件ごとに捨て、連なりは次の記録へ引き継ぐ） | 読取り失敗は例外 |
+| `timeline.rows(kind,id)` | 種類とID | 併合した行の列 | 列を受け取った書き出しroute。どの終わり方でも`return()`を呼び、併合は2本の列を閉じる | 読取り失敗は例外 |
+
+- `exportRows`は最初に`history()`を待ち、その時の索引の末尾を終点にする。行は画面と同じ`openOrCloseToolRun`・`row`・省略規則・考えの表示設定（開始時に1回読む）で作る。索引（`TimelineIndex`）には入れない。
+- 中身は変えない: 全行が1回ずつ、古い順。席の行は記録順（`at`は記録時に本体が付ける。時計が戻っても行は落ちず、記録順のまま）。
+- 本体停止で切れたまとまり: cursorを持つ行が来るまで1まとまり（最大1000行）を持ってから返す。seqが増えない行は送り直しなので、切れた行を置き換える。末尾のcursorの無いまとまりは画面と同じく含めない。
+- メモリ: 席の記録は読取りの1ブロックと1まとまり、チャット列は1ページ（500行）とカーソル。
+- 書き出し中に記録が増える: 開始時の終点より後の席の行と、最初に読んだ最新ページより後のチャットの行は含まない。
+
+```mermaid
+stateDiagram-v2
+  [*] --> Collect: GET export
+  Collect --> Cut: 相手が切断（最初の行が出たら何も送らず閉じる）
+  Collect --> Error: 読取り失敗 / ページが戻らない（CONVERSATION_EXPORT_STALLED）→ 通常のエラー応答
+  Collect --> Send: 最初の1行が出た → 200
+  Send --> Done: 2列とも終わる → ]} を送る
+  Send --> Cut: 読取り失敗 / ページが戻らない → 応答を切る（閉じていないJSON）
+  Send --> Cut: 相手が切断
+  Done --> [*]
+  Cut --> [*]: routeが行の列を閉じ、fileも閉じる
+  Error --> [*]
+```
+
+- 終点は自分で抜ける: 切断・失敗のどれでも次の`GET`は最初から始まり、残る状態は無い。本体の再起動でも同じ。`history()`の索引だけがprocess内に残り、次回が速くなる。
+- 本体の負荷: 解析は本体processで行う。fileの1ブロック（1 MiB）ごとの読取りでevent loopへ戻り、相手が遅ければ`pipeline`の背圧で読取りも止まる。同時の書き出しは制限しない（1件ごとに上のメモリ量）。
+
+**呼び手との時間の契約**: サーバーだけでは30秒以内の全体完了を約束できない（実測の2回目の読みと送信だけで37〜49秒。大きさは245 MBで、回線にもよる）。サーバーは最初の1バイトを30秒以内に出し、その後30秒を超える無音を作らない。呼び手は全体の締切を置かず、60秒の無音で失敗とする（サーバーの約束より長くする）。
+
+必要なアプリ側の作業: `BellTeam.Core`の`BellApi.ExportAsync`（Windows / Linux / Android）は全体30秒の締切を無音60秒へ替え、`ResponseHeadersRead`で受けて一時fileへ流し込む（全体をメモリの`JsonElement`にしない）。iOS / macOSの`exportConversation`は`URLRequest`の既定（無音60秒）で、サーバーの修正だけで足りる。
+
+確認: `test/machine-stream-window.test.mjs`（全件を持つBotの画面の行との一致、チャット行との併合、切れたまとまり、記録の無いメンバー）と`test/conversation-export.test.mjs`（切断で行の列を閉じる）。試験機の実測（2.70 GB・156,800記録の合成record、チャット列は空、書き出し198 MB）: 本体起動後の1回目は最初の1バイト3.5秒 / 全体7.9秒、2回目は0.01秒 / 4.7秒、最長の無音13 ms、本体の最大RSS 300 MB。実メンバーの記録と本番は未測。
 
 membership-cleanupの対象Bot画像prepare/drain/opaque lease/cancelと初回readRemovalStates providerは[保存画像の削除境界](delivery.md#対象bot削除の保存境界)、RoomRegistryのclaimDue/skipDueは[予定の消化保存](rooms.md#部屋予定の消化保存)を正本とする。両方とも同じ親実体を保持し、membersは公開窓口だけを呼ぶ。
 

@@ -1,4 +1,4 @@
-import { TimelineIndex, timelinePage, fullTimeline, cardWindow, pageLimit, LIST_MAX_LIMIT } from './timeline-index.mjs'
+import { TimelineIndex, timelinePage, fullTimeline, cardWindow, compareTime, pageLimit, LIST_MAX_LIMIT } from './timeline-index.mjs'
 import { plainQuoteText } from './reply-reference.mjs'
 import { MESSAGE_MAX_BYTES } from './message-assets.mjs'
 
@@ -18,7 +18,7 @@ export function createMessageViews({ rooms, store, secretRequests, ownerQuestion
       : store.timelineView ? await store.timelineView(id, seat) : new TimelineIndex(await store.timeline(id)))
     return [base, ...(isCloneSeat(seat) ? [] : extras(kind, id, recent))]
   }
-  const messagePage = async (kind, id, url, { guide = true } = {}) => {
+  const messagePage = async (kind, id, url, { guide = true, machine: withMachine = true } = {}) => {
     let page
     // clone-chat.md "Log filter": the route validated it. A clone's page holds no cards or machine rows (they are the main seat's).
     const seat = (kind === 'bots' && url.searchParams.get('seat')) || undefined
@@ -27,10 +27,10 @@ export function createMessageViews({ rooms, store, secretRequests, ownerQuestion
       // a471-page-request-bound: the child gets only the cards that can fall in the page, and how many older ones were left out.
       const hint = query.before ? url.searchParams.get('before_at') : url.searchParams.get('after_at')
       // heap-oom-n102-machine-stream-window: the machine rows come from the window or, below it, from the file (read before the snapshot of the others).
-      const paged = kind === 'bots' && !isCloneSeat(seat) && typeof machineStream?.page === 'function'
+      const paged = withMachine && kind === 'bots' && !isCloneSeat(seat) && typeof machineStream?.page === 'function'
       const machine = paged ? await machineStream.page(id, { ...query, hint }) : null
       // 子へ渡した位置と本文を同じsnapshotに束縛し、待機中のカード更新を混ぜない。
-      const cards = isCloneSeat(seat) ? [] : extras(kind, id, false, !paged).map(source => source.snapshot())
+      const cards = isCloneSeat(seat) ? [] : extras(kind, id, false, withMachine && !paged).map(source => source.snapshot())
       const windows = cards.map(rows => cardWindow(rows, { ...query, hint }))
       if (machine && (machine.rows.length || machine.skipped)) windows.push(machine)
       const result = await store.messagePage({ kind, id, query, cards: windows.map(({ rows }) => rows.map(({ id, at }) => ({ id, at }))), skipped: windows.map(({ skipped }) => skipped) })
@@ -51,15 +51,34 @@ export function createMessageViews({ rooms, store, secretRequests, ownerQuestion
     return { ...page, items }
   }
 
-  // The export holds the whole conversation, oldest first. A member's machine rows below the memory window are only in the file, so it walks
-  // the pages the chat scrolls through: first back to the oldest, keeping the cursors alone, then forward one page at a time (bounded memory).
+  // The export holds the whole conversation, oldest first (README.md "メンバーの書き出し"). A member's machine rows are read from their file
+  // once, forward; the rest is walked as the chat scrolls (back to the oldest keeping the cursors alone, then forward one page at a time),
+  // and the two columns are merged by time, the chat first at the same time.
   const timeline = async (kind, id) => fullTimeline(await sources(kind, id))
   async function* exportRows(kind, id) {
-    if (kind !== 'bots' || !store?.messagePage || !machineStream?.page) {
+    if (kind !== 'bots' || !store?.messagePage || !machineStream?.exportRows) {
       for (const item of await timeline(kind, id)) yield webMessage(item)
       return
     }
-    const read = before => messagePage(kind, id, new URL(`http://export/?limit=${LIST_MAX_LIMIT}${before ? `&before=${encodeURIComponent(before.id)}&before_at=${encodeURIComponent(before.at)}` : ''}`), { guide: false })
+    const chat = chatRows(kind, id), machine = machineStream.exportRows(id)
+    try {
+      let said = await chat.next(), worked = await machine.next()
+      while (!said.done || !worked.done) {
+        if (!said.done && (worked.done || compareTime(said.value, worked.value) <= 0)) {
+          yield said.value
+          said = await chat.next()
+        } else {
+          yield webMessage(worked.value)
+          worked = await machine.next()
+        }
+      }
+    } finally {
+      await chat.return()
+      await machine.return()
+    }
+  }
+  async function* chatRows(kind, id) {
+    const read = before => messagePage(kind, id, new URL(`http://export/?limit=${LIST_MAX_LIMIT}${before ? `&before=${encodeURIComponent(before.id)}&before_at=${encodeURIComponent(before.at)}` : ''}`), { guide: false, machine: false })
     let page = await read()
     const newest = page.items, cursors = [], used = new Set()
     while (page.has_more && page.items.length) {

@@ -84,7 +84,7 @@ The auth-mediation block (child, facade, caller sockets, relay) moves above both
 
 The 2026-12-29 11:22:56 JST swap still ended in SIGKILL: `latticeModule.close()` waited on chart reads and on a `nudge` in flight (seen to run 160 s).
 
-- Facade `stop()`, the first close step: timers cleared, unsent `nudge` / `deliver` dropped, no new `nudge`, `refresh` or `deliver`. Seat writes are still taken (seat MCP and the approval box are still open).
+- Facade `stop()`, the first close step: timers cleared, unsent `nudge` / `deliver` dropped, no new `nudge`, `refresh` or `deliver`. From here on no facade refusal is filed to BugHub: the planned close itself cuts reads (the child group is killed) and seals writes, so each caller still gets its error but it is not an outage (bug-875b8287f496-r19). A failure before `stop()` is filed as before. Seat writes are still taken (seat MCP and the approval box are still open).
 - Facade `close()`, between `approvalsModule.close()` and `latticeModule.close()`: new writes are refused (`FACADE_CLOSING`), and every accepted write is waited for, including those still queued in the parent (the child's drain cannot see them). The sweep is not waited for, nor what is queued behind its lane (`link`, `unlink`: their caller, the approval box, is already closed). Bound 60 s, so a hung child cannot hold the close here.
 - `module-process close()` of a module that declares `readOnly` or `abandonOnClose` (lattice) waits for the other calls only (module-process.md). Reads still running after that end by killing the child's process group; their callers get the failure.
 - A root `nudge` in flight is not waited for either (`lattice-process.mjs` declares it abandonable). Nobody waits on its result, the next Body's tick sweeps again, and Docker kills it at 30 s today. A prompt may be sent twice, as today. Seat writes and `deliver` are still waited for under the existing 60 s drain budget. `nudge` is not classified as a read: an exchange waits for it and never replays it.
@@ -109,6 +109,7 @@ Not covered: the approval-box `ownerScan` still in flight delays `approvalsModul
 | running `once` schedule command | stopping | aborted, message saved | stays disabled; not re-run |
 | running repeating schedule command | stopping | aborted | next scheduled time |
 | stopping | a close step fails | stopping (next step) | `APPLICATION_CLOSE_FAILED` after all steps |
+| stopping | a lattice facade call is refused | stopping; the caller gets the error, nothing filed | next Body files again |
 | stopping | accepted lattice write still queued | facade waits, then closes the child | refused only for new writes |
 | turn wait running or about to start | execution engine disposed for shutdown | parked, its process killed | nothing saved; next boot resumes from `execution-activity.json` |
 | Owner or direct turn running | `directMessages.stop()` | does not wait for the turn ([message receipt](../integration/message-receipt.md#close-at-body-shutdown)) | a turn that ends before `directMessages.close()` saves its reply |
