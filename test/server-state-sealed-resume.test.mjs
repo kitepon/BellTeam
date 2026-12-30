@@ -45,18 +45,20 @@ test('memory code prepare adds readonly code root on prepared state without chan
   const privateRoot = join(f.root, 'server-only/state-data'), code = join(privateRoot, 'memory-code')
   await prepareServerStateRuntime({ root: f.root })
   try {
-    const receipt = await f.get('server-only/state-data/.prepared.json')
+    // Left by an older release, for a folder with another device and inode.
+    await f.put('server-only/state-data/.prepared.json', '{"schema":"bellteam.state-directory.v2","device":"1","inode":"1"}')
     await rm(code, { recursive: true })
     await mkdir(code, { mode: 0o700 })
     await f.put('server-only/state-data/memory-code/archive/payload', 'retained code')
     const before = await lstat(join(code, 'archive/payload'))
-    assert.equal((await prepareServerStateRuntime({ root: f.root })).status, 'already-prepared')
+    assert.equal((await prepareServerStateRuntime({ root: f.root })).status, 'prepared')
     const info = await lstat(code), control = await lstat(privateRoot), after = await lstat(join(code, 'archive/payload'))
     assert.deepEqual([info.uid, info.gid, info.mode & 0o7777], [0, 0, 0o555])
     assert.deepEqual([control.uid, control.gid, control.mode & 0o7777], [0, 1001, 0o750])
     assert.deepEqual([after.ino, after.uid, after.gid, after.mode], [before.ino, before.uid, before.gid, before.mode])
     assert.equal(await f.get('server-only/state-data/memory-code/archive/payload'), 'retained code')
-    assert.equal(await f.get('server-only/state-data/.prepared.json'), receipt)
+    await assert.rejects(lstat(join(privateRoot, '.prepared.json')), { code: 'ENOENT' })
+    assert.equal((await prepareServerStateRuntime({ root: f.root })).status, 'prepared')
   } finally { await chmod(code, 0o755) }
 })
 
