@@ -218,11 +218,11 @@ public sealed class MessageCard : ContentControl
         imageLabel = new TextBlock { FontSize = 15, VerticalAlignment = VerticalAlignment.Center };
         imagePlaceholder = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 7, Children = { Icons.Draw(Icons.Image, 16, Brushes.SlateGray, thickness: 1.6), imageLabel } };
         body = new MarkdownView { FontSize = 18 };
-        quoteName = new TextBlock { FontSize = 13, FontWeight = FontWeight.Bold, Foreground = BellTheme.Ink, TextTrimming = TextTrimming.CharacterEllipsis };
-        quoteText = new TextBlock { FontSize = 14, FontWeight = FontWeight.Normal, Foreground = BellTheme.Ink, TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis };
-        quoteNote = new TextBlock { FontSize = 13, FontWeight = FontWeight.Normal, Foreground = BellTheme.Ink, Margin = new Thickness(0, 3, 0, 0) };
-        // Ink, not Violet/Muted: those fall below 4.5:1 on a member-tinted bubble.
-        var quoteBox = new Border { BorderBrush = BellTheme.Violet, BorderThickness = new Thickness(3, 0, 0, 0), Background = new SolidColorBrush(Color.FromArgb(40, 0x61, 0x47, 0xD4)), Padding = new Thickness(10, 6), Child = new StackPanel { Children = { quoteName, quoteText, quoteNote } } };
+        quoteName = new TextBlock { FontSize = 13, FontWeight = FontWeight.Bold, Foreground = BellTheme.Violet, TextTrimming = TextTrimming.CharacterEllipsis };
+        quoteText = new TextBlock { FontSize = 14, FontWeight = FontWeight.Normal, Foreground = BellTheme.Muted, TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis };
+        quoteNote = new TextBlock { FontSize = 13, FontWeight = FontWeight.Normal, Foreground = BellTheme.Muted, Margin = new Thickness(0, 3, 0, 0) };
+        // Opaque (the Violet tint over white), so the text keeps 4.5:1 whatever colour the bubble has.
+        var quoteBox = new Border { BorderBrush = BellTheme.Violet, BorderThickness = new Thickness(3, 0, 0, 0), Background = new SolidColorBrush(Color.FromRgb(0xE6, 0xE2, 0xF8)), Padding = new Thickness(10, 6), Child = new StackPanel { Children = { quoteName, quoteText, quoteNote } } };
         quoteButton = new Button { Classes = { "plain" }, Content = quoteBox, Background = Brushes.Transparent, Padding = default, HorizontalContentAlignment = HorizontalAlignment.Stretch, HorizontalAlignment = HorizontalAlignment.Stretch };
         quoteButton.Click += (_, _) => { if (Message.ReplyTo is { Available: true } quote) _ = workspace.JumpToAsync(quote); };
         // 引用して返信: only the selected part of this message's text is quoted (reply.md "Quoting a selected part"). The shown text is rendered markup, so no raw offset is known and none is sent.
