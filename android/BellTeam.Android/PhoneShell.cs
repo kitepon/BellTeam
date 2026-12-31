@@ -473,13 +473,13 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         Avalonia.Automation.AutomationProperties.SetName(approvalsEntry, view.Label);
     }
 
-    private void UpdateQuoteBar()
+    private void UpdateQuoteBar(bool focus = true)
     {
         var quote = model.Quote;
         quoteBar.IsVisible = quote is not null;
         if (quote is null) return;
         quoteName.Text = (model.QuoteSender(quote) ?? "") + (quote.Part ? AndroidStrings.PhoneShell_UpdateQuoteBar_1 : AndroidStrings.PhoneShell_UpdateQuoteBar_2); quoteText.Text = Timeline.QuoteBody(quote).ReplaceLineEndings(" ");
-        composer.Focus();
+        if (focus) composer.Focus();
     }
 
     // The system picker hands over content URIs, not paths: each chosen image is copied to the app's cache and attached from there (Workspace reads files by path).
@@ -672,6 +672,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
             case nameof(LinuxWorkspace.Selected): unreadNew = false; title.Text = model.Selected?.Name ?? ""; composer.PlaceholderText = model.Selected is { IsMember: true } who ? LinuxStrings.MainWindow_Composer_To_1(who.Name) : AndroidStrings.PhoneShell_composer_1; edit.IsVisible = model.Selected is not null; exportButton.IsVisible = model.Selected is not null; workspaceButton.IsVisible = model.Selected is not null; screenButton.IsVisible = model.Selected is not null; UpdateSeatControls(); UpdateViewing(); break;
             case nameof(LinuxWorkspace.HasActivity) or nameof(LinuxWorkspace.ActivityRows): workingLine.Set(model.DirectWorkingWord); break;
             case nameof(LinuxWorkspace.Quote): UpdateQuoteBar(); break;
+            case nameof(LinuxWorkspace.OwnerName) when model.Quote is not null: UpdateQuoteBar(focus: false); break;
             case nameof(LinuxWorkspace.Attachments) or nameof(LinuxWorkspace.CanAttach): UpdateAttachments(); break;
             case nameof(LinuxWorkspace.NeedsLogin):
                 if (!model.NeedsLogin || phase == StartupPhase.SignIn) break;

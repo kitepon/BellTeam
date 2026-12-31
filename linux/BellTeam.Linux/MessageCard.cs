@@ -126,6 +126,7 @@ public sealed class MessageCard : ContentControl
     {
         if (args.PropertyName == nameof(LinuxWorkspace.Selected)) UpdateAccent();
         else if (args.PropertyName == nameof(LinuxWorkspace.ShowSpeakers) && (workspace.SpeakerName(Message) is not null) != speaking) { Render(); UpdateAccent(); }
+        else if (args.PropertyName == nameof(LinuxWorkspace.OwnerName) && (Message.ReplyTo?.SenderId == "user" || Message.Origin?.FromId == "user")) Render();
     }
     private void UpdateAccent()
     {
@@ -292,7 +293,7 @@ public sealed class MessageCard : ContentControl
         if (layout is null || avatar is null || avatarButton is null) return;
         var sender = Message.HeaderMember;
         var member = sender is null ? (workspace.IsRoom ? null : workspace.Selected) : workspace.MemberEntry(sender.Id);
-        var entry = member ?? (sender is null ? null : new ConversationEntry(new(sender.Id, false), sender.Title, "", DateTimeOffset.MinValue, null, null));
+        var entry = member ?? (sender is null ? null : new ConversationEntry(new(sender.Id, false), workspace.SystemSender(sender.Id) ?? sender.Title, "", DateTimeOffset.MinValue, null, null));
         if (avatar.Entry?.Target != entry?.Target || avatar.Entry?.AvatarUrl != entry?.AvatarUrl || avatar.Entry?.Name != entry?.Name || avatar.Entry?.Bot?.Avatar != entry?.Bot?.Avatar)
             avatar.Entry = entry;
         avatarButton.IsEnabled = !workspace.IsRoom || openMember is not null && member is not null && !Message.IsOutgoing;
@@ -303,9 +304,10 @@ public sealed class MessageCard : ContentControl
     private void UpdateRow(TimelineMessage message)
     {
         var outgoing = message.IsOutgoing; var urls = message.DisplayedImageUrls; var isRoom = workspace.IsRoom;
+        var title = message.HeaderMember is { } header ? workspace.SystemSender(header.Id) ?? header.Title : null;
         var senderName = message.Kind == "peer" ? workspace.PeerName(message) : !isRoom ? workspace.SpeakerName(message) : message.HeaderMember is not { } who ? null
-            : outgoing ? ReplyTarget.RoomRowTo(message.ToSeat is { IsClone: true } to ? CloneChat.Name(workspace.MemberEntry(who.Id)?.Bot?.Name ?? who.Title, to.Number) : who.Title)
-            : message.FromSeat?.IsClone == true ? workspace.CloneSender(message) ?? who.Title : workspace.MemberEntry(who.Id)?.Bot?.RoomHeader ?? who.Title;
+            : outgoing ? ReplyTarget.RoomRowTo(message.ToSeat is { IsClone: true } to ? CloneChat.Name(workspace.MemberEntry(who.Id)?.Bot?.Name ?? title!, to.Number) : title!)
+            : message.FromSeat?.IsClone == true ? workspace.CloneSender(message) ?? title : workspace.MemberEntry(who.Id)?.Bot?.RoomHeader ?? title;
         var hasStack = urls.Length > 1;
         // A forwarded or shared row: the Owner's comment in the bubble's own text, the content as a quoted block (forward.md "History").
         var origin = message.Origin is { Kind.Length: > 0 } known ? known : null;

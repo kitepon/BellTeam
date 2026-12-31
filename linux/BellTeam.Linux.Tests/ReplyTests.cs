@@ -119,7 +119,7 @@ public sealed class ReplyTests
             Assert.True(body.Highlight("BellTeam"));   // stands in for the Owner's drag selection
             var menu = Assert.IsType<MenuFlyout>(body.GetVisualDescendants().OfType<SelectableTextBlock>().First().ContextFlyout);
             menu.Items.OfType<MenuItem>().First(item => (string?)item.Header == "引用して返信").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
-            Assert.Equal(new ReplyReference("o1", true, "ベル", "BellTeam", Part: true), model.Quote);
+            Assert.Equal(new ReplyReference("o1", true, "ベル", "BellTeam", Part: true, SenderId: "b1"), model.Quote);
         }
         window.Close();
     });
