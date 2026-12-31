@@ -68,16 +68,25 @@ CLI登録図はwriter所有と完成JSON公開を含む。起動/席実行/移�
 | `ensureSharedGitConfig` (`src/bot-environment.mjs`) | ([shared git settings](shared-gitconfig.md)) configure-harnesses (seat user) creates `shared/tools/github/` and, only for a `user.name` / `user.email` missing from its `gitconfig`, writes the neutral `BellTeam Bot` / `bot@bellteam.invalid` **before** the existing content, so anything already in the file, including an `includeIf` that does not match where configure runs, wins (F30). An existing value is never changed; a failure is reported and configure continues (F20). |
 | `src/bundled-skills.mjs` | configure-harnesses (seat user) places the skills the body's gates and common rules name under `shared/tools/`: `integrations/assign-owner/` (`SKILL.md`, `who-owns.mjs`) -> `assign-owner/`, and `diagrams/SKILL.md` (that file only; the diagrams command and LikeC4 are not placed) -> `diagrams-skill/`. Each folder has its own marker and state below, so a failure on one does not stop the other. Each file replaces its target by rename; a symlinked folder is refused. `who-owns.mjs` reads only the local clone (`origin/main`, else `HEAD`), never fetches. In a product with `module.c4` files it takes title, scope, port names (port titles) and connections from `diagrams model --ref <ref>` (the command in `../diagrams` or `<repo>/diagrams`); without it, `--port`, `--uses`, `--check`, `--module` and `--text` say so and exit 2. |
 
-### Bundled skills placement
+### Bundled skills function
 
 ```mermaid
 flowchart LR
-  Configure["configure-harnesses (seat user)"] --> Install["src/bundled-skills.mjs installBundledSkills"]
-  AO["integrations/assign-owner/ in the image"] --> Install
-  DS["diagrams/SKILL.md in the image"] --> Install
-  Install --> A["shared/tools/assign-owner/"]
-  Install --> D["shared/tools/diagrams-skill/"]
+  Configure["configure-harnesses (seat user)"] --> Install["installBundledSkills (src/bundled-skills.mjs)"]
+  Install --> Place["place each skill folder on its own; a failure is reported and the other folder goes on"]
 ```
+
+### Bundled skills data flow
+
+```mermaid
+flowchart LR
+  AO["image: integrations/assign-owner/ (SKILL.md, who-owns.mjs)"] --> A["shared/tools/assign-owner/"]
+  DS["image: diagrams/SKILL.md"] --> D["shared/tools/diagrams-skill/SKILL.md"]
+  M["marker .bellteam-bundled"] --> A
+  M --> D
+```
+
+### Bundled skills state
 
 One state per skill folder, at each configure:
 
