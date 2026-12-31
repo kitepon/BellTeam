@@ -51,7 +51,7 @@ Owner: Mika. Receipt storage and APNs response capture extend the selected notif
 flowchart LR
   Candidate[Existing publish: update candidate digest] --> Attempt[Notification child: snapshot provider and target count]
   Attempt --> Saved[One UUID receipt file per attempt / 0600 atomic replace]
-  Attempt --> APNs[Existing one send per device / no retry]
+  Attempt --> APNs[One push per device / repeated only when the relay did not take it]
   APNs --> Result[HTTP status and apns-id or safe reason / per-attempt device ordinal]
   Result --> Saved
   Saved --> Status[Existing status response: updateAttempts]
@@ -61,7 +61,7 @@ flowchart LR
 
 Data ownership: notifications alone owns `state/update-push-attempts/<attempt UUID>.json` and its private temporary file. Each logical receipt contains attempt UUID, candidate digest, JST attempt/sent times, target-device count and per-device ordinal/environment, APNs response status, UUID apns-id, outcome and safe error reason. `attemptedAt` is child receipt creation; per-device `sentAt` is the APNs provider's HTTP/2 request submission time, with the earliest observed send copied to the attempt. Preflight failures or an old relay with no timestamp keep sentAt null instead of claiming that a provider method invocation was a send. Device tokens/hashes, signed transactions, server addresses, payloads, credentials, raw HTTP bodies/headers and raw exception messages never enter receipts or public status. APNs response metadata is projected and validated before persistence/exposure.
 
-State flow: pending receipt -> one attempt per snapshotted target -> completed receipt. No provider or zero targets yields a saved not-sent result. Each device is accepted only on observed APNs HTTP200; relay acceptance without an APNs receipt remains unknown. Network/timeout/error records retain any observed response metadata without retry. A pending receipt recovered after restart remains unknown, never resent. Receipt write errors are reported through the existing notification diagnostic and additive storage-error status, and do not prevent notification delivery or affect conversation/update state. New receipt UUIDs preserve existing evidence; malformed old receipt files are not overwritten or exposed.
+State flow: pending receipt -> one attempt per snapshotted target -> completed receipt. No provider or zero targets yields a saved not-sent result. Each device is accepted only on observed APNs HTTP200; relay acceptance without an APNs receipt remains unknown. Network/timeout/error records retain any observed response metadata; only a push the relay did not take is sent again, within the same attempt ([rule](notification-process.md#repeating-a-push-the-relay-did-not-take-2026-12-31-design-not-yet-implemented)). A pending receipt recovered after restart remains unknown, never resent. Receipt write errors are reported through the existing notification diagnostic and additive storage-error status, and do not prevent notification delivery or affect conversation/update state. New receipt UUIDs preserve existing evidence; malformed old receipt files are not overwritten or exposed.
 
 The existing notifications writer lock and inflight drain cover receipt persistence. Close/quiesce waits accepted sends and their saved terminal receipt before module exchange. Existing device invalidation/diagnostics and update-thread `${server}/updates` remain unchanged. `src/update-push-attempts.mjs` owns receipt storage/projection; it is included in the notifications artifact's existing src closure.
 
@@ -71,7 +71,7 @@ Verification scope: local HTTP/2 APNs success/rejection/timeout metadata, update
 
 ## 許可・重複・失敗
 
-既provider ON/OFF、OS/browser通知許可、端末/購読登録と解除をそのまま使う。自動permission要求・自動登録・購読資格の変更はない。同候補には同digestを使い、既APNs collapse-id/relay idとWeb tagでまとめる。これは配送済みの永続保証ではない。共通側はcomponent別最新idの有限map（最大9）を保持し、起動時現在候補を各1回、新digestだけ通知する。候補無し/一時取得失敗で既idを消して再通知しない。再起動後の同候補通知は起こり得る。新しい永続queue・AI監視・通知再試行は作らない。
+既provider ON/OFF、OS/browser通知許可、端末/購読登録と解除をそのまま使う。自動permission要求・自動登録・購読資格の変更はない。同候補には同digestを使い、既APNs collapse-id/relay idとWeb tagでまとめる。これは配送済みの永続保証ではない。共通側はcomponent別最新idの有限map（最大9）を保持し、起動時現在候補を各1回、新digestだけ通知する。候補無し/一時取得失敗で既idを消して再通知しない。再起動後の同候補通知は起こり得る。新しい永続queue・AI監視は作らない。通知の送り直しは中継が受け取っていない時だけ（[notification-process](notification-process.md#repeating-a-push-the-relay-did-not-take-2026-12-31-design-not-yet-implemented)）。
 
 交換中の未送信だけ既256件/1MiBへ入り、一回試行したidはACK不明でも再送しない。通知利用不能/overflow/配送失敗は既固定診断へ、既APNs失効（410・400 DeviceTokenNotForTopic）/Web404・410だけ対象登録を失効する。更新の状態/会話保存を通知成功へ連動させない。2xxはprovider受付であり端末表示の証明ではない。
 
