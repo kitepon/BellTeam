@@ -28,6 +28,10 @@
 | process-waits | `start/list/extend/cancel_process_wait`（`botId`引数なし、ownerId=from）と親effect（pause中断・boot整合・Bot削除・`schedules.read`用の読取）。詳細は[process-waits.md](process-waits.md) |
 | docs | members/profiles-mcp `list_member_docs`/`read_member_doc`/`write_member_doc` on the caller's own BellTeam project (read-only `botId` on list/read for a peer's docs; write is own-only) via runtime `project.docs.*` ([remote-seat.md](remote-seat.md)) |
 | instructions | owner-httpと既専用mcp-owner-tools、profiles-mcpのOwner読取。ProjectFiles個別指示/startup context、OwnerProfile/UserRules保存。保存成功と生成失敗を区別。共通テンプレートは統合担当。remote seatの起動文はfacade `bots.launchContext` → `profile.launchContext`（[remote-seat.md](remote-seat.md)） |
+| assembly | 起動時にintegrationが組み立てる時だけ使う `members/errors.mjs`（エラーの正規化） |
+| child | members子プロセスのdispatcher・IPC protocol・保存互換。runtimeが読み込み、integrationが組立て・検査に使う |
+
+各窓口に属するファイルの正本は[module.c4](module.c4)の`entry`。
 
 使用する公開窓口はexecution.stop/configuration/observation、runtime.project-files/cli-registration、conversation.membership-cleanup/messages/room-access/history、memory.memory。共有CLI JSON、RoomRegistryの部屋正本、native停止の内部へ直接書き込まない。
 
