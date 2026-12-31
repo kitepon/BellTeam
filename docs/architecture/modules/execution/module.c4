@@ -94,6 +94,22 @@ model {
       'src/usage/messages.mjs',
       'src/usage/messages/'
     ] } }
+
+    engine = part 'Assembly and engine exchange' { metadata { source ['src/execution-assembly.mjs', 'src/execution-facade.mjs', 'src/execution-generation.mjs', 'src/execution-dispatcher.mjs', 'src/execution-bridge.mjs', 'src/members-admission.mjs', 'src/update-hold.mjs'] } }
+    turns = part 'Turn delivery and watch' { metadata { source ['src/aiterm-transport.mjs', 'src/execution-transport.mjs', 'src/delivery-job.mjs', 'src/seat-activity.mjs', 'src/seat-turns.mjs', 'src/bot-session-state.mjs'] } }
+    client = part 'Aiterm client and typed failures' { metadata { source ['src/aiterm-client.mjs', 'src/aiterm-wait-process.mjs', 'src/mcp-request-context.mjs', 'src/agent-launch-error.mjs', 'src/returned-mcp-error.mjs', 'src/execution-error.mjs', 'src/execution-failure-report.mjs', 'src/stop-failure-report.mjs', 'src/bot-execution-errors.mjs'] } }
+    configuration = part 'Model and configuration application' { metadata { source ['src/configuration-request.mjs', 'src/configuration-intents.mjs', 'src/configuration-lock.mjs', 'src/configuration-requests.mjs', 'src/model-handoff.mjs', 'src/automatic-configuration-application.mjs', 'src/bot-administration.mjs', 'src/capacity-continuation.mjs', 'src/model-catalog.mjs', 'src/antigravity-model-id.mjs', 'src/cursor-models.mjs', 'scripts/update-models.mjs'] } }
+    accounts = part 'Harness accounts, limits and fuel' { metadata { source ['src/harness-accounts.mjs', 'src/claude-limit-text.mjs', 'src/opencode-fuel.mjs'] } }
+    remote = part 'Remote seats' { metadata { source ['src/remote-seats.mjs', 'src/remote-route.mjs'] } }
+    clones = part 'Clone seats' { metadata { source ['src/clone-seats.mjs'] } }
+    observation = part 'Current work, screen and machine stream' { metadata { source ['src/current-work.mjs', 'src/machine-stream-reader.mjs', 'src/seat-view-shadow.mjs', 'src/execution-seat-capabilities.mjs', 'src/running-exclusions.mjs', 'src/running-exclusions-mcp.mjs', 'src/http-running-exclusions-api.mjs', 'src/http-screen-input-api.mjs', 'src/bot-goals.mjs', 'src/throughline-context.mjs'] } }
+    digest = part 'Background summary' { metadata { source ['src/team-background-summary.mjs', 'src/background-summary-runner.mjs', 'src/background-summary-worker.mjs', 'src/run-summary-claude.mjs'] } }
+    stop = part 'Stop' { metadata { source ['src/ai-control.mjs', 'src/ai-control-state-transfer.mjs', 'src/session-interruption.mjs'] } }
+    resources = part 'Idle close, memory and waits' { metadata { source ['src/idle-sessions.mjs', 'src/memory-pressure.mjs', 'src/memory-budget-record.mjs', 'src/launch-gate.mjs', 'src/seat-oom-bias.mjs', 'src/harness-cli-wait.mjs'] } }
+    approvals = part 'Seat approvals' { metadata { source ['src/seat-approvals.mjs', 'src/approval-box-client.mjs'] } }
+    lifetimes = part 'Conversation lifetimes and effects' { metadata { source ['src/conversation-lifetimes.mjs', 'src/conversation-execution-effects.mjs'] } }
+    gemini = part 'Gemini Web seat' { metadata { source ['src/gemini-web-seat.mjs'] } }
+    adoption = part 'Live delivery adoption tool' { metadata { source ['runtime-live-delivery-adoption/'] } }
   }
 
   execution -[calls]-> runtime.p_throughline_runner
@@ -185,6 +201,40 @@ model {
   execution -[wire]-> system.p_programs 'git (test)' {
     metadata { caller 'runtime-live-delivery-adoption/test/package_test.py' }
   }
+  execution.client -[calls]-> execution.accounts
+  execution.client -[calls]-> execution.configuration
+  execution.clones -[calls]-> execution.resources
+  execution.clones -[calls]-> execution.turns
+  execution.configuration -[calls]-> execution.accounts
+  execution.configuration -[calls]-> execution.client
+  execution.configuration -[calls]-> execution.remote
+  execution.configuration -[calls]-> execution.resources
+  execution.digest -[calls]-> execution.client
+  execution.digest -[calls]-> execution.resources
+  execution.engine -[calls]-> execution.accounts
+  execution.engine -[calls]-> execution.client
+  execution.engine -[calls]-> execution.configuration
+  execution.engine -[calls]-> execution.observation
+  execution.engine -[calls]-> execution.remote
+  execution.engine -[calls]-> execution.resources
+  execution.engine -[calls]-> execution.turns
+  execution.gemini -[calls]-> execution.client
+  execution.gemini -[calls]-> execution.turns
+  execution.lifetimes -[calls]-> execution.engine
+  execution.lifetimes -[calls]-> execution.stop
+  execution.observation -[calls]-> execution.client
+  execution.observation -[calls]-> execution.remote
+  execution.remote -[calls]-> execution.client
+  execution.turns -[calls]-> execution.accounts
+  execution.turns -[calls]-> execution.client
+  execution.turns -[calls]-> execution.clones
+  execution.turns -[calls]-> execution.configuration
+  execution.turns -[calls]-> execution.engine
+  execution.turns -[calls]-> execution.gemini
+  execution.turns -[calls]-> execution.observation
+  execution.turns -[calls]-> execution.remote
+  execution.turns -[calls]-> execution.resources
+  execution.turns -[calls]-> execution.stop
 }
 
 views {
