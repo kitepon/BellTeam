@@ -107,12 +107,12 @@ test('Antigravity Settings supports first sign-in and offers account switching o
     }
   } })
   const api = createUsageApi({ harnessAuth: CLI_HARNESSES.includes(harness) ? facade.harnessAuth : agent,
-    transport: services.transport, onboarding: new Onboarding({ root: '/unused', bots, cli }), captureUsageContext: (_request, method) => ({ method }) })
+    bots, transport: services.transport, onboarding: new Onboarding({ root: '/unused', bots, cli }), captureUsageContext: (_request, method) => ({ method }) })
   const list = (await http(api, 'GET', '/api/harness-auth')).body.harnesses
-  assert.equal(list.at(-1).id, harness)
-  assert.equal(list.at(-1).reloginSupported, false)
-  assert.equal(list.at(-1).install.state, 'not_installed')
-  assert.equal(list.at(-1).install.label, '最新版を入れる')
+  assert.equal(list.find(row => row.id === harness).id, harness)
+  assert.equal(list.find(row => row.id === harness).reloginSupported, false)
+  assert.equal(list.find(row => row.id === harness).install.state, 'not_installed')
+  assert.equal(list.find(row => row.id === harness).install.label, '最新版を入れる')
   await assert.rejects(http(api, 'GET', '/api/harness-auth/antigravity'), { code: 'HARNESS_NOT_INSTALLED' })
   const pressed = await http(api, 'POST', '/api/harness-auth/antigravity/install')
   assert.equal(pressed.status, 200)
@@ -127,12 +127,12 @@ test('Antigravity Settings supports first sign-in and offers account switching o
   assert.deepEqual(native.at(-1), ['agent_auth', { harness: 'antigravity-cli', action: 'start' }])
   version = '0.70.128'
   legacyUsage = true
-  assert.equal((await http(api, 'GET', '/api/harness-auth')).body.harnesses.at(-1).reloginSupported, false)
+  assert.equal((await http(api, 'GET', '/api/harness-auth')).body.harnesses.find(row => row.id === harness).reloginSupported, false)
   assert.equal((await http(api, 'POST', '/api/harness-auth/antigravity/start')).body.auth.status, 'authenticated')
   assert.equal(native.at(-1)[1].relogin, undefined)
 
   legacyUsage = false
-  assert.equal((await http(api, 'GET', '/api/harness-auth')).body.harnesses.at(-1).reloginSupported, true)
+  assert.equal((await http(api, 'GET', '/api/harness-auth')).body.harnesses.find(row => row.id === harness).reloginSupported, true)
   const firstSwitch = (await http(api, 'POST', '/api/harness-auth/antigravity/start')).body.auth
   assert.equal(firstSwitch.session_id, 'switch-1')
   assert.deepEqual(firstSwitch.auth_ui, confirmation('switch-1'))
