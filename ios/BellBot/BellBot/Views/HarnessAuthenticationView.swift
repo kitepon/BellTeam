@@ -140,7 +140,7 @@ private struct HarnessAuthenticationRow: View {
             } label: {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(harness.name).foregroundStyle(BellTheme.ink)
+                        Text(harness.name).foregroundStyle(BellTheme.ink).fixedSize()
                         Text(harness.usageText).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                     }
                     Spacer()
@@ -174,19 +174,10 @@ private struct AuthenticationBadge: View {
     private var identifier: String { slot.map { "\(harness.id)-\($0)" } ?? harness.id }
 
     var body: some View {
-        HStack(spacing: 10) {
-            BellBadge(text: progress.badge, tone: progress.tone)
-                .accessibilityIdentifier("harness-auth-state-\(identifier)")
-            // 主ボタンは、利用者の操作が要る段階（ログインが必要・失敗・途中）だけ。使える行は控えめな矢印だけ。
-            if let action = progress.action {
-                Text(action)
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(1).fixedSize()
-                    .padding(.horizontal, 12).padding(.vertical, 7)
-                    .background(BellTheme.violet, in: Capsule())
-            } else {
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(BellTheme.muted)
-                    .accessibilityHidden(true)
-            }
+        // The badge moves above the button when the row has no room, so the AI's name is never split.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) { badgeAndAction }
+            VStack(alignment: .trailing, spacing: 6) { badgeAndAction }
         }
         .task { await load() }
         .task(id: loadFailures) {
@@ -201,6 +192,21 @@ private struct AuthenticationBadge: View {
                 do { try await Task.sleep(for: .seconds(3)) } catch { return }
                 if polling && !Task.isCancelled { await load() }
             }
+        }
+    }
+
+    @ViewBuilder private var badgeAndAction: some View {
+        BellBadge(text: progress.badge, tone: progress.tone)
+            .accessibilityIdentifier("harness-auth-state-\(identifier)")
+        // 主ボタンは、利用者の操作が要る段階（ログインが必要・失敗・途中）だけ。使える行は控えめな矢印だけ。
+        if let action = progress.action {
+            Text(action)
+                .font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(1).fixedSize()
+                .padding(.horizontal, 12).padding(.vertical, 7)
+                .background(BellTheme.violet, in: Capsule())
+        } else {
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(BellTheme.muted)
+                .accessibilityHidden(true)
         }
     }
 

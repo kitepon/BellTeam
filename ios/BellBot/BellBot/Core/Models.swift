@@ -502,7 +502,7 @@ struct TimelineMessage: Decodable, Identifiable, Equatable {
 /// The codes of contract opencode-seat.md "Failures". Unknown or missing: nil, and the row keeps the server's text.
 enum OpenCodeFailure {
     static func text(_ code: String?) -> String? {
-        let signIn = String(localized: "AIの認証")
+        let signIn = SettingsPage.ai.title
         return switch code {
         case "OPENCODE_TRIAL_ENDED": String(localized: "お試しの期間が終わりました。別のAIかモデルに切り替えてください。")
         case "OPENCODE_ALLOWANCE_USED": String(localized: "お試しの今月分を使い切りました。別のAIかモデルに切り替えてください。")

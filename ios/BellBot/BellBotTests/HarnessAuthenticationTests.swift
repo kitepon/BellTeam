@@ -257,6 +257,9 @@ final class HarnessAuthenticationTests: XCTestCase {
             XCTAssertNotEqual(try shown("OPENCODE_" + code), "server text", code)
         }
         XCTAssertEqual(try shown("OPENCODE_SOMETHING_NEW"), "server text")
+        for code in ["SIGN_IN_EXPIRED", "NOT_SIGNED_IN"] {
+            XCTAssertTrue(try XCTUnwrap(shown("OPENCODE_" + code)).contains(SettingsPage.ai.title), "\(code) names the page the user sees")
+        }
     }
 
     /// gw06b/c/e: the gemini-web row carries login inline; no per-id read, no CLI. Unknown states are unknown, never guessed.
