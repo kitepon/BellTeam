@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-31T06:45:54Z",
-  "expiresAt": "2027-01-07T06:45:54Z",
+  "publishedAt": "2026-12-31T07:58:14Z",
+  "expiresAt": "2027-01-07T07:58:14Z",
   "releases": [
     {
       "componentId": "usage",
@@ -351,8 +351,8 @@
     },
     {
       "componentId": "diagnostics",
-      "sourceCommit": "96bce3396f0b64aaefb68ca4c535a57d05e88644",
-      "versionId": "1fb2994dc5eaa66636efebde517d252d2c350b672bab096d5ec12e2afbec375e",
+      "sourceCommit": "29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9",
+      "versionId": "3a60e20201c09cdda2cb15954d415cbd1a5d5f646e5734a226dded3843ae89c3",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -360,16 +360,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T040451Z/diagnostics-96bce3396f0b64aaefb68ca4c535a57d05e88644-linux-amd64.tar.gz",
-          "bytes": 3721151,
-          "sha256": "1fb2994dc5eaa66636efebde517d252d2c350b672bab096d5ec12e2afbec375e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T075757Z/diagnostics-29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9-linux-amd64.tar.gz",
+          "bytes": 3721183,
+          "sha256": "3a60e20201c09cdda2cb15954d415cbd1a5d5f646e5734a226dded3843ae89c3"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T040451Z/diagnostics-96bce3396f0b64aaefb68ca4c535a57d05e88644-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10873,
-          "sha256": "7df33f04aae10fdbcf08d153e3e7553ade43d4342aa09e7458add8389d3080cb"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T075757Z/diagnostics-29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10979,
+          "sha256": "590f2c09b0fd1c76c705f237268796c279ff1da4815d162b36ced13d92cbe7d7"
         },
-        "signerCommit": "96bce3396f0b64aaefb68ca4c535a57d05e88644"
+        "signerCommit": "29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -382,13 +382,13 @@
         }
       },
       "changes": [
-        "本体や部品の処理が一時的に止まった時に、読み込みが失敗（503）しにくくなりました。"
+        "分身の起動が断られた時に、実行中のまま残らず、始められなかったことと理由が分かるようにしました。"
       ]
     },
     {
       "componentId": "diagnostics",
-      "sourceCommit": "96bce3396f0b64aaefb68ca4c535a57d05e88644",
-      "versionId": "605dde04710c08bc16668a3d16d7bd5568322e033c7280182dbd921fcc53bfe6",
+      "sourceCommit": "29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9",
+      "versionId": "61983048067178f2ca2e166174ef34b6657cde514651ce998100ee5f32e246ac",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -396,16 +396,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T040451Z/diagnostics-96bce3396f0b64aaefb68ca4c535a57d05e88644-linux-arm64.tar.gz",
-          "bytes": 3721151,
-          "sha256": "605dde04710c08bc16668a3d16d7bd5568322e033c7280182dbd921fcc53bfe6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T075757Z/diagnostics-29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9-linux-arm64.tar.gz",
+          "bytes": 3721183,
+          "sha256": "61983048067178f2ca2e166174ef34b6657cde514651ce998100ee5f32e246ac"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T040451Z/diagnostics-96bce3396f0b64aaefb68ca4c535a57d05e88644-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10971,
-          "sha256": "09785dfed4a8baab642490eb1d239bddb2b7bb04298458530d44b5028791826d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T075757Z/diagnostics-29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10979,
+          "sha256": "49fb3f985665782684f2dd93e03c828d52a69aab4bce98a5f8d56dbae68f2c6c"
         },
-        "signerCommit": "96bce3396f0b64aaefb68ca4c535a57d05e88644"
+        "signerCommit": "29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -418,7 +418,7 @@
         }
       },
       "changes": [
-        "本体や部品の処理が一時的に止まった時に、読み込みが失敗（503）しにくくなりました。"
+        "分身の起動が断られた時に、実行中のまま残らず、始められなかったことと理由が分かるようにしました。"
       ]
     },
     {
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "b075e2b2523f053e90dd110459ee87bafcd35887",
-      "versionId": "f1d6267f4b70a18103ab94373812b9eb521c17aa56682dff202d7f341c1df9de",
+      "sourceCommit": "29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9",
+      "versionId": "bf416071158bad23aaff5871576d48da6196e38d6e46b1f0a808d92ef85a574d",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T044548Z/execution-b075e2b2523f053e90dd110459ee87bafcd35887-linux-amd64.tar.gz",
-          "bytes": 4168844,
-          "sha256": "f1d6267f4b70a18103ab94373812b9eb521c17aa56682dff202d7f341c1df9de"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T075742Z/execution-29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9-linux-amd64.tar.gz",
+          "bytes": 4170018,
+          "sha256": "bf416071158bad23aaff5871576d48da6196e38d6e46b1f0a808d92ef85a574d"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T044548Z/execution-b075e2b2523f053e90dd110459ee87bafcd35887-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10845,
-          "sha256": "e4863112208ed82db9fb931449c513205c0bafb501ea173cc3fda48e781caf89"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T075742Z/execution-29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10943,
+          "sha256": "6777b4e902a6c5cba34e8b2eb69a66e6abae29224bb46dfb48c5182f1d5b4228"
         },
-        "signerCommit": "b075e2b2523f053e90dd110459ee87bafcd35887"
+        "signerCommit": "29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Codex以外で起動し直したリモートの席から、BellTeamが以前に書いた古いルールファイルを取り除くようにしました。"
+        "分身の起動が断られた時に、実行中のまま残らず、始められなかったことと理由が分かるようにしました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "b075e2b2523f053e90dd110459ee87bafcd35887",
-      "versionId": "b4f0edc1b44421ba7ee7c68ff315df9af946cf264ff4fb6980ff391eb8e29bd9",
+      "sourceCommit": "29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9",
+      "versionId": "9a8e8871ded784b45212377884c075ba3ac83dbc3ee4259ae89acabe7c0abd3c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T044548Z/execution-b075e2b2523f053e90dd110459ee87bafcd35887-linux-arm64.tar.gz",
-          "bytes": 4168844,
-          "sha256": "b4f0edc1b44421ba7ee7c68ff315df9af946cf264ff4fb6980ff391eb8e29bd9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T075742Z/execution-29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9-linux-arm64.tar.gz",
+          "bytes": 4170019,
+          "sha256": "9a8e8871ded784b45212377884c075ba3ac83dbc3ee4259ae89acabe7c0abd3c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T044548Z/execution-b075e2b2523f053e90dd110459ee87bafcd35887-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10939,
-          "sha256": "f98e453f0d682c3f548ebb3e6284bb8e9294775d3c7007c6c5f51aafef9ad6b4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T075742Z/execution-29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10986,
+          "sha256": "2a23c858d17c4731eff12f79aced59e67a9657229d9fa0d4993c67b810e19dab"
         },
-        "signerCommit": "b075e2b2523f053e90dd110459ee87bafcd35887"
+        "signerCommit": "29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Codex以外で起動し直したリモートの席から、BellTeamが以前に書いた古いルールファイルを取り除くようにしました。"
+        "分身の起動が断られた時に、実行中のまま残らず、始められなかったことと理由が分かるようにしました。"
       ]
     },
     {
@@ -707,15 +707,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "a563624dd84fd702b9a358a478cfdbd384826c78",
-      "versionId": "sha256:2e8471a43b2b783288ccddffde20fc5936b9e45a0a5df3addc7d1ef2526e2076",
+      "sourceCommit": "29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9",
+      "versionId": "sha256:a5c6309d716f65c454e673f74b3ab780345527b45c679fc059ba8aec5ef67448",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2e8471a43b2b783288ccddffde20fc5936b9e45a0a5df3addc7d1ef2526e2076"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a5c6309d716f65c454e673f74b3ab780345527b45c679fc059ba8aec5ef67448"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -725,20 +725,21 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "Grokの無料枠を使い切った時の返答が新しい書き方でも、利用上限に達したと分かるようにしました。"
+        "分身の起動が断られた時に、実行中のまま残らず、始められなかったことと理由が分かるようにしました。",
+        "KiteTabを1.0.2に、端末のKiteRecallを0.5.1に更新し、KiteTabの設定方法の案内を直しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "a563624dd84fd702b9a358a478cfdbd384826c78",
-      "versionId": "sha256:2e8471a43b2b783288ccddffde20fc5936b9e45a0a5df3addc7d1ef2526e2076",
+      "sourceCommit": "29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9",
+      "versionId": "sha256:a5c6309d716f65c454e673f74b3ab780345527b45c679fc059ba8aec5ef67448",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2e8471a43b2b783288ccddffde20fc5936b9e45a0a5df3addc7d1ef2526e2076"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a5c6309d716f65c454e673f74b3ab780345527b45c679fc059ba8aec5ef67448"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -748,7 +749,8 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "Grokの無料枠を使い切った時の返答が新しい書き方でも、利用上限に達したと分かるようにしました。"
+        "分身の起動が断られた時に、実行中のまま残らず、始められなかったことと理由が分かるようにしました。",
+        "KiteTabを1.0.2に、端末のKiteRecallを0.5.1に更新し、KiteTabの設定方法の案内を直しました。"
       ]
     },
     {
