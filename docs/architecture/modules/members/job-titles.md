@@ -64,6 +64,7 @@ No approval route exists on the internal port or in the owner MCP. The only writ
 | POST /api/job-titles {name,rules,baseVersion}, PUT /api/job-titles/:id {name?,rules?,baseVersion}, DELETE /api/job-titles/:id?baseVersion=n | Human direct edit; `baseVersion` mismatch → 409 `JOB_TITLES_CHANGED` (overwriting existing state is the named protection). History actor `owner`. |
 | PUT /api/bots/:id/job-title {jobTitleId: id|''} | Human direct assignment; same history and regeneration. |
 | Bot DTO (GET /api/bots, GET/PATCH /api/bots/:id, list items) | Adds `jobTitleId` and `jobTitle:{id,name}|null`; keeps `position` **and** adds `assignment` with the same value (**position alias boundary**). Requests (POST create / PATCH) accept either; `assignment` wins when both are present. `jobTitleId` in POST/PATCH is refused (`BOT_UPDATE_FIELD_INVALID`); a created bot takes the default preset. The alias is dropped in a later release once the new client minimums are out. |
+| Shown preset names | A preset the Owner has not renamed (stored `id`/`name` = `coordinator`/`統括` or `general`/`一般`) is shown in the caller's `Accept-Language` (the 43 locales; English `Coordinator` / `Member`) wherever an HTTP response carries the title name: Bot DTO `jobTitle.name`, GET and write answers of `/api/job-titles`, and `affectedBots` of the request views. The stored master, `version`, `diff` lines, MCP results and Bot instructions keep the stored name; a renamed title is shown as written. A PUT /api/job-titles/:id whose `name` equals the shown default for that caller keeps the stored name (the editor sent the default back), so editing only the rules never renames the preset. No DTO field, error code or stored data changes. |
 
 Deleting an assigned title: the approval card lists the affected bots; on approval they become none (`jobTitleId:''`). Approval order inside one request is the list order of `changes`; `delete` then `assign` to the deleted id fails validation at filing.
 
@@ -99,6 +100,20 @@ flowchart TD
 ```
 
 The master and the request are one atomic decision (history, master rename, request state in that order; a crash between them is repaired by replay at the next start because `approved` is derived from the history line's `requestId`). Per-bot writes are not part of that atomicity: a failure never rolls the master back and never reports success for the failed bot. The caller's wait is bounded: the per-bot stage is serial work over every holder of a title (a coordinator/general edit touches nearly every Bot, each with profile read/write, an effect read of previous-session, an effect write of AGENTS.md), so it can outlast the 60 s members IPC deadline (2026-12-10 20:14 JST, v18: 503 MEMBERS_IPC_TIMEOUT although applied). The decision is answered by the 30 s budget at the latest. A bot whose title changed, or whose title text changed, gets its `AGENTS.md` regenerated; running CLIs read it at their next instruction load, the same contract as profile and user-rules edits.
+
+### Shown preset name
+
+```mermaid
+stateDiagram-v2
+  [*] --> untouched: preset installed
+  untouched --> untouched: read, shown in the caller's language
+  untouched --> untouched: save sends the shown default back, stored name kept
+  untouched --> renamed: save or approved request with another name
+  renamed --> renamed: read, shown as written
+  renamed --> untouched: name set to the stored preset name again
+```
+
+Function and data flow: `job-titles.json` (stored name) → members HTTP handlers (`profiles-http`, `owner-http`; the name is chosen from `Accept-Language`) → apps. Writes go back through `owner-http`, which maps the shown default to the stored name before `JobTitles.edit`. Nothing else reads the shown name, and no state is added: a restart shows the same result.
 
 ## Composition (all harnesses)
 
