@@ -115,6 +115,7 @@ BUSINESS_FILES = {
         'services/subscriptions/endpoints.json',
         'services/subscriptions/product.json',
         'src/antigravity-model-id.mjs',
+        'src/opencode-fuel.mjs',
         'src/auth-ui.mjs',
         'src/card-timelines.mjs',
         'src/distribution-profile.mjs',
@@ -339,6 +340,7 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/aiterm-client.mjs',
     'src/aiterm-hooks.mjs',
     'src/antigravity-model-id.mjs',
+    'src/opencode-fuel.mjs',
     'src/aiterm-native.mjs',
     'src/aiterm-transport.mjs',
     'src/aiterm-wait-process.mjs',
@@ -453,7 +455,7 @@ EXECUTION_FILES = {'payload/' + name for name in (
 )}
 
 BUSINESS_STATE = {
-    'usage': dict(settingsFeatures=['routing','callBridge','cloudflare','diagnostics','notifications','thinkingDisplay'], onboardingSchema='bellteam.onboarding.v1', subscriptionSchema='bellteam.subscription.v1', requestEncoding='json-files', secretEncoding='stored-or-private-reference-v2', handoffSchema='bellteam.usage-volatile.v1'),
+    'usage': dict(settingsFeatures=['routing','callBridge','cloudflare','diagnostics','notifications','thinkingDisplay','openCodeCredit'], onboardingSchema='bellteam.onboarding.v1', subscriptionSchema='bellteam.subscription.v1', requestEncoding='json-files', secretEncoding='stored-or-private-reference-v2', handoffSchema='bellteam.usage-volatile.v1'),
     'diagnostics': dict(diagnostics='unversioned-rows-array', investigations='optional-fingerprint-map'),
     'work-graph': dict(state='none'),
     'lattice': dict(state='none'),

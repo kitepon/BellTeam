@@ -57,37 +57,55 @@
       ]
     },
     {
-      "t": "rich-textarea",
+      "t": "input-area-v2",
       "c": [
         {
-          "t": "div",
+          "t": "rich-textarea",
+          "c": [
+            {
+              "t": "div",
+              "a": {
+                "class": "ql-editor textarea",
+                "contenteditable": "true",
+                "role": "textbox",
+                "aria-label": "Enter a prompt"
+              },
+              "r": [
+                100,
+                700,
+                600,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "t": "gem-icon-button",
           "a": {
-            "class": "ql-editor textarea",
-            "contenteditable": "true",
-            "role": "textbox",
-            "aria-label": "Enter a prompt"
+            "class": "send-button submit"
           },
           "r": [
-            100,
+            720,
             700,
-            600,
-            40
+            36,
+            36
+          ],
+          "c": [
+            {
+              "t": "button",
+              "a": {
+                "aria-label": "Send message",
+                "type": "button"
+              },
+              "r": [
+                720,
+                700,
+                36,
+                36
+              ]
+            }
           ]
         }
-      ]
-    },
-    {
-      "t": "button",
-      "a": {
-        "class": "send-button submit",
-        "aria-label": "Send message",
-        "type": "button"
-      },
-      "r": [
-        720,
-        700,
-        36,
-        36
       ]
     }
   ]

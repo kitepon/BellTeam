@@ -1176,4 +1176,12 @@ Deltagere
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Gamle data</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Slet og flyt gamle data</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automatisering</value></data>
+  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>Prøveperioden er slut. Skift til en anden AI eller model.</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Månedens prøvekvote er brugt op. Skift til en anden AI eller model.</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Dit Google-login er udløbet. Log ind igen under “{0}”.</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>Du er ikke logget ind på OpenCode endnu. Log ind under “{0}”.</value></data>
+  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>Kreditten på 100 $ er brugt op. Skift til en anden model.</value></data>
+  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>Nøglen til kreditten på 100 $ kunne ikke bruges. Tjek nøgleindstillingerne.</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google har travlt og kunne ikke svare lige nu. Vent lidt, og send igen.</value></data>
+  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Ikke sendt, fordi “Brug kreditten på 100 $ i OpenCode” er slået fra. Slå den til, eller skift til en prøvemodel.</value></data>
 </root>

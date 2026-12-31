@@ -700,7 +700,7 @@ test('http: a file over 11 MiB is 413 too_large and never reaches the facade', a
 
 // ---- K-ASRN6V (2026-12-19): an Owner answer seconds after filing must still close the labelled Owner-lane task
 const LABEL = 'Lattice bellteam plan-x/c5a-owner'
-const labelled = (extra = {}) => raw('K-FAST', { source: { client: 'claude-code', session_label: LABEL, requester: 'ブレッディ', requester_bot_id: 'bot-823b56e9', via: 'connector' }, ...extra })
+const labelled = (extra = {}) => raw('K-FAST', { source: { client: 'claude-code', session_label: `ブレッディ / ${LABEL}`, work_label: LABEL, requester: 'ブレッディ', requester_bot_id: 'bot-823b56e9', via: 'connector' }, ...extra })
 const ownerCard = { id: 'plan-x/c5a-owner', plan: 'plan-x', taskId: 'c5a-owner', state: 'ready', lane: 'approval-box', title: 'approve' }
 const verbs = h => [...h.writes.keys()].map(key => key.split(' ').slice(0, 2).join(' '))
 

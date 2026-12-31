@@ -529,6 +529,7 @@ final class BellDiagnostics: NSObject, MXMetricManagerSubscriber {
         let nsError = error as NSError
         send(code: "IOS_PUSH_FAILED", module: "notifications", version: Self.currentVersion, severity: observation.impact.severity,
              log: "stage=\(stage)\nnotification_error_domain=\(nsError.domain)\nnotification_error_code=\(nsError.code)"
+                + (BellRequestTrace.from(error)?.log ?? "")
                 + observation.log + contextLog(elapsedMilliseconds))
     }
 

@@ -260,6 +260,8 @@ struct BellBadge: View {
         }
         .font(.caption.weight(.semibold))
         .foregroundStyle(onSelection ? .white : tone.color)
+        // A Form row's own label style drops the title; keep both in every host.
+        .labelStyle(.titleAndIcon)
         .lineLimit(1).fixedSize()
         .padding(.horizontal, 9).padding(.vertical, 3)
         .background(onSelection ? Color.black.opacity(0.25) : BellTheme.pill(tone.color), in: Capsule())

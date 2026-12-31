@@ -50,6 +50,9 @@ export const EXECUTION_SEAT_STREAM_FENCED_SEND = true
 export const EXECUTION_LOCAL_SEAT_MCP = true
 export const EXECUTION_RATE_LIMIT_FALLBACK = true
 export const EXECUTION_MEMORY_BUDGET = true
+// opencode-seat.md: this engine accepts ports.openCodeKey (the runtime's key port) and ports.openCode ({ creditEnabled }, usage's switch).
+export const EXECUTION_OPENCODE_KEY = true
+export const EXECUTION_OPENCODE = true
 export const EXECUTION_SEAT_CLONES = true
 const COMPATIBILITY = EXECUTION_STATE_COMPATIBILITY
 const failure = code => Object.assign(new Error(code), { code, effect: 'not_started', status: 503 })
@@ -58,7 +61,7 @@ const asyncMethods = {
     'reconcileConfiguration', 'stop', 'interrupt', 'interruptMany', 'reconcileLaunch', 'closeLaunch',
     'observe', 'seatCapabilities', 'seatControl', 'seatInspect', 'goalTargets', 'closeIdle', 'stopForConfiguration', 'turn', 'setupTest', 'notify', 'notifyReport',
     'idle', 'restartIfIdle', 'updateWorkSummary', 'seatTurns', 'watchSeatTurns', 'screenKey', 'screenApproval', 'forkInquiry', 'streamSend', 'streamSendBound', 'readSeatImage',
-    'judgeLimitWait', 'reviewCutTurns', 'runClone', 'sendClone', 'stopClone', 'cloneStatus', 'onCloneTurn', 'onCloneWords'],
+    'judgeLimitWait', 'reviewCutTurns', 'openCodeCreditChanged', 'runClone', 'sendClone', 'stopClone', 'cloneStatus', 'onCloneTurn', 'onCloneWords'],
   administration: ['configureFromMcp', 'update', 'reconcile', 'readConfigurationOperation', 'stop', 'restart', 'remove'],
   goals: ['list', 'inspect', 'mutate'],
   accounts: ['list', 'prepare', 'resetLimits', 'removeLogin', 'effectiveSlot'],
@@ -73,7 +76,7 @@ export const EXECUTION_METHODS = Object.freeze({
   project: Object.freeze(Object.entries(syncMethods).flatMap(([owner, names]) => names.map(name => `${owner}.${name}`))),
 })
 const portNames = ['native', 'membersAdmission', 'conversationAdmission', 'moduleOperations', 'bots', 'rooms', 'configurationStorage',
-  'access', 'storage', 'seat', 'observer', 'diagnostics', 'continuation', 'terminals', 'ingress', 'harnessCli', 'geminiWebSeat', 'geminiWebImageTray', 'seatStream', 'localSeatMcp', 'memoryBudget', 'seatClones']
+  'access', 'storage', 'seat', 'observer', 'diagnostics', 'continuation', 'terminals', 'ingress', 'harnessCli', 'geminiWebSeat', 'geminiWebImageTray', 'seatStream', 'localSeatMcp', 'memoryBudget', 'seatClones', 'openCode', 'openCodeKey']
 
 export const EXECUTION_NATIVE_METHODS = new Set(['pty_list', 'pty_read', 'pty_observe', 'pty_send', 'pty_close', 'pty_key',
   'agent_launch', 'agent_configure', 'agent_stop', 'agent_goal', 'stream_read', 'stream_send', 'image_read', 'ensure_forward', 'claude_approval', 'agent_approval', 'agent_wait'])
@@ -86,6 +89,8 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   if (Object.hasOwn(ports.continuation ?? {}, 'rateLimitFallback') && typeof ports.continuation.rateLimitFallback !== 'function')
     throw failure('EXECUTION_PORTS_INVALID')
   if (Object.hasOwn(ports, 'memoryBudget') && typeof ports.memoryBudget !== 'function')
+    throw failure('EXECUTION_PORTS_INVALID')
+  if (Object.hasOwn(ports, 'openCodeKey') && typeof ports.openCodeKey !== 'function')
     throw failure('EXECUTION_PORTS_INVALID')
   const localSeatMcp = ports.localSeatMcp ?? null
   if (localSeatMcp && (!Number.isInteger(localSeatMcp.internalPort) || localSeatMcp.internalPort < 1
@@ -101,7 +106,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     observer: ['appendInterimWords', 'emitQueue', 'report'], diagnostics: ['record', 'goalError'],
     continuation: ['models', 'harnessAuth', 'messenger', 'rateLimitFallback'],
     terminals: ['connection', 'watch', 'registry'], ingress: ['seatCredential', 'seatMcp', 'userTools'], harnessCli: ['installed', 'watch', 'recheck'], geminiWebSeat: ['ready', 'watch', 'run', 'stop', 'steer'], geminiWebImageTray: ['beginTurn', 'flushTurn', 'discardTurn', 'forget'], seatStream: ['cursor', 'ingest', 'displayFromStream', 'harnessIdentity'],
-    localSeatMcp: ['internalPort', 'callBridgeEnabled'], seatClones: ['stopBot', 'abortBotRemoval', 'removeBot'],
+    localSeatMcp: ['internalPort', 'callBridgeEnabled'], openCode: ['creditEnabled'], seatClones: ['stopBot', 'abortBotRemoval', 'removeBot'],
   }
   for (const [name, allowed] of Object.entries(groups))
     if (ports[name] && Object.keys(ports[name]).some(key => !allowed.includes(key))) throw failure('EXECUTION_PORTS_INVALID')
@@ -209,7 +214,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   }
   const launchGate = new LaunchGate({ pressure, hold: holdThreshold, record: memoryRecord })
   const transport = createManagedTransport({
-    launchGate, memoryRecord, ...ports.seat, accounts, rateLimitFallback: ports.continuation?.rateLimitFallback, remoteSeats, harnessCli: ports.harnessCli ?? null, geminiWebSeat: ports.geminiWebSeat ?? null, geminiWebImageTray: ports.geminiWebImageTray ?? null, seatStream: ports.seatStream ?? null, localSeatMcp,
+    launchGate, memoryRecord, ...ports.seat, accounts, rateLimitFallback: ports.continuation?.rateLimitFallback, remoteSeats, harnessCli: ports.harnessCli ?? null, geminiWebSeat: ports.geminiWebSeat ?? null, geminiWebImageTray: ports.geminiWebImageTray ?? null, seatStream: ports.seatStream ?? null, localSeatMcp, openCode: ports.openCode ?? null, openCodeKey: ports.openCodeKey ?? null,
     ...(remoteSeats ? { waitProcess: remoteSeats.waitProcess(ports.seat?.waitProcess ?? runWaitProcess) } : {}), ...Object.fromEntries(Object.entries(ports.storage ?? {}).filter(([key]) => key !== 'deliveryAnchor')), backgroundSummary,
     activityPath: join(dirname(root), 'execution-activity.json'), configurationLock,
     runtimeLaunchesPath: join(dirname(root), 'execution-runtime-launches.json'),

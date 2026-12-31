@@ -86,6 +86,15 @@ async function setup(t, { agy = true } = {}) {
   return { onboarding, auth, calls, bots }
 }
 
+test('setup does not ask a Claude slot that already works to sign in again', async t => {
+  const f = await setup(t)
+  f.auth.client.call = async (_, args) => { f.calls.push(args); return receipt({ status: args.action === 'status' ? 'authenticated' : 'waiting', session_id: null }) }
+  const selected = await f.onboarding.select('claude')
+  assert.deepEqual(f.calls.map(call => call.action), ['status'])
+  assert.deepEqual([selected.auth.status, selected.auth.session_id], ['authenticated', null])
+  assert.equal(usageEffectValid('auth.call', { harness: 'claude-code', action: 'status' }, context('onboarding.select'), { harness: 'claude' }), true)
+})
+
 test('Antigravity is a first-run choice only while host agy exists, and starts a plain login (no relogin)', async t => {
   const without = await setup(t, { agy: false })
   assert.deepEqual(without.onboarding.snapshot().harnesses.map(item => item.id), ['claude', 'codex', 'grok', 'cursor'])

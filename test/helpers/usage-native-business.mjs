@@ -82,7 +82,7 @@ export function createUsageNativeFixture({ root, spawnProcess }) {
       assert.equal(started, false); assert.equal(closed, false)
       await assembly.initializeSettings()
       assert.equal(controller.snapshot().available, false)
-      assert.equal(facade.settings.list().length, 6)
+      assert.equal(facade.settings.list().length, 7)
       await assembly.initializeSubscriptions(); await assembly.initializeServices()
       assert.equal(controller.snapshot().available, true)
       await facade.settings.update('routing', { enabled: expectedEnabled, values: { apiKey: 'synthetic-usage-native-key' } }, { usageContext: capture('settings.update') })

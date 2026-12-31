@@ -590,6 +590,8 @@ private struct AISettingsPage: View {
     var body: some View {
         SettingsCardPage(page: .ai) {
             HarnessAuthenticationList(accounts: $accounts)
+            // Listed only for a seat that may use OpenCode; the title and state are the server's.
+            RelocatedFeatureCard(featureIDs: ["openCodeCredit"])
             RateLimitFallbackView(accounts: accounts)
             MemoryBudgetView()
         }

@@ -11,6 +11,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { ListToolsResultSchema } from '@modelcontextprotocol/sdk/types.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { runtimeEnvironment, runtimeEnvironmentKeys, runtimeHome } from './runtime-home.mjs'
+import { OPENCODE_KEY_NAMES } from './opencode-fuel.mjs'
 import { returnedExecutionError, ERROR_META } from './execution-error.mjs'
 import { ERROR_CODE_META, errorCode, LAUNCH_ERROR_META, authenticationPreflightFailure, launchRefusal, resumeUnavailable, startupScreenExcerpt, isMachineHarness } from './agent-launch-error.mjs'
 import { captureMcpDisconnect, captureMcpRequest } from './mcp-request-context.mjs'
@@ -183,7 +184,9 @@ export class AitermClient {
       throw Object.assign(new Error('SEAT_LAUNCH_ARGUMENTS'), { code: 'SEAT_LAUNCH_ARGUMENTS', effect: 'not_started' })
     // remote-seat.md: a terminal launch names only its private env; values are read here, at the launch, and go to the
     // seat launcher's stdin (never argv, log or disk).
-    if (privateEnv && (name !== 'agent_launch' || !(args.terminal || args.remote) || !Array.isArray(privateEnv.names) || typeof privateEnv.resolve !== 'function'))
+    // opencode-seat.md "Key port": a local OpenCode launch or model-list read carries its key the same way; a launch passes no other key name.
+    const openCode = ['agent_launch', 'agent_models'].includes(name) && args.harness === 'opencode-machine'
+    if (privateEnv && (!(openCode || name === 'agent_launch' && (args.terminal || args.remote)) || !Array.isArray(privateEnv.names) || typeof privateEnv.resolve !== 'function'))
       throw Object.assign(new Error('SEAT_LAUNCH_ARGUMENTS'), { code: 'SEAT_LAUNCH_ARGUMENTS', effect: 'not_started' })
     if (Object.hasOwn(options, 'admissionCheck') && (name !== 'pty_send' || typeof admissionCheck !== 'function'
       || ['env', 'launchProject', 'expectedAuthConnection', 'expectedAuthServerVersion', 'expectedConfiguration'].some(key => Object.hasOwn(options, key))))
@@ -203,12 +206,12 @@ export class AitermClient {
     if (Object.hasOwn(options, 'launchProject')) {
       requireSeatProject(launchProject)
       // A terminal launch runs its launcher in the server member project; its cwd is the folder on the terminal.
-      if (this.seatProject === null || name !== 'agent_launch' || (!(args.terminal || args.remote) && !cloneEnv && args.cwd !== launchProject)
+      if (this.seatProject === null || name !== 'agent_launch' && !openCode || (!(args.terminal || args.remote) && !cloneEnv && args.cwd !== launchProject)
         || Object.hasOwn(options, 'env') || Object.hasOwn(args, 'env_vars'))
         throw Object.assign(new Error('SEAT_LAUNCH_ARGUMENTS'), { code: 'SEAT_LAUNCH_ARGUMENTS' })
       const { stdout } = await createSeatProcessRunner(launchProject)(process.execPath,
         [fileURLToPath(new URL('./run-seat-aiterm-launch.mjs', import.meta.url))], {
-          input: JSON.stringify({ command: this.command, args: this.args, launch: args, meta, ...(runtime ? { runtime } : {}), ...(cloneEnv ? { cloneEnv } : {}),
+          input: JSON.stringify({ command: this.command, args: this.args, launch: args, meta, ...(name === 'agent_models' ? { tool: name } : {}), ...(runtime ? { runtime } : {}), ...(cloneEnv ? { cloneEnv } : {}),
             ...(this.claudeConfigRoots && args.configuration_root ? { claudeConfigRoots: this.claudeConfigRoots } : {}),
             // Which login the seat-side launcher puts in the CLI env (harness-accounts.md); the token never passes here.
             ...(name === 'agent_launch' && ACCOUNT_LOGINS.includes(claudeLogin) ? { claudeLogin } : {}),
@@ -226,13 +229,15 @@ export class AitermClient {
       // Aitermは値ではなくMCPプロセスの変数名を受け取る。起動ごとに専用の短命接続を使う。
       const login = name === 'agent_launch' && ACCOUNT_LOGINS.includes(claudeLogin) ? await accountLoginEnvironment(claudeLogin, env) : {}
       const secret = privateEnv ? await privateEnv.resolve() : {}
-      const launcher = new AitermClient({ command: this.command, args: this.args, env: { ...env, ...login, ...secret, ...cloneEnv }, claudeConfigRoots: this.claudeConfigRoots, ...(runtime ? { runtimeCapture: runtime } : {}) })
+      const own = openCode ? Object.fromEntries(Object.entries(env).filter(([key]) => !OPENCODE_KEY_NAMES.includes(key))) : env
+      const launcher = new AitermClient({ command: this.command, args: this.args, env: { ...own, ...login, ...secret, ...cloneEnv }, claudeConfigRoots: this.claudeConfigRoots, ...(runtime ? { runtimeCapture: runtime } : {}) })
       try {
         // A terminal gets only its named private env and login, never this server's environment.
-        const env_vars = privateEnv ? [...new Set([...privateEnv.names, ...Object.keys(login)])]
-          : [...Object.keys(env).filter(key => runtimeEnvironmentKeys.includes(key) || env[key] !== process.env[key]), ...Object.keys(login), ...Object.keys(cloneEnv ?? {})]
+        if (name === 'agent_models' && openCode) return await launcher.call(name, { ...args, ...(privateEnv ? { env_vars: privateEnv.names } : {}) }, { meta })
+        const env_vars = privateEnv && !openCode ? [...new Set([...privateEnv.names, ...Object.keys(login)])]
+          : [...Object.keys(own).filter(key => runtimeEnvironmentKeys.includes(key) || own[key] !== process.env[key]), ...Object.keys(login), ...Object.keys(cloneEnv ?? {}), ...(privateEnv?.names ?? [])]
         // A resume of a hibernated record keeps the record's saved env names: Aiterm refuses any other name set (AGENT_RESUME_CONFLICT); secret values still come from this launcher's env.
-        if (resumeSavedEnv === true && !privateEnv) return await launcher.call(name, args, { meta })
+        if (resumeSavedEnv === true && !privateEnv && !openCode) return await launcher.call(name, args, { meta })
         // The env names are one of the inputs Aiterm compares with the saved recipe on a resume (AGENT_RESUME_CONFLICT); the caller logs them.
         return await launcher.call(name, { ...args, env_vars }, { meta }).catch(error => { throw Object.assign(error, { launchEnvNames: env_vars }) })
       } finally {

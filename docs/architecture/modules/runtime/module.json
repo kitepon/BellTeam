@@ -286,6 +286,7 @@
     "config/runtime-verification.json",
     "docs/architecture/runtime-details.md",
     "docs/bot-environment.md",
+    "docs/architecture/modules/runtime/shared-gitconfig.md",
     "docs/host-ssh.md",
     "docs/sec-014-stage2.md",
     "docs/sec014-offline-caller.md",

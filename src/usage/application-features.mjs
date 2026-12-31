@@ -119,6 +119,8 @@ export function createApplicationFeatures({ recoveryDelayMs = 30_000, services, 
           }
         }
         if (id === 'thinkingDisplay') services.machineStream?.displayChanged()
+        // opencode-seat.md "switch turned off": execution closes the idle credit seats (busy ones after their turn).
+        if (id === 'openCodeCredit') await services.transport?.openCodeCreditChanged?.(config.enabled)
       } catch (error) {
         await setError(id, error, epoch)
         throw error

@@ -107,7 +107,7 @@ flowchart TD
 | --- | --- | --- |
 | 初回状態 | `Onboarding.initialize/status/snapshot` ← GET setup | `state/onboarding.json`（席分離なしではshared）。既存Botがある導入では案内を再要求しない。記録の項目は`phase,harness,harnesses,guideBotId,complete,auth`の6つで固定（親が厳密に見る）。Antigravity（ホストの`agy acp`）は、ホストに`agy`がある間だけ初期設定の選択肢に加わる（`harnesses[]`の5番目、専用アカウントの注意つき）。再起動直後は`agy`が未確認なので、保存に`antigravity`が残っていて案内会話の前なら、選択なしとして読む（ファイルは変えない）。初期設定の認証はSettingsと同じ`HarnessAuth`（唯一の進行役）が行い、このクラスは状態とセッションidだけを持つ |
 | CLIを選ぶ | `POST /api/setup/harness` → `select` → (`not_installed`時は続けて`install`) → `bots.create/update` → `callAuth(start)` | 旧authSession取消→harness保存→案内Bot準備→未導入ならHTTP境界から自動で`onboarding.install`を開始（失敗時は`POST /api/setup/install`で再試行可）→導入済みで認証開始→session保存。途中失敗を一括rollbackしない |
-| 案内を始める | `start` → `callAuth(status/cancel)` → `startConversation` | 認証済みを確認。会話受付後にstartedを保存。案内Botは定番テンプレートから最初のAIチーム作成・体験を優先し、追加機能設定はその後に進める。`prepareStartup`は未完案内Botの指示だけを追記 |
+| 案内を始める | `start` → `callAuth(status/cancel)` → `startConversation` | 認証済みを確認。アプリの言語（`Accept-Language`、jaは無し）の案内文で始め、その言語を状態ファイルに残す。会話受付後にstartedを保存。案内Botは定番テンプレートから最初のAIチーム作成・体験を優先し、追加機能設定はその後に進める。`prepareStartup`は未完案内Botの指示だけを追記 |
 | 案内終了 | `complete` → `Subscriptions.completeSetup` → `save` | 内部MCP `complete_setup`はcallerのbotIdを渡し案内Bot一致を検証。publicは既存guideを使用 |
 | 認証一覧と状態 | `HarnessAuth.list/status/observe` ← harness-auth GET | membersは台帳から数える。`sessions/receipts`はメモリ。認証情報本体は公式CLIが持つ |
 | 認証開始・取消 | `start/end/cancel` → `call` | relogin対応、session有無、旧資格情報を失う警告を保持。end成功後にMapから削除 |
@@ -120,6 +120,18 @@ For Antigravity Settings, the body reads the local Aiterm MCP handshake and pass
 コードは[onboarding.mjs](../../../../src/onboarding.mjs)、[harness-auth.mjs](../../../../src/harness-auth.mjs)、[auth-ui.mjs](../../../../src/auth-ui.mjs)、[Web認証部品](../../../../web/auth-flow.js)。GETの状態取得でも、認証完了した旧認証端末を閉じる副作用がある。単なるDB読取りとして扱わない。
 
 CLIのログインは、この認証カード（各CLIが公開するログイン方法）だけで行う。ホストの`~/.codex/auth.json`・`~/.grok/auth.json`・`agent_id`をコンテナへ写す経路は持たない（`scripts/seed-auth.sh`は2026-11-14 bd17で削除。製品の境界の決まり、洗い出し53行目）。
+
+## OpenCode: the switch and the sign-in row
+
+The seat's contract is [OpenCode seat](../../opencode-seat.md). Usage's side of it:
+
+| Piece | Behaviour |
+| --- | --- |
+| Setting `openCodeCredit` | Field-less, default off, titled 「OpenCodeで100ドル枠を使う」. Stored only while on, so a server older than the setting can read the file after the switch is turned off |
+| Who sees it | Developer distribution only; only the Owner's public PATCH changes it (a seat gets 403 `SETTINGS_FEATURE_OWNER_ONLY`), because it spends paid credit |
+| Execution's read | `settings.configuration('openCodeCredit').enabled`; after a change the parent calls `transport.openCodeCreditChanged(enabled)` when execution provides it |
+| harness-auth row `opencode` | Developer distribution, this server only. The parent asks usage for the install state when the Owner reads the list; the parent counts the members. Sign-in is `agent_auth opencode-machine` with `allowed_providers: ['google-ai-plan']`, and the message with the URL is the paste-the-address text |
+| Install | `cli.probe` / `cli.install` with `opencode`; the command is runtime's (`usage-cli-effects.mjs`). Until runtime has it, no row appears |
 
 ## 任意機能：設定を保存したことと適用できたことを分ける
 

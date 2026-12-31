@@ -16,10 +16,10 @@ test('geminiWebSeat is mounted only for an engine that declares it and a build t
   assert.equal(seat.calls, 1, 'the seat is built only when it is mounted')
 })
 
-test('the start context given to gemini-web is the text of members\' launchContext object, not the object', async () => {
+test('the start context given to gemini-web is the text and rulesRevision of one members\' launchContext answer', async () => {
   const seen = []
-  const bots = { launchContext: async (botId, options, context) => { seen.push([botId, options, context]); return { text: 'START', staticText: 's', dynamicText: 'd', staticWritten: false } } }
-  assert.equal(await geminiLaunchText(bots)('bot-a'), 'START')
+  const bots = { launchContext: async (botId, options, context) => { seen.push([botId, options, context]); return { text: 'START', staticText: 's', dynamicText: 'd', staticWritten: false, rulesRevision: '0123456789abcdef' } } }
+  assert.deepEqual(await geminiLaunchText(bots)('bot-a'), { text: 'START', rulesRevision: '0123456789abcdef' })
   assert.deepEqual(seen, [['bot-a', { sessionName: 'gemini-web:bot-a', shortTermMemory: '' }, {}]])
 })
 

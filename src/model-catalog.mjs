@@ -3,6 +3,7 @@
 import { AitermClient } from './aiterm-client.mjs'
 import { mcpDisconnectContext } from './mcp-request-context.mjs'
 import { harnessCliWait, HARNESS_NOT_INSTALLED } from './harness-cli-wait.mjs'
+import { OPENCODE_MACHINE, fuelOf, openCodeCreditOn, openCodeKeyEnv, openCodeModelName } from './opencode-fuel.mjs'
 
 const HARNESSES = { claude: 'claude-code', codex: 'codex-cli', grok: 'grok-cli', cursor: 'cursor-cli', antigravity: 'antigravity-cli' }
 
@@ -20,9 +21,11 @@ export class LiveModelCatalog {
   // harnessCli: usage's window or a function returning it (a451, cli-not-installed.md N6); null reads every CLI as installed.
   // harnesses: members' harness list (array or function returning it), the only holder of the developer gate (gemini-web README section 6); null = no gemini-web.
   // geminiWeb: the geminiWebSeat port or a function returning it (gemini-web-seat.md "Models and settings"); the parent attaches it where it builds the seat.
-  constructor({ client = () => new AitermClient(), cwd = process.env.BELLTEAM_ROOT ?? process.cwd(), harnessCli = null, harnesses = null, geminiWeb = null, log = line => process.stdout.write(`${line}\n`), now = Date.now } = {}) {
+  constructor({ client = () => new AitermClient(), cwd = process.env.BELLTEAM_ROOT ?? process.cwd(), harnessCli = null, harnesses = null, geminiWeb = null, openCode = null, log = line => process.stdout.write(`${line}\n`), now = Date.now } = {}) {
     this.harnesses = harnesses
     this.geminiWeb = geminiWeb
+    // opencode-seat.md: the switch and the key; null = trial models only.
+    this.openCode = openCode
     this.client = client
     this.log = log
     this.harnessCli = harnessCli
@@ -73,11 +76,54 @@ export class LiveModelCatalog {
   }
 
   attachGeminiWeb(geminiWeb) { this.geminiWeb = geminiWeb }
+  attachOpenCode(openCode) { this.openCode = openCode }
 
   // gw05 (gemini-web-seat.md "Models and settings"): the Gemini Web picker is not an Aiterm CLI; its list is read live from the page (no file: the Body image ships no config/models.json), developer builds only.
   servesGeminiWeb() {
     const list = typeof this.harnesses === 'function' ? this.harnesses() : this.harnesses
     return Array.isArray(list) && list.includes('gemini-web')
+  }
+
+  // opencode-seat.md: behind the same developer gate as gemini-web. Not in CATALOG_HARNESSES: never an automatic continuation target.
+  servesOpenCode() {
+    const list = typeof this.harnesses === 'function' ? this.harnesses() : this.harnesses
+    return Array.isArray(list) && list.includes('opencode')
+  }
+
+  // Read each time: the switch decides which providers are asked and whether the key goes along.
+  async forOpenCode() {
+    const wait = harnessCliWait(typeof this.harnessCli === 'function' ? this.harnessCli() : this.harnessCli, 'opencode')
+    if (wait) throw new ModelCatalogError(HARNESS_NOT_INSTALLED, 'opencode', wait.notice ?? '確かめています')
+    const credit = await openCodeCreditOn(this.openCode)
+    const client = this.client()
+    try {
+      const read = async keyed => {
+        const options = client.seatProject != null ? { launchProject: this.cwd } : keyed ? { env: process.env } : {}
+        const result = await client.call('agent_models', { harness: OPENCODE_MACHINE, cwd: this.cwd, allowed_providers: keyed ? ['google-ai-plan', 'google'] : ['google-ai-plan'] },
+          { ...options, ...(keyed ? { privateEnv: openCodeKeyEnv(this.openCode) } : {}) })
+        const value = result.structuredContent ?? JSON.parse(result.content.find(item => item.type === 'text')?.text)
+        if (value?.schema !== 'aiterm.agent-models.v1' || value.harness !== OPENCODE_MACHINE || !Array.isArray(value.efforts) || !Array.isArray(value.models)
+          || !value.models.every(model => typeof model?.id === 'string' && Array.isArray(model.efforts)))
+          throw new ModelCatalogError('MODEL_CATALOG_INVALID', 'opencode', 'Aitermの応答形式が一致しません')
+        return value
+      }
+      let value
+      // A key that cannot be had leaves the trial models listed.
+      try { value = await read(credit) } catch (error) {
+        if (!credit || error?.code !== 'OPENCODE_KEY_PROBLEM') throw error
+        value = await read(false)
+      }
+      const models = value.models.filter(model => fuelOf(model.id) === 'trial' || credit && fuelOf(model.id) === 'credit')
+        .map(model => ({ ...model, fuel: fuelOf(model.id), display_name: openCodeModelName(model) }))
+      if (!models.length) throw new ModelCatalogError('MODEL_CATALOG_UNAVAILABLE', 'opencode', 'OpenCodeにログインしてください')
+      return { efforts: value.efforts, models, source: value.source, harnessVersion: value.harness_version,
+        defaultModel: models.find(model => model.fuel === 'trial')?.id ?? models[0].id, fastUnavailable: null }
+    } catch (error) {
+      if (error instanceof ModelCatalogError) throw error
+      throw new ModelCatalogError('MODEL_CATALOG_UNAVAILABLE', 'opencode', error.publicMessage ?? error.message)
+    } finally {
+      await client.close()
+    }
   }
 
   async forGeminiWeb() {
@@ -112,6 +158,7 @@ export class LiveModelCatalog {
 
   async readHarness(harness) {
     if (harness === 'gemini-web' && this.servesGeminiWeb()) return this.forGeminiWeb()
+    if (harness === 'opencode' && this.servesOpenCode()) return this.forOpenCode()
     const kind = HARNESSES[harness]
     if (!Object.hasOwn(HARNESSES, harness)) throw new ModelCatalogError('MODEL_HARNESS_INVALID', harness, '未対応のCLIです')
     // a451: 入っていないCLIの一覧は取れない。失敗ではなく、入れる案内を返す（BugHubへ出さない）。
@@ -174,8 +221,8 @@ export class LiveModelCatalog {
   }
 
   async list(harness) {
-    const names = harness ? [harness] : [...Object.keys(HARNESSES), ...(this.servesGeminiWeb() ? ['gemini-web'] : [])]
-    if (harness && !Object.hasOwn(HARNESSES, harness) && !(harness === 'gemini-web' && this.servesGeminiWeb())) throw new ModelCatalogError('MODEL_HARNESS_INVALID', harness, '未対応のCLIです')
+    const names = harness ? [harness] : [...Object.keys(HARNESSES), ...(this.servesGeminiWeb() ? ['gemini-web'] : []), ...(this.servesOpenCode() ? ['opencode'] : [])]
+    if (harness && !Object.hasOwn(HARNESSES, harness) && !(harness === 'gemini-web' && this.servesGeminiWeb()) && !(harness === 'opencode' && this.servesOpenCode())) throw new ModelCatalogError('MODEL_HARNESS_INVALID', harness, '未対応のCLIです')
     const results = await Promise.allSettled(names.map(name => this.forHarness(name)))
     return Object.fromEntries(results.map((result, i) => [names[i], result.status === 'fulfilled' ? result.value
       : { efforts: [], models: [], error: { code: result.reason.code, message: result.reason.message } }]))

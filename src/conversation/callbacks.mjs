@@ -54,9 +54,10 @@ export function validateConversationCallback(method, params) {
     object(params, ['words'])
     if (!Array.isArray(params.words)) fail()
     for (const word of params.words) {
-      object(word, ['text'], ['kind', 'at']); string(word.text)
+      object(word, ['text'], ['kind', 'at', 'code']); string(word.text)
       if (Object.hasOwn(word, 'kind')) string(word.kind)
       if (Object.hasOwn(word, 'at')) string(word.at)
+      if (Object.hasOwn(word, 'code')) string(word.code)
     }
   } else if (method === 'delivery.answer') {
     object(params, ['text']); string(params.text)
@@ -87,7 +88,8 @@ export function normalizeConversationCallback(method, params) {
     : method === 'delivery.words'
       ? { words: params.words.map(word => ({ text: word.text,
         ...(typeof word.kind === 'string' ? { kind: word.kind } : {}),
-        ...(typeof word.at === 'string' ? { at: word.at } : {}) })) }
+        ...(typeof word.at === 'string' ? { at: word.at } : {}),
+        ...(typeof word.code === 'string' ? { code: word.code } : {}) })) }
       : method === 'delivery.answer' || method === 'delivery.summary' ? { text: params.text }
         : method === 'user.complete' ? { reply: typeof params.reply === 'string' ? params.reply : { delivery: params.reply?.delivery }, ...(params.stream === true ? { stream: true } : {}) }
           : method === 'turn.end' ? { startedAt: params.startedAt, endedAt: params.endedAt } : fail()

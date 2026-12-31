@@ -1176,4 +1176,12 @@ AI
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Παλιά δεδομένα</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Διαγραφή και μετακίνηση παλιών δεδομένων</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Αυτοματισμός</value></data>
+  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>Η δοκιμαστική περίοδος έληξε. Αλλάξτε σε άλλο AI ή μοντέλο.</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Το δοκιμαστικό όριο αυτού του μήνα εξαντλήθηκε. Αλλάξτε σε άλλο AI ή μοντέλο.</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Η σύνδεσή σας στο Google έληξε. Συνδεθείτε ξανά από το «{0}».</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>Δεν έχετε συνδεθεί ακόμη στο OpenCode. Συνδεθείτε από το «{0}».</value></data>
+  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>Η πίστωση των 100 $ εξαντλήθηκε. Αλλάξτε σε άλλο μοντέλο.</value></data>
+  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>Δεν ήταν δυνατή η χρήση του κλειδιού για την πίστωση των 100 $. Ελέγξτε τις ρυθμίσεις του κλειδιού.</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Το Google είναι απασχολημένο και δεν μπόρεσε να απαντήσει τώρα. Περιμένετε λίγο και στείλτε ξανά.</value></data>
+  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Δεν στάλθηκε, επειδή η επιλογή «Χρήση της πίστωσης των 100 $ στο OpenCode» είναι ανενεργή. Ενεργοποιήστε τη ή αλλάξτε σε δοκιμαστικό μοντέλο.</value></data>
 </root>

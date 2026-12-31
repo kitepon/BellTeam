@@ -31,6 +31,8 @@ public sealed class MessageCard : ContentControl
     private StackPanel? imagePlaceholder;
     private TextBlock? imageLabel;
     // Reply (conversation reply.md): the quote above the text, tap = jump; the reply icon under the bubble and the right-click menu.
+    // Opaque (the violet tint over white): the name and text keep 4.5:1 inside a bubble of any member colour.
+    private static readonly Brush QuoteSurface = Frozen(Color.FromRgb(0xE6, 0xE2, 0xF8));
     private Button? quoteButton;
     private TextBlock? quoteName, quoteText, quoteNote;
     // Forward (forward.md): the origin mark above a forwarded or shared row, and its content as a quoted block under the Owner's comment.
@@ -198,7 +200,7 @@ public sealed class MessageCard : ContentControl
         quoteName = new TextBlock { FontSize = 13, FontWeight = FontWeights.Bold, Foreground = Frozen(Color.FromRgb(0x61, 0x47, 0xD4)), TextTrimming = TextTrimming.CharacterEllipsis };
         quoteText = new TextBlock { FontSize = 14, FontWeight = FontWeights.Normal, Foreground = Muted, TextWrapping = TextWrapping.Wrap, MaxHeight = 40, TextTrimming = TextTrimming.CharacterEllipsis };
         quoteNote = new TextBlock { FontSize = 13, FontWeight = FontWeights.Normal, Foreground = Muted, Margin = new Thickness(0, 3, 0, 0) };
-        var quoteBox = new Border { BorderBrush = Frozen(Color.FromRgb(0x61, 0x47, 0xD4)), BorderThickness = new Thickness(3, 0, 0, 0), Background = Frozen(Color.FromArgb(40, 0x61, 0x47, 0xD4)), Padding = new Thickness(10, 6, 10, 6), Child = new StackPanel { Children = { quoteName, quoteText, quoteNote } } };
+        var quoteBox = new Border { BorderBrush = Frozen(Color.FromRgb(0x61, 0x47, 0xD4)), BorderThickness = new Thickness(3, 0, 0, 0), Background = QuoteSurface, Padding = new Thickness(10, 6, 10, 6), Child = new StackPanel { Children = { quoteName, quoteText, quoteNote } } };
         quoteButton = new Button { Content = quoteBox, Padding = new Thickness(0), HorizontalContentAlignment = HorizontalAlignment.Stretch, Cursor = System.Windows.Input.Cursors.Hand };
         quoteButton.SetResourceReference(StyleProperty, "QuietButton"); quoteButton.Padding = new Thickness(0); quoteButton.Margin = new Thickness(0);
         quoteButton.Click += (_, _) => { if (Message.ReplyTo is { Available: true } quote) _ = Workspace.JumpToAsync(quote); };

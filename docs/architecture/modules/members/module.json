@@ -161,6 +161,7 @@
     "test/members-folder.test.mjs",
     "test/members-install.test.py",
     "test/members-job-titles.test.mjs",
+    "test/members-job-title-shown-names.test.mjs",
     "test/members-list-encoding.test.mjs",
     "test/members-module-operation-integration.test.mjs",
     "test/members-normal-access.test.mjs",

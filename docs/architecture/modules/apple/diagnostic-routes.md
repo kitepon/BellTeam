@@ -31,6 +31,8 @@ flowchart TD
 
 サーバー側の分類（`src/diagnostic-request-context.mjs`、担当モリー）も同じ3本を `/api/other` にしている。名前の揃え方はモリーと合わせる。
 
+通知登録の失敗（`BellDiagnostics.reportPush`、`IOS_PUSH_FAILED`）も、要求の失敗なら`report`と同じ要求記録（`BellRequestTrace.log`：経路の型、方式、試行、プロトコル、接続の再利用、サーバー診断）を付ける。トークンとURLは入れない。
+
 ## 確認済みと未確認
 
 確認済み（直接試験）：3本のGETの失敗が、値を含まない経路の型・module・操作名で送られる。`/api/harness-auth/<種類>/input` など、表にない経路は従来どおり `/api/other`。

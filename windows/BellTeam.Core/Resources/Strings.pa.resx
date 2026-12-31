@@ -1176,4 +1176,12 @@ AI ਦੀ ਕਿਸਮ: {7}
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>ਪੁਰਾਣਾ ਡਾਟਾ</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>ਪੁਰਾਣਾ ਡਾਟਾ ਮਿਟਾਓ ਤੇ ਤਬਦੀਲ ਕਰੋ</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>ਸਵੈਚਾਲਨ</value></data>
+  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>ਅਜ਼ਮਾਇਸ਼ ਦਾ ਸਮਾਂ ਖਤਮ ਹੋ ਗਿਆ ਹੈ। ਕਿਸੇ ਹੋਰ AI ਜਾਂ ਮਾਡਲ 'ਤੇ ਬਦਲੋ।</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>ਇਸ ਮਹੀਨੇ ਦਾ ਅਜ਼ਮਾਇਸ਼ ਕੋਟਾ ਖਤਮ ਹੋ ਗਿਆ ਹੈ। ਕਿਸੇ ਹੋਰ AI ਜਾਂ ਮਾਡਲ 'ਤੇ ਬਦਲੋ।</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>ਤੁਹਾਡਾ Google ਸਾਈਨ-ਇਨ ਖਤਮ ਹੋ ਗਿਆ ਹੈ। “{0}” ਤੋਂ ਦੁਬਾਰਾ ਸਾਈਨ ਇਨ ਕਰੋ।</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>ਤੁਸੀਂ ਅਜੇ OpenCode ਵਿੱਚ ਸਾਈਨ ਇਨ ਨਹੀਂ ਕੀਤਾ। “{0}” ਤੋਂ ਸਾਈਨ ਇਨ ਕਰੋ।</value></data>
+  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>$100 ਕ੍ਰੈਡਿਟ ਖਤਮ ਹੋ ਗਿਆ ਹੈ। ਕਿਸੇ ਹੋਰ ਮਾਡਲ 'ਤੇ ਬਦਲੋ।</value></data>
+  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>$100 ਕ੍ਰੈਡਿਟ ਦੀ ਕੁੰਜੀ ਵਰਤੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਕੁੰਜੀ ਦੀ ਸੈਟਿੰਗ ਜਾਂਚੋ।</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google ਰੁੱਝਿਆ ਹੋਣ ਕਰਕੇ ਹੁਣ ਜਵਾਬ ਨਹੀਂ ਦੇ ਸਕਿਆ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਭੇਜੋ।</value></data>
+  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>“OpenCode ਵਿੱਚ $100 ਕ੍ਰੈਡਿਟ ਵਰਤੋ” ਬੰਦ ਹੋਣ ਕਰਕੇ ਨਹੀਂ ਭੇਜਿਆ। ਇਸਨੂੰ ਚਾਲੂ ਕਰੋ ਜਾਂ ਅਜ਼ਮਾਇਸ਼ ਮਾਡਲ 'ਤੇ ਬਦਲੋ।</value></data>
 </root>

@@ -2,8 +2,11 @@
 // The selectors below are each one constant; GEMINI_WEB_SELECTOR_BROKEN names the one that missed. Input, send button and reply nodes were seen on the live service (gw10 probe).
 export const SEL = {
   input: 'rich-textarea .ql-editor, div[contenteditable="true"][role="textbox"]',
-  send: 'button.send-button, button[aria-label*="送信"], button[aria-label*="Send"]',
-  stop: 'button.stop, button[aria-label*="停止"], button[aria-label*="Stop"]',
+  // Send and stop are looked up only inside the composer (input-area-v2): a notebook title with 送信 / Send / Stop labels a sidebar button too.
+  // Live 2026-12-31: gem-icon-button.send-button > button, and the same element gains .stop while generating.
+  send: 'input-area-v2 .send-button:not(.stop) button, input-area-v2 button.send-button:not(.stop)',
+  sendLabel: 'input-area-v2 button[aria-label*="送信"], input-area-v2 button[aria-label*="Send"]', // only when no class matches
+  stop: 'input-area-v2 .send-button.stop button, input-area-v2 button.stop, input-area-v2 button[data-test-id="stop-button"], input-area-v2 button[aria-label*="停止"], input-area-v2 button[aria-label*="Stop"]',
   // Thinking models render their reasoning in model-thoughts (also a .markdown): only the final answer counts.
   // gw23: the new frontend has no .markdown: each reply is section[data-test-id=model-response] (text div + an action-button div). The older .markdown form is kept.
   reply: 'section[data-test-id="model-response"], model-response .markdown:not(model-thoughts *), message-content .markdown:not(model-thoughts *)',
@@ -341,7 +344,8 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         if (${q(body)} && !len()) { input.focus(); document.execCommand('insertText', false, ${q(body)}); await new Promise(r => setTimeout(r, 300)) }
         // The send button appears (and enables) after Angular has seen the input: poll for a visible, enabled one (gw10o: a hidden or stale match is not the button).
         for (let i = 0; i < ${Math.max(50, pictures.length * 30 + docs.length * 150)}; i++) { // 10 s, 6 s more per extra image, 30 s per file: Send stays disabled while an upload runs
-          for (const send of document.querySelectorAll(${q(SEL.send)})) {
+          const classed = [...document.querySelectorAll(${q(SEL.send)})]
+          for (const send of classed.length ? classed : document.querySelectorAll(${q(SEL.sendLabel)})) {
             const r = send.getBoundingClientRect()
             if (send.offsetParent !== null && r.width > 0 && r.height > 0 && !send.disabled && send.getAttribute('aria-disabled') !== 'true' && !/disabled/u.test(String(send.className)))
               { const e = input.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, ex: e.left + e.width / 2, ey: e.top + e.height / 2, inputLenBefore: len(), sendAria: send.getAttribute('aria-label'), sendClass: String(send.className) } }

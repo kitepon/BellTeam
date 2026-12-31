@@ -127,7 +127,7 @@ test('entries identical to the seat files run no write command and change no fil
   assert.deepEqual(await f.files(), before)
   assert.deepEqual(f.reports, [])
   const applied = JSON.parse(await readFile(join(f.home, '.bellteam-cli-registration/applied.json'), 'utf8'))
-  assert.deepEqual(applied.xarticle.entries.sort(), ['claude:xarticle', 'codex:xarticle', 'cursor:xarticle', 'grok:xarticle'])
+  assert.deepEqual(applied.xarticle.entries.sort(), ['claude:xarticle', 'codex:xarticle', 'cursor:xarticle', 'grok:xarticle', 'opencode:xarticle'])
   await f.apply()
   assert.deepEqual(writes(f.calls), [])
 })
@@ -635,7 +635,7 @@ test('Approval Box: a production seat changes only the claude entry (raw to wrap
     ['claude', 'mcp', 'add-json', 'approval-box', JSON.stringify({ type: 'stdio', command: AB.relay, args: ['/usr/local/bin/node', '/home/bell/.approval-box/runtime/0.1.37/cli.mjs', 'mcp'], env: { MCP_LAZY_CACHE_DIR: `${f.home}/.cache/mcp-lazy/approval-box-claude`, MCP_LAZY_IDLE_STOP: '0' } }), '--scope', 'user'],
   ])
   const applied = JSON.parse(await f.read('.bellteam-cli-registration/applied.json'))
-  assert.deepEqual(applied['approval-box'].entries, ['claude:approval-box', 'grok:approval-box', 'cursor:approval-box', 'codex:approval-box', 'claude:hooks:PreToolUse', 'claude:hooks:PostToolUse', 'claude:hooks:Stop', 'claude:hooks:SessionStart', 'claude:hooks:SessionEnd', 'cursor:hooks:afterMCPExecution', 'cursor:hooks:postToolUse', 'cursor:permissions'])
+  assert.deepEqual(applied['approval-box'].entries, ['claude:approval-box', 'grok:approval-box', 'cursor:approval-box', 'opencode:approval-box', 'codex:approval-box', 'claude:hooks:PreToolUse', 'claude:hooks:PostToolUse', 'claude:hooks:Stop', 'claude:hooks:SessionStart', 'claude:hooks:SessionEnd', 'cursor:hooks:afterMCPExecution', 'cursor:hooks:postToolUse', 'cursor:permissions'])
 })
 
 test('Approval Box: a seat that already holds the wrapped claude entry is not written at all (second pass)', async () => {
@@ -896,7 +896,7 @@ test('personal MCPs: upserted into every harness, removed when dropped, a failed
   const record = { id: 'my-tool', name: 'My tool', transport: 'stdio', command: 'my-mcp', args: ['--x'], env: { K: 'v' } }
   const recorded = async () => JSON.parse(await readFile(join(home, '.bellteam-cli-registration/applied.json'), 'utf8'))['personal-mcps']?.entries
   await apply([record])
-  assert.deepEqual((await recorded()).sort(), ['antigravity:my-tool', 'claude:my-tool', 'codex:my-tool', 'cursor:my-tool', 'grok:my-tool'])
+  assert.deepEqual((await recorded()).sort(), ['antigravity:my-tool', 'claude:my-tool', 'codex:my-tool', 'cursor:my-tool', 'grok:my-tool', 'opencode:my-tool'])
   assert.deepEqual(JSON.parse(await readFile(join(home, '.cursor/mcp.json'), 'utf8')).mcpServers['my-tool'], { command: 'my-mcp', args: ['--x'], env: { K: 'v' } })
   assert.equal(codexServers['my-tool'].command, 'my-mcp')
   grokDown = true
@@ -928,4 +928,19 @@ test('host overlay: a configured overlay file replaces and appends E2 items; a b
   reports.length = 0
   await apply(join(dir, 'absent.json'))
   assert.deepEqual(reports.map(line => /MCP base/u.test(line)), [true])
+})
+
+test('OpenCode takes the claude entry of each product and the personal MCPs, and drops a removed personal one', async t => {
+  const f = await fixture({ products: { xarticle: e1('xarticle', xarticle), local: e1('local', { claude: { type: 'stdio', command: '/bin/l', args: ['mcp'], env: { K: 'v' } } }) } })
+  t.after(() => rm(f.dir, { recursive: true, force: true }))
+  const servers = async () => JSON.parse(await readFile(join(f.home, '.config/opencode/opencode.json'), 'utf8')).mcp.servers
+  const options = personalMcps => ({ registry: join(f.dir, 'registry.json'), run: async () => ({ stdout: '[]' }), appServer: async () => {}, report: () => {}, personalMcps })
+  await configureHarnessEntries(f.home, options([{ id: 'mine', transport: 'http', url: 'https://m.invalid/mcp', headers: { A: 'b' } }]))
+  assert.deepEqual(await servers(), {
+    xarticle: { type: 'remote', url: 'http://x.invalid/mcp' },
+    local: { type: 'local', command: ['/bin/l', 'mcp'], environment: { K: 'v' } },
+    mine: { type: 'remote', url: 'https://m.invalid/mcp', headers: { A: 'b' } },
+  })
+  await configureHarnessEntries(f.home, options([]))
+  assert.deepEqual(Object.keys(await servers()).sort(), ['local', 'xarticle'])
 })

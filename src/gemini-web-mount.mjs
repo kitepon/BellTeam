@@ -2,8 +2,11 @@
 // gemini-web harness (src/members/harnesses.mjs holds the developer-only gate). Older engines reject unknown port keys.
 // The engine validates exact keys; the seat's own loginDone stays inside gemini-web. steer (mid-turn input) goes only to an engine that declares EXECUTION_GEMINI_WEB_STEER.
 const exactPort = (port, steer) => ({ ready: botId => port.ready(botId), watch: listener => port.watch(listener), run: input => port.run(input), stop: input => port.stop(input), ...(steer ? { steer: input => port.steer(input) } : {}) })
-// members' launchContext answers { text, staticText, dynamicText, staticWritten }; gemini-web's first prompt takes the text (as remote-seats does).
-export const geminiLaunchText = bots => async botId => (await bots.launchContext(botId, { sessionName: `gemini-web:${botId}`, shortTermMemory: '' }, {})).text
+// gemini-web takes the start text and the rules revision from one launchContext build, so a chat's recorded revision is the one of the text it was given.
+export const geminiLaunchText = bots => async botId => {
+  const { text, rulesRevision } = await bots.launchContext(botId, { sessionName: `gemini-web:${botId}`, shortTermMemory: '' }, {})
+  return { text, rulesRevision }
+}
 export const geminiWebPort = ({ factory, harnesses, seat }) =>
   factory.supportsGeminiWebSeat === true && harnesses.includes('gemini-web') ? { geminiWebSeat: exactPort(seat(), factory.supportsGeminiWebSteer === true) } : {}
 // IT-04: the image tray port (turn begin / end flush / discard / forget) goes only to an engine that declares EXECUTION_GEMINI_WEB_IMAGE_TRAY (older engines reject unknown port keys).

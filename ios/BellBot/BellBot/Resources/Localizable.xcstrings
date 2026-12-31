@@ -534729,6 +534729,2566 @@
           }
         }
       }
+    },
+    "お試しの期間が終わりました。別のAIかモデルに切り替えてください。" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ট্রায়ালের মেয়াদ শেষ হয়েছে। অন্য AI বা মডেলে বদলান।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El període de prova ha acabat. Canvieu a una altra IA o model."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkušební období skončilo. Přepněte na jinou AI nebo model."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prøveperioden er slut. Skift til en anden AI eller model."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Testzeitraum ist abgelaufen. Wechseln Sie zu einer anderen KI oder einem anderen Modell."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η δοκιμαστική περίοδος έληξε. Αλλάξτε σε άλλο AI ή μοντέλο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The trial period has ended. Switch to another AI or model."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El periodo de prueba ha terminado. Cambia a otra IA o modelo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El período de prueba terminó. Cambia a otra IA o modelo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kokeilujakso on päättynyt. Vaihda toiseen tekoälyyn tai malliin."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La période d’essai est terminée. Passez à une autre IA ou à un autre modèle."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La période d’essai est terminée. Passez à une autre IA ou à un autre modèle."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "અજમાયશનો સમય પૂરો થયો છે. બીજા AI કે મોડલ પર બદલો."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ट्रायल की अवधि समाप्त हो गई है। किसी दूसरे AI या मॉडल पर बदलें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probno razdoblje je završilo. Prijeđite na drugi AI ili model."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A próbaidőszak lejárt. Váltson másik MI-re vagy modellre."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masa uji coba telah berakhir. Ganti ke AI atau model lain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il periodo di prova è terminato. Passa a un’altra IA o a un altro modello."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಪ್ರಾಯೋಗಿಕ ಅವಧಿ ಮುಗಿದಿದೆ. ಬೇರೆ AI ಅಥವಾ ಮಾಡೆಲ್‌ಗೆ ಬದಲಿಸಿ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "체험 기간이 끝났습니다. 다른 AI나 모델로 바꿔 주세요."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "പരീക്ഷണ കാലയളവ് അവസാനിച്ചു. മറ്റൊരു AI-യിലേക്കോ മോഡലിലേക്കോ മാറുക."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चाचणी कालावधी संपला आहे. दुसऱ्या AI किंवा मॉडेलवर बदला."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempoh percubaan telah tamat. Tukar kepada AI atau model lain."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prøveperioden er over. Bytt til en annen KI eller modell."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De proefperiode is afgelopen. Schakel over naar een andere AI of een ander model."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਅਜ਼ਮਾਇਸ਼ ਦਾ ਸਮਾਂ ਖਤਮ ਹੋ ਗਿਆ ਹੈ। ਕਿਸੇ ਹੋਰ AI ਜਾਂ ਮਾਡਲ 'ਤੇ ਬਦਲੋ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okres próbny się skończył. Przełącz na inną AI lub model."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O período de teste terminou. Troque para outra IA ou outro modelo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O período experimental terminou. Mude para outra IA ou outro modelo."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perioada de probă s-a încheiat. Treceți la altă IA sau alt model."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пробный период закончился. Переключитесь на другой ИИ или модель."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skúšobné obdobie sa skončilo. Prepnite na inú AI alebo model."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preskusno obdobje se je končalo. Preklopite na drugo UI ali model."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testperioden är slut. Byt till en annan AI eller modell."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சோதனைக் காலம் முடிந்துவிட்டது. வேறு AI அல்லது மாடலுக்கு மாற்றவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ట్రయల్ కాలం ముగిసింది. వేరే AI లేదా మోడల్‌కు మారండి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ช่วงทดลองใช้สิ้นสุดแล้ว โปรดเปลี่ยนไปใช้ AI หรือโมเดลอื่น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deneme süresi sona erdi. Başka bir yapay zekâya veya modele geçin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пробний період закінчився. Перемкніться на інший ШІ або модель."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thời gian dùng thử đã kết thúc. Hãy chuyển sang AI hoặc mô hình khác."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "试用期已结束。请切换到其他AI或模型。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試用期已結束。請切換到其他AI或模型。"
+          }
+        }
+      }
+    },
+    "お試しの今月分を使い切りました。別のAIかモデルに切り替えてください。" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই মাসের ট্রায়াল বরাদ্দ শেষ হয়েছে। অন্য AI বা মডেলে বদলান।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’ha exhaurit la quota de prova d’aquest mes. Canvieu a una altra IA o model."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkušební příděl na tento měsíc je vyčerpán. Přepněte na jinou AI nebo model."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Månedens prøvekvote er brugt op. Skift til en anden AI eller model."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Testkontingent für diesen Monat ist aufgebraucht. Wechseln Sie zu einer anderen KI oder einem anderen Modell."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το δοκιμαστικό όριο αυτού του μήνα εξαντλήθηκε. Αλλάξτε σε άλλο AI ή μοντέλο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This month's trial allowance is used up. Switch to another AI or model."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ha agotado la cuota de prueba de este mes. Cambia a otra IA o modelo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se agotó la cuota de prueba de este mes. Cambia a otra IA o modelo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämän kuun kokeilukiintiö on käytetty. Vaihda toiseen tekoälyyn tai malliin."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le quota d’essai de ce mois est épuisé. Passez à une autre IA ou à un autre modèle."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le quota d’essai de ce mois est épuisé. Passez à une autre IA ou à un autre modèle."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "આ મહિનાનો અજમાયશ ક્વોટા પૂરો થયો છે. બીજા AI કે મોડલ પર બદલો."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस महीने का ट्रायल कोटा खत्म हो गया है। किसी दूसरे AI या मॉडल पर बदलें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probna kvota za ovaj mjesec je potrošena. Prijeđite na drugi AI ili model."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az e havi próbakeret elfogyott. Váltson másik MI-re vagy modellre."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuota uji coba bulan ini sudah habis. Ganti ke AI atau model lain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La quota di prova di questo mese è esaurita. Passa a un’altra IA o a un altro modello."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಈ ತಿಂಗಳ ಪ್ರಾಯೋಗಿಕ ಕೋಟಾ ಮುಗಿದಿದೆ. ಬೇರೆ AI ಅಥವಾ ಮಾಡೆಲ್‌ಗೆ ಬದಲಿಸಿ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 달 체험 사용량을 모두 썼습니다. 다른 AI나 모델로 바꿔 주세요."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഈ മാസത്തെ പരീക്ഷണ ക്വാട്ട തീർന്നു. മറ്റൊരു AI-യിലേക്കോ മോഡലിലേക്കോ മാറുക."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "या महिन्याचा चाचणी कोटा संपला आहे. दुसऱ्या AI किंवा मॉडेलवर बदला."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuota percubaan bulan ini sudah habis. Tukar kepada AI atau model lain."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Månedens prøvekvote er brukt opp. Bytt til en annen KI eller modell."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het proeftegoed van deze maand is op. Schakel over naar een andere AI of een ander model."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਸ ਮਹੀਨੇ ਦਾ ਅਜ਼ਮਾਇਸ਼ ਕੋਟਾ ਖਤਮ ਹੋ ਗਿਆ ਹੈ। ਕਿਸੇ ਹੋਰ AI ਜਾਂ ਮਾਡਲ 'ਤੇ ਬਦਲੋ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit próbny na ten miesiąc został wykorzystany. Przełącz na inną AI lub model."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cota de teste deste mês acabou. Troque para outra IA ou outro modelo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A quota experimental deste mês esgotou-se. Mude para outra IA ou outro modelo."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cota de probă din această lună s-a epuizat. Treceți la altă IA sau alt model."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пробный лимит на этот месяц исчерпан. Переключитесь на другой ИИ или модель."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skúšobný prídel na tento mesiac je vyčerpaný. Prepnite na inú AI alebo model."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preskusna kvota za ta mesec je porabljena. Preklopite na drugo UI ali model."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Månadens testkvot är slut. Byt till en annan AI eller modell."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்த மாதச் சோதனை ஒதுக்கீடு தீர்ந்துவிட்டது. வேறு AI அல்லது மாடலுக்கு மாற்றவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఈ నెల ట్రయల్ కోటా అయిపోయింది. వేరే AI లేదా మోడల్‌కు మారండి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โควตาทดลองของเดือนนี้หมดแล้ว โปรดเปลี่ยนไปใช้ AI หรือโมเดลอื่น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ayın deneme kotası tükendi. Başka bir yapay zekâya veya modele geçin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пробний ліміт на цей місяць вичерпано. Перемкніться на інший ШІ або модель."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã dùng hết hạn mức dùng thử của tháng này. Hãy chuyển sang AI hoặc mô hình khác."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月的试用额度已用完。请切换到其他AI或模型。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月的試用額度已用完。請切換到其他AI或模型。"
+          }
+        }
+      }
+    },
+    "Googleのログインが切れました。「%@」からログインし直してください。" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনার Google সাইন-ইনের মেয়াদ শেষ হয়েছে। “%@” থেকে আবার সাইন ইন করুন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sessió de Google ha caducat. Torneu a iniciar-la des de «%@»."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přihlášení ke Googlu vypršelo. Přihlaste se znovu v části „%@“."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit Google-login er udløbet. Log ind igen under “%@”."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihre Google-Anmeldung ist abgelaufen. Melden Sie sich unter „%@“ erneut an."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η σύνδεσή σας στο Google έληξε. Συνδεθείτε ξανά από το «%@»."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Google sign-in has expired. Sign in again from “%@”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu sesión de Google ha caducado. Vuelve a iniciarla desde «%@»."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu sesión de Google venció. Vuelve a iniciarla desde “%@”."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google-kirjautumisesi on vanhentunut. Kirjaudu uudelleen kohdasta ”%@”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre connexion Google a expiré. Reconnectez-vous depuis « %@ »."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre connexion Google a expiré. Reconnectez-vous à partir de « %@ »."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "તમારું Google સાઇન-ઇન સમાપ્ત થયું છે. “%@” માંથી ફરી સાઇન ઇન કરો."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका Google साइन-इन समाप्त हो गया है। “%@” से दोबारा साइन इन करें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaša Google prijava je istekla. Prijavite se ponovno u „%@“."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Google-bejelentkezése lejárt. Jelentkezzen be újra itt: „%@”."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Login Google Anda sudah kedaluwarsa. Masuk lagi dari “%@”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’accesso a Google è scaduto. Accedi di nuovo da «%@»."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ನಿಮ್ಮ Google ಸೈನ್-ಇನ್ ಅವಧಿ ಮುಗಿದಿದೆ. “%@” ಇಂದ ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google 로그인이 만료되었습니다. “%@”에서 다시 로그인해 주세요."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നിങ്ങളുടെ Google സൈൻ-ഇൻ കാലഹരണപ്പെട്ടു. “%@” ൽ നിന്ന് വീണ്ടും സൈൻ ഇൻ ചെയ്യുക."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तुमचे Google साइन-इन कालबाह्य झाले आहे. “%@” मधून पुन्हा साइन इन करा."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log masuk Google anda telah tamat tempoh. Log masuk semula dari “%@”."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google-påloggingen din har utløpt. Logg på igjen under «%@»."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je Google-aanmelding is verlopen. Meld je opnieuw aan via “%@”."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਤੁਹਾਡਾ Google ਸਾਈਨ-ਇਨ ਖਤਮ ਹੋ ਗਿਆ ਹੈ। “%@” ਤੋਂ ਦੁਬਾਰਾ ਸਾਈਨ ਇਨ ਕਰੋ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logowanie Google wygasło. Zaloguj się ponownie w sekcji „%@”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu login do Google expirou. Entre novamente em “%@”."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua sessão Google expirou. Inicie sessão novamente em “%@”."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectarea la Google a expirat. Conectați-vă din nou din „%@”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Срок входа в Google истёк. Войдите снова в разделе «%@»."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prihlásenie do Googlu vypršalo. Prihláste sa znova v časti „%@“."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaša prijava v Google je potekla. Znova se prijavite v razdelku »%@«."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din Google-inloggning har gått ut. Logga in igen under ”%@”."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "உங்கள் Google உள்நுழைவு காலாவதியானது. “%@” இலிருந்து மீண்டும் உள்நுழையவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "మీ Google సైన్-ఇన్ గడువు ముగిసింది. “%@” నుండి మళ్లీ సైన్ ఇన్ చేయండి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การลงชื่อเข้าใช้ Google หมดอายุแล้ว โปรดลงชื่อเข้าใช้อีกครั้งจาก “%@”"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google oturumunuzun süresi doldu. “%@” bölümünden yeniden oturum açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Термін входу в Google минув. Увійдіть знову в розділі «%@»."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên đăng nhập Google đã hết hạn. Hãy đăng nhập lại từ “%@”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google登录已过期。请从“%@”重新登录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google登入已過期。請從「%@」重新登入。"
+          }
+        }
+      }
+    },
+    "OpenCodeにまだログインしていません。「%@」からログインしてください。" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনি এখনও OpenCode-এ সাইন ইন করেননি। “%@” থেকে সাইন ইন করুন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encara no heu iniciat la sessió a OpenCode. Inicieu-la des de «%@»."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "K OpenCode ještě nejste přihlášeni. Přihlaste se v části „%@“."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du er ikke logget ind på OpenCode endnu. Log ind under “%@”."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie sind noch nicht bei OpenCode angemeldet. Melden Sie sich unter „%@“ an."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν έχετε συνδεθεί ακόμη στο OpenCode. Συνδεθείτε από το «%@»."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You are not signed in to OpenCode yet. Sign in from “%@”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no has iniciado sesión en OpenCode. Inicia sesión desde «%@»."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no iniciaste sesión en OpenCode. Inicia sesión desde “%@”."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et ole vielä kirjautunut OpenCodeen. Kirjaudu kohdasta ”%@”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous n’êtes pas encore connecté à OpenCode. Connectez-vous depuis « %@ »."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous n’êtes pas encore connecté à OpenCode. Connectez-vous à partir de « %@ »."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "તમે હજી OpenCode માં સાઇન ઇન કર્યું નથી. “%@” માંથી સાઇન ઇન કરો."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपने अभी OpenCode में साइन इन नहीं किया है। “%@” से साइन इन करें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Još niste prijavljeni u OpenCode. Prijavite se u „%@“."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Még nem jelentkezett be az OpenCode-ba. Jelentkezzen be itt: „%@”."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda belum masuk ke OpenCode. Masuk dari “%@”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non hai ancora effettuato l’accesso a OpenCode. Accedi da «%@»."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ನೀವು ಇನ್ನೂ OpenCode ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿಲ್ಲ. “%@” ಇಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 OpenCode에 로그인하지 않았습니다. “%@”에서 로그인해 주세요."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നിങ്ങൾ ഇതുവരെ OpenCode-ൽ സൈൻ ഇൻ ചെയ്തിട്ടില്ല. “%@” ൽ നിന്ന് സൈൻ ഇൻ ചെയ്യുക."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तुम्ही अजून OpenCode मध्ये साइन इन केलेले नाही. “%@” मधून साइन इन करा."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda belum log masuk ke OpenCode. Log masuk dari “%@”."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du er ikke logget på OpenCode ennå. Logg på under «%@»."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je bent nog niet aangemeld bij OpenCode. Meld je aan via “%@”."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਤੁਸੀਂ ਅਜੇ OpenCode ਵਿੱਚ ਸਾਈਨ ਇਨ ਨਹੀਂ ਕੀਤਾ। “%@” ਤੋਂ ਸਾਈਨ ਇਨ ਕਰੋ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zalogowano jeszcze do OpenCode. Zaloguj się w sekcji „%@”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você ainda não entrou no OpenCode. Entre em “%@”."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não iniciou sessão no OpenCode. Inicie sessão em “%@”."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu v-ați conectat încă la OpenCode. Conectați-vă din „%@”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы ещё не вошли в OpenCode. Войдите в разделе «%@»."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do OpenCode ešte nie ste prihlásení. Prihláste sa v časti „%@“."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V OpenCode še niste prijavljeni. Prijavite se v razdelku »%@«."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har inte loggat in på OpenCode än. Logga in under ”%@”."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "நீங்கள் இன்னும் OpenCode இல் உள்நுழையவில்லை. “%@” இலிருந்து உள்நுழையவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "మీరు ఇంకా OpenCode‌లో సైన్ ఇన్ చేయలేదు. “%@” నుండి సైన్ ఇన్ చేయండి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณยังไม่ได้ลงชื่อเข้าใช้ OpenCode โปรดลงชื่อเข้าใช้จาก “%@”"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz OpenCode'da oturum açmadınız. “%@” bölümünden oturum açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви ще не ввійшли в OpenCode. Увійдіть у розділі «%@»."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn chưa đăng nhập OpenCode. Hãy đăng nhập từ “%@”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未登录OpenCode。请从“%@”登录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未登入OpenCode。請從「%@」登入。"
+          }
+        }
+      }
+    },
+    "100ドル枠を使い切りました。別のモデルに切り替えてください。" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "$100 ক্রেডিট শেষ হয়েছে। অন্য মডেলে বদলান।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’ha exhaurit el crèdit de 100 $. Canvieu a un altre model."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kredit 100 $ je vyčerpán. Přepněte na jiný model."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kreditten på 100 $ er brugt op. Skift til en anden model."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Guthaben von 100 $ ist aufgebraucht. Wechseln Sie zu einem anderen Modell."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η πίστωση των 100 $ εξαντλήθηκε. Αλλάξτε σε άλλο μοντέλο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The $100 credit is used up. Switch to another model."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ha agotado el crédito de 100 $. Cambia a otro modelo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se agotó el crédito de 100 USD. Cambia a otro modelo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "100 dollarin saldo on käytetty. Vaihda toiseen malliin."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le crédit de 100 $ est épuisé. Passez à un autre modèle."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le crédit de 100 $ est épuisé. Passez à un autre modèle."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "$100 ક્રેડિટ પૂરી થઈ છે. બીજા મોડલ પર બદલો."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "$100 का क्रेडिट खत्म हो गया है। किसी दूसरे मॉडल पर बदलें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kredit od 100 $ je potrošen. Prijeđite na drugi model."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A 100 dolláros keret elfogyott. Váltson másik modellre."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kredit $100 sudah habis. Ganti ke model lain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il credito di 100 $ è esaurito. Passa a un altro modello."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "$100 ಕ್ರೆಡಿಟ್ ಮುಗಿದಿದೆ. ಬೇರೆ ಮಾಡೆಲ್‌ಗೆ ಬದಲಿಸಿ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "100달러 크레딧을 모두 썼습니다. 다른 모델로 바꿔 주세요."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "$100 ക്രെഡിറ്റ് തീർന്നു. മറ്റൊരു മോഡലിലേക്ക് മാറുക."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "$100 क्रेडिट संपले आहे. दुसऱ्या मॉडेलवर बदला."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kredit $100 sudah habis. Tukar kepada model lain."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kreditten på 100 $ er brukt opp. Bytt til en annen modell."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het tegoed van $100 is op. Schakel over naar een ander model."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "$100 ਕ੍ਰੈਡਿਟ ਖਤਮ ਹੋ ਗਿਆ ਹੈ। ਕਿਸੇ ਹੋਰ ਮਾਡਲ 'ਤੇ ਬਦਲੋ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kredyt 100 $ został wykorzystany. Przełącz na inny model."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O crédito de US$ 100 acabou. Troque para outro modelo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O crédito de 100 $ esgotou-se. Mude para outro modelo."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creditul de 100 $ s-a epuizat. Treceți la alt model."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кредит в 100 $ израсходован. Переключитесь на другую модель."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kredit 100 $ je vyčerpaný. Prepnite na iný model."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dobroimetje 100 $ je porabljeno. Preklopite na drug model."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krediten på 100 $ är slut. Byt till en annan modell."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "$100 கிரெடிட் தீர்ந்துவிட்டது. வேறு மாடலுக்கு மாற்றவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "$100 క్రెడిట్ అయిపోయింది. వేరే మోడల్‌కు మారండి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เครดิต $100 หมดแล้ว โปรดเปลี่ยนไปใช้โมเดลอื่น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "100 $ kredi tükendi. Başka bir modele geçin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кредит у 100 $ витрачено. Перемкніться на іншу модель."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã dùng hết khoản tín dụng 100 $. Hãy chuyển sang mô hình khác."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "100美元额度已用完。请切换到其他模型。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "100美元額度已用完。請切換到其他模型。"
+          }
+        }
+      }
+    },
+    "100ドル枠の鍵を使えませんでした。鍵の設定を確かめてください。" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "$100 ক্রেডিটের কী ব্যবহার করা যায়নি। কী-এর সেটিং দেখে নিন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No s’ha pogut fer servir la clau del crèdit de 100 $. Comproveu la configuració de la clau."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klíč pro kredit 100 $ se nepodařilo použít. Zkontrolujte nastavení klíče."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nøglen til kreditten på 100 $ kunne ikke bruges. Tjek nøgleindstillingerne."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schlüssel für das 100-$-Guthaben konnte nicht verwendet werden. Prüfen Sie die Schlüsseleinstellungen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν ήταν δυνατή η χρήση του κλειδιού για την πίστωση των 100 $. Ελέγξτε τις ρυθμίσεις του κλειδιού."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key for the $100 credit could not be used. Check the key settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo usar la clave del crédito de 100 $. Revisa la configuración de la clave."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo usar la clave del crédito de 100 USD. Revisa la configuración de la clave."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "100 dollarin saldon avainta ei voitu käyttää. Tarkista avaimen asetukset."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clé du crédit de 100 $ n’a pas pu être utilisée. Vérifiez les réglages de la clé."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clé du crédit de 100 $ n’a pas pu être utilisée. Vérifiez les réglages de la clé."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "$100 ક્રેડિટની કી વાપરી શકાઈ નહીં. કીનું સેટિંગ તપાસો."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "$100 क्रेडिट की कुंजी इस्तेमाल नहीं हो सकी। कुंजी की सेटिंग जाँचें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ključ za kredit od 100 $ nije se mogao upotrijebiti. Provjerite postavke ključa."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A 100 dolláros keret kulcsát nem sikerült használni. Ellenőrizze a kulcs beállításait."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunci untuk kredit $100 tidak dapat digunakan. Periksa pengaturan kunci."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile usare la chiave del credito di 100 $. Controlla le impostazioni della chiave."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "$100 ಕ್ರೆಡಿಟ್‌ನ ಕೀ ಬಳಸಲಾಗಲಿಲ್ಲ. ಕೀ ಸೆಟ್ಟಿಂಗ್ ಪರಿಶೀಲಿಸಿ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "100달러 크레딧의 키를 사용할 수 없었습니다. 키 설정을 확인해 주세요."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "$100 ക്രെഡിറ്റിന്റെ കീ ഉപയോഗിക്കാനായില്ല. കീ ക്രമീകരണം പരിശോധിക്കുക."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "$100 क्रेडिटची की वापरता आली नाही. कीची सेटिंग तपासा."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunci untuk kredit $100 tidak dapat digunakan. Semak tetapan kunci."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nøkkelen til kreditten på 100 $ kunne ikke brukes. Sjekk nøkkelinnstillingene."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De sleutel voor het tegoed van $100 kon niet worden gebruikt. Controleer de sleutelinstellingen."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "$100 ਕ੍ਰੈਡਿਟ ਦੀ ਕੁੰਜੀ ਵਰਤੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਕੁੰਜੀ ਦੀ ਸੈਟਿੰਗ ਜਾਂਚੋ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się użyć klucza do kredytu 100 $. Sprawdź ustawienia klucza."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível usar a chave do crédito de US$ 100. Verifique as configurações da chave."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível usar a chave do crédito de 100 $. Verifique as definições da chave."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheia pentru creditul de 100 $ nu a putut fi folosită. Verificați setările cheii."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось использовать ключ для кредита в 100 $. Проверьте настройки ключа."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kľúč pre kredit 100 $ sa nepodarilo použiť. Skontrolujte nastavenia kľúča."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ključa za dobroimetje 100 $ ni bilo mogoče uporabiti. Preverite nastavitve ključa."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyckeln till krediten på 100 $ kunde inte användas. Kontrollera nyckelinställningarna."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "$100 கிரெடிட்டின் விசையைப் பயன்படுத்த முடியவில்லை. விசை அமைப்பைச் சரிபார்க்கவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "$100 క్రెడిట్ కీని ఉపయోగించలేకపోయాం. కీ సెట్టింగ్‌ను తనిఖీ చేయండి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้คีย์ของเครดิต $100 ไม่ได้ โปรดตรวจสอบการตั้งค่าคีย์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "100 $ kredinin anahtarı kullanılamadı. Anahtar ayarlarını kontrol edin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося використати ключ для кредиту в 100 $. Перевірте налаштування ключа."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không dùng được khóa của khoản tín dụng 100 $. Hãy kiểm tra cài đặt khóa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法使用100美元额度的密钥。请检查密钥设置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法使用100美元額度的金鑰。請檢查金鑰設定。"
+          }
+        }
+      }
+    },
+    "Googleが混み合っていて、今は答えられませんでした。少し待って、もう一度送ってください。" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google ব্যস্ত থাকায় এখন উত্তর দেওয়া যায়নি। একটু পরে আবার পাঠান।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google està saturat i ara no ha pogut respondre. Espereu una mica i torneu-ho a enviar."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google je přetížený a teď nemohl odpovědět. Chvíli počkejte a pošlete to znovu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google har travlt og kunne ikke svare lige nu. Vent lidt, og send igen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google ist ausgelastet und konnte gerade nicht antworten. Warten Sie kurz und senden Sie erneut."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Google είναι απασχολημένο και δεν μπόρεσε να απαντήσει τώρα. Περιμένετε λίγο και στείλτε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google is busy and could not answer just now. Wait a moment and send it again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google está saturado y no ha podido responder ahora. Espera un momento y vuelve a enviarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google está saturado y no pudo responder ahora. Espera un momento y envíalo de nuevo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google on ruuhkautunut eikä voinut vastata nyt. Odota hetki ja lähetä uudelleen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google est saturé et n’a pas pu répondre. Patientez un instant puis renvoyez le message."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google est surchargé et n’a pas pu répondre. Attendez un instant, puis renvoyez le message."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google વ્યસ્ત હોવાથી હમણાં જવાબ આપી શકાયો નહીં. થોડી રાહ જોઈ ફરી મોકલો."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google व्यस्त होने से अभी जवाब नहीं दे सका। थोड़ा रुककर दोबारा भेजें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google je zauzet i sada nije mogao odgovoriti. Pričekajte malo i pošaljite ponovno."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Google túlterhelt, most nem tudott válaszolni. Várjon egy kicsit, és küldje el újra."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google sedang sibuk dan belum bisa menjawab. Tunggu sebentar lalu kirim lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google è sovraccarico e non ha potuto rispondere. Attendi un momento e invia di nuovo."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google ಕಾರ್ಯನಿರತವಾಗಿರುವುದರಿಂದ ಈಗ ಉತ್ತರಿಸಲಾಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಕಾದು ಮತ್ತೆ ಕಳುಹಿಸಿ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google이 혼잡해 지금은 답할 수 없었습니다. 잠시 후 다시 보내 주세요."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google തിരക്കിലായതിനാൽ ഇപ്പോൾ മറുപടി നൽകാനായില്ല. അൽപ്പം കാത്ത് വീണ്ടും അയയ്ക്കുക."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google व्यस्त असल्याने आत्ता उत्तर देता आले नाही. थोडे थांबून पुन्हा पाठवा."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google sedang sibuk dan tidak dapat menjawab sekarang. Tunggu sebentar dan hantar semula."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google er opptatt og kunne ikke svare akkurat nå. Vent litt og send på nytt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google is druk en kon nu niet antwoorden. Wacht even en verstuur het opnieuw."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google ਰੁੱਝਿਆ ਹੋਣ ਕਰਕੇ ਹੁਣ ਜਵਾਬ ਨਹੀਂ ਦੇ ਸਕਿਆ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਭੇਜੋ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google jest przeciążone i nie mogło teraz odpowiedzieć. Poczekaj chwilę i wyślij ponownie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Google está sobrecarregado e não conseguiu responder agora. Aguarde um pouco e envie de novo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Google está sobrecarregado e não conseguiu responder agora. Aguarde um pouco e envie novamente."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google este aglomerat și nu a putut răspunde acum. Așteptați puțin și trimiteți din nou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google перегружен и сейчас не смог ответить. Подождите немного и отправьте ещё раз."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google je preťažený a teraz nemohol odpovedať. Chvíľu počkajte a pošlite to znova."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google je zaseden in zdaj ni mogel odgovoriti. Malo počakajte in pošljite znova."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google är upptaget och kunde inte svara just nu. Vänta lite och skicka igen."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google பரபரப்பாக இருப்பதால் இப்போது பதிலளிக்க முடியவில்லை. சிறிது காத்திருந்து மீண்டும் அனுப்பவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google రద్దీగా ఉండటంతో ఇప్పుడు సమాధానం ఇవ్వలేకపోయింది. కొద్దిసేపు ఆగి మళ్లీ పంపండి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google มีผู้ใช้หนาแน่น จึงตอบไม่ได้ในขณะนี้ รอสักครู่แล้วส่งอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google yoğun olduğu için şu anda yanıt veremedi. Biraz bekleyip yeniden gönderin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google перевантажений і зараз не зміг відповісти. Трохи зачекайте й надішліть ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google đang quá tải nên chưa trả lời được. Hãy đợi một chút rồi gửi lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google当前繁忙，暂时无法回答。请稍候再发送。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google目前忙碌，暫時無法回答。請稍候再傳送。"
+          }
+        }
+      }
+    },
+    "「OpenCodeで100ドル枠を使う」がオフなので、送っていません。オンにするか、お試しのモデルに切り替えてください。" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“OpenCode-এ $100 ক্রেডিট ব্যবহার করুন” বন্ধ থাকায় পাঠানো হয়নি। এটি চালু করুন, অথবা ট্রায়াল মডেলে বদলান।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No s’ha enviat perquè «Utilitza el crèdit de 100 $ a OpenCode» està desactivat. Activeu-ho o canvieu a un model de prova."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neodesláno, protože volba „Používat kredit 100 $ v OpenCode“ je vypnutá. Zapněte ji, nebo přepněte na zkušební model."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke sendt, fordi “Brug kreditten på 100 $ i OpenCode” er slået fra. Slå den til, eller skift til en prøvemodel."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht gesendet, weil „100-$-Guthaben in OpenCode verwenden“ ausgeschaltet ist. Schalten Sie die Option ein oder wechseln Sie zu einem Testmodell."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν στάλθηκε, επειδή η επιλογή «Χρήση της πίστωσης των 100 $ στο OpenCode» είναι ανενεργή. Ενεργοποιήστε τη ή αλλάξτε σε δοκιμαστικό μοντέλο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sent because “Use the $100 credit in OpenCode” is off. Turn it on, or switch to a trial model."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha enviado porque «Usar el crédito de 100 $ en OpenCode» está desactivado. Actívalo o cambia a un modelo de prueba."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se envió porque “Usar el crédito de US$100 en OpenCode” está desactivado. Actívalo o cambia a un modelo de prueba."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei lähetetty, koska ”Käytä 100 dollarin saldoa OpenCodessa” on pois päältä. Ota se käyttöön tai vaihda kokeilumalliin."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message non envoyé : « Utiliser le crédit de 100 $ dans OpenCode » est désactivé. Activez cette option ou passez à un modèle d’essai."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message non envoyé : « Utiliser le crédit de 100 $ dans OpenCode » est désactivé. Activez cette option ou passez à un modèle d’essai."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“OpenCode માં $100 ક્રેડિટ વાપરો” બંધ હોવાથી મોકલ્યું નથી. તેને ચાલુ કરો અથવા અજમાયશ મોડલ પર બદલો."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“OpenCode में $100 क्रेडिट का उपयोग करें” बंद होने से नहीं भेजा गया। इसे चालू करें या ट्रायल मॉडल पर बदलें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nije poslano jer je „Koristi kredit od 100 $ u OpenCodeu” isključeno. Uključite tu opciju ili prijeđite na probni model."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nem lett elküldve, mert a(z) „A 100 dolláros keret használata az OpenCode-ban” ki van kapcsolva. Kapcsolja be, vagy váltson próbamodellre."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak dikirim karena “Gunakan kredit $100 di OpenCode” nonaktif. Aktifkan, atau ganti ke model uji coba."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non inviato perché «Usa il credito di 100 $ in OpenCode» è disattivato. Attivalo o passa a un modello di prova."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“OpenCode ನಲ್ಲಿ $100 ಕ್ರೆಡಿಟ್ ಬಳಸಿ” ಆಫ್ ಇರುವುದರಿಂದ ಕಳುಹಿಸಿಲ್ಲ. ಅದನ್ನು ಆನ್ ಮಾಡಿ, ಅಥವಾ ಪ್ರಾಯೋಗಿಕ ಮಾಡೆಲ್‌ಗೆ ಬದಲಿಸಿ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“OpenCode에서 100달러 크레딧 사용” 설정이 꺼져 있어 보내지 않았습니다. 켜거나 체험 모델로 바꿔 주세요."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“OpenCode-ൽ $100 ക്രെഡിറ്റ് ഉപയോഗിക്കുക” ഓഫായതിനാൽ അയച്ചില്ല. അത് ഓണാക്കുക, അല്ലെങ്കിൽ പരീക്ഷണ മോഡലിലേക്ക് മാറുക."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“OpenCode मध्ये $100 क्रेडिट वापरा” बंद असल्याने पाठवले नाही. ते सुरू करा किंवा चाचणी मॉडेलवर बदला."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak dihantar kerana “Guna kredit $100 dalam OpenCode” dimatikan. Hidupkannya, atau tukar kepada model percubaan."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke sendt fordi «Bruk kreditten på 100 $ i OpenCode» er av. Slå den på, eller bytt til en prøvemodell."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet verzonden omdat “Het tegoed van $100 gebruiken in OpenCode” uitstaat. Zet de optie aan of schakel over naar een proefmodel."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“OpenCode ਵਿੱਚ $100 ਕ੍ਰੈਡਿਟ ਵਰਤੋ” ਬੰਦ ਹੋਣ ਕਰਕੇ ਨਹੀਂ ਭੇਜਿਆ। ਇਸਨੂੰ ਚਾਲੂ ਕਰੋ ਜਾਂ ਅਜ਼ਮਾਇਸ਼ ਮਾਡਲ 'ਤੇ ਬਦਲੋ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie wysłano, ponieważ opcja „Używaj kredytu 100 $ w OpenCode” jest wyłączona. Włącz ją lub przełącz na model próbny."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não enviado porque “Usar o crédito de US$ 100 no OpenCode” está desativado. Ative essa opção ou troque para um modelo de teste."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não enviado porque “Usar o crédito de 100 $ no OpenCode” está desativado. Ative essa opção ou mude para um modelo experimental."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu s-a trimis, deoarece „Folosește creditul de 100 $ în OpenCode” este dezactivat. Activați opțiunea sau treceți la un model de probă."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не отправлено: параметр «Использовать кредит $100 в OpenCode» выключен. Включите его или переключитесь на пробную модель."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neodoslané, pretože voľba „Používať kredit 100 $ v OpenCode“ je vypnutá. Zapnite ju alebo prepnite na skúšobný model."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ni poslano, ker je možnost »Uporabi dobroimetje 100 $ v OpenCode« izklopljena. Vklopite jo ali preklopite na preskusni model."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skickades inte eftersom ”Använd krediten på 100 $ i OpenCode” är av. Slå på det eller byt till en testmodell."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“OpenCode-இல் $100 கிரெடிட்டைப் பயன்படுத்து” முடக்கத்தில் இருப்பதால் அனுப்பப்படவில்லை. அதை இயக்கவும், அல்லது சோதனை மாடலுக்கு மாற்றவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“OpenCodeలో $100 క్రెడిట్‌ను వాడు” ఆఫ్‌లో ఉన్నందున పంపలేదు. దాన్ని ఆన్ చేయండి, లేదా ట్రయల్ మోడల్‌కు మారండి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่ได้ส่ง เพราะ “ใช้เครดิต $100 ใน OpenCode” ปิดอยู่ โปรดเปิด หรือเปลี่ยนไปใช้โมเดลทดลอง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“OpenCode’da 100 $ krediyi kullan” kapalı olduğu için gönderilmedi. Açın veya bir deneme modeline geçin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не надіслано: параметр «Використовувати кредит $100 в OpenCode» вимкнено. Увімкніть його або перемкніться на пробну модель."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa gửi vì “Dùng khoản tín dụng 100 USD trong OpenCode” đang tắt. Hãy bật lên, hoặc chuyển sang mô hình dùng thử."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未发送，因为“在OpenCode中使用100美元额度”处于关闭状态。请开启，或切换到试用模型。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未傳送，因為「在OpenCode中使用100美元額度」處於關閉狀態。請開啟，或切換到試用模型。"
+          }
+        }
+      }
+    },
+    "2. 開けなかったページのアドレスを貼り付け" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "২. না খোলা পৃষ্ঠার ঠিকানা পেস্ট করুন"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Enganxa l'adreça de la pàgina que no s'ha obert"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Vložte adresu stránky, která se neotevřela"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Indsæt adressen på siden, der ikke åbnede"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Adresse der nicht geöffneten Seite einfügen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Επικολλήστε τη διεύθυνση της σελίδας που δεν άνοιξε"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Paste the address of the page that didn't open"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Pega la dirección de la página que no se abrió"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Pega la dirección de la página que no se abrió"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Liitä sen sivun osoite, joka ei auennut"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Collez l’adresse de la page qui ne s’est pas ouverte"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Collez l’adresse de la page qui ne s’est pas ouverte"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. ન ખૂલેલા પેજનું સરનામું પેસ્ટ કરો"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. जो पेज नहीं खुला, उसका पता पेस्ट करें"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Zalijepite adresu stranice koja se nije otvorila"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Illessze be a meg nem nyílt oldal címét"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Tempel alamat halaman yang tidak terbuka"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Incolla l’indirizzo della pagina che non si è aperta"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. ತೆರೆಯದ ಪುಟದ ವಿಳಾಸವನ್ನು ಅಂಟಿಸಿ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. 열리지 않은 페이지의 주소 붙여넣기"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. തുറക്കാത്ത പേജിന്റെ വിലാസം ഒട്ടിക്കുക"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. न उघडलेल्या पानाचा पत्ता पेस्ट करा"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Tampal alamat halaman yang tidak dibuka"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Lim inn adressen til siden som ikke åpnet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Plak het adres van de pagina die niet opende"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. ਜਿਹੜਾ ਪੰਨਾ ਨਹੀਂ ਖੁੱਲ੍ਹਿਆ, ਉਸ ਦਾ ਪਤਾ ਪੇਸਟ ਕਰੋ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Wklej adres strony, która się nie otworzyła"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Cole o endereço da página que não abriu"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Cole o endereço da página que não abriu"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Lipiți adresa paginii care nu s-a deschis"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Вставьте адрес неоткрывшейся страницы"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Vložte adresu stránky, ktorá sa neotvorila"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Prilepite naslov strani, ki se ni odprla"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Klistra in adressen till sidan som inte öppnades"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. திறக்காத பக்கத்தின் முகவரியை ஒட்டவும்"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. తెరవని పేజీ చిరునామాను అతికించండి"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. วางที่อยู่ของหน้าที่เปิดไม่ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Açılmayan sayfanın adresini yapıştırın"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Вставте адресу сторінки, яка не відкрилася"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Dán địa chỉ của trang không mở được"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. 粘贴未能打开的页面地址"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. 貼上無法開啟的頁面網址"
+          }
+        }
+      }
+    },
+    "アドレスを送る" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ঠিকানা পাঠান"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envia l'adreça"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odeslat adresu"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send adressen"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse senden"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποστολή διεύθυνσης"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send address"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar dirección"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar dirección"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lähetä osoite"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer l’adresse"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer l’adresse"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "સરનામું મોકલો"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पता भेजें"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pošalji adresu"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cím küldése"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirim alamat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia indirizzo"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ವಿಳಾಸ ಕಳುಹಿಸಿ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주소 보내기"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "വിലാസം അയയ്ക്കുക"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पत्ता पाठवा"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hantar alamat"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send adressen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adres verzenden"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਪਤਾ ਭੇਜੋ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyślij adres"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar endereço"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar endereço"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trimite adresa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправить адрес"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odoslať adresu"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pošlji naslov"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skicka adressen"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "முகவரியை அனுப்பு"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "చిరునామా పంపండి"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ส่งที่อยู่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresi gönder"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надіслати адресу"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gửi địa chỉ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送地址"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傳送網址"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -13,7 +13,6 @@ export const HARNESSES = Object.entries({ claude: 'Claude', codex: 'Codex', grok
 const SETUP_CODE = { HARNESS_AUTH_NOT_RUNNING: ['SETUP_AUTH_NOT_RUNNING', 'onboarding.authNotRunning'], HARNESS_AUTH_RESPONSE_UNCONFIRMED: ['SETUP_AUTH_RESPONSE_UNCONFIRMED', 'auth.responseUnconfirmed'],
   HARNESS_AUTH_RESPONSE_INVALID: ['SETUP_AUTH_RESPONSE_INVALID', 'auth.responseInvalid'] }
 export const GUIDE_BOT_ID = 'bot-guide'
-export const GUIDE_INSTRUCTIONS = message('onboarding.guideInstructions')
 
 export class OnboardingError extends Error {
   constructor(code, status, message) { super(message); this.code = code; this.status = status }
@@ -143,7 +142,8 @@ export class Onboarding {
     })
   }
 
-  start() {
+  // locale: the app's non-ja language; the guide is started and instructed in it (absent = ja).
+  start(_, locale) {
     return this.change(async () => {
       if (this.state.started) return this.snapshot()
       if (!this.state.harness || !this.state.guideBotId) throw new OnboardingError('SETUP_HARNESS_REQUIRED', 409, message('onboarding.harnessRequired'))
@@ -152,7 +152,9 @@ export class Onboarding {
       if (this.auth.status !== 'authenticated') throw new OnboardingError('SETUP_AUTH_REQUIRED', 409, this.auth.message || message('onboarding.authRequired'))
       const bot = this.bots.get(this.state.guideBotId)
       if (!bot) throw new OnboardingError('SETUP_GUIDE_MISSING', 500, message('onboarding.guideMissing'))
-      await this.startConversation(bot, GUIDE_INSTRUCTIONS)
+      // Kept in the state file (not the snapshot): prepareStartup appends the same language to the guide's rules, also after a restart.
+      this.state.locale = locale
+      await this.startConversation(bot, this.guideInstructions())
       this.state.started = true
       await this.save()
       return this.snapshot()
@@ -161,10 +163,12 @@ export class Onboarding {
 
   async prepareStartup(bot, context) {
     if (bot.id !== this.state.guideBotId || this.state.complete) return
-    const text = message('onboarding.guideSection', { instructions: GUIDE_INSTRUCTIONS })
+    const text = message('onboarding.guideSection', { instructions: this.guideInstructions() }, this.state.locale)
     if (this.projectFiles) await this.projectFiles.appendInstructions(bot, text, context)
     else await appendFile(join(bot.project, 'AGENTS.md'), text)
   }
+
+  guideInstructions() { return message('onboarding.guideInstructions', {}, this.state.locale) }
 
   complete(botId = this.state.guideBotId) {
     return this.change(async () => {

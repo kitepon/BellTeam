@@ -75,6 +75,7 @@ export class ConversationWriter {
         bot: botId, group_id: groupId, text: word.text,
         ...(word.kind === 'error' || word.kind === 'answer' ? { kind: word.kind } : {}),
         ...(word.at ? { written_at: word.at } : {}),
+        ...(word.kind === 'error' && word.code ? { code: word.code } : {}),
         ...(label ?? {}),
       })
     }

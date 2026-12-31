@@ -3,14 +3,14 @@ import { HARNESS_KIND } from '../onboarding.mjs'
 import { backgroundInputValid } from './background-agent-settings.mjs'
 import { memoryBudgetInputValid } from './memory-budget-settings.mjs'
 import { credentialContextValid, credentialScopeValid } from './secret-credentials.mjs'
-import { CLI_IDS } from './harness-cli-notice.mjs'
+import { INSTALL_IDS } from './harness-cli-notice.mjs'
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 const text = value => typeof value === 'string' && value.length > 0 && !value.includes('\0')
 const id = value => text(value) && value.length <= 200
-const feature = value => ['routing', 'callBridge', 'cloudflare', 'diagnostics', 'notifications', 'webPush', 'onePassword', 'thinkingDisplay'].includes(value)
+const feature = value => ['routing', 'callBridge', 'cloudflare', 'diagnostics', 'notifications', 'webPush', 'onePassword', 'thinkingDisplay', 'openCodeCredit'].includes(value)
 const harness = value => Object.hasOwn(HARNESS_KIND, value)
-const settingsHarness = value => CLI_IDS.includes(value)
+const settingsHarness = value => INSTALL_IDS.includes(value)
 const accountSlot = value => ['1st', '2nd'].includes(value)
 // A remote terminal (registry id) is named instead of a slot: the two never travel together.
 const terminalId = value => typeof value === 'string' && /^[\w.:-]{1,200}$/u.test(value)
@@ -43,7 +43,7 @@ export const usageMethods = {
   'onboarding.snapshot': spec(none), 'onboarding.status': spec(none),
   'onboarding.select': spec(shape({ harness }), kinds.owner),
   'onboarding.input': spec(shape({ input: object }), kinds.owner),
-  'onboarding.start': spec(none),
+  'onboarding.start': spec(shape({}, { locale: text })),
   'onboarding.complete': spec(none),
   'onboarding.prepareStartup': spec(shape({ botId: id }), kinds.system),
   'auth.geminiWebRow': spec(none, kinds.owner),

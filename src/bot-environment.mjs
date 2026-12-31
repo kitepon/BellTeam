@@ -1,5 +1,5 @@
 import { execFile, spawn } from 'node:child_process'
-import { access, chmod, lstat, mkdir, mkdtemp, open, readdir, readFile, readlink, realpath, rename, rm, rmdir, unlink, writeFile } from 'node:fs/promises'
+import { access, chmod, lstat, mkdir, mkdtemp, open, readdir, readFile, readlink, realpath, rename, rm, rmdir, symlink, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -13,14 +13,16 @@ const root = process.env.BELLTEAM_ROOT ?? '/srv/bellteam'
 // GitHubの認証とgit設定は全Botで共有する（オーナー裁定 2026-09-25）。HOMEは再設置で作り直すので永続領域を指す。
 const github = join(root, 'shared/tools/github')
 // Where the install config names an identity, every Bot commit uses it. Environment variables win over `git -c user.email=...`, which seats
-// wrote from the userEmail line their CLI shows them (SEC-111). Without one, git reads the install's own shared gitconfig (GIT_CONFIG_GLOBAL).
+// wrote from the userEmail line their CLI shows them (SEC-111). Without one, git reads the install's own shared gitconfig (GIT_CONFIG_SYSTEM).
 export const BOT_GIT_IDENTITY = readGitIdentity()
 export { readGitIdentity } // remote seats re-read it at each launch
 const identityEnvironment = id => id ? { GIT_AUTHOR_NAME: id.name, GIT_AUTHOR_EMAIL: id.email, GIT_COMMITTER_NAME: id.name, GIT_COMMITTER_EMAIL: id.email } : {}
 
-// A fresh install has neither the folder GIT_CONFIG_GLOBAL points into nor an identity. Only missing keys are written, so what the Owner,
+// A fresh install has neither the folder GIT_CONFIG_SYSTEM points into nor an identity. Only missing keys are written, so what the Owner,
 // `gh auth setup-git` or `git config --global` put there stays. Runs as the seat user, which keeps the file writable for seats.
-export async function ensureSharedGitConfig(installRoot, { report = message => process.stderr.write(`${message}\n`) } = {}) {
+// Seats read the shared file as the system config, so a script with its own HOME cannot write it; in the seat HOME a link keeps
+// `git config --global` writing the shared file (docs/architecture/modules/runtime/shared-gitconfig.md). No home given = no link.
+export async function ensureSharedGitConfig(installRoot, { home = null, report = message => process.stderr.write(`${message}\n`) } = {}) {
   const directory = join(installRoot, 'shared/tools/github'), file = join(directory, 'gitconfig')
   const git = promisify(execFile)
   try {
@@ -35,7 +37,7 @@ export async function ensureSharedGitConfig(installRoot, { report = message => p
       const current = await git('git', ['config', '--file', file, '--includes', '--get', `user.${key}`]).then(result => result.stdout.trim(), error => { if (error.code !== 1) throw error })
       if (!current) missing.push(`\t${key} = ${value}\n`)
     }
-    if (!missing.length) return
+    if (!missing.length) return await linkSeatHome(file, home, report)
     // Git takes the last value, and an includeIf does not match here: defaults go first so anything already in the file wins (F30).
     const old = await readFile(file, 'utf8').catch(error => { if (error.code !== 'ENOENT') throw error; return '' })
     const next = `${file}.${process.pid}.tmp`
@@ -43,6 +45,20 @@ export async function ensureSharedGitConfig(installRoot, { report = message => p
     if (old) await chmod(next, (await lstat(file)).mode & 0o777)
     await rename(next, file)
   } catch (error) { report(`BellTeam git: 共有のgitconfigを用意できませんでした（${error.code ?? 'UNKNOWN'}）`) }
+  await linkSeatHome(file, home, report)
+}
+
+async function linkSeatHome(file, home, report) {
+  if (!home) return
+  const absent = error => { if (error.code !== 'ENOENT') throw error; return null }
+  try {
+    const link = join(home, '.gitconfig'), info = await lstat(link).catch(absent)
+    if (!info) await symlink(file, link)
+    else if (!info.isSymbolicLink() || await readlink(link) !== file) report(`BellTeam git: ${link} は共有のgitconfigへのリンクではありません（席ではこちらが優先されます）`)
+    // Git writes --global here while a HOME has no .gitconfig, and every seat keeps this XDG_CONFIG_HOME.
+    const xdg = join(home, '.config/git/config')
+    if (await lstat(xdg).catch(absent)) report(`BellTeam git: ${xdg} があります（自分のHOMEを持つスクリプトの書き込みが全員に効きます）`)
+  } catch (error) { report(`BellTeam git: 席のHOMEのgitconfigを確かめられませんでした（${error.code ?? 'UNKNOWN'}）`) }
 }
 
 // Claude Code の Auto-Memory (~/.claude/projects/<slug>/memory/) は既定ONで、席リセット後も旧規範時代のメモを再注入して4層規範を上書きする。
@@ -52,8 +68,10 @@ export const SEAT_HARNESS_MEMORY_ENV = Object.freeze({ CLAUDE_CODE_DISABLE_AUTO_
 const SEAT_TMP_ENV = Object.freeze({ CLAUDE_CODE_BASH_EDIT_DIFF: '0' })
 
 export function baseBotEnvironment(project, inherited = process.env) {
+  // A body or parent seat still carrying the old variable must not hand it on.
+  const { GIT_CONFIG_GLOBAL: _, ...runtime } = runtimeEnvironment(inherited)
   return {
-    ...runtimeEnvironment(inherited),
+    ...runtime,
     BELLTEAM_PROJECT: project,
     PATH: [join(project, '.local/bin'), join(project, 'node_modules/.bin'), inherited.PATH].filter(Boolean).join(':'),
     npm_config_prefix: join(project, '.local'),
@@ -62,7 +80,7 @@ export function baseBotEnvironment(project, inherited = process.env) {
     // The container root is read-only, so SQLite cannot use /var/tmp and would spill sorts into the /tmp all seats share.
     SQLITE_TMPDIR: join(project, '.cache/sqlite'),
     GH_CONFIG_DIR: join(github, 'gh'),
-    GIT_CONFIG_GLOBAL: join(github, 'gitconfig'),
+    GIT_CONFIG_SYSTEM: join(github, 'gitconfig'),
     ...identityEnvironment(readGitIdentity(root)),
     // Claude Codeは自分を更新する時に `npm install -g` を流す。席のnpmの導入先は席の `.local` なので、
     // 席ごとに写しが出来て、席はコンテナの物ではなく写しを使い続ける（2026-10-06、18席に4つの版）。

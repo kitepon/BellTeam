@@ -37,12 +37,12 @@ async function operate(request) {
     }
     case 'configure-harnesses':
       await installBundledSkills(request.root)
-      await ensureSharedGitConfig(request.root)
+      await ensureSharedGitConfig(request.root, { home: request.home })
       return configureHarnesses(bots, request.home, { aiterm: async () => request.aiterm, callBridge: request.callBridge, personalMcps: request.personalMcps ?? [] })
     case 'list-user-tools':
       return ['claude', 'codex', 'grok', 'cursor', 'antigravity'].flatMap(harness => { try { return listUserTools(harness, request.home).map(tool => ({ harness, ...tool })) } catch { return [] } })
     case 'write-harness-config':
-      await ensureSharedGitConfig(request.root)
+      await ensureSharedGitConfig(request.root, { home: request.home })
       return writeHarnessConfig(bots, request.home, { aiterm: async () => request.aiterm, callBridge: request.callBridge })
     case 'throughline-storage':
       return migrateThroughlineStorage(process.env)
