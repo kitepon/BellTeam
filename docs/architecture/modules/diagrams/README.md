@@ -63,12 +63,12 @@ Every row was run on the seat, not read from a project page, unless it says "rea
 
 ### Public contract
 
-Members call one command. Seats get it from `shared/tools/diagrams/` (installed from main); CI installs `diagrams/` from the pull request itself. `diagrams/install.sh` places and updates the shared copy, with the skill beside it as `shared/tools/diagrams/SKILL.md` (source: [`diagrams/SKILL.md`](../../../../diagrams/SKILL.md)). The copy is installed for the server's Linux and is too large for the tool mirror, so a remote seat runs `diagrams/` of its own clone and reads the skill there.
+Members call one command. Seats get it from `shared/tools/diagrams/` (installed from main); CI installs `diagrams/` from the pull request itself. `diagrams/install.sh` places and updates the shared copy, and the skill in a folder of its own as `shared/tools/diagrams-skill/SKILL.md` (source: [`diagrams/SKILL.md`](../../../../diagrams/SKILL.md)). The command is installed for the server's Linux and is too large for the tool mirror (about 360 MB, limit 16 MB), so a remote seat runs `diagrams/` of its own clone. The skill is small: after each install that changes it, mirror `diagrams-skill` to every registered terminal (MCP `mirror_terminal_tool`), so a remote seat opens it at `<workspaceRoot>/shared/tools/diagrams-skill/SKILL.md`, also when it works on another product.
 
 | Command | Input | Returns | Fails |
 |---|---|---|---|
 | `diagrams check [--base <ref>]` | the working tree, uncommitted and new files included; `--base` defaults to the merge base with `origin/main` | every finding the change adds: code, file and line, what differs, what to write. Also, not as a failure: flows to read again, edges not judged. When the base has no `.c4` file (the pull request that brings the system in), nothing counts as added | 1: at least one added finding. 2: a tool could not run |
-| `diagrams check --all [--module <id>]` | the working tree | every finding, grouped by module, and what each module still has to move. This is the progress list of the move | 1: the diagrams are invalid. 2: a tool could not run |
+| `diagrams check --all [--module <id>]` | the working tree | every finding, grouped by module, what each module still has to move, and the pages below `docs/` with an old diagram that no module owns. This is the progress list of the move | 1: the diagrams are invalid. 2: a tool could not run |
 | `diagrams show <view id or machine id>` | the working tree | Mermaid text on stdout, made at that moment and never committed. Without an id: the list of views and machines | 1: no such id |
 | `diagrams model [--ref <ref>]` | a commit or the working tree | `diagrams.model.v1` JSON, for `who-owns` | 1: the model is invalid, or the commit has no `.c4` file |
 | `diagrams snapshot --out <file>` | `HEAD` of a clone with the remote `origin`; the file already at that path, if there is one | [`diagrams.snapshot.v1`](#the-snapshot): commit, model, Mermaid of every view and machine, every finding, and what is new since the file it replaces. Written whole, then renamed into place | 1 or 2: the previous file stays |
@@ -124,7 +124,7 @@ The commands keep no state. Two things have states: a module's move, which is de
 |---|---|---|---|
 | Listed | conversion script merged (once, all modules) | Converted | - |
 | Converted | owner's change removes some of the module's findings | Converted | fewer findings in `check --all` |
-| Converted | the module has a function view, a data-flow view, and a machine or a `stateless` reason; none of its connections is `unclassified`; its old diagrams are gone | Moved | - |
+| Converted | the module has a function view, a data-flow view, and a machine or a `stateless` reason; none of its connections is `unclassified`; its old diagrams are gone, from its own directory and from every other page its `module.json` lists | Moved | - |
 | Moved | a change adds a finding | Moved | refused before main; the author corrects code or diagram |
 | Moved | main gets a mismatch anyway (two merges that disagree, or a better rule or index) | Moved, with an open finding | the owners at both ends are told once, and every `todo start` on the module shows it until it is gone; other changes are not stopped |
 | Moved | a diagram is removed or an old one comes back | Converted | the missing item is in `check --all` |
@@ -277,7 +277,7 @@ Files that change with step 0, as agreed with their owners. Each builder hands b
 
 | Who | Files |
 |---|---|
-| Red (b1) | `diagrams/`, `src/diagrams/`, `docs/architecture/house.c4`; every `module.c4`, the keys that leave `module.json`, links to the old feature map; deletion of that map, the legacy map and their generator, with their tests. After the merge: `shared/tools/diagrams` |
+| Red (b1) | `diagrams/`, `src/diagrams/`, `docs/architecture/house.c4`; every `module.c4`, the keys that leave `module.json`, links to the old feature map; deletion of that map, the legacy map and their generator, with their tests. After the merge: `shared/tools/diagrams` and `shared/tools/diagrams-skill` |
 | Molly (b5) | `.github/workflows/pr-main.yml`, both `who-owns.mjs` and `test/who-owns-local.test.mjs`, `package.json` and its lock (`xstate`, exact), packaging. `who-owns` reads connections from `diagrams model`; a product without `.c4` keeps the current path. When that command is missing or fails, a question about connections says so and exits non-zero instead of answering "none". File ownership needs no command |
 | Guilty (b4) | the Ratchet rule "read the module's diagram first": accepts `module.c4` once the module has moved, or a `todo start` that showed the module. A module that is only converted still needs its README |
 | Flora (b3) | runs `diagrams snapshot` as the seat user, never as the server user; checks and places the file; fetches the commit into the diagram stores before that, so `todo start` finds it; delivers `new_findings` |

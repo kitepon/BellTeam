@@ -63,7 +63,7 @@ export async function readModel(repo, commit) {
   if (!c4.length) return null
   const manifests = tracked.filter(path => path.startsWith(`${MODULES}/`) && path.endsWith('/module.json') && path.split('/').length === 5)
   const machineFiles = tracked.filter(path => path.endsWith('.machine.json'))
-  const pages = tracked.filter(path => path.startsWith(`${MODULES}/`) && path.endsWith('.md'))
+  const pages = tracked.filter(path => path.endsWith('.md'))
   const text = readFiles(repo, commit, [...c4, ...manifests, ...machineFiles, ...pages])
 
   const findings = []
@@ -155,6 +155,7 @@ export async function readModel(repo, commit) {
   }
 
   const hasCode = new Set(tracked.filter(path => CODE.test(path) && !isTest(path)).map(path => ownerIn(units, path)))
+  const drawn = Map.groupBy(pages.filter(path => /^\s*`{3}mermaid/mu.test(text.get(path))), path => ownerIn(units, path))
   const describe = module => {
     const file = at.element[module.id].path, own = connections.filter(one => one.from.split('.')[0] === module.id), into = connections.filter(one => one.to.split('.')[0] === module.id)
     const functionView = views.find(view => view._type === 'element' && view.viewOf === module.id)?.id ?? ''
@@ -163,7 +164,7 @@ export async function readModel(repo, commit) {
       .concat(connections.filter(one => (related(one.from, step.source) && related(one.to, step.target)) || (related(one.from, step.target) && related(one.to, step.source))).flatMap(one => [...one.caller, ...one.callee]))))] }))
     const machineIdsHere = machines.filter(one => one.module === module.id).map(one => one.id), stateless = data.elements[module.id].metadata?.stateless
     // A product whose code is elsewhere has only its ports here.
-    const old = pages.filter(path => path.startsWith(`${MODULES}/${module.id}/`) && /^\s*`{3}mermaid/mu.test(text.get(path))).map(path => path.slice(`${MODULES}/${module.id}/`.length))
+    const old = (drawn.get(module.id) ?? []).map(path => path.replace(`${MODULES}/${module.id}/`, ''))
     const missing = [...hasCode.has(module.id) ? [!functionView && 'function view', !flows.length && 'data-flow view', !machineIdsHere.length && !stateless && 'state machine or "stateless"'] : [], own.some(one => one.kind === 'unclassified') && 'kinds of its connections',
       old.length && `removal of the old diagrams in ${old.join(', ')}`].filter(Boolean)
     const neighbour = (list, side, direction) => [...new Map(list.filter(one => one[side].split('.')[0] !== module.id).map(one => {
@@ -176,6 +177,7 @@ export async function readModel(repo, commit) {
     commit, valid: true, findings,
     model: { schema: 'diagrams.model.v1', tests: TESTS, modules, connections: connections.map(({ label, ...one }) => one), machines },
     modules: modules.filter(one => owners.has(one.id)).map(describe),
+    ownerless: (drawn.get(null) ?? []).filter(path => path.startsWith('docs/')),
     mermaid: Object.fromEntries([...views.map(view => [view.id, viewToMermaid(view)]), ...machineText]),
     titles: Object.fromEntries([...views.map(view => [view.id, view.title ?? '']), ...machines.map(one => [one.id, `state machine, ${one.file}`])]),
   }
