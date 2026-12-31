@@ -253,7 +253,7 @@ stateDiagram-v2
 | List pending/held, one decision, answer, hold, unhold, event stream | Approval Box `docs/api.md` `/v1` decisions + `/events` (v0.22) | exists, but its auth is the Apple/Google **login session** of the user, not a BellTeam-held credential → **R1** |
 | One credential for BellTeam to hold | `connection export` (`approval-box.connection.v1`) and `connector /v1` are scoped to one connection (a requester), Nayuta: a cross-connection read was declined as a privilege choice | not enough alone → **R1** |
 | Chart read/write | Lattice module seat tool and the app contract `/api/lattice/*` (read) | read exists; owner-actor write of one task and the lookup → **R3** |
-| Answer relay claim and report (F8, section 13) | Approval Box `POST /v1/decisions/{id}/carry`, client `bellteam` session | designed by Nayuta, not built (`kitepon/approval-box@356e902:docs/architecture/answer-delivery-once.md`) |
+| Answer relay claim and report (F8, section 13) | Approval Box `POST /v1/decisions/{id}/carry`, client `bellteam` session | designed by Nayuta with the audit conditions of t3 (409 carries a reason; no route required), not built (`kitepon/approval-box@356e902:docs/architecture/answer-delivery-once.md`) |
 | Entitlement | Approval Box `GET /me` through the credential F7 holds (`plan` trial/active/expired, `expires_at`, `store`, `billing`; api.md v0.37); mapping and cache rules are Bready's contract [entitlement-read-r4-20261115.md](/srv/bellteam/bots/bot-823b56e9/docs/entitlement-read-r4-20261115.md) | `/me` joins the Owner-credential allowlist with R1 (design only, not on main yet) |
 
 ## 8. Requests to other owners (each one result expected; none started before the Owner accepts the design)
@@ -307,7 +307,7 @@ Owner words: 「他のメンバーからのメッセージが挿入されるの�
 
 Boundary: Approval Box stays standalone and calls no Aiterm. F1 already reads every decision change through the public API. F8 hands the answer to BellTeam's normal message delivery through the public send path `messenger.sendmessage` (the path of the `sendmessage` tool and of Lattice's notices, `from: 'scheduler'`). Nothing is added to execution (Kiro): the port exists and is used the same way by `lattice/nudge.mjs` and `lattice/owner-decisions.mjs`.
 
-One answer, one delivery (2026-12-31: one answer woke a seat twice, once by F8 and once by Approval Box's Stop hook): the Approval Box server holds who delivers. F8 claims an answer before it sends it and reports the result. Server contract: `kitepon/approval-box@356e902:docs/architecture/answer-delivery-once.md` (held 60 s for BellTeam; on no claim, a failed report or a lapsed claim the connector delivers).
+One answer, one delivery (2026-12-31: one answer woke a seat twice, once by F8 and once by Approval Box's Stop hook): the Approval Box server holds who delivers. F8 claims an answer before it sends it and reports the result. Server contract: `kitepon/approval-box@356e902:docs/architecture/answer-delivery-once.md` (a claim is accepted while the connector has not been handed the answer; the server holds it back from the connector for 60 s after the answer or a claim; on a failed report or a lapsed claim the connector delivers).
 
 Data (D15-D17, drawn in the data-flow diagram below):
 
@@ -317,7 +317,7 @@ flowchart TD
   RD2 -- "D15 decision (answered, requester_bot_id = a roster Bot)" --> RL["F8 relay: once per decision"]
   RL <-- "D16 ledger rows {decisionId, delivery, deliveryId?, report?, at}; since = first start" --> LG[("answers.json (same state dir)")]
   RL -- "D30 carry {state: claim | delivered | failed}" --> ABS2
-  ABS2 -- "D31 200 | 409 (not ours) | 403/404 (no port)" --> RL
+  ABS2 -- "D31 200 | 409 claimed / other | 403 (no port) | 404 (request gone)" --> RL
   RL -- "D17 effect seat.message {target botId, message}" --> PAR["parent effects → messenger.sendmessage(from scheduler)"]
   PAR -- "normal delivery: steer into a running turn / wake" --> SEAT2["asking seat"]
   PAR -- "{delivery, deliveryId} or {refused, code}" --> RL
@@ -329,11 +329,11 @@ Rules (R-prefixed so the tests can name them):
 | # | Rule |
 | --- | --- |
 | A1 | A decision relays when it is `answered`, it carries the `requester_bot_id` of a roster Bot (`origin.basis = botId`; a request matched by name only is not relayed, Approval Box's connector delivers it), and the ledger has no row for its id. Whoever answered (phone, Web, BellTeam app) does not matter. |
-| A2 | Only answers made at or after the ledger's `since` (the first tick of the child after install, taken BEFORE the entitlement gate; a version 1 ledger, which was written lazily on the first entitled tick, moves once to the release date 2026-11-27 20:13 JST: found with K-9DBLUD, whose answer fell between install and the first entitled tick) and not older than 24 hours relay. An old answer is never replayed by a restart or a first install. With the claim port, a claim on an answer older than the server's 60 s hold gets 409. |
-| A3 | The message names the Owner, the request title and id, the chosen option label and the free text, and how many attachments the answer carries (`get_attachment`). Free text is the Owner's words, quoted and capped; it is the data, not an instruction from BellTeam. The line 「a copy by Approval Box's own delivery may already have arrived and is then ignored」 is added only when there is no claim port (403/404). |
-| A4 | **Claim, then send.** `claim` 200: the row is written as `claimed` BEFORE the send. 409: row `yielded`, nothing is sent (the connector has it). 403 or 404: relay as before this port (row written after an accepted word or a permanent refusal; other failures retry next tick; no report). Any other claim failure writes nothing and retries next tick (after 60 s it gets 409). |
-| A4b | **One send per claim.** An accepted word (`running`, `steered`, `queued`, `delivered`, `answered`) records the word and `report: delivered`. Anything else (refused, error, unknown) records `delivery: failed` and `report: failed`; F8 never sends that answer again, the connector does. A `claimed` row found after a restart is neither sent nor reported: the claim lapses and the connector delivers. |
-| A4c | **Report until answered.** A row with `report` posts it on each tick, also after a restart, until the server answers 200 or 409 (or 403/404), then the field is removed. A report never holds back another decision or the Lattice step. |
+| A2 | Only answers made at or after the ledger's `since` (the first tick of the child after install, taken BEFORE the entitlement gate; a version 1 ledger, which was written lazily on the first entitled tick, moves once to the release date 2026-11-27 20:13 JST: found with K-9DBLUD, whose answer fell between install and the first entitled tick) and not older than 24 hours relay. An old answer is never replayed by a restart or a first install. This 24 h limit is F8's own: the server accepts a claim of any age while the connector has not been handed the answer. |
+| A3 | The message names the Owner, the request title and id, the chosen option label and the free text, and how many attachments the answer carries (`get_attachment`). Free text is the Owner's words, quoted and capped; it is the data, not an instruction from BellTeam. The line 「a copy by Approval Box's own delivery may already have arrived and is then ignored」 is added only when there is no claim port (403). |
+| A4 | **Claim, then send.** `claim` 200: the row is written as `claimed` BEFORE the send. 409 with reason `claimed` (a live claim exists, possibly this child's own whose reply was lost): the id is kept and asked again next tick; the claim lapses within 60 s, so this ends. 409 for any other reason: row `yielded`, nothing is sent (not ours). 403: no claim port, relay as before it (row written after an accepted word or a permanent refusal; other failures retry next tick; no report). 404: the request is gone: row `gone`, nothing is sent. Any other claim failure writes nothing and retries next tick. A `claimed` row found after a restart claims again and follows the same answers (A1 does not count it as done). |
+| A4b | **One send per claim.** The send has its own 20 s limit, shorter than the 60 s hold. An accepted word (`running`, `steered`, `queued`, `delivered`, `answered`) records the word and `report: delivered`. Anything else (refused, error, unknown) records `delivery: failed` and `report: failed`; F8 never sends that answer again, the connector does. |
+| A4c | **Report until answered.** A row with `report` posts it on each tick, also after a restart, until the server answers 200, 409, 403 or 404, then the field is removed. A report never holds back another decision or the Lattice step. |
 | A5 | The ledger holds ids and delivery and report words only, no answer text. Rows are dropped after 30 days. |
 | A6 | While a row holds an accepted word, the view shows `delivery: 'delivered'` unless Approval Box already says `fetched` or `delivered`; the app then never asks him to paste a resume text for this answer. `claimed`, `yielded` and `failed` rows do not. |
 | A7 | The engine tick is 3 s when no app is open (it was 30 s), so an answer made on the phone reaches the seat in seconds: SSE event → next tick → message. |
@@ -341,17 +341,26 @@ Rules (R-prefixed so the tests can name them):
 
 Approval Box's own delivery stays: it carries every answer F8 does not claim or reports as failed, and it is the only path while BellTeam delivery is unavailable.
 
+Limits (the server keeps the answer readable; a BellTeam `delivered` report does not count as the AI having read it):
+
+- `delivered` means saved in BellTeam's message queue (`queued`). A receipt that later ends unknown or failed is not replayed; the AI or the Owner gets the answer back with `get_decision` or `resume_decision`.
+- A second copy remains possible in two failure cases: the send result was unknown (reported `failed`, though the message was saved), or the child stopped after the send and before the row recorded it.
+- A request matched by name only is not relayed (A1) and has no wake record in the connector: if its conversation has ended the AI is not told, and the Owner sees 「届いたか不明」 with the resume text. Forks are the known case.
+
+Tests (t5): answer while both sides are down over 60 s, only BellTeam returns → one message; a request with no route → claim 200 and one message; claim reply lost → one message after the lapse; 404 → nothing sent; unknown send → report `failed`, no resend; unreported result sent again after a restart. Server side (t4): a `bellteam` session that ends and returns after hand-over leaves the queued copy in place; `delivered` without attachments leaves the content readable by `get_decision`.
+
 ```mermaid
 stateDiagram-v2
   [*] --> Seen: answered, requester_bot_id is a roster Bot
   Seen --> Claimed: claim 200 (row written before the send)
-  Seen --> Yielded: claim 409 (nothing sent)
-  Seen --> Legacy: claim 403/404 (no port)
-  Seen --> Seen: claim failed otherwise (retry next tick)
+  Seen --> Yielded: claim 409, not "claimed" (nothing sent)
+  Seen --> Seen: claim 409 "claimed" or other failure (ask again next tick)
+  Seen --> Legacy: claim 403 (no port)
+  Seen --> Gone: claim 404 (request gone)
   Seen --> Skipped: answered before since, or older than 24 h
   Claimed --> ReportDelivered: seat.message accepted
-  Claimed --> ReportFailed: refused, error or unknown (no resend)
-  Claimed --> Abandoned: restart before the result (claim lapses, connector delivers)
+  Claimed --> ReportFailed: refused, error, unknown or 20 s limit (no resend)
+  Claimed --> Seen: restart before the result (claim again)
   ReportDelivered --> Sent: carry delivered answered 200/409/403/404
   ReportDelivered --> ReportDelivered: report failed (retry next tick, survives restart)
   ReportFailed --> Failed: carry failed answered 200/409/403/404
@@ -363,13 +372,8 @@ stateDiagram-v2
   Yielded --> [*]: after 30 days
   Failed --> [*]: after 30 days
   Gone --> [*]: after 30 days
-  Abandoned --> [*]: after 30 days
   Skipped --> [*]
 ```
-
-Not fitting the server design yet (for the audit):
-
-- A request that has `requester_bot_id` but no connector route gets 409 although no connector will ever deliver it; F8 relays it today. BellTeam seats file through the stdio connector, which always sends a route, so this needs a remote MCP caller that sends a Bot ID by hand. Proposed: the server answers 200 to a claim when no other carrier exists. `callbridge` routes stay 409 (the server delivers them).
 
 ### L20 recovery
 
