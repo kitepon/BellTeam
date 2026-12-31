@@ -127,6 +127,8 @@
   "onboarding.guide.role": "Keskustella käyttäjän kanssa, luoda ja testata ensimmäinen tekoälytiimi ja halutessa määrittää lisätoimintoja.",
   "models.checking": "Tarkistetaan…",
   "models.listFailed": "Kohteen {name} malliluetteloa ei voitu hakea.",
+  "models.fuel.trial": "{name} (kokeilu)",
+  "models.fuel.credit": "{name} (100 dollarin saldo)",
   "question.answered": "Tässä on vastaus valintakysymykseesi ”{question}”.\n\n{answer}",
   "secret.completion.own": "Pyytämäsi salainen syöte ”{label}” ({id}): {result}",
   "secret.completion.room": "Huoneessa {roomId} pyydetty salainen syöte ”{label}” ({id}): {result}",

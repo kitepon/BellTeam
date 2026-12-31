@@ -127,6 +127,8 @@
   "onboarding.guide.role": "利用者と会話して最初のAIチーム作成・動作確認と、希望に応じた追加機能の設定を行う。",
   "models.checking": "確かめています",
   "models.listFailed": "{name}のモデル一覧を取得できません。",
+  "models.fuel.trial": "{name}（お試し）",
+  "models.fuel.credit": "{name}（100ドル枠）",
   "question.answered": "あなたが選択肢で尋ねた「{question}」への回答です。\n\n{answer}",
   "secret.completion.own": "あなたが依頼した「{label}」の秘密情報入力（{id}）について、{result}",
   "secret.completion.room": "ルーム {roomId} で依頼した「{label}」の秘密情報入力（{id}）について、{result}",

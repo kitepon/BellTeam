@@ -127,6 +127,8 @@
   "onboarding.guide.role": "பயனருடன் பேசி முதல் AI குழுவை உருவாக்கிச் சோதித்தல், விரும்பினால் கூடுதல் வசதிகளை அமைத்தல்.",
   "models.checking": "சரிபார்க்கிறது…",
   "models.listFailed": "{name} மாதிரிப் பட்டியலைப் பெற முடியவில்லை.",
+  "models.fuel.trial": "{name} (சோதனை)",
+  "models.fuel.credit": "{name} ($100 கிரெடிட்)",
   "question.answered": "உங்கள் தேர்வுக் கேள்வி \"{question}\"-க்கான பதில் இது.\n\n{answer}",
   "secret.completion.own": "நீங்கள் கோரிய ரகசிய உள்ளீடு \"{label}\" ({id}) பற்றி: {result}",
   "secret.completion.room": "{roomId} அறையில் கோரப்பட்ட ரகசிய உள்ளீடு \"{label}\" ({id}) பற்றி: {result}",

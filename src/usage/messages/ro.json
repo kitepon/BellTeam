@@ -127,6 +127,8 @@
   "onboarding.guide.role": "Discută cu utilizatorul pentru a crea și testa prima echipă AI și, la cerere, configurează funcții suplimentare.",
   "models.checking": "Se verifică…",
   "models.listFailed": "Nu s-a putut obține lista de modele pentru {name}.",
+  "models.fuel.trial": "{name} (probă)",
+  "models.fuel.credit": "{name} (credit de 100 $)",
   "question.answered": "Acesta este răspunsul la întrebarea ta cu opțiuni „{question}”.\n\n{answer}",
   "secret.completion.own": "Despre introducerea secretă „{label}” ({id}) pe care ai cerut-o: {result}",
   "secret.completion.room": "Despre introducerea secretă „{label}” ({id}) cerută în camera {roomId}: {result}",

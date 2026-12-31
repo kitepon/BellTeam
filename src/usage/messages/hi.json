@@ -127,6 +127,8 @@
   "onboarding.guide.role": "उपयोगकर्ता से बात करके पहली AI टीम बनाना और जाँचना, तथा चाहने पर अतिरिक्त सुविधाएँ सेट करना।",
   "models.checking": "जाँच की जा रही है…",
   "models.listFailed": "{name} की मॉडल सूची नहीं मिल सकी।",
+  "models.fuel.trial": "{name} (ट्रायल)",
+  "models.fuel.credit": "{name} ($100 क्रेडिट)",
   "question.answered": "यह आपके विकल्प प्रश्न \"{question}\" का उत्तर है।\n\n{answer}",
   "secret.completion.own": "आपके द्वारा माँगे गए गुप्त इनपुट \"{label}\" ({id}) के बारे में: {result}",
   "secret.completion.room": "रूम {roomId} में माँगे गए गुप्त इनपुट \"{label}\" ({id}) के बारे में: {result}",

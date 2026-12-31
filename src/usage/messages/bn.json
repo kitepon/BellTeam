@@ -127,6 +127,8 @@
   "onboarding.guide.role": "ব্যবহারকারীর সঙ্গে কথা বলে প্রথম AI দল তৈরি ও পরীক্ষা করা এবং চাইলে বাড়তি সুবিধা সেট করা।",
   "models.checking": "যাচাই করা হচ্ছে…",
   "models.listFailed": "{name}-এর মডেল তালিকা আনা যায়নি।",
+  "models.fuel.trial": "{name} (ট্রায়াল)",
+  "models.fuel.credit": "{name} ($100 ক্রেডিট)",
   "question.answered": "আপনার পছন্দ-প্রশ্ন \"{question}\"-এর উত্তর।\n\n{answer}",
   "secret.completion.own": "আপনার অনুরোধ করা গোপন ইনপুট \"{label}\" ({id}) সম্পর্কে: {result}",
   "secret.completion.room": "রুম {roomId}-এ অনুরোধ করা গোপন ইনপুট \"{label}\" ({id}) সম্পর্কে: {result}",

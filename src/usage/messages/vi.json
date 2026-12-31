@@ -127,6 +127,8 @@
   "onboarding.guide.role": "Trò chuyện với người dùng để tạo và kiểm tra nhóm AI đầu tiên, và thiết lập tính năng bổ sung nếu được yêu cầu.",
   "models.checking": "Đang kiểm tra…",
   "models.listFailed": "Không lấy được danh sách mô hình của {name}.",
+  "models.fuel.trial": "{name} (dùng thử)",
+  "models.fuel.credit": "{name} (tín dụng 100 USD)",
   "question.answered": "Đây là câu trả lời cho câu hỏi lựa chọn \"{question}\" của bạn.\n\n{answer}",
   "secret.completion.own": "Về mục nhập bí mật \"{label}\" ({id}) bạn đã yêu cầu: {result}",
   "secret.completion.room": "Về mục nhập bí mật \"{label}\" ({id}) được yêu cầu trong phòng {roomId}: {result}",

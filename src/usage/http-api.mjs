@@ -21,7 +21,9 @@ export function localizingModelsResponse(response, acceptLanguage) {
   let head
   return { writeHead: (status, headers) => { head = [status, headers] }, end: body => {
     const value = JSON.parse(body)
-    for (const [name, { error }] of Object.entries(value.models ?? {})) {
+    for (const [name, { error, models }] of Object.entries(value.models ?? {})) {
+      // OpenCode models name their fuel in display_name (opencode-seat.md); execution writes it in Japanese.
+      for (const model of models ?? []) if (model.fuel) model.display_name = message(model.fuel === 'credit' ? 'models.fuel.credit' : 'models.fuel.trial', { name: model.display_name.replace(/（(?:お試し|100ドル枠)）$/u, '') }, locale)
       if (!error) continue
       // The "not installed" family are catalog sentences; a probe still running and a failed list read are not.
       error.message = error.message === '確かめています' ? message('models.checking', {}, locale)

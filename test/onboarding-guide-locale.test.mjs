@@ -54,3 +54,17 @@ test('GET /api/models answers its errors in the caller language; ja and no heade
   assert.doesNotMatch(JSON.stringify(en), /[\u3040-\u30ff\u4e00-\u9fff]/u)
   for (const language of [undefined, 'ja']) assert.equal((await get(language)).codex.error.message, cliNotice('codex', 'not_installed'), String(language))
 })
+
+test('GET /api/models names the OpenCode fuel in the caller language', async () => {
+  const models = { list: async () => ({ opencode: { efforts: [], models: [
+    { id: 'a', fuel: 'trial', display_name: 'Gemini（お試し）' }, { id: 'b', fuel: 'credit', display_name: 'Gemini（100ドル枠）' }] } }) }
+  const names = async language => {
+    let body
+    await createControlApi({ models })({ method: 'GET', headers: { 'accept-language': language } },
+      { writeHead() {}, end(b) { body = b } }, new URL('http://x/api/models'))
+    return JSON.parse(body).models.opencode.models.map(model => model.display_name)
+  }
+  assert.deepEqual(await names('en'), ['Gemini (trial)', 'Gemini ($100 credit)'])
+  assert.deepEqual(await names('zh-TW'), ['Gemini（試用）', 'Gemini（100美元額度）'])
+  assert.deepEqual(await names('ja'), ['Gemini（お試し）', 'Gemini（100ドル枠）'])
+})

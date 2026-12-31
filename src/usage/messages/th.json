@@ -127,6 +127,8 @@
   "onboarding.guide.role": "พูดคุยกับผู้ใช้เพื่อสร้างและทดสอบทีม AI ทีมแรก และตั้งค่าฟังก์ชันเพิ่มเติมตามต้องการ",
   "models.checking": "กำลังตรวจสอบ…",
   "models.listFailed": "ไม่สามารถดึงรายการโมเดลของ {name} ได้",
+  "models.fuel.trial": "{name} (ทดลองใช้)",
+  "models.fuel.credit": "{name} (เครดิต $100)",
   "question.answered": "นี่คือคำตอบของคำถามแบบตัวเลือก \"{question}\" ของคุณ\n\n{answer}",
   "secret.completion.own": "เกี่ยวกับการป้อนข้อมูลลับ \"{label}\" ({id}) ที่คุณขอ: {result}",
   "secret.completion.room": "เกี่ยวกับการป้อนข้อมูลลับ \"{label}\" ({id}) ที่ขอในห้อง {roomId}: {result}",

@@ -127,6 +127,8 @@
   "onboarding.guide.role": "与用户交流，创建并验证第一支 AI 团队，并按需要设置附加功能。",
   "models.checking": "正在检查…",
   "models.listFailed": "无法获取 {name} 的模型列表。",
+  "models.fuel.trial": "{name}（试用）",
+  "models.fuel.credit": "{name}（100美元额度）",
   "question.answered": "这是对你的选项提问“{question}”的回答。\n\n{answer}",
   "secret.completion.own": "关于你请求的机密信息输入“{label}”（{id}）：{result}",
   "secret.completion.room": "关于在房间 {roomId} 请求的机密信息输入“{label}”（{id}）：{result}",

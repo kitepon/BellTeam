@@ -127,6 +127,8 @@
   "onboarding.guide.role": "ಬಳಕೆದಾರರೊಂದಿಗೆ ಮಾತನಾಡಿ ಮೊದಲ AI ತಂಡ ರಚಿಸಿ ಪರೀಕ್ಷಿಸುವುದು ಮತ್ತು ಬಯಸಿದರೆ ಹೆಚ್ಚುವರಿ ಸೌಲಭ್ಯ ಹೊಂದಿಸುವುದು.",
   "models.checking": "ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…",
   "models.listFailed": "{name} ಮಾದರಿ ಪಟ್ಟಿಯನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ.",
+  "models.fuel.trial": "{name} (ಪ್ರಾಯೋಗಿಕ)",
+  "models.fuel.credit": "{name} ($100 ಕ್ರೆಡಿಟ್)",
   "question.answered": "ಇದು ನಿಮ್ಮ ಆಯ್ಕೆ ಪ್ರಶ್ನೆ \"{question}\"ಗೆ ಉತ್ತರ.\n\n{answer}",
   "secret.completion.own": "ನೀವು ಕೋರಿದ ರಹಸ್ಯ ಇನ್‌ಪುಟ್ \"{label}\" ({id}) ಕುರಿತು: {result}",
   "secret.completion.room": "{roomId} ಕೊಠಡಿಯಲ್ಲಿ ಕೋರಿದ ರಹಸ್ಯ ಇನ್‌ಪುಟ್ \"{label}\" ({id}) ಕುರಿತು: {result}",

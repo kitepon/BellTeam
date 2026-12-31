@@ -127,6 +127,8 @@
   "onboarding.guide.role": "Conversar amb la persona usuària per crear i provar el primer equip d'IA i, si ho vol, configurar funcions addicionals.",
   "models.checking": "S’està comprovant…",
   "models.listFailed": "No s’ha pogut obtenir la llista de models de {name}.",
+  "models.fuel.trial": "{name} (prova)",
+  "models.fuel.credit": "{name} (crèdit de 100 $)",
   "question.answered": "Aquesta és la resposta a la teva pregunta d'opcions \"{question}\".\n\n{answer}",
   "secret.completion.own": "Sobre l'entrada secreta \"{label}\" ({id}) que vas demanar: {result}",
   "secret.completion.room": "Sobre l'entrada secreta \"{label}\" ({id}) demanada a la sala {roomId}: {result}",

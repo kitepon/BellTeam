@@ -127,6 +127,8 @@
   "onboarding.guide.role": "사용자와 대화하며 첫 AI 팀을 만들고 동작을 확인하며, 원하면 추가 기능을 설정합니다.",
   "models.checking": "확인하는 중…",
   "models.listFailed": "{name}의 모델 목록을 가져올 수 없습니다.",
+  "models.fuel.trial": "{name} (체험)",
+  "models.fuel.credit": "{name} (100달러 크레딧)",
   "question.answered": "선택지로 물어본 \"{question}\"에 대한 답변입니다.\n\n{answer}",
   "secret.completion.own": "요청하신 비밀 정보 입력 \"{label}\"({id})에 대해: {result}",
   "secret.completion.room": "{roomId} 룸에서 요청한 비밀 정보 입력 \"{label}\"({id})에 대해: {result}",

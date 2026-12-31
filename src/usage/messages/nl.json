@@ -127,6 +127,8 @@
   "onboarding.guide.role": "Met de gebruiker praten om het eerste AI-team te maken en te testen en desgewenst extra functies in te stellen.",
   "models.checking": "Controleren…",
   "models.listFailed": "De modellenlijst van {name} kon niet worden opgehaald.",
+  "models.fuel.trial": "{name} (proef)",
+  "models.fuel.credit": "{name} (tegoed van $100)",
   "question.answered": "Dit is het antwoord op je keuzevraag \"{question}\".\n\n{answer}",
   "secret.completion.own": "Over de geheime invoer \"{label}\" ({id}) die je hebt aangevraagd: {result}",
   "secret.completion.room": "Over de geheime invoer \"{label}\" ({id}) die in ruimte {roomId} is aangevraagd: {result}",

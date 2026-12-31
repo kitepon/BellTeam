@@ -127,6 +127,8 @@
   "onboarding.guide.role": "Snakke med brukeren for å opprette og teste det første AI-teamet og ved ønske sette opp tilleggsfunksjoner.",
   "models.checking": "Kontrollerer…",
   "models.listFailed": "Kunne ikke hente modellisten for {name}.",
+  "models.fuel.trial": "{name} (prøve)",
+  "models.fuel.credit": "{name} (kreditt på 100 $)",
   "question.answered": "Her er svaret på valgspørsmålet ditt «{question}».\n\n{answer}",
   "secret.completion.own": "Om den hemmelige inndataen «{label}» ({id}) som du ba om: {result}",
   "secret.completion.room": "Om den hemmelige inndataen «{label}» ({id}) som ble etterspurt i rommet {roomId}: {result}",

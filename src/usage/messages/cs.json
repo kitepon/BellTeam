@@ -127,6 +127,8 @@
   "onboarding.guide.role": "V rozhovoru s uživatelem vytvořit a vyzkoušet první AI tým a na přání nastavit další funkce.",
   "models.checking": "Ověřuje se…",
   "models.listFailed": "Seznam modelů pro {name} se nepodařilo získat.",
+  "models.fuel.trial": "{name} (zkušební verze)",
+  "models.fuel.credit": "{name} (kredit 100 $)",
   "question.answered": "Toto je odpověď na vaši otázku s výběrem „{question}“.\n\n{answer}",
   "secret.completion.own": "K tajnému zadání „{label}“ ({id}), které jste si vyžádali: {result}",
   "secret.completion.room": "K tajnému zadání „{label}“ ({id}) vyžádanému v místnosti {roomId}: {result}",

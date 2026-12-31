@@ -127,6 +127,8 @@
   "onboarding.guide.role": "ഉപയോക്താവിനോട് സംസാരിച്ച് ആദ്യ AI ടീം ഉണ്ടാക്കി പരിശോധിക്കുകയും ആഗ്രഹമെങ്കിൽ അധിക സൗകര്യങ്ങൾ ക്രമീകരിക്കുകയും ചെയ്യുക.",
   "models.checking": "പരിശോധിക്കുന്നു…",
   "models.listFailed": "{name} ന്റെ മോഡൽ പട്ടിക ലഭ്യമാക്കാനായില്ല.",
+  "models.fuel.trial": "{name} (ട്രയൽ)",
+  "models.fuel.credit": "{name} ($100 ക്രെഡിറ്റ്)",
   "question.answered": "നിങ്ങളുടെ തിരഞ്ഞെടുക്കൽ ചോദ്യം \"{question}\"-നുള്ള ഉത്തരമാണിത്.\n\n{answer}",
   "secret.completion.own": "നിങ്ങൾ ആവശ്യപ്പെട്ട രഹസ്യ ഇൻപുട്ട് \"{label}\" ({id}) സംബന്ധിച്ച്: {result}",
   "secret.completion.room": "{roomId} റൂമിൽ ആവശ്യപ്പെട്ട രഹസ്യ ഇൻപുട്ട് \"{label}\" ({id}) സംബന്ധിച്ച്: {result}",

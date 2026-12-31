@@ -127,6 +127,8 @@
   "onboarding.guide.role": "Im Gespräch mit dem Nutzer das erste KI-Team erstellen und testen und auf Wunsch Zusatzfunktionen einrichten.",
   "models.checking": "Wird geprüft…",
   "models.listFailed": "Die Modellliste für {name} konnte nicht abgerufen werden.",
+  "models.fuel.trial": "{name} (Testversion)",
+  "models.fuel.credit": "{name} (100-$-Guthaben)",
   "question.answered": "Dies ist die Antwort auf deine Auswahlfrage „{question}“.\n\n{answer}",
   "secret.completion.own": "Zur geheimen Eingabe „{label}“ ({id}), die du angefordert hast: {result}",
   "secret.completion.room": "Zur geheimen Eingabe „{label}“ ({id}), angefordert im Raum {roomId}: {result}",

@@ -127,6 +127,8 @@
   "onboarding.guide.role": "Tale med brugeren for at oprette og teste det første AI-team og på ønske opsætte ekstrafunktioner.",
   "models.checking": "Kontrollerer…",
   "models.listFailed": "Modellisten for {name} kunne ikke hentes.",
+  "models.fuel.trial": "{name} (prøve)",
+  "models.fuel.credit": "{name} (kredit på 100 $)",
   "question.answered": "Her er svaret på dit valgspørgsmål \"{question}\".\n\n{answer}",
   "secret.completion.own": "Om det hemmelige input \"{label}\" ({id}), som du bad om: {result}",
   "secret.completion.room": "Om det hemmelige input \"{label}\" ({id}), der blev anmodet om i rummet {roomId}: {result}",

@@ -127,6 +127,8 @@
   "onboarding.guide.role": "Berbual dengan pengguna untuk membina dan menguji pasukan AI pertama serta, jika diminta, menyediakan ciri tambahan.",
   "models.checking": "Menyemak…",
   "models.listFailed": "Senarai model {name} tidak dapat diperoleh.",
+  "models.fuel.trial": "{name} (percubaan)",
+  "models.fuel.credit": "{name} (kredit $100)",
   "question.answered": "Ini jawapan kepada soalan pilihan anda \"{question}\".\n\n{answer}",
   "secret.completion.own": "Tentang input rahsia \"{label}\" ({id}) yang anda minta: {result}",
   "secret.completion.room": "Tentang input rahsia \"{label}\" ({id}) yang diminta dalam bilik {roomId}: {result}",

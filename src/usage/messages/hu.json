@@ -127,6 +127,8 @@
   "onboarding.guide.role": "A felhasználóval beszélgetve létrehozni és kipróbálni az első MI-csapatot, és kérésre további funkciókat beállítani.",
   "models.checking": "Ellenőrzés…",
   "models.listFailed": "Nem sikerült lekérni a(z) {name} modelllistáját.",
+  "models.fuel.trial": "{name} (próbaidő)",
+  "models.fuel.credit": "{name} (100 dolláros keret)",
   "question.answered": "Ez a válasz a(z) „{question}” választós kérdésedre.\n\n{answer}",
   "secret.completion.own": "Az általad kért „{label}” ({id}) titkos bevitelről: {result}",
   "secret.completion.room": "A(z) {roomId} szobában kért „{label}” ({id}) titkos bevitelről: {result}",

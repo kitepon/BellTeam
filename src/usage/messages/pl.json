@@ -127,6 +127,8 @@
   "onboarding.guide.role": "W rozmowie z użytkownikiem stworzyć i przetestować pierwszy zespół AI oraz na życzenie skonfigurować dodatkowe funkcje.",
   "models.checking": "Sprawdzanie…",
   "models.listFailed": "Nie udało się pobrać listy modeli dla {name}.",
+  "models.fuel.trial": "{name} (wersja próbna)",
+  "models.fuel.credit": "{name} (kredyt 100 $)",
   "question.answered": "Oto odpowiedź na Twoje pytanie z wyborem „{question}”.\n\n{answer}",
   "secret.completion.own": "W sprawie tajnego wpisu „{label}” ({id}), o który prosiłeś: {result}",
   "secret.completion.room": "W sprawie tajnego wpisu „{label}” ({id}), o który poproszono w pokoju {roomId}: {result}",

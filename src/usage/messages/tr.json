@@ -127,6 +127,8 @@
   "onboarding.guide.role": "Kullanıcıyla konuşarak ilk yapay zekâ ekibini kurup denemek ve istenirse ek özellikleri ayarlamak.",
   "models.checking": "Denetleniyor…",
   "models.listFailed": "{name} model listesi alınamadı.",
+  "models.fuel.trial": "{name} (deneme)",
+  "models.fuel.credit": "{name} (100 $ kredi)",
   "question.answered": "\"{question}\" seçenekli sorunuzun yanıtı.\n\n{answer}",
   "secret.completion.own": "İstediğiniz \"{label}\" ({id}) gizli girişi hakkında: {result}",
   "secret.completion.room": "{roomId} odasında istenen \"{label}\" ({id}) gizli girişi hakkında: {result}",

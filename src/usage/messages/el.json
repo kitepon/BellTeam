@@ -127,6 +127,8 @@
   "onboarding.guide.role": "Συνομιλεί με τον χρήστη για τη δημιουργία και δοκιμή της πρώτης ομάδας AI και, αν ζητηθεί, ρυθμίζει πρόσθετες λειτουργίες.",
   "models.checking": "Γίνεται έλεγχος…",
   "models.listFailed": "Δεν ήταν δυνατή η λήψη της λίστας μοντέλων του {name}.",
+  "models.fuel.trial": "{name} (δοκιμή)",
+  "models.fuel.credit": "{name} (πίστωση 100 $)",
   "question.answered": "Αυτή είναι η απάντηση στην ερώτηση επιλογής σας «{question}».\n\n{answer}",
   "secret.completion.own": "Σχετικά με τη μυστική εισαγωγή «{label}» ({id}) που ζητήσατε: {result}",
   "secret.completion.room": "Σχετικά με τη μυστική εισαγωγή «{label}» ({id}) που ζητήθηκε στο δωμάτιο {roomId}: {result}",

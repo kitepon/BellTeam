@@ -127,6 +127,8 @@
   "onboarding.guide.role": "Berbincang dengan pengguna untuk membuat dan menguji tim AI pertama serta, bila diminta, mengatur fitur tambahan.",
   "models.checking": "Memeriksa…",
   "models.listFailed": "Daftar model {name} tidak dapat diambil.",
+  "models.fuel.trial": "{name} (uji coba)",
+  "models.fuel.credit": "{name} (kredit $100)",
   "question.answered": "Ini jawaban untuk pertanyaan pilihan Anda \"{question}\".\n\n{answer}",
   "secret.completion.own": "Mengenai input rahasia \"{label}\" ({id}) yang Anda minta: {result}",
   "secret.completion.room": "Mengenai input rahasia \"{label}\" ({id}) yang diminta di ruang {roomId}: {result}",
