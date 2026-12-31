@@ -533,7 +533,7 @@ stateDiagram-v2
   Bumped --> Bumped: failure, fix and rebuild
   Verified --> Merged: main PR
   Merged --> Published: publish from the seat or Play upload
-  Merged --> Merged: publish failure, old release stays, rerun
+  Merged --> Merged: publish failure, rerun
   Published --> [*]
 ```
 
