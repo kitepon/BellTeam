@@ -64,7 +64,7 @@ No approval route exists on the internal port or in the owner MCP. The only writ
 | POST /api/job-titles {name,rules,baseVersion}, PUT /api/job-titles/:id {name?,rules?,baseVersion}, DELETE /api/job-titles/:id?baseVersion=n | Human direct edit; `baseVersion` mismatch → 409 `JOB_TITLES_CHANGED` (overwriting existing state is the named protection). History actor `owner`. |
 | PUT /api/bots/:id/job-title {jobTitleId: id|''} | Human direct assignment; same history and regeneration. |
 | Bot DTO (GET /api/bots, GET/PATCH /api/bots/:id, list items) | Adds `jobTitleId` and `jobTitle:{id,name}|null`; keeps `position` **and** adds `assignment` with the same value (**position alias boundary**). Requests (POST create / PATCH) accept either; `assignment` wins when both are present. `jobTitleId` in POST/PATCH is refused (`BOT_UPDATE_FIELD_INVALID`); a created bot takes the default preset. The alias is dropped in a later release once the new client minimums are out. |
-| Shown preset names | A preset the Owner has not renamed (stored `id`/`name` = `coordinator`/`統括` or `general`/`一般`) is shown in the caller's `Accept-Language` (the 43 locales; English `Coordinator` / `Member`) wherever an HTTP response carries the title name: Bot DTO `jobTitle.name`, GET and write answers of `/api/job-titles`, and `affectedBots` of the request views. The stored master, `version`, `diff` lines, MCP results and Bot instructions keep the stored name; a renamed title is shown as written. A PUT /api/job-titles/:id whose `name` equals the shown default for that caller keeps the stored name (the editor sent the default back), so editing only the rules never renames the preset. No DTO field, error code or stored data changes. |
+| Shown preset names | A preset the Owner has not renamed (stored `id`/`name` = `coordinator`/`統括` or `general`/`一般`) is shown in the caller's `Accept-Language` (the 43 locales, table in `src/members/job-title-presets.mjs`; English `Coordinator` / `Member`) in every HTTP response that carries the title name: `jobTitle.name` of all four Bot DTO exits (GET /api/bots, POST /api/bots, GET and PATCH /api/bots/:id; the list's `Vary` includes `accept-language`), `titles` of every `jobTitles.read` / `jobTitles.edit` answer (including PUT /api/bots/:id/job-title), and `diff[].name` and `affectedBots` of the request views. The stored master, `version`, `diff[].lines`, `changes`, MCP results and Bot instructions keep the stored name; a renamed title is shown as written. On PUT /api/job-titles/:id, a `name` equal to the shown default for that caller keeps the stored name **only while the stored preset is untouched**. No DTO field, error code or stored data changes. These handlers run in the Body, so activation needs a Body (server) update, not only the members part. Clients identify the default preset by `id === 'general'`, never by the shown name. |
 
 Deleting an assigned title: the approval card lists the affected bots; on approval they become none (`jobTitleId:''`). Approval order inside one request is the list order of `changes`; `delete` then `assign` to the deleted id fails validation at filing.
 
@@ -111,9 +111,22 @@ stateDiagram-v2
   untouched --> renamed: save or approved request with another name
   renamed --> renamed: read, shown as written
   renamed --> untouched: name set to the stored preset name again
+  untouched --> [*]: deleted
+  renamed --> [*]: deleted
 ```
 
-Function and data flow: `job-titles.json` (stored name) → members HTTP handlers (`profiles-http`, `owner-http`; the name is chosen from `Accept-Language`) → apps. Writes go back through `owner-http`, which maps the shown default to the stored name before `JobTitles.edit`. Nothing else reads the shown name, and no state is added: a restart shows the same result.
+### Shown preset name data flow
+
+```mermaid
+flowchart LR
+  Store[(job-titles.json: stored name)] --> Read["members HTTP handlers in the Body<br/>profiles-http, owner-http"]
+  Lang[Accept-Language] --> Read
+  Read -->|shown name| App[apps]
+  App -->|PUT name| Write["owner-http: shown default → stored name, untouched preset only"]
+  Write --> Edit[JobTitles.edit] --> Store
+```
+
+Nothing else reads the shown name, and no state is added: a restart shows the same result.
 
 ## Composition (all harnesses)
 
