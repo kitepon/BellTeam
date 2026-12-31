@@ -16,7 +16,12 @@ const bot = { id: 'bot-synthetic', session: 'bot-synthetic', harness: 'codex', p
 const request = (method, ...args) => ({ method, args })
 async function fixture(t, nativeCall, { handoff, generation = 'first', waitProcess = async () => ({ outcome: 'done', turn_id: 'turn' }), continuation, harnessCli, nativePin, initialize = true, limits = [], remote = null } = {}) {
   const storageRoot = await mkdtemp(join(tmpdir(), 'execution-factory-'))
-  t.after(() => rm(storageRoot, { recursive: true, force: true }))
+  // One hook: after hooks run in registration order, so every engine writing here (successors too) stops before the folder goes.
+  const engines = []
+  t.after(async () => {
+    for (const each of engines) try { await each.control('quiesce', { timeoutMs: 200 }); await each.disconnect() } catch {}
+    await rm(storageRoot, { recursive: true, force: true })
+  })
   const bots = new Map([[bot.id, bot]]), calls = []
   bots.refresh = async () => {}
   let closes = 0
@@ -41,11 +46,10 @@ async function fixture(t, nativeCall, { handoff, generation = 'first', waitProce
     await writeFile(join(storageRoot, 'execution-runtime-launches.json'), JSON.stringify({ launches: remote.launches }))
   }
   const engine = createExecutionDispatcher({ generation, ports, handoff })
-  t.after(async () => {
-    try { await engine.control('quiesce', { timeoutMs: 200 }); await engine.disconnect() } catch {}
-  })
+  engines.push(engine)
+  const successor = state => { const next = createExecutionDispatcher({ generation: 'second', ports, handoff: state }); engines.push(next); return next }
   if (initialize) await engine.control('initialize')
-  return { engine, ports, bots, calls, closes: () => closes }
+  return { engine, ports, bots, calls, successor, closes: () => closes }
 }
 
 test('factory owns real engine and preserves synchronous projections; retire fences captured calls without closing shared native', async t => {
@@ -466,8 +470,7 @@ test('busy exchange hands an accepted running turn to the successor instead of r
   assert.deepEqual([...await f.engine.dispatch(request('transport.runningBots', [bot]))], [bot.id])
   assert.throws(() => f.engine.dispatch(request('transport.notify', bot, 'LATE')), { code: 'EXECUTION_NOT_ACCEPTING' })
   const state = f.engine.exportState({ handover: true })
-  const next = createExecutionDispatcher({ generation: 'second', ports: f.ports, handoff: state })
-  t.after(async () => { try { await next.control('quiesce', { timeoutMs: 200 }); await next.disconnect() } catch {} })
+  const next = f.successor(state)
   await next.control('initialize')
   // The successor sees the same live turn (stop/queue/isIdle) and is not blocked by it.
   assert.equal(next.project(request('transport.queueItems')).length, 1)
@@ -492,8 +495,7 @@ test('a module update swaps at once while a delivery is still being typed; the o
   // Owner 2026-11-08: no drain wait and no EXECUTION_BUSY for running work.
   await f.engine.control('quiesce', { timeoutMs: 0, handover: true })
   const state = f.engine.exportState({ handover: true })
-  const next = createExecutionDispatcher({ generation: 'second', ports: f.ports, handoff: state })
-  t.after(async () => { try { await next.control('quiesce', { timeoutMs: 200 }); await next.disconnect() } catch {} })
+  const next = f.successor(state)
   await next.control('initialize')
   assert.equal(next.project(request('transport.isIdle', bot.id)), false)
   sending.resolve(undefined)
@@ -509,8 +511,7 @@ test('a handover from a predecessor without sessionChanges keeps a working sessi
   const state = f.engine.exportState({ handover: true })
   // An engine older than the live-state handover exports the cloned maps only.
   delete state.metadata.sessionChanges
-  const next = createExecutionDispatcher({ generation: 'second', ports: f.ports, handoff: state })
-  t.after(async () => { try { await next.control('quiesce', { timeoutMs: 200 }); await next.disconnect() } catch {} })
+  const next = f.successor(state)
   await next.control('initialize')
   assert.equal((await next.dispatch(request('transport.notify', bot, 'AFTER_LEGACY_HANDOFF'))).delivery, 'running')
   while (!next.project(request('transport.isIdle', bot.id))) await tick()
