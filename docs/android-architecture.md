@@ -115,6 +115,42 @@ flowchart TD
 - アプリのアイコンはブランド正本から作る。ランチャーのAdaptive Iconは`bellteam-icon-transparent.svg`を432px・安全域66%の前景（`drawable-nodpi/ic_launcher_foreground.png`）に、背景を`#0B0E1D`の単色にする。通知の小アイコン`ic_stat_bell`は`bellteam-icon-monochrome.svg`の白単色のVectorDrawable。アプリ内の画像（埋め込み`BellTeam.png`）はLinux版と同じ`bellteam-icon-dark`のPNG。
 - 書き込み（POST・PUT・DELETE）は自動で再送しない。SSEと一覧の読み直しは、Coreの上限付きバックオフ（`ReconnectBackoff`）で再試行を続ける。起動の失敗画面は同じ間隔で自動再試行し、回数の上限で打ち切らない。
 
+## Soft keyboard inset
+
+`PhoneShell` owns one value, the bottom margin of the page (`root.Margin`). Avalonia's Android input pane owns the keyboard state. Above Android 10 it raises `StateChanged` only when a keyboard inset animation starts, so a keyboard that vanishes without one (its process dies) raises no event; the pane's `State` is still updated on every window inset pass, and every pass raises `IInsetsManager.SafeAreaChanged` just before that update.
+
+### Keyboard inset functions
+
+```mermaid
+flowchart LR
+  Lift[Lift the page by the keyboard height] --> Reveal[Scroll the focused field into view]
+  Drop[Give the full height back when the keyboard is gone]
+```
+
+### Keyboard inset data
+
+```mermaid
+flowchart LR
+  IME[keyboard process] --> Insets[Android window insets]
+  Insets --> Pane[Avalonia IInputPane: State, StateChanged]
+  Insets --> Safe[Avalonia IInsetsManager: SafeAreaChanged]
+  Pane -->|event: Open with height, or Closed| Margin[PhoneShell root.Margin]
+  Safe -->|posted: read State, Closed means 0| Margin
+```
+
+### Keyboard inset states
+
+```mermaid
+stateDiagram-v2
+  [*] --> FullHeight
+  FullHeight --> Lifted: StateChanged Open, margin = keyboard height
+  Lifted --> Lifted: StateChanged Open, new height
+  Lifted --> FullHeight: StateChanged Closed (back, hide button, send)
+  Lifted --> FullHeight: SafeAreaChanged and State is Closed (keyboard gone without animation)
+  FullHeight --> FullHeight: SafeAreaChanged
+  Lifted --> [*]: app or shell restarts, the margin is not persisted
+```
+
 ## 画面の文言（多言語対応 第1段）
 
 - 予定・ゴール・会話の書き出し（UX監査第1段 F13）：会話一覧の入口に「予定」「ゴール」を足し、Linuxの`SchedulesPage`・`GoalsPage`をそのまま1ページとして開く（編集は既存のシート）。会話の上部に「会話を書き出す」を足す：保存先はAndroidの保存選択（パスでなく内容アドレス）で選び、ワークスペースの`ExportAsync`が一時ファイルへ書いたものを選んだ先へ写して一時ファイルを消す。状態の持ち主と接続は変わらない。
