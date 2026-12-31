@@ -1017,7 +1017,7 @@ sequenceDiagram
 
 ### Private repositories (read-only fetch)
 
-Contract: chart `bellteam/feat-diagram-gate-private-repos-20261231`. Target; not built. It holds for any private repository on the host list.
+Contract: chart `bellteam/feat-diagram-gate-private-repos-20261231`. Target; not built. Owner 2026-12-31: the gate covers every product, so one read-only access serves every private repository of both accounts (`kitepon`, `quolu`), nothing per repository. It holds for any private repository on the host list.
 
 #### Function diagram
 
@@ -1064,7 +1064,7 @@ sequenceDiagram
   C-->>M: Lattice's answer (+ diagram_fetch when refused and a fetch failed)
 ```
 
-The sweep's first fetch of a store goes through the same `fetchDiagrams`, so it needs no separate path.
+The sweep's first fetch of a store goes through the same `fetchDiagrams`, so it needs no separate path. The list holds over a hundred repositories, so that first fetch runs at most `CHART_PARALLEL` at a time (not all at once), and a repository that fails with a `credential` outcome is not fetched again by the sweep in the same child generation.
 
 #### State (one fetch of one listed repository)
 
@@ -1079,14 +1079,14 @@ The sweep's first fetch of a store goes through the same `fetchDiagrams`, so it 
 | authenticated | `DIAGRAM_REPO_AUTH_FAILED` | failed | `credential: "refused"`: the token does not cover the repository or has expired (the Owner edits it) |
 | authenticated | other failure | failed | |
 | any | child or body restart | gone | nothing about the credential is persisted; the next call starts at anonymous |
-| failed | next `set`, `start` with references, or (no store yet) sweep | anonymous | self-exit: a grant or token fix takes effect on the next call, no restart |
+| failed | next `set`, `start` with references | anonymous | self-exit: a grant or token fix takes effect on the next call, no restart. The sweep asks again after a child restart, or after a failure that had no `credential` outcome |
 
 #### Ports
 
 | Port | Owner | Contract | Failure |
 | --- | --- | --- | --- |
 | child effect `diagrams.credential {repository:"owner/name"}` | protocol: this module; handler and wiring: integration | `{ok:true, token}` or `{ok:false, outcome}`; asked only for a repository on the list | any error = `unavailable` |
-| `repoRead.acquire {repository}` (child IPC, identity `internal:bellteam-diagrams`; no seat, socket, MCP or CLI transport) | auth-mediation | maps the owner to item `http github-<owner>` (read-only fine-grained PAT: Contents and Metadata), requires grant `repo-read owner/name`; audit holds repository and outcome only | `denied`, `stopped`, `not-registered`, `error` |
+| `repoRead.acquire {repository}` (child IPC, identity `internal:bellteam-diagrams`; no seat, socket, MCP or CLI transport) | auth-mediation | maps the owner to item `http github-<owner>` (read-only fine-grained PAT: Contents and Metadata, covering all of that account's repositories), requires one grant per account, `repo-read <owner>`, none per repository (the child asks only for listed repositories); audit holds repository and outcome only | `denied`, `stopped`, `not-registered`, `error` |
 
 #### Where the secret is, and who can read it
 
@@ -1103,8 +1103,8 @@ A fetch failure never fails another repository or a seat command by itself. When
 #### Order
 
 1. Body and child ship in one release: an older body disconnects a child that sends an unknown effect. Before rolling the body back below that release, the host takes private repositories off the list.
-2. Sakura grants `repo-read owner/name` and confirms the item covers the repository.
-3. Then the host lists it.
+2. Sakura grants `repo-read kitepon` and `repo-read quolu` and confirms each item reads every private repository of its account and is not expired. Only the Owner can edit a token.
+3. Then the host lists all private repositories at once.
 
 ## Size budget per hop (a457; root of a453's two failures, 2026-11-19)
 
