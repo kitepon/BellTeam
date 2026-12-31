@@ -117,7 +117,7 @@ flowchart TD
 
 ## Soft keyboard inset
 
-`PhoneShell` owns one value, the bottom margin of the page (`root.Margin`). Avalonia's Android input pane owns the keyboard state. The page is lifted on Android 15 and later only (older versions shrink the window). Above Android 10 the pane raises `StateChanged` only when a keyboard inset animation starts, so a keyboard that vanishes without one (its process dies) raises no event; the pane's `State` is still updated on every window inset pass, and every pass raises `IInsetsManager.SafeAreaChanged` just before that update.
+`PhoneShell` owns one value, the bottom margin of the page (`root.Margin`). Avalonia's Android input pane owns the keyboard state. The page is lifted on Android 15 and later only (older versions shrink the window). Above Android 10 the pane raises `StateChanged` only when a keyboard inset animation starts, so a keyboard that vanishes without one (its process dies) raises no event; the pane's `State` is still updated on every window inset pass, and every pass raises `IInsetsManager.SafeAreaChanged` just before that update. `SafeAreaChanged` only drops the lift and never lifts: an open keyboard is lifted through `StateChanged` even with "Remove animations" on.
 
 ### Keyboard inset functions
 
