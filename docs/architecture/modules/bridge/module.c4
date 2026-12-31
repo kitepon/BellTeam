@@ -5,7 +5,9 @@ model {
     p_mcp_mcp = port 'MCP /mcp'
   }
 
-  bridge -[unclassified]-> conversation.p_call_bridge_delivery_v0_directory_v0_deliver
+  bridge -[wire]-> conversation.p_call_bridge_delivery_v0_directory_v0_deliver 'HTTP over a UNIX socket' {
+    metadata { callee 'src/call-bridge-server.mjs#createCallBridgeServer' }
+  }
 }
 
 views {
