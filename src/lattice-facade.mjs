@@ -18,6 +18,8 @@ const pending = natural => ({ exitCode: null, result: { schema: 'bellteam.lattic
 // A seat run over the 16 MiB module frame is a size refusal, not an outage: Lattice is up, nothing is filed (BugHub d0a42588 r5, Tronie ruling 2026-12-13).
 const TOO_LARGE_NEXT = 'The answer is larger than the 16 MiB limit between the parts (the full display read of a large chart is). Ask for less: add --open to todo display read, or --plan <key> / --task <id>, or use todo status, todo display history --limit, plan list.'
 const TOO_LARGE_NATURAL = 'The answer is too large to return. Please ask for a smaller part of the chart, such as one plan or one task.'
+// A write that certainly never reached the child keeps that fact through the rewrap; the clone ports need it (refused against unknown).
+const keepOutcome = (failed, error) => error?.outcome === 'not_accepted' ? Object.assign(failed, { outcome: 'not_accepted' }) : failed
 const tooLarge = natural => { const next = natural ? TOO_LARGE_NATURAL : TOO_LARGE_NEXT; return Object.assign(new Error(`LATTICE_RESULT_TOO_LARGE: ${next}`), { code: 'LATTICE_RESULT_TOO_LARGE', status: 413, next_action: next }) }
 const PASS = new Set(['LATTICE_CHART_NOT_FOUND', 'LATTICE_PROJECT_INVALID', 'LATTICE_INPUT_CONFLICT', 'LATTICE_COMMAND_NOT_SEAT_SURFACE', 'LATTICE_INVALID', 'LATTICE_NAME_INVALID', 'LATTICE_OWNER_TASK_REFUSED'])
 const SLICE = 50
@@ -79,7 +81,7 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
   // Nobody is refused by the facade's own timers (nudge, deliver, the refresh loop): their errors carry the cause but are not filed; the next tick tries again (BugHub d0a42588).
   // Once the Body close has begun, its own close cuts reads and seals writes: the caller gets the error, nothing is filed (body-shutdown.md C).
   const refuse = (cause, method) => { if (!stopped && !BACKGROUND.has(method) && method !== 'refresh') try { onUnavailable?.({ cause, method }) } catch {} return unavailable(cause) }
-  const fail = (error, method, params) => method === 'run' && error?.code === 'LATTICE_IPC_MESSAGE_LIMIT' ? tooLarge(naturalFor(params)) : PASS.has(error?.code) ? Object.assign(new Error(error.code), { code: error.code, status: error.status ?? 400 }) : refuse(causeOf(error), method)
+  const fail = (error, method, params) => method === 'run' && error?.code === 'LATTICE_IPC_MESSAGE_LIMIT' ? tooLarge(naturalFor(params)) : PASS.has(error?.code) ? Object.assign(new Error(error.code), { code: error.code, status: error.status ?? 400 }) : keepOutcome(refuse(causeOf(error), method), error)
   // A cancelled read is not an outage: it is rethrown as it is and nothing is filed.
   const send = (method, params, signal) => Promise.resolve().then(() => controller.request(method, params, ...(signal ? [{ signal }] : [])))
     .catch(error => { throw signal?.aborted ? error : fail(error, method, params) })
@@ -191,6 +193,18 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
     settled()
   })
 
+  // Clone prestart ports: `refused` = certainly not done, `unknown` = it may have landed. LATTICE_INVALID (a child without the port) is passed on.
+  const cloneWrite = async (method, params, done) => {
+    let value
+    try { value = await call(method, params) } catch (error) {
+      if (error.code === 'LATTICE_INVALID') throw error
+      // Every other passed code is a request refusal; of the unavailable ones only those never sent or never accepted are certain.
+      const notDone = error.code !== 'LATTICE_UNAVAILABLE' || error.outcome === 'not_accepted' || ['QUEUE_WAIT_EXPIRED', 'FACADE_CLOSING'].includes(error.cause)
+      return notDone ? { refused: error.code } : { unknown: true }
+    }
+    if (value[done]) pushChart(params.taskKey.split('/')[0])
+    return value
+  }
   // README L31, port `lattice-retention`: straight to the child, outside the project write lanes (a removal holds its chart for seconds; an export runs for minutes).
   const retention = async (method, params) => {
     if (sealed && method === 'retention.remove') throw refuse('FACADE_CLOSING', method)
@@ -248,6 +262,9 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
       return value
     },
     // One page of the closed trees' finished cards (README L24, a457); before = a previous page's `next` or null, limit 1-100.
+    // Seat clones: the task is started under the clone's session before the clone exists, and taken back when its launch certainly failed.
+    tasksStart: ({ botId, sessionName, taskKey }) => cloneWrite('tasks.start', { botId, sessionName, taskKey }, 'started'),
+    tasksRelease: ({ botId, sessionName, taskKey, reason }) => cloneWrite('tasks.release', { botId, sessionName, taskKey, reason }, 'released'),
     history: ({ projectId, before = null, limit = 50 }) => call('history', { projectId, before, limit }),
     async run({ from, projectId, args, input = null, name, session }, { waitForCompletion = false, signal } = {}) {
       const value = await call('run', { from, projectId, args, input, ...(name !== undefined && { name }), ...(session !== undefined && { session }) }, waitForCompletion, signal)
