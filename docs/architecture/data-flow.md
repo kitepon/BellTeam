@@ -250,33 +250,7 @@ Since a102 (Owner 2026-11-14): LT7 is the Lattice product's contracted CLI only 
 
 ## Update jobs, inspection and scoped update events
 
-```mermaid
-flowchart LR
-  E1[Owner update UI / authenticated public request]
-  P1[P1 authorized update API / projection]
-  P7a[P7a common plan and operation executor]
-  D7b[(D7b parent plan / step / inspection ledger)]
-  P7b[P7b runtime companion public client]
-  D7c[(D7c runtime jobs / install receipts / fences)]
-  Controller[Owning module controller / real candidate probe]
-  P8[P8 diagnostic problem projection]
-  E1 -->|U01 plan / start / explicit inspect or close| P1
-  P1 -->|U02 bound action / UUID / idempotency key| P7a
-  P7a -->|U03 parent bindings / receipts / terminal report intents| D7b
-  D7b -->|U04 saved operation and inspection| P7a
-  P7a -->|U05 admit each step / install / job read / bound reconciliation| P7b
-  P7b -->|U06 atomic runtime records| D7c
-  D7c -->|U07 stored job / receipt / fence or read error| P7b
-  P7b -->|U08 same-ID runtime result| P7a
-  P7a -->|U09 prepared target / activate| Controller
-  Controller -->|U10 actual public-interface readiness or failure| P7a
-  P7a -->|U11 swapping / ready / failed report| P7b
-  P7a -->|U12 saved operation / jobs or explicit read error| P1
-  P8 -->|U13 closed open/resolved restart problems| P1
-  P1 -->|U14 GET inventory / operation / saved reconciliation| E1
-  P7a -->|U15 saved change or operation completion| P1
-  P1 -->|U16 changed jobs/error or settled operation, topics updates, all false| E1
-```
+Flows: dynamic views `integration_update_read`, `integration_update_apply`, `integration_update_inspect_close` and `integration_update_notify` (`diagrams show <id>`).
 
 | Connection | Public boundary, persistence and failure |
 | --- | --- |
