@@ -181,6 +181,18 @@ flowchart LR
 
 #### 一回の送信の状態
 
+```mermaid
+stateDiagram-v2
+  [*] --> none
+  none --> noteOnly: refused row
+  none --> shown: first member row
+  noteOnly --> noteOnly: refused row (replace)
+  noteOnly --> shown: first member row
+  shown --> shown: member row / status / refused row
+  shown --> none: log replaced or process restart
+  noteOnly --> none: log replaced or process restart
+```
+
 状態×事象（部屋の索引の、一つの`send`）:
 
 | 状態 \ 事象 | メンバーの行 | 同じ行IDの後の行（状態） | 記録行 | 控えから復元 / 全読み | 壊れた行・書込み失敗 |
