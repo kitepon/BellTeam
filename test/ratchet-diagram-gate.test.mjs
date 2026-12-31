@@ -6,7 +6,7 @@ import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { MAX_BODY, evaluateRemote, remoteHookCommand } from '../integrations/ratchet/bin/bellteam-ratchet-remote.mjs'
+import { MAX_BODY, RESTRICTION_RULE, evaluateRemote, remoteHookCommand } from '../integrations/ratchet/bin/bellteam-ratchet-remote.mjs'
 
 const work = mkdtempSync(join(tmpdir(), 'bt-diagram-gate-'))
 test.after(() => rmSync(work, { recursive: true, force: true }))
@@ -100,7 +100,7 @@ test('remote route: the terminal hook sends what it sees and the server judges i
     request.on('data', c => chunks.push(c))
     request.on('end', async () => {
       seen.push(request.headers['x-bellteam-ratchet-git'])
-      const { status, output } = await evaluateRemote({ harness: 'claude', body: Buffer.concat(chunks), botId: 'bot-x', sessionName: 'bot-x', git: request.headers['x-bellteam-ratchet-git'], gateDir: state, rules: join(work, 'none') })
+      const { status, output } = await evaluateRemote({ harness: 'claude', body: Buffer.concat(chunks), botId: 'bot-x', sessionName: 'bot-x', git: request.headers['x-bellteam-ratchet-git'], gateDir: state, rules: join(work, 'none'), remind: false })
       response.writeHead(status).end(output)
     })
   })
@@ -126,4 +126,28 @@ test('remote route: the terminal hook sends what it sees and the server judges i
   assert.equal(await run('Bash', { command: 'ls' }), '')
   const big = Buffer.alloc(MAX_BODY + 1, 'x')
   assert.deepEqual(await evaluateRemote({ harness: 'claude', body: big, botId: 'bot-x', sessionName: 'bot-x', gateDir: state, rules: join(work, 'none') }), { status: 200, output: '' })
+})
+
+test('the restriction rule: once per session, in the refusal or as a notice, never a refusal of its own', async () => {
+  const tmp = join(work, 'tmp-rule'); mkdirSync(tmp)
+  const run = (session_id, path, { harness = 'claude', profile = '', url, tool = 'Edit' } = {}) => spawnSync(process.execPath, [wrapper, 'hook', harness], { cwd: bot, encoding: 'utf8',
+    env: { ...env(), TMPDIR: tmp, BELLTEAM_RATCHET_PROFILE: profile, BELLTEAM_RATCHET_URL: url ?? '' }, input: JSON.stringify({ session_id, cwd: bot, tool_name: tool, tool_input: { file_path: path } }) }).stdout
+  const free = join(work, 'free.mjs'), has = out => out.includes('[restriction-rule]')
+  config(); session([])
+  assert.equal(run('a', join(work, 'n.md')), ''); assert.equal(run('a', free, { tool: 'Read' }), '')
+  const first = run('a', code) // refused by the diagram gate: the text travels in that refusal
+  assert.ok(denied(first)); assert.ok(reason(first).endsWith(RESTRICTION_RULE)); assert.match(reason(first), /\[diagram-gate\]/)
+  assert.ok(!has(run('a', code))); assert.equal(run('a', free), '')
+  const notice = JSON.parse(run('b', free))
+  assert.equal(notice.hookSpecificOutput.additionalContext, RESTRICTION_RULE); assert.equal(notice.hookSpecificOutput.permissionDecision, undefined)
+  assert.equal(run('b', free), '')
+  assert.equal(JSON.parse(run('c', free, { harness: 'cursor' })).agent_message, RESTRICTION_RULE)
+  assert.equal(JSON.parse(run('d', free, { harness: 'antigravity' })).decision, 'allow')
+  assert.equal(run('e', free, { profile: 'public' }), ''); assert.equal(run('f', free, { url: 'http://127.0.0.1:1/r' }), '')
+
+  const remote = async (session_id, remind = true) => (await evaluateRemote({ harness: 'claude', body: Buffer.from(JSON.stringify({ session_id, cwd: bot, tool_name: 'Write', tool_input: { file_path: free } })), botId: 'bot-x', sessionName: 'bot-x', gateDir: state, rules: join(work, 'none'), ledger: join(tmp, 'body'), remind })).output
+  assert.equal(await remote('r', false), '')
+  assert.ok(has(await remote('r'))); assert.equal(await remote('r'), '')
+  writeFileSync(join(tmp, 'blocked'), '')
+  assert.deepEqual(await evaluateRemote({ harness: 'claude', body: Buffer.from(JSON.stringify({ session_id: 'z', tool_name: 'Write', tool_input: { file_path: free } })), rules: join(work, 'none'), gateDir: join(work, 'no-gate'), ledger: join(tmp, 'blocked', 'x'), remind: true }), { status: 200, output: '' }) // cannot remember it: silent
 })

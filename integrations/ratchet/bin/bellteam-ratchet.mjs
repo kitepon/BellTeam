@@ -9,11 +9,10 @@
 // oversized-call deny and the unreadable/failed-rules warning still apply to upstream's evaluation of the listed rules.
 // Exit 0 always; the only thing stored is the tiny per-session read ledger above. See docs/architecture/modules/ratchet/README.md.
 import { spawnSync } from 'node:child_process'
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { dirname, join, posix, resolve, win32 } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { MAX_BODY, TOO_LARGE, addWarning, denyJson, diagramGate, editTargets, hasRules, isDeny, shellTooLarge, unavailableText } from './bellteam-ratchet-remote.mjs'
+import { CODE, MAX_BODY, TOO_LARGE, addWarning, denyJson, diagramGate, editTargets, hasRules, ledgerAdd, ledgerHas, isDeny, shellTooLarge, unavailableText, withRestrictionRule } from './bellteam-ratchet-remote.mjs'
 export { editTargets }
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -89,15 +88,11 @@ export function shellSyntaxIssue(command, toolName = '') {
 // Diagram first: an edit of a code file needs its owner module's README read (or edited) in this session, and an owner at all.
 // "Read" is a tiny per-session ledger in the OS temp dir (any hook call that names a module README adds it), so it works the same for every harness and OS.
 const MODS = 'docs/architecture/modules'
-const CODE = /\.(mjs|cjs|js|jsx|ts|tsx|py|go|rs|java|kt|swift|sh|cs|c|h|cpp|rb|php|dart|sql)$/
 const EDIT = /^(Edit|Write|MultiEdit|NotebookEdit|StrReplace|Delete|write|search_replace|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|sed_file|apply_patch)$/
 const README = /docs\/architecture\/modules\/([^\/\s"']+)\/README\.md/gi
-const LEDGER = join(tmpdir(), 'bellteam-ratchet-reads')
-const ledgerFile = (sid) => join(LEDGER, String(sid).replace(/[^\w.-]/g, '_').slice(0, 100))
 const readmeIds = (text) => [...String(text).replace(/\\+/g, '/').matchAll(README)].map((m) => m[1].toLowerCase())
-const ledgerAdd = (sid, ids) => { if (sid && ids.length) { try { mkdirSync(LEDGER, { recursive: true }); appendFileSync(ledgerFile(sid), ids.join('\n') + '\n') } catch {} } }
 export function noteReads(sid, text) { ledgerAdd(sid, readmeIds(text)) }
-export const readNoted = (sid, id) => { try { return readFileSync(ledgerFile(sid), 'utf8').split('\n').includes(id.toLowerCase()) } catch { return false } }
+export const readNoted = (sid, id) => ledgerHas(sid, id.toLowerCase())
 // readCheck(id, readmePath) says whether that module's README was read in this session
 export function diagramIssue(file, readCheck, io = { existsSync, readdirSync, readFileSync }) { // io: injectable so tests can fake a Windows tree on Linux
   const { existsSync, readdirSync, readFileSync } = io
@@ -364,6 +359,8 @@ function main() {
   // Grok runs ~/.claude/settings.json hooks but names its shell tool run_terminal_command, which upstream's claude adapter ignores: say Bash.
   try { const i = JSON.parse(raw.toString()); if (i.tool_name === 'run_terminal_command') raw = Buffer.from(JSON.stringify({ ...i, tool_name: 'Bash' })) } catch {}
   const publicProfile = process.env.BELLTEAM_RATCHET_PROFILE === 'public' // end users' own repos: in-house conventions must not apply
+  // A remote seat that also posts to the Body (BELLTEAM_RATCHET_URL) gets the restriction rule from there, so this copy stays silent.
+  const remind = (out) => { if (publicProfile || process.env.BELLTEAM_RATCHET_URL) return out; try { return withRestrictionRule(harness, out, JSON.parse(raw.toString())) } catch { return out } }
   let diagram = null // both profiles; silent until the host lists a repository
   try {
     const i = JSON.parse(raw.toString()), project = process.env.BELLTEAM_PROJECT?.replace(/[\\/]+$/, '')
@@ -382,8 +379,8 @@ function main() {
       let readable = false; try { readable = !!transcript && readFileSync(transcript, 'utf8') !== null } catch {}
       const readCheck = (id, readme) => (!sid && !readable) || readNoted(sid, id) || (!!transcript && transcriptHas(transcript, readme)) // nothing to judge by: let it through
       const why = denyAll([diagram?.deny, ...files.map((f) => bugLockIssue(f)), ...files.map((f) => { const w = diagramIssue(f, readCheck); return w && `bellteam: [diagram-first] ${w}. Read the owner module's docs/architecture/modules/<id>/README.md (or list the file in a module.json source) before editing code.` })])
-      if (why) process.stdout.write(denyJson(harness, why))
-      else if (diagram?.warn) process.stdout.write(addWarning(harness, '', diagram.warn))
+      const answer = remind(why ? denyJson(harness, why) : diagram?.warn ? addWarning(harness, '', diagram.warn) : '')
+      if (answer) process.stdout.write(answer)
       return
     }
     noteReads(sid, JSON.stringify(args)) // a read tool or a shell command that names a module README
@@ -416,6 +413,7 @@ function main() {
   }
   if (failed && (!out || bareAllow(out))) out = warnJson(harness, unavailableText(failed))
   if (diagram?.warn && !isDeny(out)) out = addWarning(harness, out, diagram.warn)
+  out = remind(out)
   if (out) process.stdout.write(out)
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) try { main() } catch {} // realpath: the registered path goes through the current symlink

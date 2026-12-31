@@ -265,6 +265,23 @@ Protects: the Owner's order (no code without the diagrams of its goal). Self-exi
 
 Known limits: a commit made inside a script the hook cannot see; a remote body over 4 MiB with no custom rules is not judged by the gate and gets no answer from it (the commit still is judged); a remote call is judged against the one repository in the header; a remote refusal cannot name the module.
 
+## Restriction rule reminder (`[restriction-rule]`)
+
+In-house only. The rule on restrictions (`RESTRICTION_RULE` in `bin/bellteam-ratchet-remote.mjs`) is shown to the model once per session, the first time code is written (edit tools, `apply_patch`, shell write to a code file, file-writing MCP tools) or `diagram-first` / the diagram gate answers. It never refuses: a refused call carries the text inside its refusal reason, a passing call gets the warning form of the diagram gate. "Shown" is one line in the read ledger; without a session id, or when the ledger cannot be written, nothing is shown.
+
+| Event | Result -> next |
+| --- | --- |
+| not shown, first code write or diagram answer | text added to the answer -> shown |
+| shown, anything | answer unchanged |
+| not shown, other call / ledger not writable / no session id | answer unchanged -> not shown |
+
+| Seat | Who shows it | Ledger |
+| --- | --- | --- |
+| container, or a terminal without `BELLTEAM_RATCHET_URL` | the wrapper (not with `BELLTEAM_RATCHET_PROFILE=public`) | `<tmp>/bellteam-ratchet-reads` |
+| terminal with `BELLTEAM_RATCHET_URL` | `evaluateRemote` on the Body; the mirrored wrapper stays silent | `<tmp>/bellteam-ratchet-reads-body` (the server is another user) |
+
+`evaluateRemote` shows it only where `shared/tools/ratchet/current/harness-entries.json` exists (in-house install).
+
 ## ルール（助言は警告、`ci-wait-in-seat`・`pr-create-test-evidence`・`pr-merge-green-ci` は拒否、`no-abx-receive-in-seat`・`no-ci-watch-in-seat` とラッパーの `shell-syntax-or-backtick`・`diagram-first` だけ拒否）
 
 no-direct-push-main（ラッパーの止める判定。守る対象: 共有ブランチ `main`/`master` の履歴と、ブランチ保護が使えない Private リポでの直 push。手順8(a)。回復: 作業ブランチ → `gh pr create`）、release-pr-sweep（ラッパーの止める判定。守る対象: 出荷時に緑の PR を置き去りにすること。手順8(b)。回復: `gh pr list --state open` を実行して再試行）。
