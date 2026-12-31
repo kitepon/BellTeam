@@ -1,20 +1,21 @@
 # Diagram management system (diagrams)
 
-Status: **design, not built** (chart `bellteam/diagram-system-20270101`, d1). Owner: Arkranger Red (bot-3109fb01). Owner decision 2027-01-01: LikeC4 for function and data-flow diagrams, the XState family for state diagrams on the server and in all apps, Lattice for comparing diagram and code; "a mechanism, not effort".
+Status: **design, not built** (chart `bellteam/diagram-system-20270101`, d1 and d1b). Owner: Arkranger Red (bot-3109fb01). Owner decision 2027-01-01: LikeC4 for function and data-flow diagrams, the XState family for state diagrams on the server and in all apps, Lattice for comparing diagram and code; "a mechanism, not effort".
 
 One rule carries the design: **every fact is written once, in the file that is used**. A connection is written in the module's `module.c4`, and the comparison reads that file. A state machine is written in a JSON file, and the running code loads that file. Nothing is drawn a second time.
 
-## Decisions on the seven points
+## Decisions on the points of the brief
 
 | # | Point | Decision |
 |---|---|---|
 | 1 | Where it lives | In the BellTeam repository, as module `diagrams`: one self-contained directory `diagrams/` with its own `package.json` and lock. No new repository, no publishing. It imports nothing from outside its directory, so it can be split out unchanged when a second product adopts it |
 | 2 | How a part is written, how the whole is composed | One `module.c4` beside each module's README. LikeC4 merges all `.c4` files under `docs/architecture` into one model; the whole view is a predicate (`include *`), so there is no list to maintain. `module.json` keeps only file ownership; `feature-map.md` and its generator are deleted |
 | 3 | What is compared and where it stops | Lattice compares the exported model with its index ([contract](#what-the-comparison-needs-from-lattice)). A pull request is refused for a mismatch it **adds**, in the required check `Feature map and ownership`. Connections the call graph cannot see are anchored to a function at each end |
-| 4 | XState version, C#, Swift, sharing | XState **v6**, pinned exactly (`6.0.0-beta.16` today). One JSON definition is shared by server and apps, in a small portable subset, run by one thin runner per language. Order: JavaScript, C#, Swift |
-| 5 | `todo diagrams set` | `<path>.c4#<view id>` and `<path>.machine.json#<machine id>`. `file#heading` stays valid until the last module has moved |
+| 4 | XState version, C#, Swift, sharing | XState **v5** (stable, 5.33.5) on the server. The runner owns the timers, so v5's lost timer does not matter ([tried](#what-was-tried-2027-01-01-main-da9d2b6d)). One JSON definition is shared by server and apps, in a small portable subset, run by one thin runner per language. Order: JavaScript, C#, Swift |
+| 5 | `todo diagrams set` | `<path>.c4#<view id>` and `<path>.machine.json#<machine id>`, or `<path>/module.c4#module` for all three kinds of a moved module, which `todo start` records by itself. `file#heading` stays valid until the last module has moved |
 | 6 | Data flow | Guaranteed: every hop uses a drawn connection, every store has one writing module, and every anchored function exists. Not guaranteed: order, contents, completeness, failure handling. Those need a reader ([limits](#what-is-guaranteed-and-what-needs-a-reader)) |
-| 7 | Order | Convert the existing connection lists by script once, then move modules smallest first, one state machine per pull request. Old diagrams are deleted in the pull request that replaces them ([order](#moving-the-modules)) |
+| 7 | Daily flow | It hangs on `todo start` and the existing pull-request check. No new step to remember; a change that alters no connection, flow or state asks nothing ([daily work](#daily-work)) |
+| 8 | Order | Convert the existing connection lists by script once, then move modules smallest first, one state machine per pull request. Old diagrams are deleted in the pull request that replaces them ([order](#moving-the-modules)) |
 
 ## What was tried (2027-01-01, main da9d2b6d)
 
@@ -26,19 +27,20 @@ Every row was run on the seat, not read from a project page, unless it says "rea
 | Does it refuse a wrong model? | Yes: an unknown target and an element defined twice in two files both exit 1. **But** `export json` on an invalid model still exits 0 and writes a file, so validate always runs first |
 | Does a flow step need a drawn connection? | No. LikeC4 accepts it, but the export shows an empty `relations` list for that step, so our check can refuse it. A reply step (`<-`) is also empty and carries `dir: back`; it is matched against the forward connection |
 | LikeC4 traps | `from` is a reserved word in metadata. A port named like a module hides that module inside its parent. A module cannot be connected to its own store, so the connection starts at a part. With no Graphviz binary, layout fails while validate still says valid; `--no-use-dot` works |
-| XState 5.33.5: does a delayed transition fire after a restore? | **No.** Persist in a state with `after: 300`, restore, wait 800 ms: still in the old state. The saved snapshot holds no timer |
-| XState 6.0.0-beta.16, same test | Yes: restored at once it fired after the remaining 247 ms; restored after it was due it fired in 1 ms. The functions used here (`machineFromJSON`, `transition`, `initialTransition`) are marked public in its `api-stability.json` |
-| Does v6 check a JSON definition? | Unknown target, unknown key and missing guard are refused. An unreachable state is accepted, so our check adds that rule |
-| v6 JSON trap | A named action receives only its `params`, never the event |
-| XState for .NET 0.1.0-beta.1 (the newest on NuGet; beta.2 is tagged but not there) | Loads the same JSON, same state and effects as JavaScript. It ships no runtime: the caller runs effects and timers |
-| SwiftXState 1.1.0 | Its JSON import serves the inspector only (read: README "Partial", guards and actions do not run), so the brief's "loads statecharts from JSON" does not hold for running code. A 35-line loader written for the test ran the same JSON file on Swift 6.4.4 for Linux, and the timer fired after a restore. Not run on an Apple device |
+| XState 5.33.5, restored **actor**: does a delayed transition fire? | No. Persist in a state with `after: 300`, restore, wait 800 ms: still in the old state. The saved snapshot holds no timer |
+| XState 5.33.5, **our runner** (no actor: `transition()` returns the timer to start or cancel, the runner keeps `dueAt`) | **All 7 trace runs pass**: guards, params and event payload; timer, cancel, restart by re-entry; restart with the remaining time; two timers that fell due during downtime, in order; nested, parallel, `always`, `onDone`; order of exit, transition and entry actions |
+| Does v5 check a definition? | Unknown target, missing initial state and, on restore, a deleted state are refused. An unknown key is accepted, and a missing guard fails only when its event arrives. So the runner checks keys and names at start, and `diagrams check` before main |
+| XState 6.0.0-beta.16 | Not used. A restored actor keeps its timer, but it is a beta, and its JSON loader refused `onDone` on a parallel state ("Unknown key"), which v5 and the .NET version accept |
+| XState for .NET 0.1.0-beta.1 (the newest on NuGet; beta.2 is tagged but not there) | **The same 7 trace runs pass** with a runner written for the test. It ships no runtime, so a runner is needed in any case. Restoring needed the package's own form for a timer event (`@event`), so its snapshot format stays inside the runner |
+| SwiftXState 1.1.0 | Its JSON import serves the inspector only (read: README "Partial", guards and actions do not run), so the brief's "loads statecharts from JSON" does not hold for running code. A 35-line loader written for the test ran the same JSON file on Swift 6.4.4 for Linux, and the timer fired after a restore. The 7 trace runs were not run in Swift, and nothing ran on an Apple device |
 | Mermaid from a definition | `@statelyai/graph` 2.8.0 draws the plain JSON, without implementations: guards, actions, delays, nested and parallel states all appeared |
-| One runner contract | A 27-line JavaScript runner over `transition()` passed: guard sees the event, action sees the event, timer keeps its remaining time across save and restore, leaving a state cancels its timer |
 | Lattice index quality (JavaScript) | Edges with `resolved_by = 'import'` give 83 module pairs; reading the import statements directly gives 84. Edges guessed from a name (`exact-match`, `fuzzy`, `instance-method`) are guesses and stay out of the check. 37 of the import pairs are not drawn today |
 | Connections outside the call graph | 112 of 640 server files import a process, network, worker or MCP library or call `fetch`/`WebSocket` |
-| Index time | 15 s for the whole repository, 226 MB |
+| Time of one check, on the seat (32 cores) | about 25 s: LikeC4 and Lattice installed from an empty cache 4 s, first index 16 s (226 MB), second index brought forward 5 s (27 changed files), LikeC4 under 1 s per commit |
+| Today's checks | `Feature map and ownership` takes 18-23 s. `Unit tests and resx parity` takes 150-220 s when code changed and about 20 s when not (8 recent pull requests). GitHub's runner is slower than the seat; b1 measures there |
+| Changes on main | 385 in the last 7 days, about 55 a day |
 
-**Do the chosen tools fit?** Yes, with three limits the design absorbs: XState v5 is ruled out by the lost timer; v6 is a beta; SwiftXState has one author and cannot load a definition by itself. The definitions and the test traces belong to us and use a small subset, so replacing any one library changes one runner and no diagram.
+**Do the chosen tools fit?** Yes. The server uses a stable version. Two limits remain, both in the apps: XState for .NET is a beta, and SwiftXState has one author and cannot load a definition by itself. The definitions and the test traces belong to us and use a small subset, so replacing any one library changes one runner and no diagram.
 
 ## Function diagram
 
@@ -51,7 +53,7 @@ flowchart LR
   end
   subgraph dia["diagrams (Red)"]
     HOUSE["house.c4: allowed kinds"]
-    CLI["diagrams check / show / model"]
+    CLI["diagrams check / show / model / snapshot"]
     RUN["runners: JavaScript, C#, Swift"]
   end
   LK["LikeC4 (external)"]
@@ -67,6 +69,8 @@ flowchart LR
   CLI -->|"diagrams.model.v1"| LAT
   LAT -->|"findings"| CLI
   CLI -->|"exit code and findings"| CI
+  CLI -->|"diagrams.snapshot.v1, one per main commit"| START["Lattice: todo start, message to the owner"]
+  START -->|"views, neighbours, open findings"| MEM["Member taking a task"]
   SM -->|"loaded at start"| RUN
   XS -->|"transition()"| RUN
   RUN -->|"state, named actions"| CODE
@@ -83,8 +87,9 @@ Members call one command. Seats get it from `shared/tools/diagrams/` (installed 
 | `diagrams check --all [--module <id>]` | the working tree | every finding, grouped by module. This is the progress list of the move | always 0 or 2 |
 | `diagrams show <view id or machine id>` | the working tree | Mermaid text on stdout, made at that moment and never committed. Without an id: the list of views and machines | 1: no such id |
 | `diagrams model [--ref <ref>]` | a commit or the working tree | `diagrams.model.v1` JSON, for Lattice and `who-owns` | 1: the model is invalid |
+| `diagrams snapshot --out <file>` | a clean checkout | `diagrams.snapshot.v1`: commit, model, Mermaid of every view and machine, every finding. Written whole, then renamed into place | 1 or 2: the previous file stays |
 
-State owner: none. The commands store nothing; a result depends only on the two commits.
+State owner: none. The commands remember nothing (a snapshot is an output, owned by the caller); a result depends only on the two commits.
 
 | Runner port | Input | Returns | Fails |
 |---|---|---|---|
@@ -109,9 +114,30 @@ flowchart TD
   M -->|"findings"| D
   D -->|"none: exit 0"| OK["Mergeable"]
   D -->|"some: exit 1, each with file, line and what to write"| A
+  OK -->|"merged"| MAIN["New main commit"]
+  MAIN --> S["6 Snapshot: views and all findings"]
+  S -->|"views, neighbours, open findings"| ST["todo start of any task on the module"]
+  S -->|"finding that is new on main, moved modules"| MSG["One message to the owners at both ends"]
 ```
 
-Two findings are the same when code, module, connection and `path#symbol` are equal; line numbers are not compared. A mismatch already on main therefore never stops somebody else's change, and nobody keeps an exception list.
+A mismatch already on main never stops somebody else's change, and nobody keeps an exception list. For that, a finding is identified by **the line that is missing or wrong in the diagram**, not by where the code stands:
+
+| Finding | Same finding when these are equal |
+|---|---|
+| `connection_not_drawn` | the using module or part, the used module, the used file |
+| `connection_not_in_code`, `unclassified` | the connection |
+| `anchor_not_found`, `anchor_wrong_owner` | the port or connection, and the anchor text |
+| `boundary_not_drawn` | the file |
+| model and machine rules | the rule and the element, view or machine |
+
+**Moved and renamed files.** Before the subtraction, file names of the base are translated with git's own rename detection (`git diff -M` between the two commits). So:
+
+| Change | Result | Intended |
+|---|---|---|
+| a file with an old finding moves inside its module (and part) | nothing is added | yes |
+| a file moves to another module | its connections are now that module's: undrawn ones are reported as added | yes, the new owner draws them |
+| a file moves that a diagram line names as anchor or entry | `anchor_not_found` is added, and the message gives the line with the new path | yes, the diagram must follow |
+| a file is moved and mostly rewritten in one change, so git sees a new file | its old findings are reported as added | accepted; moving and rewriting in two changes avoids it |
 
 The refusal exists because the Owner asked for it (a diagram that differs from the code cannot reach main). It acts on merges only; nothing here can stop a running server, seat or app. Exit 2 is also red in CI, since a crashed tool would otherwise pass silently; running the job again is the exit. Doubtful edges are printed as "not judged" and never refuse.
 
@@ -125,7 +151,7 @@ The commands keep no state. Two things have states: a module's move, which is de
 | Converted | owner's change removes some of the module's findings | Converted | fewer findings in `check --all` |
 | Converted | the module has no finding, a function view, a data-flow view, and a machine or a `stateless` reason; its old diagrams are gone | Moved | - |
 | Moved | a change adds a finding | Moved | refused before main; the author corrects code or diagram |
-| Moved | a rule or index improvement finds an old mismatch | Converted | the owner corrects it; other changes are not stopped |
+| Moved | main gets a mismatch anyway (two merges that disagree, or a better rule or index) | Converted | the owners at both ends are told once, and every `todo start` on the module shows it until it is gone; other changes are not stopped |
 
 ```mermaid
 stateDiagram-v2
@@ -141,6 +167,49 @@ stateDiagram-v2
 ```
 
 A saved state is rejected when its id differs, its version differs and the module gives no `migrate(saved)`, or its value names a state that no longer exists. The runner then starts at the initial state and hands the rejected save to the module, which looks at what is really running and sends the matching event. It never refuses to start.
+
+## Daily work
+
+| Step members already take | What happens there | Command or hook | Who builds it | On refusal |
+|---|---|---|---|---|
+| `todo start` | The answer shows, for each module the task touches: its function view, the flows that pass through the functions the task declared, its machines by name, one line per neighbour (direction, port, owner), and the open findings of the module and its connections. For a moved module it also records `module.c4#module` as the task's diagrams | Lattice reads the latest snapshot and adds the text to the start answer | Snow White (Lattice); Flora (runs `diagrams snapshot` after the chart's code checkout moves to a new main commit); Red (the snapshot) | Never refuses for diagrams. An older snapshot is shown with its commit; without one, the line says so and names `diagrams show` |
+| Design | The change is written first in `module.c4` or the machine file. `diagrams check` then lists what is drawn and not yet coded, which is the work list. The audit reads `git diff` of the `.c4` and `.machine.json` files and can print any view with `diagrams show` | `diagrams check`, `diagrams show` | Red | nothing is refused |
+| First code write | The existing gate asks for the task's diagrams. A moved module has them already from `todo start`, so it stays silent. A module that has not moved works as today | existing Ratchet hook; it must accept `module.c4` as the diagram that was read | Guilty (Ratchet) | as today |
+| Coding | A member may compare at any time. Changing a state means editing the machine file, and that file is the diagram | `diagrams check` (seconds after the first index) | Red, Snow White | lists findings; stops nothing |
+| Before main | The comparison runs on the pull request merged with main as it is at that moment. It is skipped when no code, `.c4`, `.machine.json` or `module.json` file changed | required check `Feature map and ownership` | Red (command), Molly (workflow) | the text below; the author corrects code or diagram and pushes |
+| `todo done` | Nothing extra. The pull request and its merge commit are the evidence, because that check was required | - | - | - |
+
+**Which modules a task touches**: those owning the functions it declared (`owns`, `reads`); else those of its recorded diagrams; else the modules owned by its lane. At most three are shown in full, the rest by name.
+
+**What a refused member sees**:
+
+```
+diagrams check: 1 mismatch added by this change
+
+connection_not_drawn  seat-clones -> members
+  src/seat-clones/manager.mjs:41 imports src/members/registry.mjs
+  Either add this line to docs/architecture/modules/seat-clones/module.c4, inside model { }:
+    seat-clones.manager -[calls]-> members.p_registry
+  or stop using that file.
+
+Also, not refused:
+  read again: seat_clones_dispatch (this change edits seat-clones manager.mjs#launch)
+  2 edges not judged
+```
+
+When no port of the other module has its entry in that file, the text says so, lists the ports that exist and names that module's owner.
+
+### Mismatches that reach main anyway
+
+The check sees main as it was when it ran. Two changes that are each clean can disagree if both merge after their checks; about 55 changes reach main a day, so it has to be expected.
+
+| Who | When | What |
+|---|---|---|
+| the owners of the modules at both ends | once, when the snapshot of a main commit has a finding on a moved module that the previous snapshot had not | the finding, with the line to write, through Lattice's existing notices |
+| any member who starts a task on either module | every `todo start`, until it is gone | the open finding |
+| anyone | any time | `diagrams check --all` |
+
+The module's owner corrects it as a bug. Modules that have not moved send no message, since they have many known findings; `todo start` and `--all` show those. A merge queue in GitHub would close the gap completely, but every merge would wait for its own check, so it is not part of this design.
 
 ## How an owner writes a module
 
@@ -192,16 +261,16 @@ A port id starts with `p_`, because of the name trap above.
 The file sits beside the code of the module that owns the behaviour. An app that shares it links the same file into its build; it is never copied.
 
 - **Allowed keys**: `id`, `version`, `initial`, `states`, `type` (`parallel`, `final`), `on`, `always`, `after` (milliseconds), `onDone` of a nested state, `entry`, `exit`, `reenter`, `tags`, `description`, guards and actions as `{type, params}`.
-- **Not allowed**: `invoke`, `context`, assignments, history, built-in `@xstate.*` actions, code in text. An action starts the work and the result comes back as an event; data stays in the module's store. These are the areas where the three libraries differ or lose something, and leaving them out also keeps the diagram readable.
+- **Not allowed**: `invoke`, `context`, assignments, history, built-in `@xstate.*` actions, code in text. An action starts the work and the result comes back as an event; data stays in the module's store. These are the areas where the libraries differ or lose something (v5 loses the timers and depends on the actor, .NET leaves both to the caller), and leaving them out also keeps the diagram readable.
 - **Exits**: a state that is not final has `after` on itself or a parent, or the tag `open-ended` with a `description` saying what ends it. A state nobody can reach, or with no way out, is a finding.
 
-The three runners must give the same result for the same trace files (events and clock in; states, actions and timers out), kept in `diagrams/traces/`. That file set is the contract between languages, and the test when a library version changes.
+The three runners must give the same result for the same trace files (events and clock in; states, actions and timers out), kept in `diagrams/traces/`. That file set is the contract between languages, and the test when a library version changes. The seven runs in [What was tried](#what-was-tried-2027-01-01-main-da9d2b6d) are its first content.
 
 ## What the comparison needs from Lattice
 
 Input for d2; Snow White owns the solution. Lattice never parses LikeC4 and never needs it installed.
 
-**Call**: `lattice diagrams compare --model <file> --path <checkout> --json`, usable without a chart, a server or a seat, so every product can run it alone. `diagrams check` calls it once for the head and once for the merge base and does the subtraction. If one call for both is cheaper (one index brought forward), that is Snow White's choice.
+**Call**: `lattice diagrams compare --model <file> --path <checkout> --json`, usable without a chart, a server or a seat, so every product can run it alone. `diagrams check` calls it for the merge base and for the head, translates renamed files and does the subtraction, so Lattice needs no notion of "added". Bringing one index forward from base to head took 5 s instead of 16 s, so the second call should be able to reuse the first index.
 
 **Input `diagrams.model.v1`**:
 
@@ -240,6 +309,21 @@ Also needed:
 | data_flow | `<path>.c4#<view id>` | the file has `dynamic view <id>` and its block is not empty |
 | state | `<path>.machine.json#<machine id>` | the file parses and its `id` is that id |
 | state, none exists | `<path>.c4#stateless` | the module element has `stateless '<reason>'` in its metadata |
+| all three at once | `<path>/module.c4#module` | the snapshot says the module has moved |
+
+4. **`todo start`**: read `diagrams.snapshot.v1` from a path the host gives and add the text of [Daily work](#daily-work). It never waits for a snapshot and never fails because of one. Lattice without that path works as today, so other products and a lone Lattice are unaffected.
+5. **New on main**: when a new snapshot arrives, send the notice described in [Mismatches that reach main anyway](#mismatches-that-reach-main-anyway).
+
+```json
+{
+  "schema": "diagrams.snapshot.v1",
+  "commit": "40 hex",
+  "model": { "schema": "diagrams.model.v1" },
+  "modules": [{ "id": "", "botId": "", "moved": false, "functionView": "", "flows": [{ "view": "", "anchors": ["path#symbol"] }], "machines": [""], "neighbours": [{ "module": "", "direction": "in", "port": "", "botId": "" }] }],
+  "mermaid": { "<view or machine id>": "text" },
+  "findings": [{ "key": "identity as in the table above", "code": "", "modules": [""], "path": "", "line": 0, "fix": "text" }]
+}
+```
 
 ## What is guaranteed and what needs a reader
 
@@ -269,15 +353,15 @@ Also needed:
 - The old state-table gate (`validate-stateful-tables.mjs`) is deleted when browser and gemini-web have moved.
 - Prose, rulings and port tables in a README stay. Only drawings move.
 
-Files that must change with step 0: `test/feature-map.test.mjs`, `test/workspace-browser-feature-map.test.mjs`, `test/who-owns-local.test.mjs`, `integrations/assign-owner/who-owns.mjs` (reads connections from `diagrams model`; other products without `.c4` keep the current path), the Ratchet "read the module's diagram first" rule (accept `module.c4`), `pr-main.yml`, links in `AGENTS.md`, both READMEs, `docs/README.md` and `module-ownership.md`, and `config/common-agents.md` for how to write a diagram. XState becomes a dependency of BellTeam, and each separately packaged module that loads a runner carries it; the existing payload gate reports a missing one.
+Files that must change with step 0: `test/feature-map.test.mjs`, `test/workspace-browser-feature-map.test.mjs`, `test/who-owns-local.test.mjs`, `integrations/assign-owner/who-owns.mjs` (reads connections from `diagrams model`; other products without `.c4` keep the current path), the Ratchet "read the module's diagram first" rule (accept `module.c4`, or a `todo start` that showed the module), `pr-main.yml`, links in `AGENTS.md`, both READMEs, `docs/README.md` and `module-ownership.md`. The diagram rules in `config/common-agents.md` are task `r1-behemoth-rules`. XState becomes a dependency of BellTeam, and each separately packaged module that loads a runner carries it; the existing payload gate reports a missing one.
 
 ## Risks
 
 | Risk | What limits it |
 |---|---|
-| XState v6 is a beta and changes | exact version in the lock; three public functions used; the saved form is ours; an upgrade is one pull request that must pass the trace files |
+| A library changes (XState for .NET is a beta; the server moves to v6 one day) | exact versions in the lock; only pure transition functions are used; the saved form is ours; an upgrade is one pull request that must pass the trace files |
 | XState for .NET or SwiftXState is abandoned | the subset is small enough for an own interpreter behind the same runner contract; definitions and diagrams do not change |
-| The check costs time | about 30 s for two indexes, in a check that runs beside the longer unit tests |
+| The check costs time | about 25 s on the seat, more on GitHub's runner. The job grows from about 20 s, and stays shorter than the unit tests that run beside it whenever code changed, as long as the runner is not more than about five times slower. Skipped when nothing relevant changed |
 | Owners silence a finding with a false anchor | an anchor must exist and belong to the right module; whether it is the right function needs a reader |
 
 ## Not included
