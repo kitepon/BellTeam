@@ -425,7 +425,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     };
 
     private CancellationTokenSource? listening;
-    private void StartListening(BellApi current, CancellationToken token) { listening?.Cancel(); listening = CancellationTokenSource.CreateLinkedTokenSource(token); _ = ListenAsync(current, listening.Token); }
+    private void StartListening(BellApi current, CancellationToken token) { listening?.Cancel(); listening = CancellationTokenSource.CreateLinkedTokenSource(token); Listen(current, listening.Token); }
     // F16: a backgrounded phone drops the event stream (push covers messages); the connection, the open conversation and the list stay.
     public void PauseListening() { listening?.Cancel(); listening = null; }
     // Foreground again: read the list once (events were missed), then reopen the stream. A no-op while the stream runs or the connection is not ready.
@@ -436,12 +436,24 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         try { await RefreshAsync(current, source.Token); ServerChanged?.Invoke(); } catch (Exception) when (!source.IsCancellationRequested) { }
     }
     // One stream at a time: after it ends or fails to open, wait the backoff (0/1/2/4/8/15 s) and open the next. Only cancel, sign-out, a new connection or a non-retryable error leaves the loop.
-    private async Task ListenAsync(BellApi current, CancellationToken token)
+    // stream.machine.json, one machine per listening: a new one replaces it after a pause or a new connection.
+    private void Listen(BellApi current, CancellationToken token)
     {
-        var attempt = 0; string? reconnecting = null;
-        while (true)
+        var attempt = 0; string? reconnecting = null; long started = 0;
+        StateMachineRunner stream = null!;
+        stream = new(StateMachines.Load("stream"), new()
         {
-            var started = System.Diagnostics.Stopwatch.GetTimestamp();
+            Actions = new Dictionary<string, Action<JsonObject, JsonElement?>>
+            {
+                ["open"] = (_, _) => _ = OpenAsync(),
+                ["wait"] = (_, _) => _ = WaitAsync(),
+            },
+        });
+        stream.Send("LISTEN");
+
+        async Task OpenAsync()
+        {
+            started = System.Diagnostics.Stopwatch.GetTimestamp();
             try
             {
                 using var streamCts = CancellationTokenSource.CreateLinkedTokenSource(token); refreshFault = null;
@@ -451,6 +463,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
                     if (recovered && ConnectionError == reconnecting) ConnectionError = null;
                     reconnecting = null;
                     ConnectionStatus = CoreStrings.Workspace_ListenAsync_1;
+                    stream.Send("RECEIVED");
                     var typeName = item.TryGetProperty("type", out var type) && type.ValueKind == System.Text.Json.JsonValueKind.String ? type.GetString() : null;
                     if (JobTitles.IsNotice(item)) JobTitlesChanged?.Invoke();
                     if (typeName == "updates") UpdatesChanged?.Invoke();
@@ -459,21 +472,27 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
                     // Events may have been missed while the stream was down, so the first event after a reconnect reads everything again.
                     if (recovered || item.EnumerateObject().Any()) { if (GoalEvents.ShouldReload(item, hadError)) GoalEvent?.Invoke(); RequestRefresh(current, token, streamCts); }
                 }
+                stream.Send("ENDED");
             }
-            catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { stream.Send("CANCELLED"); }
             catch (Exception streamError)
             {
                 var error = refreshFault ?? streamError;
-                if (api != current || token.IsCancellationRequested) return;
+                if (api != current || token.IsCancellationRequested) { stream.Send("CANCELLED"); return; }
                 reconnecting = ReconnectText(error);
                 ConnectionError = reconnecting ?? error.Message;
                 ConnectionStatus = reconnecting is null ? CoreStrings.Workspace_ListenAsync_2 : CoreStrings.Workspace_ListenAsync_3;
-                if (reconnecting is null) return;
+                stream.Send(reconnecting is null ? "REFUSED" : "FAILED");
             }
+        }
+
+        async Task WaitAsync()
+        {
             // Mac: a stream that stayed up over 30 s starts the schedule again; a connection that drops at once keeps backing off.
             if (System.Diagnostics.Stopwatch.GetElapsedTime(started) > ReconnectBackoff.StableConnection) attempt = 0;
             try { await RetryDelayAsync(attempt++, token); }
-            catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { stream.Send("CANCELLED"); return; }
+            stream.Send("DUE");
         }
     }
 

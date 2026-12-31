@@ -1,0 +1,89 @@
+{
+  "id": "windows-event-stream",
+  "version": "1",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the workspace listens",
+      "on": {
+        "LISTEN": {
+          "target": "opening",
+          "actions": {
+            "type": "open"
+          }
+        }
+      }
+    },
+    "opening": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the stream sends its first event, fails, ends or is cancelled",
+      "on": {
+        "RECEIVED": {
+          "target": "live"
+        },
+        "ENDED": {
+          "target": "waiting"
+        },
+        "FAILED": {
+          "target": "waiting"
+        },
+        "REFUSED": {
+          "target": "stopped",
+          "description": "an error that retrying cannot fix"
+        },
+        "CANCELLED": {
+          "target": "stopped"
+        }
+      }
+    },
+    "live": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the stream fails, ends or is cancelled; the silence timeout of the stream makes it fail",
+      "on": {
+        "ENDED": {
+          "target": "waiting"
+        },
+        "FAILED": {
+          "target": "waiting"
+        },
+        "REFUSED": {
+          "target": "stopped",
+          "description": "an error that retrying cannot fix"
+        },
+        "CANCELLED": {
+          "target": "stopped"
+        }
+      }
+    },
+    "waiting": {
+      "entry": {
+        "type": "wait"
+      },
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the reconnect backoff has passed or is cancelled",
+      "on": {
+        "DUE": {
+          "target": "opening",
+          "actions": {
+            "type": "open"
+          }
+        },
+        "CANCELLED": {
+          "target": "stopped"
+        }
+      }
+    },
+    "stopped": {
+      "type": "final"
+    }
+  }
+}
