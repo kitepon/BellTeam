@@ -8,7 +8,7 @@ using static BellTeam.Linux.SettingsUi;
 
 namespace BellTeam.Linux;
 
-// The form building blocks the settings editors use (ported with SettingsUi); the member editors use FormUi.
+// The form building blocks the settings editors use (ported with SettingsUi); Labeled is the one labelled row, also behind FormUi and FormKit.
 public abstract partial class EditorFormView
 {
     // ---- Form building blocks shared by both editors ----

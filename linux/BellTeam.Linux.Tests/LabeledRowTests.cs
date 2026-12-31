@@ -14,15 +14,18 @@ public sealed class LabeledRowTests
     [InlineData(200, 110, true)]   // narrower than the control's own minimum
     public Task TheControlNeverCoversItsLabel(double width, double labelWidth, bool under) => Ui.Run(() =>
     {
-        var combo = EditorFormView.Popup("p", [new("a", "a choice")], "a"); combo.MinWidth = 220;
-        var row = EditorFormView.Labeled("Die Sprache, die die KI spricht", combo, labelWidth);
-        var window = new Window { Width = width, Height = 300, Content = new StackPanel { Children = { row } } }; window.Show(); window.UpdateLayout();
-        var panel = (Panel)row.Child!; var label = panel.Children[0];
-        Assert.False(label.Bounds.Intersects(combo.Bounds), $"{label.Bounds} / {combo.Bounds}");
-        Assert.Equal(under, combo.Bounds.Top >= label.Bounds.Bottom);
-        Assert.True(combo.Bounds.X >= 0 && combo.Bounds.Right <= panel.Bounds.Width, $"{combo.Bounds} in {panel.Bounds}");
-        Assert.True(label.Bounds.Width > 0 && label.Bounds.Right <= panel.Bounds.Width);
-        window.Close();
+        foreach (var labeled in new Func<string, Control, double, Border>[] { EditorFormView.Labeled, FormUi.Labeled, FormKit.Labeled })
+        {
+            var combo = EditorFormView.Popup("p", [new("a", "a choice")], "a"); combo.MinWidth = 220;
+            var row = labeled("Die Sprache, die die KI spricht", combo, labelWidth);
+            var window = new Window { Width = width, Height = 300, Content = new StackPanel { Children = { row } } }; window.Show(); window.UpdateLayout();
+            var panel = (Panel)row.Child!; var label = panel.Children[0];
+            Assert.False(label.Bounds.Intersects(combo.Bounds), $"{label.Bounds} / {combo.Bounds}");
+            Assert.Equal(under, combo.Bounds.Top >= label.Bounds.Bottom);
+            Assert.True(combo.Bounds.X >= 0 && combo.Bounds.Right <= panel.Bounds.Width, $"{combo.Bounds} in {panel.Bounds}");
+            Assert.True(label.Bounds.Width > 0 && label.Bounds.Right <= panel.Bounds.Width);
+            window.Close();
+        }
         return Task.CompletedTask;
     });
 }
