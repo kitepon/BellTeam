@@ -9,6 +9,7 @@ model {
     p_lattice_effect_schedules_read_extended_process_w = port 'lattice-effect: schedules.read (extended, process_wait entries)'
     p_lattice_effect_schedules_selfremoved = port 'lattice-effect: schedules.selfRemoved'
     p_lattice_effect_aicontrol_read = port 'lattice-effect: aiControl.read'
+    p_work_graph_facade = port 'work-graph facade: snapshot/subscribe' { metadata { entry 'src/work-graph-facade.mjs' } }
   }
 
   integration -[unclassified]-> seat-clones.p_seat_clones
