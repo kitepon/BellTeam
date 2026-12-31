@@ -64,7 +64,7 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
-    func makeUIView(context: Context) -> ConversationCollectionView {
+    func makeUIView(context: Context) -> ConversationListView {
         let layout = NewestFirstLayout()
         let view = ConversationCollectionView(frame: .zero, collectionViewLayout: layout)
         // Flipped list: each cell is flipped back by its layout attributes.
@@ -81,10 +81,13 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
         // 最初の配置が終わるまで見せない。見せる時に選んだ開き方で必ず入る。
         view.alpha = 0
         context.coordinator.attach(view, layout: layout)
-        return view
+        return ConversationListView(list: view)
     }
 
-    func updateUIView(_ view: ConversationCollectionView, context: Context) {
+    func updateUIView(_ host: ConversationListView, context: Context) {
+        // Before anything lays the list out: the host's own pass may not have run yet.
+        host.fitList()
+        let view = host.list
         let coordinator = context.coordinator
         coordinator.content = content
         coordinator.isRoom = isRoom
@@ -496,6 +499,7 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
             // 過去の方（このリストではoffsetが増える方）へ動いている時の速度だけを数える。
             scrollSpeed = delta > 0 && now - lastScrollTime < 0.5 && now > lastScrollTime ? delta / CGFloat(now - lastScrollTime) : 0
             lastScrollTime = now
+            LayoutWatch.shared?.offset(view.contentOffset.y)
             report()
             refreshIfPulled()
             guard view.isDragging || view.isDecelerating || wheelActive else { return }
@@ -681,6 +685,54 @@ final class ConversationCell: UICollectionViewCell {
     }
 }
 
+/// SwiftUI sets the frame of this untransformed view; the flipped list inside only gets bounds and center,
+/// because UIKit leaves `frame` undefined under a transform (conversation.md "List host").
+final class ConversationListView: UIView {
+    let list: ConversationCollectionView
+    private weak var viewController: UIViewController?
+
+    init(list: ConversationCollectionView) {
+        self.list = list
+        super.init(frame: .zero)
+        autoresizesSubviews = false
+        list.autoresizingMask = []
+        addSubview(list)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    func fitList() {
+        // The origin is the scroll position and stays.
+        if list.bounds.size != bounds.size { list.bounds.size = bounds.size }
+        let center = CGPoint(x: bounds.midX, y: bounds.midY)
+        if list.center != center { list.center = center }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        fitList()
+        // A stuck transaction never drains the outer pool.
+        let inTransition = autoreleasepool { viewController?.transitionCoordinator != nil }
+        LayoutWatch.shared?.hostPass(width: bounds.width, height: bounds.height, inTransition: inTransition)
+        noteSurroundings()
+    }
+
+    override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        noteSurroundings()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        viewController = window == nil ? nil : sequence(first: self as UIResponder, next: \.next).lazy.compactMap { $0 as? UIViewController }.first
+    }
+
+    private func noteSurroundings() {
+        LayoutWatch.shared?.surroundings(safeTop: safeAreaInsets.top, safeBottom: safeAreaInsets.bottom, window: window?.bounds.size ?? .zero)
+    }
+}
+
 /// The flipped list itself: derives the position facts, and tells when to reveal.
 final class ConversationCollectionView: UICollectionView {
     /// 最初の配置を終えて見せた後か。
@@ -688,6 +740,9 @@ final class ConversationCollectionView: UICollectionView {
     private var revealScheduled = false
     private var lastTopInset: CGFloat = 0
     var onLayout: (() -> Void)?
+    override var contentOffset: CGPoint {
+        didSet { LayoutWatch.shared?.offset(contentOffset.y) }
+    }
     var onReveal: (() -> Void)?
     /// A finger, coasting, the wheel or a jump is moving the list.
     var isMoving: () -> Bool = { false }
@@ -712,7 +767,8 @@ final class ConversationCollectionView: UICollectionView {
     override func adjustedContentInsetDidChange() {
         super.adjustedContentInsetDidChange()
         // The visual top inset (navigation bar and header) is the flipped view's bottom one.
-        LayoutWatch.shared?.topInset(Int64((adjustedContentInset.bottom * 100).rounded()))
+        LayoutWatch.shared?.topInset(LayoutWatch.cpt(adjustedContentInset.bottom))
+        LayoutWatch.shared?.adjustedTop(LayoutWatch.cpt(adjustedContentInset.top))
         // Following means resting on the previous newest edge; it moves to the new one.
         let wasFollowing = !isMoving() && contentOffset.y <= -lastTopInset + 1
         lastTopInset = adjustedContentInset.top
