@@ -65,7 +65,7 @@ const asyncMethods = {
 }
 const syncMethods = {
   transport: ['session', 'currentWork', 'currentWorkBinding', 'shownInSelfTurn', 'consumeShownWords',
-    'isIdle', 'deliveryBots', 'queueItems', 'currentTurn', 'ownWork', 'runningState', 'lastTurnEndedAt', 'workingSince', 'seatAccount', 'seatLaunch', 'limitWait', 'seatFallback', 'forkSeat', 'cloneLoad', 'mainState'],
+    'isIdle', 'deliveryBots', 'queueItems', 'currentTurn', 'ownWork', 'runningState', 'lastTurnEndedAt', 'seatAccount', 'seatLaunch', 'limitWait', 'seatFallback', 'forkSeat', 'cloneLoad', 'mainState'],
   administration: ['view'],
 }
 export const EXECUTION_METHODS = Object.freeze({
@@ -380,7 +380,6 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
       followedTurns: transport.followedTurns, sentCursors: transport.activity.sentCursors, retainedImages: transport.retainedImages, failedDeliveries: transport.activity.failed,
       idleSeen: idle.seen, continuationStates: continuation?.states ?? new Map(),
       lastTurnEndedAt: transport.lastEndedAt,
-      workingSince: transport.workingStartedAt,
     })
     const result = { stateCompatibility: COMPATIBILITY, generation, metadata,
       // Parent observer opaque handles refer to these exact objects; never serialize them.
@@ -424,7 +423,6 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     transport.retainedImages = m.retainedImages
     // An older engine exports none: the successor starts empty (null = unknown, the cooldown fails open).
     if (m.lastTurnEndedAt instanceof Map) transport.lastEndedAt = m.lastTurnEndedAt
-    if (m.workingSince instanceof Map) transport.workingStartedAt = m.workingSince
     if (!handoff.activity) {
       for (const entry of m.followedTurns) transport.followedTurns.set(...entry)
       for (const entry of m.sentCursors ?? []) transport.activity.sentCursors.set(...entry)

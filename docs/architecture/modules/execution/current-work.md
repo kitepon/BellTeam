@@ -281,28 +281,6 @@ flowchart LR
 
 Port: `transport.lastTurnEndedAt(botId) -> number | null` (epoch ms). Failure: the facade returns `null` when the engine lacks the method, throws, or the controller is mid-exchange (`EXECUTION_NOT_ACCEPTING`). State owner: `AitermTransport.lastEndedAt` (in memory, no file). Self-exit: none needed, it is a recorded fact, not a guard.
 
-## Working since (workingSince, 2026-12-29, contract: clone-working-grace-50s §4.1)
-
-The Lattice nudge holds back a seat clone for 50 s after the main seat entered working. Execution only supplies the start time; the window belongs to `lattice`.
-
-```mermaid
-flowchart LR
-  Events["job admit / release / retire, watch begin, GeminiWeb onWork,<br/>CurrentWork notify / ended / observed, every runningState read"] --> Sync["#syncWorkingSince(botId)<br/>one judgment: #computeRunningState"]
-  Sync --> Map["workingStartedAt: botId -> epoch ms"]
-  Map --> Read["transport.workingSince(botId): ms | null"] --> Facade["execution facade (fail-open null)"] --> Lattice["turns.workingSince"]
-```
-
-| State x event | Next |
-| --- | --- |
-| no entry x judgment working | entry = earliest known start not after now: native turn `startedAt`, own work `since`, or (a job or watch BellTeam runs, after a read since the last reset) its `admittedAt` / `startedAt`; else now |
-| entry x judgment working | unchanged (one continuous span) |
-| entry x judgment idle or unknown (turn end, stop, new session, expiry, job refused before input) | deleted |
-| entry x member deleted (stop with allSessions) | deleted |
-| entry x engine handover | the Map is carried as `metadata.workingSince`; an older predecessor exports none and the next read recomputes |
-| process restart | empty; recomputed at the next read |
-
-Port: `transport.workingSince(botId) -> number | null` (project). State owner: `AitermTransport.workingStartedAt` (in memory, no file). Self-exit: none needed, it is a recorded fact, not a guard.
-
 ## Summary workers and live refresh (2026-12-04, Owner Option B2)
 
 Inside the Owner's background-agent setting only (subscription CLI, no pay-as-you-go API). `src/background-summary-worker.mjs` owns the pool, `background-summary-runner.mjs` the CLI arguments and result reading, `team-background-summary.mjs` the queues and refresh. The runner checks the selected model with `LiveModelCatalog.forHarnessCached` (one Aiterm catalog read per harness a minute, audit F62).
