@@ -35,7 +35,7 @@ function rig({ charts, decisions = {}, fileFails = false, readFails = null, canc
     go: () => ownerDecisions(charts, { laneOf: laneResolver(members), names: new Map(members.map(m => [m.id, m.name])), bots: new Set(members.map(m => m.id)), records, effect, log: line => logs.push(line) }) }
 }
 
-test('owner hand-over: an in-progress or startable Owner-lane task goes once to the chart creator Bot, which files the plain-Japanese request; Lattice files none (Owner 2026-11-14)', async () => {
+test('owner hand-over: an in-progress or startable Owner-lane task goes once to the chart creator Bot, which files the request in the user’s language; Lattice files none (Owner 2026-11-14)', async () => {
   const charts = [{ projectId: 'alpha', name: 'Alpha', createdBy: 'bot-c', cards: [card('t1', 'ready'), card('t2', 'in-progress', '指揮官'), card('t3', 'pending'),
     card('t4', 'blocked'), card('t5', 'done'), card('t6', 'ready', 'bot-a')] }, { projectId: 'beta', name: null, createdBy: null, cards: [card('t7', 'ready')] }]
   const x = rig({ charts })
@@ -43,7 +43,7 @@ test('owner hand-over: an in-progress or startable Owner-lane task goes once to 
   assert.equal(x.calls.filter(([method]) => method.startsWith('decisions.')).length, 0, 'no script-made Approval Box card')
   const sends = x.calls.map(([, params]) => params)
   assert.deepEqual(sends.map(params => [params.from, params.target]), [['scheduler', 'bot-c'], ['scheduler', 'bot-c']])
-  for (const text of ['p1/t1 「Task t1」', 'exactly ONE Approval Box request', 'already filed one, file nothing', 'request_decision', 'plain Japanese',
+  for (const text of ['p1/t1 「Task t1」', 'exactly ONE Approval Box request', 'already filed one, file nothing', 'request_decision', "in the user's language (the language line in your Owner information)",
     'each option says what happens after it', 'lattice todo done --plan p1 --task t1', 'cancel_decision',
     'driven by the Approval Box extension', 'hold, wait, later or not-yet', 'is only noted and the task stays open', "Offer a 'not yet' choice only with one of those four ids"]) assert.ok(sends[0].message.includes(text), text)
   assert.ok(!sends[0].message.includes('No Approval Box extension drives this card') && !sends[0].message.includes('Do not close it by hand'))
