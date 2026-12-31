@@ -377,7 +377,7 @@ stateDiagram-v2
 
 `n` and `lost` live in the loop's memory only. After a Body restart the next Body's existing resume applies, unchanged.
 
-**Self-exit.** The delivery leaves `running` by: a read that returns the turn's end; the check above once the terminal answers; the Owner's stop, restart or member removal (caller's abort); Body shutdown (the next Body resumes it); the stream idle rule. A terminal that never comes back leaves the delivery `running`: nothing more is known, the turn may continue on a sleeping machine, and the Owner's stop or restart ends it. Messages sent meanwhile are refused by the unreachable terminal and stay queued (remote-seat.md "Pending delivery"), so none is lost behind the waiting one.
+**Self-exit.** The delivery leaves `running` by: a read that returns the turn's end; the check above once the terminal answers; the Owner's stop, restart or member removal (caller's abort); Body shutdown (the next Body resumes it); the stream idle rule. A terminal that never comes back leaves the delivery `running`: nothing more is known, the turn may continue on a sleeping machine, and the Owner's stop or restart ends it. This design changes nothing about messages sent to the member meanwhile.
 
 ### A terminal switched off during a turn (17:33 JST the same day, delivery 8856b09c, bug-39f23a1d88ed-r55)
 
