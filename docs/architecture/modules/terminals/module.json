@@ -6,6 +6,7 @@
     "src/terminals/core.mjs",
     "src/terminals/registry.mjs",
     "src/terminals/connection.mjs",
+    "src/terminals/observer.machine.json",
     "src/terminals/remote-process.mjs",
     "src/terminals/docs-sync.mjs",
     "src/terminals/products.mjs",

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createTerminalConnection } from '../src/terminals/connection.mjs'
 import { createTerminalsCore } from '../src/terminals/core.mjs'
-import { fakeNative, fakeSecrets } from './helpers/terminals-native-double.mjs'
+import { fakeNative, fakeSecrets, fastClock } from './helpers/terminals-native-double.mjs'
 import { launchRefusal } from '../src/agent-launch-error.mjs'
 import { notStarted } from '../src/remote-seats.mjs'
 
@@ -22,7 +22,7 @@ function setup(t, { target = base, native = fakeNative(), secrets = fakeSecrets(
     async target(id) { return id === target?.terminalId ? structuredClone(target) : null },
     async update(id, patch) { updates.push({ id, patch }) }
   }
-  const connection = createTerminalConnection({ registry, secrets, native, probeDelays: { first: 5, max: 10 }, ...options })
+  const connection = createTerminalConnection({ registry, secrets, native, probeClock: fastClock, ...options })
   t.after(() => connection.dispose())
   return { connection, native, secrets, updates }
 }
@@ -196,7 +196,7 @@ test('core mounts registry put/enroll, watch and target-mismatch reporting', asy
   t.after(() => rm(stateRoot, { recursive: true, force: true }))
   const native = fakeNative()
   const reports = []
-  const core = createTerminalsCore({ stateRoot, credentials: fakeSecrets(), adapter: native, report: dto => reports.push(dto), probeDelays: { first: 5, max: 10 } })
+  const core = createTerminalsCore({ stateRoot, credentials: fakeSecrets(), adapter: native, report: dto => reports.push(dto), probeClock: fastClock })
   t.after(() => core.close())
   const events = []
   core.watch(event => events.push(event))
@@ -243,7 +243,7 @@ test('a failed lastCheck never stays shown: opens record it and the observer re-
   const secrets = fakeSecrets({ unavailable: true })
   const native = fakeNative()
   let tick = Date.parse('2026-11-13T14:03:23Z')
-  const { connection } = setup(t, { native, secrets, probeDelays: { first: 60_000, max: 60_000 }, now: () => new Date(tick += 1000) })
+  const { connection } = setup(t, { native, secrets, now: () => new Date(tick += 1000) })
   assert.equal((await connection.check('owner-macbook')).reason, 'CREDENTIAL_UNAVAILABLE')
   assert.equal(connection.lastCheck('owner-macbook').reachable, false)
   const credentialReady = fakeSecrets()
@@ -294,7 +294,7 @@ test('the observer re-checks a failed check until it reaches the terminal; regis
 
 test('a credential event for the waiting key re-checks so the list follows the key', async t => {
   const secrets = fakeSecrets({ unavailable: true })
-  const { connection } = setup(t, { secrets, probeDelays: { first: 60_000, max: 60_000 } })
+  const { connection } = setup(t, { secrets })
   await connection.check('owner-macbook')
   assert.equal(connection.lastCheck('owner-macbook').reason, 'CREDENTIAL_UNAVAILABLE')
   secrets.withResolved = fakeSecrets().withResolved
@@ -309,7 +309,7 @@ test('a target read across a registry change is never handed out; dispose awaits
   const closeGate = deferred()
   let gateNext = true
   const registry = { async target(id) { if (gateNext) { gateNext = false; await targetGate.promise } return id === base.terminalId ? structuredClone(base) : null } }
-  const connection = createTerminalConnection({ registry, secrets: fakeSecrets(), native, probeDelays: { first: 5, max: 10 } })
+  const connection = createTerminalConnection({ registry, secrets: fakeSecrets(), native, probeClock: fastClock })
   t.after(() => connection.dispose())
   const acrossChange = connection.target(request)
   await wait(1)

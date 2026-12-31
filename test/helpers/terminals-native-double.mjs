@@ -44,6 +44,9 @@ export function fakeNative({ connectError, versions = ['1.0.0', '1.0.1'], update
   return native
 }
 
+// The observer's 30 s..5 min waits, 6000 times faster.
+export const fastClock = { now: Date.now, setTimer: (run, ms) => setTimeout(run, Math.ceil(ms / 6000)), clearTimer: handle => clearTimeout(handle) }
+
 export function fakeSecrets({ unavailable = false } = {}) {
   const calls = []
   return {

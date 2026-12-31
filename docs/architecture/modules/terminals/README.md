@@ -8,7 +8,7 @@ Canonical connections: [module.json](module.json), [overall function map](../dia
 
 ## Diagrams
 
-Functions, connections and data flows: [module.c4](module.c4) (`node diagrams/bin/diagrams.mjs show terminals_function`, flows `terminals_*`). The state drawings below stay until their state machines replace them. The key reader drawing stays until integration offers a port for the key holder.
+Functions, connections and data flows: [module.c4](module.c4) (`node diagrams/bin/diagrams.mjs show terminals_function`, flows `terminals_*`). The state drawings below stay until their state machines replace them.
 
 ## Owned state and public projections
 
@@ -446,19 +446,6 @@ State: a terminal `binding` --`set_terminal_launch_input maintenance remote`--> 
 ## Key reader
 
 A terminal's SSH key held by the 認証仲介 module's ssh agent; the key never reaches this parent, Aiterm's store or a file (Owner ruling 2026-11-28, replacing the loader of 2026-11-27). Mika's `onepassword` source needs a service account and BellTeam has none. Design of the route: Kiro's `terminal-keys-module-agent-20261128.md`; execution owns the holder and the port.
-
-```mermaid
-flowchart LR
-  Body[body mount: createApplicationServices terminalKeyReader] -->|keyReader option| Core[createTerminalsCore]
-  Core --> Conn[connection.resolveBinding / loadKey / assembleRemote]
-  Conn -->|available terminalId| Reader[keyReader port, Kiro]
-  Conn -->|agentSocket terminalId, on every call| Reader
-  Reader --> Holder[execution holder: auth ssh ... -- holder]
-  Holder --> Mod[認証仲介 module: agent with the keys]
-  Conn -->|remote.ssh.identity_agent = that socket| Aiterm[Aiterm remote calls]
-  Aiterm -->|ssh, agent signs| Term[terminal]
-  Conn -.->|no key bytes, no Mika call, no credential-load| Mika[usage secrets]
-```
 
 | Piece | Contract |
 | --- | --- |
