@@ -1,6 +1,7 @@
 import { createLatticeCore } from './lattice/core.mjs'
 import { createLatticeCli } from './lattice/cli.mjs'
 import { createDiagramGate } from './lattice/diagram-gate.mjs'
+import { createDiagramSnapshots } from './lattice/diagram-snapshot.mjs'
 import { createLatticeDispatcher } from './lattice-dispatcher.mjs'
 import { createLatticeChildChannel } from './lattice-ipc.mjs'
 import { verifyLatticeLocks } from './lattice-locks.mjs'
@@ -10,7 +11,10 @@ try {
     throw new Error('LATTICE_ENTRY_INVALID')
   verifyLatticeLocks()
   const diagramGate = createDiagramGate()
-  const dispatcher = createLatticeDispatcher({ core: createLatticeCore({ cli: createLatticeCli({ diagramEnv: diagramGate.env }), diagramGate }) })
+  let snapshots
+  const cli = createLatticeCli({ diagramEnv: () => ({ ...diagramGate.env(), ...snapshots.env() }) })
+  snapshots = createDiagramSnapshots({ cli, diagramGate, log: line => process.stderr.write(line + '\n') })
+  const dispatcher = createLatticeDispatcher({ core: createLatticeCore({ cli, diagramGate, snapshots }) })
   createLatticeChildChannel({ dispatcher })
 } catch {
   process.stderr.write('LATTICE_START_FAILED\n')

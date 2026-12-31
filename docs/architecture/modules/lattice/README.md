@@ -1223,6 +1223,90 @@ A fetch failure never fails another repository or a seat command by itself. When
 2. Sakura grants `repo-read kitepon` and `repo-read quolu` and confirms on each token's own settings that it has only Contents: read and Metadata: read, reads every private repository of its account and is not expired. Only the Owner can edit a token. RepoPeek (reachable from Gemini Web) uses the same two tokens, so widening their repository selection also lets RepoPeek read every private repository. If the Owner does not want that, the Owner creates a separate read-only token per account for this gate, stored under its own item name, and auth-mediation reads that item instead. Current selection: not verified.
 3. Then the host lists all private repositories at once.
 
+## Diagram snapshot
+
+Contract: [diagrams README](../diagrams/README.md) "Daily work" and "Mismatches that reach main anyway", with D1 of audit `bellteam/diagram-system-20270101/a1-eternity-audit` (task b3). This module runs `diagrams snapshot` for the bound repository of the `bellteam` chart, gives Lattice the file in `LATTICE_DIAGRAM_SNAPSHOT` and tells the owners what is new. Code: `src/lattice/diagram-snapshot.mjs`.
+
+### Function diagram
+
+```mermaid
+flowchart LR
+  Sweep["core: nudge (every minute)"]
+  Maintain["core: seat write on the code chart"]
+  Snap["diagram-snapshot: refresh / deliver / env"]
+  subgraph Seat["seat user, via bellteam-seat-exec (runtime)"]
+    Script["clone or fetch main, diagrams snapshot"]
+    Tool["shared/tools/diagrams (Red)"]
+    Work["shared/tools/diagrams-snapshot: repo, snapshot.json"]
+  end
+  Store["cli: diagrams fetch (bare store)"]
+  Placed["state/lattice-module/diagram-snapshot.json"]
+  Cli["cli: env of every Lattice run"]
+  Body["body effect messages.send"]
+  Sweep --> Snap
+  Maintain --> Snap
+  Snap -->|"background, at most once per 120 s"| Script
+  Script --> Tool
+  Script --> Work
+  Work -->|"read: no link, 16 MiB, shape"| Snap
+  Snap -->|"before placing"| Store
+  Snap --> Placed --> Cli
+  Snap -->|"inside a sweep: new findings, one message per owner"| Body
+```
+
+The server uid never executes anything under `shared/tools`. No seat command waits for a snapshot. An install without `shared/tools/diagrams` runs nothing and sets no variable.
+
+### Data flow
+
+```mermaid
+sequenceDiagram
+  participant C as child
+  participant S as seat user
+  participant L as Lattice
+  participant O as owners
+  C->>S: build (background)
+  S->>S: fetch main, then diagrams snapshot --out unless snapshot.json already has that commit
+  C->>C: read and validate snapshot.json
+  C->>L: diagrams fetch --repo (diagram gate on and repository listed)
+  C->>C: rename into the placed file
+  C->>O: next sweep: messages.send per owner of a new finding
+  C->>C: record the delivered commit
+  C->>L: later runs carry LATTICE_DIAGRAM_SNAPSHOT
+```
+
+### State transitions
+
+State owned: the placed snapshot, and `diagram-snapshot-delivered.json` (`{commit}`, or `{sending, sent}` part way through). Both survive a restart.
+
+| State | Event | Next state |
+|---|---|---|
+| None / Delivered | refresh: run fails, output unusable, or same commit | unchanged; the next refresh (120 s) tries again; the placed file stays |
+| None / Delivered | refresh: new commit, store fetch fails | unchanged; the built file waits and is placed by a later refresh without building again |
+| None / Delivered | refresh: new commit, store fetch done | Waiting |
+| Waiting | refresh | unchanged: the next snapshot is not built until this one is told |
+| Waiting | sweep: every message taken or refused for good | Delivered |
+| Waiting | sweep: a send fails or all AI is stopped | Waiting; owners already sent to are not sent to again |
+
+### Modules shown by todo start (audit D2)
+
+An accepted `todo start` whose answer has `diagram_context.modules[]` (shown in full) adds `shownModules: ["<module id>"]` to that task's row in the session entry. Ratchet accepts a moved module listed there as read. It survives a rewrite of the entry and a restart (read back from the file), and goes when the task leaves its holder or another start shows none.
+
+```mermaid
+flowchart LR
+  Start["todo start answer"] -->|"diagram_context.modules[]"| Core["core: runOnce"]
+  Core -->|"noteShown"| Gate["diagram-gate: apply"]
+  Gate -->|"tasks[].shownModules"| Entry["state/diagram-gate/sessions/&lt;session&gt;.json"]
+  Entry -->|"read only"| Ratchet["Ratchet"]
+```
+
+Entries are written while the gate's repository list is not empty, and also while any held task has shown modules.
+
+| State of a task's row | Event | Next |
+|---|---|---|
+| no list | start answer shows modules | listed |
+| listed | entry rewrite, child restart | listed |
+| listed | task done, retracted or retired; a later start shows none | no list |
+
 ## Size budget per hop (a457; root of a453's two failures, 2026-11-19)
 
 Why: the chart crosses each hop as one whole-chart message and the hops have fixed caps; what crossed had no bound and no stated size, and #1946 raised the first cap without following the bytes to the second. Every hop below states what crosses, what it grows with, its cap and bellteam's size on 2026-11-19.
@@ -1279,6 +1363,7 @@ One release train with Body, `lattice` and `members` (Centi rabbit pre-acceptanc
 - Release with 0.127.0 (Snow White 2026-12-13, Lattice #376/#377, gitHead 2e7d4740, Owner decision): `plan create`, `plan revise` and `plan backchain` inputs (schemas v4/v5/v6) require `kind: "task" | "bug"` on every task; omitted, empty or `null` is refused `INPUT_INVALID`. Stored plans without `kind` read unchanged; no store, hub or bridge change. BellTeam: the seat gate `TASK_KIND_REQUIRED` (Two-step owner gates, #4186) refuses the same input first; the L20 decision draft sets `kind: "task"`; pin `>=0.127.0` (lock 0.127.0, integrity checked against npm, shasum ec96dbca). Real-CLI fixtures in `test/lattice-owner-task.test.mjs` carry `kind`.
 - Release with 0.124.2 (Lattice PRs [#355](https://github.com/kitepon/Lattice/pull/355) and [#356](https://github.com/kitepon/Lattice/pull/356), Snow White 2026-12-12, outage: the bellteam chart held 256 plans and `plan create` failed at activation): removes the 256-member manifest cap, and a failed activation leaves no published bytes, so a retry with the same key succeeds. The seat CLI contract, JSON schemas and store format are unchanged; no module code change. The lock moves to 0.124.2 (minimum `>=0.124.2`).
 - Release with 0.141.0 (Snow White 2026-12-31, Lattice #427): `todo diagrams set|need|show`, `diagrams fetch` and the display field `diagrams` ([Diagram gate](#diagram-gate-permission-entries)). A chart holding a recorded set is refused by every older Lattice, so the child and the Body builtin are never rolled back below 0.141.0 once a set exists, and every host reading the chart is on it before the first `set`. The lock moves to 0.141.0 (minimum `>=0.141.0`).
+- Release with 0.142.0 (Snow White 2027-01-01): `diagrams compare`, `sensor touched`, and `todo start` / `todo diagrams set` reading the snapshot of [Diagram snapshot](#diagram-snapshot) through `LATTICE_DIAGRAM_SNAPSHOT`. No Store schema change; each sensor index is rebuilt once on its next update. The lock resolves 0.142.0 (minimum `>=0.142.0`).
 - Release with 0.124.3 (Lattice #358–361) removes fixed limits on growing chart state. The child continues to use K1–K8 through the published CLI. The lock resolves 0.124.3 (minimum `>=0.124.3`).
 - Release with 0.124.1 (Lattice PRs [#352](https://github.com/kitepon/Lattice/pull/352) and [#353](https://github.com/kitepon/Lattice/pull/353)): serializes automatic runtime-error reporting across processes and treats contention before a detached sensor MCP daemon binds as a clean exit. The seat CLI and sensor MCP contracts and the chart store format are unchanged. The lock moves to 0.124.1 (minimum `>=0.124.1`).
 - Release with 0.124.0 (Snow White 2026-12-08, #345/#346, Owner 5-harness symmetry): `lattice hooks install|status|uninstall|emit --host antigravity|grok` (and `setup --host grok`) join claude, codex and cursor. The container E1 registers the hook for antigravity and grok (L22). Additive; no store, wire or host change. The lock moves to 0.124.0 (minimum `>=0.124.0`).
