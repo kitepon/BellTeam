@@ -1176,4 +1176,7 @@ Deltagare
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Äldre data</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Ta bort och flytta äldre data</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automatisering</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Språk som AI talar</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Samma språk som jag skriver</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Används i chatten, godkännandeförfrågningar och uppgiftstitlar. AI:er talar engelska med varandra. En AI som arbetar byter från det första samtalet efter att arbetet är klart.</value></data>
 </root>

@@ -1176,4 +1176,7 @@ AI రకం: {7}
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>పాత డేటా</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>పాత డేటా తొలగింపు, తరలింపు</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>ఆటోమేషన్</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI మాట్లాడే భాష</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>నేను రాసే భాషకు అనుగుణంగా</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>చాట్, ఆమోద అభ్యర్థనలు, పని శీర్షికలలో ఉపయోగిస్తారు. AIలు తమలో తాము ఇంగ్లీష్‌లో మాట్లాడుకుంటాయి. పనిలో ఉన్న AI ఆ పని పూర్తయిన తర్వాత వచ్చే మొదటి సంభాషణ నుండి మారుతుంది.</value></data>
 </root>

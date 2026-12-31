@@ -1176,4 +1176,7 @@ Katılımcılar
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Eski veriler</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Eski verileri silme ve taşıma</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Otomasyon</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Yapay zekâların konuştuğu dil</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Yazdığım dile göre</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Sohbette, onay isteklerinde ve görev başlıklarında kullanılır. Yapay zekâlar kendi aralarında İngilizce konuşur. Çalışmakta olan bir yapay zekâ, o iş bittikten sonraki ilk sohbetten itibaren değişir.</value></data>
 </root>

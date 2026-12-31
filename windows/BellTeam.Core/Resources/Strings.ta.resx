@@ -1176,4 +1176,7 @@ AI வகை: {7}
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>பழைய தரவு</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>பழைய தரவை நீக்குதல் மற்றும் நகர்த்துதல்</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>தானியக்கம்</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI பேசும் மொழி</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>நான் எழுதும் மொழிக்கு ஏற்ப</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>அரட்டை, ஒப்புதல் கோரிக்கைகள், பணித் தலைப்புகள் ஆகியவற்றில் பயன்படும். AI-கள் தங்களுக்குள் ஆங்கிலத்தில் பேசும். வேலையில் உள்ள AI, அந்த வேலை முடிந்த பிறகு வரும் முதல் உரையாடலிலிருந்து மாறும்.</value></data>
 </root>

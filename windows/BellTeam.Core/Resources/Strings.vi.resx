@@ -1176,4 +1176,7 @@ Thành viên tham gia
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Dữ liệu cũ</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Xóa và di chuyển dữ liệu cũ</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Tự động hóa</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Ngôn ngữ AI sử dụng</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Theo ngôn ngữ tôi viết</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Dùng cho trò chuyện, yêu cầu phê duyệt và tiêu đề công việc. Các AI trao đổi với nhau bằng tiếng Anh. AI đang làm việc sẽ đổi từ cuộc trò chuyện đầu tiên sau khi xong việc đó.</value></data>
 </root>

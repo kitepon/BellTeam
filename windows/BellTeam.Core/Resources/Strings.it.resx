@@ -1176,4 +1176,7 @@ Membri
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Dati meno recenti</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Elimina e sposta i dati meno recenti</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automazione</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Lingua parlata dalle IA</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>La lingua in cui scrivo</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Usata per la chat, le richieste di approvazione e i titoli delle attività. Le IA comunicano tra loro in inglese. Un’IA al lavoro cambia a partire dalla prima conversazione dopo la fine di quel lavoro.</value></data>
 </root>

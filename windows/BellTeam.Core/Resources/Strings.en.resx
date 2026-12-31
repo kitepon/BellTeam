@@ -1176,4 +1176,7 @@ Members
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Old Data</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Delete or move old data</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automation</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Language AIs speak</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Match the language I write</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Used for chat, approval requests, and task titles. AIs talk to each other in English. An AI that is working changes from the first conversation after that work ends.</value></data>
 </root>

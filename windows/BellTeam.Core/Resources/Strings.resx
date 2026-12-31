@@ -1176,4 +1176,7 @@ AIの種類: {7}
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>古いデータ</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>古いデータの削除と移動</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>自動実行</value><comment> | sites: Workspace.SystemSender (sender name of the automatic runner, id "scheduler")</comment></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>AIが話す言語</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>自分が書いた言語に合わせる</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>会話、承認の申請、工程の表題に使います。AI同士のやりとりは英語です。作業中のAIは、その作業が終わった後の会話から変わります。</value></data>
 </root>

@@ -1176,4 +1176,7 @@ Członkowie
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Stare dane</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Usuwanie i przenoszenie starych danych</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automatyzacja</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Język, w którym mówią AI</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Język, w którym piszę</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Używany na czacie, w prośbach o zatwierdzenie i tytułach zadań. AI rozmawiają ze sobą po angielsku. AI w trakcie pracy zmieni język od pierwszej rozmowy po jej zakończeniu.</value></data>
 </root>

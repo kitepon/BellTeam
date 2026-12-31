@@ -1176,4 +1176,7 @@ Membres participants
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Données anciennes</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Suppression et déplacement des données anciennes</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automatisation</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Langue parlée par les IA</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>La langue dans laquelle j’écris</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Utilisée pour la discussion, les demandes d’approbation et les titres des tâches. Les IA communiquent entre elles en anglais. Une IA en cours de travail change à partir de la première conversation après la fin de ce travail.</value></data>
 </root>

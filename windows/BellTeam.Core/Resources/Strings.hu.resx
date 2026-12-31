@@ -1176,4 +1176,7 @@ Résztvevők
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Régi adatok</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Régi adatok törlése és áthelyezése</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automatizálás</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Az MI-k nyelve</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Az általam írt nyelv szerint</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>A csevegésben, a jóváhagyási kérelmekben és a feladatcímekben használatos. Az MI-k egymással angolul beszélnek. A dolgozó MI a munka befejezése utáni első beszélgetéstől vált át.</value></data>
 </root>

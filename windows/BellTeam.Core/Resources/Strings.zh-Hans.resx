@@ -1176,4 +1176,7 @@ AI 类型: {7}
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>旧数据</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>删除和移动旧数据</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>自动执行</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI 使用的语言</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>与我书写的语言一致</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>用于对话、审批请求和任务标题。AI 之间用英语交流。正在工作的 AI 会从该工作结束后的对话开始改用新语言。</value></data>
 </root>

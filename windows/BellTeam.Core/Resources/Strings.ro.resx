@@ -1176,4 +1176,7 @@ Membri participanți
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Date vechi</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Ștergerea și mutarea datelor vechi</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automatizare</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Limba vorbită de AI</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Limba în care scriu</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Folosită în chat, în cererile de aprobare și în titlurile sarcinilor. AI-urile vorbesc între ele în engleză. Un AI care lucrează trece la noua limbă de la prima conversație după terminarea acelei lucrări.</value></data>
 </root>

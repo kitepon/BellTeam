@@ -1176,4 +1176,7 @@ AI प्रकार: {7}
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>जुना डेटा</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>जुना डेटा हटवणे आणि हलवणे</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>स्वयंचलन</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI बोलत असलेली भाषा</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>मी लिहितो त्या भाषेनुसार</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>चॅट, मंजुरी विनंत्या आणि कार्य शीर्षकांसाठी वापरली जाते. AI एकमेकांशी इंग्रजीत बोलतात. काम करत असलेला AI ते काम संपल्यानंतरच्या पहिल्या संभाषणापासून बदलतो.</value></data>
 </root>

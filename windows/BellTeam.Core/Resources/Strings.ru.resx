@@ -1176,4 +1176,7 @@
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Старые данные</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Удаление и перенос старых данных</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Автоматизация</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Язык, на котором говорят ИИ</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Язык, на котором я пишу</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Используется в чате, запросах на одобрение и названиях задач. Между собой ИИ общаются на английском. Занятый работой ИИ переключится с первого разговора после её завершения.</value></data>
 </root>

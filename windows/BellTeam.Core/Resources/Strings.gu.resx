@@ -1176,4 +1176,7 @@ AIનો પ્રકાર: {7}
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>જૂનો ડેટા</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>જૂનો ડેટા કાઢવો અને ખસેડવો</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>સ્વચાલિત કાર્ય</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI બોલે તે ભાષા</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>હું લખું તે ભાષા પ્રમાણે</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>ચૅટ, મંજૂરી વિનંતીઓ અને કાર્ય શીર્ષકો માટે વપરાય છે. AI એકબીજા સાથે અંગ્રેજીમાં વાત કરે છે. કામ કરી રહેલો AI તે કામ પૂરું થયા પછીની પહેલી વાતચીતથી બદલાય છે.</value></data>
 </root>

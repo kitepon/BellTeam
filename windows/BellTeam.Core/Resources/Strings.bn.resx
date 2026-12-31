@@ -1176,4 +1176,7 @@ AI-এর ধরন: {7}
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>পুরোনো ডেটা</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>পুরোনো ডেটা মুছুন ও সরান</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>স্বয়ংক্রিয় কাজ</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI যে ভাষায় কথা বলে</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>আমি যে ভাষায় লিখি সেই অনুযায়ী</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>চ্যাট, অনুমোদনের অনুরোধ ও কাজের শিরোনামে ব্যবহৃত হয়। AI-রা নিজেদের মধ্যে ইংরেজিতে কথা বলে। কাজে থাকা AI সেই কাজ শেষ হওয়ার পরের প্রথম কথোপকথন থেকে বদলায়।</value></data>
 </root>
