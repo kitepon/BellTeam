@@ -23,7 +23,9 @@ test('rows carry their code; other errors have none', () => {
   assert.equal(openCodeFailureRow('google-ai-plan/m', 'allowance_used').code, 'OPENCODE_ALLOWANCE_USED')
   assert.equal(openCodeFailureRow('google/m', 'quota_used').code, 'OPENCODE_CREDIT_USED')
   assert.equal(openCodeFailureRow('google/m', null), null)
-  assert.equal(openCodeLaunchRow('google-ai-plan/m', new Error('aiterm: session_open_failed reason=provider_unavailable')).code, 'OPENCODE_NOT_SIGNED_IN')
+  assert.equal(openCodeLaunchRow('google-ai-plan/m', new Error('AGENT_MACHINE_UNAVAILABLE: reason=provider_unavailable session/new failed')).code, 'OPENCODE_NOT_SIGNED_IN')
+  assert.equal(openCodeLaunchRow('google/m', new Error('AGENT_RESUME_FAILED: reason=sign_in_required x')).code, 'OPENCODE_KEY_PROBLEM')
+  assert.equal(openCodeLaunchRow('google-ai-plan/m', new Error('AGENT_MACHINE_UNAVAILABLE: cwd missing; reason=sign_in_required')), null)
   assert.equal(openCodeModelName({ id: 'google/g', display_name: 'G' }), 'G（100ドル枠）')
 })
 
