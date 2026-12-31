@@ -50,7 +50,6 @@ model {
   diagnostics.dispatch -[calls]-> diagnostics.intake
   diagnostics.intake -[calls]-> diagnostics.report
   diagnostics.intake -[calls]-> diagrams.p_runner
-  diagnostics.checks -[calls]-> diagnostics.intake
   diagnostics.checks -[calls]-> diagnostics.dispatch
   diagnostics.checks -[calls]-> diagnostics.channel
   diagnostics.checks -[wire]-> diagnostics.entry 'probe: spawns the fixed entry' {
@@ -60,6 +59,10 @@ model {
   diagnostics.intake -[reads]-> diagnostics.rows { metadata { caller 'src/diagnostics.mjs#Diagnostics.initialize' } }
   diagnostics.intake -[reads]-> diagnostics.investigations { metadata { caller 'src/diagnostics.mjs#Diagnostics.initialize' } }
 
+  diagnostics.intake -[wire]-> system.p_internet 'admin HTTP: listens and answers BugHub' {
+    metadata { caller 'src/diagnostics.mjs#createDiagnosticsAdminServer' }
+  }
+  diagnostics.intake -[calls]-> integration.p_json_file
   diagnostics.report -[calls]-> execution.p_errors
   diagnostics.entry -[calls]-> conversation.p_loop_stall_log
   diagnostics.entry -[calls]-> runtime.p_module_runner
