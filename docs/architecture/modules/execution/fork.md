@@ -50,7 +50,7 @@ flowchart LR
 | Item | Contract |
 | --- | --- |
 | input | `bot` (target member), `envelope` (the fork's first input, non-empty), `forkId` (string, 1-200 chars), `deliveryId` (row `groupId`), optional `queue` (same row info as `notify`, e.g. `from`, `fromName`; overrides the defaults `context:'direct', contextId/target: bot.id`), `executionSource` accepted and unused, callbacks as `notify`. `FORK_INVALID` (400) for a bad input or a `forkId` already running |
-| conversation child (B7, 2026-11-11) | Effect `execution.fork` in `conversation-execution-effects`: same `check` / `assertDelivery({deliveryId, target})` / `assertCurrentLease` / fresh member read as `execution.notify`, then `forkInquiry(bot, message, {forkId, deliveryId, queue, conversationDelivery, membersLease, admissionCheck, executionSource?})`; result `{delivery:'running', forkId}`. With `conversationDelivery`, raw callbacks are refused (`CONVERSATION_NOT_ACCEPTED` 503, as `notify`); the delivery is claimed as `notify`, `onStatus`/`onInterim`/`onAnswer` come from `conversationAdmission.callbacks` (no `turn.end`: none registered), the lease tracks the background, registers it as the delivery's fork continuation at accept (`trackForkContinuation`, both harness branches; conversation [Fork wait continuation](../conversation/fork-inquiry.md#fork-wait-continuation-bughub-ef83d4ee-r10): it never enters the main seat's unconfirmed set) and is finished after the fork's close, or right after a refusal before accept. `admissionCheck` and the members lease are checked again just before `agent_launch`. A refusal before accept is rethrown with its own `code`/`status` (`FORK_INVALID` 400/409, `FORK_UNAVAILABLE` 503, launch errors) |
+| conversation child (B7, 2026-11-11) | Effect `execution.fork` in `conversation-execution-effects`: same `check` / `assertDelivery({deliveryId, target})` / `assertCurrentLease` / fresh member read as `execution.notify`, then `forkInquiry(bot, message, {forkId, deliveryId, queue, conversationDelivery, membersLease, admissionCheck, executionSource?})`; result `{delivery:'running', forkId}`. With `conversationDelivery`, raw callbacks are refused (`CONVERSATION_NOT_ACCEPTED` 503, as `notify`); the delivery is claimed as `notify`, `onStatus`/`onInterim`/`onAnswer` come from `conversationAdmission.callbacks` (no `turn.end`: none registered), the lease tracks the background, registers it as the delivery's fork continuation at accept (`trackForkContinuation`, both harness branches; conversation [Fork wait continuation](../conversation/fork-inquiry.md#fork-wait-continuation-bughub-ef83d4ee-r10): it never enters the main seat's unconfirmed set) and is finished after the fork's close, or right after a refusal before accept. `admissionCheck` and the members lease are checked again just before `agent_launch`. A refusal before accept is rethrown with its own `code`/`status` (`FORK_INVALID` 400/409, `FORK_UNAVAILABLE` 409, launch errors) |
 | main ref | `session(bot)` at call time. Aiterm forks that seat's latest saved conversation. An ACP machine main refuses `FORK_UNAVAILABLE` with reason `unsupported_harness` before dispatch. Machine proof comes from the launch record or, when absent, exact public observation of the session, launch ID and provider. Ambiguous observations retain the existing path. The main is not woken: a member without a current Aiterm launch record (never had a seat, or its seat was closed, e.g. idle close) gets Aiterm's `FORK_SOURCE_UNAVAILABLE` unless Aiterm kept the copy a close leaves (`<seat>.fork-source.json`, 30 days, ADR 0140). These refusals use status 409. |
 | seat name | At most 64 ASCII characters. Keep `<mainSession>-fork-<12hex>` when it fits. For longer parents, use at most the first 46 characters of the member ID with `-fork-<12hex>`; hash the full parent, member and fork ID so compact names distinguish the original bindings. Local and remote launch, credential, lookup and close use this same name. `fork_from.session_id` carries the complete parent session. |
 | launch | One `agent_launch`, same client and seat launcher as a main launch. `cwd` is the main's folder (Aiterm accepts the same real path; the seat launcher requires it). The main's saved `model` and `reasoning_effort` are passed, as for a main launch (2026-11-15: a fork is on the same model as its parent; without `--model` a resumed fork starts on the CLI default, so an `opusplan` Bot's fork stayed on Sonnet in plan mode, found with Elegg on a real seat). No `write_scope`, `require_existing_resume`, `throughline_source_session`, `launch_operation_id`, `configuration_root`, `fast` |
@@ -97,9 +97,32 @@ flowchart LR
 | `authenticationPreflightFailure(agentLaunchError)` | Aiterm below 0.70.0 |
 | `launchMeta.phase = vendor_launcher` and `launchMeta.code = AGENT_LAUNCH_NOT_STARTED` | Aiterm `vendorLauncherMeta`, which uses that code only when absence was proven; it carries no `effect` or `action`, so `launchRefusal` rejects it |
 
+A failure of the checks before registration (ACP evidence, work admission, main lookup, saved fallback) is also a proven non-start and finishes the delivery. A `connect`-phase MCP failure and `SEAT_LAUNCH_ARGUMENTS` are proofs too. Effect-based proofs count only while the stage is `agent_launch` or earlier: a launch that answered without a receipt may have a seat, so it is closed. A fallback attempt starts again from "not issued".
+
+A proven non-start gets `status` 409 when it has none, so no `SERVER_HTTP_503` row is filed beside `FORK_LAUNCH_REFUSED`; server or control unavailability (`CONVERSATION_NOT_ACCEPTED`, `EXECUTION_GENERATION_RETIRED`, `BOT_UPDATE_HOLD`, `AI_CONTROL_DISABLED`, `AI_GLOBAL_PAUSED`, `TERMINALS_UNAVAILABLE`, `MEMBERS_*`, `EXECUTION_*`) keeps 503. An unproven failure is never 4xx (conversation reads any 4xx as not started).
+
 Anything else (lost reply, timeout, `AGENT_LAUNCH_UNCONFIRMED`) keeps its effect. The change is in `forkInquiry` only: main, clone and configuration launches read `error.effect` with their own queue rules and are not touched. No conversation or HTTP change.
 
 ### State
+
+```mermaid
+stateDiagram-v2
+  [*] --> Registered
+  Registered --> Launching: agent_launch issued
+  Registered --> Refused: failure, no seat proven
+  Launching --> Refused: failure, no seat proven (no pty_close)
+  Launching --> Unknown: not proven (pty_close, row kept live, 503)
+  Launching --> Received: receipt
+  Received --> Accepted: write ban and wait_process
+  Received --> Refused: failure (pty_close)
+  Accepted --> Closed: turn end or turn failure (pty_close)
+  Registered --> Lost: Body restart
+  Launching --> Lost: Body restart
+  Refused --> [*]: row already failed, nothing owed
+  Closed --> [*]
+  Unknown --> [*]: conversation reports the unconfirmed row
+  Lost --> [*]: FORK_LATE INTERRUPTED
+```
 
 | State \ Event | error, no seat proven | error, not proven | receipt | Body restart |
 | --- | --- | --- | --- | --- |
@@ -110,9 +133,9 @@ Anything else (lost reply, timeout, `AGENT_LAUNCH_UNCONFIRMED`) keeps its effect
 
 ### Kept reason
 
-On a failed `agent_launch` that is not a designed refusal (`FORK_*`, `READONLY_UNENFORCEABLE`, unreachable terminal), execution reports once through the existing `reportError` port: `{code: 'FORK_LAUNCH_REFUSED', module: 'execution', diagnostic_log}`. Not awaited for the answer; a failed report changes nothing. The same tokens go on the stderr line.
+On a failed `agent_launch` that is not a designed refusal (`FORK_*`, `READONLY_UNENFORCEABLE`, unreachable terminal, module swap, pause or stop), execution reports once through the existing `reportError` port: `{code: 'FORK_LAUNCH_REFUSED', module: 'execution', diagnostic_log}`. Not awaited for the answer; a failed report changes nothing. The same tokens go on the stderr line.
 
-`diagnostic_log` is space-separated `key=value`, closed tokens only, never error text: `fork`, `delivery`, `route` (`local` | `remote`), `proven` (`yes` | `no`), `code`, `phase`, `native_reason` (`aitermFailureCause`), `launch_stage`, `error_name`, `cause_code`, `probe`, `probe_code`, `leading_code`, `machine_skipped`. Absent values are omitted. `AitermClient` adds the five vendor launcher tokens to `launchMeta`.
+`diagnostic_log` is space-separated `key=value`, closed tokens only, never error text: `fork`, `delivery`, `route` (`local` | `remote` | `terminal`), `proven` (`yes` | `no`), `code`, `phase`, `native_reason` (`aitermFailureCause`), `launch_stage`, `error_name`, `cause_code`, `probe`, `probe_code`, `leading_code`, `machine_skipped` (taken in `forkInquiry`'s launch callback, so it is kept when the fallback launch fails). `phase` is `launchRefusal`, else `agentLaunchError`, else `launchMeta`. Every token is validated again in `forkInquiry` because launch errors cross the UID-1000 seat launcher. Absent values are omitted. `AitermClient` adds the six vendor launcher tokens to `launchMeta`.
 
 Required from diagnostics (owner Signal) before execution: the fixed `warn` code `FORK_LAUNCH_REFUSED` for module `execution` in the closed registry. An older Body refuses the unknown code and drops only that row.
 
