@@ -60,6 +60,9 @@ struct RelocatedFeatureCard: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(20).bellCard()
+            } else {
+                // An empty Group never runs .task, so nothing would load the settings this card waits for.
+                Color.clear.frame(height: 0)
             }
         }
         .task {
@@ -122,7 +125,7 @@ private struct FeatureRow: View {
         HStack(spacing: 14) {
             SettingsIconTile(symbol: setting.look.symbol, tint: setting.look.tint, side: 38)
             VStack(alignment: .leading, spacing: 3) {
-                Text(setting.title).font(.headline).foregroundStyle(BellTheme.ink).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                Text(setting.title).font(.headline).foregroundStyle(BellTheme.ink).lineLimit(3).fixedSize(horizontal: false, vertical: true)
                 if let failure = setting.error {
                     // The code stays out of sight; the server's plain sentence is enough to act on.
                     Text(failure.message).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.warning).lineLimit(2)
