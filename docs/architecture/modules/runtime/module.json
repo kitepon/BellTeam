@@ -435,6 +435,7 @@
     "test/server-state-normal-mounts.test.mjs",
     "test/server-state-ownership.test.mjs",
     "test/server-state-protected-path.test.mjs",
+    "test/server-state-release-retire.test.mjs",
     "test/server-state-relocation.test.mjs",
     "test/server-state-root-overlap.test.mjs",
     "test/server-state-transfer.test.mjs",
