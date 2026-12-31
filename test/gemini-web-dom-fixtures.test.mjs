@@ -5,14 +5,17 @@ import { runInNewContext } from 'node:vm'
 import { ALWAYS_BTN, BUSY_OF, CONSENT_OF, FINISHED_OF, ITEMS_OF, REPLY_NEW, SEGMENT_TASK, SEL, SIGNED_OUT, attachInPage, attachmentDocs, attachNotice, createGeminiPage, modelOf } from '../src/gemini-web/gemini-page.mjs'
 
 // Replays the production page expressions against captured structural DOM (test/fixtures/gemini-web/*.json), not hand-made fakes.
-// shortcut: the selector matcher knows compound selectors only (tag, .class, [attr], [attr=v], [attr*=v], [attr^=v], :not([attr])); a selector with a descendant part matches nothing. Upgrade when an expression needs more.
+// shortcut: the selector matcher knows compound selectors (tag, .class, [attr], [attr=v], [attr*=v], [attr^=v], :not([attr]), :not(.class)) and the descendant combinator, nothing else. Upgrade when an expression needs more.
 const dir = new URL('./fixtures/gemini-web/', import.meta.url)
 const load = async name => JSON.parse(await readFile(new URL(`${name}.json`, dir), 'utf8'))
 const attrTest = src => { const m = /^\[([\w-]+)(?:([*^]?=)"?([^"\]]*)"?)?\]$/u.exec(src); return el => { const v = el.getAttribute(m[1]); return m[2] === undefined ? v !== null : v !== null && (m[2] === '=' ? v === m[3] : m[2] === '*=' ? v.includes(m[3]) : v.startsWith(m[3])) } }
-const compound = sel => { const m = /^([a-z][\w-]*)?((?:\.[\w-]+)*)((?:\[[^\]]+\])*)((?::not\(\[[^\]]+\]\))*)$/u.exec(sel.trim()); if (!m) return () => false
-  const classes = m[2].split('.').filter(Boolean), attrs = (m[3].match(/\[[^\]]+\]/gu) ?? []).map(attrTest), nots = (m[4].match(/:not\((\[[^\]]+\])\)/gu) ?? []).map(s => attrTest(s.slice(5, -1)))
+const compound = sel => { const m = /^([a-z][\w-]*)?((?:\.[\w-]+)*)((?:\[[^\]]+\])*)((?::not\((?:\[[^\]]+\]|\.[\w-]+)\))*)$/u.exec(sel.trim()); if (!m) return () => false
+  const classes = m[2].split('.').filter(Boolean), attrs = (m[3].match(/\[[^\]]+\]/gu) ?? []).map(attrTest), nots = (m[4].match(/:not\([^)]+\)/gu) ?? []).map(s => compound(s.slice(5, -1)))
   return el => (!m[1] || el.tagName === m[1]) && classes.every(c => el.className.split(/\s+/u).includes(c)) && attrs.every(f => f(el)) && !nots.some(f => f(el)) }
-const matcher = sel => { const list = sel.split(',').map(s => s.trim()).filter(s => !/\s/u.test(s)).map(compound); return el => list.some(f => f(el)) }
+// descendant parts split on spaces outside [..]; the last part is the element, the earlier ones its ancestors in order
+const descendant = sel => { const parts = sel.split(/\s+(?![^\[]*\])/u).map(compound), own = parts.pop()
+  return el => { if (!own(el)) return false; let i = parts.length - 1; for (let e = el.parentElement; e && i >= 0; e = e.parentElement) if (parts[i](e)) i--; return i < 0 } }
+const matcher = sel => { const list = sel.split(',').map(s => descendant(s.trim())); return el => list.some(f => f(el)) }
 // spec: t tag, a attributes, r [left, top, width, height], x own text, c children, v computed visibility, np true = offsetParent null
 const build = (spec, parentElement = null) => {
   const attrs = { ...(spec.a ?? {}) }, [left, top, width, height] = spec.r ?? [0, 0, 10, 10]
@@ -115,8 +118,18 @@ test('composer-ready: REPLY_NEW sees only the unmarked reply; the real send() pa
   await ok.page.send('hello')
   assert.deepEqual(ok.keys, ['keyDown', 'keyUp'])
   assert.equal(ok.root.querySelectorAll(REPLY_NEW).length, 0, 'send marks every reply on the page as seen')
-  const hidden = await run(s => { findSpec(s, e => (e.a?.class ?? '').includes('send-button')).np = true })
+  const hidden = await run(s => { findSpec(s, e => e.a?.['aria-label'] === 'Send message').np = true })
   await assert.rejects(hidden.page.send('hello'), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN')
+})
+// The sidebar precedes the composer in document order (live failure 2027-01-01 00:05 JST: the options button of a notebook was pressed).
+const notebook = s => { s.c.unshift({ t: 'button', a: { 'aria-label': '「個人情報・外部送信 Send Stop 停止」に関するその他のオプション' }, r: [10, 40, 24, 24] }) }
+test('composer-scope: a notebook title with 送信 / Send / Stop is neither the send button nor a running reply (fixture-send-composer)', async () => {
+  const { sandbox } = await page('composer-ready', notebook)
+  for (const sel of [SEL.send, SEL.sendLabel]) assert.deepEqual(sandbox.document.querySelectorAll(sel).map(e => e.getAttribute('aria-label')), ['Send message'])
+  assert.equal(sandbox.document.querySelectorAll(SEL.stop).length, 0)
+  const running = await page('composer-ready', s => { notebook(s); findSpec(s, e => e.t === 'gem-icon-button').a.class += ' stop' })
+  assert.equal(running.sandbox.document.querySelectorAll(SEL.send).length, 0)
+  assert.equal(running.sandbox.document.querySelectorAll(SEL.stop).length, 1)
 })
 test('every fixture under test/fixtures/gemini-web is scrubbed: no real email, chat id, token or query string (fixture-no-pii)', async () => {
   for (const name of await readdir(dir)) {
