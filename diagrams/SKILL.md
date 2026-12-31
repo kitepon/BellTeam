@@ -5,7 +5,7 @@ description: Use for every code or design task, before you design, edit or dispa
 
 # Diagrams of the code you work on
 
-Run the command inside your clone: `node /srv/bellteam/shared/tools/diagrams/bin/diagrams.mjs <command>`. This page writes it as `diagrams <command>`. On a remote seat use the clone's own copy: once `npm ci --prefix diagrams`, then `node diagrams/bin/diagrams.mjs <command>`.
+Run the command inside your clone: `node /srv/bellteam/shared/tools/diagrams/bin/diagrams.mjs <command>`. This page writes it as `diagrams <command>`. On a remote seat, or where that file is missing, use the clone's own copy: once `npm ci --prefix diagrams`, then `node diagrams/bin/diagrams.mjs <command>`. A clone without the directory `diagrams/` is outside the system: there is no command and no `writing.md` for it, and its diagrams are kept by hand as [section 5](#5-a-module-that-has-not-moved-or-a-product-outside-the-system) says. Sections 1 to 3 then apply to those drawings.
 
 Every `todo ...` below is a Lattice command: `bellteam` MCP tool `lattice`, never the shell.
 

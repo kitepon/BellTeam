@@ -63,7 +63,7 @@ Every row was run on the seat, not read from a project page, unless it says "rea
 
 ### Public contract
 
-Members call one command. Seats get it from `shared/tools/diagrams/` (installed from main); CI installs `diagrams/` from the pull request itself. `diagrams/install.sh` places and updates the shared copy, with the skill beside it as `shared/tools/diagrams/SKILL.md` (source: [`diagrams/SKILL.md`](../../../../diagrams/SKILL.md)). The copy is installed for the server's Linux and is too large for the tool mirror, so a remote seat runs `diagrams/` of its own clone and reads the skill there.
+Members call one command. Seats get it from `shared/tools/diagrams/` (installed from main); CI installs `diagrams/` from the pull request itself. `diagrams/install.sh` places and updates the shared copy, and the skill in a folder of its own as `shared/tools/diagrams-skill/SKILL.md` (source: [`diagrams/SKILL.md`](../../../../diagrams/SKILL.md)). The command is installed for the server's Linux and is too large for the tool mirror (about 360 MB, limit 16 MB), so a remote seat runs `diagrams/` of its own clone. The skill is small: after each install that changes it, mirror `diagrams-skill` to every registered terminal (MCP `mirror_terminal_tool`), so a remote seat opens it at `<workspaceRoot>/shared/tools/diagrams-skill/SKILL.md`, also when it works on another product.
 
 | Command | Input | Returns | Fails |
 |---|---|---|---|
@@ -277,7 +277,7 @@ Files that change with step 0, as agreed with their owners. Each builder hands b
 
 | Who | Files |
 |---|---|
-| Red (b1) | `diagrams/`, `src/diagrams/`, `docs/architecture/house.c4`; every `module.c4`, the keys that leave `module.json`, links to the old feature map; deletion of that map, the legacy map and their generator, with their tests. After the merge: `shared/tools/diagrams` |
+| Red (b1) | `diagrams/`, `src/diagrams/`, `docs/architecture/house.c4`; every `module.c4`, the keys that leave `module.json`, links to the old feature map; deletion of that map, the legacy map and their generator, with their tests. After the merge: `shared/tools/diagrams` and `shared/tools/diagrams-skill` |
 | Molly (b5) | `.github/workflows/pr-main.yml`, both `who-owns.mjs` and `test/who-owns-local.test.mjs`, `package.json` and its lock (`xstate`, exact), packaging. `who-owns` reads connections from `diagrams model`; a product without `.c4` keeps the current path. When that command is missing or fails, a question about connections says so and exits non-zero instead of answering "none". File ownership needs no command |
 | Guilty (b4) | the Ratchet rule "read the module's diagram first": accepts `module.c4` once the module has moved, or a `todo start` that showed the module. A module that is only converted still needs its README |
 | Flora (b3) | runs `diagrams snapshot` as the seat user, never as the server user; checks and places the file; fetches the commit into the diagram stores before that, so `todo start` finds it; delivers `new_findings` |
