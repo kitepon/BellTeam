@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { execFileSync } from 'node:child_process'
+import { EventEmitter } from 'node:events'
 import { existsSync } from 'node:fs'
 import { mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -19,13 +20,94 @@ test('which commands change the permission, and which repositories a reference n
     assert.equal(changesPermission(args), false, args.join(' '))
   const listed = ['kitepon/BellTeam', 'kitepon/Lattice']
   assert.deepEqual(reposOfRefs(['https://github.com/kitepon/lattice.git@abc:a.md#A'], listed), ['kitepon/Lattice'])
-  assert.deepEqual(reposOfRefs(['docs/a.md#A'], listed), listed)
+  assert.deepEqual(reposOfRefs(['docs/a.md#A'], listed, 'kitepon/bellteam'), ['kitepon/BellTeam'])
+  assert.deepEqual(reposOfRefs(['docs/a.md#A'], listed), [])
   assert.equal(latticeRunReads({ args: ['diagrams', 'fetch', 'a.md#A'] }), true)
   assert.equal(latticeRunReads({ args: ['todo', 'diagrams', 'show'] }), true)
   assert.equal(latticeRunReads({ args: ['todo', 'diagrams', 'set'] }), false)
   validateLatticeEffect('members.list', { jobTitle: true, sessions: true })
   validateLatticeEffectResult('members.list', { members: [{ id: 'b', name: 'n', color: 'c', avatarVersion: 'v', deleting: false, session: 's' }] })
   validateLatticeEffect('clones.held', { botId: 'b', readyKeys: ['a/p/t'], inProgressCloneTasks: [], drawingKeys: ['a/p/t'] })
+})
+
+const TOKEN = 'dummy-token', HEADER = Buffer.from(`x-access-token:${TOKEN}`).toString('base64')
+const AUTH = { exitCode: 1, code: 'DIAGRAM_REPO_AUTH_FAILED' }
+
+test('private repository: the token is in that process env only, never argv', async t => {
+  const home = await mkdtemp(join(tmpdir(), 'lattice-cred-'))
+  t.after(() => rm(home, { recursive: true, force: true }))
+  const spawned = []
+  const spawnImpl = (_, argv, options) => {
+    spawned.push({ argv, env: options.env })
+    const child = new EventEmitter()
+    child.stdout = new EventEmitter(); child.stderr = new EventEmitter(); child.kill = () => {}
+    setImmediate(() => { child.stderr.emit('data', Buffer.from('{"code":"DIAGRAM_REPO_AUTH_FAILED"}\n')); child.emit('close', 1) })
+    return child
+  }
+  const cli = createLatticeCli({ bin: '/x', chartsRoot: home, home, stateDir: home, spawnImpl })
+  assert.deepEqual(await cli.fetchDiagrams('o/R', 25), AUTH)
+  await cli.fetchDiagrams('o/R', 25, TOKEN)
+  assert.equal('GIT_CONFIG_COUNT' in spawned[0].env, false)
+  assert.equal(spawned[1].env.GIT_CONFIG_KEY_0, 'http.https://github.com/o/R.git.extraheader')
+  assert.equal(spawned[1].env.GIT_CONFIG_VALUE_0, `Authorization: Basic ${HEADER}`)
+  assert.equal(spawned[1].argv.join(' ').includes(HEADER) || spawned[1].argv.join(' ').includes(TOKEN), false)
+})
+
+// private = refuses without a token; 'o/locked' refuses the token too.
+function privateCore({ listed, stored = () => false }) {
+  const fetched = []
+  const cli = { fetchDiagrams: async (repo, seconds, token) => {
+    fetched.push([repo, token ?? null])
+    return repo === 'o/public' || token && repo !== 'o/locked' ? { exitCode: 0 } : AUTH
+  } }
+  const diagramGate = { config: () => ({ state: 'on', repos: listed }), store: repo => stored(repo) ? '.' : '/nonexistent', env: () => ({}), apply: () => {} }
+  return { fetched, core: createLatticeCore({ cli, diagramGate, log: () => {} }) }
+}
+
+test('private repository: anonymous first, then one token; the outcome is reported', async () => {
+  const { fetched, core } = privateCore({ listed: ['o/public', 'o/secret', 'o/locked'] })
+  const asked = []
+  const run = (answer, ...repos) => core.run({ from: 'bot-0000000a', projectId: 'alpha', args: ['diagrams', 'fetch', ...repos.map(repo => `${repo}@abc:a.md#A`)], input: null },
+    async (method, params) => { asked.push([method, params.repository]); return answer() })
+  const granted = () => ({ ok: true, token: TOKEN })
+  assert.deepEqual((await run(granted, 'o/public', 'o/secret', 'o/locked')).result.repositories, [
+    { repo: 'o/public', exitCode: 0 }, { repo: 'o/secret', exitCode: 0 }, { repo: 'o/locked', ...AUTH, credential: 'refused' }])
+  assert.deepEqual(asked.map(row => row[1]).sort(), ['o/locked', 'o/secret'])
+  assert.deepEqual((await run(() => ({ ok: false, outcome: 'denied' }), 'o/secret')).result.repositories, [{ repo: 'o/secret', ...AUTH, credential: 'denied' }])
+  assert.deepEqual((await run(() => { throw new Error('old body') }, 'o/secret')).result.repositories, [{ repo: 'o/secret', ...AUTH, credential: 'unavailable' }])
+  validateLatticeEffect('diagrams.credential', { repository: 'o/secret' })
+  validateLatticeEffectResult('diagrams.credential', { ok: false, outcome: 'not-registered' })
+  assert.throws(() => validateLatticeEffectResult('diagrams.credential', { ok: false, outcome: 'x' }))
+  assert.equal(fetched.filter(([repo]) => repo === 'o/public').length, 1)
+})
+
+test('private repository: the sweep asks inside its own call, once per account', async () => {
+  const { fetched, core } = privateCore({ listed: ['o/public', 'o/a', 'o/b'] })
+  let answer = () => { throw new Error('busy') }
+  const asked = []
+  const effect = async (method, params) => {
+    if (method !== 'diagrams.credential') return {}
+    asked.push(params.repository)
+    return answer()
+  }
+  const sweep = async () => { await core.nudge({}, effect).catch(() => null); await new Promise(resolve => setImmediate(resolve)) }
+  await sweep()
+  assert.deepEqual(asked, [])
+  await sweep()
+  assert.equal(asked.length, 1)
+  answer = () => ({ ok: true, token: TOKEN })
+  await sweep()
+  assert.deepEqual(fetched.filter(([, token]) => token).map(([repo]) => repo).sort(), ['o/a', 'o/b'])
+  await sweep()
+  assert.equal(asked.length, 2)
+})
+
+test('seat tool: a refused set says why the fetch failed', async () => {
+  const lattice = { run: async params => params.args[0] === 'diagrams'
+    ? { exitCode: 0, result: { repositories: [{ repo: 'o/secret', ...AUTH, credential: 'denied' }] } } : { exitCode: 1, result: { code: 'X' } } }
+  const answer = await latticeToolHandlers.lattice({ lattice, from: 'bot-0000000a', registry: new Map(),
+    args: { project: 'alpha', args: ['todo', 'diagrams', 'set', '--plan', 'p', '--task', 't', '--function', 'a.md#A'] } })
+  assert.deepEqual(answer.diagram_fetch, [{ repo: 'o/secret', code: AUTH.code, credential: 'denied' }])
 })
 
 test('seat tool: fetches before a set, and diagrams is never a seat command', async () => {

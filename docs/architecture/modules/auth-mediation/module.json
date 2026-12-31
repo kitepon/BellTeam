@@ -19,6 +19,7 @@
     "OpenD unlock (a fixed run: the helper unlocks trade on one OpenD from the item's stdin secret; only a status leaves)",
     "audit retention archive (parent-only: retention.list / retention.read / retention.archived; offers closed request audit files and marks the copied ones)",
     "browser-login (parent-only: browserLogin.acquire, the body's built-in browser gets username, password and a computed TOTP code for one fixed origin; totp_secret never leaves)",
+    "repo-read (parent-only: repoRead.acquire, the body's diagram fetch gets the read-only GitHub token of one granted account)",
     "browser-login-seat (parent-only: browserLogin.acquireForBot, a Bot's own granted login; username, password and a computed TOTP code go to the body's browser, never to the seat)"
   ],
   "uses": [
@@ -58,6 +59,7 @@
     "src/auth-mediation/items.mjs",
     "src/auth-mediation/env.mjs",
     "src/auth-mediation/redact.mjs",
+    "src/auth-mediation/repo-read.mjs",
     "src/auth-mediation/identity.mjs",
     "src/auth-mediation/service.mjs",
     "src/auth-mediation/keyuse.mjs",
@@ -87,6 +89,7 @@
     "scripts/auth-mediation/grant",
     "scripts/auth-mediation/opend-unlock.mjs",
     "scripts/auth-mediation/auth-admin",
+    "test/auth-mediation-repo-read.test.mjs",
     "test/auth-mediation-audit-tail.test.mjs",
     "test/auth-mediation-audit-bounded.test.mjs",
     "test/auth-mediation-audit-log.test.mjs",

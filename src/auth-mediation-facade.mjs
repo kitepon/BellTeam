@@ -75,6 +75,12 @@ export function createAuthMediationBrowserLogin({ controller }) {
   return { browserLogin: ({ item, origin }) => call('browserLogin.acquire', { item, origin }) }
 }
 
+// Parent-only port for the diagram gate's private fetch (auth-mediation README F30): it answers with a raw token, so it is handed to the Lattice effect diagrams.credential alone.
+export function createAuthMediationRepoRead({ controller }) {
+  const call = makeCall(controller)
+  return { repoRead: ({ repository }) => call('repoRead.acquire', { repository }) }
+}
+
 // Parent-only port for browser_sign_in (auth-mediation README F29): the login of the Bot the body authenticated, under that Bot's own grant. Handed to the browser service alone.
 export function createAuthMediationSeatBrowserLogin({ controller }) {
   const call = makeCall(controller)
