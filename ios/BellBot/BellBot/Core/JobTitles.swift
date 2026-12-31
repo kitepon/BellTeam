@@ -8,6 +8,13 @@ struct JobTitle: Decodable, Identifiable, Equatable { let id: String; let name: 
 
 struct JobTitlesResponse: Decodable { let version: Int; let titles: [JobTitle] }
 
+extension [JobTitle] {
+    /// The default a new member takes, "" when absent. Its name follows the app language (and the Owner can rename it), so only the id finds it.
+    var generalId: String { first { $0.id == "general" }?.id ?? "" }
+    /// Whether a save must send the choice ("" is None); `current` is the member's title, nil for a new member.
+    func needsAssignment(_ choice: String, current: String?) -> Bool { choice != (current ?? generalId) }
+}
+
 struct JobTitleChange: Decodable, Equatable {
     let op: String
     var id: String? = nil

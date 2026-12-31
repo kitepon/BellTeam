@@ -374,6 +374,7 @@ flowchart TD
 | 強調 | `MarkdownHighlight(text, fromUTF16, token)`をフォークの`markdownHighlight`で渡し、表示中の本文から最初の一致（目安以降を先）を塗る。一致しなければ何もしない。数秒後に`jumpHighlight`を外し、行が作り直されても再び塗らない |
 | 吹き出しのアイコン行（a301） | `BubbleActions`。吹き出し（画像だけの行は画像）の下に、右端をそろえて返信・転送・コピーの小さなアイコンを並べる（重ねる配置は一覧の高さ計算を乱し、過去へ引くと位置が飛ぶので使わない）。返信は`onReply`、転送は`onForward`（既存の`ForwardSheet`。アイコンは箱から真上に出る矢印`square.and.arrow.up`で、返信の矢印と向きが対称にならない）、コピーは本文全体を`UIPasteboard`へ（2秒チェックに変わる）。各項目は動作がある行だけ（`onReply`/`onForward`が無い仮行・カードは出ない、本文が無ければコピーは出ない）。識別子`message-reply-/forward-/copy-<id>`。長押しの選択メニューと「引用して返信」はそのまま |
 | 左スワイプ（a300） | `MessageRow`の`replySwipe`。`onReply`がある行（`isQuotable`）だけ。受けは行のセル（`ConversationCell`）に付けるUIKitの`UIPanGestureRecognizer`（`LeftSwipe`）で、横が縦の1.5倍超の左ドラッグの時だけ始まる。それ以外のドラッグでは始まらないので、ログの縦スクロール・文字選択・iOS標準の右スワイプでの「戻る」はOSの判定のまま動く。行が指に付いて最大約48pt動き、56pt超で離すと`onReply`（長押しメニューの「返信」と同じ`startReply`）を一度呼んで戻る。SwiftUIの`DragGesture`は使わない（行に付けると、ログの縦スクロールが始まる角度が縦から約50°へ狭まり、右スワイプの「戻る」も止まった。a424）。Mac Catalystには付けない（マウスのドラッグが文字選択になるため） |
+| 引用文の色 | 本文の引用（Markdownのblockquote）と返信の引用文・「元のメッセージを表示できません」は`BellTheme.ink`（どの色のメンバーの吹き出しでも4.5:1以上）。`muted`はアクセント色の吹き出しの上で4.5:1に届かないので使わない。アプリはライト表示だけ |
 | 対象外 | Botからの返信、Bot間の行への返信、引用の連鎖 |
 
 試験：`BellBotTests/ReplyReferenceTests`（復号・snapshot・送信本文・仮行）、`BellBotUITests/ConversationReplyUITests`（吹き出しのアイコン行の返信・転送・コピー、左スワイプで帯が出る、長押しで選択→メニュー→帯→取消→送信→引用→古い元へ移動、部分引用の送信と強調。fixtureは`test/helpers/conversation-reply-server.mjs`、環境変数`BELLTEAM_REPLY_FIXTURE_URL`）。

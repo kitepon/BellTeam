@@ -517,7 +517,7 @@ struct BotEditor: View {
     }
 
     /// The 一般 title: the default a new member takes (fixed requirement 4); the 役職 step is skipped when the choice is still this.
-    private var generalJobTitleId: String { jobTitleChoices?.first { $0.name == "一般" }?.id ?? "" }
+    private var generalJobTitleId: String { jobTitleChoices?.generalId ?? "" }
 
     private func loadJobTitleChoices() async {
         guard let titles = try? await store.api.jobTitles().titles else { return }
@@ -559,7 +559,7 @@ struct BotEditor: View {
                 saveResult = .saved
             }
             // Every server before the job-title release lacks the route; the picker is hidden there (choices nil), so nothing is sent.
-            if jobTitleChoices != nil, let botId = initial?.id ?? createdBotId, jobTitleId != (initial?.jobTitleId ?? generalJobTitleId) {
+            if let choices = jobTitleChoices, let botId = initial?.id ?? createdBotId, choices.needsAssignment(jobTitleId, current: initial?.jobTitleId) {
                 try await store.api.assignJobTitle(botId: botId, jobTitleId: jobTitleId)
             }
             do { try await store.refresh(origin: .memberSave) } catch { /* 保存自体は完了済み */ }

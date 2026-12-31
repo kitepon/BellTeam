@@ -1,5 +1,8 @@
 using System.Text.Json.Serialization;
 using System.Text.Json;
+using System.Text.RegularExpressions;
+using Markdig;
+using Markdig.Extensions.EmphasisExtras;
 
 namespace BellTeam.Core;
 
@@ -30,7 +33,16 @@ public sealed record RecentMessage
     public Member? Sender { get; init; }
     // A room's newest row by a clone; the Bot list's recent carries none.
     [JsonPropertyName("from_seat"), JsonConverter(typeof(MessageSeatReader))] public MessageSeat? FromSeat { get; init; }
-    public string Preview => Kind == "peer" ? CoreStrings.Models_Preview_1 : string.IsNullOrWhiteSpace(Message) ? CoreStrings.Models_Preview_2 : Message.Replace('\n', ' ');
+    public string Preview => Kind == "peer" ? CoreStrings.Models_Preview_1 : string.IsNullOrWhiteSpace(Message) ? CoreStrings.Models_Preview_2 : PlainText(Message);
+    private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().UsePipeTables().UseEmphasisExtras(EmphasisExtraOptions.Strikethrough).UseAutoLinks().DisableHtml().Build();
+    // Markdig's plain-text writer leaves "[x]" in place.
+    private static readonly Regex TaskMark = new(@"^(\s*(?:[-*+]|\d+[.)])[ \t]+)\[[ xX]\][ \t]+", RegexOptions.Multiline);
+    // One-line list preview: the message without its Markdown marks. A message that is only marks stays as written.
+    private static string PlainText(string message)
+    {
+        var line = string.Join(' ', Markdown.ToPlainText(TaskMark.Replace(message, "$1"), Pipeline).Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
+        return line.Length > 0 ? line : message.Replace('\n', ' ');
+    }
 }
 public sealed record ActiveFallback(string Harness = "", string Model = "", string? ReasoningEffort = null, string? ModelLabel = null);
 // Bot item `clones`: the clones the Owner can address now (clone-chat.md "Ports"); absent when none.
