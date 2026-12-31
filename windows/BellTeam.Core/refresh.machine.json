@@ -1,0 +1,81 @@
+{
+  "id": "windows-event-refresh",
+  "version": "1",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when a server event asks for a read",
+      "on": {
+        "REQUEST": {
+          "target": "reading",
+          "actions": {
+            "type": "read"
+          }
+        }
+      }
+    },
+    "reading": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the list read answers, fails or is cancelled",
+      "on": {
+        "REQUEST": {
+          "target": "readingAsked"
+        },
+        "READ": {
+          "target": "idle"
+        },
+        "FAILED": {
+          "target": "idle",
+          "description": "the event stream is cancelled and reconnects"
+        },
+        "CANCELLED": {
+          "target": "idle"
+        }
+      }
+    },
+    "readingAsked": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "events arrived during the read and share one more read; ends when the read answers, fails or is cancelled",
+      "on": {
+        "READ": {
+          "target": "spacing"
+        },
+        "FAILED": {
+          "target": "idle",
+          "description": "the event stream is cancelled and reconnects"
+        },
+        "CANCELLED": {
+          "target": "idle"
+        }
+      }
+    },
+    "spacing": {
+      "entry": {
+        "type": "watchCancel"
+      },
+      "exit": {
+        "type": "unwatchCancel"
+      },
+      "after": {
+        "1000": {
+          "target": "reading",
+          "actions": {
+            "type": "read"
+          }
+        }
+      },
+      "on": {
+        "SPACING_CANCELLED": {
+          "target": "idle"
+        }
+      }
+    }
+  }
+}
