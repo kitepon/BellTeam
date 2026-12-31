@@ -106,6 +106,11 @@ const RESUME_RETRY_MS = 60_000
 const KILLED_WAIT_DELAYS_MS = [1000, 5000, 25_000, 60_000]
 const killedFromOutside = error => error?.code === 'AITERM_WAIT_INVALID' && ['SIGKILL', 'SIGTERM', 'SIGHUP', 'SIGINT'].includes(error.signal)
 const hopLost = error => error?.code === 'AITERM_WAIT_INVALID' && error.waitLayer === 'ssh'
+// wait-contract.md "The CLI exits during a turn": how often a followed turn's seat is read; two dead reads in a row end it.
+const SEAT_EXIT_CHECK_MS = 60_000
+const cliExitedTurn = () => Object.assign(new Error('AITERM_TURN_CLI_EXITED'), { waitOutcome: 'closed', turnCompleted: true })
+// A dead read counts only when it names a launch and that launch is the turn's.
+const deadSeatOf = (seat, launchId) => seat?.state === 'dead' && Boolean(seat.launch_id) && (!launchId || seat.launch_id === launchId)
 const unsettledTurn = () => Object.assign(new Error('AITERM_TURN_UNSETTLED: the seat stream says idle while Aiterm still reports the turn running'), { waitOutcome: 'unsettled' })
 const SCREEN_SHARE_MS = 500
 // limit-wait.md: a held delivery re-asks every 6 h at most; no refusal for this long means nothing is held any more.
@@ -348,6 +353,7 @@ async function writeLocalImage(path, bytes) {
 export function turnFailureWords(message) {
   const reason = /^AITERM_TURN_(?:ERROR|RATE_LIMITED): (.+)$/su.exec(String(message))?.[1]?.trim()
   if (reason) return reason
+  if (String(message) === 'AITERM_TURN_CLI_EXITED') return 'AIのプログラムが途中で止まったため、このターンはここで止まりました。'
   if (String(message) === 'AITERM_TURN_CLOSED') return '席が閉じられたため、このターンはここで止まりました。'
   if (String(message) === 'AITERM_TURN_RATE_LIMITED') return '利用上限に達したため、このターンはここで止まりました。'
   return 'このターンの終わりを確かめられませんでした。'
@@ -388,8 +394,10 @@ const resumedRunningFastKept = (bot, receipt) => bot.fastMode === true && receip
   && receipt.startup?.reason === 'turn_running' && receipt.fast_error?.code === 'FAST_MODE_UNCONFIRMED'
 
 export class AitermTransport {
-  constructor({ screenShareMs = SCREEN_SHARE_MS, resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, assertBrowserInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, geminiWebSeat = null, geminiWebImageTray = null, seatStream = null, localSeatMcp = null, openCode = null, openCodeKey = null, rateLimitFallback = null, refastRetry = 30_000, launchGate = null, rulesRevision = null, killedWaitDelays = KILLED_WAIT_DELAYS_MS } = {}) {
+  constructor({ screenShareMs = SCREEN_SHARE_MS, resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, assertBrowserInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, geminiWebSeat = null, geminiWebImageTray = null, seatStream = null, localSeatMcp = null, openCode = null, openCodeKey = null, rateLimitFallback = null, refastRetry = 30_000, launchGate = null, rulesRevision = null, killedWaitDelays = KILLED_WAIT_DELAYS_MS, seatExitCheckMs = SEAT_EXIT_CHECK_MS } = {}) {
     this.killedWaitDelays = killedWaitDelays
+    this.seatExitCheckMs = seatExitCheckMs
+    this.exitedLaunches = new Map() // session_id -> launch_id whose CLI exit ended a turn here; that turn is never shown running again
     this.launchGate = launchGate
     this.backgroundSummary = backgroundSummary
     this.summaryJobs = new Set()
@@ -2681,6 +2689,10 @@ export class AitermTransport {
     const listed = result?.structuredContent?.sessions
     await this.#offerMachineStreams([...(Array.isArray(listed) ? listed : []), ...(extra?.listed ?? [])], readAt)
       .catch(error => process.stderr.write(`BellTeam machine stream resume: ${error?.message}\n`))
+    // A dead CLI leaves its turn record open (Codex rollout): the launch that ended here is idle and not live.
+    if (this.exitedLaunches.size && Array.isArray(data?.seats)) data = { ...data, seats: data.seats.map(seat =>
+      seat?.launch_id && this.exitedLaunches.get(seat.session_id) === seat.launch_id
+        ? { ...seat, turn: { state: 'idle' }, ...(typeof seat.current_command === 'string' ? { current_command: 'bash' } : {}) } : seat) }
     this.workState.endRead(read, data)
     try { this.seatViewShadow.compare(aiterm, result) } catch { this.seatViewShadow.unavailable++ }
     if (this.seatMcpSeen && Array.isArray(data?.seats)) this.resumeLostRoutes(bots, data.seats)
@@ -2689,7 +2701,7 @@ export class AitermTransport {
       throw new Error(`AITERM_SEAT_TURNS_INVALID: ${data.error ?? data.schema}`)
     // Codex rows keep the watch/wait contract; other rows carry their launch for the word-watch start check.
     return new Map(data.seats.filter(seat => seat?.session_id).map(seat => [seat.session_id, baseHarness(seat.harness) === 'codex-cli' && seat.turn?.wait_process || !seat.turn
-      ? seat.turn : { ...seat.turn, codex: false, launch_id: seat.launch_id }]))
+      ? seat.turn && (seat.launch_id ? Object.assign(seat.turn, { launch_id: seat.launch_id }) : seat.turn) : { ...seat.turn, codex: false, launch_id: seat.launch_id }]))
   }
 
   // remote-seat.md "Resume after the route came back" (t29): the forward was rebuilt after this seat launched and its CLI has
@@ -2877,17 +2889,20 @@ export class AitermTransport {
       } : null
       const interim = say ? this.followInterim(session, receipt, say, { from: turn.interim_from, turnId: turn.turn_id, client: lease?.client }) : null
       let turnCompleted = false, limited = false, clean = false
+      // A words-only watch has no waiter: the exit check is its only way to end on a dead CLI.
+      const exit = wordsOnly ? this.#watchSeatExit(turn.launch_id, session, lease?.client) : null
       try {
         let failure = null
-        await Promise.race([watch.ended, wordsOnly ? watch.ended : this.waitUntilDone(turn, watch.stop.signal, session, null, lease?.client ?? null)
+        await Promise.race([watch.ended, (exit ? exit.seen.then(() => { throw cliExitedTurn() })
+          : this.waitUntilDone(turn, watch.stop.signal, session, null, lease?.client ?? null))
           .then(() => { turnCompleted = true }, error => { failure = error; turnCompleted = error.turnCompleted === true })])
         const seen = await interim?.stop()
         clean = !failure && !watch.stop.signal.aborted
         if (!failure || watch.stop.signal.aborted) return
         void reportExecutionFailure(this.reportError, bot.id, 'seat_watch', failure)
         // エラーや利用上限で終わったターンは、配送したターンと同じく、記録に知らせが無い時だけAitermが返した理由を出す。
-        if (interim && !seen.error && /^AITERM_TURN_(ERROR|RATE_LIMITED)/u.test(failure.message))
-          await say([{ text: failure.message, kind: 'error' }])
+        if (say && !seen?.error && /^AITERM_TURN_(?:ERROR|RATE_LIMITED|CLI_EXITED)\b/u.test(failure.message))
+          await say([{ text: turnFailureWords(failure.message), kind: 'error' }])
         else {
           try { process.stderr.write(`BellTeam seat turn: ${turnCompleted ? failure.message : JSON.stringify(executionFailureReport(bot.id, 'seat_watch', failure))}\n`) }
           catch { /* Logging must not end a running native turn. */ }
@@ -2897,6 +2912,7 @@ export class AitermTransport {
         try { process.stderr.write(`BellTeam seat turn error: ${JSON.stringify(executionFailureReport(bot.id, 'seat_watch', error))}\n`) }
         catch { /* Logging must not end a running native turn. */ }
       } finally {
+        exit?.stop()
         // A failed waiter does not prove native completion; the existing seat observer ends this watch.
         if (!turnCompleted && !watch.stop.signal.aborted) await watch.ended
         // harness-accounts.md: a turn the seat ran by itself to a normal end came after the cut.
@@ -3405,6 +3421,12 @@ export class AitermTransport {
           // An unreadable native identity (Aiterm reason identity_unknown) is not a replaced seat: nothing typed, so it is neither closed nor relaunched.
           // delivery-details.md "Seat input unusable": Aiterm proved the agent cannot take input (not foreground after fg / cooked tty), so its turn cannot be progressing: close (hibernate keeps the conversation) and relaunch.
           const unusable = SEAT_INPUT_UNUSABLE.includes(refusal.code)
+          // wait-contract.md "The CLI exits during a turn": the exit check is about to end the turn still followed on this launch.
+          // Closing now would end it as unknown and drop an unread answer. Only `dead` is held: `unknown` never ends by itself.
+          if (!unusable && !refusal.agentResumeResult && this.#followsDeadTurn(bot.id, observed, executionJob)) {
+            recoveryExit(bot, 'exit_check_pending', refusal, observed)
+            throw seatTurnRunning(refusal)
+          }
           if ((turnRunning && !unusable) || refusal.agentResumeResult?.reason === 'identity_unknown') {
             recoveryExit(bot, turnRunning ? 'turn_running' : 'identity_unknown_kept', refusal, observed)
             // delivery-details.md "動いているターンで入力を受けない席": nothing typed and the turn will end, so the receipt keeps the same ID queued (BugHub 3beb1932 / b740c850).
@@ -3481,6 +3503,12 @@ export class AitermTransport {
       await this.removeTemporaryImages(imageFiles)
       throw error
     }
+  }
+
+  #followsDeadTurn(botId, observed, own) {
+    const followed = launchId => Boolean(launchId) && deadSeatOf(observed, launchId)
+    return followed(this.activity.watches.get(botId)?.launchId)
+      || this.activity.of(botId).some(item => item !== own && !item.nativeUnconfirmed && !item.nativeTerminal && followed(item.receipt?.launch_id))
   }
 
   // agent_launchのreadyとpty_sendの入力受付確認はAitermの中で別々の30秒予算。起こした直後の席は入力欄を描いた後も
@@ -3676,7 +3704,36 @@ export class AitermTransport {
     })
   }
 
-  // Parks when the engine leaves; 'there', { state, reason } when the seat is gone, or null = nothing proven.
+  // Reads the seat every seatExitCheckMs; `seen` resolves once two reads in a row prove this launch's CLI gone, and never otherwise.
+  // A failed or late read, or any other state, starts the count again. `suspended` = a lost wait has not been read again yet.
+  #watchSeatExit(launchId, session, client, suspended = () => false) {
+    const stopped = new AbortController()
+    const end = AbortSignal.any([stopped.signal, this.leaving.signal])
+    let timer = null, dead = 0, resolve
+    const seen = new Promise(done => { resolve = done })
+    const next = () => {
+      if (end.aborted) return
+      timer = setTimeout(async () => {
+        let seat = null
+        if (!suspended()) {
+          const limit = AbortSignal.any([end, AbortSignal.timeout(this.seatExitCheckMs)])
+          try { seat = (await abortable((client ?? this.client).call('pty_observe', { session_id: session }, { signal: limit }), limit)).structuredContent } catch { /* unproven */ }
+        }
+        if (end.aborted) return
+        dead = !suspended() && deadSeatOf(seat, launchId) ? dead + 1 : 0
+        if (dead < 2) return next()
+        this.exitedLaunches.set(session, seat.launch_id)
+        process.stderr.write(`BellTeam Aiterm: turn ended, the CLI exited (${seat.reason ?? 'no reason'}): ${session}\n`)
+        resolve()
+      }, this.seatExitCheckMs)
+      timer.unref?.() // the check alone never keeps the process alive: the wait it watches does
+    }
+    end.addEventListener('abort', () => clearTimeout(timer), { once: true })
+    next()
+    return { seen, stop: () => stopped.abort() }
+  }
+
+  // Parks when the engine leaves; 'there', { state, reason, launch_id } when the seat is gone, or null = nothing proven.
   async #seatAfterLoss(launchId, session, signal, client) {
     const leaving = this.leaving.signal, end = signal ? AbortSignal.any([signal, leaving]) : leaving
     if (end.aborted) return leaving.aborted ? parked() : null
@@ -3686,7 +3743,7 @@ export class AitermTransport {
     if (leaving.aborted) return parked()
     const relaunched = Boolean(launchId && seat?.launch_id && seat.launch_id !== launchId)
     if (relaunched) return { state: 'relaunched' }
-    if (seat?.exists === false && seat.state === 'missing' || seat?.state === 'hibernated' || seat?.state === 'dead') return { state: seat.state, reason: seat.reason }
+    if (seat?.exists === false && seat.state === 'missing' || seat?.state === 'hibernated' || seat?.state === 'dead') return { state: seat.state, reason: seat.reason, launch_id: seat.launch_id }
     return seat?.exists === true && ['busy', 'idle', 'blocked'].includes(seat.state) && (!launchId || seat.launch_id === launchId) ? 'there' : null
   }
 
@@ -3695,9 +3752,15 @@ export class AitermTransport {
     let kills = 0 // consecutive lost waits: killed from outside, or the SSH hop
     let lost = false // a wait was lost and the seat has not been seen alive since
     let hopAt = null // first lost SSH hop since the seat was last seen
-    while (!signal?.aborted) {
+    const exit = this.#watchSeatExit(receipt.launch_id, session, client, () => lost)
+    const abandon = new AbortController() // ends the running wait once the CLI is proven gone
+    const waitSignal = signal ? AbortSignal.any([signal, abandon.signal]) : abandon.signal
+    const exited = exit.seen.then(() => { abandon.abort(); if (job) this.workState.invalidate(job.bot.id); throw cliExitedTurn() })
+    exited.catch(() => {})
+    try { while (!signal?.aborted) {
       let result
-      try { result = await this.waitStep(receipt, signal, session, client) } catch (error) {
+      try { result = await Promise.race([this.waitStep(receipt, waitSignal, session, client), exited]) } catch (error) {
+        if (abandon.signal.aborted) await exited
         // wait-contract.md: only the reader died or lost its link. Read again from the same receipt.
         const hop = hopLost(error)
         if (!hop && !killedFromOutside(error)) throw error
@@ -3721,7 +3784,8 @@ export class AitermTransport {
         // wait-contract.md "A terminal that comes back without the seat": aiterm-wait only reads records and never says so.
         const seat = await this.#seatAfterLoss(receipt.launch_id ?? result.launch_id, session, signal, client)
         if (signal?.aborted) break
-        if (seat === 'there') { lost = false; hopAt = null }
+        // A dead seat of this launch is left to the exit check: a turn that ended just before the exit still wins.
+        if (seat === 'there' || deadSeatOf(seat, receipt.launch_id)) { lost = false; hopAt = null }
         else if (seat) {
           // wait-contract.md "A seat proven gone after a lost link": only a read of this turn's own launch proves it had not ended.
           endedWithSeat = hopAt !== null && Boolean(receipt.launch_id) && result.launch_id === receipt.launch_id
@@ -3754,6 +3818,7 @@ export class AitermTransport {
       throw Object.assign(new Error(`AITERM_TURN_${String(result.outcome).toUpperCase()}`), { waitOutcome: result.outcome, ...(endedWithSeat ? { turnCompleted: true } : {}), ...(envelopeCode ? { waitFailureCode: envelopeCode } : {}), ...(waitFailure ? { waitFailure } : {}) })
     }
     throw new Error('AITERM_WAIT_STOPPED')
+    } finally { exit.stop() }
   }
 
   async removeTemporaryImages(imageFiles = []) {
