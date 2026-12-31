@@ -723,6 +723,7 @@ public sealed partial class SettingsWindow
         }
         page.Children.Add(FormSection(AppStrings.SettingsPages_DisplayPage_2, group, AppStrings.SettingsPages_DisplayPage_7));
         page.Children.Add(FormSection(AppStrings.AppLanguage_Section, new GroupCard(Row(LanguageRow(notice))))); page.Children.Add(notice);
+        await AppendOwnerLanguageAsync(page, token);
         await AppendFeatureSectionAsync(page, AppStrings.SettingsPages_Heading_ThinkingDisplay, token, "thinkingDisplay");
     }
 
@@ -742,6 +743,39 @@ public sealed partial class SettingsWindow
         var row = new Grid(); row.ColumnDefinitions.Add(new ColumnDefinition()); row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.Children.Add(Text(AppStrings.AppLanguage_Section, 13)); Grid.SetColumn(combo, 1); row.Children.Add(combo);
         return row;
+    }
+
+    // The language AIs write in (not the app's display language). Shown only when the server has the setting.
+    private async Task AppendOwnerLanguageAsync(Panel page, CancellationToken token)
+    {
+        var api = workspace.Planning; var holder = new StackPanel(); page.Children.Add(holder);
+        try
+        {
+            var stored = (await api.OwnerAsync(token)).Owner.Language; token.ThrowIfCancellationRequested();
+            if (stored is null) return;
+            var options = new[] { new FormOption("", CoreStrings.OwnerLanguage_Match) }.Concat(AppLanguage.Choices.Select(choice => new FormOption(choice.Id, choice.Name))).ToArray();
+            var combo = new ComboBox { ItemsSource = options, DisplayMemberPath = nameof(FormOption.Label), SelectedValuePath = nameof(FormOption.Id), SelectedValue = stored, FontSize = 13, Padding = new Thickness(10, 5, 10, 5), HorizontalAlignment = HorizontalAlignment.Right, MinWidth = 220, MaxWidth = 360 };
+            System.Windows.Automation.AutomationProperties.SetName(combo, CoreStrings.OwnerLanguage_Title);
+            var notice = new StackPanel();
+            combo.SelectionChanged += async (_, _) =>
+            {
+                if (combo.SelectedValue is not string id || id == stored) return;
+                notice.Children.Clear(); combo.IsEnabled = false;
+                try
+                {
+                    var (value, error) = await api.ChooseOwnerLanguageAsync(id, stored, Token);
+                    stored = value; combo.SelectedValue = value;
+                    if (error is not null) notice.Children.Add(Banner(ErrorText(error)));
+                }
+                catch (OperationCanceledException) when (Token.IsCancellationRequested) { }
+                finally { combo.IsEnabled = true; }
+            };
+            var row = new Grid(); row.ColumnDefinitions.Add(new ColumnDefinition()); row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.Children.Add(Text(CoreStrings.OwnerLanguage_Title, 13)); Grid.SetColumn(combo, 1); row.Children.Add(combo);
+            holder.Children.Add(FormSection(CoreStrings.OwnerLanguage_Title, new GroupCard(Row(row)), CoreStrings.OwnerLanguage_Note)); holder.Children.Add(notice);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception error) { holder.Children.Add(Banner(ErrorText(error))); }
     }
 
     // ---- 利用と課金 ----
