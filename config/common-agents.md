@@ -164,18 +164,10 @@ SECTION diagrams
     EXCEPT: keep active ADRs in `docs/adr/`.
 
 SECTION guards
-  RULE guards.stopping-is-not-safety
-    FACT: stopping/refusing never makes software safe and harms users. NEVER treat a stop, refusal or restriction as safe.
   RULE guards.unknown-is-not-danger
     MAY: stop on unknown state only when unknown itself is dangerous (railways, cars, power plants and the like).
-  RULE guards.named-protection
-    MAY: add a guard/refusal/lock/fail-safe only with an explicit protection: data loss, wrong target connection, secret exposure, privilege escalation, or overwriting existing state.
   RULE guards.self-exit
-    WHEN: a guard is unavoidable  DO: prove self-exit on the state diagram before implementing.
-  RULE guards.give-up-is-a-guard
-    WHEN: an operation fails/refuses while the system could still proceed (wake, start, send)  DO: count it as a guard.
-  RULE guards.remove-unnamed
-    WHEN: an existing guard lacks named protection or self-exit  DO: remove it. NEVER repair, tune or add a timeout to it.
+    WHEN: a guard (stop, refusal, lock, fail-safe) is unavoidable  DO: prove self-exit on the state diagram before implementing.
 
 SECTION verification
   RULE verification.minimal
