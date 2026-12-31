@@ -60,10 +60,9 @@ export async function openCodeFuel(model, openCode) {
 // usage's /api/models edge puts the suffix in the caller's language from `fuel`.
 export const openCodeModelName = model => fuelOf(model.id) ? `${model.display_name ?? model.id}（${FUEL_NAMES[fuelOf(model.id)]}）` : model.display_name
 
-// The parent's side of the port: usage owns the switch, runtime owns the key (openCodeKey()).
-export const openCodePort = ({ settings, seatRuntime = null }) => ({
+// The parent's side of the switch port; usage owns the setting. The key port is runtime's openCodeKey.
+export const openCodePort = ({ settings }) => ({
   creditEnabled: async () => {
     try { return settings().configuration('openCodeCredit')?.enabled === true } catch { return false }
   },
-  key: async () => typeof seatRuntime?.openCodeKey === 'function' ? seatRuntime.openCodeKey() : { ok: false, outcome: 'unavailable' },
 })

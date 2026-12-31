@@ -34,6 +34,7 @@ import { ConfigurationIntents } from './configuration-intents.mjs'
 import { acquireConfigurationStateAnchor } from './configuration-state-anchor.mjs'
 import { ConfigurationRequests } from './configuration-requests.mjs'
 import { createManagedTransport } from './aiterm-transport.mjs'
+import { openCodePort } from './opencode-fuel.mjs'
 import { runWaitProcess } from './aiterm-wait-process.mjs'
 import { completedThroughlineTurns, latestThroughlineHandoffContext, throughlineActivity } from './throughline-context.mjs'
 import { AiControl, stopRegisteredWork } from './ai-control.mjs'
@@ -513,6 +514,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     summary: geminiSummary({ timeline: botId => conversationAssembly ? conversationAssembly.run({ kind: 'observer' }, () => (store.timelineView ?? store.timeline).call(store, botId)) : (store.timelineView ?? store.timeline).call(store, botId) }),
     projectRoot: botId => join(root, 'bots', botId), internalPort, callBridgeEnabled: settings.configuration('callBridge').enabled === true,
     callCount: botId => seatMcpCallCount(botId) })
+  models.attachOpenCode?.({ ...openCodePort({ settings: () => settings }), key: openCodeKey })
   models.attachGeminiWeb?.(() => geminiSeat()) // the catalog lists Gemini Web's live picker; MEMBER_HARNESSES (the developer gate) still decides whether it is served
   if (executionFactory) {
     const selection = adoptionFactory({ root }), selected = await selection.read()
@@ -578,7 +580,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
           ...(factory.supportsSeatMcpSeen === true ? { seatMcp: { seen: name => seatMcpSeen(name) } } : {}),
           ...(factory.supportsRemoteUserTools === true ? { userTools: { list: listUserToolsFor, callerReplace: aitermCallerReplaceSupported() } } : {}) } } : {}
       return Object.freeze({ ...factory, createExecutionDispatcher: input => {
-        input = { ...input, ports: { ...input.ports, ...remote, ...harnessPort, ...geminiWebMount, ...imageTrayMount, ...streamPort, ...localMcpPort, ...clonePort, ...openCodeKeyPort, ...(memoryBudget ? { memoryBudget } : {}) } }
+        input = { ...input, ports: { ...input.ports, ...remote, ...harnessPort, ...geminiWebMount, ...imageTrayMount, ...streamPort, ...localMcpPort, ...clonePort, ...(factory.supportsOpenCode === true ? { openCode: openCodePort({ settings: () => settings }) } : {}), ...openCodeKeyPort, ...(memoryBudget ? { memoryBudget } : {}) } }
         if (rateLimitFallback) input.ports.continuation = { ...input.ports.continuation, rateLimitFallback }
         if (factory.supportsRemoteSeats !== true) input.ports.native = refuseRemoteSeatLaunch({ native: input.ports.native, bots,
           botsRoot: join(root, 'bots'), versionId: factory.versionId, record: report => diagnostics.record(report) })
@@ -595,7 +597,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const transport = execution?.transport ?? createManagedTransport({ backgroundSummary, membersAdmission, client: executionClient, harnessCli: usageAssembly?.harnessCli ?? null,
     configurationRequests: new ConfigurationRequests({ client: executionClient, intents: new ConfigurationIntents(join(root, 'state/configuration-intents'),
       { trustedAnchor }) }),
-    reportError: report => diagnostics.record(report), localSeatMcp, openCodeKey, ...seatPorts, ...storagePorts,
+    reportError: report => diagnostics.record(report), localSeatMcp, openCodeKey, openCode: openCodePort({ settings: () => settings }), ...seatPorts, ...storagePorts,
     assertWorkAllowed: () => aiControl.assertEnabled(), requireMember })
   scheduleTurns = transport
   if (!members) bots.currentTurn = botId => transport.currentTurn(botId)
