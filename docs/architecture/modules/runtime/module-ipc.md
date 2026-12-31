@@ -85,11 +85,10 @@ flowchart LR
 | `src/seat-process.mjs`, around `spawnProcess(...)` | `timeOperation('seat.spawn', …)` | runtime |
 | `src/members-entry.mjs` | `watchLoopStalls({ processName: 'members' })` | runtime |
 | `src/diagnostics-entry.mjs` | `watchLoopStalls({ processName: 'diagnostics' })` | diagnostics |
-| `ProcessWaitHost.save` (`process-waits.save`), profiles `gzipSync` (`profiles.gzip`) | `timeOperation` | members |
-| `CloneSeats.save` (`clone-seats.save`) | `timeOperation` | execution |
-| `syncBugCauseLocks` (`bug-lock.sync`) | `timeOperation` | lattice |
 
-The Body does not use `beginOperation`: `running=` lists the three longest, which long-lived requests would fill. `ops=` shows the requests started last, `sync=` the synchronous call that held the thread. An unwrapped call is not named; the counters still separate memory wait from I/O.
+The Body does not use `beginOperation`: `running=` lists the three longest, which long-lived requests would fill. `ops=` shows the requests started last, `sync=` the synchronous call that held the thread.
+
+Limit: only the spawn is wrapped. Another synchronous call is not named; the counters still show an I/O or memory wait. A row is added when a stall line shows it is needed. Not wrapped for this incident: `process-waits.save`, `clone-seats.save` and `bug-lock.sync` were ruled out as its cause, and `gzip` is processor work while the stall used 70 ms of processor time in 7977 ms.
 
 Artifact closures in `scripts/web_gateway_artifact.py` that gain `src/loop-stall-log.mjs`: `diagnostics` (entry) and `EXECUTION_FILES` (holds `seat-process.mjs`); `CONVERSATION_FILES` has it already. The same change adds `uses {module:'conversation', port:'loop-stall-log'}` to `modules/diagnostics/module.json` (agreed by the diagnostics owner, 2026-12-31). The diagnostics child has no `noteOperation` call, so its `ops=` stays empty.
 
