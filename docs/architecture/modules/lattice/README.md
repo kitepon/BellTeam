@@ -568,6 +568,16 @@ flowchart LR
 
 #### All-started state
 
+```mermaid
+stateDiagram-v2
+  [*] --> Waiting: ready task
+  Waiting --> Waiting: main not started, a clone not started, or chart unreadable
+  Waiting --> Reuse: every seat started, standby usable
+  Waiting --> Spawn: every seat started, no standby
+  Reuse --> Waiting: the clone has no task yet
+  Spawn --> Waiting: the clone has no task yet
+```
+
 | Main seat | Clones | Next |
 | --- | --- | --- |
 | idle | any | the main seat is prompted; no clone |
