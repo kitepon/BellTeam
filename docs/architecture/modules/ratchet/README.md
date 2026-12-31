@@ -1,6 +1,6 @@
 # Ratchet共通ルール評価
 
-担当：ギルティ。上流Ratchetを改造せずに使い、BellTeamの共通ルールをツール実行前の警告または拒否として知らせる。図の正本はこのファイル。接続情報は [module.json](module.json)、全体の流れは [data-flow X17](../../data-flow.md)、登録側は [cli-registration](../runtime/cli-registration.md)。
+担当：ギルティ。上流Ratchetを改造せずに使い、BellTeamの共通ルールをツール実行前の警告または拒否として知らせる。図の正本は [module.c4](module.c4)（表示は `diagrams show`）。接続情報は [module.json](module.json)、全体の流れは [data-flow X17](../../data-flow.md)、登録側は [cli-registration](../runtime/cli-registration.md)。
 
 ## 担当と窓口
 
@@ -48,16 +48,6 @@
 上流 Ratchet は PreToolUse の内部期限（100 ms）を超えると、無出力の終了値0で呼び出しを通す。ラッパーと `evaluateRemote` はどちらも `RATCHET_DEADLINE_SCALE=100` を渡し、上限を自分の 4 秒の打ち切りにする（超過は、端末の席でも本体内の席でも `[custom-rules-unavailable]` の警告になる）。大きさで黙って通る呼び出しは「大きすぎる呼び出し」で止める。
 
 設定画面で保存した追加ルールを、登録した端末の CLI 席にも当てる。評価器とルールは本体の1か所だけに置き、端末へは配らない。
-
-```mermaid
-flowchart LR
-  H[端末の席の PreToolUse hook: node -e の1行、ファイル配布なし] -->|hook の stdin + Git の根 + X-Bellteam-Ratchet-Git| F[Aiterm の reverse forward]
-  F -->|POST /api/seat-mcp/ratchet?harness=h、席の資格情報| I[本体の remote seat listener]
-  I -->|evaluateRemote| E[bellteam-ratchet-remote.mjs]
-  E -->|公開版プロファイル、本体内の目印 Git フォルダ| U[同梱の上流 bin/ratchet]
-  C[(state/ratchet-rules/custom-rules.md)] -->|read-only| U
-  E -->|hook 出力そのまま| H
-```
 
 ### 契約（`bellteam.ratchet-remote.v1 (ratchet)`、`bin/bellteam-ratchet-remote.mjs`）
 
@@ -118,36 +108,6 @@ Grok は project の `.claude/settings.json` も読むので、1回のツール�
 
 呼ぶのは execution（担当キロ）の起動準備。本体の route と `EXECUTION_FILES` は integration・distribution（担当モリー）。route は無効・失効の資格情報に今と同じ 400 `BELLTEAM_SEAT_UNRESOLVED` を返してよく、hook は 400 と 401 を同じに扱う。各 harness の登録は端末実機で発火を確かめるまで完了としない。
 
-## 機能図
-
-```mermaid
-flowchart LR
-  Rules[rules/bellteam-rules.md v1] --> List[config/user-guidance]
-  Custom[state/ratchet-rules/custom-rules.md] --> List
-  Port[bin/bellteam-ratchet-rules.mjs get/validate/put] -->|検査後に原子的に置換| Custom
-  Settings[設定画面のAPI] -->|bellteam.ratchet-rules.v1| Port
-  List -->|RATCHET_CONFIG_DIR| Up[上流 bin/ratchet 無改造]
-  Hook[bin/bellteam-ratchet.mjs ラッパー] -->|元のstdinとcwd| Up
-  Up -->|ネイティブ警告| Hook
-  Up -.->|harness-entries.json| Runtime[runtime 単一書込口]
-  Runtime -->|PreToolUse 登録（Antigravity は hooks.json の ratchet グループ、Grok は Claude 登録を読む）| Harness[Claude / Codex / Grok / Cursor / Antigravity]
-  Harness -->|hook stdin| Hook
-  Hook -->|出力は最大1件（構文/バッククォート拒否または警告）| Harness
-  Harness -->|編集/読み取りツールのhook stdin（パス、session_id）| Hook
-  Manifests[(リポの docs/architecture/modules/*/module.json・README.md・module.c4)] -->|read-only| Hook
-  Ledger[(OSの一時ディレクトリ bellteam-ratchet-reads/session)] <-->|読んだREADMEと module.c4 の id を足す・引く| Hook
-  Shown[("state/diagram-gate/sessions/sessionName.json の tasks[].shownModules（書き手は lattice）")] -->|read-only| Hook
-  Transcript[(Claudeの会話記録 transcript_path)] -->|read-only 補助| Hook
-  Hook -->|持ち主の図が未読、または持ち主なしのコードは deny| Harness
-  Hook -->|main/master宛て・force の push、PR一覧未確認の出荷は deny（ローカルの .git/HEAD と台帳だけで判定、通信なし）| Harness
-  Hook --> |CI・リリースの前景待ち（watch、sleep の繰り返し、sleep 後の gh 照会）は deny。通信なし| Harness
-  Hook --> |gh pr create と MCP create_pull_request: testgate verify-tree（ローカル。merge で未起動のチェックがある時は --tree で PR head を照合）| TG[(shared/tools/testgate/current)]
-  Hook --> |gh pr merge / gh api .../merge / MCP merge_pull_request の直前だけ: gh pr view（3秒、失敗は拒否）。緑でないチェックがある時だけ gh api graphql をもう1回（3秒）。通信はこれだけ| GH[(GitHub)]
-  Lock[("<BELLTEAM_ROOT>/state/bug-cause-locks/<botId>.json（書き手はサーバー UID 1001 の Lattice 側 src/lattice）")] -->|read-only、通信なし| Hook
-  Hook --> |kind:bug の原因未記録の席は製品コードの編集を deny（読み・調査・試験・文書は通す）| Harness
-  SeatFs[gemini-web SeatFs.bash] -.->|commandIssue / prCommandIssue / diagramIssue を呼ぶ| Hook
-```
-
 ## データフロー（1回の呼び出し）
 
 1. harness が登録された hook コマンド `node <current>/bin/bellteam-ratchet.mjs hook <h>` を実行し、PreToolUse の JSON（ツール、入力、cwd）を標準入力へ渡す。
@@ -180,20 +140,6 @@ flowchart LR
 
 オーナー裁定（2026-12-26）: GitHub Actions が料金の上限でジョブを起動できない時は、ローカルマシンの CI でマージする。守る対象は変えない（試験を通していないコードを main に入れない）。GitHub の試験が実際に走って落ちた時と、実行中・順番待ちの時は、これまでどおり拒否する。
 
-```mermaid
-flowchart TD
-  M[gh pr merge / gh api merge / merge_pull_request] --> V[gh pr view]
-  V -->|読めない| D[拒否]
-  V -->|Draft| D
-  V -->|全チェック緑| OK[通す]
-  V -->|緑でないチェックあり| Q[gh api graphql: head のツリーと各チェックの annotation]
-  Q -->|読めない・ページ残り・head 不一致| D
-  Q -->|緑でないものに、起動した失敗・実行中・StatusContext が1つでもある| D
-  Q -->|緑でないものが全部「起動していない」| T[testgate verify-tree --tree head のツリー]
-  T -->|記録あり| OK
-  T -->|記録なし・判定不能| E[拒否: head を testgate run で試験するよう案内]
-```
-
 | 状態（`gh pr view` の後） | 出来事 | 次 |
 | --- | --- | --- |
 | 緑でない | 全部が「起動していない」＋ head のツリーの合格記録あり | 通す |
@@ -210,19 +156,6 @@ flowchart TD
 ## Diagram gate (`[diagram-gate]`)
 
 Contract: `no code without the diagrams of its goal` (sections 5, 7, 9 P4/P6). Ratchet only reads; the lattice module writes the two files, the BellTeam host writes the list. Code: `diagramGate` in `bin/bellteam-ratchet-remote.mjs` (shared by the wrapper and `evaluateRemote`, so the execution artifact needs no new file). It runs in both profiles; with no list it is silent.
-
-```mermaid
-flowchart LR
-  H[harness PreToolUse] --> W[wrapper bellteam-ratchet.mjs]
-  T[remote terminal hook node -e] -->|hook stdin + header X-Bellteam-Ratchet-Git| I[seat-mcp ratchet route]
-  I -->|evaluateRemote: botId, sessionName, git| G[diagramGate]
-  W --> G
-  C[(state/diagram-gate/config.json)] -->|read| G
-  S[(state/diagram-gate/sessions/sessionName.json)] -->|read| G
-  G -->|locked sessions only: .git origin, local git diff| R[(seat clone)]
-  M[(docs/architecture/modules module.json)] -->|owner of the file| G
-  G -->|deny, or warnOnly warning| H
-```
 
 State directory: `<BELLTEAM_ROOT, else two above BELLTEAM_PROJECT>/state/diagram-gate`. Seat: `sessionName` = `AITERM_SESSION_ID`, `botId` = last part of `BELLTEAM_PROJECT` (remote: the credential binding). No session name (the user's own CLI) = silent.
 
@@ -263,15 +196,6 @@ MCP matchers for the four write tools are added to the Claude and Codex entries 
 The Body cannot see the terminal's repository. The terminal hook runs the same parser and adds the header `X-Bellteam-Ratchet-Git`: `{origin, root, stagedCode, branchCode}`. `origin`/`root` come from the first write that is not a diagram file and whose folder has an origin (edited path, shell write target, then the directory of `git commit` / `gh pr create`), so a diagram file or `/tmp` file listed first, or `cwd` above the clone, hides nothing. Credentials in the URL are removed. The command travels gzip-compressed to stay under the Windows `cmd` line limit. The route calls `evaluateRemote({harness, body, botId, sessionName, git})` (`git` = the raw header string, parsed here; names agreed with Molly, `molly/ratchet-binding` @ `2eee2a4c`). The gate is judged before the "no custom rules" early answer. The mirrored wrapper on a terminal finds no state directory there and stays silent.
 
 ### State x event
-
-```mermaid
-stateDiagram-v2
-  [*] --> locked: repository listed, no entry, no task or no recorded set
-  locked --> locked: code write refused (warnOnly passes with a warning)
-  locked --> open: todo start / diagrams set / diagrams need
-  open --> open: any write passes
-  open --> locked: the recorded task ends
-```
 
 | Session state | Event | Result -> next |
 | --- | --- | --- |

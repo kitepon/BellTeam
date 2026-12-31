@@ -2,21 +2,7 @@
 
 共通caller実装はモリー、公開契約・認可方針の裁定はRootが所有する。固定root記録writer/有限watch/取消/OS observer機構はruntime（エピネル）。既OwnerQuestionsカードの公開answer→同管理parentのwatch→usage consumer.executeを唯一の契機とする。新HTTP/RPC/daemon/認証画面は追加しない。内部answer拒否/内部harness-auth POST403を維持する。これはsource候補であり実行readyではない。
 
-```mermaid
-flowchart LR
-  Owner[既Ownerカードの公開answer] --> Questions[usage OwnerQuestions 正本]
-  Questions --> Caller[Root 固定question一件のwatch]
-  Plan[管理側の固定planと正規接続参照] --> Caller
-  Caller --> Box[固定origin Approval Box 原本GET]
-  Box --> Consumer[usage consumer.execute 一回]
-  Consumer --> Claim[usage 永続run/session予約・start intent]
-  Claim --> Init[Root initialize許可GET・照会後plan/期限/epoch再検査]
-  Init --> MCP[同接続MCP prepare 一回]
-  MCP --> Capability[Same SDK tools/list: binding-aware auth schema; no release pin]
-  Capability --> Evidence[接続名札出力・root実測証拠の有界待ち]
-  Evidence --> Gate[Root assertAuthorized 各操作直前]
-  Gate --> Box
-```
+流れの図: `integration_olrw_auth`（`diagrams show integration_olrw_auth`）。
 
 callerは固定planからquestionId/依頼者/質問文/選択肢/許可回答を束縛する。実順序は通常カード作成/通知→管理planへID固定→製品反映→親の正本読取/watch接続→その後の公開回答。反映より前に回答済みならそのrunはalready_answeredとして無操作にし、本体起動を妨げない。consumer生成/原本GET/native呼出しも0で、既回答からの自動実行・カードの再作成はしない。再開するなら新しい具体plan/カードを作り、再びOwner判断を受ける。Rootのprocess内重複抑止は補助であり、usageのstate/olrw-authの永続run/消費/全操作intentを代替しない。consumerのcloseは入場停止だけでcancelを発行しない。
 

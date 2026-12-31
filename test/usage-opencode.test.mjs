@@ -86,3 +86,13 @@ test('the OpenCode row signs in through opencode-machine with the trial provider
   }
   await assert.rejects(http(createUsageApi({ harnessAuth: auth, bots, developerAccessAllowed: false }), 'POST', '/api/harness-auth/opencode/start'), { code: 'HARNESS_AUTH_HARNESS_INVALID' })
 })
+
+test('the OpenCode row is corrected on the Antigravity relogin list too', async () => {
+  const bots = new Map([['bot-o', { id: 'bot-o', harness: 'opencode' }]])
+  const list = () => ({ harnesses: [{ id: 'antigravity' }, { id: 'opencode', members: 0 }] })
+  const harnessAuth = { list, listWithAntigravityRelogin: async () => list() }
+  const transport = { client: { connect: async () => {}, sdk: { getServerVersion: () => ({ name: 'aiterm', version: '0.70.183' }) } } }
+  const rows = async developerAccessAllowed => (await http(createUsageApi({ harnessAuth, bots, transport, developerAccessAllowed }), 'GET', '/api/harness-auth')).body.harnesses
+  assert.equal((await rows(true)).find(row => row.id === 'opencode').members, 1)
+  assert.deepEqual((await rows(false)).map(row => row.id), ['antigravity'])
+})

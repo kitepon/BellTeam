@@ -1,0 +1,49 @@
+{
+  "id": "windows-history",
+  "version": "1",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the open conversation or seat reads its first page",
+      "on": {
+        "READ": {
+          "target": "loading"
+        },
+        "FAILED": {
+          "target": "failed"
+        }
+      }
+    },
+    "loading": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the first page answers or fails, or the connection is replaced; sending waits meanwhile",
+      "on": {
+        "DONE": {
+          "target": "idle"
+        },
+        "FAILED": {
+          "target": "failed"
+        }
+      }
+    },
+    "failed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the read failed and nothing is shown; ends when another conversation or seat is opened or the history is cleared",
+      "on": {
+        "CLEAR": {
+          "target": "idle"
+        },
+        "READ": {
+          "target": "loading"
+        }
+      }
+    }
+  }
+}
