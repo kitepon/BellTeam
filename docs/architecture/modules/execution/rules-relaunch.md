@@ -45,6 +45,10 @@ Self-exit of the in-use condition: each counted activity ends by itself (job rel
 
 Self-exit: the guard is a close of an idle seat, and its exit is the wake in the same step; a close that Aiterm refuses leaves the seat as it is and the delivery goes on (not refused). The record is written by the launch, so a seat that relaunched once never matches the old revision again. Protection named: overwriting existing state is not at risk (the relaunch resumes through Throughline memory like any wake); the aim is the Owner's rules reaching the seat.
 
+## gemini-web seats
+
+A gemini-web seat has no launch record, so the check above does not cover it. Its launch is the first message of a blank chat: gemini-web records the `rulesRevision` of that start context with the chat and, at the head of the next delivery, leaves a chat whose revision differs (or was never recorded) for a blank one. Contract and state row `gw-turn-rules`: [gemini-web README](../gemini-web/README.md). Same limits as for CLI seats: a running turn is not cut, and no seat is woken without a delivery.
+
 ## Not in this change
 
 A seat that never gets another delivery keeps its old rules until its next delivery (no timer, no proactive wake). A turn in progress is never cut. Rules the CLI re-reads without a relaunch are out of scope.

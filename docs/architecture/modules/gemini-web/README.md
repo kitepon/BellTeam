@@ -71,6 +71,7 @@ flowchart LR
   TAB <--> CHR
   CHR <-->|"HTTPS"| GWEB
   TAB -.->|"requestOwnerLogin"| PANE
+  GW -->|"起動文脈と版: {text, rulesRevision}"| INS["members: instructions (launchContext)"]
   GW --> SEATMCP
   GW --> BRIDGE
   GW --> LAT
@@ -92,7 +93,8 @@ sequenceDiagram
   participant Tab as "browser-gemini-tab"
   participant Gemini as "gemini.google.com"
 
-  Exec->>GW: run(botId, launchContext, text, images, files, mode)
+  Exec->>GW: run(botId, text, images, files, mode)
+  Note over GW: members の launchContext から、起動文脈 text とその版 rulesRevision を一度に読む。保存したチャットの版が違えば、そのチャットを捨てて空のチャットから始める（gw-turn-rules）
   GW->>Tab: acquire({botId}) -> {tabId, cdp}
   Note over GW: SessionStore にチャット URL（`/app/<chatId>` の形のものだけ）があれば開き直し、入力欄と過去の応答が描画し終わるまで待つ。チャット URL が無ければ launchContext と Compact 目録を付ける
   Note over GW: run が model / reasoningEffort を持つとき：Task モードにし、ピッカーでモデルを選ぶ（下の「モデル選択・Task モード・runtimeMode」）。指定のモデルで実行できないときは、何も貼らずに失敗にする（下の「上限とモデルの守り」）
@@ -115,6 +117,22 @@ sequenceDiagram
 - `new_chat()`：SeatToolHub の組み込みツール。`SessionStore` の chat URL を消し、空の新しいチャットで続ける。同じ効果を、席への入力のいずれかの行頭の `/new` でも起こせる（オーナーや他席が監査を白紙から始めるため。Bot からの DM は先頭に宛名の行が付くので、先頭ではなく行頭で見る）。
 - execution へ出す `emit` の形（最初に `{ kind: 'sent' }` を 1 回、ページが開いてログイン済みで最初の文を入れる直前に。execution の受理点で、チャット行にはならない）：`{ kind: 'tool_use', id, name, input }` と `{ kind: 'tool_result', id, output }`。`id` は 1 回の呼び出しごとに一意で、use と result で同じ値。`output` は文字列（画像は貼付した旨の文だけで、画像本体は載せない）。
 - 画像：`read_image` などが返した画像は、**その次の 1 回の送信にだけ**貼る。以降のループでは貼り直さない。
+
+### 決まりが変わった時のチャットの入れ替え
+
+起動文脈が Gemini に渡るのは、空のチャットの最初の 1 回だけである。そのため、続きのチャットは、始めた時の決まりのまま答え続ける。
+
+| 項目 | 契約 |
+| --- | --- |
+| 版 | members の `launchContext` が `text` と同じ組み立てから返す `rulesRevision`（[rules-relaunch.md](../execution/rules-relaunch.md) と同じ値。共通・ユーザー規範とオーナー情報・役職・Bot の静的な層。短期記憶は含まない）。別に `profile.rulesRevision` を呼ばない |
+| 受け渡し | `geminiLaunchText`（`src/gemini-web-mount.mjs`、runtime＝モリーの持ち物）は `{ text, rulesRevision }` を返し、`seat-port` は両方を `driver.run`（`launchContext`、`rulesRevision`）へ渡す。mount の変更と gemini-web の変更は同じ main の採用に入れる |
+| 記録 | `SessionStore`（分身は `CloneStore`）の `rules`：今のチャットの起動文脈を組み立てた時の `rulesRevision`。起動文脈を付ける時に必ず書く（新規・`/new`・`new_chat`・Rollover・送り直し） |
+| 判定 | 配送の先頭だけ。保存した chat URL があり、`rulesRevision` が読めて、`rules` と違う（`rules` が無い古い記録も違うとする） |
+| 動作 | `gw-turn-rollover` と同じ：chat URL を捨て、起動文脈と Throughline の引き継ぎを付けた空のチャットで、届いた依頼を送る。fork は毎回空なので関係しない |
+| 切らないもの | 走っている turn と、その途中の往復・差し込みは今のチャットのまま。次の配送で入れ替える。配送の無い席は起こさない |
+| 出口 | 空のチャットを始めると `rules` が今の版になり、同じ版では繰り返さない。送る前に失敗した配送は保存した値が残り、次の配送がもう一度入れ替える。版が返らない時は入れ替えず、今までどおり送る |
+
+`rules` の無い既存の記録は、この変更が本番に入ったあとの最初の配送で 1 回だけ入れ替わる（会話は Throughline の引き継ぎで続き、古いチャットは Google 側に残る）。
 
 ### モデル選択・Task モード・runtimeMode（gw12、オーナー承認済みの設計。実機のオーナープロファイルで確認）
 
@@ -174,9 +192,9 @@ flowchart LR
 | 状態 | 持ち主 | 置き場所 |
 | --- | --- | --- |
 | タブ表 Map<botId, targetId>、CDP 接続 | browser | メモリ（本体再起動で消える。孤児タブは既存のスロット掃除が閉じる） |
-| botId ごとの chat URL・使用量（文字数・通算の往復数 `turns`・今のチャットの往復数 `chatTurns`） | gemini-web `SessionStore` | 席の project 内 `<botProject>/.gemini-web/session.json`（席ごとに 1 ファイル）。読み書きは runtime `seat-process`（席ユーザー）で行い、本体プロセスは触らない |
+| botId ごとの chat URL・使用量（文字数・通算の往復数 `turns`・今のチャットの往復数 `chatTurns`）・今のチャットの決まりの版 `rules` | gemini-web `SessionStore` | 席の project 内 `<botProject>/.gemini-web/session.json`（席ごとに 1 ファイル）。読み書きは runtime `seat-process`（席ユーザー）で行い、本体プロセスは触らない |
 | fork の停止の鍵・タブ | gemini-web `driver`（`stops` は fork では `sessionName` 鍵）・`browser`（`acquireFork` のタブ） | メモリのみ。`SessionStore` には何も書かない。終われば `finally` で消える |
-| 分身の記録（chat URL・`addendum`・`task`・`recent`） | gemini-web `CloneStore` | `<cloneDir>/.gemini-web/session.json`。本体再起動で残り、`stop` で消える |
+| 分身の記録（chat URL・`rules`・`addendum`・`task`・`recent`） | gemini-web `CloneStore` | `<cloneDir>/.gemini-web/session.json`。本体再起動で残り、`stop` で消える |
 | 走っている分身の turn（`sessionName` ごと。BUSY と停止を決める） | gemini-web `seat-port` | メモリのみ。最初の await の前に登録し、turn の終わりで消える |
 | Google ログイン状態 | Google（Chromium の cookie） | gemini-web は読むだけ。`ready` として公開 |
 | 待機中の turn | execution の永続レシート（`cli-not-installed.md` と同じ列） | execution |
@@ -203,6 +221,7 @@ stateDiagram-v2
   Waiting --> Rollover: 長すぎるチャット
   Waiting --> NewChat: new_chat ツール
   Idle --> NewChat: 入力の行頭の /new
+  Idle --> Rollover: 次の配送の先頭で、保存したチャットの決まりの版が今と違う（gw-turn-rules）
   Idle --> Rollover: 次の配送の先頭で chatTurns が 20 以上（gw-turn-rollover）
   NewChat --> Sending: chat URL を消し、空のチャット + 起動文脈 + `summary(botId)` で開始
   Rollover --> Sending: 新チャット + 起動文脈 + `summary(botId)` で再開
@@ -303,7 +322,7 @@ stateDiagram-v2
 flowchart LR
   EXEC["execution (キロ)\nrunClone / sendClone / stopClone"] -->|"run({mode:'clone', botId, sessionName, cwd, text, images, files, addendumPrompt?})"| GW["gemini-web"]
   EXEC -->|"stop({sessionName, botId, cwd})"| GW
-  GW -->|"席ユーザーで読み書き・削除"| REC["<cwd>/.gemini-web/session.json\n{chatUrl, chars, turns, chatTurns, addendum, task, recent}"]
+  GW -->|"席ユーザーで読み書き・削除"| REC["<cwd>/.gemini-web/session.json\n{chatUrl, chars, turns, chatTurns, rules, addendum, task, recent}"]
   GW -->|"acquireFork({botId, forkId: sessionName}) → 1 turn → close"| TAB["分身のタブ"]
   TAB -->|"@Bellteam Mcp (seatId: sessionName)"| MCP["seat-mcp（生きた分身の台帳で解決）"]
   GW -->|"ログイン切れで main の turn が無い時だけ"| MAIN["main のタブ（自動ログイン / Owner の画面）"]
@@ -318,7 +337,7 @@ flowchart LR
 
 **引き継ぎ（分身の記憶）**：記録は `task`（起動の `initialPrompt`。消さない）と `recent`（配達の文と返信。新しいものから合計 12,000 字まで）を持つ。分身の空のチャットはどれも 起動文脈 + `addendum` + `task` + `recent` で始める。
 
-**他の行の適用**：`gw-send-*`・`gw-allow-*`・`gw-wait-*`・`gw-turn-rollover`・`gw-send-rollover`・`gw-stuck-exit`・上限の続き（`gw-wait-capped`）は分身にも適用する。`gw-steer-*`・`gw-mem-*`・`gw-reset` は適用しない。
+**他の行の適用**：`gw-send-*`・`gw-allow-*`・`gw-wait-*`・`gw-turn-rollover`・`gw-turn-rules`・`gw-send-rollover`・`gw-stuck-exit`・上限の続き（`gw-wait-capped`）は分身にも適用する。`gw-steer-*`・`gw-mem-*`・`gw-reset` は適用しない。
 
 **seat-mcp に必要なこと**（持ち主はモリー）：分身の道具呼び出しは Bot ではなく `sessionName` で数え、分身が生きている間は数を捨てない（数えないと上限の続きが働かない）。
 
@@ -396,9 +415,10 @@ flowchart LR
 | gw-open-fail | Opening | 入力欄やピッカーが描画されない（セレクタ不一致） | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（何も送らない・失敗） | gw50-open-fail |
 | gw-open-blank | Opening | 保存したチャットが空の `/app` に落ちた（期限切れなど） | Sending | なし（保存した URL を捨て、新規扱いで起動文脈を付けて送る） | gw10h-resume-saved-chat |
 | gw-wait-tools | Waiting | 返信にツール呼び出しがある | Sending | なし（ツールの結果を同じチャットへ送り返す。停止・上限は上の行） | gw50-turn-loop |
-| gw-boot-resume | Idle | 本体・サイドカーの再起動のあと、または次の turn（`SessionStore` に保存した chat URL があり、`chatTurns` が 20 未満。20 以上は `gw-turn-rollover` が先） | Opening | なし（保存した URL を開き直し、起動文脈なしで同じ turn を送り直す） | gw10h-resume-saved-chat |
+| gw-boot-resume | Idle | 本体・サイドカーの再起動のあと、または次の turn（`SessionStore` に保存した chat URL があり、`chatTurns` が 20 未満で、`rules` が今の版。違う時は `gw-turn-rules`、20 以上は `gw-turn-rollover` が先） | Opening | なし（保存した URL を開き直し、起動文脈なしで同じ turn を送り直す） | gw10h-resume-saved-chat |
 | gw-newchat | Idle | 行頭の `/new`、`new_chat` ツール、または使用量が上限を超えた Rollover | Opening | なし（chat URL を捨て、起動文脈と要約を付けて空のチャットで始める） | gw15b-new-thread |
 | gw-turn-rollover | Idle | 配送の始まりで `chatTurns` が 20（`maxTurns`）以上（オーナー指示 2026-12-25：長いチャットは毎回の読み直しで利用枠を使う） | Opening | chat URL を捨て（`chars` と `chatTurns` は 0）、起動文脈と `summary(botId)` を付けて空のチャットで始める。見るのは配送の先頭だけ：1 通の中の往復（分割・上限の続き）の途中では切り替えないので、配送 1 回で 20 を超えることはある。`chatTurns` は返信を受けた往復ごとに 1 増え、空のチャットに移るたびに 0 に戻る。`turns`（Throughline の `turnNumber`）は増え続ける。保存の前に失敗・停止した配送は保存した値が残り、次の配送がもう一度切り替える。`chatTurns` の無い古いファイルは 0 から数える。限界：`outbox` に未記録の往復が残っていても切り替える（指示どおり）。その分は新しいチャットの引き継ぎに入らない | gw76-turn-rollover |
+| gw-turn-rules | Idle | 配送の始まりで、保存した chat URL があり、今の `rulesRevision` が読めて、`rules` と違う（`rules` が無い記録も含む） | Opening | chat URL を捨て（`chars` と `chatTurns` は 0）、今の起動文脈と `summary(botId)` を付けて空のチャットで始め、`rules` を今の版にする。走っている turn は切らない | gw-turn-rules |
 | gw-reset | Idle | 親が `reset(botId)` を呼ぶ | Idle | なし（走っている turn を停止して終わるのを待ち、保存した chat URL を消す） | gw15b-reset |
 | gw-steer-interrupt | Waiting | 未送の差し込みがあり、返信の本文が流れている最中（新しい返信ノードあり・本文が空でない・生成中・カードなし） | Sending | 停止ボタンを 1 回押し、消えるのを最大 3 秒待って途中の本文を控える（停止したノードに Gemini が出す通知の行 `stop_circle` + `停止しました` / `You stopped this response` は本文から除き、残りが空なら途中の返信は無し。停止の失敗は次の `gw-steer-ghost` と `gw-send-timeout` が出口） | gw80-steer-interrupt |
 | gw-steer-defer | Waiting | 未送の差し込みがあるが、返信ノードが無い・本文が空（道具の実行中・思考中）・許可カードあり | Waiting | 停止は押さない（出口は今までの `gw-wait-*`。時間切れは `GEMINI_WEB_REPLY_TIMEOUT`） | gw80-steer-defer |
