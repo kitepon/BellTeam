@@ -117,7 +117,7 @@ flowchart TD
 
 ## Soft keyboard inset
 
-`PhoneShell` owns one value, the bottom margin of the page (`root.Margin`). Avalonia's Android input pane owns the keyboard state. Above Android 10 it raises `StateChanged` only when a keyboard inset animation starts, so a keyboard that vanishes without one (its process dies) raises no event; the pane's `State` is still updated on every window inset pass, and every pass raises `IInsetsManager.SafeAreaChanged` just before that update.
+`PhoneShell` owns one value, the bottom margin of the page (`root.Margin`). Avalonia's Android input pane owns the keyboard state. The page is lifted on Android 15 and later only (older versions shrink the window). Above Android 10 the pane raises `StateChanged` only when a keyboard inset animation starts, so a keyboard that vanishes without one (its process dies) raises no event; the pane's `State` is still updated on every window inset pass, and every pass raises `IInsetsManager.SafeAreaChanged` just before that update.
 
 ### Keyboard inset functions
 
@@ -135,7 +135,7 @@ flowchart LR
   Insets --> Pane[Avalonia IInputPane: State, StateChanged]
   Insets --> Safe[Avalonia IInsetsManager: SafeAreaChanged]
   Pane -->|event: Open with height, or Closed| Margin[PhoneShell root.Margin]
-  Safe -->|posted: read State, Closed means 0| Margin
+  Safe -->|API 35+, posted: read State, Closed means 0, drop only| Margin
 ```
 
 ### Keyboard inset states
@@ -148,7 +148,8 @@ stateDiagram-v2
   Lifted --> FullHeight: StateChanged Closed (back, hide button, send)
   Lifted --> FullHeight: SafeAreaChanged and State is Closed (keyboard gone without animation)
   FullHeight --> FullHeight: SafeAreaChanged
-  Lifted --> [*]: app or shell restarts, the margin is not persisted
+  Lifted --> Lifted: SafeAreaChanged and State is Open
+  Lifted --> [*]: app or shell restarts, the margin is not persisted and a detached shell removes its handlers
 ```
 
 ## 画面の文言（多言語対応 第1段）
