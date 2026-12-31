@@ -10,16 +10,18 @@ export const relayAccepted = delivery => ACCEPTED.includes(delivery)
 const jst = iso => new Date(Date.parse(iso) + 9 * 3_600_000).toISOString().slice(0, 16).replace('T', ' ')
 const cut = (value, max) => (value.length > max ? `${value.slice(0, max)} ... (cut)` : value)
 
-// d: the ViewDecision of an answered decision. book: {since: ISO, rows: [{decisionId, ...}]}. Returns null or {target, message}.
+// d: the ViewDecision of an answered decision. book: {since: ISO, rows: [{decisionId, delivery, ...}]}. Returns null or {target, message, legacyMessage}.
+// A 'claimed' row is unfinished (the child stopped between claim and send): it is planned again (A4).
 export function planRelay(d, book, now) {
-  if (d.status !== 'answered' || !d.answer || d.origin?.kind !== 'bellteam' || !d.requester?.botId) return null
-  if (book.rows.some(row => row.decisionId === d.id)) return null
+  if (d.status !== 'answered' || !d.answer || d.origin?.basis !== 'botId' || !d.requester?.botId) return null
+  if (book.rows.some(row => row.decisionId === d.id && row.delivery !== 'claimed')) return null
   const at = Date.parse(d.answer.answeredAt)
   if (!(at >= Date.parse(book.since)) || now - at > RELAY_MAX_AGE_MS) return null // answered before the ledger began, or too old: never replayed
-  return { target: d.requester.botId, message: relayMessage(d) }
+  return { target: d.requester.botId, message: relayMessage(d), legacyMessage: relayMessage(d, { legacy: true }) }
 }
 
-export function relayMessage(d) {
+// legacy: the server has no claim port, so Approval Box's own delivery may bring a second copy.
+export function relayMessage(d, { legacy = false } = {}) {
   const { optionId, text, attachments } = d.answer
   const option = d.options.find(item => item.id === optionId)
   const chosen = option ? option.label : optionId ?? '(no option)'
@@ -27,6 +29,6 @@ export function relayMessage(d) {
     `Approval Box: the Owner answered your request 「${cut(d.title, 200)}」 (${d.id}).`,
     `Owner's answer (${jst(d.answer.answeredAt)} JST): ${cut(chosen, 500)}${text ? ` / ${cut(text, 8000)}` : ''}`,
     ...(attachments.length ? [`The answer carries ${attachments.length} attachment(s): read them with get_attachment.`] : []),
-    'Continue the work that waited for this answer. Approval Box may also have delivered the same answer to your session: if you already received it, ignore this copy.',
+    `Continue the work that waited for this answer.${legacy ? ' Approval Box may also have delivered the same answer to your session: if you already received it, ignore this copy.' : ''}`,
   ].join('\n')
 }

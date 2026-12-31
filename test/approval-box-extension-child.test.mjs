@@ -34,6 +34,7 @@ function harness({ decisions = [], session = { token: 'kss_x', expiresAt: null }
         const start = Number(params.get('cursor')), end = start + answeredPageSize
         return { status: 200, json: { items: items.slice(start, end), ...(end < items.length ? { next_cursor: String(end) } : {}) } }
       }
+      if (path.endsWith('/carry')) return { status: box.carry ?? 200, json: {} }
       const m = /^\/v1\/decisions\/([^/]+)(?:\/(answer|hold|unhold))?$/u.exec(path)
       const d = m && box.decisions.get(m[1])
       if (!d) return { status: 404, json: null }
@@ -339,15 +340,17 @@ test('A2: an answer from before the ledger began, a stale one, an external one a
   assert.equal(seat.log.length, 0); assert.ok(first.files.get('answers.json'))
 })
 
-test('A4: a failed send keeps the id for the next tick; a permanent refusal is recorded and never retried', async () => {
+test('A4, no claim port (403): a failed send keeps the id for the next tick; a permanent refusal is recorded and never retried', async () => {
   let fail = true
   const h = harness({ decisions: [answeredRaw('K-AAAA')], bookText: BOOK, seatMessage: async () => { if (fail) throw new Error('down'); return { delivery: 'queued', deliveryId: 'd-2' } } })
+  h.box.carry = 403
   await h.core.refresh({ since: 0 }, h.effect)
   assert.equal(h.files.get('answers.json'), undefined)
   fail = false
   await h.core.refresh({ since: 0 }, h.effect)
   assert.equal(JSON.parse(h.files.get('answers.json')).rows[0].delivery, 'queued')
   const gone = harness({ decisions: [answeredRaw('K-AAAA', { delivery: 'unknown' })], bookText: BOOK, seatMessage: async () => ({ delivery: 'refused', deliveryId: null, code: 'BOT_NOT_FOUND' }) })
+  gone.box.carry = 403
   await gone.core.refresh({ since: 0 }, gone.effect)
   assert.equal(JSON.parse(gone.files.get('answers.json')).rows[0].delivery, 'refused')
   assert.equal((await gone.core.get({ id: 'K-AAAA' }, gone.effect)).delivery, 'unknown') // a refusal never turns into delivered
