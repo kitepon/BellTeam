@@ -559,6 +559,10 @@ final class NetworkRecoveryTests: XCTestCase {
         XCTAssertEqual(scenario.reports.first?.code, "IOS_PUSH_FAILED")
         XCTAssertTrue(scenario.reports.first?.log.contains("stage=register_device") == true)
         XCTAssertTrue(scenario.reports.first?.log.contains("notification_error_code=-1001") == true)
+        XCTAssertTrue(scenario.reports.first?.log.contains("request_method=POST") == true)
+        XCTAssertTrue(scenario.reports.first?.log.contains("request_attempts=1") == true)
+        XCTAssertFalse(scenario.reports.first?.log.contains("artificial-token") == true)
+        XCTAssertFalse(scenario.reports.first?.log.contains("network.test.invalid") == true)
 
         let result: SyntheticPushRegistration = try await api.post(path, body: body)
         XCTAssertTrue(result.registered)
