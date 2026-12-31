@@ -208,6 +208,7 @@ test('a supporting body can query Antigravity without breaking the list on a leg
   assert.deepEqual((await http(api, 'GET', '/api/harness-auth')).body, list)
   // The list read also asks usage for the gemini-web row (pull); a legacy child refuses it and the list stays as is.
   assert.deepEqual(received, [...(CLI_HARNESSES.includes(harness) ? [['harnessCli.recheck', params, 'harnessCli.recheck']] : []),
+    ...(CLI_HARNESSES.includes('opencode') ? [['harnessCli.recheck', { harness: 'opencode' }, 'harnessCli.recheck']] : []),
     ['auth.geminiWebRow', {}, 'auth.geminiWebRow']])
   await assert.rejects(http(api, 'GET', '/api/harness-auth/antigravity/install'), { code: 'CLI_INSTALL_UNSUPPORTED' })
 })

@@ -1,7 +1,7 @@
 // a451: the one fact "which AI CLI is installed, which version" (docs/architecture/modules/usage/harness-cli.md).
 // The box answers through two parent effects (probe / install); this class holds the answers, queues presses and says it in plain words.
 // Nothing here is written to disk: the facts are on the box and a probe re-reads them.
-import { CLI_IDS, cliNotice } from './usage/harness-cli-notice.mjs'
+import { CLI_IDS, INSTALL_IDS, cliNotice } from './usage/harness-cli-notice.mjs'
 import { message } from './usage/messages.mjs'
 export { CLI_IDS, cliNotice }
 const REASON = {
@@ -13,6 +13,7 @@ const REASON = {
 // A body that does not know the effects refuses them in one of these ways (Molly: ship order body first, then usage).
 const UNSUPPORTED = new Set(['USAGE_IPC_INVALID', 'USAGE_EFFECT_UNSUPPORTED', 'USAGE_EFFECT_RESULT_INVALID', 'USAGE_EFFECT_INVALID'])
 export const LABEL = message('cli.label.install')
+const PARENT_ASKED = ['antigravity', 'opencode']
 
 const factValid = fact => fact && typeof fact === 'object' && typeof fact.installed === 'boolean'
   && (fact.version === null || typeof fact.version === 'string') && ['user', 'image', null].includes(fact.source)
@@ -48,13 +49,13 @@ export class HarnessCli {
     return { harness: id, state: this.state(id), version: fact?.version ?? null, source: fact?.source ?? null, busy: this.#busy.has(id) }
   }
 
-  list() { return Object.fromEntries(CLI_IDS.filter(id => id !== 'antigravity' || this.#facts.has(id)).map(id => [id, this.get(id)])) }
+  list() { return Object.fromEntries(INSTALL_IDS.filter(id => !PARENT_ASKED.includes(id) || this.#facts.has(id)).map(id => [id, this.get(id)])) }
   notice(id) { return cliNotice(id, this.state(id)) }
   // Readiness for refusals: only a known absent CLI refuses; checking and a body that cannot tell let the old path run.
   absent(id) { return this.#supported && ['not_installed', 'installing', 'failed'].includes(this.state(id)) }
 
   // The `install` object of the app contract (every sentence is fixed here so the four apps say the same words).
-  view(id) { return (!this.#supported || id === 'antigravity') && !this.#facts.has(id) ? null : this.#build(id) }
+  view(id) { return (!this.#supported || PARENT_ASKED.includes(id)) && !this.#facts.has(id) ? null : this.#build(id) }
 
   #build(id) {
     const now = this.get(id), error = this.#errors.get(id) ?? null
@@ -95,8 +96,8 @@ export class HarnessCli {
     return this.get(id)
   }
 
-  // Older bodies cannot dispatch an Antigravity probe. The capable parent asks for it from Settings.
-  probeAll() { return Promise.all(CLI_IDS.filter(id => id !== 'antigravity').map(id => this.recheck(id))) }
+  // Older bodies cannot dispatch an Antigravity or OpenCode probe. The capable parent asks for it from Settings.
+  probeAll() { return Promise.all(CLI_IDS.filter(id => !PARENT_ASKED.includes(id)).map(id => this.recheck(id))) }
 
   // The press: queued one at a time; the same press on the same AI while it runs returns the same work.
   install(id) {

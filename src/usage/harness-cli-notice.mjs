@@ -1,6 +1,8 @@
 // a451: the AI names and the one plain sentence a member shows. Kept apart so the parent assembly can import it without the rest.
 export const CLI_IDS = Object.freeze(['claude', 'codex', 'grok', 'cursor', 'antigravity'])
-const NAMES = { claude: 'Claude', codex: 'Codex', grok: 'Grok', cursor: 'Cursor', antigravity: 'Antigravity' }
+// AIs the install button and the sign-in row serve. OpenCode is not in CLI_IDS: that list also validates fallback steps (opencode-seat.md).
+export const INSTALL_IDS = Object.freeze([...CLI_IDS, 'opencode'])
+const NAMES = { claude: 'Claude', codex: 'Codex', grok: 'Grok', cursor: 'Cursor', antigravity: 'Antigravity', opencode: 'OpenCode' }
 
 import { message } from './messages.mjs'
 

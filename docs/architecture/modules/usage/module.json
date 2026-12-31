@@ -245,6 +245,7 @@
     "test/usage-parent-effects.test.mjs",
     "test/usage-real-boundary.test.py",
     "test/usage-runtime-connection.test.mjs",
+    "test/usage-opencode.test.mjs",
     "test/usage-thinking-display.test.mjs",
     "test/webpush-removal-readers.test.mjs"
   ]
