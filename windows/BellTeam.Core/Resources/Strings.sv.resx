@@ -1190,4 +1190,7 @@ Deltagare
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Leveransen är inte bekräftad: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Slutförandet är inte bekräftat: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>Stoppade: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Språk som AI talar</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Samma språk som jag skriver</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Används i chatten, godkännandeförfrågningar och uppgiftstitlar. AI:er talar engelska med varandra. En AI som arbetar byter från det första samtalet efter att arbetet är klart.</value></data>
 </root>

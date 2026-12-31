@@ -1190,4 +1190,7 @@ Zajednički posao u ovoj sobi
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Isporuka nije potvrđena: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Dovršetak nije potvrđen: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>Zaustavljeno: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Jezik kojim govore AI</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Jezik kojim pišem</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Koristi se u razgovoru, zahtjevima za odobrenje i naslovima zadataka. AI međusobno govore engleski. AI koji radi mijenja jezik od prvog razgovora nakon završetka tog posla.</value></data>
 </root>

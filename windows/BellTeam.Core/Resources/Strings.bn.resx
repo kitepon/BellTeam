@@ -1190,4 +1190,7 @@ AI-এর ধরন: {7}
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>পৌঁছেছে কি না নিশ্চিত নয়: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>সম্পন্ন হওয়া নিশ্চিত নয়: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>থামানো হয়েছে: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI যে ভাষায় কথা বলে</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>আমি যে ভাষায় লিখি সেই অনুযায়ী</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>চ্যাট, অনুমোদনের অনুরোধ ও কাজের শিরোনামে ব্যবহৃত হয়। AI-রা নিজেদের মধ্যে ইংরেজিতে কথা বলে। কাজে থাকা AI সেই কাজ শেষ হওয়ার পরের প্রথম কথোপকথন থেকে বদলায়।</value></data>
 </root>

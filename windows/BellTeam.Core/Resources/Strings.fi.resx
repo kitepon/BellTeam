@@ -1190,4 +1190,7 @@ Osallistujat
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Toimitusta ei voitu vahvistaa: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Valmistumista ei voitu vahvistaa: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>Keskeytetty: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Tekoälyjen puhuma kieli</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Kirjoittamani kielen mukaan</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Käytetään keskustelussa, hyväksyntäpyynnöissä ja tehtävien otsikoissa. Tekoälyt puhuvat keskenään englantia. Työssä oleva tekoäly vaihtaa kieltä työn päätyttyä käytävästä ensimmäisestä keskustelusta alkaen.</value></data>
 </root>

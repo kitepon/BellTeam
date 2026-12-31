@@ -78,6 +78,10 @@ extension AppStore {
             }
         }
         if arguments.contains("-bellbot-preview-settings") { try! prepareSettingsPreview() }
+        // `-bellbot-preview-ai-language <id|none>`: the server has the "language AIs speak" setting (none = not set).
+        if let index = arguments.firstIndex(of: "-bellbot-preview-ai-language"), arguments.indices.contains(index + 1) {
+            owner?.language = arguments[index + 1] == "none" ? "" : arguments[index + 1]
+        }
         if arguments.contains("-bellbot-preview-approval-parent") { localAccount.setPreviewApproval(.parent) }
         // 相関図を直接開く（iPhone/iPadはタブ、Macは窓をDesktopWorkspaceViewが開く）。
         if arguments.contains("-bellbot-preview-work-graph") { selectedTab = 4 }

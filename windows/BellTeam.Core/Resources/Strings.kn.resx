@@ -1190,4 +1190,7 @@ AI ಪ್ರಕಾರ: {7}
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>ತಲುಪಿದ್ದು ಖಚಿತವಾಗಿಲ್ಲ: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>ಪೂರ್ಣಗೊಂಡಿದ್ದು ಖಚಿತವಾಗಿಲ್ಲ: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>ನಿಲ್ಲಿಸಲಾಗಿದೆ: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI ಮಾತನಾಡುವ ಭಾಷೆ</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>ನಾನು ಬರೆಯುವ ಭಾಷೆಗೆ ಅನುಗುಣವಾಗಿ</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>ಚಾಟ್, ಅನುಮೋದನೆ ವಿನಂತಿಗಳು ಮತ್ತು ಕಾರ್ಯ ಶೀರ್ಷಿಕೆಗಳಿಗೆ ಬಳಸಲಾಗುತ್ತದೆ. AIಗಳು ತಮ್ಮೊಳಗೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತನಾಡುತ್ತವೆ. ಕೆಲಸದಲ್ಲಿರುವ AI ಆ ಕೆಲಸ ಮುಗಿದ ನಂತರದ ಮೊದಲ ಸಂಭಾಷಣೆಯಿಂದ ಬದಲಾಗುತ್ತದೆ.</value></data>
 </root>

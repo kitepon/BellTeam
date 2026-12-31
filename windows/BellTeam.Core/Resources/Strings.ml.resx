@@ -1190,4 +1190,7 @@ AI തരം: {7}
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>എത്തിയെന്ന് ഉറപ്പില്ല: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>പൂർത്തിയായെന്ന് ഉറപ്പില്ല: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>നിർത്തി: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI സംസാരിക്കുന്ന ഭാഷ</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>ഞാൻ എഴുതുന്ന ഭാഷയ്ക്ക് അനുസരിച്ച്</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>ചാറ്റ്, അംഗീകാര അഭ്യർത്ഥനകൾ, ടാസ്ക് തലക്കെട്ടുകൾ എന്നിവയ്ക്ക് ഉപയോഗിക്കുന്നു. AI-കൾ തമ്മിൽ ഇംഗ്ലീഷിൽ സംസാരിക്കുന്നു. ജോലിയിലുള്ള AI ആ ജോലി തീർന്ന ശേഷമുള്ള ആദ്യ സംഭാഷണം മുതൽ മാറും.</value></data>
 </root>

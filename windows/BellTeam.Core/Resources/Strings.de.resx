@@ -1190,4 +1190,7 @@ Mitglieder
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Zustellung nicht bestätigt: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Abschluss nicht bestätigt: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>Abgebrochen: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Sprache der KIs</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>So wie ich schreibe</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Gilt für Chat, Genehmigungsanfragen und Aufgabentitel. KIs sprechen untereinander Englisch. Eine arbeitende KI wechselt ab dem ersten Gespräch nach Abschluss dieser Arbeit.</value></data>
 </root>

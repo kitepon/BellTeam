@@ -1190,4 +1190,7 @@ Members
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Delivery not confirmed: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Completion not confirmed: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>Stopped: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Language AIs speak</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Match the language I write</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Used for chat, approval requests, and task titles. AIs talk to each other in English. An AI that is working changes from the first conversation after that work ends.</value></data>
 </root>

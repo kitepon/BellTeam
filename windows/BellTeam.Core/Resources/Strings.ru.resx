@@ -1190,4 +1190,7 @@
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Доставка не подтверждена: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Завершение не подтверждено: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>Прервано: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Язык, на котором говорят ИИ</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Язык, на котором я пишу</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Используется в чате, запросах на одобрение и названиях задач. Между собой ИИ общаются на английском. Занятый работой ИИ переключится с первого разговора после её завершения.</value></data>
 </root>

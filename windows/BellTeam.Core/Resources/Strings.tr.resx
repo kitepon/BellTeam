@@ -1190,4 +1190,7 @@ Katılımcılar
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Teslimat doğrulanamadı: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Tamamlanma doğrulanamadı: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>Durduruldu: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Yapay zekâların konuştuğu dil</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Yazdığım dile göre</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Sohbette, onay isteklerinde ve görev başlıklarında kullanılır. Yapay zekâlar kendi aralarında İngilizce konuşur. Çalışmakta olan bir yapay zekâ, o iş bittikten sonraki ilk sohbetten itibaren değişir.</value></data>
 </root>

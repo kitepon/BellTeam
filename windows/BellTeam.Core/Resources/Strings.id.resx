@@ -1190,4 +1190,7 @@ Anggota
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Pengiriman belum dikonfirmasi: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Penyelesaian belum dikonfirmasi: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>Dihentikan: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Bahasa yang dipakai AI</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Sesuai bahasa yang saya tulis</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Dipakai untuk obrolan, permintaan persetujuan, dan judul tugas. Antar-AI berbicara dalam bahasa Inggris. AI yang sedang bekerja berganti mulai percakapan pertama setelah pekerjaan itu selesai.</value></data>
 </root>

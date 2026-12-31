@@ -1190,4 +1190,7 @@ AI
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Η παράδοση δεν επιβεβαιώθηκε: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Η ολοκλήρωση δεν επιβεβαιώθηκε: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>Διακόπηκε: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Γλώσσα των AI</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Η γλώσσα στην οποία γράφω</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Χρησιμοποιείται στη συνομιλία, στα αιτήματα έγκρισης και στους τίτλους εργασιών. Τα AI μιλούν μεταξύ τους στα αγγλικά. Ένα AI που εργάζεται αλλάζει από την πρώτη συνομιλία μετά το τέλος της εργασίας.</value></data>
 </root>

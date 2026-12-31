@@ -1190,4 +1190,7 @@ AI
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>ยืนยันการส่งถึงไม่ได้: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>ยืนยันการทำเสร็จไม่ได้: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>หยุดแล้ว: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>ภาษาที่ AI ใช้พูด</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>ตามภาษาที่ฉันเขียน</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>ใช้กับการแชต คำขออนุมัติ และชื่องาน AI คุยกันเองเป็นภาษาอังกฤษ AI ที่กำลังทำงานอยู่จะเปลี่ยนตั้งแต่บทสนทนาแรกหลังงานนั้นเสร็จ</value></data>
 </root>

@@ -1190,4 +1190,7 @@ Membres participants
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Distribution non confirmée : {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Achèvement non confirmé : {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>Interrompus : {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Langue parlée par les IA</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>La langue dans laquelle j’écris</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Utilisée pour la discussion, les demandes d’approbation et les titres des tâches. Les IA communiquent entre elles en anglais. Une IA en cours de travail change à partir de la première conversation après la fin de ce travail.</value></data>
 </root>

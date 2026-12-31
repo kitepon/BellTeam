@@ -1190,4 +1190,7 @@ AI प्रकार: {7}
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>पोहोचल्याची खात्री नाही: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>पूर्ण झाल्याची खात्री नाही: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>थांबवले: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI बोलत असलेली भाषा</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>मी लिहितो त्या भाषेनुसार</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>चॅट, मंजुरी विनंत्या आणि कार्य शीर्षकांसाठी वापरली जाते. AI एकमेकांशी इंग्रजीत बोलतात. काम करत असलेला AI ते काम संपल्यानंतरच्या पहिल्या संभाषणापासून बदलतो.</value></data>
 </root>

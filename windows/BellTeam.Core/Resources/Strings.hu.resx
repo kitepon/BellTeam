@@ -1190,4 +1190,7 @@ Résztvevők
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>A kézbesítés nem erősíthető meg: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>A befejezés nem erősíthető meg: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>Leállítva: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Az MI-k nyelve</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Az általam írt nyelv szerint</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>A csevegésben, a jóváhagyási kérelmekben és a feladatcímekben használatos. Az MI-k egymással angolul beszélnek. A dolgozó MI a munka befejezése utáni első beszélgetéstől vált át.</value></data>
 </root>

@@ -1190,4 +1190,7 @@ AI வகை: {7}
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>சேர்ந்ததா என உறுதிப்படுத்த முடியவில்லை: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>முடிந்ததா என உறுதிப்படுத்த முடியவில்லை: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>நிறுத்தப்பட்டது: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI பேசும் மொழி</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>நான் எழுதும் மொழிக்கு ஏற்ப</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>அரட்டை, ஒப்புதல் கோரிக்கைகள், பணித் தலைப்புகள் ஆகியவற்றில் பயன்படும். AI-கள் தங்களுக்குள் ஆங்கிலத்தில் பேசும். வேலையில் உள்ள AI, அந்த வேலை முடிந்த பிறகு வரும் முதல் உரையாடலிலிருந்து மாறும்.</value></data>
 </root>

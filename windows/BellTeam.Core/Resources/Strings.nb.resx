@@ -1190,4 +1190,7 @@ Deltakere
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Levering ikke bekreftet: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Fullføring ikke bekreftet: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>Stoppet: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Språk KI-ene snakker</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Samme språk som jeg skriver</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Brukes i chat, godkjenningsforespørsler og oppgavetitler. KI-er snakker engelsk med hverandre. En KI som jobber, bytter fra den første samtalen etter at arbeidet er ferdig.</value></data>
 </root>

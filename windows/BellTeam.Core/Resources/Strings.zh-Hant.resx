@@ -1190,4 +1190,7 @@ AI 類型: {7}
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>無法確認是否送達：{0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>無法確認是否完成：{0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>已中斷：{0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI 使用的語言</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>與我書寫的語言一致</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>用於對話、核准申請和工作標題。AI 之間以英語交流。正在工作中的 AI 會從該工作結束後的對話開始改用新語言。</value></data>
 </root>

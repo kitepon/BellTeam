@@ -1190,4 +1190,7 @@ Práce sdílená v této místnosti
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Doručení nepotvrzeno: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Dokončení nepotvrzeno: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>Zastaveno: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Jazyk, kterým mluví AI</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Jazyk, kterým píšu</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Používá se v chatu, v žádostech o schválení a v názvech úkolů. AI spolu mluví anglicky. AI, která právě pracuje, se přepne od první konverzace po dokončení této práce.</value></data>
 </root>

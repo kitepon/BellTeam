@@ -1190,4 +1190,7 @@ AI
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Доставку не підтверджено: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Завершення не підтверджено: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>Перервано: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Мова, якою говорять ШІ</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Мова, якою я пишу</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Використовується в чаті, запитах на схвалення та назвах завдань. Між собою ШІ спілкуються англійською. ШІ, який зараз працює, переключиться з першої розмови після завершення цієї роботи.</value></data>
 </root>

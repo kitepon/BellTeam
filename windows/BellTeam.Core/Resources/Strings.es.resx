@@ -1190,4 +1190,7 @@ Miembros
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Entrega sin confirmar: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Finalización sin confirmar: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>Detenidos: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Idioma en que hablan las IA</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>El mismo idioma en que escribo</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Se usa en el chat, las solicitudes de aprobación y los títulos de las tareas. Las IA hablan entre sí en inglés. Una IA que está trabajando cambia a partir de la primera conversación tras terminar ese trabajo.</value></data>
 </root>

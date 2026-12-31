@@ -1190,4 +1190,7 @@ Membri participanți
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Livrare neconfirmată: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Finalizare neconfirmată: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>Oprit: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Limba vorbită de AI</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Limba în care scriu</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Folosită în chat, în cererile de aprobare și în titlurile sarcinilor. AI-urile vorbesc între ele în engleză. Un AI care lucrează trece la noua limbă de la prima conversație după terminarea acelei lucrări.</value></data>
 </root>

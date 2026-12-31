@@ -1190,4 +1190,7 @@ AI రకం: {7}
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>చేరినట్లు నిర్ధారణ కాలేదు: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>పూర్తయినట్లు నిర్ధారణ కాలేదు: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>ఆపబడింది: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI మాట్లాడే భాష</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>నేను రాసే భాషకు అనుగుణంగా</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>చాట్, ఆమోద అభ్యర్థనలు, పని శీర్షికలలో ఉపయోగిస్తారు. AIలు తమలో తాము ఇంగ్లీష్‌లో మాట్లాడుకుంటాయి. పనిలో ఉన్న AI ఆ పని పూర్తయిన తర్వాత వచ్చే మొదటి సంభాషణ నుండి మారుతుంది.</value></data>
 </root>

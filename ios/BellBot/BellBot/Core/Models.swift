@@ -256,7 +256,7 @@ extension Room {
 
 extension Owner {
     private enum CodingKeys: String, CodingKey {
-        case name, profile, avatar, avatarVersion, xUrl, githubUrl, links
+        case name, profile, avatar, avatarVersion, xUrl, githubUrl, links, language
     }
 
     init(from decoder: Decoder) throws {
@@ -268,6 +268,7 @@ extension Owner {
         xUrl = try c.decode(String.self, forKey: .xUrl)
         githubUrl = try c.decode(String.self, forKey: .githubUrl)
         links = try c.decode([OwnerLink].self, forKey: .links)
+        language = try c.decodeIfPresent(String.self, forKey: .language)
     }
 }
 
@@ -312,6 +313,8 @@ struct Owner: Decodable, Equatable {
     let xUrl: String
     let githubUrl: String
     let links: [OwnerLink]
+    /// The language AIs write to the user in (owner-language.md): nil = a server without the setting, "" = not set.
+    var language: String? = nil
 }
 
 struct OwnerLink: Decodable, Identifiable, Equatable {

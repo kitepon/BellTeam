@@ -1190,4 +1190,7 @@ Thành viên tham gia
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Chưa xác nhận được việc gửi: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Chưa xác nhận được việc hoàn tất: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>Đã dừng: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Ngôn ngữ AI sử dụng</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Theo ngôn ngữ tôi viết</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Dùng cho trò chuyện, yêu cầu phê duyệt và tiêu đề công việc. Các AI trao đổi với nhau bằng tiếng Anh. AI đang làm việc sẽ đổi từ cuộc trò chuyện đầu tiên sau khi xong việc đó.</value></data>
 </root>

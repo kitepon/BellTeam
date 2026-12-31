@@ -1190,4 +1190,7 @@ Skupno delo v tej sobi
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Dostava ni potrjena: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Dokončanje ni potrjeno: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>Ustavljeno: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Jezik, ki ga govorijo AI</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Jezik, v katerem pišem</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Uporablja se v klepetu, prošnjah za odobritev in naslovih opravil. AI se med seboj pogovarjajo v angleščini. AI, ki dela, preklopi od prvega pogovora po končanem delu.</value></data>
 </root>

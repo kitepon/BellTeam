@@ -1190,4 +1190,7 @@ Membres participants
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Lliurament sense confirmar: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Finalització sense confirmar: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>Aturats: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Idioma que parlen les IA</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>L’idioma en què escric</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>S’utilitza al xat, a les sol·licituds d’aprovació i als títols de les tasques. Les IA parlen entre elles en anglès. Una IA que treballa canvia a partir de la primera conversa després d’acabar aquesta feina.</value></data>
 </root>

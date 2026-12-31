@@ -1190,4 +1190,7 @@ Ahli terlibat
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Penghantaran tidak disahkan: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Penyiapan tidak disahkan: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>Dihentikan: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Bahasa yang digunakan AI</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Ikut bahasa yang saya tulis</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Digunakan untuk sembang, permintaan kelulusan dan tajuk tugas. AI berbual sesama sendiri dalam bahasa Inggeris. AI yang sedang bekerja akan bertukar mulai perbualan pertama selepas kerja itu selesai.</value></data>
 </root>

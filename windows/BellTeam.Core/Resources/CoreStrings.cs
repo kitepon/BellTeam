@@ -554,6 +554,9 @@ internal static class CoreStrings
     public static string PlanningApi_SaveFeatureAsync_1 => Get("PlanningApi_SaveFeatureAsync_1");
     public static string PlanningModels_Format_1(object? a0, object? a1, object? a2, object? a3, object? a4) => string.Format(CultureInfo.CurrentCulture, Get("PlanningModels_Format_1"), a0, a1, a2, a3, a4);
     public static string PlanningModels_LocalTimezone_1 => Get("PlanningModels_LocalTimezone_1");
+    public static string OwnerLanguage_Match => Get("OwnerLanguage_Match");
+    public static string OwnerLanguage_Note => Get("OwnerLanguage_Note");
+    public static string OwnerLanguage_Title => Get("OwnerLanguage_Title");
     public static string PlanningModels_Next_1 => Get("PlanningModels_Next_1");
     public static string PlanningModels_Next_2 => Get("PlanningModels_Next_2");
     public static string PlanningModels_Next_3(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("PlanningModels_Next_3"), a0);

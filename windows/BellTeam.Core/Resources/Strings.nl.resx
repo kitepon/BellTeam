@@ -1190,4 +1190,7 @@ Deelnemende leden
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Aflevering niet bevestigd: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Voltooiing niet bevestigd: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>Gestopt: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Taal die de AI’s spreken</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>De taal waarin ik schrijf</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Wordt gebruikt voor chat, goedkeuringsverzoeken en taaktitels. AI’s spreken onderling Engels. Een AI die bezig is, schakelt over vanaf het eerste gesprek nadat dat werk klaar is.</value></data>
 </root>

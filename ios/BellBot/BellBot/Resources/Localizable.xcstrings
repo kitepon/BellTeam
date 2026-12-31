@@ -537290,6 +537290,792 @@
         }
       }
     },
+    "AIが話す言語" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AIが話す言語"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language AIs speak"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 使用的语言"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 使用的語言"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI가 말하는 언어"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma en que hablan las IA"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma en que hablan las IA"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langue parlée par les IA"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langue parlée par les IA"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprache der KIs"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lingua parlata dalle IA"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma falado pelas IAs"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma falado pelas IA"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taal die de AI’s spreken"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Язык, на котором говорят ИИ"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мова, якою говорять ШІ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Język, w którym mówią AI"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yapay zekâların konuştuğu dil"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngôn ngữ AI sử dụng"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ภาษาที่ AI ใช้พูด"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bahasa yang dipakai AI"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bahasa yang digunakan AI"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI की बोलने की भाषा"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI যে ভাষায় কথা বলে"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI பேசும் மொழி"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI మాట్లాడే భాష"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI बोलत असलेली भाषा"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI બોલે તે ભાષા"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI ಮಾತನಾಡುವ ಭಾಷೆ"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI സംസാരിക്കുന്ന ഭാഷ"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI ਦੀ ਬੋਲਣ ਵਾਲੀ ਭਾਸ਼ਾ"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma que parlen les IA"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jazyk, kterým mluví AI"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprog, AI’erne taler"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Γλώσσα των AI"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekoälyjen puhuma kieli"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jezik kojim govore AI"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az MI-k nyelve"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Språk KI-ene snakker"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limba vorbită de AI"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jazyk, ktorým hovoria AI"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jezik, ki ga govorijo AI"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Språk som AI talar"
+          }
+        }
+      }
+    },
+    "自分が書いた言語に合わせる" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分が書いた言語に合わせる"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Match the language I write"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与我书写的语言一致"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "與我書寫的語言一致"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내가 쓰는 언어에 맞추기"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El mismo idioma en que escribo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El mismo idioma en que escribo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La langue dans laquelle j’écris"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La langue dans laquelle j’écris"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So wie ich schreibe"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lingua in cui scrivo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O idioma em que eu escrevo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O idioma em que escrevo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De taal waarin ik schrijf"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Язык, на котором я пишу"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мова, якою я пишу"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Język, w którym piszę"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazdığım dile göre"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theo ngôn ngữ tôi viết"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตามภาษาที่ฉันเขียน"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesuai bahasa yang saya tulis"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikut bahasa yang saya tulis"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेरी लिखी भाषा के अनुसार"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আমি যে ভাষায় লিখি সেই অনুযায়ী"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "நான் எழுதும் மொழிக்கு ஏற்ப"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "నేను రాసే భాషకు అనుగుణంగా"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मी लिहितो त्या भाषेनुसार"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "હું લખું તે ભાષા પ્રમાણે"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ನಾನು ಬರೆಯುವ ಭಾಷೆಗೆ ಅನುಗುಣವಾಗಿ"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഞാൻ എഴുതുന്ന ഭാഷയ്ക്ക് അനുസരിച്ച്"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਮੇਰੀ ਲਿਖੀ ਭਾਸ਼ਾ ਅਨੁਸਾਰ"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’idioma en què escric"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jazyk, kterým píšu"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det sprog, jeg skriver"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η γλώσσα στην οποία γράφω"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirjoittamani kielen mukaan"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jezik kojim pišem"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az általam írt nyelv szerint"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Samme språk som jeg skriver"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limba în care scriu"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jazyk, ktorým píšem"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jezik, v katerem pišem"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Samma språk som jag skriver"
+          }
+        }
+      }
+    },
+    "会話、承認の申請、工程の表題に使います。AI同士のやりとりは英語です。作業中のAIは、その作業が終わった後の会話から変わります。" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会話、承認の申請、工程の表題に使います。AI同士のやりとりは英語です。作業中のAIは、その作業が終わった後の会話から変わります。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used for chat, approval requests, and task titles. AIs talk to each other in English. An AI that is working changes from the first conversation after that work ends."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于对话、审批请求和任务标题。AI 之间用英语交流。正在工作的 AI 会从该工作结束后的对话开始改用新语言。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用於對話、核准申請和工作標題。AI 之間以英語交流。正在工作中的 AI 會從該工作結束後的對話開始改用新語言。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대화, 승인 요청, 작업 제목에 사용됩니다. AI끼리는 영어로 소통합니다. 작업 중인 AI는 그 작업이 끝난 뒤의 대화부터 바뀝니다."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa en el chat, las solicitudes de aprobación y los títulos de las tareas. Las IA hablan entre sí en inglés. Una IA que está trabajando cambia a partir de la primera conversación tras terminar ese trabajo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa en el chat, las solicitudes de aprobación y los títulos de las tareas. Las IA hablan entre sí en inglés. Una IA que está trabajando cambia a partir de la primera conversación después de terminar ese trabajo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisée pour la discussion, les demandes d’approbation et les titres des tâches. Les IA communiquent entre elles en anglais. Une IA en cours de travail change à partir de la première conversation après la fin de ce travail."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisée pour le clavardage, les demandes d’approbation et les titres des tâches. Les IA communiquent entre elles en anglais. Une IA en train de travailler change à partir de la première conversation après la fin de ce travail."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gilt für Chat, Genehmigungsanfragen und Aufgabentitel. KIs sprechen untereinander Englisch. Eine arbeitende KI wechselt ab dem ersten Gespräch nach Abschluss dieser Arbeit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usata per la chat, le richieste di approvazione e i titoli delle attività. Le IA comunicano tra loro in inglese. Un’IA al lavoro cambia a partire dalla prima conversazione dopo la fine di quel lavoro."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado no chat, em pedidos de aprovação e em títulos de tarefas. As IAs conversam entre si em inglês. Uma IA que está trabalhando muda a partir da primeira conversa após o fim desse trabalho."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado no chat, nos pedidos de aprovação e nos títulos das tarefas. As IA falam entre si em inglês. Uma IA que está a trabalhar muda a partir da primeira conversa depois de terminar esse trabalho."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wordt gebruikt voor chat, goedkeuringsverzoeken en taaktitels. AI’s spreken onderling Engels. Een AI die bezig is, schakelt over vanaf het eerste gesprek nadat dat werk klaar is."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Используется в чате, запросах на одобрение и названиях задач. Между собой ИИ общаются на английском. Занятый работой ИИ переключится с первого разговора после её завершения."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використовується в чаті, запитах на схвалення та назвах завдань. Між собою ШІ спілкуються англійською. ШІ, який зараз працює, переключиться з першої розмови після завершення цієї роботи."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używany na czacie, w prośbach o zatwierdzenie i tytułach zadań. AI rozmawiają ze sobą po angielsku. AI w trakcie pracy zmieni język od pierwszej rozmowy po jej zakończeniu."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sohbette, onay isteklerinde ve görev başlıklarında kullanılır. Yapay zekâlar kendi aralarında İngilizce konuşur. Çalışmakta olan bir yapay zekâ, o iş bittikten sonraki ilk sohbetten itibaren değişir."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng cho trò chuyện, yêu cầu phê duyệt và tiêu đề công việc. Các AI trao đổi với nhau bằng tiếng Anh. AI đang làm việc sẽ đổi từ cuộc trò chuyện đầu tiên sau khi xong việc đó."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้กับการแชต คำขออนุมัติ และชื่องาน AI คุยกันเองเป็นภาษาอังกฤษ AI ที่กำลังทำงานอยู่จะเปลี่ยนตั้งแต่บทสนทนาแรกหลังงานนั้นเสร็จ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dipakai untuk obrolan, permintaan persetujuan, dan judul tugas. Antar-AI berbicara dalam bahasa Inggris. AI yang sedang bekerja berganti mulai percakapan pertama setelah pekerjaan itu selesai."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digunakan untuk sembang, permintaan kelulusan dan tajuk tugas. AI berbual sesama sendiri dalam bahasa Inggeris. AI yang sedang bekerja akan bertukar mulai perbualan pertama selepas kerja itu selesai."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चैट, स्वीकृति अनुरोधों और कार्य शीर्षकों में इस्तेमाल होती है। AI आपस में अंग्रेज़ी में बात करते हैं। काम कर रहा AI उस काम के खत्म होने के बाद की पहली बातचीत से बदलता है।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "চ্যাট, অনুমোদনের অনুরোধ ও কাজের শিরোনামে ব্যবহৃত হয়। AI-রা নিজেদের মধ্যে ইংরেজিতে কথা বলে। কাজে থাকা AI সেই কাজ শেষ হওয়ার পরের প্রথম কথোপকথন থেকে বদলায়।"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "அரட்டை, ஒப்புதல் கோரிக்கைகள், பணித் தலைப்புகள் ஆகியவற்றில் பயன்படும். AI-கள் தங்களுக்குள் ஆங்கிலத்தில் பேசும். வேலையில் உள்ள AI, அந்த வேலை முடிந்த பிறகு வரும் முதல் உரையாடலிலிருந்து மாறும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "చాట్, ఆమోద అభ్యర్థనలు, పని శీర్షికలలో ఉపయోగిస్తారు. AIలు తమలో తాము ఇంగ్లీష్‌లో మాట్లాడుకుంటాయి. పనిలో ఉన్న AI ఆ పని పూర్తయిన తర్వాత వచ్చే మొదటి సంభాషణ నుండి మారుతుంది."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चॅट, मंजुरी विनंत्या आणि कार्य शीर्षकांसाठी वापरली जाते. AI एकमेकांशी इंग्रजीत बोलतात. काम करत असलेला AI ते काम संपल्यानंतरच्या पहिल्या संभाषणापासून बदलतो."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ચૅટ, મંજૂરી વિનંતીઓ અને કાર્ય શીર્ષકો માટે વપરાય છે. AI એકબીજા સાથે અંગ્રેજીમાં વાત કરે છે. કામ કરી રહેલો AI તે કામ પૂરું થયા પછીની પહેલી વાતચીતથી બદલાય છે."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಚಾಟ್, ಅನುಮೋದನೆ ವಿನಂತಿಗಳು ಮತ್ತು ಕಾರ್ಯ ಶೀರ್ಷಿಕೆಗಳಿಗೆ ಬಳಸಲಾಗುತ್ತದೆ. AIಗಳು ತಮ್ಮೊಳಗೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತನಾಡುತ್ತವೆ. ಕೆಲಸದಲ್ಲಿರುವ AI ಆ ಕೆಲಸ ಮುಗಿದ ನಂತರದ ಮೊದಲ ಸಂಭಾಷಣೆಯಿಂದ ಬದಲಾಗುತ್ತದೆ."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ചാറ്റ്, അംഗീകാര അഭ്യർത്ഥനകൾ, ടാസ്ക് തലക്കെട്ടുകൾ എന്നിവയ്ക്ക് ഉപയോഗിക്കുന്നു. AI-കൾ തമ്മിൽ ഇംഗ്ലീഷിൽ സംസാരിക്കുന്നു. ജോലിയിലുള്ള AI ആ ജോലി തീർന്ന ശേഷമുള്ള ആദ്യ സംഭാഷണം മുതൽ മാറും."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਚੈਟ, ਮਨਜ਼ੂਰੀ ਬੇਨਤੀਆਂ ਅਤੇ ਕੰਮ ਦੇ ਸਿਰਲੇਖਾਂ ਲਈ ਵਰਤੀ ਜਾਂਦੀ ਹੈ। AI ਆਪਸ ਵਿੱਚ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਗੱਲ ਕਰਦੇ ਹਨ। ਕੰਮ ਕਰ ਰਿਹਾ AI ਉਸ ਕੰਮ ਦੇ ਮੁੱਕਣ ਤੋਂ ਬਾਅਦ ਦੀ ਪਹਿਲੀ ਗੱਲਬਾਤ ਤੋਂ ਬਦਲਦਾ ਹੈ।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’utilitza al xat, a les sol·licituds d’aprovació i als títols de les tasques. Les IA parlen entre elles en anglès. Una IA que treballa canvia a partir de la primera conversa després d’acabar aquesta feina."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Používá se v chatu, v žádostech o schválení a v názvech úkolů. AI spolu mluví anglicky. AI, která právě pracuje, se přepne od první konverzace po dokončení této práce."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bruges til chat, godkendelsesanmodninger og opgavetitler. AI’er taler engelsk med hinanden. En AI, der arbejder, skifter fra den første samtale efter, at arbejdet er færdigt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χρησιμοποιείται στη συνομιλία, στα αιτήματα έγκρισης και στους τίτλους εργασιών. Τα AI μιλούν μεταξύ τους στα αγγλικά. Ένα AI που εργάζεται αλλάζει από την πρώτη συνομιλία μετά το τέλος της εργασίας."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käytetään keskustelussa, hyväksyntäpyynnöissä ja tehtävien otsikoissa. Tekoälyt puhuvat keskenään englantia. Työssä oleva tekoäly vaihtaa kieltä työn päätyttyä käytävästä ensimmäisestä keskustelusta alkaen."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koristi se u razgovoru, zahtjevima za odobrenje i naslovima zadataka. AI međusobno govore engleski. AI koji radi mijenja jezik od prvog razgovora nakon završetka tog posla."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A csevegésben, a jóváhagyási kérelmekben és a feladatcímekben használatos. Az MI-k egymással angolul beszélnek. A dolgozó MI a munka befejezése utáni első beszélgetéstől vált át."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brukes i chat, godkjenningsforespørsler og oppgavetitler. KI-er snakker engelsk med hverandre. En KI som jobber, bytter fra den første samtalen etter at arbeidet er ferdig."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folosită în chat, în cererile de aprobare și în titlurile sarcinilor. AI-urile vorbesc între ele în engleză. Un AI care lucrează trece la noua limbă de la prima conversație după terminarea acelei lucrări."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Používa sa v chate, v žiadostiach o schválenie a v názvoch úloh. AI spolu hovoria po anglicky. AI, ktorá práve pracuje, sa prepne od prvej konverzácie po dokončení tejto práce."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uporablja se v klepetu, prošnjah za odobritev in naslovih opravil. AI se med seboj pogovarjajo v angleščini. AI, ki dela, preklopi od prvega pogovora po končanem delu."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Används i chatten, godkännandeförfrågningar och uppgiftstitlar. AI:er talar engelska med varandra. En AI som arbetar byter från det första samtalet efter att arbetet är klart."
+          }
+        }
+      }
+    },
     "roomSend.separator" : {
       "localizations" : {
         "ja" : {

@@ -1190,4 +1190,7 @@ Członkowie
   <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Nie potwierdzono dostarczenia: {0}</value></data>
   <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Nie potwierdzono ukończenia: {0}</value></data>
   <data name="RoomSend_Stopped" xml:space="preserve"><value>Przerwano: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Język, w którym mówią AI</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Język, w którym piszę</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Używany na czacie, w prośbach o zatwierdzenie i tytułach zadań. AI rozmawiają ze sobą po angielsku. AI w trakcie pracy zmieni język od pierwszej rozmowy po jej zakończeniu.</value></data>
 </root>
