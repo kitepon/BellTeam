@@ -4,7 +4,7 @@ model {
     metadata { stateless 'Every command reads commits and forgets them. A running machine belongs to the module that loads it, which also stores what save() returns.' }
 
     p_command = port 'diagrams command' { metadata { entry 'diagrams/bin/diagrams.mjs' } }
-    p_runner = port 'state machine runner' { metadata { entry 'src/diagrams/runner.mjs#createRunner' } }
+    p_runner = port 'state machine runner' { metadata { entry 'src/diagrams/runner.mjs#createRunnerDeliberateMismatch' } }
 
     commands = part 'Commands: check, show, model, snapshot' {
       metadata { source ['diagrams/bin/', 'diagrams/lib/commands.mjs'] }
