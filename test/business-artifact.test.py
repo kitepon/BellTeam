@@ -23,48 +23,6 @@ class BusinessArtifacts(unittest.TestCase):
         _, manifest, _ = self.artifact('usage')
         self.assertTrue(required <= {row['path'] for row in manifest['files']})
 
-    def test_lattice_payload_holds_every_relative_import(self):
-        # #1187 added notices.mjs to core.mjs but not here: the signed child died on import (publish-lattice 2026-11-12).
-        files = sorted(name.removeprefix('payload/') for name in BUSINESS_FILES['lattice'])
-        script = """
-import { SourceTextModule } from 'node:vm';
-import { readFileSync } from 'node:fs';
-import { dirname, posix, resolve } from 'node:path';
-const files = JSON.parse(readFileSync(0, 'utf8')), selected = new Set(files), missing = [];
-for (const file of files.filter(name => name.endsWith('.mjs'))) {
-  const module = new SourceTextModule(readFileSync(resolve(process.argv[1], file), 'utf8'));
-  for (const specifier of module.dependencySpecifiers.filter(name => name.startsWith('.'))) {
-    const target = posix.normalize(posix.join(dirname(file), specifier));
-    if (!selected.has(target)) missing.push({ from: file, target });
-  }
-}
-process.stdout.write(JSON.stringify(missing));
-"""
-        missing = json.loads(subprocess.check_output(['node', '--experimental-vm-modules',
-            '--input-type=module', '-e', script, str(ROOT)], input=json.dumps(files), text=True))
-        self.assertEqual(missing, [])
-
-    def test_approval_box_extension_payload_holds_every_relative_import(self):
-        # Same trap as lattice (#1187): a new import in the child must also be in the payload list or the signed child dies on import.
-        files = sorted(name.removeprefix('payload/') for name in BUSINESS_FILES['approval-box-extension'])
-        script = """
-import { SourceTextModule } from 'node:vm';
-import { readFileSync } from 'node:fs';
-import { dirname, posix, resolve } from 'node:path';
-const files = JSON.parse(readFileSync(0, 'utf8')), selected = new Set(files), missing = [];
-for (const file of files.filter(name => name.endsWith('.mjs'))) {
-  const module = new SourceTextModule(readFileSync(resolve(process.argv[1], file), 'utf8'));
-  for (const specifier of module.dependencySpecifiers.filter(name => name.startsWith('.'))) {
-    const target = posix.normalize(posix.join(dirname(file), specifier));
-    if (!selected.has(target)) missing.push({ from: file, target });
-  }
-}
-process.stdout.write(JSON.stringify(missing));
-"""
-        missing = json.loads(subprocess.check_output(['node', '--experimental-vm-modules',
-            '--input-type=module', '-e', script, str(ROOT)], input=json.dumps(files), text=True))
-        self.assertEqual(missing, [])
-
     def test_every_business_module_holds_the_files_the_body_inventory_requires(self):
         # The body (web-gateway-release validateManifest) requires module-ipc, module-streams and module-locks of every business module except execution and conversation (Z218 lab: auth-mediation lacked module-locks).
         for component, files in BUSINESS_FILES.items():
@@ -73,12 +31,11 @@ process.stdout.write(JSON.stringify(missing));
             for name in ('module-ipc', 'module-streams', 'module-locks'):
                 self.assertIn(f'payload/src/{name}.mjs', files, component)
 
-    def test_auth_mediation_payload_holds_every_relative_import(self):
-        # Same trap as approval-box-extension: a new import in the child must also be in the payload list or the signed child dies on import.
-        self.assert_relative_imports_listed('auth-mediation')
-
-    def test_seat_clones_payload_holds_every_relative_import(self):
-        self.assert_relative_imports_listed('seat-clones')
+    def test_every_business_payload_holds_every_relative_import(self):
+        # A file the signed child imports but the payload list lacks kills the child on import (#1187, publish-lattice 2026-11-12).
+        for component in BUSINESS_FILES:
+            with self.subTest(component=component):
+                self.assert_relative_imports_listed(component)
 
     def assert_relative_imports_listed(self, component):
         files = sorted(name.removeprefix('payload/') for name in BUSINESS_FILES[component])
