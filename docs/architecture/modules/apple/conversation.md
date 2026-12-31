@@ -342,6 +342,20 @@ flowchart TD
 
 Appleには失敗理由の行がなく、他にfailedを配達失敗として読む所もない（Macも同じ`ConversationView`）。呼び出し元は`PendingSend.message`だけが`TimelineMessage`を直接組み、新fieldは既定nilのまま。
 
+### 一回の送信は一行（部屋の複数宛先）
+
+契約は[rooms.md](../conversation/rooms.md)の「一回の送信は一行」と画面の契約が正本。畳むのはサーバーで、Appleは届いた1行を描くだけ。新しい状態は持たない（行の更新は通常の再取得で届く）。
+
+```mermaid
+flowchart LR
+  Row["部屋の行 deliveries[]（target・name・delivery・to_seat・deliveryTracking）"] --> Send["TimelineMessage.roomSend"]
+  Send -->|"nil（直接の行・宛先1件・nameなし）"| Plain["従来の表示"]
+  Send --> Head["名前の行: A、B、C宛て／4件以上は A、Bほか2人宛て（折返し）"]
+  Send --> Lines["吹き出しの下: failed（赤）・unknown・完了未確認・stopped の組ごとに1行"]
+  Lines -->|"1行以上"| Time["時刻だけ（全体状態は出さない）"]
+  Lines -->|"0行"| Status["時刻 · 行の delivery"]
+```
+
 ## 返信（reply_to）
 
 契約・サーバー側の図は[reply.md](../conversation/reply.md)が正本。Appleは「選んだ1行へ返信する」「引用を描く」「引用を押して元へ移る」だけを持ち、引用は`item.reply_to`の保存済みsnapshotからだけ描く（読込済みの行から組み直さない）。範囲選択の引用は同ページ「Quoting a selected part」（a273）の契約に従う。
