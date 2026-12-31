@@ -340,14 +340,6 @@ export function createLatticeEffects({ bots, repoRead = null, messenger, transpo
       }
       return { endedAt: Object.fromEntries(await Promise.all(params.botIds.map(async id => [id, await endedAtOf(id)]))) }
     }
-    // Clone grace: when each working seat entered working (epoch ms), null on the same terms as turns.lastEndedAt.
-    if (method === 'turns.workingSince') {
-      const workingSinceOf = async id => {
-        const value = await Promise.resolve().then(() => transport?.workingSince?.(id)).catch(() => null)
-        return Number.isFinite(value) && value >= 0 ? value : null
-      }
-      return { workingSince: Object.fromEntries(await Promise.all(params.botIds.map(async id => [id, await workingSinceOf(id)]))) }
-    }
     // Claude cap (README L15, Owner 2026-11-28): the Claude seats and how many work now, from BellTeam's own facts; the cap is LATTICE_CLAUDE_CAP (default 5).
     if (method === 'claude.load') {
       const roster = (await bots.listForClient()).filter(item => item.deleting !== true)
