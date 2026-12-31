@@ -77,6 +77,24 @@ class BundledModuleTests(unittest.TestCase):
             self.assertTrue(kept.exists()); self.assertTrue(broken.exists())
             stderr.write.assert_called_once_with('MODULE_RELEASE_SWEEP_FAILED\n')
 
+    def test_serve_sweeps_only_in_the_module_installer(self):
+        class Server(service.contextlib.AbstractContextManager):
+            def __init__(self, path, _updater): Path(path).touch()
+            def __exit__(self, *_args): pass
+            def serve_forever(self, **_kwargs): pass
+        with tempfile.TemporaryDirectory(dir=Path(__file__).parents[1]) as directory:
+            prefix = Path(directory); (prefix / 'state').mkdir(mode=0o700)
+            config = {'release': 'a' * 40, 'platform': {'os': 'linux', 'arch': 'amd64'}}
+            installer = service.ModuleUpdater(prefix, prefix, config, uid=os.getuid())
+            # The container updater shares serve() and has no private folder.
+            container = service.host.HostUpdater(prefix, config, uid=os.getuid())
+            for updater, swept in [(container, 0), (installer, 1)]:
+                with patch.object(host, 'trusted'), patch.object(service.os, 'chown'), patch.object(host, 'refresh_catalog'), \
+                     patch.object(host, 'Server', Server), patch.object(service.signal, 'signal'), \
+                     patch.object(service, 'sweep_removed_releases') as sweep:
+                    service.serve(updater, prefix)
+                self.assertEqual(sweep.call_count, swept)
+
     def test_runtime_install_verifies_stages_and_commits_next_launch_selection(self):
         spec = importlib.util.spec_from_file_location('runtime_fixture', Path(__file__).with_name('runtime-update.test.py'))
         fixture = importlib.util.module_from_spec(spec); spec.loader.exec_module(fixture)
