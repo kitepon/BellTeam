@@ -8,6 +8,7 @@ import { Diagnostics } from '../src/diagnostics.mjs'
 import { createDeliveryApi } from '../src/http-delivery-api.mjs'
 import { respondHttpError } from '../src/http-errors.mjs'
 import { createBellTeamServer } from '../src/http-server.mjs'
+import { watchLoopStalls } from '../src/loop-stall-log.mjs'
 
 async function serve(t, options) {
   const server = createBellTeamServer({ authorize: async () => true, writeLog() {}, ...options })
@@ -40,6 +41,7 @@ test('型付き503は共通refresh段階と固定code/型routeだけを保存し
     const response = await fetch(`${base}${route}?private-query`, { headers: { 'x-private': 'private-header' } })
     assert.equal(response.status, 503)
     assert.deepEqual(await response.json(), { error: 'MEMBERS_NOT_ACCEPTED', message: '既存の応答文' })
+    await diagnostics.pending // the 503 is answered before the record is saved
     const row = diagnostics.list()[0]
     const log = JSON.parse(row.diagnostic_log)
     assert.equal(row.category, 'SERVER_HTTP_503')
@@ -58,6 +60,7 @@ test('型付き503は共通refresh段階と固定code/型routeだけを保存し
   const response = await fetch(`${base}/api/private-path?private-query`)
   assert.equal(response.status, 503)
   assert.deepEqual(await response.json(), { error: error.code, message: error.message })
+  await diagnostics.pending
   const log = JSON.parse(diagnostics.list()[0].diagnostic_log)
   assert.equal(log.error_code, 'unknown')
   assert.equal(log.request_route, '/api/other')
@@ -182,4 +185,21 @@ test('UNREADABLE 503 keeps its body and also records which state path could not 
   await respondHttpError({ method: 'GET', url: '/api/updates' }, response, { ...error, path: '/x y', reason: 'bad reason!' }, { record: async row => rows.push(row) })
   const unsafe = JSON.parse(rows[0].diagnostic_log)
   assert.equal(unsafe.unreadable_path, 'unknown'); assert.equal(unsafe.unreadable_reason, 'unknown')
+})
+
+test('503 is answered before the record is saved, and a stall line names the request by method and route type', async t => {
+  const lines = []
+  t.after(watchLoopStalls({ processName: 'body', thresholdMs: 200, intervalMs: 20, write: line => lines.push(line) }))
+  const block = () => {
+    for (const until = Date.now() + 300; Date.now() < until;);
+    throw Object.assign(new Error('public'), { code: 'MEMBERS_NOT_ACCEPTED', status: 503 })
+  }
+  let recorded = 0
+  const base = await serve(t, { diagnostics: { record: () => { recorded++; return new Promise(() => {}) } }, bots: { refresh: block } })
+  await new Promise(resolve => setTimeout(resolve, 60))
+  assert.equal((await fetch(`${base}/api/bots/private-bot/messages?private-query`)).status, 503)
+  assert.equal(recorded, 1)
+  await new Promise(resolve => setTimeout(resolve, 100))
+  assert.match(lines.join(''), / ops=GET:\/api\/bots\/:id\/messages(?:,|\n)/u)
+  assert.doesNotMatch(lines.join(''), /private/u)
 })

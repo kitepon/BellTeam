@@ -2,7 +2,7 @@
 
 所有モリー（runtime/module.json）。既membersの低層endpointを`src/module-ipc.mjs`へ移し、業務context/DTO/actor/readyは各module固有adapterが注入する。membersは従来status集合・エラーprefixとstream無しを維持し、read pinを含む公開意味を変えない。
 
-`createModuleEndpoint(endpoint,{validateResult,onRequest,onDisconnect,afterResponse,afterResult?,streamed=false,errorPrefix='MODULE',statusCodes?})`はcall/pending/counts/running/send/fail/reaped/close/snapshotを返す。call(kind,method,params,context,{timeout=60000,beforeSend})のPromiseは実終端`.completion`を持つ。kind別root/effect/callback64（共通MODULE_CONCURRENCY）、projection1、その他16、body16MiB/envelope64KiB/業務buffer64MiB/control1MiB、ACK5秒、caller deadline60秒を保持する。期限/断線はpending completionを解放しない。reapedはOS/pipeと親effectの実終端を確認したcontrollerだけが呼ぶ。
+`createModuleEndpoint(endpoint,{validateResult,onRequest,onDisconnect,afterResponse,afterResult?,streamed=false,errorPrefix='MODULE',statusCodes?})`はcall/pending/counts/running/send/fail/reaped/close/snapshotを返す。call(kind,method,params,context,{timeout=60000,beforeSend})のPromiseは実終端`.completion`を持つ。kind別root/effect/callback64（共通MODULE_CONCURRENCY）、projection1、その他16、body16MiB/envelope64KiB/業務buffer64MiB/control1MiB、caller deadline60秒（受付ACKの時間制限は持たない: 下の「Body stall」）を保持する。期限/断線はpending completionを解放しない。reapedはOS/pipeと親effectの実終端を確認したcontrollerだけが呼ぶ。
 
 `afterResult(task,value)`がPromiseを返すとmetadataをcallerへ返した後も、そのPromiseが終わるまでroot credit/実completionを保持する。大list/private snapshotの実読取・反映ACKをここへ結び、metadata ACKだけで次世代へ移らない。taskはid/kind/method/context、beforeSendで同期に登録できる。afterResponse(message,value)は返信の送信後で、exit→disconnectはここから行う。
 
@@ -34,6 +34,61 @@ rootの最後のframe（成功の結果もerror replyも）は、予算に入ら
 限界: 待つ結果は返す側のメモリに残る。上限はendpointあたり 64 × payloadLimit（16MiBの部品で1GiB、auth-mediationは約12.4GB = 64 × 193,054,496）と送信中のframe。auth-mediationの呼び出し元ごとの受付予算は要求のbyteを数えるので、これを抑えない。上限は置かない（相手が生きていればpipeが列を流す。http応答の上限はRaiの別の設計）。受け側の予算が結果で埋まっている間は、大きい受信rootを`not_accepted`で断り得る（何も実行していない）。呼び手側の文言（auth-mediationの「動いていない」）は各facadeが持つ。
 
 Owner PR319により親子root/effect/callback（会話event含む）はMODULE_CONCURRENCY=64を共有する。親admissionのleaseは件数を数えない（a505b）。projection1/control・diagnostic16とstream通常4/全8は別の予約予算。業務buffer64MiBは未送信・dispatch待ちframeの予算であり、稼働中64処理の総RSS上限ではない。
+
+## Body stall: no acknowledgement timer
+
+2026-12-31 10:24 JST the Body main thread stood still for 7977 ms and two reads answered 503 `MEMBERS_IPC_ACK_TIMEOUT`. `call` has no acknowledgement timer. The `accepted` frame stays: it still decides whether an error is `not_accepted` or `unknown`.
+
+Why removed and not reordered or lengthened (common rules `guards.remove-unnamed`): the timer protects none of data loss, wrong target, secret exposure, privilege escalation or overwriting state. Its expiry only rejects the caller; the slot, the lease and the work stay as they are until the result. The caller deadline (`timeout`, default 60 s) and disconnect (`fail`) already end a call whose peer never answers.
+
+```mermaid
+flowchart LR
+  Body -->|"root call"| Child["members (or any module child)"]
+  Child -->|"accepted, result"| Body
+  Child -->|"projection / effect call"| Body
+  Body -->|"accepted, result"| Child
+  Deadline["caller deadline"] -.->|"MODULE_IPC_TIMEOUT"| Body
+  Deadline -.->|"MODULE_IPC_TIMEOUT"| Child
+```
+
+| Call state \ event | `accepted` read | ok `result` read | error `result` read | 5 s pass, own loop running or stalled | caller deadline | disconnect | process restart |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| issued | accepted | broken envelope (channel cut, as now) | ended (the error's outcome) | **no change** | caller fails `TIMEOUT`/`unknown`; slot held until result | ended (`unknown`) | lost with the channel |
+| accepted | broken envelope (as now) | ended | ended | **no change** | same | ended (`unknown`) | same |
+| caller already failed by deadline | accepted | ended, value dropped by the caller | ended | **no change** | — | ended | same |
+
+Both directions are this one table, because both ends run `createModuleEndpoint`: Body -> child (the Body is stalled when its timers run before the socket is read) and child -> Body (the child is not stalled and cannot know the Body is; it now waits up to its own deadline instead of 5 s).
+
+Change of behaviour: a peer whose event loop is hung but connected is reported after the caller deadline as `*_IPC_TIMEOUT` instead of after 5 s as `*_IPC_ACK_TIMEOUT`. This holds for every module on this endpoint. Control calls keep their own deadlines.
+
+Delivery: wire frames do not change, so old and new halves mix. Each module payload carries its own copy of `module-ipc.mjs`; a child stops timing the Body only when its payload or image holds the new file.
+
+## Body and child stall records
+
+Port `loop-stall-log` as N102 defines it in [history-store.md](../conversation/history-store.md) "Memory wait or blocking call". Log only.
+
+```mermaid
+flowchart LR
+  Http["integration http-server: /api and /mcp request start"] -->|"noteOperation('METHOD:route-type')"| Port["loop-stall-log"]
+  Spawn["runtime seat-process: spawn()"] -->|"timeOperation('seat.spawn')"| Port
+  Body["body watcher (exists)"] --> Port
+  Members["members-entry: watcher (new)"] --> Port
+  Diag["diagnostics-entry: watcher (new)"] --> Port
+  Port -->|"stderr line"| Logs["Body log, logs/module-stderr/*.log"]
+```
+
+| Call site | Call | Owner |
+| --- | --- | --- |
+| `src/http-server.mjs`, each `/api` or `/mcp` request | `noteOperation(\`${method}:${route}\`)`: fixed method and route type (`/mcp` for the MCP entry), no id, query or space | integration |
+| `src/seat-process.mjs`, around `spawnProcess(...)` | `timeOperation('seat.spawn', …)` | runtime |
+| `src/members-entry.mjs` | `watchLoopStalls({ processName: 'members' })` | runtime |
+| `src/diagnostics-entry.mjs` | `watchLoopStalls({ processName: 'diagnostics' })` | diagnostics |
+
+The Body does not use `beginOperation`: `running=` lists the three longest, which long-lived requests would fill. `ops=` shows the requests started last, `sync=` the synchronous call that held the thread.
+
+Limit: only the spawn is wrapped. Another synchronous call is not named; the counters still show an I/O or memory wait. A row is added when a stall line shows it is needed. Not wrapped for this incident: `process-waits.save`, `clone-seats.save` and `bug-lock.sync` were ruled out as its cause, and `gzip` is processor work while the stall used 70 ms of processor time in 7977 ms.
+
+Artifact closures in `scripts/web_gateway_artifact.py` that gain `src/loop-stall-log.mjs`: `diagnostics` (entry) and `EXECUTION_FILES` (holds `seat-process.mjs`); `CONVERSATION_FILES` has it already. The same change adds `uses {module:'conversation', port:'loop-stall-log'}` to `modules/diagnostics/module.json` (agreed by the diagnostics owner, 2026-12-31). The diagnostics child has no `noteOperation` call, so its `ops=` stays empty.
 
 ## Records between halves that ship apart (2026-11-18, a399)
 
