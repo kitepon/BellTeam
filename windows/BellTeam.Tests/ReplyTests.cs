@@ -14,7 +14,7 @@ public sealed class ReplyTests
     public void ReplyToReadsTheSnapshotAndAMalformedValueIsNotAReply()
     {
         var row = Row("""{"id":"r1","at":"2026-11-16T12:00:00Z","kind":"message","direction":"outgoing","message":"違う","reply_to":{"id":"m1","available":true,"sender":{"id":"bot-a","name":"ベル"},"at":"2026-11-16T11:00:00Z","text":"元","truncated":true,"image":true}}""");
-        Assert.Equal(new ReplyReference("m1", true, "ベル", "元", true, true), row.ReplyTo);
+        Assert.Equal(new ReplyReference("m1", true, "ベル", "元", true, true, SenderId: "bot-a"), row.ReplyTo);
         Assert.Equal("元…", Timeline.QuoteBody(row.ReplyTo!));
         var gone = Row("""{"id":"r2","at":"2026-11-16T12:00:00Z","reply_to":{"id":"m9","available":false}}""").ReplyTo!;
         Assert.Equal((false, Timeline.UnavailableQuote), (gone.Available, Timeline.QuoteBody(gone)));
@@ -69,7 +69,7 @@ public sealed class ReplyTests
     public void APartReplyReadsItsRangeAndAnUnavailablePartKeepsTheExcerptUnderTheFixedLine()
     {
         var part = Row("""{"id":"r1","at":"2026-11-16T12:00:00Z","reply_to":{"id":"m1","available":true,"sender":{"id":"u","name":"あなた"},"text":"選んだ部分","part":true,"range":{"start":12,"end":17}}}""").ReplyTo!;
-        Assert.Equal(new ReplyReference("m1", true, "あなた", "選んだ部分", false, false, true, 12, 17), part);
+        Assert.Equal(new ReplyReference("m1", true, "あなた", "選んだ部分", false, false, true, 12, 17, SenderId: "u"), part);
         Assert.Null(Timeline.QuoteNote(part));
         Assert.Null(Row("""{"id":"r1","at":"2026-11-16T12:00:00Z","reply_to":{"id":"m1","available":true,"text":"x","part":true,"range":{"start":5,"end":2}}}""").ReplyTo!.RangeStart);
         var gone = Row("""{"id":"r2","at":"2026-11-16T12:00:00Z","reply_to":{"id":"m9","available":false,"part":true,"text":"残った抜粋","truncated":true}}""").ReplyTo!;

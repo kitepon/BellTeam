@@ -1175,4 +1175,5 @@ Membri participanți
   <data name="CloneChat_SendTo" xml:space="preserve"><value>Către: {0}</value></data>
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Date vechi</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Ștergerea și mutarea datelor vechi</value></data>
+  <data name="Member_Scheduler" xml:space="preserve"><value>Automatizare</value></data>
 </root>

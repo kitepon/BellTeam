@@ -1175,4 +1175,5 @@ Membros participantes
   <data name="CloneChat_SendTo" xml:space="preserve"><value>Enviar para: {0}</value></data>
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Dados antigos</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Excluir e mover dados antigos</value></data>
+  <data name="Member_Scheduler" xml:space="preserve"><value>Automação</value></data>
 </root>

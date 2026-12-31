@@ -78,7 +78,7 @@ public partial class MainWindow : Window, IInspectorHost
         model.ScrollToMessage += onScrollToMessage; unhook.Add(() => model.ScrollToMessage -= onScrollToMessage);
         System.ComponentModel.PropertyChangedEventHandler onModelChanged = (_, args) =>
         {
-            if (args.PropertyName == nameof(Workspace.Quote)) UpdateQuoteBar();
+            if (args.PropertyName is nameof(Workspace.Quote) or nameof(Workspace.OwnerName)) UpdateQuoteBar();
             // Mac requireLogin: whenever the server asks for a login, the login screen takes the window.
             if (args.PropertyName == nameof(Workspace.NeedsLogin) && model.NeedsLogin && !connecting) { if (Dispatcher.CheckAccess()) RouteToLogin(); else Dispatcher.BeginInvoke(RouteToLogin); }
             if (args.PropertyName == nameof(Workspace.Connected)) { if (model.Connected) _ = RefreshUpdateNoticeAsync(); else { UpdateBadge.Visibility = Visibility.Collapsed; CloseMemberWindows(); } Dispatcher.BeginInvoke(UpdateStrip); }
