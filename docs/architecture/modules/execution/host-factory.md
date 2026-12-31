@@ -157,6 +157,17 @@ flowchart TD
 | generation `quiesce(handover)` | No `waitActive()` and no 60 s bound. Dispose keeps both; generation close (shutdown) uses the handover quiesce, so it keeps neither. |
 | kept failure | Initialization still running: the replace waits for it (bounded by INITIALIZE_TIMEOUT 45 s). Protects a half-built engine from being exported. |
 
+## Engine exchange state
+
+```mermaid
+stateDiagram-v2
+  [*] --> Running: initialize
+  Running --> HandedOver: quiesce(handover), exportState
+  HandedOver --> Retired: own jobs and watches settled, pending 0, disconnect
+  HandedOver --> Running: quiesce or export failed, resume
+  Retired --> [*]: its queued account-registry writes have landed
+```
+
 ## Busy exchange handover (2026-11-08, superseded by the section above)
 
 Incident: Centi job 611ef3ae (00:23:15–00:24:20 JST) failed with EXECUTION_BUSY after 60.7 s. GET /api/bots answered 503 EXECUTION_NOT_ACCEPTING for the whole window. Causes: an accepted delivery job stays in `SeatActivity.jobs` until its native turn ends, and a self-turn watch stays in `watches` until its turn ends. The engine's quiesce required `idleNow()` (all of them zero), and the generation's `waitActive()` additionally waited for every dispatch promise (`turn().completion` = turn end). With any Bot mid-turn the exchange could never succeed. Reads go through `requireCurrent()` (available only) and engine `enter()` (running only), so they were refused for the whole drain.
