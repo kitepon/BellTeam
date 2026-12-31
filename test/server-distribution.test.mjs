@@ -16,7 +16,7 @@ test('配布archiveはcommitから必要な公開ファイルを収録し個人�
   await copyFile(new URL('../scripts/package-server.mjs', import.meta.url), join(root, 'scripts/package-server.mjs'))
   const paths = [
     'Dockerfile', '.dockerignore', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'package.json', 'package-lock.json', 'src/supervisor.mjs',
-    'integrations/bellteam.mjs', 'config/common-agents.md', 'config/common-agents-gemini-web.md', 'config/harness-products.json', 'config/lattice-harness-entries.json', 'config/kitetab-harness-entries.json', 'config/rtk-harness-entries.json', 'config/ratchet-harness-entries.json', 'config/ratchet-LICENSE', 'config/ratchet/user-guidance', 'scripts/lattice-sensor-init', 'config/models.json',
+    'integrations/bellteam.mjs', 'diagrams/SKILL.md', 'diagrams/package.json', 'config/common-agents.md', 'config/common-agents-gemini-web.md', 'config/harness-products.json', 'config/lattice-harness-entries.json', 'config/kitetab-harness-entries.json', 'config/rtk-harness-entries.json', 'config/ratchet-harness-entries.json', 'config/ratchet-LICENSE', 'config/ratchet/user-guidance', 'scripts/lattice-sensor-init', 'config/models.json',
     'config/setup-guide.json', 'config/ponytail-LICENSE', 'config/ssh/90-bellteam-timeout.conf', 'docs/bot-environment.md', 'docs/onboarding.md',
     'config/web-gateway-verification.json', 'config/web-gateway-trusted-root.jsonl',
     'scripts/verify-web-gateway.py', 'scripts/web_gateway_artifact.py',
@@ -71,6 +71,8 @@ test('配布archiveはcommitから必要な公開ファイルを収録し個人�
       await readFile(join(output, 'distribution/server', name), 'utf8'))
   }
   for (const name of ['package.json', 'package-lock.json']) assert.ok(pathsInArchive.includes('distribution/lattice/' + name))
+  // the bundled diagrams skill ships as that one file; the diagrams command and LikeC4 stay out
+  assert.ok(pathsInArchive.includes('diagrams/SKILL.md') && !pathsInArchive.includes('diagrams/package.json'))
   // a505 / a506m2: the emergency path ships inside the image, not only in the repository (Z172 lab: both were missing).
   assert.ok(pathsInArchive.includes('distribution/server/emergency-body.sh') && pathsInArchive.includes('scripts/emergency-body.py'))
   assert.ok(pathsInArchive.includes('config/setup-guide.json'))
