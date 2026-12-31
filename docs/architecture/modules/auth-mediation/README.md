@@ -831,6 +831,43 @@ flowchart LR
 
 The audit line of a failed read (except direct-entry) is `outcome: 'error'` with `op_class: C`; `class` keeps its meaning (the mail / gmail code). Outcomes, response fields and protocol v1 are unchanged. Callers see the change only through `error` where they used to see `not-registered`: the client exits 2 instead of 1, `auth serve` answers 502 instead of 403, and callers that treat `not-registered` as a refusal (call-bridge stream, APNs signing) now treat a failed read as a failure.
 
+## Held key while the token cannot be read (proposed, waiting for Sakura's rule and the design audit)
+
+Cause (2027-01-01, usage busy): `secret.get` waited past its limit, was reported as `no_token`, and every item older than its cache period stopped working. Two changes, both inside this module.
+
+**The two failures are told apart.** `secret.get` answered `{unavailable: true}` = `no_token` (custody says there is none). The call itself failed (timeout, rejected, error) = `token_unreachable`, and one stderr line `{component: 'auth-mediation', event: 'TOKEN_READ_FAILED', code}` (the error code only). Both reach the caller and the audit line as `op_class`. Effect shapes and protocol v1 are unchanged; the parent stops turning its own errors into `unavailable` (`auth-mediation-effects.mjs`, Molly; an old parent behaves as today).
+
+**A key that was readable stays readable for a bounded time.** Only `token_unreachable` and `op_timeout` (nothing was learned about the item or the token) may answer from the expired entry, and only until its cache period plus `HELD_GRACE` (proposed 3600 s) has passed since it was read. `cache_seconds` 0 is never kept, so never held. Grants are still read on every request. The audit line says `cache: 'held'`.
+
+| State of one item | Event | Next state |
+| --- | --- | --- |
+| none | read succeeds, cache period above 0 | fresh |
+| none | read fails | none (the failure is answered) |
+| fresh | get | fresh (cached fields) |
+| fresh | cache period passes | expired |
+| expired | read succeeds | fresh (new fields) |
+| expired | read fails `token_unreachable` or `op_timeout`, age under period + grace | expired (held fields answered) |
+| expired | read fails `no_token` or `op_failed` | expired (the failure is answered) |
+| expired | 1Password says there is no such item | none |
+| expired | age reaches period + grace | none |
+| any | flush (stop, revoke, `flush`, token set or clear) | none; a read already running cannot answer from it |
+| any | child restart | none |
+
+```mermaid
+flowchart LR
+  Get["items.get"] --> Fresh{"fresh?"}
+  Fresh -->|yes| Use["answer"]
+  Fresh -->|no| Read["secret.get, then op item get"]
+  Read -->|ok| Keep["keep and answer"]
+  Read -->|"token_unreachable / op_timeout"| Held{"held, within grace, not flushed?"}
+  Held -->|yes| Use
+  Held -->|no| Fail["error with op_class"]
+  Read -->|"no_token / op_failed"| Fail
+  Read -->|"isn't an item"| Gone["drop, not-registered"]
+```
+
+Exposure this adds: after 1Password-side changes (value rotated or item deleted) that the module cannot see because it cannot read, the old value is used for at most `HELD_GRACE` longer.
+
 ## Waiting rules (timeouts)
 
 A request that carries a command has a deadline that follows what the caller asked for; everything else stays short. MCP `resolve`: the root call lasts `timeoutSec + 30 s` (default 600 s, at most 3600 s asked); the `seat.run` effect lasts `timeoutMs + 20 s`, and the run itself ends at `timeoutMs` (abort = `timedOut`, `truncated` true). Socket `resolve`, `admin` and `status`: 60 s; `secret.*` and `members.roots`: 30 s. A run that exceeds its own deadline answers `granted` with the run's partial output and `truncated`, never "not running". (Found 2026-11-27 from a 1800 s `auth_exec` that ended after 30 s: the fixed 30 s effect timeout and the 60 s root timeout ended the call, and the parent turned that into "not running". Long runs belong on the socket client, which runs the command itself and has no deadline of its own.) A SIGKILL of the socket client leaves its temp folder and agent behind, since nothing can run then.
