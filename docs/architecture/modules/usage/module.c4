@@ -18,19 +18,69 @@ model {
     p_child = port 'usage child process' { metadata { entry ['src/usage/channel.mjs', 'src/usage/state-compatibility.mjs'] } }
   }
 
-  usage -[unclassified]-> distribution.p_distribution_profile
-  usage -[unclassified]-> members.p_registry
-  usage -[unclassified]-> terminals.p_connection
-  usage -[unclassified]-> conversation.p_messages
-  usage -[unclassified]-> runtime.p_cli_registration
-  usage -[unclassified]-> integration.p_diagnostics
-  usage -[unclassified]-> execution.p_configuration
-  usage -[unclassified]-> execution.p_turn
-  usage -[unclassified]-> runtime.p_lifecycle
-  usage -[unclassified]-> runtime.p_seat_process
-  usage -[unclassified]-> execution.p_accounts
-  usage -[unclassified]-> aiterm.p_mcp_tools_stdio
-  usage -[unclassified]-> auth-mediation.p_sign_a_signature_or_mac_made_inside_the_module_t
+  usage -[calls]-> distribution.p_distribution_profile
+  usage -[calls]-> conversation.p_call_bridge_delivery_v0_directory_v0_deliver
+  usage -[calls]-> conversation.p_history
+  usage -[calls]-> diagnostics.p_diagnostics
+  usage -[calls]-> execution.p_model_catalog
+  usage -[calls]-> integration.p_http_response
+  usage -[calls]-> integration.p_http_mcp
+  usage -[calls]-> integration.p_json_file
+  usage -[calls]-> runtime.p_cli_registration
+  usage -[calls]-> runtime.p_module_runner
+  usage -[calls]-> runtime.p_runtime_home
+  usage -[calls]-> runtime.p_seat_process
+  usage -[injected]-> members.p_registry {
+    metadata { caller 'src/usage-parent-effects.mjs#createUsageParentEffects' callee 'src/bot-registry.mjs#BotRegistry.refresh' }
+  }
+  usage -[injected]-> terminals.p_connection {
+    metadata { caller 'src/usage-parent-effects.mjs#createUsageParentEffects' callee 'src/terminals/connection.mjs#resolveAuthTarget' }
+  }
+  usage -[injected]-> conversation.p_messages {
+    metadata { caller 'src/usage-parent-effects.mjs#createUsageParentEffects' callee 'src/messenger.mjs#BellTeamMessenger.enqueueUserTurn' }
+  }
+  usage -[injected]-> execution.p_accounts {
+    metadata { caller 'src/usage-parent-effects.mjs#createUsageParentEffects' callee 'src/harness-accounts.mjs#HarnessAccounts.prepare' }
+  }
+  usage -[injected]-> execution.p_model_catalog {
+    metadata { caller 'src/usage-parent-effects.mjs#createUsageParentEffects' callee 'src/model-catalog.mjs#LiveModelCatalog.list' }
+  }
+  usage -[injected]-> execution.p_turn {
+    metadata { caller 'src/usage-parent-effects.mjs#createUsageParentEffects' callee 'src/aiterm-transport.mjs#AitermTransport.setupTest' }
+  }
+  usage -[injected]-> execution.p_configuration {
+    metadata { caller 'src/usage/application-features.mjs#createApplicationFeatures' callee 'src/aiterm-transport.mjs#AitermTransport.stopForConfiguration' }
+  }
+  usage -[injected]-> diagnostics.p_diagnostics {
+    metadata { caller 'src/usage/application-features.mjs#createApplicationFeatures' callee 'src/diagnostics.mjs#Diagnostics.record' }
+  }
+  usage -[injected]-> conversation.p_seatstream_cursor_ingest {
+    metadata { caller 'src/usage/application-features.mjs#createApplicationFeatures' callee 'src/machine-stream.mjs#MachineStream.displayChanged' }
+  }
+  usage -[injected]-> runtime.p_cli_registration {
+    metadata { caller 'src/usage-parent-effects.mjs#createUsageParentEffects' callee 'src/harness-config.mjs#writeHarnessConfig' }
+  }
+  usage -[injected]-> runtime.p_assembly {
+    metadata { caller 'src/usage/notifications.mjs#createNotifications' callee 'src/notifications-process.mjs#createNotificationsProcess' }
+  }
+  usage -[wire]-> aiterm.p_mcp_tools_stdio 'MCP agent_auth' {
+    metadata { caller 'src/usage-parent-effects.mjs#createUsageParentEffects' }
+  }
+  usage -[wire]-> auth-mediation.p_sign_a_signature_or_mac_made_inside_the_module_t 'caller socket: sign' {
+    metadata { caller 'src/push-notifications.mjs#authSign' callee 'src/auth-mediation/keyuse.mjs#signData' }
+  }
+  usage -[wire]-> system.p_internet 'APNs HTTP/2' {
+    metadata { caller 'src/push-notifications.mjs#APNsProvider.send' }
+  }
+  usage -[wire]-> system.p_internet 'notification relay HTTPS' {
+    metadata { caller 'src/push-notifications.mjs#NotificationRelayProvider.post' }
+  }
+  usage -[wire]-> system.p_internet 'operator relay HTTP server: device pushes come in' {
+    metadata { caller 'services/notifications/index.mjs' }
+  }
+  usage -[wire]-> system.p_programs 'openssl in the smoke test' {
+    metadata { caller 'scripts/secret-input-smoke.mjs' }
+  }
 }
 
 views {
