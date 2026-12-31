@@ -74,6 +74,47 @@ flowchart LR
 
 [CommunicationNotification](../../../../ios/BellBot/Shared/CommunicationNotification.swift#L5)はsender ID/name、server、空白除去後の非空body、画像復号成功を要求。Bot IDまたはroom IDからorigin込みconversationIdentifierを作り、ルーム名があればgroup名と送り主画像を設定する。ルーム名だけありID無しなら`origin/rooms`。通知の開く先はbellteam payloadのrouteを使う。
 
+### push登録の機能図
+
+```mermaid
+flowchart LR
+  Act["activate"] --> Status["サーバー通知状態とOS権限の確認"]
+  Status --> Apns["APNsへ登録"]
+  Apns --> Reg["registerToken"]
+  Det["detach"] --> Unreg["サーバー登録の解除"]
+  Status -.失敗.-> Rep["BellDiagnostics.reportPush<br/>stage・経路・要求記録"]
+  Apns -.失敗.-> Rep
+  Reg -.失敗.-> Rep
+  Unreg -.失敗.-> Rep
+```
+
+### push登録のデータの流れ
+
+```mermaid
+flowchart TD
+  Tok["APNs device token"] --> Post["POST /api/notifications/devices<br/>token・environment・server・previousToken"]
+  Post -->|成功| Save["UserDefaults bellbot.pushToken"]
+  Post -->|URLError / HTTP失敗| Rep["reportPush"]
+  Trace["失敗が持つBellRequestTrace<br/>経路の型・方式・試行・サーバー診断（tokenとURLなし）"] --> Rep
+  Rep --> Diag["POST /api/diagnostics IOS_PUSH_FAILED"]
+```
+
+### push登録の状態
+
+```mermaid
+stateDiagram-v2
+  [*] --> Detached: 起動（保存tokenだけが残る）
+  Detached --> Attaching: activate
+  Attaching --> Attached: 登録POST成功
+  Attaching --> Failed: 状態確認・APNs・登録POSTの失敗（reportPush）
+  Attaching --> Attaching: 権限拒否・サーバー未設定は文言だけ
+  Failed --> Attaching: 次のactivate（POSTは自動再送しない）
+  Attached --> Attaching: 次のactivate・token更新
+  Attached --> Detached: detach
+  Failed --> Detached: detach
+  Attaching --> Detached: detach（登録taskの終了を待つ）
+```
+
 ## 通知アバターcache
 
 [BotAvatarCache](../../../../ios/BellBot/Shared/BotAvatarCache.swift#L6)はApp Groupの`avatars/<percent-encoded origin>/`へID別画像とversions.jsonを保存する。AppStoreの名簿適用後にBotAvatarCacheAccess actorへ渡し、変化したserver/entriesだけ保存する。成功前は保存済みentriesを更新せず、失敗は診断へ。
