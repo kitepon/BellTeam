@@ -96,26 +96,95 @@ model {
     ] } }
   }
 
-  execution -[unclassified]-> runtime.p_throughline_runner
-  execution -[unclassified]-> usage.p_harnesscli_installed_watch
-  execution -[unclassified]-> integration.p_diagnostics
-  execution -[unclassified]-> members.p_registry
-  execution -[unclassified]-> runtime.p_seat_process
-  execution -[unclassified]-> runtime.p_update
-  execution -[unclassified]-> conversation.p_history
-  execution -[unclassified]-> conversation.p_seatstream_cursor_ingest
-  execution -[unclassified]-> ratchet.p_bellteam_ratchet_remote_v1_ratchet
-  execution -[unclassified]-> usage.p_settings
-  execution -[unclassified]-> terminals.p_connection
-  execution -[unclassified]-> terminals.p_registry
-  execution -[unclassified]-> terminals.p_reachability
-  execution -[unclassified]-> integration.p_http_mcp
-  execution -[unclassified]-> aiterm.p_mcp_tools_stdio
-  execution -[unclassified]-> aiterm.p_bin_aiterm_wait_aiterm_transcript_read
-  execution -[unclassified]-> approval-box.p_version_json_capabilities
-  execution -[unclassified]-> approval-box.p_connector_v1_http
-  execution -[unclassified]-> throughline.p_context_cli
-  execution -[unclassified]-> gemini-web.p_gemini_web_seat_developeraccessallowed_only
+  execution -[calls]-> runtime.p_throughline_runner
+  execution -[calls]-> runtime.p_seat_process
+  execution -[calls]-> runtime.p_cli_registration
+  execution -[calls]-> runtime.p_project_files
+  execution -[calls]-> runtime.p_module_runner
+  execution -[calls]-> runtime.p_lifecycle
+  execution -[calls]-> runtime.p_runtime_home
+  execution -[calls]-> members.p_registry
+  execution -[calls]-> ratchet.p_bellteam_ratchet_remote_v1_ratchet
+  execution -[calls]-> integration.p_json_file
+  execution -[calls]-> integration.p_http_response
+  execution -[calls]-> integration.p_http_mcp
+  execution -[calls]-> integration.p_members_facade
+  execution -[calls]-> diagnostics.p_failure_details
+  execution -[injected]-> members.p_registry {
+    metadata { caller 'src/bot-administration.mjs#BotAdministration' callee 'src/bot-registry.mjs#BotRegistry' }
+  }
+  execution -[injected]-> usage.p_harnesscli_installed_watch {
+    metadata { caller 'src/aiterm-transport.mjs#AitermTransport.constructor' callee 'src/harness-cli.mjs#HarnessCli.watch' }
+  }
+  execution -[injected]-> usage.p_settings {
+    metadata { caller 'src/opencode-fuel.mjs#openCodePort' callee 'src/usage/application-features.mjs#createApplicationFeatures' }
+  }
+  execution -[injected]-> diagnostics.p_diagnostics {
+    metadata { caller 'src/execution-dispatcher.mjs#createExecutionDispatcher' callee 'src/diagnostics.mjs#Diagnostics' }
+  }
+  execution -[injected]-> conversation.p_history {
+    metadata { caller 'src/seat-turns.mjs#SeatTurns' callee 'src/conversation-writer.mjs#ConversationWriter.appendInterimWords' }
+  }
+  execution -[injected]-> conversation.p_seatstream_cursor_ingest {
+    metadata { caller 'src/aiterm-transport.mjs#AitermTransport' callee 'src/machine-stream.mjs#MachineStream.ingest' }
+  }
+  execution -[injected]-> integration.p_http_mcp {
+    metadata { caller 'src/remote-seats.mjs#RemoteSeats' callee 'src/seat-mcp.mjs#createRemoteSeatIngress' }
+  }
+  execution -[injected]-> terminals.p_connection {
+    metadata { caller 'src/remote-seats.mjs#RemoteSeats' callee 'src/terminals/connection.mjs#createTerminalConnection' }
+  }
+  execution -[injected]-> terminals.p_registry {
+    metadata { caller 'src/remote-seats.mjs#RemoteSeats' callee 'src/terminals/registry.mjs#createTerminalRegistry' }
+  }
+  execution -[injected]-> terminals.p_reachability {
+    metadata { caller 'src/remote-seats.mjs#RemoteSeats' callee 'src/terminals/core.mjs#check' }
+  }
+  execution -[injected]-> gemini-web.p_gemini_web_seat_developeraccessallowed_only {
+    metadata { caller 'src/aiterm-transport.mjs#AitermTransport' callee 'src/gemini-web/seat-port.mjs#createGeminiWebSeatPort' }
+  }
+  execution -[wire]-> aiterm.p_mcp_tools_stdio 'MCP over stdio' {
+    metadata { caller 'src/aiterm-client.mjs#AitermClient.connect' }
+  }
+  execution -[wire]-> aiterm.p_bin_aiterm_wait_aiterm_transcript_read 'aiterm-wait process' {
+    metadata { caller 'src/aiterm-wait-process.mjs#runWaitProcess' }
+  }
+  execution -[wire]-> approval-box.p_version_json_capabilities 'approval-box version --json' {
+    metadata { caller 'src/idle-sessions.mjs#readApprovalBoxVersion' }
+  }
+  execution -[wire]-> approval-box.p_connector_v1_http 'approval-box mcp (stdio)' {
+    metadata { caller 'src/approval-box-client.mjs#createApprovalBoxClientPort' }
+  }
+  execution -[wire]-> throughline.p_context_cli 'throughline handoff-context' {
+    metadata { caller 'src/throughline-context.mjs#latestThroughlineHandoffContext' }
+  }
+  execution -[wire]-> system.p_internet 'Claude account API (HTTPS)' {
+    metadata { caller 'src/harness-accounts.mjs#seatFiles' }
+  }
+  execution -[wire]-> system.p_programs 'AI CLI for one summary' {
+    metadata { caller 'src/background-summary-runner.mjs#createBackgroundSummaryRunner' }
+  }
+  execution -[wire]-> system.p_programs 'long-lived claude worker' {
+    metadata { caller 'src/background-summary-worker.mjs#createClaudeWorker' }
+  }
+  execution -[wire]-> system.p_programs 'claude with the account login' {
+    metadata { caller 'src/run-summary-claude.mjs' }
+  }
+  execution -[wire]-> system.p_programs 'Node inspector of the running server' {
+    metadata { caller 'runtime-live-delivery-adoption/src/client.mjs#inspectorTargets' }
+  }
+  execution -[wire]-> system.p_programs 'git' {
+    metadata { caller 'runtime-live-delivery-adoption/package.py#build' }
+  }
+  execution -[wire]-> system.p_programs 'git and python3 (test)' {
+    metadata { caller 'runtime-live-delivery-adoption/test/adopter.test.mjs' }
+  }
+  execution -[wire]-> system.p_programs 'node (test)' {
+    metadata { caller 'runtime-live-delivery-adoption/test/bootstrap-selfcheck.mjs' }
+  }
+  execution -[wire]-> system.p_programs 'git (test)' {
+    metadata { caller 'runtime-live-delivery-adoption/test/package_test.py' }
+  }
 }
 
 views {
