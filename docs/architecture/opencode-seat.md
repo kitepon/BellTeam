@@ -130,4 +130,4 @@ The fuel check = provider of the model, and for `google` the switch. It runs bef
 - Hooks: OpenCode has plugins instead of the hook files BellTeam writes. Throughline, Ratchet, RTK and Lattice hooks do not run on these seats in this version; MCP and AGENTS.md do.
 
 ## Rollback
-Older versions refuse an unknown harness id and an unknown setting. In this order: move every `opencode` member to another AI, remove the stored `openCodeCredit` key, then roll back.
+Older versions refuse an unknown harness id and an unknown setting. In this order: move every `opencode` member to another AI, remove the stored `openCodeCredit` key, then roll back. An older conversation module skips the saved error rows that carry `code` and logs them as `MESSAGE_LOG_INVALID`.

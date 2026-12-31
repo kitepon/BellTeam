@@ -332,6 +332,7 @@ function interimItem(record) {
     image: false,
     imageAsset: null,
     delivery: 'delivered',
+    ...(record.code ? { code: record.code } : {}),
     ...(record.seat ? { seat: record.seat } : {}),
     ...(record.from_seat?.kind === 'clone' && record.from_identity?.name
       ? { sender: { id: record.bot, name: cloneName(record.from_identity.name, record.from_seat.number) } } : {}),
