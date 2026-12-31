@@ -822,7 +822,7 @@ flowchart LR
 | --- | --- |
 | projection field `products.kiterecall` | same shape as the other products; `note` on every state except `failed`: page titles, host and path (and, on `keep`, masked page text) are sent to TypeSafe with the user's own key |
 | receipt `mcpServers.kiterecall` | `{command: <absolute kiterecall>, args: ['mcp']}`, same harnesses as above, when its state is `ready` (otherwise KiteRecall, finding no endpoint, would start a `kitetab relay` that uses the debugging port). Execution's resume rule (i4b) covers the new name |
-| Pin | `0.5.1` (SEC-349 is in 0.4.1 and later), the GitHub source archive of commit `e1f0b6a2188b1c45a1543b1c1bc681c606a74fbe`, installed with the constraints of its `uv.lock` carried beside the pin. The parent gate `t8` attested `0.4.0`; `0.4.1` has its own audit, CI and SEC-349 closure |
+| Pin | `0.5.1` (SEC-349 is in 0.4.1 and later), the GitHub source archive of commit `e1f0b6a2188b1c45a1543b1c1bc681c606a74fbe`, installed with the constraints of its `uv.lock` carried beside the pin. `0.5.1` is the first release that names the KiteTab 1.0 add-on setup |
 | Secrets | BellTeam ships, reads and stores no TypeSafe key. The person writes their env file and runs `kiterecall install --typesafe-env <file>` |
 
 | Step | Rule | Failure |
