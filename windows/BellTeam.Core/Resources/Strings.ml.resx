@@ -1184,4 +1184,10 @@ AI തരം: {7}
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>$100 ക്രെഡിറ്റിന്റെ കീ ഉപയോഗിക്കാനായില്ല. കീ ക്രമീകരണം പരിശോധിക്കുക.</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google തിരക്കിലായതിനാൽ ഇപ്പോൾ മറുപടി നൽകാനായില്ല. അൽപ്പം കാത്ത് വീണ്ടും അയയ്ക്കുക.</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>“OpenCode-ൽ $100 ക്രെഡിറ്റ് ഉപയോഗിക്കുക” ഓഫായതിനാൽ അയച്ചില്ല. അത് ഓണാക്കുക, അല്ലെങ്കിൽ പരീക്ഷണ മോഡലിലേക്ക് മാറുക.</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>ഇവർക്ക് എത്തിയില്ല: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>എത്തിയെന്ന് ഉറപ്പില്ല: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>പൂർത്തിയായെന്ന് ഉറപ്പില്ല: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>നിർത്തി: {0}</value></data>
 </root>

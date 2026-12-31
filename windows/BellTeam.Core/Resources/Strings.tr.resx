@@ -1184,4 +1184,10 @@ Katılımcılar
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>100 $ kredinin anahtarı kullanılamadı. Anahtar ayarlarını kontrol edin.</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google yoğun olduğu için şu anda yanıt veremedi. Biraz bekleyip yeniden gönderin.</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>“OpenCode’da 100 $ krediyi kullan” kapalı olduğu için gönderilmedi. Açın veya bir deneme modeline geçin.</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Teslim edilemedi: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Teslimat doğrulanamadı: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Tamamlanma doğrulanamadı: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>Durduruldu: {0}</value></data>
 </root>

@@ -1184,4 +1184,10 @@ Práce sdílená v této místnosti
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>Klíč pro kredit 100 $ se nepodařilo použít. Zkontrolujte nastavení klíče.</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google je přetížený a teď nemohl odpovědět. Chvíli počkejte a pošlete to znovu.</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Neodesláno, protože volba „Používat kredit 100 $ v OpenCode“ je vypnutá. Zapněte ji, nebo přepněte na zkušební model.</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Nedoručeno: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Doručení nepotvrzeno: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Dokončení nepotvrzeno: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>Zastaveno: {0}</value></data>
 </root>

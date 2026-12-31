@@ -1184,4 +1184,10 @@ Osallistujat
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>100 dollarin saldon avainta ei voitu käyttää. Tarkista avaimen asetukset.</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google on ruuhkautunut eikä voinut vastata nyt. Odota hetki ja lähetä uudelleen.</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Ei lähetetty, koska ”Käytä 100 dollarin saldoa OpenCodessa” on pois päältä. Ota se käyttöön tai vaihda kokeilumalliin.</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Ei toimitettu: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Toimitusta ei voitu vahvistaa: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Valmistumista ei voitu vahvistaa: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>Keskeytetty: {0}</value></data>
 </root>

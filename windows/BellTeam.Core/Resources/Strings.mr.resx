@@ -1184,4 +1184,10 @@ AI प्रकार: {7}
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>$100 क्रेडिटची की वापरता आली नाही. कीची सेटिंग तपासा.</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google व्यस्त असल्याने आत्ता उत्तर देता आले नाही. थोडे थांबून पुन्हा पाठवा.</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>“OpenCode मध्ये $100 क्रेडिट वापरा” बंद असल्याने पाठवले नाही. ते सुरू करा किंवा चाचणी मॉडेलवर बदला.</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>यांना पोहोचले नाही: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>पोहोचल्याची खात्री नाही: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>पूर्ण झाल्याची खात्री नाही: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>थांबवले: {0}</value></data>
 </root>

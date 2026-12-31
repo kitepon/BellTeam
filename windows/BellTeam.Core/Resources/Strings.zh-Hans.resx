@@ -1184,4 +1184,10 @@ AI 类型: {7}
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>无法使用100美元额度的密钥。请检查密钥设置。</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google当前繁忙，暂时无法回答。请稍候再发送。</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>未发送，因为“在OpenCode中使用100美元额度”处于关闭状态。请开启，或切换到试用模型。</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>、</value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>未送达：{0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>无法确认是否送达：{0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>无法确认是否完成：{0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>已中断：{0}</value></data>
 </root>

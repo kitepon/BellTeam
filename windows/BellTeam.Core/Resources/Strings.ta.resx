@@ -1184,4 +1184,10 @@ AI வகை: {7}
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>$100 கிரெடிட்டின் விசையைப் பயன்படுத்த முடியவில்லை. விசை அமைப்பைச் சரிபார்க்கவும்.</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google பரபரப்பாக இருப்பதால் இப்போது பதிலளிக்க முடியவில்லை. சிறிது காத்திருந்து மீண்டும் அனுப்பவும்.</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>“OpenCode-இல் $100 கிரெடிட்டைப் பயன்படுத்து” முடக்கத்தில் இருப்பதால் அனுப்பப்படவில்லை. அதை இயக்கவும், அல்லது சோதனை மாடலுக்கு மாற்றவும்.</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>இவர்களுக்குச் சேரவில்லை: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>சேர்ந்ததா என உறுதிப்படுத்த முடியவில்லை: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>முடிந்ததா என உறுதிப்படுத்த முடியவில்லை: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>நிறுத்தப்பட்டது: {0}</value></data>
 </root>

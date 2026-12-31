@@ -1184,4 +1184,10 @@ Zajednički posao u ovoj sobi
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>Ključ za kredit od 100 $ nije se mogao upotrijebiti. Provjerite postavke ključa.</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google je zauzet i sada nije mogao odgovoriti. Pričekajte malo i pošaljite ponovno.</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Nije poslano jer je „Koristi kredit od 100 $ u OpenCodeu” isključeno. Uključite tu opciju ili prijeđite na probni model.</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Nije isporučeno: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Isporuka nije potvrđena: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Dovršetak nije potvrđen: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>Zaustavljeno: {0}</value></data>
 </root>

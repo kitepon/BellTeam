@@ -1184,4 +1184,10 @@
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>Не удалось использовать ключ для кредита в 100 $. Проверьте настройки ключа.</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google перегружен и сейчас не смог ответить. Подождите немного и отправьте ещё раз.</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Не отправлено: параметр «Использовать кредит $100 в OpenCode» выключен. Включите его или переключитесь на пробную модель.</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Не доставлено: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Доставка не подтверждена: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Завершение не подтверждено: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>Прервано: {0}</value></data>
 </root>
