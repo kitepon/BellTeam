@@ -144,7 +144,7 @@ export async function nudgeSweep(charts, { retractHeld = () => false, waits = []
   const record = await news?.read().catch(error => (log(`lattice-news-record ${error?.code ?? 'FAILED'}`), null)) ?? null, seen = new Set()
   let recordDirty = false, selfRemoved = null
   const flush = async () => { if (recordDirty) { recordDirty = false; await news.write(record).catch(error => log(`lattice-news-record ${error?.code ?? 'FAILED'}`)) } }
-  for (const { projectId, createdBy, cards, focus, sessions, addedAt } of charts) for (const card of cards) {
+  for (const { projectId, createdBy, cards, focus, sessions, addedAt, diagrams } of charts) for (const card of cards) {
     if (card.state !== 'in-progress' && card.state !== 'ready') continue
     const bot = laneOf(card.lane)
     if (bot === 'owner') continue
@@ -154,7 +154,7 @@ export async function nudgeSweep(charts, { retractHeld = () => false, waits = []
     const key = bot ? null : `${projectId}\0${card.plan}\0${card.taskId}\0${card.lane ?? ''}\0${card.state}`
     if (key) { current.add(key); if (warned.get(key) === target) continue }
     lanes.set(target, [...lanes.get(target) ?? [], { projectId, card, reassign: !bot, key, focus: focus?.get(`${card.plan}/${card.taskId}`),
-      session: sessions?.get(card.id) ?? null, addedAt: addedAt?.get(card.id) ?? null }])
+      session: sessions?.get(card.id) ?? null, addedAt: addedAt?.get(card.id) ?? null, drawing: diagrams?.get(card.id)?.drawing === true }])
   }
   for (const { projectId, createdBy, auditPending = [] } of charts) for (const phase of auditPending) {
     const target = laneOf(phase.owner) ?? laneOf(createdBy)
@@ -200,7 +200,9 @@ export async function nudgeSweep(charts, { retractHeld = () => false, waits = []
     const own = entries.filter(isOwn)
     if (!own.length) continue
     const cloneTasks = own.filter(entry => entry.card.state === 'in-progress' && CLONE_SESSION.test(entry.session ?? ''))
-    const value = await effect('clones.held', { botId: bot, readyKeys: readyOrder(own).map(keyOf),
+    // No clone for a drawing task: its set needs a commit on origin (README "Diagram gate"). Omitted when empty: an older body refuses the key.
+    const ready = readyOrder(own), drawingKeys = ready.filter(entry => entry.drawing).map(keyOf)
+    const value = await effect('clones.held', { botId: bot, readyKeys: ready.map(keyOf), ...drawingKeys.length && { drawingKeys },
       inProgressCloneTasks: cloneTasks.map(entry => ({ taskKey: keyOf(entry), sessionName: entry.session })) }).catch(() => null)
     const held = new Set(value?.available ? value.heldTaskKeys : cloneTasks.map(keyOf))
     if (value?.available && value.openKeys.length) clones.set(bot, { own, open: value.openKeys, leased: new Set(value.leasedTaskKeys) })

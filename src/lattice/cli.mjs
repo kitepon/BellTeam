@@ -35,7 +35,7 @@ export function checkSeatArgs(args, input = null) {
 export const INPUT_TOKEN = '@input'
 
 export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattice', home = '/srv/bellteam/state/lattice-home',
-  stateDir = '/srv/bellteam/state/lattice-module', spawnImpl = spawn, timeoutMs = 60000, now = Date.now } = {}) {
+  stateDir = '/srv/bellteam/state/lattice-module', spawnImpl = spawn, timeoutMs = 60000, now = Date.now, diagramEnv = () => ({}) } = {}) {
   // The package is bundled with the module, not installed in every tree, so it is resolved at first use.
   let resolved = bin
   const binPath = () => {
@@ -112,7 +112,7 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
   })
 
   // Every call addresses the chart by id (K8): Lattice resolves it under LATTICE_CHARTS_ROOT; BellTeam never builds the chart path.
-  const envOf = (id, env) => ({ PATH: process.env.PATH, HOME: home, LATTICE_DASHBOARD_AUTOSTART: '0', LATTICE_CHARTS_ROOT: chartsRoot, GIT_CONFIG_NOSYSTEM: '1',
+  const envOf = (id, env) => ({ PATH: process.env.PATH, HOME: home, LATTICE_DASHBOARD_AUTOSTART: '0', LATTICE_CHARTS_ROOT: chartsRoot, GIT_CONFIG_NOSYSTEM: '1', ...diagramEnv(),
     ...(id ? { LATTICE_PROJECT_ID: id } : {}), ...env })
   async function host(id, args, env = {}, limitMs, spawnHost = spawnOne) {
     await mkdir(home, { recursive: true, mode: 0o700 })
@@ -295,6 +295,11 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
         await rename(old, recordFile); moved.record = true
       }
       return moved
+    },
+    // README "Diagram gate": one listed repository into its bare store; the exit code. No chart is read.
+    async fetchDiagrams(repo, seconds) {
+      await mkdir(home, { recursive: true, mode: 0o700 })
+      return (await spawnOne(['diagrams', 'fetch', '--repo', repo, '--limit-seconds', String(seconds), '--json'], home, envOf(null, {}), (seconds + 5) * 1000)).exitCode
     },
     // README L31: the offload port over one chart's archived plans. A removal is a write of the chart.
     async offload(id, args, { limitMs, write = false } = {}) {
