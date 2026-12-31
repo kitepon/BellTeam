@@ -1556,13 +1556,13 @@
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "প্রতিরূপ %lld"
+            "value" : "ক্লোন %lld"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar %lld"
+            "value" : "Clon %lld"
           }
         },
         "cs" : {
@@ -1574,31 +1574,31 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego %lld"
+            "value" : "Klon %lld"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter Ego %lld"
+            "value" : "Klon %lld"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego %lld"
+            "value" : "Κλώνος %lld"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego %lld"
+            "value" : "Clone %lld"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doble %lld"
+            "value" : "Clon %lld"
           }
         },
         "es-419" : {
@@ -1610,79 +1610,79 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego %lld"
+            "value" : "Klooni %lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Double %lld"
+            "value" : "Clone %lld"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Double %lld"
+            "value" : "Clone %lld"
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "પ્રતિરૂપ %lld"
+            "value" : "ક્લોન %lld"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "प्रतिरूप %lld"
+            "value" : "क्लोन %lld"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dvojnik %lld"
+            "value" : "Klon %lld"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alteregó %lld"
+            "value" : "Klón %lld"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar %lld"
+            "value" : "Klon %lld"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego %lld"
+            "value" : "Clone %lld"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಪ್ರತಿರೂಪ %lld"
+            "value" : "ತದ್ರೂಪ%lld"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "분신 %lld"
+            "value" : "분신%lld"
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "അവതാർ %lld"
+            "value" : "ക്ലോൺ %lld"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "प्रतिरूप %lld"
+            "value" : "क्लोन %lld"
           }
         },
         "ms" : {
@@ -1694,13 +1694,13 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego %lld"
+            "value" : "Klon %lld"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego %lld"
+            "value" : "Kloon %lld"
           }
         },
         "pa" : {
@@ -1718,79 +1718,79 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar %lld"
+            "value" : "Clone %lld"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar %lld"
+            "value" : "Clone %lld"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dublură %lld"
+            "value" : "Clona %lld"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Двойник %lld"
+            "value" : "Клон %lld"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dvojník %lld"
+            "value" : "Klon %lld"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dvojnik %lld"
+            "value" : "Klon %lld"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego %lld"
+            "value" : "Klon %lld"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "இரட்டை %lld"
+            "value" : "நகல் %lld"
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "అవతార్ %lld"
+            "value" : "క్లోన్ %lld"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ร่างแยก %lld"
+            "value" : "โคลน%lld"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İkiz %lld"
+            "value" : "Klon %lld"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Двійник %lld"
+            "value" : "Клон %lld"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phân thân %lld"
+            "value" : "Bản sao %lld"
           }
         },
         "zh-Hans" : {
@@ -129569,7 +129569,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stop"
+            "value" : "Annuller"
           }
         },
         "de" : {
@@ -129587,7 +129587,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stop"
+            "value" : "Cancel"
           }
         },
         "es" : {
@@ -129611,7 +129611,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abandonner"
+            "value" : "Annuler"
           }
         },
         "fr-CA" : {
@@ -129623,13 +129623,13 @@
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "બંધ કરો"
+            "value" : "રદ કરો"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "रोकें"
+            "value" : "रद्द करें"
           }
         },
         "hr" : {
@@ -129641,13 +129641,13 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leállítás"
+            "value" : "Mégse"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hentikan"
+            "value" : "Batal"
           }
         },
         "it" : {
@@ -129659,31 +129659,31 @@
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ನಿಲ್ಲಿಸಿ"
+            "value" : "ರದ್ದುಮಾಡಿ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "중단"
+            "value" : "취소"
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "നിർത്തുക"
+            "value" : "റദ്ദാക്കുക"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "थांबवा"
+            "value" : "रद्द करा"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Berhenti"
+            "value" : "Batal"
           }
         },
         "nb" : {
@@ -129695,25 +129695,25 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stoppen"
+            "value" : "Annuleren"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਰੋਕੋ"
+            "value" : "ਰੱਦ ਕਰੋ"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przerwij"
+            "value" : "Anuluj"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parar"
+            "value" : "Cancelar"
           }
         },
         "pt-PT" : {
@@ -129725,7 +129725,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Renunță"
+            "value" : "Anulează"
           }
         },
         "ru" : {
@@ -129743,7 +129743,7 @@
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opusti"
+            "value" : "Prekliči"
           }
         },
         "sv" : {
@@ -129755,13 +129755,13 @@
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "நிறுத்து"
+            "value" : "ரத்து"
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ఆపు"
+            "value" : "రద్దు"
           }
         },
         "th" : {
@@ -129773,7 +129773,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vazgeç"
+            "value" : "İptal"
           }
         },
         "uk" : {
@@ -129785,19 +129785,19 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dừng"
+            "value" : "Hủy"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "放弃"
+            "value" : "取消"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "中止"
+            "value" : "取消"
           }
         }
       }
@@ -241977,13 +241977,13 @@
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "প্রতিরূপ"
+            "value" : "ক্লোন"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar"
+            "value" : "Clon"
           }
         },
         "cs" : {
@@ -241995,31 +241995,31 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego"
+            "value" : "Klon"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter Ego"
+            "value" : "Klon"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego"
+            "value" : "Κλώνος"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego"
+            "value" : "Clone"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doble"
+            "value" : "Clon"
           }
         },
         "es-419" : {
@@ -242031,61 +242031,61 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego"
+            "value" : "Klooni"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Double"
+            "value" : "Clone"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Double"
+            "value" : "Clone"
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "પ્રતિરૂપ"
+            "value" : "ક્લોન"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "प्रतिरूप"
+            "value" : "क्लोन"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dvojnik"
+            "value" : "Klon"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alteregó"
+            "value" : "Klón"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar"
+            "value" : "Klon"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego"
+            "value" : "Clone"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಪ್ರತಿರೂಪ"
+            "value" : "ತದ್ರೂಪ"
           }
         },
         "ko" : {
@@ -242097,13 +242097,13 @@
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "അവതാർ"
+            "value" : "ക്ലോൺ"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "प्रतिरूप"
+            "value" : "क्लोन"
           }
         },
         "ms" : {
@@ -242115,13 +242115,13 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego"
+            "value" : "Klon"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego"
+            "value" : "Kloon"
           }
         },
         "pa" : {
@@ -242139,79 +242139,79 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar"
+            "value" : "Clone"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar"
+            "value" : "Clone"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dublură"
+            "value" : "Clonă"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Двойник"
+            "value" : "Клон"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dvojník"
+            "value" : "Klon"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dvojnik"
+            "value" : "Klon"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego"
+            "value" : "Klon"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "இரட்டை"
+            "value" : "நகல்"
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "అవతార్"
+            "value" : "క్లోన్"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ร่างแยก"
+            "value" : "โคลน"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İkiz"
+            "value" : "Klon"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Двійник"
+            "value" : "Клон"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phân thân"
+            "value" : "Bản sao"
           }
         },
         "zh-Hans" : {
@@ -242233,13 +242233,13 @@
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "প্রতিরূপ: %@"
+            "value" : "ক্লোন: %@"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar: %@"
+            "value" : "Clon: %@"
           }
         },
         "cs" : {
@@ -242251,31 +242251,31 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego: %@"
+            "value" : "Klon: %@"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter Ego: %@"
+            "value" : "Klon: %@"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego: %@"
+            "value" : "Κλώνος: %@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego: %@"
+            "value" : "Clone: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doble: %@"
+            "value" : "Clon: %@"
           }
         },
         "es-419" : {
@@ -242287,61 +242287,61 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego: %@"
+            "value" : "Klooni: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Double : %@"
+            "value" : "Clone : %@"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Double : %@"
+            "value" : "Clone : %@"
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "પ્રતિરૂપ: %@"
+            "value" : "ક્લોન: %@"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "प्रतिरूप: %@"
+            "value" : "क्लोन: %@"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dvojnik: %@"
+            "value" : "Klon: %@"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alteregó: %@"
+            "value" : "Klón: %@"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar: %@"
+            "value" : "Klon: %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego: %@"
+            "value" : "Clone: %@"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಪ್ರತಿರೂಪ: %@"
+            "value" : "ತದ್ರೂಪ: %@"
           }
         },
         "ko" : {
@@ -242353,13 +242353,13 @@
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "അവതാർ: %@"
+            "value" : "ക്ലോൺ: %@"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "प्रतिरूप: %@"
+            "value" : "क्लोन: %@"
           }
         },
         "ms" : {
@@ -242371,13 +242371,13 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego: %@"
+            "value" : "Klon: %@"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego: %@"
+            "value" : "Kloon: %@"
           }
         },
         "pa" : {
@@ -242395,79 +242395,79 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar: %@"
+            "value" : "Clone: %@"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar: %@"
+            "value" : "Clone: %@"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dublură: %@"
+            "value" : "Clonă: %@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Двойник: %@"
+            "value" : "Клон: %@"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dvojník: %@"
+            "value" : "Klon: %@"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dvojnik: %@"
+            "value" : "Klon: %@"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego: %@"
+            "value" : "Klon: %@"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "இரட்டை: %@"
+            "value" : "நகல்: %@"
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "అవతార్: %@"
+            "value" : "క్లోన్: %@"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ร่างแยก: %@"
+            "value" : "โคลน: %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İkiz: %@"
+            "value" : "Klon: %@"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Двійник: %@"
+            "value" : "Клон: %@"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phân thân: %@"
+            "value" : "Bản sao: %@"
           }
         },
         "zh-Hans" : {

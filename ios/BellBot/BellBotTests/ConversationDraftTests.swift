@@ -179,10 +179,10 @@ final class CloneChatTests: XCTestCase {
         """.utf8))
         AppLanguage.select("en")
         let named = rows.map { $0.namingClones { $0 == "b" ? "Yuki" : nil } }
-        XCTAssertEqual(named[0].sender?.title, "Yuki (Alter ego 2)")
-        XCTAssertEqual(named[1].peerName, "Yuki (Alter ego 2)")
-        XCTAssertEqual(named[2].replyTo?.senderName, "Yuki (Alter ego 2)")
-        XCTAssertEqual(named[2].origin?.fromName, "Yuki (Alter ego 2)")
+        XCTAssertEqual(named[0].sender?.title, "Yuki (Clone 2)")
+        XCTAssertEqual(named[1].peerName, "Yuki (Clone 2)")
+        XCTAssertEqual(named[2].replyTo?.senderName, "Yuki (Clone 2)")
+        XCTAssertEqual(named[2].origin?.fromName, "Yuki (Clone 2)")
         XCTAssertEqual(named[3].sender?.title, "ナギ（分身2）", "an unknown member keeps the server's name")
     }
 
