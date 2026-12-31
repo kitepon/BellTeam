@@ -65,6 +65,16 @@ sequenceDiagram
 
 #### State
 
+```mermaid
+stateDiagram-v2
+  [*] --> absent
+  absent --> open: accepted report
+  open --> open: same code and module
+  open --> resolved: resolve
+  resolved --> open: same code and module
+  absent --> absent: refused or save failed
+```
+
 | Row state | Event | Next state |
 | --- | --- | --- |
 | absent | accepted report | open, count 1 |
