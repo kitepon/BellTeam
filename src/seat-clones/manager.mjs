@@ -1,12 +1,15 @@
-// Single owner of clone lifecycles and taskKey leases, 0..N per clone (seat-clones README §3, §5-§7).
+// Single owner of clone lifecycles and taskKey leases, 0..N per clone (seat-clones README §3, §5-§7; states in clone.machine.json).
 import { createHash, randomBytes } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { createRunner } from '../diagrams/runner.mjs'
 import { writeAtomic } from '../json-file.mjs'
+import machine from './clone.machine.json' with { type: 'json' }
 import * as workspaces from './workspace.mjs'
 
 export const FOLD_SETTLE_MS = 60_000
-export const IDLE_STANDBY_MS = 90_000
+export const IDLE_STANDBY_MS = Number(Object.keys(machine.states.standby.after)[0])
+const STANDBY_TIMER = { state: `${machine.id}.standby`, delay: IDLE_STANDBY_MS }
 const RETRY_MS = [5, 15, 60].map(minutes => minutes * 60_000)
 const RETENTION_MS = 24 * 60 * 60_000
 // AGAIN_MIN of the nudge: how long a clone that took nothing keeps the same tasks from counting again.
@@ -34,6 +37,18 @@ export function cloneSessionName(botId, cloneId) {
   const prefix = botId.length <= prefixMax ? botId
     : `${botId.slice(0, prefixMax - 9)}-${createHash('sha256').update(botId).digest('hex').slice(0, 8)}`
   return `${prefix}-clone-${cloneId}`
+}
+
+// clone.state in state.json is the saved value of the machine; the standby timer is rebuilt from idleSince.
+const GUARDS = { hasKeys: event => event.keys > 0, tornDownFromStandby: event => event.warm === true }
+const NO_TIMERS = { now: Date.now, setTimer: () => null, clearTimer: () => {} }
+const runnerFor = (clone, { clock = NO_TIMERS, timers = [], expire = () => {} } = {}) => createRunner(machine,
+  { guards: GUARDS, actions: { expire }, clock, saved: { id: machine.id, version: machine.version, value: clone.state, timers } })
+function nextState(clone, event) {
+  if (!machine.states[clone.state]?.on?.[event.type]) throw cloneError(`CLONE_TRANSITION_UNDEFINED:${clone.state}:${event.type}`)
+  const runner = runnerFor(clone)
+  runner.send(event)
+  return runner.value
 }
 
 const keysOf = clone => Object.keys(clone.keys)
@@ -155,20 +170,21 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     queue = result.catch(() => {})
     return result
   }
-  const disarm = clone => { clearTimer(timers.get(clone.cloneId)); timers.delete(clone.cloneId) }
+  const disarm = clone => { timers.get(clone.cloneId)?.stop(); timers.delete(clone.cloneId) }
   // The 60 s tick alone would stretch the standby to 150 s.
   const arm = clone => {
     disarm(clone)
     // A clock stepped back must not stretch the wait.
     if (!(clone.idleSince <= now())) clone.idleSince = now()
-    const timer = setTimer(() => {
+    const clock = { now, clearTimer, setTimer: (run, ms) => { const timer = setTimer(run, ms); timer?.unref?.(); return timer } }
+    timers.set(clone.cloneId, runnerFor(clone, { clock, timers: [{ ...STANDBY_TIMER, dueAt: clone.idleSince + IDLE_STANDBY_MS }], expire: () => {
       timers.delete(clone.cloneId)
       locked(() => standbyStep(clone)).catch(error => log('standby', clone.cloneId, error))
-    }, Math.max(0, clone.idleSince + IDLE_STANDBY_MS - now()))
-    timer?.unref?.()
-    timers.set(clone.cloneId, timer)
+    } }))
   }
-  const move = (clone, state) => {
+  // Every change of clone.state after the load goes through the machine.
+  const move = (clone, type, facts = {}) => {
+    const state = nextState(clone, { type, ...facts })
     if (QUEUES.has(clone.state) && !QUEUES.has(state)) releases.push(clone)
     if (clone.state === 'standby') disarm(clone)
     clone.state = state
@@ -195,9 +211,9 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   // Only for a launch that certainly never started.
   const discard = async clone => {
     await workspace.remove(clone.cloneDir)
-    move(clone, 'cleaned')
+    move(clone, 'NOT_STARTED')
   }
-  const fold = (clone, reason) => { clone.reason = reason; clone.foldAt = now(); move(clone, 'folding_prepare') }
+  const fold = (clone, reason) => { clone.reason = reason; clone.foldAt = now(); move(clone, 'FOLD') }
   const holdBack = (botId, keys) => {
     if (!keys.length) return
     const { backoff } = data.spawns[botId] ??= { backoff: {} }
@@ -220,7 +236,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     if (!error) {
       if (state === 'resuming') clone.zeroTurnLaunches = clone.turnsSinceLaunch ? 0 : clone.zeroTurnLaunches + 1
       clone.turnsSinceLaunch = 0
-      return move(clone, 'running')
+      return move(clone, 'LAUNCHED')
     }
     log('launch', clone.cloneId, error.code ?? error.message)
     clone.lastError = error.code ?? 'CLONE_LAUNCH_UNKNOWN'
@@ -266,7 +282,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     if (clone.state !== 'standby') return
     delete clone.idleSince
     Object.assign(clone, { turns: 0, turnsSinceLaunch: 0, reminders: 0 })
-    move(clone, 'running')
+    move(clone, 'WOKEN')
   }
   const waiting = clone => clone.state === 'standby' && !keysOf(clone).length
   const standbys = botId => all().filter(clone => clone.botId === botId && waiting(clone)).sort((a, b) => b.idleSince - a.idleSince)
@@ -356,7 +372,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     const idleSince = clone.idleSince
     Object.assign(clone, { prompt, reusePrompt: [REUSE_TEXT, prompt].filter(Boolean).join('\n\n'), offered, warm: false }, restAssignment())
     delete clone.idleSince
-    move(clone, 'running')
+    move(clone, 'WOKEN')
     await save()
     // CLONE_TASK.md carries this assignment too.
     await workspace.createWorkspace(clone.cloneDir, taskText(clone)).catch(error => log('workspace', error))
@@ -383,7 +399,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     } else if (error.effect === 'not_started' || SEND_REFUSED.has(error.code)) {
       clone.idleSince = idleSince
       clone.offered = []
-      move(clone, 'standby')
+      move(clone, 'REUSE_REFUSED')
       arm(clone)
     }
   }
@@ -427,7 +443,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       if (stopping(clone)) return bail(clone, false)
       const turns = finished.get(clone.cloneId) ?? 0
       const began = status => status.turn === 'working' || (finished.get(clone.cloneId) ?? 0) !== turns
-      const backToRunning = () => { delete clone.manifest; move(clone, 'running') }
+      const backToRunning = () => { delete clone.manifest; move(clone, 'TURN_BEGAN') }
       const commands = await members.cancelClone({ ownerId: clone.botId, cloneId: clone.cloneId })
       const before = await execution.cloneStatus(target(clone))
       if (began(before)) return backToRunning()
@@ -466,13 +482,11 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     clone.dropped = clone.dropped.filter(key => !settled.dropped.includes(key))
     for (const field of ['manifest', 'result', 'refusedAt', 'reason', 'reusePrompt', 'settled']) delete clone[field]
     Object.assign(clone, { noted: [], handedBack: [], offered: [], complete: false, recycling: false }, restAssignment())
-    if (keysOf(clone).length) {
-      clone.everStarted = true
-      return move(clone, 'running')
-    }
-    clone.idleSince = now()
-    move(clone, 'standby')
-    arm(clone)
+    const keys = keysOf(clone).length
+    if (keys) clone.everStarted = true
+    else clone.idleSince = now()
+    move(clone, 'RECYCLED', { keys })
+    if (!keys) arm(clone)
   }
 
   // Kills the clone's own commands and its session; both must be confirmed before anything is captured.
@@ -490,7 +504,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       const { turn } = await execution.cloneStatus(target(clone))
       if (turn === 'working' || (await execution.stopClone(target(clone), { force: false })).result === 'busy') {
         // No timer here: an expired clone would fire at once again. The turn end and the tick bring it back.
-        return move(clone, clone.warm ? 'standby' : 'running')
+        return move(clone, 'TURN_BEGAN', { warm: clone.warm })
       }
     }
     const stopped = await stopWriters(clone, force)
@@ -500,8 +514,8 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     if (barred.has(clone.botId)) return
     try { clone.manifest = await workspace.capture(clone.cloneDir) }
     catch (error) { log('capture', error); return keep(clone, 'capture_failed') }
-    if (holdsNothing(clone) && !workspace.hasArtifacts(clone.manifest)) return move(clone, 'folded')
-    move(clone, 'integrating')
+    if (holdsNothing(clone) && !workspace.hasArtifacts(clone.manifest)) return move(clone, 'NOTHING_TO_KEEP')
+    move(clone, 'CAPTURED')
     await integrate(clone)
   }
 
@@ -535,7 +549,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     clone.keptReason = reason
     clone.retries = 0
     clone.retryAt = now() + RETRY_MS[0]
-    move(clone, 'kept')
+    move(clone, 'KEEP')
     await writeNotes(clone)
   }
   // Merge only finished work whose independence Lattice itself verified (§6 Step 2).
@@ -554,7 +568,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       clone.result = result
       if (failed(result)) return keep(clone, conflict ? 'conflict' : 'refused')
     }
-    if (await writeNotes(clone)) move(clone, 'folded')
+    if (await writeNotes(clone)) move(clone, 'INTEGRATED')
   }
   // A real failure, lease-free: leaves once the merge goes through or whoever resolved it removed the folder.
   const retry = async clone => {
@@ -566,7 +580,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     if (due) clone.retryAt = now() + RETRY_MS[Math.min(++clone.retries, RETRY_MS.length - 1)]
     if (!result || !noted || !result.gone && failed(result)) return
     clone.result = result
-    move(clone, 'folded')
+    move(clone, 'INTEGRATED')
   }
 
   // The fold trigger and the nudge need every bound task known; unknown changes nothing.
@@ -598,7 +612,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     // A live seat with finished tasks is integrated and kept; the others have nothing to keep warm.
     if (!unbound && clone.state === 'running') {
       clone.reason = reason
-      move(clone, 'settling')
+      move(clone, 'SETTLE')
       await settle(clone)
     } else {
       fold(clone, reason)
@@ -607,7 +621,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     return true
   }
   const resume = clone => {
-    move(clone, 'resuming')
+    move(clone, 'RESUME')
     if (clone.zeroTurnLaunches >= 3) return giveUp(clone, 'crash_loop')
     launch(clone)
   }
@@ -629,7 +643,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       readKeys(clone, states)
       if (launches.has(clone.cloneId)) return
       const { state } = await execution.cloneStatus(target(clone))
-      if (state === 'live' || state === 'hibernated') return move(clone, 'running')
+      if (state === 'live' || state === 'hibernated') return move(clone, 'LAUNCHED')
       if (state !== 'absent') return
       if (await foldIfOver(clone, states)) return
       if (clone.state === 'spawning' && holdsNothing(clone)) return discard(clone)
@@ -662,7 +676,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       if (state === 'unknown') return
       if (state !== 'absent') return execution.stopClone(target(clone), { force: true })
       await workspace.cleanup(clone.cloneDir, { retain: clone.result?.retained === true })
-      return move(clone, 'cleaned')
+      return move(clone, 'CLEANED')
     }
     if (clone.state === 'cleaned' && now() - clone.closedAt >= RETENTION_MS) delete data.clones[clone.cloneId]
   }
@@ -752,6 +766,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       count(clone)
       if (clone.state === 'standby') {
         clone.idleSince = now()
+        move(clone, 'TURN_ENDED')
         arm(clone)
         // A stopped turn is the stop's to handle.
       } else if (result !== 'stopped') await settleNow(clone)

@@ -16,6 +16,7 @@
     "test/fixtures/work-graph-child.mjs",
     "test/work-graph-ipc.test.mjs",
     "test/work-graph-mount.test.mjs",
-    "test/work-graph.test.mjs"
+    "test/work-graph.test.mjs",
+    "docs/architecture/modules/work-graph/layout-sim.mjs"
   ]
 }

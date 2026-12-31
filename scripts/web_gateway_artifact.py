@@ -319,6 +319,8 @@ BUSINESS_FILES = {
     'seat-clones': {'payload/' + name for name in (
         'package-lock.json',
         'package.json',
+        'src/diagrams/definition.mjs',
+        'src/diagrams/runner.mjs',
         'src/json-file.mjs',
         'src/module-ipc.mjs',
         'src/module-locks.mjs',
@@ -328,6 +330,7 @@ BUSINESS_FILES = {
         'src/seat-clones-ipc.mjs',
         'src/seat-clones-protocol.mjs',
         'src/seat-clones/child-ports.mjs',
+        'src/seat-clones/clone.machine.json',
         'src/seat-clones/manager.mjs',
         'src/seat-clones/workspace.mjs',
     )},

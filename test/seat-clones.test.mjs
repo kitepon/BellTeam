@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { cloneSessionName, createCloneManager, FOLD_SETTLE_MS, IDLE_STANDBY_MS } from '../src/seat-clones/manager.mjs'
 import { addWorktree, capture, cleanup, createWorkspace, captureReadOnly, hasArtifacts, integrate, outDir, recycle, retained } from '../src/seat-clones/workspace.mjs'
 
@@ -981,4 +981,44 @@ test('session names stay inside the Aiterm limit', () => {
   const name = cloneSessionName('b'.repeat(80), 'abcdefabcdef')
   assert.equal(name.length, 64)
   assert.match(name, /^[A-Za-z0-9_-]+-clone-abcdefabcdef$/u)
+})
+
+// The versions before clone.machine.json saved clone.state and idleSince only: each saved clone goes on from there.
+test('a state.json written without the machine continues every saved clone, standby with its remaining time', async t => {
+  const made = await harness(t)
+  const { ports, world } = made
+  const armed = timers(ports)
+  world.clock = 100_000
+  const states = ['spawning', 'running', 'resuming', 'settling', 'standby', 'folding_prepare', 'integrating', 'kept', 'folded', 'cleaned']
+  const id = state => String(states.indexOf(state) + 1).padStart(12, '0')
+  const clones = Object.fromEntries(states.map((state, index) => [id(state), {
+    cloneId: id(state), number: index + 1, botId: 'bot-a', sessionName: `bot-a-clone-${id(state)}`,
+    cloneDir: join(dirname(ports.stateFile), 'work', '.clones', id(state)), bot: { id: 'bot-a', project: dirname(ports.stateFile), harness: 'claude-machine' },
+    keys: ['spawning', 'running', 'resuming', 'settling'].includes(state) ? { [`p/x/${state}`]: { confirmed: true, verified: true, boundAt: 1 } } : {},
+    dropped: [], offered: [], noted: [], prompt: '', state, startedAt: index, turnIds: [], turns: 1, turnsSinceLaunch: 1, zeroTurnLaunches: 0, reminders: 0, everStarted: true,
+    foldAt: 1, closedAt: world.clock, retryAt: Number.MAX_SAFE_INTEGER, retries: 0, reason: 'ended', keptReason: 'conflict', manifest: { worktrees: [], files: [] },
+    ...(state === 'standby' ? { idleSince: world.clock - 30_000 } : {}),
+  }]))
+  for (const state of states) world.tasks[`p/x/${state}`] = { status: 'in-progress', openWait: 'process_wait_own', holderSession: `bot-a-clone-${id(state)}` }
+  await writeFile(ports.stateFile, JSON.stringify({ clones, spawns: {}, stopped: false }))
+  for (const state of ['folding_prepare', 'integrating', 'kept', 'folded']) await createWorkspace(clones[id(state)].cloneDir, 'task')
+  const manager = await createCloneManager(ports)
+  assert.deepEqual([...armed.values()].map(timer => timer.delay), [IDLE_STANDBY_MS - 30_000])
+  const saved = async () => Object.fromEntries(Object.values(JSON.parse(await readFile(ports.stateFile, 'utf8')).clones).map(clone => [clone.cloneId, clone.state]))
+  ports.execution.cloneStatus = async ({ sessionName }) => ['folding_prepare', 'integrating', 'kept', 'folded', 'cleaned'].some(state => sessionName.endsWith(id(state)))
+    ? { state: 'absent' } : { state: 'live', turn: 'working' }
+  await manager.tick()
+  await manager.settled()
+  const after = await saved()
+  assert.deepEqual(Object.fromEntries(states.map(state => [state, after[id(state)]])), {
+    spawning: 'running', running: 'running', resuming: 'running', settling: 'running', standby: 'standby',
+    folding_prepare: 'folded', integrating: 'folded', kept: 'kept', folded: 'cleaned', cleaned: 'cleaned',
+  })
+  // The remaining 60 s run out: the timer of the saved clone tears it down.
+  world.clock += IDLE_STANDBY_MS - 30_000
+  ports.execution.cloneStatus = async () => ({ state: 'live', turn: 'idle' })
+  const [timer] = armed.values()
+  timer.run()
+  await manager.settled()
+  assert.notEqual((await saved())[id('standby')], 'standby')
 })

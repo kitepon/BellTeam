@@ -4,7 +4,7 @@ Owner: Arc Ranger Black (bot-c19019b6). Assigned by Trony on 2026-11-08 at the O
 
 This module owns the **data** of the 相関図 page only: which members are working now, and which work requests flow between them. Each app draws it natively, following the shared [behavior and visual spec](behavior-spec.md). Apple (Bell) draws first; Web (Admi) and Windows (Bell) follow.
 
-The connections are in [module.json](module.json). The overall [function map](../diagrams/README.md), [data flow](../../data-flow.md) and [ownership](../../module-ownership.md) trace callers and providers.
+The connections are in [module.c4](module.c4). The overall [function map](../diagrams/README.md), [data flow](../../data-flow.md) and [ownership](../../module-ownership.md) trace callers and providers.
 
 ## Process placement (Trony ruling 2026-11-08)
 
@@ -12,43 +12,7 @@ work-graph runs as its **own module child**, like the other business modules, so
 
 ## Function map
 
-```mermaid
-flowchart LR
-  subgraph Body[body process, stable]
-    API["src/work-graph/http-api.mjs (Black)<br/>GET /api/work-graph<br/>GET /api/work-graph/events"]
-    Facade["work-graph-facade (Molly)<br/>subscribers, coalesce 100 ms,<br/>one call chain, refresh timer"]
-    Effects["effect handlers (Molly)<br/>members.list / turns.read /<br/>queue.read / room.messages / clones.read"]
-    PChan["createWorkGraphParentChannel (Black)<br/>validates effects and results"]
-    Proc["work-graph-process / start.c / locks (Molly)"]
-  end
-  subgraph Child[work-graph child, module-only exchange]
-    CChan["createWorkGraphChildChannel (Black)"]
-    Disp["work-graph-dispatcher (Black)<br/>refresh / snapshot"]
-    Core["core: epoch, version, last graph,<br/>responder cache, first-seen times"]
-    Project["projection.mjs: projectGraph, diffGraph"]
-  end
-  ExecObs["execution.observation"]
-  Reg["members.registry"]
-  Hist["conversation.history"]
-  Clones["seat-clones active-count (SC6)"]
-  Apps["Apple / Web / Windows"]
-  Apps -->|JSON / SSE| API
-  API --> Facade
-  Facade -->|root refresh / snapshot| PChan
-  PChan <-->|IPC| CChan
-  CChan --> Disp --> Core --> Project
-  CChan -->|effect calls inside a root call| PChan
-  PChan --> Effects
-  Effects --> ExecObs
-  Effects --> Reg
-  Effects --> Hist
-  ExecObs -->|invalidations| Facade
-  Reg -->|invalidations| Facade
-  Hist -->|invalidations| Facade
-  Effects --> Clones
-  Clones -->|invalidations| Facade
-  Proc --> Child
-```
+[module.c4](module.c4) holds the function view and the data flows; `diagrams show work_graph_function`, `work_graph_refresh`, `work_graph_snapshot` and `work_graph_http` print them. The facade and the effect handlers (`src/work-graph-facade.mjs`, integration) and the start binary, process wrapper and locks (runtime) are drawn by their owners.
 
 ## Data flow
 

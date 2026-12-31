@@ -36,21 +36,6 @@ The clock is in one of three states, decided after every drawn frame and on ever
 | `working` | not `moving`, at least one node is `working`, the stream is live (no `再接続中…` or `データを読み込めませんでした。再接続中…` pill), Reduce Motion off | Apple: the picture redraws 2 per second (minimum interval 1/2 s) and the blink and the flow dots run on Core Animation layers at the display rate (Owner 2026-12-11: the effects stay as smooth as before, other recalculation may drop to 2 per second). Web, Windows: 15 per second (minimum interval 1/15 s). The simulation steps at the slow tick only to keep the layout floor `α` settled |
 | `still` | otherwise: nobody works, or the stream dropped, or Reduce Motion is on, and nothing is moving | none. The last drawn frame stays on screen |
 
-```mermaid
-stateDiagram-v2
-  [*] --> moving: snapshot drawn (α = 1)
-  moving --> working: α = 0 and no transition, someone working, stream live, motion allowed
-  moving --> still: α = 0 and no transition, otherwise
-  working --> moving: change batch with a transition, resize (classes below)
-  still --> moving: change batch with a transition, resize, new snapshot after reconnect
-  still --> working: change batch without a transition and someone now works, stream live, motion allowed
-  working --> still: change batch without a transition and nobody works any more
-  working --> still: stream drop, or Reduce Motion turned on
-  still --> working: Reduce Motion turned off while someone works and the stream is live
-  still --> still: redraw once (hover, tap, peek scroll, avatar loaded, pill change, appearance change)
-  working --> working: redraw once (same events)
-```
-
 - Change batches are frequent while the fleet works (several in any 10 s), so only a change of the members may heat the layout. Each batch is one of these, the first that matches:
 
 | Batch or event | α = 0 (settled) | α > 0 (layout moving) |

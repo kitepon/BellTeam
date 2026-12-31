@@ -52,78 +52,10 @@ The child is hosted like the other module children: fixed C entry `bellteam-seat
 | Availability | Module not configured = facade `null` (nothing held, no clone route). A starting or restarting child rejects (`SEAT_CLONES_UNAVAILABLE`), never reads as absent. |
 | Rollout | The host updater's `MODULES` and the image's fixed entry ship in a body image before the first `seat-clones` catalog row. An execution generation without `supportsSeatClones` gets no clone port; while it is selected the Body offers, dispatches, sweeps and watches no clone (leases stay), and `claude.load` counts no clone seats. A swapped engine generation is watched again. |
 
-## 2. Function Diagram
+## 2. Diagrams
 
-```mermaid
-flowchart LR
-  subgraph Lattice["lattice child (Flora)"]
-    Sweep["nudge.mjs (60s sweep)<br/>K9 next_ready + conflict verdict (H7)"]
-    TaskState["tasks.state({taskKeys}) (B2)<br/>independent of reminder switch"]
-  end
+Ports, parts, connections and data flows are in [`module.c4`](module.c4). The state diagram is [`clone.machine.json`](../../../../src/seat-clones/clone.machine.json), which the running manager loads. `diagrams show` prints them.
 
-  subgraph Body["BellTeam Body (stable parent, Molly)"]
-    SCFacade["seat-clones facade<br/>IPC + Body effects"]
-    SeatMCP["seat-mcp<br/>resolves X-Bellteam-Seat<br/>botId or botId-clone-12hex (B1)<br/>clone browser_* refusal (H6)"]
-    AiCtrl["AiControl / BotAdministration<br/>global stop, bot stop, bot delete"]
-  end
-
-  subgraph Clones["seat-clones child (single state owner)"]
-    Mgr["CloneManager<br/>taskKey -> cloneId leases, 0..N per clone (until folded, B4)<br/>state machine + restart reconciliation"]
-    Fold["FoldCoordinator<br/>v6 settle: capture + merge + note + recycle (session kept)<br/>fold: stopClone + capture + merge + note + cleanup"]
-    Standby["v6 idle standby<br/>90 s timer, reuse by dispatch"]
-    Store["/srv/bellteam/state/seat-clones/state.json<br/>(atomic rename)"]
-  end
-
-  subgraph SeatUser["seat user (Body-run)"]
-    WS["workspace-cli -> WorkspaceIsolator<br/>on-demand git worktree (dir or file .git, M1)<br/>full cloneDir manifest + --no-verify (B5)<br/>integrate: conflict-checked merge"]
-    CloneDir["clone folder + project repository"]
-  end
-
-  subgraph Exec["execution (Kilo) + gemini-web (Freesia)"]
-    RunClone["clone-seats: runClone / sendClone / stopClone / onCloneTurn<br/>cloneStatus -> live|hibernated|absent|unknown (H4)<br/>separate clone registry + LaunchGate (H1, H2)"]
-    GWClone["gemini-web clone mode (H1)<br/>own tab, identity, cwd"]
-  end
-
-  subgraph Conv["conversation (N102)"]
-    Msg["Messenger<br/>botId#cloneId reply route + fallback<br/>clone chat record"]
-  end
-
-  subgraph ABox["Approval Box MCP (separate server, Delta / Nayuta) & Usage (Mika)"]
-    ABoxMCP["approval-box MCP (C4)<br/>request_decision -> answer relays to main botId"]
-    UsageQ["usage (Mika, C4)<br/>ask_owner / request_secret -> SC4a"]
-  end
-
-  subgraph Mem["memory / Throughline (Liveryn)"]
-    TL["Throughline (THROUGHLINE_SESSION_KIND=clone, H5)<br/>filed under botId, tagged cloneId"]
-    MemStore["Memory / RAG (read & append under botId)"]
-  end
-
-  Sweep -->|"SC1: clones.held(ready keys, drawing keys), then clones.dispatch(demand tasks + nudge prompt)"| SCFacade --> Mgr
-  Sweep -->|"SC3 lease: leaseOf / bind / confirm / unbind (inside the chart lock)"| SCFacade
-  Mgr -->|"SC1b: tasks.state({taskKeys}) (B2)"| TaskState
-  Mgr <-->|"atomic read/write"| Store
-  Mgr -->|"workspace.* effect"| SCFacade
-  SCFacade -->|"one operation per cloneDir (seat uid)"| WS
-  WS --> CloneDir
-  Mgr -->|"SC2: runClone / stopClone / cloneStatus"| RunClone
-  RunClone -->|"gemini-web harness"| GWClone
-  RunClone -->|"MCP calls (X-Bellteam-Seat: botId-clone-12hex)"| SeatMCP
-  SeatMCP -->|"SC3: live clone registry (503 if unavailable)"| SCFacade
-  SeatMCP -->|"SC4: sendmessage(target=botId#cloneId)"| Msg
-  RunClone -->|"SC8a: separate approval-box MCP (request_decision)"| ABoxMCP
-  ABoxMCP -->|"decision answer -> main botId"| Msg
-  SeatMCP -->|"SC8b: ask_owner / request_secret"| UsageQ
-  UsageQ -->|"SC4a: Owner answer"| Msg
-  Msg -->|"SC4a: active clone lookup"| SCFacade
-  Msg -->|"SC4a: active -> clone session; folded/gone -> main seat"| RunClone
-  Mgr --> Fold
-  Mgr --> Standby
-  Standby -->|"v6 reuse: execution.sendClone(nudgePrompt, origin sweep)"| RunClone
-  Fold -->|"SC1c: tasks.note (fold result)"| TaskState
-  RunClone -->|"SC5: Throughline clone-labeled turns"| TL
-  SeatMCP -->|"SC5: remember / recall"| MemStore
-  AiCtrl -->|"SC7: stopAll / resumeAll / stopBot / releaseBot / removeBot"| SCFacade
-```
 
 ---
 
@@ -187,14 +119,6 @@ There is no fold acknowledgement: the MCP tool `clone_fold_ack` and `foldAck` ar
 
 A clone is **active** while its state is `spawning`, `running` (hibernated included), `resuming`, `folding_prepare` or (**v6**) `settling`. `standby`, `integrating`, `kept`, `folded` and `cleaned` are not: a standby clone adds no count (no work graph activity, no badge) but stays in `addressable`, so it can be opened in the Owner chat. It uses no Claude working place while idle, because `claude.load` counts only clone turns that are `working`. This is display data only: nothing is refused or scheduled from it.
 
-```mermaid
-flowchart LR
-  Mgr["CloneManager (child)<br/>single writer"] -->|"on child start and when the map changes:<br/>effect observe.activeCounts {counts}"| Cache["seat-clones facade (Body)<br/>last counts, memory only"]
-  Cache -->|"activeCounts()"| WG["work-graph effects (W7)"]
-  Cache -->|"activeCounts()"| Bots["GET /api/bots<br/>activeCloneCount"]
-  Cache -->|"watchActiveCounts(changedBotIds)"| WGF["work-graph facade (W1 wake-up)"]
-  Cache -->|"watchActiveCounts(changedBotIds)"| Ev["/api/events<br/>{topics:['bots'], botIds}"]
-```
 
 | Port | Contract |
 | --- | --- |
@@ -246,15 +170,6 @@ A drawing task (SC1 `drawingKeys`) is never demand: it is left out of `openKeys`
    - **every seat clone has started** (Owner `2026-12-31`; the main seat's half is checked by the Lattice sweep). Seat clones are those in `spawning`, `running`, `resuming`, `settling` or `standby`; a clone being folded, kept or cleaned takes no new task and does not count. A clone has started when at least one of its keys is `in-progress` (not under another holder), or is confirmed and not ended (rule 4). So a clone waiting on its own process wait has started. An unreadable task keeps the last answer. Done, retired, handed-back and unconfirmed `ready` keys do not count, also in the middle of a turn. `settling` never counts as started. No time value decides whether a clone is created: a clone just created has not started, so the next one waits for its `todo start`;
    - no `standby` clone: it is itself a seat without a task and takes the ready task by reuse (§6.1).
 
-   ```mermaid
-   flowchart LR
-     S[lattice sweep: main seat started] -->|dispatch: ready tasks| M[seat-clones, under its lock]
-     L[lattice tasks.state] -->|state of candidate and clone keys| M
-     M -->|a clone has not started| N[no dispatch]
-     M -->|all started, reusable standby| R[reuse it]
-     M -->|all started, standby not reusable| N
-     M -->|all started, no standby| C[create one clone]
-   ```
 
    | Clones of the Bot | Next, with a ready task |
    | --- | --- |
@@ -283,42 +198,11 @@ A drawing task (SC1 `drawingKeys`) is never demand: it is left out of `openKeys`
 
 ## 6. Runtime Fold (no chat, no acknowledgement — `B5`, `H3`, `M3`)
 
-```mermaid
-flowchart LR
-  P["folding_prepare<br/>stop writers, capture"] --> I["integrating<br/>merge, task note"]
-  I --> F["folded<br/>remove worktrees and folder"] --> C["cleaned"]
-  I -->|"conflict or capture failed"| K["kept<br/>workspace intact, note on the task"]
-  K -->|"merge now succeeds, or folder removed"| F
-  I --> N["lattice tasks.note (SC1c)"]
-  K --> N
-```
 
 Nothing in the fold path writes a chat row or starts a turn on any seat; its only `conversation` call is `releaseCloneDeliveries`.
 
 ### 6.1 Immediate integration and idle standby (v6)
 
-```mermaid
-stateDiagram-v2
-  [*] --> spawning
-  spawning --> running: launch_accepted
-  running --> settling: turn idle, >=1 key, all ended
-  settling --> standby: merged or left, notes accepted, worktrees removed
-  settling --> running: a turn began
-  settling --> folding_prepare: anything not clean, or stop
-  standby --> running: dispatch reuse, or bind
-  standby --> folding_prepare: idle 90 s, absent, stop, harness changed, send finds CLONE_GONE
-  running --> folding_prepare: unbound turn, crash loop, stop
-  folding_prepare --> running: turn began (from running)
-  folding_prepare --> standby: turn began (from standby)
-  folding_prepare --> integrating
-  folding_prepare --> kept: capture_failed
-  integrating --> folded
-  integrating --> kept
-  kept --> folded
-  folded --> cleaned
-```
-
-(`resuming` is unchanged from §7 and omitted here.)
 
 **Settling** keeps the session alive and only tidies the workspace. It is optimistic: **every outcome that is not clean goes to `folding_prepare`**, whose path (stop writers, capture again, integrate, `kept` if it really fails) is unchanged and idempotent over work already merged. Settling never waits on a neighbour across ticks.
 
@@ -387,76 +271,20 @@ stateDiagram-v2
 
 ---
 
-## 7. Complete State-Transition Table (`state x event -> next state`, `M2`)
+## 7. State transitions (`M2`)
 
-| Current State | Event | Next State | Action / Invariant |
-| --- | --- | --- | --- |
-| `(none)` | `SC1` `dispatch` with the §5.1 conditions | `spawning` | Persist the unbound clone; create `<cloneDir>` + `CLONE_TASK.md`; call `SC2.runClone` |
-| `spawning` / `running` / `resuming` | `bind` (SC3 lease) | unchanged | Add the key to `taskKeys` (unconfirmed) |
-| `spawning` / `running` / `resuming` | `confirm` | unchanged | Mark the key confirmed; a later `ready` with no holder reads as handed back |
-| `spawning` / `running` / `resuming` | `unbind`, or unconfirmed binding expired (§5.3), or key held by another session (§5.5) | unchanged | Remove the key and its lease |
-| `spawning` / `running` / `resuming` | fold trigger (§5.6) with no key | `folding_prepare` | Reason `unbound` |
-| `running` | fold trigger (§5.6) with a key (**v6**) | `settling` | Reason `handed_back` if any key was handed back, else `ended`; R1 back-off for handed-back keys as before |
-| `spawning` / `resuming` | fold trigger (§5.6) with a key | `folding_prepare` | No live session to keep warm |
-| `settling` | steps 2-7 clean (§6.1) | `standby` | Leases released, `idleSince=now()`, queued deliveries released |
-| `settling` | a turn began | `running` | No force; settle again when idle |
-| `settling` | not clean, stop, or `removeBot` | `folding_prepare` / `cleaned` | §6.1 table; `removeBot` prunes as for any state |
-| `settling` | `body_or_child_restart` | `settling` | §6.1 Restart |
-| `standby` | dispatch reuse, or `bind` | `running` | §6.1 Reuse |
-| `standby` | `reply_arrived` (`SC4a`), turn ends | `standby` | Delivered to the clone session; `idleSince` reset at turn end |
-| `standby` | idle 90 s, `absent`, harness changed, stop | `folding_prepare` | §6.1 Teardown; never resumed |
-| `standby` | `body_or_child_restart` | `standby` / `folding_prepare` | `live`/`hibernated`/`unknown`: keep and re-arm from the saved `idleSince` (already expired = tear down once `idle`); `absent`: tear down |
-| `folding_prepare` | `busy` from a turn begun after standby expiry (not a stop) | `standby` | `idleSince` reset at that turn's end |
-| `spawning` | `launch_accepted` | `running` | Persist `sessionName`; flush any queued `SC4a` replies to clone |
-| `spawning` | `launch_held` (`MEMORY` / `SEAT`) or definite `not_started` (`launch_failed`) | `cleaned` | Release lease; flush any queued `SC4a` replies to main seat `<botId>` (`M2`); remove empty `<cloneDir>` |
-| `spawning` | permanent refusal (`CLONE_UNSUPPORTED`) | `cleaned` | Release lease; back off the offered tasks (R1). No per-Bot or per-harness record is kept |
-| `spawning` | `BOT_RATE_LIMIT_WAIT` / `AI_STOPPED` | `cleaned` | Release lease; offered again later |
-| `spawning` | `launch_unknown` (timeout / IPC drop) (`M2`) | `spawning` | Keep leases & `<cloneDir>`; reconcile via `SC2.cloneStatus` on next tick (`H4`) |
-| `spawning` | `reply_arrived` (`SC4a`) | `spawning` | Queue reply until `running` (or flush to main on `launch_failed`) |
-| `spawning` | `stop_bot_or_global_stop` (`SC7`) | `folding_prepare` or `cleaned` | Call `SC2.stopClone`; confirmed `not_started` with no key -> `cleaned` (flush queued replies to main); else `folding_prepare` |
-| `spawning` | `body_or_child_restart` | `running` / `spawning` / `cleaned` | `SC2.cloneStatus`: `live`/`hibernated` -> `running`; `unknown` -> `spawning`; definite `absent` -> release leases, flush queued replies to main, `cleaned` when it holds no key, else `resuming` (`H4`) |
-| `running` | `reply_arrived` (`SC4a`) | `running` | Deliver directly to clone `sessionName` (waking if `hibernated`) |
-| `running` | idle nudge condition (§5.7, 60s sweep) | `running` | Nudge this clone's `sessionName` |
-| `running` | `clone_hibernated` (`H3`) | `running` | Remain `running` (hibernated is alive, not crashed) |
-| `running` | `clone_exited_unexpectedly` (`cloneStatus == absent`, fold trigger not met) (`B4`) | `resuming` | Keep lease & `<cloneDir>`; relaunch same `cloneId` in same `<cloneDir>` |
-| `running` | `stop_bot_or_global_stop` (`SC7`) | `folding_prepare` | Unfinished keys are never merged: branch left, task note, lease released |
-| `running` | `body_or_child_restart` (`B4`, `H4`) | `running` / `folding_prepare` / `resuming` | `cloneStatus` or `SC1b` == `unknown` -> stay `running`; `live`/`hibernated` -> `running`; `absent` + fold trigger -> `folding_prepare`; `absent` otherwise -> `resuming` |
-| `resuming` | `launch_accepted` | `running` | Resume work in same `<cloneDir>` with same `cloneId` (increment `consecutiveZeroTurnLaunches` if previous launch exited with 0 completed turns; reset to 0 once a turn completes) |
-| `resuming` | `launch_held` (`MEMORY` / `SEAT` / `BOT_RATE_LIMIT_WAIT`) or `launch_failed_transient` (`C6`) | `resuming` | Retry on next 60s sweep; keep lease & `<cloneDir>` |
-| `resuming` | `CLONE_RESUME_UNAVAILABLE` | `resuming` | Relaunch with `resume:false`; not a permanent failure |
-| `resuming` | `AI_STOPPED` | `resuming` | Retry after the stop ends |
-| `resuming` | `launch_unknown` (`C6`) | `resuming` | Query `SC2.cloneStatus` before relaunching (same as `spawning`) |
-| `resuming` | `launch_failed_permanent` OR `consecutiveZeroTurnLaunches >= 3` (`B4`, `C6`) | `folding_prepare` | Breaks crash loops; unfinished work is left on its branch and noted |
-| `resuming` | `reply_arrived` (`SC4a`) | `resuming` | Queue until `running` (or flush to main once it folds) |
-| `resuming` | `stop_bot_or_global_stop` (`SC7`) | `folding_prepare` | As for `running` |
-| `resuming` | `body_or_child_restart` | `resuming` | Re-run reconciliation on next tick |
-| `folding_prepare` | `turn_never_settles` (`FOLD_SETTLE_MS`) (`M2`) | `folding_prepare` | Force `SC2.stopClone(sessionName, { force: true })` then capture |
-| `folding_prepare` | `stop_unconfirmed` (`busy`/`unknown`/`stopConfirmed:false`) | `folding_prepare` | Retry next sweep; force after `FOLD_SETTLE_MS`; no capture |
-| `folding_prepare` | `busy` from a turn begun after the idle read (not a stop event) | `running` | No force; fold again when idle |
-| `folding_prepare` | `manifest_persisted` | `integrating` | `FoldManifest` durably saved (lease stays held, `B4`) |
-| `folding_prepare` | `capture_failed` (`B5`) | `kept` | Folder untouched; task note; lease released |
-| `folding_prepare` | `reply_arrived` (`SC4a`) (`M2`) | `folding_prepare` | Fallback-route reply to main seat `<botId>` with finished-clone banner |
-| `folding_prepare` | `stop_bot_or_global_stop` (`SC7`) (`M2`) | `folding_prepare` | Force `stopClone` and continue capture (never discard finished work) |
-| `folding_prepare` | `body_or_child_restart` | `folding_prepare` | Idempotently re-run `stopClone` + capture (`<cloneDir>` intact) |
-| `integrating` | merged or not eligible, notes accepted | `folded` | Release leases |
-| `integrating` | merge conflict, or refusal older than 60 min | `kept` | Task note; release leases |
-| `integrating` | merge refused without change / `tasks.note` retryable failure | `integrating` | Retry next tick (every step is idempotent) |
-| `integrating` | `tasks.note` permanent refusal | `folded` | Diagnostic; nothing else is lost |
-| `integrating` | `stop_bot_or_global_stop` / `reply_arrived` | `integrating` | Folding continues (no AI involved); replies go to main with the finished-clone banner |
-| `integrating` | `body_or_child_restart` | `integrating` | Re-run Step 2 |
-| `kept` | retry succeeds, branch already in `target`, or `<cloneDir>` gone | `folded` | No acknowledgement needed |
-| `kept` | retry fails / restart / stop / reply | `kept` | Workspace intact; replies go to main |
-| `folded` | `cleanup_ok` (after `cloneStatus == "absent"`, `C6`) | `cleaned` | Folder removed, or retained per §6 Step 3 |
-| `folded` | `cleanup_wait_stop` (`cloneStatus != "absent"`, `C6`) | `folded` | If `live`/`hibernated`, call `SC2.stopClone`; if `unknown`, retry next 60s sweep |
-| `folded` | `cleanup_failed` (only a failed `rm` of the folder) | `folded` | Log diagnostic; retry cleanup on next 60s sweep |
-| `folded` | `reply_arrived` (`SC4a`) (`M2`) | `folded` | Fallback-route reply to main seat `<botId>` |
-| `folded` | `body_or_child_restart` | `folded` | Resume idempotent cleanup on startup |
-| `cleaned` | `reply_arrived` (`SC4a`) | `cleaned` | Fallback-route reply to main seat `<botId>` |
-| `cleaned` | `(24h retention elapsed)` | `(pruned)` | Remove closed record from `state.json` |
-| `(any)` | `resume_all`, or child start with AI enabled | unchanged | Dispatch runs again; no folded or kept clone is relaunched |
-| `(any)` | 60s sweep and the registry positively answers no such Bot (deleted while the child was down; a failed read changes nothing) | `cleaned` | Prune that Bot's records, as `removeBot` |
-| `(any)` | `removeBot(botId)` (`SC7`, confirmed Bot deletion) | `cleaned` | Prune records only; sessions were stopped before `bots.remove` and folders went with `bot.project` |
-| `awaiting_main_adopt` / `adopting` / `failed_preserved` (saved by v4) | child start | `folding_prepare` | Stop is re-confirmed and capture re-run; records without `target` are left on their branches |
+The states and transitions of one clone are [`clone.machine.json`](../../../../src/seat-clones/clone.machine.json) (`diagrams show seat-clone`). `state.json` keeps `clone.state` and `idleSince`; the manager rebuilds the machine from them, so a restart continues every saved clone and the standby timer keeps its remaining time. A state the machine does not handle an event in throws `CLONE_TRANSITION_UNDEFINED`. The times of `folding_prepare`, `integrating`, `kept`, `folded` and `cleaned` are compared by the 60 s sweep, not armed as timers.
+
+What the machine does not say:
+
+| Case | What happens |
+| --- | --- |
+| `dispatch` under the §5.1 conditions | The unbound clone is persisted as `spawning`, then `<cloneDir>` and `CLONE_TASK.md` are made and `runClone` is called |
+| Launch answer that leaves the state | `launch_held`, `launch_unknown` or a transient failure keeps `spawning` or `resuming`, with lease and folder; `cloneStatus` is read before the next try. `CLONE_RESUME_UNAVAILABLE` relaunches with `resume:false` |
+| `SC4a` reply | `running` and `standby`: to the clone session. `spawning`, `resuming`, `settling`: queued and released on leaving. Every other state: to the main seat with the finished-clone banner |
+| Stop, or Bot removal | Every live clone is stopped and folded; finished work is still captured. An unfinished key is never merged |
+| A saved state of v4 (`awaiting_main_adopt`, `adopting`, `failed_preserved`) | Set to `folding_prepare` at load, stopped and captured again, left on its branch |
+| A Bot the registry positively no longer has, or `removeBot` | Its records are pruned; a failed read changes nothing |
 
 ---
 

@@ -6,7 +6,9 @@ model {
     p_seat_process = port 'seat-process'
     p_project_files = port 'project-files'
     p_cli_registration = port 'cli-registration'
-    p_module_runner = port 'module-runner'
+    p_module_runner = port 'module-runner' {
+      metadata { entry ['src/module-ipc.mjs', 'src/module-locks.mjs', 'src/module-process.mjs', 'src/module-release.mjs', 'src/notifications-ipc.mjs', 'src/work-graph-locks.mjs'] }
+    }
     p_update = port 'update'
     p_process_wait_host = port 'process-wait-host'
     p_mcp_inventory = port 'mcp-inventory'
