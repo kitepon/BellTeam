@@ -73,7 +73,7 @@ export function createDriver({ acquire, acquireFork = null, cloneStoreFor = null
   return {
     // -> { state: 'done', text } | { state: 'awaiting_login' } | { state: 'stopped' }
     // model / reasoningEffort: an id from listModels and low|medium|high (null = leave as is); runtimeMode 'supervised' needs an approve function (none is wired yet: README section 3).
-    async run({ botId, sessionName = null, text, launchContext = '', images = [], mode = 'main', model = null, reasoningEffort = null, runtimeMode = 'turbo', approve = null, emit = () => {}, onSent = () => {}, cwd = null, addendumPrompt = null, signal = null }) {
+    async run({ botId, sessionName = null, text, launchContext = '', images = [], files = [], mode = 'main', model = null, reasoningEffort = null, runtimeMode = 'turbo', approve = null, emit = () => {}, onSent = () => {}, cwd = null, addendumPrompt = null, signal = null }) {
       // mode 'fork' (ask_readonly side session): sessionName is its identity for stop, call count and seatId; a fresh chat in its own tab; no SessionStore read or write, so the parent's chat and abort state are never touched.
       // mode 'clone' (seat-clones SC2b): like a fork it has its own tab and identity, but it keeps its own record under cwd.
       const fork = mode === 'fork', clone = mode === 'clone', side = fork || clone, actorId = side ? sessionName : botId
@@ -124,7 +124,7 @@ export function createDriver({ acquire, acquireFork = null, cloneStoreFor = null
           if (h && h.sessionId !== `gemini-web:${session.ingested}` && h.stamp !== session.bridgedFrom) { bridge = h.stamp; prompt = bridged = `${h.context}\n\n${text}` }
         }
         // A finished reply is recorded in Throughline; the raw request only, never the context carried with it.
-        const userText = text.trim() || (images.length ? '(attachment)' : '/new')
+        const userText = text.trim() || (images.length || files.length ? '(attachment)' : '/new')
         const pasted = [] // steered texts that reached the composer: part of what the user asked
         const record = async (reply, chatUrl) => {
           const threadId = chatIdOf(chatUrl)
@@ -136,7 +136,7 @@ export function createDriver({ acquire, acquireFork = null, cloneStoreFor = null
           }
           await save(botId, { ...session, chatUrl })
         }
-        let sendImages = images
+        let sendImages = images, sendFiles = files // files go once, with the send that is answered
         let repaired = false, sent = false, followUps = 0, refused = false, interrupted = false, capRound = false, steered = false
         const given = [] // every earlier round's answer (capped or steered), delivered together with the last one
         const allowedBefore = page.consentPresses?.() ?? 0
@@ -145,9 +145,9 @@ export function createDriver({ acquire, acquireFork = null, cloneStoreFor = null
         // gw69: the first send of a turn into a resumed chat may find a dead card or a stuck generation there (nothing is sent yet). That chat is abandoned: Stop, forget its URL, open a blank chat, and send the whole message again with the start context.
         const steerReady = () => { ready(); for (const s of batch) if (!s.ready) { s.ready = true; s.onReady?.() } }
         let afterStop = false // the previous round was cut by the Stop button: a lingering one is a ghost (gw-steer-ghost)
-        const sendOne = async (t, imgs) => {
+        const sendOne = async (t, imgs, docs = []) => {
           const resumed = !sent && Boolean(session.chatUrl)
-          try { await page.send(t, imgs, steerReady, { afterStop }); afterStop = false; steerReady(); return null } catch (e) {
+          try { await page.send(t, imgs, steerReady, { afterStop, ...(docs.length && { files: docs }) }); afterStop = false; steerReady(); return null } catch (e) {
             if (!resumed || (e?.code !== GEMINI_WEB_REPLY_TIMEOUT && e?.code !== GEMINI_WEB_CONNECTOR_CONSENT)) throw e
           }
           if (stop.stopped) return { state: 'stopped' }
@@ -178,9 +178,10 @@ export function createDriver({ acquire, acquireFork = null, cloneStoreFor = null
           }
           const last = parts.length > 1 ? `This is the last part, part ${parts.length} of ${parts.length}. The message is complete, so please answer it now.\n${parts.at(-1)}` : prompt
           const callsBefore = callCount?.(actorId) ?? 0
-          const r = await sendOne(connectorMention ? `${connectorMention} ${seatCue(actorId)}${fork ? ` ${FORK_SEAT_NOTE}` : clone ? ` ${CLONE_SEAT_NOTE}` : ''} ${last}` : last, sendImages) // the message that is answered carries the mention; the "reply OK" parts do not
+          const r = await sendOne(connectorMention ? `${connectorMention} ${seatCue(actorId)}${fork ? ` ${FORK_SEAT_NOTE}` : clone ? ` ${CLONE_SEAT_NOTE}` : ''} ${last}` : last, sendImages, sendFiles) // the message that is answered carries the mention; the "reply OK" parts do not
           if (r === ROLLOVER) continue turn
           if (r) return r
+          sendFiles = [] // a continuation, repair, tool or steer round never re-attaches; a rollover above kept them
           for (const s of batch.splice(0)) { pasted.push(s.text); s.resolve({ delivery: 'steered' }) } // the composer emptied
           let reply, capCut = false
           // Only the answering round may be cut for a steer; the old tool loop must see its whole reply.

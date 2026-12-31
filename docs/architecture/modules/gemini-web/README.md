@@ -229,7 +229,10 @@ stateDiagram-v2
 - **画像の入口（`images`、g0e）**：`seat-port.run` の `images` は、`{ data, mime }`（`data` は base64、`mime` は `image/png` / `image/jpeg` / `image/webp`）か、従来のファイルのパス文字列。`{ data, mime }` はそのままドライバへ渡す（呼び出し側は席のユーザー `uid` で書いた一時ファイルを `seat-port` が別の `uid` で読めず、全部の画像送信が `EACCES` になった。実機 2026-12-18 09:51Z）。パス文字列は従来どおり `readFile` して `{ data, mime: 'image/png' }` にする。`gemini-page.send` は `images` に `{ data, mime }` と、従来の base64 文字列（`image/png` 扱い）のどちらも受け、貼る `File` の型と拡張子を `mime` に合わせる（`image/png` → `image-N.png`、`image/jpeg` → `image-N.jpg`、`image/webp` → `image-N.webp`。ほかの `mime` は `image/png`。`N` は貼る順の 1 から。同じ名前の複数枚は Gemini の添付欄で 1 枚にまとまった。base64 は最初から大きさを決めた配列へ展開し、Send ボタンを待つ回数は 50 回（10 秒）に 1 枚ごと 30 回（6 秒）を足す。10 枚で 60 秒。状態の遷移は変わらない）。状態の遷移は変わらない（状態表の変更なし）。
 - **添付ファイルの入口（`files`、gw-attach）**：画像でない添付は `seat-port.run` の `files: [{ name, mime, size, data }]`（`data` は base64 の中身）で受ける。本体と分身が同じ形。パスは受け取らない（実行役の一時ファイルは 0600 で、ポートの `uid` では読めない。画像の g0e と同じ）。`steer` はファイルを持たない（実行役がターンの終わりを待つ）。
   - ドライバは画像と同じく、そのターンの応答を求める送信（分割送信では最後のパート）に一度だけ付ける。
-  - `gemini-page.send` は本文を入れる前に、`+` のメニューの「ファイルをアップロード / Upload files」を押す。その間だけページの `input[type=file]` の `click()` を受け取って OS の選択画面を開かせず、`data` から作った `File` を `input.files` に入れて `change` を送る（終わったら `click` は元に戻す）。添付欄に件数分の札が出るまで、上限つきで待つ。CDP の追加の口もディスクの一時ファイルも使わない。
+  - `gemini-page.send` はスレッドが空いた後、本文を入れる前に、`+`（`aria-label` に「アップロード / Upload」）のメニューの「ファイルをアップロード / Upload files」を押す。入力欄の `input[type=file]` は DOM に無いので、その間だけ `HTMLInputElement.prototype.click` を差し替えて受け取り、OS の選択画面を開かせず、`data` から作った `File` を `input.files` に入れて `change` を送る（終わったら `click` は元に戻す）。`multiple` でない入力は 1 件ずつ。札は、ファイル名を `aria-label` に含む新しい要素（削除ボタン）で、上限つきで待つ。CDP の追加の口もディスクの一時ファイルも使わない。
+  - ファイル名は信用しない：改行と制御文字は空白にし、200 字まで、空なら `file`。同じ名前は `名前 (2).拡張子` にする（g0e と同じく、Gemini は同じ名前を 1 枚にまとめる）。
+  - 初回のアップロードで出る利用規約の確認画面は「同意する」を押さない（オーナーの判断）。「キャンセル」して、添付できなかった扱いにする。
+  - アップロード中は送信ボタンが押せないので、待つ回数を 1 件につき 150 回（30 秒）足す。本文が空なら `(attachment)` を入れる（空の入力欄では送信を確かめられない）。
   - 添付できなかった時（項目や入力が見つからない、札が出ない）は、ターンを止めずに送る。本文の末尾へ `（添付ファイル「<名前>」は、この画面に添付できませんでした。中身は読めていません）` を足し、`console.warn` を 1 回出す。実行役の文は「添付されています」と言うので、この 1 行がないとモデルが読んだふりをする。`data` の無い要素も同じ扱い。状態の遷移は変わらない。
   - 実機で確かめたこと（2026-12-31、ログイン済みの一時チャット）：「ファイルをアップロード」の選択画面から渡した `.txt` は添付欄に札が出て、Gemini が中の語を答えた。未確認：ページ内から `input.files` を入れる方法と、テキスト以外の形式（配備後の実機で確かめる）。合成の貼り付けは `.txt` を受け取らない（gw10）。
 - **送信の確認（`send`）**：送信が実際に Gemini へ届いたことを確かめる（gw10n：2 ターン目で `send()` が空の入力欄に対し 1.7 秒で `ok` を返し、新しい応答が始まらないまま待った。実機の警告行 `{count:3, baseline:3, busy:false}` が根拠）。(1) 貼り付け後に入力欄が空なら `execCommand('insertText')` で本文を入れ直す。(2) 送信したあと、入力欄が空になるまで最大 5 秒待つ（停止ボタンが見えるだけでは送信済みとしない：残った停止ボタンが、送れていない送信を成功に見せた、gw49）。空にならなければ `GEMINI_WEB_SELECTOR_BROKEN: send not submitted {…}` で失敗し、空振りの待ちに入らない。
@@ -298,7 +301,7 @@ stateDiagram-v2
 
 ```mermaid
 flowchart LR
-  EXEC["execution (キロ)\nrunClone / sendClone / stopClone"] -->|"run({mode:'clone', botId, sessionName, cwd, text, images, addendumPrompt?})"| GW["gemini-web"]
+  EXEC["execution (キロ)\nrunClone / sendClone / stopClone"] -->|"run({mode:'clone', botId, sessionName, cwd, text, images, files, addendumPrompt?})"| GW["gemini-web"]
   EXEC -->|"stop({sessionName, botId, cwd})"| GW
   GW -->|"席ユーザーで読み書き・削除"| REC["<cwd>/.gemini-web/session.json\n{chatUrl, chars, turns, chatTurns, addendum, task, recent}"]
   GW -->|"acquireFork({botId, forkId: sessionName}) → 1 turn → close"| TAB["分身のタブ"]
@@ -307,7 +310,7 @@ flowchart LR
 ```
 
 **port**（`run` と `stop` の引数を足すだけ。port の鍵は増やさない）：
-- `run({ mode: 'clone', botId, sessionName, cwd, text, images, addendumPrompt?, signal, emit, model?, reasoningEffort? }) -> { text }`。起動（`runClone`）は `text = initialPrompt` と `addendumPrompt`、続きの配達は `addendumPrompt` なし。`resume` の旗は要らない（記録に chat URL があれば続き、無ければ空のチャット）。`envOverrides` は受け取らない。受理は今の `run` と同じ `sent` の emit。`cwd` は `<project>/work/.clones/<12hex>`（それ以外は `GEMINI_WEB_CLONE_CWD_INVALID`：記録の削除が本体の記録に届かないようにする）。
+- `run({ mode: 'clone', botId, sessionName, cwd, text, images, files, addendumPrompt?, signal, emit, model?, reasoningEffort? }) -> { text }`。起動（`runClone`）は `text = initialPrompt` と `addendumPrompt`、続きの配達は `addendumPrompt` なし。`resume` の旗は要らない（記録に chat URL があれば続き、無ければ空のチャット）。`envOverrides` は受け取らない。受理は今の `run` と同じ `sent` の emit。`cwd` は `<project>/work/.clones/<12hex>`（それ以外は `GEMINI_WEB_CLONE_CWD_INVALID`：記録の削除が本体の記録に届かないようにする）。
 - 拒否（どれも 409 / 503・not_started・何も開かない）：`GEMINI_WEB_CLONE_BUSY`（execution が並べる）・`GEMINI_WEB_CLONE_GONE`（記録も `addendumPrompt` も無い。execution は `CLONE_GONE` にする）・`GEMINI_WEB_CLONE_RECORD_UNREADABLE`（無い以外の読み取り失敗）。
 - `stop({ sessionName, botId, cwd })`：走っている turn を止め、最後の保存まで待って、`<cwd>/.gemini-web` ごと消す。冪等。`30 秒`で終わらない（`GEMINI_WEB_CLONE_STOP_TIMEOUT`）・消せない時は拒否して記録を残す（execution は `unknown`）。文字列を渡す `stop(botId)` は今のまま。
 
@@ -340,6 +343,8 @@ flowchart LR
 | gw-send-stop | Sending | 停止の信号が立つ（貼った後の `foreground` の順番待ちの間を含む） | Stopped | `GEMINI_WEB_STOPPED`（待ちはすぐ終わる・`onReady` を呼ばず何も送らない） | gw49-send-stop-signal, gw50-lock-stop |
 | gw-send-idle | Sending | 空き（カードなし・停止ボタンなし）で、貼る側の確認（同じ画面の呼び出しの中で、印を付ける前）もカードなし・停止ボタンなし | Submitting | なし（応答ノードに印→入力欄を全選択削除→貼る→送信ボタンを確かめる→`onReady`→Enter） | gw48-send-busy-entry, gw50-ready-fallback |
 | gw-send-race | Sending | 空きを見た直後、貼る側の確認で生成中または許可カードあり（r50：BugHub 7681ba25、空きの 101ms 後に生成が始まった） | Sending | 何も貼らず、印も付けず、`onReady` も呼ばない。`pollMs` 待って貼る前の待ちに戻る（自動許可・残った停止ボタンの扱いも同じ）。出口は `gw-send-timeout`（期限は `send` の開始から数えたまま。戻っても延びない）・`gw-send-stop`・`gw-send-card-stuck` | gw48-paste-race |
+| gw-send-attach | Sending | 空きになり、`files` があり、この `send` でまだ添付していない（gw-attach） | Sending | なし（前面で `+` → アップロード項目 → 入力へ `File` → 札を待つ。上限つき）。停止の信号は `gw-send-stop`。この後は `gw-send-idle` / `gw-send-race`（戻っても添付し直さない） | gw-send-attach |
+| gw-send-attach-fallback | Sending | 添付できない（`data` が無い・ボタンや項目や入力が無い・利用規約の確認画面・札が出ない） | Sending | 止めない（残ったメニューは Escape で閉じ、本文に添付できなかった旨を足して送る） | gw-send-attach-fallback |
 | gw-allow-gap | AllowWait | 許可の直後（停止ボタンがまだ描画されていない隙間） | AllowWait | なし（空きと見ない。空きが `settleMs` 続くまで待つ） | gw48-post-allow-gap |
 | gw-allow-followup | AllowWait | 再開した生成の途中で次のカードが出た | AllowWait | なし（同じ自動許可で押し、空きの計時をやり直す） | gw48-followup-card |
 | gw-allow-idle | AllowWait | 空きが `settleMs` 続いた | Submitting | なし | gw48-post-allow-gap |

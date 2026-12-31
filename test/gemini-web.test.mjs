@@ -2068,3 +2068,35 @@ test('a signed-out clone logs in on the main tab, and leaves it alone while the 
   await assert.rejects(d.run({ addendumPrompt: 'ADD' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
   assert.ok(!d.log.events.includes('openMain') && !d.log.events.includes('ownerLogin'))
 })
+
+test('send uploads files before the paste, closes a leftover menu and says which file the model cannot read (gw-send-attach-fallback)', async () => {
+  const order = []; let pasted = null
+  const cdp = { send: async (m, p) => {
+    if (m === 'Input.dispatchKeyEvent' && p.key === 'Escape') order.push('escape')
+    if (m !== 'Runtime.evaluate') return {}
+    const e = p.expression
+    if (e.includes('async function attachInPage')) { order.push('attach'); return { result: { value: { failed: ['a.txt'], menuOpen: true, why: 'no upload menu item' } } } }
+    if (e.includes('const input')) { if (e.includes('if (false) return {}')) { order.push('paste'); pasted = e } return { result: { value: e.includes('if (true) return {}') ? {} : { x: 1, y: 1, ex: 1, ey: 1, inputLenBefore: 0 } } } }
+    return { result: { value: 0 } }
+  } }
+  const warn = console.warn; console.warn = () => {}
+  try { await createGeminiPage({ cdp, pollMs: 1 }).send('read it', [], undefined, { files: [{ name: 'a.txt', mime: 'text/plain', data: 'aGk=' }] }) } finally { console.warn = warn }
+  assert.deepEqual(order, ['attach', 'escape', 'escape', 'paste'])
+  assert.match(pasted, /read it\\n（添付ファイル「a\.txt」は、この画面に添付できませんでした。中身は読めていません）/u)
+})
+test('files go once, with the send that is answered: not with the split parts or a later round (gw-send-attach)', async () => {
+  const page = fakePage(['OK', '<mcp_call>{"tool":"echo","arguments":{"x":"1"}}</mcp_call>', 'done']), sends = []
+  page.send = async (text, images, onReady, opts) => { onReady?.(); sends.push(opts.files ?? []) }
+  const { driver } = await mk(page)
+  const files = [{ name: 'a.txt', data: 'aGk=' }]
+  await driver.run({ botId: 'b', text: 'x'.repeat(MAX_PASTE_CHARS + 10), files })
+  assert.deepEqual(sends, [[], files, []])
+})
+test('seat port hands files to a clone turn as it does to the seat (gw-send-attach)', async () => {
+  const got = []
+  const port = createGeminiWebSeatPort({ driver: { run: async o => { got.push(o.files); return { state: 'done', text: 'T' } }, stop: async () => {}, busy: () => false }, instructions: async () => 'CTX' })
+  const files = [{ name: 'a.txt', data: 'aGk=' }]
+  await port.run({ mode: 'clone', botId: 'b', sessionName: 's', cwd: '/p/work/.clones/0123456789ab', text: 'x', files })
+  await port.run({ botId: 'b', text: 'x', files })
+  assert.deepEqual(got, [files, files])
+})
