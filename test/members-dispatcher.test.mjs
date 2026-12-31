@@ -442,6 +442,6 @@ test('owner language passes the request and result checks, with and without the 
   validateMembersResult('owner.update', { owner })
   const { language, ...older } = owner
   validateMembersResult('owner.read', { owner: older })
-  await assert.rejects(f.request('owner.update', { changes: { language: 'xx' } }, { ...context, ownerWrite: true }), /OWNER_LANGUAGE_INVALID/)
+  for (const value of ['xx', 1, null]) await assert.rejects(f.request('owner.update', { changes: { language: value } }, { ...context, ownerWrite: true }), /OWNER_LANGUAGE_INVALID/)
   assert.equal(normalizeMembersError(new Error('OWNER_LANGUAGE_INVALID')).status, 400)
 })

@@ -90,7 +90,8 @@ const requests = {
   'docs.write': value => object(value, { botId: id, path: docPath, content: docContent }),
   'profile.remove': value => object(value, { botId: id }),
   'removals.read': empty,
-  'owner.read': empty, 'owner.update': value => object(value, { changes: ownerChanges }),
+  'owner.read': empty, // Any language value goes through to OwnerProfile.update, which answers OWNER_LANGUAGE_INVALID.
+  'owner.update': value => object(value, { changes: changes => ownerChanges(changes && Object.hasOwn(changes, 'language') ? { ...changes, language: '' } : changes) }),
   'rules.read': empty, 'rules.update': value => object(value, { text: value => string(value, 20000) }),
   'rules.botUpdate': value => object(value, { text: value => string(value, 20000), before: body, botId: id, instruction }, ['text', 'before', 'botId']),
   'rules.history': empty,
