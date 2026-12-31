@@ -256,7 +256,10 @@ async function harness(t) {
     },
     lattice: { taskStates: async ({ taskKeys }) => ({ states: Object.fromEntries(taskKeys.map(key =>
       [key, world.tasks[key] ?? { status: 'ready', openWait: 'none', holderSession: null }])) }),
-      taskNote: async input => { if (world.noteError) throw world.noteError; world.notes.push(input) } },
+      taskNote: async input => { if (world.noteError) throw world.noteError; world.notes.push(input) },
+      // Without world.start this is a lattice that has no start port: the list is offered.
+      taskStart: async input => { if (!world.start) throw Object.assign(new Error('LATTICE_INVALID'), { code: 'LATTICE_INVALID' }); return world.start(input) },
+      taskRelease: async input => world.release(input) },
     execution: {
       runClone: async input => { world.launches.push(input); if (world.launchError) throw world.launchError; return { accepted: true } },
       sendClone: async name => { world.sent.push(name) },
@@ -1021,4 +1024,134 @@ test('a state.json written without the machine continues every saved clone, stan
   timer.run()
   await manager.settled()
   assert.notEqual((await saved())[id('standby')], 'standby')
+})
+
+// README 5.2: the task is started for the clone before the clone exists.
+const reserving = async t => {
+  const h = await harness(t)
+  const calls = { start: [], release: [] }
+  h.world.start = ({ taskKey, sessionName }) => {
+    calls.start.push(taskKey)
+    h.world.tasks[taskKey] = { status: 'in-progress', openWait: 'none', holderSession: sessionName }
+    return { started: true }
+  }
+  h.world.release = ({ taskKey }) => { calls.release.push(taskKey); delete h.world.tasks[taskKey]; return { released: true } }
+  const notStarted = () => Object.assign(new Error('CLONE_LAUNCH_FAILED'), { code: 'CLONE_LAUNCH_FAILED', effect: 'not_started' })
+  return { ...h, calls, notStarted }
+}
+
+test('a clone is launched only after its one task is started for it; a refused start tries the next', async t => {
+  const { world, manager, dispatch, calls } = await reserving(t)
+  const accept = world.start
+  world.start = input => input.taskKey === 'p/x/1' ? (calls.start.push(input.taskKey), { refused: 'FUNCTION_SPLIT_HELD' }) : accept(input)
+  assert.equal((await dispatch(['p/x/1', 'p/x/2'])).spawnedCloneId, first)
+  assert.deepEqual(calls.start, ['p/x/1', 'p/x/2'])
+  assert.deepEqual(manager.listActive('bot-a')[0].taskKeys, ['p/x/2'])
+  assert.match(world.launches[0].addendumPrompt, /Your task is p\/x\/2\. It is already started/u)
+  assert.doesNotMatch(world.launches[0].addendumPrompt, /ready tasks\n/u)
+})
+
+test('when every start is refused nothing is launched and no record stays', async t => {
+  const { world, manager, dispatch } = await reserving(t)
+  world.start = () => ({ refused: 'TASK_NOT_READY' })
+  assert.equal((await dispatch(['p/x/1'])).spawnedCloneId, null)
+  assert.equal(world.launches.length, 0)
+  assert.deepEqual(manager.listActive('bot-a'), [])
+})
+
+test('a launch that certainly never started gives the task back and backs it off 1 then 5 minutes', async t => {
+  const { world, manager, dispatch, calls, notStarted } = await reserving(t)
+  world.launchError = notStarted()
+  await dispatch(['p/x/1'])
+  assert.deepEqual(calls.release, ['p/x/1'])
+  assert.deepEqual(manager.listActive('bot-a'), [])
+  assert.equal((await dispatch(['p/x/1'])).spawnedCloneId, null)
+  world.clock += 60_000
+  assert.notEqual((await dispatch(['p/x/1'])).spawnedCloneId, null)
+  assert.equal(calls.release.length, 2)
+  world.clock += 4 * 60_000
+  await manager.held({ botId: 'bot-a', readyKeys: ['p/x/1'] })
+  assert.equal((await dispatch(['p/x/1'])).spawnedCloneId, null)
+})
+
+test('an open release keeps the lease and is retried until lattice answers', async t => {
+  const { world, manager, dispatch, sweep, notStarted } = await reserving(t)
+  world.launchError = notStarted()
+  world.release = () => ({ unknown: true })
+  await dispatch(['p/x/1'])
+  assert.equal(manager.leaseOf({ taskKey: 'p/x/1' }).state, 'releasing')
+  await assert.rejects(manager.bind({ sessionName: own, taskKey: 'p/x/1' }), { code: 'CLONE_NOT_RUNNING' })
+  world.release = () => ({ refused: 'TASK_NOT_HELD_BY_SESSION' })
+  await sweep()
+  assert.equal(manager.leaseOf({ taskKey: 'p/x/1' }), null)
+})
+
+test('an unknown start is not asked again: the chart decides launch or discard', async t => {
+  for (const held of [true, false]) {
+    const { world, manager, dispatch, sweep, calls } = await reserving(t)
+    const accept = world.start
+    world.start = input => { if (held) accept(input); else calls.start.push(input.taskKey); return { unknown: true } }
+    await dispatch(['p/x/1'])
+    assert.equal(world.launches.length, 0)
+    assert.equal(manager.leaseOf({ taskKey: 'p/x/1' }), null)
+    await sweep()
+    assert.equal(calls.start.length, 1)
+    assert.equal(world.launches.length, held ? 1 : 0)
+    assert.equal(manager.listActive('bot-a').length, held ? 1 : 0)
+  }
+})
+
+test('a restarted child settles a saved reservation', async t => {
+  const { world, dispatch, ports } = await reserving(t)
+  const accept = world.start
+  world.start = input => { accept(input); return { unknown: true } }
+  await dispatch(['p/x/1'])
+  const restarted = await createCloneManager(ports)
+  await restarted.tick()
+  await restarted.settled()
+  assert.equal(world.launches.length, 1)
+  restarted.stopTimers()
+})
+
+test('a standby clone takes a reserved task; refused or unsent it stays in standby', async t => {
+  const { world, manager, dispatch, sweep, calls, notStarted, ports } = await reserving(t)
+  await dispatch(['p/x/1'])
+  world.status = idle
+  world.tasks['p/x/1'] = done
+  await turn(manager)
+  await manager.settled()
+  const state = () => manager.listActive('bot-a')[0].state
+  assert.equal(state(), 'standby')
+  const accept = world.start
+  world.start = () => ({ refused: 'TASK_NOT_READY' })
+  assert.equal((await dispatch(['p/x/2'])).spawnedCloneId, null)
+  assert.equal(state(), 'standby')
+  // bind alone does not wake it (C2).
+  await manager.bind({ sessionName: own, taskKey: 'p/x/9' })
+  assert.equal(state(), 'standby')
+  await manager.unbind({ sessionName: own, taskKey: 'p/x/9' })
+  world.start = accept
+  const send = ports.execution.sendClone
+  ports.execution.sendClone = async () => { throw notStarted() }
+  await dispatch(['p/x/2'])
+  assert.deepEqual(calls.release, ['p/x/2'])
+  assert.equal(state(), 'standby')
+  ports.execution.sendClone = send
+  assert.equal((await dispatch(['p/x/3'])).spawnedCloneId, first)
+  assert.equal(state(), 'running')
+  assert.deepEqual(manager.listActive('bot-a')[0].taskKeys, ['p/x/3'])
+})
+
+test('a stop takes an open reservation back instead of launching it', async t => {
+  for (const stop of [manager => manager.stopAll(), manager => manager.stopBot('bot-a')]) {
+    const { world, manager, dispatch, calls } = await reserving(t)
+    const accept = world.start
+    world.start = input => { accept(input); return { unknown: true } }
+    await dispatch(['p/x/1'])
+    await stop(manager)
+    await manager.settled()
+    assert.equal(world.launches.length, 0)
+    assert.deepEqual(calls.release, ['p/x/1'])
+    assert.deepEqual(manager.listActive('bot-a'), [])
+  }
 })

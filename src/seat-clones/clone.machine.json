@@ -3,6 +3,59 @@
   "version": "1",
   "initial": "spawning",
   "states": {
+    "reserving": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The record is saved and lattice is asked to start one task under the clone session: no process, no send. An unknown answer or a child restart is settled by the 60 s sweep from tasks.state.",
+      "on": {
+        "RESERVED": [
+          {
+            "target": "running",
+            "guard": {
+              "type": "reused"
+            },
+            "description": "the standby seat is sent its task"
+          },
+          {
+            "target": "spawning",
+            "description": "start accepted (or no start port): launch"
+          }
+        ],
+        "NOT_STARTED": {
+          "target": "cleaned",
+          "description": "every start refused, or the chart shows none"
+        },
+        "REUSE_REFUSED": {
+          "target": "standby",
+          "description": "the same for a standby clone, with its old idle time"
+        },
+        "RELEASE": {
+          "target": "releasing",
+          "description": "a stop before anything was launched"
+        }
+      }
+    },
+    "releasing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The launch or send certainly did not happen: the start is being taken back. The lease stays until tasks.release answers; the 60 s sweep retries.",
+      "on": {
+        "NOT_STARTED": {
+          "target": "cleaned",
+          "description": "released; the record and folder go"
+        },
+        "REUSE_REFUSED": {
+          "target": "standby",
+          "description": "released; the standby clone waits again"
+        },
+        "FOLD": {
+          "target": "folding_prepare",
+          "description": "released from a resumed or gone seat, or lattice has no release port"
+        }
+      }
+    },
     "spawning": {
       "tags": [
         "open-ended"
@@ -20,6 +73,10 @@
         "FOLD": {
           "target": "folding_prepare",
           "description": "stop, or all its tasks ended"
+        },
+        "RELEASE": {
+          "target": "releasing",
+          "description": "the launch certainly never started"
         },
         "RESUME": {
           "target": "resuming",
@@ -48,6 +105,10 @@
         "REUSE_REFUSED": {
           "target": "standby",
           "description": "the send of a reuse was refused before anything was typed"
+        },
+        "RELEASE": {
+          "target": "releasing",
+          "description": "the send of a reserved task certainly never happened"
         }
       }
     },
@@ -63,6 +124,10 @@
         "RESUME": {
           "target": "resuming",
           "description": "the sweep tries the launch again"
+        },
+        "RELEASE": {
+          "target": "releasing",
+          "description": "the relaunch of a task never delivered certainly never started"
         },
         "FOLD": {
           "target": "folding_prepare",
@@ -104,7 +169,11 @@
       "on": {
         "WOKEN": {
           "target": "running",
-          "description": "a bind, confirm or dispatch reuse gives it a task"
+          "description": "a confirm or a held repair gives it a task"
+        },
+        "RESERVE": {
+          "target": "reserving",
+          "description": "dispatch asks to start a task for it"
         },
         "TURN_ENDED": {
           "target": "standby",
