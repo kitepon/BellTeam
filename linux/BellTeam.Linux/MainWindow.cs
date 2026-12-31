@@ -378,7 +378,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
             case nameof(LinuxWorkspace.StopResult): ShowStopResult(); break;
             case nameof(LinuxWorkspace.ConnectionError) or nameof(LinuxWorkspace.ActionError): UpdateStrip(); break;
             case nameof(LinuxWorkspace.DraftText) or nameof(LinuxWorkspace.SendError) or nameof(LinuxWorkspace.CanSend) or nameof(LinuxWorkspace.SendLabel) or nameof(LinuxWorkspace.CanAttach) or nameof(LinuxWorkspace.Attachments) or nameof(LinuxWorkspace.ReplyTargetLabel) or nameof(LinuxWorkspace.Quote): UpdateComposerBand(); break;
-            case nameof(LinuxWorkspace.OwnerName) or nameof(LinuxWorkspace.OnlineSummary) or nameof(LinuxWorkspace.AccountsBanner): UpdateSidebarTexts(); break;
+            case nameof(LinuxWorkspace.OwnerName) or nameof(LinuxWorkspace.OnlineSummary) or nameof(LinuxWorkspace.AccountsBanner): UpdateSidebarTexts(); if (name == nameof(LinuxWorkspace.OwnerName) && model.Quote is not null) UpdateQuoteBar(); break;
         }
     }
     private void UpdateAll() { UpdateApprovalsEntry(); UpdateNav(); UpdateSelection(); UpdateWelcome(); UpdateQueue(); UpdateComposerBand(); UpdateStrip(); UpdateSidebarTexts(); QueueListRebuild(); }

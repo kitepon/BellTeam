@@ -366,7 +366,7 @@ private struct ConversationContent: View {
 
     private func timelineRow(_ message: TimelineMessage, selectedBot: Bot?, botsByID: [String: Bot]) -> some View {
         // Before anything draws or quotes the row: a clone is named in the app's language.
-        let message = message.namingClones { id in store.bots.first { $0.id == id }?.name }  // botsByID is empty in a 1:1
+        let message = message.namingClones { id in id == "user" ? store.owner?.name : store.bots.first { $0.id == id }?.name }  // botsByID is empty in a 1:1
         let senderBot = (message.author?.id).flatMap { botsByID[$0] }
         // 本席の最後の言葉（bubble: true）は普通の受信の吹き出し。rowのmessageは先頭1行なので全文に差し替える。
         let bubbleText = message.machineEvent.flatMap { $0.isBubble ? message.replacingText($0.text) : nil }

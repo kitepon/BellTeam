@@ -1175,4 +1175,5 @@ AI
   <data name="CloneChat_SendTo" xml:space="preserve"><value>Кому: {0}</value></data>
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Старі дані</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Видалення й переміщення старих даних</value></data>
+  <data name="Member_Scheduler" xml:space="preserve"><value>Автоматизація</value></data>
 </root>

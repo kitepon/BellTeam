@@ -435,13 +435,25 @@ struct TimelineMessage: Decodable, Identifiable, Equatable {
     var hasOwnClone: Bool { isCloneSpeech || cloneRecipient != nil }
     /// conversation clone-chat.md "Speaker name": the server's names for a clone are Japanese, so the app names it from the
     /// member's name in its own list and its own label. A member the list does not have keeps the server's name.
+    /// The server's two fixed names (自動実行, ユーザー) are named here too; `memberName("user")` is the Owner's profile name.
     func namingClones(_ memberName: (String) -> String?) -> TimelineMessage {
         func built(_ id: String?, _ seat: MessageSeat?) -> String? {
             guard let id, let member = memberName(id) else { return nil }
             let label = CloneRef(cloneId: "", number: seat?.number).label
             return String(localized: "\(member)（\(label)）")
         }
+        func fixed(_ id: String?) -> String? {
+            switch id {
+            case "scheduler": String(localized: "自動実行")
+            case "user": memberName("user").flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "あなた")
+            default: nil
+            }
+        }
         var row = self
+        if let sender, let name = fixed(sender.id) { row.sender = Member(id: sender.id, name: name, displayName: nil, position: sender.position) }
+        if isPeer, let name = fixed(peer) { row.peerName = name }
+        if let name = fixed(replyTo?.senderID) { row.replyTo?.senderName = name }
+        if let name = fixed(origin?.fromID) { row.origin?.fromName = name }
         if isCloneSpeech, let sender, let name = built(sender.id, fromSeat) {
             row.sender = Member(id: sender.id, name: name, displayName: nil, position: sender.position)
         }

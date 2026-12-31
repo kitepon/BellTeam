@@ -1175,4 +1175,5 @@ AI ਦੀ ਕਿਸਮ: {7}
   <data name="CloneChat_SendTo" xml:space="preserve"><value>ਇਸ ਨੂੰ ਭੇਜੋ: {0}</value></data>
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>ਪੁਰਾਣਾ ਡਾਟਾ</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>ਪੁਰਾਣਾ ਡਾਟਾ ਮਿਟਾਓ ਤੇ ਤਬਦੀਲ ਕਰੋ</value></data>
+  <data name="Member_Scheduler" xml:space="preserve"><value>ਸਵੈਚਾਲਨ</value></data>
 </root>

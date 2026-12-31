@@ -1175,4 +1175,5 @@ Miembros
   <data name="CloneChat_SendTo" xml:space="preserve"><value>Enviar a: {0}</value></data>
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Datos antiguos</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Eliminar y mover datos antiguos</value></data>
+  <data name="Member_Scheduler" xml:space="preserve"><value>Automatización</value></data>
 </root>

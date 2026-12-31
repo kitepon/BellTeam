@@ -1175,4 +1175,5 @@ Résztvevők
   <data name="CloneChat_SendTo" xml:space="preserve"><value>Címzett: {0}</value></data>
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Régi adatok</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Régi adatok törlése és áthelyezése</value></data>
+  <data name="Member_Scheduler" xml:space="preserve"><value>Automatizálás</value></data>
 </root>

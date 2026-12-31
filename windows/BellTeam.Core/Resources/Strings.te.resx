@@ -1175,4 +1175,5 @@ AI రకం: {7}
   <data name="CloneChat_SendTo" xml:space="preserve"><value>పంపేది: {0}</value></data>
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>పాత డేటా</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>పాత డేటా తొలగింపు, తరలింపు</value></data>
+  <data name="Member_Scheduler" xml:space="preserve"><value>ఆటోమేషన్</value></data>
 </root>
