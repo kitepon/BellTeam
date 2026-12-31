@@ -31,6 +31,41 @@ flowchart LR
 
 Rows from a non-member and outgoing rows keep the name the row carries. A server without `assignment` sends the same value as `position`.
 
+## System sender names (the automatic runner and the Owner)
+
+The server names its two fixed senders in Japanese (`src/member-identity.mjs`: id `scheduler` = 自動実行, id `user` = ユーザー). Core names them from the id, for Windows, Linux and Android. The server and the API are unchanged.
+
+### System sender function
+
+```mermaid
+flowchart LR
+  row["history row: peer, sender.id, reply_to.sender, origin.from (id + name)"] --> ws["Core Workspace: PeerName, QuoteSender, ForwardedFrom, StartQuote"]
+  text["Core catalog: Member_Scheduler (43 locales)"] --> ws
+  owner["Workspace.OwnerName (profile name, else the catalog's You)"] --> ws
+  ws --> ui["row label, message view, reply quote, forward origin"]
+```
+
+### System sender data flow
+
+```mermaid
+flowchart LR
+  id{"id of the named sender"}
+  id -->|a clone| clone["member name + clone label (clone-chat.md)"]
+  id -->|scheduler| auto["Member_Scheduler"]
+  id -->|user| me["OwnerName"]
+  id -->|other| server["the server's name"]
+```
+
+### System sender state
+
+No state is kept or added: the name is built each time it is drawn.
+
+| State | Event | Next state |
+| --- | --- | --- |
+| drawn | language or Owner profile changes, then redraw | drawn with the new name |
+| drawn | row without an id (older server) | drawn with the server's name |
+| any | app restart | same rule, nothing persisted |
+
 ## Machine seat controls in member conversations
 
 ```mermaid
