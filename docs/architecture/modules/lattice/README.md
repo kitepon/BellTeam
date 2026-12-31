@@ -1064,7 +1064,18 @@ sequenceDiagram
   C-->>M: Lattice's answer (+ diagram_fetch when refused and a fetch failed)
 ```
 
-The sweep's first fetch of a store goes through the same `fetchDiagrams`, so it needs no separate path. The list holds over a hundred repositories, so that first fetch runs at most `CHART_PARALLEL` at a time (not all at once), and a repository that fails with a `credential` outcome is not fetched again by the sweep in the same child generation.
+#### Which repositories a seat's call fetches
+
+Those its references name (`owner/repo@`). For a reference without one, only the chart's own bound repository (the code chart table, no chart read), which is what Lattice resolves it to; none when the chart has no binding. Never the whole list.
+
+#### The sweep's first fetch
+
+The parent accepts an effect only while the root call that asked is still pending, so a background fetch never asks for a credential.
+
+1. A sweep starts the fetches of the stores that do not exist yet in the background, anonymously, at most `CHART_PARALLEL` at a time.
+2. A repository that ends in `DIAGRAM_REPO_AUTH_FAILED` is remembered in memory as needing a credential.
+3. The next sweep awaits the credential inside its own call, once per account (with one of that account's repositories), then runs those authenticated fetches in the background under the same bound. The token is held in memory until that batch ends.
+4. `unavailable` and `error` are asked again by the next sweep. `denied`, `stopped`, `not-registered` and `refused` wait for a seat call or a child restart.
 
 #### State (one fetch of one listed repository)
 
@@ -1079,14 +1090,16 @@ The sweep's first fetch of a store goes through the same `fetchDiagrams`, so it 
 | authenticated | `DIAGRAM_REPO_AUTH_FAILED` | failed | `credential: "refused"`: the token does not cover the repository or has expired (the Owner edits it) |
 | authenticated | other failure | failed | |
 | any | child or body restart | gone | nothing about the credential is persisted; the next call starts at anonymous |
-| failed | next `set`, `start` with references | anonymous | self-exit: a grant or token fix takes effect on the next call, no restart. The sweep asks again after a child restart, or after a failure that had no `credential` outcome |
+| failed | next `set`, `start` with references | anonymous | self-exit, no restart: a grant takes effect on the next call; an edited token within auth-mediation's item cache time (`cache_seconds`, default 1 hour), until then `refused` |
+| failed (`unavailable`, `error`) | next sweep (no store yet) | asking | |
+| failed (`denied`, `stopped`, `not-registered`, `refused`) | child restart | anonymous | the sweep does not ask again before that |
 
 #### Ports
 
 | Port | Owner | Contract | Failure |
 | --- | --- | --- | --- |
 | child effect `diagrams.credential {repository:"owner/name"}` | protocol: this module; handler and wiring: integration | `{ok:true, token}` or `{ok:false, outcome}`; asked only for a repository on the list | any error = `unavailable` |
-| `repoRead.acquire {repository}` (child IPC, identity `internal:bellteam-diagrams`; no seat, socket, MCP or CLI transport) | auth-mediation | maps the owner to item `http github-<owner>` (read-only fine-grained PAT: Contents and Metadata, covering all of that account's repositories), requires one grant per account, `repo-read <owner>`, none per repository (the child asks only for listed repositories); audit holds repository and outcome only | `denied`, `stopped`, `not-registered`, `error` |
+| `repoRead.acquire {repository}` (child IPC, identity `internal:bellteam-diagrams`; no seat, socket, MCP or CLI transport) | auth-mediation | maps the owner to item `http github-<owner>` (read-only fine-grained PAT: Contents and Metadata, covering all of that account's repositories), requires one grant per account, `repo-read <owner>`, none per repository (the child asks only for listed repositories); returns the value only when the item has `http_auth` = `bearer` and `http_base` on `https://api.github.com`, else `error`; audit holds repository and outcome only. auth-mediation's README (F14 "never reads a credential", function table, data flow, the list of places a secret appears) is updated in the same change | `denied`, `stopped`, `not-registered`, `error` |
 
 #### Where the secret is, and who can read it
 
@@ -1094,7 +1107,8 @@ The sweep's first fetch of a store goes through the same `fetchDiagrams`, so it 
 - In flight: auth-mediation -> body -> lattice child over private IPC. Neither the body nor the child caches or logs it.
 - In the fetch: only the environment of that one `lattice diagrams fetch` process and its git children, readable by the server uid and root; seats run as another uid. Never argv or a URL.
 - Git environment (`GIT_CONFIG_COUNT` / `_KEY_n` / `_VALUE_n`): `http.https://github.com/<listed spelling>.git.extraheader` = `Authorization: Basic base64(x-access-token:<token>)`; `credential.helper` empty; `http.followRedirects` = `false`. Lattice sets `GIT_TERMINAL_PROMPT=0` and never prints git's output. The child's environment is built from nothing, so no `GIT_TRACE*` reaches git.
-- Read-only: the token's scope is read-only, and this path runs only `ls-remote` and `fetch`.
+- Read-only: this path runs only `ls-remote` and `fetch`, but `repoRead.acquire` hands out the raw token, so the token itself must be read-only (Order 2).
+- In a seat's call one 25 s limit covers the anonymous fetch, `asking` and the authenticated fetch of a repository.
 
 #### Failure answers
 
@@ -1102,8 +1116,8 @@ A fetch failure never fails another repository or a seat command by itself. When
 
 #### Order
 
-1. Body and child ship in one release: an older body disconnects a child that sends an unknown effect. Before rolling the body back below that release, the host takes private repositories off the list.
-2. Sakura grants `repo-read kitepon` and `repo-read quolu` and confirms each item reads every private repository of its account and is not expired. Only the Owner can edit a token. RepoPeek (reachable from Gemini Web) uses the same two tokens, so widening their repository selection also lets RepoPeek read every private repository. If the Owner does not want that, the Owner creates a separate read-only token per account for this gate, stored under its own item name, and auth-mediation reads that item instead. Current selection: not verified.
+1. An older body answers the unknown effect with an error, which reads as `unavailable`; no rollback step is needed.
+2. Sakura grants `repo-read kitepon` and `repo-read quolu` and confirms on each token's own settings that it has only Contents: read and Metadata: read, reads every private repository of its account and is not expired. Only the Owner can edit a token. RepoPeek (reachable from Gemini Web) uses the same two tokens, so widening their repository selection also lets RepoPeek read every private repository. If the Owner does not want that, the Owner creates a separate read-only token per account for this gate, stored under its own item name, and auth-mediation reads that item instead. Current selection: not verified.
 3. Then the host lists all private repositories at once.
 
 ## Size budget per hop (a457; root of a453's two failures, 2026-11-19)
