@@ -508,7 +508,7 @@ With `R` = 7.2 s (slowest seen) the sum is 99 s. It stays within 120 s while `R`
 
 **Next message before the turn ended.** A close now would end the followed turn as `closed` (unknown, reported) and drop an unread answer: the hibernate close of a dead seat answers `AGENT_HIBERNATE_UNAVAILABLE`, not `AGENT_BUSY`. So when the refused send's observation is `dead` and its `launch_id` is that of a turn still followed for this Bot (a job's receipt or a watch), the send throws `seatTurnRunning` (`BOT_AWAITING_USER`, not started; recovery line `exit=exit_check_pending`) before any close. The check above ends that turn (two dead reads, see **Delay**) and the queued message takes the path above. Every other state keeps `close_and_wake`: an `unknown` seat never ends by itself, and the close is the user's way out.
 
-**Limits.** Where Aiterm cannot prove the exit it answers `unknown` and the turn keeps waiting, as today. In aiterm-mcp 0.70.206 that is a **Windows Cursor seat** (no launch-exit tracking; Windows Claude, Codex, Grok, Antigravity and ACP launches write a `.launch-exited` marker and answer `dead`), and on any terminal a process table that cannot be read. An observe that always fails changes nothing.
+**Limits.** Where Aiterm cannot prove the exit it answers `unknown` and the turn keeps waiting, as today. From aiterm-mcp 0.70.209 a Windows Cursor seat proves its exit too (seats launched or resumed with that version); it cannot be proven for a Cursor seat launched earlier, and on any terminal a process table that cannot be read. An observe that always fails changes nothing.
 
 **A CLI that restarted itself** is not a dead one. On a host's first TUI `claude` launch Claude Code 2.1.358 restarts itself: the first process only waits and a child runs the turn. Killing that parent alone leaves the turn running to its normal end, and `pty_observe` rightly answers alive (Centi, clean host, 2027-01-01, `n2-centi-capture`: the 'slow ends' seen there were this). A kill test must kill the process that runs the tool. The proof of the exit is Aiterm's (`state: 'dead'`); this contract's delay starts there.
 
@@ -555,7 +555,7 @@ flowchart LR
 stateDiagram-v2
   [*] --> Waiting
   [*] --> SeenDead: launch already in exitedLaunches
-  Waiting --> Waiting: 30 s after the last answer, observe anything else or call failed
+  Waiting --> Waiting: 30 s after the last answer, observe anything else, call failed or no answer in 60 s
   Waiting --> SeenDead: 30 s after the last answer, observe dead (own launch)
   SeenDead --> Waiting: 30 s later, observe anything else, call failed or no answer in 60 s
   SeenDead --> Exited: 30 s later, observe dead again
