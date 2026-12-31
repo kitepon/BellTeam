@@ -170,6 +170,32 @@ final class ConversationAppearanceTests: XCTestCase {
         }
     }
 
+    func testFoldedRoomSendNamesRecipientsAndTheUnreached() throws {
+        func row(_ deliveries: String) throws -> TimelineMessage {
+            let decoder = JSONDecoder()
+            decoder.keyDecodingStrategy = .convertFromSnakeCase
+            return try decoder.decode(TimelineMessage.self, from: Data("""
+            {"id":"r","direction":"outgoing","at":"2026-11-02T00:00:00Z","delivery":"failed","deliveries":[\(deliveries)]}
+            """.utf8))
+        }
+        func entry(_ name: String, _ delivery: String, _ extra: String = "") -> String {
+            #"{"target":"\#(name)","name":"\#(name)","delivery":"\#(delivery)"\#(extra)}"#
+        }
+        XCTAssertNil(try row(entry("A", "failed")).roomSend)
+        XCTAssertNil(try row(#"{"target":"a","delivery":"failed"},{"target":"b","delivery":"failed"}"#).roomSend)
+        let clone = #","to_seat":{"kind":"clone","clone_id":"0123456789ab","number":2}"#
+        let tracking = #","deliveryTracking":{"schema":"bellteam.delivery-tracking.v1","admission":"accepted","completion":"unknown"}"#
+        let send = try XCTUnwrap(row([entry("A", "delivered"), entry("B", "failed", clone), entry("C", "failed", tracking),
+                                      entry("D", "unknown"), entry("E", "stopped")].joined(separator: ",")).roomSend)
+        let separator = String(localized: "roomSend.separator")
+        let b = String(localized: "\("B")（\(CloneRef(cloneId: "", number: 2).label)）")
+        XCTAssertEqual(send.recipients, String(localized: "\(String(localized: "\(["A", b].joined(separator: separator))ほか\(3)人"))宛て"))
+        XCTAssertEqual(send.lines.map(\.text), [String(localized: "届かなかった相手：\(b)"), String(localized: "届いたか確認できない相手：\("D")"),
+                                                String(localized: "完了を確認できない相手：\("C")"), String(localized: "中断した相手：\("E")")])
+        XCTAssertEqual(send.lines.map(\.danger), [true, false, false, false])
+        XCTAssertEqual(try row([entry("A", "delivered"), entry("B", "delivered"), entry("C", "delivered")].joined(separator: ",")).roomSend?.lines, [])
+    }
+
     func testMalformedDeliveryTrackingDecodesWithoutThrowing() throws {
         let decoder = JSONDecoder()
         for value in [#""text""#, "42", "[1]", "true", #"{"schema":1,"admission":[],"completion":{}}"#] {

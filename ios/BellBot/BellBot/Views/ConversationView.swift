@@ -1590,8 +1590,9 @@ private struct MessageRow: View, Equatable {
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
         } else {
+            // A folded room send names every recipient, so its line wraps.
             Text(name).font(.system(size: BellTheme.conversationLabelFontSize, weight: .bold)).foregroundStyle(senderNameColor(color))
-                .lineLimit(1).truncationMode(.tail)
+                .lineLimit(message.roomSend == nil ? 1 : nil).truncationMode(.tail)
         }
     }
 
@@ -1609,6 +1610,7 @@ private struct MessageRow: View, Equatable {
 
     private var senderName: String? {
         if message.isPeer { return message.peerName }
+        if let send = message.roomSend { return send.recipients }
         if isRoom && !message.isOutgoing {
             // Built by `namingClones`; a member missing from the list keeps the server's name.
             if message.isCloneSpeech, let name = message.sender?.name { return name }
@@ -1709,6 +1711,14 @@ private struct MessageRow: View, Equatable {
                         }
                         .modifier(actionsOverlay(true))
                     }
+                    ForEach(message.roomSend?.lines ?? [], id: \.text) { line in
+                        Text(verbatim: line.text)
+                            .font(.system(size: BellTheme.listDetailFontSize))
+                            .foregroundStyle(line.danger ? BellTheme.danger : BellTheme.muted)
+                            .multilineTextAlignment(.trailing)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 5)
+                    }
                     HStack(spacing: 6) {
                         if message.isFork { ForkSeatBadge() }
                         if let clone = message.cloneRecipient {
@@ -1718,7 +1728,7 @@ private struct MessageRow: View, Equatable {
                         }
                         Text([BellDate.short(message.at), statusLabel].filter { !$0.isEmpty }.joined(separator: " · "))
                             .font(.system(size: BellTheme.listDetailFontSize))
-                            .foregroundStyle(message.status == "failed" && !message.completionUnknown ? BellTheme.danger : BellTheme.muted)
+                            .foregroundStyle(message.status == "failed" && !message.completionUnknown && !namesUnreached ? BellTheme.danger : BellTheme.muted)
                     }
                     .padding(.horizontal, 5)
                 }
@@ -1758,8 +1768,11 @@ private struct MessageRow: View, Equatable {
         }
     }
 
+    /// The lines under a folded room send replace the overall status: one missed member is not everyone's failure.
+    private var namesUnreached: Bool { message.roomSend?.lines.isEmpty == false }
+
     private var statusLabel: String {
-        guard message.isOutgoing else { return "" }
+        guard message.isOutgoing, !namesUnreached else { return "" }
         return switch message.status {
         case "submitting": String(localized: "受付確認中")
         case "accepted": String(localized: "受付済み・反映待ち")
