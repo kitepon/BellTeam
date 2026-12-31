@@ -1,9 +1,10 @@
 model {
   workspace = module 'ワークスペース' {
     description 'ファイルツリー・閲覧・直接編集(ETag楽観ロック)・ripgrep全文検索・Git Diff/Discard・選択行/DiffからのBot直接指示・隔離HTML/Markdown/Mermaidプレビュー・全クライアント共通Webパネル'
-    p_workspace_http = port 'workspace-http'
-    p_workspace_panel = port 'workspace-panel'
-    p_workspace_html_preview = port 'workspace-html-preview'
+    p_workspace_http = port 'workspace-http' { metadata { entry 'src/workspace/http-api.mjs#createWorkspaceApi' } }
+    p_workspace_panel = port 'workspace-panel' { metadata { entry 'src/workspace/panel-html.mjs#renderWorkspacePanelHtml' } }
+    p_workspace_html_preview = port 'workspace-html-preview' { metadata { entry 'src/workspace/http-api.mjs#createWorkspacePublicRoutes' } }
+    p_assembly = port 'assembly' { metadata { entry 'src/workspace/http-api.mjs#createWorkspaceService' } }
   }
 
   workspace -[unclassified]-> members.p_registry
