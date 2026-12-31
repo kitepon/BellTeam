@@ -53,7 +53,12 @@ export class CloneSeats {
 
   clock() { return Date.parse(this.t.now()) }
   put(row, entry) { this.state.rows.set(row.sessionName, row); this.state.live.set(row.sessionName, entry); this.save() }
-  drop(name) { this.state.rows.delete(name); this.state.live.delete(name); this.save() }
+  // Files of an input no followed turn owns stay under the clone's name until its next new turn, hibernation or removal.
+  keepFiles(sessionName, files) {
+    const temporary = files.filter(file => file.temporary)
+    if (temporary.length) this.t.retainedImages.set(sessionName, [...this.t.retainedImages.get(sessionName) ?? [], ...temporary])
+  }
+  drop(name) { this.state.rows.delete(name); this.state.live.delete(name); this.save(); this.t.removeRetainedImages(name).catch(() => {}) }
   onTurn(listener) { this.state.listeners.add(listener); return () => this.state.listeners.delete(listener) }
   onWords(listener) { this.state.words.add(listener); return () => this.state.words.delete(listener) }
 
@@ -273,7 +278,9 @@ export class CloneSeats {
       if (entry.abort.signal.aborted) entry.abort = new AbortController()
       const result = await t.sendToWokenSession(bot, row.sessionName, message, images, () => this.check(bot, version), native.client)
       const receipt = result.structuredContent ?? {}
-      if ((receipt.mode === 'agent_steer' && entry.run) || !receipt.wait_process) return { steered: receipt.mode === 'agent_steer', done: entry.run ?? Promise.resolve() }
+      if ((receipt.mode === 'agent_steer' && entry.run) || !receipt.wait_process) return { steered: receipt.mode === 'agent_steer', done: entry.run ?? Promise.resolve(), unfollowed: true }
+      // A new turn: the seat was idle, so it has read what was typed into it before.
+      if (receipt.mode !== 'agent_steer') await t.removeRetainedImages(row.sessionName).catch(() => {}) // the input is typed: cleanup must not fail it
       const turnId = receipt.input_id ?? randomUUID(), signal = entry.abort.signal
       entry.turn = 'working'
       const words = this.followWords(row, receipt, turnId, native.client)
@@ -404,7 +411,7 @@ export class CloneSeats {
     const background = (turn.steered ? Promise.resolve(onStatus?.('delivered', null, null, { steered: true }))
       : turn.done.then(() => onStatus?.('delivered'), error => onStatus?.('failed', { code: 'BOT_DELIVERY_FAILED', delivery_error: { code: 'BOT_DELIVERY_FAILED' }, reason: error?.code })))
       .catch(error => process.stderr.write(`BellTeam clone: status failed: ${error.message}\n`))
-      .finally(() => this.t.removeTemporaryImages(imageFiles))
+      .finally(() => turn.unfollowed ? this.keepFiles(clone.sessionName, imageFiles) : this.t.removeTemporaryImages(imageFiles))
     this.t.trackCompletion(background)
     if (conversationDelivery) { admission.trackCompletion(conversationDelivery, background); background.then(finish, finish) }
     return { delivery: turn.steered ? 'steered' : 'running' }
@@ -464,6 +471,7 @@ export class CloneSeats {
         const bot = bots.get(row.botId)
         if (state !== 'live' || entry.run || !bot || !quietSession(seen) || await pendingDecisions(bot) !== 0) return
         await this.t.client.call('pty_close', { session_id: row.sessionName, hibernate: true })
+        await this.t.removeRetainedImages(row.sessionName)
       }).catch(error => process.stderr.write(`BellTeam clone: hibernate refused: ${row.sessionName}: ${error.message}\n`))
     }
   }
