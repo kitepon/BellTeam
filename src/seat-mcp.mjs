@@ -115,14 +115,15 @@ const USER_TOOL_PATH = new RegExp(`^${REMOTE_SEAT_MCP_PATH}/user/([A-Za-z0-9_-]{
 
 // RS16: a remote seat's hook asks the server to judge one tool call (ratchet README bellteam.ratchet-remote.v1). The ratchet module owns the
 // verdict; status and body pass through. The body is read to the end but kept only up to one byte past the limit.
-async function judgeRatchet(request, response, url, evaluate) {
+// The binding names who is writing and the header what the terminal saw of its repository (diagram gate); both go through unjudged.
+async function judgeRatchet(request, response, url, evaluate, { botId, sessionName }) {
   if (request.method !== 'POST') return reply(response, 405, { error: 'METHOD_NOT_ALLOWED' })
   const harness = url.searchParams.get('harness')
   if (!RATCHET_HARNESSES.includes(harness)) return reply(response, 400, { error: 'HARNESS_INVALID' })
   const chunks = []
   let size = 0
   for await (const chunk of request) if (size <= RATCHET_MAX_BODY) { chunks.push(chunk); size += chunk.length }
-  const { status, output } = await evaluate({ harness, body: Buffer.concat(chunks) })
+  const { status, output } = await evaluate({ harness, body: Buffer.concat(chunks), botId, sessionName, git: request.headers['x-bellteam-ratchet-git'] })
   response.writeHead(status, { 'content-type': 'application/json' })
   response.end(output)
 }
@@ -143,7 +144,7 @@ export function createRemoteSeatIngress({ credentials, bots, seatMcp, userTools 
     // SK03: a fork credential names its Bot; the fork name itself never resolves (SK02).
     const ratchet = url.pathname === REMOTE_SEAT_RATCHET_PATH
     if (binding.kind === 'fork') {
-      if (ratchet) return judgeRatchet(request, response, url, evaluate)
+      if (ratchet) return judgeRatchet(request, response, url, evaluate, binding)
       if (userTool) return userTools ? userTools.handle(request, response, binding, userTool) : reply(response, 404, { error: 'NOT_FOUND' })
       return seatMcp()(request, response, new URL(`${path}${url.search}`, url), { botId: binding.botId })
     }
@@ -151,7 +152,7 @@ export function createRemoteSeatIngress({ credentials, bots, seatMcp, userTools 
     try { from = await resolveSeatBotId(request, bots) }
     catch (error) { return reply(response, error.status ?? 503, { error: error.code ?? 'MEMBERS_UNAVAILABLE' }) }
     if (from !== binding.botId) return reply(response, 400, { error: 'BELLTEAM_SEAT_UNRESOLVED' })
-    if (ratchet) return judgeRatchet(request, response, url, evaluate)
+    if (ratchet) return judgeRatchet(request, response, url, evaluate, binding)
     if (userTool) return userTools ? userTools.handle(request, response, binding, userTool) : reply(response, 404, { error: 'NOT_FOUND' })
     return seatMcp()(request, response, new URL(`${path}${url.search}`, url))
   }
