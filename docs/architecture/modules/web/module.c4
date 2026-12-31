@@ -5,15 +5,71 @@ model {
     p_ratchet_rules_api = port 'ratchet-rules-api' { metadata { entry 'src/http-ratchet-rules-api.mjs#createRatchetRulesApi' } }
     p_ws_upgrade = port 'ws-upgrade' { metadata { entry 'src/http-gateway.mjs#createHttpGateway' } }
     p_assembly = port 'assembly' { metadata { entry ['src/ratchet-rules-port.mjs#createRatchetRulesPort', 'src/web-gateway-update-adapter.mjs#createWebGatewayUpdateAdapter'] } }
+
+    parent = part 'Body側（受付子の起動・版交換）' {
+      metadata { source ['src/http-gateway-process.mjs', 'src/web-gateway-update-adapter.mjs', 'test/gateway-version-switch.test.mjs', 'test/web-gateway-builtin.test.mjs', 'test/web-gateway-update-adapter.test.mjs', 'test/web-gateway-artifact.test.py', 'test/web-gateway-install.test.py', 'test/web-gateway-real-boundary.test.py', 'test/helpers/web-gateway-real-boundary.py', 'test/helpers/web-gateway-runtime-guest.mjs'] }
+    }
+    child = part '受付子（公開ポート）' {
+      metadata { source ['src/http-gateway-entry.mjs', 'src/http-gateway.mjs', 'test/http-gateway.test.mjs', 'test/http-gateway-provider-path.test.mjs', 'test/sec049-owner-peer.test.mjs', 'test/device-roles.test.mjs'] }
+    }
+    rules = part '禁止ルールAPI' {
+      metadata { source ['src/http-ratchet-rules-api.mjs', 'src/ratchet-rules-port.mjs', 'test/ratchet-rules-api.test.mjs'] }
+    }
+    adoption = store 'state/web-gateway-release.json'
   }
 
-  web -[unclassified]-> integration.p_http_sse
-  web -[unclassified]-> ratchet.p_bellteam_ratchet_rules_v1_ratchet
+  web.parent -[wire]-> web.child '子の起動・IPC（close・asset-version）' {
+    metadata { caller 'src/http-gateway-process.mjs#createHttpGatewayProcess' callee 'src/http-gateway-entry.mjs' }
+  }
+  web.child -[wire]-> web.parent 'IPC（ready・asset-version-ack）' {
+    metadata { caller 'src/http-gateway-entry.mjs' callee 'src/http-gateway-process.mjs#createHttpGatewayProcess' }
+  }
+  web.parent -[wire]-> web.child 'GET /healthz' {
+    metadata { caller 'src/http-gateway-process.mjs#createHttpGatewayProcess' callee 'src/http-gateway.mjs#createHttpGateway' }
+  }
+  web.parent -[writes]-> web.adoption { metadata { caller 'src/http-gateway-process.mjs#createHttpGatewayProcess' } }
+  web.child -[wire]-> integration.p_http_mcp 'HTTP・SSE・WebSocket（Unix socket）' {
+    metadata { caller 'src/http-gateway.mjs#createHttpGateway' callee 'src/http-server.mjs#createBellTeamServer' }
+  }
+  web.child -[calls]-> integration.p_http_response
+  web.child -[calls]-> integration.p_http_mcp
+  web.rules -[calls]-> integration.p_http_response
+  web.parent -[calls]-> integration.p_json_file
+  web.parent -[calls]-> runtime.p_module_runner
+  web.parent -[injected]-> runtime.p_assembly {
+    metadata { caller 'src/http-gateway-process.mjs#createHttpGatewayProcess' callee 'src/web-gateway-release.mjs#prepareGatewayRelease' }
+  }
+  web.rules -[wire]-> ratchet.p_bellteam_ratchet_rules_v1_ratchet 'CLI（get・validate・put）' {
+    metadata { caller 'src/ratchet-rules-port.mjs#createRatchetRulesPort' callee 'integrations/ratchet/bin/bellteam-ratchet-rules.mjs' }
+  }
 }
 
 views {
   view web_function of web {
     title 'Web受付（アプリ用の公開入口）'
     include *, * -> web, web -> *
+  }
+
+  dynamic view web_request {
+    title 'アプリの要求を本体へ渡す'
+    system.p_internet -> web.child 'HTTPS /api/*・/healthz・upgrade'
+    web.child -> integration.p_http_mcp '接続元を付けて転送'
+    web.child <- integration.p_http_mcp '応答・SSE・WebSocket'
+  }
+
+  dynamic view web_exchange {
+    title '版交換'
+    web.parent -> runtime.p_assembly '版IDの確認'
+    web.parent -> web.child '新子を同じportで起動'
+    web.child -> web.parent 'ready'
+    web.parent -> web.child 'healthz'
+    web.parent -> web.adoption '採用を保存'
+    web.parent -> web.child '旧子を閉じる'
+  }
+
+  dynamic view web_rules {
+    title '禁止ルールの閲覧と保存'
+    web.rules -> ratchet.p_bellteam_ratchet_rules_v1_ratchet 'get / validate / put'
+    web.rules <- ratchet.p_bellteam_ratchet_rules_v1_ratchet '結果JSON'
   }
 }
