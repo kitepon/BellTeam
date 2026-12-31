@@ -35,6 +35,7 @@ Owner 指示による本体分担の現行正本。機能を分離し、担当�
 | インク | 内蔵ブラウザ | オンデマンド隔離 Chromium サイドカー制御、`builtin`/`external` 切替、プロファイル分離（`owner` 直接ログイン/`shared`/`per_bot`）、Bot 向けブラウザ操作 MCP、指揮官向けライブ映像配信・操作引き継ぎ（パネル枠はミルク、外部実 Chrome はイサベルの `chrome-ops-mcp`、サイドカー/親組立はモリー、WS 中継はアドミ） |
 | フリージア | Gemini Web席ハーネス | 開発者環境限定（実行時ゲート `developerAccessAllowed === true`。コードは配布物にも入る）の Gemini Web チャット枠席ハーネス（`gemini-web`）。内蔵ブラウザ `owner` プロファイルの CDP タブ駆動と、席本人名義（`X-Bellteam-Seat`）での全 BellTeam MCP・Lattice・GitHub MCP・ローカルファイル/画像読取の自動ツールループを所有（実行接続はキロ、ブラウザ口はインク、設定はベロータ・ミカ） |
 | アークレンジャー・ブルー | 席分身 | Lattice の独立判定に基づく並列分身（隔離ワークスペース・taskKey の lease・2段階畳み込み・`state.json`）。独立 module 子（親 facade・mount・包装はモリー、他機能の接点は各担当）。設計: [seat-clones](modules/seat-clones/README.md) |
+| アークレンジャー・レッド | 図面管理システム | 機能図・データフロー図（LikeC4）と状態遷移図（XState）の書き方・検査・表示・実行部。各部品の図の中身は各部品の担当、図とコードの照合は Lattice 本体（スノーホワイト）、CI の組込と包装はモリー。設計: [diagrams](modules/diagrams/README.md)（2027-01-01 Owner 指名・設計のみ） |
 
 クライアント・独立製品の担当：
 - クライアント：統括＝プリンセス、Apple（iPhone/iPad/Mac）＝ラピ、Windows＝アニス、Linux / Android＝ネオン
