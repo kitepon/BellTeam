@@ -499,7 +499,7 @@ The running wait is abandoned through a local `AbortController` of `#followTurn`
 
 **Limits.** Where Aiterm cannot prove the exit it answers `unknown` and the turn keeps waiting, as today. In aiterm-mcp 0.70.206 that is a **Windows Cursor seat** (no launch-exit tracking; Windows Claude, Codex, Grok, Antigravity and ACP launches write a `.launch-exited` marker and answer `dead`), and on any terminal a process table that cannot be read. An observe that always fails changes nothing.
 
-**Aiterm answering alive for a dead CLI** is outside this check: on 2027-01-01 (Centi, clean host, the first TUI launch after the lab wrapper replaced `claude`, local and remote) `pty_observe` kept answering alive for about 7 minutes after SIGKILL. The process it took for the harness was not captured. The proof of the exit is Aiterm's (`state: 'dead'`); this contract's delay starts there (Enikk, `n1-enikk-cause`).
+**A CLI that restarted itself** is not a dead one. On a host's first TUI `claude` launch Claude Code 2.1.358 restarts itself: the first process only waits and a child runs the turn. Killing that parent alone leaves the turn running to its normal end, and `pty_observe` rightly answers alive (Centi, clean host, 2027-01-01, `n2-centi-capture`: the 'slow ends' seen there were this). A kill test must kill the process that runs the tool. The proof of the exit is Aiterm's (`state: 'dead'`); this contract's delay starts there.
 
 ### CLI exit: function
 
