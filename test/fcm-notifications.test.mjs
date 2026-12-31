@@ -173,7 +173,9 @@ test('the update notice reaches Android with the APNs wording; the Owner notific
   service.publish(reply); await settle(service)
   assert.equal(fake.calls.sends.length, 0)
   assert.equal(service.status().configured, false)
+  assert.equal(service.provider, null) // OFF retires the provider; ON loads it again from the relay URL
   await service.configure({ enabled: true })
+  service.provider = await FcmProvider.create(account, { fetch: fake.fetch }) // the fixture's stand-in has no relay URL to load from
   service.publish(reply); await settle(service)
   assert.equal(fake.calls.sends.length, 1)
 })

@@ -1,6 +1,7 @@
 import { connect } from 'node:http2'
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { setTimeout as sleep } from 'node:timers/promises'
 import { connect as netConnect } from 'node:net'
 import { isSupportedServerURL } from './server-address.mjs'
 import { UpdatePushAttempts, apnsReceipt, jstNow, updatePushReason } from './update-push-attempts.mjs'
@@ -10,6 +11,7 @@ const RELAY_FAILURES_BEFORE_REPORT = 3
 const APNS_NOT_FOR_TOPIC = 'APNS_HTTP_400_DEVICETOKENNOTFORTOPIC'
 
 export const APNS_IDLE_TIMEOUT_MS = 5 * 60 * 1000
+export const RELAY_RETRY_DELAYS_MS = [5, 10, 20, 40, 60, 60].map(seconds => seconds * 1000)
 export class PushNotifications {
   constructor({ root, bots, diagnostics, provider = null, fetch: request = fetch }) {
     this.root = root
@@ -47,8 +49,9 @@ export class PushNotifications {
   async configure({ enabled, relayUrl }) {
     const previous = this.provider
     this.provider = null
-    this.error = null
+    previous?.stopRetries?.()
     await Promise.all(this.inflight)
+    this.error = null // after the drain: a woken push records its failure while draining
     previous?.close()
     if (!enabled) return this.status()
     try {
@@ -204,7 +207,13 @@ export class PushNotifications {
     return task
   }
 
+  // A drain (module exchange, close) never waits for a backoff.
+  stopRetries() { this.provider?.stopRetries?.() }
+
+  resumeRetries() { this.provider?.resumeRetries?.() }
+
   async close() {
+    this.stopRetries()
     await Promise.all(this.inflight)
     this.provider?.close()
   }
@@ -246,6 +255,8 @@ export class NotificationRelayProvider {
     this.url = url
     this.request = request
     this.environments = []
+    this.delays = RELAY_RETRY_DELAYS_MS
+    this.stopped = new AbortController()
   }
 
   async initialize() {
@@ -258,20 +269,43 @@ export class NotificationRelayProvider {
   async send(device, payload, id) {
     // a540: no proof of payment goes to the relay; a record that an older server stored with a signedTransaction loses it here.
     const { signedTransaction, ...destination } = device
-    const result = await this.call('/v1/notifications/send', { method: 'POST',
-      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ device: destination, payload, id }) })
-    // The class (never the body) tells a wrong-shaped answer from a refusal: NOT_OBJECT, ACCEPTED_MISSING, ACCEPTED_FALSE or ACCEPTED_OTHER.
-    if (result?.accepted !== true) throw pushError('PUSH_RELAY_RESPONSE_INVALID', `HTTP_200_NOT_ACCEPTED_${!result || typeof result !== 'object' || Array.isArray(result) ? 'NOT_OBJECT' : !('accepted' in result) ? 'ACCEPTED_MISSING' : result.accepted === false ? 'ACCEPTED_FALSE' : 'ACCEPTED_OTHER'}`)
-    return result
+    return this.post('/v1/notifications/send', { device: destination, payload, id })
   }
+
+  // One push to the relay (APNs and FCM): sent again only while the relay cannot have taken it (notification-process.md "Repeating a push").
+  async post(path, body) {
+    const options = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const result = await this.call(path, options)
+        // The class (never the body) tells a wrong-shaped answer from a refusal: NOT_OBJECT, ACCEPTED_MISSING, ACCEPTED_FALSE or ACCEPTED_OTHER.
+        if (result?.accepted !== true) throw pushError('PUSH_RELAY_RESPONSE_INVALID', `HTTP_200_NOT_ACCEPTED_${!result || typeof result !== 'object' || Array.isArray(result) ? 'NOT_OBJECT' : !('accepted' in result) ? 'ACCEPTED_MISSING' : result.accepted === false ? 'ACCEPTED_FALSE' : 'ACCEPTED_OTHER'}`)
+        return result
+      } catch (error) {
+        if (!error.repeatable || attempt >= this.delays.length) throw error
+        // An aborted signal rejects at once, so a stopped provider fails with the last error.
+        await sleep(this.delays[attempt], undefined, { signal: this.stopped.signal }).catch(() => { throw error })
+      }
+    }
+  }
+
+  stopRetries() { this.stopped.abort() }
+
+  resumeRetries() { if (this.stopped.signal.aborted) this.stopped = new AbortController() }
 
   async call(path, options) {
     let response
     try { response = await this.request(new URL(path, this.url), { ...options, signal: AbortSignal.timeout(30000) }) }
     // Only a fixed class of the transport failure (a Node error code or name such as ECONNRESET, UND_ERR_CONNECT_TIMEOUT, TIMEOUTERROR) goes to the diagnostic; never the URL or message.
-    catch (error) { const kind = String(error?.cause?.code ?? error?.code ?? error?.name ?? '').toUpperCase(); throw pushError('PUSH_RELAY_CONNECTION_FAILED', /^[A-Z_0-9]{1,60}$/u.test(kind) ? kind : 'UNKNOWN') }
+    catch (error) {
+      const kind = String(error?.cause?.code ?? error?.code ?? error?.name ?? '').toUpperCase()
+      // Failed while looking up or connecting (every address of a dual-stack AggregateError): the relay got nothing.
+      const repeatable = (error?.cause?.errors ?? [error?.cause]).every(cause => ['connect', 'getaddrinfo'].includes(cause?.syscall) || cause?.code === 'UND_ERR_CONNECT_TIMEOUT')
+      throw Object.assign(pushError('PUSH_RELAY_CONNECTION_FAILED', /^[A-Z_0-9]{1,60}$/u.test(kind) ? kind : 'UNKNOWN'), { repeatable })
+    }
     let result
-    try { result = await response.json() } catch { throw pushError('PUSH_RELAY_RESPONSE_INVALID', `HTTP_${response.status}_NOT_JSON`) }
+    // 530: Cloudflare has no tunnel to the relay. 502: a gateway got no answer; the device merges a repeat by id.
+    try { result = await response.json() } catch { throw Object.assign(pushError('PUSH_RELAY_RESPONSE_INVALID', `HTTP_${response.status}_NOT_JSON`), { repeatable: [502, 530].includes(response.status) }) }
     if (!response.ok) {
       if (!/^[A-Z_0-9]+$/u.test(result?.error?.code ?? '')) throw pushError('PUSH_RELAY_RESPONSE_INVALID', `HTTP_${response.status}_NO_ERROR_CODE`)
       throw pushError(result.error.code)
