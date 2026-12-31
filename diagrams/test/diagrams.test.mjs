@@ -25,7 +25,7 @@ const A = `model {
   a.work -[writes]-> a.st { metadata { caller 'src/a/go.mjs#go' } }
 }
 views {
-  view a_function of a { include *, -> a, a -> }
+  view a_function of a { include *, * -> a, a -> * }
   dynamic view a_flow {
     a -> b.p_run 'work'
     a <- b.p_run 'result'
@@ -149,6 +149,12 @@ test('the change that brings the system in passes, whatever it lists', () => {
   for (const path of Object.keys(FILES).filter(path => path.endsWith('.c4'))) git('rm', '-q', path)
   git('commit', '-q', '-m', 'without'); put({ ...FILES, 'src/a/go.mjs': USES_OTHER })
   const { status, out } = check(); assert.equal(status, 0, out); assert.match(out, /no diagrams in this system yet/u)
+})
+
+test('the function view shows a module that is used and does not use back, and one that only uses', () => {
+  const flow = view => { const { status, out } = repository().run('show', view); assert.equal(status, 0, out); const id = title => new RegExp(`(\\w+)\\["${title}"\\]`, 'u').exec(out)?.[1]; return { out, id } }
+  const { out, id } = flow('a_function')
+  assert.ok(id('A') && id('B'), out); assert.match(out, new RegExp(`${id('A')} -->\\|"calls"\\| ${id('B')}`, 'u'))
 })
 
 test('show, model and usage', () => {

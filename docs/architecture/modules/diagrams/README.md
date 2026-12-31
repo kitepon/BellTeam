@@ -36,7 +36,7 @@ Every row was run on the seat, not read from a project page, unless it says "rea
 | Mermaid from a definition | `@statelyai/graph` 2.8.0 can draw the plain JSON. The allowed subset is small enough to draw it ourselves in about 40 lines, so it is not a dependency |
 | How LikeC4 marks an answer (`<-`) | `isBackward` of the parsed step. The `dir: back` of a computed step follows the layout and says nothing about it |
 | Can somebody who has not seen the system use it? | Tried with an AI that got only [writing.md](writing.md) and the module `work-graph`. It wrote ports, parts, connections and two flows. What it could not do or found unclear is corrected in the page, the messages and the rule for parts below |
-| LikeC4 `include -> x ->` | shows only neighbours that are connected in both directions; `include *, -> x, x ->` shows all |
+| LikeC4 `include -> x ->` and `include *, -> x, x ->` | leave out a neighbour that only x uses: `x ->` adds no element that is not in the view yet. `include *, * -> x, x -> *` shows all (0 of 277 left out; 87 with the short form) |
 | Lattice index quality (JavaScript) | Edges with `resolved_by = 'import'` are right per module pair (82 of 82) but not per file: 14 of 1,416 wrong and 59 missing, because an edge skips a file that only re-exports (measured by Snow White). So the comparison reads the relative text of the import: 0 wrong, 33 missing, all `export ... from`, which b2 adds. 37 of the module pairs are not drawn today |
 | Connections outside the call graph | 112 of 640 server files import a process, network, worker or MCP library or call `fetch`/`WebSocket` |
 | Time of one check | Seat (32 cores), about 25 s: LikeC4 and Lattice installed from an empty cache 4 s, first index 16 s (226 MB), second index brought forward 5 s (27 changed files), LikeC4 under 1 s per commit. On 4 cores (Snow White) the two index steps take 23.5 s and 6 s |
@@ -63,7 +63,7 @@ Every row was run on the seat, not read from a project page, unless it says "rea
 
 ### Public contract
 
-Members call one command. Seats get it from `shared/tools/diagrams/` (installed from main); CI installs `diagrams/` from the pull request itself. `diagrams/install.sh` places and updates the shared copy.
+Members call one command. Seats get it from `shared/tools/diagrams/` (installed from main); CI installs `diagrams/` from the pull request itself. `diagrams/install.sh` places and updates the shared copy, with the skill beside it as `shared/tools/diagrams/SKILL.md` (source: [`diagrams/SKILL.md`](../../../../diagrams/SKILL.md)). The copy is installed for the server's Linux and is too large for the tool mirror, so a remote seat runs `diagrams/` of its own clone and reads the skill there.
 
 | Command | Input | Returns | Fails |
 |---|---|---|---|
@@ -192,7 +192,7 @@ The module's owner corrects it as a bug. Modules that have not moved send no mes
 
 ## Writing rules
 
-[writing.md](writing.md) is the canonical text for owners: files, kinds, flows, state machines, the move, messages. `docs/architecture/house.c4` defines the kinds. The reasons behind the rules:
+The skill [`diagrams`](../../../../diagrams/SKILL.md) says when to read, change and check a diagram, for every member; the common rule only names it. [writing.md](writing.md) is the canonical text for owners: files, kinds, flows, state machines, the move, messages. `docs/architecture/house.c4` defines the kinds. The reasons behind the rules:
 
 - `module.json` keeps `owner`, `botId`, `external`, `source`, `parentSource`, because Ratchet, Lattice's add gate and `who-owns` read it with no dependency installed. `stateful` goes when the machine arrives.
 - A state machine may not use `invoke`, `context`, assignments, history or built-in actions: there the libraries differ or lose something (v5 loses the timers and depends on the actor, .NET leaves both to the caller). Leaving them out also keeps the diagram readable.

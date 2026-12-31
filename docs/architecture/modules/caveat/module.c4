@@ -8,6 +8,6 @@ model {
 views {
   view caveat_function of caveat {
     title 'Caveat'
-    include *, -> caveat, caveat ->
+    include *, * -> caveat, caveat -> *
   }
 }

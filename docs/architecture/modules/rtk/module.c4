@@ -9,6 +9,6 @@ model {
 views {
   view rtk_function of rtk {
     title 'RTK'
-    include *, -> rtk, rtk ->
+    include *, * -> rtk, rtk -> *
   }
 }

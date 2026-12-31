@@ -19,6 +19,6 @@ model {
 views {
   view workspace_function of workspace {
     title 'ワークスペース'
-    include *, -> workspace, workspace ->
+    include *, * -> workspace, workspace -> *
   }
 }

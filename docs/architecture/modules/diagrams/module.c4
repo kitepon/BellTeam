@@ -43,7 +43,7 @@ model {
 views {
   view diagrams_function of diagrams {
     title '図面管理システム'
-    include *, -> diagrams, diagrams ->
+    include *, * -> diagrams, diagrams -> *
   }
 
   dynamic view diagrams_check {

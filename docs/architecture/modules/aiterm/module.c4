@@ -15,6 +15,6 @@ model {
 views {
   view aiterm_function of aiterm {
     title 'Aiterm/Steer'
-    include *, -> aiterm, aiterm ->
+    include *, * -> aiterm, aiterm -> *
   }
 }

@@ -19,6 +19,6 @@ model {
 views {
   view approval_box_extension_function of approval-box-extension {
     title '決裁箱拡張'
-    include *, -> approval-box-extension, approval-box-extension ->
+    include *, * -> approval-box-extension, approval-box-extension -> *
   }
 }

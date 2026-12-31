@@ -8,6 +8,6 @@ model {
 views {
   view chrome_ops_function of chrome-ops {
     title 'Chrome Ops MCP'
-    include *, -> chrome-ops, chrome-ops ->
+    include *, * -> chrome-ops, chrome-ops -> *
   }
 }
