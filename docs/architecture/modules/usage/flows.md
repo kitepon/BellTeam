@@ -121,6 +121,18 @@ For Antigravity Settings, the body reads the local Aiterm MCP handshake and pass
 
 CLIのログインは、この認証カード（各CLIが公開するログイン方法）だけで行う。ホストの`~/.codex/auth.json`・`~/.grok/auth.json`・`agent_id`をコンテナへ写す経路は持たない（`scripts/seed-auth.sh`は2026-11-14 bd17で削除。製品の境界の決まり、洗い出し53行目）。
 
+## OpenCode: the switch and the sign-in row
+
+The seat's contract is [OpenCode seat](../../opencode-seat.md). Usage's side of it:
+
+| Piece | Behaviour |
+| --- | --- |
+| Setting `openCodeCredit` | Field-less, default off, titled 「OpenCodeで100ドル枠を使う」. Stored only while on, so a server older than the setting can read the file after the switch is turned off |
+| Who sees it | Developer distribution only; only the Owner's public PATCH changes it (a seat gets 403 `SETTINGS_FEATURE_OWNER_ONLY`), because it spends paid credit |
+| Execution's read | `settings.configuration('openCodeCredit').enabled`; after a change the parent calls `transport.openCodeCreditChanged(enabled)` when execution provides it |
+| harness-auth row `opencode` | Developer distribution, this server only. The parent asks usage for the install state when the Owner reads the list; the parent counts the members. Sign-in is `agent_auth opencode-machine` with `allowed_providers: ['google-ai-plan']`, and the message with the URL is the paste-the-address text |
+| Install | `cli.probe` / `cli.install` with `opencode`; the command is runtime's (`usage-cli-effects.mjs`). Until runtime has it, no row appears |
+
 ## 任意機能：設定を保存したことと適用できたことを分ける
 
 ```mermaid

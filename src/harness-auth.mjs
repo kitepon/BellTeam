@@ -25,6 +25,10 @@ const STATUS_MESSAGE = {
 // Claudeの公式CLIは、期限が切れた後も認証済みと答える（Aiterm 0.53.1 でも見分けられない）。
 const CLAUDE_AUTHENTICATED_MESSAGE = message('auth.claudeAuthenticated')
 
+// OpenCode (opencode-seat.md) signs in here but is no first-setup AI, so it is not in HARNESS_KIND. Server only: the sign-in is bound to the machine.
+const AUTH_KIND = { ...HARNESS_KIND, opencode: 'opencode-machine' }
+const OPENCODE_SIGN_IN_MESSAGE = message('auth.openCode.signIn')
+
 export class HarnessAuthError extends Error {
   constructor(code, status, message) { super(message); this.code = code; this.status = status }
 }
@@ -43,7 +47,7 @@ export function harnessAuthTarget(harness, selected = {}) {
   return `@${selected.terminalId}`
 }
 export const harnessAuthKey = (harness, slot) => slot.startsWith('@') ? `${harness}${slot}` : slot === '2nd' ? `${harness}:2nd` : harness
-export const harnessAuthStateKeyValid = key => Object.hasOwn(HARNESS_KIND, key) || key === 'claude:2nd'
+export const harnessAuthStateKeyValid = key => Object.hasOwn(AUTH_KIND, key) || key === 'claude:2nd'
   || /^(claude|codex|grok|cursor|antigravity)@[\w.:-]{1,200}$/u.test(key)
 
 // Who a snapshot is about: a terminal by id, a Claude slot by slot + account label, others by harness alone.
@@ -69,9 +73,9 @@ export class HarnessAuth {
 
   list({ antigravityRelogin = false } = {}) {
     const members = id => [...this.bots.values()].filter(bot => bot.harness === id).length
-    return { harnesses: HARNESSES.flatMap(({ id, name }) => {
+    return { harnesses: [...HARNESSES, { id: 'opencode', name: 'OpenCode' }].flatMap(({ id, name }) => {
       const install = this.cli?.view(id)
-      if (id === 'antigravity' && !install) return []
+      if ((id === 'antigravity' || id === 'opencode') && !install) return []
       return [{ id, name, members: members(id), startWarning: this.warning(id, id), removable: this.removable(id), reloginSupported: id !== 'antigravity' || antigravityRelogin,
         ...(install ? { install } : {}) }]
     }) }
@@ -189,7 +193,8 @@ export class HarnessAuth {
   }
 
   require(harness, selected) {
-    if (!Object.hasOwn(HARNESS_KIND, harness) || harness === 'antigravity' && selected?.terminalId === undefined && !this.cli?.view(harness))
+    if (!Object.hasOwn(AUTH_KIND, harness) || harness === 'antigravity' && selected?.terminalId === undefined && !this.cli?.view(harness)
+      || harness === 'opencode' && (selected?.terminalId !== undefined || !this.cli?.view(harness)))
       throw new HarnessAuthError('HARNESS_AUTH_HARNESS_INVALID', 400, message('auth.harnessInvalid'))
   }
 
@@ -257,7 +262,9 @@ export class HarnessAuth {
     let result
     try {
       result = await this.client.call('agent_auth', {
-        harness: HARNESS_KIND[harness], action, ...options, ...tokenLogin,
+        harness: AUTH_KIND[harness], action, ...options, ...tokenLogin,
+        // Only the trial provider signs in; the credit's key comes from auth mediation, never from this flow.
+        ...(harness === 'opencode' ? { allowed_providers: ['google-ai-plan'] } : {}),
         ...(configurationRoot ? { configuration_root: configurationRoot } : {}),
         ...(terminalId ? { terminalId } : {}),
         ...(session ? { session_id: session } : {}),
@@ -292,7 +299,7 @@ export class HarnessAuth {
   // message は、公式認証が進行中ならAitermの案内をそのまま、状態を見ただけなら利用者向けの文にする。
   snapshot(harness, receipt, slot = '1st') {
     const key = harnessAuthKey(harness, slot)
-    const message = this.sessions.has(key) ? receipt.message ?? null
+    const message = this.sessions.has(key) ? (harness === 'opencode' && receipt.url ? OPENCODE_SIGN_IN_MESSAGE : receipt.message ?? null)
       : receipt.status === 'authenticated' ? (harness === 'claude' ? CLAUDE_AUTHENTICATED_MESSAGE : null)
         : STATUS_MESSAGE[receipt.status] ?? receipt.message ?? null
     return { harness, ...identity(harness, slot, receipt.account_label ?? null),
@@ -310,7 +317,7 @@ export class HarnessAuth {
   // Same key runs in order; an unparsable target gets no lane and rejects inside run.
   change(harness, selected, run) {
     let key = null
-    try { if (Object.hasOwn(HARNESS_KIND, harness)) key = harnessAuthKey(harness, harnessAuthTarget(harness, selected)) } catch {}
+    try { if (Object.hasOwn(AUTH_KIND, harness)) key = harnessAuthKey(harness, harnessAuthTarget(harness, selected)) } catch {}
     if (key === null) return Promise.resolve().then(run)
     const result = (this.pending.get(key) ?? Promise.resolve()).then(run, run)
     this.pending.set(key, result)

@@ -21,7 +21,7 @@ const without = (row, id) => ({ list: row.list.filter(item => item.id !== id), c
 
 test('a479: the body accepts a settings list with and without thinkingDisplay, and nothing else missing', async t => {
   const row = await rows(t)
-  assert.equal(row.list.length, 6)
+  assert.equal(row.list.length, 7)
   const record = value => ({ type: 'settings', revision: 1, ...value })
   assert.equal(usageProjectionRecordValid(record(row)), true)
   assert.equal(usageProjectionRecordValid(record(without(row, 'thinkingDisplay'))), true)

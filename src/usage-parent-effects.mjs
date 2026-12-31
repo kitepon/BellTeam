@@ -140,8 +140,9 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
         break
       }
       case 'auth.call': {
-        const keys = ['harness', 'action', 'session_id', 'relogin', 'expected_binding', 'expected_prompt_digest', 'response', 'configuration_root', 'login', 'token_file', 'terminalId', 'text', 'submit', 'key']
+        const keys = ['harness', 'action', 'session_id', 'relogin', 'expected_binding', 'expected_prompt_digest', 'response', 'configuration_root', 'login', 'token_file', 'terminalId', 'text', 'submit', 'key', 'allowed_providers']
         const harness = params.harness === 'antigravity-cli' && authRoot(context.method) ? 'antigravity'
+          : params.harness === 'opencode-machine' && authRoot(context.method) ? 'opencode'
           : Object.keys(HARNESS).find(key => HARNESS[key] === params.harness)
         if (!harness || Object.keys(params).some(key => !keys.includes(key)) || !liveInputValid(params)) throw usageError('USAGE_EFFECT_INVALID')
         const { terminalId, ...auth } = params

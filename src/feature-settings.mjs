@@ -20,9 +20,11 @@ const features = [
   { id: 'notifications', title: message('feature.notifications.title'), fields: [{ key: 'relayUrl', label: message('feature.notifications.relayUrl'), url: true }] },
   // a479: a plain switch, no fields; hidden until the Owner turns it on.
   { id: 'thinkingDisplay', title: message('feature.thinkingDisplay.title'), fields: [] },
+  // docs/architecture/opencode-seat.md: may an OpenCode seat run on the $100 credit. Default off; developer distribution only (usage/http-api.mjs).
+  { id: 'openCodeCredit', title: message('feature.openCodeCredit.title'), fields: [] },
 ]
 // Features added after the first release; a stored file without them gains their disabled default.
-const lateFeatures = ['thinkingDisplay']
+const lateFeatures = ['thinkingDisplay', 'openCodeCredit']
 
 export class FeatureSettingsError extends Error {
   constructor(code, status, message, cause) {
@@ -120,7 +122,7 @@ export class FeatureSettings {
         }
         this.settings = { ...settings, ...Object.fromEntries(missing.map(feature => [feature.id, {
           enabled: false, ...Object.fromEntries(feature.fields.map(field => [field.key, ''])) }])) }
-        if ((missing.length || droppedWebPush || droppedOnePassword || droppedBridgeToken || switchedOffNotifications) && !readOnly) await this.save(this.settings)
+        if ((missing.some(feature => feature.id !== 'openCodeCredit') || droppedWebPush || droppedOnePassword || droppedBridgeToken || switchedOffNotifications) && !readOnly) await this.save(this.settings)
       } catch (cause) {
         throw new FeatureSettingsError('FEATURE_SETTINGS_INVALID', 500, message('feature.settingsUnreadable'), cause)
       }
@@ -228,7 +230,9 @@ export class FeatureSettings {
 
   async save(settings) {
     await mkdir(dirname(this.path), { recursive: true, mode: 0o700 })
-    await writeFile(`${this.path}.tmp`, JSON.stringify(settings) + '\n', { mode: 0o600 })
+    // An older server refuses a stored id it does not know, so the switch is on disk only while it is on: turning it off is the rollback step.
+    const { openCodeCredit, ...rest } = settings
+    await writeFile(`${this.path}.tmp`, JSON.stringify(openCodeCredit?.enabled ? settings : rest) + '\n', { mode: 0o600 })
     await chmod(`${this.path}.tmp`, 0o600)
     await rename(`${this.path}.tmp`, this.path)
   }
