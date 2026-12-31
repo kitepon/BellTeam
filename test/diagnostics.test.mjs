@@ -9,11 +9,11 @@ import { createBellTeamServer } from '../src/http-server.mjs'
 const root = await mkdtemp(join(tmpdir(), 'bellteam-diagnostics-'))
 after(() => rm(root, { recursive: true, force: true }))
 
-test('execution diagnostic registry persists and restores all four reports', async () => {
+test('execution diagnostic registry persists and restores the execution reports', async () => {
   const file = join(root, 'execution-registry.json')
   const diagnostics = new Diagnostics(file)
   await diagnostics.initialize()
-  const codes = ['REMOTE_SEAT_RESUME_REFUSED', 'RUNNING_EXCLUSIONS_UNAVAILABLE', 'RESTART_ACTIVITY_UNAVAILABLE', 'RUNTIME_LAUNCH_RECORD_UNAVAILABLE']
+  const codes = ['REMOTE_SEAT_RESUME_REFUSED', 'RUNNING_EXCLUSIONS_UNAVAILABLE', 'RESTART_ACTIVITY_UNAVAILABLE', 'RUNTIME_LAUNCH_RECORD_UNAVAILABLE', 'FORK_LAUNCH_REFUSED']
   const rows = []
   for (const code of codes) {
     const row = await diagnostics.record({ code, module: 'execution', diagnostic_log: `reason=${code}` })
