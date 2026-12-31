@@ -165,11 +165,11 @@ struct AuthenticationInstructions: View {
     @ViewBuilder private func pasteStep(_ ui: AuthenticationUI) -> some View {
         let live = auth.terminal?.alive == true && onTerminal != nil
         let trimmed = code.trimmingCharacters(in: .whitespacesAndNewlines)
-        let prompt: LocalizedStringKey = pastesAddress ? "ページのアドレスを貼り付け" : "認証コードを貼り付け"
+        let label: LocalizedStringKey = pastesAddress ? "アドレスを送る" : "認証コードを貼り付け"
         card(pastesAddress ? "2. 開けなかったページのアドレスを貼り付け" : "2. 表示された認証コードを貼り付け") {
             if live || ui.canRespond {
                 HStack(spacing: 8) {
-                    SecureField(prompt, text: $code, prompt: pastesAddress ? BellTheme.prompt("ページのアドレスを貼り付け") : BellTheme.prompt("認証コードを貼り付け"))
+                    SecureField(label, text: $code, prompt: pastesAddress ? BellTheme.prompt(verbatim: "http://127.0.0.1…") : BellTheme.prompt("認証コードを貼り付け"))
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
                         .textContentType(.oneTimeCode)
                         .disabled(busy)
