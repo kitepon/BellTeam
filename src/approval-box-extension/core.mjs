@@ -674,7 +674,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       if (gateNow.entitled !== lastEntitled) { diag('gate', { entitled: gateNow.entitled, state: gateNow.state }); lastEntitled = gateNow.entitled }
       if (!gateNow.entitled) return idle
       ensureStream()
-      const fresh = ring.filter(event => event.seq > since)
+      const fresh = ring.filter(event => event.seq > since), upto = seq // taken together: an event that lands while this tick awaits stays unread for the next one (K-NRHM4F)
       fresh.forEach(event => { recoveryOnly.delete(event.id); dirty.add(event.id) })
       const catching = !caughtUp || now() - lastCatchUp > CATCH_UP_MS
       if (catching) { const began = now(); const depth = await catchUp(effect); diag('catch_up', { ...depth, dirty: dirty.size, ms: now() - began }) }
@@ -687,7 +687,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       await secretMirror.scan(effect).catch(error => { if (error?.code === 'APPROVALS_NOT_CONNECTED') throw error; diagOnce(`secret-scan|${error?.code}`, 'secret_scan_failed', { code: error?.code ?? null }) }) // F11 (S1, S4, S5); S6: any other failure waits for the next scan
       // F9 runs once every decision Approval Box lists has been linked (an AI's own request with the card's label is attached by L8 first: no second request); an id that keeps failing holds it for 2 minutes after a catch-up at most.
       if (!dirty.size || now() - lastCatchUp > 2 * 60_000) await ownerScan(effect, memo).catch(error => { if (error?.code === 'APPROVALS_NOT_CONNECTED') throw error; process.stderr.write(`approval-box-extension owner-lane ${error?.code ?? 'FAILED'}\n`) })
-      return { seq, events: fresh.map(({ type, id, version }) => ({ type, id, version })), summary: fresh.length || since === 0 ? await summaryOf(effect).catch(() => null) : null }
+      return { seq: upto, events: fresh.map(({ type, id, version }) => ({ type, id, version })), summary: fresh.length || since === 0 ? await summaryOf(effect).catch(() => null) : null }
      } catch (error) { diagOnce(`refresh|${error?.code}`, 'refresh_failed', { code: error?.code ?? null }); warnRefresh(error); throw error } finally { await flushDiag() } // the parent's tick swallows every error: this line is the only trace of a wedged engine (2026-12-05, no link for 65 min)
     },
   }
