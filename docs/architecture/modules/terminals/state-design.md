@@ -1,6 +1,6 @@
 # Terminals state machines: design (task diagram-system-20270101/ct2-crust-state-design)
 
-For the Eternity audit. Read against main `51629e687`. Delete this page in the change that adds the last machine (`diagrams.current-state-only`).
+For the Eternity audit. Read against main `51629e687`. Audit: Eternity CONDITIONAL_PASS on `a5db34a9c` (diagram-system-20270101/sa1-eternity-audit part 1), conditions applied below; no second audit when built as written. Delete this page in the change that adds the last machine (`diagrams.current-state-only`).
 
 Rule used: [writing.md](../diagrams/writing.md) "Write a state machine" and "Move a module", step 4: the first version does what the code does today, mistakes included; one machine per pull request. A machine is made where (a) what happens next depends on what happened before and (b) an event other than "the one promise settled" can arrive, or the state is shown to a user. Plain single-flight promise sharing, caches and remembered values are not machines.
 
@@ -23,7 +23,7 @@ Rule used: [writing.md](../diagrams/writing.md) "Write a state machine" and "Mov
 
 ## 2. Machines (state x event -> next state)
 
-An event not listed changes nothing. "stop" = `runner.stop()` on dispose or removal. Only `terminal-key` and `terminal-host-trust` are persisted, and they keep the present `terminals.json` fields: the state is derived from the record, no store change and no migration. The other four live in memory and start at `initial` after a restart, as today.
+An event not listed changes nothing. Removal is the event REMOVED of the observer only: login, self-check and products are not stopped by removal (a password that arrives after removal must still be taken and its handle dropped; a terminal registered again under the same id joins the run in flight). On close: self-check stops when closing begins; login and products stop after the in-flight work is joined. Only `terminal-key` and `terminal-host-trust` are persisted, and they keep the present `terminals.json` fields: the state is derived from the record, no store change and no migration. The other four live in memory and start at `initial` after a restart, as today.
 
 ### 2.1 terminal-observer (`src/terminals/observer.machine.json`)
 
@@ -40,6 +40,8 @@ States: `idle` (initial, open-ended: ends on WANT), `wait30`, `probe30`, `wait60
 | watching | KEY_AVAILABLE (handle equals the record's sshKeyRef) | idle / `emitAvailable`, `checkNow` |
 | watching | REMOVED | idle |
 | idle | REGISTRY_CHANGED | idle / `emitAvailable` (today emits also when not watching) |
+
+The observer's runner gets a clock whose timers are unref'ed (the runner's default clock is not). A result goes to the runner instance that started the work, never through a lookup by terminal id.
 
 `current probe`: each `probe` action takes a new token and RESULT carries it, so a late answer of an abandoned probe never moves a newer one (today: the `wanted.get(id) !== probe` check). Test option `probeDelays` is replaced by the runner's injected `clock`.
 
@@ -62,7 +64,7 @@ Derived from the record: `none` (no ref, no request), `pending` (request only), 
 | configured | RETARGET [native ssh key] | none; otherwise stays |
 | replacing | RETARGET [native ssh key] | none; otherwise configured |
 
-Persisting: every transition is one conditional `registry.update` with today's condition (request id for ARRIVED, unchanged host/user/port for REQUESTED). A refused write means no transition.
+Persisting (also host trust): no runner outlives an operation. Inside the terminal's serial slot: read the record, build the runner from it, send the event, then do the conditional `registry.update` with today's condition (request id for ARRIVED, unchanged host/user/port for REQUESTED). The write is the commit; a refused write discards the runner (pattern: `nextState` in `src/seat-clones/manager.mjs`). One save that changes host/user/port and the key sends RETARGET first, then BOUND or UNBOUND, and writes once.
 
 ### 2.3 terminal-host-trust (`src/terminals/host-trust.machine.json`)
 
@@ -105,7 +107,7 @@ The outcome of a replaced request is not shown. In every state a DONE of TERMINA
 | checkingAgain | CHANGED | stays |
 | checkingAgain | DONE | checking / `check` |
 
-CHANGED is sent at start (once per terminal) and after each registry change that is not a removal. Module `close()` stops it.
+CHANGED is sent at start (once per terminal) and after each registry change that is not a removal. Module `close()` stops it when closing begins.
 
 ### 2.6 terminal-products (`src/terminals/products.machine.json`)
 
@@ -135,11 +137,9 @@ Flow drawings (`flowchart`, `sequenceDiagram`) belong to ct1, not to this design
 
 One task and one Epinel step per machine: observer, self-check, login, key, host-trust, products. Each: machine file, `module.json` / `module.c4` part source, code, README drawing removal, focused tests. The first one also checks that the server image and component lists carry `src/diagrams/` and the machine files (Molly owns those lists). No public port of another module changes.
 
-## 5. Questions for the audit
+## 5. Audit answers
 
-1. Is the line in section 1 (single-flight and remembered values are not machines) acceptable?
-2. Is deriving key / host-trust state from the stored record, with the registry write as the serialization point, sound?
-3. Host trust: machine, or only data?
+Single-flight sharing and remembered values are not machines. Key and host-trust state are derived from the record with the registry write as the commit (the only writer outside the serial slot, `rebindTrust`, only moves trusted to trusted). Host trust is a machine: it is saved, it decides whether a launch or a password request is allowed, and FIRST_TRUST must be ignored once trusted.
 
 ## 6. Seen while reading, not changed here (behaviour is kept)
 
