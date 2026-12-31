@@ -75,6 +75,12 @@
   <Style Selector="TextBox.bare /template/ TextBlock#PART_Placeholder, TextBox:not(.bare) /template/ TextBlock#PART_Placeholder">
     <Setter Property="Opacity" Value="1"/>
   </Style>
+  <!-- A long search hint ends in an ellipsis before the shortcut. -->
+  <Style Selector="TextBox.search /template/ TextBlock#PART_Placeholder">
+    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    <!-- The template lays the hint out inside the text's scroll viewer, so without this it gets unbounded width and is clipped, not trimmed. -->
+    <Setter Property="MaxWidth" Value="{Binding $parent[TextBox].Bounds.Width}"/>
+  </Style>
   <Style Selector="TextBox.bare:pointerover /template/ Border#PART_BorderElement, TextBox.bare:focus /template/ Border#PART_BorderElement">
     <Setter Property="Background" Value="Transparent"/>
     <Setter Property="BorderThickness" Value="0"/>

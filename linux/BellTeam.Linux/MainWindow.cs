@@ -39,8 +39,8 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     private readonly StackPanel list = new();
     private readonly Dictionary<ChatTarget, ConversationRow> rows = [];
     private bool listQueued;
-    private readonly TextBox search = new() { Classes = { "bare" }, FontSize = 16, PlaceholderText = LinuxStrings.MainWindow_search_1, VerticalContentAlignment = VerticalAlignment.Center };
-    private readonly TextBlock searchHint = new() { Text = "Ctrl+K", FontSize = 14, Foreground = BellTheme.Muted, VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBox search = new() { Classes = { "bare", "search" }, FontSize = 16, PlaceholderText = LinuxStrings.MainWindow_search_1, VerticalContentAlignment = VerticalAlignment.Center };
+    private readonly TextBlock searchHint = new() { Text = "Ctrl+K", FontSize = 14, Foreground = BellTheme.Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) };
     private readonly Button clearSearch;
     private readonly Button addMenu;
     private readonly Button updateBadge;

@@ -234,6 +234,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         // A field that gets focus scrolls into view once the keyboard has taken its space.
         AddHandler(GotFocusEvent, (_, e) => { if (e.Source is TextBox box) { Dispatcher.UIThread.Post(() => Reveal(box), DispatcherPriority.Background); DispatcherTimer.RunOnce(() => Reveal(box), TimeSpan.FromMilliseconds(350)); } });
         AttachedToVisualTree += (_, _) => Attached();
+        DetachedFromVisualTree += (_, _) => { detach?.Invoke(); detach = null; };
         Loaded += (_, _) => _ = BeginAfterAccountAsync();
     }
 
@@ -243,17 +244,27 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     // The whole field plus some room under it, not only the caret line, so the field and the button below it are not left under the keyboard.
     private static void Reveal(Control? field) => field?.BringIntoView(new Rect(0, 0, field.Bounds.Width, field.Bounds.Height + 140));
 
+    // The TopLevel and its panes outlive this shell (a language change builds a new one), so the handlers come off with it.
+    private Action? detach;
+
     private void Attached()
     {
         if (TopLevel.GetTopLevel(this) is not { } top) return;
         // Android 15+ (edge-to-edge) leaves the window full height under the keyboard, so the page is lifted here; older versions already shrink it (AdjustResize), and lifting again doubles the gap.
-        if (top.InputPane is { } pane) pane.StateChanged += (_, e) =>
+        var pane = top.InputPane;
+        EventHandler<Avalonia.Controls.Platform.InputPaneStateEventArgs> lift = (_, e) =>
         {
             if (retired) return;
             root.Margin = new Thickness(0, 0, 0, e.NewState == Avalonia.Controls.Platform.InputPaneState.Open && OperatingSystem.IsAndroidVersionAtLeast(35) ? e.EndRect.Height : 0);
             DispatcherTimer.RunOnce(() => Reveal(top.FocusManager?.GetFocusedElement() as Control), TimeSpan.FromMilliseconds(150));
         };
-        top.BackRequested += (_, e) =>
+        // A keyboard that vanishes without an animation (its process dies) raises no StateChanged; the inset pass still raises this, just before the pane's State is updated, hence the post.
+        EventHandler<Avalonia.Controls.Platform.SafeAreaChangedArgs> drop = (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            if (!retired && pane?.State == Avalonia.Controls.Platform.InputPaneState.Closed && root.Margin.Bottom != 0) root.Margin = default;
+        });
+        var insets = OperatingSystem.IsAndroidVersionAtLeast(35) ? top.InsetsManager : null;
+        EventHandler<Avalonia.Interactivity.RoutedEventArgs> back = (_, e) =>
         {
             if (retired) return;
             if (galleryLayer.IsVisible) { CloseGallery(); e.Handled = true; }
@@ -261,6 +272,15 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
             else if (pages.Count != 0) { GoBackPage(); e.Handled = true; }
             else if (startupHost.IsVisible && startupHost.Child is AccountGate gate && gate.GoBack()) e.Handled = true;
             else if (settingsPage.IsVisible || conversationPage.IsVisible && !wide) { ShowList(); e.Handled = true; }
+        };
+        if (pane is not null) pane.StateChanged += lift;
+        if (insets is not null) insets.SafeAreaChanged += drop;
+        top.BackRequested += back;
+        detach = () =>
+        {
+            if (pane is not null) pane.StateChanged -= lift;
+            if (insets is not null) insets.SafeAreaChanged -= drop;
+            top.BackRequested -= back;
         };
     }
 
