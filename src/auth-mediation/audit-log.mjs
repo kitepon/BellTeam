@@ -1,7 +1,7 @@
 // Audit files (F28): the only owner of state/auth-mediation/audit/. One file per retention class and written day; expiry unlinks or skips whole files.
 import { createReadStream, createWriteStream } from 'node:fs'
 import { appendFile, mkdir, open, readdir, rename, stat, unlink, writeFile } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { pipeline } from 'node:stream'
 import { pipeline as copy } from 'node:stream/promises'
 import { createGunzip, createGzip } from 'node:zlib'
@@ -59,7 +59,7 @@ async function sync(path) {
 const gone = error => { if (error.code !== 'ENOENT') throw error }
 const list = dir => readdir(dir).catch(error => { gone(error); return [] })
 
-export function createAuditLog({ legacyPath, now = () => new Date(), report = line => process.stderr.write(line + '\n') }) {
+export function createAuditLog({ legacyPath, budgetMs = 20000, now = () => new Date(), report = line => process.stderr.write(line + '\n') }) {
   const dir = join(dirname(legacyPath), 'audit'), at = name => join(dir, name), stop = new AbortController()
   let day = dayOf(now()), failing = false, running = null, again = false, written = Promise.resolve() // appends run in order, so a read sees every line asked for before it
   const code = error => error?.code ?? error?.message ?? 'unknown'
@@ -190,27 +190,32 @@ export function createAuditLog({ legacyPath, now = () => new Date(), report = li
   }
 
   // The last `last` matching lines by time, from every class. An unreadable file is named, never silently skipped.
-  async function read({ last, since, match } = {}) {
+  // One call stops between days once budgetMs has passed and says where to go on (searched_back_to -> older_than).
+  async function read({ last, since, match, older_than } = {}) {
     await written
+    const started = performance.now()
     for (let attempt = 1; ; attempt++) {
       const names = await list(dir), bad = []
       const sources = new Set(names.map(name => SOURCE.exec(name)?.[1]).filter(Boolean))
       const byDay = new Map(), first = [] // first: permanent lines and old logs not split yet (they can hold any day)
-      if (await stat(legacyPath).then(() => true, () => false)) first.push(legacyPath)
+      // A continuation reads the permanent files again (only their older days) and skips the unsplit sources, which the first call read whole.
+      if (!older_than && await stat(legacyPath).then(() => true, () => false)) first.push(legacyPath)
       for (const name of names) {
-        if (SOURCE.test(name)) { first.push(at(name)); continue }
+        if (SOURCE.test(name)) { if (!older_than) first.push(at(name)); continue }
         const file = FILE.exec(name)
         if (!file || file[3] && sources.has(file[3])) continue
         const [, cls, written, , gz] = file
         if (!cls) { first.push(at(name)); continue }
+        if (older_than && written >= older_than) continue
         if (!gz && names.includes(name + '.gz')) continue
         if (typeof since === 'string' && since && written < since.slice(0, 10)) continue
         byDay.set(written, [...byDay.get(written) ?? [], at(name)])
       }
-      let held = [], order = 0, vanished = false
+      let held = [], order = 0, vanished = false, searched
       const newest = () => { held.sort((a, b) => a.time < b.time ? -1 : a.time > b.time ? 1 : a.order - b.order); if (held.length > last) held = held.slice(-last) }
       const take = async path => {
         let previous = '' // a line without a readable time sorts after the line before it
+        const permanent = basename(path).startsWith('permanent')
         try {
           for await (const lines of lineChunks(path)) {
             for (const line of lines) {
@@ -218,7 +223,10 @@ export function createAuditLog({ legacyPath, now = () => new Date(), report = li
               const time = timeOf(line)
               if (time) previous = time
               if (!matches || typeof since === 'string' && since && !(time >= since)) continue
-              held.push({ line, time: previous, order: order++ })
+              // The day of a permanent line, which decides the call of a continued search that returns it.
+              const permanentDay = permanent ? previous ? dayOf(Date.parse(previous)) : '0000-01-01' : undefined
+              if (older_than && permanentDay >= older_than) continue
+              held.push({ line, time: previous, order: order++, permanentDay })
               if (held.length >= last * 2 + 1000) newest()
             }
           }
@@ -228,14 +236,17 @@ export function createAuditLog({ legacyPath, now = () => new Date(), report = li
         }
       }
       for (const path of first) await take(path)
-      for (const written of [...byDay.keys()].sort().reverse()) {
+      const days = [...byDay.keys()].sort().reverse()
+      for (const [index, written] of days.entries()) {
         for (const path of byDay.get(written)) await take(path)
         newest()
         if (held.filter(h => h.time >= written).length >= last) break
+        if (index < days.length - 1 && performance.now() - started >= budgetMs) { searched = written; break }
       }
       if (vanished) continue
+      if (searched) held = held.filter(h => !(h.permanentDay < searched)) // the next call returns these
       newest()
-      return { lines: held.map(h => h.line), unreadable: bad }
+      return { lines: held.map(h => h.line), unreadable: bad, ...(searched ? { searched_back_to: searched } : {}) }
     }
   }
 
