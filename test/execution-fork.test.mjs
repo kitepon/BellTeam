@@ -155,7 +155,7 @@ test('Aiterm text-only fork refusal keeps its code, logs typed evidence, and clo
     assert.match(written[0], /^BellTeam fork startup failure: /u)
     assert.deepEqual(JSON.parse(written[0].slice('BellTeam fork startup failure: '.length)), {
       fork_id: forkId, delivery_id: deliveryId, stage: 'agent_launch', request_phase: null,
-      returned: true, code: 'FORK_SOURCE_UNAVAILABLE',
+      returned: true, code: 'FORK_SOURCE_UNAVAILABLE', route: 'local', proven: 'yes',
     })
   } finally { await rm(root, { recursive: true, force: true }) }
 })
@@ -174,7 +174,7 @@ test('a remote preparation failure logs its stage without launching or logging a
     assert.equal(written.length, 1)
     assert.deepEqual(JSON.parse(written[0].slice('BellTeam fork startup failure: '.length)), {
       fork_id: null, delivery_id: null, stage: 'remote_preparation', request_phase: null,
-      returned: false, code: 'CREDENTIAL_UNAVAILABLE',
+      returned: false, code: 'CREDENTIAL_UNAVAILABLE', route: 'terminal', proven: 'yes',
     })
   } finally { await rm(root, { recursive: true, force: true }) }
 })
@@ -197,6 +197,7 @@ test('fork startup does not record codes derived from untyped error text', async
       assert.deepEqual(JSON.parse(written.pop().slice('BellTeam fork startup failure: '.length)), {
         fork_id: null, delivery_id: null, stage, request_phase: null,
         returned: error === nativeError, code: null,
+        route: stage === 'agent_launch' ? 'local' : 'terminal', proven: 'yes',
       })
     } finally { await rm(root, { recursive: true, force: true }) }
   }
@@ -236,6 +237,64 @@ test('remote fork: credential kind fork, same MCP config shape, no launch notice
     assert.ok(log.indexOf(ingest) < log.findIndex(entry => entry[0] === 'revoke'))
     assert.deepEqual(log.at(-1), ['revoke', { sessionName: launch.args.session_name }])
     assert.equal(remoteSeats.seats.size, 0, 'a fork is not a remote main seat')
+  } finally { await rm(root, { recursive: true, force: true }) }
+})
+
+const refusedFork = async launch => {
+  const f = await fixture({ launch }), reports = []
+  f.transport.reportError = report => { reports.push(report); return Promise.reject(new Error('DIAGNOSTIC_INVALID')) }
+  const error = await f.transport.forkInquiry(f.member, 'private prompt', { forkId: 'f-r' }).then(() => null, caught => caught)
+  await new Promise(resolve => setImmediate(resolve))
+  await rm(f.root, { recursive: true, force: true })
+  return { error, reports, closed: f.calls.some(call => call.name === 'pty_close') }
+}
+const throwing = fields => () => { throw Object.assign(new Error('private detail'), fields) }
+
+test('refused fork launch: each proof ends not_started as 409 without pty_close, reported with closed tokens only', async t => {
+  t.mock.method(process.stderr, 'write', () => true)
+  const refusal = { schema: 'aiterm.agent-launch-error.v1', harness: 'claude-code', code: 'CWD_UNAVAILABLE', phase: 'terminal',
+    effect: 'not_started', session_created: false, action: 'fix it' }
+  const vendor = { code: 'AGENT_LAUNCH_NOT_STARTED', phase: 'vendor_launcher', launch_stage: 'spawn', cause_code: 'ENOENT', probe: 'has space' }
+  for (const [fields, tokens] of [
+    [{ code: 'CWD_UNAVAILABLE', launchRefusal: refusal }, /code=CWD_UNAVAILABLE route=local proven=yes phase=terminal$/u],
+    [{ launchMeta: vendor }, /^route=local proven=yes phase=vendor_launcher launch_stage=spawn cause_code=ENOENT$/u],
+    [{ effect: 'not_started', code: 'AGENT_HARNESS_UNAVAILABLE' }, /code=AGENT_HARNESS_UNAVAILABLE route=local proven=yes/u],
+  ]) {
+    const { error, reports, closed } = await refusedFork(throwing(fields))
+    assert.deepEqual([error.effect, error.status, closed], ['not_started', 409, false])
+    assert.deepEqual(reports.map(report => [report.code, report.module]), [['FORK_LAUNCH_REFUSED', 'execution']])
+    assert.match(reports[0].diagnostic_log, tokens)
+    assert.doesNotMatch(reports[0].diagnostic_log, /private|has space/u)
+  }
+  const frozen = await refusedFork(() => { throw Object.freeze(Object.assign(new Error('x'), { code: 'EXECUTION_BUSY', effect: 'not_started' })) })
+  assert.deepEqual([frozen.error.effect, frozen.error.status, frozen.closed], ['not_started', undefined, false], 'an outage keeps 503')
+})
+
+test('refused fork launch: an unproven failure keeps its effect, is never 4xx and closes the seat; a launch without receipt closes too', async t => {
+  t.mock.method(process.stderr, 'write', () => true)
+  const lost = await refusedFork(throwing({ code: 'AGENT_LAUNCH_UNCONFIRMED', status: 409 }))
+  assert.deepEqual([lost.error.effect, lost.error.status, lost.closed], [undefined, 503, true])
+  assert.match(lost.reports[0].diagnostic_log, /proven=no/u)
+  const empty = await refusedFork(() => ({}))
+  assert.deepEqual([empty.error.code, empty.closed, empty.reports.length], ['FORK_UNAVAILABLE', true, 0])
+})
+
+test('refused fork launch: a failed fallback keeps the skipped machine name; a failing fallback lookup finishes the delivery', async t => {
+  t.mock.method(process.stderr, 'write', () => true)
+  const harnesses = []
+  const { reports } = await refusedFork(args => {
+    harnesses.push(args.harness)
+    throw Object.assign(new Error('x'), { code: harnesses.length === 1 ? 'AGENT_HARNESS_UNAVAILABLE' : 'CWD_UNAVAILABLE', effect: 'not_started' })
+  })
+  assert.equal(harnesses.length, 2, 'the fallback was tried')
+  assert.match(reports[0].diagnostic_log, /code=CWD_UNAVAILABLE .*machine_skipped=AGENT_HARNESS_UNAVAILABLE/u)
+  const { root, transport, member } = await fixture()
+  try {
+    const log = []
+    transport.conversationAdmission = admissionStub(log)
+    transport.currentFallback = async () => { throw new Error('read failed') }
+    await assert.rejects(transport.forkInquiry(member, 'question', { forkId: 'f-x', deliveryId: 'd-x', conversationDelivery: {} }), { effect: 'not_started', status: 409 })
+    assert.deepEqual(log.at(-1), ['finish'])
   } finally { await rm(root, { recursive: true, force: true }) }
 })
 
