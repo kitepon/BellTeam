@@ -92,11 +92,11 @@ sequenceDiagram
   participant Tab as "browser-gemini-tab"
   participant Gemini as "gemini.google.com"
 
-  Exec->>GW: run(botId, launchContext, text, files, mode)
+  Exec->>GW: run(botId, launchContext, text, images, files, mode)
   GW->>Tab: acquire({botId}) -> {tabId, cdp}
   Note over GW: SessionStore にチャット URL（`/app/<chatId>` の形のものだけ）があれば開き直し、入力欄と過去の応答が描画し終わるまで待つ。チャット URL が無ければ launchContext と Compact 目録を付ける
   Note over GW: run が model / reasoningEffort を持つとき：Task モードにし、ピッカーでモデルを選ぶ（下の「モデル選択・Task モード・runtimeMode」）。指定のモデルで実行できないときは、何も貼らずに失敗にする（下の「上限とモデルの守り」）
-  GW->>Gemini: cdp: 入力 + DataTransfer 画像貼付 + 送信
+  GW->>Gemini: cdp: 添付ファイルをアップロード欄へ + 入力 + DataTransfer 画像貼付 + 送信
   Note over GW: 凍結中は、このループに入らず最初の返答をそのまま最終回答にする（冒頭の「凍結中」）
   loop 応答に mcp_call が含まれる間（pseudoMcp: true のときだけ）
     Gemini-->>GW: cdp: DOM 完了監視で応答テキスト
@@ -227,6 +227,11 @@ stateDiagram-v2
 - **新しいスレッドの引き継ぎ（どの入り口でも同じ）**：新しいチャットを始める 6 つの入り口（初回、保存した URL が空の `/app` に落ちた、`SessionStore` の使用量が上限を超えた・Gemini が長さを理由に応答を拒んだ・今のチャットが 20 往復に達した Rollover〔保存した URL も捨てる〕、行頭の `/new`、`new_chat` ツール、再開したチャットの最初の送信が許可カード・固まった生成で止まった貼る前の入れ替え〔gw69〕）は、すべて同じ最初のプロンプト（起動文脈（members の `launchContext`。短期記憶は空で渡す）+ Compact 目録 + `summary(botId)`）で始める。`/new` だけ要約を省く、といった差は付けない。`summary(botId)` の中身は「Throughline との引き継ぎ」。上限値は実装時に実測して決める。
 - **明示のリセット（`reset(botId)`）**：ドライバと `seat-port` が持つ、親だけが呼ぶ入口（`listModels` と同じく `exactPort` には載せず、execution は呼ばない）。`stop(botId)` で走っている turn を止め、その turn が終わるのを待ってから、`session.json` の `chatUrl`・`chars`・`chatTurns` を消す（`turns` と `outbox` は残す）。次の turn は空のチャットを起動文脈 + `summary(botId)` で始める。`restart_session` の明示の再起動だけが使い、本体の再起動のあとの再開（保存した chat URL を開き直す）やモデルの変更には影響しない。
 - **画像の入口（`images`、g0e）**：`seat-port.run` の `images` は、`{ data, mime }`（`data` は base64、`mime` は `image/png` / `image/jpeg` / `image/webp`）か、従来のファイルのパス文字列。`{ data, mime }` はそのままドライバへ渡す（呼び出し側は席のユーザー `uid` で書いた一時ファイルを `seat-port` が別の `uid` で読めず、全部の画像送信が `EACCES` になった。実機 2026-12-18 09:51Z）。パス文字列は従来どおり `readFile` して `{ data, mime: 'image/png' }` にする。`gemini-page.send` は `images` に `{ data, mime }` と、従来の base64 文字列（`image/png` 扱い）のどちらも受け、貼る `File` の型と拡張子を `mime` に合わせる（`image/png` → `image-N.png`、`image/jpeg` → `image-N.jpg`、`image/webp` → `image-N.webp`。ほかの `mime` は `image/png`。`N` は貼る順の 1 から。同じ名前の複数枚は Gemini の添付欄で 1 枚にまとまった。base64 は最初から大きさを決めた配列へ展開し、Send ボタンを待つ回数は 50 回（10 秒）に 1 枚ごと 30 回（6 秒）を足す。10 枚で 60 秒。状態の遷移は変わらない）。状態の遷移は変わらない（状態表の変更なし）。
+- **添付ファイルの入口（`files`、gw-attach）**：画像でない添付は `seat-port.run` の `files: [{ name, mime, size, data }]`（`data` は base64 の中身）で受ける。本体と分身が同じ形。パスは受け取らない（実行役の一時ファイルは 0600 で、ポートの `uid` では読めない。画像の g0e と同じ）。`steer` はファイルを持たない（実行役がターンの終わりを待つ）。
+  - ドライバは画像と同じく、そのターンの応答を求める送信（分割送信では最後のパート）に一度だけ付ける。
+  - `gemini-page.send` は本文を入れる前に、`+` のメニューの「ファイルをアップロード / Upload files」を押す。その間だけページの `input[type=file]` の `click()` を受け取って OS の選択画面を開かせず、`data` から作った `File` を `input.files` に入れて `change` を送る（終わったら `click` は元に戻す）。添付欄に件数分の札が出るまで、上限つきで待つ。CDP の追加の口もディスクの一時ファイルも使わない。
+  - 添付できなかった時（項目や入力が見つからない、札が出ない）は、ターンを止めずに送る。本文の末尾へ `（添付ファイル「<名前>」は、この画面に添付できませんでした。中身は読めていません）` を足し、`console.warn` を 1 回出す。実行役の文は「添付されています」と言うので、この 1 行がないとモデルが読んだふりをする。`data` の無い要素も同じ扱い。状態の遷移は変わらない。
+  - 実機で確かめたこと（2026-12-31、ログイン済みの一時チャット）：「ファイルをアップロード」の選択画面から渡した `.txt` は添付欄に札が出て、Gemini が中の語を答えた。未確認：ページ内から `input.files` を入れる方法と、テキスト以外の形式（配備後の実機で確かめる）。合成の貼り付けは `.txt` を受け取らない（gw10）。
 - **送信の確認（`send`）**：送信が実際に Gemini へ届いたことを確かめる（gw10n：2 ターン目で `send()` が空の入力欄に対し 1.7 秒で `ok` を返し、新しい応答が始まらないまま待った。実機の警告行 `{count:3, baseline:3, busy:false}` が根拠）。(1) 貼り付け後に入力欄が空なら `execCommand('insertText')` で本文を入れ直す。(2) 送信したあと、入力欄が空になるまで最大 5 秒待つ（停止ボタンが見えるだけでは送信済みとしない：残った停止ボタンが、送れていない送信を成功に見せた、gw49）。空にならなければ `GEMINI_WEB_SELECTOR_BROKEN: send not submitted {…}` で失敗し、空振りの待ちに入らない。
 - **送信は入力欄の Enter で行う（実機の CDP プローブで確認済み、gw10p）**：2 ターン目の実機の記録（`probe-gemini-turn2.mjs`、sidecar ソケット経由）。貼り付けは入力欄に入り（`len: 31`、`hasFocus: true`）、見える有効な `Send message` ボタンも現れる（`disabled: false`、`topInsideSend: true`）。しかし、そのボタンへの本物の CDP マウス入力（`mouseMoved` + `mousePressed` + `mouseReleased`）でも送信されない（`len: 31`、`stop: false`）。一方、入力欄をクリックしてから CDP `Input.dispatchKeyEvent` の `keyDown`（`key`/`code: Enter`、`windowsVirtualKeyCode: 13`、`nativeVirtualKeyCode: 13`、`text: '\r'`）と `keyUp` を送ると、すぐ送信される（`len: 0`、`stop: true`）。gw10o が失敗したのは、`rawKeyDown` に `text: '\r'` と `nativeVirtualKeyCode` が無く、入力欄もクリックしていなかったため。`send()` は、`Page.bringToFront`、入力欄の中心のクリック、`keyDown` + `keyUp` の順で送るのを主経路にする（`src/browser/drivers.mjs` のキー入力と同じ形）。
 - **送信ボタンの押下は二番手**：主経路で入力欄が空にならなければ、見えていて（幅・高さが正、`offsetParent` あり）有効な（`disabled` / `aria-disabled` / クラス名の `disabled` でない）`SEL.send` ボタンの中心を CDP のマウス入力（`mouseMoved` + `mousePressed` + `mouseReleased`）で押す。`Input.*` が使えない CDP ハンドルでは、ページ内の `click()` に戻す（`shortcut: Input.* の無いハンドルでは合成クリックで、効かない可能性がある。そのようなハンドルは今は無い`）。単一タブの CDP ハンドルは `Target.*` だけを拒否するので `Input.*` は通る（`src/browser/drivers.mjs` の `cdpForTarget`）。それでも送れなければ、失敗の前に `console.warn('gemini-web: send not submitted', {mouseErr, keyErr, prep, topEl, inputText, bodyTail})` を 1 回、切り詰めずに出し（`topEl` はボタン中心の `elementFromPoint` の `outerHTML` 先頭 160 字、`bodyTail` はページ本文の末尾 300 字）、`send not submitted {…}` で失敗する。
