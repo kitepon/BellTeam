@@ -36,7 +36,6 @@ export function projectChart({ read, ready = null, focus = null, members = [], p
   const runningSince = new Map() // card id -> start of the current run (L32); the snapshot's started_at survives a plan revision
   const sessions = new Map() // card id -> Lattice started.session (>= 0.137.0); absent = holder unknown
   const holders = new Map(), diagrams = new Map() // card id -> started.agent; Lattice's per-task `diagrams` row (>= 0.141.0). Both off-wire (diagram gate).
-  const addedAt = new Map() // card id -> task creation time, for the sweep's clone grace; never on the wire card
   for (const member of list(read?.store?.members)) {
     const plan = member?.plan, key = text(plan?.plan_key)
     if (!key) continue
@@ -64,9 +63,7 @@ export function projectChart({ read, ready = null, focus = null, members = [], p
     }
     const states = new Map(list((raw ? member.snapshot : member)?.tasks).map(task => [task?.task_id, task]))
     // Lattice's compact read (K3): what the journal gives the screens, already reduced. An unverified raw member has none.
-    const starts = new Map(), changed = new Map(), added = new Map(), addedTimes = new Map(), activity = raw ? null : member.activity
-    // A task with no `added.at` falls back to the plan's genesis time.
-    const planCreatedAt = raw ? null : stamp(member.plan_created_at) ?? stamp(member.created_by?.at)
+    const starts = new Map(), changed = new Map(), added = new Map(), activity = raw ? null : member.activity
     const firstAt = stamp(activity?.first?.at)
     if (firstAt && (!first || Date.parse(firstAt) < Date.parse(first.at))) first = { at: firstAt, agent: text(activity.first.agent) }
     updatedAt = later(updatedAt, stamp(activity?.last_at))
@@ -77,15 +74,12 @@ export function projectChart({ read, ready = null, focus = null, members = [], p
       if (agent) { starts.set(id, { agent, at }); holders.set(`${key}/${id}`, agent) }
       if (text(item.started?.session)) sessions.set(`${key}/${id}`, item.started.session)
       if (text(item.added?.agent)) added.set(id, item.added.agent)
-      if (stamp(item.added?.at)) addedTimes.set(id, item.added.at)
     }
     for (const task of list(plan.tasks)) {
       const taskId = text(task?.task_id), entry = states.get(taskId)
       const status = entry === undefined ? 'pending' : String(entry?.status).replace('_', '-')
       if (!taskId || !STATUS.includes(status) || closedIds.has(`${key}/${taskId}`)) continue
       const lane = task.lane === 'main' ? null : text(task.lane), start = starts.get(taskId), addedBy = added.get(taskId) // `main` is Lattice's default lane, not an owner
-      const created = addedTimes.get(taskId) ?? planCreatedAt
-      if (created) addedAt.set(`${key}/${taskId}`, created)
       if (status === 'in-progress') runningSince.set(`${key}/${taskId}`, stamp(entry?.started_at) ?? start?.at ?? null)
       cards.set(`${key}/${taskId}`, { id: `${key}/${taskId}`, plan: key, taskId, title: text(task.title) ?? taskId,
         doneCondition: text(task.done_condition), designMemo: text(task.design_memo), state: status, lane,
@@ -189,7 +183,7 @@ export function projectChart({ read, ready = null, focus = null, members = [], p
   const closedTasks = Number.isInteger(read?.closed?.tasks) && read.closed.tasks >= 0 ? read.closed.tasks : 0
   // Oldest goal (README, Oldest-goal focus): Lattice's focus {planKey, goalCardIds, cardIds}, carried as read; only a verified store has one.
   const oldestGoal = state === 'verified' ? focus : null
-  return { state, verifiedAt: stamp(read?.verified_at), closedTasks, oldestGoal, focus: ready instanceof Map ? ready : new Map(), sessions, holders, diagrams, addedAt, runningSince, cards: all, edges, waits, phases, auditPending, externals: [...externals.values()], news,
+  return { state, verifiedAt: stamp(read?.verified_at), closedTasks, oldestGoal, focus: ready instanceof Map ? ready : new Map(), sessions, holders, diagrams, runningSince, cards: all, edges, waits, phases, auditPending, externals: [...externals.values()], news,
     memberIds: [...new Set([...all.map(card => card.producer), ...waits.map(wait => wait.waiter), ...[...externals.values()].map(item => item.producer),
       ...all.flatMap(card => card.connections.map(entry => entry.agent))].filter(id => id && id !== 'owner'))].sort(),
     counts: { total: counted.length, done: count('done') + count('retired'), working: count('in-progress'), blocked: count('blocked'),
