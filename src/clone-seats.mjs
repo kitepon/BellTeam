@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { loadBotEnvironment } from './bot-environment.mjs'
+import { sendText } from './execution-transport.mjs'
 import { quietSession, IDLE_CLOSE_MS } from './idle-sessions.mjs'
 
 const fail = (code, extra = {}) => Object.assign(new Error(code), { code, effect: 'not_started', permanent: false, ...extra })
@@ -387,8 +388,13 @@ export class CloneSeats {
       admissionCheck?.()
       if (membersLease) this.t.membersAdmission.assertLease(membersLease)
       this.check(bot, version)
-      imageFiles.push(...await this.t.imageFiles(images, files))
-      turn = await this.input(bot, clone.sessionName, message, { images: imageFiles, version })
+      // A gemini-web port takes {data, mime} or a path string, and runs as a uid that cannot read our 0600 copies:
+      // images with bytes go in memory; the other files are read by the clone's own tools, from the paths in the text.
+      const gemini = this.state.rows.get(clone.sessionName)?.gemini
+      const inline = gemini ? images.filter(image => typeof image.data === 'string') : []
+      imageFiles.push(...await this.t.imageFiles(images.filter(image => !inline.includes(image)), files))
+      turn = await this.input(bot, clone.sessionName, gemini ? sendText(message, imageFiles) : message, { version,
+        images: gemini ? [...inline.map(image => ({ data: image.data, mime: image.mime || 'image/png' })), ...imageFiles.filter(file => !file.attachment).map(file => file.path)] : imageFiles })
       await onStatus?.('running')
     } catch (error) {
       await this.t.removeTemporaryImages(imageFiles)
