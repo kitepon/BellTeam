@@ -162,7 +162,8 @@ export class CloneSeats {
     }
     const limit = this.t.claudeAccountBot(use) ? await this.t.accounts.knownLimit?.(use.model) : this.t.providerLimit(use)
     if (limit) throw this.kit.rateLimitWait(undefined, limit.resetAt)
-    if (!this.kit.HARNESS.has(use.harness)) throw fail('CLONE_UNSUPPORTED', { permanent: true })
+    // opencode-seat.md: a clone launch carries no fuel set, so an OpenCode member has no clone seat.
+    if (!this.kit.HARNESS.has(use.harness) || use.harness === 'opencode') throw fail('CLONE_UNSUPPORTED', { permanent: true })
     return use
   }
 
