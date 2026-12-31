@@ -220,6 +220,12 @@ stateDiagram-v2
 | Failure | the write fails: the wrapper stays at 1000, as today. Nothing is refused |
 | Restart | wrappers are per command; a Body restart ends them |
 
+Points the audit has to confirm:
+
+- **The command stays at 1000, and so does everything it starts later.** `oom_score_adj` is copied to the child at fork and the write only changes the wrapper's own `/proc/self`. `spawn` has returned (the child exists) before the write, and the wrapper spawns nothing after the main command.
+- **Between spawn and the write** the wrapper is at 1000, the same as today: a kill there ends the command's waiter as it does now. No new state.
+- **Why a second process was taken at all** (test host, same second): the group was still at 1839096 of 1843200 kB, because the 973 MB of the first victim had not been returned yet.
+
 The order is a bias of the kernel, not a guarantee: a waiting `sh` is still killed once the larger processes at 1000 are gone. Memory limits are unchanged.
 
 ## Box memory bound: BellTeam's demand stays inside its own cgroup (Molly, 2026-11-11)
