@@ -9,21 +9,6 @@
 
 一覧で会話を選ぶのはapp。選ばれた会話に何を入力しているかはcomposer、何を表示しているかはtimelineが持つ。予定やBotを編集する画面は、開いた対象を最後まで自分で持つ。画像URLは生成した部品が片付ける。
 
-```mermaid
-flowchart TD
-  App["画面の組立て<br/>接続・一覧・選択"] -->|"開く対象"| Composer["会話入力<br/>下書き・送信・回収"]
-  App -->|"開く対象 / 変更通知"| Timeline["会話表示<br/>履歴・作業状態<br/>ページと取得世代"]
-  App -->|"編集する対象"| Schedule["予定編集<br/>対象・フォーム・一覧"]
-  App -->|"開く対象"| Inspect["記憶・画像・端末画面<br/>開いた対象と寿命"]
-  Composer -->|"受付IDと表示画像"| Images["会話画像<br/>項目ごとの取得<br/>URLの所有"]
-  Timeline --> Images
-  Composer -->|"受付後に一覧を更新"| App
-  Timeline -->|"作業状態の通知"| Composer
-  Editors["既Bot / Owner / room編集"] --> Avatar["アバター編集<br/>画像・切抜き・読取"]
-  Timeline --> Existing["既秘密 / 質問カード"]
-  App --> ExistingGoal["既Goal / 認証 / 設定部品"]
-```
-
 | 所有単位 | 作る/使う窓口（実装時に確定する名前） | 移す現関数と状態 | 外へ渡すもの |
 | --- | --- | --- | --- |
 | composer（実装済み） | `createConversationComposer` → `select/clear/addImages/send/update/showError` | 入力・添付追加/削除/描画、messageInput sizing、sending、画面内draft、回収欄。画像変換は既readImageを受ける | `onAccepted(target, result, previews)`。一覧やtimeline stateを直接変更しない。busy表示はtimeline分離まで既appが保持 |
@@ -41,23 +26,6 @@ module数を増やすために分けない。timelineの描画とページは同
 
 現`claimMessageSend`は本文trimと画像配列copy、宛先別sendingを行う。これを使い、**画像変換より前**にtype/id・本文・FileとURL・room targetsを取得する。UI操作のsnapshotは通常のJS objectで足り、配送IDや永続queueを増やさない。
 
-```mermaid
-flowchart TD
-  Draft["選択会話の下書き"] --> Snapshot["送信内容を固定<br/>宛先と返信先<br/>本文と画像"]
-  Snapshot --> Flight["送信中として保持<br/>元の入力欄を空に"]
-  Flight --> Encode["画像を変換"]
-  Encode --> POST["POSTを一回"]
-  POST -->|"APIが成功を返す"| Accepted["受付済みにする"]
-  Accepted --> Preview["受付した行へ画像<br/>入力用URLを解放"]
-  Preview --> Refresh["一覧と対象履歴を更新"]
-  Refresh -->|"失敗"| DisplayError["受付済みと表示<br/>画面更新の失敗"]
-  Encode -->|"失敗：未発行"| Recover["元の会話へ戻す"]
-  POST -->|"応答を確認できない"| Recover
-  Recover --> Empty{"下書きは空か"}
-  Empty -->|"空"| Restore["本文・画像・返信先を復元"]
-  Empty -->|"新しい入力あり"| Separate["新しい入力を保持<br/>旧入力は回収欄"]
-```
-
 送信処理のcatchは画像変換/POSTの範囲。API成功直後に受付段階を確定し、preview操作や後続GETの失敗から未受付へ戻らない。受付済みはAI回答完了ではない。POST応答不明は未配送と断定せず、会話を確認するよう表示する。実際の拒否理由は既readApiErrorで表示、追加送信は利用者の明示操作だけ。画像変換失敗はPOST0で入力を戻す。
 
 `onAccepted`は一覧更新と対象timeline更新を行う。対象と選択が異なればその会話の表示を描き直さない。一覧GETが失敗しても独立な対象履歴GETは実行できる形（allSettledまたは個別catch）にし、どちらかの失敗で二回目のPOSTを発生させない。エラー文の所有は送信元target。別会話のcomposerへ後着結果を書かない。
@@ -68,40 +36,11 @@ composer closureは既存の`conversationKey(type,id)`で画面内の下書き�
 
 送信中snapshotはその下書きから切り離す。待ち時間に新しい本文を書ける。同じ宛先の送信single flightは既契約どおり。失敗したtargetの下書きが空ならそのtargetへ戻す。新入力があれば、失敗snapshotはそのtargetの**回収欄**へ置く。複数失敗でも配列のobject参照で保持でき、新ID・自動発行・再送timerは不要。
 
-```mermaid
-flowchart LR
-  A["会話Aの古い本文<br/>送信中"] --> Fail["送信結果を確認できない"]
-  New["会話Aの新しい本文<br/>編集中"] --> Keep["入力欄には新しい本文"]
-  Fail --> Recovery["Aの回収欄<br/>元本文・画像・返信先・理由"]
-  B["会話Bの入力"] --> BKeep["Bは変更しない"]
-  Recovery --> Restore["「入力欄に戻す」"]
-  Restore --> Can{"Aの入力欄が空か"}
-  Can -->|"はい"| AEdit["Aの下書きへ移す<br/>送信はしない"]
-  Can -->|"いいえ"| Explain["編集中の入力を先に扱う案内"]
-  Recovery --> Discard["「破棄」<br/>画像URLを解放"]
-```
-
 回収欄はcomposerが所有し、会話一覧の下に常時アクセスできる「保持した入力」のdetailsを置く。target名付きで各入力を出し、元本文は選択/コピーできるreadonly textarea、画像preview、理由を表示する。「入力欄に戻す」は元targetの下書きが空の時だけ移す。appへ元targetの選択を依頼し、入力を表示するだけで送信しない。「破棄」はその保存入力だけを除く。新入力を勝手に連結・差替えしない。未選択の会話の失敗もdetailsの件数に出す。元Bot/roomが削除されて選べない場合も本文と画像をここで読めるよう保持し、復元だけを無効にする。別の宛先へ自動的に置換しない。汎用通知機構は追加しない。
 
 返信先は送信時にsnapshot。復元時は元targetsを既pickerへ戻し、既memberIdsで表示を正規化する。失われたメンバーを暗黙の新targetに置換しない。返信者必須の既検証は送信入口に残る。送信の画像URLは下書き→送信中→回収の間は所有を移し、受付/破棄/添付削除時に一度だけrevokeする。履歴previewは変換済みdata URLを渡すため、入力側blob URLの寿命に依存しない。
 
 ## 履歴は開いた会話と取得世代を所有する
-
-```mermaid
-flowchart TD
-  Open["会話を開く<br/>対象と取得世代<br/>履歴と作業状態"] --> History["履歴を取得"]
-  Open --> Queue["作業状態を独立取得"]
-  History --> HCheck{"同じ対象・世代の結果か"}
-  Queue --> QCheck{"同じ画面の<br/>最新の取得か"}
-  HCheck -->|"はい"| Paint["行とページ境界を更新"]
-  QCheck -->|"はい"| Tail["作業状態と<br/>停止ボタンを更新"]
-  Paint --> Images["保存画像を後読"]
-  Images --> Same["同じ画面の行を更新"]
-  Change["別会話を開く・閉じる"] --> Invalidate["取得世代を進める<br/>旧結果は適用しない"]
-  Older["過去ページ取得"] --> OldCheck{"同じ取得世代か"}
-  OldCheck -->|"はい"| Prepend["過去の行を追加<br/>視点を保持"]
-  OldCheck -->|"いいえ"| Drop["新しい画面の<br/>取得中表示を保持"]
-```
 
 - `messagesPath/queuePath/normalizeItems`はtimelineが保持したtargetを読む。戻り時にappのselectedTypeを読む処理をなくす。`close`はtokenを進めてDOM/queueを消す。clearSelectionから必ず呼ぶ。
 - 初期履歴はqueueを待たない。最新/after、過去before、queueの各契約・上読scroll差・末尾追従を維持。新tokenのloadingOlderを古いfinallyでfalseにしない。
@@ -112,19 +51,6 @@ flowchart TD
 - SSE接続の方式は変更しない。`refreshFromEvent`が各viewのrefreshを呼ぶ。ready/all/未知fallback、一覧取得、Goal等の専用更新を維持。表示GET失敗は表示のエラーへ返し、SSE接続のcatchに混ぜない。実stream切断時の既分岐は別責任として残す。
 
 ## 編集画面と画像decodeの結果は、開いた対象へ戻す
-
-```mermaid
-flowchart TD
-  Open["編集・読取を開く"] --> Session["対象と読取世代<br/>その画面が保持"]
-  Session --> Work["入力・情報取得<br/>画像を読み込む"]
-  Work --> Submit["保存対象と<br/>入力内容を固定"]
-  Submit --> Saved["API受付を記録"]
-  Saved --> Display["同じ画面を更新<br/>一覧取得は別処理"]
-  Close["閉じる・開き直す<br/>入力を初期化"] --> New["古い読取結果を失効"]
-  Work --> Result{"まだ同じ画面か"}
-  Result -->|"はい"| Apply["そのフォームへ適用"]
-  Result -->|"いいえ"| Cleanup["旧結果は適用しない<br/>画像URLを解放"]
-```
 
 ### 予定
 
