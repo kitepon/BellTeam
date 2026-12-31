@@ -614,7 +614,7 @@ Contract of the parent's data owner (runtime implements it):
 
 The diagram gate fetches private repositories of `kitepon` and `quolu` read-only (contract: chart `bellteam/feat-diagram-gate-private-repos-20261231`; the fetch itself is in the [lattice README](../lattice/README.md), "Private repositories"). This module hands the body the account's read-only token.
 
-### Function diagram
+### Repository read: function diagram
 
 ```mermaid
 flowchart LR
@@ -627,7 +627,7 @@ flowchart LR
   Port --> Audit["audit: repository, outcome"]
 ```
 
-### Data flow
+### Repository read: data flow
 
 ```mermaid
 sequenceDiagram
@@ -643,7 +643,7 @@ sequenceDiagram
 
 The token exists in the child (item cache), this private IPC reply, the body and lattice child memory, and the git environment of one fetch.
 
-### State (one request)
+### Repository read: state (one request)
 
 | State | Event | Next State |
 |---|---|---|
