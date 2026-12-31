@@ -14,7 +14,8 @@ Owner 指示による本体分担の現行正本。機能を分離し、担当�
 
 | 担当 | 機能 | 主要範囲 |
 | --- | --- | --- |
-| トロニー | 全体設計・統合裁定 | 全体設計・公開契約/診断方針裁定、共通規範、全体図整合、優先順位、本番反映・Owner 判断 |
+| トロニー | 全体設計・統合裁定（サーバー・各部品・共通の仕組み） | 全体設計・公開契約/診断方針裁定、共通規範、全体図整合、優先順位、本番反映・Owner 判断。アプリの統括はプリンセス |
+| プリンセス | アプリ統括（iPhone・iPad・Mac・Windows・Linux・Android） | アプリの全体設計・不具合・優先順位・工程管理、版の公開とストア提出の判断、実画面での最終検収、アプリの件の Owner 判断。アプリとサーバーの両方に関わる公開契約はトロニーと合意して決める |
 | エピネル | 通常 main 採用 gate | 通常 `main` への統合・採用 gate |
 | センチ | 製品試験・受入 | 候補 image / モジュールの事前試験・製品受入確認（配布コード所有はモリー） |
 | モリー | 本体・実行環境・共通入口・商用配布 | 薄い親・安定 facade・共通 HTTP/MCP dispatch・全 module 共通 ledger/adapter 組立・共通交換 runner/controller・世代/close-drain・bootstrap/supervisor/lifecycle・SeatRuntime/短命 runner・CLI/hook 登録・DB 実行 proxy・状態移行・installer・backup/restore・更新実行コード・Docker/Compose/profile・package・候補 CI・公式版発行/promotion コード |
@@ -36,7 +37,7 @@ Owner 指示による本体分担の現行正本。機能を分離し、担当�
 | アークレンジャー・ブルー | 席分身 | Lattice の独立判定に基づく並列分身（隔離ワークスペース・taskKey の lease・2段階畳み込み・`state.json`）。独立 module 子（親 facade・mount・包装はモリー、他機能の接点は各担当）。設計: [seat-clones](modules/seat-clones/README.md) |
 
 クライアント・独立製品の担当：
-- クライアント：Apple（iPhone/iPad/Mac）＝ラピ、Windows＝アニス、Linux / Android＝ネオン
+- クライアント：統括＝プリンセス、Apple（iPhone/iPad/Mac）＝ラピ、Windows＝アニス、Linux / Android＝ネオン
 - 外部・独立製品：Aiterm/Steer＝エレグ、Throughline＝リヴァリン、call-bridge＝リター、mcp-lazy＝レオナ、RTK＝ドリリー、testgate＝シラツル、BugHub＝フラジャイル、Approval Box＝ナユタ、Lattice（`@quolu/lattice`）＝スノーホワイト、Caveat＝ノア、chrome-ops-mcp＝イサベル、OS・ホスト＝エマ等。各正本と公開接点は `modules/` の索引へ接続する。
 
 ## 混在箇所の分離と単独更新
