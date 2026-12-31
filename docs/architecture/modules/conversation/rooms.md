@@ -59,7 +59,7 @@ flowchart LR
 
 ## 部屋からの送信（4つの宛先）
 
-部屋の投稿は宛先を選ぶ入口にすぎない。宛先ごとに通常の直接送信をする（Ownerは直接のuser turn、予定は`sendmessage`）。部屋専用の返信ラウンド・silent・routing状態・Throughline文脈・部屋ごとの配送状態行は無い。Botは部屋へ投稿できない（`ROOM_SENDER_INVALID`）。
+部屋の投稿は宛先を選ぶ入口にすぎない（複数宛先の一回分の見せ方は[一回の送信は一行](#一回の送信は一行owner決定-k-vrq7g22026-12-31設計)）。宛先ごとに通常の直接送信をする（Ownerは直接のuser turn、予定は`sendmessage`）。部屋専用の返信ラウンド・silent・routing状態・Throughline文脈・部屋ごとの配送状態行は無い。Botは部屋へ投稿できない（`ROOM_SENDER_INVALID`）。
 
 | mode | 宛先 | `routedBy` |
 | --- | --- | --- |
@@ -77,6 +77,116 @@ HTTPの`POST /api/rooms/:id/messages`（`http-room-api.mjs`、会話の所有）
 `chooseRoomMember({room, message, members, defaultBotId})`は、メンバーの名前・役職（`jobTitle.name`）・担当（`assignment`、旧`position`は別名を外すまで同値で残す）・役割（`defaultBotId`は窓口・統括と印を付ける。役職ではなく部屋の既定で決まる）に照らして、オーナーのメッセージの担当が一人に決まるかを問う（`clear`）と、誰の役割かを選ぶ（`owner`）。旧「続けるか」の問いは無い。`clear`が0.6未満、所有者が不正、HTTPや例外、キー無し、メンバーが一人、自動選択の無効のどれでも、`defaultBotId`へ送る（`jev-fallback`）。止めない・捨てない。
 
 Ownerの部屋投稿の任意`reply_to`（部屋の行のid）は、直接送信の`reply_to`として宛先へ渡る。引用の原本は部屋の統合ログの行から引く（[reply.md](reply.md)）。
+
+## 一回の送信は一行（Owner決定 K-VRQ7G2、2026-12-31。設計）
+
+部屋へ複数の宛先に送った一回分は、部屋の履歴で**一行**（一つの吹き出し）になる。届かなかった宛先はその行が名指しする。各メンバーの会話と、宛先ごとの耐久受領は変えない。チャート: `room-one-bubble-build-20261231`。
+
+### 印（送信ごとに一度）
+
+- 印は `room_send`（UUID文字列）。`postResult`と同じ公開窓口`roomSendMark(route)`（`room-messenger.mjs`）が作る。宛先が2件以上の時だけ返し、1件なら`undefined`（今と同じ行）。
+- 親の`createOwnerRoomPost`が送信ごとに1回呼び、全宛先の`enqueueUserTurn`へ`roomSend`で渡す。`receive`は`from: 'user'`かつ宛先がBotの時だけ受ける（他は`MESSAGE_INPUT_INVALID`）。
+- 受領の直接行`bellteam.direct-message.v1`に任意`room_send`を保存し（`validateDirectLogRecord`が許す）、`messageItem`がそのまま返す。状態の記録は変えない（元の行が持つ）。部屋のログへは今の`RoomFanIn`で写る。
+- 本文や時刻の一致でまとめることはしない。
+- 予定の部屋投稿に現行の呼び手は無いので、子の`room.post`は印を付けない（印の無い行は今のまま）。
+
+### 受領を断られた宛先
+
+断られた宛先は行が残らない。一部が受領され一部が断られた時だけ、親は断られた宛先を部屋ログへ一行足す: `roomRefusedEntry({send, refused, at})`（`room-timeline.mjs`）→ 行ID `send:<uuid>`、`item: {id, kind: 'room_send_refused', at, room_send, refused: [{target, name, code}]}`。追記は`appendRoomEntries`（同じ書込みロック）で、その後に部屋の`timeline`を通知する。この行は単独では表示しない。全員が断られた時は行もこの記録も無く、今と同じエラーを返す。
+
+### 畳む場所: サーバーの部屋の索引
+
+`RoomTimeline`の索引で畳む。アプリごとには畳まない。理由: 索引の一項目が一送信なので、ページ境界とカーソルが送信を割らない。実装が一つで、今の版のApple/Windowsも既にある`deliveries[]`の読みで一吹き出しになる。
+
+- ログは今のまま（メンバーごとの行、同じ行IDは後勝ち）。控えの`Ref`に`send`を足し、索引には`send`ごとに一項目だけを置く。印の無い行は今のまま一項目。
+- `send`は貼り付き: 同じ行IDの後の行が`room_send`を持たなくても（古い子が状態を写した時）、`Ref`の`send`は消さない。
+- 代表は、ログで最初に現れたメンバーの行。**行IDは代表の`<botId>:<deliveryId>`**、位置と`at`も代表の値で、後から行や状態が増えても動かない。これは`POST`の返す`id`（最初に保存できた宛先）と同じなので、アプリの送信中の行はそのまま突き合う。返信・引用・転送はこのIDを使い、原本は代表のメンバーの会話から今のとおり引く。
+- メンバーの行が一つも無い間（記録行だけ）は索引へ置かない。
+- ある部屋に宛先の一部だけが入っている別の部屋では、そこに行がある宛先だけで畳む。
+
+畳んだ行: 本文・画像・添付・`reply_to`・`origin`・`direction: outgoing`は代表の行のもの。宛先ごとに違う`delivery`/`delivery_error`/`deliveryTracking`/`steered`/`to_seat`/`bot`/`botId`は上の階層に置かず、次に入れる。
+
+```json
+{ "id": "bot-a:D1", "kind": "message", "direction": "outgoing", "room_send": "<uuid>",
+  "deliveries": [ { "target": "bot-a", "name": "A", "delivery": "delivered" },
+                  { "target": "bot-b#0123456789ab", "name": "B", "delivery": "failed", "delivery_error": {} },
+                  { "target": "bot-c", "name": "C", "delivery": "failed", "delivery_error": {} } ] }
+```
+
+`target`は宛先アドレス（分身は`<botId>#<cloneId>`）。順序はログに現れた順で、断られた宛先（`delivery: 'failed'`、`delivery_error.code`はその拒否コード）は末尾。
+
+### 画面の契約（各アプリの担当）
+
+- 一行は一吹き出し。`delivery`が`failed`か`stopped`の宛先の名前（`name`）を出す。受付済み・完了未確認の`deliveryTracking`を持つ失敗は、今の「完了未確認」の扱いで分ける。
+- `queued`/`running`/`steered`の間の全体表示は、今の`deliveries[]`の集約のまま。
+- 宛先の指定が`all`でも複数の`member`でも同じ。
+- 今の版のアプリ: 一吹き出しになり、状態は集約で出るが、**誰に届かなかったかは出ない**（今は吹き出しが分かれているので分かる）。サーバーが先に本番へ入ると、この版の利用者は次の版まで名前を失う。
+
+### 互換・控え・書き出し・保存期限
+
+- 印の無い古い行は一行ずつのまま。作り直しはしない。
+- 控え`timeline.index.json`の行は`[id, at, off, len, peer, send?]`。schemaは`v1`のまま（古いbuildは6番目を読まない）。限界: 古いbuildへ戻して控えを書き直した後に新しいbuildへ戻すと、控えに入った行は次の全読みまで分かれて出る。
+- 戻し: 古いbuildは`room_send`を無視して行ごとに出す。記録行は本文の無い行として出る。
+- 部屋の書き出し・部屋の履歴・MCP `list_room_messages`・部屋一覧の最新行は索引を読むので一行になる（部屋一覧の最新行は`bot`を持たないOwnerの行）。`peer: 'user'`の絞り込みは変わらない。
+- 保存期限（[chat-retention.md](chat-retention.md)）は機械席の行だけを消すので、印の行と記録行は残る。直接の会話の書き出しは宛先ごとの行のまま。
+
+### 図
+
+機能:
+
+```mermaid
+flowchart LR
+  Post["POST /api/rooms/:id/messages"] --> Route["room.route: 宛先"]
+  Route --> Mark["roomSendMark: 宛先2件以上なら一つ"]
+  Mark --> Receipt["宛先ごと: enqueueUserTurn(roomSend) → 直接行"]
+  Receipt --> FanIn["RoomFanIn → timeline.jsonl（宛先ごとの行）"]
+  Receipt -->|"一部が断られた"| Note["roomRefusedEntry → 同じログ"]
+  FanIn --> Fold["RoomTimeline: sendごとに一項目"]
+  Note --> Fold
+  Fold --> Read["GET 部屋の履歴 / export / list_room_messages / 一覧の最新行"]
+```
+
+データフロー:
+
+```mermaid
+flowchart LR
+  subgraph Body["親（Body）"]
+    Owner["createOwnerRoomPost（モリー）"] --> Rec["DurableMessageReceipts"]
+    Owner -->|"断られた宛先"| Append["RoomRegistry.appendEntries + SSE"]
+  end
+  Rec --> Direct[("direct-messages.jsonl<br/>room_send（正本）")]
+  Direct --> Rows["ConversationStore.rowsOf → RoomFanIn<br/>（親と会話の子）"]
+  Rows --> Log[("rooms/id/timeline.jsonl<br/>宛先ごとの行 + 記録行")]
+  Append --> Log
+  Log --> Index["RoomTimeline（会話の子）: Ref.send, groups"]
+  Index --> Ckpt[("timeline.index.json<br/>Refの控え")]
+  Ckpt --> Index
+  Index --> Views["履歴 / 書き出し / 一覧"]
+```
+
+状態×事象（部屋の索引の、一つの`send`）:
+
+| 状態 \ 事象 | メンバーの行 | 同じ行IDの後の行（状態） | 記録行 | 控えから復元 / 全読み | 壊れた行・書込み失敗 |
+| --- | --- | --- | --- | --- | --- |
+| 無し | 項目を作る（代表=この行） | — | 保持のみ（非表示） | ログ順に組み直す | その行が無いだけ |
+| 記録行だけ | 項目を作る | — | 置換 | 同上 | 同上 |
+| 項目あり | 宛先を足す（ID・位置は不変） | その宛先の状態を置換して描き直す | 断られた宛先を足す | 同じID・順になる | 他の宛先の行は残る |
+
+- 親が宛先の保存の途中で止まった場合: 保存できた行だけで一行になる。`POST`は応答を失う（今と同じ）。記録行の前に止まった・記録行が書けない場合は、断られた宛先の名前が出ない（診断は残す）。再送はしない。
+- 再送・再開（`delivery.resume`）は同じ受領の行を使うので、同じ項目の状態が変わる。
+- 新しいqueue、監視、guardは足さない。
+
+### 実装の分担と試験
+
+| 範囲 | 持ち主 |
+| --- | --- |
+| `roomSendMark`、`receive`の`roomSend`、`room_send`の保存・投影、`roomRefusedEntry`、索引の畳みと控え | N102（会話・履歴） |
+| `owner-room-post.mjs`が印を渡し、断られた宛先を追記して通知する（`room-row-fan-in.mjs`/親の組立） | モリー（結合） |
+| 名前の表示 | 各アプリの担当 |
+
+本番の切り替えは、会話の子とBodyが同じ版になれば完成する。片方だけ古い間は、行が分かれて出るだけで失敗しない。
+
+試験（実装と一緒に）: 2宛先の送信が一項目になりIDが`POST`の`id`と同じ／後の状態行で位置が動かない／断られた宛先が`deliveries`に出る／`limit=1`のページが送信を割らない／控え復元と全読みが同じ結果／印の無い行は不変。
 
 ## Room log index checkpoint (bug-6c872f8d486f-r5, design; Eternity audit CONDITIONAL_PASS at a616e773, findings 1-6 folded in)
 
