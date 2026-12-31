@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import { syncBuiltinESMExports } from 'node:module'
 import assert from 'node:assert/strict'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { noteOperation, watchLoopStalls } from '../src/loop-stall-log.mjs'
+import { beginOperation, noteOperation, timeOperation, watchLoopStalls } from '../src/loop-stall-log.mjs'
 import { maskStderrLine } from '../src/module-child-restart.mjs'
 
 const fields = line => Object.fromEntries(line.trim().replace('BellTeam loop stall: ', '').split(' ').map(pair => pair.split('=')))
@@ -45,5 +45,43 @@ test('a failed second schedstat read leaves the times empty and does not throw',
   for (const until = Date.now() + 300; Date.now() < until;);
   await sleep(100)
   const stall = fields(lines[0])
-  assert.deepEqual([stall.cpuMs, stall.runqueueMs], ['-', '-'])
+  assert.deepEqual([stall.cpuMs, stall.runqueueMs, stall.majflt, stall.ioKb, stall.memMs], ['-', '-', '-', '-/-', '-/-'])
+})
+
+const block = ms => { for (const until = Date.now() + ms; Date.now() < until;); }
+
+test('a stall names the blocking call (even one that throws) and what was in flight, with the kernel counters', async t => {
+  const lines = []
+  timeOperation('before.watch', () => 1)
+  beginOperation('before.watch')
+  t.after(watchLoopStalls({ processName: 'body', thresholdMs: 200, intervalMs: 20, write: line => lines.push(line) }))
+  await sleep(60)
+  const slow = beginOperation('accounts.list'), done = beginOperation('a b:c,d"e')
+  assert.equal(timeOperation('quick', () => 7), 7)
+  await sleep(60) // in flight before the stall begins
+  assert.throws(() => timeOperation('seat.spawn', () => { block(300); throw new Error('boom') }), /boom/)
+  done(); done()
+  await sleep(100)
+  slow()
+  assert.equal(lines.length, 1)
+  const stall = fields(lines[0])
+  assert.match(stall.sync, /^seat\.spawn:\d+,quick:\d+$/)
+  assert.match(stall.running, /^accounts\.list:\d+\+,a_b_c_d_e:\d+$/)
+  if (process.platform === 'linux') {
+    assert.match(stall.majflt, /^\d+$/)
+    assert.match(stall.ioKb, /^\d+\/\d+$/)
+  }
+  assert.match(stall.memMs, /^(\d+\/\d+|-\/-)$/)
+})
+
+test('nothing is collected once the last watcher stopped', async t => {
+  watchLoopStalls({ processName: 'body', write: () => {} })()
+  timeOperation('after.stop', () => 1)
+  beginOperation('after.stop')()
+  const lines = []
+  t.after(watchLoopStalls({ processName: 'body', thresholdMs: 200, intervalMs: 20, write: line => lines.push(line) }))
+  await sleep(60)
+  block(300)
+  await sleep(100)
+  assert.doesNotMatch(lines[0], / (sync|running)=/)
 })

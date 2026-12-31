@@ -144,7 +144,7 @@ BellTeam loop stall: process=conversation start=2026-12-30T09:54:38.123Z ms=663 
 - Fields in this order; a time that cannot be read is `-`. `ms` is the time beyond the 100 ms timer interval, so the end is `start` + `ms` + 100 ms.
 - `ops` is last and newest first, `method` or `method:id`, joined by commas, so the 300-character cut drops only the oldest calls. `:` and `,` end a token, so a method, a Bot or room id or a UUID stays readable; an id of 40 or more such characters is redacted.
 
-### Memory wait or blocking call (design for bug-95bbb8b629ab-r12, not built)
+### Memory wait or blocking call
 
 A stall with little CPU and no run-queue wait (`ms=7977 cpuMs=70 runqueueMs=0`, 2026-12-31 10:24 JST) does not say whether the thread waited for memory or sat in a synchronous call. Two answers are added to the same line: what the thread waited on (kernel counters) and which noted call ran (names). Log only: no behaviour, limit, guard or stored state changes.
 
@@ -165,7 +165,7 @@ flowchart LR
 | `timeOperation(name, fn)` (new) | any module, through this port, around one synchronous call | `fn` -> what `fn` returns; a throw passes through | ms per name since the previous tick | adds no failure of its own |
 | `beginOperation(name)` (new) | any module, around awaited work, `end()` in `finally` | name -> `end()` | open set; entries ended since the previous tick (kept only while a watcher runs) | an operation that never ends stays listed as running |
 
-A name is a fixed literal under 40 characters (`process-waits.save`): no id, path or argument.
+A `timeOperation` / `beginOperation` name is a fixed literal under 40 characters without spaces, `,`, `:` or quotes (`process-waits.save`): no id, path or argument; another character is written as `_`. `noteOperation` is not checked. `sync` and `running` are collected only while a watcher runs. Every field but `gcMs` is taken on the stalled tick.
 
 Line format:
 
@@ -178,8 +178,8 @@ The values above are invented to show the shape.
 | Field | Source, per tick difference | Scope |
 |---|---|---|
 | `majflt` | major page faults, `/proc/thread-self/stat` | this thread |
-| `ioKb=read/write` | `read_bytes` / `write_bytes`, `/proc/thread-self/io` | this thread; page-cache hits are not counted |
-| `memMs=some/full` | `total` of the two lines of `/sys/fs/cgroup/memory.pressure` | the whole cgroup, not this thread |
+| `ioKb=read/write` | `read_bytes` / `write_bytes`, `/proc/thread-self/io` | this thread; page-cache hits are not counted, swap-in reads of its faults are (kernel 7.0 `submit_bio`, swap files without zswap). Bytes / 1024 |
+| `memMs=some/full` | `total` of the two lines of `/sys/fs/cgroup/memory.pressure` (µs / 1000) | the whole cgroup, not this thread |
 | `sync=name:ms` | `timeOperation`, summed per name, longest first, at most 3 | this process |
 | `running=name:ms` | `beginOperation` entries begun no later than one interval after the previous tick and open since then; age, `+` if still open; longest first, at most 3 | this process |
 
