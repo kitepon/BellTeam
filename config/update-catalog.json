@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-31T00:10:43Z",
-  "expiresAt": "2027-01-07T00:10:43Z",
+  "publishedAt": "2026-12-31T00:28:43Z",
+  "expiresAt": "2027-01-07T00:28:43Z",
   "releases": [
     {
       "componentId": "usage",
@@ -709,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "498e51bfc1bf8169bde99ce303f9b7822a5fc2dd",
-      "versionId": "sha256:a38f8a43d635d03ed80012653659aeb129475914bb6d966c632e85c921fd3b88",
+      "sourceCommit": "e8318188effbe26e601742f41e1b68149479e6b5",
+      "versionId": "sha256:c3dc8f9ce755f4b239c617b44d3bc3b99929797bc087cbda3e79ca1e19e1941b",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a38f8a43d635d03ed80012653659aeb129475914bb6d966c632e85c921fd3b88"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c3dc8f9ce755f4b239c617b44d3bc3b99929797bc087cbda3e79ca1e19e1941b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -727,24 +727,22 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "メモリが足りなくなった時は、席で動かしている重いコマンドから先に終了し、ほかの席や本体の処理が巻き込まれにくいようにしました。",
-        "AIをまとめて停止している間に時刻を過ぎた1回だけの予定は、再開した時に実行します。",
-        "AIをまとめて停止している間の工程表の催促は、再開後にたまって届かないようにしました。",
-        "これまでの版では、Codex の子の会話の記録が、写されないまま削除されることがありました。今回の版で直し、枝分かれや子を含むまとまりの単位で、残すか消すかを決めます。",
-        "外部の機器サービス（Tuya）の呼び出しで、使えない地域の指定「jp」を受け付けないようにしました。"
+        "Claude への依頼が使用量の上限やAPIのエラーで終わった時は、次の依頼を送った後に結果を確かめても、その理由で知らされるようにしました。",
+        "続きから起こしたまま何も送っていない席も、しばらく使わなければ休眠するようにしました。",
+        "休眠の前の設定の確認で、AIの会話に /model などの文字が届いたり、選択画面が開いたままになったりしないようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "498e51bfc1bf8169bde99ce303f9b7822a5fc2dd",
-      "versionId": "sha256:a38f8a43d635d03ed80012653659aeb129475914bb6d966c632e85c921fd3b88",
+      "sourceCommit": "e8318188effbe26e601742f41e1b68149479e6b5",
+      "versionId": "sha256:c3dc8f9ce755f4b239c617b44d3bc3b99929797bc087cbda3e79ca1e19e1941b",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a38f8a43d635d03ed80012653659aeb129475914bb6d966c632e85c921fd3b88"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c3dc8f9ce755f4b239c617b44d3bc3b99929797bc087cbda3e79ca1e19e1941b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -754,11 +752,9 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "メモリが足りなくなった時は、席で動かしている重いコマンドから先に終了し、ほかの席や本体の処理が巻き込まれにくいようにしました。",
-        "AIをまとめて停止している間に時刻を過ぎた1回だけの予定は、再開した時に実行します。",
-        "AIをまとめて停止している間の工程表の催促は、再開後にたまって届かないようにしました。",
-        "これまでの版では、Codex の子の会話の記録が、写されないまま削除されることがありました。今回の版で直し、枝分かれや子を含むまとまりの単位で、残すか消すかを決めます。",
-        "外部の機器サービス（Tuya）の呼び出しで、使えない地域の指定「jp」を受け付けないようにしました。"
+        "Claude への依頼が使用量の上限やAPIのエラーで終わった時は、次の依頼を送った後に結果を確かめても、その理由で知らされるようにしました。",
+        "続きから起こしたまま何も送っていない席も、しばらく使わなければ休眠するようにしました。",
+        "休眠の前の設定の確認で、AIの会話に /model などの文字が届いたり、選択画面が開いたままになったりしないようにしました。"
       ]
     },
     {
