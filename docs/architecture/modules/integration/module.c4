@@ -56,6 +56,6 @@ model {
 views {
   view integration_function of integration {
     title '共通入口・結合実装'
-    include *, -> integration, integration ->
+    include *, * -> integration, integration -> *
   }
 }

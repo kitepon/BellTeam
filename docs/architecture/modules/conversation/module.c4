@@ -33,6 +33,6 @@ model {
 views {
   view conversation_function of conversation {
     title '会話・履歴'
-    include *, -> conversation, conversation ->
+    include *, * -> conversation, conversation -> *
   }
 }

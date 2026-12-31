@@ -11,6 +11,6 @@ model {
 views {
   view bridge_function of bridge {
     title 'call-bridge/grokbot-bridge'
-    include *, -> bridge, bridge ->
+    include *, * -> bridge, bridge -> *
   }
 }

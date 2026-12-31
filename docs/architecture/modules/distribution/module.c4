@@ -22,6 +22,6 @@ model {
 views {
   view distribution_function of distribution {
     title '商用配布'
-    include *, -> distribution, distribution ->
+    include *, * -> distribution, distribution -> *
   }
 }

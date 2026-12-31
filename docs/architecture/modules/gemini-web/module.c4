@@ -20,6 +20,6 @@ model {
 views {
   view gemini_web_function of gemini-web {
     title 'Gemini Web席ハーネス'
-    include *, -> gemini-web, gemini-web ->
+    include *, * -> gemini-web, gemini-web -> *
   }
 }

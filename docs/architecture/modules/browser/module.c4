@@ -24,6 +24,6 @@ model {
 views {
   view browser_function of browser {
     title '内蔵ブラウザ'
-    include *, -> browser, browser ->
+    include *, * -> browser, browser -> *
   }
 }

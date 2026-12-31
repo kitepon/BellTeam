@@ -10,6 +10,6 @@ model {
 views {
   view bughub_function of bughub {
     title 'BugHub'
-    include *, -> bughub, bughub ->
+    include *, * -> bughub, bughub -> *
   }
 }

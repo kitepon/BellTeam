@@ -20,6 +20,6 @@ model {
 views {
   view seat_clones_function of seat-clones {
     title '席分身'
-    include *, -> seat-clones, seat-clones ->
+    include *, * -> seat-clones, seat-clones -> *
   }
 }

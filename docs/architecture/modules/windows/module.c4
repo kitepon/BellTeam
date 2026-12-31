@@ -13,6 +13,6 @@ model {
 views {
   view windows_function of windows {
     title 'Windowsアプリ'
-    include *, -> windows, windows ->
+    include *, * -> windows, windows -> *
   }
 }
