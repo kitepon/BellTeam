@@ -125,7 +125,7 @@ export async function readModel(repo, commit) {
     if (!['module', 'external', 'part'].includes(kinds.get(one.from))) add('connection_start', [one.from, one.to, one.kind], { ...here, detail: `"${one.kind}" starts at a ${kinds.get(one.from)}`, write: 'start it at the module or at one of its parts' })
     if (one.kind === 'unclassified') add('unclassified', [one.from, one.to], { ...here, detail: 'taken over from the old list; nobody has said how it works', write: 'replace it with calls, injected or wire' })
     if (['injected', 'wire', 'reads', 'writes'].includes(one.kind)) {
-      if (!one.caller.length) add('anchor_missing', [one.from, one.to, one.kind, 'caller'], { ...here, detail: 'no caller', write: "add metadata { caller 'path#symbol' }; only where top-level code does it, name the file alone" })
+      if (!one.caller.length && hasCode.has(source)) add('anchor_missing', [one.from, one.to, one.kind, 'caller'], { ...here, detail: 'no caller', write: "add metadata { caller 'path#symbol' }; only where top-level code does it, name the file alone" })
       if (!data && !one.callee.length && owners.get(target)?.source.length && !owners.get(target).external) add('anchor_missing', [one.from, one.to, one.kind, 'callee'], { ...here, detail: 'no callee', write: "add callee 'path#symbol' to its metadata; only where top-level code does it, name the file alone" })
     }
     if (one.kind === 'writes') writers.set(one.to, (writers.get(one.to) ?? new Map()).set(source, here))
