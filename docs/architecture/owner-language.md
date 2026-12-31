@@ -23,7 +23,7 @@ This is not the display language of the apps. That one stays per device (System 
 | `config/common-agents.md`, `config/common-agents-gemini-web.md` | members (text: rules owner) | the rule above, referring to that line. No language name is written in the common rules |
 | Settings item | apps | shown only when `owner.language` is present. Choices: not set, then the 43 locales by their own names. Saves through `PATCH /api/owner` with only `language` |
 
-Item title 「AIが話す言語」, first choice 「自分が書いた言語に合わせる」, note 「会話、承認の申請、工程の表題に使います。AI同士のやりとりは英語です。」, translated in the apps' own catalogs.
+Item title 「AIが話す言語」, first choice 「自分が書いた言語に合わせる」, note 「会話、承認の申請、工程の表題に使います。AI同士のやりとりは英語です。作業中のAIは、その作業が終わった後の会話から変わります。」, translated in the apps' own catalogs.
 
 ## Functions
 ```mermaid
@@ -33,7 +33,7 @@ flowchart LR
   Profile --> Refresh[global instructions refresh, existing]
   Common[common rules] --> Refresh
   Refresh --> Files[each CLI's global AGENTS.md]
-  Files --> Seat[every Bot, from its next instruction read]
+  Files --> Seat[every Bot: at launch, or relaunched at its next message when idle]
 ```
 
 ## Data flow
@@ -55,7 +55,10 @@ flowchart LR
 | set | user picks "match what I write" | not set |
 | any | invalid value | unchanged, 400 |
 | saved | regenerating the instructions fails | the existing error answer; the value stays saved and the next refresh writes it |
-| saved | a seat is already running | that seat keeps the old text until it next reads its instructions |
+| saved | next message to a running seat that is idle and not in use | the seat is relaunched with the new instructions first, then gets the message: that answer is already in the new language |
+| saved | message to a seat that is working or still in use | it goes on with the old instructions; the first message after that work ends is answered in the new language |
+
+The relaunch is the existing contract `modules/execution/rules-relaunch.md`: the language line is part of the text `rulesRevision` hashes, so a changed choice changes the revision. Nothing new is built for it. If the revision cannot be read, the message is delivered on the old instructions and the next message checks again.
 
 ## Versions
 - New app, old server: `owner.language` is absent, so the item is not shown.
@@ -67,4 +70,4 @@ Set the Owner's value to `ja`, then remove `voice.language` from the Owner's use
 
 ## Tests
 - members: default, valid, invalid and cleared value; a profile without the field; PATCH without `language`; the line in the generated instructions for set and not set.
-- Clean host: choose a language, read it back in `GET /api/owner` and in the generated `AGENTS.md`; then one Bot answers in it and titles a new task in it.
+- Clean host: choose a language, read it back in `GET /api/owner` and in the generated `AGENTS.md`; then a Bot that was already running and idle answers the next message in it and titles a new task in it; a Bot that was working changes with the first message after its work.
