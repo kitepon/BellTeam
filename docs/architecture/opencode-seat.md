@@ -45,7 +45,7 @@ A failed turn adds one row to the conversation at the place of the answer: the e
 - 429: OpenCode retries at most 10 times, each wait at most 15 min (about 84 s in all without Retry-After, up to about 2.5 h with it), then fails with `provider.rate-limit` (-32603). During a wait the chat shows the provider's message and the next try time from `_meta["opencode/retry"]`; Stop ends it. Aiterm proves this with its mock.
 - Aiterm sends `failure.reason` only for `opencode-machine`: `recoverableTurnFailure` accepts an exact key list, so other harnesses must not get a new key. For OpenCode that function returns null, which is the wanted result: no automatic continuation.
 
-## Function and data flow
+## Functions
 ```mermaid
 flowchart LR
   App[Apps / update_bot] --> Members[members: harness id, developer gate]
@@ -61,6 +61,22 @@ flowchart LR
   Aiterm --> OC[opencode acp]
   Aiterm -->|"stream, outcome, failure.reason"| Exec
   Exec -->|"error row: text + code"| Conv[conversation]
+```
+
+## Data flow
+```mermaid
+flowchart LR
+  Profile[("members: harness, model")] -->|model id| Check{execution: fuel check}
+  Settings[("usage: openCodeCredit")] -->|on or off| Check
+  Queue[("BellTeam queued receipt")] -->|message, sent only to an idle seat| Check
+  Check -->|"trial: model, allowed_providers, no key name"| Launch[Aiterm launch or resume]
+  Key[("auth mediation: Gemini API key")] -->|in memory, only while on| Check
+  Check -->|"credit: model, allowed_providers, GEMINI_API_KEY on stdin"| Launch
+  Check -->|"credit while off: OPENCODE_CREDIT_OFF"| Rows
+  Launch --> Seat["opencode acp"]
+  Seat --> Data[("OpenCode data directory: conversation, Google sign-in")]
+  Seat -->|"answer, retry wait, provider + failure.reason"| Rows[("conversation rows: text, code")]
+  Rows --> App[Apps]
 ```
 
 ### Key port
