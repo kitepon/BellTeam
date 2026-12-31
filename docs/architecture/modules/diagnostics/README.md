@@ -2,18 +2,7 @@
 
 業務内部の責任者はシグナル。Ownerの専任割当による。BugHub中央登録・既案件裁定はフラジャイル、親の安定facade/組立・全module共通ledgerはモリー、診断固有channel/entry/probeはシグナル、共通交換runner/controllerはエピネル、本番はトロニー。Fragileへの一時実装割当は撤回済みで、当該実装は未着手。
 
-接続の正本は[module.c4](module.c4)、呼出元は[integration](../integration/README.md)、機構は[runtime](../runtime/README.md)。全体図からこの正本へ辿る。
-
-```mermaid
-flowchart LR
-  Parent[親HTTP/実行/業務moduleの固定report] --> Facade[親の安定diagnostics facade]
-  Facade --> Writer[diagnostics: 検証・code/集約・唯一writer]
-  Writer --> State[既logs/diagnostics.json / 注記]
-  Writer --> Result[保存ACK後row / 既error]
-  Result --> Facade
-  Facade --> Admin[既管理GET/更新 / await list可能]
-  Runner[runtime共通controller / 世代・close-drain] --> Writer
-```
+機能・接続・データの流れの正本は[module.c4](module.c4)、呼出元は[integration](../integration/README.md)、機構は[runtime](../runtime/README.md)。全体図からこの正本へ辿る。
 
 | 公開操作 | 入出力 | 状態/失敗と受渡し |
 | --- | --- | --- |
@@ -35,33 +24,7 @@ The `integration` module accepts two fixed `warn` codes: `LATTICE_UNAVAILABLE` (
 
 Execution reports pass through the existing parent facade to the diagnostics validator, fixed-code registry and sole writer; persisted rows are restored and returned by the existing list. The `execution` module accepts six fixed `warn` codes: `REMOTE_SEAT_RESUME_REFUSED`, `RUNNING_EXCLUSIONS_UNAVAILABLE`, `RESTART_ACTIVITY_UNAVAILABLE`, `RUNTIME_LAUNCH_RECORD_UNAVAILABLE`, `FORK_LAUNCH_REFUSED` (a fork's `agent_launch` failed without a designed refusal; `diagnostic_log` is space-separated `key=value` closed tokens, never error text, as defined in [Refused fork launch](../execution/fork.md#refused-fork-launch), with `route` = `local` | `remote` | `terminal` and the vendor launcher tokens `launch_stage`, `error_name`, `cause_code`, `probe`, `probe_code`, `leading_code`), and `RESTART_RESUME_FAILED` (a401: a seat active before a body restart could not be resumed and its fresh continuation was not requested; before a401 this filed under `SERVER_TURN_TRACKING_FAILED`/`conversation`, which is BugHub 95f155b7's bucket). An older body that does not know the code refuses the report as `DIAGNOSTIC_INVALID`; the dispatcher already drops a refused report, so only that one diagnostic is lost until the body carries the code. Reports use the existing optional `diagnostic_log` string and existing aggregation and storage contract; they add no fields. `RESTART_ACTIVITY_UNAVAILABLE` covers both reading and writing the activity record used to resume after a body restart.
 
-### Report intake diagrams
-
-#### Function
-
-```mermaid
-flowchart LR
-  EX["execution reportError {code, module: execution, diagnostic_log}"] --> FA["parent diagnostics facade"]
-  FA --> VA{"validateDiagnosticReport: code and module in the closed registry, diagnostic_log bounded"}
-  VA -->|yes| WR["sole writer: aggregate per code:module, save"]
-  VA -->|no| RF["refuse DIAGNOSTIC_INVALID; the sender drops that row"]
-  WR --> LS["list / admin GET"]
-```
-
-#### Data flow
-
-```mermaid
-sequenceDiagram
-  participant E as execution
-  participant F as parent facade
-  participant D as diagnostics
-  participant S as logs/diagnostics.json
-  E->>F: report (not awaited by the caller's answer)
-  F->>D: record({report})
-  D->>D: validate, fingerprint code:module
-  D->>S: atomic write
-  D-->>F: saved row, or error
-```
+### Report intake state
 
 #### State
 
@@ -92,17 +55,6 @@ The additive `recordModuleRestartLimit(problem)` intake stores and serves the ru
 ## 子終了の有限診断
 
 runtimeの[子終了観測](../runtime/module-process.md)は既exit/signalと固定codeのconsole出力を持つ。診断へは `onModuleChildExit(dto)` を親が登録し、`moduleChildExitReport(dto)` の閉検証から既record/唯一writer/管理GETへ接続する。観測と6常駐子のcallback転送はEpi、親登録はMollyで、診断だけの差分を接続完了とはしない。
-
-```mermaid
-flowchart LR
-  Observe[runtime: OS/IPC/pipe終端と有限stderr観測] --> Callback[onModuleChildExit: 閉DTO]
-  Callback --> Parent[integration: 最大6componentの最新値]
-  Parent --> Validate[diagnostics: moduleChildExitReport / 閉検証]
-  Validate --> Record[既record: component別の6指紋 / countと最新値]
-  Record --> Writer[既唯一writer / 保存ACK]
-  Writer --> Get[既認証付き管理GET / restore]
-  Ready[既diagnostics onState available] --> Parent
-```
 
 `bellteam.module-child-exit.v1` はcomponent固定6種、signed32bit exitCode又はnull、既11signal又はnull、重複の無い既4stderrCodes、reason（heap_out_of_memory/worker_out_of_memory/unknown）、stderrBytes（非負safe整数）、stderrTruncated（boolean）、stderrTail（最大8件）だけ。末尾要素は `{kind:'heap_oom'}` 又は `{kind:'gc',beforeMiB,afterMiB,capacityMiB,pauseMs}`、数値は有限・非負・1e9以下、DTOは4096 UTF8 bytes以内。不明key/文字列/過大値は受付前に拒否する。観測時のraw末尾はruntimeの8KiB以内に留め、保存/公開へ渡さない。任意stderr本文の末尾保存全般は対象外のまま明示し、Nodeの認識可能な末尾証拠だけを保持する。SIGKILLからOS OOMを断定しない。
 
