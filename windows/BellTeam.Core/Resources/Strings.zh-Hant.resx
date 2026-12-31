@@ -1176,4 +1176,21 @@ AI 類型: {7}
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>舊資料</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>刪除與移動舊資料</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>自動執行</value></data>
+  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>試用期已結束。請切換到其他AI或模型。</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>本月的試用額度已用完。請切換到其他AI或模型。</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Google登入已過期。請從「{0}」重新登入。</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>尚未登入OpenCode。請從「{0}」登入。</value></data>
+  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>100美元額度已用完。請切換到其他模型。</value></data>
+  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>無法使用100美元額度的金鑰。請檢查金鑰設定。</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google目前忙碌，暫時無法回答。請稍候再傳送。</value></data>
+  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>未傳送，因為「在OpenCode中使用100美元額度」處於關閉狀態。請開啟，或切換到試用模型。</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>、</value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>未送達：{0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>無法確認是否送達：{0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>無法確認是否完成：{0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>已中斷：{0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI 使用的語言</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>與我書寫的語言一致</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>用於對話、核准申請和工作標題。AI 之間以英語交流。正在工作中的 AI 會從該工作結束後的對話開始改用新語言。</value></data>
 </root>

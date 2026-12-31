@@ -68,6 +68,24 @@ public sealed class ReplyTests
     });
 
     [Fact]
+    public Task TheQuoteStaysReadableOnEveryMemberColour() => Ui.Run(async () =>
+    {
+        var (model, window) = await OpenAsync();
+        using (model)
+        {
+            var card = window.GetVisualDescendants().OfType<MessageCard>().Single(card => card.MessageId == "r1");
+            var box = card.GetVisualDescendants().OfType<Border>().First(border => border.BorderThickness.Left == 3);
+            var fill = ((Avalonia.Media.ISolidColorBrush)box.Background!).Color;
+            Assert.Equal(255, fill.A); // opaque: the member's bubble colour never shows through
+            static double Linear(byte v) => v / 255.0 <= 0.04045 ? v / 255.0 / 12.92 : Math.Pow((v / 255.0 + 0.055) / 1.055, 2.4);
+            static double Light(Avalonia.Media.Color c) => 0.2126 * Linear(c.R) + 0.7152 * Linear(c.G) + 0.0722 * Linear(c.B);
+            foreach (var line in box.GetVisualDescendants().OfType<TextBlock>().Where(line => line.IsVisible))
+                Assert.True((Light(fill) + 0.05) / (Light(((Avalonia.Media.ISolidColorBrush)line.Foreground!).Color) + 0.05) >= 4.5, line.Text);
+        }
+        window.Close();
+    });
+
+    [Fact]
     public Task PickingAMessageShowsTheQuoteBarAndTheCancelButtonDropsIt() => Ui.Run(async () =>
     {
         var (model, window) = await OpenAsync();

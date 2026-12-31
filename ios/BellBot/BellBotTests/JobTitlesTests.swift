@@ -17,6 +17,14 @@ final class JobTitlesTests: XCTestCase {
         XCTAssertEqual(after.titles.map(\.id), ["general", "t-new-1"])
     }
 
+    func testDefaultTitleIsFoundByIdWhateverItsName() {
+        let titles = [JobTitle(id: "t-1", name: "一般", rules: ""), JobTitle(id: "general", name: "Member", rules: "")]
+        XCTAssertEqual(titles.generalId, "general")
+        XCTAssertEqual([titles[0]].generalId, "")
+        XCTAssertTrue(titles.needsAssignment("", current: nil), "choosing None for a new member is sent")
+        XCTAssertFalse(titles.needsAssignment("general", current: nil))
+    }
+
     func testRequestsKeepTheServerDiffAndNullableAffectedBots() throws {
         let requests = try JSONDecoder().decode(JobTitleRequestsResponse.self, from: data("get-job-title-requests")).requests
         let first = try XCTUnwrap(requests.first)

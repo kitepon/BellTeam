@@ -1176,4 +1176,21 @@ Membres participants
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Dades antigues</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Suprimeix i mou dades antigues</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automatització</value></data>
+  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>El període de prova ha acabat. Canvieu a una altra IA o model.</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>S’ha exhaurit la quota de prova d’aquest mes. Canvieu a una altra IA o model.</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>La sessió de Google ha caducat. Torneu a iniciar-la des de «{0}».</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>Encara no heu iniciat la sessió a OpenCode. Inicieu-la des de «{0}».</value></data>
+  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>S’ha exhaurit el crèdit de 100 $. Canvieu a un altre model.</value></data>
+  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>No s’ha pogut fer servir la clau del crèdit de 100 $. Comproveu la configuració de la clau.</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google està saturat i ara no ha pogut respondre. Espereu una mica i torneu-ho a enviar.</value></data>
+  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>No s’ha enviat perquè «Utilitza el crèdit de 100 $ a OpenCode» està desactivat. Activeu-ho o canvieu a un model de prova.</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>No s’ha lliurat a: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Lliurament sense confirmar: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Finalització sense confirmar: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>Aturats: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Idioma que parlen les IA</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>L’idioma en què escric</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>S’utilitza al xat, a les sol·licituds d’aprovació i als títols de les tasques. Les IA parlen entre elles en anglès. Una IA que treballa canvia a partir de la primera conversa després d’acabar aquesta feina.</value></data>
 </root>

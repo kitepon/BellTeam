@@ -195,3 +195,65 @@ private final class AIControlProtocol: URLProtocol {
         return "{\"paused\":\(paused),\"state\":\"\(value)\",\"updatedAt\":null,\"unconfirmedBotIds\":\(ids),\"commandsConfirmed\":true,\"error\":null}"
     }
 }
+
+/// owner-language.md: the language AIs write to the user in is saved alone, and an error puts the stored value back.
+@MainActor
+final class OwnerLanguageTests: XCTestCase {
+    func testOwnerWithoutTheFieldHasNoSetting() throws {
+        for (json, expected) in [("", String?.none), (#","language":null"#, nil), (#","language":"""#, ""), (#","language":"ja""#, "ja")] {
+            let owner = try JSONDecoder().decode(Owner.self, from: Data(#"{"name":"n","profile":"","avatar":"","xUrl":"","githubUrl":"","links":[]\#(json)}"#.utf8))
+            XCTAssertEqual(owner.language, expected, json)
+        }
+    }
+
+    func testChoiceSendsOnlyTheLanguageAndAnErrorRestoresTheStoredValue() async {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [OwnerLanguageProtocol.self]
+        let session = URLSession(configuration: configuration)
+        defer { session.invalidateAndCancel() }
+        let previousOpen = BellNotifications.shared.onOpen
+        addTeardownBlock { BellNotifications.shared.onOpen = previousOpen }
+        let store = AppStore(api: BellAPI(baseURL: URL(string: "https://owner-language.test.invalid")!, session: session,
+                                          diagnostics: BellDiagnostics(onReport: { _, _, _, _ in }),
+                                          cookieStorage: configuration.httpCookieStorage!), webDataStore: .nonPersistent())
+        store.owner = Owner(name: "n", profile: "", avatar: "", xUrl: "", githubUrl: "", links: [], language: "")
+        OwnerLanguageProtocol.patchStatus = 200
+        OwnerLanguageProtocol.bodies = []
+        let saved = await store.chooseOwnerLanguage("ja")
+        XCTAssertNil(saved)
+        XCTAssertEqual(store.owner?.language, "ja")
+        XCTAssertEqual(OwnerLanguageProtocol.bodies, [#"{"language":"ja"}"#])
+        store.owner?.language = "xx"
+        OwnerLanguageProtocol.patchStatus = 500
+        let failed = await store.chooseOwnerLanguage("fr")
+        XCTAssertNotNil(failed)
+        XCTAssertEqual(store.owner?.language, "de")
+    }
+}
+
+/// PATCH answers "ja"; the read after a failure answers the stored "de".
+private final class OwnerLanguageProtocol: URLProtocol {
+    nonisolated(unsafe) static var patchStatus = 200
+    nonisolated(unsafe) static var bodies: [String] = []
+
+    override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "owner-language.test.invalid" }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        let patch = request.httpMethod == "PATCH"
+        if patch, let stream = request.httpBodyStream {
+            stream.open()
+            var bytes = [UInt8](repeating: 0, count: 4096)
+            let count = stream.read(&bytes, maxLength: bytes.count)
+            stream.close()
+            Self.bodies.append(String(decoding: bytes.prefix(max(count, 0)), as: UTF8.self))
+        }
+        let status = patch ? Self.patchStatus : 200
+        let language = patch ? "ja" : "de"
+        let body = status == 200 ? #"{"owner":{"name":"n","profile":"","avatar":"","xUrl":"","githubUrl":"","links":[],"language":"\#(language)"}}"# : #"{"error":"FAILED"}"#
+        client?.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: "HTTP/1.1",
+                                                              headerFields: ["Content-Type": "application/json"])!, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Data(body.utf8))
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() {}
+}

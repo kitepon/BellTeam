@@ -42,6 +42,16 @@ public sealed class PlanningApi(BellApi api)
     public Task<AiControlResponse> SetAiControlAsync(bool paused, CancellationToken token = default) => api.WriteAsync<AiControlResponse>(HttpMethod.Patch, "/api/ai-control", AiControl.Body(paused), token);
     public Task<OwnerResponse> OwnerAsync(CancellationToken token = default) => api.GetAsync<OwnerResponse>("/api/owner", token);
     public Task<OwnerResponse> SaveOwnerAsync(Dictionary<string, object?> changes, CancellationToken token = default) => api.WriteAsync<OwnerResponse>(HttpMethod.Patch, "/api/owner", changes, token);
+    // Saves only the language. After any error the stored value is read again, so the screen never shows an unsaved choice; a failed re-read keeps the old value.
+    public async Task<(string Stored, Exception? Error)> ChooseOwnerLanguageAsync(string language, string stored, CancellationToken token = default)
+    {
+        try { return ((await SaveOwnerAsync(new() { ["language"] = language }, token)).Owner.Language ?? stored, null); }
+        catch (Exception error) when (!token.IsCancellationRequested)
+        {
+            try { return ((await OwnerAsync(token)).Owner.Language ?? stored, error); }
+            catch (Exception) when (!token.IsCancellationRequested) { return (stored, error); }
+        }
+    }
     // a529x: the devices of the user's server (home part sessions) and ending one at once; the app's own row is the sign-out.
     public async Task<HomeSessionEntry[]> HomeSessionsAsync(CancellationToken token = default) => (await api.GetAsync<HomeSessionList>("/api/home/sessions", token)).Sessions;
     public Task EndHomeSessionAsync(string id, CancellationToken token = default) => api.DeleteAsync("/api/home/sessions/" + Uri.EscapeDataString(id), token);

@@ -22,6 +22,8 @@
     "test/fixtures/gemini-web/consent-card-draft-approval.json",
     "test/fixtures/gemini-web/finished-reply-ghost-stop.json",
     "test/fixtures/gemini-web/composer-ready.json",
+    "test/fixtures/gemini-web/composer-signed-in.json",
+    "test/fixtures/gemini-web/composer-signed-in-generating.json",
     "test/fixtures/gemini-web/mode-picker.json",
     "test/fixtures/gemini-web/signed-out-landing.json",
     "test/fixtures/gemini-web/README.md"

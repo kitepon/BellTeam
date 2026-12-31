@@ -245,6 +245,23 @@ final class HarnessAuthenticationTests: XCTestCase {
         #"{"state":"\#(state)","version":null,"source":\#(source),"busy":\#(busy),"lastError":\#(lastError),"message":"文\#(state)","action":\#(action.map { "\"" + $0 + "\"" } ?? "null"),"label":\#(action == nil ? "null" : "\"最新版を入れる\"")}"#
     }
 
+    /// opencode-seat.md "Failures": a known code reads in the app's language on the shown row; any other keeps the server's text.
+    func testOpenCodeFailureRowUsesAppTextOnlyForKnownCodes() throws {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let shown = { (code: String) throws -> String? in
+            try decoder.decode(TimelineMessage.self, from: Data(#"{"id":"m","at":"2027-01-01T00:00:00Z","kind":"error","message":"server text","code":"\#(code)"}"#.utf8))
+                .namingClones { _ in nil }.message
+        }
+        for code in ["TRIAL_ENDED", "ALLOWANCE_USED", "SIGN_IN_EXPIRED", "NOT_SIGNED_IN", "CREDIT_USED", "KEY_PROBLEM", "RATE_LIMITED", "CREDIT_OFF"] {
+            XCTAssertNotEqual(try shown("OPENCODE_" + code), "server text", code)
+        }
+        XCTAssertEqual(try shown("OPENCODE_SOMETHING_NEW"), "server text")
+        for code in ["SIGN_IN_EXPIRED", "NOT_SIGNED_IN"] {
+            XCTAssertTrue(try XCTUnwrap(shown("OPENCODE_" + code)).contains(SettingsPage.ai.title), "\(code) names the page the user sees")
+        }
+    }
+
     /// gw06b/c/e: the gemini-web row carries login inline; no per-id read, no CLI. Unknown states are unknown, never guessed.
     func testGeminiWebRowStateComesFromItsInlineLogin() throws {
         let decoder = JSONDecoder()

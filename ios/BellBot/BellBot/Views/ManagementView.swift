@@ -271,8 +271,10 @@ struct BotEditor: View {
                             Text("Antigravity").tag("antigravity")
                             // Only a server that lists it in /api/models (a developer environment; contract gemini-web §6).
                             if catalog["gemini-web"] != nil { Text("Gemini Web").tag("gemini-web") }
+                            // OpenCode likewise (contract opencode-seat.md); a member already on it keeps its name.
+                            if catalog["opencode"] != nil || harness == "opencode" { Text("OpenCode").tag("opencode") }
                             // A retired AI the member still has: keep it selectable so the picker is valid until the user switches.
-                            if !["codex", "claude", "grok", "cursor", "antigravity"].contains(harness) && !(harness == "gemini-web" && catalog["gemini-web"] != nil) { Text("\(harness)（終了）").tag(harness) }
+                            if !["codex", "claude", "grok", "cursor", "antigravity", "opencode"].contains(harness) && !(harness == "gemini-web" && catalog["gemini-web"] != nil) { Text("\(harness)（終了）").tag(harness) }
                         }
                         .accessibilityIdentifier("member-harness-picker")
                         if let install = installs[harness], install.isMissing {
@@ -515,7 +517,7 @@ struct BotEditor: View {
     }
 
     /// The 一般 title: the default a new member takes (fixed requirement 4); the 役職 step is skipped when the choice is still this.
-    private var generalJobTitleId: String { jobTitleChoices?.first { $0.name == "一般" }?.id ?? "" }
+    private var generalJobTitleId: String { jobTitleChoices?.generalId ?? "" }
 
     private func loadJobTitleChoices() async {
         guard let titles = try? await store.api.jobTitles().titles else { return }
@@ -557,7 +559,7 @@ struct BotEditor: View {
                 saveResult = .saved
             }
             // Every server before the job-title release lacks the route; the picker is hidden there (choices nil), so nothing is sent.
-            if jobTitleChoices != nil, let botId = initial?.id ?? createdBotId, jobTitleId != (initial?.jobTitleId ?? generalJobTitleId) {
+            if let choices = jobTitleChoices, let botId = initial?.id ?? createdBotId, choices.needsAssignment(jobTitleId, current: initial?.jobTitleId) {
                 try await store.api.assignJobTitle(botId: botId, jobTitleId: jobTitleId)
             }
             do { try await store.refresh(origin: .memberSave) } catch { /* 保存自体は完了済み */ }

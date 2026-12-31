@@ -1176,4 +1176,21 @@ Deelnemende leden
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Oude gegevens</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Oude gegevens verwijderen en verplaatsen</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automatisering</value></data>
+  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>De proefperiode is afgelopen. Schakel over naar een andere AI of een ander model.</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Het proeftegoed van deze maand is op. Schakel over naar een andere AI of een ander model.</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Je Google-aanmelding is verlopen. Meld je opnieuw aan via “{0}”.</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>Je bent nog niet aangemeld bij OpenCode. Meld je aan via “{0}”.</value></data>
+  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>Het tegoed van $100 is op. Schakel over naar een ander model.</value></data>
+  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>De sleutel voor het tegoed van $100 kon niet worden gebruikt. Controleer de sleutelinstellingen.</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google is druk en kon nu niet antwoorden. Wacht even en verstuur het opnieuw.</value></data>
+  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Niet verzonden omdat “Het tegoed van $100 gebruiken in OpenCode” uitstaat. Zet de optie aan of schakel over naar een proefmodel.</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Niet afgeleverd bij: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Aflevering niet bevestigd: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Voltooiing niet bevestigd: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>Gestopt: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Taal die de AI’s spreken</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>De taal waarin ik schrijf</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Wordt gebruikt voor chat, goedkeuringsverzoeken en taaktitels. AI’s spreken onderling Engels. Een AI die bezig is, schakelt over vanaf het eerste gesprek nadat dat werk klaar is.</value></data>
 </root>

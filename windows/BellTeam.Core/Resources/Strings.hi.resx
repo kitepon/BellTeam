@@ -1176,4 +1176,21 @@ AI का प्रकार: {7}
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>पुराना डेटा</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>पुराना डेटा हटाएँ और स्थानांतरित करें</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>स्वचालन</value></data>
+  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>ट्रायल की अवधि समाप्त हो गई है। किसी दूसरे AI या मॉडल पर बदलें।</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>इस महीने का ट्रायल कोटा खत्म हो गया है। किसी दूसरे AI या मॉडल पर बदलें।</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>आपका Google साइन-इन समाप्त हो गया है। “{0}” से दोबारा साइन इन करें।</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>आपने अभी OpenCode में साइन इन नहीं किया है। “{0}” से साइन इन करें।</value></data>
+  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>$100 का क्रेडिट खत्म हो गया है। किसी दूसरे मॉडल पर बदलें।</value></data>
+  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>$100 क्रेडिट की कुंजी इस्तेमाल नहीं हो सकी। कुंजी की सेटिंग जाँचें।</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google व्यस्त होने से अभी जवाब नहीं दे सका। थोड़ा रुककर दोबारा भेजें।</value></data>
+  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>“OpenCode में $100 क्रेडिट का उपयोग करें” बंद होने से नहीं भेजा गया। इसे चालू करें या ट्रायल मॉडल पर बदलें।</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>इन्हें नहीं पहुँचा: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>पहुँचने की पुष्टि नहीं: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>पूरा होने की पुष्टि नहीं: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>रोका गया: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI की बोलने की भाषा</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>मेरी लिखी भाषा के अनुसार</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>चैट, स्वीकृति अनुरोधों और कार्य शीर्षकों में इस्तेमाल होती है। AI आपस में अंग्रेज़ी में बात करते हैं। काम कर रहा AI उस काम के खत्म होने के बाद की पहली बातचीत से बदलता है।</value></data>
 </root>

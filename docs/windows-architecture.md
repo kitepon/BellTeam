@@ -31,6 +31,47 @@ flowchart LR
 
 Rows from a non-member and outgoing rows keep the name the row carries. A server without `assignment` sends the same value as `position`.
 
+## OpenCode choice and credit switch
+
+Contract: bot-7b140b27:docs/opencode-harness-contract.md (audited). Windows decides nothing: the server says whether the seat may use OpenCode, which models exist and why one fails.
+
+### OpenCode function
+
+```mermaid
+flowchart LR
+  Picker[Model pickers: member editor and seat bar] -->|catalog has opencode| Name[Core BotProfileText.HarnessName = OpenCode]
+  Picker -->|display_name already names trial or credit| Model[Model list]
+  Page[Settings AI page] -->|/api/harness-auth row id opencode| Auth[existing sign-in row]
+  Page -->|/api/settings lists openCodeCredit| Switch[existing fieldless feature switch]
+  Approval[Seat approval entry] -->|harness opencode| Name
+```
+
+### OpenCode data flow
+
+```mermaid
+flowchart LR
+  Server[BellTeam server] -->|GET /api/models: key opencode only when allowed| Picker[ModelSelection]
+  Server -->|GET /api/settings item openCodeCredit| Switch[Settings AI page]
+  Switch -->|PATCH /api/settings/openCodeCredit enabled| Server
+  Server -->|failure codes OPENCODE_* with a plain message| Screen[message shown as received]
+```
+
+### OpenCode state
+
+| State | Event | Next state |
+|---|---|---|
+| not offered | catalog lists opencode | offered in the CLI picker |
+| not offered | catalog lacks opencode, stored choice is opencode | stored choice stays selected, shown as before |
+| offered | catalog reread without opencode | not offered |
+| switch hidden | settings list has no openCodeCredit | switch hidden |
+| switch off (default) | user turns it on, PATCH succeeds | switch on; credit models listed on the next catalog read |
+| switch on | user turns it off, PATCH succeeds | switch off |
+| switch off or on | PATCH fails | unchanged, error shown |
+
+A failure row's optional `code` is read by Core (`TimelineMessage.Message`): the eight contract codes show the app's own text in its language (every app reads the row there, so copy, quote and reply use it); any other row keeps the server's text.
+
+OpenCode is never a rate-limit fallback target or a background-agent choice; remote terminals do not offer it.
+
 ## System sender names (the automatic runner and the Owner)
 
 The server names its two fixed senders in Japanese (`src/member-identity.mjs`: id `scheduler` = 自動実行, id `user` = ユーザー). Core names them from the id, for Windows, Linux and Android. The server and the API are unchanged.
@@ -65,6 +106,39 @@ No state is kept or added: the name is built each time it is drawn.
 | drawn | language or Owner profile changes, then redraw | drawn with the new name |
 | drawn | row without an id (older server) | drawn with the server's name |
 | any | app restart | same rule, nothing persisted |
+
+## Room list preview (Windows, Linux, Android: Core)
+
+### Room list preview function
+
+```mermaid
+flowchart LR
+Rooms[GET /api/rooms recent.message] --> Preview[Core RecentMessage.Preview: drop Markdown marks, one line] --> Row[Room row subtitle]
+```
+
+### Room list preview data flow
+
+```mermaid
+flowchart LR
+Message[recent.message, Markdown as written] --> Kind{peer or empty?}
+Kind -->|yes| Fixed[localized fixed text]
+Kind -->|no| Plain[Markdig plain text, lines joined by one space]
+Plain -->|nothing left| Raw[message as written, lines joined]
+Fixed --> Sub[ConversationEntry.Subtitle]
+Plain --> Sub
+Raw --> Sub
+```
+
+A room summary, a room purpose and a member's work label are not messages and are shown as given. The server contract and the conversation view do not change.
+
+### Room list preview state
+
+No state of its own: the value is computed from the latest room read on every redraw.
+
+| State | Event | Next state |
+| --- | --- | --- |
+| rows shown | rooms read succeeds | rows shown, preview recomputed |
+| rows shown | rooms read fails or app stops | rows shown as before; a restart reads again |
 
 ## Machine seat controls in member conversations
 

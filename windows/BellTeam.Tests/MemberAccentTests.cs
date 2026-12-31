@@ -48,4 +48,27 @@ public sealed class MemberAccentTests
         var surface = Color.FromRgb(Over(accent.R, 0xF1), Over(accent.G, 0xEC), Over(accent.B, 0xFF));
         Assert.True(MemberAccent.Contrast(surface, MemberAccent.Ink(accent)) >= 4.5);
     }
+
+    // The reply quote sits inside a bubble tinted with any member's colour, so it paints its own opaque ground.
+    [Fact]
+    public void AReplyQuoteReadsAt45WhateverTheBubbleColour()
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                using var workspace = new Workspace();
+                var card = new MessageCard { Workspace = workspace, Message = new() { Id = "r", At = DateTimeOffset.Now, Message = "Done.", ReplyTo = new BellTeam.Core.ReplyReference("q", true, "Bell", "OK") } };
+                var box = LogicalTree.Find<System.Windows.Controls.Border>(card.Content).Single(border => border.BorderThickness.Left == 3 && border.Child is System.Windows.Controls.StackPanel { Children.Count: 3 });
+                var ground = ((SolidColorBrush)box.Background).Color;
+                Assert.Equal(255, ground.A);
+                Assert.All(((System.Windows.Controls.StackPanel)box.Child).Children.Cast<System.Windows.Controls.TextBlock>(), text => Assert.True(MemberAccent.Contrast(ground, ((SolidColorBrush)text.Foreground).Color) >= 4.5));
+            }
+            catch (Exception error) { failure = error; }
+            finally { System.Windows.Threading.Dispatcher.CurrentDispatcher.InvokeShutdown(); }
+        });
+        thread.SetApartmentState(ApartmentState.STA); thread.Start(); thread.Join();
+        Assert.Null(failure);
+    }
 }

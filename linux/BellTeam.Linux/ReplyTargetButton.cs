@@ -15,7 +15,11 @@ public sealed class ReplyTargetButton : Button
     public ReplyTargetButton(LinuxWorkspace model)
     {
         this.model = model;
-        var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { Icons.Draw(Icons.Send, 14, BellTheme.Violet), label, Icons.Draw(Icons.ChevronDown, 10, BellTheme.Violet) } };
+        // A Grid so that long member names end in an ellipsis in a narrow conversation.
+        label.TextTrimming = TextTrimming.CharacterEllipsis;
+        var chevron = Icons.Draw(Icons.ChevronDown, 10, BellTheme.Violet);
+        var content = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = 6, Children = { Icons.Draw(Icons.Send, 14, BellTheme.Violet), label, chevron } };
+        Grid.SetColumn(label, 1); Grid.SetColumn(chevron, 2);
         Classes.Add("plain"); Padding = default; HorizontalAlignment = HorizontalAlignment.Center; Margin = new Thickness(0, 0, 0, 8); IsVisible = false; Background = Brushes.Transparent;
         Content = new Border { Background = new SolidColorBrush(Color.Parse("#BFE8E0FF")), CornerRadius = new CornerRadius(99), Padding = new Thickness(11, 7), Child = content };
         AutomationProperties.SetName(this, LinuxStrings.MainWindow_BuildReplyTarget_1); Click += (_, _) => BuildMenu().ShowAt(this);

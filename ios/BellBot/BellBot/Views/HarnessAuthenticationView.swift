@@ -140,7 +140,7 @@ private struct HarnessAuthenticationRow: View {
             } label: {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(harness.name).foregroundStyle(BellTheme.ink)
+                        Text(harness.name).foregroundStyle(BellTheme.ink).fixedSize()
                         Text(harness.usageText).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                     }
                     Spacer()
@@ -174,19 +174,10 @@ private struct AuthenticationBadge: View {
     private var identifier: String { slot.map { "\(harness.id)-\($0)" } ?? harness.id }
 
     var body: some View {
-        HStack(spacing: 10) {
-            BellBadge(text: progress.badge, tone: progress.tone)
-                .accessibilityIdentifier("harness-auth-state-\(identifier)")
-            // 主ボタンは、利用者の操作が要る段階（ログインが必要・失敗・途中）だけ。使える行は控えめな矢印だけ。
-            if let action = progress.action {
-                Text(action)
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(1).fixedSize()
-                    .padding(.horizontal, 12).padding(.vertical, 7)
-                    .background(BellTheme.violet, in: Capsule())
-            } else {
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(BellTheme.muted)
-                    .accessibilityHidden(true)
-            }
+        // The badge moves above the button when the row has no room, so the AI's name is never split.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) { badgeAndAction }
+            VStack(alignment: .trailing, spacing: 6) { badgeAndAction }
         }
         .task { await load() }
         .task(id: loadFailures) {
@@ -201,6 +192,21 @@ private struct AuthenticationBadge: View {
                 do { try await Task.sleep(for: .seconds(3)) } catch { return }
                 if polling && !Task.isCancelled { await load() }
             }
+        }
+    }
+
+    @ViewBuilder private var badgeAndAction: some View {
+        BellBadge(text: progress.badge, tone: progress.tone)
+            .accessibilityIdentifier("harness-auth-state-\(identifier)")
+        // 主ボタンは、利用者の操作が要る段階（ログインが必要・失敗・途中）だけ。使える行は控えめな矢印だけ。
+        if let action = progress.action {
+            Text(action)
+                .font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(1).fixedSize()
+                .padding(.horizontal, 12).padding(.vertical, 7)
+                .background(BellTheme.violet, in: Capsule())
+        } else {
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(BellTheme.muted)
+                .accessibilityHidden(true)
         }
     }
 
@@ -302,9 +308,12 @@ struct HarnessAuthenticationView: View {
                         Label(limitLine, systemImage: "exclamationmark.triangle.fill").font(BellTheme.detailFont).foregroundStyle(BellTheme.warning)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text(progress.detail).foregroundStyle(progress.tone == .green ? BellTheme.ink : progress.tint)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("harness-auth-status")
+                    // OpenCode's wait line would ask for a code; the server's note below says what to paste.
+                    if !(flow.harness.id == "opencode" && progress == .waitingCode) {
+                        Text(progress.detail).foregroundStyle(progress.tone == .green ? BellTheme.ink : progress.tint)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("harness-auth-status")
+                    }
                     if progress == .done {
                         // 認証済みの画面で「いつ使うのか」を一文で。押す理由が無い時に押させない。
                         Label(flow.slot == nil && flow.harness.id != "claude" ? "\(flow.harness.usageText)。メンバーが認証の誤りで止まった時や、別のアカウントに替える時に認証し直します。"
@@ -385,7 +394,8 @@ struct HarnessAuthenticationView: View {
         case .waitingSite, .waitingCode, .sendingCode, .inTerminal, .confirming:
             if let auth = flow.auth {
                 AuthenticationInstructions(auth: auth, code: $input, busy: flow.busy || blocked,
-                                           showsServerText: false, sending: flow.sendingCode, onRespond: { response, ui in
+                                           showsServerText: false,
+                                           note: flow.harness.id == "opencode" ? auth.authUi?.message ?? auth.message : nil, sending: flow.sendingCode, onRespond: { response, ui in
                     run { try await flow.respond(response, for: ui) }
                 }, onTerminal: { text, submit, key in
                     Task { await perform { try await flow.sendTerminal(text: text, submit: submit, key: key) } }

@@ -1176,4 +1176,21 @@ Zajednički posao u ovoj sobi
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Stari podaci</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Brisanje i premještanje starih podataka</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automatizacija</value></data>
+  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>Probno razdoblje je završilo. Prijeđite na drugi AI ili model.</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Probna kvota za ovaj mjesec je potrošena. Prijeđite na drugi AI ili model.</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Vaša Google prijava je istekla. Prijavite se ponovno u „{0}“.</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>Još niste prijavljeni u OpenCode. Prijavite se u „{0}“.</value></data>
+  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>Kredit od 100 $ je potrošen. Prijeđite na drugi model.</value></data>
+  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>Ključ za kredit od 100 $ nije se mogao upotrijebiti. Provjerite postavke ključa.</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google je zauzet i sada nije mogao odgovoriti. Pričekajte malo i pošaljite ponovno.</value></data>
+  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Nije poslano jer je „Koristi kredit od 100 $ u OpenCodeu” isključeno. Uključite tu opciju ili prijeđite na probni model.</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Nije isporučeno: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Isporuka nije potvrđena: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Dovršetak nije potvrđen: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>Zaustavljeno: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Jezik kojim govore AI</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Jezik kojim pišem</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Koristi se u razgovoru, zahtjevima za odobrenje i naslovima zadataka. AI međusobno govore engleski. AI koji radi mijenja jezik od prvog razgovora nakon završetka tog posla.</value></data>
 </root>

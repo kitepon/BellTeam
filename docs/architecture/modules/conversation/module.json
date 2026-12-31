@@ -179,6 +179,7 @@
     "test/room-messenger.test.mjs",
     "test/room-preview-row.test.mjs",
     "test/room-registry.test.mjs",
+    "test/room-send-fold.test.mjs",
     "test/log-bad-line.test.mjs",
     "test/room-summary.test.mjs",
     "test/room-timeline-checkpoint.test.mjs",

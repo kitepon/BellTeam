@@ -60,6 +60,9 @@ struct RelocatedFeatureCard: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(20).bellCard()
+            } else {
+                // An empty Group never runs .task, so nothing would load the settings this card waits for.
+                Color.clear.frame(height: 0)
             }
         }
         .task {
@@ -122,7 +125,7 @@ private struct FeatureRow: View {
         HStack(spacing: 14) {
             SettingsIconTile(symbol: setting.look.symbol, tint: setting.look.tint, side: 38)
             VStack(alignment: .leading, spacing: 3) {
-                Text(setting.title).font(.headline).foregroundStyle(BellTheme.ink).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                Text(setting.title).font(.headline).foregroundStyle(BellTheme.ink).lineLimit(3).fixedSize(horizontal: false, vertical: true)
                 if let failure = setting.error {
                     // The code stays out of sight; the server's plain sentence is enough to act on.
                     Text(failure.message).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.warning).lineLimit(2)
@@ -159,6 +162,7 @@ extension FeatureSetting {
         case "cloudflare": ("lock.shield.fill", .orange, String(localized: "外からサーバーに接続する人をCloudflare Accessで確かめます"))
         case "diagnostics": ("stethoscope", .teal, String(localized: "鍵で守った窓口を開き、診断の集約先がアプリの不具合の記録を読み取れるようにします"))
         case "notifications": ("bell.badge.fill", .red, String(localized: "メンバーからの連絡をiPhoneとMacへ通知します"))
+        case "openCodeCredit": ("creditcard.fill", .blue, nil)
         case "onePassword": ("key.fill", .blue, String(localized: "1Passwordの保管庫の鍵をメンバーが使えるようにします"))
         case "thinkingDisplay": ("brain", .purple, String(localized: "AIが考えている内容を、会話に表示します。"))
         default: ("puzzlepiece.extension.fill", .gray, nil)

@@ -92,3 +92,11 @@ test('部屋一覧の最新行は、畳まれた機械の行を飛ばして直�
   assert.equal(recentTimeline([rows], keep).id, 'a')
   assert.equal(recentTimeline([rows]).kind, 'machine_event')
 })
+
+test('a single entry is appended to the named room and notifies its timeline; a failed write is only reported', async t => {
+  const f = await fixture(t)
+  await f.rows.entry('room-a', { schema: 'bellteam.room-timeline.v1', item: { id: 'send:s', kind: 'room_send_refused', at: '2026-12-31T00:00:00.000Z', room_send: 's', refused: [] } })
+  assert.deepEqual(f.events.at(-1).roomIds, ['room-a'])
+  await f.rows.entry('room-missing', { item: {} })
+  assert.equal(f.reports.length, 1)
+})

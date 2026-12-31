@@ -101,6 +101,34 @@ flowchart LR
   confirm -->|Close after a result| settings
 ```
 
+## OpenCode seats (Linux and Android)
+
+The server owns every fact (`/api/models`, `/api/settings`, `/api/harness-auth`, failure texts); the client only draws them. The key `opencode` is listed only when the seat may use it, `display_name` names the fuel, and credit models are listed only while the switch is on. Install, sign-in and failure messages use the existing rows. Both platforms use the same views.
+
+### OpenCode functions and data
+
+```mermaid
+flowchart LR
+  models["GET /api/models"] -->|key opencode, display_name names the fuel| picker[ModelPicker: CLI and model]
+  settings["GET /api/settings item openCodeCredit"] --> row[Settings, AI page: OpenCode row]
+  row --> editor[FeatureEditor: one switch]
+  editor -->|"PATCH /api/settings/openCodeCredit {enabled}"| server[(BellTeam server)]
+  picker -->|"save harness=opencode, model"| server
+```
+
+### OpenCode screen states
+
+```mermaid
+stateDiagram-v2
+  [*] --> Hidden: server lists neither opencode nor openCodeCredit
+  [*] --> Off: openCodeCredit enabled=false
+  Off --> On: save the switch
+  On --> Off: save the switch
+  Off --> Off: save fails, stored value stays
+  On --> On: save fails, stored value stays
+  Hidden --> Off: reopen on a server that offers it
+```
+
 ## Conversation seat controls
 
 The Linux main window and the Android phone shell attach the same `SeatControlBar` to the selected member. Rooms have no seat controls. The bar uses the Core `SeatControlApi` and the execution [capabilities contract](architecture/modules/execution/seat-capabilities.md). The existing inspector displays seat liveness from `seat.temporary_availability` and `seat.state`, separately from each operation’s capability status. The typed capability read distinguishes a legacy endpoint, a missing member, and an unavailable observation. Partial valid responses retain any known per-operation status. Saved settings come from the roster or the mode write receipt. Effective values come from the running seat and show as unconfirmed when the server has no observation. The mode write receipt alone determines whether the UI reports live application.
@@ -345,6 +373,7 @@ flowchart TD
 
 - 一覧の畳み（sidebar-collapsible-approval-top-20261209。オーナー2026-12-09「ルーム一覧と、メンバー一覧は畳めるようにしろ。決裁箱はルーム一覧の上に設置しろ」）：サイドバー（Android は一覧の頁）の「ルーム」「メンバー」の見出しは`SidebarGroups.Header`で、押すと畳み・開く（山形の印）。畳んだ印は`LocalSettings.CollapsedGroups`（`rooms`・`members`。空＝どちらも開く）に保存して次の起動も保つ。畳んでも見出しと件数は残り、承認待ちの行（`SeatApproval`）があれば橙の件数を見出しに出す（既読の数はクライアントに無いので出さない）。決裁箱の入口は、どちらも一覧の外（Linuxは検索の下の固定部、Androidは検索の下の入口の並びの先頭）に置き、一覧が畳まれても、スクロールしても常に見える。
 - アプリ内の言語選び（in-app-language-picker-20261209。オーナー2026-12-09「アプリの中にも作って」）：「表示」の頁の「言語」に、既定の「システムの言語に合わせる」と対応43言語（`config/i18n-locales.json`のid順）を各言語の自称で並べる（共通部品`SettingsLanguage`、自称表はCore`AppLanguage`）。選びは`LocalSettings.Language`（nullならOSの言語）に保存し、その場で`AppLanguage.Apply`が`CurrentUICulture`へ適用する。再起動は要らない：画面の文言は組む時に一度だけ引くため、`AppLanguage.Changed`を受けた`Launcher`が新しい`MainWindow`と`LinuxWorkspace`（新しい`BellApi`＝新しい言語の`Accept-Language`）を開いて古い窓を閉じ、「表示」の頁へ戻る。起動の最初にも`AppLanguage.Start`が保存した選びを適用する。言語ごとに変わる静的な文言（保持される定数）は`PerLanguage<T>`か式本体のプロパティにし、言語を変えても最初の言語のまま残らないようにする。選んだ言語は`BellApi`が全API呼び出しの`Accept-Language`として送る。OS任せの時は、読み取り（`GetAsync`）と`POST /api/setup/harness`だけがその時のUIの言語を送る。日本語以外の言語の資源ファイル（43言語×`.resx`）に日本語を残さない（試験`LiveLanguageTests`が検査する。かな・漢字を含むのは`ja`と`zh-*`だけ）。設定ファイルが壊れていれば起動はOSの言語のまま、頁が理由を出す。
+- AIが話す言語（owner-language-20261231。契約は[owner-language.md](architecture/owner-language.md)「Settings item」）：「表示」の頁で、アプリの「言語」一覧のすぐ上に1行のプルダウンと注記を置く（44行を越えずに見えるように。プリンセス裁定 2026-12-31）。`GET /api/owner`に`language`が無い古いサーバーでは何も出さない。選びはCoreの`ChooseOwnerLanguageAsync`が`{"language"}`だけを`PATCH /api/owner`で保存し、失敗したら保存値を読み直してエラー文を出す。アプリの表示言語とは別の値で、互いに変えない。Androidは同じ頁を共用する。
 - 接続先・窓の大きさ・通知の設定・ログイン情報はCoreの`LocalSettings`（`SpecialFolder.LocalApplicationData`＝`$XDG_DATA_HOME`、既定`~/.local/share`）の`BellTeam/`に置く。アプリ本体とは別の場所で、削除しても残す。
 - ルームに自分のアバターが無い時は、一覧の行で既定の宛先Bot（`defaultBotId`）のアバターを表示だけする（Core`ConversationEntry.FallbackBot`、`AvatarUrl`が選ぶ。無い時は従来の部屋アイコン）。ルームの設定は自前のアバターを未設定のまま扱い、「写真を取り外す」の保存で`avatar: ""`を送って既定Botのアバターへ戻す。メンバーの小画像・大画像のシート（`AvatarActionsView`。Androidも同じ部品）には「小画像を削除」「大画像を削除」が付き、`AvatarImageSession.ClearAsync`が`PATCH /api/bots/{id}`へ該当画像の3項目を空・crop nullで送る（冪等で読み戻しなし）。
 - ワークスペース枠（契約は[workspace](architecture/modules/workspace/README.md)の`workspace-panel`）：会話の右上のフォルダのボタン（メンバーの会話ではそのメンバーの、ルームでは`roomId`を送り、サーバーが部屋の全メンバーのタブをまとめて出す）と、メッセージ本文のパス（絶対パス`/srv/…/…`は2区間以上、相対パスは`/`を含み拡張子で終わる`docs/plan.md`。判定はCore`PathLinks.Path`。本文の中でも`コード`でも）と`[名](file:///…#L3)`リンク（`PathLinks.FromFileUrl`が`#L…`を外す）の押下が、`WorkspacePanel.OpenAsync`で`POST /api/workspace/panel-ticket`（`{botId, roomId, path}`。部屋は`botId`なしで`roomId`。旧サーバーは`roomId`を無視する。Core`Workspace.WorkspacePanelAsync`）の30秒・単発のチケットを取り、返った`openPath`をサーバーのオリジンへ付けて既定のブラウザで開く。ファイルの読み書き・編集・Diffはパネル（サーバー配信）が行う。失敗は理由付きで会話の操作行に出す。SSEの`browser_session_opened`（Core`Workspace.BrowserSessionOpened`）で`FirstForBot`（0→1）かつ`ownerBotId`のBot（またはそれを含むルーム）の会話が出ている時、`WorkspacePanel.AutoOpenBrowser`が`tab=browser`付きでパネルを開く。`IsOpen`の間は開かない（外部ブラウザの閉じは見えないので、Linuxは起動ごとに1回）。開いたパネルの会話（BotかルームのID）は`WorkspacePanel`が覚え、Androidで通知・作業グラフから別の会話へ移るために`PhoneShell.OpenConversationAsync`がパネルの頁を閉じても覚えたままにし、その会話へ戻ると`RestoreAsync`が開き直す。利用者が自分でパネルを閉じるとその会話は忘れる（今回の起動の間だけ。Linuxはブラウザのタブが残るので何もしない。オーナー報告 2026-12-07）。
@@ -427,7 +456,7 @@ Mac版・Windows版と同じ共通6セクション設定構造（最上段「要
 - 機械席の画面（a471。契約は[画面の観測](architecture/modules/execution/screen-observation.md)、計画はKiroの`plan_claude-machine-interface-20261120`の契約6）：`GET /api/bots/:id/screen`の応答の`machine`（真偽値。機械モードで起動したClaudeの席だけ`true`、端末の席は`false`、無ければ`false`として今まで通り）をCoreの`Workspace.ScreenMachine`が持つ（画面を開くたびに`false`から読み直す）。`true`の間、`ScreenView`は鍵のバー（取消・Tab・決定・中断・矢印・数字）を出さず、画面の文字と状態行は今まで通り出す。許可の帯は今まで通り`GET …/screen/approval`の読みだけで動き、求めが来ている間だけ帯を単独で出す。
 - 会話の画像を押すと窓いっぱいの画像ビューア（`ImageGallery`。task a278、Mac a275に倣う）が開く。画像は契約`image-original`の`image_urls[i]`（原寸のまま）を1回だけ読み、ホイール（ポインターの位置を中心に拡大）・ピンチで拡大（フィットの1〜8倍、フィット以下には縮めない）、拡大中はドラッグで動かし、ダブルクリックでフィット⇔等倍（等倍が2倍未満なら2倍）に切り替え、`+` `-` `0`でも操作できる（`ZoomView`が計算。ピンチは`PinchGestureRecognizer`でタッチ操作の実機確認はまだ）。右上の3つのボタンが「ダウンロード」（Ctrl+S。保存ダイアログで、名前はURL末尾に画像の型の拡張子を合わせたもの）、「ほかのアプリで開く」（Ctrl+O。`$TMPDIR/bellteam-images/`へ原寸を書き`xdg-open`。失敗は「開けるアプリが見つかりません。ダウンロードして開いてください」と平易に示し、xdg-open名と終了コードは標準エラーのログにだけ出す）、「画像をコピー」（Ctrl+C）。LinuxにはOS共通の共有シートが無いため、共有はこの2つで代える。結果と失敗は画面下の帯に出し、握りつぶさない。
 - Cloudflare Accessのブラウザーでのログイン（WindowsはWebView2）はLinuxにまだ無い。ログインが必要な接続先では、その旨と「接続先を変更」を出す。LANのHTTP接続には要らない。
-- 返信（task a272。契約は[reply.md](architecture/modules/conversation/reply.md)、Windowsのa271と同じCore：`ReplyReference`・`StartQuote`・`CancelQuote`・`JumpToAsync`・`ScrollToMessage`）：吹き出しの右下の下に常に見える小さな3つのアイコン（返信・転送（箱から真上へ出る矢印。返信の矢印と見分けるため。a310）・コピー。a304、Owner 2026-11-17、全プラットフォーム共通の仕様。コピーは発言の全文）の返信か、本文の右クリック「返信」「引用して返信」（選んだ範囲だけ。1つの段落の中だけで、段落をまたぐ選択は最初の段落）で、入力欄の上に「◯◯への返信／◯◯の発言の一部への返信」の帯を出す（×で取り消し。送信できたら空にし、失敗したら下書きと一緒に戻す）。送った行は本文の上に引用の箱を出し、押すと元の行へ移って短く光らせる。範囲の引用は元の本文の中で見つかれば選択の色で3秒塗る（見つからなくても移動はする）。元が消えている時は固定文「元のメッセージを表示できません」だけで押せず、範囲の引用なら保存された抜粋の下にその固定文を出す。引用は履歴の`reply_to`の保存済みの写しだけから描き、読み直して結び直さない。
+- 返信（task a272。契約は[reply.md](architecture/modules/conversation/reply.md)、Windowsのa271と同じCore：`ReplyReference`・`StartQuote`・`CancelQuote`・`JumpToAsync`・`ScrollToMessage`）：吹き出しの右下の下に常に見える小さな3つのアイコン（返信・転送（箱から真上へ出る矢印。返信の矢印と見分けるため。a310）・コピー。a304、Owner 2026-11-17、全プラットフォーム共通の仕様。コピーは発言の全文）の返信か、本文の右クリック「返信」「引用して返信」（選んだ範囲だけ。1つの段落の中だけで、段落をまたぐ選択は最初の段落）で、入力欄の上に「◯◯への返信／◯◯の発言の一部への返信」の帯を出す（×で取り消し。送信できたら空にし、失敗したら下書きと一緒に戻す）。送った行は本文の上に引用の箱を出し、押すと元の行へ移って短く光らせる。範囲の引用は元の本文の中で見つかれば選択の色で3秒塗る（見つからなくても移動はする）。元が消えている時は固定文「元のメッセージを表示できません」だけで押せず、範囲の引用なら保存された抜粋の下にその固定文を出す。引用は履歴の`reply_to`の保存済みの写しだけから描き、読み直して結び直さない。引用の箱は不透明の`#E6E2F8`（白の上のViolet薄塗り。Windowsと同じ）で、名前は`Violet`、本文と注記は`Muted`（吹き出しの色によらず4.5:1以上。`ReplyTests`が確かめる）。
 - 決裁箱の答え（ab-linand、2026-12-06、Kitepon.ApprovalBox.Client 0.9.0、SHA-256 f532ac2f…03e3。Androidも同じ画面と部品）：選択肢・コメント・添付を1回の答えで送る。`IApprovalSource.AnswerAsync(…, attachmentIds)`が`option_id`＋`text`＋`attachment_ids`を運び、添付は答えの下書きとして`UploadDraftAsync`／`DeleteDraftAsync`で決裁箱側に置く（1つ20MB、画像と文書だけ。拒否は`refused:too_large`・`refused:unsupported_type`として画面に出す）。選択肢を選ぶ段にコメント欄とファイルの添付・外すが並び、「選ばずに、指示を書いて返す」でも添付できる。部品の添付の口はV1だけで、ピアの道では`Refused("attachments_unsupported")`（ナユタ裁定）。BellTeamの拡張部品（デルタ #3470）の経路は通らない。
 - 決裁箱の秘密入力（t03c、2026-12-16、Kitepon.ApprovalBox.Client 0.10.0、SHA-256 dfcc3d97…758d。Androidも同じ画面と部品）：`input_mode: "secret"`の決裁は選択肢を持たず、詳細の「答える」の段に、伏せ字の欄（「秘密の値」。「表示」「隠す」で切り替え）と「答える」「入力を断る」を出す（選ぶ・指示を書く・添付は出さない）。口`IApprovalSource`に`IsSecret(id)`と`AnswerSecretAsync(id, secret?, version)`を足し、`ClientApprovalSource`が部品の`Decision.IsSecret`と`ApprovalBoxClient.AnswerSecretAsync(decision, secret)`（/v1だけ。`{version, secret}`か`{version, secret_cancelled:true}`。ピアの道は`Refused("secret_unsupported")`）へ渡す。値の持ち主は画面の1つの`TextBox`だけ（同じ決裁の再描画では同じ欄を使い、別の決裁・戻る・送信後は空にして捨てる）で、ログ・ファイル・履歴・`ViewDecision`には置かない。送ったあとは結果（Accepted／Refused／Unknown／Conflict）によらず欄を空にし、やり直しは打ち直す。答え済みの秘密の決裁は選択肢の代わりに「秘密の値を入力しました」の1行（値は部品も持たない。`DecisionAnswer.SecretSubmitted`）。BellTeam本体の`/api/approvals`は通らない（Web・Appleは別の経路）。部品は`Decision.InputMode`と`AnswerSecretAsync`をインディビリアが0.10.0で足した（工程 t03c0）。試験は`ApprovalsSecretTests`。
 - 更新画面のブラウザ行（n1、2026-12-19、設計は[ブラウザ](architecture/modules/browser/README.md)「Managed browser runtime」P3・[browser-runtime-update.md](architecture/modules/runtime/browser-runtime-update.md)。Androidも同じ画面）：サーバーの`bellteam.updates.v1`の部品`browser-runtime`（種別`companion`）を、一覧の1行で出す。行の下の1文はサーバーの`status.line`（版の比較は出さない）、右の札は更新中（再起動の仕事が動いている間）だけ。「再起動」は`status.actionRequired`が真で`status.action`が`restart`の時だけ（`UpdateScreen.Restartable`）、押すと`PlanAsync("browser-runtime", "restart")`で計画を取り、既存の確認カード（`PlanWording`の再起動の文）を通ってから実行する（更新の候補・判定・変更点には入らない：`UpdateScreen.Updatable`）。版・状態・スロットごとの状態・直近の詰まり・疎通は、閉じた「詳細」の中の`component.Runtime`（`components[].browserRuntime`、Coreのレニエント読み。無い・壊れていれば行だけ）。Coreはアニス所有（a2c、222dda1e7）で、Linuxは読むだけ。
@@ -440,6 +469,38 @@ Mac版・Windows版と同じ共通6セクション設定構造（最上段「要
 - ルームv2の画面（task room-v2-client-linux-android-neon。データ側と契約はCore・[rooms.md](architecture/modules/conversation/rooms.md)、Windowsアーキテクチャのルームv2の節が正本。AndroidはこのLinuxの画面をそのまま使う）：宛先の帯のメニューは「デフォルト・自動判定・全員」とメンバーのチェック（`Workspace.SetSendMode`・`ToggleReplyMember`）、行の見出しは`TimelineMessage.RoomMember`（Ownerの行は`ReplyTarget.RoomRowTo`）。部屋の編集（`RoomEditorView`）の「デフォルト送信先（統括）」は、チェックしたメンバーから選び、選ばない間は`Room.DefaultBotId`のまま（未設定なら先頭のメンバーを示す）。外したメンバーが既定なら空に戻す。保存は`RoomSettings.DefaultBotId`を`defaultBotId`で送る。
 
 - 外部のアドレスを開く処理は`ExternalLink.Launch`の一か所（既定は.NETのシェル実行＝xdg-open）。シェルの無いアプリ（Android）が`Opener`を差し替えるための窓口で、Linuxの動作は変わらない。
+
+## Main window column widths
+
+The window may be 900 px wide. The sidebar, a 5 px splitter, the conversation and the detail panel must fit in that width at every sidebar size, so the sidebar's maximum follows the window width and the panel.
+
+### Column functions
+
+```mermaid
+flowchart LR
+  Fit[Keep the four columns inside the window] --> Limit[Limit the sidebar width]
+```
+
+### Column data
+
+```mermaid
+flowchart LR
+  Width[window width] --> Rule["sidebar max = clamp(width - 5 - conversation min 290 - panel 280 or 0, 320, 420)"]
+  Panel[panel shown] --> Rule
+  Drag[splitter drag] --> Sidebar[sidebar column]
+  Rule --> Sidebar
+```
+
+### Column states
+
+```mermaid
+stateDiagram-v2
+  [*] --> PanelHidden
+  PanelHidden --> PanelShown: panel toggled on or a selection opens it, limit recomputed
+  PanelShown --> PanelHidden: panel toggled off, page or no selection, limit recomputed
+  PanelShown --> PanelShown: window resized, limit recomputed
+  PanelHidden --> PanelHidden: window resized, limit recomputed
+```
 
 ## 画面の文言（多言語対応 第1段）
 
@@ -472,6 +533,42 @@ installerは公開版`linux-app`から、このCPUの`BellTeam-linux-<x64|arm64>
 ## 公開
 
 公開は`.github/workflows/publish-linux-app.yml`を既定ブランチで手動実行する（担当はネオン）。Linuxの試験を通してから`scripts/package-linux-app.sh`で2つのCPUの配布物・`SHA256SUMS`・`install-linux.sh`を作り、GitHubの公開版`linux-app`（タグも同名で、公開した版のcommitへ動かす）の中身を置き換える。題名に`linux/BellTeam.Linux`の`Version`を出す。版はWindowsと同じく手で上げる：利用者に見える変更を公開する時は同じPRで`Version`を上げ、設定の「アプリの版」が新旧で変わるようにする（0.1.0の再公開を繰り返さない。a324）。導入済みのアプリに新しい版を知らせる仕組み（アプリ自身の更新通知）はWindows・Macにも無い共通の未定仕様で、今は利用者が導入の1行を再実行して取る。ロゴ横の「Update」バッジと設定の「アップデート」はBellTeam本体の更新で、アプリ自身の版は扱わない。公開の実行（トロニー裁定 2026-11-23）：CIのシークレットは無い（オーナーのGitHubトークンはカードの外にある）ため、公開はネオンの席から行う。手順はワークフローと同じ：`linux/fetch-login-billing.sh`でピン留めの`Kitepon.LoginBilling.Desktop`（sha256照合つき）を`linux/packages-local`へ、`linux/fetch-approval-box-client.sh`でピン留めの`Kitepon.ApprovalBox.Client`を`linux/packages-approval-box`へ置き、`dotnet test linux/BellTeam.Linux.slnx -c Release`、`scripts/package-linux-app.sh dist`（Googleのデスクトップ用クライアントのJSONはコミットしないビルド設定の`config/google-desktop-oauth.json`にあり、CIには置かないので、CIのワークフローではなくこの席で行う）、`gh release upload`／`gh release edit`（`--latest=false`）。ワークフローの取得の一手（`LOGIN_BILLING_READ_TOKEN`）は、あとでトークンができた時のために残す。本番のWorker（ブレッディ）が`product.json`に入るまで、ストア用・ローリング用の公開はしない（それまでmainのビルドはテストWorkerを向く）。この公開版は「Latest」にしない。「Latest」は本体の更新カタログが使い（`scripts/container-update-host.py`）、カタログの選び方は`updates-`で始まるタグだけを読むため、`linux-app`はカタログに混ざらない。
+
+### App release functions
+
+```mermaid
+flowchart LR
+  Bump[Raise Version in the Linux and Android csproj] --> Test[Linux tests]
+  Test --> Pack[package-linux-app.sh: x64 and arm64]
+  Test --> Aab[android/build-release.sh: signed AAB]
+  Pack --> Rolling[Replace GitHub release linux-app]
+  Aab --> Play[Google Play upload, owned by Cielo]
+```
+
+### App release data
+
+```mermaid
+flowchart LR
+  Main[main commit with the raised Version] --> Pack[packages, SHA256SUMS, install-linux.sh]
+  Main --> Aab[AAB, versionCode = build time]
+  Secrets[untracked Google client JSON, upload key, google-services.json] --> Pack
+  Secrets --> Aab
+  Pack --> Rolling[release linux-app, titled with Version]
+  Aab --> Play[Google Play track]
+```
+
+### App release states
+
+```mermaid
+stateDiagram-v2
+  [*] --> Bumped: version-only commit
+  Bumped --> Verified: tests and builds pass
+  Bumped --> Bumped: failure, fix and rebuild
+  Verified --> Merged: main PR
+  Merged --> Published: publish from the seat or Play upload
+  Merged --> Merged: publish failure, rerun
+  Published --> [*]
+```
 
 ## まだ無いものと計画
 

@@ -4,7 +4,7 @@
 
 標準でPython 3・pip・venv・Python開発ヘッダ、Node/npm・Corepack、GCC/G++・make・pkg-config・CMake、git・GitHub CLI（`gh`）・curl・rsync・ripgrep・jq・zip/unzipが使える。他の言語のランタイム、言語ごとの依存関係、複数の版は、自分のプロジェクト内に置く。OSパッケージ（`.deb`）が要る時は、後の「OSパッケージ」の手順で自分のプロジェクトへ展開する。`sudo apt-get install` は、コンテナが読み取り専用なので失敗する。
 
-GitHubの認証情報はコンテナイメージに含めない。全Botが共有の`/srv/bellteam/shared/tools/github/`を使う（オーナー裁定 2026-09-25）。BellTeamは全Botの環境で`GH_CONFIG_DIR`を`gh/`へ、`GIT_CONFIG_GLOBAL`を`gitconfig`へ向けるので、`gh auth login`と`git config --global`の結果はコンテナ更新や再設置で消えない。認証が切れた時は、どのBotの席からでも`gh auth login`を一度実行すれば全員に効く。
+GitHubの認証情報はコンテナイメージに含めない。全Botが共有の`/srv/bellteam/shared/tools/github/`を使う（オーナー裁定 2026-09-25）。BellTeamは全Botの環境で`GH_CONFIG_DIR`を`gh/`へ、`GIT_CONFIG_SYSTEM`を`gitconfig`へ向け、席のHOMEの`.gitconfig`が無ければ`gitconfig`へのリンクを作るので、`gh auth login`と`git config --global`の結果はコンテナ更新や再設置で消えない。自分の`HOME`を持つスクリプトの`git config --global`は、そのHOMEへ書き、共有の`gitconfig`は変えない。認証が切れた時は、どのBotの席からでも`gh auth login`を一度実行すれば全員に効く。
 
 gitの作者とコミッターは、各設置の`shared/tools/github/gitconfig`（`git config --global user.name`・`user.email`で設定する）を使う。新しい設置では本体がこのフォルダを作り、`user.name`・`user.email`が無い時だけ中立の名義（`BellTeam Bot`・`bot@bellteam.invalid`）を書く。自分の名義にするには`git config --global`で上書きする。設置の設定ファイル`shared/tools/install-config/install.json`に`gitIdentity`（`name`・`email`）を置いた設置では、全Botの環境の`GIT_AUTHOR_NAME`・`GIT_AUTHOR_EMAIL`・`GIT_COMMITTER_NAME`・`GIT_COMMITTER_EMAIL`にその身元を固定する（SEC-111）。環境変数は`git -c user.email=...`より強いので、席が`-c`で別のメールアドレスを渡しても置き換わらない。CodexとCursorの席へは`src/harness-config.mjs`の変数名の一覧で渡す。
 

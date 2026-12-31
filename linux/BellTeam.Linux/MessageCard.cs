@@ -32,6 +32,7 @@ public sealed class MessageCard : ContentControl
     private RemoteImages? stackImages;
     private StackPanel? stack;
     private TextBlock? heading;
+    private StackPanel? sendLines;
     private MarkdownView? body;
     private RemoteImages? images;
     private StackPanel? imagePlaceholder;
@@ -222,7 +223,8 @@ public sealed class MessageCard : ContentControl
         quoteName = new TextBlock { FontSize = 13, FontWeight = FontWeight.Bold, Foreground = BellTheme.Violet, TextTrimming = TextTrimming.CharacterEllipsis };
         quoteText = new TextBlock { FontSize = 14, FontWeight = FontWeight.Normal, Foreground = BellTheme.Muted, TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis };
         quoteNote = new TextBlock { FontSize = 13, FontWeight = FontWeight.Normal, Foreground = BellTheme.Muted, Margin = new Thickness(0, 3, 0, 0) };
-        var quoteBox = new Border { BorderBrush = BellTheme.Violet, BorderThickness = new Thickness(3, 0, 0, 0), Background = new SolidColorBrush(Color.FromArgb(40, 0x61, 0x47, 0xD4)), Padding = new Thickness(10, 6), Child = new StackPanel { Children = { quoteName, quoteText, quoteNote } } };
+        // Opaque (the Violet tint over white), so the text keeps 4.5:1 whatever colour the bubble has.
+        var quoteBox = new Border { BorderBrush = BellTheme.Violet, BorderThickness = new Thickness(3, 0, 0, 0), Background = new SolidColorBrush(Color.FromRgb(0xE6, 0xE2, 0xF8)), Padding = new Thickness(10, 6), Child = new StackPanel { Children = { quoteName, quoteText, quoteNote } } };
         quoteButton = new Button { Classes = { "plain" }, Content = quoteBox, Background = Brushes.Transparent, Padding = default, HorizontalContentAlignment = HorizontalAlignment.Stretch, HorizontalAlignment = HorizontalAlignment.Stretch };
         quoteButton.Click += (_, _) => { if (Message.ReplyTo is { Available: true } quote) _ = workspace.JumpToAsync(quote); };
         // 引用して返信: only the selected part of this message's text is quoted (reply.md "Quoting a selected part"). The shown text is rendered markup, so no raw offset is known and none is sent.
@@ -239,7 +241,7 @@ public sealed class MessageCard : ContentControl
         actionRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { timeLine, actions } }; Grid.SetColumn(actions, 1);
         // A room's incoming row carries its sender avatar at the top left of the bubble (below); the free opposite side is kept short.
         avatar = (workspace.IsRoom || speaking) && !outgoing ? new AvatarTile { Width = 44, Height = 44, CornerFactor = .25, Workspace = workspace } : null;
-        headRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 5), HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left };
+        headRow = new StackPanel { Margin = new Thickness(0, 0, 0, 5), HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left };
         if (avatar is null) headRow.Children.Add(stackName);
         else
         {
@@ -257,7 +259,8 @@ public sealed class MessageCard : ContentControl
             avatarHead = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Children = { avatarButton, words } }; Grid.SetColumn(words, 1);
             stack.Children.Insert(0, avatarHead);
         }
-        var column = new StackPanel { Children = { headRow, stackImages, bubble, actionRow } };
+        sendLines = new StackPanel { Margin = new Thickness(5, 3, 5, 0) };
+        var column = new StackPanel { Children = { headRow, stackImages, bubble, sendLines, actionRow } };
         var spacer = OperatingSystem.IsAndroid() ? 14 : 24;
         layout = new Grid { Margin = outgoing ? new Thickness(spacer, 0, 0, 0) : new Thickness(0, 0, spacer, 0) };
         layout.Children.Add(column);
@@ -308,6 +311,9 @@ public sealed class MessageCard : ContentControl
         var senderName = message.Kind == "peer" ? workspace.PeerName(message) : !isRoom ? workspace.SpeakerName(message) : message.HeaderMember is not { } who ? null
             : outgoing ? ReplyTarget.RoomRowTo(message.ToSeat is { IsClone: true } to ? CloneChat.Name(workspace.MemberEntry(who.Id)?.Bot?.Name ?? title!, to.Number) : title!)
             : message.FromSeat?.IsClone == true ? workspace.CloneSender(message) ?? title : workspace.MemberEntry(who.Id)?.Bot?.RoomHeader ?? title;
+        // rooms.md 一回の送信は一行: a folded room row names every recipient and says under the bubble who was not reached.
+        var send = Timeline.RoomSend(message);
+        if (send is not null) senderName = send.Recipients;
         var hasStack = urls.Length > 1;
         // A forwarded or shared row: the Owner's comment in the bubble's own text, the content as a quoted block (forward.md "History").
         var origin = message.Origin is { Kind.Length: > 0 } known ? known : null;
@@ -321,6 +327,12 @@ public sealed class MessageCard : ContentControl
         bubble!.IsVisible = hasBubble || avatar is not null;
         heading!.Text = senderName ?? ""; heading.IsVisible = !hasStack && !inlineName && !string.IsNullOrEmpty(senderName);
         UpdateAccent();
+        stackName.TextWrapping = heading.TextWrapping = send is null ? TextWrapping.NoWrap : TextWrapping.Wrap;
+        stackName.TextTrimming = send is null ? TextTrimming.CharacterEllipsis : TextTrimming.None;
+        sendLines!.Children.Clear();
+        foreach (var line in send?.Lines ?? [])
+            sendLines.Children.Add(new TextBlock { Text = line.Text, FontSize = 12.5, Foreground = line.Danger ? BellTheme.Red : BellTheme.Muted, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Right });
+        sendLines.IsVisible = sendLines.Children.Count != 0;
         images!.Update(hasStack ? [] : urls, outgoing); images.IsVisible = urls.Length == 1;
         var count = message.ImageCount ?? 1;
         imageLabel!.Text = count > 1 ? LinuxStrings.ForwardViews_Share_2(count) : LinuxStrings.AvatarEditor_Images_1;

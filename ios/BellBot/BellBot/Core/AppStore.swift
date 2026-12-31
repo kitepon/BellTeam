@@ -703,6 +703,21 @@ final class AppStore: ObservableObject {
         return rooms
     }
 
+    /// Saves only the language. After any error the stored value is read again, so the screen never shows an unsaved choice.
+    func chooseOwnerLanguage(_ id: String) async -> Error? {
+        do {
+            let saved: OwnerResponse = try await api.patch("/api/owner", body: ["language": id])
+            owner?.language = saved.owner.language
+            return nil
+        } catch let error where BellAPIError.isAuthenticationError(error) {
+            requireLogin(for: error); return nil
+        } catch {
+            api.diagnostics.report(error, path: "/api/owner", method: nil, observation: .write)
+            if let read: OwnerResponse = try? await api.get("/api/owner?avatar=omit") { owner?.language = read.owner.language }
+            return error
+        }
+    }
+
     private func withResolvedOwnerAvatar(_ fetched: Owner) async throws -> Owner {
         var owner = fetched
         let request = AvatarRequest(inline: owner.avatar, version: owner.avatarVersion,

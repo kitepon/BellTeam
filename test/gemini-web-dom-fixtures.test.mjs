@@ -131,6 +131,15 @@ test('composer-scope: a notebook title with 送信 / Send / Stop is neither the 
   assert.equal(running.sandbox.document.querySelectorAll(SEL.send).length, 0)
   assert.equal(running.sandbox.document.querySelectorAll(SEL.stop).length, 1)
 })
+test('composer-signed-in: without input-area-v2 the form composer gives exactly the send button, and exactly the stop button while generating (fixture-signed-in)', async () => {
+  const ids = (sandbox, sel) => sandbox.document.querySelectorAll(sel).map(e => e.getAttribute('data-test-id'))
+  const ready = (await page('composer-signed-in')).sandbox
+  assert.deepEqual(ids(ready, SEL.send), ['send-button']); assert.deepEqual(ids(ready, SEL.stop), [])
+  assert.equal(runInNewContext('(' + BUSY_OF + ')(null)', ready), false)
+  const running = (await page('composer-signed-in-generating')).sandbox
+  assert.deepEqual(ids(running, SEL.stop), ['stop-button']); assert.deepEqual([...ids(running, SEL.send), ...ids(running, SEL.sendLabel)], [])
+  assert.equal(runInNewContext('(' + BUSY_OF + ')(null)', running), true)
+})
 test('every fixture under test/fixtures/gemini-web is scrubbed: no real email, chat id, token or query string (fixture-no-pii)', async () => {
   for (const name of await readdir(dir)) {
     const text = await readFile(new URL(name, dir), 'utf8')

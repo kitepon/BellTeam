@@ -122,7 +122,7 @@ flowchart TD
 | --- | --- | --- |
 | 検証 | `RoomMessenger.sendroommessage` | 部屋なし404、Bot投稿は`ROOM_SENDER_INVALID`、本文が文字列でなければ`MESSAGE_REQUIRED`、modeが不正/memberで宛先なしは`ROOM_MODE_INVALID`、メンバー外は`ROOM_TARGET_INVALID`、メンバー無しは409 `ROOM_NO_RECIPIENT`。旧`kind`/`schedule`は受けて無視する（予定投稿の廃止まで） |
 | 宛先 | 同上 | 省略は`default`（旧`targets`は`member`）。`auto`は自動選択が無効でも既定の宛先へ送る（止めない） |
-| 送信 | 親の`sendroommessage`（Ownerは宛先ごとに親の`DurableMessageReceipts.enqueueUserTurn`、予定は子の`room.post`→`sendmessage`） | Ownerの宛先は直接チャットと同じ耐久受領（画像・返信・転送・ファイルも同じ検証）。宛先ごとに独立。一部の失敗は`failed`に残し、全員失敗の時だけ最初の拒否を返す。席が使用中・ログイン待ちでも受領は`queued`のまま（`failed`にしない） |
+| 送信 | 親の`sendroommessage`（Ownerは宛先ごとに親の`DurableMessageReceipts.enqueueUserTurn`、予定は子の`room.post`→`sendmessage`） | Ownerの宛先は直接チャットと同じ耐久受領（画像・返信・転送・ファイルも同じ検証）。宛先ごとに独立。2件以上なら同じ`roomSend`の印を各受領へ渡す（[rooms.md](rooms.md#一回の送信は一行owner決定-k-vrq7g22026-12-31設計)）。一部の失敗は`failed`に残し、全員失敗の時だけ最初の拒否を返す。席が使用中・ログイン待ちでも受領は`queued`のまま（`failed`にしない） |
 | 選定 | `chooseRoomMember` | 問いは「担当が一人に決まるか」と「誰の役割か」の二つだけ。決まらない/確信0.6未満/不正な答え/HTTPや例外/キー無し/メンバー一人は`jev-fallback` |
 
 部屋専用の返信担当・silent・routing状態・部屋ごとの配送状態行は無い。各宛先の配送結果は、その宛先の通常の会話の配送状態である。
