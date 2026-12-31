@@ -2,7 +2,7 @@
 
 本書を BellTeam の現行設計の正本とする。本書は**現在成立させている製品契約**のみを記録し、未実装の項目は実装済みとして扱わない。
 
-- 機能の関係・データ所有・実関数への入口：[全体機能図](architecture/feature-map.md)、[全体データフロー](architecture/data-flow.md)、[担当と変更手順](architecture/module-ownership.md)
+- 機能の関係・データ所有・実関数への入口：[全体機能図](architecture/modules/diagrams/README.md)、[全体データフロー](architecture/data-flow.md)、[担当と変更手順](architecture/module-ownership.md)
 - ドキュメント全体の索引：[docs/README.md](README.md)
 
 ---

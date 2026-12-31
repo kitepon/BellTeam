@@ -6,7 +6,7 @@
 
 「変更ファイル」欄はワークスペースのトップ（ウェルカム画面）だけに出し、ファイル・内蔵ブラウザ・Diff を開くと自動で隠す（共通パネル内の規則で、4OSのアプリ側に変更はない）。
 
-パネルの状態遷移（タブ・空状態・右端レール・変更ファイル欄）は [src/workspace/README.md](../../../../src/workspace/README.md) が正本。全体計画とデータフローは [workspace-files-and-html-preview-plan.md](../../workspace-files-and-html-preview-plan.md) を参照。接続情報は [module.json](module.json) から [全体機能図](../../feature-map.md) へ合成する。
+パネルの状態遷移（タブ・空状態・右端レール・変更ファイル欄）は [src/workspace/README.md](../../../../src/workspace/README.md) が正本。全体計画とデータフローは [workspace-files-and-html-preview-plan.md](../../workspace-files-and-html-preview-plan.md) を参照。接続情報は [module.json](module.json) から [全体機能図](../diagrams/README.md) へ合成する。
 
 ## 公開窓口（`provides`）
 
@@ -52,4 +52,4 @@ flowchart LR
 | セッション(L) | 12 時間経過・本体の再起動・64 件超による追い出し | なし |
 | なし | ほかの方法で認証されたページ要求 | なし、ページ要求の `Accept-Language` で描画 |
 
-[接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
+[接続情報](module.c4) / [共通の変更手順](../../module-ownership.md)

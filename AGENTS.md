@@ -5,13 +5,13 @@
 関連する正本（本書へ複製しない）：
 - 構造・導入・起動手順：[README.md](README.md)、[docs/current-design.md](docs/current-design.md)
 - 常駐 Bot 共通の製品規範：[config/common-agents.md](config/common-agents.md)
-- 機能図・担当と変更手順：[docs/architecture/feature-map.md](docs/architecture/feature-map.md)、[docs/architecture/module-ownership.md](docs/architecture/module-ownership.md)
+- 機能図・担当と変更手順：[docs/architecture/modules/diagrams/README.md](docs/architecture/modules/diagrams/README.md)、[docs/architecture/module-ownership.md](docs/architecture/module-ownership.md)
 - ドキュメント全体の索引：[docs/README.md](docs/README.md)
 
 ## 実装の範囲
 
 - Owner rule (2026-11-07; Aiterm/cloud-AI commands): Never block on an unknown command outcome. A command to Aiterm/a cloud AI that lands twice is harmless; stopping is the harm. Commands are idempotent by content (and UUID where the counterpart dedups); on unknown, proceed and re-apply. No `*_UNCONFIRMED` / 'possible' / 'unknown' refusal may gate a dispatch, a launch, a stop or an operator restart; such facts are recorded and shown, never used as a lock. A guard is added only if its state diagram shows an exit the server can take by itself; 'unknown' is not a state in the model — only desired and actual are.
-- コード修正前に [docs/architecture/feature-map.md](docs/architecture/feature-map.md) から担当と接続先の機能図を読み、図の変更要否を判断してから全 caller・試験・設定を含む範囲を決める。コードと必要な図を同じ差分で更新する。担当と図の正本は [docs/architecture/module-ownership.md](docs/architecture/module-ownership.md) に従う。
+- コード修正前に [docs/architecture/modules/diagrams/README.md](docs/architecture/modules/diagrams/README.md) から担当と接続先の機能図を読み、図の変更要否を判断してから全 caller・試験・設定を含む範囲を決める。コードと必要な図を同じ差分で更新する。担当と図の正本は [docs/architecture/module-ownership.md](docs/architecture/module-ownership.md) に従う。
 - Mac・iPhone・iPad・Windows・Linux・Android で共通化できる処理は共通実装へ置き、OS・UI 基盤・画面構成による差だけを個別実装へ置く。
 - 安全装置・チェック機構・セキュリティ対策・追加の ID 体系・永続配送キューは実装しない。必要だと考えた時は、実装せずオーナーへ提案だけを出す。
 - 補助プログラムの常駐・待受けは実装してよい。待受けるだけのために AI を常時起動したり、変化のない確認を繰り返して AI を起こし続けたりしない。AI が不要な待受け・確認は、補助プログラムや `command` 予定で行う。

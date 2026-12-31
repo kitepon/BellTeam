@@ -1,0 +1,16 @@
+model {
+  bridge = external 'call-bridge/grokbot-bridge' {
+    description '通話製品と公開接続'
+    p_connection_export_call_bridge_connection_v1 = port 'connection export (call-bridge.connection.v1)'
+    p_mcp_mcp = port 'MCP /mcp'
+  }
+
+  bridge -[unclassified]-> conversation.p_call_bridge_delivery_v0_directory_v0_deliver
+}
+
+views {
+  view bridge_function of bridge {
+    title 'call-bridge/grokbot-bridge'
+    include *, -> bridge, bridge ->
+  }
+}

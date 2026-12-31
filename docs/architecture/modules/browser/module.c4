@@ -1,0 +1,29 @@
+model {
+  browser = module '内蔵ブラウザ' {
+    description 'オンデマンド隔離Chromiumサイドカー制御・外部ブラウザ切替・プロファイル分離(owner/shared/per_bot)・Bot向けブラウザ操作MCP・指揮官向けライブ映像配信と操作引き継ぎ(案A)'
+    p_browser_mcp = port 'browser-mcp'
+    p_browser_live_ws = port 'browser-live-ws'
+    p_browser_settings = port 'browser-settings'
+    p_ws_binary_upgrade = port 'ws-binary-upgrade'
+    p_browser_gemini_tab = port 'browser-gemini-tab'
+    p_browser_cookie_export = port 'browser-cookie-export'
+    p_browser_runtime_status = port 'browser-runtime-status'
+    p_browser_cdp = port 'browser-cdp'
+  }
+
+  browser -[unclassified]-> members.p_registry
+  browser -[unclassified]-> usage.p_settings
+  browser -[unclassified]-> usage.p_notify
+  browser -[unclassified]-> runtime.p_seat_process
+  browser -[unclassified]-> terminals.p_connection
+  browser -[unclassified]-> integration.p_http_mcp
+  browser -[unclassified]-> web.p_ws_upgrade
+  browser -[unclassified]-> chrome-ops.p_chrome_ops_mcp_page_snapshot_interact_devtools_e
+}
+
+views {
+  view browser_function of browser {
+    title '内蔵ブラウザ'
+    include *, -> browser, browser ->
+  }
+}

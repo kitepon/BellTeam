@@ -2,7 +2,7 @@
 
 2026-11-03 JST、ミカ。読取基準は通常main `03c952bf33b58b4eff322a8514f5448336c1a5be`。
 本書は通知内部の正本。以下の現行境界と準備時の提案を保持し、実装では「固定契約v1の実装接点」を優先する。実装・実物受入の成立は別に記録する。
-全体は[機能図](../../feature-map.md)、現行usageは[処理と保存順序](flows.md#通知と購読サーバー会話の成功とは別の機能)。
+全体は[機能図](../diagrams/README.md)、現行usageは[処理と保存順序](flows.md#通知と購読サーバー会話の成功とは別の機能)。
 Root正本は自席 `docs/module-expansion-20261103.md`、runtime案はエピネル自席 `docs/notification-module-runtime-20261103.md`。
 
 ## 固定契約v1の実装接点

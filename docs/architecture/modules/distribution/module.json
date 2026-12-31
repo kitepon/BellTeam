@@ -1,30 +1,7 @@
 {
-  "title": "商用配布",
   "owner": "モリー",
   "botId": "bot-39be7047",
-  "scope": "配布構成・候補build・image/source受入・公開版発行とpromotionのコード（2026-11-08 Owner裁定で本体担当へ）。製品試験はセンチ、本番実行はトロニー",
   "external": false,
-  "provides": [
-    "image",
-    "web-gateway-artifact",
-    "notifications-artifact",
-    "update-catalog",
-    "members-artifact",
-    "memory-artifact",
-    "conversation-artifact",
-    "runtime-artifact",
-    "work-graph-artifact",
-    "lattice-artifact",
-    "approval-box-extension-artifact",
-    "auth-mediation-artifact",
-    "distribution-profile"
-  ],
-  "uses": [
-    {
-      "module": "runtime",
-      "port": "update"
-    }
-  ],
   "source": [
     "scripts/package-server.mjs",
     "THIRD_PARTY_NOTICES.md",

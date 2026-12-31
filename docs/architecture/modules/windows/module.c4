@@ -1,0 +1,18 @@
+model {
+  windows = external 'Windowsアプリ' {
+    description 'Windowsクライアント'
+    p_public = port 'public'
+  }
+
+  windows -[unclassified]-> integration.p_http_sse
+  windows -[unclassified]-> web.p_ratchet_rules_api
+  windows -[unclassified]-> auth-mediation.p_auth_exec_mcp_auth_exec_container_socket_main_se
+  windows -[unclassified]-> workspace.p_workspace_panel
+}
+
+views {
+  view windows_function of windows {
+    title 'Windowsアプリ'
+    include *, -> windows, windows ->
+  }
+}

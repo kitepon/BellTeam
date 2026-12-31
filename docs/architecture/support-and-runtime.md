@@ -1,6 +1,6 @@
 # 記憶・利用支援・起動・配布
 
-[全体図](feature-map.md)を支える機能。外部製品の内部をBellTeam側の機能として再実装しない。
+[全体図](modules/diagrams/README.md)を支える機能。外部製品の内部をBellTeam側の機能として再実装しない。
 
 ## 記憶と知識
 

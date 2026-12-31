@@ -1,0 +1,25 @@
+model {
+  seat-clones = module '席分身' {
+    description 'Latticeの独立判定に基づく席の並列分身（隔離ワークスペース・2段階畳み込み・状態所有）'
+    p_seat_clones = port 'seat-clones'
+    p_clone_dispatch = port 'clone-dispatch'
+    p_clone_lease = port 'clone-lease'
+    p_clone_route = port 'clone-route'
+  }
+
+  seat-clones -[unclassified]-> lattice.p_lattice_clone_tasks
+  seat-clones -[unclassified]-> execution.p_clone_seats
+  seat-clones -[unclassified]-> conversation.p_clone_delivery
+  seat-clones -[unclassified]-> members.p_registry
+  seat-clones -[unclassified]-> members.p_process_waits
+  seat-clones -[unclassified]-> throughline.p_clone_session_isolation
+  seat-clones -[unclassified]-> runtime.p_module_runner
+  seat-clones -[unclassified]-> runtime.p_lifecycle
+}
+
+views {
+  view seat_clones_function of seat-clones {
+    title '席分身'
+    include *, -> seat-clones, seat-clones ->
+  }
+}

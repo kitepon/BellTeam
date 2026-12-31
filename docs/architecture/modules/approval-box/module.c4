@@ -1,0 +1,20 @@
+model {
+  approval-box = external 'Approval Box' {
+    description '承認と回答配送の公開接点'
+    p_connection_export_approval_box_connection_export = port 'connection export (approval-box connection export --json)'
+    p_version_json_capabilities = port 'version --json (capabilities)'
+    p_harness_entries_approval_box = port 'harness-entries (approval-box)'
+    p_connector_v1_http = port 'connector /v1 (HTTP)'
+    p_bellteam_client_client_session_on_v1_decisions_a = port 'bellteam client (client session on /v1: decisions, attachments GET, events, /me; connector /v1 pairing)'
+  }
+
+  approval-box -[unclassified]-> aiterm.p_steer_delivery_aiterm_steer_delivery
+  approval-box -[unclassified]-> integration.p_http_mcp
+}
+
+views {
+  view approval_box_function of approval-box {
+    title 'Approval Box'
+    include *, -> approval-box, approval-box ->
+  }
+}

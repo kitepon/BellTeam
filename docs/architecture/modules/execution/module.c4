@@ -1,0 +1,42 @@
+model {
+  execution = module 'AI実行制御' {
+    description '起動・配送実行・完了観測、モデル適用と再開、停止・session・Goal。Aiterm内部は担当外'
+    p_clone_seats = port 'clone-seats'
+    p_model_catalog = port 'model-catalog'
+    p_turn = port 'turn'
+    p_configuration = port 'configuration'
+    p_stop = port 'stop'
+    p_observation = port 'observation'
+    p_members_admission = port 'members-admission'
+    p_accounts = port 'accounts'
+    p_fork = port 'fork'
+  }
+
+  execution -[unclassified]-> runtime.p_throughline_runner
+  execution -[unclassified]-> usage.p_harnesscli_installed_watch
+  execution -[unclassified]-> integration.p_diagnostics
+  execution -[unclassified]-> members.p_registry
+  execution -[unclassified]-> runtime.p_seat_process
+  execution -[unclassified]-> runtime.p_update
+  execution -[unclassified]-> conversation.p_history
+  execution -[unclassified]-> conversation.p_seatstream_cursor_ingest
+  execution -[unclassified]-> ratchet.p_bellteam_ratchet_remote_v1_ratchet
+  execution -[unclassified]-> usage.p_settings
+  execution -[unclassified]-> terminals.p_connection
+  execution -[unclassified]-> terminals.p_registry
+  execution -[unclassified]-> terminals.p_reachability
+  execution -[unclassified]-> integration.p_http_mcp
+  execution -[unclassified]-> aiterm.p_mcp_tools_stdio
+  execution -[unclassified]-> aiterm.p_bin_aiterm_wait_aiterm_transcript_read
+  execution -[unclassified]-> approval-box.p_version_json_capabilities
+  execution -[unclassified]-> approval-box.p_connector_v1_http
+  execution -[unclassified]-> throughline.p_context_cli
+  execution -[unclassified]-> gemini-web.p_gemini_web_seat_developeraccessallowed_only
+}
+
+views {
+  view execution_function of execution {
+    title 'AI実行制御'
+    include *, -> execution, execution ->
+  }
+}

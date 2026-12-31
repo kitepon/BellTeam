@@ -1,0 +1,43 @@
+model {
+  runtime = module '実行環境・更新復旧' {
+    description 'bootstrap、席側短命処理、CLI登録、状態移行、backup/restore、設置と更新実行。OSはエマ、公開はセンチ、本番実行はトロニー。全module共通の交換runner/controller・世代/close-drain/排他と実子終端を担当、親ledger/業務内部は担当外'
+    p_throughline_runner = port 'throughline-runner'
+    p_lifecycle = port 'lifecycle'
+    p_seat_process = port 'seat-process'
+    p_project_files = port 'project-files'
+    p_cli_registration = port 'cli-registration'
+    p_module_runner = port 'module-runner'
+    p_update = port 'update'
+    p_process_wait_host = port 'process-wait-host'
+    p_mcp_inventory = port 'mcp-inventory'
+    p_kitetab_launcher = port 'kitetab-launcher'
+  }
+
+  runtime -[unclassified]-> conversation.p_loop_stall_log
+  runtime -[unclassified]-> members.p_registry
+  runtime -[unclassified]-> distribution.p_image
+  runtime -[unclassified]-> mcp-lazy.p_relay
+  runtime -[unclassified]-> execution.p_members_admission
+  runtime -[unclassified]-> distribution.p_runtime_artifact
+  runtime -[unclassified]-> aiterm.p_exports_setup_node_setup_integrations_execution_
+  runtime -[unclassified]-> aiterm.p_exports_state_compat_json_resume_state_cli
+  runtime -[unclassified]-> aiterm.p_harness_entries_aiterm_setup
+  runtime -[unclassified]-> throughline.p_context_cli
+  runtime -[unclassified]-> throughline.p_storage_throughline_home_locate_export
+  runtime -[unclassified]-> approval-box.p_harness_entries_approval_box
+  runtime -[unclassified]-> bridge.p_mcp_mcp
+  runtime -[unclassified]-> testgate.p_registration_v1_item_in_rtk_harness_entries_json
+  runtime -[unclassified]-> rtk.p_harness_entries_json
+  runtime -[unclassified]-> ratchet.p_bellteam_harness_entries_v1_ratchet
+  runtime -[unclassified]-> members.p_process_waits
+  runtime -[unclassified]-> kitetab.p_relay_cli
+  runtime -[unclassified]-> browser.p_browser_cdp
+  runtime -[unclassified]-> integration.p_seat_name
+}
+
+views {
+  view runtime_function of runtime {
+    title '実行環境・更新復旧'
+    include *, -> runtime, runtime ->
+  }
+}

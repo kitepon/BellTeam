@@ -1,6 +1,6 @@
 # 共通JSON保存の一時file寿命
 
-所有モリー。各moduleは保存値・path・採用/失敗判定を所有し、共通`src/json-file.mjs`は一回の一時fileとrenameを所有する。[integration](README.md)、[全体機能図](../../feature-map.md)、[全体DFD](../../data-flow.md)から接続する。
+所有モリー。各moduleは保存値・path・採用/失敗判定を所有し、共通`src/json-file.mjs`は一回の一時fileとrenameを所有する。[integration](README.md)、[全体機能図](../diagrams/README.md)、[全体DFD](../../data-flow.md)から接続する。
 
 ## 機能と所有
 

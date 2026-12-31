@@ -1,0 +1,38 @@
+model {
+  conversation = module '会話・履歴' {
+    description '直接・Bot間・部屋・通話の受付、発言/回答/保存画像、履歴・SSE内容と報告。native実行はキロ'
+    p_clone_delivery = port 'clone-delivery'
+    p_messages = port 'messages'
+    p_history = port 'history'
+    p_membership_cleanup = port 'membership-cleanup'
+    p_room_access = port 'room-access'
+    p_durable_messages = port 'durable-messages'
+    p_fork_inquiry = port 'fork-inquiry'
+    p_conversation_read_arm = port 'conversation-read-arm'
+    p_loop_stall_log = port 'loop-stall-log'
+    p_reply_reference = port 'reply-reference'
+    p_seatstream_cursor_ingest = port 'seatStream (cursor, ingest)'
+    p_call_bridge_delivery_v0_directory_v0_deliver = port 'call-bridge delivery (/v0/directory, /v0/deliver)'
+  }
+
+  conversation -[unclassified]-> seat-clones.p_clone_route
+  conversation -[unclassified]-> runtime.p_throughline_runner
+  conversation -[unclassified]-> execution.p_turn
+  conversation -[unclassified]-> members.p_registry
+  conversation -[unclassified]-> usage.p_notify
+  conversation -[unclassified]-> members.p_schedules
+  conversation -[unclassified]-> runtime.p_seat_process
+  conversation -[unclassified]-> usage.p_settings
+  conversation -[unclassified]-> usage.p_auth
+  conversation -[unclassified]-> execution.p_observation
+  conversation -[unclassified]-> execution.p_fork
+  conversation -[unclassified]-> throughline.p_context_cli
+  conversation -[unclassified]-> aiterm.p_exports_child_result
+}
+
+views {
+  view conversation_function of conversation {
+    title '会話・履歴'
+    include *, -> conversation, conversation ->
+  }
+}

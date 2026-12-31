@@ -1,6 +1,6 @@
 # メンバー・部屋・予定と正本の関係
 
-本branchの実装を説明する。調査起点と確認範囲は[全体図](feature-map.md)を参照。外部入口は[入口索引](entrypoints.md)、native停止/反映の主要図は[制御](control-and-state.md)。ここでは、台帳を変えたことと実行中の席を変えたことを分ける。
+本branchの実装を説明する。調査起点と確認範囲は[全体図](modules/diagrams/README.md)を参照。外部入口は[入口索引](entrypoints.md)、native停止/反映の主要図は[制御](control-and-state.md)。ここでは、台帳を変えたことと実行中の席を変えたことを分ける。
 
 ## メンバーのデータは三つに分かれる
 

@@ -1,0 +1,15 @@
+model {
+  bughub = external 'BugHub' {
+    description '診断取込・正規ケース管理'
+    p_public = port 'public'
+  }
+
+  bughub -[unclassified]-> integration.p_diagnostics
+}
+
+views {
+  view bughub_function of bughub {
+    title 'BugHub'
+    include *, -> bughub, bughub ->
+  }
+}

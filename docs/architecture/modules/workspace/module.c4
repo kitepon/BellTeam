@@ -1,0 +1,24 @@
+model {
+  workspace = module 'ワークスペース' {
+    description 'ファイルツリー・閲覧・直接編集(ETag楽観ロック)・ripgrep全文検索・Git Diff/Discard・選択行/DiffからのBot直接指示・隔離HTML/Markdown/Mermaidプレビュー・全クライアント共通Webパネル'
+    p_workspace_http = port 'workspace-http'
+    p_workspace_panel = port 'workspace-panel'
+    p_workspace_html_preview = port 'workspace-html-preview'
+  }
+
+  workspace -[unclassified]-> members.p_registry
+  workspace -[unclassified]-> runtime.p_seat_process
+  workspace -[unclassified]-> terminals.p_connection
+  workspace -[unclassified]-> conversation.p_messages
+  workspace -[unclassified]-> conversation.p_room_access
+  workspace -[unclassified]-> usage.p_auth
+  workspace -[unclassified]-> browser.p_browser_live_ws
+  workspace -[unclassified]-> browser.p_browser_settings
+}
+
+views {
+  view workspace_function of workspace {
+    title 'ワークスペース'
+    include *, -> workspace, workspace ->
+  }
+}

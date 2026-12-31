@@ -4,7 +4,7 @@ Owner: Arc Ranger Black (bot-c19019b6). Assigned by Trony on 2026-11-08 at the O
 
 This module owns the **data** of the 相関図 page only: which members are working now, and which work requests flow between them. Each app draws it natively, following the shared [behavior and visual spec](behavior-spec.md). Apple (Bell) draws first; Web (Admi) and Windows (Bell) follow.
 
-The connections are in [module.json](module.json). The overall [function map](../../feature-map.md), [data flow](../../data-flow.md) and [ownership](../../module-ownership.md) trace callers and providers.
+The connections are in [module.json](module.json). The overall [function map](../diagrams/README.md), [data flow](../../data-flow.md) and [ownership](../../module-ownership.md) trace callers and providers.
 
 ## Process placement (Trony ruling 2026-11-08)
 

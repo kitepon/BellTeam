@@ -1,99 +1,7 @@
 {
-  "title": "AI実行制御",
   "owner": "キロ",
   "botId": "bot-09e6225c",
-  "scope": "起動・配送実行・完了観測、モデル適用と再開、停止・session・Goal。Aiterm内部は担当外",
   "external": false,
-  "provides": [
-    "clone-seats",
-    "model-catalog",
-    "turn",
-    "configuration",
-    "stop",
-    "observation",
-    "members-admission",
-    "accounts",
-    "fork"
-  ],
-  "uses": [
-    { "module": "runtime", "port": "throughline-runner" },
-    {
-      "module": "usage",
-      "port": "harnessCli (installed, watch)"
-    },
-    {
-      "module": "integration",
-      "port": "diagnostics"
-    },
-    {
-      "module": "members",
-      "port": "registry"
-    },
-    {
-      "module": "runtime",
-      "port": "seat-process"
-    },
-    {
-      "module": "runtime",
-      "port": "update"
-    },
-    {
-      "module": "conversation",
-      "port": "history"
-    },
-    {
-      "module": "conversation",
-      "port": "seatStream (cursor, ingest)"
-    },
-    {
-      "module": "ratchet",
-      "port": "bellteam.ratchet-remote.v1 (ratchet)"
-    },
-    {
-      "module": "usage",
-      "port": "settings"
-    },
-    {
-      "module": "terminals",
-      "port": "connection"
-    },
-    {
-      "module": "terminals",
-      "port": "registry"
-    },
-    {
-      "module": "terminals",
-      "port": "reachability"
-    },
-    {
-      "module": "integration",
-      "port": "HTTP/MCP"
-    },
-    {
-      "module": "aiterm",
-      "port": "MCP tools (stdio)"
-    },
-    {
-      "module": "aiterm",
-      "port": "bin: aiterm-wait, aiterm-transcript-read"
-    },
-    {
-      "module": "approval-box",
-      "port": "version --json (capabilities)"
-    },
-    {
-      "module": "approval-box",
-      "port": "connector /v1 (HTTP)"
-    },
-    {
-      "module": "throughline",
-      "port": "context CLI"
-    },
-    {
-      "module": "gemini-web",
-      "port": "gemini-web-seat (developerAccessAllowed only)"
-    }
-  ],
   "source": [
     "src/execution-assembly.mjs",
     "src/execution-facade.mjs",
@@ -244,8 +152,8 @@
     "test/reconfigure-restart-path.test.mjs",
     "test/bot-configuration-lock-http.test.mjs",
     "test/bot-goals.test.mjs",
-"test/delivery-failure-report.test.mjs",
-"test/goal-read-short-circuit.test.mjs",
+    "test/delivery-failure-report.test.mjs",
+    "test/goal-read-short-circuit.test.mjs",
     "test/bot-session-state.test.mjs",
     "test/capacity-continuation.test.mjs",
     "test/command-wait-running.test.mjs",

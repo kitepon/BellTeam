@@ -1,0 +1,16 @@
+model {
+  memory = module '記憶・知識' {
+    description '短期/長期記憶・知識の内容、保存形式、検索と索引、業務factory/dispatcher。席proxy・起動停止・版交換はエピネル'
+    p_memory = port 'memory'
+  }
+
+  memory -[unclassified]-> runtime.p_seat_process
+  memory -[unclassified]-> throughline.p_context_cli
+}
+
+views {
+  view memory_function of memory {
+    title '記憶・知識'
+    include *, -> memory, memory ->
+  }
+}

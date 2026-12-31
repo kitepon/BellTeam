@@ -9,7 +9,7 @@
 
 起動・配送実行・完了観測、モデル適用と再開、停止・session・Goal。Aiterm内部は担当外。
 
-接続の正本は[module.json](module.json)。全体の[機能図](../../feature-map.md)と[担当・変更手順](../../module-ownership.md)から、呼出元と依存先を辿る。
+接続の正本は[module.c4](module.c4)。全体の[機能図](../diagrams/README.md)と[担当・変更手順](../../module-ownership.md)から、呼出元と依存先を辿る。
 
 ## 現行図と移管工程
 

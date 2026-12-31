@@ -10,7 +10,7 @@ Apple内部の機能図は未作成（担当ベルの2026-11-02回答）。現�
 
 商用更新はWebとの共通状態設計へ接続し、Update画面・SSE updates・push kind=updateは[Update画面](update.md)で実装済み。ロゴ右を置けない画面の通知帯は未採用の代替案で、Ownerの配置指示を変更したことにしない。
 
-[接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
+[接続情報](module.c4) / [共通の変更手順](../../module-ownership.md)
 
 ## Apple QA sign-in
 

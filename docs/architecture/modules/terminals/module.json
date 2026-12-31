@@ -1,36 +1,7 @@
 {
-  "title": "端末接続",
   "owner": "クラスト",
   "botId": "bot-9741b319",
-  "scope": "Terminal registry, SSH/sudo secret handles, host trust, reachability, sudo receipts, terminal CLI maintenance (every harness) and the terminal launch target. Lifecycle: execution; SSH/PTY: Aiterm; resolution: usage.",
   "external": false,
-  "provides": [
-    "registry",
-    "reachability",
-    "connection",
-    "trust",
-    "folder",
-    "workspace",
-    "docs-transfer",
-    "tool-mirror",
-    "project-instructions",
-    "privilege",
-    "maintenance"
-  ],
-  "uses": [
-    {
-      "module": "usage",
-      "port": "settings"
-    },
-    {
-      "module": "members",
-      "port": "registry"
-    },
-    {
-      "module": "aiterm",
-      "port": "bin: aiterm-remote-terminal"
-    }
-  ],
   "source": [
     "src/terminals/core.mjs",
     "src/terminals/registry.mjs",

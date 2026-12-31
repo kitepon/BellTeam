@@ -1,0 +1,16 @@
+model {
+  diagnostics = module '診断' {
+    description 'diagnostics業務内部・固有channel/entry/probe・factory/閉dispatcher・同state restore・close-drain・既report/code/集約/唯一writer/管理GET契約。親facade/組立と共通ledgerはモリー、runnerはエピネル、BugHubはフラジャイル'
+    p_diagnostics = port 'diagnostics'
+  }
+
+  diagnostics -[unclassified]-> runtime.p_module_runner
+  diagnostics -[unclassified]-> conversation.p_loop_stall_log
+}
+
+views {
+  view diagnostics_function of diagnostics {
+    title '診断'
+    include *, -> diagnostics, diagnostics ->
+  }
+}

@@ -1,0 +1,24 @@
+model {
+  approval-box-extension = module '決裁箱拡張' {
+    description '決裁箱の決裁を工程表につなぐ有料の追加機能。決裁箱の公開APIで読み・答え、決裁1件を工程1件に結ぶ記録とアプリ向け口 /api/approvals を持つ。決裁箱本体はナユタ、工程表はフローラ、各画面は各アプリの担当'
+    p_approvals_app_contract_api_approvals = port 'approvals-app-contract (/api/approvals/*)'
+    p_decision_task_link = port 'decision-task-link'
+    p_open_card_read_root_opencards_o8_r9_proposed_202 = port 'open-card-read (root openCards, O8/R9; proposed 2026-12-14, caller: lattice wait-alerts, Flora)'
+    p_approval_box_port_p1_approvals_decisions_file_re = port 'approval-box-port (P1 approvals.decisions: file / read / cancel; decision-port.md)'
+    p_seat_entries_p5_services_seatentries_harness_ent = port 'seat-entries (P5 services.seatEntries: harness-entries.json file, failure(), publish({wait}); decision-port.md)'
+  }
+
+  approval-box-extension -[unclassified]-> approval-box.p_bellteam_client_client_session_on_v1_decisions_a
+  approval-box-extension -[unclassified]-> lattice.p_lattice_owner_task_facade_ownertask_facade_link_
+  approval-box-extension -[unclassified]-> usage.p_secrets
+  approval-box-extension -[unclassified]-> usage.p_secretrequests_lifecycle_watchlifecycle_pending_
+  approval-box-extension -[unclassified]-> members.p_registry
+  approval-box-extension -[unclassified]-> conversation.p_messages
+}
+
+views {
+  view approval_box_extension_function of approval-box-extension {
+    title '決裁箱拡張'
+    include *, -> approval-box-extension, approval-box-extension ->
+  }
+}

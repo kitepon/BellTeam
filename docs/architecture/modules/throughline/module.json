@@ -1,15 +1,7 @@
 {
-  "title": "Throughline",
   "owner": "リヴァリン",
   "botId": "bot-220e0f1b",
-  "scope": "会話記録・引継ぎの公開契約",
   "external": true,
-  "provides": [
-    "clone session isolation",
-    "context CLI",
-    "storage: THROUGHLINE_HOME, locate, export"
-  ],
-  "uses": [],
   "source": [
     "docs/adr/0010-throughline-handoff-disclosure.md"
   ]

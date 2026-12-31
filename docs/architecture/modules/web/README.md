@@ -2,7 +2,7 @@
 
 責任者：アドミ。ブラウザ版は2026-11-22に終了した（Owner判断）。このmoduleに残るのは、ネイティブアプリが使う**公開入口**（web-gateway）だけで、画面コードと画面の配信は無い。
 
-[接続情報](module.json)から[全体図](../../feature-map.md)を生成する。[担当・変更手順](../../module-ownership.md)に従い、使用先の[integration](../integration/README.md)と接続する。
+[接続情報](module.c4)から[全体図](../diagrams/README.md)を生成する。[担当・変更手順](../../module-ownership.md)に従い、使用先の[integration](../integration/README.md)と接続する。
 
 正本は[公開受付が返すもの・内蔵版戻し](gateway-builtin.md)（受付が通す経路、お知らせ、版交換の内蔵版選択/採用、更新adapter）。固定資材のreader/配置は[runtime](../runtime/web-gateway-release.md)、Owner認可・共通排他・ledgerは[integration](../integration/README.md)が所有する。
 

@@ -1,0 +1,13 @@
+model {
+  caveat = external 'Caveat' {
+    description '導入済みMCPの公開接点（本体直接呼出の有無は担当照合）'
+    p_public = port 'public'
+  }
+}
+
+views {
+  view caveat_function of caveat {
+    title 'Caveat'
+    include *, -> caveat, caveat ->
+  }
+}

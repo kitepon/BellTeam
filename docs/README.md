@@ -11,7 +11,7 @@ BellTeam リポジトリ内ドキュメントの正本マップ。**現行仕様
 | [../config/common-agents.md](../config/common-agents.md) | 常駐 Bot 全員へ配布される製品共通規範（`RULES bellteam.common v1`） |
 | [current-design.md](current-design.md) | BellTeam の現行設計の正本（現在有効な製品契約のみ） |
 | [current-status.md](current-status.md) | 設置先ごとの現在状況ファイルの案内（実測値は Git 外 `runtime/current-status.md`） |
-| [architecture/feature-map.md](architecture/feature-map.md) | 全体機能図（`module.json` から自動生成） |
+| [architecture/modules/diagrams/README.md](architecture/modules/diagrams/README.md) | 機能図・データフロー図・状態遷移図の仕組み（全体機能図は `diagrams show index`） |
 | [architecture/data-flow.md](architecture/data-flow.md) | 全体データフロー・状態所有・外部製品接続契約の正本 |
 | [architecture/module-ownership.md](architecture/module-ownership.md) | 機能担当とコード変更手順の正本 |
 
@@ -35,7 +35,7 @@ BellTeam リポジトリ内ドキュメントの正本マップ。**現行仕様
 
 ## 4. アーキテクチャ・モジュール別正本
 
-- `docs/architecture/modules/<機能>/README.md` と `module.json`（全 27 モジュール／アプリ／外部製品の接続窓口と詳細図）。
+- `docs/architecture/modules/<機能>/README.md` と `module.c4`・`module.json`（各モジュール／アプリ／外部製品の接続窓口・図・所有ファイル）。
 
 ## 5. 履歴・記録・画像資産
 

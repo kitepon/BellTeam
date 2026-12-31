@@ -1,178 +1,7 @@
 {
-  "title": "共通入口・結合実装",
   "owner": "モリー",
   "botId": "bot-39be7047",
-  "scope": "薄い親・共通HTTP/MCP入口・安定facade・全module共通ledger/adapter組立・通常main統合。業務内部は各担当、共通交換runner/controllerはruntime、本番はトロニー",
   "external": false,
-  "provides": [
-    "HTTP/MCP",
-    "seat-name",
-    "HTTP/SSE",
-    "diagnostics",
-    "remote-seat-port",
-    "lattice-effect: schedules.read (extended, process_wait entries)",
-    "lattice-effect: schedules.selfRemoved",
-    "lattice-effect: aiControl.read"
-  ],
-  "uses": [
-    {"module":"seat-clones","port":"seat-clones"},
-    {
-      "module": "usage",
-      "port": "harnessCli (installed, watch)"
-    },
-    {
-      "module": "runtime",
-      "port": "mcp-inventory"
-    },
-    {
-      "module": "conversation",
-      "port": "conversation-read-arm"
-    },
-    {
-      "module": "conversation",
-      "port": "loop-stall-log"
-    },
-    {
-      "module": "lattice",
-      "port": "lattice-read-arm"
-    },
-    {
-      "module": "execution",
-      "port": "turn"
-    },
-    {
-      "module": "conversation",
-      "port": "messages"
-    },
-    {
-      "module": "members",
-      "port": "registry"
-    },
-    {
-      "module": "usage",
-      "port": "settings"
-    },
-    {
-      "module": "usage",
-      "port": "deviceRoles"
-    },
-    {
-      "module": "memory",
-      "port": "memory"
-    },
-    {
-      "module": "runtime",
-      "port": "lifecycle"
-    },
-    {
-      "module": "runtime",
-      "port": "update"
-    },
-    {
-      "module": "usage",
-      "port": "auth"
-    },
-    {
-      "module": "usage",
-      "port": "notify"
-    },
-    {
-      "module": "execution",
-      "port": "members-admission"
-    },
-    {
-      "module": "diagnostics",
-      "port": "diagnostics"
-    },
-    {
-      "module": "runtime",
-      "port": "module-runner"
-    },
-    {
-      "module": "terminals",
-      "port": "registry"
-    },
-    {
-      "module": "terminals",
-      "port": "reachability"
-    },
-    {
-      "module": "terminals",
-      "port": "connection"
-    },
-    {
-      "module": "terminals",
-      "port": "trust"
-    },
-    {
-      "module": "terminals",
-      "port": "folder"
-    },
-    {
-      "module": "usage",
-      "port": "secrets"
-    },
-    {
-      "module": "lattice",
-      "port": "lattice-seat"
-    },
-    {
-      "module": "lattice",
-      "port": "lattice-chart"
-    },
-    {
-      "module": "approval-box",
-      "port": "connector /v1 (HTTP)"
-    },
-    {
-      "module": "bridge",
-      "port": "MCP /mcp"
-    },
-    {
-      "module": "auth-mediation",
-      "port": "http (the module makes the request with the credential added; only the response leaves)"
-    },
-    {
-      "module": "workspace",
-      "port": "workspace-http"
-    },
-    {
-      "module": "workspace",
-      "port": "workspace-panel"
-    },
-    {
-      "module": "workspace",
-      "port": "workspace-html-preview"
-    },
-    {
-      "module": "browser",
-      "port": "browser-mcp"
-    },
-    {
-      "module": "browser",
-      "port": "ws-binary-upgrade"
-    },
-    {
-      "module": "browser",
-      "port": "browser-live-ws"
-    },
-    {
-      "module": "browser",
-      "port": "browser-settings"
-    },
-    {
-      "module": "runtime",
-      "port": "process-wait-host"
-    },
-    {
-      "module": "auth-mediation",
-      "port": "browser-login (parent-only: browserLogin.acquire, the body's built-in browser gets username, password and a computed TOTP code for one fixed origin; totp_secret never leaves)"
-    },
-    {
-      "module": "runtime",
-      "port": "kitetab-launcher"
-    }
-  ],
   "source": [
     "src/application-services.mjs",
     "src/home-login-front.mjs",
@@ -314,7 +143,6 @@
     ".github/workflows/verify-sec014-image.yml",
     ".github/workflows/verify-usage-image.yml",
     ".github/workflows/verify-web-gateway-image.yml",
-    "scripts/render-feature-map.mjs",
     "scripts/who-owns.mjs",
     "scripts/validate-stateful-tables.mjs",
     ".dockerignore",
@@ -330,8 +158,6 @@
     "docs/architecture/detail-status.md",
     "docs/architecture/directory-migration-plan.md",
     "docs/architecture/entrypoints.md",
-    "docs/architecture/feature-map-legacy-20261101.md",
-    "docs/architecture/feature-map.md",
     "docs/architecture/module-ownership.md",
     "docs/architecture/parent-residency.md",
     "docs/architecture/refactor-plan.md",

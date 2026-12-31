@@ -104,7 +104,7 @@ flowchart LR
 
 Not included: the iPad third column (profile inspector beside the conversation). The profile stays a page.
 
-[接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
+[接続情報](module.c4) / [共通の変更手順](../../module-ownership.md)
 
 ## Platform workarounds
 

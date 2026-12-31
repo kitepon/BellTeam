@@ -1,0 +1,36 @@
+model {
+  members = module 'メンバー・予定' {
+    description '作成・プロフィール・削除完了、規範/起動指示、Bot/部屋の予定定義と発行。部屋台帳本体はN102'
+    p_registry = port 'registry'
+    p_schedules = port 'schedules'
+    p_instructions = port 'instructions'
+    p_docs = port 'docs'
+    p_process_waits = port 'process-waits'
+  }
+
+  members -[unclassified]-> seat-clones.p_seat_clones
+  members -[unclassified]-> execution.p_stop
+  members -[unclassified]-> execution.p_model_catalog
+  members -[unclassified]-> runtime.p_project_files
+  members -[unclassified]-> runtime.p_cli_registration
+  members -[unclassified]-> conversation.p_membership_cleanup
+  members -[unclassified]-> conversation.p_messages
+  members -[unclassified]-> memory.p_memory
+  members -[unclassified]-> execution.p_configuration
+  members -[unclassified]-> execution.p_observation
+  members -[unclassified]-> conversation.p_history
+  members -[unclassified]-> conversation.p_room_access
+  members -[unclassified]-> execution.p_turn
+  members -[unclassified]-> terminals.p_registry
+  members -[unclassified]-> terminals.p_folder
+  members -[unclassified]-> distribution.p_distribution_profile
+  members -[unclassified]-> lattice.p_lattice_schedule_connect_facade_run_fixed_verbs_
+  members -[unclassified]-> runtime.p_seat_process
+}
+
+views {
+  view members_function of members {
+    title 'メンバー・予定'
+    include *, -> members, members ->
+  }
+}
