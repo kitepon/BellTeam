@@ -41,6 +41,7 @@ const changes = value => object(value, { ...profileFields, createFolder: bool },
 const create = value => object(value, { ...profileFields, createFolder: bool }, ['name'])
 const ownerChanges = value => object(value, {
   name: value => string(value, 100), profile: value => string(value, 8000), avatar: validateAvatar,
+  language: value => string(value, 100),
   xUrl: value => string(value, 2048), githubUrl: value => string(value, 2048),
   links: value => { if (!Array.isArray(value) || value.length > 20) fail(); value.forEach(item => object(item, { label: value => string(value, 100), url: value => string(value, 2048) })) },
 }, [])

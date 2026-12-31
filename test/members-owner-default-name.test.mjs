@@ -57,3 +57,11 @@ test('a chosen name is kept as is, and a matching save does not undo a concurren
   assert.equal((await g.call('PATCH', 'en', { name: 'Owner' })).name, 'Renamed')
   assert.equal(await g.stored(), 'Renamed')
 })
+
+test('GET carries the language and a PATCH without it keeps it', async t => {
+  const f = await fixture(t)
+  assert.equal((await f.call('GET', 'en')).language, '')
+  await f.call('PATCH', 'en', { language: 'fr' })
+  assert.equal((await f.call('PATCH', 'en', { profile: 'x' })).language, 'fr')
+  assert.equal((await f.call('GET', 'en')).language, 'fr')
+})
