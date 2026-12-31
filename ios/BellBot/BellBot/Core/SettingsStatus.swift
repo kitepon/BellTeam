@@ -167,7 +167,7 @@ enum SettingsSummary {
     }
 
     /// Feature IDs already placed in their dedicated settings pages (or retired).
-    static let placedFeatureIDs: Set<String> = ["onePassword", "routing", "notifications", "thinkingDisplay", "cloudflare", "callBridge", "diagnostics", "webPush"]
+    static let placedFeatureIDs: Set<String> = ["onePassword", "routing", "notifications", "thinkingDisplay", "cloudflare", "callBridge", "diagnostics", "webPush", "openCodeCredit"]
 
     static func advancedFeatures(in settings: [FeatureSetting]) -> [FeatureSetting] {
         settings.filter { $0.id == "diagnostics" || !placedFeatureIDs.contains($0.id) }

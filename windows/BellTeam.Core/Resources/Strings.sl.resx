@@ -1176,4 +1176,12 @@ Skupno delo v tej sobi
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Stari podatki</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Brisanje in premikanje starih podatkov</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Avtomatizacija</value></data>
+  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>Preskusno obdobje se je končalo. Preklopite na drugo UI ali model.</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Preskusna kvota za ta mesec je porabljena. Preklopite na drugo UI ali model.</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Vaša prijava v Google je potekla. Znova se prijavite v razdelku »{0}«.</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>V OpenCode še niste prijavljeni. Prijavite se v razdelku »{0}«.</value></data>
+  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>Dobroimetje 100 $ je porabljeno. Preklopite na drug model.</value></data>
+  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>Ključa za dobroimetje 100 $ ni bilo mogoče uporabiti. Preverite nastavitve ključa.</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google je zaseden in zdaj ni mogel odgovoriti. Malo počakajte in pošljite znova.</value></data>
+  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Ni poslano, ker je možnost »Uporabi dobroimetje 100 $ v OpenCode« izklopljena. Vklopite jo ali preklopite na preskusni model.</value></data>
 </root>
