@@ -15,54 +15,603 @@ model {
     p_members_facade = port 'members facade and owner proxy' { metadata { entry ['src/members-facade.mjs', 'src/members-owner-proxy.mjs'] } }
     p_current_work = port 'current-work contract' { metadata { entry 'src/current-work-contract.mjs' } }
     p_update_messages = port 'update-center messages' { metadata { entry 'src/update-center-messages.mjs' } }
+    p_auth_mediation_provider = port 'auth-mediation provider ingress (effect provider.frame)' { metadata { entry 'src/auth-mediation-provider-ingress.mjs#createProviderIngress' } }
+    p_terminal_key_reader = port 'terminal key reader (owns / available / agentSocket, handed to terminals at start)' { metadata { entry 'src/terminal-key-holder.mjs#createTerminalKeyHolder' } }
+    p_conversation_assembly = port 'conversation assembly (run under an actor)' { metadata { entry 'src/conversation-assembly.mjs#createConversationAssembly' } }
     p_child = port 'files of the parent that runtime loads' { metadata { entry 'src/application-runtime.mjs' } }
+
+    http = part 'Owner HTTP entry' {
+      metadata { source ['src/http-server.mjs', 'src/http-application-api.mjs', 'src/http-bot-api.mjs', 'src/http-goal-api.mjs', 'src/http-seat-approvals-api.mjs', 'src/http-accounts-api.mjs', 'src/http-terminals-api.mjs', 'src/http-response.mjs', 'src/http-errors.mjs', 'src/http-request-log.mjs', 'src/http-assets.mjs', 'src/diagnostic-request-context.mjs', 'src/auth-http-stream.mjs'] }
+    }
+    gateway = part 'Web gateway control and home login front' {
+      metadata { source ['src/web-gateway-control.mjs', 'src/home-login-front.mjs'] }
+    }
+    seat = part 'Seat MCP and tools' {
+      metadata { source ['src/seat-mcp.mjs', 'src/mcp-tools.mjs', 'src/mcp-schema.mjs', 'src/mcp-show-image.mjs', 'src/seat-image-tray.mjs', 'src/seat-name.mjs', 'src/terminals-mcp.mjs', 'src/seat-credentials.mjs', 'src/remote-seat-port.mjs', 'src/remote-user-tools.mjs'] }
+    }
+    assembly = part 'Assembly and startup' {
+      metadata { source ['src/application-services.mjs', 'src/application-runtime.mjs', 'src/application-features.mjs', 'src/conversation-assembly.mjs', 'src/members-assembly.mjs', 'src/usage-assembly.mjs', 'src/background-summary-assembly.mjs', 'src/direct-receipt-assembly.mjs', 'src/module-child-exit-reporter.mjs', 'src/server-source.mjs', 'src/terminal-key-holder.mjs', 'src/container-memory-control.mjs', 'src/secret-credential-refresh.mjs'] }
+    }
+    facades = part 'Parent facades and policy' {
+      metadata { source ['src/conversation-facade.mjs', 'src/conversation-authority.mjs', 'src/members-facade.mjs', 'src/members-owner-proxy.mjs', 'src/members-owner-authorization.mjs', 'src/members-projection.mjs', 'src/work-graph-facade.mjs', 'src/lattice-facade.mjs', 'src/auth-mediation-facade.mjs', 'src/auth-mediation-provider-ingress.mjs', 'src/approval-box-parent-facade.mjs', 'src/diagnostics-facade.mjs', 'src/room-row-fan-in.mjs', 'src/owner-room-post.mjs', 'src/current-work-contract.mjs', 'src/limit-wait-release.mjs', 'src/bughub-security.mjs', 'src/source-history.mjs', 'src/vendor/login-billing-home-guard.mjs'] }
+    }
+    updates = part 'Common update center' {
+      metadata { source ['src/update-center.mjs', 'src/update-center-contract.mjs', 'src/update-center-messages.mjs', 'src/update-job-reader.mjs', 'src/update-host-adapter.mjs', 'src/update-install-inspection.mjs', 'src/update-module-adapters.mjs', 'src/update-module-catalog.mjs', 'src/update-module-executor.mjs', 'src/module-exchange-mutex.mjs', 'src/module-operation-context.mjs', 'src/browser-runtime-update.mjs', 'src/update-messages/'] }
+    }
+    common = part 'Shared files and diagnostics record' {
+      metadata { source ['src/json-file.mjs'] }
+    }
+    olrw = part 'OLRW management caller' {
+      metadata { source ['src/olrw-management-caller.mjs', 'src/olrw-rabbit-auth.mjs', 'src/olrw-management-loader.mjs'] }
+    }
+    tooling = part 'Repository tooling' {
+      metadata { source ['scripts/dev-home-server.mjs', 'scripts/i18n/', 'scripts/who-owns.mjs', 'scripts/validate-stateful-tables.mjs', 'scripts/deploy.sh', 'scripts/deploy-host.sh', 'scripts/deploy-cleanup.sh'] }
+    }
   }
 
-  integration -[unclassified]-> seat-clones.p_seat_clones
-  integration -[unclassified]-> usage.p_harnesscli_installed_watch
-  integration -[unclassified]-> runtime.p_mcp_inventory
-  integration -[unclassified]-> conversation.p_conversation_read_arm
-  integration -[unclassified]-> conversation.p_loop_stall_log
-  integration -[unclassified]-> lattice.p_lattice_read_arm
-  integration -[unclassified]-> execution.p_turn
-  integration -[unclassified]-> conversation.p_messages
-  integration -[unclassified]-> members.p_registry
-  integration -[unclassified]-> usage.p_settings
-  integration -[unclassified]-> usage.p_deviceroles
-  integration -[unclassified]-> memory.p_memory
-  integration -[unclassified]-> runtime.p_lifecycle
-  integration -[unclassified]-> runtime.p_update
-  integration -[unclassified]-> usage.p_auth
-  integration -[unclassified]-> usage.p_notify
-  integration -[unclassified]-> execution.p_members_admission
+  integration.assembly -[calls]-> approval-box-extension.p_seat_entries_p5_services_seatentries_harness_ent
+  integration.assembly -[calls]-> auth-mediation.p_assembly
+  integration.assembly -[calls]-> browser.p_assembly
+  integration.assembly -[calls]-> browser.p_browser_cookie_export
+  integration.assembly -[calls]-> browser.p_browser_gemini_tab
+  integration.assembly -[calls]-> browser.p_browser_runtime_status
+  integration.assembly -[calls]-> conversation.p_assembly
+  integration.assembly -[calls]-> conversation.p_child
+  integration.assembly -[calls]-> conversation.p_clone_delivery
+  integration.assembly -[calls]-> conversation.p_history
+  integration.assembly -[calls]-> conversation.p_images
+  integration.assembly -[calls]-> conversation.p_loop_stall_log
+  integration.assembly -[calls]-> conversation.p_messages
+  integration.assembly -[calls]-> conversation.p_reports
+  integration.assembly -[calls]-> conversation.p_retention
+  integration.assembly -[calls]-> conversation.p_seatstream_cursor_ingest
   integration -[unclassified]-> diagnostics.p_diagnostics
-  integration -[unclassified]-> runtime.p_module_runner
-  integration -[unclassified]-> terminals.p_registry
-  integration -[unclassified]-> terminals.p_reachability
-  integration -[unclassified]-> terminals.p_connection
-  integration -[unclassified]-> terminals.p_trust
-  integration -[unclassified]-> terminals.p_folder
-  integration -[unclassified]-> usage.p_secrets
-  integration -[unclassified]-> lattice.p_lattice_seat
-  integration -[unclassified]-> lattice.p_lattice_chart
-  integration -[unclassified]-> approval-box.p_connector_v1_http
-  integration -[unclassified]-> bridge.p_mcp_mcp
-  integration -[unclassified]-> auth-mediation.p_http_the_module_makes_the_request_with_the_crede
-  integration -[unclassified]-> workspace.p_workspace_http
-  integration -[unclassified]-> workspace.p_workspace_panel
-  integration -[unclassified]-> workspace.p_workspace_html_preview
-  integration -[unclassified]-> browser.p_browser_mcp
-  integration -[unclassified]-> browser.p_ws_binary_upgrade
-  integration -[unclassified]-> browser.p_browser_live_ws
-  integration -[unclassified]-> browser.p_browser_settings
-  integration -[unclassified]-> runtime.p_process_wait_host
-  integration -[unclassified]-> auth-mediation.p_browser_login_parent_only_browserlogin_acquire_t
-  integration -[unclassified]-> runtime.p_kitetab_launcher
+  integration.assembly -[calls]-> diagnostics.p_failure_details
+  integration.assembly -[calls]-> distribution.p_distribution_profile
+  integration.assembly -[calls]-> execution.p_accounts
+  integration.assembly -[calls]-> execution.p_aiterm_client
+  integration.assembly -[calls]-> execution.p_assembly
+  integration.assembly -[calls]-> execution.p_configuration
+  integration.assembly -[calls]-> execution.p_errors
+  integration.assembly -[calls]-> execution.p_members_admission
+  integration.assembly -[calls]-> execution.p_model_catalog
+  integration.assembly -[calls]-> execution.p_observation
+  integration.assembly -[calls]-> execution.p_stop
+  integration.assembly -[calls]-> execution.p_turn
+  integration.assembly -[calls]-> gemini-web.p_assembly
+  integration.assembly -[calls]-> integration.facades
+  integration.assembly -[calls]-> integration.gateway
+  integration.assembly -[calls]-> integration.http
+  integration.assembly -[calls]-> integration.olrw
+  integration.assembly -[calls]-> integration.seat
+  integration.assembly -[calls]-> integration.updates
+  integration.assembly -[calls]-> lattice.p_assembly
+  integration.assembly -[calls]-> members.p_assembly
+  integration.assembly -[calls]-> members.p_child
+  integration.assembly -[calls]-> members.p_process_waits
+  integration.assembly -[calls]-> members.p_registry
+  integration.assembly -[calls]-> members.p_schedules
+  integration.assembly -[calls]-> memory.p_memory
+  integration.assembly -[calls]-> runtime.p_assembly
+  integration.assembly -[calls]-> runtime.p_auth_mediation_relay
+  integration.assembly -[calls]-> runtime.p_cli_registration
+  integration.assembly -[calls]-> runtime.p_lifecycle
+  integration.assembly -[calls]-> runtime.p_mcp_inventory
+  integration.assembly -[calls]-> runtime.p_module_runner
+  integration.assembly -[calls]-> runtime.p_runtime_home
+  integration.assembly -[calls]-> runtime.p_seat_process
+  integration.assembly -[calls]-> seat-clones.p_seat_clones
+  integration.assembly -[calls]-> usage.p_assembly
+  integration.assembly -[calls]-> usage.p_auth
+  integration.assembly -[calls]-> usage.p_deviceroles
+  integration.assembly -[calls]-> usage.p_harnesscli_installed_watch
+  integration.assembly -[calls]-> usage.p_notify
+  integration.assembly -[calls]-> usage.p_questions
+  integration.assembly -[calls]-> usage.p_secretrequests_lifecycle_watchlifecycle_pending_
+  integration.assembly -[calls]-> usage.p_secrets
+  integration.assembly -[calls]-> usage.p_settings
+  integration.assembly -[calls]-> usage.p_subscriptions
+  integration.assembly -[calls]-> workspace.p_workspace_http
+  integration.facades -[calls]-> auth-mediation.p_vendor_caller_socket_only_grant_vendor_name_seal
+  integration.facades -[calls]-> conversation.p_assembly
+  integration.facades -[calls]-> conversation.p_child
+  integration.facades -[calls]-> conversation.p_history
+  integration.facades -[calls]-> conversation.p_membership_cleanup
+  integration.facades -[calls]-> conversation.p_messages
+  integration.facades -[calls]-> execution.p_members_admission
+  integration.facades -[calls]-> integration.seat
+  integration.facades -[calls]-> lattice.p_protocol
+  integration.facades -[calls]-> lattice.p_schedules_read
+  integration.facades -[calls]-> members.p_child
+  integration.facades -[calls]-> members.p_instructions
+  integration.gateway -[calls]-> integration.facades
+  integration.http -[calls]-> approval-box-extension.p_approvals_app_contract_api_approvals
+  integration.http -[calls]-> browser.p_browser_live_ws
+  integration.http -[calls]-> browser.p_ws_binary_upgrade
+  integration.http -[calls]-> conversation.p_assembly
+  integration.http -[calls]-> conversation.p_fork_inquiry
+  integration.http -[calls]-> conversation.p_history
+  integration.http -[calls]-> conversation.p_loop_stall_log
+  integration.http -[calls]-> diagnostics.p_failure_details
+  integration.http -[calls]-> execution.p_aiterm_client
+  integration.http -[calls]-> execution.p_configuration
+  integration.http -[calls]-> execution.p_errors
+  integration.http -[calls]-> execution.p_model_catalog
+  integration.http -[calls]-> execution.p_observation
+  integration.http -[calls]-> execution.p_turn
+  integration.http -[calls]-> integration.assembly
+  integration.http -[calls]-> integration.facades
+  integration.http -[calls]-> integration.seat
+  integration.http -[calls]-> integration.updates
+  integration.http -[calls]-> lattice.p_lattice_chart
+  integration.http -[calls]-> members.p_instructions
+  integration.http -[calls]-> members.p_registry
+  integration.http -[calls]-> members.p_schedules
+  integration.http -[calls]-> runtime.p_assembly
+  integration.http -[calls]-> terminals.p_messages
+  integration.http -[calls]-> usage.p_deviceroles
+  integration.http -[calls]-> usage.p_http
+  integration.http -[calls]-> usage.p_server_address
+  integration.http -[calls]-> usage.p_subscriptions
+  integration.http -[calls]-> web.p_assembly
+  integration.http -[calls]-> web.p_ratchet_rules_api
+  integration.http -[calls]-> work-graph.p_work_graph
+  integration.http -[calls]-> workspace.p_workspace_http
+  integration.olrw -[calls]-> execution.p_aiterm_client
+  integration.olrw -[calls]-> integration.common
+  integration.olrw -[calls]-> usage.p_assembly
+  integration.seat -[calls]-> auth-mediation.p_auth_exec_mcp_auth_exec_container_socket_main_se
+  integration.seat -[calls]-> browser.p_browser_mcp
+  integration.seat -[calls]-> conversation.p_conversation_read_arm
+  integration.seat -[calls]-> conversation.p_images
+  integration.seat -[calls]-> conversation.p_messages
+  integration.seat -[calls]-> execution.p_observation
+  integration.seat -[calls]-> integration.common
+  integration.seat -[calls]-> integration.facades
+  integration.seat -[calls]-> integration.http
+  integration.seat -[calls]-> lattice.p_lattice_read_arm
+  integration.seat -[calls]-> lattice.p_lattice_seat
+  integration.seat -[calls]-> members.p_process_waits
+  integration.seat -[calls]-> members.p_registry
+  integration.seat -[calls]-> members.p_schedules
+  integration.seat -[calls]-> ratchet.p_bellteam_ratchet_remote_v1_ratchet
+  integration.seat -[calls]-> usage.p_mcp_tools
+  integration.seat -[calls]-> usage.p_server_address
+  integration.tooling -[calls]-> integration.gateway
+  integration.tooling -[calls]-> usage.p_homelogin_api_home_bellteam_console
+  integration.updates -[calls]-> approval-box-extension.p_approval_box_port_p1_approvals_decisions_file_re
+  integration.updates -[calls]-> auth-mediation.p_protocol
+  integration.updates -[calls]-> conversation.p_child
+  integration.updates -[calls]-> diagnostics.p_child
+  integration.updates -[calls]-> execution.p_state_compat
+  integration.updates -[calls]-> integration.facades
+  integration.updates -[calls]-> integration.seat
+  integration.updates -[calls]-> lattice.p_protocol
+  integration.updates -[calls]-> members.p_child
+  integration.updates -[calls]-> memory.p_state_compatibility
+  integration.updates -[calls]-> runtime.p_assembly
+  integration.updates -[calls]-> runtime.p_lifecycle
+  integration.updates -[calls]-> runtime.p_module_runner
+  integration.updates -[calls]-> seat-clones.p_seat_clones
+  integration.updates -[calls]-> usage.p_child
+  integration.updates -[calls]-> web.p_assembly
+  integration.updates -[calls]-> work-graph.p_work_graph
+  integration.http -[wire]-> system.p_internet 'HTTP listeners: public Unix socket and internal 127.0.0.1' {
+    metadata { caller 'src/http-server.mjs#createBellTeamServer' }
+  }
+  integration.seat -[wire]-> integration.http 'internal HTTP on 127.0.0.1' {
+    metadata { caller 'src/seat-mcp.mjs#internalApi' callee 'src/http-server.mjs#createBellTeamServer' }
+  }
+  integration.seat -[wire]-> system.p_internet 'remote-seat and MCP bridge listeners' {
+    metadata { caller ['src/seat-mcp.mjs#createRemoteSeatServer', 'src/seat-mcp.mjs#createMcpBridgeServer'] }
+  }
+  integration.seat -[wire]-> bridge.p_mcp_mcp 'seat traffic to /mcp, relayed' {
+    metadata { caller 'src/seat-mcp.mjs#relayCallBridge' }
+  }
+  integration.http -[wire]-> auth-mediation.p_http_the_module_makes_the_request_with_the_crede 'http-stream on the body caller socket' {
+    metadata { caller 'src/auth-http-stream.mjs#authHttpStream' callee 'src/auth-mediation/core.mjs#http' }
+  }
+  integration.gateway -[wire]-> system.p_internet 'TCP front for the first home login' {
+    metadata { caller 'src/home-login-front.mjs#createHomeFront' }
+  }
+  integration.assembly -[wire]-> system.p_programs 'programs run as the seat user' {
+    metadata { caller 'src/application-services.mjs#createApplicationServices' }
+  }
+  integration.assembly -[wire]-> runtime.p_kitetab_launcher 'bellteam-kitetab remove for a deleted Bot' {
+    metadata { caller 'src/application-services.mjs#createApplicationServices' callee 'src/kitetab-launcher.mjs' }
+  }
+  integration.facades -[wire]-> system.p_programs 'MCP SDK schema validator, imported only' {
+    metadata { caller 'src/current-work-contract.mjs' }
+  }
+  integration.http -[wire]-> system.p_programs 'MCP SDK error types, imported only' {
+    metadata { caller 'src/diagnostic-request-context.mjs' }
+  }
+  integration.updates -[wire]-> system.p_programs 'MCP SDK schema validator, imported only' {
+    metadata { caller 'src/update-center-contract.mjs' }
+  }
+  integration.tooling -[wire]-> system.p_internet 'development HTTP server' {
+    metadata { caller 'scripts/dev-home-server.mjs' }
+  }
+  integration.tooling -[wire]-> system.p_programs 'translation CLI' {
+    metadata { caller 'scripts/i18n/translate.mjs' }
+  }
+  integration.tooling -[wire]-> system.p_programs 'git' {
+    metadata { caller 'scripts/validate-stateful-tables.mjs' }
+  }
+  integration.assembly -[injected]-> terminals.p_assembly {
+    metadata { caller 'src/application-services.mjs#createApplicationServices' callee 'src/terminals/core.mjs#createTerminalsCore' }
+  }
+  integration.assembly -[injected]-> terminals.p_connection {
+    metadata { caller 'src/application-services.mjs#createApplicationServices' callee 'src/terminals/connection.mjs#createTerminalConnection' }
+  }
+  integration.http -[injected]-> terminals.p_registry {
+    metadata { caller 'src/http-terminals-api.mjs#createTerminalsApi' callee 'src/terminals/registry.mjs#createTerminalRegistry' }
+  }
+  integration.http -[injected]-> terminals.p_reachability {
+    metadata { caller 'src/http-terminals-api.mjs#createTerminalsApi' callee 'src/terminals/core.mjs#createTerminalsCore' }
+  }
+  integration.http -[injected]-> terminals.p_trust {
+    metadata { caller 'src/http-terminals-api.mjs#createTerminalsApi' callee 'src/terminals/core.mjs#createTerminalsCore' }
+  }
+  integration.http -[injected]-> terminals.p_folder {
+    metadata { caller 'src/http-terminals-api.mjs#createTerminalsApi' callee 'src/terminals/connection.mjs#createTerminalConnection' }
+  }
+  integration.seat -[injected]-> terminals.p_registry {
+    metadata { caller 'src/terminals-mcp.mjs#createTerminalKeys' callee 'src/terminals/registry.mjs#createTerminalRegistry' }
+  }
+  integration.seat -[injected]-> memory.p_memory {
+    metadata { caller 'src/mcp-tools.mjs#runBellTeamTool' callee 'src/memory-service.mjs#BellTeamMemory' }
+  }
+  integration.http -[injected]-> memory.p_memory {
+    metadata { caller 'src/http-server.mjs#createBellTeamServer' callee 'src/memory-service.mjs#BellTeamMemory' }
+  }
+  integration.updates -[injected]-> usage.p_notify {
+    metadata { caller 'src/update-center.mjs#createUpdateCenter' callee 'src/usage/notifications.mjs#createNotifications' }
+  }
+  integration.seat -[injected]-> integration.assembly {
+    metadata { caller 'src/mcp-tools.mjs#runBellTeamTool' callee 'src/application-runtime.mjs#createApplicationRuntime' }
+  }
+  integration.facades -[injected]-> seat-clones.p_seat_clones {
+    metadata { caller 'src/work-graph-facade.mjs#createWorkGraphEffects' callee 'src/seat-clones-parent.mjs#createSeatClonesFacade' }
+  }
+  integration.facades -[injected]-> runtime.p_module_runner {
+    metadata { caller 'src/work-graph-facade.mjs#createWorkGraphFacade' callee 'src/module-process.mjs#createModuleProcess' }
+  }
+  integration.tooling -[wire]-> system.p_programs 'ssh, docker compose and the release scripts' {
+    metadata { caller 'scripts/deploy.sh' }
+  }
+  integration.assembly -[wire]-> auth-mediation.p_ssh_agent_the_module_signs_for_ssh_the_client_fo 'terminal key holder runs auth ssh' {
+    metadata { caller 'src/terminal-key-holder.mjs#createTerminalKeyHolder' callee 'src/auth-mediation/sshkey.mjs#sshSign' }
+  }
+  integration.facades -[injected]-> auth-mediation.p_browser_login_parent_only_browserlogin_acquire_t {
+    metadata { caller 'src/auth-mediation-facade.mjs#createAuthMediationBrowserLogin' callee 'src/auth-mediation/core.mjs#browserLogin' }
+  }
+  integration.facades -[injected]-> auth-mediation.p_browser_login_seat_parent_only_browserlogin_acqu {
+    metadata { caller 'src/auth-mediation-facade.mjs#createAuthMediationSeatBrowserLogin' callee 'src/auth-mediation/core.mjs#browserLoginForBot' }
+  }
+  integration.facades -[injected]-> auth-mediation.p_gemini_key_parent_only_geminikey_acquire_the_bod {
+    metadata { caller 'src/auth-mediation-facade.mjs#createAuthMediationGeminiKey' callee 'src/auth-mediation/core.mjs#geminiKey' }
+  }
+  integration.facades -[injected]-> auth-mediation.p_repo_read_parent_only_reporead_acquire_the_body_ {
+    metadata { caller 'src/auth-mediation-facade.mjs#createAuthMediationRepoRead' callee 'src/auth-mediation/core.mjs#repoRead' }
+  }
+  integration.facades -[injected]-> auth-mediation.p_audit_retention_archive_parent_only_retention_li {
+    metadata { caller 'src/auth-mediation-facade.mjs#createAuthMediationRetention' callee 'src/auth-mediation/audit-log.mjs#retentionList' }
+  }
+  integration.http -[calls]-> browser.p_browser_settings
+  integration.http -[calls]-> workspace.p_workspace_html_preview
 }
 
 views {
   view integration_function of integration {
     title '共通入口・結合実装'
     include *, * -> integration, integration -> *
+  }
+
+  dynamic view integration_entry {
+    title 'Every entrance reaches the same services'
+    integration.http -> integration.assembly 'the composed services of the body'
+    integration.http -> integration.facades 'actor capture and parent policy'
+    integration.http -> conversation 'conversation HTTP handlers'
+    integration.http -> members 'owner, profile and schedule handlers'
+    integration.http -> usage 'usage HTTP handlers'
+    integration.seat -> integration.facades 'tool calls of a named seat'
+    integration.seat -> integration.http 'settings and delivery tools use the internal HTTP'
+    integration.seat -> conversation 'conversation tools'
+    integration.seat -> members 'profile and schedule tools'
+    integration.seat -> memory 'remember, recall and knowledge'
+    integration.seat -> usage 'usage tools'
+  }
+
+  dynamic view integration_startup {
+    title 'The body is assembled and started'
+    integration.assembly -> terminals 'terminals core, handed in by bootstrap'
+    integration.assembly -> runtime 'children, shared mutex, execution factory'
+    integration.assembly -> usage 'usage child and services'
+    integration.assembly -> members 'members facade and effects'
+    integration.assembly -> conversation 'conversation child and observer'
+    integration.assembly -> execution 'engine ports'
+    integration.assembly -> integration.http 'HTTP server'
+    integration.assembly -> integration.seat 'seat MCP, listeners and tool port'
+    integration.assembly -> integration.updates 'update center'
+    integration.assembly -> conversation 'watch loop stalls of the body'
+  }
+
+  dynamic view integration_account_limit_reset {
+    title 'Reset a saved account limit'
+    integration.http -> execution 'accounts.list, legacy or exact scopes'
+    integration.http <- execution 'rows and known limits'
+    integration.http -> execution 'Owner only, resetLimits or removeLogin'
+    integration.http <- execution 'cleared scopes and remaining limits'
+  }
+
+  dynamic view integration_seat_capabilities {
+    title 'Owner reads what a seat can do'
+    integration.http -> members 'read the fresh member'
+    integration.http -> execution 'seatCapabilities of that Bot'
+    integration.http <- execution 'bellteam.seat-capabilities.v1, not cached'
+  }
+
+  dynamic view integration_machine_stream {
+    title 'History of a machine stream, and launch-bound answers'
+    integration.assembly -> execution 'factory history and fenced-send capabilities'
+    integration.assembly -> conversation 'seat-stream port for MachineStream'
+    integration.assembly <- conversation 'exact identity when both support it, else the existing envelope'
+    integration.assembly -> execution 'streamSendBound on an active ready generation, else typed 503'
+  }
+
+  dynamic view integration_mcp_bridge {
+    title 'BellTeamMCP container reaches the tools'
+    integration.seat -> system.p_internet 'bridge listener, Bearer checked against its SHA-256'
+    integration.seat -> integration.facades 'named seat or granted Owner tools'
+    integration.seat -> conversation 'Owner sendmessage, list_bots, list_messages'
+  }
+
+  dynamic view integration_call_bridge {
+    title 'Seat traffic to the call bridge, and delivery back'
+    integration.seat -> bridge 'seat name and caller id on the request'
+    integration.seat -> auth-mediation 'the module adds the bearer'
+    integration.seat <- bridge 'streamed answer, 401 becomes 502'
+    integration.assembly -> conversation 'call-bridge server delivery, receiveCallBridge'
+  }
+
+  dynamic view integration_remote_seat {
+    title 'A seat on another terminal calls in'
+    integration.assembly -> execution 'seat credential and terminal connection ports'
+    integration.assembly -> terminals 'connection target of the member'
+    integration.seat -> system.p_internet 'remote seat listener, /api/seat-mcp'
+    integration.seat -> integration.facades 'bearer resolves to Bot and session'
+    integration.seat -> members 'the Bot must be a member'
+    integration.seat -> execution 'forkSeat and cloneSeat of the seat name'
+  }
+
+  dynamic view integration_terminals {
+    title 'Owner and Bots manage terminals'
+    integration.http -> terminals 'list, save and remove'
+    integration.http -> terminals 'check, attest host key, folders'
+    integration.seat -> terminals 'register_terminal and bind_terminal_key'
+    integration.seat -> usage 'secret input for the key'
+  }
+
+  dynamic view integration_show_image {
+    title 'An image tool sends pictures back to its seat'
+    integration.seat -> integration.assembly 'show_image follow-up through the tray or the scheduler message'
+    integration.assembly -> conversation 'sendmessage from scheduler to the caller seat'
+    integration.assembly -> execution 'the turn carries the images'
+  }
+
+  dynamic view integration_read_arm {
+    title 'Reading a role arms the send and add gates'
+    integration.seat -> members 'get_bot or list_bots'
+    integration.seat <- members 'onRolesRead with the read Bot ids'
+    integration.seat -> conversation 'sendGate arm'
+    integration.seat -> lattice 'addGate arm'
+  }
+
+  dynamic view integration_browser_login {
+    title 'The built-in browser signs in to Google'
+    integration.assembly -> browser 'googleAutoLogin closure, fixed origin'
+    integration.assembly -> auth-mediation 'browserLogin, parent-only port'
+  }
+
+  dynamic view integration_bots_history {
+    title 'Lists and first message pages carry recent history'
+    integration.http -> integration.facades 'recentViews once for all Bots or rooms'
+    integration.facades -> conversation 'recentBatch or messagePage, saved card positions'
+    integration.facades <- conversation 'closed rows'
+    integration.http -> usage 'card snapshot restored into the page'
+  }
+
+  dynamic view integration_current_work {
+    title 'Current work of Bots and rooms'
+    integration.facades -> execution 'one observation by the transport'
+    integration.http -> integration.facades 'lists carry the validated six keys'
+    integration.seat -> execution 'get_self carries its own currentWorkBinding'
+  }
+
+  dynamic view integration_diagnostics {
+    title 'Failures become diagnostic records'
+    integration.assembly -> execution 'reportError is handed to the factory'
+    integration.assembly -> diagnostics 'Diagnostics.record with fixed code and module'
+    integration.http -> diagnostics 'typed 503 with safe fields, update holds skipped'
+    integration.http -> diagnostics 'mcp_request context of an unknown MCP answer'
+    integration.assembly -> diagnostics 'conversation child report, a refusal goes to stderr only'
+  }
+
+  dynamic view integration_child_exit {
+    title 'Child exit information reaches diagnostics'
+    integration.assembly -> runtime 'one moduleChildExitReporter for every child'
+    integration.assembly -> diagnostics 'latest report per component once diagnostics is available'
+  }
+
+  dynamic view integration_update_read {
+    title 'Owner reads the Update Center'
+    integration.http -> integration.updates 'GET /api/updates, text by Accept-Language'
+    integration.updates -> runtime 'catalog, host and module clients'
+    integration.updates -> diagnostics 'restart problems and failed catalog checks'
+    integration.http <- integration.updates 'snapshot with a status line per component'
+  }
+
+  dynamic view integration_update_apply {
+    title 'Plan, start and follow an update'
+    integration.http -> integration.updates 'Owner plan and start'
+    integration.updates -> runtime 'prepare, admitJob per step, receipts'
+    integration.updates -> runtime 'module replace through its controller, or Host install then replace'
+    integration.updates <- runtime 'actual result and candidate probe'
+    integration.updates -> runtime 'updateJob ready or failed'
+    integration.http <- integration.updates '202 operation with jobs, then SSE and GET'
+  }
+
+  dynamic view integration_update_inspect_close {
+    title 'Inspect or close one install ID'
+    integration.http -> integration.updates 'explicit Owner POST with a fresh grant'
+    integration.updates -> runtime 'inspectModuleInstall or the close worker and its fence'
+    integration.updates <- runtime 'closed result, saved into the parent ledger'
+  }
+
+  dynamic view integration_update_notify {
+    title 'New formal candidates are announced'
+    integration.assembly -> integration.updates 'start, then every 60 s'
+    integration.updates -> runtime 'published catalog of host and modules'
+    integration.updates -> usage 'notifications.update, newest ids per component'
+  }
+
+  dynamic view integration_members_reads {
+    title 'Members facade, owner authority and projection'
+    integration.http -> integration.facades 'one-time opaque Owner authorization per method'
+    integration.facades -> members 'request with live lease, result validated'
+    integration.facades <- members 'snapshot start, rows, end'
+    integration.facades -> execution 'admission lease around reads and saves'
+  }
+
+  dynamic view integration_members_effects {
+    title 'Members effects on terminals and runtime'
+    integration.assembly -> members 'facade and effect handlers'
+    integration.assembly -> terminals 'workspace root, provisioning and docs sync'
+    integration.assembly -> runtime 'members child channel'
+  }
+
+  dynamic view integration_conversation_authority {
+    title 'Actor capture and module operation context'
+    integration.http -> integration.facades 'capture the actor for one method'
+    integration.facades -> conversation 'capturedAuthority token, never sent as JSON'
+    integration.assembly -> members 'reserve a members lease, then conversation admission, together'
+  }
+
+  dynamic view integration_lattice {
+    title 'Lattice charts and seat commands'
+    integration.http -> integration.facades 'Owner charts, chart, events and reminders'
+    integration.seat -> integration.facades 'lattice tool from the calling seat'
+    integration.facades -> lattice 'serialized root calls, one lane per project'
+    integration.facades <- lattice 'result, or a late answer sent as a message'
+    integration.facades -> members 'effects members.list and schedules.read'
+    integration.facades -> conversation 'effect messages.send'
+  }
+
+  dynamic view integration_work_graph {
+    title 'Work graph snapshot and events'
+    integration.facades -> execution 'current turns and queue'
+    integration.facades -> conversation 'message page of a room'
+    integration.facades -> seat-clones 'active clone counts'
+    integration.facades -> runtime 'refresh and snapshot of the work-graph child'
+  }
+
+  dynamic view integration_seat_clone_entry {
+    title 'A clone seat calls in'
+    integration.seat -> execution 'cloneSeat of the seat name'
+    integration.seat -> members 'profile tools configure without handoff'
+    integration.seat -> bridge 'call bridge under the Bot id'
+  }
+
+  dynamic view integration_model_handoff {
+    title 'A seat changes its own AI settings'
+    integration.seat -> integration.assembly 'configureFromMcp with the invocation context'
+    integration.assembly -> execution 'administration and the selected factory'
+    integration.assembly -> conversation 'deliveryAnchor of the same actor'
+    integration.assembly -> usage 'rateLimitFallback read with a fresh system context'
+  }
+
+  dynamic view integration_process_wait {
+    title 'Process waits are wired and ended'
+    integration.assembly -> members 'ProcessWaitHost, reconcileBoot then start'
+    integration.seat -> members 'process-wait tools, owner is the caller'
+    integration.facades -> members 'schedules.read rows and taskEnded from lattice'
+  }
+
+  dynamic view integration_olrw_auth {
+    title 'One fixed OLRW management run after an Owner answer'
+    integration.assembly -> integration.olrw 'prepare the fixed plan, attach to the owner question'
+    integration.olrw -> usage 'consumer.execute once after the answer'
+    integration.olrw -> execution 'Aiterm client for the named connection'
+  }
+
+  dynamic view integration_memory {
+    title 'Memory requests run as the seat user'
+    integration.seat -> memory 'normalized scope and Bot id'
+    integration.http -> memory 'memory screens of the Owner'
+    integration.assembly -> memory 'SeatRuntime.memory or in-process service'
+  }
+
+  dynamic view integration_deploy {
+    title 'Normal deploy and image cleanup'
+    integration.tooling -> system.p_programs 'deploy.sh checks the preconditions and saves the queue'
+    integration.tooling -> system.p_programs 'deploy-host.sh runs deploy-image.sh and the installer under setsid'
+    integration.tooling <- system.p_programs 'health read back'
+    integration.tooling -> system.p_programs 'deploy-cleanup.sh runs cleanup-deploy-images.py, result saved with the previous generation'
+  }
+
+  dynamic view integration_terminal_keys {
+    title 'Terminal ssh keys are held in the auth-mediation agent'
+    integration.assembly -> auth-mediation 'auth ssh for the configured key names, restarted on exit'
+    integration.assembly -> terminals 'keyReader handed to terminals at start'
+  }
+
+  dynamic view integration_device_role {
+    title 'Device roles are served before body authorization'
+    integration.http -> usage 'device-role namespace to the usage port'
+  }
+
+  dynamic view integration_models {
+    title 'Model list and CLI install state'
+    integration.http -> execution 'shared LiveModelCatalog for /api/models'
+    integration.assembly -> usage 'harnessCli window read lazily'
+    integration.assembly -> execution 'the same catalog reads it'
+  }
+
+  dynamic view integration_web_gateway {
+    title 'Public web gateway process and its release'
+    integration.assembly -> runtime 'start the gateway child and adopt its release'
+    integration.assembly -> integration.gateway 'web gateway control of this process'
+    integration.updates -> web 'web-gateway update adapter'
+  }
+
+  dynamic view integration_module_release {
+    title 'Notifications release over HTTP'
+    integration.http -> runtime 'GET or POST notifications-release on the same controller'
+  }
+
+  dynamic view integration_schedule_claim {
+    title 'A due schedule is claimed and sent'
+    integration.assembly -> members 'one BotScheduler with the members admission'
+    integration.assembly -> execution 'aiControl admit before issuing'
+    integration.assembly -> conversation 'messenger with the same lease'
+  }
+
+  dynamic view integration_admission_read {
+    title 'Owner reads the conversation admission'
+    integration.http -> conversation 'inspectAdmission, read only'
+    integration.http -> execution 'closed validator of the diagnostic'
+  }
+
+  dynamic view integration_background_agent {
+    title 'Background agent setting and work summaries'
+    integration.http -> usage 'save the setting'
+    integration.assembly -> execution 'models, configure the shared background summary'
+    integration.assembly -> usage 'background agent configuration at start'
+  }
+
+  dynamic view integration_stateful_gate {
+    title 'Stateful tables are checked against tests'
+    integration.tooling -> system.p_programs 'git lists the files and changes the tables are checked against'
   }
 }

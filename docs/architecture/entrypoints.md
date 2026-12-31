@@ -4,19 +4,7 @@
 
 ## どの入口でも同じ本体サービスへ届く
 
-```mermaid
-flowchart TB
-  Web["Web / Apple"] --> Gateway["別processの公開TCP受付・Web資材"]
-  Gateway -->|"private Unix socket"| Public["既業務HTTP<br/>認証→要求の受付"]
-  CLI["BotのMCP"] --> Seat["内部MCP<br/>席の名札とtool引数"]
-  Seat --> Direct["台帳・部屋・記憶など<br/>共有serviceへ直接"]
-  Seat --> Loop["配送・稼働設定など<br/>内部HTTPへ中継"]
-  Public --> API["HTTP機能別handler"]
-  Loop --> API
-  Direct --> Service["会話・台帳・制御・利用支援"]
-  API --> Service
-  Service --> Result["結果・状態・例外<br/>通った窓口から呼出元へ返す"]
-```
+流れの図: `integration_entry`（`diagrams show integration_entry`）。
 
 組立ては`createApplicationRuntime`。公開受付のprocess境界は[integrationの正本](modules/integration/README.md#公開web受付の二プロセス化初回差分)に従う。非公開の公開API handlerと内部HTTPは同じ`serverOptions`内のサービス実体を使う。公開認証は`createApplicationFeatures.authMode/authorize`、内部HTTPはloopbackで開く。内部MCPは`seatBotId`で既存Botを選び、`seatExecutionSource`はヘッダ由来の主張を記録する。これはnative実行本人性を検証済みとする値ではない。
 
