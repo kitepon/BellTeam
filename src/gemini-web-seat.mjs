@@ -1,7 +1,7 @@
 // gw05 (docs/architecture/modules/execution/gemini-web-seat.md): a gemini-web seat has no Aiterm session. Its turn is one call of the
 // gemini-web module's port; execution keeps the delivery callbacks, the stop, the wait for the Owner's Google login and the seatStream relay.
 import { stoppedError } from './bot-execution-errors.mjs'
-import { sendText } from './execution-transport.mjs'
+import { portFiles, sendText } from './execution-transport.mjs'
 import { forkFailureReason } from './aiterm-transport.mjs'
 
 export const GEMINI_WEB = 'gemini-web'
@@ -109,9 +109,10 @@ export class GeminiWebSeats {
     try {
       check()
       this.gate(bot)
-      // Images with bytes go to the port in memory: a 0600 /tmp file of this uid is unreadable to the port's uid (EACCES). Only path-only images and non-image files use temporary files.
+      // Images with bytes and files go to the port in memory: a 0600 /tmp file of this uid is unreadable to the port's uid (EACCES).
       const inline = images.filter(image => typeof image.data === 'string').map(image => ({ data: image.data, mime: image.mime || 'image/png' }))
-      temporary = await this.imageFiles(images.filter(image => typeof image.data !== 'string'), files)
+      const attached = portFiles(files)
+      temporary = await this.imageFiles(images.filter(image => typeof image.data !== 'string'), [])
       // IT-01: the tool-image tray of this main turn; a fork never opens one (forkInquiry).
       turnToken = this.imageTray?.beginTurn(bot.id) ?? null
       const stream = this.stream(bot.id)
@@ -128,9 +129,9 @@ export class GeminiWebSeats {
       }
       let result
       try {
-        result = await this.port.run({ botId: bot.id, projectRoot: bot.projectRoot, text: sendText(message, temporary, { paths: false }),
-          images: [...inline, ...temporary.filter(file => !file.attachment).map(file => file.path)],
-          files: temporary.filter(file => file.attachment).map(file => ({ path: file.path, ...file.attachment })),
+        result = await this.port.run({ botId: bot.id, projectRoot: bot.projectRoot, text: sendText(message, attached.map(attachment => ({ attachment })), { paths: false }),
+          images: [...inline, ...temporary.map(file => file.path)],
+          files: attached,
           mode: 'main', ...settingsOf(bot), signal: job.controller.signal, emit: event => { if (!started) accept(); this.project(stream, event) } })
       } catch (error) {
         if (error?.code === 'ABORT_ERR' || job.stopped) throw stoppedError()
