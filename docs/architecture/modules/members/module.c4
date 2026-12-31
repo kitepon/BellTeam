@@ -1,11 +1,13 @@
 model {
   members = module 'メンバー・予定' {
     description '作成・プロフィール・削除完了、規範/起動指示、Bot/部屋の予定定義と発行。部屋台帳本体はN102'
-    p_registry = port 'registry'
-    p_schedules = port 'schedules'
-    p_instructions = port 'instructions'
-    p_docs = port 'docs'
-    p_process_waits = port 'process-waits'
+    p_registry = port 'registry' { metadata { entry ['src/bot-registry.mjs', 'src/member-identity.mjs', 'src/avatar-value.mjs', 'src/character-sheets.mjs', 'src/members/harnesses.mjs', 'src/members/deletion.mjs', 'src/members/profiles-mcp.mjs', 'src/members/profiles-http.mjs'] } }
+    p_schedules = port 'schedules' { metadata { entry ['src/scheduler.mjs', 'src/schedule-definition.mjs', 'src/schedule-mutations.mjs', 'src/members/schedules-mcp.mjs', 'src/http-schedule-api.mjs'] } }
+    p_instructions = port 'instructions' { metadata { entry ['src/owner-profile.mjs', 'src/user-rules.mjs', 'src/project-files.mjs', 'src/project-instructions.mjs', 'src/members/owner-http.mjs', 'src/members/job-titles-port.mjs'] } }
+    p_docs = port 'docs' { metadata { entry ['src/member-docs.mjs'] } }
+    p_process_waits = port 'process-waits' { metadata { entry ['src/members/process-waits.mjs', 'src/members/process-waits-mcp.mjs'] } }
+    p_assembly = port 'assembly' { metadata { entry ['src/members/errors.mjs'] } }
+    p_child = port 'child' { metadata { entry ['src/members/dispatcher.mjs', 'src/members/protocol.mjs', 'src/members/state-compatibility.mjs'] } }
   }
 
   members -[unclassified]-> seat-clones.p_seat_clones
