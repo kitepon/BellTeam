@@ -167,7 +167,7 @@ SECTION guards
   RULE guards.unknown-is-not-danger
     MAY: stop on unknown state only when unknown itself is dangerous (railways, cars, power plants and the like).
   RULE guards.self-exit
-    WHEN: a guard (stop, refusal, lock, fail-safe) is unavoidable  DO: prove self-exit on the state diagram before implementing.
+    WHEN: a guard is unavoidable  DO: prove self-exit on the state diagram before implementing.
 
 SECTION verification
   RULE verification.minimal
