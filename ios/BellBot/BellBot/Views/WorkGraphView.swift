@@ -106,6 +106,10 @@ struct WorkGraphView: View {
         }
         .background(PeekScrollCatcher { point, delta in model.scrollPeek(by: delta, at: point) })
         #endif
+        // A still clock is paused: these changes each need one redraw (behavior-spec.md「Redraw once」).
+        .onChange(of: hover) { model.wake() }
+        .onChange(of: press) { model.wake() }
+        .onChange(of: reduceMotion) { model.reduceMotion = reduceMotion; model.wake() }
         // 見えなくなる・背景へ回る時、ポインタと押下を残さない。
         .onDisappear { hover = nil; press = nil; model.clearTap() }
         .onChange(of: scenePhase) { hover = nil; press = nil; model.clearTap() }
@@ -381,7 +385,7 @@ struct WorkGraphView: View {
         arrow.closeSubpath()
         layer.fill(arrow, with: .color(wire))
         // 電気の流れ：線の内側だけを、明るい筋が90pt/sで依頼元から依頼先へ走る。光は太さの違う2本で描く（ぼかしは使わない）。
-        guard flow && live && !reduceMotion && line.endedAt == nil else { return }
+        guard flow && live && !reduceMotion && model.anyWorking && line.endedAt == nil else { return }
         let phase = -CGFloat((now - line.startedAt - 0.35) * 90)
         layer.stroke(geometry.path, with: .color(spark.opacity(0.35)),
                      style: StrokeStyle(lineWidth: 5, lineCap: .round, dash: [16, 30], dashPhase: phase))
