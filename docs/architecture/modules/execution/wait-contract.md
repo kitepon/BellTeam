@@ -347,11 +347,48 @@ So a loop that has lost its wait (killed or hop) keeps the fact `lost`. While `l
 | `exists: true`, `state` `busy` / `idle` / `blocked`, with the receipt's launch (or the receipt names none) | the seat survived the loss | clear `lost`, keep waiting |
 | the call fails, or anything else (`state: 'unknown'`) | nothing is proven | keep `lost`, keep waiting, ask after the next `timeout`/`running` |
 
-"End `closed`" is the existing `closed` outcome: `AITERM_TURN_CLOSED`, delivery failed, accepted / completion unknown, the existing words and diagnostic, no resend. The wait result is checked the same way: when `receipt.launch_id` and the result's `launch_id` are both set and differ, the turn ends `closed` (the terminal's wait command passes no `--launch`).
+"End `closed`" is the existing `closed` outcome: `AITERM_TURN_CLOSED`, delivery failed, the existing words, no resend. Whether it is also a tracking failure is the next subsection. The wait result is checked the same way: when `receipt.launch_id` and the result's `launch_id` are both set and differ, the turn ends `closed` (the terminal's wait command passes no `--launch`).
 
 The observe goes through `client ?? this.client` (both routed by `RemoteSeats.route`; `client` is null for a wait without a pinned job client). It takes `AbortSignal.any([signal, leaving])`: leaving parks, the caller's abort throws, and neither waits for the 60 s request limit.
 
 The check comes only after a read, so a turn that ended before the terminal went down still delivers its answer: that read returns `done`. It can take up to one wait (600 s) after the terminal returns. A loop that never lost a wait never observes.
+
+### A seat proven gone after a lost link is a turn end, not a lost end (bug-39f23a1d88ed-r57)
+
+Fact: 2026-12-31 22:51 JST a terminal (fox-windows) was restarted from the Start menu during a turn. The wait was lost (ssh) at 22:52:42, read again, returned at 23:02:51, and `pty_observe` answered hibernated. The end was known, but the rules still filed `SERVER_TURN_TRACKING_FAILED`.
+
+Rule: when the loop lost the **SSH hop** (not only a locally killed reader) and has not seen the seat alive since, and the seat is then proven `missing`, `hibernated` or relaunched, the turn **ended with the seat**. The `closed` error carries `turnCompleted: true` (the existing "Turn-end failure" field). Nothing new is filed.
+
+| `closed` reached by | `turnCompleted` | Reports |
+| --- | --- | --- |
+| hop lost, then `missing` / `hibernated` / relaunched (observe, or the result's `launch_id`) | true | none |
+| hop lost, then `dead` (the pane or CLI exited, can be a crash) | absent | unchanged: tracking failure |
+| only a killed reader (the terminal stayed connected), any seat answer | absent | unchanged |
+| no wait lost (Aiterm says `closed`, or another `launch_id`) | absent | unchanged |
+| our restart / member removal | — | unchanged: `BOT_STOPPED` |
+
+Effects of `turnCompleted: true`, all existing behaviour of a turn-end failure: `delivery_wait`, `seat_watch` and `delivery_completion` file nothing; the failed status has no `delivery-tracking.v1` and carries `turnCompleted: true`, so the parent receipt files nothing (`direct-receipt-assembly.mjs`, no change there); the job is `nativeTerminal`, so `SeatActivity` is released at once. One stderr line records the end: `BellTeam Aiterm: turn ended with the seat (<state>): <session>`. The words and no-resend are unchanged.
+
+Loop state: `lost` becomes none / killed / hop. A hop makes it `hop`; a later kill keeps `hop`; seeing the seat alive clears it.
+
+```mermaid
+stateDiagram-v2
+  [*] --> None
+  None --> Killed: reader killed
+  None --> Hop: ssh hop lost
+  Killed --> Hop: ssh hop lost
+  Hop --> Hop: reader killed
+  Killed --> None: seat seen alive
+  Hop --> None: seat seen alive
+  Hop --> EndKnown: missing / hibernated / relaunched (turnCompleted, no report)
+  Hop --> EndReported: dead (closed, reported)
+  Killed --> EndReported: seat gone (closed, reported)
+  None --> EndReported: Aiterm closed (reported)
+```
+
+A Body restart drops `lost` with the loop: the resumed wait has not lost anything, so such an end is still reported (the safe side).
+
+**Not in this repair: checking as soon as the terminal returns.** The seat is observed only after a read, so that a turn that finished before the loss still delivers its answer; the read itself waits up to 600 s. Checking earlier needs a short-deadline read from Aiterm or a second, parallel observation. The delay stays.
 
 ### Lost hop: function
 
