@@ -59,13 +59,13 @@ public sealed class ModelPicker : Border
         effort.SelectionChanged += (_, _) => { if (updating || effort.SelectedId() is not { } id) return; selection.Effort = id; Edited?.Invoke(); };
         Render();
     }
-    // gemini-web is developer-only: the server lists it in /api/models only when it allows it (gemini-web README §7), so the picker offers it only then (or while the seat already uses it).
-    private const string GeminiWeb = "gemini-web";
+    // gemini-web and opencode are developer-only: the server lists them in /api/models only when it allows them, so the picker offers each only then (or while the seat already uses it).
+    private static readonly (string Id, string Label)[] ListedOnly = [("gemini-web", "Gemini Web"), ("opencode", "OpenCode")];
     private readonly string savedHarness;
     private List<FormOption> HarnessOptions()
     {
         var options = SeatControlApi.AllHarnesses.Select(h => new FormOption(h.Id, h.Label)).ToList();
-        if (selection.Catalog.ContainsKey(GeminiWeb) || savedHarness == GeminiWeb) options.Add(new(GeminiWeb, "Gemini Web"));
+        options.AddRange(ListedOnly.Where(h => selection.Catalog.ContainsKey(h.Id) || savedHarness == h.Id).Select(h => new FormOption(h.Id, h.Label)));
         if (!options.Any(option => option.Id == savedHarness)) options.Add(new(savedHarness, LinuxStrings.MemberEditors_ModelPicker_1(savedHarness)));
         return options;
     }

@@ -168,6 +168,8 @@ public sealed partial class SettingsWindow
         fallback.Click += (_, _) => _ = SelectAsync(SettingsPage.Fallback);
         page.Children.Add(fallback);
         await LoadHarnessesAsync(list, token);
+        // The server lists openCodeCredit only with developer access; without it nothing is added.
+        await AppendFeatureSectionAsync(page, "OpenCode", token, "openCodeCredit");
     }
 
     // ---- チーム補助AI (仕事の要約を書くAI + 返信者の自動選択) ----
