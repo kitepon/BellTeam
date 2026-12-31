@@ -31,11 +31,15 @@ flowchart LR
   T -->|"yes: RemoteSeats.forward(forkSeat) once"| TL["throughline remote-ingest --fork --json<br/>{sessionKind fork, parentSessionId = fork_of.vendor_session_id, forkId}"]
   TL --> Z["pty_close(name); revoke remote credential; forks.delete(name)"]
   T -->|local: Aiterm seat env labels it| Z
+  E --> NS{"no seat proven? (Refused fork launch)"}
+  NS -->|yes| NSY["effect not_started; no pty_close"]
+  NS -->|no| Z
+  NSY -.->|"remote credential, registry only"| Z
   U --> Z
-  E --> Z
   FC --> Z
   P -.->|startup failure| LOG["Restricted Body stderr: fork ID, delivery ID, stage, typed error"]
   A -.->|startup failure| LOG
+  E -.->|"agent_launch failed, not a designed refusal"| DG[("diagnostics record FORK_LAUNCH_REFUSED, closed tokens")]
   U -.->|invalid receipt| LOG
   Q[transport.queueItems] -->|"running forks as rows + seat {kind: fork, forkId}"| R
   S["transport.forkSeat(name)"] -->|"{botId, forkId} or null"| R
@@ -56,7 +60,7 @@ flowchart LR
 | accept | Receipt has `fork_of.write_ban` and `wait_process`: `onStatus('running')`, then resolve `{delivery:'running', forkId}` |
 | observe | `followInterim` -> `onInterim`; `waitUntilDone(receipt)`; `readTurnAnswer({session, receipt})` -> `onAnswer(text)` when non-empty; `onStatus('delivered')`; `onTurnEnd({startedAt, endedAt})` |
 | failure after accept | `onStatus('failed', {code:'FORK_FAILED', delivery_error:{code:'FORK_FAILED'}, reason})`. `reason` is always a token conversation accepts (`^[A-Za-z][A-Za-z0-9_]{0,99}$`): the error's `code` when it is one, else the turn's failure category from Aiterm (`rate_limited`, `authentication`, `capacity`, `transient`, `other`), else the wait outcome (`error`, `closed`, ...), else `unknown` (a533: a free-text message was dropped by conversation, so the caller saw `FORK_FAILED: FORK_FAILED`). Conversation relays its one `FORK_FAILED: <reason>` message |
-| failure before accept | Reject. `FORK_UNAVAILABLE{reason:'readonly_unenforceable'}` (`effect: not_started`, `status` 409) for Aiterm's `READONLY_UNENFORCEABLE` (refused before any seat: no `pty_close`), an Aiterm whose `agent_launch` has no `fork_from`, or a receipt without `write_ban` (that seat is closed). An uncoded Aiterm refusal whose text is `aiterm: FORK_*: ...` (`FORK_SOURCE_UNAVAILABLE`, `FORK_INVALID`, `FORK_UNSUPPORTED`; Aiterm sends no `_meta` code for them) gets that `code`, `effect: not_started` (nothing to close) and `status` 400 for `FORK_INVALID`, else 409 (the target's state refuses a fork; not a server outage, so no `SERVER_HTTP_503` diagnostic). Other errors as they are |
+| failure before accept | Reject. A proven non-start carries `effect: not_started` ([Refused fork launch](#refused-fork-launch)). `FORK_UNAVAILABLE{reason:'readonly_unenforceable'}` (`effect: not_started`, `status` 409) for Aiterm's `READONLY_UNENFORCEABLE` (refused before any seat: no `pty_close`), an Aiterm whose `agent_launch` has no `fork_from`, or a receipt without `write_ban` (that seat is closed). An uncoded Aiterm refusal whose text is `aiterm: FORK_*: ...` (`FORK_SOURCE_UNAVAILABLE`, `FORK_INVALID`, `FORK_UNSUPPORTED`; Aiterm sends no `_meta` code for them) gets that `code`, `effect: not_started` (nothing to close) and `status` 400 for `FORK_INVALID`, else 409 (the target's state refuses a fork; not a server outage, so no `SERVER_HTTP_503` diagnostic). Other errors as they are |
 | startup failure evidence | Execution writes one structured line to restricted Body stderr on failure inside the registered fork's startup, before cleanup. It carries the UUID-shaped fork and delivery IDs, the execution stage, the validated MCP request phase when available, whether Aiterm returned an error, and its typed code. For a text-only response from Aiterm's `agent_launch`, only the known normalized refusal codes `FORK_SOURCE_UNAVAILABLE`, `FORK_INVALID`, and `FORK_UNSUPPORTED` are recorded. Other error text, launch arguments, and credentials are excluded. The returned error and cleanup follow the existing contract. Operations can join the line to the conversation row by delivery ID. |
 | remote transcript | Once after the turn (answer or failure), before close: `RemoteSeats.forward` with the fork labels ([remote-seat C7](remote-seat.md#capture-c7)). Throughline 0.17.0 refuses the `--fork` argv and stores nothing. Local forks are labelled by Aiterm's seat env (`THROUGHLINE_SESSION_KIND` etc.) |
 | close | Always `pty_close(name)` after the turn end or any failure once a launch was issued; remote credential revoked; registry entry removed. No resume, no follow-up turn, no requeue |
@@ -65,6 +69,56 @@ flowchart LR
 | engine exchange | The registry lives on the shared activity (`activity.forks`), so a successor's `forkSeat`/`queueItems` see forks the old engine still follows. The background is a tracked pending operation, so the old engine retires only after its forks closed |
 
 Guard (guards.named-protection): `FORK_UNAVAILABLE` protects the project folder from a fork that could write (overwriting existing state). Self-exit: nothing is held; the same call succeeds once the machine can enforce the ban (Aiterm >= 0.70.6 in the body and on the terminal, Linux/macOS). The asker can use `sendmessage` meanwhile.
+
+## Refused fork launch
+
+Cause (BugHub ef83d4ee, 2026-12-31 13:25 JST): Aiterm answered `AGENT_LAUNCH_NOT_STARTED` with proof that no seat existed. `AitermClient` kept `code` and `launchRefusal` but no `effect`, the conversation channel read the outcome as unknown, the inquiry row stayed `running`, and a false `FORK_LATE ... INTERRUPTED` was relayed after the next Body swap. The reason was only in Body stderr, which the swap erased.
+
+### Data flow
+
+```mermaid
+flowchart LR
+  AT["Aiterm agent_launch error: _meta aiterm/launch_error + text"] --> AC["AitermClient: launchRefusal | agentLaunchError | launchMeta closed tokens"]
+  AC -->|"local seat: run-seat-aiterm-launch keeps these fields and the message"| FI[forkInquiry catch]
+  AC -->|remote| FI
+  FI -->|"proven no seat: error.effect = not_started"| CH["conversation-channel safeError: outcome not_accepted"]
+  CH --> AR["askReadonly: row failed, forkNotices.live cleared (unchanged)"]
+  FI -->|"closed tokens"| DG[("diagnostics.record, durable across Body swap")]
+```
+
+### No seat proven
+
+`forkInquiry` sets `error.effect = 'not_started'` when no receipt arrived and one of:
+
+| Proof | Source |
+| --- | --- |
+| `agent_launch` was never called | execution (`issued` false): runtime capture, launch options, remote preparation, admission check |
+| a valid `launchRefusal` (phase `terminal`, `native_create`, `authentication_preflight`, `input`; effect `not_started` or `not_issued`) | Aiterm `_meta` |
+| `authenticationPreflightFailure(agentLaunchError)` | Aiterm below 0.70.0 |
+| `launchMeta.phase = vendor_launcher` and `launchMeta.code = AGENT_LAUNCH_NOT_STARTED` | Aiterm `vendorLauncherMeta`, which uses that code only when absence was proven; it carries no `effect` or `action`, so `launchRefusal` rejects it |
+
+Anything else (lost reply, timeout, `AGENT_LAUNCH_UNCONFIRMED`) keeps its effect. The change is in `forkInquiry` only: main, clone and configuration launches read `error.effect` with their own queue rules and are not touched. No conversation or HTTP change.
+
+### State
+
+| State \ Event | error, no seat proven | error, not proven | receipt | Body restart |
+| --- | --- | --- | --- | --- |
+| Registered (not issued) | Refused: `not_started`, row `failed`, nothing to close | — | — | registry gone, row live, `FORK_LATE INTERRUPTED` (unknown, unchanged) |
+| Launching (issued) | Refused: same, no `pty_close` | Unknown: `pty_close`, row kept live | Received | same as above |
+| Received | — (a seat existed; never `not_started`) | `pty_close`, existing mapping | Accepted | same as above |
+| Refused | — | — | — | row already `failed`: nothing owed |
+
+### Kept reason
+
+On a failed `agent_launch` that is not a designed refusal (`FORK_*`, `READONLY_UNENFORCEABLE`, unreachable terminal), execution reports once through the existing `reportError` port: `{code: 'FORK_LAUNCH_REFUSED', module: 'execution', diagnostic_log}`. Not awaited for the answer; a failed report changes nothing. The same tokens go on the stderr line.
+
+`diagnostic_log` is space-separated `key=value`, closed tokens only, never error text: `fork`, `delivery`, `route` (`local` | `remote`), `proven` (`yes` | `no`), `code`, `phase`, `native_reason` (`aitermFailureCause`), `launch_stage`, `error_name`, `cause_code`, `probe`, `probe_code`, `leading_code`, `machine_skipped`. Absent values are omitted. `AitermClient` adds the five vendor launcher tokens to `launchMeta`.
+
+Required from diagnostics (owner Signal) before execution: the fixed `warn` code `FORK_LAUNCH_REFUSED` for module `execution` in the closed registry. An older Body refuses the unknown code and drops only that row.
+
+### Tests
+
+`test/execution-fork.test.mjs`: each proof row ends `not_started` without `pty_close`; a lost reply does not; the report carries the tokens and no error text.
 
 ## gemini-web fork (GF-03)
 
