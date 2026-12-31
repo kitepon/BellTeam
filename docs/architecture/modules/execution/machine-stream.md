@@ -77,6 +77,21 @@ The rows are offered as listed, with or without a `turn` field (only `session_id
 | closed | `open` | no reader, no marks |
 | any | body restart | no reader, no marks (memory only); rows bring it back |
 
+```mermaid
+stateDiagram-v2
+  [*] --> no_reader
+  no_reader --> reading: start / listed row of the current machine session
+  reading --> reading: listed row / start of another launch (rebinds) / stream call fails (backoff)
+  reading --> stopped: stop(session)
+  reading --> ended_L: exited / STREAM_UNSUPPORTED (launch L)
+  reading --> no_reader: gone / record no longer names the session
+  reading --> closed: stopAll
+  stopped --> reading: row read after the stop / start
+  ended_L --> reading: row of another launch / start
+  closed --> no_reader: open
+  no_reader --> [*]: body restart (memory only)
+```
+
 The marks are a guard. They protect against reading a closed or hibernated seat again from a stale row (a478b) and against restarting a reader that cannot read every tick over ssh. Self-exit: the stop mark by the next tick's read; the self-end mark by the session's next launch (a row or `start`), engine resume, or body restart. Nothing is refused.
 
 Verification of the changed contact: `test/machine-stream-reader.test.mjs` (marks and races) and `test/aiterm-transport.test.mjs` (the filter and the rows). A live body restart with a remote seat running must show `machine_event` rows again without a relaunch.
