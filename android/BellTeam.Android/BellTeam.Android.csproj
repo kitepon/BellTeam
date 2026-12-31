@@ -7,7 +7,7 @@
     <AssemblyName>BellTeam</AssemblyName>
     <ApplicationId>dev.kitepon.bellbot</ApplicationId>
     <ApplicationVersion>1</ApplicationVersion>
-    <ApplicationDisplayVersion>1.0.21</ApplicationDisplayVersion>
+    <ApplicationDisplayVersion>1.0.22</ApplicationDisplayVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <!-- Fast Deployment keeps assemblies outside the APK and breaks after pm clear; embed them so a clean install always starts. -->
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
