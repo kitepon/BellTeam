@@ -1,7 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createLatticeFacade, createLatticeEffects, lateAnswerText, MAX_WRITES, NUDGE_MS, QUEUE_WAIT_MS, SEAT_ANSWER_MS } from '../src/lattice-facade.mjs'
-import { createExecutionFacade } from '../src/execution-facade.mjs'
 
 const tick = () => new Promise(resolve => setImmediate(resolve))
 // A reminder store with the shape of lattice/reminders.mjs; `state` may change between calls.
@@ -477,18 +476,9 @@ test('turns.lastEndedAt: finite non-negative epoch ms pass; a throw, a rejection
   assert.deepEqual(await createLatticeEffects({ bots: {} })('turns.lastEndedAt', { botIds: ['a'] }), { endedAt: { a: null } })
 })
 
-test('turns.workingSince: valid epoch ms pass; a throw, a rejection, an invalid value or no port read null', async () => {
-  const transport = { workingSince: id => { if (id === 'thr') throw new Error('down'); return id === 'rej' ? Promise.reject(new Error('down')) : ({ ok: 1_700_000_000_000, zero: 0, nan: NaN, neg: -5, str: '7', inf: Infinity })[id] } }
-  assert.deepEqual(await createLatticeEffects({ bots: {}, transport })('turns.workingSince', { botIds: ['ok', 'zero', 'nan', 'neg', 'str', 'inf', 'thr', 'rej', 'missing'] }),
-    { workingSince: { ok: 1_700_000_000_000, zero: 0, nan: null, neg: null, str: null, inf: null, thr: null, rej: null, missing: null } })
-  assert.deepEqual(await createLatticeEffects({ bots: {} })('turns.workingSince', { botIds: ['a'] }), { workingSince: { a: null } })
-})
-
-test('turns.workingSince through the execution facade: the engine value passes; an older engine reads null', async () => {
-  const read = project => createLatticeEffects({ bots: {}, transport: createExecutionFacade({ getController: () => ({ project, dispatch() {}, close() {} }), client: {}, membersAdmission: {}, requestStop() {}, watchQueue: () => () => {} }).transport })('turns.workingSince', { botIds: ['a'] })
-  assert.deepEqual(await read(({ method, args }) => method === 'transport.workingSince' && args[0] === 'a' ? 42 : null), { workingSince: { a: 42 } })
-  assert.deepEqual(await read(() => -1), { workingSince: { a: null } })
-  assert.deepEqual(await read(() => { throw new Error('METHOD_NOT_SUPPORTED') }), { workingSince: { a: null } })
+// An older lattice module may still ask: the call fails and its nudge dispatches without a grace.
+test('turns.workingSince is no longer answered', async () => {
+  await assert.rejects(createLatticeEffects({ bots: {} })('turns.workingSince', { botIds: ['a'] }), { code: 'LATTICE_EFFECT_INVALID' })
 })
 
 test('claude.load: the Claude seats that work now and the cap (LATTICE_CLAUDE_CAP, default 5); deleting and other harnesses are left out', async () => {
