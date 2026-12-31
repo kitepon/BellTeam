@@ -2,6 +2,8 @@
 
 [担当と公開契約](README.md) / [Bridge接続登録](../bridge/README.md)。Bridge内部の通話保存と配送判断はリターが持つ。本体の公開受付と会話記録はN102が持つ。
 
+流れは[module.c4](module.c4)の`conversation_e_call_intake`。
+
 | 窓口 | caller → 実関数 | 本体が所有すること | 外部が所有すること・失敗 |
 | --- | --- | --- | --- |
 | 通話directory | 通話bridge → `createCallBridgeServer` GET | 台帳refresh、公開するid/name/title(=jobTitle.name)/assignment/role。通話相手の身元は `system`（grokbot/bellteam/local）を持ち、旧 `position` 同値は別名を外すまで残す | 通話sessionの正本はbridge。Bot一覧を会話の宛先権限に読み替えない |

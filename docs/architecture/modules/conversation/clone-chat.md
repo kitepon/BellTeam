@@ -14,20 +14,9 @@ Owner additions (relayed by Trony, same day):
 - Messages a clone sends or receives are saved already (`from_seat` / `to_seat`, [clone-route.md](clone-route.md)).
 - The receipt port already takes `cloneId` or a `<botId>#<cloneId>` target and falls back to main when the clone is gone.
 
-## Function and data flow
+## Flow
 
-```mermaid
-flowchart LR
-  Exec["execution CloneSeats"] -->|"final answer; words of the turn"| SC["seat-clones: number, state, retry"]
-  SC -->|"recordCloneTurn"| Conv["conversation: one row in direct-messages.jsonl"]
-  Conv --> Chat["Bot 1-on-1 page"]
-  Conv --> Room["RoomFanIn: rooms of that Bot"]
-  SC -->|"active clones"| Bots["GET /api/bots: clones[]"]
-  Bots --> Picker["apps: target picker"]
-  Picker -->|"clone_id (1-on-1) / targetBotId bot#clone (room)"| Receipt["durable receipt (existing)"]
-  Receipt -->|"SC4 route"| Exec
-  Receipt -->|"clone folded"| Main["main seat (existing banner)"]
-```
+View `conversation_e_clone_chat` in [module.c4](module.c4). An Owner message to a picked clone follows `conversation_e_clone_route`.
 
 ## Ports
 

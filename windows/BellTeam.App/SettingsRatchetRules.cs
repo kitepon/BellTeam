@@ -43,7 +43,8 @@ internal sealed class RatchetRulesEditor : StackPanel
     private string? readError, message, conflictHash;
     private bool reading, working, retrying, passed, saved;
     private int failures;
-    private CancellationTokenSource? retryPause;
+    private ReadRetry? retry;
+    private ReadRetry Retry => retry ??= new(workspace.RetryDelayAsync, token);
 
     public RatchetRulesEditor(Workspace workspace, CancellationToken token, Action<bool> setBusy)
     {
@@ -64,7 +65,7 @@ internal sealed class RatchetRulesEditor : StackPanel
     private async Task ReadAsync(bool replaceDraft)
     {
         if (reading || token.IsCancellationRequested) return;
-        retryPause?.Cancel();
+        Retry.Cancel();
         retrying = false; reading = true; readError = null;
         Render();
         try
@@ -82,17 +83,7 @@ internal sealed class RatchetRulesEditor : StackPanel
         finally { reading = false; }
         if (token.IsCancellationRequested) return;
         Render();
-        if (retrying) _ = RetryAsync(replaceDraft);
-    }
-
-    private async Task RetryAsync(bool replaceDraft)
-    {
-        using var pause = CancellationTokenSource.CreateLinkedTokenSource(token);
-        retryPause = pause;
-        try { await workspace.RetryDelayAsync(failures++, pause.Token); }
-        catch (OperationCanceledException) when (pause.IsCancellationRequested) { return; }
-        finally { if (retryPause == pause) retryPause = null; }
-        await ReadAsync(replaceDraft);
+        if (retrying) Retry.Schedule(failures++, () => ReadAsync(replaceDraft));
     }
 
     private async Task ValidateAsync()

@@ -2,39 +2,6 @@
 
 [担当の正本](README.md)。所有データと起動読込は[registry](registry.md)、削除とpending再開は[deletion](deletion.md)、Owner個別規範は[instructions](instructions.md)を参照。
 
-```mermaid
-flowchart TD
-  Mcp["共通MCP<br/>tool/key/caller確認"] --> Tools["members.profiles-mcp<br/>9説明/schema/handler"]
-  Http["共通HTTP<br/>認証・エラー変換"] --> Profile["members.profiles-http<br/>Bot一覧/作成/profile/画像"]
-  Tools -->|"プロフィールのみ"| Registry["BotRegistry<br/>検証・保存・個別指示"]
-  Tools -->|"model/harness/effortあり"| Configure["execution.configuration<br/>既configure"]
-  Tools -.->|"configurationLockedは入力schemaに無く<br/>TOOL_ARGUMENT_INVALIDで断る"| Refuse["registry/configureへ届かない"]
-  Profile -->|"PATCH（固定印とピン留めもここだけ）"| Admin["execution.configuration<br/>Administration.update/view"]
-  Admin --> Registry
-  Admin -->|"view: 既適用状態とoptional自動操作snapshot"| Listing
-  Admin -->|"botView: 同じoptional欄を保持"| Tools
-  Tools -->|"画像path"| Image["conversation公開path解決"]
-  Image -->|"MIME/data URL"| Registry
-  Tools -->|"作成 (including antigravity)"| Create["profile/project保存"]
-  Profile -->|"作成 (including antigravity)"| Create
-  Create --> Memory["memory.ensureScope<br/>保存後の部分失敗を保持"]
-  Profile --> Sheet["CharacterSheets<br/>runtimeの画像stream"]
-  Listing -->|"a480: pinned/pinnedAt、ピン済みを先頭へ並べ替え"| Wire
-  Listing --> Snapshot["listForClient default / profiles.read ACK stream<br/>metadata + four avatar versions"]
-  Snapshot -->|"callers before the queued snapshot starts share it<br/>at most one running + one queued"| Registry
-  Profile --> Listing["active/pending一覧<br/>履歴・稼働観測・適用表示"]
-  Http -.->|"optional measure(stage, run) for public GET /api/bots"| Listing
-  Snapshot -->|"profiles.read result"| Running["runningBots"]
-  Snapshot -->|"profiles.read result"| Recent["recentViews"]
-  Running -->|"Promise.all"| Timeline["timeline: per-profile timeline and view mapping"]
-  Recent -->|"Promise.all"| Timeline
-  Timeline -->|"current membership recheck and pin order"| Wire
-  Listing --> Wire["GET /api/bots, with any query<br/>?profile=omit: four profile text keys absent<br/>four avatar fields present as empty strings<br/>four versions kept, bodies never sent"]
-  Profile -->|"single-Bot GET / image routes"| Detail["readMember / full single profile<br/>authenticated image bytes + ETag"]
-  Profile -->|"single-Bot GET ?avatar=omit"| Slim["readMemberSummary<br/>four image keys stripped<br/>hasAvatar / hasAvatarLarge"]
-  Listing -->|"既HTTPのdeleting"| Apple["Apple利用側<br/>予定対象から削除中を外す"]
-```
-
 ## 公開契約
 
 | 所有窓口 | 入力と返却・失敗 |
@@ -103,15 +70,6 @@ Owner, 2026-12-29 11:58 JST: the chat composer's model pill (configured model an
 
 The Settings name is the model catalog's `display_name` (`LiveModelCatalog`, `GET /api/models`). A catalog read spawns a CLI query and has taken over 100 s, so the Bot list never awaits one.
 
-```mermaid
-flowchart LR
-  Reads["every successful catalog read<br/>(Settings, model change, miss fill)"] --> Labels["execution: LiveModelCatalog<br/>labels per harness, memory only"]
-  List["members.profiles-http<br/>GET /api/bots, GET /api/bots/:id"] -->|"labelOf(harness, model), synchronous"| Labels
-  Labels -->|"miss: one background read per CLI harness"| Aiterm["Aiterm CLI catalog"]
-  Labels -->|"labels changed"| Events["integration: /api/events topics ['bots']"]
-  List -->|"modelLabel"| App["apps: composer pill"]
-```
-
 ### Contract
 
 | Port | Shape and failure | Owner |
@@ -144,17 +102,6 @@ Cause (live, 2026-12-29 20:31 JST): the Antigravity catalog now lists model fami
 
 Aiterm states that for Antigravity "id is a family; older effort-including IDs stay accepted" (`agent_models`); its rows are `<family>-<effort>`. `execution` reads that older form when it fills the label map:
 
-```mermaid
-flowchart LR
-  C["Aiterm agent_models antigravity-cli<br/>models[] {id, display_name, efforts[]}"] --> H["execution: holdLabels"]
-  H --> E["id -> display_name"]
-  H --> A["antigravity only: id-effort -> display_name<br/>for each effort of that model"]
-  E --> M["labels(antigravity)"]
-  A --> M
-  S["saved model (unchanged)"] --> L["labelOf: exact lookup (unchanged)"]
-  M --> L
-```
-
 | Input | Result |
 | --- | --- |
 | a listed `id` | its `display_name`; a listed ID always wins over a composed one |
@@ -165,4 +112,3 @@ flowchart LR
 - Port `model-catalog` keeps its shape: `labelOf` / `watchLabels` and their callers do not change. No new state or event: the composed keys live in the same map and are compared by the existing change check.
 - Member profiles now read and save the old form as the family ("Old Antigravity model names" above); this label rule remains for names held outside a member profile, such as fallback entries. The pill appends the saved effort field as today.
 - Not taken: an alias field on `aiterm.agent-models.v1` would put the rule in its owner, but needs an Aiterm release for a mapping the current `efforts[]` already carries; rewriting saved profiles and fallback settings changes stored values and launch input in two other modules. If Aiterm changes the older form, the label falls back to the raw ID; nothing else depends on it.
-

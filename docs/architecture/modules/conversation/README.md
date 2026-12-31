@@ -50,17 +50,11 @@
 
 席の記録は前から1回だけ読み、残り（直接JSONLの行とカード）だけを従来のページ読みで集めて、2本の列を時刻で併合する。
 
-```mermaid
-flowchart LR
-  Child["会話子 history.page"] --> Chat["チャット列&lt;br/&gt;messagePage(machine: false)&lt;br/&gt;最古まで戻る→順に返す"]
-  Cards["親メモリのカード"] --> Chat
-  File["state/machine-stream/botId.jsonl"] --> Index["MachineStream.history&lt;br/&gt;カードの状態表（process内で保持）"]
-  File --> Rows["MachineStream.exportRows&lt;br/&gt;先頭から開始時の末尾まで1回"]
-  Index --> Rows
-  Chat --> Merge["併合: at順、同時刻はチャット列が先"]
-  Rows --> Merge
-  Merge --> Body["exportBody → pipeline → 応答"]
-```
+流れは [module.c4](module.c4) の `conversation_a_export`。
+
+- チャット列は会話子の`history.page`と親メモリのカードから、`messagePage(machine: false)`で最古まで戻ってから順に返す。
+- 席の行は`state/machine-stream/botId.jsonl`から、`MachineStream.history`のカードの状態表（process内で保持）を使って`MachineStream.exportRows`が先頭から開始時の末尾まで1回読む。
+- 併合は`at`順で、同時刻はチャット列が先。`exportBody` → `pipeline` → 応答へ送る。
 
 | 口 | 入力 | 出力 | 状態の持ち主 | 失敗 |
 | --- | --- | --- | --- | --- |
@@ -105,7 +99,7 @@ HTTPの機能固有handlerは`http-conversation-api.mjs`（Bot履歴/投稿/queu
 
 保存画像GETの関数接続・DFD・FileHandleの所有と終端は[保存画像GETの読取り寿命](delivery.md#保存画像getの読取り寿命)を正本とする。
 
-`createMessageViews`は任意`ownerSecretGuide({requestId,botId,roomId}) -> Promise<null|{url:string}>`を受け、選択済みBot/roomページの秘密カードだけへ`secret_request.ownerGuide.url`を複製して付ける。RootがOwner向けHTTPにだけusageの同一getterを渡し、internalはnullとする。URL取得失敗はカードを保持。索引/元row/本文/一般export/recent/receipt/通知/SSE payloadは変えない。usageのrun・許可/停止/期限・公式origin検証とWebの固定文言/URL再検証は各担当。具体順序は[履歴表示図](flow.md#履歴を画面へ戻す)を正本とする。
+`createMessageViews`は任意`ownerSecretGuide({requestId,botId,roomId}) -> Promise<null|{url:string}>`を受け、選択済みBot/roomページの秘密カードだけへ`secret_request.ownerGuide.url`を複製して付ける。RootがOwner向けHTTPにだけusageの同一getterを渡し、internalはnullとする。URL取得失敗はカードを保持。索引/元row/本文/一般export/recent/receipt/通知/SSE payloadは変えない。usageのrun・許可/停止/期限・公式origin検証とWebの固定文言/URL再検証は各担当。具体順序は[履歴を画面へ戻す](flow.md#履歴を画面へ戻す)を正本とする。
 
 共通MCP入口がtool存在・引数キー・呼出席の存在・台帳refreshを確認してから専用handlerへ渡す。部屋台帳(`rooms.refresh`)は、部屋定義を読む道具（`get_room/create_room/update_room/delete_room/invite_to_room/leave_room/list_room_messages`）の呼出しの前だけ入口が行う。`list_rooms`はhandlerが自分でrefreshし、`sendmessage`は`RoomMessenger`が配送前にrefreshする。部屋を読まない道具（記憶・Lattice・BugHub・予定など）は部屋台帳を触らない（2026-12-17 C9: 全道具の前refreshは部屋を読まない呼出しにも毎回かかっていた。部屋を読む道具の鮮度は変えない）。handlerの入力は`{name,args,from,registry,messenger,store,rooms,roomMessenger,deliverMessage,deliverRoomMessage,listQueued}`。内部HTTPへの配送窓口を注入した場合はその窓口を優先する。avatar本文を返却から外す表現処理と認証・共通エラーは統合が持つ。`mcp-tools.mjs`からの既存resolveBotImagePath exportは維持する。`resolveBotImagePath`のGrok session保存先の読取りは第三者製品への非公式な依存で、機能・DFDは[flow](flow.md#第三者grok-cliへの非公式な依存)を正本とする。
 
@@ -113,21 +107,15 @@ HTTPの機能固有handlerは`http-conversation-api.mjs`（Bot履歴/投稿/queu
 
 ## 保存と実行結果の変換
 
-```mermaid
-flowchart TD
-  Transport["実行担当の公開callback<br/>status / interim / answer / turn-end"] --> Messenger["Messenger<br/>配送ID・配送先へ対応付け"]
-  Messenger --> Fields["deliveryFailureFields<br/>許可した失敗fieldだけへ変換"]
-  Fields --> Direct["ConversationWriter<br/>直接JSONLへ追記後に通知"]
-  Direct --> FanIn["RoomFanIn<br/>メンバーの行を所属する部屋の統合ログへ追記"]
-  FanIn --> Room["RoomRegistry.appendEntries<br/>rooms/ID/timeline.jsonl"]
-  Messenger --> Answer["回答所有・明示返信の照合"]
-  Answer --> Direct
-  Self["SelfTurns / TurnReports / SeatTurnsの表示callback"] --> Direct
-  Direct --> Index["ConversationStore / RoomTimeline<br/>保存記録から表示用に読む（部屋は統合ログ一本）<br/>interim-word(kind=answer)はkind=message/incoming"]
-  Room --> Index
-  Index --> HTTP["履歴 / ページ / export"]
-  Index --> SSE["変更topic / 対象ID"]
-```
+流れは [module.c4](module.c4) の `conversation_a_save_results`。
+
+| 段 | 内容 |
+| --- | --- |
+| 実行担当の公開callback（status / interim / answer / turn-end） | Messengerが配送ID・配送先へ対応付ける |
+| 失敗の変換 | `deliveryFailureFields`が許可した失敗fieldだけへ変換する |
+| 保存 | `ConversationWriter`が直接JSONLへ追記した後に通知する。回答所有・明示返信の照合を通った回答と、SelfTurns / TurnReports / SeatTurnsの表示callbackもここへ保存する |
+| 部屋 | `RoomFanIn`がメンバーの行を所属する部屋の統合ログへ追記する（`RoomRegistry.appendEntries`、`rooms/ID/timeline.jsonl`） |
+| 読取り | `ConversationStore` / `RoomTimeline`が保存記録から表示用に読む（部屋は統合ログ一本）。`interim-word(kind=answer)`は`kind=message/incoming`。出力は履歴 / ページ / export と、SSEの変更topic / 対象ID |
 
 [受付後の追跡中断](delivery.md#受付済みの追跡中断)は任意deliveryTrackingとして公開し、元failedと受付済み/完了不明の根拠を分ける。
 

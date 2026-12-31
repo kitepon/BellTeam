@@ -70,21 +70,7 @@ CLI登録図はwriter所有と完成JSON公開を含む。起動/席実行/移�
 
 ### Bundled skills function
 
-```mermaid
-flowchart LR
-  Configure["configure-harnesses (seat user)"] --> Install["installBundledSkills (src/bundled-skills.mjs)"]
-  Install --> Place["place each skill folder on its own; a failure is reported and the other folder goes on"]
-```
-
-### Bundled skills data flow
-
-```mermaid
-flowchart LR
-  AO["image: integrations/assign-owner/ (SKILL.md, who-owns.mjs)"] --> A["shared/tools/assign-owner/"]
-  DS["image: diagrams/SKILL.md"] --> D["shared/tools/diagrams-skill/SKILL.md"]
-  M["marker .bellteam-bundled"] --> A
-  M --> D
-```
+Flows: dynamic view `runtime_bundled_skills` in [module.c4](module.c4).
 
 ### Bundled skills state
 
@@ -121,7 +107,6 @@ stateDiagram-v2
 ## 全module共通runnerとの境界
 
 共通交換runner/controller・排他・世代とclose-drain/実OS子終端はruntimeのmodule-runner窓口が持つ。既各controllerをこの公開機構へ揃え、業務writer/factory/DTOは各moduleへ残す。親のplan/同UUID step ledgerとcomponent adapterの組立はintegration、配布資材/source検証はdistribution。未提供factory/runnerを組立てただけで交換成功や耐久完了へ投影しない。
-
 
 The 2026-11-07 durable job / real readiness / restart-limit contract is canonical in [update-jobs.md](update-jobs.md). It supersedes unknown-as-job-state and worker-bound-only acceptance text for new jobs. Legacy historical receipts remain unchanged.
 

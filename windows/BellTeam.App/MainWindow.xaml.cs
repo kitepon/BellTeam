@@ -15,7 +15,9 @@ public partial class MainWindow : Window, IInspectorHost
     private readonly DesktopAccess? access;
     private readonly DesktopNotifications? notifications;
     private readonly SettingsStore settingsStore;
-    private StartupPhase startup = StartupPhase.Ready;
+    // startup-screen.machine.json: which full-window screen is shown; every screen can follow every other.
+    private readonly StateMachineRunner startupScreen = new(StateMachines.Load("startup-screen", typeof(MainWindow).Assembly));
+    private StartupPhase startup => Enum.Parse<StartupPhase>(startupScreen.Value.GetValue<string>(), ignoreCase: true);
     private int connectGeneration;
     private bool connecting;
     private bool signingOut;
@@ -711,7 +713,7 @@ public partial class MainWindow : Window, IInspectorHost
     public UIElement? StartupContent => StartupHost.Child;
     private void ShowStartup(StartupPhase phase, string? message = null, SetupState? setup = null)
     {
-        startup = phase;
+        startupScreen.Send(phase.ToString());
         if (phase != StartupPhase.Failure) CancelStartupRetry();
         (StartupHost.Child as IDisposable)?.Dispose();
         if (phase != StartupPhase.Ready) CloseUpdateSheet();

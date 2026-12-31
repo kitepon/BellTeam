@@ -32,28 +32,6 @@ This is not the display language of the apps. That one stays per device (System 
 
 Item title 「AIが話す言語」, first choice 「自分が書いた言語に合わせる」, note 「会話、承認の申請、工程の表題に使います。AI同士のやりとりは英語です。作業中のAIは、その作業が終わった後の会話から変わります。」, translated in the apps' own catalogs.
 
-## Functions
-```mermaid
-flowchart LR
-  App[app settings item] -->|PATCH /api/owner language| Http[members: owner-http]
-  Http --> Profile[OwnerProfile.update: validate, save]
-  Profile --> Refresh[global instructions refresh, existing]
-  Common[common rules] --> Refresh
-  Refresh --> Files[each CLI's global AGENTS.md]
-  Files --> Seat[every Bot: at launch, or relaunched at its next message when idle]
-```
-
-## Data flow
-```mermaid
-flowchart LR
-  Choice[locale id] --> Store[(owner/profile.json)]
-  Store -->|GET /api/owner| App[app shows the saved choice]
-  Store -->|get_owner_profile| Bot
-  Store -->|language line| Rules[generated global instructions] --> Bot
-  Bot -->|user's language| UserText[chat, approvals, titles]
-  Bot -->|English| Internal[Bot messages, docs, code, chart details]
-```
-
 ## State
 | State | Event | Next |
 |---|---|---|

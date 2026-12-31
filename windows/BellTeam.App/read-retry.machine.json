@@ -1,0 +1,42 @@
+{
+  "id": "windows-read-retry",
+  "version": "1",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when a settings page read fails with an error worth retrying",
+      "on": {
+        "SCHEDULE": {
+          "target": "waiting"
+        }
+      }
+    },
+    "waiting": {
+      "entry": {
+        "type": "wait"
+      },
+      "exit": {
+        "type": "cancel"
+      },
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the backoff has passed, another read starts or the page closes",
+      "on": {
+        "DUE": {
+          "target": "idle"
+        },
+        "CANCEL": {
+          "target": "idle"
+        },
+        "SCHEDULE": {
+          "target": "waiting",
+          "reenter": true
+        }
+      }
+    }
+  }
+}

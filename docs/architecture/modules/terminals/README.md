@@ -4,41 +4,11 @@ Owner: Crust (bot-9741b319). Assigned by the Owner on 2026-11-09 at 13:44 JST.
 
 **P0 contracts adopted by Trony; P1 implemented on the ONE launch path** (registry + launch target + reachability + C8 maintenance, see [P1 implementation](#p1-implementation-2026-11-09-one-launch-path)). Aiterm launches every seat, local or terminal; terminals hands execution the terminal target. Terminals are macOS, Windows and Linux ([Windows and Linux terminals](#windows-and-linux-terminals)), each with the four harnesses `claude-code`, `codex-cli`, `grok-cli`, `cursor-cli` (Owner via Root, 2026-11-10; Antigravity removed 2026-11-17, a353; C8 below).
 
-Canonical connections: [module.json](module.json), [overall function map](../diagrams/README.md), [overall data flow](../../data-flow.md#proposed-remote-terminal-seats-p0), [ownership rules](../../module-ownership.md). Request: Trony's `remote-seat-plan-20261109.md`, F-SEAT-HOST. This module owns terminal registration, SSH/sudo secret references, host trust records, reachability, sudo-use receipts, C8 terminal CLI upkeep (every harness) and the **terminal target execution passes to Aiterm**. Execution owns the seat lifecycle and delivery; Aiterm owns the SSH connection and native PTY transport. A transport carries data; it is never a relay AI seat.
+Canonical connections: [module.json](module.json), [overall function map](../diagrams/README.md), [overall data flow](../../data-flow.md), [ownership rules](../../module-ownership.md). Request: Trony's `remote-seat-plan-20261109.md`, F-SEAT-HOST. This module owns terminal registration, SSH/sudo secret references, host trust records, reachability, sudo-use receipts, C8 terminal CLI upkeep (every harness) and the **terminal target execution passes to Aiterm**. Execution owns the seat lifecycle and delivery; Aiterm owns the SSH connection and native PTY transport. A transport carries data; it is never a relay AI seat.
 
-## Function diagram
+## Diagrams
 
-```mermaid
-flowchart LR
-  UI[Authorized terminal management via common HTTP/MCP]
-  Registry[terminals.registry: target metadata and secret handles]
-  Check[terminals.reachability: observed target availability]
-  Connect[terminals.connection: terminal launch target]
-  Privilege[terminals.privilege: scoped sudo use and receipt]
-  State[(Terminal registry and nonsecret sudo receipts)]
-  Secrets[usage.settings: proposed secret-input resolution extension]
-  Native[aiterm.native: proposed remote PTY adapter]
-  Exec[execution: launch / send / stop / wake / account relaunch]
-  Mac[Registered Mac: process starts with cwd = projectRoot]
-  UI --> Registry
-  Registry <--> State
-  Check --> Registry
-  Check --> Connect
-  Exec -->|terminalId, memberId, projectRoot, harness| Connect
-  Connect --> Registry
-  Connect -->|opaque credential handles| Secrets
-  Secrets -->|binding ref + revision| Connect
-  Connect -->|terminal target + cwd + accountOwner| Exec
-  Exec -->|agent_launch terminal + cwd, session_id calls| Native
-  Check -->|transient probe, C8 commands| Native
-  Native <-->|PTY and process observations| Mac
-  Exec -->|bound sudo operation| Privilege
-  Privilege --> Secrets
-  Privilege --> Native
-  Privilege --> State
-```
-
-`uses` names existing provider envelopes, not already implemented remote methods. The secret resolver is a proposed extension under usage.settings, where the secret resolver and one-time values are documented ([secret-credentials](../usage/secret-credentials.md)); Mika and Trony must settle its exact typed method. Elegg must settle the remote adapter under aiterm.native. Incoming dependencies from execution, UI/common entry and members are proposed below; their owners add their own `uses` as they implement the adopted contracts. Their descriptors are unchanged in this PR.
+Functions, connections and data flows: [module.c4](module.c4) (`node diagrams/bin/diagrams.mjs show terminals_function`, flows `terminals_*`). The state drawings below stay until their state machines replace them. The key reader drawing stays until integration offers a port for the key holder.
 
 ## Owned state and public projections
 
@@ -145,33 +115,6 @@ Trony ruling (Owner, 2026-11-09 16:1x JST): one launch path from the start. Aite
 
 Settled peer contracts: Kiro #765 (execution uses `connection.target` + `watch`), Elegg aiterm-mcp remote-terminal.md (binding ref, `serve` tools, launch `terminal` argument), Mika #772 (native credential union `{nativeKeyRef, revision}`), Molly #767 (in-parent mount), Belorta #768 (member terminalId/projectRoot).
 
-```mermaid
-flowchart LR
-  Molly[common entry #767: HTTP /api/terminals, MCP *_terminal] -->|list/get/put/remove, check| Core[core.mjs createTerminalsCore]
-  Core --> Reg[registry.mjs]
-  Reg <-->|writeAtomic| D10[(stateRoot/terminals.json)]
-  Reg -->|nonsecret change terminalId,revision| Conn[connection.mjs]
-  Exec[execution #765] -->|target terminalId,memberId,projectRoot,harness| Conn
-  Conn -->|internal record| Reg
-  Conn -->|native-key withResolved for check/C8, terminalId+memberId+purpose| Mika[usage credentials C5]
-  Mika -->|nativeKeyRef + revision only, inside callback| Conn
-  Conn -->|terminal ref,target,trustRevision,credentialRevision + cwd + accountOwner| Exec
-  Exec -->|agent_launch terminal + cwd, then session_id calls| Aiterm[local Aiterm: routes the seat to the terminal]
-  Aiterm -->|bound SSH, R12 reverse forward for seat MCP| Mac[Owner Mac: claude in projectRoot]
-  Conn -->|any of the 5 harnesses: C8 cli_version, cli_update or cli_install, then cli_auth_status for codex-cli/grok-cli, each with harness; claude-code keeps claude_*| Proc[remote-process.mjs: transient aiterm-remote-terminal serve]
-  Proc -->|open answers remoteVersion; serve answers the container's own version; remote older but it opened: launch goes on, provision once in the background| Conn
-  Exec -->|observe terminalId after a launch connectivity failure| Probe
-  Probe[non-AI availability observer: check retry] --> Conn
-  Core -->|self-check at start + after each registry change, observation only| Conn
-  Conn -->|lastCheck per terminal, in memory| Core
-  Conn -->|check: open then close| Proc
-  Proc --> Mac
-  Mika -->|watchCredentials available| Conn
-  Conn -->|available terminalId| Core
-  Core -->|watch terminalId,reachable,observedAt| Exec
-  Core -->|TERMINAL_TARGET_MISMATCH + action| Diag[diagnostics.record]
-```
-
 | Port (`provides`) | P1 method | Result / classified failure |
 | --- | --- | --- |
 | mount | `createTerminalsCore({stateRoot, credentials, report, seatProject?, keyReader?})`, exported from `src/bootstrap.mjs` (`keyReader`: [key reader](#key-reader), default none) | `{registry, reachability, connection, maintenance, watch, close}`; `credentials` may be null until Mika's facade lands (targets are then `CREDENTIAL_UNAVAILABLE`). An extra `seatCredentials` option from the mount is ignored (no secret passes through terminals any more) |
@@ -228,35 +171,6 @@ Test double for execution: `test/helpers/terminals-native-double.mjs` (`fakeConn
 
 Gap found by Admi: Owner HTTP had no key route, `bind_terminal_key` takes an Aiterm-held UUID the Owner never sees, Mika's `credentials.bind` had no live caller, and `target` accepted only a native key. Adopted route, owner terminals (HTTP + registry):
 
-```mermaid
-sequenceDiagram
-  participant App as Owner app (Admi / Ziz)
-  participant T as terminals HTTP + registry
-  participant M as Mika credentials
-  participant E as execution (Kiro)
-  participant P as parent application services (Molly)
-  participant A as Aiterm UID1000 (Elegg)
-  App->>T: POST /api/terminals/:id/keys/ssh|sudo
-  T->>A: ssh, no binding yet: register --host --user --port (keyless; native terminals reuse the native binding ref)
-  T->>M: requestTerminalKey({terminalId, purpose, label}) (Owner origin, botId null)
-  M-->>T: {secretRequest: {id, label, inputOptions}}
-  T->>T: store sshKeyRequest / sudoKeyRequest (projection sshKeyPending / sudoKeyPending)
-  T-->>App: {secretRequest: {id, label, inputOptions}}
-  App->>M: existing secret dialog -> POST /api/secret-requests/:id/submit (1Password reference first)
-  M->>M: bind(requestId, {terminalId, purpose}) -> handle
-  M-->>T: watchCredentials {terminalId, purpose, handle, revision, available, reason, requestId}
-  T->>T: only when requestId is the pending request: store sshKeyRef / sudoKeyRef + keySource 'secret', clear the request (registry change -> available)
-  Note over T,M: start: for a pending request, credentials.current({terminalId, purpose}) recovers a missed event
-  App->>T: DELETE /api/terminals/:id/keys/ssh|sudo
-  T->>M: unbind(handle, {terminalId, purpose}) then clear ref, source and request
-  Note over T,E: target carries only binding and credential metadata
-  E->>P: ingress.seatCredential.loadTerminalKey({terminalId, memberId, ref, handle, revision})
-  P->>M: withResolved(handle, {terminalId, memberId, purpose: terminal.ssh, expectedRevision: revision})
-  M-->>P: key inside the revision-bound callback only
-  P->>A: credential-load through seat runner stdin
-  A->>A: per-terminal private ssh-agent
-```
-
 Pending-key lifecycle (per terminal and kind). Every read-then-write on one terminal (put, remove, key request/apply/remove) runs in one per-terminal order, and each key write is conditional inside the registry writer:
 
 ```mermaid
@@ -291,31 +205,6 @@ Windows app added 2026-11-11 (Trony ruling: the Windows app reproduces the Mac a
 Gap found on Apple 1.0.6 (122) and Web (Ziz `owner-steps.md`): a normal user cannot finish without internal knowledge. (1) Remote Login must already be on, unstated. (2) The chosen key's public key must already be in the Mac's `~/.ssh/authorized_keys`. (3) Host trust needs `ssh-keygen -lf` typed in Terminal. (4) The member folder must already exist, unchecked. Found while drawing this: (5) the Mac must already have Aiterm's remote side (`aiterm-mcp` and its runtime), else `REMOTE_AITERM_UNAVAILABLE`; (6) a folder under Desktop/Documents/Downloads is refused to SSH processes by macOS privacy (TCC) unless Remote Login's "full disk access for remote users" is on.
 
 Rule: the Owner finishes with only what the screens offer. No Terminal command, no key file or `op://` knowledge, no hidden precondition. Wrong-target protection stays (Aiterm writes trust only when its own scan equals a fingerprint obtained over an authenticated channel); the person no longer carries the fingerprint by hand. No secret value appears on a screen, in chat or in a terminals field. Key choice stays as ruled (K-R3VC55): pick from 1Password (Mika #836) or paste; no generated key, no pairing command.
-
-```mermaid
-flowchart LR
-  MacApp[Apple app running on that Mac / Rapi] -->|S1 this-Mac facts: host, user, Remote Login on/off, default folder| Form[Add / edit terminal screen: Rapi, Admi, Anis]
-  MacApp -->|S2 attest terminalId + host-key SHA256 read on the Mac itself| H[terminals HTTP]
-  WinApp[Windows app running on that PC / Anis] -->|S1 this-PC facts: host, user, OpenSSH Server listening on/off, default folder| Form
-  WinApp -->|S2 attest terminalId + host-key SHA256 read on the PC itself| H
-  Form -->|PUT target| H
-  H --> Reg[registry]
-  H -->|trust attest| Conn[connection]
-  Conn -->|trust-confirm --ref --fingerprint: scan, write only on equal| A[Aiterm UID1000 / Elegg]
-  Conn -->|first use, no trust held: ssh-keyscan fingerprint -> trust-confirm| A
-  Form -->|POST keys/ssh, card picker or paste| Mika[Mika credentials]
-  H -->|POST check| Chk[reachability.check]
-  Chk -->|open; refused / timeout / AUTH_FAILED / REMOTE_AITERM_*| A
-  Chk -->|REMOTE_AITERM_UNAVAILABLE or TOO_OLD: provision before MCP open, then reopen| A
-  Chk -->|evidence reason + action: CONNECTION_REFUSED, AUTH_FAILED, ...| Form
-  Form -->|POST authorize-key: one-time Mac login password card| Mika
-  Mika -->|S4 password once, inside withResolved, stdin only| Conn
-  Conn -->|authorize-key --ref: password auth over trusted host, append the loaded key's public key| A
-  Editor[Member editor: Ziz, Admi] -->|save terminalId + projectRoot| Mem[members / Belorta]
-  Mem -->|S5 folder inspect / create| Fold[terminals.folder]
-  Fold -->|path_status, make_dir over the bound SSH| A
-  A --> Mac[(Registered Mac)]
-```
 
 Screen flow (one path for Apple, Windows and Web; the app on that machine fills and confirms what it can). Everything below written for the Mac app holds for the Windows app on that PC, with the Windows differences in the table after the flows (os `windows`; the Owner text names the OS through `label(os)`):
 
@@ -359,28 +248,6 @@ No MCP tool: only the app on that Mac or PC can read the fingerprint, so an AI h
 
 Step 3 terminals contracts (rest; built against Elegg's accepted contract and Mika #855, runnable once Elegg's release is live):
 
-```mermaid
-sequenceDiagram
-  participant App as App (Ziz / Admi)
-  participant T as terminals HTTP + core
-  participant M as Mika credentials
-  participant A as Aiterm UID1000
-  App->>T: POST /api/terminals/:id/keys/ssh/authorize (empty body)
-  T->>T: needs hostTrust (else 409 HOST_TRUST_MISSING, no card) and an SSH key (else 409 SSH_KEY_UNSET)
-  T->>M: requestTerminalKey({terminalId, purpose: terminal.login, label, os})
-  T-->>App: {secretRequest} (pending login request kept in memory with the binding ref and generation)
-  App->>M: existing secret dialog submit (paste only)
-  M-->>T: watchCredentials {purpose: terminal.login, handle, requestId}
-  T->>T: only the pending requestId, same generation; else unbind(handle) and drop
-  T->>A: card key: credential-load (as check does)
-  T->>M: withResolved(handle, {terminalId, memberId: null, purpose: terminal.login}) once
-  M-->>T: password inside the callback (Mika revokes the handle first)
-  T->>A: authorize-key --ref R, password on stdin
-  A-->>T: AUTHORIZED / ALREADY_AUTHORIZED, or exit 2 code
-  T->>T: keyAuthorization {requestId, outcome, observedAt} on the projection; success emits available
-  App->>T: GET terminal until keyAuthorizationPending is false, then POST check
-```
-
 | Port / route | Contract |
 | --- | --- |
 | `POST /api/terminals/:id/keys/ssh/authorize` -> `core.keys.authorize(id)` | Body must be empty (`KEY_IN_REQUEST_REFUSED` otherwise). 200 `{secretRequest}`; 404 `TERMINAL_NOT_FOUND`; 409 `HOST_TRUST_MISSING` (action: 「このMacを確かめる」 first; no password is asked); 409 `SSH_KEY_UNSET`; 503 `CREDENTIAL_UNAVAILABLE`. A new POST replaces the pending request (Mika drops the old value). Projection: `keyAuthorizationPending` (true from the POST until the outcome is recorded; a repeated event is not consumed twice), `keyAuthorization: {requestId, outcome, observedAt}` (memory only; outcome `AUTHORIZED` / `ALREADY_AUTHORIZED` only from a valid Aiterm receipt (`schema: aiterm.remote-key-authorization.v1`, `ref` equal to the binding used, `result` one of those two); an exit 0 with any other or unreadable output is `AUTHORIZATION_UNCONFIRMED` (try again; the password was consumed) / `PASSWORD_REJECTED` / `PASSWORD_AUTH_DISABLED` / `TERMINAL_CHANGED` / `TERMINAL_UNAVAILABLE` / `CREDENTIAL_UNAVAILABLE` / Aiterm's other code). After a restart the pending request is gone and Mika's login handle is revoked: the app asks again |
@@ -410,17 +277,6 @@ Kiro (execution) and Molly (mount) need no change: launch already refuses a miss
 #### Folder picker (S6, Owner request 2026-11-10 09:4x JST, design)
 
 Owner: 「リモートフォルダ指定を、テキスト入力させるのやめてくれ。」 The member editor's フォルダ for a terminal is chosen on screen from that terminal's real folders, not typed. One public route for every client; screens own the picker.
-
-```mermaid
-flowchart LR
-  Editor[Member editor picker: Admi Web, Ziz Apple] -->|S6 GET /api/terminals/:id/folders?path=| H[terminals HTTP]
-  H --> L[core.folders -> connection transient process]
-  L -->|remote_terminal_command list_dirs path? / credential load, provision as check| A[Aiterm UID1000 / Elegg]
-  A --> Mac[(Registered terminal)]
-  Editor -->|新しいフォルダ: POST :id/folder path=current/name, create| H
-  Editor -->|chosen path as projectRoot on save| Mem[members save, S5 check unchanged]
-  MacApp[Apple app on that same Mac] -.->|may use its native folder panel instead| Editor
-```
 
 | Route / port | Contract |
 | --- | --- |
@@ -461,18 +317,6 @@ Implementation must cover terminal registry round-trip and write failure; privat
 ### Windows and Linux terminals (2026-11-10, Owner-approved order via Root)
 
 Goal: a Bot set to a Windows or a Linux terminal with harness `claude-code` launches there exactly like the Mac seat (folder rules, BellTeam instructions + seat MCP, delivery incl. wake of a dead seat, answer, `restart_session`), registered by the Owner through the normal Web/API steps. Live targets: **fox** (Windows, 192.168.1.11, user `kite_`, an Administrators member) and **rabbit** (Linux desktop, 192.168.1.5, user `kite`). No CI or test ever runs on the Owner's Mac. Other harnesses follow after this (parked branch `feat/terminals-c8-all-harness`).
-
-```mermaid
-flowchart LR
-  Owner[Owner: Web 端末 / API register_terminal os] -->|os macos/linux/windows| Reg[registry.mjs: os enum, per-OS path rule, sudo key only for macos/linux]
-  Reg --> Conn[connection.mjs]
-  Conn -->|open/command: path in the terminal's native form| Proc[remote-process.mjs: transient aiterm-remote-terminal serve]
-  Proc -->|Elegg: provision + serve per OS| Term[terminal: macOS / Linux x64,arm64 / Windows x64 OpenSSH]
-  Conn -->|target result adds top-level os, login text only| Exec[execution, Kiro: same agent_launch on every OS]
-  Exec -->|agent_launch terminal + cwd native form| Aiterm[Aiterm, Elegg: tmux on macOS/Linux, process runtime on Windows; R12 seat forward]
-  Aiterm --> Term
-  Conn -->|action text names Mac / Windows / Linux| Surfaces[Web Admi / Apple Rapi]
-```
 
 | Item | Rule (terminals owns unless named) |
 | --- | --- |
@@ -525,34 +369,6 @@ State: terminal Aiterm older --launch C8--> launch goes on at once (`updating`),
 
 Plan and ruling: Crust's plan `docs/a532b4-remote-terminal-move-plan.md` (Crust's project docs), reviewed by Elegg and accepted by Tronie 2026-11-23; this section is the BellTeam-side contract of that plan. Principle: Aiterm only drives a machine over SSH, standalone; refs, revisions, trust decisions, the credential agent, the seat route and the wording are BellTeam's, so they live here. Today Aiterm holds them (`remote-terminal.ts`, about 575 of 2,624 lines by function role, Elegg's count). This section draws the target. **No behaviour changes in stage 0.**
 
-```mermaid
-flowchart LR
-  Reg[terminals.registry: target, key handles, host identity]
-  Trust[terminals.trust: known_hosts material per terminal + revision, first use, Owner confirm]
-  Agent[terminals.credential: one ssh-agent per terminal, key bytes only from Mika's callback]
-  Conn[terminals.connection: target = remote + ssh options + forward ids, per-terminal input switch]
-  Exec[execution remote-seats: final mcp_config with http://127.0.0.1:P, session names]
-  subgraph Aiterm[Aiterm, generic: drive a machine over SSH]
-    Remote[remote input + caller-given ssh options]
-    Fwd[ensure_forward / release_forward / forward_status: detached keeper, lock, grace, P, ready_at]
-    Tools[tools by session: launch, send, read, wait, transcript, image, path ops, CLI ops]
-    Install[install-key, install-Aiterm: neutral names]
-  end
-  Host[(terminal host: remote Aiterm, seat)]
-  Reg --> Trust
-  Reg --> Conn
-  Trust -->|known_hosts file path, revision| Conn
-  Agent -->|stable agent socket path| Conn
-  Conn -->|remote + ssh options + forward ids| Exec
-  Exec -->|ensure_forward id = terminal ref, to 127.0.0.1:D -> P, ready_at| Fwd
-  Exec -->|agent_launch remote + ssh + mcp_config final| Tools
-  Remote --> Tools
-  Tools <-->|ssh with the caller's pinned options| Host
-  Fwd <-->|ssh -N -R 127.0.0.1:P:127.0.0.1:D| Host
-  Conn -->|install key / install Aiterm with the Owner's one-time password on stdin| Install
-  Install --> Host
-```
-
 | Piece | Owner after the move | Contract |
 | --- | --- | --- |
 | Host trust per terminal | terminals (`terminals.trust`) | One known_hosts file per terminal under terminals' state (0600, public host-key lines only) and its revision `sha256:<digest>`; first use accepts a new key (as the Owner's accept-new ruling today), a changed key stops, never re-first-used. The files and revision are the host identity README already lists as terminals' state; Aiterm gets the file path in `ssh.known_hosts_file` and the alias in `ssh.host_key_alias` |
@@ -570,23 +386,6 @@ Stages (plan, Tronie): 0 this section and RT25; 1 Aiterm additive release (Elegg
 ### Stage 2: host trust copy and the per-terminal credential agent (Tronie go 2026-11-23; design)
 
 Tronie's conditions: diagrams first, in both products; key material stays in the per-terminal agent and is never printed or logged; Aiterm's store stays the live path until a later stage switches it. Aiterm's side of the connection is drawn in Aiterm's `remote-terminal.md` (R26-R29: `aiterm-remote export --ref R`, `ensure_forward`, `remote.ssh`). Nothing a seat uses changes in stage 2.
-
-```mermaid
-flowchart LR
-  Open[connection.withProcess: the open already reads remote_terminal_status]
-  Copy[trust.copy: aiterm-remote export --ref R, run as UID1000 through the seat process runner]
-  Reg[(terminals.json: terminal.trustCopy)]
-  File[trust.file: known_hosts for one terminal, written when a call needs it, stage 3]
-  Load[connection.loadKey: Mika's callback, key bytes on stdin]
-  Agent[credential.agent: one ssh-agent per terminal, UID1000, socket under /tmp]
-  Aiterm[Aiterm: binding store and its own credential agent, still the live path]
-  Open -->|trust revision differs from the copy or no copy| Copy
-  Copy <-->|aiterm.remote-binding-export.v1: public host-key lines, alias, fingerprints, trust revision| Aiterm
-  Copy --> Reg
-  Reg --> File
-  Load -->|credential-load, as today| Aiterm
-  Load -->|ssh-add - on stdin, best effort| Agent
-```
 
 | Piece | Contract |
 | --- | --- |
@@ -620,15 +419,6 @@ State (switched together in one train, each terminal on its own conditions): eac
 ### Which calls the launch switch gates (Stage-4 Section 8 note 1, 2026-12-26)
 
 `launchInput` chooses the **seat route** only: `remote`/`forward` beside the launch target and `connection.remoteFor`. Terminals' own one-shot pinned-ssh operations have no second path, so they do not depend on it; like harness auth they ask `remoteForNow(terminalId, {direct: true})`: no switch, a missing or stale trust copy is made and awaited, an empty agent gets the key again.
-
-```mermaid
-flowchart LR
-  Route["seat route: target remote/forward, remoteFor"] --> Gate{launchInput = remote?}
-  Gate -->|no| Off["NOT_SWITCHED / terminal input"]
-  Gate -->|yes| Asm[assembleRemote]
-  Direct["direct: docs.sync, tool mirror, writeInstructions, writeClaudeHooks, writeHarnessHooks, codex-home, runOnTerminalStdin, runNodeOnTerminal, resolveAuthTarget"] --> Copy["trust copy made if missing or stale (awaited)"] --> Asm
-  Asm --> Ssh[pinned ssh]
-```
 
 | State of the terminal | Direct call | Exit |
 | --- | --- | --- |
@@ -696,18 +486,6 @@ The `action` texts (reachability, folder, trust, login-required, key steps) and 
 
 usage's `/api/harness-auth` takes an optional `terminalId`; its parent effect asks terminals for a validated target and gives it to Aiterm's `agent_auth(remote=...)` (official CLI login for all five harnesses). usage never holds hosts or credentials. C8 is unchanged (install/update and the launch preflight); the Settings auth status comes only from `agent_auth(remote, action='status')`.
 
-```mermaid
-flowchart LR
-  Use[usage: harness-auth, Owner session, terminalId] -->|resolveAuthTarget terminalId| Res[terminals.connection.resolveAuthTarget]
-  Res --> Remote[remoteForNow auth: pinned known_hosts + per-terminal or module agent socket, no launch switch; one shared run per terminal]
-  Remote -->|copy missing or older than the registry's trust revision| Copy[trust.copy: export --ref R, awaited]
-  Copy --> Remote
-  Res -->|probe: remote Aiterm absent or older than the container's| Prov[provision over the pinned remote, in the background]
-  Res -->|aiterm-remote probe| Term[the registered terminal]
-  Res -->|remote os accountOwner revision aitermVersion, or reason| Use
-  Use -->|agent_auth remote| Aiterm[Aiterm]
-```
-
 | Piece | Contract |
 | --- | --- |
 | Call | `connection.resolveAuthTarget({terminalId}) -> {remote, os, accountOwner, revision, aitermVersion} \| {reason}`. `remote` = `remoteFor`'s object (`{host, user, port, ssh: {known_hosts_file, host_key_alias?, identity_agent, strict_host_key: true}}`), `revision` = `remoteFor`'s, `os`/`accountOwner` from the registry, `aitermVersion` = the receiver's version from one `aiterm-remote probe` (closed before returning) |
@@ -723,20 +501,6 @@ flowchart LR
 `terminals.connection` owns installing and checking the two products on a registered terminal. It starts near the end of `target()`, **after C8 has settled** (both may reload the per-terminal ssh agent), and is **never awaited**: a launch is never delayed or refused by it. It is not in `track()`, so `dispose()` does not wait for it (as `provisionOnce`, `copyTrustOnce`).
 
 ### Terminal products: data flow
-
-```mermaid
-flowchart LR
-  Exec[execution] -->|target terminalId harness| T[connection.target]
-  T -->|after C8, not awaited, one run per terminal| U[product upkeep]
-  U -->|one pinned-ssh node script: pins| S[terminal: BellTeam npm prefix, self-checks, lock file]
-  K["KiteTab Chrome add-on: native host folder (kitetab setup, not BellTeam)"] -->|host config.json version, read only| S
-  O["a KiteTab relay already running (not BellTeam's to install)"] -->|endpoint file + proof upgrade, read only| S
-  S -->|one JSON line: state per product + absolute paths| M[("stored result: terminal-products.json")]
-  M --> L[registry projection products / maintenance.products]
-  M -->|ready products, harness that accepts stdio| T
-  T -->|receipt field mcpServers| Exec
-  Exec -->|merged first in this launch's mcp_config, execution's change| A[Aiterm: parses caller mcp_config] --> Seat[seat on the terminal]
-```
 
 | Port | Contract |
 | --- | --- |
@@ -778,14 +542,6 @@ Real terminals, 2026-12-28, read only: on the Mac (macOS 27.3) `agent-desktop st
 
 ### Terminal products: functions
 
-```mermaid
-flowchart TD
-  U["product upkeep (products.mjs)"] --> I["install the pinned copies in the BellTeam prefix (products-remote.cjs)"]
-  U --> C["check each product: KiteTab, agent-desktop, KiteRecall"]
-  U --> R["keep the last result; word the next step (messages.mjs)"]
-  R --> H["hand ready MCP servers to a launch"]
-```
-
 ### Terminal products: states
 
 ```mermaid
@@ -805,20 +561,6 @@ stateDiagram-v2
 Same upkeep run, lock, port, stored result and projection as KiteTab / agent-desktop above; this adds the product `kiterecall` to them. It runs after KiteTab in the same script. **Terminals only**: there is no server harness entry, because the Body cannot read a Chrome History.
 
 KiteRecall is used through its own public surfaces, set up as its README says, because its entry commands (`open` / `keep`) are a CLI a seat reaches by PATH and its skill: an MCP server alone cannot open a page.
-
-```mermaid
-flowchart LR
-  U[product upkeep script] --> Q{"uv found"}
-  Q -->|no| N1[needs-person UV_MISSING]
-  Q -->|yes| I["install or keep: ours / the person's own / removed by the person"]
-  I --> P{"kiterecall resolves on the seat's PATH"}
-  P -->|no| N3[needs-person KITERECALL_PATH]
-  P -->|yes| K{"set up: kiterecall install with KITERECALL_HOME = its default"}
-  K -->|no| N2[needs-person TYPESAFE_KEY]
-  K -->|yes| H["kiterecall harness install, one harness at a time"]
-  H --> S["history readable, KiteTab ready, PATH kitetab >= 1.0.0"]
-  S --> R[ready / needs-person]
-```
 
 | Port | Contract |
 | --- | --- |
@@ -845,15 +587,6 @@ State transitions are those of the upkeep run above. Terminal removal uninstalls
 
 Supersedes per-member folder selection: the Owner configures **one BellTeam remote folder (`workspaceRoot`) per registered terminal** in the Terminal settings UI, and members select only `terminalId` (`''` = container seat, `<terminalId>` = remote seat on that terminal). Under `workspaceRoot`, the remote terminal mirrors the container `/srv/bellteam/` hierarchy identically.
 
-```mermaid
-flowchart LR
-  App["Terminal settings UI (Web / Apple / Windows / Linux / Android)"] -->|"PUT/POST /api/terminals (workspaceRoot?, default <home>/BellTeam) + S6 folder picker"| Term["terminals.registry + connection"]
-  Mem["Member settings UI / MCP"] -->|"terminalId only (legacy projectRoot absorbed)"| P4["members: derive projectRoot = <workspaceRoot>/bots/<botId>"]
-  P4 -->|"terminals.read -> {os, user, workspaceRoot}"| Term
-  Exec["execution wakeNow"] -->|"connection.target + idempotent bot-dir init"| Term
-  Term -->|"existing path_status(.git ancestor walk) + make_dir(<workspaceRoot>/bots/<botId>/{docs,work,environment,assets/character-sheet})"| Host["Terminal filesystem: <workspaceRoot>/bots/<botId>/ and <workspaceRoot>/shared/"]
-```
-
 | Item | Contract |
 | --- | --- |
 | `workspaceRoot` on `terminals.json` | Optional on register/update; stored and projected on `list()` / `get()` (HTTP `/api/terminals*` and MCP `list_terminals` / `register_terminal`). When omitted or empty, resolved from `os` and `user`: macOS `/Users/<user>/BellTeam`, Linux `/home/<user>/BellTeam`, Windows `C:\Users\<user>\BellTeam`. Validated with `isTerminalPath(os, workspaceRoot)` (400 `INVALID_TERMINAL` on mismatch). Changing `workspaceRoot` increments terminal `revision` and triggers re-targeting of bound seats at the next idle boundary |
@@ -869,15 +602,6 @@ flowchart LR
 ### One-command folder pass (F61 / F98, bug-0a8125e875ae)
 
 A full folder pass as `path_status` / `make_dir` calls is 13 remote commands, each its own `aiterm-remote` run (platform probe, version read, the op): about 4.4 s each on a Windows terminal, so a first launch after a body restart took about 61 s and passed the 60 s members IPC limit. `workspace` with a `botId` therefore does the whole pass in **one** pinned-ssh command, on the first call and on every repeat.
-
-```mermaid
-flowchart LR
-  W[workspace terminalId botId] -->|open session: check and aiterm evidence, as today| S[session]
-  S -->|one ssh: node layout script, botDir| T[terminal: .git on workspaceRoot and every ancestor, then nine folders: mkdir + probe file]
-  T -->|ok| R[ready receipt, pin remembered]
-  T -->|inside a Git work tree| G[FOLDER_INSIDE_GIT_REPO, nothing made]
-  T -->|no verdict: no direct remote, ssh / node / folder failure, timeout| P[serial path_status / make_dir pass in the same session: names the FOLDER_* reason]
-```
 
 | Script answer | Meaning |
 | --- | --- |
@@ -904,15 +628,6 @@ Kept: the Git guard runs on every `workspace` before any write; wrong-target pin
 
 `use_secret` used to run inside the container, so a remote seat (for example a Bot on Rabbit needing `adb`) could not hand a user-entered secret to a command on its own terminal. `connection` gains one call; usage (Mika) calls it for a Bot whose members profile has a `terminalId`.
 
-```mermaid
-flowchart LR
-  Use[usage: use_secret, Bot with terminalId] -->|runOnTerminalStdin botId terminalId cwd command args stdin timeoutMs| Run[terminals.connection.runOnTerminalStdin]
-  Run -->|botId: terminalId, projectRoot| Members[members registry, read only lookup memberTerminal]
-  Run --> Remote[remoteForNow direct: pinned known_hosts + module agent socket]
-  Run -->|ssh -T pinned options, command line without secret; stdin = the value| Term[the Bot's registered terminal, cwd = projectRoot]
-  Term -->|exitCode stdout stderr| Run
-```
-
 | Piece | Contract |
 | --- | --- |
 | Call | `runOnTerminalStdin({botId, terminalId, cwd, command, args[], stdin, timeoutMs}) -> {exitCode, stdout, stderr}`, on `connection` (usage `uses`: terminals :: connection). `command`/`args` carry no secret; `stdin` is the value. Output cap 1 MiB (as the local path); `timeoutMs` default and maximum 10 min |
@@ -925,15 +640,6 @@ flowchart LR
 ## Workspace file operations on the Bot's terminal: `connection.runNodeOnTerminal` (w1, 2026-12-30)
 
 The workspace panel reaches a member on another terminal through this port on macOS, Windows and Linux. `runOnTerminalStdin` stays as it is for `use_secret` (secret on stdin, Windows refused): its command line cannot carry a script on Windows and its answer stops at 1 MiB. Consumer: workspace (`uses` terminals :: connection).
-
-```mermaid
-flowchart LR
-  WS[workspace fs-backend: its own Node program, request embedded as a literal] -->|runNodeOnTerminal botId terminalId cwd program timeoutMs maxBuffer| Port[terminals.connection.runNodeOnTerminal]
-  Port -->|botId: terminalId, projectRoot| Members[members registry, read only lookup memberTerminal]
-  Port --> Remote[remoteForNow direct: pinned known_hosts + module agent socket]
-  Port -->|ssh -T pinned options, line: node -; stdin: chdir cwd + program| Term[the Bot's registered terminal]
-  Term -->|exitCode stdout stderr| Port
-```
 
 | Piece | Contract |
 | --- | --- |
@@ -949,18 +655,6 @@ Measured 2026-12-30 on fox (Windows, PowerShell 7, Node 24.23.0) with that ssh l
 
 ## Impact: workspace provisioning, pin and root event (#3857 / r03b-r03c)
 
-```mermaid
-flowchart LR
-  Mem["members / Execution (callers)"] -->|"workspace({terminalId, botId?, workspaceRevision?})"| WS["connection.workspace"]
-  Mem -->|"target({..., workspaceRevision?})"| TG["connection.targetNow"]
-  WS --> OF["onFolder: registry.target, guard (pin), one session"]
-  OF -->|"path_status .git up the chain, make_dir bots/botId layout + shared"| Host["terminal filesystem"]
-  Reg["registry.put/update/remove"] -->|"onChange {terminalId, revision, removed, workspaceRootChanged}"| Core["core.onChange"]
-  Core -->|"generation bump"| WS
-  Core -->|"watchWorkspaceRoot({terminalId})"| Mem
-  Reg -->|"projection.workspaceRoot (stored or OS default)"| Mem
-```
-
 | Function | Reads | Writes / answers | Failure impact |
 | --- | --- | --- | --- |
 | `registry.validate` / `projection` | `workspaceRoot`, `os`, `user` | 400 `INVALID_TERMINAL`; projects the effective root | previous versions cannot read the new field (see rollback row) |
@@ -975,14 +669,6 @@ Callers: Members (projection refresh, provisioning at assign/startup), Execution
 
 `onFolder` (folder, folders, workspace, workspaceRoot check) opened the session and then a command failed. The answer is a reason, never a throw.
 
-```mermaid
-flowchart LR
-  Run[run: session.command in onFolder] -->|transport or timeout code, or no string code| Un[TERMINAL_UNAVAILABLE + action naming the code + want terminalId while current]
-  Run -->|FOLDER_NOT_PERMITTED, path and other coded command failures| Keep[that code, folder action, as before]
-  Un --> Obs[observer: check, 30 s doubling to 5 min]
-  Obs -->|reachable| Edge[availability edge: queued deliveries retry]
-```
-
 | Failure of a command on the open session | Answer | Next state |
 | --- | --- | --- |
 | `REMOTE_CALL_TIMEOUT` (Aiterm >= 0.70.186), `AITERM_FAILED` (Aiterm's catch-all; older Aiterm reports its 60 s MCP timeout this way), `CONNECTION_FAILED`, `CONNECTION_LOST`, `CONNECTION_REFUSED`, `UNREACHABLE` | reason `TERMINAL_UNAVAILABLE` + `action` = `folder.aitermFailed` naming the native code (execution: not started, the message stays queued) | `wanted` (observer) -> reachable -> edge -> not wanted; a registry change or dispose also leaves |
@@ -996,15 +682,6 @@ A command that keeps timing out while the open succeeds is retried once per avai
 ## Remote harness hooks: `project.writeHarnessHooks` (F24)
 
 Execution registers the custom-rule hook of a remote Codex, Cursor, Grok or Antigravity seat (ratchet/README.md, F24); the hook command and its output format are ratchet's (`remoteHooks(harness)`). Claude keeps `project.writeClaudeHooks`.
-
-```mermaid
-flowchart LR
-  Ex[execution: RemoteSeats] -->|"writeHarnessHooks {terminalId, botId, harness, hooks}"| P[terminals.connection]
-  P --> WS["workspace: layout + git guard + pin (skipped while the pin is remembered)"]
-  P -->|"pinned ssh node -e, mode harness-hooks"| F["terminal: the harness's hook file"]
-  F -->|codex only| A["terminal: codex app-server (CODEX_HOME = workspaceRoot/codex-home when present)"]
-  A --> C["that CODEX_HOME config.toml: features.hooks, project trust, trusted_hash of this file's handlers"]
-```
 
 | `harness` | File on the terminal | Keys set (every other key stays) | What makes the CLI run it |
 | --- | --- | --- | --- |
@@ -1028,18 +705,6 @@ Codex trust is written to the `config.toml` of the seat's CODEX_HOME (on macOS/L
 Evidence (Linux, 2026-12-26, a marker-file hook per CLI): Codex 0.177.3 ran a project hook only after project trust and `trusted_hash` written through `app-server` (also end to end through this port's script); Grok 1.0.106 ran `<project>/.grok/hooks/*.json` only in a trusted folder; agy 1.6.4 ran `<cwd>/.agents/hooks.json` in print mode and under `agy acp`. **Not verified**: any real terminal, Cursor at all, macOS and Windows.
 
 ## Save-time workspaceRoot check and docs/ transfer (remote-seat-workspace-hardening h01)
-
-```mermaid
-flowchart LR
-  Put["register_terminal / PUT /api/terminals/:id (workspaceRoot changed)"] --> Chk["core.save -> connection.checkWorkspaceRoot"]
-  Chk -->|"path_status .git up the chain + root"| Host["terminal filesystem"]
-  Chk -->|"409 FOLDER_INSIDE_GIT_REPO / FOLDER_NOT_DIRECTORY, nothing saved"| Put
-  Sync["docs.sync({botId, from, to}) (h02/h03/h07)"] --> WS["connection.workspace (layout + git guard)"]
-  Sync -->|"export: read-only"| Src["source docs/ (container botsRoot or terminal)"]
-  Sync -->|"import: add missing only"| Dst["destination docs/"]
-  Src -.->|"bundle JSON, bounded"| Dst
-  Sync -->|"pinned ssh: node -e script (base64), stdin/stdout"| Host
-```
 
 | Item | Contract |
 | --- | --- |
@@ -1071,17 +736,6 @@ Callers: members/Execution seat moves (h02/h03/h07) call `core.docs.sync`; membe
 
 Common rule storage.persistent-places: a shared tool lives at `<workspaceRoot>/shared/tools/<tool-id>/` on every terminal. The container's `/srv/bellteam/shared/tools/<tool-id>` stays canonical; the terminal copy is a read-only mirror of it.
 
-```mermaid
-flowchart LR
-  Call["MCP mirror_terminal_tool({terminalId, toolId}) / core.tools.mirror"] --> Val["validate ids (400 INVALID_TOOL_MIRROR)"]
-  Val --> WS["connection.workspace (layout + git guard, no botId)"]
-  Val -->|"exportLocal, bounded"| Src["container sharedRoot/tools/toolId"]
-  WS -->|"workspaceRevision pin"| Run["docsRun mirror mode (import that replaces)"]
-  Src -.->|"bundle JSON"| Run
-  Run -->|"pinned ssh: node -e script (base64), stdin/stdout"| Dst["terminal workspaceRoot/shared/tools/toolId"]
-  Dst -->|"who-owns --repo (home)/Developer/BellTeam"| Seat["remote seat reads SKILL.md, runs who-owns"]
-```
-
 | Item | Contract |
 | --- | --- |
 | `core.tools.mirror({terminalId, toolId})` | `terminalId` a registered terminal (slug), `toolId` `[a-z0-9][a-z0-9-]{0,62}` (else 400 `INVALID_TOOL_MIRROR`). Source = `<sharedRoot>/tools/<toolId>` in the container (`sharedRoot` option, default `/srv/bellteam/shared`); destination = `<workspaceRoot>/shared/tools/<toolId>` made by `workspace` first (a root inside a Git work tree gets no files). Answer `{terminalId, toolId, observedAt, reason, sourceExists, sourceFiles, skipped, written[], updated[], same[]}`; failures are reasons, never throws: the `docs.sync` set (`FOLDER_INSIDE_GIT_REPO`, `TERMINAL_NOT_FOUND`, `TERMINAL_TARGET_CHANGED`, `DOCS_TOO_LARGE`, `DOCS_BUNDLE_INVALID`, `DOCS_NODE_UNAVAILABLE`, `TERMINAL_TIMEOUT`, ...) plus `TOOL_MISSING` when the container has no such tool directory; a code thrown by the transfer keeps its own name (`DOCS_*`, `TERMINAL_TIMEOUT`, `OUTPUT_TOO_LARGE`, `COMMAND_INVALID`, e.g. an oversize tool folder is `DOCS_TOO_LARGE`), and only an error without such a code is `TERMINAL_UNAVAILABLE`; the same rule holds for `docs.sync` and `project.writeInstructions`/`writeClaudeHooks` |
@@ -1094,15 +748,6 @@ Impact (function map / DFD): `connection.toolsMirror` (new) reads the container 
 ## Isolated `CODEX_HOME` for remote Codex seats
 
 Prevents a host user's personal `~/.codex/AGENTS.md` (or `AGENTS.override.md`) from leaking into BellTeam remote Codex seats or consuming Codex's 32 KiB `project_doc_max_bytes` budget ahead of `<workspaceRoot>/bots/<botId>/AGENTS.md`, while preserving the host's personal `~/.codex` untouched and keeping Codex authentication, config, and session transcripts (`sessions/`) shared.
-
-```mermaid
-flowchart LR
-  Exec["execution RemoteSeats.prepare"] -->|"target({terminalId, memberId, projectRoot, harness: codex-cli|codex-machine, workspaceRevision?})"| Target["terminals connection.targetNow"]
-  Target -->|"pinned ssh: node -e script codex-home <workspaceRoot>/codex-home"| Host["terminal filesystem: <workspaceRoot>/codex-home"]
-  Host -->|"symlink (POSIX) / junction + hardlink (Windows; other files may be copied) / file symlink for auth.json ~/.codex/* except AGENTS.md & AGENTS.override.md"| CodexHome["isolated CODEX_HOME (auth.json, config.toml, sessions/, ...; no global AGENTS)"]
-  Target -->|"terminal, cwd, accountOwner, codexHome (or codexHomeFallback: reason, no codexHome)"| Exec
-  Target -->|"one diagnostic TERMINAL_CODEX_HOME_FALLBACK per episode"| Diag["diagnostics.record"]
-```
 
 | Item | Contract |
 | --- | --- |

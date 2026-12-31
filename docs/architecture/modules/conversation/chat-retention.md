@@ -2,13 +2,7 @@
 
 Contract of the run and of the owner port: [data retention](../runtime/data-retention.md) (runtime). This file is conversation's side: `src/chat-retention.mjs`.
 
-```mermaid
-flowchart LR
-  Run["retention run (runtime)"] -->|"list / export / remove"| Chat["chat owner"]
-  Chat -->|"days with something to remove"| Log["state/machine-stream/<botId>.jsonl"]
-  Chat -->|"rows <botId>:me-<seq>-<part>"| Room["rooms/<id>/timeline.jsonl"]
-  Chat -->|"forget(botId, seqs, roomIds)"| Mem["MachineStream memory + timeline SSE"]
-```
+Flow: view `conversation_d_chat_retention` in [module.c4](module.c4). A removal tells `MachineStream.forget(botId, seqs, roomIds)`, which drops the rows from memory and sends the timeline SSE.
 
 | Port | Behaviour |
 | --- | --- |

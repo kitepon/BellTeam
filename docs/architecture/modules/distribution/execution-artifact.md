@@ -2,17 +2,6 @@
 
 配布はセンチ。engine/generationは[キロ](../execution/host-factory.md)、固定loader/receiptは[エピネル](../runtime/execution-loader.md)、親live ports/採用保存ACKと通常mainはモリー。親controllerを子プロセス型へ作り直さない。
 
-```mermaid
-flowchart LR
-  Source[Fixed Git source / EXECUTION_FILES] --> Package[Source inventory and production dependencies from the lockfile]
-  Package --> Probe[別tmpのUID1001 / 実factoryとasset / 人工native ports]
-  Probe --> Sign[execution専用main OIDC]
-  Sign --> Verify[公式検証 / sourceとarch / 実互換文字列 / 完全inventory]
-  Verify --> Install[既root privateSHとexecutionEX / NOREPLACE / receipt最後]
-  Install --> Loader[同image execution loader / 固定entry import]
-  Loader --> Host[同親SDKとopaque ports / generation / 保存ACK]
-```
-
 入口はpayload/src/execution-dispatcher.mjs、Node26/Linux/P1、stateCompatibilityは実export文字列bellteam.execution-state.v1のまま。catalog5keyのstateSchema/containerUpdateはnull。package/lockは同Git、SDK依存は通常npm ci --omit=dev。任意src追加や欠測common-agents、別source/platform/互換、改竄は公開前拒否。archive JSは認証中に実行せず、既信頼済imageのexportで照合する。
 
 aiterm-transportが読むclone-seats.mjs（分身席）も同じ固定sourceから収録する。
@@ -35,34 +24,12 @@ The producer's `EXECUTION_FILES` includes `src/execution-seat-capabilities.mjs` 
 
 `verify-execution-image.yml`は通常image/sourceと専用署名runを固定し、両nativeでpullだけを行う。既有限allocation/cleanupを再利用し、人工supervisor以外は同imageの固定normal C/UID1001/親privateSH3・stateEX4を使う。executionはhost内factoryなので新C子/IPCの交換として扱わない。
 
-```mermaid
-flowchart LR
-  Inputs[同source既imageと署名run] --> Fetch[元ZIP SHA-size / source-arch-run固定]
-  Fetch --> Parent[固定normal C / UID1001 / 同親PIDbirth-port]
-  Parent --> Plan[同image executionInstallPlan / 実private volume]
-  Plan --> Installer[固定root installer / 改竄source拒否 / receipt最後]
-  Installer --> Reader[default execution loader / 完全inventory]
-  Reader --> Generation[実Assembly・generation / 同人工SDK ports]
-  Generation --> Exchange[実drain-retire-restore / 採用saveACK / builtin戻し]
-  Exchange --> Cleanup[fixture所属container-volumeのみ回収]
-```
-
 PR304のinstall.sh短縮入口にexecution選択は未収録なので、fixtureは同imageの公開固定planへ保存normal modelと実inspectを渡し、その生成helperを実行する。shell短縮入口/Host反映成功には補完しない。業務guestはキロのtest-only helperを使用し、descriptor/importを人工置換せず同image loaderを経由。実SDK/PTYを触らず人工native portsで共有close0を測り、親の独立business/gatewayと同portを保持する。旧成功群を再実行せず、交換実物と作者の人工試験を分けて記録する。
 
 
 ## 現用421dの固定配送method sidecar
 
 通常47/48/50件のexecution archiveと別の非catalog資材を、同main Sの既publish-execution.ymlで供給する。runtime実装/閉manifestとadopterはエピネル、421d基準の3拒否backport2fileと7method指紋はモリー、署名workflowはセンチ、実採用はRootの別具体作用。新しいsigner/workflow/鍵や任意branch署名は追加しない。
-
-```mermaid
-flowchart LR
-  Main[同main S / 固定runtime-live-delivery-adoption] --> Original[既通常archive生成・probe・OIDC・verify]
-  Original --> Sidecar[既amd64-arm64 matrix / 固定package.pyとcheck]
-  Sidecar --> Attest[別subject live-delivery-S-linux-ARCH / 同OIDC]
-  Attest --> Verify[固定verify.py / source=signer=S / 既trusted roots]
-  Verify --> Upload[既execution artifactへarchive・bundle・検証原本を収録]
-  Upload --> Runtime[Root別作用 / 既421d class指紋へ7descriptorだけ採用]
-```
 
 sidecar生成は通常archiveの署名・検証より後に行い、既tar.gz globがsidecarを同じsubjectへ混ぜない。別subjectのbundleを固有名へ保存してから、固定verify.pyが署名と閉inventoryを検査しlive-delivery-verified.jsonを返す。失敗は同job非0、採用器やclientはCIから起動しない。既uploadだけを使い、通常archive名・inventory・証明は変更しない。
 

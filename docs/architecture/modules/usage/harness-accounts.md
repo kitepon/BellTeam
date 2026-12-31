@@ -4,25 +4,6 @@ Owner: Mika. Base main f176b55d; execution's [account contract](../execution/har
 
 ## Function map / data flow
 
-```mermaid
-flowchart LR
-  Web[Owner HTTP harness-auth + optional slot query] --> API[usage HTTP: slot enum outside strict auth input]
-  API --> Facade[usage facade: retain parent context; append slot option]
-  Facade --> Schema[closed auth method DTO / result validation]
-  Schema --> Auth[HarnessAuth sessions and receipts by harness + slot]
-  Auth --> Prepare[accounts.prepare claude / selected slot]
-  Prepare --> Private[private auth.prepareAccount effect -> parent accounts port]
-  Private --> Auth
-  Auth --> Native[agent_auth with private configuration_root / same native binding; every prepared slot adds login oauth_token + token_file]
-  Native --> Auth
-  Auth --> View[public harness / slot / nullable native account_label / unchanged auth]
-  Auth --> Login[private auth.listAccounts: login state and label only]
-  Login --> Accounts[execution accounts.list]
-  Accounts --> Login
-  Login --> Auth
-  Accounts --> Card[GET api/accounts / client scoped limit and seat rendering]
-```
-
 | Contact | Input / result | Contract |
 | --- | --- | --- |
 | Existing GET /api/harness-auth/claude | optional ?slot=1st or 2nd | no slot=1st; duplicate/invalid slot rejects before native. GET list without harness remains unchanged |
@@ -45,7 +26,41 @@ Without an accounts port, default/1st continues the existing native default root
 
 During an open Claude auth session, a blocked native receipt is presented as waiting when that slot still has credentials, retaining the existing login label and unchanged native auth_ui/binding/prompt. Credential evidence is accounts.list loggedIn=true or the last pre-start authenticated receipt; nullable/unavailable account metadata falls back to a private per-slot loggedIn boolean in receipts. An explicit loggedIn=false clears carried evidence once the previous receipt is no longer authenticated. Native authenticated completion keeps its new label and normal close; cancel clears session/receipt evidence. No credentials means blocked, and one slot never borrows evidence or labels from another. The optional private receipt loggedIn boolean survives existing volatile handoff and never enters the public DTO.
 
-Each operation keeps selected-slot sessions separate. cancel/start for 2nd cannot terminate 1st. The existing input binding/native identity/prompt digest and unknown-result non-replay rules remain. Operations are serialized in one queue per (harness, slot|terminal) key; keys are independent. A rejected validation/operation does not poison its queue; later explicit status/cancel/start may proceed. No automatic auth retry or replay is added.
+Each operation keeps selected-slot sessions separate. cancel/start for 2nd cannot terminate 1st. The existing input binding/native identity/prompt digest and unknown-result non-replay rules remain. Operations are serialized in one queue per (harness, slot|terminal) key; keys are independent. Equal status reads that have not started share one queue entry ([Queue of one key](#queue-of-one-key)). A rejected validation/operation does not poison its queue; later explicit status/cancel/start may proceed. No automatic auth retry or replay is added.
+
+## Queue of one key
+
+`HarnessAuth.change()` runs the entries of one key one after another. `status` adds an entry unless the last entry of that key is a status that has not started; then the caller gets that entry's promise. `start`, `input`, `cancel` and `remove` always add their own entry. So with no change between them a key holds at most one running and one waiting status read, and every answer comes from a read that started after its caller asked, also after an operation outside this queue (`DELETE /api/accounts/claude/:slot/login` calls `accounts.removeLogin` directly). A caller waits for the rest of the current read plus one read. Without the sharing, N equal reads became N `agent_auth` calls in series, and from about 7 the last one passed the 60 s usage IPC limit (production, 2026-12-31).
+
+| Last entry of the key | Event | Next |
+| --- | --- | --- |
+| none | status | status, waiting (starts at once); the caller owns it |
+| none | change (start / input / cancel / remove) | change entry |
+| status, waiting | status | unchanged; the caller joins and gets the same snapshot or the same error |
+| status, running | status | new status entry, waiting, behind the read |
+| status, waiting | it starts | status, running |
+| status (waiting or running) | change | change entry appended behind the read |
+| status, running | the read settles (success or failure) | none; the next status reads anew |
+| change | status | new status entry behind the change |
+| change | change | change entry appended |
+| change | that last change settles (success or failure) | none |
+| any | an entry settles while others are behind it | the next one starts; a failure does not stop the queue |
+| any | usage process exit or restart | none (memory only, never in a handoff) |
+
+```mermaid
+stateDiagram-v2
+  [*] --> Waiting: status, key idle or tail is a change or a running read
+  Waiting --> Waiting: status joins
+  Waiting --> Running: its turn
+  Running --> [*]: read succeeds or fails
+  Waiting --> [*]: usage process exit
+  Running --> [*]: usage process exit
+```
+
+- **The 60 s limit ends one caller's wait, not the shared read.** Each caller's deadline counts from its own root call. A first caller that times out or leaves does not end its root: the parent keeps that root's authority until the real request completes (`createUsageAssembly` `start`), so the `auth.call` / `auth.listAccounts` / `auth.prepareAccount` effects of the shared read stay under the first caller's root. A joiner that came later still gets the result if it arrives within the joiner's own deadline, otherwise it gets its own timeout.
+- **Self-exit.** The entry leaves the queue when the read settles. A read is a few effects in a row, and each ends by the child's own 60 s limit per effect (`src/module-ipc.mjs`). No lifetime, cache, new timeout or longer limit is added.
+- **Joiners do not retry.** A failed shared read answers every joiner with that error; the next status reads anew. Joiners run no effect of their own and do not take the read over.
+- **Which callers share.** Callers of `HarnessAuth.status` of the same key: the answer depends only on the key. Setup reads do not share with each other, because `Onboarding.change()` runs them in series before HarnessAuth; only a Settings read can meet one of them.
 
 ## Impact and minimal checks
 
@@ -54,18 +69,6 @@ Owned code: HarnessAuth; usage HTTP/facade/process schema/result/handoff; closed
 Own checks cover synthetic per-slot root/action isolation, wrong-slot input rejection before native, unavailable default compatibility, query routing with strict body/context retained, closed effect/result/handoff compatibility and nullable native label. Existing native/execution/client checks are inherited; no real login, credentials, CLI settings, production or quota use.
 
 ## Unified driver, live terminal and uniform management (Owner GO 2026-12-20, chart auth-unification-live-pty-20261220)
-
-```mermaid
-flowchart LR
-  Client[4 OS clients] --> Setup[/api/setup, /api/setup/auth/input/]
-  Client --> Settings[/api/harness-auth/:h?slot|terminalId/]
-  Setup --> Onb[Onboarding: setup state only]
-  Onb --> Auth[HarnessAuth: the one driver, HARNESS_KIND table]
-  Settings --> Auth
-  Auth -->|auth.call: start status input respond cancel logout| Aiterm[Aiterm agent_auth]
-  Auth -->|auth.prepareAccount / listAccounts / removeAccountLogin| Accounts[execution accounts]
-  Aiterm -->|receipt + terminal screen redacted| Auth
-```
 
 | Contact | Contract |
 | --- | --- |
@@ -81,24 +84,6 @@ State (per key harness | claude:2nd | harness@terminalId): Idle -start-> Running
 ## Setup login when the slot already works
 
 The setup login passes `relogin: false`: a working login is never restarted. Claude's token mode (`login: "oauth_token"`) makes Aiterm `start` run `claude setup-token` without looking at the token file, so HarnessAuth asks `status` first. A usage half older than its parent may have `status` refused under the setup roots; it then starts the login as before.
-
-### Setup login: functions
-
-```mermaid
-flowchart LR
-  Onb[Onboarding.select / install] -->|start relogin:false| Auth[HarnessAuth.start]
-  Auth --> Status[Aiterm agent_auth status]
-  Auth --> Start[Aiterm agent_auth start]
-```
-
-### Setup login: data flow
-
-```mermaid
-flowchart LR
-  Token[(slot oauth-token)] --> Status[Aiterm status]
-  Status -->|authenticated| Receipt[setup auth: authenticated, no session]
-  Status -->|anything else| Start[Aiterm start] --> Card[setup auth: sign-in card]
-```
 
 ### Setup login: state
 
