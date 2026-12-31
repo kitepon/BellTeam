@@ -901,6 +901,76 @@ Public source names no Bot (Stage-3 F9). A null `createdBy` is never `coordinato
 
 Consumers of `coordinator`: the apps (badge, order) and the Approval Box extension's chart choice (`link-plan.mjs` falls back to the coordinator chart). An installation that wants one coordinator among several 統括 Bots writes the file **before** the module that reads it goes live.
 
+## Diagram gate (permission entries)
+
+Contract: BellTeam "no code without the diagrams of its goal" (audited 2026-12-31), chart `bellteam/feat-diagram-gate-20261231`; this module's share is P1, P2, P4, P6 and the two files of its section 9. Lattice side: `docs/architecture/dfd-task-diagrams.md` in the Lattice repository (0.141.0, the new minimum). Ratchet judges; this module only writes what it reads.
+
+### Function diagram
+
+```mermaid
+flowchart LR
+  Host["host: state/diagram-gate/config.json"]
+  Seat["seat tool lattice (body, mcp.mjs)"]
+  subgraph Child["lattice child"]
+    Core["core.mjs: run, nudge"]
+    Gate["diagram-gate.mjs: list, fetch, entries"]
+    Cli["cli.mjs: env LATTICE_DIAGRAM_STORES / _REPOS"]
+  end
+  Lattice["lattice CLI"]
+  Body["body effect members.list {sessions}"]
+  Files["state/diagram-gate/sessions/&lt;session&gt;.json"]
+  Ratchet["Ratchet (reads only)"]
+  Host --> Gate
+  Seat -->|"run: diagrams fetch, then todo diagrams set / need / start"| Core
+  Core --> Gate --> Cli --> Lattice
+  Gate -->|"main session name per Bot"| Body
+  Gate --> Files --> Ratchet
+```
+
+### Data flow
+
+```mermaid
+sequenceDiagram
+  participant S as Seat
+  participant M as mcp.mjs
+  participant C as child
+  participant L as Lattice
+  participant F as entry files
+  S->>M: todo diagrams set (or todo start with references)
+  M->>C: run ["diagrams","fetch", refs] (a read: no write lane)
+  C->>L: diagrams fetch --repo (listed only, 25 s)
+  M->>C: run the seat's command (write lane)
+  C->>L: the command
+  C->>L: display read of that chart
+  C->>F: rewrite the entries of that chart's tasks
+  C-->>S: Lattice's answer
+  Note over C,F: the nudge sweep rewrites every entry from all charts (restart, a move to another session, another seat's set)
+```
+
+### State
+
+| State | Event | Next State | Notes |
+| --- | --- | --- | --- |
+| not listed (no config, empty list) | any | not listed | no entry is read or written, no extra Lattice run; standalone behaviour |
+| not listed | the host lists a repository | listed, locked | the next sweep writes the entries and starts the first fetch of each repository without a store (600 s, not awaited) |
+| locked (no entry, or no task with `recorded:true`) | the session holds an in-progress task whose set is recorded | open | written before the seat's `start` / `set` answer returns; a set recorded by another seat: same chart at that seat's call, else the next sweep |
+| open | `done`, `retract`, `retire`, `need` of the last such task | locked | the file is removed when the session holds no task |
+| any | Body or child restart | same, then rewritten | files persist; the first sweep rewrites them |
+| any | main seat moves to another session (account slot, fallback) | locked, then rebuilt | the new name comes from `members.list`; at the next call on the chart or the next sweep |
+| any | a chart read is unverified or fails | same | that chart's rows are carried over unchanged |
+| listed | config unreadable | listed, no writes | Ratchet warns (its side); `set` is refused (`LATTICE_DIAGRAM_REPOS` empty) |
+| any | `members.list` gives no session name (older body) | main sessions not rewritten | clone entries are still written; ship the body first or together |
+
+### Rules
+
+- One entry per session that holds an in-progress task: `{schema:"bellteam.diagram-gate-session.v1", botId, sessionName, tasks:[{project, plan, task, recorded, branched}]}` (directories 0711, files 0644, rename). `recorded` and `branched` are Lattice's `diagrams` display field.
+- Session of a task: Lattice's `started.session` when it is a clone session, else the current main session of `started.agent` (`members.list {sessions:true}`; container and remote seats alike). A task started by a clone stays in that clone's entry until it is started again. Fork and side sessions get no entry.
+- Triggers: after an accepted seat `todo start|done|retract|retire|diagrams set|diagrams need`, `plan revise|backchain` and `session-context` (that chart); every nudge sweep (all charts, reminder switches included or not). A failed rewrite is logged (`lattice-diagram-gate`) and never fails the seat call.
+- Fetch: the body calls `run ["diagrams","fetch",<refs>]` before a set; the child fetches the listed repositories the references name (a reference without a repository: all listed). It reads no chart and takes no lane. A failure is ignored here: `set` answers with Lattice's own reason.
+- shortcut: the fetch passes no credential; every listed repository is public today. A private one answers `DIAGRAM_REPO_AUTH_FAILED`; add a read-only credential to this fetch only before listing it.
+- `todo diagrams need` clears the retract hold of the caller's task. The nudge sweep passes the ready drawing tasks to `clones.held` as `drawingKeys` (omitted when empty).
+- Guard: none here. This module refuses nothing; a missing entry means "no task", which Ratchet's refusal ends with `todo start` or `set`.
+
 ## Size budget per hop (a457; root of a453's two failures, 2026-11-19)
 
 Why: the chart crosses each hop as one whole-chart message and the hops have fixed caps; what crossed had no bound and no stated size, and #1946 raised the first cap without following the bytes to the second. Every hop below states what crosses, what it grows with, its cap and bellteam's size on 2026-11-19.
