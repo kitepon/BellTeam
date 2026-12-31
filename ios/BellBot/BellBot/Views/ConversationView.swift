@@ -723,7 +723,7 @@ private struct ConversationContent: View {
                 Text("\(reply.senderName ?? "メンバー")への返信")
                     .font(.system(size: BellTheme.conversationLabelFontSize, weight: .bold))
                     .foregroundStyle(senderNameColor(accent))
-                Text(reply.quotedText)
+                Text(reply.barText)
                     .font(BellTheme.messageHelperFont)
                     .foregroundStyle(BellTheme.muted)
                     .lineLimit(1)
