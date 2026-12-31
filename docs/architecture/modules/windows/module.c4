@@ -1,7 +1,7 @@
 model {
   windows = external 'Windowsアプリ' {
     description 'Windowsクライアント'
-    p_public = port 'public'
+    p_public = port 'public' { metadata { entry 'windows/BellTeam.Core/' } }
   }
 
   windows -[unclassified]-> integration.p_http_sse
