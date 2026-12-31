@@ -15,6 +15,8 @@ Seats get `GIT_CONFIG_GLOBAL=<root>/shared/tools/github/gitconfig`. The variable
 | Seat HOME | `$HOME/.gitconfig` is a link to the shared file, created when absent; an existing file or link is never replaced (it is reported and, having higher precedence, wins) |
 | Own HOME | `git config --global` writes that HOME; the shared file is still read (identity, credential helper) |
 | Real HOME | `git config --global` and `gh auth setup-git` write through the link to the shared file and survive a reinstall |
+| Who creates the link | `ensureSharedGitConfig(root, { home })`, only when `home` is passed (configure-harnesses and write-harness-config) |
+| XDG | seats keep `XDG_CONFIG_HOME`; an existing `<home>/.config/git/config` would take an own-HOME `--global` write, so it is reported, never deleted |
 | Remote seats | unchanged (they never received `GIT_CONFIG_GLOBAL`) |
 
 ## Function
