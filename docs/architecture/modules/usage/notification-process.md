@@ -274,14 +274,14 @@ Fact: `publish` sends once per device. A push caused while the relay could not b
 
 One POST to `/v1/notifications/send` (APNs) or `/v1/notifications/fcm/send` (FCM). One POST-send method of `NotificationRelayProvider` holds the `accepted === true` check (`HTTP_200_NOT_ACCEPTED_*`), the classification and the repeat loop; `NotificationRelayProvider.send` and `FcmRelayProvider.send` both use it (today the FCM send reads an HTTP 200 `{accepted:false}` as success). `call` stays single-shot, so both status `GET`s are never repeated.
 
-A transport failure is read from every underlying error: `error.cause.errors` when it is a non-empty array (a dual-stack connect fails as an `AggregateError`), else `error.cause ?? error`. It is "Connection never made" only when **every** one of those codes is in the first row; the diagnostic records the first code, not the wrapper's name (`TYPEERROR`).
+A failure while connecting means the relay got nothing, whatever its code. It is read from the underlying errors (`error.cause.errors` of a dual-stack `AggregateError`, else `error.cause`): "Connection never made" means **every** one has `syscall` `connect` or `getaddrinfo`, or code `UND_ERR_CONNECT_TIMEOUT`. The diagnostic keeps `error.cause.code` (an `AggregateError` carries its first address's code).
 
 | Failure | Can the relay have taken it? | Then |
 | --- | --- | --- |
-| Connection never made: `ENOTFOUND`, `EAI_AGAIN`, `ECONNREFUSED`, `ENETUNREACH`, `EHOSTUNREACH`, `EADDRNOTAVAIL`, `UND_ERR_CONNECT_TIMEOUT` | No | Send again |
+| Connection never made: name lookup or connect failed, any code (`ENOTFOUND`, `EAI_AGAIN`, `ECONNREFUSED`, `ENETUNREACH`, `EHOSTUNREACH`, `EADDRNOTAVAIL`, connect-phase `ETIMEDOUT`), or `UND_ERR_CONNECT_TIMEOUT` | No | Send again |
 | HTTP 530, not JSON (Cloudflare has no tunnel to the relay) | No | Send again |
 | HTTP 502, not JSON (a gateway got no usable answer) | Usually not (relay down); possible if it died mid-answer | Send again; the device merges by id (below) |
-| Connection broke or timed out after it was made (`ECONNRESET`, `UND_ERR_SOCKET`, `TIMEOUTERROR`, `ETIMEDOUT`, any other transport code) | Yes | Do not send again |
+| Connection broke or timed out after it was made (`ECONNRESET`, `UND_ERR_SOCKET`, `TIMEOUTERROR`, `ETIMEDOUT` on an established connection, any other failure after connecting) | Yes | Do not send again |
 | Any other non-JSON status (500, 503, 504, 520-524, 200) | Yes or unknown | Do not send again |
 | JSON with the relay's own error code, including 424 (`APNS_*`, `FCM_*`, `PUSH_*`) | Yes, the relay answered | Do not send again; existing unregister and diagnostic handling |
 | 200 JSON without `accepted:true` | Yes | Do not send again |
@@ -290,7 +290,19 @@ The bound is six repeats after waits of 5, 10, 20, 40, 60 and 60 seconds (195 s 
 
 Never twice on the device: every class but 502 is repeated only when nothing reached the relay. For a 502 that the relay had in fact passed on, APNs `apns-collapse-id = id` and the FCM notification `tag = id` keep one entry on screen. Limit: if the user dismisses that first notification within the few seconds before the repeat, it appears again (and Android may sound twice). Accepted to not lose the 502 case.
 
-### Function and data flow
+### Function
+
+```mermaid
+flowchart TD
+  Goal[A push is not lost because the relay was away for a moment] --> Send[Send one push per device]
+  Send --> Classify[Decide whether the relay can have taken it]
+  Classify -->|it cannot| Wait[Wait, at most six times]
+  Wait --> Send
+  Classify -->|taken or unknown| Record[Record the result once]
+  Stop[Drain or OFF] -->|end waits at once| Wait
+```
+
+### Data flow
 
 ```mermaid
 flowchart LR
@@ -335,4 +347,4 @@ Update-push receipts keep their meaning: one row per device holding the final re
 
 Not covered: a server restarted while the relay is away has no provider until the re-apply succeeds, and pushes caused then are still dropped; a push being repeated at a module exchange or restart is dropped and recorded.
 
-Verification for the coding task: a test that fails today (stand-in relay answers 530, then accepts: one delivery); one case per table row for repeat or not; quiesce during a wait returns promptly; an FCM 200 `{accepted:false}` fails; an `AggregateError` of pre-connect codes is repeated; `configure` OFF during a wait leaves no error.
+Verification for the coding task: a test that fails today (stand-in relay answers 530, then accepts: one delivery); one case per table row for repeat or not; quiesce during a wait returns promptly; an FCM 200 `{accepted:false}` fails; an `AggregateError` of connect failures is repeated; `configure` OFF during a wait leaves no error.
