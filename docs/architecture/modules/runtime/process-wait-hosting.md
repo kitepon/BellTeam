@@ -4,23 +4,7 @@ Owner: Molly (runtime). Aligned with Belorta [members/process-waits.md](../membe
 
 ## Function: where each part runs
 
-```mermaid
-flowchart TD
-  Seat[Seat MCP: start/list/extend/cancel_process_wait<br/>SEC-173a registration] --> Mcp[members process-waits-mcp<br/>ownerId = caller, no botId, fork 403]
-  Mcp --> Svc
-  subgraph Parent[Body parent process - never swapped by a module exchange]
-    Svc[members process-waits service, source Belorta<br/>instantiated by application-services beside BotScheduler<br/>store process-waits.json, bootId, pgid] --> Run[runtime.runShellCommand<br/>sh -c in owner.project, Body container]
-    Svc -->|condition add/resolve/remove as ownerId| Fac[facade.run via scheduler.runLattice]
-    Svc -->|notices to ownerId only| Msg[messenger.sendmessage]
-    Sch[BotScheduler.interruptCommands] -->|interrupt| Svc
-    Reg[BotRegistry.remove] -->|cancelForOwner| Svc
-    Boot[Body start] -->|reconcileBoot| Svc
-    Svc -->|readModel| Eff[lattice-facade: schedules.read rows]
-    TE[lattice-facade: effect processWaits.taskEnded] -->|taskEnded ids| Svc
-  end
-  Eff --> Child[lattice child: nudge.mjs / wait-alerts.mjs]
-  Child -->|taskEnded ids from memo cards done / retired| TE
-```
+Flows: dynamic view `runtime_process_wait` in [module.c4](module.c4).
 
 ## Pins
 

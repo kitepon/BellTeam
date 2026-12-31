@@ -2,17 +2,7 @@
 
 所有エピネル。業務と固有channelはMika/Signal、親の一実体facadeと組立はMolly、archive/署名/root配置はCenti。既[共通controller](module-process.md)と[固定C](module-start.md)を使い、各作者の互換値/ready validatorを参照する。
 
-```mermaid
-flowchart LR
-  Catalog[固定component・source・platform・archive・実互換] --> Prepare[prepareModuleRelease / usage又はdiagnosticsだけ]
-  Prepare --> Reader[既root receipt・manifest SHA・完全inventory reader]
-  Reader --> Descriptor[固定appRoot / sourceCommit / P1 / 作者互換]
-  Descriptor --> Wrapper[固定createUsageProcess又はcreateDiagnosticsProcess]
-  Wrapper --> Controller[同createModuleProcess / 唯一childと実終端]
-  Controller --> Adapter[本人ParentChannel・ready validator]
-  Adapter --> Writer[同版entry・閉dispatcher・唯一writer]
-  Writer --> Data[既state・logs・秘密・質問 / 新保存schema無し]
-```
+Flows: dynamic view `runtime_module_catalog` in [module.c4](module.c4).
 
 `src/module-release.mjs`のprepareModuleRelease(component,versionId,{expectedRelease?,signal?})はusage/diagnosticsの閉集合だけ。既web-gateway-release readerのroot0/no-symlink/immutable0555/regular0444/nlink1、root installer receipt/同manifest hash、完全inventory SHA/sizeを再利用する。未配置archiveをreaderで取得/設置しない。release pathは/run/bellteam-maintenance/固定component/releases/SHA/payload。memoryの別RO codeDirectoryとWeb source/platform metadataは維持する。
 

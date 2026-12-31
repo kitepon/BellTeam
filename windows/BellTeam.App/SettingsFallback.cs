@@ -34,7 +34,8 @@ internal sealed class FallbackEditor(Workspace workspace, CancellationToken toke
     private string? readError, writeMessage, catalogError, accountsError;
     private bool retrying;
     private int failures;
-    private CancellationTokenSource? retryPause;
+    private ReadRetry? retry;
+    private ReadRetry Retry => retry ??= new(workspace.RetryDelayAsync, token);
 
     public Task LoadAsync() => Task.WhenAll(ReadAsync(), ReadCatalogAsync(), ReadAccountsAsync());
 
@@ -49,7 +50,7 @@ internal sealed class FallbackEditor(Workspace workspace, CancellationToken toke
     private async Task ReadAsync()
     {
         if (reading || token.IsCancellationRequested) return;
-        retryPause?.Cancel();
+        Retry.Cancel();
         retrying = false;
         reading = true;
         readError = null;
@@ -84,17 +85,7 @@ internal sealed class FallbackEditor(Workspace workspace, CancellationToken toke
         finally { reading = false; }
         if (token.IsCancellationRequested) return;
         Render();
-        if (retrying) _ = RetryAsync();
-    }
-
-    private async Task RetryAsync()
-    {
-        using var pause = CancellationTokenSource.CreateLinkedTokenSource(token);
-        retryPause = pause;
-        try { await workspace.RetryDelayAsync(failures++, pause.Token); }
-        catch (OperationCanceledException) when (pause.IsCancellationRequested) { return; }
-        finally { if (retryPause == pause) retryPause = null; }
-        await ReadAsync();
+        if (retrying) Retry.Schedule(failures++, ReadAsync);
     }
 
     private async Task ReadCatalogAsync()

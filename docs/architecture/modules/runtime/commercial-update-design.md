@@ -34,17 +34,7 @@ container自身に後から自身のindex digestを埋め直すとimageが変わ
 
 ## 停止を跨ぐ責任
 
-```mermaid
-flowchart TD
-  Release["distribution: 正式版と固定配布物"] --> Status["runtime: 現在版と共通状態"]
-  App["Web / Appleの明示操作"] --> Accept["runtime: 受付と固定対象を保存"]
-  Status --> Accept
-  Accept --> Launch["要合意: 本体外の一回実行へ引渡し"]
-  Launch --> Installer["既存installer: 準備 / 停止 / 移行 / 起動"]
-  Installer --> Result["本体外にも残る進行 / 実行結果"]
-  Result --> Confirm["runtime: 再接続先の実稼働と照合"]
-  Confirm --> App
-```
+Flows: dynamic view `runtime_container_update` in [module.c4](module.c4).
 
 現行installerは設置HostのCLIで動くため、本体containerの停止を跨いで処理できる。image/正規化Composeを固定し、旧modelを保存して停止後の移行と起動を行う。一方、現行公開本体からこのHost CLIを起動して受付と結ぶ経路は未実装。アプリの操作受付だけを追加しても機能5は成立しない。
 
@@ -108,16 +98,6 @@ Web案の「応答不明で再POSTしない」「再接続して共通結果を�
 2026-11-02 10:40 UTCのmain `e15795b`まで、上のpackage/promote/HTTP log/public Compose/installer/maintenance構成の対象sourceに変更が無いことを確認した。現在の制約で、公開本体から設置Hostのinstallerを起動する既存窓口は見つかっていない。内部main-serverのSSHや他席bridgeを一般設置の接点とする案は採らない。
 
 一般のWeb/Apple/Windowsアプリが同じ接続先を更新する要件を満たす候補は、**設置時に用意する限定更新入口が、本体外の一回実行へ引き渡す構成**。更新入口は任意commandを受けず、正式配布物を固定して既存installerを動かす接点に限る。本体の操作権限を通した要求だけを受け、受付・引渡し・結果を同じ設置対象へ結ぶ。具体的な入口、起動方法、権限の配置は未合意。
-
-```mermaid
-flowchart LR
-  Apps["Web / Apple / Windows"] --> Main["本体: 権限と固定更新対象の受付"]
-  Main --> Entry["設計候補: 設置時の限定更新入口"]
-  Entry --> Once["本体外の一回実行: 既存installer"]
-  Once --> Generation["既存保存世代と進行 / 結果"]
-  Generation --> Status["本体: 共通状態と実稼働の確認"]
-  Status --> Apps
-```
 
 Ownerの2026-11-02訂正により、補助プログラムの常駐・待受けは問題ない。避けるのは、待受けるだけのためにAIを常時起動したり、変化のない確認で繰り返しAIを起こしたりする構成である。常駐補助を使うこと自体の追加許可は求めない。更新の待受けと状態確認は補助プログラムに持たせ、AIの会話やprompt予定を待受け役にしない。具体的な設置構成・権限・担当境界は通常の設計として合わせる。
 
