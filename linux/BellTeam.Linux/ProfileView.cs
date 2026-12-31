@@ -243,9 +243,9 @@ public sealed class ProfileView : StackPanel
         if (bot.Account is { Harness: "claude", Slot: { } slot }) rows.Add((LinuxStrings.ProfileView_AiCard_5, AccountText.SlotName(slot)));
         foreach (var (label, value) in rows)
         {
-            var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(0, 12, 0, 0), ColumnSpacing = 10 };
-            var shownValue = new TextBlock { Text = value, FontSize = 14, Foreground = BellTheme.Ink, TextWrapping = TextWrapping.Wrap }; Grid.SetColumn(shownValue, 1);
-            row.Children.Add(new TextBlock { Text = label, FontSize = 14, Foreground = BellTheme.Ink }); row.Children.Add(shownValue);
+            // A value that does not fit beside its label takes its own line, so no word is split in a narrow panel.
+            var row = new WrapPanel { Margin = new Thickness(0, 12, 0, 0), ItemSpacing = 10 };
+            row.Children.Add(new TextBlock { Text = label, FontSize = 14, Foreground = BellTheme.Ink }); row.Children.Add(new TextBlock { Text = value, FontSize = 14, Foreground = BellTheme.Ink, TextWrapping = TextWrapping.Wrap });
             AutomationProperties.SetName(row, LinuxStrings.ProfileView_AiCard_6(label, value)); card.Children.Add(row);
         }
         var screen = InspectorUi.Bordered(LinuxStrings.ProfileView_AiCard_7, InspectorIcons.Terminal); screen.Margin = new Thickness(0, 12, 0, 0); screen.Click += async (_, _) => await workspace.OpenScreenAsync(); card.Children.Add(screen);
