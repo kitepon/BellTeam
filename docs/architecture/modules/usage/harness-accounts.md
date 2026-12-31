@@ -45,7 +45,29 @@ Without an accounts port, default/1st continues the existing native default root
 
 During an open Claude auth session, a blocked native receipt is presented as waiting when that slot still has credentials, retaining the existing login label and unchanged native auth_ui/binding/prompt. Credential evidence is accounts.list loggedIn=true or the last pre-start authenticated receipt; nullable/unavailable account metadata falls back to a private per-slot loggedIn boolean in receipts. An explicit loggedIn=false clears carried evidence once the previous receipt is no longer authenticated. Native authenticated completion keeps its new label and normal close; cancel clears session/receipt evidence. No credentials means blocked, and one slot never borrows evidence or labels from another. The optional private receipt loggedIn boolean survives existing volatile handoff and never enters the public DTO.
 
-Each operation keeps selected-slot sessions separate. cancel/start for 2nd cannot terminate 1st. The existing input binding/native identity/prompt digest and unknown-result non-replay rules remain. Operations are serialized in one queue per (harness, slot|terminal) key; keys are independent. A rejected validation/operation does not poison its queue; later explicit status/cancel/start may proceed. No automatic auth retry or replay is added.
+Each operation keeps selected-slot sessions separate. cancel/start for 2nd cannot terminate 1st. The existing input binding/native identity/prompt digest and unknown-result non-replay rules remain. Operations are serialized in one queue per (harness, slot|terminal) key; keys are independent. Equal status reads share one queue entry ([Queue of one key](#queue-of-one-key)). A rejected validation/operation does not poison its queue; later explicit status/cancel/start may proceed. No automatic auth retry or replay is added.
+
+## Queue of one key
+
+`HarnessAuth.change()` runs the entries of one key one after another. `status` adds an entry only when the last entry of that key is not a status; otherwise the caller gets that entry's promise. `start`, `input`, `cancel` and `remove` always add their own entry. So at most one status read waits or runs behind each change. Without the sharing, N equal reads became N `agent_auth` calls in series, and from about 7 the last one passed the 60 s usage IPC limit (production, 2026-12-31).
+
+| Last entry of the key (running or waiting) | Event | Next |
+| --- | --- | --- |
+| none | status | new status entry; the caller owns it |
+| none | change (start / input / cancel / remove) | new change entry |
+| status | status | unchanged; the caller joins and gets the same snapshot or the same error |
+| status | change | change entry appended behind the read |
+| status | the read settles (success or failure) | none; the next status reads anew |
+| change | status | new status entry behind the change (never shares a read asked before the change) |
+| change | change | change entry appended |
+| change | that last change settles (success or failure) | none |
+| any | an entry settles while others are behind it | the next one starts; a failure does not stop the queue |
+| any | usage process exit or restart | none (memory only, never in a handoff) |
+
+- **The 60 s limit ends one caller's wait, not the shared read.** Each caller's deadline counts from its own root call. A first caller that times out or leaves does not end its root: the parent keeps that root's authority until the real request completes (`createUsageAssembly` `start`), so the `auth.call` / `auth.listAccounts` / `auth.prepareAccount` effects of the shared read stay under the first caller's root. A joiner that came later still gets the result if it arrives within the joiner's own deadline, otherwise it gets its own timeout.
+- **Self-exit.** The entry leaves the queue when the read settles. `agent_auth` ends by the MCP client's request timeout, and no lifetime, cache, new timeout or longer limit is added.
+- **Joiners do not retry.** A failed shared read answers every joiner with that error; the next status reads anew. Joiners run no effect of their own and do not take the read over.
+- **Which callers share.** Every caller of `HarnessAuth.status` of the same key (Settings and setup alike): the answer depends only on the key. A read already running can predate something the official login did just before the caller asked; the caller's next status sees it.
 
 ## Impact and minimal checks
 
