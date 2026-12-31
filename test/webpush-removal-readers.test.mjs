@@ -9,13 +9,13 @@ import { notificationsReadyValid } from '../src/notifications-ipc.mjs'
 // before any writer stops sending it (module-ipc.md "Records between halves that ship apart").
 // a487n stage 2: the child's own list no longer has webPush; the readers still accept the older list that has it
 // 2026-11-27: onePassword is the third optional feature (the Settings 1Password feature is gone); readers first, the usage child stops writing it.
-const all = ['routing', 'callBridge', 'cloudflare', 'diagnostics', 'notifications', 'webPush', 'onePassword', 'thinkingDisplay']
+const all = ['routing', 'callBridge', 'cloudflare', 'diagnostics', 'notifications', 'webPush', 'onePassword', 'thinkingDisplay', 'openCodeCredit']
 const without = (...ids) => all.filter(id => !ids.includes(id))
 
-test('the usage state compatibility accepts every combination of the three optional features and nothing else', () => {
+test('the usage state compatibility accepts every combination of the four optional features and nothing else', () => {
   assert.deepEqual(USAGE_STATE_COMPATIBILITY.settingsFeatures, without('webPush', 'onePassword'))
-  const optional = ['webPush', 'onePassword', 'thinkingDisplay']
-  for (let mask = 0; mask < 8; mask++) {
+  const optional = ['webPush', 'onePassword', 'thinkingDisplay', 'openCodeCredit']
+  for (let mask = 0; mask < 16; mask++) {
     assertUsageStateCompatibility({ ...USAGE_STATE_COMPATIBILITY, settingsFeatures: without(...optional.filter((_, bit) => mask & (1 << bit))) })
   }
   for (const list of [without('routing', 'webPush'), [...all].reverse(), [...all, 'extra']]) {

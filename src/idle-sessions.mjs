@@ -92,7 +92,8 @@ export class IdleSessions {
     this.seen.set(bot.id, { cursor: observation.activity?.cursor, generation, since })
     const configuredIdle = typeof this.idleMs === 'function' ? this.idleMs() : this.idleMs
     const idleMs = typeof configuredIdle === 'number' && Number.isFinite(configuredIdle) && configuredIdle >= 0 ? configuredIdle : IDLE_CLOSE_MS
-    if (since === null || now - since < (this.hot ? 0 : idleMs)) return
+    // opencode-seat.md: a seat started on the $100 credit closes as soon as it is quiet once the switch is off.
+    if (since === null || now - since < (this.hot ? 0 : idleMs) && !await this.transport.openCodeCreditOff?.(bot)) return
     // 答えを待っている席を閉じると、答えが出ても席が起きない（Approval Boxは閉じた席を起こさない）。
     if (await this.pendingDecisions(bot) !== 0) return
     if (!this.allowClose() || !await this.transport.closeIdle(bot)) return

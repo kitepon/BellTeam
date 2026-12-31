@@ -21,11 +21,11 @@ function errorCode(code) {
 
 test('未設定で起動でき、全機能は未設定・無効で秘密の値を返さない', async t => {
   const { settings, root } = await fixture(t)
-  assert.deepEqual(settings.list().map(item => item.id), ['routing', 'callBridge', 'cloudflare', 'diagnostics', 'notifications', 'thinkingDisplay'])
+  assert.deepEqual(settings.list().map(item => item.id), ['routing', 'callBridge', 'cloudflare', 'diagnostics', 'notifications', 'thinkingDisplay', 'openCodeCredit'])
   for (const item of settings.list()) {
     assert.equal(item.enabled, false)
     // a479: the field-less switch is always configured, so it reads disabled (hidden), never unconfigured
-    assert.equal(item.status, item.id === 'thinkingDisplay' ? 'disabled' : 'unconfigured')
+    assert.equal(item.status, ['thinkingDisplay', 'openCodeCredit'].includes(item.id) ? 'disabled' : 'unconfigured')
     assert.ok(item.fields.every(field => field.value === '' && !field.configured && typeof field.secret === 'boolean'))
   }
   assert.equal((await stat(join(root, 'shared/tools/bellteam-settings/settings.json'))).mode & 0o777, 0o600)
@@ -44,7 +44,7 @@ test('既存envを初回だけ取り込み、橋の認証ファイルは読ま�
   }
   const settings = new FeatureSettings({ root, environment })
   await settings.initialize()
-  assert.deepEqual(settings.list().map(item => item.status), ['enabled', 'enabled', 'enabled', 'enabled', 'unconfigured', 'disabled'])
+  assert.deepEqual(settings.list().map(item => item.status), ['enabled', 'enabled', 'enabled', 'enabled', 'unconfigured', 'disabled', 'disabled'])
   // the token is no field any more (the auth module adds the bearer) and the Bridge-written file is never read.
   assert.deepEqual(settings.configuration('callBridge'), { enabled: true, url: environment.BELLTEAM_CALL_BRIDGE_MCP_URL })
   assert.equal(settings.configuration('cloudflare').publicUrl, '')

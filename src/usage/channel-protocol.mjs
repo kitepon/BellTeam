@@ -4,7 +4,7 @@ import { usageError, validateUsageActor } from './process-schema.mjs'
 import { usageProjectionRecordValid } from './projection.mjs'
 import { backgroundHarnesses, backgroundRecordValid, backgroundModelsValid, backgroundSelectionValid } from './background-agent-settings.mjs'
 import { memoryBudgetRecordValid } from './memory-budget-settings.mjs'
-import { CLI_IDS } from './harness-cli-notice.mjs'
+import { INSTALL_IDS } from './harness-cli-notice.mjs'
 
 export const object = value => value && typeof value === 'object' && !Array.isArray(value)
 export const exact = (value, keys) => object(value) && Object.keys(value).sort().join(',') === keys.split(',').sort().join(',')
@@ -56,7 +56,7 @@ export function usageEffectValid(method, params, context, rootParams = {}) {
   if (!contextValid(context)) return false
   // a451 (usage/harness-cli.md): the child names only a harness; the parent owns every installer command.
   if (method === 'cli.probe' || method === 'cli.install') {
-    if (!exact(params, 'harness') || !CLI_IDS.includes(params.harness)) return false
+    if (!exact(params, 'harness') || !INSTALL_IDS.includes(params.harness)) return false
     const probing = method === 'cli.probe'
     if (probing && context.kind === 'control') return Object.hasOwn(HARNESS, params.harness)
       && context.method === 'initialize' && ['services', 'restore'].includes(context.mode)
@@ -78,8 +78,12 @@ export function usageEffectValid(method, params, context, rootParams = {}) {
   if (method === 'auth.geminiWebReady') return (exact(params, '') || exact(params, 'members') && params.members === true) && context.method === 'auth.geminiWebRow'
   if (method === 'auth.listAccounts') return exact(params, '')
     && (setup || ['auth.start', 'auth.status', 'auth.input'].includes(context.method) && rootParams.harness === 'claude') && !Object.hasOwn(rootParams, 'terminalId')
-  if (method === 'auth.call') return named(params, ['harness', 'action'], ['session_id', 'relogin', 'expected_binding', 'expected_prompt_digest', 'response', 'configuration_root', 'login', 'token_file', 'terminalId', 'text', 'submit', 'key'])
+  if (method === 'auth.call') return named(params, ['harness', 'action'], ['session_id', 'relogin', 'expected_binding', 'expected_prompt_digest', 'response', 'configuration_root', 'login', 'token_file', 'terminalId', 'text', 'submit', 'key', 'allowed_providers'])
     && inputParamsValid(params)
+    // OpenCode signs in on this server only, and only to the trial provider.
+    && (params.harness === 'opencode-machine'
+      ? rootParams.harness === 'opencode' && !Object.hasOwn(params, 'terminalId') && Array.isArray(params.allowed_providers) && params.allowed_providers.join() === 'google-ai-plan'
+      : !Object.hasOwn(params, 'allowed_providers'))
     // A terminal call is the Owner's, names exactly the root's terminal, and carries no server path; a root without a terminal never names one.
     && Object.hasOwn(params, 'terminalId') === Object.hasOwn(rootParams, 'terminalId')
     && (!Object.hasOwn(params, 'terminalId') || text(params.terminalId) && params.terminalId === rootParams.terminalId && context.actor.kind === 'owner'
@@ -87,7 +91,7 @@ export function usageEffectValid(method, params, context, rootParams = {}) {
     && Object.hasOwn(params, 'login') === Object.hasOwn(params, 'token_file')
     && (!Object.hasOwn(params, 'login') || params.login === 'oauth_token' && (setup || rootParams.harness === 'claude')
       && params.harness === HARNESS.claude && typeof params.token_file === 'string' && isAbsolute(params.token_file) && !params.token_file.includes('\0'))
-    && Object.values(HARNESS_KIND).includes(params.harness) && authActions[context.method]?.includes(params.action)
+    && [...Object.values(HARNESS_KIND), 'opencode-machine'].includes(params.harness) && authActions[context.method]?.includes(params.action)
     && (context.method !== 'auth.start' || params.action !== 'status'
       || params.harness === 'antigravity-cli' && rootParams.antigravityRelogin === true)
     && (params.harness !== 'antigravity-cli' || (!context.method.startsWith('auth.') || rootParams.harness === 'antigravity')

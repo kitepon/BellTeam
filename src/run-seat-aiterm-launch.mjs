@@ -7,6 +7,7 @@ import { mcpRequestContext } from './mcp-request-context.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'
 import { cloneLaunchCwd } from './seat-command.mjs'
 import { isTerminalPath } from './terminals/paths.mjs'
+import { OPENCODE_MACHINE, OPENCODE_KEY_NAMES } from './opencode-fuel.mjs'
 
 let client, issued = false
 try {
@@ -27,12 +28,17 @@ try {
   // A clone launch (local only) is the clone's folder together with its three names; neither is accepted alone.
   const clone = Object.hasOwn(request, 'cloneEnv')
   const cwd = clone ? cloneLaunchCwd(process.cwd(), request.cloneEnv) : process.cwd()
-  if (!request.launch || (clone && (terminal || cwd === null)) || Object.hasOwn(request.launch, 'env_vars')
+  // opencode-seat.md "Key port": a local OpenCode launch or model-list read may carry the one key, on stdin only.
+  const openCode = request.launch?.harness === OPENCODE_MACHINE && !terminal
+  const tool = request.tool === 'agent_models' && openCode ? 'agent_models' : 'agent_launch'
+  const keyed = openCode && Object.hasOwn(request, 'privateEnv')
+  if (!request.launch || (request.tool !== undefined && tool !== request.tool) || (clone && (terminal || cwd === null)) || Object.hasOwn(request.launch, 'env_vars')
+    || (keyed && (Object.keys(privateEnv ?? {}).join() !== OPENCODE_KEY_NAMES[0] || typeof privateEnv[OPENCODE_KEY_NAMES[0]] !== 'string' || !privateEnv[OPENCODE_KEY_NAMES[0]]))
     || (terminal ? !['macos', 'windows'].some(os => isTerminalPath(os, request.launch.cwd))
       || !Array.isArray(names) || names.length < 1 || names.length > 16 || !names.every(name) || new Set(names).size !== names.length
       || !privateEnv || typeof privateEnv !== 'object' || Array.isArray(privateEnv)
       || !Object.entries(privateEnv).every(([key, value]) => names.includes(key) && key !== 'CLAUDE_CODE_OAUTH_TOKEN' && typeof value === 'string' && value.length > 0)
-      : request.launch.cwd !== cwd || Object.hasOwn(request, 'privateEnvNames') || Object.hasOwn(request, 'privateEnv')))
+      : request.launch.cwd !== cwd || !keyed && (Object.hasOwn(request, 'privateEnvNames') || Object.hasOwn(request, 'privateEnv'))))
     throw Error('SEAT_LAUNCH_ARGUMENTS')
   // The launch's captured runtime must be in this MCP process's env before it starts (Aiterm reads its own process.env).
   if (request.runtime) Object.assign(process.env, runtimeLaunchEnv(request.runtime, process.env.PATH))
@@ -42,6 +48,8 @@ try {
   // A legacy 1st (no token file yet) adds no login: the terminal keeps its own, so the name is not forwarded.
   if (terminal && process.env.CLAUDE_CODE_OAUTH_TOKEN === undefined) names = names.filter(key => key !== 'CLAUDE_CODE_OAUTH_TOKEN')
   // stdin only: never argv, disk or log. The login token still comes only from claudeLogin.
+  // An OpenCode process gets a Gemini key only from this request, never one the environment already had.
+  if (openCode) for (const key of OPENCODE_KEY_NAMES) delete process.env[key]
   Object.assign(process.env, privateEnv, request.cloneEnv)
   if (terminal && !names.every(key => typeof process.env[key] === 'string' && process.env[key])) throw Error('SEAT_LAUNCH_ARGUMENTS')
   client = new AitermClient({ command: request.command, args: request.args, env: process.env, ...(request.runtime ? { runtimeCapture: request.runtime } : {}) })
@@ -52,7 +60,8 @@ try {
   let response
   try {
     issued = true
-    response = { result: await client.call('agent_launch', { ...request.launch, env_vars }, { meta: request.meta }) }
+    const passed = tool === 'agent_models' ? (keyed ? { env_vars: [OPENCODE_KEY_NAMES[0]] } : {}) : { env_vars }
+    response = { result: await client.call(tool, { ...request.launch, ...passed }, { meta: request.meta }) }
   } catch (error) {
     const agentLaunchError = authenticationPreflightFailure(error.agentLaunchError)
     const refusal = launchRefusal(error.launchRefusal)

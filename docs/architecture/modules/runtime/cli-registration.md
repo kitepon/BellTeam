@@ -84,6 +84,28 @@ flowchart TD
 
 全体指示はOwner/profile/rulesと製品規範、個別指示はBotのプロフィールと短期記憶という別の元データを持つ。CLI設定文書が変わったことと、既に起きているCLIが読み直したことを分ける。任意機能からの再設定は[利用支援](../../support-details.md)の背景反映へ接続する。
 
+## OpenCodeの席の登録（opencode-seat.md）
+
+```mermaid
+flowchart LR
+  Config["writeHarnessConfig"] -->|"aiterm。bellteam・call-bridgeは外す"| File[("~/.config/opencode/opencode.json の mcp.servers")]
+  Entries["configureHarnessEntries"] -->|"各製品のclaude項目（mcp-lazy包み込み後）と個人MCP"| File
+  Members["members: global.writeInstructions"] -->|"共通規範の全文"| Rules[("~/.config/opencode/AGENTS.md")]
+  Launch["execution: 席の起動"] -->|"bellteam・call-bridge（席header）"| Seat["opencode acp"]
+  File --> Seat
+  Rules --> Seat
+```
+
+| 窓口 | 内容 |
+| --- | --- |
+| 形 | `mcp.servers.<名前>` = `{type:'local', command:[...], environment}` か `{type:'remote', url, headers}`（OpenCode 2.7.0の`opencode mcp add --global`で確認） |
+| 道は1つ | `bellteam`・`call-bridge`は起動時だけ。ほかの共有MCPはこのファイルだけ |
+| 保持 | 管理外のサーバーと他の設定は残す。外すのは個人MCPの削除分と`bellteam`・`call-bridge` |
+| 失敗 | 読めないファイルは書き換えず、理由を記録して続ける |
+| 限界 | claude項目の`headersHelper`はOpenCodeに対応する形が無く、書かない。hookは入らない（Throughline・Ratchet・RTK・Latticeのhookはこの席で動かない） |
+
+状態は持たない。起動時と再同期のたびに書き直し、再起動の後も同じ手順で揃う。
+
 ## hookは所有する登録項目だけを更新する
 
 ```mermaid

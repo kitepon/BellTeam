@@ -551,3 +551,15 @@ test('a15: 新しい環境の最初のClaude席が初回案内とBypass確認で
   const claude = JSON.parse(await readFile(join(home, '.claude.json'), 'utf8'))
   assert.equal(claude.hasCompletedOnboarding, true); assert.deepEqual(claude.oauthAccount, { emailAddress: 'a' })
 })
+
+test('OpenCode: AitermだけをOpenCodeの設定へ書き、BellTeamと通話は起動時だけに渡して他の項目は保つ', async () => {
+  const home = await mkdtemp(join(tmpdir(), 'bellteam-opencode-config-'))
+  const path = join(home, '.config/opencode/opencode.json')
+  await mkdir(join(home, '.config/opencode'), { recursive: true })
+  await writeFile(path, JSON.stringify({ model: 'kept', mcp: { servers: { bellteam: { type: 'remote', url: 'http://old' }, other: { type: 'local', command: ['o'] } } } }))
+  await writeHarnessConfig(new Map(), home, { aiterm: async () => ({ command: '/n', args: ['/a.js'] }), relay: async () => null, callBridge: { enabled: true } })
+  const config = JSON.parse(await readFile(path, 'utf8'))
+  assert.equal(config.model, 'kept')
+  assert.deepEqual(Object.keys(config.mcp.servers).sort(), ['aiterm', 'other'])
+  assert.deepEqual(config.mcp.servers.aiterm.command, ['/n', '/a.js'])
+})

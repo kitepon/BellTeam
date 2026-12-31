@@ -34,6 +34,7 @@ test('fixed writer consumes generated text and preserves previous-session and ap
   assert.equal(await readFile(join(home, '.claude/CLAUDE.md'), 'utf8'), '@AGENTS.md')
   await assert.rejects(stat(join(home, '.codex/CLAUDE.md')))
   assert.equal((await stat(join(home, '.codex/AGENTS.md'))).mode & 0o777, 0o600)
+  assert.equal(await readFile(join(home, '.config/opencode/AGENTS.md'), 'utf8'), 'global generated')
 })
 
 test('arbitrary paths and linked destinations cannot replace another file', async t => {

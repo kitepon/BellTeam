@@ -7,28 +7,31 @@ import { MEMBER_HARNESSES, ALL_MEMBER_HARNESSES, createHarnessGate } from '../sr
 import { loadBots } from '../src/bots.mjs'
 import { validateMembersEffect, validateMembersEffectResult } from '../src/members/protocol.mjs'
 
-const commercial = ALL_MEMBER_HARNESSES.filter(id => id !== 'gemini-web')
+const commercial = ALL_MEMBER_HARNESSES.filter(id => !['gemini-web', 'opencode'].includes(id))
 const context = { generation: 'g', leaseId: 'l', rootId: '1', ownerWrite: false, continuation: false }
 
-test('developer profile lists gemini-web and bots.mjs accepts the structural set', async () => {
+test('developer profile lists gemini-web and opencode, and bots.mjs accepts the structural set', async () => {
   assert.deepEqual(MEMBER_HARNESSES, ALL_MEMBER_HARNESSES)
   const path = join(await mkdtemp(join(tmpdir(), 'bots-')), 'bots.json')
   const bot = harness => ({ id: 'bot-x', harness, session: 's', project: 'p' })
   await writeFile(path, JSON.stringify({ schema: 'bellteam.bots.v1', bots: [bot('gemini-web')] }))
   assert.equal((await loadBots(path)).get('bot-x').harness, 'gemini-web')
+  await writeFile(path, JSON.stringify({ schema: 'bellteam.bots.v1', bots: [bot('opencode')] }))
+  assert.equal((await loadBots(path)).get('bot-x').harness, 'opencode')
   await writeFile(path, JSON.stringify({ schema: 'bellteam.bots.v1', bots: [bot('gemini')] }))
   await assert.rejects(loadBots(path), /BOT_HARNESS_INVALID/u)
 })
 
-test('a commercial-profile child asks the parent only for gemini-web, once, and follows the answer', async () => {
+test('a commercial-profile child asks the parent only for developer harnesses, once, and follows the answer', async () => {
   let asks = 0
   const gate = createHarnessGate({ own: commercial, ask: async () => { asks++; return { harnesses: [...ALL_MEMBER_HARNESSES] } } })
   await gate(undefined); await gate('claude')
   assert.equal(asks, 0)
-  await gate('gemini-web'); await gate('gemini-web')
+  await gate('gemini-web'); await gate('opencode')
   assert.equal(asks, 1)
   const refusing = createHarnessGate({ own: commercial, ask: async () => ({ harnesses: commercial }) })
   await assert.rejects(refusing('gemini-web'), { code: 'MEMBERS_INPUT_INVALID', status: 400 })
+  await assert.rejects(refusing('opencode'), { code: 'MEMBERS_INPUT_INVALID', status: 400 })
 })
 
 test('a failed ask is not remembered and a developer-profile child never asks', async () => {

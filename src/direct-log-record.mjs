@@ -52,7 +52,7 @@ export function validateDirectLogRecord(record) {
     file_count: Number.isSafeInteger, stream: value => value === true })
   if (record?.schema === 'bellteam.interim-word.v1') return object(record, {
     schema: value => value === 'bellteam.interim-word.v1', id, at: id, bot: id, group_id: id, text,
-  }, { kind: value => ['error', 'answer'].includes(value), written_at: text, seat: forkSeat, from_seat: cloneSeat, from_identity: identity })
+  }, { kind: value => ['error', 'answer'].includes(value), written_at: text, seat: forkSeat, from_seat: cloneSeat, from_identity: identity, code: text })
   if (record?.schema === 'bellteam.delivery-summary.v1') return object(record, {
     schema: value => value === 'bellteam.delivery-summary.v1', delivery_id: id, at: id,
     request_summary: value => typeof value === 'string' && value.length > 0 && [...value].length <= 200 && !/[\r\n]/u.test(value) })

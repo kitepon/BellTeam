@@ -2,7 +2,7 @@ import { EventEmitter } from 'node:events'
 import { rateLimitFallbackError } from '../feature-settings.mjs'
 import { terminalOs } from './process-schema.mjs'
 import { CLI_HARNESSES } from '../usage-cli-effects.mjs'
-import { CLI_IDS } from './harness-cli-notice.mjs'
+import { INSTALL_IDS } from './harness-cli-notice.mjs'
 
 // Request context is a parent-captured capability; caller fields never grant authority.
 export function createUsageFacade({ request, projection, toolsDirectory }) {
@@ -34,7 +34,7 @@ export function createUsageFacade({ request, projection, toolsDirectory }) {
     const install = projection.auth()?.harnesses?.find(item => item.id === id)?.install
     return install ? { harness: id, state: install.state, version: install.version, source: install.source, busy: install.busy } : null
   }
-  const cliList = () => Object.fromEntries(CLI_IDS.filter(id => id !== 'antigravity' || cliState(id)).map(id => [id, cliState(id)]))
+  const cliList = () => Object.fromEntries(INSTALL_IDS.filter(id => id !== 'antigravity' && id !== 'opencode' || cliState(id)).map(id => [id, cliState(id)]))
   const cliLast = new Map()
   const facade = {
     settings: {
@@ -62,13 +62,15 @@ export function createUsageFacade({ request, projection, toolsDirectory }) {
       prepareStartup: (bot, context) => call('onboarding.prepareStartup', { botId: bot.id }, context),
     },
     harnessAuth: {
-      async prepareAntigravity(context) {
-        if (!CLI_HARNESSES.includes('antigravity') || cliState('antigravity')) return
-        try { await call('harnessCli.recheck', { harness: 'antigravity' }, await context()) }
+      // The AIs the parent asks the box about from Settings (an older usage module refuses the id; that is no error).
+      async prepare(harness, context) {
+        if (!CLI_HARNESSES.includes(harness) || cliState(harness)) return
+        try { await call('harnessCli.recheck', { harness }, await context()) }
         catch (error) {
           if (error?.code !== 'USAGE_INPUT_INVALID' || error.outcome !== 'not_accepted') throw error
         }
       },
+      prepareAntigravity(context) { return this.prepare('antigravity', context) },
       list: () => projection.auth(),
       geminiWebRow: context => call('auth.geminiWebRow', {}, context),
       listWithAntigravityRelogin: context => call('auth.list', { antigravityRelogin: true }, context),

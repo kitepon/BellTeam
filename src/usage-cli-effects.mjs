@@ -16,6 +16,8 @@ const VENDORS = Object.freeze({
   grok: { bin: 'grok', install: () => ['bash', ['-c', 'set -euo pipefail; curl -fsSL https://x.ai/cli/install.sh | bash; install -d "$HOME/.local/bin"; install -m 0755 "$HOME/.grok/bin/grok" "$HOME/.local/bin/grok"']] },
   cursor: { bin: 'cursor-agent', install: () => ['bash', ['-c', 'set -euo pipefail; curl -fsSL https://cursor.com/install | bash']] },
   antigravity: { bin: 'agy', install: () => ['bash', ['-c', 'set -euo pipefail; curl -fsSL https://antigravity.google/cli/install.sh | bash']] },
+  // OpenCode's postinstall puts the native binary in place and npm may skip it, so it is run by name (opencode-seat.md).
+  opencode: { bin: 'opencode', install: place => ['bash', ['-c', 'set -euo pipefail; npm install --global --prefix "$1" @opencode/cli@latest; node "$1/lib/node_modules/@opencode/cli/postinstall.mjs"', 'install', place]] },
 })
 export const CLI_HARNESSES = Object.freeze(Object.keys(VENDORS))
 

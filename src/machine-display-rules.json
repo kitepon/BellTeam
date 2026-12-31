@@ -44,6 +44,11 @@
       "display": "show"
     },
     {
+      "view": "system",
+      "title": "retry wait",
+      "display": "show"
+    },
+    {
       "view": "result",
       "is_error": true,
       "display": "show"
@@ -86,6 +91,10 @@
     {
       "view": "system",
       "title": "hook warning"
+    },
+    {
+      "view": "system",
+      "title": "retry wait"
     },
     {
       "view": "result",
