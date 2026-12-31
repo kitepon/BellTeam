@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-31T00:28:43Z",
-  "expiresAt": "2027-01-07T00:28:43Z",
+  "publishedAt": "2026-12-31T00:56:14Z",
+  "expiresAt": "2027-01-07T00:56:14Z",
   "releases": [
     {
       "componentId": "usage",
@@ -709,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "e8318188effbe26e601742f41e1b68149479e6b5",
-      "versionId": "sha256:c3dc8f9ce755f4b239c617b44d3bc3b99929797bc087cbda3e79ca1e19e1941b",
+      "sourceCommit": "3f38d7d19ddf7bbee69f65a01e5b4687d5b5070d",
+      "versionId": "sha256:3e65a7bbb8bff1b8dc5f35aba2713e3d8b89be17158cecf1f6bae4cf0e1e4640",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c3dc8f9ce755f4b239c617b44d3bc3b99929797bc087cbda3e79ca1e19e1941b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3e65a7bbb8bff1b8dc5f35aba2713e3d8b89be17158cecf1f6bae4cf0e1e4640"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -727,22 +727,20 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "Claude への依頼が使用量の上限やAPIのエラーで終わった時は、次の依頼を送った後に結果を確かめても、その理由で知らされるようにしました。",
-        "続きから起こしたまま何も送っていない席も、しばらく使わなければ休眠するようにしました。",
-        "休眠の前の設定の確認で、AIの会話に /model などの文字が届いたり、選択画面が開いたままになったりしないようにしました。"
+        "本体を更新する時に、使っていない古い部品の版を自動で消すようにしました。使っている版、戻し先の版、更新の途中の版は残します。消すのは本体が止まっている間だけで、空き容量は更新の後に順に増えます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "e8318188effbe26e601742f41e1b68149479e6b5",
-      "versionId": "sha256:c3dc8f9ce755f4b239c617b44d3bc3b99929797bc087cbda3e79ca1e19e1941b",
+      "sourceCommit": "3f38d7d19ddf7bbee69f65a01e5b4687d5b5070d",
+      "versionId": "sha256:3e65a7bbb8bff1b8dc5f35aba2713e3d8b89be17158cecf1f6bae4cf0e1e4640",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c3dc8f9ce755f4b239c617b44d3bc3b99929797bc087cbda3e79ca1e19e1941b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3e65a7bbb8bff1b8dc5f35aba2713e3d8b89be17158cecf1f6bae4cf0e1e4640"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -752,9 +750,7 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "Claude への依頼が使用量の上限やAPIのエラーで終わった時は、次の依頼を送った後に結果を確かめても、その理由で知らされるようにしました。",
-        "続きから起こしたまま何も送っていない席も、しばらく使わなければ休眠するようにしました。",
-        "休眠の前の設定の確認で、AIの会話に /model などの文字が届いたり、選択画面が開いたままになったりしないようにしました。"
+        "本体を更新する時に、使っていない古い部品の版を自動で消すようにしました。使っている版、戻し先の版、更新の途中の版は残します。消すのは本体が止まっている間だけで、空き容量は更新の後に順に増えます。"
       ]
     },
     {
