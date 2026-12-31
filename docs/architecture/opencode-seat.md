@@ -19,7 +19,7 @@ Main-server seats, developer profile only (same parent-side gate as gemini-web).
 |---|---|
 | `GET /api/models` | key `opencode` present only when the seat may use it. Each model has `fuel: "trial" \| "credit"`, and `display_name` is 「<model>（お試し）」 or 「<model>（100ドル枠）」, answered in the caller's Accept-Language like the other texts of this route. Credit models are listed only while the switch is on |
 | Switch read | `GET /api/settings`, item `openCodeCredit`, title 「OpenCodeで100ドル枠を使う」 (in the caller's Accept-Language like the other settings), no fields, `enabled` (default false). Absent without developer access |
-| Switch write | `PATCH /api/settings/openCodeCredit` with `{"enabled": true \| false}`. Refused without developer access, by the same parent-side gate as gemini-web |
+| Switch write | `PATCH /api/settings/openCodeCredit` with `{"enabled": true \| false}`. Refused without developer access, by the same parent-side gate as gemini-web. Owner only: a seat gets 403 `SETTINGS_FEATURE_OWNER_ONLY`, because the switch spends paid credit |
 | Install and sign-in | existing `/api/harness-auth` row and routes, id `opencode`; row and routes behind the same gate |
 | Failure | a conversation row, see below |
 
