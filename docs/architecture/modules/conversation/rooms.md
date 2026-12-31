@@ -184,7 +184,14 @@ flowchart LR
 | `owner-room-post.mjs`が印を渡し、断られた宛先を追記して通知する（`room-row-fan-in.mjs`/親の組立） | モリー（結合） |
 | 名前の表示 | 各アプリの担当 |
 
-本番の切り替えは、会話の子とBodyが同じ版になれば完成する。片方だけ古い間は、行が分かれて出るだけで失敗しない。
+親の組立の形（モリー、2026-12-31）:
+
+- 配線: `createOwnerRoomPost`は`bots`と部屋ログの書き口、診断の口を受ける。書き口は`RoomRowFanIn`の新しい一つ（`refresh` → `appendEntries` → `timeline`通知）で、`application-services.mjs`が渡す。
+- 印: `postResult`の前に一度`roomSendMark(route)`を呼び、値がある時だけ`roomSend`キーを渡す。
+- 記録行: `postResult`が返った後（全員拒否は先に投げる）、`failed`があり印がある時だけ書く。`name`は宛先のBot名（分身宛ても`botId`で引く）。追記の失敗は診断に残し、`POST`は成功のまま返す。
+- **`conversation-assembly.mjs`の`captureReceipt`は、`repeatable`と同じく`roomSend`を外してから検査する。** `roomSend`は親と耐久受領の間の値で、`user.post`の厳格な項目には足さない。外さないと全宛先が`MESSAGE_INPUT_INVALID`系で断られ、部屋の送信が丸ごと失敗する。`test/owner-room-post.test.mjs`の実検査の試験も同じ形（`roomSend`を除いて検査）にする。
+
+本番の切り替えは**会話の部品が先、Bodyが後**。会話の部品だけ新しい間は印が作られないので、今と同じに出る。逆順だと、その間に宛先が断られた時、古い会話の部品が記録行を本文の無い行として出す。
 
 試験（実装と一緒に）: 2宛先の送信が一項目になりIDが`POST`の`id`と同じ／後の状態行で位置が動かない／断られた宛先が`deliveries`に出る／`limit=1`のページが送信を割らない／控え復元と全読みが同じ結果／印の無い行は不変。
 
