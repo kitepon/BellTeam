@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-31T01:23:13Z",
-  "expiresAt": "2027-01-07T01:23:13Z",
+  "publishedAt": "2026-12-31T01:38:04Z",
+  "expiresAt": "2027-01-07T01:38:04Z",
   "releases": [
     {
       "componentId": "usage",
@@ -491,8 +491,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "a1fff8da433ac40df4b67fcce7f61c94035d5fed",
-      "versionId": "c193cfcdf89369c5012e0e3bd7015d50036c6d93f76c9bd39a2819c11bdb4b1a",
+      "sourceCommit": "8008e4ea727357681d401eb8dcdd046a76ca4475",
+      "versionId": "aacc94ea9bd3ca33f7bbfc8aa141b6aa818c3728fdffbcfe86110344cd6493fd",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -500,16 +500,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T010508Z/execution-a1fff8da433ac40df4b67fcce7f61c94035d5fed-linux-amd64.tar.gz",
-          "bytes": 4161339,
-          "sha256": "c193cfcdf89369c5012e0e3bd7015d50036c6d93f76c9bd39a2819c11bdb4b1a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T013734Z/execution-8008e4ea727357681d401eb8dcdd046a76ca4475-linux-amd64.tar.gz",
+          "bytes": 4161483,
+          "sha256": "aacc94ea9bd3ca33f7bbfc8aa141b6aa818c3728fdffbcfe86110344cd6493fd"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T010508Z/execution-a1fff8da433ac40df4b67fcce7f61c94035d5fed-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10849,
-          "sha256": "67b0c983fc58b04e942ae515980ac3947f065529161d04a84291caf200fed392"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T013734Z/execution-8008e4ea727357681d401eb8dcdd046a76ca4475-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10845,
+          "sha256": "50031a56cd44a9a369c888827f2fa37323b1abeb9624866295bb9bb026ad6edc"
         },
-        "signerCommit": "a1fff8da433ac40df4b67fcce7f61c94035d5fed"
+        "signerCommit": "8008e4ea727357681d401eb8dcdd046a76ca4475"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -519,13 +519,14 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Gemini Web の分身の席に添付した画像が読めず、配送に失敗していたのを直しました。"
+        "Gemini Web の分身の席に添付した画像が読めず、配送に失敗していたのを直しました。",
+        "Gemini Web の席と分身に、画像以外のファイルも添付して読めるようにしました。添付できなかった時は、その旨が相手に伝わります。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "a1fff8da433ac40df4b67fcce7f61c94035d5fed",
-      "versionId": "ee4a7a69134dca037776a96f7faac8b2ef2c14636c6c39f7db449c876af69f60",
+      "sourceCommit": "8008e4ea727357681d401eb8dcdd046a76ca4475",
+      "versionId": "4cc4e931b8f515bc685869d83bcafeac1dc5c72d745bc0c442e9b4986eb97a63",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -533,16 +534,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T010508Z/execution-a1fff8da433ac40df4b67fcce7f61c94035d5fed-linux-arm64.tar.gz",
-          "bytes": 4161339,
-          "sha256": "ee4a7a69134dca037776a96f7faac8b2ef2c14636c6c39f7db449c876af69f60"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T013734Z/execution-8008e4ea727357681d401eb8dcdd046a76ca4475-linux-arm64.tar.gz",
+          "bytes": 4161483,
+          "sha256": "4cc4e931b8f515bc685869d83bcafeac1dc5c72d745bc0c442e9b4986eb97a63"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T010508Z/execution-a1fff8da433ac40df4b67fcce7f61c94035d5fed-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10704,
-          "sha256": "930e9babf6b607096eeab6035c761e497812021fb8b752ed491530c534f0483e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T013734Z/execution-8008e4ea727357681d401eb8dcdd046a76ca4475-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10798,
+          "sha256": "20063b677bdb3294de76b1d95242e489ae6428f9d8cb96ae8cedb9103fedd7a5"
         },
-        "signerCommit": "a1fff8da433ac40df4b67fcce7f61c94035d5fed"
+        "signerCommit": "8008e4ea727357681d401eb8dcdd046a76ca4475"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -552,7 +553,8 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Gemini Web の分身の席に添付した画像が読めず、配送に失敗していたのを直しました。"
+        "Gemini Web の分身の席に添付した画像が読めず、配送に失敗していたのを直しました。",
+        "Gemini Web の席と分身に、画像以外のファイルも添付して読めるようにしました。添付できなかった時は、その旨が相手に伝わります。"
       ]
     },
     {
@@ -709,15 +711,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "570a1179a2abff66f54b67382af5595518b3699e",
-      "versionId": "sha256:898144d59fdfda71ee80b389a3198259be2ebb016723247f7b9a8c69fed15833",
+      "sourceCommit": "8008e4ea727357681d401eb8dcdd046a76ca4475",
+      "versionId": "sha256:e9805a93dd1e946fc60d789ddd4ef87df983357d381fec0fc22fe53377b0575c",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:898144d59fdfda71ee80b389a3198259be2ebb016723247f7b9a8c69fed15833"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e9805a93dd1e946fc60d789ddd4ef87df983357d381fec0fc22fe53377b0575c"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -732,20 +734,21 @@
         "AIをまとめて停止している間の工程表の催促は、再開後にたまって届かないようにしました。",
         "これまでの版では、Codex の子の会話の記録が、写されないまま削除されることがありました。今回の版で直し、枝分かれや子を含むまとまりの単位で、残すか消すかを決めます。",
         "外部の機器サービス（Tuya）の呼び出しで、使えない地域の指定「jp」を受け付けないようにしました。",
-        "本体を更新する時に、使っていない古い部品の版を自動で消すようにしました。使っている版、戻し先の版、更新の途中の版は残します。消すのは本体が止まっている間だけで、空き容量は更新の後に順に増えます。"
+        "本体を更新する時に、使っていない古い部品の版を自動で消すようにしました。使っている版、戻し先の版、更新の途中の版は残します。消すのは本体が止まっている間だけで、空き容量は更新の後に順に増えます。",
+        "Gemini Web の席と分身に、画像以外のファイルも添付して読めるようにしました。添付できなかった時は、その旨が相手に伝わります。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "570a1179a2abff66f54b67382af5595518b3699e",
-      "versionId": "sha256:898144d59fdfda71ee80b389a3198259be2ebb016723247f7b9a8c69fed15833",
+      "sourceCommit": "8008e4ea727357681d401eb8dcdd046a76ca4475",
+      "versionId": "sha256:e9805a93dd1e946fc60d789ddd4ef87df983357d381fec0fc22fe53377b0575c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:898144d59fdfda71ee80b389a3198259be2ebb016723247f7b9a8c69fed15833"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e9805a93dd1e946fc60d789ddd4ef87df983357d381fec0fc22fe53377b0575c"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -760,7 +763,8 @@
         "AIをまとめて停止している間の工程表の催促は、再開後にたまって届かないようにしました。",
         "これまでの版では、Codex の子の会話の記録が、写されないまま削除されることがありました。今回の版で直し、枝分かれや子を含むまとまりの単位で、残すか消すかを決めます。",
         "外部の機器サービス（Tuya）の呼び出しで、使えない地域の指定「jp」を受け付けないようにしました。",
-        "本体を更新する時に、使っていない古い部品の版を自動で消すようにしました。使っている版、戻し先の版、更新の途中の版は残します。消すのは本体が止まっている間だけで、空き容量は更新の後に順に増えます。"
+        "本体を更新する時に、使っていない古い部品の版を自動で消すようにしました。使っている版、戻し先の版、更新の途中の版は残します。消すのは本体が止まっている間だけで、空き容量は更新の後に順に増えます。",
+        "Gemini Web の席と分身に、画像以外のファイルも添付して読めるようにしました。添付できなかった時は、その旨が相手に伝わります。"
       ]
     },
     {
