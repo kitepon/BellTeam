@@ -21,9 +21,10 @@ flowchart TD
   Seat -->|"なし"| Spawn["従来のprocess実行"]
   Runner --> JSON["stdout JSONを解釈"]
   Spawn --> JSON
+  JSON -->|"不正JSON / SSH区間の喪失（exit 255）"| Restart
   Runner -->|"起動・取消・出力上限失敗"| Failure["待機失敗を返す"]
   JSON -->|"不正JSON / exit終了"| Failure
-  JSON -->|"不正JSON / 外からのkill signal"| Restart["同じreceiptで待ち直し<br/>（下の「A wait killed from outside」）"]
+  JSON -->|"不正JSON / 外からのkill signal"| Restart["同じreceiptで待ち直し<br/>（下の「A wait killed from outside」「A wait whose SSH hop is lost」）"]
   Restart --> Route
   JSON --> Outcome["waitUntilDoneがoutcomeを解釈"]
   Outcome -->|"timeout / running"| Caller
@@ -282,9 +283,10 @@ A wait is "killed from outside" when all three hold. Anything else keeps today's
 | How the wait ended | Seen as | Next |
 | --- | --- | --- |
 | stop / restart / delete of the job (caller's abort) | `ABORT_ERR` from a running wait; `AITERM_WAIT_STOPPED` when the abort lands in the delay | unchanged |
-| killed while our own restart / delete closes the seat (`job.seatClosing`, signal not yet aborted) | `AITERM_WAIT_INVALID` + signal | waits again; ends as `BOT_STOPPED` by the confirmed close or the next wait's `closed` |
+| killed while our own restart / delete closes the seat (`job.seatClosing`, signal not yet aborted) | `AITERM_WAIT_INVALID` + signal | not read again: ends as `BOT_STOPPED` ("A wait whose SSH hop is lost") |
 | Body shutdown (leaving) | parked, also when an outside SIGTERM reached the child and the Body together: the restart delay below is woken by leaving | unchanged |
-| waiter exit 1, ssh exit 255, `seat_command` (exit code, no signal) | `AITERM_WAIT_INVALID` | unchanged: tracking failure + diagnostic |
+| ssh exit 255 (`waitLayer: ssh`) | `AITERM_WAIT_INVALID` | wait again ("A wait whose SSH hop is lost") |
+| waiter exit 1, `seat_command` (exit code, no signal) | `AITERM_WAIT_INVALID` | unchanged: tracking failure + diagnostic |
 | JSON `ok:false` / unknown outcome | `AITERM_TURN_*` | unchanged |
 | killed from outside | `AITERM_WAIT_INVALID` + signal | wait again |
 
@@ -308,9 +310,114 @@ stateDiagram-v2
 - **Stream idle rule** (`STREAM_IDLE_SETTLE_MS`): applied only from the fourth consecutive kill (the one that leads to a 60 s delay), then `AITERM_TURN_UNSETTLED` as for `timeout/running`. A remote kill is noticed only at the waiter's 600 s deadline (ssh ControlMaster holds the pipe), so the seat may long be idle while its answer is still unread, and that stays true after a second kill; the new wait reads it. A seat without a stream reader has no such exit. Before this change a killed wait became `nativeUnconfirmed` and the next valid idle read retired the job; now only a surviving wait, stop / restart or shutdown ends it.
 - **Records**: nothing is written for a killed wait (no `waitFailure`, no `delivery_wait` diagnostic, no status change). Each restart writes one stderr line, `BellTeam Aiterm: wait killed (SIGKILL), waiting again (n): <session>`, read by whoever traces the Body log.
 - **Late read**: the new wait may start after a later input reached the seat. It relies on Aiterm keeping each input's own boundary (bug-39f23a1d88ed-r54/e1-elegg-aiterm-fix); steer waits are bound by `input_ref` as before.
-- **Not covered**: a kill on the remote host itself (ssh then exits 255 or 128+n without a signal here) stays a failure; no occurrence has been seen.
+- **Kill on the remote host itself**: ssh exit 255 is read again as a lost hop (next section); exit 128+n without a signal here stays a failure; no occurrence has been seen.
 
 Ports: none added or changed. `runWaitProcess` already carries `code`, `exitCode`, `signal`. The change is inside `#followTurn` (`src/aiterm-transport.mjs`), so deliveries, seat-turn watches and forks get it alike. Test: a wait that ends by a signal without JSON, then `done`, completes; exit 1 still fails; abort and leaving during the delay.
+
+## A wait whose SSH hop is lost (BugHub 7681ba25, 2026-12-31, bug-39f23a1d88ed-r56)
+
+Fact: at 20:30:42 JST the home network was down (20:29:38-20:31:29). The wait of delivery 638dc01d (a terminal seat on the Mac) ended `AITERM_WAIT_INVALID`, `waitLayer: ssh`, exit 255, no signal, and the delivery was saved as failed / completion unknown.
+
+Rule: **a lost hop says nothing about the turn**, for the reason a killed reader says nothing: the wait only reads the turn's record from a cursor. The Body reads again from the same receipt. The remote `aiterm-wait` exits 0, 1 or 3-8 and prints one JSON line, so exit 255 without JSON is the SSH hop itself (or a kill on the remote host, which the hop reports as 255).
+
+| How the wait ended | Read again | Why |
+| --- | --- | --- |
+| `AITERM_WAIT_INVALID` with `waitLayer: 'ssh'`, neither the caller's signal nor the leaving signal aborted | yes | the hop failed, not the turn |
+| killed from outside (the section above) | yes | unchanged |
+| `seat_command`, waiter exit 1, any other exit without JSON, a JSON line | no, unchanged | the waiter or the seat environment answered; no reason shown that the turn is unharmed |
+
+A lost hop takes the path of a killed reader: the same consecutive counter `n`, the same delays (1, 5, 25, then 60 s), nothing recorded, the same stream idle rule from the fourth, one stderr line `BellTeam Aiterm: wait lost (ssh), waiting again (n): <session>`. A hop that stays refused (terminal off, or a key or host key that no longer works) costs one ssh attempt per 60 s plus its 15 s connect limit, per waiting seat, until one of the exits under "Self-exit". There is no attempt limit and no time limit: a sleeping Mac may still finish its turn, and failing that delivery would be this bug again (ruling on the audit, 2026-12-31).
+
+One case is not read again:
+
+- **The job's seat is being closed** (`job.seatClosing`: explicit restart or member removal). The lost wait is thrown, and `waitForTurnCompletion` ends it as `BOT_STOPPED`, the existing rule of "Our own restart close ends the wait". This holds also when the terminal does not answer the close: it is the Owner's way out. A killed reader follows the same rule.
+
+### A terminal that comes back without the seat
+
+Reading again is not enough after a terminal restart. The seat's records survive on disk, and `aiterm-wait` looks only at them: for a seat with records and no process it answers `timeout` every time (probe with aiterm-mcp 0.70.206, 2026-12-31: a metadata file and an empty event file, no tmux session, gave `outcome: timeout`, exit 3). The delivery would stay `running` for ever.
+
+So a loop that has lost its wait (killed or hop) keeps the fact `lost`. While `lost`, each JSON `timeout`/`running` is followed by one `pty_observe` of the seat on its route:
+
+| `pty_observe` answer | Meaning | Next |
+| --- | --- | --- |
+| `exists: false` and `state: 'missing'` | no seat and no stop or hibernation in progress (those answer `state: 'unknown'` or `'hibernated'`) | end `closed` |
+| `state: 'hibernated'` | a hibernated seat runs no turn | end `closed` |
+| `state: 'dead'` (`exists: true`; the pane or the CLI has exited) | the seat is there but runs no turn | end `closed` |
+| `launch_id` and the receipt's `launch_id` are both set and differ | the seat was launched again; this turn's seat is gone | end `closed` |
+| `exists: true`, `state` `busy` / `idle` / `blocked`, with the receipt's launch (or the receipt names none) | the seat survived the loss | clear `lost`, keep waiting |
+| the call fails, or anything else (`state: 'unknown'`) | nothing is proven | keep `lost`, keep waiting, ask after the next `timeout`/`running` |
+
+"End `closed`" is the existing `closed` outcome: `AITERM_TURN_CLOSED`, delivery failed, accepted / completion unknown, the existing words and diagnostic, no resend. The wait result is checked the same way: when `receipt.launch_id` and the result's `launch_id` are both set and differ, the turn ends `closed` (the terminal's wait command passes no `--launch`).
+
+The observe goes through `client ?? this.client` (both routed by `RemoteSeats.route`; `client` is null for a wait without a pinned job client). It takes `AbortSignal.any([signal, leaving])`: leaving parks, the caller's abort throws, and neither waits for the 60 s request limit.
+
+The check comes only after a read, so a turn that ended before the terminal went down still delivers its answer: that read returns `done`. It can take up to one wait (600 s) after the terminal returns. A loop that never lost a wait never observes.
+
+### Lost hop: function
+
+```mermaid
+flowchart LR
+  Wait["ssh ... aiterm-wait (receipt cursor)"] -->|"JSON"| Out["outcome"]
+  Wait -->|"killed / exit 255: lost = true, n + 1"| Delay["delay"] --> Wait
+  Out -->|"done / error / other"| End["existing turn end"]
+  Out -->|"timeout / running, lost"| Observe["pty_observe (routed)"]
+  Observe -->|"seat gone or relaunched"| Closed["AITERM_TURN_CLOSED"]
+  Observe -->|"seat there: lost = false / unproven"| Wait
+  Out -->|"timeout / running, not lost"| Wait
+```
+
+### Lost hop: data flow
+
+```mermaid
+flowchart LR
+  Receipt["job receipt (session_id, launch_id, cursor, wait_process)"] --> Follow["#followTurn (memory: n, lost)"]
+  Follow -->|"wait_process"| Hop["ssh"] --> Remote["aiterm-wait on the terminal: reads the turn record"]
+  Remote -->|"one JSON line (outcome, launch_id)"| Follow
+  Hop -->|"exit 255, waitLayer ssh"| Follow
+  Follow -->|"session_id"| Observe["pty_observe: client ?? this.client"]
+  Observe -->|"exists, state, launch_id"| Follow
+  Job["job.seatClosing (restart / removal)"] --> Follow
+  Follow -->|"result, AITERM_TURN_CLOSED or BOT_STOPPED"| Delivery["delivery job"]
+```
+
+### Lost hop: state
+
+```mermaid
+stateDiagram-v2
+  [*] --> Waiting
+  Waiting --> Ended: JSON done / error / rate_limited / other
+  Waiting --> Waiting: JSON timeout or running, not lost (n = 0)
+  Waiting --> Delaying: killed or hop lost (n = n + 1, lost)
+  Waiting --> Checking: JSON timeout or running, lost (n = 0)
+  Checking --> Waiting: seat there (lost cleared) / unproven (lost kept)
+  Checking --> Ended: seat gone, hibernated or relaunched (closed)
+  Delaying --> Waiting: delay passed, same receipt
+  Delaying --> Unsettled: n >= 4 and seat stream idle >= 120 s
+  Delaying --> Aborted: caller's abort
+  Delaying --> Parked: engine leaving
+  Waiting --> Failed: other exit without JSON
+  Waiting --> Stopped: killed or hop lost while the seat is being closed (BOT_STOPPED)
+  Waiting --> Aborted: caller's abort
+  Waiting --> Parked: engine leaving
+  Checking --> Aborted: caller's abort
+  Checking --> Parked: engine leaving
+```
+
+`n` and `lost` live in the loop's memory only. After a Body restart the next Body's existing resume applies, unchanged.
+
+**Self-exit.** The delivery leaves `running` by: a read that returns the turn's end; the check above once the terminal answers; a confirmed stop (caller's abort); the Owner's restart or member removal (`seatClosing`); Body shutdown (the next Body resumes it); the stream idle rule. A Stop that cannot reach the terminal does not end the delivery: on a terminal that never comes back, restart or member removal does, also when the close itself fails. This design changes nothing about messages sent to the member meanwhile.
+
+### A terminal switched off during a turn (17:33 JST the same day, delivery 8856b09c, bug-39f23a1d88ed-r55)
+
+| What the Body gets | Delivery |
+| --- | --- |
+| the remote waiter still prints `{ok:false, code:'AITERM_WAIT_FAILED'}` while the machine goes down (what happened: `AITERM_TURN_UNDEFINED`, failure kind `metadata`) | unchanged: failed / completion unknown. This design does not change it |
+| the hop drops first (exit 255) | stays `running` and reads again |
+| then the terminal returns with the seat (network cut, sleep) | the next read continues the turn |
+| then it returns without the seat (restart, power off) | the next read answers `timeout` (or `{ok:false}` when the records are gone, which ends it as today); the check ends it `closed` |
+| then it never returns | `running` until the Owner restarts or removes the member (ends stopped) |
+
+Ports: none added. `waitLayer` is already on the error, `pty_observe` is already called through the routed client. The change is inside `#followTurn` (`src/aiterm-transport.mjs`), so deliveries, seat-turn watches and forks get it alike. Tests: exit 255 then `done` completes; after a loss, `timeout` with a missing seat ends `closed` and with a present seat keeps waiting; a failed observe keeps waiting; exit 1 and `seat_command` still fail; no observe without a loss; a lost wait with `seatClosing` ends `BOT_STOPPED`; a dead seat or another `launch_id` ends `closed`.
 
 ## Body shutdown ends turn waits (bug-body-restart-45s-outage-20261228, e3; a3 audited)
 

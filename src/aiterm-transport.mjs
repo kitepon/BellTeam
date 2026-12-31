@@ -103,6 +103,7 @@ const RESUME_RETRY_MS = 60_000
 // wait-contract.md "A wait killed from outside": delay before reading again, the last one repeats.
 const KILLED_WAIT_DELAYS_MS = [1000, 5000, 25_000, 60_000]
 const killedFromOutside = error => error?.code === 'AITERM_WAIT_INVALID' && ['SIGKILL', 'SIGTERM', 'SIGHUP', 'SIGINT'].includes(error.signal)
+const hopLost = error => error?.code === 'AITERM_WAIT_INVALID' && error.waitLayer === 'ssh'
 const unsettledTurn = () => Object.assign(new Error('AITERM_TURN_UNSETTLED: the seat stream says idle while Aiterm still reports the turn running'), { waitOutcome: 'unsettled' })
 const SCREEN_SHARE_MS = 500
 // limit-wait.md: a held delivery re-asks every 6 h at most; no refusal for this long means nothing is held any more.
@@ -2437,7 +2438,7 @@ export class AitermTransport {
       ? this.followInterim(delivery.session, delivery.receipt, onInterim, { from: delivery.steer?.interimFrom, client: job.native?.client }) : null
     let completion
     try {
-      completion = await (nativeCompletion ?? this.waitUntilDone(delivery.receipt, job.controller.signal, delivery.session))
+      completion = await (nativeCompletion ?? this.waitUntilDone(delivery.receipt, job.controller.signal, delivery.session, job, null))
     } catch (error) {
       void reportExecutionFailure(this.reportError, job.bot.id, 'delivery_wait', error, {
         jobId: job.id, groupId: job.info?.groupId, stopRequested: job.stopRequested,
@@ -3612,22 +3613,50 @@ export class AitermTransport {
     })
   }
 
+  // Parks when the engine leaves; null = nothing proven.
+  async #seatAfterLoss(launchId, session, signal, client) {
+    const leaving = this.leaving.signal, end = signal ? AbortSignal.any([signal, leaving]) : leaving
+    if (end.aborted) return leaving.aborted ? parked() : null
+    let seat
+    try { seat = (await abortable((client ?? this.client).call('pty_observe', { session_id: session }, { signal: end }), end)).structuredContent }
+    catch { return leaving.aborted ? parked() : null }
+    if (leaving.aborted) return parked()
+    const relaunched = Boolean(launchId && seat?.launch_id && seat.launch_id !== launchId)
+    if (relaunched || seat?.exists === false && seat.state === 'missing' || seat?.state === 'hibernated' || seat?.state === 'dead') return 'gone'
+    return seat?.exists === true && ['busy', 'idle', 'blocked'].includes(seat.state) && (!launchId || seat.launch_id === launchId) ? 'there' : null
+  }
+
   async #followTurn(receipt, signal, session, job, client) {
     const idle = () => (this.machineStreams.idleFor(session) ?? 0) >= STREAM_IDLE_SETTLE_MS
-    let kills = 0 // consecutive waits killed from outside
+    let kills = 0 // consecutive lost waits: killed from outside, or the SSH hop
+    let lost = false // a wait was lost and the seat has not been seen alive since
     while (!signal?.aborted) {
       let result
       try { result = await this.waitStep(receipt, signal, session, client) } catch (error) {
-        // wait-contract.md: only the reader died. Read again from the same receipt.
-        if (!killedFromOutside(error)) throw error
+        // wait-contract.md: only the reader died or lost its link. Read again from the same receipt.
+        const hop = hopLost(error)
+        if (!hop && !killedFromOutside(error)) throw error
+        // An explicit restart or member removal is the way out of a terminal that never answers: no new read.
+        const stopIfClosing = () => { if (job?.seatClosing === true) { job.markStopped(); throw stoppedError() } }
+        stopIfClosing()
+        lost = true
         kills += 1
         // Only once the short delays are used up: the answer may still be unread after an early kill.
         if (kills >= this.killedWaitDelays.length && idle()) throw unsettledTurn()
-        process.stderr.write(`BellTeam Aiterm: wait killed (${error.signal}), waiting again (${kills}): ${session}\n`)
+        process.stderr.write(`BellTeam Aiterm: wait ${hop ? 'lost (ssh)' : `killed (${error.signal})`}, waiting again (${kills}): ${session}\n`)
         await this.#killedWaitDelay(this.killedWaitDelays[Math.min(kills, this.killedWaitDelays.length) - 1], signal)
+        stopIfClosing()
         continue
       }
       kills = 0
+      if (receipt.launch_id && result.launch_id && receipt.launch_id !== result.launch_id) result = { outcome: 'closed' }
+      else if (lost && (result.outcome === 'timeout' || result.outcome === 'running')) {
+        // wait-contract.md "A terminal that comes back without the seat": aiterm-wait only reads records and never says so.
+        const seat = await this.#seatAfterLoss(receipt.launch_id ?? result.launch_id, session, signal, client)
+        if (signal?.aborted) break
+        if (seat === 'gone') result = { outcome: 'closed' }
+        else if (seat === 'there') lost = false
+      }
       const recoveryFailure = recoverableTurnFailure(receipt, result)
       if (recoveryFailure?.quotaSource && await this.matchFallbackQuotaSession(job, receipt, result))
         recoveryFailure.quotaExceeded = true
