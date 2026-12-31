@@ -4,8 +4,10 @@
 // (3) `kind: 'bug'` `todo done` is checked statelessly so symptom-only band-aids cannot close a bug without a proven `原因:` (`cause:`) or an emergency `止血:` (`mitigation:`) linked to an open `kind: 'bug'` root-cause task.
 // Read-to-Arm: a seat read that shows what the refusal would tell (armRead) passes the first write; such a pass lasts READ_ARM_TTL_MS.
 // shortcut: armed plan keys live in memory only, so a body restart arms every key again; two parallel first calls to one key let the second pass (same limit as send-gate.mjs).
+import { createRunner } from '../diagrams/runner.mjs'
 import { latticeError } from '../lattice-protocol.mjs'
 import { OWNER_SKILL, ownerSkillPath } from '../conversation/send-gate.mjs'
+import passMachine from './add-gate-pass.machine.json' with { type: 'json' }
 
 export const ADD_CHECK_CODE = 'TODO_ADD_OWNER_CHECK_REQUIRED'
 export const DONE_ROOT_CAUSE_CODE = 'TODO_DONE_ROOT_CAUSE_REQUIRED'
@@ -185,23 +187,35 @@ export async function assertBugFixDone(target, readCards, web = false) {
 }
 
 // admit(from, bots, sender) gates plan writes by (caller, laneBot); admitDone(target, readCards) statelessly checks `kind: 'bug'` todo done.
-export const READ_ARM_TTL_MS = 30 * 60_000
+export const READ_ARM_TTL_MS = Number(Object.keys(passMachine.states.readArmed.after)[0])
+// One step of one pair's pass (add-gate-pass.machine.json): the saved expiry says where it stands, elapsed time is its `after`.
+const NO_TIMERS = { now: Date.now, setTimer: () => null, clearTimer: () => {} }
+function passAfter(value, type) {
+  const runner = createRunner(passMachine, { clock: NO_TIMERS, saved: { id: passMachine.id, version: passMachine.version, value, timers: [] } })
+  runner.send({ type })
+  return runner.value
+}
 export function createAddGate({ clock = Date.now } = {}) {
-  const armed = new Map() // key -> expiresAt; Infinity for a pass armed by a refusal
-  const live = key => clock() < (armed.get(key) ?? 0)
-  const read = keys => {
-    const now = clock()
-    for (const [key, at] of armed) if (now >= at) armed.delete(key)
-    for (const key of keys) armed.set(key, Math.max(armed.get(key) ?? 0, now + READ_ARM_TTL_MS))
+  const armed = new Map() // key -> expiresAt; Infinity for a pass armed by a refusal; no row = open
+  const stateOf = key => { const at = armed.get(key) ?? 0; return at === Infinity ? 'armed' : clock() < at ? 'readArmed' : 'open' }
+  const send = (key, type) => {
+    const next = passAfter(stateOf(key), type)
+    if (next === 'open') armed.delete(key)
+    else armed.set(key, next === 'armed' ? Infinity : Math.max(armed.get(key) ?? 0, clock() + READ_ARM_TTL_MS))
   }
+  const passes = key => passMachine.states[stateOf(key)].tags.includes('passes')
   return {
     admit(from, bots, sender = null) {
-      const keys = bots.map(bot => `plan|${from}|${bot.id}`), fresh = bots.filter((_, i) => !live(keys[i]))
-      if (fresh.length) { keys.forEach(key => armed.set(key, Infinity)); throw addCheckRefusal(fresh, sender) }
-      return () => keys.forEach(key => armed.delete(key))
+      const keys = bots.map(bot => `plan|${from}|${bot.id}`), fresh = bots.filter((_, i) => !passes(keys[i]))
+      if (fresh.length) { keys.forEach(key => send(key, 'REFUSED')); throw addCheckRefusal(fresh, sender) }
+      return () => keys.forEach(key => send(key, 'SPENT'))
     },
     // lattice-read-arm port (caller: integration for lane reads); synchronous, never throws.
-    armRead(from, botIds) { if (Array.isArray(botIds)) read(botIds.map(id => `plan|${from}|${id}`)) },
+    armRead(from, botIds) {
+      if (!Array.isArray(botIds)) return
+      for (const key of armed.keys()) if (stateOf(key) === 'open') armed.delete(key)
+      for (const id of botIds) send(`plan|${from}|${id}`, 'READ')
+    },
     admitDone: assertBugFixDone,
   }
 }
