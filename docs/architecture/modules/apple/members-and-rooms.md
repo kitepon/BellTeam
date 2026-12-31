@@ -100,6 +100,22 @@ flowchart TD
 
 保存中はフォームと明示close/saveを無効にする。settingsが変われば保存結果とsubmittedSettingsを消してdraftを更新する。BotEditorの明示「キャンセル/閉じる」はcloseでdraftを削除する。未保存変更の確認ダイアログはこの画面に定義されていない。認証失敗時はrequireLoginへ渡し、既存BotのAppStore内draftは保持する。sheetやwindowのOS操作で閉じた時の実効挙動は未調査。
 
+### 役職の初期値（BotEditor）
+
+役職の一覧はサーバーが持ち、アプリの言語で名前が変わる。既定の役職は固定の`id: "general"`（`[JobTitle].generalId`）だけで探す。
+
+```mermaid
+stateDiagram-v2
+  [*] --> NoList: BotEditor開く
+  NoList --> NoList: 取得失敗・routeの無いサーバー（Pickerを出さず、何も送らない）
+  NoList --> Preselected: 一覧を取得（新規作成・未操作ならgeneralIdを選ぶ）
+  Preselected --> Preselected: job-titles通知で読み直す（操作前だけ初期値を入れる）
+  Preselected --> Chosen: ユーザーが選ぶ（「なし」を含む）
+  Chosen --> Chosen: 読み直しても選択を保つ
+  Preselected --> [*]: 保存（現在値かgeneralIdと同じなら送らない）
+  Chosen --> [*]: 保存（違えば PUT /api/bots/:id/job-title）
+```
+
 ## ルーム編集とメンバー選択
 
 ```mermaid
