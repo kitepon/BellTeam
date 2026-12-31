@@ -52,7 +52,7 @@ import { createSeatApprovals } from './seat-approvals.mjs'
 import { createApprovalBoxExtensionEffects } from './approval-box-parent-effects.mjs'
 import { createApprovalsFacade } from './approval-box-parent-facade.mjs'
 import { createAuthMediationEffects } from './auth-mediation-effects.mjs'
-import { createAuthMediationFacade, createAuthMediationBrowserLogin, createAuthMediationSeatBrowserLogin, createAuthMediationRetention } from './auth-mediation-facade.mjs'
+import { createAuthMediationRepoRead, createAuthMediationFacade, createAuthMediationBrowserLogin, createAuthMediationSeatBrowserLogin, createAuthMediationRetention } from './auth-mediation-facade.mjs'
 import { createProviderIngress } from './auth-mediation-provider-ingress.mjs'
 import { createAuthMediationRelay } from './auth-mediation-relay.mjs'
 import { createAuthMediationCallerSockets } from './auth-mediation-caller-sockets.mjs'
@@ -272,7 +272,7 @@ export async function makeSharedToolsListable(root, run) {
   } catch (error) { console.warn('shared/tools mode repair failed; listing its root stays refused until the next start:', error.message) }
 }
 export async function createApplicationServices({ root, moduleChildExitReporter = createModuleChildExitReporter(), exchangeMutex = createModuleExchangeMutex(), aiterm, bots, ownerProfile, settings, userRules, environment = process.env, client, seatRuntime = null, seatRunner = createSeatProcessRunner, botEnvironments = null, olrwManagement = undefined, createNotificationsProcess: createProcess = createNotificationsProcess, gateway = () => null, models = null, notify = null, hasViewer = () => true, createMembersProcess: membersFactory, createDiagnosticsProcess: diagnosticsFactory, createWorkGraphProcess: workGraphFactory, prepareWorkGraphRelease: prepareWorkGraph = (versionId, options) => prepareModuleRelease('work-graph', versionId, options), createLatticeProcess: latticeFactory, createApprovalBoxExtensionProcess: approvalsFactory, createAuthMediationProcess: authMediationFactory, createSeatClonesProcess: seatClonesFactory, prepareSeatClonesRelease: prepareSeatClones = (versionId, options) => prepareModuleRelease('seat-clones', versionId, options), prepareAuthMediationRelease: prepareAuthMediation = (versionId, options) => prepareModuleRelease('auth-mediation', versionId, options), prepareLatticeRelease: prepareLattice = (versionId, options) => prepareModuleRelease('lattice', versionId, options), prepareApprovalBoxExtensionRelease: prepareApprovals = (versionId, options) => prepareModuleRelease('approval-box-extension', versionId, options), hostUpdateClient: hostClient, prepareDiagnosticsRelease: prepareDiagnostics = (versionId, options) => prepareModuleRelease('diagnostics', versionId, options), builtinSourceCommit = null, usageAssembly = null, attachUsageServices = () => {}, prepareUsageRelease: prepareUsage = (versionId, options) => prepareModuleRelease('usage', versionId, options), createConversationAssembly: conversationFactory, createExecutionAssembly: executionFactory, loadExecutionFactory: loadExecution = loadExecutionFactory, createExecutionAdoptionStore: adoptionFactory = createExecutionAdoptionStore, prepareExecutionRelease: prepareExecution = prepareExecutionRelease, createTerminalsCore = null, terminalKeyReader = null }) {
-  let authMediationBrowserLogin = null, authMediationSeatBrowserLogin = null, authMediationRetention = null, providerIngress = null, terminals = null, credentialRefresh = null, members = null, diagnosticsModule = null, workGraphModule = null, workGraph = null, latticeModule = null, lattice = null, approvalsModule = null, approvals = null, authMediationModule = null, authMediation = null, authMediationRelay = null, authMediationCallerSockets = null, terminalKeyLoader = null, conversationAssembly = null, execution = null, executionClient, memory, rooms, assets, updateCenter, backgroundSummary, directMessages = null
+  let authMediationBrowserLogin = null, authMediationSeatBrowserLogin = null, authMediationRetention = null, authMediationRepoRead = null, providerIngress = null, terminals = null, credentialRefresh = null, members = null, diagnosticsModule = null, workGraphModule = null, workGraph = null, latticeModule = null, lattice = null, approvalsModule = null, approvals = null, authMediationModule = null, authMediation = null, authMediationRelay = null, authMediationCallerSockets = null, terminalKeyLoader = null, conversationAssembly = null, execution = null, executionClient, memory, rooms, assets, updateCenter, backgroundSummary, directMessages = null
   let scheduleTurns = null, browser = null, cookieExport = null // declared here: the catch below closes it, and a const inside the try is out of its scope
   // a164: the members assembly reads the scheduler lazily; it is built after the members child starts.
   let scheduler = null, processWaits = null // processWaits: the members process-wait host (L30), built beside the scheduler
@@ -640,6 +640,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     authMediationBrowserLogin = createAuthMediationBrowserLogin({ controller: authMediationModule }) // parent-only: handed to the browser service below, never to a seat path
     authMediationSeatBrowserLogin = createAuthMediationSeatBrowserLogin({ controller: authMediationModule }) // parent-only, as above
     authMediationRetention = createAuthMediationRetention({ controller: authMediationModule })
+    authMediationRepoRead = createAuthMediationRepoRead({ controller: authMediationModule }) // parent-only, handed to the Lattice effects alone
     void authMediationModule.start().catch(() => {})
     // The sockets (container.sock, host.sock) are the relay's, run as the seat uid; this is the body's endpoint and its supervision. No seat runtime (dev, tests): no relay.
     if (seatRuntime) {
@@ -766,7 +767,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     // Optional module like work-graph: the routes and the seat tool answer LATTICE_UNAVAILABLE until the child is available.
     // Each new child generation (start, restart, exchange) re-delivers unacked startable notices; the call waits until the child is ready.
     const reminders = createLatticeReminders(join(root, 'state/lattice-reminders.json'))
-    const latticeEffects = createLatticeEffects({ bots, messenger, transport, reminders, aiControl,
+    const latticeEffects = createLatticeEffects({ bots, messenger, transport, reminders, aiControl, repoRead: authMediationRepoRead,
       decisions: createLatticeDecisions({ port: () => approvals?.decisions }),
       openCards: () => approvals?.openCards, // built after the Lattice one, like decisions
       processWaits: () => processWaits, // the members process-wait host (L30); null until it exists

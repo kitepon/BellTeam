@@ -290,12 +290,14 @@ const PERMANENT = /^(SENDER_NOT_FOUND|BOT_NOT_FOUND|MESSAGE_REQUIRED)\b/u
 // The effects the child may call, inside a root call. Rows carry exactly the agreed keys and types.
 // runAs(actor, send): the conversation actor scope for a send; deliver and the nudge timer run outside any request scope.
 // decisions: createLatticeDecisions (lattice-decisions.mjs over P1, README L18-L19); absent -> LATTICE_DECISIONS_UNAVAILABLE, the child retries next tick.
-export function createLatticeEffects({ bots, messenger, transport, reminders = null, decisions = null, openCards = null, processWaits = () => null, selfRemoved = () => [], seatClones = () => null, cloneLoad = () => [], runAs = (actor, send) => send(), aiControl = null }) {
+export function createLatticeEffects({ bots, repoRead = null, messenger, transport, reminders = null, decisions = null, openCards = null, processWaits = () => null, selfRemoved = () => [], seatClones = () => null, cloneLoad = () => [], runAs = (actor, send) => send(), aiControl = null }) {
   const text = value => value == null ? '' : String(value)
   // late: the Body's own late answer (onLate); the child's calls arrive without it.
   return async (method, params, { late = false } = {}) => {
     // README "AI stop" S1.
     if (method === 'aiControl.read') return { paused: aiControl?.paused === true, epoch: aiControl?.pauseEpoch ?? 0 }
+    // README "Private repositories": no authentication module answers like a failed read, so a later sweep asks again.
+    if (method === 'diagrams.credential') return repoRead ? repoRead.repoRead({ repository: params.repository }) : { ok: false, outcome: 'error' }
     // Startable notices go through the public send path, the same as the sendmessage tool (Trony 2026-11-12).
     if (method === 'messages.send') {
       // 'user' would make the messenger an Owner turn (from) or an Owner-screen post (target); a notice is neither.

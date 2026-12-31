@@ -1017,7 +1017,7 @@ sequenceDiagram
 
 ### Private repositories (read-only fetch)
 
-Contract: chart `bellteam/feat-diagram-gate-private-repos-20261231`. Child side built; the body handler (integration) and `repoRead.acquire` (auth-mediation) are separate. Owner 2026-12-31: the gate covers every product, so one read-only access serves every private repository of both accounts (`kitepon`, `quolu`), nothing per repository. It holds for any private repository on the host list.
+Contract: chart `bellteam/feat-diagram-gate-private-repos-20261231`. Built in three parts: the child (this module), the body handler (integration: `createLatticeEffects` with the parent-only port `createAuthMediationRepoRead`) and `repoRead.acquire` (auth-mediation). Owner 2026-12-31: the gate covers every product, so one read-only access serves every private repository of both accounts (`kitepon`, `quolu`), nothing per repository. It holds for any private repository on the host list.
 
 #### Private fetch function diagram
 
