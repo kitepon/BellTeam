@@ -12,7 +12,7 @@ work-graph runs as its **own module child**, like the other business modules, so
 
 ## Function map
 
-[module.c4](module.c4) holds the function view and the data flows; `diagrams show work_graph_function`, `work_graph_refresh` and `work_graph_snapshot` print them. The facade and the effect handlers (`src/work-graph-facade.mjs`, integration) and the start binary, process wrapper and locks (runtime) are drawn by their owners.
+[module.c4](module.c4) holds the function view and the data flows; `diagrams show work_graph_function`, `work_graph_refresh`, `work_graph_snapshot` and `work_graph_http` print them. The facade and the effect handlers (`src/work-graph-facade.mjs`, integration) and the start binary, process wrapper and locks (runtime) are drawn by their owners.
 
 ## Data flow
 

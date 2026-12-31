@@ -28,6 +28,9 @@ model {
   }
 
   work-graph.http -[calls]-> integration.p_http_response
+  work-graph.http -[injected]-> integration.p_work_graph_facade {
+    metadata { caller 'src/work-graph/http-api.mjs#createWorkGraphApi' callee 'src/work-graph-facade.mjs#createWorkGraphFacade' }
+  }
 
   work-graph.child -[calls]-> work-graph.channel
   work-graph.child -[calls]-> work-graph.graph
@@ -78,6 +81,13 @@ views {
     work-graph.graph <- work-graph.channel 'results; a failed source keeps its last good data and is listed in degraded'
     work-graph.child <- work-graph.graph 'batch or null, and nextRefreshMs'
     work-graph.channel <- work-graph.child 'the same, to the facade of the body'
+  }
+
+  dynamic view work_graph_http {
+    title 'An app reads the snapshot or follows the event stream'
+    work-graph.http -> integration.p_work_graph_facade 'events: subscribe(send), then snapshot(); plain GET: snapshot()'
+    work-graph.http <- integration.p_work_graph_facade 'snapshot, then each change batch; unavailable becomes 503'
+    work-graph.http -> integration.p_http_response 'JSON for the plain GET and for errors'
   }
 
   dynamic view work_graph_snapshot {
