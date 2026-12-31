@@ -166,7 +166,7 @@ history list2は既readerが作った一回のarray snapshotをAsyncIteratorへ�
 
 effectへ`execution.shown.read {botId}`→null又は`{shownId,words,endedAt}`、`execution.shown.consume {botId,shownId}`→`{applied:boolean}`を追加する。observer捕捉rootだけ許し、親が既shownInSelfTurnの実参照へ不透明shownIdを束縛する。子は回答append成功後にだけ同shownを消費し、親の新しい表示語を古いhandleで消さない。これは既表示語除去の接続で、observer cursorや確認値の新方式へ切替えない。
 
-eventは`{type:'changed',topics,all,botIds,roomIds}`だけで、本文/資格/任意recordを送らない。direct保存、Roomの初回/経過/callback保存、予定/定義更新後に送る。direct statusの当事者不明はall:trueで既履歴再照合へ。usage通知は従来どおり保存後の非transactional処理で、失敗を診断の固定codeへ送り記録を戻さない。親がeventを既SSE/安定facadeへ接続する。子dependent(event,changed)は同attempt.completionをdispatcherの保存ACK待ちへ返す。元callerの通常60秒期限は別途拒否を観測し、実ACKのresolve/rejectを置き換えない。effect返却・context/source/hold・ACK5秒（撤去設計: [channel.md](channel.md#no-acknowledgement-timer-design-for-bug-95bbb8b629ab-r12-not-built)）・creditは変更しない。
+eventは`{type:'changed',topics,all,botIds,roomIds}`だけで、本文/資格/任意recordを送らない。direct保存、Roomの初回/経過/callback保存、予定/定義更新後に送る。direct statusの当事者不明はall:trueで既履歴再照合へ。usage通知は従来どおり保存後の非transactional処理で、失敗を診断の固定codeへ送り記録を戻さない。親がeventを既SSE/安定facadeへ接続する。子dependent(event,changed)は同attempt.completionをdispatcherの保存ACK待ちへ返す。元callerの通常60秒期限は別途拒否を観測し、実ACKのresolve/rejectを置き換えない。effect返却・context/source/hold・creditは変更しない。
 
 ## 会話固有channel/entryの所有変更
 
@@ -192,7 +192,7 @@ Root21:55分担により会話固有parent/child adapterと薄いentryはN102が
 
 stream本文はcallのaccepted/返値metadataのresult-readyを受けてから送る。実advanced IPCがmetadataとopenを同じbatchへ渡す場合にも登録前の本文を落とさない。通常stream4とroot64は別に待機し、callback/continuation枠を保持する。control返値は独立control capabilityの閉DTOとして返し、本文creditを待たない。
 
-返値metadata（`result`）を送った応答側は、同operationへ`error`を送らない。result-ready待ちに独自期限は無く、終わるのは相手のresult-ready到着かchannel失敗（切断・stream失敗）だけ。遅いが生きている相手へ期限切れの`error`を重ねると、相手は`result`済みoperationへの`error`をIPC_INVALIDとして切断し、子はexit 0で終わる（I-5 2026-11-08 14:30:41、09:14も同型の可能性）。callerの通常60秒期限とcall側のaccepted ACK5秒（撤去設計: [channel.md](channel.md#no-acknowledgement-timer-design-for-bug-95bbb8b629ab-r12-not-built)）は従来どおり。
+返値metadata（`result`）を送った応答側は、同operationへ`error`を送らない。result-ready待ちに独自期限は無く、終わるのは相手のresult-ready到着かchannel失敗（切断・stream失敗）だけ。遅いが生きている相手へ期限切れの`error`を重ねると、相手は`result`済みoperationへの`error`をIPC_INVALIDとして切断し、子はexit 0で終わる（I-5 2026-11-08 14:30:41、09:14も同型の可能性）。callerの通常60秒期限（accepted到着の期限は無い: [channel.md](channel.md#no-acknowledgement-timer)）は従来どおり。
 
 ```mermaid
 flowchart LR
@@ -216,7 +216,7 @@ flowchart LR
   Proof -->|根拠なし| Timeout[callerだけtimeout / 実completionは保持]
 ```
 
-親requestは同RPC recordと未派生deliveryのgeneration/operationId/deliveryId/targetを元gateの`getNativeContinuation`へ渡す。admitted済みuser.turnと、親からのroot fork.ask（admittedを要さない。[fork-inquiry](fork-inquiry.md#fork-wait-continuation-bughub-ef83d4ee-r10)）のcaller期限に限り、その公開口が返す元native実completion Promiseの同identityを待ち、実終端後にその要求の通常期限（user.turnは60秒、fork.askは240秒）を再開する。登録/claimだけ・別RPC/別世代/別target・unknown・lease全体activeは継続根拠にしない。hookは親closureだけでwireやcaller optionsへ公開せず、channelに第二native状態を作らない。native Promiseのrejectは成功に変換せず期限再開だけを行う。通常callの無進行60秒、ACK5秒（撤去設計: [channel.md](channel.md#no-acknowledgement-timer-design-for-bug-95bbb8b629ab-r12-not-built)）、stream credit、control/drain60秒と元RPC実completion/資源保持は変更しない。
+親requestは同RPC recordと未派生deliveryのgeneration/operationId/deliveryId/targetを元gateの`getNativeContinuation`へ渡す。admitted済みuser.turnと、親からのroot fork.ask（admittedを要さない。[fork-inquiry](fork-inquiry.md#fork-wait-continuation-bughub-ef83d4ee-r10)）のcaller期限に限り、その公開口が返す元native実completion Promiseの同identityを待ち、実終端後にその要求の通常期限（user.turnは60秒、fork.askは240秒）を再開する。登録/claimだけ・別RPC/別世代/別target・unknown・lease全体activeは継続根拠にしない。hookは親closureだけでwireやcaller optionsへ公開せず、channelに第二native状態を作らない。native Promiseのrejectは成功に変換せず期限再開だけを行う。通常callの無進行60秒、stream credit、control/drain60秒と元RPC実completion/資源保持は変更しない。
 
 `createConversationObserverParentEffects({snapshot,current,check,read})`は親だけの窓口。snapshot(context)→既同operationから実Bot配列、current(botId,context)→現在実Bot、check/readは既public CLI runnerのclosureを注入する。checkは前後それぞれsnapshot 1回（全Bot分の新しい名簿）で束縛を照合し、Botごとのcurrentを呼ばない（Stage-4 F53）。readは前後ともcurrent(botId)。削除されたBotはどちらでも拒否する。親channelは同rootの非native effect contextを同identityで保持し、factoryはWeakMapで同poll/generationへ実Botのid/projectを値で束縛する。子は実path/CLI引数を指定できない。runtime.observer.snapshot {}→{projects:[{botId,scope,projectBytes}]}、check {projects:[{id,scope,after}]}→既公開check結果、read {botId,scope,afterCursor?,throughCursor?,pageToken?}→既v2消費fieldだけ。
 
