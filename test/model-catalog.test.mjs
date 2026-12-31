@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { LiveModelCatalog, ModelCatalogError } from '../src/model-catalog.mjs'
+import { localizingModelsResponse } from '../src/usage/http-api.mjs'
 
 const response = (harness, id) => ({ structuredContent: {
   schema: 'aiterm.agent-models.v1', harness, source: 'CLIの一覧', harness_version: null,
@@ -233,4 +234,18 @@ test('effort-suffixed Antigravity IDs take their family label; a listed ID wins 
   other.holdLabels('codex', [family])
   other.labelQuietUntil.set('codex', Infinity)
   assert.equal(other.labelOf('codex', 'gemini-4-neon-medium'), null)
+})
+
+test('OpenCode not asked about yet and not installed: the install notice, in ja and en, without calling Aiterm', async () => {
+  const facts = {}
+  const harnessCli = { installed: () => facts, recheck: async id => { facts[id] = { state: 'not_installed' } } }
+  const catalog = new LiveModelCatalog({ harnesses: ['opencode'], harnessCli, log: () => {}, client: () => assert.fail('Aiterm was called') })
+  const models = await catalog.list('opencode')
+  assert.deepEqual(models.opencode.error, { code: 'HARNESS_NOT_INSTALLED', message: 'OpenCodeがまだ入っていません。AIの認証から入れてください' })
+
+  let body
+  const response = localizingModelsResponse({ writeHead: () => {}, end: text => { body = JSON.parse(text) } }, 'en')
+  response.writeHead(200, {}); response.end(JSON.stringify({ models }))
+  assert.match(body.models.opencode.error.message, /OpenCode/u)
+  assert.doesNotMatch(body.models.opencode.error.message, /[ぁ-ん]|Couldn't get/u)
 })

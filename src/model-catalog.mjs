@@ -92,7 +92,13 @@ export class LiveModelCatalog {
 
   // Read each time: the switch decides which providers are asked and whether the key goes along.
   async forOpenCode() {
-    const wait = harnessCliWait(typeof this.harnessCli === 'function' ? this.harnessCli() : this.harnessCli, 'opencode')
+    const port = typeof this.harnessCli === 'function' ? this.harnessCli() : this.harnessCli
+    // usage asks the box about OpenCode only on demand, so right after a restart nothing is known yet: ask before calling Aiterm.
+    // A failed question leaves the read to decide, as before.
+    if ([undefined, 'checking'].includes(port?.installed?.()?.opencode?.state)) {
+      try { await port?.recheck?.('opencode') } catch {}
+    }
+    const wait = harnessCliWait(port, 'opencode')
     if (wait) throw new ModelCatalogError(HARNESS_NOT_INSTALLED, 'opencode', wait.notice ?? '確かめています')
     const credit = await openCodeCreditOn(this.openCode)
     const client = this.client()
