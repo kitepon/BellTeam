@@ -68,6 +68,8 @@ flowchart LR
 | switch on | user turns it off, PATCH succeeds | switch off |
 | switch off or on | PATCH fails | unchanged, error shown |
 
+A failure row's optional `code` is read by Core (`TimelineMessage.Message`): the eight contract codes show the app's own text in its language (every app reads the row there, so copy, quote and reply use it); any other row keeps the server's text.
+
 OpenCode is never a rate-limit fallback target or a background-agent choice; remote terminals do not offer it.
 
 ## System sender names (the automatic runner and the Owner)

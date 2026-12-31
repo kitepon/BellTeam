@@ -1176,4 +1176,12 @@ Membros
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Dados antigos</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Eliminar e mover dados antigos</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automatização</value></data>
+  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>O período experimental terminou. Mude para outra IA ou outro modelo.</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>A quota experimental deste mês esgotou-se. Mude para outra IA ou outro modelo.</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>A sua sessão Google expirou. Inicie sessão novamente em “{0}”.</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>Ainda não iniciou sessão no OpenCode. Inicie sessão em “{0}”.</value></data>
+  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>O crédito de 100 $ esgotou-se. Mude para outro modelo.</value></data>
+  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>Não foi possível usar a chave do crédito de 100 $. Verifique as definições da chave.</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>O Google está sobrecarregado e não conseguiu responder agora. Aguarde um pouco e envie novamente.</value></data>
+  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Não enviado porque “Usar o crédito de 100 $ no OpenCode” está desativado. Ative essa opção ou mude para um modelo experimental.</value></data>
 </root>

@@ -1176,4 +1176,12 @@ AI ಪ್ರಕಾರ: {7}
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>ಹಳೆಯ ಡೇಟಾ</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>ಹಳೆಯ ಡೇಟಾ ಅಳಿಸುವುದು ಮತ್ತು ಸ್ಥಳಾಂತರಿಸುವುದು</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>ಸ್ವಯಂಚಾಲನೆ</value></data>
+  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>ಪ್ರಾಯೋಗಿಕ ಅವಧಿ ಮುಗಿದಿದೆ. ಬೇರೆ AI ಅಥವಾ ಮಾಡೆಲ್‌ಗೆ ಬದಲಿಸಿ.</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>ಈ ತಿಂಗಳ ಪ್ರಾಯೋಗಿಕ ಕೋಟಾ ಮುಗಿದಿದೆ. ಬೇರೆ AI ಅಥವಾ ಮಾಡೆಲ್‌ಗೆ ಬದಲಿಸಿ.</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>ನಿಮ್ಮ Google ಸೈನ್-ಇನ್ ಅವಧಿ ಮುಗಿದಿದೆ. “{0}” ಇಂದ ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>ನೀವು ಇನ್ನೂ OpenCode ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿಲ್ಲ. “{0}” ಇಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ.</value></data>
+  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>$100 ಕ್ರೆಡಿಟ್ ಮುಗಿದಿದೆ. ಬೇರೆ ಮಾಡೆಲ್‌ಗೆ ಬದಲಿಸಿ.</value></data>
+  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>$100 ಕ್ರೆಡಿಟ್‌ನ ಕೀ ಬಳಸಲಾಗಲಿಲ್ಲ. ಕೀ ಸೆಟ್ಟಿಂಗ್ ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google ಕಾರ್ಯನಿರತವಾಗಿರುವುದರಿಂದ ಈಗ ಉತ್ತರಿಸಲಾಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಕಾದು ಮತ್ತೆ ಕಳುಹಿಸಿ.</value></data>
+  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>“OpenCode ನಲ್ಲಿ $100 ಕ್ರೆಡಿಟ್ ಬಳಸಿ” ಆಫ್ ಇರುವುದರಿಂದ ಕಳುಹಿಸಿಲ್ಲ. ಅದನ್ನು ಆನ್ ಮಾಡಿ, ಅಥವಾ ಪ್ರಾಯೋಗಿಕ ಮಾಡೆಲ್‌ಗೆ ಬದಲಿಸಿ.</value></data>
 </root>

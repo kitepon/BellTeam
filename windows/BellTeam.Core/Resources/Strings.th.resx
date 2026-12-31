@@ -1176,4 +1176,12 @@ AI
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>ข้อมูลเก่า</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>ลบและย้ายข้อมูลเก่า</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>ระบบอัตโนมัติ</value></data>
+  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>ช่วงทดลองใช้สิ้นสุดแล้ว โปรดเปลี่ยนไปใช้ AI หรือโมเดลอื่น</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>โควตาทดลองของเดือนนี้หมดแล้ว โปรดเปลี่ยนไปใช้ AI หรือโมเดลอื่น</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>การลงชื่อเข้าใช้ Google หมดอายุแล้ว โปรดลงชื่อเข้าใช้อีกครั้งจาก “{0}”</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>คุณยังไม่ได้ลงชื่อเข้าใช้ OpenCode โปรดลงชื่อเข้าใช้จาก “{0}”</value></data>
+  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>เครดิต $100 หมดแล้ว โปรดเปลี่ยนไปใช้โมเดลอื่น</value></data>
+  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>ใช้คีย์ของเครดิต $100 ไม่ได้ โปรดตรวจสอบการตั้งค่าคีย์</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google มีผู้ใช้หนาแน่น จึงตอบไม่ได้ในขณะนี้ รอสักครู่แล้วส่งอีกครั้ง</value></data>
+  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>ไม่ได้ส่ง เพราะ “ใช้เครดิต $100 ใน OpenCode” ปิดอยู่ โปรดเปิด หรือเปลี่ยนไปใช้โมเดลทดลอง</value></data>
 </root>

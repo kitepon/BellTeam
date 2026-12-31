@@ -118,7 +118,10 @@ public sealed record TimelineMessage
 {
     public required string Id { get; init; }
     public required DateTimeOffset At { get; init; }
-    public string? Message { get; init; }
+    // opencode-seat.md "Failures": a failure row with a known code reads in the app's language; otherwise the server's text.
+    private readonly string? message;
+    public string? Message { get => OpenCodeFailure.Text(Code) ?? message; init => message = value; }
+    public string? Code { get; init; }
     // machine-stream.md "Reply, forward, quote and copy of a bubble": the text a quote, copy or forward carries; a bubble row's `message` is only its first line, so the whole machine_event.text.
     public string QuoteText => MachineEvent is { Bubble: true, Text.Length: > 0 } bubble ? bubble.Text : Message ?? "";
     public string? Kind { get; init; }

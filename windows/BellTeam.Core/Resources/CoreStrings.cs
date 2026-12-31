@@ -1117,6 +1117,14 @@ internal static class CoreStrings
     public static string SeatControl_CapabilityLines_4 => Get("SeatControl_CapabilityLines_4");
     public static string ConversationDraft_Label_5 => Get("ConversationDraft_Label_5");
     public static string ConversationDraft_Label_6(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("ConversationDraft_Label_6"), a0);
+    public static string OpenCodeFailure_TrialEnded => Get("OpenCodeFailure_TrialEnded");
+    public static string OpenCodeFailure_AllowanceUsed => Get("OpenCodeFailure_AllowanceUsed");
+    public static string OpenCodeFailure_SignInExpired(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("OpenCodeFailure_SignInExpired"), a0);
+    public static string OpenCodeFailure_NotSignedIn(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("OpenCodeFailure_NotSignedIn"), a0);
+    public static string OpenCodeFailure_CreditUsed => Get("OpenCodeFailure_CreditUsed");
+    public static string OpenCodeFailure_KeyProblem => Get("OpenCodeFailure_KeyProblem");
+    public static string OpenCodeFailure_RateLimited => Get("OpenCodeFailure_RateLimited");
+    public static string OpenCodeFailure_CreditOff => Get("OpenCodeFailure_CreditOff");
     public static string Timeline_RoomRowTo_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Timeline_RoomRowTo_1"), a0);
     public static string MemoryBudget_Problem_Limit => Get("MemoryBudget_Problem_Limit");
     public static string MemoryBudget_Problem_Soft => Get("MemoryBudget_Problem_Soft");
