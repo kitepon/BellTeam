@@ -149,7 +149,7 @@ SECTION owner
 
 SECTION diagrams
   RULE diagrams.skill
-    WHEN: taking on any code/design task  DO: use the skill `diagrams` (`/srv/bellteam/shared/tools/diagrams/SKILL.md`) to read, write and check its diagrams.
+    WHEN: taking on any code/design task  DO: use the skill `diagrams` (`/srv/bellteam/shared/tools/diagrams-skill/SKILL.md`) to read, write and check its diagrams.
   RULE diagrams.no-boundary-evasion
     DO: share constants, error codes, schemas, and logic only through the owning module's public interface, and keep every stateful/domain/runtime file under a graphed owning module.
   RULE diagrams.separation
