@@ -23,9 +23,11 @@ internal static class InspectorUi
     }
     private static Control Label(string text, string? icon, IBrush foreground, double size)
     {
-        var line = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Spacing = 6 };
-        if (icon is not null) line.Children.Add(Icons.Draw(icon, size + 1, foreground, thickness: 1.7));
-        line.Children.Add(new TextBlock { Text = text, FontSize = size, Foreground = foreground, FontWeight = FontWeight.Normal, VerticalAlignment = VerticalAlignment.Center });
+        // A Grid, not a horizontal StackPanel: the text wraps in a narrow panel instead of being cut.
+        var line = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), HorizontalAlignment = HorizontalAlignment.Center };
+        if (icon is not null) { var glyph = Icons.Draw(icon, size + 1, foreground, thickness: 1.7); glyph.Margin = new Thickness(0, 0, 6, 0); line.Children.Add(glyph); }
+        var label = new TextBlock { Text = text, FontSize = size, Foreground = foreground, FontWeight = FontWeight.Normal, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap };
+        Grid.SetColumn(label, 1); line.Children.Add(label);
         return line;
     }
     // Mac .buttonStyle(.bordered): a light tint with coloured text.
@@ -46,9 +48,10 @@ internal static class InspectorUi
     public static TextBlock Note(string text, IBrush color) => new() { Text = text, FontSize = 13, Foreground = color, TextWrapping = TextWrapping.Wrap };
     public static Control Progress(string text)
     {
-        var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var line = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 8 };
         line.Children.Add(new Spinner(BellTheme.Muted, 16));
-        line.Children.Add(new TextBlock { Text = text, FontSize = 13, Foreground = BellTheme.Muted, VerticalAlignment = VerticalAlignment.Center });
+        var label = new TextBlock { Text = text, FontSize = 13, Foreground = BellTheme.Muted, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
+        Grid.SetColumn(label, 1); line.Children.Add(label);
         return line;
     }
 }
@@ -194,7 +197,7 @@ public sealed class ProfileView : StackPanel
         {
             if (session.Error(variant) is { } error) Add(InspectorUi.Note(BotProfileText.Failed(variant, error), BellTheme.Red));
             if (session.Pending(variant) is null) continue;
-            var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, IsEnabled = !session.Saving };
+            var line = new WrapPanel { ItemSpacing = 8, LineSpacing = 8, IsEnabled = !session.Saving };
             var confirm = InspectorUi.Bordered(LinuxStrings.ProfileView_RenderStatus_3(variant.Label()));
             var current = variant;
             confirm.Click += async (_, _) => await session.ConfirmAsync(workspace.Management, bot.Id, current, kind => workspace.AvatarVersion(bot.Id, kind), workspace.RefreshForImageAsync, workspace.ConnectionToken);
@@ -240,8 +243,9 @@ public sealed class ProfileView : StackPanel
         if (bot.Account is { Harness: "claude", Slot: { } slot }) rows.Add((LinuxStrings.ProfileView_AiCard_5, AccountText.SlotName(slot)));
         foreach (var (label, value) in rows)
         {
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0), Spacing = 10 };
-            row.Children.Add(new TextBlock { Text = label, FontSize = 14, Foreground = BellTheme.Ink }); row.Children.Add(new TextBlock { Text = value, FontSize = 14, Foreground = BellTheme.Ink, TextWrapping = TextWrapping.Wrap });
+            var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(0, 12, 0, 0), ColumnSpacing = 10 };
+            var shownValue = new TextBlock { Text = value, FontSize = 14, Foreground = BellTheme.Ink, TextWrapping = TextWrapping.Wrap }; Grid.SetColumn(shownValue, 1);
+            row.Children.Add(new TextBlock { Text = label, FontSize = 14, Foreground = BellTheme.Ink }); row.Children.Add(shownValue);
             AutomationProperties.SetName(row, LinuxStrings.ProfileView_AiCard_6(label, value)); card.Children.Add(row);
         }
         var screen = InspectorUi.Bordered(LinuxStrings.ProfileView_AiCard_7, InspectorIcons.Terminal); screen.Margin = new Thickness(0, 12, 0, 0); screen.Click += async (_, _) => await workspace.OpenScreenAsync(); card.Children.Add(screen);

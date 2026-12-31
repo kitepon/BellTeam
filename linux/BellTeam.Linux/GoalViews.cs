@@ -283,11 +283,15 @@ public sealed class GoalPill : StackPanel
         // An unset goal is a small quiet chip that keeps its tap target; a set goal is the full capsule.
         var unset = snapshot is { Goal: null };
         var ink = unset ? BellTheme.Muted : BellTheme.Ink; var size = unset ? 11 : 13;
-        var label = new StackPanel { Orientation = Orientation.Horizontal };
+        var label = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
         var icon = Icons.Draw(Icons.Target, unset ? 11 : 14, ink, thickness: 2); icon.Margin = new Thickness(0, 0, unset ? 5 : 7, 0); label.Children.Add(icon);
-        label.Children.Add(new TextBlock { Text = Title(goals, botId), FontSize = size, FontWeight = unset ? FontWeight.Normal : FontWeight.SemiBold, Foreground = ink, TextTrimming = TextTrimming.CharacterEllipsis });
+        var title = new TextBlock { Text = Title(goals, botId), FontSize = size, FontWeight = unset ? FontWeight.Normal : FontWeight.SemiBold, Foreground = ink, TextTrimming = TextTrimming.CharacterEllipsis };
+        Grid.SetColumn(title, 1); label.Children.Add(title);
         if (snapshot is { Availability: GoalAvailability.Available, Goal: not null } && snapshot.PillElapsed is { } elapsed)
-            label.Children.Add(new TextBlock { Text = elapsed, FontSize = 13, FontWeight = FontWeight.SemiBold, Foreground = BellTheme.Ink, Margin = new Thickness(7, 0, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis });
+        {
+            var time = new TextBlock { Text = elapsed, FontSize = 13, FontWeight = FontWeight.SemiBold, Foreground = BellTheme.Ink, Margin = new Thickness(7, 0, 0, 0) };
+            Grid.SetColumn(time, 2); label.Children.Add(time);
+        }
         var capsule = new Border { Child = label, CornerRadius = new CornerRadius(99), Padding = unset ? new Thickness(9, 3) : new Thickness(12, 6), Background = new SolidColorBrush(Color.FromArgb(0xE0, 0xF6, 0xF6, 0xF9)), BorderBrush = BellTheme.Line, BorderThickness = new Thickness(1) };
         var pill = new Button { Classes = { "plain" }, Content = capsule, HorizontalAlignment = HorizontalAlignment.Left, Padding = default, Margin = default, BorderThickness = default, Background = Brushes.Transparent, CornerRadius = new CornerRadius(99) };
         AutomationProperties.SetAutomationId(pill, "chat-goal-pill"); AutomationProperties.SetName(pill, Title(goals, botId));

@@ -26,7 +26,7 @@ public sealed partial class MainWindow
 
     private void AddInspector(Grid main)
     {
-        mainGrid = main;
+        mainGrid = main; mainGrid.SizeChanged += (_, _) => FitColumns();
         ProfilePanel = new ProfileView(model) { Host = this, MaxWidth = 760, HorizontalAlignment = HorizontalAlignment.Center };
         ScreenPanel = new ScreenView(model);
         inspectorScroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = ProfilePanel };
@@ -47,8 +47,16 @@ public sealed partial class MainWindow
         inspector.IsVisible = show;
         var column = mainGrid.ColumnDefinitions[3]; column.MinWidth = show ? 280 : 0;
         column.Width = show ? model.IsRoom ? new GridLength(280) : new GridLength(1, GridUnitType.Star) : new GridLength(0);
-        mainGrid.ColumnDefinitions[2].MinWidth = 370;
-        UpdateConversationTitle();
+        mainGrid.ColumnDefinitions[2].MinWidth = ConversationMinWidth;
+        FitColumns(); UpdateConversationTitle();
+    }
+    private const double ConversationMinWidth = 290;
+    // The sidebar gives up width first, so the conversation and the panel both fit at the window's 900 (docs/linux-architecture.md, Main window column widths).
+    private void FitColumns()
+    {
+        var width = mainGrid.Bounds.Width;
+        if (width == 0) return;
+        mainGrid.ColumnDefinitions[0].MaxWidth = Math.Clamp(width - 5 - ConversationMinWidth - (inspector.IsVisible ? 280 : 0), 320, 420);
     }
     private void ToggleInspector()
     {

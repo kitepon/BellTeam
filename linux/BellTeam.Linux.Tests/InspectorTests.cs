@@ -70,6 +70,24 @@ public sealed class InspectorTests
     });
 
     [Fact]
+    public Task AtTheNarrowestWindowTheThreeColumnsFitAndAPanelButtonWraps() => Ui.Run(async () =>
+    {
+        var (window, workspace) = await OpenAsync();
+        var grid = window.GetVisualDescendants().OfType<Grid>().First(grid => grid.ColumnDefinitions.Count == 4);
+        window.Width = 900; window.Height = 640; Dispatcher.UIThread.RunJobs();
+        Assert.True(Shown(window));
+        Assert.True(grid.ColumnDefinitions.Sum(column => column.ActualWidth) <= grid.Bounds.Width + 0.5);
+        Assert.True(grid.ColumnDefinitions[3].ActualWidth >= 280);
+        window.KeyPressQwerty(PhysicalKey.I, RawInputModifiers.Control | RawInputModifiers.Shift); Dispatcher.UIThread.RunJobs();
+        Assert.Equal(340, grid.ColumnDefinitions[0].ActualWidth); // without the panel the sidebar has its own width back
+        var button = InspectorUi.Bordered("Sitzung wirklich neu starten und das laufende Gespräch beenden");
+        var line = (Control)button.Content!; // a button outside a window has no template, so its content is measured
+        line.Measure(new Size(200, double.PositiveInfinity));
+        Assert.True(line.DesiredSize.Width <= 200 && line.DesiredSize.Height > 30);
+        window.Close(); workspace.Dispose();
+    });
+
+    [Fact]
     public Task TheNewMemberSheetHasItsSavePillAndEscapeClosesIt() => Ui.Run(async () =>
     {
         var (window, workspace) = await OpenAsync();

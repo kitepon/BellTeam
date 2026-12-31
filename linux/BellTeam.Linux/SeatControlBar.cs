@@ -38,6 +38,8 @@ public sealed class SeatControlBar : StackPanel
         runtimeBtn.Click += async (_, _) => await SetModesAsync(changePlan: false);
         modelBtn.Click += async (_, _) => await TogglePanelAsync("model");
         inspectBtn.Click += async (_, _) => await TogglePanelAsync("inspect");
+        // A long model name wraps in a narrow conversation instead of being cut.
+        modelBtn.ContentTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<string>((_, _) => new TextBlock { [!TextBlock.TextProperty] = new Avalonia.Data.Binding(), TextWrapping = TextWrapping.Wrap });
         var pills = new WrapPanel();
         foreach (var button in new[] { planBtn, runtimeBtn, modelBtn, inspectBtn })
         {
