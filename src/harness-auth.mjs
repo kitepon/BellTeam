@@ -69,6 +69,8 @@ export class HarnessAuth {
     this.safetyByKey = new Map()
     // Tail of the operation queue per state key, so one slow terminal never delays another login.
     this.pending = new Map()
+    // The status entry at the tail of a key's queue that has not started: later status calls share it.
+    this.waiting = new Map()
   }
 
   list({ antigravityRelogin = false } = {}) {
@@ -98,7 +100,7 @@ export class HarnessAuth {
       this.requireInstalled(harness, selected)
       const slot = harnessAuthTarget(harness, selected)
       return this.observe(harness, slot)
-    })
+    }, true)
   }
 
   start(harness, options = {}, selected = options) {
@@ -321,12 +323,20 @@ export class HarnessAuth {
   }
 
   // Same key runs in order; an unparsable target gets no lane and rejects inside run.
-  change(harness, selected, run) {
+  // A shared entry (status) is joined only before it starts, so its answer is never older than the question.
+  change(harness, selected, run, shared = false) {
     let key = null
     try { if (Object.hasOwn(AUTH_KIND, harness)) key = harnessAuthKey(harness, harnessAuthTarget(harness, selected)) } catch {}
     if (key === null) return Promise.resolve().then(run)
-    const result = (this.pending.get(key) ?? Promise.resolve()).then(run, run)
+    if (shared && this.waiting.has(key)) return this.waiting.get(key)
+    const start = () => {
+      if (this.waiting.get(key) === result) this.waiting.delete(key)
+      return run()
+    }
+    const result = (this.pending.get(key) ?? Promise.resolve()).then(start, start)
     this.pending.set(key, result)
+    if (shared) this.waiting.set(key, result)
+    else this.waiting.delete(key)
     const clear = () => { if (this.pending.get(key) === result) this.pending.delete(key) }
     result.then(clear, clear)
     return result
