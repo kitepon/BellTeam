@@ -22,13 +22,7 @@
 
 パネルのページは、その要求がどう認証されたか（ローカル運用、Cloudflare Access、cookie）に関係なく、自分で cookie のパネルセッションを引いて locale を読む。認証の判定からは受け取らない。
 
-```mermaid
-flowchart LR
-  app["アプリ"] -->|"POST panel-ticket + Accept-Language（アプリで言語を選んだ時）"| ticket["起動チケット: locale | なし（30 秒・単発）"]
-  ticket -->|"GET panel/open で交換"| session["パネルセッション: locale | なし（12 時間・メモリのみ）"]
-  view["web view"] -->|"GET panel/ + cookie + OS の Accept-Language"| render["描画する言語を決める"]
-  session -->|"locale"| render
-```
+流れの図: `diagrams show workspace_open_link`。
 
 | 決め方（上から順） | 描画する言語 |
 | --- | --- |
