@@ -107,9 +107,10 @@ export const latticeToolHandlers = {
     const params = { from, projectId: args.project, args: args.args, input: args.input ?? null, ...(args.name !== undefined && { name: args.name }),
       // The clone the MCP entrance resolved (seat-clones SC3); never a tool argument.
       ...(clone && { session: clone.sessionName }) }
-    // Before a set, the host fetches the diagram stores the references name. A failure is left to Lattice's own answer.
+    // Before a set, the host fetches the diagram stores the references name. A failure is left to Lattice's own answer,
+    // with why the fetch failed beside it when that answer refuses.
     const refs = diagramRefs(args.args)
-    if (refs.length) await Promise.resolve(lattice.run({ from, projectId: args.project, args: ['diagrams', 'fetch', ...refs], input: null })).catch(() => null)
+    const fetched = refs.length ? await Promise.resolve(lattice.run({ from, projectId: args.project, args: ['diagrams', 'fetch', ...refs], input: null })).catch(() => null) : null
     // Only a read takes the caller's cancel; the gate reads above never do.
     const result = await lattice.run(params, ...(signal && latticeRunReads(params) ? [{ signal }] : []))
     // A refused or failed write/start keeps the pass, so fixing and retrying is not refused twice.
@@ -119,7 +120,9 @@ export const latticeToolHandlers = {
       recordBugLock({ from, project: args.project, args: args.args, result })
       const advisory = start ? startReminder(start, sender) : releaseAcceptanceAdvisory(args.args, args.input, registry)
       if (advisory) return { ...result, advisory }
+      return result
     }
-    return result
+    const failed = (fetched?.result?.repositories ?? []).filter(row => row.exitCode !== 0).map(({ repo, code, credential }) => ({ repo, code, credential }))
+    return failed.length ? { ...result, diagram_fetch: failed } : result
   },
 }

@@ -3,7 +3,7 @@ export const LATTICE_STATE_COMPATIBILITY = Object.freeze({ state: 'none' })
 export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'unlink', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'tasks.note', 'retention.charts', 'retention.list', 'retention.export', 'retention.remove'])
 // Roots that never wait behind a write lane (README L3, L20): chart reads and the extension's L20 observations, so a receipt is readable while its write is queued or running.
 export const LATTICE_READ_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'blockers', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'retention.charts', 'retention.list', 'retention.export'])
-export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'turns.lastEndedAt', 'turns.workingSince', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel', 'approvals.openCards', 'processWaits.taskEnded', 'schedules.selfRemoved', 'clones.held', 'clones.dispatch', 'clones.leaseOf', 'clones.bind', 'clones.confirm', 'clones.unbind', 'aiControl.read'])
+export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'turns.lastEndedAt', 'turns.workingSince', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel', 'approvals.openCards', 'processWaits.taskEnded', 'schedules.selfRemoved', 'clones.held', 'clones.dispatch', 'clones.leaseOf', 'clones.bind', 'clones.confirm', 'clones.unbind', 'aiControl.read', 'diagrams.credential'])
 // A seat clone's session (seat-clones README §3): any name of at most 64 characters ending -clone-<12 hex>.
 export const CLONE_SESSION = /^.{0,45}-clone-[0-9a-f]{12}$/u
 // Lease states that keep the main seat off a task (SC3 lease).
@@ -151,6 +151,7 @@ const processWaitRow = item => item.source === 'process_wait' && ['connecting', 
 export function validateLatticeEffect(method, params) {
   if (!LATTICE_EFFECTS.includes(method)) throw latticeError('LATTICE_INVALID')
   if (method.startsWith('clones.') ? !cloneParams(method, params)
+    : method === 'diagrams.credential' ? !latticeObject(params, ['repository']) || !sendText(params.repository, 200)
     : method === 'members.list' ? !latticeObject(params, [], ['jobTitle', 'sessions']) || !['jobTitle', 'sessions'].every(key => params[key] === undefined || typeof params[key] === 'boolean')
     : method === 'claude.load' || method === 'reminders.read' || method === 'schedules.read' || method === 'schedules.selfRemoved' || method === 'aiControl.read' ? !latticeObject(params, [])
     : method === 'decisions.file' ? !latticeObject(params, ['title', 'context', 'options', 'requester', 'session_label']) || !sendText(params.title, 120)
@@ -172,6 +173,9 @@ export function validateLatticeEffect(method, params) {
 
 export function validateLatticeEffectResult(method, value) {
   if (method.startsWith('clones.')) need(LATTICE_EFFECTS.includes(method) && cloneResult(method, value))
+  // README "Private repositories": the token of one account, or why there is none.
+  else if (method === 'diagrams.credential') need(value?.ok === true ? latticeObject(value, ['ok', 'token']) && sendText(value.token, 1000)
+    : latticeObject(value, ['ok', 'outcome']) && value.ok === false && ['denied', 'stopped', 'not-registered', 'error'].includes(value.outcome))
   else if (method === 'members.list') need(latticeObject(value, ['members']) && list(value.members, member =>
     latticeObject(member, ['id', 'name', 'color', 'avatarVersion', 'deleting'], ['jobTitleId', 'session']) && str(member.id) && str(member.name)
     && (member.session === undefined || str(member.session))

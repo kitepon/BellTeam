@@ -4,6 +4,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseWaitAlerts } from './wait-alerts.mjs'
+import { gitAuthEnv } from './diagram-gate.mjs'
 import { LATTICE_PROJECT_ID, latticeCliCode, latticeError, latticeRunReads, validLatticeName } from '../lattice-protocol.mjs'
 
 export const SEAT_COMMANDS = ['plan', 'todo', 'status', 'session-context', 'help', '--help', '--version']
@@ -296,10 +297,14 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
       }
       return moved
     },
-    // README "Diagram gate": one listed repository into its bare store; the exit code. No chart is read.
-    async fetchDiagrams(repo, seconds) {
+    // README "Diagram gate": one listed repository into its bare store; the exit code and Lattice's refusal code. No chart is read.
+    async fetchDiagrams(repo, seconds, token = null) {
       await mkdir(home, { recursive: true, mode: 0o700 })
-      return (await spawnOne(['diagrams', 'fetch', '--repo', repo, '--limit-seconds', String(seconds), '--json'], home, envOf(null, {}), (seconds + 5) * 1000)).exitCode
+      const { exitCode, stderr } = await spawnOne(['diagrams', 'fetch', '--repo', repo, '--limit-seconds', String(seconds), '--json'], home,
+        envOf(null, token === null ? {} : gitAuthEnv(repo, token)), (seconds + 5) * 1000)
+      let code
+      try { code = JSON.parse(stderr.trim().split('\n').at(-1)).code } catch {}
+      return { exitCode, ...(typeof code === 'string' && { code }) }
     },
     // README L31: the offload port over one chart's archived plans. A removal is a write of the chart.
     async offload(id, args, { limitMs, write = false } = {}) {

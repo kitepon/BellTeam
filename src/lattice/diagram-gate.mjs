@@ -20,15 +20,27 @@ export function changesPermission(args) {
   return Boolean(TRIGGERS[args[0]]?.includes(args[1]))
 }
 
-// The listed repositories a fetch needs: those the references name; a reference naming none means every listed one.
-export function reposOfRefs(refs, listed) {
+// The listed repositories a fetch needs: those the references name; a reference naming none means the chart's bound
+// repository (`bound`), which is what Lattice resolves it to. Never the whole list.
+export function reposOfRefs(refs, listed, bound = null) {
+  const own = listed.find(repo => repo.toLowerCase() === bound?.toLowerCase())
   const wanted = new Set()
   for (const ref of refs) {
     const head = ref.split('#')[0].toLowerCase()
     const named = listed.filter(repo => head.includes(`${repo.toLowerCase()}@`) || head.includes(`${repo.toLowerCase()}.git@`))
-    for (const repo of named.length ? named : listed) wanted.add(repo)
+    for (const repo of named.length ? named : own ? [own] : []) wanted.add(repo)
   }
   return [...wanted]
+}
+
+// The token of one fetch, as git config in that process's environment only (never argv, a URL or the store).
+export function gitAuthEnv(repo, token) {
+  const config = [
+    [`http.https://github.com/${repo}.git.extraheader`, `Authorization: Basic ${Buffer.from(`x-access-token:${token}`).toString('base64')}`],
+    ['credential.helper', ''],
+    ['http.followRedirects', 'false'],
+  ]
+  return Object.fromEntries([['GIT_CONFIG_COUNT', String(config.length)], ...config.flatMap(([key, value], i) => [[`GIT_CONFIG_KEY_${i}`, key], [`GIT_CONFIG_VALUE_${i}`, value]])])
 }
 
 // The entry rows of one chart, or null when the chart cannot be judged (its rows are then carried over).

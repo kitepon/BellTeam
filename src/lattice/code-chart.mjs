@@ -9,6 +9,8 @@ export function createCodeCharts({ cli, charts = CODE_CHARTS, now = () => Date.n
   const last = new Map(), bound = new Set()
   return {
     isCode: id => Object.hasOwn(charts, id),
+    // owner/name of the bound repository, or null.
+    repoOf: id => Object.hasOwn(charts, id) ? charts[id].url.replace(/^https:\/\/github\.com\/|\.git$/gu, '') : null,
     // Before a seat run on a code chart; at most once per dueMs. Never throws: the seat command runs on the checkout as it is.
     async maintain(id) {
       if (!Object.hasOwn(charts, id) || now() - (last.get(id) ?? -Infinity) < dueMs) return null
