@@ -1,17 +1,21 @@
 model {
   integration = module '共通入口・結合実装' {
     description '薄い親・共通HTTP/MCP入口・安定facade・全module共通ledger/adapter組立・通常main統合。業務内部は各担当、共通交換runner/controllerはruntime、本番はトロニー'
-    p_http_mcp = port 'HTTP/MCP'
-    p_seat_name = port 'seat-name'
+    p_http_mcp = port 'HTTP/MCP' { metadata { entry ['src/http-server.mjs', 'src/mcp-schema.mjs', 'src/seat-mcp.mjs', 'src/http-assets.mjs', 'src/http-accounts-api.mjs'] } }
+    p_seat_name = port 'seat-name' { metadata { entry 'src/seat-name.mjs' } }
     p_http_response = port 'http-response' { metadata { entry 'src/http-response.mjs' } }
     p_json_file = port 'json-file' { metadata { entry 'src/json-file.mjs' } }
-    p_http_sse = port 'HTTP/SSE'
-    p_diagnostics = port 'diagnostics'
-    p_remote_seat_port = port 'remote-seat-port'
-    p_lattice_effect_schedules_read_extended_process_w = port 'lattice-effect: schedules.read (extended, process_wait entries)'
-    p_lattice_effect_schedules_selfremoved = port 'lattice-effect: schedules.selfRemoved'
-    p_lattice_effect_aicontrol_read = port 'lattice-effect: aiControl.read'
+    p_http_sse = port 'HTTP/SSE' { metadata { entry 'src/http-application-api.mjs' } }
+    p_diagnostics = port 'diagnostics' { metadata { entry 'src/diagnostic-request-context.mjs' } }
+    p_remote_seat_port = port 'remote-seat-port' { metadata { entry 'src/remote-seat-port.mjs' } }
+    p_lattice_effect_schedules_read_extended_process_w = port 'lattice-effect: schedules.read (extended, process_wait entries)' { metadata { entry 'src/lattice-facade.mjs#createLatticeFacade' } }
+    p_lattice_effect_schedules_selfremoved = port 'lattice-effect: schedules.selfRemoved' { metadata { entry 'src/lattice-facade.mjs#createLatticeFacade' } }
+    p_lattice_effect_aicontrol_read = port 'lattice-effect: aiControl.read' { metadata { entry 'src/lattice-facade.mjs#createLatticeFacade' } }
     p_work_graph_facade = port 'work-graph facade: snapshot/subscribe' { metadata { entry 'src/work-graph-facade.mjs' } }
+    p_members_facade = port 'members facade and owner proxy' { metadata { entry ['src/members-facade.mjs', 'src/members-owner-proxy.mjs'] } }
+    p_current_work = port 'current-work contract' { metadata { entry 'src/current-work-contract.mjs' } }
+    p_update_messages = port 'update-center messages' { metadata { entry 'src/update-center-messages.mjs' } }
+    p_child = port 'files of the parent that runtime loads' { metadata { entry 'src/application-runtime.mjs' } }
   }
 
   integration -[unclassified]-> seat-clones.p_seat_clones
