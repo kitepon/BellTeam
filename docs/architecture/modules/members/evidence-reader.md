@@ -2,19 +2,6 @@
 
 Owner: Belota. Contract source: Trony's Wave 2 image contract (audit-gemini-web-wave2-20261218). Why: a gemini-web seat cannot read the file system and the official connector drops MCP image blocks, so audits read evidence through four read-only MCP tools and the aggregator turns the image block into a `show_image` follow-up.
 
-## Function and data flow
-
-```mermaid
-flowchart LR
-  Seat[seat-mcp, from = resolved botId] -->|list_evidence / read_evidence_text / verify_sha256sums / read_evidence_image, botId?| Tool[profiles-mcp callMemberTool]
-  Tool -->|registry.get botId .project| Reader[src/member-docs.mjs]
-  Reader -->|lstat each component, O_NOFOLLOW open| FS[(bots/id/docs/evidence/**, read-only)]
-  Reader -->|text / listing / digests| Tool
-  Reader -->|image: checked absolute path + metadata, no bytes| Tool
-  Tool -->|deliverAttachment from=scheduler target=from images:[path]| Conv[conversation messenger / message-assets]
-  Tool -->|JSON text only: path, mimeType, bytes, naturalWidth, naturalHeight, deliveryId| Seat
-```
-
 ## Ports (all provided by members, used by seat-mcp)
 
 | Tool | Input | Output | Failure |
