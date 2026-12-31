@@ -12,7 +12,7 @@ Main-server seats, developer profile only (same parent-side gate as gemini-web).
 | Aiterm harness for launch, configure, models and sign-in | `opencode-machine` |
 | Model id | OpenCode's own full id: `google-ai-plan/<model>` or `google/<model>` |
 | Fuel | the provider part of the model id: `google-ai-plan` = `trial`, `google` = `credit`; every other provider is refused |
-| Aiterm launch set | `model`, `allowed_providers` = only the chosen model's provider, `env_vars` = `["GEMINI_API_KEY"]` for credit, no key name for trial. The three always change together |
+| Aiterm launch set | `model`, `allowed_providers` = only the chosen model's provider, `env_vars` = `["GEMINI_API_KEY"]` for credit, no key name for trial, and `reasoning_effort` when the member has one. They always change together: on a resume, giving `allowed_providers` selects the replacement, then `model` is required, `env_vars` is the complete new list (omitted = none) and an omitted effort means the new model's default. A failed resume keeps the old set |
 
 ## Ports for the apps
 | Port | Contract |
@@ -38,7 +38,7 @@ A failed turn adds one row to the conversation at the place of the answer: the e
 | `google-ai-plan` | `provider_unavailable` | `OPENCODE_NOT_SIGNED_IN` | OpenCodeにまだログインしていません。AIの認証からログインしてください。 |
 | `google` | `quota_used` | `OPENCODE_CREDIT_USED` | 100ドル枠を使い切りました。別のモデルに切り替えてください。 |
 | `google` | `sign_in_required`, `provider_unavailable`, or auth mediation gives no key | `OPENCODE_KEY_PROBLEM` | 100ドル枠の鍵を使えませんでした。鍵の設定を確かめてください。 |
-| both | the reason for exhausted 429 retries (name: Aiterm) | `OPENCODE_RATE_LIMITED` | Googleが混み合っていて、今は答えられませんでした。少し待って、もう一度送ってください。 |
+| both | `rate_limit` (429 retries exhausted) | `OPENCODE_RATE_LIMITED` | Googleが混み合っていて、今は答えられませんでした。少し待って、もう一度送ってください。 |
 | `google` | none: BellTeam refuses before sending | `OPENCODE_CREDIT_OFF` | 「100ドル枠を使う」がオフなので、送っていません。オンにするか、お試しのモデルに切り替えてください。 |
 | both | any other error | none | the provider's own text, unchanged |
 
@@ -95,7 +95,7 @@ The fuel check = provider of the model, and for `google` the switch. It runs bef
 |---|---|---|
 | trial, idle | message | runs on `google-ai-plan`; no key in its process |
 | credit, idle, switch on | message | runs on `google` with the key |
-| any, busy | message | nothing is typed: Aiterm refuses the busy seat, BellTeam keeps the message under its own queued receipt and sends it after the turn, with a new fuel check |
+| any, busy | message | nothing is typed: Aiterm refuses the seat with `AGENT_SEND_BUSY` (`send_effect: not_started`; also before the seat is ready and while an approval is open), BellTeam keeps the message under its own queued receipt and sends it after the turn, with a new fuel check |
 | busy | 429 | waits as described under Failures; ends by an answer, by the last retry or by Stop |
 | any | model change, same provider | `agent_configure` |
 | trial, idle | change to a credit model, switch on | stop, then resume the same conversation with the credit set |
