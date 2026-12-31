@@ -380,6 +380,8 @@ struct TimelineMessage: Decodable, Identifiable, Equatable {
     let targets: [Member]?
     let at: String
     var message: String?
+    /// Failure rows only (opencode-seat.md "Failures"): a known code reads in the app's language.
+    var code: String? = nil
     let image: Bool?
     let imageCount: Int?
     let imageUrl: String?
@@ -450,6 +452,7 @@ struct TimelineMessage: Decodable, Identifiable, Equatable {
             }
         }
         var row = self
+        if let text = OpenCodeFailure.text(code) { row.message = text }
         if let sender, let name = fixed(sender.id) { row.sender = Member(id: sender.id, name: name, displayName: nil, position: sender.position) }
         if isPeer, let name = fixed(peer) { row.peerName = name }
         if let name = fixed(replyTo?.senderID) { row.replyTo?.senderName = name }
@@ -493,6 +496,24 @@ struct TimelineMessage: Decodable, Identifiable, Equatable {
         if let delivery { return delivery == "failed" && deliveryTracking?.isAcceptedCompletionUnknown == true }
         let failures = deliveries?.filter { $0.delivery == "failed" } ?? []
         return !failures.isEmpty && failures.allSatisfy { $0.deliveryTracking?.isAcceptedCompletionUnknown == true }
+    }
+}
+
+/// The codes of contract opencode-seat.md "Failures". Unknown or missing: nil, and the row keeps the server's text.
+enum OpenCodeFailure {
+    static func text(_ code: String?) -> String? {
+        let signIn = SettingsPage.ai.title
+        return switch code {
+        case "OPENCODE_TRIAL_ENDED": String(localized: "お試しの期間が終わりました。別のAIかモデルに切り替えてください。")
+        case "OPENCODE_ALLOWANCE_USED": String(localized: "お試しの今月分を使い切りました。別のAIかモデルに切り替えてください。")
+        case "OPENCODE_SIGN_IN_EXPIRED": String(localized: "Googleのログインが切れました。「\(signIn)」からログインし直してください。")
+        case "OPENCODE_NOT_SIGNED_IN": String(localized: "OpenCodeにまだログインしていません。「\(signIn)」からログインしてください。")
+        case "OPENCODE_CREDIT_USED": String(localized: "100ドル枠を使い切りました。別のモデルに切り替えてください。")
+        case "OPENCODE_KEY_PROBLEM": String(localized: "100ドル枠の鍵を使えませんでした。鍵の設定を確かめてください。")
+        case "OPENCODE_RATE_LIMITED": String(localized: "Googleが混み合っていて、今は答えられませんでした。少し待って、もう一度送ってください。")
+        case "OPENCODE_CREDIT_OFF": String(localized: "「OpenCodeで100ドル枠を使う」がオフなので、送っていません。オンにするか、お試しのモデルに切り替えてください。")
+        default: nil
+        }
     }
 }
 
