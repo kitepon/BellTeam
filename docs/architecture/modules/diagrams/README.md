@@ -1,6 +1,6 @@
 # Diagram management system (diagrams)
 
-Owner: Arkranger Red (bot-3109fb01). Chart `bellteam/diagram-system-20270101`. How to write a diagram: [writing.md](writing.md). The diagrams of this module: [module.c4](module.c4). Lattice side, by Snow White: [`dfd-diagrams-compare.md`](https://github.com/kitepon/Lattice/blob/af99e037af09dc61bb0dc676fde8d01b62d72e84/docs/architecture/dfd-diagrams-compare.md); it is canonical for the comparison rules, this page for the model, the snapshot and the commands. Owner decision 2027-01-01: LikeC4 for function and data-flow diagrams, the XState family for state diagrams on the server and in all apps, Lattice for comparing diagram and code; "a mechanism, not effort".
+Owner: Arkranger Red (bot-3109fb01). Chart `bellteam/diagram-system-20270101`. How to write a diagram: [writing.md](writing.md). The diagrams of this module: [module.c4](module.c4). Lattice side, by Snow White: [`dfd-diagrams-compare.md`](https://github.com/kitepon/Lattice/blob/v0.142.0/docs/architecture/dfd-diagrams-compare.md); it is canonical for the comparison rules, this page for the model, the snapshot and the commands. Owner decision 2027-01-01: LikeC4 for function and data-flow diagrams, the XState family for state diagrams on the server and in all apps, Lattice for comparing diagram and code; "a mechanism, not effort".
 
 One rule carries the design: **every fact is written once, in the file that is used**. A connection is written in the module's `module.c4`, and the comparison reads that file. A state machine is written in a JSON file, and the running code loads that file. Nothing is drawn a second time.
 
@@ -224,7 +224,7 @@ Finding codes of Lattice: `connection_not_drawn`, `connection_not_in_code`, `anc
 }
 ```
 
-`from` and `to` are full ids (`module`, `module.part`, `module.port`, `module.store`). A `caller` or `callee` without `#symbol` is a file whose top-level code does the work. `callee` is empty for a `wire` to an external product and for `reads` and `writes`. A module's `source` holds `source` and `parentSource` of its `module.json`; the longest matching entry owns a file, as in `who-owns`. Test files are left out on both sides.
+Every `id`, `from` and `to` is a full id (`module`, `module.part`, `module.port`, `module.store`). A `caller` or `callee` without `#symbol` is a file whose top-level code does the work. `callee` is empty for a `wire` to an external product and for `reads` and `writes`. A module's `source` holds `source` and `parentSource` of its `module.json`; the longest matching entry owns a file, as in `who-owns`. Test files are left out on both sides.
 
 ### The snapshot
 
@@ -248,8 +248,8 @@ Finding codes of Lattice: `connection_not_drawn`, `connection_not_in_code`, `anc
 
 | Statement | Guarantee |
 |---|---|
-| Every import between server modules, and every project reference or linked file between apps, is drawn, and every drawn `calls` exists | complete, both directions. Computed and absolute imports are counted as not judged |
-| Connections between parts inside the C# and Swift apps | **partly found**: the C# rule sees 38 % of the real file pairs, without a wrong one; Swift stays not judged until b2 has measured it on a Mac |
+| Every import between server modules, and every project reference or linked file between apps, is drawn, and every drawn `calls` exists | complete, both directions. Computed, absolute and aliased imports are counted as not judged |
+| Connections between parts inside the C# and Swift apps | **partly found**: the C# rule sees 38 % of the real file pairs, Swift the same or less, both without a wrong one |
 | Every process, network and MCP connection is drawn | each file that opens one must be named by a drawn connection. A second connection from an already named file can be missed |
 | `injected` connections | a drawn one has both its functions. **One that is not drawn is not found** |
 | A state diagram shows the running machine | complete for the machine: it is the loaded file |
@@ -291,7 +291,7 @@ LikeC4 (211 MB) enters neither the image nor BellTeam's own `package.json`. The 
 |---|---|
 | A library changes (XState for .NET is a beta; the server moves to v6 one day) | exact versions in the lock; only pure transition functions are used; the saved form is ours; an upgrade is one pull request that must pass the trace files |
 | XState for .NET or SwiftXState is abandoned | the subset is small enough for an own interpreter behind the same runner contract; definitions and diagrams do not change |
-| The check costs time | about 25 s on the seat and about 36 s on 4 cores; b1 measures GitHub's runner. The job grows from about 20 s and stays shorter than the unit tests that run beside it whenever code changed. Skipped when only text or pictures changed |
+| The check costs time | about 25 s on the seat, about 65 s when Lattice's index is built for the first time, and about 36 s on 4 cores. GitHub's runner is measured by the first pull request that runs the check. The job grows from about 20 s and stays shorter than the unit tests that run beside it whenever code changed. Skipped when only text or pictures changed |
 | Owners silence a finding with a false anchor | an anchor must exist and belong to the right module; whether it is the right function needs a reader |
 
 ## Not included

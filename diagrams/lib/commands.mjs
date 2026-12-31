@@ -60,7 +60,9 @@ export async function check(repo, { base = 'origin/main', all = false, module } 
     // An anchor without a function is a file whose top-level code does the work: any change of it counts.
     const touched = new Set(near.length ? [...changed, ...checkout.touched(start, head)] : []), again = near.filter(flow => flow.anchors.some(anchor => touched.has(anchor)))
     if (again.length) print(`read again, this change edits their code: ${again.map(flow => `${flow.view} (${flow.anchors.filter(anchor => touched.has(anchor)).join(', ')})`).join('; ')}`)
-    if (after.unjudged.length) print(`not judged: ${after.unjudged.map(one => `${one.count} ${one.reason}`).join(', ')}`)
+    const reasons = {}
+    for (const { reason, count } of after.unjudged) reasons[reason] = (reasons[reason] ?? 0) + count
+    if (after.unjudged.length) print(`not judged: ${Object.entries(reasons).map(([reason, sum]) => `${sum} ${reason}`).join(', ')}`)
     return result
   })
 }
