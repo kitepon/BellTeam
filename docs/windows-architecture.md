@@ -787,6 +787,39 @@ flowchart TD
 - **サーバーの答えが無い・読めない時**（デルタ、a490h2）：BellTeamのサーバーの一覧・答え・保留・添付・eventsは、新しい版は呼ばない。端末が「つなぎ直し中」の行は、ランタイム自身の理由（例外文）を出さず、固定の1行「つなぎ直しています」だけを出す（client-v0.5 §7）。
 
 
+## Choice rows in the settings column
+
+A settings row with a label and a list (`ChoiceRow` in `SettingsUi.cs`: app language, the AI language, the background AI's CLI, model and effort, data retention). The settings detail column is about 250 px in the narrowest window, so the list goes under the label when both do not fit. Choosing and saving stay with each caller.
+
+### Choice row function
+
+```mermaid
+flowchart LR
+  Page[settings page] -->|label, list| Row[ChoiceRow: placement only]
+  Row --> Side[label left, list right]
+  Row --> Under[label above, list below]
+```
+
+### Choice row data flow
+
+```mermaid
+flowchart LR
+  Width[column width] --> Fit{"label width + 16 + 220 <= width"}
+  Label[label natural width] --> Fit
+  Fit -->|yes| Side[one line, list 220 to 360 px]
+  Fit -->|no| Under[two lines, full width]
+```
+
+### Choice row state
+
+No stored state: the placement follows the width at every layout pass.
+
+```mermaid
+stateDiagram-v2
+  Side --> Under: column narrows or label grows
+  Under --> Side: column widens
+```
+
 ## 画面の文言（多言語対応 第1段）
 
 この変更が触るのは**画面に出る文言の置き場（UIの文言資源）だけ**である。機能・入出力・データと状態の持ち主・接続・失敗の扱いは変わらず、Coreの公開APIと返す文言も同じ（日本語の出力は1バイトも変わらない）。

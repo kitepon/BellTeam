@@ -475,12 +475,9 @@ public sealed partial class SettingsWindow
     }
     private static Border Picker(string label, FormOption[] options, string selected, Action<string> changed)
     {
-        var grid = new Grid { VerticalAlignment = VerticalAlignment.Center, ColumnDefinitions = new ColumnDefinitions("110,*") };
-        var caption = Text(label, 13); caption.VerticalAlignment = VerticalAlignment.Center; grid.Children.Add(caption);
-        var combo = EditorFormView.Popup(label, options, selected); combo.HorizontalAlignment = HorizontalAlignment.Right; combo.MinWidth = 220;
+        var combo = EditorFormView.Popup(label, options, selected); combo.MinWidth = 220;
         combo.SelectionChanged += (_, _) => { if (combo.SelectedItem is FormOption { Id: var value } && value != selected) changed(value); };
-        Grid.SetColumn(combo, 1); grid.Children.Add(combo);
-        return Row(grid);
+        return EditorFormView.Labeled(label, combo, 110);
     }
 
     private Border FeatureRowItem(FeatureSetting feature)

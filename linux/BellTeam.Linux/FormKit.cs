@@ -38,13 +38,7 @@ internal static class FormKit
 
     public static Border Note(string text, IBrush? color = null, double size = 13) => Row(Text(text, size, color ?? BellTheme.Secondary));
 
-    public static Border Labeled(string label, Control control, double labelWidth = 0)
-    {
-        var grid = new Grid { VerticalAlignment = VerticalAlignment.Center, ColumnDefinitions = new ColumnDefinitions(labelWidth > 0 ? $"{labelWidth},*" : "Auto,*") };
-        var caption = Text(label, 13); caption.VerticalAlignment = VerticalAlignment.Center; grid.Children.Add(caption);
-        control.HorizontalAlignment = HorizontalAlignment.Right; control.VerticalAlignment = VerticalAlignment.Center;
-        Grid.SetColumn(control, 1); grid.Children.Add(control); return Row(grid);
-    }
+    public static Border Labeled(string label, Control control, double labelWidth = 0) => EditorFormView.Labeled(label, control, labelWidth);
 
     // Borderless text box whose hint is the field label, as in a Mac Form TextField.
     public static TextBox Field(string hint, string value, bool multiline = false, double minHeight = 0, double fontSize = 13)

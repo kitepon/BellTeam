@@ -504,14 +504,10 @@ public sealed partial class SettingsWindow
     }
     internal static Border Picker(string label, FormOption[] options, string selected, Action<string> changed)
     {
-        var grid = new Grid { VerticalAlignment = VerticalAlignment.Center };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(110) }); grid.ColumnDefinitions.Add(new ColumnDefinition());
-        var caption = Text(label, 13); caption.VerticalAlignment = VerticalAlignment.Center; grid.Children.Add(caption);
-        var combo = new ComboBox { ItemsSource = options, DisplayMemberPath = nameof(FormOption.Label), SelectedValuePath = nameof(FormOption.Id), SelectedValue = selected, FontSize = 13, Padding = new Thickness(10, 5, 10, 5), HorizontalAlignment = HorizontalAlignment.Right, MinWidth = 220, MaxWidth = 360 };
+        var combo = new ComboBox { ItemsSource = options, DisplayMemberPath = nameof(FormOption.Label), SelectedValuePath = nameof(FormOption.Id), SelectedValue = selected, FontSize = 13, Padding = new Thickness(10, 5, 10, 5) };
         System.Windows.Automation.AutomationProperties.SetName(combo, label);
         combo.SelectionChanged += (_, _) => { if (combo.SelectedValue is string value && value != selected) changed(value); };
-        Grid.SetColumn(combo, 1); grid.Children.Add(combo);
-        return Row(grid);
+        return Row(new ChoiceRow(label, combo));
     }
 
     private Border FeatureRowItem(FeatureSetting feature, Action? click = null)
@@ -730,10 +726,10 @@ public sealed partial class SettingsWindow
     }
 
     // System (OS language) first, then every language by its own name. A choice changes the UI language at once: the windows are built again (App.ReplaceMain).
-    private static Grid LanguageRow(StackPanel notice)
+    private static ChoiceRow LanguageRow(StackPanel notice)
     {
         var options = new[] { new FormOption("", AppStrings.AppLanguage_System) }.Concat(AppLanguage.Choices.Select(choice => new FormOption(choice.Id, choice.Name))).ToArray();
-        var combo = new ComboBox { ItemsSource = options, DisplayMemberPath = nameof(FormOption.Label), SelectedValuePath = nameof(FormOption.Id), SelectedValue = AppLanguage.Current, FontSize = 13, Padding = new Thickness(10, 5, 10, 5), HorizontalAlignment = HorizontalAlignment.Right, MinWidth = 220, MaxWidth = 360 };
+        var combo = new ComboBox { ItemsSource = options, DisplayMemberPath = nameof(FormOption.Label), SelectedValuePath = nameof(FormOption.Id), SelectedValue = AppLanguage.Current, FontSize = 13, Padding = new Thickness(10, 5, 10, 5) };
         System.Windows.Automation.AutomationProperties.SetName(combo, AppStrings.AppLanguage_Section);
         combo.SelectionChanged += (_, _) =>
         {
@@ -742,9 +738,7 @@ public sealed partial class SettingsWindow
             try { AppLanguage.Apply(id); Application.Current.Dispatcher.BeginInvoke(() => App.ReplaceMain?.Invoke()); }
             catch (Exception error) { notice.Children.Add(Banner(AppStrings.AppLanguage_SaveFailed(UserError.Text(error)))); combo.SelectedValue = AppLanguage.Current; }
         };
-        var row = new Grid(); row.ColumnDefinitions.Add(new ColumnDefinition()); row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        row.Children.Add(Text(AppStrings.AppLanguage_Section, 13)); Grid.SetColumn(combo, 1); row.Children.Add(combo);
-        return row;
+        return new ChoiceRow(AppStrings.AppLanguage_Section, combo);
     }
 
     // The language AIs write in (not the app's display language). Shown only when the server has the setting.
@@ -756,7 +750,7 @@ public sealed partial class SettingsWindow
             var stored = (await api.OwnerAsync(token)).Owner.Language; token.ThrowIfCancellationRequested();
             if (stored is null) return;
             var options = new[] { new FormOption("", CoreStrings.OwnerLanguage_Match) }.Concat(AppLanguage.Choices.Select(choice => new FormOption(choice.Id, choice.Name))).ToArray();
-            var combo = new ComboBox { ItemsSource = options, DisplayMemberPath = nameof(FormOption.Label), SelectedValuePath = nameof(FormOption.Id), SelectedValue = stored, FontSize = 13, Padding = new Thickness(10, 5, 10, 5), HorizontalAlignment = HorizontalAlignment.Right, MinWidth = 220, MaxWidth = 360 };
+            var combo = new ComboBox { ItemsSource = options, DisplayMemberPath = nameof(FormOption.Label), SelectedValuePath = nameof(FormOption.Id), SelectedValue = stored, FontSize = 13, Padding = new Thickness(10, 5, 10, 5) };
             System.Windows.Automation.AutomationProperties.SetName(combo, CoreStrings.OwnerLanguage_Title);
             var notice = new StackPanel();
             combo.SelectionChanged += async (_, _) =>
@@ -772,9 +766,7 @@ public sealed partial class SettingsWindow
                 catch (OperationCanceledException) when (Token.IsCancellationRequested) { }
                 finally { combo.IsEnabled = true; }
             };
-            var row = new Grid(); row.ColumnDefinitions.Add(new ColumnDefinition()); row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            row.Children.Add(Text(CoreStrings.OwnerLanguage_Title, 13)); Grid.SetColumn(combo, 1); row.Children.Add(combo);
-            holder.Children.Add(FormSection(CoreStrings.OwnerLanguage_Title, new GroupCard(Row(row)), CoreStrings.OwnerLanguage_Note)); holder.Children.Add(notice);
+            holder.Children.Add(FormSection(CoreStrings.OwnerLanguage_Title, new GroupCard(Row(new ChoiceRow(CoreStrings.OwnerLanguage_Title, combo))), CoreStrings.OwnerLanguage_Note)); holder.Children.Add(notice);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception error) { holder.Children.Add(Banner(ErrorText(error))); }

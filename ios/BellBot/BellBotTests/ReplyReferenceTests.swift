@@ -52,6 +52,21 @@ final class ReplyReferenceTests: XCTestCase {
         XCTAssertEqual((body?["reply_quote"] as? [String: Any])?["text"] as? String, long)
     }
 
+    func testBarShowsNoMarkdownMarksAndSendsTheSelectionExact() throws {
+        let original = try row(#"{"id":"a","at":"t","message":"Scheduled check: **all green**\nsee `notes.md`"}"#)
+        let whole = ReplyReference(quoting: original, senderName: "ユキ")
+        XCTAssertEqual(whole.barText, "Scheduled check: all green see notes.md")
+        let part = ReplyReference(quoting: original, senderName: "ユキ", selection: "**all green**")
+        XCTAssertEqual(part.barText, "all green")
+        XCTAssertEqual(part.selection, "**all green**")
+        // the pending bubble draws the same local reference: no marks, line breaks kept
+        XCTAssertEqual(whole.quotedText, "Scheduled check: all green\nsee notes.md")
+        XCTAssertEqual(part.quotedText, "all green")
+        // a quote read from the server is not stripped again
+        let served = try row(#"{"id":"b","at":"t","reply_to":{"id":"a","available":true,"text":"2 * **kwargs"}}"#)
+        XCTAssertEqual(served.replyTo?.quotedText, "2 * **kwargs")
+    }
+
     func testQuotableRows() throws {
         XCTAssertTrue(try row(#"{"id":"a","at":"t","kind":"message"}"#).isQuotable)
         XCTAssertTrue(try row(#"{"id":"a","at":"t","kind":"interim"}"#).isQuotable)

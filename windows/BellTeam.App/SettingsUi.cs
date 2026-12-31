@@ -190,6 +190,47 @@ internal static class SettingsUi
     }
 }
 
+// A label and its list side by side; the list goes under the label when both do not fit (the narrowest window).
+internal sealed class ChoiceRow : Panel
+{
+    private const double Gap = 16, Below = 6, Narrowest = 220, Widest = 360;
+    private bool stacked;
+    public ChoiceRow(string label, Control control)
+    {
+        VerticalAlignment = VerticalAlignment.Center;
+        Children.Add(SettingsUi.Text(label)); Children.Add(control);
+    }
+    protected override Size MeasureOverride(Size available)
+    {
+        var (label, control) = (Children[0], Children[1]);
+        label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        stacked = label.DesiredSize.Width + Gap + Narrowest > available.Width;
+        if (stacked)
+        {
+            label.Measure(new Size(available.Width, double.PositiveInfinity));
+            control.Measure(new Size(available.Width, double.PositiveInfinity));
+            return new Size(available.Width, label.DesiredSize.Height + Below + control.DesiredSize.Height);
+        }
+        control.Measure(new Size(Math.Min(Widest, available.Width - label.DesiredSize.Width - Gap), double.PositiveInfinity));
+        var width = double.IsInfinity(available.Width) ? label.DesiredSize.Width + Gap + Math.Max(Narrowest, control.DesiredSize.Width) : available.Width;
+        return new Size(width, Math.Max(label.DesiredSize.Height, control.DesiredSize.Height));
+    }
+    protected override Size ArrangeOverride(Size size)
+    {
+        var (label, control) = (Children[0], Children[1]);
+        if (stacked)
+        {
+            label.Arrange(new Rect(0, 0, size.Width, label.DesiredSize.Height));
+            control.Arrange(new Rect(0, label.DesiredSize.Height + Below, size.Width, control.DesiredSize.Height));
+            return size;
+        }
+        var width = Math.Min(Math.Max(Narrowest, control.DesiredSize.Width), size.Width - label.DesiredSize.Width - Gap);
+        label.Arrange(new Rect(0, (size.Height - label.DesiredSize.Height) / 2, label.DesiredSize.Width, label.DesiredSize.Height));
+        control.Arrange(new Rect(size.Width - width, (size.Height - control.DesiredSize.Height) / 2, width, control.DesiredSize.Height));
+        return size;
+    }
+}
+
 // White rounded group whose rows are separated by hairlines; rows can be added, hidden and removed after creation.
 internal sealed class GroupCard : Border
 {
