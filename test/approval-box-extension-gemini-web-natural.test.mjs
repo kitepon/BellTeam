@@ -24,3 +24,12 @@ test('the protocol accepts members.list items with or without harness, and rejec
   validateApprovalsEffectResult('members.list', [{ id: 'a', name: 'A', harness: 'gemini-web' }, { id: 'b', name: 'B' }])
   assert.throws(() => validateApprovalsEffectResult('members.list', [{ id: 'a', name: 'A', harness: 3 }]))
 })
+
+test('owner-language: every telling and withdrawal points to the language line and names no language', () => {
+  for (const harness of ['gemini-web', 'claude-code']) {
+    for (const message of [tellMessage({ ...base, harness }), withdrawMessage({ ...base, decisionId: 'K-1', harness })]) {
+      assert.match(message, /language line in the Owner information/)
+      assert.doesNotMatch(message, /Japanese/)
+    }
+  }
+})
