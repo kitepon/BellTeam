@@ -138,3 +138,26 @@ test('a present seat clears the loss; unknown or a failed observe keeps it', asy
   assert.equal(await unproven.transport.waitUntilDone(launched), done)
   assert.equal(twice(), 2)
 })
+
+test('only a seat proven gone after a lost hop, on a read of the turn\'s own launch, ends the turn as completed', async () => {
+  const own = { outcome: 'timeout', launch_id: 'launch-1' }
+  const gone = { exists: false, state: 'missing' }
+  const end = async (steps, ...seats) => {
+    const f = fixture({ steps })
+    observing(f, ...seats)
+    const error = await f.transport.waitUntilDone(launched).then(() => assert.fail('ended done'), error => error)
+    assert.equal(error.waitOutcome, 'closed')
+    return error.turnCompleted === true
+  }
+  const slept = reason => ({ exists: true, state: 'hibernated', reason })
+  assert.equal(await end([lostHop(), own], gone), true)
+  assert.equal(await end([lostHop(), own], slept('native_vanished')), true)
+  assert.equal(await end([lostHop(), own], { exists: true, state: 'busy', launch_id: 'launch-2' }), true)
+  assert.equal(await end([lostHop(), killed(), own], gone), true)
+  assert.equal(await end([lostHop(), own, killed(), own], { exists: true, state: 'busy', launch_id: 'launch-1' }, gone), false)
+  assert.equal(await end([lostHop(), own], slept('idle_timeout')), false)
+  assert.equal(await end([lostHop(), own], { exists: true, state: 'dead', launch_id: 'launch-1' }), false)
+  assert.equal(await end([killed(), own], gone), false)
+  assert.equal(await end([lostHop(), { outcome: 'done', launch_id: 'launch-2' }], gone), false)
+  assert.equal(await end([lostHop(), { outcome: 'timeout' }], gone), false)
+})
