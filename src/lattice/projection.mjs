@@ -34,6 +34,7 @@ export function projectChart({ read, ready = null, focus = null, members = [], p
   // The finished trees still in the working store: counted in `closed`, so they are not cards as well (Lattice 0.138.0 no longer filters them).
   const closedIds = new Set(list(read?.closed && read.trees).filter(tree => Number(tree?.total) > 0 && Number(tree.finished) >= Number(tree.total)).flatMap(tree => list(tree.tasks).map(ref)))
   const sessions = new Map() // card id -> Lattice started.session (>= 0.137.0); absent = holder unknown
+  const holders = new Map(), diagrams = new Map() // card id -> started.agent; Lattice's per-task `diagrams` row (>= 0.141.0). Both off-wire (diagram gate).
   const addedAt = new Map() // card id -> task creation time, for the sweep's clone grace; never on the wire card
   for (const member of list(read?.store?.members)) {
     const plan = member?.plan, key = text(plan?.plan_key)
@@ -72,7 +73,7 @@ export function projectChart({ read, ready = null, focus = null, members = [], p
       const id = text(item?.task_id), at = stamp(item?.started?.at), agent = text(item?.started?.agent)
       if (!id) continue
       changed.set(id, later(changed.get(id) ?? null, stamp(item.changed_at)))
-      if (agent) starts.set(id, { agent, at })
+      if (agent) { starts.set(id, { agent, at }); holders.set(`${key}/${id}`, agent) }
       if (text(item.started?.session)) sessions.set(`${key}/${id}`, item.started.session)
       if (text(item.added?.agent)) added.set(id, item.added.agent)
       if (stamp(item.added?.at)) addedTimes.set(id, item.added.at)
@@ -92,6 +93,7 @@ export function projectChart({ read, ready = null, focus = null, members = [], p
         doneAt: status === 'done' ? stamp(entry?.done_at) ?? changed.get(taskId) ?? null : status === 'retired' ? changed.get(taskId) ?? null : null, archived: false, counted: true, ...addedBy && { addedBy }, ...task.kind === 'bug' && { kind: 'bug' } })
       if (text(task.parent_task_id)) parents.set(`${key}/${taskId}`, `${key}/${task.parent_task_id}`)
     }
+    for (const item of list(member?.diagrams)) if (text(item?.task_id)) diagrams.set(`${key}/${item.task_id}`, item)
     for (const dep of list(plan.hard_dependencies)) deps.push([ref(dep?.from), ref(dep?.to)])
     for (const join of list(plan.joins)) for (const after of list(join?.after)) deps.push([ref(after), ref(join?.before)])
     for (const item of list(member.cross_plan_dependencies)) { // live edges only: Lattice drops a removed one
@@ -185,7 +187,7 @@ export function projectChart({ read, ready = null, focus = null, members = [], p
   const closedTasks = Number.isInteger(read?.closed?.tasks) && read.closed.tasks >= 0 ? read.closed.tasks : 0
   // Oldest goal (README, Oldest-goal focus): Lattice's focus {planKey, goalCardIds, cardIds}, carried as read; only a verified store has one.
   const oldestGoal = state === 'verified' ? focus : null
-  return { state, verifiedAt: stamp(read?.verified_at), closedTasks, oldestGoal, focus: ready instanceof Map ? ready : new Map(), sessions, addedAt, cards: all, edges, waits, phases, auditPending, externals: [...externals.values()], news,
+  return { state, verifiedAt: stamp(read?.verified_at), closedTasks, oldestGoal, focus: ready instanceof Map ? ready : new Map(), sessions, holders, diagrams, addedAt, cards: all, edges, waits, phases, auditPending, externals: [...externals.values()], news,
     memberIds: [...new Set([...all.map(card => card.producer), ...waits.map(wait => wait.waiter), ...[...externals.values()].map(item => item.producer),
       ...all.flatMap(card => card.connections.map(entry => entry.agent))].filter(id => id && id !== 'owner'))].sort(),
     counts: { total: counted.length, done: count('done') + count('retired'), working: count('in-progress'), blocked: count('blocked'),

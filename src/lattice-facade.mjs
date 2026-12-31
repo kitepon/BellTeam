@@ -252,7 +252,7 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
     async run({ from, projectId, args, input = null, name, session }, { waitForCompletion = false, signal } = {}) {
       const value = await call('run', { from, projectId, args, input, ...(name !== undefined && { name }), ...(session !== undefined && { session }) }, waitForCompletion, signal)
       // The run may have written the chart; its subscribers get the new snapshot now, not at the next tick.
-      pushChart(projectId)
+      if (!latticeRunReads({ args, input, name })) pushChart(projectId)
       return value
     },
     // a156 (Flora R3, Approval Box extension): Owner-task writes for the extension's module child only. Neither is on the HTTP API or the seat MCP
@@ -319,7 +319,9 @@ export function createLatticeEffects({ bots, messenger, transport, reminders = n
     if (method === 'members.list') return { members: (await bots.listForClient()).map(item => ({ id: text(item.id), name: text(item.name),
       color: text(item.color), avatarVersion: text(item.avatarVersion), deleting: item.deleting === true,
       // Asked for only by a newer lattice child (older ones reject unknown keys).
-      ...(params.jobTitle === true && typeof item.jobTitleId === 'string' ? { jobTitleId: item.jobTitleId } : {}) })) }
+      ...(params.jobTitle === true && typeof item.jobTitleId === 'string' ? { jobTitleId: item.jobTitleId } : {}),
+      // The main seat's current session name (diagram gate): the transport knows a move before the profile is re-read.
+      ...(params.sessions === true ? { session: text(transport?.session?.(item) ?? item.session ?? item.id) } : {}) })) }
     // Nudge (README L15): only 'working' means running; anything else, or no turn port, reads 'unknown'.
     // runningState = turn or own CLI work, never a schedule (Owner 2026-11-14, a72); older bodies fall back to currentTurn.
     const turnOf = async id => {
