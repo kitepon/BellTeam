@@ -69,13 +69,14 @@ export async function readModel(repo, commit) {
   const findings = []
   const add = (code, key, { module = '', modules = [module], path = '', line = 0, connection = '', symbol = '', detail, write }) =>
     findings.push({ code, key, module, modules: modules.filter(Boolean), connection, path, symbol, line, detail, write })
-  const { errors, data, at } = await parse(new Map(c4.map(path => [path, text.get(path)])))
+  const { errors, data, at } = await parse(new Map(c4.map(path => [path, text.get(path)]))), manifestOf = new Map()
+  for (const path of manifests) try { manifestOf.set(path, JSON.parse(text.get(path))) } catch (error) { errors.push({ path, line: 0, message: `not JSON: ${error.message}` }) }
   if (errors.length) {
-    for (const error of errors) add('model_invalid', [error.path, error.message], { module: error.path.split('/').at(-2), path: error.path, line: error.line, detail: error.message, write: HINTS.find(([pattern]) => pattern.test(error.message))?.[1] ?? 'correct the .c4 file' })
+    for (const error of errors) add('model_invalid', [error.path, error.message], { module: error.path.split('/').at(-2), path: error.path, line: error.line, detail: error.message, write: HINTS.find(([pattern]) => pattern.test(error.message))?.[1] ?? 'correct this file' })
     return { commit, valid: false, findings }
   }
 
-  const owners = new Map(manifests.map(path => { const manifest = JSON.parse(text.get(path)); return [path.split('/').at(-2), { ...manifest, source: [...manifest.source ?? [], ...manifest.parentSource ?? []] }] }))
+  const owners = new Map(manifests.map(path => { const manifest = manifestOf.get(path); return [path.split('/').at(-2), { ...manifest, source: [...manifest.source ?? [], ...manifest.parentSource ?? []] }] }))
   const elements = Object.values(data.elements), childrenOf = (id, kind) => elements.filter(one => one.kind === kind && one.id.startsWith(`${id}.`))
   const isModule = one => one.kind === 'module' || one.kind === 'external'
   const units = [...owners].map(([id, manifest]) => ({ id, source: [...manifest.source, `${MODULES}/${id}/`] }))

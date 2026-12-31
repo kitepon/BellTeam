@@ -101,7 +101,7 @@ A mismatch already on main never stops somebody else's change, and nobody keeps 
 | `anchor_not_found`, `anchor_wrong_owner` | the port or connection, and the anchor text |
 | `boundary_not_drawn` | the file |
 | our own rules, on model, flows and machines | the rule and the element, connection, view or state it is about |
-| `model_invalid` (LikeC4 refuses the text) | the file and the message |
+| `model_invalid` (LikeC4 refuses the text, or a `module.json` is not JSON) | the file and the message |
 
 With an invalid model nothing can be compared. When main itself is invalid (two merges that define the same thing), a change is judged only by the errors it adds, so the repair and everybody else's work can still merge.
 

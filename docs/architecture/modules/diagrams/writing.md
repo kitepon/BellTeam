@@ -158,7 +158,7 @@ The module is finished when the first line says `moved` and `0 mismatches`. `mov
 | Message | What to do |
 |---|---|
 | exit 1, "added by this change" | correct the diagram or the code, as the line with `->` says |
-| exit 1, `model_invalid` | LikeC4 cannot read a `.c4` file, so nothing was compared. Correct that first |
+| exit 1, `model_invalid` | LikeC4 cannot read a `.c4` file, or a `module.json` is not JSON, so nothing was compared. Correct that first |
 | exit 2 | the tool could not work, for example without network at the first run. Run it again; if it stays, send the text to Arkranger Red (bot-3109fb01) |
 | "not judged" | nothing. It is only counted |
 | "read again" | your change edits a function that this flow passes through. Look whether the flow still says the truth |

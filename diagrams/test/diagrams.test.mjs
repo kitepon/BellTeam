@@ -139,6 +139,9 @@ test('invalid diagrams are refused; when main is invalid, the repair and other w
   bad.put({ 'README.md': 'x\n' }); assert.equal(bad.check().status, 0)
   bad.put({ 'docs/architecture/modules/a/module.c4': A }); assert.equal(bad.check().status, 0)
   assert.equal(bad.run('check', '--base', 'no-such-ref').status, 2)
+  const json = 'docs/architecture/modules/b/module.json', torn = repository({ [json]: '<<<<<<< HEAD\n{}' })
+  torn.put({ 'README.md': 'x\n' }); assert.equal(torn.check().status, 0); torn.put({ [json]: FILES[json] }); assert.equal(torn.check().status, 0)
+  good.put({ 'docs/architecture/modules/a/module.c4': A, [json]: '{' }); const unread = good.check(); assert.equal(unread.status, 1); assert.match(unread.out, /model_invalid.*[\s\S]*modules\/b\/module\.json/u)
 })
 
 test('the change that brings the system in passes, whatever it lists', () => {
