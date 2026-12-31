@@ -14,7 +14,8 @@ const READS = new Set(LATTICE_READ_METHODS)
 const passed = new Map([['LATTICE_DECISIONS_REFUSED', 409], ['LATTICE_DECISIONS_GONE', 404], ['LATTICE_DECISIONS_UNAVAILABLE', 503]])
 const acknowledged = value => latticeObject(value, ['acknowledged']) && value.acknowledged === true
 
-const LONG_CALLS = Object.freeze({ run: 70000, 'retention.list': 70000, 'retention.export': 31 * 60_000, 'retention.remove': 11 * 60_000 })
+// nudge holds the sweep's clone dispatch, which starts tasks before it answers: an effect is only accepted while its root call is pending.
+const LONG_CALLS = Object.freeze({ run: 70000, 'tasks.start': 70000, 'tasks.release': 70000, nudge: 5 * 60_000, 'retention.list': 70000, 'retention.export': 31 * 60_000, 'retention.remove': 11 * 60_000 })
 export function createLatticeParentChannel(child, { generation, onEffect }) {
   check(validLatticeGeneration(generation) && typeof onEffect === 'function')
   const ready = deferred()
@@ -150,7 +151,7 @@ export function createLatticeChildChannel({ dispatcher, event = process, version
       const controller = message.method === 'run' && latticeRunCancels(message.params) ? new AbortController() : null
       if (controller) readRuns.set(message.id, controller)
       const effect = async (method, params) => {
-        const value = await channel.call('effect', method, params, { operation: message.id }, { timeout: 30000 })
+        const value = await channel.call('effect', method, params, { operation: message.id }, { timeout: method === 'clones.dispatch' ? 120_000 : 30000 })
         validateLatticeEffectResult(method, value)
         return value
       }

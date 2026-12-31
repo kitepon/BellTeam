@@ -715,6 +715,42 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
         throw latticeError(latticeCliCode(result.exitCode, result.stderr), 503)
       })
     },
+    // README "Seat clones": the start seat-clones asks for a clone it has not launched yet; the same path as that clone's own todo start.
+    async 'tasks.start'({ botId, sessionName, taskKey }, effect) {
+      const [projectId, plan, task] = taskKey.split('/')
+      try {
+        if (!await cli.exists(projectId)) return { refused: 'CHART_NOT_FOUND' }
+        const { exitCode, result } = await locked(projectId, () => runOnce({ from: botId, projectId, session: sessionName, args: ['todo', 'start', '--plan', plan, '--task', task], input: null }, effect))
+        if (exitCode !== 0) return { refused: result?.code ?? 'LATTICE_CLI_FAILED' }
+        if (result?.status === 'in-progress') return { started: true }
+        return result?.status === 'pending' ? { refused: 'FUNCTION_SPLIT_HELD' } : { unknown: true }
+      } catch (error) {
+        log(`lattice-task-start ${error?.code ?? 'FAILED'}`)
+        return { unknown: true }
+      }
+    },
+    // The take-back of such a start: only while exactly that session holds the task, and with no retract hold (nobody worked on it).
+    async 'tasks.release'({ botId, sessionName, taskKey, reason }, effect) {
+      const [projectId, plan, task] = taskKey.split('/'), notHeld = { refused: 'TASK_NOT_HELD_BY_SESSION' }
+      try {
+        if (!await cli.exists(projectId)) return { refused: 'CHART_NOT_FOUND' }
+        return await locked(projectId, async () => {
+          const shown = await cli.run({ id: projectId, args: ['todo', 'show', '--plan', plan, '--task', task, '--json'], env: {} })
+          // A task or plan Lattice no longer has is held by nobody.
+          if (shown.exitCode !== 0) return ['PLAN_ARCHIVED', 'TASK_NOT_FOUND', ...NOTE_REFUSALS].includes(parse(shown.stderr)?.code) ? notHeld : { unknown: true }
+          const value = parse(shown.stdout)
+          if (!value?.state) return { unknown: true }
+          if (value.state.status !== 'in-progress' || value.started_session !== sessionName) return notHeld
+          // Lattice reads a value starting "--" as a flag.
+          const args = ['todo', 'retract', '--plan', plan, '--task', task, '--reason', reason.startsWith('--') ? ` ${reason}` : reason]
+          const { exitCode, result } = await runOnce({ from: botId, projectId, session: sessionName, args, input: null, hold: false }, effect)
+          return exitCode === 0 ? { released: true } : { refused: result?.code ?? 'LATTICE_CLI_FAILED' }
+        })
+      } catch (error) {
+        log(`lattice-task-release ${error?.code ?? 'FAILED'}`)
+        return { unknown: true }
+      }
+    },
     // Owner stop list (L16): a read, so no chart lock; a chart that fails is named in unreadCharts.
     async blockers() {
       const { ids, rows: listedRows } = await listed(), rows = [], unreadCharts = []
@@ -856,9 +892,24 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     // No exit code = the outcome is unknown: neither confirm nor unbind, seat-clones settles it.
     // verified only when this start's own answer says so; it lets the fold merge the work without anyone reviewing it.
     const verified = ({ advisory } = {}) => advisory?.coverage === 'verified' && advisory.conflicts_with_active?.length === 0 && advisory.uncovered_active_task_ids?.length === 0
-    return { settle: ({ exitCode, stdout }) => exitCode === 0 ? settle('clones.confirm', verified(parse(stdout) ?? undefined) && { verified: true }) : exitCode === null ? null : settle('clones.unbind') }
+    // A function split exits 0 with the task still pending: nothing is held.
+    return { settle: ({ exitCode, stdout }) => exitCode === 0 && parse(stdout)?.status !== 'pending' ? settle('clones.confirm', verified(parse(stdout) ?? undefined) && { verified: true }) : exitCode === null ? null : settle('clones.unbind') }
   }
-  async function runOnce({ from, sender = from, projectId, args, input, name, session, ids = {} }, effect, read = false, signal) {
+  // A clone started before it declared: judged again after its accepted declaration, so the fold may still merge the work (README "Seat clones").
+  async function judgeDeclared(projectId, args, session, answer, effect) {
+    const flag = name => args[args.indexOf(name) + 1], plan = flag('--plan'), task = flag('--task')
+    if (!answer?.compiled || !answer.declaration?.written || !Array.isArray(answer.declaration.conflicts)) return
+    try {
+      // Only a task this clone already holds: a confirm would lease one it has not started.
+      const shown = await lattice(projectId, ['todo', 'show', '--plan', plan, '--task', task, '--json'])
+      if (shown.state?.status !== 'in-progress' || shown.started_session !== session) return
+      const judged = await lattice(projectId, ['todo', 'independence', '--plan', plan, '--json'])
+      if (judged.coverage !== 'verified' || judged.uncovered_active_task_ids?.length !== 0
+        || answer.declaration.conflicts.some(conflict => judged.active_task_ids.includes(conflict.with))) return
+      await effect('clones.confirm', { sessionName: session, taskKey: `${projectId}/${plan}/${task}`, verified: true })
+    } catch (error) { log(`lattice-clones.confirm ${error?.code ?? 'FAILED'}`) }
+  }
+  async function runOnce({ from, sender = from, projectId, args, input, name, session, ids = {}, hold = true }, effect, read = false, signal) {
     if (isPlanList(args) && name === undefined && input == null) {
       if (!read) await mustExist(projectId)
       const [{ content, projection }] = await syncAll([projectId], effect)
@@ -902,7 +953,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     await gate.settle?.(result)
     // Audit D2: harnesses other than Claude never see this answer, so Ratchet learns the shown modules from the session entry.
     if (start && result.exitCode === 0) diagramGate.noteShown({ project: projectId, plan: start.plan, task: start.task }, shownModulesOf(parse(result.stdout)))
-    if (result.exitCode === 0) await recordRetractHold(projectId, args, session)
+    if (result.exitCode === 0 && hold) await recordRetractHold(projectId, args, session)
     // session-context is a read, but it is how a seat that moved to another session gets its entry at once.
     if (result.exitCode === 0 && changesPermission(args)) await syncChartEntries(projectId, effect)
     // A seat write with no exit code (killed at the CLI limit) may have been saved: fail it as unknown, so no late answer calls it "refused".
@@ -915,6 +966,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     const out = parse(result.stdout)
     const value = out !== undefined ? out : result.stdout.trim() === '' ? parse(result.stderr) : undefined
     if (read && value?.code === 'CHART_NOT_FOUND') forget(projectId)
+    if (session && effect && !read && result.exitCode === 0 && args.slice(0, 4).join(' ') === 'todo independence witness declare') await judgeDeclared(projectId, args, session, value, effect)
     // L31: Lattice names `todo archive restore`, which a seat is refused (K5); say where the copy is instead.
     if (value?.code === 'PLAN_STORED_ELSEWHERE') value.detail = { ...value.detail, next_action: `Data retention moved this plan's details to the Owner's retention destination (export digest ${value.detail?.removed?.digest}). A seat cannot restore it; titles, state and dates stay in todo display history.` }
     // Delivery never changes the seat's result; its failures stay unacked in Lattice and are re-listed later.
