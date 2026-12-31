@@ -37,16 +37,15 @@ test('a turn runs in the port: text, statuses, answer and no Aiterm call', async
   assert.ok(result === undefined || result)
 })
 
-test('attached files reach the port as files and the text names them without any container path', async () => {
+test('attached files reach the port as bytes, never as temporary files, and the text names them', async () => {
   const { transport, calls } = fixture()
-  transport.imageFiles = async () => [{ path: '/tmp/aiterm-x/message.txt', temporary: true, attachment: { name: 'message.txt', mime: 'text/plain', size: 12 } }, { path: '/tmp/aiterm-x/pic.png', temporary: true }]
-  transport.removeTemporaryImages = async () => {}
-  await transport.notify(bot, 'hello', { files: [{}] })
+  transport.writeTemporaryImage = async () => { throw new Error('file bytes must not be written to /tmp') }
+  await transport.notify(bot, 'hello', { files: [{ name: 'message.txt', mime: 'text/plain', data: 'aGk=' }], images: [{ path: '/shared/pic.png' }] })
   await transport.idle(bot.id)
-  assert.match(calls[0].text, /message\.txt（text\/plain、12バイト）/)
+  assert.match(calls[0].text, /message\.txt（text\/plain、2バイト）/)
   assert.doesNotMatch(calls[0].text, /\/tmp\//)
-  assert.deepEqual(calls[0].files.map(file => file.path), ['/tmp/aiterm-x/message.txt'])
-  assert.deepEqual(calls[0].images, ['/tmp/aiterm-x/pic.png'])
+  assert.deepEqual(calls[0].files, [{ name: 'message.txt', mime: 'text/plain', size: 2, data: 'aGk=' }])
+  assert.deepEqual(calls[0].images, ['/shared/pic.png'])
 })
 
 test('images carrying bytes reach the port as {data, mime} and are never written to a temporary file', async () => {

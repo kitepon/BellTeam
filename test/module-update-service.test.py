@@ -58,6 +58,43 @@ class BundledModuleTests(unittest.TestCase):
             self.assertTrue(capability['moduleInstallSupported'])
             with self.assertRaises(host.Failure): updater.target('unused', 'unused')
 
+    def test_sweep_deletes_only_moved_aside_releases_and_survives_one_failure(self):
+        installer = service.load_module('sweep_fixture_installer', 'install-web-gateway-release.py')
+        installer.ROOT_UID = os.getuid()
+        with tempfile.TemporaryDirectory(dir=Path(__file__).parents[1]) as directory:
+            private = Path(directory)
+            sha, suffix = 'a' * 64, '.' + 'b' * 8 + '-bbbb-4bbb-8bbb-' + 'b' * 12
+            gone = private / 'usage' / ('.remove-' + sha + suffix)
+            code = private / 'memory-code' / ('.remove-' + sha + suffix)
+            kept = private / 'usage/releases' / sha
+            for path in [gone / 'payload', code, kept]: path.mkdir(parents=True, mode=0o755)
+            (gone / 'payload/file').write_text('x'); os.chmod(gone / 'payload', 0o555); os.chmod(gone, 0o555)
+            broken = private / 'lattice' / ('.remove-' + sha + suffix)
+            broken.parent.mkdir(); broken.write_text('not a directory')
+            with patch.object(service, 'load_module', return_value=installer), patch.object(service.sys, 'stderr') as stderr:
+                service.sweep_removed_releases(private)
+            self.assertFalse(gone.exists()); self.assertFalse(code.exists())
+            self.assertTrue(kept.exists()); self.assertTrue(broken.exists())
+            stderr.write.assert_called_once_with('MODULE_RELEASE_SWEEP_FAILED\n')
+
+    def test_serve_sweeps_only_in_the_module_installer(self):
+        class Server(service.contextlib.AbstractContextManager):
+            def __init__(self, path, _updater): Path(path).touch()
+            def __exit__(self, *_args): pass
+            def serve_forever(self, **_kwargs): pass
+        with tempfile.TemporaryDirectory(dir=Path(__file__).parents[1]) as directory:
+            prefix = Path(directory); (prefix / 'state').mkdir(mode=0o700)
+            config = {'release': 'a' * 40, 'platform': {'os': 'linux', 'arch': 'amd64'}}
+            installer = service.ModuleUpdater(prefix, prefix, config, uid=os.getuid())
+            # The container updater shares serve() and has no private folder.
+            container = service.host.HostUpdater(prefix, config, uid=os.getuid())
+            for updater, swept in [(container, 0), (installer, 1)]:
+                with patch.object(host, 'trusted'), patch.object(service.os, 'chown'), patch.object(host, 'refresh_catalog'), \
+                     patch.object(host, 'Server', Server), patch.object(service.signal, 'signal'), \
+                     patch.object(service, 'sweep_removed_releases') as sweep:
+                    service.serve(updater, prefix)
+                self.assertEqual(sweep.call_count, swept)
+
     def test_runtime_install_verifies_stages_and_commits_next_launch_selection(self):
         spec = importlib.util.spec_from_file_location('runtime_fixture', Path(__file__).with_name('runtime-update.test.py'))
         fixture = importlib.util.module_from_spec(spec); spec.loader.exec_module(fixture)

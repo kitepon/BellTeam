@@ -1,5 +1,6 @@
 import { createLatticeCore } from './lattice/core.mjs'
 import { createLatticeCli } from './lattice/cli.mjs'
+import { createDiagramGate } from './lattice/diagram-gate.mjs'
 import { createLatticeDispatcher } from './lattice-dispatcher.mjs'
 import { createLatticeChildChannel } from './lattice-ipc.mjs'
 import { verifyLatticeLocks } from './lattice-locks.mjs'
@@ -8,7 +9,8 @@ try {
   if (process.argv.length !== 3 || process.argv[2] !== 'builtin' && !/^[a-f0-9]{64}$/u.test(process.argv[2]))
     throw new Error('LATTICE_ENTRY_INVALID')
   verifyLatticeLocks()
-  const dispatcher = createLatticeDispatcher({ core: createLatticeCore({ cli: createLatticeCli() }) })
+  const diagramGate = createDiagramGate()
+  const dispatcher = createLatticeDispatcher({ core: createLatticeCore({ cli: createLatticeCli({ diagramEnv: diagramGate.env }), diagramGate }) })
   createLatticeChildChannel({ dispatcher })
 } catch {
   process.stderr.write('LATTICE_START_FAILED\n')

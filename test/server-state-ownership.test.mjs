@@ -51,6 +51,17 @@ test('本体5状態とAPNsだけを専用owner/modeへ準備し、席の文書�
   assert.equal(await readFile(join(f.root, 'state/call-bridge/headers'), 'utf8'), 'synthetic')
 })
 
+test('diagram gate permission files stay readable by seats after maintenance, in both directions', async t => {
+  const f = await fixture(t)
+  await f.put('state/diagram-gate/config.json', '{}'); await f.put('state/diagram-gate/sessions/bot-a.json', '{}'); await f.put('state/diagram-gate/other', 'x')
+  for (const direction of ['to-server', 'to-legacy']) {
+    await f.run(direction)
+    for (const path of ['state/diagram-gate', 'state/diagram-gate/sessions']) assert.equal(await f.mode(path), 0o711, path)
+    for (const path of ['state/diagram-gate/config.json', 'state/diagram-gate/sessions/bot-a.json']) assert.equal(await f.mode(path), 0o644, path)
+    assert.equal(await f.mode('state/diagram-gate/other'), 0o600)
+  }
+})
+
 test('逆方向は現在の全本体ファイルをUID1000へ戻し、新しい状態の内容を巻き戻さない', async t => {
   const f = await fixture(t)
   await f.put('state/ai-control.json', '{"paused":true}'); await f.run('to-server')

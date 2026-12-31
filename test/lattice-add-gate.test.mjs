@@ -86,7 +86,7 @@ test('todo start runs on the first call; an accepted one carries the check remin
   for (const value of [0, null]) {
     code = value
     const out = await call(start, null, 'bot-b', 'bellteam')
-    assert.ok([`bellteam/p1/t01`, OWNER_SKILL, 'SECTION diagrams', 'RULE completion.root-cause', 'todo retract'].every(word => out.advisory.includes(word)), out.advisory)
+    assert.ok([`bellteam/p1/t01`, OWNER_SKILL, '設計図', 'RULE completion.root-cause', 'todo retract'].every(word => out.advisory.includes(word)), out.advisory)
     if (value === 0) assert.deepEqual(out.result, { advisory: { coverage: 'verified' } })
   }
   code = 2

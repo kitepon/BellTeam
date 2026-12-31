@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-31T00:28:43Z",
-  "expiresAt": "2027-01-07T00:28:43Z",
+  "publishedAt": "2026-12-31T01:23:13Z",
+  "expiresAt": "2027-01-07T01:23:13Z",
   "releases": [
     {
       "componentId": "usage",
@@ -491,8 +491,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "498e51bfc1bf8169bde99ce303f9b7822a5fc2dd",
-      "versionId": "18f16f7c8417ed0fa506945143569305073d9274b95c0f90944dd38ee11ecc70",
+      "sourceCommit": "a1fff8da433ac40df4b67fcce7f61c94035d5fed",
+      "versionId": "c193cfcdf89369c5012e0e3bd7015d50036c6d93f76c9bd39a2819c11bdb4b1a",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -500,16 +500,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T001008Z/execution-498e51bfc1bf8169bde99ce303f9b7822a5fc2dd-linux-amd64.tar.gz",
-          "bytes": 4161062,
-          "sha256": "18f16f7c8417ed0fa506945143569305073d9274b95c0f90944dd38ee11ecc70"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T010508Z/execution-a1fff8da433ac40df4b67fcce7f61c94035d5fed-linux-amd64.tar.gz",
+          "bytes": 4161339,
+          "sha256": "c193cfcdf89369c5012e0e3bd7015d50036c6d93f76c9bd39a2819c11bdb4b1a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T001008Z/execution-498e51bfc1bf8169bde99ce303f9b7822a5fc2dd-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10876,
-          "sha256": "e09ddba8a850e28f744a2983e0f53f74404b5b2ba44bec27a3828ff4c93315ba"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T010508Z/execution-a1fff8da433ac40df4b67fcce7f61c94035d5fed-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10849,
+          "sha256": "67b0c983fc58b04e942ae515980ac3947f065529161d04a84291caf200fed392"
         },
-        "signerCommit": "498e51bfc1bf8169bde99ce303f9b7822a5fc2dd"
+        "signerCommit": "a1fff8da433ac40df4b67fcce7f61c94035d5fed"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -519,13 +519,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "メモリが足りなくなった時は、席で動かしている重いコマンドから先に終了し、ほかの席や本体の処理が巻き込まれにくいようにしました。"
+        "Gemini Web の分身の席に添付した画像が読めず、配送に失敗していたのを直しました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "498e51bfc1bf8169bde99ce303f9b7822a5fc2dd",
-      "versionId": "ea9e92d77d7ea4ade7b18ad75e1e7b802aea2e5d9fa18d418fd74f7751a0ea99",
+      "sourceCommit": "a1fff8da433ac40df4b67fcce7f61c94035d5fed",
+      "versionId": "ee4a7a69134dca037776a96f7faac8b2ef2c14636c6c39f7db449c876af69f60",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -533,16 +533,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T001008Z/execution-498e51bfc1bf8169bde99ce303f9b7822a5fc2dd-linux-arm64.tar.gz",
-          "bytes": 4161062,
-          "sha256": "ea9e92d77d7ea4ade7b18ad75e1e7b802aea2e5d9fa18d418fd74f7751a0ea99"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T010508Z/execution-a1fff8da433ac40df4b67fcce7f61c94035d5fed-linux-arm64.tar.gz",
+          "bytes": 4161339,
+          "sha256": "ee4a7a69134dca037776a96f7faac8b2ef2c14636c6c39f7db449c876af69f60"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T001008Z/execution-498e51bfc1bf8169bde99ce303f9b7822a5fc2dd-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10845,
-          "sha256": "5d106a9e1990476362b56aaf65e5c002fd8d1b8376f9e15c16bcb1c81aa75dda"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T010508Z/execution-a1fff8da433ac40df4b67fcce7f61c94035d5fed-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10704,
+          "sha256": "930e9babf6b607096eeab6035c761e497812021fb8b752ed491530c534f0483e"
         },
-        "signerCommit": "498e51bfc1bf8169bde99ce303f9b7822a5fc2dd"
+        "signerCommit": "a1fff8da433ac40df4b67fcce7f61c94035d5fed"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -552,7 +552,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "メモリが足りなくなった時は、席で動かしている重いコマンドから先に終了し、ほかの席や本体の処理が巻き込まれにくいようにしました。"
+        "Gemini Web の分身の席に添付した画像が読めず、配送に失敗していたのを直しました。"
       ]
     },
     {
@@ -709,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "e8318188effbe26e601742f41e1b68149479e6b5",
-      "versionId": "sha256:c3dc8f9ce755f4b239c617b44d3bc3b99929797bc087cbda3e79ca1e19e1941b",
+      "sourceCommit": "570a1179a2abff66f54b67382af5595518b3699e",
+      "versionId": "sha256:898144d59fdfda71ee80b389a3198259be2ebb016723247f7b9a8c69fed15833",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c3dc8f9ce755f4b239c617b44d3bc3b99929797bc087cbda3e79ca1e19e1941b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:898144d59fdfda71ee80b389a3198259be2ebb016723247f7b9a8c69fed15833"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -727,22 +727,25 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "Claude への依頼が使用量の上限やAPIのエラーで終わった時は、次の依頼を送った後に結果を確かめても、その理由で知らされるようにしました。",
-        "続きから起こしたまま何も送っていない席も、しばらく使わなければ休眠するようにしました。",
-        "休眠の前の設定の確認で、AIの会話に /model などの文字が届いたり、選択画面が開いたままになったりしないようにしました。"
+        "メモリが足りなくなった時は、席で動かしている重いコマンドから先に終了し、ほかの席や本体の処理が巻き込まれにくいようにしました。",
+        "AIをまとめて停止している間に時刻を過ぎた1回だけの予定は、再開した時に実行します。",
+        "AIをまとめて停止している間の工程表の催促は、再開後にたまって届かないようにしました。",
+        "これまでの版では、Codex の子の会話の記録が、写されないまま削除されることがありました。今回の版で直し、枝分かれや子を含むまとまりの単位で、残すか消すかを決めます。",
+        "外部の機器サービス（Tuya）の呼び出しで、使えない地域の指定「jp」を受け付けないようにしました。",
+        "本体を更新する時に、使っていない古い部品の版を自動で消すようにしました。使っている版、戻し先の版、更新の途中の版は残します。消すのは本体が止まっている間だけで、空き容量は更新の後に順に増えます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "e8318188effbe26e601742f41e1b68149479e6b5",
-      "versionId": "sha256:c3dc8f9ce755f4b239c617b44d3bc3b99929797bc087cbda3e79ca1e19e1941b",
+      "sourceCommit": "570a1179a2abff66f54b67382af5595518b3699e",
+      "versionId": "sha256:898144d59fdfda71ee80b389a3198259be2ebb016723247f7b9a8c69fed15833",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c3dc8f9ce755f4b239c617b44d3bc3b99929797bc087cbda3e79ca1e19e1941b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:898144d59fdfda71ee80b389a3198259be2ebb016723247f7b9a8c69fed15833"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -752,9 +755,12 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "Claude への依頼が使用量の上限やAPIのエラーで終わった時は、次の依頼を送った後に結果を確かめても、その理由で知らされるようにしました。",
-        "続きから起こしたまま何も送っていない席も、しばらく使わなければ休眠するようにしました。",
-        "休眠の前の設定の確認で、AIの会話に /model などの文字が届いたり、選択画面が開いたままになったりしないようにしました。"
+        "メモリが足りなくなった時は、席で動かしている重いコマンドから先に終了し、ほかの席や本体の処理が巻き込まれにくいようにしました。",
+        "AIをまとめて停止している間に時刻を過ぎた1回だけの予定は、再開した時に実行します。",
+        "AIをまとめて停止している間の工程表の催促は、再開後にたまって届かないようにしました。",
+        "これまでの版では、Codex の子の会話の記録が、写されないまま削除されることがありました。今回の版で直し、枝分かれや子を含むまとまりの単位で、残すか消すかを決めます。",
+        "外部の機器サービス（Tuya）の呼び出しで、使えない地域の指定「jp」を受け付けないようにしました。",
+        "本体を更新する時に、使っていない古い部品の版を自動で消すようにしました。使っている版、戻し先の版、更新の途中の版は残します。消すのは本体が止まっている間だけで、空き容量は更新の後に順に増えます。"
       ]
     },
     {

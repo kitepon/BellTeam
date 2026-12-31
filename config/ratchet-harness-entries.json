@@ -7,7 +7,7 @@
     "claude": {
       "PreToolUse": [
         {
-          "matcher": "Bash|Read|Edit|Write|MultiEdit|NotebookEdit|read_file|search_replace|write|mcp__.*_pull_request",
+          "matcher": "Bash|Read|Edit|Write|MultiEdit|NotebookEdit|read_file|search_replace|write|mcp__.*(_pull_request|patch_files|push_files|create_or_update_file|delete_file)",
           "hooks": [
             {
               "type": "command",
@@ -20,7 +20,7 @@
     "codex": {
       "PreToolUse": [
         {
-          "matcher": "Bash|apply_patch|Write|Edit|MultiEdit|NotebookEdit|mcp__.*_pull_request",
+          "matcher": "Bash|apply_patch|Write|Edit|MultiEdit|NotebookEdit|mcp__.*(_pull_request|patch_files|push_files|create_or_update_file|delete_file)",
           "hooks": [
             {
               "type": "command",

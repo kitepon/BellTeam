@@ -385,7 +385,7 @@ flowchart LR
 
 | Port | Entry and I/O | State owner | Failure |
 | --- | --- | --- | --- |
-| `clones.held` (effect) | `{botId, readyKeys, inProgressCloneTasks}` -> `{available:true, heldTaskKeys, leasedTaskKeys, openKeys}` or `{available:false}`; no CLI call behind it | seat-clones | `available:false` means temporarily unreachable only: the sweep skips only in-progress cards whose `started.session` is a clone session. An absent or disabled module answers available with nothing held |
+| `clones.held` (effect) | `{botId, readyKeys, inProgressCloneTasks, drawingKeys?}` (`drawingKeys` = the ready drawing tasks, no clone for them; omitted when empty) -> `{available:true, heldTaskKeys, leasedTaskKeys, openKeys}` or `{available:false}`; no CLI call behind it | seat-clones | `available:false` means temporarily unreachable only: the sweep skips only in-progress cards whose `started.session` is a clone session. An absent or disabled module answers available with nothing held |
 | `turns.workingSince` (effect, optional) | `{botIds}` (1-200, as `turns.read`) -> `{workingSince: {botId: epoch ms or null}}`: since when the main seat has been `working` | Body (execution transport) | an older body or engine, a throw, `null` or a future time: no grace, dispatch as before |
 | `clones.dispatch` (effect) | `{botId, mainRunning, allowSpawn, nudgePrompt, readyTasks, inProgressCloneTasks}` -> `{spawnedCloneId}` | seat-clones (re-checks under its own lock) | logged; the next tick tries again |
 | `clones.leaseOf` | `{taskKey}` -> `{lease: {cloneId, sessionName, state} or null}` | seat-clones | unknown allows the main start |
@@ -400,7 +400,7 @@ Refusals travel as values, not effect errors, so the IPC error list does not gro
 
 **Step 1, before the working / cooldown / cap skips** (every Bot with ready or in-progress cards on a chart whose reminder switch is ON; no CLI call): `clones.held`.
 
-- `readyKeys`: all ready keys. `inProgressCloneTasks`: in-progress cards whose `started.session` is a clone session (also repairs a lost `bind`).
+- `readyKeys`: all ready keys. `drawingKeys`: those whose display read carries `drawing` ([Diagram gate](#diagram-gate-permission-entries)). `inProgressCloneTasks`: in-progress cards whose `started.session` is a clone session (also repairs a lost `bind`).
 - `heldTaskKeys` are removed from the main seat's message, except a `ready` card that was retracted or started before (it has `startedAt`, or a retract record), because `seat-clones` keeps a clone's lease on a retracted key while that clone runs. An `in-progress` card held by a session that is not a clone session (main took it over) stays too. A message left empty is not sent.
 - `leasedTaskKeys`: every key leased before `folded`. `openKeys`: ready keys a clone could be spawned for now.
 
@@ -534,7 +534,7 @@ Owner 2026-12-04 19:34 JST (`plan backchain` draft lanes), Owner 2026-12-10 21:4
   - First call of a `(caller Bot from, lane Bot)` pair (key `plan|from|laneBot`): nothing runs; the tool errors `TODO_ADD_OWNER_CHECK_REQUIRED` naming each unarmed lane Bot (`name`, `jobTitle / assignment / role`, `id`) and asking the caller to verify ownership with skill `assign-owner` (`who-owns.mjs`). Next call for the pair runs; the pass is spent when Lattice accepts the write (`exitCode === 0` or `LATTICE_WRITE_PENDING`). A refused write keeps the pass.
 - **Task-start reminder (Owner 2026-12-30 01:34 JST; replaces the former two-call start gate)**: `todo start` runs on the first call; the wrapper keeps no key and refuses nothing for it.
   - Trigger: `args` start `todo start` (not `--help`/`-h`, not `--dry-run`) with both `--plan <P>` and `--task <T>`, answered with `exitCode === 0` or `LATTICE_WRITE_PENDING`. A start Lattice refuses carries only Lattice's own refusal.
-  - Effect: the tool result gains a top-level `advisory` string, `{ ...response, advisory }` (the field the acceptance-lane advisory uses; `response.result.advisory`, Lattice's witness object, is never touched): check with skill `assign-owner` (`who-owns.mjs`) that the task is in your scope, that the target diagrams exist and reflect prior steps (`SECTION diagrams`), and for a bug prove the upstream root cause before editing code (`RULE completion.root-cause`); if it is out of scope or a diagram is missing or stale, run `todo retract` and remand to the coordinator or creator. Main and clone seats get the same text. Nothing else in the result changes. The `lattice` tool description says the start runs first time and drops the old two-call text; the task card is not repeated (Lattice's start answer carries the design memo and done condition).
+  - Effect: the tool result gains a top-level `advisory` string, `{ ...response, advisory }` (the field the acceptance-lane advisory uses; `response.result.advisory`, Lattice's witness object, is never touched): check with skill `assign-owner` (`who-owns.mjs`) that the task is in your scope and for a bug prove the upstream root cause before editing code (`RULE completion.root-cause`); if it is out of scope, run `todo retract` and remand to the coordinator or creator. The diagrams are asked for at the first code write, not here ([Diagram gate](#diagram-gate-permission-entries)). Main and clone seats get the same text. Nothing else in the result changes. The `lattice` tool description says the start runs first time and drops the old two-call text; the task card is not repeated (Lattice's start answer carries the design memo and done condition).
 - **Read-to-Arm (task `audit-mcp-efficiency-20261222`; Owner direction 2026-12-22 via Eternity/Trony; audited `t2`)**: a read that already shows the caller what the plan-write refusal would have told it arms the same key, so the first write runs. An unread key is refused exactly as above. Port (lattice provides `lattice-read-arm`; caller: integration): `addGate.armRead(from, botIds: string[]) -> void`, synchronous, never throws.
   - **Lanes**: a successful seat `get_bot` / `list_bots` calls `armRead(from, ids)` with exactly the Bot ids in the returned result (a filtered `list_bots` arms only the matches; `get_self`, errors and the Owner seat arm nothing). Members emits `onRolesRead(from, botIds)` (Belorta, `t1a`); integration (`src/mcp-tools.mjs`, Molly) passes it to `addGate.armRead` and to the send gate's `armRead` of the same signature (N102, `t1b`). Members imports neither gate.
   - **Forks**: a fork seat (`context.fork`) arms nothing: its reads are not the parent Bot's reads. Integration skips the callback and passes `fork` to the lattice handler.
@@ -901,6 +901,78 @@ Public source names no Bot (Stage-3 F9). A null `createdBy` is never `coordinato
 
 Consumers of `coordinator`: the apps (badge, order) and the Approval Box extension's chart choice (`link-plan.mjs` falls back to the coordinator chart). An installation that wants one coordinator among several 統括 Bots writes the file **before** the module that reads it goes live.
 
+## Diagram gate (permission entries)
+
+Contract: BellTeam "no code without the diagrams of its goal" (audited 2026-12-31), chart `bellteam/feat-diagram-gate-20261231`; this module's share is P1, P2, P4, P6 and the two files of its section 9. Lattice side: `docs/architecture/dfd-task-diagrams.md` in the Lattice repository (0.141.0, the new minimum). Ratchet judges; this module only writes what it reads.
+
+### Function diagram
+
+```mermaid
+flowchart LR
+  Host["host: state/diagram-gate/config.json"]
+  Seat["seat tool lattice (body, mcp.mjs)"]
+  subgraph Child["lattice child"]
+    Core["core.mjs: run, nudge"]
+    Gate["diagram-gate.mjs: list, fetch, entries"]
+    Cli["cli.mjs: env LATTICE_DIAGRAM_STORES / _REPOS"]
+  end
+  Lattice["lattice CLI"]
+  Body["body effect members.list {sessions}"]
+  Files["state/diagram-gate/sessions/&lt;session&gt;.json"]
+  Ratchet["Ratchet (reads only)"]
+  Host --> Gate
+  Seat -->|"run: diagrams fetch, then todo diagrams set / need / start"| Core
+  Core --> Gate --> Cli --> Lattice
+  Gate -->|"main session name per Bot"| Body
+  Gate --> Files --> Ratchet
+```
+
+### Data flow
+
+```mermaid
+sequenceDiagram
+  participant S as Seat
+  participant M as mcp.mjs
+  participant C as child
+  participant L as Lattice
+  participant F as entry files
+  S->>M: todo diagrams set (or todo start with references)
+  M->>C: run ["diagrams","fetch", refs] (a read: no write lane)
+  C->>L: diagrams fetch --repo (listed only, 25 s)
+  M->>C: run the seat's command (write lane)
+  C->>L: the command
+  C->>L: display read of that chart
+  C->>F: rewrite the entries of that chart's tasks
+  C-->>S: Lattice's answer
+  Note over C,F: the nudge sweep rewrites every entry from all charts (restart, a move to another session, another seat's set)
+```
+
+### State
+
+| State | Event | Next State | Notes |
+| --- | --- | --- | --- |
+| not listed (no config, empty list) | any | not listed | no entry is read or written, no extra Lattice run; standalone behaviour |
+| not listed | the host lists a repository | listed, locked | the next sweep writes the entries and starts the first fetch of each repository without a store (600 s, not awaited) |
+| locked (no entry, or no task with `recorded:true`) | the session holds an in-progress task whose set is recorded | open | written before the seat's `start` / `set` answer returns; a set recorded by another seat: same chart at that seat's call, else the next sweep |
+| open | `done`, `retract`, `retire`, `need` of the last such task | locked | the file is removed when the session holds no task |
+| any | Body or child restart | same, then rewritten | files persist; the first sweep rewrites them |
+| any | main seat moves to another session (account slot, fallback) | locked, then rebuilt | the new name comes from `members.list`; at the next call on the chart or the next sweep |
+| any | a chart read is unverified or fails | same | that chart's rows are carried over unchanged |
+| listed | config unreadable | listed, no writes | Ratchet warns (its side); `set` is refused (`LATTICE_DIAGRAM_REPOS` empty) |
+| any | `members.list` refuses `sessions` (older body) | main seats have no entry | `jobTitle` is still asked (coordinator); clone entries are still written; ship the body first or together |
+
+### Rules
+
+- One entry per session that holds an in-progress task: `{schema:"bellteam.diagram-gate-session.v1", botId, sessionName, tasks:[{project, plan, task, recorded, branched}]}` (directories 0711, files 0644, rename). `recorded` and `branched` are Lattice's `diagrams` display field.
+- Session of a task: Lattice's `started.session` when it is a clone session, else the current main session of `started.agent` (`members.list {sessions:true}`: the body answers `transport.session(bot) ?? bot.session ?? bot.id`; container and remote seats alike). A name that does not match `^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$` makes no file. A task started by a clone stays in that clone's entry until it is started again. Fork and side sessions get no entry.
+- Triggers: before the answer of an accepted seat `todo start|done|retract|retire|diagrams set|diagrams need`, `plan create|revise|backchain`, `session-context`, an Owner-task write and an unblock (that chart); at each child generation's `deliver` and every nudge sweep, the first three minutes included (all charts, reminder switches included or not; not while all AI is stopped). Rows are kept per chart, seeded from the files; writes are synchronous, so two charts never interleave. `state/diagram-gate` and `sessions/` are set to 0711 and files to 0644 whatever the umask; the bare stores live in `state/lattice-module/diagram-stores`. A failed rewrite is logged (`lattice-diagram-gate`) and never fails the seat call.
+- Fetch: the body calls `run ["diagrams","fetch",<refs>]` before `todo diagrams set` or a `todo start` carrying references; `diagrams` is refused from a seat. The child fetches the listed repositories the references name (`owner/repo@`; a reference without one: all listed), in parallel, 25 s each. It reads no chart and takes no lane or lock. A failure is ignored here: `set` answers with Lattice's own reason.
+- shortcut: the fetch passes no credential; every listed repository is public today. A private one answers `DIAGRAM_REPO_AUTH_FAILED`; add a read-only credential to this fetch only before listing it.
+- `todo diagrams need` clears the retract hold of the caller's task and the `--also` tasks. The nudge sweep passes the ready drawing tasks to `clones.held` as `drawingKeys` (omitted when empty).
+- Environment of every Lattice run: not listed, neither `LATTICE_DIAGRAM_STORES` nor `LATTICE_DIAGRAM_REPOS` (standalone); config there but unreadable, the store root and an empty list.
+- For the integrator: `server-state-ownership.mjs` must keep these modes (`state/diagram-gate` and `sessions/` 0711, `config.json` and entries 0644).
+- Guard: none here. This module refuses nothing; a missing entry means "no task", which Ratchet's refusal ends with `todo start` or `set`.
+
 ## Size budget per hop (a457; root of a453's two failures, 2026-11-19)
 
 Why: the chart crosses each hop as one whole-chart message and the hops have fixed caps; what crossed had no bound and no stated size, and #1946 raised the first cap without following the bytes to the second. Every hop below states what crosses, what it grows with, its cap and bellteam's size on 2026-11-19.
@@ -956,6 +1028,7 @@ One release train with Body, `lattice` and `members` (Centi rabbit pre-acceptanc
 - Release with 0.127.1 (Snow White 2026-12-13, gitHead ae214f78, shasum 48cc89ca; Lattice #374/#375/#379/#380): `chart repo sync` sweeps stale `tmp_pack_*` (older than 10 minutes) before fetch and ends the fetch with SIGTERM after 90 s, before the host's 120 s SIGKILL (the child's `chart repo sync` call, K7, is unchanged); `plan backchain` drafts accept explicit goal-link steps; no CLI or schema break. BellTeam: pin `>=0.127.1`, lock 0.127.1. To check after the body rollout: the first `chart repo sync` frees the stale `tmp_pack_*` under `/srv/bellteam/state/lattice` and no new ones pile up.
 - Release with 0.127.0 (Snow White 2026-12-13, Lattice #376/#377, gitHead 2e7d4740, Owner decision): `plan create`, `plan revise` and `plan backchain` inputs (schemas v4/v5/v6) require `kind: "task" | "bug"` on every task; omitted, empty or `null` is refused `INPUT_INVALID`. Stored plans without `kind` read unchanged; no store, hub or bridge change. BellTeam: the seat gate `TASK_KIND_REQUIRED` (Two-step owner gates, #4186) refuses the same input first; the L20 decision draft sets `kind: "task"`; pin `>=0.127.0` (lock 0.127.0, integrity checked against npm, shasum ec96dbca). Real-CLI fixtures in `test/lattice-owner-task.test.mjs` carry `kind`.
 - Release with 0.124.2 (Lattice PRs [#355](https://github.com/kitepon/Lattice/pull/355) and [#356](https://github.com/kitepon/Lattice/pull/356), Snow White 2026-12-12, outage: the bellteam chart held 256 plans and `plan create` failed at activation): removes the 256-member manifest cap, and a failed activation leaves no published bytes, so a retry with the same key succeeds. The seat CLI contract, JSON schemas and store format are unchanged; no module code change. The lock moves to 0.124.2 (minimum `>=0.124.2`).
+- Release with 0.141.0 (Snow White 2026-12-31, Lattice #427): `todo diagrams set|need|show`, `diagrams fetch` and the display field `diagrams` ([Diagram gate](#diagram-gate-permission-entries)). A chart holding a recorded set is refused by every older Lattice, so the child and the Body builtin are never rolled back below 0.141.0 once a set exists, and every host reading the chart is on it before the first `set`. The lock moves to 0.141.0 (minimum `>=0.141.0`).
 - Release with 0.124.3 (Lattice #358–361) removes fixed limits on growing chart state. The child continues to use K1–K8 through the published CLI. The lock resolves 0.124.3 (minimum `>=0.124.3`).
 - Release with 0.124.1 (Lattice PRs [#352](https://github.com/kitepon/Lattice/pull/352) and [#353](https://github.com/kitepon/Lattice/pull/353)): serializes automatic runtime-error reporting across processes and treats contention before a detached sensor MCP daemon binds as a clean exit. The seat CLI and sensor MCP contracts and the chart store format are unchanged. The lock moves to 0.124.1 (minimum `>=0.124.1`).
 - Release with 0.124.0 (Snow White 2026-12-08, #345/#346, Owner 5-harness symmetry): `lattice hooks install|status|uninstall|emit --host antigravity|grok` (and `setup --host grok`) join claude, codex and cursor. The container E1 registers the hook for antigravity and grok (L22). Additive; no store, wire or host change. The lock moves to 0.124.0 (minimum `>=0.124.0`).
