@@ -57,8 +57,8 @@ test('a stall names the blocking call (even one that throws) and what was in fli
   t.after(watchLoopStalls({ processName: 'body', thresholdMs: 200, intervalMs: 20, write: line => lines.push(line) }))
   await sleep(60)
   const slow = beginOperation('accounts.list'), done = beginOperation('a b:c,d"e')
-  assert.equal(timeOperation('quick', () => 7), 7)
   await sleep(60) // in flight before the stall begins
+  assert.equal(timeOperation('quick', () => 7), 7)
   assert.throws(() => timeOperation('seat.spawn', () => { block(300); throw new Error('boom') }), /boom/)
   done(); done()
   await sleep(100)
