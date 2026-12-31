@@ -4,7 +4,8 @@
 // syntax (bash -n) or unescaped backtick (`) command substitution is denied before an interactive permission dialog can stall an unattended seat,
 // and a foreground CI/release wait (watch, a polling loop with sleep >= 10 s, sleep >= 5 s then a gh lookup) is denied with the start_process_wait route.
 // gh pr create / gh pr merge (and the GitHub MCP create_pull_request / merge_pull_request) are gated on testgate verify-tree and green CI (see PR gates below).
-// An edit of a code file (Claude, Grok, Codex, Cursor, Antigravity) is denied unless its owner module's README was read in this session (per-session ledger in the OS temp dir) or the file has no owner.
+// An edit of a code file (Claude, Grok, Codex, Cursor, Antigravity) is denied unless the file has an owner module whose README was read in this session (per-session ledger in the OS temp dir);
+// for a module that has moved to the diagram system, its module.c4 read, or shown by todo start (diagram-gate session entry), counts too.
 // BELLTEAM_RATCHET_PROFILE=public (the public server image's entries): no in-house gate (diagram-first, bug lock, push/CI/PR/release, syntax); the
 // oversized-call deny and the unreadable/failed-rules warning still apply to upstream's evaluation of the listed rules.
 // Exit 0 always; the only thing stored is the tiny per-session read ledger above. See docs/architecture/modules/ratchet/README.md.
@@ -85,15 +86,23 @@ export function shellSyntaxIssue(command, toolName = '') {
   return null
 }
 
-// Diagram first: an edit of a code file needs its owner module's README read (or edited) in this session, and an owner at all.
-// "Read" is a tiny per-session ledger in the OS temp dir (any hook call that names a module README adds it), so it works the same for every harness and OS.
+// Diagram first: an edit of a code file needs its owner module's diagram read (or edited) in this session, and an owner at all. The diagram is the README,
+// or module.c4 once the module has moved. "Read" is a tiny per-session ledger in the OS temp dir (any hook call that names the file adds it), so it works the same for every harness and OS.
 const MODS = 'docs/architecture/modules'
 const EDIT = /^(Edit|Write|MultiEdit|NotebookEdit|StrReplace|Delete|write|search_replace|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|sed_file|apply_patch)$/
-const README = /docs\/architecture\/modules\/([^\/\s"']+)\/README\.md/gi
-const readmeIds = (text) => [...String(text).replace(/\\+/g, '/').matchAll(README)].map((m) => m[1].toLowerCase())
-export function noteReads(sid, text) { ledgerAdd(sid, readmeIds(text)) }
+const DIAGRAM = /docs\/architecture\/modules\/([^\/\s"']+)\/(README\.md|module\.c4)/gi
+// ledger keys: <id> for a README, c4:<id> for a module.c4
+const diagramIds = (text) => [...String(text).replace(/\\+/g, '/').matchAll(DIAGRAM)].map((m) => (/c4$/i.test(m[2]) ? 'c4:' : '') + m[1].toLowerCase())
+export function noteReads(sid, text) { ledgerAdd(sid, diagramIds(text)) }
 export const readNoted = (sid, id) => ledgerHas(sid, id.toLowerCase())
-// readCheck(id, readmePath) says whether that module's README was read in this session
+// Moved (diagrams README "State transitions"): module.c4 is the module's only drawing. Judged without the diagram tools: no unclassified connection,
+// no state table left (module.json "stateful") and no drawing left in the README.
+function moved(dir, module, io, join) {
+  const text = (file) => { try { return io.readFileSync(join(dir, file), 'utf8') } catch { return null } }
+  const c4 = text('module.c4')
+  return c4 !== null && !/\[unclassified\]/.test(c4) && !module.stateful && !/^\s*```\s*mermaid/m.test(text('README.md') ?? '')
+}
+// readCheck(id, path) says whether that module's diagram was read in this session; id is c4:<id> for its module.c4
 export function diagramIssue(file, readCheck, io = { existsSync, readdirSync, readFileSync }) { // io: injectable so tests can fake a Windows tree on Linux
   const { existsSync, readdirSync, readFileSync } = io
   const win = typeof file === 'string' && /^[A-Za-z]:[\\/]/.test(file) // remote Windows seats send C:\... paths
@@ -103,14 +112,29 @@ export function diagramIssue(file, readCheck, io = { existsSync, readdirSync, re
   while (!existsSync(join(root, MODS))) { const up = dirname(root); if (up === root) return null; root = up } // not a BellTeam-style repo: no diagrams to demand
   const rel = relative(root, resolve(file)).replaceAll('\\', '/')
   if (rel.startsWith(MODS + '/') || !CODE.test(rel)) return null
-  const owners = []
+  const owners = [], manifests = {}
   for (const id of readdirSync(join(root, MODS))) {
     let m; try { m = JSON.parse(readFileSync(join(root, MODS, id, 'module.json'), 'utf8')) } catch { continue }
-    if ([...(m.source ?? []), ...(m.parentSource ?? [])].some((s) => rel === s || rel.startsWith(s.replace(/\/$/, '') + '/'))) owners.push(id)
+    if ([...(m.source ?? []), ...(m.parentSource ?? [])].some((s) => rel === s || rel.startsWith(s.replace(/\/$/, '') + '/'))) { owners.push(id); manifests[id] = m }
   }
   if (!owners.length) return `${rel} is listed in no module.json source`
-  const missing = owners.filter((id) => !readCheck(id, join(root, MODS, id, 'README.md')))
-  return missing.length ? `read ${missing.map((id) => join(root, MODS, id, 'README.md')).join(' and ')} first` : null
+  const missing = owners.flatMap((id) => {
+    const dir = join(root, MODS, id), readme = join(dir, 'README.md'), c4 = join(dir, 'module.c4')
+    if (readCheck(id, readme)) return []
+    if (!moved(dir, manifests[id], io, join)) return [readme]
+    return readCheck('c4:' + id, c4) ? [] : [c4]
+  })
+  return missing.length ? `read ${missing.join(' and ')} first` : null
+}
+
+// Modules whose diagrams a held task's todo start showed: written into the diagram-gate session entry by BellTeam's lattice module.
+export function shownModules(dir, botId, sessionName, io = { readFileSync }) {
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(sessionName ?? '')) return new Set()
+  try {
+    const e = JSON.parse(io.readFileSync(join(dir, 'sessions', sessionName + '.json'), 'utf8'))
+    if (e.schema !== 'bellteam.diagram-gate-session.v1' || e.botId !== botId || e.sessionName !== sessionName) return new Set()
+    return new Set(e.tasks.flatMap((t) => t.shownModules ?? []).map((id) => String(id).toLowerCase()))
+  } catch { return new Set() } // no entry: judged by the read ledger alone
 }
 
 // Claude's transcript names its tool calls; other harnesses rely on the ledger alone.
@@ -362,10 +386,11 @@ function main() {
   // A remote seat that also posts to the Body (BELLTEAM_RATCHET_URL) gets the restriction rule from there, so this copy stays silent.
   const remind = (out) => { if (publicProfile || process.env.BELLTEAM_RATCHET_URL) return out; try { return withRestrictionRule(harness, out, JSON.parse(raw.toString())) } catch { return out } }
   let diagram = null // both profiles; silent until the host lists a repository
+  const project = process.env.BELLTEAM_PROJECT?.replace(/[\\/]+$/, '')
+  const seat = project ? { dir: join(process.env.BELLTEAM_ROOT || dirname(dirname(project)), 'state', 'diagram-gate'), botId: project.split(/[\\/]/).pop(), sessionName: process.env.AITERM_SESSION_ID } : null
   try {
-    const i = JSON.parse(raw.toString()), project = process.env.BELLTEAM_PROJECT?.replace(/[\\/]+$/, '')
-    if (project) diagram = diagramGate({ ...i, cwd: i.cwd ?? i.workspace_roots?.[0] ?? i.workspacePaths?.[0] ?? process.cwd() },
-      { dir: join(process.env.BELLTEAM_ROOT || dirname(dirname(project)), 'state', 'diagram-gate'), botId: project.split(/[\\/]/).pop(), sessionName: process.env.AITERM_SESSION_ID })
+    const i = JSON.parse(raw.toString())
+    if (seat) diagram = diagramGate({ ...i, cwd: i.cwd ?? i.workspace_roots?.[0] ?? i.workspacePaths?.[0] ?? process.cwd() }, seat)
   } catch {}
   if (!publicProfile) try { // diagram first: decided here alone, upstream knows nothing about it; every call also feeds the read ledger
     const i = JSON.parse(raw.toString())
@@ -377,13 +402,14 @@ function main() {
       const files = editTargets(tool, args).map((f) => (/^([A-Za-z]:[\\/]|\/)/.test(f) || !i.cwd ? f : (/^[A-Za-z]:[\\/]/.test(i.cwd) ? win32 : posix).join(i.cwd, f)))
       noteReads(sid, files.join('\n')) // editing a README counts as reading it
       let readable = false; try { readable = !!transcript && readFileSync(transcript, 'utf8') !== null } catch {}
-      const readCheck = (id, readme) => (!sid && !readable) || readNoted(sid, id) || (!!transcript && transcriptHas(transcript, readme)) // nothing to judge by: let it through
-      const why = denyAll([diagram?.deny, ...files.map((f) => bugLockIssue(f)), ...files.map((f) => { const w = diagramIssue(f, readCheck); return w && `bellteam: [diagram-first] ${w}. Read the owner module's docs/architecture/modules/<id>/README.md (or list the file in a module.json source) before editing code.` })])
+      const shown = seat ? shownModules(seat.dir, seat.botId, seat.sessionName) : new Set()
+      const readCheck = (id, path) => (!sid && !readable) || readNoted(sid, id) || (!!transcript && transcriptHas(transcript, path)) || (id.startsWith('c4:') && shown.has(id.slice(3).toLowerCase())) // nothing to judge by: let it through
+      const why = denyAll([diagram?.deny, ...files.map((f) => bugLockIssue(f)), ...files.map((f) => { const w = diagramIssue(f, readCheck); return w && `bellteam: [diagram-first] ${w}. Read the named diagram of the owner module (or list the file in a module.json source) before editing code.` })])
       const answer = remind(why ? denyJson(harness, why) : diagram?.warn ? addWarning(harness, '', diagram.warn) : '')
       if (answer) process.stdout.write(answer)
       return
     }
-    noteReads(sid, JSON.stringify(args)) // a read tool or a shell command that names a module README
+    noteReads(sid, JSON.stringify(args)) // a read tool or a shell command that names a module README or module.c4
     noteCommand(sid, args.command ?? args.CommandLine) // gh pr list feeds the release-pr-sweep gate
     if (/^(Read|read_file|View|view_file|view_file_outline|view_code_item)$/.test(tool)) return // reads write nothing
   } catch {}
