@@ -87,7 +87,7 @@ Conversation reads the optional answer callback through the parent's `getStreamS
 
 ## 遠隔席のLAN入口と端末の組立て（C4）
 
-LANの端末で動く席は、公開入口の`/api/seat-mcp`へ席ごとの合言葉で直接つなぐ。内部入口:4181はloopbackのまま。合言葉の発行・確認・失効、端末coreの親への組立て、Owner HTTPとMCP道具の窓口は[remote-seat-ingress](remote-seat-ingress.md)が正本。
+別の端末で動く席は、SSHの逆方向転送を通して本体の127.0.0.1の待受`/api/seat-mcp`へ席ごとの合言葉でつなぐ。公開入口はこの経路を持たない。内部入口:4181はloopbackのまま。合言葉の発行・確認・失効、端末coreの親への組立て、Owner HTTPとMCP道具の窓口は[remote-seat-ingress](remote-seat-ingress.md)が正本。
 
 ## BellTeamMCPコンテナ向けの内部橋（C4b）
 
@@ -107,7 +107,7 @@ BellTeamMCPは1つのコネクタのまま、既定席（`BELLTEAM_DEFAULT_SEAT`
 
 流れの図: `integration_mcp_bridge`（`diagrams show integration_mcp_bridge`）。
 
-- 契約（付与）: Ownerの付与は、合言葉を確認した橋だけが`handle`の引数として渡す。ヘッダの値だけでは付与されない。:4181、:4183、LANの`/api/seat-mcp`は付与を渡さないので、席名`owner`は台帳のどのBotにも解決せず、400（`BELLTEAM_SEAT_UNRESOLVED`）で道具に届かない。席が名札を偽ってOwnerになることはない。
+- 契約（付与）: Ownerの付与は、合言葉を確認した橋だけが`handle`の引数として渡す。ヘッダの値だけでは付与されない。:4181、:4183、遠隔席の`/api/seat-mcp`は付与を渡さないので、席名`owner`は台帳のどのBotにも解決せず、400（`BELLTEAM_SEAT_UNRESOLVED`）で道具に届かない。席が名札を偽ってOwnerになることはない。
 - 道具: Ownerの一覧と呼び出しは次の3つだけ。`sendmessage`は`from: 'user'`でBotへ送る（Owner画面に出て、宛先のBotにはOwnerとして届く。他のBotの記録には何も残らない。宛先`user`と画像は断る）。`list_bots`と`list_messages`は読むだけ。
 - 断る道具: それ以外はすべて`OWNER_SEAT_TOOL_REFUSED`でBotの席名を求める。Bot個人の`remember`・`recall_memory`・`revise_memory`・`record_knowledge`・`search_knowledge`・`write_member_doc`に加え、`list_member_docs`・`read_member_doc`（呼んだ席自身のdocsだけを読む契約）と`lattice`（工程表のOwner行為者は席のMCPから届かせない契約、lattice README L26前後）も同じ。
 - 状態: セッションは席名`owner`のものとして既存のseat-mcpが持つ。Botの席のセッションidでは入れない。
@@ -278,7 +278,7 @@ shortcut: SM07の6時間は、席の数（数十）での記憶の上限が要�
 
 親は`history.page`へkind/id、URLから得たlimit/before/after文字列又はnull、Botのsecret/question二列又はRoomのsecret一列のid/atだけを渡す。本文は親が同snapshotで保持し、子が返したsource/indexを作者の閉DTO検証後に同位置へ戻す。子は履歴本文だけをsource:0で返す。既limit既定値・上限・小数・未知cursor・after全差分・同時刻順・has_more/remaining_beforeはN102が既timelinePageを使い保持する。guide取得の部分失敗も従来どおりカードを失わない。 a471-page-request-bound: cardsは親がページに入り得る分（各列の最後のlimit件。before/afterは基準時刻の前後）だけに絞り、絞って除いた各列の古い件数を入力`skipped`（cardsと同順の整数列、省略は全0）で渡す。子はskippedをremaining_beforeとhas_moreの判定に足す。基準時刻が分からない読み出しは従来どおり全件を渡す。詳細はmachine-stream.mdの「History pages of a long stream」。
 
-`recentViews`は入力順・重複を含む子のrecentBatch列を検証し、Mapの最後の値と既TimelineIndexへ戻す。GET botsだけがこの窓口を優先し（GET /api/roomsはRoom用の`rooms.recentViews`／`history.recentRooms`を一回だけ呼び、Roomごとの全件逐次取得をしない）、usage合成、認可/read pin、await後の在席/pending再確認と公開shapeは既members handlerのまま。timelineViews/timelineViewとRoom一覧の全件契約、exportは保持する。page/recentBatchは元actual completionを保持して待ち、失敗を空pageへ変えない。子の接点・DTO・stream分類の正本はN102の[会話process](../conversation/process.md)、共通coalesceはruntimeの[module IPC](../runtime/module-ipc.md)を参照する。
+`recentViews`は入力順・重複を含む子のrecentBatch列を検証し、Mapの最後の値と既TimelineIndexへ戻す。GET botsはこの窓口を優先する。会話の親組立がある本体では、application-servicesが`store.recentViews`を親の直接記録の読取りへ差し替えるので、子のrecentBatchは使わない（GET /api/roomsはRoom用の`rooms.recentViews`／`history.recentRooms`を一回だけ呼び、Roomごとの全件逐次取得をしない）、usage合成、認可/read pin、await後の在席/pending再確認と公開shapeは既members handlerのまま。timelineViews/timelineViewとRoom一覧の全件契約、exportは保持する。page/recentBatchは元actual completionを保持して待ち、失敗を空pageへ変えない。子の接点・DTO・stream分類の正本はN102の[会話process](../conversation/process.md)、共通coalesceはruntimeの[module IPC](../runtime/module-ipc.md)を参照する。
 
 ## 実行失敗の診断接続
 
@@ -405,7 +405,7 @@ Repair within the existing public schema: the plan refusal keeps the Host capabi
 
 流れの図: `integration_update_read`（`diagrams show integration_update_read`）。
 
-本段階ではcontainer個別plan/start/getだけがHost durable受付へ接続する。全体step計画と独立moduleの耐久操作ledgerはまだ未接続で、scope=allと各moduleの共通実行は理由付き503/無効を維持する。既個別module APIのcontrollerは複製しない。publicplanはHostのcurrent/target/期限をそのまま保存し、再構築した共通serviceでも同requestId結果へ結ぶ。publication.catalogは検証済catalogの識別/期限、publication.checkは直近feed確認であり、取得失敗を更新無しへ変えない。
+既個別module APIのcontrollerは複製しない。publicplanはHostのcurrent/target/期限をそのまま保存し、再構築した共通serviceでも同requestId結果へ結ぶ。publication.catalogは検証済catalogの識別/期限、publication.checkは直近feed確認であり、取得失敗を更新無しへ変えない。
 
 ## membersの親Owner権限と初回画像gate（結合候補）
 
@@ -437,7 +437,7 @@ Owner/rules更新ではcapturedAuthorizationを同channelへ渡し、子に値�
 
 流れの図: `integration_schedule_claim`（`diagrams show integration_schedule_claim`）。
 
-application-servicesはschedulerへ同transport.membersAdmissionとadmitWork:()=>aiControl.admit()を明示注入する。Bot claim/skipはfacadeでownerKind bot/ownerIdへ写像し同contextを転送、Roomは同parent writerへ渡す。claim後の全体停止は発行0/消化巻戻し0。commandJobs/03時/長時間commandは同parent schedulerに保持する。新結合試験は実scheduler+facade+MembersAdmissionで同lease継続とclaim後停止を確認し、native/実IPC/実予定発行の証明にはしない。作者715a79の成功群は再走しない。
+application-servicesはschedulerへ同transport.membersAdmissionとadmitWork:()=>aiControl.admit()を明示注入する。Bot claim/skipはfacadeでownerKind bot/ownerIdへ写像し同contextを転送。claim後の全体停止は発行0/消化巻戻し0。commandJobs/03時/長時間commandは同parent schedulerに保持する。新結合試験は実scheduler+facade+MembersAdmissionで同lease継続とclaim後停止を確認し、native/実IPC/実予定発行の証明にはしない。作者715a79の成功群は再走しない。
 
 削除とCLI実開始時のfresh読取：facade.removeは作者profile.removeへ同leaseを渡し、pending判定はremovals.readの明示receipt/intentだけを使う（失敗を不在にしない）。readCurrentBotIds(context)はprofiles.cli専用callbackであり、新rootに折り返さない。EpiのcreateMembersRuntimeEffectsへこの口を渡し、同唯一CLI Promise実開始時に最新botIdsから親固定projectを解決する。古いchild送信snapshotやCLI JSONを使わない。membersEffectの同一objectを保ちcallback creditも継承する。作者startMemberRemovalのstop引数位置衝突は本人へ修理依頼、未修理のまま通常採用しない。
 
@@ -469,7 +469,7 @@ For remote fork launch context, Execution supplies `forkCwd` from the trusted pa
 
 profile一覧は単一巨大resultを作らず、fresh snapshotのreceipt確認後、画像だけ同leaseの単一profile読取を逐次行う。確認済404の競合消失だけ除外し、503/unknownを空一覧にしない。表示pendingは認可Mapから除く。初回read失敗/構築失敗では子controllerを閉じ、正常稼働を偽装しない。runtimeの設定CLIqueueは同live leaseのprofiles.cli callbackで実開始時に最新IDsを得る。callback/session/fast/初期案内は旧opaqueを保持する。
 
-初期専用Owner grantが未確認なので固定内部proxyはMEMBERS_OWNER_GRANT_UNKNOWNで拒否する。通常席MCPのOwner更新権限を増やさず、任意body/role/comment/CLI JSONからgrantを作らない。Update inventoryは同controllerのcurrent/availableを読むが、共通module/all耐久executorは未接続のため理由付き無効を維持する。
+初期専用Owner grantが未確認なので固定内部proxyはMEMBERS_OWNER_GRANT_UNKNOWNで拒否する。通常席MCPのOwner更新権限を増やさず、任意body/role/comment/CLI JSONからgrantを作らない。Update inventoryは同controllerのcurrent/availableを読む。
 
 同じ通常sourceの新tracked設定consumerには、同execution clientと固定state/configuration-intentsを注入し、公開受付前に保存済みpendingを復元する。親UID1001/0700/0600・非上書き・TTL無しを保ち、membersのwriterや交換cleanupへ移さない。親gateとconfigurationRequestsを同transportへ同時注入する。正式0.63.6 pinと同source-imageで配布し、旧席の不明解除や本番回復は別工程。原要求の公開契約は[execution正本](../execution/configuration-requests.md)。
 
@@ -477,7 +477,7 @@ profile一覧は単一巨大resultを作らず、fresh snapshotのreceipt確認�
 
 流れの図: `integration_update_read`（`diagrams show integration_update_read`）。
 
-Hostの同read-only catalog窓口からweb-gateway/notifications/membersの正式選択だけを読む。発行元/署名/期限/失効はHost readerの責任で、共通側は閉じた選択schema・component/source/digest/immutable archive URL・platform・互換metadataを検証し公開JSONへ写像する。membersは厳密5keyと作者6値exact、旧moduleは厳密4keyを保持する。archiveの実bytesや現state検査をこのmetadata比較で代用しない。
+Hostの同read-only catalog窓口から`src/update-module-catalog.mjs`の閉じたcomponent一覧の正式選択を読む。発行元/署名/期限/失効はHost readerの責任で、共通側は閉じた選択schema・component/source/digest/immutable archive URL・platform・互換metadataを検証し公開JSONへ写像する。membersは厳密5keyと作者6値exact、旧moduleは厳密4keyを保持する。archiveの実bytesや現state検査をこのmetadata比較で代用しない。
 
 source不明/current nullはunknown、正式公開未供給/取得不能はpublished null、署名catalogの受入と直近publication確認失敗を分離する。各componentの障害は他moduleの正式情報や実availabilityを消さない。比較可能なbuiltin source又はrelease digestの一致だけをup_to_dateとし、module executor/all coordinatorの未接続は理由付きcapability falseのまま。GETは実行plan/worker/署名を作らない。既containerの耐久plan/start/getと同Host clientを共有し、controllerを複製しない。
 
@@ -614,12 +614,6 @@ executionのcapacity継続は既Messenger.sendmessage(input,options)へ親固定
 
 親はcreateModuleExchangeMutex一実体をmembers/conversation両assemblyへ渡し、両runtime controllerのreplaceが同runExclusiveへ入る。片側交換中に他方が新しい交換gateを閉じない。通常業務の予約は別のmoduleOperationsで維持し、mutexへAI完走をqueueしない。
 
-#### 生存protocol-failed writerの退役通知
-
-Owner承認の生存protocol-failed会話子だけを対象とする。既onProtocolFailureの閉code/generationを同assembly内で捕捉し、元throw/保存ACKを待たせない。mutex busy時は既waitForIdleの解放eventへ同generation通知を保持し、取得競合だけ未発行のまま待ち直す。定期監視や固定delayは作らない。同controller/current generationとinspectAdmission().failedをidle後・排他内で再検査し、stale/親closeでは作用しない。合算unconfirmedをcurrent failedへ代用しない。
-
-controller正式退役を一回呼んだ後の拒否/不明は再発行せず、既診断口へ固定CONVERSATION_PROTOCOL_UNCONFIRMEDだけを渡して非同期rejectを所有する。任意対象/HTTP/私有kill/failed解除/旧要求再送は追加しない。writer保存/effect終端と正式ACK・OS/IPC/全pipe/incoming/effect/reapedはruntime/conversationの正本が所有し、証明不能では停止しない。返値はQ lost接続時のsnapshotで新ready成功ではなく、親はmutex解放前に復帰readyを待たない。旧native/watch/opaque/同Bot占有/元unknownは既Qのまま保持する。
-
 ### 未配置moduleのHost設置step
 
 流れの図: `integration_update_apply`（`diagrams show integration_update_apply`）。
@@ -733,9 +727,9 @@ Optional 7th key `reason` (a41, 2026-11-13, contract with Kiro): why a working B
 
 共通schemaはsrc/current-work-contract.mjs、settingsの業務公開契約は[usage正本](../usage/background-agent-settings.md)、worker/私有入力と実終端はexecution正本を使う。親は同graph一実体と同世代read/configure/shutdownを接続し、設定画面・models読取の成功を実要約生成へ補完しない。
 
-背景実体は親application-servicesでcreateTeamBackgroundSummary一回だけ構築し、共通projectはroot/shared/tools/bellteam-background-agent、実CLI排他はrunnerの同summary.lockを使う。execution assembly→generation→dispatcherへは閉portsにkeyを増やさず別引数で同実体を渡し、旧選択factoryが新機能を供給したと見せない。legacy transportも同参照を受ける。readInputは前後assertCurrent→元actor/parentをassembly.runへ保持→facade.store.workInput→実result/completion待ち。原authorityはJSONへ入れず、元leaseを新造しない。readの元例外を保ち、実completionは失敗時も回収する。
+背景実体は親application-servicesでcreateTeamBackgroundSummary一回だけ構築し、共通projectはroot/shared/tools/bellteam-background-agent。execution assembly→generation→dispatcherへは閉portsにkeyを増やさず別引数で同実体を渡し、旧選択factoryが新機能を供給したと見せない。legacy transportも同参照を受ける。readInputは前後assertCurrent→元actor/parentをassembly.runへ保持→facade.store.workInput→実result/completion待ち。原authorityはJSONへ入れず、元leaseを新造しない。readの元例外を保ち、実completionは失敗時も回収する。
 
-起動時は同世代settings.backgroundAgentConfigurationを読みconfigureする。未供給/破損recordで背景要約を開始せず、主業務の起動を止めない。保存後のconfigureは実workerへ届き、同revision不変/旧結果失効は唯一writerが所有。全体closeと起動失敗cleanupでは親がworker.closeをawaitしてから実execution/会話を閉じる。execution単体交換でworkerを再生成しない。runnerの現対応はClaudeのtool無しprintだけ、背景Codex/Grok/Cursorは固定unsupportedで代替0。主Botのharnessにはこの制限を掛けない。実vendor呼出/実表示/正式供給・本番は別確認。
+起動時は同世代settings.backgroundAgentConfigurationを読みconfigureする。未供給/破損recordで背景要約を開始せず、主業務の起動を止めない。保存後のconfigureは実workerへ届き、同revision不変/旧結果失効は唯一writerが所有。全体closeと起動失敗cleanupでは親がworker.closeをawaitしてから実execution/会話を閉じる。execution単体交換でworkerを再生成しない。runnerはClaude・Codex・Grok・Cursorを扱う。実vendor呼出/実表示/正式供給・本番は別確認。
 
 流れの図: `integration_startup`（`diagrams show integration_startup`）。
 

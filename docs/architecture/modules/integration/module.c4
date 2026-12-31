@@ -300,6 +300,39 @@ model {
   }
   integration.http -[calls]-> browser.p_browser_settings
   integration.http -[calls]-> workspace.p_workspace_html_preview
+  integration.http -[injected]-> integration.gateway {
+    metadata { caller 'src/http-server.mjs#createBellTeamServer' callee 'src/home-login-front.mjs#createHomeFront' }
+  }
+  integration.gateway -[injected]-> integration.http {
+    metadata { caller 'src/web-gateway-control.mjs#createWebGatewayControl' callee 'src/http-application-api.mjs#createControlApi' }
+  }
+  integration.gateway -[injected]-> integration.updates {
+    metadata { caller 'src/web-gateway-control.mjs#createWebGatewayControl' callee 'src/update-center.mjs#createUpdateCenter' }
+  }
+  integration.gateway -[injected]-> web.p_gateway {
+    metadata { caller 'src/web-gateway-control.mjs#createWebGatewayControl' callee 'src/http-gateway-process.mjs#createHttpGatewayProcess' }
+  }
+  integration.assembly -[wire]-> web.p_gateway 'spawn and IPC of the gateway child' {
+    metadata { caller 'src/application-runtime.mjs#createApplicationRuntime' callee 'src/http-gateway-process.mjs#createHttpGatewayProcess' }
+  }
+  integration.updates -[injected]-> browser.p_browser_runtime_status {
+    metadata { caller 'src/browser-runtime-update.mjs#createBrowserRuntimeUpdate' callee 'src/browser/runtime-monitor.mjs#createRuntimeMonitor' }
+  }
+  integration.updates -[injected]-> integration.assembly {
+    metadata { caller 'src/browser-runtime-update.mjs#createBrowserRuntimeUpdate' callee 'src/application-services.mjs#createApplicationServices' }
+  }
+  integration.facades -[injected]-> integration.assembly {
+    metadata { caller 'src/conversation-facade.mjs#createConversationFacade' callee 'src/conversation-assembly.mjs#createConversationAssembly' }
+  }
+  integration.facades -[injected]-> work-graph.p_work_graph {
+    metadata { caller 'src/work-graph-facade.mjs#createWorkGraphFacade' callee 'src/work-graph/http-api.mjs#createWorkGraphApi' }
+  }
+  integration.seat -[injected]-> seat-clones.p_clone_route {
+    metadata { caller 'src/seat-mcp.mjs#resolveCloneSeat' callee 'src/seat-clones-parent.mjs#createSeatClonesFacade' }
+  }
+  integration.olrw -[wire]-> approval-box.p_connector_v1_http 'HTTPS GET connection and decision' {
+    metadata { caller 'src/olrw-management-caller.mjs#createOlrwAuthorization' }
+  }
 }
 
 views {
@@ -310,308 +343,632 @@ views {
 
   dynamic view integration_entry {
     title 'Every entrance reaches the same services'
-    integration.http -> integration.assembly 'the composed services of the body'
-    integration.http -> integration.facades 'actor capture and parent policy'
+    integration.assembly -> integration.http 'createBellTeamServer twice with the same services: public Unix socket and internal 127.0.0.1'
+    integration.http -> integration.gateway 'public listener only: home login routes and session judgement, 503 when it cannot judge'
+    integration.http -> integration.seat 'internal listener: resolveInternalSeat names the seat, then /mcp goes to seat MCP'
+    integration.http -> integration.assembly '/api request runs under the captured actor: owner, or the resolved bot'
+    integration.http -> integration.facades 'parent policy of members, lattice, work-graph and approvals requests'
     integration.http -> conversation 'conversation HTTP handlers'
     integration.http -> members 'owner, profile and schedule handlers'
     integration.http -> usage 'usage HTTP handlers'
-    integration.seat -> integration.facades 'tool calls of a named seat'
-    integration.seat -> integration.http 'settings and delivery tools use the internal HTTP'
+    integration.seat -> execution 'fork seat name: forkSeat registry, 503 when unavailable'
+    integration.seat -> integration.facades 'seat name must resolve to a member, otherwise 400'
+    integration.seat -> integration.assembly 'tool call runs under the bot actor of the seat'
+    integration.seat -> integration.http 'delivery, secret, question, settings, restart and configure tools call the internal HTTP'
     integration.seat -> conversation 'conversation tools'
-    integration.seat -> members 'profile and schedule tools'
+    integration.seat -> members 'profile, schedule and process wait tools'
     integration.seat -> memory 'remember, recall and knowledge'
     integration.seat -> usage 'usage tools'
+    integration.seat -> lattice 'lattice tool with the seat bot as caller'
+    integration.seat -> browser 'browser tools for the calling seat'
+    integration.seat -> auth-mediation 'auth_exec and auth_direct_entry, refused for a fork seat'
   }
 
   dynamic view integration_startup {
     title 'The body is assembled and started'
-    integration.assembly -> terminals 'terminals core, handed in by bootstrap'
-    integration.assembly -> runtime 'children, shared mutex, execution factory'
-    integration.assembly -> usage 'usage child and services'
-    integration.assembly -> members 'members facade and effects'
-    integration.assembly -> conversation 'conversation child and observer'
-    integration.assembly -> execution 'engine ports'
-    integration.assembly -> integration.http 'HTTP server'
-    integration.assembly -> integration.seat 'seat MCP, listeners and tool port'
+    integration.assembly -> usage 'subscriptions first'
+    integration.assembly -> diagnostics 'diagnostics, then child exit reporting is attached'
+    integration.assembly -> members 'members child, start is awaited'
+    integration.assembly -> usage 'notifications'
+    integration.assembly -> memory 'memory'
+    integration.assembly -> conversation 'machine stream and conversation assembly'
+    integration.assembly -> terminals 'terminals core from the injected factory'
+    integration.assembly -> execution 'execution factory and transport'
+    integration.assembly -> auth-mediation 'auth child, caller sockets and relay, not awaited'
+    integration.assembly -> conversation 'conversation initialize is awaited'
+    integration.assembly -> lattice 'work-graph, lattice and approvals children start, not awaited'
+    integration.assembly -> browser 'browser service initialize'
+    integration.assembly -> seat-clones 'seat clones child, not awaited'
     integration.assembly -> integration.updates 'update center'
-    integration.assembly -> conversation 'watch loop stalls of the body'
+    integration.assembly -> execution 'hold restored, then execution controller start'
+    integration.assembly -> integration.olrw 'management caller, failure is only recorded'
+    integration.assembly -> integration.seat 'seat MCP and remote seat server created'
+    integration.assembly -> integration.http 'public and internal HTTP servers created'
+    integration.assembly -> conversation 'run: watch loop stalls first'
+    integration.assembly -> usage 'features initialize: listeners and harness config'
+    integration.assembly -> integration.http 'message watch, then listen on the public Unix socket and the internal port'
+    integration.assembly -> integration.seat 'listen remote seat (failure retried later) and opt-in MCP bridge (failure logged)'
+    integration.assembly -> runtime 'quiesce socket (optional), then web gateway process start'
+    integration.assembly -> execution 'afterListenReady: direct drain, clones, credential refresh, home front, seat recovery'
+    integration.assembly -> members 'then process waits and scheduler start'
+    integration.assembly <- integration.http 'a failed step closes what was built and rethrows, a signal stops further steps'
   }
 
   dynamic view integration_account_limit_reset {
-    title 'Reset a saved account limit'
-    integration.http -> execution 'accounts.list, legacy or exact scopes'
-    integration.http <- execution 'rows and known limits'
-    integration.http -> execution 'Owner only, resetLimits or removeLogin'
-    integration.http <- execution 'cleared scopes and remaining limits'
+    title 'Reset a saved account limit or delete a login'
+    integration.http -> execution 'GET /api/accounts: accounts.list, legacy projection unless limitScopes=exact'
+    integration.http <- execution 'rows and known limits, 404 when this engine has no accounts'
+    integration.http -> execution 'reset, Owner only (seats get 403): a non-Claude harness is first looked up in accounts.list, 404 when absent'
+    integration.http -> execution 'then resetLimits(slot, observedLimits, harness), once'
+    integration.http <- execution 'clearedScopes and remaining limits, stale observations change nothing, ACCOUNT_* refusals answer 400'
+    integration.http -> execution 'DELETE login, Owner only: removeLogin(harness, slot), Claude only'
+    integration.http <- execution 'harness, slot, loggedIn false, ACCOUNT_* refusals answer 400'
+    integration.assembly <- execution 'accounts.watch fires from the queue topic accounts after the saved change'
+    integration.assembly -> conversation 'releaseRateLimitWait: held deliveries are asked once more'
   }
 
   dynamic view integration_seat_capabilities {
     title 'Owner reads what a seat can do'
-    integration.http -> members 'read the fresh member'
-    integration.http -> execution 'seatCapabilities of that Bot'
-    integration.http <- execution 'bellteam.seat-capabilities.v1, not cached'
+    integration.http -> integration.facades 'bots.readMember, fresh read, seats get 403'
+    integration.facades -> members 'profile.read'
+    integration.facades <- members 'the member'
+    integration.http <- integration.facades 'the member, 404 BOT_NOT_FOUND when missing'
+    integration.http -> execution 'transport.seatCapabilities of that Bot'
+    integration.http <- execution 'bellteam.seat-capabilities.v1 returned unchanged with no-store, a missing method, retired or not accepting engine or other schema answers 503'
   }
 
   dynamic view integration_machine_stream {
-    title 'History of a machine stream, and launch-bound answers'
-    integration.assembly -> execution 'factory history and fenced-send capabilities'
-    integration.assembly -> conversation 'seat-stream port for MachineStream'
-    integration.assembly <- conversation 'exact identity when both support it, else the existing envelope'
-    integration.assembly -> execution 'streamSendBound on an active ready generation, else typed 503'
+    title 'History of a machine stream, and answers to seat requests'
+    integration.assembly -> conversation 'build MachineStream with getStreamSendBound and streamSend callbacks, then initialize'
+    integration.assembly -> execution 'each factory load: seatStream port (cursor, ingest) only if it declares seat stream, display flag if declared, harnessIdentity only if factory and receiver both support it'
+    execution -> conversation 'cursor of the Bot, then ingest of the stream_read lines'
+    execution <- conversation 'resync with the stored cursor when the envelope does not continue it'
+    integration.assembly <- conversation 'calls in: getStreamSendBound: a sender only while the active ready generation declares fenced send'
+    integration.assembly <- conversation 'calls in: launch-bound answer through that sender, the generation is checked again'
+    integration.assembly -> execution 'streamSendBound with expected_launch_id'
+    integration.assembly <- execution 'receipt, launch mismatch, no longer pending or unknown outcome, conversation expires the request on the last three'
+    conversation <- integration.assembly 'no capable generation or EXECUTION_REQUEST_INVALID: typed 503 STREAM_LAUNCH_FENCE_UNAVAILABLE, not started'
+    integration.assembly <- conversation 'calls in: unbound answer: streamSend'
+    integration.assembly -> execution 'transport.streamSend, EXECUTION_REQUEST_INVALID when the method is missing'
   }
 
   dynamic view integration_mcp_bridge {
     title 'BellTeamMCP container reaches the tools'
-    integration.seat -> system.p_internet 'bridge listener, Bearer checked against its SHA-256'
-    integration.seat -> integration.facades 'named seat or granted Owner tools'
-    integration.seat -> conversation 'Owner sendmessage, list_bots, list_messages'
+    integration.seat <- system.p_internet 'calls in: bridge listener, only /mcp, Bearer checked against its SHA-256'
+    system.p_internet <- integration.seat '401 bad Bearer, 404 other path'
+    integration.seat -> execution 'a name that may be a fork asks forkSeat, 503 when unavailable'
+    integration.seat -> integration.facades 'named seat must be a member, seat name owner gets the Owner grant'
+    system.p_internet <- integration.seat '400 unresolved seat, 404 unknown session so the client initializes again, 405 GET'
+    integration.seat -> integration.assembly 'tool call runs under the bot actor, or the owner actor'
+    integration.seat -> members 'Owner seat: list_bots'
+    integration.seat -> conversation 'Owner seat: sendmessage from user (not to user, no image) and list_messages'
+    system.p_internet <- integration.seat 'other Owner seat tools: OWNER_SEAT_TOOL_REFUSED'
   }
 
   dynamic view integration_call_bridge {
     title 'Seat traffic to the call bridge, and delivery back'
-    integration.seat -> bridge 'seat name and caller id on the request'
-    integration.seat -> auth-mediation 'the module adds the bearer'
-    integration.seat <- bridge 'streamed answer, 401 becomes 502'
-    integration.assembly -> conversation 'call-bridge server delivery, receiveCallBridge'
+    integration.seat -> integration.facades '/mcp/call-bridge: seat must resolve, AI work must be admitted'
+    integration.seat -> integration.http 'authHttpStream with the request and the caller id header only'
+    integration.http -> auth-mediation 'http-stream on the body caller socket; the module adds the bearer and calls /mcp of the bridge'
+    integration.seat <- integration.http '15 s to get a status, else unreachable; a cut stream destroys the reply'
+    integration.seat <- bridge 'streamed answer; 404 disabled, 413 over 9 MiB, 502 auth failed (also a 401) or unreachable'
+    bridge -> conversation 'POST /v0/deliver on the UNIX socket, open while callBridge is enabled'
+    integration.assembly <- conversation 'calls in: receiveCallBridge under the bridge actor'
+    integration.assembly -> conversation 'receipt saved as queued'
+    bridge <- conversation '200 receipt; 400 invalid, 404 unknown bot, 423 AI paused, 502 other'
+    integration.assembly -> execution 'direct drain notifies the seat with session_id and how to reply'
   }
 
   dynamic view integration_remote_seat {
     title 'A seat on another terminal calls in'
-    integration.assembly -> execution 'seat credential and terminal connection ports'
-    integration.assembly -> terminals 'connection target of the member'
-    integration.seat -> system.p_internet 'remote seat listener, /api/seat-mcp'
-    integration.seat -> integration.facades 'bearer resolves to Bot and session'
-    integration.seat -> members 'the Bot must be a member'
-    integration.seat -> execution 'forkSeat and cloneSeat of the seat name'
+    integration.assembly -> execution 'hands in seatCredential, terminals connection and watch, seatMcp.seen'
+    execution -> terminals 'connection target of the member'
+    integration.assembly <- execution 'calls in: seatCredential.issue with bot, session, terminal and kind main or fork'
+    integration.assembly -> integration.seat 'session name must match the bot, else SEAT_CREDENTIAL_INVALID'
+    integration.assembly -> terminals 'terminal must be registered, else TERMINAL_NOT_FOUND'
+    integration.assembly -> integration.seat 'ensure the loopback listener, then issue a token stored as sha256'
+    integration.assembly <- integration.seat 'bind failed: SEAT_FORWARD_UNAVAILABLE, not started, retried every 30 s'
+    integration.assembly <- execution 'calls in: reveal for launcher stdin, activate on success, revoke on failed launch or close'
+    integration.seat <- system.p_internet 'calls in: /api/seat-mcp over the SSH reverse forward, also call-bridge, user tools and ratchet hook'
+    integration.seat -> integration.facades 'bearer gives bot and session, a main seat must still be a member'
+    system.p_internet <- integration.seat '400 unresolved seat, 421 wrong host, 404 other path'
+    integration.seat -> ratchet 'ratchet hook path: judge one tool call, answer passed through'
+    integration.seat -> integration.assembly 'user tool path: host spawned as the seat user'
   }
 
   dynamic view integration_terminals {
     title 'Owner and Bots manage terminals'
-    integration.http -> terminals 'list, save and remove'
-    integration.http -> terminals 'check, attest host key, folders'
-    integration.seat -> terminals 'register_terminal and bind_terminal_key'
-    integration.seat -> usage 'secret input for the key'
+    integration.http -> terminals 'Owner only (seats get 403, no core 503): list, get, save, remove'
+    integration.http -> terminals 'check, attest host key, folders, folder, workspace'
+    integration.http -> terminals 'keys: request, authorize or remove, a key or password in the request is refused'
+    integration.assembly <- terminals 'calls in: request or authorize: credentials.requestTerminalKey'
+    integration.assembly -> usage 'secret request for the key or the login password'
+    integration.http <- terminals 'nonsecret result, texts in the app language'
+    integration.seat -> terminals 'list, register, remove, check, launch input and tool mirror tools'
+    integration.seat -> terminals 'bind_terminal_key: read the registered target first, TERMINAL_NOT_FOUND when absent'
+    integration.seat -> integration.assembly 'credentials.registerNative of the Aiterm key ref, CREDENTIAL_UNAVAILABLE without native credentials'
+    integration.assembly -> usage 'register the ref for that terminal target'
+    integration.seat -> terminals 'then save the returned handle as sshKeyRef'
   }
 
   dynamic view integration_show_image {
     title 'An image tool sends pictures back to its seat'
-    integration.seat -> integration.assembly 'show_image follow-up through the tray or the scheduler message'
-    integration.assembly -> conversation 'sendmessage from scheduler to the caller seat'
-    integration.assembly -> execution 'the turn carries the images'
+    integration.seat <- execution 'calls in: gemini-web main turn: beginTurn on the image tray'
+    integration.seat <- execution 'show_image or read_evidence_image during the turn: bytes spooled and staged'
+    integration.seat <- execution 'calls in: turn end: flushTurn, or discardTurn on a failed turn'
+    integration.seat -> integration.assembly 'scheduler message: at once with no open turn or for a clone, else on flush in batches'
+    integration.assembly -> conversation 'sendmessage from scheduler to the calling seat'
+    integration.assembly -> execution 'the queued turn carries the images'
+    integration.seat <- integration.assembly 'a failed send at once fails the tool call, a failed flush is only logged'
   }
 
   dynamic view integration_read_arm {
     title 'Reading a role arms the send and add gates'
     integration.seat -> members 'get_bot or list_bots'
-    integration.seat <- members 'onRolesRead with the read Bot ids'
-    integration.seat -> conversation 'sendGate arm'
-    integration.seat -> lattice 'addGate arm'
+    integration.seat <- members 'onRolesRead with the read Bot ids, not passed for a fork'
+    integration.seat -> conversation 'sendGate armRead for 30 minutes'
+    integration.seat -> lattice 'addGate armRead for 30 minutes'
+    integration.seat -> conversation 'later sendmessage passes the gate; unread first call is refused unless a reply is owed'
+    integration.seat -> lattice 'later plan write passes the gate; unread first write is refused'
   }
 
   dynamic view integration_browser_login {
     title 'The built-in browser signs in to Google'
-    integration.assembly -> browser 'googleAutoLogin closure, fixed origin'
-    integration.assembly -> auth-mediation 'browserLogin, parent-only port'
+    integration.assembly -> browser 'hands in the googleAutoLogin closure'
+    integration.assembly <- gemini-web 'calls in: geminiTab.ensureGoogleLogin for a Gemini tab'
+    integration.assembly -> browser 'ensureGoogleLogin on that tab'
+    integration.assembly <- browser 'calls in: googleAutoLogin when a sign-in step needs credentials'
+    integration.assembly -> integration.facades 'browserLogin with the item from install config and the fixed Google origin'
+    integration.facades -> auth-mediation 'browserLogin.acquire, parent-only port'
+    integration.facades <- auth-mediation 'username, password and totp code, or ok false with an outcome'
+    browser <- integration.assembly 'no module or failed call: credentials_unavailable'
   }
 
   dynamic view integration_bots_history {
     title 'Lists and first message pages carry recent history'
-    integration.http -> integration.facades 'recentViews once for all Bots or rooms'
-    integration.facades -> conversation 'recentBatch or messagePage, saved card positions'
-    integration.facades <- conversation 'closed rows'
-    integration.http -> usage 'card snapshot restored into the page'
+    integration.http -> members 'GET /api/bots'
+    members -> conversation 'store.recentViews: one timelineViews of the parent direct log for all Bots'
+    integration.http -> conversation 'GET /api/rooms'
+    integration.facades <- conversation 'calls in: rooms.recentViews, one call for all rooms'
+    integration.facades -> conversation 'history.recentRooms'
+    integration.facades <- conversation 'newest row per room, validated after completion; a failure is not an empty list'
+    conversation -> usage 'secret and question card rows merged into each preview'
+    integration.http -> conversation 'GET bot or room messages'
+    conversation -> usage 'card snapshot; only cards that can fall in the page'
+    integration.facades <- conversation 'calls in: messagePage with card id and at, plus skipped counts'
+    integration.facades -> conversation 'history.page'
+    integration.facades <- conversation 'closed rows, validated after completion; a failure is not an empty page'
+    conversation <- integration.facades 'page; card bodies restored from the same snapshot'
   }
 
   dynamic view integration_current_work {
     title 'Current work of Bots and rooms'
-    integration.facades -> execution 'one observation by the transport'
-    integration.http -> integration.facades 'lists carry the validated six keys'
-    integration.seat -> execution 'get_self carries its own currentWorkBinding'
+    integration.http -> members 'GET /api/bots'
+    members -> execution 'runningBots, read beside recentViews'
+    integration.facades <- members 'calls in: readCurrentWork after the history awaits, only for active Bots'
+    integration.facades -> execution 'transport.currentWork(bot)'
+    members <- integration.facades 'validated copy; no Bot, invalid value or throw gives unknown six keys'
+    integration.http -> conversation 'GET /api/rooms'
+    integration.facades <- conversation 'calls in: readCurrentWork once per present participant'
+    integration.seat -> integration.facades 'get_self: currentWork and currentWorkBinding of the caller only'
+    integration.facades -> execution 'currentWork(bot) and currentWorkBinding(bot, executionSource)'
+    integration.seat <- integration.facades 'validated values; an invalid binding is null'
   }
 
   dynamic view integration_diagnostics {
     title 'Failures become diagnostic records'
+    integration.assembly -> integration.facades 'module mode: diagnostics facade over the diagnostics child'
+    integration.assembly -> diagnostics 'initialize, then child exits and restart limits are recorded through it'
     integration.assembly -> execution 'reportError is handed to the factory'
-    integration.assembly -> diagnostics 'Diagnostics.record with fixed code and module'
-    integration.http -> diagnostics 'typed 503 with safe fields, update holds skipped'
-    integration.http -> diagnostics 'mcp_request context of an unknown MCP answer'
-    integration.assembly -> diagnostics 'conversation child report, a refusal goes to stderr only'
+    integration.assembly <- execution 'calls in: reportError with code, module and diagnostic_log'
+    integration.assembly -> diagnostics 'Diagnostics.record, fixed codes and modules are validated there'
+    integration.assembly <- conversation 'calls in: child diagnostic report'
+    integration.assembly -> diagnostics 'record it, a refusal goes to stderr only'
+    conversation <- integration.assembly 'always acknowledged'
+    integration.http -> diagnostics 'typed 503: answer first, then SERVER_HTTP_503 with safe fields, not for BOT_UPDATE_HOLD, a gone client or an updater swap window'
+    integration.http -> diagnostics 'unexpected error: record SERVER_HTTP_500 first, with mcp_request context of an unknown MCP answer'
+    integration.http <- diagnostics 'fingerprint and count become response headers, then 500, a record failure goes to stderr and 500 is still answered'
+    integration.http -> diagnostics 'public request taking 60 s or more: SERVER_HTTP_SLOW_OR_ABORTED'
+    integration.http -> diagnostics 'POST /api/diagnostics, IOS_ codes only, answered 202'
   }
 
   dynamic view integration_child_exit {
-    title 'Child exit information reaches diagnostics'
-    integration.assembly -> runtime 'one moduleChildExitReporter for every child'
-    integration.assembly -> diagnostics 'latest report per component once diagnostics is available'
+    title 'Child exit and restart limit reach diagnostics'
+    integration.assembly <- runtime 'calls in: unexpected exit of a module child: exit code, signal, stderr evidence'
+    integration.assembly <- web 'calls in: unexpected exit of the gateway child'
+    integration.assembly <- runtime 'calls in: module restart limit reached or cleared'
+    integration.assembly <- diagnostics 'onState: available, flush what is pending'
+    integration.assembly -> diagnostics 'record the latest report per component, held in memory until available'
+    integration.assembly <- diagnostics 'DIAGNOSTIC_INVALID: refile once in the old shape; not_accepted stays pending; other errors are not resent'
+    integration.assembly -> diagnostics 'recordModuleRestartLimit'
+    integration.assembly -> integration.updates 'notify after the restart limit row is saved'
   }
 
   dynamic view integration_update_read {
     title 'Owner reads the Update Center'
-    integration.http -> integration.updates 'GET /api/updates, text by Accept-Language'
-    integration.updates -> runtime 'catalog, host and module clients'
-    integration.updates -> diagnostics 'restart problems and failed catalog checks'
-    integration.http <- integration.updates 'snapshot with a status line per component'
+    integration.http -> integration.updates 'GET /api/updates, jobs, jobs/kind/id; POST catalog-check; internal seat or no auth 403'
+    integration.updates -> web 'gateway version and pid'
+    integration.updates -> runtime 'snapshot() of each module controller'
+    integration.updates -> runtime 'Host updater: capabilities, container catalog and saved operations'
+    integration.updates <- runtime 'a failed catalog or operation read marks that row or the notice only'
+    integration.updates -> runtime 'published catalog per module'
+    integration.updates <- runtime 'a failed read marks only that component'
+    integration.updates -> runtime 'unfinished Host and install results; flush saved job reports; fail interrupted jobs; install capability'
+    integration.updates -> runtime 'job list, newest 16'
+    integration.updates <- runtime 'if unreadable: inventory without jobs, notice attention'
+    integration.updates -> diagnostics 'module restart limit rows; a failed read fails the whole inventory'
+    integration.updates -> browser 'browser runtime state, row absent when not installed'
+    integration.http <- integration.updates 'snapshot with a status line per component, localized by Accept-Language'
+    integration.http -> integration.updates 'catalog-check: refresh both Host catalog stores'
+    integration.updates -> runtime 'checkCatalog on the module and container stores'
+    integration.updates -> diagnostics 'UPDATE_CATALOG_CHECK_FAILED when the second store fails; a first store failure goes to the caller'
   }
 
   dynamic view integration_update_apply {
     title 'Plan, start and follow an update'
-    integration.http -> integration.updates 'Owner plan and start'
-    integration.updates -> runtime 'prepare, admitJob per step, receipts'
-    integration.updates -> runtime 'module replace through its controller, or Host install then replace'
-    integration.updates <- runtime 'actual result and candidate probe'
-    integration.updates -> runtime 'updateJob ready or failed'
-    integration.http <- integration.updates '202 operation with jobs, then SSE and GET'
+    integration.assembly -> integration.updates 'load the saved ledger: unfinished becomes unknown, never admitted becomes failed'
+    integration.http -> integration.updates 'POST /api/updates/plans'
+    integration.updates -> runtime 'fresh inventory, then catalog selection per component'
+    integration.updates -> runtime 'prepare the release; an unplaced archive gets a Host install plan; container gets a Host plan'
+    integration.http <- integration.updates 'saved plan, or 409/503 reason (current, incompatible, runtime is body image only)'
+    integration.http -> integration.updates 'POST /api/updates/operations'
+    integration.updates -> runtime 'take the exchange mutex, recheck current and publication, prepare again'
+    integration.updates -> runtime 'save ledger, then admitJob per step and save each receipt'
+    integration.updates <- runtime 'a failed admission starts nothing; the same key retries the missing receipts'
+    integration.http <- integration.updates '202 operation with jobs, work goes on; 409 busy, expired, stale or restart not confirmed'
+    integration.updates -> runtime 'per module step: Host install if not placed, polled every 250 ms; else job downloading and verifying'
+    integration.updates -> runtime 'prepare, recheck current, job swapping; without a matching ACK nothing is applied'
+    integration.updates -> runtime 'save applyIssued, then replace through the module controller'
+    integration.updates -> web 'or, for web-gateway, replace the gateway child'
+    integration.updates <- runtime 'result; available and new version are verified'
+    integration.updates -> runtime 'updateJob ready; on error saved failed reports, later steps are not run'
+    integration.updates -> runtime 'container step last: Host start under the same request ID, result only read back'
+    integration.http -> integration.updates 'watch for SSE, then GET operation by request ID'
+    integration.http <- integration.updates 'change event, jobs republished on difference or completion'
+    integration.updates -> browser 'browser-runtime restart plan and state'
+    integration.updates -> integration.assembly 'restart start: acquire the browser hold, refused as BOT_UPDATE_HOLD'
+    integration.assembly -> execution 'holdBrowser, and releaseBrowser when the job ends'
+    integration.updates -> runtime 'restartCompanion, then poll every 5 s; hold released after 180 s at latest'
   }
 
   dynamic view integration_update_inspect_close {
-    title 'Inspect or close one install ID'
-    integration.http -> integration.updates 'explicit Owner POST with a fresh grant'
-    integration.updates -> runtime 'inspectModuleInstall or the close worker and its fence'
-    integration.updates <- runtime 'closed result, saved into the parent ledger'
+    title 'Inspect or close one unknown execution install'
+    integration.http -> integration.updates 'GET reconciliation of an operation and install ID, 409 while busy'
+    integration.http <- integration.updates 'saved receipt and close state'
+    integration.http -> integration.updates 'Owner POST inspect or close_without_activation, with a live authorize check as grant'
+    integration.updates -> runtime 'inspect: inspectModuleInstall, receipt validated and saved'
+    integration.updates <- runtime 'receipt'
+    integration.updates -> execution 'close: current version, generation and availability'
+    integration.updates -> runtime 'catalog selection must be verified, rechecked around each await'
+    integration.updates -> runtime 'save the claim, then finalizeInstallReconciliation once'
+    integration.updates <- runtime 'fence, validated and saved; a failure keeps the claim'
+    integration.updates -> runtime 'repeated close of an open claim: only read the fence'
+    integration.http <- integration.updates 'projection, or 400/403/404/409/503 refusal'
   }
 
   dynamic view integration_update_notify {
     title 'New formal candidates are announced'
-    integration.assembly -> integration.updates 'start, then every 60 s'
-    integration.updates -> runtime 'published catalog of host and modules'
-    integration.updates -> usage 'notifications.update, newest ids per component'
+    integration.http -> integration.updates 'watch for update changes'
+    integration.assembly -> integration.updates 'startNotifications after listeners are ready: now, then every 60 s, one pass at a time'
+    integration.updates -> runtime 'inventory: published catalogs and jobs; a failed pass is dropped'
+    integration.http <- integration.updates 'change event when the candidate list differs'
+    integration.updates -> usage 'notifications.update per new version ID, marked first, never retried'
+    integration.assembly -> integration.updates 'close: stop the timer, wait for the pass and the running update'
   }
 
   dynamic view integration_members_reads {
     title 'Members facade, owner authority and projection'
-    integration.http -> integration.facades 'one-time opaque Owner authorization per method'
-    integration.facades -> members 'request with live lease, result validated'
-    integration.facades <- members 'snapshot start, rows, end'
-    integration.facades -> execution 'admission lease around reads and saves'
+    integration.http -> integration.facades 'captureHttp: opaque object for one Owner write method, not for internal'
+    integration.http -> integration.facades 'before API handlers: readCached for Owner screen GETs, else refresh'
+    integration.http -> members 'Owner handlers with that context'
+    integration.facades <- members 'calls in: owner, user rules and job title calls'
+    integration.facades -> execution 'members lease, or read pin for read methods without a lease'
+    integration.facades -> members 'request on the closed channel'
+    integration.assembly <- runtime 'calls in: authorizeOwner(method, object) for a leased call'
+    integration.assembly -> integration.facades 'same object and method, else no Owner write'
+    integration.facades <- members 'result, validated by method'
+    integration.assembly <- runtime 'calls in: projection records: snapshot-start, profile rows, snapshot-end'
+    integration.assembly -> integration.facades 'projection.accept; swaps at snapshot-end, a bad record marks it stale'
+    members <- integration.facades '503 MEMBERS_PROJECTION_UNCONFIRMED when the snapshot is not of this generation'
+    integration.http -> integration.facades 'releaseHttp when the request ends'
   }
 
   dynamic view integration_members_effects {
     title 'Members effects on terminals and runtime'
-    integration.assembly -> members 'facade and effect handlers'
-    integration.assembly -> terminals 'workspace root, provisioning and docs sync'
-    integration.assembly -> runtime 'members child channel'
+    integration.assembly -> members 'controller, facade and effect handlers'
+    integration.assembly <- runtime 'calls in: effect with live lease or read pin; pin allows room schedule list and workspaceRoot'
+    integration.assembly -> runtime 'project.* effects, and cli.configure reading current Bot ids'
+    integration.assembly -> terminals 'registry, workspaceRoot, workspace, folder, docs.sync, writeInstructions'
+    integration.assembly -> execution 'current turn for schedules, model list'
+    integration.assembly -> conversation 'room schedules and Bot asset removal, under the conversation scope'
+    integration.assembly -> members 'connectionRemoved: scheduler releases the Lattice connection'
+    runtime <- integration.assembly 'validated result; unknown method is MEMBERS_EFFECT_UNSUPPORTED'
+    integration.assembly -> terminals 'watchWorkspaceRoot'
+    integration.assembly -> integration.facades 'on a root change: invalidate the projection and refresh'
   }
 
   dynamic view integration_conversation_authority {
     title 'Actor capture and module operation context'
-    integration.http -> integration.facades 'capture the actor for one method'
-    integration.facades -> conversation 'capturedAuthority token, never sent as JSON'
-    integration.assembly -> members 'reserve a members lease, then conversation admission, together'
+    integration.http -> integration.assembly 'run(actor) around API dispatch: owner or the resolved seat Bot'
+    integration.seat -> integration.assembly 'seat tool runs under the Bot or owner actor'
+    integration.assembly -> integration.facades 'createFacade with context and admit'
+    integration.facades -> integration.assembly 'context(method); no actor is 403 CONVERSATION_CONTEXT_REQUIRED'
+    integration.assembly -> integration.updates 'reserve a new context, or assert the inherited one'
+    integration.updates -> execution 'members enter, then conversation enter'
+    integration.updates <- execution 'conversation refusal: the members lease is finished, nothing runs'
+    integration.assembly -> integration.facades 'capture(method, actor): frozen token'
+    integration.facades -> integration.assembly 'controller request wrapper'
+    integration.assembly -> conversation 'request with capturedAuthority and operationContext, never JSON'
+    integration.facades <- conversation 'calls in: authorizeActor(method, token); clone or other method is false'
+    integration.assembly -> execution 'track completions; finish an owned context'
+    integration.assembly -> integration.facades 'release the token when the conversation operation completes'
+    integration.facades -> integration.assembly 'memberRequest for profile.remove and schedule calls'
+    integration.assembly -> integration.updates 'reserve a conversation lease on the same members lease'
+    integration.facades <- integration.assembly 'fresh call waits out a members or conversation exchange, 60 s limit'
   }
 
   dynamic view integration_lattice {
     title 'Lattice charts and seat commands'
-    integration.http -> integration.facades 'Owner charts, chart, events and reminders'
-    integration.seat -> integration.facades 'lattice tool from the calling seat'
-    integration.facades -> lattice 'serialized root calls, one lane per project'
-    integration.facades <- lattice 'result, or a late answer sent as a message'
-    integration.facades -> members 'effects members.list and schedules.read'
-    integration.facades -> conversation 'effect messages.send'
+    integration.assembly -> integration.facades 'lattice facade and effects; each new child generation calls deliver'
+    integration.http -> lattice 'createLatticeApi with the facade; internal seats get 403'
+    integration.facades <- lattice 'calls in: charts, chart, history, blockers, unblock, reminders, SSE subscribe'
+    integration.seat -> lattice 'lattice tool; from = the calling seat Bot, clone adds its session'
+    integration.facades <- lattice 'calls in: run after the tool gates'
+    integration.facades -> lattice 'reads at once; writes one per project lane or shared, max 4, seat first'
+    lattice <- integration.facades '503 LATTICE_UNAVAILABLE with cause; unsent background or unblock write expires at 50 s'
+    lattice <- integration.facades 'seat write unanswered at 40 s: LATTICE_WRITE_PENDING, it still lands'
+    integration.facades -> lattice 'timers: refresh while subscribed, nudge every 60 s'
+    integration.facades <- lattice 'calls in: effect request inside a child call'
+    integration.facades -> members 'members.list, schedules.read, processWaits.taskEnded'
+    integration.facades -> execution 'turns and AI pause reads'
+    integration.facades -> seat-clones 'clone load, held tasks, dispatch and bind'
+    integration.facades -> auth-mediation 'repository credential for diagrams'
+    integration.facades -> lattice 'decisions adapter and open Approval Box cards'
+    integration.facades -> conversation 'messages.send notice; user refused, AI pause answers stopped'
+    integration.facades <- conversation 'receipt, or refused for an unknown sender or target'
+    integration.facades -> conversation 'late outcome of a PENDING write, sent once from scheduler'
   }
 
   dynamic view integration_work_graph {
     title 'Work graph snapshot and events'
-    integration.facades -> execution 'current turns and queue'
-    integration.facades -> conversation 'message page of a room'
-    integration.facades -> seat-clones 'active clone counts'
-    integration.facades -> runtime 'refresh and snapshot of the work-graph child'
+    integration.http -> work-graph 'createWorkGraphApi with the facade; internal seats get 403'
+    integration.facades <- work-graph 'calls in: events: subscribe(send) then snapshot(); plain GET: snapshot()'
+    integration.facades -> execution 'first subscriber: watchCurrentTurn, watchQueue'
+    integration.facades -> members 'first subscriber: bots.watch'
+    integration.facades -> conversation 'first subscriber: rooms.watch'
+    integration.facades -> seat-clones 'first subscriber: watchActiveCounts'
+    integration.facades -> runtime 'one serialized chain, 100 ms coalesce: refresh, then snapshot, on the child'
+    integration.facades <- runtime 'batch for subscribers and nextRefreshMs; errors give 503 WORK_GRAPH_UNAVAILABLE'
+    integration.facades <- work-graph 'calls in: effects inside the root call'
+    integration.facades -> members 'members.list'
+    integration.facades -> execution 'queue.read and turns.read; old engine answers unsupported'
+    integration.facades -> conversation 'room.messages: newest 50, only ids and routing'
+    integration.facades -> seat-clones 'clones.read counts, empty when absent'
+    work-graph <- integration.facades 'batch to the SSE subscribers'
   }
 
   dynamic view integration_seat_clone_entry {
     title 'A clone seat calls in'
-    integration.seat -> execution 'cloneSeat of the seat name'
+    integration.seat -> seat-clones 'cloneSeat: resolveSession of the clone session name'
+    integration.seat <- seat-clones 'registry failure is 503 SEAT_CLONES_UNAVAILABLE, unknown clone is 400'
+    integration.seat -> integration.facades 'the Bot of the clone must be a member'
+    integration.seat -> integration.assembly 'tools run under the bot actor; browser tools are refused for a clone'
     integration.seat -> members 'profile tools configure without handoff'
-    integration.seat -> bridge 'call bridge under the Bot id'
+    integration.seat -> integration.assembly 'clone images skip the tray and go back to the clone at once'
+    integration.seat -> integration.http 'call bridge: caller id is the Bot id'
   }
 
   dynamic view integration_model_handoff {
     title 'A seat changes its own AI settings'
-    integration.seat -> integration.assembly 'configureFromMcp with the invocation context'
-    integration.assembly -> execution 'administration and the selected factory'
-    integration.assembly -> conversation 'deliveryAnchor of the same actor'
-    integration.assembly -> usage 'rateLimitFallback read with a fresh system context'
+    integration.assembly -> execution 'each factory load: deliveryAnchor port only if it declares configureFromMcp, rateLimitFallback port only if factory and usage support it'
+    integration.seat -> integration.assembly 'toolsForSource per request: handoff only while the current generation declares it'
+    integration.seat -> integration.assembly 'after the tool checks, configureFromMcp with the invocation context, clone seats take the plain configure path'
+    integration.seat <- integration.assembly 'generation changed or not available: 503 EXECUTION_NOT_ACCEPTING, not started, no retry'
+    integration.assembly -> execution 'administration.configureFromMcp: save the change, then capture within 5 s'
+    integration.assembly <- execution 'calls in: storage.deliveryAnchor under the same actor'
+    integration.assembly -> conversation 'facade.store.deliveryAnchor'
+    integration.assembly <- conversation 'the anchor and its completion'
+    execution <- integration.assembly 'returned unchanged, a mismatch or failure means no handoff'
+    integration.assembly <- execution 'value and handoffMetadata, null when nothing is applying or capture failed'
+    integration.seat <- integration.assembly 'value in the tool text, metadata only in that response _meta unless aborted'
+    integration.assembly <- execution 'calls in: on a rate limit: rateLimitFallback read'
+    integration.assembly -> usage 'settings.rateLimitFallback with a fresh system context'
+    execution <- integration.assembly 'record, null when the usage child lacks it, other errors are thrown'
   }
 
   dynamic view integration_process_wait {
     title 'Process waits are wired and ended'
-    integration.assembly -> members 'ProcessWaitHost, reconcileBoot then start'
-    integration.seat -> members 'process-wait tools, owner is the caller'
-    integration.facades -> members 'schedules.read rows and taskEnded from lattice'
+    integration.assembly -> members 'ProcessWaitHost, built before BotScheduler'
+    integration.assembly -> members 'reconcileBoot (old waits settle as interrupted), then start, before the scheduler'
+    integration.seat -> members 'four process-wait tools, owner is the caller; fork may not start, extend or cancel'
+    integration.seat <- members 'PROCESS_WAIT_UNAVAILABLE before the host exists'
+    integration.facades <- members 'calls in: todo connect condition add, before spawning'
+    members <- integration.facades 'not accepted: record dropped, 409; unknown: no spawn, remove, 502'
+    members -> runtime 'sh -c once as the seat user'
+    integration.facades <- members 'calls in: exit 0: resolve; any other end: remove'
+    members -> conversation 'final notice from scheduler; settle retried every 15 s'
+    integration.facades <- members 'calls in: check time passed: todo show; an ended task cancels the wait'
+    members -> conversation 'still running: ask the owner to extend or cancel'
+    integration.facades <- lattice 'calls in: schedules.read and processWaits.taskEnded'
+    integration.facades -> members 'readSchedules rows; live waits only'
+    integration.facades -> members 'taskEnded(ids): cancel active waits, settle on the next tick'
+    integration.assembly -> members 'after Bot removal: cancelOwner'
+    integration.assembly -> members 'body close: stop the timer'
   }
 
   dynamic view integration_olrw_auth {
     title 'One fixed OLRW management run after an Owner answer'
-    integration.assembly -> integration.olrw 'prepare the fixed plan, attach to the owner question'
-    integration.olrw -> usage 'consumer.execute once after the answer'
-    integration.olrw -> execution 'Aiterm client for the named connection'
+    integration.assembly -> integration.olrw 'after the engine starts, prepareOlrwManagement; no plan.json means disabled'
+    integration.olrw -> usage 'the owner question must match the plan; already answered means no run'
+    integration.olrw -> execution 'create the AitermClient of the fixed SSH target, not connected yet'
+    integration.assembly -> integration.olrw 'attachOlrwOwnerQuestion with the usage consumer factory'
+    integration.olrw -> usage 'watch the open owner question'
+    integration.assembly <- integration.olrw 'a bad plan, question or connection makes only OLRW unavailable'
+    integration.assembly -> diagnostics 'record OLRW_MANAGEMENT_UNAVAILABLE, startup goes on'
+    integration.olrw <- usage 'answered; any answer but the planned one closes without a run'
+    integration.olrw -> execution 'aiControl admit, rechecked before every effect'
+    integration.olrw -> approval-box 'GET connection and decision before start'
+    integration.olrw <- approval-box 'mismatch, expiry or error denies the run'
+    integration.olrw -> usage 'consumer.execute once, one-time run journal under state/olrw-auth'
+    integration.olrw <- usage 'calls in: assertAuthorized, then auth.start'
+    integration.olrw -> approval-box 'authorize initialize, plan file unchanged before and after'
+    integration.olrw -> execution 'prepareAuthConnection, at most 10 s'
+    integration.olrw -> integration.common 'write logs/olrw-client-preflight.json'
+    integration.olrw -> execution 'once root evidence matches this connection, agent_auth start'
+    integration.olrw <- usage 'calls in: status, respond with the Owner code, then cleanup'
+    integration.olrw -> execution 'agent_auth status, respond or cancel on the same connection'
+    integration.olrw <- execution 'an error halts the connection, no reconnect'
+    integration.assembly -> integration.olrw 'ownerSecretGuide: login URL of the pending code card, public listener only'
+    integration.olrw <- usage 'receipt of the run, then the auth client is closed'
+    integration.assembly -> integration.olrw 'close at body shutdown'
   }
 
   dynamic view integration_memory {
     title 'Memory requests run as the seat user'
-    integration.seat -> memory 'normalized scope and Bot id'
-    integration.http -> memory 'memory screens of the Owner'
-    integration.assembly -> memory 'SeatRuntime.memory or in-process service'
+    integration.assembly -> runtime 'SeatRuntime.memory, or an in-process BellTeamMemory without a seat runtime'
+    integration.assembly -> memory 'initialize shared and personal scopes before serving; waits while the runner recovers'
+    integration.seat -> memory 'seven memory and knowledge tools with the caller Bot id; recall and search carry the abort signal'
+    integration.seat <- memory 'result; a memory over 2000 chars gets a split notice, a fork is read only for its own store'
+    integration.http -> memory 'Owner memory, pin, revise, consolidate and knowledge routes, 404 for an unknown Bot'
+    integration.http <- memory 'result or error'
+    memory -> runtime 'one short seat-user runner per call with the needed profiles'
+    memory <- runtime '503 not accepted while unavailable, unconfirmed result is unknown'
+    integration.assembly -> runtime 'close memoryModule at shutdown, waiting for running children'
   }
 
   dynamic view integration_deploy {
     title 'Normal deploy and image cleanup'
-    integration.tooling -> system.p_programs 'deploy.sh checks the preconditions and saves the queue'
-    integration.tooling -> system.p_programs 'deploy-host.sh runs deploy-image.sh and the installer under setsid'
-    integration.tooling <- system.p_programs 'health read back'
-    integration.tooling -> system.p_programs 'deploy-cleanup.sh runs cleanup-deploy-images.py, result saved with the previous generation'
+    integration.tooling -> system.p_programs 'deploy.sh refuses uncommitted changes and pushes HEAD to main'
+    integration.tooling -> system.p_programs 'ssh: fetch on main-server, stop if its tree is dirty'
+    integration.tooling -> system.p_programs 'save previous runtime, compose model and profile, then ff-only merge to that HEAD'
+    integration.tooling -> system.p_programs 'save the /api/queue list; if that fails nothing is deployed'
+    integration.tooling -> system.p_programs 'start deploy-host.sh under setsid; the client only polls its log'
+    integration.tooling -> system.p_programs 'deploy-host.sh runs deploy-image.sh: build or pull, then the installer'
+    integration.tooling -> system.p_programs 'read healthz, 24 tries 5 s apart'
+    integration.tooling <- system.p_programs 'no ok answer: exit 1, result unconfirmed, no automatic rollback'
+    integration.tooling -> system.p_programs 'deploy-cleanup.sh runs cleanup-deploy-images.py keeping the previous image'
+    integration.tooling <- system.p_programs 'output and exit saved in the previous generation; failure exits non-zero, body stays up'
+    integration.tooling -> system.p_programs 'print tool versions, running Bot count stated as unchecked'
+    integration.tooling <- system.p_programs 'deploy-caller-exit in the log; missing or non-zero fails the client'
   }
 
   dynamic view integration_terminal_keys {
     title 'Terminal ssh keys are held in the auth-mediation agent'
-    integration.assembly -> auth-mediation 'auth ssh for the configured key names, restarted on exit'
-    integration.assembly -> terminals 'keyReader handed to terminals at start'
+    integration.assembly -> terminals 'createTerminalsCore with the keyReader of the holder, none without a configured operator'
+    integration.assembly -> auth-mediation 'after the relay is wired: auth ssh for the key names, run as the operator Bot seat user'
+    integration.assembly -> diagnostics 'an exit reports TERMINAL_KEY_HOLDER_EXITED, restart with 2 s doubling to 30 s backoff'
+    integration.assembly <- terminals 'calls in: keyReader.available: owned terminal and ssh-add -l on the stable socket lists its key'
+    terminals <- integration.assembly 'available or not, agentSocket gives the one stable symlink'
+    integration.assembly <- execution 'calls in: loadTerminalKey before launching on a secret-backed terminal'
+    execution <- integration.assembly 'mediated terminal: module-agent receipt, or CREDENTIAL_UNAVAILABLE when the agent lacks the key'
+    integration.assembly -> usage 'other terminal: credentials.withResolved of the handle'
+    integration.assembly -> system.p_programs 'aiterm-remote-terminal credential-load with the key on stdin, a refusal or failure throws'
   }
 
   dynamic view integration_device_role {
     title 'Device roles are served before body authorization'
-    integration.http -> usage 'device-role namespace to the usage port'
+    integration.assembly -> usage 'createDeviceRoleApi, handed to the public listener only'
+    integration.http -> usage 'after the Host check, /api/device-roles before home login and body authorization'
+    integration.http <- usage 'signed POST answer, or 404, 401 key_invalid, 413, 429, 500'
   }
 
   dynamic view integration_models {
     title 'Model list and CLI install state'
-    integration.http -> execution 'shared LiveModelCatalog for /api/models'
-    integration.assembly -> usage 'harnessCli window read lazily'
-    integration.assembly -> execution 'the same catalog reads it'
+    integration.assembly -> execution 'one LiveModelCatalog with a lazy harnessCli window, OpenCode and Gemini Web ports attached'
+    integration.assembly -> execution 'factory that declares it gets the harnessCli installed, watch and recheck port'
+    integration.seat -> integration.http 'list_models: GET /api/models'
+    integration.http -> execution 'models.list, seats read listCached (one minute)'
+    execution -> usage 'installed state before a CLI read (recheck for antigravity and opencode), a missing CLI is not asked'
+    integration.assembly <- execution 'calls in: OpenCode credit on: ask for the key'
+    integration.assembly -> integration.facades 'geminiKey of auth-mediation'
+    integration.http <- execution 'per CLI models or its error, an unknown harness answers 400'
+    integration.assembly <- execution 'calls in: a changed model label redraws the Bots showing that harness'
   }
 
   dynamic view integration_web_gateway {
     title 'Public web gateway process and its release'
-    integration.assembly -> runtime 'start the gateway child and adopt its release'
-    integration.assembly -> integration.gateway 'web gateway control of this process'
-    integration.updates -> web 'web-gateway update adapter'
+    integration.assembly -> integration.gateway 'create the gateway control'
+    integration.assembly -> web 'after the private Unix socket listens: create and start the gateway, which prepares the release named in its adoption record'
+    integration.http <- web 'calls in: GET /healthz through the new child, then forward /api over the socket'
+    integration.assembly <- web 'ready, or startup fails and the application closes'
+    integration.http -> integration.gateway 'GET /api/web-gateway-release: version and last result; seat 403'
+    integration.http -> integration.updates 'POST: reserve the exchange mutex, 409 while busy'
+    integration.http -> integration.gateway 'reserve versionId: 400 invalid, 503 no gateway, 409 in progress'
+    integration.gateway -> integration.updates 'notify on each status change'
+    integration.http <- integration.gateway '202 accepted; replace starts after the response finishes, not_started if the client left first'
+    integration.gateway -> web 'replace: new child beside the old, ready and recorded, then the old one stops'
+    integration.gateway <- web 'succeeded, or failed with a GATEWAY code and the previous version kept or restarted'
+    integration.updates -> runtime 'Update Center path: prepare the gateway release'
+    integration.updates -> web 'Update Center path: replace through the web-gateway adapter'
+    integration.assembly -> integration.gateway 'close: an accepted request becomes not_started'
+    integration.assembly -> web 'close the gateway after the other stop steps'
   }
 
   dynamic view integration_module_release {
     title 'Notifications release over HTTP'
-    integration.http -> runtime 'GET or POST notifications-release on the same controller'
+    integration.http -> runtime 'GET notifications-release: snapshot of the notifications controller; seat 403'
+    integration.http -> integration.updates 'POST versionId: reserve the exchange mutex, 409 while busy'
+    integration.http -> runtime 'reserve: 400 invalid, 503 unavailable, 409 in progress (mutex released)'
+    integration.http <- runtime '202 accepted; a disconnect before finish cancels it'
+    integration.http -> runtime 'after the response finishes: start the replace'
+    integration.http <- runtime 'result read by GET: succeeded or failed with code; completion releases the mutex'
   }
 
   dynamic view integration_schedule_claim {
     title 'A due schedule is claimed and sent'
-    integration.assembly -> members 'one BotScheduler with the members admission'
-    integration.assembly -> execution 'aiControl admit before issuing'
-    integration.assembly -> conversation 'messenger with the same lease'
+    integration.assembly -> members 'one BotScheduler; started after process waits, ticks every 15 s'
+    members -> execution 'fresh run waits for members admission to open'
+    integration.assembly <- members 'calls in: withContext under the scheduler actor'
+    integration.assembly -> integration.updates 'reserve members and conversation leases'
+    integration.facades <- members 'calls in: readCached, then listSchedules with that lease'
+    members -> execution 'aiControl.admit captures the pause epoch'
+    integration.facades <- members 'calls in: claimDue with expected revision and nextRunAt'
+    integration.facades -> members 'schedules.claimDue'
+    integration.facades <- members 'snapshot before consumption, or null'
+    members <- integration.facades 'an unknown claim outcome is not claimed again'
+    members -> execution 'recheck the pause epoch; a stopped once schedule is enabled again'
+    members -> conversation 'prompt: sendmessage from scheduler with the same options'
+    members -> runtime 'command: run as the seat user, skipped while the previous run lives'
+    integration.facades <- members 'calls in: connected command: todo show first, then resolve on exit 0'
+    integration.facades <- members 'calls in: after_turn: claimAfterTurn when a current turn changes'
+    integration.http -> members 'run now: dispatches without claiming'
+    integration.assembly -> members 'before AI resume: skipDue overdue repeating schedules'
   }
 
   dynamic view integration_admission_read {
     title 'Owner reads the conversation admission'
-    integration.http -> conversation 'inspectAdmission, read only'
-    integration.http -> execution 'closed validator of the diagnostic'
+    integration.http -> execution 'inspectAdmission on the assembly admission object, read only'
+    integration.http <- execution 'admission diagnostic'
+    integration.http -> execution 'validateConversationAdmissionDiagnostic'
+    integration.http <- execution 'closed copy; missing or invalid is 503, seat 403, non-GET 405, query or body 400'
   }
 
   dynamic view integration_background_agent {
     title 'Background agent setting and work summaries'
-    integration.http -> usage 'save the setting'
-    integration.assembly -> execution 'models, configure the shared background summary'
-    integration.assembly -> usage 'background agent configuration at start'
+    integration.assembly -> runtime 'as the seat user, make shared/tools/bellteam-background-agent and keep shared/tools listable'
+    integration.assembly -> execution 'one createTeamBackgroundSummary for the parent life, handed to the engine factory'
+    integration.assembly -> usage 'read settings.backgroundAgentConfiguration after the usage services start'
+    integration.assembly -> execution 'configure; a missing or broken record is ignored and startup goes on'
+    integration.http -> usage 'Owner PATCH /api/settings/backgroundAgent, the internal listener gets 403'
+    usage -> execution 'harness model list: stale revision 409, no list 503, unknown model or effort 400'
+    usage -> execution 'for a changed choice, probe a Cursor model; an explicit refusal keeps the old choice'
+    usage -> execution 'after the sidecar is saved, configure; a failure answers APPLY_FAILED and the record stays'
+    integration.assembly <- execution 'calls in: after an accepted delivery, readInput of that input, checked current before and after'
+    integration.assembly -> conversation 'store.workInput under the captured actor, completion awaited even on failure'
+    integration.assembly <- conversation 'text and progress of the current input'
+    execution <- integration.assembly 'the input, or null when it is no longer current'
+    integration.assembly <- execution 'calls in: Owner language and Claude slot for the tool-free run, none while AI is stopped'
+    integration.assembly -> members 'ownerProfile.get for the language'
+    integration.assembly <- execution 'calls in: summary changed notice'
+    integration.assembly -> integration.http 'bots and rooms refresh event'
+    integration.assembly -> execution 'close at shutdown and after a failed startup'
   }
 
   dynamic view integration_stateful_gate {
     title 'Stateful tables are checked against tests'
-    integration.tooling -> system.p_programs 'git lists the files and changes the tables are checked against'
+    integration.tooling -> system.p_programs 'also run by PR CI: git ls-files lists tables, tests and fixtures'
+    system.p_programs <- integration.tooling 'missing table, unmatched test glob, bad row or private fixture text exits 1'
+    integration.tooling -> system.p_programs 'diff gate: git merge-base, diff and show of base and HEAD'
+    system.p_programs <- integration.tooling 'a watched change needs a changed table block, or Stateful-Contract-Rows and a matching test, else 1'
   }
 }
