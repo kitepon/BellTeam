@@ -224,7 +224,7 @@ public sealed record ReplyReference(string Id, bool Available, string? SenderNam
         // Who was quoted travels with the quote, so it is named again when the language or the Owner's name changes (senderName is the fallback).
         var id = original.IsOutgoing ? "user" : original.Kind == "peer" ? (original.Direction == "received" ? original.Peer : null) : original.Sender?.Id;
         var clone = !original.IsOutgoing && id is not null && original.FromSeat is { IsClone: true } from ? new CloneMark(id, from.Number) : null;
-        return new(original.Id, true, senderName, string.Concat(runes.Take(TextLimit)), runes.Length > TextLimit, selection is null && (original.Image == true || original.DisplayedImageUrls.Length != 0), selection is not null, SenderClone: clone, SenderId: id);
+        return new(original.Id, true, senderName, TextContent.PlainQuote(string.Concat(runes.Take(TextLimit))), runes.Length > TextLimit, selection is null && (original.Image == true || original.DisplayedImageUrls.Length != 0), selection is not null, SenderClone: clone, SenderId: id);
     }
 }
 // The part of a message the Owner selected: `reply_quote` of the request. Start is the raw-text offset in code points, sent only when the client knows it.
