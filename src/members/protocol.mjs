@@ -219,7 +219,7 @@ function checkMembersResult(method, value) {
   if (['profile.create', 'profile.update'].includes(method)) { object(value, { bot, folderCheck }, ['bot']); return }
   if (['profile.read', 'profile.preview', 'profile.session', 'profile.fastMode'].includes(method)) { object(value, { bot }); return }
   if (method === 'profile.launchContext') { object(value, { launchContext: value => object(value, { text: body, staticText: body, dynamicText: body, staticWritten: value => { if (value !== true) fail() },
-    revision: value => { if (!/^[a-f0-9]{16}$/u.test(value)) fail() }, rulesRevision }, ['text', 'revision']) }); return }
+    revision: value => { if (!/^[a-f0-9]{16}$/u.test(value)) fail() }, rulesRevision, staticMark: value => { string(value, 200); if (!value) fail() } }, ['text', 'revision']) }); return }
   if (method === 'profile.rulesRevision') { object(value, { rulesRevision }); return }
   if (method === 'profile.syncPendingDocs') { object(value, { done: value => { if (value !== true) fail() } }); return }
   if (method === 'jobTitles.read') {

@@ -4,10 +4,13 @@ import { userRulesInstructions } from '../user-rules.mjs'
 // Fixed precedence line, first line of the user-rules, job-title and bot layers (job-titles.md). Wording: rules owner (Behemoth).
 export const PRECEDENCE_LINE = 'Instruction precedence: user rules (ユーザー規範) > common rules (BellTeam Common Rules) > job-title rules (役職) > bot rules (自分のBot情報, AGENTS.local.md). A lower layer never overrides a higher one.'
 
+// The one line every composition of this Bot carries; a rules file holding it was written by BellTeam (launchContext.staticMark).
+export const botIdLine = id => `あなたのBellTeam Bot IDは \`${id}\` である。`
+
 // jobTitle: the resolved {name, rules} or null (none). The rules text goes in verbatim, with no length limit.
 export function renderBotInstructions(profile, shortTermMemory = '', jobTitle = null) {
   const title = jobTitle ? `# 役職（${jobTitle.name}）\n\n${PRECEDENCE_LINE}\n\n${jobTitle.rules}\n\n` : ''
-  return `${title}# 自分のBot情報\n\n${PRECEDENCE_LINE}\n\nあなたのBellTeam Bot IDは \`${profile.id}\` である。\n\n## 名前\n\n「${profile.name}」\n\n## プロフィール\n\n「${profile.profileText || '指定なし'}」\n\n## 性格（考え方）\n\n「${profile.personality || '指定なし'}」\n\n## 口調\n\n「${profile.speechStyle || '指定なし'}」\n\n## 担当\n\n「${(profile.assignment ?? profile.position) || '指定なし'}」\n\n## 役割\n\n「${profile.role || '指定なし'}」\n\n# 作業手順\n\n上の役割は、あなた自身が責任を持って進める担当の仕事である。役割欄は担当を短く記し、具体的な作業手順はここへ混ぜない。作業手順の詳細はこのプロジェクトの \`docs/\` に自分で置き、着手前に読む。\n\n# 前セッションの短期記憶\n\n${shortTermMemory || 'なし'}\n`
+  return `${title}# 自分のBot情報\n\n${PRECEDENCE_LINE}\n\n${botIdLine(profile.id)}\n\n## 名前\n\n「${profile.name}」\n\n## プロフィール\n\n「${profile.profileText || '指定なし'}」\n\n## 性格（考え方）\n\n「${profile.personality || '指定なし'}」\n\n## 口調\n\n「${profile.speechStyle || '指定なし'}」\n\n## 担当\n\n「${(profile.assignment ?? profile.position) || '指定なし'}」\n\n## 役割\n\n「${profile.role || '指定なし'}」\n\n# 作業手順\n\n上の役割は、あなた自身が責任を持って進める担当の仕事である。役割欄は担当を短く記し、具体的な作業手順はここへ混ぜない。作業手順の詳細はこのプロジェクトの \`docs/\` に自分で置き、着手前に読む。\n\n# 前セッションの短期記憶\n\n${shortTermMemory || 'なし'}\n`
 }
 
 export function renderGlobalInstructions(owner, rules, commonRules) {

@@ -160,6 +160,7 @@ export class RemoteSeats {
       // append carries note + memory only. A failed write fails the launch (not started). Old members without staticText keep the single text.
       const staticWritten = isCodex && !forkCwd && typeof context0.staticText === 'string' // a fork in another cwd keeps the single text: members writes only the bot's own project file
       if (staticWritten) context0 = await compose(shortTermMemory, true)
+      if (!isCodex && !forkCwd) await this.removeStaleRules(bot, context0.staticMark)
       const textOf = ctx => staticWritten ? ctx.dynamicText ?? ctx.text : ctx.text
       let text = context0.text
       let base
@@ -279,6 +280,16 @@ export class RemoteSeats {
       const { reason } = await this.terminals.connection[writer]({ terminalId: bot.terminalId, botId: bot.id, ...(family === 'claude' ? {} : { harness: family }), hooks }) ?? {}
       if (reason) throw Object.assign(new Error(reason), { code: reason })
     } catch (error) { notWritten(error) }
+  }
+
+  // A seat that left Codex still has that launch's AGENTS.md in its folder; terminals deletes it only when it holds members' mark.
+  async removeStaleRules(bot, containing) {
+    if (!containing || typeof this.terminals.connection.removeInstructions !== 'function') return
+    const notRemoved = code => process.stderr.write(`BellTeam remote seat: old rules file not removed: ${bot.id}: ${code}\n`)
+    try {
+      const { reason } = await this.terminals.connection.removeInstructions({ terminalId: bot.terminalId, botId: bot.id, containing }) ?? {}
+      if (reason) notRemoved(reason)
+    } catch (error) { notRemoved(error?.code ?? 'REMOVE_FAILED') }
   }
 
   // The internal host's E1 Claude hooks with the terminal's mirrored command; null on a public install.

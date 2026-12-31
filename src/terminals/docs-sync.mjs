@@ -73,6 +73,15 @@ function writeFileAtomic(fs, path, crypto, file, data, limits) {
   return { bytes: data.length }
 }
 
+// terminals.connection.removeInstructions: deletes the file only when it is a regular one holding `data`, so a file the user wrote stays. The same function runs on the terminal.
+function removeMarkedFile(fs, file, data, limits) {
+  let stat
+  try { stat = fs.lstatSync(file) } catch (error) { if (error.code !== 'ENOENT') throw error; return { removed: false } }
+  if (!data.length || !stat.isFile() || stat.size > limits.file || !fs.readFileSync(file).includes(data)) return { removed: false }
+  fs.rmSync(file)
+  return { removed: true }
+}
+
 // Harness hook files (terminals.project.writeClaudeHooks / writeHarnessHooks): sets ONLY `hooks` (or, with `whole`, the top-level keys given in `data`, JSON bytes), every other key stays; the same function runs on the terminal.
 // A file that is not a JSON object is never overwritten. Needs writeFileAtomic beside it.
 function mergeHooksFile(fs, path, crypto, file, data, limits, whole = false) {
@@ -258,9 +267,9 @@ function ensureLayout(fs, path, crypto, botDir) {
   return { dirs: dirs.length }
 }
 
-// The terminal's program: argv = <layout|export|import|mirror|write|hooks|codex-home|harness-hooks> <dir>; the bundle comes in on stdin (import/mirror/write/hooks/harness-hooks) or out on stdout (export/codex-home), one JSON line, exit 0.
+// The terminal's program: argv = <layout|export|import|mirror|write|remove|hooks|codex-home|harness-hooks> <dir>; the bundle comes in on stdin (import/mirror/write/remove/hooks/harness-hooks) or out on stdout (export/codex-home), one JSON line, exit 0.
 // A failure is {"error":CODE} on stdout with exit 0, so ssh's own failure (255) stays distinguishable.
-const REMOTE_FNS = { export: ['exportDir', exportDir], import: ['importBundle', importBundle], mirror: ['importBundle', importBundle], write: ['writeFileAtomic', writeFileAtomic], hooks: ['mergeHooksFile', mergeHooksFile], 'codex-home': ['prepareCodexHome', prepareCodexHome], 'harness-hooks': ['writeHarnessHooksFile', writeHarnessHooksFile], layout: ['ensureLayout', ensureLayout] }
+const REMOTE_FNS = { export: ['exportDir', exportDir], import: ['importBundle', importBundle], mirror: ['importBundle', importBundle], write: ['writeFileAtomic', writeFileAtomic], hooks: ['mergeHooksFile', mergeHooksFile], 'codex-home': ['prepareCodexHome', prepareCodexHome], 'harness-hooks': ['writeHarnessHooksFile', writeHarnessHooksFile], layout: ['ensureLayout', ensureLayout], remove: ['removeMarkedFile', removeMarkedFile] }
 export const remoteScript = mode => {
   const [fnName, fn] = REMOTE_FNS[mode]
   // only the function this mode runs: the Windows cmd line is short. 'mirror' is import that may replace a differing file, so it also carries writeFileAtomic.
@@ -274,7 +283,7 @@ export const remoteScript = mode => {
       : mode === 'layout' ? `try{out(ensureLayout(fs,path,crypto,dir))}catch(e){fail(e)}`
       : mode === 'codex-home' ? `try{out(prepareCodexHome(fs,path,os,dir))}catch(e){fail(e)}`
       : mode === 'harness-hooks' ? `const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>new Promise(r=>r(writeHarnessHooksFile(fs,path,crypto,os,cp,dir,Buffer.concat(c),L))).then(out,fail))`
-        : `const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{try{const b=Buffer.concat(c);out(${mode === 'write' ? 'writeFileAtomic(fs,path,crypto,dir,b,L)' : mode === 'hooks' ? 'mergeHooksFile(fs,path,crypto,dir,b,L)' : 'importBundle(fs,path,crypto,dir,JSON.parse(b.toString()),L)'})}catch(e){fail(e)}})`)
+        : `const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{try{const b=Buffer.concat(c);out(${mode === 'write' ? 'writeFileAtomic(fs,path,crypto,dir,b,L)' : mode === 'remove' ? 'removeMarkedFile(fs,dir,b,L)' : mode === 'hooks' ? 'mergeHooksFile(fs,path,crypto,dir,b,L)' : 'importBundle(fs,path,crypto,dir,JSON.parse(b.toString()),L)'})}catch(e){fail(e)}})`)
 }
 
 // The one command line the terminal runs; the script travels base64 so no shell (sh, cmd) has anything to interpret.

@@ -84,6 +84,25 @@ test('writeInstructions: the terminal script replaces one file atomically, refus
   assert.equal((await writeFileLocal(fs, path, crypto, join(dir, 'local.md'), Buffer.from('ok'))).bytes, 2)
 })
 
+test('remove: the terminal script deletes only a regular file holding the mark', async t => {
+  const dir = await temp(t), file = join(dir, 'AGENTS.md'), mark = 'Bot ID は `bot-1` である。'
+  assert.deepEqual(onTerminal('remove', file, mark), { ok: { removed: false } }, 'absent')
+  await writeFile(file, 'my own rules, Bot ID は `bot-2` である。')
+  assert.deepEqual(onTerminal('remove', file, mark), { ok: { removed: false } }, 'a file without the mark is the user’s')
+  assert.deepEqual(onTerminal('remove', file, ''), { ok: { removed: false } })
+  await writeFile(file, mark + 'x'.repeat(LIMITS.file))
+  assert.deepEqual(onTerminal('remove', file, mark), { ok: { removed: false } }, 'over the size limit')
+  await writeFile(join(dir, 'target.md'), mark)
+  await symlink(join(dir, 'target.md'), join(dir, 'link.md'))
+  await mkdir(join(dir, 'folder'))
+  for (const name of ['link.md', 'folder']) assert.deepEqual(onTerminal('remove', join(dir, name), mark), { ok: { removed: false } })
+  await writeFile(file, `# rules\n${mark}\nadded later\n`)
+  assert.deepEqual(onTerminal('remove', file, mark), { ok: { removed: true } })
+  assert.deepEqual((await readdir(dir)).sort(), ['folder', 'link.md', 'target.md'])
+  const { args } = remoteCommand('remove', '/x')
+  assert.ok(args[1].length < 7000 && !/["%^&|<>!]/.test(args[1]), 'one cmd-safe argument under the cmd line limit')
+})
+
 test('hooks: merges only the hooks key, keeps other keys, never overwrites a non-object file, stays cmd-safe', async t => {
   const dir = await temp(t), file = join(dir, '.claude/settings.json')
   const hooks = { PreToolUse: [{ matcher: 'Edit', hooks: [{ type: 'command', command: 'node x.mjs' }] }] }

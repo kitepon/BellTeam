@@ -81,6 +81,59 @@ Claude: the hooks key of `<botDir>/.claude/settings.json` holds, in `PreToolUse`
 
 Nothing is blocked by this step. Not verified on a real terminal: hook firing of every family. A `terminal`-route launch needs container Aiterm >= 0.70.191 for a first-time forward.
 
+## Project rules file of a seat that left Codex (k1)
+
+A Codex launch leaves the static layers in `<botDir>/AGENTS.md`. A later launch with another harness gets the rules in its launch context, so that file is a second, old copy that Cursor, Grok, Antigravity or Claude (through a `CLAUDE.md`) can read. The non-Codex launch removes it before `agent_launch`.
+
+### Stale rules file: function
+
+```mermaid
+flowchart LR
+  F1[members: name the line that marks a BellTeam-written file] --> F2[execution: decide a non-Codex launch of the own project removes the old file] --> F3[terminals: delete only a file holding the mark]
+```
+
+### Stale rules file: data flow
+
+```mermaid
+flowchart LR
+  M[members.launchContext] -->|staticText, staticMark = the Bot ID line members renders into every composition of this Bot| P{RemoteSeats.prepare: not Codex, no forkCwd, staticMark present?}
+  P -->|yes| R["try/catch: terminals.connection.removeInstructions terminalId, botId, containing = staticMark (new port, Terminals)"]
+  R -->|regular file containing the mark| D[deleted]
+  R -->|absent, or without the mark: a file the user wrote| K[left as it is]
+  R -->|reason or thrown error| L[one stderr line, the launch goes on]
+  D & K & L --> A[agent_launch]
+  P -->|no| A
+```
+
+### Stale rules file: state
+
+```mermaid
+stateDiagram-v2
+  [*] --> Absent
+  Absent --> BellTeamWritten: Codex launch
+  BellTeamWritten --> BellTeamWritten: Codex launch / removal fails / fork / restart
+  BellTeamWritten --> Absent: non-Codex launch, removed
+  UserWritten --> BellTeamWritten: Codex launch
+  UserWritten --> UserWritten: non-Codex launch / fork / restart
+```
+
+| `<botDir>/AGENTS.md` | Codex launch (own project) | Non-Codex launch (no forkCwd) | Launch with forkCwd |
+| --- | --- | --- | --- |
+| absent | written | absent | unchanged |
+| BellTeam-written (holds the mark) | replaced | removed; removal fails: stays, the next such launch tries again | unchanged |
+| BellTeam-written, then edited by the user (still holds the mark) | replaced | removed with the edits (the mark decides) | unchanged |
+| symlink, directory or file over 4 MiB | existing `writeInstructions` contract | left as it is | unchanged |
+| user-written (no mark) | replaced (existing `writeInstructions` contract) | unchanged | unchanged |
+
+No state is stored: the file content decides, so a body restart changes nothing. A members without `staticMark` or a parent without the port skips the step.
+
+Release order: the Body (its members result validator, `src/members/protocol.mjs`, accepts an optional non-empty `staticMark`) ships before or with the members module; an older Body refuses the field and no remote seat would start.
+
+Ports:
+
+- `bots.launchContext` result, additive field `staticMark: string` on a remote member (Members owns the text; execution passes it through and never builds it). Contract: [members launchContext](../members/instructions.md).
+- `terminals.connection.removeInstructions({terminalId, botId, containing})` → `{terminalId, botId, observedAt, reason, action?, removed?}`: the workspace layout, Git-repo guard, pinned target and node transport of `writeInstructions`; deletes only a regular file `<workspaceRoot>/bots/<botId>/AGENTS.md` whose text contains `containing` (non-empty); reasons, never throws. The remove mode has the 20 s limit of `layoutPass`; a timeout is one more reason. A symlink, a directory or a file over 4 MiB is left as it is. Contract: [terminals README](../terminals/README.md). Terminals keeps the final shape.
+
 ## Seat binding (execution-owned, existing identity)
 
 **BELLTEAM_ROOT (remote-seat-approval-box-origin-20261218).** The Approval Box connector attaches `source.requester_bot_id` only when the seat env has both `BELLTEAM_ROOT` and `AITERM_SESSION_ID`; container seats inherit `BELLTEAM_ROOT=/srv/bellteam`, remote seats did not, so their cards fell to the 外部から tab. `RemoteSeats.prepare` now adds `BELLTEAM_ROOT` = the terminal's workspace root to `privateEnv` (names and values, like the git identity; not secret): the parent of `botDir.shared` from `connection.workspace`, else (a fork on its parent's cwd, which skips workspace) the parent of `<root>/bots/<botId>`. The split accepts `/` and `\\` so Mac (`/Users/u/BellTeam`), Linux (`/home/u/BellTeam`) and Windows (`C:\Users\u\BellTeam`) each give their native root. An old body without `workspace` and a legacy cwd outside `bots/` pass nothing (unchanged).

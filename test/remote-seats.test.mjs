@@ -1402,3 +1402,25 @@ test('two-phase credential (ref): refused relaunch keeps live token, route, and 
   assert.equal(await credentials.verify(`Bearer ${seenTokens[0]}`), null, 'abandoned pre-retry token is retired')
   assert.equal((await credentials.verify(`Bearer ${seenTokens[1]}`)).sessionName, launchArgs.session_name, 'fresh launch token is active')
 })
+
+test('a non-Codex launch removes the old rules file by members mark; Codex, forks and a failed removal never stop it', async () => {
+  const run = async ({ harness = 'claude-code', remove = async () => ({ reason: null, removed: true }), mark = 'MARK' } = {}) => {
+    const { seats } = fixture()
+    const asked = []
+    seats.terminals.connection.removeInstructions = async request => { asked.push(request); return remove() }
+    seats.launchContext = async () => ({ text: 'RULES', revision: 'r1', ...(mark ? { staticMark: mark } : {}) })
+    const prepared = await seats.prepare(bot, { ...launchArgs, harness }, { harness })
+    assert.equal(prepared.args.append_system_prompt, 'RULES')
+    return asked
+  }
+  assert.deepEqual(await run(), [{ terminalId: bot.terminalId, botId: bot.id, containing: 'MARK' }])
+  assert.equal((await run({ harness: 'codex-cli' })).length, 0)
+  assert.equal((await run({ mark: null })).length, 0)
+  assert.equal((await run({ remove: async () => ({ reason: 'TERMINAL_TIMEOUT' }) })).length, 1)
+  assert.equal((await run({ remove: async () => { throw code('INVALID_PROJECT_INSTRUCTIONS') } })).length, 1)
+  const fork = fixture()
+  fork.seats.terminals.connection.removeInstructions = async () => assert.fail('a fork never removes')
+  fork.seats.launchContext = async () => ({ text: 'RULES', revision: 'r1', staticMark: 'MARK' })
+  fork.seats.seatOf = async () => ({ botId: bot.id, terminalId: bot.terminalId, projectRoot: '/Users/quo/other' })
+  await fork.seats.prepare(bot, { ...launchArgs, fork_from: { session_id: 'parent' } }, { harness: 'claude-code', kind: 'fork' })
+})
