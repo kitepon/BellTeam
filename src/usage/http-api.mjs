@@ -82,7 +82,7 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
           return selected
         },
         '/api/setup/auth/input': async () => onboarding.input(body, await context('onboarding.input')),
-        '/api/setup/start': async () => onboarding.start(await context('onboarding.start')),
+        '/api/setup/start': async () => onboarding.start(await context('onboarding.start'), ownerLocale(request)),
         '/api/setup/install': async () => { await started(onboarding.install(await context('onboarding.install'))); return onboarding.snapshot() },
         '/api/setup/complete': async () => onboarding.complete(internal ? body.botId : undefined, await context('onboarding.complete')),
       }

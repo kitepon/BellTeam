@@ -158,7 +158,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
     'onboarding.snapshot': () => onboarding.snapshot(), 'onboarding.status': () => onboarding.status(),
     'onboarding.select': ({ harness }) => onboarding.select(harness), 'onboarding.install': () => onboarding.install(),
     'harnessCli.install': ({ harness }) => cli.install(harness), 'harnessCli.recheck': ({ harness }) => cli.recheck(harness),
-    'onboarding.input': ({ input }) => onboarding.input(input), 'onboarding.start': () => onboarding.start(),
+    'onboarding.input': ({ input }) => onboarding.input(input), 'onboarding.start': ({ locale }) => onboarding.start(null, locale),
     'onboarding.complete': (_, actor) => onboarding.complete(actor.kind === 'bot' ? actor.botId : undefined),
     'onboarding.prepareStartup': async ({ botId }) => {
       await bots.refresh()

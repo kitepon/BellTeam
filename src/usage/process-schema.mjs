@@ -43,7 +43,7 @@ export const usageMethods = {
   'onboarding.snapshot': spec(none), 'onboarding.status': spec(none),
   'onboarding.select': spec(shape({ harness }), kinds.owner),
   'onboarding.input': spec(shape({ input: object }), kinds.owner),
-  'onboarding.start': spec(none),
+  'onboarding.start': spec(shape({}, { locale: text })),
   'onboarding.complete': spec(none),
   'onboarding.prepareStartup': spec(shape({ botId: id }), kinds.system),
   'auth.geminiWebRow': spec(none, kinds.owner),

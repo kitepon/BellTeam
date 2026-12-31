@@ -57,7 +57,7 @@ export function createUsageFacade({ request, projection, toolsDirectory }) {
       snapshot: () => projection.onboarding(), status: context => call('onboarding.status', {}, context),
       select: (harness, context) => call('onboarding.select', { harness }, context),
       input: (input, context) => call('onboarding.input', { input }, context),
-      start: context => call('onboarding.start', {}, context), install: context => call('onboarding.install', {}, context),
+      start: (context, locale) => localized(locale, extra => call('onboarding.start', extra, context)), install: context => call('onboarding.install', {}, context),
       complete: (_, context) => call('onboarding.complete', {}, context),
       prepareStartup: (bot, context) => call('onboarding.prepareStartup', { botId: bot.id }, context),
     },
