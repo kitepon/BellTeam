@@ -4,22 +4,7 @@ Owner: Molly (runtime). Canonical design contract Rev 2 (Trony, Eternity CONDITI
 
 ## Function diagram
 
-```mermaid
-flowchart LR
-  C[native client Settings -> MCP] -->|Owner HTTP /api/mcp-servers, /sync| A[http-mcp-servers-api.mjs]
-  A --> I[mcp-inventory.mjs: projection + McpInventorySync]
-  I --> S[personal-mcp-store.mjs: state/personal-mcps.json 0600 uid 1001]
-  P[決裁箱拡張 P5 services.seatEntries] -->|"approvalBoxFailure() = failure()"| I
-  I -->|"apply: publish wait:true first"| P
-  I -->|applyHarnesses| R[SeatRuntime.configureHarnesses]
-  S -->|personalMcps list()| R
-  R -->|stdin JSON personalMcps, uid 1001 -> 1000| E[run-seat-runtime.mjs -> configureHarnessEntries]
-  E --> H[5 harness configs: claude codex grok cursor antigravity]
-  E --> AP[applied.json personal-mcps entries and tombstones]
-  I -->|list-user-tools| U[SeatRuntime.call: listUserTools names and kinds only]
-  I -->|idle seats| T[transport.stopForConfiguration]
-  O[config/harness-products.json commercial only + optional harness-products.local.json overlay] --> E
-```
+Flows: dynamic view `runtime_cli_installed` in [module.c4](module.c4).
 
 ## Ports
 
@@ -35,16 +20,6 @@ flowchart LR
 | overlay `/srv/bellteam/shared/tools/harness-products.local.json` | read by configureHarnessEntries | array of E2 items; same `product` replaces in place, else `after: <product>`, else appended; absent = silent | host (Trony/Emma place it) | invalid item reported and skipped |
 
 ## Registration after a CLI is installed (i5 finding 1)
-
-```mermaid
-flowchart LR
-  Press["install button"] --> Effect["usage effect cli.install<br/>(usage still says installing)"]
-  Effect -->|"after the install succeeds: awaited cliRegistration.installed(harness)"| Resync["McpInventory.resync()"]
-  Effect --> Ready["usage re-probes and reports installed"]
-  Hand["CLI installed by hand, found by recheck"] -->|"harnessCli.watch: absent -> installed"| Resync
-  Resync --> Pass["configureHarnesses (every harness)"]
-  Pass --> Restart["idle seats restart"]
-```
 
 The boot pass cannot register products for a CLI that is not there (`claude mcp add` fails with ENOENT), and before these edges nothing ran the pass again. The button path finishes the pass before usage learns the CLI is ready, so a waiting Bot is not launched without its MCP entries and hooks; its failure is kept by McpInventorySync and never fails the install. The watch covers installs made outside the button. Owner of the trigger: `createCliRegistration` (`mcp-inventory.mjs`), mounted by `application-runtime.mjs`; the state it keeps is the last reported CLI state per harness other than `checking`, in memory, seeded from `harnessCli.installed()`. A harness already marked installed (an update, or the watch echo of the button path) does not run the pass again; `installed -> not_installed -> installed` runs it again. A restart needs none of it: the boot pass sees the installed CLI. Closing the Body unsubscribes and skips the pass. Without a usage window or without seats (no McpInventory) nothing is mounted.
 

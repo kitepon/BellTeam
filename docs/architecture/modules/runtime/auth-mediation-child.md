@@ -29,42 +29,7 @@ Today `createSeatProcessRunner` refuses `options.env` (`SEAT_DYNAMIC_ENV_UNWIRED
 
 ## Function map
 
-```mermaid
-flowchart LR
-  subgraph Callers
-    AI["Bot AI: MCP auth_exec"]
-    Script["Bot script: auth exec (container)"]
-    Host["main-server unit: auth exec (kite)"]
-    Admin["Sakura / Rai: auth-admin"]
-  end
-  subgraph Parent["Body parent (Molly)"]
-    MCP["seat MCP + resolveSeatBotId (fork seats refused)"]
-    CSock["container socket: SO_PEERCRED pid -> /proc/PID/cwd"]
-    HSock["host.sock 0600 (shared mount)"]
-    Fac["auth-mediation facade: roots exec, admin"]
-    Log["Body stderr: typed root failures"]
-    Eff["effects: secrets.* (fixed scope), seat.run, members.roots"]
-    Proc["auth-mediation-process (createModuleProcess, supervision, restart)"]
-    Runner["seat-process runner + secretEnv (O2)"]
-    Upd["catalog / installer / updater rows"]
-  end
-  subgraph Child["auth-mediation child (Rai)"]
-    Core["identify, authorize, item cache, env, redact, audit, policy"]
-  end
-  Usage["usage secrets (Mika)"]
-  Mem["members registry"]
-  AI --> MCP --> Fac
-  Script --> CSock --> Fac
-  Host --> HSock --> Fac
-  Admin --> Fac
-  Fac --> Proc --> Core
-  Fac -->|"controller rejection"| Log
-  Core -->|"effect inside a root call"| Eff
-  Eff --> Usage
-  Eff --> Mem
-  Eff -->|"seat.run {botId, cwd, argv, secretEnv}"| Runner
-  Upd --> Proc
-```
+Flows: dynamic view `runtime_auth_mediation_parent` in [module.c4](module.c4).
 
 ## Data flow
 
@@ -134,18 +99,6 @@ The runner's `project` fixes the base environment (`PATH`, npm prefix and cache,
 ## The sockets (slice 4, 2026-11-26)
 
 The body (uid 1001) cannot create `shared/tools/auth-mediation/` (owned by uid 1000, 0711) or a socket owned by the main-server user (host owner of the shared files = uid 1000). So the listeners are Rai's `scripts/auth-mediation/relay.py`, run as the **seat uid** through the existing privileged entry (`sudo bellteam-seat-exec` -> `run-seat-command`, base environment; image path `/app/scripts/auth-mediation/relay.py`). It creates `container.sock` (0666) and `host.sock` (0600), frames one request line per connection (64 KiB, 10 s), reads SO_PEERCRED in-process on the container socket (peer uid must be 1000), and asks the body over **one** unix socket the body owns, `/srv/bellteam/state/auth-mediation-relay.sock` (0666, reached only by the seat uid), with the frame `{via, peer:{uid,cwd}|null, request}`. The body endpoint (`src/auth-mediation-relay.mjs`) maps it, calls the facade and returns the child's one reply line unchanged.
-
-```mermaid
-flowchart LR
-  Script["Bot script: auth (container)"] --> CSock["container.sock 0666 (seat uid relay)"]
-  Host["main-server unit: auth (kite)"] --> HSock["host.sock 0600 (seat uid relay)"]
-  CSock --> Relay["relay.py (seat uid): framing, SO_PEERCRED"]
-  HSock --> Relay
-  Relay -->|"{via, peer, request}, one line"| End["body endpoint: state/auth-mediation-relay.sock"]
-  End --> Fac["facade: containerSocket / hostSocket / admin"]
-  Fac --> Child["auth-mediation child"]
-  Sup["body supervision: start without waiting, 1-30 s restart, SIGTERM at close"] -.-> Relay
-```
 
 | Step | Data | Notes |
 | --- | --- | --- |

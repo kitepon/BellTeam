@@ -4,29 +4,7 @@ Owner of this page: Molly (parent side: process, assembly, effects, mount, updat
 
 ## Function map
 
-```mermaid
-flowchart LR
-  subgraph Parent["Body parent"]
-    Route["src/approval-box-extension/http-api.mjs (Delta, body-resident thin handler)<br/>/api/approvals/*: Owner only, internal server 403, SSE framing + heartbeat"]
-    Proc["src/approval-box-extension-process.mjs (Molly)<br/>common createModuleProcess"]
-    Engine["engine loop (Molly)<br/>root refresh {since}: ~2 s while an app SSE client is connected, 3 s otherwise (was 30 s: the answer relay F8 must not wait for a screen)"]
-    Ports["onEffect handler (Molly)<br/>lattice.ownerTask / lattice.link / lattice.chart / lattice.charts over lattice-facade<br/>chart: verified reads return cards and edges; unavailable reads return a retryable effect failure<br/>members.list over bots.listForClient,<br/>session.get / put / erase over usage secrets (R7, fixed scope),<br/>seat.message over messenger.sendmessage (from scheduler, the Lattice notice path): the answer relay F8"]
-    Update["catalog / installer / updater / adapters (Molly)<br/>componentId approval-box-extension"]
-  end
-  subgraph Child["approval-box-extension child (Delta)"]
-    Entry["src/approval-box-extension-entry.mjs<br/>fixed C bellteam-approval-box-extension-start, UID 1001"]
-    Disp["protocol + dispatcher + core (link engine, F1-F7)<br/>roots: summary / list / get / answer / hold / unhold / attachment / byTask / byDecision / connection / connect / cancelConnect / disconnect / refresh"]
-    Store[("links.json<br/>/srv/bellteam/state/approval-box-extension/<br/>written by the child: temp + rename")]
-  end
-  ABX["Approval Box public API<br/>approval-box.kitepon.dev (Nayuta)"]
-  Route -->|"root calls"| Proc --> Entry --> Disp
-  Engine -->|"root refresh {since}"| Proc
-  Disp -->|"effect inside a root call"| Ports
-  Disp -->|"HTTPS, session from session.get; /v1/events held by the child"| ABX
-  Disp --- Store
-  Proc -->|"refresh result {seq, events, summary} -> SSE fan-out"| Route
-  Update -->|"prepareRelease / exchange"| Proc
-```
+Flows: dynamic view `runtime_approval_box_parent` in [module.c4](module.c4).
 
 ## Data flow
 
