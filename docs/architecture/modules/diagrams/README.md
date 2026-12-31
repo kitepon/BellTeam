@@ -124,12 +124,12 @@ The commands keep no state. Two things have states: a module's move, which is de
 |---|---|---|---|
 | Listed | conversion script merged (once, all modules) | Converted | - |
 | Converted | owner's change removes some of the module's findings | Converted | fewer findings in `check --all` |
-| Converted | the module has a function view, a data-flow view, and a machine or a `stateless` reason; none of its connections is `unclassified`; its old diagrams are gone, from its own directory and from every other page its `module.json` lists | Moved | - |
+| Converted | the module has a function view, a data-flow view, and a machine or a `stateless` reason; none of its connections is `unclassified`; its old diagrams are gone, from its own directory and from every other page its `module.json` lists. Copies of outside documents below `rag/` and the README files at the root do not count | Moved | - |
 | Moved | a change adds a finding | Moved | refused before main; the author corrects code or diagram |
 | Moved | main gets a mismatch anyway (two merges that disagree, or a better rule or index) | Moved, with an open finding | the owners at both ends are told once, and every `todo start` on the module shows it until it is gone; other changes are not stopped |
 | Moved | a diagram is removed or an old one comes back | Converted | the missing item is in `check --all` |
 
-A product whose code is elsewhere has only ports here and counts as moved when none of its connections is `unclassified`.
+A product whose code is elsewhere (its `module.json` lists no code file, tests aside) has only ports here, needs no `entry` on them, and counts as moved when none of its connections is `unclassified`.
 
 "Moved" says that the diagrams exist, not that they have no finding. Otherwise one mismatch on main would take a module out of the group whose owners are told, and `todo start` would stop recording its diagrams for everybody. The move of all modules is finished when every module is Moved **and** `check --all` is empty.
 
