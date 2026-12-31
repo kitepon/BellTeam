@@ -1,0 +1,21 @@
+{
+  "name": "diagrams",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Checks, shows and exports the diagrams under docs/architecture (LikeC4) and the state machines (XState).",
+  "bin": {
+    "diagrams": "bin/diagrams.mjs"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@quolu/lattice": "0.142.0",
+    "likec4": "1.62.0",
+    "xstate": "5.33.5"
+  }
+}

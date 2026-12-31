@@ -73,7 +73,8 @@ export function createDiagramGate({ root = process.env.BELLTEAM_ROOT ?? '/srv/be
   }
 
   // project id -> its rows; seeded from the files on disk, so a restarted child keeps what it cannot read yet.
-  let byChart, writes = 0
+  let byChart, shown, writes = 0 // shown: "project/plan/task" -> module ids its todo start answer showed in full
+  const taskKey = task => `${task.project}/${task.plan}/${task.task}`
   const files = () => { try { return readdirSync(sessions).filter(name => name.endsWith('.json')) } catch (error) { if (error?.code === 'ENOENT') return []; throw error } }
   const readEntry = file => { try { return JSON.parse(readFileSync(join(sessions, file), 'utf8')) } catch { return null } }
   function seed() {
@@ -85,20 +86,31 @@ export function createDiagramGate({ root = process.env.BELLTEAM_ROOT ?? '/srv/be
     }
     return seeded
   }
+  function load() {
+    if (byChart) return
+    byChart = seed()
+    shown = new Map([...byChart.values()].flat().filter(row => Array.isArray(row.shownModules)).map(row => [taskKey(row), row.shownModules]))
+  }
   function directory(path) {
     mkdirSync(path, { recursive: true })
     chmodSync(path, 0o711) // the seat (another uid) reads a file by name; umask and an older mode must not decide it
   }
   // Synchronous throughout: callers on different charts cannot interleave.
   function apply(charts, { complete = false } = {}) {
-    byChart ??= seed()
+    load()
     for (const [project, rows] of charts) if (rows) byChart.set(project, rows)
     if (complete) for (const project of byChart.keys()) if (!charts.has(project)) byChart.delete(project)
+    const held = new Set([...byChart.values()].flat().map(taskKey))
+    for (const key of shown.keys()) {
+      const project = key.slice(0, key.indexOf('/'))
+      if ((charts.get(project) || complete && !charts.has(project)) && !held.has(key)) shown.delete(key)
+    }
     const wanted = new Map()
     for (const rows of byChart.values()) for (const { botId, sessionName, ...task } of rows) {
       const file = `${sessionName}.json`
       if (!wanted.has(file)) wanted.set(file, { schema: SESSION_SCHEMA, botId, sessionName, tasks: [] })
-      wanted.get(file).tasks.push(task)
+      const { shownModules, ...row } = task, ids = shown.get(taskKey(row))
+      wanted.get(file).tasks.push(ids ? { ...row, shownModules: ids } : row)
     }
     directory(dir); directory(sessions)
     for (const [file, entry] of wanted) {
@@ -115,6 +127,17 @@ export function createDiagramGate({ root = process.env.BELLTEAM_ROOT ?? '/srv/be
 
   return {
     config,
+    // Entries are kept while the gate is on, and for as long as a held task has shown modules (Ratchet reads them whatever the repository list says).
+    active() {
+      try { load() } catch { return config().state !== 'off' }
+      return config().state !== 'off' || shown.size > 0
+    },
+    // From one accepted todo start; an answer that showed none forgets the earlier list.
+    noteShown(task, ids) {
+      try { load() } catch (error) { log(`lattice-diagram-gate ${error?.code ?? 'READ_FAILED'}`); return }
+      if (ids.length) shown.set(taskKey(task), ids)
+      else shown.delete(taskKey(task))
+    },
     // The environment of every Lattice run (standalone Lattice when off).
     env() {
       const { state, repos } = config()

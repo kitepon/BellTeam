@@ -16,4 +16,4 @@
 
 従来の説明：HTTP /mcpのcall_open/send/poll/list/hangup/info/history/receipt/directory。conversation.messagesはUNIX /v0/directory・/v0/deliverとcall-bridge.delivery.v1で利用する。受付running/steered/queued（queuedは本体の永続受付）は読了・完了を意味しない。橋はこの3つを受付とし、他はunknownで再送しない。N102が通話受付、ミカが利用設定、エピネルが登録、トロニーが共通中継/統合を持つ。製品内部図をここへ複製しない。担当の未公開候補を本番供給済みとしない。
 
-[接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
+[接続情報](module.c4) / [共通の変更手順](../../module-ownership.md)

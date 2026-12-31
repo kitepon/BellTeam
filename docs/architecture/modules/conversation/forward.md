@@ -1,6 +1,6 @@
 # Forward a message and share in from other apps (`forward`, `share`)
 
-Owner of this page: N102 (conversation). [Module contract](README.md) / [function map](../../feature-map.md) / [reply](reply.md) / [image original](image-original.md) / [delivery](delivery.md) / [rooms](rooms.md).
+Owner of this page: N102 (conversation). [Module contract](README.md) / [function map](../diagrams/README.md) / [reply](reply.md) / [image original](image-original.md) / [delivery](delivery.md) / [rooms](rooms.md).
 
 Status: contract and diagrams for chart task `a279-n102-forward-contract`. Nothing below is implemented yet; the server work is a separate task opened from this page. Owner 2026-11-16 22:0x JST go on both: (2) in-app forward of any message, not only images (「転送については画像に限らず、発言に対してとかさ、汎用機能」), and (3) share into BellTeam from other apps to a chosen Bot or room with an optional comment (「他のアプリからベルチームの担当に転送」). One contract covers both: a message that came from elsewhere.
 

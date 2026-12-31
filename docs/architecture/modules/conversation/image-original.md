@@ -1,6 +1,6 @@
 # Conversation images at original size (viewer, download, save, share)
 
-Owner of this page: N102 (conversation). [Module contract](README.md) / [function map](../../feature-map.md) / [delivery (saved images)](delivery.md).
+Owner of this page: N102 (conversation). [Module contract](README.md) / [function map](../diagrams/README.md) / [delivery (saved images)](delivery.md).
 
 Status: contract and diagrams for chart task `a274-n102-image-original`. Owner 2026-11-16 22:0x JST (「いいよ」): images in conversations, posted by Bots or by the Owner, open full screen, zoom freely, and can be downloaded, saved (iPhone Photos) and shared through the OS share sheet. Clients (`a275`–`a278`) build the viewer from this page. Base read: `main` f8467a44 — `src/message-assets.mjs` (`save`, `saveAll`, `open`), `src/http-messages.mjs` (`webMessage`), `src/http-conversation-api.mjs` (`createConversationAssetsApi`).
 

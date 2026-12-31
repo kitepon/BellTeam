@@ -1,0 +1,20 @@
+model {
+  aiterm = external 'Aiterm/Steer' {
+    description 'native起動・設定・実行・観測・認証'
+    p_mcp_tools_stdio = port 'MCP tools (stdio)'
+    p_bin_aiterm_wait_aiterm_transcript_read = port 'bin: aiterm-wait, aiterm-transcript-read'
+    p_bin_aiterm_remote_terminal = port 'bin: aiterm-remote-terminal'
+    p_exports_setup_node_setup_integrations_execution_ = port 'exports: setup-node, setup-integrations, execution-parent-worker, execution-native-setup/server'
+    p_exports_state_compat_json_resume_state_cli = port 'exports: state-compat.json, resume-state-cli'
+    p_exports_child_result = port 'exports: child-result'
+    p_harness_entries_aiterm_setup = port 'harness-entries (aiterm-setup)'
+    p_steer_delivery_aiterm_steer_delivery = port 'Steer delivery (aiterm-steer-delivery)'
+  }
+}
+
+views {
+  view aiterm_function of aiterm {
+    title 'Aiterm/Steer'
+    include *, -> aiterm, aiterm ->
+  }
+}

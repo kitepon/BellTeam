@@ -9,4 +9,4 @@ Lattice や Aiterm と同じく単独で動作・配布される標準外部製�
 | ページ操作契約（`external` モード用） | タブ作成・遷移（`navigate`）、アクセシビリティ／DOM スナップショット（`snapshot`）、要素操作（`interact`）、スクリーンショット取得（`screenshot`） | `browser`（インク） |
 | 開発者・監査契約（既存維持） | Console / Network 観測（秘密ヘッダ自動マスク済み）、`runtime_evaluate`、Unpacked Chrome 拡張の `extension_dev_load` / `reload` / `errors` / `remove` | Chrome 拡張開発・監査席 |
 
-[接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
+[接続情報](module.c4) / [共通の変更手順](../../module-ownership.md)

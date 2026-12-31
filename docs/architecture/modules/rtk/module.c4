@@ -1,0 +1,14 @@
+model {
+  rtk = external 'RTK' {
+    description 'RTK製品とhook公開仕様'
+    p_hook = port 'hook'
+    p_harness_entries_json = port 'harness-entries.json'
+  }
+}
+
+views {
+  view rtk_function of rtk {
+    title 'RTK'
+    include *, -> rtk, rtk ->
+  }
+}

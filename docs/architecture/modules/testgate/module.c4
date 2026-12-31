@@ -1,0 +1,13 @@
+model {
+  testgate = external 'testgate' {
+    description '試験選択とhook公開仕様'
+    p_registration_v1_item_in_rtk_harness_entries_json = port 'registration v1 (item in RTK harness-entries.json)'
+  }
+}
+
+views {
+  view testgate_function of testgate {
+    title 'testgate'
+    include *, -> testgate, testgate ->
+  }
+}

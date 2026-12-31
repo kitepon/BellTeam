@@ -1,0 +1,15 @@
+model {
+  throughline = external 'Throughline' {
+    description '会話記録・引継ぎの公開契約'
+    p_clone_session_isolation = port 'clone session isolation'
+    p_context_cli = port 'context CLI'
+    p_storage_throughline_home_locate_export = port 'storage: THROUGHLINE_HOME, locate, export'
+  }
+}
+
+views {
+  view throughline_function of throughline {
+    title 'Throughline'
+    include *, -> throughline, throughline ->
+  }
+}

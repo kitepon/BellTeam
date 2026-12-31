@@ -41,4 +41,4 @@
 - **相関図の時計（2026-12-31）：** 契約は[相関図の「Clock and frame rate」](../work-graph/behavior-spec.md)。`WorkGraphView` の `DispatcherTimer` は `moving` で1/30秒、`working` で1/15秒で刻み、`still` では止める。1枚描くたびにCoreの `ClockState` で選び直し、変化の適用・接続の変化・大きさ・ポインタ・フォーカス・巻き・アバターの読込・「動きを減らす」設定（Androidは復帰時）で1枚起こす。Androidは同じ部品を使う。
 - **分身の数の表示（2026-12-29）：** 契約は[相関図の「Active clones」](../work-graph/behavior-spec.md)。文字 `×<total>` はCoreの `CloneCount` が作り、メンバー一覧は`ConversationRow`が名前の前の札、相関図は`WorkGraphView`が重ねアバターと3人以上の札を描く。Androidは同じ部品を共用する。
 
-[接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
+[接続情報](module.c4) / [共通の変更手順](../../module-ownership.md)

@@ -5,7 +5,7 @@ PR レビューとマージは、エピネルの採用関門と、本番担当�
 
 状態：**設計正本（diagram-first）**。ハーネス id は **`gemini-web`**（表示名 `Gemini Web`）。既存の id `gemini`（Gemini CLI、終了扱い）とは別物で、再利用しない。
 
-接続の正本は [module.json](module.json)。全体の [機能図](../../feature-map.md) と [担当・変更手順](../../module-ownership.md) から呼出元と依存先を辿る。
+接続の正本は [module.c4](module.c4)。全体の [機能図](../diagrams/README.md) と [担当・変更手順](../../module-ownership.md) から呼出元と依存先を辿る。
 
 オーナー承認（G7）：開発者環境で、オーナー個人の Google アカウントの `gemini.google.com` を自動操作する。起動文脈（4 層規範）・会話・コード・スクリーンショットが Google の消費者向けサービスへ送られ、利用規約上の扱いのリスクはオーナーが負う。**承認：オーナー本人が 2026-12-13 16:07（JST）に承認済み（Approval Box、開発者環境で個人アカウントを自動操作してよい。危険は本人が負う）。**
 
@@ -510,4 +510,4 @@ flowchart LR
 | `runtime` | モリー | user-tools の `gemini-web` 別名 1 行 |
 | 各クライアント | ラピ / アニス / ネオン | サーバーが `gemini-web` を返した時の選択・表示 |
 
-[接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
+[接続情報](module.c4) / [共通の変更手順](../../module-ownership.md)

@@ -1,0 +1,18 @@
+model {
+  web = module 'Web受付（アプリ用の公開入口）' {
+    description 'ネイティブアプリが使う公開入口（web-gateway）: /api/*と/healthzの転送、終了のお知らせ、版交換の内蔵版選択/採用と固有adapter、設定画面向けの禁止ルールAPI（/api/ratchet-rules）。ブラウザ画面は2026-11-22に終了。役割文言の改訂はトロニー'
+    p_gateway = port 'gateway'
+    p_ratchet_rules_api = port 'ratchet-rules-api'
+    p_ws_upgrade = port 'ws-upgrade'
+  }
+
+  web -[unclassified]-> integration.p_http_sse
+  web -[unclassified]-> ratchet.p_bellteam_ratchet_rules_v1_ratchet
+}
+
+views {
+  view web_function of web {
+    title 'Web受付（アプリ用の公開入口）'
+    include *, -> web, web ->
+  }
+}

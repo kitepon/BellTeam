@@ -4,7 +4,7 @@
 
 bootstrap、席側短命処理、CLI登録、状態移行、backup/restore、設置と更新実行。OSはエマ、配布コードはモリー、製品試験はセンチ、通常main採用gateはエピネル、本番実行はトロニー。
 
-接続の正本は[module.json](module.json)。全体の[機能図](../../feature-map.md)と[担当・変更手順](../../module-ownership.md)から、呼出元と依存先を辿る。
+接続の正本は[module.c4](module.c4)。全体の[機能図](../diagrams/README.md)と[担当・変更手順](../../module-ownership.md)から、呼出元と依存先を辿る。
 
 ## 現行図の正本
 
@@ -66,7 +66,7 @@ CLI登録図はwriter所有と完成JSON公開を含む。起動/席実行/移�
 | --- | --- |
 | `src/install-config.mjs` | `shared/tools/install-config/install.json` -> `gitIdentity`, `terminalKeys`, `googleLoginItem`. Absent = none (public default), silent. A file or field that is present but unusable = none, plus one stderr line per distinct reason `{"component":"install-config","event":"INSTALL_CONFIG_INVALID","reason"}`; startup continues and the next read tries again (F23). Seats write it and the body reads it, so only a regular file up to 64 KiB is opened (no symlink); control characters in the identity, an empty key list or names outside the `BELLTEAM_TERMINAL_KEY_HOLDER` shapes = none. The holder's operator Bot is looked up at each run. State owner: the install. |
 | `ensureSharedGitConfig` (`src/bot-environment.mjs`) | ([shared git settings](shared-gitconfig.md)) configure-harnesses (seat user) creates `shared/tools/github/` and, only for a `user.name` / `user.email` missing from its `gitconfig`, writes the neutral `BellTeam Bot` / `bot@bellteam.invalid` **before** the existing content, so anything already in the file, including an `includeIf` that does not match where configure runs, wins (F30). An existing value is never changed; a failure is reported and configure continues (F20). |
-| `src/bundled-skills.mjs` | configure-harnesses (seat user) copies `integrations/assign-owner/` to `shared/tools/assign-owner/`, the path the send and Lattice gates name. Each file replaces its target by rename; a symlinked folder is refused. `who-owns.mjs` reads only the local clone (`origin/main`, else `HEAD`), never fetches. |
+| `src/bundled-skills.mjs` | configure-harnesses (seat user) copies `integrations/assign-owner/` to `shared/tools/assign-owner/`, the path the send and Lattice gates name. Each file replaces its target by rename; a symlinked folder is refused. `who-owns.mjs` reads only the local clone (`origin/main`, else `HEAD`), never fetches. In a product with `module.c4` files it takes title, scope, port names (port titles) and connections from `diagrams model --ref <ref>` (the command in `../diagrams` or `<repo>/diagrams`); without it, `--port`, `--uses`, `--check`, `--module` and `--text` say so and exit 2. |
 
 | Skill folder state x configure | Next state |
 | --- | --- |

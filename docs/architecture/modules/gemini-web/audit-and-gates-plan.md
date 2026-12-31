@@ -1,6 +1,6 @@
 # Gemini Web 監査席の運用目的と「見落とし防止」機械ゲート構想
 
-関連正本：[Gemini Web 席ハーネス技術設計](README.md) / [Ratchet 共通ルール評価](../ratchet/README.md) / [全体機能図](../../feature-map.md)
+関連正本：[Gemini Web 席ハーネス技術設計](README.md) / [Ratchet 共通ルール評価](../ratchet/README.md) / [全体機能図](../diagrams/README.md)
 
 この文書は、`gemini-web` 席ハーネスを作る **本来の目的** と、統括指導監査で判明した **「見落とし（忘れ物）」を潰す機械ゲート計画** が議論の途中で肥大化・脱線しないよう、上位方針を固定する構想正本である。
 

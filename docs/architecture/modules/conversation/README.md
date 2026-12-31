@@ -2,7 +2,7 @@
 
 責任者：N102。直接・Bot間・部屋・通話の受付、発言/回答/保存画像、履歴・SSE内容と報告を所有する。native実行の結論は[AI実行制御](../execution/README.md)、表示は[Web](../web/README.md)、Bridge内部は[Bridge製品](../bridge/README.md)の担当。
 
-[接続の正本](module.json) / [全体図](../../feature-map.md) / [担当・変更手順](../../module-ownership.md)。変更前は呼出元のintegration/Bridgeと、使用先execution/members/usage/Throughlineの正本も読む。
+[接続の正本](module.c4) / [全体図](../diagrams/README.md) / [担当・変更手順](../../module-ownership.md)。変更前は呼出元のintegration/Bridgeと、使用先execution/members/usage/Throughlineの正本も読む。
 
 ## 内部図の正本
 

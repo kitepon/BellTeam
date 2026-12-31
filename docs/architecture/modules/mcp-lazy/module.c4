@@ -1,0 +1,13 @@
+model {
+  mcp-lazy = external 'mcp-lazy' {
+    description '遅延起動中継'
+    p_relay = port 'relay'
+  }
+}
+
+views {
+  view mcp_lazy_function of mcp-lazy {
+    title 'mcp-lazy'
+    include *, -> mcp-lazy, mcp-lazy ->
+  }
+}

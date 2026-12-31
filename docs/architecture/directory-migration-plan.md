@@ -2,7 +2,7 @@
 
 `src/`（404 ファイル、うち直下フラット 316 ファイル）および `test/`（684 ファイル、うち直下フラット 574 本）の過渡的な肥大化を、**稼働中のモジュール交換・CI・C 起動バイナリ・進行中の Lattice 作業を壊さずに**モジュール境界へ揃えるための段階移行設計書。
 
-関連正本：[全体機能図](feature-map.md)、[機能担当と変更手順](module-ownership.md)、[全体データフロー](data-flow.md)。
+関連正本：[全体機能図](modules/diagrams/README.md)、[機能担当と変更手順](module-ownership.md)、[全体データフロー](data-flow.md)。
 
 ---
 

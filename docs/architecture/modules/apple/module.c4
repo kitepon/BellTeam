@@ -1,0 +1,15 @@
+model {
+  apple = external 'Appleアプリ' {
+    description 'Apple各画面と配布'
+  }
+
+  apple -[unclassified]-> integration.p_http_sse
+  apple -[unclassified]-> workspace.p_workspace_panel
+}
+
+views {
+  view apple_function of apple {
+    title 'Appleアプリ'
+    include *, -> apple, apple ->
+  }
+}

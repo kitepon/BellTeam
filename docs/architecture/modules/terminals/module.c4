@@ -1,0 +1,27 @@
+model {
+  terminals = module '端末接続' {
+    description 'Terminal registry, SSH/sudo secret handles, host trust, reachability, sudo receipts, terminal CLI maintenance (every harness) and the terminal launch target. Lifecycle: execution; SSH/PTY: Aiterm; resolution: usage.'
+    p_registry = port 'registry'
+    p_reachability = port 'reachability'
+    p_connection = port 'connection'
+    p_trust = port 'trust'
+    p_folder = port 'folder'
+    p_workspace = port 'workspace'
+    p_docs_transfer = port 'docs-transfer'
+    p_tool_mirror = port 'tool-mirror'
+    p_project_instructions = port 'project-instructions'
+    p_privilege = port 'privilege'
+    p_maintenance = port 'maintenance'
+  }
+
+  terminals -[unclassified]-> usage.p_settings
+  terminals -[unclassified]-> members.p_registry
+  terminals -[unclassified]-> aiterm.p_bin_aiterm_remote_terminal
+}
+
+views {
+  view terminals_function of terminals {
+    title '端末接続'
+    include *, -> terminals, terminals ->
+  }
+}

@@ -1,6 +1,6 @@
 # 直接会話ログの追記境界
 
-[会話の保存責任](README.md#保存と実行結果の変換)と[全体図](../../feature-map.md)に接続する。Owner指定のクラッシュ恒久修理はモリーが親/writerを持ち、読取固有部品はN102が持つ。
+[会話の保存責任](README.md#保存と実行結果の変換)と[全体図](../diagrams/README.md)に接続する。Owner指定のクラッシュ恒久修理はモリーが親/writerを持ち、読取固有部品はN102が持つ。
 
 ```mermaid
 flowchart LR

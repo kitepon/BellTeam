@@ -4,7 +4,7 @@
 
 初期設定、認証案内、任意機能設定、質問/秘密入力、端末通知、購読。本体の案内と設定を持つ。
 
-接続の正本は[module.json](module.json)。全体の[機能図](../../feature-map.md)と[担当・変更手順](../../module-ownership.md)から、呼出元と依存先を辿る。
+接続の正本は[module.c4](module.c4)。全体の[機能図](../diagrams/README.md)と[担当・変更手順](../../module-ownership.md)から、呼出元と依存先を辿る。
 
 [Device roles and parent recovery](device-roles.md) defines the public keyhole port mounted in the BellTeam body, including private-LAN `http://` keyhole origins (login-billing 0.31.4).
 

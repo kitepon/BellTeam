@@ -267,6 +267,32 @@ baseTest('diagram first on Windows paths: a drive-letter file_path is judged and
   assert.equal(run('relative\\a.mjs', false), null)
 })
 
+baseTest('diagram first: a moved module accepts module.c4 or a todo start that showed it; a module that has not moved needs the README', () => {
+  const root = join(work, 'moved'); const repo = join(root, 'repo'); mkdirSync(join(repo, 'src'), { recursive: true })
+  const mod1 = (id, json, c4, readme) => { const d = join(repo, 'docs', 'architecture', 'modules', id); mkdirSync(d, { recursive: true }); writeFileSync(join(d, 'module.json'), JSON.stringify(json)); writeFileSync(join(d, 'module.c4'), c4); writeFileSync(join(d, 'README.md'), readme); return d }
+  const done = mod1('done', { source: ['src/done.mjs'] }, 'model { done -[calls]-> x.p_y }', '# done')
+  const stub = mod1('stub', { source: ['src/stub.mjs'] }, 'model { stub -[unclassified]-> x.p_y }', '# stub')
+  const drawn = mod1('drawn', { source: ['src/drawn.mjs'] }, 'model {}', '# drawn\n\n```mermaid\nflowchart LR\n```\n')
+  mod1('table', { source: ['src/table.mjs'], stateful: true }, 'model {}', '# table')
+  const tmp = join(root, 'tmp'); mkdirSync(tmp)
+  const sessions = join(root, 'state', 'diagram-gate', 'sessions'); mkdirSync(sessions, { recursive: true })
+  writeFileSync(join(sessions, 'bot-aaaaaaaa.json'), JSON.stringify({ schema: 'bellteam.diagram-gate-session.v1', botId: 'bot-aaaaaaaa', sessionName: 'bot-aaaaaaaa', tasks: [{ shownModules: ['done', 'stub'] }] }))
+  const run = (session_id, tool_name, file_path, env = {}) => spawnSync('node', [join(mod, 'bin', 'bellteam-ratchet.mjs'), 'hook', 'claude'], { encoding: 'utf8', env: { ...process.env, TMPDIR: tmp, BELLTEAM_RATCHET_BIN: '/nonexistent', BELLTEAM_PROJECT: '', AITERM_SESSION_ID: '', ...env }, input: JSON.stringify({ session_id, cwd: repo, tool_name, tool_input: { file_path } }) }).stdout
+  const edit1 = (sid, id, env) => run(sid, 'Edit', join(repo, 'src', id + '.mjs'), env)
+  const denied = (out) => /"permissionDecision":"deny"/.test(out)
+  for (const id of ['done', 'stub', 'drawn', 'table']) assert.ok(denied(edit1('n', id)), id)
+  assert.match(edit1('n', 'done'), /done\/module\.c4 first/)
+  assert.match(edit1('n', 'stub'), /stub\/README\.md first/)
+  for (const id of ['done', 'stub', 'drawn', 'table']) run('c', 'Read', join(repo, 'docs/architecture/modules', id, 'module.c4'))
+  assert.ok(!denied(edit1('c', 'done')))
+  for (const id of ['stub', 'drawn', 'table']) assert.ok(denied(edit1('c', id)), id + ': module.c4 is not enough before the module moved')
+  const seat = { BELLTEAM_PROJECT: join(root, 'bots', 'bot-aaaaaaaa'), BELLTEAM_ROOT: root, AITERM_SESSION_ID: 'bot-aaaaaaaa' }
+  assert.ok(!denied(edit1('s', 'done', seat)), 'shown by todo start')
+  assert.ok(denied(edit1('s', 'stub', seat)), 'shown, but not moved')
+  run('r', 'Read', join(done, 'README.md')); run('r', 'Read', join(stub, 'README.md')); run('r', 'Read', join(drawn, 'README.md'))
+  for (const id of ['done', 'stub', 'drawn']) assert.ok(!denied(edit1('r', id)), id + ': the README still counts')
+})
+
 // Real PreToolUse payload shapes captured from each harness CLI on 2026-12-13 (codex 0.177.3, cursor-agent 2026.12.10, agy 1.5.30, grok); only the paths are replaced.
 baseTest('diagram first across all five harnesses: edit is denied until the owner README is read through that harness\'s own read or shell tool', () => {
   const repo = join(work, 'five'); const mdir = join(repo, 'docs', 'architecture', 'modules', 'm1'); mkdirSync(mdir, { recursive: true }); mkdirSync(join(repo, 'src'), { recursive: true })

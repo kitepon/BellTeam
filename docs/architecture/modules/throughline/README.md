@@ -38,4 +38,4 @@ checkは共通rootの既runner/base環境、readは各projectの既接続を使�
 
 上記候補と39直接試験は公開契約の不変部分として継承する。正式package 0.16.52は2026-11-03 21:29:41 JSTに公開済み。sourceは9247ae042dcc18ae4fde73e318dfd03ac9e01e9c、registry tar SHA256はac849684be7fd98ba8ea93a100aae938dd20fe5e92547761a53291f5df18a67d。候補から正式sourceへのobserver/check/read/bin/schema差分は無く、旧開発supply-resultではなく製品のregistry-source-binding.json/registry-cli-result.jsonとN102本人照合を供給結果に使う。実consumerの本番受入は未成立。BellTeamの通常main統合はモリー、公開版の供給と本番反映は既Root/製品条件に従う。
 
-[接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
+[接続情報](module.c4) / [共通の変更手順](../../module-ownership.md)

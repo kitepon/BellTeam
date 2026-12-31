@@ -1,6 +1,6 @@
 # Two-step sendmessage and the receiver line (`sendmessage`)
 
-Owner of this page: N102 (conversation). [Module contract](README.md) / [function map](../../feature-map.md). Task: `bellteam-dev-added/sendmessage-two-step-owner-check` (request from Tronie, Owner design 2026-11-28 17:0x JST).
+Owner of this page: N102 (conversation). [Module contract](README.md) / [function map](../diagrams/README.md). Task: `bellteam-dev-added/sendmessage-two-step-owner-check` (request from Tronie, Owner design 2026-11-28 17:0x JST).
 
 Status: **ruled by Tronie 2026-11-28 17:1x JST (all nine points as proposed) and implemented.** The table [Rulings](#rulings) keeps the points and the answers. Code: `src/conversation/send-gate.mjs` (state, texts), the `sendmessage` branch of `callConversationTool`, `directEnvelope`; test `test/send-gate.test.mjs`. Base read: `main` b08af044 — `src/mcp-conversation-tools.mjs` (`callConversationTool`), `src/mcp-tools.mjs` (`runBellTeamTool`), `src/seat-mcp.mjs` (`createSeatMcp`, `internalApi`), `src/messenger.mjs` (`directEnvelope`, `prepareDirect`, `notifyDirect`), `src/direct-receipt-assembly.mjs`, `src/member-identity.mjs`.
 

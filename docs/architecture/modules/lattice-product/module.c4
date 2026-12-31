@@ -1,0 +1,13 @@
+model {
+  lattice-product = external 'Lattice（製品 @quolu/lattice）' {
+    description 'Lattice本体（Plan・Store・Runtime）と、BellTeamへ約束する公開CLI窓口（a101: K1-K8）'
+    p_contract_lattice_cli_only_k1_k8_a102_charts_list = port 'contract: lattice CLI only (K1-K8, a102): charts list/source, chart set/repo, todo'
+  }
+}
+
+views {
+  view lattice_product_function of lattice-product {
+    title 'Lattice（製品 @quolu/lattice）'
+    include *, -> lattice-product, lattice-product ->
+  }
+}

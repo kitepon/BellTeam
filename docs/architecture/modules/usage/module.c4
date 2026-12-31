@@ -1,0 +1,34 @@
+model {
+  usage = module '利用設定・通知' {
+    description '初期設定、認証案内、任意機能設定、質問/秘密入力、端末通知、購読。本体の案内と設定を持つ'
+    p_settings = port 'settings'
+    p_notify = port 'notify'
+    p_auth = port 'auth'
+    p_secrets = port 'secrets'
+    p_secretrequests_lifecycle_watchlifecycle_pending_ = port 'secretRequests lifecycle (watchLifecycle, pending; submit/cancel with Owner capture)'
+    p_harnesscli_installed_watch = port 'harnessCli (installed, watch)'
+    p_homelogin_api_home_bellteam_console = port 'homeLogin (/api/home, bellteam-console)'
+    p_deviceroles = port 'deviceRoles'
+  }
+
+  usage -[unclassified]-> distribution.p_distribution_profile
+  usage -[unclassified]-> members.p_registry
+  usage -[unclassified]-> terminals.p_connection
+  usage -[unclassified]-> conversation.p_messages
+  usage -[unclassified]-> runtime.p_cli_registration
+  usage -[unclassified]-> integration.p_diagnostics
+  usage -[unclassified]-> execution.p_configuration
+  usage -[unclassified]-> execution.p_turn
+  usage -[unclassified]-> runtime.p_lifecycle
+  usage -[unclassified]-> runtime.p_seat_process
+  usage -[unclassified]-> execution.p_accounts
+  usage -[unclassified]-> aiterm.p_mcp_tools_stdio
+  usage -[unclassified]-> auth-mediation.p_sign_a_signature_or_mac_made_inside_the_module_t
+}
+
+views {
+  view usage_function of usage {
+    title '利用設定・通知'
+    include *, -> usage, usage ->
+  }
+}

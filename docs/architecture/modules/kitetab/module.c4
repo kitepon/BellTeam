@@ -1,0 +1,13 @@
+model {
+  kitetab = external 'KiteTab' {
+    description 'KiteTab製品と公開CLI（relay / mcp / ab）'
+    p_relay_cli = port 'relay CLI'
+  }
+}
+
+views {
+  view kitetab_function of kitetab {
+    title 'KiteTab'
+    include *, -> kitetab, kitetab ->
+  }
+}

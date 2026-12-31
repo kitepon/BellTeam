@@ -1,6 +1,6 @@
 # 単体更新の業務factoryと処理完了
 
-業務はビスケット、席UID/proxy・固定版runner/依存source・実子終端/世代交換はruntime、親の安定facade/assemblyと公開HTTP/MCPの登録はintegration。全体は[機能図](../../feature-map.md)、処理内部と既データ形式は[details.md](details.md)を参照する。
+業務はビスケット、席UID/proxy・固定版runner/依存source・実子終端/世代交換はruntime、親の安定facade/assemblyと公開HTTP/MCPの登録はintegration。全体は[機能図](../diagrams/README.md)、処理内部と既データ形式は[details.md](details.md)を参照する。
 
 ```mermaid
 flowchart TD

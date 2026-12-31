@@ -1,73 +1,7 @@
 {
-  "title": "利用設定・通知",
   "owner": "ミカ",
   "botId": "bot-203444ca",
-  "scope": "初期設定、認証案内、任意機能設定、質問/秘密入力、端末通知、購読。本体の案内と設定を持つ",
   "external": false,
-  "provides": [
-    "settings",
-    "notify",
-    "auth",
-    "secrets",
-    "secretRequests lifecycle (watchLifecycle, pending; submit/cancel with Owner capture)",
-    "harnessCli (installed, watch)",
-    "homeLogin (/api/home, bellteam-console)",
-    "deviceRoles"
-  ],
-  "uses": [
-    {
-      "module": "distribution",
-      "port": "distribution-profile"
-    },
-    {
-      "module": "members",
-      "port": "registry"
-    },
-    {
-      "module": "terminals",
-      "port": "connection"
-    },
-    {
-      "module": "conversation",
-      "port": "messages"
-    },
-    {
-      "module": "runtime",
-      "port": "cli-registration"
-    },
-    {
-      "module": "integration",
-      "port": "diagnostics"
-    },
-    {
-      "module": "execution",
-      "port": "configuration"
-    },
-    {
-      "module": "execution",
-      "port": "turn"
-    },
-    {
-      "module": "runtime",
-      "port": "lifecycle"
-    },
-    {
-      "module": "runtime",
-      "port": "seat-process"
-    },
-    {
-      "module": "execution",
-      "port": "accounts"
-    },
-    {
-      "module": "aiterm",
-      "port": "MCP tools (stdio)"
-    },
-    {
-      "module": "auth-mediation",
-      "port": "sign (a signature or MAC made inside the module; the key never leaves)"
-    }
-  ],
   "source": [
     "src/onboarding.mjs",
     "src/harness-auth.mjs",
@@ -212,7 +146,7 @@
     "test/helpers/usage-runtime-guest.mjs",
     "test/home-login.test.mjs",
     "test/mixed-version-start.test.mjs",
-"test/onboarding-guide-locale.test.mjs",
+    "test/onboarding-guide-locale.test.mjs",
     "test/native-secret-credentials.test.mjs",
     "test/notification-relay.test.mjs",
     "test/notifications-install.test.py",

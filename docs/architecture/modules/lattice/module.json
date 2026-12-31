@@ -1,37 +1,7 @@
 {
-  "title": "Lattice工程表",
   "owner": "フローラ",
   "botId": "bot-7e777fe5",
-  "scope": "Latticeの取り込み・プロジェクトごとの工程表の保管・席のlattice道具・アプリ向け工程表APIと工程表ごとの催促設定（子moduleと本体）。Lattice本体はスノーホワイト、描画は各アプリ",
   "external": false,
-  "provides": [
-    "lattice-clone-tasks",
-    "lattice-chart",
-    "lattice-seat",
-    "lattice-read-arm",
-    "lattice-owner-task (facade.ownerTask / facade.link, L20; caller: approval-box-extension, Delta; facade.unlink proposed in R8, 2026-12-14)",
-    "lattice-schedule-connect (facade.run fixed 接続 verbs, L21; caller: body scheduler and registry removal hook, a164)"
-  ],
-  "uses": [
-    {"module":"seat-clones","port":"clone-dispatch"},
-    {"module":"seat-clones","port":"clone-lease"},
-    {
-      "module": "members",
-      "port": "registry"
-    },
-    {
-      "module": "conversation",
-      "port": "messages"
-    },
-    {
-      "module": "approval-box-extension",
-      "port": "approval-box-port (P1 approvals.decisions: file / read / cancel; decision-port.md)"
-    },
-    {
-      "module": "lattice-product",
-      "port": "contract: lattice CLI only (K1-K8, a102): charts list/source, chart set/repo, todo"
-    }
-  ],
   "source": [
     "src/lattice/http-api.mjs",
     "src/lattice/mcp.mjs",
@@ -49,6 +19,7 @@
     "src/lattice/schedules-read.mjs",
     "src/lattice/bug-lock.mjs",
     "src/lattice/diagram-gate.mjs",
+    "src/lattice/diagram-snapshot.mjs",
     "src/lattice/wait-alerts.mjs",
     "src/lattice/web-seats.mjs",
     "src/lattice-decisions.mjs",
@@ -72,6 +43,7 @@
     "test/lattice-reminders.test.mjs",
     "test/lattice-bug-lock.test.mjs",
     "test/lattice-diagram-gate.test.mjs",
+    "test/lattice-diagram-snapshot.test.mjs",
     "test/lattice-clones.test.mjs",
     "test/lattice-wait-alerts.test.mjs",
     "test/lattice-late-notice.test.mjs",

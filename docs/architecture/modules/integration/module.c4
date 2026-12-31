@@ -1,0 +1,61 @@
+model {
+  integration = module '共通入口・結合実装' {
+    description '薄い親・共通HTTP/MCP入口・安定facade・全module共通ledger/adapter組立・通常main統合。業務内部は各担当、共通交換runner/controllerはruntime、本番はトロニー'
+    p_http_mcp = port 'HTTP/MCP'
+    p_seat_name = port 'seat-name'
+    p_http_sse = port 'HTTP/SSE'
+    p_diagnostics = port 'diagnostics'
+    p_remote_seat_port = port 'remote-seat-port'
+    p_lattice_effect_schedules_read_extended_process_w = port 'lattice-effect: schedules.read (extended, process_wait entries)'
+    p_lattice_effect_schedules_selfremoved = port 'lattice-effect: schedules.selfRemoved'
+    p_lattice_effect_aicontrol_read = port 'lattice-effect: aiControl.read'
+  }
+
+  integration -[unclassified]-> seat-clones.p_seat_clones
+  integration -[unclassified]-> usage.p_harnesscli_installed_watch
+  integration -[unclassified]-> runtime.p_mcp_inventory
+  integration -[unclassified]-> conversation.p_conversation_read_arm
+  integration -[unclassified]-> conversation.p_loop_stall_log
+  integration -[unclassified]-> lattice.p_lattice_read_arm
+  integration -[unclassified]-> execution.p_turn
+  integration -[unclassified]-> conversation.p_messages
+  integration -[unclassified]-> members.p_registry
+  integration -[unclassified]-> usage.p_settings
+  integration -[unclassified]-> usage.p_deviceroles
+  integration -[unclassified]-> memory.p_memory
+  integration -[unclassified]-> runtime.p_lifecycle
+  integration -[unclassified]-> runtime.p_update
+  integration -[unclassified]-> usage.p_auth
+  integration -[unclassified]-> usage.p_notify
+  integration -[unclassified]-> execution.p_members_admission
+  integration -[unclassified]-> diagnostics.p_diagnostics
+  integration -[unclassified]-> runtime.p_module_runner
+  integration -[unclassified]-> terminals.p_registry
+  integration -[unclassified]-> terminals.p_reachability
+  integration -[unclassified]-> terminals.p_connection
+  integration -[unclassified]-> terminals.p_trust
+  integration -[unclassified]-> terminals.p_folder
+  integration -[unclassified]-> usage.p_secrets
+  integration -[unclassified]-> lattice.p_lattice_seat
+  integration -[unclassified]-> lattice.p_lattice_chart
+  integration -[unclassified]-> approval-box.p_connector_v1_http
+  integration -[unclassified]-> bridge.p_mcp_mcp
+  integration -[unclassified]-> auth-mediation.p_http_the_module_makes_the_request_with_the_crede
+  integration -[unclassified]-> workspace.p_workspace_http
+  integration -[unclassified]-> workspace.p_workspace_panel
+  integration -[unclassified]-> workspace.p_workspace_html_preview
+  integration -[unclassified]-> browser.p_browser_mcp
+  integration -[unclassified]-> browser.p_ws_binary_upgrade
+  integration -[unclassified]-> browser.p_browser_live_ws
+  integration -[unclassified]-> browser.p_browser_settings
+  integration -[unclassified]-> runtime.p_process_wait_host
+  integration -[unclassified]-> auth-mediation.p_browser_login_parent_only_browserlogin_acquire_t
+  integration -[unclassified]-> runtime.p_kitetab_launcher
+}
+
+views {
+  view integration_function of integration {
+    title '共通入口・結合実装'
+    include *, -> integration, integration ->
+  }
+}

@@ -27,4 +27,4 @@
 
 従来の説明：起動/送信/観測/close/configure/goal・待機/回答、agent_auth、setup/updateと既setup exportを含む。実行と設定適用時機はキロ、登録/席実行はエピネル、認証案内はミカ、会話/履歴はN102、共通契約はトロニー。native本人性・入力・vendor/Steer内部はエレグ。未送信・結果不明・受付と完了を保ち、保存modelだけで実動を証明しない。
 
-[接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
+[接続情報](module.c4) / [共通の変更手順](../../module-ownership.md)

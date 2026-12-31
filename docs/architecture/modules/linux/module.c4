@@ -1,0 +1,17 @@
+model {
+  linux = external 'Linuxアプリ' {
+    description 'Linuxクライアント'
+    p_public = port 'public'
+  }
+
+  linux -[unclassified]-> integration.p_http_sse
+  linux -[unclassified]-> web.p_ratchet_rules_api
+  linux -[unclassified]-> workspace.p_workspace_panel
+}
+
+views {
+  view linux_function of linux {
+    title 'Linuxアプリ'
+    include *, -> linux, linux ->
+  }
+}

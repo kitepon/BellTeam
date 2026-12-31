@@ -1,0 +1,18 @@
+model {
+  work-graph = module '相関図' {
+    description '作業中メンバーとBot間依頼の現在グラフ（独立module子、snapshot/SSE）と共通の動き仕様。描画は各アプリ'
+    p_work_graph = port 'work-graph'
+  }
+
+  work-graph -[unclassified]-> seat-clones.p_seat_clones
+  work-graph -[unclassified]-> execution.p_observation
+  work-graph -[unclassified]-> members.p_registry
+  work-graph -[unclassified]-> conversation.p_history
+}
+
+views {
+  view work_graph_function of work-graph {
+    title '相関図'
+    include *, -> work-graph, work-graph ->
+  }
+}

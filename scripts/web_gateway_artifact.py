@@ -242,6 +242,7 @@ BUSINESS_FILES = {
         'src/conversation/send-gate.mjs',
         'src/lattice/add-gate.mjs',
         'src/lattice/diagram-gate.mjs',
+        'src/lattice/diagram-snapshot.mjs',
         'src/lattice/core.mjs',
         'src/lattice/notices.mjs',
         'src/lattice/nudge.mjs',

@@ -2,7 +2,7 @@
 
 担当：インク（`bot-16925e6c`）。BellTeam のオンデマンド隔離 Chromium サイドカー制御、`builtin` / `external` 切替、プロファイル＆プロセス分離（`per_bot`＝Bot ごとに独立した Xvfb ＋ Chromium プロセス `seat-<botId>` でフォーカス・描画・クラッシュ競合を防止／`shared`＝共有プロセス `shared`／`owner`＝オーナー常駐プロセス `owner`、Gemini 席は席ごとの独立プロセス `gemini-<botId>`、保存先 `/srv/bellteam/state/browser-profiles/<slot>`）、Bot 向けブラウザ操作 MCP（`seat-mcp` 相乗り）、および指揮官向けライブ映像配信・操作引き継ぎ（案A：CDP Screencast ＋ パネル側アドレスバー・タブ切替・OAuth ポップアップ自動追従）を所有する。
 
-全体計画とデータフローは [workspace-files-and-html-preview-plan.md](../../workspace-files-and-html-preview-plan.md) を参照。接続情報は [module.json](module.json) から [全体機能図](../../feature-map.md) へ合成する。
+全体計画とデータフローは [workspace-files-and-html-preview-plan.md](../../workspace-files-and-html-preview-plan.md) を参照。接続情報は [module.json](module.json) から [全体機能図](../diagrams/README.md) へ合成する。
 
 ## 公開窓口（`provides`）
 
@@ -18,7 +18,7 @@
 
 開発者専用の `Gemini` 席ハーネス（`developerAccessAllowed === true` 限定、担当：フリージア）が席ごとの `gemini-<botId>` スロットの CDP 中継を使う設計と責任境界は [gemini-web/README.md](../gemini-web/README.md) を参照（サイドカーの `entrypoint.sh` SSRF 防御は変更しない）。
 
-[接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
+[接続情報](module.c4) / [共通の変更手順](../../module-ownership.md)
 
 ## 操作引き継ぎの完了（`POST /api/browser/sessions/:id/handoff-complete`）
 

@@ -8,4 +8,4 @@ BellTeamからの登録入口は `harness-entries.json`（`/srv/bellteam/shared/
 
 `hook`はClaude/Codex/Cursorのstdin JSON→stdout JSON・stderr・終了値、Grokはrewrite中継。testgateの選択/中継はシラツル、RTK製品と端末導入はドリリー、本体のcli-registration/共有設定はエピネル、配布はセンチ、統合はトロニー。RTK不在やtimeoutの契約は正本へ従い、許可や配送成功を付け足さない。
 
-[接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
+[接続情報](module.c4) / [共通の変更手順](../../module-ownership.md)

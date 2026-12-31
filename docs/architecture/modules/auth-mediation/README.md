@@ -4,7 +4,7 @@ Owner: Rai (bot-24c81542). Owner decision 2026-11-26 (JST ~19:2x): Sakura's pass
 
 **Status: design only.** Nothing in this directory is code. Sakura's brokers keep running until the module is live (see [Switch-over](#switch-over)).
 
-The connections are in [module.json](module.json). The overall [function map](../../feature-map.md), [data flow](../../data-flow.md) and [ownership](../../module-ownership.md) trace callers and providers.
+The connections are in [module.json](module.json). The overall [function map](../diagrams/README.md), [data flow](../../data-flow.md) and [ownership](../../module-ownership.md) trace callers and providers.
 
 ## What it does
 

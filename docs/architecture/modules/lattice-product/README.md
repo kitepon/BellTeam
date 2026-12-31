@@ -14,4 +14,4 @@ BellTeam側の使い手はlattice module（フローラ）だけ。接続線の�
 
 BellTeamは `LATTICE_CHARTS_ROOT` の中を直接読み書きせず、Latticeのソースファイルを読み込まない。Ownerレーン決裁の記録は、BellTeam自身の置き場 `/srv/bellteam/state/lattice-module/` に持つ。
 
-[接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
+[接続情報](module.c4) / [共通の変更手順](../../module-ownership.md)

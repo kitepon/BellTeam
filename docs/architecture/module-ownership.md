@@ -4,10 +4,10 @@ Owner 指示による本体分担の現行正本。機能を分離し、担当�
 
 ## 機能図の正本
 
-- 各担当の正本は `modules/<機能>/README.md` とそこから辿る機能内の図。公開窓口と使用する接点は同じ場所の `module.json`。
-- [全体機能図](feature-map.md) は各 module の接続情報から `node scripts/render-feature-map.mjs` で生成する。生成物は手で直さず、各 module の正本を直して再生成する。全体には機能内部を複製しない。
+- 各担当の正本は `modules/<機能>/README.md` とそこから辿る機能内の図。公開窓口・使用する接点・データの流れは同じ場所の `module.c4`、所有するファイルは `module.json`。
+- [全体機能図](modules/diagrams/README.md) は各 module の `module.c4` を合わせたもので、`diagrams show index` が表示する。生成物は保存しない。書き方は [writing.md](modules/diagrams/writing.md)。
 - [全体データフロー](data-flow.md) は要求・返却・通知・保存と状態所有の唯一の全体正本。対象版・範囲・制限を同文書に示し、内部は担当の正本へリンクする。
-- 接続先の `provides` に存在する窓口を `uses` で参照する。内部の図・入出力・所有データ・実装・関連試験は機能担当が一か所で管理する。別製品内部は当該製品の正本へリンクする。
+- 接続先の `module.c4` にある窓口（`port`）へ線を引く。図とコードのずれは必須検査 `diagrams check` が止める。内部の図・入出力・所有データ・実装・関連試験は機能担当が一か所で管理する。別製品内部は当該製品の正本へリンクする。
 - 全員は変更前に全体図から担当図、使用先、呼出元の図へ辿る。相手の内部状態を直接参照・更新する接続を作らない。横断する契約変更は両担当で入出力と互換性を合わせ、全体接続はトロニーが整合する。
 
 ## 現在の担当と所有範囲
@@ -35,6 +35,7 @@ Owner 指示による本体分担の現行正本。機能を分離し、担当�
 | インク | 内蔵ブラウザ | オンデマンド隔離 Chromium サイドカー制御、`builtin`/`external` 切替、プロファイル分離（`owner` 直接ログイン/`shared`/`per_bot`）、Bot 向けブラウザ操作 MCP、指揮官向けライブ映像配信・操作引き継ぎ（パネル枠はミルク、外部実 Chrome はイサベルの `chrome-ops-mcp`、サイドカー/親組立はモリー、WS 中継はアドミ） |
 | フリージア | Gemini Web席ハーネス | 開発者環境限定（実行時ゲート `developerAccessAllowed === true`。コードは配布物にも入る）の Gemini Web チャット枠席ハーネス（`gemini-web`）。内蔵ブラウザ `owner` プロファイルの CDP タブ駆動と、席本人名義（`X-Bellteam-Seat`）での全 BellTeam MCP・Lattice・GitHub MCP・ローカルファイル/画像読取の自動ツールループを所有（実行接続はキロ、ブラウザ口はインク、設定はベロータ・ミカ） |
 | アークレンジャー・ブルー | 席分身 | Lattice の独立判定に基づく並列分身（隔離ワークスペース・taskKey の lease・2段階畳み込み・`state.json`）。独立 module 子（親 facade・mount・包装はモリー、他機能の接点は各担当）。設計: [seat-clones](modules/seat-clones/README.md) |
+| アークレンジャー・レッド | 図面管理システム | 機能図・データフロー図（LikeC4）と状態遷移図（XState）の書き方・検査・表示・実行部。各部品の図の中身は各部品の担当、図とコードの照合は Lattice 本体（スノーホワイト）、CI の組込と包装はモリー。設計: [diagrams](modules/diagrams/README.md)（2027-01-01 Owner 指名・設計のみ） |
 
 クライアント・独立製品の担当：
 - クライアント：統括＝プリンセス、Apple（iPhone/iPad/Mac）＝ラピ、Windows＝アニス、Linux / Android＝ネオン

@@ -1,0 +1,11 @@
+{
+  "owner": "アークレンジャー・レッド",
+  "botId": "bot-3109fb01",
+  "external": false,
+  "source": [
+    "diagrams/",
+    "src/diagrams/",
+    "docs/architecture/house.c4",
+    "test/diagrams-runner.test.mjs"
+  ]
+}

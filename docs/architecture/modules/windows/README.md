@@ -12,4 +12,4 @@
 
 会話の書き出し（Windows・Linux・Android共通の`BellApi.ExportAsync`）：全体の締切は置かず、60秒の無音で失敗とする（サーバーの約束は30秒以内）。応答は保存先の隣の一時ファイルへ流し込み、全体が届き形式が`bellteam.conversation.v1`の時だけ保存先へ置き換える。失敗・中断では一時ファイルを消し、既存の保存先は変えない。
 
-[接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
+[接続情報](module.c4) / [共通の変更手順](../../module-ownership.md)

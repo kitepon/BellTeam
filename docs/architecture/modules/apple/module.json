@@ -1,20 +1,7 @@
 {
-  "title": "Appleアプリ",
   "owner": "ラピ",
   "botId": null,
-  "scope": "Apple各画面と配布",
   "external": true,
-  "provides": [],
-  "uses": [
-    {
-      "module": "integration",
-      "port": "HTTP/SSE"
-    },
-    {
-      "module": "workspace",
-      "port": "workspace-panel"
-    }
-  ],
   "source": [
     "ios/BellBot",
     "docs/app-review-mac-follow-up.md",

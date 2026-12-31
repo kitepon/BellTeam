@@ -20,4 +20,4 @@
 
 公開窓口は製品docs/api.mdのsession /v1、connection /connector/v1、remote POST /mcp、connector stdio MCP/CLI。診断はdocs/diagnostics.md。製品Web/APNs/DB/connectorはナユタ、BellTeam質問/通知はミカ、会話受付はN102、実行はキロ、登録はエピネル。配送unknownを成功へ変えない。
 
-[接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
+[接続情報](module.c4) / [共通の変更手順](../../module-ownership.md)

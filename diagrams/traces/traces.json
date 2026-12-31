@@ -1,0 +1,580 @@
+[
+ {
+  "name": "guard, action, event payload, params",
+  "def": {
+   "id": "a",
+   "version": "1",
+   "initial": "idle",
+   "states": {
+    "idle": {
+     "on": {
+      "START": [
+       {
+        "target": "run",
+        "guard": {
+         "type": "is",
+         "params": {
+          "by": "owner"
+         }
+        },
+        "actions": [
+         {
+          "type": "launch",
+          "params": {
+           "n": 2
+          }
+         }
+        ]
+       },
+       {
+        "target": "refused",
+        "actions": [
+         {
+          "type": "refuse"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "run": {
+     "on": {
+      "BACK": {
+       "target": "idle"
+      }
+     }
+    },
+    "refused": {
+     "on": {
+      "START": {
+       "target": "run",
+       "guard": {
+        "type": "is",
+        "params": {
+         "by": "owner"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "send": {
+     "type": "START",
+     "by": "bot"
+    },
+    "value": "refused",
+    "actions": [
+     "refuse:bot"
+    ]
+   },
+   {
+    "send": {
+     "type": "START",
+     "by": "bot"
+    },
+    "value": "refused",
+    "actions": []
+   },
+   {
+    "send": {
+     "type": "START",
+     "by": "owner"
+    },
+    "value": "run",
+    "actions": []
+   },
+   {
+    "send": {
+     "type": "NOPE"
+    },
+    "value": "run",
+    "actions": []
+   },
+   {
+    "send": {
+     "type": "BACK"
+    },
+    "value": "idle",
+    "actions": []
+   },
+   {
+    "send": {
+     "type": "START",
+     "by": "owner"
+    },
+    "value": "run",
+    "actions": [
+     "launch:owner:2"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "timer, cancel, reenter restarts it",
+  "def": {
+   "id": "b",
+   "version": "1",
+   "initial": "run",
+   "states": {
+    "run": {
+     "after": {
+      "300": {
+       "target": "failed",
+       "actions": [
+        {
+         "type": "timeout"
+        }
+       ]
+      }
+     },
+     "on": {
+      "DONE": {
+       "target": "idle"
+      },
+      "PING": {
+       "target": "run",
+       "reenter": true
+      },
+      "NOTE": {
+       "actions": [
+        {
+         "type": "note"
+        }
+       ]
+      }
+     }
+    },
+    "idle": {
+     "on": {
+      "GO": {
+       "target": "run"
+      }
+     }
+    },
+    "failed": {
+     "type": "final"
+    }
+   }
+  },
+  "steps": [
+   {
+    "advance": 200,
+    "value": "run",
+    "timers": 1
+   },
+   {
+    "send": {
+     "type": "PING"
+    },
+    "value": "run",
+    "timers": 1
+   },
+   {
+    "advance": 200,
+    "value": "run",
+    "timers": 1
+   },
+   {
+    "send": {
+     "type": "NOTE"
+    },
+    "value": "run",
+    "actions": [
+     "note:undefined"
+    ],
+    "timers": 1
+   },
+   {
+    "send": {
+     "type": "DONE"
+    },
+    "value": "idle",
+    "timers": 0
+   },
+   {
+    "advance": 1000,
+    "value": "idle"
+   },
+   {
+    "send": {
+     "type": "GO"
+    },
+    "value": "run",
+    "timers": 1
+   },
+   {
+    "advance": 300,
+    "value": "failed",
+    "actions": [
+     "timeout:undefined"
+    ],
+    "timers": 0
+   }
+  ]
+ },
+ {
+  "name": "restart keeps the remaining time",
+  "def": {
+   "id": "c",
+   "version": "1",
+   "initial": "run",
+   "states": {
+    "run": {
+     "after": {
+      "300": {
+       "target": "failed"
+      }
+     }
+    },
+    "failed": {
+     "after": {
+      "500": {
+       "target": "idle"
+      }
+     }
+    },
+    "idle": {
+     "tags": [
+      "open-ended"
+     ]
+    }
+   }
+  },
+  "steps": [
+   {
+    "advance": 100,
+    "value": "run"
+   },
+   {
+    "restart": 50,
+    "value": "run",
+    "timers": 1
+   },
+   {
+    "advance": 149,
+    "value": "run"
+   },
+   {
+    "advance": 1,
+    "value": "failed",
+    "timers": 1
+   },
+   {
+    "restart": 900,
+    "value": "failed"
+   },
+   {
+    "advance": 0,
+    "value": "idle",
+    "timers": 0
+   }
+  ]
+ },
+ {
+  "name": "parent timer and child timer, two due during downtime fire in order",
+  "def": {
+   "id": "d",
+   "version": "1",
+   "initial": "work",
+   "states": {
+    "work": {
+     "initial": "one",
+     "after": {
+      "1000": {
+       "target": "end"
+      }
+     },
+     "entry": [
+      {
+       "type": "in"
+      }
+     ],
+     "exit": [
+      {
+       "type": "out"
+      }
+     ],
+     "states": {
+      "one": {
+       "after": {
+        "400": {
+         "target": "two"
+        }
+       },
+       "exit": [
+        {
+         "type": "outOne"
+        }
+       ]
+      },
+      "two": {
+       "entry": [
+        {
+         "type": "inTwo"
+        }
+       ]
+      }
+     }
+    },
+    "end": {
+     "type": "final"
+    }
+   }
+  },
+  "steps": [
+   {
+    "value": {
+     "work": "one"
+    },
+    "actions": [
+     "in:undefined"
+    ],
+    "timers": 2
+   },
+   {
+    "advance": 400,
+    "value": {
+     "work": "two"
+    },
+    "actions": [
+     "outOne:undefined",
+     "inTwo:undefined"
+    ],
+    "timers": 1
+   },
+   {
+    "advance": 600,
+    "value": "end",
+    "actions": [
+     "out:undefined"
+    ],
+    "timers": 0
+   }
+  ],
+  "steps2": [
+   {
+    "value": {
+     "work": "one"
+    },
+    "actions": [
+     "in:undefined"
+    ],
+    "timers": 2
+   },
+   {
+    "restart": 5000,
+    "value": {
+     "work": "one"
+    }
+   },
+   {
+    "advance": 0,
+    "value": "end",
+    "actions": [
+     "outOne:undefined",
+     "inTwo:undefined",
+     "out:undefined"
+    ],
+    "timers": 0
+   }
+  ]
+ },
+ {
+  "name": "parallel, always, nested onDone",
+  "def": {
+   "id": "e",
+   "version": "1",
+   "initial": "on",
+   "states": {
+    "on": {
+     "type": "parallel",
+     "onDone": {
+      "target": "off"
+     },
+     "states": {
+      "net": {
+       "initial": "down",
+       "states": {
+        "down": {
+         "on": {
+          "UP": {
+           "target": "try"
+          }
+         }
+        },
+        "try": {
+         "always": [
+          {
+           "target": "ok",
+           "guard": {
+            "type": "good"
+           }
+          },
+          {
+           "target": "down"
+          }
+         ]
+        },
+        "ok": {
+         "type": "final"
+        }
+       }
+      },
+      "ui": {
+       "initial": "x",
+       "states": {
+        "x": {
+         "on": {
+          "TAP": {
+           "target": "y"
+          }
+         },
+         "after": {
+          "100": {
+           "target": "y"
+          }
+         }
+        },
+        "y": {
+         "type": "final"
+        }
+       }
+      }
+     }
+    },
+    "off": {
+     "tags": [
+      "open-ended"
+     ]
+    }
+   }
+  },
+  "steps": [
+   {
+    "value": {
+     "on": {
+      "net": "down",
+      "ui": "x"
+     }
+    },
+    "timers": 1
+   },
+   {
+    "send": {
+     "type": "UP",
+     "good": false
+    },
+    "value": {
+     "on": {
+      "net": "down",
+      "ui": "x"
+     }
+    }
+   },
+   {
+    "restart": 10,
+    "value": {
+     "on": {
+      "net": "down",
+      "ui": "x"
+     }
+    },
+    "timers": 1
+   },
+   {
+    "send": {
+     "type": "TAP"
+    },
+    "value": {
+     "on": {
+      "net": "down",
+      "ui": "y"
+     }
+    },
+    "timers": 0
+   },
+   {
+    "send": {
+     "type": "UP",
+     "good": true
+    },
+    "value": "off"
+   }
+  ]
+ },
+ {
+  "name": "exit, transition, entry order",
+  "def": {
+   "id": "f",
+   "version": "1",
+   "initial": "p",
+   "states": {
+    "p": {
+     "exit": [
+      {
+       "type": "xp"
+      }
+     ],
+     "initial": "c",
+     "states": {
+      "c": {
+       "exit": [
+        {
+         "type": "xc"
+        }
+       ],
+       "on": {
+        "GO": {
+         "target": "#q",
+         "actions": [
+          {
+           "type": "t"
+          }
+         ]
+        }
+       }
+      }
+     }
+    },
+    "q": {
+     "id": "q",
+     "entry": [
+      {
+       "type": "eq"
+      }
+     ],
+     "initial": "k",
+     "states": {
+      "k": {
+       "entry": [
+        {
+         "type": "ek"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "send": {
+     "type": "GO"
+    },
+    "value": {
+     "q": "k"
+    },
+    "actions": [
+     "xc:undefined",
+     "xp:undefined",
+     "t:undefined",
+     "eq:undefined",
+     "ek:undefined"
+    ]
+   }
+  ]
+ }
+]

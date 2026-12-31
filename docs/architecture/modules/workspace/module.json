@@ -1,48 +1,7 @@
 {
-  "title": "ワークスペース",
   "owner": "ミルク",
   "botId": "bot-52cb0967",
-  "scope": "ファイルツリー・閲覧・直接編集(ETag楽観ロック)・ripgrep全文検索・Git Diff/Discard・選択行/DiffからのBot直接指示・隔離HTML/Markdown/Mermaidプレビュー・全クライアント共通Webパネル",
   "external": false,
-  "provides": [
-    "workspace-http",
-    "workspace-panel",
-    "workspace-html-preview"
-  ],
-  "uses": [
-    {
-      "module": "members",
-      "port": "registry"
-    },
-    {
-      "module": "runtime",
-      "port": "seat-process"
-    },
-    {
-      "module": "terminals",
-      "port": "connection"
-    },
-    {
-      "module": "conversation",
-      "port": "messages"
-    },
-    {
-      "module": "conversation",
-      "port": "room-access"
-    },
-    {
-      "module": "usage",
-      "port": "auth"
-    },
-    {
-      "module": "browser",
-      "port": "browser-live-ws"
-    },
-    {
-      "module": "browser",
-      "port": "browser-settings"
-    }
-  ],
   "source": [
     "src/workspace/README.md",
     "src/workspace/tickets.mjs",
@@ -97,7 +56,6 @@
     "src/workspace/http-api.mjs",
     "src/workspace/path-input.mjs",
     "docs/architecture/workspace-files-and-html-preview-plan.md",
-    "test/workspace-browser-feature-map.test.mjs",
     "test/workspace-browser-keys.test.mjs",
     "test/workspace-browser-room-tabs.test.mjs",
     "test/workspace-browser-sessions.test.mjs",

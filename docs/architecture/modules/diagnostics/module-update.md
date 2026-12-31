@@ -1,6 +1,6 @@
 # diagnostics の状態と単体更新
 
-業務内部はシグナル。親facade/通常main組立はモリー、runner/排他/世代交換はエピネル、署名imageはセンチ。全体は[機能図](../../feature-map.md)、既HTTP選択と安全な報告文脈は[integration](../integration/README.md)、子終了/OS確認は[runtime](../runtime/README.md)を参照する。
+業務内部はシグナル。親facade/通常main組立はモリー、runner/排他/世代交換はエピネル、署名imageはセンチ。全体は[機能図](../diagrams/README.md)、既HTTP選択と安全な報告文脈は[integration](../integration/README.md)、子終了/OS確認は[runtime](../runtime/README.md)を参照する。
 
 ```mermaid
 flowchart TD

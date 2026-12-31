@@ -1,0 +1,45 @@
+// Asks Lattice where the drawn connections and the code of a commit differ.
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { git } from './git.mjs'
+
+const LATTICE = fileURLToPath(new URL('../node_modules/@quolu/lattice/bin/lattice.mjs', import.meta.url))
+
+export function runLattice(args) {
+  const { status, stdout, stderr, error } = spawnSync(process.execPath, [LATTICE, ...args, '--json'], { encoding: 'utf8', maxBuffer: 2 ** 30 })
+  let answer
+  try { answer = JSON.parse(stdout) } catch {}
+  if (error || status !== 0 || !answer) throw new Error(`lattice ${args.slice(0, 2).join(' ')} failed: ${error?.message ?? (answer ? `${answer.code} ${answer.message}` : (stderr || stdout).trim().slice(0, 2000))}`)
+  return answer
+}
+
+const alive = pid => { try { process.kill(pid, 0); return true } catch (error) { return error.code === 'EPERM' } }
+
+/** One checkout that moves from commit to commit, so Lattice's index is brought forward and not built again. It is kept in the git directory as a cache. */
+export async function withCheckout(repo, use) {
+  const kept = resolve(repo, git(repo, ['rev-parse', '--git-common-dir']).trim(), 'diagrams'), lock = join(kept, 'pid')
+  let directory = kept
+  mkdirSync(kept, { recursive: true })
+  const take = () => { try { writeFileSync(lock, String(process.pid), { flag: 'wx' }); return true } catch (error) { if (error.code === 'EEXIST') return false; throw error } }
+  if (!take()) {
+    if (!alive(Number(readFileSync(lock, 'utf8')) || 0)) rmSync(lock, { force: true }) // its process is gone
+    if (!take()) directory = mkdtempSync(join(tmpdir(), 'diagrams-checkout-'))
+  }
+  const checkout = join(directory, 'checkout')
+  try {
+    if (!existsSync(join(checkout, '.git', 'HEAD'))) { rmSync(checkout, { recursive: true, force: true }); git(repo, ['clone', '-q', '--shared', '--no-checkout', repo, checkout]) }
+    return await use({
+      path: checkout,
+      moveTo: commit => { rmSync(join(checkout, '.git', 'index.lock'), { force: true }); git(checkout, ['-c', 'advice.detachedHead=false', 'checkout', '-q', '--force', '--detach', commit]); git(checkout, ['clean', '-qfd']) },
+      compare: model => {
+        const file = join(directory, 'model.json')
+        writeFileSync(file, JSON.stringify(model))
+        return runLattice(['diagrams', 'compare', '--model', file, '--path', checkout])
+      },
+      touched: (from, to) => runLattice(['sensor', 'touched', from, to, '--path', checkout]).touched.map(one => `${one.path}#${one.symbol}`),
+    })
+  } finally { rmSync(directory === kept ? lock : directory, { recursive: true, force: true }) }
+}

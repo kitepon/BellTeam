@@ -1,0 +1,191 @@
+// Runs the real command on a small repository. Lattice and LikeC4 are the pinned ones from package.json.
+import assert from 'node:assert/strict'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { after, test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { addedTo } from '../lib/commands.mjs'
+import { readMachine } from '../lib/machines.mjs'
+
+const BIN = fileURLToPath(new URL('../bin/diagrams.mjs', import.meta.url)), made = []
+after(() => made.forEach(path => rmSync(path, { recursive: true, force: true })))
+
+const HOUSE = readFileSync(new URL('../../docs/architecture/house.c4', import.meta.url), 'utf8')
+const manifest = (id, external = false) => JSON.stringify({ owner: id.toUpperCase(), botId: `bot-${id}`, external, source: external ? [] : [`src/${id}/`] })
+const A = `model {
+  a = module 'A' {
+    metadata { stateless 'nothing to remember' }
+    p_go = port 'go' { metadata { entry 'src/a/go.mjs#go' } }
+    work = part 'Work' { metadata { source 'src/a/' } }
+    st = store 'a.json'
+  }
+  a -[calls]-> b.p_run
+  a.work -[writes]-> a.st { metadata { caller 'src/a/go.mjs#go' } }
+}
+views {
+  view a_function of a { include *, -> a, a -> }
+  dynamic view a_flow {
+    a -> b.p_run 'work'
+    a <- b.p_run 'result'
+    a.work -> a.st 'saved'
+  }
+}
+`
+const B = `model { b = module 'B' { p_run = port 'run' { metadata { entry 'src/b/run.mjs#run' } } } }
+`
+const FILES = {
+  'docs/architecture/house.c4': HOUSE,
+  'docs/architecture/modules/a/module.json': manifest('a'), 'docs/architecture/modules/a/module.c4': A,
+  'docs/architecture/modules/b/module.json': manifest('b'), 'docs/architecture/modules/b/module.c4': B,
+  'src/a/go.mjs': "import { run } from '../b/run.mjs'\nexport function go() { return run() }\n",
+  'src/b/run.mjs': 'export function run() { return 1 }\n',
+  'src/b/other.mjs': 'export function other() { return 2 }\n',
+}
+
+function repository(changes = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'diagrams-test-')); made.push(root)
+  const git = (...args) => execFileSync('git', ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@localhost', ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+  const put = files => { for (const [path, text] of Object.entries(files)) { if (text === null) { rmSync(join(root, path)); continue } mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text) } }
+  const commit = files => { put(files); git('add', '-A'); git('commit', '-q', '-m', 'x', '--allow-empty') }
+  git('init', '-q', '-b', 'main'); git('remote', 'add', 'origin', 'https://github.com/example/house.git')
+  commit({ ...FILES, ...changes })
+  const run = (...args) => { const { status, stdout, stderr } = spawnSync(process.execPath, [BIN, ...args, '--repo', root], { encoding: 'utf8' }); return { status, out: stdout + stderr } }
+  return { root, git, put, commit, run, check: () => run('check', '--base', 'main') }
+}
+const USES_OTHER = "import { run } from '../b/run.mjs'\nimport { other } from '../b/other.mjs'\nexport function go() { return run() + other() }\n"
+
+test('a matching repository passes, and what the owner has to move is listed', () => {
+  const { run, check } = repository()
+  assert.deepEqual([check().status, /nothing added/u.test(check().out)], [0, true])
+  const all = run('check', '--all')
+  assert.equal(all.status, 0); assert.match(all.out, /== a: moved; 0 mismatches/u); assert.match(all.out, /== b: not moved, missing: function view, data-flow view, state machine/u)
+})
+
+test('an undrawn use is refused before it is committed, with file, line and what to write; the index stays as it was', () => {
+  const { git, put, check } = repository()
+  put({ 'src/a/go.mjs': USES_OTHER, 'src/a/new.mjs': 'export const x = 1\n' })
+  const { status, out } = check()
+  assert.equal(status, 1); assert.match(out, /1 mismatch added/u); assert.match(out, /connection_not_drawn {2}a\.work -> b/u); assert.match(out, /src\/a\/go\.mjs:2/u); assert.match(out, / -> /u)
+  assert.equal(git('status', '--porcelain'), ' M src/a/go.mjs\n?? src/a/new.mjs\n')
+})
+
+test('a drawn use that is gone, and an anchor that does not exist, are refused', () => {
+  const { put, check } = repository()
+  put({ 'src/a/go.mjs': 'export function renamed() { return 1 }\n' })
+  const { status, out } = check()
+  assert.equal(status, 1); assert.match(out, /connection_not_in_code/u); assert.match(out, /anchor_not_found/u)
+})
+
+test('a mismatch that main already has stops nobody, also when its file moves', () => {
+  const { root, git, put, check } = repository({ 'src/a/go.mjs': USES_OTHER })
+  git('checkout', '-q', '-b', 'work'); put({ 'README.md': 'x\n' })
+  assert.equal(check().status, 0)
+  renameSync(join(root, 'src/b/other.mjs'), join(root, 'src/b/another.mjs')); put({ 'src/a/go.mjs': USES_OTHER.replace('/other.mjs', '/another.mjs') })
+  const moved = check(); assert.equal(moved.status, 0, moved.out)
+})
+
+test('dividing a module into parts does not turn its old mismatches into new ones', () => {
+  const { put, check } = repository({ 'src/b/run.mjs': "import { go } from '../a/go.mjs'\nexport function run() { return go }\n" })
+  put({ 'docs/architecture/modules/b/module.c4': B.replace("model { b = module 'B' {", "model { b = module 'B' { inner = part 'Inner' { metadata { source 'src/b/' } }") })
+  const { status, out } = check(); assert.equal(status, 0, out)
+})
+
+test('an answer is what is written with <-, wherever the two stand in the flow', () => {
+  const flow = steps => A.replace("    a -> b.p_run 'work'\n    a <- b.p_run 'result'\n    a.work -> a.st 'saved'", steps)
+  const { put, check, run } = repository()
+  put({ 'docs/architecture/modules/a/module.c4': flow("    a.work -> a.st 'first'\n    a <- b.p_run 'answer'\n    a -> b.p_run 'next'") })
+  assert.equal(check().status, 0, check().out); assert.match(run('show', 'a_flow').out, /-->>\w+: answer[\s\S]*[^-]->>\w+: next/u)
+  put({ 'docs/architecture/modules/a/module.c4': flow("    a -> b.p_run 'work'\n    b.p_run -> a 'not an answer'") })
+  const wrong = check(); assert.equal(wrong.status, 1); assert.match(wrong.out, /flow_step_not_drawn {2}b\.p_run -> a\n {2}docs\/architecture\/modules\/a\/module\.c4:15\n/u)
+})
+
+test('a flow edited in its function is named for reading', () => {
+  const { put, check } = repository()
+  put({ 'src/b/run.mjs': 'export function run() { return 42 }\n' })
+  const { status, out } = check()
+  assert.equal(status, 0); assert.match(out, /read again.*a_flow \(src\/b\/run\.mjs#run\)/u)
+})
+
+test('top-level code is named by its file, and a change of that file names the flow for reading', () => {
+  const { put, check } = repository({ 'src/a/main.mjs': 'export const started = 1\n', 'docs/architecture/modules/a/module.c4': A.replace("caller 'src/a/go.mjs#go'", "caller 'src/a/main.mjs'") })
+  put({ 'src/a/main.mjs': 'export const started = 2\n' })
+  const { status, out } = check()
+  assert.equal(status, 0, out); assert.match(out, /read again.*a_flow \(src\/a\/main\.mjs\)/u)
+})
+
+test('our own rules: undrawn step, second writer, unfinished connection, missing caller, file without a part, stray port', () => {
+  const { put, check } = repository()
+  put({
+    'docs/architecture/modules/a/module.c4': A.replace("a.work -> a.st 'saved'", "a.work -> a.st 'saved'\n    b -> a.p_go 'back'").replace("source 'src/a/'", "source 'src/a/nothing.mjs'"),
+    'docs/architecture/modules/b/module.c4': `model {
+  b = module 'B' { p_run = port 'run' { metadata { entry 'src/b/run.mjs#run' } } late = port 'late' }
+  b -[writes]-> a.st { metadata { caller 'src/b/run.mjs#run' } }
+  b -[unclassified]-> system.p_programs
+  b -[wire]-> system.p_internet
+}\n`,
+  })
+  const { status, out } = check()
+  assert.equal(status, 1)
+  for (const code of ['flow_step_not_drawn', 'store_two_writers', 'unclassified', 'anchor_missing', 'file_without_part', 'part_source_wrong', 'port_name', 'port_without_entry']) assert.match(out, new RegExp(`^${code} `, 'mu'), code)
+})
+
+test('invalid diagrams are refused; when main is invalid, the repair and other work still pass', () => {
+  const broken = `${A}\nmodel { a -[calls]-> nowhere.p_x }\n`
+  const good = repository(); good.put({ 'docs/architecture/modules/a/module.c4': broken })
+  const refused = good.check(); assert.equal(refused.status, 1); assert.match(refused.out, /model_invalid/u); assert.match(refused.out, /modules\/a\/module\.c4:\d+/u); assert.match(refused.out, /correct the name/u); assert.equal(good.run('check', '--all').status, 1)
+  const bad = repository({ 'docs/architecture/modules/a/module.c4': broken })
+  bad.put({ 'README.md': 'x\n' }); assert.equal(bad.check().status, 0)
+  bad.put({ 'docs/architecture/modules/a/module.c4': A }); assert.equal(bad.check().status, 0)
+  assert.equal(bad.run('check', '--base', 'no-such-ref').status, 2)
+  const json = 'docs/architecture/modules/b/module.json', torn = repository({ [json]: '<<<<<<< HEAD\n{}' })
+  torn.put({ 'README.md': 'x\n' }); assert.equal(torn.check().status, 0); torn.put({ [json]: FILES[json] }); assert.equal(torn.check().status, 0)
+  good.put({ 'docs/architecture/modules/a/module.c4': A, [json]: '{' }); const unread = good.check(); assert.equal(unread.status, 1); assert.match(unread.out, /model_invalid.*[\s\S]*modules\/b\/module\.json/u)
+})
+
+test('the change that brings the system in passes, whatever it lists', () => {
+  const { git, put, check } = repository(Object.fromEntries(Object.keys(FILES).filter(path => path.endsWith('.c4')).map(path => [path, ''])))
+  for (const path of Object.keys(FILES).filter(path => path.endsWith('.c4'))) git('rm', '-q', path)
+  git('commit', '-q', '-m', 'without'); put({ ...FILES, 'src/a/go.mjs': USES_OTHER })
+  const { status, out } = check(); assert.equal(status, 0, out); assert.match(out, /no diagrams in this system yet/u)
+})
+
+test('show, model and usage', () => {
+  const { root, run } = repository({ 'src/b/job.machine.json': JSON.stringify({ id: 'job', version: '1', initial: 'idle', states: { idle: { tags: ['open-ended'], description: 'until GO', on: { GO: { target: 'end', guard: { type: 'ok' } } } }, end: { type: 'final' } } }) })
+  assert.match(run('show').out, /^a_flow\t/mu); assert.match(run('show', 'a_flow').out, /^sequenceDiagram/u); assert.match(run('show', 'a_function').out, /^flowchart/u)
+  assert.match(run('show', 'job').out, /^stateDiagram-v2[\s\S]*GO \[ok\]/u); assert.equal(run('show', 'nothing').status, 1)
+  const model = JSON.parse(run('model', '--ref', 'HEAD').out)
+  assert.deepEqual([model.schema, model.modules.find(one => one.id === 'a').stores, model.machines], ['diagrams.model.v1', [{ id: 'a.st' }], [{ id: 'job', module: 'b', file: 'src/b/job.machine.json' }]])
+  assert.equal(run('nonsense').status, 2); assert.ok(existsSync(root))
+})
+
+test('a snapshot names what is new since the last one, for moved modules, and a failure keeps the old file', () => {
+  const { root, commit, run } = repository(), out = join(root, '..', `${root.split('/').at(-1)}.json`); made.push(out)
+  const read = () => JSON.parse(readFileSync(out, 'utf8'))
+  assert.equal(run('snapshot', '--out', out).status, 0)
+  const first = read(); assert.deepEqual([first.schema, first.repository, first.previous_commit, first.new_findings], ['diagrams.snapshot.v1', 'example/house', null, []])
+  assert.deepEqual(first.modules.map(one => [one.id, one.moved, one.file]), [['a', true, 'docs/architecture/modules/a/module.c4'], ['b', false, 'docs/architecture/modules/b/module.c4']])
+  assert.deepEqual(first.modules[0].neighbours, [{ module: 'b', direction: 'out', port: 'b.p_run', botId: 'bot-b' }])
+  commit({ 'src/a/go.mjs': USES_OTHER }); assert.equal(run('snapshot', '--out', out).status, 0)
+  const second = read(); assert.equal(second.previous_commit, first.commit); assert.deepEqual(second.new_findings.map(index => second.findings[index]).map(one => [one.code, one.modules]), [['connection_not_drawn', ['a', 'b']]])
+  assert.equal(run('snapshot', '--out', out).status, 0); assert.deepEqual(read().new_findings, [])
+  commit({ 'docs/architecture/modules/a/module.c4': 'model { nonsense' }); assert.equal(run('snapshot', '--out', out).status, 1); assert.equal(read().commit, second.commit)
+})
+
+test('machine rules: every state can be reached and has a way out', () => {
+  const codes = states => readMachine(JSON.stringify({ id: 'm', version: '1', initial: 'a', states })).problems.map(one => `${one.code} ${one.state}`)
+  const end = { type: 'final' }, to = target => ({ target })
+  assert.deepEqual(codes({ a: { after: { 5: to('b') } }, b: end }), [])
+  assert.deepEqual(codes({ a: { on: { X: to('b') } }, b: end, c: end }), ['machine_no_exit a', 'machine_unreachable c'])
+  assert.deepEqual(codes({ a: { always: [to('b')] }, b: {} }), ['machine_no_exit b'])
+  assert.deepEqual(codes({ a: { tags: ['open-ended'], on: { X: to('b') } }, b: end }), ['machine_no_exit a'], 'open-ended needs a description')
+  assert.deepEqual(codes({ a: { type: 'parallel', after: { 9: to('b') }, states: { l: { initial: 'x', states: { x: { on: { GO: to('y') } }, y: end } }, r: { initial: 'z', states: { z: {} } } } }, b: end }), [])
+  assert.deepEqual(codes({ a: { on: { X: to('gone') } } }), ['machine_invalid '])
+  assert.deepEqual(codes({ a: { invoke: {} } }), ['machine_invalid a'])
+})
+
+test('added = after minus before, with renames in the key', () => {
+  const one = (code, ...key) => ({ code, key })
+  assert.deepEqual(addedTo([one('x', 'a', 'old.mjs')], [one('x', 'a', 'new.mjs'), one('x', 'b', 'new.mjs')], new Map([['old.mjs', 'new.mjs']])), [one('x', 'b', 'new.mjs')])
+})
