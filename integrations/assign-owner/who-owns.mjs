@@ -26,14 +26,17 @@ if (git('ls-tree', '-r', '--name-only', REF, DIR).split('\n').some(p => p.endsWi
   try {
     if (!bin) throw new Error('no diagrams command beside this tool or in the repo')
     const model = JSON.parse(execFileSync(process.execPath, [bin, 'model', '--ref', REF], { cwd: REPO, encoding: 'utf8', maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'pipe'] }))
+    // Model ids are "<module>.<port>"; a port's title is the name members use for it.
+    const titles = new Map(model.modules.flatMap(x => (x.ports || []).map(p => [p.id, p.title || p.id])))
+    const stores = new Set(model.modules.flatMap(x => (x.stores || []).map(s => s.id)))
     for (const m of mods) {
       const found = model.modules.find(x => x.id === m.id)
       const uses = model.connections.flatMap(c => {
-        const [from] = c.from.split('.'), [to, ...rest] = c.to.split('.'), port = rest.join('.')
-        const store = model.modules.find(x => x.id === to)?.stores?.some(s => s.id === port)
-        return from === m.id && to !== m.id && !store ? [{ module: to, port }] : []
+        const [from] = c.from.split('.'), [to, port] = c.to.split('.')
+        // to outside the modules is an element of house.c4 (an outside program), not a module's port.
+        return from === m.id && to !== m.id && !stores.has(c.to) && mods.some(x => x.id === to) ? [{ module: to, port: port ? titles.get(c.to) || port : '' }] : []
       })
-      Object.assign(m, { title: found?.title || m.title, scope: found?.description || m.scope, provides: (found?.ports || []).map(p => p.id), uses: [...new Map(uses.map(u => [u.module + ' ' + u.port, u])).values()] })
+      Object.assign(m, { title: found?.title || m.title, scope: found?.description || m.scope, provides: (found?.ports || []).map(p => titles.get(p.id)), uses: [...new Map(uses.map(u => [u.module + ' ' + u.port, u])).values()] })
     }
   } catch (e) { unread = `connections not read: ${String(e.stderr || e.message).trim().split('\n')[0]} (run: npm ci --prefix diagrams)` }
 }

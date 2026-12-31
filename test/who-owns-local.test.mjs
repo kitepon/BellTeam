@@ -36,11 +36,11 @@ test('with module.c4, connections come from diagrams model; without the command 
     assert.doesNotMatch(refused.stdout, /none|0 unmatched/u)
   }
 
-  const model = { modules: [{ id: 'app', title: 'App', ports: [], stores: [] }, { id: 'lib', title: 'Lib', ports: [{ id: 'p_x' }], stores: [{ id: 's' }] }],
+  const model = { modules: [{ id: 'app', title: 'App', ports: [], stores: [] }, { id: 'lib', title: 'Lib', ports: [{ id: 'lib.p_x', title: 'x-dispatch' }], stores: [{ id: 'lib.s' }] }],
     connections: [{ from: 'app.part', to: 'lib.p_x' }, { from: 'app', to: 'lib.s' }] }
   await mkdir(join(repo, 'diagrams/bin'), { recursive: true })
   await writeFile(join(repo, 'diagrams/bin/diagrams.mjs'), `console.log(${JSON.stringify(JSON.stringify(model))})\n`)
-  assert.match(run('--uses', 'lib').stdout, /app \(o\) :: p_x/u)
+  assert.match(run('--uses', 'lib').stdout, /app \(o\) :: x-dispatch/u)
   assert.match(run('--check').stdout, /0 unmatched uses/u)
   assert.match(run('--file', 'lib.js').stdout, /lib \| Lib \| owner o/u)
 })

@@ -38,6 +38,10 @@ jobs:
           fi
           npm ci --prefix diagrams
           node diagrams/bin/diagrams.mjs check --base "origin/${{ github.base_ref }}"
+          # The command's own tests (15-40 s) only when the diagram system itself changed.
+          if printf '%s\n' "$CHANGED" | grep -qE '^(diagrams/|src/diagrams/|docs/architecture/house\.c4$)'; then
+            npm test --prefix diagrams
+          fi
       # Push to main has no base to compare with: only that the merged model is still valid.
       - name: Diagram model is valid
         if: github.event_name == 'push'
