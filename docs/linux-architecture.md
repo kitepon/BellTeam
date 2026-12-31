@@ -469,6 +469,38 @@ Mac版・Windows版と同じ共通6セクション設定構造（最上段「要
 
 - 外部のアドレスを開く処理は`ExternalLink.Launch`の一か所（既定は.NETのシェル実行＝xdg-open）。シェルの無いアプリ（Android）が`Opener`を差し替えるための窓口で、Linuxの動作は変わらない。
 
+## Main window column widths
+
+The window may be 900 px wide. The sidebar, a 5 px splitter, the conversation and the detail panel must fit in that width at every sidebar size, so the sidebar's maximum follows the window width and the panel.
+
+### Column functions
+
+```mermaid
+flowchart LR
+  Fit[Keep the four columns inside the window] --> Limit[Limit the sidebar width]
+```
+
+### Column data
+
+```mermaid
+flowchart LR
+  Width[window width] --> Rule["sidebar max = clamp(width - 5 - conversation min 290 - panel 280 or 0, 320, 420)"]
+  Panel[panel shown] --> Rule
+  Drag[splitter drag] --> Sidebar[sidebar column]
+  Rule --> Sidebar
+```
+
+### Column states
+
+```mermaid
+stateDiagram-v2
+  [*] --> PanelHidden
+  PanelHidden --> PanelShown: panel toggled on or a selection opens it, limit recomputed
+  PanelShown --> PanelHidden: panel toggled off, page or no selection, limit recomputed
+  PanelShown --> PanelShown: window resized, limit recomputed
+  PanelHidden --> PanelHidden: window resized, limit recomputed
+```
+
 ## 画面の文言（多言語対応 第1段）
 
 この変更が触るのは**画面に出る文言の置き場（UIの文言資源）だけ**である。機能・入出力・データと状態の持ち主・接続・失敗の扱いは変わらず、Coreの公開APIと返す文言も同じ（日本語の出力は1バイトも変わらない）。
