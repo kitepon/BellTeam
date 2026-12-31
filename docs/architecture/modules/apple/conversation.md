@@ -199,6 +199,18 @@ stateDiagram-v2
 
 SwiftUI sets the frame of the representable's view, and UIKit leaves `frame` undefined under a non-identity transform. So that view is `ConversationListView`, a plain untransformed `UIView` whose only subview is the flipped `ConversationCollectionView`. This contract violation is not a proven cause of the build 298 freeze.
 
+#### List host function
+
+```mermaid
+flowchart TD
+  Make["makeUIView: build the list at zero frame, flip it, put it in the host"] --> Fit["ConversationListView.fitList: write the list's bounds.size and center when they differ"]
+  Update["updateUIView: fitList first, then rows, insets, offset requests"] --> Fit
+  Pass["host layoutSubviews"] --> Fit
+  Pass --> Record["LayoutWatch: host figures, numbers only"]
+```
+
+#### List host data flow
+
 ```mermaid
 flowchart LR
   SwiftUI["SwiftUI layout"] -->|"sets frame"| Host["ConversationListView (identity transform)"]
@@ -211,12 +223,15 @@ flowchart LR
 
 | Port | Contract |
 | --- | --- |
-| Entry | `makeUIView` returns the host; `updateUIView` reaches the list through `host.list` |
+| Entry | `makeUIView` returns the host; `updateUIView` calls `host.fitList()` before anything that lays out the list, and reaches it through `host.list` |
+| Host invariants | `autoresizesSubviews = false`, list `autoresizingMask = []`, no Auto Layout constraints, `list.frame` never read or written. A host resized back to zero is written too |
 | Input | The host's bounds, from SwiftUI only |
 | Output | The list's `bounds.size` and `center`. No `frame` of the list is written by app code or SwiftUI |
 | State owner | Size: SwiftUI, then the host. Offset and insets: the list, as in the table above |
 | Upward | Nothing: the host has no `intrinsicContentSize` or `sizeThatFits` from the list, so the list cannot change the host's size |
 | Failure | A zero-size host gives a zero-size list, which stays hidden until its first pass with visible rows (unchanged) |
+
+#### List host state
 
 ```mermaid
 stateDiagram-v2
@@ -229,7 +244,7 @@ stateDiagram-v2
 
 | Event | Unsized | Fitted | Stale |
 | --- | --- | --- | --- |
-| Host pass | writes, -> Fitted (stays Unsized at zero size) | writes nothing | writes size and center, -> Fitted |
+| Host pass or `updateUIView` | writes, -> Fitted (stays Unsized at zero size) | writes nothing | writes size and center, -> Fitted |
 | SwiftUI changes the host size | - | -> Stale | stays Stale |
 | Inset or offset change in the list | stays | stays: the host size does not depend on it | stays |
 | View removed or app restarted | released | released | released |
