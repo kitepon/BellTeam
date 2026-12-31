@@ -1,0 +1,65 @@
+{
+  "id": "windows-draft",
+  "version": "1",
+  "type": "parallel",
+  "states": {
+    "send": {
+      "initial": "idle",
+      "states": {
+        "idle": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the owner sends the draft",
+          "on": {
+            "SEND": {
+              "target": "sending"
+            }
+          }
+        },
+        "sending": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the send is accepted or fails; no other send of this draft starts meanwhile",
+          "on": {
+            "SENT": {
+              "target": "idle"
+            },
+            "FAILED": {
+              "target": "idle",
+              "description": "the content goes back into the draft"
+            }
+          }
+        }
+      }
+    },
+    "attach": {
+      "initial": "idle",
+      "states": {
+        "idle": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when files are being added",
+          "on": {
+            "ATTACH": {
+              "target": "attaching"
+            }
+          }
+        },
+        "attaching": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the files are read or refused; sending waits meanwhile",
+          "on": {
+            "ATTACHED": {
+              "target": "idle"
+            }
+          }
+        }
+      }
+    }
+  }
+}
