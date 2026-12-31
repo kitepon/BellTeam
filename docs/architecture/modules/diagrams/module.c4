@@ -1,0 +1,69 @@
+model {
+  diagrams = module '図面管理システム' {
+    description '機能図・データフロー図（LikeC4）と状態遷移図（XState）の書き方・検査・表示・実行部。各部品の図の中身は各部品の担当、図とコードの照合はLattice本体'
+    metadata { stateless 'Every command reads commits and forgets them. A running machine belongs to the module that loads it, which also stores what save() returns.' }
+
+    p_command = port 'diagrams command' { metadata { entry 'diagrams/bin/diagrams.mjs' } }
+    p_runner = port 'state machine runner' { metadata { entry 'src/diagrams/runner.mjs#createRunner' } }
+
+    commands = part 'Commands: check, show, model, snapshot' {
+      metadata { source ['diagrams/bin/', 'diagrams/lib/commands.mjs'] }
+    }
+    reader = part 'Reader: .c4, module.json and machines of one commit' {
+      metadata { source ['diagrams/lib/git.mjs', 'diagrams/lib/model.mjs', 'diagrams/lib/machines.mjs', 'diagrams/lib/mermaid.mjs'] }
+    }
+    comparison = part 'Comparison with the code' {
+      metadata { source 'diagrams/lib/compare.mjs' }
+    }
+    runner = part 'Runner (JavaScript) and the portable subset' {
+      metadata { source 'src/diagrams/' }
+    }
+    checkout = store 'one checkout with its index, a cache in the git directory'
+    snapshot = store 'diagrams.snapshot.v1, at the path the caller gives'
+  }
+
+  diagrams.commands -[calls]-> diagrams.reader
+  diagrams.commands -[calls]-> diagrams.comparison
+  diagrams.comparison -[calls]-> diagrams.reader
+  diagrams.reader -[calls]-> diagrams.runner
+  diagrams.reader -[wire]-> system.p_programs 'git' {
+    metadata { caller 'diagrams/lib/git.mjs#git' }
+  }
+  diagrams.comparison -[wire]-> lattice-product.p_contract_lattice_cli_only_k1_k8_a102_charts_list 'process' {
+    metadata { caller 'diagrams/lib/compare.mjs#runLattice' }
+  }
+  diagrams.comparison -[writes]-> diagrams.checkout {
+    metadata { caller 'diagrams/lib/compare.mjs#withCheckout' }
+  }
+  diagrams.commands -[writes]-> diagrams.snapshot {
+    metadata { caller 'diagrams/lib/commands.mjs#snapshot' }
+  }
+}
+
+views {
+  view diagrams_function of diagrams {
+    title '図面管理システム'
+    include *, -> diagrams, diagrams ->
+  }
+
+  dynamic view diagrams_check {
+    title 'diagrams check: a change is compared with its merge base'
+    diagrams.commands -> diagrams.reader 'merge base and working tree, both as commits'
+    diagrams.reader -> system.p_programs 'read .c4, module.json, *.machine.json of a commit'
+    diagrams.commands <- diagrams.reader 'model and findings of our own rules'
+    diagrams.commands -> diagrams.comparison 'both models'
+    diagrams.comparison -> diagrams.checkout 'the merge base, then the head'
+    diagrams.comparison -> lattice-product.p_contract_lattice_cli_only_k1_k8_a102_charts_list 'model file and checkout, once for each commit'
+    diagrams.comparison <- lattice-product.p_contract_lattice_cli_only_k1_k8_a102_charts_list 'findings with a key, and what was not judged'
+    diagrams.commands <- diagrams.comparison 'findings of both; head minus base is what the change adds'
+  }
+
+  dynamic view diagrams_snapshot {
+    title 'diagrams snapshot: one file for each main commit'
+    diagrams.commands -> diagrams.reader 'HEAD'
+    diagrams.commands <- diagrams.reader 'model, views as Mermaid, own findings'
+    diagrams.commands -> diagrams.comparison 'the model'
+    diagrams.commands <- diagrams.comparison 'findings'
+    diagrams.commands -> diagrams.snapshot 'all of it, and what is new since the file it replaces'
+  }
+}
