@@ -11,6 +11,10 @@
     {
       "module": "runtime",
       "port": "module-runner"
+    },
+    {
+      "module": "conversation",
+      "port": "loop-stall-log"
     }
   ],
   "source": [
