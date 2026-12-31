@@ -232,6 +232,7 @@
     "test/aiterm-transport.test.mjs",
     "test/aiterm-wait-process.test.mjs",
     "test/anis-stuck-wait.test.mjs",
+    "test/killed-wait-restart.test.mjs",
     "test/answer-input-bound.test.mjs",
     "test/antigravity-acp-contract.test.mjs",
     "test/approval-box-client.test.mjs",

@@ -22,7 +22,9 @@ flowchart TD
   Runner --> JSON["stdout JSONを解釈"]
   Spawn --> JSON
   Runner -->|"起動・取消・出力上限失敗"| Failure["待機失敗を返す"]
-  JSON -->|"不正JSON"| Failure
+  JSON -->|"不正JSON / exit終了"| Failure
+  JSON -->|"不正JSON / 外からのkill signal"| Restart["同じreceiptで待ち直し<br/>（下の「A wait killed from outside」）"]
+  Restart --> Route
   JSON --> Outcome["waitUntilDoneがoutcomeを解釈"]
   Outcome -->|"timeout / running"| Caller
   Outcome -->|"done"| Complete["ターンの待機完了"]
@@ -43,7 +45,7 @@ flowchart TD
 | --- | --- |
 | `runWaitProcess(waitProcess, signal, {seatProject})` | native公開返却のexecutable/argsを実行し、stdoutのJSONをそのまま返す。終了値だけでJSONのoutcomeを捨てない。席での実行方式・環境・UID・取消はruntimeの機構へ委譲する |
 | `createSeatProcessRunner` | 既定のnonzero拒否を維持する。既存のacceptNonzeroはwait callerと、observer-check/observer-readの終了分類（[observation](../conversation/observation.md#closed-reason-and-target)）が使う。起動・入力・取消・合計出力上限の失敗はJSONへ置換しない |
-| `waitUntilDone` | `timeout/running`なら同じreceiptの待機を続ける。ただし機械席（stream readerあり）の席自身のstreamが「idle・pending無し」を120秒以上言い続けているなら続けず、`AITERM_TURN_UNSETTLED`（`waitOutcome: 'unsettled'`、`turnCompleted`なし）で追跡例外にする（下の「Stopが記録されなかったターン」）。`done`でだけ正常完了。`closed/error/rate_limited/not_taken`等は既存の終了異常へ写す |
+| `waitUntilDone` | `timeout/running`なら同じreceiptの待機を続ける。待ちのprocessが外からkillされ結果が無い時も同じreceiptで待ち直す（下の「A wait killed from outside」。そこでのidle規則は連続4回目のkillから）。`timeout/running`でも、機械席（stream readerあり）の席自身のstreamが「idle・pending無し」を120秒以上言い続けているなら続けず、`AITERM_TURN_UNSETTLED`（`waitOutcome: 'unsettled'`、`turnCompleted`なし）で追跡例外にする（下の「Stopが記録されなかったターン」）。`done`でだけ正常完了。`closed/error/rate_limited/not_taken`等は既存の終了異常へ写す |
 | 受付後の追跡失敗の占有 | `nativeUnconfirmed`のjobは活動に残り`whenIdle`を拒否する。出口は明示restartのclosure、または失敗後に始まった有効な観測が同sessionをidle/absentと読むかdone（[control-details](../../control-details.md#受付後の追跡失敗の自己退役2026-11-11)）。履歴のcompletion unknownは保持 |
 | `watchTurn` / `SeatActivity.whenIdle` | timeout/runningと追跡の実故障ではwatchを活動として保持する。実故障後は既SeatTurnsが現在turnのidle/消失を観測するまでconfigureへ進めない。別running turnには活動の隙間なく引き継ぎ、古いwatchのfinallyで新watchを除かない |
 | `BotAdministration` / `reconfigure` | 保存希望値・pending・accepted・failedを区別する。acceptedは設定受付であり新turnの実modelを測った証明ではない |
@@ -228,6 +230,7 @@ flowchart TD
   Wait["#followTurn: aiterm-wait"] --> Out{"outcome"}
   Out --> |"done / error / rate_limited"| Existing["既存の経路"]
   Out --> |"timeout / running"| Idle{"machineStreams.idleFor(session) >= 120 s"}
+  Out --> |"killed from outside, 4th in a row or later"| Idle
   Idle --> |"いいえ（動いている・streamを読めていない・machine席でない）"| Wait
   Idle --> |"はい"| Unsettled["AITERM_TURN_UNSETTLED（追跡例外）"]
   Unsettled --> Tracking["onStatus failed + delivery_tracking {accepted, completion unknown}&lt;br/&gt;席の活動と待ちの順番を解放"]
@@ -261,6 +264,53 @@ flowchart TD
 | Typed end | a wait failure with outcome `closed` or none while `seatClosing` ends as `BOT_STOPPED` (status `stopped`, no resend, same as the confirmed-stop path) |
 | Report | `executionFailureReport` returns null for the same pair; any other outcome during the close (for example `error`) is still reported |
 | Self-exit | the restart relaunches the seat and later deliveries use the new session; the flag lives on the retired job only |
+
+## A wait killed from outside (BugHub 7681ba25 / 95f155b7, 2026-12-31, bug-39f23a1d88ed-r54)
+
+Cause (Enikk, c3; kernel log and reproduction): the memcg OOM killer killed the wait tree of a remote seat (seat wrapper and ssh, 06:48 JST). The wait only reads the turn's record from a cursor, so only the reader died. `#followTurn` let the resulting `AITERM_WAIT_INVALID` (signal `SIGKILL`, no JSON) end the job: the delivery was saved as failed / completion unknown and the sender was told so.
+
+Rule: **a killed reader says nothing about the turn. The Body reads again from the same receipt.**
+
+A wait is "killed from outside" when all three hold. Anything else keeps today's path.
+
+| Condition | Why |
+| --- | --- |
+| the error is `AITERM_WAIT_INVALID` (no JSON line) | a waiter that printed a result is read as that result, whatever ended it |
+| its `signal` is `SIGKILL`, `SIGTERM`, `SIGHUP` or `SIGINT` | these are sent to a process. `SIGABRT`, `SIGSEGV`, `SIGBUS` are the waiter's own crash and stay failures |
+| neither the caller's signal nor the leaving signal is aborted | our own ends never reach this: the runner rejects an aborted run with `ABORT_ERR`, and `waitStep` parks a leaving engine |
+
+| How the wait ended | Seen as | Next |
+| --- | --- | --- |
+| stop / restart / delete of the job (caller's abort) | `ABORT_ERR` from a running wait; `AITERM_WAIT_STOPPED` when the abort lands in the delay | unchanged |
+| killed while our own restart / delete closes the seat (`job.seatClosing`, signal not yet aborted) | `AITERM_WAIT_INVALID` + signal | waits again; ends as `BOT_STOPPED` by the confirmed close or the next wait's `closed` |
+| Body shutdown (leaving) | parked, also when an outside SIGTERM reached the child and the Body together: the restart delay below is woken by leaving | unchanged |
+| waiter exit 1, ssh exit 255, `seat_command` (exit code, no signal) | `AITERM_WAIT_INVALID` | unchanged: tracking failure + diagnostic |
+| JSON `ok:false` / unknown outcome | `AITERM_TURN_*` | unchanged |
+| killed from outside | `AITERM_WAIT_INVALID` + signal | wait again |
+
+```mermaid
+stateDiagram-v2
+  [*] --> Waiting
+  Waiting --> Ended: JSON done / error / rate_limited / other
+  Waiting --> Waiting: JSON timeout / running (n = 0)
+  Waiting --> Delaying: killed from outside (n = n + 1)
+  Delaying --> Waiting: delay passed, same receipt
+  Delaying --> Unsettled: n >= 4 and seat stream idle >= 120 s
+  Delaying --> Aborted: caller's abort (AITERM_WAIT_STOPPED)
+  Delaying --> Parked: engine leaving
+  Waiting --> Failed: exit without JSON / crash signal
+  Waiting --> Aborted: caller's abort
+  Waiting --> Parked: engine leaving
+```
+
+- **Delay, no tight loop**: 1 s, 5 s, 25 s, then 60 s for every further consecutive kill. Any wait that returns JSON sets `n` back to 0. The delay ends at once on the caller's abort or on leaving. There is no attempt limit: giving up would report a failure for a turn that may be running.
+- **Way out when every new wait is killed**: the delivery stays `running`, which is what is known. It ends by the first wait that survives (`done`, `closed` for a gone seat, ...), by the Owner's stop or restart, by Body shutdown (the next Body resumes it), or by the idle rule. The Body runs at most one wait per seat and, after the short delays, starts one per 60 s. If the ssh ControlMaster dies too, the pipes close at once and the `aiterm-wait` on the terminal is expected to live on to its 600 s deadline (inferred), so about 13 can overlap there at worst.
+- **Stream idle rule** (`STREAM_IDLE_SETTLE_MS`): applied only from the fourth consecutive kill (the one that leads to a 60 s delay), then `AITERM_TURN_UNSETTLED` as for `timeout/running`. A remote kill is noticed only at the waiter's 600 s deadline (ssh ControlMaster holds the pipe), so the seat may long be idle while its answer is still unread, and that stays true after a second kill; the new wait reads it. A seat without a stream reader has no such exit. Before this change a killed wait became `nativeUnconfirmed` and the next valid idle read retired the job; now only a surviving wait, stop / restart or shutdown ends it.
+- **Records**: nothing is written for a killed wait (no `waitFailure`, no `delivery_wait` diagnostic, no status change). Each restart writes one stderr line, `BellTeam Aiterm: wait killed (SIGKILL), waiting again (n): <session>`, read by whoever traces the Body log.
+- **Late read**: the new wait may start after a later input reached the seat. It relies on Aiterm keeping each input's own boundary (bug-39f23a1d88ed-r54/e1-elegg-aiterm-fix); steer waits are bound by `input_ref` as before.
+- **Not covered**: a kill on the remote host itself (ssh then exits 255 or 128+n without a signal here) stays a failure; no occurrence has been seen.
+
+Ports: none added or changed. `runWaitProcess` already carries `code`, `exitCode`, `signal`. The change is inside `#followTurn` (`src/aiterm-transport.mjs`), so deliveries, seat-turn watches and forks get it alike. Test: a wait that ends by a signal without JSON, then `done`, completes; exit 1 still fails; abort and leaving during the delay.
 
 ## Body shutdown ends turn waits (bug-body-restart-45s-outage-20261228, e3; a3 audited)
 

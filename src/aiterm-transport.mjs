@@ -100,6 +100,10 @@ const BUSY_FALLBACK_RETRY_MS = 2000
 const STREAM_IDLE_SETTLE_MS = 120_000
 // remote-seat.md "Resume after the route came back": a failed resume is tried again after this, never given up.
 const RESUME_RETRY_MS = 60_000
+// wait-contract.md "A wait killed from outside": delay before reading again, the last one repeats.
+const KILLED_WAIT_DELAYS_MS = [1000, 5000, 25_000, 60_000]
+const killedFromOutside = error => error?.code === 'AITERM_WAIT_INVALID' && ['SIGKILL', 'SIGTERM', 'SIGHUP', 'SIGINT'].includes(error.signal)
+const unsettledTurn = () => Object.assign(new Error('AITERM_TURN_UNSETTLED: the seat stream says idle while Aiterm still reports the turn running'), { waitOutcome: 'unsettled' })
 const SCREEN_SHARE_MS = 500
 // limit-wait.md: a held delivery re-asks every 6 h at most; no refusal for this long means nothing is held any more.
 const HELD_WAIT_MS = 7 * 60 * 60_000
@@ -370,7 +374,8 @@ const resumedRunningFastKept = (bot, receipt) => bot.fastMode === true && receip
   && receipt.startup?.reason === 'turn_running' && receipt.fast_error?.code === 'FAST_MODE_UNCONFIRMED'
 
 export class AitermTransport {
-  constructor({ screenShareMs = SCREEN_SHARE_MS, resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, assertBrowserInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, geminiWebSeat = null, geminiWebImageTray = null, seatStream = null, localSeatMcp = null, rateLimitFallback = null, refastRetry = 30_000, launchGate = null, rulesRevision = null } = {}) {
+  constructor({ screenShareMs = SCREEN_SHARE_MS, resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, assertBrowserInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, geminiWebSeat = null, geminiWebImageTray = null, seatStream = null, localSeatMcp = null, rateLimitFallback = null, refastRetry = 30_000, launchGate = null, rulesRevision = null, killedWaitDelays = KILLED_WAIT_DELAYS_MS } = {}) {
+    this.killedWaitDelays = killedWaitDelays
     this.launchGate = launchGate
     this.backgroundSummary = backgroundSummary
     this.summaryJobs = new Set()
@@ -3546,16 +3551,40 @@ export class AitermTransport {
     } catch { return false }
   }
 
+  // Ends early on the caller's abort or on leaving; the loop then stops or parks.
+  #killedWaitDelay(ms, signal) {
+    const ends = [this.leaving.signal, signal].filter(Boolean)
+    if (ends.some(end => end.aborted)) return Promise.resolve()
+    return new Promise(resolve => {
+      const wake = () => { clearTimeout(timer); for (const end of ends) end.removeEventListener('abort', wake); resolve() }
+      const timer = setTimeout(wake, ms)
+      for (const end of ends) end.addEventListener('abort', wake, { once: true })
+    })
+  }
+
   async #followTurn(receipt, signal, session, job, client) {
+    const idle = () => (this.machineStreams.idleFor(session) ?? 0) >= STREAM_IDLE_SETTLE_MS
+    let kills = 0 // consecutive waits killed from outside
     while (!signal?.aborted) {
-      const result = await this.waitStep(receipt, signal, session, client)
+      let result
+      try { result = await this.waitStep(receipt, signal, session, client) } catch (error) {
+        // wait-contract.md: only the reader died. Read again from the same receipt.
+        if (!killedFromOutside(error)) throw error
+        kills += 1
+        // Only once the short delays are used up: the answer may still be unread after an early kill.
+        if (kills >= this.killedWaitDelays.length && idle()) throw unsettledTurn()
+        process.stderr.write(`BellTeam Aiterm: wait killed (${error.signal}), waiting again (${kills}): ${session}\n`)
+        await this.#killedWaitDelay(this.killedWaitDelays[Math.min(kills, this.killedWaitDelays.length) - 1], signal)
+        continue
+      }
+      kills = 0
       const recoveryFailure = recoverableTurnFailure(receipt, result)
       if (recoveryFailure?.quotaSource && await this.matchFallbackQuotaSession(job, receipt, result))
         recoveryFailure.quotaExceeded = true
       if (result.outcome === 'done') { this.workState.completedTurn(result); return result }
       if (result.outcome === 'timeout' || result.outcome === 'running') {
         // anis-deliveries-stuck: Aiterm waits for a Stop that never came (its hook failed) while the seat's own stream says idle. The turn is over; the answer is unknown, the delivery stays accepted.
-        if ((this.machineStreams.idleFor(session) ?? 0) >= STREAM_IDLE_SETTLE_MS) throw Object.assign(new Error('AITERM_TURN_UNSETTLED: the seat stream says idle while Aiterm still reports the turn running'), { waitOutcome: 'unsettled' })
+        if (idle()) throw unsettledTurn()
         continue
       }
       // error: harnessの記録でturnがAPIエラー等で打ち切られた（Aiterm 0.31.0）。本文を残して配送失敗にする。
