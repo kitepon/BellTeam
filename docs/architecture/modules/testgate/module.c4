@@ -8,6 +8,6 @@ model {
 views {
   view testgate_function of testgate {
     title 'testgate'
-    include *, -> testgate, testgate ->
+    include *, * -> testgate, testgate -> *
   }
 }

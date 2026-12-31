@@ -22,6 +22,6 @@ model {
 views {
   view terminals_function of terminals {
     title '端末接続'
-    include *, -> terminals, terminals ->
+    include *, * -> terminals, terminals -> *
   }
 }

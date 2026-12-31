@@ -32,6 +32,6 @@ model {
 views {
   view auth_mediation_function of auth-mediation {
     title '認証仲介'
-    include *, -> auth-mediation, auth-mediation ->
+    include *, * -> auth-mediation, auth-mediation -> *
   }
 }

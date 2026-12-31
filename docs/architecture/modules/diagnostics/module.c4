@@ -11,6 +11,6 @@ model {
 views {
   view diagnostics_function of diagnostics {
     title '診断'
-    include *, -> diagnostics, diagnostics ->
+    include *, * -> diagnostics, diagnostics -> *
   }
 }

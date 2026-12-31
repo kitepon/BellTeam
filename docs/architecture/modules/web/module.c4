@@ -13,6 +13,6 @@ model {
 views {
   view web_function of web {
     title 'Web受付（アプリ用の公開入口）'
-    include *, -> web, web ->
+    include *, * -> web, web -> *
   }
 }

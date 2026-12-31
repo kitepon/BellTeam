@@ -10,6 +10,6 @@ model {
 views {
   view apple_function of apple {
     title 'Appleアプリ'
-    include *, -> apple, apple ->
+    include *, * -> apple, apple -> *
   }
 }

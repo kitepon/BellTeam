@@ -12,6 +12,6 @@ model {
 views {
   view linux_function of linux {
     title 'Linuxアプリ'
-    include *, -> linux, linux ->
+    include *, * -> linux, linux -> *
   }
 }

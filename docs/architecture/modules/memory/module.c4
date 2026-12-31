@@ -11,6 +11,6 @@ model {
 views {
   view memory_function of memory {
     title '記憶・知識'
-    include *, -> memory, memory ->
+    include *, * -> memory, memory -> *
   }
 }

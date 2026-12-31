@@ -8,6 +8,6 @@ model {
 views {
   view mcp_lazy_function of mcp-lazy {
     title 'mcp-lazy'
-    include *, -> mcp-lazy, mcp-lazy ->
+    include *, * -> mcp-lazy, mcp-lazy -> *
   }
 }

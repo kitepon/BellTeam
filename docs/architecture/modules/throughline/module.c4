@@ -10,6 +10,6 @@ model {
 views {
   view throughline_function of throughline {
     title 'Throughline'
-    include *, -> throughline, throughline ->
+    include *, * -> throughline, throughline -> *
   }
 }

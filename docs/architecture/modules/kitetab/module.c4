@@ -8,6 +8,6 @@ model {
 views {
   view kitetab_function of kitetab {
     title 'KiteTab'
-    include *, -> kitetab, kitetab ->
+    include *, * -> kitetab, kitetab -> *
   }
 }

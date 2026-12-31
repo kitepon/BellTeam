@@ -20,6 +20,6 @@ model {
 views {
   view lattice_function of lattice {
     title 'Lattice工程表'
-    include *, -> lattice, lattice ->
+    include *, * -> lattice, lattice -> *
   }
 }
