@@ -31,7 +31,7 @@ flowchart TD
 | iPad/MacのBot行 | `SidebarRowLabel`へ`displayName`と`CurrentWork.label(currentWork)`を渡し、副題を最大2行で表示（Roomは1行のまま）。アバターは従来の1.2倍（iPad 40→48、Mac 48→57.6）。副題11pt。一覧の列幅はiPadもMacと同じ320〜420（既定340）で、幅80の全文が2行に収まる |
 | 現在の仕事 | `GET /api/bots`の`currentWork`。working+currentは本人の要約、working+staleは「作業中・要約期限切れ」、他のworkingは「作業中・要約未設定」、idleは「待機中」、unknown・欠落は「仕事状況を未取得」。文言はWebの`workLabel`と同じ。直近発言や予定promptは副題に使わない |
 | iPad/MacのRoom行 | メンバーと同じ`SidebarRowLabel`の行へ`name`と`Room.listSubtitle`を渡す |
-| RecentMessage.preview | messageの前後空白・改行を除き、空なら「画像」、本文の改行は半角空白へ置換。副題専用の追加HTTPなし |
+| RecentMessage.preview | messageの前後空白・改行を除き、空なら「画像」。太字・斜体・取り消し線・コード・コードブロック・見出し・引用・箇条書き・タスクの記号を外し、リンクは表示名、画像は代替テキストにする（snake_case、`2 * 3`、単独の`*`や`#`、URL、パスはそのまま）。改行は半角空白へ置換。何も残らなければ原文を出す。会話本文は変えない。副題専用の追加HTTPなし |
 | 起動できない理由（`seatLaunch`） | `GET /api/bots`のBot項目`seatLaunch`（`null` \| `{code, action, terminalId, at}`。契約は[execution remote-seat](../execution/remote-seat.md)の「Launch notice」）。全項目を省略可で読み、型の違う項目は無いものとして扱い、`seatLaunch`自体が不正な値（文字列・数・配列など）でも名簿の読込は壊さず「無し」と同じ扱い。表示は赤い1行「端末で起動できません：<action>」で、`action`が空・空白だけ・無い時は`code`。両方空なら「端末で起動できません。」。`null`・欠落（旧本体）でも出さない。置き場所はiPhoneのBotRowとiPad/Macの`SidebarRowLabel`（副題の下。Roomには無い）と、Botの会話ヘッダー（ナビゲーションバー直下に同じ行を最大3行で折り返して出す。状態語は残す）。変更はSSE topic `bots`（既存の`requestRefreshFromEvent`）で読み直す。新しい取得・状態・保存は無い |
 | 利用上限の待ち（`limitWait`） | `GET /api/bots`のBot項目`limitWait`（待っている時だけ`{resetAt}`。契約は[execution limit-wait](../execution/limit-wait.md)）。欠落（旧本体）・`null`・不正な値は「無し」で何も出さない。文は時刻があれば「利用上限で待っています。{time}から使えます」、無い・読めない時は「利用上限で待っています」。`{time}`は日付と時刻を、アプリの表示言語と端末のタイムゾーンで書く。「端末で起動できません：」は付けない。置き場所は`seatLaunch`と同じ3か所（行の副題の下と会話ヘッダー。Roomには無い）で、`SeatLaunchLine`を注意の色で使う。変更はSSE topic `bots`の読み直しで反映する |
 | クローン数（`×N`） | 仕様は[work-graph behavior-spec.md](../work-graph/behavior-spec.md)の「Active clones」。`Bot.activeCloneCount`（省略可）が1以上の時だけ、`CloneCount.total`（本体の席＋クローン）を`CloneCountBadge`（`×N`のカプセル）として名前の直前に出す（iPhoneの`HomeRow`、iPad/Macの`SidebarRowLabel`）。札は縮まず、幅は名前が譲る。現在の仕事と無関係で、Roomには無い |
@@ -114,6 +114,27 @@ stateDiagram-v2
   Chosen --> Chosen: 読み直しても選択を保つ
   Preselected --> [*]: 保存（現在値かgeneralIdと同じなら送らない）
   Chosen --> [*]: 保存（違えば PUT /api/bots/:id/job-title）
+```
+
+## ルーム一覧の副題の関数
+
+```mermaid
+flowchart TD
+  Sub["Room.listSubtitle"] -->|"summary.textあり"| Summary["そのまま"]
+  Sub -->|"recentあり・machine_event以外"| Preview["RecentMessage.preview"]
+  Sub -->|"それ以外"| Purpose["purpose／「チームで話す」"]
+  Preview -->|"message空"| Image["「画像」"]
+  Preview --> Plain["RecentMessage.plain：FoundationのMarkdown解析で記号を外し、段落を半角空白でつなぐ"]
+  Plain -->|"何も残らない"| Raw["改行だけ半角空白にした原文"]
+```
+
+## ルーム一覧の副題の状態
+
+```mermaid
+stateDiagram-v2
+  [*] --> Shown: 行を描く（状態を持たず毎回計算）
+  Shown --> Shown: rooms再読込（新しいrecentから計算し直す）
+  Shown --> [*]: 行が画面から消える
 ```
 
 ## ルーム編集とメンバー選択
