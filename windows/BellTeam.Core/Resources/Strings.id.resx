@@ -1176,4 +1176,12 @@ Anggota
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Data lama</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Hapus dan pindahkan data lama</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Otomatisasi</value></data>
+  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>Masa uji coba telah berakhir. Ganti ke AI atau model lain.</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Kuota uji coba bulan ini sudah habis. Ganti ke AI atau model lain.</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Login Google Anda sudah kedaluwarsa. Masuk lagi dari “{0}”.</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>Anda belum masuk ke OpenCode. Masuk dari “{0}”.</value></data>
+  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>Kredit $100 sudah habis. Ganti ke model lain.</value></data>
+  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>Kunci untuk kredit $100 tidak dapat digunakan. Periksa pengaturan kunci.</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google sedang sibuk dan belum bisa menjawab. Tunggu sebentar lalu kirim lagi.</value></data>
+  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Tidak dikirim karena “Gunakan kredit $100 di OpenCode” nonaktif. Aktifkan, atau ganti ke model uji coba.</value></data>
 </root>

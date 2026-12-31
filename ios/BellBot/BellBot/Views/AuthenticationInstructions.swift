@@ -8,6 +8,10 @@ struct AuthenticationInstructions: View {
     let busy: Bool
     /// The settings login screen already says the state in its own words; it shows the guidance lead only when true (onboarding).
     var showsServerText = true
+    /// A server sentence shown above the steps even when `showsServerText` is off (OpenCode's paste-the-address instruction).
+    var note: String? = nil
+    /// Only OpenCode carries a note: its sign-in hands back a page address, not a code.
+    private var pastesAddress: Bool { note != nil }
     /// The code is being sent: the send button says so.
     var sending = false
     let onRespond: (AuthenticationReply.Response, AuthenticationUI) -> Void
@@ -28,6 +32,10 @@ struct AuthenticationInstructions: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            if let note, !note.isEmpty {
+                Text(note).font(.subheadline).foregroundStyle(BellTheme.ink).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("harness-auth-note")
+            }
             if let ui = guided {
                 stage(ui)
             } else if showsServerText, let message = auth.authUi?.message ?? auth.message, !message.isEmpty {
@@ -57,7 +65,9 @@ struct AuthenticationInstructions: View {
         switch ui.stage {
         case .pasteCode:
             card("1. 公式サイトを開いてログイン") {
-                Text("ログイン後に認証コードが表示されたらコピーしてください。").font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
+                if !pastesAddress {
+                    Text("ログイン後に認証コードが表示されたらコピーしてください。").font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
+                }
                 openPage(ui)
             }
             if ui.input == .authorizationCode { pasteStep(ui) }
@@ -155,10 +165,11 @@ struct AuthenticationInstructions: View {
     @ViewBuilder private func pasteStep(_ ui: AuthenticationUI) -> some View {
         let live = auth.terminal?.alive == true && onTerminal != nil
         let trimmed = code.trimmingCharacters(in: .whitespacesAndNewlines)
-        card("2. 表示された認証コードを貼り付け") {
+        let label: LocalizedStringKey = pastesAddress ? "アドレスを送る" : "認証コードを貼り付け"
+        card(pastesAddress ? "2. 開けなかったページのアドレスを貼り付け" : "2. 表示された認証コードを貼り付け") {
             if live || ui.canRespond {
                 HStack(spacing: 8) {
-                    SecureField("認証コードを貼り付け", text: $code, prompt: BellTheme.prompt("認証コードを貼り付け"))
+                    SecureField(label, text: $code, prompt: pastesAddress ? BellTheme.prompt(verbatim: "http://127.0.0.1…") : BellTheme.prompt("認証コードを貼り付け"))
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
                         .textContentType(.oneTimeCode)
                         .disabled(busy)
@@ -173,7 +184,7 @@ struct AuthenticationInstructions: View {
                     if live { onTerminal?(trimmed, true, nil); code = "" }
                     else { onRespond(.authorizationCode(trimmed), ui) }
                 } label: {
-                    Text(sending ? "認証しています…" : "認証コードを送る").frame(maxWidth: .infinity)
+                    Text(sending ? "認証しています…" : pastesAddress ? "アドレスを送る" : "認証コードを送る").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bellPrimary)
                 .disabled(busy || trimmed.isEmpty)

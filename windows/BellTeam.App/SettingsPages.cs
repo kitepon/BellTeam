@@ -175,6 +175,8 @@ public sealed partial class SettingsWindow
         fallback.Click += async (_, _) => await OpenFallbackAsync();
         page.Children.Add(fallback);
         await LoadHarnessesAsync(list, token);
+        // Listed only for a seat that may use OpenCode; the title and state are the server's.
+        await AppendFeatureSectionAsync(page, null, token, "openCodeCredit");
     }
 
     private async Task LoadHarnessesAsync(StackPanel list, CancellationToken token, string? notice = null, (string Harness, string Slot)? resetUnavailable = null)

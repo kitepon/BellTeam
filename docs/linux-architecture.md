@@ -101,6 +101,34 @@ flowchart LR
   confirm -->|Close after a result| settings
 ```
 
+## OpenCode seats (Linux and Android)
+
+The server owns every fact (`/api/models`, `/api/settings`, `/api/harness-auth`, failure texts); the client only draws them. The key `opencode` is listed only when the seat may use it, `display_name` names the fuel, and credit models are listed only while the switch is on. Install, sign-in and failure messages use the existing rows. Both platforms use the same views.
+
+### OpenCode functions and data
+
+```mermaid
+flowchart LR
+  models["GET /api/models"] -->|key opencode, display_name names the fuel| picker[ModelPicker: CLI and model]
+  settings["GET /api/settings item openCodeCredit"] --> row[Settings, AI page: OpenCode row]
+  row --> editor[FeatureEditor: one switch]
+  editor -->|"PATCH /api/settings/openCodeCredit {enabled}"| server[(BellTeam server)]
+  picker -->|"save harness=opencode, model"| server
+```
+
+### OpenCode screen states
+
+```mermaid
+stateDiagram-v2
+  [*] --> Hidden: server lists neither opencode nor openCodeCredit
+  [*] --> Off: openCodeCredit enabled=false
+  Off --> On: save the switch
+  On --> Off: save the switch
+  Off --> Off: save fails, stored value stays
+  On --> On: save fails, stored value stays
+  Hidden --> Off: reopen on a server that offers it
+```
+
 ## Conversation seat controls
 
 The Linux main window and the Android phone shell attach the same `SeatControlBar` to the selected member. Rooms have no seat controls. The bar uses the Core `SeatControlApi` and the execution [capabilities contract](architecture/modules/execution/seat-capabilities.md). The existing inspector displays seat liveness from `seat.temporary_availability` and `seat.state`, separately from each operation’s capability status. The typed capability read distinguishes a legacy endpoint, a missing member, and an unavailable observation. Partial valid responses retain any known per-operation status. Saved settings come from the roster or the mode write receipt. Effective values come from the running seat and show as unconfirmed when the server has no observation. The mode write receipt alone determines whether the UI reports live application.
