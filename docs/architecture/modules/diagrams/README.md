@@ -68,7 +68,7 @@ Members call one command. Seats get it from `shared/tools/diagrams/` (installed 
 | Command | Input | Returns | Fails |
 |---|---|---|---|
 | `diagrams check [--base <ref>]` | the working tree, uncommitted and new files included; `--base` defaults to the merge base with `origin/main` | every finding the change adds: code, file and line, what differs, what to write. Also, not as a failure: flows to read again, edges not judged. When the base has no `.c4` file (the pull request that brings the system in), nothing counts as added | 1: at least one added finding. 2: a tool could not run |
-| `diagrams check --all [--module <id>]` | the working tree | every finding, grouped by module, and what each module still has to move. This is the progress list of the move | 1: the diagrams are invalid. 2: a tool could not run |
+| `diagrams check --all [--module <id>]` | the working tree | every finding, grouped by module, what each module still has to move, and the pages below `docs/` with an old diagram that no module owns. This is the progress list of the move | 1: the diagrams are invalid. 2: a tool could not run |
 | `diagrams show <view id or machine id>` | the working tree | Mermaid text on stdout, made at that moment and never committed. Without an id: the list of views and machines | 1: no such id |
 | `diagrams model [--ref <ref>]` | a commit or the working tree | `diagrams.model.v1` JSON, for `who-owns` | 1: the model is invalid, or the commit has no `.c4` file |
 | `diagrams snapshot --out <file>` | `HEAD` of a clone with the remote `origin`; the file already at that path, if there is one | [`diagrams.snapshot.v1`](#the-snapshot): commit, model, Mermaid of every view and machine, every finding, and what is new since the file it replaces. Written whole, then renamed into place | 1 or 2: the previous file stays |
@@ -124,7 +124,7 @@ The commands keep no state. Two things have states: a module's move, which is de
 |---|---|---|---|
 | Listed | conversion script merged (once, all modules) | Converted | - |
 | Converted | owner's change removes some of the module's findings | Converted | fewer findings in `check --all` |
-| Converted | the module has a function view, a data-flow view, and a machine or a `stateless` reason; none of its connections is `unclassified`; its old diagrams are gone | Moved | - |
+| Converted | the module has a function view, a data-flow view, and a machine or a `stateless` reason; none of its connections is `unclassified`; its old diagrams are gone, from its own directory and from every other page its `module.json` lists | Moved | - |
 | Moved | a change adds a finding | Moved | refused before main; the author corrects code or diagram |
 | Moved | main gets a mismatch anyway (two merges that disagree, or a better rule or index) | Moved, with an open finding | the owners at both ends are told once, and every `todo start` on the module shows it until it is gone; other changes are not stopped |
 | Moved | a diagram is removed or an old one comes back | Converted | the missing item is in `check --all` |
