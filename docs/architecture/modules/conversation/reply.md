@@ -100,21 +100,6 @@ Flow: view `conversation_c_reply` in [module.c4](module.c4).
 
 The server's read does not reach the quote a client builds itself. `BellTeam.Core` `ReplyReference.Local` applies the same rule as `plainQuoteText` to the shown `Text`, so the bar and the unsent card read like the sent quote. The selection sent as `reply_quote` stays exact.
 
-#### Local quote function
-
-```mermaid
-flowchart LR
-  Pick["pick a message or a part"] --> Local["ReplyReference.Local: plain readable text"] --> Show["reply bar and unsent card"]
-```
-
-#### Local quote data flow
-
-```mermaid
-flowchart LR
-  Raw["message text or selection (raw)"] --> Cut["first 300 code points"] --> Plain["same rule as plainQuoteText"] --> Text["ReplyReference.Text (shown only)"]
-  Sel["QuoteSelection (raw)"] --> Request["reply_quote of the request"]
-```
-
 #### Local quote state
 
 ```mermaid

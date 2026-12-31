@@ -343,16 +343,6 @@ Known small limit: within one dispatch `failed` can go back to `queued`. A clien
 
 Client tests: 9, 10, 12 and 25 rows after the sent row; the unfinished row is the last held one and 25 rows arrive in one refresh; the first extra page brings 10 rows without it. Do **not** move the `after` cursor back to before the unfinished row instead: `after` has no limit, and a long turn would re-read all its rows on every event.
 
-```mermaid
-flowchart LR
-  Event["change event / reconnect"] --> Base["?limit=10 and ?after=last"]
-  Base --> Held{"held unfinished row not returned?"}
-  Held -->|yes| Back["?limit=10&before=successor&before_at=successor.at"]
-  Held -->|no| Done["merge by id"]
-  Back -->|row not in page| Back
-  Back --> Done
-```
-
 ## Thinking is drawn as a bubble (a471-thinking-bubble)
 
 Owner 2026-11-21 11:5x JST: 「Thinkingも吹き出しにして」. Today a thinking row is plain slanted text outside a bubble on Web, Windows and Linux. Same spec on all clients (Web, iPhone/Mac, Windows, Linux, Android); the Mac app is the visual reference. Only what the clients need is fixed here:
@@ -361,13 +351,6 @@ Owner 2026-11-21 11:5x JST: 「Thinkingも吹き出しにして」. Today a thin
 - **Look.** The row is drawn in the same incoming bubble container the app uses for the seat's answer bubble (`words` with `bubble: true`): same shape, colour, width, alignment, sender and time rules. Inside, the whole `machine_event.text` as in the thinking-full rule, lighter and slanted as now, so a thinking bubble cannot be mistaken for the answer. One bubble per row (no merging of rows). Order and time stay those of the row.
 - **Actions: copy only.** A thinking bubble has copy (the whole text, and the selected part when the Owner selects text). It has no reply, quote-reply or forward: those stay on the answer bubbles (`bubble: true`, see the reply section), because a thinking row is the seat's working note, not a message to the Owner. The body already accepts a thinking row id for `reply_to` and `forward`, so widening later changes only the clients' gate.
 - **Nothing else.** No new field, no body change, no change to the list preview, fold groups or the turn report check.
-
-```mermaid
-flowchart LR
-  Row["machine_event, view thinking, display show, text whole"] --> Bubble["incoming bubble container (same as the answer), text lighter and slanted"]
-  Bubble --> Copy["actions: copy only"]
-  Row2["thinking (no text)"] --> Fold["folded line, unchanged"]
-```
 
 ## Reply, forward, quote and copy of a bubble (a471-reply-forward-broken)
 
@@ -397,12 +380,6 @@ Owner 2026-11-21 10:2x JST chose 「ア：いつも全部出す」 (「あと、
 - iOS/Mac: `isThinking` is `view == "thinking"` (the old `words`+`title` test may stay as an alias), and `MachineEventView.shown` draws `text` for `words` and `thinking`. Web, Windows and Linux already draw `text`; their task is to check on a long thinking row (about 1 000 characters, several lines) that no line limit, ellipsis or max height cuts it, and to fix it if one does.
 - Folded rows keep their one-line `message` with the open action; an empty `thinking (no text)` stays folded. This rule does not change which rows are shown.
 - The body changes nothing and the wire stays as is. Thinking summaries are 1–3 sentences, far below the 20 000-character cut.
-
-```mermaid
-flowchart LR
-  Row["machine_event, view thinking, text whole, message = first 120 chars"] --> App["app draws event.text (not message), no line limit"]
-  Row --> Fold["folded line / list preview: message"]
-```
 
 ## History pages of a long stream (a471-page-request-bound, a471-page-size-scrollback)
 
