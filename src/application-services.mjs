@@ -367,6 +367,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   // a451 (cli-not-installed.md): usage's harnessCli window, read lazily; absent (older usage module) reads every CLI as installed.
   const harnessCli = () => usageAssembly?.harnessCli ?? null
   backgroundSummary = createTeamBackgroundSummary({ project: summaryProject, settings, models, harnessCli,
+    userLanguage: async () => (await ownerProfile.get()).language,
     claudeSlot: async model => {
       try { return await execution?.accounts?.effectiveSlot('claude', model) } catch (error) {
         if (error.code !== 'EXECUTION_REQUEST_INVALID') throw error // an older engine has no such port: the 1st, as before

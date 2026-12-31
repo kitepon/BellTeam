@@ -3,7 +3,7 @@
 import { objectSchema, assertKeys } from './mcp-schema.mjs'
 
 const HOW = 'カードの「稼働中」の理由に出る「<exe> <args>」をそのまま使う。同じ申請が出ていれば、新しく出さずにその申請を返す。'
-const reason = { type: 'string', minLength: 1, maxLength: 1000, description: 'なぜ稼働中に数えないでよいか。指揮官が読む。日本語で、何の処理か・なぜ終わらないかを書く' }
+const reason = { type: 'string', minLength: 1, maxLength: 1000, description: 'なぜ稼働中に数えないでよいか。指揮官が読む。オーナー情報にある言語で、何の処理か・なぜ終わらないかを書く' }
 export const runningExclusionTools = Object.freeze([
   { name: 'propose_running_exclusion',
     description: `終わらない処理（開発用サーバーなど）を「稼働中」に数えないよう、指揮官に承認を申請する。承認されるまで一覧は変わらない。${HOW}子の席はkind=childでharnessとsession（省略=そのCLIのどの子の席でも）。`,
