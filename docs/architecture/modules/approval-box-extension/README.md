@@ -34,7 +34,7 @@ Rules inherited from the Owner: the diagrams are the contract; no raw ids, codes
 flowchart LR
   subgraph AB["Approval Box product (Nayuta) — unchanged"]
     ABAPI["public API<br/>list / get / answer / hold / unhold / events (SSE)"]
-    ABDEL["answer delivery to the AI<br/>(Steer / MCP, Approval Box's own;<br/>stays until F8 has carried every answer, section 13)"]
+    ABDEL["answer delivery to the AI<br/>(Steer / MCP, Approval Box's own;<br/>leaves out answers held for BellTeam, section 13)"]
   end
   subgraph EXT["決裁箱拡張 (Delta) — this module, own child process"]
     F1["F1 Decision reader<br/>list + one + events"]
@@ -44,7 +44,7 @@ flowchart LR
     F5["F5 App contract /api/approvals/*<br/>summary, list, one, answer, hold, events, by-task"]
     F6["F6 Entitlement gate (contract R4, Bready)<br/>in-process: Approval Box /me through F7 → {entitled,state,validUntil,…}<br/>gate reads only entitled; plan active without expires_at (billing-exempt account) = paid; unknown = keep last known, never lock; cache 5 min"]
     F7["F7 Connection holder<br/>device-authorization connect (no redirect to the user's server): request code → hosted consent page → child polls → scoped session, 90 days<br/>(kept as usage secret, R7: usage `secrets.put/erase` not shipped yet, task a199; until then it lives in this process only, and a refused put is retried on every later root; never in logs)"]
-    F8["F8 Answer relay (2026-11-27)<br/>answered decision of a BellTeam seat → one message to that seat, once<br/>(ledger answers.json: ids + delivery word, no answer text)"]
+    F8["F8 Answer relay (2026-11-27)<br/>answered decision of a BellTeam seat → claim → one message to that seat → report<br/>(ledger answers.json: ids + delivery and report words, no answer text)"]
     F10["F10 Open-card read (2026-12-14, O8/R9)<br/>chart tasks → open | deferred | none | unknown<br/>reads link rows + Approval Box; writes nothing"]
     F11["F11 Secret mirror (2026-12-16, section 14)<br/>every BellTeam secret request → one Approval Box secret card; the Owner's entry or cancel there → BellTeam; settled in chat → card cancelled<br/>holds ids only, never a value"]
     F9["F9 Owner-lane telling (2026-11-28)<br/>an Owner-lane task that can start and has no linked request: the Bot that added it is told to file it itself (Owner's language), every 60 min until a request is linked (including answered requests whose tasks are still open);<br/>the module writes no card; a request its first version filed is cancelled (作り直します). Section 5b"]
@@ -79,6 +79,7 @@ flowchart LR
   F5 -->|"JSON + SSE"| SB & SCR
   F5 -->|"link lookup: link, 404 for no link, 503 if temporarily unavailable"| LATSCR
   F1 --> F8
+  F8 -->|"POST /v1/decisions/{id}/carry: claim, delivered, failed"| ABAPI
   F8 -->|"effect seat.message (parent, from scheduler)"| SEND --> SEAT
   F8 -.->|"delivery word → view: 'delivered'"| F5
   LCHART -->|"facade.charts / facade.chart: Owner-lane cards that can start, with addedBy (read)"| F9
@@ -109,7 +110,7 @@ flowchart TD
   OWN["Owner on an app"] -- "D6 answer / hold / 指示" --> AC["F5 app contract"]
   AC -- "D7 answer {option_id?, text?, attachment_ids?, version}, Idempotency-Key" --> WR["F2 answer writer"]
   WR -- "D8 POST /decisions/{id}/answer" --> ABS
-  ABS -- "D9 delivery to the AI (Approval Box's own)" --> AI
+  ABS -- "D9 delivery to the AI (Approval Box's own; not while the answer is held for BellTeam)" --> AI
   WR -- "D10 answered" --> LE
   RD -- "D11 list/one (view model: decision + link + task state)" --> AC
   LP -- "D12 task state of the linked task (read)" --> AC
@@ -252,6 +253,7 @@ stateDiagram-v2
 | List pending/held, one decision, answer, hold, unhold, event stream | Approval Box `docs/api.md` `/v1` decisions + `/events` (v0.22) | exists, but its auth is the Apple/Google **login session** of the user, not a BellTeam-held credential → **R1** |
 | One credential for BellTeam to hold | `connection export` (`approval-box.connection.v1`) and `connector /v1` are scoped to one connection (a requester), Nayuta: a cross-connection read was declined as a privilege choice | not enough alone → **R1** |
 | Chart read/write | Lattice module seat tool and the app contract `/api/lattice/*` (read) | read exists; owner-actor write of one task and the lookup → **R3** |
+| Answer relay claim and report (F8, section 13) | Approval Box `POST /v1/decisions/{id}/carry`, client `bellteam` session | designed by Nayuta, not built (`kitepon/approval-box@356e902:docs/architecture/answer-delivery-once.md`) |
 | Entitlement | Approval Box `GET /me` through the credential F7 holds (`plan` trial/active/expired, `expires_at`, `store`, `billing`; api.md v0.37); mapping and cache rules are Bready's contract [entitlement-read-r4-20261115.md](/srv/bellteam/bots/bot-823b56e9/docs/entitlement-read-r4-20261115.md) | `/me` joins the Owner-credential allowlist with R1 (design only, not on main yet) |
 
 ## 8. Requests to other owners (each one result expected; none started before the Owner accepts the design)
@@ -305,13 +307,17 @@ Owner words: 「他のメンバーからのメッセージが挿入されるの�
 
 Boundary: Approval Box stays standalone and calls no Aiterm. F1 already reads every decision change through the public API. F8 hands the answer to BellTeam's normal message delivery through the public send path `messenger.sendmessage` (the path of the `sendmessage` tool and of Lattice's notices, `from: 'scheduler'`). Nothing is added to execution (Kiro): the port exists and is used the same way by `lattice/nudge.mjs` and `lattice/owner-decisions.mjs`.
 
+One answer, one delivery (2026-12-31: one answer woke a seat twice, once by F8 and once by Approval Box's Stop hook): the Approval Box server holds who delivers. F8 claims an answer before it sends it and reports the result. Server contract: `kitepon/approval-box@356e902:docs/architecture/answer-delivery-once.md` (held 60 s for BellTeam; on no claim, a failed report or a lapsed claim the connector delivers).
+
 Data (D15-D17, drawn in the data-flow diagram below):
 
 ```mermaid
 flowchart TD
   ABS2[("Approval Box store")] -- "D2 decision.updated (answered), or catch-up list status=answered" --> RD2["F1 reader"]
-  RD2 -- "D15 decision (answered, requester = a roster Bot)" --> RL["F8 relay: plan once per decision"]
-  RL <-- "D16 ledger rows {decisionId, delivery, deliveryId, at}; since = first start" --> LG[("answers.json (same state dir)")]
+  RD2 -- "D15 decision (answered, requester_bot_id = a roster Bot)" --> RL["F8 relay: once per decision"]
+  RL <-- "D16 ledger rows {decisionId, delivery, deliveryId?, report?, at}; since = first start" --> LG[("answers.json (same state dir)")]
+  RL -- "D30 carry {state: claim | delivered | failed}" --> ABS2
+  ABS2 -- "D31 200 | 409 (not ours) | 403/404 (no port)" --> RL
   RL -- "D17 effect seat.message {target botId, message}" --> PAR["parent effects → messenger.sendmessage(from scheduler)"]
   PAR -- "normal delivery: steer into a running turn / wake" --> SEAT2["asking seat"]
   PAR -- "{delivery, deliveryId} or {refused, code}" --> RL
@@ -322,28 +328,48 @@ Rules (R-prefixed so the tests can name them):
 
 | # | Rule |
 | --- | --- |
-| A1 | A decision relays when it is `answered`, its requester resolves to a roster Bot (`origin.kind = bellteam`, by `requester_bot_id`, else the exact name), and the ledger has no row for its id. Every origin that the link engine reads counts (/v1; the hosted daemon feed was removed 2026-11-28); whoever answered (phone, Web, BellTeam app) does not matter. |
-| A2 | Only answers made at or after the ledger's `since` (the first tick of the child after install, taken BEFORE the entitlement gate; a version 1 ledger, which was written lazily on the first entitled tick, moves once to the release date 2026-11-27 20:13 JST: found with K-9DBLUD, whose answer fell between install and the first entitled tick) and not older than 24 hours relay. An old answer is never replayed by a restart or a first install. |
-| A3 | The message names the Owner, the request title and id, the chosen option label and the free text, how many attachments the answer carries (`get_attachment`), and says that a copy by Approval Box's own delivery may already have arrived and is then ignored. Free text is the Owner's words, quoted and capped; it is the data, not an instruction from BellTeam. |
-| A4 | A row is written only after the parent reports an accepted delivery word (`running`, `steered`, `queued`, `delivered`, `answered`) or a permanent refusal (`SENDER_NOT_FOUND`, `BOT_NOT_FOUND`, `MESSAGE_REQUIRED`: the Bot is gone). Any other failure keeps the id for the next tick, as every failed effect does; a lost reply can send a second copy, which A3 tells the seat to ignore. |
-| A5 | The ledger holds ids and delivery words only, no answer text. Rows are dropped after 30 days. |
-| A6 | While a row says accepted, the view shows `delivery: 'delivered'` unless Approval Box already says `fetched` or `delivered`; the app then never asks him to paste a resume text for this answer. |
-| A8 | The relay stands behind the same gate as every data root (entitlement, R4): an Approval Box account whose `/me` says `expired` or `revoked` relays nothing and runs no link rules. Found 2026-11-27: the Owner's own account read `expired` (validUntil null), so no answer was relayed (K-9DBLUD). The fix is the account's plan in Approval Box (Nayuta's data, or the Owner's purchase), not this module. The relay runs before the Lattice step inside one decision, and its failures are logged (`approval-box-extension relay <id> <code>` on the child's stderr), so a failing chart step cannot hold an answer back. |
+| A1 | A decision relays when it is `answered`, it carries the `requester_bot_id` of a roster Bot (`origin.basis = botId`; a request matched by name only is not relayed, Approval Box's connector delivers it), and the ledger has no row for its id. Whoever answered (phone, Web, BellTeam app) does not matter. |
+| A2 | Only answers made at or after the ledger's `since` (the first tick of the child after install, taken BEFORE the entitlement gate; a version 1 ledger, which was written lazily on the first entitled tick, moves once to the release date 2026-11-27 20:13 JST: found with K-9DBLUD, whose answer fell between install and the first entitled tick) and not older than 24 hours relay. An old answer is never replayed by a restart or a first install. With the claim port, a claim on an answer older than the server's 60 s hold gets 409. |
+| A3 | The message names the Owner, the request title and id, the chosen option label and the free text, and how many attachments the answer carries (`get_attachment`). Free text is the Owner's words, quoted and capped; it is the data, not an instruction from BellTeam. The line 「a copy by Approval Box's own delivery may already have arrived and is then ignored」 is added only when there is no claim port (403/404). |
+| A4 | **Claim, then send.** `claim` 200: the row is written as `claimed` BEFORE the send. 409: row `yielded`, nothing is sent (the connector has it). 403 or 404: relay as before this port (row written after an accepted word or a permanent refusal; other failures retry next tick; no report). Any other claim failure writes nothing and retries next tick (after 60 s it gets 409). |
+| A4b | **One send per claim.** An accepted word (`running`, `steered`, `queued`, `delivered`, `answered`) records the word and `report: delivered`. Anything else (refused, error, unknown) records `delivery: failed` and `report: failed`; F8 never sends that answer again, the connector does. A `claimed` row found after a restart is neither sent nor reported: the claim lapses and the connector delivers. |
+| A4c | **Report until answered.** A row with `report` posts it on each tick, also after a restart, until the server answers 200 or 409 (or 403/404), then the field is removed. A report never holds back another decision or the Lattice step. |
+| A5 | The ledger holds ids and delivery and report words only, no answer text. Rows are dropped after 30 days. |
+| A6 | While a row holds an accepted word, the view shows `delivery: 'delivered'` unless Approval Box already says `fetched` or `delivered`; the app then never asks him to paste a resume text for this answer. `claimed`, `yielded` and `failed` rows do not. |
 | A7 | The engine tick is 3 s when no app is open (it was 30 s), so an answer made on the phone reaches the seat in seconds: SSE event → next tick → message. |
+| A8 | The relay stands behind the same gate as every data root (entitlement, R4): an Approval Box account whose `/me` says `expired` or `revoked` claims and relays nothing and runs no link rules; the connector delivers after the hold. Found 2026-11-27: the Owner's own account read `expired` (validUntil null), so no answer was relayed (K-9DBLUD). The fix is the account's plan in Approval Box (Nayuta's data, or the Owner's purchase), not this module. The relay runs before the Lattice step inside one decision, and its failures are logged (`approval-box-extension relay <id> <code>` on the child's stderr), so a failing chart step cannot hold an answer back. |
 
-Approval Box's hook delivery (Stop/SessionStart-armed, "Stop hook feedback") is Nayuta's and stays until F8 has carried every answer for a week without a miss; it is the only path that wakes a seat whose BellTeam delivery is unavailable. Removing it is Nayuta's change, asked after that week.
+Approval Box's own delivery stays: it carries every answer F8 does not claim or reports as failed, and it is the only path while BellTeam delivery is unavailable.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Seen: decision answered, requester is a roster Bot
-  Seen --> Sent: seat.message accepted (row written)
-  Seen --> Gone: Bot no longer exists (permanent refusal, row written)
-  Seen --> Seen: parent or delivery unavailable (retry next tick, 3 s)
+  [*] --> Seen: answered, requester_bot_id is a roster Bot
+  Seen --> Claimed: claim 200 (row written before the send)
+  Seen --> Yielded: claim 409 (nothing sent)
+  Seen --> Legacy: claim 403/404 (no port)
+  Seen --> Seen: claim failed otherwise (retry next tick)
   Seen --> Skipped: answered before since, or older than 24 h
+  Claimed --> ReportDelivered: seat.message accepted
+  Claimed --> ReportFailed: refused, error or unknown (no resend)
+  Claimed --> Abandoned: restart before the result (claim lapses, connector delivers)
+  ReportDelivered --> Sent: carry delivered answered 200/409/403/404
+  ReportDelivered --> ReportDelivered: report failed (retry next tick, survives restart)
+  ReportFailed --> Failed: carry failed answered 200/409/403/404
+  ReportFailed --> ReportFailed: report failed (retry; the claim lapses by itself)
+  Legacy --> Sent: seat.message accepted
+  Legacy --> Gone: Bot no longer exists (permanent refusal)
+  Legacy --> Legacy: other send failure (retry next tick)
   Sent --> [*]: row dropped after 30 days
-  Gone --> [*]
+  Yielded --> [*]: after 30 days
+  Failed --> [*]: after 30 days
+  Gone --> [*]: after 30 days
+  Abandoned --> [*]: after 30 days
   Skipped --> [*]
 ```
+
+Not fitting the server design yet (for the audit):
+
+- A request that has `requester_bot_id` but no connector route gets 409 although no connector will ever deliver it; F8 relays it today. BellTeam seats file through the stdio connector, which always sends a route, so this needs a remote MCP caller that sends a Bot ID by hand. Proposed: the server answers 200 to a claim when no other carrier exists. `callbridge` routes stay 409 (the server delivers them).
 
 ### L20 recovery
 
