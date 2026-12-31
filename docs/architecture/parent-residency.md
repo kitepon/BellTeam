@@ -10,24 +10,7 @@ Scope is the normal `server-start` → `supervisor` → bootstrap/application gr
 
 ## Current function and data flow
 
-```mermaid
-flowchart TD
-  Fixed[Fixed C server entry / UID1001 / held locks] --> Main[supervisor / bootstrap / application runtime]
-  Public[Owner HTTP client] --> Gateway[Replaceable web gateway process]
-  Gateway --> Socket[Parent public Unix socket]
-  Seat[Authenticated seat MCP] --> Internal[Parent internal HTTP / MCP server]
-  Socket --> Auth[Parent authentication and actor capture]
-  Internal --> Auth
-  Auth --> Routes[Parent HTTP handlers and MCP dispatch]
-  Routes --> ParentPolicy[Resident business policy and update orchestration]
-  Routes --> Images[Parent saved-image reader and HTTP response]
-  ParentPolicy --> Ports[Parent facades / live leases / native resources]
-  Ports --> Children[Conversation / members / usage / notifications / diagnostics / memory runners]
-  Ports --> Engine[Replaceable execution factory / SAME Node process]
-  ParentPolicy --> Jobs[Separate updater companions / durable job APIs]
-  Engine --> Native[Aiterm / seat runners / CLI]
-  Images --> Bytes[Saved image bytes to client / FileHandle autoClose]
-```
+流れの図: `integration_entry`（`diagrams show integration_entry`）。
 
 | Boundary | Data and current owner | Lifetime / failure contract |
 | --- | --- | --- |

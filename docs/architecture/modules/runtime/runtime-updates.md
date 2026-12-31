@@ -32,22 +32,7 @@ P6 returns `builtin` paths (the image's `/usr/local` prefix) before a selection 
 | P7 | Captured paths → real CLI / MCP / hooks | Kiro, Elegg, Throughline owner (consumers) |
 | P8 | Selection + jobs + live references → inventory rows, retention | Molly (projection), UI owners (display) |
 
-```mermaid
-flowchart LR
-  Upstream[Official latest stable channel] --> P1[P1 build and sign closure]
-  P1 --> Catalog[Signed catalog]
-  Catalog --> P2[P2 authenticate target]
-  UI[Authenticated update UI] --> P3[P3 plan start admit job]
-  P2 --> P3
-  P3 -->|CLI or Throughline| P4[P4 acquire verify stage]
-  P3 -->|Aiterm| Unsupported[Capability false RUNTIME_COHABITATION_UNSUPPORTED]
-  P4 --> P5[P5 commit generation]
-  P5 --> P6[P6 capture at launch]
-  P6 --> P7[P7 CLI MCP hooks]
-  Old[Running launch keeps its capture] --> P7
-  P5 --> P8[P8 inventory and retention]
-  P8 --> UI
-```
+Flows: dynamic view `runtime_runtime_update` in [module.c4](module.c4).
 
 P5 changes future launches only. P6 never moves a running launch to a new generation.
 
@@ -206,18 +191,6 @@ A new update is a new job. A previous generation is never re-selected by a plan;
 | capability | Executor: offered when published, available, the module client can admit jobs and nothing else is running; then the module-installer capability is read once like modules. Busy → `MODULE_EXCHANGE_BUSY`; equal → `UPDATE_ALREADY_CURRENT`. Notification candidates never include runtime rows. |
 | Plan | `POST /api/updates/plans` `{scope:"component",componentId:<runtime ID>}` only (`action` must be update; rollback → `UPDATE_ROLLBACK_UNSUPPORTED`). `scope:"all"` never includes runtime steps. Executor: current from the opted-in row, signed selection, `planModuleInstall({planId,catalogSha256,componentId,versionId})` with `impact.containerRestart:false`; public plan impact `containerRestart:false`, wording 次回起動から適用・実行中の席は現在の版を継続. |
 | Start | `POST /api/updates/operations` with `confirmContainerRestart:false`: admitJob `kind:"runtime"` (target `{catalogSha256,moduleId:<runtime ID>,versionId}`) saved before HTTP202, then `startModuleInstall` with the same jobId/key. The parent issues no controller exchange and no `updateJob` downloading/verifying/swapping/ready: the worker completes the job. The parent operation projects the stored job: `ready` → completed; `failed` → failed with the job's reason code. Unknown stays unknown until a later read projects the terminal record. Never replayed or retried. |
-
-```mermaid
-flowchart LR
-  UI[Opted-in UI runtime=1] --> Inv[GET /api/updates?runtime=1]
-  Inv --> Cap[P6 captureRuntime] --> Rows[runtime rows + runtimeApplication]
-  Inv --> Sel[module client catalog componentId] --> Rows
-  UI --> Plan[POST plans runtime ID] --> HostPlan[planModuleInstall containerRestart false]
-  UI --> Start[POST operations] --> Admit[admitJob kind runtime] --> Accept[HTTP202]
-  Admit --> Install[startModuleInstall same jobId] --> Worker[updater worker P4 P5 ready or failed]
-  Worker --> Project[parent projects stored job state and reason]
-  Released[Released Web Apple and SSE] --> Filter[no runtime rows jobs plans operations]
-```
 
 ## Delivery slices
 

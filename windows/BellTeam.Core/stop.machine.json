@@ -1,0 +1,32 @@
+{
+  "id": "windows-bot-stop",
+  "version": "1",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the owner asks to stop a member",
+      "on": {
+        "STOP": {
+          "target": "stopping"
+        }
+      }
+    },
+    "stopping": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the stop request answers or fails, or the connection is replaced; no other stop starts meanwhile and it is never resent",
+      "on": {
+        "ANSWERED": {
+          "target": "idle"
+        },
+        "RESET": {
+          "target": "idle"
+        }
+      }
+    }
+  }
+}

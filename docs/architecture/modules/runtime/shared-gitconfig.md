@@ -21,25 +21,7 @@ Seats get `GIT_CONFIG_GLOBAL=<root>/shared/tools/github/gitconfig`. The variable
 
 ## Function
 
-```mermaid
-graph LR
-  E[ensureSharedGitConfig] -->|defaults for missing user keys| F[(shared gitconfig)]
-  E -->|link when absent| L["$HOME/.gitconfig"]
-  B[baseBotEnvironment] -->|GIT_CONFIG_SYSTEM| S[seat env]
-  H[harness-config AITERM_SEAT_ENV_VARS] -->|passes the name to Codex and Cursor MCP| S
-  L --> F
-```
-
-## Data flow
-
-```mermaid
-graph TD
-  S[seat git] -->|read: system| F[(shared gitconfig)]
-  S -->|read and write: global| G["$HOME/.gitconfig"]
-  G -->|real HOME: link| F
-  T[script with own HOME] -->|read: system| F
-  T -->|write: global| O[(own HOME/.gitconfig)]
-```
+Flows: dynamic view `runtime_gitconfig` in [module.c4](module.c4).
 
 ## State
 

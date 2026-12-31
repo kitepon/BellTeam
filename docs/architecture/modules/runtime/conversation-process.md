@@ -2,25 +2,7 @@
 
 runtime所有。Root conversation-update-contract-20261103.md v1（133222cf）に従う。既業務DTO/唯一writerはconversation、親実job/observer lifetimeはexecution、認証facade/両入場/交換mutexはintegration。
 
-```mermaid
-flowchart TD
-  Caller[親 認証済facade] --> Root[新root64 / callback64・effect64別枠]
-  Root --> Channel[匿名IPC control64KiB・chunk256KiB]
-  Channel --> Credit[方向8stream / callback予約4 / stream4credit]
-  Credit --> Child[conversation唯一writer / read-only restore]
-  Child --> Effect[親 固定effect / operationとdelivery相関]
-  Effect --> Job[既native job・watch・背景報告 lifetime]
-  Job --> Callback[旧generation専用callback / 実終端ACK]
-  Callback --> Channel
-  Gate[親寿命の画像削除gate] --> Save[read開始前save lease / 全write-closeまで保持]
-  Save --> Child
-  FD[親固定asset FD helper] --> HTTP[同HTTP stream / 終端までFD保持]
-  Swap[親共通交換mutex] --> Drain[root新受付と新watchだけ閉鎖 / lifetime全終端60秒]
-  Drain --> Resume[未了なら旧resumeACK5秒 / busy / AI継続]
-  Drain --> Exit[quiesced→exit5秒 / 実OS・IPC・stdio終端]
-  Exit --> C[固定C IPC3 / 子新privateSH4・conversationEX5]
-  C --> Ready[同最新state restore / ready45秒]
-```
+Flows: dynamic view `runtime_conversation_child` in [module.c4](module.c4).
 
 固定entryはsrc/conversation-entry.mjs、builtin /app又は/run/bellteam-maintenance/conversation/releases/SHA/payload。非特権C UID/GID1001、空envから定数だけ、任意path/UID/command禁止。親lock非継承。conversation.lockを子だけがEX保持、OSclose以前のnewwriter0。Node匿名IPCは固定advanced serializationでBuffer chunkを運び、dataは256KiB以下、controlは本文無しJSON64KiB以下。各方向control1MiBと未消費8MiBは別管理、send callbackをawaitしNode queueに先積みしない。
 
