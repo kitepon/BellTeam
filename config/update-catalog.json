@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-31T12:38:53Z",
-  "expiresAt": "2027-01-07T12:38:53Z",
+  "publishedAt": "2026-12-31T13:13:15Z",
+  "expiresAt": "2027-01-07T13:13:15Z",
   "releases": [
     {
       "componentId": "usage",
@@ -553,8 +553,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "b075e2b2523f053e90dd110459ee87bafcd35887",
-      "versionId": "fdb8c1eec3e59ed180f7e15ec01c18d04418aa967e35d2dc3a0f5c515f729a39",
+      "sourceCommit": "37a8b36ad683fe67ba88297fee146538cdec2540",
+      "versionId": "cdc87fd10ba954c3e8fb4fd7e6873cc917a5f8e242ed614af041711fde81a286",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T044533Z/members-b075e2b2523f053e90dd110459ee87bafcd35887-linux-amd64.tar.gz",
-          "bytes": 5737256,
-          "sha256": "fdb8c1eec3e59ed180f7e15ec01c18d04418aa967e35d2dc3a0f5c515f729a39"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T131303Z/members-37a8b36ad683fe67ba88297fee146538cdec2540-linux-amd64.tar.gz",
+          "bytes": 5742160,
+          "sha256": "cdc87fd10ba954c3e8fb4fd7e6873cc917a5f8e242ed614af041711fde81a286"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T044533Z/members-b075e2b2523f053e90dd110459ee87bafcd35887-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10856,
-          "sha256": "909951b3319aa7d205333a2f02710226e6cf3b96e3a684b6b3df6576e334ce5a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T131303Z/members-37a8b36ad683fe67ba88297fee146538cdec2540-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10977,
+          "sha256": "f53d26363025d4d05e2d9bbaa91c546880e34d0dc24cda4d0321595be8886d12"
         },
-        "signerCommit": "b075e2b2523f053e90dd110459ee87bafcd35887"
+        "signerCommit": "37a8b36ad683fe67ba88297fee146538cdec2540"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -589,14 +589,13 @@
         }
       },
       "changes": [
-        "全Bot共通の決まりに、頼まれた仕事は全体を最終の形で1回の公開にまとめて計画する、という項目を追加しました。",
-        "Codex以外で起動し直したリモートの席から、BellTeamが以前に書いた古いルールファイルを取り除くようにしました。"
+        "メンバーが仕事を受けた時、先に着手を記録してから資料を読むように、共通の指示の順番を変えました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "b075e2b2523f053e90dd110459ee87bafcd35887",
-      "versionId": "349a8ae053361c161e74097a474c821df90b3dc41392458c4fa0b56dc65fa0b4",
+      "sourceCommit": "37a8b36ad683fe67ba88297fee146538cdec2540",
+      "versionId": "522dea9a2c4e127922dd5087dc1f90dd0048c1140d74cf48423dfd67de030abe",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -604,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T044533Z/members-b075e2b2523f053e90dd110459ee87bafcd35887-linux-arm64.tar.gz",
-          "bytes": 5737257,
-          "sha256": "349a8ae053361c161e74097a474c821df90b3dc41392458c4fa0b56dc65fa0b4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T131303Z/members-37a8b36ad683fe67ba88297fee146538cdec2540-linux-arm64.tar.gz",
+          "bytes": 5742161,
+          "sha256": "522dea9a2c4e127922dd5087dc1f90dd0048c1140d74cf48423dfd67de030abe"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T044533Z/members-b075e2b2523f053e90dd110459ee87bafcd35887-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10805,
-          "sha256": "5462567438f664304634f7562a090d69394eee2284bfcd5787d264fcf664dacc"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T131303Z/members-37a8b36ad683fe67ba88297fee146538cdec2540-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10852,
+          "sha256": "5029473467698604524106c3ce3507268276d859a900af3576eab689a766db51"
         },
-        "signerCommit": "b075e2b2523f053e90dd110459ee87bafcd35887"
+        "signerCommit": "37a8b36ad683fe67ba88297fee146538cdec2540"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -631,8 +630,7 @@
         }
       },
       "changes": [
-        "全Bot共通の決まりに、頼まれた仕事は全体を最終の形で1回の公開にまとめて計画する、という項目を追加しました。",
-        "Codex以外で起動し直したリモートの席から、BellTeamが以前に書いた古いルールファイルを取り除くようにしました。"
+        "メンバーが仕事を受けた時、先に着手を記録してから資料を読むように、共通の指示の順番を変えました。"
       ]
     },
     {
