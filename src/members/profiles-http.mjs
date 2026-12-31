@@ -3,6 +3,8 @@ import { readSeatAccount, readSeatLaunch, readSeatFallback } from '../http-accou
 import { createHash } from 'node:crypto'
 import { gzipSync } from 'node:zlib'
 import { json, readJson } from '../http-response.mjs'
+import { resolveLocale } from '../usage/messages.mjs'
+import { shownTitle } from './job-title-presets.mjs'
 import { recentTimeline } from '../timeline-index.mjs'
 import { avatarVersion, sendAvatar } from '../http-assets.mjs'
 
@@ -15,7 +17,7 @@ export const listRecent = last => last.kind === 'machine_event'
 export function sendList(request, response, value) {
   const body = Buffer.from(JSON.stringify(value))
   const etag = `W/"${createHash('sha1').update(body).digest('base64url')}"`
-  const headers = { etag, 'cache-control': 'no-store', vary: 'accept-encoding' }
+  const headers = { etag, 'cache-control': 'no-store', vary: 'accept-encoding, accept-language' }
   if (request.headers['if-none-match'] === etag) { response.writeHead(304, headers); return response.end() }
   const gzip = /\bgzip\b/u.test(request.headers['accept-encoding'] ?? '')
   const out = gzip ? gzipSync(body) : body
@@ -45,6 +47,8 @@ export function createMemberProfileApi({ bots, transport, administration, memory
     return wait ? { limitWait: wait } : {}
   }
   return async (request, response, url, measure = (_stage, run) => run()) => {
+    const locale = resolveLocale(request.headers?.['accept-language'])
+    const titled = bot => bot?.jobTitle ? { ...bot, jobTitle: shownTitle(bot.jobTitle, locale) } : bot
     if (request.method === 'GET' && url.pathname === '/api/bots') {
       const all = await measure('profiles.read', () => bots.listForClient ? bots.listForClient() : [...bots.values()])
       const listingState = id => bots.clientListingState?.(id)
@@ -85,7 +89,7 @@ export function createMemberProfileApi({ bots, transport, administration, memory
           position: bot.assignment ?? bot.position ?? '',
           assignment: bot.assignment ?? bot.position ?? '',
           jobTitleId: bot.jobTitleId ?? '',
-          jobTitle: bot.jobTitle ?? null,
+          jobTitle: shownTitle(bot.jobTitle ?? null, locale),
           ...(compact ? {} : { role: bot.role ?? '' }),
           terminalId: bot.terminalId ?? '',
           projectRoot: bot.projectRoot ?? '',
@@ -132,7 +136,7 @@ export function createMemberProfileApi({ bots, transport, administration, memory
       if (!input) return json(response, 400, { error: 'BOT_UPDATE_FIELD_INVALID' })
       const bot = await bots.create(input)
       await memory?.ensureScope(bot.id, 'personal')
-      return json(response, 201, { bot: labelled(bot) })
+      return json(response, 201, { bot: titled(labelled(bot)) })
     }
     const sheetListMatch = url.pathname.match(/^\/api\/bots\/([a-z0-9-]+)\/character-sheet$/u)
     if (request.method === 'GET' && sheetListMatch) {
@@ -186,7 +190,7 @@ export function createMemberProfileApi({ bots, transport, administration, memory
       if (!bot) return json(response, 404, { error: 'BOT_NOT_FOUND' })
       if (request.method === 'GET') {
         const view = administration.view?.(bot) ?? bot, account = readSeatAccount(transport, botId), seatLaunch = readSeatLaunch(transport, botId), activeFallback = readSeatFallback(transport, botId)
-        const full = labelled({ ...view, ...readLimitWait(botId), ...(account === undefined ? {} : { account }), ...(seatLaunch === undefined ? {} : { seatLaunch }), ...(activeFallback === undefined ? {} : { activeFallback: labelled(activeFallback) }) })
+        const full = titled(labelled({ ...view, ...readLimitWait(botId), ...(account === undefined ? {} : { account }), ...(seatLaunch === undefined ? {} : { seatLaunch }), ...(activeFallback === undefined ? {} : { activeFallback: labelled(activeFallback) }) }))
         if (!compact) return json(response, 200, { bot: full })
         // Stripped here too: an older members child and a plain registry answer the full profile.
         const { avatar, avatarLarge, avatarSource, avatarLargeSource, ...rest } = full
@@ -196,7 +200,7 @@ export function createMemberProfileApi({ bots, transport, administration, memory
         const input = profileInput(await readJson(request))
         if (!input) return json(response, 400, { error: 'BOT_UPDATE_FIELD_INVALID' })
         const updated = await administration.update(botId, input)
-        return json(response, 200, updated?.bot ? { ...updated, bot: labelled(updated.bot) } : updated)
+        return json(response, 200, updated?.bot ? { ...updated, bot: titled(labelled(updated.bot)) } : updated)
       }
     }
 
