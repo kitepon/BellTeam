@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import guide from '../config/setup-guide.json' with { type: 'json' }
+import { LiveModelCatalog } from '../src/model-catalog.mjs'
+import { openCodeFailureRow } from '../src/opencode-fuel.mjs'
 import { createControlApi } from '../src/http-application-api.mjs'
 import { Onboarding } from '../src/onboarding.mjs'
 import { createUsageFacade } from '../src/usage/facade.mjs'
@@ -107,4 +109,27 @@ test('POST /api/setup/start carries the app language to the usage child, and an 
   for (const language of ['en-US', 'ja', 'fr']) await api({ method: 'POST', headers: { 'accept-language': language }, async *[Symbol.asyncIterator]() { yield Buffer.from('{}') } },
     { writeHead() {}, setHeader() {}, getHeader() {}, end() {} }, new URL('http://x/api/setup/start'))
   assert.deepEqual(sent, [{ locale: 'en' }, {}, { locale: 'fr' }, {}])
+})
+
+test('GET /api/models names the sign-in step in the caller language', async () => {
+  const opencode = new LiveModelCatalog({})
+  opencode.client = () => ({ call: async () => ({ structuredContent: { schema: 'aiterm.agent-models.v1', harness: 'opencode-machine', efforts: [], models: [] } }), close() {} })
+  const gemini = new LiveModelCatalog({})
+  gemini.geminiWeb = { listModels: async () => { throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_AUTH_REQUIRED' }) } }
+  const thrown = async promise => promise.then(() => assert.fail('listed'), ({ code, message }) => ({ efforts: [], models: [], error: { code, message } }))
+  const row = reason => thrown(Promise.reject(Object.assign(new Error(`opencodeのモデル一覧を取得できません（${openCodeFailureRow('google-ai-plan/', reason).text}）`), { code: 'MODEL_CATALOG_UNAVAILABLE' })))
+  const lists = { opencode: await thrown(opencode.forOpenCode()), geminiWeb: await thrown(gemini.forGeminiWeb()),
+    opencodeNotSignedIn: await row('provider_unavailable'), opencodeExpired: await row('sign_in_required') }
+  const read = async language => {
+    let body
+    await createControlApi({ models: { list: async () => structuredClone(lists) } })({ method: 'GET', headers: { 'accept-language': language } },
+      { writeHead() {}, end(b) { body = b } }, new URL('http://x/api/models'))
+    return JSON.parse(body).models
+  }
+  for (const language of ['en', 'fr']) {
+    const got = await read(language)
+    for (const name of Object.keys(lists)) assert.equal(got[name].error.message, message(`models.signIn.${name}`, {}, language), `${language} ${name}`)
+  }
+  const ja = await read('ja')
+  for (const name of Object.keys(lists)) assert.equal(ja[name].error.message, lists[name].error.message)
 })

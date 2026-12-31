@@ -14,6 +14,9 @@ import { antigravityReloginAvailable } from '../usage-parent-effects.mjs'
 const GUIDE_TEXT_KEYS = { name: 'onboarding.guide.name', position: 'onboarding.guide.position', profileText: 'onboarding.guide.profileText',
   personality: 'onboarding.guide.personality', speechStyle: 'onboarding.guide.speechStyle', role: 'onboarding.guide.role' }
 
+// The sign-in sentences execution writes (in Japanese) into a model list's error; every other reason stays the generic sentence.
+const SIGN_IN_KEYS = ['models.signIn.opencode', 'models.signIn.opencodeNotSignedIn', 'models.signIn.opencodeExpired', 'models.signIn.geminiWeb']
+
 // GET /api/models is served by the common entrance; its per-CLI error sentences are restored here in the caller's language (F27).
 export function localizingModelsResponse(response, acceptLanguage) {
   const locale = resolveLocale(acceptLanguage)
@@ -25,10 +28,11 @@ export function localizingModelsResponse(response, acceptLanguage) {
       // OpenCode models name their fuel in display_name (opencode-seat.md); execution writes it in Japanese.
       for (const model of models ?? []) if (model.fuel) model.display_name = message(model.fuel === 'credit' ? 'models.fuel.credit' : 'models.fuel.trial', { name: model.display_name.replace(/（(?:お試し|100ドル枠)）$/u, '') }, locale)
       if (!error) continue
-      // The "not installed" family are catalog sentences; a probe still running and a failed list read are not.
+      // The "not installed" family are catalog sentences; a probe still running and a failed list read are not, but a sign-in step is named.
+      const signIn = SIGN_IN_KEYS.find(key => error.message.endsWith(`（${message(key)}）`))
       error.message = error.message === '確かめています' ? message('models.checking', {}, locale)
         : error.code === 'HARNESS_NOT_INSTALLED' ? JSON.parse(localizeJsonText(JSON.stringify(error.message), locale))
-          : message('models.listFailed', { name }, locale)
+          : message(signIn ?? 'models.listFailed', { name }, locale)
     }
     const text = JSON.stringify(value)
     response.writeHead(head[0], { ...head[1], 'content-length': Buffer.byteLength(text) }); response.end(text)
