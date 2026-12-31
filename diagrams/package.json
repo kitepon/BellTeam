@@ -14,7 +14,7 @@
     "node": ">=24"
   },
   "dependencies": {
-    "@quolu/lattice": "0.142.0",
+    "@quolu/lattice": "0.142.1",
     "likec4": "1.62.0",
     "xstate": "5.33.5"
   }

@@ -158,10 +158,10 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
         }
         const held = harnessAuth.list()
         // usage does not know OpenCode members (they reach it as harness null), so the parent counts them.
-        const list = { ...held, harnesses: held.harnesses.flatMap(row => row.id !== 'opencode' ? [row]
-          : developerAccessAllowed ? [{ ...row, members: [...bots.values()].filter(bot => bot.harness === 'opencode').length }] : []) }
-        const listed = await withRelogin(!internal && harnessAuth.listWithAntigravityRelogin && list.harnesses.some(row => row.id === 'antigravity'),
-          async () => harnessAuth.listWithAntigravityRelogin(await context('auth.list')), () => list)
+        const openCode = list => ({ ...list, harnesses: list.harnesses.flatMap(row => row.id !== 'opencode' ? [row]
+          : developerAccessAllowed ? [{ ...row, members: [...bots.values()].filter(bot => bot.harness === 'opencode').length }] : []) })
+        const listed = openCode(await withRelogin(!internal && harnessAuth.listWithAntigravityRelogin && held.harnesses.some(row => row.id === 'antigravity'),
+          async () => harnessAuth.listWithAntigravityRelogin(await context('auth.list')), () => held))
         // gw06e: the gemini-web row exists only when the parent says so (pull); an older parent, an older usage or a failed read leaves it out.
         if (internal || !harnessAuth.geminiWebRow) return json(response, 200, listed)
         const row = await harnessAuth.geminiWebRow(await context('auth.geminiWebRow')).catch(() => null)

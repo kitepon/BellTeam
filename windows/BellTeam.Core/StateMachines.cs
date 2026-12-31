@@ -5,9 +5,9 @@ namespace BellTeam.Core;
 // The machine files of this library are embedded in it: the running code and the diagram read the same file.
 internal static class StateMachines
 {
-    public static JsonNode Load(string name)
+    public static JsonNode Load(string name, System.Reflection.Assembly? owner = null)
     {
-        using var stream = typeof(StateMachines).Assembly.GetManifestResourceStream(name + ".machine.json") ?? throw new InvalidOperationException($"no machine {name}");
+        using var stream = (owner ?? typeof(StateMachines).Assembly).GetManifestResourceStream(name + ".machine.json") ?? throw new InvalidOperationException($"no machine {name}");
         return JsonNode.Parse(stream)!;
     }
 }
