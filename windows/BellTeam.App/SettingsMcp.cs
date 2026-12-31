@@ -30,7 +30,8 @@ internal sealed class McpInventoryView : StackPanel
     private string? readError, message, confirming;
     private bool reading, working, retrying, formOpen, http;
     private int failures;
-    private CancellationTokenSource? retryPause;
+    private ReadRetry? retry;
+    private ReadRetry Retry => retry ??= new(workspace.RetryDelayAsync, token);
 
     public McpInventoryView(Workspace workspace, CancellationToken token, Action<bool> setBusy)
     {
@@ -56,7 +57,7 @@ internal sealed class McpInventoryView : StackPanel
     private async Task ReadAsync()
     {
         if (reading || token.IsCancellationRequested) return;
-        retryPause?.Cancel();
+        Retry.Cancel();
         retrying = false; reading = true; readError = null;
         Render();
         try
@@ -72,17 +73,7 @@ internal sealed class McpInventoryView : StackPanel
         finally { reading = false; }
         if (token.IsCancellationRequested) return;
         Render();
-        if (retrying) _ = RetryAsync();
-    }
-
-    private async Task RetryAsync()
-    {
-        using var pause = CancellationTokenSource.CreateLinkedTokenSource(token);
-        retryPause = pause;
-        try { await workspace.RetryDelayAsync(failures++, pause.Token); }
-        catch (OperationCanceledException) when (pause.IsCancellationRequested) { return; }
-        finally { if (retryPause == pause) retryPause = null; }
-        await ReadAsync();
+        if (retrying) Retry.Schedule(failures++, ReadAsync);
     }
 
     // Every write is followed by a read: the list on screen is always what the server holds.
