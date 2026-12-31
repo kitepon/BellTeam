@@ -103,7 +103,7 @@ flowchart LR
 ```mermaid
 flowchart TD
   Layout["ConversationCollectionView.layoutSubviews&lt;br/&gt;enter（行数・内容高さ・位置・境界・下余白＝反転した一覧の contentInset.top。位置は最新の端から過去へ増える）→ super → exit"] --> Rec["LayoutWatch 記録&lt;br/&gt;Caches/layout-watch.bin（mmap共有）"]
-  Host["ConversationListView.layoutSubviews / safeAreaInsetsDidChange<br/>ホストの配置回数・大きさの変化、安全域、窓の大きさ、遷移中か（VC は didMoveToWindow で1回だけ解決し、読み出しは autoreleasepool で包む）"] --> Rec
+  Host["ConversationListView.layoutSubviews / safeAreaInsetsDidChange<br/>ホストの配置回数・大きさの変化、安全域、窓の大きさ、遷移中か（VC は didMoveToWindow で1回だけ解決し、読み出しは autoreleasepool で包む。遷移中なら、その遷移の完了（取り消しを含む）で transitionEnded が0へ戻す）"] --> Rec
   Offset["ConversationCollectionView.contentOffset didSet と scrollViewDidScroll<br/>記録済みの値（1/100pt）と違う時だけ回数を+1"] --> Rec
   Cell["ConversationCell.apply / preferredLayoutAttributesFitting&lt;br/&gt;配置中の属性適用数・測定数を+1"] --> Rec
   Timer["1秒おきのタイマー（全フェーズ）&lt;br/&gt;主キューへ1行投げ、返った時刻（mainAliveTick）と自分の起床時刻（watcherTick）を書く。配置が1秒以上続く間は heartbeat も書く"] --> Rec
@@ -129,7 +129,7 @@ flowchart TD
 | 全 shape に載せる項目 | `unfinished_layout`・`sequential_layouts`・`oversized_pass`・`slow_pass`・`main_stall` のどれにも、下の停止・連なり・大きさと位置の項目を載せる（`max_pass_ms` と `max_applied_in_pass` は起動全体の最大値なので、配置の形が優先されても停止の数値を隠さない）。`burst_wall_ms` は終了した配置が連なりの開始より後にある時だけ、無ければ0。`last_pass_age_ms` は終了した配置が無ければ -1 |
 | 固まりの中の周回を測る | `host_passes_since_main_alive`・`offset_sets_since_main_alive` も同じ方法。`passes_since_main_alive`＝主キューが最後に探りに応えた後に走った会話一覧の配置回数（探りが返る時に、その時点の `passes` を控える）。起動からの合計 `passes_in_launch` では周回と通常利用を区別できないため、これで区別する。0に近ければ固まりは配置の外、大きければ配置の周回。`last_pass_age_ms`＝最後の配置の終了から記録の最後まで（小さい＝終わる直前まで配置が回っていた） |
 | `main_stall` に載せる項目 | 上の2つに加えて、連なり（`burst_passes`・`burst_ms`・`burst_wall_ms`・`burst_content_changed`・`burst_bounds_changed`・`burst_width_changed`・`burst_offset_changed`・`burst_measured_passes`）と、直前の配置の値（`last_pass_*`）。`sequential_layouts` の条件（配置内の合計1秒以上）は変えない：実時間にすると、ふつうのスクロールがすべて該当する |
-| 大きさと位置（全 shape 共通、1/100pt と回数） | `list_h_cpt`・`prev_list_h_cpt`・`content_h_cpt`・`prev_content_h_cpt`・`offset_y_cpt`・`prev_offset_y_cpt`：直近の異なる2値（値が変わった時だけ `prev_*` を進めるので、A,A,B の繰り返しでも往復が見える）。`list_w_cpt`・`prev_list_w_cpt` も同じ。`adjusted_top_changes`・`safe_changes` は変わった回数。`offset_sets`：位置が変わった回数。`host_passes`・`host_size_changes`：ホストの配置回数と大きさが変わった回数。`adjusted_top_cpt`（反転した一覧では画面の下余白）・`safe_top_cpt`・`safe_bottom_cpt`・`window_w_pt`・`window_h_pt`（Duo の内外画面の区別）・`in_transition`（画面遷移中のホスト配置なら1） |
+| 大きさと位置（全 shape 共通、1/100pt と回数） | `list_h_cpt`・`prev_list_h_cpt`・`content_h_cpt`・`prev_content_h_cpt`・`offset_y_cpt`・`prev_offset_y_cpt`：直近の異なる2値（値が変わった時だけ `prev_*` を進めるので、A,A,B の繰り返しでも往復が見える）。`list_w_cpt`・`prev_list_w_cpt` も同じ。`adjusted_top_changes`・`safe_changes` は変わった回数。`offset_sets`：位置が変わった回数。`host_passes`・`host_size_changes`：ホストの配置回数と大きさが変わった回数。`adjusted_top_cpt`（反転した一覧では画面の下余白）・`safe_top_cpt`・`safe_bottom_cpt`・`window_w_pt`・`window_h_pt`（Duo の内外画面の区別）・`in_transition`（画面遷移中なら1。ホスト配置が遷移を見つけると立ち、その遷移の完了（取り消しを含む）で0に戻る） |
 | 固まった主スレッドでの安全 | 書くのは数値だけで、共有メモリの固定位置への代入。確保・錠・入出力はしない。有限でない座標は0にする（整数化の trap を避ける）。記録の形が変わるので `magic` を進め、前の版のファイルは読まない（4096バイトに収まる） |
 | 保存と送信 | 読んだ記録の行は `layout-watch.bin.pending` に1枠だけ置く（新しい事件が次の起動までに起きれば置き換わる）。`configure` が接続先または `onReport` を持つ起動で `send` を呼んだ後に消す。接続先が無い早い再起動では消さず、次の起動へ残る。送信の成否は確かめない（従来どおり1回きり） |
 | 報告しない時 | 未完でも1秒の目印が付く前の終了、通常の配置だけの起動。読んだ後の起動は新しい記録から始まる |
