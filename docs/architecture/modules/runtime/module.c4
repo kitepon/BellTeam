@@ -1,18 +1,19 @@
 model {
   runtime = module '実行環境・更新復旧' {
     description 'bootstrap、席側短命処理、CLI登録、状態移行、backup/restore、設置と更新実行。OSはエマ、公開はセンチ、本番実行はトロニー。全module共通の交換runner/controller・世代/close-drain/排他と実子終端を担当、親ledger/業務内部は担当外'
-    p_throughline_runner = port 'throughline-runner'
-    p_lifecycle = port 'lifecycle'
-    p_seat_process = port 'seat-process'
-    p_project_files = port 'project-files'
-    p_cli_registration = port 'cli-registration'
-    p_module_runner = port 'module-runner' {
-      metadata { entry ['src/module-ipc.mjs', 'src/module-locks.mjs', 'src/module-process.mjs', 'src/module-release.mjs', 'src/notifications-ipc.mjs', 'src/work-graph-locks.mjs'] }
-    }
-    p_update = port 'update'
-    p_process_wait_host = port 'process-wait-host'
-    p_mcp_inventory = port 'mcp-inventory'
-    p_kitetab_launcher = port 'kitetab-launcher'
+    p_throughline_runner = port 'throughline-runner' { metadata { entry 'src/throughline-runner.mjs' } }
+    p_lifecycle = port 'lifecycle' { metadata { entry ['src/lifecycle.mjs', 'src/runtime-selection.mjs', 'src/resume-storage.mjs'] } }
+    p_seat_process = port 'seat-process' { metadata { entry ['src/seat-process.mjs', 'src/seat-command.mjs'] } }
+    p_project_files = port 'project-files' { metadata { entry ['src/members-project-files.mjs', 'src/project-docs.mjs', 'src/bot-environment.mjs'] } }
+    p_cli_registration = port 'cli-registration' { metadata { entry ['src/harness-config.mjs', 'src/aiterm-hooks.mjs', 'src/usage-cli-effects.mjs'] } }
+    p_module_runner = port 'module-runner' { metadata { entry ['src/module-ipc.mjs', 'src/module-locks.mjs', 'src/module-process.mjs', 'src/module-release.mjs', 'src/notifications-ipc.mjs', 'src/work-graph-locks.mjs', 'src/module-streams.mjs', 'src/module-child-restart.mjs', 'src/module-ready-probe.mjs', 'src/module-exchange-diagnostic.mjs', 'src/conversation-ipc.mjs', 'src/diagnostics-locks.mjs', 'src/lattice-locks.mjs', 'src/usage-locks.mjs'] } }
+    p_update = port 'update' { metadata { entry 'scripts/runtime_update.py' } }
+    p_process_wait_host = port 'process-wait-host' { metadata { entry 'src/seat-process.mjs#createSeatProcessRunner' } }
+    p_mcp_inventory = port 'mcp-inventory' { metadata { entry 'src/mcp-inventory.mjs' } }
+    p_kitetab_launcher = port 'kitetab-launcher' { metadata { entry 'src/kitetab-launcher.mjs' } }
+    p_runtime_home = port 'runtime-home' { metadata { entry 'src/runtime-home.mjs' } }
+    p_auth_mediation_relay = port 'auth-mediation relay' { metadata { entry 'src/auth-mediation-relay.mjs' } }
+    p_assembly = port 'files that only integration puts together at the start' { metadata { entry ['src/aiterm-generation-client.mjs', 'src/approval-box-parent-effects.mjs', 'src/auth-mediation-effects.mjs', 'src/body-quiesce.mjs', 'src/configuration-state-anchor.mjs', 'src/container-update-client.mjs', 'src/conversation-assets.mjs', 'src/conversation-process.mjs', 'src/execution-adoption.mjs', 'src/execution-loader.mjs', 'src/gemini-web-mount.mjs', 'src/http-mcp-servers-api.mjs', 'src/http-retention-api.mjs', 'src/install-config.mjs', 'src/members-process.mjs', 'src/members-release.mjs', 'src/members-runtime-effects.mjs', 'src/memory-release.mjs', 'src/notifications-process.mjs', 'src/notifications-release.mjs', 'src/retention/audit.mjs', 'src/retention/drive.mjs', 'src/retention/lattice.mjs', 'src/retention/nas.mjs', 'src/retention/projects.mjs', 'src/retention/run.mjs', 'src/retention/transcripts.mjs', 'src/retention/work-folders.mjs', 'src/usage-process.mjs', 'src/web-gateway-release.mjs'] } }
   }
 
   runtime -[unclassified]-> conversation.p_loop_stall_log
