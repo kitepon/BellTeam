@@ -304,6 +304,7 @@ BUSINESS_FILES = {
         'src/auth-mediation/keyuse.mjs',
         'src/auth-mediation/mail.mjs',
         'src/auth-mediation/policy.mjs',
+        'src/auth-mediation/repo-read.mjs',
         'src/auth-mediation/redact.mjs',
         'src/auth-mediation/runhost-client.mjs',
         'src/auth-mediation/service.mjs',
