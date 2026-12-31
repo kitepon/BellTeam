@@ -37,6 +37,9 @@ model {
   memory.facade -[injected]-> members.p_registry {
     metadata { caller 'src/memory/factory.mjs#createMemoryService' callee 'src/bot-registry.mjs#BotRegistry' }
   }
+  memory.facade -[injected]-> runtime.p_seat_process {
+    metadata { caller 'src/memory/factory.mjs#createMemoryService' callee 'src/seat-process.mjs#createSeatProcessRunner' }
+  }
   memory.service -[injected]-> members.p_registry {
     metadata { caller 'src/memory-service.mjs#BellTeamMemory.initialize' callee 'src/bot-registry.mjs#BotRegistry.refresh' }
   }
@@ -86,6 +89,8 @@ views {
     title 'A call reaches the service: scope and Bot first, then the database'
     integration -> memory.p_memory 'direct configuration: the parent holds the service itself'
     memory.facade -> members.p_registry 'the one profile of this call (all at initialize, none for shared)'
+    memory.facade -> runtime.p_seat_process 'seat configuration: one short seat-user runner per call'
+    memory.facade <- runtime.p_seat_process 'result; 503 while unavailable, an unconfirmed result is unknown'
     memory.facade -> memory.dispatcher 'method, args, profiles'
     memory.dispatcher -> memory.service 'one of the ten fixed operations'
     memory.dispatcher <- memory.service 'result, or the original error'
