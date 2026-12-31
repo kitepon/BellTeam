@@ -831,13 +831,13 @@ flowchart LR
 
 The audit line of a failed read (except direct-entry) is `outcome: 'error'` with `op_class: C`; `class` keeps its meaning (the mail / gmail code). Outcomes, response fields and protocol v1 are unchanged. Callers see the change only through `error` where they used to see `not-registered`: the client exits 2 instead of 1, `auth serve` answers 502 instead of 403, and callers that treat `not-registered` as a refusal (call-bridge stream, APNs signing) now treat a failed read as a failure.
 
-## Held key while the token cannot be read (proposed, waiting for Sakura's rule and the design audit)
+## Held key while the token cannot be read (Sakura's rule 2027-01-01; waiting for the design audit)
 
 Cause (2027-01-01, usage busy): `secret.get` waited past its limit, was reported as `no_token`, and every item older than its cache period stopped working. Two changes, both inside this module.
 
 **The two failures are told apart.** `secret.get` answered `{unavailable: true}` = `no_token` (custody says there is none). The call itself failed (timeout, rejected, error) = `token_unreachable`, and one stderr line `{component: 'auth-mediation', event: 'TOKEN_READ_FAILED', code}` (the error code only). Both reach the caller and the audit line as `op_class`. Effect shapes and protocol v1 are unchanged; the parent stops turning its own errors into `unavailable` (`auth-mediation-effects.mjs`, Molly; an old parent behaves as today).
 
-**A key that was readable stays readable for a bounded time.** Only `token_unreachable` and `op_timeout` (nothing was learned about the item or the token) may answer from the expired entry, and only until its cache period plus `HELD_GRACE` (proposed 3600 s) has passed since it was read. `cache_seconds` 0 is never kept, so never held. Grants are still read on every request. The audit line says `cache: 'held'`.
+**A key that was readable stays readable for one more period (Sakura's rule).** A failed re-read with `no_token`, `token_unreachable` (the part of `no_token` split off above), `op_timeout` or `op_failed` answers from the expired entry, until twice the item's own cache period has passed since it was read (3600 s: 3600 s more; 600 s: 600 s more). `cache_seconds` 0 is never kept, so never held. "No such item" is an answer, not a failure: the entry is dropped at once. Grant and stop are checked on every request before the held entry is used. Memory only: a restart ends it. Each request for an expired item still tries the re-read first (so it waits as long as that read takes), and the first success replaces the entry. The audit line says `cache: 'stale'` with the `op_class` of the failed read.
 
 | State of one item | Event | Next state |
 | --- | --- | --- |
@@ -846,10 +846,9 @@ Cause (2027-01-01, usage busy): `secret.get` waited past its limit, was reported
 | fresh | get | fresh (cached fields) |
 | fresh | cache period passes | expired |
 | expired | read succeeds | fresh (new fields) |
-| expired | read fails `token_unreachable` or `op_timeout`, age under period + grace | expired (held fields answered) |
-| expired | read fails `no_token` or `op_failed` | expired (the failure is answered) |
+| expired | read fails (`no_token`, `token_unreachable`, `op_timeout`, `op_failed`), age under twice the period | expired (held fields answered, audit `stale`) |
 | expired | 1Password says there is no such item | none |
-| expired | age reaches period + grace | none |
+| expired | age reaches twice the period | none |
 | any | flush (stop, revoke, `flush`, token set or clear) | none; a read already running cannot answer from it |
 | any | child restart | none |
 
@@ -859,14 +858,15 @@ flowchart LR
   Fresh -->|yes| Use["answer"]
   Fresh -->|no| Read["secret.get, then op item get"]
   Read -->|ok| Keep["keep and answer"]
-  Read -->|"token_unreachable / op_timeout"| Held{"held, within grace, not flushed?"}
+  Read -->|"no_token / token_unreachable / op_timeout / op_failed"| Held{"held, under twice the period, not flushed?"}
   Held -->|yes| Use
   Held -->|no| Fail["error with op_class"]
-  Read -->|"no_token / op_failed"| Fail
   Read -->|"isn't an item"| Gone["drop, not-registered"]
 ```
 
-Exposure this adds: after 1Password-side changes (value rotated or item deleted) that the module cannot see because it cannot read, the old value is used for at most `HELD_GRACE` longer.
+Exposure this adds (accepted by Sakura's rule): a change made in 1Password (value rotated, item deleted, read token revoked there) that the module cannot see because the read fails lets the old value be used for at most one more period. `token.clear`, `stop`, `revoke` and `flush` end it at once.
+
+Tests: revoke, stop and flush each end use during the extra period; `cache_seconds` 0 is not held; a missing item is not held; the extra period ends on time.
 
 ## Waiting rules (timeouts)
 
