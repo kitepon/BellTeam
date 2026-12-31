@@ -238,6 +238,9 @@ targets:
     platform: iOS
     sources:
       - path: BellBotTests
+      # The trace runs every language's state machine runner must pass, read on the device from the one shared file.
+      - path: ../../diagrams/traces/traces.json
+        buildPhase: resources
     dependencies:
       - target: BellTeam
       - sdk: StoreKitTest.framework
