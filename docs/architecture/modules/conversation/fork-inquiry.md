@@ -1,91 +1,18 @@
 # Read-only fork inquiry (`ask_readonly`)
 
-Owner of this page: N102 (conversation). [Module contract](README.md) / [overall data flow](../../data-flow.md#proposed-read-only-fork-inquiry) / [function map](../diagrams/README.md).
+Owner of this page: N102 (conversation). [Module contract](README.md) / [views](module.c4) `conversation_e_fork_*` / [function map](../diagrams/README.md).
 
 Status: design adopted on main fd61b8e5 (#949). The conversation part is implemented against the contracts below. Execution (`transport.forkInquiry`), Aiterm fork/profile, fork-seat MCP listing, client labels, work-graph and Throughline parts belong to their owners and are not in this module's code. Binding source: the Owner-agreed spec `/srv/bellteam/bots/bot-7b140b27/docs/fork-ask-design-20261110.md` (items 1–10) and Root's request of 2026-11-10 JST. Spec item 9 (receipt now, answer later as a message) supersedes the "answer as the tool result" wording in item 6. Nothing here replaces an agreed mechanism. Gaps the spec left open were ruled by Root on 2026-11-10 JST after the line-by-line review; see [Root rulings](#root-rulings-2026-11-10-jst).
 
 Base read for this design: `main` 814ac22f — `src/messenger.mjs` (`sendmessage`, `notificationCallbacks`, `startUserTurn`), `src/mcp-conversation-tools.mjs`, `src/mcp-tools.mjs` (`runBellTeamTool`), `src/seat-mcp.mjs` (`internalApi`), `src/http-delivery-api.mjs`, `src/work-graph/projection.mjs`.
 
-## Function map
+## Flows
 
-```mermaid
-flowchart TD
-  subgraph Asker["Asking Bot (main seat or fork seat)"]
-    A1["MCP ask_readonly {target, message}"]
-    A2["MCP sendmessage from a fork seat"]
-  end
-  subgraph Integration["integration / Molly"]
-    I1["seat MCP: main and fork seats list all tools<br/>(Owner 23:0x: only project-folder writes are banned)"]
-    I2["internalApi.deliverForkInquiry / deliverMessage<br/>POST /api/deliveries/fork | direct<br/>+ askerSeat {kind:'fork', forkId} from the resolved seat only"]
-  end
-  subgraph Conversation["conversation / N102"]
-    C0["callConversationTool: resolveBotTarget (shared)"]
-    C1["prepareDirect (extracted from sendmessage)<br/>refresh, sender/target/message checks,<br/>requireAccess, deliveryId, append record"]
-    C2["sendmessage = prepareDirect + transport.notify (unchanged behaviour)"]
-    C3["askReadonly = prepareDirect + transport.forkInquiry<br/>record seat={kind:'fork',forkId}"]
-    C4["notificationCallbacks (shared)<br/>status / interim / answer / turn-end -> TARGET history"]
-    C5["relayForkAnswer = prepareDirect + transport.notify<br/>from=target, seat=fork, in_reply_to -> asker main"]
-    C6["asker is a fork or clone (askerSeat): ask_readonly waits,<br/>answer or FORK_FAILED = tool result, no relay to main"]
-    C7["sendmessage with askerSeat: today's receipt,<br/>record from_seat, envelope 「名前（分身）」"]
-    C8["sweepForkNotices (root fork.sweep, observer tick)<br/>owed notice: relay failed, or inquiry left by a lost process"]
-  end
-  subgraph Execution["execution / Kiro"]
-    E1["transport.forkInquiry(bot, envelope, opts)<br/>no main queue, no main interruption"]
-    E2["fork lifecycle: open from latest main session,<br/>observe, close after turn-end"]
-    E3["transport.notify (existing)"]
-  end
-  subgraph Aiterm["aiterm / Elegg"]
-    N1["session fork from main session ref<br/>project-folder write ban below the tools (Aiterm 0.70.6)"]
-  end
-  Owner["Owner message (Owner HTTP)"] --> Main["startUserTurn -> transport.turn -> MAIN seat (unchanged)"]
-  A1 --> I1 --> I2 --> C0 --> C3
-  A2 --> I1
-  C0 -.->|sendmessage + askerSeat| C7 --- C2
-  C0 -.->|sendmessage| C2
-  C1 --- C2
-  C1 --- C3
-  C1 --- C5
-  C3 --> E1 --> E2 --> N1
-  E2 -->|callbacks| C4
-  C4 -->|onAnswer, main asker| C5 --> E3
-  C4 -->|onAnswer, fork or clone asker| C6
-  C5 -.->|relay failed| C8
-  Tick["parent 5 s observer tick (Molly)"] --> C8 --> C5
-```
+View `conversation_e_fork_inquiry` in [module.c4](module.c4).
 
 One code path, three uses: `prepareDirect` is the body of today's `sendmessage` from `bots.refresh` up to `append(record)`, moved out as-is. `sendmessage` keeps its exact behaviour, errors and return. `askReadonly` and `relayForkAnswer` call the same function. The dispatch differs: `transport.notify` for main or `transport.forkInquiry` for a fork. No copy of resolution, validation, access, record or callback code (spec item 7).
 
-## Data flow
-
-```mermaid
-sequenceDiagram
-  participant A as Asker main seat
-  participant M as seat MCP (Molly)
-  participant C as conversation (N102)
-  participant X as execution (Kiro)
-  participant N as Aiterm (Elegg)
-  participant F as Fork seat (read-only)
-  participant H as Target direct JSONL / history
-  A->>M: ask_readonly {target, message}
-  M->>C: POST /api/deliveries/fork {from, target, message, executionSource}
-  C->>H: append inquiry record (delivery running, seat fork, fork_id)
-  C->>X: forkInquiry(targetBot, envelope, {forkId, deliveryId, callbacks})
-  X-->>C: accepted {delivery:'running'}
-  C-->>M: receipt {delivery:'running', delivery_id, fork_id, from, target, seat:'fork'}
-  M-->>A: tool result = receipt (immediately)
-  X->>N: fork(main session ref, read-only profile)
-  N->>F: launch forked session, first input = fork inquiry envelope (last reply is relayed; no sendmessage)
-  F-->>X: interim / answer / turn-end
-  X-->>C: onStatus / onInterim / onAnswer / onTurnEnd
-  C->>H: interim words + answer under same delivery_id, seat fork
-  C->>H: relay record target -> asker (seat fork, in_reply_to)
-  C->>X: notify(askerBot, fork-answer envelope)
-  X->>A: answer arrives as a message
-  Note over C,A: on failed/stopped after receipt: one FORK_FAILED message to A on the same relay path
-  Note over C,A: relay failed, or the process holding the fork was lost: the next fork.sweep relays the owed notice once (see Owed notice)
-  Note over M,A: asker is a fork seat (askerSeat): the tool call stays open and its result is the answer or FORK_FAILED; no relay record or notify to A's main
-  X->>N: close fork seat
-```
+The owed notice is view `conversation_e_fork_owed_notice`.
 
 When the internal HTTP handler's `askReadonly` call fails with a typed 503, it generates a request UUID and records a `bellteam.fork-http-unavailable.v1` line in the body stderr. Its fields are the UUID, the validated target Bot ID (or null), the fixed observation stage `fork.ask`, and the available cause code. The cause code is a bounded uppercase token from the immediate cause or the typed refusal. If IPC has reduced the failure to `CONVERSATION_OPERATION_FAILED` and supplied no cause, the underlying code is null. The request payload and headers, exception text, and stack are excluded.
 
@@ -105,18 +32,7 @@ The handler also exposes the same UUID, stage and cause code plus the target cla
 
 First live `ask_readonly` (Root seat, 2026-11-11 09:07 JST) returned a bare `INTERNAL_ERROR`. In the normal assembly the messenger runs in the conversation module child; the parent reaches it only through the conversation facade (root methods), and the child reaches execution only through `ConversationNative` (effects) and the parent channel. #954 added `askReadonly` to the in-process messenger only: the facade had no `askReadonly` (`messenger.askReadonly is not a function` in the parent), there was no root method, `ConversationNative` had no `forkInquiry`, and no effect carried a fork to execution. The same boundary dropped `askerSeat` from a fork's `sendmessage` (the closed `direct.post` and durable-receipt inputs reject the key). The edges below close that gap with the existing delivery mechanism; no new queue, lease, retry or guard.
 
-```mermaid
-flowchart LR
-  H["parent HTTP /api/deliveries/fork | direct<br/>askerSeat bound by seat MCP (SK08)"] --> B1["B1 facade (N102)<br/>askReadonly -> root fork.ask<br/>sendmessage -> direct.post (+askerSeat)"]
-  B1 --> B2["B2 authority / requests / results (N102)<br/>fork.ask: bot actor only, closed params and result"]
-  B2 --> B3["B3 child dispatcher (N102)<br/>fork.ask -> messenger.askReadonly<br/>from = actor.botId"]
-  B3 --> B4["B4 ConversationNative.forkInquiry (N102)<br/>effect execution.fork, closed schema"]
-  B4 --> B5["B5 parent effects (N102)<br/>execution.fork -> onExecution"]
-  B5 --> B6["B6 conversation-ipc (runtime / Molly)<br/>execution.fork = delivery effect like notify<br/>allowed only from root fork.ask"]
-  B6 --> B7["B7 execution adapter + transport.forkInquiry (Kiro)<br/>registered conversationDelivery callbacks,<br/>delivery ends with the fork background"]
-  B7 -->|delivery.status / words / answer| B4
-  H --> B8["B8 direct receipts (N102)<br/>askerSeat -> from_seat on the durable record,<br/>envelope 「名前（分身）」"]
-```
+View `conversation_e_fork_inquiry` in [module.c4](module.c4). The child boundary it crosses:
 
 | Edge | Contract | Owner |
 | --- | --- | --- |
@@ -150,7 +66,6 @@ The relay row (`in_reply_to = inquiry delivery_id`) is the durable "notice issue
 Every post-accept outcome (answer, failure, delivered, or none: interrupted) is durable before its relay, so no window loses the notice (Trony 2026-11-11: no documented limit).
 
 Late and duplicate notices (production 2026-11-12 06:49 JST, from Trony): the first sweep after the swap relayed four answers saved 9-15 h earlier (relays lost by the pre-owed child) with nothing saying so; they read as current. Every one went out twice: the sweep iterated a snapshot of `owed` while an overlapping sweep was still relaying, and a relay that failed after its handover was kept owed. Nothing was re-asked: each text is the saved answer row. Fix: the `FORK_LATE` line, the claim before relay, and no resend after handover (rows above).
-
 
 ## Live relay members lease (production defect 2026-11-12)
 
@@ -201,14 +116,6 @@ Guard check (common rule guards.*): `FORK_UNAVAILABLE` protects against a fork t
 
 ## Owner messages (spec item 8, Owner 2026-11-10 21:2x JST)
 
-```mermaid
-flowchart LR
-  O["Owner message<br/>Owner HTTP user send"] --> U["prepareUserTurn -> startUserTurn"]
-  U --> T["transport.turn -> MAIN seat conversation"]
-  O -. never .-> F["ask_readonly / forkInquiry"]
-  O -. never .-> L["load / congestion count"]
-```
-
 - The Owner path (`enqueueUserTurn`/`startUserTurn`/`transport.turn`) is not touched. `ask_readonly` rejects `target:'user'`. Its caller is always an authenticated Bot seat, so the Owner cannot reach a fork through it.
 - No load or congestion counter is introduced. The only existing per-Bot request count is 相関図 edges from `queue.read`; `src/work-graph/projection.mjs:17` already drops rows whose `from` is not a known Bot, so `from:'user'` rows never become edges. This stays a contract: any future congestion view counts Bot-to-Bot rows only and never Owner rows.
 - Fork rows are labelled (`seat:'fork'`) so they are not counted as main-seat load either.
@@ -232,16 +139,7 @@ A fork or clone asker's `ask_readonly` stays open until the peer fork answers. P
 
 A main asker is not affected: its root `fork.ask` returns right after accept.
 
-```mermaid
-flowchart LR
-  S["seat MCP deliverForkInquiry (Molly)\nPOST /api/deliveries/fork, no client deadline"] --> R["parent root fork.ask (runtime, Molly)\n240 s without progress"]
-  R -->|deadline fires| C["channel peer (N102)\nfork.ask needs no admittedSeen"]
-  C -->|getNativeContinuation| H["runtime hook (Molly)\ndelivery of this root, target = params.target"]
-  H -->|binding| A["conversationAdmission (Kilo)\nfork continuation of that delivery"]
-  X["transport.forkInquiry: Aiterm and Gemini Web (Kilo)"] -->|"register the fork background at accept"| A
-  A -->|"live Promise: wait, then restart 240 s"| C
-  A -->|null: CONVERSATION_IPC_TIMEOUT| C
-```
+View `conversation_e_fork_wait` in [module.c4](module.c4).
 
 | Root `fork.ask` state | Event | Next |
 | --- | --- | --- |
@@ -313,13 +211,13 @@ Canonical: [execution fork port](../execution/fork.md) (#975). Failure after acc
 | Spec (source item / Root point) | Where it is met |
 | --- | --- |
 | Separate tool, name/description say read-only, uninterrupting, fast (6 / 1) | Tool contract: `ask_readonly`, description |
-| Fork of the main seat's latest state; main not interrupted, no main queue (2 / 2) | Lifecycle `open`; Owner diagram unchanged main path |
+| Fork of the main seat's latest state; main not interrupted, no main queue (2 / 2) | Lifecycle `open`; Owner messages keep the main path |
 | Only no-change actions; only effect = reply; launch-enforced (3 / 3) | Read-only enforcement table; relay via `onAnswer` |
 | Work needed → answer "use sendmessage"; no self-queueing (4 / 4) | Tool description; no write tool in fork; `FORK_UNAVAILABLE` never falls back |
 | Receipt now, answer as a message (9 / 5) | Result = receipt; relay to asker via `transport.notify` |
 | Whole fork conversation in target chat/history, labelled; main reads summaries (5 / 6) | Records and display |
 | No concurrency limit (10 / 7) | Tool contract `concurrency` |
-| Owner messages always main, never forked, never load (8 / 8) | Owner messages section and diagram |
+| Owner messages always main, never forked, never load (8 / 8) | Owner messages section |
 | Reuse sendmessage code by refactor (7 / 9) | Refactor plan: `prepareDirect`, shared callbacks, shared resolution |
 | Remote in-turn words need Elegg 0.70.5 + Kiro #946 (open point) | Lifecycle `remote`: launches now, words appear once those are live |
 

@@ -9,12 +9,7 @@ Owner 2026-11-21 09:3x JST: while a seat works, the chat's working indicator sho
 - The app draws `<workingWord>…` in its existing working indicator (Web: the animated "…" of the queue line / thinking bubble). A missing `workingWord` (older server) keeps today's indicator unchanged. In a direct chat the Windows app draws only this word as one small left-aligned line (no pill, spinner or bot name) and animates only the trailing dots; a room keeps the member-named rows. The word is English as Claude Code shows it; it is a label, not a message, and is not saved or sent to the seat.
 - The list is `src/working-words.json` (190 words, alphabetical): Claude Code 2.1.328's 187 spinner words (the array of the CLI bundle, `var b=["Accomplishing",…,"Zigzagging"]`) in Claude Code's own spelling, plus three words from the Owner's posts that the CLI list lacks: Canoodling, Evaporating, Musing (Tronie compared both posts, 2026-11-21; the Owner's other spellings Philosophising/Unravelling are variants of the CLI's Philosophizing/Unraveling and are not added). It is the only copy. A newer Claude Code that adds words is followed by re-extracting the array from the installed CLI and keeping these three; no app change is needed because apps keep no list.
 
-```mermaid
-flowchart LR
-  Exec["execution: transport.queueItems (rows, status, groupId)"] --> Route["conversation HTTP: queue routes (bot, room, all)"]
-  List[("src/working-words.json (the one list)")] --> Pick["withWorkingWord: sha256(groupId) mod N on running rows"]
-  Route --> Pick --> Apps["Web / iPhone+Mac / Windows / Linux: draw word + …"]
-```
+Flow: view `conversation_d_working_word` in [module.c4](module.c4).
 
 | Function | Input -> output | Owner |
 | --- | --- | --- |
