@@ -1019,7 +1019,7 @@ sequenceDiagram
 
 Contract: chart `bellteam/feat-diagram-gate-private-repos-20261231`. Target; not built. Owner 2026-12-31: the gate covers every product, so one read-only access serves every private repository of both accounts (`kitepon`, `quolu`), nothing per repository. It holds for any private repository on the host list.
 
-#### Function diagram
+#### Private fetch function diagram
 
 ```mermaid
 flowchart LR
@@ -1039,7 +1039,7 @@ flowchart LR
   Fetch --> Auth --> Cli
 ```
 
-#### Data flow
+#### Private fetch data flow
 
 ```mermaid
 sequenceDiagram
@@ -1077,7 +1077,7 @@ The parent accepts an effect only while the root call that asked is still pendin
 3. The next sweep awaits the credential inside its own call, once per account (with one of that account's repositories), then runs those authenticated fetches in the background under the same bound. The token is held in memory until that batch ends.
 4. `unavailable` and `error` are asked again by the next sweep. `denied`, `stopped`, `not-registered` and `refused` wait for a seat call or a child restart.
 
-#### State (one fetch of one listed repository)
+#### Private fetch state
 
 | State | Event | Next State | Notes |
 | --- | --- | --- | --- |
