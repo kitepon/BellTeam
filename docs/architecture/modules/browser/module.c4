@@ -1,14 +1,16 @@
 model {
   browser = module '内蔵ブラウザ' {
     description 'オンデマンド隔離Chromiumサイドカー制御・外部ブラウザ切替・プロファイル分離(owner/shared/per_bot)・Bot向けブラウザ操作MCP・指揮官向けライブ映像配信と操作引き継ぎ(案A)'
-    p_browser_mcp = port 'browser-mcp'
-    p_browser_live_ws = port 'browser-live-ws'
-    p_browser_settings = port 'browser-settings'
-    p_ws_binary_upgrade = port 'ws-binary-upgrade'
-    p_browser_gemini_tab = port 'browser-gemini-tab'
-    p_browser_cookie_export = port 'browser-cookie-export'
-    p_browser_runtime_status = port 'browser-runtime-status'
-    p_browser_cdp = port 'browser-cdp'
+    p_browser_mcp = port 'browser-mcp' { metadata { entry 'src/browser/mcp.mjs' } }
+    p_browser_live_ws = port 'browser-live-ws' { metadata { entry ['src/browser/http-api.mjs#createBrowserApi', 'src/browser/http-api.mjs#handleBrowserWebSocketUpgrade'] } }
+    p_browser_settings = port 'browser-settings' { metadata { entry 'src/browser/http-api.mjs#createBrowserApi' } }
+    p_ws_binary_upgrade = port 'ws-binary-upgrade' { metadata { entry 'src/browser/ws-protocol.mjs#acceptWebSocketUpgrade' } }
+    p_browser_gemini_tab = port 'browser-gemini-tab' { metadata { entry 'src/browser/gemini-tab.mjs#createGeminiTab' } }
+    p_browser_cookie_export = port 'browser-cookie-export' { metadata { entry 'src/browser/cookie-export.mjs' } }
+    p_browser_runtime_status = port 'browser-runtime-status' { metadata { entry 'src/browser/runtime-monitor.mjs' } }
+    p_browser_cdp = port 'browser-cdp' { metadata { entry 'src/browser/cdp-proxy.mjs#createCdpProxy' } }
+    // Only integration uses this: it builds the service and its external Chrome driver once at start.
+    p_assembly = port 'assembly' { metadata { entry ['src/browser/engine.mjs#createBrowserService', 'src/browser/drivers.mjs#createChromeOpsMcpClientFactory'] } }
   }
 
   browser -[unclassified]-> members.p_registry
