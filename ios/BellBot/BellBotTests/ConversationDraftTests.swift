@@ -186,6 +186,24 @@ final class CloneChatTests: XCTestCase {
         XCTAssertEqual(named[3].sender?.title, "ナギ（分身2）", "an unknown member keeps the server's name")
     }
 
+    @MainActor func testServerFixedNamesAreNamedByTheApp() throws {
+        addTeardownBlock { @MainActor in AppLanguage.select(nil) }
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let rows = try decoder.decode([TimelineMessage].self, from: Data(#"""
+        [{"id":"1","kind":"peer","direction":"received","at":"2026-12-29T00:00:00Z","peer":"scheduler","peerName":"自動実行","sender":{"id":"scheduler","name":"自動実行"}},
+         {"id":"2","kind":"message","direction":"incoming","at":"2026-12-29T00:00:00Z","reply_to":{"id":"1","available":true,"sender":{"id":"user","name":"ユーザー"}},
+          "origin":{"kind":"forward","from":{"id":"scheduler","name":"自動実行"},"content_start":0}}]
+        """#.utf8))
+        AppLanguage.select("en")
+        let named = rows.map { $0.namingClones { $0 == "user" ? "Kuo" : nil } }
+        XCTAssertEqual(named[0].peerName, "Automation")
+        XCTAssertEqual(named[0].sender?.title, "Automation")
+        XCTAssertEqual(named[1].replyTo?.senderName, "Kuo")
+        XCTAssertEqual(named[1].origin?.fromName, "Automation")
+        XCTAssertEqual(rows[1].namingClones { _ in nil }.replyTo?.senderName, "You")
+    }
+
     func testRowsFromTheWire() throws {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
