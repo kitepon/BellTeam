@@ -86,6 +86,9 @@ SECTION completion
   RULE completion.carry-through
     DO: carry accepted work end-to-end (investigate, implement, fix, verify on real screen/runtime and post-save read-back, deploy, distribute, confirm live landing) and verify any external script/CI you started.
     NEVER: assert completion, advise, or judge from memory, narrow grep, unit-test green, or clicking save alone, or end with a list of remaining work.
+  RULE completion.plan-shape
+    WHEN: planning work the Owner asked for  DO: plan the whole scope he named, in its final state, in one release.
+    EXCEPT: a stage, narrower scope, or precondition he stated, or one that prevents data loss, secret exposure, or overwriting existing state; name it to him before publishing the plan.
 
 SECTION messaging
   RULE messaging.tools
