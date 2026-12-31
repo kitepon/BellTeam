@@ -99,31 +99,35 @@ Ownerの部屋投稿の任意`reply_to`（部屋の行のid）は、直接送信
 `RoomTimeline`の索引で畳む。アプリごとには畳まない。理由: 索引の一項目が一送信なので、ページ境界とカーソルが送信を割らない。実装が一つで、今の版のApple/Windowsも既にある`deliveries[]`の読みで一吹き出しになる。
 
 - ログは今のまま（メンバーごとの行、同じ行IDは後勝ち）。控えの`Ref`に`send`を足し、索引には`send`ごとに一項目だけを置く。印の無い行は今のまま一項目。
-- `send`は貼り付き: 同じ行IDの後の行が`room_send`を持たなくても（古い子が状態を写した時）、`Ref`の`send`は消さない。
+- `send`は`Ref`を作る時に決まる: 同じ行IDの後の行は`send`を消しも足しもしない。控えから`send`なしで戻った行は、後で`room_send`付きの状態行が来ても組に入らず、次の全読みまで分かれて出る（下の「控え」の限界。二度出ることは無い）。
 - 代表は、ログで最初に現れたメンバーの行。**行IDは代表の`<botId>:<deliveryId>`**、位置と`at`も代表の値で、後から行や状態が増えても動かない。これは`POST`の返す`id`（最初に保存できた宛先）と同じなので、アプリの送信中の行はそのまま突き合う。返信・引用・転送はこのIDを使い、原本は代表のメンバーの会話から今のとおり引く。
 - メンバーの行が一つも無い間（記録行だけ）は索引へ置かない。
 - ある部屋に宛先の一部だけが入っている別の部屋では、そこに行がある宛先だけで畳む。
 
-畳んだ行: 本文・画像・添付・`reply_to`・`origin`・`direction: outgoing`は代表の行のもの。宛先ごとに違う`delivery`/`delivery_error`/`deliveryTracking`/`steered`/`to_seat`は`deliveries[]`に入れ、上の階層の`delivery_error`/`steered`/`to_seat`/`bot`/`botId`は置かない。上の階層の`delivery`（と`deliveryTracking`）は次の全体状態をサーバーが入れる。
+畳んだ行: 本文・画像・添付・`reply_to`・`origin`・`direction: outgoing`は代表の行のもの。宛先ごとに違う`delivery`/`delivery_error`/`deliveryTracking`/`steered`/`to_seat`は`deliveries[]`に入れ、上の階層の`delivery_error`/`steered`/`to_seat`/`botId`は置かない。上の階層の`bot`は`{id: 最初の宛先のBot, name: 全宛先の名前を`deliveries`の順に「、」でつないだもの}`（分身は`cloneName`の形「名前（分身N）」）。今の版のWindows/Linux/Androidは送信行の`bot.name`で「〜宛て」を出すので、これで宛先の表示が残る。Appleは送信行の`bot`を描かない。上の階層の`delivery`（と`deliveryTracking`）は次の全体状態をサーバーが入れる。
 
 **全体状態**: 宛先の状態のうち、次の順で最初に当たるもの。`failed` → `unknown` → `running` → `steered` → `dispatching` → `queued` → `stopped` → `delivered`。つまり`delivered`は全宛先が`delivered`の時だけ。全体が`failed`で、失敗した宛先が全部「受付済み・完了未確認」の`deliveryTracking`を持つ時だけ、同じ`deliveryTracking`を上の階層にも入れる（断られた宛先は持たないので、混じれば付かない）。今の版のApple/Windowsは上の階層を先に読むので、未配達を「配達済み」と出さない（`unknown`/`steered`/`dispatching`は状態の文字が出ない）。
 
 ```json
 { "id": "bot-a:D1", "kind": "message", "direction": "outgoing", "room_send": "<uuid>", "delivery": "failed",
+  "bot": { "id": "bot-a", "name": "A、B（分身2）、C" },
   "deliveries": [ { "target": "bot-a", "name": "A", "delivery": "delivered" },
                   { "target": "bot-b#0123456789ab", "name": "B", "delivery": "failed", "delivery_error": {},
                     "to_seat": { "kind": "clone", "clone_id": "0123456789ab", "number": 2 } },
                   { "target": "bot-c", "name": "C", "delivery": "failed", "delivery_error": {} } ] }
 ```
 
-`target`は宛先アドレス（分身は`<botId>#<cloneId>`）。分身の宛先は`to_seat {kind, clone_id, number?}`を持ち、アプリはここから訳した分身名を作る（[clone-chat.md](clone-chat.md) の Speaker name）。`name`はBotの名前。順序はログに現れた順で、断られた宛先（`delivery: 'failed'`、`delivery_error.code`はその拒否コード）は末尾。
+`target`は宛先アドレス（分身は`<botId>#<cloneId>`）。分身の宛先は`to_seat {kind, clone_id, number?}`を持ち、アプリはここから訳した分身名を作る（[clone-chat.md](clone-chat.md) の Speaker name）。断られた分身の宛先は記録行に`to_seat`が無いので、畳む時に`target`（`<botId>#<cloneId>`）から`{kind: "clone", clone_id}`を作る（番号なし。アプリは番号なしの表示を使う）。`name`はBotの名前。順序はログに現れた順で、断られた宛先（`delivery: 'failed'`、`delivery_error.code`はその拒否コード）は末尾。
 
 ### 画面の契約（各アプリの担当）
 
 - 一行は一吹き出し。`delivery`が`failed`か`stopped`の宛先の名前（`name`）を出す。受付済み・完了未確認の`deliveryTracking`を持つ失敗は、今の「完了未確認」の扱いで分ける。
+- `delivery`が`unknown`の宛先の名前は、失敗とは分けて「届いたか未確認」として出す（`unknown`は再送されないので残り続ける）。
+- 次の版は各OSで、宛先の表示を`deliveries[]`の`name`と`to_seat`から組む（分身はアプリの言葉の分身名）。上の階層の`bot.name`は使わない。
+- 上の二つの文言と、宛先が多い時の省き方はPrincessが決める。
 - 全体の表示は上の階層の`delivery`を使う。
 - 宛先の指定が`all`でも複数の`member`でも同じ。
-- 今の版のアプリ: 一吹き出しになり、状態は上の階層の全体状態で出る。届かなかった宛先の名前は次の版から出る。今の分かれた吹き出しも誰宛てかを出していない（送信側の部屋の行に名前は無い）ので、サーバーが先に本番へ入っても名前は失われない。
+- 今の版のアプリ: 一吹き出しになり、状態は上の階層の全体状態で出る。Windows/Linux/Androidは今も送信行に「A宛て」を出していて（`windows`/`linux`の`MessageCard.cs`）、畳んだ行では`bot.name`により「A、B、C宛て」になる。Appleは今、宛先の名前を出さず、分身宛ての行にだけ「→ 分身N」を出す。複数宛ての一行は上の階層に`to_seat`が無いので、この一行だけは次の版まで出ない。届かなかった宛先の名指しは次の版から。
 
 ### 互換・控え・書き出し・保存期限
 
@@ -196,7 +200,7 @@ flowchart LR
 
 本番の切り替えは**会話の部品が先、Bodyが後**。会話の部品だけ新しい間は印が作られないので、今と同じに出る。逆順だと、その間に宛先が断られた時、古い会話の部品が記録行を本文の無い行として出す。
 
-試験（実装と一緒に）: 2宛先の送信が一項目になりIDが`POST`の`id`と同じ／後の状態行で位置が動かない／断られた宛先が`deliveries`に出る／`limit=1`のページが送信を割らない／控え復元と全読みが同じ結果／印の無い行は不変／宛先の一つが`dispatching`か`unknown`なら全体が`delivered`にならない／分身の宛先が`to_seat`を持つ。
+試験（実装と一緒に）: 2宛先の送信が一項目になりIDが`POST`の`id`と同じ／後の状態行で位置が動かない／断られた宛先が`deliveries`に出る／`limit=1`のページが送信を割らない／控え復元と全読みが同じ結果／印の無い行は不変／宛先の一つが`dispatching`か`unknown`なら全体が`delivered`にならない／分身の宛先（断られたものを含む）が`to_seat`を持つ／上の階層の`bot.name`が全宛先の名前になる／`send`なしで控えから戻った行に`room_send`付きの状態行が来ても二度出ない。
 
 ## Room log index checkpoint (bug-6c872f8d486f-r5, design; Eternity audit CONDITIONAL_PASS at a616e773, findings 1-6 folded in)
 
