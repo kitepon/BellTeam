@@ -11,7 +11,8 @@ using Avalonia.Controls.Templates;
 
 namespace BellTeam.Linux;
 
-public sealed record FormOption(string Id, string Label);
+// ToString is what a screen reader hears for the chosen entry (Android), so it is the label.
+public sealed record FormOption(string Id, string Label) { public override string ToString() => Label; }
 
 // More icons of the inspector and the editors, on the 24x24 canvas of Icons.Draw. The Windows Segoe glyphs have no Linux counterpart.
 internal static class InspectorIcons

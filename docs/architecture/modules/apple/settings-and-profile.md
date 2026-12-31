@@ -100,6 +100,29 @@ flowchart LR
 - 設定値（limitGb・早期休止・催促保留・休止までの分）は画面内draftで、保存は`expectedRevision`付き。409と500は保存済みの値を読み直して見せる。早期休止＜催促保留を画面側でも確かめる。
 - コンテナ上限の反映は確認ダイアログ（BellTeamの再起動）の後だけ。POSTの結果が分からない時は再送せず、サーバーが持つ操作を読み直す。再起動中の接続断は照会を続け、`completed`か`failed`で止まる。`failed`はサーバーが元の上限へ戻したか（rollback）を添えて表示する。
 
+## AIが話す言語
+
+契約は[owner-language.md](../../owner-language.md)。表示ページのアプリの言語のすぐ下に置く。アプリの表示言語とは別の、サーバーに1つの値。
+
+```mermaid
+flowchart LR
+  Get["GET /api/owner の language"] --> Store["AppStore.owner.language"]
+  Store -->|"無い / null（旧本体）"| Hidden["項目も見出しも出さない"]
+  Store -->|"\"\" か言語id"| Picker["表示ページの選択"]
+  Picker --> Patch["PATCH /api/owner {language}（それだけ）"]
+  Patch -->|"成功"| Store
+  Patch -->|"失敗"| Reread["GET /api/owner で保存値へ戻し、エラー文を出す"] --> Store
+```
+
+| 状態 | 事象 | 次 |
+| --- | --- | --- |
+| 保存値を表示 | 選ぶ | 保存中（選んだ値を表示、二度目は受けない） |
+| 保存中 | 成功 | 返った値を表示 |
+| 保存中 | 失敗 | 読み直した値とエラー文を表示（読み直しも失敗なら前の値） |
+| 保存中 | 認証失敗 | ログイン画面 |
+
+プロフィールの保存は`language`を送らない。
+
 ## Ownerと規範のdraft
 
 | 所有と操作 | 確認した処理 |
