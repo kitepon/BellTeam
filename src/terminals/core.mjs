@@ -1,5 +1,6 @@
 import { dirname, join } from 'node:path'
 import { createRunner } from '../diagrams/runner.mjs'
+import loginMachine from './login.machine.json' with { type: 'json' }
 import selfCheckMachine from './self-check.machine.json' with { type: 'json' }
 import { createTerminalRegistry, INTERNAL_FIELDS } from './registry.mjs'
 import { OS_LABEL, isTerminalPath, workspaceRootOf } from './paths.mjs'
@@ -212,7 +213,10 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
 
   // S4 (Mika #855): one-time Mac login password -> Aiterm authorize-key. Pending requests and outcomes live in memory only:
   // after a restart Mika's login handles are revoked, so the app simply asks again.
+  // Its state is login.machine.json, one runner per terminal; `logins` holds the data of the open request. A removal does not
+  // stop it: a password that arrives afterwards is still taken and its handle dropped.
   const logins = new Map() // terminalId -> {requestId, generation}
+  const loginRunners = new Map() // terminalId -> runner
   const authorizations = new Map() // terminalId -> {requestId, outcome, observedAt}
   const authorizeKey = (terminalId, locale) => serial(terminalId, async () => {
     if (typeof credentials?.requestTerminalKey !== 'function') throw keyError('CREDENTIAL_UNAVAILABLE', 503, 'The secret input is not available now; try again later')
@@ -224,26 +228,43 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
     const generation = connection.generation(terminalId)
     const { secretRequest } = await credentials.requestTerminalKey({ terminalId, purpose: 'terminal.login', label: message('secret.loginLabel', { id: terminalId, os: OS_LABEL[record.os] ?? message('os.unknown') }, locale), os: record.os })
     logins.set(terminalId, { requestId: secretRequest.id, generation })
+    loginRunner(terminalId).send({ type: 'REQUESTED' })
     return { secretRequest }
   })
+  function loginRunner(terminalId) {
+    let runner = loginRunners.get(terminalId)
+    if (runner) return runner
+    const drop = ({ handle }) => { void Promise.resolve().then(() => credentials?.unbind?.(handle, { terminalId, purpose: 'terminal.login' })).catch(() => {}) }
+    runner = createRunner(loginMachine, {
+      guards: {
+        sameRequest: event => logins.get(terminalId)?.requestId === event.requestId,
+        currentRun: event => logins.get(terminalId) === event.pending
+      },
+      actions: {
+        drop,
+        authorize: ({ handle }) => {
+          const pending = logins.get(terminalId)
+          const work = connection.authorize({ terminalId, generation: pending.generation, handle })
+            .then(outcome => runner.send({ type: 'DONE', pending, handle, outcome }))
+          inflight.add(work)
+          work.finally(() => inflight.delete(work))
+        },
+        // Mika revokes the handle on consume; an unconsumed one (stale target) is dropped explicitly.
+        dropUnconsumed: event => { if (event.outcome === 'TERMINAL_CHANGED') drop(event) },
+        // A newer request (new POST) owns the screen instead: the outcome of a replaced one is not shown.
+        storeOutcome: ({ pending, outcome }) => {
+          authorizations.set(terminalId, { requestId: pending.requestId, outcome, observedAt: new Date().toISOString() })
+          logins.delete(terminalId)
+        }
+      }
+    })
+    loginRunners.set(terminalId, runner)
+    return runner
+  }
+
   function applyLogin({ terminalId, handle, requestId, available } = {}) {
     if (closing || typeof handle !== 'string' || available !== true) return
-    const pending = logins.get(terminalId)
-    const drop = () => Promise.resolve().then(() => credentials?.unbind?.(handle, { terminalId, purpose: 'terminal.login' })).catch(() => {})
-    if (!pending || pending.requestId !== requestId || pending.consuming) return void (pending?.requestId !== requestId && drop())
-    // Pending stays true until the outcome is recorded, so "pending false" alone means the outcome is readable (Admi).
-    pending.consuming = true
-    const work = connection.authorize({ terminalId, generation: pending.generation, handle })
-      .then(outcome => {
-        // Mika revokes the handle on consume; an unconsumed one (stale target) is dropped explicitly.
-        if (outcome === 'TERMINAL_CHANGED') void drop()
-        // A newer request (new POST) owns the screen now; this outcome is not shown in its place.
-        if (logins.get(terminalId) !== pending) return
-        authorizations.set(terminalId, { requestId, outcome, observedAt: new Date().toISOString() })
-        logins.delete(terminalId)
-      })
-    inflight.add(work)
-    work.finally(() => inflight.delete(work))
+    loginRunner(terminalId).send({ type: 'PASSWORD', handle, requestId })
   }
 
   // Restart: an event missed while down is recovered from Mika's current handle.
@@ -295,7 +316,7 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
 
   // In-memory observations ride on the projection so existing surfaces show them.
   const withMemory = item => ({ ...item, lastCheck: connection.lastCheck(item.terminalId), maintenance: connection.maintenance.last(item.terminalId), products: connection.maintenance.products(item),
-    keyAuthorizationPending: logins.has(item.terminalId), keyAuthorization: structuredClone(authorizations.get(item.terminalId) ?? null) })
+    keyAuthorizationPending: (loginRunners.get(item.terminalId)?.value ?? 'idle') !== 'idle', keyAuthorization: structuredClone(authorizations.get(item.terminalId) ?? null) })
 
   const ready = reconcileKeys().catch(() => {})
   ready.then(() => registry.list()).then(items => { for (const item of items) recheck(item.terminalId) }).catch(() => {})
@@ -331,6 +352,7 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
       unwatchCredentials?.()
       await ready
       while (inflight.size) await Promise.allSettled([...inflight])
+      for (const runner of loginRunners.values()) runner.stop()
       await connection.dispose()
     }
   }

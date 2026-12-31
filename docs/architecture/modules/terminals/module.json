@@ -4,6 +4,7 @@
   "external": false,
   "source": [
     "src/terminals/core.mjs",
+    "src/terminals/login.machine.json",
     "src/terminals/self-check.machine.json",
     "src/terminals/registry.mjs",
     "src/terminals/connection.mjs",

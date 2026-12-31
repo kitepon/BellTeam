@@ -15,7 +15,7 @@ model {
     p_assembly = port 'assembly' { metadata { entry 'src/terminals/core.mjs#createTerminalsCore' } }
     p_paths = port 'path-rules' { metadata { entry 'src/terminals/paths.mjs#isTerminalPath' } }
     p_messages = port 'messages' { metadata { entry ['src/terminals/messages.mjs#localizeText', 'src/terminals/messages.mjs#localizeValue'] } }
-    core = part 'Core' { description 'Assembly, registry writes, host trust, key setting and login authorization' metadata { source ['src/terminals/core.mjs', 'src/terminals/self-check.machine.json'] } }
+    core = part 'Core' { description 'Assembly, registry writes, host trust, key setting and login authorization' metadata { source ['src/terminals/core.mjs', 'src/terminals/login.machine.json', 'src/terminals/self-check.machine.json'] } }
     connection = part 'Connection' { description 'Launch target, reachability, folders, docs transfer and CLI upkeep' metadata { source ['src/terminals/connection.mjs', 'src/terminals/observer.machine.json'] } }
     remote = part 'Remote processes' { description 'UID1000 processes: Aiterm CLIs, ssh, ssh-agent and the known_hosts file' metadata { source ['src/terminals/remote-process.mjs', 'src/terminals/credential-agent.mjs', 'src/terminals/trust-file.mjs'] } }
     registry = part 'Registry' { metadata { source ['src/terminals/registry.mjs', 'src/terminals/trust-copy.mjs'] } }
