@@ -1009,11 +1009,102 @@ sequenceDiagram
 - Session of a task: Lattice's `started.session` when it is a clone session, else the current main session of `started.agent` (`members.list {sessions:true}`: the body answers `transport.session(bot) ?? bot.session ?? bot.id`; container and remote seats alike). A name that does not match `^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$` makes no file. A task started by a clone stays in that clone's entry until it is started again. Fork and side sessions get no entry.
 - Triggers: before the answer of an accepted seat `todo start|done|retract|retire|diagrams set|diagrams need`, `plan create|revise|backchain`, `session-context`, an Owner-task write and an unblock (that chart); at each child generation's `deliver` and every nudge sweep, the first three minutes included (all charts, reminder switches included or not; not while all AI is stopped). Rows are kept per chart, seeded from the files; writes are synchronous, so two charts never interleave. `state/diagram-gate` and `sessions/` are set to 0711 and files to 0644 whatever the umask; the bare stores live in `state/lattice-module/diagram-stores`. A failed rewrite is logged (`lattice-diagram-gate`) and never fails the seat call.
 - Fetch: the body calls `run ["diagrams","fetch",<refs>]` before `todo diagrams set` or a `todo start` carrying references; `diagrams` is refused from a seat. The child fetches the listed repositories the references name (`owner/repo@`; a reference without one: all listed), in parallel, 25 s each. It reads no chart and takes no lane or lock. A failure is ignored here: `set` answers with Lattice's own reason.
-- shortcut: the fetch passes no credential; every listed repository is public today. A private one answers `DIAGRAM_REPO_AUTH_FAILED`; add a read-only credential to this fetch only before listing it.
+- Private repositories: see [Private repositories](#private-repositories-read-only-fetch). Until that is built, a listed private repository answers `DIAGRAM_REPO_AUTH_FAILED`.
 - `todo diagrams need` clears the retract hold of the caller's task and the `--also` tasks. The nudge sweep passes the ready drawing tasks to `clones.held` as `drawingKeys` (omitted when empty).
 - Environment of every Lattice run: not listed, neither `LATTICE_DIAGRAM_STORES` nor `LATTICE_DIAGRAM_REPOS` (standalone); config there but unreadable, the store root and an empty list.
 - For the integrator: `server-state-ownership.mjs` must keep these modes (`state/diagram-gate` and `sessions/` 0711, `config.json` and entries 0644).
 - Guard: none here. This module refuses nothing; a missing entry means "no task", which Ratchet's refusal ends with `todo start` or `set`.
+
+### Private repositories (read-only fetch)
+
+Contract: chart `bellteam/feat-diagram-gate-private-repos-20261231`. Target; not built. It holds for any private repository on the host list.
+
+#### Function diagram
+
+```mermaid
+flowchart LR
+  subgraph Child["lattice child (server uid)"]
+    Fetch["core.mjs fetchDiagrams"]
+    Auth["diagram-gate.mjs: git env for one repo"]
+    Cli["cli.mjs: spawn lattice diagrams fetch"]
+  end
+  Body["body effect diagrams.credential (integration)"]
+  Med["auth-mediation: repoRead.acquire"]
+  Vault["item http github-&lt;owner&gt;"]
+  GH["github.com/&lt;owner&gt;/&lt;repo&gt;.git"]
+  Store["bare store (no credential in it)"]
+  Fetch --> Cli --> GH
+  Cli --> Store
+  Fetch -->|"only after DIAGRAM_REPO_AUTH_FAILED"| Body --> Med --> Vault
+  Fetch --> Auth --> Cli
+```
+
+#### Data flow
+
+```mermaid
+sequenceDiagram
+  participant M as mcp.mjs
+  participant C as child
+  participant L as lattice diagrams fetch
+  participant B as body
+  participant A as auth-mediation
+  M->>C: run ["diagrams","fetch", refs]
+  C->>L: fetch --repo, no credential
+  alt public repository
+    L-->>C: fetched
+  else DIAGRAM_REPO_AUTH_FAILED
+    C->>B: effect diagrams.credential {repository}
+    B->>A: repoRead.acquire {repository}
+    A-->>B: {ok, token} or {ok:false, outcome}
+    B-->>C: the same answer
+    C->>L: fetch --repo again, token in this process's git env only (time left of the same limit)
+  end
+  C-->>M: {repositories:[{repo, exitCode, code, credential}]}
+  M->>C: the seat's command
+  C-->>M: Lattice's answer (+ diagram_fetch when refused and a fetch failed)
+```
+
+The sweep's first fetch of a store goes through the same `fetchDiagrams`, so it needs no separate path.
+
+#### State (one fetch of one listed repository)
+
+| State | Event | Next State | Notes |
+| --- | --- | --- | --- |
+| anonymous | fetched | done | no token is asked for: public repositories need no grant and leave no audit line |
+| anonymous | `DIAGRAM_REPO_AUTH_FAILED` | asking | |
+| anonymous | other failure | failed | as today (`DIAGRAM_UNREADABLE`) |
+| asking | `{ok:true, token}` | authenticated | |
+| asking | `{ok:false}`, effect error, timeout, no effect port | failed | `credential` = `denied`, `stopped`, `not-registered`, `error` or `unavailable` |
+| authenticated | fetched | done | the token is dropped |
+| authenticated | `DIAGRAM_REPO_AUTH_FAILED` | failed | `credential: "refused"`: the token does not cover the repository or has expired (the Owner edits it) |
+| authenticated | other failure | failed | |
+| any | child or body restart | gone | nothing about the credential is persisted; the next call starts at anonymous |
+| failed | next `set`, `start` with references, or (no store yet) sweep | anonymous | self-exit: a grant or token fix takes effect on the next call, no restart |
+
+#### Ports
+
+| Port | Owner | Contract | Failure |
+| --- | --- | --- | --- |
+| child effect `diagrams.credential {repository:"owner/name"}` | protocol: this module; handler and wiring: integration | `{ok:true, token}` or `{ok:false, outcome}`; asked only for a repository on the list | any error = `unavailable` |
+| `repoRead.acquire {repository}` (child IPC, identity `internal:bellteam-diagrams`; no seat, socket, MCP or CLI transport) | auth-mediation | maps the owner to item `http github-<owner>` (read-only fine-grained PAT: Contents and Metadata), requires grant `repo-read owner/name`; audit holds repository and outcome only | `denied`, `stopped`, `not-registered`, `error` |
+
+#### Where the secret is, and who can read it
+
+- At rest: only in the vault item. Never in `config.json`, the bare stores, entry files, the chart or a seat.
+- In flight: auth-mediation -> body -> lattice child over private IPC. Neither the body nor the child caches or logs it.
+- In the fetch: only the environment of that one `lattice diagrams fetch` process and its git children, readable by the server uid and root; seats run as another uid. Never argv or a URL.
+- Git environment (`GIT_CONFIG_COUNT` / `_KEY_n` / `_VALUE_n`): `http.https://github.com/<listed spelling>.git.extraheader` = `Authorization: Basic base64(x-access-token:<token>)`; `credential.helper` empty; `http.followRedirects` = `false`. Lattice sets `GIT_TERMINAL_PROMPT=0` and never prints git's output. The child's environment is built from nothing, so no `GIT_TRACE*` reaches git.
+- Read-only: the token's scope is read-only, and this path runs only `ls-remote` and `fetch`.
+
+#### Failure answers
+
+A fetch failure never fails another repository or a seat command by itself. When the seat's `set` / `start` is refused and a fetch of this call failed, the answer also carries `diagram_fetch: [{repo, code, credential}]` (no token, no git output). The sweep logs `lattice-diagram-fetch <repo> <exit> <credential>`.
+
+#### Order
+
+1. Body and child ship in one release: an older body disconnects a child that sends an unknown effect. Before rolling the body back below that release, the host takes private repositories off the list.
+2. Sakura grants `repo-read owner/name` and confirms the item covers the repository.
+3. Then the host lists it.
 
 ## Size budget per hop (a457; root of a453's two failures, 2026-11-19)
 
