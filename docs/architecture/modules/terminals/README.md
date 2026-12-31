@@ -722,6 +722,8 @@ flowchart LR
 
 `terminals.connection` owns installing and checking the two products on a registered terminal. It starts near the end of `target()`, **after C8 has settled** (both may reload the per-terminal ssh agent), and is **never awaited**: a launch is never delayed or refused by it. It is not in `track()`, so `dispose()` does not wait for it (as `provisionOnce`, `copyTrustOnce`).
 
+### Terminal products: data flow
+
 ```mermaid
 flowchart LR
   Exec[execution] -->|target terminalId harness| T[connection.target]
