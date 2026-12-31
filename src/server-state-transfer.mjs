@@ -472,6 +472,101 @@ export async function migrateServerState({ root, direction, privateRoot = join(r
   return { ...result, ownership, transaction: transaction.id }
 }
 
+// container-update.md "Removal of old module releases": move aside only, module-installer deletes later.
+export const releaseComponents = ['web-gateway', 'notifications', 'members', 'memory', 'usage', 'diagnostics', 'execution',
+  'conversation', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones']
+const releaseName = /^[a-f0-9]{64}$/u
+const unreadableRecord = () => failure('MODULE_RELEASE_RECORD_INVALID')
+
+async function serverDirectory(path, uid) {
+  const info = await lstat(path)
+  if (!info.isDirectory() || info.uid !== uid || info.mode & 0o022) throw unreadableRecord()
+}
+// null only when the leaf is absent; every other doubt throws, and the caller keeps the releases.
+async function serverRecord(path, { uid, gid }, limit) {
+  let file
+  try { file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK) }
+  catch (error) { if (error.code === 'ENOENT') return null; throw error }
+  return useFile(file, async () => {
+    const info = await file.stat()
+    if (!info.isFile() || info.uid !== uid || info.gid !== gid || info.nlink !== 1 || (info.mode & 0o7777) !== 0o600
+      || info.size > limit) throw unreadableRecord()
+    return JSON.parse(await file.readFile('utf8'))
+  })
+}
+// Rollback sources and unfinished targets of update-module-executor.mjs, as component/version keys.
+async function ledgerKeeps(state, owner) {
+  const folder = join(state, 'update-ledger'), keep = new Set()
+  try { await serverDirectory(folder, owner.uid) } catch (error) { if (error.code === 'ENOENT') return keep; throw error }
+  const ledger = await serverRecord(join(folder, 'ledger.json'), owner, 64 * 1024 * 1024)
+  if (ledger === null) return keep
+  if (ledger.schema !== 'bellteam.module-update.ledger.v1') throw unreadableRecord()
+  const add = (component, value) => {
+    if (value === null || value === undefined || value.origin === 'builtin') return
+    if (!releaseName.test(value.version)) throw unreadableRecord()
+    keep.add(component + '/' + value.version)
+  }
+  const rollbackSeen = new Set()
+  for (const { operation } of [...ledger.operations].reverse()) {
+    const planned = ledger.plans.find(entry => entry.plan.planId === operation.plan.planId)
+    if (!planned) throw unreadableRecord()
+    for (const step of planned.steps) {
+      const component = step.componentId
+      if (!releaseComponents.includes(component)) continue
+      if (!['completed', 'failed'].includes(operation.phase)) { add(component, step.from); add(component, step.target) }
+      else if (operation.phase === 'completed' && operation.plan.scope === 'component' && !rollbackSeen.has(component)) {
+        rollbackSeen.add(component); add(component, step.from)
+      }
+    }
+  }
+  return keep
+}
+
+export async function retireModuleReleases({ privateRoot, uid = 1001, gid = 1001 }) {
+  const owner = { uid, gid }, state = join(privateRoot, 'state')
+  const report = () => console.error('MODULE_RELEASE_RETIRE_FAILED')
+  await serverDirectory(state, uid)
+  const keep = await ledgerKeeps(state, owner)
+  const aside = async (parent, name, destination) => {
+    await rename(join(parent, name), join(destination, `.remove-${name}.${randomUUID()}`))
+    await syncDirectory(destination); await syncDirectory(parent)
+  }
+  const releases = async path => {
+    try { return (await readdir(path)).filter(name => releaseName.test(name)) }
+    catch (error) { if (error.code === 'ENOENT') return []; throw error }
+  }
+  for (const component of releaseComponents) {
+    try {
+      const parent = join(privateRoot, component, 'releases'), installed = await releases(parent)
+      if (!installed.length) continue
+      const record = await serverRecord(join(state, component + '-release.json'), owner, 4096)
+      const selected = record === null ? [] : [record.currentVersionId, record.previousVersionId]
+      if (record !== null && (Object.keys(record).sort().join() !== 'currentVersionId,previousVersionId,schema'
+        || record.schema !== `bellteam.${component}.adoption.v1`
+        || !selected.every(value => value === null || releaseName.test(value)))) throw unreadableRecord()
+      for (const name of installed) {
+        if (selected.includes(name) || keep.has(component + '/' + name)) continue
+        try { await aside(parent, name, join(privateRoot, component)) } catch { report() }
+      }
+    } catch { report() }
+  }
+  try {
+    // Listed again after the moves: a release that failed to move keeps its code.
+    const code = join(privateRoot, 'memory-code'), receipts = new Set(await releases(join(privateRoot, 'memory/releases')))
+    for (const name of await releases(code)) if (!receipts.has(name)) {
+      try { await aside(code, name, code) } catch { report() }
+    }
+  } catch { report() }
+}
+
+export async function runStateMaintenance(command, options,
+  { prepare = prepareServerStateRuntime, migrate = migrateServerState, retire = retireModuleReleases } = {}) {
+  console.log(JSON.stringify(await (command === 'prepare' ? prepare(options) : migrate({ ...options, direction: command }))))
+  // Only here: state/ is in the private folder and no Body or module process exists. A failure never stops the update.
+  if (command !== 'to-server') return
+  try { await retire(options) } catch { console.error('MODULE_RELEASE_RETIRE_FAILED') }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     if (process.argv.length !== 3 || !['prepare', 'to-server', 'to-legacy'].includes(process.argv[2]))
@@ -479,8 +574,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     if ([process.getuid?.(), process.geteuid?.(), process.getgid?.(), process.getegid?.()].some(id => id !== 0))
       throw failure('SERVER_STATE_TRANSFER_IDENTITY')
     const root = '/srv/bellteam-runtime', privateRoot = '/srv/bellteam-private'
-    console.log(JSON.stringify(await (process.argv[2] === 'prepare' ? prepareServerStateRuntime({ root, privateRoot })
-      : migrateServerState({ root, privateRoot, direction: process.argv[2] }))))
+    await runStateMaintenance(process.argv[2], { root, privateRoot })
   } catch (error) {
     // Maintenance errors must not print paths, parsed documents or headers.
     console.error(/^[A-Z][A-Z_0-9]*$/u.test(error.code ?? '') ? error.code : 'SERVER_STATE_TRANSFER_FAILED')
