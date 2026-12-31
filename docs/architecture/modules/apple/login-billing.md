@@ -36,6 +36,25 @@ flowchart TD
   SI --> Ap
 ```
 
+## 利用の状態遷移（`LocalAccount.paid` / `checked`）
+
+```mermaid
+stateDiagram-v2
+  [*] --> Unread: 起動（checked=false、壁は出さない）
+  Unread --> PaidOwn: start()でこの端末の購入を検証できた
+  Unread --> PaidParent: 自分の購入が無く、親の返事が期限内
+  Unread --> Unpaid: どちらも無い（検証で拒否した購入は文を出す）
+  Unpaid --> PaidOwn: 購読する・復元の返した証明を検証できた
+  Unpaid --> Unpaid: 購入が失敗・取りやめ・証明の拒否
+  PaidOwn --> Unpaid: 再読込で期限切れ・取り消し、またはサインアウト
+  PaidParent --> Unpaid: 再読込で期限切れ・親に外された
+  Unpaid --> PaidParent: 親の返事を受け取った
+```
+
+- `start()`は起動・前面復帰・Storeの更新のたびに走り、同じ判定をやり直す。
+- 再起動をまたぐのはサインアウトの印（`bellbot.localSignedOut`、立っている間は自分の購入を読まない）と、受け取った返事。`paid`は保存しない。
+- AI利用は`PaidOwn`・`PaidParent`か初期案内だけが通る（`requirePaidAccess`）。壁は`checked`かつ`Unpaid`の時だけ候補になる。
+
 ## 最初の画面の置き方（契約1.74 11.2・11.12・11.13：親は一層、子は二層、サインインは設定で）
 
 ```mermaid
