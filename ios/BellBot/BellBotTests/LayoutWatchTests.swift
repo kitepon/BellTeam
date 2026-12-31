@@ -182,6 +182,69 @@ final class LayoutWatchTests: XCTestCase {
         XCTAssertTrue(reports.first?.3.contains("source=layout_watch") ?? false)
     }
 
+    /// 配置の外で時間を使う周回：配置内の合計は1秒未満でも、停止中に何回走ったかが残る。
+    func testAStallCarriesThePassesRunWhileTheMainQueueWasSilent() throws {
+        let watch = try launch()
+        for _ in 0..<5 { pass(watch, ms: 1) }
+        watch.probed()
+        for _ in 0..<300 {
+            watch.hostPass(width: 393, height: 700, inTransition: true)
+            watch.offset(10); watch.offset(10.34); watch.offset(10.34)
+            pass(watch, ms: 1); tick += 20_000_000
+        }
+        watch.watch()
+        let lines = try XCTUnwrap(try relaunch()).split(separator: "\n")
+        for line in ["shape=main_stall", "passes_since_main_alive=300", "host_passes_since_main_alive=300",
+                     "offset_sets_since_main_alive=600", "passes_in_launch=305", "burst_passes=305", "host_size_changes=1", "in_transition=1"] {
+            XCTAssertTrue(lines.contains(Substring(line)), "\(line) in \(lines)")
+        }
+    }
+
+    func testAKillInsideTheFirstPassOfABurstReportsNoWallTimeAndNoFinishedPass() throws {
+        let watch = try launch()
+        watch.enter(rows: 10, contentHeight: 100, offsetY: 0, width: 393, height: 700, bottomInset: 0)
+        tick += 3_000_000_000; watch.watch()
+        let lines = try XCTUnwrap(try relaunch()).split(separator: "\n")
+        XCTAssertTrue(lines.contains("shape=unfinished_layout"), "\(lines)")
+        XCTAssertTrue(lines.contains("burst_wall_ms=0"), "\(lines)")
+        XCTAssertTrue(lines.contains("last_pass_age_ms=-1"), "\(lines)")
+    }
+
+    /// A,A,B の繰り返しでも直前の異なる値が残り、1pt未満の往復も見える。非有限の値は0。
+    func testTheLastTwoDistinctSizesAndSurroundingsSurvive() throws {
+        let watch = try launch()
+        for height: CGFloat in [678, 678, 678.34, 678.34] {
+            watch.enter(rows: 10, contentHeight: .nan, offsetY: 0, width: 393, height: height, bottomInset: 0)
+            tick += 1_000_000; watch.exit()
+        }
+        watch.surroundings(safeTop: 82, safeBottom: 34, window: CGSize(width: 466, height: 678))
+        watch.adjustedTop(1800)
+        tick += 3_000_000_000; watch.watch()
+        let lines = try XCTUnwrap(try relaunch()).split(separator: "\n")
+        for line in ["list_h_cpt=67834", "prev_list_h_cpt=67800", "content_h_cpt=0", "safe_top_cpt=8200", "safe_changes=1",
+                     "window_w_pt=466", "window_h_pt=678", "adjusted_top_cpt=1800", "adjusted_top_changes=1"] {
+            XCTAssertTrue(lines.contains(Substring(line)), "\(line) in \(lines)")
+        }
+    }
+
+    @MainActor
+    func testTheHostSizesTheFlippedListByBoundsAndCenterAndKeepsItsOffset() {
+        let list = ConversationCollectionView(frame: .zero, collectionViewLayout: NewestFirstLayout())
+        list.transform = NewestFirstLayout.flip
+        let host = ConversationListView(list: list)
+        // A following list: the offset rests on the inset edge, which UIKit keeps only when the inset allows it.
+        list.contentInset.top = 18
+        list.contentOffset.y = -18
+        for size in [CGSize(width: 382, height: 500), CGSize(width: 382, height: 320), .zero] {
+            host.frame = CGRect(origin: .zero, size: size)
+            host.fitList()
+            XCTAssertEqual(list.bounds.size, size)
+            XCTAssertEqual(list.center, CGPoint(x: size.width / 2, y: size.height / 2))
+            XCTAssertEqual(list.bounds.origin.y, -18)
+            XCTAssertEqual(list.transform, NewestFirstLayout.flip)
+        }
+    }
+
     /// 通常の経路の重さ：1回の配置あたり enter + 30セル + exit。実機・シミュレータの実測は別に記録する。
     func testOrdinaryPathCostPerPass() throws {
         let watch = try XCTUnwrap(LayoutWatch(path: path, startsWatcher: false))

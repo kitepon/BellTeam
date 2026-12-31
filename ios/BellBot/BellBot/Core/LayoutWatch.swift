@@ -55,6 +55,34 @@ struct LayoutRecord {
     /// Burst start tick, and passes within the burst that began with a different bounds width (a width change re-measures every cell; a height-only change does not).
     var burstStartTick: UInt64 = 0
     var burstWidthChanged: UInt64 = 0
+    /// `passes` / `hostPasses` / `offsetSets` when the main queue last answered the probe: what ran during a freeze.
+    var passesAtMainAlive: UInt64 = 0
+    var hostPassesAtMainAlive: UInt64 = 0
+    var offsetSetsAtMainAlive: UInt64 = 0
+    /// Offset changes seen by the list, and the last one recorded (centipoints).
+    var offsetSets: UInt64 = 0
+    var lastOffsetSetCpt: Int64 = 0
+    var hostPasses: UInt64 = 0
+    var hostSizeChanges: UInt64 = 0
+    var hostWidthCpt: Int64 = 0
+    var hostHeightCpt: Int64 = 0
+    /// The last two distinct values seen at a list pass, in centipoints.
+    var listWidthCpt: Int64 = 0
+    var prevListWidthCpt: Int64 = 0
+    var listHeightCpt: Int64 = 0
+    var prevListHeightCpt: Int64 = 0
+    var contentHeightCpt: Int64 = 0
+    var prevContentHeightCpt: Int64 = 0
+    var offsetYCpt: Int64 = 0
+    var prevOffsetYCpt: Int64 = 0
+    var adjustedTopCpt: Int64 = 0
+    var adjustedTopChanges: UInt64 = 0
+    var safeTopCpt: Int64 = 0
+    var safeBottomCpt: Int64 = 0
+    var safeChanges: UInt64 = 0
+    var windowWidth: Int64 = 0
+    var windowHeight: Int64 = 0
+    var inTransition: UInt64 = 0
 }
 
 final class LayoutWatch: @unchecked Sendable {
@@ -62,7 +90,7 @@ final class LayoutWatch: @unchecked Sendable {
     enum Phase: UInt64 { case active = 0, inactive, background }
 
     /// The record layout changed: a file written by an earlier build is ignored.
-    static let magic: UInt64 = 0x4C41_594F_5554_3033
+    static let magic: UInt64 = 0x4C41_594F_5554_3034
     static let burstGapNs: UInt64 = 250_000_000
     static let stallNs: UInt64 = 1_000_000_000
     /// Two missed one-second probes: a process suspended between a wake and its probe loses at most one.
@@ -78,7 +106,6 @@ final class LayoutWatch: @unchecked Sendable {
     private let record: UnsafeMutablePointer<LayoutRecord>
     private let pendingPath: String
     private var timer: DispatchSourceTimer?
-    private var seen = (content: Int64(0), width: Int64(0), height: Int64(0), offset: Int64(0))
     var now: () -> UInt64 = { clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) }
 
     init?(path: String, startsWatcher: Bool = true, now: (() -> UInt64)? = nil) {
@@ -117,9 +144,57 @@ final class LayoutWatch: @unchecked Sendable {
     func watch() {
         let t = now()
         record.pointee.watcherTick = t
-        DispatchQueue.main.async { [self] in record.pointee.mainAliveTick = now() }
+        DispatchQueue.main.async { [self] in probed() }
         guard record.pointee.inLayout == 1 else { return }
         if t &- record.pointee.enterTick >= Self.stallNs { record.pointee.heartbeatTick = t }
+    }
+
+    /// The main queue answered the probe (main thread).
+    func probed() {
+        record.pointee.mainAliveTick = now()
+        record.pointee.passesAtMainAlive = record.pointee.passes
+        record.pointee.hostPassesAtMainAlive = record.pointee.hostPasses
+        record.pointee.offsetSetsAtMainAlive = record.pointee.offsetSets
+    }
+
+    /// Hundredths of a point; a non-finite value would trap the integer conversion.
+    static func cpt(_ value: CGFloat) -> Int64 { value.isFinite && abs(value) < 1e15 ? Int64((value * 100).rounded()) : 0 }
+
+    /// A layout pass of the untransformed view that hosts the list (main thread).
+    func hostPass(width: CGFloat, height: CGFloat, inTransition: Bool) {
+        let size = (width: Self.cpt(width), height: Self.cpt(height))
+        record.pointee.hostPasses &+= 1
+        record.pointee.inTransition = inTransition ? 1 : 0
+        guard size.width != record.pointee.hostWidthCpt || size.height != record.pointee.hostHeightCpt else { return }
+        record.pointee.hostWidthCpt = size.width
+        record.pointee.hostHeightCpt = size.height
+        record.pointee.hostSizeChanges &+= 1
+    }
+
+    /// Safe area of the host and the size of its window (main thread).
+    func surroundings(safeTop: CGFloat, safeBottom: CGFloat, window: CGSize) {
+        let safe = (top: Self.cpt(safeTop), bottom: Self.cpt(safeBottom))
+        record.pointee.windowWidth = Self.cpt(window.width) / 100
+        record.pointee.windowHeight = Self.cpt(window.height) / 100
+        guard safe.top != record.pointee.safeTopCpt || safe.bottom != record.pointee.safeBottomCpt else { return }
+        record.pointee.safeTopCpt = safe.top
+        record.pointee.safeBottomCpt = safe.bottom
+        record.pointee.safeChanges &+= 1
+    }
+
+    /// The list's offset (main thread); only a change is counted.
+    func offset(_ y: CGFloat) {
+        let cpt = Self.cpt(y)
+        guard cpt != record.pointee.lastOffsetSetCpt else { return }
+        record.pointee.lastOffsetSetCpt = cpt
+        record.pointee.offsetSets &+= 1
+    }
+
+    /// The flipped list's `adjustedContentInset.top`, the visual bottom (main thread).
+    func adjustedTop(_ cpt: Int64) {
+        guard cpt != record.pointee.adjustedTopCpt else { return }
+        record.pointee.adjustedTopCpt = cpt
+        record.pointee.adjustedTopChanges &+= 1
     }
 
     /// Phase change (main thread). UIApplication posts these notifications synchronously, before SwiftUI's scenePhase reaches the app.
@@ -167,19 +242,35 @@ final class LayoutWatch: @unchecked Sendable {
             r.pointee.burstMeasuredPasses = 0
             r.pointee.burstStartTick = t; r.pointee.burstWidthChanged = 0
         }
-        let now = (content: Int64(contentHeight), width: Int64(width), height: Int64(height), offset: Int64(offsetY))
-        if now.content != seen.content { r.pointee.burstContentChanged &+= 1 }
-        if now.width != seen.width || now.height != seen.height { r.pointee.burstBoundsChanged &+= 1 }
-        if now.width != seen.width { r.pointee.burstWidthChanged &+= 1 }
-        if now.offset != seen.offset { r.pointee.burstOffsetChanged &+= 1 }
-        seen = now
+        let now = (content: Self.cpt(contentHeight), width: Self.cpt(width), height: Self.cpt(height), offset: Self.cpt(offsetY))
+        let widthChanged = now.width != r.pointee.listWidthCpt, heightChanged = now.height != r.pointee.listHeightCpt
+        if widthChanged || heightChanged { r.pointee.burstBoundsChanged &+= 1 }
+        if widthChanged {
+            r.pointee.burstWidthChanged &+= 1
+            r.pointee.prevListWidthCpt = r.pointee.listWidthCpt
+            r.pointee.listWidthCpt = now.width
+        }
+        if heightChanged {
+            r.pointee.prevListHeightCpt = r.pointee.listHeightCpt
+            r.pointee.listHeightCpt = now.height
+        }
+        if now.content != r.pointee.contentHeightCpt {
+            r.pointee.burstContentChanged &+= 1
+            r.pointee.prevContentHeightCpt = r.pointee.contentHeightCpt
+            r.pointee.contentHeightCpt = now.content
+        }
+        if now.offset != r.pointee.offsetYCpt {
+            r.pointee.burstOffsetChanged &+= 1
+            r.pointee.prevOffsetYCpt = r.pointee.offsetYCpt
+            r.pointee.offsetYCpt = now.offset
+        }
         r.pointee.passes &+= 1
         r.pointee.rows = Int64(rows)
-        r.pointee.contentHeight = Int64(contentHeight)
-        r.pointee.offsetY = Int64(offsetY)
-        r.pointee.boundsWidth = Int64(width)
-        r.pointee.boundsHeight = Int64(height)
-        r.pointee.bottomInset = Int64(bottomInset)
+        r.pointee.contentHeight = now.content / 100
+        r.pointee.offsetY = now.offset / 100
+        r.pointee.boundsWidth = now.width / 100
+        r.pointee.boundsHeight = now.height / 100
+        r.pointee.bottomInset = Self.cpt(bottomInset) / 100
         r.pointee.applied = 0
         r.pointee.measured = 0
         r.pointee.enterTick = t
@@ -215,30 +306,48 @@ final class LayoutWatch: @unchecked Sendable {
         let slow = r.maxPassNs >= stallNs
         guard unfinished || sequential || oversized || slow else { return mainStall(r) }
         let shape = unfinished ? "unfinished_layout" : sequential ? "sequential_layouts" : oversized ? "oversized_pass" : "slow_pass"
-        return [
+        return ([
             "source=layout_watch", "shape=\(shape)", "app_build=\(r.build)",
             "layout_unfinished=\(unfinished ? 1 : 0)",
             "unfinished_min_ms=\(unfinished ? ms(r.heartbeatTick - r.enterTick) : 0)",
             "unfinished_applied=\(unfinished ? r.applied : 0)", "unfinished_measured=\(unfinished ? r.measured : 0)",
-            "last_pass_rows=\(r.rows)", "last_pass_content_height_pt=\(r.contentHeight)", "last_pass_offset_y_pt=\(r.offsetY)",
-            "last_pass_bounds_w_pt=\(r.boundsWidth)", "last_pass_bounds_h_pt=\(r.boundsHeight)", "last_pass_bottom_inset_pt=\(r.bottomInset)",
-            "passes_in_launch=\(r.passes)", "burst_passes=\(r.burstPasses)", "burst_ms=\(ms(r.burstNs))", "burst_wall_ms=\(ms(r.lastExitTick &- r.burstStartTick))",
-            "max_pass_ms=\(ms(r.maxPassNs))", "max_applied_in_pass=\(r.maxApplied)", "max_measured_in_pass=\(r.maxMeasured)",
-            "burst_content_changed=\(r.burstContentChanged)", "burst_bounds_changed=\(r.burstBoundsChanged)", "burst_width_changed=\(r.burstWidthChanged)", "burst_offset_changed=\(r.burstOffsetChanged)",
-            "burst_measured_passes=\(r.burstMeasuredPasses)",
-        ].joined(separator: "\n") + "\n" + context(r)
+        ] + figures(r)).joined(separator: "\n") + "\n" + context(r)
     }
 
     /// A main queue silent for two seconds or more at the end, in any phase; layout shapes take precedence because they say more.
     private static func mainStall(_ r: LayoutRecord) -> String? {
+        guard r.watcherTick >= r.mainAliveTick, r.watcherTick - r.mainAliveTick >= mainStallNs else { return nil }
+        return (["source=layout_watch", "shape=main_stall", "app_build=\(r.build)", "layout_in_progress=\(r.inLayout)"] + figures(r))
+            .joined(separator: "\n") + "\n" + context(r)
+    }
+
+    /// The stall, burst, size and position figures every shape carries.
+    private static func figures(_ r: LayoutRecord) -> [String] {
         let ms: (UInt64) -> UInt64 = { $0 / 1_000_000 }
-        if r.watcherTick >= r.mainAliveTick, r.watcherTick - r.mainAliveTick >= mainStallNs {
-            let phase = Phase(rawValue: r.phase).map { "\($0)" } ?? "unknown"
-            return ["source=layout_watch", "shape=main_stall", "app_build=\(r.build)", "phase=\(phase)",
-                    "phase_ms=\(r.watcherTick >= r.phaseTick ? ms(r.watcherTick - r.phaseTick) : 0)", "main_silent_ms=\(ms(r.watcherTick - r.mainAliveTick))",
-                    "layout_in_progress=\(r.inLayout)", "last_pass_rows=\(r.rows)", "passes_in_launch=\(r.passes)"].joined(separator: "\n") + "\n" + context(r)
-        }
-        return nil
+        let since: (UInt64, UInt64) -> UInt64 = { $1 >= $0 ? $1 - $0 : 0 }
+        let phase = Phase(rawValue: r.phase).map { "\($0)" } ?? "unknown"
+        let end = max(r.watcherTick, r.heartbeatTick, r.lastExitTick)
+        // No finished pass in this burst: the start tick is later than the last exit.
+        let wall = r.burstStartTick > 0 && r.lastExitTick >= r.burstStartTick ? ms(r.lastExitTick - r.burstStartTick) : 0
+        return [
+            "phase=\(phase)", "phase_ms=\(ms(since(r.phaseTick, r.watcherTick)))", "main_silent_ms=\(ms(since(r.mainAliveTick, r.watcherTick)))",
+            "passes_since_main_alive=\(since(r.passesAtMainAlive, r.passes))",
+            "host_passes_since_main_alive=\(since(r.hostPassesAtMainAlive, r.hostPasses))",
+            "offset_sets_since_main_alive=\(since(r.offsetSetsAtMainAlive, r.offsetSets))",
+            "last_pass_age_ms=\(r.lastExitTick == 0 ? "-1" : "\(ms(end - r.lastExitTick))")",
+            "last_pass_rows=\(r.rows)", "last_pass_content_height_pt=\(r.contentHeight)", "last_pass_offset_y_pt=\(r.offsetY)",
+            "last_pass_bounds_w_pt=\(r.boundsWidth)", "last_pass_bounds_h_pt=\(r.boundsHeight)", "last_pass_bottom_inset_pt=\(r.bottomInset)",
+            "passes_in_launch=\(r.passes)", "burst_passes=\(r.burstPasses)", "burst_ms=\(ms(r.burstNs))", "burst_wall_ms=\(wall)",
+            "max_pass_ms=\(ms(r.maxPassNs))", "max_applied_in_pass=\(r.maxApplied)", "max_measured_in_pass=\(r.maxMeasured)",
+            "burst_content_changed=\(r.burstContentChanged)", "burst_bounds_changed=\(r.burstBoundsChanged)", "burst_width_changed=\(r.burstWidthChanged)", "burst_offset_changed=\(r.burstOffsetChanged)",
+            "burst_measured_passes=\(r.burstMeasuredPasses)",
+            "list_w_cpt=\(r.listWidthCpt)", "prev_list_w_cpt=\(r.prevListWidthCpt)", "list_h_cpt=\(r.listHeightCpt)", "prev_list_h_cpt=\(r.prevListHeightCpt)",
+            "content_h_cpt=\(r.contentHeightCpt)", "prev_content_h_cpt=\(r.prevContentHeightCpt)", "offset_y_cpt=\(r.offsetYCpt)", "prev_offset_y_cpt=\(r.prevOffsetYCpt)",
+            "offset_sets=\(r.offsetSets)", "host_passes=\(r.hostPasses)", "host_size_changes=\(r.hostSizeChanges)",
+            "adjusted_top_cpt=\(r.adjustedTopCpt)", "adjusted_top_changes=\(r.adjustedTopChanges)",
+            "safe_top_cpt=\(r.safeTopCpt)", "safe_bottom_cpt=\(r.safeBottomCpt)", "safe_changes=\(r.safeChanges)",
+            "window_w_pt=\(r.windowWidth)", "window_h_pt=\(r.windowHeight)", "in_transition=\(r.inTransition)",
+        ]
     }
 
     /// Route and top-inset figures, aged against the last moment the record shows the app alive.
