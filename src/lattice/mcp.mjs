@@ -22,7 +22,8 @@ export const latticeTools = [
       '作業がぶつからないかの確かめ（witness の計画）で自分の工程が触るコードを、関数で申告する: ["todo","independence","witness","declare","--plan","p1","--task","t23","--owns","src/a.mjs#fn,src/a.mjs#Cls.method","--reads","src/b.mjs#g"]（自分の行だけ書く。全員がそろうと自動で判定し、そろうまでは waiting_for に未申告の工程が出る）。ファイルだけ（#なし）の申告はそのファイル全体を押さえるので、関数のないファイルと新しいファイルにだけ使う。まだ main に無い関数も名前で申告でき、新しい関数として残る（結果の declaration.new_names に近い名前が出るので、書き間違いがないか見る）。' +
       '前工程（同じ工程表の工程の完了を待つ）: ["todo","predecessor","add","--plan","p1","--task","t23","--after","p1/t10","--reason","..."]。他の工程表の工程を待つ時は 他条件に接続: ["todo","connect","condition","add","--plan","p1","--task","t23","--to","task:<工程表ID>/<plan>/<task>","--reason","..."]。set_schedule は、数時間〜数日にわたり再起動をまたぐ待ち（ストア審査、数日かかるnpm公開待ち）と指定時刻待ちだけに使う: template（until必須）かcommandとuntil と connect {project, plan, task} を渡し、指定時刻は kind="once"・at・command="true" と connect を渡す。非同期ジョブの確認用に、推測した遅延を kind="once" の at に置かない（誰かの作業や席の起動待ちは予定に逃がさず、その担当の lane に前工程を足す。終了コード0で接続解消・予定停止、75は次回再確認、非0や期限切れは担当レーンのBotへ一回だけ通知して予定停止）。接続は自分で ["todo","connect","condition","add","--to","schedule:<予定ID>"] と足さない（set_schedule が足す）。main-server の Body コンテナ内で走らせるコマンド（ビルド・テストなど）と、数分〜数十分で終わる外部の待ち（CI は gh run watch --exit-status を包んだ command、auto-merge設定済みPRのマージ、すぐ終わるnpm公開・URL開通の確認）を待つ時は start_process_wait {name, command, checkAfterMinutes, connect {project, plan, task}} を使う（connect は必須。その工程が in-progress なら先に todo retract。接続は本体が足すので schedule:pw-… を自分で足さない）。確認時刻を過ぎても動いていると催促が届くので、extend_process_wait か cancel_process_wait を呼ぶ。リモート席のローカルビルドは席の CLI で待つ。待っている相手の工程が既にあるならそれにつなぐ。無い時だけ、その人の lane に工程を足す。todo block is retired. ' + WAIT_FORMS +
       '優先接続: ["todo","connect","priority","--plan","p1","--task","t23","--reason","..."]。着手できたらすぐ動きたいという意思表示で、付けると、着手できるようになった時に作業中でも割り込んで知らせが届く。割り込まれて構わない時だけ付ける。付けなくても、手が空いていれば1分ごとの見回りが着手を促す（もう着手できる時は startable_now が返る。やめる時は --cancel）。' +
-      '迷ったら ["help"] を呼ぶ。着手（todo start）は一回目で着手され、返事の advisory に確認事項が付く。作業の前に、スキル assign-owner で自分の担当範囲か・対象設計図（SECTION diagrams）が揃っているか・バグ修正なら上流原因を一次根拠で特定してから編集するかを確認し、担当外や図の欠落があれば todo retract で取り下げて差し戻す。kind: "bug" のバグ・障害修正工程の完了（todo done）は --message に①「原因: <発生メカニズムと一次根拠>」または②緊急止血のみ先行時に未完の kind: "bug" 根治工程を先に追加した上で「止血: <暫定措置> / 根治工程: <plan/task>」のいずれかが無いと TODO_DONE_ROOT_CAUSE_REQUIRED で拒否される。' +
+      '迷ったら ["help"] を呼ぶ。着手（todo start）は一回目で着手され、返事の advisory に確認事項が付く。作業の前に、スキル assign-owner で自分の担当範囲か・バグ修正なら上流原因を一次根拠で特定してから編集するかを確認し、担当外なら todo retract で取り下げて差し戻す。' +
+      '設計図（機能図・データフロー図・状態遷移図）は着手の時ではなく、最初にコードを書く時に確かめられる。そろえ方は ["todo","diagrams","set","--plan","p1","--task","t23","--function","<ref>","--data-flow","<ref>","--state","<ref>"]（todo start に同じ3つを付けてもよい。<ref> は [<owner/repo>@][<40桁のcommit>:]<ファイル>#<見出し>）。枝分かれした工程や他の担当の部品なら ["todo","diagrams","need","--plan","p1","--task","t23","--lane","<描くBot ID>"]（同じ目的の並行工程は --also で足す）。記録済みの図は ["todo","diagrams","show","--plan","p1","--task","t23"]。kind: "bug" のバグ・障害修正工程の完了（todo done）は --message に①「原因: <発生メカニズムと一次根拠>」または②緊急止血のみ先行時に未完の kind: "bug" 根治工程を先に追加した上で「止血: <暫定措置> / 根治工程: <plan/task>」のいずれかが無いと TODO_DONE_ROOT_CAUSE_REQUIRED で拒否される。' +
       'input は JSON ファイルを受け取るコマンド（plan create / plan revise / plan backchain）に渡す JSON オブジェクト。そのオブジェクトを JSON.stringify した文字列でも渡せる。call_mcp_tool を経由して呼ぶ時は文字列で渡す（入れ子のまま渡すと tasks / phases / steps の中身が欠ける）。args に --input を書かない（自動で付く）。工程の lane は担当で、メンバーのBot ID（例: bot-0123abcd）を書くと画面に顔と名前が出る。オーナーの決裁待ちは lane approval-box（決裁箱）の工程にする（lane owner の工程は足さない）。lane は英数字と . _ - だけで、日本語の名前は Lattice に断られる（identifier_invalid）。それ以外の英数字はそのまま担当として出る。' +
       '結果は {exitCode, result, stdout, stderr}。result は Lattice 自身の JSON で、断られた時も通常の結果として code と next_action（次にすること。detail.next_action のこともある）が入るので、その指示に従って呼び直す。result が null の時は stdout の文章を読む。' +
       '書き込みは数十秒かかることがある。result.code が LATTICE_WRITE_PENDING なら書き込みは受け付けられていて、実行中か他の書き込みの順番待ちなので、再送せず、todo show や todo note list で確かめにも行かない（大きな計画では1回20秒・1.6GBかかる）。終わると、その結果（成功か、断られた理由）が1通のメッセージで届く。',
@@ -54,10 +55,20 @@ async function dryRunFindings({ lattice, from, args }) {
     return dry?.result ? `\n\n同じ入力を --dry-run で検証した結果（何も書き込んでいません）: ${JSON.stringify(dry.result).slice(0, 3500)}` : ''
   } catch { return '' }
 }
+const REF_FLAGS = ['--function', '--data-flow', '--state']
+// The references of `todo diagrams set` or a `todo start` that carries them.
+function diagramRefs(args) {
+  if (args?.[0] !== 'todo' || !(args[1] === 'start' || args[1] === 'diagrams' && args[2] === 'set')) return []
+  return args.flatMap((arg, i) => REF_FLAGS.includes(arg) ? [args[i + 1]] : REF_FLAGS.some(flag => arg.startsWith(flag + '=')) ? [arg.slice(arg.indexOf('=') + 1)] : [])
+    .filter(ref => typeof ref === 'string' && ref)
+}
+
 export const latticeToolHandlers = {
   async lattice({ lattice, from, args, registry, addGate = defaultAddGate, clone = null, signal }) {
     const sender = registry?.get(from) ?? null, web = isGeminiWeb(sender)
     if (args.input != null) args = { ...args, input: inputObject(args.input, web) }
+    // The host's own command (README "Diagram gate"): never a seat's.
+    if (args.args?.[0] === 'diagrams') throw latticeError('LATTICE_COMMAND_NOT_SEAT_SURFACE')
     if (args.args?.[0] === 'todo' && args.args[1] === 'block')
       throw Object.assign(new Error(web ? `Blocking a task is retired. ${WAIT_FORMS_WEB}` : `todo block is retired. ${WAIT_FORMS}`), { code: 'LATTICE_COMMAND_NOT_SEAT_SURFACE', status: 400 })
     const noKind = missingTaskKinds(args.args, args.input)
@@ -96,6 +107,9 @@ export const latticeToolHandlers = {
     const params = { from, projectId: args.project, args: args.args, input: args.input ?? null, ...(args.name !== undefined && { name: args.name }),
       // The clone the MCP entrance resolved (seat-clones SC3); never a tool argument.
       ...(clone && { session: clone.sessionName }) }
+    // Before a set, the host fetches the diagram stores the references name. A failure is left to Lattice's own answer.
+    const refs = diagramRefs(args.args)
+    if (refs.length) await Promise.resolve(lattice.run({ from, projectId: args.project, args: ['diagrams', 'fetch', ...refs], input: null })).catch(() => null)
     // Only a read takes the caller's cancel; the gate reads above never do.
     const result = await lattice.run(params, ...(signal && latticeRunReads(params) ? [{ signal }] : []))
     // A refused or failed write/start keeps the pass, so fixing and retrying is not refused twice.
