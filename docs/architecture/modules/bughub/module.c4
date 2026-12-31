@@ -4,7 +4,7 @@ model {
     p_public = port 'public'
   }
 
-  bughub -[unclassified]-> integration.p_diagnostics
+  bughub -[wire]-> diagnostics.p_diagnostics 'HTTP: read /api/admin/logs, then resolve, reopen or annotate' { metadata { callee 'src/diagnostics.mjs#createDiagnosticsAdminServer' } }
 }
 
 views {

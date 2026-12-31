@@ -202,3 +202,35 @@ test('a message to an unknown seat with a followed turn is not held', async t =>
   for (let n = 0; n < 200 && !calls.includes('agent_launch'); n++) await sleep(10)
   assert.ok(calls.some(name => name.startsWith('pty_close')) && calls.includes('agent_launch'))
 })
+
+// bug-windows-cursor-exit-unknown-20270101: a Windows Cursor seat on a slow link, with the real intervals.
+test('with 7 s reads and a kill right after a read began, the turn ends in time for the sentence within 120 s', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  let now = 0, killedAt = null, ended = null
+  const transport = new AitermTransport({ waitProcess: () => new Promise(() => {}),
+    client: { async call() {
+      const answer = killedAt === null ? busy : dead
+      killedAt ??= now // the first read began while the CLI was alive
+      await new Promise(resolve => setTimeout(resolve, 7000))
+      return { structuredContent: answer }
+    } } })
+  t.after(() => transport.close())
+  transport.waitUntilDone(receipt).catch(error => { ended = { message: error.message, at: now } })
+  while (!ended && now < 300_000) {
+    await new Promise(resolve => setImmediate(resolve))
+    t.mock.timers.tick(1000)
+    now += 1000
+  }
+  assert.equal(ended?.message, 'AITERM_TURN_CLI_EXITED')
+  // The sentence follows the end by up to two more reads (the interim words).
+  assert.ok(ended.at - killedAt + 2 * 7000 <= 120_000, `ended ${ended.at - killedAt} ms after the kill`)
+})
+
+test('a read that never answers is given up at its own limit', async t => {
+  let reads = 0
+  const transport = new AitermTransport({ seatExitCheckMs: 5, seatExitReadMs: 20, waitProcess: () => new Promise(() => {}),
+    client: { async call() { return ++reads === 1 ? new Promise(() => {}) : { structuredContent: dead } } } })
+  t.after(() => transport.close())
+  await assert.rejects(transport.waitUntilDone(receipt), { message: 'AITERM_TURN_CLI_EXITED' })
+  assert.equal(reads, 3)
+})

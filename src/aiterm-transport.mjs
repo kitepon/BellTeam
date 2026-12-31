@@ -107,7 +107,9 @@ const KILLED_WAIT_DELAYS_MS = [1000, 5000, 25_000, 60_000]
 const killedFromOutside = error => error?.code === 'AITERM_WAIT_INVALID' && ['SIGKILL', 'SIGTERM', 'SIGHUP', 'SIGINT'].includes(error.signal)
 const hopLost = error => error?.code === 'AITERM_WAIT_INVALID' && error.waitLayer === 'ssh'
 // wait-contract.md "The CLI exits during a turn": how often a followed turn's seat is read; two dead reads in a row end it.
-const SEAT_EXIT_CHECK_MS = 60_000
+const SEAT_EXIT_CHECK_MS = 30_000
+// A limit of its own: a slow terminal is still judged, only later.
+const SEAT_EXIT_READ_MS = 60_000
 const cliExitedTurn = () => Object.assign(new Error('AITERM_TURN_CLI_EXITED'), { waitOutcome: 'closed', turnCompleted: true })
 // A dead read counts only when it names a launch and that launch is the turn's.
 const deadSeatOf = (seat, launchId) => seat?.state === 'dead' && Boolean(seat.launch_id) && (!launchId || seat.launch_id === launchId)
@@ -394,9 +396,10 @@ const resumedRunningFastKept = (bot, receipt) => bot.fastMode === true && receip
   && receipt.startup?.reason === 'turn_running' && receipt.fast_error?.code === 'FAST_MODE_UNCONFIRMED'
 
 export class AitermTransport {
-  constructor({ screenShareMs = SCREEN_SHARE_MS, resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, assertBrowserInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, geminiWebSeat = null, geminiWebImageTray = null, seatStream = null, localSeatMcp = null, openCode = null, openCodeKey = null, rateLimitFallback = null, refastRetry = 30_000, launchGate = null, rulesRevision = null, killedWaitDelays = KILLED_WAIT_DELAYS_MS, seatExitCheckMs = SEAT_EXIT_CHECK_MS } = {}) {
+  constructor({ screenShareMs = SCREEN_SHARE_MS, resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, assertBrowserInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, geminiWebSeat = null, geminiWebImageTray = null, seatStream = null, localSeatMcp = null, openCode = null, openCodeKey = null, rateLimitFallback = null, refastRetry = 30_000, launchGate = null, rulesRevision = null, killedWaitDelays = KILLED_WAIT_DELAYS_MS, seatExitCheckMs = SEAT_EXIT_CHECK_MS, seatExitReadMs = SEAT_EXIT_READ_MS } = {}) {
     this.killedWaitDelays = killedWaitDelays
     this.seatExitCheckMs = seatExitCheckMs
+    this.seatExitReadMs = seatExitReadMs
     this.exitedLaunches = new Map() // session_id -> launch_id whose CLI exit ended a turn here; that turn is never shown running again
     this.launchGate = launchGate
     this.backgroundSummary = backgroundSummary
@@ -3717,7 +3720,7 @@ export class AitermTransport {
       const armed = run
       timer = setTimeout(async () => {
         let seat = null
-        const limit = AbortSignal.any([end, AbortSignal.timeout(this.seatExitCheckMs)])
+        const limit = AbortSignal.any([end, AbortSignal.timeout(this.seatExitReadMs)])
         try { seat = (await abortable((client ?? this.client).call('pty_observe', { session_id: session }, { signal: limit }), limit)).structuredContent } catch { /* unproven */ }
         if (end.aborted || armed !== run) return
         dead = deadSeatOf(seat, launchId) ? dead + 1 : 0

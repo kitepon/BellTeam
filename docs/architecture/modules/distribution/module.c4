@@ -1,19 +1,19 @@
 model {
   distribution = module '商用配布' {
     description '配布構成・候補build・image/source受入・公開版発行とpromotionのコード（2026-11-08 Owner裁定で本体担当へ）。製品試験はセンチ、本番実行はトロニー'
-    p_image = port 'image'
-    p_web_gateway_artifact = port 'web-gateway-artifact'
-    p_notifications_artifact = port 'notifications-artifact'
-    p_update_catalog = port 'update-catalog'
-    p_members_artifact = port 'members-artifact'
-    p_memory_artifact = port 'memory-artifact'
-    p_conversation_artifact = port 'conversation-artifact'
-    p_runtime_artifact = port 'runtime-artifact'
-    p_work_graph_artifact = port 'work-graph-artifact'
-    p_lattice_artifact = port 'lattice-artifact'
-    p_approval_box_extension_artifact = port 'approval-box-extension-artifact'
-    p_auth_mediation_artifact = port 'auth-mediation-artifact'
-    p_distribution_profile = port 'distribution-profile'
+    p_image = port 'image' { metadata { entry 'Dockerfile' } }
+    p_web_gateway_artifact = port 'web-gateway-artifact' { metadata { entry ['scripts/web_gateway_artifact.py', 'scripts/package-web-gateway.py'] } }
+    p_notifications_artifact = port 'notifications-artifact' { metadata { entry 'scripts/package-notifications.py' } }
+    p_update_catalog = port 'update-catalog' { metadata { entry 'scripts/update_catalog.py' } }
+    p_members_artifact = port 'members-artifact' { metadata { entry 'scripts/package-members.py' } }
+    p_memory_artifact = port 'memory-artifact' { metadata { entry 'scripts/package-memory.py' } }
+    p_conversation_artifact = port 'conversation-artifact' { metadata { entry 'scripts/package-conversation.py' } }
+    p_runtime_artifact = port 'runtime-artifact' { metadata { entry 'scripts/package-runtime.py' } }
+    p_work_graph_artifact = port 'work-graph-artifact' { metadata { entry 'scripts/package-work-graph.py' } }
+    p_lattice_artifact = port 'lattice-artifact' { metadata { entry 'scripts/package-lattice.py' } }
+    p_approval_box_extension_artifact = port 'approval-box-extension-artifact' { metadata { entry 'scripts/package-approval-box-extension.py' } }
+    p_auth_mediation_artifact = port 'auth-mediation-artifact' { metadata { entry 'scripts/package-auth-mediation.py' } }
+    p_distribution_profile = port 'distribution-profile' { metadata { entry 'src/distribution-profile.mjs' } }
     p_module_artifact = port 'module-artifact' { metadata { entry ['scripts/module_artifact_package.py', 'scripts/module_artifact_verifier.py'] } }
   }
 

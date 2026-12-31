@@ -264,6 +264,15 @@ The Body cannot see the terminal's repository. The terminal hook runs the same p
 
 ### State x event
 
+```mermaid
+stateDiagram-v2
+  [*] --> locked: repository listed, no entry, no task or no recorded set
+  locked --> locked: code write refused (warnOnly passes with a warning)
+  locked --> open: todo start / diagrams set / diagrams need
+  open --> open: any write passes
+  open --> locked: the recorded task ends
+```
+
 | Session state | Event | Result -> next |
 | --- | --- | --- |
 | list missing or empty | any write | silent |

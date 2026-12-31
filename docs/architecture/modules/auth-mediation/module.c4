@@ -1,23 +1,26 @@
 model {
   auth-mediation = module '認証仲介' {
     description '認証仲介：固定のコマンド1つにだけ秘密を渡す（独立module子）。Bot用MCP道具・席のscript用socket・main-server用host socket、方針・許可・監査・1Passwordの読取トークンの使用を持つ。秘密の保管はusage、mount・配布は共通組立、item書込はサクラ'
-    p_vendor_caller_socket_only_grant_vendor_name_seal = port 'vendor (caller socket only, grant "vendor <name>": seal a home\'s vendor keys, make fixed SwitchBot / Nature Remo / Tuya calls and Tuya LAN frames in a separate vendor host; no opened value is returned)'
-    p_auth_exec_mcp_auth_exec_container_socket_main_se = port 'auth-exec (MCP auth_exec; container socket; main-server host socket)'
-    p_direct_entry_auth_direct_entry_on_authenticated_ = port 'direct-entry (auth_direct_entry on authenticated seats, status only)'
-    p_auth_admin_stop_resume_show_flush_audit_token_en = port 'auth-admin (stop, resume, show, flush, audit, token, entry-set)'
-    p_grant_entry_grant_revoke_only_from_the_registere = port 'grant entry (grant, revoke only from the registered entry program, with the decision record)'
-    p_key_use_wrap_unwrap_inside_the_module_on_a_calle = port 'key use (wrap, unwrap inside the module on a caller socket per container product; the key is never returned)'
-    p_http_the_module_makes_the_request_with_the_crede = port 'http (the module makes the request with the credential added; only the response leaves)'
-    p_sign_a_signature_or_mac_made_inside_the_module_t = port 'sign (a signature or MAC made inside the module; the key never leaves)'
-    p_ssh_agent_the_module_signs_for_ssh_the_client_fo = port 'ssh agent (the module signs for ssh; the client forwards agent requests; the key never leaves)'
-    p_mail_send_the_module_logs_in_to_the_smtp_server_ = port 'mail send (the module logs in to the SMTP server and sends; only the result leaves)'
-    p_gmail_the_module_holds_the_oauth_refresh_token_a = port 'gmail (the module holds the OAuth refresh token and makes fixed Gmail API calls; only Google\'s answer leaves)'
-    p_opend_unlock_a_fixed_run_the_helper_unlocks_trad = port 'OpenD unlock (a fixed run: the helper unlocks trade on one OpenD from the item\'s stdin secret; only a status leaves)'
-    p_audit_retention_archive_parent_only_retention_li = port 'audit retention archive (parent-only: retention.list / retention.read / retention.archived; offers closed request audit files and marks the copied ones)'
-    p_browser_login_parent_only_browserlogin_acquire_t = port 'browser-login (parent-only: browserLogin.acquire, the body\'s built-in browser gets username, password and a computed TOTP code for one fixed origin; totp_secret never leaves)'
-    p_gemini_key_parent_only_geminikey_acquire_the_bod = port 'gemini-key (parent-only: geminiKey.acquire, the body gets the Gemini API key for one OpenCode credit seat launch)'
-    p_repo_read_parent_only_reporead_acquire_the_body_ = port 'repo-read (parent-only: repoRead.acquire, the body\'s diagram fetch gets the read-only GitHub token of one granted account)'
-    p_browser_login_seat_parent_only_browserlogin_acqu = port 'browser-login-seat (parent-only: browserLogin.acquireForBot, a Bot\'s own granted login; username, password and a computed TOTP code go to the body\'s browser, never to the seat)'
+    p_vendor_caller_socket_only_grant_vendor_name_seal = port 'vendor (caller socket only, grant "vendor <name>": seal a home\'s vendor keys, make fixed SwitchBot / Nature Remo / Tuya calls and Tuya LAN frames in a separate vendor host; no opened value is returned)' { metadata { entry ['src/auth-mediation/vendor.mjs#vendor', 'src/auth-mediation/vendor-contract.mjs'] } }
+    p_auth_exec_mcp_auth_exec_container_socket_main_se = port 'auth-exec (MCP auth_exec; container socket; main-server host socket)' { metadata { entry ['src/auth-mediation/core.mjs#resolve', 'src/auth-mediation/mcp.mjs'] } }
+    p_direct_entry_auth_direct_entry_on_authenticated_ = port 'direct-entry (auth_direct_entry on authenticated seats, status only)' { metadata { entry ['src/auth-mediation/core.mjs#directEntry', 'src/auth-mediation/direct-entry.mjs#openSession'] } }
+    p_auth_admin_stop_resume_show_flush_audit_token_en = port 'auth-admin (stop, resume, show, flush, audit, token, entry-set)' { metadata { entry 'src/auth-mediation/core.mjs#admin' } }
+    p_grant_entry_grant_revoke_only_from_the_registere = port 'grant entry (grant, revoke only from the registered entry program, with the decision record)' { metadata { entry 'src/auth-mediation/core.mjs#admin' } }
+    p_key_use_wrap_unwrap_inside_the_module_on_a_calle = port 'key use (wrap, unwrap inside the module on a caller socket per container product; the key is never returned)' { metadata { entry 'src/auth-mediation/core.mjs#keyuse' } }
+    p_http_the_module_makes_the_request_with_the_crede = port 'http (the module makes the request with the credential added; only the response leaves)' { metadata { entry 'src/auth-mediation/core.mjs#http' } }
+    p_sign_a_signature_or_mac_made_inside_the_module_t = port 'sign (a signature or MAC made inside the module; the key never leaves)' { metadata { entry ['src/auth-mediation/keyuse.mjs#signData', 'src/auth-mediation/keyuse.mjs#signDigest'] } }
+    p_ssh_agent_the_module_signs_for_ssh_the_client_fo = port 'ssh agent (the module signs for ssh; the client forwards agent requests; the key never leaves)' { metadata { entry ['src/auth-mediation/sshkey.mjs#sshSign', 'src/auth-mediation/sshkey.mjs#sshIdentity'] } }
+    p_mail_send_the_module_logs_in_to_the_smtp_server_ = port 'mail send (the module logs in to the SMTP server and sends; only the result leaves)' { metadata { entry 'src/auth-mediation/core.mjs#mail' } }
+    p_gmail_the_module_holds_the_oauth_refresh_token_a = port 'gmail (the module holds the OAuth refresh token and makes fixed Gmail API calls; only Google\'s answer leaves)' { metadata { entry 'src/auth-mediation/core.mjs#gmail' } }
+    p_opend_unlock_a_fixed_run_the_helper_unlocks_trad = port 'OpenD unlock (a fixed run: the helper unlocks trade on one OpenD from the item\'s stdin secret; only a status leaves)' { metadata { entry 'scripts/auth-mediation/opend-unlock.mjs' } }
+    p_audit_retention_archive_parent_only_retention_li = port 'audit retention archive (parent-only: retention.list / retention.read / retention.archived; offers closed request audit files and marks the copied ones)' { metadata { entry ['src/auth-mediation/audit-log.mjs#retentionList', 'src/auth-mediation/audit-log.mjs#retentionRead', 'src/auth-mediation/audit-log.mjs#retentionArchived'] } }
+    p_browser_login_parent_only_browserlogin_acquire_t = port 'browser-login (parent-only: browserLogin.acquire, the body\'s built-in browser gets username, password and a computed TOTP code for one fixed origin; totp_secret never leaves)' { metadata { entry 'src/auth-mediation/core.mjs#browserLogin' } }
+    p_gemini_key_parent_only_geminikey_acquire_the_bod = port 'gemini-key (parent-only: geminiKey.acquire, the body gets the Gemini API key for one OpenCode credit seat launch)' { metadata { entry 'src/auth-mediation/core.mjs#geminiKey' } }
+    p_repo_read_parent_only_reporead_acquire_the_body_ = port 'repo-read (parent-only: repoRead.acquire, the body\'s diagram fetch gets the read-only GitHub token of one granted account)' { metadata { entry 'src/auth-mediation/core.mjs#repoRead' } }
+    p_browser_login_seat_parent_only_browserlogin_acqu = port 'browser-login-seat (parent-only: browserLogin.acquireForBot, a Bot\'s own granted login; username, password and a computed TOTP code go to the body\'s browser, never to the seat)' { metadata { entry 'src/auth-mediation/core.mjs#browserLoginForBot' } }
+    p_protocol = port 'protocol (constants and validators of the parent-child contract, for the modules that run or package the child)' { metadata { entry 'src/auth-mediation-protocol.mjs' } }
+    p_child = port 'child (the files of the child process and its IPC channel, loaded by runtime)' { metadata { entry ['src/auth-mediation-entry.mjs', 'src/auth-mediation-ipc.mjs'] } }
+    p_assembly = port 'assembly (caller sockets, put together by integration at start)' { metadata { entry 'src/auth-mediation-caller-sockets.mjs' } }
   }
 
   auth-mediation -[unclassified]-> members.p_registry

@@ -1,15 +1,99 @@
 model {
   execution = module 'AI実行制御' {
     description '起動・配送実行・完了観測、モデル適用と再開、停止・session・Goal。Aiterm内部は担当外'
-    p_clone_seats = port 'clone-seats'
-    p_model_catalog = port 'model-catalog'
-    p_turn = port 'turn'
-    p_configuration = port 'configuration'
-    p_stop = port 'stop'
-    p_observation = port 'observation'
-    p_members_admission = port 'members-admission'
-    p_accounts = port 'accounts'
-    p_fork = port 'fork'
+    p_clone_seats = port 'clone-seats' { metadata { entry 'src/clone-seats.mjs#runClone' } }
+    p_model_catalog = port 'model-catalog' { metadata { entry [
+      'src/model-catalog.mjs#LiveModelCatalog',
+      'src/model-catalog.mjs#ModelCatalogError',
+      'src/antigravity-model-id.mjs#antigravityModelId'
+    ] } }
+    p_turn = port 'turn' { metadata { entry [
+      'src/execution-facade.mjs',
+      'src/execution-bridge.mjs#deliveryExecutionRef',
+      'src/seat-turns.mjs#SeatTurns',
+      'src/conversation-execution-effects.mjs#createConversationExecutionEffects',
+      'src/conversation-lifetimes.mjs#ConversationLifetimes',
+      'src/conversation-lifetimes.mjs#validateConversationAdmissionDiagnostic'
+    ] } }
+    p_configuration = port 'configuration' { metadata { entry [
+      'src/configuration-intents.mjs#ConfigurationIntents',
+      'src/configuration-requests.mjs#ConfigurationRequests',
+      'src/configuration-request.mjs#configurationUUID',
+      'src/automatic-configuration-application.mjs#automaticConfigurationApplication',
+      'src/automatic-configuration-application.mjs#validConfigurationOperationId',
+      'src/capacity-continuation.mjs#CapacityContinuation',
+      'src/bot-administration.mjs#BotAdministration'
+    ] } }
+    p_stop = port 'stop' { metadata { entry [
+      'src/ai-control.mjs#AiControl',
+      'src/ai-control.mjs#stopRegisteredWork',
+      'src/session-interruption.mjs#sendSessionStop',
+      'src/idle-sessions.mjs#IdleSessions'
+    ] } }
+    p_observation = port 'observation' { metadata { entry [
+      'src/aiterm-transport.mjs#AitermTransport.queueItems',
+      'src/execution-seat-capabilities.mjs#SEAT_CAPABILITIES_SCHEMA',
+      'src/http-screen-input-api.mjs#createScreenInputApi',
+      'src/http-running-exclusions-api.mjs#createRunningExclusionsApi',
+      'src/running-exclusions.mjs#createRunningExclusions',
+      'src/running-exclusions-mcp.mjs#runningExclusionTools',
+      'src/running-exclusions-mcp.mjs#callRunningExclusionTool',
+      'src/bot-goals.mjs#BotGoals',
+      'src/background-summary-runner.mjs#createBackgroundSummaryRunner',
+      'src/team-background-summary.mjs#TeamBackgroundSummary',
+      'src/throughline-context.mjs#completedThroughlineTurns',
+      'src/throughline-context.mjs#latestThroughlineHandoffContext',
+      'src/throughline-context.mjs#throughlineActivity',
+      'src/throughline-context.mjs#NIGHTLY_RESTART_TURNS'
+    ] } }
+    p_members_admission = port 'members-admission' { metadata { entry [
+      'src/members-admission.mjs#MembersAdmission',
+      'src/members-admission.mjs#MEMBERS_READ_PIN_METHODS',
+      'src/members-admission.mjs#MEMBERS_EXCHANGE_HOLD_MS'
+    ] } }
+    p_accounts = port 'accounts' { metadata { entry [
+      'src/harness-accounts.mjs#HarnessAccounts',
+      'src/opencode-fuel.mjs#openCodePort'
+    ] } }
+    p_fork = port 'fork' { metadata { entry [
+      'src/aiterm-transport.mjs#AitermTransport.forkInquiry',
+      'src/aiterm-transport.mjs#AitermTransport.forkSeat'
+    ] } }
+    p_assembly = port 'assembly' { metadata { entry [
+      'src/execution-assembly.mjs#createExecutionAssembly',
+      'src/aiterm-transport.mjs#createManagedTransport',
+      'src/aiterm-wait-process.mjs#runWaitProcess',
+      'src/approval-box-client.mjs#createApprovalBoxClientPort',
+      'src/seat-approvals.mjs#createSeatApprovals',
+      'src/memory-pressure.mjs#memoryPressure'
+    ] } }
+    p_aiterm_client = port 'aiterm-client' { metadata { entry [
+      'src/aiterm-client.mjs#AitermClient',
+      'src/aiterm-client.mjs#accountLoginEnvironment',
+      'src/aiterm-client.mjs#runtimeLaunchEnv',
+      'src/mcp-request-context.mjs#mcpRequestContext',
+      'src/mcp-request-context.mjs#mcpDisconnectContext',
+      'src/mcp-request-context.mjs#sendOutcomeUnknown',
+      'src/opencode-fuel.mjs#OPENCODE_MACHINE',
+      'src/opencode-fuel.mjs#OPENCODE_KEY_NAMES'
+    ] } }
+    p_errors = port 'execution-errors' { metadata { entry [
+      'src/agent-launch-error.mjs',
+      'src/returned-mcp-error.mjs#returnedMcpError',
+      'src/execution-error.mjs#returnedExecutionError',
+      'src/execution-error.mjs#returnedExecutionFailure',
+      'src/execution-failure-report.mjs#goalFailureCause'
+    ] } }
+    p_state_compat = port 'state-compatibility' { metadata { entry [
+      'src/execution-dispatcher.mjs#createExecutionDispatcher',
+      'src/execution-dispatcher.mjs#EXECUTION_STATE_COMPATIBILITY',
+      'src/ai-control-state-transfer.mjs#validateAiControlState'
+    ] } }
+    p_remote_seats = port 'remote-seats' { metadata { entry 'src/remote-seats.mjs#isRemoteBot' } }
+    p_messages = port 'messages' { metadata { entry [
+      'src/usage/messages.mjs',
+      'src/usage/messages/'
+    ] } }
   }
 
   execution -[unclassified]-> runtime.p_throughline_runner

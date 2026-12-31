@@ -1,18 +1,127 @@
 model {
   conversation = module '会話・履歴' {
     description '直接・Bot間・部屋・通話の受付、発言/回答/保存画像、履歴・SSE内容と報告。native実行はキロ'
-    p_clone_delivery = port 'clone-delivery'
-    p_messages = port 'messages'
-    p_history = port 'history'
-    p_membership_cleanup = port 'membership-cleanup'
-    p_room_access = port 'room-access'
-    p_durable_messages = port 'durable-messages'
-    p_fork_inquiry = port 'fork-inquiry'
-    p_conversation_read_arm = port 'conversation-read-arm'
-    p_loop_stall_log = port 'loop-stall-log'
-    p_reply_reference = port 'reply-reference'
-    p_seatstream_cursor_ingest = port 'seatStream (cursor, ingest)'
-    p_call_bridge_delivery_v0_directory_v0_deliver = port 'call-bridge delivery (/v0/directory, /v0/deliver)'
+    p_clone_delivery = port 'clone-delivery' {
+      metadata { entry 'src/durable-message-receipts.mjs#recordCloneTurn' }
+    }
+    p_messages = port 'messages' {
+      metadata { entry [
+        'src/messenger.mjs#BellTeamMessenger',
+        'src/messenger.mjs#directEnvelope',
+        'src/messenger.mjs#userEnvelope',
+        'src/room-messenger.mjs#RoomMessenger',
+        'src/room-messenger.mjs#roomSendMark',
+        'src/room-messenger.mjs#postResult',
+        'src/mcp-conversation-tools.mjs',
+        'src/direct-log-record.mjs#splitCloneAddress',
+        'src/conversation-channel.mjs#normalInputPending'
+      ] }
+    }
+    p_history = port 'history' {
+      metadata { entry [
+        'src/http-messages.mjs#createMessageViews',
+        'src/http-messages.mjs#pageItems',
+        'src/http-events.mjs',
+        'src/timeline-index.mjs',
+        'src/room-timeline.mjs#RoomTimeline',
+        'src/room-timeline.mjs#roomEntry',
+        'src/room-timeline.mjs#roomRefusedEntry',
+        'src/room-fan-in.mjs#RoomFanIn'
+      ] }
+    }
+    p_membership_cleanup = port 'membership-cleanup' {
+      metadata { entry 'src/room-registry.mjs#RoomRegistry.removeBot' }
+    }
+    p_room_access = port 'room-access' {
+      metadata { entry [
+        'src/room-access.mjs#requireRoom',
+        'src/room-access.mjs#requireRoomMember'
+      ] }
+    }
+    p_durable_messages = port 'durable-messages' {
+      metadata { entry [
+        'src/durable-message-receipts.mjs#DurableMessageReceipts',
+        'src/durable-message-receipts.mjs#withinCloneDeadline'
+      ] }
+    }
+    p_fork_inquiry = port 'fork-inquiry' {
+      metadata { entry [
+        'src/messenger.mjs#BellTeamMessenger.askReadonly',
+        'src/http-delivery-api.mjs#readForkUnavailableDiagnostic'
+      ] }
+    }
+    p_conversation_read_arm = port 'conversation-read-arm' {
+      metadata { entry 'src/conversation/send-gate.mjs' }
+    }
+    p_loop_stall_log = port 'loop-stall-log' {
+      metadata { entry 'src/loop-stall-log.mjs' }
+    }
+    p_reply_reference = port 'reply-reference' {
+      metadata { entry 'src/reply-reference.mjs' }
+    }
+    p_seatstream_cursor_ingest = port 'seatStream (cursor, ingest)' {
+      metadata { entry 'src/machine-stream.mjs#MachineStream' }
+    }
+    p_call_bridge_delivery_v0_directory_v0_deliver = port 'call-bridge delivery (/v0/directory, /v0/deliver)' {
+      metadata { entry [
+        'src/call-bridge-server.mjs#createCallBridgeServer',
+        'src/call-bridge-server.mjs#listenCallBridge'
+      ] }
+    }
+    p_images = port 'stored images' {
+      description 'Image and file limits, saved image reads and Bot image paths'
+      metadata { entry [
+        'src/message-assets.mjs',
+        'src/bot-image-path.mjs#seatImageReader',
+        'src/bot-image-path.mjs#resolveBotImagePath'
+      ] }
+    }
+    p_reports = port 'turn reports' {
+      description 'Self-started answers and reports to the Owner'
+      metadata { entry [
+        'src/turn-reports.mjs#TurnReports',
+        'src/turn-reports.mjs#judgeOwnerReport',
+        'src/self-turns.mjs#readObserverTurns',
+        'src/observer-check.mjs#checkObserverProjects'
+      ] }
+    }
+    p_retention = port 'chat retention' {
+      description 'Delete conversation past its retention period'
+      metadata { entry 'src/chat-retention.mjs#createChatRetention' }
+    }
+    p_child = port 'child process' {
+      description 'Contract between the body and the conversation child process'
+      metadata { entry [
+        'src/conversation/state-compatibility.mjs',
+        'src/conversation-channel.mjs#createConversationPeer',
+        'src/conversation-channel.mjs#conversationChannelError',
+        'src/conversation-channel.mjs#channelCheck',
+        'src/conversation-channel.mjs#exactChannelKeys',
+        'src/conversation-streams.mjs',
+        'src/conversation/requests.mjs',
+        'src/conversation/results.mjs',
+        'src/conversation/callbacks.mjs',
+        'src/conversation/effects.mjs',
+        'src/conversation-background-ipc.mjs',
+        'src/conversation-delivery-release.mjs'
+      ] }
+    }
+    p_assembly = port 'assembly' {
+      description 'What only integration puts together at the start'
+      metadata { entry [
+        'src/conversation-services.mjs#createConversationServices',
+        'src/conversation-parent-effects.mjs#createConversationParentEffects',
+        'src/conversation/observer-parent.mjs#createConversationObserverParentEffects',
+        'src/conversation/authority.mjs#assertConversationRootAuthority',
+        'src/room-registry.mjs#RoomRegistry',
+        'src/http-conversation-api.mjs#createConversationApi',
+        'src/http-conversation-api.mjs#createBotConversationApi',
+        'src/http-conversation-api.mjs#createConversationAssetsApi',
+        'src/http-delivery-api.mjs#createDeliveryApi',
+        'src/http-room-api.mjs#createRoomApi',
+        'src/http-seat-request-api.mjs#createSeatRequestApi'
+      ] }
+    }
   }
 
   conversation -[unclassified]-> seat-clones.p_clone_route

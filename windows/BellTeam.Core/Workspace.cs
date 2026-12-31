@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+using System.Text.Json;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -478,23 +480,34 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     // F4: events that arrive while a refresh runs share the next one (single flight) instead of queueing one full reload each. A failed refresh ends the stream so the reconnect path handles it as before.
     /// <summary>False while the window is minimized: the one-second screen read waits (F15).</summary>
     public bool ScreenReading { get; set; } = true;
-    private bool refreshRunning, refreshAgain; private Exception? refreshFault;
-    // Events that arrive during a refresh share one more refresh, started 1 s after the last (back-to-back reloads reached 12 a second on Apple).
-    public static TimeSpan RefreshSpacing { get; set; } = TimeSpan.FromSeconds(1);
+    private Exception? refreshFault;
+    // refresh.machine.json: one read of the list at a time. The flight is the request that started it; later ones only ask for one more read.
+    private StateMachineRunner? refresh;
+    private (BellApi Api, CancellationToken Token, CancellationTokenSource Stream) refreshFlight;
+    private CancellationTokenRegistration spacingCancel;
     private void RequestRefresh(BellApi current, CancellationToken token, CancellationTokenSource stream)
     {
-        if (refreshRunning) { refreshAgain = true; return; }
-        refreshRunning = true; _ = FlightAsync();
-        async Task FlightAsync()
+        refresh ??= new(StateMachines.Load("refresh"), new()
         {
-            try
+            Clock = new ContextClock(),
+            Actions = new Dictionary<string, Action<JsonObject, JsonElement?>>
             {
-                do { refreshAgain = false; await RefreshAsync(current, token, notify: true); ServerChanged?.Invoke(); if (refreshAgain) await Task.Delay(RefreshSpacing, token); } while (refreshAgain);
-            }
-            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-            catch (Exception error) { refreshFault = error; stream.Cancel(); }
-            finally { refreshRunning = false; }
-        }
+                ["read"] = (_, _) => _ = ReadListAsync(),
+                ["watchCancel"] = (_, _) => spacingCancel = refreshFlight.Token.Register(() => refresh!.Send("SPACING_CANCELLED")),
+                ["unwatchCancel"] = (_, _) => spacingCancel.Unregister(),
+            },
+        });
+        if (refresh.Value.GetValue<string>() == "idle") refreshFlight = (current, token, stream);
+        refresh.Send("REQUEST");
+    }
+
+    private async Task ReadListAsync()
+    {
+        var (current, token, stream) = refreshFlight;
+        try { await RefreshAsync(current, token, notify: true); ServerChanged?.Invoke(); }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { refresh!.Send("CANCELLED"); return; }
+        catch (Exception error) { refreshFault = error; stream.Cancel(); refresh!.Send("FAILED"); return; }
+        refresh!.Send("READ");
     }
 
     // An optional notice like Web: an older body (404) or a failed read only hides it; the next list refresh reads it again.
