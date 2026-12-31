@@ -1,5 +1,6 @@
 import { dirname, join } from 'node:path'
 import { createRunner } from '../diagrams/runner.mjs'
+import keyMachine from './key.machine.json' with { type: 'json' }
 import loginMachine from './login.machine.json' with { type: 'json' }
 import selfCheckMachine from './self-check.machine.json' with { type: 'json' }
 import { createTerminalRegistry, INTERNAL_FIELDS } from './registry.mjs'
@@ -121,18 +122,20 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
       if (checked.reason === 'FOLDER_INSIDE_GIT_REPO' || checked.reason === 'FOLDER_NOT_DIRECTORY')
         throw Object.assign(new Error(checked.reason), { code: checked.reason, status: 409, ...(checked.action ? { action: checked.action } : {}) })
     }
-    // A native key bound by bind_terminal_key replaces a secret key's source.
-    if (existing && input.sshKeyRef && !('keySource' in input)) Object.assign(input, { keySource: null, sshKeyRequest: null })
     // A new host/user/port is a new target: its Aiterm binding, trust and pending key requests belong to the old one.
     const targetChanged = existing && ['host', 'user', 'port'].some(field => field in input && input[field] !== existing[field])
     if (targetChanged) {
       if (confirmHostKey !== undefined) throw Object.assign(new Error('Change the target first, set its SSH key again, then confirm the host key of the new target'), { code: 'INVALID_TERMINAL', status: 400 })
-      Object.assign(input, { bindingRef: null, hostTrust: null, sshKeyRequest: null, sudoKeyRequest: null })
+      Object.assign(input, { bindingRef: null, hostTrust: null })
+    }
+    for (const kind of existing ? Object.values(KINDS) : []) {
+      const given = kind.ref in input
+      const events = [...(targetChanged ? [{ type: 'RETARGET' }] : []), ...(given ? [{ type: input[kind.ref] ? 'BOUND' : 'UNBOUND' }] : [])]
+      if (!events.length) continue
+      const write = keyWrite(existing, kind, ...events)
       // A native key is Aiterm's binding to the old target: not valid for the new one (a card key is, so it stays).
-      if (existing.sshKeyRef && existing.keySource !== 'secret' && !('sshKeyRef' in input)) {
-        await Promise.resolve(credentials?.unbind?.(existing.sshKeyRef, { terminalId: existing.terminalId, purpose: 'terminal.ssh' })).catch(() => {})
-        Object.assign(input, { sshKeyRef: null, keySource: null })
-      }
+      if (!given && write[kind.ref] === null) await Promise.resolve(credentials?.unbind?.(existing[kind.ref], { terminalId: existing.terminalId, purpose: kind.purpose })).catch(() => {})
+      Object.assign(input, write, given ? { [kind.ref]: input[kind.ref] } : {})
     }
     const next = { ...existing, ...input, terminalId: input.terminalId }
     if (confirmHostKey !== undefined) input.hostTrust = await confirm(next, confirmHostKey)
@@ -173,6 +176,33 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
   const PURPOSES = Object.fromEntries(Object.values(KINDS).map(kind => [kind.purpose, kind]))
   const keyError = (code, status, message) => Object.assign(new Error(message), { code, status })
 
+  // key.machine.json, one per terminal and kind. The state is derived from the record and no runner outlives an operation:
+  // the actions build the write, and the registry write inside the terminal's serial slot is the commit.
+  function keyWrite(record, kind, ...events) {
+    const patch = {}
+    const value = record[kind.ref] ? (record[kind.request] ? 'replacing' : 'configured') : record[kind.request] ? 'pending' : 'none'
+    const set = fields => () => { Object.assign(patch, fields) }
+    let current
+    const runner = createRunner(keyMachine, {
+      saved: { id: keyMachine.id, version: keyMachine.version, value, timers: [] },
+      guards: {
+        ssh: () => kind === KINDS.ssh,
+        matches: event => record[kind.request] === event.requestId,
+        native: () => kind === KINDS.ssh && record[kind.source] !== 'secret'
+      },
+      actions: {
+        storeRequest: () => { patch[kind.request] = current.requestId },
+        bindCard: () => { Object.assign(patch, { [kind.ref]: current.handle, [kind.source]: 'secret', [kind.request]: null }) },
+        takeBound: set({ [kind.source]: null, [kind.request]: null }),
+        clear: set({ [kind.ref]: null, [kind.source]: null, [kind.request]: null }),
+        dropRequest: set({ [kind.request]: null }),
+        dropNative: set({ [kind.ref]: null, [kind.source]: null })
+      }
+    })
+    for (const event of events) { current = event; runner.send(event) }
+    return patch
+  }
+
   async function keyTarget(terminalId, kindName) {
     const kind = Object.hasOwn(KINDS, kindName) ? KINDS[kindName] : null
     if (!kind) throw keyError('INVALID_KEY_KIND', 400, 'Key kind must be ssh or sudo')
@@ -185,7 +215,7 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
   const requestKey = (terminalId, kindName, locale) => serial(terminalId, () => requestKeyNow(terminalId, kindName, locale))
   async function requestKeyNow(terminalId, kindName, locale) {
     const { kind, record } = await keyTarget(terminalId, kindName)
-    const patch = { terminalId }
+    const patch = {}
     // Aiterm needs a binding for target + trust: reuse the native one, else create a keyless binding.
     if (kindName === 'ssh' && !record.bindingRef) {
       patch.bindingRef = record.sshKeyRef && record.keySource !== 'secret'
@@ -195,7 +225,7 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
     }
     const { secretRequest } = await credentials.requestTerminalKey({ terminalId, purpose: kind.purpose, label: message('secret.label', { id: terminalId, kind: message(kind.label, {}, locale) }, locale) })
     // Conditional on the snapshot's target: a target change by another writer (trust rebind) would make this binding wrong.
-    const saved = await registry.update(terminalId, { ...Object.fromEntries(Object.entries(patch).filter(([key]) => key !== 'terminalId')), [kind.request]: secretRequest.id },
+    const saved = await registry.update(terminalId, { ...patch, ...keyWrite(record, kind, { type: 'REQUESTED', requestId: secretRequest.id }) },
       stored => stored.host === record.host && stored.user === record.user && stored.port === record.port)
     if (!saved) throw keyError('TERMINAL_CHANGED', 409, 'The terminal changed while the key was being requested; request the key again')
     return { secretRequest }
@@ -206,7 +236,11 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
   async function applyKeyNow({ terminalId, purpose, handle, requestId } = {}) {
     const kind = Object.hasOwn(PURPOSES, purpose) ? PURPOSES[purpose] : null
     if (!kind || typeof handle !== 'string' || typeof requestId !== 'string') return
-    const saved = await registry.update(terminalId, { [kind.ref]: handle, [kind.source]: 'secret', [kind.request]: null }, stored => stored[kind.request] === requestId)
+    const record = await registry.target(terminalId)
+    if (!record) return
+    const write = keyWrite(record, kind, { type: 'ARRIVED', handle, requestId })
+    if (!Object.keys(write).length) return
+    const saved = await registry.update(terminalId, write, stored => stored[kind.request] === requestId)
       .catch(error => { if (error?.code !== 'TERMINAL_NOT_FOUND') throw error })
     if (saved && kind.purpose === 'terminal.ssh') await adoptFirstTrust(terminalId)
   }
@@ -285,7 +319,7 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
     const { kind, record } = await keyTarget(terminalId, kindName)
     // Mika: null = explicit scope cancel (pending cards and any raced binding), so a first pending request is cancelled too.
     await credentials.unbind(record[kind.ref] ?? null, { terminalId, purpose: kind.purpose })
-    return registry.update(terminalId, { [kind.ref]: null, [kind.source]: null, [kind.request]: null })
+    return registry.update(terminalId, keyWrite(record, kind, { type: 'REMOVED' }))
   }
 
   async function check(terminalId) {

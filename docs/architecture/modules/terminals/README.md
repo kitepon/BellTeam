@@ -171,21 +171,7 @@ Test double for execution: `test/helpers/terminals-native-double.mjs` (`fakeConn
 
 Gap found by Admi: Owner HTTP had no key route, `bind_terminal_key` takes an Aiterm-held UUID the Owner never sees, Mika's `credentials.bind` had no live caller, and `target` accepted only a native key. Adopted route, owner terminals (HTTP + registry):
 
-Pending-key lifecycle (per terminal and kind). Every read-then-write on one terminal (put, remove, key request/apply/remove) runs in one per-terminal order, and each key write is conditional inside the registry writer:
-
-```mermaid
-stateDiagram-v2
-  [*] --> NoKey
-  NoKey --> Pending: POST keys/kind -> request id R stored (conditional on unchanged host/user/port; else 409 TERMINAL_CHANGED)
-  Configured --> Pending: POST again (key stays until the new card binds)
-  Pending --> Pending: POST again -> new id R2 replaces R (a late R is ignored)
-  Pending --> Configured: event or current() with requestId == pending R -> ref + keySource secret, request cleared
-  Pending --> NoKey: DELETE -> unbind(ref or null = scope cancel of pending cards) + clear; a late R is ignored
-  Configured --> NoKey: DELETE -> Mika unbind, then clear ref/source/request
-  Pending --> Retarget: host/user/port changed -> request, bindingRef and hostTrust cleared; late R ignored
-  Configured --> Retarget: host/user/port changed -> bindingRef and hostTrust cleared; a native ssh key (Aiterm binding to the old target) is cleared and unbound, a card key stays
-  Retarget --> Pending: POST keys/ssh -> new keyless Aiterm binding for the new target, then confirmHostKey
-```
+Key setting per terminal and kind is [key.machine.json](../../../../src/terminals/key.machine.json). Its state (none, pending, configured, replacing) is derived from the record. Every read-then-write on one terminal (put, remove, key request/apply/remove) runs in one per-terminal order, and each key write is conditional inside the registry writer. A POST stores its request id only while host/user/port are unchanged (else 409 TERMINAL_CHANGED); a newer request replaces the older and a late one is ignored. DELETE unbinds (null = scope cancel of pending cards) before it clears. A new host/user/port also clears bindingRef and hostTrust; a native ssh key is cleared and unbound, a card key stays; the next POST keys/ssh makes a keyless Aiterm binding for the new target.
 
 `confirmHostKey` together with a target change is refused (confirm the new target after its binding exists). A trust rebind from the observer is conditional on the record revision it read. `core.close()` stops taking events, then joins startup reconciliation and every in-flight key operation before the mount closes the credential provider. Key kinds are only the own keys `ssh` / `sudo`; events apply only with `requestId` equal to the pending request (Mika adds `requestId` to the event and `current`).
 
