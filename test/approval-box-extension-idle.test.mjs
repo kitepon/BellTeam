@@ -77,29 +77,34 @@ test('F1: a chart whose epoch+version did not move is not read again by the next
 })
 
 test('IPC headroom: 8 concurrent UI read calls do not reject a refresh write tick with APPROVALS_NOT_ACCEPTED', async () => {
-  const p2c = new EventEmitter(), c2p = new EventEmitter()
-  const parentTransport = Object.assign(c2p, { send: msg => setImmediate(() => p2c.emit('message', msg)), kill() {} })
-  const childTransport = Object.assign(p2c, { send: msg => setImmediate(() => c2p.emit('message', msg)) })
-  let releaseReads = null
+  const parentTransport = new EventEmitter(), childTransport = new EventEmitter()
+  for (const [local, peer] of [[parentTransport, childTransport], [childTransport, parentTransport]]) {
+    local.connected = true
+    local.send = (frame, callback) => queueMicrotask(() => { peer.emit('message', frame); callback?.() })
+    local.disconnect = () => { local.connected = false; local.emit('disconnect') }
+  }
+  let releaseReads = null, entered = 0, allEntered = null
   const holdReads = new Promise(resolve => { releaseReads = resolve })
+  const eightInFlight = new Promise(resolve => { allEntered = resolve })
   const core = {
     release() {},
-    byDecision: async () => { await holdReads; return null },
+    byDecision: async () => { if (++entered === 8) allEntered(); await holdReads; return null },
     refresh: async () => ({ seq: 0, events: [], summary: null }),
   }
   const dispatcher = createApprovalsDispatcher({ core })
-  createApprovalsChildChannel({ dispatcher, event: childTransport, versionId: null })
+  const child = createApprovalsChildChannel({ dispatcher, event: childTransport, versionId: null })
   const parent = createApprovalsParentChannel(parentTransport, { generation: 'g1', onEffect: async () => null })
   await parent.control('initialize', { generation: 'g1', mode: 'bootstrap' })
   await parent.ready
   await parent.control('resume', {})
 
   const reads = Array.from({ length: 8 }, (_, i) => parent.request('byDecision', { id: `K-READ0${i}` }))
-  await new Promise(resolve => setTimeout(resolve, 20))
+  await eightInFlight
   await assert.rejects(() => parent.request('byDecision', { id: 'K-READ99' }), { code: 'APPROVALS_NOT_ACCEPTED' })
   const refreshOut = await parent.request('refresh', { since: 0 })
   assert.deepEqual(refreshOut, { seq: 0, events: [], summary: null })
   releaseReads()
   await Promise.all(reads)
-  parent.dispose()
+  parent.reaped()
+  child.close()
 })
