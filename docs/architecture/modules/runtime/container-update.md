@@ -2,30 +2,7 @@
 
 runtime所有エピネル。Root container-update-host-contract/update-center-api/update-catalog-root-contract（2026-11-03）を実装する。OS条件はEmma container-update-host-source-conditions-20261103。この文書はHost版source契約で、各設置先の配置・稼働は固定版の導入原本で確認する。
 
-```mermaid
-flowchart TD
-  UI[認証済みアプリ / 同じ許可済みBot運用] --> Common[Molly: plan・requestId・再起動確認]
-  Common --> Client[runtime: 固定Unix client / NDJSON64KiB・5秒]
-  Client --> Socket[固定socket / peer Host UID1001 / 同時16]
-  Socket --> Capacity[Handler capacity / 16 active / wait for a free slot]
-  Capacity --> Host[root限定受付 / path・env・shellを受けない]
-  Catalog[Centi: 正式発行の公式検証] --> Store[root immutable catalog / 鮮度・失効・単調採用]
-  Store --> Host
-  Host --> Plan[root保存plan / target・current前提・5分期限]
-  Plan --> Ledger[requestId永続ledger / 同ID同planは照会 / 異plan409]
-  Ledger --> Unit[別system manager worker.service / Restart=no]
-  Unit --> Bound[worker一回claim・lock / ledger fsync・受領ACK]
-  Bound --> Accepted[永続受領＋worker束縛後だけaccepted]
-  Unit --> Installer[固定root closureの既installer / 保持・起動・戻し]
-  Unit --> Module[同image固定module installer / code・receipt配置だけ]
-  Module --> Recheck[親prepareReleaseで配置・互換を再検査]
-  Recheck --> Exchange[同module controllerの実交換 / 他module・親は継続]
-  Installer --> Verify[実CID・immutable image・source・health確認 / 一時的な失敗は最大3回確認し直し、毎回の例外をverify.logへ]
-  Verify --> Result[同requestIdへdurable終端 / cleanup失敗分離]
-  Result --> Client
-  Client --> Get[同ID get / ledger排他を待機して再読]
-  Get --> Result
-```
+Flows: dynamic view `runtime_container_update`, `runtime_catalog_fetch`, `runtime_mounts_admission` in [module.c4](module.c4).
 
 標準の公開installerに同梱するmodule導入経路は[箱同梱module導入](module-installer.md)が正本。以下は既Host機構およびcontainer全体更新を跨ぐworkerの契約であり、標準導入にHost構築を要求するものではない。
 
@@ -85,17 +62,6 @@ When the installer exits nonzero or the new body is not confirmed, `execute_inst
 
 With `new_binds=True`, a model mount that has no running mount at its target passes only when all of these hold: type `bind`; absolute target and source; the target is not equal to, under, or a parent of any running mount destination. Every other model mount still matches exactly (destination, type, RW, source; volume name/subpath/nocopy). Protection kept: the recreate reattaches every existing bind/volume to the same data, and a new bind cannot shadow or split an existing mount. New volumes, and a model that drops a running mount, are unchanged (still refused / not checked as today). No new guard: this narrows an existing refusal.
 
-```mermaid
-flowchart TD
-  Model["installation/normal.json mount"] --> Match{"running mount at target?"}
-  Match -->|yes| Exact["exact match required (as before)"]
-  Match -->|"no, admission (new_binds)"| New{"bind, absolute, no overlap with running destinations?"}
-  Match -->|"no, after start / probe / configure"| Refuse["HOST_UPDATE_STORAGE_BINDING"]
-  New -->|yes| Pass["admitted; swap recreates with the new bind"]
-  New -->|no| Refuse
-  Pass --> After["after start: verify() requires the bind on the new body"]
-```
-
 catalog(componentId)はHost nativeの選択1recordだけを64KiB以内で返す。publication status/checkedAt/errorはfeed取得確認を表し、catalog署名受入/期限と実稼働版から分ける。定期供給の失敗を更新なしへ置換しない。署名済失効unionを耐久保持、古いcatalog採用/同時刻別digestを拒否、catalog資材公開後にactivation保存が失敗した場合もplanを止めて同資材のrepairでだけ解消する。
 
 専用のtest/helpers/container-updater-systemd.pyは、disposable root/systemd環境で実peer1001/別service cgroup/受付停止後worker継続/同ID再照会/socket親inode保持を確認する入口。engine・署名は人工なのでその証明へ加算しない。本coding環境はUID1000/systemd tools無しで未実行、供給側native VMへ接続する。
@@ -128,19 +94,9 @@ Production 481e8d18, 06:52 JST: with all 16 handlers busy the bounded backlog fi
 | Connect refused with EAGAIN | nothing sent → wait 50 ms, connect again (any operation, `start` included) while the call's existing deadline (5 s, checkCatalog 360 s) lasts | runtime client |
 | Send / read | one frame out, one closed reply in; failure after connect stays typed UNREADABLE, never resent | runtime client |
 
-```mermaid
-flowchart LR
-  Call[call operation] --> Connect[connect fixed socket]
-  Connect -->|connected| Send[write one frame] --> Reply[closed reply or typed failure]
-  Connect -->|EAGAIN, nothing sent, deadline left| Wait[50 ms] --> Connect
-  Connect -->|other error, or deadline spent| Failure[UNREADABLE path + errno]
-```
-
 Exit: the backlog drains as handlers finish, so the next connect is accepted and the call continues; the executor's poll then reads the completed install and goes on to apply. Only an EAGAIN that outlasts the call's own deadline surfaces as before. Other connect errors (ENOENT, ECONNREFUSED: no updater listening) and every post-connect failure are unchanged.
 
-
 The 2026-11-07 durable job / real readiness / restart-limit contract is canonical in [update-jobs.md](update-jobs.md). It supersedes unknown-as-job-state and worker-bound-only acceptance text for new jobs. Legacy historical receipts remain unchanged.
-
 
 ## Module capability acquisition failures (Z-a3)
 
@@ -152,20 +108,6 @@ The 2026-11-07 durable job / real readiness / restart-limit contract is canonica
 | Bind local source | fixed distribution read/parse + reply source → supported/source mismatch OR typed local UNREADABLE | runtime client |
 | Expose planning outcome | capability reason or thrown acquisition error → common plan failure | integration |
 
-```mermaid
-flowchart LR
-  Plan[Common prepareStep planning] --> Read[Runtime fixed capabilities call]
-  Read --> Reply[Validated reply]
-  Read --> Failure[Typed socket or protocol failure]
-  Reply --> Source[Fixed local distribution source read]
-  Source --> Compare[Existing source and protocol comparison]
-  Source --> Local[UNREADABLE fixed path and bounded reason]
-  Compare --> Capability[Supported or explicit incompatibility reason]
-  Capability --> Plan
-  Failure --> Plan
-  Local --> Plan
-```
-
 The failure path leaves the read immediately and releases its socket through the existing finish path. A later explicit plan can read again after the concrete connection/file problem is repaired; no persistent gate or retry is added. Same-source enforcement remains unchanged. Historical generic refusals cannot be retrospectively labeled timeout or source mismatch because their subreason was discarded.
 
 ## operation.json has one lock for every replace (2026-11-09 JST)
@@ -174,46 +116,17 @@ Cause (found from intermittent `test_durable_acceptance…` errors): `read_json`
 
 Every write of `operations/<id>/operation.json` now happens under `state/ledger.lock` (the `applying` write was the only one outside it), so a locked reader never overlaps a rename. No field, state or failure output changes.
 
-```mermaid
-flowchart LR
-  Worker[worker: accepted / applying / final] -->|ledger.lock| Op[(operation.json)]
-  Front[start / get / job] -->|ledger.lock| Op
-```
-
 ## Host catalog fetch retries transient GitHub failures (2026-11-09 JST)
 
 Cause (Web791+801, Centi's receipt): the official catalog `updates-20261109T075719Z` (cde9b78f, 31476 B) was published and the running body's reader accepts its bytes, but `POST /api/updates/catalog-check` returned `publication.status: failed`, `HOST_UPDATE_PUBLICATION_UNCONFIRMED`, and `/api/updates` kept catalog 17c61149. `container-update-host.py:_refresh_catalog` read the GitHub release list, `catalog.json` and its bundle with one 15 s request each; github.com was flapping 200/504 for these exact asset URLs (a cached 504 per URL string), and one failed read failed the whole check. That give-up named no protection.
 
 `fetch_publication` now retries transient failures (HTTP 408/425/429/500/502/503/504, network errors, timeout or truncated reads) with 2..15 s backoff in a retry scheduling window of 60 s per read; the last request retains the existing 15 s socket timeout. For `https://github.com/kitepon/BellTeam/releases/download/...` URLs every retry adds a one-off `?attempt=<n>-<ns>`: same host and path, and the bytes still go through the unchanged signature/verifier/pointer path. Other HTTP statuses and redirect-policy failures raise at once. After the window the check records `failed` as before; the 30-minute refresh timer and the next on-demand check are the exit.
 
-```mermaid
-flowchart LR
-  Read[GET list / catalog / bundle] -->|200| Verify[verify_and_install_catalog: signature + reader]
-  Read -->|transient| Wait{schedule next retry within 60 s?}
-  Wait -->|yes: sleep, release URL gets a one-off query| Read
-  Wait -->|no| Failed[refresh.json status failed]
-  Read -->|other status / redirect policy| Failed
-  Failed -.->|30 min timer or next catalog-check| Read
-```
-
 Impact: `scripts/container-update-host.py` (`fetch_publication`, `_refresh_catalog`) and its test. The host copy is installed from the body image, so this takes effect with the next approved body swap; until then the running host keeps the single read and recovers on the next timer/check that reaches GitHub cleanly.
 
 ## Catalog lookup cost
 
 `HostUpdater.catalog(requested)` proves that no release newer than `state.json` is on disk. Reading every release for that on every call made `update.sock` back up (EAGAIN) once 725 releases had piled up.
-
-```mermaid
-flowchart LR
-  L[catalog lookup] --> S[read state.json]
-  L --> D["list catalog/releases, 64-hex names only"]
-  D -->|name not in memo| R[read installation.json once] --> V[parse publishedAt] --> M[(HostUpdater memo: name -> publishedAt)]
-  D -->|name in memo| M
-  M --> G{publishedAt <= state.publishedAt}
-  G -->|no| E[HOST_UPDATE_CATALOG_COMMIT_INCOMPLETE]
-  G -->|yes| C[read and hash the requested catalog]
-  A[accept_catalog under catalog.lock] --> W[write state.json] --> P[prune superseded releases] --> X[(catalog/releases and catalog/runtime)]
-  B[installer start] --> L --> O[bind update.sock]
-```
 
 | Contract | |
 | --- | --- |
@@ -229,22 +142,11 @@ flowchart LR
 
 Ships with the Body / host updater release.
 
-
 ## Removal of old module releases
 
 Cause: `install()` in `scripts/install-web-gateway-release.py` publishes every module release to `<private>/<component>/releases/<sha256>` and nothing removed one; only the catalog store was pruned (`prune_catalogs`).
 
 Releases are moved aside only while no Body or module process exists, so no guard against a running one is needed. No RPC, no new process, no user step.
-
-```mermaid
-flowchart LR
-  Install[install.sh: old Body removed] --> Prepare[state-maintenance prepare]
-  Prepare --> Server[state-maintenance to-server, root, exclusive flock on private]
-  Records[state/COMPONENT-release.json] --> Server
-  Ledger[state/update-ledger/ledger.json] --> Server
-  Server -->|after migrateServerState returned: rename| Aside[(.remove-*)]
-  Aside --> Sweep[module-installer start: delete in background]
-```
 
 Port: `runStateMaintenance(command)` in `src/server-state-transfer.mjs`. It writes the command's one JSON line to stdout first; only for `to-server` it then calls `retireModuleReleases`. `prepareServerStateRuntime` and `migrateServerState` do not remove anything.
 

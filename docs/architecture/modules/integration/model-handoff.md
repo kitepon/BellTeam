@@ -4,24 +4,7 @@ Z-b2 connection binding: parent/dispatcher ConfigurationIntents receives `runtim
 
 所有モリー。consumer内部は[execution](../execution/model-handoff.md)、元deliveryの一件readは[conversation](../conversation/README.md)の正本に従う。
 
-```mermaid
-flowchart LR
- Seat[元HTTPで解決したseat / launch claim] --> Handler[元SDK tools/call / fullExtra]
- Handler --> Context[同invocation 閉8context]
- Context --> Scoped[同graph administration.configureFromMcp]
- Factory[検証済み現factoryの能力] --> Ports[親の世代別storage view]
- Ports --> Consumer
- Factory --> Advertise[要求ごとのMCP能力 / invoke直前の同generation照合]
- Advertise --> Scoped
- Scoped --> Consumer[execution固定dispatch / 作者consumer]
- Consumer --> Anchor[private storage.deliveryAnchor]
- Anchor --> Scope[同actor conversationAssembly.run]
- Scope --> Read[同facade.store.deliveryAnchor / 実completion直接return]
- Consumer --> Return[閉value・handoffMetadata]
- Return --> Body[既通常tool本文へvalueだけ]
- Return --> Meta[元responseだけ reserved _meta]
- Shared[親共有AitermClient] --> Consumer
-```
+流れの図: `integration_model_handoff`（`diagrams show integration_model_handoff`）。
 
 seat-mcpはSDK handlerの第2引数をそのまま捕捉し、元requestIdの型、実AbortSignal、HTTPで解決したactor/launch claim、元params._metaのnative_callを同invocationの閉8contextへ渡す。budgetはnullで、executionが一回5秒capture窓を所有する。tool引数をhost contextへ採用しない。既本人/引数/変更認可を通ったconfigureだけを同graphの安定facadeへ渡し、内部HTTPへのJSON化で元signalやcontextを失わない。
 
@@ -39,14 +22,7 @@ loaderの検証済み同namespace `EXECUTION_METHODS.dispatch` に `administrati
 
 ## Shared rate-limit fallback read
 
-```mermaid
-flowchart LR
-  Descriptor[Selected Execution factory capability] --> Parent[Parent binds the optional continuation port]
-  Reader[Execution continuation] -->|rateLimitFallback with no arguments| Parent
-  Parent -->|Fresh system context for settings.rateLimitFallback| Usage[Usage settings facade]
-  Usage -->|Current revision and ordered patterns| Parent
-  Parent -->|Record or null for unsupported Usage| Reader
-```
+流れの図: `integration_model_handoff`（`diagrams show integration_model_handoff`）。
 
 The parent adds `ports.continuation.rateLimitFallback()` per factory selection, including replacement and rollback. It requires the selected factory's `EXECUTION_RATE_LIMIT_FALLBACK === true` capability and a Usage facade with the [fallback read method](../usage/rate-limit-fallback.md#public-contract). Without either one, the parent omits the key. Each call captures a fresh Usage system context. The parent returns the Usage record as received, maps only `RATE_LIMIT_FALLBACK_UNAVAILABLE` to `null` for older children, and propagates other errors. Usage owns validation and storage. Execution owns matching and applying the fallback patterns.
 
@@ -120,13 +96,6 @@ storage viewは関数の形状を選ぶが、呼出し時には次の既host値�
 
 ## 公開モデル一覧とCLI導入状態
 
-```mermaid
-flowchart LR
-  HTTP["Owner HTTP /api/models"] --> Catalog["bootstrap の共有 LiveModelCatalog"]
-  Members["Members models.read"] --> Catalog
-  Catalog -->|"読み取り時の CLI 状態"| Usage["既存 Usage harnessCli window"]
-  Catalog -->|"未導入以外・旧Usageに結果なし"| MCP["席と同じ登録で Aiterm agent_models"]
-  Usage -->|"既知の未導入"| Wait["HARNESS_NOT_INSTALLED"]
-```
+流れの図: `integration_models`（`diagrams show integration_models`）。
 
 通常起動では Usage の組立後に共有カタログを作り、読み取り時に同じ Usage の CLI 状態を参照する。既知の未導入は HTTP のモデル行と Members のモデル照会で同じ理由を返す。導入後は既存の席権限の Aiterm で公式モデル一覧を読む。旧 Usage から対象の状態が得られない場合は既存の Aiterm 照会を続ける。公開 API、状態の書き手、IPC は同じ。

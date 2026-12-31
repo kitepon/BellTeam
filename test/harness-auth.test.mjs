@@ -297,6 +297,41 @@ test('初期設定のrelogin: falseは、認証済みの所からログインを
   assert.equal(Object.hasOwn(client.calls.at(-1)[1], 'relogin'), false)
 })
 
+test('同じキーの状態の確認は、まだ始まっていない読み取りを分け合い、始まった読み取りと変更の後には乗らない', async () => {
+  const reads = []
+  let official = 'authenticated'
+  const client = { async call(name, args) {
+    if (args.action !== 'status') return receipt({ status: official })
+    const answer = official
+    return new Promise((resolve, reject) => reads.push({ done: () => resolve(receipt({ status: answer })), fail: () => reject(new Error('down')) }))
+  } }
+  const auth = new HarnessAuth({ bots, client })
+  const turn = () => new Promise(resolve => setImmediate(resolve))
+
+  const first = [auth.status('codex'), auth.status('codex')], other = auth.status('grok')
+  await turn()
+  assert.equal(reads.length, 2) // one codex read for two callers; grok reads on its own
+  official = 'blocked' // changes outside the queue while the read runs
+  const late = [auth.status('codex'), auth.status('codex')]
+  reads[0].done(); reads[1].done()
+  assert.deepEqual((await Promise.all(first)).map(value => value.auth.status), ['authenticated', 'authenticated'])
+  await other; await turn()
+  assert.equal(reads.length, 3)
+  reads[2].done()
+  assert.deepEqual((await Promise.all(late)).map(value => value.auth.status), ['blocked', 'blocked'])
+
+  const before = auth.status('codex'), cancelled = auth.cancel('codex'), after = auth.status('codex')
+  await turn(); reads[3].done(); await before; await cancelled; await turn()
+  assert.equal(reads.length, 5) // the status behind the change reads anew
+  reads[4].done(); await after
+
+  const failed = [auth.status('codex'), auth.status('codex')]
+  await turn(); reads[5].fail()
+  for (const result of failed) await assert.rejects(result, /down/u)
+  const again = auth.status('codex')
+  await turn(); assert.equal(reads.length, 7); reads[6].done(); await again
+})
+
 const laneReply = { structuredContent: { schema: 'aiterm.agent-auth-result.v1', status: 'authenticated' } }
 const tick = () => new Promise(resolve => setImmediate(resolve))
 
@@ -312,12 +347,13 @@ test('a slow terminal delays no other login (F63)', async () => {
 test('same login stays in order past a rejection, and settled lanes are dropped (F63)', async () => {
   const calls = []
   const auth = new HarnessAuth({ bots: new Map(), client: { call: () => new Promise((resolve, reject) => calls.push({ resolve, reject })) } })
-  const first = auth.status('claude'), second = auth.status('claude', { slot: '1st' }), third = auth.status('claude', { slot: undefined })
+  // A start between two reads keeps all three as separate entries (equal waiting reads would share one).
+  const first = auth.status('claude'), second = auth.start('claude', { slot: '1st' }), third = auth.status('claude', { slot: undefined })
   const failed = assert.rejects(first, /first/u)
   await tick(); assert.equal(calls.length, 1)
   calls[0].reject(new Error('first')); await failed
   await tick(); assert.equal(calls.length, 2)
-  calls[1].resolve(laneReply); await second
+  calls[1].resolve({ structuredContent: { ...laneReply.structuredContent, status: 'waiting' } }); await second
   await tick(); assert.equal(calls.length, 3)
   calls[2].resolve(laneReply); await third
   await assert.rejects(auth.status('codex', { terminalId: 5 }), { code: 'HARNESS_AUTH_TERMINAL_INVALID' })

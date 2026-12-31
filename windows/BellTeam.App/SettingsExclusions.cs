@@ -28,7 +28,7 @@ public sealed partial class SettingsWindow
         var page = NewPage(SettingsPage.Exclusions); var area = new StackPanel(); page.Children.Add(area);
         page.Children.Insert(1, Text(RunningExclusions.Explain, 13, Secondary, null, new Thickness(4, 4, 4, 10)));
         RunningExclusionsRead? failure = null; string? readError = null, note = null; bool reading = false, again = false; var attempt = 0; string? removing = null;
-        CancellationTokenSource? wait = null;
+        var retryWait = new ReadRetry((failed, stop) => Task.Delay(LatticeChart.BackoffMs(failed), stop), token);
         void Render()
         {
             area.Children.Clear();
@@ -54,7 +54,7 @@ public sealed partial class SettingsWindow
         async Task ReadAsync()
         {
             if (reading) { again = true; return; }
-            wait?.Cancel();
+            retryWait.Cancel();
             do
             {
                 reading = true; again = false; Render();
@@ -67,15 +67,9 @@ public sealed partial class SettingsWindow
                 }
                 reading = false; RefreshRows(); Render();
             } while (again);
-            if (readError is not null) _ = RetryAsync();
+            if (readError is not null) retryWait.Schedule(attempt++, ReadAsync);
         }
         // A failed read waits 1, 2, 4 … 30 s and tries again while the page is open; the page itself is ready after the first answer.
-        async Task RetryAsync()
-        {
-            var pause = wait = CancellationTokenSource.CreateLinkedTokenSource(token);
-            try { await Task.Delay(LatticeChart.BackoffMs(attempt++), pause.Token); } catch (OperationCanceledException) { return; }
-            await ReadAsync();
-        }
         async Task RemoveAsync(string id, string summary)
         {
             if (removing is not null) return;

@@ -365,7 +365,7 @@ test('http qts-session + pin: the module logs in to QTS (base64 password), adds 
     assert.equal(r.status, 200); assert.equal(seen[0], 'login monitor nas-pass-9876543'); assert.match(seen[1], /^POST \/cgi-bin\/disk\/qsmart.cgi func=summary&dev_id=00000001&sid=SID1abcdef$/u); assert.ok(!Buffer.from(r.body, 'base64').toString().includes('SID1abcdef'))
     const g = await call({ method: 'GET', path: '/cgi-bin/disk/snapshot.cgi?func=x&sid=EVIL' }); assert.equal(logins, 1); assert.match(seen[2], /^GET \/cgi-bin\/disk\/snapshot.cgi\?func=x&sid=SID1abcdef /u) // the session is kept
     expireNext = true; const e = await call({ method: 'POST', path: '/cgi-bin/disk/qsmart.cgi', body: Buffer.from('func=smartinfo').toString('base64') }); assert.equal(logins, 2); assert.match(Buffer.from(e.body, 'base64').toString(), /Health/u) // renewed once, answer returned
-    await assert.rejects(call({ method: 'GET', path: '/cgi-bin/x' }, { ...fields, http_pin_sha256: pin.replace(/^../u, '00') }), /request failed/u) // another certificate is refused
+    await assert.rejects(call({ method: 'GET', path: '/cgi-bin/x' }, { ...fields, http_pin_sha256: pin.replace(/^../u, pin.startsWith('00') ? '11' : '00') }), /request failed/u) // another certificate is refused
     assert.equal(g.status, 200)
     const mp = await call({ method: 'POST', path: '/cgi-bin/filemanager/utilRequest.cgi?func=upload', headers: { 'content-type': 'multipart/form-data; boundary=XX' }, body: Buffer.from('--XX\r\nbinary\r\n--XX--\r\n').toString('base64') })
     assert.equal(mp.status, 200); assert.match(seen.at(-1), /^POST \/cgi-bin\/filemanager\/utilRequest.cgi\?func=upload&sid=SID\d+abcdef --XX\r\nbinary\r\n--XX--\r\n$/u) // multipart: sid in the query, body untouched

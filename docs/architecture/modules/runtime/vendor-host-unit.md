@@ -6,13 +6,7 @@ Owner: Molly (assembly, image, compose, swap behaviour). Behaviour and protocol:
 An opt-in sibling compose service `vendor-host`: the Body image, entry `src/auth-mediation-vendorhost.mjs`. It gets the secrets of the calls in flight, makes the vendor calls and parses the answers.
 
 ## Function and data flow
-```mermaid
-flowchart LR
-  P["vendor-host-prepare (one-shot, uid 1001)"] -->|"creates the folder, 0770"| F[("state/auth-mediation/vendor-socket")]
-  C["auth-mediation child in the Body (uid 1001)"] -->|"connect, hello, call"| S["vendor.sock (uid 1003, gid 1001, 0660) in that folder"]
-  H["vendor-host (uid 1003, gid 1001)"] -->|"binds"| S
-  H -->|"DNS and public HTTPS only"| X["SwitchBot / Nature Remo / Tuya"]
-```
+Flows: dynamic view `runtime_auth_mediation_parent` in [module.c4](module.c4).
 
 ## Mounts and identity
 | Item | Value | Protects |

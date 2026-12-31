@@ -18,20 +18,7 @@ Owner: Molly (runtime/integration). Bug: `bug-body-restart-45s-outage-20261228` 
 
 ## Shutdown flow
 
-```mermaid
-flowchart TD
-  S[SIGTERM] --> I[no new startup step or dispatch; execution contact persists markers, bound 10 s]
-  I --> N[lattice facade stop: no new nudge, deliver or refresh]
-  N --> K[stopping flag, then kill live wait / schedule commands - members port]
-  K --> C1[stop intake: quiesce endpoint, timers, directMessages.stop]
-  C1 --> L[close listeners]
-  L --> U[userToolRelay.closeAll: after the remote seat listener]
-  U --> P[in parallel: work-graph, and the chain approval-box-extension, lattice facade writes, lattice child]
-  P --> Q[directMessages.close, conversation, transport]
-  Q --> A[auth-mediation relay, caller sockets, child]
-  A --> M[members, usage, diagnostics, in the current order]
-  M --> G[gateway last, then exit when the event loop is empty]
-```
+Flows: dynamic view `runtime_body_shutdown` in [module.c4](module.c4).
 
 The kill starts before `directMessages.stop()`, so commands end even if the grace runs out. When the `seat-clones` child is present, its close (`seatClonesModule`) keeps its current place, before lattice and the providers its effects call.
 
