@@ -40,7 +40,8 @@ test('Bot別のPATH・npm導入先・複雑な環境変数を子プロセスへ�
   assert.ok((await lstat(envB.SQLITE_TMPDIR)).isDirectory())
   for (const env of [envA, envB]) {
     assert.equal(env.GH_CONFIG_DIR, '/srv/bellteam/shared/tools/github/gh')
-    assert.equal(env.GIT_CONFIG_GLOBAL, '/srv/bellteam/shared/tools/github/gitconfig')
+    assert.equal(env.GIT_CONFIG_SYSTEM, '/srv/bellteam/shared/tools/github/gitconfig')
+    assert.equal(env.GIT_CONFIG_GLOBAL, undefined)
     for (const role of ['AUTHOR', 'COMMITTER']) {
       assert.equal(env[`GIT_${role}_NAME`], BOT_GIT_IDENTITY?.name)
       assert.equal(env[`GIT_${role}_EMAIL`], BOT_GIT_IDENTITY?.email)
