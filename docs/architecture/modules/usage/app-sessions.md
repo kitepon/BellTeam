@@ -16,35 +16,6 @@
 
 ## 2. Login (data flow)
 
-```mermaid
-sequenceDiagram
-  participant App
-  participant B as Body (public server)
-  participant U as Usage child (home part)
-  participant W as Operator (BELLTEAM_HOME_OPERATOR)
-  participant H as Host user (console)
-  Note over B,U: unbound: the body asks home.setupCode and prints it to its own stderr (docker logs); again when the last one is older than 9 min
-  H->>App: reads the setup code from the server console (first binding only)
-  App->>B: POST /api/home/login/nonce
-  B->>U: home.handle (method, path, peer, optional bearer and body)
-  U-->>App: {nonce} (stateless, 120 s)
-  App->>W: sign in with Apple/Google, ProveStart(audience, nonce, ticketFor)
-  W-->>App: proof code
-  App->>B: POST /api/home/login/prove {code, audience, nonce, kind, setupCode?, ticketFor}
-  B->>U: home.handle
-  U->>W: prove/take (anonymous, audience = the address the app used)
-  W-->>U: {k, passId, ticket, entitlements}
-  alt unbound server and right setup code
-    U->>U: register audience, bind owner = account k, enforced = true
-  else bound and k is the owner
-    U->>U: new session
-  else another account
-    U-->>App: 403 NOT_OWNER_ACCOUNT
-  end
-  U->>U: save login-home.json, publish row homeLogin
-  U-->>App: {token (once), sessionId, state, entitlements}
-```
-
 A request after login: the app sends `Authorization: Bearer <token>`; in Enforced the body's guard maps `sha256(token)` to a session in the published set (no call to the child). Anything else is 401. The console path: `bellteam-console issue` prints a code, `POST /api/home/login/console {code}` returns a console session (no pass, no operator); on an unbound server it binds `console` as the owner.
 
 ### 2a. Server login mode
@@ -104,26 +75,6 @@ Who may do what: any session of the owner's account may list and end any listed 
 
 **Data flow**
 
-```mermaid
-sequenceDiagram
-  participant A as Any app (owner's session)
-  participant P as Phone (store pass)
-  participant B as Body (guard, /api/home route)
-  participant U as Usage child (home part)
-  participant W as Operator
-  A->>B: GET /api/home/sessions (Bearer)
-  B->>U: home.handle
-  U-->>A: sessions with current and passId (account rows)
-  P->>W: stop(passId) (shut this device out)
-  W-->>P: ok (that pass is refused from now on)
-  P->>B: DELETE /api/home/sessions/{id}
-  B->>U: home.handle -> endSession
-  U->>U: save login-home.json, publish row homeLogin without that token hash
-  U-->>P: {ok:true}
-  B->>B: accept(row): close that session's open /api/events
-  Note over B,W: without the DELETE the session ends at the next ticket check (operator answers 401), at most 10 min + one 60 s sweep
-```
-
 **State of one listed session** (extends section 3)
 
 ```mermaid
@@ -158,14 +109,6 @@ The login start/poll, second hand, requests, `deny`, "add an app" code and the s
 Each app row builds, on this section: the sign-in screens of 7f (probe, sign-in, wait, setup-code field, QR handoff; no console-code field in an official app), the setup-code binding screen (a setup code goes with `start`; it is shown on the server console, not in an app), the requests screen (approve / deny), "add an app" (code display) and the session list with revoke. Token storage is the app's: Windows DPAPI file, Linux 0600 file (libsecret later), Android Keystore-backed preferences, Apple Keychain (shared access group), Web the cookie.
 
 **First-run order, the same on every app (Tronie's ruling, 2026-11-22).** The first screen of an app is sign-in and the account, never the server address. Neon found that the Android release app showed アカウントと購読 only after a server was connected, so a person with only an Android phone could never buy. The order is:
-
-```mermaid
-flowchart LR
-  A["1. Sign in with Apple or Google<br/>the account and purchase screen (アカウントと購読)"] --> B{"Does this device hold a store receipt?"}
-  B -->|"yes (a store device with a contract)"| C
-  B -->|"no"| Q["2. QR approval from the person's own phone<br/>(スマホで購読を引き継ぐ)"]
-  Q --> C["3. Server connection<br/>the address, and the setup code at the first binding"]
-```
 
 1. **Sign-in and the account screen.** Apple or Google sign-in (7f), then アカウントと購読 where the person can buy or see 購読中です。 No server is needed for this step.
 2. **QR approval**, only when the device has no store receipt: the handoff block of 7f; the person's own phone approves.

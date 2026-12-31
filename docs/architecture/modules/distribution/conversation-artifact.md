@@ -2,20 +2,6 @@
 
 配布所有センチ。Root conversation-update-contract v1（133222cf）が横断正本。唯一writer/実互換exportはN102、C/channel/controller/FDはEpi、親facade/通常mainはMolly、execution callback lifetimeはKiroが所有する。
 
-```mermaid
-flowchart LR
-  Source[通常main固定source / N102実exportとliteral closure] --> Pack[clean Git / prod npm / 完全inventory]
-  Pack --> Archive[conversation固定entry / Node26 / protocol1]
-  Archive --> Probe[専用使い捨て両native / 実C1001 / readonly restore]
-  Probe --> Sign[専用publish-conversation / 公式OIDC]
-  Policy[固定repoID/main/workflow/trustroot / archive-source-signer pin] --> Verify[同FD公式gh / schema・7値全一致]
-  Sign --> Verify
-  Verify --> Runtime[Epi固定roothelper/reader / parent controller]
-  Runtime --> ABA[builtin→同source署名→builtin / 最新state保持]
-  Catalog[正式catalog5key / producer-runtime同7値] --> Runtime
-  Busy[長い人工AI・全callback/非await報告未終端] --> Keep[60秒busy旧resume / 新子0 / abort0 / 再送0]
-```
-
 component=conversationだけを既固定allowlistへ追加する。entry=payload/src/conversation-entry.mjs、runtime=os linux/arch amd64又はarm64/nodeMajor26/parentProtocol1/stateSchema:null/stateCompatibility。stateCompatibilityはRootのdirectRecordSchemas/roomRecordSchemas/roomSchema/scheduleSchema/selfTurnsSchema/imageMimeTypes/readerContractの厳密7key・値・配列順。N102のsrc/conversation/state-compatibility.mjs CONVERSATION_STATE_COMPATIBILITYとassertを一正本にし、producerは固定source実exportへ全一致assert。配布期待値は固定Root契約を検証するための写像であり、writerの代替schema/実state検証を作らない。verifierはarchive JSを実行しない。
 
 catalogもconversationだけnodeMajor,parentProtocol,stateSchema,containerUpdate,stateCompatibilityの厳密5key、26/1/null/null/実7値。未知/不足/余剰/型変換/部分一致/配列順違い、catalog/archive/consumer/source/platform/digest不一致を拒否。validate_conversation_archive(release,manifest,consumer_state)を公開し、既membersの関数と他4componentの型/意味は保持する。正式catalog producerは既公開asset SHA-size/専用公式署名/完全inventoryと現実exportを照合する。正式catalog/Release発行自体は別条件。
@@ -43,19 +29,6 @@ N102 f0fa4652の固定wrapper/無引数probeとEpi7a73267の共通reader/control
 ## 同imageの状態保持・根寿命fixture
 
 `verify-conversation-image.yml`は同sourceの既auto imageと専用署名runを固定して両nativeへpullし、既有限allocation/cleanupを再利用する。通常C/UID1001の人工supervisorから実`createApplicationRuntime`を作り、既bootstrapの通知だけ人工化する。会話の既定C/prepareRelease/loader/controllerと実親facadeは置換しない。既公開createProcessのspawnを観測し、onEffectへ業務helperの固定人工observer三口を渡す。
-
-```mermaid
-flowchart LR
-  Inputs[同source imageと署名 / 元ZIP SHA-size] --> Plan[公開conversationInstallPlan / 実inspect]
-  Plan --> Root[固定roothelper / 改竄と別source拒否]
-  Root --> Runtime[実ApplicationRuntime / 会話C1001 / 既定loader]
-  Runtime --> State[N102公開helper / builtin-署名-builtinの最新state保持]
-  State --> Holds[Kiro実RPCのAI・callback・非awaitreportを保留]
-  Holds --> Busy[各60秒busy / 旧resume / 新子0 / abort・再送0]
-  Busy --> Done[実operationDoneまで解放]
-  Done --> Return[再度署名-builtin / 最新全root不変]
-  Return --> Cleanup[実OS-IPC終端 / 親PIDbirth-port保持 / 所属資材回収]
-```
 
 状態保持と人工AI追記は同root内で段階を分ける。N102の厳密な履歴・cursor/token・元不正bytes・Room・表示Botの三段検査を先に終え、同helperはobserver口以外を元onEffectへ同params/contextで渡し、後半の根寿命段階も観測する。AIをN102の固定timelineへ混ぜて成功を作らない。三つの保留を実終端まで解放した後に再度往復し、最新AI記録も含む全rootのbytes/mode/uid/gid/mtimeを旧OScloseと新restore間で照合する。全五子世代の正常OS/IPC/pipe終端とprivateSH・会話EX、同親Web/port保持を確認する。背景selfTurnsの初回poll/実5秒timerは無効化せず、人工observerはunchangedで外部CLI/新turn/保存0を返す。
 

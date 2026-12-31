@@ -2,19 +2,7 @@
 
 Owner: N102 (`conversation`). Contract source: [seat-clones](../seat-clones/README.md) rows SC4a, SC4a release, SC4 list. This file shows only the conversation side. Folding a clone writes no conversation row and starts no turn on any seat (Owner 2026-12-29).
 
-```mermaid
-flowchart LR
-  MCP["MCP sendmessage / POST deliveries/direct<br/>target botId or botId#12hex<br/>askerSeat fork|clone (bound by seat MCP)"] --> Recv
-  Usage["usage Owner answer<br/>enqueueUserTurn(target,message,cloneId?)"] --> Recv
-  Recv["DurableMessageReceipts<br/>target=botId + to_seat?"] --> Log[("direct JSONL (fsync)")]
-  Log --> Lane["lane per target, or per target#cloneId"]
-  Lane --> Resolve["cloneRoute.resolveTarget (only rows with to_seat)"]
-  Resolve -->|clone| CloneNotify["execution notify(bot,envelope,{clone})"]
-  Resolve -->|main + banner| Main["execution notify / turn (main seat)"]
-  Resolve -->|wait or error| Lane
-  Release["seat-clones releaseCloneDeliveries(botId,cloneId)"] --> Lane
-  List["cloneRoute.listActive(botId)"] -->|appended to main envelopes| Main
-```
+View `conversation_e_clone_route` in [module.c4](module.c4). `DurableMessageReceipts` saves the row (target = Bot id, `to_seat` when a clone is named) with fsync, then queues it on the lane of the target, or of `target#cloneId`.
 
 ## Ports
 
@@ -70,6 +58,7 @@ Conversation stores no clone answer: `onCloneTurn` (SC4c) goes from `execution` 
 
 ## Other edges
 
+- A usage Owner answer enters through `enqueueUserTurn(target, message, cloneId?)`.
 - `requests.mjs`: `direct.post` target accepts the clone address, `askerSeat` accepts `{kind:'clone',cloneId,cloneNumber?}`, `user.post` accepts `cloneId`. The facade forwards `cloneId`.
 - MCP `sendmessage` resolves the Bot part for target resolution and the send gate, and passes the full address on.
 - History projections copy `to_seat` like `from_seat`.

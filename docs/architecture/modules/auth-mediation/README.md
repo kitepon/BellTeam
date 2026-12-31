@@ -1,5 +1,7 @@
 # 認証仲介 (auth-mediation)
 
+Functions, connections and data flows: [module.c4](module.c4) (`diagrams show auth_mediation_function`).
+
 Owner: Rai (bot-24c81542). Owner decision 2026-11-26 (JST ~19:2x): Sakura's password mediator becomes an official BellTeam module. Spec source: Sakura, `bot-a5022c62/docs/auth-mediation-module-handoff.md` and `auth-mediation-broker.md` (today's implementation). Boundary rulings: Tronie, same evening.
 
 **Status: design only.** Nothing in this directory is code. Sakura's brokers keep running until the module is live (see [Switch-over](#switch-over)).
@@ -147,17 +149,6 @@ Honest limit: every seat is uid 1000 too, so the 0600 on `host.sock` and the 066
 
 The image carries no administrator ID. Whoever controls the host's Docker (the person who ran `install.sh`) names the administrators of that installation in one root-owned file. The container mounts its folder **read-only**, so no seat can write it.
 
-```mermaid
-graph LR
-  Owner["Owner on the host"] -->|"install.sh auth-owner --admin bot-ID --vault NAME (Molly)"| File["/run/bellteam-maintenance/auth-mediation-owner.json"]
-  File -->|"read-only mount, read at every policy read"| Policy["policy.mjs (Rai)"]
-  State["policy.json (persisted admins, vault, grants)"] <-->|"admin verbs"| Policy
-  Policy --> Core["core.mjs: admin, authorize, item read"]
-  Admin["named admin Bot: auth-admin token-set, grant"] -->|"container.sock"| Core
-  Core -->|"op item get, service account token"| OP["Owner's 1Password vault"]
-  Body["Body Call Bridge client"] -->|"bellteam-body caller socket: http call-bridge-mcp-bellteam"| Core
-```
-
 **File contract.** Exactly `{"admins": ["bot-xxxxxxxx"], "vault": "name"}`: 1 to 8 distinct Bot IDs (`^[a-z0-9][a-z0-9-]{0,63}$`), vault name 1 to 128 characters (not blank, no control characters, not starting with `-`). A regular file with one link, owned by root, not group/other writable, 2 to 4096 bytes, opened without following a symlink. `auth-owner` writes it `0:1001` mode `0640` by temp file and rename, so the module (uid 1001) can read it; it has a `--clear` mode, and it must not take the exclusive maintenance lock, so it works while BellTeam runs.
 
 | Rule | Detail |
@@ -242,17 +233,6 @@ Production readback (Sakura, Tronie, Molly, 2026-12-01): an ordinary seat, the a
 
 Host cutover per caller (deployment owns the gids): bind the protected root, create the child directories, give each worker its gid and its own child read-only, restart the Body. `bellteam-push` (the operator push relay: APNs and FCM signing) is one of them; its consumer reads the socket path from `BELLTEAM_AUTH_CALLER_SOCKET`, so the cutover sets that to `/srv/bellteam-auth-callers/bellteam-push/bellteam-push.sock` for the relay container and needs no code change there. Until its child directory exists the legacy `callers/bellteam-push` socket keeps serving Apple notifications unchanged; from activation the legacy unit is refused at every ingress. Readback with no grant and no payload: each real worker connects; an ordinary seat gets EACCES, cannot chmod or replace anything; both hold after a Body restart and a relay restart. Rollback: remove the protected child directory and restart (the caller returns to the legacy route). Limit: a process given the gid is a worker; granting it is the host's decision. Tests: `test/auth-mediation-caller-sockets.test.mjs`.
 
-```mermaid
-flowchart LR
-  Host["Host root: per-caller folder, uid 1001, service gid, 2750"] --> Root["protected root"]
-  Root -->|"lstat, then list, once at body start"| Body["body caller sockets (0660)"]
-  Consumer["product container or unit"] -->|"request line: Caller request-line admission"| Body
-  Body --> Facade["auth-mediation facade: grants by logical unit"]
-  Old["consumer not moved yet"] --> Relay["relay.py legacy CALLERS (shrink only)"]
-  Relay -->|"unit activated or root failed: unknown-caller"| Refused["refused"]
-  Relay -->|"otherwise"| Facade
-```
-
 | State | Event | Next state |
 |---|---|---|
 | Any | body start, protected root absent (`lstat` ENOENT) | Legacy (nothing activated) |
@@ -269,17 +249,6 @@ flowchart LR
 ## Stream admission (open streams are not counted; time is bounded)
 
 Fault (2026-12-30, Liter): a listener cap of 8 (`MAX_STREAMS`) was shared by `run` and `http-stream`. Permanent `auth run` clients kept about half of it for ever, so short polls through `auth serve` got "busy" (502); `auth serve` refused past 16 requests (503) and listened with a backlog of 5. All three are removed. What needs protection is the Body's 64 places for root calls (an `http-stream` holds one only until its headers arrive) and the runs (the child's own rule: one live run per item, at most 4 counted).
-
-```mermaid
-flowchart LR
-  C["client (MCP)"] --> S["auth serve: loopback, listen backlog 128"]
-  S --> A["listener: relay.py or body caller socket (no stream count)"]
-  R["auth run"] --> A
-  A -->|"run"| B["body, module child (run limits)"]
-  A -->|"http-stream"| B
-  B --> Q["Body: 64 root calls per module, more wait in order"]
-  Q -->|"header wait 40 s; 70 s for caller sockets"| U["upstream; once headers are answered the place is free and the body is piped"]
-```
 
 | Stream | Event | Next |
 | --- | --- | --- |
@@ -319,15 +288,6 @@ Rules:
 - A refused connection (busy or too large) is drained for at most `CALLER_LINE_IDLE` in total (dropped bytes are never stored), then closed. At most `CALLER_MAX_DRAINING` per name are drained; past that, or when the line was already complete, the answer is sent and the connection closed at once (a client still writing a large line then sees a broken pipe).
 - A deadline or idle end answers as today (`Bad request.`). Only the line read has the deadline; the answer wait is unchanged.
 
-```mermaid
-flowchart LR
-  C["process behind one caller socket"] -->|"request line"| R["line reader: idle + total deadline, ceiling"]
-  R <-->|"reserve / release"| B["budget ledger: caller name -> held bytes"]
-  R -->|"complete line, admitted"| F["relay path or Body facade -> child"]
-  R -->|"over budget: busy, over ceiling: too large, late: bad request"| C
-  F -->|"one reply line, then release"| C
-```
-
 | State (one connection) | Event | Next state |
 |---|---|---|
 | Accepted | name has room for `CALLER_LINE_COST` | Reading (charged) |
@@ -348,78 +308,6 @@ flowchart LR
 Self-exit: every charged state ends by the call settling (each has its own deadline), a line deadline or a close, and releases; a refused caller can send again once the held requests end. Protection named: an OOM kill of the Body drops every seat's work in flight (data loss).
 
 Limits, stated: the ledger counts request bytes, not the parsed copies made while one is processed (a small constant multiple); behind the ledger all callers share the module IPC credit for queued frames (`module-ipc.mjs`, about 420 MB), so while one name holds two maximal lines another name's large line can be refused as "The authentication module is not running." (follow-up task for the IPC owner); `relay.py` cannot see when the Body's call settles, so it releases on the Body's answer or its own wait (45 s except `http`), and a request still queued behind that is bounded by the same IPC credit; drained and charged connections are bounded per name, not across all names; a name served by both listeners (protected folder and still in `CALLERS`) has one budget in each; unread **reply** bytes are outside this contract (they need a granted item).
-
-## Function map
-
-```mermaid
-flowchart LR
-  subgraph Callers
-    AI["Bot AI: MCP tool auth_exec"]
-    Script["Bot script: auth exec (container)"]
-    Host["main-server unit: auth exec (kite)"]
-    Admin["Rai: auth-admin (stop, resume, show, flush, audit, token, entry-set)"]
-    Entry["Sakura: grant entry program (body-owned, scripts/auth-mediation/grant)"]
-    Product["Owner's container product (MMOBank server), own caller socket"]
-  end
-  subgraph Body["body (stable, Molly)"]
-    MCP["seat MCP + resolveSeatBotId"]
-    SeatSock["container socket"]
-    HostSock["host.sock (bind-mounted shared)"]
-    Facade["auth-mediation facade + effects"]
-    Runner["runtime.seat-process"]
-  end
-  subgraph Child["auth-mediation child (module-only exchange, Rai)"]
-    Ident["identify: Bot ID or unit"]
-    Auth["authorize: grants, expires, stopped"]
-    Items["resolve item: cache (1 h) or op item get"]
-    Env["build env: VAR, credential"]
-    Deliver["deliver: env return or run + redact"]
-    Audit["audit/ day files by retention class (F28)"]
-    Policy["policy.json (grants, admins, entry)"]
-    Gate["gate: grant / revoke / import only from the registered entry program"]
-    KeyUse["key use: wrap / unwrap inside the module; the key is never returned"]
-    Http["http: the module makes the request with the credential added; only the response leaves"]
-    Mail["mail: the module logs in to the mail server and sends; only the result leaves"]
-    RunClient["run client: survive items go to the run host over its control socket; stop / revoke / flush and reconcile reach it at once"]
-  end
-  subgraph RunHostBox["run host (own container, uid 1001, outside Body swaps)"]
-    RunHost["spawn, process group, tmpfs secrets, heartbeat, reattach, cleanup, spool of end records"]
-  end
-  Usage["usage secrets: op read token"]
-  Members["members.registry: Bot roots"]
-  OP["1Password 開発工場・認証仲介 (op CLI, read-only account)"]
-  AI --> MCP --> Facade
-  Script --> SeatSock --> Facade
-  Host --> HostSock --> Facade
-  Admin --> Facade
-  Entry -->|"grant / revoke + decision record, peer program checked"| Facade
-  Product -->|"wrap / unwrap; the socket is its identity"| Admit["line admission: per-caller budget and deadline"]
-  Admit --> Facade
-  Facade <-->|IPC| Ident --> Auth --> Items --> Env --> Deliver
-  Auth --> Policy
-  Facade <-->|IPC| Gate --> Policy
-  Gate --> Audit
-  Facade <-->|IPC| KeyUse --> Auth
-  KeyUse --> Items
-  KeyUse --> Audit
-  Facade <-->|IPC| Http --> Auth
-  Http --> Items
-  Http --> Audit
-  Facade <-->|IPC| Mail --> Auth
-  Mail --> Items
-  Mail --> Audit
-  Mail -->|"SMTPS / STARTTLS, password added, the item's own host"| MailServer["the mail server"]
-  Http -->|"HTTPS, credential added, one allow-listed origin"| Target["the API the key belongs to"]
-  Facade <-->|IPC| RunClient --> Auth
-  RunClient -->|"control socket: hello, run, stop, list, drain"| RunHost
-  RunHost --> Cmd["cloudflared (detached process group)"]
-  Items -->|cache miss only| OP
-  Items -->|token inside callback| Usage
-  Ident -->|roots| Members
-  Deliver -->|"run (MCP path)"| Runner
-  Auth --> Audit
-  Deliver --> Audit
-```
 
 ## Functions
 
@@ -504,21 +392,6 @@ Files, in `state/auth-mediation/audit/` (0700; files 0600):
 - Admin verbs `token.set`, `token.clear` and `flush` write an `admin` line too (no values).
 - The `audit` verb runs outside the admin queue (it writes no policy), so stop and revoke never wait behind a long read.
 
-```mermaid
-flowchart LR
-  Core["core: one line per request / admin verb"] --> Class["audit-log: classify"]
-  Class --> P["permanent.jsonl"]
-  Class --> R["request-DAY.jsonl"]
-  Class --> F["poll-DAY.jsonl"]
-  Tick["child start, and first append of a new UTC day"] --> Prune["prune: gzip request > 7 d; unlink request > 90 d, poll > 7 d"]
-  Prune --> R
-  Prune --> F
-  Verb["admin verb audit (last, since, match, older_than)"] --> Read["audit-log: read newest day first"]
-  Read --> P
-  Read --> R
-  Read --> F
-```
-
 Port (`src/auth-mediation/audit-log.mjs`, the only owner of the files):
 
 | Call | Input | Output and failure |
@@ -575,15 +448,6 @@ Rule: one `audit` call has a time budget of 20 s. The whole history stays reacha
 
 A user who chose an archive keeps closed request day files past the 90-day expiry. This module only offers the files and remembers which were copied; runtime's retention run owns the copy and its check. Expiry, classes and the `audit` verb are unchanged, and nothing is removed by this port.
 
-```mermaid
-flowchart LR
-  Run["runtime: retention run, move mode only"] -->|"list / export / remove"| Parent["parent: audit data owner (runtime)"]
-  Parent <-->|"IPC roots retention.list, retention.read, retention.archived"| Log["audit-log: the only owner of audit/"]
-  Log --> R["request-DAY[.import-STAMP].jsonl[.gz]"]
-  Log --> M["ITEM.archived (empty marker)"]
-  Run --> D["NAS or Google Drive"]
-```
-
 Item: one `request` file older than 7 days (the day in its name, UTC) and not older than 90, with no `import-STAMP.source` of its stamp pending. Waiting past day 7 means the gzipped file is what gets copied; the condition is the age, so a file that keeps failing to compress is still offered. `item_id` is the file name without `.jsonl[.gz]` (`^request-YYYY-MM-DD(.import-N)?$`, never a path), so compressing a file does not make it a new item. `poll` and `permanent` files are not items.
 
 | Root method | Input | Output and failure |
@@ -617,32 +481,7 @@ Contract of the parent's data owner (runtime implements it):
 
 The diagram gate fetches private repositories of `kitepon` and `quolu` read-only (contract: chart `bellteam/feat-diagram-gate-private-repos-20261231`; the fetch itself is in the [lattice README](../lattice/README.md), "Private repositories"). This module hands the body the account's read-only token.
 
-### Repository read: function diagram
-
-```mermaid
-flowchart LR
-  Child["lattice child: fetch refused with an auth failure"] -->|effect diagrams.credential| Body["body (integration wiring)"]
-  Body -->|"facade repoRead {repository}"| Port["auth-mediation child: repoRead.acquire"]
-  Port --> Grant["authorize: unit internal:bellteam-diagrams, repo-read &lt;owner&gt;"]
-  Grant --> Item["item http github-&lt;owner&gt; (cached read)"]
-  Item --> Check["bearer item of https://api.github.com/repos/&lt;owner&gt;"]
-  Check -->|"{ok, token}"| Body
-  Port --> Audit["audit: repository, outcome"]
-```
-
 ### Repository read: data flow
-
-```mermaid
-sequenceDiagram
-  participant B as body
-  participant A as auth-mediation child
-  participant V as 1Password
-  B->>A: repoRead.acquire {repository: "owner/name"}
-  A->>A: grant and stop check, before any read
-  A->>V: op item get "http github-&lt;owner&gt;" (cache miss only)
-  V-->>A: item fields
-  A-->>B: {ok:true, token} or {ok:false, outcome}
-```
 
 The token exists in the child (item cache), this private IPC reply, the body and lattice child memory, and the git environment of one fetch.
 
@@ -664,33 +503,6 @@ Every answer ends the request; the module keeps no state for it, so a restart ne
 ## Gemini key (F31)
 
 An OpenCode seat on the paid credit needs the Gemini API key in its process. This module owns "may the key leave, and which item is it". The credit switch, the fuel check and the launch belong to usage, execution and runtime (`docs/architecture/opencode-seat.md`, "Key port").
-
-### Gemini key: functions
-
-```mermaid
-flowchart LR
-  Exec["execution (credit seat, switch on)"] -->|"openCodeKey()"| Body["body (runtime wiring)"]
-  Body -->|"geminiKey.acquire {}"| Port[auth-mediation child]
-  Port --> Grant["authorize: unit internal:bellteam-opencode, grant geminikey opencode"]
-  Grant --> Item["item geminikey opencode, field gemini_api_key (cached read)"]
-  Item -->|"{ok, key}"| Body
-  Port --> Audit["audit: caller, item, outcome"]
-  Seat["auth_exec, sockets, relay, HTTP API"] -. no path .-x Port
-```
-
-### Gemini key: data flow
-
-```mermaid
-sequenceDiagram
-  participant B as body
-  participant A as auth-mediation child
-  participant V as 1Password
-  B->>A: geminiKey.acquire {}
-  A->>A: grant and stop check, before any read
-  A->>V: op item get "geminikey opencode" (cache miss only)
-  V-->>A: item fields
-  A-->>B: {ok:true, key} or {ok:false, outcome}
-```
 
 ### Gemini key: state (one request)
 
@@ -714,19 +526,6 @@ Every answer ends the request; the module keeps no state for it, so a restart ne
 ## Seat browser login (F29)
 
 A Bot signs in to an approved site without seeing the password (Owner order 2026-12-30). The Bot calls a browser tool (browser module); the body asks this module for the credential and types it itself. This module owns the decision "may this Bot use this login on this origin" and nothing about pages. F27 (Google auto-login) is unchanged.
-
-```mermaid
-flowchart LR
-  Seat[Bot seat] -->|"browser tool {sessionId, login}: status answer only"| Browser[browser: Ink]
-  Browser -->|"{botId, login, origin of the live page}"| Wire[application-services: Molly]
-  Wire -->|"seatBrowserLogin({botId, item, origin})"| Port[createAuthMediationSeatBrowserLogin]
-  Port -->|browserLogin.acquireForBot| Child[auth-mediation child]
-  Child --> Grant{"bots[botId] grant 'browser-login name'?"}
-  Grant -->|yes| Item[(1Password item 'browser-login name')]
-  Item --> Check[scope = seat-browser-login, origin equal]
-  Check -->|"{username, password, totpCode}"| Browser
-  Exec[auth_exec, sockets, relay, HTTP API] -. no path .-x Port
-```
 
 **Entry.** `browserLogin.acquireForBot {botId, item, origin}`: `botId` = the Bot the body authenticated (never a tool argument); `item` = `browser-login <login>` (`login` matches `[a-z0-9][a-z0-9._-]{0,63}`); `origin` = `https://host[:port]` of the page that will receive the typing, read by the body from the live page, never from the seat. All three are required. A separate method, not an optional `botId` on `acquire`: a missing Bot ID must not turn into the internal Google identity, and a child module without the method answers an error instead of ignoring the field. Fork seats are refused before the call, as for `auth_exec`.
 
@@ -774,12 +573,6 @@ flowchart LR
 
 Owner ruling 2026-12-30 09:35 JST: the child's "8 root calls at once" was an excessive guard that protected nothing. The child runs every root call it accepts. The Body keeps its own admission: 64 root calls per module plus a request byte budget, the rest waiting in order (`module-ipc.mjs`).
 
-```mermaid
-flowchart LR
-  P["Body: 64 root calls, request byte budget, FIFO"] --> C["child: runs every accepted call at once"]
-  C --> R["reply"]
-```
-
 | Root call | Event | Next |
 | --- | --- | --- |
 | Accepted | - | Running |
@@ -802,18 +595,14 @@ Effects (valid only inside a pending root call): `members.roots {}` -> `{roots:{
 
 A failed read is not a missing registration. This applies to every request that reads an item after the grant check.
 
-```mermaid
-flowchart LR
-  Auth["authorize: granted"] --> Cache{"cached?"}
-  Cache -->|hit| Use["use fields"]
-  Cache -->|miss| Token{"read token obtained?"}
-  Token -->|no| NoTok["error, op_class no_token"]
-  Token -->|yes| Op["one op item get (30 s limit)"]
-  Op -->|item JSON| Use
-  Op -->|"stderr says: isn't an item"| Missing["not-registered"]
-  Op -->|killed at the 30 s limit| Slow["error, op_class op_timeout"]
-  Op -->|"any other failure, or output that is not item JSON"| Failed["error, op_class op_failed"]
-```
+| After the grant | Outcome |
+|---|---|
+| cached | the cached fields are used |
+| no read token | `error`, `op_class` `no_token` |
+| one `op item get` (30 s limit) returns item JSON | the fields are used |
+| 1Password says it isn't an item | `not-registered` |
+| killed at the 30 s limit | `error`, `op_class` `op_timeout` |
+| any other failure, or output that is not item JSON | `error`, `op_class` `op_failed` |
 
 | Port inside the module | Contract |
 | --- | --- |

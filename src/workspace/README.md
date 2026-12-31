@@ -51,13 +51,7 @@ Invariants (checked by `test/workspace-files.test.mjs` and the jsdom smoke run i
 
 `POST /api/workspace/panel-ticket` takes `path` as written in chat: `file:///abs/x.md#L10-L20`, an absolute path, or a relative one (`docs/plan.md`). `src/workspace/path-input.mjs` strips the `#L10` / `#L10-L20` (also `C5`) fragment into `line`, decodes `file://` URLs, resolves a relative path against the Bot's project root and rejects anything that leaves it (`400 WORKSPACE_PATH_ESCAPES_ROOT`). Absolute paths keep today's behaviour (the Owner may open any absolute path the worker can read, e.g. `/home/bell/.gemini/...`). `GET /content` and `GET /tree` accept the same input. `path` and `line` ride the `/panel/open` redirect into the panel boot; at load the panel opens the file (code view, cursor on `line`; without a line, `.html`/`.htm`/`.md` open in the rendered preview) and shows its folder in the tree, or treats a folder path as the tree root.
 
-```mermaid
-flowchart LR
-  chat["chat link"] --> ticket["panel-ticket {botId, path}"]
-  ticket --> parse["path-input: file:// / #L / relative -> {path, line}"]
-  parse -->|relative| root["Bot projectRoot (escape = 400)"]
-  parse --> open["/panel/open?path&line"] --> panel["panel init: openFile(path, line) + tree of its folder"]
-```
+Flow: `diagrams show workspace_open_link`.
 
 ## Bot folders by name
 
@@ -71,15 +65,13 @@ The explorer stops at `/srv/bellteam/bots` (the Bot list). `GET /api/workspace/t
 
 `isPreviewable(tab)` = `.html .htm .md .svg .csv .tsv` (text, not binary) or `.pdf`. A new tab opens in `preview`; `openFile(path, line)` with a line opens `code` at that line. The `プレビュー | コード` pill stays on every previewable text type and the choice sticks per tab; a PDF has no pill (no text to edit). `refreshPreview()` picks the viewer:
 
-```mermaid
-flowchart LR
-  tab["file tab (view = preview)"] --> k{"extension"}
-  k -->|html, htm| sb["sandboxed iframe via preview-token (unchanged)"]
-  k -->|md| md["rendered markdown / mermaid cards"]
-  k -->|svg| img["<img src=data:image/svg+xml;base64> in a checker backdrop (never inline DOM: scripts cannot run)"]
-  k -->|csv, tsv| tbl["parseDelimited (RFC 4180) -> sticky-header table, escaped, max 2000 rows x 100 cols + note"]
-  k -->|pdf| pdf["iframe -> GET /api/workspace/raw (inline, nosniff)"]
-```
+| Extension | Viewer (`view = preview`) |
+| --- | --- |
+| `.html` `.htm` | sandboxed iframe via preview-token |
+| `.md` | rendered markdown / mermaid cards |
+| `.svg` | `<img src=data:image/svg+xml;base64>` on a checker backdrop (never inline DOM: scripts cannot run) |
+| `.csv` `.tsv` | `parseDelimited` (RFC 4180) -> sticky-header table, escaped, max 2000 rows x 100 cols + note |
+| `.pdf` | iframe -> `GET /api/workspace/raw` (inline, nosniff) |
 
 `GET /api/workspace/raw?botId&path` (owner / panel cookie) serves ONLY `.pdf` files whose bytes start with `%PDF-` (`415 WORKSPACE_RAW_TYPE_UNSUPPORTED` otherwise), `Content-Type: application/pdf`, `Content-Disposition: inline`, `X-Content-Type-Options: nosniff`, within the 8 MiB read limit and the same path resolution as `/content`. Remote SSH seats answer `501 WORKSPACE_RAW_REMOTE_UNSUPPORTED` (their helper has no binary read yet). SVG/CSV/TSV/MD are rendered from the text already in the tab, so unsaved edits show in the preview.
 
@@ -87,19 +79,7 @@ flowchart LR
 
 `GET /api/workspace/diff?botId&path` returns counts only: per file `{path, relPath, status, xy, added, deleted}` (first 100 changed files; `null` counts for binary or unread files; an untracked text file counts all its lines as added). No patch text, no hunks. `&file=<relPath>` returns the same shape for that one file plus `hunks` (with `rawPatch`). Tracked counts come from one `git diff HEAD --numstat --no-renames -z` (staged and unstaged; before the first commit, `--cached` plus work tree), names from `git status -z`, untracked counts from the file text; patch text is read only for the requested file.
 
-```mermaid
-flowchart LR
-  ev["init / loadTree (dir or Bot switch) / save / git-discard (via loadDiff)"] --> rc["refreshChanges(): GET /diff (counts)"]
-  rc --> dd["state.diffData (list)"]
-  dd --> dock["bottom dock: rows = status letter, path, +N -M"]
-  dd --> dtab["Diff tab list: same badges"]
-  dock -->|row click| sel["selectedDiffFile = relPath; open + focus Diff tab"]
-  sel --> ld["loadDiff(): list, then GET /diff?file=selected"]
-  dtab -->|row click| one["GET /diff?file=relPath"]
-  ld --> fd["state.diffFile (one file's hunks)"]
-  one --> fd
-  fd --> view["renderDiff()"]
-```
+`refreshChanges()` reads the counts on init, on a folder or Bot switch, after a save and after a discard; the bottom dock and the Diff tab list show them, and only the selected file's hunks are read (`loadDiff()` -> `renderDiff()`). Flow: `diagrams show workspace_changes`.
 
 Diff tab selection (`state.diffFile` holds only the hunks of `selectedDiffFile`):
 
@@ -125,14 +105,7 @@ Diff tab selection (`state.diffFile` holds only the hunks of `selectedDiffFile`)
 
 One modal, one request in flight. Quick open reads the file list once per open (`GET /api/workspace/files?all=1`, up to 20,000 names, `truncated: true` when there are more) and filters it in the panel with the same `fuzzyScore` as the server, showing the best 150. When the list is truncated, a non-empty query is instead answered by the server over every file (`GET /api/workspace/files?query=`, best 150, same ranking), under the same one-request-in-flight and abort rules as search; the abort also stops `git ls-files` or the directory walk (a non-git tree is walked 6 folders deep, skipping dot and dependency folders, as for the list). An empty query keeps showing the cached list. Full-text search asks the server per keystroke; the previous request is aborted, the response closing early aborts the seat process (its process group, so `rg` too) and is not logged as a server error, and `rg` is read as a stream and stopped at 150 hits. A remote seat answers `501` for both.
 
-```mermaid
-flowchart LR
-  key["keystroke"] -->|"quick open, list complete or query empty"| filt["filter cached list, render top 150"]
-  key -->|"quick open, list truncated, query non-empty"| abq["abort previous fetch"] --> qreq["GET /files?query="] --> sig
-  qreq --> res
-  key -->|search| abort["abort previous fetch"] --> req["GET /search"] --> sig["response closed early -> AbortSignal"] --> seat["seat process (SIGTERM group) -> worker + rg"]
-  req --> res["render matches"]
-```
+Flow: `diagrams show workspace_search`.
 
 | State | Event | Next |
 | --- | --- | --- |
@@ -171,16 +144,7 @@ The apps (Apple, Windows, Android, Linux) have no changed-files UI of their own;
 
 One layout for every width (Owner 2026-12-29, phone screenshot: the app header plus oversized buttons left the URL input about 12px wide and clipped `…`). Panel side is this module; each app changes only its own frame around the web view.
 
-```mermaid
-flowchart TB
-  top["top bar 44px: ≡ · ⌂ · tab chips (scroll) · + · × (only with close=1)"]
-  bar["browser bar 44px: ← · → · address field [ URL input · ↻ · ↵ ] · …"]
-  hand["hand-back row (only while the session has handoffReason)"]
-  strips["session strip (room or 2+ sessions) · page strip (2+ pages)"]
-  stage["browser stage (all remaining height)"]
-  text["text-send row (only after … > 文字送信)"]
-  top --> bar --> hand --> strips --> stage --> text
-```
+Top to bottom: top bar (`≡` `⌂` tab chips, `+`, `×` only with `close=1`), browser bar (`←` `→`, address field with `↻` `↵`, `…`), hand-back row (only while the session has `handoffReason`), session and page strips, stage (all remaining height), text-send row.
 
 | Part | Rule |
 | --- | --- |
@@ -258,14 +222,7 @@ A second tap during Opening behaves like a second tap on 「ブラウザを開�
 
 A Bot's `browser_open` makes one new browser session; the panel's "pages" are those sessions (Ink's `src/browser/`). Data flow, panel side only:
 
-```mermaid
-flowchart LR
-  poll["every 5 s while Browser view is on screen"] --> list["GET /api/browser/sessions (scoped: bot + owner, room: members + owner)"]
-  list --> sel["select + session strip (2+ sessions, or a room)"]
-  sel -->|"chip / select"| conn["connectBrowserSession (the one live WS)"]
-  closeS["session chip x / ... menu 'close this session'"] -->|"DELETE /api/browser/sessions/:id"| list
-  closeT["tab chip x (only with 2+ tabs)"] -->|"WS {type:'closeTab', targetId}"| conn
-```
+The list is re-read every 5 s while the Browser view is on screen; a session chip `×` or the `…` menu closes a session (`DELETE /api/browser/sessions/:id`), a tab chip `×` closes one tab (`closeTab` on the live socket).
 
 | Piece | Behaviour |
 | --- | --- |
@@ -290,11 +247,7 @@ Server contract (per subscriber, Ink):
 | any | same `visibility` value again | unchanged | no-op |
 | any | WS close | gone | as today; a reconnect is Active until it says otherwise |
 
-```mermaid
-flowchart LR
-  ev["visibilitychange / showActive()"] --> v["visible?"] --> ws["WS {type:'visibility'}"] --> eng["engine: per-subscriber paused"] --> drv["start/stop screencast + DOM watch"]
-  v --> rtc["WebRTC: rtcWanted() also requires visible"]
-```
+`visibilitychange` and `showActive()` send `{type:'visibility'}`; the engine pauses that subscriber, and WebRTC is wanted only while visible.
 
 A server without this message ignores it (the stream goes on as today).
 
@@ -400,14 +353,7 @@ A non-editable canvas / video gets no composition and no paste, so for a mouse u
 
 The picture gets one **key sink**: a `<textarea id="browserKeys">` in `.browser-stage`, transparent, `pointer-events: none` (pointer and wheel stay on the canvas / video), autocorrect / autocapitalize / spellcheck / writingsuggestions off, labelled with `browser.insertLabel`. While composing it becomes visible (bottom left of the stage) so the Owner sees the unconfirmed text and the candidate window sits next to it.
 
-```mermaid
-flowchart LR
-  kb["keys / IME / Cmd+V"] --> sink["#browserKeys"]
-  ptr["pointer / wheel"] --> pic["canvas / video"]
-  pic -->|"mouse press: focus"| sink
-  sink -->|"insertText / key"| ws["browser-live-ws (unchanged)"]
-  pic -->|"mouse / wheel"| ws
-```
+Keys, IME and paste go from `#browserKeys` to the live socket as `insertText` / `key`; a mouse press on the picture focuses it, and pointer and wheel go from the canvas / video. Flow: `diagrams show workspace_live_browser`.
 
 No new message and no server change. The sink owns no state besides its focus and the session id captured when a composition starts.
 

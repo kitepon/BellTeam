@@ -14,51 +14,9 @@ Owner rule 2026-11-17: one spec on every platform. The Apple apps get closed-app
 | On/off | Follows the existing notification feature setting (`apns.enabled`). When the Owner turns notifications off, Android sends stop too. | One spec. The setting reaches the child already; no new parent field. |
 | Relay | When the notification setting has a relay URL, Android sends through the operator relay like APNs (a381): `POST /v1/notifications/fcm/send`. Without a relay URL the server sends nothing (2026-11-27: no direct credential on a server; see the section below). | A user's own server has no Firebase project; the operator's credential sends, gated by the same cross-store subscription rule (below). |
 
-## Function diagram
-
-```mermaid
-flowchart LR
-  Neon[Neon: Android app] -->|POST android/devices, android/unregister, GET android| Http[usage http-api]
-  Http --> Facade[usage createNotifications: androidRegister / androidUnregister / androidStatus]
-  Facade -->|provider fcm: register / unregister / status| Ipc[notifications IPC validators]
-  Ipc --> Disp[createNotificationsDispatcher]
-  Saved[saved message / card] -->|publish: the same four events| Disp
-  Disp --> Fcm[FcmNotifications: devices, provider, inflight, saving]
-  Fcm --> Prov[FcmProvider: OAuth token + messages:send]
-  Prov -->|https| Google[(Google OAuth + FCM HTTP v1)]
-  Google -->|push| Neon
-  Rel[(operator relay: its own Firebase credential)] --- Fcm
-  Dev[(state/fcm-devices.json 0600)] <--> Fcm
-  Fcm -->|safe code only| Diag[diagnostics: SERVER_PUSH_SEND_FAILED / SERVER_PUSH_UNAVAILABLE]
-```
-
-## Data flow
-
-```mermaid
-flowchart LR
-  Reg[token, server, previousToken?] -->|validated: shape, origin| Store[devices Map -> fcm-devices.json tmp+rename]
-  Event[event: id, kind, bot, room, names] --> Msg[fcmMessage: title/body + data strings, 4 KB bound]
-  Store -->|per device| Msg
-  Msg --> Send[messages:send with bearer from service account JWT, cached to expiry, one in flight]
-  Send -->|200| Ok[clear error]
-  Send -->|404 UNREGISTERED, or 400 INVALID_ARGUMENT naming message.token or saying the registration token is not valid| Drop[remove device]
-  Send -->|403 SENDER_ID_MISMATCH| Drop2[remove device + report once]
-  Send -->|other| Rep[report fixed code; no retry]
-```
-
 ## Operator relay for Android (a381)
 
 **a540 (Owner 2026-11-23, contract 1.36): billing is checked by the apps only.** The server keeps no proof of payment and sends none; the relay (Bready, #2424) asks for none and checks no money. A registration carries only `{token, server, previousToken?}`; a `proof` that an older server's record or call still holds is neither checked nor kept. Rows of this section that speak of a proof, a ticket or a verdict describe the form before a540 and are withdrawn.
-
-```mermaid
-flowchart LR
-  Neon[Neon registers] --> Http[usage http-api]
-  Subs[no proof of payment exists on the server (a540)] -.-> Http
-  Http -->|token, server| Fcm[FcmNotifications device row: token, server]
-  Fcm -->|relay URL set: FcmRelayProvider| Relay[operator relay /v1/notifications/fcm/send]
-  Relay -->|closed message check, then post| Google[(FCM with the operator credential)]
-  Fcm -->|no relay URL: FcmProvider| Google
-```
 
 | Piece | Contract |
 | --- | --- |

@@ -4,25 +4,6 @@ Owner: Mika. Base main f176b55d; execution's [account contract](../execution/har
 
 ## Function map / data flow
 
-```mermaid
-flowchart LR
-  Web[Owner HTTP harness-auth + optional slot query] --> API[usage HTTP: slot enum outside strict auth input]
-  API --> Facade[usage facade: retain parent context; append slot option]
-  Facade --> Schema[closed auth method DTO / result validation]
-  Schema --> Auth[HarnessAuth sessions and receipts by harness + slot]
-  Auth --> Prepare[accounts.prepare claude / selected slot]
-  Prepare --> Private[private auth.prepareAccount effect -> parent accounts port]
-  Private --> Auth
-  Auth --> Native[agent_auth with private configuration_root / same native binding; every prepared slot adds login oauth_token + token_file]
-  Native --> Auth
-  Auth --> View[public harness / slot / nullable native account_label / unchanged auth]
-  Auth --> Login[private auth.listAccounts: login state and label only]
-  Login --> Accounts[execution accounts.list]
-  Accounts --> Login
-  Login --> Auth
-  Accounts --> Card[GET api/accounts / client scoped limit and seat rendering]
-```
-
 | Contact | Input / result | Contract |
 | --- | --- | --- |
 | Existing GET /api/harness-auth/claude | optional ?slot=1st or 2nd | no slot=1st; duplicate/invalid slot rejects before native. GET list without harness remains unchanged |
@@ -89,18 +70,6 @@ Own checks cover synthetic per-slot root/action isolation, wrong-slot input reje
 
 ## Unified driver, live terminal and uniform management (Owner GO 2026-12-20, chart auth-unification-live-pty-20261220)
 
-```mermaid
-flowchart LR
-  Client[4 OS clients] --> Setup[/api/setup, /api/setup/auth/input/]
-  Client --> Settings[/api/harness-auth/:h?slot|terminalId/]
-  Setup --> Onb[Onboarding: setup state only]
-  Onb --> Auth[HarnessAuth: the one driver, HARNESS_KIND table]
-  Settings --> Auth
-  Auth -->|auth.call: start status input respond cancel logout| Aiterm[Aiterm agent_auth]
-  Auth -->|auth.prepareAccount / listAccounts / removeAccountLogin| Accounts[execution accounts]
-  Aiterm -->|receipt + terminal screen redacted| Auth
-```
-
 | Contact | Contract |
 | --- | --- |
 | One driver | Onboarding holds only harness, guideBotId, started, complete and the persisted session id; status/start/input/cancel are HarnessAuth calls on the '1st' login of the chosen AI (same Claude oauth_token slot flow as Settings). Setup roots may use auth.prepareAccount/listAccounts/auth.call for the '1st' slot only; they never name a terminal or a relogin. `HARNESS_KIND` (onboarding.mjs) is the one id -> Aiterm kind table; `HARNESS` is its four non-Antigravity entries (control-time probe, usageKnownHarness) |
@@ -115,24 +84,6 @@ State (per key harness | claude:2nd | harness@terminalId): Idle -start-> Running
 ## Setup login when the slot already works
 
 The setup login passes `relogin: false`: a working login is never restarted. Claude's token mode (`login: "oauth_token"`) makes Aiterm `start` run `claude setup-token` without looking at the token file, so HarnessAuth asks `status` first. A usage half older than its parent may have `status` refused under the setup roots; it then starts the login as before.
-
-### Setup login: functions
-
-```mermaid
-flowchart LR
-  Onb[Onboarding.select / install] -->|start relogin:false| Auth[HarnessAuth.start]
-  Auth --> Status[Aiterm agent_auth status]
-  Auth --> Start[Aiterm agent_auth start]
-```
-
-### Setup login: data flow
-
-```mermaid
-flowchart LR
-  Token[(slot oauth-token)] --> Status[Aiterm status]
-  Status -->|authenticated| Receipt[setup auth: authenticated, no session]
-  Status -->|anything else| Start[Aiterm start] --> Card[setup auth: sign-in card]
-```
 
 ### Setup login: state
 

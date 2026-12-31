@@ -9,19 +9,6 @@ Root正本は自席 `docs/module-expansion-20261103.md`、runtime案はエピネ
 
 Root正本 `/srv/bellteam/bots/bot-7b140b27/docs/notification-update-contract-20261103.md` 全文を読み、準備待ちを終了した。state/pathは据置、UID1001協調writer、config存在accessは親に残す。通常quiesce60秒超過は旧子resume ACK後に受付を戻し、quiesced後だけclose5秒有限回収、新ready45秒。disabled/relay適用失敗はreadyとstatusを分け、state/鍵不正はfatal。下の旧提案との未確定差分はこの裁定で解消する。
 
-```mermaid
-flowchart LR
-  Callbacks[保存後の同期void callback] --> Facade[usage createNotifications: filter / 名前射影]
-  Facade --> Buffer[交換中だけ未送信256件かつ1MiB]
-  Buffer -->|送信を試みるのは一度| Process[runtime controller: 匿名IPC / 相関 / timeout]
-  Facade --> Process
-  Process --> Dispatch[usage dispatcher: 5method / DTO検証]
-  Dispatch --> Push[唯一のPushNotifications: provider / devices / saving / inflight]
-  Process --> Controls[initialize / quiesce / resume / exit]
-  Controls --> Drain[全accepted操作→inflight→saving→quiesced]
-  Dispatch --> Diag[IPC診断→親共通writer]
-```
-
 - `src/usage/notifications.mjs:createNotifications({root,bots,diagnostics,configuration,prepareRelease,createProcess,onState})` はruntime factoryを注入してcontroller一実体を生成。initialize/close/status/configure/register/unregister/4通知とcontroller/initialStatusを返す。statusは非同期。初回features.initializeはinitialStatusで二重configureを避け、後の明示configureは既設定反映経路を保つ。
 - 親bufferはplanned exchange中の未送信だけ、256件/1MiB。ACK不明・送信試行済みは再送0。overflowはPUSH_UPDATE_BUFFER_FULLの固定通知診断。停止・不正入力・IPC失敗を4callbackの外へthrow/rejectしない。
 - bufferの送出は一件のrequest結果を待ってから次を試みる。channelの同時未終端64件をflush自身で超えない。送信を試みる直前にbufferから除き、交換が再び始まった時の未試行分は件数/bytes制限に含めたまま保持する。
@@ -37,39 +24,9 @@ The Android (FCM) provider added beside APNs and Web push (a378) is described in
 
 The 2026-11-08 additive APNs status and saved update-attempt state contract is canonical in [update-push.md](update-push.md#saved-apns-update-attempt-receipts-2026-11-08). The selected notification child owns its new receipt directory and existing inflight/saving drain. The existing parent IPC status validator is closed and MUST be extended compatibly in an authorized body release before this module can expose receipts; authenticated HTTP forwarding needs no new route. Molly owns the parent contact. This supersedes the historical preparation note below that excluded a persistent receipt ledger for update notifications.
 
-```mermaid
-flowchart LR
-  Assembly[integration application-services] -->|同じonModuleChildExit関数| Facade[usage createNotifications]
-  Facade -->|同じ関数を一field転送| Process[runtime createNotificationsProcess]
-  Process -->|既閉DTOの観測結果| Callback[integrationの同callback / diagnostics唯一writer]
-```
-
 親から任意注入される`onModuleChildExit`を、通知facadeは既`createProcess`へ同identityで渡す。呼出し・変換・保存・失敗処理を追加しない。runtimeの終了観測/DTO生成とintegrationの登録・有限保留/flushは各担当の既契約を使う。通知業務、publishの新旧kind、交換buffer、診断writerと状態所有、既再送0は不変。親の登録はintegration、runtime factoryはruntimeの正本を参照する。
 
 ## 現行の全callerと所有
-
-```mermaid
-flowchart TD
-  Assembly[application-services: 同じ親processで生成・initialize] --> Push[PushNotifications]
-  Saved[ConversationWriter.append: JSONL保存後] --> Direct[conversation-services: direct]
-  RoomSaved[RoomMessenger.send: 部屋保存後] --> Room[conversation-services: room]
-  Cards[SecretRequests / OwnerQuestions: 新規item保存後] --> Requests[application-services: secret / question]
-  Direct --> Push
-  Room --> Push
-  Requests --> Push
-  HTTP[usage HTTP: status / register / unregister] --> Push
-  Settings[FeatureSettings保存後 / 初回features.initialize] --> Configure[usage application-features: configure]
-  Configure --> Push
-  Bots[members.registry: getで名前だけを参照] --> Push
-  Push --> Devices[devices Map / saving: push-devices.json]
-  Push --> Sending[provider / inflight / error]
-  Sending --> Provider[外部relay]
-  Provider --> Expired[APNS_UNREGISTERED・DEVICETOKENNOTFORTOPICだけ登録を除く<br/>後者は診断にも1回残す]
-  Expired --> Devices
-  Sending --> Diagnostics[integration Diagnostics.record: 唯一の診断writer]
-  Shutdown[application-runtime全体close] --> Close[送信待ち→現在provider.close]
-  Close --> Push
-```
 
 | 接点 | 基準sourceと関数 | 現行入出力・順序 |
 | --- | --- | --- |
@@ -125,23 +82,6 @@ question {type:'question', id:item.id, botId:item.botId, senderName}
 
 本文、label、question/options/answer、toolId、秘密値/path、ownerGuide URL、画像、tokensの一覧はイベントに含めない。serverは端末登録側にだけ必要。APNs-collapse-idやrelay idは既idを保持し、再送抑止の永続保証へ読み替えない。型/既callerのID形式・長さ/表示名の上限等のtrust boundary検証は固定契約のschemaで具体化する。
 
-```mermaid
-flowchart LR
-  subgraph Parent[既業務process]
-    Saved[会話 / カード保存済み] --> Adapter[usage adapter: 既filter / 名簿の名前 / field選択]
-    Settings[FeatureSettings: 設定唯一writer] --> Apply[通知設定だけ適用]
-    HTTP[認証済み既HTTP] --> Endpoint[usage handler]
-    Diag[Diagnostics唯一writer]
-  end
-  Adapter -->|既IDと表示名だけ| Child[通知process: 固定窓口]
-  Apply --> Child
-  Endpoint -->|status / device操作| Child
-  Child --> Writer[devices / saving: 専用writer]
-  Child --> Provider[provider / inflight / relay]
-  Child -->|安全な診断DTO| Diag
-  Runtime[runtime: 固定起動 / 専用排他 / 版交換] --> Child
-```
-
 ## 設定の起動順で必要な接点
 
 2026-11-27：旧APNs設定の有無確認（`src/feature-settings.mjs` のaccess）は無くなった。通知のON/OFFと `relayUrl` は保存された設定だけで決まり、空 `relayUrl` は未設定（直送は無い）。`src/bootstrap.mjs` は従来どおりservices構築前にFeatureSettings.initializeを呼ぶ。
@@ -151,23 +91,6 @@ flowchart LR
 ## 停止・唯一writer・結果不明
 
 現行のsavingはprocess内の順序制御で、process間排他ではない。`state`directoryへのrename権限を新旧二者へ残すと、fileだけ所有者を変えても唯一writerにならない。専用directory/固定file配置と旧path互換の選択、専用UID/mount/排他の具体値はruntime/配布担当へ渡す。現行`server-state-{ownership,writers,transfer}.mjs`もstateとAPNs領域を扱うため、通常保守時の全writer停止と通知だけの排他を両立させる。担当内で勝手に移設しない。
-
-```mermaid
-sequenceDiagram
-  participant R as runtime
-  participant O as 旧通知writer
-  participant N as 新通知writer
-  R->>O: 新規受付停止（publish/configure/register/unregister）
-  O->>O: 受付済み操作/configureとinflightを完了まで待つ
-  O->>O: APNS失効に伴うsaveを含めsaving完了待ち
-  O->>O: provider終了・状態書込み終了
-  O-->>R: close結果
-  R->>R: 旧process終了と排他解放を確認
-  R->>N: 対象writer排他取得後だけ起動
-  N->>N: 端末状態読取・固定鍵読取・通知設定apply
-  N-->>R: ready（固定版/契約版と実際の通知status）
-  R->>N: 公開受付再開
-```
 
 これは必要な停止順の提案。close ACKだけで旧writer終了を推測しない。ready前には業務要求を受けない。OFFまたはprovider設定失敗で通知だけ利用不能のreadyを許すか、子の起動失敗とするかはRootが確定する。破損した端末状態を空Mapに置換してreadyを返さない。期限までに区切れなければ交換失敗、旧writerが生きている間は新writerを起動しない。強制終了・他業務停止・自動再送を追加しない。
 
@@ -219,18 +142,6 @@ runtime案のUID1001固定は寿命/協調writerの分離を提供する。同UI
 ## 通知の送り先は外部relayだけ（2026-11-27 トロニー裁定）
 
 依頼：トロニー。Owner（同日）「BellTeamにサービスアカウントや直の1Password読取を置かない」。Ownerのサーバーも、ほかの利用者のサーバーと同じく外部relay（`bellteam-push`）を通して送る。サーバーの通知子はAPNs/FCMの鍵を持たず、読まず、1Passwordにも触れない。旧い「APNs鍵の取得元：fileか1Password参照」（2026-11-11）と、その読取の覚え・止めの状態遷移（a507c）は、この裁定で消えた。
-
-```mermaid
-flowchart LR
-  Settings[通知設定: enabled / relayUrl] --> Configure[PushNotifications.configure]
-  Configure -->|enabled かつ relayUrl あり| Relay[NotificationRelayProvider.initialize: GET /v1/notifications/status]
-  Relay -->|configured=true・environments あり| Ready[provider 有り: POST /v1/notifications/send]
-  Relay -->|届かない・形が違う| Unavailable[provider 無し + PUSH_RELAY_* code: status.error平易文は即時、SERVER_PUSH_UNAVAILABLE診断は同じ失敗が3回続いた時（本体が30秒〜5分で再適用する間に戻る一時的な不通は行を作らない）。URL不正など戻らない失敗は初回から診断]
-  Configure -->|enabled かつ relayUrl 空| NotConfigured[provider 無し + PUSH_NOT_CONFIGURED]
-  Configure -->|enabled=false| Off[provider 無し・エラー無し]
-  Unavailable --> Configure
-  NotConfigured --> Configure
-```
 
 | 項目 | 契約 |
 | --- | --- |
@@ -290,31 +201,7 @@ The bound is six repeats after waits of 5, 10, 20, 40, 60 and 60 seconds (195 s 
 
 Never twice on the device: every class but 502 is repeated only when nothing reached the relay. For a 502 that the relay had in fact passed on, APNs `apns-collapse-id = id` and the FCM notification `tag = id` keep one entry on screen. Limit: if the user dismisses that first notification within the few seconds before the repeat, it appears again (and Android may sound twice). Accepted to not lose the 502 case.
 
-### Function
-
-```mermaid
-flowchart TD
-  Goal[A push is not lost because the relay was away for a moment] --> Send[Send one push per device]
-  Send --> Classify[Decide whether the relay can have taken it]
-  Classify -->|it cannot| Wait[Wait, at most six times]
-  Wait --> Send
-  Classify -->|taken or unknown| Record[Record the result once]
-  Stop[Drain or OFF] -->|end waits at once| Wait
-```
-
 ### Data flow
-
-```mermaid
-flowchart LR
-  Publish[PushNotifications.publish / publishUpdate / FcmNotifications.publish] --> Send[provider.send per device]
-  Send --> Repeat[NotificationRelayProvider POST-send: check accepted, classify, wait, send again]
-  Repeat -->|POST same id and body| Relay[operator relay]
-  Relay --> Device[APNs collapse-id / FCM tag = id]
-  Repeat -->|accepted| Result[existing result handling / update receipt]
-  Repeat -->|not repeatable, bound reached, or stopped| Fail[existing recordFailure, once, with the last error]
-  Drain[dispatcher quiesce / disconnect; configure OFF or URL change] -->|stopRetries| Repeat
-  Resume[dispatcher resume] -->|resumeRetries| Repeat
-```
 
 The wait state is memory only, inside the provider, part of the push's existing `inflight` task. No queue, file or parent IPC change. The parent buffer's "one attempt, no resend on unknown ACK" rule is about parent-to-child IPC and is unchanged. Status GET (`initialize`) is not repeated here; `application-features` already re-applies it.
 

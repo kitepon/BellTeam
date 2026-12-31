@@ -25,64 +25,13 @@ Why it exists: on 2026-11-24 the Owner's iPhone showed 0 decisions and 「再接
 
 ## 3. Function diagram
 
-```mermaid
-flowchart LR
-  subgraph AB["Approval Box (Nayuta), unchanged"]
-    CFG["GET /v1/auth/config {peer_channel, library_login, ...}"]
-    AUTHV1["/auth/v1 login-billing wire v1<br/>(signin, handoff start/take, signout)"]
-    V1["/v1 decisions, attachments, events (SSE), /me<br/>Bearer pass; 402 without a contract"]
-    PC["/pc/v1 relay (peer_channel true only)"]
-  end
-  subgraph CLIENT["BellTeam native app / Web (Rapi, Anis, Neon, Admi)"]
-    SIGN["Approval Box sign-in<br/>login-billing 0.19.3, own pass store, separate from BellTeam's sign-in"]
-    SEL["source selector<br/>reads peer_channel at start and at every retry"]
-    PORT["ApprovalSource port<br/>list / one / answer / hold / unhold / attachment / events / state"]
-    AV1["adapter v1 (this contract, 5.2)"]
-    APEER["adapter peer (peer-channel-v0.2/signin: PeerDevice core)"]
-    VIEW["決裁箱 screen (screen-spec.md) + 出どころ + 工程とのつながり"]
-    ORIG["origin rule (6.2): fixtures origin-cases.json"]
-  end
-  subgraph BODY["BellTeam body: 決裁箱拡張 (Delta)"]
-    LINK["id-level link lookup<br/>by-decision, by-task"]
-    CONN["connection / connect<br/>(工程表との連携, one per Owner)"]
-    ENG["F3 link engine + F4 link record"]
-    LAT["Lattice module port (Flora)"]
-  end
-  SIGN --> AUTHV1
-  SEL --> CFG
-  SEL -->|"false or absent"| AV1
-  SEL -->|"true"| APEER
-  AV1 --> PORT
-  APEER --> PORT
-  AV1 -->|"Bearer pass"| V1
-  APEER --> PC
-  PORT --> VIEW
-  ORIG --> VIEW
-  VIEW -->|"decision id"| LINK
-  VIEW -->|"つなぐ / はずす"| CONN
-  LINK <--> ENG
-  CONN --> ENG
-  ENG -->|"task actions"| LAT
-```
+No diagram here: a module draws only its own code, in its `module.c4`.
 
 Connections to draw in the other modules in the code PRs: the Approval Box product docs (BellTeam clients as `/auth/v1` and `/v1` users, same as its own apps) and each app module's own diagrams (Apple `modules/apple/approvals.md`, Windows, Linux, Android, Web).
 
 ## 4. Data-flow diagram
 
-```mermaid
-flowchart TD
-  P["Person (Owner)"] -- "D1 approves the handoff in the Approval Box app, or signs in with Apple/Google" --> A["login-billing /auth/v1"]
-  A -- "D2 pass (holds account K, cannot buy), kept in the client's own store" --> C["client sign-in state"]
-  C -- "D3 Authorization: Bearer pass" --> V["/v1 (Approval Box)"]
-  V -- "D4 Decision JSON, SSE events (decision content: only in the client's memory for the view)" --> S["ApprovalSource (adapter v1)"]
-  S -- "D5 ViewDecision = Decision + origin (client rule) + link" --> UI["決裁箱 screen"]
-  UI -- "D6 answer {option_id|text, version}, Idempotency-Key" --> S
-  S -- "D7 POST /decisions/{id}/answer" --> V
-  UI -- "D8 decision id (ids only)" --> L["body by-decision / by-task"]
-  L -- "D9 {project, plan, task, state} or 404 (no content)" --> UI
-  V -- "D10 /me {plan, expires_at}: 402 = no contract" --> UI
-  CFG["/v1/auth/config peer_channel"] -- "D11 chooses the adapter" --> S
-```
+No diagram here: a module draws only its own code, in its `module.c4`.
 
 What is stored where: decision content lives only in Approval Box (until its own move) and in the client's memory for the length of the view. The body stores nothing new: the link record keeps ids and state (README section 4). The pass lives in each client's own secure store, never in BellTeam's account, never logged. **The body never sees the pass or any decision content on this path.**
 

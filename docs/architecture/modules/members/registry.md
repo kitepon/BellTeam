@@ -4,27 +4,6 @@
 
 ## メンバーのデータは三つに分かれる
 
-```mermaid
-flowchart TB
-  Owner["Owner HTTP PATCH<br/>configurationLocked"] --> Admin
-  Edit["プロフィール・実行設定の変更"] --> Admin["稼働変更の判断<br/>BotAdministration"]
-  Edit -->|"MCPのプロフィールだけ"| Registry["台帳の検証・保存<br/>BotRegistry"]
-  Create["HTTP POST / MCP create_bot"] -->|"harness: antigravity is a member value"| Registry
-  Admin --> Registry
-  Seed["config/bots.json"] --> Loader["Members loadBots: validate saved member IDs and harness values"]
-  Loader -->|"original profile, session and project"| Registry
-  Registry --> State["state/bots/id<br/>bot.json・schedule.json"]
-  Registry -->|"models.read {harness}: effort / fast validation"| Catalog["Parent LiveModelCatalog"]
-  Picker["GET /api/models: member picker"] --> Catalog
-  Registry --> Files["ProjectFiles / 席proxy<br/>AGENTS・短期記憶"]
-  Files --> Project["bots/id<br/>Bot自身のproject"]
-  Admin --> Apply["execution.configuration<br/>稼働反映の公開窓口"]
-  Apply --> View["一覧・設定画面・get_self"]
-  State --> View
-  Native["transportのsession更新通知"] --> Session["updateSession<br/>session対応を保存"]
-  Session --> State
-```
-
 通常構成の`state/bots`は本体の状態、`bots`は席のprojectである。席分離なし構成では同一rootを使う互換経路がある。`config/bots.json`は未初期化時のseedであり、毎回のrefreshで現在のプロフィールを上書きする物ではない。
 
 Members owns `src/bots.mjs` (`loadBots`) and its validation of the saved member harness. The member value `antigravity` is valid for seed and profile reads. The seed loader carries the original session and project fields into registry initialization. Historical provider IDs such as `antigravity-cli` are governed by [Execution](../execution/README.md).

@@ -2,29 +2,6 @@
 
 [担当の正本](README.md)。実装は[deletion.mjs](../../../../src/members/deletion.mjs)と[BotRegistry](../../../../src/bot-registry.mjs)。
 
-```mermaid
-flowchart TD
-  Owner["Owner: 公開入口 DELETE /api/bots/:id<br/>（Web・アプリ）"] --> Target{"active / 既pending / 不在"}
-  Bot["Bot: MCP delete_bot<br/>内部入口 DELETE /api/bots/:id"] --> Self{"対象 = 呼んだ席のBot<br/>（分身でない）"}
-  Self -->|"違う・席なし・分身"| Refused["403 / BOT_DELETE_SELF_ONLY<br/>副作用なし"]
-  Self -->|"自分"| Target
-  Target -->|"不在"| Missing["404 / BOT_NOT_FOUND<br/>副作用なし"]
-  Target -->|"active"| Accepted["202 / deleting:id<br/>受付のみ・背景で実行"]
-  Target -->|"既pending"| Resume["202 / deleting:id<br/>同じ削除意図の再開"]
-  Accepted --> Stop["execution.stop allSessions<br/>実行中ターンを待たず現席close・旧配送を停止<br/>全端末の同メンバー席を終了（1st/2nd）"]
-  Stop --> Rooms["conversation.membership-cleanup<br/>部屋・予定targetsから外す"]
-  Rooms --> Gate["対象Bot画像の新save停止・旧save終端"]
-  Gate --> Record["receipt保存・active Map退役<br/>stateを.deletingへrename"]
-  Record --> Listing["通常一覧へdeletingを保持"]
-  Record --> Cleanup["runtime.project-filesで専用project削除<br/>pending state→receiptを削除"]
-  Resume -->|"native停止・部屋整理を繰り返さない"| Cleanup
-  Cleanup -->|"完了"| Absent["一覧・project・pending不在"]
-  Cleanup -->|"失敗"| Pending["BOT_DELETE_PENDING<br/>pending維持・明示再開可"]
-  Absent --> Sync["active台帳を入力に<br/>runtime.cli-registrationへ一回同期"]
-  Pending --> Sync
-  Sync -->|"失敗"| SyncError["configurationSync:failed<br/>削除の実態と別に記録"]
-```
-
 ## 入出力と失敗の公開契約
 
 | 窓口 | 契約 |
@@ -63,14 +40,6 @@ BotRegistryのassetRemoval adapterはprepare/cancelの2関数。早期失敗時�
 親CLI唯一queueは実開始時に専用callback`profiles.cli({})`→`{botIds:[id]}`を同leaseで取得する。childのrefresh→keysだけで、外部effect/状態mutation lock/投影送信/新root0。子effect送信時のbotIdsをそのまま採用せず、親がroot/bots/idへ解決する。
 
 ## conversation子導入の部屋整理context
-
-```mermaid
-flowchart LR
-  Reserve[共通moduleOperations.reserve / 作用前両入場] --> Existing[親削除受付の同opaque context]
-  Existing --> Stop[既execution stop]
-  Stop --> Rooms[親安定Room facade removeBot]
-  Rooms --> Remove[子profile.remove / 親画像gate / rename]
-```
 
 rooms.removeBot(botId, options)へfresh/stop/profile.removeと同じ内部optionsを渡す。親stable facadeはconversation子の唯一Room writerへ委譲し、当callerはpath/別writerを持たない。202返却後も削除背景終端まで同leaseを維持する。BotAdministrationとstartMemberRemovalはmoduleOperationsを受け、refresh/native停止/intentより前にreserve()する。一方拒否なら202前にnot_acceptedで作用0。fresh失敗又は202背景削除の実終端finallyだけfinish(context)を要請し、Room整理/子profile.remove/親gate/renameの同contextを保持する。既pendingはnative停止/Room整理を繰り返さず同予約でcleanupを完了する。provider未注入の既builtinは従来membersAdmissionだけ。親削除gate/cancel fresh条件、contextの親IPC相関束縛は所有者公開口で維持する。
 

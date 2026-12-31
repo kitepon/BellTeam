@@ -90,7 +90,6 @@
     "scripts/install-web-gateway-release.py",
     "src/web-gateway-install-plan.mjs",
     "scripts/cleanup-deploy-images.py",
-    "src/http-gateway-process.mjs",
     "scripts/notifications-start.c",
     "scripts/probe-notifications-runtime.mjs",
     "src/notifications-ipc.mjs",

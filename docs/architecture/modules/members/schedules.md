@@ -4,39 +4,6 @@
 
 ## 予定：定義、発行、実行結果は別
 
-```mermaid
-flowchart TD
-  Input["予定の編集"] --> Entry["共通MCP入力/席の検証<br/>またはHTTP認証"]
-  Entry --> BotMcp["members.schedules-mcp<br/>Botの3道具"]
-  Entry --> Http["members.schedules-http<br/>Bot/全覧/手動run（部屋は不活性互換）"]
-  BotMcp --> Normalize["定義を検証・次回を計算"]
-  Access --> Normalize
-  Http --> Normalize
-  Normalize --> Mutate["Registry別・owner別に<br/>予定文書を更新"]
-  Mutate --> File["各ownerのschedule.json"]
-  File --> Due["runDue<br/>enabled・期限・停止を確認"]
-  Due -->|"polling deadline reached, even before nextRunAt"| Expire["Dispatch expiration without claiming a command run"]
-  Expire -->|"no process spawn"| Disable["Disable the matching schedule revision"]
-  Disable -->|"saved disabled"| ExpiryNotice["One notice to connected task lane or owning Bot"]
-  Disable -->|"write failed"| Due
-  Due -->|"command or prompt is due"| Claim["claimDue: 同tupleを検証して消化保存"]
-  Claim -->|"成功の最新snapshotだけ"| Prompt["Botへpromptを発行"]
-  Claim --> Command["Bot projectでcommandを開始"]
-  Claim --> NoGrant["null/応答不明は発行0・再送0"]
-  Command --> Finish["背景の終了<br/>中断は通知0"]
-  Finish -->|"notify=result かつ 0"| Result["結果文を予定ownerBotだけへ<br/>既配送・Ownerへは出さない"]
-  Finish -->|"notify=result かつ 75"| Pending["未完: 通知0<br/>次回の確認を待つ"]
-  Finish -->|"既定の0"| Quiet["通知0"]
-  Finish -->|"既定の非0/実行例外"| Failure["同じ失敗結果を既配送へ"]
-  Finish -->|"notify=result の非0(75を除く)/実行例外"| ResultFail["予定ownerBotだけへ失敗文&lt;br/&gt;Ownerへは出さない"]
-  Failure --> OwnerBot["scheduler → 予定ownerBot<br/>既配送で修理開始"]
-  Failure --> Owner["予定ownerBot → Owner<br/>既通知を保持"]
-  OwnerBot --> Delivery["両受付の成功/失敗を回収<br/>片方失敗でも他方を試す"]
-  Owner --> Delivery
-  File --> Manual["手動run<br/>予定時刻は変えない"]
-  Manual --> ManualRun["配送 / commandの同じ窓口へ<br/>発行の記録は更新しない"]
-```
-
 | 段階 | caller → 関数 | 契約 |
 | --- | --- | --- |
 | 編集 | HTTP/MCP → Registry.setSchedule → `mutateSchedules` | 既存IDの存在を確認しrevisionを増やす。prompt/commandはちょうど一方 |
@@ -92,16 +59,6 @@ Room v2の撤去差分：mcp-toolsのroomScheduleTools登録と`rooms`委譲、s
 
 ## 名簿と予定の対象集合
 
-```mermaid
-flowchart LR
-  Active["BotRegistryのactive Map"] --> List["GET /api/bots<br/>利用者向け名簿"]
-  Pending["削除未完のreceipt"] -->|"deleting=true"| List
-  Active --> Schedules["GET /api/schedules<br/>active Botのsources＋部屋（schedules:[]）"]
-  List -->|"既deletingを任意で読む"| Apple["Appleの期待対象<br/>deleting!=trueのBot"]
-  Apple --> Check["sourcesとactive期待集合を照合<br/>既検査を維持"]
-  Schedules --> Check
-```
-
 利用者向け名簿は削除途中のBotを表示に残す。一方、予定の実行対象と全予定のBot所有者集合はactive台帳だけを使い、pending receiptを再採用しない。予定0件のactive Botもsourcesの所有者として含める。部屋は互換のためschedules:[]のsourceとして返す。
 
 [Apple利用側](../apple/README.md)はGET /api/botsの既`deleting`を任意fieldとして読み、trueのBotを期待する予定所有者から除く。fieldが無い従来のBotはactiveとして扱う。active所有者の欠落を含む既検査は維持する。Appleのdecode/表示/照合の内部はApple担当の正本で管理し、ここへ複製しない。
@@ -110,17 +67,6 @@ flowchart LR
 
 ## 全予定一覧の有限集約
 
-```mermaid
-flowchart LR
-  HTTP["認証済みGET /api/schedules"] --> Owners["active Bot"]
-  Owners --> Read["各Registry.listSchedulesを一件ずつawait"]
-  Read --> Sources["空予定も含め全sourcesを同順に保持"]
-  Sources --> Next["次の所有者"]
-  Next --> Read
-  Sources --> Done["全件成功後だけ200"]
-  Read --> Error["拒否/読取失敗はそのまま共通HTTPへ伝播"]
-```
-
 全予定の集約は既プロフィール一覧と同じ逐次収集を使う。所有者数によるPromise.allの一斉発行で、単一要求だけで[共通IPCのroot64枠](../runtime/module-ipc.md)を超えないようにする。Bot/部屋の返却順・名前・予定0件のsources・JSON形式を保ち、一件失敗した時は部分一覧を返さず後続読取を止める。rooms.refreshの失敗も伝播する。別要求の混雑や交換中の拒否は既公開契約に従う。所有者間の一括snapshot保証は追加しない。
 
 これは予定一覧の既入出力・失敗契約内の修理である。read pin/認可・IPC上限・Registryの保存・予定発行は各担当の既契約を使う。実IPCの64/65所有者反例で単一要求の構造欠陥を確認したが、2026-11-04 13:43の障害原因は当時の件数/live/要求IDが欠測のため未確定。
@@ -128,8 +74,6 @@ flowchart LR
 ## 確認範囲
 
 `test/member-schedules.test.mjs`が専用handlerと共通登録、Bot対象省略/指定、Registry例外の同一性、部屋予定道具の不在、互換exportを確認する。`test/http-schedule-list.test.mjs`が全予定一覧（Botのみ）、`test/http-feature-routing.test.mjs`が手動runの経路を確認する。予定発行の実データやnative、本番へ操作しない。
-
-図はhandler所有からroom-access接続を除いた（部屋予定撤去）。予定の入出力・保存・発行・失敗の意味はBot予定について既契約内。
 
 ## 独立更新での予定発行
 
@@ -143,14 +87,6 @@ commandは親jobを同期登録し、完走を待たずmodule rootを終える�
 
 ## conversation子導入のcaller context
 
-```mermaid
-flowchart LR
-  Reserve[共通moduleOperations.withContext / 両入場] --> Accepted[親schedulerの同opaque context]
-  Accepted --> Fresh[Bot refreshとlistSchedules]
-  Fresh --> Claim[唯一writer claimDue/skipDue]
-  Claim --> Delivery[同contextで既配送]
-```
-
 runDueのrefreshは他の読取/claimと同じ内部optionsを受ける。conversation導入時はconstructorのmoduleOperationsへ共通createModuleOperationContextの実体を注入する。tick/prepareResume/手動runはwithContext(operation, context?)で最初のfresh/消化前に両入場を予約し、親opaque contextをcloneせず読取/claim/skip/配送へ渡す。既contextはassertされた継続で、新予約/finishを増やさない。一方拒否なら作用0、accepted後unknownは再送0。provider未注入の既builtinは従来membersAdmissionだけを使う。両入場の原子性・channel逆effect束縛・交換mutexは共通/runtime所有で、このcallerは再実装しない。
 
 直接境界はtest/members-conversation-operation.test.mjsのcaller用providerと、test/members-module-operation-integration.test.mjsで確認する。conversation gateは別MembersAdmissionによる機構fixtureで、Kiro実lifetime gate/実IPC/実予定発行を証明しない。
@@ -158,21 +94,6 @@ runDueのrefreshは他の読取/claimと同じ内部optionsを受ける。conver
 ## Turn-end continuation (`after_turn`)
 
 Owner contract, 2026-11-08. Bot schedules add `kind=after_turn`: one prompt-only delivery, no clock fields. Creation/update binds the owning Bot's current execution turn; with no current turn it becomes eligible immediately. List returns `state: waiting-for-turn-end` while enabled. Removal and replacement use the existing owner writer and revision. Room schedules keep their clock-only contract.
-
-```mermaid
-flowchart TD
-  Set[Bot set_schedule / HTTP set] --> Snapshot[Execution public currentTurn snapshot]
-  Snapshot --> Save[Members writer stores afterTurn + revision]
-  Save --> Changed[Existing registry change notification]
-  Terminal[Execution public watchCurrentTurn: every state/identity change] --> Reconcile[Scheduler reconcile after_turn]
-  Changed --> Reconcile
-  Reconcile --> Current[Execution public currentTurn snapshot]
-  Current -->|captured turn still current| Wait[waiting-for-turn-end]
-  Current -->|no captured turn / captured turn ended| Claim[Members CAS claimAfterTurn]
-  Wait -->|public terminal event| Reconcile
-  Claim -->|latest enabled revision only, disable before dispatch| Deliver[Ordinary scheduler Messenger delivery]
-  Deliver --> Next[Execution queues next turn and wakes dead seat]
-```
 
 | Flow | Public handoff / ownership |
 | --- | --- |
@@ -195,21 +116,6 @@ Released-client edit compatibility: existing Apple/Web editors map an unknown ki
 ## AI stop and one-time schedules
 
 Owner decision, 2026-12-31 JST: when the AI stop ends, every one-time (`once`) schedule whose time passed during the stop **runs**, command and prompt alike. Repeating schedules skip the missed times (unchanged). `after_turn` has no clock time and is unchanged.
-
-```mermaid
-flowchart TD
-  Off[AiControl: stop requested off] --> Prep[scheduler.prepareResume: wait for the running tick]
-  Prep --> Kind{enabled and nextRunAt <= request time}
-  Kind -->|repeating| Skip[skipDue: advance nextRunAt, keep lastRunAt]
-  Kind -->|once| Keep[not touched: stays enabled with its past nextRunAt]
-  Skip --> Save[save paused=false]
-  Keep --> Save
-  Save --> Tick[next runDue, within 15 s]
-  Tick --> Claim[claimDue: disable and set lastRunAt]
-  Claim --> Admit{admission check}
-  Admit -->|passes| Dispatch[command job, or prompt to the Bot]
-  Admit -->|stop arrived| Restore[enableAfterDisable: same once is due again]
-```
 
 No new saved state: a caught-up schedule is an ordinary due `once` (`enabled`, past `nextRunAt`).
 
@@ -259,23 +165,6 @@ Release order: the parent validates members results with its own `members/protoc
 ## Connected schedules (`connect`, a164)
 
 Owner go 2026-11-15 (via Trony, task a164; design: Flora `bot-7e777fe5/docs/a164-schedule-connect-design.md`). A command schedule can be the condition of a Lattice 他条件に接続; it is one one-shot check. The scheduler (body, #1604/#1605) reads `schedule.connect`: exit 0 → `todo connect condition resolve`, then disable; 75 → nothing (a `once` schedule is disabled at claim, so 75 there is a failure); any other exit, signal or a failed resolve → ONE notice to the lane Bot (fallback: owner Bot, never the Owner), schedule disabled, 接続 left open.
-
-```mermaid
-flowchart LR
-  Save[set_schedule connect / template] --> Expand[members: template expands once to command]
-  Expand --> Store[members writer stores connect, template]
-  Store --> Add[parent assembly: condition add via BotScheduler.runLattice]
-  Add --> Wait[parent facade: waitForCompletion for add only]
-  Wait -->|success or unchanged| Saved[Return schedule]
-  Wait -->|not_accepted on create| Remove
-  Wait -->|unknown| Keep[Keep schedule and report ID]
-  Run[body scheduler: each run first reads the task, todo show] -->|task done, retired or gone| Gone
-  Run -->|task still open| Deadline[check deadline]
-  Deadline -->|expired| Settle[0 resolve+disable / 75 wait / else lane notice+disable]
-  Deadline -->|not expired| Cmd[runs command] --> Settle
-  Remove[remove_schedule / HTTP DELETE / Bot deletion in the child] --> Gone[members writer: schedule durably gone]
-  Gone -->|SC10 effect| Release[parent scheduler.releaseConnection: condition remove]
-```
 
 The signed Members child owns definition, storage and removal reports. The Members scheduler runs in the parent. Its three-argument `runLattice(from, projectId, args)` selects the wait option only for `todo connect condition add` and returns the [L21 outcomes](../lattice/README.md#l21-completion) to assembly. Assembly owns rollback. Updates stay stored on refusal. Reads, resolve and remove use the ordinary facade call.
 

@@ -17,46 +17,11 @@ So the link engine (F3) can run entirely on the server, fed by the daemon, and *
 
 ## 2. Function diagram
 
-```mermaid
-flowchart LR
-  subgraph SEATS["AI seats"]
-    SEAT["request_decision / resume / get / list (seat MCP, connector 0.2.0-pc.2 use-hosted)"]
-  end
-  subgraph BODY["BellTeam body (Molly)"]
-    DM["hosted daemon (a490h): local socket route()"]
-    PAR["parent effect approvals.decisions.* (new): list / read / mark, as the extension's only door to the daemon"]
-    LE["Lattice effects decisions.* (a490f, unchanged)"]
-  end
-  subgraph EXT["決裁箱拡張 child (Delta)"]
-    F3["F3 link engine (rules L1-L10)"]
-    F4["F4 link record (ids and state)"]
-    F5["F5 app contract: /api/approvals/by-task and by-decision (ids and state only)"]
-    F6["F6 entitlement gate / F7 connection holder (/v1/me, unchanged)"]
-  end
-  APPS["BellTeam native apps: decisions view on the device session (v0.2 / signin v0.3)"]
-  SEAT -->|"socket"| DM
-  LE -->|"route()"| DM
-  PAR -->|"route() GET /decisions, GET /decisions/:id"| DM
-  F3 -->|"effect (child to parent)"| PAR
-  F3 <--> F4
-  F3 -->|"task actions"| LP["Lattice module port (Flora)"]
-  F4 --> F5
-  APPS -->|"link lookup by task / by decision (ids only)"| F5
-  F6 -.->|"gate"| F3 & F5
-```
+No diagram here: a module draws only its own code, in its `module.c4`.
 
 ## 3. Data flow
 
-```mermaid
-flowchart TD
-  AI["AI seat"] -- "D1 request body (sealed over peer-channel by the daemon)" --> DM["hosted daemon store (state/pc/decisions.json)"]
-  DM -- "D2 list: every open decision plus anything updated in the last 24 h; per id: full record incl. status, answer, session_label, requester_bot_id" --> PAR["parent effect (read only)"]
-  PAR -- "D3 view for the engine: id, status, version, session_label, requester_bot_id, title, answer label; the read also carries the context text (max 20000 chars) for the view only, a490k: never stored, the engine ignores it; no attachments, no history" --> F3["F3 link engine"]
-  F3 <-- "D4 link rows (ids, state, handled version)" --> F4[("F4 link record")]
-  F3 -- "D5 task add/start/done/retire/note (ids + short Japanese text)" --> LP["Lattice port"]
-  APP["app on the device session"] -- "D6 by-decision / by-task (ids only)" --> F5["F5"]
-  F5 -- "D7 link state of one decision (project, plan, task, state, attached)" --> APP
-```
+No diagram here: a module draws only its own code, in its `module.c4`.
 
 Rules that stay: one task per decision (`dec-<id>`), L1-L10 as in v0.1, rows written before the effect, idempotent replays, no decision text kept by BellTeam beyond what the chart task already carries (title and answer label, as today). External decisions never appear on this path at all (the daemon never filed them).
 

@@ -10,8 +10,6 @@ Covered changes since the initial review: durable per-target direct delivery and
 
 Opaque authorization, leases, callbacks, SDK request context and actual-completion Promises stay within their owning process. They are not serialized as synthetic proof. Every arrow below names data or an explicit public request/result; returned acceptance, saved output, change notification and actual completion remain separate.
 
-The [adopted remote-terminal P0 design](#proposed-remote-terminal-seats-p0) is a separate **unimplemented design delta** for Mac + Claude. It does not change the production baseline or assert remote readiness. Trony adopted its P10/D10 and cross contracts; remote methods remain unimplemented; existing P1-P9/D1-D9 below retain their current meaning.
-
 ## Context
 
 The product boundary includes the body and its separately versioned updater companions; the diagram labels their distinct ownership below. Requests and responses are separate from SSE invalidation and provider/native outcomes.
@@ -202,41 +200,6 @@ flowchart TB
 
 Direct entrypoints and error framing: [HTTP conversation](../../src/http-conversation-api.mjs), [stable receipt assembly](../../src/direct-receipt-assembly.mjs), [durable receipts](../../src/durable-message-receipts.mjs), [HTTP screen caller](../../src/http-bot-api.mjs). These links locate composition points, not a second copy of their contracts.
 
-## Lattice process charts (P11)
-
-```mermaid
-flowchart LR
-  Seat[Authenticated seat MCP]
-  Apps[Owner apps: Apple / Windows / Linux]
-  P1[P1 HTTP mount and MCP registration]
-  F[Body lattice facade: serialized root calls, refresh timer, SSE subscribers]
-  C[P11 lattice child: core, projection, CLI runner]
-  P4[P4 members registry]
-  D11[(D11 chart stores and chart names)]
-  Settings[(BellTeam reminder switches)]
-  Seat -->|LT1 lattice project, name?, args, input?; from = seat Bot id| P1
-  Apps -->|LT2 GET charts / chart / events| P1
-  P1 -->|LT3 run / charts / chart / subscribe| F
-  F -->|LT4 root run, charts, chart, refresh| C
-  C -->|LT5 members.list effect inside a root call| F
-  C -->|LT10 messages.send effect: startable notice to each waiting Bot| F
-  F -->|"LT19 late answer: a write answered PENDING has finished; onLate sends the seat its outcome (landed, refused, failed) as one message"| Seat
-  Apps -->|LT16 GET / PUT chart reminders| P1
-  P1 -->|LT17 chart reminder read / set| F
-  F <-->|LT18 saved setting / enabled project IDs| Settings
-  F -->|"LT11 arming body: root nudge {projectIds} every 60 s"| C
-  C -->|"LT12 turns.read, claude.load and messages.send: enabled charts, one prompt per lane Bot not running; a Claude seat only while fewer than the cap (default 5) Claude seats work; unchanged cards are re-prompted at 1, 5, 15 min"| F
-  Apps -->|LT13 GET blockers; POST charts/:id/unblock stopId (Owner only)| P1
-  F -->|LT14 root blockers / unblock| C
-  SCH[P4 body scheduler and registry removal hook] -->|LT15 facade.run: fixed 接続 verbs (condition add / resolve / remove, todo show: also read before each connected run, a done or retired task removes the schedule) as the schedule owner Bot| F
-  F -->|LT6 bots.listForClient| P4
-  C <-->|LT7 Lattice CLI only: seat commands, charts list/source, display read --open (K3, v2 carries next_ready), display history (K10, on demand), todo status (readiness fallback for a Lattice before 0.114.0, K9), chart set, chart repo (K1-K9)| D11
-  C -->|LT8 run result, chart list, snapshot with name/createdBy/degraded| F
-  F -->|LT9 tool result; JSON; SSE snapshot on version change| P1
-```
-
-Since a102 (Owner 2026-11-14): LT7 is the Lattice product's contracted CLI only ([K1-K8](modules/lattice/README.md#bellteam---lattice-connection-task-a102)); D11 is Lattice's own store, which BellTeam never reads or writes directly; the chart name and creator live in Lattice (K4) and BellTeam owns the Owner-lane filing record and the reminder settings (L25). LT15 (a164) is the only way a BellTeam schedule reaches Lattice: the scheduler, the registry removal hook, the members effect `schedules.connectionRemoved` and the add-after-save wrapper of `facade.bots.setSchedule` (members-assembly) call the facade, never the members module ([README L21](modules/lattice/README.md)). Deploy the [compatible body and child before the arming body](modules/lattice/README.md#reminder-rollout-order). LT1-LT9 compose the [lattice module contract](modules/lattice/README.md) with the [parent side](modules/runtime/lattice-child.md); neither is redrawn here. Screens show the chart name (fallback 「作った人の工程表」 / 名前のない工程表), never `projectId`.
-
 ## Startup, restart/resume and child loss
 
 | Flow | Source of state -> public action/result | Failure and ownership |
@@ -292,101 +255,6 @@ This existing anchor is retained for its callers. The overall boundaries are P1/
 
 This existing anchor is retained for catalog/consumer references. A caller's deadline stops its own wait and rejects late preparation; the original read's authorization and actual completion remain tracked until real termination. Parent card/history context, native lease identity and opaque host callbacks are not replaced by serialized promises. See the [execution wait/completion contract](modules/execution/model-handoff.md) and [integration binding](modules/integration/model-handoff.md) for the exact supported fields and remaining limits; this overall composition introduces no cancellation RPC or new handoff schema.
 
-## Proposed remote terminal seats (P0)
-
-Terminal seats also receive the container's user-global MCP servers of their harness through the same seat listener (`/api/seat-mcp/user/<name>`); the tools run in the container as the seat user and credentials stay there: [remote-user-tools.md](modules/execution/remote-user-tools.md).
-
-Canonical owner: [terminals / Crust](modules/terminals/README.md), public dependency descriptor [module.json](modules/terminals/module.json). This is the new P10 responsibility, not an implementation claim. Trony adopted contracts C1-C9 in the owner document; their remote extensions and incoming consumer edges remain unimplemented. Other owners update their own descriptors/diagrams as they implement them. The generated function map indexes terminals' proposed outgoing dependencies only.
-
-```mermaid
-flowchart LR
-  App[Authorized app / API / MCP]
-  P1[P1 common entry / LAN seat authentication]
-  P4[P4 members: terminalId, derived projectRoot, launch instructions]
-  P5[P5 Mika: secret input and resolution]
-  P3[P3 execution: identity, lifecycle, account slots, pending delivery]
-  P10[P10 terminals: registry / reachability / launch target / sudo]
-  D10[(D10 proposed terminal metadata / nonsecret sudo receipts)]
-  Native[Aiterm remote PTY adapter / Elegg]
-  Seat[Remote Mac Claude seat, initial cwd = member projectRoot]
-  Stores[Server member files / P6 memory / Throughline context]
-  SeatDocs["terminal workspaceRoot/bots/bot-id/docs/"]
-  P2[P2 existing history writer / P3 current-work projection]
-  App -->|RT01 target and opaque credential handles| P1
-  P1 -->|RT02 authorized registry mutation / saved result| P10
-  P10 <-->|RT03 terminal metadata and nonsecret use receipts| D10
-  App -->|RT04 stored secret input| P5
-  P4 -->|RT05 member binding and launch-time instructions| P3
-  P4 <-->|RT30 workspace lookup, provisioning and rebind docs sync receipts| P10
-  P3 -->|RT06 terminal target request, target + cwd + accountOwner returned| P10
-  P10 -->|RT07 opaque SSH/sudo handle and purpose| P5
-  P5 -->|RT08 private resolved credential channel| P10
-  P10 <-->|RT09 target trust / availability probe / C8 upkeep| Native
-  P3 -->|RT10 agent_launch with terminal target + cwd, then session_id calls like a local seat| Native
-  Native <-->|RT11 PTY, process and completion events| Seat
-  Seat -->|RT12 seat MCP over the SSH reverse forward, terminal 127.0.0.1:P stable per terminal| P1
-  P1 <-->|RT13 server member files and memory/context| Stores
-  Seat <-->|RT13 own docs through terminal filesystem| SeatDocs
-  Native -->|RT14 bound transcript / turn / limit observations| P3
-  P3 -->|RT15 existing callbacks and work projection| P2
-  P10 -->|RT16 target availability / reconnect-ready event| P3
-  P3 -->|RT17 bound sudo request, no approval wait| P10
-  App -->|RT18 Apple app on that Mac / Windows app on that PC: host-key SHA256 read locally, Owner session| P10
-  P10 -->|RT19 trust-confirm on equal scan, first-use scan when no trust is held / authorize-key with one-time password on stdin / provision| Native
-  P5 -->|RT20 one-time terminal login password, consumed once, never stored| P10
-  P4 -->|RT21 member folder inspect / create on that terminal| P10
-  App -->|RT22 member editor folder picker: list a terminal folder's subfolders, create one| P10
-  P10 -->|RT23 terminal list: each terminal's lastCheck reachable/reason/checkedAt, null = unchecked| App
-  P10 -->|RT25 (target, a532b4) terminals owns host trust files, the credential agent and the forward ids; Aiterm only drives the machine: remote + ssh options, ensure_forward -> P, tools by session| Native
-  P10 -->|RT26 (stage 2) aiterm-remote export of public host-key lines once per trust revision; key bytes also to a per-terminal ssh-agent through ssh-add stdin; Aiterm's store stays live| Native
-  P10 -->|RT27 (stage 5) check, C8 and folder commands as aiterm-remote probe/command CLIs over the pinned ssh (known_hosts file, agent socket) for a terminal switched to maintainInput remote; binding path otherwise| Native
-  P10 -->|RT28 resolveAuthTarget: pinned remote + os + accountOwner + Aiterm version, or a fixed reason, to usage's harness-auth effect| P5
-  Workspace[workspace panel backend] -->|RT32 runNodeOnTerminal: the member's terminal, folder and Node program; exit code and output| P10
-```
-
-| Flow / ownership | Proposed data, storage and failure boundary |
-| --- | --- |
-| RT01-RT04 registry and secrets | P10 alone writes D10: `<stateRoot>/terminals.json` with host/user/port/OS, target account domain, trusted host identity/revision and opaque SSH/sudo handles. P5 owns the actual stored-value source and resolver (no 1Password source since 2026-11-27; an old reference record stays unavailable until the secret is entered again). Values never enter D10, registry JSON, argv, transcripts or logs. Registry save failure preserves prior state and reports the real failure |
-| RT05-RT11 launch | P4 owns member terminalId/projectRoot and launch instruction content. P3 selects the account slot or temporary provider within the terminal owner's account domain. [The execution account policy](modules/execution/harness-accounts.md#temporary-codex-seat) maps confirmed dual Claude limits to a temporary Codex session and restores the configured Claude launch when the limits clear. P10 hands P3 the terminal target; Aiterm (Elegg) alone opens the SSH connection at launch (ONE launch path, Trony 2026-11-09). P10 opens a transient process only to probe reachability and run C8. Initial process cwd is projectRoot so the folder's rules load; BellTeam instructions/MCP options arrive at launch without writing the user's repository or home. Invalid cwd/target has no substitute target or directory. Later RT10 calls bind by session inside Aiterm; there is no second launch path |
-| RT12-RT13 direct MCP and documents | Remote seat talks directly to P1 through Elegg's SSH reverse forward to Molly's container-loopback ingress (no LAN listener), with Molly's trusted binding of existing seat identity to member/terminal/folder. Existing seat authority remains distinct from Owner authority. The remote seat uses its terminal filesystem for its own docs under `workspaceRoot/bots/<bot-id>/docs/`. The member-scoped MCP interface reaches the server copy for recovery and `AGENTS.local.md`. Memory/knowledge stay in P6 and handoff in its existing context provider. |
-| RT14-RT16 messages, history and recovery | Existing saved delivery IDs remain pending while the terminal sleeps. Non-AI availability observation resumes the existing P3/P2 drain when the terminal returns. Native capture/cursor/completion/limit events feed existing conversation history/current-work through P3, preserving existing writer ownership. Catch-up must not duplicate history or resend already delivered input. P10 owns no message queue or transcript store. A network/read failure is an observation, never proof of a vanished seat or an unknown-outcome lock |
-| RT17 sudo and account domain | P10 resolves the optional sudo handle only for a bound requested use; no approval wait; every use gets a nonsecret receipt in `<stateRoot>/terminal-sudo.jsonl` (D10). Ordinary work does not require sudo. P3/P5 must keep product Owner Claude credentials off non-Owner terminals and support the terminal owner's own 1st/2nd accounts; limit switch creates a fresh seat on the same terminal/folder |
-| Target protections and exits | The [P10 state diagram](modules/terminals/README.md#state-and-required-protections) names secret exposure, privilege escalation and wrong-target protection. Credential/channel revision or secret-source availability (such as 1Password becoming reachable again) re-evaluates credential-bearing work; a target mismatch is shown to the Owner in plain words with a concrete corrective action that creates an authoritative target/member/trust revision (such as confirming the new host key), which rebinds a desired launch; ordinary work continues without sudo; actual availability events reconnect. No sticky manual unlock or new approval gate |
-| RT18-RT21 self-service registration | The Owner registers and assigns with screens only ([terminals self-service](modules/terminals/README.md#self-service-registration-and-assignment-trony-request-2026-11-10-design)). Host trust comes from the Apple app on that Mac (or the Windows app on that PC) over the Owner session, and Aiterm writes it only when its own scan is equal. A missing key authorization is fixed by a one-time password that P5 hands over once and Aiterm uses only against the trusted host. The remote Aiterm side is provisioned without user steps, and before each launch it is brought to the container's Aiterm version when older, in the background so the launch never waits (the seat starts on the Aiterm the terminal has; the next launch has the new one) ([terminals](modules/terminals/README.md#keep-the-terminals-aiterm-at-the-containers-version-trony-ruling-2026-11-19)). P4 checks or creates the member folder through P10 on save. No secret reaches D10, a screen or chat |
-| RT22 folder picker | The member editor chooses the terminal folder from a listing ([terminals folder picker](modules/terminals/README.md#folder-picker-s6-owner-request-2026-11-10-094x-jst-design)); P10 reads it through Aiterm `list_dirs` in a transient process and writes nothing. An unreachable terminal is a reason shown on the picker. Creation reuses RT21's create |
-| RT23 last check on the list | Web/Apple settings show each terminal's state without a press (Trony, Owner order 11/11). P10 keeps the last check per terminal in memory and returns it as `lastCheck` on list/get ([terminals last check](modules/terminals/README.md#last-check-on-the-list-trony-request-2026-11-11)). P10 checks each terminal once on its own at start and after each registry change; any successful open of the terminal (launch upkeep, folder) also records it; a failed check is re-checked by the non-AI observer (30 s doubling to 5 min) until it reaches the terminal. No AI wake. A restart or a registry change shows unchecked until that check ends |
-| RT26 run on the Bot's own terminal | usage's `use_secret` for a Bot with a `terminalId` calls P10 `connection.runOnTerminalStdin` ([terminals](modules/terminals/README.md#run-on-the-bots-own-terminal-secret-on-stdin-owner-approved-option-a-2026-12-03-jst-tronie-remote-use-secret)); P10 checks the terminal is the one members holds for that Bot (read only), then one `ssh` on the pinned known_hosts and the module agent runs the command in the Bot's project folder; the value is that process's stdin only (never argv, env, file, log) |
-| RT28 pinned remote for harness auth | usage's `/api/harness-auth?terminalId=` parent effect (Owner session) calls P10 `connection.resolveAuthTarget({terminalId})` ([terminals](modules/terminals/README.md#resolve-the-pinned-remote-for-harness-auth-owner-approved-2026-12-07-jst)); P10 returns `{remote, os, accountOwner, revision, aitermVersion}` (remote = the pinned known_hosts + module agent socket + `strict_host_key`, never key bytes) after one `aiterm-remote probe`, or a fixed `{reason}`; usage passes `remote` unchanged to Aiterm `agent_auth(remote=...)` and reads auth status only from it (C8 is unchanged and never feeds Settings) |
-| RT32 workspace files on the Bot's own terminal | workspace calls P10 `connection.runNodeOnTerminal` ([terminals](modules/terminals/README.md#workspace-file-operations-on-the-bots-terminal-connectionrunnodeonterminal-w1-2026-12-30)) with its own Node program; P10 checks the Bot's terminal and folder, runs `node -` over the pinned ssh and answers exit code and output. No store |
-| RT31 workspace save check and docs/ transfer (h01) | `core.save` refuses a changed `workspaceRoot` that is inside a Git work tree (or a file) with 409 before writing; `core.docs.sync({botId, from, to})` moves a Bot's `docs/` container <-> terminal and terminal -> terminal, bounded and non-destructive (missing files added, differing files reported and kept, nothing deleted), through the pinned ssh with one `node -e` script, no Aiterm change; `core.project.writeInstructions({terminalId, botId, body})` replaces `<workspaceRoot>/bots/<botId>/AGENTS.md` the same way (Members effect `terminals.project.writeInstructions`, same workspace/Git guard and pin; body bytes only on the ssh stdin) ([terminals](modules/terminals/README.md#save-time-workspaceroot-check-and-docs-transfer-remote-seat-workspace-hardening-h01)) |
-| RT29 answers in the caller's language | P10's Owner HTTP restores every Japanese `action` text and the secret-request labels in the caller's `Accept-Language` from its own catalogs (`src/terminals/messages/<locale>.json`, 43 locales; Japanese is the source and the default); no new data store or port, same responses ([terminals](modules/terminals/README.md#user-facing-text-in-the-callers-language-owner-ruling-2026-12-09-jst-no-untranslated-japanese-in-server-answers)) |
-| RT30 terminal `workspaceRoot` and container-mirrored Bot layout (Owner ruling 2026-12-09 19:14 JST) | P10 owns per-terminal `workspaceRoot` in `<stateRoot>/terminals.json` (user-configurable in Terminal settings across Web, Apple, Windows, Linux and Android via RT21/RT22 folder picker; OS defaults: macOS `/Users/<user>/BellTeam`, Linux `/home/<user>/BellTeam`, Windows `C:\Users\<user>\BellTeam`). Under `<workspaceRoot>`, BellTeam mirrors `/srv/bellteam/`: `<workspaceRoot>/bots/<bot-id>/` (`docs/`, `work/`, `environment/`, `assets/character-sheet/`, seat skills; provisioned via existing generic `path_status` + `make_dir`, no `aiterm-mcp` changes or empty `git init`) and `<workspaceRoot>/shared/`. `workspaceRoot` inside an existing Git working tree (`.git` at or above `workspaceRoot`) is rejected so Bot folders never nest inside a code checkout. Terminals answers it through `core.workspace({terminalId, botId?})` (HTTP `POST /api/terminals/:id/workspace`): reason `FOLDER_INSIDE_GIT_REPO`, or the idempotent `bots/<botId>` layout as `botDir`. Members bind by `terminalId` alone (member editors drop per-Bot folder fields), while P4 derives and projects `projectRoot = <workspaceRoot>/bots/<bot-id>` (absorbing legacy `projectRoot`/`createFolder` inputs from released clients). Remote seats read/write `./docs/` directly on their terminal without server `docs/` listing in `launchContext`; `AGENTS.local.md` and `command` schedules remain on `main-server` ([terminals](modules/terminals/README.md#terminal-workspace-root-and-container-mirrored-bot-layout-owner-ruling-2026-12-09-1914-jst), [members remote-seat](modules/members/remote-seat.md)) |
-| RT30 rebind docs | P4 commits the new Bot binding and pending old endpoints together. The leased Terminals effect copies missing files to the bound destination and returns a closed receipt. On failure the intent persists for the next startup of that Bot. Conflicting destination copies and all source files are preserved. |
-| RT25 terminals on Aiterm's generic remote surface (target, a532b4 stage 0) | Today Aiterm holds the binding registry, trust and credential agent, the seat URL rewrite and the BellTeam wording; the target moves them to P10 and leaves Aiterm the SSH transport, the forward keeper (`ensure_forward` returns P and ready_at), tools by session and the install steps ([terminals on the generic remote surface](modules/terminals/README.md#terminals-on-aiterms-generic-remote-surface-tronie-ruling-a532-task-a532b4-stage-0-design-2026-11-23)). RT09-RT12 and RT19 keep their meaning; each terminal switches from the `terminal` input to `remote` one at a time and can fall back. No behaviour changes in stage 0 |
-| RT26 stage 2: host trust copy and per-terminal agent | P10 stores `terminal.trustCopy` (public host-key lines, alias, fingerprints, Aiterm's trust revision) read through `aiterm-remote export --ref R` at the C8 open that sees a new revision, and starts one ssh-agent per terminal (UID1000, socket under /tmp) that receives the key from Mika's callback on `ssh-add` stdin next to the existing credential-load ([terminals stage 2](modules/terminals/README.md#stage-2-host-trust-copy-and-the-per-terminal-credential-agent-tronie-go-2026-11-23-design)). Nothing a seat uses changes; a failure leaves Aiterm's store the live path and the next open retries |
-| RT27 stage 5: check, C8 and folder commands on the pinned-ssh CLIs | For a terminal whose `maintainInput` is `remote` and whose conditions hold (container Aiterm >= 0.70.113, trust copy current, key in the per-terminal agent, known_hosts file), P10 runs `aiterm-remote probe` and `command` (Aiterm R31) instead of opening the binding; the session shape, codes and evidence are the binding path's, plus `maintenance.maintain`. Per terminal, per call fallback to the binding path ([terminals stage 5](modules/terminals/README.md#stage-5-check-c8-and-folder-commands-on-the-pinned-ssh-clis-elegg-r31-aiterm-mcp-07011-2-design-2026-11-23)). `provision` and `authorize-key` stay on the binding until stage 5b |
-| CLI upkeep | C8 requires each terminal CLI (all four harnesses since Antigravity's removal, a353; five on 2026-11-10) to follow official latest without pinning, with native setup/update at fresh launch and non-AI maintenance. Do not replace a running executable. Report update failure, preserve installed CLI and pending work. Crust leads terminal maintenance (run by `connection.target` before every harness's launch; a logged-out CLI is not started: Aiterm's launch preflight for claude-code/cursor-cli, C8 `cli_auth_status` for codex-cli/grok-cli), Elegg provides transport, and Centi owns product testing; `antigravity-machine` on a switched terminal runs no CLI command (C8 skipped, loggedIn null) and gets the pinned remote input + forward id from the open itself, strict host key, existing Aiterm floors; this diagram claims neither the remote updater nor acceptance checks already exist |
-
-P1 first usable path is the Owner's Mac, existing key, no sudo, API/MCP configuration; P2 adds Web/Apple UI; P3 completes remote per-model account switching, sudo and non-Owner terminals/product testing. Ziz is rebuilt after all four Owner completion conditions are met, including remote account switching. Required C1-C9 include Belorta's field/instruction revisions, Kiro's lifecycle/account/seat identity, Elegg's private remote PTY, Molly's LAN MCP/runtime composition, Mika's 1Password resolution, remote docs/memory access, transcript catch-up and latest CLI maintenance. Trony adopted them; this docs-only diff changes no peer's implementation or private state.
-
-## Proposed read-only fork inquiry
-
-Canonical owner: [conversation / N102, fork inquiry](modules/conversation/fork-inquiry.md). Design from the Owner-agreed spec of 2026-11-10 JST, adopted in #949. Conversation's side of F1–F3, F6 and F7 is implemented in source; F4/F5, fork-seat listing and client/work-graph/Throughline parts follow from their owners, and the feature becomes usable only when execution's `fork` port exists. No existing edge changes. Module descriptors change with each owner's implementation.
-
-```mermaid
-flowchart LR
-  A[Asker Bot main or fork seat] -->|F1 ask_readonly target/message| P1[P1 seat MCP: all tools; fork calls carry askerSeat]
-  P1 -->|F2 fork inquiry| P2[P2 conversation: shared prepareDirect, target history rows seat=fork]
-  P2 -->|F3 receipt running/delivery_id/fork_id| A
-  P2 -->|F4 forkInquiry, no main queue| P3[P3 execution: fork lifecycle from latest main session]
-  P3 -->|F5 read-only fork launch| N[Aiterm native fork, local/remote]
-  P3 -->|F6 status/interim/answer/turn-end| P2
-  P2 -->|F7 relay answer or FORK_FAILED via existing notify, main asker| A
-  P2 -->|F8 answer or FORK_FAILED as the tool result, fork asker| A
-  O[Owner message] -->|unchanged: always main seat, never forked or counted as load| P3
-```
-
-Remote forks launch like local ones; until Elegg 0.70.5 + Kiro #946 are live their in-turn words are missing exactly like a remote main seat's, and the answer still arrives. A failure after receipt reaches the asker as one `FORK_FAILED` message on F7, or as the tool result on F8 when the asker is itself a fork. A fork's `sendmessage` keeps today's edges, labelled `from_seat` fork. In the module child assembly F2/F4/F6 cross the conversation facade (root `fork.ask`), `ConversationNative` (effect `execution.fork`) and the parent channel as a registered delivery, like `notify`; owners and contracts in [child boundary B1–B8](modules/conversation/fork-inquiry.md#module-child-boundary-production-defect-2026-11-11). The only refusal is `FORK_UNAVAILABLE{readonly_unenforceable}`. No fallback into the main queue.
 
 ## Seat clones (seat-clones)
 
