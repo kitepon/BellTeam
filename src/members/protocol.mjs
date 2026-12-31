@@ -41,6 +41,7 @@ const changes = value => object(value, { ...profileFields, createFolder: bool },
 const create = value => object(value, { ...profileFields, createFolder: bool }, ['name'])
 const ownerChanges = value => object(value, {
   name: value => string(value, 100), profile: value => string(value, 8000), avatar: validateAvatar,
+  language: value => string(value, 100),
   xUrl: value => string(value, 2048), githubUrl: value => string(value, 2048),
   links: value => { if (!Array.isArray(value) || value.length > 20) fail(); value.forEach(item => object(item, { label: value => string(value, 100), url: value => string(value, 2048) })) },
 }, [])
@@ -89,7 +90,8 @@ const requests = {
   'docs.write': value => object(value, { botId: id, path: docPath, content: docContent }),
   'profile.remove': value => object(value, { botId: id }),
   'removals.read': empty,
-  'owner.read': empty, 'owner.update': value => object(value, { changes: ownerChanges }),
+  'owner.read': empty, // Any language value goes through to OwnerProfile.update, which answers OWNER_LANGUAGE_INVALID.
+  'owner.update': value => object(value, { changes: changes => ownerChanges(changes && Object.hasOwn(changes, 'language') ? { ...changes, language: '' } : changes) }),
   'rules.read': empty, 'rules.update': value => object(value, { text: value => string(value, 20000) }),
   'rules.botUpdate': value => object(value, { text: value => string(value, 20000), before: body, botId: id, instruction }, ['text', 'before', 'botId']),
   'rules.history': empty,

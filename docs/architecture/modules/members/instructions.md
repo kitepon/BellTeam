@@ -27,6 +27,21 @@ flowchart TD
   Refresh -->|"世代起動時の失敗"| Diagnostic["初回だけdiagnostic MEMBERS_GLOBAL_INSTRUCTIONS_FAILED<br/>owner.readは成功、次のowner.readで再試行"]
 ```
 
+## ユーザーの言語
+
+契約（全体の機能図・データフロー・状態遷移）は[owner-language.md](../../owner-language.md)。membersの持ち分は次のとおり。
+
+```mermaid
+flowchart LR
+  Patch["PATCH /api/owner {language}"] --> Check{"USER_LANGUAGESのid又は空"}
+  Check -- 否 --> Refuse["400 OWNER_LANGUAGE_INVALID<br/>保存しない"]
+  Check -- 可 --> Store["owner/profile.json language"]
+  Store -->|"読取: 欠損・未知idは空"| Read["GET /api/owner・get_owner_profile"]
+  Store --> Line["起動指示のOwner情報 1行<br/>ユーザーの言語: 英語名 (id) / 未設定"]
+```
+
+状態は未設定と設定の2つ。有効なidの保存で設定、空の保存で未設定へ戻り、無効な値では変わらない。id一覧は`src/owner-profile.mjs`の`USER_LANGUAGES`（`config/i18n-locales.json`は配布物に入らないため。一致は試験で確認）、英語名は`Intl.DisplayNames`。members応答の検査（`protocol.mjs` `ownerChanges`）は長さだけを見る任意項目で、本体も同じfileで検査するので、本体を先に、membersを後に更新する。
+
 ## 本人編集の個別指示と生成AGENTS
 
 ```mermaid
