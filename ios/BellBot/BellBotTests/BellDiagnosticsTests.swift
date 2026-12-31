@@ -716,4 +716,25 @@ private final class ServerErrorProtocol: URLProtocol {
     }
 
     override func stopLoading() {}
+
+    func testCrashContextLinesComeFromTheRunWithThatPidAndBuild() throws {
+        let path = FileManager.default.temporaryDirectory.appendingPathComponent("crash-context-\(UUID().uuidString).bin").path
+        defer { try? FileManager.default.removeItem(atPath: path) }
+        let first = try XCTUnwrap(BellCrashContext(path: path, pid: 11, build: "296.1"))
+        first.note(screen: .approvals)
+        first.note(.approval_send)
+        first.note(.approval_sending)
+        let next = try XCTUnwrap(BellCrashContext(path: path, pid: 12, build: "296.1"))
+        XCTAssertEqual(next.lines(pid: 11, build: "296.1"), "crash_screen=approvals\nlast_action=approval_send\nlast_action_age_ms=unknown\nlast_form_swap=approval_sending")
+        XCTAssertEqual(next.lines(pid: 12, build: "296.1"), "crash_screen=chats\nlast_action=none\nlast_action_age_ms=unknown\nlast_form_swap=none")
+        XCTAssertEqual(next.lines(pid: 11, build: "296.2"), BellCrashContext.text())
+        XCTAssertEqual(next.lines(pid: 0, build: "296.1"), BellCrashContext.text())
+        next.note(focus: .lattice)
+        next.note(screen: .settings)
+        XCTAssertTrue(next.lines(pid: 12, build: "296.1").hasPrefix("crash_screen=lattice\n"))
+        next.note(focus: nil)
+        XCTAssertTrue(next.lines(pid: 12, build: "296.1").hasPrefix("crash_screen=settings\n"))
+        for pid in 100..<(100 + Int32(BellCrashContext.slotCount)) { _ = BellCrashContext(path: path, pid: pid, build: "296.1") }
+        XCTAssertEqual(next.lines(pid: 11, build: "296.1"), BellCrashContext.text(), "the oldest runs are reused")
+    }
 }

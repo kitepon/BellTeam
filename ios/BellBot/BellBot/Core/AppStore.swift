@@ -162,6 +162,16 @@ final class AppStore: ObservableObject {
     private func noteRoute() {
         let top = chatPath.last.map { if case .room = $0 { 2 } else { 1 } } ?? 0
         LayoutWatch.shared?.route(tab: selectedTab, depth: chatPath.count, top: top)
+        let screen: BellCrashContext.Screen = if approvalsScreenOpen { .approvals } else {
+            switch selectedTab {
+            case 0: chatPath.isEmpty ? .chats : .conversation
+            case 2: .settings
+            case 5: .lattice
+            case 6: .approvals
+            default: .other
+            }
+        }
+        BellCrashContext.shared?.note(screen: screen)
     }
     private var chatReturnTab: Int?
     /// A chart to open from a member's 「AIと操作」 (iPad/Mac); `LatticeHomeView` takes it and clears it.
@@ -174,7 +184,7 @@ final class AppStore: ObservableObject {
     let seatApprovals = SeatApprovalsModel()
     @Published private(set) var seatApprovalBots: Set<String> = []
     /// iPhone: the 決裁箱 screen is pushed from 会話's list. iPad/Mac containers watch `approvalsRequest`.
-    @Published var approvalsScreenOpen = false
+    @Published var approvalsScreenOpen = false { didSet { noteRoute() } }
     @Published private(set) var approvalsRequest = 0
     private var drafts: [ChatTarget: ConversationDraft] = [:]
     // 編集値は再認証をまたいで保持する。文字入力でアプリ全体へ更新通知を出さない。
