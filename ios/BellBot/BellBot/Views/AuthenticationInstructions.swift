@@ -8,6 +8,8 @@ struct AuthenticationInstructions: View {
     let busy: Bool
     /// The settings login screen already says the state in its own words; it shows the guidance lead only when true (onboarding).
     var showsServerText = true
+    /// A server sentence shown above the steps even when `showsServerText` is off (OpenCode's paste-the-address instruction).
+    var note: String? = nil
     /// The code is being sent: the send button says so.
     var sending = false
     let onRespond: (AuthenticationReply.Response, AuthenticationUI) -> Void
@@ -28,6 +30,10 @@ struct AuthenticationInstructions: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            if let note, !note.isEmpty {
+                Text(note).font(.subheadline).foregroundStyle(BellTheme.ink).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("harness-auth-note")
+            }
             if let ui = guided {
                 stage(ui)
             } else if showsServerText, let message = auth.authUi?.message ?? auth.message, !message.isEmpty {

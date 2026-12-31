@@ -271,8 +271,10 @@ struct BotEditor: View {
                             Text("Antigravity").tag("antigravity")
                             // Only a server that lists it in /api/models (a developer environment; contract gemini-web §6).
                             if catalog["gemini-web"] != nil { Text("Gemini Web").tag("gemini-web") }
+                            // OpenCode likewise (contract opencode-seat.md); a member already on it keeps its name.
+                            if catalog["opencode"] != nil || harness == "opencode" { Text("OpenCode").tag("opencode") }
                             // A retired AI the member still has: keep it selectable so the picker is valid until the user switches.
-                            if !["codex", "claude", "grok", "cursor", "antigravity"].contains(harness) && !(harness == "gemini-web" && catalog["gemini-web"] != nil) { Text("\(harness)（終了）").tag(harness) }
+                            if !["codex", "claude", "grok", "cursor", "antigravity", "opencode"].contains(harness) && !(harness == "gemini-web" && catalog["gemini-web"] != nil) { Text("\(harness)（終了）").tag(harness) }
                         }
                         .accessibilityIdentifier("member-harness-picker")
                         if let install = installs[harness], install.isMissing {

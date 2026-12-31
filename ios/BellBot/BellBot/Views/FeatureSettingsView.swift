@@ -159,6 +159,7 @@ extension FeatureSetting {
         case "cloudflare": ("lock.shield.fill", .orange, String(localized: "外からサーバーに接続する人をCloudflare Accessで確かめます"))
         case "diagnostics": ("stethoscope", .teal, String(localized: "鍵で守った窓口を開き、診断の集約先がアプリの不具合の記録を読み取れるようにします"))
         case "notifications": ("bell.badge.fill", .red, String(localized: "メンバーからの連絡をiPhoneとMacへ通知します"))
+        case "openCodeCredit": ("creditcard.fill", .blue, nil)
         case "onePassword": ("key.fill", .blue, String(localized: "1Passwordの保管庫の鍵をメンバーが使えるようにします"))
         case "thinkingDisplay": ("brain", .purple, String(localized: "AIが考えている内容を、会話に表示します。"))
         default: ("puzzlepiece.extension.fill", .gray, nil)
