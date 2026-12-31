@@ -158,6 +158,14 @@ test('an old diagram keeps a module from being moved wherever its page is, and a
   assert.match(out, /== a: not moved, missing: removal of the old diagrams in docs\/a-app\.md;/u); assert.match(out, /== b: .*old diagrams in README\.md;/u); assert.match(out, /no module owns: docs\/loose\.md\n/u)
 })
 
+test('outside documents, the front page, and the ports of a product whose code is elsewhere are not left to move', () => {
+  const drawing = '```mermaid\nflowchart LR\n```\n', json = 'docs/architecture/modules/a/module.json', far = 'docs/architecture/modules/far'
+  const { run } = repository({ [json]: JSON.stringify({ ...JSON.parse(FILES[json]), source: ['src/a/', 'rag/a/', 'README.md', 'README.ja.md'] }), 'rag/a/raw/page.md': drawing, 'README.md': drawing, 'README.ja.md': drawing,
+    [`${far}/module.json`]: JSON.stringify({ ...JSON.parse(manifest('far', true)), source: ['test/far.test.mjs'] }), [`${far}/module.c4`]: "model { far = external 'Far' { p_mcp = port 'mcp' }\n far -[wire]-> b.p_run 'HTTP' { metadata { callee 'src/b/run.mjs#run' } } }\n", 'test/far.test.mjs': 'export {}\n' })
+  const { out } = run('check', '--all')
+  assert.match(out, /== a: moved|== a: not moved, missing: (?!.*old diagrams)/u); assert.match(out, /== far: moved; 0 mismatches/u); assert.doesNotMatch(out, /port_without_entry|anchor_missing/u)
+})
+
 test('the function view shows a module that is used and does not use back, and one that only uses', () => {
   const flow = view => { const { status, out } = repository().run('show', view); assert.equal(status, 0, out); const id = title => new RegExp(`(\\w+)\\["${title}"\\]`, 'u').exec(out)?.[1]; return { out, id } }
   const { out, id } = flow('a_function')
