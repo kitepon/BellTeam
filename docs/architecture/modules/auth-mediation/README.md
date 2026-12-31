@@ -656,7 +656,7 @@ The token exists in the child (item cache), this private IPC reply, the body and
 
 Every answer ends the request; the module keeps no state for it, so a restart needs no recovery and the caller's next call starts again. A grant takes effect on the next call; an edited token after the item's cache time (default 1 hour) or a flush.
 
-**Entry.** Child IPC only, identity fixed to `internal:bellteam-diagrams`; no seat, socket, MCP or CLI transport. Parent port: `createAuthMediationRepoRead({controller}).repoRead({repository})`. The token must have Contents: read and Metadata: read only; Sakura confirms that on the token's own settings before the grant.
+**Entry.** Child IPC only, identity fixed to `internal:bellteam-diagrams`; no seat, socket, MCP or CLI transport. The method and its validators are in `auth-mediation-protocol.mjs` (this module). Parent (Molly, the wiring step): a facade object `createAuthMediationRepoRead({controller})` with the one method `repoRead({repository})`, separate like the F27 port and handed only to the effect `diagrams.credential`. The token must have Contents: read and Metadata: read only; Sakura confirms that on the token's own settings before the grant.
 
 ## Seat browser login (F29)
 
