@@ -1,13 +1,13 @@
 export const LATTICE_PROTOCOL_VERSION = 1
 export const LATTICE_STATE_COMPATIBILITY = Object.freeze({ state: 'none' })
-export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'unlink', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'tasks.note', 'retention.charts', 'retention.list', 'retention.export', 'retention.remove'])
+export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'unlink', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'tasks.note', 'tasks.start', 'tasks.release', 'retention.charts', 'retention.list', 'retention.export', 'retention.remove'])
 // Roots that never wait behind a write lane (README L3, L20): chart reads and the extension's L20 observations, so a receipt is readable while its write is queued or running.
 export const LATTICE_READ_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'blockers', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'retention.charts', 'retention.list', 'retention.export'])
 export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'turns.lastEndedAt', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel', 'approvals.openCards', 'processWaits.taskEnded', 'schedules.selfRemoved', 'clones.held', 'clones.dispatch', 'clones.leaseOf', 'clones.bind', 'clones.confirm', 'clones.unbind', 'aiControl.read', 'diagrams.credential'])
 // A seat clone's session (seat-clones README §3): any name of at most 64 characters ending -clone-<12 hex>.
 export const CLONE_SESSION = /^.{0,45}-clone-[0-9a-f]{12}$/u
 // Lease states that keep the main seat off a task (SC3 lease).
-export const CLONE_HELD_STATES = new Set(['spawning', 'running', 'resuming', 'folding_prepare'])
+export const CLONE_HELD_STATES = new Set(['spawning', 'reserving', 'releasing', 'running', 'resuming', 'folding_prepare'])
 const BIND_REFUSALS = ['TASK_LEASED_TO_CLONE', 'CLONE_NOT_RUNNING', 'SEAT_CLONES_UNAVAILABLE']
 // SC1c: Lattice's definite "no such chart, plan or task"; a retry cannot succeed.
 export const NOTE_REFUSALS = ['CHART_NOT_FOUND', 'STORE_UNINITIALIZED', 'PLAN_NOT_FOUND', 'NOTE_TASK_NOT_FOUND']
@@ -35,7 +35,7 @@ export const latticeRunReads = ({ args, input = null, name } = {}) => name === u
 export const latticeRunCancels = params => latticeRunReads(params) && !isPlanList(params.args)
 // An aborted read settles as this result: nothing failed, so no caller files an outage for it.
 export const latticeCancelled = () => ({ exitCode: null, result: null, stdout: null, stderr: 'LATTICE_CANCELLED' })
-export const latticeWriteLane = (method, params) => ['nudge', 'deliver', 'link', 'unlink'].includes(method) ? 'shared' : `project:${method === 'tasks.note' ? params.taskKey.split('/')[0] : params.projectId}`
+export const latticeWriteLane = (method, params) => ['nudge', 'deliver', 'link', 'unlink'].includes(method) ? 'shared' : `project:${method.startsWith('tasks.') ? params.taskKey.split('/')[0] : params.projectId}`
 export const latticeError = (code, status = 400) => Object.assign(new Error(code), { code, status, outcome: 'not_accepted' })
 export const latticeObject = (value, required, optional = []) => value && typeof value === 'object' && !Array.isArray(value)
   && required.every(key => Object.hasOwn(value, key)) && Object.keys(value).every(key => required.includes(key) || optional.includes(key))
@@ -125,6 +125,9 @@ export function validateLatticeRequest(method, params, context) {
     check(latticeObject(params, ['taskKeys']) && list(params.taskKeys, validTaskKey) && params.taskKeys.length <= 200)
   } else if (method === 'tasks.note') {
     check(latticeObject(params, ['botId', 'taskKey', 'text']) && sendText(params.botId, 128) && validTaskKey(params.taskKey) && sendText(params.text, 8000))
+  } else if (method === 'tasks.start' || method === 'tasks.release') {
+    check(latticeObject(params, method === 'tasks.start' ? ['botId', 'sessionName', 'taskKey'] : ['botId', 'sessionName', 'taskKey', 'reason']) && sendText(params.botId, 128)
+      && str(params.sessionName) && CLONE_SESSION.test(params.sessionName) && validTaskKey(params.taskKey) && (method === 'tasks.start' || sendText(params.reason, 2000)))
   } else if (method === 'link' || method === 'unlink') { check(latticeObject(params, ['projectId', 'plan', 'taskId']) && validRef(params.plan) && validRef(params.taskId)); project(params.projectId)
   } else if (method === 'ownerTaskReceipt') {
     check(latticeObject(params, ['projectId', 'operationId']) && str(params.operationId) && LATTICE_OPERATION_ID.test(params.operationId)); project(params.projectId)
@@ -300,6 +303,11 @@ export function validateLatticeResult(method, value) {
   else if (method === 'tasks.state') need(latticeObject(value, ['states']) && plain(value.states) && Object.values(value.states).every(state => state === 'unknown'
     || latticeObject(state, ['status', 'openWait', 'holderSession', 'evidence']) && CARD_STATES.includes(state.status) && ['none', 'process_wait_own', 'other_wait'].includes(state.openWait)
       && strOrNull(state.holderSession) && strOrNull(state.evidence)))
+  else if (method === 'tasks.start' || method === 'tasks.release') {
+    const done = method === 'tasks.start' ? 'started' : 'released'
+    need(latticeObject(value, [done]) && value[done] === true || latticeObject(value, ['unknown']) && value.unknown === true
+      || latticeObject(value, ['refused']) && str(value.refused) && TOKEN_CODE.test(value.refused))
+  }
   else if (method === 'tasks.note') need(latticeObject(value, ['ok']) && value.ok === true || latticeObject(value, ['refused']) && NOTE_REFUSALS.includes(value.refused))
   else if (method === 'link') need(latticeObject(value, ['schema', 'projectId', 'plan', 'taskId', 'linked']) && value.schema === 'bellteam.lattice-link.v1'
     && validId(value.projectId) && validRef(value.plan) && validRef(value.taskId) && value.linked === true)
