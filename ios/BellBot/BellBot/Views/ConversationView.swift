@@ -1795,7 +1795,7 @@ private struct ReplyQuote: View {
                             .foregroundStyle(senderNameColor(accent))
                         Text(reply.quotedText)
                             .font(BellTheme.messageHelperFont)
-                            .foregroundStyle(BellTheme.muted)
+                            .foregroundStyle(BellTheme.ink)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
                     }
@@ -1813,20 +1813,20 @@ private struct ReplyQuote: View {
                     ReplyQuoteBar(accent: accent)
                     Text(reply.quotedText)
                         .font(BellTheme.messageHelperFont)
-                        .foregroundStyle(BellTheme.muted)
+                        .foregroundStyle(BellTheme.ink)
                         .lineLimit(2)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 Text("元のメッセージを表示できません")
                     .font(.system(size: 12))
-                    .foregroundStyle(BellTheme.muted)
+                    .foregroundStyle(BellTheme.ink)
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("reply-quote-unavailable-part")
         } else {
             Text("元のメッセージを表示できません")
                 .font(BellTheme.messageHelperFont)
-                .foregroundStyle(BellTheme.muted)
+                .foregroundStyle(BellTheme.ink)
                 .accessibilityIdentifier("reply-quote-unavailable")
         }
     }
