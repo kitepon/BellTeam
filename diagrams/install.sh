@@ -26,6 +26,8 @@ rm -rf "$target.old"
 mv "$new" "$target"
 rm -rf "$target.old"
 mkdir -p "$target-skill"
+# With this marker the next start of BellTeam would put the image's older copy back (src/bundled-skills.mjs).
+rm -f "$target-skill/.bellteam-bundled"
 mv "$target/diagrams/SKILL.md" "$target-skill/SKILL.md"
 cat > "$target-skill/README.md" <<EOF
 # diagrams-skill
