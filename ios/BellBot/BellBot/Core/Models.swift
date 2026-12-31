@@ -677,17 +677,28 @@ struct ReplyReference: Decodable, Equatable {
         senderID = message.sender?.id
         self.senderName = senderName
         truncated = scalars.count > Self.textLimit
-        text = truncated ? String(String.UnicodeScalarView(scalars.prefix(Self.textLimit))) : source
+        // The server strips the marks when it serves a quote; this local one is drawn until that row arrives.
+        text = Self.unmarked(truncated ? String(String.UnicodeScalarView(scalars.prefix(Self.textLimit))) : source)
         image = selection == nil && (message.image == true || message.displayedImageURLs.count > 0)
         part = selection != nil
         rangeStart = nil
         self.selection = selection
     }
 
-    /// The composer bar's line: the quote built here still has the Markdown marks the server removes on read (f2).
+    /// The list preview's rule, line by line so the quote keeps its line breaks (the server's rule is line based too).
+    private static func unmarked(_ text: String) -> String {
+        let lines = text.split(separator: "\n", omittingEmptySubsequences: false).compactMap { line -> String? in
+            if line.allSatisfy(\.isWhitespace) { return "" }
+            let plain = RecentMessage.plain(String(line))
+            return plain.isEmpty ? nil : plain
+        }
+        let result = lines.joined(separator: "\n")
+        return result.isEmpty ? text : result
+    }
+
+    /// The composer bar's one line.
     var barText: String {
-        let plain = RecentMessage.plain(quotedText)
-        return plain.isEmpty ? quotedText.replacingOccurrences(of: "\n", with: " ") : plain
+        quotedText.split(whereSeparator: \.isNewline).joined(separator: " ")
     }
 
     /// Quote line shown in a bubble and in the composer.
