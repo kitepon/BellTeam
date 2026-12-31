@@ -27,47 +27,13 @@ Other pages stay canonical for their own boxes: [seat-approval-card.md](seat-app
 
 ## 2. Function diagram
 
-```mermaid
-flowchart LR
-  subgraph CALLERS["Other BellTeam modules (each keeps its own part)"]
-    FL["Flora: Lattice decisions"]
-    KI["Kiro: seat cards, running exclusions"]
-    MOLLY["Molly: harness-entries registration (E2)"]
-  end
-  subgraph MOD["決裁箱拡張 (Delta)"]
-    P1["P1 Decision port: file / read / cancel"]
-    P5["P5 seat entry (E1 file)"]
-    EXT["existing: link rules, link record, /api/approvals/*, client /v1 (F1-F8)"]
-  end
-  subgraph KB["Kiro's backend of P1 (execution)"]
-    BE["the host's public Approval Box client: approval-box mcp (stdio)"]
-  end
-  subgraph AB["Approval Box (Nayuta): standalone, unchanged by BellTeam"]
-    PRODUCT["the host's own connector on the peer path"]
-    SEATRT["seats' installed runtime (harness-entries --json)"]
-  end
-  FL --> P1
-  KI --> P1
-  P1 --> BE --> PRODUCT
-  P5 -->|"read only: harness-entries --json"| SEATRT
-  MOLLY --> P5
-  MOLLY -->|"failure(): write_failed or null (4a)"| P5
-```
+Connections are in [module.c4](module.c4) and in the diagrams of the callers.
 
 Every arrow into this module lands on P1 or P5. The module reaches Approval Box only through its published public client and its `harness-entries --json`. No other module reads or writes this module's files or state.
 
 ## 3. Data flow
 
-```mermaid
-flowchart TD
-  K["Kiro: a seat stopped on a tool prompt"] -->|"P1 file(decision, seat-approval)"| BE["Kiro's backend: the host's Approval Box client"]
-  F["Flora: a Lattice decision"] -->|"P1 file / read / cancel(decision, lattice)"| BE
-  BE -->|"request_decision / get_decision / cancel_decision"| AB["Approval Box on the host (own connector, peer path)"]
-  AB --> IPH["Owner's iPhone: one card per request"]
-  IPH -->|"answer"| AB
-  AB -->|"P1 read(id)"| K
-  RT["seats' installed runtime"] -->|"harness-entries --json (read only)"| P5["P5 entries file"] --> MOLLY["Molly's registration pass"]
-```
+The flows of this module are in [module.c4](module.c4).
 
 Data ownership: decision content lives only in Approval Box; callers keep ids (Kiro's record of botId, digest, first-seen, id) and nothing of the connection. The body keeps no key, no pairing and no connector state.
 

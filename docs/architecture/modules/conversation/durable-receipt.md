@@ -27,20 +27,7 @@ Root公開契約2026-11-06、親接続Molly・実入力Kiro・ready Epi。会話
 | `SeatActivity.release/endWatch` → stable BODY watcher | Once the seat removes its active job/watch, the public `transport.watchQueue` reports the affected Bot ID. The watcher checks `transport.isIdle(botId)` and requests a drain only when true. | An earlier busy queue event does not trigger a retry. `EXECUTION_NOT_ACCEPTING` is skipped; the existing running/available state edge provides another readiness request. Other watcher errors are reported without escaping into the queue publisher. |
 | Existing exchange-idle → target lane | The ordinary request waits for `exchangeMutex` idle, checks fresh execution/AI readiness, then `drain()` claims the queued original ID in its normal target lane | Same target ordering and saved envelope/assets remain in force. Do not invoke `onPending` from this stale branch: that would spin while the old generation still occupies the Bot. No child-restore writer, per-Bot API, timer or new transport lookup is added. |
 
-```mermaid
-flowchart LR
-  Dispatching[Same ID: durable dispatching] --> Failed[Save onStatus failed callback]
-  Failed --> Failure[Parent invocation fails]
-  Failure --> Typed{Exact typed terminal stale-generation / not_started?}
-  Typed -->|No| Existing[Existing failure policy]
-  Typed -->|Yes; latest failed and no acceptance| Queued[Persist same ID as queued]
-  Queued --> Release[SeatActivity release/endWatch emits stable queue change]
-  Release --> Idle[watchQueue checks isIdle for changed Bot]
-  Idle -->|idle| Ready[Existing exchange-idle and ready request]
-  Ready --> Lane[Normal same-ID target lane]
-  Lane --> Dispatch[Ordinary saved dispatch]
-  OldUnknown[Historical unknown without proof] --> Retain[Retain; no automatic replay]
-```
+流れは [module.c4](module.c4) の `conversation_a_dispatch_retry`。
 
 This parent-source behavior is activated only with the next approved body-resident swap; it does not change or require child restore/writer logic. The integration ownership/reference is [typed stale-generation requeue](../integration/message-receipt.md#typed-terminal-stale-generation-requeue).
 
@@ -55,16 +42,7 @@ A remote launch refused before anything started (terminals `TARGET_MISMATCH` / `
 | `remoteSeatNotStarted(error, deliveryId, botId)` | Exact schema, closed keys, `code` `^[A-Z][A-Z0-9_]{0,63}$`, `terminalId` 1–128 chars without NUL, `deliveryId`/`botId` equal to this receipt's ID and target → proof, else null | Wrong ID/target, extra keys, other schema → null (unknown path) |
 | `runSaved` classification | No acceptance observed, latest saved status `failed` (after the failed callback) or still `dispatching`, and a bound proof → append `queued` for the same ID | An observed acceptance or any other latest status keeps the existing rule. No `onPending`: the next attempt comes only from the existing `watchQueue` → `isIdle` → `requestDrain` path when execution emits `emitQueue(botId)` on terminals `available` |
 
-```mermaid
-flowchart LR
-  Launch[Remote agent_launch refused, not_started] --> Proof[error.remoteSeatNotStarted bound to deliveryId + botId]
-  Proof --> Wrap[Assembly wrapper effect=unknown keeps own field]
-  Wrap --> Run{runSaved: bound proof, no acceptance, latest failed or dispatching?}
-  Run -->|No| Existing[Existing policy: unknown is never replayed]
-  Run -->|Yes| Queued[Append queued for the same ID]
-  Queued -. exit .-> Available[terminals available -> emitQueue botId -> watchQueue -> isIdle -> requestDrain]
-  Available --> Lane[Same-ID target lane, ordinary dispatch]
-```
+流れは [module.c4](module.c4) の `conversation_a_dispatch_retry`。
 
 ### Queued chart prompts closed at resume (AI stop S3, bug-paused-once-schedules-20261231)
 
@@ -88,14 +66,7 @@ stateDiagram-v2
 
 Aiterm 0.70.72 refuses `pty_send` while a Claude seat has a question dialog open (`CLAUDE_SELECT_MENU_OPEN`, nothing typed). That seat is waiting on its user, not dead: execution maps the refusal to `BOT_AWAITING_USER` (409, `not_started`) and does no wake-first recovery (no observe, no close, no launch; delivery-details.md). The saved receipt stays queued, like `BOT_UPDATE_HOLD`: the dispatch wrapper turns it into `effect: 'not_started'`, no diagnostic, no `failed` status row, and `runSaved` appends `queued` for the same ID.
 
-```mermaid
-flowchart LR
-  Dispatch["dispatchSaved: pty_send"] -->|"BOT_AWAITING_USER"| Mark["assembly: awaiting[target] = now; timer 60 s"]
-  Mark --> Queued["same ID stays queued"]
-  Queued -->|"drain: target awaiting and < 60 s"| Skip["target skipped (no status rows, no pty_send)"]
-  Mark -->|"queue change of that Bot (its turn ended) or the 60 s timer"| Clear["awaiting cleared + requestDrain"]
-  Clear --> Dispatch
-```
+流れは [module.c4](module.c4) の `conversation_a_dispatch_retry`。
 
 | Piece | Contract |
 | --- | --- |

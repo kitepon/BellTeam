@@ -1,17 +1,8 @@
 # 禁止ルールAPI（設定画面向け）
 
-担当：アドミ（web）。Owner要望（2026-12-03）: アプリの設定画面から禁止ルールを見て、追加ルールを編集する。画面は各アプリ担当（Apple・Windows・Linux・Android）。ブラウザ画面は無い。図の正本はこのファイル、接続は [module.json](module.json)。
+担当：アドミ（web）。Owner要望（2026-12-03）: アプリの設定画面から禁止ルールを見て、追加ルールを編集する。画面は各アプリ担当（Apple・Windows・Linux・Android）。ブラウザ画面は無い。図と接続の正本は [module.c4](module.c4)。
 
-## 機能図
-
-```mermaid
-flowchart LR
-  App[各アプリの設定画面] -->|GET/PUT /api/ratchet-rules, POST .../validate| Gw[web-gateway /api/*の転送]
-  Gw --> Api[src/http-ratchet-rules-api.mjs Owner専用]
-  Api --> Port[src/ratchet-rules-port.mjs]
-  Port -->|bellteam.ratchet-rules.v1 (ratchet): get / validate / put --expect| Ratchet[ratchet: bellteam-ratchet-rules.mjs]
-  Ratchet --> Custom[(custom-rules.md)]
-```
+## 窓口
 
 窓口CLIの場所は順に: 環境変数`BELLTEAM_RATCHET_RULES_CLI`、社内の共有道具`/srv/bellteam/shared/tools/ratchet/current/bin/bellteam-ratchet-rules.mjs`（在れば）、本体に同梱の`integrations/ratchet/bin/bellteam-ratchet-rules.mjs`（公開版のサーバーimage。上流ELFは image のbuildで`install.sh --in-tree`が同じ場所へ置く）。同梱CLIを起動する時だけ、`BELLTEAM_RATCHET_PROFILE`が未指定なら`public`を足し、社内の組み込みルールを一覧に出さない（他の環境変数は引き継ぐ）。
 

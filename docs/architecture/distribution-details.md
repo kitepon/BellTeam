@@ -4,20 +4,6 @@
 
 ## 同じ候補を作り、採用した実物を配る
 
-```mermaid
-flowchart TD
-  Source["確定したmain source"] --> Package["git archiveで配布contextを作る"]
-  Package --> Public["public profile・空Bot台帳へ置換"]
-  Public --> Build["amd64 / arm64候補をbuild"]
-  Build --> Check["CIで各imageを確認<br/>sourceと実版を保存"]
-  Check --> Index["両archをsource tagへ結合"]
-  Index --> Accept["候補の採否と必要な内部反映"]
-  Index --> Runtime["同じimmutable digestをpull<br/>両native runnerでruntime fixture"]
-  Runtime --> Accept
-  Accept --> Promote["採用digestをlatest / previewへ"]
-  Promote --> Verify["匿名の新規導入と<br/>同digest置換を確認"]
-```
-
 | 段階 | 実装/caller | 所有と限界 |
 | --- | --- | --- |
 | context作成 | `scripts/package-server.mjs` | HEADの明示pathだけgit archive。未commit・個人台帳・.envを含めず、public profileと空台帳へ置換。`distribution/server/updater`と`distribution/lattice`の2 manifest（builtin latticeのCLI pin）だけはdistribution整理後も同じpathへ戻す。sourceCommitをdistribution.jsonへ記録 |

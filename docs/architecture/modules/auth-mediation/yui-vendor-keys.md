@@ -7,17 +7,6 @@ Owner ruling B, 2026-12-30 09:35 JST. Task `privacy-protection/privacy/yui-keys-
 - Limit, stated: the user's key still passes through the Yui server once, at entry (seal). A taken-over Yui can still operate homes through the module; it cannot read or export keys.
 
 ## Function map
-```mermaid
-flowchart LR
-  A["app / browser"] -->|"keys, once"| Y["Yui server (hosted)"]
-  Y -->|"yuihome caller socket: op vendor"| L["listener (Body)"]
-  L --> C["module child: grant, master key, seal/open, audit"]
-  C -->|"opened secrets of one call + typed action (hello/version first)"| V["vendor host: own container and uid, no module mounts; vendor calls, parsing, LAN frame encode/decode"]
-  V -->|"HTTPS, fixed hosts"| X["SwitchBot / Nature Remo / Tuya"]
-  V -->|"projected result (+ Tuya local keys)"| C
-  C -->|"allowed fields only, local keys sealed"| Y
-  Y -->|"finished LAN frames"| R["Yui LAN relay (owner's home only)"]
-```
 
 ## The first problem: vendor parsing next to every other secret
 Vendor answers are parsed only in the **vendor host**, never in the child.

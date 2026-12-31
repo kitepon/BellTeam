@@ -14,16 +14,12 @@
 
 Bot間（peer）の行の`requestSummary`（依頼の要約）も、要約の記録（`bellteam.delivery-summary.v1`）が届いた時に同じ`RoomFanIn.record`で、その配送のpeer行を同じ行IDで置き換えて部屋へ書く。経路は[delivery.md](delivery.md#bot間の依頼の要約をpeer行へ付けるpeer-summaryownerの許可-2026-12-04)。
 
-```mermaid
-flowchart LR
-  Save["メンバーの通常の会話に行が増える・変わる<br/>(直接/Bot間/interim/answer/配送状態)<br/>書き手は二つ: 会話の子（自分の書き込み）と本体の持久受付（Ownerの直接発言・本体が走らせるターンの状態）"] --> Rows["ConversationStore.rowsOf(record)<br/>そのBotの画面と同じ行"]
-  Rows --> FanIn["RoomFanIn.record: メンバーが入っている部屋ごと<br/>子: dispatcher emit / 本体: RoomRowFanIn.records（application-servicesのonMessage）"]
-  FanIn --> Skip["Bot間の受信側の行は、送信者も同じ部屋にいる時は省く(一通は一行)"]
-  Skip --> Append["RoomRegistry.appendEntries<br/>rooms/ID/timeline.jsonl に一行ずつ"]
-  Append --> Notify["部屋のSSE: timeline + roomIds"]
-  Append --> View["RoomTimeline.view: 同じ行IDの後の行が前を置き換える"]
-  View --> Read["GET 部屋の履歴 / recent / export / 転送・引用の原本"]
-```
+図は[module.c4](module.c4)の`conversation_c_room_fan_in`。
+
+- 書き手は二つ: 会話の子（自分の書き込み。dispatcherの`emit`）と、本体の持久受付（Ownerの直接発言・本体が走らせるターンの状態。`application-services`の`onMessage`→`RoomRowFanIn.records`）。
+- 行は`ConversationStore.rowsOf(record)`（そのBotの画面と同じ行）から作り、`RoomFanIn.record`がそのメンバーの入っている部屋ごとに`RoomRegistry.appendEntries`で`rooms/ID/timeline.jsonl`へ一行ずつ足す。
+- Bot間の受信側の行は、送信者も同じ部屋にいる時は省く（一通は一行）。
+- 追記後は部屋のSSE（`timeline` + `roomIds`）で知らせる。読みは`RoomTimeline.view`で、同じ行IDの後の行が前を置き換える。部屋の履歴・recent・export・転送と引用の原本はこれを読む。
 
 Botの発言の行（`message`/`interim`/`machine_event`で`direction: incoming`）は、読む時に`sender: {id, name}`（そのBot）を持つ（`room-timeline.mjs`の`withSender`、古い行も同じ。既にsenderがある行・Ownerの行・peer行は変えない）。クライアントは見出しをsenderから描き、無ければ`bot`へ戻る。
 
@@ -41,17 +37,9 @@ Botの発言の行（`message`/`interim`/`machine_event`で`direction: incoming`
 
 ### 機械席の行とOwnerカード（本体が書く）
 
-```mermaid
-flowchart LR
-  Ingest["MachineStream.ingest / expire / answer<br/>(本体が機械席のstream行を持つ)"] --> Rows["rowsChanged: そのBotの画面が描く行だけ<br/>(omit済みと考え中の行は除く)"]
-  Cards["SecretRequests / OwnerQuestions の変更通知(botIds)"] --> Diff["timelineView(botId): 描画行が変わったカードだけ"]
-  Rows --> Body["RoomRowFanIn.rows(botId, rows)"]
-  Diff --> Body
-  Body --> Member["親のRoomRegistry.refresh: そのBotが入っている部屋"]
-  Member --> Lock["appendRoomEntries: 機械席ログと同じ書込みロック"]
-  Lock --> Unified["rooms/ID/timeline.jsonl (子の追記と同じファイル)"]
-  Body --> SSE["部屋のSSE(timeline, roomIds)"]
-```
+図は[module.c4](module.c4)の`conversation_c_room_cards`。
+
+カードは`SecretRequests`/`OwnerQuestions`の変更通知（`botIds`）で`timelineView(botId)`を読み、描画行が変わったカードだけを写す。本体は`RoomRegistry.refresh`の後、そのBotが入っている部屋へ足して、部屋のSSE（`timeline`, `roomIds`）を出す。
 
 `MachineStream`は`onRows(botId, rows)`を持ち、取り込み・期限切れ・回答で行が変わるたびに、そのBotの画面が描く行（`machine_event`: 畳まれたツール行・質問/承認カード・語り）を渡す。省略表（omit）に入る行と考え中の行（thinking）は入れない。考え中は設定で表示が変わるため、部屋へは入れない。カードのうち部屋IDを持つもの（部屋宛の秘密入力）は従来どおり部屋の履歴へ別に出るので、ここでは部屋IDを持たない（Botの会話に出る）カードだけを写す。書き手は子（直接の行）と本体（機械席の行・カード）の二つで、同じ`timeline.jsonl`へ同じ書込みロック（`.write-lock`、`withMachineStreamWriteLock`）の下で一行ずつ追記する。行が書けない時は診断（`CONVERSATION_ROOM_FANIN_FAILED`）に残し、元の行は失敗にしない。
 
@@ -147,37 +135,11 @@ Ownerの部屋投稿の任意`reply_to`（部屋の行のid）は、直接送信
 
 ### 図
 
-#### 一回の送信の機能
+#### 一回の送信の流れ
 
-```mermaid
-flowchart LR
-  Post["POST /api/rooms/:id/messages"] --> Route["room.route: 宛先"]
-  Route --> Mark["roomSendMark: 宛先2件以上なら一つ"]
-  Mark --> Receipt["宛先ごと: enqueueUserTurn(roomSend) → 直接行"]
-  Receipt --> FanIn["RoomFanIn → timeline.jsonl（宛先ごとの行）"]
-  Receipt -->|"一部が断られた"| Note["roomRefusedEntry → 同じログ"]
-  FanIn --> Fold["RoomTimeline: sendごとに一項目"]
-  Note --> Fold
-  Fold --> Read["GET 部屋の履歴 / export / list_room_messages / 一覧の最新行"]
-```
+図は[module.c4](module.c4)の`conversation_c_room_post`。
 
-#### 一回の送信のデータフロー
-
-```mermaid
-flowchart LR
-  subgraph Body["親（Body）"]
-    Owner["createOwnerRoomPost（モリー）"] --> Rec["DurableMessageReceipts"]
-    Owner -->|"断られた宛先"| Append["RoomRegistry.appendEntries + SSE"]
-  end
-  Rec --> Direct[("direct-messages.jsonl<br/>room_send（正本）")]
-  Direct --> Rows["ConversationStore.rowsOf → RoomFanIn<br/>（親と会話の子）"]
-  Rows --> Log[("rooms/id/timeline.jsonl<br/>宛先ごとの行 + 記録行")]
-  Append --> Log
-  Log --> Index["RoomTimeline（会話の子）: Ref.send, groups"]
-  Index --> Ckpt[("timeline.index.json<br/>Refの控え")]
-  Ckpt --> Index
-  Index --> Views["履歴 / 書き出し / 一覧"]
-```
+`room_send`の正本は`direct-messages.jsonl`の直接行。部屋ログ（親と会話の子の`RoomFanIn`が書く）は宛先ごとの行と記録行、`timeline.index.json`は`Ref`の控えで、畳みは会話の子の`RoomTimeline`の索引。読みの流れは`conversation_c_room_read`。
 
 #### 一回の送信の状態
 
@@ -237,24 +199,9 @@ Shared with the direct-log checkpoint in `conversation-index-checkpoint.mjs`: `t
 
 "Well formed" for a room: schema, string `ino` and `tailHash`, integer `offset`; every ref has a string `id`, `at` a string or `null` (a row without `at` is accepted by the index today; `null` is restored as `undefined`, one test), integer `off` and `len`, `peer` inside `strings` or -1.
 
-```mermaid
-flowchart LR
-  Writers["child + body: appendRoomEntries (unchanged)"] --> Log["rooms/id/timeline.jsonl (truth)"]
-  Read["RoomTimeline.readAppended"] -->|"offset 0"| Load{"checkpoint: same inode, offset <= size, same 64 KiB before offset, well formed?"}
-  Load -->|yes| Restore["batch starts with every ref of the file"]
-  Load -->|no| Zero["empty batch, offset 0"]
-  Restore --> Tail["parse lines after offset (8 MiB pieces)"]
-  Zero --> Tail
-  Log --> Tail
-  Tail --> Past{"a restored ref past the file's offset the tail did not set again?"}
-  Past -->|yes| Drop["remove the file, full read"]
-  Past -->|no| Apply["one index.setMany"]
-  Drop --> Apply
-  Apply --> Due{"save due?"}
-  Due -->|yes| Save["tail hash from this read's open handle; then background: remove old tmp, slices with a turn between, fsync, rename"]
-  Save --> File["rooms/id/timeline.index.json"]
-  File --> Load
-```
+Flow: view `conversation_c_room_read` in [module.c4](module.c4).
+
+The checkpoint is read at offset 0 and used only with the same inode, `offset <= size`, the same 64 KiB before `offset` and a well-formed file; otherwise the read starts empty at offset 0. The lines after `offset` are then parsed. A restored ref past the file's offset that the tail did not set again removes the file and the whole log is read. When a save is due, the tail hash comes from this read's open handle; the background save then removes old tmp files, writes slices with a turn between them, fsyncs and renames. The writers (child and body, `appendRoomEntries`) are unchanged and `timeline.jsonl` stays the truth.
 
 ### Thresholds and budget
 
@@ -302,16 +249,9 @@ One `setMany` per read with the same result as before (also a bad line in a late
 
 ## 部屋予定の消化保存
 
-```mermaid
-flowchart LR
-  Scheduler["members scheduler / 既交換lease・停止epoch"] --> Claim["RoomRegistry.claimDue / skipDue"]
-  Claim --> Serial["同じ親RegistryのmutateSchedules"]
-  Serial --> Match["現在enabled・due・revision・nextRunAt一致"]
-  Match --> Save["既schedule.jsonへ消化を原子保存"]
-  Save --> Snapshot["消化直前の最新snapshot / targets"]
-  Snapshot --> Dispatch["members: 停止再確認後に一度だけ既配送"]
-  Match --> Reject["不一致はnull / 保存失敗・応答不明は発行0"]
-```
+図は[module.c4](module.c4)の`conversation_c_room_schedule_claim`。
+
+members schedulerは、消化の後に停止を再確認してから一度だけ既配送する（既交換lease・停止epochの下）。保存失敗・応答不明は発行0。
 
 `claimDue({roomId,scheduleId,expectedRevision,expectedNextRunAt,ranAt})`は現在のtupleを照合し、消化保存成功後に消化直前のscheduleを返す。`skipDue`は同じ入力/返却でlastRunAtを保持する。revision無しは0。targets整理がrevisionを変えなくても最新値を返す。有限時刻とrevisionを検証し、無効/未来/競合/消去済み予定はnull、保存失敗は例外。onceを無効にし、反復は評価時刻から次回へ進める。lastRunAtは配送成功ではなく試行消化時刻。保存後喪失の未配送はあり得るが、消化stateから発行権を作り直さない。手動runと既mark窓口は変更しない。別processのRoom writerや永続queueを増やさず、発行/停止epochはmembers/executionが所有する。
 
@@ -325,18 +265,9 @@ Production 2026-12-30: the host stopped without a shutdown; six room logs kept a
 
 **Room reader rule.** Parse the line. If it is not a row, parse again from the **last** `{"schema":"bellteam.room-timeline.v1",` in it (a row starts with these bytes, and they cannot appear inside a JSON string). What is before that point, or the whole line if there is no such row, is the bad range. A row is: that schema and a string `item.id`. The function is `roomLine`; retention uses the same one.
 
-```mermaid
-flowchart LR
-  Line["complete line (ends with LF)"] --> Parse{"a row?"}
-  Parse -->|yes| Index["index ref: off, len of the row"]
-  Parse -->|no| Head{"row header later in the line?"}
-  Head -->|"yes, and the rest is a row"| Index
-  Head -->|"yes: bytes before it"| Bad["bad range: offset, length, reason nul / syntax / schema"]
-  Head -->|no| Bad
-  Bad -->|"after offset moves past it, not awaited"| Count["count the line numbers (own handle, one pass)"]
-  Count --> Diag["onCorruption: diagnostic MESSAGE_LOG_INVALID {line, offset, length, reason}"]
-  Count --> Err["stderr: BellTeam room log invalid: room=ID offset=N length=N reason=R"]
-```
+図は[module.c4](module.c4)の`conversation_c_room_read`。
+
+壊れた範囲は、offsetがそこを過ぎた後、読みを待たせずに行番号を数え（自分のhandleで一度の読み）、`onCorruption`の診断`MESSAGE_LOG_INVALID {line, offset, length, reason}`と、stderrの`BellTeam room log invalid: room=ID offset=N length=N reason=R`で報告する。reasonは`nul` / `syntax` / `schema`。
 
 | Line | First read (offset 0) | Append read | Checkpoint | Restart |
 | --- | --- | --- | --- | --- |

@@ -15,14 +15,295 @@ model {
     p_auth_mediation_artifact = port 'auth-mediation-artifact' { metadata { entry 'scripts/package-auth-mediation.py' } }
     p_distribution_profile = port 'distribution-profile' { metadata { entry 'src/distribution-profile.mjs' } }
     p_module_artifact = port 'module-artifact' { metadata { entry ['scripts/module_artifact_package.py', 'scripts/module_artifact_verifier.py'] } }
+
+    image = part 'Server image context and host tools' {
+      metadata { source ['Dockerfile', 'scripts/package-server.mjs', '.github/workflows/publish-server-image.yml', 'scripts/install-sce-headers.py', 'scripts/emergency-body.py', 'scripts/bellteam-console.mjs', 'distribution/server/distribution-profile.mjs', 'src/distribution-profile.mjs'] }
+    }
+    promotion = part 'Promotion of an accepted image' {
+      metadata { source ['scripts/promote-server-image.mjs'] }
+    }
+    m_native = part 'M native parent image candidate' {
+      metadata { source ['Dockerfile.m-native', 'scripts/prepare-m-native-image.py', 'config/m-native-image-input.json', '.github/workflows/publish-m-parent-image.yml'] }
+    }
+    format = part 'Artifact format: inventories, state contracts, archive check' {
+      metadata { source ['scripts/web_gateway_artifact.py'] }
+    }
+    packager = part 'Module archive packagers and publish workflows' {
+      metadata { source ['scripts/module_artifact_package.py', 'scripts/package-web-gateway.py', 'scripts/package-notifications.py', 'scripts/package-members.py', 'scripts/package-memory.py', 'scripts/package-conversation.py', 'scripts/package-lattice.py', 'scripts/package-approval-box-extension.py', 'scripts/package-auth-mediation.py', 'scripts/package-diagnostics.py', 'scripts/package-execution.py', 'scripts/package-usage.py', 'scripts/package-work-graph.py', '.github/workflows/publish-web-gateway.yml', '.github/workflows/publish-notifications.yml', '.github/workflows/publish-members.yml', '.github/workflows/publish-memory.yml', '.github/workflows/publish-conversation.yml', '.github/workflows/publish-work-graph.yml', '.github/workflows/publish-lattice.yml', '.github/workflows/publish-approval-box-extension.yml', '.github/workflows/publish-auth-mediation.yml'] }
+    }
+    verifier = part 'Signature and archive verifier' {
+      metadata { source ['scripts/module_artifact_verifier.py', 'scripts/verify-web-gateway.py', 'scripts/verify-notifications.py', 'scripts/verify-members.py', 'scripts/verify-memory.py', 'scripts/verify-conversation.py', 'scripts/verify-diagnostics.py', 'scripts/verify-execution.py', 'scripts/verify-usage.py', 'config/web-gateway-verification.json', 'config/notifications-verification.json', 'config/members-verification.json', 'config/memory-verification.json', 'config/conversation-verification.json', 'config/lattice-verification.json', 'config/approval-box-extension-verification.json', 'config/auth-mediation-verification.json'] }
+    }
+    probes = part 'Probes of a module child before signing' {
+      metadata { source ['scripts/probe-lattice-runtime.mjs', 'scripts/probe-approval-box-extension-runtime.mjs', 'scripts/probe-auth-mediation-runtime.mjs', 'scripts/probe-conversation-runtime.mjs', 'scripts/probe-usage-runtime.mjs'] }
+    }
+    closures = part 'Runtime closure supply' {
+      metadata { source ['scripts/package-runtime.py', 'scripts/runtime-builder.Dockerfile', '.github/workflows/publish-runtime.yml'] }
+    }
+    catalog = part 'Update catalog: schema, preflight, publisher' {
+      metadata { source ['scripts/update_catalog.py', 'scripts/verify-update-catalog.py', 'scripts/check-update-catalog-publication.py', 'scripts/prepare-runtime-catalog.py', 'config/update-catalog.json', 'config/update-catalog-verification.json', 'config/runtime-releases.json', '.github/workflows/publish-update-catalog.yml'] }
+    }
+    ci = part 'Main branch check and test runner' {
+      metadata { source ['scripts/test.mjs', '.github/workflows/pr-main.yml', 'scripts/prune-absorbed-branches.sh'] }
+    }
+    review_wipe = part 'Wipe of the Apple review server' {
+      metadata { source ['scripts/apple-review-wipe.mjs', 'distribution/apple-review/'] }
+    }
+    review_marks = store 'review-seen and last-wipe.json on the review server'
+    review_data = store 'data and home of the Apple review server'
   }
 
-  distribution -[unclassified]-> runtime.p_update
+  distribution.packager -[calls]-> distribution.format
+  distribution.verifier -[calls]-> distribution.format
+  distribution.catalog -[calls]-> distribution.format
+  distribution.catalog -[calls]-> distribution.verifier
+  distribution.catalog -[calls]-> distribution.packager
+  distribution.image -[wire]-> system.p_programs 'git archive, tar' {
+    metadata { caller 'scripts/package-server.mjs' }
+  }
+  distribution.image -[wire]-> system.p_programs 'docker build and test' {
+    metadata { caller '.github/workflows/publish-server-image.yml' }
+  }
+  distribution.image -[wire]-> system.p_internet 'push image to GHCR' {
+    metadata { caller '.github/workflows/publish-server-image.yml' }
+  }
+  distribution.image -[wire]-> system.p_programs 'docker: worker of the emergency swap' {
+    metadata { caller 'scripts/emergency-body.py#emergency' }
+  }
+  distribution.image -[wire]-> usage.p_homelogin_api_home_bellteam_console 'console unix socket' {
+    metadata { caller 'scripts/bellteam-console.mjs' callee 'src/usage/home-login.mjs' }
+  }
+  distribution.promotion -[wire]-> system.p_internet 'read index, manifests and configs of GHCR' {
+    metadata { caller 'scripts/promote-server-image.mjs#verifyCandidate' }
+  }
+  distribution.promotion -[wire]-> system.p_programs 'git merge-base, docker buildx imagetools' {
+    metadata { caller 'scripts/promote-server-image.mjs#promoteCandidate' }
+  }
+  distribution.m_native -[wire]-> system.p_internet 'gh api: draft release assets' {
+    metadata { caller 'scripts/prepare-m-native-image.py#api' }
+  }
+  distribution.m_native -[wire]-> system.p_programs 'ldd, npm, codex (inside the image build)' {
+    metadata { caller 'scripts/prepare-m-native-image.py#install' }
+  }
+  distribution.m_native -[wire]-> system.p_programs 'docker build and check' {
+    metadata { caller '.github/workflows/publish-m-parent-image.yml' }
+  }
+  distribution.m_native -[wire]-> system.p_internet 'push the candidate tag to GHCR' {
+    metadata { caller '.github/workflows/publish-m-parent-image.yml' }
+  }
+  distribution.packager -[wire]-> system.p_programs 'git, node, npm ci' {
+    metadata { caller 'scripts/module_artifact_package.py#main' }
+  }
+  distribution.packager -[wire]-> system.p_programs 'git, node' {
+    metadata { caller 'scripts/package-memory.py#main' }
+  }
+  distribution.packager -[wire]-> system.p_internet 'npm registry' {
+    metadata { caller 'scripts/module_artifact_package.py#main' }
+  }
+  distribution.packager -[wire]-> system.p_internet 'OIDC attestation' {
+    metadata { caller '.github/workflows/publish-members.yml' }
+  }
+  distribution.packager -[wire]-> members.p_child 'node: state export of the source' {
+    metadata { caller 'scripts/module_artifact_package.py#validate_members_source' callee 'src/members/state-compatibility.mjs' }
+  }
+  distribution.packager -[wire]-> conversation.p_child 'node: state export of the source' {
+    metadata { caller 'scripts/module_artifact_package.py#validate_conversation_source' callee 'src/conversation/state-compatibility.mjs' }
+  }
+  distribution.packager -[wire]-> memory.p_state_compatibility 'node: state export of the source' {
+    metadata { caller 'scripts/package-memory.py#main' callee 'src/memory/state-compatibility.mjs' }
+  }
+  distribution.verifier -[wire]-> memory.p_state_compatibility 'node: state export of the image' {
+    metadata { caller 'scripts/module_artifact_verifier.py#authenticate' callee 'src/memory/state-compatibility.mjs' }
+  }
+  distribution.packager -[wire]-> usage.p_child 'node: state export of the source' {
+    metadata { caller 'scripts/module_artifact_package.py#main' callee 'src/usage/state-compatibility.mjs' }
+  }
+  distribution.verifier -[wire]-> usage.p_child 'node: state export of the image' {
+    metadata { caller 'scripts/module_artifact_verifier.py#authenticate' callee 'src/usage/state-compatibility.mjs' }
+  }
+  distribution.packager -[wire]-> diagnostics.p_child 'node: state export of the source' {
+    metadata { caller 'scripts/module_artifact_package.py#main' callee 'src/diagnostics-protocol.mjs' }
+  }
+  distribution.verifier -[wire]-> diagnostics.p_child 'node: state export of the image' {
+    metadata { caller 'scripts/module_artifact_verifier.py#authenticate' callee 'src/diagnostics-protocol.mjs' }
+  }
+  distribution.packager -[wire]-> execution.p_state_compat 'node: state export of the source' {
+    metadata { caller 'scripts/module_artifact_package.py#main' callee 'src/execution-dispatcher.mjs' }
+  }
+  distribution.verifier -[wire]-> execution.p_state_compat 'node: state export of the image' {
+    metadata { caller 'scripts/module_artifact_verifier.py#authenticate' callee 'src/execution-dispatcher.mjs' }
+  }
+  distribution.packager -[wire]-> work-graph.p_work_graph 'node: state export of the source' {
+    metadata { caller 'scripts/module_artifact_package.py#main' callee 'src/work-graph-protocol.mjs' }
+  }
+  distribution.verifier -[wire]-> work-graph.p_work_graph 'node: state export of the image' {
+    metadata { caller 'scripts/module_artifact_verifier.py#authenticate' callee 'src/work-graph-protocol.mjs' }
+  }
+  distribution.packager -[wire]-> lattice.p_protocol 'node: state export of the source' {
+    metadata { caller 'scripts/module_artifact_package.py#main' callee 'src/lattice-protocol.mjs' }
+  }
+  distribution.verifier -[wire]-> lattice.p_protocol 'node: state export of the image' {
+    metadata { caller 'scripts/module_artifact_verifier.py#authenticate' callee 'src/lattice-protocol.mjs' }
+  }
+  distribution.packager -[wire]-> approval-box-extension.p_child 'node: state export of the source' {
+    metadata { caller 'scripts/module_artifact_package.py#main' callee 'src/approval-box-extension-protocol.mjs' }
+  }
+  distribution.verifier -[wire]-> approval-box-extension.p_child 'node: state export of the image' {
+    metadata { caller 'scripts/module_artifact_verifier.py#authenticate' callee 'src/approval-box-extension-protocol.mjs' }
+  }
+  distribution.packager -[wire]-> auth-mediation.p_protocol 'node: state export of the source' {
+    metadata { caller 'scripts/module_artifact_package.py#main' callee 'src/auth-mediation-protocol.mjs' }
+  }
+  distribution.verifier -[wire]-> auth-mediation.p_protocol 'node: state export of the image' {
+    metadata { caller 'scripts/module_artifact_verifier.py#authenticate' callee 'src/auth-mediation-protocol.mjs' }
+  }
+  distribution.packager -[wire]-> seat-clones.p_seat_clones 'node: state export of the source' {
+    metadata { caller 'scripts/module_artifact_package.py#main' callee 'src/seat-clones-protocol.mjs' }
+  }
+  distribution.verifier -[wire]-> seat-clones.p_seat_clones 'node: state export of the image' {
+    metadata { caller 'scripts/module_artifact_verifier.py#authenticate' callee 'src/seat-clones-protocol.mjs' }
+  }
+  distribution.verifier -[wire]-> system.p_programs 'gh attestation verify, node' {
+    metadata { caller 'scripts/module_artifact_verifier.py#verify_signature' }
+  }
+  distribution.probes -[wire]-> lattice.p_child 'start the child, IPC' {
+    metadata { caller 'scripts/probe-lattice-runtime.mjs' callee 'src/lattice-entry.mjs' }
+  }
+  distribution.probes -[wire]-> usage.p_child 'start the child, IPC' {
+    metadata { caller 'scripts/probe-usage-runtime.mjs' callee 'src/usage-entry.mjs' }
+  }
+  distribution.probes -[wire]-> conversation.p_child 'start the child, IPC' {
+    metadata { caller 'scripts/probe-conversation-runtime.mjs' callee 'src/conversation-entry.mjs' }
+  }
+  distribution.probes -[wire]-> approval-box-extension.p_child 'start the child, IPC' {
+    metadata { caller 'scripts/probe-approval-box-extension-runtime.mjs' callee 'src/approval-box-extension-entry.mjs' }
+  }
+  distribution.probes -[wire]-> auth-mediation.p_child 'start the child, IPC' {
+    metadata { caller 'scripts/probe-auth-mediation-runtime.mjs' callee 'src/auth-mediation-entry.mjs' }
+  }
+  distribution.probes -[calls]-> approval-box-extension.p_child
+  distribution.probes -[calls]-> approval-box-extension.p_approval_box_port_p1_approvals_decisions_file_re
+  distribution.probes -[calls]-> auth-mediation.p_child
+  distribution.probes -[calls]-> auth-mediation.p_protocol
+  distribution.probes -[calls]-> conversation.p_child
+  distribution.probes -[calls]-> execution.p_turn
+  distribution.probes -[calls]-> execution.p_members_admission
+  distribution.probes -[calls]-> lattice.p_child
+  distribution.probes -[calls]-> lattice.p_protocol
+  distribution.probes -[calls]-> runtime.p_module_runner
+  distribution.probes -[calls]-> usage.p_child
+  distribution.closures -[calls]-> runtime.p_update
+  distribution.closures -[wire]-> system.p_programs 'node, npm, ldd, the installed CLI' {
+    metadata { caller 'scripts/package-runtime.py#run' }
+  }
+  distribution.closures -[wire]-> system.p_internet 'npm registry' {
+    metadata { caller 'scripts/package-runtime.py#npm_metadata' }
+  }
+  distribution.closures -[wire]-> system.p_internet 'attestation and release' {
+    metadata { caller '.github/workflows/publish-runtime.yml' }
+  }
+  distribution.catalog -[wire]-> system.p_internet 'GHCR and GitHub release downloads' {
+    metadata { caller 'scripts/check-update-catalog-publication.py#download' }
+  }
+  distribution.catalog -[wire]-> system.p_programs 'gh api: formal releases' {
+    metadata { caller 'scripts/check-update-catalog-publication.py#main' }
+  }
+  distribution.catalog -[wire]-> system.p_programs 'gh api: formal runtime releases' {
+    metadata { caller 'scripts/prepare-runtime-catalog.py#formal_release' }
+  }
+  distribution.catalog -[wire]-> system.p_internet 'attest, release, Latest read back' {
+    metadata { caller '.github/workflows/publish-update-catalog.yml' }
+  }
+  distribution.ci -[wire]-> system.p_programs 'node --test, ps, testgate' {
+    metadata { caller 'scripts/test.mjs' }
+  }
+  distribution.ci -[wire]-> system.p_internet 'list pull requests, delete absorbed branches' {
+    metadata { caller 'scripts/prune-absorbed-branches.sh' }
+  }
+  distribution.review_wipe -[wire]-> system.p_programs 'docker compose, node' {
+    metadata { caller 'distribution/apple-review/wipe/run.sh' }
+  }
+  distribution.review_wipe -[writes]-> distribution.review_marks {
+    metadata { caller 'distribution/apple-review/wipe/run.sh' }
+  }
+  distribution.review_wipe -[reads]-> distribution.review_marks {
+    metadata { caller 'distribution/apple-review/wipe/run.sh' }
+  }
+  distribution.review_wipe -[writes]-> distribution.review_data {
+    metadata { caller 'scripts/apple-review-wipe.mjs#wipe' }
+  }
 }
 
 views {
   view distribution_function of distribution {
     title '商用配布'
     include *, * -> distribution, distribution -> *
+  }
+
+  dynamic view distribution_server_image {
+    title 'Server image: context, build, promotion'
+    distribution.image -> system.p_programs 'publish-server-image (manual): git archive of HEAD, public profile, empty Bot list'
+    distribution.image -> system.p_programs 'build amd64 and arm64, test each image'
+    distribution.image -> system.p_internet 'push per arch, then one index'
+    distribution.promotion -> system.p_internet 'accepted digest: read index, manifests, source labels'
+    distribution.promotion -> system.p_programs 'no rebuild: tag latest and preview, or candidate; read the tags back'
+  }
+
+  dynamic view distribution_module_artifact {
+    title 'Module archive: package, probe, sign'
+    distribution.packager -> system.p_programs 'files of one main commit, npm ci --omit=dev'
+    distribution.packager -> members.p_child 'state export of the packaged source (members; other modules alike)'
+    distribution.packager -> distribution.format 'write the archive, check inventory and state'
+    distribution.probes -> lattice.p_child 'start the child: initialize, resume, quiesce, exit'
+    distribution.probes <- lattice.p_child 'ready, state compatibility, closed'
+    distribution.packager -> system.p_internet 'only then attest; bundle saved with the archive'
+  }
+
+  dynamic view distribution_module_verify {
+    title 'Verify a staged module archive (root, in the image)'
+    distribution.verifier -> system.p_programs 'archive digest against the expectation, gh attestation verify with source and signer'
+    distribution.verifier -> usage.p_child 'state export of the trusted image, never of the archive'
+    distribution.verifier -> distribution.format 'manifest, paths, every file; nothing is extracted'
+  }
+
+  dynamic view distribution_update_catalog {
+    title 'Publish the update catalog'
+    distribution.catalog -> distribution.format 'config/update-catalog.json: schema, rows, expiry'
+    distribution.catalog -> system.p_internet 'container row against the latest (or candidate) image; download formal assets'
+    distribution.catalog -> system.p_programs 'gh api: each module release is formal, asset size and digest match'
+    distribution.catalog -> distribution.verifier 'signature of downloaded archives (members, memory, conversation, notifications)'
+    distribution.catalog -> system.p_programs 'runtime-catalog bound to the SHA of the catalog'
+    distribution.catalog -> system.p_internet 'attest both, release four assets; stable is marked Latest and read back'
+  }
+
+  dynamic view distribution_runtime_closure {
+    title 'Runtime closure: codex, claude-code, throughline'
+    distribution.closures -> system.p_internet 'latest version and integrity on npm'
+    distribution.closures -> system.p_programs 'install into a disposable prefix, probe'
+    distribution.closures -> runtime.p_update 'validate the manifest and extract as the installer does'
+    distribution.closures -> system.p_internet 'attest; release with latest=false'
+  }
+
+  dynamic view distribution_m_native {
+    title 'M native parent image candidate (amd64)'
+    distribution.m_native -> system.p_internet 'manual: two assets of one fixed draft release'
+    distribution.m_native -> system.p_programs 'check digests, add CLI and Aiterm on the fixed parent image'
+    distribution.m_native -> system.p_internet 'push one m-<sha>-amd64 tag'
+  }
+
+  dynamic view distribution_main_check {
+    title 'Pull request to main, push to main'
+    distribution.ci -> system.p_programs 'npm test: the subset testgate relates to the change; the whole suite on main'
+    distribution.ci -> system.p_internet 'push to main: delete branches that merging would not change main'
+  }
+
+  dynamic view distribution_review_wipe {
+    title 'Apple review server: wipe after a review'
+    distribution.review_wipe -> distribution.review_marks 'review state 75: mark that a review was seen'
+    distribution.review_wipe <- distribution.review_marks 'state 0: a mark exists'
+    distribution.review_wipe -> system.p_programs 'stop the server'
+    distribution.review_wipe -> distribution.review_data 'delete what reviewers left'
+    distribution.review_wipe -> distribution.review_marks 'counts; the mark is removed only when the server is healthy'
+    distribution.review_wipe -> system.p_programs 'start the server'
   }
 }

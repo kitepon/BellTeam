@@ -6,24 +6,6 @@ Hosting (pinned with [runtime/process-wait-hosting.md](../runtime/process-wait-h
 
 Scope: a Bot starts one shell command in its own project on main-server (Body container) and is told when it ends; if it is still alive at the lease `checkAfter` the Bot decides `extend` or `cancel`. The command is never killed on expiry, never re-run, and never inspected for "hung" signs.
 
-## Function diagram
-
-```mermaid
-flowchart TD
-  Seat["Bot seat (container, not fork)"] -->|"start / list / extend / cancel (4 tools, no botId arg)"| Mcp["members.process-waits-mcp<br/>validate, ownerId = from, SEC-173(a) fork refusal"]
-  Mcp --> Svc["members.process-waits (service)<br/>state machine + tick"]
-  Svc --> Store["process-waits.json<br/>(members-owned, outside schedule.v1)"]
-  Svc -->|"connect add / resolve / remove as ownerId"| Lat["lattice-schedule-connect (facade.run)"]
-  Svc -->|"spawn sh -c in owner.project, pgid, cancel by signal"| Run["runtime.runShellCommand"]
-  Svc -->|"exit, lease, settle notices (told flag)"| Msg["conversation.messages (sendmessage)"]
-  Pause["AiControl pause"] -->|"scheduler.interruptCommands() also awaits service.interruptAll()"| Svc
-  LatticeEff["lattice child effect processWaits.taskEnded {ids}"] -->|"cancel group, reason task_ended"| Svc
-  Del["BotRegistry.remove"] -->|"cancel all waits of ownerId"| Svc
-  Boot["Body start"] -->|"reconcile bootId mismatch"| Svc
-  Svc -->|"read model: active + settling waits"| Read["schedules.read effect (runtime to lattice)"]
-  Fix["scheduler notify=result failure"] -->|"target bot.id only"| Msg
-```
-
 ## State transitions
 
 ```mermaid
@@ -88,16 +70,6 @@ Parent wiring, the `schedules.read` extension, interruptCommands wiring and MCP 
 ## Seat-clone waits
 
 Contract: [seat-clones §3 Members](../seat-clones/README.md). Handlers get the trusted `clone {cloneId, sessionName, taskKeys[], cloneDir}` (a clone holds one or more tasks; Owner ruling 2026-12-28) from the integration entrance, never from tool arguments. No `clone` = the main seat, unchanged.
-
-```mermaid
-flowchart LR
-  Clone["clone seat + trusted clone"] -->|"start: any connect"| Svc["ProcessWaitHost"]
-  Svc -->|"own task: cloneId, cwd = cloneDir; else saved as a main-seat wait; project = bot.project"| Store["process-waits.json"]
-  Svc -->|"runCommand {command, cwd, project}"| Run["runtime command runner"]
-  Svc -->|"both notices: botId#cloneId (own-task waits), else botId"| Msg["conversation"]
-  SC["seat-clones"] -->|"cancelClone {ownerId, cloneId} -> {stopConfirmed}"| Svc
-  Svc -->|"readSchedules row: cloneId (clone waits only)"| Read["lattice SC1b openWait"]
-```
 
 | Caller / event | Rule |
 | --- | --- |

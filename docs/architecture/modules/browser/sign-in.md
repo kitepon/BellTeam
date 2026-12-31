@@ -40,36 +40,11 @@ The values are typed in a **new tab that belongs to no session**. No seat tool c
 
 Adoption order, so the session never falls back to another tab:
 
-```mermaid
-flowchart LR
-  A[restore service worker and cache settings, close popups] --> B[add the new tab to the session's targets] --> C[make it active, move the stream] --> D[remove the old tab from the targets, close it]
-```
+Restore the service worker and cache settings and close popups; add the new tab to the session's targets; make it active and move the stream; then remove the old tab from the targets and close it.
 
 ## Flow
 
-```mermaid
-sequenceDiagram
-  participant S as Bot seat
-  participant B as browser (body)
-  participant A as auth-mediation child
-  participant P as new tab (no session)
-  S->>B: browser_sign_in {sessionId, login}
-  B->>B: own per_bot builtin session, not handed off, not busy
-  B->>P: blank tab, bypass service worker, navigate(URL of session tab)
-  loop each field the page shows, once per field
-    B->>P: read origin and fields (top document)
-    B->>A: seatBrowserLogin {botId (authenticated), item, origin}
-    A-->>B: {username, password, totpCode} or outcome
-    B->>P: callFunctionOn(element): origin check + set value, Enter
-  end
-  alt form passed
-    B->>P: reset history, becomes the session's active tab, old tab closed
-    B-->>S: {status: form_passed}
-  else anything else
-    B->>P: close tab
-    B-->>S: {status}, Owner handoff where the table says so
-  end
-```
+The call answers `{status}` only. View: `browser_sign_in` in [module.c4](module.c4); the steps are in "How the values are kept from the seat".
 
 ## Page states
 

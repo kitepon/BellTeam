@@ -8,14 +8,7 @@ N102が会話の閉DTO・writer/reader・Room/画像保存・観測/回答所有
 
 ## 先着供給：状態互換と既reader
 
-```mermaid
-flowchart LR
-  State[既direct/room/self-turns/画像] --> Reader[同じ既readerの有限fixture]
-  Reader --> ABI[CONVERSATION_STATE_COMPATIBILITY / 厳密7key]
-  ABI --> Producer[Centi producer/catalog / Epi reader]
-  Restore[read-only restore] --> Reader
-  Restore --> Ready[readyはstateCompatibilityだけ / 保存・AI・通知0]
-```
+流れは[module.c4](module.c4)の`conversation_b_restore`。状態互換のexportは、Centiのproducer/catalogとエピネルのreaderが使う。
 
 `src/conversation/state-compatibility.mjs`のCONVERSATION_STATE_COMPATIBILITYとassertConversationStateCompatibilityが唯一の公開export。配列順/値と7keyをexactにし余剰・不足・未知を拒否、writerが出すschema集合と既readerが受ける記録を混同しない。既reader本体をこの先着差分では変更せず、direct unknown schema拒否とRoom unknown object保持、完全JSON未改行preview、不完全tailのdirect保留/Room例外、bad batch未反映、optional metadataとstatus/trackingを人工fixtureへ固定する。原本test/fixtures/conversation-reader-v1.json、直接test/conversation-reader-contract.test.mjs。
 
@@ -23,26 +16,13 @@ flowchart LR
 
 子factoryはcreateConversationDispatcher({root,effect,event,diagnostic,...})、validateRequest/Result・validateCallback/Result・dispatch/dispatchCallback/control/disconnectを専用channelへ合わせる予定。control/dispatch/callbackは(method,params,context)、ready {stateCompatibility}、initialize {generation,mode:'bootstrap'|'restore',bots:検証済表示snapshot}。wirebase generation/operationIdと親の認証projection/登録済callbackだけをcontextへ、外部bodyの同形fieldで権限を作らない。history AsyncIterable/chunk/credit/stream機構はEpi所有。
 
-閉DTO/writer/restore/追跡の残実装はこの図を拡張して同差分で行う。初版は全callback/SeatTurnWatch/非await afterTurnと元turn一回派生reportの実終端まで旧子を保持する。新世代回答移譲0。親stableRoom/asset gate/FD保持、60秒busy/旧resume/新子0/AIabort0/再送0をRoot正本どおり接続する。先着互換exportの成功を子交換/唯一writer移管/本番成功へ補完しない。
+閉DTO/writer/restore/追跡の残実装は[module.c4](module.c4)の`conversation_b_restore`を拡張して同差分で行う。初版は全callback/SeatTurnWatch/非await afterTurnと元turn一回派生reportの実終端まで旧子を保持する。新世代回答移譲0。親stableRoom/asset gate/FD保持、60秒busy/旧resume/新子0/AIabort0/再送0をRoot正本どおり接続する。先着互換exportの成功を子交換/唯一writer移管/本番成功へ補完しない。
 
 ## 異常終了したwriterと旧実行参照の分離
 
 2026-11-04 Qの採用契約。正常交換の全体drainは維持し、異常終了後の新規会話の先行復帰だけを扱う。以下はruntime/executionの世代分離と実追跡の実装を必要とし、既active0 recoverや観測ログの追加だけで成立したとは扱わない。
 
-```mermaid
-flowchart LR
-  Failed[会話子異常終了] --> Barrier[runtime: OS/IPC/pipes/incoming/effect/reaped実終端]
-  Barrier --> Retire[execution: 旧writer世代を終端専用へ退役]
-  Retire --> Restore[同採用版 / 保存済stateの既restore]
-  Restore --> Ready[新子ready・resumeの実ACK]
-  Ready --> New[空の新世代gate / 通常認証の新規会話]
-  Native[親の旧native/watch実参照] --> Old[元opaque・authority・相関・実Promiseを保持]
-  Old --> Callback[元の旧callback closure / failure又はunknown]
-  Callback --> NoWrite[新writerへの付替え・書込・再送・偽保存ACKなし]
-  Old --> Terminal[元実Promiseのsettle / 正規finish]
-  New --> Close[全体close/drainは新旧を合算]
-  Terminal --> Close
-```
+失敗した会話子はruntimeのOS/IPC/pipes/incoming/effect/reapedの実終端、executionの旧writer世代の終端専用への退役、同採用版での保存済stateの復元、新子ready・resumeの実ACKの順を経て、空の新世代gateで通常認証の新規会話を受ける。流れは[module.c4](module.c4)の`conversation_b_child_exit`。流れは[module.c4](module.c4)の`conversation_b_restore`。
 
 会話のcallbackは元generation/operation/delivery/targetへ束縛した旧channel closureに残す。旧子が失ったoptions/state/userSavedを新子の通常initializeやreconcile handleから復元したとは扱わない。旧callbackの実失敗は元failure/unknownへ返し、永久pendingや偽`{applied:true}`で代用しない。既保存ACK済みの内容は保持するが、旧回答/status/reportの新writerへの保存回復は本契約に含めない。旧保存の追加保証が必要なら、限定継続capability・writer state再構成・元commit/unknownの重複防止・実保存ACKを別に定める。
 
@@ -58,17 +38,7 @@ userTurnは返すPromiseへ同期`.accepted`を持つ。nativeの既受付後に
 
 `facade.store.deliveryAnchor(input,options)`はprivate root `history.deliveryAnchor`へ通常のcapturedAuthority/実completionで接続する。閉入力と非null返値は`{deliveryId,target,context,contextId}`、contextはdirect又はroom。認証済bot actorだけに許しtarget=actor.botId、fresh memberと既Room認可を確認する。directはcontextId=target、roomは元roomIdを使う。元M capture/job/receiptの対応検証はexecution所有で、このreadがnative採用を証明することはない。
 
-```mermaid
-flowchart LR
-  Origin[execution: 元captureとlive job/receiptの検証] --> Input[認証済bot / 対象・元contextの閉4field]
-  Input --> Facade[store.deliveryAnchor / 既authority・実completion]
-  Facade --> Fresh[子fresh member / target本人 / Room認可]
-  Fresh --> Direct[Store確定byDelivery一件]
-  Fresh --> Room[指定Roomの確定byId一件 / deliveries.target]
-  Direct --> Closed[同4field又はnull / 本文転送なし]
-  Room --> Closed
-  Closed --> Match[execution: 元native client_delivery/task対応へ照合]
-```
+流れは[module.c4](module.c4)の`conversation_b_delivery_anchor`。
 
 通常表示snapshotの改行前previewは保存証明にしない。更新後の確定read stateで原direct-messageを一件だけ選び、重複原ID・不正行・target/context不一致・元行無しはnull又は既安全errorでM作用0とする。directの破損行を表示readerがskipした場合もanchor readは未確認としてnull。部屋の文脈（context=room）は配送を持たないのでanchor/work inputはnull（ルームv2）。全Room走査/全timeline転送/status又はinterim行/本文や時刻の一致は代用しない。
 
@@ -140,21 +110,7 @@ quiesceは新poll/新rootを直ちに閉じ、自身の実pendingを待ってか
 
 ## 実dispatcher factoryと保存終端
 
-```mermaid
-flowchart LR
-  Channel[専用channel / 親捕捉context] --> Dispatch[createConversationDispatcher / 閉root]
-  Dispatch --> Writer[既Messenger / RoomMessenger / MessageAssets唯一writer]
-  Dispatch --> Snapshot[同時点の既Store snapshot]
-  Snapshot --> History[AsyncIterable / 全件 / returnまでpending]
-  History --> Channel
-  Writer --> Effect[閉effect / 親native・assets・usage・runtime]
-  Effect --> Callback[登録済みdelivery callback / 保存ACK]
-  Callback --> Writer
-  Writer --> Background[同期背景登録 / begin ACK / 実report / end requested]
-  Background --> Channel
-  Channel --> Release[実delivery終端後releaseDelivery]
-  Release --> Drain[全root・stream・callback・背景・delivery drain]
-```
+流れは[module.c4](module.c4)の`conversation_b_user_turn`。流れは[module.c4](module.c4)の`conversation_b_history_stream`。
 
 `src/conversation/dispatcher.mjs`のcreateConversationDispatcher({root,effect,event,trackBackground,diagnostic,fetcher})が既writer/Room予定・資格/画像save/回答claim/報告/観測を組み立てる。返却はvalidateRequest/dispatch/validateCallback/dispatchCallback/control/releaseDelivery/disconnect。initializeは表示snapshot必須、restore時の書込/effect/eventは0。bootstrapだけ既Room/SelfTurns初期化を行い、timerは子に作らず親のobservation.pollを唯一入口にする。resume後に新rootを受ける。channelで先に受付済みのdispatchと登録callbackはquiesce開始後も終端まで続け、古いquiesceはresume epochで成功ACKを失う。
 
@@ -194,27 +150,13 @@ stream本文はcallのaccepted/返値metadataのresult-readyを受けてから�
 
 返値metadata（`result`）を送った応答側は、同operationへ`error`を送らない。result-ready待ちに独自期限は無く、終わるのは相手のresult-ready到着かchannel失敗（切断・stream失敗）だけ。遅いが生きている相手へ期限切れの`error`を重ねると、相手は`result`済みoperationへの`error`をIPC_INVALIDとして切断し、子はexit 0で終わる（I-5 2026-11-08 14:30:41、09:14も同型の可能性）。callerの通常60秒期限（accepted到着の期限は無い: [channel.md](channel.md#no-acknowledgement-timer)）は従来どおり。
 
-```mermaid
-flowchart LR
-  Run[応答側 実処理完了] --> Meta[result metadata送信]
-  Meta --> Wait[result-ready待ち 期限なし]
-  Wait -->|相手のresult-ready| Body[本文stream送信]
-  Wait -->|channel失敗| Fail[既fail: 全pending reject]
-  Meta -.->|送らない| Err[同operationのerror]
-```
+流れは[module.c4](module.c4)の`conversation_b_channel_reply`。
 
 ## 正式public observerと既保存の合成
 
 ### accepted AIとcaller期限
 
-```mermaid
-flowchart LR
-  Accepted[user.turn admitted / root fork.ask] --> Deadline[通常無進行60秒]
-  Deadline --> Proof[親の同RPC・元delivery・完全binding照合]
-  Proof -->|native受付陽性・元Promise未終端| Native[元native実待ち＋callback保存ACK]
-  Native -->|実終端・拒否とも| Deadline
-  Proof -->|根拠なし| Timeout[callerだけtimeout / 実completionは保持]
-```
+流れは[module.c4](module.c4)の`conversation_b_user_turn`。
 
 親requestは同RPC recordと未派生deliveryのgeneration/operationId/deliveryId/targetを元gateの`getNativeContinuation`へ渡す。admitted済みuser.turnと、親からのroot fork.ask（admittedを要さない。[fork-inquiry](fork-inquiry.md#fork-wait-continuation-bughub-ef83d4ee-r10)）のcaller期限に限り、その公開口が返す元native実completion Promiseの同identityを待ち、実終端後にその要求の通常期限（user.turnは60秒、fork.askは240秒）を再開する。登録/claimだけ・別RPC/別世代/別target・unknown・lease全体activeは継続根拠にしない。hookは親closureだけでwireやcaller optionsへ公開せず、channelに第二native状態を作らない。native Promiseのrejectは成功に変換せず期限再開だけを行う。通常callの無進行60秒、stream credit、control/drain60秒と元RPC実completion/資源保持は変更しない。
 
@@ -238,23 +180,7 @@ quiesce制御は第三timeout省略時だけ0で、controllerの明示残時間�
 
 モリー00:39 JSTの正式移管により、`src/conversation-parent-effects.mjs`の`createConversationParentEffects({getServices,observerEffects,onExecution})`はN102が所有する。親共通の組立て・HTTP/MCP・ledger・旧writer撤去はモリー、gate/画像read/FDの機構はエピネル、native claim/finishは実transportの既所有を維持する。
 
-```mermaid
-flowchart TD
-  RPC[親channel attach / beforeSendの同RPC実completion] --> Captured[親専用enriched context / actualCompletion]
-  Captured --> Adapter[会話の閉effect検証 / context同identity]
-  Adapter --> Members[bots.refresh / 同operationContext / 表示5field]
-  Adapter --> Usage[同conversationUsage.dispatch]
-  Adapter --> Observer[既observer-parent / 同poll source]
-  Adapter --> Execution[固定onExecution / native処理をDI]
-  Adapter --> Begin[既asset gate.beginSave / opaque lease]
-  RPC --> Track[begin ACK前にgate.trackCompletion]
-  Begin --> Track
-  Track --> Read[同gate・同RPC handle / 既SeatRuntime.readImage 100MiB]
-  Track --> ReadAsset[NEW assets.read / 同gate・同RPC handle / 親の既conversationAssetReader 100MiB]
-  Read --> End[endSaveはrequestedだけを返す]
-  ReadAsset --> End
-  End --> Drain[同RPC実completion・実readの終端後だけgate解放]
-```
+流れは[module.c4](module.c4)の`conversation_b_image_save`。gateの解放は、同RPCの実completionと実readの終端後だけ。
 
 親`getServices()`は`bots`、`conversationUsage`、`conversationAssetGate`、`conversationCompletion(context)`、`seatRuntime`、`conversationAssetOpen`（assets.readが使う親の既`createConversationAssetReader`、HTTP配信と同一実体）、`roomsRoot`を同実体で供給する。membersはfresh ACK後の同期表示snapshotからid/name/displayName/position/roleだけを射影する。usage/observer/onExecutionへは元enriched contextをそのまま渡す。任意methodやroomのprojectPath/CLI/envは閉DTOで拒否し、roomのprojectPathには親固定roomsRootだけを補う。実room-context runnerとその失敗意味は既公開helperが持つ。
 
@@ -270,19 +196,7 @@ channelのattachは送信試行前に受け取った実`completion`をrecord.act
 
 モリー11/4 01:15頃の正式移管により、`createConversationFacade({getController,context,memberScoped,admit})`はN102所有。rooms/assets/messenger/roomMessenger/store/selfTurnsの既callerを固定methodへ正規化する。getControllerは各RPCで取得し、元optionsを同identityでcontext(method,options)へ渡す。返る親captured optionsはRPCごとのmutable objectで、履歴だけonChunkを付け、その同objectをcontrollerへ渡す。親lease/operationContext/authorityや元accepted/completionをcloneしない。結果の射影が不要な送信は元Promiseをそのまま返し、射影時もaccepted/completionを元実体へ結ぶ。任意の`admit(method,options,start)`（既定は即`start()`）へ、context捕捉とcontroller要求を合わせた開始を渡す。assemblyは引き継ぎの無い新しい呼出しをmembers交換中だけ`MembersAdmission.whenOpen`で始め、返り値のcompletion/acceptedを保つ（a127、[members-admission](../execution/members-admission.md)）。同じ新しい呼出しを、会話module自身の交換中（`onState`の`exchanging`が真。replaceのquiesceから新子のresumeまで）も、resumeまで待たせてから始める（a296、BugHub ef83d4ee: 2026-11-16 23:40:06 JST、Z72の会話module交換中にGET /api/roomsが旧子の切れたchannelへ届き`CONVERSATION_IPC_INVALID`の503になった）。出口は交換の終わり（成功・失敗・回復のどれでも`exchanging`は偽に戻り`onState`が来る）と、members交換と同じ`MEMBERS_EXCHANGE_HOLD_MS`=60秒で、60秒で交換が終わらなければ`CONVERSATION_NOT_ACCEPTED`（`not_accepted`、効果なし）で断る。待ちの後はmembersの`whenOpen`の中で、開始の瞬間にもう一度会話交換中でないことを確かめ、交換中なら待ちへ戻る。新しいguard・lock・状態は足さず、module-processの交換手順も変えない。
 
-```mermaid
-flowchart LR
-  Caller[既HTTP/MCP/予定/初期案内caller] --> Facade[固定public facade]
-  Facade --> Context[親context / 同options・opaque]
-  Context --> Controller[毎回getController / 実request-callback]
-  Controller --> Child[子dispatcher / 唯一writer]
-  Child --> Fresh[rooms.list/readの実ACK]
-  Fresh --> Projection[親readonly Room投影 / get-has-valuesは同期 / Owner全体はbot答で縮めない]
-  Child --> History[同snapshot全件history stream]
-  History --> Index[親一回読取 / 既TimelineIndex / usage cardsは親合成]
-  Native[親実observer / captured system口] --> Display[専用callback lane display.words]
-  Display --> Child
-```
+流れは[module.c4](module.c4)の`conversation_b_user_turn`。流れは[module.c4](module.c4)の`conversation_b_history_stream`。流れは[module.c4](module.c4)の`conversation_b_display_words`。
 
 Roomのget/has/values/keys/entries/require/sizeは同期の表示投影だけ。refresh/readの成功後に更新し、部屋定義とmemberIds配列はreadonlyとする。投影は全actor共有のOwner全体一覧で、bot以外（Owner/予定など）の`rooms.list`答だけが置き換える。子はbot actorの`rooms.list`を参加部屋へ絞るので、その答は返った部屋を上書き・追加するだけで、他の部屋を消さない（11/14 部屋一覧が8件・1件・0件と揺れた原因）。bot側callerは自分の参加部屋へ自分で絞る。新規認可には使わず、HTTP/MCP/予定は同親contextでfreshを待ち、子も既資格を検査する。削除成功後は当該投影を除き、members removeBot後は全投影を失効させ次freshへ。履歴list2をonChunkで一回集成し既JSON reader/TimelineIndexへ渡し、件数/本文の新上限や二回目のJSON生成を足さない。複数BotのtimelineViewsは各既rootのsnapshotで、全Bot同一瞬間の新transaction保証を作らない。
 
@@ -297,15 +211,6 @@ assets.open/prepareBotAssetRemoval/cancelBotAssetRemovalは親同gate/FDへモ�
 
 `test/helpers/conversation-preservation.mjs:createConversationPreservationFixture({root,appRoot})`は既probe-fixtureのBot/Room/selfTurnsを再利用し、人工rootの固定stateだけを作る。writer/RoomRegistry公開口で前後の有効direct行とRoom履歴を保存し、その間に147NULを含む不正な一確定行を置く。非空cursor/seen/checkToken/lastCompletedAtとBot表示seedを持たせる。seedPathは既1001 private state内の`state/conversation-fixture-seed.json`で、固定6file fingerprintも同相対pathを使う。外側がroot1000:1000/0711とlogs/rooms/stateのprivate領域1001を準備し、helperは保護root直下へ書き込まず既fileも上書きしない。
 
-```mermaid
-flowchart LR
-  Seed[既probe fixtureとwriterで人工state] --> Parent[実createApplicationRuntimeの親facade]
-  Parent --> Before[exercise: 履歴/Room更新/自主回答pollを保存]
-  Before --> Exchange[外側Centi: 署名SHA交換又はbuiltin戻し]
-  Exchange --> Restore[次exercise冒頭: 最新bytes/mode/mtimeと作用回数不変]
-  Restore --> Parent
-```
-
 外側は実runtimeを作り、会話processの既onEffectに`fixture.wrapEffects(original)`を注入する。fixtureはobserver snapshot/check/readの既閉3effectだけを人工読取へ置き換える。手動pollは既moduleOperations.reserveの同opaqueを既options.operationContextへ渡して識別し、実保存cursor/checkTokenの旧値を要求して空deltaの新cursor/tokenを返す。runtime.startの初回/5秒timerによる背景pollは同保存tokenのunchangedを返し、CLI/新turn/保存変更0で通す。手動が既running背景巡へ合流した時は同実completion後に最大3回まで再試行する。他effectはnative/背景開始を含め元のparams/context同identityで既親へ委譲する。状態保持exercise中はnative数0を検査するが、後続の同root寿命検査をwrapperで拒否しない。外側はselfTurns.start等を差し替えず通常runtime.startを呼べる。
 
 外側が交換した後の`fixture.exercise({runtime,label,versionId})`は、公開controllerの選択が期待値であること、保存した最新stateのbytes/mode/mtimeと通常業務逆effect/native回数が交換前と一致することを先に検証する。背景の無変更poll回数は別に記録し、増えても許容する。その後同親のowner/bot/observer文脈で履歴/Room/表示callback/selfTurns.pollを使い、新追記・Room名・cursor/tokenを保存して次段の基準にする。有効前後履歴と各段追記は重複せず、不正行の元bytesも保持する。Bot表示/Room履歴/予定/seen/最終完了値を各段で確認し、completion実Promiseも待つ。seedはconstructorの一回await時に作り、返るseedPath/botsを外側bootstrapへ使う。snapshot()/counts()/receiptsも返し、外側の原本保存へ使える。
@@ -314,17 +219,6 @@ helperはroot生成元/署名/C/UID1001/交換/cleanupを所有せず、controll
 
 
 ## T：reportだけの確定未発行結果
-
-```mermaid
-flowchart LR
-  Captured[親: 元sourceからreport一回登録] --> Native[execution: 元jobの未dispatchと実終端証明]
-  Native --> Union[execution.report閉union / not_issued]
-  Union --> Finish[親: 未claim分だけ既finishUnclaimedDelivery]
-  Union --> Business[子TurnReports: 報告依頼未発行]
-  Finish --> Release[既deliveryCompletion / releaseと実ACK]
-  Business --> Background[inline又は背景の正常業務終端]
-  Release --> Hold[元operationとcaptured recordへACK completion保持]
-```
 
 execution.reportの返値だけに既 `{delivery:'running'|'steered'}` 又はexact `{report:'unavailable',reason:'not_issued'}` を許す。親のnative実証は[execution正本](../execution/conversation-lifetimes.md#t-report専用の確定した未発行結果)を使い、同report opaque/target/groupId/sourceを変えず転送する。notify/turnはこの分岐を受けず、code/status/effect/receipt無しを未発行証明へ変えない。
 
@@ -335,19 +229,7 @@ TurnReports.requestReportは未発行結果をそのまま返し、reason/recipi
 
 ## T：protocol-failed生存writer専用退役
 
-```mermaid
-flowchart LR
-  Failed[親: 同instance世代/current failed確認] --> Seal[quiesceWriter / 新rootとcallbackと後着保存を封鎖]
-  Seal --> Saves[既受付業務scope / userTurn prepareとfinish / 背景報告]
-  Seal --> Effects[reverse effectとeventの実completion]
-  Saves --> Proof[writerQuiesced true / 実completion]
-  Effects --> Proof
-  Proof --> Parent[親incoming / 本人再検査]
-  Parent --> Exit[exitWriter / writerClosed true実ACK後IPC close]
-  Exit --> OS[共通OS/IPC/全pipe/incoming/effect/reaped]
-  OS --> Q[既Q / 旧世代退役と同採用版restore]
-  Native[親旧native/watch/opaque/同Bot占有] --> Keep[元実Promiseとunknown保持 / finishしない]
-```
+流れは[module.c4](module.c4)の`conversation_b_writer_seal`。
 
 Owner承認Root `protocol-failed-writer-retirement-proposal-20261105.md` の会話固有契約。親私有controller.retireProtocolFailedWriter({generation})は同親mutex/同instance/current failedを確認する。子controlは同generation envelope＋params{}だけ、quiesceWriter→exact{writerQuiesced:true}、exitWriter→exact{writerClosed:true}。通常quiesce/exitの全native/registry/context drainを流用しない。exitWriterはwriter封鎖と実writer pending0の再検査後のみACKし、channelは正規ACK送信後だけIPCを閉じる。私有kill/failed解除/偽保存ACKは無い。
 
@@ -364,31 +246,14 @@ reverse effectは呼出結果とpeerの実completionを両方追跡する。call
 
 親peerは、自分が失敗で通信路を閉じた時だけ、本体（親）のconsoleへ一回だけexact3key `{code:'CONVERSATION_PARENT_PEER_FAILED',failureCode,reason}` を記録する。failureCodeは子の閉9種に加えてCONVERSATION_STREAM_IDLE/STREAM_ABORTED/STREAM_INVALID/STREAM_BUSY/STREAM_UNCONSUMED/IPC_INVALID/JSON_INVALID/BODY_TOO_LARGEの閉集合か`OTHER`（reasonはknown/unlisted）。通常のdisconnect（CONVERSATION_IPC_DISCONNECTED）と原因なしの`fail()`は記録しない。子が`parent_disconnect`しか言えない時の、親側の原因を残すためで、子のstderrや診断のschemaは変えない。
 
-```mermaid
-flowchart LR
-  Disconnect[親IPC disconnect実通知] --> First[子peerの最初の理由を保持]
-  Failure[peer失敗の既catch] --> First
-  Exit[exit又はexitWriter応答後] --> First
-  First --> Stderr[閉3key stderr一回]
-  Stderr --> Observer[エピネル既bounded observer]
-  Observer --> Bound[親の同子Sequenceと時刻へ結合]
-```
+子peerが書いたstderrの行は、エピネルの既bounded observerが読み、親の同子Sequenceと時刻へ結合する。
 
 親からのdisconnect通知は共有stream listenerより前に子peerが登録して記録する。自身のpeer失敗は既disconnect前、正常exitは既close前に記録し、後着通知で上書きしない。sink例外は隔離し、既error/Promise/barrier/保存ACK/再生成順を変えない。これはJS接点に到達した理由だけで、突然のOS終了や過去事故原因を網羅しない。親observer/別MODULE_CHILD_EXIT_ORIGIN consoleと共通待機計測はruntime担当、既v1 child-exit DTOは不変。
 
 
 ## V-3 共有背景要約の一件限定入力
 
-```mermaid
-flowchart LR
-  Capture[実認証済元contextとDeliveryJob receipt / キロ] --> Check[親private authority前検査 / キロとモリー]
-  Check --> Run[既assembly.runで元actorと実leaseを継承]
-  Run --> Read["facade.store.workInput / history.workInput<br/>progress = status + newest 5 in-turn lines: interim words + effect machine.recentRows"]
-  Read --> Index[Store.byDeliveryの保存確定一件]
-  Index --> Result[同7keyとtext / progress=保存済statusと直近の途中発言・ツール行（最大1000字）]
-  Result --> Recheck[実completionと親authority後検査]
-  Recheck --> Worker[全体一人の共有agent / キロ]
-```
+流れは[module.c4](module.c4)の`conversation_b_work_input`。キロが実認証済みの元contextとDeliveryJob receiptを捕捉し、親private authorityの前検査（キロとモリー）、元actorと実leaseを継承する既assembly.run、読取り、実completionと親authorityの後検査を経て、全体一人の共有agent（キロ）へ渡す。途中発言・ツール行は、途中発言と`machine.recentRows` effectの新しい5件。
 
 private readInput(input,authority)のinputは閉7key botId/sessionId/launchId/inputRevision/deliveryId/context/contextId。authorityは元enriched本人contextと同期assertCurrentで親だけが保持する。モリーは前後assert→既run(original actor,read,original parent)→実result/completion待ち。失効/終端/交換/退役はnull又は型付き拒否からmissingとし、新leaseで救済しない。通常owner/bot/schedulerの許可された元rootだけを親captureで採用し、usage secret/question/onboarding/observer/bridge/report/recoveryを構造除外する。private closureをwireへ渡さない。
 
@@ -399,16 +264,7 @@ private readInput(input,authority)のinputは閉7key botId/sessionId/launchId/in
 
 ## 実子終了後のcallback終端
 
-```mermaid
-flowchart LR
-  OS[共通の実OS IPC 全pipe終端] --> Closed[channel.childClosed]
-  Closed --> Effects[発行済callback自身のreverse effect/event実終端]
-  Effects --> Unknown[そのcallback completionだけCHILD_EXITED unknown]
-  Unknown --> Incoming[共通drainIncoming]
-  Incoming --> Reaped[既background release peer reaped]
-  Reaped --> Recover[同採用版の新writer restore ready resume]
-  Native[旧nativeの実Promise] --> Keep[実終端まで保持]
-```
+流れは[module.c4](module.c4)の`conversation_b_child_exit`。
 
 親私有childClosed():Promise<void>は実OS/IPC/全pipe終了を共通controllerが証明した後、incoming段階のdrainIncomingより前に呼ぶ。発行済callbackだけを選び、各record.effectsのdirect reverse effect/eventが実終端してからそのcompletionをCHILD_EXITED/unknownで拒否する。保存成功を作らず、元resultの失敗を保持する。root incomingがcallbackを待つため、rootのeffectsを待ち集合へ混ぜない。callback各件は並列に終端し、他callbackがroot側で待つ循環も作らない。
 
@@ -418,15 +274,6 @@ root/control/背景ACK/delivery release/旧nativeはこの口で解放しない�
 
 The parent sends error envelopes with exactly `code,outcome,status` to retained conversation children. All parent failure paths (execution, acceptance, capacity and input budget) use this projection. An operation failure must reject that operation while preserving the channel for subsequent requests. Child-to-parent errors retain the existing sanitized optional failure fields. Delivery-history details continue through the registered `delivery.status` callback, whose exact original delivery/target binding and persistence precede execution acceptance rejection. Error envelopes do not substitute for callback persistence. No new protocol version, capability, gate or retry is introduced.
 
-```mermaid
-flowchart LR
-  Failure[Parent operation failure] --> Legacy[Closed v1 code / outcome / status]
-  Legacy --> Child[Retained or current child rejects operation]
-  Child --> Continue[Same channel accepts next request]
-  Native[Execution failure details] --> Callback[Registered delivery.status callback]
-  Callback --> Save[Same-ID direct or per-target Room history]
-  ChildFailure[Child operation failure] --> Details[Existing sanitized parent-facing detail]
-  Details --> Parent[Parent caller]
-```
+An execution failure is saved through the callback as a same-ID direct row or a per-target Room history entry; a child operation failure reaches the parent caller with the existing sanitized detail. Flow: `conversation_b_delivery_status` in [module.c4](module.c4).
 
 The retained91d9/current-parent1015 source counterexample proves an incompatible error envelope, not the original production five-second exit trigger; no original reverse operation/error was captured. Runtime lifecycle/gate changes remain runtime-owned.

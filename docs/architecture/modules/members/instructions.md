@@ -2,58 +2,13 @@
 
 [担当の正本](README.md)。全製品共通テンプレートは[integration](../integration/README.md)、席での実書込みは[runtime](../runtime/README.md)の公開窓口を使う。
 
-```mermaid
-flowchart TD
-  Http["HTTP認証"] --> Owner["members.owner-http<br/>Owner profile / user-rules"]
-  Read["通常MCPの2読取"] --> Member["members.profiles-mcp"]
-  BotWrite["通常MCP update_user_rules<br/>text"] --> BotSave["profiles-mcp: before=現在値, after=正規化text<br/>→ members rules.botUpdate actor=bot, before固定<br/>（instructionは呼出席宛て（本体はto_seatなし、分身はto_seatがその分身）の直接会話の最新Owner発言、有れば）"]
-  BotSave -->|"現在値≠before"| Changed["USER_RULES_CHANGED 409<br/>読み直して出し直す"]
-  Dedicated["登録された専用owner MCP"] --> Rules["mcp-owner-tools<br/>全文update_user_rules"]
-  Owner --> Save["OwnerProfile/UserRulesへ保存<br/>rules.update actor=owner"]
-  Rules --> Save
-  BotSave --> Save
-  Member -->|"読取のみ"| Data["owner/profile.json<br/>owner/user-rules.md"]
-  Save -->|"本文が変わった時だけ先に追記"| History["owner/user-rules-history.jsonl<br/>at/actor/instruction/before/after"]
-  Save --> Data
-  History --> HistoryApi["GET /api/user-rules/history<br/>rules.history 新しい順50件"]
-  BotSave -->|"保存後"| Notice["呼出Botからユーザーへの直接会話に<br/>自動記録: 誰/時刻/根拠/差分"]
-  Save --> Refresh["refreshGlobalInstructions"]
-  Generation["新members世代の初回owner.read<br/>候補の準備確認、利用可能の公開前"] --> Refresh
-  Common["members所有<br/>common-agents.md"] --> Refresh
-  Data --> Refresh
-  Refresh --> Write["共通規範→Owner情報→ユーザー規範（4層順、job-titles.md）<br/>members global.writeInstructions（唯一のwriter、bd14 E4）"]
-  Write --> Globals["home下4CLI（.claude/.codex/.grok/.cursor）のAGENTS<br/>全文そのまま。次の通常指示読込から"]
-  Refresh -->|"失敗"| Failure["生成失敗を返す<br/>既保存は残る"]
-  Refresh -->|"世代起動時の失敗"| Diagnostic["初回だけdiagnostic MEMBERS_GLOBAL_INSTRUCTIONS_FAILED<br/>owner.readは成功、次のowner.readで再試行"]
-```
-
 ## ユーザーの言語
 
 契約（全体の機能図・データフロー・状態遷移）は[owner-language.md](../../owner-language.md)。membersの持ち分は次のとおり。
 
-```mermaid
-flowchart LR
-  Patch["PATCH /api/owner {language}"] --> Check{"USER_LANGUAGESのid又は空"}
-  Check -- 否 --> Refuse["400 OWNER_LANGUAGE_INVALID<br/>保存しない"]
-  Check -- 可 --> Store["owner/profile.json language"]
-  Store -->|"読取: 欠損・未知idは空"| Read["GET /api/owner・get_owner_profile"]
-  Store --> Line["起動指示のOwner情報 1行<br/>ユーザーの言語: 英語名 (id) / 未設定"]
-```
-
 状態は未設定と設定の2つ。有効なidの保存で設定、空の保存で未設定へ戻り、無効な値では変わらない。id一覧は`src/owner-profile.mjs`の`USER_LANGUAGES`（`config/i18n-locales.json`は配布物に入らないため。一致は試験で確認）、英語名は`Intl.DisplayNames`。members応答の検査（`protocol.mjs` `ownerChanges`）は長さだけを見る任意項目で、本体も同じfileで検査するので、本体を先に、membersを後に更新する。
 
 ## 本人編集の個別指示と生成AGENTS
-
-```mermaid
-flowchart LR
-  Profile[プロフィール・短期記憶] --> Render[既renderBotInstructions]
-  Local["各席 AGENTS.local.md<br/>本人編集の永続正本"] --> Compose[席writerで読取・合成]
-  Render --> Compose
-  Compose --> Agents[生成AGENTS.md]
-  Agents --> CLI[各CLIの既project指示読込]
-  Title["役職ルール（設定時のみ）<br/>job-titles.md"] --> Render
-  Claude["CLAUDE.md = @AGENTS.md のみ"] --> Agents
-```
 
 4層指示の順序は 共通→ユーザー(Owner情報+規範)→役職ルール(設定時のみ)→Bot(自己情報+AGENTS.local.md)で、短期記憶が最後。役職層と優先順位の固定行、Antigravity project分割、remote席は[job-titles.md](job-titles.md)が正本。
 
@@ -80,20 +35,6 @@ CLI固有のAGENTS.overrideやCLAUDE.localに依存しない。コンテナ専�
 ### Candidate probe and rollback ordering
 
 The active members assembly uses `src/members-process.mjs` (`members-assembly.mjs`), not the generic module controller. Its replacement flow exits the old child, launches the candidate, saves the adoption record, then resumes the candidate and probes `rules.read`. Right after activation the parent issues the candidate's first leased `owner.read` (own lease, outside the exchange result); that read runs the generation render and the job-title migration, so a slow migration (160 profiles, ~33 s) can never turn a live generation into READY_TIMEOUT (f-p12a, production 2026-12-10). A render failure alone still returns a successful `owner.read` and retries on a later read.
-
-```mermaid
-flowchart TD
-  Old[Old child quiesced] --> Exit[Exit old OS process]
-  Exit --> New[Launch candidate and receive READY]
-  New --> Adopt[Save candidate adoption record]
-  Adopt --> Probe[Resume, probe rules.read, then activation owner.read]
-  Probe --> Render[Render candidate template for five CLIs]
-  Render --> Available[Publish availability and successful replacement ACK]
-  Probe -->|Probe failure| Recover[Keep candidate selected; lifecycle recovery]
-  New -->|Other replacement failure| Restart[Launch fresh old-version child]
-  Adopt -->|Other replacement failure| Restart
-  Restart --> OldProbe[Old child resumes, probes rules.read, then activation owner.read]
-```
 
 A failed probe takes lifecycle recovery without old-version rollback. Other rollback errors after old-process exit launch a fresh old-version child; they never reuse the previously rendered child. That fresh child renders its own template on its first activation `owner.read` if its version includes this refresh hook. Restoring a pre-hook version cannot promise automatic refresh: candidate global files may remain until an Owner/UserRules save, another generation with the hook, or body bootstrap refreshes them. Only drain/preparation failure before candidate launch reuses the same old child, and then no candidate render has occurred. Sources: `members-process.mjs` replacement/resume and `members/dispatcher.mjs` generation refresh. The parent issues only the documented `rules.read` and `owner.read` (no public ABI change; Molly, 2026-12-10).
 
@@ -134,15 +75,6 @@ Root final content decision supersedes the initial prefix-only constraint: the t
 ## Rules revision (read only; execution relaunches an idle live seat on it)
 
 Contract with execution: [rules-relaunch.md](../execution/rules-relaunch.md). members derives the value; it stores nothing and writes nothing.
-
-```mermaid
-flowchart LR
-  Req["profile.rulesRevision {botId}<br/>(facade bots.rulesRevision)"] --> Static
-  Start["profile.startup {botId, shortTermMemory}"] --> Static
-  Launch["profile.launchContext (remote seat; a local gemini-web seat with no terminal composes the same layers from config/common-agents-gemini-web.md, no remote note, no docs copy, no write, revision = rulesRevision)"] --> Static
-  Static["static layers a launch writes:<br/>global (common + Owner + user rules) + job-title rules + bot layers incl. AGENTS.local.md,<br/>cut before '# 前セッションの短期記憶'; no memory, no binding fields"] --> Hash["sha256, first 16 hex"]
-  Hash --> Out["{rulesRevision}; the same value also from profile.startup and profile.launchContext"]
-```
 
 | Item | Contract |
 | --- | --- |

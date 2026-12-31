@@ -2,19 +2,6 @@
 
 Usage owns one shared, ordered configuration through its existing settings port. Execution owns matching the member's normal selection and applying the ordered fallback targets when it observes a rate limit. Native apps edit the same record through the Owner HTTP API.
 
-```mermaid
-flowchart LR
-  Apps[Native Settings apps] -->|GET or PATCH /api/settings/rateLimitFallback| HTTP[Owner Settings HTTP]
-  Profile[Distribution profile: developerAccessAllowed] -->|gate gemini-web on PATCH| HTTP
-  HTTP -->|Captured Owner context| Facade[Usage settings facade]
-  Execution[Execution] -->|Read with captured system context| Facade
-  Facade -->|Validated settings RPC| Service[Usage settings service]
-  Service -->|Read or serialized compare and replace| Store[Shared rate-limit-fallback.json]
-  Service -->|Same record| Facade
-  Facade -->|Revision and ordered patterns| Execution
-  Facade -->|Revision and ordered patterns| HTTP
-```
-
 ## Public contract
 
 `GET /api/settings/rateLimitFallback` returns `{"rateLimitFallback": Record}`. `PATCH` at the same path accepts `Update` as an `application/json` body and returns the same envelope. Both paths require the Owner's authenticated app connection. Each PATCH replaces the whole ordered list and must supply the revision last read. An empty list clears the setting. An unsaved installation reads as `{"rateLimitFallback":{"revision":null,"patterns":[]}}`.

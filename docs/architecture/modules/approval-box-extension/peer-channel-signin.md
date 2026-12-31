@@ -64,27 +64,7 @@ Rules for every screen: no raw ids, codes or paths except the approval code the 
 
 ## 4. Connections (drawn in both products' diagrams in the code PR)
 
-```mermaid
-flowchart LR
-  subgraph APP["BellTeam native app"]
-    UI["決裁箱 screen (states above)"]
-    LIB["second login library instance<br/>base https://approval-box.kitepon.dev/auth/v1<br/>foreign: own pass store, web sign-in only"]
-    DEV["pc/1 device core (v0.2 section 3)"]
-    BLOGIN["BellTeam's own sign-in (unchanged, separate)"]
-  end
-  subgraph AB["Approval Box (Nayuta)"]
-    AUTH["auth/v1 + web sign-in page"]
-    PC["/pc/v1 relay and signaling"]
-    PHONE["Approval Box phone app (store pass, approves 5.3, 1.20 handoff)"]
-  end
-  UI --> LIB -->|"web sign-in (system browser)"| AUTH
-  AUTH -->|"pass"| LIB
-  LIB -->|"pass for /pc/v1"| DEV
-  DEV <-->|"pc/1 over peer-channel"| PC
-  PC <--> PHONE
-  PHONE -. "approval of this device (5.3)" .-> DEV
-  UI -. "no flow" .- BLOGIN
-```
+No diagram here: a module draws only its own code, in its `module.c4`.
 
 Product-to-product rows with Nayuta: the app opens Approval Box's web sign-in and receives the return through the part's return mechanism (Windows/Linux: system browser and loopback; Apple: ASWebAuthenticationSession with scheme `approvalbox-websignin`; Android after 0.18.0: Auth Tab with the same scheme); the app's device approval by the phone app. Both are drawn in Approval Box's `docs/architecture` and in the app module docs.
 

@@ -77,20 +77,7 @@ Every state leaves by the action on the screen, the offer's own expiry (5 minute
 
 ## Function and data flow
 
-```mermaid
-flowchart TD
-  Owner["Owner's iPhone: Approval Box app (親)"] -- "接続 > ほかの端末を追加する: reads the QR, allows" --> Server["Approval Box server (signed /v1, app id dev.kitepon.approvalbox)"]
-  Win["BellTeam 決裁箱 window (all clients)"] -- "join / cancelJoin / leave / retryNow" --> Port["ApprovalSource port"]
-  Port --> Comp["Approval Box client component (Swift / .NET form): child join, /v1 reads, answers"]
-  Comp -- "offer, device-signed /v1" --> Server
-  Comp -- "waiting(qrPayload, expiresAt) / live / needsApproval(note)" --> Win
-  Win -- "Linux / Android / Windows: keep the waiting view for the same request" --> Wait["Waiting view: QR, pending code lookup, displayed code"]
-  Wait -- "User requests a bound join code" --> Port
-  Comp -- "BoundCodeAsync on the waiting request" --> Form["login-billing child form"]
-  Comp -- "code for copy / open in Approval Box" --> Wait
-  Comp --> Store[("IPeerStorage: Keychain / DPAPI / owner-only files; never read by BellTeam code")]
-  Win -- "decisions, answers (origin rule, link line stay BellTeam's)" --> Comp
-```
+No diagram here: a module draws only its own code, in its `module.c4`.
 
 On Linux, Android and Windows the waiting view offers the existing copy and open actions for a bound code requested by the user. The component generates it on the current child request through the platform form. Hub updates keep the waiting view, its pending lookup and its displayed code while the request is the same. Replacing the request, leaving the waiting state or closing the window discards its code and cancels an outstanding lookup. Cancelling code retrieval leaves the provider request and its QR active. BellTeam purchase QR requests use their own local form.
 
