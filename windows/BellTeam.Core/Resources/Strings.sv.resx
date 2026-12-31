@@ -1176,4 +1176,12 @@ Deltagare
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Äldre data</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Ta bort och flytta äldre data</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automatisering</value></data>
+  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>Testperioden är slut. Byt till en annan AI eller modell.</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Månadens testkvot är slut. Byt till en annan AI eller modell.</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Din Google-inloggning har gått ut. Logga in igen under ”{0}”.</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>Du har inte loggat in på OpenCode än. Logga in under ”{0}”.</value></data>
+  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>Krediten på 100 $ är slut. Byt till en annan modell.</value></data>
+  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>Nyckeln till krediten på 100 $ kunde inte användas. Kontrollera nyckelinställningarna.</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google är upptaget och kunde inte svara just nu. Vänta lite och skicka igen.</value></data>
+  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Skickades inte eftersom ”Använd krediten på 100 $ i OpenCode” är av. Slå på det eller byt till en testmodell.</value></data>
 </root>

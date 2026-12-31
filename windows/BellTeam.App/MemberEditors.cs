@@ -90,8 +90,15 @@ public sealed class ModelPicker : Border
     private void Render()
     {
         updating = true;
-        // Gemini Web appears only once the catalog the server returned lists it.
-        if (selection.Catalog.ContainsKey(SeatControlApi.GeminiWebId) && !baseHarnesses.Any(option => option.Id == SeatControlApi.GeminiWebId)) { baseHarnesses.Add(new(SeatControlApi.GeminiWebId, BotProfileText.HarnessName(SeatControlApi.GeminiWebId))); harness.ItemsSource = baseHarnesses.ToList(); }
+        // Gemini Web and OpenCode appear only once the catalog the server returned lists them; a saved choice then takes its proper name.
+        foreach (var id in new[] { SeatControlApi.GeminiWebId, SeatControlApi.OpenCodeId })
+        {
+            if (!selection.Catalog.ContainsKey(id)) continue;
+            var listed = new FormOption(id, BotProfileText.HarnessName(id)); var at = baseHarnesses.FindIndex(option => option.Id == id);
+            if (at >= 0 && baseHarnesses[at] == listed) continue;
+            if (at < 0) baseHarnesses.Add(listed); else baseHarnesses[at] = listed;
+            harness.ItemsSource = baseHarnesses.ToList();
+        }
         harness.SelectedValue = selection.Harness;
         var missing = installs.GetValueOrDefault(selection.Harness) is { } cli && cli.CannotRun ? cli : null;
         installNote.Text = missing?.Message ?? ""; card.SetVisible(installRow, missing is not null);
