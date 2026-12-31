@@ -1,0 +1,205 @@
+{
+  "id": "seat-clone",
+  "version": "1",
+  "initial": "spawning",
+  "states": {
+    "spawning": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "One clone from dispatch until its launch is known. The launch result or the 60 s sweep (cloneStatus) ends it; a launch that certainly never started removes the clone.",
+      "on": {
+        "LAUNCHED": {
+          "target": "running",
+          "description": "launch accepted, or the sweep reads the seat as alive"
+        },
+        "NOT_STARTED": {
+          "target": "cleaned",
+          "description": "certainly never started; the empty folder is removed"
+        },
+        "FOLD": {
+          "target": "folding_prepare",
+          "description": "stop, or all its tasks ended"
+        },
+        "RESUME": {
+          "target": "resuming",
+          "description": "the seat is absent and the clone holds a task"
+        }
+      }
+    },
+    "running": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A live or hibernated seat with its tasks. Its turn ends, or the 60 s sweep, move it on.",
+      "on": {
+        "SETTLE": {
+          "target": "settling",
+          "description": "idle and every bound task ended; integrate and keep the seat"
+        },
+        "FOLD": {
+          "target": "folding_prepare",
+          "description": "stop, idle without a task after a turn, or a reuse send found the seat gone"
+        },
+        "RESUME": {
+          "target": "resuming",
+          "description": "the seat is absent and the fold trigger is not met"
+        },
+        "REUSE_REFUSED": {
+          "target": "standby",
+          "description": "the send of a reuse was refused before anything was typed"
+        }
+      }
+    },
+    "resuming": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The same clone is relaunched in the same folder. The launch result or the 60 s sweep ends it.",
+      "on": {
+        "LAUNCHED": {
+          "target": "running"
+        },
+        "RESUME": {
+          "target": "resuming",
+          "description": "the sweep tries the launch again"
+        },
+        "FOLD": {
+          "target": "folding_prepare",
+          "description": "stop, a permanent refusal, three launches without a completed turn, or all its tasks ended"
+        }
+      }
+    },
+    "settling": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Immediate integration with the seat kept: capture, merge, task note, recycle. Every doubt folds. Settled again by the sweep after a restart.",
+      "on": {
+        "TURN_BEGAN": {
+          "target": "running",
+          "description": "a turn began; settle again when idle"
+        },
+        "FOLD": {
+          "target": "folding_prepare",
+          "description": "not clean, or a stop"
+        },
+        "RECYCLED": [
+          {
+            "target": "running",
+            "guard": {
+              "type": "hasKeys"
+            },
+            "description": "a task was confirmed meanwhile"
+          },
+          {
+            "target": "standby",
+            "description": "worktrees removed, leases released"
+          }
+        ]
+      }
+    },
+    "standby": {
+      "description": "The finished seat waits 90 s for more tasks. The timer only asks to tear it down: an unread or working turn keeps it, and the 60 s sweep asks again.",
+      "on": {
+        "WOKEN": {
+          "target": "running",
+          "description": "a bind, confirm or dispatch reuse gives it a task"
+        },
+        "TURN_ENDED": {
+          "target": "standby",
+          "reenter": true,
+          "description": "the idle time starts over"
+        },
+        "FOLD": {
+          "target": "folding_prepare",
+          "description": "idle 90 s, seat absent, harness changed, or stop"
+        }
+      },
+      "after": {
+        "90000": {
+          "actions": [
+            {
+              "type": "expire"
+            }
+          ]
+        }
+      }
+    },
+    "folding_prepare": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Writers are stopped, then the folder is captured. Retried by the 60 s sweep; forced 60 s after the fold began.",
+      "on": {
+        "TURN_BEGAN": [
+          {
+            "target": "standby",
+            "guard": {
+              "type": "tornDownFromStandby"
+            },
+            "description": "no timer is armed here: the turn end or the sweep brings it back"
+          },
+          {
+            "target": "running",
+            "description": "no force; fold again when idle"
+          }
+        ],
+        "NOTHING_TO_KEEP": {
+          "target": "folded",
+          "description": "no task and no artifact"
+        },
+        "CAPTURED": {
+          "target": "integrating",
+          "description": "the fold manifest is saved"
+        },
+        "KEEP": {
+          "target": "kept",
+          "description": "capture failed"
+        }
+      }
+    },
+    "integrating": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The Body merges finished, verified work and writes the task notes. Every step repeats safely on the 60 s sweep.",
+      "on": {
+        "INTEGRATED": {
+          "target": "folded",
+          "description": "merged or not eligible, notes accepted; leases released"
+        },
+        "KEEP": {
+          "target": "kept",
+          "description": "merge conflict, or a refusal older than 60 minutes"
+        }
+      }
+    },
+    "kept": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A real failure: the folder is left intact and the lease is released. The sweep retries the merge (5, 15, 60 minutes) until it goes through or the folder is removed.",
+      "on": {
+        "INTEGRATED": {
+          "target": "folded"
+        }
+      }
+    },
+    "folded": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Waits for the seat to be absent, then removes the folder, or retains it for its files. Retried by the 60 s sweep.",
+      "on": {
+        "CLEANED": {
+          "target": "cleaned"
+        }
+      }
+    },
+    "cleaned": {
+      "type": "final",
+      "description": "The closed record is pruned from state.json after 24 hours, or with its Bot."
+    }
+  }
+}
