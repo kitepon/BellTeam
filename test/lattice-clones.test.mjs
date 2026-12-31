@@ -160,6 +160,8 @@ test('tasks.note: a plain note as the Bot on the project lane; only a missing ch
   assert.deepEqual([runs[0].args, runs[0].env], [['todo', 'note', '--plan', 'p', '--task', 't1', '--message', ' --weird'], { LATTICE_SEAT_ID: 'bot-a' }])
   Object.assign(answer, { exitCode: 1, stderr: JSON.stringify({ code: 'NOTE_TASK_NOT_FOUND' }) })
   assert.deepEqual(await note(), { refused: 'NOTE_TASK_NOT_FOUND' })
+  Object.assign(answer, { stderr: JSON.stringify({ code: 'PLAN_ARCHIVED' }) }) // the last done archived the plan: no retry can ever land
+  assert.deepEqual(await note(), { refused: 'PLAN_NOT_FOUND' })
   Object.assign(answer, { stderr: JSON.stringify({ code: 'CHART_BUSY' }) })
   await assert.rejects(core['tasks.note'](params), { code: 'LATTICE_CLI_EXIT_1' })
   assert.deepEqual(await core['tasks.note']({ ...params, taskKey: 'beta/p/t1' }), { refused: 'CHART_NOT_FOUND' })

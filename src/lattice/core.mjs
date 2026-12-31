@@ -698,6 +698,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
         const result = await cli.run({ id: projectId, args: ['todo', 'note', '--plan', plan, '--task', task, '--message', text.startsWith('--') ? ` ${text}` : text], env: { LATTICE_SEAT_ID: botId } })
         if (result.exitCode === 0) return { ok: true }
         const code = parse(result.stderr)?.code
+        // An archived plan takes no note ever again. It travels as PLAN_NOT_FOUND so an older body's validator accepts it.
+        if (code === 'PLAN_ARCHIVED') return { refused: 'PLAN_NOT_FOUND' }
         if (NOTE_REFUSALS.includes(code)) return { refused: code }
         throw latticeError(latticeCliCode(result.exitCode, result.stderr), 503)
       })
