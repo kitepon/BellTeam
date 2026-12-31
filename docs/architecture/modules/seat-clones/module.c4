@@ -1,25 +1,143 @@
 model {
   seat-clones = module '席分身' {
     description 'Latticeの独立判定に基づく席の並列分身（隔離ワークスペース・2段階畳み込み・状態所有）'
-    p_seat_clones = port 'seat-clones'
-    p_clone_dispatch = port 'clone-dispatch'
-    p_clone_lease = port 'clone-lease'
-    p_clone_route = port 'clone-route'
+    p_seat_clones = port 'seat-clones' {
+      metadata { entry ['src/seat-clones-parent.mjs', 'src/seat-clones-process.mjs', 'src/seat-clones-protocol.mjs'] }
+    }
+    p_clone_dispatch = port 'clone-dispatch' { metadata { entry 'src/seat-clones-parent.mjs#createSeatClonesFacade' } }
+    p_clone_lease = port 'clone-lease' { metadata { entry 'src/seat-clones-parent.mjs#createSeatClonesFacade' } }
+    p_clone_route = port 'clone-route' { metadata { entry 'src/seat-clones-parent.mjs#createSeatClonesFacade' } }
+
+    body = part 'Body side' {
+      description 'Facade, effects and child process in the Body'
+      metadata { source ['src/seat-clones-parent.mjs', 'src/seat-clones-process.mjs'] }
+    }
+    child = part 'Child entry' {
+      description 'Fixed C entry, private IPC and the effects the manager asks for'
+      metadata { source ['scripts/seat-clones-start.c', 'src/seat-clones-entry.mjs', 'src/seat-clones-dispatcher.mjs', 'src/seat-clones-ipc.mjs', 'src/seat-clones-protocol.mjs', 'src/seat-clones/child-ports.mjs'] }
+    }
+    manager = part 'CloneManager' {
+      description 'Single owner of clone lifecycles (clone.machine.json), leases and fold manifests'
+      metadata { source ['src/seat-clones/manager.mjs', 'src/seat-clones/clone.machine.json'] }
+    }
+    workspace = part 'WorkspaceIsolator' {
+      description 'Git worktrees of a clone folder, run as the seat user'
+      metadata { source ['src/seat-clones/workspace.mjs', 'src/seat-clones/workspace-cli.mjs', 'scripts/bellteam-clone-worktree.mjs'] }
+    }
+    release = part 'Release' {
+      description 'Signed release: package, verify, install, probe'
+      metadata { source ['scripts/package-seat-clones.py', 'scripts/verify-seat-clones.py', 'scripts/install-seat-clones-release.py', 'scripts/probe-seat-clones-runtime.mjs', 'config/seat-clones-verification.json', '.github/workflows/publish-seat-clones.yml', 'test/seat-clones.test.mjs', 'test/seat-clones-child.test.mjs'] }
+    }
+    state = store 'state.json'
+    folders = store 'clone folders (work/.clones)'
   }
 
-  seat-clones -[unclassified]-> lattice.p_lattice_clone_tasks
-  seat-clones -[unclassified]-> execution.p_clone_seats
-  seat-clones -[unclassified]-> conversation.p_clone_delivery
-  seat-clones -[unclassified]-> members.p_registry
-  seat-clones -[unclassified]-> members.p_process_waits
-  seat-clones -[unclassified]-> throughline.p_clone_session_isolation
-  seat-clones -[unclassified]-> runtime.p_module_runner
-  seat-clones -[unclassified]-> runtime.p_lifecycle
+  seat-clones.body -[wire]-> seat-clones.child 'private IPC: calls' {
+    metadata { caller 'src/seat-clones-process.mjs#createSeatClonesProcess' callee 'src/seat-clones-entry.mjs' }
+  }
+  seat-clones.child -[wire]-> seat-clones.body 'private IPC: effects' {
+    metadata { caller 'src/seat-clones/child-ports.mjs#createChildPorts' callee 'src/seat-clones-parent.mjs#createSeatClonesEffects' }
+  }
+  seat-clones.child -[calls]-> seat-clones.manager
+  seat-clones.body -[calls]-> seat-clones.child
+  seat-clones.release -[calls]-> seat-clones.child
+  seat-clones.body -[wire]-> seat-clones.workspace 'workspace-cli as the seat user' {
+    metadata { caller 'src/seat-clones-parent.mjs#createCloneWorkspacePort' callee 'src/seat-clones/workspace-cli.mjs' }
+  }
+  seat-clones.body -[calls]-> seat-clones.workspace
+  seat-clones.manager -[calls]-> seat-clones.workspace
+  seat-clones.child -[calls]-> seat-clones.workspace
+  seat-clones.release -[wire]-> seat-clones.child 'probe: spawns the fixed entry' {
+    metadata { caller 'scripts/probe-seat-clones-runtime.mjs' callee 'src/seat-clones-entry.mjs' }
+  }
+  seat-clones.manager -[writes]-> seat-clones.state { metadata { caller 'src/seat-clones/manager.mjs#createCloneManager' } }
+  seat-clones.workspace -[writes]-> seat-clones.folders { metadata { caller 'src/seat-clones/workspace.mjs#createWorkspace' } }
+  seat-clones.workspace -[wire]-> system.p_programs 'git' { metadata { caller 'src/seat-clones/workspace.mjs' } }
+
+  seat-clones.body -[injected]-> lattice.p_lattice_clone_tasks {
+    metadata { caller 'src/seat-clones-parent.mjs#createSeatClonesEffects' callee 'src/lattice/core.mjs#createLatticeCore' }
+  }
+  seat-clones.body -[injected]-> execution.p_clone_seats {
+    metadata { caller 'src/seat-clones-parent.mjs#createSeatClonesEffects' callee 'src/clone-seats.mjs#runClone' }
+  }
+  seat-clones.body -[injected]-> conversation.p_clone_delivery {
+    metadata { caller 'src/seat-clones-parent.mjs#createSeatClonesEffects' callee 'src/durable-message-receipts.mjs#recordCloneTurn' }
+  }
+  seat-clones.body -[injected]-> members.p_registry {
+    metadata { caller 'src/seat-clones-parent.mjs#createSeatClonesEffects' callee 'src/bot-registry.mjs#BotRegistry' }
+  }
+  seat-clones.body -[injected]-> members.p_process_waits {
+    metadata { caller 'src/seat-clones-parent.mjs#createSeatClonesEffects' callee 'src/members/process-waits.mjs#cancelClone' }
+  }
+  seat-clones.manager -[wire]-> throughline.p_clone_session_isolation 'clone turns filed by environment' {
+    metadata { caller 'src/seat-clones/manager.mjs#createCloneManager' }
+  }
+  seat-clones.body -[calls]-> runtime.p_module_runner
+  seat-clones.child -[calls]-> runtime.p_module_runner
+  seat-clones.release -[calls]-> runtime.p_module_runner
+  seat-clones.manager -[calls]-> integration.p_json_file
+  seat-clones.workspace -[calls]-> integration.p_json_file
+  seat-clones.manager -[calls]-> diagrams.p_runner
+  seat-clones.release -[calls]-> distribution.p_module_artifact
 }
 
 views {
   view seat_clones_function of seat-clones {
     title '席分身'
     include *, * -> seat-clones, seat-clones -> *
+  }
+
+  dynamic view seat_clones_spawn {
+    title 'A ready task gets a clone'
+    seat-clones.body -> seat-clones.child 'held, then dispatch'
+    seat-clones.child -> seat-clones.manager 'demand tasks'
+    seat-clones.manager -> seat-clones.state 'clone saved as spawning'
+    seat-clones.child -> seat-clones.body 'create the folder, run the clone'
+    seat-clones.body -> seat-clones.workspace 'CLONE_TASK.md'
+    seat-clones.workspace -> seat-clones.folders 'clone folder'
+    seat-clones.body -> execution.p_clone_seats 'launch'
+    seat-clones.body <- execution.p_clone_seats 'accepted, held or refused'
+    seat-clones.manager -> throughline.p_clone_session_isolation 'turns filed as a clone'
+  }
+
+  dynamic view seat_clones_lease {
+    title 'A clone takes a task'
+    seat-clones.body -> seat-clones.child 'bind, confirm or unbind around todo start'
+    seat-clones.child -> seat-clones.manager 'taskKey and session'
+    seat-clones.manager -> seat-clones.state 'lease'
+  }
+
+  dynamic view seat_clones_settle {
+    title 'Finished work is integrated and the seat stands by'
+    seat-clones.body -> seat-clones.child 'turn ended, or the 60 s tick'
+    seat-clones.child -> seat-clones.manager 'settle'
+    seat-clones.child -> seat-clones.body 'task states, command stop, seat status'
+    seat-clones.body -> lattice.p_lattice_clone_tasks 'tasks.state'
+    seat-clones.body -> members.p_process_waits 'cancel the clone commands'
+    seat-clones.body -> seat-clones.workspace 'capture read-only, integrate, recycle'
+    seat-clones.workspace -> system.p_programs 'merge and remove worktrees'
+    seat-clones.body -> lattice.p_lattice_clone_tasks 'task notes'
+    seat-clones.manager -> seat-clones.state 'standby, or reuse'
+  }
+
+  dynamic view seat_clones_fold {
+    title 'A clone is folded and removed'
+    seat-clones.manager -> seat-clones.state 'folding_prepare'
+    seat-clones.child -> seat-clones.body 'stop the writers, capture, integrate, clean up'
+    seat-clones.body -> members.p_process_waits 'cancel the clone commands'
+    seat-clones.body -> execution.p_clone_seats 'stop the seat'
+    seat-clones.body -> seat-clones.workspace 'capture, merge, remove'
+    seat-clones.workspace -> seat-clones.folders 'removed or retained'
+    seat-clones.body -> lattice.p_lattice_clone_tasks 'task notes'
+    seat-clones.body -> conversation.p_clone_delivery 'release queued deliveries'
+  }
+
+  dynamic view seat_clones_chat {
+    title 'Clone words reach the chat record'
+    seat-clones.body -> seat-clones.child 'words and answers of a clone turn'
+    seat-clones.child -> seat-clones.manager 'in order per clone'
+    seat-clones.manager -> seat-clones.state 'answer kept until recorded'
+    seat-clones.child -> seat-clones.body 'record'
+    seat-clones.body -> conversation.p_clone_delivery 'interim and answer rows'
   }
 }

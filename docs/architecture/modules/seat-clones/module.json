@@ -5,6 +5,7 @@
   "source": [
     "src/seat-clones/workspace.mjs",
     "src/seat-clones/manager.mjs",
+    "src/seat-clones/clone.machine.json",
     "scripts/bellteam-clone-worktree.mjs",
     "src/seat-clones/workspace-cli.mjs",
     "src/seat-clones/child-ports.mjs",
