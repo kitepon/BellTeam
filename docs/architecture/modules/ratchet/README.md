@@ -230,7 +230,7 @@ State directory: `<BELLTEAM_ROOT, else two above BELLTEAM_PROJECT>/state/diagram
 
 1. Read `config.json`. Missing or empty, or `listedRepos` empty: nothing.
 2. Read the session entry. Any task with `recorded: true`: open, nothing more runs (no git process for open sessions).
-3. Find what the call writes, then keep it only if it is a code file (not `*.md`) of a listed repository:
+3. Find what the call writes, then keep it only if it is a code file (not a diagram file, `*.md` or `*.c4`) of a listed repository. `*.c4` is the diagram itself, so refusing it for lack of diagrams would be circular. `*.machine.json` stays judged: running code loads it, so changing it changes behaviour.
 
 | Place | Writes | Repository |
 | --- | --- | --- |
@@ -260,7 +260,7 @@ MCP matchers for the four write tools are added to the Claude and Codex entries 
 
 ### Remote terminals
 
-The Body cannot see the terminal's repository. The terminal hook runs the same parser and adds the header `X-Bellteam-Ratchet-Git`: `{origin, root, stagedCode, branchCode}`. `origin`/`root` come from the first write that is not Markdown and whose folder has an origin (edited path, shell write target, then the directory of `git commit` / `gh pr create`), so a Markdown or `/tmp` file listed first, or `cwd` above the clone, hides nothing. Credentials in the URL are removed. The command travels gzip-compressed to stay under the Windows `cmd` line limit. The route calls `evaluateRemote({harness, body, botId, sessionName, git})` (`git` = the raw header string, parsed here; names agreed with Molly, `molly/ratchet-binding` @ `2eee2a4c`). The gate is judged before the "no custom rules" early answer. The mirrored wrapper on a terminal finds no state directory there and stays silent.
+The Body cannot see the terminal's repository. The terminal hook runs the same parser and adds the header `X-Bellteam-Ratchet-Git`: `{origin, root, stagedCode, branchCode}`. `origin`/`root` come from the first write that is not a diagram file and whose folder has an origin (edited path, shell write target, then the directory of `git commit` / `gh pr create`), so a diagram file or `/tmp` file listed first, or `cwd` above the clone, hides nothing. Credentials in the URL are removed. The command travels gzip-compressed to stay under the Windows `cmd` line limit. The route calls `evaluateRemote({harness, body, botId, sessionName, git})` (`git` = the raw header string, parsed here; names agreed with Molly, `molly/ratchet-binding` @ `2eee2a4c`). The gate is judged before the "no custom rules" early answer. The mirrored wrapper on a terminal finds no state directory there and stays silent.
 
 ### State x event
 
@@ -269,7 +269,7 @@ The Body cannot see the terminal's repository. The terminal hook runs the same p
 | list missing or empty | any write | silent |
 | list or entry exists but is unreadable, not JSON, or of another schema or seat | code write | passes with a warning (stderr log too) -> re-read at the next call |
 | locked (no entry, no task, or no recorded set) | code write in a listed repository | refused (`warnOnly`: passes with the warning) -> `todo start` / `diagrams set` / `diagrams need` |
-| locked | Markdown, read, other folder, unlisted repository | silent |
+| locked | diagram file (`*.md`, `*.c4`), read, other folder, unlisted repository | silent |
 | open | any write | silent |
 | any | git, origin or diff cannot be read | that call is not judged, passes |
 | any | seat or Body restart | nothing kept in Ratchet; next call re-reads the files |
