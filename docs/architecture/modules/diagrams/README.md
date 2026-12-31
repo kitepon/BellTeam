@@ -88,6 +88,8 @@ The JavaScript runner is `src/diagrams/runner.mjs` with `definition.mjs` beside 
 
 The module stores what `save()` returns in its own store; the runner never writes a file. `onChange` receives it after every step.
 
+**Shell and Python have no runner.** Such code loads the same file with the JSON reader it has and looks the next state up: `states[state].on[event].target`. No such entry: the state stays. A state that is not in the file is an error. It reads nothing else, so its machine is **flat**: `id`, `version`, `initial` and `states`; in a state only `on`, `tags` and `description`; in a transition only `target` and `description`. The program decides which event happened, does the work, keeps the time and stores the name of the state. `diagrams check` refuses a machine that is not flat when shell or Python code names its file and no JavaScript, C# or Swift code does (`machine_not_flat`): that code would pass over a guard or a timer without a word, and the diagram would be wrong. Tests do not count as code here.
+
 ## Data flow
 
 `diagrams check` reads the merge base and the working tree as two commits, applies its own rules to both, and asks Lattice to compare each with its code. What the head has and the base has not is what the change adds. None: exit 0. Some: exit 1, each with file, line and what to write.
@@ -252,7 +254,7 @@ Every `id`, `from` and `to` is a full id (`module`, `module.part`, `module.port`
 | Connections between parts inside the C# and Swift apps | **partly found**: the C# rule sees 38 % of the real file pairs, Swift the same or less, both without a wrong one |
 | Every process, network and MCP connection is drawn | each file that opens one must be named by a drawn connection. A second connection from an already named file can be missed |
 | `injected` connections | a drawn one has both its functions. **One that is not drawn is not found** |
-| A state diagram shows the running machine | complete for the machine: it is the loaded file |
+| A state diagram shows the running machine | complete for the machine: it is the loaded file. Shell and Python read only a flat one, which `check` enforces |
 | A module with hand-written state outside a machine | **not found**. The owner and the audit look for it when the module moves |
 | Data-flow diagram | every hop is a drawn and checked connection; every store has one writing module |
 | Order, contents, missing flows, behaviour on failure | **a reader**: the owner at each change (`check` names the flows to read again), Eternity at a design audit |
