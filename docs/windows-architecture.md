@@ -66,6 +66,34 @@ No state is kept or added: the name is built each time it is drawn.
 | drawn | row without an id (older server) | drawn with the server's name |
 | any | app restart | same rule, nothing persisted |
 
+## Room list preview (Windows, Linux, Android: Core)
+
+### Room list preview function
+
+```mermaid
+flowchart LR
+Rooms[GET /api/rooms recent.message] --> Preview[Core RecentMessage.Preview: drop Markdown marks, one line] --> Row[Room row subtitle]
+```
+
+### Room list preview data flow
+
+```mermaid
+flowchart LR
+Message[recent.message, Markdown as written] --> Kind{peer or empty?}
+Kind -->|yes| Fixed[localized fixed text]
+Kind -->|no| Plain[Markdig plain text, lines joined by one space]
+Plain -->|nothing left| Raw[message as written, lines joined]
+Fixed --> Sub[ConversationEntry.Subtitle]
+Plain --> Sub
+Raw --> Sub
+```
+
+A room summary, a room purpose and a member's work label are not messages and are shown as given. The server contract and the conversation view do not change.
+
+### Room list preview state
+
+No state of its own: the value is computed from the latest room read on every redraw. A failed read keeps the rows the sidebar already has.
+
 ## Machine seat controls in member conversations
 
 ```mermaid
