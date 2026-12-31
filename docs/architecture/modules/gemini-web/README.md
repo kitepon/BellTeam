@@ -5,7 +5,7 @@ PR レビューとマージは、エピネルの採用関門と、本番担当�
 
 状態：**設計正本（diagram-first）**。ハーネス id は **`gemini-web`**（表示名 `Gemini Web`）。既存の id `gemini`（Gemini CLI、終了扱い）とは別物で、再利用しない。
 
-接続の正本は [module.c4](module.c4)。全体の [機能図](../diagrams/README.md) と [担当・変更手順](../../module-ownership.md) から呼出元と依存先を辿る。
+接続の正本は [module.c4](module.c4)。全体の [図の仕組み](../diagrams/README.md) と [担当・変更手順](../../module-ownership.md) から呼出元と依存先を辿る。
 
 オーナー承認（G7）：開発者環境で、オーナー個人の Google アカウントの `gemini.google.com` を自動操作する。起動文脈（4 層規範）・会話・コード・スクリーンショットが Google の消費者向けサービスへ送られ、利用規約上の扱いのリスクはオーナーが負う。**承認：オーナー本人が 2026-12-13 16:07（JST）に承認済み（Approval Box、開発者環境で個人アカウントを自動操作してよい。危険は本人が負う）。**
 
@@ -32,82 +32,13 @@ Antigravity や Claude のレート枠とは別プールの **`gemini.google.com
 
 ## 2. 機能図（Function Diagram）
 
-```mermaid
-flowchart LR
-  subgraph APPS["クライアント画面（サーバーが gemini-web を返した時だけ表示）"]
-    PICK["席のハーネス選択 / モデル選択"]
-    AUTHUI["AIの認証: Google ログイン状態"]
-    PANE["右ペイン内蔵ブラウザ（再ログイン操作）"]
-  end
-
-  subgraph BODY["BellTeam 本体"]
-    MEM["members: harness 一覧（実行時ゲート）"]
-    PROF["distribution: distribution-profile（読み取りのみ）"]
-    EXEC["execution (キロ): turn 配送・停止・seatStream"]
-    GW["gemini-web (フリージア): Driver / SeatToolHub / SeatFs / SessionStore"]
-    SEATMCP["seat-mcp (integration HTTP/MCP)"]
-    BRIDGE["call-bridge (MCP /mcp)"]
-    LAT["lattice (lattice-seat)"]
-    AB["approval-box (connector /v1)"]
-    RAT["ratchet (bellteam-ratchet.mjs diagramIssue / bugLockIssue / bugLockCommandIssue / prCommandIssue)"]
-    SEATP["runtime (seat-process / user-tools)"]
-  end
-
-  subgraph BRO["browser (インク)"]
-    TAB["browser-gemini-tab: acquire / cdp / release / requestOwnerLogin"]
-  end
-
-  subgraph SIDECAR["bellteam-browser サイドカー（無変更）"]
-    CHR["席ごとの Chromium スロット（プロファイルはディスクに残る）"]
-  end
-
-  GWEB["gemini.google.com"]
-
-  PICK --> MEM
-  PROF --> MEM
-  AUTHUI --> EXEC
-  EXEC -->|"gemini-web-seat: run / steer / stop / ready / watch / listModels"| GW
-  GW -->|"acquire(botId) -> cdp"| TAB
-  TAB <--> CHR
-  CHR <-->|"HTTPS"| GWEB
-  TAB -.->|"requestOwnerLogin"| PANE
-  GW -->|"起動文脈と版: {text, rulesRevision}"| INS["members: instructions (launchContext)"]
-  GW --> SEATMCP
-  GW --> BRIDGE
-  GW --> LAT
-  GW --> AB
-  GW --> RAT
-  GW --> SEATP
-  GW -->|"context CLI: turn-ingest / handoff-context"| TLN["throughline"]
-```
+接続と流れは [module.c4](module.c4) が正本。見る時は `diagrams show gemini_web_function`。
 
 呼出の向き：execution → gemini-web → 各ポート。ブラウザと Google へ触れるのはドライバだけ。
 
 ## 3. データフロー：1 ターンの自動ツールループ
 
-```mermaid
-sequenceDiagram
-  autonumber
-  participant Exec as "execution"
-  participant GW as "gemini-web"
-  participant Tab as "browser-gemini-tab"
-  participant Gemini as "gemini.google.com"
-
-  Exec->>GW: run(botId, text, images, files, mode)
-  Note over GW: members の launchContext から、起動文脈 text とその版 rulesRevision を一度に読む。保存したチャットの版が違えば、そのチャットを捨てて空のチャットから始める（gw-turn-rules）
-  GW->>Tab: acquire({botId}) -> {tabId, cdp}
-  Note over GW: SessionStore にチャット URL（`/app/<chatId>` の形のものだけ）があれば開き直し、入力欄と過去の応答が描画し終わるまで待つ。チャット URL が無ければ launchContext と Compact 目録を付ける
-  Note over GW: run が model / reasoningEffort を持つとき：Task モードにし、ピッカーでモデルを選ぶ（下の「モデル選択・Task モード・runtimeMode」）。指定のモデルで実行できないときは、何も貼らずに失敗にする（下の「上限とモデルの守り」）
-  GW->>Gemini: cdp: 添付ファイルをアップロード欄へ + 入力 + DataTransfer 画像貼付 + 送信
-  Note over GW: 凍結中は、このループに入らず最初の返答をそのまま最終回答にする（冒頭の「凍結中」）
-  loop 応答に mcp_call が含まれる間（pseudoMcp: true のときだけ）
-    Gemini-->>GW: cdp: DOM 完了監視で応答テキスト
-    Note over GW: SeatToolHub が席名義で並列実行（出力は上限バイトで切詰め）
-    GW->>Gemini: ツール結果（+画像）を自動返信
-  end
-  Gemini-->>GW: 最終回答
-  GW-->>Exec: 完了結果（応答完了時に `location.href` を読み直し、`/app/<chatId>` の形なら SessionStore へ保存）
-```
+流れの図は module.c4 の `gemini_web_turn`・`gemini_web_tool_loop`。
 
 ### 呼び出し形式と目録（プロンプトの契約）
 
@@ -169,15 +100,7 @@ sequenceDiagram
 
 Web の席には CLI のフックが無いので、gemini-web が自分で書き、自分で読む。使うのは Throughline の公開 CLI（`turn-ingest` は 0.26.0 から。契約は Throughline の `docs/architecture/turn-ingest.md`）だけで、どちらも runtime の共通 Throughline runner（[契約](../runtime/container-update-bundled.md#throughline-run-by-the-server-bughub-abf1b020a986-r6)：server 自身の実体を席ユーザー・設置 root・`environment: 'base'` で起こす。Bot の `PATH` と `environment/env.sh` は使わない）で 10 秒の期限つきで呼ぶ。`projectPath` / `--project` は席の project（代わりの CLI 席と同じ）。
 
-```mermaid
-flowchart LR
-  GW["gemini-web driver"] -->|"turn-ingest --json（stdin: turn_ingest.v1）"| TL["Throughline DB"]
-  TL -->|"handoff-context --sessions recent"| GW
-  TL --> CLI["代わりの CLI 席（フォールバック）"]
-  CLI -->|"Throughline のフック"| TL
-  GW <-->|"outbox / ingested"| SS["session.json"]
-  Rows["BellTeam の会話（summary）"] -.->|"Throughline が空・失敗のとき"| GW
-```
+流れの図は module.c4 の `gemini_web_memory`。
 
 - **書く**：fork でない turn が返信を返すたびに、`{ threadId: chat URL の chatId, turnNumber: SessionStore の turns（保存され、増えるだけ）, user: 届いた依頼の本文（`/new` を除く。起動文脈・引き継ぎは含めない）, assistant: 返信, completedAt }` を `outbox` に積み、古い順に 1 件ずつ送る（最初の一時的な失敗で止める）。上限で続きを実行できなかった返信も積む。`/new` を除くと本文が空なら `user` は `(attachment)`（画像あり）か `/new`。停止・失敗した turn、断り文の通知、chatId の無いチャットは積まない。
 - **結果**：`ready` なら外して `ingested = threadId`。`E_TURN_INPUT` / `E_TURN_CONFLICT` / `E_TURN_PROJECT` は送り直しても通らないので、警告 1 行を出して外す。それ以外（`E_TURN_STORE`、起動失敗、期限切れ、0.25.0 の「知らないコマンド」）は残し、次の turn の始め（文脈を読む前）と終わりに送り直す。捨てるのは stderr が `turn_ingest.v1` の上の 3 コードの時だけ。`outbox` は新しい 20 件まで（shortcut: 長く止まると古い分を失う）。どの失敗も配送は失敗にしない。`reset(botId)` は `outbox` と `turns` を残し、`ingested` / `bridgedFrom` は消す。
@@ -318,15 +241,7 @@ stateDiagram-v2
 
 親の契約は [seat-clones](../seat-clones/README.md)（SC2 `runClone` / `stopClone`、SC2b）。gemini-web が持つのは「分身 1 体 = 記録 1 件 + 走っている turn が最大 1 つ」だけで、起動の台帳・順番待ち・休眠と消滅の判定は execution、分身の身分の解決と道具の可否（分身に断るのは `browser_*` だけ）は seat-mcp が持つ。遷移は下の状態遷移表の `gw-clone-*` だけが定める。
 
-```mermaid
-flowchart LR
-  EXEC["execution (キロ)\nrunClone / sendClone / stopClone"] -->|"run({mode:'clone', botId, sessionName, cwd, text, images, files, addendumPrompt?})"| GW["gemini-web"]
-  EXEC -->|"stop({sessionName, botId, cwd})"| GW
-  GW -->|"席ユーザーで読み書き・削除"| REC["<cwd>/.gemini-web/session.json\n{chatUrl, chars, turns, chatTurns, rules, addendum, task, recent}"]
-  GW -->|"acquireFork({botId, forkId: sessionName}) → 1 turn → close"| TAB["分身のタブ"]
-  TAB -->|"@Bellteam Mcp (seatId: sessionName)"| MCP["seat-mcp（生きた分身の台帳で解決）"]
-  GW -->|"ログイン切れで main の turn が無い時だけ"| MAIN["main のタブ（自動ログイン / Owner の画面）"]
-```
+流れの図は module.c4 の `gemini_web_clone`。
 
 **port**（`run` と `stop` の引数を足すだけ。port の鍵は増やさない）：
 - `run({ mode: 'clone', botId, sessionName, cwd, text, images, files, addendumPrompt?, signal, emit, model?, reasoningEffort? }) -> { text }`。起動（`runClone`）は `text = initialPrompt` と `addendumPrompt`、続きの配達は `addendumPrompt` なし。`resume` の旗は要らない（記録に chat URL があれば続き、無ければ空のチャット）。`envOverrides` は受け取らない。受理は今の `run` と同じ `sent` の emit。`cwd` は `<project>/work/.clones/<12hex>`（それ以外は `GEMINI_WEB_CLONE_CWD_INVALID`：記録の削除が本体の記録に届かないようにする）。
