@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile, rm, appendFile } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, appendFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -12,6 +12,8 @@ import { recentTimeline } from '../src/timeline-index.mjs'
 import { ConversationStore } from '../src/conversation-store.mjs'
 import { SelfTurns } from '../src/self-turns.mjs'
 import { validateConversationCallback, normalizeConversationCallback } from '../src/conversation/callbacks.mjs'
+import { ConversationWriter } from '../src/conversation-writer.mjs'
+import { validateDirectLogRecord } from '../src/direct-log-record.mjs'
 import { validateConversationEffectResult } from '../src/conversation/effects.mjs'
 
 const bots = new Map([['bot-d', { id: 'bot-d', name: 'ドリリー' }]])
@@ -712,4 +714,32 @@ test('seat-approvals: pendingApprovals lists the open tool approvals oldest firs
     { id: 'a1', tool: 'Bash', command: 'rm -rf ./x', reason: 'Dangerous rm operation on working directory or its ancestor: /x' },
     { id: 'a2', tool: 'Bash', command: 'ls', reason: null }])
   assert.deepEqual(ms.pendingApprovals('bot-unknown'), [])
+})
+
+test('opencode-machine: live chunks, tool steps and the 429 retry wait are shown in order', async t => {
+  const launch = 'f'.repeat(32), { ms } = await service(t)
+  const retry = value => acpUpdateLine('session_info_update', { _meta: { 'opencode/retry': value } })
+  await ms.ingest({ ...env([opened, chunk('agent_message_chunk', 'Trying.'),
+    retry({ attempt: 1, nextRetryAt: '2026-12-31T12:00:05.000Z', error: { type: 'provider.rate-limit', message: 'Rate limit exceeded' } }), retry(null),
+    acpUpdateLine('tool_call', { toolCallId: 'c1', title: 'Run ls', kind: 'execute', status: 'pending' }), promptDone], null, 'f:1', pending(), launch),
+    harness: 'opencode-machine', current_launch_id: launch })
+  const rows = ms.timeline({ botId: 'bot-d' }).map(row => row.machine_event)
+  assert.deepEqual(rows.map(row => [row.view, row.display]), [['words', 'show'], ['system', 'show'], ['tool_use', 'fold']])
+  assert.equal(rows[1].text, 'Rate limit exceeded\n次の再試行 21:00:05 (JST)')
+})
+
+test('an error word keeps its code through the callback, the log and the row; other kinds drop it', async t => {
+  const word = { text: '鍵', kind: 'error', code: 'OPENCODE_KEY_PROBLEM' }
+  assert.deepEqual(normalizeConversationCallback('delivery.words', { words: [word] }), { words: [word] })
+  assert.throws(() => validateConversationCallback('delivery.words', { words: [{ ...word, code: 429 }] }), { code: 'CONVERSATION_CALLBACK_INVALID' })
+  const written = []
+  await ConversationWriter.prototype.appendInterimWords.call({ append: async record => written.push(record), deliveryId: () => 'w1', now: () => '2026-12-31T00:00:00.000Z' },
+    'bot-d', 'g1', [word, { text: 'x', code: 'OPENCODE_KEY_PROBLEM' }])
+  assert.deepEqual(written.map(record => record.code), ['OPENCODE_KEY_PROBLEM', undefined])
+  assert.ok(written.every(record => validateDirectLogRecord(record)))
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-word-code-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  await writeFile(join(root, 'direct.jsonl'), J(written[0]) + '\n')
+  const [row] = await new ConversationStore({ logPath: join(root, 'direct.jsonl') }).timeline('bot-d')
+  assert.equal(row.code, 'OPENCODE_KEY_PROBLEM')
 })

@@ -140,7 +140,7 @@ const nativeIdOf = value => Number.isSafeInteger(value) ? String(value) : str(va
 const scopedRequestId = (protocol, record, nativeId) =>
   protocol + '-' + createHash('sha256').update(JSON.stringify([record.session, record.launch_id, nativeId])).digest('hex')
 
-const ACP_HARNESSES = new Set(['cursor-machine', 'grok-machine', 'antigravity-machine'])
+const ACP_HARNESSES = new Set(['cursor-machine', 'grok-machine', 'antigravity-machine', 'opencode-machine'])
 const ACP_TEXT = new Map([['agent_message_chunk', 'words'], ['agent_thought_chunk', 'thinking']])
 
 // Record the projected text once, on a meaningful boundary. Restore rebuilds only the last unfinished run.
@@ -163,7 +163,7 @@ function advanceAcp(previous, record, stage = false) {
   const chunk = view && update.content?.type === 'text' ? str(update.content.text) : null
   const emit = (kind, text) => { if (stage) (record.acp_text ??= []).push({ view: kind, text }) }
   const boundary = event?.method === 'session/request_permission' || update?.sessionUpdate === 'tool_call'
-    || update?.sessionUpdate === 'tool_call_update' || event?.aiterm === 'prompt_completed'
+    || update?.sessionUpdate === 'tool_call_update' || event?.aiterm === 'prompt_completed' || Boolean(update?._meta?.['opencode/retry'])
   if (state.text && (boundary || (chunk && view !== state.view))) {
     emit(state.view, state.text)
     state.text = ''
@@ -205,7 +205,13 @@ function projectAcp(value, line, record) {
       return parts
     }
   }
-  if (record?.acp_live && (subtype === 'tool_call' || (subtype === 'tool_call_update' && ['completed', 'failed'].includes(update?.status)))) {
+  // OpenCode waits out a 429 by itself (_meta null = the retry started): each wait is one shown row with the provider's words and the next try.
+  const retry = record?.acp_live ? update?._meta?.['opencode/retry'] : null
+  if (retry) {
+    const next = Date.parse(retry.nextRetryAt)
+    const at = Number.isFinite(next) ? `次の再試行 ${new Date(next).toLocaleTimeString('ja-JP', { timeZone: 'Asia/Tokyo', hour12: false })} (JST)` : ''
+    parts.push(part('system', 'retry wait', [str(retry.error?.message), at].filter(Boolean).join('\n')))
+  } else if (record?.acp_live && (subtype === 'tool_call' || (subtype === 'tool_call_update' && ['completed', 'failed'].includes(update?.status)))) {
     const name = str(update.title) ?? 'Tool'
     const content = Array.isArray(update.content) ? update.content : []
     const tool = withDetail({ name, id: str(update.toolCallId), summary: str(update.kind) ?? '', ...inputOf(update.rawInput) }, acpEdit(content))
