@@ -1,7 +1,10 @@
+import { EventEmitter } from 'node:events'
 import assert from 'node:assert/strict'
 import { l20Fake } from './helpers/l20-fake.mjs'
 import test from 'node:test'
 import { createApprovalBoxExtensionCore } from '../src/approval-box-extension/core.mjs'
+import { createApprovalsChildChannel, createApprovalsParentChannel } from '../src/approval-box-extension-ipc.mjs'
+import { createApprovalsDispatcher } from '../src/approval-box-extension-dispatcher.mjs'
 
 const ME = { plan: 'active', expires_at: '2099-01-01T00:00:00Z', billing: 'store', store: 'app_store' }
 const raw = (id, label, extra = {}) => ({ id, title: '決めてください', context: '', options: [{ id: 'o1', label: 'はい' }], recommendation: 'o1', urgency: 'normal', status: 'pending', version: 1,
@@ -71,4 +74,32 @@ test('F1: a chart whose epoch+version did not move is not read again by the next
   await ticks(h, 1); assert.equal(reads(), 1)
   clock += 61_000; await ticks(h, 1); assert.equal(reads(), 1, 'a quiet chart spawned a second read')
   version = 2; clock += 61_000; await ticks(h, 1); assert.equal(reads(), 2, 'a moved chart was not read')
+})
+
+test('IPC headroom: 8 concurrent UI read calls do not reject a refresh write tick with APPROVALS_NOT_ACCEPTED', async () => {
+  const p2c = new EventEmitter(), c2p = new EventEmitter()
+  const parentTransport = Object.assign(c2p, { send: msg => setImmediate(() => p2c.emit('message', msg)), kill() {} })
+  const childTransport = Object.assign(p2c, { send: msg => setImmediate(() => c2p.emit('message', msg)) })
+  let releaseReads = null
+  const holdReads = new Promise(resolve => { releaseReads = resolve })
+  const core = {
+    release() {},
+    byDecision: async () => { await holdReads; return null },
+    refresh: async () => ({ seq: 0, events: [], summary: null }),
+  }
+  const dispatcher = createApprovalsDispatcher({ core })
+  createApprovalsChildChannel({ dispatcher, event: childTransport, versionId: null })
+  const parent = createApprovalsParentChannel(parentTransport, { generation: 'g1', onEffect: async () => null })
+  await parent.control('initialize', { generation: 'g1', mode: 'bootstrap' })
+  await parent.ready
+  await parent.control('resume', {})
+
+  const reads = Array.from({ length: 8 }, (_, i) => parent.request('byDecision', { id: `K-READ0${i}` }))
+  await new Promise(resolve => setTimeout(resolve, 20))
+  await assert.rejects(() => parent.request('byDecision', { id: 'K-READ99' }), { code: 'APPROVALS_NOT_ACCEPTED' })
+  const refreshOut = await parent.request('refresh', { since: 0 })
+  assert.deepEqual(refreshOut, { seq: 0, events: [], summary: null })
+  releaseReads()
+  await Promise.all(reads)
+  parent.dispose()
 })

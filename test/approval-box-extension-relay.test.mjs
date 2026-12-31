@@ -101,3 +101,111 @@ test('port missing (403): relayed as before, with the duplicate note and no repo
   assert.match(h.messages[0], /ignore this copy/)
   assert.deepEqual([h.row().delivery, h.row().claim], ['queued', 403])
 })
+
+test('K-NRHM4F regression: an SSE answer arriving mid-refresh is relayed in-flight and not swallowed by the returned seq watermark', async () => {
+  const carried = [], messages = [], files = new Map([['answers.json', JSON.stringify({ version: 2, since: '2026-12-31T00:00:00Z', rows: [] })]])
+  let pushEvent = null, releaseScan = null, scanEntered = null
+  const scanGate = new Promise(resolve => { scanEntered = resolve })
+  const scanHold = new Promise(resolve => { releaseScan = resolve })
+  const liveDecision = { ...answered, id: 'K-NRHM4F', status: 'pending', version: 1, answer: undefined }
+  const client = {
+    async call(_token, _method, path, options) {
+      if (path === '/v1/me') return { status: 200, json: { plan: 'active', expires_at: '2099-01-01T00:00:00Z', billing: 'store', store: 'app_store' } }
+      if (path.startsWith('/v1/decisions?')) return { status: 200, json: { items: [], next_cursor: null } }
+      if (path.endsWith('/carry')) { carried.push(options.json.state); return reply(200) }
+      if (path === '/v1/decisions/K-NRHM4F') return { status: 200, json: { ...liveDecision } }
+      return { status: 404, json: null }
+    },
+    async *events({ signal }) {
+      while (!signal.aborted) {
+        const next = await new Promise(resolve => { pushEvent = resolve; signal.addEventListener('abort', () => resolve(null), { once: true }) })
+        if (!next) return
+        yield next
+      }
+    },
+  }
+  const l20 = l20Fake()
+  let holdCharts = true
+  const effect = async (method, params) => {
+    if (method === 'session.get') return { value: JSON.stringify({ token: 'kss_x', expiresAt: null }) }
+    if (method === 'members.list') return [{ id: 'bot-823b56e9', name: 'ブレッディ' }]
+    if (method === 'lattice.charts') {
+      if (holdCharts) { scanEntered(); await scanHold }
+      return []
+    }
+    if (method === 'seat.message') { messages.push(params.message); return { delivery: 'queued', deliveryId: 'd-live' } }
+    return l20(method, params)
+  }
+  const core = createApprovalBoxExtensionCore({
+    client, now: () => NOW, sendTimeoutMs: 100, stateDir: '/x', streamBackoffMs: 5,
+    files: { read: async path => files.get(path.split('/').pop()) ?? null, write: async (path, text) => { files.set(path.split('/').pop(), text) } },
+  })
+  const firstTick = core.refresh({ since: 0 }, effect)
+  await scanGate
+  while (!pushEvent) await new Promise(resolve => setTimeout(resolve, 1))
+  Object.assign(liveDecision, { status: 'answered', version: 2, answer: { option_id: 'o1', answered_at: '2026-12-31T11:59:50Z' } })
+  pushEvent({ id: '22571', event: 'decision.updated', data: JSON.stringify({ decision_id: 'K-NRHM4F', version: 2 }) })
+
+  // Even while ownerScan is still blocked on lattice.charts, F8 claims and relays the answer in-flight.
+  for (let i = 0; i < 50 && messages.length === 0; i++) await new Promise(resolve => setTimeout(resolve, 5))
+  assert.equal(messages.length, 1, 'answer must relay in-flight without waiting for ownerScan to finish')
+  assert.deepEqual(carried, ['claim', 'delivered'])
+
+  holdCharts = false
+  releaseScan()
+  const firstResult = await firstTick
+  assert.equal(firstResult.seq, 0, 'first tick must not advance seq past an SSE event that arrived after fresh was snapshotted')
+  const secondResult = await core.refresh({ since: firstResult.seq }, effect)
+  assert.equal(secondResult.seq, 1)
+  assert.deepEqual(secondResult.events, [{ type: 'decision.updated', id: 'K-NRHM4F', version: 2 }])
+  assert.equal(messages.length, 1, 'no duplicate relay on the following tick')
+  core.release()
+})
+
+test('F8 priority: an answered decision relays ahead of 12 slow Lattice items and survives a hung warm members.list', async () => {
+  const carried = [], messages = [], files = new Map([['answers.json', JSON.stringify({ version: 2, since: '2026-12-31T00:00:00Z', rows: [] })]])
+  const pendingItems = Array.from({ length: 12 }, (_, i) => ({
+    ...answered, id: `K-PEND${String(i).padStart(2, '0')}`, status: 'pending', version: 1, answer: undefined,
+  }))
+  const fastAnswer = { ...answered, id: 'K-FAST99' }
+  let includeAnswer = false, hangMembers = false
+  const client = {
+    async call(_token, _method, path, options) {
+      if (path === '/v1/me') return { status: 200, json: { plan: 'active', expires_at: '2099-01-01T00:00:00Z', billing: 'store', store: 'app_store' } }
+      if (path.startsWith('/v1/decisions?')) {
+        if (path.includes('status=answered')) return { status: 200, json: { items: includeAnswer ? [fastAnswer] : [], next_cursor: null } }
+        return { status: 200, json: { items: pendingItems, next_cursor: null } }
+      }
+      if (path.endsWith('/carry')) { carried.push(options.json.state); return reply(200) }
+      const id = path.split('/').pop()
+      return { status: 200, json: id === 'K-FAST99' ? fastAnswer : pendingItems.find(d => d.id === id) }
+    },
+    async *events() { await new Promise(() => {}) },
+  }
+  let clock = NOW
+  const l20 = l20Fake()
+  const effect = async (method, params) => {
+    if (method === 'session.get') return { value: JSON.stringify({ token: 'kss_x', expiresAt: null }) }
+    if (method === 'members.list') {
+      if (hangMembers) return new Promise(() => {})
+      return [{ id: 'bot-823b56e9', name: 'ブレッディ' }]
+    }
+    if (method === 'lattice.charts') return [{ projectId: 'bellteam', name: 'BellTeam', createdBy: 'bot-823b56e9', coordinator: true }]
+    if (method === 'lattice.chart') { clock += 8_000; return { cards: [], edges: [] } }
+    if (method === 'lattice.link') return { schema: 'bellteam.lattice-link.v1', ...params, linked: true }
+    if (method === 'seat.message') { messages.push(params.message); return { delivery: 'queued', deliveryId: 'd-fast' } }
+    return l20(method, params)
+  }
+  const core = createApprovalBoxExtensionCore({
+    client, now: () => clock, sendTimeoutMs: 100, rosterTimeoutMs: 25, tickBudgetMs: 15_000, stateDir: '/x', streamBackoffMs: 5,
+    files: { read: async path => files.get(path.split('/').pop()) ?? null, write: async (path, text) => { files.set(path.split('/').pop(), text) } },
+  })
+  await core.refresh({ since: 0 }, effect)
+  clock += 6 * 60_000
+  includeAnswer = true
+  hangMembers = true
+  await core.refresh({ since: 0 }, effect)
+  assert.equal(messages.length, 1, 'answered decision relayed on the very first catch-up tick despite 12 slow Lattice items and a hung warm members.list')
+  assert.deepEqual(carried, ['claim', 'delivered'])
+  core.release()
+})

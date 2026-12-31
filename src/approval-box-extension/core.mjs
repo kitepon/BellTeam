@@ -26,14 +26,17 @@ const sleep = (ms, signal) => setTimeoutAsync(ms, undefined, { signal }).catch((
 const JST = 9 * 3_600_000
 const sameJstDay = (iso, now) => typeof iso === 'string' && Math.floor((Date.parse(iso) + JST) / 86_400_000) === Math.floor((now + JST) / 86_400_000)
 
-export function createApprovalBoxExtensionCore({ client = createApprovalBoxClient(), now = Date.now, stateDir = STATE_DIR, files = fileOps, streamBackoffMs = 1000, effectTimeoutMs = 60_000, sendTimeoutMs = 20_000, scanBudgetMs = 20_000 } = {}) {
+export function createApprovalBoxExtensionCore({ client = createApprovalBoxClient(), now = Date.now, stateDir = STATE_DIR, files = fileOps, streamBackoffMs = 1000, effectTimeoutMs = 60_000, sendTimeoutMs = 20_000, scanBudgetMs = 20_000, tickBudgetMs = 15_000, rosterTimeoutMs = 5_000 } = {}) {
   let session, unsaved = false, rows = null, pairing = null, connectState = 'not_connected', entitlement = null, entitlementAt = 0, roster = null, rosterAt = 0
   let lastOwnerScan = -Infinity
   let seq = 0, ring = [], dirty = new Set(), caughtUp = false, lastCatchUp = 0, epoch = 1, fullDone = 0, stream = null, sessionInvalid = false, lastEventId = null
   const released = new AbortController() // the child is leaving: no stream or pairing poll may keep it alive
   const rowsPath = join(stateDir, 'links.json'), bookPath = join(stateDir, 'answers.json'), opsPath = join(stateDir, 'ops.json')
   let book = null
-  const recoveryOnly = new Set()
+  const recoveryOnly = new Set(), liveRelayQueue = new Set()
+  let liveRelayEffect = null, liveRelayDrain = Promise.resolve(), relayChain = Promise.resolve()
+  const withRelayLock = fn => { const run = relayChain.then(fn, fn); relayChain = run.catch(() => {}); return run }
+  const prioritizeDirty = ids => { const front = ids.filter(Boolean); if (front.length) dirty = new Set([...front, ...dirty]) }
   let secretMirror = null // F11, built after abx / members exist
   // diag.json: the last 100 notable engine facts (ids, codes, times; no text), because the child's stderr does not reach the Body log (2026-12-12: 14 min of silence left no trace).
   const diagPath = join(stateDir, 'diag.json'), diagSeen = new Map()
@@ -85,11 +88,12 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   const flushReports = async effect => {
     for (const row of (await loadBook()).rows.filter(item => item.report)) if (!await report(effect, row.decisionId)) break // unreachable: the next tick tries again
   }
-  const relay = async (effect, d) => {
+  const relay = (effect, d) => withRelayLock(async () => {
     const plan = planRelay(d, await loadBook(), now())
     if (!plan) return
+    const answeredAt = Date.parse(d.answer?.answeredAt), lagMs = Number.isFinite(answeredAt) ? Math.max(0, now() - answeredAt) : null
     const claim = await carry(effect, d.id, 'claim'), reason = claim.json?.error?.reason ?? null
-    diagOnce(`claim|${d.id}|${claim.status}`, 'claim', { id: d.id, status: claim.status, reason })
+    diagOnce(`claim|${d.id}|${claim.status}`, 'claim', { id: d.id, status: claim.status, reason, ...(lagMs === null ? {} : { lagMs }) })
     if (claim.status === 404) return bookRow(d.id, { delivery: 'gone' })
     if (claim.status === 409 && reason === 'not_available') return bookRow(d.id, { delivery: 'yielded' })
     if (claim.status !== 200 && claim.status !== 403) throw fail('APPROVALS_UNAVAILABLE', 503) // includes 409 "claimed": asked again next tick
@@ -103,7 +107,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     await bookRow(d.id, { delivery, deliveryId: sent?.deliveryId ?? null, claim: claim.status, ...claimed ? { report: taken ? 'delivered' : 'failed' } : {} })
     process.stderr.write(`approval-box-extension relay ${d.id} claim ${claim.status} ${delivery}\n`)
     await report(effect, d.id)
-  }
+  })
 
   // ---- connection (F7): the session lives in the usage secret store (R7); this process keeps it in memory only
   const loadSession = async effect => {
@@ -174,8 +178,23 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     if (!result.entitled) throw fail('APPROVALS_NOT_ENTITLED', 403)
   }
 
+  const withLimit = (promise, ms) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(fail('APPROVALS_EFFECT_FAILED', 503)), ms)
+    timer.unref?.()
+    promise.then(resolve, reject).finally(() => clearTimeout(timer))
+  })
   const members = async effect => {
-    if (!roster || now() - rosterAt > ROSTER_MS) { roster = await effect('members.list', {}).catch(() => roster ?? []); rosterAt = now() }
+    if (!roster || now() - rosterAt > ROSTER_MS) {
+      const limit = Math.min(effectTimeoutMs, roster ? rosterTimeoutMs : Math.max(rosterTimeoutMs * 2, 10_000))
+      try {
+        roster = await withLimit(effect('members.list', {}, limit), limit)
+        rosterAt = now()
+      } catch (error) {
+        diagOnce('members', 'members_failed', { code: error?.code ?? null })
+        if (!roster) return []
+        rosterAt = now() - ROSTER_MS + Math.min(10_000, ROSTER_MS)
+      }
+    }
     return roster
   }
 
@@ -206,6 +225,36 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   }
   // One decision for the engine, read from /v1; an id /v1 does not know is null (the engine then treats it as gone).
   const readEngine = (effect, id) => read(effect, id).catch(error => { if (error.code === 'APPROVALS_NOT_FOUND') return null; throw error })
+  const relayFast = async (effect, id, decisionMemo = null, relayedThisTick = null, relayFailures = null) => {
+    if (recoveryOnly.has(id) || relayedThisTick?.has(id)) return
+    const currentBook = await loadBook()
+    if (currentBook.rows.some(row => row.decisionId === id && row.delivery !== 'claimed')) return
+    const decision = decisionMemo?.has(id) ? decisionMemo.get(id) : await readEngine(effect, id)
+    if (decisionMemo && !decisionMemo.has(id)) decisionMemo.set(id, decision)
+    if (!decision || decision.input_mode === 'secret' || decision.status !== 'answered') return
+    relayedThisTick?.add(id)
+    const d = toViewDecision(decision, { roster: await members(effect) })
+    try { await relay(effect, d) } catch (error) {
+      relayFailures?.set(id, error)
+      process.stderr.write(`approval-box-extension relay ${id} ${error?.code ?? 'FAILED'}\n`)
+    }
+  }
+  const wakeLiveRelay = id => {
+    if (!id) return
+    liveRelayQueue.add(id)
+    if (!liveRelayEffect) return
+    liveRelayDrain = liveRelayDrain.then(async () => {
+      while (liveRelayEffect && liveRelayQueue.size) {
+        const [nextId] = liveRelayQueue
+        liveRelayQueue.delete(nextId)
+        const activeEffect = liveRelayEffect
+        if (!activeEffect) { liveRelayQueue.add(nextId); break }
+        await relayFast(activeEffect, nextId).catch(error => {
+          process.stderr.write(`approval-box-extension relay ${nextId} ${error?.code ?? 'FAILED'}\n`)
+        })
+      }
+    })
+  }
 
   secretMirror = createSecretMirror({ files, path: join(stateDir, 'secret-mirror.json'), now, abx, members, diagOnce })
   const summaryOf = async effect => {
@@ -242,6 +291,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
             const data = JSON.parse(item.data)
             ring.push({ seq: ++seq, type: item.event, id: data.decision_id, version: data.version ?? 0 })
             if (ring.length > RING) ring.shift()
+            if (item.event !== 'decision.deleted') wakeLiveRelay(data.decision_id)
           }
           diag('stream_end', {})
         } catch (error) { diag('stream_error', { code: error?.code ?? null, status: error?.status ?? null }); if (error?.status === 401) { sessionInvalid = true; stream = null; return } }
@@ -312,14 +362,16 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       else await issue(effect, batch, step, action)
     }
   }
-  const process_ = async (effect, id, memo) => {
-    const decision = await readEngine(effect, id)
+  const process_ = async (effect, id, memo, decisionMemo = null, relayedThisTick = null, relayFailures = null) => {
+    const decision = decisionMemo?.has(id) ? decisionMemo.get(id) : await readEngine(effect, id)
     if (!decision) return
     if (decision.input_mode === 'secret') return secretMirror.onDecision(effect, decision) // F11: a secret card is never linked to a task, never relayed (no answer text), never viewed
     const d = toViewDecision(decision, { roster: await members(effect) })
     // The answer goes first and independently: a Lattice step that fails every tick (chart busy, task refused) must never keep the seat from its answer. Each failure keeps the id for the next tick.
-    let relayFailure = null
-    try { if (!recoveryOnly.has(id)) await relay(effect, d) } catch (error) { relayFailure = error; process.stderr.write(`approval-box-extension relay ${id} ${error?.code ?? 'FAILED'}\n`) }
+    let relayFailure = relayFailures?.get(id) ?? null
+    if (!relayedThisTick?.has(id)) {
+      try { if (!recoveryOnly.has(id)) await relay(effect, d) } catch (error) { relayFailure = error; process.stderr.write(`approval-box-extension relay ${id} ${error?.code ?? 'FAILED'}\n`) }
+    }
     await link_(effect, id, d, memo)
     if (relayFailure) throw relayFailure
   }
@@ -386,7 +438,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       }
     }
     const { since } = await loadBook()
-    const linkedIds = new Set(list.map(row => row.decisionId))
+    const linkedIds = new Set(list.map(row => row.decisionId)), relayIds = []
     let cursor = null
     do {
       // F8 relays answers inside the relay window. L8 recovers older links on a full catch-up, while the Approval Box still lists the answer.
@@ -399,6 +451,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
         if (at >= Date.parse(since) && now() - at <= RELAY_MAX_AGE_MS && !book.rows.some(row => row.decisionId === item.id && row.delivery !== 'claimed')) {
           recoveryOnly.delete(item.id)
           dirty.add(item.id)
+          relayIds.push(item.id)
         } else if (!linkedIds.has(item.id) && !dirty.has(item.id)) {
           // K-ASRN6V 2026-12-19: an answer made while this module ran (relay window) whose link never landed (relay already booked, chart read stale or failed, restart) is a missed live answer, not history: it closes the task.
           const missed = at >= Date.parse(since) && now() - at < RELAY_MAX_AGE_MS && answeredAttachTarget(...label, true)
@@ -419,7 +472,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       if (full && complete) fullDone = started
       caughtUp = true; lastCatchUp = now()
     }
-    return { full, pages }
+    return { full, pages, relayIds }
   }
 
   // F9 (README section 5b). Two jobs, each scan: (O4) withdraw the machine-written requests of the first version; (O1) tell the Bot that added a startable Owner-lane task, hourly, until a request is linked.
@@ -432,7 +485,8 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   const cardCache = new Map() // projectId -> { stamp, cards }: a chart whose epoch+version did not move keeps its cards, so a quiet minute spawns no Lattice CLI (audit F1)
   const ownerScan = async (effect, memo) => {
     if (now() - lastOwnerScan < OWNER_SCAN_MS) return
-    lastOwnerScan = now()
+    const scanStart = now()
+    lastOwnerScan = scanStart
     for (const row of (await loadRows()).filter(item => item.filed).slice(0, 10)) { // O4
       try { await effect('decisions.cancel', { decisionId: row.decisionId, reason: WITHDRAW_REASON }) } catch (error) { if (error?.code !== 'APPROVALS_EFFECT_REFUSED') { warn('withdraw', row.decisionId, error); continue } } // a failing cancel keeps its row for the next scan and never stops the telling below
       rows = (await loadRows()).filter(item => item !== row)
@@ -441,7 +495,6 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     const record = await loadTold(), listed = await members(effect), roster = new Set(listed.map(member => member.id)), harnessOf = id => listed.find(member => member.id === id)?.harness, seen = new Set(), seenWithdraw = new Set()
     let sent = 0
     const charts = await effect('lattice.charts', {})
-    const scanStart = now()
     let readCount = 0, deferred = 0
     const expired = new Set(rows.filter(row => row.state === 'answered' && row.attached && now() - Date.parse(row.updatedAt) >= ROW_KEEP_MS))
     const unread = new Set()
@@ -588,7 +641,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
         ...(attachmentIds?.length ? { attachment_ids: attachmentIds } : {}), version }, headers: { 'idempotency-key': idempotencyKey } })
       if (response.status === 409 && response.json?.error?.decision) return { outcome: 'conflict', decision: await view(response.json.error.decision, effect) }
       if (response.status !== 200) throw mapped(response)
-      dirty.add(id) // the answer goes first; the task follows on the next tick
+      prioritizeDirty([id]) // the answer goes first; the task follows on the next tick
       return { outcome: 'answered', decision: await view(response.json, effect) }
     },
     async hold({ id }, effect) { await gate(effect); return hold(effect, id, 'hold') },
@@ -661,34 +714,67 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     },
     async refresh({ since }, rawEffect) {
      // One effect the parent never answers would hold this refresh for ever, and every later refresh queues behind it in the child's write lane (2026-12-05: no link for 65 min across two child starts). A late answer is dropped; the id retries on the next tick.
+     const tickBegan = now()
+     let freshCount = 0
      const effect = (method, params, timeoutMs = effectTimeoutMs) => new Promise((resolve, reject) => {
        const timer = setTimeout(() => reject(fail('APPROVALS_EFFECT_FAILED', 503)), timeoutMs)
+       timer.unref?.()
        rawEffect(method, params).then(resolve, reject).finally(() => clearTimeout(timer))
      })
      try {
       await ready(effect)
       await loadBook() // the ledger starts at the first tick after install, never at the first entitled tick (A2)
-      const idle = { seq, events: [], summary: null }
+      const idle = { seq: since, events: [], summary: null }
       if (!session) return idle
       const gateNow = await readEntitlement(effect)
       if (gateNow.entitled !== lastEntitled) { diag('gate', { entitled: gateNow.entitled, state: gateNow.state }); lastEntitled = gateNow.entitled }
       if (!gateNow.entitled) return idle
+      // Freeze `upto` synchronously with `fresh`: events arriving on SSE while this tick awaits effects carry seq > upto,
+      // relay in-flight over `liveRelayEffect`, and remain unseen for the next tick's `fresh` (K-NRHM4F 2026-12-31).
+      const upto = Math.max(since, seq)
+      const fresh = ring.filter(event => event.seq > since && event.seq <= upto)
+      freshCount = fresh.length
+      liveRelayEffect = effect
       ensureStream()
-      const fresh = ring.filter(event => event.seq > since)
-      fresh.forEach(event => { recoveryOnly.delete(event.id); dirty.add(event.id) })
+      fresh.forEach(event => { recoveryOnly.delete(event.id); liveRelayQueue.delete(event.id) })
+      const freshIds = [...new Set(fresh.map(event => event.id))]
+      prioritizeDirty(freshIds)
+      const decisionMemo = new Map(), relayedThisTick = new Set(), relayFailures = new Map()
+      for (const id of [...new Set(fresh.filter(event => event.type !== 'decision.deleted').map(event => event.id))]) {
+        await relayFast(effect, id, decisionMemo, relayedThisTick, relayFailures)
+      }
       const catching = !caughtUp || now() - lastCatchUp > CATCH_UP_MS
-      if (catching) { const began = now(); const depth = await catchUp(effect); diag('catch_up', { ...depth, dirty: dirty.size, ms: now() - began }) }
+      if (catching) {
+        const began = now()
+        const { full, pages, relayIds } = await catchUp(effect)
+        diag('catch_up', { full, pages, dirty: dirty.size, ms: now() - began })
+        if (relayIds.length) {
+          prioritizeDirty([...freshIds, ...relayIds])
+          for (const id of relayIds) await relayFast(effect, id, decisionMemo, relayedThisTick, relayFailures)
+        }
+      }
       await flushReports(effect)
       const memo = new Map()
+      let processed = 0
       for (const id of [...dirty].slice(0, PER_TICK)) {
+        if (processed > 0 && now() - tickBegan >= tickBudgetMs) break
+        processed++
         const began = now()
-        try { await process_(effect, id, memo); dirty.delete(id); recoveryOnly.delete(id) } catch (error) { if (error?.code === 'APPROVALS_NOT_CONNECTED') return idle; diagOnce(`${id}|${error?.code}`, 'id_failed', { id, code: error?.code ?? null, ms: now() - began }); dirty.delete(id); dirty.add(id) } // a failing id goes to the back so five stuck ones cannot starve the rest
+        try { await process_(effect, id, memo, decisionMemo, relayedThisTick, relayFailures); dirty.delete(id); recoveryOnly.delete(id) } catch (error) { if (error?.code === 'APPROVALS_NOT_CONNECTED') return idle; diagOnce(`${id}|${error?.code}`, 'id_failed', { id, code: error?.code ?? null, ms: now() - began }); dirty.delete(id); dirty.add(id) } // a failing id goes to the back so five stuck ones cannot starve the rest
       }
       await secretMirror.scan(effect).catch(error => { if (error?.code === 'APPROVALS_NOT_CONNECTED') throw error; diagOnce(`secret-scan|${error?.code}`, 'secret_scan_failed', { code: error?.code ?? null }) }) // F11 (S1, S4, S5); S6: any other failure waits for the next scan
       // F9 runs once every decision Approval Box lists has been linked (an AI's own request with the card's label is attached by L8 first: no second request); an id that keeps failing holds it for 2 minutes after a catch-up at most.
-      if (!dirty.size || now() - lastCatchUp > 2 * 60_000) await ownerScan(effect, memo).catch(error => { if (error?.code === 'APPROVALS_NOT_CONNECTED') throw error; process.stderr.write(`approval-box-extension owner-lane ${error?.code ?? 'FAILED'}\n`) })
-      return { seq, events: fresh.map(({ type, id, version }) => ({ type, id, version })), summary: fresh.length || since === 0 ? await summaryOf(effect).catch(() => null) : null }
-     } catch (error) { diagOnce(`refresh|${error?.code}`, 'refresh_failed', { code: error?.code ?? null }); warnRefresh(error); throw error } finally { await flushDiag() } // the parent's tick swallows every error: this line is the only trace of a wedged engine (2026-12-05, no link for 65 min)
+      if ((!dirty.size || now() - lastCatchUp > 2 * 60_000) && now() - tickBegan < tickBudgetMs) {
+        await ownerScan(effect, memo).catch(error => { if (error?.code === 'APPROVALS_NOT_CONNECTED') throw error; diagOnce(`owner-scan|${error?.code}`, 'owner_scan_failed', { code: error?.code ?? null }); process.stderr.write(`approval-box-extension owner-lane ${error?.code ?? 'FAILED'}\n`) })
+      }
+      return { seq: upto, events: fresh.map(({ type, id, version }) => ({ type, id, version })), summary: fresh.length || since === 0 ? await summaryOf(effect).catch(error => { diagOnce(`summary|${error?.code}`, 'summary_failed', { code: error?.code ?? null }); return null }) : null }
+     } catch (error) { diagOnce(`refresh|${error?.code}`, 'refresh_failed', { code: error?.code ?? null }); warnRefresh(error); throw error } finally {
+      liveRelayEffect = null
+      await liveRelayDrain
+      await relayChain
+      if (now() - tickBegan >= 10_000) diag('refresh_slow', { ms: now() - tickBegan, dirty: dirty.size, fresh: freshCount })
+      await flushDiag()
+     } // the parent's tick swallows every error: this line is the only trace of a wedged engine (2026-12-05, no link for 65 min)
     },
   }
   async function hold(effect, id, verb) {

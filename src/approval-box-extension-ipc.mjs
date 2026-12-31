@@ -115,11 +115,12 @@ export function createApprovalsChildChannel({ dispatcher, event = process, versi
         }
       }
       check(message.kind === 'root' && message.context?.generation === generation)
-      if (!accepting || active.size >= 8) throw failure('APPROVALS_NOT_ACCEPTED', 'not_accepted')
+      // Writes (answer, hold, connect, refresh) run one at a time in arrival order; reads never wait behind a write (the lattice child's rule), and 8 concurrent UI reads must not reject a write tick.
+      const write = !approvalsRootReads(message.method)
+      if (!accepting || active.size >= (write ? 12 : 8)) throw failure('APPROVALS_NOT_ACCEPTED', 'not_accepted')
       dispatcher.validateRequest(message.method, message.params, message.context)
       quiesced = false
-      // Writes (answer, hold, connect, refresh) run one at a time in arrival order; reads never wait behind a write (the lattice child's rule).
-      const write = !approvalsRootReads(message.method), done = deferred(), before = write ? chain : null
+      const done = deferred(), before = write ? chain : null
       if (write) chain = done.promise
       active.add(done.promise)
       const effect = async (method, params) => {
