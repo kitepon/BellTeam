@@ -1,8 +1,11 @@
 // Owner room posts go through the parent durable receipt (message-receipt.md "Owner room posts through the parent durable receipt").
 // route = the child's recipients decision (saves and sends nothing); each recipient is saved by directMessages.messenger.enqueueUserTurn, in order.
-import { postResult } from './room-messenger.mjs'
+import { splitCloneAddress } from './direct-log-record.mjs'
+import { postResult, roomSendMark } from './room-messenger.mjs'
+import { roomRefusedEntry } from './room-timeline.mjs'
 
-export function createOwnerRoomPost({ roomMessenger, messenger }) {
+// appendRoomEntry never rejects: a refused row that cannot be written is a diagnostic, never a failed post (rooms.md "受領を断られた宛先").
+export function createOwnerRoomPost({ roomMessenger, messenger, bots, appendRoomEntry }) {
   return {
     ...roomMessenger,
     async sendroommessage(input, options) {
@@ -14,13 +17,20 @@ export function createOwnerRoomPost({ roomMessenger, messenger }) {
       const { message, images = input.image ? [input.image] : [] } = input
       // The conversation request validator rejects a key present with value undefined: pass only the keys the post carries.
       const optional = Object.fromEntries(['replyTo', 'replyQuote', 'forward', 'share', 'files'].filter(key => input[key] !== undefined).map(key => [key, input[key]]))
+      // rooms.md "一回の送信は一行": one mark per send, given to every recipient's saved row.
+      const roomSend = roomSendMark(route)
       const results = []
       for (const target of route.recipients) {
         try {
-          results.push({ status: 'fulfilled', value: await messenger.enqueueUserTurn({ target, message, images, ...optional }) })
+          results.push({ status: 'fulfilled', value: await messenger.enqueueUserTurn({ target, message, images, ...optional, ...(roomSend ? { roomSend } : {}) }) })
         } catch (reason) { results.push({ status: 'rejected', reason }) }
       }
-      return postResult(route, results)
+      const result = postResult(route, results)
+      if (roomSend && result.failed) {
+        const refused = result.failed.map(({ target, code }) => ({ target, name: bots.get(splitCloneAddress(target).botId)?.name ?? target, code }))
+        await appendRoomEntry(route.room, roomRefusedEntry({ send: roomSend, refused, at: new Date().toISOString() }))
+      }
+      return result
     },
   }
 }

@@ -696,7 +696,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   rooms = conversationServices.rooms
   const { selfTurns, seatTurns } = conversationServices
   // Eternity RP-01: the Owner's room posts are saved by the durable direct messenger, not the child's user.post.
-  const roomMessenger = conversationAssembly ? createOwnerRoomPost({ roomMessenger: conversationServices.roomMessenger, messenger }) : conversationServices.roomMessenger
+  const roomMessenger = conversationAssembly ? createOwnerRoomPost({ roomMessenger: conversationServices.roomMessenger, messenger, bots,
+    appendRoomEntry: (roomId, entry) => roomRows.entry(roomId, entry) }) : conversationServices.roomMessenger
   // A clone's process wait runs in its clone folder with the Bot project's environment.
   const commandRunner = seatRuntime ? request => runShellCommand(request, { seatProject: request.project ?? request.cwd }) : runShellCommand
   // Notices use the scheduler conversation context like BotScheduler's: members' sendmessage refuses a call without it (CONVERSATION_CONTEXT_REQUIRED).
