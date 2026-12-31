@@ -101,6 +101,36 @@ flowchart LR
   Saved --> Bot["replyNotice: Bot reads the saved text"]
 ```
 
+### The quote while the reply is being written (Windows, Linux, Android)
+
+The server's read does not reach the quote a client builds itself. `BellTeam.Core` `ReplyReference.Local` applies the same rule as `plainQuoteText` to the shown `Text`, so the bar and the unsent card read like the sent quote. The selection sent as `reply_quote` stays exact.
+
+#### Local quote function
+
+```mermaid
+flowchart LR
+  Pick["pick a message or a part"] --> Local["ReplyReference.Local: plain readable text"] --> Show["reply bar and unsent card"]
+```
+
+#### Local quote data flow
+
+```mermaid
+flowchart LR
+  Raw["message text or selection (raw)"] --> Cut["first 300 code points"] --> Plain["same rule as plainQuoteText"] --> Text["ReplyReference.Text (shown only)"]
+  Sel["QuoteSelection (raw)"] --> Request["reply_quote of the request"]
+```
+
+#### Local quote state
+
+```mermaid
+stateDiagram-v2
+  [*] --> NoQuote
+  NoQuote --> Quoting: pick a message or a part
+  Quoting --> NoQuote: cancel, or the send is accepted
+  Quoting --> Quoting: the send fails, the draft keeps quote and selection
+  Quoting --> [*]: app restart, drafts are not saved
+```
+
 ### Jump to the original
 
 The quote carries `id`. A client scrolls to the item with that `id` when it is loaded; otherwise it loads older items with the existing `before` cursor until the id appears or `has_more` is false, and then shows 「元のメッセージは見つかりません」. shortcut: no server-side jump query in v1, upgrade to `around=<id>&limit=N` when long conversations make the paging visible.
