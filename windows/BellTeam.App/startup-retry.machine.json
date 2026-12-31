@@ -1,0 +1,42 @@
+{
+  "id": "windows-startup-retry",
+  "version": "1",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when a startup connection fails with an error that can be retried",
+      "on": {
+        "SCHEDULE": {
+          "target": "waiting"
+        }
+      }
+    },
+    "waiting": {
+      "entry": {
+        "type": "wait"
+      },
+      "exit": {
+        "type": "cancel"
+      },
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the reconnect backoff has passed, or another connection or screen takes over",
+      "on": {
+        "DUE": {
+          "target": "idle"
+        },
+        "CANCEL": {
+          "target": "idle"
+        },
+        "SCHEDULE": {
+          "target": "waiting",
+          "reenter": true
+        }
+      }
+    }
+  }
+}

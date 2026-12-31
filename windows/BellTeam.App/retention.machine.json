@@ -1,0 +1,82 @@
+{
+  "id": "windows-retention",
+  "version": "1",
+  "type": "parallel",
+  "states": {
+    "write": {
+      "initial": "ready",
+      "states": {
+        "ready": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the owner saves, sets the NAS or signs in to the drive",
+          "on": {
+            "SEND": {
+              "target": "sending"
+            }
+          }
+        },
+        "sending": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the write answers, is refused or the page closes; no other write starts meanwhile",
+          "on": {
+            "WRITTEN": {
+              "target": "ready"
+            }
+          }
+        }
+      }
+    },
+    "signIn": {
+      "initial": "still",
+      "states": {
+        "still": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when a read says a drive sign-in is pending",
+          "on": {
+            "PENDING": {
+              "target": "waiting"
+            }
+          }
+        },
+        "waiting": {
+          "after": {
+            "5000": {
+              "target": "reading"
+            }
+          },
+          "on": {
+            "CLOSED": {
+              "target": "still"
+            }
+          }
+        },
+        "reading": {
+          "entry": {
+            "type": "read"
+          },
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the state is read again, or at once while a write is being sent",
+          "on": {
+            "PENDING": {
+              "target": "waiting"
+            },
+            "OVER": {
+              "target": "still"
+            },
+            "CLOSED": {
+              "target": "still"
+            }
+          }
+        }
+      }
+    }
+  }
+}

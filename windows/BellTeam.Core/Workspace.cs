@@ -155,7 +155,10 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     private string? screenError;
     private ScreenInputModel? screenInput;
     private string? actionError;
-    private string? stoppingBotId;
+    // stop.machine.json: one stop request at a time. The member it names is only known while one runs.
+    private readonly StateMachineRunner stop = new(StateMachines.Load("stop"));
+    private string? stopTarget;
+    private string? stoppingBotId => stop.Value.GetValue<string>() == "stopping" ? stopTarget : null;
     private StopNotice? stopResult;
     private bool loadFailed;
     private readonly Dictionary<string, Task<TImage>> avatars = [];
@@ -373,7 +376,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         connection = new CancellationTokenSource();
         if (keep) { selection?.Dispose(); selection = CancellationTokenSource.CreateLinkedTokenSource(connection.Token); }
         if (!keep) selected = null;
-        stoppingBotId = null; stopResult = null; loadFailed = false;
+        stop.Send("RESET"); stopResult = null; loadFailed = false;
         pendingBotDeletions.Clear(); queue = []; Owner = null; OwnerName = CoreStrings.Approvals_HistoryRows_1; AuthMode = "local";
         if (!keep) { all.Clear(); profiles.Clear(); pendingSends.Clear(); Entries.Clear(); Messages.Clear(); ReplyMembers.Clear(); }
         Changed(nameof(OwnerName)); Changed(nameof(AuthMode)); Changed(nameof(OnlineSummary));
@@ -425,7 +428,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     };
 
     private CancellationTokenSource? listening;
-    private void StartListening(BellApi current, CancellationToken token) { listening?.Cancel(); listening = CancellationTokenSource.CreateLinkedTokenSource(token); _ = ListenAsync(current, listening.Token); }
+    private void StartListening(BellApi current, CancellationToken token) { listening?.Cancel(); listening = CancellationTokenSource.CreateLinkedTokenSource(token); Listen(current, listening.Token); }
     // F16: a backgrounded phone drops the event stream (push covers messages); the connection, the open conversation and the list stay.
     public void PauseListening() { listening?.Cancel(); listening = null; }
     // Foreground again: read the list once (events were missed), then reopen the stream. A no-op while the stream runs or the connection is not ready.
@@ -436,12 +439,24 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         try { await RefreshAsync(current, source.Token); ServerChanged?.Invoke(); } catch (Exception) when (!source.IsCancellationRequested) { }
     }
     // One stream at a time: after it ends or fails to open, wait the backoff (0/1/2/4/8/15 s) and open the next. Only cancel, sign-out, a new connection or a non-retryable error leaves the loop.
-    private async Task ListenAsync(BellApi current, CancellationToken token)
+    // stream.machine.json, one machine per listening: a new one replaces it after a pause or a new connection.
+    private void Listen(BellApi current, CancellationToken token)
     {
-        var attempt = 0; string? reconnecting = null;
-        while (true)
+        var attempt = 0; string? reconnecting = null; long started = 0;
+        StateMachineRunner stream = null!;
+        stream = new(StateMachines.Load("stream"), new()
         {
-            var started = System.Diagnostics.Stopwatch.GetTimestamp();
+            Actions = new Dictionary<string, Action<JsonObject, JsonElement?>>
+            {
+                ["open"] = (_, _) => _ = OpenAsync(),
+                ["wait"] = (_, _) => _ = WaitAsync(),
+            },
+        });
+        stream.Send("LISTEN");
+
+        async Task OpenAsync()
+        {
+            started = System.Diagnostics.Stopwatch.GetTimestamp();
             try
             {
                 using var streamCts = CancellationTokenSource.CreateLinkedTokenSource(token); refreshFault = null;
@@ -451,6 +466,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
                     if (recovered && ConnectionError == reconnecting) ConnectionError = null;
                     reconnecting = null;
                     ConnectionStatus = CoreStrings.Workspace_ListenAsync_1;
+                    stream.Send("RECEIVED");
                     var typeName = item.TryGetProperty("type", out var type) && type.ValueKind == System.Text.Json.JsonValueKind.String ? type.GetString() : null;
                     if (JobTitles.IsNotice(item)) JobTitlesChanged?.Invoke();
                     if (typeName == "updates") UpdatesChanged?.Invoke();
@@ -459,21 +475,27 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
                     // Events may have been missed while the stream was down, so the first event after a reconnect reads everything again.
                     if (recovered || item.EnumerateObject().Any()) { if (GoalEvents.ShouldReload(item, hadError)) GoalEvent?.Invoke(); RequestRefresh(current, token, streamCts); }
                 }
+                stream.Send("ENDED");
             }
-            catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { stream.Send("CANCELLED"); }
             catch (Exception streamError)
             {
                 var error = refreshFault ?? streamError;
-                if (api != current || token.IsCancellationRequested) return;
+                if (api != current || token.IsCancellationRequested) { stream.Send("CANCELLED"); return; }
                 reconnecting = ReconnectText(error);
                 ConnectionError = reconnecting ?? error.Message;
                 ConnectionStatus = reconnecting is null ? CoreStrings.Workspace_ListenAsync_2 : CoreStrings.Workspace_ListenAsync_3;
-                if (reconnecting is null) return;
+                stream.Send(reconnecting is null ? "REFUSED" : "FAILED");
             }
+        }
+
+        async Task WaitAsync()
+        {
             // Mac: a stream that stayed up over 30 s starts the schedule again; a connection that drops at once keeps backing off.
             if (System.Diagnostics.Stopwatch.GetElapsedTime(started) > ReconnectBackoff.StableConnection) attempt = 0;
             try { await RetryDelayAsync(attempt++, token); }
-            catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { stream.Send("CANCELLED"); return; }
+            stream.Send("DUE");
         }
     }
 
@@ -893,14 +915,14 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     {
         if (api is null || connection is null || stoppingBotId is not null) return;
         var current = api; var token = connection.Token;
-        stoppingBotId = botId; stopResult = null; Changed(nameof(StopResult)); ActivityChanged();
+        stopTarget = botId; stop.Send("STOP"); stopResult = null; Changed(nameof(StopResult)); ActivityChanged();
         try
         {
             var outcome = await current.StopBotAsync(botId, token);
             StopResult = StopNotice.FromOutcome(outcome, name);
         }
         catch (Exception error) { StopResult = StopNotice.FromFailure(error); }
-        finally { stoppingBotId = null; ActivityChanged(); }
+        finally { stop.Send("ANSWERED"); ActivityChanged(); }
         if (api == current) await RefreshManagementAsync();
     }
     public Task StopCurrentAsync() => selected is { Target: { IsRoom: false, Id: var id } } entry ? StopAsync(id, entry.Name) : Task.CompletedTask;
@@ -1098,7 +1120,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public async Task ReconnectAsync() { if (api is not null) await ConnectAsync(Server); }
     public void SignOut()
     {
-        connection?.Cancel(); selection?.Cancel(); api?.ClearCache(); ReturnToProfile(); ready = false; selected = null; stoppingBotId = null; stopResult = null; loadFailed = false; terminals = null;
+        connection?.Cancel(); selection?.Cancel(); api?.ClearCache(); ReturnToProfile(); ready = false; selected = null; stop.Send("RESET"); stopResult = null; loadFailed = false; terminals = null;
         all.Clear(); profiles.Clear(); queue = []; Entries.Clear(); Messages.Clear(); ReplyMembers.Clear(); drafts.Clear(); pendingSends.Clear(); attachmentPreviews.Clear(); avatars.Clear(); thumbnails.Clear(); thumbnailOrder.Clear(); Owner = null; OwnerName = CoreStrings.Approvals_HistoryRows_1; AccountsBanner = ""; Changed(nameof(AccountsBanner));
         HasMore = false; Loading = false; ConnectionError = ActionError = null; NeedsLogin = AuthMode == "cloudflare" || SessionLoginRequired; ConnectionStatus = CoreStrings.Workspace_SignOut_2;
         foreach (var name in new[] { nameof(Connected), nameof(Selected), nameof(HasSelection), nameof(IsRoom), nameof(Title), nameof(Profile), nameof(OwnerName), nameof(OnlineSummary), nameof(ActivityText), nameof(HasActivity), nameof(ActivityRows), nameof(StopEnabled), nameof(CurrentBotCanStop), nameof(StopResult), nameof(LoadFailed), nameof(ReplyTargetLabel), nameof(CanShowScreen) }) Changed(name);
