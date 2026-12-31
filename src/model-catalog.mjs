@@ -3,7 +3,7 @@
 import { AitermClient } from './aiterm-client.mjs'
 import { mcpDisconnectContext } from './mcp-request-context.mjs'
 import { harnessCliWait, HARNESS_NOT_INSTALLED } from './harness-cli-wait.mjs'
-import { OPENCODE_MACHINE, fuelOf, openCodeCreditOn, openCodeKeyEnv, openCodeModelName } from './opencode-fuel.mjs'
+import { OPENCODE_MACHINE, fuelOf, openCodeCreditOn, openCodeKeyEnv, openCodeLaunchRow, openCodeModelName } from './opencode-fuel.mjs'
 
 const HARNESSES = { claude: 'claude-code', codex: 'codex-cli', grok: 'grok-cli', cursor: 'cursor-cli', antigravity: 'antigravity-cli' }
 
@@ -120,7 +120,9 @@ export class LiveModelCatalog {
         defaultModel: models.find(model => model.fuel === 'trial')?.id ?? models[0].id, fastUnavailable: null }
     } catch (error) {
       if (error instanceof ModelCatalogError) throw error
-      throw new ModelCatalogError('MODEL_CATALOG_UNAVAILABLE', 'opencode', error.publicMessage ?? error.message)
+      // A session that did not open names its reason; the list asks in the trial fuel's sign-in words.
+      const signIn = openCodeLaunchRow('google-ai-plan/', error)?.text
+      throw new ModelCatalogError('MODEL_CATALOG_UNAVAILABLE', 'opencode', signIn ?? error.publicMessage ?? error.message)
     } finally {
       await client.close()
     }
