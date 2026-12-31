@@ -591,6 +591,53 @@ stateDiagram-v2
 
 A clone has started when one of its keys is `in-progress`, or is confirmed and not known to be ended (`unknown` keeps the last fact; its own process wait counts). A standby clone blocks creation, never the reuse of another standby clone.
 
+### The task is started before the clone exists (goal diagrams, clone-prestarted-task)
+
+The one set for the goal across lattice, seat-clones and body (Owner 2027-01-01 06:42 JST; contract `bot-7b140b27:docs/clone-prestarted-task-contract.md` with audit conditions C1-C5). seat-clones starts one ready task under the clone's session before it launches the clone or sends to a standby one.
+
+#### Prestart function diagram
+
+```mermaid
+flowchart TD
+  Sweep["lattice: nudge sweep, ordered ready tasks"] -->|clones.dispatch| SC["seat-clones: reserve a clone record"]
+  SC -->|"lattice.taskStart (effect)"| Facade["body: lattice-facade tasksStart / tasksRelease"]
+  SC -->|"lattice.taskRelease (effect)"| Facade
+  Facade --> Start["core.mjs tasks.start: runOnce todo start (startGate, bind, confirm)"]
+  Facade --> Release["core.mjs tasks.release: read, holder check, todo retract"]
+  Declare["clone: todo independence witness declare"] --> Judge["core.mjs judgeDeclared"]
+  Judge -->|"clones.confirm verified"| SC
+  SC --> Launch["execution: launch or send, the text names the one task"]
+```
+
+#### Prestart data flow
+
+```mermaid
+flowchart LR
+  SC["seat-clones"] -->|"{botId, sessionName, taskKey}"| Start["tasks.start (project write lane)"]
+  Start -->|"{started} / {refused: code} / {unknown}"| SC
+  SC -->|"{botId, sessionName, taskKey, reason}"| Release["tasks.release (project write lane)"]
+  Release -->|"{released} / {refused: code} / {unknown}"| SC
+  Start -->|"todo start, LATTICE_TODO_ACTOR_SESSION = clone session"| Store[("Lattice Store")]
+  Release -->|"todo show, todo retract --reason"| Store
+  Start -.->|no retract hold read for the clone's own session| Holds[("retract hold record")]
+  Store -->|"todo show, todo independence"| Judge["judgeDeclared"]
+```
+
+#### Prestart state
+
+One task and the clone that is to do it.
+
+| State | Event | Next |
+| --- | --- | --- |
+| ready, no holder | `tasks.start` accepted (`status` `in-progress`) | in progress under the clone's session, lease confirmed |
+| ready, no holder | refused by the gate or Lattice, or a function split (`pending`, `FUNCTION_SPLIT_HELD`) | unchanged, lease dropped |
+| any | start or release outcome unknown (no exit code) | seat-clones reads `tasks.state` next sweep |
+| in progress under the clone's session | `tasks.release` (launch certainly not done) | ready, no retract hold |
+| held by anyone else, or gone | `tasks.release` | unchanged, `TASK_NOT_HELD_BY_SESSION` |
+| lease `reserving` / `releasing`, task in progress by the clone | main seat `todo start` | refused `TASK_LEASED_TO_CLONE` |
+| in progress by the clone, lease unverified | its `witness declare` is compiled, coverage `verified`, no conflict with and no uncovered active task | lease verified (the fold may merge) |
+| in progress by the clone, lease unverified | any other declare answer, or an unreadable read | stays unverified |
+
 ## Seat tool `lattice` (public contract for seats)
 
 L1 discovery flows from `latticeTools` through `mcp-tools.mjs` to the seat. During reader rollout, use one intermediate source with both Members instructions and the tool description omitting task kind. Keep the owner checks and both root-cause exits. Restore both instructions together for the author release. If reader, drain or rollback verification is incomplete, keep serving the intermediate source. These source selections leave the handler, protocol and K3/K10 projections unchanged.
