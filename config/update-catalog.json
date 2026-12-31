@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-31T05:06:16Z",
-  "expiresAt": "2027-01-07T05:06:16Z",
+  "publishedAt": "2026-12-31T06:45:54Z",
+  "expiresAt": "2027-01-07T06:45:54Z",
   "releases": [
     {
       "componentId": "usage",
@@ -707,15 +707,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "70b9639d22a213a52509f9eb234766a805c26c67",
-      "versionId": "sha256:2abdc41211b712ea625378a19241c95efd1dc53b4c3e4837b4130cc2dd196254",
+      "sourceCommit": "a563624dd84fd702b9a358a478cfdbd384826c78",
+      "versionId": "sha256:2e8471a43b2b783288ccddffde20fc5936b9e45a0a5df3addc7d1ef2526e2076",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2abdc41211b712ea625378a19241c95efd1dc53b4c3e4837b4130cc2dd196254"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2e8471a43b2b783288ccddffde20fc5936b9e45a0a5df3addc7d1ef2526e2076"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -725,20 +725,20 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "非公開のリポジトリに置いた設計図も、読み取り専用の鍵で確かめられるようにしました。"
+        "Grokの無料枠を使い切った時の返答が新しい書き方でも、利用上限に達したと分かるようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "70b9639d22a213a52509f9eb234766a805c26c67",
-      "versionId": "sha256:2abdc41211b712ea625378a19241c95efd1dc53b4c3e4837b4130cc2dd196254",
+      "sourceCommit": "a563624dd84fd702b9a358a478cfdbd384826c78",
+      "versionId": "sha256:2e8471a43b2b783288ccddffde20fc5936b9e45a0a5df3addc7d1ef2526e2076",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2abdc41211b712ea625378a19241c95efd1dc53b4c3e4837b4130cc2dd196254"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2e8471a43b2b783288ccddffde20fc5936b9e45a0a5df3addc7d1ef2526e2076"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -748,7 +748,7 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "非公開のリポジトリに置いた設計図も、読み取り専用の鍵で確かめられるようにしました。"
+        "Grokの無料枠を使い切った時の返答が新しい書き方でも、利用上限に達したと分かるようにしました。"
       ]
     },
     {
