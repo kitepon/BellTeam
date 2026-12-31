@@ -14,11 +14,11 @@ public sealed class ForwardView : ScrollViewer, ISheetSave
     private readonly ListBox destinations = new() { BorderThickness = new Thickness(0), Background = Brushes.Transparent, MaxHeight = 260 };
     private readonly TextBox comment = new() { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 64, MaxHeight = 160, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(10, 8, 10, 8), FontSize = 16 };
     private readonly TextBlock error = new() { Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)), FontSize = 14, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0), Visibility = Visibility.Collapsed };
-    private bool sending;
-    public bool CanSave => !sending && destinations.SelectedItem is not null;
+    private readonly OneSend post = new();
+    public bool CanSave => !post.Sending && destinations.SelectedItem is not null;
     public event Action? CanSaveChanged;
     string ISheetSave.CloseLabel => AppStrings.EditorForm_CloseLabel_1;
-    string ISheetSave.SaveLabel => sending ? AppStrings.ForwardView_SaveLabel_1 : AppStrings.ForwardView_SaveLabel_2;
+    string ISheetSave.SaveLabel => post.Sending ? AppStrings.ForwardView_SaveLabel_1 : AppStrings.ForwardView_SaveLabel_2;
     public string ErrorText => error.Text;
     // Render seam: what a person would have picked and typed.
     public void SetForRender(int destination, string text) { destinations.SelectedIndex = destination; comment.Text = text; }
@@ -47,13 +47,13 @@ public sealed class ForwardView : ScrollViewer, ISheetSave
     public async Task SaveAsync()
     {
         if (!CanSave || destinations.SelectedItem is not ConversationEntry destination) return;
-        sending = true; error.Visibility = Visibility.Collapsed; CanSaveChanged?.Invoke();
+        post.Begin(); error.Visibility = Visibility.Collapsed; CanSaveChanged?.Invoke();
         try
         {
             var refusal = await workspace.ForwardAsync(message, destination.Target, comment.Text);
             if (refusal is null) { close(); return; }
             error.Text = refusal; error.Visibility = Visibility.Visible;
         }
-        finally { sending = false; CanSaveChanged?.Invoke(); }
+        finally { post.End(); CanSaveChanged?.Invoke(); }
     }
 }
