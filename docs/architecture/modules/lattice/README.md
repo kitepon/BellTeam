@@ -541,6 +541,46 @@ flowchart LR
 | live root (default) | helper imported | isolated: gate off, no ledger |
 | isolated | test sets its own root | that root |
 
+### Every seat started before a clone (goal diagrams, clone-all-started)
+
+The one set for the goal across lattice, seat-clones, execution and body (Owner 2026-12-31 22:07 JST; contract `bot-7b140b27:docs/clone-all-started-contract.md` with audit conditions C1-C6). A new clone is created only when every existing seat of the Bot, the main seat included, has started a task. No time value decides it.
+
+#### All-started function diagram
+
+```mermaid
+flowchart LR
+  Sweep["lattice: nudge sweep step 2<br/>has the main seat started?"] --> Dispatch["clones.dispatch"]
+  Dispatch --> Judge["seat-clones: has every clone started?"]
+  Judge --> Reuse["reuse a standby clone"]
+  Judge --> Spawn["create one clone"]
+  Port["execution and body: `turns.workingSince` removed (no reader)"]
+```
+
+#### All-started data flow
+
+```mermaid
+flowchart LR
+  Chart[(charts)] -->|"in-progress tasks, started.agent and session, every chart"| Sweep["lattice"]
+  Sweep -->|"main started, ready tasks"| SC["seat-clones"]
+  Chart -->|"tasks.state (spawn only; `held` reads memory)"| SC
+  SC -->|"launch or reuse"| Exec["execution"]
+```
+
+#### All-started state
+
+| Main seat | Clones | Next |
+| --- | --- | --- |
+| idle | any | the main seat is prompted; no clone |
+| working, not started, turn running | any | no clone; ends when it starts a task, or goes idle and is prompted |
+| working, not started, turn idle, own work running | any | no clone, no prompt; ends when the own work ends |
+| working, started | one has not started | no clone; ends when it starts, or folds |
+| working, started | every one started, one standby usable | the standby clone takes the task |
+| working, started | standby present but not usable | no clone; ends 90 s after its turn, or when its status can be read |
+| working, started | none, or every one started | one clone is created |
+| chart unreadable | any | no clone this tick; read again next tick |
+
+A clone has started when one of its keys is `in-progress`, or is confirmed and not known to be ended (`unknown` keeps the last fact; its own process wait counts). A standby clone blocks creation, never the reuse of another standby clone.
+
 ## Seat tool `lattice` (public contract for seats)
 
 L1 discovery flows from `latticeTools` through `mcp-tools.mjs` to the seat. During reader rollout, use one intermediate source with both Members instructions and the tool description omitting task kind. Keep the owner checks and both root-cause exits. Restore both instructions together for the author release. If reader, drain or rollback verification is incomplete, keep serving the intermediate source. These source selections leave the handler, protocol and K3/K10 projections unchanged.
