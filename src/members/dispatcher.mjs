@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto'
 import { BotRegistry, remoteBindingRevision, remoteProjectRoot } from '../bot-registry.mjs'
 import { OwnerProfile } from '../owner-profile.mjs'
 import { UserRules } from '../user-rules.mjs'
-import { renderBotInstructions, renderGlobalInstructions, renderRemoteAccessNote } from './instructions.mjs'
+import { botIdLine, renderBotInstructions, renderGlobalInstructions, renderRemoteAccessNote } from './instructions.mjs'
 import { MEMBERS_STATE_COMPATIBILITY } from './state-compatibility.mjs'
 import { JobTitles, describeJobTitleChanges, legacyJobTitleId } from './job-titles.mjs'
 import { normalizeMembersError } from './errors.mjs'
@@ -230,13 +230,14 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     const rules = rulesHash(staticText)
     const dynamicText = `${renderRemoteAccessNote(profile, { serverDocs })}${member.slice(at)}`
     const revision = remoteBindingRevision(profile)
-    if (!writeStatic) return { text: `${staticText}\n\n${dynamicText}`, staticText, dynamicText, revision, rulesRevision: rules }
+    const staticMark = botIdLine(profile.id)
+    if (!writeStatic) return { text: `${staticText}\n\n${dynamicText}`, staticText, dynamicText, revision, rulesRevision: rules, staticMark }
     // A fork whose cwd is not the seat's project keeps today's fallback (the port writes only the bot's own project file).
     if (serverDocs) throw Object.assign(new Error('TERMINALS_UNAVAILABLE'), { code: 'TERMINALS_UNAVAILABLE', status: 503 })
     // Codex over 64 KiB: the static layers go to the terminal project AGENTS.md; a failed write fails the launch, never a partial context.
     const receipt = await call('terminals.project.writeInstructions', { terminalId: profile.terminalId, botId, body: staticText })
     if (receipt.reason !== null) throw Object.assign(new Error(`TERMINALS_UNAVAILABLE: ${receipt.reason}`), { code: 'TERMINALS_UNAVAILABLE', status: 503, reason: receipt.reason })
-    return { text: dynamicText, staticWritten: true, revision, rulesRevision: rules }
+    return { text: dynamicText, staticWritten: true, revision, rulesRevision: rules, staticMark }
   }
   async function currentBot(botId) {
     await bots.refreshOne(botId)

@@ -8,6 +8,7 @@ import { BotRegistry } from '../src/bot-registry.mjs'
 import { OwnerProfile } from '../src/owner-profile.mjs'
 import { UserRules } from '../src/user-rules.mjs'
 import { createMembersDispatcher } from '../src/members/dispatcher.mjs'
+import { validateMembersResult } from '../src/members/protocol.mjs'
 import { operateMembersProject } from '../src/members-project-files.mjs'
 import { listMemberDocs, readMemberDoc, writeMemberDoc } from '../src/project-docs.mjs'
 
@@ -51,6 +52,11 @@ test('launch context follows current terminal workspace without fetching the ser
   await writeMemberDoc(project, 'docs/legacy-file.md', 'DOC-CONTENT')
   f.effects.length = 0
   const { launchContext: first } = await launch()
+  // The mark is a line of the composed static layers; the Body validator takes a result with or without it.
+  assert.ok(first.staticMark && first.staticText.includes(first.staticMark))
+  const { staticMark, ...unmarked } = first
+  for (const value of [first, unmarked]) validateMembersResult('profile.launchContext', { launchContext: value })
+  assert.throws(() => validateMembersResult('profile.launchContext', { launchContext: { ...first, staticMark: '' } }))
   // 4-layer order (job-titles.md): static layers, then the remote note, then the short-term memory last.
   assert.ok(first.text.startsWith(first.staticText) && first.text.endsWith(first.dynamicText))
   assert.ok(first.dynamicText.startsWith('# Remote seat\n') && first.text.indexOf('LOCAL-RULES') < first.text.indexOf('# Remote seat\n'))
