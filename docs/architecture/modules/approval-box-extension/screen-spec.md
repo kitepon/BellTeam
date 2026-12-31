@@ -139,17 +139,7 @@ Every button leads to exactly one next view. Re-reads: on open, 読み直す, on
 
 Both are client-only, in the four native apps (Windows Anis; Linux and Android Neon; iPhone, iPad and Mac Rapi). No server route, message field, module port or Approval Box call changes, and nothing new is stored: the app uses the decision it already draws and the composer draft it already holds.
 
-```mermaid
-flowchart LR
-  Dec["decision on screen (title, context)"] --> Sel["selectable text: OS selection, OS copy"]
-  Sel --> Clip["clipboard: exactly the selected characters"]
-  Dec --> Btn["一覧カード チャットを開く"]
-  Btn --> Open["open that member's direct conversation"]
-  Open -->|opened| Q["quoteIntoDraft(draft, title, context)"]
-  Open -->|"not opened"| Keep["existing message; draft unchanged"]
-  Q --> Draft["composer draft of that member (existing owner: the app)"]
-  Draft -->|"Owner types, sends"| Msg["ordinary POST /api/bots/{id}/messages"]
-```
+No diagram here: a module draws only its own code, in its `module.c4`.
 
 ### Selectable text
 
