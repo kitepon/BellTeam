@@ -10,7 +10,8 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
     "croner": "^10.0.1",
-    "jose": "6.2.13"
+    "jose": "6.2.13",
+    "xstate": "5.33.5"
   },
   "engines": {
     "node": ">=24"
