@@ -55,6 +55,21 @@ flowchart TD
 | DB接続 | `openMemory/closeDatabases` | SQLite WALとschema/索引を準備。初期化・実処理・rollback・closeの失敗を保持しAggregateErrorへ結合 |
 | 分身の読み取り | `recallMemory/searchKnowledge`（`readOnly: true`）→ `withStoreSnapshot` | 分身の席（seat MCP SK04）だけが渡す。プロジェクトフォルダ内は書かない（オーナー契約 2026-11-10、-wal/-shm も含む。mode=roで開いても-shmが書き換わると実測）。`memory.db`/`index.db` と `-wal` を同じ瞬間の写しとしてOSの一時フォルダへ複写し（複写の前後で ino・size・mtimeNs が変われば複写し直す）、写しは源の置き場ごとに1つ残して使い回し（源の ino・size・mtimeNs が変わった時だけ複写し直す。同じ源の読みは1本ずつ、残すのは最大4置き場）、写しを開いて検索する。無い置き場は作らず、空のメモリDBとして空の結果を返す。`ensureRag/ensureMemory` は呼ばない |
 
+記憶1件の`status`の移り方：
+
+| state | event | next state |
+| --- | --- | --- |
+| なし | `remember`（同kind・同本文のactiveなし） | active |
+| active | `remember`（同kind・同本文） | active（重要度と時刻を更新し、根拠を追加） |
+| active | `reviseMemory` | superseded（新しいIDの行がactive） |
+| active | `pinMemory` | active（metadataの`pinned`だけ変わる） |
+| active（固定なし） | `consolidateGrowth` | consolidated |
+| active（固定） | `consolidateGrowth` | active |
+| superseded・consolidated | `reviseMemory` / `pinMemory` | 変わらない（対象が無いとして断る） |
+| 保存中の失敗 | rollback | 元のまま |
+
+状態はDBの列だけが持ち、再起動しても変わらない。superseded・consolidatedから戻る操作はない。
+
 `consolidateGrowth`全体は一つのtransactionではない。growth保存後に元記憶の整理で失敗しても、growthが未保存とは言えない。`remember/reviseMemory`のtransaction境界と同じ図へ潰さない。将来ここを変更するなら、重複記憶と原文/根拠の保持を記憶担当と合わせる。
 
 ## 知識：本文と検索用の索引を分ける

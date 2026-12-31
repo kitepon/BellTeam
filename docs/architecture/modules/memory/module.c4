@@ -1,7 +1,9 @@
 model {
   memory = module '記憶・知識' {
     description '短期/長期記憶・知識の内容、保存形式、検索と索引、業務factory/dispatcher。席proxy・起動停止・版交換はエピネル'
-    p_memory = port 'memory'
+    p_memory = port 'memory' { metadata { entry 'src/memory-service.mjs#BellTeamMemory' } }
+    p_child = port 'child' { metadata { entry ['src/memory/factory.mjs', 'src/memory/dispatcher.mjs'] } }
+    p_state_compatibility = port 'state-compatibility' { metadata { entry 'src/memory/state-compatibility.mjs' } }
   }
 
   memory -[unclassified]-> runtime.p_seat_process
