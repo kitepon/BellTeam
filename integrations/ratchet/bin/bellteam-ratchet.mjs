@@ -13,7 +13,8 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realp
 import { tmpdir } from 'node:os'
 import { dirname, join, posix, resolve, win32 } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { MAX_BODY, TOO_LARGE, hasRules, shellTooLarge, unavailableText } from './bellteam-ratchet-remote.mjs'
+import { MAX_BODY, TOO_LARGE, addWarning, denyJson, diagramGate, editTargets, hasRules, isDeny, shellTooLarge, unavailableText } from './bellteam-ratchet-remote.mjs'
+export { editTargets }
 
 const here = dirname(fileURLToPath(import.meta.url))
 const bin = process.env.BELLTEAM_RATCHET_BIN || join(here, 'ratchet')
@@ -85,12 +86,6 @@ export function shellSyntaxIssue(command, toolName = '') {
   return null
 }
 
-const denyJson = (harness, reason) => JSON.stringify(
-  harness === 'antigravity' ? { decision: 'deny', reason }
-    : harness === 'cursor' ? { permission: 'deny', user_message: reason, agent_message: reason }
-      : { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason } },
-)
-
 // Diagram first: an edit of a code file needs its owner module's README read (or edited) in this session, and an owner at all.
 // "Read" is a tiny per-session ledger in the OS temp dir (any hook call that names a module README adds it), so it works the same for every harness and OS.
 const MODS = 'docs/architecture/modules'
@@ -103,12 +98,6 @@ const readmeIds = (text) => [...String(text).replace(/\\+/g, '/').matchAll(READM
 const ledgerAdd = (sid, ids) => { if (sid && ids.length) { try { mkdirSync(LEDGER, { recursive: true }); appendFileSync(ledgerFile(sid), ids.join('\n') + '\n') } catch {} } }
 export function noteReads(sid, text) { ledgerAdd(sid, readmeIds(text)) }
 export const readNoted = (sid, id) => { try { return readFileSync(ledgerFile(sid), 'utf8').split('\n').includes(id.toLowerCase()) } catch { return false } }
-// every file an edit call touches: a file_path-like arg, or the headers of a Codex apply_patch
-export function editTargets(tool, args) {
-  if (tool === 'apply_patch') return [...String(args.command ?? '').matchAll(/^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+)$/gm)].map((m) => m[1].trim())
-  const p = args.file_path ?? args.target_file ?? args.path ?? args.Path ?? args.TargetFile ?? args.AbsolutePath ?? args.FilePath
-  return typeof p === 'string' ? [p] : []
-}
 // readCheck(id, readmePath) says whether that module's README was read in this session
 export function diagramIssue(file, readCheck, io = { existsSync, readdirSync, readFileSync }) { // io: injectable so tests can fake a Windows tree on Linux
   const { existsSync, readdirSync, readFileSync } = io
@@ -214,7 +203,7 @@ export function commandIssue(command, cwd, prListSeen = () => false, io = { exis
   return null
 }
 
-// PR gates. Only these two checks leave the machine: testgate verify-tree is local, and the merge check runs one gh pr view (3 s, fail-closed) right before an explicit
+// PR gates. Only these two checks leave the machine: testgate verify-tree is local, and the merge check runs one gh pr view (3 s, fail-closed; a second gh api graphql read only when a check is not green) right before an explicit
 // external gh pr merge / gh api .../merge / merge_pull_request; every other gate stays offline. Active only where testgate is installed (a BellTeam seat), so other machines are untouched.
 const testgatePath = (io) => [process.env.BELLTEAM_TESTGATE, '/srv/bellteam/shared/tools/testgate/current/bin/testgate.mjs', join(here, '..', '..', 'testgate', 'current', 'bin', 'testgate.mjs'), join(here, '..', '..', '..', 'testgate', 'current', 'bin', 'testgate.mjs')].find((p) => p && io.existsSync(p))
 const defaultRun = (file, args, opts) => { const r = spawnSync(file, args, { encoding: 'utf8', ...opts }); return { status: r.status, stdout: r.stdout ?? '', error: r.error } }
@@ -233,17 +222,44 @@ function verifyTree(dir, io) {
   if (!j || j.ok !== false || j.reason === 'tree_id_unresolvable') return null // not a git tree: gh itself will fail
   return 'bellteam: [pr-create-test-evidence] testgate verify-tree rejects this tree (' + (j.reason ?? 'no reason') + '). Run the project tests on this exact tree through testgate (testgate run -- <test command>), commit nothing after them, then retry the PR create.'
 }
+// Local-CI exit (Owner 2026-12-26): when every non-green check is a job GitHub never started (billing), a testgate pass on the PR head's tree stands in for it. Anything unreadable denies.
+const NOT_STARTED = 'The job was not started because'
+const HEAD_QUERY = 'query($owner:String!,$repo:String!,$number:Int!){repository(owner:$owner,name:$repo){pullRequest(number:$number){headRefOid commits(last:1){nodes{commit{oid tree{oid} statusCheckRollup{contexts(first:100){pageInfo{hasNextPage} nodes{__typename ... on CheckRun{status conclusion annotations(first:50){pageInfo{hasNextPage} nodes{annotationLevel message}}} ... on StatusContext{state}}}}}}}}}}'
+const isGreen = (c) => (c.__typename === 'StatusContext' ? c.state === 'SUCCESS' : c.status === 'COMPLETED' && GREEN.has(c.conclusion))
+// only FAILURE annotations judge: GitHub adds NOTICE/WARNING (e.g. macOS capacity) to jobs it never started
+function neverStarted(c) {
+  if (c.__typename !== 'CheckRun' || c.status !== 'COMPLETED' || c.annotations?.pageInfo?.hasNextPage !== false) return false
+  const failures = (c.annotations.nodes ?? []).filter((a) => a?.annotationLevel === 'FAILURE')
+  return failures.length > 0 && failures.every((a) => typeof a.message === 'string' && a.message.startsWith(NOT_STARTED))
+}
+// -> null when GitHub could not be read or some check really ran or is still running; else { oid, tree, passed }
+function localCi(view, dir, io) {
+  const at = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)$/.exec(view.url ?? '')
+  if (!at) return null
+  const q = io.run('gh', ['api', 'graphql', '-f', 'query=' + HEAD_QUERY, '-f', 'owner=' + at[1], '-f', 'repo=' + at[2], '-F', 'number=' + at[3]], { cwd: dir, timeout: 3000 })
+  if (q.error || q.status !== 0) return null
+  let pr = null; try { pr = JSON.parse(q.stdout).data.repository.pullRequest } catch {}
+  const commit = pr?.commits?.nodes?.[0]?.commit, contexts = commit?.statusCheckRollup?.contexts
+  if (!commit || pr.headRefOid !== commit.oid || pr.headRefOid !== view.headRefOid || !/^[0-9a-f]{40,64}$/.test(commit.tree?.oid ?? '')) return null
+  if (!contexts?.nodes?.length || contexts.pageInfo?.hasNextPage !== false || !contexts.nodes.every((c) => isGreen(c) || neverStarted(c))) return null
+  const v = io.run('node', [testgatePath(io), 'verify-tree', '--tree', commit.tree.oid], { timeout: 3000 })
+  let j = null; try { j = JSON.parse(v.stdout) } catch {}
+  return { oid: commit.oid, tree: commit.tree.oid, passed: !v.error && v.status === 0 && j?.ok === true }
+}
 function mergeIssue(repo, num, dir, io) {
   if (!testgatePath(io)) return null
   const fail = (why) => 'bellteam: [pr-merge-green-ci] ' + why + ' Wait for green CI with start_process_wait (command="gh run watch <id> --exit-status", checkAfterMinutes, connect) and end the turn; gh pr merge --auto also waits for checks. set_schedule is only for multi-hour or multi-day restart-surviving checks and fixed wall-clock times.'
-  const r = io.run('gh', ['pr', 'view', ...(num ? [String(num)] : []), ...(repo ? ['-R', repo] : []), '--json', 'statusCheckRollup,createdAt,commits,isDraft'], { cwd: dir, timeout: 3000 })
+  const r = io.run('gh', ['pr', 'view', ...(num ? [String(num)] : []), ...(repo ? ['-R', repo] : []), '--json', 'statusCheckRollup,createdAt,commits,isDraft,url,headRefOid'], { cwd: dir, timeout: 3000 })
   let j = null; try { j = JSON.parse(r.stdout) } catch {}
   if (r.error || r.status !== 0 || !j) return fail('The CI state could not be read in 3 s (' + (r.error?.code ?? 'gh exit ' + r.status) + '), so the merge is held.')
   if (j.isDraft === true) return 'bellteam: [pr-merge-draft] This PR is a draft, and a draft is not merged. Mark it ready with gh pr ready once the cross-OS CI is green, then retry the merge.'
   const checks = j.statusCheckRollup ?? []
   const head = Math.max(Date.parse(j.createdAt) || 0, ...(j.commits ?? []).map((c) => Date.parse(c.committedDate) || 0))
   if (!checks.length && io.now() - head < 15000) return fail('This PR or its head is under 15 s old and shows no checks yet (they may not have registered).')
-  const bad = checks.filter((c) => (c.__typename === 'StatusContext' ? c.state !== 'SUCCESS' : c.status !== 'COMPLETED' || !GREEN.has(c.conclusion)))
+  const bad = checks.filter((c) => !isGreen(c))
+  const local = bad.length ? localCi(j, dir, io) : null
+  if (local?.passed) return null
+  if (local) return 'bellteam: [pr-merge-green-ci] GitHub did not start the failed jobs, so local CI decides, and this machine has no testgate pass for the PR head ' + local.oid + ' (tree ' + local.tree + '). On a clean checkout of that commit run testgate run -- <full test command>, then retry the merge.'
   return bad.length ? fail(bad.length + ' of ' + checks.length + ' checks are not green: ' + bad.slice(0, 5).map((c) => (c.name ?? c.context) + '=' + (c.conclusion || c.state || c.status)).join(', ') + '.') : null
 }
 // prCommandIssue(command, cwd, io) -> deny message or null; callable from other seats (gemini-web SeatFs.bash) next to commandIssue
@@ -348,6 +364,12 @@ function main() {
   // Grok runs ~/.claude/settings.json hooks but names its shell tool run_terminal_command, which upstream's claude adapter ignores: say Bash.
   try { const i = JSON.parse(raw.toString()); if (i.tool_name === 'run_terminal_command') raw = Buffer.from(JSON.stringify({ ...i, tool_name: 'Bash' })) } catch {}
   const publicProfile = process.env.BELLTEAM_RATCHET_PROFILE === 'public' // end users' own repos: in-house conventions must not apply
+  let diagram = null // both profiles; silent until the host lists a repository
+  try {
+    const i = JSON.parse(raw.toString()), project = process.env.BELLTEAM_PROJECT?.replace(/[\\/]+$/, '')
+    if (project) diagram = diagramGate({ ...i, cwd: i.cwd ?? i.workspace_roots?.[0] ?? i.workspacePaths?.[0] ?? process.cwd() },
+      { dir: join(process.env.BELLTEAM_ROOT || dirname(dirname(project)), 'state', 'diagram-gate'), botId: project.split(/[\\/]/).pop(), sessionName: process.env.AITERM_SESSION_ID })
+  } catch {}
   if (!publicProfile) try { // diagram first: decided here alone, upstream knows nothing about it; every call also feeds the read ledger
     const i = JSON.parse(raw.toString())
     const tool = i.tool_name ?? i.toolName ?? i.toolCall?.name ?? ''
@@ -359,13 +381,14 @@ function main() {
       noteReads(sid, files.join('\n')) // editing a README counts as reading it
       let readable = false; try { readable = !!transcript && readFileSync(transcript, 'utf8') !== null } catch {}
       const readCheck = (id, readme) => (!sid && !readable) || readNoted(sid, id) || (!!transcript && transcriptHas(transcript, readme)) // nothing to judge by: let it through
-      const why = denyAll([...files.map((f) => bugLockIssue(f)), ...files.map((f) => { const w = diagramIssue(f, readCheck); return w && `bellteam: [diagram-first] ${w}. Read the owner module's docs/architecture/modules/<id>/README.md (or list the file in a module.json source) before editing code.` })])
+      const why = denyAll([diagram?.deny, ...files.map((f) => bugLockIssue(f)), ...files.map((f) => { const w = diagramIssue(f, readCheck); return w && `bellteam: [diagram-first] ${w}. Read the owner module's docs/architecture/modules/<id>/README.md (or list the file in a module.json source) before editing code.` })])
       if (why) process.stdout.write(denyJson(harness, why))
+      else if (diagram?.warn) process.stdout.write(addWarning(harness, '', diagram.warn))
       return
     }
     noteReads(sid, JSON.stringify(args)) // a read tool or a shell command that names a module README
     noteCommand(sid, args.command ?? args.CommandLine) // gh pr list feeds the release-pr-sweep gate
-    if (/^(Read|read_file|View|view_file|view_file_outline|view_code_item)$/.test(tool)) return
+    if (/^(Read|read_file|View|view_file|view_file_outline|view_code_item)$/.test(tool)) return // reads write nothing
   } catch {}
   const config = process.env.BELLTEAM_RATCHET_CONFIG || join(here, '..', 'config')
   const rules = existsSync(bin) ? ruleState(config) : {} // no binary (the ratchet-hook mirror): the server judges the rules
@@ -382,16 +405,17 @@ function main() {
   const bareAllow = (s) => { try { const o = JSON.parse(s); return Object.keys(o).join() === 'permission' && o.permission === 'allow' } catch { return false } } // Cursor's silent allow
   let cmd = null, tool = '', sid, cwd, margs
   try { const i = JSON.parse(raw.toString()); cmd = i.tool_input?.command ?? i.command ?? i.toolCall?.args?.CommandLine; tool = i.tool_name ?? i.toolCall?.name ?? ''; margs = i.tool_input ?? i.toolInput ?? i.toolCall?.args; sid = i.session_id ?? i.sessionId ?? i.conversation_id ?? i.conversationId; cwd = i.cwd ?? i.workspace_roots?.[0] ?? i.workspacePaths?.[0] } catch {}
-  const nativeDeny = (() => { try { const o = JSON.parse(out); return (o.hookSpecificOutput?.permissionDecision ?? o.permission ?? o.decision) === 'deny' } catch { return false } })()
+  const nativeDeny = isDeny(out)
   const here0 = cwd ?? process.cwd()
   const gate = publicProfile || nativeDeny ? null : denyAll([commandIssue(cmd, here0, () => !sid || readNoted(sid, 'gh-pr-list')), // no session id: nothing to judge the sweep by
     ...(cmd ? [bugLockCommandIssue(cmd), prCommandIssue(cmd, here0)] : [mcpPrIssue(tool, margs, here0)])])
-  const deny = denyAll([tooLarge && TOO_LARGE, gate])
+  const deny = denyAll([tooLarge && TOO_LARGE, gate, !nativeDeny && diagram?.deny])
   if (deny) out = denyJson(harness, deny) // a gate denial beats a native warning; a native denial is kept
   else if (!publicProfile && (!out || bareAllow(out))) { // silent allow: deny broken shell / unescaped backtick first, else add the one BellTeam warning
     if (shellSyntaxIssue(cmd, tool)) out = denyJson(harness, SYNTAX_DENY)
   }
   if (failed && (!out || bareAllow(out))) out = warnJson(harness, unavailableText(failed))
+  if (diagram?.warn && !isDeny(out)) out = addWarning(harness, out, diagram.warn)
   if (out) process.stdout.write(out)
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) try { main() } catch {} // realpath: the registered path goes through the current symlink
