@@ -887,7 +887,7 @@ A request that carries a command has a deadline that follows what the caller ask
 | --- | --- | --- | --- |
 | Policy | `state/auth-mediation/policy.json` (0600) | child (admin verbs only) | v2: `{version:2, vault, cache_seconds, admins:[botId], bots:{<botId>:{grants:[{command,cwd?,expires?}]}}, units:{<folder>:{grants:[...]}}, stopped:[command]}` |
 | Audit | `state/auth-mediation/audit/` (0700, files 0600) | child (`audit-log.mjs` only) | Append only, expired by file ([Audit retention](#audit-retention-f28-retention-decided-by-sakura-2026-12-29)). |
-| Item cache | child memory | child | `cache_seconds` (default 3600), judged at lookup; dropped on stop, revoke, flush and child restart. |
+| Item cache | child memory | child | `cache_seconds` (default 3600), judged at lookup; after it, held for one more period while the re-read is slow or failing ([Held key](#held-key-while-the-token-cannot-be-read)); dropped on stop, revoke, flush and child restart. |
 | Read token | usage secrets, module-written value (`secret-module-values/<handle>`, 0600) | usage | Replaces the two token files (container and `/home/kite/.config/bellteam-auth/op-token`). The account is limited to **reading** `開発工場・認証仲介`; the migration account stays with Sakura and is not touched by the module. |
 | Vault | 1Password `開発工場・認証仲介` (`3xxfco2wefpneyykctlkxk5q5q`), 41 items today | Sakura (store) | Read-only for the module. |
 
@@ -922,8 +922,8 @@ stateDiagram-v2
 | State | Behavior |
 | --- | --- |
 | Ready | Normal. |
-| NoToken | Cache is empty after a restart, so every miss is `error` (`no_token`); `token.set` is the exit. |
-| OpDegraded | Cached items (<= 1 h old) keep serving; misses answer `error` with `op_failed` or `op_timeout` in the audit. Exit: the next miss that succeeds. |
+| NoToken | Cache is empty after a restart, so every miss is `error` (`no_token`); `token.set` is the exit. A token that goes unreadable while the child runs leaves held items usable for one more period ([Held key](#held-key-while-the-token-cannot-be-read)); `token.set` and `token.clear` drop them. |
+| OpDegraded | Items within their cache period keep serving, and for one more period after it ([Held key](#held-key-while-the-token-cannot-be-read)); other misses answer `error` with `op_failed`, `op_timeout` or `token_unreachable` in the audit. Exit: the next miss that succeeds. |
 | Unavailable | Sockets and MCP answer "the authentication module is not running"; **no client reads 1Password itself**, so a restart loop cannot burn the account limit. Exit: the shared child lifecycle restarts it, no attempt limit. |
 
 Admin request: `Received -> Identified (admin) -> EntryChecked (grant, revoke, import only, when an entry is registered) -> Applied`, with `Refused(denied)` at either check (audited). Entry: `Unregistered -> Registered(path, sha256)` by `entry.set` (an admin; never cleared, only replaced). A changed entry program is `Registered` with a stale sha256 and every grant / revoke is refused until Rai re-registers it (`auth-admin entry-set`).
