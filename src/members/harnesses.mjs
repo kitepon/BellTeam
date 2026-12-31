@@ -1,11 +1,12 @@
 // Bot harness ids. ALL_ is what the wire and stored data may carry (structure only); MEMBER_ is this module's own profile list, which hides the
-// developer-only gemini-web (gemini-web README §6). A published members archive carries the public profile (false) while its Body may be developer,
-// so the child never trusts its own list for gemini-web: createHarnessGate asks the parent, the only holder of the Body's profile.
+// developer-only harnesses (gemini-web README §6, docs/architecture/opencode-seat.md). A published members archive carries the public profile (false)
+// while its Body may be developer, so the child never trusts its own list for them: createHarnessGate asks the parent, the only holder of the Body's profile.
 import { developerAccessAllowed } from '../distribution-profile.mjs'
 
 const BASE = ['claude', 'codex', 'grok', 'cursor', 'antigravity']
-export const ALL_MEMBER_HARNESSES = Object.freeze([...BASE, 'gemini-web'])
-export const MEMBER_HARNESSES = Object.freeze([...BASE, ...(developerAccessAllowed ? ['gemini-web'] : [])])
+const DEVELOPER = ['gemini-web', 'opencode']
+export const ALL_MEMBER_HARNESSES = Object.freeze([...BASE, ...DEVELOPER])
+export const MEMBER_HARNESSES = Object.freeze([...BASE, ...(developerAccessAllowed ? DEVELOPER : [])])
 
 const refused = () => Object.assign(new Error('MEMBERS_INPUT_INVALID'), { code: 'MEMBERS_INPUT_INVALID', outcome: 'not_accepted', status: 400 })
 
