@@ -1,7 +1,17 @@
 model {
   diagnostics = module '診断' {
     description 'diagnostics業務内部・固有channel/entry/probe・factory/閉dispatcher・同state restore・close-drain・既report/code/集約/唯一writer/管理GET契約。親facade/組立と共通ledgerはモリー、runnerはエピネル、BugHubはフラジャイル'
-    p_diagnostics = port 'diagnostics'
+    p_diagnostics = port 'diagnostics' {
+      metadata { entry ['src/diagnostics.mjs#Diagnostics', 'src/diagnostics.mjs#createDiagnosticsAdminServer', 'src/diagnostics.mjs#moduleRestartLimitProblems', 'src/diagnostics.mjs#moduleChildExitReport'] }
+    }
+    p_failure_details = port '失敗の詳細' {
+      description '他の部品が失敗のコードと詳細を診断報告の形にする共有の補助'
+      metadata { entry 'src/diagnostic-report-context.mjs' }
+    }
+    p_child = port '診断の子プロセス' {
+      description 'runtimeが子プロセスを起動して通信するfile。組立と配布も同じ互換値をprotocolから読む'
+      metadata { entry ['src/diagnostics-entry.mjs', 'src/diagnostics-ipc.mjs', 'src/diagnostics-protocol.mjs'] }
+    }
   }
 
   diagnostics -[unclassified]-> runtime.p_module_runner
