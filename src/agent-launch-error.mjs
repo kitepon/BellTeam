@@ -12,6 +12,7 @@ const MACHINE_HARNESSES = new Map([
   ['antigravity-machine', 'antigravity-machine'],
   ['cursor-machine', 'cursor-cli'],
   ['grok-machine', 'grok-cli'],
+  ['opencode-machine', 'opencode-machine'],
 ])
 export const isMachineHarness = harness => MACHINE_HARNESSES.has(harness)
 export const baseHarness = harness => MACHINE_HARNESSES.get(harness) ?? harness

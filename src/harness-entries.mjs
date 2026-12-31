@@ -20,7 +20,7 @@ const REGISTRY = fileURLToPath(new URL('../config/harness-products.json', import
 const OVERLAY = process.env.BELLTEAM_HARNESS_OVERLAY ?? '/srv/bellteam/shared/tools/harness-products.local.json'
 // Personal MCPs (the Owner's own list) go to every harness but gemini, whose entry is antigravity's.
 const PERSONAL = 'personal-mcps'
-const PERSONAL_HARNESSES = ['claude', 'codex', 'grok', 'cursor', 'antigravity']
+const PERSONAL_HARNESSES = ['claude', 'codex', 'grok', 'cursor', 'antigravity', 'opencode']
 const execFileAsync = promisify(execFile)
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 // E1 merge rule (contract v1.1): the product's declared keys win; existing keys it does not declare stay; env merges by key (E1 wins), so env:{} clears nothing.
@@ -44,9 +44,28 @@ export function mergeProducts(commercial, overlay, report = () => {}) {
   return list
 }
 
+// OpenCode (2.x) config: mcp.servers.<name> = {type:'local', command:[...], environment} | {type:'remote', url, headers}. Products declare no
+// opencode entry, so it is made from the claude one. shortcut: headersHelper has no OpenCode form and is dropped; add one when OpenCode has it.
+export const opencodeEntry = ({ command, args = [], env, url, headers }) => url === undefined
+  ? { type: 'local', command: [command, ...args], ...(env ? { environment: env } : {}) }
+  : { type: 'remote', url, ...(headers ? { headers } : {}) }
+
+// Upserts `servers` ({name: opencode entry}) and removes `remove`; other servers and keys stay, as do keys the user added to an entry of the same type.
+export async function writeOpencodeServers(home, servers, remove = []) {
+  const path = join(home, '.config/opencode/opencode.json')
+  const current = await readJson(path) ?? {}
+  const before = current.mcp?.servers ?? {}
+  const next = Object.fromEntries(Object.entries(before).filter(([name]) => !remove.includes(name)))
+  for (const [name, entry] of Object.entries(servers)) next[name] = next[name]?.type === entry.type ? { ...next[name], ...entry } : entry
+  if (isDeepStrictEqual(before, next)) return
+  await mkdir(dirname(path), { recursive: true })
+  await writeAtomic(path, { ...current, mcp: { ...current.mcp, servers: next } })
+}
+
 // One personal MCP record -> the harness's native entry (secrets stay in the seat's own config; only the Body's store and this write carry them).
 const personalEntry = (harness, record) => {
   const optional = (key, value) => value === undefined ? {} : { [key]: value }
+  if (harness === 'opencode') return record.transport === 'stdio' ? { command: record.command, ...optional('args', record.args), ...optional('env', record.env) } : { url: record.url, ...optional('headers', record.headers) }
   if (record.transport === 'stdio') return { ...(harness === 'claude' ? { type: 'stdio' } : {}), command: record.command, ...optional('args', record.args), ...optional('env', record.env) }
   if (harness === 'claude') return { type: 'http', url: record.url, ...optional('headers', record.headers) }
   if (harness === 'codex') return { url: record.url, ...optional('http_headers', record.headers) }
@@ -174,7 +193,12 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
       for (const part of skipped) report(`BellTeam 権限 ${product}: ${part} は適用しません`)
       for (const item of servers) {
         // wrap: 'mcp-lazy' transforms each entry when BellTeam's relay is executable (no relay: the raw entry). A failed transform skips that entry only (the seat keeps its current one).
-        try { items.push({ ...item, product, entry: wrap && relay ? await wrapEntry(run, relay, env, home, product, item.harness, item.entry, idleStop) : item.entry }) } catch (error) {
+        try {
+          const entry = wrap && relay ? await wrapEntry(run, relay, env, home, product, item.harness, item.entry, idleStop) : item.entry
+          items.push({ ...item, product, entry })
+          // OpenCode has no E1 entry of its own: it takes the claude one, as wrapped.
+          if (item.harness === 'claude') items.push({ ...item, harness: 'opencode', product, entry })
+        } catch (error) {
           report(`BellTeam MCP ${product}: ${item.harness} の ${item.name} をmcp-lazyで包めなかったので現在の状態のままにします（${safeMessage(error)}）`)
         }
       }
@@ -236,6 +260,7 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
     cursor: item => mergeJson(join(home, '.cursor/mcp.json'), item),
     gemini: syncAntigravity,
     antigravity: syncAntigravity,
+    opencode: ({ name, entry }) => writeOpencodeServers(home, { [name]: opencodeEntry(entry) }),
   }
   // No Codex binary in this home is normal (users install their own CLIs): the Codex step is reported as skipped, never as a failure, and the next pass after Codex is installed does it (a532b2s5f).
   const noCodex = error => error?.code === 'ENOENT' && error?.syscall === 'spawn codex'
@@ -247,6 +272,7 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
     },
     cursor: ({ name }) => removeJson(join(home, '.cursor/mcp.json'), name),
     antigravity: ({ name }) => removeJson(join(home, '.gemini/config/mcp_config.json'), name),
+    opencode: ({ name }) => writeOpencodeServers(home, {}, [name]),
   }
   const done = item => applied[item.product].entries.push(`${item.harness}:${item.name}`)
   const failed = (item, error) => {
@@ -255,7 +281,7 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
     report(`BellTeam MCP ${item.product}: ${message}`)
   }
 
-  for (const harness of ['claude', 'grok', 'cursor', 'gemini', 'antigravity']) {
+  for (const harness of ['claude', 'grok', 'cursor', 'gemini', 'antigravity', 'opencode']) {
     for (const item of items.filter(entry => entry.harness === harness)) {
       try { await sync[harness](item); done(item) } catch (error) { failed(item, error) }
     }

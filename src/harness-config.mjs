@@ -8,7 +8,7 @@ import { runtimeEnvironment, runtimeHome } from './runtime-home.mjs'
 import { purgeBotsClaudeAutoMemory, pruneHomeCaches } from './bot-environment.mjs'
 import { defaultCallBridgeMcpUrl } from './distribution-profile.mjs'
 import { BELLTEAM_MCP_PATH, CALL_BRIDGE_MCP_PATH, SEAT_HEADER, SEAT_VARIABLE, LAUNCH_HEADER, LAUNCH_VARIABLE } from './seat-mcp.mjs'
-import { configureHarnessEntries, safeMessage } from './harness-entries.mjs'
+import { configureHarnessEntries, safeMessage, opencodeEntry, writeOpencodeServers } from './harness-entries.mjs'
 import { aitermEntryVars, aitermRegistration, aitermRelay, configureAitermHooks } from './aiterm-hooks.mjs'
 import { configureCursorInstructions } from './cursor-instructions.mjs'
 import { writeAtomic } from './json-file.mjs'
@@ -143,6 +143,9 @@ export async function writeHarnessConfig(bots, home = runtimeHome(), { callBridg
     mergeMcpConfig(join(home, '.cursor/mcp.json'), cursorMcp),
     writeAntigravityMcp(join(home, '.gemini/config/mcp_config.json'), aitermFor('antigravity'))
       .catch(error => report(`BellTeam Antigravity: MCP登録を適用できませんでした（${safeMessage(error)}）`)),
+    // OpenCode gets bellteam and call-bridge only through the launch (per-seat headers): one route per server.
+    writeOpencodeServers(home, { aiterm: opencodeEntry(aitermFor('opencode')) }, ['bellteam', 'call-bridge'])
+      .catch(error => report(`BellTeam OpenCode: MCP登録を適用できませんでした（${safeMessage(error)}）`)),
     purgeBotsClaudeAutoMemory([...bots.values()].map(bot => bot.project), { home }).catch(() => {}),
     withDeadline(pruneHomeCaches(home), 60_000).catch(error => report(`BellTeam cache: 古いキャッシュを消せませんでした（${safeMessage(error)}）`)),
   ])

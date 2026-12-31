@@ -81,6 +81,13 @@ export function createAuthMediationRepoRead({ controller }) {
   return { repoRead: ({ repository }) => call('repoRead.acquire', { repository }) }
 }
 
+// Parent-only port for an OpenCode credit seat (auth-mediation README F31): it answers with the raw Gemini API key, so only the execution launch gets it.
+// Nothing is cached; a module release without the method, or an unreachable child, is the outcome 'error'.
+export function createAuthMediationGeminiKey({ controller }) {
+  const call = makeCall(controller)
+  return { geminiKey: () => call('geminiKey.acquire', {}).catch(() => ({ ok: false, outcome: 'error' })) }
+}
+
 // Parent-only port for browser_sign_in (auth-mediation README F29): the login of the Bot the body authenticated, under that Bot's own grant. Handed to the browser service alone.
 export function createAuthMediationSeatBrowserLogin({ controller }) {
   const call = makeCall(controller)

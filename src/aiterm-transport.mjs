@@ -29,6 +29,7 @@ import { memoryPressure } from './memory-pressure.mjs'
 import { stoppedError } from './bot-execution-errors.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'
 import { antigravityModelId } from './antigravity-model-id.mjs'
+import { OPENCODE_MACHINE, providerOf, fuelOf, openCodeFuel, openCodeCreditOn, openCodeFailureRow, openCodeLaunchRow } from './opencode-fuel.mjs'
 import { aitermFailureCause, authenticationPreflightFailure, baseHarness, isMachineHarness, launchRefusal } from './agent-launch-error.mjs'
 import { harnessCliWait, harnessCliRefusal, HARNESS_NOT_INSTALLED } from './harness-cli-wait.mjs'
 import { GeminiWebSeats, REROUTE, rateLimitWait } from './gemini-web-seat.mjs'
@@ -53,6 +54,7 @@ const HARNESS = new Map([
   ['grok', 'grok-cli'],
   ['cursor', 'cursor-cli'],
   ['antigravity', 'antigravity-machine'],
+  ['opencode', OPENCODE_MACHINE],
 ])
 const codexAccountSession = (botId, session) => typeof session === 'string' && session.startsWith(`${botId}-1st-codex`)
   && /^[a-z0-9]+$/u.test(session.slice(botId.length + '-1st-codex'.length))
@@ -162,7 +164,9 @@ async function launchWithCodeMode(args, call, skipped = () => {}) {
 const MACHINE_HARNESS = 'claude-machine'
 const OPTIONAL_ACP = new Map([['grok-cli', 'grok-machine'], ['cursor-cli', 'cursor-machine']])
 const SEND_TEXT_MAX_BYTES = 60_000 // under Aiterm's 65,536-byte pty_send text limit, leaving room for the attachment lines
-const ACP_HARNESSES = new Set(['antigravity-machine', ...OPTIONAL_ACP.values()])
+const ACP_HARNESSES = new Set(['antigravity-machine', OPENCODE_MACHINE, ...OPTIONAL_ACP.values()])
+// Aiterm has no TUI harness for these: the member's harness is the machine harness itself.
+const MACHINE_ONLY = new Set(['antigravity-machine', OPENCODE_MACHINE])
 const machineFor = harness => OPTIONAL_ACP.get(harness) ?? (harness === 'codex-cli' ? 'codex-machine' : MACHINE_HARNESS)
 const recordUsesMachine = (record, harness) => record?.machine === true && record.harness === harness
 // Every Claude launch (main, fork, local or remote) asks for the machine harness (a471-all-container); launchWithMachine falls back once to the TUI.
@@ -197,6 +201,12 @@ function modeControlLines(harness, { interactionMode = 'default', runtimeMode = 
       { type: 'control', request: { subtype: 'set_auto_approve', enabled: !isSupervised } },
     ]
   }
+  if (harness === OPENCODE_MACHINE) {
+    return [
+      { type: 'control', request: { subtype: 'set_mode', modeId: isPlan ? 'plan' : 'build' } },
+      { type: 'control', request: { subtype: 'set_auto_approve', enabled: !isSupervised } },
+    ]
+  }
   if (harness === 'grok-machine') {
     return [{ type: 'control', request: { subtype: 'set_auto_approve', enabled: !isSupervised } }]
   }
@@ -225,7 +235,7 @@ async function applyModes(client, session_id, harness, modes) {
 }
 
 // seat-capabilities.md "Turbo baseline": these hosts start with auto_approve=false on every process start.
-const ASKING_ACP = new Set(['cursor-machine', 'grok-machine'])
+const ASKING_ACP = new Set(['cursor-machine', 'grok-machine', OPENCODE_MACHINE])
 const TURBO_CONTROL_LIMIT_MS = 5000
 const autoApproveLine = enabled => ({ type: 'control', request: { subtype: 'set_auto_approve', enabled } })
 function within(promise, ms) {
@@ -378,7 +388,7 @@ const resumedRunningFastKept = (bot, receipt) => bot.fastMode === true && receip
   && receipt.startup?.reason === 'turn_running' && receipt.fast_error?.code === 'FAST_MODE_UNCONFIRMED'
 
 export class AitermTransport {
-  constructor({ screenShareMs = SCREEN_SHARE_MS, resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, assertBrowserInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, geminiWebSeat = null, geminiWebImageTray = null, seatStream = null, localSeatMcp = null, rateLimitFallback = null, refastRetry = 30_000, launchGate = null, rulesRevision = null, killedWaitDelays = KILLED_WAIT_DELAYS_MS } = {}) {
+  constructor({ screenShareMs = SCREEN_SHARE_MS, resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, assertBrowserInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, geminiWebSeat = null, geminiWebImageTray = null, seatStream = null, localSeatMcp = null, openCode = null, openCodeKey = null, rateLimitFallback = null, refastRetry = 30_000, launchGate = null, rulesRevision = null, killedWaitDelays = KILLED_WAIT_DELAYS_MS } = {}) {
     this.killedWaitDelays = killedWaitDelays
     this.launchGate = launchGate
     this.backgroundSummary = backgroundSummary
@@ -433,6 +443,9 @@ export class AitermTransport {
     this.failureNotice = null // set by the assembly: ({ from, message }) => scheduler-scoped sendmessage to the sender
     this.remoteSeats = remoteSeats
     this.localSeatMcp = localSeatMcp
+    // opencode-seat.md: {creditEnabled(), key()}; null = the switch reads off and no key exists.
+    // opencode-seat.md: the switch (usage) and the key (runtime) arrive as separate ports; either one missing reads as off.
+    this.openCode = openCode || openCodeKey ? { creditEnabled: async () => await openCode?.creditEnabled() === true, key: openCodeKey ?? openCode?.key } : null
     // a451 (cli-not-installed.md): usage's harnessCli window. cliWaits: botId -> {code, action|null, terminalId, at}, a local Bot refused for a CLI that is not ready.
     this.harnessCli = harnessCli
     this.cliWaits = new Map()
@@ -836,7 +849,7 @@ export class AitermTransport {
   }
 
   localSeatMcpArgs(bot, harness) {
-    if (!['antigravity-machine', 'grok-machine'].includes(harness) || isRemoteBot(bot) || !this.localSeatMcp) return {}
+    if (!['antigravity-machine', 'grok-machine', OPENCODE_MACHINE].includes(harness) || isRemoteBot(bot) || !this.localSeatMcp) return {}
     const origin = `http://127.0.0.1:${this.localSeatMcp.internalPort}`
     const entry = path => ({ type: 'http', url: origin + path, headers: SEAT_MCP_LAUNCH_HEADERS, replace: true })
     return { mcp_config: { mcpServers: {
@@ -875,7 +888,11 @@ export class AitermTransport {
     const crossedProvider = !boundSession && !fallback && fallbackSession(bot.id, currentSession)
     const harness = HARNESS.get(bot.harness)
     if (!harness) throw Object.assign(new Error(`HARNESS_UNSUPPORTED: ${bot.harness}`), { code: 'HARNESS_UNSUPPORTED', effect: 'not_started' })
-    const antigravity = harness === 'antigravity-machine'
+    const antigravity = harness === 'antigravity-machine', opencode = harness === OPENCODE_MACHINE
+    // opencode-seat.md: main-server only (the Google sign-in is bound to this machine), and the fuel is checked before anything is prepared.
+    if (opencode && isRemoteBot(bot)) throw Object.assign(new Error('OPENCODE_REMOTE_UNSUPPORTED'), { code: 'OPENCODE_REMOTE_UNSUPPORTED', status: 409, effect: 'not_started',
+      publicMessage: 'OpenCodeは別の端末の席では使えません。' })
+    const fuel = opencode ? await openCodeFuel(bot.model, this.openCode) : null
     // a451: a local seat whose CLI is not ready is refused before anything is prepared; remote terminals run their own CLI.
     if (!isRemoteBot(bot)) this.requireCli(bot)
     // Audit F20: the slot choice only reads accounts state; it runs beside the startup preparation instead of after it.
@@ -914,8 +931,8 @@ export class AitermTransport {
     const observed = acp ? sharedObservation : null
     const keepAcp = acp && (recordUsesMachine(activeRecord, harness) || observed?.exists === true && observed.harness === acp)
     const freshAcp = acp && firstWake && (observed?.exists === false && observed.state === 'missing')
-    const selectedAcp = antigravity ? harness : (keepAcp || freshAcp ? acp : null)
-    const strictAcp = antigravity || keepAcp
+    const selectedAcp = MACHINE_ONLY.has(harness) ? harness : (keepAcp || freshAcp ? acp : null)
+    const strictAcp = MACHINE_ONLY.has(harness) || keepAcp
     const codexObserved = harness === 'codex-cli' && !legacyResume ? sharedObservation : null
     const useCodexMachine = keepCodexMachine
       || (harness === 'codex-cli' && !legacyResume && (
@@ -943,13 +960,14 @@ export class AitermTransport {
         ...(bot.model ? { model: bot.model } : {}),
         ...(bot.reasoningEffort ? { reasoning_effort: bot.reasoningEffort } : {}),
         // 既定はファストモードを使わない（オーナー裁定 2026-10-12）。共有の設定に残った値で起きないよう、必ず真偽で渡す。
-        ...(!legacyResume && !antigravity && selectedAcp !== 'grok-machine' ? { fast: bot.fastMode === true } : {}),
+        ...(!legacyResume && !antigravity && !opencode && selectedAcp !== 'grok-machine' ? { fast: bot.fastMode === true } : {}),
         ...(legacyResume ? { require_existing_resume: true } : {}),
         ...claudeLaunch(harness),
         ...(useCodexMachine ? { harness: 'codex-machine' } : {}),
         ...(selectedAcp ? { harness: selectedAcp } : {}),
         ...this.localSeatMcpArgs(bot, selectedAcp),
-        ...(antigravity && !setupTest ? { auto_approve: bot.runtimeMode !== 'supervised' } : {}),
+        ...((antigravity || opencode) && !setupTest ? { auto_approve: bot.runtimeMode !== 'supervised' } : {}),
+        ...(fuel ? { allowed_providers: [fuel.provider] } : {}),
       }
       // remote-seat.md (one launch path): a member bound to a terminal gets the terminal target, its folder, the launch context
       // and the seat MCP config on the same agent_launch; the existing checkpoint reruns after that async preparation.
@@ -972,7 +990,8 @@ export class AitermTransport {
       // A record this transport just closed (no hibernate) is gone: nothing to resume, so no extra pty_observe.
       // Read once: a wake that never reached agent_launch must not leave the skip behind.
       const closedHere = this.plainClosed.delete(bot.id)
-      if (!isRemoteBot(bot) && !execution && !setupTest && !closedHere) {
+      // An OpenCode resume always names its whole set (model, providers, key names), never the saved env names.
+      if (!opencode && !isRemoteBot(bot) && !execution && !setupTest && !closedHere) {
         const seen = priorObservation !== undefined ? priorObservation : observeShared ? sharedObservation : staleSeen ?? await this.observeForDispatch(bot, () => this.requireStopVersion(bot.id, version))
         resumeSavedEnv = seen?.exists === true && seen.state === 'hibernated' && seen.session_id === launchArgs.session_name
           && baseHarness(seen.harness) === baseHarness(launchArgs.harness)
@@ -983,7 +1002,7 @@ export class AitermTransport {
           this.requireStopVersion(bot.id, version)
           admissionCheck?.()
           return this.changeSession(bot, 'agent_launch', plain, { ...launchOptions,
-            ...(claudeLogin ? { claudeLogin } : {}), ...(remote ? { privateEnv: remote.privateEnv } : {}), ...(execution ? { execution } : {}),
+            ...(claudeLogin ? { claudeLogin } : {}), ...(remote ? { privateEnv: remote.privateEnv } : fuel?.privateEnv ? { privateEnv: fuel.privateEnv } : {}), ...(execution ? { execution } : {}),
             ...(resumeSavedEnv ? { resumeSavedEnv } : {}) })
         }
         const call = async plain => {
@@ -1114,6 +1133,10 @@ export class AitermTransport {
       // Aiterm's connectivity codes keep the message queued and arm terminals' observer (remote-seat.md "Pending delivery").
       if (remote) this.remoteSeats.launchFailed(bot, error)
       // Aiterm 0.70.116 masks it; the container log is its only home, so the next stopped start shows its screen.
+      if (opencode && !error.openCodeRow) {
+        const row = openCodeLaunchRow(bot.model, error)
+        if (row) Object.assign(error = writable(error), { openCodeRow: row, publicMessage: row.text })
+      }
       if (error?.startupScreenExcerpt) process.stderr.write(`BellTeam Aiterm: 起動で止まった席の画面（${bot.id}）:\n${error.startupScreenExcerpt}\n`)
       // TERMINAL_UNRESPONSIVE (a443): Aiterm may still have started the seat with this credential, so it is kept.
       if (remote && (!issuedLaunch || ['not_started', 'not_issued'].includes(error?.effect)) && error?.code !== 'TERMINAL_UNRESPONSIVE') await remote.revoke()
@@ -1263,7 +1286,7 @@ export class AitermTransport {
     const notResumable = () => Object.assign(new Error('RESUME_CAPABILITY_UNAVAILABLE'), { code: 'RESUME_CAPABILITY_UNAVAILABLE', effect: 'not_started' })
     const harness = baseHarness(reference.harness)
     await this.readRuntimeLaunches()
-    const supported = ['claude-code', 'codex-cli', 'antigravity-machine'].includes(harness) || OPTIONAL_ACP.has(harness)
+    const supported = ['claude-code', 'codex-cli'].includes(harness) || MACHINE_ONLY.has(harness) || OPTIONAL_ACP.has(harness)
     if (!supported || this.seatHarness(bot) !== harness
       || this.session(bot) !== reference.sessionId) throw notResumable()
     await this.client.environmentReady?.(bot.project)
@@ -1283,15 +1306,27 @@ export class AitermTransport {
       const stamp = claudeLogin ? await this.accounts.stamp('claude', claudeLogin) : null
       // remote-seat.md "Claude machine mode": a restart never changes a seat's mode; the launch record says which harness it woke with.
       const machine = isMachineHarness(reference.harness) || (await this.readRuntimeLaunches())[reference.sessionId]?.machine === true
-      const launchHarness = machine && harness !== 'antigravity-machine' ? machineFor(harness) : harness
+      const launchHarness = machine && !MACHINE_ONLY.has(harness) ? machineFor(harness) : harness
       const acp = ACP_HARNESSES.has(launchHarness)
+      // opencode-seat.md: the resume carries the saved profile's whole set. A credit model with the switch off is not resumed:
+      // the next delivery refuses it with its row, and nothing runs on the credit.
+      const current = this.resolveBot?.(bot.id) ?? bot
+      const opencode = harness === OPENCODE_MACHINE
+      if (opencode && fuelOf(current.model) === 'credit' && !await openCodeCreditOn(this.openCode)) return null
+      const fuel = opencode ? await openCodeFuel(current.model, this.openCode) : null
       let result
       try {
         result = await this.changeSession(bot, 'agent_launch', { harness: launchHarness, cwd: bot.project,
-          session_name: reference.sessionId, require_existing_resume: true, ...this.localSeatMcpArgs(bot, launchHarness) }, { ...options, ...(claudeLogin ? { claudeLogin } : {}) })
+          session_name: reference.sessionId, require_existing_resume: true, ...this.localSeatMcpArgs(bot, launchHarness),
+          ...(fuel ? { model: current.model, allowed_providers: [fuel.provider], auto_approve: current.runtimeMode !== 'supervised',
+            ...(current.reasoningEffort ? { reasoning_effort: current.reasoningEffort } : {}) } : {}) },
+        { ...options, ...(claudeLogin ? { claudeLogin } : {}), ...(fuel?.privateEnv ? { privateEnv: fuel.privateEnv } : {}) })
       } catch (error) {
         // An Aiterm without the machine harness cannot resume this seat: the same typed refusal as any resume it cannot do (the fresh continuation then falls back once).
         if (!acp && error?.code === 'AGENT_HARNESS_UNAVAILABLE') throw notResumable()
+        // opencode-seat.md: an expired sign-in or a missing key can show up first on a restart resume.
+        const row = opencode && openCodeLaunchRow(current.model, error)
+        if (row) Object.assign(error = writable(error), { openCodeRow: row, publicMessage: row.text })
         throw error
       }
       if (claudeLogin) await this.accounts.setSeat(bot.id, claudeLogin, stamp).catch(() => {})
@@ -1508,6 +1543,11 @@ export class AitermTransport {
         if (await this.limitedFallbackSeat(current, next)) return { botId: next.id, session: this.session(next), mode: 'deferred', reason: 'rate_limited' }
         const session = await this.restartNow(next, version, undefined, membersLease, admissionCheck)
         return { botId: next.id, session, mode: 'restart' }
+      }
+      // opencode-seat.md: the other fuel is another process set. Close the idle seat; the next delivery resumes the conversation with the new set.
+      if (next.harness === 'opencode' && providerOf(current.model) !== providerOf(next.model)) {
+        await this.openCodeClose(next)
+        return { botId: next.id, session: this.session(next), mode: 'deferred', reason: 'hibernated' }
       }
       const configuration = { session_id: this.session(next) }
       if (reapply || current.model !== next.model) configuration.model = next.model
@@ -1901,6 +1941,48 @@ export class AitermTransport {
     })()))
   }
 
+  // Hibernates a live idle OpenCode seat (the conversation stays); a busy one is left to end its turn.
+  async openCodeClose(bot, check = () => {}) {
+    const observed = await this.observeForDispatch(bot, check)
+    if (observed?.exists !== true || observed.state === 'hibernated') return true
+    if (observed.state !== 'idle') return false
+    const session = this.session(bot)
+    await this.changeSession(bot, 'pty_close', { session_id: session, hibernate: true })
+    this.machineStreams.stop(session)
+    return true
+  }
+
+  // True while the Bot's seat was launched on the credit and the switch is off.
+  async openCodeCreditOff(bot) {
+    if (bot.harness !== 'opencode') return false
+    const model = (await this.readRuntimeLaunches())[this.session(bot)]?.settings?.model
+    return fuelOf(model) === 'credit' && !await openCodeCreditOn(this.openCode)
+  }
+
+  // opencode-seat.md "switch turned off": idle credit seats close now; a busy one closes by the idle sweep after its turn.
+  async openCodeCreditChanged() {
+    const launches = Object.values(await this.readRuntimeLaunches())
+    for (const botId of new Set(launches.filter(record => record.harness === OPENCODE_MACHINE).map(record => record.botId))) {
+      const bot = this.resolveBot?.(botId)
+      if (!bot || !await this.openCodeCreditOff(bot) || !this.isIdle(bot.id)) continue
+      await this.memberOperation(bot, () => this.openCodeClose(bot)).catch(error =>
+        process.stderr.write(`BellTeam Aiterm: OpenCode credit seat not closed: ${bot.id}: ${error?.code ?? error?.message}\n`))
+    }
+  }
+
+  // opencode-seat.md "State: one seat's fuel", at the real send: refuse the credit while off, and never type into a seat of the other fuel.
+  async openCodeBeforeSend(bot, session, { check, membersLease }) {
+    const close = () => this.memberOperation(bot, () => this.openCodeClose(bot, check), { membersLease })
+    let fuel
+    try { fuel = await openCodeFuel(bot.model, this.openCode) } catch (error) {
+      if (error.code === 'OPENCODE_CREDIT_OFF' && await this.openCodeCreditOff(bot)) await close()
+      throw error
+    }
+    const record = (await this.readRuntimeLaunches())[session]
+    if (record?.harness !== OPENCODE_MACHINE || !record.settings?.model || providerOf(record.settings.model) === fuel.provider) return
+    if (!await close()) throw seatTurnRunning(Object.assign(new Error('OPENCODE_SEAT_BUSY'), { publicMessage: 'このBotは前のターンを実行中で、メッセージは送信されませんでした。終わった後に届けます。' }))
+  }
+
   stopForConfiguration(bot, { membersLease } = {}) {
     const expected = this.membersAdmission.capture()
     if (!membersLease) this.membersAdmission.assertOpen(expected)
@@ -2287,6 +2369,8 @@ export class AitermTransport {
           && (error.waitOutcome === 'rate_limited' || error.failureCategory === 'rate_limited')
         try {
           // update-hold.md H11: a Body update stopped this turn; the stopped row carries no delivery_error, so say why in words.
+          const refusedRow = cause?.openCodeRow ?? error.openCodeRow
+          if (!job.stopped && refusedRow) { try { await onInterim?.([refusedRow]) } catch { /* the failed status below is the record */ } }
           if (job.stopped && job.stopNotice) { try { await onInterim?.([{ text: job.stopNotice, kind: 'error' }]) } catch { /* the notice is best effort; the stopped status below is the record */ } }
           await (limited ? onStatus?.('delivered') : onStatus?.(job.stopped ? 'stopped' : 'failed', statusFailure, ...tracking))
           failureStatusSaved = true
@@ -2430,8 +2514,11 @@ export class AitermTransport {
   }
 
   async waitForTurnCompletion(job, delivery, onInterim, nativeCompletion) {
-    const interim = onInterim && job.follows
-      ? this.followInterim(delivery.session, delivery.receipt, onInterim, { from: delivery.steer?.interimFrom, client: job.native?.client }) : null
+    // opencode-seat.md "Failures": one row per failed turn, so the stream's own error words are not relayed for OpenCode.
+    const opencode = delivery.receipt?.harness === OPENCODE_MACHINE || job.bot.harness === 'opencode'
+    const relay = opencode && onInterim ? words => { const rest = words.filter(word => word.kind !== 'error'); return rest.length ? onInterim(rest) : undefined } : onInterim
+    const interim = relay && job.follows
+      ? this.followInterim(delivery.session, delivery.receipt, relay, { from: delivery.steer?.interimFrom, client: job.native?.client }) : null
     let completion
     try {
       completion = await (nativeCompletion ?? this.waitUntilDone(delivery.receipt, job.controller.signal, delivery.session, job, null))
@@ -2448,8 +2535,8 @@ export class AitermTransport {
         throw stoppedError()
       }
       // 記録にエラーの知らせが無い時（Grok・Cursor、記録に残らない利用上限）は、Aitermが返した理由を代わりに出す。
-      if (interim && !seen.error && String(error.message).startsWith('AITERM_TURN_'))
-        await onInterim([{ text: turnFailureWords(error.message), kind: 'error' }])
+      if ((opencode ? onInterim : interim && !seen.error) && String(error.message).startsWith('AITERM_TURN_'))
+        await onInterim([opencode && openCodeFailureRow(job.bot.model, error.failureReason) || { text: turnFailureWords(error.message), kind: 'error' }])
       throw error
     }
     await interim?.stop()
@@ -2896,7 +2983,7 @@ export class AitermTransport {
     if (typeof forkId !== 'string' || !forkId || forkId.length > 200 || typeof envelope !== 'string' || !envelope.trim())
       throw Object.assign(new Error('FORK_INVALID'), { code: 'FORK_INVALID', effect: 'not_started', status: 400 })
     // gemini-web serves its own fork (GeminiWebSeats.forkInquiry); an ACP machine main still refuses.
-    if (!this.onGeminiWeb(bot) && await this.seatAcpEvidence(bot).catch(error => { throw forkNotStarted(error) }))
+    if (bot.harness === 'opencode' || !this.onGeminiWeb(bot) && await this.seatAcpEvidence(bot).catch(error => { throw forkNotStarted(error) }))
       throw Object.assign(new Error('FORK_UNAVAILABLE: unsupported_harness'), { code: 'FORK_UNAVAILABLE', reason: 'unsupported_harness', effect: 'not_started', status: 409 })
     // fork.md B7: from the conversation child the callbacks and the lifetime are the registered delivery's, as for notify.
     let finishDelivery = () => {}
@@ -3270,12 +3357,16 @@ export class AitermTransport {
           check()
         }
       }
+      const opencode = bot.harness === 'opencode' && !fallbackSession(bot.id, session)
+      if (opencode) await this.openCodeBeforeSend(bot, session, { check, membersLease })
       try {
         if (executionJob) executionJob.deliveryStage = 'BOT_SEND_FAILED'
         if (executionJob) executionJob.nativeSession = session
         // Aiterm's pty_send resumes a hibernated record under its SAVED harness and accepts the input, so a harness change never meets
         // the refusal below: a hibernated seat of another harness takes the refusal's recovery (close, start fresh) before any send.
-        if (await this.hibernatedOtherHarness(bot, session) || await this.hibernatedStaleSettings(bot, session)
+        // pty_send would resume an OpenCode record with its saved set and no fuel check, so BellTeam wakes it.
+        if (opencode && (await this.observeForDispatch(bot, check))?.state === 'hibernated'
+          || await this.hibernatedOtherHarness(bot, session) || await this.hibernatedStaleSettings(bot, session)
           || !setupTest && !executionJob?.execution && await this.hibernatedPastResume(bot, session)) throw Object.assign(new Error('AGENT_SESSION_REQUIRED: hibernated seat of another harness or settings'),
           { code: 'AGENT_SESSION_REQUIRED', aitermResponseReturned: true, effect: 'not_started' })
         if (!setupTest) { await this.keepTurbo(bot, session, { beforeSend: true }); check() }
@@ -3446,6 +3537,8 @@ export class AitermTransport {
       const unusable = seatInputUnusable(error)
       if (unusable) error.code = unusable
       if (job && issued && !explicitlyUnsent(error)) job.inputMayHaveStarted = true
+      // opencode-seat.md C1: a busy (or not ready, or asking) OpenCode seat takes nothing. The receipt keeps the words and asks again; never close or relaunch.
+      if (error.code === 'BOT_SEND_BUSY' && (await this.readRuntimeLaunches())[session]?.harness === OPENCODE_MACHINE) throw seatTurnRunning(error)
       throw error
     }
   }
@@ -3636,10 +3729,11 @@ export class AitermTransport {
       }
       // error: harnessの記録でturnがAPIエラー等で打ち切られた（Aiterm 0.31.0）。本文を残して配送失敗にする。
       // failureCategory/limitText: the seat's own limit line for the account registry (harness-accounts.md).
-      const limit = { failureCategory: result.failure?.category ?? null, limitText: result.rate_limit ?? result.error ?? null }
+      const limit = { failureCategory: result.failure?.category ?? null, limitText: result.rate_limit ?? result.error ?? null,
+        ...(result.failure?.reason ? { failureReason: result.failure.reason } : {}) }
       if (result.outcome === 'error') throw Object.assign(new Error(`AITERM_TURN_ERROR: ${result.error ?? 'unknown'}`), { waitOutcome: result.outcome, turnCompleted: true, ...limit, ...(recoveryFailure ? { recoveryFailure } : {}) })
       // rate_limited: harnessの利用上限。Aitermが画面や記録から拾った上限の知らせを理由に残す。
-      if (result.outcome === 'rate_limited' && (result.rate_limit || recoveryFailure?.quotaExceeded)) throw Object.assign(new Error(`AITERM_TURN_RATE_LIMITED: ${result.rate_limit ?? result.error ?? 'confirmed quota exhaustion'}`), { waitOutcome: result.outcome, turnCompleted: true, ...limit, ...(recoveryFailure ? { recoveryFailure } : {}) })
+      if (result.outcome === 'rate_limited' && (result.rate_limit || result.failure?.reason || recoveryFailure?.quotaExceeded)) throw Object.assign(new Error(`AITERM_TURN_RATE_LIMITED: ${result.rate_limit ?? result.error ?? 'confirmed quota exhaustion'}`), { waitOutcome: result.outcome, turnCompleted: true, ...limit, ...(recoveryFailure ? { recoveryFailure } : {}) })
       // BugHub 7681ba25: an aiterm-wait that failed prints {ok:false, code} with no outcome; keep the code token so the row names it.
       const envelopeCode = result.ok === false && typeof result.code === 'string' && /^[A-Z][A-Z0-9_]{2,63}$/u.test(result.code) ? result.code : null
       // Aiterm's failure = {kind, probe, code, signal} (Elegg t00c1); only the closed kind and code tokens are kept.

@@ -10,7 +10,7 @@ import { baseHarness } from './agent-launch-error.mjs'
 const NATIVE_MS = 15_000, SUMMARY_MS = 600_000, READ_MS = 60_000
 // pty_list current_command of a listed seat that is not running (Aiterm agent lifecycle/resume states and "vanished"); one source for liveness (remote-seat.md "Seat liveness").
 export const dormantSeats = new Set(['stopping', 'hibernated', 'resuming', 'failed', 'unknown', 'vanished'])
-const HARNESSES = new Set(['codex-cli', 'claude-code', 'grok-cli', 'cursor-cli', 'antigravity-machine'])
+const HARNESSES = new Set(['codex-cli', 'claude-code', 'grok-cli', 'cursor-cli', 'antigravity-machine', 'opencode-machine'])
 const uuid = value => typeof value === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u.test(value)
 const launch = value => typeof value === 'string' && /^[0-9a-f]{32}$/u.test(value)
 const text = value => typeof value === 'string' && value.length > 0 && value.length <= 256

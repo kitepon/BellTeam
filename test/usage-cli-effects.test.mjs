@@ -16,7 +16,7 @@ const fake = replies => {
 const found = (path, version) => ({ stdout: `${path}\n${version}\n`, stderr: '', code: 0, signal: null })
 
 test('the vendor table refuses unknown harnesses before any process starts', async () => {
-  assert.deepEqual([...CLI_HARNESSES], ['claude', 'codex', 'grok', 'cursor', 'antigravity'])
+  assert.deepEqual([...CLI_HARNESSES], ['claude', 'codex', 'grok', 'cursor', 'antigravity', 'opencode'])
   const { run, calls } = fake([])
   const cli = createCliEffects({ run, place })
   for (const name of ['sh', '../x', 'claude; id', undefined, 'retired']) {
@@ -118,4 +118,12 @@ test('installs run one at a time even when the child asks for two', async () => 
   release()
   await Promise.all([first, second])
   assert.deepEqual(order, ['start @anthropic-ai/claude-code@latest', 'end @anthropic-ai/claude-code@latest', 'start @openai/codex@latest', 'end @openai/codex@latest'])
+})
+
+test('install: OpenCode runs its blocked postinstall from the user place', async () => {
+  const { run, calls } = fake([{ stdout: '', stderr: '', code: 0, signal: null }, found(`${place}/bin/opencode`, 'opencode v2.7.0')])
+  assert.deepEqual(await createCliEffects({ run, place }).install('opencode'), { version: '2.7.0' })
+  assert.equal(calls[0].command, 'bash')
+  assert.match(calls[0].args[1], /@opencode\/cli@latest.*postinstall\.mjs/u)
+  assert.equal(calls[0].args.at(-1), place)
 })
