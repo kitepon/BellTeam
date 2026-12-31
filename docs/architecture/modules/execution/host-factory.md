@@ -149,6 +149,15 @@ flowchart TD
   Q -.-> Read["reads served by the old engine until new running"]
 ```
 
+```mermaid
+stateDiagram-v2
+  [*] --> Running: initialize
+  Running --> HandedOver: quiesce(handover), exportState
+  HandedOver --> Retired: own jobs and watches settled, pending 0, disconnect
+  HandedOver --> Running: quiesce or export failed, resume
+  Retired --> [*]: nothing is written by this engine afterwards
+```
+
 | Contact | Contract |
 | --- | --- |
 | engine `quiesce(timeoutMs,{handover})` | Handover waits for nothing but a running initialization. No EXECUTION_BUSY. Without handover (the background cleanup of an engine that refused the handover) the full `idleNow()` drain, 60 s and EXECUTION_BUSY are unchanged; these never end an update. **Generation close (Body stop, 2026-12-04):** `dispose(target,{shutdown:true})` quiesces with `handover:true` (no drain, no BUSY) and calls `engine.disconnect({shutdown:true})`: `retire` skips the settled check and does not await `continuation.close()`. Live turns are not waited for; the next Body resumes them from `execution-activity.json`. `retire` also ends this engine's turn waits without settling them (wait-contract.md "Body shutdown ends turn waits"). Cause of the live-seat SIGKILL: the full drain (up to 60 s) ran under docker's 30 s grace. A deferred capacity intent does not stop a handover: `exportState` moves it to the successor. The former same-install-ID execution proof (`withInstallReconciliationProof` / engine `assertQuiescent`, refusing with EXECUTION_BUSY unless idle) had no production caller and is removed (2026-11-08). |
