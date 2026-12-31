@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-31T08:38:55Z",
-  "expiresAt": "2027-01-07T08:38:55Z",
+  "publishedAt": "2026-12-31T10:44:37Z",
+  "expiresAt": "2027-01-07T10:44:37Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9",
-      "versionId": "bf416071158bad23aaff5871576d48da6196e38d6e46b1f0a808d92ef85a574d",
+      "sourceCommit": "35e896f1d7ce420b5bb9cd06c57d26dcc4d4b001",
+      "versionId": "05aef245491a8ff12788971862deb40591be4f5aed926aefb3f424fe056f12d6",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T075742Z/execution-29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9-linux-amd64.tar.gz",
-          "bytes": 4170018,
-          "sha256": "bf416071158bad23aaff5871576d48da6196e38d6e46b1f0a808d92ef85a574d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T104425Z/execution-35e896f1d7ce420b5bb9cd06c57d26dcc4d4b001-linux-amd64.tar.gz",
+          "bytes": 4170223,
+          "sha256": "05aef245491a8ff12788971862deb40591be4f5aed926aefb3f424fe056f12d6"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T075742Z/execution-29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10943,
-          "sha256": "6777b4e902a6c5cba34e8b2eb69a66e6abae29224bb46dfb48c5182f1d5b4228"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T104425Z/execution-35e896f1d7ce420b5bb9cd06c57d26dcc4d4b001-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10892,
+          "sha256": "c4b45d68ddc0fc93b16216dab2e7017c96bacf31f1a806cbe088a8369c500b43"
         },
-        "signerCommit": "29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9"
+        "signerCommit": "35e896f1d7ce420b5bb9cd06c57d26dcc4d4b001"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "分身の起動が断られた時に、実行中のまま残らず、始められなかったことと理由が分かるようにしました。"
+        "端末がSSH接続を断った時に、送ったメッセージが失われずに待ち、後で端末へ届くようにしました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9",
-      "versionId": "9a8e8871ded784b45212377884c075ba3ac83dbc3ee4259ae89acabe7c0abd3c",
+      "sourceCommit": "35e896f1d7ce420b5bb9cd06c57d26dcc4d4b001",
+      "versionId": "23b248146b01c19f335b0601ee1c457f3404ceb2f895e464556b315025b6c32d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T075742Z/execution-29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9-linux-arm64.tar.gz",
-          "bytes": 4170019,
-          "sha256": "9a8e8871ded784b45212377884c075ba3ac83dbc3ee4259ae89acabe7c0abd3c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T104425Z/execution-35e896f1d7ce420b5bb9cd06c57d26dcc4d4b001-linux-arm64.tar.gz",
+          "bytes": 4170223,
+          "sha256": "23b248146b01c19f335b0601ee1c457f3404ceb2f895e464556b315025b6c32d"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T075742Z/execution-29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10986,
-          "sha256": "2a23c858d17c4731eff12f79aced59e67a9657229d9fa0d4993c67b810e19dab"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T104425Z/execution-35e896f1d7ce420b5bb9cd06c57d26dcc4d4b001-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10939,
+          "sha256": "efeeb50fc82edcdb32a5da3017d295ec6a25a9e68fed5b649c95968d5f48d650"
         },
-        "signerCommit": "29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9"
+        "signerCommit": "35e896f1d7ce420b5bb9cd06c57d26dcc4d4b001"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "分身の起動が断られた時に、実行中のまま残らず、始められなかったことと理由が分かるようにしました。"
+        "端末がSSH接続を断った時に、送ったメッセージが失われずに待ち、後で端末へ届くようにしました。"
       ]
     },
     {
@@ -707,15 +707,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "5e8654f2769fea12264a3af6f452aa86fad6befa",
-      "versionId": "sha256:496bc57d0870900db1eb2e7338be58566c7fe0502e74426af58a863249e7d1a4",
+      "sourceCommit": "35e896f1d7ce420b5bb9cd06c57d26dcc4d4b001",
+      "versionId": "sha256:2583d50bde7d8a8522a5f66e90355e37fbe986914cc6390ada00d8299a031a7e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:496bc57d0870900db1eb2e7338be58566c7fe0502e74426af58a863249e7d1a4"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2583d50bde7d8a8522a5f66e90355e37fbe986914cc6390ada00d8299a031a7e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -725,21 +725,20 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "Grokで、利用上限の後などの2回目以降の返答が、前の返答で終わったと扱われないようにしました。",
-        "終わった工程表への分身のメモを、繰り返し書き直そうとしないようにしました。"
+        "端末がSSH接続を断った時に、送ったメッセージが失われずに待ち、後で端末へ届くようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "5e8654f2769fea12264a3af6f452aa86fad6befa",
-      "versionId": "sha256:496bc57d0870900db1eb2e7338be58566c7fe0502e74426af58a863249e7d1a4",
+      "sourceCommit": "35e896f1d7ce420b5bb9cd06c57d26dcc4d4b001",
+      "versionId": "sha256:2583d50bde7d8a8522a5f66e90355e37fbe986914cc6390ada00d8299a031a7e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:496bc57d0870900db1eb2e7338be58566c7fe0502e74426af58a863249e7d1a4"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2583d50bde7d8a8522a5f66e90355e37fbe986914cc6390ada00d8299a031a7e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -749,8 +748,7 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "Grokで、利用上限の後などの2回目以降の返答が、前の返答で終わったと扱われないようにしました。",
-        "終わった工程表への分身のメモを、繰り返し書き直そうとしないようにしました。"
+        "端末がSSH接続を断った時に、送ったメッセージが失われずに待ち、後で端末へ届くようにしました。"
       ]
     },
     {
