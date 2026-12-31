@@ -73,6 +73,8 @@ Contract and state table: [lattice "AI stop"](../lattice/README.md). The chart s
 | Function | Input → output / state | Failure boundary |
 | --- | --- | --- |
 | `receive` | optional boolean `repeatable`; `true` is saved on the direct row, `false`/absent saves nothing | another type: `MESSAGE_INPUT_INVALID` |
+| `receive` | optional `roomSend` (1-64 chars), only for an Owner post to a Bot; saved as `room_send` on the direct row ([rooms.md](rooms.md#一回の送信は一行owner決定-k-vrq7g22026-12-31設計)) | otherwise: `MESSAGE_INPUT_INVALID` |
+| `captureReceipt('user.post')` | drops `roomSend` before the strict conversation-module check (integration, c1b) | keeping it: every room send refused |
 | `captureReceipt('direct.post')` | drops `repeatable` before the strict conversation-module check (the field is only between the Body and its receipts) | keeping it: `CONVERSATION_REQUEST_INVALID`, every chart prompt refused |
 | `settleRepeatable()` → settled IDs | called by resume before the first drain (wired by integration). Takes each queued `repeatable` row through `claims` (after any attempt in flight), re-reads it and appends `stopped` if still `queued`; clears `backoff`, `executionSources`, `toMain` | an append error reaches the caller, which logs it and resumes anyway; the rows left `queued` are delivered once |
 
