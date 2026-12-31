@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-31T01:05:20Z",
-  "expiresAt": "2027-01-07T01:05:20Z",
+  "publishedAt": "2026-12-31T01:23:13Z",
+  "expiresAt": "2027-01-07T01:23:13Z",
   "releases": [
     {
       "componentId": "usage",
@@ -709,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "3f38d7d19ddf7bbee69f65a01e5b4687d5b5070d",
-      "versionId": "sha256:3e65a7bbb8bff1b8dc5f35aba2713e3d8b89be17158cecf1f6bae4cf0e1e4640",
+      "sourceCommit": "570a1179a2abff66f54b67382af5595518b3699e",
+      "versionId": "sha256:898144d59fdfda71ee80b389a3198259be2ebb016723247f7b9a8c69fed15833",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3e65a7bbb8bff1b8dc5f35aba2713e3d8b89be17158cecf1f6bae4cf0e1e4640"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:898144d59fdfda71ee80b389a3198259be2ebb016723247f7b9a8c69fed15833"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -727,20 +727,25 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
+        "メモリが足りなくなった時は、席で動かしている重いコマンドから先に終了し、ほかの席や本体の処理が巻き込まれにくいようにしました。",
+        "AIをまとめて停止している間に時刻を過ぎた1回だけの予定は、再開した時に実行します。",
+        "AIをまとめて停止している間の工程表の催促は、再開後にたまって届かないようにしました。",
+        "これまでの版では、Codex の子の会話の記録が、写されないまま削除されることがありました。今回の版で直し、枝分かれや子を含むまとまりの単位で、残すか消すかを決めます。",
+        "外部の機器サービス（Tuya）の呼び出しで、使えない地域の指定「jp」を受け付けないようにしました。",
         "本体を更新する時に、使っていない古い部品の版を自動で消すようにしました。使っている版、戻し先の版、更新の途中の版は残します。消すのは本体が止まっている間だけで、空き容量は更新の後に順に増えます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "3f38d7d19ddf7bbee69f65a01e5b4687d5b5070d",
-      "versionId": "sha256:3e65a7bbb8bff1b8dc5f35aba2713e3d8b89be17158cecf1f6bae4cf0e1e4640",
+      "sourceCommit": "570a1179a2abff66f54b67382af5595518b3699e",
+      "versionId": "sha256:898144d59fdfda71ee80b389a3198259be2ebb016723247f7b9a8c69fed15833",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3e65a7bbb8bff1b8dc5f35aba2713e3d8b89be17158cecf1f6bae4cf0e1e4640"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:898144d59fdfda71ee80b389a3198259be2ebb016723247f7b9a8c69fed15833"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -750,6 +755,11 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
+        "メモリが足りなくなった時は、席で動かしている重いコマンドから先に終了し、ほかの席や本体の処理が巻き込まれにくいようにしました。",
+        "AIをまとめて停止している間に時刻を過ぎた1回だけの予定は、再開した時に実行します。",
+        "AIをまとめて停止している間の工程表の催促は、再開後にたまって届かないようにしました。",
+        "これまでの版では、Codex の子の会話の記録が、写されないまま削除されることがありました。今回の版で直し、枝分かれや子を含むまとまりの単位で、残すか消すかを決めます。",
+        "外部の機器サービス（Tuya）の呼び出しで、使えない地域の指定「jp」を受け付けないようにしました。",
         "本体を更新する時に、使っていない古い部品の版を自動で消すようにしました。使っている版、戻し先の版、更新の途中の版は残します。消すのは本体が止まっている間だけで、空き容量は更新の後に順に増えます。"
       ]
     },
