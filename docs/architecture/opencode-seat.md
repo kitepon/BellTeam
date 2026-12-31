@@ -111,7 +111,7 @@ The fuel check = provider of the model, and for `google` the switch. It runs bef
 ## Invariants
 1. No automatic move between trial and credit. `allowed_providers` holds only the chosen model's provider, so OpenCode's helper model and subagents stay on the same fuel.
 2. Only a credit seat, and the model-list read while the switch is on, ever receive the key. It is never written to an OpenCode config or credential file.
-3. The agent on a credit seat, and other seats of the same OS user, can read the key from the process. Closing the process does not take back a value already read. The protection is therefore on the key itself: restricted to the Gemini API, in its own project, with a hard spend limit in force. The switch stays off until all three are in force.
+3. The agent on a credit seat, and other seats of the same OS user, can read the key from the process. Closing the process does not take back a value already read. The protection is therefore on the key itself: restricted to the Gemini API, in its own project, with a hard spend limit in force. The hard limit is the Prepay account with auto-reload off: auto-reload stays off, because the monthly cap can overshoot for about 10 minutes and resets each month. The switch stays off until all three are in force. A leaked key can still use up the shared balance, which also stops the narration key. If the value ever appears in a conversation, log or tool output, tell the key custodian (Sakura), who replaces it. Accepted by Sakura for the first version on 2026-12-31; calling Gemini through the auth-mediation HTTP route is a later improvement.
 4. While the switch is off no turn starts on `google`.
 
 ## Module notes
