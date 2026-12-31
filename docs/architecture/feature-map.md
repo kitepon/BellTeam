@@ -61,6 +61,7 @@ flowchart LR
   m_conversation -->|"observation"| m_execution
   m_conversation -->|"fork"| m_execution
   m_diagnostics -->|"module-runner"| m_runtime
+  m_diagnostics -->|"loop-stall-log"| m_conversation
   m_distribution -->|"update"| m_runtime
   m_execution -->|"throughline-runner"| m_runtime
   m_execution -->|"harnessCli (installed, watch)"| m_usage
