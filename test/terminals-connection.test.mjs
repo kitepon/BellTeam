@@ -191,6 +191,29 @@ test('emits available on credential, observer and registry exits', async t => {
   assert.equal(seen.length, 4, 'one available edge for the armed observer')
 })
 
+test('core self-check: changes while one runs ask for exactly one more, and close joins it', async t => {
+  const stateRoot = await mkdtemp(join(tmpdir(), 'terminals-selfcheck-'))
+  t.after(() => rm(stateRoot, { recursive: true, force: true }))
+  const native = fakeNative()
+  const opens = []
+  const connect = native.connect
+  let release
+  native.connect = async request => { opens.push(request); await new Promise(resolve => { release = resolve }); return connect(request) }
+  const core = createTerminalsCore({ stateRoot, credentials: fakeSecrets(), adapter: native, probeClock: fastClock })
+  const until = async count => { while (opens.length < count) await new Promise(resolve => setTimeout(resolve, 5)) }
+  await core.registry.put({ terminalId: 'owner-macbook', host: '192.168.1.12', user: 'kite', os: 'macos', accountOwner: 'owner', sshKeyRef })
+  await until(1)
+  await core.registry.put({ terminalId: 'owner-macbook', user: 'kite2' })
+  await core.registry.put({ terminalId: 'owner-macbook', sshKeyRef })
+  assert.equal(opens.length, 1, 'joins the running check')
+  release()
+  await until(2)
+  const closed = core.close()
+  release()
+  await closed
+  assert.equal(opens.length, 2)
+})
+
 test('core mounts registry put/enroll, watch and target-mismatch reporting', async t => {
   const stateRoot = await mkdtemp(join(tmpdir(), 'terminals-core-'))
   t.after(() => rm(stateRoot, { recursive: true, force: true }))

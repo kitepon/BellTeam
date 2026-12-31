@@ -1,4 +1,6 @@
 import { dirname, join } from 'node:path'
+import { createRunner } from '../diagrams/runner.mjs'
+import selfCheckMachine from './self-check.machine.json' with { type: 'json' }
 import { createTerminalRegistry, INTERNAL_FIELDS } from './registry.mjs'
 import { OS_LABEL, isTerminalPath, workspaceRootOf } from './paths.mjs'
 import { message } from './messages.mjs'
@@ -274,19 +276,21 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
 
   // Server's own check (Trony 11/11 settings redesign): once per terminal at start and after each registry change,
   // so lastCheck shows state without a press. A failed one hands over to connection's non-AI observer (Trony 11/13).
-  const rechecks = new Map() // terminalId -> true when another change arrived while its self-check ran
+  // The self-check is self-check.machine.json, one runner per terminal: a change while it runs asks for one more.
+  const selfChecks = new Map() // terminalId -> runner
   function recheck(terminalId) {
     if (closing) return
-    if (rechecks.has(terminalId)) return void rechecks.set(terminalId, true)
-    rechecks.set(terminalId, false)
-    // Observation only: no first-use trust and no watch event, so a save keeps its own trust/key flow.
-    const work = connection.check(terminalId).catch(() => {}).finally(() => {
-      const again = rechecks.get(terminalId)
-      rechecks.delete(terminalId)
-      if (again) recheck(terminalId)
-    })
-    inflight.add(work)
-    work.finally(() => inflight.delete(work))
+    let runner = selfChecks.get(terminalId)
+    if (!runner) {
+      runner = createRunner(selfCheckMachine, { actions: { check: () => {
+        // Observation only: no first-use trust and no watch event, so a save keeps its own trust/key flow.
+        const work = connection.check(terminalId).catch(() => {}).finally(() => runner.send({ type: 'DONE' }))
+        inflight.add(work)
+        work.finally(() => inflight.delete(work))
+      } } })
+      selfChecks.set(terminalId, runner)
+    }
+    runner.send({ type: 'CHANGED' })
   }
 
   // In-memory observations ride on the projection so existing surfaces show them.
@@ -323,6 +327,7 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
     // Joins startup reconciliation and in-flight key work before the caller closes the credential provider.
     async close() {
       closing = true
+      for (const runner of selfChecks.values()) runner.stop()
       unwatchCredentials?.()
       await ready
       while (inflight.size) await Promise.allSettled([...inflight])
