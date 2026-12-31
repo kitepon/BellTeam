@@ -1009,6 +1009,41 @@ test('launch notice: transport.seatLaunch reads it for the current member; a bod
   assert.equal(new AitermTransport({ resolveBot: () => bot }).seatLaunch(bot.id), null)
 })
 
+test('a send the terminal refused (not_started) stays queued without observing away, closing or relaunching the seat', async () => {
+  for (const effect of ['not_started', 'possible']) {
+    const { root, calls, transport, member, remote } = await transportFixture()
+    try {
+      transport.resolveBot = () => member
+      transport.membersAdmission.trackCompletion = () => {}
+      remote.seats.terminals.connection.observe = () => {}
+      transport.observeForDispatch = async () => null
+      let woken = 0
+      transport.wake = async () => { woken++; return member.session }
+      transport.client.call = async (name, args, options) => {
+        calls.push({ name, args })
+        if (name !== 'pty_send') return { content: [], structuredContent: {} }
+        options?.admissionCheck?.()
+        const error = Object.assign(new Error('aiterm: CONNECTION_REFUSED: the terminal refused the SSH connection'),
+          { aitermResponseReturned: true, aitermErrorCode: 'CONNECTION_REFUSED', sendEffect: effect })
+        // AitermClient classifies a possible send as unknown.
+        if (effect === 'possible') Object.assign(error, { code: 'BOT_SEND_OUTCOME_UNKNOWN', effect: 'possible' })
+        throw error
+      }
+      const error = await transport.notify(member, 'hello', { membersLease: 'L',
+        queue: { context: 'direct', contextId: member.id, groupId: 'd-be234438', target: member.id },
+        onStatus: async () => {} }).then(() => null, failure => failure)
+      assert.equal(woken, 0)
+      assert.equal(calls.some(call => ['pty_close', 'agent_launch'].includes(call.name)), false)
+      if (effect === 'possible') assert.equal(error.remoteSeatNotStarted, undefined, 'a possible send is never requeued')
+      else {
+        assert.deepEqual(error.remoteSeatNotStarted, { schema: 'bellteam.remote-seat-not-started.v1', code: 'CONNECTION_REFUSED',
+          deliveryId: 'd-be234438', botId: member.id, terminalId: 'mac-1' })
+        assert.ok(remote.seats.waiting.get('mac-1').has(member.id), 'drains when the terminal answers')
+      }
+    } finally { await rm(root, { recursive: true, force: true }) }
+  }
+})
+
 test('not-started proof: a remote launch refused before agent_launch rejects with the delivery-bound proof; the failed status stays', async () => {
   const { root, calls, transport, member } = await transportFixture({ targetErrors: ['TARGET_MISMATCH'] })
   try {

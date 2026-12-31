@@ -306,6 +306,9 @@ const seatInputUnusable = error => error?.sendEffect === 'not_started' && SEAT_I
 const explicitlyUnsent = error => !sendOutcomeUnknown(error)
   && (error.sendEffect === 'not_started' || error.effect === 'not_started' || error.executionError?.effect === 'not_started'
     || ['AGENT_SESSION_REQUIRED', ...SEAT_INPUT_UNUSABLE, 'BOT_AWAITING_USER', 'BOT_IMAGE_UNSUPPORTED', 'AGENT_RESUME_PENDING', ...RESENDABLE].includes(error.code))
+// remote-seat.md "Send refused at the connection": the terminal never took the pty_send, so there is no seat to observe or close.
+const refusedAtConnection = (bot, error) => isRemoteBot(bot) && error.sendEffect === 'not_started'
+  && ['CONNECTION_REFUSED', 'UNREACHABLE'].includes(error.aitermErrorCode)
 // A conversation lease or an execution generation closed under the job (module swap).
 // BOT_UPDATE_HOLD (update-hold.md H2): refused before typing, so the saved receipt waits queued and the release drains it.
 const SWAP_CODES = ['CONVERSATION_NOT_ACCEPTED', 'EXECUTION_GENERATION_RETIRED', 'BOT_UPDATE_HOLD']
@@ -3322,6 +3325,7 @@ export class AitermTransport {
         // Typed resume refusals (AGENT_RESUME_FAILED / AGENT_RESUME_UNCONFIRMED) explicitly report input=not_sent,
         // so they never lock a bot out of dispatch (Owner rule 2026-11-07).
         if (sendOutcomeUnknown(error)) { recoveryExit(bot, 'outcome_unknown', error); throw error }
+        if (refusedAtConnection(bot, error)) { recoveryExit(bot, 'terminal_refused', error); throw error }
         const observed = await this.observeForDispatch(bot, check)
         const live = observed?.exists === true
         const turnRunning = live && (observed.state === 'busy' || observed.pending_child_deliveries > 0)
@@ -3410,6 +3414,8 @@ export class AitermTransport {
       if (receipt.mode === 'agent_dispatch') await this.removeRetainedImages(bot.id)
       return { receipt, imageFiles, session, untracked, steer: receipt.mode === 'agent_steer' ? steerFollow(result) : null }
     } catch (error) {
+      // Every send of this dispatch leaves here: wait for the terminal under the same ID (terminals' reachable drains it).
+      if (refusedAtConnection(bot, error)) { error.code ??= error.aitermErrorCode; this.remoteSeats?.launchFailed(bot, error) }
       await this.removeTemporaryImages(imageFiles)
       throw error
     }
