@@ -1,17 +1,20 @@
 model {
   terminals = module '端末接続' {
     description 'Terminal registry, SSH/sudo secret handles, host trust, reachability, sudo receipts, terminal CLI maintenance (every harness) and the terminal launch target. Lifecycle: execution; SSH/PTY: Aiterm; resolution: usage.'
-    p_registry = port 'registry'
-    p_reachability = port 'reachability'
-    p_connection = port 'connection'
-    p_trust = port 'trust'
-    p_folder = port 'folder'
-    p_workspace = port 'workspace'
-    p_docs_transfer = port 'docs-transfer'
-    p_tool_mirror = port 'tool-mirror'
-    p_project_instructions = port 'project-instructions'
-    p_privilege = port 'privilege'
-    p_maintenance = port 'maintenance'
+    p_registry = port 'registry' { metadata { entry ['src/terminals/core.mjs#put', 'src/terminals/core.mjs#requestKeyNow', 'src/terminals/core.mjs#removeKeyNow', 'src/terminals/registry.mjs#createTerminalRegistry'] } }
+    p_reachability = port 'reachability' { metadata { entry 'src/terminals/core.mjs#check' } }
+    p_connection = port 'connection' { metadata { entry 'src/terminals/connection.mjs#createTerminalConnection' } }
+    p_trust = port 'trust' { metadata { entry 'src/terminals/core.mjs#attestNow' } }
+    p_folder = port 'folder' { metadata { entry ['src/terminals/connection.mjs#folder', 'src/terminals/connection.mjs#folders'] } }
+    p_workspace = port 'workspace' { metadata { entry 'src/terminals/connection.mjs#workspace' } }
+    p_docs_transfer = port 'docs-transfer' { metadata { entry 'src/terminals/connection.mjs#docsSync' } }
+    p_tool_mirror = port 'tool-mirror' { metadata { entry 'src/terminals/connection.mjs#toolsMirror' } }
+    p_project_instructions = port 'project-instructions' { metadata { entry ['src/terminals/connection.mjs#writeInstructions', 'src/terminals/connection.mjs#removeInstructions', 'src/terminals/connection.mjs#writeClaudeHooks', 'src/terminals/connection.mjs#writeHarnessHooks'] } }
+    p_privilege = port 'privilege' { metadata { entry 'src/terminals/connection.mjs#resolveBinding' } }
+    p_maintenance = port 'maintenance' { metadata { entry 'src/terminals/connection.mjs#maintain' } }
+    p_assembly = port 'assembly' { metadata { entry 'src/terminals/core.mjs#createTerminalsCore' } }
+    p_paths = port 'path-rules' { metadata { entry 'src/terminals/paths.mjs#isTerminalPath' } }
+    p_messages = port 'messages' { metadata { entry ['src/terminals/messages.mjs#localizeText', 'src/terminals/messages.mjs#localizeValue'] } }
   }
 
   terminals -[unclassified]-> usage.p_settings
