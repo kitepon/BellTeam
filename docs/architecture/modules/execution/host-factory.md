@@ -157,7 +157,7 @@ flowchart TD
 | generation `quiesce(handover)` | No `waitActive()` and no 60 s bound. Dispose keeps both; generation close (shutdown) uses the handover quiesce, so it keeps neither. |
 | kept failure | Initialization still running: the replace waits for it (bounded by INITIALIZE_TIMEOUT 45 s). Protects a half-built engine from being exported. |
 
-### Engine exchange state
+## Engine exchange state
 
 ```mermaid
 stateDiagram-v2
