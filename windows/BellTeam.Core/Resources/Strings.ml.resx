@@ -1176,4 +1176,10 @@ AI തരം: {7}
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>പഴയ ഡാറ്റ</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>പഴയ ഡാറ്റ നീക്കലും മാറ്റലും</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>ഓട്ടോമേഷൻ</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>ഇവർക്ക് എത്തിയില്ല: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>എത്തിയെന്ന് ഉറപ്പില്ല: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>പൂർത്തിയായെന്ന് ഉറപ്പില്ല: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>നിർത്തി: {0}</value></data>
 </root>

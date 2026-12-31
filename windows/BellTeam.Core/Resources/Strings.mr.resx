@@ -1176,4 +1176,10 @@ AI प्रकार: {7}
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>जुना डेटा</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>जुना डेटा हटवणे आणि हलवणे</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>स्वयंचलन</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>यांना पोहोचले नाही: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>पोहोचल्याची खात्री नाही: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>पूर्ण झाल्याची खात्री नाही: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>थांबवले: {0}</value></data>
 </root>

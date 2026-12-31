@@ -1176,4 +1176,10 @@ Membres participants
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Dades antigues</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Suprimeix i mou dades antigues</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automatització</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>No s’ha lliurat a: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Lliurament sense confirmar: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Finalització sense confirmar: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>Aturats: {0}</value></data>
 </root>

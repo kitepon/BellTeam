@@ -1176,4 +1176,10 @@ AI வகை: {7}
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>பழைய தரவு</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>பழைய தரவை நீக்குதல் மற்றும் நகர்த்துதல்</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>தானியக்கம்</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>இவர்களுக்குச் சேரவில்லை: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>சேர்ந்ததா என உறுதிப்படுத்த முடியவில்லை: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>முடிந்ததா என உறுதிப்படுத்த முடியவில்லை: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>நிறுத்தப்பட்டது: {0}</value></data>
 </root>

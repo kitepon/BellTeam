@@ -1176,4 +1176,10 @@ AIの種類: {7}
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>古いデータ</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>古いデータの削除と移動</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>自動実行</value><comment> | sites: Workspace.SystemSender (sender name of the automatic runner, id "scheduler")</comment></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>、</value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0}ほか{1}人</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>届かなかった相手：{0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>届いたか確認できない相手：{0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>完了を確認できない相手：{0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>中断した相手：{0}</value></data>
 </root>

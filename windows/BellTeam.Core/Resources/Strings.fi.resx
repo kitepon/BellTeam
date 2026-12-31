@@ -1176,4 +1176,10 @@ Osallistujat
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Vanhat tiedot</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Vanhojen tietojen poisto ja siirto</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automaatio</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Ei toimitettu: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Toimitusta ei voitu vahvistaa: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Valmistumista ei voitu vahvistaa: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>Keskeytetty: {0}</value></data>
 </root>

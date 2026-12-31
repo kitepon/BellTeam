@@ -1176,4 +1176,10 @@ Deltakere
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Gamle data</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Slett og flytt gamle data</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automatisering</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Ikke levert til: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Levering ikke bekreftet: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Fullføring ikke bekreftet: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>Stoppet: {0}</value></data>
 </root>

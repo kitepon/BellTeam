@@ -1176,4 +1176,10 @@ AI రకం: {7}
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>పాత డేటా</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>పాత డేటా తొలగింపు, తరలింపు</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>ఆటోమేషన్</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>వీరికి చేరలేదు: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>చేరినట్లు నిర్ధారణ కాలేదు: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>పూర్తయినట్లు నిర్ధారణ కాలేదు: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>ఆపబడింది: {0}</value></data>
 </root>

@@ -1176,4 +1176,10 @@ AI ਦੀ ਕਿਸਮ: {7}
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>ਪੁਰਾਣਾ ਡਾਟਾ</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>ਪੁਰਾਣਾ ਡਾਟਾ ਮਿਟਾਓ ਤੇ ਤਬਦੀਲ ਕਰੋ</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>ਸਵੈਚਾਲਨ</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>ਇਨ੍ਹਾਂ ਨੂੰ ਨਹੀਂ ਪਹੁੰਚਿਆ: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>ਪਹੁੰਚਣ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>ਪੂਰਾ ਹੋਣ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>ਰੋਕਿਆ ਗਿਆ: {0}</value></data>
 </root>

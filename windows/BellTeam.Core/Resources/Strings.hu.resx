@@ -1176,4 +1176,10 @@ Résztvevők
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Régi adatok</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Régi adatok törlése és áthelyezése</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automatizálás</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Nem kézbesült: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>A kézbesítés nem erősíthető meg: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>A befejezés nem erősíthető meg: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>Leállítva: {0}</value></data>
 </root>
