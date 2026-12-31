@@ -219,12 +219,12 @@ Finding codes of Lattice: `connection_not_drawn`, `connection_not_in_code`, `anc
   "schema": "diagrams.model.v1",
   "tests": ["test/**", "**/*Tests/**"],
   "modules": [{ "id": "", "title": "", "description": "", "external": false, "source": [""], "parts": [{ "id": "", "source": [""] }], "ports": [{ "id": "", "title": "", "entry": ["path#symbol", "path", "path/"] }], "stores": [{ "id": "" }] }],
-  "connections": [{ "from": "", "to": "", "kind": "calls", "caller": ["path#symbol"], "callee": ["path#symbol"], "file": "", "line": 0 }],
+  "connections": [{ "from": "", "to": "", "kind": "calls", "caller": ["path#symbol", "path"], "callee": ["path#symbol", "path"], "file": "", "line": 0 }],
   "machines": [{ "id": "", "module": "", "file": "" }]
 }
 ```
 
-`from` and `to` are full ids (`module`, `module.part`, `module.port`, `module.store`). `callee` is empty for a `wire` to an external product and for `reads` and `writes`. A module's `source` holds `source` and `parentSource` of its `module.json`; the longest matching entry owns a file, as in `who-owns`. Test files are left out on both sides.
+`from` and `to` are full ids (`module`, `module.part`, `module.port`, `module.store`). A `caller` or `callee` without `#symbol` is a file whose top-level code does the work. `callee` is empty for a `wire` to an external product and for `reads` and `writes`. A module's `source` holds `source` and `parentSource` of its `module.json`; the longest matching entry owns a file, as in `who-owns`. Test files are left out on both sides.
 
 ### The snapshot
 
@@ -235,7 +235,7 @@ Finding codes of Lattice: `connection_not_drawn`, `connection_not_in_code`, `anc
   "commit": "40 hex",
   "previous_commit": "40 hex, or null for the first snapshot",
   "model": { "schema": "diagrams.model.v1" },
-  "modules": [{ "id": "", "botId": "", "file": "path of its module.c4", "moved": false, "functionView": "", "flows": [{ "view": "", "anchors": ["path#symbol"] }], "machines": [""], "neighbours": [{ "module": "", "direction": "in", "port": "", "botId": "" }] }],
+  "modules": [{ "id": "", "botId": "", "file": "path of its module.c4", "moved": false, "functionView": "", "flows": [{ "view": "", "anchors": ["path#symbol", "path"] }], "machines": [""], "neighbours": [{ "module": "", "direction": "in", "port": "", "botId": "" }] }],
   "mermaid": { "<view or machine id>": "text" },
   "findings": [{ "code": "", "key": [""], "modules": ["both ends"], "path": "", "line": 0, "detail": "", "write": "" }],
   "new_findings": [0]

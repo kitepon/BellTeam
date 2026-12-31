@@ -75,7 +75,7 @@ The names are invented. The id of a module is the name of its directory. The id 
 | `part` | an inner block; optional | `source`: files or directories of the module | with parts, every code file of the module is in exactly one |
 | `store` | saved or shared data | - | only one module writes to it |
 | `calls` | imports it and calls it | - | in both directions: used but not drawn, drawn but not used |
-| `injected` | gets the function handed in at start, or loads it with a computed `import()` | `caller` and `callee`, each `path#symbol` | both functions exist, each in its own module |
+| `injected` | gets the function handed in at start, or loads it with a computed `import()` | `caller` and `callee`, each `path#symbol` (top-level code: see below) | both exist, each in its own module |
 | `wire` | another process, HTTP, MCP, a socket, a worker; write which as the label | `caller`; also `callee`, unless the other side is `external` | the same, and every file that opens such a connection is the `caller` of one |
 | `reads`, `writes` | uses a store | `caller` | the function exists |
 | `unclassified` | made by the script that took over the old lists | replace it with one of the kinds above | always a mismatch |
@@ -85,7 +85,7 @@ The names are invented. The id of a module is the name of its directory. The id 
 - When both ends of a process or IPC connection stand in the same part, give the side that runs in the other process its own part, for example its entry file.
 - When no module owns the other side, end it at `system.p_programs` (git, tar and so on) or `system.p_internet`.
 - A step of a flow needs a drawn connection of any kind. An answer is written with `<-` and needs none of its own. A step that comes in from another module needs the connection that its owner draws; until it exists, begin the flow at your own side and ask that owner.
-- `caller` and `callee` are for the functions that really do it. The check proves that they exist, not that they are the right ones.
+- `caller` and `callee` name the function that really does it. The check proves that it exists, not that it is the right one. Only where top-level code does the work, as in the entry file of a process, name the file without `#symbol`; a directory is refused.
 
 ### When the other module has no fitting port
 

@@ -108,6 +108,13 @@ test('a flow edited in its function is named for reading', () => {
   assert.equal(status, 0); assert.match(out, /read again.*a_flow \(src\/b\/run\.mjs#run\)/u)
 })
 
+test('top-level code is named by its file, and a change of that file names the flow for reading', () => {
+  const { put, check } = repository({ 'src/a/main.mjs': 'export const started = 1\n', 'docs/architecture/modules/a/module.c4': A.replace("caller 'src/a/go.mjs#go'", "caller 'src/a/main.mjs'") })
+  put({ 'src/a/main.mjs': 'export const started = 2\n' })
+  const { status, out } = check()
+  assert.equal(status, 0, out); assert.match(out, /read again.*a_flow \(src\/a\/main\.mjs\)/u)
+})
+
 test('our own rules: undrawn step, second writer, unfinished connection, missing caller, file without a part, stray port', () => {
   const { put, check } = repository()
   put({

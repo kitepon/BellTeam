@@ -122,8 +122,8 @@ export async function readModel(repo, commit) {
     if (!['module', 'external', 'part'].includes(kinds.get(one.from))) add('connection_start', [one.from, one.to, one.kind], { ...here, detail: `"${one.kind}" starts at a ${kinds.get(one.from)}`, write: 'start it at the module or at one of its parts' })
     if (one.kind === 'unclassified') add('unclassified', [one.from, one.to], { ...here, detail: 'taken over from the old list; nobody has said how it works', write: 'replace it with calls, injected or wire' })
     if (['injected', 'wire', 'reads', 'writes'].includes(one.kind)) {
-      if (!one.caller.length) add('anchor_missing', [one.from, one.to, one.kind, 'caller'], { ...here, detail: 'no caller', write: "add metadata { caller 'path#symbol' }" })
-      if (!data && !one.callee.length && owners.get(target)?.source.length && !owners.get(target).external) add('anchor_missing', [one.from, one.to, one.kind, 'callee'], { ...here, detail: 'no callee', write: "add callee 'path#symbol' to its metadata" })
+      if (!one.caller.length) add('anchor_missing', [one.from, one.to, one.kind, 'caller'], { ...here, detail: 'no caller', write: "add metadata { caller 'path#symbol' }; only where top-level code does it, name the file alone" })
+      if (!data && !one.callee.length && owners.get(target)?.source.length && !owners.get(target).external) add('anchor_missing', [one.from, one.to, one.kind, 'callee'], { ...here, detail: 'no callee', write: "add callee 'path#symbol' to its metadata; only where top-level code does it, name the file alone" })
     }
     if (one.kind === 'writes') writers.set(one.to, (writers.get(one.to) ?? new Map()).set(source, here))
   }
@@ -158,8 +158,8 @@ export async function readModel(repo, commit) {
     const file = at.element[module.id].path, own = connections.filter(one => one.from.split('.')[0] === module.id), into = connections.filter(one => one.to.split('.')[0] === module.id)
     const functionView = views.find(view => view._type === 'element' && view.viewOf === module.id)?.id ?? ''
     const entries = new Map(modules.flatMap(one => one.ports.map(port => [port.id, port.entry])))
-    const flows = views.filter(view => view._type === 'dynamic' && view.sourcePath === posix.normalize(file)).map(view => ({ view: view.id, anchors: [...new Set(view.edges.flatMap(step => [step.source, step.target].flatMap(id => entries.get(id) ?? [])
-      .concat(connections.filter(one => (related(one.from, step.source) && related(one.to, step.target)) || (related(one.from, step.target) && related(one.to, step.source))).flatMap(one => [...one.caller, ...one.callee]))))].filter(anchor => anchor.includes('#')) }))
+    const flows = views.filter(view => view._type === 'dynamic' && view.sourcePath === posix.normalize(file)).map(view => ({ view: view.id, anchors: [...new Set(view.edges.flatMap(step => [step.source, step.target].flatMap(id => entries.get(id) ?? []).filter(entry => entry.includes('#'))
+      .concat(connections.filter(one => (related(one.from, step.source) && related(one.to, step.target)) || (related(one.from, step.target) && related(one.to, step.source))).flatMap(one => [...one.caller, ...one.callee]))))] }))
     const machineIdsHere = machines.filter(one => one.module === module.id).map(one => one.id), stateless = data.elements[module.id].metadata?.stateless
     // A product whose code is elsewhere has only its ports here.
     const old = pages.filter(path => path.startsWith(`${MODULES}/${module.id}/`) && /^\s*`{3}mermaid/mu.test(text.get(path))).map(path => path.slice(`${MODULES}/${module.id}/`.length))

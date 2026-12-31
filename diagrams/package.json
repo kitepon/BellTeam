@@ -15,7 +15,6 @@
   },
   "dependencies": {
     "@quolu/lattice": "0.141.0",
-    "@statelyai/graph": "2.8.0",
     "likec4": "1.62.0",
     "xstate": "5.33.5"
   }

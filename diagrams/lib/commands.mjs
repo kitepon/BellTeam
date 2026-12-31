@@ -57,8 +57,9 @@ export async function check(repo, { base = 'origin/main', all = false, module } 
     const result = refuse(before ? addedTo(before.findings, after.findings, renamesBetween(repo, start, head)) : [], before ? `${count(after.findings.length, 'known mismatch')}` : 'main has no diagrams in this system yet')
     const changed = new Set(git(repo, ['diff', '--name-only', '-z', start, head]).split('\0'))
     const near = read.modules.flatMap(one => one.flows).filter(flow => flow.anchors.some(anchor => changed.has(anchor.split('#')[0])))
-    const touched = new Set(near.length ? checkout.touched(start, head) : []), again = near.filter(flow => flow.anchors.some(anchor => touched.has(anchor)))
-    if (again.length) print(`read again, this change edits their functions: ${again.map(flow => `${flow.view} (${flow.anchors.filter(anchor => touched.has(anchor)).join(', ')})`).join('; ')}`)
+    // An anchor without a function is a file whose top-level code does the work: any change of it counts.
+    const touched = new Set(near.length ? [...changed, ...checkout.touched(start, head)] : []), again = near.filter(flow => flow.anchors.some(anchor => touched.has(anchor)))
+    if (again.length) print(`read again, this change edits their code: ${again.map(flow => `${flow.view} (${flow.anchors.filter(anchor => touched.has(anchor)).join(', ')})`).join('; ')}`)
     if (after.unjudged.length) print(`not judged: ${after.unjudged.map(one => `${one.count} ${one.reason}`).join(', ')}`)
     return result
   })
