@@ -1,22 +1,6 @@
 # H1 offline保存更新の配布入力
 
-商用構成/bin/packageはセンチ、installer/環境/pipe/writer検査/起動順はruntime、対象・CID・digestと通常反映結果は統合が持つ。[既供給図](../../distribution-details.md)と[runtime復旧図](../runtime/recovery.md)へ接続する。これは供給入力の実装図で、製品正式公開やH1更新全体の完成を示さない。
-
-```mermaid
-flowchart TD
-  Product[正式Aiterm公開物のsource/bin/schema/実bytes] --> Image[配布imageの実同梱物を照合]
-  Old[固定旧normalのstate volumeとHOME bind] --> Model[readonly checkpoint helperを正規化保存]
-  Image --> Model
-  Model --> Offline[runtime: exact旧CID停止・writer不在後にUID1000でCLI実行]
-  Offline --> Pipe[runtime: raw bundleとsafe receiptを分離]
-  Pipe --> Private[既1001 privateへ0600耐久保存]
-  Prefix[通常入力: optional prefix / 既定prefix] --> Select[runtime installer: 既保存世代を付けて新volume名を固定]
-  Select --> New[新normal: 同path・空の別state backing]
-  New --> Restore[runtime: 新本体lock後/bootstrap前restore]
-  Private --> Restore
-  Restore --> Adopt[runtime/統合: 対象・digest・新backingとboot採用]
-  Adopt --> Start[通常bootstrap]
-```
+商用構成/bin/packageはセンチ、installer/環境/pipe/writer検査/起動順はruntime、対象・CID・digestと通常反映結果は統合が持つ。[供給の説明](../../distribution-details.md)と[runtime復旧図](../runtime/recovery.md)へ接続する。これは供給入力の実装の説明で、製品正式公開やH1更新全体の完成を示さない。
 
 | 配布入力/全caller | 所有と契約 |
 | --- | --- |
