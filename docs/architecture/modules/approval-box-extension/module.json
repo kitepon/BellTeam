@@ -15,7 +15,7 @@
   "uses": [
     {
       "module": "approval-box",
-      "port": "bellteam client (client session on /v1: decisions, attachments GET, decisions carry (F8 claim and report), events, /me; connector /v1 pairing)"
+      "port": "bellteam client (client session on /v1: decisions, attachments GET, events, /me; connector /v1 pairing)"
     },
     {
       "module": "lattice",
