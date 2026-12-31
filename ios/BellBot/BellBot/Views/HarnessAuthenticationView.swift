@@ -302,9 +302,12 @@ struct HarnessAuthenticationView: View {
                         Label(limitLine, systemImage: "exclamationmark.triangle.fill").font(BellTheme.detailFont).foregroundStyle(BellTheme.warning)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text(progress.detail).foregroundStyle(progress.tone == .green ? BellTheme.ink : progress.tint)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("harness-auth-status")
+                    // OpenCode's wait line would ask for a code; the server's note below says what to paste.
+                    if !(flow.harness.id == "opencode" && progress == .waitingCode) {
+                        Text(progress.detail).foregroundStyle(progress.tone == .green ? BellTheme.ink : progress.tint)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("harness-auth-status")
+                    }
                     if progress == .done {
                         // 認証済みの画面で「いつ使うのか」を一文で。押す理由が無い時に押させない。
                         Label(flow.slot == nil && flow.harness.id != "claude" ? "\(flow.harness.usageText)。メンバーが認証の誤りで止まった時や、別のアカウントに替える時に認証し直します。"
