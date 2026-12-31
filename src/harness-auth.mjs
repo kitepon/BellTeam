@@ -112,6 +112,12 @@ export class HarnessAuth {
       // relogin: false (setup) never restarts a login that already works.
       const relogin = selected.relogin !== false && (harness !== 'antigravity' || selected.antigravityRelogin === true
         && (await this.call(harness, 'status', {}, slot)).status === 'authenticated')
+      // Claude's token login always opens setup-token on start, so a slot that already works is asked first.
+      if (selected.relogin === false && harness === 'claude') {
+        // A parent older than this code refuses status under the setup roots: then start the login as before.
+        const current = await this.call(harness, 'status', {}, slot, previous).catch(() => null)
+        if (current?.status === 'authenticated') return this.snapshot(harness, current, slot)
+      }
       const receipt = await this.call(harness, 'start', relogin ? { relogin: true } : {}, slot, previous)
       // relogin を知らないAitermは引数を捨て、認証済みなら何も始めずに返す。始まっていない事を、認証済みと取り違えない。
       if (relogin && receipt.status === 'authenticated' && !receipt.session_id)
