@@ -649,7 +649,7 @@ source確認と共通登録は下の[親接点](#web受付の既知内蔵版へ�
 
 ## 実装所有の境界（2026-11-03）
 
-共通入口の認可・承認原本/profileと観測の接続・assembly、既契約内の通常main統合はモリーが持つ。公開契約の用途制限と裁定、全体設計・本番はRootが持つ。`src/http-gateway-process.mjs`の共通子起動停止/ready/同port交換はruntime、同fileのbuiltin選択/戻しとweb-gateway-control/固有update adapterはWeb（アドミ）が所有する。OLRW固定root記録writer/有限watch/取消/OS observerはruntime（エピネル）の実装所有。Root候補1775fa5とruntime所有移管19fad7fの既成功証跡を引き継ぎ、未採用候補のsourceや実供給・実権限はこの移管から成立しない。
+共通入口の認可・承認原本/profileと観測の接続・assembly、既契約内の通常main統合はモリーが持つ。公開契約の用途制限と裁定、全体設計・本番はRootが持つ。公開受付の`src/http-gateway.mjs`・`http-gateway-entry.mjs`・`http-gateway-process.mjs`と固有update adapterはWeb（アドミ）、`web-gateway-control.mjs`は共通入口が所有し、子の再起動とreadyの共通部品はruntimeのport越しに使う。OLRW固定root記録writer/有限watch/取消/OS observerはruntime（エピネル）の実装所有。Root候補1775fa5とruntime所有移管19fad7fの既成功証跡を引き継ぎ、未採用候補のsourceや実供給・実権限はこの移管から成立しない。
 
 ## Host Update adapterの接続
 

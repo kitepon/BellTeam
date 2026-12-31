@@ -52,7 +52,6 @@ views {
 
   dynamic view web_request {
     title 'アプリの要求を本体へ渡す'
-    system.p_internet -> web.child 'HTTPS /api/*・/healthz・upgrade'
     web.child -> integration.p_http_mcp '接続元を付けて転送'
     web.child <- integration.p_http_mcp '応答・SSE・WebSocket'
   }
