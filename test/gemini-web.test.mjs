@@ -11,6 +11,7 @@ import { GEMINI_REFUSAL_NOTICE, STEER_NOTE } from '../src/gemini-web/driver.mjs'
 import { resetIso } from '../src/gemini-web/gemini-page.mjs'
 import { createMemory } from '../src/gemini-web/memory.mjs'
 import { createCloneStore } from '../src/gemini-web/session-store.mjs'
+import { geminiLaunchText } from '../src/gemini-web-mount.mjs'
 
 // The tool-loop tests below run the old loop on purpose (pseudoMcp: true); the frozen default is tested at the end.
 const createDriver = options => createFrozenDriver({ pseudoMcp: true, connectorMention: '', ...options })
@@ -863,7 +864,7 @@ test('gw69: a consent card that kills a turn mid-way abandons the chat like a re
   await store.save('b', { chatUrl: 'https://gemini.google.com/app/keep', chars: 1, turns: 1 })
   const page = { ...fakePage([]), awaitReply: async () => { throw Object.assign(new Error('card stays'), { code: 'GEMINI_WEB_CONNECTOR_CONSENT' }) } }
   await assert.rejects(createDriver({ acquire: async () => page, store, hubFor: async () => ({ hub: createToolHub([]) }) }).run({ botId: 'b', text: 'x' }), /card stays/u)
-  assert.equal(page.stopped, true); assert.deepEqual(await store.load('b'), { chatUrl: null, chars: 0, turns: 1, chatTurns: 0 })
+  assert.equal(page.stopped, true); assert.deepEqual(await store.load('b'), { chatUrl: null, chars: 0, turns: 1, chatTurns: 0, rules: null })
 })
 
 const capDriver = async (replies, usedPerRound) => {
@@ -1568,10 +1569,10 @@ test('gw15b: reset stops the running turn, waits for it, and clears the saved ch
   await eventually(() => waiting)
   await driver.reset('b')
   assert.equal(page.stopped, true); assert.deepEqual(await run, { state: 'stopped' })
-  assert.deepEqual(await store.load('b'), { chatUrl: null, chars: 0, turns: 3, chatTurns: 0 })
+  assert.deepEqual(await store.load('b'), { chatUrl: null, chars: 0, turns: 3, chatTurns: 0, rules: null })
   const next = fakePage(['ok']); await createDriver({ acquire: async () => next, store, hubFor: async () => ({ hub: createToolHub([]) }), summary: async () => 'SUM' }).run({ botId: 'b', text: 'again' })
   assert.match(next.sent[0].text, /SUM/u, 'the cleared seat opens a new thread with the summary')
-  await driver.reset('idle'); assert.deepEqual(await store.load('idle'), { chatUrl: null, chars: 0, turns: 0, chatTurns: 0 }) // nothing running: it only clears
+  await driver.reset('idle'); assert.deepEqual(await store.load('idle'), { chatUrl: null, chars: 0, turns: 0, chatTurns: 0, rules: null }) // nothing running: it only clears
   const port = createGeminiWebSeatPort({ driver: { reset: async botId => botId + ' cleared', stop: async () => {} }, instructions: async () => '' })
   assert.equal(await port.reset('z'), 'z cleared')
 })
@@ -2019,6 +2020,23 @@ test('a blank chat of a clone gets the start context, addendum, task and newest 
   await c.run({ text: 'nudge' })
   assert.match(c.log.sent[1], /CTX[\s\S]*ADD[\s\S]*Your task:\ndo the task[\s\S]*did step one[\s\S]*nudge/u)
 })
+test('a chat started on other rules is left at the head of the next delivery, and kept on the same ones (gw-turn-rules)', async () => {
+  let text = 'RULES-1', rulesRevision = '1'.repeat(16)
+  const c = await cloneRig({ instructions: geminiLaunchText({ launchContext: async () => ({ text, rulesRevision }) }) })
+  await c.run({ addendumPrompt: 'ADD' })
+  assert.equal(c.log.atReply.rules, rulesRevision, 'the mid-turn save carries the revision')
+  await c.run({ text: 'same' })
+  assert.doesNotMatch(c.log.sent[1], /RULES/u)
+  text = 'RULES-2'; rulesRevision = '2'.repeat(16)
+  await c.run({ text: 'changed' })
+  assert.match(c.log.sent[2], /RULES-2[\s\S]*ADD[\s\S]*changed/u)
+  assert.equal((await c.record()).rules, rulesRevision)
+  const { rules, ...old } = await c.record() // a record from before the field: moved once
+  await c.store.save(old)
+  await c.run({ text: 'old record' }); await c.run({ text: 'after' })
+  assert.match(c.log.sent[3], /RULES-2/u); assert.doesNotMatch(c.log.sent[4], /RULES/u)
+})
+
 test('no record and no addendum, or an unreadable record, starts nothing (gw-clone-gone)', async () => {
   const c = await cloneRig()
   await assert.rejects(c.run(), { code: 'GEMINI_WEB_CLONE_GONE', status: 409, effect: 'not_started' })

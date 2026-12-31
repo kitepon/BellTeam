@@ -10,7 +10,7 @@ export const MAX_PASTE_CHARS = 15_000 // shortcut: guessed composer paste limit 
 export const GEMINI_WEB_AUTH_REQUIRED = 'GEMINI_WEB_AUTH_REQUIRED'
 // Owner order 2026-12-25: every send re-reads the chat, so a long one spends quota (README gw-turn-rollover).
 export const MAX_CHAT_TURNS = 20
-const BLANK = { chatUrl: null, chars: 0, chatTurns: 0 } // what every move to a blank chat resets
+const BLANK = { chatUrl: null, chars: 0, chatTurns: 0, rules: null } // what every move to a blank chat resets
 // Gemini Web ends a turn after a cap of tool calls (measured 2026-12-18: 11 on 4-neon, 22 on 4-carbon) and the page shows nothing; only the seat's call count can hint at it.
 // shortcut: the threshold is the smallest measured cap, and the count is a lower bound (aggregator calls that bypass seat-mcp and Google search are not counted); re-measure per model and replace.
 export const CAP_SUSPECT_CALLS = 10
@@ -73,7 +73,7 @@ export function createDriver({ acquire, acquireFork = null, cloneStoreFor = null
   return {
     // -> { state: 'done', text } | { state: 'awaiting_login' } | { state: 'stopped' }
     // model / reasoningEffort: an id from listModels and low|medium|high (null = leave as is); runtimeMode 'supervised' needs an approve function (none is wired yet: README section 3).
-    async run({ botId, sessionName = null, text, launchContext = '', images = [], files = [], mode = 'main', model = null, reasoningEffort = null, runtimeMode = 'turbo', approve = null, emit = () => {}, onSent = () => {}, cwd = null, addendumPrompt = null, signal = null }) {
+    async run({ botId, sessionName = null, text, launchContext = '', rulesRevision = null, images = [], files = [], mode = 'main', model = null, reasoningEffort = null, runtimeMode = 'turbo', approve = null, emit = () => {}, onSent = () => {}, cwd = null, addendumPrompt = null, signal = null }) {
       // mode 'fork' (ask_readonly side session): sessionName is its identity for stop, call count and seatId; a fresh chat in its own tab; no SessionStore read or write, so the parent's chat and abort state are never touched.
       // mode 'clone' (seat-clones SC2b): like a fork it has its own tab and identity, but it keeps its own record under cwd.
       const fork = mode === 'fork', clone = mode === 'clone', side = fork || clone, actorId = side ? sessionName : botId
@@ -105,8 +105,9 @@ export function createDriver({ acquire, acquireFork = null, cloneStoreFor = null
         // A /new at the start of a line starts a blank chat (README §3). A Bot DM arrives under an envelope line, so the first line is not the message.
         const fresh = NEW.test(text)
         if (fresh) text = text.replace(NEW, '$1')
-        // The turn cap is read only here, at the head of a delivery: its continuation rounds stay in one chat.
-        if (fresh || (!fork && session.chatTurns >= maxTurns)) Object.assign(session, BLANK)
+        // Rules and turn cap are read only here, at the head of a delivery: its continuation rounds stay in one chat.
+        const staleRules = session.chatUrl && rulesRevision && session.rules !== rulesRevision // gw-turn-rules
+        if (fresh || (!fork && (staleRules || session.chatTurns >= maxTurns))) Object.assign(session, BLANK)
         let url = await page.open(session.chatUrl)
         if (await page.loginRequired()) return { state: 'awaiting_login' }
         // Only the saved chat itself counts as resumed: a blank /app (redirect, expired chat) has no preamble or history, so start it like a new chat.
@@ -115,7 +116,7 @@ export function createDriver({ acquire, acquireFork = null, cloneStoreFor = null
         try { await configure() } catch (e) { if (e?.code === 'GEMINI_WEB_SELECTOR_BROKEN' && await page.loginRequired()) return { state: 'awaiting_login' }; throw e } // pressing Task while signed out lands on the signed-out page
         const carried = async () => (await memory?.read(botId))?.context || await summary(botId)
         const context = clone ? [launchContext, session.addendum].filter(Boolean).join('\n\n') : launchContext
-        const preamble = async () => { const memo = clone ? cloneMemory(session, text) : await carried(); return pseudoMcp ? buildPreamble({ launchContext: context, catalog: hub.catalog(), summary: memo }) : [context, memo].filter(Boolean).join('\n\n') }
+        const preamble = async () => { session.rules = rulesRevision; const memo = clone ? cloneMemory(session, text) : await carried(); return pseudoMcp ? buildPreamble({ launchContext: context, catalog: hub.catalog(), summary: memo }) : [context, memo].filter(Boolean).join('\n\n') }
         let prompt = session.chatUrl ? text : `${await preamble()}\n\n${text}`
         // Return from a fallback: this chat was recorded and nothing of it is pending, yet the newest work in the project is another session's. Its memory goes in once.
         let bridge = null, bridged = null

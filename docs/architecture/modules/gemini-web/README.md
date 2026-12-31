@@ -194,7 +194,7 @@ flowchart LR
 | タブ表 Map<botId, targetId>、CDP 接続 | browser | メモリ（本体再起動で消える。孤児タブは既存のスロット掃除が閉じる） |
 | botId ごとの chat URL・使用量（文字数・通算の往復数 `turns`・今のチャットの往復数 `chatTurns`）・今のチャットの決まりの版 `rules` | gemini-web `SessionStore` | 席の project 内 `<botProject>/.gemini-web/session.json`（席ごとに 1 ファイル）。読み書きは runtime `seat-process`（席ユーザー）で行い、本体プロセスは触らない |
 | fork の停止の鍵・タブ | gemini-web `driver`（`stops` は fork では `sessionName` 鍵）・`browser`（`acquireFork` のタブ） | メモリのみ。`SessionStore` には何も書かない。終われば `finally` で消える |
-| 分身の記録（chat URL・`addendum`・`task`・`recent`） | gemini-web `CloneStore` | `<cloneDir>/.gemini-web/session.json`。本体再起動で残り、`stop` で消える |
+| 分身の記録（chat URL・`rules`・`addendum`・`task`・`recent`） | gemini-web `CloneStore` | `<cloneDir>/.gemini-web/session.json`。本体再起動で残り、`stop` で消える |
 | 走っている分身の turn（`sessionName` ごと。BUSY と停止を決める） | gemini-web `seat-port` | メモリのみ。最初の await の前に登録し、turn の終わりで消える |
 | Google ログイン状態 | Google（Chromium の cookie） | gemini-web は読むだけ。`ready` として公開 |
 | 待機中の turn | execution の永続レシート（`cli-not-installed.md` と同じ列） | execution |
@@ -322,7 +322,7 @@ stateDiagram-v2
 flowchart LR
   EXEC["execution (キロ)\nrunClone / sendClone / stopClone"] -->|"run({mode:'clone', botId, sessionName, cwd, text, images, files, addendumPrompt?})"| GW["gemini-web"]
   EXEC -->|"stop({sessionName, botId, cwd})"| GW
-  GW -->|"席ユーザーで読み書き・削除"| REC["<cwd>/.gemini-web/session.json\n{chatUrl, chars, turns, chatTurns, addendum, task, recent}"]
+  GW -->|"席ユーザーで読み書き・削除"| REC["<cwd>/.gemini-web/session.json\n{chatUrl, chars, turns, chatTurns, rules, addendum, task, recent}"]
   GW -->|"acquireFork({botId, forkId: sessionName}) → 1 turn → close"| TAB["分身のタブ"]
   TAB -->|"@Bellteam Mcp (seatId: sessionName)"| MCP["seat-mcp（生きた分身の台帳で解決）"]
   GW -->|"ログイン切れで main の turn が無い時だけ"| MAIN["main のタブ（自動ログイン / Owner の画面）"]

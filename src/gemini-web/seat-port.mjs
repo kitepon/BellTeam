@@ -8,9 +8,13 @@ const NOTICE = 'Geminiにログインしていません。右ペインのブラ�
 // g0e: { data, mime } passes through (the caller's temp file is not readable here); a path is read.
 const loadImage = async image => (typeof image === 'string' ? { data: (await readFile(image)).toString('base64'), mime: 'image/png' } : image)
 
-// driver = createDriver(...) with page events; instructions(botId) -> launchContext text; login(botId) -> { ok } opens the owner login (browser-gemini-tab requestOwnerLogin).
+// driver = createDriver(...) with page events; instructions(botId) -> { text, rulesRevision } of the start context (a plain string carries no revision); login(botId) -> { ok } opens the owner login (browser-gemini-tab requestOwnerLogin).
 // waitLogin(botId) resolves when the Owner has logged in (polls the tab); it rejects when the tab is gone, which clears the wait so the next run tries again.
 export function createGeminiWebSeatPort({ driver, instructions, requestLogin = async () => ({ ok: true }), waitLogin = null, ensureGoogleLogin = null, retryAfterMs = 60_000, now = Date.now, listBudgetMs = 30_000, cloneStoreFor = null, openMainTab = async () => {}, stopBoundMs = 30_000 }) {
+  const startContext = async botId => {
+    const raw = await instructions(botId), { text, rulesRevision } = typeof raw === 'string' ? { text: raw } : raw
+    return { launchContext: text, rulesRevision: /^[a-f0-9]{16}$/u.test(rulesRevision) ? rulesRevision : null }
+  }
   // gw41/gw45/gw64: no hammering Google's login while a failed try is unresolved. Two marks (a models-tab try never blocks a seat's turn); each clears on a working login, on waitLogin settling, or after retryAfterMs, so nothing locks a seat out until restart.
   // gw67: one mark per botId (the models tab is its own key): every seat has its own browser profile, so another seat's try or success must never skip or clear this seat's login.
   const triedAt = new Map()
@@ -60,11 +64,11 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
     const entry = enter(sessionName), onAbort = () => entry.abort.abort()
     signal?.addEventListener('abort', onAbort, { once: true })
     try {
-      const launchContext = await instructions(botId)
+      const context = await startContext(botId)
       const attached = await Promise.all(images.map(loadImage))
       const go = () => {
         if (entry.abort.signal.aborted) throw fail('ABORT_ERR')
-        return driver.run({ botId, sessionName, cwd, addendumPrompt, text, launchContext, images: attached, files, mode: 'clone', model, reasoningEffort, runtimeMode, emit, signal: entry.abort.signal, onSent: () => emit({ kind: 'sent' }) })
+        return driver.run({ botId, sessionName, cwd, addendumPrompt, text, ...context, images: attached, files, mode: 'clone', model, reasoningEffort, runtimeMode, emit, signal: entry.abort.signal, onSent: () => emit({ kind: 'sent' }) })
       }
       let result = await go()
       if (result.state === 'awaiting_login' && !driver.busy(botId) && await cloneLogin(botId)) result = await go()
@@ -109,9 +113,9 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
       const aborted = () => { if (signal?.aborted) throw fail('ABORT_ERR') }
       signal?.addEventListener('abort', onAbort, { once: true })
       try {
-        const launchContext = await instructions(botId)
+        const context = await startContext(botId)
         const attached = await Promise.all(images.map(loadImage))
-        const go = () => { aborted(); return driver.run({ botId, sessionName, text, launchContext, images: attached, mode, files, model, reasoningEffort, runtimeMode, emit, onSent: () => emit({ kind: 'sent' }) }) }
+        const go = () => { aborted(); return driver.run({ botId, sessionName, text, ...context, images: attached, mode, files, model, reasoningEffort, runtimeMode, emit, onSent: () => emit({ kind: 'sent' }) }) }
         let result = await go()
         // A fork never touches the parent's login state: no auto-login, no Owner login pane, no wait, no ready/login_required change.
         if (fork) {
