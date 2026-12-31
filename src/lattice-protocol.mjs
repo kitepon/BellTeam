@@ -27,7 +27,9 @@ export const latticeRunReads = ({ args, input = null, name } = {}) => name === u
   || args[1] === '--help' || args[2] === '--help' // only these positions: a later "--help" can be a --message text of a write
   || (args[0] === 'plan' && (args[1] === 'create' || args[1] === 'backchain') && args.includes('--template'))
   || (args[0] === 'todo' && args[1] === 'independence' && (args.length === 2 || String(args[2]).startsWith('--'))) // independence without a subcommand only reads
-  || isPlanList(args) || (args[0] === 'plan' && args[1] === 'show') || (args[0] === 'todo' && (READ_TODO.has(args[1]) || (['note', 'notice'].includes(args[1]) && args[2] === 'list'))))
+  || isPlanList(args) || (args[0] === 'plan' && args[1] === 'show')
+  // The host's fetch of diagram stores writes no chart, so it takes no lane; `diagrams show` reads.
+  || (args[0] === 'diagrams' && args[1] === 'fetch') || (args[0] === 'todo' && args[1] === 'diagrams' && args[2] === 'show') || (args[0] === 'todo' && (READ_TODO.has(args[1]) || (['note', 'notice'].includes(args[1]) && args[2] === 'list'))))
 // Writes of one lane run one at a time, lanes beside each other (lattice-child.md: Call queue). `link` and the sweeps share the one Owner record file.
 // Read-only runs a caller may abort (README, Read-only cancel). `plan list` is a chart sync shared with other callers.
 export const latticeRunCancels = params => latticeRunReads(params) && !isPlanList(params.args)
@@ -76,7 +78,8 @@ function retentionResult(method, value) {
 }
 const TOKEN_CODE = /^[A-Z][A-Z0-9_]{0,63}$/u
 function cloneParams(method, params) {
-  if (method === 'clones.held') return latticeObject(params, ['botId', 'readyKeys', 'inProgressCloneTasks']) && sendText(params.botId, 128) && list(params.readyKeys, validTaskKey) && list(params.inProgressCloneTasks, cloneTask)
+  if (method === 'clones.held') return latticeObject(params, ['botId', 'readyKeys', 'inProgressCloneTasks'], ['drawingKeys']) && sendText(params.botId, 128) && list(params.readyKeys, validTaskKey) && list(params.inProgressCloneTasks, cloneTask)
+    && (params.drawingKeys === undefined || list(params.drawingKeys, validTaskKey))
   if (method === 'clones.dispatch') return latticeObject(params, ['botId', 'mainRunning', 'allowSpawn', 'nudgePrompt', 'readyTasks', 'inProgressCloneTasks']) && sendText(params.botId, 128)
     && typeof params.mainRunning === 'boolean' && typeof params.allowSpawn === 'boolean' && sendText(params.nudgePrompt, 8000) && list(params.inProgressCloneTasks, cloneTask)
     && list(params.readyTasks, task => latticeObject(task, ['taskKey', 'projectId', 'planKey', 'taskId', 'title', 'conflict']) && validTaskKey(task.taskKey) && str(task.title) && conflictValue(task.conflict))
@@ -148,7 +151,7 @@ const processWaitRow = item => item.source === 'process_wait' && ['connecting', 
 export function validateLatticeEffect(method, params) {
   if (!LATTICE_EFFECTS.includes(method)) throw latticeError('LATTICE_INVALID')
   if (method.startsWith('clones.') ? !cloneParams(method, params)
-    : method === 'members.list' ? !latticeObject(params, [], ['jobTitle']) || params.jobTitle !== undefined && typeof params.jobTitle !== 'boolean'
+    : method === 'members.list' ? !latticeObject(params, [], ['jobTitle', 'sessions']) || !['jobTitle', 'sessions'].every(key => params[key] === undefined || typeof params[key] === 'boolean')
     : method === 'claude.load' || method === 'reminders.read' || method === 'schedules.read' || method === 'schedules.selfRemoved' || method === 'aiControl.read' ? !latticeObject(params, [])
     : method === 'decisions.file' ? !latticeObject(params, ['title', 'context', 'options', 'requester', 'session_label']) || !sendText(params.title, 120)
       || !sendText(params.context, 20000) || !sendText(params.requester, 60) || !sendText(params.session_label, 200)
@@ -170,7 +173,8 @@ export function validateLatticeEffect(method, params) {
 export function validateLatticeEffectResult(method, value) {
   if (method.startsWith('clones.')) need(LATTICE_EFFECTS.includes(method) && cloneResult(method, value))
   else if (method === 'members.list') need(latticeObject(value, ['members']) && list(value.members, member =>
-    latticeObject(member, ['id', 'name', 'color', 'avatarVersion', 'deleting'], ['jobTitleId']) && str(member.id) && str(member.name)
+    latticeObject(member, ['id', 'name', 'color', 'avatarVersion', 'deleting'], ['jobTitleId', 'session']) && str(member.id) && str(member.name)
+    && (member.session === undefined || str(member.session))
     && str(member.color) && str(member.avatarVersion) && typeof member.deleting === 'boolean' && (member.jobTitleId === undefined || str(member.jobTitleId))))
   // delivery = the messenger's word (running, queued, steered, delivered, failed, ...) or 'refused' for a permanent refusal.
   else if (method === 'messages.send') need(latticeObject(value, ['delivery', 'deliveryId'], ['code']) && sendText(value.delivery, 64)

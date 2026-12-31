@@ -228,3 +228,76 @@ flowchart LR
 | Effect on the healthcheck | `module-update-service.py --health` is a new process with an empty memo; pruning bounds what it reads |
 
 Ships with the Body / host updater release.
+
+
+## Removal of old module releases
+
+Cause: `install()` in `scripts/install-web-gateway-release.py` publishes every module release to `<private>/<component>/releases/<sha256>` and nothing removed one; only the catalog store was pruned (`prune_catalogs`).
+
+Releases are moved aside only while no Body or module process exists, so no guard against a running one is needed. No RPC, no new process, no user step.
+
+```mermaid
+flowchart LR
+  Install[install.sh: old Body removed] --> Prepare[state-maintenance prepare]
+  Prepare --> Server[state-maintenance to-server, root, exclusive flock on private]
+  Records[state/COMPONENT-release.json] --> Server
+  Ledger[state/update-ledger/ledger.json] --> Server
+  Server -->|after migrateServerState returned: rename| Aside[(.remove-*)]
+  Aside --> Sweep[module-installer start: delete in background]
+```
+
+Port: `runStateMaintenance(command)` in `src/server-state-transfer.mjs`. It writes the command's one JSON line to stdout first; only for `to-server` it then calls `retireModuleReleases`. `prepareServerStateRuntime` and `migrateServerState` do not remove anything.
+
+### Why the window is safe
+
+| Who reads `<component>/releases` or `memory-code` | During `to-server` |
+| --- | --- |
+| Body, module children, seats, web-gateway | do not exist. They hold a shared lock on the private folder (`server-start.c`, `*-start.c`); the command runs under `flock -x -n` on it (`compose.state-maintenance.json`), so a leftover one makes it fail as before |
+| `install()`, execution install inspection | take the same shared lock |
+| run host, vendor host, call bridge | mount only `state` subpaths and tools, never the releases |
+| `body-preflight.mjs` | no lock; finishes before `install.sh` and reads current and previous only, which are kept |
+
+Every forward install and in-app update runs `install.sh`, which runs `prepare` and then `to-server` after it removed the old Body. When `migrateServerState` has returned for `to-server`, `state/` is in the private folder and the transaction record is gone, so a legacy layout cannot look like "nothing selected". A restart without `install.sh` (host reboot, memory limit, sidecar restart) and `install.sh --recover` remove nothing; that only postpones removal.
+
+### Keep rule
+
+A 64-hex directory in `<component>/releases` (the 13 components of the installer's allow list) is kept when it is one of:
+
+| Kept | Source |
+| --- | --- |
+| `currentVersionId`, `previousVersionId` | `state/<component>-release.json` |
+| `from.version` of the latest `completed` operation with `plan.scope == "component"` that has a step for the component (the rollback source, `update-module-executor.mjs`) | `state/update-ledger/ledger.json` |
+| `from.version` and `target.version` of the steps of every operation whose phase is not `completed` or `failed` (`unknown` is unfinished) | same ledger |
+
+`from` / `target` live on the ledger's plan entry (`plans[].steps`, matched by `operation.plan.planId`). Steps of `container` and `runtime-*`, and values with `origin == "builtin"`, name no release. Everything else is moved aside. An installed release that was never adopted, or one the catalog names but nothing selects, installs again by the normal path.
+
+Records are opened no-follow and must be regular, `1001:1001`, `0600`, one link; `state` (`0711`) and `state/update-ledger` (`0700`) must be directories of uid 1001 without group or other write. Limits: 4 KiB for an adoption record, 64 MiB for the ledger.
+
+| Read result | Effect |
+| --- | --- |
+| adoption record absent | nothing is selected by it |
+| adoption record unreadable, or wrong owner, mode, size, schema or field | keep all of that component |
+| ledger or its folder absent | it keeps nothing |
+| `state` or ledger unreadable, wrong schema, a non-builtin module version that is not 64-hex, or an operation whose plan is missing | keep every component |
+
+Protection: data needed to run or roll back a module is not deleted.
+
+### Move, then delete
+
+1. `to-server`: rename `<component>/releases/R` to `<component>/.remove-R.<uuid>`. Then list `memory/releases` again and rename every `memory-code/<sha>` without a release there to `memory-code/.remove-<sha>.<uuid>`, so a release that failed to move keeps its code. Skip that step if the listing fails other than by absence. `memory-code` stays `0555`. Sync the directories. Nothing is deleted here, so the stop does not grow with the pile.
+2. `module-installer` (`module-update-service.py`), at start and after its socket is published, deletes every `.remove-<sha>.<uuid>` in the component folders and `memory-code` in a background thread. It takes no lock on the private folder: nothing reads these names, `install.sh` removes the old `module-installer` before the window, and a held shared lock could only make the `flock -x -n` of the next maintenance refuse with the Body already stopped.
+3. A failure writes a fixed code to stderr (`MODULE_RELEASE_RETIRE_FAILED`, `MODULE_RELEASE_SWEEP_FAILED`), continues with the other entries, and never sets an exit code or stops the update.
+
+| State \\ event | to-server: kept by the rule | to-server: not kept | module-installer start | interrupted |
+| --- | --- | --- | --- | --- |
+| `releases/R` | `releases/R` | `.remove-R` | `releases/R` | `releases/R` (next `to-server`) |
+| `.remove-R` | `.remove-R` | `.remove-R` | deleted | `.remove-R` (next start) |
+
+Every `.remove-*` leaves at a later `module-installer` start; a catalog can install R again meanwhile under `releases/R`.
+
+### Limits
+
+- The first `to-server` with this code clears the existing pile.
+- Releases installed between two Body installs stay until the next one.
+- An operation left `unknown` keeps its releases while the ledger keeps the operation.
+- A host still on the legacy Host updater has no `module-installer`: releases are moved aside but the disk is not freed. Out of scope; main-server runs `module-installer`.

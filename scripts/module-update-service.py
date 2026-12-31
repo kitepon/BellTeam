@@ -33,6 +33,23 @@ RUNTIME = Path('/srv/bellteam/shared/tools/bellteam-runtime')  # runtime-code vo
 SOCKET = Path('/run/bellteam-updater')
 
 
+REMOVED = re.compile(r'\.remove-[a-f0-9]{64}\.[a-f0-9-]{36}')
+
+
+def sweep_removed_releases(private):
+    """Delete the releases that state maintenance moved aside; nothing reads these names, so no lock."""
+    installer = load_module('sweep_fixed_installer', 'install-web-gateway-release.py')
+    for parent in [private / name for name in sorted(host.MODULES)] + [private / 'memory-code']:
+        try: names = [name for name in os.listdir(parent) if REMOVED.fullmatch(name)]
+        except FileNotFoundError: continue
+        except OSError: names = []; sys.stderr.write('MODULE_RELEASE_SWEEP_FAILED\n')
+        for name in names:
+            try:
+                installer.remove_stage(parent / name)
+                installer.sync_directory(parent)
+            except Exception: sys.stderr.write('MODULE_RELEASE_SWEEP_FAILED\n')
+
+
 def reconciliation_bytes(value):
     return (json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(',', ':')) + '\n').encode()
 
@@ -485,6 +502,8 @@ def serve(updater, socket_directory):
                     try: host.refresh_catalog(updater); failed = False
                     except Exception: failed = True # Durable refresh.json records failure; accepted catalog still expires.
             threading.Thread(target=refresh, daemon=True).start()
+            if isinstance(updater, ModuleUpdater):  # container-update-service.py shares serve() and has no private folder
+                threading.Thread(target=sweep_removed_releases, args=(updater.private,), daemon=True).start()
             inode = path.lstat().st_ino
             try: server.serve_forever(poll_interval=0.2)
             finally:

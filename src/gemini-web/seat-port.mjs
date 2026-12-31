@@ -52,7 +52,7 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
     })().finally(() => logins.delete(botId)))
     return logins.get(botId)
   }
-  const runClone = async ({ botId, sessionName, cwd, text, images = [], addendumPrompt = null, model = null, reasoningEffort = null, runtimeMode = 'turbo', signal, emit = () => {} }) => {
+  const runClone = async ({ botId, sessionName, cwd, text, images = [], files = [], addendumPrompt = null, model = null, reasoningEffort = null, runtimeMode = 'turbo', signal, emit = () => {} }) => {
     if (signal?.aborted) throw fail('ABORT_ERR')
     if (!sessionName) throw fail('GEMINI_WEB_CLONE_NAME_REQUIRED')
     cloneFolder(cwd)
@@ -64,7 +64,7 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
       const attached = await Promise.all(images.map(loadImage))
       const go = () => {
         if (entry.abort.signal.aborted) throw fail('ABORT_ERR')
-        return driver.run({ botId, sessionName, cwd, addendumPrompt, text, launchContext, images: attached, mode: 'clone', model, reasoningEffort, runtimeMode, emit, signal: entry.abort.signal, onSent: () => emit({ kind: 'sent' }) })
+        return driver.run({ botId, sessionName, cwd, addendumPrompt, text, launchContext, images: attached, files, mode: 'clone', model, reasoningEffort, runtimeMode, emit, signal: entry.abort.signal, onSent: () => emit({ kind: 'sent' }) })
       }
       let result = await go()
       if (result.state === 'awaiting_login' && !driver.busy(botId) && await cloneLogin(botId)) result = await go()

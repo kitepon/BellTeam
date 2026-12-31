@@ -182,6 +182,23 @@ test('a gemini-web clone without its chat record is gone and reads absent', asyn
   assert.equal(f.calls.length, 0, 'no Aiterm call')
 })
 
+test('notify hands a gemini-web clone images the port can read, and files as bytes', async t => {
+  const f = await fixture(t), runs = []
+  f.transport.geminiWebSeats.owns = () => true
+  f.transport.geminiWebSeats.assertBrowserInput = () => {}
+  f.transport.geminiWebSeats.gate = () => {}
+  f.transport.geminiWebSeats.port = { run: async ({ text, images, files, emit }) => { runs.push({ text, images, files }); emit({ kind: 'sent' }); return { text: 'ok' } } }
+  f.bot.harness = 'gemini-web'
+  await f.transport.runClone(f.input())
+  await Promise.all(f.tracked)
+  await f.transport.notify(f.bot, 'look', { clone: { cloneId: CLONE, sessionName: NAME },
+    images: [{ data: 'aGk=', mime: 'image/jpeg' }, { path: '/shared/a.png' }], files: [{ name: 'note.txt', mime: 'text/plain', data: 'aGk=' }] })
+  await Promise.all(f.tracked)
+  assert.deepEqual(runs[1].images, [{ data: 'aGk=', mime: 'image/jpeg' }, '/shared/a.png'])
+  assert.match(runs[1].text, /^look\n\n[\s\S]*- note\.txt（text\/plain、2バイト）$/u)
+  assert.deepEqual(runs[1].files, [{ name: 'note.txt', mime: 'text/plain', size: 2, data: 'aGk=' }])
+})
+
 test('clone words before the answer reach the listener in order, ahead of the turn report', async t => {
   const f = await fixture(t), seen = []
   f.transport.readInterim = async () => ({ event_cursor: 1, words: [

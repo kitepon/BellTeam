@@ -15,6 +15,7 @@
     "test/ratchet-evaluator.test.mjs",
     "docs/architecture/modules/ratchet/",
     "test/ratchet-rules-port.test.mjs",
-    "test/ratchet-remote.test.mjs"
+    "test/ratchet-remote.test.mjs",
+    "test/ratchet-diagram-gate.test.mjs"
   ]
 }

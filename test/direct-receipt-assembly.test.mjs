@@ -66,6 +66,14 @@ test('parent saves while AI paused/child closed; mutex release and enabled event
   await f.direct.close(); assert.equal(f.listeners.size, 0)
 })
 
+// bug-paused-once-schedules: the lattice child marks chart prompts repeatable; the real capture port must accept it.
+test('a repeatable chart prompt passes the conversation capture port and stays repeatable on the saved row', async t => {
+  const f = await fixture(t)
+  const prompt = await f.conversation.run({ kind: 'bot', botId: 'bot-peer' }, () => f.direct.messenger.sendmessage({ from: 'bot-peer', target: 'bot-quincy', message: 'chart prompt', repeatable: true }))
+  assert.equal(prompt.delivery, 'queued')
+  assert.equal((await f.direct.receipts.store.records()).find(row => row.delivery_id === prompt.delivery_id).repeatable, true)
+})
+
 // peer-summary-prod-fix: the durable receipt path builds its callbacks from notificationCallbacks, so a Bot-to-Bot delivery carries onSummary
 // (the kind execution needs to hand the request summary back) and the summary becomes the log record both Bots' peer rows read.
 test('a Bot-to-Bot durable dispatch carries onSummary, which writes the delivery summary record', async t => {

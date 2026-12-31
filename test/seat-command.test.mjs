@@ -38,17 +38,17 @@ test('席launchは対象projectだけを渡し、server env指定/別tool/不一
   assert.equal(client.client, null)
 })
 
-test('the body-side Aiterm launch marker resets oom_score_adj to 0; an unmarked seat command keeps the seat bias', async t => {
+test('the command keeps the seat bias while its wrapper moves to 500; the body-side Aiterm launch marker keeps both at 0', async t => {
   const { execFile } = await import('node:child_process'), { promisify } = await import('node:util'), { mkdtemp, rm } = await import('node:fs/promises')
   const { tmpdir } = await import('node:os'), { join } = await import('node:path'), { fileURLToPath } = await import('node:url')
   const root = await mkdtemp(join(tmpdir(), 'oom-'));t.after(() => rm(root, { recursive: true, force: true }))
   const wrapper = fileURLToPath(new URL('../src/run-seat-command.mjs', import.meta.url))
   // start at the seat value (raising is always allowed), then run the post-UID wrapper only, never sudo/C
   const adj = (...env) => promisify(execFile)('/bin/sh', ['-c', 'echo 1000 > /proc/self/oom_score_adj; exec "$@"', 'sh', process.execPath, wrapper, root,
-    '--base-environment', '--', '/usr/bin/env', ...env, '/bin/cat', '/proc/self/oom_score_adj'], { env: { PATH: '/usr/bin:/bin', HOME: root } }).then(r => r.stdout.trim())
+    '--base-environment', '--', '/usr/bin/env', ...env, '/bin/sh', '-c', 'sleep 0.3; cat /proc/$PPID/oom_score_adj /proc/self/oom_score_adj'], { env: { PATH: '/usr/bin:/bin', HOME: root } }).then(r => r.stdout.trim())
   if (process.getuid() !== 1000) return t.skip('wrapper requires the seat UID')
-  assert.equal(await adj('BELLTEAM_OOM_BIAS=0', 'X=1'), '0')
-  assert.equal(await adj('X=1'), '1000')
+  assert.equal(await adj('BELLTEAM_OOM_BIAS=0', 'X=1'), '0\n0')
+  assert.equal(await adj('X=1'), '500\n1000') // wrapper, command
 })
 
 test('the seat wrapper loads an env.sh that leaves a background job without waiting, and a TERM during env.sh stops its process group', async t => {

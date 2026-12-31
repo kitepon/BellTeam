@@ -47,7 +47,7 @@ export function addCheckRefusal(bots, sender = null) {
 // sender: the seat that reads it, as for addCheckRefusal. Text only, never a refusal (README "Task-start reminder").
 export function startReminder({ projectId, plan, task }, sender = null) {
   const web = isGeminiWeb(sender)
-  return `着手しました（${projectId}/${plan}/${task}）。作業の前に、${web ? 'この工程が自分の担当範囲か、担当の役割と照らして確かめ' : `スキル ${OWNER_SKILL}（${ownerSkillPath(sender)}）の who-owns.mjs でこの工程が自分の担当範囲か判定し`}、対象範囲の設計図（機能図・データフロー図・状態遷移図）が存在し前工程の変更まで反映されているか確認してください（共通規範 SECTION diagrams）。バグ・障害修正はコードを触る前に上流の発生原因を一次根拠で特定してください（RULE completion.root-cause）。担当外、または設計図の未整備・更新漏れがある場合は、${web ? 'この工程の着手を取り下げて' : '`todo retract` で着手を取り下げて'}、統括または起票者へ差し戻してください。`
+  return `着手しました（${projectId}/${plan}/${task}）。作業の前に、${web ? 'この工程が自分の担当範囲か、担当の役割と照らして確かめ' : `スキル ${OWNER_SKILL}（${ownerSkillPath(sender)}）の who-owns.mjs でこの工程が自分の担当範囲か判定し`}、バグ・障害修正はコードを触る前に上流の発生原因を一次根拠で特定してください（RULE completion.root-cause）。設計図（機能図・データフロー図・状態遷移図）は最初にコードを書く時に確かめられます。担当外の場合は、${web ? 'この工程の着手を取り下げて' : '`todo retract` で着手を取り下げて'}、統括または起票者へ差し戻してください。`
 }
 
 export function doneRootCauseRefusal({ projectId, plan, task }, detail = null, web = false) {

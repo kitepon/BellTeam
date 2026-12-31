@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { loadBotEnvironment } from './bot-environment.mjs'
+import { portFiles, sendText } from './execution-transport.mjs'
 import { quietSession, IDLE_CLOSE_MS } from './idle-sessions.mjs'
 
 const fail = (code, extra = {}) => Object.assign(new Error(code), { code, effect: 'not_started', permanent: false, ...extra })
@@ -302,7 +303,7 @@ export class CloneSeats {
   }
 
   // SC2b: one port.run per turn; the port keeps the chat record under cwd.
-  async geminiTurn(bot, row, entry, { text: message, addendumPrompt = null, images = [], version, first = false }) {
+  async geminiTurn(bot, row, entry, { text: message, addendumPrompt = null, images = [], files = [], version, first = false }) {
     const seats = this.t.geminiWebSeats
     if (entry.run) throw fail('GEMINI_WEB_CLONE_BUSY', { status: 409 })
     this.check(bot, version)
@@ -316,7 +317,7 @@ export class CloneSeats {
     let sent
     const accepted = new Promise(resolve => { sent = resolve })
     if (first) this.put(row, entry)
-    const settled = seats.port.run({ mode: 'clone', botId: bot.id, sessionName: row.sessionName, cwd: row.cwd, text: message, images,
+    const settled = seats.port.run({ mode: 'clone', botId: bot.id, sessionName: row.sessionName, cwd: row.cwd, text: message, images, files,
       ...(addendumPrompt ? { addendumPrompt } : {}), ...(row.model ? { model: row.model } : {}), ...(row.reasoningEffort ? { reasoningEffort: row.reasoningEffort } : {}),
       signal: abort.signal, emit: event => { if (event?.kind === 'sent') sent() } }).then(result => ({ result }), error => ({ error }))
     const done = settled.then(async ({ result, error }) => {
@@ -345,12 +346,12 @@ export class CloneSeats {
   }
 
   // Wake if needed, then type. Used by sendClone and by conversation deliveries.
-  async input(bot, sessionName, message, { images = [], origin = 'delivery', version }) {
+  async input(bot, sessionName, message, { images = [], files = [], origin = 'delivery', version }) {
     return this.lane(sessionName, async entry => {
       const row = this.state.rows.get(sessionName)
       if (!row) throw fail((await this.observe(sessionName)).state === 'absent' ? 'CLONE_GONE' : 'CLONE_STATUS_UNKNOWN')
       if (entry.limitUntil > this.clock()) throw this.kit.rateLimitWait(undefined, new Date(entry.limitUntil).toISOString())
-      if (row.gemini) return this.geminiTurn(bot, row, entry, { text: message, images, version })
+      if (row.gemini) return this.geminiTurn(bot, row, entry, { text: message, images, files, version })
       const { state } = await this.status(row, { inLane: true })
       if (state === 'absent') throw fail('CLONE_GONE')
       if (state === 'unknown') throw fail('CLONE_STATUS_UNKNOWN')
@@ -387,8 +388,13 @@ export class CloneSeats {
       admissionCheck?.()
       if (membersLease) this.t.membersAdmission.assertLease(membersLease)
       this.check(bot, version)
-      imageFiles.push(...await this.t.imageFiles(images, files))
-      turn = await this.input(bot, clone.sessionName, message, { images: imageFiles, version })
+      // A gemini-web port runs as a uid that cannot read our 0600 copies: images with bytes and files go in memory.
+      const gemini = this.state.rows.get(clone.sessionName)?.gemini
+      const inline = gemini ? images.filter(image => typeof image.data === 'string') : []
+      const attached = gemini ? portFiles(files) : []
+      imageFiles.push(...await this.t.imageFiles(images.filter(image => !inline.includes(image)), gemini ? [] : files))
+      turn = await this.input(bot, clone.sessionName, gemini ? sendText(message, attached.map(attachment => ({ attachment })), { paths: false }) : message, { version, files: attached,
+        images: gemini ? [...inline.map(image => ({ data: image.data, mime: image.mime || 'image/png' })), ...imageFiles.map(file => file.path)] : imageFiles })
       await onStatus?.('running')
     } catch (error) {
       await this.t.removeTemporaryImages(imageFiles)

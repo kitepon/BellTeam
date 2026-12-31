@@ -51,6 +51,12 @@ export const IMAGE_TOO_LARGE_LINE = '（画像が大きさの上限を超えて�
 export const withoutImageText = (text, refusal) => `${text}\n\n${refusal === 'too-large' ? IMAGE_TOO_LARGE_LINE : IMAGE_NOT_DELIVERED_LINE}`
 export const plainLine = (value, max) => String(value ?? '').replace(/[\u0000-\u001f\u007f]/gu, ' ').slice(0, max)
 // paths:false is the Gemini Web seat: the file itself is attached through the port, so the text names it in plain words and never shows a container path (Owner 2026-12-17).
+// The gemini-web port's file entries: bytes in memory, because its uid cannot read our 0600 temporary copies.
+export const portFiles = files => files.map(file => {
+  if (typeof file?.name !== 'string' || !file.name || typeof file.data !== 'string') throw new Error('FILE_INVALID')
+  return { name: plainLine(file.name, 200), mime: plainLine(file.mime, 100), size: Buffer.from(file.data, 'base64').length, data: file.data }
+})
+
 export function sendText(message, files, { paths = true } = {}) {
   const attached = files.filter(file => file.attachment)
   if (!attached.length) return message

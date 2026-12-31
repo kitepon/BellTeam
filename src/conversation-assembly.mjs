@@ -151,7 +151,8 @@ export function createConversationAssembly({ root, membersAdmission, exchangeMut
       const current = scope.getStore()
       if (!current?.actor) throw denied()
       const params = method === 'call.receive' ? input : { ...input, images: input.images ?? (input.image ? [input.image] : []) }
-      if (method !== 'call.receive') { delete params.image; delete params.executionSource; if (method === 'user.post') delete params.from }
+      // repeatable is between the Body and its durable receipt; the conversation module's strict fields do not carry it.
+      if (method !== 'call.receive') { delete params.image; delete params.executionSource; delete params.repeatable; if (method === 'user.post') delete params.from }
       validateConversationInput(method, params, current.actor)
       if (current.actor.kind === 'bot' && method === 'direct.post' && input.from !== current.actor.botId)
         throw Object.assign(new Error('CONVERSATION_SENDER_FORBIDDEN'), { code: 'CONVERSATION_SENDER_FORBIDDEN', status: 403 })

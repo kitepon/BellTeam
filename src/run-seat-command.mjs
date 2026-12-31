@@ -1,6 +1,6 @@
 // Runs only after seat-exec has dropped all identity slots to the seat UID.
 import { spawn } from 'node:child_process'
-import { readSync, writeFileSync } from 'node:fs'
+import { readFileSync, readSync, writeFileSync } from 'node:fs'
 import { isAbsolute } from 'node:path'
 import { baseBotEnvironment, loadBotEnvironment } from './bot-environment.mjs'
 import { RESUME_STATE_BASE } from './resume-policy.mjs'
@@ -52,6 +52,10 @@ async function run(command, args, options, capture = false) {
     // stdio from the caller means files, not pipes: wait for exit, never for pipes a leaked background job may hold.
     const child = spawn(command, args, { ...options, detached: true,
       stdio: options?.stdio ?? (capture ? ['ignore', 'pipe', 'ignore'] : 'inherit') })
+    // execution.md "The wrapper is kept above its command": synchronous after spawn, so the command tree already holds 1000.
+    if (!capture) try {
+      if (readFileSync('/proc/self/oom_score_adj', 'utf8').trim() === '1000') writeFileSync('/proc/self/oom_score_adj', '500\n')
+    } catch {}
     const running = { child, timer: null }
     active = running
     const output = []
