@@ -1,3 +1,4 @@
+import './helpers/no-live-root.mjs'
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 import { fork } from 'node:child_process'
@@ -239,7 +240,7 @@ test('actual IPC: initialize, ready, resume, charts, chart, refresh, run, errors
   t.after(() => rm(dir, { recursive: true, force: true }))
   const script = join(dir, 'child.mjs')
   await writeFile(script, CHILD(new URL('..', import.meta.url).pathname.replace(/\/$/u, '')))
-  const child = fork(script, [], { env: {}, stdio: ['ignore', 'ignore', 'pipe', 'ipc'], serialization: 'advanced' })
+  const child = fork(script, [], { env: { BELLTEAM_ROOT: process.env.BELLTEAM_ROOT }, stdio: ['ignore', 'ignore', 'pipe', 'ipc'], serialization: 'advanced' })
   const ended = waitNotificationsChildClose(child)
   let stderr = ''; child.stderr.on('data', bytes => { stderr += bytes })
   const effects = []
@@ -325,7 +326,7 @@ cli.run = async call => {
   return run(call)
 }
 `))
-  const child = fork(script, [], { env: {}, stdio: ['ignore', 'ignore', 'pipe', 'ipc'], serialization: 'advanced' })
+  const child = fork(script, [], { env: { BELLTEAM_ROOT: process.env.BELLTEAM_ROOT }, stdio: ['ignore', 'ignore', 'pipe', 'ipc'], serialization: 'advanced' })
   const ended = waitNotificationsChildClose(child)
   const channel = createLatticeParentChannel(child, { generation, onEffect: async () => ({ members: [] }) })
   t.after(async () => { child.kill('SIGKILL'); await ended; channel.reaped() })

@@ -1,3 +1,4 @@
+import './helpers/no-live-root.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { CLONE_TASK_ADDED_GRACE_MS, CLONE_WORKING_GRACE_MS, liveHold, nudgeSweep, RETRACT_HOLD_MS } from '../src/lattice/nudge.mjs'

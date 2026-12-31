@@ -57,6 +57,7 @@
     "src/lattice-dispatcher.mjs",
     "src/lattice-entry.mjs",
     "config/lattice-harness-entries.json",
+    "test/helpers/no-live-root.mjs",
     "test/lattice-add-gate.test.mjs",
     "test/lattice-blockers.test.mjs",
     "test/lattice-code-chart.test.mjs",
