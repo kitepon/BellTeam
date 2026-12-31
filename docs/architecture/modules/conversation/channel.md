@@ -70,3 +70,27 @@ module.json の source に追加した10ファイル。いずれも会話子と�
 | `src/machine-display-rules.json` | machine stream の表示規則の既定値 | `src/machine-stream.mjs`（会話）が import し、a481 の表示表の既定に使う |
 
 どちらもデータだけで、port・状態は増えない。
+
+## No acknowledgement timer (design for bug-95bbb8b629ab-r12, not built)
+
+The 5 s `task.ack` timer in `call` (`src/conversation-channel.mjs`) is removed, the same decision as [module-ipc "Body stall"](../runtime/module-ipc.md). The `accepted` frame stays: it still gates the body of a lane call. Read from code at `cdacc78b9`; this failure has not been observed in production on this channel.
+
+Why removed (`guards.remove-unnamed`): the timer protects no data, target, secret, privilege or existing state. Its expiry is an `unknown` failure, so it runs `fail()`: every pending call is rejected and the channel is disconnected. It fires when either loop stands still for 5 s, although the peer is alive.
+
+It is not hung-child recovery. `fail()` only disconnects; a child whose loop never returns cannot read the disconnect, and a resumed child is not killed outside exchange and close. It stays running today too.
+
+| Call state \ event | `accepted` read | `error` read | 5 s pass | caller deadline (`timeout` > 0) | disconnect | process restart |
+| --- | --- | --- | --- | --- | --- | --- |
+| issued (body not sent) | acknowledged: body is written | ended | **no change** | `result` fails `CONVERSATION_IPC_TIMEOUT`/`unknown`; **`admitted` (user.turn) fails with it** | ended (`unknown`) | lost with the channel |
+| issued, caller already failed | body is still written and runs; values dropped by the caller | ended | **no change** | — | ended | same |
+| acknowledged | broken envelope (as now) | ended | **no change** | as now (`result` only; native continuation as in [process.md](process.md)) | ended (`unknown`) | same |
+| deadline 0 (`quiesce`, `quiesceWriter`), issued | acknowledged | ended | **no change** | no timer; the controller's drain bound ends its own wait | ended | same |
+
+- The one added line of behaviour: a deadline that expires **before** `accepted` also rejects `task.admitted`. Without it `result.accepted` of a `user.turn` waits until disconnect, because the deadline rejects only `result`. It is the existing deadline applied to the existing second promise. An acknowledged turn is unchanged.
+- `completion`, the slot and the lease are held until the result or the child's real end, as today (`fail()` does not release them).
+- A hung child now stays connected: further calls fail at their deadline, and at the per-kind limit with `CONVERSATION_IPC_CAPACITY`/`not_accepted`. Today they fail on the dead channel. Neither state ends by itself.
+- Caller deadlines of 5 s (`ready`, `diagnostic`, parent controls) are not changed; they do not cut the channel.
+
+Delivery: frames do not change, so old and new halves mix. A side stops timing its peer when its own payload or image holds the new file. `CONVERSATION_IPC_ACK_TIMEOUT` stays in the exit-code lists for older children.
+
+Code and tests to change: `src/conversation-channel.mjs`; `test/conversation-native-deadline.test.mjs` (the five second acknowledgement test becomes: both promises fail at the deadline, channel stays); `test/conversation-execution-lifetime.test.mjs` (the unacknowledged quiesce branch).
