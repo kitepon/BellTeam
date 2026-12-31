@@ -562,10 +562,10 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
       if (!closed && instance === target && !target.ended && target.child.connected) {
         try {
           const resuming = target.channel.control('resume')
-          const [result, completion] = await Promise.allSettled([resuming, resuming.completion])
-          if (result.status === 'rejected') throw result.reason
-          if (completion.status === 'rejected') throw completion.reason
-          if (result.value?.resumed !== true || closed || instance !== target || target.ended
+          // A hung peer rejects the call at its 5 s deadline but never ends completion, so the result is awaited first.
+          const value = await resuming
+          await resuming.completion
+          if (value?.resumed !== true || closed || instance !== target || target.ended
             || !target.child.connected || generation !== heldGeneration) throw fail('PROOF_UNAVAILABLE')
           admission.resume(ticket)
           target.resumed = true

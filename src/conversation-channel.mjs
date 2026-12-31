@@ -99,7 +99,7 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
     const error = cause ?? conversationChannelError('CONVERSATION_IPC_DISCONNECTED')
     exitOrigin('peer_failure', error)
     parentCause(error)
-    for (const task of pending.values()) { clearTimeout(task.ack); clearTimeout(task.timer); task.result.reject(error); task.admitted.reject(error); task.acknowledgement.reject(error) }
+    for (const task of pending.values()) { clearTimeout(task.timer); task.result.reject(error); task.admitted.reject(error); task.acknowledgement.reject(error) }
     for (const entry of running.values()) if (!entry.bodyStarted && !entry.executing) finishEntry(entry)
     for (const entry of running.values()) entry.replyReady?.reject(error)
     streams?.close()
@@ -125,7 +125,11 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
         if (side === 'parent' && task.kind === 'root' && (task.method === 'fork.ask' || task.method === 'user.turn' && task.admittedSeen)) {
           try { continuation = task.getNativeContinuation?.() } catch {}
         }
-        if (!(continuation instanceof Promise)) { task.result.reject(conversationChannelError('CONVERSATION_IPC_TIMEOUT')); return }
+        if (!(continuation instanceof Promise)) {
+          // channel.md "No acknowledgement timer": both promises end at the deadline (admitted is a no-op once resolved).
+          const error = conversationChannelError('CONVERSATION_IPC_TIMEOUT')
+          task.result.reject(error); task.admitted.reject(error); return
+        }
         task.nativeWait = continuation
         const settled = () => {
           task.nativeWait = null
@@ -140,7 +144,7 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
     try { await task.body.promise } catch (cause) { if (cause.outcome !== 'not_accepted') { fail(cause); return }; error ??= cause }
     if (dead) return
     pending.delete(task.id); release(task, true)
-    clearTimeout(task.ack); clearTimeout(task.timer)
+    clearTimeout(task.timer)
     if (error) { task.result.reject(error); task.admitted.reject(error); task.completion.reject(error) }
     else { task.result.resolve(value); task.completion.resolve(value) }
   }
@@ -201,7 +205,7 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
       } else if (value?.type === 'accepted') {
         channelCheck(exactChannelKeys(value, 'type,kind'))
         const task = pending.get(id); channelCheck(task && task.kind === value.kind && !task.acknowledged)
-        task.acknowledged = true; task.acknowledgement.resolve(); clearTimeout(task.ack); touch(task)
+        task.acknowledged = true; task.acknowledgement.resolve(); touch(task)
       } else if (value?.type === 'admitted') {
         channelCheck(exactChannelKeys(value, 'type,value'))
         const task = pending.get(id); channelCheck(task?.kind === 'root' && task.method === 'user.turn' && task.acknowledged && !task.admittedSeen)
@@ -297,7 +301,6 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
         try {
           if (!inline) length = await encodedLength(params)
           await previous
-          task.ack = setTimeout(() => task.acknowledgement.reject(conversationChannelError('CONVERSATION_IPC_ACK_TIMEOUT')), 5000); task.ack.unref?.()
           touch(task)
           sent = control(task.id, { type: 'call', kind, method, context: task.context, source, stream: lane,
             ...(inline ? { params } : { length }) })

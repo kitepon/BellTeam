@@ -146,7 +146,7 @@ test('the child issues terminals.docs.sync with a 300 s deadline and other effec
   assert.deepEqual([seen.models.includes(60000), seen.models.includes(300000)], [true, false])
 })
 
-test('ACK and response deadlines report unknown while completion and old lease remain live', async t => {
+test('only the caller deadline fails a call, accepted or not; it reports unknown while completion and old lease remain live', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   for (const accepted of [false, true]) {
     const endpoint = new EventEmitter(); endpoint.connected = true
@@ -157,9 +157,13 @@ test('ACK and response deadlines report unknown while completion and old lease r
     const channel = createMembersParentChannel(endpoint, { generation: 'fixture', admission })
     const lease = admission.enter()
     const attempt = channel.request('profiles.read', {}, { membersLease: lease })
-    const rejected = assert.rejects(attempt, { outcome: 'unknown', code: accepted ? 'MEMBERS_IPC_TIMEOUT' : 'MEMBERS_IPC_ACK_TIMEOUT' })
+    let settled = false
+    const rejected = assert.rejects(attempt, { outcome: 'unknown', code: 'MEMBERS_IPC_TIMEOUT' }).then(() => { settled = true })
     if (accepted) endpoint.emit('message', { type: 'accepted', kind: 'root', id: sent.id })
-    t.mock.timers.tick(accepted ? 60001 : 5001); await rejected
+    // A stall of either loop longer than 5 s ends nothing (bug-95bbb8b629ab-r12).
+    t.mock.timers.tick(5001); await new Promise(setImmediate)
+    assert.equal(settled, false)
+    t.mock.timers.tick(55000); await rejected
     admission.finish(lease)
     assert.equal(admission.assertLease(lease), lease)
     assert.equal(channel.snapshot().root, 1)

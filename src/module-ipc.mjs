@@ -113,12 +113,11 @@ export function createModuleEndpoint(endpoint, { validateResult, onRequest, onDi
       const release = reserve(kind, size(message)); release()
       task = { id, kind, method, context, accepted: false, resolve, reject, complete, incomplete }
       counts[kind]++; pending.set(id, task)
-      task.ack = setTimeout(() => reject(membersError('MEMBERS_IPC_ACK_TIMEOUT')), 5000)
       task.deadline = setTimeout(() => reject(membersError('MEMBERS_IPC_TIMEOUT')), remaining)
       beforeSend?.(completion, context)
       void send(message).catch(error => reject(membersError(error.code)))
     } catch (error) {
-      if (task) { clearTimeout(task.ack); clearTimeout(task.deadline); pending.delete(id); freeSlot(kind) }
+      if (task) { clearTimeout(task.deadline); pending.delete(id); freeSlot(kind) }
       reject(error); incomplete(error)
     }
     }
@@ -143,7 +142,7 @@ export function createModuleEndpoint(endpoint, { validateResult, onRequest, onDi
         check(task && task.kind === message.kind && !task.resultSeen)
         if (message.type === 'accepted') {
           check(keys(message, 'type,kind,id') && !task.accepted)
-          task.accepted = true; clearTimeout(task.ack); return
+          task.accepted = true; return
         }
         check(typeof message.ok === 'boolean' && keys(message, message.ok ? 'type,kind,id,ok,value' : 'type,kind,id,ok,error'))
         check(message.ok ? task.accepted : validError(message.error) && (!statusCodes || statusCodes.includes(message.error.status))
@@ -155,7 +154,7 @@ export function createModuleEndpoint(endpoint, { validateResult, onRequest, onDi
           try { if (validateResult(task.kind, task.method, message.value) === false) throw null }
           catch (error) { unreadable = Object.assign(membersError(error?.code ?? 'MEMBERS_RESULT_INVALID'), { status: error?.status ?? 503 }) }
         }
-        clearTimeout(task.ack); clearTimeout(task.deadline)
+        clearTimeout(task.deadline)
         task.resultSeen = true
         const finish = error => {
           if (!pending.delete(message.id)) return
@@ -214,7 +213,7 @@ export function createModuleEndpoint(endpoint, { validateResult, onRequest, onDi
     reaped: () => {
       fail()
       for (const task of pending.values()) {
-        clearTimeout(task.ack); clearTimeout(task.deadline)
+        clearTimeout(task.deadline)
         task.incomplete(membersError('MEMBERS_CHILD_EXITED'))
       }
       pending.clear()

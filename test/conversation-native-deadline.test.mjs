@@ -86,10 +86,24 @@ test('native result rejection restarts ordinary inactivity without succeeding th
   assert.equal(f.parent.snapshot().pending, 1)
 })
 
-test('native continuation never changes the five second call acknowledgement deadline', async t => {
+test('an unaccepted call has no five second limit: both promises fail at the deadline and the channel stays', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const f = fixture(t, { disconnect: true, native: () => assert.fail('no acknowledged native can exist') })
+  let ended = false
+  f.attempt.then(() => { ended = true }, () => { ended = true })
   await turn()
-  const rejected = assert.rejects(f.attempt, { code: 'CONVERSATION_IPC_ACK_TIMEOUT' })
-  t.mock.timers.tick(5000); await rejected
+  t.mock.timers.tick(5000); await turn()
+  assert.equal(ended, false); assert.equal(f.parent.snapshot().pending, 1)
+  const rejected = [f.attempt, f.attempt.accepted].map(promise => assert.rejects(promise, { code: 'CONVERSATION_IPC_TIMEOUT' }))
+  t.mock.timers.tick(55000); await Promise.all(rejected)
+  assert.equal(f.parent.snapshot().pending, 1)
+})
+
+test('an accepted but never admitted turn fails both promises at the deadline', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const f = fixture(t, { admitted: false })
+  for (let i = 0; i < 10; i++) await turn()
+  assert.equal(f.child.running.size, 1)
+  const rejected = [f.attempt, f.attempt.accepted].map(promise => assert.rejects(promise, { code: 'CONVERSATION_IPC_TIMEOUT' }))
+  t.mock.timers.tick(60000); await Promise.all(rejected)
 })

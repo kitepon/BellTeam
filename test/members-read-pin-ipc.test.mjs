@@ -63,13 +63,13 @@ test('deadline and closure preserve the original pin until actual response, with
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const f = fixture(t), pin = f.gate.enterReadPin('profiles.read')
   const request = f.channel.request('profiles.read', {}, { membersReadPin: pin })
-  const rejection = assert.rejects(request, { code: 'MEMBERS_IPC_ACK_TIMEOUT' })
+  const rejection = assert.rejects(request, { code: 'MEMBERS_IPC_TIMEOUT' })
   const message = f.sent[0], ticket = f.gate.close()
   f.gate.finishReadPin(pin)
   assert.throws(() => f.gate.enterReadPin('profiles.read'), { code: 'MEMBERS_NOT_ACCEPTED' })
   let drained = false
   const drain = f.gate.drain(ticket).then(() => { drained = true })
-  t.mock.timers.tick(5001); await rejection
+  t.mock.timers.tick(60001); await rejection
   f.gate.assertReadPin(pin); assert.equal(drained, false)
   f.accepted(message); f.result(message, { revision: 1 }); await request.completion; await drain
   assert.throws(() => f.gate.assertReadPin(pin), { code: 'MEMBERS_NOT_ACCEPTED' })

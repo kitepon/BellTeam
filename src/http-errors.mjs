@@ -40,6 +40,10 @@ export async function respondHttpError(request, response, error, diagnostics, co
     // The container-updater restarts itself during a body swap and drops the open connection: CONNECTION_CLOSED on its socket is the same planned window (BugHub ef83d4ee, 12/13 23:09Z).
     const swapWindow = unreadable && (error.reason === 'ENOENT' && /^\/run\/bellteam(?:-container)?-updater\/update\.sock$/u.test(error.path ?? '') || error.reason === 'CONNECTION_CLOSED' && error.path === '/run/bellteam-container-updater/update.sock')
     if (swapWindow) process.stderr.write(`BellTeam: 更新用ソケットを使えません（本体の入れ替え直後）: ${error.path}\n`)
+    // Answer before record (integration README): the client does not wait for the diagnostics child and its file write.
+    const selectedAt = new Date().toISOString()
+    if (unreadable) json(response, 503, { error: error.code, message: error.reason, path: error.path, reason: error.reason })
+    else json(response, error.status, { error: error.code, message: localizeUpdateText(error.publicMessage ?? (Object.hasOwn(PUBLIC_MESSAGES, error.code) ? PUBLIC_MESSAGES[error.code] : error.message), request.headers?.['accept-language']), ...(['AUTH_RESPONSE_NOT_ISSUED', 'AUTH_RESPONSE_UNCONFIRMED', 'HARNESS_AUTH_RESPONSE_UNCONFIRMED', 'SETUP_AUTH_RESPONSE_UNCONFIRMED'].includes(error.code) ? { effect: error.effect ?? 'unknown' } : {}) })
     if (error.status === 503 && error.code !== 'BOT_UPDATE_HOLD' && diagnostics && !undelivered && !swapWindow) {
       try {
         const fork = readForkUnavailableDiagnostic(request)
@@ -49,7 +53,7 @@ export async function respondHttpError(request, response, error, diagnostics, co
           http_method: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'].includes(request.method) ? request.method : 'unknown',
           request_route: httpRouteType(request.url),
           request_started_at_ms: Number.isSafeInteger(context.startedAt) && context.startedAt >= 0 ? context.startedAt : null,
-          response_selected_at: new Date().toISOString(),
+          response_selected_at: selectedAt,
           http_stage: httpStages.has(context.stage) ? context.stage : 'unknown',
           members_denial_reason: 'unknown', members_live_roots: null, members_failure_phase: 'unknown',
           ...(fork && {
@@ -64,8 +68,7 @@ export async function respondHttpError(request, response, error, diagnostics, co
         }) })
       } catch { process.stderr.write('BellTeam: HTTP503の診断を保存できませんでした\n') }
     }
-    if (unreadable) return json(response, 503, { error: error.code, message: error.reason, path: error.path, reason: error.reason })
-    return json(response, error.status, { error: error.code, message: localizeUpdateText(error.publicMessage ?? (Object.hasOwn(PUBLIC_MESSAGES, error.code) ? PUBLIC_MESSAGES[error.code] : error.message), request.headers?.['accept-language']), ...(['AUTH_RESPONSE_NOT_ISSUED', 'AUTH_RESPONSE_UNCONFIRMED', 'HARNESS_AUTH_RESPONSE_UNCONFIRMED', 'SETUP_AUTH_RESPONSE_UNCONFIRMED'].includes(error.code) ? { effect: error.effect ?? 'unknown' } : {}) })
+    return
   }
   // 401cb849: the client closed the connection while its body was still being read; nobody is left to answer and nothing failed here.
   if (error.code === 'ECONNRESET' && error.message === 'aborted') { if (!response.destroyed) response.destroy(); return }

@@ -32,7 +32,8 @@ import { hostRefusal } from './server-address.mjs'
 import { LiveModelCatalog } from './model-catalog.mjs'
 import { crossSiteWrite, json } from './http-response.mjs'
 import { logWriteRequest, logReadRequest, recordSlowOrAborted } from './http-request-log.mjs'
-import { respondHttpError } from './http-errors.mjs'
+import { httpRouteType, respondHttpError } from './http-errors.mjs'
+import { noteOperation } from './loop-stall-log.mjs'
 import { createMessageViews } from './http-messages.mjs'
 import { createMessageEvents, EVENT_KEEPALIVE_MS, MESSAGE_EVENT_WINDOW_MS } from './http-events.mjs'
 import { validateConversationAdmissionDiagnostic } from './conversation-lifetimes.mjs'
@@ -111,6 +112,9 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
     let membersContext, roster
     try {
       const url = new URL(request.url, 'http://bellteam.local')
+      const mcp = url.pathname === '/mcp' || url.pathname.startsWith('/mcp/')
+      // ops= of the loop-stall line: fixed method and route type, no id or query.
+      if (mcp || url.pathname.startsWith('/api/')) noteOperation(`${request.method}:${mcp ? '/mcp' : httpRouteType(url.pathname)}`)
       if (!internal && request.method === 'GET' && url.pathname === '/api/bots') {
         roster = { requestId: rosterTrace?.requestId ?? randomUUID(), runtime: null }
         try { roster.runtime = rosterRuntime() } catch { /* Diagnostic metadata must not change the request. */ }

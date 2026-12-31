@@ -181,7 +181,7 @@ test('parent: root calls validate first, run gets a longer timeout, effects map 
   const root = channel.request('charts', {}); root.catch(() => {})
   const running = channel.request('run', { from: 'bot-a', projectId: 'p1', args: ['status'], input: null }); running.catch(() => {})
   globalThis.setTimeout = realSetTimeout
-  assert.deepEqual(timers.slice(-4), [5000, 60000, 5000, 70000])
+  assert.deepEqual(timers.slice(-2), [60000, 70000])
   const call = sent[0]
   assert.deepEqual([call.type, call.kind, call.method, call.context], ['call', 'root', 'charts', { generation }])
   const effect = (id, method, params, operation = call.id) => endpoint.emit('message', { type: 'call', kind: 'effect', id, method, params, context: { operation } })

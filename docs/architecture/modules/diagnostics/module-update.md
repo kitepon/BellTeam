@@ -39,7 +39,7 @@ quiesce/resume/exitは空object。子の業務受付を断るのは受付停止�
 
 ## 固有通信adapterとentry（次差分）
 
-Root許可をEpi経由で受け、業務固有channelと薄entry/probeはSignalが所有する。世代controller/C/lock/reader/root配置はruntime、親facadeはintegrationを維持する。親channelは`ready`、`request(method,params)`、`control(method,params,timeout)`、`reaped()`、`snapshot()`、子channelは実dispatcherへ6操作/制御だけを結ぶ。親の数値idと厳密generationを照合する。ACK5秒/caller期限60秒でcallerが結果未確認になっても`request.completion`とroot8creditを実応答又はOS/IPC/pipeclose後のreapedまで保持する。新root拒否/timeoutを保存取消や再送へ変えない。
+Root許可をEpi経由で受け、業務固有channelと薄entry/probeはSignalが所有する。世代controller/C/lock/reader/root配置はruntime、親facadeはintegrationを維持する。親channelは`ready`、`request(method,params)`、`control(method,params,timeout)`、`reaped()`、`snapshot()`、子channelは実dispatcherへ6操作/制御だけを結ぶ。親の数値idと厳密generationを照合する。caller期限60秒でcallerが結果未確認になっても`request.completion`とroot8creditを実応答又はOS/IPC/pipeclose後のreapedまで保持する。新root拒否/timeoutを保存取消や再送へ変えない。
 
 list結果は通常rowの一括frameを使わず、同snapshot AsyncIterableを既conversation-streamsへ結ぶ。256KiB chunk/4credit/8stream/別control1MiBを維持し、親で既配列を再構成する。row/調査の文字列のJSON escapeで総量が96MiBを超える場合も省略しないため、既history laneと親readの無追加総量capを使う。最大1000件/本文/調査注記の既業務制限を変えない。共通stream側の同時数/close実終端はruntime所有で合意する。
 
