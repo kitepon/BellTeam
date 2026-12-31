@@ -327,6 +327,12 @@ test('a conflict with a running or leased task is not demand, a ready pair is', 
   assert.ok((await dispatch([{ taskKey: 'p/x/2', conflict: { conflictsWith: ['p/x/3'] } }, { taskKey: 'p/x/3', conflict: { conflictsWith: ['p/x/2'] } }])).spawnedCloneId)
 })
 
+test('a drawing task is never offered to a clone', async t => {
+  const { manager } = await harness(t)
+  const view = await manager.held({ botId: 'bot-a', readyKeys: ['p/x/draw', 'p/x/1'], drawingKeys: ['p/x/draw'] })
+  assert.deepEqual(view.openKeys, ['p/x/1'])
+})
+
 test('bind leases several tasks to one clone and unbind releases only an unconfirmed one', async t => {
   const { world, manager, offer, dispatch } = await harness(t)
   await offer('p/x/1', 'p/x/2')
