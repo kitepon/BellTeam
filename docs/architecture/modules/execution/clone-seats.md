@@ -54,9 +54,9 @@ No Aiterm session and no new port key ([gemini-web](../gemini-web/README.md), cl
 
 | Clone call | Port call |
 | --- | --- |
-| `runClone` | `port.run({mode:'clone', botId, sessionName, cwd, text, images, addendumPrompt, signal, emit, model, reasoningEffort})`, `text` = `initialPrompt`; accepted at `emit({kind:'sent'})`. No resume flag: the port reads its record under `cwd` |
+| `runClone` | `port.run({mode:'clone', botId, sessionName, cwd, text, images, files, addendumPrompt, signal, emit, model, reasoningEffort})`, `text` = `initialPrompt`; accepted at `emit({kind:'sent'})`. No resume flag: the port reads its record under `cwd` |
 | later input | the same call without `addendumPrompt`; `GEMINI_WEB_CLONE_BUSY` (409, `not_started`) keeps the receipt queued. No steer |
-| `notify` images and files | `images` = `{data, mime}` for an image with bytes (in memory: the port's uid cannot read execution's 0600 copy), the path string for a path-only image. A non-image file is staged as for other harnesses and named with its path in `text` for the clone's own tools, never in `images`; removed after the turn |
+| `notify` images and files | `images` = `{data, mime}` for an image with bytes (in memory: the port's uid cannot read execution's 0600 copy), the path string for a path-only image. A non-image file goes in `files` = `{name, mime, size, data}` as for the main seat ([gemini-web-seat](gemini-web-seat.md)) and is listed in `text` without a path; no temporary copy is written |
 | gates before any run | those of `forkInquiry`: `assertBrowserInput`, login (without touching the main's wait display), account limits (a hit is recorded). On `runClone`, login or browser refusals are `CLONE_LAUNCH_HELD_SEAT`; a limit is `BOT_RATE_LIMIT_WAIT` |
 | Body or browser update stop | abort clone runs through `signal` and wait for cleanup, as for forks. `port.stop` is only for `stopClone` and Owner stops, because it deletes the chat record |
 | routing | by the clone row's harness, not the Bot's current one |
