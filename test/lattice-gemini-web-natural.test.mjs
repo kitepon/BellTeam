@@ -1,3 +1,4 @@
+import './helpers/no-live-root.mjs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { nudgeMessage, processWaitEntry } from '../src/lattice/nudge.mjs'

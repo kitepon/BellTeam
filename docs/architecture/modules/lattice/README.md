@@ -504,7 +504,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  Helper["no-live-root.mjs"] -->|"BELLTEAM_ROOT = /nonexistent"| Env["process env / forked child env"]
+  Helper["no-live-root.mjs"] -->|"BELLTEAM_ROOT = temp folder per test process"| Env["process env / forked child env"]
   Env --> Core["lattice code under test"]
 ```
 
