@@ -73,6 +73,7 @@ Contract and state table: [lattice "AI stop"](../lattice/README.md). The chart s
 | Function | Input → output / state | Failure boundary |
 | --- | --- | --- |
 | `receive` | optional boolean `repeatable`; `true` is saved on the direct row, `false`/absent saves nothing | another type: `MESSAGE_INPUT_INVALID` |
+| `captureReceipt('direct.post')` | drops `repeatable` before the strict conversation-module check (the field is only between the Body and its receipts) | keeping it: `CONVERSATION_REQUEST_INVALID`, every chart prompt refused |
 | `settleRepeatable()` → settled IDs | called by resume before the first drain (wired by integration). Takes each queued `repeatable` row through `claims` (after any attempt in flight), re-reads it and appends `stopped` if still `queued`; clears `backoff`, `executionSources`, `toMain` | an append error reaches the caller, which logs it and resumes anyway; the rows left `queued` are delivered once |
 
 ```mermaid
