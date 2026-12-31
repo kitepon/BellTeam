@@ -4,10 +4,27 @@ model {
     p_public = port 'public' { metadata { entry 'windows/BellTeam.Core/' } }
   }
 
-  windows -[unclassified]-> integration.p_http_sse
-  windows -[unclassified]-> web.p_ratchet_rules_api
-  windows -[unclassified]-> auth-mediation.p_auth_exec_mcp_auth_exec_container_socket_main_se
-  windows -[unclassified]-> workspace.p_workspace_panel
+  windows -[wire]-> system.p_programs 'default browser: link in a decision' { metadata { caller 'windows/BellTeam.App/ApprovalsWindow.cs#Linkified' } }
+  windows -[wire]-> system.p_programs 'default browser: terms and privacy links' { metadata { caller 'windows/BellTeam.App/FirstScreenView.cs#Footer' } }
+  windows -[wire]-> system.p_programs 'default browser: AI sign-in page' { metadata { caller 'windows/BellTeam.App/HarnessAuthenticationWindow.cs#Render' } }
+  windows -[wire]-> system.p_programs 'default browser: link in a message' { metadata { caller 'windows/BellTeam.App/MarkdownView.cs#RenderLink' } }
+  windows -[wire]-> system.p_programs 'default browser: 1Password guide' { metadata { caller 'windows/BellTeam.App/OnePasswordView.cs#LinkButton' } }
+  windows -[wire]-> system.p_programs 'default browser: links on settings pages' { metadata { caller 'windows/BellTeam.App/SettingsPages.cs#OpenLink' } }
+  windows -[wire]-> system.p_programs 'default browser: link on the old data page' { metadata { caller 'windows/BellTeam.App/SettingsRetention.cs#Open' } }
+  windows -[wire]-> system.p_programs 'default browser: setup guide' { metadata { caller 'windows/BellTeam.App/StartupViews.cs#OpenUrl' } }
+  windows -[wire]-> system.p_programs 'Windows optional features settings' { metadata { caller 'windows/BellTeam.App/TerminalsView.cs#OptionalFeaturesButton' } }
+  windows -[wire]-> system.p_programs 'Chrome with a test profile (test sign-in only)' { metadata { caller 'windows/BellTeam.App/TestBrowser.cs#Start' } }
+  windows -[wire]-> system.p_programs 'named pipe to the BellTeam already running on this PC' { metadata { caller 'windows/BellTeam.App/SingleInstance.cs#SingleInstance' } }
+  windows -[wire]-> system.p_programs 'OpenSSH server on this PC, loopback probe' { metadata { caller 'windows/BellTeam.Core/ThisPc.cs#OpenSshAsync' } }
+  windows -[wire]-> system.p_internet 'Cloudflare Access sign-in page in WebView2' { metadata { caller 'windows/BellTeam.App/AccessLogin.cs#WithBrowserAsync' } }
+  windows -[wire]-> system.p_internet 'test page in WebView2 (UI check only)' { metadata { caller 'windows/BellTeam.UiChecks/AccessCookieCheck.cs' } }
+  windows -[wire]-> integration.p_http_sse 'BellTeam server HTTP and SSE' { metadata { caller 'windows/BellTeam.Core/BellApi.cs#BellApi' callee 'src/http-server.mjs#createBellTeamServer' } }
+  windows -[wire]-> web.p_ratchet_rules_api '/api/ratchet-rules' { metadata { caller 'windows/BellTeam.Core/BellApi.cs#BellApi' callee 'src/http-ratchet-rules-api.mjs#createRatchetRulesApi' } }
+  windows -[wire]-> workspace.p_workspace_panel 'workspace panel in WebView2' { metadata { caller 'windows/BellTeam.App/WorkspacePanelWindow.cs#OpenAsync' callee 'src/workspace/http-api.mjs#createWorkspacePublicRoutes' } }
+  windows -[wire]-> approval-box.p_bellteam_client_client_session_on_v1_decisions_a '/v1 through Kitepon.ApprovalBox.Client' { metadata { caller 'windows/BellTeam.App/ClientApprovalSource.cs#Start' } }
+  windows -[wire]-> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'peer channel signal /pc/v1' { metadata { caller 'windows/BellTeam.PeerChannel/SignalClient.cs#FetchMirrorAsync' } }
+  windows -[wire]-> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'peer channel device session' { metadata { caller 'windows/BellTeam.PeerChannel/DeviceSession.cs#DeviceSession' } }
+  windows -[wire]-> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'peer channel device admission' { metadata { caller 'windows/BellTeam.PeerChannel/DeviceAdmission.cs' } }
 }
 
 views {
