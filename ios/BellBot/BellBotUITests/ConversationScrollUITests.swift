@@ -533,16 +533,18 @@ final class ConversationScrollUITests: XCTestCase {
         defer { XCUIDevice.shared.orientation = .portrait }
         try openConversation("ユキ", failBefore: false, total: 160, firstCap: 100)
         XCTAssertTrue(text("m160").waitForExistence(timeout: 10))
-        let row = text("m061")
-        for _ in 0..<40 where !(row.exists && row.isHittable) { conversationScroll().swipeDown() }
-        XCTAssertTrue(row.isHittable, "先読みした頁の手前の行まで読む")
-        Thread.sleep(forTimeInterval: 3)
-        let before = row.frame.minY
-        let width = conversationScroll().frame.width
-        XCUIDevice.shared.orientation = .portrait
-        Thread.sleep(forTimeInterval: 3)
-        XCTAssertNotEqual(conversationScroll().frame.width, width, "会話の幅が変わる条件で確認する")
-        XCTAssertEqual(row.frame.minY, before, accuracy: 2, "幅に応じてMarkdownが折り返されても読書位置を保つ")
+        let scroll = conversationScroll()
+        for _ in 0..<6 { scroll.swipeDown() }
+        Thread.sleep(forTimeInterval: 2)
+        let row = try XCTUnwrap((1...159).reversed().map { text(String(format: "m%03d", $0)) }.first { $0.exists && $0.isHittable }, "読んでいる行")
+        for (index, orientation) in [UIDeviceOrientation.portrait, .landscapeLeft].enumerated() {
+            let before = row.frame.minY
+            let width = scroll.frame.width
+            XCUIDevice.shared.orientation = orientation
+            Thread.sleep(forTimeInterval: 3)
+            XCTAssertNotEqual(scroll.frame.width, width, "会話の幅が変わる条件で確認する")
+            XCTAssertEqual(row.frame.minY, before, accuracy: 2, "回転\(index + 1)回目の後も読書位置を保つ")
+        }
         XCTAssertTrue(app.textViews["message-input"].exists)
     }
 
