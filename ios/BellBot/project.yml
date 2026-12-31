@@ -23,7 +23,7 @@ settings:
 packages:
   EnrichedMarkdown:
     url: https://github.com/quolu/enriched-markdown-ios.git
-    revision: 9f7204661671717ef90c701a23c8cba9ed54c613
+    revision: d3caecb3ccec49fb921bc011a99f99476102ac3b
   LoginBilling:
     url: https://github.com/kitepon/login-billing.git
     exactVersion: 0.31.13

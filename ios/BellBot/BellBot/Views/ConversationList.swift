@@ -690,6 +690,9 @@ final class ConversationCell: UICollectionViewCell {
 final class ConversationListView: UIView {
     let list: ConversationCollectionView
     private weak var viewController: UIViewController?
+    private weak var observedCoordinator: AnyObject?
+    /// Weak: the completion closure holds each ticket, so a transition UIKit drops frees it.
+    private let tickets = NSHashTable<LayoutWatch.TransitionTicket>.weakObjects()
 
     init(list: ConversationCollectionView) {
         self.list = list
@@ -712,20 +715,40 @@ final class ConversationListView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         fitList()
-        // A stuck transaction never drains the outer pool.
-        let inTransition = autoreleasepool { viewController?.transitionCoordinator != nil }
-        LayoutWatch.shared?.hostPass(width: bounds.width, height: bounds.height, inTransition: inTransition)
+        observeTransition()
+        LayoutWatch.shared?.hostPass(width: bounds.width, height: bounds.height)
         noteSurroundings()
     }
 
     override func safeAreaInsetsDidChange() {
         super.safeAreaInsetsDidChange()
+        observeTransition()
         noteSurroundings()
     }
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
         viewController = window == nil ? nil : sequence(first: self as UIResponder, next: \.next).lazy.compactMap { $0 as? UIViewController }.first
+        if window == nil { tickets.allObjects.forEach { $0.end() } } else { observeTransition() }
+    }
+
+    /// Registers once per transition; its end is the only thing that lowers the count.
+    private func observeTransition() {
+        // A stuck transaction never drains the outer pool.
+        autoreleasepool {
+            guard let watch = LayoutWatch.shared, let coordinator = viewController?.transitionCoordinator, coordinator !== observedCoordinator else { return }
+            observedCoordinator = coordinator
+            track(watch) { done in coordinator.animate(alongsideTransition: nil) { _ in done() } }
+        }
+    }
+
+    /// `register` answers false when the transition takes no more callbacks; such a one is not counted.
+    func track(_ watch: LayoutWatch, register: (@escaping () -> Void) -> Bool) {
+        var ticket: LayoutWatch.TransitionTicket?
+        var ended = false
+        guard register({ ended = true; ticket?.end() }), !ended else { return }
+        ticket = LayoutWatch.TransitionTicket(watch)
+        tickets.add(ticket)
     }
 
     private func noteSurroundings() {

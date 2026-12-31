@@ -536,7 +536,10 @@ final class ConversationScrollUITests: XCTestCase {
         let scroll = conversationScroll()
         for _ in 0..<6 { scroll.swipeDown() }
         Thread.sleep(forTimeInterval: 2)
-        let row = try XCTUnwrap((1...159).reversed().map { text(String(format: "m%03d", $0)) }.first { $0.exists && $0.isHittable }, "読んでいる行")
+        // The list keeps the newest row on screen in place; rows above it move when it wraps differently.
+        let row = try XCTUnwrap((1...159).reversed().map { text(String(format: "m%03d", $0)) }
+            .first { $0.exists && $0.frame.minY >= scroll.frame.minY && $0.frame.minY < scroll.frame.maxY }, "読んでいる行")
+        XCTAssertTrue(app.navigationBars.staticTexts["ユキ"].exists, "iPadの見出しに相手の名前が出る")
         for (index, orientation) in [UIDeviceOrientation.portrait, .landscapeLeft].enumerated() {
             let before = row.frame.minY
             let width = scroll.frame.width

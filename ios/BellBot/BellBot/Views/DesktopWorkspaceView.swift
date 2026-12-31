@@ -64,6 +64,19 @@ struct DesktopWorkspaceView: View {
                 // Every screen here owns a NavigationStack, as 予定・ゴール・設定 do: a chart pushed on the 工程表 stack stayed
                 // in the detail column when the next screen had none (会話, 相関図), so the sidebar seemed dead (Owner 2026-11-14).
                 NavigationStack { stacklessDetail }
+                #if !targetEnvironment(macCatalyst)
+                    // Outside the stack: an inspector inside a NavigationStack drops every toolbar item of the conversation.
+                    // No GeometryReader around the conversation: it rebuilt it on every width tick (build 240 watchdog hang).
+                    .inspector(isPresented: Binding(get: { inspectorVisible && selection != nil && store.selectedTab != 4 },
+                                                    set: { inspectorVisible = $0 })) {
+                        if let selection {
+                            DesktopInspector(target: selection, showingScreen: $inspectorScreenVisible, workspace: workspaceBinding)
+                                .id(selection)
+                                // shortcut: fixed widths (about half of an 11-13 inch landscape iPad), not a measured 50%; measure without re-rendering the chat if exact halves are needed.
+                                .inspectorColumnWidth(min: wideWorkspace ? 380 : 260, ideal: wideWorkspace ? 640 : 300, max: wideWorkspace ? 800 : 360)
+                        }
+                    }
+                #endif
             }
         }
         .navigationSplitViewStyle(.balanced)
@@ -170,14 +183,7 @@ struct DesktopWorkspaceView: View {
                         }
                     }
                     #else
-                    // No GeometryReader around this: it rebuilt the whole conversation on every width tick (build 240 watchdog hang).
                     ConversationView(target: selection, onOpenWorkspace: openWorkspace, paneBar: paneBar)
-                        .inspector(isPresented: $inspectorVisible) {
-                            DesktopInspector(target: selection, showingScreen: $inspectorScreenVisible, workspace: workspaceBinding)
-                                .id(selection)
-                                // shortcut: fixed widths (about half of an 11-13 inch landscape iPad), not a measured 50%; measure without re-rendering the chat if exact halves are needed.
-                                .inspectorColumnWidth(min: wideWorkspace ? 380 : 260, ideal: wideWorkspace ? 640 : 300, max: wideWorkspace ? 800 : 360)
-                        }
                     #endif
                 } else { welcome }
             }

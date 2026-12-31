@@ -2095,7 +2095,7 @@
 			repositoryURL = "https://github.com/quolu/enriched-markdown-ios.git";
 			requirement = {
 				kind = revision;
-				revision = 9f7204661671717ef90c701a23c8cba9ed54c613;
+				revision = d3caecb3ccec49fb921bc011a99f99476102ac3b;
 			};
 		};
 		F9E2EF20151E6E9EFD7ACA6D /* XCRemoteSwiftPackageReference "approval-box-apps" */ = {
