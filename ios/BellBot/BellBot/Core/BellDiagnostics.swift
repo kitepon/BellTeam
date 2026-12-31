@@ -431,6 +431,7 @@ final class BellDiagnostics: NSObject, MXMetricManagerSubscriber {
     @MainActor
     func configure(serverURL: URL?) {
         startPathObserver()
+        _ = BellCrashContext.shared
         #if DEBUG || targetEnvironment(simulator)
         // Development runs never reach production: a local simulator crash was filed as a shipped fatal (05541b84).
         let reportingURL = Self.developmentReportingURL(serverURL, arguments: ProcessInfo.processInfo.arguments,
@@ -580,7 +581,7 @@ final class BellDiagnostics: NSObject, MXMetricManagerSubscriber {
             }
             for diagnostic in payload.crashDiagnostics ?? [] where !Self.isDevelopmentStack(json: diagnostic.callStackTree.jsonRepresentation()) {
                 send(code: "IOS_CRASH", module: "app", version: diagnostic.applicationVersion,
-                     log: Self.crashLog(diagnostic) + "\n" + Self.stackLog(diagnostic.callStackTree))
+                     log: Self.crashLog(diagnostic) + "\n" + Self.contextLog(diagnostic.metaData) + "\n" + Self.stackLog(diagnostic.callStackTree))
             }
         }
     }
@@ -726,6 +727,11 @@ final class BellDiagnostics: NSObject, MXMetricManagerSubscriber {
         let reason = terminationReason.map { String($0.replacingOccurrences(of: "\n", with: " ").prefix(600)) }
         return "termination_reason=\(reason ?? "none")\nexception_type=\(exceptionType.map { "\($0)" } ?? "none")"
             + "\nexception_code=\(exceptionCode.map { "\($0)" } ?? "none")\nsignal=\(signal.map { "\($0)" } ?? "none")"
+    }
+
+    private static func contextLog(_ meta: MXMetaData) -> String {
+        guard #available(iOS 17.0, macCatalyst 17.0, *), let context = BellCrashContext.shared else { return BellCrashContext.text() }
+        return context.lines(pid: Int32(meta.pid), build: meta.applicationBuildVersion)
     }
 
     static func metaLog(_ meta: MXMetaData) -> String {

@@ -560,6 +560,8 @@ final class BellAPI {
         guard let url = URL(string: path, relativeTo: baseURL)?.absoluteURL else { throw BellAPIError.invalidResponse }
         var request = URLRequest(url: url)
         request.httpMethod = method
+        if method == "POST", path.hasSuffix("/messages") { BellCrashContext.shared?.note(.message_send) }
+        else if method != "GET", ["/api/settings", "/api/owner", "/api/user-rules", "/api/retention", "/api/ai-control"].contains(where: path.hasPrefix) { BellCrashContext.shared?.note(.settings_save) }
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         if let language = AppLanguage.selected() { request.setValue(language, forHTTPHeaderField: "Accept-Language") }
         if let sessionToken { request.setValue("Bearer \(sessionToken)", forHTTPHeaderField: "Authorization") }

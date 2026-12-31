@@ -1556,13 +1556,13 @@
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "প্রতিরূপ %lld"
+            "value" : "ক্লোন %lld"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar %lld"
+            "value" : "Clon %lld"
           }
         },
         "cs" : {
@@ -1574,31 +1574,31 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego %lld"
+            "value" : "Klon %lld"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter Ego %lld"
+            "value" : "Klon %lld"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego %lld"
+            "value" : "Κλώνος %lld"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego %lld"
+            "value" : "Clone %lld"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doble %lld"
+            "value" : "Clon %lld"
           }
         },
         "es-419" : {
@@ -1610,79 +1610,79 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego %lld"
+            "value" : "Klooni %lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Double %lld"
+            "value" : "Clone %lld"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Double %lld"
+            "value" : "Clone %lld"
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "પ્રતિરૂપ %lld"
+            "value" : "ક્લોન %lld"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "प्रतिरूप %lld"
+            "value" : "क्लोन %lld"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dvojnik %lld"
+            "value" : "Klon %lld"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alteregó %lld"
+            "value" : "Klón %lld"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar %lld"
+            "value" : "Klon %lld"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego %lld"
+            "value" : "Clone %lld"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಪ್ರತಿರೂಪ %lld"
+            "value" : "ತದ್ರೂಪ%lld"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "분신 %lld"
+            "value" : "분신%lld"
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "അവതാർ %lld"
+            "value" : "ക്ലോൺ %lld"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "प्रतिरूप %lld"
+            "value" : "क्लोन %lld"
           }
         },
         "ms" : {
@@ -1694,13 +1694,13 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego %lld"
+            "value" : "Klon %lld"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego %lld"
+            "value" : "Kloon %lld"
           }
         },
         "pa" : {
@@ -1718,79 +1718,79 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar %lld"
+            "value" : "Clone %lld"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar %lld"
+            "value" : "Clone %lld"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dublură %lld"
+            "value" : "Clona %lld"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Двойник %lld"
+            "value" : "Клон %lld"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dvojník %lld"
+            "value" : "Klon %lld"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dvojnik %lld"
+            "value" : "Klon %lld"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego %lld"
+            "value" : "Klon %lld"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "இரட்டை %lld"
+            "value" : "நகல் %lld"
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "అవతార్ %lld"
+            "value" : "క్లోన్ %lld"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ร่างแยก %lld"
+            "value" : "โคลน%lld"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İkiz %lld"
+            "value" : "Klon %lld"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Двійник %lld"
+            "value" : "Клон %lld"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phân thân %lld"
+            "value" : "Bản sao %lld"
           }
         },
         "zh-Hans" : {
@@ -129569,7 +129569,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stop"
+            "value" : "Annuller"
           }
         },
         "de" : {
@@ -129587,7 +129587,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stop"
+            "value" : "Cancel"
           }
         },
         "es" : {
@@ -129611,7 +129611,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abandonner"
+            "value" : "Annuler"
           }
         },
         "fr-CA" : {
@@ -129623,13 +129623,13 @@
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "બંધ કરો"
+            "value" : "રદ કરો"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "रोकें"
+            "value" : "रद्द करें"
           }
         },
         "hr" : {
@@ -129641,13 +129641,13 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leállítás"
+            "value" : "Mégse"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hentikan"
+            "value" : "Batal"
           }
         },
         "it" : {
@@ -129659,31 +129659,31 @@
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ನಿಲ್ಲಿಸಿ"
+            "value" : "ರದ್ದುಮಾಡಿ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "중단"
+            "value" : "취소"
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "നിർത്തുക"
+            "value" : "റദ്ദാക്കുക"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "थांबवा"
+            "value" : "रद्द करा"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Berhenti"
+            "value" : "Batal"
           }
         },
         "nb" : {
@@ -129695,25 +129695,25 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stoppen"
+            "value" : "Annuleren"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਰੋਕੋ"
+            "value" : "ਰੱਦ ਕਰੋ"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przerwij"
+            "value" : "Anuluj"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parar"
+            "value" : "Cancelar"
           }
         },
         "pt-PT" : {
@@ -129725,7 +129725,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Renunță"
+            "value" : "Anulează"
           }
         },
         "ru" : {
@@ -129743,7 +129743,7 @@
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opusti"
+            "value" : "Prekliči"
           }
         },
         "sv" : {
@@ -129755,13 +129755,13 @@
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "நிறுத்து"
+            "value" : "ரத்து"
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ఆపు"
+            "value" : "రద్దు"
           }
         },
         "th" : {
@@ -129773,7 +129773,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vazgeç"
+            "value" : "İptal"
           }
         },
         "uk" : {
@@ -129785,19 +129785,19 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dừng"
+            "value" : "Hủy"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "放弃"
+            "value" : "取消"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "中止"
+            "value" : "取消"
           }
         }
       }
@@ -241977,13 +241977,13 @@
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "প্রতিরূপ"
+            "value" : "ক্লোন"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar"
+            "value" : "Clon"
           }
         },
         "cs" : {
@@ -241995,31 +241995,31 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego"
+            "value" : "Klon"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter Ego"
+            "value" : "Klon"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego"
+            "value" : "Κλώνος"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego"
+            "value" : "Clone"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doble"
+            "value" : "Clon"
           }
         },
         "es-419" : {
@@ -242031,61 +242031,61 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego"
+            "value" : "Klooni"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Double"
+            "value" : "Clone"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Double"
+            "value" : "Clone"
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "પ્રતિરૂપ"
+            "value" : "ક્લોન"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "प्रतिरूप"
+            "value" : "क्लोन"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dvojnik"
+            "value" : "Klon"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alteregó"
+            "value" : "Klón"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar"
+            "value" : "Klon"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego"
+            "value" : "Clone"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಪ್ರತಿರೂಪ"
+            "value" : "ತದ್ರೂಪ"
           }
         },
         "ko" : {
@@ -242097,13 +242097,13 @@
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "അവതാർ"
+            "value" : "ക്ലോൺ"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "प्रतिरूप"
+            "value" : "क्लोन"
           }
         },
         "ms" : {
@@ -242115,13 +242115,13 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego"
+            "value" : "Klon"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego"
+            "value" : "Kloon"
           }
         },
         "pa" : {
@@ -242139,79 +242139,79 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar"
+            "value" : "Clone"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar"
+            "value" : "Clone"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dublură"
+            "value" : "Clonă"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Двойник"
+            "value" : "Клон"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dvojník"
+            "value" : "Klon"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dvojnik"
+            "value" : "Klon"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego"
+            "value" : "Klon"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "இரட்டை"
+            "value" : "நகல்"
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "అవతార్"
+            "value" : "క్లోన్"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ร่างแยก"
+            "value" : "โคลน"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İkiz"
+            "value" : "Klon"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Двійник"
+            "value" : "Клон"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phân thân"
+            "value" : "Bản sao"
           }
         },
         "zh-Hans" : {
@@ -242233,13 +242233,13 @@
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "প্রতিরূপ: %@"
+            "value" : "ক্লোন: %@"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar: %@"
+            "value" : "Clon: %@"
           }
         },
         "cs" : {
@@ -242251,31 +242251,31 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego: %@"
+            "value" : "Klon: %@"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter Ego: %@"
+            "value" : "Klon: %@"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego: %@"
+            "value" : "Κλώνος: %@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego: %@"
+            "value" : "Clone: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doble: %@"
+            "value" : "Clon: %@"
           }
         },
         "es-419" : {
@@ -242287,61 +242287,61 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego: %@"
+            "value" : "Klooni: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Double : %@"
+            "value" : "Clone : %@"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Double : %@"
+            "value" : "Clone : %@"
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "પ્રતિરૂપ: %@"
+            "value" : "ક્લોન: %@"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "प्रतिरूप: %@"
+            "value" : "क्लोन: %@"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dvojnik: %@"
+            "value" : "Klon: %@"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alteregó: %@"
+            "value" : "Klón: %@"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar: %@"
+            "value" : "Klon: %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego: %@"
+            "value" : "Clone: %@"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಪ್ರತಿರೂಪ: %@"
+            "value" : "ತದ್ರೂಪ: %@"
           }
         },
         "ko" : {
@@ -242353,13 +242353,13 @@
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "അവതാർ: %@"
+            "value" : "ക്ലോൺ: %@"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "प्रतिरूप: %@"
+            "value" : "क्लोन: %@"
           }
         },
         "ms" : {
@@ -242371,13 +242371,13 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego: %@"
+            "value" : "Klon: %@"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego: %@"
+            "value" : "Kloon: %@"
           }
         },
         "pa" : {
@@ -242395,79 +242395,79 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar: %@"
+            "value" : "Clone: %@"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avatar: %@"
+            "value" : "Clone: %@"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dublură: %@"
+            "value" : "Clonă: %@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Двойник: %@"
+            "value" : "Клон: %@"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dvojník: %@"
+            "value" : "Klon: %@"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dvojnik: %@"
+            "value" : "Klon: %@"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alter ego: %@"
+            "value" : "Klon: %@"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "இரட்டை: %@"
+            "value" : "நகல்: %@"
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "అవతార్: %@"
+            "value" : "క్లోన్: %@"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ร่างแยก: %@"
+            "value" : "โคลน: %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İkiz: %@"
+            "value" : "Klon: %@"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Двійник: %@"
+            "value" : "Клон: %@"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phân thân: %@"
+            "value" : "Bản sao: %@"
           }
         },
         "zh-Hans" : {
@@ -533946,6 +533946,530 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "因使用上限正在等待"
+          }
+        }
+      }
+    },
+    "送れませんでした。入力した内容は残していないので、もう一度入力してください。" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পাঠানো যায়নি। আপনার লেখা রাখা হয়নি, তাই আবার লিখুন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No s'ha pogut enviar. El que heu escrit no s'ha desat; torneu-ho a introduir."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odeslání se nezdařilo. Zadaný text se neuložil, zadejte ho znovu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke sende. Det, du skrev, er ikke gemt, så indtast det igen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senden fehlgeschlagen. Deine Eingabe wurde nicht gespeichert. Bitte gib sie erneut ein."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η αποστολή απέτυχε. Ό,τι πληκτρολογήσατε δεν αποθηκεύτηκε, εισαγάγετέ το ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't send. What you typed wasn't kept, so enter it again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo enviar. Lo que escribiste no se ha guardado; vuelve a introducirlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo enviar. Lo que escribiste no se guardó; ingrésalo de nuevo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lähetys epäonnistui. Kirjoittamaasi ei tallennettu, joten syötä se uudelleen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoi impossible. Votre saisie n'a pas été conservée ; saisissez-la à nouveau."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d'envoyer. Votre saisie n'a pas été conservée; entrez-la de nouveau."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "મોકલી શકાયું નહીં. તમે લખેલું સાચવ્યું નથી, તેથી ફરી લખો."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भेजा नहीं जा सका। आपका लिखा हुआ सहेजा नहीं गया, इसलिए फिर से दर्ज करें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slanje nije uspjelo. Uneseno nije spremljeno pa ga unesite ponovno."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nem sikerült elküldeni. A beírt szöveg nem maradt meg, ezért írja be újra."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gagal mengirim. Yang Anda ketik tidak disimpan, jadi masukkan lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invio non riuscito. Quanto digitato non è stato conservato: inseriscilo di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送れませんでした。入力した内容は残していないので、もう一度入力してください。"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ನೀವು ಟೈಪ್ ಮಾಡಿದ್ದನ್ನು ಉಳಿಸಿಲ್ಲ, ಆದ್ದರಿಂದ ಮತ್ತೆ ನಮೂದಿಸಿ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보내지 못했습니다. 입력한 내용은 남아 있지 않으니 다시 입력해 주세요."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "അയയ്ക്കാനായില്ല. നിങ്ങൾ ടൈപ്പ് ചെയ്തത് സൂക്ഷിച്ചിട്ടില്ല, വീണ്ടും നൽകുക."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पाठवता आले नाही. तुम्ही टाइप केलेले जतन झालेले नाही, पुन्हा भरा."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak dapat dihantar. Apa yang anda taip tidak disimpan, jadi masukkan semula."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke sende. Det du skrev, ble ikke lagret, så skriv det inn på nytt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versturen is mislukt. Je invoer is niet bewaard, dus voer die opnieuw in."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਭੇਜਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਤੁਹਾਡਾ ਲਿਖਿਆ ਸੰਭਾਲਿਆ ਨਹੀਂ ਗਿਆ, ਇਸ ਲਈ ਦੁਬਾਰਾ ਭਰੋ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się wysłać. Wpisana treść nie została zachowana, wpisz ją ponownie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível enviar. O que você digitou não foi mantido; digite novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível enviar. O que escreveu não foi guardado; introduza-o novamente."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trimiterea a eșuat. Textul introdus nu a fost păstrat, introduceți-l din nou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось отправить. Введённый текст не сохранён, введите его снова."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odoslanie zlyhalo. Zadaný text sa neuložil, zadajte ho znova."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pošiljanje ni uspelo. Vneseno ni bilo shranjeno, zato vnesite znova."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det gick inte att skicka. Det du skrev sparades inte, så ange det igen."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "அனுப்ப முடியவில்லை. நீங்கள் தட்டச்சு செய்தது சேமிக்கப்படவில்லை, மீண்டும் உள்ளிடவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "పంపలేకపోయాం. మీరు టైప్ చేసినది భద్రపరచలేదు, మళ్లీ నమోదు చేయండి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ส่งไม่สำเร็จ สิ่งที่พิมพ์ไม่ได้ถูกเก็บไว้ โปรดป้อนอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gönderilemedi. Yazdıklarınız saklanmadı, yeniden girin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося надіслати. Введений текст не збережено, введіть його ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không gửi được. Nội dung bạn nhập không được lưu, hãy nhập lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送失败。输入的内容未保留，请重新输入。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傳送失敗。輸入的內容未保留，請重新輸入。"
+          }
+        }
+      }
+    },
+    "キャンセルできたか確かめられませんでした。決裁の状態を確かめてください。" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "বাতিল হয়েছে কিনা নিশ্চিত করা যায়নি। অনুমোদনটির অবস্থা দেখুন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No s'ha pogut confirmar la cancel·lació. Comproveu l'estat de la decisió."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepodařilo se ověřit zrušení. Zkontrolujte stav rozhodnutí."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulleringen kunne ikke bekræftes. Tjek afgørelsens status."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Abbruch konnte nicht bestätigt werden. Prüfe den Status der Entscheidung."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν ήταν δυνατή η επιβεβαίωση της ακύρωσης. Ελέγξτε την κατάσταση της απόφασης."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't confirm the cancellation. Check the status of the approval."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo confirmar la cancelación. Comprueba el estado de la decisión."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo confirmar la cancelación. Revisa el estado de la decisión."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peruutusta ei voitu vahvistaa. Tarkista päätöksen tila."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de confirmer l'annulation. Vérifiez l'état de la décision."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de confirmer l'annulation. Vérifiez l'état de la décision."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "રદ થયું કે નહીં તે ખાતરી કરી શકાઈ નહીં. નિર્ણયની સ્થિતિ તપાસો."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रद्द होने की पुष्टि नहीं हो सकी। निर्णय की स्थिति जाँचें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otkazivanje nije potvrđeno. Provjerite status odluke."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A megszakítást nem sikerült megerősíteni. Ellenőrizze a döntés állapotát."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pembatalan tidak dapat dipastikan. Periksa status keputusan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile confermare l'annullamento. Controlla lo stato della decisione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセルできたか確かめられませんでした。決裁の状態を確かめてください。"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ರದ್ದಾಗಿದೆಯೇ ಎಂದು ಖಚಿತಪಡಿಸಲಾಗಲಿಲ್ಲ. ನಿರ್ಧಾರದ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소되었는지 확인하지 못했습니다. 결재 상태를 확인해 주세요."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "റദ്ദാക്കിയോ എന്ന് ഉറപ്പാക്കാനായില്ല. തീരുമാനത്തിന്റെ നില പരിശോധിക്കുക."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रद्द झाले का याची खात्री करता आली नाही. निर्णयाची स्थिती तपासा."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pembatalan tidak dapat disahkan. Semak status keputusan."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke bekrefte avbrytelsen. Sjekk status for avgjørelsen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuleren kon niet worden bevestigd. Controleer de status van de beslissing."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਰੱਦ ਹੋਣ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋ ਸਕੀ। ਫੈਸਲੇ ਦੀ ਸਥਿਤੀ ਜਾਂਚੋ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się potwierdzić anulowania. Sprawdź stan decyzji."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível confirmar o cancelamento. Verifique o status da decisão."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível confirmar o cancelamento. Verifique o estado da decisão."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anularea nu a putut fi confirmată. Verificați starea deciziei."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось подтвердить отмену. Проверьте состояние решения."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrušenie sa nepodarilo overiť. Skontrolujte stav rozhodnutia."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preklica ni bilo mogoče potrditi. Preverite stanje odločitve."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det gick inte att bekräfta avbrottet. Kontrollera beslutets status."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ரத்தானதா என உறுதிப்படுத்த முடியவில்லை. முடிவின் நிலையைப் பார்க்கவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "రద్దు అయిందో నిర్ధారించలేకపోయాం. నిర్ణయం స్థితిని చూడండి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยืนยันการยกเลิกไม่ได้ โปรดตรวจสอบสถานะของรายการอนุมัติ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İptal doğrulanamadı. Kararın durumunu kontrol edin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося підтвердити скасування. Перевірте стан рішення."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không xác nhận được việc hủy. Hãy kiểm tra trạng thái quyết định."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法确认是否已取消。请查看该审批的状态。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法確認是否已取消。請查看該決裁的狀態。"
           }
         }
       }

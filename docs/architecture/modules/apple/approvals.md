@@ -7,7 +7,7 @@
 | 端末 | 入口（案A：左メニューの先頭の固定行） | 画面 |
 | --- | --- | --- |
 | iPhone | 「会話」タブのルーム一覧の上、検索欄の下の行（`HomeView`の`ApprovalsEntryRow`。一覧を畳んでも常に見える）。タブは5つのまま | `store.approvalsScreenOpen`で押し込む画面（`navigationDestination`）。詳細はsheet（大） |
-| iPad | サイドバーの検索の下に固定（`DesktopWorkspaceView.sidebar`）→ `selectedTab = 6` | 詳細の列（`NavigationStack`）。幅1360pt未満はiPhoneの流れ（一覧＋sheet） |
+| iPad | サイドバーの検索の下に固定（`DesktopWorkspaceView.sidebar`）→ `selectedTab = 6` | 詳細の列（`NavigationStack`）。幅1360pt未満はiPhoneの流れ（一覧＋sheet）。3列の判定はこの1つの境目（`ApprovalsScreen` が列の幅で測る。Macの窓も同じ） |
 | Mac | 同じ固定行 → `MainWindow.bringToFront("approvals")`。窓は1つだけ、1360×860 | 窓（`WindowGroup id: "approvals"`）。1360pt以上で3列（一覧500｜詳細520｜工程とのつながり） |
 | 工程表の詳細（指揮官の札） | 「決裁」ブロックの「決裁を開く」→ `AppStore.openApprovals(decision:)`（iPhoneは`approvalsScreenOpen`、iPad・Macは`approvalsRequest`を各コンテナが受ける） | その決裁の詳細を選んで開く（`ApprovalsModel.openRequest`） |
 | 決裁一覧カードの「チャットを開く」（BellTeam発でメンバーが名簿にいる時だけ。外部発は出さない） | `AppStore.openConversation(.bot(botId))`（iPhoneは先に`approvalsScreenOpen=false`、Macは本体窓を前へ）→ 同期のまま `draft(for: .bot(botId)).quoteDecision(title:context:)` | その人のチャットが開き、入力欄に決裁の引用（`ApprovalQuote.quoteIntoDraft`、[screen-spec](../approval-box-extension/screen-spec.md) "Copy and quote"）が入って末尾にカーソル。送らない。決裁の詳細は開かない |
@@ -75,3 +75,33 @@ flowchart LR
   Waiting -->|Parent admits this device| Joined["Child joined"]
   Waiting -->|Cancel join| Closed["ApprovalBoxClient.cancelJoin() closes the request"]
 ```
+
+## Answer form states (ApprovalDetailView)
+
+State owners: `choice`, `draft`, `comment`, `files` are `ApprovalsModel.inputs` per decision id (memory only); `secret` is `@State` of `ApprovalDetailView` and is never kept; `sending` and `notes` (per decision id) are `ApprovalsModel`'s; `status` (pending / held / answered / cancelled) is the decision record's. The wide layout's detail column makes a new view for each decision (`.id(id)`), so fields, scroll, file error and a typed secret never carry over. A send result touches only the input and note of its own id.
+
+| State (what the form shows) | Event | Next state |
+| --- | --- | --- |
+| Choosing (pending, choice = nil: options, "write instructions", "Put on hold") | pick an option | Confirm option |
+| Choosing | write instructions | Written instruction |
+| Choosing | Put on hold | Sending |
+| Confirm option (sentence, comment, files, Answer, Stop) | Answer | Sending |
+| Written instruction (TextEditor, files, Send; disabled while text and files are empty, Stop) | Send | Sending |
+| Confirm option / Written instruction | Stop | Choosing (this decision's input cleared) |
+| Confirm option | the record is amended and the chosen option is gone | Choosing (instruction, comment and files kept) |
+| Secret (inputMode = secret: field, Send, Cancel) | Send / Cancel | field emptied (Send takes the value first), then Sending |
+| Choosing / Confirm option / Written instruction / Secret | a send starts | Sending: the same form, disabled as a whole; "Put on hold" stays, disabled; the progress row is under the form and an old note is removed |
+| Sending | a second press | ignored |
+| Sending | accepted, record not here yet | Accepted, waiting: the same form stays disabled, input not cleared |
+| Sending / Accepted, waiting | the record leaves the status it was sent from, or is gone | progress removed; input cleared (accepted answer only); Answered, Cancelled or Held |
+| Sending | refused / outcome unknown / closed elsewhere / stale | the same form, enabled, input kept, with a note (no note if the decision is already answered or cancelled) |
+| Sending (secret Send) | refused | Secret, empty field, a note saying the value was not kept and must be typed again |
+| Sending (secret Cancel) | refused / outcome unknown | Secret, a note saying the cancellation could not be confirmed |
+| Sending | the record is amended | stays Sending, form unchanged |
+| Held ("Resume") | Resume | Held with the button disabled, then pending again, or a note |
+| any pending state | the record becomes answered / cancelled | Answered / Cancelled; its input and an old failure note are dropped |
+| A selected, input typed | B is selected, then A again | B shows its own input; A's choice, instruction, comment and files are shown again; a secret field is empty |
+| sheet holds input | sheet or window closed, the width crosses the wide threshold, or the gate leaves and returns | the same decision shows its input again; a secret field is empty |
+| Sending | the form is removed (sheet closed, gate leaves) | the send goes on and its result still sets the note |
+| any state | the gate becomes join (left the box) | all input dropped |
+| any state | app closed | all input dropped; nothing is persisted |

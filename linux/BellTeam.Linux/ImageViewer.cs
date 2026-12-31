@@ -109,7 +109,7 @@ public static class ImageActions
         var extension = Path.GetExtension(name).TrimStart('.');
         var file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = LinuxStrings.ImageViewer_SaveAsync_1, SuggestedFileName = name, DefaultExtension = extension, ShowOverwritePrompt = true,
+            Title = LinuxStrings.ImageViewer_SaveAsync_1, SuggestedFileName = name, DefaultExtension = OperatingSystem.IsAndroid() ? null : extension, ShowOverwritePrompt = true,   // Avalonia on Android appends it to a name that already has it
             FileTypeChoices = [new FilePickerFileType(LinuxStrings.AvatarEditor_Images_1) { Patterns = [$"*.{extension}"] }]
         });
         if (file is null) return null;

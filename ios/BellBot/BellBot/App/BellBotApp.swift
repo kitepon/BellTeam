@@ -8,7 +8,12 @@ struct BellBotApp: App {
     /// when one of several Mac windows closes, and the windows left open never report active again.
     @Environment(\.scenePhase) private var scenePhase
 
-    init() { AppLanguage.applyLive() }
+    init() {
+        AppLanguage.applyLive()
+        #if targetEnvironment(macCatalyst)
+        MainWindow.noteKeyWindows()
+        #endif
+    }
 
     var body: some Scene {
         #if targetEnvironment(macCatalyst)
@@ -116,6 +121,22 @@ enum MainWindow {
     static let id = "main"
     /// WindowGroupのid → その窓のscene session。
     static var sessionIDs: [String: String] = [:]
+
+    /// The crash report names the key window's screen; the main window's own screen comes from its route.
+    static func noteKeyWindows() {
+        NotificationCenter.default.addObserver(forName: UIWindow.didBecomeKeyNotification, object: nil, queue: .main) { note in
+            MainActor.assumeIsolated {
+                guard let session = (note.object as? UIWindow)?.windowScene?.session.persistentIdentifier else { return }
+                let screen: BellCrashContext.Screen? = switch sessionIDs.first(where: { $0.value == session })?.key {
+                case "approvals": .approvals
+                case "lattice": .lattice
+                case "work-graph": .other
+                default: nil
+                }
+                BellCrashContext.shared?.note(focus: screen)
+            }
+        }
+    }
 
     /// Opening size of a new Mac window. A request, not a limit: defaultSize caps the window on Catalyst (docs/mac-app.md).
     /// A restored window keeps the Owner's size: its session already carries the mark.

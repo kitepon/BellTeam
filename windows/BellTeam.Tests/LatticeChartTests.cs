@@ -538,6 +538,28 @@ public sealed class LatticeChartTests
         chart.Stop(); window.Close();
     });
 
+    // The fade reaches the board's right edge when no vertical scroll bar takes that space: content there is never at full strength.
+    [Fact]
+    public void WideChartContentFadesOutAtTheRightEdge() => RunSta(() =>
+    {
+        using var workspace = new Workspace(origin => new BellApi(origin, new LatticeFixture("chart")));
+        Await(workspace.ConnectAsync("http://localhost", listen: false));
+        var window = new LatticeWindow(workspace, _ => Task.CompletedTask) { Rendering = true };
+        window.Sync(); Until(() => window.ListSettled);
+        window.OpenChart("lattice"); var chart = window.Chart!;
+        Until(() => chart.Feed.Snapshot is not null);
+        T Field<T>(string name) => (T)typeof(LatticeChartPage).GetField(name, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(chart)!;
+        var scroller = Field<ScrollViewer>("scroller"); var board = Field<Grid>("board");
+        scroller.Content = new System.Windows.Shapes.Rectangle { Width = 4000, Height = 4000, Fill = System.Windows.Media.Brushes.Black };
+        scroller.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
+        var root = (FrameworkElement)window.Content; root.Measure(new Size(1360, 860)); root.Arrange(new Rect(0, 0, 1360, 860)); root.UpdateLayout();
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(1360, 860, 96, 96, System.Windows.Media.PixelFormats.Pbgra32); bitmap.Render(root);
+        byte Red(double x) { var at = board.TranslatePoint(new Point(x, 100), root); var pixel = new byte[4]; bitmap.CopyPixels(new Int32Rect((int)at.X, (int)at.Y, 1, 1), pixel, 4, 0); return pixel[2]; }
+        Assert.True(Red(board.ActualWidth - 100) < 40, "content left of the fade is drawn as it is");
+        Assert.True(Red(board.ActualWidth - 3) > 180, $"the last pixels are faded, red was {Red(board.ActualWidth - 3)}");
+        chart.Stop(); window.Close();
+    });
+
     [Fact]
     public void AnOlderServerListSaysWhatHappensNext() => RunSta(() =>
     {

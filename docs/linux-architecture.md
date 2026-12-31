@@ -265,6 +265,32 @@ The built-in rules sit in a collapsed list (id, level, reason, fix). Typing clea
 
 - 役職（job-title-4layer c09、契約は[job-titles](architecture/modules/members/job-titles.md)、Windows版は[windows-architecture](windows-architecture.md)）：Linux・Android共通の設定「あなたとチーム」に「役職」の頁を持つ（`SettingsWindow.JobTitlesPageAsync`、Coreの`JobTitles`が各経路の窓口）。承認待ちの申請はサーバーが出す`diff`と`affectedBots`をそのまま見せ、承認・却下・すべて承認／却下を置く（クライアントは差分を作らない）。役職の追加・編集・削除は`baseVersion`付きで人が直接行い、削除は二度押し、409は文にして一覧を読み直す。メンバー編集の旧「役職」欄は「担当」（`position`のまま送る）、新しい「役職」の選びは`PUT /api/bots/:id/job-title`で保存時に別送する。新規メンバーの作成画面にも選びを出し、最初は「一般」（サーバーの既定と同じ）で、「一般」以外（または「なし」）を選んだ時だけ`POST /api/bots`の直後に同じ保存の流れで`PUT`する。`job-titles`通知は`Workspace.JobTitlesChanged`（Core）で受け、設定一覧の「申請N件」バッジ・開いている役職頁・開いているメンバー編集の選びを読み直す（頁の編集フォームと書き込み中は上書きしない）。画面は実機の実バイナリで確かめる（古い見本画像は持たない）。
 
+## Member colour
+
+A member's colour is the representative colour of the avatar picture; the profile theme colour (`bot.Color`) is used without an avatar or when the picture gives no colour (grey or empty). This is the contract of [windows-architecture.md](windows-architecture.md) (`MemberAccent`). The sole holder is `BellColors`; drawing code calls `BellColors.Accent(botId, themeColour)`. Android compiles the same files and behaves the same. Nothing is persisted.
+
+```mermaid
+flowchart LR
+  R[LinuxWorkspace.RosterChanged] -->|server, botId, AvatarUrl| T[BellColors.ReadTonesAsync]
+  T -->|AvatarAsync url| C[Workspace image cache]
+  C -->|picture| P[WorkGraphColors.Representative] -->|colour or none| T
+  T -->|Accent botId| V[message cards, avatar tiles, profile, chart, work graph]
+  T -->|AccentsChanged| M[MessageCard, AvatarTile, ProfileView, LatticeWindow repaint]
+```
+
+| State (per botId) | Event | Next |
+|---|---|---|
+| no colour | roster has avatar URL U | reading(U); theme colour shown |
+| reading(U) | picture has a colour | colour(U) |
+| reading(U) | grey picture | no colour (U is settled and not read again) |
+| reading(U) | load fails | the colour already shown stays; read again at the next roster read |
+| reading(U) | URL changes to U2 before U ends | reading(U2); the late result of U is ignored |
+| colour or no colour | URL changes to U2 | reading(U2); previous colour kept meanwhile |
+| any | the member has no avatar or leaves the roster | no colour |
+| any | the server changes | all cleared |
+
+Text in a member's colour uses `BellColors.Readable`: 4.5:1 against that colour's own tint over the darkest stop of the conversation background.
+
 ## データの流れ
 
 ```mermaid

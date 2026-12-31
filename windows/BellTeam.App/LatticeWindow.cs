@@ -339,7 +339,7 @@ internal sealed class LatticeChartPage : Grid
     private readonly Grid board = new();
     private readonly Grid overlay = new();
     private readonly StackPanel pills = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 10, 0, 0) };
-    // A short fade at the board's right edge: the next column reads as "more to the right", not as a cut card. Stops short of the vertical scroll bar.
+    // A short fade at the board's right edge: the next column reads as "more to the right", not as a cut card. Its right margin follows the vertical scroll bar: it stops short of the bar, and reaches the edge without one.
     private readonly System.Windows.Shapes.Rectangle fade = new() { Width = 36, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 10, 10), IsHitTestVisible = false,
         Fill = new LinearGradientBrush(Color.FromArgb(0, 0xF7, 0xF5, 0xFC), Color.FromArgb(0xF2, 0xF7, 0xF5, 0xFC), 0) };
     private readonly ContentControl detailHost = new() { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Right, VerticalContentAlignment = VerticalAlignment.Stretch, Focusable = false };
@@ -362,7 +362,7 @@ internal sealed class LatticeChartPage : Grid
         Tree = new LatticeTreeView(window.Avatar);
         Tree.CardOpened += id => OpenDetail(id);
         scroller = new ScrollViewer { Content = View == "tree" ? Tree : Board, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, PanningMode = PanningMode.Both, Padding = new Thickness(0, 4, 0, 0) };
-        scroller.ScrollChanged += (_, e) => { Board.ScrolledTo(e.HorizontalOffset); if (View == "history" && scroller.ScrollableHeight - scroller.VerticalOffset <= 40) LoadHistory(); };
+        scroller.ScrollChanged += (_, e) => { fade.Margin = new Thickness(0, 0, scroller.ComputedVerticalScrollBarVisibility == Visibility.Visible ? 10 : 0, 10); Board.ScrolledTo(e.HorizontalOffset); if (View == "history" && scroller.ScrollableHeight - scroller.VerticalOffset <= 40) LoadHistory(); };
         // A click on empty canvas clears the member highlight (screen-spec user path).
         scroller.PreviewMouseLeftButtonDown += (_, e) => { if (e.OriginalSource is ScrollViewer or LatticeBoard or LatticeTreeView or ScrollContentPresenter && HighlightedMember is not null) Highlight(null); };
         board.Children.Add(scroller); board.Children.Add(fade);

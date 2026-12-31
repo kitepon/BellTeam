@@ -279,18 +279,63 @@ public sealed class LatticeWindowTests
 
         // Member accent: the picture's colour; the profile colour without a picture or for a grey one; text stays readable on white.
         var rose = BellColors.Accent("rose");
-        Assert.True(await BellColors.ReadTonesAsync([("tone-red", "1"), ("tone-grey", "1")], source => Task.FromResult(Solid(220, 30, 30))));
+        Task Read((string, string?)[] members, Bitmap picture) => BellColors.ReadTonesAsync("tone", members, _ => Task.FromResult(picture), () => { });
+        await Read([("tone-red", "1"), ("tone-grey", "1")], Solid(220, 30, 30));
         Assert.Equal(red.Value, BellColors.Accent("tone-red", "rose"));
-        Assert.True(await BellColors.ReadTonesAsync([("tone-red", "2")], _ => Task.FromResult(Solid(128, 128, 128))));
+        await Read([("tone-red", "2"), ("tone-grey", "1")], Solid(128, 128, 128));
         Assert.Equal(rose, BellColors.Accent("tone-red", "rose"));
-        Assert.True(await BellColors.ReadTonesAsync([("tone-grey", null)], _ => throw new InvalidOperationException()));
+        await Read([("tone-grey", null)], Solid(128, 128, 128));
         Assert.Equal(rose, BellColors.Accent("tone-grey", "rose"));
         foreach (var name in new[] { "violet", "rose", "indigo", "sky", "mint", "amber" })
         {
-            var ink = BellColors.Readable(BellColors.Accent(name));
+            var accent = BellColors.Accent(name); var ink = BellColors.Readable(accent);
+            byte Over(byte top, byte bottom) => (byte)Math.Round((top * 46 + bottom * 209) / 255.0);
+            var tint = Color.FromRgb(Over(accent.R, 0xF1), Over(accent.G, 0xEC), Over(accent.B, 0xFF));
             static double L(byte v) { var c = v / 255.0; return c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4); }
-            Assert.True(1.05 / (0.2126 * L(ink.R) + 0.7152 * L(ink.G) + 0.0722 * L(ink.B) + 0.05) >= 4.5, name);
+            double Luminance(Color c) => 0.2126 * L(c.R) + 0.7152 * L(c.G) + 0.0722 * L(c.B);
+            Assert.True((Luminance(tint) + 0.05) / (Luminance(ink) + 0.05) >= 4.5, name);
         }
         await Task.CompletedTask;
+    });
+
+    // windows-architecture.md "メンバーの色": the state table of a member's colour.
+    [Fact]
+    public Task AMembersColourStaysOnAFailedLoadAndGoesWithTheMemberOrServer() => Ui.Run(async () =>
+    {
+        static Bitmap Solid(byte red, byte green, byte blue)
+        {
+            var pixels = new byte[4 * 4 * 4];
+            for (var i = 0; i < pixels.Length; i += 4) { pixels[i] = blue; pixels[i + 1] = green; pixels[i + 2] = red; pixels[i + 3] = 255; }
+            var pin = System.Runtime.InteropServices.GCHandle.Alloc(pixels, System.Runtime.InteropServices.GCHandleType.Pinned);
+            try { return new Bitmap(PixelFormat.Bgra8888, AlphaFormat.Unpremul, pin.AddrOfPinnedObject(), new PixelSize(4, 4), new Vector(96, 96), 16); } finally { pin.Free(); }
+        }
+        var theme = BellColors.Accent("rose");
+        var changes = 0;
+        Task Read(string server, (string, string?)[] members, Func<string, Task<Bitmap>> load) => BellColors.ReadTonesAsync(server, members, load, () => changes++);
+        Func<string, Task<Bitmap>> red = _ => Task.FromResult(Solid(220, 30, 30)), broken = _ => throw new IOException();
+        Color A() => BellColors.Accent("keep-a", "rose");
+
+        await Read("one", [("keep-a", "1")], red);
+        var shown = A();
+        Assert.NotEqual(theme, shown);
+        await Read("one", [("keep-a", "2")], broken);
+        Assert.Equal(shown, A());
+        // A failed load is asked again; a late failure of an older picture does not disturb the newer one.
+        var late = new TaskCompletionSource<Bitmap>();
+        var older = Read("one", [("keep-a", "3")], _ => late.Task);
+        await Read("one", [("keep-a", "4")], red);
+        late.SetException(new IOException()); await older;
+        var reads = 0;
+        await Read("one", [("keep-a", "4")], _ => { reads++; return Task.FromResult(Solid(220, 30, 30)); });
+        Assert.Equal(0, reads);
+        Assert.Equal(shown, A());
+
+        var before = changes;
+        await Read("one", [], broken);
+        Assert.Equal(theme, A());
+        Assert.Equal(before + 1, changes);
+        await Read("one", [("keep-a", "1")], red);
+        await Read("two", [("keep-a", "1")], broken);
+        Assert.Equal(theme, A());
     });
 }

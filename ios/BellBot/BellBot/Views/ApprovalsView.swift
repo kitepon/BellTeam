@@ -250,14 +250,15 @@ private struct ApprovalsScreen: View {
 
     var body: some View {
         GeometryReader { area in
-            let wide = area.size.width >= 1000
+            // One limit for the layout and the tap: list 500 + detail 520 + connection 340 (screen-spec).
+            let wide = area.size.width >= 1360
             VStack(spacing: 0) {
                 header(wide: wide)
                 Divider()
                 content(wide: wide, width: area.size.width)
             }
             .background(LatticePalette.canvas)
-            .onChange(of: area.size.width, initial: true) { _, width in isWide = width >= 1360 }
+            .onChange(of: wide, initial: true) { _, wide in isWide = wide }
         }
         .navigationTitle("決裁箱")
         .navigationBarTitleDisplayMode(.inline)
@@ -279,11 +280,13 @@ private struct ApprovalsScreen: View {
 
     private func select(_ id: String) {
         selected = id
+        BellCrashContext.shared?.note(.approval_selected)
         if tab != .done, let d = model.decision(id), d.isHeld { tab = .held } else if let d = model.decision(id), !d.isOpen { tab = .done }
     }
 
     private func open(_ d: ApprovalDecision, wide: Bool) {
         selected = d.id
+        BellCrashContext.shared?.note(.approval_selected)
         if !wide { sheet = d.id }
     }
 
@@ -509,7 +512,8 @@ private struct ApprovalsScreen: View {
     private var detailColumn: some View {
         Group {
             if let id = selected, model.decision(id) != nil {
-                ApprovalDetailView(model: model, id: id, onClose: nil, openChart: openChart, showsChain: false)
+                // A new view per decision: its fields, scroll and typed secret never carry over (approvals.md).
+                ApprovalDetailView(model: model, id: id, onClose: nil, openChart: openChart, showsChain: false).id(id)
             } else {
                 VStack(spacing: 8) {
                     Image(systemName: "tray").font(.system(size: 28)).foregroundStyle(LatticePalette.muted)
@@ -531,7 +535,7 @@ private struct ApprovalsScreen: View {
 // MARK: Detail
 
 private struct ApprovalDetailView: View {
-    enum Choice: Equatable { case option(String), text }
+    typealias Choice = ApprovalsModel.Choice
 
     @ObservedObject var model: ApprovalsModel
     let id: String
@@ -541,16 +545,25 @@ private struct ApprovalDetailView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var choice: Choice?
-    @State private var draft = ""
-    @State private var comment = ""
-    @State private var files: [PendingFile] = []
     @State private var choosingFile = false
     @State private var fileError: String?
     @State private var copied = false
     @State private var viewing: ApprovalAttachment?
     @State private var secret = ""
     @State private var secretShown = false
+
+    // Typed input lives in the model, per decision.
+    private var input: ApprovalsModel.AnswerInput {
+        get { model.inputs[id] ?? .init() }
+        nonmutating set { model.inputs[id] = newValue }
+    }
+    private func binding<V>(_ path: WritableKeyPath<ApprovalsModel.AnswerInput, V>) -> Binding<V> {
+        Binding(get: { input[keyPath: path] }, set: { input[keyPath: path] = $0 })
+    }
+    private var choice: Choice? { get { input.choice } nonmutating set { input.choice = newValue } }
+    private var draft: String { input.draft }
+    private var comment: String { input.comment }
+    private var files: [PendingFile] { get { input.files } nonmutating set { input.files = newValue } }
 
     var body: some View {
         if let d = model.decision(id) {
@@ -658,16 +671,18 @@ private struct ApprovalDetailView: View {
             } else if d.status == "cancelled" {
                 if let reason = d.cancelReason, !reason.isEmpty { selectable(String(localized: "AIが取り下げました：\(reason)"), 13.5) }
             } else if d.isPending {
+                // The form stays in the tree while sending: swapping it under a moving pointer crashed UIKit's hit test on Mac.
+                Group { if d.isSecret { secretEntry(d) } else if let choice { confirm(d, choice) } else { options(d) } }.disabled(sending)
                 if sending {
                     HStack(spacing: 8) { ProgressView(); Text("答えを送っています…") }.font(.system(size: 14, weight: .semibold)).foregroundStyle(LatticePalette.muted)
-                } else if d.isSecret { secretEntry(d) } else if let choice { confirm(d, choice) } else { options(d) }
+                }
             } else {
                 Button("保留を戻す") { Task { await model.hold(d, hold: false) } }.buttonStyle(.bordered).disabled(sending)
             }
             if let note = model.notes[d.id] { noteView(note) }
-            if d.isPending && choice == nil && !sending && !d.isSecret {
+            if d.isPending && choice == nil && !d.isSecret {
                 Button { Task { await model.hold(d, hold: true) } } label: { Label("保留にする", systemImage: "pause") }
-                    .font(.system(size: 13.5, weight: .semibold)).buttonStyle(.bordered)
+                    .font(.system(size: 13.5, weight: .semibold)).buttonStyle(.bordered).disabled(sending)
                     .accessibilityIdentifier("approval-hold")
             }
         }
@@ -731,20 +746,21 @@ private struct ApprovalDetailView: View {
             case .option(let id):
                 let label = d.options.first { $0.id == id }?.label ?? ""
                 selectable(ApprovalText.confirm(label: label, d: d), 14, .semibold, color: LatticePalette.ink)
-                TextField("コメント（任意）", text: $comment, prompt: BellTheme.prompt("コメント（任意）"), axis: .vertical).lineLimit(1...5)
+                TextField("コメント（任意）", text: binding(\.comment), prompt: BellTheme.prompt("コメント（任意）"), axis: .vertical).lineLimit(1...5)
                     .padding(8).background(LatticePalette.lane, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .accessibilityIdentifier("approval-comment")
                 attachments()
                 HStack {
                     Button("答える") {
                         let note = comment.trimmingCharacters(in: .whitespacesAndNewlines)
-                        Task { if await model.answer(d, optionId: id, text: note.isEmpty ? nil : note, files: files) { resetAnswerInput() } }
+                        let attached = files
+                        Task { await model.answer(d, optionId: id, text: note.isEmpty ? nil : note, files: attached) }
                     }
                         .buttonStyle(.borderedProminent).accessibilityIdentifier("approval-confirm")
                     Button("やめる") { resetAnswerInput() }.buttonStyle(.bordered)
                 }
             case .text:
-                TextEditor(text: $draft).frame(minHeight: 100).padding(6)
+                TextEditor(text: binding(\.draft)).frame(minHeight: 100).padding(6)
                     .background(LatticePalette.lane, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .overlay(alignment: .topLeading) { if draft.isEmpty { Text("AIへの指示を書いてください").foregroundStyle(LatticePalette.muted).padding(12).allowsHitTesting(false) } }
                 let trimmed = draft.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -753,7 +769,7 @@ private struct ApprovalDetailView: View {
                 }
                 attachments()
                 HStack {
-                    Button("指示を送る") { Task { if await model.answer(d, optionId: nil, text: trimmed.isEmpty ? nil : trimmed, files: files) { resetAnswerInput() } } }
+                    Button("指示を送る") { let attached = files; Task { await model.answer(d, optionId: nil, text: trimmed.isEmpty ? nil : trimmed, files: attached) } }
                         .buttonStyle(.borderedProminent).disabled(trimmed.isEmpty && files.isEmpty).accessibilityIdentifier("approval-text-confirm")
                     Button("やめる") { resetAnswerInput() }.buttonStyle(.bordered)
                 }
@@ -766,7 +782,7 @@ private struct ApprovalDetailView: View {
         }
     }
 
-    private func resetAnswerInput() { draft = ""; comment = ""; files = []; fileError = nil; choice = nil }
+    private func resetAnswerInput() { model.inputs[id] = nil; fileError = nil }
 
     /// Files go with the answer; each can be taken off before sending. The size limit (20 MB each) is the server's and shows when the send is refused.
     @ViewBuilder private func attachments() -> some View {
