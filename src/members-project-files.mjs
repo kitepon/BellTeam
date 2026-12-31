@@ -117,6 +117,9 @@ export async function operateMembersProject({ root, home }, operation, params) {
       if (cli === '.claude') await file(join(target, 'CLAUDE.md'), CLAUDE_INSTRUCTIONS, 0o600)
     }
     await writeAntigravityInstructions(join(home, '.gemini'), params.body)
+    // OpenCode does not expand CLAUDE.md's @AGENTS.md import, so it gets the full body in its own config folder.
+    for (const target of ['.config', '.config/opencode']) await directory(join(home, target), true)
+    await file(join(home, '.config/opencode/AGENTS.md'), params.body, 0o600)
     const entries = await readdir(botsRoot, { withFileTypes: true }).catch(error => { if (error.code === 'ENOENT') return []; throw error })
     for (const entry of entries) {
       if (entry.isDirectory() && bot(entry.name))
