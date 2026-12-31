@@ -4,6 +4,7 @@
   "external": false,
   "source": [
     "src/http-gateway.mjs",
+    "src/http-gateway.machine.json",
     "src/http-gateway-entry.mjs",
     "src/http-gateway-process.mjs",
     "src/web-gateway-update-adapter.mjs",

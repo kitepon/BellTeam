@@ -8,16 +8,6 @@ Root原本は `integrations/feature-map-refactor-20261101/final-map-probes/`。`
 
 修理前の`app.loadBots`は三つのGETが揃ったら無条件にbots/rooms/ownerを置換する。二回の一覧取得を逆順に完了させると、新しい一覧のBotを選択した後、古い空一覧からclearSelectionが呼ばれた。保存済みOwnerの`onOwner`、削除受付の`onDeleted`も、前から走っているGETに対して新しさを持たない。
 
-```mermaid
-flowchart TD
-  Start["一覧更新を要求"] --> Read["appが読取の順序を持つ<br/>Bot・room・Ownerを並行取得"]
-  Read --> Check{"まだ最新の読取で<br/>途中に受理済み変更がないか"}
-  Check -->|"はい"| Apply["一覧を置換し選択を照合"]
-  Check -->|"いいえ"| Ignore["旧結果と旧失敗を適用しない"]
-  Write["プロフィール保存 / 削除の受付"] --> Invalidate["以前の読取を失効"]
-  Invalidate --> Local["受理した値を表示<br/>必要な新しい一覧GETへ"]
-```
-
 所有は引き続きappの一覧機能。ページ内の読取番号/実体だけで足りる。サーバーへ世代を送ったり、台帳の新しい正本を作ったりしない。`loadBots`の結果適用を小関数へまとめても、全stateを別moduleに渡すためのwrapperにはしない。
 
 最新の成功だけが一覧、選択、既読、timeline.updateTargetを更新する。古い失敗を新操作の失敗として表示しない。受理したOwner更新・削除で先行読取を失効させる。Bot/room保存後はその後に始める通常一覧更新を使用する。
@@ -29,16 +19,6 @@ callerは起動、送信受付後、Bot/roomの保存/削除/restart、停止後
 ## G2 規範の読取が終わる前に空欄を保存しない
 
 今回のowner editorはdialogを先に開くようにした。規範GET待ち中の保存でも、GET失敗後の保存でも、profile PATCHの後に空のrules PUTが発行される反例を確認した。修理前は未読と利用者が明示的に空にした状態を区別していない。
-
-```mermaid
-flowchart TD
-  Open["Owner編集を開く"] --> Pending["規範を読取中<br/>保存と規範編集を無効"]
-  Pending --> Read["規範GET"]
-  Read -->|"同じ画面で成功"| Ready["取得値を表示<br/>保存と編集を有効"]
-  Read -->|"失敗"| Error["読めないことを表示<br/>保存は発行しない"]
-  Ready --> Submit["利用者が編集した値を固定<br/>既存の二段階保存へ"]
-  Change["閉じる / 開き直す"] --> Drop["旧結果は新画面へ適用しない"]
-```
 
 同じopenの`rulesLoaded`と既ownerで実装した。初回GET中/失敗後は保存buttonを無効にし、submit handlerでも未読を拒否する。規範欄は読み込み中disabled、他のプロフィール入力は保持できる。成功後だけ規範欄と保存を有効にする。失敗後は閉じて開き直す明示操作で読む。自動GET再試行や規範の別storeは作らない。
 
