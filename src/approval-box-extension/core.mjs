@@ -26,7 +26,7 @@ const sleep = (ms, signal) => setTimeoutAsync(ms, undefined, { signal }).catch((
 const JST = 9 * 3_600_000
 const sameJstDay = (iso, now) => typeof iso === 'string' && Math.floor((Date.parse(iso) + JST) / 86_400_000) === Math.floor((now + JST) / 86_400_000)
 
-export function createApprovalBoxExtensionCore({ client = createApprovalBoxClient(), now = Date.now, stateDir = STATE_DIR, files = fileOps, streamBackoffMs = 1000, effectTimeoutMs = 60_000, scanBudgetMs = 20_000 } = {}) {
+export function createApprovalBoxExtensionCore({ client = createApprovalBoxClient(), now = Date.now, stateDir = STATE_DIR, files = fileOps, streamBackoffMs = 1000, effectTimeoutMs = 60_000, sendTimeoutMs = 20_000, scanBudgetMs = 20_000 } = {}) {
   let session, unsaved = false, rows = null, pairing = null, connectState = 'not_connected', entitlement = null, entitlementAt = 0, roster = null, rosterAt = 0
   let lastOwnerScan = -Infinity
   let seq = 0, ring = [], dirty = new Set(), caughtUp = false, lastCatchUp = 0, epoch = 1, fullDone = 0, stream = null, sessionInvalid = false, lastEventId = null
@@ -63,15 +63,46 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   }
   let bookLoading = null
   const saveBook = () => files.write(bookPath, `${JSON.stringify({ ...book, version: 2 })}\n`)
-  // One message to the asking seat through BellTeam's normal delivery; the row is written only once the parent says it was taken (A4).
-  const relay = async (effect, d) => {
-    const current = await loadBook(), plan = planRelay(d, current, now())
-    if (!plan) return
-    const sent = await effect('seat.message', { target: plan.target, message: plan.message })
-    if (!relayAccepted(sent.delivery) && sent.delivery !== 'refused') throw fail('APPROVALS_EFFECT_FAILED', 503)
-    book = { ...current, rows: [...current.rows, { decisionId: d.id, delivery: sent.delivery, deliveryId: sent.deliveryId, at: new Date(now()).toISOString() }] }
+  // F8 (README section 13, A4): claim at Approval Box, one send, report. The server holds who delivers, so one answer wakes a seat once.
+  const bookRow = async (id, fields) => {
+    const current = await loadBook()
+    book = { ...current, rows: [...current.rows.filter(row => row.decisionId !== id), { decisionId: id, ...fields, at: new Date(now()).toISOString() }] }
     await saveBook()
-    process.stderr.write(`approval-box-extension relay ${d.id} ${sent.delivery}\n`)
+  }
+  const carry = (effect, id, state) => abx(effect, 'POST', `/v1/decisions/${id}/carry`, { json: { state } })
+  // A4c: a row keeps its report word until the server answers it; a failure never stops the caller. false = not reached.
+  const report = async (effect, id) => {
+    const row = book.rows.find(item => item.decisionId === id)
+    if (!row?.report) return true
+    try {
+      const { status } = await carry(effect, id, row.report)
+      if (![200, 403, 404, 409].includes(status)) return true
+      delete row.report
+      await saveBook()
+      return true
+    } catch (error) { diagOnce(`report|${id}`, 'report_failed', { id, code: error?.code ?? null }); return false }
+  }
+  const flushReports = async effect => {
+    for (const row of (await loadBook()).rows.filter(item => item.report)) if (!await report(effect, row.decisionId)) break // unreachable: the next tick tries again
+  }
+  const relay = async (effect, d) => {
+    const plan = planRelay(d, await loadBook(), now())
+    if (!plan) return
+    const claim = await carry(effect, d.id, 'claim'), reason = claim.json?.error?.reason ?? null
+    diagOnce(`claim|${d.id}|${claim.status}`, 'claim', { id: d.id, status: claim.status, reason })
+    if (claim.status === 404) return bookRow(d.id, { delivery: 'gone' })
+    if (claim.status === 409 && reason === 'not_available') return bookRow(d.id, { delivery: 'yielded' })
+    if (claim.status !== 200 && claim.status !== 403) throw fail('APPROVALS_UNAVAILABLE', 503) // includes 409 "claimed": asked again next tick
+    const claimed = claim.status === 200
+    if (claimed) await bookRow(d.id, { delivery: 'claimed', claim: 200 }) // before the send
+    const sent = await effect('seat.message', { target: plan.target, message: claimed ? plan.message : plan.legacyMessage }, sendTimeoutMs)
+      .catch(error => { if (!claimed) throw error; return null })
+    const taken = Boolean(sent) && relayAccepted(sent.delivery)
+    if (!claimed && !taken && sent.delivery !== 'refused') throw fail('APPROVALS_EFFECT_FAILED', 503)
+    const delivery = taken || !claimed ? sent.delivery : 'failed' // A4b: one send per claim; on 'failed' the connector delivers
+    await bookRow(d.id, { delivery, deliveryId: sent?.deliveryId ?? null, claim: claim.status, ...claimed ? { report: taken ? 'delivered' : 'failed' } : {} })
+    process.stderr.write(`approval-box-extension relay ${d.id} claim ${claim.status} ${delivery}\n`)
+    await report(effect, d.id)
   }
 
   // ---- connection (F7): the session lives in the usage secret store (R7); this process keeps it in memory only
@@ -362,7 +393,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       pages++
       for (const item of answered.json.items) {
         const at = Date.parse(item.answer?.answered_at), label = [item.source?.session_label, item.answer?.option_id, item.answer?.text]
-        if (at >= Date.parse(since) && now() - at <= RELAY_MAX_AGE_MS && !book.rows.some(row => row.decisionId === item.id)) {
+        if (at >= Date.parse(since) && now() - at <= RELAY_MAX_AGE_MS && !book.rows.some(row => row.decisionId === item.id && row.delivery !== 'claimed')) {
           recoveryOnly.delete(item.id)
           dirty.add(item.id)
         } else if (!linkedIds.has(item.id) && !dirty.has(item.id)) {
@@ -627,8 +658,8 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     },
     async refresh({ since }, rawEffect) {
      // One effect the parent never answers would hold this refresh for ever, and every later refresh queues behind it in the child's write lane (2026-12-05: no link for 65 min across two child starts). A late answer is dropped; the id retries on the next tick.
-     const effect = (method, params) => new Promise((resolve, reject) => {
-       const timer = setTimeout(() => reject(fail('APPROVALS_EFFECT_FAILED', 503)), effectTimeoutMs)
+     const effect = (method, params, timeoutMs = effectTimeoutMs) => new Promise((resolve, reject) => {
+       const timer = setTimeout(() => reject(fail('APPROVALS_EFFECT_FAILED', 503)), timeoutMs)
        rawEffect(method, params).then(resolve, reject).finally(() => clearTimeout(timer))
      })
      try {
@@ -644,6 +675,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       fresh.forEach(event => { recoveryOnly.delete(event.id); dirty.add(event.id) })
       const catching = !caughtUp || now() - lastCatchUp > CATCH_UP_MS
       if (catching) { const began = now(); const depth = await catchUp(effect); diag('catch_up', { ...depth, dirty: dirty.size, ms: now() - began }) }
+      await flushReports(effect)
       const memo = new Map()
       for (const id of [...dirty].slice(0, PER_TICK)) {
         const began = now()

@@ -60,6 +60,7 @@
     "test/approval-box-extension-release.test.mjs",
     "test/approval-box-extension-core.test.mjs",
     "test/approval-box-extension-idle.test.mjs",
+    "test/approval-box-extension-relay.test.mjs",
     "test/approval-box-extension-l20.test.mjs",
     "test/approval-box-extension-secret-mirror.test.mjs",
     "test/approval-box-extension-stream-idle.test.mjs",
