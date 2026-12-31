@@ -71,6 +71,8 @@ export function createSeatClonesEffects({ bots, transport, lattice, processWaits
     'member.cancelClone': input => need(processWaits()).cancelClone(input),
     'lattice.taskStates': input => need(lattice()).tasksState(input),
     'lattice.taskNote': input => need(lattice()).tasksNote(input),
+    'lattice.taskStart': input => need(lattice()).tasksStart(input),
+    'lattice.taskRelease': input => need(lattice()).tasksRelease(input),
     'execution.runClone': async ({ input }) => transport.runClone(await current(input)),
     'execution.sendClone': ({ sessionName, message, options }) => transport.sendClone(sessionName, message, options),
     'execution.cloneStatus': async ({ target }) => transport.cloneStatus(await current(target)),

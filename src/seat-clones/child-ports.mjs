@@ -6,7 +6,8 @@ export function createChildPorts(effect) {
   return {
     members: { bot: botId => effect('member.bot', { botId }), cancelClone: input => effect('member.cancelClone', input) },
     observe: { activeCounts: published => effect('observe.activeCounts', published) },
-    lattice: { taskStates: input => effect('lattice.taskStates', input), taskNote: input => effect('lattice.taskNote', input) },
+    lattice: { taskStates: input => effect('lattice.taskStates', input), taskNote: input => effect('lattice.taskNote', input),
+      taskStart: input => effect('lattice.taskStart', input), taskRelease: input => effect('lattice.taskRelease', input) },
     execution: {
       runClone: input => effect('execution.runClone', { input }),
       sendClone: (sessionName, message, options) => effect('execution.sendClone', { sessionName, message, options }),
