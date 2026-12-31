@@ -155,7 +155,10 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     private string? screenError;
     private ScreenInputModel? screenInput;
     private string? actionError;
-    private string? stoppingBotId;
+    // stop.machine.json: one stop request at a time. The member it names is only known while one runs.
+    private readonly StateMachineRunner stop = new(StateMachines.Load("stop"));
+    private string? stopTarget;
+    private string? stoppingBotId => stop.Value.GetValue<string>() == "stopping" ? stopTarget : null;
     private StopNotice? stopResult;
     private bool loadFailed;
     private readonly Dictionary<string, Task<TImage>> avatars = [];
@@ -373,7 +376,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         connection = new CancellationTokenSource();
         if (keep) { selection?.Dispose(); selection = CancellationTokenSource.CreateLinkedTokenSource(connection.Token); }
         if (!keep) selected = null;
-        stoppingBotId = null; stopResult = null; loadFailed = false;
+        stop.Send("RESET"); stopResult = null; loadFailed = false;
         pendingBotDeletions.Clear(); queue = []; Owner = null; OwnerName = CoreStrings.Approvals_HistoryRows_1; AuthMode = "local";
         if (!keep) { all.Clear(); profiles.Clear(); pendingSends.Clear(); Entries.Clear(); Messages.Clear(); ReplyMembers.Clear(); }
         Changed(nameof(OwnerName)); Changed(nameof(AuthMode)); Changed(nameof(OnlineSummary));
@@ -893,14 +896,14 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     {
         if (api is null || connection is null || stoppingBotId is not null) return;
         var current = api; var token = connection.Token;
-        stoppingBotId = botId; stopResult = null; Changed(nameof(StopResult)); ActivityChanged();
+        stopTarget = botId; stop.Send("STOP"); stopResult = null; Changed(nameof(StopResult)); ActivityChanged();
         try
         {
             var outcome = await current.StopBotAsync(botId, token);
             StopResult = StopNotice.FromOutcome(outcome, name);
         }
         catch (Exception error) { StopResult = StopNotice.FromFailure(error); }
-        finally { stoppingBotId = null; ActivityChanged(); }
+        finally { stop.Send("ANSWERED"); ActivityChanged(); }
         if (api == current) await RefreshManagementAsync();
     }
     public Task StopCurrentAsync() => selected is { Target: { IsRoom: false, Id: var id } } entry ? StopAsync(id, entry.Name) : Task.CompletedTask;
@@ -1098,7 +1101,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public async Task ReconnectAsync() { if (api is not null) await ConnectAsync(Server); }
     public void SignOut()
     {
-        connection?.Cancel(); selection?.Cancel(); api?.ClearCache(); ReturnToProfile(); ready = false; selected = null; stoppingBotId = null; stopResult = null; loadFailed = false; terminals = null;
+        connection?.Cancel(); selection?.Cancel(); api?.ClearCache(); ReturnToProfile(); ready = false; selected = null; stop.Send("RESET"); stopResult = null; loadFailed = false; terminals = null;
         all.Clear(); profiles.Clear(); queue = []; Entries.Clear(); Messages.Clear(); ReplyMembers.Clear(); drafts.Clear(); pendingSends.Clear(); attachmentPreviews.Clear(); avatars.Clear(); thumbnails.Clear(); thumbnailOrder.Clear(); Owner = null; OwnerName = CoreStrings.Approvals_HistoryRows_1; AccountsBanner = ""; Changed(nameof(AccountsBanner));
         HasMore = false; Loading = false; ConnectionError = ActionError = null; NeedsLogin = AuthMode == "cloudflare" || SessionLoginRequired; ConnectionStatus = CoreStrings.Workspace_SignOut_2;
         foreach (var name in new[] { nameof(Connected), nameof(Selected), nameof(HasSelection), nameof(IsRoom), nameof(Title), nameof(Profile), nameof(OwnerName), nameof(OnlineSummary), nameof(ActivityText), nameof(HasActivity), nameof(ActivityRows), nameof(StopEnabled), nameof(CurrentBotCanStop), nameof(StopResult), nameof(LoadFailed), nameof(ReplyTargetLabel), nameof(CanShowScreen) }) Changed(name);
