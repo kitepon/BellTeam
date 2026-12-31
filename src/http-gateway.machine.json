@@ -172,12 +172,7 @@
                   ]
                 },
                 "ADOPT_FAILED": {
-                  "target": "idle",
-                  "actions": [
-                    {
-                      "type": "discardCandidate"
-                    }
-                  ]
+                  "target": "idle"
                 }
               }
             },
@@ -231,9 +226,6 @@
                   "target": "idle",
                   "actions": [
                     {
-                      "type": "adoptUnready"
-                    },
-                    {
                       "type": "recover"
                     }
                   ]
@@ -259,6 +251,14 @@
                 },
                 "RESTORE_FAILED": {
                   "target": "idle"
+                },
+                "RESTORE_READY_FAILED": {
+                  "target": "idle",
+                  "actions": [
+                    {
+                      "type": "recover"
+                    }
+                  ]
                 }
               }
             }

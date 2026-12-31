@@ -27,6 +27,7 @@ model {
   web.parent -[wire]-> web.child 'GET /healthz' {
     metadata { caller 'src/http-gateway-process.mjs#createHttpGatewayProcess' callee 'src/http-gateway.mjs#createHttpGateway' }
   }
+  web.parent -[calls]-> diagrams.p_runner
   web.parent -[writes]-> web.adoption { metadata { caller 'src/http-gateway-process.mjs#createHttpGatewayProcess' } }
   web.child -[wire]-> integration.p_http_mcp 'HTTP・SSE・WebSocket（Unix socket）' {
     metadata { caller 'src/http-gateway.mjs#createHttpGateway' callee 'src/http-server.mjs#createBellTeamServer' }
