@@ -21,6 +21,23 @@ final class MemberActivityTests: XCTestCase {
         XCTAssertEqual(response.items.count, 6, "配送項目そのものは変更しない")
     }
 
+    func testListPreviewDropsMarkdownMarksOnly() {
+        let cases = [
+            ("**Yes, search is fixed.**", "Yes, search is fixed."),
+            ("Use `npm test` in my_test_dir", "Use npm test in my_test_dir"),
+            ("2 * 3 * 4", "2 * 3 * 4"),
+            ("# Done\n- one\n- two", "Done one two"),
+            ("[Docs](https://example.com)", "Docs"),
+            ("**cut off", "**cut off"),
+            ("- [ ] ~~old~~ *new*\n\n> quote\n```\nls -l\n```\n![alt](https://example.com/a.png)", "old new quote ls -l alt"),
+            (#"a lone * or # in C:\Users\kite\.config"#, #"a lone * or # in C:\Users\kite\.config"#),
+            ("![](https://example.com/a.png)", "![](https://example.com/a.png)"),
+        ]
+        for (message, preview) in cases {
+            XCTAssertEqual(RecentMessage(id: "m", kind: nil, direction: nil, sender: nil, message: message, at: "").preview, preview)
+        }
+    }
+
     func testMemberRowShowsCurrentWorkInsteadOfRecentMessage() throws {
         let work = """
         {"state":"working","summary":"Update画面を直している","summaryStatus":"current","summaryUpdatedAt":"2026-11-05T00:00:00Z","observedAt":"2026-11-05T00:00:01Z","source":"self_reported"}

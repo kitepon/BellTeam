@@ -368,7 +368,34 @@ struct RecentMessage: Decodable, Equatable {
 
     var preview: String {
         let text = message?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return text.isEmpty ? String(localized: "画像") : text.replacingOccurrences(of: "\n", with: " ")
+        if text.isEmpty { return String(localized: "画像") }
+        let plain = Self.plain(String(text.prefix(1000))) // the row shows one line
+        return plain.isEmpty ? text.replacingOccurrences(of: "\n", with: " ") : plain
+    }
+
+    /// The words of a Markdown message without its marks, on one line.
+    private static func plain(_ markdown: String) -> String {
+        // A backslash inside a path (C:\Users\kite\.config) is not a Markdown escape.
+        let kept = markdown.replacingOccurrences(of: #"(?<=[A-Za-z0-9_.:~])\\"#, with: "\u{E000}", options: .regularExpression)
+        guard let parsed = try? AttributedString(markdown: kept, options: .init(interpretedSyntax: .full,
+                                                  failurePolicy: .returnPartiallyParsedIfPossible)) else { return "" }
+        var result = "", block: Int?
+        for run in parsed.runs {
+            let intent = run.presentationIntent?.components
+            if intent?.contains(where: { $0.kind == .thematicBreak }) == true { continue }
+            var words = String(parsed[run.range].characters)
+            if intent?.first?.identity != block {
+                block = intent?.first?.identity
+                result += "\n"
+                if intent?.contains(where: { if case .listItem = $0.kind { true } else { false } }) == true {
+                    words = words.replacingOccurrences(of: #"^\[[ xX]\] "#, with: "", options: .regularExpression)
+                }
+            }
+            result += words
+        }
+        return result.replacingOccurrences(of: "\u{E000}", with: "\\").replacingOccurrences(of: "\u{FFFC}", with: "")
+            .split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }.joined(separator: " ")
     }
 }
 
