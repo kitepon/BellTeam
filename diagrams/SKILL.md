@@ -5,7 +5,9 @@ description: Use for every code or design task, before you design, edit or dispa
 
 # Diagrams of the code you work on
 
-Run the command inside your clone: `node /srv/bellteam/shared/tools/diagrams/bin/diagrams.mjs <command>`. This page writes it as `diagrams <command>`. On a remote seat, or where that file is missing, use the clone's own copy: once `npm ci --prefix diagrams`, then `node diagrams/bin/diagrams.mjs <command>`. A clone without the directory `diagrams/` is outside the system: there is no command and no `writing.md` for it, and its diagrams are kept by hand as [section 5](#5-a-module-that-has-not-moved-or-a-product-outside-the-system) says. Sections 1 to 3 then apply to those drawings.
+A repository without the file `diagrams/bin/diagrams.mjs` is outside the system, also when it has a directory `diagrams/` of its own. The command and `writing.md` are not for it, and its diagrams are kept by hand as [section 5](#5-a-module-that-has-not-moved-or-a-product-outside-the-system) says. Sections 1 to 3 then apply to those drawings.
+
+In a repository that has the file, run the command inside your clone: `node /srv/bellteam/shared/tools/diagrams/bin/diagrams.mjs <command>`. This page writes it as `diagrams <command>`. On a remote seat, or where that shared copy is missing, use the clone's own copy: once `npm ci --prefix diagrams`, then `node diagrams/bin/diagrams.mjs <command>`.
 
 Every `todo ...` below is a Lattice command: `bellteam` MCP tool `lattice`, never the shell.
 
@@ -48,7 +50,7 @@ The check cannot see the following. Keep it true yourself:
 ## 5. A module that has not moved, or a product outside the system
 
 - **A BellTeam module**: `diagrams check --all --module <id>` says `moved` or `not moved, missing: ...` in its first line. Ports and connections already belong in its `module.c4`. The flows and states it names as missing are still kept by hand; its owner may as well write them in the system now.
-- **A repository without `docs/architecture/house.c4`** is outside the system: function, data-flow and state diagrams are all kept by hand, and `diagrams check` does not apply.
+- **A repository without `diagrams/bin/diagrams.mjs`** is outside the system: function, data-flow and state diagrams are all kept by hand, and `diagrams check` does not apply.
 
 What is kept by hand changes in the same diff as the code, and only as far as your change reaches:
 
