@@ -63,7 +63,7 @@ Every row was run on the seat, not read from a project page, unless it says "rea
 
 ### Public contract
 
-Members call one command. Seats get it from `shared/tools/diagrams/` (installed from main); CI installs `diagrams/` from the pull request itself. `diagrams/install.sh` places and updates the shared copy.
+Members call one command. Seats get it from `shared/tools/diagrams/` (installed from main); CI installs `diagrams/` from the pull request itself. `diagrams/install.sh` places and updates the shared copy, with the skill beside it as `shared/tools/diagrams/SKILL.md` (source: [`diagrams/SKILL.md`](../../../../diagrams/SKILL.md)). The copy is installed for the server's Linux and is too large for the tool mirror, so a remote seat runs `diagrams/` of its own clone and reads the skill there.
 
 | Command | Input | Returns | Fails |
 |---|---|---|---|
@@ -192,7 +192,7 @@ The module's owner corrects it as a bug. Modules that have not moved send no mes
 
 ## Writing rules
 
-[writing.md](writing.md) is the canonical text for owners: files, kinds, flows, state machines, the move, messages. `docs/architecture/house.c4` defines the kinds. The reasons behind the rules:
+The skill [`diagrams`](../../../../diagrams/SKILL.md) says when to read, change and check a diagram, for every member; the common rule only names it. [writing.md](writing.md) is the canonical text for owners: files, kinds, flows, state machines, the move, messages. `docs/architecture/house.c4` defines the kinds. The reasons behind the rules:
 
 - `module.json` keeps `owner`, `botId`, `external`, `source`, `parentSource`, because Ratchet, Lattice's add gate and `who-owns` read it with no dependency installed. `stateful` goes when the machine arrives.
 - A state machine may not use `invoke`, `context`, assignments, history or built-in actions: there the libraries differ or lose something (v5 loses the timers and depends on the actor, .NET leaves both to the caller). Leaving them out also keeps the diagram readable.

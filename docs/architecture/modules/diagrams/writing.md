@@ -2,7 +2,7 @@
 
 For the owner of a module. The contract behind it is in [README.md](README.md). A complete example is this module itself: [module.c4](module.c4).
 
-Run the command inside your clone: `node /srv/bellteam/shared/tools/diagrams/bin/diagrams.mjs <command>`, below written as `diagrams`. On a remote seat it is `node <workspaceRoot>/shared/tools/diagrams/bin/diagrams.mjs`.
+Run the command inside your clone: `node /srv/bellteam/shared/tools/diagrams/bin/diagrams.mjs <command>`, below written as `diagrams`. On a remote seat use the clone's own copy: once `npm ci --prefix diagrams`, then `node diagrams/bin/diagrams.mjs`. When to read, change and check a diagram is in the skill [`diagrams`](../../../../diagrams/SKILL.md).
 
 ## The files
 
