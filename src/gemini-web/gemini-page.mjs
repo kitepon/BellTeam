@@ -97,6 +97,53 @@ export function createForegroundLock() {
   return fn => { const run = tail.then(fn); tail = run.then(() => {}, () => {}); return run }
 }
 
+// gw-attach: non-image files go through the composer's "+" > upload item (README section 4). A file name is untrusted: one line, capped, and unique (Gemini collapses duplicate names into one chip, as with images in g0e).
+export function attachmentDocs(files) {
+  const used = new Set()
+  return files.map(f => {
+    const base = String(f?.name ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/gu, ' ').trim().slice(0, 200) || 'file'
+    const dot = base.lastIndexOf('.'), cut = dot > 0 ? dot : base.length
+    let name = base
+    for (let n = 2; used.has(name); n++) name = `${base.slice(0, cut)} (${n})${base.slice(cut)}`
+    used.add(name)
+    return { name, mime: String(f?.mime || 'application/octet-stream'), data: typeof f?.data === 'string' ? f.data : null }
+  })
+}
+export const attachNotice = name => `（添付ファイル「${name}」は、この画面に添付できませんでした。中身は読めていません）`
+// Runs in the page (stringified: it may use nothing from this module). -> { failed: [names], menuOpen, why }.
+// The chooser's input[type=file] is detached from the DOM, so it is taken from its own click(); the OS dialog never opens. A chip = a new element whose aria-label holds the file name (its remove button).
+export async function attachInPage(docs, ticks = 25) {
+  const wait = () => new Promise(r => setTimeout(r, 200))
+  const until = async (find, n = ticks) => { for (let i = 0; i < n; i++) { const v = find(); if (v) return v; await wait() } return null }
+  const labelled = () => [...document.querySelectorAll('[aria-label]')]
+  const before = new Set(labelled())
+  const chip = name => labelled().some(e => !before.has(e) && e.getAttribute('aria-label').includes(name))
+  const menu = () => [...document.querySelectorAll('[role="menuitem"]')]
+  const native = HTMLInputElement.prototype.click
+  let input = null, why = null, rest = docs.filter(d => d.data !== null)
+  try {
+    HTMLInputElement.prototype.click = function () { if (this.type === 'file') { input = this; return } return native.call(this) }
+    while (rest.length && !why) {
+      input = null
+      const plus = await until(() => document.querySelector('button[aria-label*="アップロード"], button[aria-label*="Upload"]'))
+      plus?.click()
+      const item = plus && await until(() => menu().find(n => /ファイルをアップロード|Upload files/iu.test((n.getAttribute('aria-label') || '') + n.innerText)))
+      item?.click()
+      // A first upload of an account asks to agree to Google's terms. Agreeing is the Owner's: cancel, and the files stay unattached.
+      const terms = () => { const buttons = [...document.querySelectorAll('[role="dialog"] button, mat-dialog-container button')]; return buttons.some(b => /^(同意する|Agree|I agree)$/iu.test(b.innerText.trim())) ? buttons.find(b => /^(キャンセル|Cancel)$/iu.test(b.innerText.trim())) : null }
+      const got = item && await until(() => (input ? { input } : terms() ? { cancel: terms() } : null))
+      if (!got?.input) { got?.cancel?.click(); why = !plus ? 'no upload button' : !item ? 'no upload menu item' : got ? 'terms dialog' : 'no file input'; break }
+      const batch = input.multiple ? rest : rest.slice(0, 1)
+      const data = new DataTransfer()
+      for (const d of batch) { const raw = atob(d.data), bytes = new Uint8Array(raw.length); for (let k = 0; k < raw.length; k++) bytes[k] = raw.charCodeAt(k); data.items.add(new File([bytes], d.name, { type: d.mime })) }
+      input.files = data.files
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+      if (!(await until(() => batch.every(d => chip(d.name)), 50 + 15 * batch.length))) why = 'no chip'
+      else rest = rest.slice(batch.length)
+    }
+  } catch (e) { why = String(e?.message ?? e) } finally { HTMLInputElement.prototype.click = native }
+  return { failed: docs.filter(d => d.data === null || (rest.includes(d) && !chip(d.name))).map(d => d.name), menuOpen: menu().length > 0, why }
+}
 export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = () => {}, pollMs = 500, replyTimeoutMs = 600_000, settleMs = 1500, warnAfterMs = 60_000, noReplyMs = 20_000, neverStartedMs = 90_000, tag = '' }) {
   let lastUrl = null, signal = null // gw49: driver.run() hands over its stop signal; a stopped turn ends every wait at once
   const stopped = () => fail('GEMINI_WEB_STOPPED', 'stopped')
@@ -253,8 +300,27 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         await sleep(every)
       }
     },
-    async send(text, images = [], onReady, { afterStop = false } = {}) {
-      const files = images.map((i, n) => { const mime = IMAGE_EXT[i?.mime] ? i.mime : 'image/png'; return { data: typeof i === 'string' ? i : i.data, mime, name: `image-${n + 1}.${IMAGE_EXT[mime]}` } }) // g0e: { data, mime } or a legacy base64 string (png)
+    async send(text, images = [], onReady, { afterStop = false, files: attachments = [] } = {}) {
+      const docs = attachmentDocs(attachments)
+      let body = text, attached = false
+      // Once per send, after the thread is idle and before the body is pasted. A failure never stops the turn: the body says which files the model cannot read.
+      const attach = () => foreground(async () => {
+        attached = true
+        let result
+        try {
+          await cdp.send('Page.bringToFront').catch(() => {})
+          result = await evaluate(`(${attachInPage})(${q(docs)})`)
+        } catch (e) { if (signal?.aborted) throw e; result = { failed: docs.map(d => d.name), menuOpen: true, why: String(e?.message ?? e) } }
+        // An open menu overlay would swallow the composer's focus and Enter.
+        if (result.menuOpen) {
+          for (const type of ['keyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 }).catch(() => {})
+          await until(async () => (await evaluate(`document.querySelectorAll('[role="menuitem"]').length`)) === 0, 6)
+        }
+        if (result.failed.length) console.warn('gemini-web: attachment not added', JSON.stringify({ count: result.failed.length, why: result.why ?? 'no data' }))
+        body = [text, ...result.failed.map(attachNotice)].filter(Boolean).join('\n')
+        body ||= '(attachment)' // an empty composer cannot prove the submit
+      })
+      const pictures = images.map((i, n) => { const mime = IMAGE_EXT[i?.mime] ? i.mime : 'image/png'; return { data: typeof i === 'string' ? i : i.data, mime, name: `image-${n + 1}.${IMAGE_EXT[mime]}` } }) // g0e: { data, mime } or a legacy base64 string (png)
       // dry: only look (card / generating) and paste nothing. gw48: a generating thread has Stop where Send should be, so nothing is pasted until it is idle.
       const prepare = dry => evaluate(`(async () => {
         const card = ${CONSENT_OF}
@@ -266,15 +332,15 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         const input = await (async () => { let el = document.querySelector(${q(SEL.input)}); for (let i = 0; !el && i < 50; i++) { await new Promise(r => setTimeout(r, 200)); el = document.querySelector(${q(SEL.input)}) } return el })()
         if (!input) return 'input'
         input.focus(); document.execCommand('selectAll'); document.execCommand('delete') // text left by a failed send must not join this message
-        const data = new DataTransfer(); data.setData('text/plain', ${q(text)})
-        for (const f of ${q(files)}) { const bin = Uint8Array.fromBase64?.(f.data) ?? (raw => { const u = new Uint8Array(raw.length); for (let k = 0; k < raw.length; k++) u[k] = raw.charCodeAt(k); return u })(atob(f.data)); data.items.add(new File([bin], f.name, { type: f.mime })) }
+        const data = new DataTransfer(); data.setData('text/plain', ${q(body)})
+        for (const f of ${q(pictures)}) { const bin = Uint8Array.fromBase64?.(f.data) ?? (raw => { const u = new Uint8Array(raw.length); for (let k = 0; k < raw.length; k++) u[k] = raw.charCodeAt(k); return u })(atob(f.data)); data.items.add(new File([bin], f.name, { type: f.mime })) }
         input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
         await new Promise(r => setTimeout(r, 800))
         const len = () => (input.innerText || '').trim().length
         // Turn 2 on a reused tab: the synthetic paste can leave the composer empty (gw10n); type the text in instead.
-        if (${q(text)} && !len()) { input.focus(); document.execCommand('insertText', false, ${q(text)}); await new Promise(r => setTimeout(r, 300)) }
+        if (${q(body)} && !len()) { input.focus(); document.execCommand('insertText', false, ${q(body)}); await new Promise(r => setTimeout(r, 300)) }
         // The send button appears (and enables) after Angular has seen the input: poll for a visible, enabled one (gw10o: a hidden or stale match is not the button).
-        for (let i = 0; i < ${Math.max(50, files.length * 30)}; i++) { // 10 s, and 6 s more per extra image: a 10-image upload takes longer than a single paste
+        for (let i = 0; i < ${Math.max(50, pictures.length * 30 + docs.length * 150)}; i++) { // 10 s, 6 s more per extra image, 30 s per file: Send stays disabled while an upload runs
           for (const send of document.querySelectorAll(${q(SEL.send)})) {
             const r = send.getBoundingClientRect()
             if (send.offsetParent !== null && r.width > 0 && r.height > 0 && !send.disabled && send.getAttribute('aria-disabled') !== 'true' && !/disabled/u.test(String(send.className)))
@@ -301,6 +367,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         await sleep(pollMs)
         look = await prepare(true)
       }
+      if (docs.length && !attached) await attach()
       prep = await prepare(false) // looks again in the same page call before pasting
       if (!prep?.consent && !prep?.busy) break
       look = prep // r50: a card or a generation appeared since the dry look: nothing is pasted, back to the same bounded wait
