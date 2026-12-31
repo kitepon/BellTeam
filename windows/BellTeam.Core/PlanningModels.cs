@@ -134,6 +134,8 @@ public sealed record OwnerProfile
     public string XUrl { get; init; } = "";
     public string GithubUrl { get; init; } = "";
     public OwnerLink[] Links { get; init; } = [];
+    // The language AIs write to the user in (owner-language.md): null = a server without the setting, "" = not set. Saved alone, never with the profile.
+    public string? Language { get; init; }
     public Dictionary<string, object?> ChangesFrom(OwnerProfile before)
     {
         var changes = new Dictionary<string, object?>();

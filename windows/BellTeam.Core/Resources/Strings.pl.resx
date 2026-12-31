@@ -1184,4 +1184,7 @@ Członkowie
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>Nie udało się użyć klucza do kredytu 100 $. Sprawdź ustawienia klucza.</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google jest przeciążone i nie mogło teraz odpowiedzieć. Poczekaj chwilę i wyślij ponownie.</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Nie wysłano, ponieważ opcja „Używaj kredytu 100 $ w OpenCode” jest wyłączona. Włącz ją lub przełącz na model próbny.</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Język, w którym mówią AI</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Język, w którym piszę</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Używany na czacie, w prośbach o zatwierdzenie i tytułach zadań. AI rozmawiają ze sobą po angielsku. AI w trakcie pracy zmieni język od pierwszej rozmowy po jej zakończeniu.</value></data>
 </root>

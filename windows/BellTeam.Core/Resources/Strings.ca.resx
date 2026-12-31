@@ -1184,4 +1184,7 @@ Membres participants
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>No s’ha pogut fer servir la clau del crèdit de 100 $. Comproveu la configuració de la clau.</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google està saturat i ara no ha pogut respondre. Espereu una mica i torneu-ho a enviar.</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>No s’ha enviat perquè «Utilitza el crèdit de 100 $ a OpenCode» està desactivat. Activeu-ho o canvieu a un model de prova.</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Idioma que parlen les IA</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>L’idioma en què escric</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>S’utilitza al xat, a les sol·licituds d’aprovació i als títols de les tasques. Les IA parlen entre elles en anglès. Una IA que treballa canvia a partir de la primera conversa després d’acabar aquesta feina.</value></data>
 </root>

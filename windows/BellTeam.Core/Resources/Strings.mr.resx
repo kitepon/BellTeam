@@ -1184,4 +1184,7 @@ AI प्रकार: {7}
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>$100 क्रेडिटची की वापरता आली नाही. कीची सेटिंग तपासा.</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google व्यस्त असल्याने आत्ता उत्तर देता आले नाही. थोडे थांबून पुन्हा पाठवा.</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>“OpenCode मध्ये $100 क्रेडिट वापरा” बंद असल्याने पाठवले नाही. ते सुरू करा किंवा चाचणी मॉडेलवर बदला.</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI बोलत असलेली भाषा</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>मी लिहितो त्या भाषेनुसार</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>चॅट, मंजुरी विनंत्या आणि कार्य शीर्षकांसाठी वापरली जाते. AI एकमेकांशी इंग्रजीत बोलतात. काम करत असलेला AI ते काम संपल्यानंतरच्या पहिल्या संभाषणापासून बदलतो.</value></data>
 </root>
