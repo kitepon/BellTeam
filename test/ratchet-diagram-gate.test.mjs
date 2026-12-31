@@ -43,7 +43,7 @@ test('no list is silent; a listed repository refuses code, not Markdown, other f
   config({ listedRepos: [] }); assert.equal(edit(code), '')
   config()
   assert.match(reason(edit(code)), /\[diagram-gate\] src\/a\.mjs in Owner\/Repo is code.*Module app owns it.*todo start/)
-  assert.equal(edit(join(repo, 'docs/x.md')), ''); assert.equal(edit(join(work, 'scratch.sh')), ''); assert.equal(edit(join(other, 'src/a.mjs')), '')
+  assert.equal(edit(join(repo, 'docs/x.md')), ''); assert.equal(edit(join(repo, 'docs/module.c4')), ''); assert.ok(denied(edit(join(repo, 'src/a.machine.json')))); assert.ok(denied(hook('apply_patch', { command: '*** Begin Patch\n*** Update File: src/a.mjs\n*** Update File: docs/module.c4\n*** End Patch' }, { cwd: repo }))); assert.equal(edit(join(work, 'scratch.sh')), ''); assert.equal(edit(join(other, 'src/a.mjs')), '')
 })
 
 test('the five places, both profiles', () => {

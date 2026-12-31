@@ -77,7 +77,7 @@ export function editTargets(tool, args) {
   return typeof p === 'string' ? [p] : []
 }
 
-// What one tool call writes, Markdown left out: [{kind: 'path'|'commit'|'pr'|'mcp', dir, files, repo}].
+// What one tool call writes, diagram files (Markdown, .c4) left out: [{kind: 'path'|'commit'|'pr'|'mcp', dir, files, repo}].
 // git(dir, args) -> stdout or null; without git (the server judging a terminal) commit and pr carry files: null.
 // Self-contained (serialised to terminals with toString): it must use nothing outside its arguments.
 export function gateWrites(input, path, git, editTargets) {
@@ -87,7 +87,7 @@ export function gateWrites(input, path, git, editTargets) {
   const tool = String(input.tool_name ?? input.toolName ?? input.toolCall?.name ?? '')
   const args = input.tool_input ?? input.toolInput ?? input.toolCall?.args ?? {}
   const writes = []
-  const add = (kind, dir, files, repo) => { if (files) files = files.filter((f) => !/\.(md|markdown)$/i.test(f)); if (!files || files.length) writes.push({ kind, dir, files, repo }) }
+  const add = (kind, dir, files, repo) => { if (files) files = files.filter((f) => !/\.(md|markdown|c4)$/i.test(f)); if (!files || files.length) writes.push({ kind, dir, files, repo }) }
   const names = (dir, a) => (git(dir, a) || '').split('\0').filter(Boolean)
   const branch = (dir, base, head) => {
     if (!git) return null
