@@ -107,7 +107,7 @@ flowchart TD
 | --- | --- | --- |
 | 初回状態 | `Onboarding.initialize/status/snapshot` ← GET setup | `state/onboarding.json`（席分離なしではshared）。既存Botがある導入では案内を再要求しない。記録の項目は`phase,harness,harnesses,guideBotId,complete,auth`の6つで固定（親が厳密に見る）。Antigravity（ホストの`agy acp`）は、ホストに`agy`がある間だけ初期設定の選択肢に加わる（`harnesses[]`の5番目、専用アカウントの注意つき）。再起動直後は`agy`が未確認なので、保存に`antigravity`が残っていて案内会話の前なら、選択なしとして読む（ファイルは変えない）。初期設定の認証はSettingsと同じ`HarnessAuth`（唯一の進行役）が行い、このクラスは状態とセッションidだけを持つ |
 | CLIを選ぶ | `POST /api/setup/harness` → `select` → (`not_installed`時は続けて`install`) → `bots.create/update` → `callAuth(start)` | 旧authSession取消→harness保存→案内Bot準備→未導入ならHTTP境界から自動で`onboarding.install`を開始（失敗時は`POST /api/setup/install`で再試行可）→導入済みで認証開始→session保存。途中失敗を一括rollbackしない |
-| 案内を始める | `start` → `callAuth(status/cancel)` → `startConversation` | 認証済みを確認。会話受付後にstartedを保存。案内Botは定番テンプレートから最初のAIチーム作成・体験を優先し、追加機能設定はその後に進める。`prepareStartup`は未完案内Botの指示だけを追記 |
+| 案内を始める | `start` → `callAuth(status/cancel)` → `startConversation` | 認証済みを確認。アプリの言語（`Accept-Language`、jaは無し）の案内文で始め、その言語を状態ファイルに残す。会話受付後にstartedを保存。案内Botは定番テンプレートから最初のAIチーム作成・体験を優先し、追加機能設定はその後に進める。`prepareStartup`は未完案内Botの指示だけを追記 |
 | 案内終了 | `complete` → `Subscriptions.completeSetup` → `save` | 内部MCP `complete_setup`はcallerのbotIdを渡し案内Bot一致を検証。publicは既存guideを使用 |
 | 認証一覧と状態 | `HarnessAuth.list/status/observe` ← harness-auth GET | membersは台帳から数える。`sessions/receipts`はメモリ。認証情報本体は公式CLIが持つ |
 | 認証開始・取消 | `start/end/cancel` → `call` | relogin対応、session有無、旧資格情報を失う警告を保持。end成功後にMapから削除 |

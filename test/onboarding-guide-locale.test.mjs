@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
 import guide from '../config/setup-guide.json' with { type: 'json' }
 import { createControlApi } from '../src/http-application-api.mjs'
+import { Onboarding } from '../src/onboarding.mjs'
+import { createUsageFacade } from '../src/usage/facade.mjs'
+import { usageMethods } from '../src/usage/process-schema.mjs'
 import { cliNotice } from '../src/usage/harness-cli-notice.mjs'
 import { createUsageApi } from '../src/usage/http-api.mjs'
 import { catalogs, message } from '../src/usage/messages.mjs'
@@ -67,4 +73,38 @@ test('GET /api/models names the OpenCode fuel in the caller language', async () 
   assert.deepEqual(await names('en'), ['Gemini (trial)', 'Gemini ($100 credit)'])
   assert.deepEqual(await names('zh-TW'), ['Gemini（試用）', 'Gemini（100美元額度）'])
   assert.deepEqual(await names('ja'), ['Gemini（お試し）', 'Gemini（100ドル枠）'])
+})
+
+test('the guide is started and instructed in the app language; ja stays as written', async t => {
+  for (const locale of ['en', undefined]) {
+    const root = await mkdtemp(join(tmpdir(), 'bellteam-guide-locale-'))
+    t.after(() => rm(root, { recursive: true, force: true }))
+    const sent = [], appended = []
+    const options = { root, bots: { get: () => ({ id: 'bot-guide' }) }, auth: { status: async () => ({ auth: { status: 'authenticated' } }), sessions: new Map() },
+      startConversation: async (_, text) => sent.push(text), projectFiles: { appendInstructions: async (_, text) => appended.push(text) } }
+    const onboarding = new Onboarding(options)
+    Object.assign(onboarding.state, { harness: 'codex', guideBotId: 'bot-guide' })
+    await onboarding.start(null, locale)
+    const instructions = message('onboarding.guideInstructions', {}, locale)
+    assert.deepEqual(sent, [instructions])
+    const restarted = new Onboarding(options)
+    await restarted.initialize()
+    await restarted.prepareStartup({ id: 'bot-guide' })
+    assert.deepEqual(appended, [message('onboarding.guideSection', { instructions }, locale)])
+    assert.equal('locale' in restarted.snapshot(), false)
+  }
+})
+
+test('POST /api/setup/start carries the app language to the usage child, and an older child is asked without it', async () => {
+  const sent = []
+  const facade = createUsageFacade({ projection: {}, toolsDirectory: '', request: async (method, params) => {
+    assert.equal(usageMethods[method].valid(params), true)
+    sent.push(params)
+    if (params.locale === 'fr') throw Object.assign(new Error('old'), { code: 'USAGE_INPUT_INVALID', outcome: 'not_accepted' })
+    return {}
+  } })
+  const api = createUsageApi({ notify: () => {}, onboarding: facade.onboarding, bots: { get: () => null } })
+  for (const language of ['en-US', 'ja', 'fr']) await api({ method: 'POST', headers: { 'accept-language': language }, async *[Symbol.asyncIterator]() { yield Buffer.from('{}') } },
+    { writeHead() {}, setHeader() {}, getHeader() {}, end() {} }, new URL('http://x/api/setup/start'))
+  assert.deepEqual(sent, [{ locale: 'en' }, {}, { locale: 'fr' }, {}])
 })
