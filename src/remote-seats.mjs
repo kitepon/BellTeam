@@ -32,7 +32,7 @@ export const gitIdentityEnv = (id = botEnvironment.BOT_GIT_IDENTITY) => {
 // Terminal and credential unavailability keeps the saved message queued (Owner 2026-11-09 13:38). Each code has an exit:
 // terminals' observer (connectivity) or its registry-change edge (target/trust revision). A missing folder or a too old
 // Aiterm on the terminal stays a visible delivery failure unless Aiterm's launch refusal proves nothing started (below).
-const REACHABILITY = new Set(['TERMINAL_UNAVAILABLE', 'CREDENTIAL_UNAVAILABLE', 'UNREACHABLE', 'HOST_TRUST_STALE', 'SEAT_FORWARD_UNAVAILABLE',
+const REACHABILITY = new Set(['TERMINAL_UNAVAILABLE', 'CREDENTIAL_UNAVAILABLE', 'UNREACHABLE', 'CONNECTION_REFUSED', 'HOST_TRUST_STALE', 'SEAT_FORWARD_UNAVAILABLE',
   'TERMINAL_TARGET_CHANGED', 'TERMINAL_UNRESPONSIVE'])
 const NOT_STARTED = new Set([...REACHABILITY, 'TARGET_MISMATCH', 'HOST_KEY_MISMATCH', 'TERMINAL_NOT_FOUND',
   'BOT_REMOTE_BINDING_MISSING', 'MEMBERS_EFFECT_UNSUPPORTED', 'SEAT_CREDENTIAL_INVALID', 'TERMINALS_UNAVAILABLE',
