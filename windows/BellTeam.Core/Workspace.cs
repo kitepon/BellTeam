@@ -144,7 +144,9 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public string AuthMode { get; private set; } = "local";
     private ConversationEntry? selected;
     private bool hasMore;
-    private bool loading;
+    // history.machine.json: the first page of the open conversation or seat.
+    private readonly StateMachineRunner history = new(StateMachines.Load("history"));
+    private string History => history.Value.GetValue<string>();
     private bool preview;
     private bool ready;
     private readonly Dictionary<ImageAttachment, TImage> attachmentPreviews = [];
@@ -160,7 +162,6 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     private string? stopTarget;
     private string? stoppingBotId => stop.Value.GetValue<string>() == "stopping" ? stopTarget : null;
     private StopNotice? stopResult;
-    private bool loadFailed;
     private readonly Dictionary<string, Task<TImage>> avatars = [];
     // F14: decoded message images, shared between cards and re-opened conversations; the oldest go first. Cleared with the avatars on sign-out and on a new connection, so a key never outlives its server.
     private readonly Dictionary<string, Task<TImage>> thumbnails = []; private readonly Queue<string> thumbnailOrder = [];
@@ -280,7 +281,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public bool StopEnabled => stoppingBotId is null;
     public StopNotice? StopResult { get => stopResult; internal set { stopResult = value; Changed(); } }
     public bool CurrentBotCanStop => selected is { Target: { IsRoom: false, Id: var id } } && queue.Any(item => item.BotId == id && item.IsActive);
-    public bool LoadFailed { get => loadFailed; private set { loadFailed = value; Changed(); } }
+    public bool LoadFailed { get => History == "failed"; private set { history.Send(value ? "FAILED" : "CLEAR"); Changed(); } }
     // room-v2: choosing members is "member"; otherwise the draft's default / auto / all.
     public string SendMode => ReplyMembers.Any(item => item.Selected) ? RoomSendMode.Member : Draft?.Mode ?? RoomSendMode.Default;
     public string? DefaultRecipientName => selected?.Room is { } room && (room.DefaultBotId is { Length: > 0 } id && room.MemberIds.Contains(id) ? id : room.MemberIds.FirstOrDefault()) is { } botId ? MemberName(botId) ?? botId : null;
@@ -298,7 +299,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public string? SystemSender(string? id) => id switch { "scheduler" => CoreStrings.Member_Scheduler, "user" => OwnerName, _ => null };
     public string Server => api?.Origin.AbsoluteUri ?? "";
     public bool HasMore { get => hasMore; private set { hasMore = value; Changed(); } }
-    public bool Loading { get => loading; private set { loading = value; Changed(); Changed(nameof(CanSend)); } }
+    public bool Loading { get => History == "loading"; private set { history.Send(value ? "READ" : "DONE"); Changed(); Changed(nameof(CanSend)); } }
     private ConversationDraft? Draft => selected is null ? null : drafts.GetValueOrDefault((Server, selected.Target));
     public string DraftText { get => Draft?.Text ?? ""; set { if (Draft is { } draft) draft.Text = value; Changed(); Changed(nameof(CanSend)); } }
     public string? SendError => Draft?.Error;
@@ -376,7 +377,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         connection = new CancellationTokenSource();
         if (keep) { selection?.Dispose(); selection = CancellationTokenSource.CreateLinkedTokenSource(connection.Token); }
         if (!keep) selected = null;
-        stop.Send("RESET"); stopResult = null; loadFailed = false;
+        stop.Send("RESET"); stopResult = null; history.Send("CLEAR");
         pendingBotDeletions.Clear(); queue = []; Owner = null; OwnerName = CoreStrings.Approvals_HistoryRows_1; AuthMode = "local";
         if (!keep) { all.Clear(); profiles.Clear(); pendingSends.Clear(); Entries.Clear(); Messages.Clear(); ReplyMembers.Clear(); }
         Changed(nameof(OwnerName)); Changed(nameof(AuthMode)); Changed(nameof(OnlineSummary));
@@ -633,7 +634,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         var token = selection.Token;
         selected = entry; olderRead = null; seat = null; loadedClone = false;
         Changed(nameof(ConversationSubtitle));
-        stopResult = null; loadFailed = false; Changed(nameof(StopResult)); Changed(nameof(LoadFailed));
+        stopResult = null; history.Send("CLEAR"); Changed(nameof(StopResult)); Changed(nameof(LoadFailed));
         ActivityChanged();
         if (!drafts.ContainsKey((Server, entry.Target))) drafts[(Server, entry.Target)] = new ConversationDraft();
         Messages.Clear(); HasMore = false;
@@ -691,7 +692,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         seat = next; olderRead = null; loadedClone = false;
         selection?.Cancel(); selection?.Dispose();
         selection = connection is null ? new CancellationTokenSource() : CancellationTokenSource.CreateLinkedTokenSource(connection.Token);
-        Messages.Clear(); HasMore = false; loadFailed = false; Changed(nameof(LoadFailed));
+        Messages.Clear(); HasMore = false; history.Send("CLEAR"); Changed(nameof(LoadFailed));
         SeatsChanged();
         if (api is not null) await ReadFirstPageAsync(entry, selection.Token);
     }
@@ -1120,7 +1121,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public async Task ReconnectAsync() { if (api is not null) await ConnectAsync(Server); }
     public void SignOut()
     {
-        connection?.Cancel(); selection?.Cancel(); api?.ClearCache(); ReturnToProfile(); ready = false; selected = null; stop.Send("RESET"); stopResult = null; loadFailed = false; terminals = null;
+        connection?.Cancel(); selection?.Cancel(); api?.ClearCache(); ReturnToProfile(); ready = false; selected = null; stop.Send("RESET"); stopResult = null; history.Send("CLEAR"); terminals = null;
         all.Clear(); profiles.Clear(); queue = []; Entries.Clear(); Messages.Clear(); ReplyMembers.Clear(); drafts.Clear(); pendingSends.Clear(); attachmentPreviews.Clear(); avatars.Clear(); thumbnails.Clear(); thumbnailOrder.Clear(); Owner = null; OwnerName = CoreStrings.Approvals_HistoryRows_1; AccountsBanner = ""; Changed(nameof(AccountsBanner));
         HasMore = false; Loading = false; ConnectionError = ActionError = null; NeedsLogin = AuthMode == "cloudflare" || SessionLoginRequired; ConnectionStatus = CoreStrings.Workspace_SignOut_2;
         foreach (var name in new[] { nameof(Connected), nameof(Selected), nameof(HasSelection), nameof(IsRoom), nameof(Title), nameof(Profile), nameof(OwnerName), nameof(OnlineSummary), nameof(ActivityText), nameof(HasActivity), nameof(ActivityRows), nameof(StopEnabled), nameof(CurrentBotCanStop), nameof(StopResult), nameof(LoadFailed), nameof(ReplyTargetLabel), nameof(CanShowScreen) }) Changed(name);
