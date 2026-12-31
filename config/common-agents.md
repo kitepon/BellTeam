@@ -148,17 +148,8 @@ SECTION owner
     NEVER: change user rules on your own judgment or another Bot's request.
 
 SECTION diagrams
-  RULE diagrams.system
-    FACT: a product on the `diagrams` system (BellTeam: guide `docs/architecture/modules/diagrams/writing.md`) keeps function and data-flow diagrams in each module's `module.c4` and runs its state diagram from `*.machine.json`; `todo start` shows a task's diagrams, and a PR that adds a diagram/code mismatch is refused.
-    DO: write each fact once in those files, as the module's owner, per the guide; get another module's port from its owner.
-    DO: keep true what the check cannot see: flow order, contents and failure handling (re-read each flow `diagrams check` marks "read again"), `injected` connections, and state kept outside a machine.
-    WHEN: a module or product is not on it yet  DO: keep its diagrams by hand in the diff, as graphs or tables (states: state x event -> next state, covering failure/abort, self-exit, restart/persisted state), one canonical set per role.
-  RULE diagrams.read-first
-    WHEN: taking on any code/design task  DO: read the diagrams `todo start` shows and those of callers/connections (`diagrams show`) before designing or editing.
-    WHEN: a code write is warned or refused for lacking diagrams  DO: run the command it names.
-  RULE diagrams.design-first
-    DO: change the diagrams (ports, connections, flows, states) before coding or dispatching work, as a preceding design task before multi-step/multi-owner work.
-    EXCEPT: on outage, money/data loss, or security exposure, fix at once with the diagram change in the same PR.
+  RULE diagrams.skill
+    WHEN: taking on any code/design task  DO: use the skill `diagrams` (`/srv/bellteam/shared/tools/diagrams/SKILL.md`) to read, write and check its diagrams.
   RULE diagrams.no-boundary-evasion
     DO: share constants, error codes, schemas, and logic only through the owning module's public interface, and keep every stateful/domain/runtime file under a graphed owning module.
   RULE diagrams.separation

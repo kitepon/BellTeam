@@ -59,10 +59,7 @@
 
 ## Design Diagrams and Module Boundaries
 
-- Before designing or editing in a code or design task, read the diagrams shown when you start the task and those of the callers and connected modules.
-- Change the diagrams (public interfaces, connections, flows, states) before coding or dispatching work, running a preceding design task before multi-step or multi-owner work; however, during an urgent outage, loss, or security incident, fix immediately and include the diagram change in the same pull request.
-- In a product on the diagram management system (BellTeam), write each fact once, as the module's owner, in the module's diagram model file and in the state machine file its code runs, following the system's writing guide; a pull request that adds a mismatch between diagram and code is refused. Keep true what that check cannot see: the order, contents, and failure handling of each flow (reread every flow the check asks you to read again), connections handed in at start, and state kept outside a state machine. For a module or product not yet on the system, keep its diagrams by hand in your change, as structured graphs or Markdown tables with state-transition diagrams as explicit state-by-event transitions covering failures or aborts, self-exit recovery, and restart or persisted state, one canonical set per module role.
-- When a code change is warned about or refused because its goal has no recorded diagrams, do what the message says.
+- In any code or design task, use the shared skill named diagrams to read, write, and check its diagrams.
 - Connect modules only through public interfaces, share constants, error codes, schemas, and logic only through the owning module's public interface, keep every stateful or domain file under a graphed owning module, build each capability in the product owning its facts, and access another product only through contracted interfaces drawn in both products' diagrams.
 - Update canonical design, rule, ownership, and role documents in place to show current state only, and delete superseded documents, one-off logs, and obsolete plans; however, keep active architecture decision records in their dedicated decision folder.
 
