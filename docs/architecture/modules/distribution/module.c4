@@ -14,6 +14,7 @@ model {
     p_approval_box_extension_artifact = port 'approval-box-extension-artifact'
     p_auth_mediation_artifact = port 'auth-mediation-artifact'
     p_distribution_profile = port 'distribution-profile'
+    p_module_artifact = port 'module-artifact' { metadata { entry ['scripts/module_artifact_package.py', 'scripts/module_artifact_verifier.py'] } }
   }
 
   distribution -[unclassified]-> runtime.p_update

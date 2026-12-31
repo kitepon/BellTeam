@@ -3,6 +3,8 @@ model {
     description '薄い親・共通HTTP/MCP入口・安定facade・全module共通ledger/adapter組立・通常main統合。業務内部は各担当、共通交換runner/controllerはruntime、本番はトロニー'
     p_http_mcp = port 'HTTP/MCP'
     p_seat_name = port 'seat-name'
+    p_http_response = port 'http-response' { metadata { entry 'src/http-response.mjs' } }
+    p_json_file = port 'json-file' { metadata { entry 'src/json-file.mjs' } }
     p_http_sse = port 'HTTP/SSE'
     p_diagnostics = port 'diagnostics'
     p_remote_seat_port = port 'remote-seat-port'
