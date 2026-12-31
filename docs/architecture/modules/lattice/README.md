@@ -393,7 +393,7 @@ flowchart LR
 | `clones.bind` | `{sessionName, taskKey, unjudged}` -> `{bound:true}` or `{refused: TASK_LEASED_TO_CLONE, CLONE_NOT_RUNNING or SEAT_CLONES_UNAVAILABLE}` | seat-clones | refused or failed: the clone's start does not run; an unknown outcome (timeout) also sends `unbind` |
 | `clones.confirm` / `clones.unbind` | `{sessionName, taskKey}` (`confirm` adds `verified:true` only when that `todo start` answer has `advisory.coverage` `verified` and both `conflicts_with_active` and `uncovered_active_task_ids` empty; otherwise the key is absent) -> `{ok}` | seat-clones | logged; seat-clones repairs a lost call (contract §5.3) |
 | `tasks.state` (child method, read lane) | `{taskKeys}` -> `{states: {key: {status, openWait, holderSession, evidence} or "unknown"}}` | Lattice store | an unreadable chart or task is `unknown` |
-| `tasks.note` (child method, project write lane, never behind the sweep) | `{botId, taskKey, text}` (`text` 1-8000 characters) -> `{ok:true}` or `{refused}`: one plain `todo note` on the task, any status | Lattice store | `CHART_NOT_FOUND`, `STORE_UNINITIALIZED`, `PLAN_NOT_FOUND`, `NOTE_TASK_NOT_FOUND` are refusals (permanent; the facade throws `permanent: true`); anything else is a retryable error. A repeated note after a lost answer is harmless |
+| `tasks.note` (child method, project write lane, never behind the sweep) | `{botId, taskKey, text}` (`text` 1-8000 characters) -> `{ok:true}` or `{refused}`: one plain `todo note` on the task, any status | Lattice store | `CHART_NOT_FOUND`, `STORE_UNINITIALIZED`, `PLAN_NOT_FOUND`, `NOTE_TASK_NOT_FOUND` are refusals (permanent; the facade throws `permanent: true`); the CLI's `PLAN_ARCHIVED` is answered as `PLAN_NOT_FOUND` ([Clone fold note](#clone-fold-note-sc1c)); anything else is a retryable error. A repeated note after a lost answer is harmless |
 
 Refusals travel as values, not effect errors, so the IPC error list does not grow. `run` takes an optional `session` (the clone's `sessionName`, from the seat the MCP entrance resolved, never from tool arguments). Such a run sets `LATTICE_TODO_ACTOR_SESSION`, and its late `LATTICE_WRITE_PENDING` answer goes to `<botId>#<cloneId>`. `from` stays the Bot.
 
@@ -487,6 +487,40 @@ State of one (clone, task) binding as Lattice drives it:
 - `status`: the card state from the open display read; a key missing there (done, retired) is read with `todo show`, which also gives `evidence`.
 - `openWait`: `none`; `process_wait_own` when every open wait is a process wait a clone started for it (the `schedules.read` row has `cloneId`); `other_wait` for any unmet predecessor, any other open 接続 or a 接続 Lattice reports `gone` (優先接続 holds nothing). The key is `unknown`, never guessed, when `schedules.read` fails or an open `pw-` 接続 has no row.
 - `holderSession`: Lattice `started.session` (`@quolu/lattice` >= 0.137.0). On a `ready` task `null` means not held; on an `in-progress` task it means holder unknown (no transition).
+
+### Clone fold note (SC1c)
+
+A clone that leaves writes one note on each task it held. The note that can never be written must end as a refusal, or the clone stays in `integrating` and asks every tick. Lattice archives a plan when its last task closes, so the clone that closed it finds `PLAN_ARCHIVED`.
+
+#### Fold note function diagram
+
+```mermaid
+flowchart LR
+  SC["seat-clones writeNotes"] --> Port["facade taskNote"]
+  Port --> Note["core.mjs tasks.note"]
+  Note --> CLI["lattice todo note"]
+  CLI --> Map["answer: ok / refusal value / retryable error"]
+```
+
+#### Fold note data flow
+
+```mermaid
+flowchart LR
+  SC["seat-clones"] -->|"{botId, taskKey, text}"| Note["core.mjs tasks.note"]
+  Note -->|"todo note, LATTICE_SEAT_ID = Bot"| Store["chart Store"]
+  Store -->|"exit code, error code"| Note
+  Note -->|"{ok} / {refused} / error"| SC
+```
+
+#### Fold note state
+
+| State | Event | Next |
+| --- | --- | --- |
+| integrating | `{ok:true}` | note recorded; the clone goes on |
+| integrating | refusal (`CHART_NOT_FOUND`, `STORE_UNINITIALIZED`, `PLAN_NOT_FOUND`, `NOTE_TASK_NOT_FOUND`; CLI `PLAN_ARCHIVED` is answered as `PLAN_NOT_FOUND`) | diagnostic, note dropped; the clone goes on |
+| integrating | any other failure, restart | integrating; asked again next tick |
+
+`PLAN_ARCHIVED` travels as `PLAN_NOT_FOUND` so the port values do not change and an older body accepts the answer. Reads are not affected: `todo show` answers for an archived plan.
 
 ## Seat tool `lattice` (public contract for seats)
 
