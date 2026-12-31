@@ -35,6 +35,46 @@ The `integration` module accepts two fixed `warn` codes: `LATTICE_UNAVAILABLE` (
 
 Execution reports pass through the existing parent facade to the diagnostics validator, fixed-code registry and sole writer; persisted rows are restored and returned by the existing list. The `execution` module accepts five fixed `warn` codes: `REMOTE_SEAT_RESUME_REFUSED`, `RUNNING_EXCLUSIONS_UNAVAILABLE`, `RESTART_ACTIVITY_UNAVAILABLE`, `RUNTIME_LAUNCH_RECORD_UNAVAILABLE`, and `RESTART_RESUME_FAILED` (a401: a seat active before a body restart could not be resumed and its fresh continuation was not requested; before a401 this filed under `SERVER_TURN_TRACKING_FAILED`/`conversation`, which is BugHub 95f155b7's bucket). An older body that does not know the code refuses the report as `DIAGNOSTIC_INVALID`; the dispatcher already drops a refused report, so only that one diagnostic is lost until the body carries the code. Reports use the existing optional `diagnostic_log` string and existing aggregation and storage contract; they add no fields. `RESTART_ACTIVITY_UNAVAILABLE` covers both reading and writing the activity record used to resume after a body restart.
 
+### Report intake diagrams
+
+#### Function
+
+```mermaid
+flowchart LR
+  EX["execution reportError {code, module: execution, diagnostic_log}"] --> FA["parent diagnostics facade"]
+  FA --> VA{"validateDiagnosticReport: code and module in the closed registry, diagnostic_log bounded"}
+  VA -->|yes| WR["sole writer: aggregate per code:module, save"]
+  VA -->|no| RF["refuse DIAGNOSTIC_INVALID; the sender drops that row"]
+  WR --> LS["list / admin GET"]
+```
+
+#### Data flow
+
+```mermaid
+sequenceDiagram
+  participant E as execution
+  participant F as parent facade
+  participant D as diagnostics
+  participant S as logs/diagnostics.json
+  E->>F: report (not awaited by the caller's answer)
+  F->>D: record({report})
+  D->>D: validate, fingerprint code:module
+  D->>S: atomic write
+  D-->>F: saved row, or error
+```
+
+#### State
+
+| Row state | Event | Next state |
+| --- | --- | --- |
+| absent | accepted report | open, count 1 |
+| open | same code:module | open, count + 1, diagnostic_log replaced by the existing aggregation |
+| open | resolve | resolved |
+| resolved | same code:module | open (recurrence) |
+| any | unknown code, or an older Body | unchanged; report refused |
+| any | save fails | previous file; no success, no recursive report |
+| any | Body restart | restored read-only from the same file |
+
 ## Restart-limit problems
 
 The additive `recordModuleRestartLimit(problem)` intake stores and serves the runtime's `module_restart_limit` observation and explicit recovery using the existing diagnostics writer and GET. Exact DTO, per-module aggregation, state transitions and ownership are canonical in [restart-limit problems](module-restart-limit.md). Restart counting and healthy-window timing remain runtime-owned; restarts continue.
