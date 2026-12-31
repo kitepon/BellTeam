@@ -44,7 +44,7 @@ export function validateDirectLogRecord(record) {
     delivery: value => ['queued', 'dispatching', 'unknown', 'running', 'steered', 'delivered', 'failed', 'stopped'].includes(value),
   }, { image_count: value => Number.isSafeInteger(value) && value > 0, image_asset: asset,
     image_assets: value => Array.isArray(value) && value.every(asset), durable_receipt: value => value === true,
-    repeatable: value => value === true,
+    repeatable: value => value === true, room_send: id,
     session_id: id, call_event: value => ['session.message', 'session.reply'].includes(value),
     call_seq: value => value === null || Number.isFinite(value), call_reply_required: value => typeof value === 'boolean',
     seat: forkSeat, from_seat: fromSeat, to_seat: cloneSeat, in_reply_to: id, reply_to: replyTo, origin,

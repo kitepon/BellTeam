@@ -310,6 +310,7 @@ function messageItem(record, direction) {
       ? { sender: { id: record.from, name: cloneName(record.from_identity.name, record.from_seat.number) } } : {}),
     ...(record.from_seat ? { from_seat: record.from_seat } : {}),
     ...(record.to_seat ? { to_seat: record.to_seat } : {}),
+    ...(record.room_send ? { room_send: record.room_send } : {}),
     delivery: record.delivery ?? 'delivered',
     ...(deliveryError(record.delivery, record.delivery_error) ? { delivery_error: deliveryError(record.delivery, record.delivery_error) } : {}),
     ...(deliveryTracking(record.delivery, record.delivery_tracking) ? { deliveryTracking: deliveryTracking(record.delivery, record.delivery_tracking) } : {}),
