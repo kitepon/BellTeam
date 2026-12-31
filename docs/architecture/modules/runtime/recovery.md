@@ -175,6 +175,8 @@ Cursorのreaderは本体の環境を継承する`docker exec`をUID/GID1001で�
 
 `restore`は既存destinationを拒否。manifest/重複member/相対path/type/SQLite family/hardlink/symlink祖先を検証し、仮directoryへ展開。生のSQLite/WAL群は復元に使わず、再検証したsnapshotを置く。symlinkは配置検証後に作り、最後に完成directoryをrenameする。復元したdirectoryを本番mountへ切替える操作はこの関数にない。
 
+所有者と権限の調整（`prepareServerStateOwnership`）は、private stateを0700/0600にする。席が読むものは例外で、`state/diagram-gate`と`state/diagram-gate/sessions`は0711、`config.json`と`sessions/*.json`は0644のまま保つ（[図の門](../lattice/README.md)）。
+
 実装：[installer](../../../../distribution/server/install.sh)、[state transfer](../../../../src/server-state-transfer.mjs)、[writers](../../../../src/server-state-writers.mjs)、[ownership](../../../../src/server-state-ownership.mjs)、[volume archive](../../../../scripts/archive-live-volume.py)、[restore point](../../../../scripts/save-deploy-restore-point.py)。移行/復旧/CI/Host操作の再実行はしていない。実導入の受入範囲は各版の既存記録を参照する。
 
 ## image cleanup helperの出力接点

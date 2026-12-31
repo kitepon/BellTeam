@@ -30,15 +30,18 @@ export async function prepareServerStateOwnership({ root, privateRoot = root, di
     if (!info.isDirectory() && (!info.isFile() || info.nlink !== 1)) throw failure('SERVER_STATE_OWNERSHIP_FILE')
     nodes.push({ path, info, uid, mode })
   }
+  const gate = join(privateRoot, 'state/diagram-gate')
   async function collect(path, top) {
     const info = await lstat(path)
     // A listener replaces its stale socket after restart; never open it as a regular file.
     if (info.isSocket() && listenerSockets.some(name => path === join(privateRoot, 'state', name))) return
     const searchable = top || path === join(privateRoot, 'state/call-bridge') || path === join(privateRoot, 'state/call-bridge-socket')
-      || path === join(privateRoot, 'state/bughub')
+      || path === join(privateRoot, 'state/bughub') || path === gate || path === join(gate, 'sessions')
+    // Seats read the diagram gate's permission files (lattice README "Diagram gate"); 0600 would silently switch it off.
+    const readable = path === join(gate, 'config.json') || dirname(path) === join(gate, 'sessions') && path.endsWith('.json')
     // The vendor host (another uid, the server group) binds its socket in this folder.
     const shared = path === join(privateRoot, 'state/auth-mediation/vendor-socket')
-    const mode = info.isDirectory() ? (shared ? 0o770 : searchable ? 0o711 : 0o700) : 0o600
+    const mode = info.isDirectory() ? (shared ? 0o770 : searchable ? 0o711 : 0o700) : readable ? 0o644 : 0o600
     add(path, info, serverUid, mode)
     if (info.isDirectory()) for (const name of await readdir(path)) await collect(join(path, name), false)
   }
