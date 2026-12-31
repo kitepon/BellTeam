@@ -4,7 +4,7 @@ Owner: Kiro (execution). Requested by Trony 2026-11-19 (plan: bot-7b140b27 docs/
 
 ## Contact used (usage -> execution)
 
-`harnessCli.installed()` -> `{ claude, codex, grok, cursor, antigravity? }`, each `{ state, version, source }`; synchronous, answered from usage's cached probe. `harnessCli.watch(listener)` -> listener({ harness, state, version, source }) on every change, returns an unsubscribe. Keys are the Bot.harness ids. `state`: `installed` | `not_installed` | `installing` | `failed` | `checking` (before usage's first probe ends). Execution never probes the filesystem and never installs.
+`harnessCli.installed()` -> `{ claude, codex, grok, cursor, antigravity?, opencode? }` (`antigravity` and `opencode` are absent until usage has been asked about them), each `{ state, version, source }`; synchronous, answered from usage's cached probe. `harnessCli.watch(listener)` -> listener({ harness, state, version, source }) on every change, returns an unsubscribe. Keys are the Bot.harness ids. `state`: `installed` | `not_installed` | `installing` | `failed` | `checking` (before usage's first probe ends). Execution never probes the filesystem and never installs.
 
 How it reaches the code:
 - Engine: one more injected port key `harnessCli` ({ installed, watch }), passed only to engines that export `EXECUTION_HARNESS_CLI` (older engines reject unknown port keys), mounted by Molly's `application-services`. The seat gate lives in `AitermTransport`.
@@ -20,10 +20,10 @@ How it reaches the code:
 | N3 | Notice: `seatLaunch(botId)` returns `{ code: 'HARNESS_NOT_INSTALLED', action: notice, terminalId: null, at }` while a local Bot waits with a notice. Set by N2, cleared by a launch that passes N1 or by N4. While the window says `not_installed`, each N2 refusal also fires one `harnessCli.recheck(harness)` (result ignored, errors swallowed; usage remembers `not_installed` and would never ask again, so a CLI installed behind its back never ended the wait). The recheck's `watch` change drains via N4. Each set/clear emits `{topics:['bots'], botIds:[]}` like the remote notice. Bot DTO key stays `seatLaunch` | `AitermTransport.seatLaunch` |
 | N4 | `watch` change for a harness: a Bot waiting on that harness whose state is now ready (`installed`, or a value N1 does not know) -> notice cleared and `emitQueue({ bot: { id } })`, the existing queue edge that drains the saved IDs; a still-waiting change (`installing` -> `failed`) only rewrites the notice text | `AitermTransport.cliChanged` |
 | N5 | A local `agent_launch` that Aiterm answered with a failure while the window says `installed` (the user may have removed the CLI behind our back; Aiterm has no "CLI absent" token): `harnessCli.recheck(harness)` once; when it now says not installed, the same wait as N2; otherwise the failure is reported as today | `AitermTransport.wakeNow` catch |
-| N6 | Parent model catalog: `GET /api/models` and `?harness=antigravity` use `list` (live; the MCP `list_models` may use `listCached`, one list a minute, audit F47), and Members `models.read {harness}` uses `forHarness`. Antigravity reads `agent_models` with `antigravity-cli` in the body's configured project root. The response preserves the supplier's model IDs and efforts. Waiting returns `HARNESS_NOT_INSTALLED`; `list` keeps the existing per-harness `{ efforts: [], models: [], error: { code, message } }` shape. | `src/model-catalog.mjs` |
+| N6 | Parent model catalog: `GET /api/models` and `?harness=antigravity` use `list` (live; the MCP `list_models` may use `listCached`, one list a minute, audit F47), and Members `models.read {harness}` uses `forHarness`. Antigravity reads `agent_models` with `antigravity-cli` in the body's configured project root. The response preserves the supplier's model IDs and efforts. OpenCode is probed only when asked: while its fact is absent or `checking`, the catalog calls the existing `harnessCli.recheck('opencode')` (usage/harness-cli.md) once per read before it decides; a failed call leaves the read to Aiterm as before. Waiting returns `HARNESS_NOT_INSTALLED`; `list` keeps the existing per-harness `{ efforts: [], models: [], error: { code, message } }` shape. | `src/model-catalog.mjs` |
 | N7 | Summary runner: waiting -> `BACKGROUND_SUMMARY_CLI_NOT_INSTALLED`, a summary failure is one stderr line and no summary yet (`team-background-summary.mjs` files nothing); a new input after the install enqueues it again (the owner never retries one attempt) | `createBackgroundSummaryRunner` |
 
-Notice sentences (Mika 2026-11-19; the AI name is Claude / Codex / Grok / Cursor / Antigravity):
+Notice sentences (Mika 2026-11-19; the AI name is Claude / Codex / Grok / Cursor / Antigravity / OpenCode):
 - `not_installed`: 「<AI名>がまだ入っていません。AIの認証から入れてください」
 - `installing`: 「<AI名>を入れています。終わるまでお待ちください」
 - `failed`: 「<AI名>を入れられませんでした。AIの認証からもう一度入れてください」
@@ -49,6 +49,8 @@ flowchart TD
   Cache -->|installed()| Catalog[N6 model catalog]
   Http[GET /api/models] --> Catalog
   Members[Members models.read] --> Catalog
+  Catalog -->|OpenCode fact absent or checking: harnessCli.recheck| Ask[usage probes OpenCode]
+  Ask --> Cache
   Catalog -->|ready, body cwd| Models[Aiterm agent_models]
   Cache -->|installed()| Summary[N7 summary runner]
 ```
