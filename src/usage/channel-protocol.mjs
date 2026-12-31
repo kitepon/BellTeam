@@ -32,8 +32,8 @@ const named = (value, required, optional = []) => object(value) && required.ever
 const authActions = {
   'auth.status': ['status', 'cancel'], 'auth.start': ['start', 'cancel', 'status'], 'auth.input': ['respond', 'input', 'cancel'], 'auth.cancel': ['cancel'], 'auth.remove': ['cancel', 'logout'],
   // The setup roots drive the same HarnessAuth: a status poll closes a finished login (cancel); select starts, install starts after the CLI arrives.
-  'onboarding.status': ['status', 'cancel'], 'onboarding.select': ['start', 'cancel'], 'onboarding.input': ['respond', 'input', 'cancel'], 'onboarding.start': ['status', 'cancel'],
-  'onboarding.install': ['start', 'cancel'],
+  'onboarding.status': ['status', 'cancel'], 'onboarding.select': ['start', 'cancel', 'status'], 'onboarding.input': ['respond', 'input', 'cancel'], 'onboarding.start': ['status', 'cancel'],
+  'onboarding.install': ['start', 'cancel', 'status'],
 }
 const INPUT_KEYS = ['Enter', 'Up', 'Down', 'Left', 'Right', 'Escape', 'Tab', 'Backspace', 'Ctrl+C', 'Space']
 // action `input`: a session, and exactly one of {text, submit?} or {key}; none of text/submit/key on any other action.
@@ -94,6 +94,8 @@ export function usageEffectValid(method, params, context, rootParams = {}) {
     && [...Object.values(HARNESS_KIND), 'opencode-machine'].includes(params.harness) && authActions[context.method]?.includes(params.action)
     && (context.method !== 'auth.start' || params.action !== 'status'
       || params.harness === 'antigravity-cli' && rootParams.antigravityRelogin === true)
+    // select and install ask status only for Claude, whose token login opens a new sign-in on every start.
+    && (!['onboarding.select', 'onboarding.install'].includes(context.method) || params.action !== 'status' || params.harness === HARNESS.claude)
     && (params.harness !== 'antigravity-cli' || (!context.method.startsWith('auth.') || rootParams.harness === 'antigravity')
       && (!Object.hasOwn(params, 'relogin') || context.actor.kind === 'owner' && context.method === 'auth.start'
         && params.action === 'start' && rootParams.antigravityRelogin === true && params.relogin === true))
