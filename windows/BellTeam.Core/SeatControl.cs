@@ -79,6 +79,8 @@ public static class SeatControlApi
 
     // docs/architecture/modules/gemini-web §6: shown only when the server's model catalog returns it (developer hosts); never part of the fixed list.
     public const string GeminiWebId = "gemini-web";
+    // Offered only when GET /api/models lists it (opencode-harness contract).
+    public const string OpenCodeId = "opencode";
 
     public static bool PlanSupported(string? harness) => !string.Equals(harness, "grok", StringComparison.OrdinalIgnoreCase);
 
