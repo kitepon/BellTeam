@@ -502,7 +502,8 @@ def serve(updater, socket_directory):
                     try: host.refresh_catalog(updater); failed = False
                     except Exception: failed = True # Durable refresh.json records failure; accepted catalog still expires.
             threading.Thread(target=refresh, daemon=True).start()
-            threading.Thread(target=sweep_removed_releases, args=(updater.private,), daemon=True).start()
+            if isinstance(updater, ModuleUpdater):  # container-update-service.py shares serve() and has no private folder
+                threading.Thread(target=sweep_removed_releases, args=(updater.private,), daemon=True).start()
             inode = path.lstat().st_ino
             try: server.serve_forever(poll_interval=0.2)
             finally:
