@@ -390,6 +390,26 @@ public sealed class EditorTests
     }
 
     [Fact]
+    public void OpenCodeIsOfferedOnlyWhenTheCatalogListsItAndASavedChoiceTakesItsName()
+    {
+        RunSta(() =>
+        {
+            FormOption[] Harnesses(string saved, bool listed)
+            {
+                var empty = new HarnessModels { Models = [], Efforts = [] };
+                var response = new ModelsResponse { Models = listed ? new() { ["codex"] = empty, ["opencode"] = empty } : new() { ["codex"] = empty } };
+                var picker = new ModelPicker(new() { Name = "ベル", Harness = saved });
+                using var api = new BellApi(new("http://localhost/"), new StubHandler((_, _) => Task.FromResult(StubHandler.Json(JsonSerializer.Serialize(response, BellApi.Json)))));
+                Await(picker.LoadAsync(new(api), CancellationToken.None));
+                return LogicalTree.Find<ComboBox>(picker).First().ItemsSource.Cast<FormOption>().ToArray();
+            }
+            Assert.DoesNotContain(Harnesses("codex", false), option => option.Id == "opencode");
+            Assert.Equal(new FormOption("opencode", "OpenCode"), Harnesses("codex", true).Last());
+            Assert.Equal("OpenCode", Harnesses("opencode", true).Single(option => option.Id == "opencode").Label);
+        });
+    }
+
+    [Fact]
     public void FastModeReasonsFollowTheMacOrder()
     {
         var selection = new ModelSelection("codex", "", "");
