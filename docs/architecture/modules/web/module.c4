@@ -7,7 +7,7 @@ model {
     p_assembly = port 'assembly' { metadata { entry ['src/ratchet-rules-port.mjs#createRatchetRulesPort', 'src/web-gateway-update-adapter.mjs#createWebGatewayUpdateAdapter'] } }
 
     parent = part 'Body側（受付子の起動・版交換）' {
-      metadata { source ['src/http-gateway-process.mjs', 'src/web-gateway-update-adapter.mjs', 'test/gateway-version-switch.test.mjs', 'test/web-gateway-builtin.test.mjs', 'test/web-gateway-update-adapter.test.mjs', 'test/web-gateway-artifact.test.py', 'test/web-gateway-install.test.py', 'test/web-gateway-real-boundary.test.py', 'test/helpers/web-gateway-real-boundary.py', 'test/helpers/web-gateway-runtime-guest.mjs'] }
+      metadata { source ['src/http-gateway-process.mjs', 'src/http-gateway.machine.json', 'src/web-gateway-update-adapter.mjs', 'test/gateway-version-switch.test.mjs', 'test/web-gateway-builtin.test.mjs', 'test/web-gateway-update-adapter.test.mjs', 'test/web-gateway-artifact.test.py', 'test/web-gateway-install.test.py', 'test/web-gateway-real-boundary.test.py', 'test/helpers/web-gateway-real-boundary.py', 'test/helpers/web-gateway-runtime-guest.mjs'] }
     }
     child = part '受付子（公開ポート）' {
       metadata { source ['src/http-gateway-entry.mjs', 'src/http-gateway.mjs', 'test/http-gateway.test.mjs', 'test/http-gateway-provider-path.test.mjs', 'test/sec049-owner-peer.test.mjs', 'test/device-roles.test.mjs'] }
