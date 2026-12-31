@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-31T07:58:14Z",
-  "expiresAt": "2027-01-07T07:58:14Z",
+  "publishedAt": "2026-12-31T08:38:55Z",
+  "expiresAt": "2027-01-07T08:38:55Z",
   "releases": [
     {
       "componentId": "usage",
@@ -707,15 +707,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9",
-      "versionId": "sha256:a5c6309d716f65c454e673f74b3ab780345527b45c679fc059ba8aec5ef67448",
+      "sourceCommit": "5e8654f2769fea12264a3af6f452aa86fad6befa",
+      "versionId": "sha256:496bc57d0870900db1eb2e7338be58566c7fe0502e74426af58a863249e7d1a4",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a5c6309d716f65c454e673f74b3ab780345527b45c679fc059ba8aec5ef67448"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:496bc57d0870900db1eb2e7338be58566c7fe0502e74426af58a863249e7d1a4"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -725,21 +725,21 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "分身の起動が断られた時に、実行中のまま残らず、始められなかったことと理由が分かるようにしました。",
-        "KiteTabを1.0.2に、端末のKiteRecallを0.5.1に更新し、KiteTabの設定方法の案内を直しました。"
+        "Grokで、利用上限の後などの2回目以降の返答が、前の返答で終わったと扱われないようにしました。",
+        "終わった工程表への分身のメモを、繰り返し書き直そうとしないようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "29fe72c57f3d9b7e73c7c7b9a75d1298d524efe9",
-      "versionId": "sha256:a5c6309d716f65c454e673f74b3ab780345527b45c679fc059ba8aec5ef67448",
+      "sourceCommit": "5e8654f2769fea12264a3af6f452aa86fad6befa",
+      "versionId": "sha256:496bc57d0870900db1eb2e7338be58566c7fe0502e74426af58a863249e7d1a4",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a5c6309d716f65c454e673f74b3ab780345527b45c679fc059ba8aec5ef67448"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:496bc57d0870900db1eb2e7338be58566c7fe0502e74426af58a863249e7d1a4"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -749,14 +749,14 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "分身の起動が断られた時に、実行中のまま残らず、始められなかったことと理由が分かるようにしました。",
-        "KiteTabを1.0.2に、端末のKiteRecallを0.5.1に更新し、KiteTabの設定方法の案内を直しました。"
+        "Grokで、利用上限の後などの2回目以降の返答が、前の返答で終わったと扱われないようにしました。",
+        "終わった工程表への分身のメモを、繰り返し書き直そうとしないようにしました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "70b9639d22a213a52509f9eb234766a805c26c67",
-      "versionId": "97c033004a6728aa3c39ad7d1a8a797c438765cb4da2b2353f32a1bd9de5f38b",
+      "sourceCommit": "5e8654f2769fea12264a3af6f452aa86fad6befa",
+      "versionId": "867e8473fe0e7cbb1b8d99fc567be3e42d6f749aa2d9b84dcfc0d4251e6d613a",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -764,16 +764,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T050506Z/lattice-70b9639d22a213a52509f9eb234766a805c26c67-linux-amd64.tar.gz",
-          "bytes": 15619694,
-          "sha256": "97c033004a6728aa3c39ad7d1a8a797c438765cb4da2b2353f32a1bd9de5f38b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T083830Z/lattice-5e8654f2769fea12264a3af6f452aa86fad6befa-linux-amd64.tar.gz",
+          "bytes": 15619731,
+          "sha256": "867e8473fe0e7cbb1b8d99fc567be3e42d6f749aa2d9b84dcfc0d4251e6d613a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T050506Z/lattice-70b9639d22a213a52509f9eb234766a805c26c67-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10899,
-          "sha256": "2fd7602674a9df832d1da4e197dc8c252ae5af2fff606f70c3af0a29259f7476"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T083830Z/lattice-5e8654f2769fea12264a3af6f452aa86fad6befa-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11134,
+          "sha256": "1dc61c6735030df455e6e8a65b6081884f3ac6196edc85d0b00b4d6372ed2a8d"
         },
-        "signerCommit": "70b9639d22a213a52509f9eb234766a805c26c67"
+        "signerCommit": "5e8654f2769fea12264a3af6f452aa86fad6befa"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -785,13 +785,13 @@
         }
       },
       "changes": [
-        "非公開のリポジトリに置いた設計図も、読み取り専用の鍵で確かめられるようにしました。"
+        "終わった工程表への分身のメモを、繰り返し書き直そうとしないようにしました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "70b9639d22a213a52509f9eb234766a805c26c67",
-      "versionId": "33dd612c4d7fe9273d2b398bb7984278f49cac01b6df552e1108966e8df29999",
+      "sourceCommit": "5e8654f2769fea12264a3af6f452aa86fad6befa",
+      "versionId": "e80ef937b37b93a4fd0098938b479d88a9e97a8fbd0b87d9604e22210e8a5397",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -799,16 +799,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T050506Z/lattice-70b9639d22a213a52509f9eb234766a805c26c67-linux-arm64.tar.gz",
-          "bytes": 15619695,
-          "sha256": "33dd612c4d7fe9273d2b398bb7984278f49cac01b6df552e1108966e8df29999"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T083830Z/lattice-5e8654f2769fea12264a3af6f452aa86fad6befa-linux-arm64.tar.gz",
+          "bytes": 15619731,
+          "sha256": "e80ef937b37b93a4fd0098938b479d88a9e97a8fbd0b87d9604e22210e8a5397"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T050506Z/lattice-70b9639d22a213a52509f9eb234766a805c26c67-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10993,
-          "sha256": "44a16b48c011ece10b3727ed8d61331d9dd90fd4b0200bd571406c88bb3b7987"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T083830Z/lattice-5e8654f2769fea12264a3af6f452aa86fad6befa-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11044,
+          "sha256": "40b41b22281da401234e770f09b7ee9719c3da63127e0b5e11a033db1a5db194"
         },
-        "signerCommit": "70b9639d22a213a52509f9eb234766a805c26c67"
+        "signerCommit": "5e8654f2769fea12264a3af6f452aa86fad6befa"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -820,7 +820,7 @@
         }
       },
       "changes": [
-        "非公開のリポジトリに置いた設計図も、読み取り専用の鍵で確かめられるようにしました。"
+        "終わった工程表への分身のメモを、繰り返し書き直そうとしないようにしました。"
       ]
     },
     {
