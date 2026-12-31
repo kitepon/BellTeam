@@ -123,6 +123,17 @@ BellBotTests 26ファイル、BellBotUITests 19ファイル、Tests 2ファイ�
 | testRecoveredFiguresReachTheExistingReportPath | configureが1起動1回だけ IOS_HANG(app) で送る |
 | testOrdinaryPathCostPerPass | 1回あたりの費用（Debug実測）を出力し20µs未満 |
 
+### NewestFirstListTests.swift
+
+対象：反転した会話一覧（[会話](conversation.md)「Log layout and reading position」）の位置の計算。
+
+| 試験関数 | 本文で確認した入力・状態・失敗時の契約 |
+| --- | --- |
+| testRowsStackFromTheNewestEdge / testShortListIsPushedToTheTop | 最新の端から積む行の位置と、画面に満たない一覧の上寄せ |
+| testOlderPageLeavesTheAnchorAndNewRowsMoveIt | 過去の頁は読んでいる行を動かさず、新しい行はその高さと間隔の分だけ動かす |
+| testOffsetStaysBetweenTheNewestAndTheFarEdge | offset の下限と上限 |
+| testEntranceEffectOnlyForRowsAheadOfEveryShownRow | 動きは表示済みの全行より新しい行だけ。仮行から本物の行への置き換えには付けない |
+
 ### BellDiagnosticsTests.swift
 
 対象：診断・SSE・予定の応答検査。補助型も同じファイルを読んだ。
@@ -649,6 +660,7 @@ goalの直接4件は、`Core/GoalViewModel.swift:4`のGoalLoadCallContext（`tes
 
 | 試験関数 | 本文で確認した入力・状態・失敗時の契約 |
 | --- | --- |
+| testSmallScrollFromTheNewestEndIsNotPulledBack | 最新の端からノッチ1つ分ほど動かした位置が保たれ、後から新しい行が届いても引き戻されない |
 | [testLatestMessageStaysVisibleAfterMarkdownRendering](../../../../ios/BellBot/BellBotUITests/ConversationScrollUITests.swift#L21) | 初回10件だけ取得しMarkdown後も最新行が入力欄に隠れない |
 | [testOpeningReadsOnlyTheFirstPageAndScrollingUpReadsOlderWithoutMovingTheView](../../../../ios/BellBot/BellBotUITests/ConversationScrollUITests.swift) | 開いた時は最初の頁（1000件を頼む）だけを読み、最新の行が末尾にある。上に1画面より多く残る間は読まず、上へ読んで足りなくなったら過去の頁を一度読む。足した行で読んでいる位置は動かない |
 | [testAllFoldedPageDoesNotEndTheFillLoop](../../../../ios/BellBot/BellBotUITests/ConversationScrollUITests.swift) | 描いた中身が1画面に満たない間は、読んだ頁が全部畳まれる行で行が増えなくても、満たすまで次の頁を読む（fixture `fold=1`） |

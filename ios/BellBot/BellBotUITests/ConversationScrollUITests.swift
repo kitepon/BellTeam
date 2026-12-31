@@ -108,6 +108,28 @@ final class ConversationScrollUITests: XCTestCase {
         XCTAssertTrue(text("m031").isHittable, "新着ボタンから最新行へ戻る")
     }
 
+    /// A move about the size of one wheel notch from the newest edge stays where it was put: nothing pulls it back,
+    /// and a row arriving afterwards does not either. (XCUITest has no wheel input on the iOS Simulator, so a short slow drag stands in.)
+    func testSmallScrollFromTheNewestEndIsNotPulledBack() throws {
+        try openConversation("ユキ", failBefore: false, total: 30, events: true)
+        XCTAssertTrue(text("m030").waitForExistence(timeout: 10))
+        try waitForSubscriber()
+        Thread.sleep(forTimeInterval: 3)
+        let newest = text("m030")
+        let atEdge = newest.frame.minY
+        let start = conversationScroll().coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 40)), withVelocity: 40, thenHoldForDuration: 0.5)
+        Thread.sleep(forTimeInterval: 2)
+        let moved = newest.frame.minY
+        XCTAssertGreaterThan(moved - atEdge, 5, "the short move stays")
+        XCTAssertLessThan(moved - atEdge, 48, "a move shorter than the former 48 pt threshold")
+        XCTAssertTrue(app.buttons["最新へ"].exists)
+        _ = try data("/test/append?targeted=1")
+        XCTAssertTrue(app.buttons["新着メッセージ"].waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 2)
+        XCTAssertEqual(newest.frame.minY, moved, accuracy: 2, "a new row does not pull the view to the newest edge")
+    }
+
     func testTargetedEventDoesNotReloadAnotherConversation() throws {
         try openConversation("ユキ", failBefore: false, total: 30, events: true)
         XCTAssertTrue(text("m030").waitForExistence(timeout: 10))

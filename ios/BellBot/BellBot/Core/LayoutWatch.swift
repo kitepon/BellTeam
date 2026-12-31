@@ -30,15 +30,12 @@ struct LayoutRecord {
     var maxPassNs: UInt64 = 0
     var maxApplied: UInt64 = 0
     var maxMeasured: UInt64 = 0
-    /// Within the burst: passes that began with a different content height / bounds size / offset than the pass before, pin moves that changed the offset
-    /// (offset changes beyond these are the layout's own scroll adjustment), and finished passes that re-measured cells (self-invalidating sizing).
+    /// Within the burst: passes that began with a different content height / bounds size / offset than the pass before,
+    /// and finished passes that re-measured cells (self-invalidating sizing).
     var burstContentChanged: UInt64 = 0
     var burstBoundsChanged: UInt64 = 0
     var burstOffsetChanged: UInt64 = 0
-    var burstPinMoves: UInt64 = 0
     var burstMeasuredPasses: UInt64 = 0
-    /// Distance from the newest edge (hundredths of a point) the last pin move started from.
-    var lastPinDistance: Int64 = 0
     /// `LayoutWatch.Phase` raw value (0 active, 1 inactive, 2 background), from UIApplication notifications; `phaseTick` is when it last changed.
     var phase: UInt64 = 0
     var phaseTick: UInt64 = 0
@@ -65,7 +62,7 @@ final class LayoutWatch: @unchecked Sendable {
     enum Phase: UInt64 { case active = 0, inactive, background }
 
     /// The record layout changed: a file written by an earlier build is ignored.
-    static let magic: UInt64 = 0x4C41_594F_5554_3032
+    static let magic: UInt64 = 0x4C41_594F_5554_3033
     static let burstGapNs: UInt64 = 250_000_000
     static let stallNs: UInt64 = 1_000_000_000
     /// Two missed one-second probes: a process suspended between a wake and its probe loses at most one.
@@ -167,7 +164,7 @@ final class LayoutWatch: @unchecked Sendable {
         let r = record
         if t &- r.pointee.lastExitTick > Self.burstGapNs { r.pointee.burstPasses = 0; r.pointee.burstNs = 0
             r.pointee.burstContentChanged = 0; r.pointee.burstBoundsChanged = 0; r.pointee.burstOffsetChanged = 0
-            r.pointee.burstPinMoves = 0; r.pointee.burstMeasuredPasses = 0
+            r.pointee.burstMeasuredPasses = 0
             r.pointee.burstStartTick = t; r.pointee.burstWidthChanged = 0
         }
         let now = (content: Int64(contentHeight), width: Int64(width), height: Int64(height), offset: Int64(offsetY))
@@ -188,12 +185,6 @@ final class LayoutWatch: @unchecked Sendable {
         r.pointee.enterTick = t
         r.pointee.heartbeatTick = 0
         r.pointee.inLayout = 1
-    }
-
-    /// The pin to the newest edge moved the offset; `distance` is how far it was from that edge.
-    func pinMoved(distance: CGFloat) {
-        record.pointee.burstPinMoves &+= 1
-        record.pointee.lastPinDistance = Int64(distance * 100)
     }
 
     func applied() { if record.pointee.inLayout == 1 { record.pointee.applied &+= 1 } }
@@ -234,7 +225,7 @@ final class LayoutWatch: @unchecked Sendable {
             "passes_in_launch=\(r.passes)", "burst_passes=\(r.burstPasses)", "burst_ms=\(ms(r.burstNs))", "burst_wall_ms=\(ms(r.lastExitTick &- r.burstStartTick))",
             "max_pass_ms=\(ms(r.maxPassNs))", "max_applied_in_pass=\(r.maxApplied)", "max_measured_in_pass=\(r.maxMeasured)",
             "burst_content_changed=\(r.burstContentChanged)", "burst_bounds_changed=\(r.burstBoundsChanged)", "burst_width_changed=\(r.burstWidthChanged)", "burst_offset_changed=\(r.burstOffsetChanged)",
-            "burst_pin_moves=\(r.burstPinMoves)", "burst_measured_passes=\(r.burstMeasuredPasses)", "last_pin_distance_cpt=\(r.lastPinDistance)",
+            "burst_measured_passes=\(r.burstMeasuredPasses)",
         ].joined(separator: "\n") + "\n" + context(r)
     }
 

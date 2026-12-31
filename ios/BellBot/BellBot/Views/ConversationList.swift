@@ -1,4 +1,3 @@
-import ChatLayout
 import SwiftUI
 import UIKit
 
@@ -37,11 +36,9 @@ enum ConversationOpening: String, CaseIterable {
     static let storageKey = "conversationOpening"
 }
 
-/// 会話の行をチャット用レイアウト（ChatLayout）に載せる。読んでいる位置を保つのはレイアウトの役目で、ここでは位置を計算しない。
-/// - 過去を上へ足す・見えている行より上の行の高さが実測で変わる → レイアウトが表示中の行の画面上の位置を保つ。
-/// - 新着を下へ足す → 末尾にいる時だけ追従し、上を読んでいる時は動かない（keepContentOffsetAtBottomOnBatchUpdates）。
-/// 最新の端に居続けるためのスクロールの指示やアニメーションを、アプリからは出さない（出していた176・177で、過去へ飛ぶ・固まるが起きた）。
-/// アプリが位置を動かすのは利用者の操作（送信・最新へ・引用元へ）だけ。
+/// The log is a flipped list ordered newest first (conversation.md "Log layout and reading position").
+/// Layout y = 0 is the newest edge, so an older page is appended far away and never moves the offset.
+/// `contentOffset` alone holds the reading position; "following" is derived from it, never stored.
 struct ConversationList<RowContent: View>: UIViewRepresentable {
     let messages: [TimelineMessage]
     var isRoom = false
@@ -60,33 +57,29 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
     let onAtBottomChange: (Bool) -> Void
     @ViewBuilder let content: (ConversationRow) -> RowContent
 
+    /// Newest first: queue, then messages from the newest.
     private var rows: [ConversationRow] {
-        messages.map { .message($0.id) } + (queue.isEmpty ? [] : [.queue])
+        (queue.isEmpty ? [] : [.queue]) + messages.reversed().map { .message($0.id) }
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> ConversationCollectionView {
-        let layout = CollectionViewChatLayout()
-        layout.settings.interItemSpacing = 17
-        layout.settings.additionalInsets = UIEdgeInsets(top: 20, left: 0, bottom: 0, right: 0)
-        layout.settings.estimatedItemSize = CGSize(width: 320, height: 120)
-        layout.keepContentOffsetAtBottomOnBatchUpdates = true
-        layout.supportSelfSizingInvalidation = true
+        let layout = NewestFirstLayout()
         let view = ConversationCollectionView(frame: .zero, collectionViewLayout: layout)
+        // Flipped list: each cell is flipped back by its layout attributes.
+        view.transform = NewestFirstLayout.flip
         view.register(ConversationCell.self, forCellWithReuseIdentifier: "row")
         view.backgroundColor = .clear
         view.keyboardDismissMode = .interactive
         view.selfSizingInvalidation = .enabled
-        // 先読みのセルはレイアウトの実測と食い違う（ChatLayoutの推奨）。
         view.isPrefetchingEnabled = false
         view.alwaysBounceVertical = true
+        // A status-bar tap would scroll to the newest edge.
+        view.scrollsToTop = false
         view.accessibilityIdentifier = "conversation-messages"
         // 最初の配置が終わるまで見せない。見せる時に選んだ開き方で必ず入る。
         view.alpha = 0
-        let refresh = UIRefreshControl()
-        refresh.addTarget(context.coordinator, action: #selector(Coordinator.refresh(_:)), for: .valueChanged)
-        view.refreshControl = refresh
         context.coordinator.attach(view, layout: layout)
         return view
     }
@@ -109,10 +102,11 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
             coordinator.olderPagesRead = olderPagesRead
             coordinator.prefetchRequested = false
         }
-        if view.contentInset.bottom != bottomInset { view.contentInset.bottom = bottomInset }
+        // Flipped: the content inset's top is the visual bottom.
+        if view.contentInset.top != bottomInset { view.contentInset.top = bottomInset }
         coordinator.present(rows: rows, messages: messages, queue: queue, rowContext: rowContext,
                             environment: context.environment)
-        coordinator.prefetchIfLow()
+        coordinator.prefetchIfLow(moving: view.isDragging || view.isDecelerating)
         if coordinator.scrollToBottomRevision != scrollToBottomRevision {
             coordinator.scrollToBottomRevision = scrollToBottomRevision
             coordinator.scrollToBottom()
@@ -120,7 +114,7 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
         coordinator.requestJump(jump)
     }
 
-    final class Coordinator: NSObject, UICollectionViewDelegate, ChatLayoutDelegate {
+    final class Coordinator: NSObject, UICollectionViewDelegate {
         var content: ((ConversationRow) -> RowContent)?
         var onLoadOlder: (() -> Void)?
         var onRefresh: (() async -> Void)?
@@ -134,8 +128,8 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
         private var pendingJump: String?
         private var pendingFlash = true
         private weak var view: ConversationCollectionView?
-        private weak var layout: CollectionViewChatLayout?
-        private var dataSource: ChatLayoutDiffableDataSource<Int, ConversationRow>?
+        private weak var layout: NewestFirstLayout?
+        private var dataSource: UICollectionViewDiffableDataSource<Int, ConversationRow>?
         private var messagesByID: [String: TimelineMessage] = [:]
         private var queue: [QueueItem] = []
         private var rowContext: [ConversationRowContext] = []
@@ -145,41 +139,56 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
         private var scrollSpeed: CGFloat = 0
         private var lastScrollTime: CFTimeInterval = 0
         private var atBottom = true
-        /// 最新の端に固定している（利用者が最新の端にいる／送信・最新へで移った）間。内容が伸びても（新しい行・測り直された行の高さ・余白）、同じ配置の中で最新の端へ合わせ直す。
-        /// 利用者の指・慣性が最新の端から離れた時だけ外れる。内容の変化では外れない：行の高さは入れた後に測り直されて伸びるので、距離で決めると伸びた分だけ「最新の端にいない」と見なして追えなくなる（build 178 の送信後）。
-        private var pinned = true
-        private var pinScheduled = false
-        private var shown: Set<ConversationRow> = []
+        /// The row an animated quote jump is heading for.
+        private var jumpingTo: ConversationRow?
+        private var refreshing = false
+        private let spinner = UIActivityIndicatorView(style: .medium)
         private var prepared: Set<String> = []
         var isRoom = false
         private var preparing = false
-        private var applyAfterDrag = false
         private var latest: (rows: [ConversationRow], messages: [TimelineMessage], queue: [QueueItem],
                              rowContext: [ConversationRowContext])?
         #if targetEnvironment(macCatalyst)
         private var wheel: WheelScrollSmoother?
         #endif
 
-        func attach(_ view: ConversationCollectionView, layout: CollectionViewChatLayout) {
+        func attach(_ view: ConversationCollectionView, layout: NewestFirstLayout) {
             self.view = view
             self.layout = layout
             view.delegate = self
-            layout.delegate = self
-            dataSource = ChatLayoutDiffableDataSource(collectionView: view) { [weak self] view, indexPath, row in
+            view.addSubview(spinner)
+            let source = UICollectionViewDiffableDataSource<Int, ConversationRow>(collectionView: view) { [weak self] view, indexPath, row in
                 let cell = view.dequeueReusableCell(withReuseIdentifier: "row", for: indexPath) as! ConversationCell
                 cell.row = row
                 self?.configure(cell, row: row)
                 return cell
             }
+            dataSource = source
+            layout.rowAt = { [weak source] in source?.itemIdentifier(for: $0) }
+            layout.holdsAnchor = { [weak view] in view.map { !$0.isFollowing } ?? false }
+            layout.onAdjust = { [weak self] in self?.lastOffset += $0 }
+            view.isMoving = { [weak self] in
+                guard let self, let view = self.view else { return false }
+                return view.isTracking || view.isDragging || view.isDecelerating || jumpingTo != nil || wheelActive
+            }
             view.onLayout = { [weak self] in
-                self?.schedulePinIfNeeded()
-                self?.prefetchIfLow()
+                guard let self, let view = self.view else { return }
+                spinner.center = CGPoint(x: view.bounds.midX, y: view.contentSize.height + 22)
+                report()
+                prefetchIfLow()
             }
             view.onReveal = { [weak self] in self?.reveal() }
-            // キーボードや入力欄で下の余白が変わる時、末尾にいたなら末尾に残す（レイアウトはこれを自動では補わない）。
-            view.onInsetChange = { [weak self] in self?.schedulePinIfNeeded() }
             #if targetEnvironment(macCatalyst)
-            wheel = WheelScrollSmoother(scrollView: view, onStart: {}, onStop: { [weak self] in self?.report() })
+            wheel = WheelScrollSmoother(scrollView: view, onStart: { [weak self] in self?.gestureBegan() },
+                                        onStop: { [weak self] in self?.report() })
+            #endif
+        }
+
+        private var wheelActive: Bool {
+            #if targetEnvironment(macCatalyst)
+            return wheel?.isActive == true
+            #else
+            return false
             #endif
         }
 
@@ -215,17 +224,17 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
             }
         }
 
-        /// 作り直すのは中身の変わった行だけ。行の追加・削除・高さの変化で読んでいる位置を保つのはレイアウトに任せる。
+        /// 作り直すのは中身の変わった行だけ。読んでいる時は、残る行のうち最新の端に一番近い行の見た目の上端を同じ画面の線に保つ。
         private func apply(rows: [ConversationRow], messages: [TimelineMessage], queue: [QueueItem],
                            rowContext: [ConversationRowContext]) {
-            guard let view, let dataSource else { return }
+            guard let view, let layout, let dataSource else { return }
             // 行が変わらない・束ねられるだけの更新でも、描かれた量を見て先読みを続けるかを必ず判定する。
             defer { DispatchQueue.main.async { [weak self] in self?.prefetchIfLow() } }
-            let previous = dataSource.snapshot?.itemIdentifiers ?? []
+            let previous = dataSource.snapshot().itemIdentifiers
             let updated = Dictionary(messages.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             var changed = Set<ConversationRow>()
             if self.rowContext != rowContext {
-                changed.formUnion(view.indexPathsForVisibleItems.compactMap { dataSource.snapshot?.itemIdentifiers[safe: $0.item] })
+                changed.formUnion(view.indexPathsForVisibleItems.compactMap { dataSource.itemIdentifier(for: $0) })
             }
             for message in messages where messagesByID[message.id] != nil && messagesByID[message.id] != message {
                 changed.insert(.message(message.id))
@@ -239,58 +248,69 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
             snapshot.appendSections([0])
             snapshot.appendItems(rows)
             snapshot.reconfigureItems(Array(changed))
-            let commit = { [self] in
-                messagesByID = updated
-                self.queue = queue
-                self.rowContext = rowContext
-            }
+            messagesByID = updated
+            self.queue = queue
+            self.rowContext = rowContext
             let held = Set(previous)
-            // 前の行と一つも重ならない（開き直した間に頁より多く進み、控えの頁が丸ごと入れ替わった）時は、別の内容として末尾から出し直す。
-            let replaced = !previous.isEmpty && !rows.contains { $0 != .queue && held.contains($0) }
-            // 残る行のうち最初のものより上に、新しい行がある＝上へ足す更新。畳んだ束の先頭の行は過去の頁で替わるので、前の先頭の行だけでは決めない。
-            let prepended = !replaced && (rows.firstIndex(where: held.contains) ?? 0) > 0
-            // 指を載せたままのスクロールは、毎フレーム指の位置から位置を決め直す。過去を足してレイアウトが位置を補っても直後に打ち消されて飛ぶので、指を離すまで待つ（a426）。
-            if prepended, view.isTracking {
-                applyAfterDrag = true
-                return
-            }
-            applyAfterDrag = false
-            if previous.isEmpty || replaced {
-                // 最初の行は末尾から見せる。
+            // 前の行と一つも重ならない（開き直した間に頁より多く進み、控えの頁が丸ごと入れ替わった）時は、別の内容として最新の端から出し直す。
+            if previous.isEmpty || !rows.contains(where: { $0 != .queue && held.contains($0) }) {
+                jumpingTo = nil
                 UIView.performWithoutAnimation {
-                    dataSource.applySnapshotUsingReloadData(snapshot, commitAlongsideUpdates: commit)
+                    dataSource.applySnapshotUsingReloadData(snapshot)
                     view.layoutIfNeeded()
-                    if !rows.isEmpty {
-                        layout?.restoreContentOffset(with: ChatLayoutPositionSnapshot(
-                            indexPath: IndexPath(item: rows.count - 1, section: 0), edge: .bottom))
+                    view.showNewest()
+                }
+            } else {
+                let following = view.isFollowing
+                let kept = Set(rows)
+                // The newest visible message row that survives; its visual top edge is the layout's maxY.
+                let anchor: (row: ConversationRow, maxY: CGFloat)? = following ? nil : {
+                    for index in layout.geometry.firstIndex(endingAfter: view.newestVisibleY)..<previous.count
+                    where previous[index] != .queue && kept.contains(previous[index]) {
+                        return (previous[index], layout.geometry.maxY(index))
+                    }
+                    return nil
+                }()
+                let entering = Self.entering(rows: rows, previous: previous, messages: updated)
+                UIView.performWithoutAnimation {
+                    // Rows measured while the update runs must not move the offset; the anchor delta below covers them.
+                    layout.updating = true
+                    dataSource.apply(snapshot, animatingDifferences: false)
+                    view.layoutIfNeeded()
+                    layout.updating = false
+                    if following {
+                        view.showNewest()
+                    } else if let anchor, let index = rows.firstIndex(of: anchor.row) {
+                        layout.shift(by: layout.geometry.maxY(index) - anchor.maxY)
+                        view.layoutIfNeeded()
                     }
                 }
-                atBottom = true
-                pinned = true
-                view.resetPinTarget()
-            } else {
-                // 位置はレイアウトが保つ：末尾にいれば末尾のまま、上を読んでいれば見ている行のまま。アプリはスクロールを指示しない。
-                UIView.performWithoutAnimation {
-                    dataSource.apply(snapshot, animatingDifferences: false, commitAlongsideUpdates: commit)
+                if view.revealed {
+                    for row in entering {
+                        if let path = dataSource.indexPath(for: row), let cell = view.cellForItem(at: path) { enter(cell) }
+                    }
                 }
-            }
-            if prepended {
-                // 頁が届いたら、残りが足りるか直ぐ確かめる（速いスクロールでは頁が続く）。
-                prefetchRequested = false
-                DispatchQueue.main.async { [weak self] in
-                    guard let self, let view = self.view else { return }
-                    prefetchIfLow(moving: view.isDragging || view.isDecelerating)
-                }
+                if let jumpingTo { scroll(to: jumpingTo) }
             }
             report()
             performPendingJump()
         }
 
-        /// 指を離した時に、待たせていた過去の行を入れる。
-        private func flushDeferred() {
-            guard applyAfterDrag, let latest else { return }
-            applyAfterDrag = false
-            apply(rows: latest.rows, messages: latest.messages, queue: latest.queue, rowContext: latest.rowContext)
+        /// Rows that get the entrance effect: new ones ahead of every row already shown. A sent row swapping its
+        /// pending id for the server's is the same bubble, so outgoing rows do not count while a pending one leaves.
+        static func entering(rows: [ConversationRow], previous: [ConversationRow],
+                             messages: [String: TimelineMessage]) -> [ConversationRow] {
+            let held = Set(previous), kept = Set(rows)
+            guard let boundary = rows.firstIndex(where: { $0 != .queue && held.contains($0) }) else { return [] }
+            let reconciled = previous.contains { row in
+                if case .message(let id) = row { return id.hasPrefix("local-pending-") && !kept.contains(row) }
+                return false
+            }
+            return rows[..<boundary].filter { row in
+                guard !held.contains(row) else { return false }
+                if reconciled, case .message(let id) = row, messages[id]?.isOutgoing == true { return false }
+                return true
+            }
         }
 
         func requestJump(_ jump: ConversationJump) {
@@ -304,14 +324,45 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
 
         /// 行が入っていれば中央へ移し、少し光らせる。
         private func performPendingJump() {
-            guard let id = pendingJump, let view, let dataSource,
-                  let indexPath = dataSource.indexPath(for: .message(id)) else { return }
+            guard let id = pendingJump, dataSource?.indexPath(for: .message(id)) != nil else { return }
             pendingJump = nil
-            // 引用元へ飛ぶのは利用者の操作：最新の端への固定を外す（固定のままだと、配置のたびに最新の端へ引き戻される）。
-            pinned = false
-            view.scrollToItem(at: indexPath, at: .centeredVertically, animated: true)
+            #if targetEnvironment(macCatalyst)
+            wheel?.stop()
+            #endif
+            scroll(to: .message(id))
             let flashes = pendingFlash
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.reveal(.message(id), flash: flashes) }
+        }
+
+        private func centeredOffset(_ row: ConversationRow) -> CGFloat? {
+            guard let view, let layout, let path = dataSource?.indexPath(for: row),
+                  let frame = layout.layoutAttributesForItem(at: path)?.frame else { return nil }
+            let inset = view.adjustedContentInset
+            return view.clamped(frame.midY - (view.bounds.height - inset.top - inset.bottom) / 2 - inset.top)
+        }
+
+        private func scroll(to row: ConversationRow) {
+            guard let view, let y = centeredOffset(row) else { jumpingTo = nil; return }
+            // UIKit reports no end of an animation that does not move.
+            guard abs(y - view.contentOffset.y) > 0.5 else {
+                jumpingTo = nil
+                report()
+                return
+            }
+            jumpingTo = row
+            view.setContentOffset(CGPoint(x: view.contentOffset.x, y: y), animated: true)
+        }
+
+        func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
+            guard let view, let row = jumpingTo else { return }
+            // Rows measured on the way moved the target; land on it before the jump ends.
+            if let y = centeredOffset(row), abs(y - view.contentOffset.y) > 0.5 {
+                view.contentOffset.y = y
+                view.layoutIfNeeded()
+                if let y = centeredOffset(row) { view.contentOffset.y = y }
+            }
+            jumpingTo = nil
+            report()
         }
 
         /// 元の行を作り直して（本文の該当部分の強調はここで入る）、必要なら吹き出し全体を光らせる。
@@ -328,33 +379,14 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
             }
         }
 
-        /// 固定している間、内容が伸びて最新の端から離れたら、配置の外（次の周）で最新の端へ合わせ直す。
-        /// layoutSubviews の中で同期的に contentOffset を動かすと、bounds 往復と噛み合って同期レイアウト循環（0x8BADF00D）を起こすため、次の周へ逃がして1回へ束ねる。
-        private func schedulePinIfNeeded() {
-            guard pinned, !pinScheduled, let view, !view.isDragging, !view.isDecelerating, view.distanceFromBottom > 0.5 else { return }
-            pinScheduled = true
-            DispatchQueue.main.async { [weak self] in
-                guard let self else { return }
-                self.pinScheduled = false
-                self.pinIfNeeded()
-            }
-        }
-
-        private func pinIfNeeded() {
-            guard pinned, let view, !view.isDragging, !view.isDecelerating, view.distanceFromBottom > 0.5 else { return }
-            view.pinToBottom()
-        }
-
-        /// 利用者の操作（送信・最新へ）で最新の端へ移る。レイアウトの位置決めで一度に移し、行き先を持つアニメーションは使わない
-        /// （アニメーションの途中に行が入ると行き先が古い座標のまま残り、過去へ飛ぶ。build 176 で実測）。
+        /// 利用者の操作（送信・最新へ）で最新の端へ一度に移る。動きは止まる。
         func scrollToBottom() {
-            guard let view, let count = dataSource?.snapshot?.itemIdentifiers.count, count > 0 else { return }
-            pinned = true
-            view.resetPinTarget()
-            UIView.performWithoutAnimation {
-                view.layoutIfNeeded()
-                layout?.restoreContentOffset(with: ChatLayoutPositionSnapshot(indexPath: IndexPath(item: count - 1, section: 0), edge: .bottom))
-            }
+            guard let view else { return }
+            #if targetEnvironment(macCatalyst)
+            wheel?.stop()
+            #endif
+            jumpingTo = nil
+            view.setContentOffset(CGPoint(x: view.contentOffset.x, y: view.minOffset), animated: false)
             report()
         }
 
@@ -366,7 +398,7 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
             case .fade:
                 UIView.animate(withDuration: 0.25) { view.alpha = 1 }
             case .rise:
-                let cells = view.indexPathsForVisibleItems.sorted { $0.item > $1.item }.compactMap { view.cellForItem(at: $0) }
+                let cells = view.indexPathsForVisibleItems.sorted { $0.item < $1.item }.compactMap { view.cellForItem(at: $0) }
                 for cell in cells {
                     cell.contentView.alpha = 0
                     cell.contentView.transform = CGAffineTransform(translationX: 0, y: 24)
@@ -379,10 +411,10 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
                     }
                 }
             }
-            for cell in view.visibleCells.compactMap({ ($0 as? ConversationCell)?.row }) { shown.insert(cell) }
         }
 
-        /// 後から画面に入る行（読み足した過去・新着）にも、開いた時と同じ動きを付ける。
+        /// 最新の端に届いた新しい行にだけ付ける動き。過去の行が画面に入っても動かさない。
+        /// The cell and the list are both flipped, so the content view's coordinates are the screen's.
         private func enter(_ cell: UICollectionViewCell) {
             switch opening {
             case .fade:
@@ -398,17 +430,26 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
             }
         }
 
-        @objc func refresh(_ control: UIRefreshControl) {
-            Task { @MainActor in
-                await onRefresh?()
-                control.endRefreshing()
+        /// Pulling past the far end (the top of the history) refreshes, once nothing older is left to read.
+        private func refreshIfPulled() {
+            guard let view, view.isDragging, !refreshing, !hasMore, !loading, !loadingOlder,
+                  view.contentOffset.y - view.maxOffset > 60 else { return }
+            refreshing = true
+            spinner.startAnimating()
+            view.contentInset.bottom = 44
+            Task { @MainActor [weak self] in
+                await self?.onRefresh?()
+                guard let self else { return }
+                refreshing = false
+                spinner.stopAnimating()
+                self.view?.contentInset.bottom = 0
             }
         }
 
-        /// 末尾から48pt以内なら末尾にいるとみなす。親の新着ボタンと、余白変更時の末尾維持に使う。
+        /// 末尾にいる（最新の端から1pt以内）か。親の「最新へ」ボタンに使う。
         private func report() {
             guard let view else { return }
-            let now = view.distanceFromBottom <= 48
+            let now = view.distanceFromNewest <= 1
             guard now != atBottom else { return }
             atBottom = now
             // 配置の途中で呼ばれるので、親の状態は次の周で変える。
@@ -418,11 +459,11 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
         /// 過去の頁を頼むのは二つの時だけ（オーナー 2026-11-21「過去の頁は上へスクロールした時だけ」）。
         /// 1. 利用者が動かしている間に、見ている行より上の描いた高さが max(1画面, 上向きの速度の2秒分) に満たなくなった時（machine-stream.md「History pages of a long stream」）。
         /// 2. 描いた中身が表示域に満たず、動かせない時（畳んだ行ばかりの頁。満たすまで読み続ける。「Fill rule」）。
-        /// 頼むのは一度に一つ。失敗は次のスクロールの動きまで繰り返さない。親が取得中の間、届いた行を組み立てている間、指を離すのを待っている間は頼まない。
+        /// 頼むのは一度に一つ。失敗は利用者が次にスクロールを始めるまで繰り返さない。親が取得中の間、届いた行を組み立てている間は頼まない。
         func prefetchIfLow(moving: Bool = false) {
-            guard let view, let layout, view.bounds.height > 0, hasMore, !loading, !loadingOlder, !preparing, !prefetchRequested, !applyAfterDrag else { return }
-            if layout.collectionViewContentSize.height > view.bounds.height {
-                guard moving, ConversationHistoryPage.needsOlder(pointsAbove: view.contentOffset.y + view.adjustedContentInset.top,
+            guard let view, let layout, view.bounds.height > 0, hasMore, !loading, !loadingOlder, !preparing, !prefetchRequested else { return }
+            if layout.geometry.rawHeight > view.bounds.height {
+                guard moving, ConversationHistoryPage.needsOlder(pointsAbove: view.maxOffset - view.contentOffset.y,
                                                                 viewHeight: view.bounds.height, upwardSpeed: scrollSpeed) else { return }
             }
             prefetchRequested = true
@@ -432,19 +473,16 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
 
         // MARK: UICollectionViewDelegate
 
-        func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
-            guard let view, view.revealed, let row = (cell as? ConversationCell)?.row, !shown.contains(row) else { return }
-            shown.insert(row)
-            enter(cell)
-        }
-
         func collectionView(_ collectionView: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool { false }
 
-        func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
-            flushDeferred()
+        /// A new scroll by the user: it takes over a jump, and a failed older-page request may be asked again.
+        private func gestureBegan() {
+            jumpingTo = nil
+            prefetchRequested = false
         }
 
         func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+            gestureBegan()
             #if targetEnvironment(macCatalyst)
             wheel?.stop()
             #endif
@@ -455,28 +493,165 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
             let delta = view.contentOffset.y - lastOffset
             lastOffset = view.contentOffset.y
             let now = CACurrentMediaTime()
-            // 上向き（過去の方）へ動いている時の速度だけを数える。
-            scrollSpeed = delta < 0 && now - lastScrollTime < 0.5 && now > lastScrollTime ? -delta / CGFloat(now - lastScrollTime) : 0
+            // 過去の方（このリストではoffsetが増える方）へ動いている時の速度だけを数える。
+            scrollSpeed = delta > 0 && now - lastScrollTime < 0.5 && now > lastScrollTime ? delta / CGFloat(now - lastScrollTime) : 0
             lastScrollTime = now
             report()
-            var userDriven = view.isDragging || view.isDecelerating
-            #if targetEnvironment(macCatalyst)
-            userDriven = userDriven || wheel?.isActive == true
-            #endif
-            // 固定の入り切りは利用者の動きだけで決める（内容が伸びた分の距離では決めない）。
-            if userDriven {
-                pinned = view.distanceFromBottom <= 48
-                view.resetPinTarget()
-            }
-            guard userDriven else { return }
-            prefetchRequested = false
+            refreshIfPulled()
+            guard view.isDragging || view.isDecelerating || wheelActive else { return }
             prefetchIfLow(moving: true)
         }
     }
 }
 
-private extension Array {
-    subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
+/// Row positions of the flipped list: index 0 is the newest row and y grows toward the past.
+struct NewestFirstGeometry {
+    static let spacing: CGFloat = 17
+    /// Margin past the oldest row (the visual top).
+    static let historyMargin: CGFloat = 20
+
+    let origins: [CGFloat]
+    let heights: [CGFloat]
+    let rawHeight: CGFloat
+    let contentHeight: CGFloat
+
+    /// A list shorter than the view is pushed toward the far end, so a short conversation starts at the top.
+    init(heights: [CGFloat] = [], available: CGFloat = 0) {
+        var y: CGFloat = 0
+        var origins = heights.map { height in
+            defer { y += height + Self.spacing }
+            return y
+        }
+        rawHeight = heights.isEmpty ? 0 : y - Self.spacing + Self.historyMargin
+        let slack = max(0, available - rawHeight)
+        if slack > 0 { origins = origins.map { $0 + slack } }
+        self.origins = origins
+        self.heights = heights
+        contentHeight = max(rawHeight, available)
+    }
+
+    func maxY(_ index: Int) -> CGFloat { origins[index] + heights[index] }
+
+    /// First (newest) row that ends beyond `y`; `count` when none does.
+    func firstIndex(endingAfter y: CGFloat) -> Int {
+        var low = 0, high = origins.count
+        while low < high {
+            let mid = (low + high) / 2
+            if maxY(mid) > y { high = mid } else { low = mid + 1 }
+        }
+        return low
+    }
+
+    static func clamp(_ offset: CGFloat, contentHeight: CGFloat, viewHeight: CGFloat, inset: UIEdgeInsets) -> CGFloat {
+        let lower = -inset.top
+        return min(max(offset, lower), max(lower, contentHeight + inset.bottom - viewHeight))
+    }
+}
+
+/// One column of self-sizing rows with heights cached by row id. Every offset correction goes through an
+/// invalidation context, so offset and row heights change in one pass and coasting keeps its speed.
+final class NewestFirstLayout: UICollectionViewLayout {
+    static let flip = CGAffineTransform(scaleX: 1, y: -1)
+    static let estimatedHeight: CGFloat = 120
+
+    var rowAt: (IndexPath) -> ConversationRow? = { _ in nil }
+    /// True while reading older rows or moving: rows on the newer side of the anchor must not push it.
+    var holdsAnchor: () -> Bool = { false }
+    var onAdjust: (CGFloat) -> Void = { _ in }
+    /// A data update is running; its caller corrects the offset once.
+    var updating = false
+    private var heights: [ConversationRow: CGFloat] = [:]
+    private var rows: [ConversationRow?] = []
+    private(set) var geometry = NewestFirstGeometry()
+
+    private var available: CGFloat {
+        guard let view = collectionView else { return 0 }
+        return max(0, view.bounds.height - view.adjustedContentInset.top - view.adjustedContentInset.bottom)
+    }
+
+    private func measure() {
+        geometry = NewestFirstGeometry(heights: rows.map { row in row.flatMap { heights[$0] } ?? Self.estimatedHeight },
+                                       available: available)
+    }
+
+    override func prepare() {
+        super.prepare()
+        let count = collectionView.map { $0.numberOfSections > 0 ? $0.numberOfItems(inSection: 0) : 0 } ?? 0
+        rows = (0..<count).map { rowAt(IndexPath(item: $0, section: 0)) }
+        measure()
+    }
+
+    override var collectionViewContentSize: CGSize {
+        CGSize(width: collectionView?.bounds.width ?? 0, height: geometry.contentHeight)
+    }
+
+    override func layoutAttributesForItem(at indexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
+        guard indexPath.item < geometry.origins.count else { return nil }
+        let attributes = UICollectionViewLayoutAttributes(forCellWith: indexPath)
+        attributes.frame = CGRect(x: 0, y: geometry.origins[indexPath.item], width: collectionViewContentSize.width,
+                                  height: geometry.heights[indexPath.item])
+        attributes.transform = Self.flip
+        return attributes
+    }
+
+    override func layoutAttributesForElements(in rect: CGRect) -> [UICollectionViewLayoutAttributes]? {
+        var result: [UICollectionViewLayoutAttributes] = []
+        var index = geometry.firstIndex(endingAfter: rect.minY)
+        while index < geometry.origins.count, geometry.origins[index] < rect.maxY {
+            if let attributes = layoutAttributesForItem(at: IndexPath(item: index, section: 0)) { result.append(attributes) }
+            index += 1
+        }
+        return result
+    }
+
+    override func shouldInvalidateLayout(forPreferredLayoutAttributes preferred: UICollectionViewLayoutAttributes,
+                                         withOriginalAttributes original: UICollectionViewLayoutAttributes) -> Bool {
+        abs(preferred.size.height - original.size.height) > 0.5
+    }
+
+    override func invalidationContext(forPreferredLayoutAttributes preferred: UICollectionViewLayoutAttributes,
+                                      withOriginalAttributes original: UICollectionViewLayoutAttributes) -> UICollectionViewLayoutInvalidationContext {
+        let context = super.invalidationContext(forPreferredLayoutAttributes: preferred, withOriginalAttributes: original)
+        let index = original.indexPath.item
+        guard let view = collectionView, index < rows.count, let row = rows[index] else { return context }
+        // The anchor is read before the new height is applied: the newest row reaching into the visible area.
+        let anchor = geometry.firstIndex(endingAfter: view.contentOffset.y + view.adjustedContentInset.top)
+        let delta = preferred.size.height - geometry.heights[index]
+        let oldHeight = geometry.contentHeight
+        let adjusts = !updating && index <= anchor && holdsAnchor()
+        heights[row] = preferred.size.height
+        measure()
+        context.contentSizeAdjustment = CGSize(width: 0, height: geometry.contentHeight - oldHeight)
+        context.contentOffsetAdjustment = CGPoint(x: 0, y: adjusts ? delta : 0)
+        if adjusts { onAdjust(delta) }
+        return context
+    }
+
+    override func shouldInvalidateLayout(forBoundsChange newBounds: CGRect) -> Bool {
+        newBounds.size != collectionView?.bounds.size
+    }
+
+    /// Keyboard, composer or window height: following stays on the newest edge; reading keeps its rows where they are.
+    override func invalidationContext(forBoundsChange newBounds: CGRect) -> UICollectionViewLayoutInvalidationContext {
+        let context = super.invalidationContext(forBoundsChange: newBounds)
+        guard let view = collectionView, view.bounds.height > 0, newBounds.height != view.bounds.height, holdsAnchor() else { return context }
+        let inset = view.adjustedContentInset
+        let target = NewestFirstGeometry.clamp(view.contentOffset.y - (newBounds.height - view.bounds.height),
+                                               contentHeight: max(geometry.rawHeight, newBounds.height - inset.top - inset.bottom),
+                                               viewHeight: newBounds.height, inset: inset)
+        context.contentOffsetAdjustment = CGPoint(x: 0, y: target - view.contentOffset.y)
+        onAdjust(target - view.contentOffset.y)
+        return context
+    }
+
+    /// Moves the offset together with a layout pass (the anchor adjustment of a data update).
+    func shift(by delta: CGFloat) {
+        guard abs(delta) > 0.01 else { return }
+        let context = UICollectionViewLayoutInvalidationContext()
+        context.contentOffsetAdjustment = CGPoint(x: 0, y: delta)
+        onAdjust(delta)
+        invalidateLayout(with: context)
+    }
 }
 
 final class ConversationCell: UICollectionViewCell {
@@ -506,62 +681,50 @@ final class ConversationCell: UICollectionViewCell {
     }
 }
 
-/// 最初に見せる時機と、下の余白の変更を知らせるだけの一覧。位置の制御は持たない。
+/// The flipped list itself: derives the position facts, and tells when to reveal.
 final class ConversationCollectionView: UICollectionView {
     /// 最初の配置を終えて見せた後か。
     private(set) var revealed = false
     private var revealScheduled = false
+    private var lastTopInset: CGFloat = 0
     var onLayout: (() -> Void)?
     var onReveal: (() -> Void)?
-    var onInsetChange: (() -> Void)?
+    /// A finger, coasting, the wheel or a jump is moving the list.
+    var isMoving: () -> Bool = { false }
 
-    var bottomOffset: CGFloat {
-        max(-adjustedContentInset.top, collectionViewLayout.collectionViewContentSize.height + adjustedContentInset.bottom - bounds.height)
+    /// The newest edge. Flipped, so `adjustedContentInset.top` is the visual bottom.
+    var minOffset: CGFloat { -adjustedContentInset.top }
+    var maxOffset: CGFloat { clamped(.greatestFiniteMagnitude) }
+    var distanceFromNewest: CGFloat { contentOffset.y - minOffset }
+    var isFollowing: Bool { !isMoving() && distanceFromNewest <= 1 }
+    /// Layout y of the visible area's newest edge.
+    var newestVisibleY: CGFloat { contentOffset.y + adjustedContentInset.top }
+
+    func clamped(_ y: CGFloat) -> CGFloat {
+        NewestFirstGeometry.clamp(y, contentHeight: collectionViewLayout.collectionViewContentSize.height,
+                                  viewHeight: bounds.height, inset: adjustedContentInset)
     }
 
-    var distanceFromBottom: CGFloat { bottomOffset - contentOffset.y }
-
-    struct PinTarget: Equatable {
-        let contentHeightCpt: Int
-        let bottomInsetCpt: Int
-        let targetYCpt: Int
-
-        init(contentHeight: CGFloat, bottomInset: CGFloat, targetY: CGFloat) {
-            contentHeightCpt = Int((contentHeight * 100).rounded())
-            bottomInsetCpt = Int((bottomInset * 100).rounded())
-            targetYCpt = Int((targetY * 100).rounded())
-        }
-    }
-
-    private var lastPinTarget: PinTarget?
-
-    func resetPinTarget() { lastPinTarget = nil }
-
-    @discardableResult
-    func pinToBottom() -> Bool {
-        let y = bottomOffset
-        let distance = y - contentOffset.y
-        guard abs(distance) > 0.5 else { return false }
-        let target = PinTarget(contentHeight: collectionViewLayout.collectionViewContentSize.height,
-                               bottomInset: adjustedContentInset.bottom, targetY: y)
-        guard target != lastPinTarget else { return false }
-        lastPinTarget = target
-        LayoutWatch.shared?.pinMoved(distance: distance)
-        contentOffset = CGPoint(x: contentOffset.x, y: y)
-        return true
+    func showNewest() {
+        if contentOffset.y != minOffset { contentOffset.y = minOffset }
     }
 
     override func adjustedContentInsetDidChange() {
         super.adjustedContentInsetDidChange()
-        LayoutWatch.shared?.topInset(Int64((adjustedContentInset.top * 100).rounded()))
-        onInsetChange?()
+        // The visual top inset (navigation bar and header) is the flipped view's bottom one.
+        LayoutWatch.shared?.topInset(Int64((adjustedContentInset.bottom * 100).rounded()))
+        // Following means resting on the previous newest edge; it moves to the new one.
+        let wasFollowing = !isMoving() && contentOffset.y <= -lastTopInset + 1
+        lastTopInset = adjustedContentInset.top
+        collectionViewLayout.invalidateLayout()
+        if wasFollowing { showNewest() }
     }
 
     /// LayoutWatch は番号だけを共有メモリへ書く（OSが前面で終了を求めて待つ間に止まっても、次の起動で読める）。
     override func layoutSubviews() {
         let watch = LayoutWatch.shared
         watch?.enter(rows: numberOfSections > 0 ? numberOfItems(inSection: 0) : 0, contentHeight: contentSize.height,
-                     offsetY: contentOffset.y, width: bounds.width, height: bounds.height, bottomInset: contentInset.bottom)
+                     offsetY: contentOffset.y, width: bounds.width, height: bounds.height, bottomInset: contentInset.top)
         defer { watch?.exit() }
         #if DEBUG
         // 試験用の合成入力：表示から3秒後の最初の配置が、400個のセルへ属性を当てたまま戻らない。
@@ -645,9 +808,13 @@ final class WheelScrollSmoother: NSObject {
     @objc private func tick(_ link: CADisplayLink) {
         guard let scrollView else { stop(); return }
         let dt = CGFloat(link.targetTimestamp - link.timestamp)
-        let lower = -scrollView.adjustedContentInset.top
-        let upper = max(lower, scrollView.contentSize.height + scrollView.adjustedContentInset.bottom - scrollView.bounds.height)
-        let y = min(max(scrollView.contentOffset.y + velocity * dt, lower), upper)
+        let inset = scrollView.adjustedContentInset
+        // The layout's height is current even before the scroll view's content size catches up.
+        let height = (scrollView as? UICollectionView)?.collectionViewLayout.collectionViewContentSize.height ?? scrollView.contentSize.height
+        let lower = -inset.top
+        let upper = NewestFirstGeometry.clamp(.greatestFiniteMagnitude, contentHeight: height, viewHeight: scrollView.bounds.height, inset: inset)
+        let y = NewestFirstGeometry.clamp(scrollView.contentOffset.y + velocity * dt, contentHeight: height,
+                                          viewHeight: scrollView.bounds.height, inset: inset)
         scrollView.contentOffset.y = y
         velocity *= pow(Self.decayPerFrame, dt * 60)
         if abs(velocity) < 20 || y == lower || y == upper { stop() }
