@@ -9,7 +9,7 @@ Goal: a commercial install gets KiteTab, agent-desktop and (after its gate) Kite
 
 | Product | Artifact / pin | Public surface | Human steps | Licence |
 | --- | --- | --- | --- | --- |
-| KiteTab | npm `kitetab@0.2.1` (Node >= 22); pins `agent-browser 0.45.1`, `chrome-devtools-mcp 1.17.0` | `kitetab relay|mcp|ab`, `kitetab-ssh`, endpoint file `KITETAB_STATE_FILE` (`url`, `token`, `proofKey`) | own Chrome: remote debugging toggle, "Allow" per relay start; macOS service also needs Remote Login + Full Disk Access | MIT |
+| KiteTab | npm `kitetab@1.0.2` (Node >= 22); pins `agent-browser 0.45.1`, `chrome-devtools-mcp 1.17.0` | `kitetab relay|mcp|ab`, `kitetab-ssh`, endpoint file `KITETAB_STATE_FILE` (`url`, `token`, `proofKey`) | own Chrome: remote debugging toggle, "Allow" per relay start; macOS service also needs Remote Login + Full Disk Access | MIT |
 | KiteTab MCP (optional add-on, separate package) | npm `kitetab-mcp@0.1.2`; does not pin the two tools above | `kitetab-mcp` MCP, `setup / doctor / uninstall` | load its Chrome extension; OS helper permissions | MIT |
 | agent-desktop (third party, Vercel Labs) | npm `agent-desktop@1.4.1` with per-platform binaries and sha256 files | `agent-desktop <cmd>`, `agent-desktop mcp` | macOS 13+ Accessibility grant; Windows 10 1809+; Ubuntu 24.04+ | Apache-2.0 |
 | KiteRecall | `0.4.0`, Python 3.12 + uv; **private repo, no registry artifact**; README says Preview | `kiterecall open|keep|mcp|ab|install|status` | TypeSafe API key (the user's own), Chrome remote debugging | MIT |
@@ -158,7 +158,7 @@ Gate: `comprehensive-audit / kiterecall-20261227 / t8` done. Until then the imag
 
 ## 6. Versions, updates, notices
 
-- Server: Dockerfile `ARG KITETAB_VERSION=0.2.1`; a raise ships as a normal Body update. Terminals: the Body hands the same pin to upkeep, so one value governs both.
+- Server: Dockerfile `ARG KITETAB_VERSION=1.0.2`; a raise ships as a normal Body update. Terminals: the Body hands the same pin to upkeep, so one value governs both.
 - agent-desktop is pinned at 1.4.1 on terminals.
 - `THIRD_PARTY_NOTICES.md` gains agent-browser, chrome-devtools-mcp, agent-desktop, ws (licences re-read from the packed tarballs in the implementation slice).
 
