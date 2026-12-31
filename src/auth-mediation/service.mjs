@@ -61,8 +61,11 @@ export function createAuthMediationService({ policyPath, auditPath, opExe, lab, 
         if ((await core.admin(params.botId, 'show')).outcome !== 'ok') return { outcome: 'denied', error: 'Not an administrator.' }
         const last = Math.min(Math.max(Number.isInteger(params.args?.last) ? params.args.last : 50, 1), 500)
         // Optional filters, applied before the last-N cut so an old event is reachable: since = ISO time (lines at or after it), match = text the line must contain (a caller, an item, an outcome).
-        const { lines, unreadable } = await auditLog.read({ last, since: params.args?.since, match: params.args?.match })
-        return { outcome: 'ok', lines, ...(unreadable.length ? { error: `Unreadable audit files: ${unreadable.join(', ')}` } : {}) }
+        const older_than = params.args?.older_than // continues a search that answered searched_back_to
+        if (older_than !== undefined && !(/^\d{4}-\d{2}-\d{2}$/u.test(older_than) && !Number.isNaN(Date.parse(older_than)) && new Date(older_than).toISOString().slice(0, 10) === older_than))
+          return { outcome: 'error', error: 'older_than needs a date: YYYY-MM-DD.' }
+        const { lines, unreadable, searched_back_to } = await auditLog.read({ last, since: params.args?.since, match: params.args?.match, older_than })
+        return { outcome: 'ok', lines, ...(searched_back_to ? { searched_back_to } : {}), ...(unreadable.length ? { error: `Unreadable audit files: ${unreadable.join(', ')}` } : {}) }
       }
       return serial(async () => {
       if (params.verb === 'token.set' || params.verb === 'token.clear') {

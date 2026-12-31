@@ -32,8 +32,11 @@ def main():
         s.add_argument("command", nargs="?" if name == "flush" else None)
     sub.add_parser("token-set", help="read the 1Password read token from stdin")
     sub.add_parser("token-clear")
-    s = sub.add_parser("audit", help="print the last N audit lines (no values)")
-    s.add_argument("--last", type=int, default=50)
+    s = sub.add_parser("audit", help="print the last N audit lines (no values)",
+        description="One call searches for about 20 s, newest days first. When older days are left it names the day on stderr; continue with --older-than and the same --since/--match. "
+                    "--last caps each call by itself; lines are oldest first within a call, so sort joined calls by time.")
+    s.add_argument("--last", type=int, default=50, help="1..500, per call")
+    s.add_argument("--older-than", help="YYYY-MM-DD: continue a search into days before this one")
     s.add_argument("--since", help="ISO time: only lines at or after it")
     s.add_argument("--match", help="only lines containing this text (a caller, an item, an outcome)")
     s = sub.add_parser("import", help="import an old broker policy.json (v1)")
@@ -68,11 +71,14 @@ def main():
         ask("token.set", {"value": value})
         print(json.dumps({"change": "token.set"}))
     elif a.cmd == "audit":
-        resp = ask("audit", {"last": a.last, **({"since": a.since} if a.since else {}), **({"match": a.match} if a.match else {})})
+        resp = ask("audit", {"last": a.last, **({"since": a.since} if a.since else {}), **({"match": a.match} if a.match else {}), **({"older_than": a.older_than} if a.older_than else {})})
         for line in resp["lines"]:
             print(line)
         if resp.get("error"):  # some files could not be read: the lines above are not the whole history
             print(resp["error"], file=sys.stderr)
+        day = resp.get("searched_back_to")
+        if day:
+            print(f"searched back to {day}; older days were not searched. Continue with --older-than {day} (--last applies to each call; sort joined calls by time).", file=sys.stderr)
     elif a.cmd == "token-clear":
         ask("token.clear")
         print(json.dumps({"change": "token.clear"}))
