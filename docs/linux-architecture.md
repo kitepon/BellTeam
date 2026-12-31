@@ -321,7 +321,7 @@ Text in a member's colour uses `BellColors.Readable`: 4.5:1 against that colour'
 
 ## Labelled settings row
 
-`EditorFormView.Labeled` is the one row that pairs a label with a control (settings pages, editors and the chart reminder panel). When both fit, the control sits at the right of the label. When they do not, the control goes under the label. The label is never covered or cut.
+`EditorFormView.Labeled` is the one row that pairs a label with a control (settings pages, editors and the chart reminder panel). When both fit, the control sits at the right of the label. When they do not, the control goes under the label. The label is never covered or cut. The title bar of a page opened from inside a settings page uses the same layout for its back control and title.
 
 ### Labelled row function
 
@@ -331,6 +331,7 @@ flowchart LR
   Editors[Member, schedule, terminal and folder editors] --> Labeled
   Reminder[Chart reminder panel] --> Labeled
   Labeled --> Row[LabeledRow layout]
+  Toolbar[Settings sub-page title bar: back control and title] --> Row
 ```
 
 ### Labelled row data
