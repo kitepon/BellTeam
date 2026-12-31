@@ -90,6 +90,8 @@ flowchart TD
 ```mermaid
 flowchart TD
   Layout["ConversationCollectionView.layoutSubviews&lt;br/&gt;enter（行数・内容高さ・位置・境界・下余白＝反転した一覧の contentInset.top。位置は最新の端から過去へ増える）→ super → exit"] --> Rec["LayoutWatch 記録&lt;br/&gt;Caches/layout-watch.bin（mmap共有）"]
+  Host["ConversationListView.layoutSubviews / safeAreaInsetsDidChange<br/>ホストの配置回数・大きさの変化、安全域、窓の大きさ、遷移中か"] --> Rec
+  Offset["ConversationCollectionView.contentOffset didSet<br/>位置が変わった回数"] --> Rec
   Cell["ConversationCell.apply / preferredLayoutAttributesFitting&lt;br/&gt;配置中の属性適用数・測定数を+1"] --> Rec
   Timer["1秒おきのタイマー（全フェーズ）&lt;br/&gt;主キューへ1行投げ、返った時刻（mainAliveTick）と自分の起床時刻（watcherTick）を書く。配置が1秒以上続く間は heartbeat も書く"] --> Rec
   Phase["UIApplication の willResignActive / didEnterBackground / didBecomeActive 通知（LayoutWatch が自分で購読）&lt;br/&gt;phase = active / inactive / background。SwiftUI の scenePhase は使わない（同じ主スレッドが塞がると届かない）"] --> Rec
@@ -111,6 +113,10 @@ flowchart TD
 | 連なりの引き金（`burst_*`、連なり内の回数） | `burst_content_changed`／`burst_bounds_changed`／`burst_offset_changed`：前の周より内容高さ／境界の大きさ／位置が違う状態で始まった周の数。`burst_width_changed`：そのうち幅が違った周の数（幅の変化はセル全部の測り直しを起こし、高さだけの変化（`burst_bounds_changed` − `burst_width_changed`）は起こさない）。`burst_wall_ms`：連なりの最初の配置の開始から最後の配置の終了までの実時間（`burst_ms`との比が主スレッドの塞がり具合）。`burst_measured_passes`：セルを測り直した周の数（内容高さが変わらず測り直しだけが続く＝自己再配置）。いずれも事件の記録に載るだけで、判定や制限には使わない |
 | 主キュー停止 | `main_stall`：フェーズを問わず、主キューが2秒以上（1秒おきの探りが2回以上）応答しないまま終わった時（0x8BADF00D）。`phase`＝終わった時のフェーズ（active / inactive / background）、`phase_ms`＝そのフェーズに入ってから最後の起床まで、`main_silent_ms`＝主キューの無応答の長さ、`layout_in_progress`＝その時会話一覧の配置の最中だったか。無応答が短ければ、待ちは主スレッドの外にある。探りは常に動くので、前面での停止も同じ形で残る。配置の外（例：ナビゲーションバーの配置）で止まった時も残る。会話一覧の配置の形（未完など）にも当たる時は、より詳しいそちらを出す |
 | 経路と余白（全 shape 共通） | `route_tab`・`route_depth`・`route_top`：その時のタブ番号、会話の積み段数、一番上の会話の種類（0=なし／1=メンバー／2=ルーム）。`route_age_ms`＝最後の変更から記録の最後まで。`top_inset_cpt`・`inset_changes`・`inset_change_age_ms`：会話一覧の上余白（ナビゲーションバーと上の safeAreaInset を含む、1/100pt）の最後の値、変わった回数、最後の変更から記録の最後まで。いずれも数値だけで、事件の記録に載るだけ。判定や制限には使わない |
+| 固まりの中の周回を測る | `passes_since_main_alive`＝主キューが最後に探りに応えた後に走った会話一覧の配置回数（探りが返る時に、その時点の `passes` を控える）。起動からの合計 `passes_in_launch` では周回と通常利用を区別できないため、これで区別する。0に近ければ固まりは配置の外、大きければ配置の周回。`last_pass_age_ms`＝最後の配置の終了から記録の最後まで（小さい＝終わる直前まで配置が回っていた） |
+| `main_stall` に載せる項目 | 上の2つに加えて、連なり（`burst_passes`・`burst_ms`・`burst_wall_ms`・`burst_content_changed`・`burst_bounds_changed`・`burst_width_changed`・`burst_offset_changed`・`burst_measured_passes`）と、直前の配置の値（`last_pass_*`）。`sequential_layouts` の条件（配置内の合計1秒以上）は変えない：実時間にすると、ふつうのスクロールがすべて該当する |
+| 大きさと位置（全 shape 共通、1/100pt と回数） | `list_h_cpt`・`prev_list_h_cpt`・`content_h_cpt`・`prev_content_h_cpt`・`offset_y_cpt`・`prev_offset_y_cpt`：直近2回の配置の値（丸めの往復が見える）。`offset_sets`：位置が変わった回数。`host_passes`・`host_size_changes`：ホストの配置回数と大きさが変わった回数。`adjusted_top_cpt`（反転した一覧では画面の下余白）・`safe_top_cpt`・`safe_bottom_cpt`・`window_w_pt`・`window_h_pt`（Duo の内外画面の区別）・`in_transition`（画面遷移中のホスト配置なら1） |
+| 固まった主スレッドでの安全 | 書くのは数値だけで、共有メモリの固定位置への代入。確保・錠・入出力はしない。記録の形が変わるので `magic` を進め、前の版のファイルは読まない（4096バイトに収まる） |
 | 保存と送信 | 読んだ記録の行は `layout-watch.bin.pending` に1枠だけ置く（新しい事件が次の起動までに起きれば置き換わる）。`configure` が接続先または `onReport` を持つ起動で `send` を呼んだ後に消す。接続先が無い早い再起動では消さず、次の起動へ残る。送信の成否は確かめない（従来どおり1回きり） |
 | 報告しない時 | 未完でも1秒の目印が付く前の終了、通常の配置だけの起動。読んだ後の起動は新しい記録から始まる |
 | 通常経路の重さ | 配置1回に時計1回・数値の書込み十数個、セルごとに加算1回、1秒おきの起床1回。診断の通信・ファイル読込みは配置の中で行わない |
@@ -129,6 +135,18 @@ flowchart TD
 | 次の起動 | `LayoutWatch.init` | 前回の記録を`previous`へ退避。`report(previous)`が行を作れば`.pending`へ置き、新しい記録で始める |
 | 次の起動 | `configure`（接続先または`onReport`あり） | `.pending`を読み`send(IOS_HANG)`を呼んで消す |
 | 次の起動 | `configure`（接続先なし） | 何もしない。`.pending`は残る |
+
+```mermaid
+stateDiagram-v2
+  [*] --> Recording: init（前回を読み、新しい記録）
+  Recording --> Recording: 配置・位置・余白・経路（数値を代入）
+  Recording --> Silent: 主キューが応えない
+  Silent --> Recording: 探りが返る（mainAliveTick と passes の控えを更新）
+  Silent --> Silent: 配置が走る（passes だけ増える）
+  Recording --> Ended: プロセス終了
+  Silent --> Ended: 強制終了（0x8BADF00D）
+  Ended --> Recording: 次の起動（2秒以上の無応答・配置の形なら .pending へ）
+```
 
 `main_stall`の条件は「`watcherTick` − `mainAliveTick` ≥ 2秒」。プロセスが中断された時は両方が同時に止まるので差は1秒余りで、条件に当たらない。
 
