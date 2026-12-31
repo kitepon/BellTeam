@@ -265,3 +265,86 @@ stateDiagram-v2
 | 解決済み/無し | 閉じる合図 | 何も書かない |
 
 自力の出口は時間（1800秒の元気）だけで、行を出したプロセスでも、本体の再起動・入れ替えの後の新しいプロセスでも働く（a503）。
+
+## Repeating a push the relay did not take (2026-12-31)
+
+Fact: `publish` sent once per device. A push caused while the relay could not be reached was lost (BugHub b5960e3f: HTTP 502 on 2026-12-17, EAI_AGAIN on 2026-12-29, HTTP 530 on 2026-12-31 20:31:29 JST, two seconds before the home network outage of 20:29:38-20:31:29 had cleared at the relay).
+
+### Failure classes
+
+One POST to `/v1/notifications/send` (APNs) or `/v1/notifications/fcm/send` (FCM). One POST-send method of `NotificationRelayProvider` holds the `accepted === true` check (`HTTP_200_NOT_ACCEPTED_*`), the classification and the repeat loop; `NotificationRelayProvider.send` and `FcmRelayProvider.send` both use it (before this, the FCM send read an HTTP 200 `{accepted:false}` as success). `call` stays single-shot, so both status `GET`s are never repeated.
+
+A failure while connecting means the relay got nothing, whatever its code. It is read from the underlying errors (`error.cause.errors` of a dual-stack `AggregateError`, else `error.cause`): "Connection never made" means **every** one has `syscall` `connect` or `getaddrinfo`, or code `UND_ERR_CONNECT_TIMEOUT`. The diagnostic keeps `error.cause.code` (an `AggregateError` carries its first address's code).
+
+| Failure | Can the relay have taken it? | Then |
+| --- | --- | --- |
+| Connection never made: name lookup or connect failed, any code (`ENOTFOUND`, `EAI_AGAIN`, `ECONNREFUSED`, `ENETUNREACH`, `EHOSTUNREACH`, `EADDRNOTAVAIL`, connect-phase `ETIMEDOUT`), or `UND_ERR_CONNECT_TIMEOUT` | No | Send again |
+| HTTP 530, not JSON (Cloudflare has no tunnel to the relay) | No | Send again |
+| HTTP 502, not JSON (a gateway got no usable answer) | Usually not (relay down); possible if it died mid-answer | Send again; the device merges by id (below) |
+| Connection broke or timed out after it was made (`ECONNRESET`, `UND_ERR_SOCKET`, `TIMEOUTERROR`, `ETIMEDOUT` on an established connection, any other failure after connecting) | Yes | Do not send again |
+| Any other non-JSON status (500, 503, 504, 520-524, 200) | Yes or unknown | Do not send again |
+| JSON with the relay's own error code, including 424 (`APNS_*`, `FCM_*`, `PUSH_*`) | Yes, the relay answered | Do not send again; existing unregister and diagnostic handling |
+| 200 JSON without `accepted:true` | Yes | Do not send again |
+
+The bound is six repeats after waits of 5, 10, 20, 40, 60 and 60 seconds (195 s of waiting), same id, same body. The relay is unchanged; an old relay behaves the same.
+
+Never twice on the device: every class but 502 is repeated only when nothing reached the relay. For a 502 that the relay had in fact passed on, APNs `apns-collapse-id = id` and the FCM notification `tag = id` keep one entry on screen. Limit: if the user dismisses that first notification within the few seconds before the repeat, it appears again (and Android may sound twice). Accepted to not lose the 502 case.
+
+### Function
+
+```mermaid
+flowchart TD
+  Goal[A push is not lost because the relay was away for a moment] --> Send[Send one push per device]
+  Send --> Classify[Decide whether the relay can have taken it]
+  Classify -->|it cannot| Wait[Wait, at most six times]
+  Wait --> Send
+  Classify -->|taken or unknown| Record[Record the result once]
+  Stop[Drain or OFF] -->|end waits at once| Wait
+```
+
+### Data flow
+
+```mermaid
+flowchart LR
+  Publish[PushNotifications.publish / publishUpdate / FcmNotifications.publish] --> Send[provider.send per device]
+  Send --> Repeat[NotificationRelayProvider POST-send: check accepted, classify, wait, send again]
+  Repeat -->|POST same id and body| Relay[operator relay]
+  Relay --> Device[APNs collapse-id / FCM tag = id]
+  Repeat -->|accepted| Result[existing result handling / update receipt]
+  Repeat -->|not repeatable, bound reached, or stopped| Fail[existing recordFailure, once, with the last error]
+  Drain[dispatcher quiesce / disconnect; configure OFF or URL change] -->|stopRetries| Repeat
+  Resume[dispatcher resume] -->|resumeRetries| Repeat
+```
+
+The wait state is memory only, inside the provider, part of the push's existing `inflight` task. No queue, file or parent IPC change. The parent buffer's "one attempt, no resend on unknown ACK" rule is about parent-to-child IPC and is unchanged. Status GET (`initialize`) is not repeated here; `application-features` already re-applies it.
+
+### State per device and push
+
+| State \ event | accepted | repeatable failure | other failure | wait elapsed | stopRetries |
+| --- | --- | --- | --- | --- | --- |
+| sending (attempt n of 7) | done | n<7 and not stopped: waiting; else failed | failed | - | keeps sending; no further wait |
+| waiting | - | - | - | sending n+1 | failed (last error) |
+
+```mermaid
+stateDiagram-v2
+  [*] --> sending
+  sending --> done: accepted
+  sending --> waiting: repeatable failure, attempt under 7, not stopped
+  sending --> failed: other failure, attempt 7, or stopped
+  waiting --> sending: wait elapsed
+  waiting --> failed: stopRetries (timer cleared at once)
+  done --> [*]
+  failed --> [*]
+```
+
+`done` and `failed` are terminal, so every push ends without outside help. Process exit or crash while waiting drops the push; a saved update receipt still `pending` is read as `unknown` and never resent (existing rule).
+
+Stopping: `stopRetries` clears any running backoff timer immediately, so a drain never waits for a backoff (only for a POST already in flight, as today; the 60 s quiesce limit is unchanged). `quiesce` and `disconnect` call it on both providers before draining; `resume` calls `resumeRetries` on the current providers only.
+
+`PushNotifications.configure` and `FcmNotifications.configure` retire a provider the same way: detach it, `stopRetries`, await `inflight`, `close`. A retired provider is detached, so `resumeRetries` never re-enables it. With `enabled: false`, `error` is cleared **after** the drain, because a woken push records its failure while draining. FCM retires on OFF and on a relay URL change .
+
+Update-push receipts keep their meaning: one row per device holding the final result of that push; `pending` while repeating; `sentAt`/`apnsStatus`/`apnsId` come from the answer that ended it. A repeat is not a new attempt and adds no row.
+
+Not covered: a server restarted while the relay is away has no provider until the re-apply succeeds, and pushes caused then are still dropped; a push being repeated at a module exchange or restart is dropped and recorded.
+
+Tests (`test/push-notifications.test.mjs`): a test that failed before the change (stand-in relay answers 530, then accepts: one delivery); one case per table row for repeat or not; quiesce during a wait returns promptly; an FCM 200 `{accepted:false}` fails; an `AggregateError` of connect failures is repeated; `configure` OFF during a wait leaves no error.

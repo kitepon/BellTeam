@@ -134,11 +134,15 @@ export function createNotificationsDispatcher({ root, diagnostic, provider, fcmF
       epoch++
       quiesced = false
       accepting = true
+      service.resumeRetries()
+      fcm.resumeRetries()
       return { resumed: true }
     }
     if (method === 'quiesce') {
       accepting = false
       const current = ++epoch
+      service.stopRetries()
+      fcm.stopRetries()
       await drain()
       quiesced = current === epoch && !accepting
       return { quiesced }
@@ -164,6 +168,8 @@ export function createNotificationsDispatcher({ root, diagnostic, provider, fcmF
     accepting = false
     exiting = true
     epoch++
+    service.stopRetries()
+    fcm.stopRetries()
     await drain()
     await Promise.all([service.close(), fcm.close()])
   }
