@@ -99,31 +99,21 @@ installerは、横にソースが無い時（公開版から取った時）に�
 
 ### 版の公開の機能図
 
-```mermaid
-flowchart LR
-  Version[BellTeam.App.csprojのVersion] --> Package[package-windows-app.ps1] --> Publish[publish-windows-app.ps1] --> Release[公開版 windows-app] --> Install[install-windows.ps1]
-```
+`BellTeam.App.csproj` の Version → `package-windows-app.ps1` → `publish-windows-app.ps1` → 公開版 `windows-app` → `install-windows.ps1`
 
 ### 版の公開のデータの流れ
 
-```mermaid
-flowchart LR
-  Commit[origin/mainのcommit] --> Zip[x64とarm64のzip・SHA256SUMS・installer]
-  Secret[コミットしないgoogle-desktop-oauth.json] --> Zip
-  Zip --> Tag[タグwindows-appと4ファイル]
-  Tag --> Exe[利用者のexeと版]
-```
+origin/main の commit と、コミットしない `google-desktop-oauth.json` から、x64 と arm64 の zip・`SHA256SUMS`・installer を作り、タグ `windows-app` の4ファイルとして公開する。利用者の exe と版はそこから入る。
 
 ### 版の公開の状態
 
-```mermaid
-stateDiagram-v2
-  公開中 --> 公開待ち: Versionを上げたcommitがmainに入る
-  公開待ち --> 公開中_旧版: ビルドか公開の失敗・中断（手順を最初から）
-  公開中_旧版 --> 公開待ち: もう一度実行
-  公開待ち --> 公開中: publish成功（新しい版）
-  公開中 --> 公開中: installerの照合が合わなければ何も入れない
-```
+| 状態 | 起きたこと | 次の状態 |
+|---|---|---|
+| 公開中 | Version を上げた commit が main に入る | 公開待ち |
+| 公開待ち | ビルドか公開の失敗・中断（手順を最初から） | 公開中（旧版） |
+| 公開中（旧版） | もう一度実行 | 公開待ち |
+| 公開待ち | publish 成功 | 公開中（新しい版） |
+| 公開中 | installer の照合が合わない | 公開中（何も入れない） |
 
 版は手で上げる：利用者に見える変更を公開する時は、同じPRで`BellTeam.App.csproj`の`Version`を上げる。
 

@@ -4,16 +4,6 @@
 
 ## 現在の接続と所有
 
-```mermaid
-flowchart LR
-  user[利用者] --> app[Windows画面・操作<br/>BellTeam.App]
-  app --> core[通信・モデル・SSE・下書き・端末設定<br/>BellTeam.Core]
-  core -->|HTTP API・SSE| integration[BellTeam共通入口<br/>モリー]
-  core --> local[このPCの設定・認証情報]
-  app --> toast[Windows通知]
-  integration --> server[BellTeam本体の各機能]
-```
-
 画面、端末での操作と通知、接続先・窓・通知設定、端末の認証情報はWindowsアプリが扱う。会話、メンバー、予定、利用設定など本体の状態は共通入口を通じて利用する。画面の具体的な機能と端末設定は[Windowsアプリ](windows-app.md)を参照する。接続登録上の本体公開窓口は統合の `HTTP/MCP` で、現行Windows実装が利用するのはHTTP APIとSSEである。本体の内部状態を直接読み書きしない。
 
 会話履歴の `deliveryTracking` は本体が受付の根拠を保存・投影し、Windowsは既知の値だけを表示する。履歴のない値や未知の値は従来の表示を維持する。配送の状態名はMacの7状態に合わせ、メッセージ自身の値の上へ完了未確認を重ねる（ルームの行も各メンバーの直接会話の行そのものなので、直接会話と同じ規則）。
@@ -22,39 +12,11 @@ flowchart LR
 
 ## Room bubble sender line
 
-```mermaid
-flowchart LR
-  row[Room timeline row: sender bot id] --> card[MessageCard]
-  roster["Workspace.Bots (GET /api/bots: name, assignment)"] --> card
-  card --> line["name（assignment） — name only when assignment is empty; one line, ellipsis"]
-```
-
 Rows from a non-member and outgoing rows keep the name the row carries. A server without `assignment` sends the same value as `position`.
 
 ## OpenCode choice and credit switch
 
 Contract: bot-7b140b27:docs/opencode-harness-contract.md (audited). Windows decides nothing: the server says whether the seat may use OpenCode, which models exist and why one fails.
-
-### OpenCode function
-
-```mermaid
-flowchart LR
-  Picker[Model pickers: member editor and seat bar] -->|catalog has opencode| Name[Core BotProfileText.HarnessName = OpenCode]
-  Picker -->|display_name already names trial or credit| Model[Model list]
-  Page[Settings AI page] -->|/api/harness-auth row id opencode| Auth[existing sign-in row]
-  Page -->|/api/settings lists openCodeCredit| Switch[existing fieldless feature switch]
-  Approval[Seat approval entry] -->|harness opencode| Name
-```
-
-### OpenCode data flow
-
-```mermaid
-flowchart LR
-  Server[BellTeam server] -->|GET /api/models: key opencode only when allowed| Picker[ModelSelection]
-  Server -->|GET /api/settings item openCodeCredit| Switch[Settings AI page]
-  Switch -->|PATCH /api/settings/openCodeCredit enabled| Server
-  Server -->|failure codes OPENCODE_* with a plain message| Screen[message shown as received]
-```
 
 ### OpenCode state
 
@@ -76,26 +38,14 @@ OpenCode is never a rate-limit fallback target or a background-agent choice; rem
 
 The server names its two fixed senders in Japanese (`src/member-identity.mjs`: id `scheduler` = 自動実行, id `user` = ユーザー). Core names them from the id, for Windows, Linux and Android. The server and the API are unchanged.
 
-### System sender function
-
-```mermaid
-flowchart LR
-  row["history row: peer, sender.id, reply_to.sender, origin.from (id + name)"] --> ws["Core Workspace: PeerName, QuoteSender, ForwardedFrom, StartQuote"]
-  text["Core catalog: Member_Scheduler (43 locales)"] --> ws
-  owner["Workspace.OwnerName (profile name, else the catalog's You)"] --> ws
-  ws --> ui["row label, message view, reply quote, forward origin"]
-```
-
 ### System sender data flow
 
-```mermaid
-flowchart LR
-  id{"id of the named sender"}
-  id -->|a clone| clone["member name + clone label (clone-chat.md)"]
-  id -->|scheduler| auto["Member_Scheduler"]
-  id -->|user| me["OwnerName"]
-  id -->|other| server["the server's name"]
-```
+| id of the named sender | name shown |
+|---|---|
+| a clone | member name + clone label (clone-chat.md) |
+| scheduler | `Member_Scheduler` |
+| user | `OwnerName` |
+| other | the server's name |
 
 ### System sender state
 
@@ -109,25 +59,13 @@ No state is kept or added: the name is built each time it is drawn.
 
 ## Room list preview (Windows, Linux, Android: Core)
 
-### Room list preview function
-
-```mermaid
-flowchart LR
-Rooms[GET /api/rooms recent.message] --> Preview[Core RecentMessage.Preview: drop Markdown marks, one line] --> Row[Room row subtitle]
-```
-
 ### Room list preview data flow
 
-```mermaid
-flowchart LR
-Message[recent.message, Markdown as written] --> Kind{peer or empty?}
-Kind -->|yes| Fixed[localized fixed text]
-Kind -->|no| Plain[Markdig plain text, lines joined by one space]
-Plain -->|nothing left| Raw[message as written, lines joined]
-Fixed --> Sub[ConversationEntry.Subtitle]
-Plain --> Sub
-Raw --> Sub
-```
+| `recent.message` | subtitle |
+|---|---|
+| peer or empty | localized fixed text |
+| other | Markdig plain text, lines joined by one space |
+| nothing left after that | the message as written, lines joined |
 
 A room summary, a room purpose and a member's work label are not messages and are shown as given. The server contract and the conversation view do not change.
 
@@ -141,19 +79,6 @@ No state of its own: the value is computed from the latest room read on every re
 | rows shown | rooms read fails or app stops | rows shown as before; a restart reads again |
 
 ## Machine seat controls in member conversations
-
-```mermaid
-flowchart LR
-  Member[Selected member conversation] --> Bar[Windows SeatControlBar]
-  Bar -->|GET seat-capabilities| Api[Shared SeatControlApi over HTTP]
-  Bar -->|GET seat-inspection / POST seat-control| Api
-  Bar -->|GET models / PATCH bot| Api
-  Api -->|Capability status and seat liveness| Available[Native controls and seat detail panel]
-  Read[Conversation timeline HTTP and SSE] -->|Optional machine_event.tool.detail| Timeline[MachineEntry tool details]
-  Api -->|Saved preference and live submission result| Saved[Saved values and submission feedback]
-  Api -->|Observed effective fields| Effective[Verified values or unavailable]
-  Api -->|Model catalog| Picker[ModelSelection and EffortText]
-```
 
 Room conversations have no seat controls. An older server without the capability
 endpoint keeps regular chat and profile editing available. The seat panel shows a compatibility notice when the capability route is absent. Mode writes and the detailed inspection read use the evidence for their corresponding operations. Grok also lacks
@@ -171,15 +96,6 @@ The shared fallback client retains the existing revision-based HTTP contract.
 Windows has no fallback editor under Settings → AI.
 
 ## Sidebar list refresh: conditional read and incremental rows (Stage-4 F71, F49)
-
-```mermaid
-flowchart LR
-  SSE[event stream] --> R[Workspace.RefreshAsync]
-  R -->|"GET /api/bots?avatar=omit + Accept-Encoding: gzip + If-None-Match"| API[server members/profiles-http: ETag, gzip, 304]
-  R --> A["all: ConversationEntry per target (held instance reused when content is equal)"]
-  A -->|"Filter: Remove / Insert / Move / Replace only"| E[Workspace.Entries]
-  E --> W[Windows ListBox] & L[Linux and Android rebuild on CollectionChanged]
-```
 
 The held list body is owned by one `BellApi` instance (memory only, one entry per `/api/bots` path). The server contract is the existing one; no request or response shape changes.
 
@@ -214,16 +130,6 @@ The Windows sidebar's fold state (`SidebarFold`) is read from its file once and 
 
 The server contract is owned by the members module: `GET /api/bots?profile=omit` leaves out the keys `profileText`, `personality`, `speechStyle`, `role`; `GET /api/bots/:id` returns them; the client adds `avatar=omit` there (this read only), so the image bodies are not sent. The default `GET /api/bots/:id` is unchanged, and an older server ignores the query. Absent means "not loaded", never blank. A server that ignores `profile=omit` returns them in the list.
 
-```mermaid
-flowchart LR
-  L["Workspace.RefreshAsync"] -->|"GET /api/bots?avatar=omit&profile=omit"| S[members server]
-  Sel["Workspace.SelectAsync (member)"] -->|"GET /api/bots/:id?avatar=omit"| S
-  Sel --> C["profiles: botId -> four texts (memory, Core)"]
-  C --> M["entry.Bot = list item + held texts"]
-  L --> M
-  M --> V["Windows / Linux / Android profile views (only when Bot.ProfileLoaded)"]
-```
-
 Port: `Bot.ProfileLoaded` is false while the four texts are absent (they then read as ""); profile views draw the text cards only when it is true. The member editor already reads the full `GET /api/bots/:id` and saves from that, so an absent key is never written back.
 
 | State (per member) | Event | Next state / effect |
@@ -242,13 +148,6 @@ A detail answer is applied only on the connection that asked for it, to the memb
 ## Shared row window (Stage-4 F5)
 
 `BellTeam.Core.MessageWindow` is public because Windows, Linux and Android draw the same conversation rows. A view that never calls `SetFollowing` gets a plain newest-rows window.
-
-```mermaid
-flowchart LR
-  S["Workspace.Messages (Core, owns the rows)"] -->|CollectionChanged| M["Core.MessageWindow: newest N rows, same instances"]
-  M -->|ItemsSource| W[Windows] & L[Linux] & A[Android]
-  W & L & A -->|"Grow / Include / SetFollowing / Detach"| M
-```
 
 Port: constructed per view on `Workspace.Messages`; `Step`, `HasHidden`, `Grow()`, `Include(item)`, `SetFollowing(following)`, `Detach()`. State (window size, following) is owned by the instance. A view calls `SetFollowing(false)` while the reader is away from the newest row and `true` when back (Windows: on every scroll change).
 
@@ -291,14 +190,6 @@ View obligations (all three apps): while `HasNewer`, the bottom of the drawn row
 
 メンバーの色は、アバター画像の代表色。アバターが無い、または色が取れない（白黒）時だけプロフィールのテーマ色。持ち主は`MemberAccent`だけで、描く側は`MemberAccent.Of(botId, テーマ色)`を使う（吹き出し・見出し、アバター下地、プロフィール、工程表の札・線・粒・左の列・ツリー・詳細、稼働図）。文字に使う時は`MemberAccent.Ink`（自分の色を薄く敷いた地に対し4.5:1）。Ownerと名簿にないメンバーの扱い、ブロックの赤、最古ゴールの橙、完了の灰、色の設定欄は変えない。保存する状態はない。
 
-```mermaid
-flowchart LR
-  R[Workspace 名簿の読み直し<br/>RosterChanged] -->|botId と AvatarUrl| M[MemberAccent]
-  M -->|AvatarAsync url| C[Workspace 画像cache]
-  C -->|画像| P[WorkGraphColors.Representative] -->|色または無し| M
-  M -->|Of / Changed| V[画面: 会話・アバター・プロフィール・工程表・稼働図]
-```
-
 | 状態（botIdごと） | 出来事 | 次 |
 |---|---|---|
 | 色なし | 名簿にアバターURL U | 読込中(U) |
@@ -314,156 +205,112 @@ flowchart LR
 
 工程W-MAC（オーナー指示 2026-11-08）で、Windowsの画面をMac版（main `f62a4286`の`ios/`、Mac Catalyst）と同じ構成へ作り直す。下の2つの図は作り直し後の構成で、各PRがこの図に沿って画面を置き換える。差分と進み具合は[差分一覧](windows-mac-parity-gaps.md)に置く。OSの違いだけをWindowsの作法へ置き換える（⌘→Ctrl、窓の操作ボタン、タイトルバー）。Mac版の購入とAPNsの登録は移植しない。「利用と課金」は案内とリンクだけ、「通知」は起動中の通知の切替だけを置く（トロニー裁定 2026-11-08）。
 
-```mermaid
-flowchart LR
-  subgraph Main[主窓 1280×820・最小1100×640]
-    Sidebar[サイドバー 幅320〜420<br/>BellTeam・＋▾ メンバーを追加/ルームを作成<br/>Updateバッジ（更新がある時だけ）<br/>検索 Ctrl+K<br/>ルーム・メンバーの行: アバター57.6・2行の今の仕事・起動できない理由の赤い行（メンバーだけ）・在席の点・ファスト<br/>予定 Ctrl+2・ゴール Ctrl+3・相関図 Ctrl+4・工程表 Ctrl+5・設定 Ctrl+,<br/>N人オンライン・利用者名]
-    Detail[詳細の領域]
-    Status[接続状態の帯]
-  end
-  Sidebar -->|行を選ぶ| Conversation
-  Sidebar -->|予定| Schedules[予定のページ]
-  Sidebar -->|ゴール| Goals[ゴールのページ]
-  Sidebar -->|設定| Settings
-  Sidebar -->|相関図 Ctrl+4| WorkGraphWindow[相関図の別窓 題名「相関図」・最小480×360・1つだけ（2回目は前へ出す）<br/>窓が見えている間だけ新着を受け取る・毎フレームの描画<br/>メンバーのクリック・Tabと矢印で選んでEnter・Spaceで本体の窓を前へ出してその会話を開く<br/>線へのホバーで待っている札・ホイールで箱の中の文を送る<br/>読み上げ: メンバーと依頼の要素]
-  Sidebar -->|決裁箱（一覧の一番上の固定の行）| ApprovalsWindow[決裁箱の別窓 題名「決裁箱」1360×860・最小1000×600・1つだけ（2回目は前へ出す）<br/>一覧（待ち／保留／済み・出どころ すべて／BellTeam／外部・急ぎ→期限→古い順）｜詳細（答えを選ぶ→その場の確認→答える・選ばずに指示を書いて返す・保留にする・添付・経過）｜工程とのつながり<br/>未接続は「決裁箱につなぐ」（ブラウザで同意→待つ）・契約なし／切れ／旧本体／再接続の各画面<br/>窓が見えている間だけ読み、何も保存しない]
-  Sidebar -->|工程表 Ctrl+5| LatticeWindow[工程表の別窓 題名「工程表」1360×860・最小900×600・1つだけ・Windows 11ではMica<br/>一覧（統括をピン留め・進み具合の輪・動いているメンバー・接続N・新しい工程表の説明・題の横にブロック一覧）→ 工程表（1枚だけなら一覧を飛ばす）<br/>ブロック一覧（全部の工程表のブロックを新しい順・行に担当/理由/ブロックした人と時刻・外すは行の中で一度確かめる・行を押すとその工程表と詳細・読み直すとF5・Escは確認を閉じるか一覧へ）<br/>上の帯（一番左に「すべての工程表」のボタン→一覧（Appleと同じ。Owner 2026-11-14）・切り替え→一覧・ライブ・ツリー/担当/過去ログ Nの切り替え（各札は自分の文字の幅）・進み具合（輪の中の数は入らなければ60%まで縮める）・作業中/接続（開いている接続の数）/ブロック。1行に入らなければ進み具合と数を2行目へ）・一覧から元の工程表へ戻る（工程表名の戻るボタン・Esc）・帯（未検証・最後の確認＋統括と話す）・左のメンバーの列（押すと強調）<br/>終わった工程（archived）はツリーと担当に描かず、過去ログ（終わった工程をJSTの日ごと・新しい順、押すと詳細）に並べる。閉じたツリーの終わった工程はsnapshotに無く（a457）、過去ログを開いた時だけGET /api/lattice/charts/{id}/historyで1ページ目、一覧の末尾までスクロールで次のページを読んで並べる（末尾に読み込み中の行、失敗は「続きを読めませんでした。」と読み直す）。切り替えの件数＝snapshotの終わった工程＋history.closed。中央はツリー（既定。工程表→まとまり→工程をparentで入れ子、箱を押すと詳細、依存は箱の右の弧）か、担当ごとのレーン（担当＝producer、無ければ工程表に書かれたlaneの文字、無ければ担当なし）×depthの列・前工程の辺の粒と札「前工程：◯◯」・開いた接続のある札の「接続 N」・右の接続（既定は閉じて右端のつまみ＝リンクの印と件数、作り手がブロック中の行があれば件数を赤。押すと開き、見出しの閉じるで畳む。他条件に接続と優先接続の行だけで、線にはしない。会話を開く・工程へ移動）・札から育つ詳細（Esc。Ownerの札は決裁箱拡張の決裁の題と状態を終了条件の下に。決裁を開くは決裁箱の画面がアプリに入るまで出さない）<br/>窓が見えている間だけ読む。失敗の表示はscreen-specの表のまま]
-  Sidebar -->|Updateバッジ| UpdateSheet[Updateシート]
-  Detail --> Conversation[会話<br/>帯・メンバーの起動できない理由の上端の行・吹き出し（分身の印）・受付確認中の仮の吹き出し・配送状態・Bot間の連絡・画像<br/>秘密入力（ラベルだけ・鍵の行・状態の札）・問い（選択肢は1行に1つ・番号つき・全幅、主ボタン「送る」、警告つきの失敗行）・機械席の出来事の行（`kind=machine_event`。a471-askuser、conversationの[machine-stream](architecture/modules/conversation/machine-stream.md)が正。`view`で描き、生の行は読まない。何も隠さない（`hide`は無く、`fold`以外の`display`は`show`。`shown_elsewhere`は目印だけ。`words`の行は本体が`bubble: true`を付けた行（終わったターンの最後の発言。Coreの`MachineEvent.Bubble`）だけ通常の受信吹き出しで描き、他は吹き出しの無い文章。a471-tune-answer）。`fold`の行は開閉できる1行（既定は閉じ、押すと全文、`truncated`なら「全文を読み込む」で`GET /api/bots/:id/machine-events/:seq`の保存行）で、隣り合う同じ`fold_group`だけを1行にまとめ（Coreの`Timeline.VisibleMachine`・`Expand`。どの行も時間の位置から動かさず、`tool_result`を`tool_use`の下へ引き上げない。a471-tune-tools）、行の名前はCoreの`Timeline.FoldLabel`（`fold_count`の合計n。n>1は「tools ×2」、n=1は`fold_count`が1の行の道具名、n=0は「group ×行数」）、開くと各行が閉じた1行で並び、押すとその全文（`tool_use`は`tool.summary`）が開く（Windowsの`MachineEntry`は`FoldLabel`で名前を決め、複数行の行は中を`Fold`で入れ子にする）。開閉はアプリの状態で保存しない。`question`は問ごとに番号つきの選択肢と「その他」の文章欄、1問・単一選択は押すだけで送り、複数問・複数選択は主ボタン「送る」。`approval`は「許可」「却下」。どちらも`POST /api/seat-requests/:id/answer`、`pending`の間だけ操作でき、結果は`request.status`を読み直して描く）・処理中の帯と止める<br/>入力欄の上の帯（読み返している間は「最新へ」、新着があれば「新着メッセージ」。矢印アイコンつき・本文に重ねない）<br/>返信先・ゴールのカプセル（言い切りの文。ゴール機能の無いメンバーには出さない。読めない時は一文と「状態を更新」と閉じた詳細）・入力欄]
-  Detail --> Inspector[詳細パネル Ctrl+Shift+I<br/>メンバー: 大画像（左下に重ねた84の小画像・白縁と影）・名前と役職の2行・オンライン・オフラインの札・AIと操作（AIのアイコン・名前・CLIの既定かの一行、モデル・エフォート・アカウント・ファストの札、主ボタン「Botの画面を見る」、枠なしの再起動は待つ間「再起動しています…」。「Botの画面を見る」の下に、そのメンバーが作った工程表（一覧の`createdBy`）ごと（工程が0件の工程表は出さない: `counts.total`が0。`counts`が無ければ出す。Owner 2026-12-06）の「工程表「名前」を開く」ボタン。一覧は開いたメンバーごとに1回読み、読めなければボタンを出さずtraceへ。押すと工程表の窓でその工程表（`IInspectorHost.OpenLatticeChart`→`LatticeWindow.OpenChart`。Owner 2026-11-14）・プロフィール（担当する仕事・性格・考え方・口調・背景・見た目・関係性の色付きカード。120字を超えると4行で畳み「続きを読む」）・全幅の「メンバーを編集」<br/>ルーム: 共有する仕事・参加メンバー（顔34・名前と役職の2行・矢印）・全幅の「ルームを編集」]
-  Inspector --> Screen[Botの画面<br/>1秒ごと・キーバー（機械席は出さない）・許可の帯]
-  subgraph Settings[設定 項目一覧300＋ページ（共通6セクション見出し＋最上段「要対応」＋最下部単独「全体停止」。各行は題名・いまの状態の一行・札）]
-    SA[要対応の帯<br/>失敗・ログインし直す・確認できません・更新あり・停止中を一覧の最上段に集める<br/>押すとその項目（AIの認証はそのAI・スロットの認証画面）]
-    S1[あなたとチーム: プロフィール / チームの決まり / 禁止ルール]
-    S2[AIとメンバー: AIの認証と切替（認証・フォールバック） / チーム補助AI（仕事の要約を書くAI・返信者の自動選択 routing）] --- ST[端末 16a]
-    S2 --- GW[フォールバックの「普段使う」(steps[0])だけ、/api/models に gemini-web がある時か保存済みの時に Gemini Web を選べる。切り替え先は5つのCLIのまま]
-    S4[通知と表示: 通知（端末通知・サーバーの通知送信 notifications） / 表示（会話の開き方・言語・AIの思考表示 thinkingDisplay）]
-    S5[接続と外部連携: 接続（接続先・ログイン・外部接続 cloudflare） / 外部連携（1Password・通話連携 callBridge）]
-    S8[サーバー管理: アップデート / 詳細設定（稼働中に数えない処理 a65・メモリ制御・診断連携 diagnostics）]
-    S7[アカウントと端末引き継ぎ: 利用と課金・機種変更（ミント契約1.68/1.69準拠） / このアプリについて]
-    S10[全体停止（最下部単独）]
-  end
-  subgraph Sheets[主窓に重ねるシート 720×540〜820×680]
-    MemberSheet[メンバーを追加] --- RoomSheet[ルームを作る・編集<br/>参加メンバー（外す行）・名前や役職で探す・すべてのメンバーから選ぶ（加える行）・デフォルトの送信先] --- GoalSheet[ゴールの編集] --- ScheduleSheet[予定の追加・編集<br/>コマンドは「コマンドを表示して編集」に畳む・空なら開く・等幅・8行まで]
-    ImageSheet[小画像・大画像の操作] --- Crop[切り抜き 680×520] --- PeerSheet[メンバー間の連絡] --- SecretSheet[秘密の入力<br/>会話のカードと端末の鍵から開くモーダル窓 720幅]
-    TerminalSheet[端末を追加・編集 16a<br/>ID・ホスト・ユーザー・ポート・OS・持ち主] --- HostKeySheet[ホスト鍵 16a<br/>端末で読んだ指紋を入れる]
-  end
-  ST -->|端末を追加・編集| TerminalSheet
-  ST -->|詳細「ほかの方法」| HostKeySheet
-  ST -->|鍵の「設定する」「設定し直す」・「この端末にこの鍵を入れる」| SecretSheet
-  Inspector -->|メンバーを編集| MemberWindow[メンバー編集の別窓 1120×900]
-  Conversation --> Gallery[画像の閲覧<br/>主窓いっぱいの黒い覆い・×・n / N・‹ ›・64のサムネイル]
-  Conversation --> Corner[窓の右上の紫の丸いボタン<br/>詳細パネル・会話を書き出す]
-  UpdateSheet -.同じ内容.- S8
-```
+- 主窓 1280×820・最小1100×640
+- サイドバー 幅320〜420 / BellTeam・＋▾ メンバーを追加/ルームを作成 / Updateバッジ（更新がある時だけ） / 検索 Ctrl+K / ルーム・メンバーの行: アバター57.6・2行の今の仕事・起動できない理由の赤い行（メンバーだけ）・在席の点・ファスト / 予定 Ctrl+2・ゴール Ctrl+3・相関図 Ctrl+4・工程表 Ctrl+5・設定 Ctrl+, / N人オンライン・利用者名
+- 詳細の領域
+- 接続状態の帯
+- 行を選ぶ
+- 予定のページ
+- ゴールのページ
+- 相関図の別窓 題名「相関図」・最小480×360・1つだけ（2回目は前へ出す） / 窓が見えている間だけ新着を受け取る・毎フレームの描画 / メンバーのクリック・Tabと矢印で選んでEnter・Spaceで本体の窓を前へ出してその会話を開く / 線へのホバーで待っている札・ホイールで箱の中の文を送る / 読み上げ: メンバーと依頼の要素
+- 決裁箱（一覧の一番上の固定の行）
+- 決裁箱の別窓 題名「決裁箱」1360×860・最小1000×600・1つだけ（2回目は前へ出す） / 一覧（待ち／保留／済み・出どころ すべて／BellTeam／外部・急ぎ→期限→古い順）｜詳細（答えを選ぶ→その場の確認→答える・選ばずに指示を書いて返す・保留にする・添付・経過）｜工程とのつながり / 未接続は「決裁箱につなぐ」（ブラウザで同意→待つ）・契約なし／切れ／旧本体／再接続の各画面 / 窓が見えている間だけ読み、何も保存しない
+- 工程表の別窓 題名「工程表」1360×860・最小900×600・1つだけ・Windows 11ではMica / 一覧（統括をピン留め・進み具合の輪・動いているメンバー・接続N・新しい工程表の説明・題の横にブロック一覧）→ 工程表（1枚だけなら一覧を飛ばす） / ブロック一覧（全部の工程表のブロックを新しい順・行に担当/理由/ブロックした人と時刻・外すは行の中で一度確かめる・行を押すとその工程表と詳細・読み直すとF5・Escは確認を閉じるか一覧へ） / 上の帯（一番左に「すべての工程表」のボタン→一覧（Appleと同じ。Owner 2026-11-14）・切り替え→一覧・ライブ・ツリー/担当/過去ログ Nの切り替え（各札は自分の文字の幅）・進み具合（輪の中の数は入らなければ60%まで縮める）・作業中/接続（開いている接続の数）/ブロック。1行に入らなければ進み具合と数を2行目へ）・一覧から元の工程表へ戻る（工程表名の戻るボタン・Esc）・帯（未検証・最後の確認＋統括と話す）・左のメンバーの列（押すと強調） / 終わった工程（archived）はツリーと担当に描かず、過去ログ（終わった工程をJSTの日ごと・新しい順、押すと詳細）に並べる。閉じたツリーの終わった工程はsnapshotに無く（a457）、過去ログを開いた時だけGET /api/lattice/charts/{id}/historyで1ページ目、一覧の末尾までスクロールで次のページを読んで並べる（末尾に読み込み中の行、失敗は「続きを読めませんでした。」と読み直す）。切り替えの件数＝snapshotの終わった工程＋history.closed。中央はツリー（既定。工程表→まとまり→工程をparentで入れ子、箱を押すと詳細、依存は箱の右の弧）か、担当ごとのレーン（担当＝producer、無ければ工程表に書かれたlaneの文字、無ければ担当なし）×depthの列・前工程の辺の粒と札「前工程：◯◯」・開いた接続のある札の「接続 N」・右の接続（既定は閉じて右端のつまみ＝リンクの印と件数、作り手がブロック中の行があれば件数を赤。押すと開き、見出しの閉じるで畳む。他条件に接続と優先接続の行だけで、線にはしない。会話を開く・工程へ移動）・札から育つ詳細（Esc。Ownerの札は決裁箱拡張の決裁の題と状態を終了条件の下に。決裁を開くは決裁箱の画面がアプリに入るまで出さない） / 窓が見えている間だけ読む。失敗の表示はscreen-specの表のまま
+- Updateシート
+- 会話 / 帯・メンバーの起動できない理由の上端の行・吹き出し（分身の印）・受付確認中の仮の吹き出し・配送状態・Bot間の連絡・画像 / 秘密入力（ラベルだけ・鍵の行・状態の札）・問い（選択肢は1行に1つ・番号つき・全幅、主ボタン「送る」、警告つきの失敗行）・機械席の出来事の行（`kind=machine_event`。a471-askuser、conversationの[machine-stream](architecture/modules/conversation/machine-stream.md)が正。`view`で描き、生の行は読まない。何も隠さない（`hide`は無く、`fold`以外の`display`は`show`。`shown_elsewhere`は目印だけ。`words`の行は本体が`bubble: true`を付けた行（終わったターンの最後の発言。Coreの`MachineEvent.Bubble`）だけ通常の受信吹き出しで描き、他は吹き出しの無い文章。a471-tune-answer）。`fold`の行は開閉できる1行（既定は閉じ、押すと全文、`truncated`なら「全文を読み込む」で`GET /api/bots/:id/machine-events/:seq`の保存行）で、隣り合う同じ`fold_group`だけを1行にまとめ（Coreの`Timeline.VisibleMachine`・`Expand`。どの行も時間の位置から動かさず、`tool_result`を`tool_use`の下へ引き上げない。a471-tune-tools）、行の名前はCoreの`Timeline.FoldLabel`（`fold_count`の合計n。n>1は「tools ×2」、n=1は`fold_count`が1の行の道具名、n=0は「group ×行数」）、開くと各行が閉じた1行で並び、押すとその全文（`tool_use`は`tool.summary`）が開く（Windowsの`MachineEntry`は`FoldLabel`で名前を決め、複数行の行は中を`Fold`で入れ子にする）。開閉はアプリの状態で保存しない。`question`は問ごとに番号つきの選択肢と「その他」の文章欄、1問・単一選択は押すだけで送り、複数問・複数選択は主ボタン「送る」。`approval`は「許可」「却下」。どちらも`POST /api/seat-requests/:id/answer`、`pending`の間だけ操作でき、結果は`request.status`を読み直して描く）・処理中の帯と止める / 入力欄の上の帯（読み返している間は「最新へ」、新着があれば「新着メッセージ」。矢印アイコンつき・本文に重ねない） / 返信先・ゴールのカプセル（言い切りの文。ゴール機能の無いメンバーには出さない。読めない時は一文と「状態を更新」と閉じた詳細）・入力欄
+- 詳細パネル Ctrl+Shift+I / メンバー: 大画像（左下に重ねた84の小画像・白縁と影）・名前と役職の2行・オンライン・オフラインの札・AIと操作（AIのアイコン・名前・CLIの既定かの一行、モデル・エフォート・アカウント・ファストの札、主ボタン「Botの画面を見る」、枠なしの再起動は待つ間「再起動しています…」。「Botの画面を見る」の下に、そのメンバーが作った工程表（一覧の`createdBy`）ごと（工程が0件の工程表は出さない: `counts.total`が0。`counts`が無ければ出す。Owner 2026-12-06）の「工程表「名前」を開く」ボタン。一覧は開いたメンバーごとに1回読み、読めなければボタンを出さずtraceへ。押すと工程表の窓でその工程表（`IInspectorHost.OpenLatticeChart`→`LatticeWindow.OpenChart`。Owner 2026-11-14）・プロフィール（担当する仕事・性格・考え方・口調・背景・見た目・関係性の色付きカード。120字を超えると4行で畳み「続きを読む」）・全幅の「メンバーを編集」 / ルーム: 共有する仕事・参加メンバー（顔34・名前と役職の2行・矢印）・全幅の「ルームを編集」
+- Botの画面 / 1秒ごと・キーバー（機械席は出さない）・許可の帯
+- 設定 項目一覧300＋ページ（共通6セクション見出し＋最上段「要対応」＋最下部単独「全体停止」。各行は題名・いまの状態の一行・札）
+- 要対応の帯 / 失敗・ログインし直す・確認できません・更新あり・停止中を一覧の最上段に集める / 押すとその項目（AIの認証はそのAI・スロットの認証画面）
+- あなたとチーム: プロフィール / チームの決まり / 禁止ルール
+- AIとメンバー: AIの認証と切替（認証・フォールバック） / チーム補助AI（仕事の要約を書くAI・返信者の自動選択 routing）
+- 端末 16a
+- フォールバックの「普段使う」(steps[0])だけ、/api/models に gemini-web がある時か保存済みの時に Gemini Web を選べる。切り替え先は5つのCLIのまま
+- 通知と表示: 通知（端末通知・サーバーの通知送信 notifications） / 表示（会話の開き方・言語・AIの思考表示 thinkingDisplay）
+- 接続と外部連携: 接続（接続先・ログイン・外部接続 cloudflare） / 外部連携（1Password・通話連携 callBridge）
+- サーバー管理: アップデート / 詳細設定（稼働中に数えない処理 a65・メモリ制御・診断連携 diagnostics）
+- アカウントと端末引き継ぎ: 利用と課金・機種変更（ミント契約1.68/1.69準拠） / このアプリについて
+- 全体停止（最下部単独）
+- 主窓に重ねるシート 720×540〜820×680
+- ルームを作る・編集 / 参加メンバー（外す行）・名前や役職で探す・すべてのメンバーから選ぶ（加える行）・デフォルトの送信先
+- ゴールの編集
+- 予定の追加・編集 / コマンドは「コマンドを表示して編集」に畳む・空なら開く・等幅・8行まで
+- 小画像・大画像の操作
+- 切り抜き 680×520
+- メンバー間の連絡
+- 秘密の入力 / 会話のカードと端末の鍵から開くモーダル窓 720幅
+- 端末を追加・編集 16a / ID・ホスト・ユーザー・ポート・OS・持ち主
+- ホスト鍵 16a / 端末で読んだ指紋を入れる
+- 詳細「ほかの方法」
+- 鍵の「設定する」「設定し直す」・「この端末にこの鍵を入れる」
+- メンバー編集の別窓 1120×900
+- 画像の閲覧 / 主窓いっぱいの黒い覆い・×・n / N・‹ ›・64のサムネイル
+- 窓の右上の紫の丸いボタン / 詳細パネル・会話を書き出す
 
 起動の画面（Mac版RootViewと同じ段階）。接続できなかった時は、失敗の画面（Mac版のConnectionFailureView：「BellTeamにつながりません」・接続先のホスト・主ボタン「もう一度試す」・「接続先を変更」・生のエラーを畳んだ「詳細」）を出したまま自動で接続し直す。「もう一度試す」は失敗の画面を残したまま「接続しています…」と読み替えて押せなくし、「接続先を変更」は先に「接続先を変更しますか？」の確認を出す（取り消せば何も変えない）。待ち時間は共通の再接続の段階（すぐ→1→2→4→8→15秒、以後15秒。各±20%）で、認証が必要・画面を離れる・接続先の変更・ログアウト・窓を閉じる時だけ止まる。「もう一度試す」はすぐに1回つなぐ（段階は戻さない）。つながるか認証が必要になれば段階を最初に戻す。
 
-```mermaid
-flowchart LR
-  Launch[起動] -->|保存した接続先がない| Setup[BellTeamを始める<br/>ローカルサーバー localhost:18891 の自動検出・ワンタップ接続・接続先の入力・導入ガイドのシート（AIに任せるカード・URLと依頼文をコピー）]
-  Launch -->|ある| Opening[BellTeamを開いています]
-  Setup -->|続ける| Opening
-  Opening -->|GET /api/session が失敗| Failure[BellTeamにつながりません<br/>接続先・もう一度試す（接続しています…）・接続先を変更（確認つき）・詳細]
-  Opening -->|認証が必要| SignIn[ログイン<br/>ログインして始める→ログインのシート]
-  Opening -->|GET /api/setup が ready 以外| Onboarding[初期設定<br/>AIの選択・認証・3秒ごとの状態確認]
-  Opening -->|GET /api/setup が ready| Workspace[会話の画面]
-  Failure -->|もう一度試す：すぐ| Opening
-  Failure -->|自動：すぐ→1→2→4→8→15秒| Opening
-  Failure -->|接続先を変更：確認のあと| Setup
-  SignIn -->|ログインできた| Opening
-  Onboarding -->|認証を確認して始める| Workspace
-  Onboarding -->|接続先を変更| Setup
-  Workspace -->|新着の接続が切れた・つながらない| Banner[下部の帯<br/>自動で再接続（すぐ→1→2→4→8→15秒）<br/>再接続・接続先]
-  Banner -->|新着が届いた| Workspace
-  Workspace -.いつでもログインが必要になる.-> SignIn
-```
-
-```mermaid
-flowchart LR
-  subgraph App[BellTeam.App 画面]
-    A1[サイドバー]
-    A2[会話・詳細パネル]
-    A3[Botの画面]
-    A4[ゴール<br/>カプセルの文と失敗の一文はCoreのGoalPillText。読取の失敗はErrorTextに書かずReadError（閉じた詳細だけ）]
-    A5[予定]
-    A6[設定の各ページ<br/>行の一行・札・要対応の帯はCoreのSettingsSummaryが決め、SettingsWindowが開いた時・前面に戻った時に読む]
-    A7[Update]
-    A8[相関図の窓<br/>WorkGraphWindow・WorkGraphCanvas・WorkGraphText<br/>毎フレームの描画・入力・読み上げ。状態は持たない]
-    A13[決裁箱の窓 a183・abx-client-v1<br/>ApprovalsHub（子参加のポートIChildJoinと、ApprovalSource（`ClientApprovalSource`＝Kitepon.ApprovalBox.Clientの上に載せた窓の口）と、決裁ごとの工程のつながりの引き（ApprovalLinks）を持ち、出どころの規則（Core ApprovalOriginRule、名簿はWorkspace）をかけて、入口の行と窓へ知らせる）・ApprovalsEntryRow・ApprovalsWindow・ApprovalsPage・ApprovalsLook<br/>描画・入力・読み上げ。言葉と規則はCoreのApprovals、状態の保存はしない（出どころの選びはアプリを開いている間だけ）]
-    A12[工程表の窓<br/>LatticeWindow・LatticeChartPage・LatticeStopsPage（ブロック一覧）・LatticeReminderSheet/LatticeReminderModel（工程表の設定）・LatticeTreeView・LatticeBoard・LatticeViews<br/>描画・入力・読み上げ・動き。図の状態はLatticeChartFeedが持つ<br/>LatticeFixtureは--render-latticeの描画用の模擬サーバー（本番では使わない）]
-    A9[秘密の入力の窓 14<br/>SecretInputWindow（会話のカードから開くモーダル）<br/>1Passwordから選ぶ・読み出す / ここに入力する・貼り付ける<br/>一回だけの値（1Passwordを出さない・ログインは「パスワードを渡す」、ほかは「渡して続ける」）・検索欄・一覧<br/>欄は送信・閉じる・窓が非アクティブで消す]
-    A10[Settings → Terminals<br/>TerminalEditorView owns the workspaceRoot draft and disables the outer Save while the S6 picker is open<br/>TerminalsModel owns the saved list and reachability]
-    A11[Member editor → Terminal<br/>MemberTerminalSection selects terminalId; Members derives the Bot directory]
-  end
-  subgraph Core[BellTeam.Core 通信とモデル]
-    C1[Workspace&lt;TImage&gt;・MessageItem・BellApi<br/>一覧・会話・送信・SSE・下書き<br/>画像はIImageCodec、最初のページの描画後はafterFirstRenderをアプリが渡す（WindowsはWorkspace : Workspace&lt;BitmapSource&gt;とContextIdle）<br/>メンバーのseatLaunch・configurationApplicationと行のseatは寛容に読む（不正な型は無しとして扱い、一覧・履歴を壊さない）]
-    C2[ManagementApi<br/>メンバー・ルーム・画像・書き出し・再起動（待ち180秒）・停止・モデル候補（display_name）<br/>メンバーのterminalId・projectRoot（応答にある本体だけ送る）とcreateFolder（その保存の本文だけ。保存結果の照合には入れない）]
-    C3[ScreenInputModel<br/>キー・許可の送信と確認]
-    C4[GoalsApi]
-    C5[PlanningApi]
-    C6[SettingsApi<br/>所有者・規範・追加機能（guide・connectionは寛容に読む）・AIの認証・仕事の要約・全体停止]
-    C9[HarnessAccountsApi<br/>Exact limits for every harness and account slot; observed-limit reset<br/>AccountLogin.RemoveAsync deletes an authenticated Claude slot login]
-    C10[WorkGraphModel・WorkGraphSimulation<br/>相関図の図の状態・シミュレーション・札の置き場所・入れ替え・clearance・当たり判定<br/>永続状態なし。文字の測り方は画面から受け取る]
-    C14[LatticeChart・LatticeChartFeed・LatticeApi<br/>工程表の計算（web/lattice-chart-model.jsの移植：一覧に出す工程表（LatticeChart.Shown＝shownCharts。分母0は一覧・切り替え・一枚だけ開く判定から外す、a107。メンバーの工程表ボタンは全件）・名前・レーン・ツリー（LatticeChart.Tree＝layoutTree）・過去ログ（LatticeChart.History・HistoryCount・WithHistory、閉じたツリーのページはLatticeHistoryFeedが過去ログを開いている間だけ持つ、a457）・待ちの文・詳細・帯・粒・差分）<br/>開いている工程表1枚の最後のsnapshotと接続の状態。永続状態なし<br/>LatticeStops（web/lattice-stops.jsの純粋部分の移植：止めの行・新しい順・顔の規則・時刻・読み上げ・外すの答えの仕分け）]
-    C7[UpdateCenter]
-    C8[LocalSettings<br/>接続先・窓・通知・会話の開き方・要求ID]
-    C11[SecretRequestApi・SecretInputModel 14<br/>inputOptions・oneTimeは寛容に読む（型違いは無し）<br/>onepassword-items（404は旧本体）・検索と絞り込み・文言・送信の本文]
-    C12[TerminalsApi・TerminalsModel<br/>Terminal reads workspaceRoot; TerminalDraft sends a user-entered override or an explicit reset<br/>TerminalFolderPickerModel reads and creates remote folders via S6<br/>Terminal checks, SSH key setup and local PC registration]
-    C16A[Approvals・ApprovalsApi・ApprovalsV1・ApprovalOriginRule 決裁箱（a183-gate-core-neon、Linuxの決裁箱a184が先に使う）<br/>決裁の型は寛容に読む（追加項目は無視、不明な値は「その他」）<br/>Approvals＝web/approvals-model.jsの移植（失敗の種類・札・つながりの一行・済みの日付まとめ・答えの確認文・届いた文・工程とのつながり・数え方（SummaryOf）・入口）<br/>ApprovalsV1＝Approval Boxの/v1のDecision（snake_case）をViewDecisionへ読む（純粋）、ApprovalOriginRule＝出どころの4規則（contract/fixtures/origin-cases.json）<br/>ApprovalsApi＝工程表との連携の接続だけ（GET /connection・POST・DELETE /connect・DELETE /connection）。BellApi.RawAsyncで本文を読んで返す（ログインが切れた時だけ401）]
-    C15[RunningExclusions a65<br/>一覧と提案を寛容に読む（scopeは"all"かBot IDの配列）・行の文・設定の一行と札]
-    C13[ThisPc 16c<br/>IThisPc：このPCの事実を読む入口（試験は差し替える）<br/>ThisPcFacts：主なIPv4・ドメインのアカウントか・ホストがこのPCか<br/>HostKeyFile：ssh_host_ed25519_key.pubから指紋<br/>ThisPcTrust：結果の一行]
-  end
-  PC[("このPC<br/>ネットワークの設定・127.0.0.1の22番・<br/>ProgramData\ssh\ssh_host_ed25519_key.pub")]
-  A1 --> C1
-  A2 --> C1
-  A2 -->|"Room message avatar: HeaderMember ID → Workspace.MemberEntry → SelectAsync → member DM"| C1
-  A2 --> C2
-  A3 --> C3
-  A4 --> C4
-  A5 --> C5
-  A6 --> C6
-  A6 --> C15
-  A6 --> C9
-  A6 --> C8
-  A7 --> C7
-  A8 --> C10
-  A12 --> C14
-  A13 --> C16A
-  A13 -->|"工程表で見る・工程表の工程を開く・前後の工程（MainWindow.ShowLattice → LatticeWindow.OpenCard）"| A12
-  A13 -->|"一覧カードの「チャットを開く」（依頼者が名簿にいるBellTeamメンバーの決裁だけ。外部の決裁には出さない。ApprovalsHub.OpenChat → MainWindow.OpenFromLatticeAsync）"| A2
-  A12 -->|"決裁を開く（Ownerの札の詳細。ApprovalsHub.Show → 決裁箱の窓でその決裁の詳細）"| A13
-  A12 -->|"アバター（既存の画像キャッシュ）・名簿の名前（作った人の工程表）"| C1
-  A12 -->|"工程表の設定（上の帯の歯車→シート。LatticeReminderModelが、開いた時と再接続のたびにGET、スイッチ1回につきPUT {enabled}だけ）: GET・PUT /api/lattice/charts/{id}/reminders（BellApi）。保存された値は本体が持ち、窓は最後に確かめた値と今の1件の要求だけを覚える（保存しない）。全体設定の「詳細設定」ページの「工程表の催促（既定）」は同じLatticeReminderModelをprojectIdなしで使い、GET・PUT /api/lattice/reminders/defaultを読み書きする（個別の値が常に勝つ）"| API
-  A12 -->|"会話を開く・統括と話す（MainWindow.OpenFromLatticeAsync）"| A2
-  Inspector -->|"メンバーの工程表ボタン（MainWindow.OpenLatticeChart）"| A12
-  A2 -->|"秘密のカード「安全な入力欄を開く」"| A9
-  A9 --> C11
-  A6 --> A10
-  A10 --> C12
-  A2 -->|"メンバー編集（別の窓・追加のシート）"| A11
-  A11 --> C12
-  A11 -->|"保存の本文にterminalId・projectRoot"| C2
-  A10 -->|"このPCを追加：IPv4・ユーザー・22番の応答"| C13
-  C12 -->|"このPCを確かめる：ホスト鍵の指紋（追加の保存後に1回・一覧を読んだ時に未信用でこのPCのホスト・詳細のボタン）"| C13
-  C13 -->|"読むだけ。書かない・秘密を扱わない"| PC
-  A10 -->|"鍵の依頼（botId:null）を窓へ渡す"| A9
-  A8 -->|"アバター（既存の画像キャッシュ）"| C1
-  C1 -->|"/api/session・bots（currentWork・seatLaunch・configurationApplication）・rooms・messages（seat）・queue・events"| API[共通入口 HTTP API・SSE]
-  C2 -->|"/api/bots・rooms・avatar・avatar-large・export・restart（応答は新しい席が立ってから。要求の待ちは180秒、再送しない）・stop・models（display_name。選ぶ値と保存する値はid）"| API
-  C3 -->|"/api/bots/{id}/screen・screen/key・screen/approval"| API
-  C4 -->|"/api/goals・/api/bots/{id}/goal"| API
-  C5 -->|"/api/schedules"| API
-  C6 -->|"/api/owner・user-rules・settings・settings/{id}（onePasswordは{enabled, values:{token}}を1回だけ送る。応答のsettingで結果を決め、成功後に/api/settingsを読み直す。tokenは画面に戻さず、記録しない）・settings/backgroundAgent・harness-auth（Claudeは?slot=2nd）・ai-control"| API
-  C7 -->|"/api/updates・plans・operations"| API
-  C9 -->|"GET /api/accounts?limitScopes=exact; POST /api/accounts/:harness/:slot/limits/reset?limitScopes=exact"| API
-  C10 -->|"GET /api/work-graph/events（BellApi.WorkGraphEventsAsync。snapshot・changeの名前付きイベント。35秒無音・切断・読めない応答は再接続、404は60秒ごとに確かめ直す、ログインが必要なら止まる）"| API
-  C14 -->|"GET /api/lattice/charts（開いている間10秒ごと。404は旧本体）・GET /api/lattice/charts/{id}/events（BellApi.EventStreamAsync。snapshotごとに置き換え。35秒無音・切断・503は図を残して1, 2, 4 … 30秒で再接続し続ける、404はLATTICE_CHART_NOT_FOUNDなら見つからない・それ以外は旧本体で60秒ごとに確かめ直す、ログインが必要なら止まる）・GET /api/lattice/charts/{id}/history?limit=50&before=（a457。過去ログを開いた時に1ページ目、末尾までスクロールで次のページ、history.closedが変わったら最初から読み直す。過去ログを離れると捨てる。404は旧本体で、その工程表では以後読まない。失敗は行を残して1, 2, 4 … 30秒で読み直し続け、読み直すで直ちに）・GET /api/lattice/blockers（ブロック一覧を開いた時・読み直す・外すの答えのあと・窓が前面に戻った時だけ。503・通信・読めない応答だけ1, 2, 4 … 30秒で読み直し続ける、404は旧本体、ログインが必要なら止まる）・GET /api/approvals/by-task?project&plan&task（決裁箱拡張。producerがownerの札の詳細を開いた時に一度だけ。200で形の正しい答えだけ決裁の欄、それ以外は何も出さず読み直さない）・POST /api/lattice/charts/{id}/unblock（本文は{stopId}だけ。200 removed/already-goneは行を消す、409は行に理由、それ以外は行に「いまは外せませんでした」。自動で再送しない）"| API
-  C11 -->|"GET /api/secret-requests/{id}/onepassword-items（{items:[{title,vault,reference}]}。404は旧本体で入力欄だけ）・POST …/submit（{value}か{source:onepassword,reference}。op://で始まらない参照は送らない）・POST …/cancel（{}）。値は専用POSTだけで、一般の欄・ログ・例外へ出さない"| API
-  C16A -->|"GET /api/approvals/connection・POST・DELETE /api/approvals/connect・DELETE /api/approvals/connection（工程表との連携）・GET /api/approvals/by-decision?id=（工程のつながりのIDと状態だけ。404はつながっていない）・GET /api/approvals/by-task（決裁IDと状態）"| API
-  C15 -->|"GET /api/running-exclusions（{entries, pending}。404は旧本体で一行の案内、503 RUNNING_EXCLUSIONS_UNAVAILABLE・通信の失敗は理由を出して1, 2, 4 … 30秒で読み直し続ける）・DELETE /api/running-exclusions/{id}（Ownerが外す。1回だけ送り、答えにかかわらず一覧を読み直す。404 RUNNING_EXCLUSION_NOT_FOUNDはもう無い）"| API
-  C12 -->|"GET /api/terminals（404・405は旧本体、503 TERMINALS_UNAVAILABLEは失敗で前の一覧は残す）・GET・PUT・DELETE /api/terminals/{id}（PUTは登録・編集とconfirmHostKey）・POST …/check・POST・DELETE …/keys/{ssh,sudo}（本文は空）・POST …/keys/ssh/authorize（本文は空）・GET …/folders[?path=]（pathなしは端末のユーザーのホーム。読むだけ。404はTERMINAL_NOT_FOUND以外・405が旧本体）・POST …/folder（{path, create:true}。1回だけ）・POST …/trust（本文は{fingerprint}だけ。16c）。書き込みは自動で再送しない"| API
-```
+- BellTeam.App 画面
+- サイドバー
+- 会話・詳細パネル
+- Botの画面
+- ゴール / カプセルの文と失敗の一文はCoreのGoalPillText。読取の失敗はErrorTextに書かずReadError（閉じた詳細だけ）
+- 予定
+- 設定の各ページ / 行の一行・札・要対応の帯はCoreのSettingsSummaryが決め、SettingsWindowが開いた時・前面に戻った時に読む
+- 相関図の窓 / WorkGraphWindow・WorkGraphCanvas・WorkGraphText / 毎フレームの描画・入力・読み上げ。状態は持たない
+- 決裁箱の窓 a183・abx-client-v1 / ApprovalsHub（子参加のポートIChildJoinと、ApprovalSource（`ClientApprovalSource`＝Kitepon.ApprovalBox.Clientの上に載せた窓の口）と、決裁ごとの工程のつながりの引き（ApprovalLinks）を持ち、出どころの規則（Core ApprovalOriginRule、名簿はWorkspace）をかけて、入口の行と窓へ知らせる）・ApprovalsEntryRow・ApprovalsWindow・ApprovalsPage・ApprovalsLook / 描画・入力・読み上げ。言葉と規則はCoreのApprovals、状態の保存はしない（出どころの選びはアプリを開いている間だけ）
+- 工程表の窓 / LatticeWindow・LatticeChartPage・LatticeStopsPage（ブロック一覧）・LatticeReminderSheet/LatticeReminderModel（工程表の設定）・LatticeTreeView・LatticeBoard・LatticeViews / 描画・入力・読み上げ・動き。図の状態はLatticeChartFeedが持つ / LatticeFixtureは--render-latticeの描画用の模擬サーバー（本番では使わない）
+- 秘密の入力の窓 14 / SecretInputWindow（会話のカードから開くモーダル） / 1Passwordから選ぶ・読み出す / ここに入力する・貼り付ける / 一回だけの値（1Passwordを出さない・ログインは「パスワードを渡す」、ほかは「渡して続ける」）・検索欄・一覧 / 欄は送信・閉じる・窓が非アクティブで消す
+- Settings → Terminals / TerminalEditorView owns the workspaceRoot draft and disables the outer Save while the S6 picker is open / TerminalsModel owns the saved list and reachability
+- Member editor → Terminal / MemberTerminalSection selects terminalId; Members derives the Bot directory
+- BellTeam.Core 通信とモデル
+- Workspace<TImage>・MessageItem・BellApi / 一覧・会話・送信・SSE・下書き / 画像はIImageCodec、最初のページの描画後はafterFirstRenderをアプリが渡す（WindowsはWorkspace : Workspace<BitmapSource>とContextIdle） / メンバーのseatLaunch・configurationApplicationと行のseatは寛容に読む（不正な型は無しとして扱い、一覧・履歴を壊さない）
+- ManagementApi / メンバー・ルーム・画像・書き出し・再起動（待ち180秒）・停止・モデル候補（display_name） / メンバーのterminalId・projectRoot（応答にある本体だけ送る）とcreateFolder（その保存の本文だけ。保存結果の照合には入れない）
+- ScreenInputModel / キー・許可の送信と確認
+- GoalsApi
+- PlanningApi
+- SettingsApi / 所有者・規範・追加機能（guide・connectionは寛容に読む）・AIの認証・仕事の要約・全体停止
+- HarnessAccountsApi / Exact limits for every harness and account slot; observed-limit reset / AccountLogin.RemoveAsync deletes an authenticated Claude slot login
+- WorkGraphModel・WorkGraphSimulation / 相関図の図の状態・シミュレーション・札の置き場所・入れ替え・clearance・当たり判定 / 永続状態なし。文字の測り方は画面から受け取る
+- LatticeChart・LatticeChartFeed・LatticeApi / 工程表の計算（web/lattice-chart-model.jsの移植：一覧に出す工程表（LatticeChart.Shown＝shownCharts。分母0は一覧・切り替え・一枚だけ開く判定から外す、a107。メンバーの工程表ボタンは全件）・名前・レーン・ツリー（LatticeChart.Tree＝layoutTree）・過去ログ（LatticeChart.History・HistoryCount・WithHistory、閉じたツリーのページはLatticeHistoryFeedが過去ログを開いている間だけ持つ、a457）・待ちの文・詳細・帯・粒・差分） / 開いている工程表1枚の最後のsnapshotと接続の状態。永続状態なし / LatticeStops（web/lattice-stops.jsの純粋部分の移植：止めの行・新しい順・顔の規則・時刻・読み上げ・外すの答えの仕分け）
+- UpdateCenter
+- LocalSettings / 接続先・窓・通知・会話の開き方・要求ID
+- SecretRequestApi・SecretInputModel 14 / inputOptions・oneTimeは寛容に読む（型違いは無し） / onepassword-items（404は旧本体）・検索と絞り込み・文言・送信の本文
+- TerminalsApi・TerminalsModel / Terminal reads workspaceRoot; TerminalDraft sends a user-entered override or an explicit reset / TerminalFolderPickerModel reads and creates remote folders via S6 / Terminal checks, SSH key setup and local PC registration
+- Approvals・ApprovalsApi・ApprovalsV1・ApprovalOriginRule 決裁箱（a183-gate-core-neon、Linuxの決裁箱a184が先に使う） / 決裁の型は寛容に読む（追加項目は無視、不明な値は「その他」） / Approvals＝web/approvals-model.jsの移植（失敗の種類・札・つながりの一行・済みの日付まとめ・答えの確認文・届いた文・工程とのつながり・数え方（SummaryOf）・入口） / ApprovalsV1＝Approval Boxの/v1のDecision（snake_case）をViewDecisionへ読む（純粋）、ApprovalOriginRule＝出どころの4規則（contract/fixtures/origin-cases.json） / ApprovalsApi＝工程表との連携の接続だけ（GET /connection・POST・DELETE /connect・DELETE /connection）。BellApi.RawAsyncで本文を読んで返す（ログインが切れた時だけ401）
+- RunningExclusions a65 / 一覧と提案を寛容に読む（scopeは"all"かBot IDの配列）・行の文・設定の一行と札
+- ThisPc 16c / IThisPc：このPCの事実を読む入口（試験は差し替える） / ThisPcFacts：主なIPv4・ドメインのアカウントか・ホストがこのPCか / HostKeyFile：ssh_host_ed25519_key.pubから指紋 / ThisPcTrust：結果の一行
+- このPC / ネットワークの設定・127.0.0.1の22番・ / ProgramData\ssh\ssh_host_ed25519_key.pub
+- Room message avatar: HeaderMember ID → Workspace.MemberEntry → SelectAsync → member DM
+- 工程表で見る・工程表の工程を開く・前後の工程（MainWindow.ShowLattice → LatticeWindow.OpenCard）
+- 一覧カードの「チャットを開く」（依頼者が名簿にいるBellTeamメンバーの決裁だけ。外部の決裁には出さない。ApprovalsHub.OpenChat → MainWindow.OpenFromLatticeAsync）
+- 決裁を開く（Ownerの札の詳細。ApprovalsHub.Show → 決裁箱の窓でその決裁の詳細）
+- アバター（既存の画像キャッシュ）・名簿の名前（作った人の工程表）
+- 工程表の設定（上の帯の歯車→シート。LatticeReminderModelが、開いた時と再接続のたびにGET、スイッチ1回につきPUT {enabled}だけ）: GET・PUT /api/lattice/charts/{id}/reminders（BellApi）。保存された値は本体が持ち、窓は最後に確かめた値と今の1件の要求だけを覚える（保存しない）。全体設定の「詳細設定」ページの「工程表の催促（既定）」は同じLatticeReminderModelをprojectIdなしで使い、GET・PUT /api/lattice/reminders/defaultを読み書きする（個別の値が常に勝つ）
+- 会話を開く・統括と話す（MainWindow.OpenFromLatticeAsync）
+- メンバーの工程表ボタン（MainWindow.OpenLatticeChart）
+- 秘密のカード「安全な入力欄を開く」
+- メンバー編集（別の窓・追加のシート）
+- 保存の本文にterminalId・projectRoot
+- このPCを追加：IPv4・ユーザー・22番の応答
+- このPCを確かめる：ホスト鍵の指紋（追加の保存後に1回・一覧を読んだ時に未信用でこのPCのホスト・詳細のボタン）
+- 読むだけ。書かない・秘密を扱わない
+- 鍵の依頼（botId:null）を窓へ渡す
+- アバター（既存の画像キャッシュ）
+- /api/session・bots（currentWork・seatLaunch・configurationApplication）・rooms・messages（seat）・queue・events
+- 共通入口 HTTP API・SSE
+- /api/bots・rooms・avatar・avatar-large・export・restart（応答は新しい席が立ってから。要求の待ちは180秒、再送しない）・stop・models（display_name。選ぶ値と保存する値はid）
+- /api/bots/{id}/screen・screen/key・screen/approval
+- /api/goals・/api/bots/{id}/goal
+- /api/schedules
+- /api/owner・user-rules・settings・settings/{id}（onePasswordは{enabled, values:{token}}を1回だけ送る。応答のsettingで結果を決め、成功後に/api/settingsを読み直す。tokenは画面に戻さず、記録しない）・settings/backgroundAgent・harness-auth（Claudeは?slot=2nd）・ai-control
+- /api/updates・plans・operations
+- GET /api/accounts?limitScopes=exact; POST /api/accounts/:harness/:slot/limits/reset?limitScopes=exact
+- GET /api/work-graph/events（BellApi.WorkGraphEventsAsync。snapshot・changeの名前付きイベント。35秒無音・切断・読めない応答は再接続、404は60秒ごとに確かめ直す、ログインが必要なら止まる）
+- GET /api/lattice/charts（開いている間10秒ごと。404は旧本体）・GET /api/lattice/charts/{id}/events（BellApi.EventStreamAsync。snapshotごとに置き換え。35秒無音・切断・503は図を残して1, 2, 4 … 30秒で再接続し続ける、404はLATTICE_CHART_NOT_FOUNDなら見つからない・それ以外は旧本体で60秒ごとに確かめ直す、ログインが必要なら止まる）・GET /api/lattice/charts/{id}/history?limit=50&before=（a457。過去ログを開いた時に1ページ目、末尾までスクロールで次のページ、history.closedが変わったら最初から読み直す。過去ログを離れると捨てる。404は旧本体で、その工程表では以後読まない。失敗は行を残して1, 2, 4 … 30秒で読み直し続け、読み直すで直ちに）・GET /api/lattice/blockers（ブロック一覧を開いた時・読み直す・外すの答えのあと・窓が前面に戻った時だけ。503・通信・読めない応答だけ1, 2, 4 … 30秒で読み直し続ける、404は旧本体、ログインが必要なら止まる）・GET /api/approvals/by-task?project&plan&task（決裁箱拡張。producerがownerの札の詳細を開いた時に一度だけ。200で形の正しい答えだけ決裁の欄、それ以外は何も出さず読み直さない）・POST /api/lattice/charts/{id}/unblock（本文は{stopId}だけ。200 removed/already-goneは行を消す、409は行に理由、それ以外は行に「いまは外せませんでした」。自動で再送しない）
+- GET /api/secret-requests/{id}/onepassword-items（{items:[{title,vault,reference}]}。404は旧本体で入力欄だけ）・POST …/submit（{value}か{source:onepassword,reference}。op://で始まらない参照は送らない）・POST …/cancel（{}）。値は専用POSTだけで、一般の欄・ログ・例外へ出さない
+- GET /api/approvals/connection・POST・DELETE /api/approvals/connect・DELETE /api/approvals/connection（工程表との連携）・GET /api/approvals/by-decision?id=（工程のつながりのIDと状態だけ。404はつながっていない）・GET /api/approvals/by-task（決裁IDと状態）
+- GET /api/running-exclusions（{entries, pending}。404は旧本体で一行の案内、503 RUNNING_EXCLUSIONS_UNAVAILABLE・通信の失敗は理由を出して1, 2, 4 … 30秒で読み直し続ける）・DELETE /api/running-exclusions/{id}（Ownerが外す。1回だけ送り、答えにかかわらず一覧を読み直す。404 RUNNING_EXCLUSION_NOT_FOUNDはもう無い）
+- GET /api/terminals（404・405は旧本体、503 TERMINALS_UNAVAILABLEは失敗で前の一覧は残す）・GET・PUT・DELETE /api/terminals/{id}（PUTは登録・編集とconfirmHostKey）・POST …/check・POST・DELETE …/keys/{ssh,sudo}（本文は空）・POST …/keys/ssh/authorize（本文は空）・GET …/folders[?path=]（pathなしは端末のユーザーのホーム。読むだけ。404はTERMINAL_NOT_FOUND以外・405が旧本体）・POST …/folder（{path, create:true}。1回だけ）・POST …/trust（本文は{fingerprint}だけ。16c）。書き込みは自動で再送しない
 
 - 状態の所有：会話・メンバー・予定・ゴール・追加機能・全体停止など本体の状態は、共通入口のAPIだけで読み書きする。Windowsが持つのは、このPCの設定（接続先・窓・起動中の通知・会話の開き方・Updateの要求ID）とログイン情報だけ。
 - 新しいCoreの窓口（`ScreenInputApi`・`GoalsApi`・`SettingsApi`の追加分）は、Mac版が使う同じAPIを呼ぶ。サーバーの変更は要らない。
@@ -528,7 +375,6 @@ flowchart LR
 - **Remote workspace and member binding.** Settings → Terminals reads the effective `workspaceRoot` on the terminal record. The add form displays the terminal OS and user default and accepts an override. An existing terminal can choose its workspace folder with S6 (`GET /api/terminals/{id}/folders` and one explicit `POST …/folder` for creation). The picker disables the outer Save while open and writes the chosen path into the draft. The terminal PUT includes `workspaceRoot` only after a change or explicit reset, so connection edits leave the setting with the server, including a stored override that equals the old default. Clearing the field restores the server default. S6 uses the saved connection and its SSH credentials. Member create and edit bind by `terminalId` (empty for this BellTeam). Members projects the derived `projectRoot` from the terminal workspace and provisions the Bot directory. See [Terminals](architecture/modules/terminals/README.md) and [Members C1](architecture/modules/members/remote-seat.md#c1-member-binding-updated-per-owner-ruling-2026-12-09-1914-jst-terminal-workspaceroot--derived-botsbotid).
 - このPCを追加・このPCを確かめる（W-MAC 16c。契約は[terminals「Windows app on that PC」](architecture/modules/terminals/README.md#self-service-registration-and-assignment-trony-request-2026-11-10-design)、MacのS1・S2は[apple/terminals](architecture/modules/apple/terminals.md)）：端末の追加の最初の区に「このPCを追加」を置く（新規のときだけ）。押すとOSをWindows、ホストをこのPCの主なIPv4（既定ゲートウェイのあるアダプターを先に、127.とリンクローカルの169.254.を除く）、ユーザーを`Environment.UserName`（ローカルのアカウント名。マイクロソフトアカウントのPCも同じ。ドメインのアカウントは`DOMAIN\user`を入れず空のままにして一行で知らせる）、ポート22、持ち主を自分の端末にし、`127.0.0.1:22`へTCPでつないで答えを見る（拒否＝「OpenSSH サーバーがオンになっていません」と「オプション機能を開く」＝`ms-settings:optionalfeatures`、それ以外の失敗は「確かめられませんでした」でオフとは言わない）。欄はあとから直せる。127.0.0.1に答えてもLANから届くとは限らない（ファイアウォール）ので、届くことの証明は「つながるか確かめる」のまま。ホスト鍵の指紋は`C:\ProgramData\ssh\ssh_host_ed25519_key.pub`を読んで`SHA256:`＋43文字にし（ファイルが無い・読めない・ed25519でない・形が違うときは理由を一行で出し、何も送らず、「ほかの方法」の指紋入力を出す）、`POST /api/terminals/{id}/trust`へ`{fingerprint}`だけを送る。送るきっかけは3つで、それぞれ1回だけ送り、自動で再送しない：①「このPCを追加」で保存した直後、②一覧を読んだ時に未信用の端末のホストがこのPC（このPCのネットワークのIPv4・IPv6のアドレス、127.0.0.1・::1、localhost、マシン名）のとき（接続ごとに端末ごと1回）、③ホストがこのPCの端末の詳細の「このPCを確かめる」。結果は一行：200は一覧の端末を置き換え、409 `HOST_KEY_FINGERPRINT_MISMATCH`は「このアドレスで答えているのは、このPCではありません」（何も書かれない）、409 `TERMINAL_CHANGED`は「もう一度押してください」、503 `TERMINAL_UNAVAILABLE`は「あとでもう一度」、`TERMINAL_NOT_FOUND`以外の404（旧本体）は何も言わず、ほかは符号の文。結果の一行と確かめ中は`TerminalsModel`が持ち、このアプリの中だけ。別のPCの未信用の端末の詳細は、確かめ結果のサーバーの案内（`HOST_TRUST_MISSING`のとき「<host> のWindowsを確かめてください。そのWindowsでBellTeamアプリを開くと、自動で確かめます」）をそのまま出す。
 
-
 - 端末と鍵の値はこのPCに置かない。鍵・パスワードは秘密の入力カードから本体へ送るだけで、一般の欄やログへ書かない。
 
 - 端末のAIログイン（2026-12-08 裁定、チャートremote-terminal-harness-auth-20261208、契約は[harness-accounts](architecture/modules/usage/harness-accounts.md)）：設定「端末」の詳細に「AIのログイン」（5つのAI）を置き、押すと同じ`HarnessAuthenticationWindow`が`HarnessAuthenticationApi(api, terminalId)`で`?terminalId=`付きの`/api/harness-auth/:id[/start|input|cancel]`を呼ぶ（`?slot=`とは併用せず、導入の操作は出さない）。応答は`terminalId`が自分の端末と一致する時だけ受け、一致しない（`?terminalId=`を知らない古い本体の自分のログイン）ものは断る。`reloginSupported`は端末ごとに読み、falseなら始めるを出さない。409 `HARNESS_AUTH_RELOGIN_UNSUPPORTED`・`HARNESS_AUTH_REMOTE_TARGET_CHANGED`（始めた状態を捨てる）と503 `HARNESS_AUTH_TERMINAL_UNAVAILABLE`はサーバーの文をそのまま出して「状態を更新」を残す。画面を離れる（戻る・閉じる）時、始めた認証が開いていれば`cancel`を1回送る。起動通知`seatLaunch`が`AGENT_AUTH_REQUIRED`で`terminalId`を持つ時は、会話上部の通知に「この端末でログインする」を出し、設定の端末の詳細を経ずにそのAIのログイン画面へ行く。実装は`TerminalDetailView`・`SettingsWindow.OpenTerminalLoginAsync`・`MainWindow.SeatLogin_Click`・`SeatLaunch.NeedsTerminalLogin`。
@@ -553,40 +399,19 @@ flowchart LR
 
 契約は[conversation reply.md](architecture/modules/conversation/reply.md)（N102。範囲の引用は「Quoting a selected part」）。直接会話とルームで同じ。Windowsが持つのは、選ぶ・引用を描く・飛ぶ・`reply_to`を送る、の4つだけで、引用の文はサーバーが保存した`reply_to`の写しだけから描く（読み込み済みの行から作らない）。
 
-```mermaid
-flowchart TD
-  subgraph App[BellTeam.App]
-    Btn[MessageCard: 行の「返信」ボタン・右クリックの「返信」「引用して返信」<br/>「引用して返信」は本文の選択があるときだけ有効で、選んだ文を QuoteSelection として渡す<br/>押下 = Workspace.StartQuote(行, 選択)]
-    Draw[MessageCard: 吹き出しの上端に引用<br/>送り主名・本文（範囲なら選んだ部分。切れていれば…）・画像のみは「（画像）」<br/>available=false は固定の一行「元のメッセージを表示できません」で押せない（範囲の返信は保存された抜粋の下にその一行）]
-    Bar[MainWindow 入力欄の上の引用の帯<br/>送り主名への返信・本文の1行・×でCancelQuote]
-    Jump[MainWindow.ScrollToMessageRow<br/>行を縦の中央へ置き、MessageCard.Flashで光らせる<br/>範囲なら選んだ文を表示中の本文から探して3秒だけ塗る（見つからなければ塗らず、移動だけ）]
-  end
-  subgraph Core[BellTeam.Core]
-    Quote[Workspace.Quote = 下書きの選択<br/>ConversationDraft.Quote・Selection 会話ごと・送信開始で空・失敗で戻る]
-    Send[Workspace.SendAsync → BellApi.SendAsync replyTo・selection<br/>replyToが無い時は鍵を送らない。reply_quote {text} は選択がある時だけ（startは描画後の本文から生の位置が分からないので送らない）]
-    Echo[PendingSend.ReplyTo 仮の吹き出しの引用<br/>ReplyReference.Local 300字で切る]
-    Read[TimelineMessage.ReplyTo ← ReplyReferenceReader<br/>part・range{start,end}も読む。型違い・idなしは返信ではない扱いで行を落とさない]
-    JumpTo[Workspace.JumpToAsync quote<br/>読込済みならScrollToMessage、なければ before で古い順に読み、has_more が偽になれば「元のメッセージは見つかりません」]
-  end
-  Server[(本体 POST .../messages {message, reply_to}<br/>GET .../messages の行 reply_to)]
-  Btn --> Quote --> Bar
-  Quote --> Send --> Server
-  Send --> Echo --> Draw
-  Server --> Read --> Draw
-  Draw -->|引用を押す| JumpTo --> Jump
-```
-
-```mermaid
-flowchart LR
-  Pick[選んだ行 TimelineMessage] -->|StartQuote: 引用できる行だけ| Draft[ConversationDraft.Quote・Selection 会話ごと]
-  Draft -->|送信開始 DraftContent.Quote・Selection| Body[POST本文 reply_to = Quote.Id<br/>reply_quote = 選んだ全文（あれば）]
-  Draft -->|同じ写し| Echo[仮の吹き出し]
-  Body --> Server[本体が写しを保存]
-  Server -->|履歴の行 reply_to| Row[TimelineMessage.ReplyTo]
-  Row --> Card[MessageCard の引用]
-  Echo -.->|受理IDの行が届くと置き換わる| Row
-  Draft -.->|送信の失敗| Draft
-```
+- BellTeam.App
+- MessageCard: 行の「返信」ボタン・右クリックの「返信」「引用して返信」 / 「引用して返信」は本文の選択があるときだけ有効で、選んだ文を QuoteSelection として渡す / 押下 = Workspace.StartQuote(行, 選択)
+- MessageCard: 吹き出しの上端に引用 / 送り主名・本文（範囲なら選んだ部分。切れていれば…）・画像のみは「（画像）」 / available=false は固定の一行「元のメッセージを表示できません」で押せない（範囲の返信は保存された抜粋の下にその一行）
+- MainWindow 入力欄の上の引用の帯 / 送り主名への返信・本文の1行・×でCancelQuote
+- MainWindow.ScrollToMessageRow / 行を縦の中央へ置き、MessageCard.Flashで光らせる / 範囲なら選んだ文を表示中の本文から探して3秒だけ塗る（見つからなければ塗らず、移動だけ）
+- BellTeam.Core
+- Workspace.Quote = 下書きの選択 / ConversationDraft.Quote・Selection 会話ごと・送信開始で空・失敗で戻る
+- Workspace.SendAsync → BellApi.SendAsync replyTo・selection / replyToが無い時は鍵を送らない。reply_quote {text} は選択がある時だけ（startは描画後の本文から生の位置が分からないので送らない）
+- PendingSend.ReplyTo 仮の吹き出しの引用 / ReplyReference.Local 300字で切る
+- TimelineMessage.ReplyTo ← ReplyReferenceReader / part・range{start,end}も読む。型違い・idなしは返信ではない扱いで行を落とさない
+- Workspace.JumpToAsync quote / 読込済みならScrollToMessage、なければ before で古い順に読み、has_more が偽になれば「元のメッセージは見つかりません」
+- 本体 POST .../messages {message, reply_to} / GET .../messages の行 reply_to
+- 引用を押す
 
 - 引用できる行：種別が`message`・`interim`・`schedule`で、秘密・問いのカードと仮の吹き出しは除く。ルームの送信先の個別選択（`ReplyMembers`・誰へ送るか）とは別物で、名前も分ける（`Quote`・`StartQuote`）。
 - 範囲の返信：選んだ文は入力欄の帯・仮の吹き出しに300字で切って出し、送るのは全文（1〜10000字）。履歴の`reply_to.text`は本体が切って保存した選択部分で、`range`は生の本文の位置なので描画済みの本文では使わず、文を探して塗る（Mac・Webと同じ決まり）。元が消えた範囲の返信は保存された抜粋に固定の一行を添える。
@@ -597,25 +422,13 @@ flowchart LR
 
 契約は[conversation image-original.md](architecture/modules/conversation/image-original.md)（N102）。サーバーは何も増やさず、履歴の`image_urls[i]`が元のバイトをそのまま返す（`Content-Disposition`に保存名）。Windowsは既存の全面ギャラリー（`ImageGallery`）へ、拡大・移動・保存・共有だけを足す。
 
-```mermaid
-flowchart TD
-  Msg[会話の画像 RemoteImages<br/>押す = MainWindow.ShowGallery] --> Gal[ImageGallery 全面の黒い覆い<br/>× ・ n / N ・ 保存 ・ 共有 ・ 前へ次へ ・ サムネイルの列]
-  Gal --> Pane[ZoomPane 表示中の1枚<br/>ホイール／ピンチ = ポインタを中心に拡大 ・ 拡大中のドラッグ／タッチ = 移動 ・ ダブルクリック = 全体と2.5倍の切替<br/>キー + − 0 = 中心で拡大・縮小・全体]
-  Pane --> Zoom[Core ImageZoom 倍率1〜8・移動量は画像のはみ出しの範囲に収める]
-  Gal -->|保存| Save[SaveFileDialog 名前は画像のURLの最後の部分 → 元のバイトを書く → 結果の帯]
-  Gal -->|共有| Share[元のバイトを一時ファイルへ → WindowsShare（DataTransferManagerの窓用入口）→ Windowsの共有シート]
-  Gal --> Bytes[Workspace.ImageAsync path<br/>GET /api/message-images/owner/file 元のバイト]
-  Save --> Bytes
-  Share --> Bytes
-```
-
-```mermaid
-flowchart LR
-  Server[(本体 画像ファイル<br/>元のバイト・Content-Type・保存名)] -->|GET image_urls i| Bytes[Workspace.ImageAsync]
-  Bytes --> Decode[ImageCodec 全寸法で復号] --> Pane[ZoomPane 表示]
-  Bytes --> Disk[保存先 利用者が選んだファイル]
-  Bytes --> Temp[一時 %TEMP%\BellTeam\share\保存名] --> Sheet[Windowsの共有シート]
-```
+- 会話の画像 RemoteImages / 押す = MainWindow.ShowGallery
+- ImageGallery 全面の黒い覆い / × ・ n / N ・ 保存 ・ 共有 ・ 前へ次へ ・ サムネイルの列
+- ZoomPane 表示中の1枚 / ホイール／ピンチ = ポインタを中心に拡大 ・ 拡大中のドラッグ／タッチ = 移動 ・ ダブルクリック = 全体と2.5倍の切替 / キー + − 0 = 中心で拡大・縮小・全体
+- Core ImageZoom 倍率1〜8・移動量は画像のはみ出しの範囲に収める
+- SaveFileDialog 名前は画像のURLの最後の部分 → 元のバイトを書く → 結果の帯
+- 元のバイトを一時ファイルへ → WindowsShare（DataTransferManagerの窓用入口）→ Windowsの共有シート
+- Workspace.ImageAsync path / GET /api/message-images/owner/file 元のバイト
 
 - 保存・共有の失敗は理由を帯に出す（赤）。保存の取消（ダイアログを閉じる）は何も出さない。保存名の拡張子は画像の種類のまま変えない。
 - 共有の一時ファイルは名前を固定して上書きする（残りは`%TEMP%`が掃除する）。共有シートは窓の外のWindowsの部品で、画面の確認は実機で行う。
@@ -625,35 +438,16 @@ flowchart LR
 
 契約は[conversation forward.md](architecture/modules/conversation/forward.md)（N102）。Windowsが持つのは、転送する発言と転送先を選ぶ・`forward`を送る・履歴の`origin`を描く、の3つだけで、中身の複写はサーバーがする。共有先（他のアプリからBellTeamへ共有）は後半で、方式の裁定（決裁箱 K-TRQYQF）を待つ。
 
-```mermaid
-flowchart TD
-  subgraph App[BellTeam.App]
-    Btn[MessageCard: 行の「転送」ボタン・右クリックの「転送」<br/>押下 = MainWindow.ShowForwardSheet]
-    Sheet[ForwardView（シート ISheetSave） 転送する発言の抜粋・転送先の一覧（全メンバーとルーム）・コメント（任意）<br/>転送ボタンで ForwardAsync・断られたら理由を赤で出して閉じない]
-    Draw[MessageCard: originのある行<br/>吹き出しの上端に「転送 · 送り主 · 時刻」または「共有 · アプリ名」<br/>コメントは通常の本文・内容は左線の引用ブロック（content_startで分ける）]
-  end
-  subgraph Core[BellTeam.Core]
-    Fwd[Workspace.ForwardAsync 開いている会話の発言だけ<br/>BellApi.SendAsync forward = {source{kind,id}, message_id}<br/>転送先が開いていれば読み直す]
-    Read[TimelineMessage.Origin ← MessageOriginReader kind forward・share以外や型違いは普通のメッセージ]
-    Words[Timeline.ForwardRefusal 415 FILE_NOT_SUPPORTED = 画像つきはまだ転送できない ・404 FORWARD_SOURCE_NOT_FOUND ・413 ・400]
-    Parts[Timeline.OriginParts / OriginMark / IsForwardable]
-  end
-  Server[(本体 POST .../messages {message=コメント, forward}<br/>GET .../messages の行 origin)]
-  Btn --> Sheet --> Fwd --> Server
-  Server --> Read --> Draw
-  Fwd --> Words --> Sheet
-  Draw --> Parts
-```
-
-```mermaid
-flowchart LR
-  Pick[選んだ発言 TimelineMessage の id と会話] -->|ForwardSource kind id messageId| Req[POST本文 forward]
-  Comment[コメント] -->|message| Req
-  Req --> Server[本体が複写し message = コメント + 空行 + 内容 と origin を保存]
-  Server -->|履歴の行 origin・content_start| Row[TimelineMessage.Origin]
-  Row --> Split[OriginParts: コメントと内容に分ける]
-  Split --> Card[MessageCard の本文と引用ブロック]
-```
+- BellTeam.App
+- MessageCard: 行の「転送」ボタン・右クリックの「転送」 / 押下 = MainWindow.ShowForwardSheet
+- ForwardView（シート ISheetSave） 転送する発言の抜粋・転送先の一覧（全メンバーとルーム）・コメント（任意） / 転送ボタンで ForwardAsync・断られたら理由を赤で出して閉じない
+- MessageCard: originのある行 / 吹き出しの上端に「転送 · 送り主 · 時刻」または「共有 · アプリ名」 / コメントは通常の本文・内容は左線の引用ブロック（content_startで分ける）
+- BellTeam.Core
+- Workspace.ForwardAsync 開いている会話の発言だけ / BellApi.SendAsync forward = {source{kind,id}, message_id} / 転送先が開いていれば読み直す
+- TimelineMessage.Origin ← MessageOriginReader kind forward・share以外や型違いは普通のメッセージ
+- Timeline.ForwardRefusal 415 FILE_NOT_SUPPORTED = 画像つきはまだ転送できない ・404 FORWARD_SOURCE_NOT_FOUND ・413 ・400
+- Timeline.OriginParts / OriginMark / IsForwardable
+- 本体 POST .../messages {message=コメント, forward} / GET .../messages の行 origin
 
 - 転送できる行：種別が`message`・`interim`・`peer`・`schedule`で、秘密・問いのカードと仮の吹き出しは除く。サーバーが画像つきの発言の転送を断る間（a290/a291まで）は、415を「画像つきの発言はまだ転送できません。本文だけを新しいメッセージとして送ってください。」と言い換えて出す。
 - 古い本体は`forward`を知らず無視する（コメントだけの普通のメッセージになる）。転送を見せる条件は、サーバーの公開後にこのアプリを配ることで守る（契約の公開順）。
@@ -663,26 +457,19 @@ flowchart LR
 
 契約は[conversation forward.md](architecture/modules/conversation/forward.md)「Share-in」。方式はオーナーの裁定（決裁箱 K-TRQYQF、2026-11-16）で**疎パッケージ**：導入フォルダ（`%LOCALAPPDATA%\Programs\BellTeam`）はそのままに、識別だけを持つ小さなパッケージを登録してWindowsの共有シートへBellTeamを出す。受け取るのはテキスト・URL・画像で、画像ではないファイルは本体が断る間（a289まで）は外して知らせる。
 
-```mermaid
-flowchart TD
-  Inst[scripts/install-windows.ps1 の最後（-SkipShareTarget で省ける。Windows SDKが無ければ入れ方を警告して登録しない）] --> Reg
-  Reg[scripts/register-windows-share-target.ps1<br/>実行のたびに新しい自己署名の証明書 CN=BellTeam を作る → 管理者の確認で前のCN=BellTeamの信頼を外して新しいものを信頼へ入れる（この1回だけ管理者）<br/>windows/Packaging/AppxManifest.xml を makeappx で固め signtool で署名 → 署名の直後に鍵と利用者の保管庫の証明書を消す → Add-AppxPackage -ExternalLocation 導入フォルダ]
-  Reg --> Pkg[(疎パッケージ BellTeam.Windows 識別だけ・windows.shareTarget Text/URI/Bitmap/StorageItems)]
-  Other[他のアプリの「共有」] --> Sheet[Windowsの共有シート] -->|BellTeamを選ぶ| Pkg
-  Pkg -->|BellTeam.exe を共有の起動で開く| Start[App.OnStartup<br/>ShareActivation.ReadAsync AppInstance.GetActivatedEventArgs<br/>識別が無い通常の起動は例外 → null で何も変わらない]
-  Start -->|共有の起動だけ| Win[ShareWindow 内容の抜粋・共有先の一覧・コメント（任意）・共有<br/>主窓も単一起動の引き継ぎも使わず、窓を閉じるとプロセスも終わる]
-  Win --> Core[Core Workspace.ShareAsync → BellApi.SendAsync share{app,text,urls} と images]
-  Core --> Server[(本体 POST .../messages)]
-  Win -.->|断られたら理由を赤で出して閉じない| Win
-```
-
-```mermaid
-flowchart LR
-  Data[DataPackageView<br/>Text・WebLink・StorageItems・Bitmap・ApplicationName] --> Read[ShareActivation<br/>文章・http(s)のURL（20個まで）・画像（png/jpeg/webp/gif・20MiBまで）]
-  Read -->|読めない・画像ではない| Skip[数えて外す → 窓に「Nつ外しました」]
-  Read --> Content[ShareContent + ImageAttachment[]]
-  Content --> Post[POST message=コメント, share, images] --> Row[履歴の行 origin kind share]
-```
+- scripts/install-windows.ps1 の最後（-SkipShareTarget で省ける。Windows SDKが無ければ入れ方を警告して登録しない）
+- scripts/register-windows-share-target.ps1 / 実行のたびに新しい自己署名の証明書 CN=BellTeam を作る → 管理者の確認で前のCN=BellTeamの信頼を外して新しいものを信頼へ入れる（この1回だけ管理者） / windows/Packaging/AppxManifest.xml を makeappx で固め signtool で署名 → 署名の直後に鍵と利用者の保管庫の証明書を消す → Add-AppxPackage -ExternalLocation 導入フォルダ
+- 疎パッケージ BellTeam.Windows 識別だけ・windows.shareTarget Text/URI/Bitmap/StorageItems
+- 他のアプリの「共有」
+- Windowsの共有シート
+- BellTeamを選ぶ
+- BellTeam.exe を共有の起動で開く
+- App.OnStartup / ShareActivation.ReadAsync AppInstance.GetActivatedEventArgs / 識別が無い通常の起動は例外 → null で何も変わらない
+- 共有の起動だけ
+- ShareWindow 内容の抜粋・共有先の一覧・コメント（任意）・共有 / 主窓も単一起動の引き継ぎも使わず、窓を閉じるとプロセスも終わる
+- Core Workspace.ShareAsync → BellApi.SendAsync share{app,text,urls} と images
+- 本体 POST .../messages
+- 断られたら理由を赤で出して閉じない
 
 - 共有の起動は、識別（疎パッケージ）が無いと起きない。登録していない端末では共有シートにBellTeamは出ず、通常の起動は何も変わらない。登録の解除は`-Unregister`で、パッケージと一緒に端末の信頼（`Cert:\LocalMachine\TrustedPeople`のCN=BellTeam）も外す（管理者の確認がもう一度出る）。署名の鍵は署名の直後に消す（署名の後は誰も鍵を使わない）。端末が信頼する証明書の鍵を利用者の保管庫に残すと、そのPCで利用者として動く全てのプロセスが、このPCが信頼するパッケージへ署名できてしまうため。登録し直すと新しい証明書を作り、前の信頼を同じ管理者の確認で入れ替える。中断で鍵が残っても、次の実行と`-Unregister`が消す。
 - 受信の規則（t2、2026-12-21。QRの返事とApproval Boxの子参加の返事は、このPCがLAN上のランダムなTCPポートで待ち受けて受ける。`BellTeam.exe`の受信許可の規則が無いとWindowsファイアウォールがスマホの接続を落とす。foxで、規則なし＝同じLANの別機からの接続がタイムアウト、Private・TCP・このexeの許可規則＝すぐ接続、と切り分けた）：`scripts/install-windows.ps1`が導入の最後に`register-windows-firewall.ps1 -Exe <導入先のBellTeam.exe>`を呼び、Privateネットワークだけの受信許可規則「BellTeam」を作る（管理者の確認は1回。同じ規則があれば確認なし。Publicには作らない）。断っても導入は済み、アプリはWindows自身の初回の確認で動く。アンインストールは同じスクリプトの`-Remove`で規則を外す（外せなくても続ける）。スクリプトは公開zipにも入る。
@@ -695,15 +482,14 @@ flowchart LR
 
 ツールの承認プロンプトで止まった席（Claude Code・Codex）の承認は、BellTeamの中で答えられる。全クライアントで同じ項目・同じ2つのボタン・コマンドは逐語。Core（Linuxと共有）が読み・答え・言葉を持ち、Windowsは描くだけ。
 
-```mermaid
-flowchart LR
-  Srv[BellTeamサーバー<br/>GET /api/seat-approvals・POST …/:id/answer・SSE topic seat_approvals] --> Api[BellApi<br/>GetSeatApprovalsAsync・AnswerSeatApprovalAsync<br/>Core]
-  Api --> Ws[Workspace<br/>SeatApprovals: 古い順の一覧・RefreshAsyncが毎回読み直す（SSEのどのイベントでも）<br/>AnswerSeatApprovalAsync: 答え→読み直し<br/>ConversationEntry.SeatApproval: 一覧の札<br/>Core]
-  Ws --> Row[メンバー一覧の行<br/>「承認待ち」の札（琥珀）]
-  Ws --> Bar[SeatApprovalBar 選んでいるBotの画面の上<br/>見出し・ツール名・コマンド（等幅・選択可・逐語）・理由・「1回だけ許可する」「許可しない」<br/>App]
-  Bar -->|答える| Ws
-  Srv -->|カードがあってもアプリの項目は残る・pushは既存のowner_question| Push[タップでそのBotを開く]
-```
+- BellTeamサーバー / GET /api/seat-approvals・POST …/:id/answer・SSE topic seat_approvals
+- BellApi / GetSeatApprovalsAsync・AnswerSeatApprovalAsync / Core
+- Workspace / SeatApprovals: 古い順の一覧・RefreshAsyncが毎回読み直す（SSEのどのイベントでも） / AnswerSeatApprovalAsync: 答え→読み直し / ConversationEntry.SeatApproval: 一覧の札 / Core
+- メンバー一覧の行 / 「承認待ち」の札（琥珀）
+- SeatApprovalBar 選んでいるBotの画面の上 / 見出し・ツール名・コマンド（等幅・選択可・逐語）・理由・「1回だけ許可する」「許可しない」 / App
+- 答える
+- カードがあってもアプリの項目は残る・pushは既存のowner_question
+- タップでそのBotを開く
 
 - **読み**: `GET /api/seat-approvals` は `{approvals:[{id,botId,botName,harness,tool,command,reason,since,choices,card}]}`（古い順）。`command`は秘密を伏せ字にして2000字まで。TUIのClaude席は`tool`と`command`がnullで、「Botの画面を見てください」と出す。読めない（503・古い本体の404・失敗）時は項目なし（一覧の更新自体は失敗にしない）。
 - **答え**: `POST …/:id/answer {decision: approve_once|deny}`。ボタンの文字はサーバーの`choices`をそのまま（1回だけ許可する／許可しない）。200＝答えた。409 `SEAT_APPROVAL_CLOSED`＝別の場所で答えられたか、もう無い（最初の答えが勝つ）：「別の場所で答えられたか、もう承認待ちではありません。」と出して読み直す。400・404・502・通信断＝「いまは送れませんでした。もう一度押してください。」（答えは自動では再送しない）。送っている間は2つとも押せない。どの結果のあとも読み直す。
@@ -716,21 +502,22 @@ flowchart LR
 
 ## peer-channel（決裁箱の端末部品。a498）
 
-```mermaid
-flowchart LR
-  approvals[決裁箱の画面・回答<br/>BellTeam.App: ClientApprovalSource] --> pc[pc/1端末部品<br/>パッケージ Kitepon.ApprovalBox.Client の PeerChannel/<br/>（0.9.0から。BellTeam.PeerChannelはLinux・Androidだけが参照）]
-  pc --> hpke[Hpke: 封筒の封印と開封<br/>pc1の1スイートだけ]
-  pc --> sig[SignalClient・DeviceSession<br/>/pc/v1の合図と署名済みフレーム]
-  pc --> rtc[Native.cs P/Invoke<br/>データチャネル peer-channel/1]
-  rtc --> dll[datachannel.dll<br/>libdatachannel v0.24.6・ビルド済み]
-  keys[DpapiPeerStorage: 端末鍵・履歴・画像<br/>DPAPI・パッケージ] --> sig
-  sig --> server[決裁箱サーバー 合図のみ・中身なし]
-  server -->|POST /pc/v1/turn の urls| ice[IceServers: 契約11の選別<br/>最初のSTUN1つ + UDPのTURN先頭2つ<br/>名前はIPv4に解決]
-  ice --> rtc
-  repo[(windows/native/prebuilt/win-x64<br/>datachannel.dll + .sha256)] -->|BellTeam.App.csprojが複写| dll
-  build[build-libdatachannel.ps1<br/>開発者の機械でだけ実行] -.->|更新時にだけ置き換え| repo
-  install[install-windows.ps1] -->|SHA-256を照合して<br/>アプリの隣へ置く| dll
-```
+- 決裁箱の画面・回答 / BellTeam.App: ClientApprovalSource
+- pc/1端末部品 / パッケージ Kitepon.ApprovalBox.Client の PeerChannel/ / （0.9.0から。BellTeam.PeerChannelはLinux・Androidだけが参照）
+- Hpke: 封筒の封印と開封 / pc1の1スイートだけ
+- SignalClient・DeviceSession / /pc/v1の合図と署名済みフレーム
+- Native.cs P/Invoke / データチャネル peer-channel/1
+- datachannel.dll / libdatachannel v0.24.6・ビルド済み
+- DpapiPeerStorage: 端末鍵・履歴・画像 / DPAPI・パッケージ
+- 決裁箱サーバー 合図のみ・中身なし
+- POST /pc/v1/turn の urls
+- IceServers: 契約11の選別 / 最初のSTUN1つ + UDPのTURN先頭2つ / 名前はIPv4に解決
+- windows/native/prebuilt/win-x64 / datachannel.dll + .sha256
+- BellTeam.App.csprojが複写
+- build-libdatachannel.ps1 / 開発者の機械でだけ実行
+- 更新時にだけ置き換え
+- install-windows.ps1
+- SHA-256を照合して / アプリの隣へ置く
 
 **0.9.0から、Windowsのアプリはこの核を自分では持たない**：パッケージ`Kitepon.ApprovalBox.Client`（Indivilia）の`PeerChannel/`（同じ核を名前空間だけ替えて引き継いだもの。挙動は変えていない）を使い、`windows/BellTeam.PeerChannel`はLinux・Androidが経路で参照している間だけ残る（ネオンが移った時に、その試験とともに消す）。以下は、その核の説明。
 
@@ -747,31 +534,18 @@ BellTeam.PeerChannel（net10.0、OS非依存。LinuxのNeonも使う）は peer-
 
 決裁箱の画面（`ApprovalsWindow`・入口の行 `ApprovalsEntryRow`・`ApprovalsHub`）は、ポート`IApprovalSource`を通して決裁を読む。ソースは`ClientApprovalSource`で、道（`/v1`かpc/1核）の選びはパッケージの`ApprovalBoxClient`が`peer_channel`を読んで行う。決裁の中身はBellTeamのサーバーには渡らない（Ownerの裁定 2026-11-21）。工程表とのつながりに要る、IDと状態だけの引きは、BellTeamのサーバーの `/api/approvals/by-task`・`by-decision` を使い、1本の接続は「工程表との連携」（`/connection`・`/connect`）だけで行う。
 
-```mermaid
-flowchart LR
-  win[ApprovalsWindow・入口の行<br/>BellTeam.App] --> hub[ApprovalsHub<br/>画面スレッドへの通知]
-  hub --> src[ClientApprovalSource<br/>BellTeam.App: Decision→ViewDecision・ClientState→RuntimeState・AnswerResult→SendOutcome]
-  src --> cli[ApprovalBoxClient<br/>パッケージ: 道の選び・/v1のアダプタ・pc/1核・状態・再接続]
-  dev[ApprovalBoxDevice<br/>BellTeam.App: クライアントの組み立て・サインイン・削除] --> cli
-  dev --> acc[ApprovalBoxAccount<br/>login-billingの2つ目の部品: PassHeader・Transport・DropPass]
-  cli -- "PassProvider / PassRejected / Transport" --> acc
-  cli --> store[(DpapiPeerStorage: 端末鍵・履歴・画像<br/>DPAPI・%LOCALAPPDATA%\\BellTeam)]
-  win --> link[工程表のつながり: BellTeamサーバー<br/>by-task / by-decision（IDと状態だけ）]
-  cli --> abx[決裁箱サーバー /v1（今）・/pc/v1（peer_channelがtrueの時）]
-  cli <-.->|peer_channelがtrueの時: DTLSのデータチャネル| con[AIのPCのコネクタ]
-```
-
-```mermaid
-flowchart TD
-  AB[決裁箱サーバー /v1] -- "一覧・SSE・answer（version・Idempotency-Key）" --> C[ApprovalBoxClient（パッケージ）]
-  C -- "Decision（正規化・Source生）" --> M[ClientApprovalSource]
-  M -- "ViewDecision" --> W[画面: 一覧・詳細]
-  W -- "答え {option_id|text, version}、保留" --> M
-  M --> C
-  C -- "AnswerResult" --> M
-  M -- "SendOutcome" --> W
-  W -. "決裁のID" .-> L[BellTeamサーバー: つながりの引き（IDと状態だけ）]
-```
+- ApprovalsWindow・入口の行 / BellTeam.App
+- ApprovalsHub / 画面スレッドへの通知
+- ClientApprovalSource / BellTeam.App: Decision→ViewDecision・ClientState→RuntimeState・AnswerResult→SendOutcome
+- ApprovalBoxClient / パッケージ: 道の選び・/v1のアダプタ・pc/1核・状態・再接続
+- ApprovalBoxDevice / BellTeam.App: クライアントの組み立て・サインイン・削除
+- ApprovalBoxAccount / login-billingの2つ目の部品: PassHeader・Transport・DropPass
+- PassProvider / PassRejected / Transport
+- DpapiPeerStorage: 端末鍵・履歴・画像 / DPAPI・%LOCALAPPDATA%\\BellTeam
+- 工程表のつながり: BellTeamサーバー / by-task / by-decision（IDと状態だけ）
+- 決裁箱サーバー /v1（今）・/pc/v1（peer_channelがtrueの時）
+- peer_channelがtrueの時: DTLSのデータチャネル
+- AIのPCのコネクタ
 
 - **移行期の規則は終わった（デルタ 2026-11-24、client-v0.5）**: 読み方は`ApprovalSource`の1つの口で、`peer_channel`が`false`の間は`/v1`、`true`になったらpc/1核（Approval Boxのアプリと同じ規則）。旧経路との和集合・出どころのタグ・BellTeamのサーバーの一覧・答え・保留・events・添付は使わない。デバイス側の `no_entitlement` は NotEntitled として出す。
 - **所有と入口**: 決裁の状態の持ち主はパッケージの`ApprovalBoxClient`（peerの道では`DecisionBook`）。画面は `ViewDecision`（既存の `Approvals` モデル）を受けるだけで、ID・署名・バージョンの扱いは持たない。
@@ -786,39 +560,20 @@ flowchart TD
 - **検証**: 純粋な部分（`ApprovalsV1`・`ApprovalOriginRule`・`Approvals.OpenOrder`・`Approvals.SummaryOf`）は単体の試験（出どころは`contract/fixtures/origin-cases.json`を読む）。`ClientApprovalSource`は模擬のApproval Box（HttpMessageHandler）の上のパッケージのクライアントで試す：決裁の写し（Coreの`ApprovalsV1.Parse`と同じ結果）、答え（版・nullの項目なし・409はstale）、通行証なし・401・402の状態、状態と答えの言葉の対応。道の選び・再接続・SSEの再開・pc/1核の試験はパッケージ側（kitepon/approval-box-apps）が持つ。`ClientChildJoinTests`は本物の0.5.0の参加（サーバーなし、開く先は試験の側）：未接続、Appleで始めるとブラウザーがAppleへ開き`signingIn`、やめるで戻る。親の許可までの通しは、ナユタの試験の親が来るまで行っていない。`BellTeam.PeerChannel`の試験（`PeerChannel*Tests`・`Device*Tests`ほか）は、Linux・Androidが移るまで残る。本物のコネクタ daemon との通しは、承認の流れ（ナユタの実験用の承認役はコネクタ専用）の都合でまだ行っていない。決裁箱の窓は`ApprovalsFixture`（工程のつながりと連携の接続だけを答える模擬サーバー、場面：main・connected・waiting・gone・unreadable）と模擬のソース（`ApprovalsFixture.Demo`）で、`ApprovalsWindowTests`が通す。
 - **サーバーの答えが無い・読めない時**（デルタ、a490h2）：BellTeamのサーバーの一覧・答え・保留・添付・eventsは、新しい版は呼ばない。端末が「つなぎ直し中」の行は、ランタイム自身の理由（例外文）を出さず、固定の1行「つなぎ直しています」だけを出す（client-v0.5 §7）。
 
-
 ## Choice rows in the settings column
 
 A settings row with a label and a list (`ChoiceRow` in `SettingsUi.cs`: app language, the AI language, the background AI's CLI, model and effort, data retention). The settings detail column is about 250 px in the narrowest window, so the list goes under the label when both do not fit. Choosing and saving stay with each caller.
 
-### Choice row function
-
-```mermaid
-flowchart LR
-  Page[settings page] -->|label, list| Row[ChoiceRow: placement only]
-  Row --> Side[label left, list right]
-  Row --> Under[label above, list below]
-```
-
 ### Choice row data flow
 
-```mermaid
-flowchart LR
-  Width[column width] --> Fit{"label width + 16 + 220 <= width"}
-  Label[label natural width] --> Fit
-  Fit -->|yes| Side[one line, list 220 to 360 px]
-  Fit -->|no| Under[two lines, full width]
-```
+| condition | row |
+|---|---|
+| label width + 16 + 220 <= column width | one line: label left, list 220 to 360 px |
+| otherwise | two lines: label above, list at full width |
 
 ### Choice row state
 
 No stored state: the placement follows the width at every layout pass.
-
-```mermaid
-stateDiagram-v2
-  Side --> Under: column narrows or label grows
-  Under --> Side: column widens
-```
 
 ## 画面の文言（多言語対応 第1段）
 
@@ -845,33 +600,7 @@ stateDiagram-v2
 
 起動中の更新通知は共通inventoryの `notificationCandidates` だけを使用し、同じ接続先と機能の最新digestを端末に保持して重複を抑止する。既存のWindows通知設定とToastを使い、押すと同じ接続先の更新センターを開く。受信による更新POSTはしない。アプリを閉じている間の通知は扱わない（オーナー判断 2026-11-08）。
 
-```mermaid
-flowchart LR
-  Logo[ロゴ右のUpdate状態] --> Center[Windows更新センター]
-  Center -->|一覧・計画・実行・同ID照会| API[共通Update API]
-  API -->|updatesイベント| Center
-  Center --> IDs[このPCの接続先ごとの要求ID]
-```
-
-
 ## Prohibition Rules in Settings
-
-```mermaid
-flowchart LR
-  Rules[Settings / Rules page] --> Editor[Prohibition Rules view]
-  Editor -->|GET| Core[Shared Core RatchetRules client]
-  Core -->|builtin rules read-only; custom text and hash| Editor
-  Editor -->|POST validate with the draft| Core
-  Core -->|ok or errors with line| Editor
-  Editor -->|Explicit save with expect = last hash| Core
-  Core <-->|GET, POST validate, PUT /api/ratchet-rules| Web[web ratchet-rules-api]
-  Core -->|Saved with new hash| Editor
-  Core -->|Conflict with current hash| Choice[Keep the draft: read latest or save over it with that hash]
-  Core -->|Invalid with errors| Editor
-  Core -->|Lost reply| Verify[Read: same text means saved, otherwise keep the draft]
-  Choice --> Editor
-  Verify --> Editor
-```
 
 The Rules page has a Prohibition Rules button. The sub page shows the built-in
 rules read-only (id, level, reason, fix) and one text box for the custom rules,
@@ -885,38 +614,9 @@ owns validation, the hash and persistence.
 
 ## MCP inventory in Settings
 
-```mermaid
-flowchart LR
-  Page[Settings / MCP page] --> View[McpInventoryView]
-  View -->|GET| Core[Shared Core McpInventory client]
-  Core <-->|GET, POST, DELETE /api/mcp-servers, POST /sync| Body[Body mcp-inventory API, Owner only]
-  Core -->|items + sync| View
-  View -->|Commercial section: rows only| Rows[read-only rows]
-  View -->|Personal section: add form, delete with a second press| Core
-  Core -->|every write is followed by GET| View
-  View -->|sync.state apply_failed| Resync[Sync again: POST /sync]
-```
-
 State x event -> next state: Loaded x add/delete/sync -> Working -> Loaded (always re-read); Working x failure -> Loaded with the mapped message (MCP_ID_RESERVED, MCP_ID_CONFLICT, MCP_NOT_EDITABLE, MCP_NOT_FOUND, 400/422 text); Loaded x read failure -> retry on the capped backoff (a 401/403/404 stops). The list shows what the server holds; env and header values are never read back (key names only). The shared client (`BellTeam.Core/McpInventory.cs`) is used as is by Linux and Android; the contract is owned by [mcp-inventory-contract](https://github.com/kitepon/bellteam) Rev 2 §2.1 and §5.
 
 ## Rate-limit fallback in Settings
-
-```mermaid
-flowchart LR
-  AI[Settings / AI] --> Editor[Fallback settings]
-  Editor -->|GET /api/models| Catalog[Existing model catalog]
-  Editor -->|GET /api/accounts?limitScopes=exact| Accounts[Exact harness limits and Claude knownLimited]
-  Accounts -->|Claude eligibility and other harness limits| Resolver[Shared Core ordered step resolver]
-  Editor -->|Saved pattern steps| Resolver
-  Resolver -->|First usable fallback after a limited home| Highlight[Highlighted model row]
-  Editor -->|GET| Api[Shared Core fallback HTTP client]
-  Api -->|Saved revision and ordered patterns| Editor
-  Editor -->|Apply pattern edits to local draft| Draft[Ordered patterns and steps]
-  Draft -->|Explicit save with expectedRevision| Api
-  Api <-->|GET or PATCH /api/settings/rateLimitFallback| Usage[Usage settings]
-  Api -->|Conflict or unconfirmed write| Review[Read latest and compare with draft]
-  Review -->|Use latest or explicitly save against latest revision| Editor
-```
 
 The first step matches the regular AI. Its omitted effort means any effort.
 Later steps are tried in list order and an omitted effort leaves it unspecified.
@@ -942,14 +642,6 @@ owns validation, revisions and persistence.
 ## Old data settings (data retention)
 
 Contract: [data-retention.md](architecture/modules/runtime/data-retention.md) "Settings screen and HTTP". Owner-only. The server owns the policy, destinations, run state and every secret; the app keeps only an unsaved draft in memory.
-
-```mermaid
-flowchart LR
-  H["SettingsWindow.ReloadHomeAsync"] --> C["Core Retention client"]
-  V["RetentionView (SettingsPage.Retention)"] --> C
-  C -->|"GET /api/retention, PUT /policy, POST /destination"| S["server"]
-  H -->|"404 / 503: row hidden"| N["sidebar row"]
-```
 
 | Port | Contract |
 | --- | --- |

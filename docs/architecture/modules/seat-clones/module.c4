@@ -100,6 +100,19 @@ views {
     seat-clones.manager -> throughline.p_clone_session_isolation 'turns filed as a clone'
   }
 
+  dynamic view seat_clones_reserve {
+    title 'The task is started for the clone before it exists'
+    seat-clones.body -> seat-clones.child 'dispatch with the ordered ready tasks'
+    seat-clones.child -> seat-clones.manager 'every seat has started?'
+    seat-clones.manager -> seat-clones.state 'clone saved as reserving'
+    seat-clones.child -> seat-clones.body 'start one task under the clone session'
+    seat-clones.body -> lattice.p_lattice_clone_tasks 'tasks.start'
+    seat-clones.body <- lattice.p_lattice_clone_tasks 'started, refused or unknown'
+    seat-clones.body -> execution.p_clone_seats 'launch or send, naming the one task'
+    seat-clones.body <- execution.p_clone_seats 'accepted, or certainly not started'
+    seat-clones.body -> lattice.p_lattice_clone_tasks 'tasks.release'
+  }
+
   dynamic view seat_clones_lease {
     title 'A clone takes a task'
     seat-clones.body -> seat-clones.child 'bind, confirm or unbind around todo start'

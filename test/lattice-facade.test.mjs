@@ -694,3 +694,32 @@ test('tasksNote writes through tasks.note and turns a refusal into a permanent e
   assert.deepEqual(await f.facade.tasksNote({ botId: 'bot-a', taskKey: 'p/x/1', text: 'folded' }), { ok: true })
   await assert.rejects(f.facade.tasksNote({ botId: 'bot-a', taskKey: 'p/x/2', text: 'folded' }), { code: 'TASK_UNKNOWN', permanent: true })
 })
+
+test('tasksStart and tasksRelease: child answers pass, an accepted write pushes the chart, a failure is refused or unknown', async () => {
+  let answer
+  const f = fixture({ respond: method => method.startsWith('tasks.') ? answer : null })
+  const params = { botId: 'bot-a', sessionName: 'bot-a-clone-1', taskKey: 'p/x/1' }
+  f.facade.subscribe('p', () => {})
+  await tick()
+  const pushes = () => f.calls.filter(([method]) => method === 'refresh').length
+  const run = async (value, call = () => f.facade.tasksStart(params)) => {
+    answer = value
+    const before = pushes(), result = await call()
+    await tick()
+    return [result, pushes() - before]
+  }
+  const release = () => f.facade.tasksRelease({ ...params, reason: 'not started' })
+  assert.deepEqual(await run({ started: true }), [{ started: true }, 1])
+  assert.deepEqual(await run({ released: true }, release), [{ released: true }, 1])
+  assert.deepEqual(await run({ refused: 'TASK_LEASED_TO_CLONE' }), [{ refused: 'TASK_LEASED_TO_CLONE' }, 0])
+  assert.deepEqual(await run({ unknown: true }, release), [{ unknown: true }, 0])
+  const failed = (code, extra) => Object.assign(new Error(code), { code, ...extra })
+  assert.deepEqual(await run(failed('LATTICE_NOT_ACCEPTED', { outcome: 'not_accepted' })), [{ refused: 'LATTICE_UNAVAILABLE' }, 0])
+  assert.deepEqual(await run(failed('LATTICE_CHART_NOT_FOUND', { outcome: 'unknown' })), [{ refused: 'LATTICE_CHART_NOT_FOUND' }, 0])
+  assert.deepEqual(await run(failed('LATTICE_IPC_TIMEOUT', { outcome: 'unknown' }), release), [{ unknown: true }, 0])
+  answer = failed('LATTICE_INVALID', { outcome: 'not_accepted' })
+  await assert.rejects(f.facade.tasksStart(params), { code: 'LATTICE_INVALID' })
+  assert.deepEqual(f.calls.find(([method]) => method === 'tasks.release')[1], { ...params, reason: 'not started' })
+  await f.facade.close()
+  assert.deepEqual(await f.facade.tasksStart(params), { refused: 'LATTICE_UNAVAILABLE' })
+})
