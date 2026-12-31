@@ -52,6 +52,15 @@ final class ReplyReferenceTests: XCTestCase {
         XCTAssertEqual((body?["reply_quote"] as? [String: Any])?["text"] as? String, long)
     }
 
+    func testBarShowsNoMarkdownMarksAndSendsTheSelectionExact() throws {
+        let original = try row(#"{"id":"a","at":"t","message":"Scheduled check: **all green**\nsee `notes.md`"}"#)
+        let whole = ReplyReference(quoting: original, senderName: "ユキ")
+        XCTAssertEqual(whole.barText, "Scheduled check: all green see notes.md")
+        let part = ReplyReference(quoting: original, senderName: "ユキ", selection: "**all green**")
+        XCTAssertEqual(part.barText, "all green")
+        XCTAssertEqual(part.selection, "**all green**")
+    }
+
     func testQuotableRows() throws {
         XCTAssertTrue(try row(#"{"id":"a","at":"t","kind":"message"}"#).isQuotable)
         XCTAssertTrue(try row(#"{"id":"a","at":"t","kind":"interim"}"#).isQuotable)

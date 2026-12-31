@@ -387,7 +387,7 @@ struct RecentMessage: Decodable, Equatable {
     }
 
     /// The words of a Markdown message without its marks, on one line.
-    private static func plain(_ markdown: String) -> String {
+    static func plain(_ markdown: String) -> String {
         // A backslash inside a path (C:\Users\kite\.config) is not a Markdown escape.
         let kept = markdown.replacingOccurrences(of: #"(?<=[A-Za-z0-9_.:~])\\"#, with: "\u{E000}", options: .regularExpression)
         guard let parsed = try? AttributedString(markdown: kept, options: .init(interpretedSyntax: .full,
@@ -682,6 +682,12 @@ struct ReplyReference: Decodable, Equatable {
         part = selection != nil
         rangeStart = nil
         self.selection = selection
+    }
+
+    /// The composer bar's line: the quote built here still has the Markdown marks the server removes on read (f2).
+    var barText: String {
+        let plain = RecentMessage.plain(quotedText)
+        return plain.isEmpty ? quotedText.replacingOccurrences(of: "\n", with: " ") : plain
     }
 
     /// Quote line shown in a bubble and in the composer.
