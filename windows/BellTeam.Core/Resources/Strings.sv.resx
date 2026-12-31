@@ -1184,4 +1184,13 @@ Deltagare
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>Nyckeln till krediten på 100 $ kunde inte användas. Kontrollera nyckelinställningarna.</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google är upptaget och kunde inte svara just nu. Vänta lite och skicka igen.</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Skickades inte eftersom ”Använd krediten på 100 $ i OpenCode” är av. Slå på det eller byt till en testmodell.</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Inte levererat till: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Leveransen är inte bekräftad: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Slutförandet är inte bekräftat: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>Stoppade: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Språk som AI talar</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Samma språk som jag skriver</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Används i chatten, godkännandeförfrågningar och uppgiftstitlar. AI:er talar engelska med varandra. En AI som arbetar byter från det första samtalet efter att arbetet är klart.</value></data>
 </root>

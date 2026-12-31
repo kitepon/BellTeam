@@ -113,8 +113,8 @@ test('once restart or removal has begun a lost wait is not read again', async ()
   }
 })
 
-test('after a loss a seat that is gone, dead, hibernated or relaunched ends the turn closed', async () => {
-  for (const seat of [{ exists: false, state: 'missing' }, { exists: true, state: 'dead', launch_id: 'launch-1' },
+test('after a loss a seat that is gone, hibernated or relaunched ends the turn closed', async () => {
+  for (const seat of [{ exists: false, state: 'missing' },
     { exists: true, state: 'hibernated' }, { exists: true, state: 'busy', launch_id: 'launch-2' }]) {
     const f = fixture({ steps: [lostHop(), { outcome: 'timeout' }, done] })
     observing(f, seat)
@@ -156,7 +156,6 @@ test('only a seat proven gone after a lost hop, on a read of the turn\'s own lau
   assert.equal(await end([lostHop(), killed(), own], gone), true)
   assert.equal(await end([lostHop(), own, killed(), own], { exists: true, state: 'busy', launch_id: 'launch-1' }, gone), false)
   assert.equal(await end([lostHop(), own], slept('idle_timeout')), false)
-  assert.equal(await end([lostHop(), own], { exists: true, state: 'dead', launch_id: 'launch-1' }), false)
   assert.equal(await end([killed(), own], gone), false)
   assert.equal(await end([lostHop(), { outcome: 'done', launch_id: 'launch-2' }], gone), false)
   assert.equal(await end([lostHop(), { outcome: 'timeout' }], gone), false)

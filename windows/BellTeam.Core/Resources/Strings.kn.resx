@@ -1184,4 +1184,13 @@ AI ಪ್ರಕಾರ: {7}
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>$100 ಕ್ರೆಡಿಟ್‌ನ ಕೀ ಬಳಸಲಾಗಲಿಲ್ಲ. ಕೀ ಸೆಟ್ಟಿಂಗ್ ಪರಿಶೀಲಿಸಿ.</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google ಕಾರ್ಯನಿರತವಾಗಿರುವುದರಿಂದ ಈಗ ಉತ್ತರಿಸಲಾಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಕಾದು ಮತ್ತೆ ಕಳುಹಿಸಿ.</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>“OpenCode ನಲ್ಲಿ $100 ಕ್ರೆಡಿಟ್ ಬಳಸಿ” ಆಫ್ ಇರುವುದರಿಂದ ಕಳುಹಿಸಿಲ್ಲ. ಅದನ್ನು ಆನ್ ಮಾಡಿ, ಅಥವಾ ಪ್ರಾಯೋಗಿಕ ಮಾಡೆಲ್‌ಗೆ ಬದಲಿಸಿ.</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>ಇವರಿಗೆ ತಲುಪಿಲ್ಲ: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>ತಲುಪಿದ್ದು ಖಚಿತವಾಗಿಲ್ಲ: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>ಪೂರ್ಣಗೊಂಡಿದ್ದು ಖಚಿತವಾಗಿಲ್ಲ: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>ನಿಲ್ಲಿಸಲಾಗಿದೆ: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI ಮಾತನಾಡುವ ಭಾಷೆ</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>ನಾನು ಬರೆಯುವ ಭಾಷೆಗೆ ಅನುಗುಣವಾಗಿ</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>ಚಾಟ್, ಅನುಮೋದನೆ ವಿನಂತಿಗಳು ಮತ್ತು ಕಾರ್ಯ ಶೀರ್ಷಿಕೆಗಳಿಗೆ ಬಳಸಲಾಗುತ್ತದೆ. AIಗಳು ತಮ್ಮೊಳಗೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತನಾಡುತ್ತವೆ. ಕೆಲಸದಲ್ಲಿರುವ AI ಆ ಕೆಲಸ ಮುಗಿದ ನಂತರದ ಮೊದಲ ಸಂಭಾಷಣೆಯಿಂದ ಬದಲಾಗುತ್ತದೆ.</value></data>
 </root>

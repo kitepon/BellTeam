@@ -1184,4 +1184,13 @@ Membri participanți
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>Cheia pentru creditul de 100 $ nu a putut fi folosită. Verificați setările cheii.</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google este aglomerat și nu a putut răspunde acum. Așteptați puțin și trimiteți din nou.</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Nu s-a trimis, deoarece „Folosește creditul de 100 $ în OpenCode” este dezactivat. Activați opțiunea sau treceți la un model de probă.</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Nelivrat către: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Livrare neconfirmată: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Finalizare neconfirmată: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>Oprit: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Limba vorbită de AI</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Limba în care scriu</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Folosită în chat, în cererile de aprobare și în titlurile sarcinilor. AI-urile vorbesc între ele în engleză. Un AI care lucrează trece la noua limbă de la prima conversație după terminarea acelei lucrări.</value></data>
 </root>

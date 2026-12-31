@@ -1184,4 +1184,13 @@ Membri
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>Non è stato possibile usare la chiave del credito di 100 $. Controlla le impostazioni della chiave.</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google è sovraccarico e non ha potuto rispondere. Attendi un momento e invia di nuovo.</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Non inviato perché «Usa il credito di 100 $ in OpenCode» è disattivato. Attivalo o passa a un modello di prova.</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Non consegnato a: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Consegna non confermata: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Completamento non confermato: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>Interrotti: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Lingua parlata dalle IA</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>La lingua in cui scrivo</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Usata per la chat, le richieste di approvazione e i titoli delle attività. Le IA comunicano tra loro in inglese. Un’IA al lavoro cambia a partire dalla prima conversazione dopo la fine di quel lavoro.</value></data>
 </root>

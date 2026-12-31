@@ -1184,4 +1184,13 @@ Ahli terlibat
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>Kunci untuk kredit $100 tidak dapat digunakan. Semak tetapan kunci.</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google sedang sibuk dan tidak dapat menjawab sekarang. Tunggu sebentar dan hantar semula.</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Tidak dihantar kerana “Guna kredit $100 dalam OpenCode” dimatikan. Hidupkannya, atau tukar kepada model percubaan.</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Tidak dihantar kepada: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Penghantaran tidak disahkan: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Penyiapan tidak disahkan: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>Dihentikan: {0}</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Bahasa yang digunakan AI</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Ikut bahasa yang saya tulis</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Digunakan untuk sembang, permintaan kelulusan dan tajuk tugas. AI berbual sesama sendiri dalam bahasa Inggeris. AI yang sedang bekerja akan bertukar mulai perbualan pertama selepas kerja itu selesai.</value></data>
 </root>
