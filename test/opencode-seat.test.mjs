@@ -61,6 +61,15 @@ test('model list: credit models and the key only while the switch is on', async 
   assert.deepEqual(seen, [[['google-ai-plan'], false], [['google-ai-plan', 'google'], true]])
 })
 
+test('model list: a session that cannot open names the sign-in step; other errors stay', async () => {
+  const fail = text => new LiveModelCatalog({ openCode: off, harnesses: ['opencode'], cwd: '/srv/x', log: () => {},
+    client: () => ({ seatProject: '/srv/x', close: async () => {}, call: async () => { throw new Error(text) } }) }).forHarness('opencode')
+  const refused = 'MODEL_CATALOG_UNAVAILABLE: Cannot get the model list of OpenCode: '
+  await assert.rejects(fail(`${refused}reason=provider_unavailable Internal error`), { code: 'MODEL_CATALOG_UNAVAILABLE', message: /にまだログインしていません/u })
+  await assert.rejects(fail(`${refused}reason=sign_in_required Authentication required`), { message: /Googleのログインが切れました/u })
+  await assert.rejects(fail(`${refused}opencode acp stopped answering; reason=sign_in_required`), { message: /stopped answering/u })
+})
+
 test('a restart resume that cannot open its session carries the plain reason', async () => {
   const transport = new AitermTransport({ client: { launchOptions: async () => ({}), call: async () => {} } })
   const bot = { id: 'bot-1', harness: 'opencode', model: 'google-ai-plan/m', project: '/p' }

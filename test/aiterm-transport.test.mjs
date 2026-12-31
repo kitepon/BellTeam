@@ -1360,7 +1360,7 @@ test('エラーで終わった見つけたターンは、Aitermが返した理�
   const said = []
   await transport.watchSeatTurns([bot], { onInterim: (botId, groupId, words) => said.push(...words) })
   await transport.idle(bot.id)
-  assert.deepEqual(said, [{ text: 'AITERM_TURN_ERROR: stream disconnected', kind: 'error' }])
+  assert.deepEqual(said, [{ text: 'stream disconnected', kind: 'error' }])
   // エラーの知らせは回答の文ではないので、出した文には数えない。
   assert.deepEqual(transport.shownInSelfTurn(bot.id).words, [])
 })

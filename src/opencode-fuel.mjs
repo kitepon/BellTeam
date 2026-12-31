@@ -35,9 +35,9 @@ export function openCodeFailureRow(model, reason) {
   const code = TURN_CODES[providerOf(model)]?.[reason]
   return code ? row(code) : null
 }
-// A launch or resume that could not open its session names the reason only in Aiterm's refusal text, directly after the
-// error code; OpenCode's own message later in the text can contain anything.
-const OPEN_REFUSAL = /^.*?\bAGENT_(?:MACHINE_UNAVAILABLE|RESUME_FAILED)\b(?:: reason=(provider_unavailable|sign_in_required)\b)?/su
+// A launch, resume or model-list read that could not open its session names the reason only in Aiterm's refusal text,
+// directly after the error code; OpenCode's own message later in the text can contain anything.
+const OPEN_REFUSAL = /^.*?\b(?:AGENT_(?:MACHINE_UNAVAILABLE|RESUME_FAILED)|MODEL_CATALOG_UNAVAILABLE: Cannot get the model list of OpenCode)\b(?:: reason=(provider_unavailable|sign_in_required)\b)?/su
 export const openCodeLaunchRow = (model, error) => openCodeFailureRow(model, OPEN_REFUSAL.exec(String(error?.message ?? ''))?.[1])
 
 export async function openCodeCreditOn(openCode) {

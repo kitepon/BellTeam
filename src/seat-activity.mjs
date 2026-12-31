@@ -148,6 +148,7 @@ export class SeatTurnWatch {
     this.bot = bot
     this.nativeSession = session
     this.turnId = turn.turn_id
+    this.launchId = turn.launch_id ?? null
     this.follows = true
     this.startedAt = turn.started_at ?? now
     this.info = { context: 'self', contextId: bot.id, groupId, target: bot.id }

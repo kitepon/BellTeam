@@ -17,7 +17,7 @@ const waitOutcomes = new Set(['done', 'running', 'timeout', 'closed', 'error', '
 export const isProcessCode = code => typeof code === 'string' && (processCodes.has(code) || Object.hasOwn(constants.errno, code))
 export const isWaitOutcome = outcome => waitOutcomes.has(outcome)
 
-const turnCodes = new Set([...waitOutcomes, 'undefined'].map(value => 'AITERM_TURN_' + value.toUpperCase()))
+const turnCodes = new Set([...waitOutcomes, 'undefined', 'cli_exited'].map(value => 'AITERM_TURN_' + value.toUpperCase()))
 
 const waitFailureKinds = new Set(['process_probe', 'tmux', 'metadata', 'stale_generation', 'input_invalid', 'input_changed', 'other'])
 
