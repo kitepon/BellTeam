@@ -644,8 +644,41 @@ public sealed partial class SettingsWindow
             group.Add(Row(line));
         }
         page.Children.Add(FormSection(LinuxStrings.SettingsPages_DisplayPage_2, group, LinuxStrings.SettingsPages_DisplayPage_7)); page.Children.Add(notice);
+        // Above the app's own 44-row language list, so it is seen without scrolling; its place is reserved before the read.
+        var ownerLanguage = AppendOwnerLanguageAsync(page, token);
         page.Children.Add(SettingsLanguage.Section(store));
+        await ownerLanguage;
         await AppendFeatureSectionAsync(page, LinuxStrings.Settings_Heading_ThinkingDisplay, token, "thinkingDisplay");
+    }
+
+    // The language AIs write to the user in (owner-language.md), not the app's display language. Shown only when the server has the setting.
+    private async Task AppendOwnerLanguageAsync(Panel page, CancellationToken token)
+    {
+        var api = workspace.Planning; var holder = new StackPanel(); page.Children.Add(holder);
+        try
+        {
+            var stored = (await api.OwnerAsync(token)).Owner.Language; token.ThrowIfCancellationRequested();
+            if (stored is null) return;
+            var options = new[] { new FormOption("", CoreStrings.OwnerLanguage_Match) }.Concat(AppLanguage.Choices.Select(choice => new FormOption(choice.Id, choice.Autonym)));
+            var combo = EditorFormView.Popup(CoreStrings.OwnerLanguage_Title, options, stored);
+            var notice = new StackPanel();
+            combo.SelectionChanged += async (_, _) =>
+            {
+                if (combo.SelectedId() is not { } id || id == stored) return;
+                notice.Children.Clear(); combo.IsEnabled = false;
+                try
+                {
+                    var (value, error) = await api.ChooseOwnerLanguageAsync(id, stored, Token);
+                    stored = value; combo.SelectId(value);
+                    if (error is not null) notice.Children.Add(Banner(ErrorText(error)));
+                }
+                catch (OperationCanceledException) when (Token.IsCancellationRequested) { }
+                finally { combo.IsEnabled = true; }
+            };
+            holder.Children.Add(FormSection(null, new GroupCard(EditorFormView.Labeled(CoreStrings.OwnerLanguage_Title, combo)), CoreStrings.OwnerLanguage_Note)); holder.Children.Add(notice);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception error) { holder.Children.Add(Banner(ErrorText(error))); }
     }
 
     // ---- 利用と課金 ----
