@@ -99,7 +99,7 @@ reportErrorは任意constructor引数。設定失敗は`SERVER_MODEL_CONFIGURATI
 
 A turn that the transport followed to its terminal and that ended with a harness error rejects with an Error that carries:
 - `turnCompleted: true`;
-- `waitOutcome: 'error' | 'rate_limited'`;
+- `waitOutcome: 'error' | 'rate_limited'` (`'closed'` for a seat proven gone after a lost link, below; it keeps `delivery-tracking.v1`);
 - `failureCategory: 'rate_limited' | 'capacity' | 'transient' | 'other' | null` (Aiterm `failure.category`);
 - `recoveryFailure`, only when continuation may run;
 - message `AITERM_TURN_ERROR: …` / `AITERM_TURN_RATE_LIMITED: …` and `limitText`. These are raw vendor text: diagnostics never keep them.
@@ -355,19 +355,23 @@ The check comes only after a read, so a turn that ended before the terminal went
 
 ### A seat proven gone after a lost link is a turn end, not a lost end (bug-39f23a1d88ed-r57)
 
-Fact: 2026-12-31 22:51 JST a terminal (fox-windows) was restarted from the Start menu during a turn. The wait was lost (ssh) at 22:52:42, read again, returned at 23:02:51, and `pty_observe` answered hibernated. The end was known, but the rules still filed `SERVER_TURN_TRACKING_FAILED`.
+Fact: 2026-12-31 22:51 JST a terminal (fox-windows) was restarted from the Start menu during a turn. The wait was lost (ssh) at 22:52:42, read again, returned at 23:02:51, and `pty_observe` answered that the seat was gone. The end was known, but the rules still filed `SERVER_TURN_TRACKING_FAILED`.
 
-Rule: when the loop lost the **SSH hop** (not only a locally killed reader) and has not seen the seat alive since, and the seat is then proven `missing`, `hibernated` or relaunched, the turn **ended with the seat**. The `closed` error carries `turnCompleted: true` (the existing "Turn-end failure" field). Nothing new is filed.
+Rule: the turn **ended with the seat** only when all three hold: the loop lost the **SSH hop** (not only a locally killed reader) and has not seen the seat alive since; the last read was of the **receipt's own launch** and answered `timeout` / `running`; and `pty_observe` then showed the seat gone or relaunched. The `closed` error then carries `turnCompleted: true` (the existing "Turn-end failure" field) and nothing is filed.
 
 | `closed` reached by | `turnCompleted` | Reports |
 | --- | --- | --- |
-| hop lost, then `missing` / `hibernated` / relaunched (observe, or the result's `launch_id`) | true | none |
-| hop lost, then `dead` (the pane or CLI exited, can be a crash) | absent | unchanged: tracking failure |
+| hop lost, own-launch `timeout` / `running`, then `missing`, `hibernated` with reason `native_vanished`, or relaunched | true | none |
+| hop lost, then `hibernated` with reason `idle_timeout` (a deliberate sleep needs a settled turn, so an end our read did not find is really unknown) | absent | unchanged: tracking failure |
+| hop lost, then `dead` (the pane or CLI exited, can be a crash) | absent | unchanged |
+| the wait result names another `launch_id`, whatever its outcome (`aiterm-wait` without `--launch` reads the current launch, so this turn's record was never looked at), or names none | absent | unchanged |
 | only a killed reader (the terminal stayed connected), any seat answer | absent | unchanged |
-| no wait lost (Aiterm says `closed`, or another `launch_id`) | absent | unchanged |
+| no wait lost, or the seat was seen alive after the loss | absent | unchanged |
 | our restart / member removal | — | unchanged: `BOT_STOPPED` |
 
-Effects of `turnCompleted: true`, all existing behaviour of a turn-end failure: `delivery_wait`, `seat_watch` and `delivery_completion` file nothing; the failed status has no `delivery-tracking.v1` and carries `turnCompleted: true`, so the parent receipt files nothing (`direct-receipt-assembly.mjs`, no change there); the job is `nativeTerminal`, so `SeatActivity` is released at once. One stderr line records the end: `BellTeam Aiterm: turn ended with the seat (<state>): <session>`. The words and no-resend are unchanged.
+Effects of `turnCompleted: true`: `delivery_wait`, `seat_watch`, `delivery_completion`, the parent receipt (`direct-receipt-assembly.mjs`, no change there) and `recordDeliveryFailure` file nothing; the job is `nativeTerminal`, so `SeatActivity` is released at once. **The failed status still carries `delivery-tracking.v1`** (accepted / completion unknown) for this end (`waitOutcome: 'closed'` with `turnCompleted`): the input was accepted and may have done part of the work, and the apps choose the label by it. The words and no-resend are unchanged. One stderr line records the end with state, reason and seconds since the first lost hop: `BellTeam Aiterm: turn ended with the seat (<state>, <reason>, <n>s after the lost hop): <session>`.
+
+**Known limit:** exit 255 is also what a kill on the terminal itself looks like, and the hop stays lost until the seat is next seen, up to one read (600 s) after a short network cut. A real crash in either case files nothing; the conversation and the sender are still told, and the stderr line finds the case.
 
 Loop state: `lost` becomes none / killed / hop. A hop makes it `hop`; a later kill keeps `hop`; seeing the seat alive clears it.
 
@@ -380,8 +384,8 @@ stateDiagram-v2
   Hop --> Hop: reader killed
   Killed --> None: seat seen alive
   Hop --> None: seat seen alive
-  Hop --> EndKnown: missing / hibernated / relaunched (turnCompleted, no report)
-  Hop --> EndReported: dead (closed, reported)
+  Hop --> EndKnown: own-launch read, then missing / native_vanished / relaunched (turnCompleted, no report)
+  Hop --> EndReported: dead, idle_timeout, or a result naming another launch (closed, reported)
   Killed --> EndReported: seat gone (closed, reported)
   None --> EndReported: Aiterm closed (reported)
 ```

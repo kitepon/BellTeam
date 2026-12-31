@@ -2267,7 +2267,9 @@ export class AitermTransport {
         if (durableReceipt && !job.receipt && !job.stopped && !job.inputMayHaveStarted && !sendOutcomeUnknown(error) && !returnedExecutionError(error.executionError))
           (error = writable(error)).executionError = { schema: 'aiterm.execution-error.v1', code: 'EXECUTION_UNCONFIRMED', effect: 'not_started', follow_up: 'none' }
         // Accepted input remains accepted when only its completion tracking fails.
-        const tracking = job.receipt && !job.stopped && !job.nativeTerminal && !error.turnCompleted
+        // A turn that ended with its seat keeps the accepted / completion-unknown label; turnCompleted alone silences its reports.
+        const seatEnded = error.turnCompleted === true && error.waitOutcome === 'closed'
+        const tracking = job.receipt && !job.stopped && (seatEnded || !job.nativeTerminal && !error.turnCompleted)
           ? [{ schema: 'bellteam.delivery-tracking.v1', admission: 'accepted', completion: 'unknown' }] : []
         const stage = job.deliveryStage ?? 'BOT_DELIVERY_FAILED'
         // Same safe fields the conversation writer stores; built here so the execution closure imports no conversation file.
@@ -2293,7 +2295,7 @@ export class AitermTransport {
           if (!limited && !job.stopped && !awaitingUser && !swapped && !remoteProof && error.code !== 'BOT_IMAGE_UNSUPPORTED' && error.code !== 'BOT_MEMORY_PRESSURE') await this.noticeSenderOfFailure(info, bot, stage, error)
           if (!acknowledged && !job.stopped && !awaitingUser && !swapped && error.code !== 'BOT_IMAGE_UNSUPPORTED' && error.code !== 'BOT_MEMORY_PRESSURE' && !remoteProof
             // delivery-failure-report.md: the receipt holder (direct-receipt-assembly) is the only reporter of its delivery.
-            && !durableReceipt) await this.recordDeliveryFailure(bot.id, info.groupId ?? job.id, stage, aitermFailureCause(error),
+            && !durableReceipt && !seatEnded) await this.recordDeliveryFailure(bot.id, info.groupId ?? job.id, stage, aitermFailureCause(error),
               { accepted: tracking.length > 0, outcomeUnknown: sendOutcomeUnknown(error) })
         } catch (callbackError) { if (!conversationDelivery) throw callbackError }
         finally { if (!acknowledged) rejectAcceptance(error) }
@@ -3581,7 +3583,7 @@ export class AitermTransport {
     })
   }
 
-  // Parks when the engine leaves; null = nothing proven.
+  // Parks when the engine leaves; 'there', { state, reason } when the seat is gone, or null = nothing proven.
   async #seatAfterLoss(launchId, session, signal, client) {
     const leaving = this.leaving.signal, end = signal ? AbortSignal.any([signal, leaving]) : leaving
     if (end.aborted) return leaving.aborted ? parked() : null
@@ -3590,7 +3592,8 @@ export class AitermTransport {
     catch { return leaving.aborted ? parked() : null }
     if (leaving.aborted) return parked()
     const relaunched = Boolean(launchId && seat?.launch_id && seat.launch_id !== launchId)
-    if (relaunched || seat?.exists === false && seat.state === 'missing' || seat?.state === 'hibernated' || seat?.state === 'dead') return 'gone'
+    if (relaunched) return { state: 'relaunched' }
+    if (seat?.exists === false && seat.state === 'missing' || seat?.state === 'hibernated' || seat?.state === 'dead') return { state: seat.state, reason: seat.reason }
     return seat?.exists === true && ['busy', 'idle', 'blocked'].includes(seat.state) && (!launchId || seat.launch_id === launchId) ? 'there' : null
   }
 
@@ -3598,6 +3601,7 @@ export class AitermTransport {
     const idle = () => (this.machineStreams.idleFor(session) ?? 0) >= STREAM_IDLE_SETTLE_MS
     let kills = 0 // consecutive lost waits: killed from outside, or the SSH hop
     let lost = false // a wait was lost and the seat has not been seen alive since
+    let hopAt = null // first lost SSH hop since the seat was last seen
     while (!signal?.aborted) {
       let result
       try { result = await this.waitStep(receipt, signal, session, client) } catch (error) {
@@ -3608,6 +3612,7 @@ export class AitermTransport {
         const stopIfClosing = () => { if (job?.seatClosing === true) { job.markStopped(); throw stoppedError() } }
         stopIfClosing()
         lost = true
+        if (hop) hopAt ??= Date.now()
         kills += 1
         // Only once the short delays are used up: the answer may still be unread after an early kill.
         if (kills >= this.killedWaitDelays.length && idle()) throw unsettledTurn()
@@ -3617,13 +3622,20 @@ export class AitermTransport {
         continue
       }
       kills = 0
+      let endedWithSeat = false
       if (receipt.launch_id && result.launch_id && receipt.launch_id !== result.launch_id) result = { outcome: 'closed' }
       else if (lost && (result.outcome === 'timeout' || result.outcome === 'running')) {
         // wait-contract.md "A terminal that comes back without the seat": aiterm-wait only reads records and never says so.
         const seat = await this.#seatAfterLoss(receipt.launch_id ?? result.launch_id, session, signal, client)
         if (signal?.aborted) break
-        if (seat === 'gone') result = { outcome: 'closed' }
-        else if (seat === 'there') lost = false
+        if (seat === 'there') { lost = false; hopAt = null }
+        else if (seat) {
+          // wait-contract.md "A seat proven gone after a lost link": only a read of this turn's own launch proves it had not ended.
+          endedWithSeat = hopAt !== null && Boolean(receipt.launch_id) && result.launch_id === receipt.launch_id
+            && (seat.state === 'relaunched' || seat.state === 'missing' || seat.state === 'hibernated' && seat.reason === 'native_vanished')
+          if (endedWithSeat) process.stderr.write(`BellTeam Aiterm: turn ended with the seat (${seat.state}, ${seat.reason ?? 'no reason'}, ${Math.round((Date.now() - hopAt) / 1000)}s after the lost hop): ${session}\n`)
+          result = { outcome: 'closed' }
+        }
       }
       const recoveryFailure = recoverableTurnFailure(receipt, result)
       if (recoveryFailure?.quotaSource && await this.matchFallbackQuotaSession(job, receipt, result))
@@ -3645,7 +3657,7 @@ export class AitermTransport {
       // Aiterm's failure = {kind, probe, code, signal} (Elegg t00c1); only the closed kind and code tokens are kept.
       const failure = envelopeCode && result.failure && typeof result.failure === 'object' ? result.failure : null
       const waitFailure = returnedWaitFailure(failure)
-      throw Object.assign(new Error(`AITERM_TURN_${String(result.outcome).toUpperCase()}`), { waitOutcome: result.outcome, ...(envelopeCode ? { waitFailureCode: envelopeCode } : {}), ...(waitFailure ? { waitFailure } : {}) })
+      throw Object.assign(new Error(`AITERM_TURN_${String(result.outcome).toUpperCase()}`), { waitOutcome: result.outcome, ...(endedWithSeat ? { turnCompleted: true } : {}), ...(envelopeCode ? { waitFailureCode: envelopeCode } : {}), ...(waitFailure ? { waitFailure } : {}) })
     }
     throw new Error('AITERM_WAIT_STOPPED')
   }
