@@ -677,3 +677,16 @@ Screen text: title 古いデータ. Choices 削除（既定）/ Google Drive / N
 | Replacing (`File.Move` overwrite) | done | wait 10 ms, Replacing | throw | throw | old or new file, never a partial one |
 
 Why the replace waits: on Windows another process can hold the file for a moment and Windows signals no release (FOX probe: 61 refusals in 400,000 saves, all cleared within 28 ms). Only this step repeats.
+
+## Event refresh state (target of the machine)
+
+| State | Event | Next state |
+|---|---|---|
+| idle | server event | reading (read the list) |
+| reading | server event | reading, one more asked |
+| reading | read answers | idle |
+| reading, one more asked | read answers | spacing |
+| spacing | 1 s passes | reading (read the list) |
+| spacing | server event | spacing (absorbed by the coming read) |
+| reading or reading, one more asked | read fails | idle, event stream cancelled and reconnects |
+| any busy state | connection cancelled | idle |
