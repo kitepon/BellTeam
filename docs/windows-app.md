@@ -97,6 +97,32 @@ installerは、横にソースが無い時（公開版から取った時）に�
 3. foxで`pwsh -NoProfile -File scripts/publish-windows-app.ps1 -Dist <フォルダ> -Commit <sha>`を実行する（commitがorigin/mainの祖先であることを確かめ、タグを動かし、4つのファイルをghで置き換える。題名は「BellTeam Windows app <版>」）。
 4. 公開版のinstallerを取って実行し、導入されたexeの版が公開した版であることを確かめる。
 
+### 版の公開の機能図
+
+```mermaid
+flowchart LR
+  Version[BellTeam.App.csprojのVersion] --> Package[package-windows-app.ps1] --> Publish[publish-windows-app.ps1] --> Release[公開版 windows-app] --> Install[install-windows.ps1]
+```
+
+### 版の公開のデータの流れ
+
+```mermaid
+flowchart LR
+  Commit[origin/mainのcommit] --> Zip[x64とarm64のzip・SHA256SUMS・installer]
+  Secret[コミットしないgoogle-desktop-oauth.json] --> Zip
+  Zip --> Tag[タグwindows-appと4ファイル]
+  Tag --> Exe[利用者のexeと版]
+```
+
+### 版の公開の状態
+
+| 状態 | 出来事 | 次の状態 |
+| --- | --- | --- |
+| 前の版が公開中 | Versionを上げたcommitがmainに入る | 前の版が公開中（公開待ち） |
+| 公開待ち | ビルドか公開が失敗・中断 | 前の版が公開中。手順を最初からやり直す |
+| 公開待ち | publish成功 | 新しい版が公開中 |
+| 新しい版が公開中 | 利用者がinstallerを実行し照合が合わない | 何も入れずに終了。もう一度実行する |
+
 版は手で上げる：利用者に見える変更を公開する時は、同じPRで`BellTeam.App.csproj`の`Version`を上げる。
 
 ## 開発と確認
