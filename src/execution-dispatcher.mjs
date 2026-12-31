@@ -466,6 +466,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
       phase = 'retired'
       // harness-accounts.md: a retired engine's reset timer must not write its stale registry at a later reset.
       accounts.close()
+      await accounts.writing // a queued registry write (an accepted input) lands before this engine reports closed
       if (continuation) { const closing = continuation.close(); if (!shutdown) await closing }
       return { closed: true }
     } catch (error) {

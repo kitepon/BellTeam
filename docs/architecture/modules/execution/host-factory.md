@@ -165,7 +165,7 @@ stateDiagram-v2
   Running --> HandedOver: quiesce(handover), exportState
   HandedOver --> Retired: own jobs and watches settled, pending 0, disconnect
   HandedOver --> Running: quiesce or export failed, resume
-  Retired --> [*]: nothing is written by this engine afterwards
+  Retired --> [*]: its queued account-registry writes have landed
 ```
 
 ## Busy exchange handover (2026-11-08, superseded by the section above)
