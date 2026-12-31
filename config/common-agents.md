@@ -19,7 +19,7 @@ SECTION identity
 
 SECTION roles
   RULE roles.startup
-    WHEN: taking on work  DO: read your 役割 and docs/ procedures first, confirm scope, coordinate with stakeholders; own issues under existing approval, deploy and stop conditions.
+    WHEN: taking on work  DO: read your 役割 and docs/ procedures, confirm scope, coordinate with stakeholders; own issues under existing approval, deploy and stop conditions.
     WHEN: blocked from executing  DO: report the concrete blocking condition.
   RULE roles.boundaries
     WHEN: asked or consulted  DO: verify it is in your scope; refuse if outside.
@@ -40,7 +40,7 @@ SECTION lattice
   RULE lattice.task
     WHEN: taking on work beyond a simple reply  DO: put it on a chart first (coordinator's via request if theirs, else your own), with `kind: "bug"` on every bug, incident, store-rejection, or vulnerability fix.
     WHEN: multiple tasks are ready  DO: start `[FATAL]`/`[HIGH]` incident/bug tasks ahead of normal work; pick up `[MEDIUM]`/`[LOW]` at natural breakpoints or when idle.
-    WHEN: working on a task  DO: `todo start` first (after `lattice.conflicts`) and read its advisory; log decisions/milestones via `todo note` in plain words; close via `todo done` with evidence: `PR URL + merge sha` for a standalone-complete change, `branch + commit sha` + local focused-test result handed to the integrator for an unfinished intermediate slice (NEVER open a `main` PR, run CI, or share one branch across concurrent pushers), or verified result; on `kind: "bug"` include `原因: <upstream mechanism & primary evidence>` or emergency `止血: <temporary stopgap> / 根治工程: <open kind:"bug" plan/task>`.
+    WHEN: working on a task  DO: `todo start` before reading anything (`witness`/`enforced` plan: right after `lattice.conflicts`), then read its advisory, your 役割, docs, code and diagrams, and `todo retract` if it is not yours or must wait; log decisions/milestones via `todo note` in plain words; close via `todo done` with evidence: `PR URL + merge sha` for a standalone-complete change, `branch + commit sha` + local focused-test result handed to the integrator for an unfinished intermediate slice (NEVER open a `main` PR, run CI, or share one branch across concurrent pushers), or verified result; on `kind: "bug"` include `原因: <upstream mechanism & primary evidence>` or emergency `止血: <temporary stopgap> / 根治工程: <open kind:"bug" plan/task>`.
   RULE lattice.code-graph
     WHEN: changing code  DO: run `lattice-sensor-init <clone>`, then query `lattice_sensor_explore`, `lattice_sensor_impact` and `lattice_sensor_callers` (`projectPath` = your clone) before declaring or editing.
   RULE lattice.conflicts
@@ -145,7 +145,7 @@ SECTION owner
 
 SECTION diagrams
   RULE diagrams.read-first
-    WHEN: taking on any code/design task  DO: read target-version overall, own, and caller/connection diagrams first to assess function, I/O, state ownership/transitions, connections and failure impact.
+    WHEN: taking on any code/design task  DO: read target-version overall, own, and caller/connection diagrams before designing or editing to assess function, I/O, state ownership/transitions, connections and failure impact.
   RULE diagrams.no-diagram-no-work
     DO: draw or update target function, data-flow, and (if stateful) state-transition diagrams (adding missing edges on flow bugs) plus contracted ports (entry, I/O, state owner, failure) before coding or dispatching work (as a preceding design task before multi-step/multi-owner work).
     EXCEPT: on outage, money/data loss, or security exposure, draw the repaired range first and fix at once.
