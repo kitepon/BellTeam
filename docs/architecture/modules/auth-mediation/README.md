@@ -841,7 +841,9 @@ Cause (2027-01-01): usage was busy, `secret.get` passed its 30 s limit, was repo
 
 The answer to the caller still says `cache: 'hit'`; only the audit line says `cache: 'stale'`, with `op_class` = the failed read's class, or `read_running` when no read has failed yet.
 
-| State of one item | Event | Next state |
+### Held key: states
+
+| State | Event | Next state |
 | --- | --- | --- |
 | none | read succeeds, cache period above 0 | fresh |
 | none | read fails | none (the failure is answered) |
@@ -858,6 +860,8 @@ The answer to the caller still says `cache: 'hit'`; only the audit line says `ca
 | any | child restart | none |
 
 `token.set` and `token.clear` flush before and after the store call, so a failing or slow store cannot keep items usable.
+
+### Held key: data flow
 
 ```mermaid
 flowchart LR
