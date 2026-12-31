@@ -63,7 +63,8 @@ export async function readModel(repo, commit) {
   if (!c4.length) return null
   const manifests = tracked.filter(path => path.startsWith(`${MODULES}/`) && path.endsWith('/module.json') && path.split('/').length === 5)
   const machineFiles = tracked.filter(path => path.endsWith('.machine.json'))
-  const pages = tracked.filter(path => path.endsWith('.md'))
+  // rag/ keeps copies of outside documents; the README files at the root introduce the product to visitors. Neither is a design diagram of ours.
+  const pages = tracked.filter(path => path.endsWith('.md') && !path.startsWith('rag/') && !/^README(?:\.\w+)?\.md$/u.test(path))
   const text = readFiles(repo, commit, [...c4, ...manifests, ...machineFiles, ...pages])
 
   const findings = []
@@ -81,6 +82,7 @@ export async function readModel(repo, commit) {
   const isModule = one => one.kind === 'module' || one.kind === 'external'
   const units = [...owners].map(([id, manifest]) => ({ id, source: [...manifest.source, `${MODULES}/${id}/`] }))
   const isTest = path => TESTS.some(glob => matchesGlob(path, glob))
+  const hasCode = new Set(tracked.filter(path => CODE.test(path) && !isTest(path)).map(path => ownerIn(units, path)))
 
   // Elements
   for (const one of elements) {
@@ -93,7 +95,7 @@ export async function readModel(repo, commit) {
       if (!manifest) add('module_unknown', [one.id], { ...here, detail: `there is no ${MODULES}/${one.id}/module.json`, write: 'use the directory name of the module as its id' })
       else if (Boolean(manifest.external) !== (one.kind === 'external')) add('module_kind', [one.id], { ...here, detail: `module.json says external: ${Boolean(manifest.external)}, the diagram says ${one.kind}`, write: 'make both the same' })
     }
-    if (one.kind === 'port' && owners.get(module)?.source.length && !list(one.metadata?.entry).length) add('port_without_entry', [one.id], { ...here, detail: `port "${one.id}" names no code`, write: "add metadata { entry 'path#symbol' } to the port" })
+    if (one.kind === 'port' && hasCode.has(module) && !list(one.metadata?.entry).length) add('port_without_entry', [one.id], { ...here, detail: `port "${one.id}" names no code`, write: "add metadata { entry 'path#symbol' } to the port" })
   }
   for (const id of owners.keys()) if (!elements.some(one => one.id === id)) add('module_not_drawn', [id], { module: id, path: `${MODULES}/${id}/module.json`, detail: `module "${id}" has no element`, write: `add ${MODULES}/${id}/module.c4` })
 
@@ -123,7 +125,7 @@ export async function readModel(repo, commit) {
     if (!['module', 'external', 'part'].includes(kinds.get(one.from))) add('connection_start', [one.from, one.to, one.kind], { ...here, detail: `"${one.kind}" starts at a ${kinds.get(one.from)}`, write: 'start it at the module or at one of its parts' })
     if (one.kind === 'unclassified') add('unclassified', [one.from, one.to], { ...here, detail: 'taken over from the old list; nobody has said how it works', write: 'replace it with calls, injected or wire' })
     if (['injected', 'wire', 'reads', 'writes'].includes(one.kind)) {
-      if (!one.caller.length) add('anchor_missing', [one.from, one.to, one.kind, 'caller'], { ...here, detail: 'no caller', write: "add metadata { caller 'path#symbol' }; only where top-level code does it, name the file alone" })
+      if (!one.caller.length && hasCode.has(source)) add('anchor_missing', [one.from, one.to, one.kind, 'caller'], { ...here, detail: 'no caller', write: "add metadata { caller 'path#symbol' }; only where top-level code does it, name the file alone" })
       if (!data && !one.callee.length && owners.get(target)?.source.length && !owners.get(target).external) add('anchor_missing', [one.from, one.to, one.kind, 'callee'], { ...here, detail: 'no callee', write: "add callee 'path#symbol' to its metadata; only where top-level code does it, name the file alone" })
     }
     if (one.kind === 'writes') writers.set(one.to, (writers.get(one.to) ?? new Map()).set(source, here))
@@ -154,7 +156,6 @@ export async function readModel(repo, commit) {
     if (machine) machineText.set(id, machineToMermaid(machine))
   }
 
-  const hasCode = new Set(tracked.filter(path => CODE.test(path) && !isTest(path)).map(path => ownerIn(units, path)))
   const drawn = Map.groupBy(pages.filter(path => /^\s*`{3}mermaid/mu.test(text.get(path))), path => ownerIn(units, path))
   const describe = module => {
     const file = at.element[module.id].path, own = connections.filter(one => one.from.split('.')[0] === module.id), into = connections.filter(one => one.to.split('.')[0] === module.id)

@@ -33,7 +33,7 @@ test('the manager runs in the child and reaches every neighbor through Body effe
   const bot = { id: 'bot-a', project, harness: 'claude-machine', model: 'm1' }
   const bots = new Map([[bot.id, bot]])
   bots.refresh = async () => {}
-  const launches = []
+  const launches = [], starts = []
   const transport = {
     onCloneTurn: async () => {},
     runClone: async input => { launches.push(input); return { accepted: true } },
@@ -48,7 +48,8 @@ test('the manager runs in the child and reaches every neighbor through Body effe
   const changes = []
   activeCounts.watch(botIds => changes.push(botIds))
   const channel = createSeatClonesParentChannel(ends[0], { generation, onEffect: createSeatClonesEffects({ bots, transport,
-    lattice: () => ({ tasksState: async ({ taskKeys }) => ({ states: Object.fromEntries(taskKeys.map(key => [key, { status: 'ready', openWait: 'none', holderSession: null }])) }) }),
+    lattice: () => ({ tasksState: async ({ taskKeys }) => ({ states: Object.fromEntries(taskKeys.map(key => [key, { status: 'ready', openWait: 'none', holderSession: null }])) }),
+      tasksStart: async input => { starts.push(input); return { started: true } } }),
     processWaits: () => ({ cancelClone: async () => ({ stopConfirmed: true }) }), conversation: {}, workspace: createCloneWorkspacePort({ bots }), activeCounts }) })
   createSeatClonesChildChannel({ event: ends[1], versionId: null, dispatcher: createSeatClonesDispatcher({ createManager: ({ paused, effect }) =>
     createCloneManager({ stateFile: join(dir, 'state.json'), paused, log: () => {}, ...createChildPorts(effect) }) }) })
@@ -63,6 +64,7 @@ test('the manager runs in the child and reaches every neighbor through Body effe
   for (let i = 0; i < 200 && !launches.length; i++) await new Promise(resolve => setTimeout(resolve, 5))
   assert.equal(launches[0].bot.model, 'm1')
   const sessionName = launches[0].sessionName
+  assert.deepEqual(starts, [{ botId: 'bot-a', sessionName, taskKey: 'p/x/1' }])
   const seat = await facade.resolveSession({ sessionName })
   assert.equal(seat.cloneDir, join(project, 'work/.clones', spawnedCloneId))
   assert.equal(existsSync(seat.cloneDir), true)

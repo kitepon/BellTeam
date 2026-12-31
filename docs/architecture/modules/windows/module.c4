@@ -2,34 +2,178 @@ model {
   windows = external 'Windowsアプリ' {
     description 'Windowsクライアント'
     p_public = port 'public' { metadata { entry 'windows/BellTeam.Core/' } }
+
+    app = part 'BellTeam.App (screens)' { metadata { source 'windows/BellTeam.App/' } }
+    core = part 'BellTeam.Core (client and models)' { metadata { source 'windows/BellTeam.Core/' } }
+    peer = part 'BellTeam.PeerChannel (pc/1, built for Linux and Android; Windows uses the Approval Box package)' { metadata { source ['windows/BellTeam.PeerChannel/', 'windows/native/'] } }
+    checks = part 'Tests and UI checks' { metadata { source ['windows/BellTeam.Tests/', 'windows/BellTeam.UiChecks/'] } }
+    packaging = part 'Build, package, publish and install' { metadata { source ['scripts/build-windows-icon.ps1', 'scripts/install-windows.ps1', 'scripts/package-windows-app.ps1', 'scripts/publish-windows-app.ps1', 'scripts/register-windows-firewall.ps1', 'scripts/register-windows-share-target.ps1', 'scripts/uninstall-windows.ps1', 'windows/Packaging/'] } }
+    settings = store 'settings.json of this PC (server address, window, notifications, request ids)'
   }
 
-  windows -[wire]-> system.p_programs 'default browser: link in a decision' { metadata { caller 'windows/BellTeam.App/ApprovalsWindow.cs#Linkified' } }
-  windows -[wire]-> system.p_programs 'default browser: terms and privacy links' { metadata { caller 'windows/BellTeam.App/FirstScreenView.cs#Footer' } }
-  windows -[wire]-> system.p_programs 'default browser: AI sign-in page' { metadata { caller 'windows/BellTeam.App/HarnessAuthenticationWindow.cs#Render' } }
-  windows -[wire]-> system.p_programs 'default browser: link in a message' { metadata { caller 'windows/BellTeam.App/MarkdownView.cs#RenderLink' } }
-  windows -[wire]-> system.p_programs 'default browser: 1Password guide' { metadata { caller 'windows/BellTeam.App/OnePasswordView.cs#LinkButton' } }
-  windows -[wire]-> system.p_programs 'default browser: links on settings pages' { metadata { caller 'windows/BellTeam.App/SettingsPages.cs#OpenLink' } }
-  windows -[wire]-> system.p_programs 'default browser: link on the old data page' { metadata { caller 'windows/BellTeam.App/SettingsRetention.cs#Open' } }
-  windows -[wire]-> system.p_programs 'default browser: setup guide' { metadata { caller 'windows/BellTeam.App/StartupViews.cs#OpenUrl' } }
-  windows -[wire]-> system.p_programs 'Windows optional features settings' { metadata { caller 'windows/BellTeam.App/TerminalsView.cs#OptionalFeaturesButton' } }
-  windows -[wire]-> system.p_programs 'Chrome with a test profile (test sign-in only)' { metadata { caller 'windows/BellTeam.App/TestBrowser.cs#Start' } }
-  windows -[wire]-> system.p_programs 'named pipe to the BellTeam already running on this PC' { metadata { caller 'windows/BellTeam.App/SingleInstance.cs#SingleInstance' } }
-  windows -[wire]-> system.p_programs 'OpenSSH server on this PC, loopback probe' { metadata { caller 'windows/BellTeam.Core/ThisPc.cs#OpenSshAsync' } }
-  windows -[wire]-> system.p_internet 'Cloudflare Access sign-in page in WebView2' { metadata { caller 'windows/BellTeam.App/AccessLogin.cs#WithBrowserAsync' } }
-  windows -[wire]-> system.p_internet 'test page in WebView2 (UI check only)' { metadata { caller 'windows/BellTeam.UiChecks/AccessCookieCheck.cs' } }
-  windows -[wire]-> integration.p_http_sse 'BellTeam server HTTP and SSE' { metadata { caller 'windows/BellTeam.Core/BellApi.cs#BellApi' callee 'src/http-server.mjs#createBellTeamServer' } }
-  windows -[wire]-> web.p_ratchet_rules_api '/api/ratchet-rules' { metadata { caller 'windows/BellTeam.Core/BellApi.cs#BellApi' callee 'src/http-ratchet-rules-api.mjs#createRatchetRulesApi' } }
-  windows -[wire]-> workspace.p_workspace_panel 'workspace panel in WebView2' { metadata { caller 'windows/BellTeam.App/WorkspacePanelWindow.cs#OpenAsync' callee 'src/workspace/http-api.mjs#createWorkspacePublicRoutes' } }
-  windows -[wire]-> approval-box.p_bellteam_client_client_session_on_v1_decisions_a '/v1 through Kitepon.ApprovalBox.Client' { metadata { caller 'windows/BellTeam.App/ClientApprovalSource.cs#Start' } }
-  windows -[wire]-> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'peer channel signal /pc/v1' { metadata { caller 'windows/BellTeam.PeerChannel/SignalClient.cs#FetchMirrorAsync' } }
-  windows -[wire]-> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'peer channel device session' { metadata { caller 'windows/BellTeam.PeerChannel/DeviceSession.cs#DeviceSession' } }
-  windows -[wire]-> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'peer channel device admission' { metadata { caller 'windows/BellTeam.PeerChannel/DeviceAdmission.cs' } }
+  windows.app -[wire]-> system.p_programs 'default browser: link in a decision' { metadata { caller 'windows/BellTeam.App/ApprovalsWindow.cs#Linkified' } }
+  windows.app -[wire]-> system.p_programs 'default browser: terms and privacy links' { metadata { caller 'windows/BellTeam.App/FirstScreenView.cs#Footer' } }
+  windows.app -[wire]-> system.p_programs 'default browser: AI sign-in page' { metadata { caller 'windows/BellTeam.App/HarnessAuthenticationWindow.cs#Render' } }
+  windows.app -[wire]-> system.p_programs 'default browser: link in a message' { metadata { caller 'windows/BellTeam.App/MarkdownView.cs#RenderLink' } }
+  windows.app -[wire]-> system.p_programs 'default browser: 1Password guide' { metadata { caller 'windows/BellTeam.App/OnePasswordView.cs#LinkButton' } }
+  windows.app -[wire]-> system.p_programs 'default browser: links on settings pages' { metadata { caller 'windows/BellTeam.App/SettingsPages.cs#OpenLink' } }
+  windows.app -[wire]-> system.p_programs 'default browser: link on the old data page' { metadata { caller 'windows/BellTeam.App/SettingsRetention.cs#Open' } }
+  windows.app -[wire]-> system.p_programs 'default browser: setup guide' { metadata { caller 'windows/BellTeam.App/StartupViews.cs#OpenUrl' } }
+  windows.app -[wire]-> system.p_programs 'Windows optional features settings' { metadata { caller 'windows/BellTeam.App/TerminalsView.cs#OptionalFeaturesButton' } }
+  windows.app -[wire]-> system.p_programs 'Chrome with a test profile (test sign-in only)' { metadata { caller 'windows/BellTeam.App/TestBrowser.cs#Start' } }
+  windows.app -[wire]-> system.p_programs 'named pipe to the BellTeam already running on this PC' { metadata { caller 'windows/BellTeam.App/SingleInstance.cs#SingleInstance' } }
+  windows.core -[wire]-> system.p_programs 'OpenSSH server on this PC, loopback probe' { metadata { caller 'windows/BellTeam.Core/ThisPc.cs#OpenSshAsync' } }
+  windows.app -[wire]-> system.p_internet 'Cloudflare Access sign-in page in WebView2' { metadata { caller 'windows/BellTeam.App/AccessLogin.cs#WithBrowserAsync' } }
+  windows.checks -[wire]-> system.p_internet 'test page in WebView2 (UI check only)' { metadata { caller 'windows/BellTeam.UiChecks/AccessCookieCheck.cs' } }
+  windows.core -[wire]-> integration.p_http_sse 'BellTeam server HTTP and SSE' { metadata { caller 'windows/BellTeam.Core/BellApi.cs#BellApi' callee 'src/http-server.mjs#createBellTeamServer' } }
+  windows.core -[wire]-> web.p_ratchet_rules_api '/api/ratchet-rules' { metadata { caller 'windows/BellTeam.Core/BellApi.cs#BellApi' callee 'src/http-ratchet-rules-api.mjs#createRatchetRulesApi' } }
+  windows.app -[wire]-> workspace.p_workspace_panel 'workspace panel in WebView2' { metadata { caller 'windows/BellTeam.App/WorkspacePanelWindow.cs#OpenAsync' callee 'src/workspace/http-api.mjs#createWorkspacePublicRoutes' } }
+  windows.app -[wire]-> approval-box.p_bellteam_client_client_session_on_v1_decisions_a '/v1 through Kitepon.ApprovalBox.Client' { metadata { caller 'windows/BellTeam.App/ClientApprovalSource.cs#Start' } }
+  windows.peer -[wire]-> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'peer channel signal /pc/v1' { metadata { caller 'windows/BellTeam.PeerChannel/SignalClient.cs#FetchMirrorAsync' } }
+  windows.peer -[wire]-> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'peer channel device session' { metadata { caller 'windows/BellTeam.PeerChannel/DeviceSession.cs#DeviceSession' } }
+  windows.peer -[wire]-> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'peer channel device admission' { metadata { caller 'windows/BellTeam.PeerChannel/DeviceAdmission.cs' } }
+
+  windows.app -[calls]-> windows.core
+  windows.checks -[calls]-> windows.app
+  windows.checks -[calls]-> windows.core
+  windows.checks -[calls]-> windows.peer
+  windows.core -[writes]-> windows.settings { metadata { caller 'windows/BellTeam.Core/LocalSettings.cs#SettingsStore.Save' } }
+  windows.app -[wire]-> system.p_programs 'Windows toast notification' { metadata { caller 'windows/BellTeam.App/DesktopNotifications.cs' } }
+  windows.packaging -[wire]-> system.p_internet 'GitHub release windows-app: upload' { metadata { caller 'scripts/publish-windows-app.ps1' } }
+  windows.packaging -[wire]-> system.p_internet 'GitHub release windows-app: download' { metadata { caller 'scripts/install-windows.ps1' } }
+  windows.packaging -[wire]-> system.p_programs 'register the share target package' { metadata { caller 'scripts/register-windows-share-target.ps1' } }
 }
 
 views {
   view windows_function of windows {
     title 'Windowsアプリ'
     include *, * -> windows, windows -> *
+  }
+
+  dynamic view windows_start {
+    title 'Start: saved server, session, setup, live events'
+    windows.app -> windows.core 'open the saved server'
+    windows.core -> integration.p_http_sse 'GET /api/session, then GET /api/setup'
+    windows.core <- integration.p_http_sse 'ready: conversations; not ready: first setup; refused: sign in; unreachable: retry at once, 1, 2, 4, 8, 15 s'
+    windows.core -> integration.p_http_sse 'subscribe to events (SSE), reconnect with the same waits'
+    windows.app <- windows.core 'screen to show; banner while the stream is lost'
+    windows.app -> system.p_programs 'Windows toast for a new message'
+  }
+
+  dynamic view windows_list {
+    title 'Conversation list: conditional read and incremental rows'
+    windows.core -> integration.p_http_sse 'GET /api/bots?avatar=omit&profile=omit (gzip, If-None-Match) and /api/rooms'
+    windows.core <- integration.p_http_sse 'list or 304'
+    windows.app <- windows.core 'entries changed only by remove, insert, move, replace; preview = recent message as one line of plain text; seat approval badge; member colour from the avatar'
+  }
+
+  dynamic view windows_open {
+    title 'Open a conversation: history, profile, names'
+    windows.app -> windows.core 'select a member or room'
+    windows.core -> integration.p_http_sse 'GET /api/bots/:id?avatar=omit (profile texts, held per member) and history'
+    windows.core <- integration.p_http_sse 'rows with sender, reply_to, origin'
+    windows.app <- windows.core 'newest rows in the shared message window; sender = member name (assignment), the scheduler, or the owner name'
+  }
+
+  dynamic view windows_send {
+    title 'Send, reply and quote'
+    windows.app -> windows.core 'text, images, reply target and selected words (kept per conversation)'
+    windows.core -> integration.p_http_sse 'POST messages; reply_to only for a reply; reply_quote only with a selection'
+    windows.core <- integration.p_http_sse 'accepted id, or refused: the draft comes back'
+    windows.app <- windows.core 'temporary bubble, replaced by the history row; pressing a quote loads older pages until the message is found'
+  }
+
+  dynamic view windows_forward {
+    title 'Forward a message to another member or room'
+    windows.app -> windows.core 'message, destination, optional comment'
+    windows.core -> integration.p_http_sse 'POST messages with forward {source, message_id}'
+    windows.core <- integration.p_http_sse 'row with origin and content_start, or the reason for refusal'
+    windows.app <- windows.core 'comment as text, content as a quoted block; a refused forward keeps the sheet open'
+  }
+
+  dynamic view windows_share {
+    title 'Share from another app into BellTeam'
+    windows.app -> windows.core 'BellTeam started by the Windows share sheet: text, up to 20 http(s) URLs, images (png, jpeg, webp, gif, 20 MiB) and comment; the rest is counted and left out'
+    windows.core -> integration.p_http_sse 'POST messages with share and images'
+    windows.app <- windows.core 'sent, or the reason in red while the window stays open'
+  }
+
+  dynamic view windows_images {
+    title 'Image viewer: zoom, save, share'
+    windows.app -> windows.core 'open a picture of a message'
+    windows.core -> integration.p_http_sse 'GET the message image, original bytes'
+    windows.app <- windows.core 'decoded at full size, zoom 1 to 8; save writes the original bytes to the chosen file; share writes them to a temp file for the Windows share sheet'
+  }
+
+  dynamic view windows_seat {
+    title 'Seat controls and tool approvals'
+    windows.app -> windows.core 'selected member'
+    windows.core -> integration.p_http_sse 'GET seat-capabilities, seat-inspection, models; GET /api/seat-approvals'
+    windows.app <- windows.core 'only the controls the seat supports; pending approvals oldest first, command shown word for word'
+    windows.app -> windows.core 'change a setting, stop, or answer an approval'
+    windows.core -> integration.p_http_sse 'POST seat-control, PATCH bot, POST seat-approvals/:id/answer'
+    windows.app <- windows.core 'read again; observed values or unavailable'
+  }
+
+  dynamic view windows_approvals {
+    title 'Approval Box window'
+    windows.app -> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'list, events and answers through Kitepon.ApprovalBox.Client (/v1, or pc/1 data channel when peer_channel is on); version and Idempotency-Key'
+    windows.app <- approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'decisions, answer result; nothing is saved by the window'
+    windows.app -> windows.core 'which chart task belongs to a decision'
+    windows.core -> integration.p_http_sse 'GET by-task and by-decision links (ids and states only)'
+  }
+
+  dynamic view windows_opencode {
+    title 'OpenCode in pickers and settings'
+    windows.app -> windows.core 'open a model picker or the AI settings page'
+    windows.core -> integration.p_http_sse 'GET /api/models, /api/harness-auth, /api/settings'
+    windows.app <- windows.core 'opencode appears only when the server offers it; failure codes OPENCODE_* show the server message'
+    windows.app -> windows.core 'switch openCodeCredit'
+    windows.core -> integration.p_http_sse 'PATCH /api/settings/openCodeCredit'
+  }
+
+  dynamic view windows_fallback {
+    title 'Rate-limit fallback settings'
+    windows.app -> windows.core 'open the fallback editor'
+    windows.core -> integration.p_http_sse 'GET models, accounts with exact limits, settings/rateLimitFallback'
+    windows.app <- windows.core 'patterns and the first usable step highlighted'
+    windows.app -> windows.core 'save the draft'
+    windows.core -> integration.p_http_sse 'PATCH settings/rateLimitFallback with expectedRevision'
+    windows.app <- windows.core 'saved; on conflict or a lost reply read the latest and compare'
+  }
+
+  dynamic view windows_rules {
+    title 'Prohibition rules page'
+    windows.app -> windows.core 'open, validate, save'
+    windows.core -> web.p_ratchet_rules_api 'GET; POST validate; PUT with the hash last read'
+    windows.app <- windows.core 'errors with line; conflict keeps the draft; after a lost reply read again: same text means saved'
+  }
+
+  dynamic view windows_mcp {
+    title 'MCP inventory page'
+    windows.app -> windows.core 'open, add, delete (second press), sync'
+    windows.core -> integration.p_http_sse 'GET, POST, DELETE /api/mcp-servers, POST /sync; every write is followed by GET'
+    windows.app <- windows.core 'commercial rows read only, personal rows editable; sync again after apply_failed'
+  }
+
+  dynamic view windows_retention {
+    title 'Old data settings'
+    windows.app -> windows.core 'open the settings window or the page'
+    windows.core -> integration.p_http_sse 'GET /api/retention, PUT /policy, POST /destination'
+    windows.app <- windows.core 'row hidden on 404 or 503'
+  }
+
+  dynamic view windows_updates {
+    title 'Update center'
+    windows.app -> windows.core 'open from the update badge'
+    windows.core -> integration.p_http_sse 'list, plan, run and same-id lookup on the update API; updates events'
+    windows.core -> windows.settings 'request id per server of this PC'
+  }
+
+  dynamic view windows_release {
+    title 'Release and install of the app'
+    windows.packaging -> system.p_internet 'publish: x64 and arm64 zip, SHA256SUMS and installer from a commit on origin/main to the tag windows-app'
+    windows.packaging -> system.p_internet 'install: download, verify SHA-256; nothing is installed on a mismatch'
+    windows.packaging -> system.p_programs 'register the share target package (asks for administrator once)'
   }
 }

@@ -77,7 +77,7 @@ The names are invented. The id of a module is the name of its directory. The id 
 | `store` | saved or shared data | - | only one module writes to it |
 | `calls` | imports it and calls it | - | in both directions: used but not drawn, drawn but not used |
 | `injected` | gets the function handed in at start, or loads it with a computed `import()` | `caller` and `callee`, each `path#symbol` (top-level code: see below) | both exist, each in its own module |
-| `wire` | another process, HTTP, MCP, a socket, a worker; write which as the label, after the target: `a -[wire]-> b 'label'` | `caller`; also `callee`, unless the other side is `external` | the same, and every file that opens such a connection is the `caller` of one |
+| `wire` | another process, HTTP, MCP, a socket, a worker; write which as the label, after the target: `a -[wire]-> b 'label'` | `caller`, unless your product has no code in this repository; also `callee`, unless the other side is `external` | the same, and every file that opens such a connection is the `caller` of one |
 | `reads`, `writes` | uses a store | `caller` | the function exists |
 | `unclassified` | made by the script that took over the old lists | replace it with one of the kinds above | always a mismatch |
 

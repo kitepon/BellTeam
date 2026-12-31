@@ -19,13 +19,17 @@ const UNCONFIRMED_MS = 10 * 60_000
 const REFUSED_MS = 60 * 60_000
 const CLOSED = new Set(['folded', 'cleaned'])
 const LEASE_FREE = new Set([...CLOSED, 'kept'])
-const HELD = new Set(['spawning', 'running', 'resuming', 'settling', 'folding_prepare'])
+// reserving and releasing: the clone holds (or is giving back) a task it has no process for yet (README §5.2).
+const RESERVATION = new Set(['reserving', 'releasing'])
+const HELD = new Set(['spawning', 'running', 'resuming', 'settling', 'folding_prepare', ...RESERVATION])
+// An old Body or lattice without the start port: the clone is offered the list, as before.
+const portAbsent = error => ['SEAT_CLONES_IPC_INVALID', 'LATTICE_INVALID'].includes(error?.code)
 const WAITING = new Set(['spawning', 'resuming'])
 // A message to these states queues; leaving them releases it.
-const QUEUES = new Set([...WAITING, 'settling'])
+const QUEUES = new Set([...WAITING, ...RESERVATION, 'settling'])
 const LAUNCHED = new Set(['spawning', 'running', 'resuming'])
 // Seats that are (or may be) alive: addressable, and stopped by a stop.
-const ALIVE = new Set([...LAUNCHED, 'settling', 'standby'])
+const ALIVE = new Set([...LAUNCHED, ...RESERVATION, 'settling', 'standby'])
 // A reuse send refused without anything typed: the clone goes back to waiting.
 const SEND_REFUSED = new Set(['BOT_RATE_LIMIT_WAIT', 'AI_STOPPED', 'BOT_UPDATE_HOLD', 'BOT_BROWSER_WAIT', 'CLONE_LAUNCH_HELD_MEMORY', 'CLONE_LAUNCH_HELD_SEAT', 'CLONE_RESUME_UNAVAILABLE'])
 const REUSE_TEXT = 'Your earlier work was integrated and its worktrees removed. Start only ready tasks; create new worktrees with bellteam-clone-worktree <repoPath>.'
@@ -40,7 +44,7 @@ export function cloneSessionName(botId, cloneId) {
 }
 
 // clone.state in state.json is the saved value of the machine; the standby timer is rebuilt from idleSince.
-const GUARDS = { hasKeys: event => event.keys > 0, tornDownFromStandby: event => event.warm === true }
+const GUARDS = { hasKeys: event => event.keys > 0, tornDownFromStandby: event => event.warm === true, reused: event => event.reused === true }
 const NO_TIMERS = { now: Date.now, setTimer: () => null, clearTimer: () => {} }
 const runnerFor = (clone, { clock = NO_TIMERS, timers = [], expire = () => {} } = {}) => createRunner(machine,
   { guards: GUARDS, actions: { expire }, clock, saved: { id: machine.id, version: machine.version, value: clone.state, timers } })
@@ -92,7 +96,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   const all = () => Object.values(data.clones)
   const restoreTimers = () => { for (const clone of all()) if (clone.state === 'standby') arm(clone) }
   const leaseFor = taskKey => all().find(clone => clone.keys[taskKey] && !LEASE_FREE.has(clone.state))
-  const launched = sessionName => all().find(clone => clone.sessionName === sessionName && (LAUNCHED.has(clone.state) || clone.state === 'standby'))
+  const launched = sessionName => all().find(clone => clone.sessionName === sessionName && (LAUNCHED.has(clone.state) || ['standby', 'reserving'].includes(clone.state)))
   // Saves run one after another; the lease calls below save without joining the mutation queue.
   let saving = Promise.resolve()
   const save = () => {
@@ -193,14 +197,24 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   const target = clone => ({ bot: clone.bot, cloneId: clone.cloneId, sessionName: clone.sessionName })
   const taskStates = async keys => keys.length ? (await lattice.taskStates({ taskKeys: keys })).states : {}
 
+  // The one task the runtime started for this clone (README §5.2); null when the list is offered instead.
+  const assignedText = task => {
+    if (!task) return null
+    const [project, plan, id] = task.taskKey.split('/')
+    return `Your task is ${task.taskKey}${task.title ? ` 「${task.title}」` : ''}. It is already started for you and it is yours: do not run todo start on it. Read its design memo and notes first (bellteam MCP tool lattice, project ${project}: todo show --plan ${plan} --task ${id}), then work. If it is out of your scope or cannot be done, write a todo note and todo retract it.`
+  }
   const taskText = clone => [
     `# Clone ${clone.cloneId}`,
-    clone.prompt,
-    'From this point on, you are a clone seat. Do not start a task the main seat is already working on. Start only ready tasks with todo start; each one you start is yours. Never start, retract, finish or edit a task you did not start.',
+    assignedText(clone.task) ?? clone.prompt,
+    clone.task
+      ? 'From this point on, you are a clone seat. Do not start a task the main seat is already working on. After your task you may take further ready tasks with todo start; your task and each one you start are yours. Never start, retract, finish or edit any other task.'
+      : 'From this point on, you are a clone seat. Do not start a task the main seat is already working on. Start only ready tasks with todo start; each one you start is yours. Never start, retract, finish or edit a task you did not start.',
     `You may take several related tasks one after another. Finish or retract each of your own before you stop. Work in ${clone.cloneDir}; put non-git deliverables in out/.`,
     'Finished work is integrated as soon as your turn ends and its worktrees are removed; the seat stays for a short while for more ready tasks. Make a new worktree for each new assignment.',
     'For repository work create a worktree with: bellteam-clone-worktree <repoPath> [baseRef]',
-    'Declare your witness (todo independence witness declare) before todo start. Read a task\'s notes before starting it: earlier clone work may be on a branch.',
+    clone.task
+      ? 'Declare your witness (todo independence witness declare) after you read the code and before you edit; for a further task declare before todo start. Its notes may name an earlier clone\'s branch.'
+      : 'Declare your witness (todo independence witness declare) before todo start. Read a task\'s notes before starting it: earlier clone work may be on a branch.',
     'Create each worktree from the working copy whose branch the task belongs to; that branch is where your finished work is merged. Commit your work yourself.',
     `Close each task with todo done and evidence; for code, name the branch and commit SHA. Cite files in out/ as ${join(clone.bot.project, 'work', 'clone-out', clone.cloneId)}/...`,
     'Change the Bot\'s docs/, memory and settings directly, as the main seat would; change an existing doc with edits, not full content. Repository work stays in your worktrees, so it is merged.',
@@ -224,6 +238,13 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   }
   // A clone that never got a start through holds its offered tasks back for a while, so it is not respawned every tick.
   const backOff = clone => { if (!clone.everStarted) holdBack(clone.botId, clone.offered) }
+  // The seat has its task: from here the start is never taken back, and the task's back-off starts over.
+  const delivered = clone => {
+    if (!clone.reserved) return
+    delete data.spawns[clone.botId]?.backoff[clone.task.taskKey]
+    delete clone.reserved
+    delete clone.reuseIdleSince
+  }
   const giveUp = (clone, reason) => {
     if (holdsNothing(clone) && reason !== 'stopped') backOff(clone)
     clone.forced = true
@@ -234,12 +255,15 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     if (data.clones[clone.cloneId] !== clone) return
     if (clone.state !== state) return
     if (!error) {
+      delivered(clone)
       if (state === 'resuming') clone.zeroTurnLaunches = clone.turnsSinceLaunch ? 0 : clone.zeroTurnLaunches + 1
       clone.turnsSinceLaunch = 0
       return move(clone, 'LAUNCHED')
     }
     log('launch', clone.cloneId, error.code ?? error.message)
     clone.lastError = error.code ?? 'CLONE_LAUNCH_UNKNOWN'
+    if (clone.reserved && (error.code === 'CLONE_UNSUPPORTED' || error.effect === 'not_started' || SEND_REFUSED.has(error.code) && error.code !== 'CLONE_RESUME_UNAVAILABLE'))
+      return release(clone, 'launch_not_started')
     // A refusal that would repeat on every sweep holds the offered tasks back (R1).
     if (state === 'spawning' && (error.code === 'CLONE_UNSUPPORTED' || error.code === 'CLONE_LAUNCH_FAILED' && error.effect === 'not_started')) backOff(clone)
     if (error.code === 'CLONE_UNSUPPORTED') {
@@ -271,13 +295,13 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   const offerable = async botId => {
     const bot = await members.bot(botId)
     if (!bot || bot.terminalId || data.stopped || barred.has(botId)
-      || busyClones(botId).some(clone => clone.state === 'settling' || !keysOf(clone).length)) return null
+      || busyClones(botId).some(clone => clone.state === 'settling' || RESERVATION.has(clone.state) || !keysOf(clone).length)) return null
     return bot
   }
   // Seat clones that hold no new clone back only once started (README §5.1); standby ones are judged apart.
-  const busyClones = botId => all().filter(clone => clone.botId === botId && (LAUNCHED.has(clone.state) || clone.state === 'settling'))
+  const busyClones = botId => all().filter(clone => clone.botId === botId && (LAUNCHED.has(clone.state) || RESERVATION.has(clone.state) || clone.state === 'settling'))
   // Started: a key in progress, or confirmed and not ended. An unread key keeps the last answer.
-  const started = clone => clone.state !== 'settling' && Object.values(clone.keys).some(key => key.live ?? key.confirmed)
+  const started = clone => clone.state !== 'settling' && !RESERVATION.has(clone.state) && Object.values(clone.keys).some(key => key.live ?? key.confirmed)
   const wake = clone => {
     if (clone.state !== 'standby') return
     delete clone.idleSince
@@ -309,7 +333,8 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     }
     // A task that left ready starts over.
     const backoff = data.spawns[botId]?.backoff ?? {}
-    for (const key of Object.keys(backoff)) if (!readyKeys.includes(key)) delete backoff[key]
+    // A reserved task is in progress for a moment; its step must survive a launch that is then refused.
+    for (const key of Object.keys(backoff)) if (!readyKeys.includes(key) && !leaseFor(key)) delete backoff[key]
     const bot = await offerable(botId)
     const open = bot ? readyKeys.filter(key => !drawingKeys.includes(key) && !leaseFor(key) && !backedOff(botId, key)) : []
     const keys = [...new Set([...readyKeys, ...inProgressCloneTasks.map(task => task.taskKey)])]
@@ -348,7 +373,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     if (!demand.length) return null
     const offered = demand.map(task => task.taskKey)
     // A lock-free bind may have taken the standby clone during the reads above.
-    if (warm && waiting(warm)) return reuse(warm, prompt, offered)
+    if (warm && waiting(warm)) return reserve(warm, demand, prompt)
     // A standby clone is itself a seat without a task: none is created beside it.
     if (all().some(clone => clone.botId === botId && clone.state === 'standby')) return null
     const cloneId = newId()
@@ -357,22 +382,117 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       cloneDir: join(bot.project, 'work', '.clones', cloneId),
       bot: { id: bot.id, project: bot.project, harness: bot.harness },
       prompt, keys: {}, dropped: [], offered, ...restAssignment(),
-      state: 'spawning', startedAt: now(), turnIds: [],
+      state: 'reserving', startedAt: now(), turnIds: [],
     }
     data.clones[cloneId] = clone
-    await save()
-    try { await workspace.createWorkspace(clone.cloneDir, taskText(clone)) }
-    catch (error) { log('workspace', error); await discard(clone); return null }
-    launch(clone)
-    return cloneId
+    return reserve(clone, demand, prompt)
   }
 
-  // standby -> running: the same seat takes the next tasks. The send runs outside the lock, like a launch.
-  const reuse = async (clone, prompt, offered) => {
-    const idleSince = clone.idleSince
-    Object.assign(clone, { prompt, reusePrompt: [REUSE_TEXT, prompt].filter(Boolean).join('\n\n'), offered, warm: false }, restAssignment())
+  // No process and no send before an accepted start: the clone record is saved, then the tasks are tried in order.
+  const reserve = async (clone, demand, prompt) => {
+    if (clone.state === 'standby') {
+      clone.reuseIdleSince = clone.idleSince
+      move(clone, 'RESERVE')
+    }
+    for (const { taskKey, title } of demand) {
+      clone.task = { taskKey, title }
+      clone.reserved = true
+      await save()
+      let answer
+      try { answer = await lattice.taskStart({ botId: clone.botId, sessionName: clone.sessionName, taskKey }) }
+      catch (error) {
+        log('tasks.start', clone.cloneId, error.code ?? error.message)
+        if (portAbsent(error)) {
+          delete clone.task
+          delete clone.reserved
+          clone.offered = demand.map(task => task.taskKey)
+          return proceed(clone, prompt)
+        }
+      }
+      if (answer?.started) return proceed(clone, prompt)
+      // Unknown: never asked again. The sweep reads the chart and settles it (settleReservation).
+      if (!answer?.refused) return clone.cloneId
+      log('tasks.start refused', clone.cloneId, taskKey, answer.refused)
+      if (clone.keys[taskKey] && !clone.keys[taskKey].confirmed) delete clone.keys[taskKey]
+    }
+    await abandon(clone)
+    return null
+  }
+  // Nothing is held: a new record goes, a standby clone returns with its old idle time.
+  const abandon = async clone => {
+    // The task stays on a new record: if the folder removal fails, the sweep needs it to come here again.
+    if (clone.reuseIdleSince === undefined) return discard(clone)
+    clone.idleSince = clone.reuseIdleSince
+    delete clone.task
+    delete clone.reserved
+    delete clone.reuseIdleSince
+    move(clone, 'REUSE_REFUSED')
+    if (clone.forced) return retire(clone, 'stopped')
+    arm(clone)
+  }
+  // The start is settled (or there is no start port): launch a new seat, or send to the standby one.
+  const proceed = async (clone, prompt) => {
+    if (clone.task) {
+      const key = clone.keys[clone.task.taskKey] ??= { boundAt: now() }
+      key.confirmed = true
+      clone.everStarted = true
+      clone.offered = [clone.task.taskKey]
+      if (stopping(clone)) { await release(clone, 'stopped'); return null }
+    }
+    if (clone.reuseIdleSince !== undefined) return reuse(clone, prompt)
+    move(clone, 'RESERVED')
+    await save()
+    try { await workspace.createWorkspace(clone.cloneDir, taskText(clone)) }
+    catch (error) {
+      log('workspace', error)
+      if (clone.reserved) await release(clone, 'workspace_failed')
+      else await discard(clone)
+      return null
+    }
+    launch(clone)
+    return clone.cloneId
+  }
+
+  // A launch or send that certainly never happened: the start is taken back, then the record goes or stands by.
+  const release = async (clone, reason) => {
+    clone.releaseReason = reason
+    clone.releaseResumed = clone.state === 'resuming'
+    move(clone, 'RELEASE')
+    await save()
+    await giveBack(clone)
+  }
+  const giveBack = async clone => {
+    const { taskKey } = clone.task
+    let answer
+    try { answer = await lattice.taskRelease({ botId: clone.botId, sessionName: clone.sessionName, taskKey, reason: clone.releaseReason }) }
+    catch (error) {
+      log('tasks.release', clone.cloneId, error.code ?? error.message)
+      if (!portAbsent(error)) return
+      // lattice was rolled back under an open release: folding frees the lease and notes the task.
+      delete clone.reserved
+      fold(clone, clone.releaseReason)
+      return phaseOne(clone)
+    }
+    if (!answer?.released && answer?.refused !== 'TASK_NOT_HELD_BY_SESSION') return
+    delete clone.keys[taskKey]
+    holdBack(clone.botId, [taskKey])
+    const { releaseReason, releaseResumed } = clone
+    // A resumed seat may have left work behind, and a gone seat cannot stand by: both are captured.
+    if (releaseResumed || releaseReason === 'gone') {
+      delete clone.reserved
+      fold(clone, releaseReason)
+      return phaseOne(clone)
+    }
+    await abandon(clone)
+  }
+
+  // standby -> reserving -> running: the same seat takes the next task. The send runs outside the lock, like a launch.
+  const reuse = async (clone, prompt) => {
+    const idleSince = clone.reuseIdleSince
+    Object.assign(clone, { prompt, reusePrompt: [REUSE_TEXT, assignedText(clone.task) ?? prompt].filter(Boolean).join('\n\n'), warm: false }, restAssignment())
+    clone.everStarted = Boolean(clone.task)
     delete clone.idleSince
-    move(clone, 'WOKEN')
+    move(clone, 'RESERVED', { reused: true })
     await save()
     // CLONE_TASK.md carries this assignment too.
     await workspace.createWorkspace(clone.cloneDir, taskText(clone)).catch(error => log('workspace', error))
@@ -390,8 +510,17 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     if (clone.state !== 'running') return
     sends.delete(clone.cloneId)
     // A turn that ended while the send was in flight was left to this.
-    if (!error) return clone.turns ? settleNow(clone) : undefined
+    if (!error) {
+      delivered(clone)
+      return clone.turns ? settleNow(clone) : undefined
+    }
     log('reuse', clone.cloneId, error.code ?? error.message)
+    if (clone.reserved) {
+      if (error.code === 'CLONE_GONE') return release(clone, 'gone')
+      if (error.effect === 'not_started' || SEND_REFUSED.has(error.code)) return release(clone, 'send_refused')
+      return
+    }
+    delete clone.reuseIdleSince
     if (keysOf(clone).length) return
     if (error.code === 'CLONE_GONE') {
       fold(clone, 'gone')
@@ -412,7 +541,10 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     await phaseOne(clone)
   }
   const standbyStep = async clone => {
-    if (data.clones[clone.cloneId] !== clone || !waiting(clone) || barred.has(clone.botId)) return
+    if (data.clones[clone.cloneId] !== clone || clone.state !== 'standby' || barred.has(clone.botId)) return
+    // bind no longer wakes a standby clone, so a bind whose write never landed expires here too.
+    for (const [taskKey, key] of Object.entries(clone.keys)) if (!key.confirmed && now() - key.boundAt >= UNCONFIRMED_MS) delete clone.keys[taskKey]
+    if (!waiting(clone)) return
     const status = await execution.cloneStatus(target(clone))
     if (!waiting(clone)) return
     if (data.stopped) return retire(clone, 'stopped')
@@ -480,7 +612,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     clone.pastTaskKeys = [...new Set([...clone.pastTaskKeys ?? [], ...settled.keys])]
     for (const key of settled.keys) delete clone.keys[key]
     clone.dropped = clone.dropped.filter(key => !settled.dropped.includes(key))
-    for (const field of ['manifest', 'result', 'refusedAt', 'reason', 'reusePrompt', 'settled']) delete clone[field]
+    for (const field of ['manifest', 'result', 'refusedAt', 'reason', 'reusePrompt', 'settled', 'task', 'reserved', 'reuseIdleSince', 'releaseReason', 'releaseResumed']) delete clone[field]
     Object.assign(clone, { noted: [], handedBack: [], offered: [], complete: false, recycling: false }, restAssignment())
     const keys = keysOf(clone).length
     if (keys) clone.everStarted = true
@@ -633,17 +765,35 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     const text = [
       open.length ? `Still open: ${open.join(', ')}. Continue, or record why it cannot continue.` : '',
       returned.length ? `Ready again and still yours: ${returned.join(', ')}. Run todo start to take it up, or say why not.` : '',
-      !keys.length && !clone.turns ? clone.reusePrompt ?? `Read ${join(clone.cloneDir, workspaces.META, 'CLONE_TASK.md')} and follow it.` : '',
+      (clone.reserved || !keys.length) && !clone.turns ? clone.reusePrompt ?? `Read ${join(clone.cloneDir, workspaces.META, 'CLONE_TASK.md')} and follow it.` : '',
     ].filter(Boolean).join('\n')
     if (text) await execution.sendClone(clone.sessionName, text, { origin: 'sweep' })
   }
 
+  // A start whose answer was lost, or a child restart in between: the chart says whether this session holds the task.
+  const settleReservation = async clone => {
+    const { taskKey } = clone.task
+    const task = (await taskStates([taskKey]))[taskKey]
+    if (!task || task === 'unknown') return
+    if (task.status === 'in-progress') {
+      if (task.holderSession === clone.sessionName) return proceed(clone, clone.prompt)
+      if (task.holderSession == null) return
+    }
+    const key = clone.keys[taskKey]
+    // Bound and still ready: the write may be on its way.
+    if (key && !key.confirmed && task.status === 'ready' && now() - key.boundAt < UNCONFIRMED_MS) return
+    delete clone.keys[taskKey]
+    await abandon(clone)
+  }
+
   const step = async (clone, states) => {
+    if (clone.state === 'reserving') return settleReservation(clone)
+    if (clone.state === 'releasing') return giveBack(clone)
     if (WAITING.has(clone.state)) {
       readKeys(clone, states)
       if (launches.has(clone.cloneId)) return
       const { state } = await execution.cloneStatus(target(clone))
-      if (state === 'live' || state === 'hibernated') return move(clone, 'LAUNCHED')
+      if (state === 'live' || state === 'hibernated') { delivered(clone); return move(clone, 'LAUNCHED') }
       if (state !== 'absent') return
       if (await foldIfOver(clone, states)) return
       if (clone.state === 'spawning' && holdsNothing(clone)) return discard(clone)
@@ -712,7 +862,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     if (!clone) throw cloneError('CLONE_NOT_RUNNING')
     const holder = leaseFor(taskKey)
     if (holder && holder !== clone) throw cloneError('TASK_LEASED_TO_CLONE')
-    wake(clone)
+    // A standby clone wakes at confirm: a refused start leaves it with its idle time.
     const key = clone.keys[taskKey] ??= { confirmed: false, boundAt: now() }
     if (unjudged) key.unjudged = true
     touched.add(key)
@@ -730,7 +880,8 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     touched.add(key)
     clone.everStarted = true
     wake(clone)
-    delete data.spawns[clone.botId]?.backoff[taskKey]
+    // For a reserved task the launch or send decides that (delivered).
+    if (!clone.reserved) delete data.spawns[clone.botId]?.backoff[taskKey]
     await save()
     return { confirmed: true }
   }
@@ -751,6 +902,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     clone.turnIds = [...clone.turnIds, turnId].slice(-50)
     // Any finished turn counts for the fold; only a completed one breaks a crash loop.
     clone.turns++
+    delivered(clone)
     if (result !== 'completed') return
     clone.turnsSinceLaunch++
     clone.zeroTurnLaunches = 0
@@ -789,7 +941,14 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     for (const clone of clones) {
       // The merge and the notes are done: finish tidying, then stop the seat.
       if (clone.state === 'settling' && clone.recycling && !barred.has(clone.botId)) await recycle(clone)
-      if (ALIVE.has(clone.state)) {
+      // Nothing was launched: the start is taken back (or read from the chart). A standby seat then stops below.
+      if (RESERVATION.has(clone.state)) {
+        clone.forced = true
+        await step(clone, {})
+        // Still open and the seat of a standby clone lives: stop it now, the sweep finishes the release.
+        if (RESERVATION.has(clone.state) && clone.reuseIdleSince !== undefined && !(await stopWriters(clone, true)).session) unconfirmed.add(clone.botId)
+      }
+      if (ALIVE.has(clone.state) && !RESERVATION.has(clone.state)) {
         if (clone.state === 'settling') delete clone.manifest
         const stopped = await stopWriters(clone, true)
         if (!stopped.commands) commandsConfirmed = false
