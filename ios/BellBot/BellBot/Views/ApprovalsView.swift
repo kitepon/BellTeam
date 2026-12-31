@@ -321,6 +321,8 @@ private struct ApprovalsScreen: View {
             HStack(spacing: 12) {
                 Label { Text("決裁箱") } icon: { Image(systemName: "tray") }
                     .font(.system(size: 15, weight: .bold)).foregroundStyle(BellTheme.violet)
+                    // The title never wraps inside a word.
+                    .lineLimit(1).fixedSize()
                     .padding(.horizontal, 12).padding(.vertical, 6).background(BellTheme.violet.opacity(0.12), in: Capsule())
                 if let summary, summary.pending > 0 {
                     Text("\(summary.pending)").font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
@@ -330,7 +332,13 @@ private struct ApprovalsScreen: View {
                 if showsData { livePill }
                 Spacer(minLength: 8)
                 if wide && showsData { segmented; Spacer(minLength: 8) }
-                if summary != nil && showsData { HStack(spacing: 6) { ring; Text("今日の回答").font(.system(size: 11)).foregroundStyle(LatticePalette.muted) } }
+                if summary != nil && showsData {
+                    // A narrow header keeps the ring and drops the caption instead of wrapping it.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 6) { ring; Text("今日の回答").font(.system(size: 11)).foregroundStyle(LatticePalette.muted).lineLimit(1).fixedSize() }
+                        ring.accessibilityLabel("今日の回答")
+                    }
+                }
                 Button { model.reread() } label: { Image(systemName: "arrow.clockwise") }
                     .accessibilityLabel("読み直す").accessibilityIdentifier("approvals-reread")
             }

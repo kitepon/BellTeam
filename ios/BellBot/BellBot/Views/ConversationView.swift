@@ -1364,7 +1364,7 @@ private struct BubbleActions: View {
     }
 }
 
-/// 吹き出し（画像だけの行は画像）の下に、右端をそろえて3つのアイコンを並べる（overlayで重ねるとChatLayoutの高さ計算が乱れ、過去へ引くと位置が飛ぶ）。
+/// 吹き出し（画像だけの行は画像）の下に、右端をそろえて3つのアイコンを並べる（overlayで重ねると一覧の高さ計算が乱れ、過去へ引くと位置が飛ぶ）。
 private struct ActionsOverlay: ViewModifier {
     let enabled: Bool
     let outgoing: Bool

@@ -13,7 +13,7 @@
 | ヘッダー（`ConversationContent`のtoolbar principal） | 名前・fastバッジ・副題。副題はRoomなら「N人のルーム」、Botなら「オンライン/オフライン」。Botの`seatLaunch.line`があれば、ナビゲーションバーの直下（上端のsafeAreaInset）に赤い1行（「端末で起動できません：…」、最大3行で折り返す。バーの幅では理由が切れるため）を足す。出どころと規則は[一覧とメンバー](members-and-rooms.md)の「起動できない理由」。Botの`limitWait.line`があれば、同じ場所に注意の色の1行（同「利用上限の待ち」）を足す |
 | `AppStore.draft(for:)` → `ConversationDraft` | 宛先別の同じ参照を返す。本文、添付、宛先集合をメモリ保持。画面復帰時に添付と宛先を画面へ複製。添付代入と宛先変更は辞書内draftへ返す |
 | `ConversationTimelineState` | 受信履歴とローカル送信を別に保持。可視行は受信履歴＋未照合送信。受付IDが履歴に現れるとローカル送信を除去。本文の一致では照合しない |
-| `ConversationList.Coordinator` | 行ID、前回本文/queue/行素材（Botの名前・色・画像版）、既に表示した行、Markdown先読済みsource、末尾にいるか、過去取得要求の状態。一覧から親へ更新・過去取得・末尾状態をcallback。読んでいる位置は持たない（ChatLayoutの役目） |
+| `ConversationList.Coordinator` | 行ID、前回本文/queue/行素材（Botの名前・色・画像版）、既に表示した行、Markdown先読済みsource、末尾にいるか、過去取得要求の状態。一覧から親へ更新・過去取得・末尾状態をcallback。読んでいる位置は持たない（[Log layout and reading position](#log-layout-and-reading-position)） |
 | `ConversationCardStates` | message ID別の質問/秘密カード状態を保持。一覧の行が画面外になっても保持。会話画面終了後まで保存する処理はない |
 
 主な根拠：[ConversationContent](../../../../ios/BellBot/BellBot/Views/ConversationView.swift#L49)、[draft](../../../../ios/BellBot/BellBot/Core/ConversationDraft.swift#L6)、[timeline](../../../../ios/BellBot/BellBot/Core/ConversationTimelineState.swift#L4)、[表](../../../../ios/BellBot/BellBot/Views/ConversationList.swift#L17)。共通一覧・SSEからの通知の生成は[状態と同期](state-and-sync.md#sseの適用)を参照。
@@ -122,28 +122,84 @@ flowchart TD
 | 非active・画面終了 | reader/olderTaskをcancel、reader参照とagainを消し世代を増加。非activeではloading/loadingOlderも解除。reader世代は古いtaskによるreader参照の消去を防ぐ。取消は表示・診断しない |
 | loadの戻り値 | skippedSceneInactive / skippedAwaitingSend / joinedReaderReturned / startedReaderReturned。HTTP成功を示す値ではない |
 
-過去取得（machine-stream.md「History pages of a long stream」「Fill rule」、オーナー 2026-11-21「過去の頁は上へスクロールした時だけ」）：最初の頁も過去の頁も`limit=1000`（本体の上限。更新は`refreshPage`の30件とafter）で、持っている最古の行の`id`と`at`を`before`と`before_at`（URLエンコード）で送る。過去の頁を頼むのは二つの時だけ（`ConversationList.Coordinator.prefetchIfLow`）：(1) 利用者が動かしている間に、見ている行より上の読込済みが`max(3画面, 150行, 2秒分のスクロール速度)`に満たなくなった時（`ConversationHistoryPage.needsOlder`）。(2) 描いた中身が表示域に満たず動かせない時（畳んだ行ばかりの頁。頁が読めるたびに`olderPagesRead`が増えて判定をやり直し、満たすまで読み続ける）。開いただけ・止まっているだけでは読まない。同時に頼むのは一つで、失敗は次のスクロールの動きまで繰り返さない。指を離すのを待っている間（上の位置の節）は頼まない。`hasMore`が偽で止まる。
+過去取得（machine-stream.md「History pages of a long stream」「Fill rule」、オーナー 2026-11-21「過去の頁は上へスクロールした時だけ」）：最初の頁も過去の頁も`limit=1000`（本体の上限。更新は`refreshPage`の30件とafter）で、持っている最古の行の`id`と`at`を`before`と`before_at`（URLエンコード）で送る。過去の頁を頼むのは二つの時だけ（`ConversationList.Coordinator.prefetchIfLow`）：(1) 利用者が動かしている間に、見ている行より上の読込済みが`max(3画面, 150行, 2秒分のスクロール速度)`に満たなくなった時（`ConversationHistoryPage.needsOlder`）。(2) 描いた中身が表示域に満たず動かせない時（畳んだ行ばかりの頁。頁が読めるたびに`olderPagesRead`が増えて判定をやり直し、満たすまで読み続ける）。開いただけ・止まっているだけでは読まない。同時に頼むのは一つで、失敗は利用者が次にスクロールを始めるまで繰り返さない。過去の頁は反対の端へ足されるので、指を載せたままでも位置は動かない。`hasMore`が偽で止まる。
 
-送信（a471-send-follow-apple）：送った吹き出しは直ちに一覧の末尾へ入り（受付前の本人発言、`ConversationTimelineState.beginSend`）、送る操作で最新の端へ移って固定する（`scrollToBottom`）。受付後に履歴の行へ置き換わり、席の答え（思考・道具・フック・言葉の行）が届き続けても、固定が内容の伸びごとに最新の端へ合わせ直すので追い続ける。上を読んでいる位置から送っても同じ。
+送信（a471-send-follow-apple）：送った吹き出しは直ちに一覧の末尾へ入り（受付前の本人発言、`ConversationTimelineState.beginSend`）、送る操作で最新の端へ移る（`scrollToBottom`）。受付後に履歴の行へ置き換わり、席の答え（思考・道具・フック・言葉の行）が届き続けても、最新の端は配置の y = 0 なので、そこに居る限り追い続ける。上を読んでいる位置から送っても同じ。
 
 開き直し（a471-iphone-flash-jump-177）：`AppStore.conversationPages`の控えは「いま持っている最新の側」（最大`firstPage`行。`rememberPage`が最初の頁を読めた時と会話を出る時に書く）。開き直すと控えをすぐ出し、届いた最初の頁は差し替えずに`ConversationTimelineState.mergeLatestPage`で重なる所から後ろだけを足す（持っている行を消さない）。一つも重ならない時だけ頁へ入れ替え、一覧は最新の端から出し直す。控えを最初に読んだ時の頁のままにすると、開き直すたびに過去だけが出て、頁が届いてから最新へ入れ替わる（オーナー実機「12:04の行が先に出て、そこから末尾へ動く」）。更新（最新の頁の読み直し・afterの読み足し・再接続・前面復帰）も持っている行を消さない（`mergeRefresh`はidで直し、足すだけ）。
 
 ## 本文と一覧への反映
 
+### Log layout and reading position
+
+The list is flipped and ordered newest first, so **an older page never moves the offset**: it is appended at the far end. The collection view and every cell carry `scale(1, -1)` (cells through their layout attributes), so a cell's own coordinates are the screen's. Code: [ConversationList.swift](../../../../ios/BellBot/BellBot/Views/ConversationList.swift).
+
 ```mermaid
 flowchart LR
-  Model["TimelineMessage / queue"] --> Sources["行が実際に出す本文（RoomLeadで分ける行はfirstとrest）<br/>行と先読みで同じ関数"]
-  Sources --> Prepare["Coordinator.present<br/>未先読sourceをMessageText.prerender"]
-  Prepare --> Link["パスのリンク化（linkify）は画面外で行い<br/>結果をsourceごとに覚える。行は覚えた結果を使い、無ければその場で作る&lt;br/&gt;覚える量は上限つき（NSCache 4000件・約8MB）で、会話の頁を捨てる時に一緒に消す&lt;br/&gt;行のsource：機械イベントの吹き出しはevent.text（ルームは続けてRoomLead分割）、originつきはcommentとcontent。MessageTextを出さない行（thinking・吹き出しでない機械イベント・peer）は含めない"]
-  Prepare --> Latest["先読中の更新は最新の組だけ保持"]
-  Latest --> Apply["ChatLayoutDiffableDataSource<br/>本文・queue・行素材が変わった行だけ再構成<br/>変化なしは一覧に触らない"]
-  Apply --> Position["位置はCollectionViewChatLayoutだけが保つ（アプリは最新の端に居続けるためのスクロール・アニメーションを出さない）<br/>末尾にいる時：新着・行の伸び・過去の追加のどれでも末尾のまま（keepContentOffsetAtBottomOnBatchUpdates）<br/>上を読んでいる時：上への追加・上の行の実高変化・下への新着・幅変更のどれでも、表示中の行は動かない<br/>開いた時：最初の行を入れて最新の端に置いてから見せる（restoreContentOffset、見える前）<br/>アプリが位置を動かすのは利用者の操作だけ：送信・最新へ（レイアウトの位置決めで一度に最新の端へ移り、以後は固定）、引用元へ（scrollToItem）<br/>最新の端への固定（`pinned`）：最新の端にいる／送信・最新へで移った間、内容が伸びる（新しい行・入れた後に実高へ測り直された行・余白）たびに、同じ配置の中でアニメーション無し・行き先無しで最新の端へ合わせ直す（`pinIfNeeded`）。外れるのは利用者の指・慣性が最新の端から離れた時と、引用元へ飛ぶ操作（`performPendingJump`が`scrollToItem`の前に外す）だけ（距離は内容の変化では測らない：行の高さは入れた後に伸びるので、距離で決めると伸びた分だけ「最新の端にいない」と見なして追えなくなる＝build 178の送信後）<br/>上への追加は、指を載せたスクロール（isTracking）の間は入れず、指を離した時（scrollViewDidEndDragging）に入れる（a426: 指の下では位置が毎フレーム指から決め直され、レイアウトの補正が打ち消されて飛ぶ）。上への追加かは「残る行の最初より上に新しい行があるか」で決める（畳んだ束の先頭の行は過去の頁で替わる）<br/>前の行と一つも重ならない更新（開き直した間に頁より多く進んだ）は、別の内容として最新の端から出し直す"]
-  Position --> Callback["末尾48pt以内かを親へ通知"]
+  Model["TimelineMessage / queue, oldest to newest"] --> Prepare["Coordinator.present<br/>MessageText.prerender of unseen sources; only the latest set is kept"]
+  Prepare --> Apply["UICollectionViewDiffableDataSource: queue, then newest first<br/>reconfigure only rows whose body, queue or row context changed; no change = untouched"]
+  Apply --> Layout["NewestFirstLayout (small custom UICollectionViewLayout)<br/>one column, heights cached by row id (estimate 120)<br/>layout y = 0 is the newest edge; self-sizing rows"]
+  User["finger / trackpad / wheel smoother"] --> Offset["contentOffset"]
+  Layout -->|"contentOffsetAdjustment in an invalidation context"| Offset
+  Act["send, to-latest, quote jump"] --> Offset
+  Offset --> Edge["distance from newest <= 1 pt to the parent (to-latest button)"]
 ```
 
-[MessageText](../../../../ios/BellBot/BellBot/Views/MessageText.swift#L4)はEnrichedMarkdown（quolu/enriched-markdown-iosのフォーク。md4cを修正し、GFMと同じく段落の直後の行からでも表が始まる。その段落の最後の行が表の見出しになる）を使用し、改行保持、末尾余白除去、選択・通常コピー/Markdownコピー、openURL、チェック項目の変更無効を設定する。[SelectableText](../../../../ios/BellBot/BellBot/Views/SelectableText.swift#L4)はプロフィール・要求本文等の編集不可UITextView。同一本文では再代入せず選択範囲を保持し、本文/幅/displayScaleに応じて寸法をcacheする。
+A custom layout is used instead of a compositional subclass: every frame and offset correction is plain arithmetic (`NewestFirstGeometry`), and UIKit applies no anchoring of its own.
 
-一覧はUICollectionViewと[ChatLayout](https://github.com/ekazaev/ChatLayout)（MIT、revision固定、ライセンスは`Resources/ChatLayout-LICENSE.txt`）の`CollectionViewChatLayout`。チャットの定番のスクロール・アンカリングで、読んでいる位置の補正はすべてレイアウトが行い、アプリは位置を計算しない（`keepContentOffsetAtBottomOnBatchUpdates`、`supportSelfSizingInvalidation`）。行の高さはセルが幅固定で中身から測る。初回は最後の行を下端に合わせる。下の余白（キーボード・入力欄）が変わった時だけ、末尾にいれば末尾へ寄せ直す。初回配置後にrise/fadeで1回表示し、後から入る行にも同じ方式を適用する。動きはセルのcontentViewに付ける（セル本体の位置・透明度はレイアウトが当て直すため）。行再利用時はcontentViewのalpha/transform/animationを戻す。Macの離散ホイールはWheelScrollSmoother、連続スクロールは標準処理。pull完了時にrefreshControlを終了する。表への反映とHTTPの取得完了は別段階である。
+| Fact | Owner |
+| --- | --- |
+| Reading position | `contentOffset` alone. No stored `pinned` flag, no pin after layout, no held pages |
+| Newest edge | `-adjustedContentInset.top` (flipped: that inset is the visual bottom). The parent's `bottomInset` is `contentInset.top` |
+| Following | Derived: nothing moving (finger, coasting, wheel, jump) and within 1 pt of the newest edge. Never stored. A wheel notch moves less than 48 pt, so a wider band would pull it back |
+| Anchor | Taken only when not following: the newest visible message row that survives the update (the queue row never anchors). Its visual top edge (layout `maxY`) stays on the same screen line. A pending row swapped for the server's row is skipped as anchor by not surviving; the next older one holds |
+| Offset corrections | Data update: rows measured during the apply move nothing, then one `contentOffsetAdjustment` of the anchor's `maxY` delta. Self-sizing: the height delta when the row is the anchor or newer, 0 on the older side. View height: minus the height delta, clamped |
+| Writers of `contentOffset` | user scroll, `WheelScrollSmoother` (relative steps, clamped by the layout's content height), the corrections above, following (rest on the newest edge), send / to-latest, quote jump |
+| Short conversation | Rows are pushed by `slack = max(0, available - rows)` and the content height is at least the available height, so it starts at the top |
+| Older-page prefetch | Stored height above = `maxOffset - contentOffset`; upward speed counts user travel only (layout corrections are excluded). A failed request is asked again only after the user starts another scroll |
+| Row effect | Plays on opening (newest first), and on visible rows newer than every row already shown that an update inserts. Never for a past row that scrolls into view; not for the server's row replacing a pending one (Owner 2026-12-30) |
+
+```mermaid
+stateDiagram-v2
+  [*] --> Following: open, or a page with no overlap
+  Following --> Moving: finger, trackpad, wheel
+  Reading --> Moving: finger, trackpad, wheel
+  Moving --> Following: at rest within 1 pt
+  Moving --> Reading: at rest beyond 1 pt
+  Following --> Jumping: quote jump
+  Reading --> Jumping: quote jump
+  Moving --> Jumping: quote jump
+  Jumping --> Reading: animation ends, or target is here already, beyond 1 pt
+  Jumping --> Following: animation ends, or target is here already, within 1 pt
+  Jumping --> Moving: user takes over
+  Reading --> Following: send, to-latest
+  Moving --> Following: send, to-latest
+  Jumping --> Following: send, to-latest
+```
+
+| Event | Following | Reading | Moving (finger / trackpad / wheel / coasting) | Jumping |
+| --- | --- | --- | --- | --- |
+| Open, or a page with no overlap (also a seat-tab switch) | newest edge; entrance once on the visible rows | - | - | dropped |
+| Older page | appended at the far end; offset untouched | same | same; scrolling continues | jump issued again |
+| New row or queue at the newest end | stays on the newest edge, row effect | anchor kept; to-latest shows new messages | anchor kept, also next to the newest edge | jump issued again |
+| Pending send reconciled with the server row | stays, no effect | anchor kept, no effect | anchor kept, no effect | jump issued again |
+| Row height change (streaming, group expanded, late measurement) | stays on the newest edge | older side of the anchor: nothing; anchor or newer: anchor kept | as Reading | no correction; the end of the animation lands on the target |
+| View height change (keyboard, composer, window) | stays on the newest edge | rows stay on the same screen line | as Reading | retargeted at the end |
+| Inset change with the same view height (attachment strip, safe area) | rests on the new newest edge | offset untouched | offset untouched | retargeted at the end |
+| Width / rotation | stays on the newest edge | anchor kept while rows are measured again | as Reading | retargeted at the end |
+| Switch of conversation | new list, Following | new list | motion and wheel link stop with the old list | dropped |
+| Quote jump | -> Jumping | -> Jumping | stops the wheel, -> Jumping | retargets |
+| Send / to-latest | stays | offset to newest edge at once, -> Following | stops motion, offset to newest edge | same |
+| Drag or wheel starts | -> Moving | -> Moving | - | -> Moving |
+| Motion ends | - | - | Following if within 1 pt, else Reading | - |
+| Older page fails | rows kept | rows kept | rows kept | rows kept |
+| Background / app restart | offset kept while the view lives; a rebuilt list opens Following | same | motion ends, then as above | dropped |
+
+Kept behaviour: pulling more than 60 pt past the far end (the top of the history) refreshes once nothing older is left and nothing is loading (a spinner there replaces `UIRefreshControl`, which a flipped list cannot use); older pages load only while the user scrolls up or when the rows do not fill the view; `scrollsToTop` is off, so a status-bar tap does not jump to the newest edge.
+
+Tests: `NewestFirstListTests` (arithmetic, entrance rows), `ConversationScrollUITests`. Not proven on screen: Mac wheel and trackpad direction and indicator in the flipped list; context menu preview and text selection in flipped cells; VoiceOver order; anchor correction during coasting; the far-end refresh with a trackpad.
+
+[MessageText](../../../../ios/BellBot/BellBot/Views/MessageText.swift#L4)はEnrichedMarkdown（quolu/enriched-markdown-iosのフォーク。md4cを修正し、GFMと同じく段落の直後の行からでも表が始まる。その段落の最後の行が表の見出しになる）を使用し、改行保持、末尾余白除去、選択・通常コピー/Markdownコピー、openURL、チェック項目の変更無効を設定する。[SelectableText](../../../../ios/BellBot/BellBot/Views/SelectableText.swift#L4)はプロフィール・要求本文等の編集不可UITextView。同一本文では再代入せず選択範囲を保持し、本文/幅/displayScaleに応じて寸法をcacheする。
 
 ## 分身の行の表示
 
@@ -258,7 +314,7 @@ flowchart TD
 | 選択メニュー | 本文はMarkdown（EnrichedMarkdown）で、長押しは文字の選択に使う。バブルに`contextMenu`を付けると選択が奪われるので付けない（画像だけの行を除く）。項目はフォーク`quolu/enriched-markdown-ios`の`MarkdownSelectionMenuConfig.customActions`（選んだ文字を渡す）。メニューは幅に入らない項目を次ページへ送る |
 | 部分引用の送受 | `ReplyReference.part`/`rangeStart`を読む（`range`は生の本文の位置なので、強調の探索開始の目安にだけ使う）。送る`reply_quote.text`は選んだ文字全体。空白だけの選択は送らない |
 | 強調 | `MarkdownHighlight(text, fromUTF16, token)`をフォークの`markdownHighlight`で渡し、表示中の本文から最初の一致（目安以降を先）を塗る。一致しなければ何もしない。数秒後に`jumpHighlight`を外し、行が作り直されても再び塗らない |
-| 吹き出しのアイコン行（a301） | `BubbleActions`。吹き出し（画像だけの行は画像）の下に、右端をそろえて返信・転送・コピーの小さなアイコンを並べる（重ねる配置はChatLayoutの高さ計算を乱し、過去へ引くと位置が飛ぶので使わない）。返信は`onReply`、転送は`onForward`（既存の`ForwardSheet`。アイコンは箱から真上に出る矢印`square.and.arrow.up`で、返信の矢印と向きが対称にならない）、コピーは本文全体を`UIPasteboard`へ（2秒チェックに変わる）。各項目は動作がある行だけ（`onReply`/`onForward`が無い仮行・カードは出ない、本文が無ければコピーは出ない）。識別子`message-reply-/forward-/copy-<id>`。長押しの選択メニューと「引用して返信」はそのまま |
+| 吹き出しのアイコン行（a301） | `BubbleActions`。吹き出し（画像だけの行は画像）の下に、右端をそろえて返信・転送・コピーの小さなアイコンを並べる（重ねる配置は一覧の高さ計算を乱し、過去へ引くと位置が飛ぶので使わない）。返信は`onReply`、転送は`onForward`（既存の`ForwardSheet`。アイコンは箱から真上に出る矢印`square.and.arrow.up`で、返信の矢印と向きが対称にならない）、コピーは本文全体を`UIPasteboard`へ（2秒チェックに変わる）。各項目は動作がある行だけ（`onReply`/`onForward`が無い仮行・カードは出ない、本文が無ければコピーは出ない）。識別子`message-reply-/forward-/copy-<id>`。長押しの選択メニューと「引用して返信」はそのまま |
 | 左スワイプ（a300） | `MessageRow`の`replySwipe`。`onReply`がある行（`isQuotable`）だけ。受けは行のセル（`ConversationCell`）に付けるUIKitの`UIPanGestureRecognizer`（`LeftSwipe`）で、横が縦の1.5倍超の左ドラッグの時だけ始まる。それ以外のドラッグでは始まらないので、ログの縦スクロール・文字選択・iOS標準の右スワイプでの「戻る」はOSの判定のまま動く。行が指に付いて最大約48pt動き、56pt超で離すと`onReply`（長押しメニューの「返信」と同じ`startReply`）を一度呼んで戻る。SwiftUIの`DragGesture`は使わない（行に付けると、ログの縦スクロールが始まる角度が縦から約50°へ狭まり、右スワイプの「戻る」も止まった。a424）。Mac Catalystには付けない（マウスのドラッグが文字選択になるため） |
 | 対象外 | Botからの返信、Bot間の行への返信、引用の連鎖 |
 

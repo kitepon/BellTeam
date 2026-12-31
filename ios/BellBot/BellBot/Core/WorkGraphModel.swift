@@ -310,9 +310,9 @@ final class WorkGraphModel: ObservableObject {
     @Published private(set) var connection = Connection.connecting
     @Published private(set) var degraded = false
     @Published private(set) var isEmpty = true
-    /// 描くものが何も無く、退場と線の消える動きも終わった（behavior-spec.md「Empty state」No animation）。描画の時計を止める。
+    /// 動きが無く、誰も作業していない（切断・動きの軽減も含む）。描画の時計を止める。
     @Published private(set) var still = false
-    /// 動き（配置の収束・入退場・入れ替え・線と札の出入り）の間はtrue＝1秒30回。落ち着いたらfalse＝1秒2回（点滅と流れは別の層が滑らかに動かす。behavior-spec.md「Clock and frame rate」）。
+    /// 動き（配置の収束・入退場・入れ替え・線と札の出入り）の間はtrue＝1秒30回。落ち着いて誰かが作業中ならfalse＝1秒2回（点滅と流れは別の層が滑らかに動かす。behavior-spec.md「Clock and frame rate」）。
     @Published private(set) var fast = true
     /// 試験がメンバーを置けるよう、setは閉じない。
     var bodies: [String: Body] = [:] { didSet { liveCountCache = nil } }
@@ -440,35 +440,81 @@ final class WorkGraphModel: ObservableObject {
         for edge in snapshot.edges {
             if lines[edge.id] != nil, lines[edge.id]?.endedAt == nil { lines[edge.id]?.edge = edge } else { lines[edge.id] = Line(edge: edge, startedAt: now) }
         }
+        heatUp(at: now)
         finish(degraded: snapshot.degraded, at: now)
     }
 
     func apply(_ batch: WorkGraphBatch, at now: Double) {
         version = batch.version
+        // Only the members and the set of connected pairs may move the layout (behavior-spec.md, classes A, B, C).
+        let pairs = openPairs
+        var membersChanged = false
         for change in batch.changes {
             switch change {
             case .memberEnter(let node):
-                if bodies[node.botId] != nil, bodies[node.botId]?.leavingAt == nil { bodies[node.botId]?.node = node } else { enter(node, at: now) }
+                if bodies[node.botId] != nil, bodies[node.botId]?.leavingAt == nil { bodies[node.botId]?.node = node } else { enter(node, at: now); membersChanged = true }
             case .memberUpdate(let node): bodies[node.botId]?.node = node
-            case .memberLeave(let id): leave(id, at: now)
+            case .memberLeave(let id):
+                if let body = bodies[id], body.leavingAt == nil { membersChanged = true }
+                leave(id, at: now)
             case .edgeStart(let edge): lines[edge.id] = Line(edge: edge, startedAt: now)
             case .edgeUpdate(let edge): lines[edge.id]?.edge = edge
             case .edgeEnd(let id): lines[id]?.endedAt = now
             case .unknown: break
             }
         }
+        if membersChanged { heatUp(at: now) } else if heat == 0, openPairs != pairs { settle(at: now) }
         finish(degraded: batch.degraded, at: now)
     }
 
-    private func finish(degraded list: [String]?, at now: Double) {
+    private var openPairs: Set<String> {
+        Set(lines.values.filter { $0.endedAt == nil && bodies[$0.edge.from] != nil && bodies[$0.edge.to] != nil }.map { [$0.edge.from, $0.edge.to].sorted().joined(separator: "|") })
+    }
+
+    var anyWorking: Bool { bodies.values.contains { $0.leavingAt == nil && $0.node.working } }
+
+    /// Class A: the simulation runs on screen again, starting from what is drawn if a settle glide is running.
+    private func heatUp(at now: Double) {
+        if heat == 0 {
+            for (id, body) in bodies where body.glideFrom != nil && body.leavingAt == nil {
+                bodies[id]?.position = drawPosition(body, at: now)
+                bodies[id]?.glideFrom = nil
+            }
+        }
         heat = 1
+    }
+
+    /// Class B on a settled graph: run the simulation off screen, then glide the moved members to the result.
+    /// shortcut: runs on the main thread (about 460 steps); move it off if a large fleet shows a hitch.
+    private func settle(at now: Double) {
+        guard size != .zero else { heat = 1; return }
+        let drawn = Dictionary(uniqueKeysWithValues: bodies.filter { $0.value.leavingAt == nil }.map { ($0.key, drawPosition($0.value, at: now)) })
+        for id in drawn.keys { bodies[id]?.velocity = .zero }
+        heat = 1
+        uncrossFrames = 0
+        while heat > 0, !drawn.isEmpty { simulate(frames: 1, now: now) }
+        heat = 0
+        let enter = reduceMotion ? 0.2 : 0.7
+        for (id, from) in drawn {
+            guard let body = bodies[id] else { continue }
+            let moved = hypot(body.position.x - from.x, body.position.y - from.y) > 0.5
+            bodies[id]?.glideFrom = moved && now - body.enteredAt >= enter ? from : nil
+            bodies[id]?.glideAt = now
+        }
+    }
+
+    /// Redraw: run the clock for a frame; `step` stops or slows it again when nothing moves.
+    func wake() {
         if !fast { fast = true }
+        if still { still = false }
+    }
+
+    private func finish(degraded list: [String]?, at now: Double) {
+        wake()
         if connection != .live { connection = .live }
         let isDegraded = !(list ?? []).isEmpty
         if degraded != isDegraded { degraded = isDegraded }
         let empty = !bodies.values.contains { $0.leavingAt == nil }
-        // 変化が届いたら時計を動かす（退場・線の消える動きもこのコマから描く）。
-        if still && !(bodies.isEmpty && lines.isEmpty) { still = false }
         if isEmpty != empty {
             isEmpty = empty
             if empty { emptySince = now }
@@ -523,26 +569,24 @@ final class WorkGraphModel: ObservableObject {
 
     /// 1フレーム進める。dtは実時間（1/30秒で頭打ち）。
     func step(now: Double, size newSize: CGSize, insets newInsets: EdgeInsets) {
-        if newInsets != insets { insets = newInsets; heat = 1 }
+        if newInsets != insets { insets = newInsets; heatUp(at: now) }
         if newSize != size {
-            if size != .zero { heat = 1 }
+            if size != .zero { heatUp(at: now) }
             size = newSize
         }
         let dt = min(max(now - (lastStep ?? now), 0), 1.0 / 30)
         lastStep = now
         for (id, body) in bodies where body.leavingAt.map({ now - $0 > 0.6 }) == true { bodies[id] = nil; order.removeAll { $0 == id } }
         for (id, line) in lines where line.endedAt.map({ now - $0 > 0.3 }) == true { lines[id] = nil }
-        // 描画の途中ではPublishedを変えられないので、次の回で止める。その間に変化が届いていれば止めない。
-        if isEmpty && bodies.isEmpty && lines.isEmpty && !still {
-            DispatchQueue.main.async { [weak self] in
-                guard let self, self.isEmpty, self.bodies.isEmpty, self.lines.isEmpty else { return }
-                self.still = true
-            }
-        }
-        guard dt > 0 else { return }
+        defer { updateClock(at: now) }
+        guard dt > 0, heat > 0 else { return }
+        simulate(frames: dt * 60, now: now)
+    }
+
+    private func simulate(frames: Double, now: Double) {
         // behavior-spec.md「Layout: force-directed, normalized to the drawable rect」（layout-sim.mjsと同じ定数）。
         let ids = order.filter { bodies[$0]?.leavingAt == nil }
-        guard !ids.isEmpty else { return }
+        guard !ids.isEmpty else { heat = 0; return }
         let d = drawable, W = d.width, H = d.height
         let n = CGFloat(ids.count)
         let s = side(for: ids.count)
@@ -581,7 +625,6 @@ final class WorkGraphModel: ObservableObject {
         let us = ids.compactMap { u[$0] }
         let gu = gravity((us.map(\.x).max() ?? 0.5) - (us.map(\.x).min() ?? 0.5) + s / W)
         let gv = gravity((us.map(\.y).max() ?? 0.5) - (us.map(\.y).min() ?? 0.5) + (s + nameHeight) / H)
-        let frames = dt * 60
         for id in ids {
             guard var body = bodies[id], var p = u[id] else { continue }
             let f = force[id] ?? .zero
@@ -618,20 +661,35 @@ final class WorkGraphModel: ObservableObject {
             uncrossFrames -= 30
             uncross(at: now)
         }
-        heat = max(0.04, heat * pow(0.985, frames))
-        // 描画の途中ではPublishedを変えられないので、次の回で切り替える。
-        if isMoving(at: now) != fast {
-            DispatchQueue.main.async { [weak self] in
-                guard let self else { return }
-                let moving = self.isMoving(at: Self.now)
-                if moving != self.fast { self.fast = moving }
-            }
+        heat *= pow(0.985, frames)
+        if heat < 0.001 {
+            heat = 0
+            for id in ids { bodies[id]?.velocity = .zero }
+        }
+    }
+
+    /// behavior-spec.md「Clock and frame rate」: moving 30, working 2 per second, still none.
+    private func clock(at now: Double) -> (fast: Bool, still: Bool) {
+        if isMoving(at: now) { return (true, false) }
+        let working = connection == .live && !reduceMotion && anyWorking
+        // A still graph keeps `fast`, so its last frame has no animated layers.
+        return working ? (false, false) : (fast, true)
+    }
+
+    /// 描画の途中ではPublishedを変えられないので、次の回で切り替える。
+    private func updateClock(at now: Double) {
+        guard clock(at: now) != (fast, still) else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            let next = self.clock(at: Self.now)
+            if next.fast != self.fast { self.fast = next.fast }
+            if next.still != self.still { self.still = next.still }
         }
     }
 
     /// 配置が動いている（αがまだ高い）か、時間で進む動き（入退場・入れ替え・線の伸び縮み・札の出入り）が続いている。
     func isMoving(at now: Double) -> Bool {
-        if heat > 0.05 { return true }
+        if heat > 0 { return true }
         let enter = reduceMotion ? 0.2 : 0.7
         for body in bodies.values {
             if body.leavingAt != nil || now - body.enteredAt < enter + 0.05 { return true }
@@ -1022,7 +1080,10 @@ final class WorkGraphModel: ObservableObject {
         }
     }
 
-    func clearTap() { tappedEdge = nil }
+    func clearTap() {
+        if tappedEdge != nil { wake() }
+        tappedEdge = nil
+    }
 
     /// 最前面のOversize chipのうち`point`を含む札の文を`delta`だけ上へ送る（下へ送るなら正）。全行が見える範囲で止まる。送ったらtrue。
     /// Macはポインタを重ねたままのトラックパッド・ホイール、iPhoneは箱の中で始めた縦のドラッグが呼ぶ。
@@ -1033,6 +1094,7 @@ final class WorkGraphModel: ObservableObject {
         let scroll = min(max(0, chip.scroll + delta), chip.content - chip.tag.height)
         chips.above[index].scroll = scroll
         peekScroll[chip.id] = scroll
+        wake()
         return true
     }
 

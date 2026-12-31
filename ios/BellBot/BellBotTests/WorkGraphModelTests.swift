@@ -25,6 +25,38 @@ final class WorkGraphModelTests: XCTestCase {
         XCTAssertTrue(model.fast)
     }
 
+    func testOnlyMembersAndNewPairsMoveASettledLayout() async {
+        let size = CGSize(width: 900, height: 600)
+        let model = settled(["a", "b", "c", "d"].map { node($0) }, [edge("a", "b")], size: size)
+        XCTAssertEqual(model.heat, 0)
+        let kept = model.bodies.mapValues(\.position)
+        // Class C: label, state and another edge in a connected pair leave every position alone.
+        model.apply(WorkGraphBatch(epoch: "e", version: 2, degraded: [],
+                                   changes: [.memberUpdate(node("c", "linked")), .edgeStart(edge("b", "a"))]), at: 11)
+        model.step(now: 11.1, size: size, insets: EdgeInsets())
+        XCTAssertEqual(model.heat, 0)
+        XCTAssertEqual(model.bodies.mapValues(\.position), kept)
+        // Class B: a new pair is laid out off screen and glides there.
+        model.apply(WorkGraphBatch(epoch: "e", version: 3, degraded: [], changes: [.edgeStart(edge("c", "d"))]), at: 12)
+        XCTAssertEqual(model.heat, 0)
+        XCTAssertNotEqual(model.bodies.mapValues(\.position), kept)
+        for (id, body) in model.bodies {
+            XCTAssertEqual(model.drawPosition(body, at: 12).x, kept[id]?.x ?? 0, accuracy: 0.6)
+        }
+        // Class A.
+        model.apply(WorkGraphBatch(epoch: "e", version: 4, degraded: [], changes: [.memberLeave("d")]), at: 13)
+        XCTAssertEqual(model.heat, 1)
+    }
+
+    func testClockStopsWhenNobodyWorks() async {
+        let model = settled([node("a", "linked"), node("b", "linked")], [edge("a", "b")])
+        await Task.yield()
+        await MainActor.run {}
+        XCTAssertTrue(model.still)
+        model.wake()
+        XCTAssertFalse(model.still)
+    }
+
     func testSnapshotThenBatchAppliesInOrderAndReconnectKeepsPositions() {
         let model = WorkGraphModel()
         model.step(now: 0, size: CGSize(width: 800, height: 600), insets: EdgeInsets())
