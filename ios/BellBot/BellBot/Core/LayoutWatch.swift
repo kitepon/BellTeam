@@ -106,6 +106,7 @@ final class LayoutWatch: @unchecked Sendable {
     private let record: UnsafeMutablePointer<LayoutRecord>
     private let pendingPath: String
     private var timer: DispatchSourceTimer?
+    private var activeTransitions = 0
     var now: () -> UInt64 = { clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) }
 
     init?(path: String, startsWatcher: Bool = true, now: (() -> UInt64)? = nil) {
@@ -161,14 +162,41 @@ final class LayoutWatch: @unchecked Sendable {
     static func cpt(_ value: CGFloat) -> Int64 { value.isFinite && abs(value) < 1e15 ? Int64((value * 100).rounded()) : 0 }
 
     /// A layout pass of the untransformed view that hosts the list (main thread).
-    func hostPass(width: CGFloat, height: CGFloat, inTransition: Bool) {
+    func hostPass(width: CGFloat, height: CGFloat) {
         let size = (width: Self.cpt(width), height: Self.cpt(height))
         record.pointee.hostPasses &+= 1
-        record.pointee.inTransition = inTransition ? 1 : 0
         guard size.width != record.pointee.hostWidthCpt || size.height != record.pointee.hostHeightCpt else { return }
         record.pointee.hostWidthCpt = size.width
         record.pointee.hostHeightCpt = size.height
         record.pointee.hostSizeChanges &+= 1
+    }
+
+    /// One accepted screen change. It ends exactly once: by `end()` or when it is freed.
+    final class TransitionTicket {
+        private weak var watch: LayoutWatch?
+        private var active = true
+        init(_ watch: LayoutWatch) { self.watch = watch; watch.transitionBegan() }
+        func end() {
+            guard active else { return }
+            active = false
+            watch?.transitionEnded()
+        }
+        deinit {
+            guard active else { return }
+            if Thread.isMainThread { watch?.transitionEnded() }
+            else { DispatchQueue.main.async { [watch] in watch?.transitionEnded() } }
+        }
+    }
+
+    /// Screen changes are counted, so the end of an older one never clears a newer one (main thread).
+    private func transitionBegan() {
+        activeTransitions += 1
+        record.pointee.inTransition = 1
+    }
+
+    private func transitionEnded() {
+        activeTransitions -= 1
+        record.pointee.inTransition = activeTransitions > 0 ? 1 : 0
     }
 
     /// Safe area of the host and the size of its window (main thread).

@@ -31,6 +31,54 @@ final class LayoutWatchTests: XCTestCase {
     /// 終了＝同じファイルを新しい起動が開く。記録を閉じる処理は走らない。
     private func relaunch() throws -> String? { try launch().recoveredLog }
 
+    /// The record as it would be read after a stall with the watch in its present state.
+    @MainActor
+    private func transitionFlag(_ change: (LayoutWatch, ConversationListView) -> Void) throws -> String {
+        let watch = try launch()
+        let host = ConversationListView(list: ConversationCollectionView(frame: .zero, collectionViewLayout: NewestFirstLayout()))
+        change(watch, host)
+        watch.enter(rows: 100, contentHeight: 5000, offsetY: 4200, width: 393, height: 700, bottomInset: 80)
+        tick += 3_000_000_000
+        watch.watch()
+        let log = try XCTUnwrap(try relaunch())
+        return log.components(separatedBy: "\n").first { $0.hasPrefix("in_transition=") } ?? ""
+    }
+
+    @MainActor
+    func testTransitionFlagFallsWhenItsTransitionCompletesOrIsCancelled() throws {
+        var done: [() -> Void] = []
+        XCTAssertEqual(try transitionFlag { watch, host in host.track(watch) { done.append($0); return true } }, "in_transition=1")
+        XCTAssertEqual(try transitionFlag { watch, host in
+            host.track(watch) { done.append($0); return true }
+            done.last?()
+            done.last?()
+        }, "in_transition=0")
+    }
+
+    @MainActor
+    func testEndOfAnOlderTransitionKeepsANewerOne() throws {
+        var done: [() -> Void] = []
+        XCTAssertEqual(try transitionFlag { watch, host in
+            host.track(watch) { done.append($0); return true }
+            host.track(watch) { done.append($0); return true }
+            done[0]()
+        }, "in_transition=1")
+    }
+
+    @MainActor
+    func testRefusedTransitionIsNotCounted() throws {
+        XCTAssertEqual(try transitionFlag { watch, host in host.track(watch) { _ in false } }, "in_transition=0")
+    }
+
+    @MainActor
+    func testLeavingTheWindowEndsTheTransition() throws {
+        var done: [() -> Void] = []
+        XCTAssertEqual(try transitionFlag { watch, host in
+            host.track(watch) { done.append($0); return true }
+            host.didMoveToWindow()
+        }, "in_transition=0")
+    }
+
     func testOneUnfinishedLayoutIsRecoveredAfterTermination() throws {
         let watch = try launch()
         pass(watch, ms: 30)
@@ -188,14 +236,14 @@ final class LayoutWatchTests: XCTestCase {
         for _ in 0..<5 { pass(watch, ms: 1) }
         watch.probed()
         for _ in 0..<300 {
-            watch.hostPass(width: 393, height: 700, inTransition: true)
+            watch.hostPass(width: 393, height: 700)
             watch.offset(10); watch.offset(10.34); watch.offset(10.34)
             pass(watch, ms: 1); tick += 20_000_000
         }
         watch.watch()
         let lines = try XCTUnwrap(try relaunch()).split(separator: "\n")
         for line in ["shape=main_stall", "passes_since_main_alive=300", "host_passes_since_main_alive=300",
-                     "offset_sets_since_main_alive=600", "passes_in_launch=305", "burst_passes=305", "host_size_changes=1", "in_transition=1"] {
+                     "offset_sets_since_main_alive=600", "passes_in_launch=305", "burst_passes=305", "host_size_changes=1"] {
             XCTAssertTrue(lines.contains(Substring(line)), "\(line) in \(lines)")
         }
     }
