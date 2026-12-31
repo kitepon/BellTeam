@@ -288,6 +288,7 @@ async function harness(t) {
     const { spawnedCloneId } = await dispatch(keys)
     const sessionName = `bot-a-clone-${spawnedCloneId}`
     for (const taskKey of keys) {
+      world.tasks[taskKey] ??= { status: 'in-progress', openWait: 'none', holderSession: sessionName }
       await manager.bind({ sessionName, taskKey })
       await manager.confirm({ sessionName, taskKey, verified: true })
     }
@@ -303,7 +304,7 @@ const done = { status: 'done', openWait: 'none', holderSession: null, evidence: 
 const idle = { state: 'live', turn: 'idle' }
 const turn = (manager, outcome = 'completed') => manager.onCloneTurn({ sessionName: own, turnId: 't1', outcome, answer: 'note' })
 
-test('spawns only while main runs, one unbound clone per tick, and never a second while the first has done nothing', async t => {
+test('spawns only while main runs, and never a second clone while the first has not started a task', async t => {
   const { world, manager, dispatch } = await harness(t)
   assert.equal((await dispatch(['p/x/1'], { mainRunning: false })).spawnedCloneId, null)
   assert.equal((await dispatch(['p/x/1'], { allowSpawn: false })).spawnedCloneId, null)
@@ -311,13 +312,54 @@ test('spawns only while main runs, one unbound clone per tick, and never a secon
   assert.deepEqual(manager.listActive('bot-a')[0].taskKeys, [])
   assert.equal(world.launches[0].bot.model, 'm1')
   assert.match(world.launches[0].addendumPrompt, /From this point on, you are a clone seat\. Do not start a task the main seat is already working on\./u)
-  world.clock += 60_000
-  assert.equal((await dispatch(['p/x/1'])).spawnedCloneId, null)
+  const next = async () => (await dispatch(['p/x/2'])).spawnedCloneId
+  const openKeys = async () => (await manager.held({ botId: 'bot-a', readyKeys: ['p/x/2'] })).openKeys
+  // No age opens it, and neither does a finished turn without a task.
+  world.clock += 3_600_000
+  assert.equal(await next(), null)
   await turn(manager)
+  assert.deepEqual(await openKeys(), [])
+  assert.equal(await next(), null)
+  // An unconfirmed binding of a ready task is not a start.
   await manager.bind({ sessionName: own, taskKey: 'p/x/1' })
-  world.clock += 1
-  assert.notEqual((await dispatch(['p/x/1', 'p/x/2'])).spawnedCloneId, null)
-  assert.equal((await dispatch(['p/x/1', 'p/x/2'])).spawnedCloneId, null)
+  assert.equal(await next(), null)
+  // The first sweep after the start gives the second clone, and that one holds the third back.
+  await manager.confirm({ sessionName: own, taskKey: 'p/x/1' })
+  world.tasks['p/x/1'] = open()
+  assert.notEqual(await next(), null)
+  assert.equal((await dispatch(['p/x/3'])).spawnedCloneId, null)
+})
+
+test('a clone whose keys all ended blocks; its own process wait or an unreadable task keeps it started', async t => {
+  const { world, offer, dispatch } = await harness(t)
+  await offer('p/x/1')
+  const next = async () => (await dispatch(['p/x/2'])).spawnedCloneId
+  const handedBack = { status: 'ready', openWait: 'none', holderSession: null }
+  for (const ended of [done, handedBack, { status: 'pending', openWait: 'other_wait', holderSession: null }]) {
+    world.tasks['p/x/1'] = ended
+    assert.equal(await next(), null)
+  }
+  // The last answer was "ended", and an unreadable task keeps it.
+  world.tasks['p/x/1'] = 'unknown'
+  assert.equal(await next(), null)
+  world.tasks['p/x/1'] = open()
+  assert.equal((await dispatch(['p/x/9'], { allowSpawn: false })).spawnedCloneId, null)
+  world.tasks['p/x/1'] = { status: 'pending', openWait: 'process_wait_own', holderSession: null }
+  assert.notEqual(await next(), null)
+})
+
+test('a confirmed task that cannot be read does not block', async t => {
+  const { world, offer, dispatch } = await harness(t)
+  await offer('p/x/1')
+  world.tasks['p/x/1'] = 'unknown'
+  assert.notEqual((await dispatch(['p/x/2'])).spawnedCloneId, null)
+})
+
+test('held reads no chart', async t => {
+  const { manager, offer, ports } = await harness(t)
+  await offer('p/x/1')
+  ports.lattice.taskStates = async () => { throw new Error('no chart read in held') }
+  assert.deepEqual((await manager.held({ botId: 'bot-a', readyKeys: ['p/x/2'] })).openKeys, ['p/x/2'])
 })
 
 test('a conflict with a running or leased task is not demand, a ready pair is', async t => {
@@ -338,9 +380,7 @@ test('bind leases several tasks to one clone and unbind releases only an unconfi
   await offer('p/x/1', 'p/x/2')
   assert.deepEqual(manager.resolveSession({ sessionName: own }).taskKeys, ['p/x/1', 'p/x/2'])
   const view = await manager.held({ botId: 'bot-a', readyKeys: ['p/x/1', 'p/x/7'] })
-  assert.deepEqual([view.heldTaskKeys, view.leasedTaskKeys, view.openKeys], [['p/x/1'], ['p/x/1', 'p/x/2'], []])
-  world.clock += 60_000
-  assert.deepEqual((await manager.held({ botId: 'bot-a', readyKeys: ['p/x/1', 'p/x/7'] })).openKeys, ['p/x/7'])
+  assert.deepEqual([view.heldTaskKeys, view.leasedTaskKeys, view.openKeys], [['p/x/1'], ['p/x/1', 'p/x/2'], ['p/x/7']])
   await manager.bind({ sessionName: own, taskKey: 'p/x/3' })
   await manager.unbind({ sessionName: own, taskKey: 'p/x/3' })
   await manager.unbind({ sessionName: own, taskKey: 'p/x/1' })
@@ -401,6 +441,9 @@ test('retired or unverified work is never merged', async t => {
   await offer('p/x/1')
   world.tasks['p/x/1'] = { ...done, status: 'retired' }
   world.status = idle
+  await sweep()
+  // The finished clone leaves its standby first, or it would be the one reused.
+  world.clock += IDLE_STANDBY_MS
   await sweep()
   world.status = { state: 'live', turn: 'working' }
   world.clock += 60_000
@@ -501,6 +544,7 @@ test('a binding whose write never landed is dropped after ten minutes', async t 
 test('a handed back task is noted, released and held back before another clone takes it', async t => {
   const { world, manager, offer, dispatch, sweep } = await harness(t)
   await offer('p/x/1')
+  world.tasks['p/x/1'] = { status: 'ready', openWait: 'none', holderSession: null }
   await turn(manager)
   world.status = idle
   await sweep()
@@ -776,7 +820,7 @@ async function finishedClone(t, prepare = () => {}) {
   return { ...made, manager, armed, state, finish, offer }
 }
 
-test('the turn end integrates at once; the standby clone is reused after the clone-start grace and torn down after 90 s', async t => {
+test('the turn end integrates at once; the standby clone is reused, never doubled, and torn down after 90 s', async t => {
   const { world, manager, armed, state, finish, offer } = await finishedClone(t)
   await finish()
   assert.equal(state(), 'standby')
@@ -785,15 +829,14 @@ test('the turn end integrates at once; the standby clone is reused after the clo
   assert.deepEqual(manager.resolveTarget('bot-a', first), { route: 'clone', sessionName: own })
   assert.deepEqual([...armed.values()].map(timer => timer.delay), [IDLE_STANDBY_MS])
   const open = async () => (await manager.held({ botId: 'bot-a', readyKeys: ['p/x/2'] })).openKeys
-  // The grace from the clone start holds a reuse as well as a spawn.
-  world.clock += 49_999
-  assert.deepEqual(await open(), [])
+  assert.deepEqual(await open(), ['p/x/2'])
+  // A standby clone whose turn works is not reused, and no clone is created beside it.
+  world.status = { state: 'live', turn: 'working' }
   assert.equal((await offer('p/x/2')).spawnedCloneId, null)
   assert.equal(state(), 'standby')
-  world.clock += 1
-  assert.deepEqual(await open(), ['p/x/2'])
+  world.status = idle
   assert.equal((await offer('p/x/2')).spawnedCloneId, first)
-  // The reuse is a clone start too.
+  // The reused clone has not started yet.
   assert.deepEqual(await open(), [])
   assert.equal(state(), 'running')
   assert.equal(armed.size, 0)
@@ -847,7 +890,6 @@ test('a stop tears a standby clone down and a refused reuse send returns it to s
     ports.execution.sendClone = async () => { throw Object.assign(new Error('wait'), { code: 'BOT_RATE_LIMIT_WAIT' }) }
   })
   await refused.finish()
-  refused.world.clock += 50_000
   assert.equal((await refused.offer('p/x/2')).spawnedCloneId, first)
   assert.equal(refused.state(), 'standby')
   await refused.manager.stopAll()
@@ -867,7 +909,6 @@ test('a late confirm keeps the clone working, and a turn during a reuse send is 
   late.world.tasks['p/x/9'] = done
   await late.finish('t2')
   assert.equal(late.state(), 'standby')
-  late.world.clock += 50_000
   await late.offer('p/x/2')
   // The clone took nothing in that turn: the next sweep folds it, as a new clone would.
   await late.manager.tick()
@@ -924,30 +965,16 @@ test('recycle removes nothing when any worktree changed, and a reused clone take
   assert.equal((await addWorktree(cloneDir, repo, 'main')).branch, 'clone/c9-repo-2')
 })
 
-test('the clone-start grace counts from the moment a seat began to work', async t => {
-  const { world, manager, dispatch, sweep, ports } = await harness(t)
-  const openKeys = async () => (await manager.held({ botId: 'bot-a', readyKeys: ['p/x/9'] })).openKeys
-  let began
-  ports.execution.runClone = () => new Promise(resolve => { began = resolve })
-  world.clock += 60_000
-  const run = manager.dispatch({ botId: 'bot-a', mainRunning: true, readyTasks: [{ taskKey: 'p/x/1', conflict: 'clear' }] })
-  await run
-  await manager.bind({ sessionName: own, taskKey: 'p/x/1' })
-  // A slow launch: the bind already moved the clone to running when the success arrives.
-  world.clock += 30_000
-  began()
-  await manager.settled()
-  world.clock += 49_999
-  assert.deepEqual(await openKeys(), [])
-  world.clock += 1
-  assert.deepEqual(await openKeys(), ['p/x/9'])
-
-  // A launch whose outcome stayed unknown is stamped when a tick finds the seat live.
-  ports.execution.runClone = async () => { throw new Error('unknown') }
-  assert.equal((await dispatch(['p/x/2'])).spawnedCloneId, '000000000002')
-  world.clock += 60_000
+test('with two standby clones one is reused and none is created', async t => {
+  const { world, manager, offer, dispatch, sweep } = await harness(t)
+  const ids = [await offer('p/x/1'), await offer('p/x/2')]
+  world.tasks['p/x/1'] = done
+  world.tasks['p/x/2'] = done
+  world.status = idle
   await sweep()
-  assert.deepEqual(await openKeys(), [])
+  assert.deepEqual(manager.listActive('bot-a').map(row => row.state), ['standby', 'standby'])
+  assert.ok(ids.includes((await dispatch(['p/x/3'])).spawnedCloneId))
+  assert.equal(manager.listActive('bot-a').length, 2)
 })
 
 test('session names stay inside the Aiterm limit', () => {
