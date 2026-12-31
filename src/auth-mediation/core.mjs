@@ -13,6 +13,7 @@ import { sshIdentity, sshSign } from './sshkey.mjs'
 import { sendMail } from './mail.mjs'
 import { createPublicKey } from 'node:crypto'
 import { createDirectEntry, entryKey, validEntry } from './direct-entry.mjs'
+import { DIAGRAMS_CALLER } from './repo-read.mjs'
 import { BROWSER_CALLER, BROWSER_ITEM, BROWSER_ORIGIN, BROWSER_SCOPE, SEAT_LOGIN_SCOPE, totpCode } from './browser-login.mjs'
 import { LIMITS, listFolders, openImap, readFolder, sortMessage } from './imap.mjs'
 import { createVendor } from './vendor.mjs'
@@ -157,6 +158,22 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     try { if (hasTotp) code = totpCode(totp_secret, at.getTime()) } catch { return refuse('error', { cache, hasTotp }) }
     record(rec, 'granted', { cache, hasTotp })
     return { ok: true, username, password, totpCode: code }
+  }
+  // Repo read (F30): the raw read-only GitHub token of one account, for the body's diagram fetch. Child IPC only.
+  async function repoRead({ repository }) {
+    const at = now(), policy = await store.read(), owner = repository.split('/')[0].toLowerCase(), item = `http github-${owner}`
+    const rec = { time: at.toISOString(), request_id: randomUUID(), caller: DIAGRAMS_CALLER, item, via: 'internal', repository }
+    const refuse = (outcome, extra = {}) => { record(rec, outcome, extra); return { ok: false, outcome } }
+    let verdict = authorize(policy, { kind: 'unit', folder: DIAGRAMS_CALLER }, `repo-read ${owner}`, undefined, at.getTime())
+    if (verdict === 'granted' && policy.stopped.includes(item)) verdict = 'stopped' // a stop on the item itself holds the raw value back too
+    if (verdict !== 'granted') { if (verdict === 'stopped') items.flush(item); return refuse(verdict) }
+    const found = await readItem(item, policy.vault, policy.cache_seconds)
+    if (!found?.fields) return found ? refuse('error', { op_class: found.opClass }) : refuse('not-registered')
+    const { http_auth, http_base, http_secret } = found.fields, cache = found.hit ? 'hit' : 'miss'
+    // Only this account's bearer token for the GitHub API leaves, never a wrong or repurposed item's value.
+    if (http_auth !== 'bearer' || String(http_base).toLowerCase().replace(/\/$/u, '') !== `https://api.github.com/repos/${owner}` || !/^[\x21-\x7e]{1,512}$/u.test(http_secret ?? '')) return refuse('error', { cache })
+    record(rec, 'granted', { cache })
+    return { ok: true, token: http_secret }
   }
   // Http (F14): the module makes the request with the credential added and returns the response. Grant command "http <name>"; item "http <name>".
   async function http(request) {
@@ -305,5 +322,5 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
   }
   const vendorPort = createVendor({ host: vendorHost, open: vendorGate, record, now })
   void reconcileRuns()
-  return { vendor: vendorPort.vendor, flushVendor: vendorPort.flush, resolve, admin, keyuse, http, mail, gmail, run, browserLogin, browserLoginForBot, reconcileRuns, 'direct-entry': directEntry, openProviderSession: (send, onClose) => entry?.openSession(send, onClose) ?? null }
+  return { vendor: vendorPort.vendor, flushVendor: vendorPort.flush, resolve, admin, keyuse, http, mail, gmail, run, browserLogin, browserLoginForBot, repoRead, reconcileRuns, 'direct-entry': directEntry, openProviderSession: (send, onClose) => entry?.openSession(send, onClose) ?? null }
 }
