@@ -26,7 +26,7 @@ model {
     }
     prompts = part 'Prompts' {
       description 'Startable notices, sweep prompts, wait alerts, Owner-lane hand-over'
-      metadata { source ['src/lattice/notices.mjs', 'src/lattice/nudge.mjs', 'src/lattice/wait-alerts.mjs', 'src/lattice/owner-decisions.mjs'] }
+      metadata { source ['src/lattice/notices.mjs', 'src/lattice/nudge.mjs', 'src/lattice/wait-alerts.mjs', 'src/lattice/owner-decisions.mjs', 'src/lattice/retract-hold.machine.json'] }
     }
     runner = part 'CLI runner' {
       description 'Runs the bundled lattice CLI and keeps the module records'
@@ -57,6 +57,7 @@ model {
   lattice.core -[calls]-> lattice.diagram
   lattice.core -[calls]-> lattice.body
   lattice.body -[calls]-> lattice.child
+  lattice.prompts -[calls]-> diagrams.p_runner
   lattice.diagram -[calls]-> lattice.core
   lattice.prompts -[calls]-> lattice.core
   lattice.runner -[calls]-> lattice.diagram

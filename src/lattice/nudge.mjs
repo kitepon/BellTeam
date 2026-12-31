@@ -1,6 +1,8 @@
 // Prompt sweep (README L13-L15; Owner 2026-11-12): every chart's cards and verified audit_pending phases from the memo projection (the screens' read,
 // no `todo nudge`) -> ONE prompt per lane/owner Bot that is not running and has an in-progress/startable task or an audit_pending phase waiting to be closed.
 // A card whose lane is no Bot and not the Owner goes to the chart's creator Bot instead, asking it to reassign the card (a145).
+import { createRunner } from '../diagrams/runner.mjs'
+import holdMachine from './retract-hold.machine.json' with { type: 'json' }
 import { CLONE_SESSION } from '../lattice-protocol.mjs'
 
 const LIMIT = 4000
@@ -131,9 +133,16 @@ function taskMessage(entries, web, limit) {
 export const AGAIN_MIN = [1, 5, 15]
 // A Bot whose turn ended less than this ago is not swept: its async chart write or projection may not have landed yet (Trony 2026-12-20, NC-01..NC-04). Self-exits by elapsed time.
 export const POST_TURN_COOLDOWN_MS = 60_000
-export const RETRACT_HOLD_MS = 30 * 60_000
+export const RETRACT_HOLD_MS = Number(Object.keys(holdMachine.states.held.after)[0])
 // A retract-holds.json row that still holds (README "Retract hold"); corrupt or future rows hold nothing. Self-exits by elapsed time.
 export const liveHold = (row, nowMs) => (row?.session === null || typeof row?.session === 'string') && Number.isFinite(row.retractedAt) && nowMs - row.retractedAt >= 0 && nowMs - row.retractedAt < RETRACT_HOLD_MS
+// One step of the hold of one task (retract-hold.machine.json): the saved row says where it stands, elapsed time is its `after`.
+const NO_TIMERS = { now: Date.now, setTimer: () => null, clearTimer: () => {} }
+export function holdAfter(row, type, nowMs) {
+  const runner = createRunner(holdMachine, { clock: NO_TIMERS, saved: { id: holdMachine.id, version: holdMachine.version, value: liveHold(row, nowMs) ? 'held' : 'free', timers: [] } })
+  runner.send({ type })
+  return runner.value
+}
 export async function nudgeSweep(charts, { retractHeld = () => false, waits = [], laneOf, log, effect, warned = new Map(), news = null, promptedAt = new Map(), again = new Map(), clock = Date.now, fresh = async entries => entries,
   unjudged = new Set(), independence = async () => null, stoppable = false, starts = async () => charts }) {
   const lanes = new Map(), orphans = new Set(), current = new Set(), out = { charts: charts.length, prompted: 0, skipped: 0, failed: 0 }
