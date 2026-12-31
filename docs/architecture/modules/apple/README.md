@@ -32,6 +32,7 @@ The public BellTeam Apple app carries no AutoFill Credential Provider extension 
 - [goal](goals.md)：goal一覧、会話内goal、操作。
 - [端末の登録とメンバーの端末・フォルダ](terminals.md)：F-SEAT-HOST P2。設定の「端末」（一覧・登録/編集・確認・ホスト鍵・鍵の状態・C8）とメンバー編集の「端末とフォルダ」、旧本体での一行表示。
 - [メンバーの記憶と知識・キャラクターシート](memory-and-sheets.md)：メンバー編集から開く二つの画面。長期記憶・知識の追加と検索、キャラクターシートの画像一覧、旧本体での一行表示。
+- [状態機械の実行部（Swift）](state-machine-runner.md)：*.machine.jsonをiPhone・iPad・Macで動かす共通部品。画面はまだ使っていない。
 - [相関図](work-graph.md)：作業中のメンバーと依頼の流れのネイティブ描画（iPhone/iPadはタブ、Macは別窓）。
 - [席の許可待ち](seat-approvals.md)：席がツールの許可画面で止まった時の一覧の札・席の画面のカード・答える（本体の`/api/seat-approvals`）。
 - [UI text resources（string catalogs）](strings.md)：多言語化の第1段。文言はstring catalogにあり、日本語が原文。検査と配置情報のscript。
