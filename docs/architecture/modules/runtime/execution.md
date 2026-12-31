@@ -193,6 +193,33 @@ flowchart LR
 | State owner | the process's own `oom_score_adj`; nothing is stored, nothing to restore after a restart |
 | Failure | the write fails: the command still starts at 1000 (best effort, as today) |
 
+#### The wrapper is kept above its command (2026-12-31, bug-oom-wait-wrapper-20261231)
+
+Cause: `run-seat-command.mjs` stays alive as the parent of its command and inherited 1000 from `seat-exec`. It is a Node process (about 54 MB RSS), larger than a small waiting command, so in a memory shortage it was taken before the command. Test host, 1800 MB limit, 2026-12-31 10:22 JST: the memory eater (973 MB) went first, the wrapper of a process wait (`sleep 900`) went in the same second; `sleep` kept running and the wait ended `signal_SIGKILL`.
+
+Change: after the command has been spawned, and only when the wrapper's own value is `1000`, the wrapper writes `500` to its own `/proc/self/oom_score_adj`. The command tree keeps 1000, so the ruling above (large jobs first) is unchanged. A seat UID may lower the value.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Inherited: seat-exec set 1000
+  Inherited --> Marked: leading BELLTEAM_OOM_BIAS=0 (writes 0, as before)
+  Inherited --> Spawned: command spawned (command tree has 1000)
+  Spawned --> Kept: own value is 1000, write 500
+  Marked --> Running: command spawned (tree has 0, wrapper is not rewritten)
+  Kept --> [*]: command ends or wrapper is stopped
+  Running --> [*]
+```
+
+| Item | Value |
+| --- | --- |
+| Where | `src/run-seat-command.mjs` (runtime), main command only; the environment-loading runs before it are not touched |
+| Applies to | every seat command that goes through the wrapper: process waits, command schedules, module seat-runner commands. A launcher already at 500 and marked helpers at 0 are not rewritten |
+| Order after the change | every command and quiet seat (1000) → wrappers and working seats (500) → body, parent Aiterm, marked helpers (0) |
+| Cost | one wrapper per running command (about 54 MB each) is taken only after the 1000 class is empty |
+| State owner | the process's own value; nothing is stored |
+| Failure | the write fails: the wrapper stays at 1000, as today. Nothing is refused |
+| Restart | wrappers are per command; a Body restart ends them |
+
 The order is a bias of the kernel, not a guarantee: a waiting `sh` is still killed once the larger processes at 1000 are gone. Memory limits are unchanged.
 
 ## Box memory bound: BellTeam's demand stays inside its own cgroup (Molly, 2026-11-11)
