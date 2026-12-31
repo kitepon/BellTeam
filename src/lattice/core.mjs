@@ -33,13 +33,16 @@ const CHART_DEADLINE_MS = 50_000
 const UNREAD = Object.freeze({ name: null, createdBy: null, coordinator: false, state: 'unavailable', verifiedAt: null, members: [], cards: [], edges: [], waits: [], phases: [] })
 const unreadable = content => ({ ...content ?? UNREAD, degraded: [...new Set([...content?.degraded ?? [], 'lattice-read'])].sort() })
 const iso = ms => new Date(ms).toISOString()
+// diagram_context.modules[] of a todo start answer: the modules shown in full (more_modules are names only; a null mermaid was left out for size).
+const shownModulesOf = value => (Array.isArray(value?.diagram_context?.modules) ? value.diagram_context.modules : [])
+  .filter(item => item?.function_view?.mermaid !== null).map(item => item?.id).filter(id => typeof id === 'string' && id)
 const parse = text => { try { return JSON.parse(text) } catch { return undefined } }
 
 // Chart state of one child generation: a memo per chart, re-read only when its token moves or it is dirty (README State it owns, task a95).
 // README L13 (a509, Owner 2026-11-22): the first sweep of a child generation waits 3 minutes, so the body's auto-resume of cut turns comes first.
 export const FIRST_NUDGE_MS = 180_000
 export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 2000, firstNudgeMs = FIRST_NUDGE_MS, firstListWaitMs = FIRST_LIST_WAIT_MS, chartDeadlineMs = CHART_DEADLINE_MS,
-  log = line => process.stderr.write(line + '\n'), codeCharts = createCodeCharts({ cli, now, log }), diagramGate = createDiagramGate({ log }) }) {
+  log = line => process.stderr.write(line + '\n'), codeCharts = createCodeCharts({ cli, now, log }), diagramGate = createDiagramGate({ log }), snapshots = null }) {
   let quiet = 0 // consecutive refresh rounds that returned no change (F22: 2 s -> 10 s -> 30 s while nothing moves)
   const epoch = randomUUID(), startedAt = now(), memos = new Map(), locks = new Map(), warned = new Map(), promptedAt = new Map(), again = new Map(), endedSent = new Set(), unjudged = new Set()
   // README "AI stop": null = an older Body without S1, or a failed read: not stopped. A new stop (epoch) forgets the back-off, seen or not by a tick.
@@ -281,7 +284,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     // `sessions` is asked only for the diagram gate; a body older than a param refuses it, and each is dropped in turn.
     const older = next => error => { if (error?.code !== 'LATTICE_INVALID') throw error; return next() }
     const titled = () => effect('members.list', { jobTitle: true }).catch(older(() => effect('members.list', {})))
-    const list = () => diagramGate.config().state === 'on' ? effect('members.list', { jobTitle: true, sessions: true }).catch(older(titled)) : titled()
+    const list = () => diagramGate.active() ? effect('members.list', { jobTitle: true, sessions: true }).catch(older(titled)) : titled()
     return () => pending ??= readCoordinator().then(list).then(value => { roster = value.members; return false }, () => true)
   }
   async function syncAll(ids, effect, rows = new Map(), byId, live = false, limit) {
@@ -343,21 +346,24 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
   }
   // Every entry from every chart, whatever its reminder switch says.
   async function syncEntries(effect) {
+    if (!diagramGate.active()) return
     const { state, repos } = diagramGate.config()
-    if (state !== 'on') return
-    const fresh = repos.filter(repo => !stored.has(repo) && !existsSync(diagramGate.store(repo)))
-    for (const repo of repos) stored.add(repo)
-    if (fresh.length) fetchInBackground(fresh)
-    await fetchPrivate(repos, effect)
+    if (state === 'on') await fetchListed(repos, effect)
     try {
       const { ids, rows } = await listed()
       const synced = await syncAll(ids, effect, rows, tokensOf(rows))
       diagramGate.apply(new Map(ids.map((id, i) => [id, rowsOf(id, synced[i])])), { complete: true })
     } catch (error) { log(`lattice-diagram-gate ${error?.code ?? 'FAILED'}`) }
   }
+  async function fetchListed(repos, effect) {
+    const fresh = repos.filter(repo => !stored.has(repo) && !existsSync(diagramGate.store(repo)))
+    for (const repo of repos) stored.add(repo)
+    if (fresh.length) fetchInBackground(fresh)
+    await fetchPrivate(repos, effect)
+  }
   // Before the seat's answer returns: its next edit is judged by this entry.
   async function syncChartEntries(projectId, effect) {
-    if (!effect || diagramGate.config().state !== 'on') return
+    if (!effect || !diagramGate.active()) return
     try {
       const [synced] = await syncAll([projectId], effect)
       diagramGate.apply(new Map([[projectId, rowsOf(projectId, synced)]]))
@@ -598,10 +604,12 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     // Every minute (README L13-L15): the facade passes enabled project IDs.
     async nudge({ projectIds }, effect) {
       const empty = { charts: 0, prompted: 0, skipped: 0, failed: 0, filed: 0, routed: 0 }
-      if (diagramGate.config().state === 'on' && !(await aiControl(effect))?.paused) await syncEntries(effect)
+      if (diagramGate.active() && !(await aiControl(effect))?.paused) await syncEntries(effect)
+      void snapshots?.refresh()
       if (now() - startedAt < firstNudgeMs) return empty
       const control = await aiControl(effect)
       if (control?.paused) return empty
+      try { await snapshots?.deliver(effect) } catch (error) { log(`lattice-diagram-snapshot deliver ${error?.code ?? 'FAILED'}`) }
       // README L12: charts the generation's deliver ran out of time for; a failed read or send ends this part of the tick, the next tick retries.
       if (notices.hasUnvisited()) try { await rosterReader(effect)(); await notices.deliverUnvisited({ roster, effect, lock: locked }) } catch (error) { log(`lattice-deliver-resume ${error?.code ?? 'FAILED'}`) }
       // Process waits (README L30): rows of the body's schedules.read; a failed read or an older body is no rows (unknown is never a decision to make).
@@ -883,6 +891,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     if (memo && !read) memo.dirty = true
     if (args.length === 0) { await cli.setName(projectId, name, from); catalogueRows.delete(projectId); return { exitCode: 0, result: { name }, stdout: null, stderr: '' } }
     if (!read) await codeCharts.maintain(projectId)
+    // Not awaited: a snapshot takes half a minute.
+    if (!read && codeCharts.isCode?.(projectId)) void snapshots?.refresh()
     // Owner 2026-11-28 (six charts renamed 'x'): a name given with a command only names a chart this command makes; an existing chart is renamed by `args: []` + name alone.
     const existed = !naming || await cli.exists(projectId)
     const start = !read && effect ? todoStartTarget(projectId, args) : null
@@ -890,6 +900,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     if (gate.refusal) return gate.refusal
     const result = await cli.run({ id: projectId, args, env: { LATTICE_SEAT_ID: from, ...session && { LATTICE_TODO_ACTOR_SESSION: session }, ...ids }, input, ...(signal && { signal }) })
     await gate.settle?.(result)
+    // Audit D2: harnesses other than Claude never see this answer, so Ratchet learns the shown modules from the session entry.
+    if (start && result.exitCode === 0) diagramGate.noteShown({ project: projectId, plan: start.plan, task: start.task }, shownModulesOf(parse(result.stdout)))
     if (result.exitCode === 0) await recordRetractHold(projectId, args, session)
     // session-context is a read, but it is how a seat that moved to another session gets its entry at once.
     if (result.exitCode === 0 && changesPermission(args)) await syncChartEntries(projectId, effect)

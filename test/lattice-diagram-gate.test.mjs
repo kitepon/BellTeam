@@ -61,7 +61,7 @@ function privateCore({ listed, stored = () => false }) {
     fetched.push([repo, token ?? null])
     return repo === 'o/public' || token && repo !== 'o/locked' ? { exitCode: 0 } : AUTH
   } }
-  const diagramGate = { config: () => ({ state: 'on', repos: listed }), store: repo => stored(repo) ? '.' : '/nonexistent', env: () => ({}), apply: () => {} }
+  const diagramGate = { config: () => ({ state: 'on', repos: listed }), store: repo => stored(repo) ? '.' : '/nonexistent', env: () => ({}), apply: () => {}, active: () => true }
   return { fetched, core: createLatticeCore({ cli, diagramGate, log: () => {} }) }
 }
 
@@ -229,4 +229,25 @@ test('real Lattice: one row per state of the permission table', { skip: !existsS
   assert.deepEqual(await entries(), before)
   // the fetch takes no chart
   assert.deepEqual((await run(['diagrams', 'fetch', 'a.md#A'])).result, { repositories: [] })
+})
+
+test('modules shown by todo start stay on the entry through a rewrite and a restart, with the gate off', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'lattice-shown-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const entry = join(root, 'state/diagram-gate/sessions/bot-0000000a.json')
+  const row = { botId: 'bot-0000000a', sessionName: 'bot-0000000a', project: 'alpha', plan: 'p', task: 't', recorded: false, branched: false }
+  const make = () => createDiagramGate({ root, log: line => assert.fail(line) })
+  const read = async () => JSON.parse(await readFile(entry, 'utf8')).tasks[0].shownModules
+  const gate = make()
+  assert.equal(gate.active(), false)
+  gate.noteShown(row, ['seat-clones'])
+  assert.equal(gate.active(), true)
+  gate.apply(new Map([['alpha', [row]]]))
+  assert.deepEqual(await read(), ['seat-clones'])
+  const restarted = make()
+  restarted.apply(new Map([['alpha', [row]]]), { complete: true })
+  assert.deepEqual(await read(), ['seat-clones'])
+  restarted.apply(new Map([['alpha', []]]))
+  assert.equal(existsSync(entry), false)
+  assert.equal(restarted.active(), false)
 })
