@@ -90,16 +90,23 @@ export class LiveModelCatalog {
     return Array.isArray(list) && list.includes('opencode')
   }
 
+  // a451: a missing CLI has no model list. Not a failure: the install notice comes back (nothing filed in BugHub).
+  async requireCli(harness) {
+    const port = typeof this.harnessCli === 'function' ? this.harnessCli() : this.harnessCli
+    // usage asks the box about these two only on demand, so right after a restart nothing is known yet: ask before calling Aiterm.
+    // A failed question leaves the read to decide.
+    if (harness === 'antigravity' || harness === 'opencode') {
+      try {
+        if ([undefined, 'checking'].includes(port?.installed?.()?.[harness]?.state)) await port?.recheck?.(harness)
+      } catch {}
+    }
+    const wait = harnessCliWait(port, harness)
+    if (wait) throw new ModelCatalogError(HARNESS_NOT_INSTALLED, harness, wait.notice ?? '確かめています')
+  }
+
   // Read each time: the switch decides which providers are asked and whether the key goes along.
   async forOpenCode() {
-    const port = typeof this.harnessCli === 'function' ? this.harnessCli() : this.harnessCli
-    // usage asks the box about OpenCode only on demand, so right after a restart nothing is known yet: ask before calling Aiterm.
-    // A failed question leaves the read to decide, as before.
-    if ([undefined, 'checking'].includes(port?.installed?.()?.opencode?.state)) {
-      try { await port?.recheck?.('opencode') } catch {}
-    }
-    const wait = harnessCliWait(port, 'opencode')
-    if (wait) throw new ModelCatalogError(HARNESS_NOT_INSTALLED, 'opencode', wait.notice ?? '確かめています')
+    await this.requireCli('opencode')
     const credit = await openCodeCreditOn(this.openCode)
     const client = this.client()
     try {
@@ -169,9 +176,7 @@ export class LiveModelCatalog {
     if (harness === 'opencode' && this.servesOpenCode()) return this.forOpenCode()
     const kind = HARNESSES[harness]
     if (!Object.hasOwn(HARNESSES, harness)) throw new ModelCatalogError('MODEL_HARNESS_INVALID', harness, '未対応のCLIです')
-    // a451: 入っていないCLIの一覧は取れない。失敗ではなく、入れる案内を返す（BugHubへ出さない）。
-    const wait = harnessCliWait(typeof this.harnessCli === 'function' ? this.harnessCli() : this.harnessCli, harness)
-    if (wait) throw new ModelCatalogError(HARNESS_NOT_INSTALLED, harness, wait.notice ?? '確かめています')
+    await this.requireCli(harness)
     // CLIの一覧取得で会話・配送用のMCP接続を待たせないよう、短命の接続を使う。
     const client = this.client()
     const started = Date.now()
