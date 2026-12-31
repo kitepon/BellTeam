@@ -36,7 +36,7 @@ Every row was run on the seat, not read from a project page, unless it says "rea
 | Mermaid from a definition | `@statelyai/graph` 2.8.0 can draw the plain JSON. The allowed subset is small enough to draw it ourselves in about 40 lines, so it is not a dependency |
 | How LikeC4 marks an answer (`<-`) | `isBackward` of the parsed step. The `dir: back` of a computed step follows the layout and says nothing about it |
 | Can somebody who has not seen the system use it? | Tried with an AI that got only [writing.md](writing.md) and the module `work-graph`. It wrote ports, parts, connections and two flows. What it could not do or found unclear is corrected in the page, the messages and the rule for parts below |
-| LikeC4 `include -> x ->` | shows only neighbours that are connected in both directions; `include *, -> x, x ->` shows all |
+| LikeC4 `include -> x ->` and `include *, -> x, x ->` | leave out a neighbour that only x uses: `x ->` adds no element that is not in the view yet. `include *, * -> x, x -> *` shows all (0 of 277 left out; 87 with the short form) |
 | Lattice index quality (JavaScript) | Edges with `resolved_by = 'import'` are right per module pair (82 of 82) but not per file: 14 of 1,416 wrong and 59 missing, because an edge skips a file that only re-exports (measured by Snow White). So the comparison reads the relative text of the import: 0 wrong, 33 missing, all `export ... from`, which b2 adds. 37 of the module pairs are not drawn today |
 | Connections outside the call graph | 112 of 640 server files import a process, network, worker or MCP library or call `fetch`/`WebSocket` |
 | Time of one check | Seat (32 cores), about 25 s: LikeC4 and Lattice installed from an empty cache 4 s, first index 16 s (226 MB), second index brought forward 5 s (27 changed files), LikeC4 under 1 s per commit. On 4 cores (Snow White) the two index steps take 23.5 s and 6 s |
@@ -63,12 +63,12 @@ Every row was run on the seat, not read from a project page, unless it says "rea
 
 ### Public contract
 
-Members call one command. Seats get it from `shared/tools/diagrams/` (installed from main); CI installs `diagrams/` from the pull request itself. `diagrams/install.sh` places and updates the shared copy.
+Members call one command. Seats get it from `shared/tools/diagrams/` (installed from main); CI installs `diagrams/` from the pull request itself. `diagrams/install.sh` places and updates the shared copy, and the skill in a folder of its own as `shared/tools/diagrams-skill/SKILL.md` (source: [`diagrams/SKILL.md`](../../../../diagrams/SKILL.md)). The command is installed for the server's Linux and is too large for the tool mirror (about 360 MB, limit 16 MB), so a remote seat runs `diagrams/` of its own clone. The skill is small: after each install that changes it, mirror `diagrams-skill` to every registered terminal (MCP `mirror_terminal_tool`), so a remote seat opens it at `<workspaceRoot>/shared/tools/diagrams-skill/SKILL.md`, also when it works on another product.
 
 | Command | Input | Returns | Fails |
 |---|---|---|---|
 | `diagrams check [--base <ref>]` | the working tree, uncommitted and new files included; `--base` defaults to the merge base with `origin/main` | every finding the change adds: code, file and line, what differs, what to write. Also, not as a failure: flows to read again, edges not judged. When the base has no `.c4` file (the pull request that brings the system in), nothing counts as added | 1: at least one added finding. 2: a tool could not run |
-| `diagrams check --all [--module <id>]` | the working tree | every finding, grouped by module, and what each module still has to move. This is the progress list of the move | 1: the diagrams are invalid. 2: a tool could not run |
+| `diagrams check --all [--module <id>]` | the working tree | every finding, grouped by module, what each module still has to move, and the pages below `docs/` with an old diagram that no module owns. This is the progress list of the move | 1: the diagrams are invalid. 2: a tool could not run |
 | `diagrams show <view id or machine id>` | the working tree | Mermaid text on stdout, made at that moment and never committed. Without an id: the list of views and machines | 1: no such id |
 | `diagrams model [--ref <ref>]` | a commit or the working tree | `diagrams.model.v1` JSON, for `who-owns` | 1: the model is invalid, or the commit has no `.c4` file |
 | `diagrams snapshot --out <file>` | `HEAD` of a clone with the remote `origin`; the file already at that path, if there is one | [`diagrams.snapshot.v1`](#the-snapshot): commit, model, Mermaid of every view and machine, every finding, and what is new since the file it replaces. Written whole, then renamed into place | 1 or 2: the previous file stays |
@@ -124,7 +124,7 @@ The commands keep no state. Two things have states: a module's move, which is de
 |---|---|---|---|
 | Listed | conversion script merged (once, all modules) | Converted | - |
 | Converted | owner's change removes some of the module's findings | Converted | fewer findings in `check --all` |
-| Converted | the module has a function view, a data-flow view, and a machine or a `stateless` reason; none of its connections is `unclassified`; its old diagrams are gone | Moved | - |
+| Converted | the module has a function view, a data-flow view, and a machine or a `stateless` reason; none of its connections is `unclassified`; its old diagrams are gone, from its own directory and from every other page its `module.json` lists | Moved | - |
 | Moved | a change adds a finding | Moved | refused before main; the author corrects code or diagram |
 | Moved | main gets a mismatch anyway (two merges that disagree, or a better rule or index) | Moved, with an open finding | the owners at both ends are told once, and every `todo start` on the module shows it until it is gone; other changes are not stopped |
 | Moved | a diagram is removed or an old one comes back | Converted | the missing item is in `check --all` |
@@ -192,7 +192,7 @@ The module's owner corrects it as a bug. Modules that have not moved send no mes
 
 ## Writing rules
 
-[writing.md](writing.md) is the canonical text for owners: files, kinds, flows, state machines, the move, messages. `docs/architecture/house.c4` defines the kinds. The reasons behind the rules:
+The skill [`diagrams`](../../../../diagrams/SKILL.md) says when to read, change and check a diagram, for every member; the common rule only names it. [writing.md](writing.md) is the canonical text for owners: files, kinds, flows, state machines, the move, messages. `docs/architecture/house.c4` defines the kinds. The reasons behind the rules:
 
 - `module.json` keeps `owner`, `botId`, `external`, `source`, `parentSource`, because Ratchet, Lattice's add gate and `who-owns` read it with no dependency installed. `stateful` goes when the machine arrives.
 - A state machine may not use `invoke`, `context`, assignments, history or built-in actions: there the libraries differ or lose something (v5 loses the timers and depends on the actor, .NET leaves both to the caller). Leaving them out also keeps the diagram readable.
@@ -277,7 +277,7 @@ Files that change with step 0, as agreed with their owners. Each builder hands b
 
 | Who | Files |
 |---|---|
-| Red (b1) | `diagrams/`, `src/diagrams/`, `docs/architecture/house.c4`; every `module.c4`, the keys that leave `module.json`, links to the old feature map; deletion of that map, the legacy map and their generator, with their tests. After the merge: `shared/tools/diagrams` |
+| Red (b1) | `diagrams/`, `src/diagrams/`, `docs/architecture/house.c4`; every `module.c4`, the keys that leave `module.json`, links to the old feature map; deletion of that map, the legacy map and their generator, with their tests. After the merge: `shared/tools/diagrams` and `shared/tools/diagrams-skill` |
 | Molly (b5) | `.github/workflows/pr-main.yml`, both `who-owns.mjs` and `test/who-owns-local.test.mjs`, `package.json` and its lock (`xstate`, exact), packaging. `who-owns` reads connections from `diagrams model`; a product without `.c4` keeps the current path. When that command is missing or fails, a question about connections says so and exits non-zero instead of answering "none". File ownership needs no command |
 | Guilty (b4) | the Ratchet rule "read the module's diagram first": accepts `module.c4` once the module has moved, or a `todo start` that showed the module. A module that is only converted still needs its README |
 | Flora (b3) | runs `diagrams snapshot` as the seat user, never as the server user; checks and places the file; fetches the commit into the diagram stores before that, so `todo start` finds it; delivers `new_findings` |

@@ -39,6 +39,7 @@ export async function check(repo, { base = 'origin/main', all = false, module } 
     }
     const rest = findings.filter(one => !read.modules.some(({ id }) => id === one.module))
     if (!module && rest.length) { print('== no module'); rest.forEach(item => print(show(item))) }
+    if (!module && read.ownerless.length) print(`== old diagrams in pages that no module owns: ${read.ownerless.join(', ')}\n`)
     print(`diagrams: ${read.modules.filter(one => one.moved).length} of ${count(read.modules.length, 'module')} moved, ${count(findings.length, 'mismatch')}, ${unjudged.reduce((sum, one) => sum + one.count, 0)} not judged`)
     return 0
   }

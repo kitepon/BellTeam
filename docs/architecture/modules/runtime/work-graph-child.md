@@ -58,6 +58,24 @@ The parent writes no work-graph state. The child holds only memory, and keeps on
 
 Released clients read `componentId` as a string and fall back to the id / a generic icon, so the new `updateComponents` row needs no client release.
 
+## Facade state (`src/work-graph-facade.mjs`)
+
+All of it is in memory: a body restart starts in `idle`, and the app reconnects and subscribes again. A child failure leaves the state as it is (the call rejects, subscribers stay, the next invalidation retries).
+
+```mermaid
+stateDiagram-v2
+  [*] --> idle
+  idle --> watching: first subscribe (start watchers)
+  watching --> watching: more or fewer subscribers
+  watching --> coalescing: provider invalidation or next-refresh timer
+  coalescing --> coalescing: further invalidation (absorbed)
+  coalescing --> watching: 100 ms, root refresh queued on the call chain
+  watching --> idle: last unsubscribe (stop watchers, clear timers)
+  coalescing --> idle: last unsubscribe (stop watchers, clear timers)
+```
+
+A refresh that returns after the last unsubscribe is dropped. A refresh that returns in time sends its batch to every subscriber and replaces the next-refresh timer.
+
 ## Failure handling
 
 | Failure | Behavior | Self-exit |

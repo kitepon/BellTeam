@@ -37,6 +37,6 @@ model {
 views {
   view execution_function of execution {
     title 'AI実行制御'
-    include *, -> execution, execution ->
+    include *, * -> execution, execution -> *
   }
 }

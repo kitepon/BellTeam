@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-31T19:03:39Z",
-  "expiresAt": "2027-01-07T19:03:39Z",
+  "publishedAt": "2026-12-31T21:02:43Z",
+  "expiresAt": "2027-01-07T21:02:43Z",
   "releases": [
     {
       "componentId": "usage",
@@ -711,15 +711,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "12815f3393db9c67f5b172cab73b9675214012f3",
-      "versionId": "sha256:108e213481bc486abafc69dfef95e38c7f8f4211a1205f929becbc741aef508c",
+      "sourceCommit": "ea2201925f119e70833f0d2ae07603827c41600c",
+      "versionId": "sha256:5a8b822727c438fe711f6e3d8b79ee1e841c9e4d17f67b1237b093caf8c0e588",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:108e213481bc486abafc69dfef95e38c7f8f4211a1205f929becbc741aef508c"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:5a8b822727c438fe711f6e3d8b79ee1e841c9e4d17f67b1237b093caf8c0e588"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -734,20 +734,21 @@
         "AIのプログラムだけが落ちた時に、返事を待ち続けず、止まったことを会話に表示して次のメッセージに答えるようにしました。",
         "OpenCodeに未ログインの時、モデルの一覧にログインの案内を表示するようにしました。",
         "日本語以外の言語では、初めから入っている役職名がその言語で表示されるようになりました。",
-        "席で動かした試験用の処理が、全員で使うgitの設定を書き換えないようにしました。"
+        "席で動かした試験用の処理が、全員で使うgitの設定を書き換えないようにしました。",
+        "設計図とプログラムの食い違いを確かめる仕組みを追加しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "12815f3393db9c67f5b172cab73b9675214012f3",
-      "versionId": "sha256:108e213481bc486abafc69dfef95e38c7f8f4211a1205f929becbc741aef508c",
+      "sourceCommit": "ea2201925f119e70833f0d2ae07603827c41600c",
+      "versionId": "sha256:5a8b822727c438fe711f6e3d8b79ee1e841c9e4d17f67b1237b093caf8c0e588",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:108e213481bc486abafc69dfef95e38c7f8f4211a1205f929becbc741aef508c"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:5a8b822727c438fe711f6e3d8b79ee1e841c9e4d17f67b1237b093caf8c0e588"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -762,13 +763,14 @@
         "AIのプログラムだけが落ちた時に、返事を待ち続けず、止まったことを会話に表示して次のメッセージに答えるようにしました。",
         "OpenCodeに未ログインの時、モデルの一覧にログインの案内を表示するようにしました。",
         "日本語以外の言語では、初めから入っている役職名がその言語で表示されるようになりました。",
-        "席で動かした試験用の処理が、全員で使うgitの設定を書き換えないようにしました。"
+        "席で動かした試験用の処理が、全員で使うgitの設定を書き換えないようにしました。",
+        "設計図とプログラムの食い違いを確かめる仕組みを追加しました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "fee11c75d768e3ae788a76f769b194d58b472b6a",
-      "versionId": "b706cf68d4d053c9d45a14e3a50dc381602c4114b698cff6a6f3a57250b682b7",
+      "sourceCommit": "ea2201925f119e70833f0d2ae07603827c41600c",
+      "versionId": "d5365347e8f2d9d9be2dd0c9a4c41079062b88b3cd54e695f85c97d6f4e40483",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -776,16 +778,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T141631Z/lattice-fee11c75d768e3ae788a76f769b194d58b472b6a-linux-amd64.tar.gz",
-          "bytes": 15619201,
-          "sha256": "b706cf68d4d053c9d45a14e3a50dc381602c4114b698cff6a6f3a57250b682b7"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T210213Z/lattice-ea2201925f119e70833f0d2ae07603827c41600c-linux-amd64.tar.gz",
+          "bytes": 15642255,
+          "sha256": "d5365347e8f2d9d9be2dd0c9a4c41079062b88b3cd54e695f85c97d6f4e40483"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T141631Z/lattice-fee11c75d768e3ae788a76f769b194d58b472b6a-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10852,
-          "sha256": "eff8bddd4c70fcdf0ba91bf5092870a75030c372a35c6121b4f89e197403571c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T210213Z/lattice-ea2201925f119e70833f0d2ae07603827c41600c-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10899,
+          "sha256": "2f760fc768fa400be586ccdff5d9a76696ce0e1775e2fae7014eaa684a5a8593"
         },
-        "signerCommit": "fee11c75d768e3ae788a76f769b194d58b472b6a"
+        "signerCommit": "ea2201925f119e70833f0d2ae07603827c41600c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -797,13 +799,13 @@
         }
       },
       "changes": [
-        "仕事の一覧から出る承認の案内を、選んだ言語で書くようにしました。"
+        "設計図とプログラムの食い違いを確かめる仕組みを追加しました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "fee11c75d768e3ae788a76f769b194d58b472b6a",
-      "versionId": "1282f41b611958cb8846abcfc777c52e2893715c003b6e16139566a02eb654b3",
+      "sourceCommit": "ea2201925f119e70833f0d2ae07603827c41600c",
+      "versionId": "42c46aba30309f505b1a0d5480c451b19b26ae0710376bae5e8effec5133f8ce",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -811,16 +813,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T141631Z/lattice-fee11c75d768e3ae788a76f769b194d58b472b6a-linux-arm64.tar.gz",
-          "bytes": 15619201,
-          "sha256": "1282f41b611958cb8846abcfc777c52e2893715c003b6e16139566a02eb654b3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T210213Z/lattice-ea2201925f119e70833f0d2ae07603827c41600c-linux-arm64.tar.gz",
+          "bytes": 15642255,
+          "sha256": "42c46aba30309f505b1a0d5480c451b19b26ae0710376bae5e8effec5133f8ce"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T141631Z/lattice-fee11c75d768e3ae788a76f769b194d58b472b6a-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11040,
-          "sha256": "36c790e66aede2343df1946d05995781fcafc0186262bc32fa1781e3bf2aa7ca"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T210213Z/lattice-ea2201925f119e70833f0d2ae07603827c41600c-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10993,
+          "sha256": "691a4a6cf3aa3fd43d2c085b52379a787207b1fd5891e2ee5fed96295ca2a0b6"
         },
-        "signerCommit": "fee11c75d768e3ae788a76f769b194d58b472b6a"
+        "signerCommit": "ea2201925f119e70833f0d2ae07603827c41600c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -832,7 +834,7 @@
         }
       },
       "changes": [
-        "仕事の一覧から出る承認の案内を、選んだ言語で書くようにしました。"
+        "設計図とプログラムの食い違いを確かめる仕組みを追加しました。"
       ]
     },
     {

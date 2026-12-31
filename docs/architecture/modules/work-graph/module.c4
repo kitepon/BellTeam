@@ -63,7 +63,7 @@ model {
 views {
   view work_graph_function of work-graph {
     title '相関図'
-    include *, -> work-graph, work-graph ->
+    include *, * -> work-graph, work-graph -> *
   }
 
   dynamic view work_graph_refresh {

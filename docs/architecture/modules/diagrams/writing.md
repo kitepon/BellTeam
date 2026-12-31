@@ -2,7 +2,7 @@
 
 For the owner of a module. The contract behind it is in [README.md](README.md). A complete example is this module itself: [module.c4](module.c4).
 
-Run the command inside your clone: `node /srv/bellteam/shared/tools/diagrams/bin/diagrams.mjs <command>`, below written as `diagrams`. On a remote seat it is `node <workspaceRoot>/shared/tools/diagrams/bin/diagrams.mjs`.
+Run the command inside your clone: `node /srv/bellteam/shared/tools/diagrams/bin/diagrams.mjs <command>`, below written as `diagrams`. On a remote seat use the clone's own copy: once `npm ci --prefix diagrams`, then `node diagrams/bin/diagrams.mjs`. When to read, change and check a diagram is in the skill [`diagrams`](../../../../diagrams/SKILL.md).
 
 ## The files
 
@@ -50,7 +50,7 @@ model {
 views {
   view example_function of example {
     title 'Example'
-    include *, -> example, example ->
+    include *, * -> example, example -> *
   }
 
   dynamic view example_job {
@@ -80,6 +80,7 @@ The names are invented. The id of a module is the name of its directory. The id 
 | `reads`, `writes` | uses a store | `caller` | the function exists |
 | `unclassified` | made by the script that took over the old lists | replace it with one of the kinds above | always a mismatch |
 
+- Keep the line `include *, * -> example, example -> *` of the function view as it is. The short form `example ->` leaves out every module that only you use.
 - A connection starts at the module or at one of its parts. It ends at a port of another module, at a part of the same module, or at a store.
 - A connection to a part or store of the same module starts at a part, also in a flow. LikeC4 refuses it from the module itself, and from a part to itself ("Invalid parent-child relationship"). So a module with a store has at least one part.
 - When both ends of a process or IPC connection stand in the same part, give the side that runs in the other process its own part, for example its entry file.

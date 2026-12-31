@@ -10,6 +10,6 @@ model {
 views {
   view ratchet_function of ratchet {
     title 'Ratchet共通ルール評価'
-    include *, -> ratchet, ratchet ->
+    include *, * -> ratchet, ratchet -> *
   }
 }

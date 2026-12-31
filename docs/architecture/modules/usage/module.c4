@@ -29,6 +29,6 @@ model {
 views {
   view usage_function of usage {
     title '利用設定・通知'
-    include *, -> usage, usage ->
+    include *, * -> usage, usage -> *
   }
 }

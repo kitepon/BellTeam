@@ -12,6 +12,6 @@ model {
 views {
   view android_function of android {
     title 'Androidアプリ'
-    include *, -> android, android ->
+    include *, * -> android, android -> *
   }
 }

@@ -8,6 +8,6 @@ model {
 views {
   view lattice_product_function of lattice-product {
     title 'Lattice（製品 @quolu/lattice）'
-    include *, -> lattice-product, lattice-product ->
+    include *, * -> lattice-product, lattice-product -> *
   }
 }

@@ -40,6 +40,6 @@ model {
 views {
   view runtime_function of runtime {
     title '実行環境・更新復旧'
-    include *, -> runtime, runtime ->
+    include *, * -> runtime, runtime -> *
   }
 }
