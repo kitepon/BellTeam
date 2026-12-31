@@ -444,8 +444,8 @@ test('gw10k/gw10n/gw10p: send() pastes once, submits with Enter in the composer 
     const mk = (over = {}) => ({ disabled: false, className: 'send-button', offsetParent: {}, getAttribute: k => (k === 'aria-label' ? 'Send message' : null), getBoundingClientRect: () => ({ left: 90, top: 40, width: 20, height: 20 }), click() { log.synthClicks++ }, ...over })
     const list = buttons ?? [mk()]
     const sandbox = { document: { execCommand: (c, _u, v) => { if (c !== 'insertText') return true; log.typed.push(v); input.innerText = v; return true }, elementFromPoint: () => ({ outerHTML: '<div class="overlay">covering</div>' }), body: { innerText: 'page text tail' },
-      querySelectorAll: s => (s.includes('send-button') ? (++log.polls > sendAfter && input.innerText ? list : []) : []),
-      querySelector: s => (s.includes('ql-editor') ? (++log.inputLooks > inputAfter ? input : null) : s.includes('send-button') ? (log.polls > sendAfter && input.innerText ? list[0] : null) : null) },
+      querySelectorAll: s => (s === SEL.send ? (++log.polls > sendAfter && input.innerText ? list : []) : []),
+      querySelector: s => (s.includes('ql-editor') ? (++log.inputLooks > inputAfter ? input : null) : s === SEL.send ? (log.polls > sendAfter && input.innerText ? list[0] : null) : null) },
       atob, setTimeout: f => f(), DataTransfer: class { constructor() { this.files = []; this.items = { add: f => this.files.push(f) } } setData(_, v) { this.text = v } },
       File: class {}, ClipboardEvent: class { constructor(type, o) { this.type = type; this.clipboardData = o.clipboardData } } }
     const cdp = { send: async (m, p) => {
@@ -692,7 +692,7 @@ test('gw43: send fails fast with GEMINI_WEB_CONNECTOR_CONSENT, pasting nothing, 
   let pasted = 0
   const input = { innerText: '', focus() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }), dispatchEvent() { pasted++; input.innerText = 'x'; return true } }
   const sandbox = { document: { execCommand: () => true, elementFromPoint: () => null, body: { innerText: '' },
-    querySelectorAll: s => (s === 'button' ? buttons : s.includes('send-button') ? [{ disabled: false, className: 'send-button', offsetParent: {}, getAttribute: () => 'Send', getBoundingClientRect: () => ({ left: 1, top: 1, width: 5, height: 5 }) }] : []),
+    querySelectorAll: s => (s === 'button' ? buttons : s === SEL.send ? [{ disabled: false, className: 'send-button', offsetParent: {}, getAttribute: () => 'Send', getBoundingClientRect: () => ({ left: 1, top: 1, width: 5, height: 5 }) }] : []),
     querySelector: s => (s.includes('ql-editor') ? input : null) }, atob, getComputedStyle: () => ({ visibility: 'visible' }), setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class {}, ClipboardEvent: class {} }
   const cdp = { send: async (m, p) => (m === 'Runtime.evaluate' ? { result: { value: await runInNewContext(p.expression, sandbox) } } : {}) }
   const page = createGeminiPage({ cdp })
@@ -742,12 +742,12 @@ const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs
   const input = { innerText: '', focus() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }), dispatchEvent() { state.pasted++; if (state.keepText) input.innerText = 'hello'; state.pastedAt = Date.now(); state.pastedBusy = !!state.stopAt?.(Date.now()); return true } }
   const node = { cloneNode: () => ({ querySelectorAll: () => [], innerText: 'the real reply' }), querySelectorAll: () => [], querySelector: () => null, closest: () => null }
   const sandbox = { location: { hostname: 'gemini.google.com', href: 'h' }, getComputedStyle: () => ({ visibility: 'visible' }), document: { execCommand: () => true, elementFromPoint: () => null, body: { innerText: '', appendChild() {} }, createElement: () => ({ style: {}, appendChild() {}, remove() {} }),
-    querySelectorAll: s => (s === SEL.reply && state.ghostNode ? [ghostNode] : s === SEL.stop ? (state.stopAt?.(Date.now()) ? [stopEl] : []) : s === 'button' ? buttons() : s.includes('model-response') && state.reply ? [node] : s.includes('send-button') ? [{ disabled: false, className: 'b', offsetParent: {}, getAttribute: () => 'Send', getBoundingClientRect: () => ({ left: 1, top: 1, width: 5, height: 5 }) }] : []),
+    querySelectorAll: s => (s === SEL.reply && state.ghostNode ? [ghostNode] : s === SEL.stop ? (state.stopAt?.(Date.now()) ? [stopEl] : []) : s === 'button' ? buttons() : s.includes('model-response') && state.reply ? [node] : s === SEL.send ? [{ disabled: false, className: 'b', offsetParent: {}, getAttribute: () => 'Send', getBoundingClientRect: () => ({ left: 1, top: 1, width: 5, height: 5 }) }] : []),
     querySelector: s => (s.includes('ql-editor') ? input : /^button\[data-bt-allow-press=/u.test(s) ? buttons().find(e => s === `button[data-bt-allow-press="${e.attrs['data-bt-allow-press']}"]`) ?? null : s === SEL.stop && state.stopAt?.(Date.now()) ? { click() { state.clicks = (state.clicks ?? 0) + 1; state.stopAt = () => false } } : null) }, atob, getComputedStyle: () => ({ visibility: 'visible' }), setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class { constructor(_b, name, o) { (state.files ??= []).push({ name, type: o.type }) } }, ClipboardEvent: class {} }
   const cdp = { send: async (m, p) => {
     state.calls.push(m + (m === 'Runtime.evaluate' && /behavior: 'instant'/u.test(p.expression) ? ':rect' : ''))
     if (state.throwFront && m === 'Page.bringToFront') throw new Error('no front')
-    if (state.onSendClick && m === 'Runtime.evaluate' && p.expression.endsWith('?.click()') && p.expression.includes('send-button')) state.onSendClick()
+    if (state.onSendClick && m === 'Runtime.evaluate' && p.expression.endsWith('?.click()') && p.expression.includes('.send-button:not(.stop)')) state.onSendClick()
     if (m === 'Input.dispatchMouseEvent' && p.type === 'mousePressed') { const b = buttons().find(e => e.i * 100 + 25 === p.x); state.pressed.push(b?.innerText); if (/^(?:常に許可|Always allow|許可する)$/iu.test(b?.innerText)) onAlways(state); if (state.late && Date.now() >= state.late.at) state.late.done = true }
     return m === 'Runtime.evaluate' ? { result: { value: await runInNewContext(p.expression, sandbox) } } : {} } }
   return { state, page: createGeminiPage({ cdp, pollMs: 1, settleMs, ...(replyTimeoutMs ? { replyTimeoutMs } : {}), ...(foreground ? { foreground } : {}) }) }

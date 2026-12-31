@@ -69,37 +69,42 @@
       ]
     },
     {
-      "t": "rich-textarea",
+      "t": "input-area-v2",
       "c": [
         {
-          "t": "div",
+          "t": "rich-textarea",
+          "c": [
+            {
+              "t": "div",
+              "a": {
+                "class": "ql-editor textarea",
+                "contenteditable": "true",
+                "role": "textbox"
+              },
+              "r": [
+                100,
+                700,
+                600,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "t": "button",
           "a": {
-            "class": "ql-editor textarea",
-            "contenteditable": "true",
-            "role": "textbox"
+            "aria-label": "回答を停止",
+            "data-test-id": "stop-button",
+            "class": "stop-button mdc-icon-button",
+            "type": "button"
           },
           "r": [
-            100,
+            720,
             700,
-            600,
-            40
+            36,
+            36
           ]
         }
-      ]
-    },
-    {
-      "t": "button",
-      "a": {
-        "aria-label": "回答を停止",
-        "data-test-id": "stop-button",
-        "class": "stop-button mdc-icon-button",
-        "type": "button"
-      },
-      "r": [
-        720,
-        700,
-        36,
-        36
       ]
     }
   ]

@@ -471,7 +471,7 @@ flowchart LR
 ## 8. 失敗時の扱い
 
 - `GEMINI_WEB_AUTH_REQUIRED`：第 4 章の待つ・知らせる・続ける。
-- `GEMINI_WEB_SELECTOR_BROKEN`：Failed（第 4 章）。画面の部品が見つからない・送信が通らないときだけ。
+- `GEMINI_WEB_SELECTOR_BROKEN`：Failed（第 4 章）。画面の部品が見つからない・送信が通らないときだけ。送信・停止ボタンは入力欄の枠 `input-area-v2` の中だけで探す（ページ全体のラベル部分一致は、「送信」「Stop」を含むノートブック名のボタンに当たる）。
 - `GEMINI_WEB_REPLY_TIMEOUT`（gw66）：Gemini が返信を終わらせなかった（`reply timeout`、送信前に `thread still busy`、送信後に生成が始まらない `generation never started`）。Failed になり、固まったスレッドは停止ボタンを 1 回押して保存した chat URL を捨てる（`gw-stuck-exit`。`GEMINI_WEB_CONNECTOR_CONSENT` で終わった turn も同じ。gw69）。再開したチャットの最初の送信がこの 2 つで止まったときは、失敗にせず空のチャットで送り直す（`gw-send-rollover`）。次の turn は空のチャットで始まる。
 - `GEMINI_WEB_RATE_LIMITED` / `GEMINI_WEB_MODEL_UNAVAILABLE`：第 3 章「上限とモデルの守り」。指定と違うモデルでは実行しない。
 - `GEMINI_WEB_APPROVAL_UNAVAILABLE`：`supervised` なのに承認の関数が無いまま、変更を伴うツールが呼ばれた。何も実行せずに Failed。
