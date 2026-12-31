@@ -283,7 +283,7 @@ Files that change with step 0, as agreed with their owners. Each builder hands b
 | Flora (b3) | runs `diagrams snapshot` as the seat user, never as the server user; checks and places the file; fetches the commit into the diagram stores before that, so `todo start` finds it; delivers `new_findings` |
 | Trony (i2) | the shared copy of `who-owns.mjs`, right after the merge: the old copy would answer "none" without an error |
 
-LikeC4 (211 MB) enters neither the image nor BellTeam's own `package.json`. The diagram rules in `config/common-agents.md` are task `r1-behemoth-rules`. Each separately packaged module that loads a runner carries it and `xstate`; the existing payload gate reports a missing one.
+LikeC4 (211 MB) enters neither the image nor BellTeam's own `package.json`. The diagram rules in `config/common-agents.md` are task `r1-behemoth-rules`. Each separately packaged module that loads a runner carries it and `xstate`; the payload gate (`test/business-artifact.test.py`) reports a missing one for the modules it names.
 
 ## Risks
 
