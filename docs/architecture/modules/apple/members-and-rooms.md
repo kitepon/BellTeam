@@ -100,7 +100,7 @@ flowchart TD
 
 保存中はフォームと明示close/saveを無効にする。settingsが変われば保存結果とsubmittedSettingsを消してdraftを更新する。BotEditorの明示「キャンセル/閉じる」はcloseでdraftを削除する。未保存変更の確認ダイアログはこの画面に定義されていない。認証失敗時はrequireLoginへ渡し、既存BotのAppStore内draftは保持する。sheetやwindowのOS操作で閉じた時の実効挙動は未調査。
 
-### 役職の初期値（BotEditor）
+## 役職の初期値（BotEditor）
 
 役職の一覧はサーバーが持ち、アプリの言語で名前が変わる。既定の役職は固定の`id: "general"`（`[JobTitle].generalId`）だけで探す。
 
