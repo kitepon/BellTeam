@@ -735,7 +735,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     if (!built.remote) return { reason: built.reason }
     if (!await docsPinned(place.record.terminalId, place)) return { reason: 'TERMINAL_TARGET_CHANGED' }
     const answer = await native.runRemote({ remote: built.remote, os: place.record.os, cwd: place.cwd, ...remoteCommand(mode, place.dir),
-      input: mode === 'import' || mode === 'mirror' ? JSON.stringify(bundle) : mode === 'write' || mode === 'hooks' || mode === 'harness-hooks' ? bundle : '', timeoutMs: DOCS_MAX_MS, maxBuffer: Math.ceil(LIMITS.bytes * 1.4) + 65536 })
+      input: mode === 'import' || mode === 'mirror' ? JSON.stringify(bundle) : mode === 'write' || mode === 'remove' || mode === 'hooks' || mode === 'harness-hooks' ? bundle : '', timeoutMs: mode === 'remove' ? 20_000 : DOCS_MAX_MS, maxBuffer: Math.ceil(LIMITS.bytes * 1.4) + 65536 })
     if (answer.exitCode !== 0) return { reason: answer.exitCode === 127 ? 'DOCS_NODE_UNAVAILABLE' : 'DOCS_IO_FAILED' } // 127 = the shell found no node
     let parsed = null
     try { parsed = JSON.parse(String(answer.stdout).trim().split('\n').at(-1)) } catch {}
@@ -818,6 +818,25 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
       const written = await docsRun({ ...at, dir: childPath(at.record.os, botPath, 'AGENTS.md') }, 'write', data)
       if (written.reason && !NO_REMOTE_IO.has(written.reason)) remembered.delete(folderKey(terminalId, botId))
       return written.reason ? { ...result, reason: written.reason } : { ...result, ...written.ok }
+    } catch (error) {
+      remembered.delete(folderKey(terminalId, botId))
+      return { ...result, reason: thrownReason(error) }
+    }
+  })
+
+  // terminals.connection.removeInstructions: deletes that same AGENTS.md only when it holds `containing` (the line that marks a BellTeam-written file), through the
+  // same guard, pinned target and node transport as writeInstructions. It is awaited before a launch, so the delete is bounded to 20 s. Reasons, never throws.
+  const removeInstructions = request => track(async () => {
+    const { terminalId, botId, containing } = request ?? {}
+    if (typeof terminalId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(terminalId) || typeof botId !== 'string' || !BOT_ID.test(botId) || typeof containing !== 'string' || !containing)
+      throw Object.assign(new Error('removeInstructions needs a terminal id, a botId and a non-empty containing text'), { code: 'INVALID_PROJECT_INSTRUCTIONS', status: 400 })
+    const result = { terminalId, botId, observedAt: now().toISOString(), reason: null }
+    try {
+      const { botPath, failed, ...at } = await writePlace(terminalId, botId)
+      if (failed) return { ...result, ...failed }
+      const removed = await docsRun({ ...at, dir: childPath(at.record.os, botPath, 'AGENTS.md') }, 'remove', Buffer.from(containing))
+      if (removed.reason && !NO_REMOTE_IO.has(removed.reason)) remembered.delete(folderKey(terminalId, botId))
+      return removed.reason ? { ...result, reason: removed.reason } : { ...result, ...removed.ok }
     } catch (error) {
       remembered.delete(folderKey(terminalId, botId))
       return { ...result, reason: thrownReason(error) }
@@ -984,6 +1003,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     docsSync,
     toolsMirror,
     writeInstructions,
+    removeInstructions,
     writeClaudeHooks,
     writeHarnessHooks,
     folders,
