@@ -290,17 +290,65 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
   }
   const sessionOf = botId => roster.find(member => member.id === botId)?.session
   const rowsOf = (id, memo) => chartRows(id, memo.content, memo.projection, sessionOf)
+  // README "Private repositories": anonymous first; the token is asked only after GitHub refuses, inside a live root call.
+  const AUTH_FAILED = 'DIAGRAM_REPO_AUTH_FAILED'
+  const fetchOne = (repo, seconds, token) => cli.fetchDiagrams(repo, seconds, token)
+    .then(result => ({ repo, ...result }), () => ({ repo, exitCode: null }))
+  async function credentialOf(repo, effect, ms) {
+    let timer
+    try {
+      const value = await Promise.race([effect('diagrams.credential', { repository: repo }),
+        new Promise((_, reject) => { timer = setTimeout(reject, ms) })])
+      return value.ok ? { token: value.token } : { outcome: value.outcome }
+    } catch { return { outcome: 'unavailable' } } finally { clearTimeout(timer) }
+  }
+  // One limit covers the anonymous fetch, the token and the authenticated fetch.
+  async function fetchForCall(repo, effect, seconds) {
+    const deadline = now() + seconds * 1000
+    const first = await fetchOne(repo, seconds)
+    if (first.code !== AUTH_FAILED) return first
+    const { token, outcome } = await credentialOf(repo, effect, Math.max(0, deadline - now()))
+    const left = Math.floor((deadline - now()) / 1000)
+    if (token === undefined || left < 1) return { ...first, credential: outcome ?? 'unavailable' }
+    const second = await fetchOne(repo, left, token)
+    return second.code === AUTH_FAILED ? { ...second, credential: 'refused' } : second
+  }
   // The first fetch of a listed repository takes its whole history: once per child generation, never inside a seat call.
-  const stored = new Set()
-  const fetchDiagrams = (repos, seconds) => Promise.all(repos.map(repo => cli.fetchDiagrams(repo, seconds)
-    .then(exitCode => ({ repo, exitCode }), () => ({ repo, exitCode: null }))))
+  const stored = new Set(), needsCredential = new Set()
+  let background = Promise.resolve()
+  function fetchInBackground(repos, token) {
+    background = background.then(() => pool(repos, async repo => {
+      const { exitCode, code } = await fetchOne(repo, 600, token)
+      if (exitCode === 0) return
+      log(`lattice-diagram-fetch ${repo} ${exitCode}${token !== undefined && code === AUTH_FAILED ? ' refused' : ''}`)
+      if (code !== AUTH_FAILED) stored.delete(repo)
+      else if (token === undefined) needsCredential.add(repo)
+    }))
+  }
+  // Asked once per account, within the sweep's own call: a background fetch has no root to ask in.
+  async function fetchPrivate(repos, effect) {
+    const accounts = new Map()
+    for (const repo of needsCredential) {
+      if (!repos.includes(repo) || existsSync(diagramGate.store(repo))) { needsCredential.delete(repo); continue }
+      const owner = repo.split('/')[0].toLowerCase()
+      accounts.set(owner, [...accounts.get(owner) ?? [], repo])
+    }
+    await Promise.all([...accounts.values()].map(async owned => {
+      const { token, outcome } = await credentialOf(owned[0], effect, 25_000)
+      if (outcome === 'unavailable' || outcome === 'error') return
+      for (const repo of owned) needsCredential.delete(repo)
+      if (token !== undefined) fetchInBackground(owned, token)
+      else log(`lattice-diagram-fetch ${owned[0].split('/')[0]} ${outcome}`)
+    }))
+  }
   // Every entry from every chart, whatever its reminder switch says.
   async function syncEntries(effect) {
     const { state, repos } = diagramGate.config()
     if (state !== 'on') return
     const fresh = repos.filter(repo => !stored.has(repo) && !existsSync(diagramGate.store(repo)))
     for (const repo of repos) stored.add(repo)
-    if (fresh.length) void fetchDiagrams(fresh, 600).then(results => { for (const { repo, exitCode } of results) if (exitCode !== 0) { stored.delete(repo); log(`lattice-diagram-fetch ${repo} ${exitCode}`) } })
+    if (fresh.length) fetchInBackground(fresh)
+    await fetchPrivate(repos, effect)
     try {
       const { ids, rows } = await listed()
       const synced = await syncAll(ids, effect, rows, tokensOf(rows))
@@ -531,7 +579,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     // A command word sent as `name` (with no command in args) is a mistyped call, not a chart name: {name:'session-context', args:[]} overwrote one (2026-12-07).
     run: async (params, effect, signal) => params.args[0] === 'diagrams' && params.args[1] === 'fetch'
       // The host's own fetch before a set (README "Diagram gate"): no chart, no lane, no lock.
-      ? { exitCode: 0, result: { repositories: await fetchDiagrams(reposOfRefs(params.args.slice(2), diagramGate.config().repos), 25) }, stdout: null, stderr: '' }
+      ? { exitCode: 0, result: { repositories: await Promise.all(reposOfRefs(params.args.slice(2), diagramGate.config().repos, codeCharts.repoOf?.(params.projectId))
+        .map(repo => fetchForCall(repo, effect, 25))) }, stdout: null, stderr: '' }
       : SEAT_COMMANDS.includes(params.name) && !SEAT_COMMANDS.includes(params.args[0])
       ? { exitCode: 1, result: { schema: 'bellteam.lattice-name-refusal.v1', code: 'LATTICE_NAME_IS_COMMAND', next_action: `Nothing changed: "${params.name}" is a command, not a chart name. Put it first in args and leave name out.` }, stdout: null, stderr: '' }
       : latticeRunReads(params) && (catalogueRows.has(params.projectId) || await cli.exists(params.projectId))
