@@ -33,6 +33,7 @@ export function projectChart({ read, ready = null, focus = null, members = [], p
   updatedAt = stamp(read?.archive?.last_activity_at)
   // The finished trees still in the working store: counted in `closed`, so they are not cards as well (Lattice 0.138.0 no longer filters them).
   const closedIds = new Set(list(read?.closed && read.trees).filter(tree => Number(tree?.total) > 0 && Number(tree.finished) >= Number(tree.total)).flatMap(tree => list(tree.tasks).map(ref)))
+  const runningSince = new Map() // card id -> start of the current run (L32); the snapshot's started_at survives a plan revision
   const sessions = new Map() // card id -> Lattice started.session (>= 0.137.0); absent = holder unknown
   const holders = new Map(), diagrams = new Map() // card id -> started.agent; Lattice's per-task `diagrams` row (>= 0.141.0). Both off-wire (diagram gate).
   const addedAt = new Map() // card id -> task creation time, for the sweep's clone grace; never on the wire card
@@ -85,6 +86,7 @@ export function projectChart({ read, ready = null, focus = null, members = [], p
       const lane = task.lane === 'main' ? null : text(task.lane), start = starts.get(taskId), addedBy = added.get(taskId) // `main` is Lattice's default lane, not an owner
       const created = addedTimes.get(taskId) ?? planCreatedAt
       if (created) addedAt.set(`${key}/${taskId}`, created)
+      if (status === 'in-progress') runningSince.set(`${key}/${taskId}`, stamp(entry?.started_at) ?? start?.at ?? null)
       cards.set(`${key}/${taskId}`, { id: `${key}/${taskId}`, plan: key, taskId, title: text(task.title) ?? taskId,
         doneCondition: text(task.done_condition), designMemo: text(task.design_memo), state: status, lane,
         producer: (status === 'done' || status === 'retired') && lane ? assigned(lane) : start?.agent ?? assigned(lane), startedAt: start?.at ?? null, changedAt: changed.get(taskId) ?? null,
@@ -187,7 +189,7 @@ export function projectChart({ read, ready = null, focus = null, members = [], p
   const closedTasks = Number.isInteger(read?.closed?.tasks) && read.closed.tasks >= 0 ? read.closed.tasks : 0
   // Oldest goal (README, Oldest-goal focus): Lattice's focus {planKey, goalCardIds, cardIds}, carried as read; only a verified store has one.
   const oldestGoal = state === 'verified' ? focus : null
-  return { state, verifiedAt: stamp(read?.verified_at), closedTasks, oldestGoal, focus: ready instanceof Map ? ready : new Map(), sessions, holders, diagrams, addedAt, cards: all, edges, waits, phases, auditPending, externals: [...externals.values()], news,
+  return { state, verifiedAt: stamp(read?.verified_at), closedTasks, oldestGoal, focus: ready instanceof Map ? ready : new Map(), sessions, holders, diagrams, addedAt, runningSince, cards: all, edges, waits, phases, auditPending, externals: [...externals.values()], news,
     memberIds: [...new Set([...all.map(card => card.producer), ...waits.map(wait => wait.waiter), ...[...externals.values()].map(item => item.producer),
       ...all.flatMap(card => card.connections.map(entry => entry.agent))].filter(id => id && id !== 'owner'))].sort(),
     counts: { total: counted.length, done: count('done') + count('retired'), working: count('in-progress'), blocked: count('blocked'),

@@ -1667,10 +1667,11 @@ test('F43: a sweep with {} applies the switches itself and lists once, wait aler
   }
   const core = createLatticeCore({ cli, firstNudgeMs: 0, log: () => {} })
   assert.equal((await core.nudge({}, effect)).charts, 0)
-  assert.equal(world.calls.length, 0, 'every switch OFF and no process wait: no Lattice process')
+  assert.equal(count('charts list'), 1, 'every switch OFF and no process wait: the late-task notice (L32) still lists once')
+  assert.equal(count('todo waits'), 0, 'no reminder sweep and no wait-alert checks')
   switches = { default: true, charts: { beta: false } }
   assert.equal((await core.nudge({}, effect)).charts, 1)
-  assert.equal(count('charts list'), 1)
+  assert.equal(count('charts list'), 2)
   assert.equal(count('todo waits'), 2, 'the dead-schedule check, plus the chain fetch for the alert that rode that one list')
 })
 

@@ -8,7 +8,7 @@ import { createCodeCharts } from './code-chart.mjs'
 import { changesPermission, chartRows, createDiagramGate, reposOfRefs } from './diagram-gate.mjs'
 import { createNoticeDelivery } from './notices.mjs'
 import { liveHold, nudgeSweep, processWaitEntry, RETRACT_HOLD_MS } from './nudge.mjs'
-import { deadScheduleWaits, orphanCandidates, orphanCards, waitAlertSweep } from './wait-alerts.mjs'
+import { deadScheduleWaits, lateNoticeSweep, orphanCandidates, orphanCards, waitAlertSweep } from './wait-alerts.mjs'
 import { ownerDecisions } from './owner-decisions.mjs'
 import { webSeats } from './web-seats.mjs'
 import { decisionTask, ownerTaskCheck } from './owner-task.mjs'
@@ -346,6 +346,31 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     orphan.at = now()
     return orphanCards(candidates, results, orphan.seen, now())
   }
+  // Late-task notice (README L32): every chart whatever its switch, read after the sweep with fresh tokens. Its own try and record read, after L28 has saved.
+  // Memory, once loaded, is the authority over the record's `late:` entries, so a failed write repeats nothing.
+  let lateTold = null
+  const lateEntries = record => Object.fromEntries(Object.entries(record).filter(([key]) => key.startsWith('late:')))
+  async function lateNotice(effect, known) {
+    try {
+      const rows = known ?? (await listed()).rows, ids = [...rows.keys()]
+      const sources = await cli.sources(ids)
+      const present = ids.filter(id => sources.get(id) !== null)
+      const synced = await syncAll(present, effect, new Map(present.map(id => [id, { ...rows.get(id), source: sources.get(id) }])), sources)
+      const schedules = await effect('schedules.read', {}).then(value => Array.isArray(value?.schedules) ? value.schedules : [], () => [])
+      const record = await cli.readWaitAlertRecord()
+      lateTold ??= lateEntries(record)
+      const laneOf = laneResolver(roster)
+      const save = async () => {
+        if (JSON.stringify(lateEntries(record)) === JSON.stringify(lateTold)) return
+        for (const key of Object.keys(lateEntries(record))) delete record[key]
+        Object.assign(record, lateTold)
+        await cli.writeWaitAlertRecord(record)
+      }
+      await lateNoticeSweep(present.map((projectId, i) => ({ projectId, cards: synced[i].content.cards, since: synced[i].projection?.runningSince ?? new Map(),
+        verified: synced[i].content.state === 'verified' && !synced[i].content.degraded?.length })), { listed: new Set(present), told: lateTold, effect, save, log, nowMs: now(), schedules,
+        ownerOf: projectId => { const bot = laneOf(rows.get(projectId)?.createdBy); return bot === 'owner' ? null : bot } })
+    } catch (error) { log(`lattice-late-notice ${error?.code ?? 'FAILED'}`) }
+  }
   async function readChart(projectId, effect, limit) {
     // One K2 probe answers both the existence check and the read's change token.
     const sources = await cli.sources([projectId, ...othersOf(memos.get(projectId) ?? {})]).catch(() => null) // the chart and its external predecessors in one process, as the round does
@@ -533,14 +558,14 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       // Process waits (README L30): rows of the body's schedules.read; a failed read or an older body is no rows (unknown is never a decision to make).
       const pwRows = await effect('schedules.read', {}).then(value => (Array.isArray(value?.schedules) ? value.schedules : []).filter(row => row.source === 'process_wait'), () => [])
       const waits = pwRows.filter(row => row.waitState === 'needs_decision').map(row => processWaitEntry(row, now()))
-      // No projectIds (L13): the switches are applied here, to the same list the sweep uses. All OFF and no wait = no list at all (L30).
+      // No projectIds (L13): the switches are applied here, to the same list the sweep uses. All OFF and no wait = no reminder sweep (L30); the late-task notice still reads every chart (L32).
       const switches = projectIds === undefined ? await effect('reminders.read', {}) : null
       const anyOn = switches ? switches.default || Object.values(switches.charts).includes(true) : projectIds.length > 0
-      if (!anyOn && !waits.length) return empty
+      if (!anyOn && !waits.length) { await lateNotice(effect); return empty }
       const { rows, alerts: listAlerts } = await listed()
       for (const id of memos.keys()) if (!rows.has(id)) memos.delete(id)
       const ids = switches ? [...rows.keys()].filter(id => switches.charts[id] ?? switches.default) : projectIds.filter(projectId => rows.has(projectId))
-      if (!ids.length && !waits.length) return empty
+      if (!ids.length && !waits.length) { await lateNotice(effect, rows); return empty }
       const synced = await syncAll(ids, effect, rows, tokensOf(rows))
       const charts = ids.map((projectId, i) => ({ projectId, name: synced[i].content.name, createdBy: synced[i].content.createdBy, cards: synced[i].content.cards,
         auditPending: synced[i].projection?.auditPending ?? [], focus: synced[i].projection?.focus ?? new Map(),
@@ -599,6 +624,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
             } })
         }
       } catch (error) { log(`lattice-wait-alert ${error?.code ?? 'FAILED'}`) }
+      await lateNotice(effect, rows)
       return { ...out, ...owner, failed: out.failed + synced.filter(memo => memo.content.degraded?.includes('lattice-read')).length }
     },
     // SC1b (README "Seat clones"): what seat-clones needs to know about the tasks it leases. Unknown is never guessed.
