@@ -41,6 +41,17 @@ graph TD
 
 ## State
 
+```mermaid
+stateDiagram-v2
+  Absent --> Linked: seat runtime start
+  Absent --> Absent: link cannot be made (reported, shared still read)
+  Linked --> Linked: seat runtime start
+  Own --> Own: seat runtime start (reported, never replaced)
+  OldRecord --> OldRecord: resume with saved names (old write target)
+  OldRecord --> NewRecord: fresh launch
+  NewRecord --> NewRecord: resume (GIT_CONFIG_SYSTEM)
+```
+
 | `$HOME/.gitconfig` | event | next |
 |---|---|---|
 | absent | seat runtime start | link to shared |
