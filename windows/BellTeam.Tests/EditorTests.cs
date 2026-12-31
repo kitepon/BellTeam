@@ -383,6 +383,8 @@ public sealed class EditorTests
             Assert.DoesNotContain("gemini-web", Ids(false));
             Assert.Equal("gemini-web", Ids(true).Last());
             Assert.Equal("Gemini Web", BotProfileText.HarnessName("gemini-web"));
+            Assert.Equal("OpenCode", BotProfileText.HarnessName("opencode"));
+            Assert.Equal("OpenCode", SeatApprovalText.Source(new SeatApproval { Id = "a", BotId = "b", Harness = "opencode" }));
             Assert.Equal("gemini", BotProfileText.HarnessName("gemini"));
         });
     }
