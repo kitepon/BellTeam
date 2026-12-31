@@ -80,7 +80,8 @@ export function baseBotEnvironment(project, inherited = process.env) {
     // The container root is read-only, so SQLite cannot use /var/tmp and would spill sorts into the /tmp all seats share.
     SQLITE_TMPDIR: join(project, '.cache/sqlite'),
     GH_CONFIG_DIR: join(github, 'gh'),
-    GIT_CONFIG_SYSTEM: join(github, 'gitconfig'),    ...identityEnvironment(readGitIdentity(root)),
+    GIT_CONFIG_SYSTEM: join(github, 'gitconfig'),
+    ...identityEnvironment(readGitIdentity(root)),
     // Claude Codeは自分を更新する時に `npm install -g` を流す。席のnpmの導入先は席の `.local` なので、
     // 席ごとに写しが出来て、席はコンテナの物ではなく写しを使い続ける（2026-10-06、18席に4つの版）。
     // 席では更新させず、全席がコンテナの物を使う。版は、ほかのCLIと同じく反映の時に変わる（オーナーの指摘 2026-10-06）。
