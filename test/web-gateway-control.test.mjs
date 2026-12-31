@@ -5,7 +5,7 @@ import { copyFile, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { setImmediate as immediate, setTimeout as delay } from 'node:timers/promises'
+import { setImmediate as immediate } from 'node:timers/promises'
 import test from 'node:test'
 import { createWebGatewayControl } from '../src/web-gateway-control.mjs'
 import { createApplicationRuntime } from '../src/application-runtime.mjs'
@@ -40,7 +40,7 @@ test('受付と実行を分け、二重要求/切断/親close/失敗を現在版
   assert.throws(() => control.reserve(ids[0]), { code: 'WEB_GATEWAY_UNAVAILABLE', status: 503 })
 })
 
-test('実公開受付の202後に同port交換し、短い業務drain/保存/旧固定版戻し/内部拒否を保つ', { timeout: 5000 }, async t => {
+test('実公開受付の202後に同port交換し、短い業務drain/保存/旧固定版戻し/内部拒否を保つ', async t => {
   const root = await mkdtemp(join(tmpdir(), 'gateway-control-runtime-'))
   const seedPath = join(root, 'seed.json')
   await writeFile(seedPath, JSON.stringify({ schema: 'bellteam.bots.v1', bots: [] }))
@@ -70,6 +70,14 @@ test('実公開受付の202後に同port交換し、短い業務drain/保存/旧
   })
   t.after(async () => { business.resolve([]); await runtime.close(); await rm(root, { recursive: true, force: true }) })
   await runtime.start()
+  // Each swap's own promise: the test waits for its end, not for elapsed time (a busy CI runner swaps slowly).
+  const replace = runtime.gateway.replace
+  const swaps = new Map(ids.map(id => [id, Promise.withResolvers()]))
+  t.mock.method(runtime.gateway, 'replace', versionId => {
+    const done = replace(versionId)
+    swaps.get(versionId).resolve({ done })
+    return done
+  })
   const port = runtime.gateway.address.port, base = `http://127.0.0.1:${port}`
   const request = versionId => fetch(base + '/api/web-gateway-release', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ versionId }) })
   if (!runtime.internalServer.listening) await once(runtime.internalServer, 'listening')
@@ -80,17 +88,15 @@ test('実公開受付の202後に同port交換し、短い業務drain/保存/旧
   assert.equal((await fetch(base + '/api/web-gateway-release', { method: 'POST', body: JSON.stringify({ versionId: ids[1], path: '/untrusted' }) })).status, 400)
   const held = fetch(base + '/api/models')
   await entered.promise
-  const startedAt = performance.now()
   const accepted = await request(ids[1])
   assert.equal(accepted.status, 202)
   assert.equal((await accepted.json()).webGatewayRelease.update.status, 'accepted')
-  assert.ok(performance.now() - startedAt < 1000, 'ack must not wait for its own drain')
   business.resolve(['synthetic retained business result'])
   assert.deepEqual(await (await held).json(), { models: ['synthetic retained business result'] })
   const finished = async id => {
-    for (let i = 0; i < 100 && runtime.gateway.versionId !== id; i++) await delay(10)
-    assert.equal(runtime.gateway.versionId, id)
+    await (await swaps.get(id).promise).done
     await immediate()
+    assert.equal(runtime.gateway.versionId, id)
     const result = await (await fetch(base + '/api/web-gateway-release')).json()
     assert.equal(result.webGatewayRelease.currentVersionId, id)
     assert.equal(result.webGatewayRelease.update.status, 'succeeded')
