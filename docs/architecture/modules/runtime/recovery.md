@@ -6,29 +6,7 @@ H1対応の保存要求では、旧CID停止/再起動防止・writer検査・pr
 
 ## installerは停止前の準備と、停止後の保守を分ける
 
-```mermaid
-flowchart TD
-  Input["通常導入 / no-pull / recover<br/>公開.env + Compose標準追加構成"] --> Freeze["全追加構成を解決し正規化Composeへ固定<br/>bellteamのimage IDを選択"]
-  Freeze --> Storage["保存先・Engine API・volumeを検証<br/>初回は権限拒否を試す"]
-  Storage --> Previous["旧runtimeと旧設定を保存<br/>実旧設置dir・Compose hashと保存先を照合"]
-  Previous --> Keep["保存世代を保持すると決める"]
-  Keep --> BackendStop["同梱module serviceを停止・除去<br/>ledger/volume保持"]
-  BackendStop --> Stop["現在CIDを停止<br/>必要時restart無効化と除去"]
-  Stop --> Writers["重なる全writerを確認"]
-  Writers --> Paths["Hostから不可視のbindがあれば<br/>固定image・daemon rootのRO metadata読取"]
-  Paths --> Maintain["専用保守processでprepare・移行"]
-  Maintain --> Mode{"通常更新か復旧か"}
-  Mode -->|"通常"| Cursor["Cursor専用volumeを更新"]
-  Mode -->|"復旧"| Old["保存した旧modelを選ぶ"]
-  Cursor --> Start["固定imageで起動・health待ち"]
-  Old --> Start
-  Start --> Bundled["同imageの同梱module serviceを起動・health待ち<br/>Host初期登録なし"]
-  Bundled --> ContainerUpdater["本体更新専用serviceをconfigure・起動・health待ち<br/>別Docker workerは停止しない"]
-  ContainerUpdater -->|"失敗"| ContainerHalt["本体の到達点と保存世代を保持<br/>CONTAINER_UPDATER_START_FAILED"]
-  Bundled -->|"失敗"| ModuleHalt["本体の到達点と保存世代を保持<br/>MODULE_INSTALLER_START_FAILED"]
-  Maintain -->|"失敗"| Halt["停止したまま<br/>保存世代と移行状態を保持"]
-  Cursor -->|"失敗"| Halt
-```
+Flows: dynamic view `runtime_install`, `runtime_state_migration`, `runtime_restore_point`, `runtime_image_cleanup` in [module.c4](module.c4).
 
 | 機能 | 実関数/入口 | 失敗時に残るもの |
 | --- | --- | --- |
@@ -55,25 +33,6 @@ flowchart TD
 ## Body swap: unrelated containers and recovery self-exit
 
 Protects against a Body removed with no way back (production outage 2026-12-28 23:48 to 2026-12-29 05:17 JST: an unrelated container held a RW bind of a deleted `/tmp` directory; the writer check ran after `docker rm`, and `--recover` ran the same check before `compose up`).
-
-```mermaid
-flowchart TD
-  Model["saved generation (state-untouched) + previous model"] --> Resume["resume_prepare"]
-  Resume --> Pre{"preflight: same checker,<br/>current Body and module-installer exempt"}
-  Pre -->|fail: names container and source| Keep["exit; nothing stopped, saved generation removed"]
-  Pre -->|pass| Stop["drain, stop, rm Body"]
-  Stop --> Check{"writer check"}
-  Check -->|fail| Rec["--recover"]
-  Check -->|pass| Mark["rm state-untouched, sync"]
-  Mark --> Mut["maintenance, cursor, compose up"]
-  Mut -->|fail| Rec
-  Rec --> Left["remove this project's leftover one-off state-maintenance containers"]
-  Left --> Moves{"data_moves?"}
-  Moves -->|no| Up["compose up previous model"]
-  Moves -->|yes| RCheck{"writer check"}
-  RCheck -->|pass| RMut["maintenance"] --> Up
-  RCheck -->|fail| Manual["exit naming the blocker; operator stops it, reruns --recover"]
-```
 
 `data_moves = (direction=to-legacy AND state-untouched absent) OR runtime/data is not a directory` (an interrupted migration leaves data sealed as a file).
 
@@ -124,18 +83,7 @@ An in-app update runs the `install.sh` maintenance step with the target release 
 
 ## 状態移行の三つの責任
 
-```mermaid
-flowchart TD
-  Prepare["private root / HOMEの準備"] --> Inspect["移行記録・data型・両側の内容を検証"]
-  Inspect --> Seal["既存データがあれば<br/>dataと記録fileを原子的交換"]
-  Seal --> Roots["保護rootをcopy・全bytes照合<br/>元をretiredへ退避"]
-  Roots --> Files["台帳・予定・添付・設定を移す<br/>markerを最後に確定"]
-  Files --> Ownership["対象だけのUID/modeを整える"]
-  Ownership --> Publish["dataを戻し移行記録を除く"]
-  Files -->|"衝突 / 不明"| Remain["原本と記録を保持<br/>両世代を起動しない"]
-```
-
-上図はto-serverの順序。to-legacyは個別file移行後に保護rootを戻す。根の再配置、fileの配置、所有権の変更を同じcopy関数へまとめない。
+`runtime_state_migration`のflowはto-serverの順序。to-legacyは個別file移行後に保護rootを戻す。根の再配置、fileの配置、所有権の変更を同じcopy関数へまとめない。
 
 | 責務 | 実関数 | データと不変条件 |
 | --- | --- | --- |
@@ -149,23 +97,6 @@ flowchart TD
 | 終了 | `migrateServerState`末尾 | 所有権/残temp確認後にdataを戻しtransactionを除く。retiredは移行時点の原本で、その後の新しい会話のbackupではない |
 
 ## 稼働中の控えと、新しい場所への復元
-
-```mermaid
-flowchart TD
-  Running["現在CID / image / Cursor volume"] --> Lock["固定checkout root inodeの共通image排他"]
-  Lock --> Guard["NAS mountと既NAS排他lockを確認"]
-  Guard --> Image["不変imageを一つのblobへ保存 / 再利用"]
-  Guard --> Server["現在CIDでUID/GID1001としてexec<br/>固定seat-exec入口だけをsudo"]
-  Server --> Seat["seat-exec: 環境を消去<br/>UID/GID1000へ移し固定環境を設定"]
-  Seat --> Archive["stdinのscriptをEOFまで受け<br/>稼働fileの同一性を確認しarchive"]
-  Archive --> SQLite["SQLiteは別のonline backup<br/>quick_check付きsnapshot"]
-  Image --> Point["NAS再読・hashと元CIDを照合<br/>復元点metadataを確定"]
-  SQLite --> Point
-  Point --> Retain["検証済み復元点を直近2世代保持"]
-  Point --> Restore["新しい空の復元先へ展開"]
-  Restore --> Check["path/link/manifestとDBを検証"]
-  Check --> Publish["snapshotをDB位置へ置き<br/>完成したdirectoryをrename"]
-```
 
 `save-deploy-restore-point.py`の控えは**imageとCursor volume**。本体全state/HOMEの完全backupと呼ばない。`mount_guard`は所定NASがなければlocalへfallbackしない。`archive`はpartialへ帯域制限付き保存→再読hash→rename、producer異常ならpartial削除。`image_blob/checked_image_blob`は既保存のimage本人性を確認して再利用。`validated_points/prune_points`は控えの構成と参照を検証してから古い二世代外を除く。失敗世代はfailed.jsonを残す。
 
@@ -186,23 +117,6 @@ Cursorのreaderは本体の環境を継承する`docker exec`をUID/GID1001で�
 通常deployは`--rollback-image sha256:<64hex>`でcallerが世代別previous-runtime/previous-normalの一致から固定した実前版image IDを渡す。helperはそのIDの存在/実inspect本人性を先に確認し、欠測でもNAS最新へfallbackしない。通常modeはNASへアクセスしない。UID0の通常callerはroot_squash/0700のNAS writer1000契約では祖先を辿れず、旧NAS検査を無条件に使うとplan前に失敗するため、実前版を直接渡すmodeから依存を分離した。引数無しの旧NAS restore-point modeは従来どおりexact NAS mount/既NAS lock/検証済み復元点を必須とし、localへfallbackしない。
 
 全cleanup modeとsave helperは、最初に`image_lock`でscriptのある固定checkout root directory inodeへ非待機の排他flockを取り、終了まで保持する。新lock fileを作らず、同repo直下の異なるdeploy世代も同じ排他へ届く。旧NAS modeとsaveはその後に従来NAS lockも取るため取得順は共通。競合は削除/backupより前に失敗し、例外でもFDを閉じる。Mollyの通常callerは`/home/kite/BellTeam`固定で、このrootをrename/交換しない。別checkoutから同じDocker daemonを操作する並行運用はこの接続の対象外。実前版の証拠選択と新呼出しをhelperが他人の環境から探索しない。
-
-```mermaid
-flowchart LR
-  Previous[Molly: 世代別の実前版固定] --> Lock[固定checkout root inodeの共通image排他]
-  Legacy[旧NAS cleanup] --> Lock
-  SaveEntry[save helper] --> Lock
-  Lock --> Explicit[通常: exact rollback ID検査 / NAS参照0]
-  Lock --> NAS[旧cleanup: NAS guard/lock/復元点検証]
-  Lock --> Backup[save: NAS guard/lock/控え保存]
-  Explicit --> Helper[runtime: image選択/保護]
-  NAS --> Helper
-  Helper --> Plan[削除前planをstdoutへflush]
-  Plan --> Delete[既選択/非force削除/参照再検査]
-  Delete --> Result[既個別結果と末尾完了行]
-  Plan --> Save[Molly: 同世代stdout/stderr/exit保存]
-  Result --> Save
-```
 
 `remove_image` (one target image). Every error releases `image_lock` and leaves the already healthy body in place; `rm` never uses `--force`.
 

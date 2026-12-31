@@ -22,53 +22,13 @@ One host command, no running body needed, same installer as App Update:
 
 It starts the TARGET image itself as a short-lived root container laid out exactly like the update worker (updater volume at its prefix and at its host mountpoint, Docker socket, same caps, read-only root). Inside, `scripts/emergency-body.py` runs the existing `ContainerUpdater.install` -> `execute_installer` -> the target image's own `install.sh`. Nothing else is new.
 
-```mermaid
-flowchart TD
-  Owner[Box owner with Docker access] --> Wrapper["emergency-body.sh [--local] image"]
-  Wrapper -->|published| WPull["docker pull (no bound of ours, changes nothing on the box)"]
-  WPull --> Run
-  Wrapper -->|"--local"| Run["docker run --rm: TARGET image, root, updater volume x2, docker.sock"]
-  Run --> Entry["scripts/emergency-body.py"]
-  Entry --> Ref{"reference"}
-  Ref -->|"ghcr.io/kitepon/bellteam-server@sha256:digest"| Pub[published body]
-  Ref -->|"--local sha256:imageId"| Loc[locally built body, operator-approved by running this]
-  Pub --> Self["running image == reference image ID (installer code = target code)"]
-  Loc --> Self
-  Self --> Idle{"any update worker running?"}
-  Idle -->|yes| Refuse[EMERGENCY_UPDATE_RUNNING, nothing touched]
-  Idle -->|no| Old["snapshot of the old body: id, image, storage binding, any state (running, restarting, exited, absent health); no container at all = ABSENT (no previous model, no rollback); more than one = EMERGENCY_BODY_NOT_FOUND"]
-  Old --> Inst["ContainerUpdater.install -> execute_installer (pull skipped for local)"]
-  Inst --> Pre["target image preflight (unknown allowed)"]
-  Pre -->|fail| Out
-  Pre --> Swap["image install.sh --no-pull: quiesce is unconfirmed (no body), stop old, start new, configure updater"]
-  Swap -->|installer exit non-zero| Back
-  Swap -->|over 1800 s or output flood| Abort["exception: one closed code on stderr, no result JSON, no rollback"]
-  Swap --> Verify["new body: id, image, source, healthy, storage binding (strict)"]
-  Verify -->|ok| Save["installation/normal.json + current-runtime.json saved, old image cleanup"]
-  Verify -->|fail| Back["installer --recover restores the old (non-working) body; fix forward"]
-  Save --> Out["JSON result + installer log tail; exit 0 only when verified"]
-  Back --> Out
-```
+Flows: dynamic view `runtime_container_update` in [module.c4](module.c4).
 
 ## Packaging (a506m2)
 
 The image is built from the public package, not from the whole repository: `scripts/package-server.mjs` archives an explicit file list, rebuilds `distribution/` from named files only, and `publish-server-image.yml` builds only on explicit `workflow_dispatch`. `scripts/emergency-body.py` is in the package list and `distribution/server/emergency-body.sh` is copied into the rebuilt `distribution/server/` (test: `test/server-distribution.test.mjs`). Z172 lab found both files missing from image `dfe6686f` for this reason.
 
 ## Data flow
-
-```mermaid
-flowchart LR
-  Ops[argv: reference, --local] --> Entry[emergency-body.py]
-  Vol[(updater volume: config.json, installation/normal.json)] -->|config.json| Entry
-  Vol -->|installation/normal.json| Inst
-  Dock[(docker: old body container, target image)] --> Entry
-  Entry -->|plan: planId, expected = old body snapshot, target = reference + own sourceCommit| Inst[execute_installer]
-  Inst -->|COMPOSE_FILE = input-normal.json, image = reference| Install[image install.sh]
-  Install -->|saved-compose, previous-normal.json| Inst
-  Inst -->|normal.json, current-runtime.json| Vol
-  Entry --> Result[stdout: result DTO + installer.log tail]
-  Entry --> Err[stderr: one closed code on a refusal or an abort]
-```
 
 State ownership is unchanged: the updater volume stays root-private; the data/home/Aiterm state volumes are untouched by this entry (the image's `install.sh` handles Aiterm state exactly as in App Update). No queue backup is taken: with no body there is no queue API, and the state volume is not touched.
 
@@ -139,7 +99,6 @@ How each end is left:
 | Succeeded | new body healthy, model saved, old image removed | none; a cleanup failure is only reported |
 
 Self-exit: every state in the container leaves by a closed code or a bounded wait (pull 900 s, preflight 120 s, installer 1800 s, inspection retries 3 x 10 s, cleanup of the old image 600 s, whose failure is only reported); no state waits for an operator, a peer or a running body. The one wait without a bound of ours is the wrapper's own `docker pull` of a published image before the container starts; it ends by docker's network errors or by the operator stopping it, and it changes nothing on the box.
-
 
 ## The Aiterm state step and the absent body (a507d)
 
