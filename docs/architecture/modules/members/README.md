@@ -4,7 +4,7 @@
 
 作成・プロフィール・削除完了、規範/起動指示、Bot/部屋の予定定義と発行。部屋台帳本体はN102。
 
-接続の正本は[module.c4](module.c4)。全体の[機能図](../diagrams/README.md)と[担当・変更手順](../../module-ownership.md)から、呼出元と依存先を辿る。
+接続とデータの流れの正本は[module.c4](module.c4)（`diagrams show members_function`、`members_*`）。全体の[機能図](../diagrams/README.md)と[担当・変更手順](../../module-ownership.md)から、呼出元と依存先を辿る。
 
 [独立更新の契約入力](module-update.md)は固定9e83に対する図と公開操作案。実装・単独交換の完了とは区別する。
 
@@ -39,13 +39,6 @@
 
 Reading a Bot's role is the owner check those gates ask for, so the read arms the pair. Members only reports which Bots were read; it imports neither gate.
 
-```mermaid
-flowchart LR
-  Tool["profiles-mcp get_bot / list_bots"] -->|"onRolesRead(from, botIds), after a successful result"| C["composition: src/mcp-tools.mjs (integration)"]
-  C -->|"armRead(from, botIds)"| S["conversation send-gate"]
-  C -->|"armRead(from, botIds)"| A["lattice add-gate (plan lane pairs)"]
-```
-
 - Members port: `callMemberTool({..., onRolesRead})`, optional `(from: string, botIds: string[]) => void`. `get_bot` passes that id; `list_bots` passes exactly the returned ids (after `query`). Not called on a refused or failed read, nor by `get_self`.
 - Composition: passes the hook only for a Bot caller that is not a fork (a fork's read must not arm its parent's pairs); the Owner seat arms nothing.
 - Gate ports (conversation and lattice own them): `armRead(from, botIds): void`, synchronous, never throws; open gates take a no-op. A read-armed key expires 30 minutes after the latest read (a re-read renews it); a refusal-armed key keeps today's no-expiry rule and a read never shortens it. Consumption is unchanged: deleted on the accepted send or write. Lattice side: [lattice README](../lattice/README.md) "Read-to-Arm".
@@ -65,19 +58,6 @@ members内部/schema/説明/HTTPの次の変更は、他機能の内部や保存
 ## gemini-web natural-language branch (Owner 2026-12-17 14:20 JST)
 
 A `harness === 'gemini-web'` seat receives only natural language: no CLI command, no `[BellTeam ...]` tag, no raw shell string, no exit-code syntax. The branch is decided by the recipient Bot's `harness`; every other seat keeps today's text.
-
-```mermaid
-flowchart LR
-  Launch["profile.launchContext {botId}"] --> H{"profile.harness"}
-  H -- gemini-web --> GW["config/common-agents-gemini-web.md (Behemoth); absent -> built-in clean fallback, never the CLI file"]
-  H -- other --> CLI["config/common-agents.md"]
-  GW --> Static["globalBody + job-title + bot layers (same 4-layer order)"]
-  CLI --> Static
-  Sched["scheduler.dispatchBotSchedule / performCommandSchedule / settleConnection / releaseConnection (notifyLane)"] --> R{"recipient.harness"}
-  PW["process-waits.notifyDecision / finalNotice"] --> R
-  R -- gemini-web --> Plain["plain sentence: no tag, no command string, no exit code or reason code"]
-  R -- other --> Tag["[BellTeam schedule id] / [BellTeam process wait id] text, unchanged"]
-```
 
 | Surface | Owner | gemini-web text |
 | --- | --- | --- |
