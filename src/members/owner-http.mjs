@@ -1,6 +1,7 @@
 import { json, readJson } from '../http-response.mjs'
 import { listAvatar, sendAvatar } from '../http-assets.mjs'
 import { jobTitleOwnerMethod } from './job-titles-port.mjs'
+import { shownTitle, shownTitleName } from './job-title-presets.mjs'
 import { DEFAULT_OWNER_NAME } from '../owner-profile.mjs'
 import { resolveLocale } from '../usage/messages.mjs'
 
@@ -20,6 +21,13 @@ export const OWNER_DEFAULT_NAMES = Object.freeze({
 })
 const shownDefault = request => OWNER_DEFAULT_NAMES[resolveLocale(request.headers?.['accept-language'])]
 const shownOwner = (owner, request) => owner.name === DEFAULT_OWNER_NAME ? { ...owner, name: shownDefault(request) } : owner
+// Untouched preset titles follow the request language; diff lines and changes stay as stored (job-titles.md, "Shown preset names").
+const shownTitles = (result, locale) => result?.titles ? { ...result, titles: result.titles.map(title => shownTitle(title, locale)) } : result
+const shownRequest = (item, locale) => ({
+  ...item,
+  ...(item.diff ? { diff: item.diff.map(entry => ({ ...entry, name: shownTitleName(entry, locale) })) } : {}),
+  ...(item.affectedBots ? { affectedBots: item.affectedBots.map(bot => ({ ...bot, from: shownTitle(bot.from, locale), to: shownTitle(bot.to, locale) })) } : {}),
+})
 
 // members re-renders the CLI homes' instructions itself after owner/rules saves (bd14 E4).
 // jobTitles: the members job-title port (job-titles-port.mjs); deliverMessage: the conversation.messages port for the one result message.
@@ -70,11 +78,13 @@ export function createOwnerApi({ ownerProfile, userRules, jobTitles = userRules?
     if (!jobTitleOwnerMethod(request.method, url.pathname)) return false
     if (!context?.capturedAuthorization) return json(response, 403, { error: 'JOB_TITLES_OWNER_REQUIRED' })
     if (!jobTitles) return json(response, 503, { error: 'MEMBERS_UNAVAILABLE' })
+    const locale = resolveLocale(request.headers?.['accept-language'])
+    const edited = async (changes, version) => shownTitles(await jobTitles.edit(changes, version, context), locale)
     if (url.pathname === '/api/job-titles' && request.method === 'GET') {
       const { version, titles } = await jobTitles.read(context)
-      return json(response, 200, { version, titles })
+      return json(response, 200, shownTitles({ version, titles }, locale))
     }
-    if (url.pathname === '/api/job-title-requests') return json(response, 200, { requests: await jobTitles.requests(url.searchParams.get('state') || undefined, context) })
+    if (url.pathname === '/api/job-title-requests') return json(response, 200, { requests: (await jobTitles.requests(url.searchParams.get('state') || undefined, context)).map(item => shownRequest(item, locale)) })
     if (url.pathname === '/api/job-title-requests/decision') {
       const { ids, decision } = await readJson(request)
       return json(response, 200, { results: await decide(ids, decision, context) })
@@ -89,16 +99,21 @@ export function createOwnerApi({ ownerProfile, userRules, jobTitles = userRules?
     if (bot) {
       const { jobTitleId } = await readJson(request)
       if (typeof jobTitleId !== 'string') return json(response, 400, { error: 'JOB_TITLE_CHANGES_INVALID' })
-      return json(response, 200, await jobTitles.edit([{ op: 'assign', botIds: [bot[1]], jobTitleId: jobTitleId || null }], undefined, context))
+      return json(response, 200, await edited([{ op: 'assign', botIds: [bot[1]], jobTitleId: jobTitleId || null }]))
     }
     if (request.method === 'POST') {
       const input = await readJson(request)
-      return json(response, 201, await jobTitles.edit([{ op: 'create', name: input.name, rules: input.rules }], baseVersion(input.baseVersion), context))
+      return json(response, 201, await edited([{ op: 'create', name: input.name, rules: input.rules }], baseVersion(input.baseVersion)))
     }
     const id = url.pathname.slice('/api/job-titles/'.length)
-    if (request.method === 'DELETE') return json(response, 200, await jobTitles.edit([{ op: 'delete', id }], baseVersion(Number(url.searchParams.get('baseVersion') ?? NaN)), context))
+    if (request.method === 'DELETE') return json(response, 200, await edited([{ op: 'delete', id }], baseVersion(Number(url.searchParams.get('baseVersion') ?? NaN))))
     const input = await readJson(request)
+    // An editor that sends the shown preset name back has not renamed it; baseVersion refuses a concurrent change.
+    if (typeof input.name === 'string') {
+      const stored = (await jobTitles.read(context)).titles.find(title => title.id === id)
+      if (stored && input.name.trim() === shownTitleName(stored, locale)) input.name = stored.name
+    }
     const change = { op: 'update', id, ...(input.name === undefined ? {} : { name: input.name }), ...(input.rules === undefined ? {} : { rules: input.rules }) }
-    return json(response, 200, await jobTitles.edit([change], baseVersion(input.baseVersion), context))
+    return json(response, 200, await edited([change], baseVersion(input.baseVersion)))
   }
 }
