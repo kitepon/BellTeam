@@ -501,6 +501,42 @@ installerは公開版`linux-app`から、このCPUの`BellTeam-linux-<x64|arm64>
 
 公開は`.github/workflows/publish-linux-app.yml`を既定ブランチで手動実行する（担当はネオン）。Linuxの試験を通してから`scripts/package-linux-app.sh`で2つのCPUの配布物・`SHA256SUMS`・`install-linux.sh`を作り、GitHubの公開版`linux-app`（タグも同名で、公開した版のcommitへ動かす）の中身を置き換える。題名に`linux/BellTeam.Linux`の`Version`を出す。版はWindowsと同じく手で上げる：利用者に見える変更を公開する時は同じPRで`Version`を上げ、設定の「アプリの版」が新旧で変わるようにする（0.1.0の再公開を繰り返さない。a324）。導入済みのアプリに新しい版を知らせる仕組み（アプリ自身の更新通知）はWindows・Macにも無い共通の未定仕様で、今は利用者が導入の1行を再実行して取る。ロゴ横の「Update」バッジと設定の「アップデート」はBellTeam本体の更新で、アプリ自身の版は扱わない。公開の実行（トロニー裁定 2026-11-23）：CIのシークレットは無い（オーナーのGitHubトークンはカードの外にある）ため、公開はネオンの席から行う。手順はワークフローと同じ：`linux/fetch-login-billing.sh`でピン留めの`Kitepon.LoginBilling.Desktop`（sha256照合つき）を`linux/packages-local`へ、`linux/fetch-approval-box-client.sh`でピン留めの`Kitepon.ApprovalBox.Client`を`linux/packages-approval-box`へ置き、`dotnet test linux/BellTeam.Linux.slnx -c Release`、`scripts/package-linux-app.sh dist`（Googleのデスクトップ用クライアントのJSONはコミットしないビルド設定の`config/google-desktop-oauth.json`にあり、CIには置かないので、CIのワークフローではなくこの席で行う）、`gh release upload`／`gh release edit`（`--latest=false`）。ワークフローの取得の一手（`LOGIN_BILLING_READ_TOKEN`）は、あとでトークンができた時のために残す。本番のWorker（ブレッディ）が`product.json`に入るまで、ストア用・ローリング用の公開はしない（それまでmainのビルドはテストWorkerを向く）。この公開版は「Latest」にしない。「Latest」は本体の更新カタログが使い（`scripts/container-update-host.py`）、カタログの選び方は`updates-`で始まるタグだけを読むため、`linux-app`はカタログに混ざらない。
 
+### App release functions
+
+```mermaid
+flowchart LR
+  Bump[Raise Version in the Linux and Android csproj] --> Test[Linux tests]
+  Test --> Pack[package-linux-app.sh: x64 and arm64]
+  Test --> Aab[android/build-release.sh: signed AAB]
+  Pack --> Rolling[Replace GitHub release linux-app]
+  Aab --> Play[Google Play upload, owned by Cielo]
+```
+
+### App release data
+
+```mermaid
+flowchart LR
+  Main[main commit with the raised Version] --> Pack[packages, SHA256SUMS, install-linux.sh]
+  Main --> Aab[AAB, versionCode = build time]
+  Secrets[untracked Google client JSON, upload key, google-services.json] --> Pack
+  Secrets --> Aab
+  Pack --> Rolling[release linux-app, titled with Version]
+  Aab --> Play[Google Play track]
+```
+
+### App release states
+
+```mermaid
+stateDiagram-v2
+  [*] --> Bumped: version-only commit
+  Bumped --> Verified: tests and builds pass
+  Bumped --> Bumped: failure, fix and rebuild
+  Verified --> Merged: main PR
+  Merged --> Published: publish from the seat or Play upload
+  Merged --> Merged: publish failure, rerun
+  Published --> [*]
+```
+
 ## まだ無いものと計画
 
 ```mermaid
