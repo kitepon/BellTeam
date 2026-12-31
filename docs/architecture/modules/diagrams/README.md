@@ -218,7 +218,7 @@ Finding codes of Lattice: `connection_not_drawn`, `connection_not_in_code`, `anc
 {
   "schema": "diagrams.model.v1",
   "tests": ["test/**", "**/*Tests/**"],
-  "modules": [{ "id": "", "title": "", "description": "", "external": false, "source": [""], "parts": [{ "id": "", "source": [""] }], "ports": [{ "id": "", "entry": ["path#symbol", "path", "path/"] }], "stores": [{ "id": "" }] }],
+  "modules": [{ "id": "", "title": "", "description": "", "external": false, "source": [""], "parts": [{ "id": "", "source": [""] }], "ports": [{ "id": "", "title": "", "entry": ["path#symbol", "path", "path/"] }], "stores": [{ "id": "" }] }],
   "connections": [{ "from": "", "to": "", "kind": "calls", "caller": ["path#symbol"], "callee": ["path#symbol"], "file": "", "line": 0 }],
   "machines": [{ "id": "", "module": "", "file": "" }]
 }

@@ -100,7 +100,7 @@ export async function readModel(repo, commit) {
   const modules = elements.filter(one => isModule(one) && !one.id.includes('.')).map(one => ({
     id: one.id, title: one.title, description: one.description?.txt ?? '', external: one.kind === 'external', source: owners.get(one.id)?.source ?? [],
     parts: childrenOf(one.id, 'part').map(part => ({ id: part.id, source: list(part.metadata?.source) })),
-    ports: childrenOf(one.id, 'port').map(port => ({ id: port.id, entry: list(port.metadata?.entry) })),
+    ports: childrenOf(one.id, 'port').map(port => ({ id: port.id, title: port.title, entry: list(port.metadata?.entry) })),
     stores: childrenOf(one.id, 'store').map(store => ({ id: store.id })),
   }))
   for (const { id, parts } of modules) if (parts.length) {
