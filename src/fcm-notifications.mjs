@@ -141,9 +141,12 @@ export class FcmRelayProvider {
 
   async send(device, event) {
     const { server, token } = device
-    await this.relay.call('/v1/notifications/fcm/send', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ device: { token, server }, id: event.id, message: fcmMessage(event, device).message }) })
+    await this.relay.post('/v1/notifications/fcm/send', { device: { token, server }, id: event.id, message: fcmMessage(event, device).message })
   }
+
+  stopRetries() { this.relay.stopRetries() }
+
+  resumeRetries() { this.relay.resumeRetries() }
 
   close() {}
 }
@@ -177,7 +180,7 @@ export class FcmNotifications {
 
   // relayUrl set = the operator relay carries the send (like APNs); empty = no provider: the server holds no Firebase credential (Tronie 2026-11-27).
   async load() {
-    this.provider?.close(); this.provider = null
+    await this.#retire()
     try {
       this.provider = this.relayUrl ? await FcmRelayProvider.create(this.relayUrl, this.request) : null
       this.error = null
@@ -190,8 +193,23 @@ export class FcmNotifications {
     const changed = (relayUrl.trim() || null) !== (this.relayUrl || null)
     this.enabled = enabled
     this.relayUrl = relayUrl.trim()
-    if (enabled && !this.broken && (changed || !this.provider)) await this.load()
+    if (!enabled) {
+      await this.#retire()
+      if (!this.broken) this.error = null // after the drain: a woken push records its failure while draining
+    } else if (!this.broken && (changed || !this.provider)) await this.load()
   }
+
+  async #retire() {
+    const previous = this.provider
+    this.provider = null
+    previous?.stopRetries?.()
+    await Promise.all(this.inflight)
+    previous?.close()
+  }
+
+  stopRetries() { this.provider?.stopRetries?.() }
+
+  resumeRetries() { this.provider?.resumeRetries?.() }
 
   status() {
     return { configured: this.enabled && Boolean(this.provider) && !this.broken, ...(this.error ? { error: this.error } : {}) }
@@ -251,5 +269,5 @@ export class FcmNotifications {
     return task
   }
 
-  async close() { await Promise.all(this.inflight); this.provider?.close() }
+  async close() { this.stopRetries(); await Promise.all(this.inflight); this.provider?.close() }
 }

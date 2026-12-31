@@ -12,6 +12,7 @@ import { APNsProvider, NotificationRelayProvider, PushNotifications, authSign } 
 import { BellTeamMessenger } from '../src/messenger.mjs'
 import { SecretRequests } from '../src/secret-requests.mjs'
 import { createBellTeamServer } from '../src/http-server.mjs'
+import { FcmRelayProvider } from '../src/fcm-notifications.mjs'
 
 const device = { token: 'a'.repeat(64), environment: 'production', server: 'https://bellteam.example' }
 
@@ -509,5 +510,81 @@ test('a relay send answer that is OK JSON without accepted:true is reported with
   for (const [body, why] of [[{ ok: true }, 'ACCEPTED_MISSING'], [{ accepted: false }, 'ACCEPTED_FALSE'], [{ accepted: 'yes' }, 'ACCEPTED_OTHER'], [[1], 'NOT_OBJECT'], [null, 'NOT_OBJECT']]) {
     const provider = new NotificationRelayProvider({ relayUrl: 'http://127.0.0.1:18920', fetch: async () => Response.json(body) })
     await assert.rejects(provider.send({ token: 'a'.repeat(64) }, {}, 'x'), { code: 'PUSH_RELAY_RESPONSE_INVALID', diagnostic: `PUSH_RELAY_RESPONSE_INVALID_HTTP_200_NOT_ACCEPTED_${why}` })
+  }
+})
+
+// Repeating a push the relay did not take. The thrown shapes are Node fetch's: one system error, or an AggregateError carrying the first one's code.
+const gateway = status => () => new Response('<html>', { status })
+const transport = (...failures) => () => {
+  const causes = failures.map(([code, syscall]) => Object.assign(new Error(code), { code, syscall }))
+  throw new TypeError('fetch failed', { cause: causes.length === 1 ? causes[0] : Object.assign(new AggregateError(causes), { code: causes[0].code }) })
+}
+const connectTimeout = () => { throw new TypeError('fetch failed', { cause: Object.assign(new Error('timeout'), { code: 'UND_ERR_CONNECT_TIMEOUT' }) }) }
+const acceptedAnswer = () => Response.json({ accepted: true })
+
+function scriptedRelay(...answers) {
+  const calls = []
+  const provider = new NotificationRelayProvider({ relayUrl: 'http://127.0.0.1:18920',
+    fetch: async (url, options) => { calls.push(options.body); return (answers[calls.length - 1] ?? answers.at(-1))() } })
+  provider.delays = [1, 1, 1, 1, 1, 1]
+  return { provider, calls }
+}
+
+test('a push the relay did not take is sent again with the same body and arrives once', async () => {
+  for (const failure of [gateway(530), gateway(502), connectTimeout, transport(['EAI_AGAIN', 'getaddrinfo']), transport(['ETIMEDOUT', 'connect']),
+    transport(['EADDRNOTAVAIL', 'connect'], ['ENETUNREACH', 'connect'])]) {
+    const { provider, calls } = scriptedRelay(failure, failure, acceptedAnswer)
+    await provider.send(device, {}, 'x')
+    assert.equal(calls.length, 3)
+    assert.equal(new Set(calls).size, 1)
+  }
+})
+
+test('a push the relay may have taken is sent once', async () => {
+  for (const failure of [gateway(503), gateway(504), gateway(524), transport(['ECONNRESET', 'read']), transport(['ETIMEDOUT', 'read']),
+    transport(['ENETUNREACH', 'connect'], ['ECONNRESET', 'read']), () => { throw new DOMException('timeout', 'TimeoutError') },
+    () => Response.json({ error: { code: 'APNS_CONNECTION_FAILED' } }, { status: 424 }), () => Response.json({ accepted: false })]) {
+    const { provider, calls } = scriptedRelay(failure, acceptedAnswer)
+    await assert.rejects(provider.send(device, {}, 'x'))
+    assert.equal(calls.length, 1)
+  }
+})
+
+test('the repeats are bounded and the diagnostic keeps the transport code', async () => {
+  const { provider, calls } = scriptedRelay(transport(['EHOSTUNREACH', 'connect'], ['ENETUNREACH', 'connect']))
+  await assert.rejects(provider.send(device, {}, 'x'), { diagnostic: 'PUSH_RELAY_CONNECTION_FAILED_EHOSTUNREACH' })
+  assert.equal(calls.length, 7)
+})
+
+test('the relay status GET is never repeated', async () => {
+  const { provider, calls } = scriptedRelay(gateway(530))
+  await assert.rejects(provider.initialize())
+  assert.equal(calls.length, 1)
+})
+
+test('an FCM answer without accepted:true is a failure, and FCM repeats like APNs', async () => {
+  const event = { id: 'x', kind: 'update', title: 't', body: 'b' }
+  const refused = scriptedRelay(() => Response.json({ accepted: false }))
+  await assert.rejects(new FcmRelayProvider(refused.provider).send(device, event), { code: 'PUSH_RELAY_RESPONSE_INVALID' })
+  const away = scriptedRelay(gateway(530), acceptedAnswer)
+  await new FcmRelayProvider(away.provider).send(device, event)
+  assert.equal(away.calls.length, 2)
+})
+
+test('a drain and turning notifications off do not wait for a backoff', async t => {
+  const { root } = await fixture(t)
+  for (const end of ['stopRetries', 'configure']) {
+    const { provider, calls } = scriptedRelay(gateway(530))
+    provider.delays = [60000]
+    const service = new PushNotifications({ root, bots: new Map(), diagnostics: { async record() {} } })
+    await service.initialize()
+    service.provider = provider
+    service.devices.set(device.token, device)
+    service.secret({ id: 'x', botId: 'bot-1' })
+    while (!calls.length) await new Promise(resolve => setImmediate(resolve))
+    if (end === 'configure') assert.equal((await service.configure({ enabled: false })).error, undefined)
+    else service.stopRetries()
+    await Promise.all(service.inflight)
+    assert.equal(calls.length, 1)
   }
 })

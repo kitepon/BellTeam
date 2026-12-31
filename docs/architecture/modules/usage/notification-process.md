@@ -266,13 +266,13 @@ stateDiagram-v2
 
 自力の出口は時間（1800秒の元気）だけで、行を出したプロセスでも、本体の再起動・入れ替えの後の新しいプロセスでも働く（a503）。
 
-## Repeating a push the relay did not take (2026-12-31, design, not yet implemented)
+## Repeating a push the relay did not take (2026-12-31)
 
-Fact: `publish` sends once per device. A push caused while the relay could not be reached is lost (BugHub b5960e3f: HTTP 502 on 2026-12-17, EAI_AGAIN on 2026-12-29, HTTP 530 on 2026-12-31 20:31:29 JST, two seconds before the home network outage of 20:29:38-20:31:29 had cleared at the relay).
+Fact: `publish` sent once per device. A push caused while the relay could not be reached was lost (BugHub b5960e3f: HTTP 502 on 2026-12-17, EAI_AGAIN on 2026-12-29, HTTP 530 on 2026-12-31 20:31:29 JST, two seconds before the home network outage of 20:29:38-20:31:29 had cleared at the relay).
 
 ### Failure classes
 
-One POST to `/v1/notifications/send` (APNs) or `/v1/notifications/fcm/send` (FCM). One POST-send method of `NotificationRelayProvider` holds the `accepted === true` check (`HTTP_200_NOT_ACCEPTED_*`), the classification and the repeat loop; `NotificationRelayProvider.send` and `FcmRelayProvider.send` both use it (today the FCM send reads an HTTP 200 `{accepted:false}` as success). `call` stays single-shot, so both status `GET`s are never repeated.
+One POST to `/v1/notifications/send` (APNs) or `/v1/notifications/fcm/send` (FCM). One POST-send method of `NotificationRelayProvider` holds the `accepted === true` check (`HTTP_200_NOT_ACCEPTED_*`), the classification and the repeat loop; `NotificationRelayProvider.send` and `FcmRelayProvider.send` both use it (before this, the FCM send read an HTTP 200 `{accepted:false}` as success). `call` stays single-shot, so both status `GET`s are never repeated.
 
 A failure while connecting means the relay got nothing, whatever its code. It is read from the underlying errors (`error.cause.errors` of a dual-stack `AggregateError`, else `error.cause`): "Connection never made" means **every** one has `syscall` `connect` or `getaddrinfo`, or code `UND_ERR_CONNECT_TIMEOUT`. The diagnostic keeps `error.cause.code` (an `AggregateError` carries its first address's code).
 
@@ -341,10 +341,10 @@ stateDiagram-v2
 
 Stopping: `stopRetries` clears any running backoff timer immediately, so a drain never waits for a backoff (only for a POST already in flight, as today; the 60 s quiesce limit is unchanged). `quiesce` and `disconnect` call it on both providers before draining; `resume` calls `resumeRetries` on the current providers only.
 
-`PushNotifications.configure` and `FcmNotifications.configure` retire a provider the same way: detach it, `stopRetries`, await `inflight`, `close`. A retired provider is detached, so `resumeRetries` never re-enables it. With `enabled: false`, `error` is cleared **after** the drain, because a woken push records its failure while draining. FCM retires on OFF and on a relay URL change (today it closes without waiting and keeps the provider on OFF).
+`PushNotifications.configure` and `FcmNotifications.configure` retire a provider the same way: detach it, `stopRetries`, await `inflight`, `close`. A retired provider is detached, so `resumeRetries` never re-enables it. With `enabled: false`, `error` is cleared **after** the drain, because a woken push records its failure while draining. FCM retires on OFF and on a relay URL change .
 
 Update-push receipts keep their meaning: one row per device holding the final result of that push; `pending` while repeating; `sentAt`/`apnsStatus`/`apnsId` come from the answer that ended it. A repeat is not a new attempt and adds no row.
 
 Not covered: a server restarted while the relay is away has no provider until the re-apply succeeds, and pushes caused then are still dropped; a push being repeated at a module exchange or restart is dropped and recorded.
 
-Verification for the coding task: a test that fails today (stand-in relay answers 530, then accepts: one delivery); one case per table row for repeat or not; quiesce during a wait returns promptly; an FCM 200 `{accepted:false}` fails; an `AggregateError` of connect failures is repeated; `configure` OFF during a wait leaves no error.
+Tests (`test/push-notifications.test.mjs`): a test that failed before the change (stand-in relay answers 530, then accepts: one delivery); one case per table row for repeat or not; quiesce during a wait returns promptly; an FCM 200 `{accepted:false}` fails; an `AggregateError` of connect failures is repeated; `configure` OFF during a wait leaves no error.
