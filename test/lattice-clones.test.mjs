@@ -1,7 +1,7 @@
 import './helpers/no-live-root.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { CLONE_TASK_ADDED_GRACE_MS, CLONE_WORKING_GRACE_MS, liveHold, nudgeSweep, RETRACT_HOLD_MS } from '../src/lattice/nudge.mjs'
+import { liveHold, nudgeSweep, RETRACT_HOLD_MS } from '../src/lattice/nudge.mjs'
 import { createLatticeCore } from '../src/lattice/core.mjs'
 import { createLatticeEffects } from '../src/lattice-facade.mjs'
 import { latticeRunReads, latticeWriteLane, validateLatticeEffect, validateLatticeEffectResult, validateLatticeRequest, validateLatticeResult } from '../src/lattice-protocol.mjs'
@@ -10,20 +10,20 @@ import { laneResolver } from '../src/lattice/projection.mjs'
 // README "Seat clones (SC1, SC1b, SC3 lease)".
 const session = 'bot-a-clone-0123456789ab'
 const card = (taskId, state) => ({ id: `p/${taskId}`, plan: 'p', taskId, title: taskId, state, lane: 'bot-a' })
-const sweep = async ({ held, independence, turn = 'idle', cards, ended = null, since = null, addedAt, retractHeld }) => {
+const mainStarted = [{ verified: true, cards: [card('m', 'in-progress')], holders: new Map([['p/m', 'bot-a']]), sessions: new Map() }]
+const sweep = async ({ held, independence, turn = 'idle', cards, ended = null, starts = mainStarted, retractHeld }) => {
   const calls = [], sent = []
   const effect = async (method, params) => {
     calls.push([method, params])
     if (method === 'turns.read') return { turns: { 'bot-a': calls.some(([name]) => name === 'messages.send') ? 'working' : turn } }
     if (method === 'turns.lastEndedAt') return { endedAt: { 'bot-a': ended } }
     if (method === 'claude.load') return { cap: 5, claude: ['bot-a'], working: [] }
-    if (method === 'turns.workingSince') { validateLatticeEffect(method, params); if (since === 'old-body') throw new Error('unsupported'); return { workingSince: { 'bot-a': since } } }
     if (method === 'clones.held') { validateLatticeEffect(method, params); return held }
     if (method === 'clones.dispatch') { validateLatticeEffect(method, params); return { spawnedCloneId: '0123456789ab' } }
     sent.push(params.message); return { delivery: 'running' }
   }
-  const charts = [{ projectId: 'alpha', createdBy: 'bot-a', cards: cards ?? [card('t1', 'ready'), card('t2', 'ready'), card('t3', 'ready'), card('t4', 'in-progress')], sessions: new Map([['p/t4', session]]), addedAt }]
-  await nudgeSweep(charts, { laneOf: laneResolver([{ id: 'bot-a' }]), log: () => {}, effect, independence, retractHeld, clock: () => 1_000_000 })
+  const charts = [{ projectId: 'alpha', createdBy: 'bot-a', cards: cards ?? [card('t1', 'ready'), card('t2', 'ready'), card('t3', 'ready'), card('t4', 'in-progress')], sessions: new Map([['p/t4', session]]) }]
+  await nudgeSweep(charts, { laneOf: laneResolver([{ id: 'bot-a' }]), log: () => {}, effect, independence, retractHeld, starts: async () => starts, clock: () => 1_000_000 })
   return { calls, sent, dispatch: calls.find(([name]) => name === 'clones.dispatch')?.[1] }
 }
 
@@ -35,39 +35,15 @@ test('sweep: held tasks leave the main message; an unreachable seat-clones skips
   assert.ok(down.sent[0].includes('p/t2') && !down.sent[0].includes('p/t4'))
 })
 
-test('sweep: no clone while the main seat has worked under 50 s, even right after this tick woke it; unknown start fails open', async () => {
+// README "Sweep" step 0: a clone only after the main seat has started a task; no time value.
+test('sweep: no clone until the main seat has started; a clone, another Bot, a finished task or an unread chart is not its start', async () => {
   const held = { available: true, heldTaskKeys: [], leasedTaskKeys: [], openKeys: ['alpha/p/t1'] }
-  const run = (since, turn = 'working') => sweep({ turn, since, held, independence: async () => null })
-  assert.equal((await run(1_000_000 - CLONE_WORKING_GRACE_MS + 1)).dispatch, undefined)
-  assert.equal((await run(1_000_000)).dispatch, undefined)
-  const woken = await run(999_000, 'idle')
+  const run = async (starts, turn = 'working') => sweep({ turn, held, independence: async () => null, starts })
+  const chart = ({ state = 'in-progress', agent = 'bot-a', by, verified = true, lane = 'bot-a' } = {}) => [{ verified, cards: [{ ...card('m', state), lane }], holders: new Map([['p/m', agent]]), sessions: new Map(by ? [['p/m', by]] : []) }]
+  for (const starts of [[], chart({ state: 'ready' }), chart({ state: 'done' }), chart({ agent: 'bot-b' }), chart({ by: session }), chart({ verified: false })]) assert.equal((await run(starts)).dispatch, undefined, JSON.stringify(starts[0]?.cards))
+  for (const starts of [chart(), chart({ by: 'session' }), chart({ lane: 'bot-b' })]) assert.ok((await run(starts)).dispatch)
+  const woken = await run([], 'idle')
   assert.deepEqual([woken.sent.length, woken.dispatch], [1, undefined])
-  for (const since of [1_000_000 - CLONE_WORKING_GRACE_MS, null, 1_000_001, 'old-body']) assert.ok((await run(since)).dispatch, String(since))
-  for (const value of [0, null, 1.7e12]) validateLatticeEffectResult('turns.workingSince', { workingSince: { 'bot-a': value } })
-  for (const bad of [-1, NaN, Infinity, '1', undefined]) assert.throws(() => validateLatticeEffectResult('turns.workingSince', { workingSince: { 'bot-a': bad } }), { code: 'LATTICE_IPC_INVALID' })
-  assert.throws(() => validateLatticeEffectResult('turns.workingSince', { workingSince: {}, extra: 1 }), { code: 'LATTICE_IPC_INVALID' })
-  assert.throws(() => validateLatticeEffect('turns.workingSince', { botIds: [] }), { code: 'LATTICE_INVALID' })
-})
-
-test('sweep: no clone for a task created under 120 s ago, nor for its direct conflict partner; unknown creation time fails open', async () => {
-  const held = { available: true, heldTaskKeys: [], leasedTaskKeys: [], openKeys: ['alpha/p/t1', 'alpha/p/t2', 'alpha/p/t3'] }
-  const cards = [card('t1', 'ready'), card('t2', 'ready'), card('t3', 'ready')]
-  const iso = ms => new Date(ms).toISOString(), fresh = iso(1_000_000 - CLONE_TASK_ADDED_GRACE_MS + 1), old = iso(1_000_000 - CLONE_TASK_ADDED_GRACE_MS)
-  const run = async (times, pairs = []) => {
-    let reads = 0
-    const x = await sweep({ turn: 'working', held, cards, addedAt: new Map(Object.entries(times).map(([id, at]) => [`p/${id}`, at])),
-      independence: async () => { reads++; return { coverage: 'verified', uncovered_active_task_ids: [], frontier: { serialize_pairs: pairs, conflicts_with_active: [], unknown: [] } } } })
-    return { reads, keys: x.dispatch?.readyTasks.map(task => task.taskKey.slice(-2)) ?? null }
-  }
-  assert.deepEqual(await run({ t1: fresh, t2: iso(1_000_000), t3: fresh }), { reads: 0, keys: null })
-  assert.deepEqual((await run({ t1: old, t2: old, t3: old })).keys, ['t1', 't2', 't3'])
-  assert.deepEqual((await run({ t1: old, t2: fresh, t3: old })).keys, ['t1', 't3'])
-  const pairs = [{ task_ids: ['t1', 't2'] }]
-  assert.deepEqual((await run({ t1: old, t2: fresh, t3: old }, pairs)).keys, ['t3'])
-  assert.deepEqual((await run({ t1: old, t2: old, t3: old }, pairs)).keys, ['t1', 't3'])
-  for (const at of [undefined, null, 'soon', iso(-1), iso(1_000_001)]) assert.deepEqual((await run({ t1: at, t2: fresh, t3: fresh })).keys, ['t1'], String(at))
-  const idle = await sweep({ held, cards, independence: async () => null, addedAt: new Map([['p/t1', iso(1_000_000)]]) })
-  assert.ok(idle.sent[0].includes('p/t1'), 'the idle main seat is still prompted at once')
 })
 
 test('sweep: dispatch carries only demand tasks; an unread conflict verdict is unjudged', async () => {

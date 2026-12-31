@@ -131,20 +131,16 @@ function taskMessage(entries, web, limit) {
 export const AGAIN_MIN = [1, 5, 15]
 // A Bot whose turn ended less than this ago is not swept: its async chart write or projection may not have landed yet (Trony 2026-12-20, NC-01..NC-04). Self-exits by elapsed time.
 export const POST_TURN_COOLDOWN_MS = 60_000
-// A main seat that began working less than this ago may not have run `todo start` yet: no seat clone for it (Owner 2026-12-29). Self-exits by elapsed time.
-export const CLONE_WORKING_GRACE_MS = 50_000
-// A task created less than this ago may still be waiting for its creator's `todo start`: no seat clone for it (Owner 2026-12-29; 120 s since 2026-12-30). Self-exits by elapsed time.
-export const CLONE_TASK_ADDED_GRACE_MS = 120_000
 export const RETRACT_HOLD_MS = 30 * 60_000
 // A retract-holds.json row that still holds (README "Retract hold"); corrupt or future rows hold nothing. Self-exits by elapsed time.
 export const liveHold = (row, nowMs) => (row?.session === null || typeof row?.session === 'string') && Number.isFinite(row.retractedAt) && nowMs - row.retractedAt >= 0 && nowMs - row.retractedAt < RETRACT_HOLD_MS
 export async function nudgeSweep(charts, { retractHeld = () => false, waits = [], laneOf, log, effect, warned = new Map(), news = null, promptedAt = new Map(), again = new Map(), clock = Date.now, fresh = async entries => entries,
-  unjudged = new Set(), independence = async () => null, stoppable = false }) {
+  unjudged = new Set(), independence = async () => null, stoppable = false, starts = async () => charts }) {
   const lanes = new Map(), orphans = new Set(), current = new Set(), out = { charts: charts.length, prompted: 0, skipped: 0, failed: 0 }
   const record = await news?.read().catch(error => (log(`lattice-news-record ${error?.code ?? 'FAILED'}`), null)) ?? null, seen = new Set()
   let recordDirty = false, selfRemoved = null
   const flush = async () => { if (recordDirty) { recordDirty = false; await news.write(record).catch(error => log(`lattice-news-record ${error?.code ?? 'FAILED'}`)) } }
-  for (const { projectId, createdBy, cards, focus, sessions, addedAt, diagrams } of charts) for (const card of cards) {
+  for (const { projectId, createdBy, cards, focus, sessions, diagrams } of charts) for (const card of cards) {
     if (card.state !== 'in-progress' && card.state !== 'ready') continue
     const bot = laneOf(card.lane)
     if (bot === 'owner') continue
@@ -154,7 +150,7 @@ export async function nudgeSweep(charts, { retractHeld = () => false, waits = []
     const key = bot ? null : `${projectId}\0${card.plan}\0${card.taskId}\0${card.lane ?? ''}\0${card.state}`
     if (key) { current.add(key); if (warned.get(key) === target) continue }
     lanes.set(target, [...lanes.get(target) ?? [], { projectId, card, reassign: !bot, key, focus: focus?.get(`${card.plan}/${card.taskId}`),
-      session: sessions?.get(card.id) ?? null, addedAt: addedAt?.get(card.id) ?? null, drawing: diagrams?.get(card.id)?.drawing === true }])
+      session: sessions?.get(card.id) ?? null, drawing: diagrams?.get(card.id)?.drawing === true }])
   }
   for (const { projectId, createdBy, auditPending = [] } of charts) for (const phase of auditPending) {
     const target = laneOf(phase.owner) ?? laneOf(createdBy)
@@ -274,25 +270,20 @@ export async function nudgeSweep(charts, { retractHeld = () => false, waits = []
   // Seat clones, step 2: after the main sends, so a slow conflict read never delays a nudge. Only while the main seat runs.
   const conflicts = new Map()
   const readConflicts = (projectId, plan) => { const id = `${projectId}/${plan}`; if (!conflicts.has(id)) conflicts.set(id, independence(projectId, plan).catch(() => null)); return conflicts.get(id) }
-  // An old body lacks the effect, and null or a future time is unknown: no grace (fail open).
-  const workingSinceOf = ids => effect('turns.workingSince', { botIds: ids }).then(value => value.workingSince ?? {}, () => ({}))
-  const warmingUp = since => { const nowMs = clock(); return typeof since === 'number' && Number.isFinite(since) && since >= 0 && since <= nowMs && nowMs - since < CLONE_WORKING_GRACE_MS }
-  const freshlyAdded = (at, nowMs) => { const ms = typeof at === 'string' ? Date.parse(at) : at; return typeof ms === 'number' && ms >= 0 && ms <= nowMs && nowMs - ms < CLONE_TASK_ADDED_GRACE_MS }
+  // The main seat has started (README "Sweep" step 0): some verified chart shows an in-progress task it started. Every chart, read again now.
+  const mainStarted = async bot => (await starts().catch(error => (log(`lattice-clone-starts ${error?.code ?? 'FAILED'}`), []))).some(chart => chart.verified
+    && chart.cards.some(card => card.state === 'in-progress' && chart.holders?.get(card.id) === bot && !CLONE_SESSION.test(chart.sessions?.get(card.id) ?? '')))
   for (const [bot] of order) {
     const clone = clones.get(bot)
     if (!clone) continue
     const open = new Set(clone.open)
     if (!open.size || claude.has(bot) && places <= 0) continue
     if (await effect('turns.read', { botIds: [bot] }).then(value => value.turns[bot], () => 'unknown') !== 'working') continue
-    if (warmingUp((await workingSinceOf([bot]))[bot])) continue
-    const nowMs = clock()
-    const candidates = readyOrder(clone.own).filter(entry => open.has(keyOf(entry)))
-    const warming = new Set(candidates.filter(entry => freshlyAdded(entry.addedAt, nowMs)).map(keyOf))
-    // A retract hold skips the task alone: unlike a warming one it holds no conflict partner back (README "Retract hold").
-    const ready = candidates.filter(entry => !warming.has(keyOf(entry)) && !retractHeld(keyOf(entry)))
+    // A retract hold skips the task alone: it holds no conflict partner back (README "Retract hold").
+    const ready = readyOrder(clone.own).filter(entry => open.has(keyOf(entry)) && !retractHeld(keyOf(entry)))
     if (!ready.length) continue
-    const demand = await demandOf(ready, clone.leased, charts, readConflicts, warming)
-    if (!demand.length) continue
+    const demand = await demandOf(ready, clone.leased, charts, readConflicts)
+    if (!demand.length || !await mainStarted(bot)) continue
     const web = readFailed || geminiWeb.has(bot)
     const value = await effect('clones.dispatch', { botId: bot, mainRunning: true, allowSpawn: true, nudgePrompt: nudgeMessage(demand.map(item => item.entry), web), inProgressCloneTasks: [],
       readyTasks: demand.map(({ entry, conflict }) => ({ taskKey: keyOf(entry), projectId: entry.projectId, planKey: entry.card.plan, taskId: entry.card.taskId, title: entry.card.title, conflict })) })
@@ -306,8 +297,7 @@ export async function nudgeSweep(charts, { retractHeld = () => false, waits = []
 }
 
 // The demand tasks of the first plan (in the shared order) that has one: no conflict with an in-progress or leased task, one of each conflicting ready pair.
-// A conflict partner of a `warming` (just created) task is held back too: a clone on it would block that task's `todo start`.
-async function demandOf(startable, leased, charts, readConflicts, warming) {
+async function demandOf(startable, leased, charts, readConflicts) {
   const plans = new Map()
   for (const entry of startable) { const id = `${entry.projectId}/${entry.card.plan}`; plans.set(id, [...plans.get(id) ?? [], entry]) }
   for (const [planId, entries] of plans) {
@@ -321,7 +311,7 @@ async function demandOf(startable, leased, charts, readConflicts, warming) {
         ...(read?.frontier?.serialize_pairs ?? []).filter(pair => pair.task_ids.includes(id)).map(pair => pair.task_ids.find(other => other !== id)),
         ...(read?.frontier?.conflicts_with_active ?? []).filter(item => item.ready_task_id === id).map(item => item.active_task_id),
       ])].map(other => `${planId}/${other}`)
-      if (partners.some(key => running.has(key) || leased.has(key) || warming.has(key) || chosen.has(key))) continue
+      if (partners.some(key => running.has(key) || leased.has(key) || chosen.has(key))) continue
       const judged = read?.coverage === 'verified' && !read.uncovered_active_task_ids?.length && !read.frontier.unknown.some(item => item.task_id === id)
       chosen.add(keyOf(entry))
       demand.push({ entry, conflict: partners.length ? { conflictsWith: partners } : judged ? 'clear' : 'unjudged' })
