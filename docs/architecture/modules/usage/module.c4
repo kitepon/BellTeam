@@ -1,14 +1,21 @@
 model {
   usage = module '利用設定・通知' {
     description '初期設定、認証案内、任意機能設定、質問/秘密入力、端末通知、購読。本体の案内と設定を持つ'
-    p_settings = port 'settings'
-    p_notify = port 'notify'
-    p_auth = port 'auth'
-    p_secrets = port 'secrets'
-    p_secretrequests_lifecycle_watchlifecycle_pending_ = port 'secretRequests lifecycle (watchLifecycle, pending; submit/cancel with Owner capture)'
-    p_harnesscli_installed_watch = port 'harnessCli (installed, watch)'
-    p_homelogin_api_home_bellteam_console = port 'homeLogin (/api/home, bellteam-console)'
-    p_deviceroles = port 'deviceRoles'
+    p_settings = port 'settings' { metadata { entry 'src/usage/application-features.mjs' } }
+    p_notify = port 'notify' { metadata { entry ['src/usage/notifications.mjs', 'src/usage/fcm-schema.mjs'] } }
+    p_auth = port 'auth' { metadata { entry ['src/harness-auth.mjs', 'src/onboarding.mjs'] } }
+    p_secrets = port 'secrets' { metadata { entry ['src/secret-requests.mjs', 'src/secret-use.mjs', 'src/usage/secret-credentials.mjs', 'src/usage/native-secret-credentials.mjs'] } }
+    p_secretrequests_lifecycle_watchlifecycle_pending_ = port 'secretRequests lifecycle (watchLifecycle, pending; submit/cancel with Owner capture)' { metadata { entry 'src/usage/facade.mjs#createUsageFacade' } }
+    p_harnesscli_installed_watch = port 'harnessCli (installed, watch)' { metadata { entry ['src/harness-cli.mjs#HarnessCli', 'src/usage/harness-cli-notice.mjs'] } }
+    p_homelogin_api_home_bellteam_console = port 'homeLogin (/api/home, bellteam-console)' { metadata { entry 'src/usage/home-login.mjs' } }
+    p_deviceroles = port 'deviceRoles' { metadata { entry 'src/usage/device-roles.mjs' } }
+    p_http = port 'HTTP API' { metadata { entry 'src/usage/http-api.mjs' } }
+    p_mcp_tools = port 'MCP tools' { metadata { entry 'src/usage/mcp-tools.mjs' } }
+    p_questions = port 'owner questions' { metadata { entry 'src/owner-questions.mjs' } }
+    p_subscriptions = port 'subscriptions' { metadata { entry 'src/subscriptions.mjs' } }
+    p_server_address = port 'server address rules' { metadata { entry 'src/server-address.mjs' } }
+    p_assembly = port 'parts that integration assembles at the start' { metadata { entry ['src/usage/authority.mjs', 'src/usage/channel-protocol.mjs', 'src/usage/conversation-effects.mjs', 'src/usage/olrw-auth-consumer.mjs', 'src/usage/projection.mjs'] } }
+    p_child = port 'usage child process' { metadata { entry ['src/usage/channel.mjs', 'src/usage/state-compatibility.mjs'] } }
   }
 
   usage -[unclassified]-> distribution.p_distribution_profile

@@ -1,12 +1,16 @@
 model {
   lattice = module 'Lattice工程表' {
     description 'Latticeの取り込み・プロジェクトごとの工程表の保管・席のlattice道具・アプリ向け工程表APIと工程表ごとの催促設定（子moduleと本体）。Lattice本体はスノーホワイト、描画は各アプリ'
-    p_lattice_clone_tasks = port 'lattice-clone-tasks'
-    p_lattice_chart = port 'lattice-chart'
-    p_lattice_seat = port 'lattice-seat'
-    p_lattice_read_arm = port 'lattice-read-arm'
-    p_lattice_owner_task_facade_ownertask_facade_link_ = port 'lattice-owner-task (facade.ownerTask / facade.link, L20; caller: approval-box-extension, Delta; facade.unlink proposed in R8, 2026-12-14)'
-    p_lattice_schedule_connect_facade_run_fixed_verbs_ = port 'lattice-schedule-connect (facade.run fixed 接続 verbs, L21; caller: body scheduler and registry removal hook, a164)'
+    p_lattice_clone_tasks = port 'lattice-clone-tasks' { metadata { entry 'src/lattice/core.mjs#createLatticeCore' } }
+    p_lattice_chart = port 'lattice-chart' { metadata { entry 'src/lattice/http-api.mjs#createLatticeApi' } }
+    p_lattice_seat = port 'lattice-seat' { metadata { entry 'src/lattice/mcp.mjs' } }
+    p_lattice_read_arm = port 'lattice-read-arm' { metadata { entry 'src/lattice/add-gate.mjs' } }
+    p_lattice_owner_task_facade_ownertask_facade_link_ = port 'lattice-owner-task (facade.ownerTask / facade.link, L20; caller: approval-box-extension, Delta; facade.unlink proposed in R8, 2026-12-14)' { metadata { entry 'src/lattice/core.mjs#createLatticeCore' } }
+    p_lattice_schedule_connect_facade_run_fixed_verbs_ = port 'lattice-schedule-connect (facade.run fixed 接続 verbs, L21; caller: body scheduler and registry removal hook, a164)' { metadata { entry 'src/lattice/core.mjs#createLatticeCore' } }
+    p_assembly = port 'lattice-assembly (made once by integration at start)' { metadata { entry ['src/lattice-decisions.mjs', 'src/lattice/reminders.mjs', 'src/lattice/bug-lock.mjs'] } }
+    p_schedules_read = port 'lattice-schedules-read (rows of the schedules.read effect)' { metadata { entry 'src/lattice/schedules-read.mjs#readSchedules' } }
+    p_protocol = port 'lattice-protocol (methods, effects and their checks, shared with the body and distribution)' { metadata { entry 'src/lattice-protocol.mjs' } }
+    p_child = port 'lattice-child (the child process runtime loads and its channel)' { metadata { entry ['src/lattice-entry.mjs', 'src/lattice-ipc.mjs'] } }
   }
 
   lattice -[unclassified]-> seat-clones.p_clone_dispatch

@@ -36,6 +36,33 @@ asset catalogへnullやbuiltinという仮keyは追加しない。実子readyの
 
 新旧が並ぶ間、どちらの子も新旧両方の`?v=`資材を返す。旧子は新子の起動前に`asset-version`で新版（内蔵版は親が決めたkey）を版表へ足してackし、新子は旧版をassetCatalogで起動時から持つ。資材は各版の準備済みrootから返し、版を混ぜない。ackできない旧子とは重ねずに従来の順で交換するので、新しいページの資材要求が旧子で404になる時間は無い（Epinel差戻し 11/15）。
 
+## 受付子の状態
+
+`http-gateway-process.mjs`の`createHttpGatewayProcess`が持つ、今の動きの状態図。
+
+```mermaid
+stateDiagram-v2
+  [*] --> Stopped
+  Stopped --> Starting: start（採用記録を読む）
+  Starting --> Serving: 子がready・/healthz 200
+  Starting --> Stopped: 起動失敗・記録不正
+  Serving --> Exchanging: replace（新子を横で起動）
+  Exchanging --> Serving: 採用を保存して旧子を停止
+  Exchanging --> Serving: 起動・保存失敗（旧子のまま）
+  Exchanging --> Replacing: 版表かportを共有できない
+  Replacing --> Serving: 旧子停止後に新子ready、又は旧版へ復旧
+  Replacing --> Recovering: ready確認の失敗、又は復旧も失敗
+  Serving --> Recovering: 子が想定外に終了
+  Recovering --> Serving: 子の再起動に成功
+  Stopped --> Closed: close
+  Starting --> Closed: close
+  Serving --> Closed: close
+  Exchanging --> Closed: close
+  Replacing --> Closed: close
+  Recovering --> Closed: close
+  Closed --> [*]
+```
+
 ## 公開受付が返すもの（a487、2026-11-22、Owner「ブラウザ版を廃止しよう」「今すぐ廃止しよう」）
 
 公式BellTeamはネイティブアプリだけになる。公開受付（`http-gateway.mjs`）はブラウザ画面を持たず、アプリが使う入口だけを通す。画面コード（`web/`）、資材表、静的配信（受付の枝、本体の`staticFile`）は撤去済み。

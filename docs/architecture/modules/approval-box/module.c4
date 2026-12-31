@@ -8,8 +8,8 @@ model {
     p_bellteam_client_client_session_on_v1_decisions_a = port 'bellteam client (client session on /v1: decisions, attachments GET, events, /me; connector /v1 pairing)'
   }
 
-  approval-box -[unclassified]-> aiterm.p_steer_delivery_aiterm_steer_delivery
-  approval-box -[unclassified]-> integration.p_http_mcp
+  approval-box -[calls]-> aiterm.p_steer_delivery_aiterm_steer_delivery
+  approval-box -[wire]-> integration.p_http_mcp 'MCP sendmessage over HTTP (127.0.0.1:4181/mcp)' { metadata { callee 'src/seat-mcp.mjs#createSeatMcp' } }
 }
 
 views {

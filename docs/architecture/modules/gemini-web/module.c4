@@ -1,7 +1,11 @@
 model {
   gemini-web = module 'Gemini Web席ハーネス' {
     description '開発者環境限定（実行時ゲート developerAccessAllowed=true）のGemini Webチャット枠席ハーネス(gemini-web)。browser-gemini-tab経由のCDPタブ駆動、席本人名義(X-Bellteam-Seat)での全BellTeamツール・Lattice・GitHub MCP・SeatFs(ローカルファイル/画像)の自動ツールループ、状態遷移(待機・自動再開・停止・長チャット)を所有する'
-    p_gemini_web_seat_developeraccessallowed_only = port 'gemini-web-seat (developerAccessAllowed only)'
+    p_gemini_web_seat_developeraccessallowed_only = port 'gemini-web-seat (developerAccessAllowed only)' { metadata { entry 'src/gemini-web/seat-port.mjs#createGeminiWebSeatPort' } }
+    p_assembly = port 'assembly' {
+      description 'Builds the seat harness; only integration calls it, at the start'
+      metadata { entry 'src/gemini-web/assemble.mjs' }
+    }
   }
 
   gemini-web -[unclassified]-> runtime.p_throughline_runner
