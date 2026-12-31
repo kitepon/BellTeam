@@ -68,6 +68,30 @@ public sealed class ReplyTests
     });
 
     [Fact]
+    public Task TheQuoteStaysReadableOnEveryMemberColour() => Ui.Run(async () =>
+    {
+        var (model, window) = await OpenAsync();
+        using (model)
+        {
+            var card = window.GetVisualDescendants().OfType<MessageCard>().Single(card => card.MessageId == "r1");
+            var box = card.GetVisualDescendants().OfType<Border>().First(border => border.BorderThickness.Left == 3);
+            var fill = ((Avalonia.Media.ISolidColorBrush)box.Background!).Color;
+            static Avalonia.Media.Color Over(Avalonia.Media.Color top, int alpha, Avalonia.Media.Color under) => Avalonia.Media.Color.FromRgb(
+                (byte)((top.R * alpha + under.R * (255 - alpha)) / 255), (byte)((top.G * alpha + under.G * (255 - alpha)) / 255), (byte)((top.B * alpha + under.B * (255 - alpha)) / 255));
+            static double Linear(byte v) => v / 255.0 <= 0.04045 ? v / 255.0 / 12.92 : Math.Pow((v / 255.0 + 0.055) / 1.055, 2.4);
+            static double Light(Avalonia.Media.Color c) => 0.2126 * Linear(c.R) + 0.7152 * Linear(c.G) + 0.0722 * Linear(c.B);
+            // An avatar tone is any hue at brightness 0.78, saturation up to 0.8; its bubble is alpha 46 over the darkest background stop.
+            for (var hue = 0; hue < 360; hue++)
+            {
+                var surface = Over(fill, fill.A, Over(Avalonia.Media.HsvColor.ToRgb(hue, 0.8, 0.78), 46, Avalonia.Media.Color.Parse("#F1ECFF")));
+                foreach (var line in box.GetVisualDescendants().OfType<TextBlock>().Where(line => line.IsVisible))
+                    Assert.True((Light(surface) + 0.05) / (Light(((Avalonia.Media.ISolidColorBrush)line.Foreground!).Color) + 0.05) >= 4.5, $"hue {hue}: {line.Text}");
+            }
+        }
+        window.Close();
+    });
+
+    [Fact]
     public Task PickingAMessageShowsTheQuoteBarAndTheCancelButtonDropsIt() => Ui.Run(async () =>
     {
         var (model, window) = await OpenAsync();
