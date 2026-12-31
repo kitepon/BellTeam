@@ -4,6 +4,7 @@
   "external": false,
   "source": [
     "src/diagnostics.mjs",
+    "src/diagnostics-row.machine.json",
     "src/diagnostic-report-context.mjs",
     "src/diagnostics-dispatcher.mjs",
     "src/diagnostics-protocol.mjs",
