@@ -1326,6 +1326,9 @@ export class AitermTransport {
       } catch (error) {
         // An Aiterm without the machine harness cannot resume this seat: the same typed refusal as any resume it cannot do (the fresh continuation then falls back once).
         if (!acp && error?.code === 'AGENT_HARNESS_UNAVAILABLE') throw notResumable()
+        // opencode-seat.md: an expired sign-in or a missing key can show up first on a restart resume.
+        const row = opencode && openCodeLaunchRow(current.model, error)
+        if (row) Object.assign(error = writable(error), { openCodeRow: row, publicMessage: row.text })
         throw error
       }
       if (claudeLogin) await this.accounts.setSeat(bot.id, claudeLogin, stamp).catch(() => {})

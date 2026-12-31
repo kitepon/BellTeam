@@ -58,3 +58,20 @@ test('model list: credit models and the key only while the switch is on', async 
   assert.deepEqual((await list(on)).models.map(model => model.fuel), ['trial', 'credit'])
   assert.deepEqual(seen, [[['google-ai-plan'], false], [['google-ai-plan', 'google'], true]])
 })
+
+test('a restart resume that cannot open its session carries the plain reason', async () => {
+  const transport = new AitermTransport({ client: { launchOptions: async () => ({}), call: async () => {} } })
+  const bot = { id: 'bot-1', harness: 'opencode', model: 'google-ai-plan/m', project: '/p' }
+  transport.readRuntimeLaunches = async () => ({})
+  transport.seatHarness = () => 'opencode-machine'
+  transport.session = () => 'bot-1'
+  transport.memberOperation = (_bot, run) => run({})
+  transport.captureStopVersion = () => 0
+  transport.requireStopVersion = () => {}
+  transport.requireAccess = async () => {}
+  transport.captureLaunchRuntime = async () => ({})
+  transport.recordedRuntimeGeneration = async () => undefined
+  transport.changeSession = async () => { throw Object.assign(new Error('AGENT_RESUME_FAILED: reason=sign_in_required'), { code: 'AGENT_RESUME_FAILED' }) }
+  await assert.rejects(transport.resumePreviouslyActive(bot, { harness: 'opencode-machine', sessionId: 'bot-1' }),
+    error => error.code === 'AGENT_RESUME_FAILED' && error.openCodeRow.code === 'OPENCODE_SIGN_IN_EXPIRED' && Boolean(error.publicMessage))
+})
