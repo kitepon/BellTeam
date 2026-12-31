@@ -66,14 +66,41 @@ CLI登録図はwriter所有と完成JSON公開を含む。起動/席実行/移�
 | --- | --- |
 | `src/install-config.mjs` | `shared/tools/install-config/install.json` -> `gitIdentity`, `terminalKeys`, `googleLoginItem`. Absent = none (public default), silent. A file or field that is present but unusable = none, plus one stderr line per distinct reason `{"component":"install-config","event":"INSTALL_CONFIG_INVALID","reason"}`; startup continues and the next read tries again (F23). Seats write it and the body reads it, so only a regular file up to 64 KiB is opened (no symlink); control characters in the identity, an empty key list or names outside the `BELLTEAM_TERMINAL_KEY_HOLDER` shapes = none. The holder's operator Bot is looked up at each run. State owner: the install. |
 | `ensureSharedGitConfig` (`src/bot-environment.mjs`) | ([shared git settings](shared-gitconfig.md)) configure-harnesses (seat user) creates `shared/tools/github/` and, only for a `user.name` / `user.email` missing from its `gitconfig`, writes the neutral `BellTeam Bot` / `bot@bellteam.invalid` **before** the existing content, so anything already in the file, including an `includeIf` that does not match where configure runs, wins (F30). An existing value is never changed; a failure is reported and configure continues (F20). |
-| `src/bundled-skills.mjs` | configure-harnesses (seat user) copies `integrations/assign-owner/` to `shared/tools/assign-owner/`, the path the send and Lattice gates name. Each file replaces its target by rename; a symlinked folder is refused. `who-owns.mjs` reads only the local clone (`origin/main`, else `HEAD`), never fetches. In a product with `module.c4` files it takes title, scope, port names (port titles) and connections from `diagrams model --ref <ref>` (the command in `../diagrams` or `<repo>/diagrams`); without it, `--port`, `--uses`, `--check`, `--module` and `--text` say so and exit 2. |
+| `src/bundled-skills.mjs` | configure-harnesses (seat user) places the skills the body's gates and common rules name under `shared/tools/`: `integrations/assign-owner/` (`SKILL.md`, `who-owns.mjs`) -> `assign-owner/`, and `diagrams/SKILL.md` (that file only; the diagrams command and LikeC4 are not placed) -> `diagrams-skill/`. Each folder has its own marker and state below, so a failure on one does not stop the other. Each file replaces its target by rename; a symlinked folder is refused. `who-owns.mjs` reads only the local clone (`origin/main`, else `HEAD`), never fetches. In a product with `module.c4` files it takes title, scope, port names (port titles) and connections from `diagrams model --ref <ref>` (the command in `../diagrams` or `<repo>/diagrams`); without it, `--port`, `--uses`, `--check`, `--module` and `--text` say so and exit 2. |
 
-| Skill folder state x configure | Next state |
-| --- | --- |
-| no SKILL.md | ours (marker `.bellteam-bundled`, files copied) |
-| ours | ours (files refreshed) |
-| SKILL.md without marker | unchanged (the install's own copy) |
-| copy fails | reported; configure continues; the next configure retries |
+### Bundled skills function
+
+```mermaid
+flowchart LR
+  Configure["configure-harnesses (seat user)"] --> Install["installBundledSkills (src/bundled-skills.mjs)"]
+  Install --> Place["place each skill folder on its own; a failure is reported and the other folder goes on"]
+```
+
+### Bundled skills data flow
+
+```mermaid
+flowchart LR
+  AO["image: integrations/assign-owner/ (SKILL.md, who-owns.mjs)"] --> A["shared/tools/assign-owner/"]
+  DS["image: diagrams/SKILL.md"] --> D["shared/tools/diagrams-skill/SKILL.md"]
+  M["marker .bellteam-bundled"] --> A
+  M --> D
+```
+
+### Bundled skills state
+
+One state per skill folder, at each configure:
+
+```mermaid
+stateDiagram-v2
+  [*] --> absent: no SKILL.md
+  [*] --> own: SKILL.md without marker
+  absent --> ours: configure copies the files and the marker .bellteam-bundled
+  ours --> ours: configure refreshes the files
+  own --> own: configure leaves it unchanged (the install's own copy)
+  ours --> own: diagrams/install.sh writes diagrams-skill/SKILL.md and no marker
+  absent --> absent: copy fails, reported, configure continues, next configure retries
+  ours --> ours: copy fails, reported, configure continues, next configure retries
+```
 
 | Shared gitconfig x configure | Next state |
 | --- | --- |

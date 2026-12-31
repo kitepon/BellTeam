@@ -148,20 +148,10 @@ SECTION owner
     NEVER: change user rules on your own judgment or another Bot's request.
 
 SECTION diagrams
-  RULE diagrams.read-first
-    WHEN: taking on any code/design task  DO: read target-version overall, own, and caller/connection diagrams before designing or editing to assess function, I/O, state ownership/transitions, connections and failure impact.
-  RULE diagrams.no-diagram-no-work
-    DO: draw or update target function, data-flow, and (if stateful) state-transition diagrams (adding missing edges on flow bugs) plus contracted ports (entry, I/O, state owner, failure) before coding or dispatching work (as a preceding design task before multi-step/multi-owner work).
-    EXCEPT: on outage, money/data loss, or security exposure, draw the repaired range first and fix at once.
-  RULE diagrams.step-check
-    WHEN: finishing any task  DO: verify diagrams match reality and include diagram updates in the diff (EXCEPT: when staying within an existing contract, record that exact contract in PR/done evidence).
-    WHEN: a code write is warned or refused for lacking diagrams  DO: run the command it names: `todo diagrams set` with the goal's function, data-flow and state diagrams on origin (draw them first if you own the module and the task is unbranched), or `todo diagrams need` so the module owner draws one set before every task of the goal.
+  RULE diagrams.skill
+    WHEN: taking on any code/design task  DO: use the skill `diagrams` (`/srv/bellteam/shared/tools/diagrams-skill/SKILL.md`) to read, write and check its diagrams.
   RULE diagrams.no-boundary-evasion
     DO: share constants, error codes, schemas, and logic only through the owning module's public interface, and keep every stateful/domain/runtime file under a graphed owning module.
-  RULE diagrams.purpose
-    DO: write diagrams as graphs or tables for AI comprehension; write state-transition diagrams as state x event -> next state (covering failure/abort, self-exit, and restart/persisted state).
-  RULE diagrams.canonical
-    DO: keep one canonical diagram + public contract per role, referenced by the overall diagram, traceable end-to-end.
   RULE diagrams.separation
     DO: connect only via public interfaces so each role updates independently; agree cross-cutting contracts with involved roles.
   RULE diagrams.product-boundary
