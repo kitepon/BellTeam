@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -22,7 +24,18 @@ public partial class MainWindow : Window, IInspectorHost
     private string? lastAddress;
     // Failed startup connections since the last success; the next automatic try waits ReconnectBackoff for this number. A manual try does not reset it.
     private int startupAttempt;
-    private CancellationTokenSource? startupRetry;
+    // startup-retry.machine.json: at most one automatic retry waits.
+    private StateMachineRunner? startupRetryMachine;
+    private CancellationTokenSource? startupWait;
+    private int retryGeneration;
+    private StateMachineRunner StartupRetry => startupRetryMachine ??= new(StateMachines.Load("startup-retry", typeof(MainWindow).Assembly), new()
+    {
+        Actions = new Dictionary<string, Action<JsonObject, JsonElement?>>
+        {
+            ["wait"] = (_, _) => _ = WaitForRetryAsync(startupWait = new(), retryGeneration, startupAttempt++),
+            ["cancel"] = (_, _) => { startupWait?.Cancel(); startupWait?.Dispose(); startupWait = null; },
+        },
+    });
     // Off for the render seams, which capture a screen and must not move on by themselves.
     public bool AutoRetry { get; set; } = true;
     // Asked before the failure page leaves for the server entry; the checks answer without a dialog.
@@ -776,21 +789,23 @@ public partial class MainWindow : Window, IInspectorHost
             default: ShowStartup(StartupPhase.Failure, failure); if (model.ConnectionRetryable) ScheduleStartupRetry(generation); break;
         }
     }
-    private void CancelStartupRetry() { startupRetry?.Cancel(); startupRetry?.Dispose(); startupRetry = null; }
+    private void CancelStartupRetry() => StartupRetry.Send("CANCEL");
     // The failure page leaves by itself: wait the next backoff step, then connect again unless the page or the connection moved on meanwhile.
     private void ScheduleStartupRetry(int generation)
     {
         if (!AutoRetry) return;
-        CancelStartupRetry();
-        var source = startupRetry = new CancellationTokenSource(); var attempt = startupAttempt++;
-        _ = RetryAsync();
-        async Task RetryAsync()
-        {
-            try { await model.RetryDelayAsync(attempt, source.Token); }
-            catch (OperationCanceledException) { return; }
-            if (source.IsCancellationRequested || generation != connectGeneration || startup != StartupPhase.Failure) return;
-            await ConnectAsync(lastAddress ?? model.Server, true, true);
-        }
+        retryGeneration = generation;
+        StartupRetry.Send("SCHEDULE");
+    }
+    private async Task WaitForRetryAsync(CancellationTokenSource source, int generation, int attempt)
+    {
+        var token = source.Token;
+        try { await model.RetryDelayAsync(attempt, token); }
+        catch (OperationCanceledException) { return; }
+        if (token.IsCancellationRequested) return;
+        StartupRetry.Send("DUE");
+        if (generation != connectGeneration || startup != StartupPhase.Failure) return;
+        await ConnectAsync(lastAddress ?? model.Server, true, true);
     }
     // After the server reports the first setup done: reload the lists (the guide member exists now) and enter the conversations.
     private async Task CompleteOnboardingAsync(SetupState ready)
