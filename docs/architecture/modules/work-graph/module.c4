@@ -1,18 +1,90 @@
 model {
   work-graph = module '相関図' {
     description '作業中メンバーとBot間依頼の現在グラフ（独立module子、snapshot/SSE）と共通の動き仕様。描画は各アプリ'
-    p_work_graph = port 'work-graph'
+    metadata { stateless 'Nothing is saved and no job runs here. The graph in memory, a leaving member included (a time in it), is a cache rebuilt from the providers after a restart. The child answers initialize, resume, quiesce and exit for the common module controller of runtime, which owns that lifecycle.' }
+
+    p_work_graph = port 'work-graph' {
+      metadata { entry ['src/work-graph/http-api.mjs#createWorkGraphApi', 'src/work-graph-ipc.mjs#createWorkGraphParentChannel', 'src/work-graph-protocol.mjs'] }
+    }
+
+    http = part 'HTTP and SSE handler (body)' {
+      metadata { source 'src/work-graph/http-api.mjs' }
+    }
+    channel = part 'IPC channel, both ends, and protocol' {
+      metadata { source ['src/work-graph-ipc.mjs', 'src/work-graph-protocol.mjs'] }
+    }
+    child = part 'Child entry and dispatcher' {
+      metadata { source ['src/work-graph-entry.mjs', 'src/work-graph-dispatcher.mjs'] }
+    }
+    graph = part 'Graph core and projection' {
+      metadata { source ['src/work-graph/core.mjs', 'src/work-graph/projection.mjs'] }
+    }
+    probe = part 'Runtime probe' {
+      metadata { source 'scripts/probe-work-graph-runtime.mjs' }
+    }
+    layout_sim = part 'Layout reference simulation (not shipped)' {
+      metadata { source 'docs/architecture/modules/work-graph/layout-sim.mjs' }
+    }
   }
 
-  work-graph -[unclassified]-> seat-clones.p_seat_clones
-  work-graph -[unclassified]-> execution.p_observation
-  work-graph -[unclassified]-> members.p_registry
-  work-graph -[unclassified]-> conversation.p_history
+  work-graph.http -[calls]-> integration.p_http_response
+
+  work-graph.child -[calls]-> work-graph.channel
+  work-graph.child -[calls]-> work-graph.graph
+  work-graph.child -[calls]-> runtime.p_module_runner
+  work-graph.channel -[calls]-> runtime.p_module_runner
+  work-graph.channel -[injected]-> work-graph.child {
+    metadata { caller 'src/work-graph-ipc.mjs#createWorkGraphChildChannel' callee 'src/work-graph-dispatcher.mjs#createWorkGraphDispatcher' }
+  }
+  work-graph.graph -[injected]-> work-graph.channel {
+    metadata { caller 'src/work-graph/core.mjs#createWorkGraphCore' callee 'src/work-graph-ipc.mjs#createWorkGraphChildChannel' }
+  }
+
+  work-graph.channel -[wire]-> members.p_registry 'IPC effect members.list' {
+    metadata { caller 'src/work-graph-ipc.mjs#createWorkGraphChildChannel' callee 'src/bot-registry.mjs#BotRegistry.listForClient' }
+  }
+  work-graph.channel -[wire]-> execution.p_observation 'IPC effects turns.read, queue.read' {
+    metadata { caller 'src/work-graph-ipc.mjs#createWorkGraphChildChannel' callee 'src/aiterm-transport.mjs#AitermTransport.queueItems' }
+  }
+  work-graph.channel -[wire]-> conversation.p_history 'IPC effect room.messages' {
+    metadata { caller 'src/work-graph-ipc.mjs#createWorkGraphChildChannel' callee 'src/http-messages.mjs#createMessageViews' }
+  }
+  work-graph.channel -[wire]-> seat-clones.p_seat_clones 'IPC effect clones.read' {
+    metadata { caller 'src/work-graph-ipc.mjs#createWorkGraphChildChannel' callee 'src/seat-clones-parent.mjs#createSeatClonesFacade' }
+  }
+
+  work-graph.probe -[calls]-> work-graph.channel
+  work-graph.probe -[calls]-> runtime.p_module_runner
+  work-graph.probe -[wire]-> work-graph.child 'spawn and IPC' {
+    metadata { caller 'scripts/probe-work-graph-runtime.mjs' callee 'src/work-graph-entry.mjs' }
+  }
 }
 
 views {
   view work_graph_function of work-graph {
     title '相関図'
     include *, -> work-graph, work-graph ->
+  }
+
+  dynamic view work_graph_refresh {
+    title 'A provider changed: one refresh makes one change batch'
+    work-graph.channel -> work-graph.child 'root refresh {}'
+    work-graph.child -> work-graph.graph 'refresh with the effect of this root call'
+    work-graph.graph -> work-graph.channel 'effects members.list, queue.read, turns.read, room.messages, clones.read'
+    work-graph.channel -> members.p_registry 'members'
+    work-graph.channel -> execution.p_observation 'running queue rows and current turns'
+    work-graph.channel -> conversation.p_history 'responders of a room message'
+    work-graph.channel -> seat-clones.p_seat_clones 'active clone counts'
+    work-graph.graph <- work-graph.channel 'results; a failed source keeps its last good data and is listed in degraded'
+    work-graph.child <- work-graph.graph 'batch or null, and nextRefreshMs'
+    work-graph.channel <- work-graph.child 'the same, to the facade of the body'
+  }
+
+  dynamic view work_graph_snapshot {
+    title 'Snapshot of the stored graph'
+    work-graph.channel -> work-graph.child 'root snapshot {}'
+    work-graph.child -> work-graph.graph 'snapshot; reads the providers only when nothing is stored yet'
+    work-graph.child <- work-graph.graph 'epoch, version, degraded, nodes, edges'
+    work-graph.channel <- work-graph.child 'snapshot, or an error that the app sees as 503'
   }
 }
