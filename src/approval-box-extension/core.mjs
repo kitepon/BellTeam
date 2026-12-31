@@ -9,7 +9,7 @@ import { toViewDecision, summarize, attachmentView } from './origin-view.mjs'
 import { entitlementFrom, cacheMillis } from './entitlement.mjs'
 import { nextConnect } from './connect-state.mjs'
 import { createSecretMirror } from './secret-mirror.mjs'
-import { answeredAttachTarget, phaseClose, planLink, targetChart } from './link-plan.mjs'
+import { answeredAttachTarget, attachTarget, filedLabel, phaseClose, planLink, targetChart } from './link-plan.mjs'
 import { describeAction, keysOf, judgeReceipt, UNKNOWN_REISSUE_MS } from './operations.mjs'
 import { WITHDRAW_REASON, holds, isOwnerLane, cardsToTell, adderOf, tellMessage, keyOf, TELL_PER_SCAN, cardsToWithdraw, withdrawKey, withdrawMessage } from './owner-lane.mjs'
 import { planRelay, relayAccepted, RELAY_MAX_AGE_MS, RELAY_ROW_KEEP_MS, RELAY_FEATURE_START } from './answer-relay.mjs'
@@ -334,7 +334,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     let projectId = row?.projectId
     if (!projectId) {
       if (d.status === 'answered') {
-        const target = answeredAttachTarget(d.origin.sessionLabel, d.answer?.optionId, d.answer?.text, !recoveryOnly.has(id))
+        const target = answeredAttachTarget(filedLabel(d.origin), d.answer?.optionId, d.answer?.text, !recoveryOnly.has(id))
         if (!target || !(await effect('lattice.charts', {})).some(chart => chart.projectId === target.projectId)) return
         projectId = target.projectId
       } else {
@@ -345,7 +345,10 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     }
     const chart = { projectId, ...await readChart(effect, projectId, memo) }
     const plan = planLink({ d, row, rows: list, chart, fresh: !recoveryOnly.has(id) })
-    if (!plan.actions.length && !plan.row) return
+    if (!plan.actions.length && !plan.row) {
+      if (!row && attachTarget(d.origin.sessionLabel)) diagOnce(`skip|${id}`, 'link_skip', { id, status: d.status }) // a named card the read did not attach would otherwise leave no trace
+      return
+    }
     try { await execute(effect, d, plan) } catch (error) { if (error?.code === 'APPROVALS_EFFECT_REFUSED') { process.stderr.write(`approval-box-extension link ${id} refused\n`); return } throw error }
     memo.delete(projectId) // the chart changed
     let closeFailure = null
@@ -392,7 +395,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       if (answered.status !== 200) break
       pages++
       for (const item of answered.json.items) {
-        const at = Date.parse(item.answer?.answered_at), label = [item.source?.session_label, item.answer?.option_id, item.answer?.text]
+        const at = Date.parse(item.answer?.answered_at), label = [item.source?.work_label || item.source?.session_label, item.answer?.option_id, item.answer?.text]
         if (at >= Date.parse(since) && now() - at <= RELAY_MAX_AGE_MS && !book.rows.some(row => row.decisionId === item.id && row.delivery !== 'claimed')) {
           recoveryOnly.delete(item.id)
           dirty.add(item.id)

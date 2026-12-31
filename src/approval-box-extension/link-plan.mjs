@@ -3,6 +3,8 @@
 import { CHART_LABEL } from './origin-view.mjs'
 import { isOwnerLane } from './owner-lane.mjs'
 
+// /v1 `session_label` is the display line `requester / label`; `work_label` is the label as the Bot filed it, and only that can be matched exactly.
+export const filedLabel = origin => origin.workLabel || origin.sessionLabel
 // An answer that does not end the wait on an attached task: free text, or an option whose id says so (README L2; agreed with Flora's hand-over text). No prose is read.
 export const HOLD_OPTION_IDS = new Set(['hold', 'wait', 'later', 'not-yet'])
 const keepsWaiting = (optionId, text) => (optionId == null && text != null) || HOLD_OPTION_IDS.has(optionId) // option + comment follows the option
@@ -42,7 +44,7 @@ export function planLink({ d, row, rows = [], chart, fresh = false }) {
   const cardOf = r => chart.cards.find(card => card.id === `${r.plan}/${r.taskId}`)
   if (!row) {
     const named = live ? attachTarget(d.origin.sessionLabel)
-      : d.status === 'answered' ? answeredAttachTarget(d.origin.sessionLabel, d.answer?.optionId, d.answer?.text, fresh) : null
+      : d.status === 'answered' ? answeredAttachTarget(filedLabel(d.origin), d.answer?.optionId, d.answer?.text, fresh) : null
     if (!named && (!live || d.origin.kind !== 'bellteam')) return { actions: [], row: null } // L9: outside BellTeam, no chart action at all
     const base = { decisionId: d.id, projectId: chart.projectId, sessionLabel: d.origin.sessionLabel, handledVersion: d.version }
     if (named) { // L8/L10: attach to the existing approval-box-lane task
