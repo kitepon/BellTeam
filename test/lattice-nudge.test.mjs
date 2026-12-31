@@ -382,7 +382,7 @@ test('nudge a509: a child answers the ticks of its first 3 minutes with the empt
   assert.doesNotThrow(() => validateLatticeResult('nudge', empty), 'the empty result is a valid nudge result')
   clock.now = 1_000_000 + 180_000
   assert.deepEqual(await core.nudge({ projectIds: [] }, effect), empty)
-  assert.deepEqual(calls, ['aiControl.read', 'schedules.read'], 'a tick with all charts OFF only reads the stop switch and the process waits (README L30), nothing else')
+  assert.deepEqual(calls, ['aiControl.read', 'schedules.read', 'list'], 'a tick with all charts OFF reads the stop switch, the process waits (L30) and the chart list of the late-task notice (L32)')
   await core.nudge({ projectIds: ['alpha', 'beta'] }, effect).catch(() => {})
   assert.ok(calls.length > 0, 'at 3 minutes the sweep starts (it reaches for the CLI)')
 })

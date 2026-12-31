@@ -126,7 +126,8 @@ export async function waitAlertSweep(alerts, { ownerOf, fetchChain, effect, reco
   const current = new Set(list.map(alert => alert.id)), told = []
   let dirty = false
   // deadSchedules null/absent = the schedule check did not run this tick: its records stay.
-  for (const id of Object.keys(record)) if (!current.has(id) && !(id.startsWith('sched:') && !alerts.deadSchedules) && !(id.startsWith('abx:') && !alerts.orphanCards)) { delete record[id]; dirty = true }
+  // `late:` entries belong to the late-task notice (L32); only lateNoticeSweep removes them.
+  for (const id of Object.keys(record)) if (!current.has(id) && !id.startsWith('late:') && !(id.startsWith('sched:') && !alerts.deadSchedules) && !(id.startsWith('abx:') && !alerts.orphanCards)) { delete record[id]; dirty = true }
   for (const alert of list) {
     const tag = 'lattice-wait-alert ' + alert.id.slice(0, 12)
     const targets = [...new Set(alert.charts_involved.map(ownerOf).filter(Boolean))], seen = new Set(record[alert.id]?.to ?? [])
@@ -150,4 +151,75 @@ export async function waitAlertSweep(alerts, { ownerOf, fetchChain, effect, reco
   }
   if (dirty) await save()
   return told
+}
+
+// Late-task notice (README L32): a task in progress for 1 h, or waiting 1 h for an open task / schedule 接続, goes to the owner of its chart. Notify only.
+const HOUR = 3_600_000
+const LATE_HEAD = 'Lattice: tasks in charts you own are taking long. Nothing was stopped or changed. Close a task whose work is done, and check that what a task waits for is still coming.'
+const jst = ms => new Date(ms + 9 * HOUR).toISOString().slice(0, 16).replace('T', ' ') + ' JST'
+
+// charts: [{projectId, verified, cards, since: Map card id -> ISO of the current start}]; listed: Set of every chart id of the list.
+// told: {'late:...': {since, n, at}}, the child's memory, changed in place; save() persists it. An entry advances only after an accepted send.
+export async function lateNoticeSweep(charts, { listed, ownerOf, told, effect, save, log, nowMs, schedules = [] }) {
+  const items = [], keep = new Set(), read = new Set()
+  for (const chart of charts) {
+    if (!chart.verified) continue
+    read.add(chart.projectId)
+    for (const card of chart.cards) {
+      const task = chart.projectId + '/' + card.id
+      const add = (kind, key, since, waitsFor) => {
+        keep.add(key)
+        const sinceMs = Date.parse(since)
+        if (Number.isNaN(sinceMs)) return log('lattice-late-notice ' + key + ' no-since')
+        items.push({ kind, key, since, sinceMs, task, lane: card.lane, waitsFor, projectId: chart.projectId })
+      }
+      // A blocked task returns to in-progress with the same start: its entry stays.
+      if (card.state === 'blocked') keep.add('late:run:' + task)
+      if (card.state === 'done' || card.state === 'retired') continue
+      if (card.state === 'in-progress') add('run', 'late:run:' + task, chart.since.get(card.id))
+      for (const wait of card.connections ?? []) if (wait.kind === 'task' || wait.kind === 'schedule') add('wait', 'late:wait:' + task + '|' + wait.ref, wait.since, wait)
+    }
+  }
+  let dirty = false
+  for (const key of Object.keys(told)) {
+    const projectId = key.split(':')[2]?.split('/')[0]
+    if (!keep.has(key) && (read.has(projectId) || !listed.has(projectId))) { delete told[key]; dirty = true }
+  }
+  const due = items.filter(item => {
+    const entry = told[item.key]
+    if (!entry || entry.since !== item.since) return nowMs - item.sinceMs >= HOUR
+    return item.kind === 'wait' && nowMs >= Date.parse(entry.at) + Math.min(2 ** (entry.n - 1), 24) * HOUR
+  }).sort((a, b) => a.sinceMs - b.sinceMs || a.key.localeCompare(b.key))
+  const owners = new Map(), unowned = new Set()
+  for (const item of due) {
+    const owner = ownerOf(item.projectId)
+    if (owner) owners.set(owner, [...owners.get(owner) ?? [], item])
+    else unowned.add(item.projectId)
+  }
+  for (const projectId of unowned) log('lattice-late-notice ' + projectId + ' no-owner')
+  const persist = async () => { try { await save() } catch (error) { log('lattice-late-notice record ' + (error?.code ?? 'FAILED')) } }
+  const line = item => {
+    const name = item.waitsFor?.kind === 'schedule' && schedules.find(row => 'schedule:' + row.id === item.waitsFor.ref || row.id === item.waitsFor.ref)?.name
+    return '- ' + clean(item.task) + ' (lane ' + clean(item.lane ?? 'none', 64) + '): ' + (item.kind === 'run' ? 'in progress' : 'waiting') + ' since ' + jst(item.sinceMs) + ' (' + Math.floor((nowMs - item.sinceMs) / HOUR) + ' h)'
+      + (item.kind === 'run' ? '' : ' for ' + (item.waitsFor.kind === 'schedule' ? 'schedule ' + clean(item.waitsFor.ref.replace(/^schedule:/u, '')) + (name ? ' 「' + clean(name, 80) + '」' : '') : 'task ' + clean(item.waitsFor.ref)))
+  }
+  let sent = 0
+  for (const [target, list] of owners) {
+    // A line that does not fit is not recorded: it goes on the next tick.
+    let message = LATE_HEAD
+    const fit = []
+    for (const item of list) {
+      const next = message + '\n' + line(item)
+      if (next.length > LIMIT) break
+      message = next; fit.push(item)
+    }
+    const value = await effect('messages.send', { from: 'scheduler', target, message }).catch(error => ({ delivery: 'error', code: error?.code }))
+    if (!ACCEPTED.includes(value?.delivery)) { log('lattice-late-notice not-accepted ' + target); continue }
+    for (const item of fit) told[item.key] = { since: item.since, n: (told[item.key]?.since === item.since ? told[item.key].n : 0) + 1, at: new Date(nowMs).toISOString() }
+    sent++
+    log('lattice-late-notice sent ' + target + ' ' + fit.length)
+    await persist()
+  }
+  // Also rewrites after an earlier failed write: save() does nothing when the file already holds the memory.
+  if (dirty || !sent) await persist()
 }
