@@ -295,7 +295,7 @@ baseTest('diagram first across all five harnesses: edit is denied until the owne
   assert.equal(run('claude', { session_id: 'other', cwd: repo, tool_name: 'Write', tool_input: { file_path: join(work, 'plain', 'y.mjs') } }).stdout, '')
   // editing the README itself counts as reading it; code mentioning the README path does not
   assert.equal(run('claude', { session_id: 's2', tool_name: 'Edit', tool_input: { file_path: readme } }).stdout, '')
-  assert.equal(run('claude', { session_id: 's2', tool_name: 'Edit', tool_input: { file_path: src } }).stdout, '')
+  assert.doesNotMatch(run('claude', { session_id: 's2', tool_name: 'Edit', tool_input: { file_path: src } }).stdout, /permissionDecision/) // passes, with the restriction rule once
   assert.ok(isDeny('claude', run('claude', { session_id: 's3', tool_name: 'Write', tool_input: { file_path: src, content: 'see docs/architecture/modules/m1/README.md' } })))
   assert.ok(isDeny('claude', run('claude', { session_id: 's3', tool_name: 'Write', tool_input: { file_path: src } })))
 })

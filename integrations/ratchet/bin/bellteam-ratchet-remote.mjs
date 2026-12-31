@@ -4,7 +4,7 @@
 // The diagram gate (ratchet README "Diagram gate") lives here so the wrapper and the server share it.
 import { execFileSync, spawn } from 'node:child_process'
 import * as fs from 'node:fs'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import * as path from 'node:path'
 import { tmpdir } from 'node:os'
 import { dirname, join, posix } from 'node:path'
@@ -42,6 +42,32 @@ export function addWarning(harness, out, reason) {
   if (harness === 'antigravity') return JSON.stringify({ ...o, decision: o.decision ?? 'allow', reason: join(o.reason) })
   if (harness === 'cursor') return JSON.stringify({ ...o, permission: o.permission ?? 'allow', user_message: join(o.user_message), agent_message: join(o.agent_message) })
   return JSON.stringify({ ...o, systemMessage: join(o.systemMessage), hookSpecificOutput: { ...o.hookSpecificOutput, hookEventName: 'PreToolUse', additionalContext: join(o.hookSpecificOutput?.additionalContext) } })
+}
+
+export const CODE = /\.(mjs|cjs|js|jsx|ts|tsx|py|go|rs|java|kt|swift|sh|cs|c|h|cpp|rb|php|dart|sql)$/
+
+// The per-session ledger in the OS temp dir: module READMEs read, gh pr list run, restriction rule shown.
+export const LEDGER = join(tmpdir(), 'bellteam-ratchet-reads')
+const ledgerFile = (sid, dir) => join(dir, String(sid).replace(/[^\w.-]/g, '_').slice(0, 100))
+export const ledgerAdd = (sid, ids, dir = LEDGER) => { if (!sid || !ids.length) return false; try { mkdirSync(dir, { recursive: true }); appendFileSync(ledgerFile(sid, dir), ids.join('\n') + '\n'); return true } catch { return false } }
+export const ledgerHas = (sid, id, dir = LEDGER) => { try { return readFileSync(ledgerFile(sid, dir), 'utf8').split('\n').includes(id) } catch { return false } }
+
+// The rule on restrictions, shown once per session the first time code is written or the diagram check answers (ratchet README "Restriction rule reminder").
+export const RESTRICTION_RULE = 'bellteam: [restriction-rule] Before you add or keep a stop, refusal, limit, lock, timer or check: (1) stopping or refusing never makes software safe, it only troubles the user; (2) add one only when you can name what it protects: data loss, wrong connection target, secret exposure, privilege escalation, or overwriting existing state; (3) failing or refusing while the work could still go on counts as one; (4) one whose protection nobody can name is removed, not repaired, tuned or given a time limit.'
+const SHOWN = 'restriction rule shown' // a space: no module id or other ledger entry has one
+const writesCode = input => gateWrites(input, path, null, editTargets).some(w => (w.kind === 'path' || w.kind === 'mcp') && w.files.some(f => CODE.test(f)))
+// out: what the call already answers ('' = silent). It never refuses; a refusal carries the text in its own reason. Any failure returns out unchanged.
+export function withRestrictionRule(harness, out, input, ledger = LEDGER) {
+  try {
+    const sid = input.session_id ?? input.sessionId ?? input.conversation_id ?? input.conversationId
+    if (!sid || !(/\[diagram-(gate|first)\]/.test(out) || writesCode(input))) return out
+    if (ledgerHas(sid, SHOWN, ledger) || !ledgerAdd(sid, [SHOWN], ledger)) return out
+    if (!isDeny(out)) return addWarning(harness, out, RESTRICTION_RULE)
+    const o = JSON.parse(out), more = text => text + '\n' + RESTRICTION_RULE
+    if (o.hookSpecificOutput) o.hookSpecificOutput.permissionDecisionReason = more(o.hookSpecificOutput.permissionDecisionReason)
+    else for (const key of ['user_message', 'agent_message', 'reason']) if (o[key]) o[key] = more(o[key])
+    return JSON.stringify(o)
+  } catch { return out }
 }
 
 // every file an edit call touches: a file_path-like arg, or the headers of a Codex apply_patch. Self-contained (serialised to terminals).
@@ -357,7 +383,18 @@ function markerDir(rules) {
   return dir
 }
 
-export async function evaluateRemote({ harness, body, botId, sessionName, git, gateDir = join(process.env.BELLTEAM_ROOT || '/srv/bellteam', 'state', 'diagram-gate'), ...options }) {
+// The restriction rule is BellTeam's own: only on the in-house host (the same file remote-seats.mjs takes as "in-house"), never in the public profile.
+const inHouse = () => process.env.BELLTEAM_RATCHET_PROFILE !== 'public' && fs.existsSync(join(process.env.BELLTEAM_ROOT || '/srv/bellteam', 'shared/tools/ratchet/current/harness-entries.json'))
+
+// The server runs under another user than the seats, so it keeps its own ledger folder.
+export async function evaluateRemote({ remind = inHouse(), ledger = LEDGER + '-body', ...call }) {
+  const result = await evaluateCall(call)
+  if (!remind || result.status !== 200 || Buffer.byteLength(call.body) > MAX_BODY) return result
+  let input; try { input = JSON.parse(call.body.toString()) } catch { return result }
+  return { status: 200, output: withRestrictionRule(call.harness === 'grok' ? 'claude' : call.harness, result.output, input, ledger) }
+}
+
+async function evaluateCall({ harness, body, botId, sessionName, git, gateDir = join(process.env.BELLTEAM_ROOT || '/srv/bellteam', 'state', 'diagram-gate'), ...options }) {
   const form = harness === 'grok' ? 'claude' : harness
   let gate = null
   if (Buffer.byteLength(body) <= MAX_BODY) try {
