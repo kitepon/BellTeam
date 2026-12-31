@@ -84,7 +84,7 @@ One row per clone: `{botId, cloneId, sessionName, project, cwd, harness, model, 
 | launching | `stopClone` / Bot or global stop | launch cancelled, seat closed -> none |
 | open, working | the clone says something | open, working; `onCloneWords` |
 | open, working | turn ends | open, idle; last words, then `onCloneTurn` |
-| open, working | input | steered into the turn |
+| open, working | input | steered into the turn. Its temporary images and files are not removed with the delivery: they stay until the clone's next new turn, hibernation or removal (as for the main seat's untracked steer, [delivery-details](../../delivery-details.md)) |
 | open, idle | input | working |
 | open, idle | idle sweep, quiet by the main seats' full rule (`quietSession`: idle time, no background process, child delivery or task, no pending decision) | `pty_close {hibernate:true}` -> hibernated. Refused -> stays open and idle; no plain close, since a clone has nothing to restore context from |
 | hibernated | input / `sendClone` / `runClone(resume:true)` | waking: resume with the row's harness and model -> working |

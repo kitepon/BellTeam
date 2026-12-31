@@ -29,6 +29,7 @@ async function fixture(t, { launch = null, send = null, project = null, launchGa
     }
     if (name === 'pty_send') {
       if (send) await send(args)
+      if (seats.get(id) === 'busy') return { structuredContent: { mode: 'agent_steer' } }
       seats.set(id, 'busy')
       return { structuredContent: { mode: 'agent_dispatch', input_id: 'a'.repeat(32), event_cursor: 1, wait_process: { command: 'wait', args: ['--session', id] } } }
     }
@@ -144,6 +145,21 @@ test('notify with clone reports only its status, and an unknown clone is gone', 
   await Promise.all(f.tracked)
   assert.deepEqual(statuses, ['running', 'delivered'])
   await assert.rejects(f.transport.notify(f.bot, 'reply', { clone: { cloneId: 'ffffffffffff', sessionName: 'bot-aaaa1111-clone-ffffffffffff' } }), { code: 'CLONE_GONE' })
+})
+
+test('a file steered into a busy clone stays readable until its next new turn', async t => {
+  const f = await fixture(t)
+  await f.transport.runClone(f.input())
+  const image = { data: Buffer.from('png').toString('base64'), mime: 'image/png' }
+  assert.deepEqual(await f.transport.notify(f.bot, 'look', { clone: { cloneId: CLONE, sessionName: NAME }, images: [image] }), { delivery: 'steered' })
+  await new Promise(resolve => setTimeout(resolve, 20))
+  const [path] = f.calls.filter(call => call.name === 'pty_send').at(-1).args.image
+  assert.equal(await readFile(path, 'utf8'), 'png')
+  f.finish()
+  await Promise.all(f.tracked)
+  assert.equal(await readFile(path, 'utf8'), 'png')
+  await f.transport.sendClone(NAME, 'next')
+  await assert.rejects(readFile(path), { code: 'ENOENT' })
 })
 
 test('a Bot stop closes its clones, and removal halts while a close is unanswered', async t => {
