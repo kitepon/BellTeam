@@ -50,4 +50,4 @@ agent-browser keeps a background session `kitetab-<botId>`. It follows a relay t
 
 The flock is a kernel lock held by `flock -o`, released when that process ends for any reason; the detached relay never inherits it. A launcher that cannot get it within 30 s exits 1; the next call retries.
 
-Tests: `test/kitetab-launcher.test.mjs` (a stand-in `kitetab` on PATH). A live check with the pinned package covers what a stand-in cannot: a tab survives a second launcher call, and `ab` works again after a relay restart. KiteTab below 0.2.0 has no upstream or idle-exit variables.
+Tests: `test/kitetab-launcher.test.mjs` (a stand-in `kitetab` on PATH). A live check with the pinned package covers what a stand-in cannot: a tab survives a second launcher call, and `ab` works again after a relay restart (from 1.0.x the bound tab is reported as `tab_gone` until `ab open <url>`; 0.2.1 silently showed `about:blank`). KiteTab below 0.2.0 has no upstream or idle-exit variables.
