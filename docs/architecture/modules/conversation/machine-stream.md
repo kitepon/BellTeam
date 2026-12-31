@@ -224,7 +224,7 @@ Flow: view `conversation_d_history_page` in [module.c4](module.c4).
 
 ## The body holds a window, the file is the log (heap-oom-n102-machine-stream-window)
 
-Production 2026-11-24 04:11 JST: the body died of "JavaScript heap out of memory". `initialize()` read every `state/machine-stream/<botId>.jsonl` and kept every line plus the four row indexes (`rows`, `shown`, `quiet`, `shownQuiet`) in memory: 2040 MB of files became 3272 MB of heap, and the files grew 1169 / 596 / 274 MB a day (Molly, [memory budget](../execution/memory-budget.md) "The body's own heap"). Rule: **memory is bounded per Bot by `WINDOW_RECORDS` (2000 records, the newest); older rows are read from the file when a page asks for them.** Nothing stored is dropped and no row, `seq`, id, field or order changes: it is the same pages from another place. Not a guard (nothing is refused or stopped): a page that reaches below the window is slower by one read of a few MB, never refused.
+Production 2026-11-24 04:11 JST: the body died of "JavaScript heap out of memory". `initialize()` read every `state/machine-stream/<botId>.jsonl` and kept every line plus the four row indexes (`rows`, `shown`, `quiet`, `shownQuiet`) in memory: 2040 MB of files became 3272 MB of heap, and the files grew 1169 / 596 / 274 MB a day (Molly, [memory budget](../execution/memory-budget.md) "The body's own heap"). Rule: **memory is bounded per Bot by `WINDOW_RECORDS` (2000 records, the newest); older rows are read from the file when a page asks for them.** Nothing stored is dropped and no row, `seq`, id, field or order changes: it is the same pages from another place. Not a guard (nothing is refused or stopped): a page that reaches below the window is slower by a read from the end of the file to the page, never refused.
 
 **What stays in memory per Bot.** `seq`, the cursor, the four indexes and the fold map for the records of the window; the requests (see below); the stored line of a request that is still `pending` or `auto`. **What leaves memory.** The raw `records` map (the one use was re-drawing a request's row, which only a pending or auto request needs; `line(seq)` reads the file), the rows and folds below the window, an `auto` request below the window, and the `input` of a closed request below the window.
 
@@ -243,7 +243,39 @@ Production 2026-11-24 04:11 JST: the body died of "JavaScript heap out of memory
 
 `skipped` counts **stored records** older than the rows returned (an upper bound of rows: one record gives zero to several rows). It is `0` exactly when the file start was reached, so `has_more` is exact where it matters; `remaining_before` of a machine seat is an upper bound (it was exact while everything was in memory). Apps use `has_more`; a page that returns almost nothing (all omitted or folded) does not end the Fill rule's loop, as stated there.
 
-**The file index (lazy, first older read of a Bot in a process).** One pass over the file builds checkpoints (`seq`, byte offset, `at` for every 512th record) so that `seq` and a time are found without reading the file from the start, and rebuilds the table of *closed* requests below the window (an answered card keeps its answers when the Owner scrolls back; a card pending in that range is told `expired`: the live seat re-lists a request it still waits for, and the first envelope closes the others). A later read extends the index from where it stopped. The pass parses only the lines that mention `control_` and the `local` records. It costs one read of the file once per process and Bot, and only when an older page, `line(seq)` or `rowSource` of an old row is asked for; the load never waits for it.
+**A page never waits for the file index (bug-6c872f8d486f, 2027-01-01).** Cause: the newest page (`limit=1000`) can need more rows than the window gives (omitted records and hidden thinking give no row), and filling it went through the file index, which reads the whole file from byte 0: 36 s for 3.0 GB, once per Bot after every body start, while the iPhone gives up at 15 s. Rule: **`page()` reads the file from its end backwards and only as far as the page needs, until the index of that Bot is built.** Rows, `seq`, ids, order, `skipped` and cursors are the same from either way.
+
+`older(bot, botId, isBeforeCut, want)` is the one read behind every page that reaches below the window:
+
+1. Read blocks from the end of the file. A record newer than the cut (`head()`: `seq > cut`, or `at > hint` for a `before_at` cursor) gives no row and is not kept; only the lines that can close a card (the same filter as the index pass: `local`, `control_`, `codex_pending`, `bound_pending`) are kept.
+2. From the cut on, collect records as today until `want` rows are in hand and a reset record starts the run state. For the newest page the cut is `floor`, so the cursor's own record does not count towards `want`, as today.
+3. Build the cards of the records read with the same function and the same rules as the index (`trackOlder` over the read records, then the kept closing lines; a card still `pending` at or below the load's window edge is `expired`) and put each into `bot.requests` only if it is not there. An answered card of the newest page keeps its answers without the index.
+
+When the index is already built, the page finds the cut through it, as today (a short forward read from a checkpoint, however far back the Owner scrolled).
+
+| Caller | Index not built yet | Index built |
+| --- | --- | --- |
+| newest page, `before` a row, `before_at` hint | read from the end; answers after a read proportional to the distance from the end of the file, not its size. It starts the index build behind (not awaited) | as today |
+| `line(seq)`, `rowSource` of an old row, member export | waits for the build, as today | as today |
+
+So nothing is missing from a page while the index is building: no row, no card, no cursor. What can still wait is opening a raw line, quoting or forwarding a row older than the window, and an export, on the first such use after a body start. A page very far back (hundreds of thousands of records) asked before the build ends reads that whole distance; it is never more work than the full pass it replaces. **One log line when a build is long** (over 1 s): `BellTeam machine stream: <botId> file index built in <ms> ms (<MB> MB)`.
+
+**The file index (one pass per Bot and process).** It builds checkpoints (`seq`, byte offset, `at` for every 512th record) so that `seq` and a time are found without reading far, and the table of *closed* requests below the window. It is started behind the first page that reaches below the window, or by `line(seq)`, `rowSource` or export; the load never waits for it. A later read extends it from where it stopped. The pass parses only the lines that can close a card and yields the loop between blocks.
+
+```mermaid
+stateDiagram-v2
+  [*] --> none: body start (initialize reads the window only)
+  none --> building: page below the window (answered from the end of the file) / line / rowSource / export
+  building --> building: page below the window: read from the end, no second build
+  building --> built: pass reaches the end of the file
+  building --> none: read error (the callers waiting get it; the offset reached is kept, the next use resumes)
+  built --> built: any later read extends to the new end
+  built --> none: the file has another inode or is shorter (restore)
+```
+
+`built` is memory only: a body start begins at `none`. No state waits for a timer and nothing is refused.
+
+Checks for the fix (`test/machine-stream*.test.mjs`): for one log with hidden thinking, omitted records, an answered card and a pending card below the window, the newest page, an older page by row and one by `before_at` give the same `{rows, skipped}` with the index not built and built; the newest page of a large file reads only its tail (no read at offset 0); the build is started once.
 
 **The file may be replaced under the body.** The history index remembers the file's inode and size. A new inode or shorter file causes the next older read to rebuild the index and closed-request table. The current in-memory window stays valid because restore preserves every live record.
 
