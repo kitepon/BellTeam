@@ -4,7 +4,11 @@ import { withCheckout } from './compare.mjs'
 import { commitOf, git, renamesBetween, workingCommit } from './git.mjs'
 import { readModel } from './model.mjs'
 
-const keyOf = ({ code, key }) => JSON.stringify([code, ...key])
+// Between two modules the parts do not count: an owner who divides a module into parts has not added its old mismatches.
+const keyOf = ({ code, key }) => {
+  const ends = key.slice(0, 2).map(id => id.split('.')[0])
+  return JSON.stringify([code, ...code === 'connection_not_drawn' && ends[0] !== ends[1] ? [...ends, ...key.slice(2)] : key])
+}
 /** Findings of `after` that `before` did not have. A finding about a file that only moved is the same finding. */
 export function addedTo(before, after, renames) {
   const known = new Set(before.flatMap(one => [keyOf(one), keyOf({ code: one.code, key: one.key.map(part => renames.get(part) ?? part) })]))
@@ -26,7 +30,7 @@ export async function check(repo, { base = 'origin/main', all = false, module } 
   const head = workingCommit(repo), read = await readModel(repo, head)
   if (!read) { print('diagrams: there is no .c4 file under docs/architecture'); return 2 }
   if (all) {
-    if (!read.valid) { read.findings.forEach(one => print(show(one))); return 2 }
+    if (!read.valid) { read.findings.forEach(one => print(show(one))); return 1 }
     const { findings, unjudged } = await withCheckout(repo, checkout => findingsOf(read, checkout))
     for (const one of read.modules) if (!module || one.id === module) {
       const own = findings.filter(({ module }) => module === one.id)

@@ -25,7 +25,7 @@ Every row was run on the seat, not read from a project page, unless it says "rea
 |---|---|
 | LikeC4 1.62.0 at BellTeam's size | All 36 modules, 160 ports and 208 connections converted by script: validate 0.7 s without layout, JSON export 0.7 s, web site 3.6 s. Install size 211 MB, so it must not enter BellTeam's own `package.json` (every clone would carry it) |
 | Does it refuse a wrong model? | Yes: an unknown target and an element defined twice in two files both exit 1. **But** `export json` on an invalid model still exits 0 and writes a file, so validate always runs first |
-| Does a flow step need a drawn connection? | No. LikeC4 accepts it, but the export shows an empty `relations` list for that step, so our check can refuse it. A reply step (`<-`) is also empty and carries `dir: back`; it is matched against the forward connection |
+| Does a flow step need a drawn connection? | No. LikeC4 accepts it, but the export shows an empty `relations` list for that step, so our check can refuse it. A reply step (`<-`) is also empty; it is matched against the forward connection |
 | LikeC4 traps | `from` is a reserved word in metadata. A port named like a module hides that module inside its parent. A module cannot be connected to its own store, so the connection starts at a part. With no Graphviz binary, layout fails while validate still says valid; `--no-use-dot` works |
 | XState 5.33.5, restored **actor**: does a delayed transition fire? | No. Persist in a state with `after: 300`, restore, wait 800 ms: still in the old state. The saved snapshot holds no timer |
 | XState 5.33.5, **our runner** (no actor: `transition()` returns the timer to start or cancel, the runner keeps `dueAt`) | **All 7 trace runs pass**: guards, params and event payload; timer, cancel, restart by re-entry; restart with the remaining time; two timers that fell due during downtime, in order; nested, parallel, `always`, `onDone`; order of exit, transition and entry actions |
@@ -34,6 +34,8 @@ Every row was run on the seat, not read from a project page, unless it says "rea
 | XState for .NET 0.1.0-beta.1 (the newest on NuGet; beta.2 is tagged but not there) | **The same 7 trace runs pass** with a runner written for the test. It ships no runtime, so a runner is needed in any case. Restoring needed the package's own form for a timer event (`@event`), so its snapshot format stays inside the runner |
 | SwiftXState 1.1.0 | Its JSON import serves the inspector only (read: README "Partial", guards and actions do not run), so the brief's "loads statecharts from JSON" does not hold for running code. A 35-line loader written for the test ran the same JSON file on Swift 6.4.4 for Linux, and the timer fired after a restore. The 7 trace runs were not run in Swift, and nothing ran on an Apple device |
 | Mermaid from a definition | `@statelyai/graph` 2.8.0 can draw the plain JSON. The allowed subset is small enough to draw it ourselves in about 40 lines, so it is not a dependency |
+| How LikeC4 marks an answer (`<-`) | `isBackward` of the parsed step. The `dir: back` of a computed step follows the layout and says nothing about it |
+| Can somebody who has not seen the system use it? | Tried with an AI that got only [writing.md](writing.md) and the module `work-graph`. It wrote ports, parts, connections and two flows. What it could not do or found unclear is corrected in the page, the messages and the rule for parts below |
 | LikeC4 `include -> x ->` | shows only neighbours that are connected in both directions; `include *, -> x, x ->` shows all |
 | Lattice index quality (JavaScript) | Edges with `resolved_by = 'import'` are right per module pair (82 of 82) but not per file: 14 of 1,416 wrong and 59 missing, because an edge skips a file that only re-exports (measured by Snow White). So the comparison reads the relative text of the import: 0 wrong, 33 missing, all `export ... from`, which b2 adds. 37 of the module pairs are not drawn today |
 | Connections outside the call graph | 112 of 640 server files import a process, network, worker or MCP library or call `fetch`/`WebSocket` |
@@ -66,7 +68,7 @@ Members call one command. Seats get it from `shared/tools/diagrams/` (installed 
 | Command | Input | Returns | Fails |
 |---|---|---|---|
 | `diagrams check [--base <ref>]` | the working tree, uncommitted and new files included; `--base` defaults to the merge base with `origin/main` | every finding the change adds: code, file and line, what differs, what to write. Also, not as a failure: flows to read again, edges not judged. When the base has no `.c4` file (the pull request that brings the system in), nothing counts as added | 1: at least one added finding. 2: a tool could not run |
-| `diagrams check --all [--module <id>]` | the working tree | every finding, grouped by module. This is the progress list of the move | always 0 or 2 |
+| `diagrams check --all [--module <id>]` | the working tree | every finding, grouped by module, and what each module still has to move. This is the progress list of the move | 1: the diagrams are invalid. 2: a tool could not run |
 | `diagrams show <view id or machine id>` | the working tree | Mermaid text on stdout, made at that moment and never committed. Without an id: the list of views and machines | 1: no such id |
 | `diagrams model [--ref <ref>]` | a commit or the working tree | `diagrams.model.v1` JSON, for `who-owns` | 1: the model is invalid, or the commit has no `.c4` file |
 | `diagrams snapshot --out <file>` | `HEAD` of a clone with the remote `origin`; the file already at that path, if there is one | [`diagrams.snapshot.v1`](#the-snapshot): commit, model, Mermaid of every view and machine, every finding, and what is new since the file it replaces. Written whole, then renamed into place | 1 or 2: the previous file stays |
@@ -94,7 +96,7 @@ A mismatch already on main never stops somebody else's change, and nobody keeps 
 
 | Finding | Same finding when these are equal |
 |---|---|
-| `connection_not_drawn` | the using module or part, the used module or part, the used file |
+| `connection_not_drawn` | the using module, the used module, the used file. Inside one module: the two parts and the file. Parts do not count between modules, so dividing a module into parts adds nothing |
 | `connection_not_in_code`, `unclassified` | both ends of the connection |
 | `anchor_not_found`, `anchor_wrong_owner` | the port or connection, and the anchor text |
 | `boundary_not_drawn` | the file |

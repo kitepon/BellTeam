@@ -86,6 +86,21 @@ test('a mismatch that main already has stops nobody, also when its file moves', 
   const moved = check(); assert.equal(moved.status, 0, moved.out)
 })
 
+test('dividing a module into parts does not turn its old mismatches into new ones', () => {
+  const { put, check } = repository({ 'src/b/run.mjs': "import { go } from '../a/go.mjs'\nexport function run() { return go }\n" })
+  put({ 'docs/architecture/modules/b/module.c4': B.replace("model { b = module 'B' {", "model { b = module 'B' { inner = part 'Inner' { metadata { source 'src/b/' } }") })
+  const { status, out } = check(); assert.equal(status, 0, out)
+})
+
+test('an answer is what is written with <-, wherever the two stand in the flow', () => {
+  const flow = steps => A.replace("    a -> b.p_run 'work'\n    a <- b.p_run 'result'\n    a.work -> a.st 'saved'", steps)
+  const { put, check, run } = repository()
+  put({ 'docs/architecture/modules/a/module.c4': flow("    a.work -> a.st 'first'\n    a <- b.p_run 'answer'\n    a -> b.p_run 'next'") })
+  assert.equal(check().status, 0, check().out); assert.match(run('show', 'a_flow').out, /-->>\w+: answer[\s\S]*[^-]->>\w+: next/u)
+  put({ 'docs/architecture/modules/a/module.c4': flow("    a -> b.p_run 'work'\n    b.p_run -> a 'not an answer'") })
+  const wrong = check(); assert.equal(wrong.status, 1); assert.match(wrong.out, /flow_step_not_drawn {2}b\.p_run -> a\n {2}docs\/architecture\/modules\/a\/module\.c4:15\n/u)
+})
+
 test('a flow edited in its function is named for reading', () => {
   const { put, check } = repository()
   put({ 'src/b/run.mjs': 'export function run() { return 42 }\n' })
@@ -112,7 +127,7 @@ test('our own rules: undrawn step, second writer, unfinished connection, missing
 test('invalid diagrams are refused; when main is invalid, the repair and other work still pass', () => {
   const broken = `${A}\nmodel { a -[calls]-> nowhere.p_x }\n`
   const good = repository(); good.put({ 'docs/architecture/modules/a/module.c4': broken })
-  const refused = good.check(); assert.equal(refused.status, 1); assert.match(refused.out, /model_invalid/u); assert.match(refused.out, /modules\/a\/module\.c4:\d+/u)
+  const refused = good.check(); assert.equal(refused.status, 1); assert.match(refused.out, /model_invalid/u); assert.match(refused.out, /modules\/a\/module\.c4:\d+/u); assert.match(refused.out, /correct the name/u); assert.equal(good.run('check', '--all').status, 1)
   const bad = repository({ 'docs/architecture/modules/a/module.c4': broken })
   bad.put({ 'README.md': 'x\n' }); assert.equal(bad.check().status, 0)
   bad.put({ 'docs/architecture/modules/a/module.c4': A }); assert.equal(bad.check().status, 0)

@@ -9,7 +9,7 @@ export function viewToMermaid(view) {
     return ['sequenceDiagram', ...used.map(id => {
       const parent = nodes.get(id.slice(0, id.lastIndexOf('.')))?.title ?? id.split('.').slice(0, -1).join('.')
       return `  participant ${name(id)} as ${clean(parent ? `${parent}: ${nodes.get(id)?.title ?? id}` : nodes.get(id)?.title ?? id)}`
-    }), ...view.edges.map(edge => `  ${name(edge.source)}${edge.dir === 'back' ? '-->>' : '->>'}${name(edge.target)}: ${clean(edge.label) || '-'}`), ''].join('\n')
+    }), ...view.edges.map(edge => `  ${name(edge.source)}${edge.answer ? '-->>' : '->>'}${name(edge.target)}: ${clean(edge.label) || '-'}`), ''].join('\n')
   }
   const lines = ['flowchart LR']
   const draw = (node, indent) => {
@@ -35,7 +35,8 @@ export function machineToMermaid(machine) {
     if (node.type === 'compound') for (const first of node.initial.target) lines.push(`${indent}[*] --> ${name(first.id)}`)
     Object.values(node.states).forEach((child, index) => {
       if (node.type === 'parallel' && index) lines.push(`${indent}--`)
-      const does = [...child.entry.map(action => `entry / ${action.type}`), ...child.exit.map(action => `exit / ${action.type}`)]
+      const own = list => list.filter(action => !action.type.startsWith('xstate.')) // XState keeps its timers there
+      const does = [...own(child.entry).map(action => `entry / ${action.type}`), ...own(child.exit).map(action => `exit / ${action.type}`)]
       lines.push(`${indent}state "${clean([child.key, ...does].join(', '))}" as ${name(child.id)}`)
       if (Object.keys(child.states).length) { lines.push(`${indent}state ${name(child.id)} {`); inside(child, `${indent}  `); lines.push(`${indent}}`) }
       if (child.type === 'final') lines.push(`${indent}${name(child.id)} --> [*]`)

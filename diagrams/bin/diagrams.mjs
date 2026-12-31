@@ -22,5 +22,5 @@ async function main() {
   if (command === 'snapshot') return snapshot(repo(), values.out)
   console.error(USAGE); return 2
 }
-// 1 = a mismatch or an unknown id, 2 = the tool could not do its work.
+// 1 = an added mismatch, invalid diagrams or an unknown id, 2 = the tool could not do its work.
 main().then(code => { process.exitCode = code }, error => { console.error(`diagrams: ${error.stderr || error.message}`); process.exitCode = 2 })

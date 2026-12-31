@@ -16,6 +16,7 @@ const CODE = /\.(?:mjs|cjs|js|jsx|ts|tsx|py|cs|swift)$/u
 const list = value => value === undefined ? [] : [value].flat()
 const isIn = (id, parent) => id === parent || id.startsWith(`${parent}.`)
 const related = (a, b) => isIn(a, b) || isIn(b, a)
+const HINTS = [[/parent-child/u, 'inside one module a connection or step starts at a part, not at the module, and cannot lead back to the same element'], [/resolve|not resolved/u, 'correct the name; `diagrams show` lists the views, and the ports of a module are in its module.c4'], [/Duplicate/u, 'give each element and view its own id; ids of views are unique in the whole house']]
 const covers = (entry, file) => file === entry.replace(/\/$/u, '') || file.startsWith(entry.endsWith('/') ? entry : `${entry}/`)
 
 /** The longest matching entry owns a file, as in who-owns. A tie belongs to nobody. */
@@ -37,7 +38,14 @@ async function parse(files) {
       const local = path => relative(directory, path).replaceAll('\\', '/')
       const errors = likec4.getErrors().map(({ message, line, sourceFsPath }) => ({ message, path: local(sourceFsPath), line: line + 1 }))
       if (errors.length) return { errors }
-      const data = (await likec4.computedModel()).$data
+      const { elements, relations, views: computed } = (await likec4.computedModel()).$data
+      // The computed `dir` follows the layout; only the parsed step knows whether it was written as an answer (<-).
+      const parsed = (await likec4.parsedModel()).$data.views, steps = list => list.flatMap(step => step.steps ? steps(step.steps) : [step])
+      const views = Object.fromEntries(Object.entries(computed).map(([id, view]) => {
+        if (view._type !== 'dynamic') return [id, view]
+        const answers = new Set(steps(parsed[id].steps).filter(step => step.isBackward).map(step => step.astPath))
+        return [id, { ...view, edges: view.edges.map(edge => ({ ...edge, answer: answers.has(edge.astPath) })) }]
+      })), data = { elements, relations, views }
       const locate = target => { const found = likec4.languageServices.locate(target); return found ? { path: local(fileURLToPath(found.uri)), line: found.range.start.line + 1 } : { path: '', line: 0 } }
       return { errors, data, at: {
         element: Object.fromEntries(Object.keys(data.elements).map(id => [id, locate({ element: id })])),
@@ -63,7 +71,7 @@ export async function readModel(repo, commit) {
     findings.push({ code, key, module, modules: modules.filter(Boolean), connection, path, symbol, line, detail, write })
   const { errors, data, at } = await parse(new Map(c4.map(path => [path, text.get(path)])))
   if (errors.length) {
-    for (const error of errors) add('model_invalid', [error.path, error.message], { module: error.path.split('/').at(-2), path: error.path, line: error.line, detail: error.message, write: 'correct the .c4 file' })
+    for (const error of errors) add('model_invalid', [error.path, error.message], { module: error.path.split('/').at(-2), path: error.path, line: error.line, detail: error.message, write: HINTS.find(([pattern]) => pattern.test(error.message))?.[1] ?? 'correct the .c4 file' })
     return { commit, valid: false, findings }
   }
 
@@ -123,9 +131,13 @@ export async function readModel(repo, commit) {
 
   // Flows
   const views = Object.values(data.views)
+  const stepLine = (view, index) => {
+    const start = at.view[view.id].line, arrows = text.get(view.sourcePath).split('\n').flatMap((line, row) => row >= start && /<-|->/u.test(line) ? [row + 1] : [])
+    return arrows[index] ?? start
+  }
   for (const view of views) if (view._type === 'dynamic') view.edges.forEach((step, index) => {
-    if (connections.some(one => (related(one.from, step.source) && related(one.to, step.target)) || (step.dir === 'back' && related(one.from, step.target) && related(one.to, step.source)))) return
-    add('flow_step_not_drawn', [view.id, step.source, step.target], { module: view.sourcePath.split('/').at(-2), modules: [...new Set([step.source, step.target].map(id => id.split('.')[0]))], ...at.view[view.id], connection: `${step.source} -> ${step.target}`,
+    if (connections.some(one => (related(one.from, step.source) && related(one.to, step.target)) || (step.answer && related(one.from, step.target) && related(one.to, step.source)))) return
+    add('flow_step_not_drawn', [view.id, step.source, step.target], { module: view.sourcePath.split('/').at(-2), modules: [...new Set([step.source, step.target].map(id => id.split('.')[0]))], path: view.sourcePath, line: stepLine(view, index), connection: `${step.source} -> ${step.target}`,
       detail: `step ${index + 1} of flow "${view.id}" uses a connection that is not drawn`, write: 'draw the connection in model { }, or correct the step; an answer is written with <-' })
   })
 
@@ -133,6 +145,7 @@ export async function readModel(repo, commit) {
   const machines = [], machineText = new Map(), machineIds = new Map()
   for (const path of machineFiles) {
     const module = ownerIn(units, path) ?? '', { id, machine, problems } = readMachine(text.get(path))
+    if (!module) add('machine_without_owner', [path], { path, detail: 'no module.json lists this file', write: 'add it to the source of its module' })
     for (const { code, state, detail, write } of problems) add(code, [path, state, detail], { module, path, detail, write })
     if (!id) continue
     if (machineIds.has(id)) add('machine_id_twice', [id], { module, path, detail: `"${id}" is also the id of ${machineIds.get(id)}`, write: 'give each machine its own id' })
@@ -149,8 +162,9 @@ export async function readModel(repo, commit) {
       .concat(connections.filter(one => (related(one.from, step.source) && related(one.to, step.target)) || (related(one.from, step.target) && related(one.to, step.source))).flatMap(one => [...one.caller, ...one.callee]))))].filter(anchor => anchor.includes('#')) }))
     const machineIdsHere = machines.filter(one => one.module === module.id).map(one => one.id), stateless = data.elements[module.id].metadata?.stateless
     // A product whose code is elsewhere has only its ports here.
+    const old = pages.filter(path => path.startsWith(`${MODULES}/${module.id}/`) && /^\s*`{3}mermaid/mu.test(text.get(path))).map(path => path.slice(`${MODULES}/${module.id}/`.length))
     const missing = [...hasCode.has(module.id) ? [!functionView && 'function view', !flows.length && 'data-flow view', !machineIdsHere.length && !stateless && 'state machine or "stateless"'] : [], own.some(one => one.kind === 'unclassified') && 'kinds of its connections',
-      pages.some(path => path.startsWith(`${MODULES}/${module.id}/`) && /^\s*`{3}mermaid/mu.test(text.get(path))) && 'removal of its old diagrams'].filter(Boolean)
+      old.length && `removal of the old diagrams in ${old.join(', ')}`].filter(Boolean)
     const neighbour = (list, side, direction) => [...new Map(list.filter(one => one[side].split('.')[0] !== module.id).map(one => {
       const id = one[side].split('.')[0]
       return [`${id} ${one.to}`, { module: id, direction, port: one.to, botId: owners.get(id)?.botId ?? '' }]

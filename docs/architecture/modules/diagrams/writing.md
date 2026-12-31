@@ -12,6 +12,8 @@ Run the command inside your clone: `node /srv/bellteam/shared/tools/diagrams/bin
 | `docs/architecture/modules/<id>/module.json` | who owns which file. Nothing else |
 | `<name>.machine.json`, beside the code | a state machine. The running code loads this file, so it is also the state diagram |
 
+`module.json` lists every file of the module in `source`, a new machine file too.
+
 Every fact stands in one of them. Do not draw a second picture in a README: `diagrams show` prints one from the files.
 
 ## Change a diagram together with the code
@@ -79,14 +81,21 @@ The names are invented. The id of a module is the name of its directory. The id 
 | `unclassified` | made by the script that took over the old lists | replace it with one of the kinds above | always a mismatch |
 
 - A connection starts at the module or at one of its parts. It ends at a port of another module, at a part of the same module, or at a store.
-- A connection to a part or store of the same module starts at a part, also in a flow. LikeC4 refuses it from the module itself ("Invalid parent-child relationship"). So a module with a store has at least one part.
+- A connection to a part or store of the same module starts at a part, also in a flow. LikeC4 refuses it from the module itself, and from a part to itself ("Invalid parent-child relationship"). So a module with a store has at least one part.
+- When both ends of a process or IPC connection stand in the same part, give the side that runs in the other process its own part, for example its entry file.
 - When no module owns the other side, end it at `system.p_programs` (git, tar and so on) or `system.p_internet`.
-- A step of a flow needs a drawn connection. An answer is written with `<-` and needs none of its own.
+- A step of a flow needs a drawn connection of any kind. An answer is written with `<-` and needs none of its own. A step that comes in from another module needs the connection that its owner draws; until it exists, begin the flow at your own side and ask that owner.
 - `caller` and `callee` are for the functions that really do it. The check proves that they exist, not that they are the right ones.
 
 ### When the other module has no fitting port
 
-The port belongs to its owner. Ask that owner to add the `entry` (`who-owns --file <path>` names them), or use a port that exists. A `calls` to a port that has no `entry` yet is not judged, so you can finish your side first.
+A port and its `entry` belong to the owner of that module; do not edit their file. To see who it is: `node /srv/bellteam/shared/tools/assign-owner/who-owns.mjs --repo . --file <path>`.
+
+| Case | What to do |
+|---|---|
+| your code used that file before, and the fitting port has no `entry` yet | draw `calls` to the port and ask its owner for the `entry`. The use stays in `check --all` as a known mismatch until then; it does not stop your pull request |
+| the same, but there is no fitting port | ask for the port. Do not draw to one that means something else |
+| your change uses a file of that module for the first time | the port with its `entry` must be there: agree on it with the owner before, or use a port that exists |
 
 ## Write a state machine
 
@@ -129,7 +138,8 @@ runner.send({ type: 'START', job, count })
 - **Guards and actions** get `(event, params)`: the event that started the step, `{ "type": "after", "state", "delay" }` for a timer, or `{ "type": "start" }`.
 - **A way out**: every state that is not final has `after` on itself or a parent, or the tag `open-ended` and a `description` that says what ends it.
 - **Raise `version`** when a saved state of the old definition no longer fits, and pass `migrate(saved)`, which returns `{ value, timers }`. Without it such a save is rejected and the machine starts at `initial`.
-- A module without states writes `metadata { stateless 'the reason' }` in its `module` element.
+- A module has states when what it does next depends on what happened before, saved or only in memory: a job that runs or ends, a connection that is open or lost, a retry, a timer. A cache or a counter is not a state. A module without states writes `metadata { stateless 'the reason' }` in its `module` element.
+- **The first machine in a module**: `xstate` is in the root `package.json`. If the module is packaged on its own, its payload also needs `src/diagrams/` and the machine file; the packaging gate names what is missing, and Molly (distribution) owns those lists.
 
 ## Move a module from the old diagrams
 
@@ -137,17 +147,18 @@ runner.send({ type: 'START', job, count })
 
 1. Give each port its `entry`, and replace each `unclassified`.
 2. Draw the connections it lists as not drawn. Add parts if the module is large.
-3. Write one dynamic view for each data flow of the old page.
+3. Write one dynamic view for each data flow that the module's README, or a page it links to, describes today.
 4. Write each state machine in its own pull request. The first version does what the code does today, mistakes included; a repair is a separate change. Or write `stateless`.
-5. Delete the old drawings in the pull request that replaces them. Text, rulings and tables stay.
+5. Delete the old drawings in the pull request that replaces them. Text, rulings and tables stay. A drawing of another module's code goes to that module's owner; if that module already draws it, delete it.
 
-The module has moved when the first line says `moved`.
+The module is finished when the first line says `moved` and `0 mismatches`. `moved` alone says that all three diagrams exist.
 
 ## Messages
 
 | Message | What to do |
 |---|---|
 | exit 1, "added by this change" | correct the diagram or the code, as the line with `->` says |
+| exit 1, `model_invalid` | LikeC4 cannot read a `.c4` file, so nothing was compared. Correct that first |
 | exit 2 | the tool could not work, for example without network at the first run. Run it again; if it stays, send the text to Arkranger Red (bot-3109fb01) |
 | "not judged" | nothing. It is only counted |
 | "read again" | your change edits a function that this flow passes through. Look whether the flow still says the truth |
