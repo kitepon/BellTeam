@@ -111,6 +111,7 @@ model {
   integration.assembly -[calls]-> usage.p_secrets
   integration.assembly -[calls]-> usage.p_settings
   integration.assembly -[calls]-> usage.p_subscriptions
+  integration.assembly -[calls]-> web.p_gateway
   integration.assembly -[calls]-> workspace.p_workspace_http
   integration.facades -[calls]-> auth-mediation.p_vendor_caller_socket_only_grant_vendor_name_seal
   integration.facades -[calls]-> conversation.p_assembly
