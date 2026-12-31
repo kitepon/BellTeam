@@ -1175,4 +1175,5 @@ AI ಪ್ರಕಾರ: {7}
   <data name="CloneChat_SendTo" xml:space="preserve"><value>ಸ್ವೀಕರಿಸುವವರು: {0}</value></data>
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>ಹಳೆಯ ಡೇಟಾ</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>ಹಳೆಯ ಡೇಟಾ ಅಳಿಸುವುದು ಮತ್ತು ಸ್ಥಳಾಂತರಿಸುವುದು</value></data>
+  <data name="Member_Scheduler" xml:space="preserve"><value>ಸ್ವಯಂಚಾಲನೆ</value></data>
 </root>

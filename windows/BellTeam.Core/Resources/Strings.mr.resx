@@ -1175,4 +1175,5 @@ AI प्रकार: {7}
   <data name="CloneChat_SendTo" xml:space="preserve"><value>पाठवा: {0}</value></data>
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>जुना डेटा</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>जुना डेटा हटवणे आणि हलवणे</value></data>
+  <data name="Member_Scheduler" xml:space="preserve"><value>स्वयंचलन</value></data>
 </root>

@@ -107,6 +107,8 @@ public sealed class MessageCard : ContentControl
     private void WorkspaceUpdated(object? sender, PropertyChangedEventArgs args)
     {
         if (args.PropertyName == nameof(BellTeam.App.Workspace.ShowSpeakers)) { if (speakers != Workspace.ShowSpeakers) Render(); return; }
+        // A quote or forward of the Owner's own message is named from the profile, which the row itself does not carry.
+        if (args.PropertyName == nameof(BellTeam.App.Workspace.OwnerName)) { if (Message?.ReplyTo?.SenderId == "user" || Message?.Origin?.FromId == "user") Render(); return; }
         if (args.PropertyName != nameof(BellTeam.App.Workspace.Selected)) return;
         UpdateAccent();
         if (layout is not null) UpdateAvatar();
@@ -287,7 +289,7 @@ public sealed class MessageCard : ContentControl
         if (avatar is null || avatarChat is null) return;
         var conversation = AvatarConversation();
         var entry = conversation ?? (speakers ? Workspace.Selected : Message?.HeaderMember is { } sender
-            ? new ConversationEntry(new(sender.Id, false), sender.Title, "", DateTimeOffset.MinValue, null, null)
+            ? new ConversationEntry(new(sender.Id, false), Workspace.SystemSender(sender.Id) ?? sender.Title, "", DateTimeOffset.MinValue, null, null)
             : null);
         if (avatar.Entry?.Target != entry?.Target || avatar.Entry?.AvatarUrl != entry?.AvatarUrl ||
             avatar.Entry?.Name != entry?.Name || avatar.Entry?.Bot?.Avatar != entry?.Bot?.Avatar) avatar.Entry = entry;
@@ -298,7 +300,7 @@ public sealed class MessageCard : ContentControl
     private void UpdateRow(TimelineMessage message)
     {
         var outgoing = message.IsOutgoing; var urls = message.DisplayedImageUrls; var isRoom = Workspace.IsRoom;
-        var senderName = message.Kind == "peer" ? Workspace.PeerName(message) : isRoom && message.HeaderMember is { } who ? outgoing ? ReplyTarget.RoomRowTo(who.Title) : Workspace.CloneSender(message) ?? who.Title : Workspace.SpeakerName(message);
+        var senderName = message.Kind == "peer" ? Workspace.PeerName(message) : isRoom && message.HeaderMember is { } who ? outgoing ? ReplyTarget.RoomRowTo(who.Title) : Workspace.CloneSender(message) ?? Workspace.SystemSender(who.Id) ?? who.Title : Workspace.SpeakerName(message);
         // An Owner row to a clone names the clone.
         if (isRoom && outgoing && message.ToSeat is { IsClone: true } to && Workspace.Bots.FirstOrDefault(bot => bot.Id == message.HeaderMember?.Id) is { } target) senderName = ReplyTarget.RoomRowTo(CloneChat.Name(target.Name, to.Number));
         // A room bubble from a member also names their 担当; a peer row's member is its sender, not the room row's owner.

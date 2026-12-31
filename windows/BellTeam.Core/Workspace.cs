@@ -286,9 +286,11 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     private string? PlainName(string id) => MemberEntry(id)?.Bot?.Name; // without the 担当 that MemberName joins on
     // The names of rows, quotes and forwards in this app's language (clone-chat.md "Speaker name").
     public string? CloneSender(TimelineMessage message) => CloneChat.Sender(message, PlainName);
-    public string? PeerName(TimelineMessage message) => CloneSender(message) ?? message.PeerName;
-    public string? QuoteSender(ReplyReference quote) => CloneChat.Marked(quote.SenderClone, PlainName) ?? quote.SenderName;
-    public string? ForwardedFrom(MessageOrigin origin) => CloneChat.Marked(origin.FromClone, PlainName) ?? origin.FromName;
+    public string? PeerName(TimelineMessage message) => CloneSender(message) ?? SystemSender(message.Peer) ?? message.PeerName;
+    public string? QuoteSender(ReplyReference quote) => CloneChat.Marked(quote.SenderClone, PlainName) ?? SystemSender(quote.SenderId) ?? quote.SenderName;
+    public string? ForwardedFrom(MessageOrigin origin) => CloneChat.Marked(origin.FromClone, PlainName) ?? SystemSender(origin.FromId) ?? origin.FromName;
+    // The server's two fixed senders (member-identity.mjs) carry Japanese names, so the id names them here.
+    public string? SystemSender(string? id) => id switch { "scheduler" => CoreStrings.Member_Scheduler, "user" => OwnerName, _ => null };
     public string Server => api?.Origin.AbsoluteUri ?? "";
     public bool HasMore { get => hasMore; private set { hasMore = value; Changed(); } }
     public bool Loading { get => loading; private set { loading = value; Changed(); Changed(nameof(CanSend)); } }
@@ -312,7 +314,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public void StartQuote(TimelineMessage message, QuoteSelection? selection = null)
     {
         if (Draft is not { } draft || !Timeline.IsQuotable(message) || selection is { Text: var text } && string.IsNullOrWhiteSpace(text)) return;
-        draft.Quote = ReplyReference.Local(message, message.IsOutgoing ? OwnerName : CloneSender(message) ?? message.Sender?.Title ?? selected?.Name ?? "", selection);
+        draft.Quote = ReplyReference.Local(message, message.IsOutgoing ? OwnerName : CloneSender(message) ?? SystemSender(message.Kind == "peer" ? message.Peer : message.Sender?.Id) ?? message.Sender?.Title ?? selected?.Name ?? "", selection);
         draft.Selection = selection;
         Changed(nameof(Quote));
     }
@@ -518,7 +520,9 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
             await Task.WhenAll(botsTask, roomsTask, activityTask, ownerTask, bannerTask, seatTask).ConfigureAwait(true);
             var bots = botsTask.Result; var rooms = roomsTask.Result; var activity = activityTask.Result; var owner = ownerTask.Result; var accountsBanner = bannerTask.Result; var seat = seatTask.Result;
             token.ThrowIfCancellationRequested();
-            Owner = owner.Owner; OwnerName = owner.Owner.Name; Changed(nameof(OwnerName));
+            Owner = owner.Owner;
+            var ownerName = string.IsNullOrWhiteSpace(owner.Owner.Name) ? CoreStrings.Approvals_HistoryRows_1 : owner.Owner.Name;
+            if (OwnerName != ownerName) { OwnerName = ownerName; Changed(nameof(OwnerName)); }
             if (AccountsBanner != accountsBanner) { AccountsBanner = accountsBanner; Changed(nameof(AccountsBanner)); }
             queue = activity.Items;
             var previous = all.ToDictionary(entry => entry.Target);

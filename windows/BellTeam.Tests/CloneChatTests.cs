@@ -22,6 +22,24 @@ public sealed class CloneChatTests
         Assert.Null(CloneChat.Speaker(row with { FromSeat = null, Direction = "outgoing", Sender = null }, "ベル"));
     }
 
+    // windows-architecture.md "System sender names": the runner and the Owner are named from their ids.
+    [Fact]
+    public void TheFixedSendersAreNamedInTheLanguageOfTheApp()
+    {
+        var language = System.Globalization.CultureInfo.CurrentUICulture;
+        System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en");
+        try
+        {
+            var workspace = new Workspace();
+            var row = System.Text.Json.JsonSerializer.Deserialize<TimelineMessage>("""{"id":"1","at":"2026-12-31T00:00:00Z","kind":"peer","direction":"received","peer":"scheduler","peerName":"自動実行","reply_to":{"id":"0","available":true,"sender":{"id":"user","name":"ユーザー"},"text":"x"},"origin":{"kind":"forward","from":{"id":"scheduler","name":"自動実行"}}}""", BellApi.Json)!;
+            Assert.Equal("Automation", workspace.PeerName(row));
+            Assert.Equal(workspace.OwnerName, workspace.QuoteSender(row.ReplyTo!));
+            Assert.Equal("Automation", workspace.ForwardedFrom(row.Origin!));
+            Assert.Equal("Automation", workspace.QuoteSender(ReplyReference.Local(row, "自動実行")));
+        }
+        finally { System.Globalization.CultureInfo.CurrentUICulture = language; }
+    }
+
     // clone-chat.md "Speaker name": the server's Japanese names are not drawn in another language.
     [Fact]
     public void ACloneIsNamedInTheLanguageOfTheApp()

@@ -1175,4 +1175,5 @@ Katılımcılar
   <data name="CloneChat_SendTo" xml:space="preserve"><value>Alıcı: {0}</value></data>
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Eski veriler</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Eski verileri silme ve taşıma</value></data>
+  <data name="Member_Scheduler" xml:space="preserve"><value>Otomasyon</value></data>
 </root>

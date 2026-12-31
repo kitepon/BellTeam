@@ -1175,4 +1175,5 @@ AI 유형: {7}
   <data name="CloneChat_SendTo" xml:space="preserve"><value>수신자: {0}</value></data>
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>오래된 데이터</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>오래된 데이터 삭제 및 이동</value></data>
+  <data name="Member_Scheduler" xml:space="preserve"><value>자동 실행</value></data>
 </root>
