@@ -228,3 +228,75 @@ flowchart LR
 | Effect on the healthcheck | `module-update-service.py --health` is a new process with an empty memo; pruning bounds what it reads |
 
 Ships with the Body / host updater release.
+
+
+## Removal of old module releases (design, 2026-12-31)
+
+Status: design for audit, not implemented.
+
+Cause: `install()` in `scripts/install-web-gateway-release.py` publishes every module release to `<private>/<component>/releases/<sha256>` and nothing removes one; only the catalog store is pruned (`prune_catalogs`). Measured on main-server 2026-12-31 08:57 JST: 782 releases, 42 GB.
+
+Owner: the bundled module updater (`module-update-service.py`, root, private volume read-write). No RPC, no new process, no user step. The legacy Host updater is out of scope.
+
+```mermaid
+flowchart LR
+  Body[Body start] -->|state/body-instance.json| Pass
+  Adoption[state/COMPONENT-release.json] --> Pass[retire pass in module updater]
+  Catalog[accepted catalog.json] --> Pass
+  Ledger[updater operations not finished] --> Pass
+  Pass --> Marks[(updater state/retired-releases.json)]
+  Pass --> Remove[rename out of releases/, then delete]
+```
+
+### Who reads `<component>/releases`, and what keeps each safe
+
+| Reader | What it reads | Kept by |
+| --- | --- | --- |
+| module-process, members, memory, notifications, web-gateway, execution adoption (start, recovery, exchange rollback) | adoption `currentVersionId` / `previousVersionId` | K1 |
+| `body-preflight.mjs` | manifest of current / previous | K1 |
+| `*-start.c`, module children, the Lattice CLI | the release they were started from (current, or older while an exchange is open) | K4 |
+| web-gateway parent `assetVersions`: assets of every release it served since it started (in memory, lost at restart) | older releases | K4 |
+| execution engine loaded in the Body, seats and helpers it started | any release selected during this Body instance | K4 (all seats live in the Body container) |
+| Common update plan and exchange after an install | the installed, not yet adopted release | K2, K3 |
+| execution install reconciliation (`inspect_execution_release`) | the target of an unfinished operation | K3 |
+| run host, vendor host | nothing (they do not mount the releases) | - |
+
+### Removal rule
+
+Release R of component C is removed only when all hold, read in the same pass:
+
+| Key | Condition | Unreadable source |
+| --- | --- | --- |
+| K1 | R is not current or previous in C's adoption record (no record = nothing selected) | keep all of C |
+| K2 | R is not named by the accepted catalog for this platform | no accepted catalog: skip the pass |
+| K3 | R is not the target of an operation in the updater ledger whose phase is not terminal (`unknown` included) | skip the pass |
+| K4 | R was marked retired under a Body instance other than the one in `state/body-instance.json` | no file (older Body): mark nothing, remove nothing |
+
+Protection: data needed to run or roll back a module is not deleted.
+
+Body instance = `boot_id` plus the start time of PID 1 of the Body container (`/proc/1/stat`). The Body writes it atomically at start, before it loads any module. A Node restart inside one container does not exist: the supervisor's exit ends the container. The updater reads the file with no-follow and a size limit.
+
+### Release states
+
+| State \\ event | pass: not selected (K1-K3 pass) | selected or catalog-named again | pass under another Body instance | interrupted |
+| --- | --- | --- | --- | --- |
+| kept | retired (mark C/R with the current instance) | kept | kept | kept |
+| retired | retired (mark unchanged) | kept (mark dropped) | removing | retired (marks are persisted) |
+| removing (`<component>/.remove-R`) | deleted | - (not installed; the catalog can install it again) | deleted | the next pass finishes every `.remove-*` |
+
+Self-exit: every state leaves by the next pass; an unreadable source is retried by the next pass.
+
+### Pass
+
+1. When: updater start, after each catalog refresh and **before a newly accepted catalog is served**, and after each install. So a retired release cannot be selected again without losing its mark first (the Body learns a catalog only from this updater; rollback selects only `previous`, which is never retired).
+2. Locks: `worker.lock` (no install worker runs), then each component's `.install.lock`, the same one `install()` takes. A busy lock skips that component until the next pass.
+3. Removal: rename `releases/R` to `<component>/.remove-R`, fsync both directories, delete. Then delete every `memory-code/<sha>` that has no `memory/releases/<sha>` (interrupted install or removal; receipt goes first so no half release is ever "installed").
+4. A failure in one release is logged and does not stop the others or the updater.
+
+### Reinstall
+
+A removed release installs again from the catalog by the normal path (the target is absent, and the incoming archive is downloaded again). A version no accepted catalog names cannot be planned today either.
+
+### Effect on the existing pile and limits
+
+The first pass only marks. The pile goes at the first pass after the next Body restart or swap, which every Body release causes. Disk between two Body restarts grows by the releases installed in that time. After a restart, the web-gateway serves assets of current and previous only, as today.
