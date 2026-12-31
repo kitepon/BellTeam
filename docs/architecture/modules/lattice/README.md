@@ -488,6 +488,33 @@ State of one (clone, task) binding as Lattice drives it:
 - `openWait`: `none`; `process_wait_own` when every open wait is a process wait a clone started for it (the `schedules.read` row has `cloneId`); `other_wait` for any unmet predecessor, any other open 接続 or a 接続 Lattice reports `gone` (優先接続 holds nothing). The key is `unknown`, never guessed, when `schedules.read` fails or an open `pw-` 接続 has no row.
 - `holderSession`: Lattice `started.session` (`@quolu/lattice` >= 0.137.0). On a `ready` task `null` means not held; on an `in-progress` task it means holder unknown (no transition).
 
+### Test isolation from the live root
+
+Without `BELLTEAM_ROOT` the core reads `/srv/bellteam`, so on a container seat a test would follow the live diagram-gate config and write live ledgers. Every lattice test that builds the core imports `test/helpers/no-live-root.mjs`.
+
+#### Test root function diagram
+
+```mermaid
+flowchart LR
+  Test["lattice test file"] --> Helper["no-live-root.mjs"]
+  Helper --> Core["createDiagramGate / recordBugLock default root"]
+```
+
+#### Test root data flow
+
+```mermaid
+flowchart LR
+  Helper["no-live-root.mjs"] -->|"BELLTEAM_ROOT = /nonexistent"| Env["process env / forked child env"]
+  Env --> Core["lattice code under test"]
+```
+
+#### Test root state
+
+| State | Event | Next |
+| --- | --- | --- |
+| live root (default) | helper imported | isolated: gate off, no ledger |
+| isolated | test sets its own root | that root |
+
 ## Seat tool `lattice` (public contract for seats)
 
 L1 discovery flows from `latticeTools` through `mcp-tools.mjs` to the seat. During reader rollout, use one intermediate source with both Members instructions and the tool description omitting task kind. Keep the owner checks and both root-cause exits. Restore both instructions together for the author release. If reader, drain or rollback verification is incomplete, keep serving the intermediate source. These source selections leave the handler, protocol and K3/K10 projections unchanged.
