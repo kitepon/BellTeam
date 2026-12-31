@@ -92,7 +92,12 @@ A room summary, a room purpose and a member's work label are not messages and ar
 
 ### Room list preview state
 
-No state of its own: the value is computed from the latest room read on every redraw. A failed read keeps the rows the sidebar already has.
+No state of its own: the value is computed from the latest room read on every redraw.
+
+| State | Event | Next state |
+| --- | --- | --- |
+| rows shown | rooms read succeeds | rows shown, preview recomputed |
+| rows shown | rooms read fails or app stops | rows shown as before; a restart reads again |
 
 ## Machine seat controls in member conversations
 
