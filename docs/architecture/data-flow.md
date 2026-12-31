@@ -202,41 +202,6 @@ flowchart TB
 
 Direct entrypoints and error framing: [HTTP conversation](../../src/http-conversation-api.mjs), [stable receipt assembly](../../src/direct-receipt-assembly.mjs), [durable receipts](../../src/durable-message-receipts.mjs), [HTTP screen caller](../../src/http-bot-api.mjs). These links locate composition points, not a second copy of their contracts.
 
-## Lattice process charts (P11)
-
-```mermaid
-flowchart LR
-  Seat[Authenticated seat MCP]
-  Apps[Owner apps: Apple / Windows / Linux]
-  P1[P1 HTTP mount and MCP registration]
-  F[Body lattice facade: serialized root calls, refresh timer, SSE subscribers]
-  C[P11 lattice child: core, projection, CLI runner]
-  P4[P4 members registry]
-  D11[(D11 chart stores and chart names)]
-  Settings[(BellTeam reminder switches)]
-  Seat -->|LT1 lattice project, name?, args, input?; from = seat Bot id| P1
-  Apps -->|LT2 GET charts / chart / events| P1
-  P1 -->|LT3 run / charts / chart / subscribe| F
-  F -->|LT4 root run, charts, chart, refresh| C
-  C -->|LT5 members.list effect inside a root call| F
-  C -->|LT10 messages.send effect: startable notice to each waiting Bot| F
-  F -->|"LT19 late answer: a write answered PENDING has finished; onLate sends the seat its outcome (landed, refused, failed) as one message"| Seat
-  Apps -->|LT16 GET / PUT chart reminders| P1
-  P1 -->|LT17 chart reminder read / set| F
-  F <-->|LT18 saved setting / enabled project IDs| Settings
-  F -->|"LT11 arming body: root nudge {projectIds} every 60 s"| C
-  C -->|"LT12 turns.read, claude.load and messages.send: enabled charts, one prompt per lane Bot not running; a Claude seat only while fewer than the cap (default 5) Claude seats work; unchanged cards are re-prompted at 1, 5, 15 min"| F
-  Apps -->|LT13 GET blockers; POST charts/:id/unblock stopId (Owner only)| P1
-  F -->|LT14 root blockers / unblock| C
-  SCH[P4 body scheduler and registry removal hook] -->|LT15 facade.run: fixed 接続 verbs (condition add / resolve / remove, todo show: also read before each connected run, a done or retired task removes the schedule) as the schedule owner Bot| F
-  F -->|LT6 bots.listForClient| P4
-  C <-->|LT7 Lattice CLI only: seat commands, charts list/source, display read --open (K3, v2 carries next_ready), display history (K10, on demand), todo status (readiness fallback for a Lattice before 0.114.0, K9), chart set, chart repo (K1-K9)| D11
-  C -->|LT8 run result, chart list, snapshot with name/createdBy/degraded| F
-  F -->|LT9 tool result; JSON; SSE snapshot on version change| P1
-```
-
-Since a102 (Owner 2026-11-14): LT7 is the Lattice product's contracted CLI only ([K1-K8](modules/lattice/README.md#bellteam---lattice-connection-task-a102)); D11 is Lattice's own store, which BellTeam never reads or writes directly; the chart name and creator live in Lattice (K4) and BellTeam owns the Owner-lane filing record and the reminder settings (L25). LT15 (a164) is the only way a BellTeam schedule reaches Lattice: the scheduler, the registry removal hook, the members effect `schedules.connectionRemoved` and the add-after-save wrapper of `facade.bots.setSchedule` (members-assembly) call the facade, never the members module ([README L21](modules/lattice/README.md)). Deploy the [compatible body and child before the arming body](modules/lattice/README.md#reminder-rollout-order). LT1-LT9 compose the [lattice module contract](modules/lattice/README.md) with the [parent side](modules/runtime/lattice-child.md); neither is redrawn here. Screens show the chart name (fallback 「作った人の工程表」 / 名前のない工程表), never `projectId`.
-
 ## Startup, restart/resume and child loss
 
 | Flow | Source of state -> public action/result | Failure and ownership |
