@@ -4,15 +4,6 @@ Owner: Mika (the usage module; notifications are hers; Tronie ruling 2026-11-27,
 
 利用者のコンテナはAPNsの秘密鍵を持たず、利用者のサーバーが通知をこのサービスへ送る。**購読や課金の確認はしない**（a540-form、クライアントだけで課金を確かめる形、オーナー2026-11-23）。サービスは運営のAPNs・FCMの鍵を持つだけで、要求の形（端末トークン、接続先、通知の文面）が正しければ送る。旧い形のサーバーが付ける `ticket`・`signedTransaction`・`proof` は読まずに捨てる（無くてもよい）。APNsの要求は `{device,payload,id}`、FCMの要求は `{device,id,message}`。
 
-```mermaid
-flowchart LR
-  S["利用者のサーバー"] -->|"POST /v1/notifications/send {device,payload,id} / fcm/send {device,id,message}"| R["中継 relay.mjs: 形の検査だけ、状態なし、課金確認なし"]
-  R -->|"運営のAPNs鍵（起動時に1回読む）"| A["APNs"]
-  R -->|"運営のFCM鍵（任意）"| F["FCM"]
-  A --> P["利用者の端末"]
-  F --> P
-```
-
 一つの通知が運ぶもの: 端末トークン、利用者のサーバーのアドレス、通知の見出しと短い文面（メンバー名・ルーム名と定型の一言）、メンバーID・ルームID・メッセージIDの識別子。会話本文・秘密入力値・課金情報・Appleの鍵は含めない。中継は保存も再試行もしない。
 
 追加の利用者ID・端末台帳・配送キューは持たず、失敗の再試行もしない。端末登録は利用者のコンテナが既存の保存先で所有する。サービスのエラーはコンテナへ返し、既存の通知診断へ記録する。会話本文・秘密入力値・Appleの鍵は通知の送信データへ含めない。
@@ -34,14 +25,6 @@ BellTeamは `await notifications.configure({enabled,relayUrl})` で保存済み�
 ## 本番の鍵の渡り方 (key use, 2026-11-28: the key never leaves the auth module)
 
 The relay holds no APNs key at all. It builds the ES256 JWT (header `{alg, kid}`, claims `{iss: teamId, iat}`) itself and asks the auth-mediation module to sign the signing input: over its caller socket (F15 in [auth-mediation](../../docs/architecture/modules/auth-mediation/README.md), "Caller sockets": the relay sends the line `{"op":"sign","name":<item>,"data":<base64 bytes>}` itself and reads `{"outcome":"granted","data":<base64 signature>}`; no `auth` client, no cwd, no exec). What comes back is a 64-byte raw r||s signature, never the key.
-
-```mermaid
-flowchart LR
-  R["relay: APNsProvider (unit bellteam-push, user bellteam-push)"] -->|"line {op:sign, name:apns-bellteam-push, data: signing input}"| H["callers/bellteam-push/bellteam-push.sock (the socket is the identity; only the service user and kite can open it)"]
-  H --> M["auth-mediation module: grant for the caller unit, item 'signkey apns-bellteam-push' (sign_key PEM, sign_alg ES256) in 開発工場・認証仲介"]
-  M -->|"signature only (64 bytes, base64)"| R
-  R -->|"JWT = input + signature, about every 50 minutes, one pending sign per environment"| A["api.push.apple.com"]
-```
 
 | Step | Contract |
 | --- | --- |

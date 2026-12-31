@@ -1,6 +1,22 @@
 model {
   usage = module '利用設定・通知' {
     description '初期設定、認証案内、任意機能設定、質問/秘密入力、端末通知、購読。本体の案内と設定を持つ'
+    body = part 'Body side' {
+      description 'Routes, MCP tools, parent effects and the facade, in the Body process'
+      metadata { source ['src/secret-use.mjs', 'src/cloudflare-access.mjs', 'src/usage/http-api.mjs', 'src/usage/device-roles.mjs', 'src/usage/application-features.mjs', 'src/usage/conversation-effects.mjs', 'src/usage/mcp-tools.mjs', 'src/usage/notifications.mjs', 'src/usage/harness-cli-notice.mjs', 'src/usage/olrw-auth-consumer.mjs', 'src/usage/process-schema.mjs', 'src/usage/authority.mjs', 'src/usage/projection.mjs', 'src/usage/facade.mjs', 'src/usage/process-results.mjs', 'src/usage/channel.mjs', 'src/usage/channel-protocol.mjs', 'src/server-address.mjs', 'src/usage-parent-effects.mjs', 'src/usage/native-secret-credentials.mjs', 'scripts/secret-input-smoke.mjs'] }
+    }
+    child = part 'Usage child' {
+      description 'The single writer of settings, setup, sign-in, cards, subscriptions and home login'
+      metadata { source ['src/usage-entry.mjs', 'src/usage/channel-dispatcher.mjs', 'src/usage/services.mjs', 'src/usage/registry-ports.mjs', 'src/onboarding.mjs', 'src/harness-auth.mjs', 'src/auth-ui.mjs', 'src/feature-settings.mjs', 'src/usage/background-agent-settings.mjs', 'src/usage/memory-budget-settings.mjs', 'src/owner-questions.mjs', 'src/secret-requests.mjs', 'src/usage/secret-credentials.mjs', 'src/card-timelines.mjs', 'src/subscriptions.mjs', 'src/usage/home-login.mjs', 'src/usage/state-compatibility.mjs', 'src/usage/vendor/login-billing-0.31.13/dist/crypto.js', 'src/usage/vendor/login-billing-0.31.13/dist/identity.js', 'src/usage/vendor/login-billing-0.31.13/dist/server/aead.js', 'src/usage/vendor/login-billing-0.31.13/dist/server/datakeys.js', 'src/usage/vendor/login-billing-0.31.13/dist/server/datasets.js', 'src/usage/vendor/login-billing-0.31.13/dist/server/errors.js', 'src/usage/vendor/login-billing-0.31.13/dist/server/index.js', 'src/usage/vendor/login-billing-0.31.13/dist/server/keyholes.js', 'src/usage/vendor/login-billing-0.31.13/dist/server/team.js', 'src/usage/vendor/login-billing-0.31.13/dist/server/teamstore.js', 'src/usage/vendor/login-billing-0.31.13/dist/server/window.js', 'src/usage/vendor/login-billing-home.mjs'] }
+    }
+    notify = part 'Notification child' {
+      description 'Devices and push sending, in its own process'
+      metadata { source ['src/push-notifications.mjs', 'src/update-push-attempts.mjs', 'src/fcm-notifications.mjs', 'src/usage/notifications-dispatcher.mjs', 'src/usage/fcm-schema.mjs', 'src/notifications-entry.mjs'] }
+    }
+    relay = part 'Operator relay' {
+      description 'The push relay the operator runs'
+      metadata { source ['services/notifications/index.mjs', 'services/notifications/relay.mjs'] }
+    }
     p_settings = port 'settings' { metadata { entry 'src/usage/application-features.mjs' } }
     p_notify = port 'notify' { metadata { entry ['src/usage/notifications.mjs', 'src/usage/fcm-schema.mjs'] } }
     p_auth = port 'auth' { metadata { entry ['src/harness-auth.mjs', 'src/onboarding.mjs'] } }
@@ -18,24 +34,181 @@ model {
     p_child = port 'usage child process' { metadata { entry ['src/usage/channel.mjs', 'src/usage/state-compatibility.mjs'] } }
   }
 
-  usage -[unclassified]-> distribution.p_distribution_profile
-  usage -[unclassified]-> members.p_registry
-  usage -[unclassified]-> terminals.p_connection
-  usage -[unclassified]-> conversation.p_messages
-  usage -[unclassified]-> runtime.p_cli_registration
-  usage -[unclassified]-> integration.p_diagnostics
-  usage -[unclassified]-> execution.p_configuration
-  usage -[unclassified]-> execution.p_turn
-  usage -[unclassified]-> runtime.p_lifecycle
-  usage -[unclassified]-> runtime.p_seat_process
-  usage -[unclassified]-> execution.p_accounts
-  usage -[unclassified]-> aiterm.p_mcp_tools_stdio
-  usage -[unclassified]-> auth-mediation.p_sign_a_signature_or_mac_made_inside_the_module_t
+  usage -[calls]-> distribution.p_distribution_profile
+  usage -[calls]-> conversation.p_call_bridge_delivery_v0_directory_v0_deliver
+  usage -[calls]-> conversation.p_history
+  usage -[calls]-> diagnostics.p_diagnostics
+  usage -[calls]-> execution.p_model_catalog
+  usage -[calls]-> integration.p_http_response
+  usage -[calls]-> integration.p_http_mcp
+  usage -[calls]-> integration.p_json_file
+  usage -[calls]-> runtime.p_cli_registration
+  usage -[calls]-> runtime.p_module_runner
+  usage -[calls]-> runtime.p_runtime_home
+  usage -[calls]-> runtime.p_seat_process
+  usage -[injected]-> members.p_registry {
+    metadata { caller 'src/usage-parent-effects.mjs#createUsageParentEffects' callee 'src/bot-registry.mjs#BotRegistry.refresh' }
+  }
+  usage -[injected]-> terminals.p_connection {
+    metadata { caller 'src/usage-parent-effects.mjs#createUsageParentEffects' callee 'src/terminals/connection.mjs#resolveAuthTarget' }
+  }
+  usage -[injected]-> conversation.p_messages {
+    metadata { caller 'src/usage-parent-effects.mjs#createUsageParentEffects' callee 'src/messenger.mjs#BellTeamMessenger.enqueueUserTurn' }
+  }
+  usage -[injected]-> execution.p_accounts {
+    metadata { caller 'src/usage-parent-effects.mjs#createUsageParentEffects' callee 'src/harness-accounts.mjs#HarnessAccounts.prepare' }
+  }
+  usage -[injected]-> execution.p_model_catalog {
+    metadata { caller 'src/usage-parent-effects.mjs#createUsageParentEffects' callee 'src/model-catalog.mjs#LiveModelCatalog.list' }
+  }
+  usage -[injected]-> execution.p_turn {
+    metadata { caller 'src/usage-parent-effects.mjs#createUsageParentEffects' callee 'src/aiterm-transport.mjs#AitermTransport.setupTest' }
+  }
+  usage -[injected]-> execution.p_configuration {
+    metadata { caller 'src/usage/application-features.mjs#createApplicationFeatures' callee 'src/aiterm-transport.mjs#AitermTransport.stopForConfiguration' }
+  }
+  usage -[injected]-> diagnostics.p_diagnostics {
+    metadata { caller 'src/usage/application-features.mjs#createApplicationFeatures' callee 'src/diagnostics.mjs#Diagnostics.record' }
+  }
+  usage -[injected]-> conversation.p_seatstream_cursor_ingest {
+    metadata { caller 'src/usage/application-features.mjs#createApplicationFeatures' callee 'src/machine-stream.mjs#MachineStream.displayChanged' }
+  }
+  usage -[injected]-> runtime.p_cli_registration {
+    metadata { caller 'src/usage-parent-effects.mjs#createUsageParentEffects' callee 'src/harness-config.mjs#writeHarnessConfig' }
+  }
+  usage -[injected]-> runtime.p_assembly {
+    metadata { caller 'src/usage/notifications.mjs#createNotifications' callee 'src/notifications-process.mjs#createNotificationsProcess' }
+  }
+  usage.body -[wire]-> aiterm.p_mcp_tools_stdio 'MCP agent_auth' {
+    metadata { caller 'src/usage-parent-effects.mjs#createUsageParentEffects' }
+  }
+  usage.notify -[wire]-> auth-mediation.p_sign_a_signature_or_mac_made_inside_the_module_t 'caller socket: sign' {
+    metadata { caller 'src/push-notifications.mjs#authSign' callee 'src/auth-mediation/keyuse.mjs#signData' }
+  }
+  usage.notify -[wire]-> system.p_internet 'APNs HTTP/2' {
+    metadata { caller 'src/push-notifications.mjs#APNsProvider.send' }
+  }
+  usage.notify -[wire]-> system.p_internet 'notification relay HTTPS' {
+    metadata { caller 'src/push-notifications.mjs#NotificationRelayProvider.post' }
+  }
+  usage.relay -[wire]-> system.p_internet 'operator relay HTTP server: device pushes come in' {
+    metadata { caller 'services/notifications/index.mjs' }
+  }
+  usage -[wire]-> system.p_programs 'openssl in the smoke test' {
+    metadata { caller 'scripts/secret-input-smoke.mjs' }
+  }
+  usage.body -[wire]-> usage.child 'private IPC: requests' {
+    metadata { caller 'src/usage/channel.mjs#createUsageParentChannel' callee 'src/usage-entry.mjs' }
+  }
+  usage.child -[wire]-> usage.body 'private IPC: effects and projection' {
+    metadata { caller 'src/usage/channel.mjs#createUsageChildChannel' callee 'src/usage-parent-effects.mjs#createUsageParentEffects' }
+  }
+  usage.body -[wire]-> usage.notify 'notifications IPC' {
+    metadata { caller 'src/usage/notifications.mjs#createNotifications' callee 'src/notifications-entry.mjs' }
+  }
+  usage.notify -[wire]-> usage.relay 'POST send' {
+    metadata { caller 'src/push-notifications.mjs#NotificationRelayProvider.post' callee 'services/notifications/index.mjs' }
+  }
+  usage.body -[calls]-> usage.child
+  usage.body -[calls]-> usage.notify
+  usage.child -[calls]-> usage.body
+  usage.notify -[calls]-> usage.body
+  usage.relay -[calls]-> usage.notify
 }
 
 views {
   view usage_function of usage {
     title '利用設定・通知'
     include *, * -> usage, usage -> *
+  }
+  dynamic view usage_secret_input {
+    title '秘密入力'
+    usage.body -> usage.child 'create the request (seat) or submit / cancel (Owner)'
+    usage.child -> usage.body 'projection row without the value, effect secret.created'
+    usage.body -> usage.notify 'generic push: an input is wanted'
+    usage.child -> usage.body 'value saved, then effect secret.completed'
+    usage.body -> conversation.p_messages 'turn for the asking Bot'
+    usage.body <- conversation.p_messages 'accepted or the turn fails; the card keeps notification failed'
+  }
+
+  dynamic view usage_owner_question {
+    title '質問と回答'
+    usage.body -> usage.child 'ask_owner creates an open question'
+    usage.child -> usage.body 'projection row, effect question.created'
+    usage.body -> usage.notify 'generic push: a question is waiting'
+    usage.body -> usage.child 'Owner answers'
+    usage.child -> usage.body 'answer saved, then effect question.answered'
+    usage.body -> conversation.p_messages 'turn for the asking Bot'
+    usage.body <- conversation.p_messages 'a failure comes back to the screen; the answer stays saved'
+  }
+
+  dynamic view usage_sign_in {
+    title 'AIのサインイン'
+    usage.body -> usage.child 'auth status / start / input / cancel'
+    usage.child -> usage.body 'effect auth.call'
+    usage.body -> aiterm.p_mcp_tools_stdio 'agent_auth'
+    usage.body <- aiterm.p_mcp_tools_stdio 'status, URL, code, session'
+    usage.body -> usage.child 'result of the effect'
+    usage.body <- usage.child 'typed answer for the screen'
+  }
+
+  dynamic view usage_setup {
+    title '初期設定と案内役'
+    usage.body -> usage.child 'choose the AI, start setup'
+    usage.child -> usage.body 'effect onboarding.ensureGuide'
+    usage.body -> members.p_registry 'create or update the guide'
+    usage.child -> usage.body 'effect onboarding.startConversation'
+    usage.body -> conversation.p_messages 'first turn of the guide'
+  }
+
+  dynamic view usage_settings_apply {
+    title '設定の保存と適用'
+    usage.body -> usage.child 'Owner or seat changes a setting'
+    usage.child -> usage.body 'saved, then effect settings.changed'
+    usage.body -> execution.p_configuration 'close seats so they read the new MCP entries'
+    usage.body -> usage.notify 'apply the notification setting'
+    usage.body -> usage.child 'record an apply error on the same epoch'
+  }
+
+  dynamic view usage_notify {
+    title '端末通知'
+    usage.body -> usage.notify 'register / unregister a device, or publish an event'
+    usage.notify -> usage.relay 'send per device'
+    usage.notify -> auth-mediation.p_sign_a_signature_or_mac_made_inside_the_module_t 'sign with the key that never leaves'
+    usage.notify -> system.p_internet 'relay or APNs'
+    usage.notify <- system.p_internet 'accepted, repeatable failure or dead token'
+  }
+
+  dynamic view usage_cli_install {
+    title 'AI CLIの導入'
+    usage.body -> usage.child 'harness-cli check or install'
+    usage.child -> usage.body 'effect cli.probe / cli.install'
+    usage.body -> runtime.p_cli_registration 'run the installer, then register MCP and hooks'
+    usage.body -> usage.child 'installed fact or error code'
+  }
+
+  dynamic view usage_accounts {
+    title 'Claudeアカウント別の認証'
+    usage.body -> usage.child 'auth request with a slot'
+    usage.child -> usage.body 'effect auth.prepareAccount / auth.listAccounts'
+    usage.body -> execution.p_accounts 'prepare or list the slot'
+    usage.child -> usage.body 'effect auth.call with the configuration root'
+    usage.body -> aiterm.p_mcp_tools_stdio 'agent_auth'
+  }
+
+  dynamic view usage_setup_test {
+    title '購読の接続試験'
+    usage.body -> usage.child 'runSetupTest'
+    usage.child -> usage.body 'effect subscription.setupTest'
+    usage.body -> execution.p_turn 'run one test turn on an idle Bot'
+    usage.body <- execution.p_turn 'result'
+  }
+
+  dynamic view usage_remote_sign_in {
+    title '端末のAIサインイン'
+    usage.body -> usage.child 'auth request with terminalId'
+    usage.child -> usage.body 'effect auth.call'
+    usage.body -> terminals.p_connection 'resolve the SSH target and its revision'
+    usage.body -> aiterm.p_mcp_tools_stdio 'agent_auth with the remote target'
   }
 }

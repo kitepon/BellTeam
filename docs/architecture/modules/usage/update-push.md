@@ -4,19 +4,6 @@
 
 ## 接続と状態所有
 
-```mermaid
-flowchart LR
-  Catalog[正式catalog reader: 検証と期限] --> Common[integration Update: 現稼働との比較]
-  Common --> Change[既変更検知とSSE / 同候補の重複抑制]
-  Change -->|"notifications.update({id: 正式候補digest})"| Facade[usage親: type update / idだけ]
-  Facade --> Buffer[既交換中buffer / 一回試行]
-  Buffer --> IPC[既publish IPCと閉dispatcher]
-  IPC --> APNs[既APNs / relay / 既端末許可と登録]
-  IPC --> WebPush[既WebPush / 既許可と登録]
-  APNs --> Native[同接続先のUpdate / 認証後GET]
-  WebPush --> Web[同originのUpdate / 認証後GET]
-```
-
 既GET `/api/updates`のpublication/checkとcomparisonを共通側で判断し、通知へ版比較を複製しない。候補はcurrent/publishedが既知、comparison.state=update_available、publication.check.status=verified、正式catalog期限内。CI候補・同版・署名未検証・期限切れ・互換不一致・取得失敗は案内しない。実行能力や配布完了の保証は通知に含めず、画面の最新GETと固定plan確認へ従う。
 
 共通inventoryのoptional `notificationCandidates:[{componentId,id:published.version}]`をモリーが所有し、空配列は候補0とする。Windowsなどのclientはこの射影だけを読み、版比較や検証結果から候補を再計算しない。既sourceからGET/updates SSE再同期時に判定可能。全client閉鎖中の正式catalog変化検知はモリーが既プログラムの接点を確認中で、未確認能力を成立へ補完しない。
@@ -46,18 +33,6 @@ botId/roomId/sender/requestId/mutable-contentは付けず、通知拡張によ�
 ## Saved APNs update-attempt receipts (2026-11-08)
 
 Owner: Mika. Receipt storage and APNs response capture extend the selected notifications module. Existing authenticated Owner/admin `GET /api/notifications` remains the read path, with no new route or public write operation. **The parent `src/notifications-ipc.mjs` has a closed status validator: its compatible additive schema extension must ship in an authorized body release BEFORE the new notifications module.** Molly owns that parent contact; Trony owns body release authorization. Old status remains accepted. Do not deploy the extended module to an old parent or call this a module-only rollout. The status extension is not a delivery acknowledgement.
-
-```mermaid
-flowchart LR
-  Candidate[Existing publish: update candidate digest] --> Attempt[Notification child: snapshot provider and target count]
-  Attempt --> Saved[One UUID receipt file per attempt / 0600 atomic replace]
-  Attempt --> APNs[One push per device / repeated only when the relay did not take it]
-  APNs --> Result[HTTP status and apns-id or safe reason / per-attempt device ordinal]
-  Result --> Saved
-  Saved --> Status[Existing status response: updateAttempts]
-  Status --> Validator[Parent closed DTO: compatible extension in body first]
-  Validator --> Owner[Existing authenticated GET /api/notifications]
-```
 
 Data ownership: notifications alone owns `state/update-push-attempts/<attempt UUID>.json` and its private temporary file. Each logical receipt contains attempt UUID, candidate digest, JST attempt/sent times, target-device count and per-device ordinal/environment, APNs response status, UUID apns-id, outcome and safe error reason. `attemptedAt` is child receipt creation; per-device `sentAt` is the APNs provider's HTTP/2 request submission time, with the earliest observed send copied to the attempt. Preflight failures or an old relay with no timestamp keep sentAt null instead of claiming that a provider method invocation was a send. Device tokens/hashes, signed transactions, server addresses, payloads, credentials, raw HTTP bodies/headers and raw exception messages never enter receipts or public status. APNs response metadata is projected and validated before persistence/exposure.
 
