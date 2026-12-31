@@ -1184,6 +1184,12 @@ AIの種類: {7}
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>100ドル枠の鍵を使えませんでした。鍵の設定を確かめてください。</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Googleが混み合っていて、今は答えられませんでした。少し待って、もう一度送ってください。</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>「OpenCodeで100ドル枠を使う」がオフなので、送っていません。オンにするか、お試しのモデルに切り替えてください。</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>、</value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0}ほか{1}人</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>届かなかった相手：{0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>届いたか確認できない相手：{0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>完了を確認できない相手：{0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>中断した相手：{0}</value></data>
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>AIが話す言語</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>自分が書いた言語に合わせる</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>会話、承認の申請、工程の表題に使います。AI同士のやりとりは英語です。作業中のAIは、その作業が終わった後の会話から変わります。</value></data>

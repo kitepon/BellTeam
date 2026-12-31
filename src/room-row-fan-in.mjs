@@ -17,6 +17,17 @@ export class RoomRowFanIn {
     return next
   }
 
+  // One entry for one room that is no member's row (the refused recipients of an Owner send).
+  entry(roomId, entry) {
+    const next = this.queue.then(async () => {
+      await this.registry.refresh()
+      await this.registry.appendEntries(roomId, [entry])
+      this.notify({ all: false, topics: ['timeline'], botIds: [], roomIds: [roomId] })
+    })
+    this.queue = next.catch(error => { try { this.report(error) } catch { /* a report that fails never stops the next rows */ } })
+    return this.queue
+  }
+
   async #write(botId, rows) {
     if (!rows.length) return
     await this.registry.refresh()

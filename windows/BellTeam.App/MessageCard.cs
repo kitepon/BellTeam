@@ -23,6 +23,7 @@ public sealed class MessageCard : ContentControl
     private AvatarTile? avatar; private FrameworkElement? headRow; private MarkdownView? leadBody;
     private Button? avatarChat;
     private TextBlock? stackName;
+    private StackPanel? sendLines;
     private RemoteImages? stackImages;
     private StackPanel? stack;
     private TextBlock? heading;
@@ -239,7 +240,7 @@ public sealed class MessageCard : ContentControl
             var grid = new Grid(); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); grid.ColumnDefinitions.Add(new ColumnDefinition());
             Grid.SetColumn(side, 1); grid.Children.Add(avatar); grid.Children.Add(avatarChat); grid.Children.Add(side); headRow = grid;
         }
-        else { avatar = null; avatarChat = null; leadBody = null; headRow = new StackPanel { Orientation = Orientation.Horizontal, Children = { heading } }; }
+        else { avatar = null; avatarChat = null; leadBody = null; headRow = new Grid { Children = { heading } }; }
         stack = new StackPanel { Children = { quoteButton, originMark, headRow, images, imagePlaceholder, body, contentBorder } };
         bubble = new Border { Child = stack, Padding = new Thickness(14, 12, 14, 12), CornerRadius = new CornerRadius(21), BorderThickness = new Thickness(1) };
         accentShown = null;
@@ -249,7 +250,8 @@ public sealed class MessageCard : ContentControl
         if (actions.Parent is Panel previousActions) previousActions.Children.Remove(actions);
         footer = new Grid(); footer.ColumnDefinitions.Add(new ColumnDefinition()); footer.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         Grid.SetColumn(timeLine, 0); Grid.SetColumn(actions, 1); footer.Children.Add(timeLine); footer.Children.Add(actions);
-        var column = new StackPanel { Children = { stackName, stackImages, bubble, footer } };
+        sendLines = new StackPanel { Margin = new Thickness(5, 3, 5, 0) };
+        var column = new StackPanel { Children = { stackName, stackImages, bubble, sendLines, footer } };
         // Owner 2026-12-04: the bubble uses the full width; a room's sender avatar sits in the head row inside the bubble, and only a 22 offset marks the opposite side.
         layout = new Grid { Margin = outgoing ? new Thickness(22, 0, 0, 0) : new Thickness(0, 0, 22, 0) };
         layout.Children.Add(column);
@@ -307,6 +309,12 @@ public sealed class MessageCard : ContentControl
         if (isRoom && outgoing && message.ToSeat is { IsClone: true } to && Workspace.Bots.FirstOrDefault(bot => bot.Id == message.HeaderMember?.Id) is { } target) senderName = ReplyTarget.RoomRowTo(CloneChat.Name(target.Name, to.Number));
         // A room bubble from a member also names their 担当; a peer row's member is its sender, not the room row's owner.
         if (isRoom && !outgoing && message.FromSeat?.IsClone != true && Workspace.Bots.FirstOrDefault(bot => bot.Id == (message.Kind == "peer" ? message.Sender?.Id : message.HeaderMember?.Id)) is { } member) senderName = member.RoomHeader;
+        // A folded room send (rooms.md 一回の送信は一行): every recipient in the name line, the unreached ones under the bubble.
+        var send = Timeline.RoomSend(message);
+        if (send is not null) senderName = send.Recipients;
+        sendLines!.Children.Clear(); sendLines.Visibility = send is { Lines.Count: > 0 } ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var line in send?.Lines ?? [])
+            sendLines.Children.Add(new TextBlock { Text = line.Text, FontSize = 12.5, Foreground = line.Danger ? Failed : Muted, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Right, HorizontalAlignment = HorizontalAlignment.Right });
         var hasStack = urls.Length > 1;
         var text = message.Message ?? "";
         var quote = message.ReplyTo;
@@ -316,6 +324,7 @@ public sealed class MessageCard : ContentControl
         stackImages!.Update(hasStack ? urls : [], outgoing); stackImages.Visibility = hasStack ? Visibility.Visible : Visibility.Collapsed;
         bubble!.Visibility = hasBubble ? Visibility.Visible : Visibility.Collapsed;
         heading!.Text = senderName ?? ""; heading.Visibility = headRow!.Visibility = !hasStack && !string.IsNullOrEmpty(senderName) ? Visibility.Visible : Visibility.Collapsed;
+        heading.TextWrapping = stackName.TextWrapping = send is null ? TextWrapping.NoWrap : TextWrapping.Wrap;
         UpdateAccent();
         images!.Update(hasStack ? [] : urls, outgoing); images.Visibility = urls.Length == 1 ? Visibility.Visible : Visibility.Collapsed;
         var count = message.ImageCount ?? 1;

@@ -1184,6 +1184,12 @@ AI का प्रकार: {7}
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>$100 क्रेडिट की कुंजी इस्तेमाल नहीं हो सकी। कुंजी की सेटिंग जाँचें।</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google व्यस्त होने से अभी जवाब नहीं दे सका। थोड़ा रुककर दोबारा भेजें।</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>“OpenCode में $100 क्रेडिट का उपयोग करें” बंद होने से नहीं भेजा गया। इसे चालू करें या ट्रायल मॉडल पर बदलें।</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>इन्हें नहीं पहुँचा: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>पहुँचने की पुष्टि नहीं: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>पूरा होने की पुष्टि नहीं: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>रोका गया: {0}</value></data>
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI की बोलने की भाषा</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>मेरी लिखी भाषा के अनुसार</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>चैट, स्वीकृति अनुरोधों और कार्य शीर्षकों में इस्तेमाल होती है। AI आपस में अंग्रेज़ी में बात करते हैं। काम कर रहा AI उस काम के खत्म होने के बाद की पहली बातचीत से बदलता है।</value></data>

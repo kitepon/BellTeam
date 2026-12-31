@@ -91,6 +91,7 @@ extension AppStore {
             seatApprovals.setPreview(tui: tui)
             if arguments.contains("-bellbot-preview-open-chat") { chatPath = [.bot("bot-one")] }
         }
+        if arguments.contains("-bellbot-preview-one-bubble") { chatPath = [.room("planning")] }
         if arguments.contains("-bellbot-preview-approvals-joining") { approvals.setPreviewJoining() }
         if arguments.contains("-bellbot-preview-approvals-live") { approvals.setPreviewJoining(.live) }
         if arguments.contains("-bellbot-preview-connection-error") {
@@ -103,6 +104,7 @@ enum PreviewMessages {
     static func items(for target: ChatTarget) -> [TimelineMessage] {
         if target == .bot("bot-one") { return items }
         if target == .bot("bot-three") { return questionItems }
+        if target == .room("planning"), ProcessInfo.processInfo.arguments.contains("-bellbot-preview-one-bubble") { return oneBubbleItems }
         let text = target.isRoom ? "計画室専用の会話ログです。" : "ハル専用の会話ログです。\n\n" + richMarkdown
         var row: [String: Any] = ["id": "preview-\(target.id)", "kind": "message",
             "direction": "incoming", "at": "2026-09-26T00:13:00Z", "message": text,
@@ -167,6 +169,23 @@ enum PreviewMessages {
         ]
         """
         return try! JSONDecoder().decode([TimelineMessage].self, from: Data(source.utf8))
+    }()
+
+    /// Folded room rows as the server's `foldRoomSend` returns them (conversation rooms.md 一回の送信は一行).
+    static let oneBubbleItems: [TimelineMessage] = {
+        let source = """
+        [
+          {"id":"bot-one:d1","kind":"message","direction":"outgoing","room_send":"send-1","at":"2026-09-26T00:11:00Z","message":"二人に送ります。","delivery":"delivered","bot":{"id":"bot-one","name":"ユキ、ハル"},"deliveries":[{"target":"bot-one","name":"ユキ","delivery":"delivered"},{"target":"bot-two","name":"ハル","delivery":"delivered"}]},
+          {"id":"bot-one:d2","kind":"message","direction":"outgoing","room_send":"send-2","at":"2026-09-26T00:12:00Z","message":"四人以上に送ります。","delivery":"delivered","bot":{"id":"bot-one","name":"ユキ、ハル、ナギ、ソラ、ミナト"},"deliveries":[{"target":"bot-one","name":"ユキ","delivery":"delivered"},{"target":"bot-two","name":"ハル","delivery":"delivered"},{"target":"bot-three","name":"ナギ","delivery":"delivered"},{"target":"bot-four","name":"ソラ","delivery":"delivered"},{"target":"bot-five","name":"ミナト","delivery":"delivered"}]},
+          {"id":"bot-one:d3","kind":"message","direction":"outgoing","room_send":"send-3","at":"2026-09-26T00:13:00Z","message":"一人に届かなかった送信です。","delivery":"failed","bot":{"id":"bot-one","name":"ユキ、ハル、ナギ"},"deliveries":[{"target":"bot-one","name":"ユキ","delivery":"delivered"},{"target":"bot-two","name":"ハル","delivery":"failed"},{"target":"bot-three","name":"ナギ","delivery":"delivered"}]},
+          {"id":"bot-one:d4","kind":"message","direction":"outgoing","room_send":"send-4","at":"2026-09-26T00:14:00Z","message":"届いたか分からない相手がいます。","delivery":"unknown","bot":{"id":"bot-one","name":"ユキ、ハル、ナギ"},"deliveries":[{"target":"bot-one","name":"ユキ","delivery":"delivered"},{"target":"bot-two","name":"ハル","delivery":"unknown"},{"target":"bot-three","name":"ナギ","delivery":"stopped"}]},
+          {"id":"bot-one:d5","kind":"message","direction":"outgoing","room_send":"send-5","at":"2026-09-26T00:15:00Z","message":"分身にも送ります。","delivery":"delivered","bot":{"id":"bot-one","name":"ユキ、ハル（分身2）"},"deliveries":[{"target":"bot-one","name":"ユキ","delivery":"delivered"},{"target":"bot-two#0123456789ab","name":"ハル","delivery":"delivered","to_seat":{"kind":"clone","clone_id":"0123456789ab","number":2}}]},
+          {"id":"bot-one:d6","kind":"message","direction":"outgoing","room_send":"send-6","at":"2026-09-26T00:16:00Z","message":"この一斉送信への返信です。","reply_to":{"id":"bot-one:d1","available":true,"sender":{"id":"user","name":"利用者"},"text":"二人に送ります。"},"delivery":"delivered","bot":{"id":"bot-one","name":"ユキ、ナギ"},"deliveries":[{"target":"bot-one","name":"ユキ","delivery":"delivered"},{"target":"bot-three","name":"ナギ","delivery":"delivered"}]}
+        ]
+        """
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return try! decoder.decode([TimelineMessage].self, from: Data(source.utf8))
     }()
 
     static let items: [TimelineMessage] = {

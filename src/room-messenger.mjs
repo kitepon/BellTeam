@@ -1,6 +1,10 @@
+import { randomUUID } from 'node:crypto'
 import { memberIdentity } from './member-identity.mjs'
 import { splitCloneAddress } from './direct-log-record.mjs'
 import { chooseRoomMember } from './room-routing.mjs'
+
+// rooms.md "一回の送信は一行": one mark per send, saved on every recipient's row; a single recipient needs none.
+export const roomSendMark = ({ recipients }) => recipients.length > 1 ? randomUUID() : undefined
 
 const MODES = ['default', 'member', 'all', 'auto']
 const refusal = (code, status = 400) => Object.assign(new Error(code), { code, status })

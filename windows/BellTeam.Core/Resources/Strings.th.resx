@@ -1184,6 +1184,12 @@ AI
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>ใช้คีย์ของเครดิต $100 ไม่ได้ โปรดตรวจสอบการตั้งค่าคีย์</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google มีผู้ใช้หนาแน่น จึงตอบไม่ได้ในขณะนี้ รอสักครู่แล้วส่งอีกครั้ง</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>ไม่ได้ส่ง เพราะ “ใช้เครดิต $100 ใน OpenCode” ปิดอยู่ โปรดเปิด หรือเปลี่ยนไปใช้โมเดลทดลอง</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>ส่งไม่ถึง: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>ยืนยันการส่งถึงไม่ได้: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>ยืนยันการทำเสร็จไม่ได้: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>หยุดแล้ว: {0}</value></data>
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>ภาษาที่ AI ใช้พูด</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>ตามภาษาที่ฉันเขียน</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>ใช้กับการแชต คำขออนุมัติ และชื่องาน AI คุยกันเองเป็นภาษาอังกฤษ AI ที่กำลังทำงานอยู่จะเปลี่ยนตั้งแต่บทสนทนาแรกหลังงานนั้นเสร็จ</value></data>

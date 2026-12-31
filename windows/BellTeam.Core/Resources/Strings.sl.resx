@@ -1184,6 +1184,12 @@ Skupno delo v tej sobi
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>Ključa za dobroimetje 100 $ ni bilo mogoče uporabiti. Preverite nastavitve ključa.</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google je zaseden in zdaj ni mogel odgovoriti. Malo počakajte in pošljite znova.</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Ni poslano, ker je možnost »Uporabi dobroimetje 100 $ v OpenCode« izklopljena. Vklopite jo ali preklopite na preskusni model.</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Ni dostavljeno: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Dostava ni potrjena: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Dokončanje ni potrjeno: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>Ustavljeno: {0}</value></data>
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>Jezik, ki ga govorijo AI</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>Jezik, v katerem pišem</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>Uporablja se v klepetu, prošnjah za odobritev in naslovih opravil. AI se med seboj pogovarjajo v angleščini. AI, ki dela, preklopi od prvega pogovora po končanem delu.</value></data>

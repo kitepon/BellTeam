@@ -1184,6 +1184,12 @@ AI ਦੀ ਕਿਸਮ: {7}
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>$100 ਕ੍ਰੈਡਿਟ ਦੀ ਕੁੰਜੀ ਵਰਤੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਕੁੰਜੀ ਦੀ ਸੈਟਿੰਗ ਜਾਂਚੋ।</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google ਰੁੱਝਿਆ ਹੋਣ ਕਰਕੇ ਹੁਣ ਜਵਾਬ ਨਹੀਂ ਦੇ ਸਕਿਆ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਭੇਜੋ।</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>“OpenCode ਵਿੱਚ $100 ਕ੍ਰੈਡਿਟ ਵਰਤੋ” ਬੰਦ ਹੋਣ ਕਰਕੇ ਨਹੀਂ ਭੇਜਿਆ। ਇਸਨੂੰ ਚਾਲੂ ਕਰੋ ਜਾਂ ਅਜ਼ਮਾਇਸ਼ ਮਾਡਲ 'ਤੇ ਬਦਲੋ।</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>ਇਨ੍ਹਾਂ ਨੂੰ ਨਹੀਂ ਪਹੁੰਚਿਆ: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>ਪਹੁੰਚਣ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>ਪੂਰਾ ਹੋਣ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>ਰੋਕਿਆ ਗਿਆ: {0}</value></data>
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI ਦੀ ਬੋਲਣ ਵਾਲੀ ਭਾਸ਼ਾ</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>ਮੇਰੀ ਲਿਖੀ ਭਾਸ਼ਾ ਅਨੁਸਾਰ</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>ਚੈਟ, ਮਨਜ਼ੂਰੀ ਬੇਨਤੀਆਂ ਅਤੇ ਕੰਮ ਦੇ ਸਿਰਲੇਖਾਂ ਲਈ ਵਰਤੀ ਜਾਂਦੀ ਹੈ। AI ਆਪਸ ਵਿੱਚ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਗੱਲ ਕਰਦੇ ਹਨ। ਕੰਮ ਕਰ ਰਿਹਾ AI ਉਸ ਕੰਮ ਦੇ ਮੁੱਕਣ ਤੋਂ ਬਾਅਦ ਦੀ ਪਹਿਲੀ ਗੱਲਬਾਤ ਤੋਂ ਬਦਲਦਾ ਹੈ।</value></data>

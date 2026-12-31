@@ -1,7 +1,7 @@
 import { closeSync, openSync, readSync } from 'node:fs'
 import { open, rm } from 'node:fs/promises'
 import { basename, dirname } from 'node:path'
-import { cloneMark } from './direct-log-record.mjs'
+import { cloneMark, cloneName, splitCloneAddress } from './direct-log-record.mjs'
 import { loadRoomCheckpoint, saveRoomCheckpoint, tailHashOf } from './conversation-index-checkpoint.mjs'
 import { appendLines, withMachineStreamWriteLock } from './machine-stream-file.mjs'
 import { TimelineIndex, roomPeerOf, roomPreviewRow } from './timeline-index.mjs'
@@ -16,6 +16,35 @@ const ROOM_CHECKPOINT_BYTES = 4 << 20, ROOM_CHECKPOINT_MAX_STEP = 64 << 20
 // A member's chat row, carried into the room log under a room-unique id and with the member's identity.
 export function roomEntry(bot, item) {
   return { schema: ROOM_TIMELINE_SCHEMA, item: { ...item, id: `${bot.id}:${item.id}`, botId: bot.id, bot: { id: bot.id, name: bot.name } } }
+}
+
+// rooms.md "一回の送信は一行": the recipients of one Owner send that were refused at receipt have no row, so the log gets this one.
+const refusedId = send => `send:${send}`
+export function roomRefusedEntry({ send, refused, at }) {
+  return { schema: ROOM_TIMELINE_SCHEMA, item: { id: refusedId(send), kind: 'room_send_refused', at, room_send: send, refused } }
+}
+
+const OVERALL = ['failed', 'unknown', 'running', 'steered', 'dispatching', 'queued', 'stopped', 'delivered']
+const PER_RECIPIENT = ['delivery_error', 'deliveryTracking', 'steered', 'to_seat']
+
+// The member rows of one send (in log order) as the one row the room shows.
+export function foldRoomSend(rows, refused = []) {
+  if (rows.length === 1 && !refused.length) return rows[0]
+  const { delivery: _delivery, delivery_error: _error, deliveryTracking: _tracking, steered: _steered, to_seat: _seat, bot: _bot, botId: _botId, ...shared } = rows[0]
+  const deliveries = [
+    ...rows.map(row => ({ target: row.to_seat ? `${row.botId}#${row.to_seat.clone_id}` : row.botId, name: row.bot.name, delivery: row.delivery,
+      ...Object.fromEntries(PER_RECIPIENT.filter(key => row[key] !== undefined).map(key => [key, row[key]])) })),
+    ...refused.map(({ target, name, code }) => {
+      const { cloneId } = splitCloneAddress(target)
+      return { target, name, delivery: 'failed', delivery_error: { code }, ...(cloneId ? { to_seat: { kind: 'clone', clone_id: cloneId } } : {}) }
+    }),
+  ]
+  const delivery = OVERALL.find(value => deliveries.some(entry => entry.delivery === value))
+  const failed = deliveries.filter(entry => entry.delivery === 'failed')
+  const tracking = delivery === 'failed' && failed.every(entry => entry.deliveryTracking) ? failed[0].deliveryTracking : null
+  // Released Windows / Linux / Android apps draw the recipient line from bot.name.
+  const name = deliveries.map(entry => entry.to_seat ? cloneName(entry.name, entry.to_seat.number) : entry.name).join('、')
+  return { ...shared, ...(delivery ? { delivery } : {}), ...(tracking ? { deliveryTracking: tracking } : {}), bot: { id: rows[0].botId, name }, deliveries }
 }
 
 // The conversation child (direct rows) and the body (machine rows, cards) both append to one room log: one line per entry, under the same
@@ -75,8 +104,8 @@ export class RoomTimeline {
   }
 
   #empty() {
-    const state = { ino: null, offset: 0, signature: null, keys: new Map(), fd: null, restored: false, suspect: false, checkpointOffset: 0 }
-    state.index = new TimelineIndex([], [], ref => this.#draw(ref, state))
+    const state = { ino: null, offset: 0, signature: null, keys: new Map(), fd: null, restored: false, suspect: false, checkpointOffset: 0, sends: new Map() }
+    state.index = new TimelineIndex([], [], key => key.members ? this.#drawSend(key, state) : this.#draw(key, state))
     return state
   }
   #reset() { this.#closeFd(); return this.state = this.#empty() }
@@ -94,6 +123,21 @@ export class RoomTimeline {
       throw new TypeError('ROOM_TIMELINE_INVALID')
     }
     return withSender(record.item)
+  }
+  #drawSend(group, state) {
+    return foldRoomSend(group.members.map(ref => this.#draw(ref, state)), group.note ? this.#draw(group.note, state).refused : undefined)
+  }
+
+  // The index entry of a ref: itself, or the one entry of its send (null until a member row of the send exists).
+  // Id, position and time of a send are its first member row's, so later rows and states never move it.
+  #entry(state, ref, item = null) {
+    if (!ref.send) return [ref, { id: ref.id, at: ref.at }, item]
+    let group = state.sends.get(ref.send)
+    if (!group) state.sends.set(ref.send, group = { members: [], note: null, peer: 'user' })
+    if (ref.id === refusedId(ref.send)) group.note = ref
+    else if (!group.members.includes(ref)) group.members.push(ref)
+    const [first] = group.members
+    return first ? [group, { id: first.id, at: first.at }, null] : null
   }
 
   // The checkpoint of this very log, or null: any doubt means the log is read in full.
@@ -163,7 +207,9 @@ export class RoomTimeline {
       const saved = offset === 0 ? await this.#checkpoint(file, ino, size) : null
       if (saved) {
         for (const ref of saved.refs) {
-          state.keys.set(ref.id, ref); entries.push([ref, { id: ref.id, at: ref.at }])
+          state.keys.set(ref.id, ref)
+          const entry = this.#entry(state, ref)
+          if (entry) entries.push(entry)
           if (ref.off + ref.len > saved.offset) unconfirmed.add(ref)
         }
         offset = state.checkpointOffset = saved.offset
@@ -189,9 +235,12 @@ export class RoomTimeline {
             const { id, at } = record.item, off = offset + start + skipped, len = end - start - skipped
             let ref = state.keys.get(id)
             const peer = roomPeerOf(record.item)
-            if (ref) Object.assign(ref, { off, len, peer, at }); else state.keys.set(id, ref = { id, off, len, peer, at })
+            // `send` is fixed when the Ref is made: a later line of the row neither removes nor adds it (rooms.md).
+            if (ref) Object.assign(ref, { off, len, peer, at })
+            else state.keys.set(id, ref = { id, off, len, peer, at, ...(typeof record.item.room_send === 'string' ? { send: record.item.room_send } : {}) })
             unconfirmed.delete(ref)
-            rows.push([ref, { id, at }, entries.length + rows.length < ROOM_TIMELINE_PRIME ? record.item : null])
+            const entry = this.#entry(state, ref, entries.length + rows.length < ROOM_TIMELINE_PRIME ? record.item : null)
+            if (entry) rows.push(entry)
           }
           for (const row of rows) entries.push(row)
           offset += complete; piece = this.chunkBytes

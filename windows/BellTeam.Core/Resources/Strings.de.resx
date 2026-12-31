@@ -1184,6 +1184,12 @@ Mitglieder
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>Der Schlüssel für das 100-$-Guthaben konnte nicht verwendet werden. Prüfen Sie die Schlüsseleinstellungen.</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google ist ausgelastet und konnte gerade nicht antworten. Warten Sie kurz und senden Sie erneut.</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Nicht gesendet, weil „100-$-Guthaben in OpenCode verwenden“ ausgeschaltet ist. Schalten Sie die Option ein oder wechseln Sie zu einem Testmodell.</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Nicht zugestellt an: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>Zustellung nicht bestätigt: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>Abschluss nicht bestätigt: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>Abgebrochen: {0}</value></data>
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>Sprache der KIs</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>So wie ich schreibe</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>Gilt für Chat, Genehmigungsanfragen und Aufgabentitel. KIs sprechen untereinander Englisch. Eine arbeitende KI wechselt ab dem ersten Gespräch nach Abschluss dieser Arbeit.</value></data>

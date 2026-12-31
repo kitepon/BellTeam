@@ -80,7 +80,7 @@ export async function loadCheckpoint(path) {
 // The room log's checkpoint (rooms.md "Room log index checkpoint"): refs are { id, at, off, len, peer } in first-appearance order.
 export function saveRoomCheckpoint(path, { ino, offset, tailHash, refs }, { stillCurrent = () => true } = {}) {
   return writeRows(path, { schema: ROOM_CHECKPOINT_SCHEMA, ino, offset, tailHash }, refs,
-    (ref, index) => [ref.id, ref.at ?? null, ref.off, ref.len, index(ref.peer)], stillCurrent)
+    (ref, index) => [ref.id, ref.at ?? null, ref.off, ref.len, index(ref.peer), ...(ref.send ? [ref.send] : [])], stillCurrent)
 }
 
 export async function loadRoomCheckpoint(path) {
@@ -90,10 +90,10 @@ export async function loadRoomCheckpoint(path) {
     || typeof value.tailHash !== 'string' || !Array.isArray(strings) || !Array.isArray(refs)) return null
   const decoded = []
   for (const row of refs) {
-    const [id, at, off, len, peer] = Array.isArray(row) ? row : []
+    const [id, at, off, len, peer, send] = Array.isArray(row) ? row : []
     if (typeof id !== 'string' || at !== null && typeof at !== 'string' || !Number.isSafeInteger(off) || off < 0
       || !Number.isSafeInteger(len) || len <= 0 || !Number.isSafeInteger(peer) || peer < -1 || peer >= strings.length) return null
-    decoded.push({ id, off, len, peer: peer < 0 ? undefined : strings[peer], at: at ?? undefined })
+    decoded.push({ id, off, len, peer: peer < 0 ? undefined : strings[peer], at: at ?? undefined, ...(typeof send === 'string' ? { send } : {}) })
   }
   return { ino: value.ino, offset: value.offset, tailHash: value.tailHash, refs: decoded }
 }

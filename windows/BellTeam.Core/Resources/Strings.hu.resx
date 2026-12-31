@@ -1184,6 +1184,12 @@ Résztvevők
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>A 100 dolláros keret kulcsát nem sikerült használni. Ellenőrizze a kulcs beállításait.</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>A Google túlterhelt, most nem tudott válaszolni. Várjon egy kicsit, és küldje el újra.</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Nem lett elküldve, mert a(z) „A 100 dolláros keret használata az OpenCode-ban” ki van kapcsolva. Kapcsolja be, vagy váltson próbamodellre.</value></data>
+  <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
+  <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Nem kézbesült: {0}</value></data>
+  <data name="RoomSend_Unconfirmed" xml:space="preserve"><value>A kézbesítés nem erősíthető meg: {0}</value></data>
+  <data name="RoomSend_Uncompleted" xml:space="preserve"><value>A befejezés nem erősíthető meg: {0}</value></data>
+  <data name="RoomSend_Stopped" xml:space="preserve"><value>Leállítva: {0}</value></data>
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>Az MI-k nyelve</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>Az általam írt nyelv szerint</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>A csevegésben, a jóváhagyási kérelmekben és a feladatcímekben használatos. Az MI-k egymással angolul beszélnek. A dolgozó MI a munka befejezése utáni első beszélgetéstől vált át.</value></data>

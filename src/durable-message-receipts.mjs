@@ -75,12 +75,15 @@ export class DurableMessageReceipts extends BellTeamMessenger {
   }
 
   async receive(input, { membersLease } = {}) {
-    const allowed = ['from', 'target', 'message', 'image', 'images', 'executionSource', 'askerSeat', 'cloneId', 'replyTo', 'replyQuote', 'forward', 'share', 'files', 'repeatable']
+    const allowed = ['from', 'target', 'message', 'image', 'images', 'executionSource', 'askerSeat', 'cloneId', 'replyTo', 'replyQuote', 'forward', 'share', 'files', 'repeatable', 'roomSend']
     if (!input || Object.keys(input).some(key => !allowed.includes(key))) fail('MESSAGE_INPUT_INVALID')
     const { from, message: comment, images: sent = input.image ? [input.image] : [], replyTo, replyQuote, forward, share, files: sentFiles } = input
     // lattice README "AI stop" S2: set by the chart sweep on a prompt a later sweep makes again.
     const { repeatable } = input
     if (repeatable !== undefined && typeof repeatable !== 'boolean') fail('MESSAGE_INPUT_INVALID')
+    // rooms.md "一回の送信は一行": the mark the Owner's room post puts on every recipient's row.
+    const { roomSend } = input
+    if (roomSend !== undefined && (typeof roomSend !== 'string' || !roomSend || roomSend.length > 64 || from !== 'user' || input.target === 'user')) fail('MESSAGE_INPUT_INVALID')
     const address = splitCloneAddress(input.target)
     const target = address.botId, cloneId = address.cloneId ?? input.cloneId ?? null
     if (cloneId !== null && (!CLONE_ID.test(cloneId) || target === 'user' || (input.cloneId !== undefined && input.cloneId !== cloneId))) fail('MESSAGE_INPUT_INVALID')
@@ -114,7 +117,7 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     const number = cloneId ? await this.cloneNumberOf(target, cloneId) : undefined
     const label = { ...(fromSeat ? { from_seat: fromSeat } : {}), ...(cloneId ? { to_seat: { kind: 'clone', clone_id: cloneId, ...(isCloneNumber(number) ? { number } : {}) } } : {}) }
     const record = { ...this.record({ deliveryId, from, target, message, images, imageAssets: [...imageAssets, ...(copied?.assets ?? [])], fileAssets,
-      delivery: target === 'user' ? 'delivered' : 'queued', label, replyTo: reply, origin: origin?.origin }), durable_receipt: true, ...(repeatable ? { repeatable } : {}) }
+      delivery: target === 'user' ? 'delivered' : 'queued', label, replyTo: reply, origin: origin?.origin }), durable_receipt: true, ...(repeatable ? { repeatable } : {}), ...(roomSend ? { room_send: roomSend } : {}) }
     if (input.executionSource) this.executionSources.set(deliveryId, input.executionSource)
     let receipt
     try { receipt = await this.saveReceipt(record) }

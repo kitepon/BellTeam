@@ -337,6 +337,16 @@ struct Delivery: Decodable, Equatable {
     let delivery: String
     /// Optional per-participant evidence of an accepted-but-untracked delivery (conversation delivery.md "受付済みの追跡中断").
     var deliveryTracking: DeliveryTracking? = nil
+    /// rooms.md 一回の送信は一行: set on a folded room row. `toSeat` marks a clone recipient.
+    var name: String? = nil
+    var toSeat: MessageSeat? = nil
+}
+
+/// What a folded room send (two or more recipients) says: who it went to, and who was not reached.
+struct RoomSend: Equatable {
+    struct Line: Equatable { let text: String; let danger: Bool }
+    let recipients: String
+    let lines: [Line]
 }
 
 /// Optional `deliveryTracking` of a failed delivery. Decoding never throws: a wrong type or a missing field leaves the
@@ -518,6 +528,35 @@ struct TimelineMessage: Decodable, Identifiable, Equatable {
         if values.contains("queued") { return "queued" }
         if values.contains("stopped") { return "stopped" }
         return values.isEmpty ? nil : "delivered"
+    }
+    /// conversation rooms.md 一回の送信は一行 / 画面の契約. Nil: draw the row as before.
+    var roomSend: RoomSend? {
+        guard isOutgoing, let deliveries, deliveries.count > 1 else { return nil }
+        var names: [String] = [], failed: [String] = [], unknown: [String] = [], uncompleted: [String] = [], stopped: [String] = []
+        for entry in deliveries {
+            guard var name = entry.name, !name.isEmpty else { return nil }
+            if entry.toSeat?.kind == "clone" {
+                let label = CloneRef(cloneId: "", number: entry.toSeat?.number).label
+                name = String(localized: "\(name)（\(label)）")
+            }
+            names.append(name)
+            switch entry.delivery {
+            case "failed" where entry.deliveryTracking?.isAcceptedCompletionUnknown == true: uncompleted.append(name)
+            case "failed": failed.append(name)
+            case "unknown": unknown.append(name)
+            case "stopped": stopped.append(name)
+            default: break
+            }
+        }
+        let separator = String(localized: "roomSend.separator")
+        func joined(_ names: [String]) -> String { names.joined(separator: separator) }
+        let listed = names.count > 3 ? String(localized: "\(joined(Array(names.prefix(2))))ほか\(names.count - 2)人") : joined(names)
+        var lines: [RoomSend.Line] = []
+        if !failed.isEmpty { lines.append(.init(text: String(localized: "届かなかった相手：\(joined(failed))"), danger: true)) }
+        if !unknown.isEmpty { lines.append(.init(text: String(localized: "届いたか確認できない相手：\(joined(unknown))"), danger: false)) }
+        if !uncompleted.isEmpty { lines.append(.init(text: String(localized: "完了を確認できない相手：\(joined(uncompleted))"), danger: false)) }
+        if !stopped.isEmpty { lines.append(.init(text: String(localized: "中断した相手：\(joined(stopped))"), danger: false)) }
+        return RoomSend(recipients: String(localized: "\(listed)宛て"), lines: lines)
     }
     /// web conversation.md "受付後の追跡故障を未達へ読み替えない": a failed delivery the seat accepted whose completion is unknown.
     /// Direct row: its own tuple. Room row: routing not failed and every failed participant carries the tuple.

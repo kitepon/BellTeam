@@ -1128,6 +1128,12 @@ internal static class CoreStrings
     public static string OpenCodeFailure_KeyProblem => Get("OpenCodeFailure_KeyProblem");
     public static string OpenCodeFailure_RateLimited => Get("OpenCodeFailure_RateLimited");
     public static string OpenCodeFailure_CreditOff => Get("OpenCodeFailure_CreditOff");
+    public static string RoomSend_Separator => Get("RoomSend_Separator");
+    public static string RoomSend_Rest(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("RoomSend_Rest"), a0, a1);
+    public static string RoomSend_NotDelivered(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("RoomSend_NotDelivered"), a0);
+    public static string RoomSend_Unconfirmed(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("RoomSend_Unconfirmed"), a0);
+    public static string RoomSend_Uncompleted(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("RoomSend_Uncompleted"), a0);
+    public static string RoomSend_Stopped(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("RoomSend_Stopped"), a0);
     public static string Timeline_RoomRowTo_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Timeline_RoomRowTo_1"), a0);
     public static string MemoryBudget_Problem_Limit => Get("MemoryBudget_Problem_Limit");
     public static string MemoryBudget_Problem_Soft => Get("MemoryBudget_Problem_Soft");

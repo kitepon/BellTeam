@@ -3,6 +3,9 @@ using System.Text.Json;
 
 namespace BellTeam.Core;
 
+public sealed record RoomSendLine(string Text, bool Danger);
+public sealed record RoomSendView(string Recipients, IReadOnlyList<RoomSendLine> Lines);
+
 public static class Timeline
 {
     private static bool Matches(JsonElement value, string key, string expected) =>
@@ -39,9 +42,38 @@ public static class Timeline
         "stopped" => CoreStrings.Timeline_StatusText_5, "delivered" => CoreStrings.Timeline_StatusText_6, "failed" => CoreStrings.Timeline_StatusText_7, _ => ""
     };
 
+    // rooms.md 一回の送信は一行 / 画面の契約: a folded room row (deliveries[] of 2 or more) names its recipients and, per group, who was not reached. Null: draw the row as before.
+    public static RoomSendView? RoomSend(TimelineMessage message)
+    {
+        if (!message.IsOutgoing || message.Deliveries.ValueKind != JsonValueKind.Array || message.Deliveries.GetArrayLength() < 2) return null;
+        var names = new List<string>(); List<string> failed = [], unknown = [], uncompleted = [], stopped = [];
+        foreach (var item in message.Deliveries.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.Object || Text(item, "name") is not { Length: > 0 } name) return null;
+            if (item.TryGetProperty("to_seat", out var seat) && Matches(seat, "kind", "clone"))
+                name = CloneChat.Name(name, seat.TryGetProperty("number", out var number) && number.ValueKind == JsonValueKind.Number && number.TryGetInt32(out var n) ? n : null);
+            names.Add(name);
+            var group = Text(item, "delivery") switch
+            {
+                "failed" => item.TryGetProperty("deliveryTracking", out var tracking) && AcceptedUnknown(tracking) ? uncompleted : failed,
+                "unknown" => unknown, "stopped" => stopped, _ => null
+            };
+            group?.Add(name);
+        }
+        var separator = CoreStrings.RoomSend_Separator;
+        var to = names.Count > 3 ? CoreStrings.RoomSend_Rest(string.Join(separator, names.Take(2)), names.Count - 2) : string.Join(separator, names);
+        var lines = new List<RoomSendLine>();
+        void Add(List<string> group, Func<object?, string> text, bool danger = false) { if (group.Count != 0) lines.Add(new(text(string.Join(separator, group)), danger)); }
+        Add(failed, CoreStrings.RoomSend_NotDelivered, danger: true); Add(unknown, CoreStrings.RoomSend_Unconfirmed);
+        Add(uncompleted, CoreStrings.RoomSend_Uncompleted); Add(stopped, CoreStrings.RoomSend_Stopped);
+        return new(ReplyTarget.RoomRowTo(to), lines);
+    }
+    private static string? Text(JsonElement value, string key) => value.TryGetProperty(key, out var field) && field.ValueKind == JsonValueKind.String ? field.GetString() : null;
+
     public static string DeliveryLabel(TimelineMessage message)
     {
-        if (!message.IsOutgoing) return "";
+        // One missed recipient must not read as a failure for everyone: the lines under the bubble replace the overall status.
+        if (!message.IsOutgoing || RoomSend(message) is { Lines.Count: > 0 }) return "";
         return message.Delivery == "failed" && AcceptedUnknown(message.DeliveryTracking) ? CoreStrings.Timeline_DeliveryLabel_1 : StatusText(DeliveryStatus(message));
     }
 
