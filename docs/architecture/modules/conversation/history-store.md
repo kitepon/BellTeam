@@ -143,3 +143,59 @@ BellTeam loop stall: process=conversation start=2026-12-30T09:54:38.123Z ms=663 
 
 - Fields in this order; a time that cannot be read is `-`. `ms` is the time beyond the 100 ms timer interval, so the end is `start` + `ms` + 100 ms.
 - `ops` is last and newest first, `method` or `method:id`, joined by commas, so the 300-character cut drops only the oldest calls. `:` and `,` end a token, so a method, a Bot or room id or a UUID stays readable; an id of 40 or more such characters is redacted.
+
+### Memory wait or blocking call (design for bug-95bbb8b629ab-r12, not built)
+
+A stall with little CPU and no run-queue wait (`ms=7977 cpuMs=70 runqueueMs=0`, 2026-12-31 10:24 JST) does not say whether the thread waited for memory or sat in a synchronous call. Two answers are added to the same line: what the thread waited on (kernel counters) and which noted call ran (names). Log only: no behaviour, limit, guard or stored state changes.
+
+```mermaid
+flowchart LR
+  Sync["synchronous call in any module"] -->|"timeOperation(name, fn)"| Rec["loop-stall-log: per-process memory"]
+  Async["awaited operation"] -->|"beginOperation(name) / end()"| Rec
+  Dispatch["conversation dispatcher.execute"] -->|"noteOperation (unchanged)"| Rec
+  Watch["watchLoopStalls (100 ms timer)"] -->|"delta per tick"| Kernel["/proc/thread-self/schedstat, stat, io; /sys/fs/cgroup/memory.pressure"]
+  Watch --> Rec
+  Watch -->|"stall >= 500 ms"| Log["stderr line"]
+```
+
+| Port `loop-stall-log` (provider: conversation) | Users | Input -> output | State owner | Failure |
+|---|---|---|---|---|
+| `watchLoopStalls({processName})` | integration (Body), conversation child; next members and diagnostics children | process name -> stop function | the watcher's unref'd timer and GC observer | an unreadable kernel file leaves only its own fields `-` |
+| `noteOperation(method, params)` | conversation dispatcher | call -> nothing | last 8 calls started | none |
+| `timeOperation(name, fn)` (new) | any module, through this port, around one synchronous call | `fn` -> what `fn` returns; a throw passes through | ms per name since the previous tick | adds no failure of its own |
+| `beginOperation(name)` (new) | any module, around awaited work, `end()` in `finally` | name -> `end()` | open set; entries ended since the previous tick (kept only while a watcher runs) | an operation that never ends stays listed as running |
+
+A name is a fixed literal under 40 characters (`process-waits.save`): no id, path or argument.
+
+Line format:
+
+```
+BellTeam loop stall: process=body start=2026-12-31T01:24:04.055Z ms=7977 cpuMs=70 runqueueMs=0 gcMs=6 majflt=5120 ioKb=20480/0 memMs=7600/900 sync=seat.spawn:7900 running=accounts.list:8010+ ops=
+```
+
+The values above are invented to show the shape.
+
+| Field | Source, per tick difference | Scope |
+|---|---|---|
+| `majflt` | major page faults, `/proc/thread-self/stat` | this thread |
+| `ioKb=read/write` | `read_bytes` / `write_bytes`, `/proc/thread-self/io` | this thread; page-cache hits are not counted |
+| `memMs=some/full` | `total` of the two lines of `/sys/fs/cgroup/memory.pressure` | the whole cgroup, not this thread |
+| `sync=name:ms` | `timeOperation`, summed per name, longest first, at most 3 | this process |
+| `running=name:ms` | `beginOperation` entries begun no later than one interval after the previous tick and open since then; age, `+` if still open; longest first, at most 3 | this process |
+
+- A synchronous call that blocked the loop has returned before the timer runs, so it is in `sync=` with a time near `ms`. A call that is not wrapped is not named; `running=` then shows what was in flight.
+- `sync` and `running` are left out when empty. Fields up to `memMs` are under 200 characters, so the 300-character cut keeps them and the first `sync` entry; it drops from the end (`ops` first).
+- Each kernel file is read on its own, before and after. Unreadable (not Linux, no cgroup v2, permission): `cpuMs=- runqueueMs=-`, `majflt=-`, `ioKb=-/-` or `memMs=-/-`. `sync`, `running` and `ops` work everywhere.
+- Measured in a Bot seat container (kernel 7.0.0-56): reading `stat`, `io` and `memory.pressure` takes about 30 µs per tick.
+- Nothing is persisted. A stop before the next tick loses the pending line, as now.
+
+Reading a line with low `cpuMs` and `runqueueMs`:
+
+| Seen | Meaning |
+|---|---|
+| `majflt` high | the thread waited for pages from swap or a file |
+| `majflt` low, `memMs` near `ms` | memory pressure in the cgroup at that time; reclaim is likely, not proven for this thread |
+| `majflt` low, `memMs` low, `ioKb` above zero | file I/O by this thread |
+| all low | another wait in a synchronous call (lock, pipe, child process) |
+
+`sync=` says where the thread was; the counters say why it waited there. Both can be true at once.
