@@ -1184,4 +1184,7 @@ AI 類型: {7}
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>無法使用100美元額度的金鑰。請檢查金鑰設定。</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google目前忙碌，暫時無法回答。請稍候再傳送。</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>未傳送，因為「在OpenCode中使用100美元額度」處於關閉狀態。請開啟，或切換到試用模型。</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI 使用的語言</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>與我書寫的語言一致</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>用於對話、核准申請和工作標題。AI 之間以英語交流。正在工作中的 AI 會從該工作結束後的對話開始改用新語言。</value></data>
 </root>

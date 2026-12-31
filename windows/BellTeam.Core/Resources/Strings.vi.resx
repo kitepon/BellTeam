@@ -1184,4 +1184,7 @@ Thành viên tham gia
   <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>Không dùng được khóa của khoản tín dụng 100 $. Hãy kiểm tra cài đặt khóa.</value></data>
   <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google đang quá tải nên chưa trả lời được. Hãy đợi một chút rồi gửi lại.</value></data>
   <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Chưa gửi vì “Dùng khoản tín dụng 100 USD trong OpenCode” đang tắt. Hãy bật lên, hoặc chuyển sang mô hình dùng thử.</value></data>
+  <data name="OwnerLanguage_Title" xml:space="preserve"><value>Ngôn ngữ AI sử dụng</value></data>
+  <data name="OwnerLanguage_Match" xml:space="preserve"><value>Theo ngôn ngữ tôi viết</value></data>
+  <data name="OwnerLanguage_Note" xml:space="preserve"><value>Dùng cho trò chuyện, yêu cầu phê duyệt và tiêu đề công việc. Các AI trao đổi với nhau bằng tiếng Anh. AI đang làm việc sẽ đổi từ cuộc trò chuyện đầu tiên sau khi xong việc đó.</value></data>
 </root>
