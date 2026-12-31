@@ -87,27 +87,31 @@ A Codex launch leaves the static layers in `<botDir>/AGENTS.md`. A later launch 
 
 ```mermaid
 flowchart LR
-  M[members.launchContext] -->|staticText, staticMark = the Bot ID line members renders into every composition of this Bot| P{RemoteSeats.prepare: not Codex, not a fork, staticMark present?}
-  P -->|yes| R["terminals.connection.removeInstructions terminalId, botId, containing = staticMark (new port, Terminals)"]
+  M[members.launchContext] -->|staticText, staticMark = the Bot ID line members renders into every composition of this Bot| P{RemoteSeats.prepare: not Codex, no forkCwd, staticMark present?}
+  P -->|yes| R["try/catch: terminals.connection.removeInstructions terminalId, botId, containing = staticMark (new port, Terminals)"]
   R -->|regular file containing the mark| D[deleted]
   R -->|absent, or without the mark: a file the user wrote| K[left as it is]
-  R -->|reason| L[one stderr line, the launch goes on]
+  R -->|reason or thrown error| L[one stderr line, the launch goes on]
   D & K & L --> A[agent_launch]
   P -->|no| A
 ```
 
-| `<botDir>/AGENTS.md` | Codex launch (own project) | Non-Codex launch (own project) | Fork in the parent's cwd |
+| `<botDir>/AGENTS.md` | Codex launch (own project) | Non-Codex launch (no forkCwd) | Launch with forkCwd |
 | --- | --- | --- | --- |
 | absent | written | absent | unchanged |
 | BellTeam-written (holds the mark) | replaced | removed; removal fails: stays, the next such launch tries again | unchanged |
+| BellTeam-written, then edited by the user (still holds the mark) | replaced | removed with the edits (the mark decides) | unchanged |
+| symlink, directory or file over 4 MiB | existing `writeInstructions` contract | left as it is | unchanged |
 | user-written (no mark) | replaced (existing `writeInstructions` contract) | unchanged | unchanged |
 
 No state is stored: the file content decides, so a body restart changes nothing. A members without `staticMark` or a parent without the port skips the step.
 
+Release order: the Body (its members result validator, `src/members/protocol.mjs`, accepts an optional non-empty `staticMark`) ships before or with the members module; an older Body refuses the field and no remote seat would start.
+
 Ports:
 
-- `bots.launchContext` result, additive field `staticMark: string` on a remote member (Members owns the text; execution passes it through and never builds it).
-- `terminals.connection.removeInstructions({terminalId, botId, containing})` → `{terminalId, botId, observedAt, reason, action?, removed?}`: the workspace layout, Git-repo guard, pinned target and node transport of `writeInstructions`; deletes only a regular file `<workspaceRoot>/bots/<botId>/AGENTS.md` whose text contains `containing` (non-empty); reasons, never throws. Terminals keeps the final shape.
+- `bots.launchContext` result, additive field `staticMark: string` on a remote member (Members owns the text; execution passes it through and never builds it). Contract: [members launchContext](../members/job-titles.md).
+- `terminals.connection.removeInstructions({terminalId, botId, containing})` → `{terminalId, botId, observedAt, reason, action?, removed?}`: the workspace layout, Git-repo guard, pinned target and node transport of `writeInstructions`; deletes only a regular file `<workspaceRoot>/bots/<botId>/AGENTS.md` whose text contains `containing` (non-empty); reasons, never throws. The remove mode has the 20 s limit of `layoutPass`; a timeout is one more reason. A symlink, a directory or a file over 4 MiB is left as it is. Contract: [terminals README](../terminals/README.md). Terminals keeps the final shape.
 
 ## Seat binding (execution-owned, existing identity)
 
