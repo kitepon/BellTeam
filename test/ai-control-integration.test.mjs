@@ -165,7 +165,7 @@ test('合成commandのprocess groupを終了させ、終了と消失を確認す
   assert.throws(() => process.kill(pid, 0), { code: 'ESRCH' })
 })
 
-test('停止中のBot予定は実行せず、解除前の期限を飛ばして新しい予定から再開する', async t => {
+test('停止中のBot予定は実行せず、解除後に一回予定は実行し、反復予定は飛ばす', async t => {
   const root = await directory(t), before = new Date('2026-10-21T00:00:00Z')
   const seed = join(root, 'seed.json'); let sequence = 0
   await writeFile(seed, JSON.stringify({ schema: 'bellteam.bots.v1', bots: [{ id: 'bot-a', displayName: 'A', session: 'bot-a', harness: 'codex', project: root }] }))
@@ -178,20 +178,27 @@ test('停止中のBot予定は実行せず、解除前の期限を飛ばして�
     await owner.setSchedule(id, { kind: 'once', at: '2026-10-21T00:12:00Z', prompt: 'new' })
   }
   let paused = true; const sent = []
+  const lattice = [], commands = []
+  await registry.setSchedule('bot-a', { kind: 'once', at: '2026-10-21T00:05:00Z', command: 'true', connect: { project: 'p', plan: 'pl', task: 't' } })
   const scheduler = new BotScheduler({ registry, paused: () => paused,
+    runCommand: async ({ command }) => { commands.push(command); return { code: 0, stdout: '', stderr: '' } },
+    lattice: () => ({ async run({ args }) { lattice.push(args.slice(0, 4).join(' ')); return { exitCode: 0, result: {} } } }),
     messenger: { async sendmessage(value) { sent.push(value.message) } },
   })
   await scheduler.runDue(new Date('2026-10-21T00:10:01Z')); assert.deepEqual(sent, [])
   await scheduler.prepareResume(new Date('2026-10-21T00:10:00Z'))
   paused = false
-  await scheduler.runDue(new Date('2026-10-21T00:10:01Z')); assert.deepEqual(sent, [])
+  await scheduler.runDue(new Date('2026-10-21T00:10:01Z'))
+  await Promise.all([...scheduler.commandJobs].map(job => job.completion))
+  assert.equal(sent.length, 1); assert.ok(sent[0].includes('old'))
+  assert.deepEqual(commands, ['true']); assert.ok(lattice.includes('todo connect condition resolve'))
   for (const [owner, id] of [[registry, 'bot-a']]) {
     const schedules = await owner.listSchedules(id)
-    assert.equal(schedules[0].enabled, false); assert.equal(schedules[0].lastRunAt, null)
+    assert.equal(schedules[0].enabled, false)
     assert.equal(schedules[1].lastRunAt, null); assert.equal(schedules[1].nextRunAt, '2026-10-21T00:11:00.000Z')
   }
   await scheduler.runDue(new Date('2026-10-21T00:12:01Z'))
-  assert.equal(sent.length, 2); assert.equal(sent.some(value => value.includes('old')), false)
+  assert.equal(sent.length, 3); assert.equal(sent.filter(value => value.includes('old')).length, 1); assert.equal(commands.length, 1)
   await registry.setSchedule('bot-a', { kind: 'once', at: '2026-10-21T00:05:00Z', prompt: 'newly-created-past' })
   await scheduler.runDue(new Date('2026-10-21T00:12:02Z'))
   assert.equal(sent.at(-1).includes('newly-created-past'), true)

@@ -18,7 +18,7 @@ flowchart LR
   Due --> Mark
 ```
 
-予定の起動とcommandの終了は別の時点。予定処理は失敗・結果不明でもその発行を消して自動再送しない。停止中は新しく発行せず、再開時には停止中に期限を過ぎた予定を `prepareResume` で区切る。古いrevisionの完了で編集後の予定を上書きしない。
+予定の起動とcommandの終了は別の時点。予定処理は失敗・結果不明でもその発行を消して自動再送しない。停止中は新しく発行せず、再開時には停止中に時刻を過ぎた反復予定を `prepareResume` で区切り、一回予定（`once`）は再開後に実行する（[詳細](modules/members/schedules.md#ai-stop-and-one-time-schedules)）。古いrevisionの完了で編集後の予定を上書きしない。
 
 夜間の再起動判定に使う完了ターン数はThroughlineの責任である。基底でschedulerだけtransportの再exportを経由していたため、直接 `throughline-context.mjs` を参照する形へ揃えた。Throughline自体の機能変更は不要。
 

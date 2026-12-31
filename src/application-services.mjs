@@ -351,7 +351,11 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
         seatClones?.stopAll().catch(error => { reportCloneError(error); return null })])
       return clones?.commandsConfirmed === false ? { ...result, commandsConfirmed: false } : result
     },
-    beforeResume: at => scheduler.prepareResume(new Date(at)),
+    beforeResume: async at => {
+      // lattice README "AI stop" S3: before the first drain; a failed settle never keeps AI stopped.
+      await directMessages?.receipts.settleRepeatable().catch(error => console.error(`chart prompt settle failed: ${error?.code ?? error?.message}`))
+      return scheduler.prepareResume(new Date(at))
+    },
   })
   await aiControl.initialize()
   const summaryProject = join(root, 'shared/tools/bellteam-background-agent')
@@ -762,7 +766,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     // Optional module like work-graph: the routes and the seat tool answer LATTICE_UNAVAILABLE until the child is available.
     // Each new child generation (start, restart, exchange) re-delivers unacked startable notices; the call waits until the child is ready.
     const reminders = createLatticeReminders(join(root, 'state/lattice-reminders.json'))
-    const latticeEffects = createLatticeEffects({ bots, messenger, transport, reminders,
+    const latticeEffects = createLatticeEffects({ bots, messenger, transport, reminders, aiControl,
       decisions: createLatticeDecisions({ port: () => approvals?.decisions }),
       openCards: () => approvals?.openCards, // built after the Lattice one, like decisions
       processWaits: () => processWaits, // the members process-wait host (L30); null until it exists
@@ -785,7 +789,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       onLate: late => {
         // A write answered LATTICE_WRITE_PENDING skipped the bug-lock ledger at accept time (exitCode null); record it when it really lands.
         if (late.value) recordBugLock({ from: late.from, project: late.projectId, args: late.args, result: late.value })
-        return latticeEffects('messages.send', { from: 'scheduler', target: late.to, message: lateAnswerText(late) })
+        return latticeEffects('messages.send', { from: 'scheduler', target: late.to, message: lateAnswerText(late) }, { late: true })
       } })
     void latticeModule.start().catch(() => {})
   }

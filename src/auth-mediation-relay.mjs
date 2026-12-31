@@ -191,7 +191,7 @@ export function createAuthMediationRelay({ root, facade, hostedUnits = async () 
 
   async function launch() {
     if (closed) return
-    const spec = specFor('/usr/bin/python3', [relayScript], { project: root, environment: 'base' })
+    const spec = specFor('/usr/bin/env', ['BELLTEAM_OOM_BIAS=0', '/usr/bin/python3', relayScript], { project: root, environment: 'base' })
     const target = spawn(spec.command, spec.args, { env: spec.env, stdio: ['ignore', 'pipe', 'ignore'] })
     child = target
     let readyTimer

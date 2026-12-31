@@ -50,7 +50,7 @@ flowchart TD
 | command停止 | AiControl → `interruptCommands` | 全jobへ先にabortし、completionを集めstopConfirmedを確認 |
 | Body停止 | Body close → `shutdownCommands` | 停止flagを先に立て、予定commandと待ちcommandを全てabortして待つ（pause状態は変えない）。以後claim・command開始をしない。中断した`once`は再実行せず、予定所有Bot（接続予定はtaskの担当Bot）へ中断を1通保存。繰り返し予定は次回時刻に実行。手動実行は通知しない（予定は残る） |
 | 手動 | HTTP run → `runBotSchedule` | 既存予定を読むがmarkScheduleRunしない。返却202は発行まで |
-| 全体再開 | AiControl → `prepareResume` | 進行tickを待ち、同leaseで停止解除要求時刻以前だけskipDue。lastRunAtと新revisionを保持 |
+| 全体再開 | AiControl → `prepareResume` | 進行tickを待ち、同leaseで停止解除要求時刻以前の**反復予定だけ**skipDue（lastRunAtと新revisionを保持）。`once` は触らず、再開後のrunDueが一回実行する（[AI stop and one-time schedules](#ai-stop-and-one-time-schedules)） |
 | 定時の席整理・退役予定GC | `pruneRetiredSchedules` / `runNightlySessionRestarts` | 東京03時、当日一回。同じtickの期限予定のclaim/発行のあと、(1) 無効化済みの一回予定（`once` で `lastRunAt ?? at` から24時間経過）・完了済みターン終了継続（`after_turn` で `lastRunAt` から24時間経過）・`until` 期限切れから24時間経過した無効予定・消化後24時間経過（または接続先工程終了済み）の無効 `connect` 予定を revision 一致確認の上で `removeSchedule` で自動削除（`until`/`connect` を持たない通常の休止中反復予定は保持）、(2) idleかつ生きた席（`isRunning(bot,{liveOnly:true})`）でThroughline完了ターン閾値以上の席を最大8並列で再起動する |
 | command予定の重複 | `dispatchBotSchedule` | 同じBot・同じ予定の前回commandがcommandJobsに生きている間、予定による発行は飛ばす（stderrへ一度知らせる）。手動の「今すぐ実行」は飛ばさない。席を通さない経路のstdout/stderrは末尾1MiBだけ残す |
 | 名簿の読み | `refreshRoster` | tick・after_turnの名簿は`readCached`（無ければ`refresh`）。投影が古い/無い時だけ読み直す |
@@ -191,6 +191,47 @@ Execution agreement (Kiro): `transport.currentTurn(botId)` returns `{state:worki
 AI global pause defers after_turn dispatch. The parent subscribes to the existing AiControl change event and reconciles after enable; no timed wake is required. Native turn-change events reconcile only that Bot; startup and registry generation/change events reconcile the current owners.
 
 Released-client edit compatibility: existing Apple/Web editors map an unknown kind to cron. To prevent overwriting the saved continuation, BotRegistry rejects replacing an existing after_turn with another kind (`SCHEDULE_AFTER_TURN_REPLACE_REQUIRED`, 409); after_turn prompt/name/enabled updates remain valid. Clock fields on after_turn remain invalid. An intentional clock schedule is created after deleting the old continuation through the existing remove path. This validation protects the saved definition and adds no runtime waiting state. HTTP PUT checks this before members input normalization so released editors receive the explicit error even when their fallback cron expression is empty. POST/MCP replacement is also protected by the owning writer.
+
+## AI stop and one-time schedules
+
+Owner decision, 2026-12-31 JST: when the AI stop ends, every one-time (`once`) schedule whose time passed during the stop **runs**, command and prompt alike. Repeating schedules skip the missed times (unchanged). `after_turn` has no clock time and is unchanged.
+
+```mermaid
+flowchart TD
+  Off[AiControl: stop requested off] --> Prep[scheduler.prepareResume: wait for the running tick]
+  Prep --> Kind{enabled and nextRunAt <= request time}
+  Kind -->|repeating| Skip[skipDue: advance nextRunAt, keep lastRunAt]
+  Kind -->|once| Keep[not touched: stays enabled with its past nextRunAt]
+  Skip --> Save[save paused=false]
+  Keep --> Save
+  Save --> Tick[next runDue, within 15 s]
+  Tick --> Claim[claimDue: disable and set lastRunAt]
+  Claim --> Admit{admission check}
+  Admit -->|passes| Dispatch[command job, or prompt to the Bot]
+  Admit -->|stop arrived| Restore[enableAfterDisable: same once is due again]
+```
+
+No new saved state: a caught-up schedule is an ordinary due `once` (`enabled`, past `nextRunAt`).
+
+| State of a once schedule | Event | Next state |
+| --- | --- | --- |
+| enabled, not yet due | AI stop | unchanged; nothing is claimed while paused (runDue returns) |
+| enabled, not yet due | time passes during the stop | enabled, due |
+| enabled, due | Body restarts during the stop | unchanged (saved schedule, saved paused=true) |
+| enabled, due | resume succeeds | claimed by the next tick: disabled, run once |
+| enabled, due | resume fails (refresh, skip or save) or a new stop arrives before it completes | unchanged; runs at the next successful resume. Repeating schedules may already be skipped |
+| enabled, due | removed or disabled during the stop | never runs |
+| enabled, due | edited during the stop | the edit wins: a future `at` runs then, a past `at` runs at resume |
+| enabled, due | second stop before its claim | unchanged; runs at the next resume |
+| claimed, not dispatched | second stop (admission check before dispatch throws `AI_GLOBAL_PAUSED`, or `BOT_STOPPED` when a stop and a resume both happened during the claim) | enabled, due again (restored in the same members lease, only while the saved revision is still the claimed one; an editor wins). Nothing was sent, so it still runs once. A failure after dispatch started is never restored |
+| running command | second stop | aborted and **not** run again (it may have acted already). No notice: nothing is delivered while stopped. A connected 接続 stays open until the 03:00 removal of the disabled schedule releases it (the first 03:00 JST pass at least 24 h after `lastRunAt`, so 24 to 48 h) |
+| prompt handed to delivery | second stop | the delivery follows execution's stop rule; the schedule does not send it again |
+| running or claimed | Body stop | unchanged rules: not run again; a running command sends the interrupted notice |
+| connected, due | resume | its command runs; exit 0 resolves the 接続 and releases the task, other exits (75 included) notify the lane once ([Connected schedules](#connected-schedules-connect-a164)) |
+| connected, due, task already done / retired / gone | resume | removed without running (unchanged) |
+| once with `template.until` already past | resume | settles once as `deadline passed` (exit 1; the check itself is not run, as the hard deadline says): the connected lane, or the owning Bot (`notify=result`, plain command), is told once |
+
+All caught-up schedules are dispatched in the first tick: commands run side by side, prompts are handed over one after another, in no promised time order.
 
 ## Command result delivery (`notify=result`)
 

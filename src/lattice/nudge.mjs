@@ -139,7 +139,7 @@ export const RETRACT_HOLD_MS = 30 * 60_000
 // A retract-holds.json row that still holds (README "Retract hold"); corrupt or future rows hold nothing. Self-exits by elapsed time.
 export const liveHold = (row, nowMs) => (row?.session === null || typeof row?.session === 'string') && Number.isFinite(row.retractedAt) && nowMs - row.retractedAt >= 0 && nowMs - row.retractedAt < RETRACT_HOLD_MS
 export async function nudgeSweep(charts, { retractHeld = () => false, waits = [], laneOf, log, effect, warned = new Map(), news = null, promptedAt = new Map(), again = new Map(), clock = Date.now, fresh = async entries => entries,
-  unjudged = new Set(), independence = async () => null }) {
+  unjudged = new Set(), independence = async () => null, stoppable = false }) {
   const lanes = new Map(), orphans = new Set(), current = new Set(), out = { charts: charts.length, prompted: 0, skipped: 0, failed: 0 }
   const record = await news?.read().catch(error => (log(`lattice-news-record ${error?.code ?? 'FAILED'}`), null)) ?? null, seen = new Set()
   let recordDirty = false, selfRemoved = null
@@ -248,8 +248,12 @@ export async function nudgeSweep(charts, { retractHeld = () => false, waits = []
     })
     if (!open.length) { skip(bot, 'no-open'); continue }
     const message = nudgeMessage(open, readFailed || geminiWeb.has(bot))
-    const value = await effect('messages.send', { from: 'scheduler', target: bot, message })
+    // README "AI stop" S2: every line of a repeatable prompt is made again by a later sweep; only a Body that answered S1 takes the mark.
+    const repeatable = stoppable && open.every(entry => !entry.news && !entry.reassign)
+    const value = await effect('messages.send', { from: 'scheduler', target: bot, message, ...repeatable ? { repeatable } : {} })
       .catch(error => ({ delivery: 'error', code: error?.code }))
+    // AI stop began during this tick: nothing advances and nothing more is started.
+    if (value?.delivery === 'stopped') { log(`lattice-nudge-send ${bot} stopped`); await flush(); return out }
     if (['running', 'steered', 'queued', 'delivered', 'answered'].includes(value?.delivery)) {
       log(`lattice-nudge-send ${bot} prompted ${value.delivery}`)
       out.prompted++
