@@ -429,3 +429,19 @@ test('rulesRevision composes only when a material changed (F60)', async t => {
   assert.notEqual(await revision(), first)
   assert.equal(composed, 4)
 })
+
+test('owner language passes the request and result checks, with and without the field, and reaches the instructions', async t => {
+  const writes = []
+  const f = await fixture(t, async (method, params) => {
+    if (method === 'global.writeInstructions') writes.push(params.body)
+    return method === 'project.readPreviousSession' ? '' : undefined
+  })
+  const { owner } = await f.request('owner.update', { changes: { language: 'ja' } }, { ...context, ownerWrite: true })
+  assert.equal(owner.language, 'ja')
+  assert.ok(writes.at(-1).includes('ユーザーの言語: Japanese (ja)'))
+  validateMembersResult('owner.update', { owner })
+  const { language, ...older } = owner
+  validateMembersResult('owner.read', { owner: older })
+  for (const value of ['xx', 1, null]) await assert.rejects(f.request('owner.update', { changes: { language: value } }, { ...context, ownerWrite: true }), /OWNER_LANGUAGE_INVALID/)
+  assert.equal(normalizeMembersError(new Error('OWNER_LANGUAGE_INVALID')).status, 400)
+})

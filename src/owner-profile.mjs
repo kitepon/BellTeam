@@ -3,8 +3,11 @@ import { join } from 'node:path'
 
 import { exists, writeAtomic } from './json-file.mjs'
 
-const FIELDS = new Set(['name', 'profile', 'avatar', 'xUrl', 'githubUrl', 'links'])
+const FIELDS = new Set(['name', 'profile', 'avatar', 'xUrl', 'githubUrl', 'links', 'language'])
 export const DEFAULT_OWNER_NAME = 'オーナー'
+// The locale ids of config/i18n-locales.json, kept here because no release package carries that file (parity: owner-profile test).
+export const USER_LANGUAGES = Object.freeze('ja en zh-Hans zh-Hant ko es es-419 fr fr-CA de it pt-BR pt-PT nl ru uk pl tr vi th id ms hi bn ta te mr gu kn ml pa ca cs da el fi hr hu nb ro sk sl sv'.split(' '))
+const languageNames = new Intl.DisplayNames(['en'], { type: 'language' })
 const DEFAULT_PROFILE = Object.freeze({
   schema: 'bellteam.owner-profile.v1',
   name: DEFAULT_OWNER_NAME,
@@ -13,6 +16,7 @@ const DEFAULT_PROFILE = Object.freeze({
   xUrl: '',
   githubUrl: '',
   links: [],
+  language: '',
 })
 
 export class OwnerProfile {
@@ -43,6 +47,8 @@ export class OwnerProfile {
     for (const key of Object.keys(changes)) {
       if (!FIELDS.has(key)) throw new Error(`OWNER_PROFILE_FIELD_INVALID: ${key}`)
     }
+    // A read turns an unknown stored id into ''; only a save refuses it.
+    if ('language' in changes && changes.language !== '' && !USER_LANGUAGES.includes(changes.language)) throw new Error('OWNER_LANGUAGE_INVALID')
     const profile = normalize({ ...await this.get(), ...changes })
     await writeAtomic(this.path, profile)
     return profile
@@ -57,6 +63,7 @@ export function ownerInstructions(owner) {
     '# オーナー情報',
     '',
     `名前: 「${owner.name}」`,
+    `ユーザーの言語: ${owner.language ? `${languageNames.of(owner.language)} (${owner.language})` : '未設定（ユーザーが書いた言語を使う）'}`,
     `プロフィール: 「${owner.profile || '未設定'}」`,
     `X: ${owner.xUrl || '未設定'}`,
     `GitHub: ${owner.githubUrl || '未設定'}`,
@@ -78,7 +85,8 @@ function normalize(value) {
   const githubUrl = profileUrl(value.githubUrl ?? '', new Set(['github.com']), 'OWNER_GITHUB_URL_INVALID')
   if (!Array.isArray(value.links) || value.links.length > 20) throw new Error('OWNER_LINKS_INVALID')
   const links = value.links.map(link => normalizeLink(link))
-  return { schema: 'bellteam.owner-profile.v1', name, profile, avatar, xUrl, githubUrl, links }
+  const language = USER_LANGUAGES.includes(value.language) ? value.language : ''
+  return { schema: 'bellteam.owner-profile.v1', name, profile, avatar, xUrl, githubUrl, links, language }
 }
 
 function normalizeLink(value) {

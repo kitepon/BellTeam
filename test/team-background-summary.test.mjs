@@ -512,3 +512,20 @@ test('a refused model is probed for cursor only and remembered for the current r
   outcome = 'failed'; assert.equal(await summary.refused(selection), false)
   await summary.close()
 })
+
+test('the summary instruction names the user language read at each run; not set stays Japanese', async () => {
+  let language
+  const prompts = []
+  const run = createBackgroundSummaryRunner({ project: '/unused', userLanguage: async () => language,
+    models: { forHarness: async () => ({ models: [{ id: 'm', efforts: [] }] }) },
+    captureRuntime: async () => ({ components: { 'runtime-codex': { origin: 'builtin' } } }),
+    runner: async (_executable, args) => {
+      prompts.push(args.at(-1))
+      return { stdout: '{"type":"item.completed","item":{"type":"agent_message","text":"ok"}}\n{"type":"turn.completed"}\n' }
+    } })
+  for (language of [undefined, 'ja', 'fr']) await run({ harness: 'codex', model: 'm', reasoningEffort: '' }, '{}')
+  assert.equal(prompts[0], prompts[1])
+  assert.match(prompts[0], /日本語の短い句/)
+  assert.match(prompts[2], /Frenchの短い句.*必ずFrenchで/s)
+  await run.close()
+})

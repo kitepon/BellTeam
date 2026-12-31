@@ -458,7 +458,7 @@ test('F9 O1: the Bot that added a startable Owner-lane task is told once, the ca
   await h.core.refresh({ since: 0 }, h.effect)
   assert.deepEqual(seat.log.map(item => item.target), ['bot-823b56e9', 'bot-7b140b27', 'bot-823b56e9']) // t2 has no addedBy: the chart creator (bot-7b140b27) is told
   assert.match(seat.log[0].message, /Lattice bellteam p1\/t1/u)
-  assert.match(seat.log[0].message, /language the user rules give/u)
+  assert.match(seat.log[0].message, /language line in the Owner information/u)
   assert.deepEqual(h.calls.filter(([m]) => m === 'lattice.link').map(([, p]) => p.taskId), ['t1', 't2', 't6'])
   assert.ok(!h.calls.some(([m]) => m.startsWith('decisions.')), 'the module files nothing')
   const record = JSON.parse(h.files.get('owner-told.json')).items

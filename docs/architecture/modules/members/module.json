@@ -127,6 +127,7 @@
     "docs/adr/0007-owner-profile-finalization.md",
     "docs/architecture/registry-details.md",
     "docs/profile-avatars.md",
+    "docs/architecture/owner-language.md",
     "evidence/owner-profile/acceptance-matrix.md",
     "evidence/owner-profile/deployment.md",
     "evidence/owner-profile/implementation.md",

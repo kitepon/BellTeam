@@ -49,7 +49,7 @@ export const memberReadTools = [
   },
   {
     name: 'get_owner_profile',
-    description: 'BellTeamのオーナーについて、現在の名前、プロフィール、X、GitHub、その他の情報源を取得する。',
+    description: 'BellTeamのオーナーについて、現在の名前、プロフィール、X、GitHub、その他の情報源、AIが話す言語を取得する。',
     inputSchema: objectSchema({}),
   },
   {
