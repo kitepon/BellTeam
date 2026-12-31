@@ -353,6 +353,8 @@ The observe goes through `client ?? this.client` (both routed by `RemoteSeats.ro
 
 The check comes only after a read, so a turn that ended before the terminal went down still delivers its answer: that read returns `done`. It can take up to one wait (600 s) after the terminal returns. A loop that never lost a wait never observes.
 
+### Lost hop: function
+
 ```mermaid
 flowchart LR
   Wait["ssh ... aiterm-wait (receipt cursor)"] -->|"JSON"| Out["outcome"]
@@ -363,6 +365,22 @@ flowchart LR
   Observe -->|"seat there: lost = false / unproven"| Wait
   Out -->|"timeout / running, not lost"| Wait
 ```
+
+### Lost hop: data flow
+
+```mermaid
+flowchart LR
+  Receipt["job receipt (session_id, launch_id, cursor, wait_process)"] --> Follow["#followTurn (memory: n, lost)"]
+  Follow -->|"wait_process"| Hop["ssh"] --> Remote["aiterm-wait on the terminal: reads the turn record"]
+  Remote -->|"one JSON line (outcome, launch_id)"| Follow
+  Hop -->|"exit 255, waitLayer ssh"| Follow
+  Follow -->|"session_id"| Observe["pty_observe: client ?? this.client"]
+  Observe -->|"exists, state, launch_id"| Follow
+  Job["job.seatClosing (restart / removal)"] --> Follow
+  Follow -->|"result, AITERM_TURN_CLOSED or BOT_STOPPED"| Delivery["delivery job"]
+```
+
+### Lost hop: state
 
 ```mermaid
 stateDiagram-v2
