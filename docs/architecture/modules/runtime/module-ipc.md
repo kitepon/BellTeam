@@ -91,7 +91,7 @@ flowchart LR
 
 The Body does not use `beginOperation`: `running=` lists the three longest, which long-lived requests would fill. `ops=` shows the requests started last, `sync=` the synchronous call that held the thread. An unwrapped call is not named; the counters still separate memory wait from I/O.
 
-Artifact closures in `scripts/web_gateway_artifact.py` that gain `src/loop-stall-log.mjs`: `diagnostics` (entry) and `EXECUTION_FILES` (holds `seat-process.mjs`); `CONVERSATION_FILES` has it already.
+Artifact closures in `scripts/web_gateway_artifact.py` that gain `src/loop-stall-log.mjs`: `diagnostics` (entry) and `EXECUTION_FILES` (holds `seat-process.mjs`); `CONVERSATION_FILES` has it already. The same change adds `uses {module:'conversation', port:'loop-stall-log'}` to `modules/diagnostics/module.json` (agreed by the diagnostics owner, 2026-12-31). The diagnostics child has no `noteOperation` call, so its `ops=` stays empty.
 
 ## Records between halves that ship apart (2026-11-18, a399)
 
