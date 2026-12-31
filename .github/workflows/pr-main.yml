@@ -27,6 +27,23 @@ jobs:
       - name: Stateful PR diff gate
         if: github.event_name == 'pull_request'
         run: node scripts/validate-stateful-tables.mjs --diff "origin/${{ github.base_ref }}"
+      # Pull request: refused for a mismatch between diagram and code that it adds (1), or when a tool could not run (2).
+      # Skipped only when every changed file is text or a picture. npm ci --prefix diagrams is the whole setup.
+      - name: Diagrams match the code
+        if: github.event_name == 'pull_request'
+        run: |
+          CHANGED=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+          if ! printf '%s\n' "$CHANGED" | grep -qvE '\.(md|txt|png|jpe?g|gif|svg|webp)$|^LICENSE$|^$'; then
+            echo "docs/assets only: diagrams check skipped"; exit 0
+          fi
+          npm ci --prefix diagrams
+          node diagrams/bin/diagrams.mjs check --base "origin/${{ github.base_ref }}"
+      # Push to main has no base to compare with: only that the merged model is still valid.
+      - name: Diagram model is valid
+        if: github.event_name == 'push'
+        run: |
+          npm ci --prefix diagrams
+          node diagrams/bin/diagrams.mjs model > /dev/null
 
   unit-tests:
     name: Unit tests and resx parity
