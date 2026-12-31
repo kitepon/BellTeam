@@ -406,7 +406,10 @@ export class AitermClient {
       const rawLaunch = result._meta?.[LAUNCH_ERROR_META]
       const token = value => typeof value === 'string' && /^[A-Za-z0-9_.-]{1,64}$/u.test(value) ? value : null
       if (name === 'agent_launch' && !error.launchRefusal && rawLaunch && typeof rawLaunch === 'object')
-        error.launchMeta = { code: token(rawLaunch.code), phase: token(rawLaunch.phase), effect: token(rawLaunch.effect), action: typeof rawLaunch.action === 'string' }
+        error.launchMeta = { code: token(rawLaunch.code), phase: token(rawLaunch.phase), effect: token(rawLaunch.effect), action: typeof rawLaunch.action === 'string',
+          // Aiterm's vendor launcher cause (fork.md "Kept reason"), present only on that phase.
+          ...Object.fromEntries(['launch_stage', 'error_name', 'cause_code', 'probe', 'probe_code', 'leading_code']
+            .map(key => [key, token(rawLaunch[key])]).filter(([, value]) => value)) }
       if (name === 'agent_launch' && (args.require_existing_resume === true || !error.launchRefusal)) error.metaKeys = Object.keys(result._meta ?? {}).filter(key => /^aiterm\/[a-z_]{1,40}$/u.test(key)).slice(0, 12)
       if (resumeFailed?.schema === 'aiterm.agent-resume-error.v1' && resumeFailed.code === 'AGENT_RESUME_FAILED') {
         const token = value => typeof value === 'string' && /^[a-z0-9_.-]{1,64}$/u.test(value) ? value : null

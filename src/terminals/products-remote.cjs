@@ -6,9 +6,9 @@ const fs = require('fs'), os = require('os'), path = require('path'), http = req
 const INSTALL_MS = 8 * 60_000, LOCK_MS = 10 * 60_000
 
 // KiteRecall pin and its uv.lock (`uv export --locked --no-dev --no-emit-project --no-hashes`): a new pin changes all three together.
-const RECALL = '0.4.1'
+const RECALL = '0.5.1'
 const RECALL_ARCHIVE = 'https://github.com/kitepon/kiterecall/archive/'
-const RECALL_SOURCE = `${RECALL_ARCHIVE}bab3ea7b7ff1e3f14a21f9a89aaa36e6292aee59.tar.gz`
+const RECALL_SOURCE = `${RECALL_ARCHIVE}e1f0b6a2188b1c45a1543b1c1bc681c606a74fbe.tar.gz`
 const RECALL_LOCK = `anyio==4.15.1
 certifi==2026.10.18
 filelock==4.3.0

@@ -38,6 +38,7 @@ const reports = {
   LATTICE_UNAVAILABLE: ['warn', 'Latticeの読み書きを LATTICE_UNAVAILABLE で断った（どの経路かはdiagnostic_logの先頭の語。同じ語と呼び名は1分に1行）'],
   REMOTE_SEAT_LISTEN_FAILED: ['warn', '外の席のMCP入口（127.0.0.1の専用ポート）を開けなかった（理由はdiagnostic_log。次の外の席の起動で開け直す）'],
   REMOTE_SEAT_RESUME_REFUSED: ['warn', '外の席の会話を再開できなかった（理由はdiagnostic_log）'],
+  FORK_LAUNCH_REFUSED: ['warn', '分身の起動に失敗した（理由はdiagnostic_log）'],
   RUNNING_EXCLUSIONS_UNAVAILABLE: ['warn', '稼働中の除外設定を読み取れず、プロセスを稼働中に数えられなかった'],
   RESTART_ACTIVITY_UNAVAILABLE: ['warn', '本体の再起動後の再開に使う作業記録を読み書きできなかった'],
   RESTART_RESUME_FAILED: ['warn', '本体の再起動前に動いていた席の会話を再開できなかった（理由はdiagnostic_logのcause_code）'],

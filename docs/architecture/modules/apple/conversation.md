@@ -195,6 +195,64 @@ stateDiagram-v2
 | Older page fails | rows kept | rows kept | rows kept | rows kept |
 | Background / app restart | offset kept while the view lives; a rebuilt list opens Following | same | motion ends, then as above | dropped |
 
+### List host: SwiftUI sizes an untransformed view
+
+SwiftUI sets the frame of the representable's view, and UIKit leaves `frame` undefined under a non-identity transform. So that view is `ConversationListView`, a plain untransformed `UIView` whose only subview is the flipped `ConversationCollectionView`. This contract violation is not a proven cause of the build 298 freeze.
+
+#### List host function
+
+```mermaid
+flowchart TD
+  Make["makeUIView: build the list at zero frame, flip it, put it in the host"] --> Fit["ConversationListView.fitList: write the list's bounds.size and center when they differ"]
+  Update["updateUIView: fitList first, then rows, insets, offset requests"] --> Fit
+  Pass["host layoutSubviews"] --> Fit
+  Pass --> Record["LayoutWatch: host figures, numbers only"]
+```
+
+#### List host data flow
+
+```mermaid
+flowchart LR
+  SwiftUI["SwiftUI layout"] -->|"sets frame"| Host["ConversationListView (identity transform)"]
+  Host -->|"layoutSubviews: bounds.size and center, only when different; bounds.origin kept"| List["ConversationCollectionView (scale 1, -1)"]
+  List -->|"layout attributes: bounds, center, transform"| Cells["ConversationCell (scale 1, -1)"]
+  Coordinator["ConversationList.Coordinator"] -->|"rows, insets, offset"| List
+  Host -->|"host pass, host size, window size, safe area, in transition"| Watch["LayoutWatch"]
+  List -->|"pass, offset set"| Watch
+```
+
+| Port | Contract |
+| --- | --- |
+| Entry | `makeUIView` returns the host; `updateUIView` calls `host.fitList()` before anything that lays out the list, and reaches it through `host.list` |
+| Host invariants | `autoresizesSubviews = false`, list `autoresizingMask = []`, no Auto Layout constraints, `list.frame` never read or written. A host resized back to zero is written too |
+| Input | The host's bounds, from SwiftUI only |
+| Output | The list's `bounds.size` and `center`. No `frame` of the list is written by app code or SwiftUI |
+| State owner | Size: SwiftUI, then the host. Offset and insets: the list, as in the table above |
+| Upward | Nothing: the host has no `intrinsicContentSize` or `sizeThatFits` from the list, so the list cannot change the host's size |
+| Failure | A zero-size host gives a zero-size list, which stays hidden until its first pass with visible rows (unchanged) |
+
+#### List host state
+
+```mermaid
+stateDiagram-v2
+  [*] --> Unsized: host made, list at zero size
+  Unsized --> Fitted: host pass with a non-zero size
+  Fitted --> Stale: SwiftUI changes the host size
+  Stale --> Fitted: host pass writes the list's size and center
+  Fitted --> Fitted: host pass, nothing differs, nothing written
+```
+
+| Event | Unsized | Fitted | Stale |
+| --- | --- | --- | --- |
+| Host pass or `updateUIView` | writes, -> Fitted (stays Unsized at zero size) | writes nothing | writes size and center, -> Fitted |
+| SwiftUI changes the host size | - | -> Stale | stays Stale |
+| Inset or offset change in the list | stays | stays: the host size does not depend on it | stays |
+| View removed or app restarted | released | released | released |
+
+The host pass writes only downward and only differences, so it cannot drive itself: a repeated pass with the same size writes nothing. `ConversationCell`s are placed by UIKit through `bounds`/`center`; their `contentView` effect transforms are set and returned to identity in the same main-thread turn (the model value is identity between turns).
+
+Not proven until seen on screen (m1): `adjustedContentInset` and the navigation bar's scroll-edge behaviour are the same with the list one level down; reading position through keyboard and window height changes; rotation and Duo fold.
+
 Kept behaviour: pulling more than 60 pt past the far end (the top of the history) refreshes once nothing older is left and nothing is loading (a spinner there replaces `UIRefreshControl`, which a flipped list cannot use); older pages load only while the user scrolls up or when the rows do not fill the view; `scrollsToTop` is off, so a status-bar tap does not jump to the newest edge.
 
 Tests: `NewestFirstListTests` (arithmetic, entrance rows), `ConversationScrollUITests`. Not proven on screen: Mac wheel and trackpad direction and indicator in the flipped list; context menu preview and text selection in flipped cells; VoiceOver order; anchor correction during coasting; the far-end refresh with a trackpad.
