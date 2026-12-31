@@ -2,11 +2,12 @@
 // The selectors below are each one constant; GEMINI_WEB_SELECTOR_BROKEN names the one that missed. Input, send button and reply nodes were seen on the live service (gw10 probe).
 export const SEL = {
   input: 'rich-textarea .ql-editor, div[contenteditable="true"][role="textbox"]',
-  // Send and stop are looked up only inside the composer (input-area-v2): a notebook title with 送信 / Send / Stop labels a sidebar button too.
-  // Live 2026-12-31: gem-icon-button.send-button > button, and the same element gains .stop while generating.
-  send: 'input-area-v2 .send-button:not(.stop) button, input-area-v2 button.send-button:not(.stop)',
+  // Send and stop are looked up only inside the composer: a notebook title with 送信 / Send / Stop labels a sidebar button too. Both page forms are live:
+  // signed out (2026-12-31): input-area-v2, gem-icon-button.send-button > button, and the same element gains .stop while generating.
+  // signed in (2027-01-01): no input-area-v2 and hashed classes; the composer is a <form> with button[data-test-id="send-button"], replaced by "stop-button" while generating.
+  send: 'input-area-v2 .send-button:not(.stop) button, input-area-v2 button.send-button:not(.stop), form button[data-test-id="send-button"]',
   sendLabel: 'input-area-v2 button[aria-label*="送信"], input-area-v2 button[aria-label*="Send"]', // only when no class matches
-  stop: 'input-area-v2 .send-button.stop button, input-area-v2 button.stop, input-area-v2 button[data-test-id="stop-button"], input-area-v2 button[aria-label*="停止"], input-area-v2 button[aria-label*="Stop"]',
+  stop: 'input-area-v2 .send-button.stop button, input-area-v2 button.stop, input-area-v2 button[data-test-id="stop-button"], input-area-v2 button[aria-label*="停止"], input-area-v2 button[aria-label*="Stop"], form button[data-test-id="stop-button"]',
   // Thinking models render their reasoning in model-thoughts (also a .markdown): only the final answer counts.
   // gw23: the new frontend has no .markdown: each reply is section[data-test-id=model-response] (text div + an action-button div). The older .markdown form is kept.
   reply: 'section[data-test-id="model-response"], model-response .markdown:not(model-thoughts *), message-content .markdown:not(model-thoughts *)',

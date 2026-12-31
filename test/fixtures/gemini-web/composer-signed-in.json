@@ -1,0 +1,110 @@
+{
+ "t": "body",
+ "c": [
+  {
+   "t": "nav",
+   "c": [
+    {
+     "t": "button",
+     "a": {
+      "aria-label": "「個人情報・外部送信 Send Stop 停止」に関するその他のオプション"
+     },
+     "r": [
+      10,
+      40,
+      24,
+      24
+     ]
+    }
+   ]
+  },
+  {
+   "t": "form",
+   "r": [
+    300,
+    650,
+    700,
+    100
+   ],
+   "c": [
+    {
+     "t": "div",
+     "c": [
+      {
+       "t": "div",
+       "a": {
+        "contenteditable": "true",
+        "role": "textbox"
+       },
+       "r": [
+        320,
+        660,
+        600,
+        40
+       ]
+      }
+     ]
+    },
+    {
+     "t": "div",
+     "c": [
+      {
+       "t": "button",
+       "a": {
+        "aria-label": "入力メニューを開いて、アップロード タイプを選択します",
+        "type": "button"
+       },
+       "r": [
+        320,
+        700,
+        36,
+        36
+       ]
+      },
+      {
+       "t": "button",
+       "a": {
+        "aria-label": "選択したモデル: Carbon",
+        "data-test-id": "bard-mode-menu-button",
+        "type": "button"
+       },
+       "r": [
+        700,
+        700,
+        80,
+        36
+       ]
+      },
+      {
+       "t": "button",
+       "a": {
+        "aria-label": "音声入力",
+        "type": "button"
+       },
+       "r": [
+        850,
+        700,
+        36,
+        36
+       ]
+      },
+      {
+       "t": "button",
+       "a": {
+        "aria-label": "メッセージを送信",
+        "data-test-id": "send-button",
+        "type": "submit"
+       },
+       "r": [
+        900,
+        700,
+        36,
+        36
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
