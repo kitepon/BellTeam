@@ -13,34 +13,761 @@ model {
     p_kitetab_launcher = port 'kitetab-launcher' { metadata { entry 'src/kitetab-launcher.mjs' } }
     p_runtime_home = port 'runtime-home' { metadata { entry 'src/runtime-home.mjs' } }
     p_auth_mediation_relay = port 'auth-mediation relay' { metadata { entry 'src/auth-mediation-relay.mjs' } }
+    jobs = store 'updater job and operation ledger'
+    adoption = store 'module release adoption records'
+    releases = store 'immutable release folders'
+    cliFiles = store 'seat CLI registration files'
+    retentionPolicy = store 'retention policy.json'
+    resumeData = store 'resume volume'
+    restorePoints = store 'NAS restore points'
+    gitconfig = store 'shared gitconfig'
+    skills = store 'shared skill folders'
+    executionAdoption = store 'execution-release.json'
+    p_memory_process = port 'memory-process' { metadata { entry 'src/memory-process.mjs#createMemoryProcess' } }
+    p_body_updater = port 'body-updater' { metadata { entry 'scripts/container-update-service.py#ContainerUpdater' } }
     p_assembly = port 'files that only integration puts together at the start' { metadata { entry ['src/aiterm-generation-client.mjs', 'src/approval-box-parent-effects.mjs', 'src/auth-mediation-effects.mjs', 'src/body-quiesce.mjs', 'src/configuration-state-anchor.mjs', 'src/container-update-client.mjs', 'src/conversation-assets.mjs', 'src/conversation-process.mjs', 'src/execution-adoption.mjs', 'src/execution-loader.mjs', 'src/gemini-web-mount.mjs', 'src/http-mcp-servers-api.mjs', 'src/http-retention-api.mjs', 'src/install-config.mjs', 'src/members-process.mjs', 'src/members-release.mjs', 'src/members-runtime-effects.mjs', 'src/memory-release.mjs', 'src/notifications-process.mjs', 'src/notifications-release.mjs', 'src/retention/audit.mjs', 'src/retention/drive.mjs', 'src/retention/lattice.mjs', 'src/retention/nas.mjs', 'src/retention/projects.mjs', 'src/retention/run.mjs', 'src/retention/transcripts.mjs', 'src/retention/work-folders.mjs', 'src/usage-process.mjs', 'src/web-gateway-release.mjs'] } }
+
+    boot = part 'Body start and stop' {
+      metadata { source ['src/supervisor.mjs', 'src/lifecycle.mjs', 'src/body-quiesce.mjs', 'scripts/server-start.c'] }
+    }
+    resume = part 'Resume after a restart' {
+      metadata { source ['src/resume-policy.mjs', 'src/resume-pipe.mjs', 'src/resume-storage.mjs', 'src/resume-boot.mjs', 'src/resume-install-plan.mjs', 'src/aiterm-state-compat.mjs', 'src/run-resume-store.mjs', 'src/runtime-resume.mjs', 'distribution/server/install-resume-state.sh', 'scripts/verify-resume-runtime.py'] }
+    }
+    runner = part 'Shared module runner' {
+      metadata { source ['src/module-ipc.mjs', 'src/module-locks.mjs', 'src/module-process.mjs', 'src/module-child-restart.mjs', 'src/module-exchange-diagnostic.mjs', 'src/module-release.mjs', 'src/module-streams.mjs', 'src/module-ready-probe.mjs', 'src/notifications-locks.mjs', 'src/usage-locks.mjs', 'src/diagnostics-locks.mjs', 'src/members-locks.mjs', 'src/conversation-locks.mjs', 'src/work-graph-locks.mjs', 'src/lattice-locks.mjs', 'scripts/module-start.c'] }
+    }
+    children = part 'Parent side of each module child' {
+      metadata { source ['src/memory-process.mjs', 'src/notifications-process.mjs', 'src/notifications-ipc.mjs', 'src/members-process.mjs', 'src/members-ipc.mjs', 'src/members-runtime-effects.mjs', 'src/conversation-process.mjs', 'src/conversation-ipc.mjs', 'src/conversation-assets.mjs', 'src/usage-process.mjs', 'src/diagnostics-process.mjs', 'src/lattice-process.mjs', 'src/work-graph-process.mjs', 'src/approval-box-parent-process.mjs', 'src/approval-box-parent-effects.mjs', 'src/auth-mediation-process.mjs', 'src/auth-mediation-effects.mjs', 'src/auth-mediation-relay.mjs', 'src/execution-loader.mjs', 'src/execution-adoption.mjs', 'src/gemini-web-mount.mjs', 'scripts/notifications-start.c', 'scripts/conversation-start.c', 'scripts/usage-start.c', 'scripts/diagnostics-start.c', 'scripts/work-graph-start.c', 'scripts/lattice-start.c', 'scripts/approval-box-extension-start.c', 'scripts/auth-mediation-start.c'] }
+    }
+    gateway = part 'Web gateway and module releases: install and read' {
+      metadata { source ['src/web-gateway-release.mjs', 'src/web-gateway-install-plan.mjs', 'scripts/install-web-gateway-release.py'] }
+    }
+    release = part 'Module releases: install, verify, probe' {
+      metadata { source ['src/members-release.mjs', 'src/memory-release.mjs', 'src/notifications-release.mjs', 'src/members-install-plan.mjs', 'src/memory-install-plan.mjs', 'src/notifications-install-plan.mjs', 'src/conversation-install-plan.mjs', 'src/usage-install-plan.mjs', 'src/execution-install-plan.mjs', 'src/diagnostics-install-plan.mjs', 'src/lattice-install-plan.mjs', 'src/work-graph-install-plan.mjs', 'scripts/install-members-release.py', 'scripts/install-memory-release.py', 'scripts/install-notifications-release.py', 'scripts/install-conversation-release.py', 'scripts/install-usage-release.py', 'scripts/install-execution-release.py', 'scripts/install-diagnostics-release.py', 'scripts/install-lattice-release.py', 'scripts/install-work-graph-release.py', 'scripts/install-approval-box-extension-release.py', 'scripts/install-auth-mediation-release.py', 'scripts/verify-work-graph.py', 'scripts/verify-lattice.py', 'scripts/verify-approval-box-extension.py', 'scripts/verify-auth-mediation.py', 'scripts/verify-runtime.py', 'scripts/runtime_update.py', 'scripts/probe-members-runtime.mjs', 'scripts/probe-notifications-runtime.mjs'] }
+    }
+    moduleUpdate = part 'Host module update service' {
+      metadata { source ['scripts/module-update-service.py', 'scripts/module-update-compose.mjs', 'scripts/module-worker-termination.py'] }
+    }
+    bodyUpdate = part 'Body container update' {
+      metadata { source ['src/container-update-client.mjs', 'scripts/container-update-compose.mjs', 'scripts/read-container-update-normal.mjs', 'scripts/body-preflight.mjs', 'scripts/body-quiesce-helper.mjs'] }
+    }
+    state = part 'Server install, state transfer and backup' {
+      metadata { source ['src/server-state-transfer.mjs', 'src/server-state-ownership.mjs', 'src/server-state-writers.mjs', 'src/configuration-state-anchor.mjs', 'src/install-config.mjs', 'distribution/server/install.sh', 'scripts/archive-live-volume.py', 'scripts/save-deploy-restore-point.py', 'scripts/cleanup-deploy-images.py', 'scripts/assert-state-writers-stopped.sh', 'scripts/auth-mediation/vendor-host-start.sh'] }
+    }
+    seat = part 'Short-lived seat processes' {
+      metadata { source ['src/seat-runtime.mjs', 'src/seat-process.mjs', 'src/seat-command.mjs', 'src/seat-stream.mjs', 'src/aiterm-generation-client.mjs', 'src/members-project-files.mjs', 'src/project-docs.mjs', 'src/runtime-home.mjs'] }
+    }
+    environment = part 'Bot environment and skills' {
+      metadata { source ['src/bot-environment.mjs', 'src/bundled-skills.mjs', 'scripts/smoke-bot-environment.mjs', 'integrations/assign-owner/who-owns.mjs'] }
+    }
+    cli = part 'CLI registration and launchers' {
+      metadata { source ['src/harness-config.mjs', 'src/harness-entries.mjs', 'src/rtk-hooks.mjs', 'src/aiterm-hooks.mjs', 'src/aiterm-native.mjs', 'src/cursor-instructions.mjs', 'src/personal-mcp-store.mjs', 'src/mcp-inventory.mjs', 'src/http-mcp-servers-api.mjs', 'src/user-tools.mjs', 'src/run-user-tool.mjs', 'src/usage-cli-effects.mjs', 'src/kitetab-launcher.mjs', 'src/throughline-runner.mjs', 'scripts/update-cursor.sh', 'scripts/cursor-update-entrypoint.sh'] }
+    }
+    selection = part 'Component selection' {
+      metadata { source ['src/runtime-selection.mjs', 'scripts/runtime-exec.mjs'] }
+    }
+    retention = part 'Data retention' {
+      metadata { source ['src/retention/', 'src/http-retention-api.mjs'] }
+    }
+    hostUpdater = part 'Host updater service for the Body container' {
+      metadata { source ['scripts/container-update-host.py', 'scripts/container-update-service.py', 'scripts/install-container-update-code.py'] }
+    }
+    childEntry = part 'Fixed entry of the members child' {
+      metadata { source ['src/members-entry.mjs', 'scripts/members-start.c'] }
+    }
+    seatEntry = part 'Programs run as the seat user' {
+      metadata { source ['src/run-seat-runtime.mjs', 'src/run-seat-command.mjs', 'src/run-seat-setup.mjs', 'src/run-seat-character-sheet.mjs', 'src/run-seat-aiterm-launch.mjs', 'src/run-aiterm-mcp.mjs', 'src/run-memory-runtime.mjs', 'scripts/seat-exec.c'] }
+    }
   }
 
-  runtime -[unclassified]-> conversation.p_loop_stall_log
-  runtime -[unclassified]-> members.p_registry
-  runtime -[unclassified]-> distribution.p_image
-  runtime -[unclassified]-> mcp-lazy.p_relay
-  runtime -[unclassified]-> execution.p_members_admission
-  runtime -[unclassified]-> distribution.p_runtime_artifact
-  runtime -[unclassified]-> aiterm.p_exports_setup_node_setup_integrations_execution_
-  runtime -[unclassified]-> aiterm.p_exports_state_compat_json_resume_state_cli
-  runtime -[unclassified]-> aiterm.p_harness_entries_aiterm_setup
-  runtime -[unclassified]-> throughline.p_context_cli
-  runtime -[unclassified]-> throughline.p_storage_throughline_home_locate_export
-  runtime -[unclassified]-> approval-box.p_harness_entries_approval_box
-  runtime -[unclassified]-> bridge.p_mcp_mcp
-  runtime -[unclassified]-> testgate.p_registration_v1_item_in_rtk_harness_entries_json
-  runtime -[unclassified]-> rtk.p_harness_entries_json
-  runtime -[unclassified]-> ratchet.p_bellteam_harness_entries_v1_ratchet
-  runtime -[unclassified]-> members.p_process_waits
-  runtime -[unclassified]-> kitetab.p_relay_cli
-  runtime -[unclassified]-> browser.p_browser_cdp
-  runtime -[unclassified]-> integration.p_seat_name
+  runtime.environment -[wire]-> system.p_programs 'git and the diagrams command' {
+    metadata { caller 'integrations/assign-owner/who-owns.mjs' }
+  }
+  runtime.state -[wire]-> throughline.p_storage_throughline_home_locate_export 'storage locate and export' {
+    metadata { caller 'scripts/archive-live-volume.py#throughline_export' }
+  }
+  runtime.bodyUpdate -[wire]-> runtime.moduleUpdate 'dry run of the worker termination' {
+    metadata { caller 'scripts/body-preflight.mjs#main' callee 'scripts/module-worker-termination.py' }
+  }
+  runtime.bodyUpdate -[wire]-> runtime.boot 'UNIX socket: quiesce' {
+    metadata { caller 'scripts/body-quiesce-helper.mjs#requestQuiesce' callee 'src/body-quiesce.mjs#listenBodyQuiesce' }
+  }
+  runtime.boot -[wire]-> runtime.bodyUpdate 'quiesce socket' {
+    metadata { caller 'src/body-quiesce.mjs#listenBodyQuiesce' callee 'scripts/body-quiesce-helper.mjs#requestQuiesce' }
+  }
+  runtime.state -[wire]-> system.p_programs 'docker' {
+    metadata { caller 'scripts/cleanup-deploy-images.py#remove_image' }
+  }
+  runtime.hostUpdater -[wire]-> system.p_programs 'docker and docker compose' {
+    metadata { caller 'scripts/container-update-host.py#HostUpdater' }
+  }
+  runtime.hostUpdater -[wire]-> system.p_internet 'release downloads' {
+    metadata { caller 'scripts/container-update-host.py#install_publication' }
+  }
+  runtime.hostUpdater -[wire]-> system.p_programs 'docker: worker container' {
+    metadata { caller 'scripts/container-update-service.py' }
+  }
+  runtime.hostUpdater -[wire]-> system.p_programs 'docker: root code from the image' {
+    metadata { caller 'scripts/install-container-update-code.py#_publish' }
+  }
+  runtime.gateway -[wire]-> runtime.release 'verifier process' {
+    metadata { caller 'scripts/install-web-gateway-release.py#verify' callee 'scripts/verify-runtime.py' }
+  }
+  runtime.moduleUpdate -[wire]-> runtime.release 'verifier process' {
+    metadata { caller 'scripts/module-update-service.py#ModuleUpdater' callee 'scripts/verify-runtime.py' }
+  }
+  runtime.moduleUpdate -[wire]-> system.p_programs 'docker' {
+    metadata { caller 'scripts/module-worker-termination.py#Switch' }
+  }
+  runtime.release -[wire]-> runtime.childEntry 'probe: starts the fixed entry' {
+    metadata { caller 'scripts/probe-members-runtime.mjs' callee 'src/members-entry.mjs' }
+  }
+  runtime.release -[wire]-> usage.p_child 'probe: starts the fixed entry' {
+    metadata { caller 'scripts/probe-notifications-runtime.mjs' callee 'src/notifications-entry.mjs' }
+  }
+  runtime.selection -[wire]-> system.p_programs 'the selected CLI binary' {
+    metadata { caller 'scripts/runtime-exec.mjs' }
+  }
+  runtime.state -[wire]-> system.p_programs 'findmnt, tar and docker' {
+    metadata { caller 'scripts/save-deploy-restore-point.py#archive' }
+  }
+  runtime.environment -[wire]-> system.p_programs 'sh and sudo' {
+    metadata { caller 'scripts/smoke-bot-environment.mjs' }
+  }
+  runtime.resume -[wire]-> system.p_programs 'docker' {
+    metadata { caller 'scripts/verify-resume-runtime.py#main' }
+  }
+  runtime.children -[wire]-> system.p_programs 'the declared program' {
+    metadata { caller 'src/auth-mediation-relay.mjs#createAuthMediationRelay' }
+  }
+  runtime.environment -[wire]-> system.p_programs 'bash: setup.sh and env.sh' {
+    metadata { caller 'src/bot-environment.mjs#restoreBotEnvironments' }
+  }
+  runtime.bodyUpdate -[wire]-> runtime.hostUpdater 'UNIX socket: update requests' {
+    metadata { caller 'src/container-update-client.mjs#createContainerUpdateClient' callee 'scripts/container-update-host.py' }
+  }
+  runtime.cli -[wire]-> system.p_programs 'the seat CLIs' {
+    metadata { caller 'src/harness-config.mjs#configureHarnesses' }
+  }
+  runtime.cli -[wire]-> system.p_programs 'claude and grok MCP registration' {
+    metadata { caller 'src/harness-entries.mjs#configureHarnessEntries' }
+  }
+  runtime.cli -[wire]-> aiterm.p_harness_entries_aiterm_setup 'harness-entries command' {
+    metadata { caller 'src/harness-entries.mjs#readCommandEntries' }
+  }
+  runtime.cli -[wire]-> throughline.p_context_cli 'harness-entries command' {
+    metadata { caller 'src/harness-entries.mjs#readCommandEntries' }
+  }
+  runtime.cli -[wire]-> approval-box.p_harness_entries_approval_box 'harness entries' {
+    metadata { caller 'src/harness-entries.mjs#configureHarnessEntries' }
+  }
+  runtime.cli -[wire]-> rtk.p_harness_entries_json 'harness-entries.json' {
+    metadata { caller 'src/harness-entries.mjs#configureHarnessEntries' }
+  }
+  runtime.cli -[wire]-> testgate.p_registration_v1_item_in_rtk_harness_entries_json 'registration item of that file' {
+    metadata { caller 'src/harness-entries.mjs#configureHarnessEntries' }
+  }
+  runtime.cli -[wire]-> ratchet.p_bellteam_harness_entries_v1_ratchet 'harness-entries.json' {
+    metadata { caller 'src/harness-entries.mjs#configureHarnessEntries' callee 'integrations/ratchet/harness-entries.json' }
+  }
+  runtime.cli -[wire]-> mcp-lazy.p_relay 'wrap-entry' {
+    metadata { caller 'src/harness-entries.mjs#wrapEntry' }
+  }
+  runtime.cli -[wire]-> kitetab.p_relay_cli 'relay and commands' {
+    metadata { caller 'src/kitetab-launcher.mjs#ensureRelay' }
+  }
+  runtime.cli -[wire]-> system.p_programs 'flock' {
+    metadata { caller 'src/kitetab-launcher.mjs#run' }
+  }
+  runtime.cli -[wire]-> browser.p_browser_cdp 'CDP address handed to the relay' {
+    metadata { caller 'src/kitetab-launcher.mjs#ensureRelay' callee 'src/browser/cdp-proxy.mjs#createCdpProxy' }
+  }
+  runtime.children -[wire]-> runtime.childEntry 'starts the fixed entry; private IPC' {
+    metadata { caller 'src/members-process.mjs#createMembersProcess' callee 'src/members-entry.mjs' }
+  }
+  runtime.seat -[wire]-> system.p_programs 'git init' {
+    metadata { caller 'src/members-project-files.mjs#operateMembersProject' }
+  }
+  runtime.children -[wire]-> usage.p_child 'starts the fixed entry; private IPC' {
+    metadata { caller 'src/notifications-process.mjs#createNotificationsProcess' callee 'src/notifications-entry.mjs' }
+  }
+  runtime.resume -[wire]-> aiterm.p_exports_state_compat_json_resume_state_cli 'resume-state CLI over a pipe' {
+    metadata { caller 'src/resume-pipe.mjs#runResumePipe' }
+  }
+  runtime.retention -[wire]-> system.p_internet 'Google sign-in and Drive' {
+    metadata { caller 'src/retention/drive.mjs#createDriveDestination' }
+  }
+  runtime.retention -[wire]-> system.p_programs 'tar' {
+    metadata { caller 'src/retention/lattice.mjs#createLatticeRetention' }
+  }
+  runtime.retention -[wire]-> system.p_programs 'git in projects' {
+    metadata { caller 'src/retention/projects-seat.mjs' }
+  }
+  runtime.retention -[wire]-> system.p_programs 'rclone' {
+    metadata { caller 'src/retention/rclone.mjs#createRclone' }
+  }
+  runtime.retention -[wire]-> system.p_programs 'codex app-server and agy' {
+    metadata { caller 'src/retention/transcripts-seat.mjs#deleteThreads' }
+  }
+  runtime.retention -[wire]-> system.p_programs 'git in work folders' {
+    metadata { caller 'src/retention/work-folders-seat.mjs' }
+  }
+  runtime.retention -[wire]-> system.p_programs 'tar as the seat user' {
+    metadata { caller 'src/retention/work-folders.mjs#tarStream' }
+  }
+  runtime.cli -[wire]-> system.p_programs 'codex app-server' {
+    metadata { caller 'src/rtk-hooks.mjs#codexAppServer' }
+  }
+  runtime.seatEntry -[wire]-> aiterm.p_exports_setup_node_setup_integrations_execution_ 'starts the Aiterm MCP server' {
+    metadata { caller 'src/run-aiterm-mcp.mjs' }
+  }
+  runtime.seatEntry -[wire]-> system.p_programs 'the seat command' {
+    metadata { caller 'src/run-seat-command.mjs#run' }
+  }
+  runtime.seatEntry -[wire]-> system.p_programs 'bash: setup.sh' {
+    metadata { caller 'src/run-seat-setup.mjs' }
+  }
+  runtime.cli -[wire]-> system.p_programs 'the user tool' {
+    metadata { caller 'src/run-user-tool.mjs' }
+  }
+  runtime.cli -[wire]-> system.p_internet 'user HTTP MCP server' {
+    metadata { caller 'src/run-user-tool.mjs' }
+  }
+  runtime.seat -[wire]-> runtime.seatEntry 'sudo into the seat user' {
+    metadata { caller 'src/seat-process.mjs#createSeatProcessRunner' callee 'scripts/seat-exec.c' }
+  }
+  runtime.seat -[wire]-> runtime.seatEntry 'sudo into the seat user: streams' {
+    metadata { caller 'src/seat-stream.mjs#createSeatStreamRunner' callee 'scripts/seat-exec.c' }
+  }
+  runtime.state -[wire]-> system.p_programs 'docker' {
+    metadata { caller 'src/server-state-transfer.mjs' }
+  }
+  runtime.cli -[wire]-> throughline.p_context_cli 'observer-check' {
+    metadata { caller 'src/throughline-runner.mjs#runObserverCommand' }
+  }
+  runtime.cli -[wire]-> aiterm.p_exports_setup_node_setup_integrations_execution_ 'loads the installed modules' {
+    metadata { caller 'src/aiterm-hooks.mjs#aitermRelay' }
+  }
+  runtime.runner -[wire]-> conversation.p_child 'starts the fixed entry; private IPC' {
+    metadata { caller 'src/module-process.mjs#createModuleProcess' callee 'src/conversation-entry.mjs' }
+  }
+  runtime.runner -[wire]-> usage.p_child 'starts the fixed entry; private IPC' {
+    metadata { caller 'src/module-process.mjs#createModuleProcess' callee 'src/usage-entry.mjs' }
+  }
+  runtime.runner -[wire]-> diagnostics.p_child 'starts the fixed entry; private IPC' {
+    metadata { caller 'src/module-process.mjs#createModuleProcess' callee 'src/diagnostics-entry.mjs' }
+  }
+  runtime.runner -[wire]-> work-graph.p_work_graph 'starts the fixed entry; private IPC' {
+    metadata { caller 'src/module-process.mjs#createModuleProcess' callee 'src/work-graph-entry.mjs' }
+  }
+  runtime.runner -[wire]-> lattice.p_child 'starts the fixed entry; private IPC' {
+    metadata { caller 'src/module-process.mjs#createModuleProcess' callee 'src/lattice-entry.mjs' }
+  }
+  runtime.runner -[wire]-> approval-box-extension.p_child 'starts the fixed entry; private IPC' {
+    metadata { caller 'src/module-process.mjs#createModuleProcess' callee 'src/approval-box-extension-entry.mjs' }
+  }
+  runtime.runner -[wire]-> auth-mediation.p_child 'starts the fixed entry; private IPC' {
+    metadata { caller 'src/module-process.mjs#createModuleProcess' callee 'src/auth-mediation-entry.mjs' }
+  }
+  runtime.bodyUpdate -[calls]-> execution.p_state_compat
+  runtime.bodyUpdate -[calls]-> runtime.boot
+  runtime.bodyUpdate -[calls]-> runtime.gateway
+  runtime.bodyUpdate -[calls]-> runtime.moduleUpdate
+  runtime.boot -[calls]-> integration.p_child
+  runtime.boot -[calls]-> runtime.resume
+  runtime.childEntry -[calls]-> conversation.p_loop_stall_log
+  runtime.childEntry -[calls]-> members.p_child
+  runtime.childEntry -[calls]-> runtime.children
+  runtime.children -[calls]-> approval-box-extension.p_approval_box_port_p1_approvals_decisions_file_re
+  runtime.children -[calls]-> approval-box-extension.p_child
+  runtime.children -[calls]-> auth-mediation.p_child
+  runtime.children -[calls]-> auth-mediation.p_protocol
+  runtime.children -[calls]-> conversation.p_child
+  runtime.children -[calls]-> conversation.p_images
+  runtime.children -[calls]-> conversation.p_messages
+  runtime.children -[calls]-> diagnostics.p_child
+  runtime.children -[calls]-> execution.p_members_admission
+  runtime.children -[calls]-> integration.p_json_file
+  runtime.children -[calls]-> lattice.p_child
+  runtime.children -[calls]-> lattice.p_protocol
+  runtime.children -[calls]-> members.p_child
+  runtime.children -[calls]-> memory.p_child
+  runtime.children -[calls]-> runtime.gateway
+  runtime.children -[calls]-> runtime.release
+  runtime.children -[calls]-> runtime.runner
+  runtime.children -[calls]-> runtime.seat
+  runtime.children -[calls]-> usage.p_child
+  runtime.children -[calls]-> usage.p_notify
+  runtime.children -[calls]-> work-graph.p_work_graph
+  runtime.cli -[calls]-> distribution.p_distribution_profile
+  runtime.cli -[calls]-> integration.p_http_mcp
+  runtime.cli -[calls]-> integration.p_http_response
+  runtime.cli -[calls]-> integration.p_json_file
+  runtime.cli -[calls]-> integration.p_seat_name
+  runtime.cli -[calls]-> runtime.environment
+  runtime.cli -[calls]-> runtime.resume
+  runtime.cli -[calls]-> runtime.seat
+  runtime.cli -[calls]-> runtime.selection
+  runtime.environment -[calls]-> members.p_schedules
+  runtime.environment -[calls]-> runtime.resume
+  runtime.environment -[calls]-> runtime.seat
+  runtime.environment -[calls]-> runtime.state
+  runtime.gateway -[calls]-> members.p_child
+  runtime.gateway -[calls]-> memory.p_state_compatibility
+  runtime.gateway -[calls]-> runtime.state
+  runtime.release -[calls]-> distribution.p_module_artifact
+  runtime.release -[calls]-> distribution.p_web_gateway_artifact
+  runtime.release -[calls]-> execution.p_members_admission
+  runtime.release -[calls]-> members.p_child
+  runtime.release -[calls]-> memory.p_state_compatibility
+  runtime.release -[calls]-> runtime.children
+  runtime.release -[calls]-> runtime.gateway
+  runtime.resume -[calls]-> runtime.cli
+  runtime.resume -[calls]-> runtime.seat
+  runtime.resume -[calls]-> runtime.selection
+  runtime.resume -[calls]-> runtime.state
+  runtime.retention -[calls]-> integration.p_http_response
+  runtime.retention -[calls]-> integration.p_json_file
+  runtime.retention -[calls]-> runtime.seat
+  runtime.runner -[calls]-> integration.p_json_file
+  runtime.runner -[calls]-> runtime.children
+  runtime.runner -[calls]-> runtime.gateway
+  runtime.seat -[calls]-> conversation.p_images
+  runtime.seat -[calls]-> conversation.p_loop_stall_log
+  runtime.seat -[calls]-> members.p_instructions
+  runtime.seat -[calls]-> runtime.children
+  runtime.seat -[calls]-> runtime.cli
+  runtime.seat -[calls]-> runtime.environment
+  runtime.seat -[calls]-> runtime.resume
+  runtime.seatEntry -[calls]-> conversation.p_images
+  runtime.seatEntry -[calls]-> execution.p_accounts
+  runtime.seatEntry -[calls]-> execution.p_aiterm_client
+  runtime.seatEntry -[calls]-> execution.p_errors
+  runtime.seatEntry -[calls]-> members.p_instructions
+  runtime.seatEntry -[calls]-> members.p_registry
+  runtime.seatEntry -[calls]-> memory.p_child
+  runtime.seatEntry -[calls]-> runtime.cli
+  runtime.seatEntry -[calls]-> runtime.environment
+  runtime.seatEntry -[calls]-> runtime.resume
+  runtime.seatEntry -[calls]-> runtime.seat
+  runtime.seatEntry -[calls]-> terminals.p_paths
+  runtime.state -[calls]-> execution.p_state_compat
+  distribution -[injected]-> runtime.p_body_updater {
+    metadata { caller 'scripts/emergency-body.py#load_module' callee 'scripts/container-update-service.py#ContainerUpdater' }
+  }
+  runtime.hostUpdater -[writes]-> runtime.jobs {
+    metadata { caller 'scripts/container-update-host.py#HostUpdater' }
+  }
+  runtime.runner -[writes]-> runtime.adoption {
+    metadata { caller 'src/module-process.mjs#createModuleProcess' }
+  }
+  runtime.gateway -[writes]-> runtime.releases {
+    metadata { caller 'scripts/install-web-gateway-release.py#publish' }
+  }
+  runtime.cli -[writes]-> runtime.cliFiles {
+    metadata { caller 'src/harness-entries.mjs#configureHarnessEntries' }
+  }
+  runtime.retention -[writes]-> runtime.retentionPolicy {
+    metadata { caller 'src/retention/policy.mjs#savePolicy' }
+  }
+  runtime.resume -[writes]-> runtime.resumeData {
+    metadata { caller 'src/resume-storage.mjs' }
+  }
+  runtime.state -[writes]-> runtime.restorePoints {
+    metadata { caller 'scripts/save-deploy-restore-point.py#main' }
+  }
+  runtime.environment -[writes]-> runtime.gitconfig {
+    metadata { caller 'src/bot-environment.mjs#ensureSharedGitConfig' }
+  }
+  runtime.environment -[writes]-> runtime.skills {
+    metadata { caller 'src/bundled-skills.mjs#installBundledSkills' }
+  }
+  runtime.children -[writes]-> runtime.executionAdoption {
+    metadata { caller 'src/execution-adoption.mjs#createExecutionAdoptionStore' }
+  }
+  runtime.state -[wire]-> runtime.bodyUpdate 'docker exec of the quiesce helper' {
+    metadata { caller 'distribution/server/install.sh' callee 'scripts/body-quiesce-helper.mjs' }
+  }
+  runtime.retention -[injected]-> conversation.p_retention {
+    metadata { caller 'src/retention/run.mjs#createRetention' callee 'src/chat-retention.mjs#createChatRetention' }
+  }
+  runtime.retention -[injected]-> auth-mediation.p_audit_retention_archive_parent_only_retention_li {
+    metadata { caller 'src/retention/audit.mjs#createAuditRetention' callee 'src/auth-mediation/audit-log.mjs#retentionList' }
+  }
+  runtime.bodyUpdate -[wire]-> runtime.moduleUpdate 'UNIX socket: module installer' {
+    metadata { caller 'src/container-update-client.mjs#createContainerUpdateClient' callee 'scripts/module-update-service.py' }
+  }
 }
 
 views {
   view runtime_function of runtime {
     title '実行環境・更新復旧'
     include *, * -> runtime, runtime -> *
+  }
+  dynamic view runtime_bundled_skills {
+    title 'Bundled skills are placed at CLI setup'
+    runtime.cli -> runtime.environment 'configureHarnesses: installBundledSkills'
+    runtime.environment -> runtime.skills 'each image skill folder placed on its own, with marker .bellteam-bundled; a failed folder is reported and the next goes on'
+  }
+
+  dynamic view runtime_cli_registration {
+    title 'The seat CLI settings are written for the current Bots'
+    runtime.seat -> runtime.cli 'run-seat-runtime: configureHarnesses / writeHarnessConfig, one short seat process at a time'
+    runtime.cli -> aiterm.p_exports_setup_node_setup_integrations_execution_ 'registration values from the installed Aiterm modules'
+    runtime.cli -> runtime.cliFiles 'BellTeam and call bridge entries: only the managed section is rewritten; opencode.json gets Aiterm only'
+    runtime.cli -> system.p_programs 'install or hook commands of the CLIs'
+    runtime.seat <- runtime.cli 'done, or the original error'
+  }
+
+  dynamic view runtime_cli_entries {
+    title 'Product harness entries: one writer for each CLI file'
+    runtime.cli -> aiterm.p_harness_entries_aiterm_setup 'harness-entries --json'
+    runtime.cli -> throughline.p_context_cli '--version, then harness-entries (--antigravity from 0.23.0)'
+    runtime.cli -> rtk.p_harness_entries_json 'read harness-entries.json'
+    runtime.cli -> testgate.p_registration_v1_item_in_rtk_harness_entries_json 'item owned by command or owns.commandIncludes, replaced at its position'
+    runtime.cli -> ratchet.p_bellteam_harness_entries_v1_ratchet 'read'
+    runtime.cli -> approval-box.p_harness_entries_approval_box 'read'
+    runtime.cli -> mcp-lazy.p_relay 'wrap-entry for each MCP server entry'
+    runtime.cli -> system.p_programs 'claude and grok mcp add / remove'
+    runtime.cli -> runtime.cliFiles 'hooks, MCP entries and permissions, atomically; applied.json records them'
+    runtime.cli -> system.p_programs 'codex app-server trusts the moved hook positions'
+  }
+
+  dynamic view runtime_cli_installed {
+    title 'The list of personal MCPs is applied and the harness files follow'
+    runtime.cli -> integration.p_json_file 'save state/personal-mcps.json'
+    runtime.seat -> runtime.cli 'run-seat-runtime: configureHarnesses with personalMcps (also after a CLI was installed or found)'
+    runtime.cli -> runtime.cliFiles 'the five harness configs, applied.json entries and tombstones'
+  }
+
+  dynamic view runtime_kitetab {
+    title 'A seat uses the browser through bellteam-kitetab'
+    runtime.cli -> system.p_programs 'flock per Bot'
+    runtime.cli -> kitetab.p_relay_cli 'start or reuse one detached relay per Bot, then run mcp or ab for that Bot'
+    runtime.cli -> browser.p_browser_cdp 'the relay is given the Body CDP upgrade address and the seat header'
+  }
+
+  dynamic view runtime_gitconfig {
+    title 'Git settings shared by all seats'
+    runtime.environment -> runtime.gitconfig 'ensureSharedGitConfig: missing user defaults, and the HOME link when absent'
+    runtime.seat -> runtime.environment 'baseBotEnvironment sets GIT_CONFIG_SYSTEM to the shared file'
+    runtime.seat <- runtime.environment 'seat environment'
+  }
+
+  dynamic view runtime_user_cli_place {
+    title 'A CLI is installed into the user place'
+    runtime.cli -> runtime.seat 'usage-cli-effects: cli.install or cli.probe asked by usage (fixed vendor command table)'
+    runtime.seat -> runtime.seatEntry 'sudo seat entry, run-seat-command on /home/bell with the base environment'
+    runtime.seatEntry -> system.p_programs 'the vendor installer writes into /home/bell/.local; only the exit code comes back'
+  }
+
+  dynamic view runtime_seat_operation {
+    title 'A short seat operation'
+    runtime.seat -> runtime.seatEntry 'sudo -n fixed entry: clean FDs and environment, change to UID/GID 1000, base or configured environment'
+    runtime.seatEntry -> runtime.cli 'allowed operation on project, instructions and CLI settings'
+    runtime.seatEntry -> runtime.environment 'project environment'
+    runtime.seat <- runtime.seatEntry 'JSON result or safe error; images on their own stream'
+  }
+
+  dynamic view runtime_clone_launch {
+    title 'A clone seat is launched'
+    runtime.seatEntry -> runtime.resume 'seat policy'
+    runtime.seatEntry -> execution.p_aiterm_client 'agent_launch with cwd project/work/.clones/<cloneId> and THROUGHLINE_ variables; anything else is refused as SEAT_LAUNCH_ARGUMENTS'
+  }
+
+  dynamic view runtime_memory_runner {
+    title 'Memory work runs in a short seat process of the adopted version'
+    runtime.seat -> runtime.children 'SeatRuntime.memory: createMemoryProcess'
+    runtime.children -> memory.p_child 'createMemoryService with dispatch'
+    runtime.children -> runtime.release 'prepare the adopted memory release; drain all short children before a change'
+    runtime.children -> runtime.seat 'fixed seat entry, base environment'
+    runtime.seat -> runtime.seatEntry 'run-memory-runtime of the builtin or the pinned release'
+    runtime.seatEntry -> memory.p_child 'dispatcher of the same version on the existing database and notes'
+    runtime.seat <- runtime.seatEntry 'result or original error after all stdio and the process closed'
+  }
+
+  dynamic view runtime_body_start {
+    title 'The Body starts'
+    runtime.boot -> runtime.resume 'adoptRuntimeResume before bootstrap is loaded'
+    runtime.boot -> integration.p_child 'createApplicationRuntime; SIGINT and SIGTERM are registered before start'
+    runtime.boot -> runtime.bodyUpdate 'quiesce socket listens in /run/bellteam-server/quiesce (0700)'
+  }
+
+  dynamic view runtime_body_shutdown {
+    title 'The Body stops'
+    runtime.boot -> integration.p_child 'SIGTERM: runtime.stop(); no new startup step or dispatch, onShutdownSignal bounded 10 s, lattice stops, then wait and schedule commands, intake, listeners, user tools, work graph / approval box / lattice, conversation, auth relay, members and usage; the public gateway is closed last'
+    runtime.boot <- integration.p_child 'collected close failures; what still holds the event loop is logged after 3 s'
+  }
+
+  dynamic view runtime_quiesce {
+    title 'The installer asks the old Body to quiesce before stopping it'
+    runtime.state -> runtime.bodyUpdate 'install.sh runs the fixed helper in the old Body with a deadline'
+    runtime.bodyUpdate -> runtime.boot 'one request over the UNIX socket'
+    runtime.bodyUpdate <- runtime.boot 'drained, deadline or unsupported; no answer counts as unconfirmed'
+    runtime.state -> system.p_programs 'docker stop --time 30 of that container, whatever the answer'
+  }
+
+  dynamic view runtime_oom_bias {
+    title 'The kernel prefers seat processes when memory runs out'
+    runtime.seat -> runtime.seatEntry 'seat-exec writes oom_score_adj 1000, then UID 1000; every seat child inherits it'
+    runtime.children -> runtime.seat 'the auth relay is launched with BELLTEAM_OOM_BIAS=0'
+    runtime.seat -> runtime.seatEntry 'run-seat-command writes 0 for that launch, so the key holder, relay and parent Aiterm are kept'
+    runtime.seatEntry -> system.p_programs 'the command'
+  }
+
+  dynamic view runtime_throughline_run {
+    title 'Throughline is run by the server'
+    runtime.cli -> runtime.selection 'captureRuntime: the runtime-throughline binary'
+    runtime.cli -> runtime.seat 'seat user, installation root as cwd, base environment'
+    runtime.cli -> throughline.p_context_cli 'observer-check, observer-read, context and ingest commands (the callers are in other modules)'
+  }
+
+  dynamic view runtime_module_start {
+    title 'A module child starts from its fixed entry'
+    runtime.runner -> usage.p_child 'spawn the compiled fixed start program: private shared lock (FD4), one writer lock of the module (FD5), IPC on FD3; here usage'
+    runtime.runner -> diagnostics.p_child 'the same for diagnostics'
+    runtime.runner -> conversation.p_child 'the same for conversation'
+    runtime.runner -> work-graph.p_work_graph 'the same for work graph'
+    runtime.runner -> lattice.p_child 'the same for lattice'
+    runtime.runner -> approval-box-extension.p_child 'the same for the approval box extension'
+    runtime.runner -> auth-mediation.p_child 'the same for auth mediation'
+  }
+
+  dynamic view runtime_module_exchange {
+    title 'A module version is exchanged without stopping the Body'
+    runtime.children -> runtime.runner 'replace(version), under the shared exchange mutex'
+    runtime.runner -> runtime.gateway 'prepare: catalog, inventory and state compatibility'
+    runtime.runner -> lattice.p_child 'close admission, drain calls (60 s; lattice reads stay on the old child while writes drain), quiesce, export handover'
+    runtime.runner -> runtime.adoption 'adopt the new version'
+    runtime.runner -> lattice.p_child 'exit, launch the new child with restore, ready within 45 s, resume; new calls waited meanwhile'
+    runtime.children <- runtime.runner 'success, or the old version is restored (without handover when the old child refused or timed out)'
+  }
+
+  dynamic view runtime_module_recovery {
+    title 'A module child that died or failed is brought back'
+    runtime.runner -> runtime.adoption 'read the adopted version'
+    runtime.runner -> conversation.p_child 'after the OS process and pipes closed: back off 1 to 30 s, launch the same version, restore, resume; only the pending callers of the dead child get an unknown outcome'
+    runtime.children <- runtime.runner 'available again; the fifth restart in 30 minutes is reported once'
+  }
+
+  dynamic view runtime_module_catalog {
+    title 'A published module version is checked against this Body'
+    runtime.runner -> runtime.gateway 'prepare current and previous: root receipt, manifest SHA, full inventory and state compatibility'
+    runtime.runner -> runtime.adoption 'keep; a state-incompatible one falls back to the bundled module and the record is rewritten; any other failure fails the start'
+  }
+
+  dynamic view runtime_conversation_child {
+    title 'The conversation child and its effects'
+    runtime.children -> runtime.runner 'createModuleProcess'
+    runtime.runner -> conversation.p_child 'fixed entry: single writer, read-only restore; anonymous IPC, flow credit for streams'
+    runtime.children -> conversation.p_child 'root calls; fixed parent effects and callbacks of the old generation until their real end'
+    runtime.children -> conversation.p_images 'asset bytes on the same HTTP stream; the image delete gate holds a save lease until write close'
+  }
+
+  dynamic view runtime_members_call {
+    title 'A call to the members child'
+    runtime.children -> runtime.childEntry 'root call over anonymous IPC (members-start: private lock and members writer lock)'
+    runtime.childEntry -> members.p_child 'dispatcher, the only writer of members state'
+    runtime.children <- runtime.childEntry 'effect of the same lease (seat runner, CLI queue, execution, conversation, memory) and then the result'
+  }
+
+  dynamic view runtime_members_readpin {
+    title 'A read of members pins its generation'
+    runtime.children -> execution.p_members_admission 'fixed read method entered as a read pin, held until the real completion'
+    runtime.children -> runtime.childEntry 'same IPC call; drain and adoption wait for it, a timeout releases nothing'
+  }
+
+  dynamic view runtime_notifications_start {
+    title 'Notifications run in their own child'
+    runtime.gateway -> runtime.releases 'installer places the verified release (root, immutable)'
+    runtime.children -> runtime.release 'prepare the notifications release'
+    runtime.children -> usage.p_child 'fixed C entry with the notifications lock; closed messages over IPC; quiesce, ready, adoption, resume, then the latest configure'
+  }
+
+  dynamic view runtime_lattice_parent {
+    title 'The parent side of the lattice child'
+    runtime.children -> runtime.runner 'createModuleProcess for lattice'
+    runtime.runner -> lattice.p_child 'root charts / chart / refresh / run / nudge; effects are asked only inside a root call'
+  }
+
+  dynamic view runtime_work_graph_parent {
+    title 'The parent side of the work graph child'
+    runtime.children -> runtime.runner 'createModuleProcess for work graph'
+    runtime.runner -> work-graph.p_work_graph 'root refresh / snapshot; a closed set of effects inside the root call'
+  }
+
+  dynamic view runtime_approval_box_parent {
+    title 'The parent side of the approval box extension child'
+    runtime.children -> runtime.runner 'createModuleProcess for the approval box extension'
+    runtime.runner -> approval-box-extension.p_child 'root calls and refresh {since}; effects: lattice owner task and links, members list, session secret, seat message'
+  }
+
+  dynamic view runtime_auth_mediation_parent {
+    title 'The parent side of auth mediation'
+    runtime.children -> system.p_programs 'the seat relay (relay.py) with container and host sockets, restarted after 1 to 30 s'
+    runtime.children -> runtime.runner 'createModuleProcess for auth mediation'
+    runtime.runner -> auth-mediation.p_child 'exec and admin roots; effects: secrets, seat run, members roots'
+  }
+
+  dynamic view runtime_execution_loader {
+    title 'The execution host factory is loaded from a fixed place'
+    runtime.children -> runtime.gateway 'loadExecutionFactory: builtin, or a release with receipt, manifest and full inventory'
+    runtime.children -> runtime.executionAdoption 'the adopted generation is saved (state/execution-release.json: fsync, rename, then the new root is published)'
+  }
+
+  dynamic view runtime_gateway_release {
+    title 'A web gateway or module release is installed'
+    runtime.gateway -> runtime.release 'root installer: staged bytes, signature and file set checked by the verifier process (scripts/verify-runtime.py)'
+    runtime.gateway -> runtime.releases 'immutable release folder under a component lock; an earlier version stays in place'
+    runtime.runner -> runtime.gateway 'prepare reads receipt, manifest and file bytes again before any adoption'
+  }
+
+  dynamic view runtime_module_install {
+    title 'The bundled module installer places a release'
+    runtime.bodyUpdate -> runtime.moduleUpdate 'plan and start over the module installer socket (16 handlers, the rest wait)'
+    runtime.moduleUpdate -> runtime.release 'independent worker process: download, then the verifier checks signature, runtime and inventory'
+    runtime.moduleUpdate -> runtime.release 'code and receipt are placed in the private volume; the parent then exchanges only that module'
+  }
+
+  dynamic view runtime_module_termination {
+    title 'An old installer worker is ended before the switch'
+    runtime.moduleUpdate -> system.p_programs 'stop and remove only the exact old container after the original operations were matched (restart no, prepare record, receipt)'
+    runtime.moduleUpdate -> runtime.release 'the new service checks the receipt again under the final lock'
+    runtime.bodyUpdate -> runtime.moduleUpdate 'preflight runs the termination as a dry run'
+  }
+
+  dynamic view runtime_container_update {
+    title 'A confirmed Body update outlives the Body'
+    runtime.bodyUpdate -> runtime.hostUpdater 'plan, start, get with one request id over the UNIX socket (retry on a full backlog, 5 s)'
+    runtime.hostUpdater -> runtime.jobs 'catalog checked, plan saved for 5 minutes, operation written before acceptance'
+    runtime.hostUpdater -> system.p_programs 'independent worker container from the same image, one claim'
+    runtime.hostUpdater -> system.p_programs 'worker: installer: prepare, quiesce, stop, maintenance, start, verify container, image, source, health and storage'
+    runtime.hostUpdater -> runtime.jobs 'durable end under the same request id'
+    runtime.bodyUpdate <- runtime.hostUpdater 'the reconnected Body reads the same operation; nothing runs again'
+  }
+
+  dynamic view runtime_update_jobs {
+    title 'Update jobs are stored before the screen is told'
+    runtime.bodyUpdate -> runtime.hostUpdater 'admitJob for each step before HTTP 202'
+    runtime.hostUpdater -> runtime.jobs 'job file: fsync, rename, folder fsync'
+    runtime.bodyUpdate -> runtime.hostUpdater 'start or startModuleInstall with the same job id'
+    runtime.hostUpdater -> runtime.jobs 'downloading, verifying, swapping, ready or failed with a reason'
+    runtime.bodyUpdate -> runtime.hostUpdater 'getJob / listJobs'
+    runtime.bodyUpdate <- runtime.hostUpdater 'stored state and reason'
+  }
+
+  dynamic view runtime_catalog_fetch {
+    title 'The host updater fetches and keeps the catalog'
+    runtime.hostUpdater -> system.p_internet 'release list, catalog and bundle; transient errors retried within 60 s'
+    runtime.hostUpdater -> runtime.jobs 'verified catalog accepted under its lock, superseded releases pruned'
+  }
+
+  dynamic view runtime_runtime_update {
+    title 'A bundled CLI runtime is updated'
+    runtime.bodyUpdate -> runtime.moduleUpdate 'plan and start of the runtime component'
+    runtime.moduleUpdate -> runtime.release 'worker: download, verify (scripts/verify-runtime.py), stage the closure and commit a generation (scripts/runtime_update.py)'
+    runtime.selection -> system.p_programs 'a later launch captures the generation; running ones keep theirs'
+  }
+
+  dynamic view runtime_browser_restart {
+    title 'The browser sidecar is recreated at the Body pin'
+    runtime.bodyUpdate -> runtime.hostUpdater 'restartCompanion for bellteam-browser'
+    runtime.hostUpdater -> system.p_programs 'docker compose up -d --force-recreate at the pinned image; the profile volume stays'
+    runtime.bodyUpdate <- runtime.hostUpdater 'ready or failed in the job ledger'
+  }
+
+  dynamic view runtime_memory_limit {
+    title 'The Body memory limit is changed or carried by an update'
+    runtime.bodyUpdate -> runtime.hostUpdater 'applyMemoryLimit'
+    runtime.hostUpdater -> system.p_programs 'installer recreates the Body with mem_limit and memswap_limit in installation/normal.json; only the box is charged and killed by its own limit'
+  }
+
+  dynamic view runtime_mounts_admission {
+    title 'A new host bind is admitted at a Body swap'
+    runtime.bodyUpdate -> runtime.hostUpdater 'start of an update'
+    runtime.hostUpdater -> system.p_programs 'existing mounts must match exactly; a new absolute bind that overlaps no running destination is admitted and must exist on the new Body, otherwise HOST_UPDATE_STORAGE_BINDING before anything stops'
+  }
+
+  dynamic view runtime_install {
+    title 'Public install: prepare, stop, maintain, start'
+    runtime.state -> system.p_programs 'resolve compose, check storage and volumes, save the previous generation'
+    runtime.state -> runtime.bodyUpdate 'quiesce the old Body with a deadline, then stop it'
+    runtime.state -> system.p_programs 'writer check, state maintenance, Cursor volume, compose up and health wait; recover restores the previous model, and names a blocker if writers remain'
+  }
+
+  dynamic view runtime_state_migration {
+    title 'State is moved to the protected roots'
+    runtime.state -> execution.p_state_compat 'AI control state transfer'
+    runtime.state -> system.p_programs 'verify, exchange, copy and compare all bytes, move records, set owners; on conflict the originals are kept and neither generation starts'
+  }
+
+  dynamic view runtime_restore_point {
+    title 'A backup is taken while the server runs, and restored to a new place'
+    runtime.state -> system.p_programs 'NAS mount and lock checked, image saved once, archive run through the fixed seat entry inside the running Body'
+    runtime.state -> throughline.p_storage_throughline_home_locate_export 'storage locate and export'
+    runtime.state -> runtime.restorePoints 'verified point, the last two kept'
+    runtime.state <- runtime.restorePoints 'restore into a new empty place: paths, links, manifest and databases checked before the rename'
+  }
+
+  dynamic view runtime_image_cleanup {
+    title 'Old images are removed'
+    runtime.state -> system.p_programs 'list containers and images, print the plan, remove without force, check references again'
+  }
+
+  dynamic view runtime_resume {
+    title 'Running work is carried over a Body swap'
+    runtime.resume -> runtime.state 'new volume name fixed for the new model; writers checked'
+    runtime.resume -> aiterm.p_exports_state_compat_json_resume_state_cli 'old state read-only, public checkpoint CLI through a pipe'
+    runtime.resume -> runtime.resumeData 'both exits and SHA checked, fsync, complete generation published'
+    runtime.boot -> runtime.resume 'the new Body, before bootstrap'
+    runtime.resume -> aiterm.p_exports_state_compat_json_resume_state_cli 'restore as the seat user over stdin'
+    runtime.resume -> runtime.resumeData 'adopt the same generation; on failure the originals are kept and the Body does not start normally'
+  }
+
+  dynamic view runtime_aiterm_state {
+    title 'Aiterm state on the same volume at a bundled Body swap'
+    runtime.resume -> system.p_programs 'check the existing volume and that only the old container uses it'
+    runtime.resume -> aiterm.p_exports_state_compat_json_resume_state_cli 'compare state-compat of old and target'
+    runtime.resume -> runtime.resumeData 'reset stores moved aside in the same volume, or a new generation when anything is not confirmed'
+  }
+
+  dynamic view runtime_retention_run {
+    title 'The daily retention run'
+    runtime.retention -> runtime.retentionPolicy 'the Owner saves the settings (HTTP)'
+    runtime.retention <- runtime.retentionPolicy 'daily timer reads them'
+    runtime.retention -> auth-mediation.p_audit_retention_archive_parent_only_retention_li 'audit files: list, read, mark archived'
+    runtime.retention -> conversation.p_retention 'conversation past its period'
+    runtime.retention -> system.p_programs 'list, export, check and remove by data owner; move mode copies through rclone first'
+    runtime.retention -> system.p_internet 'NAS or Google Drive destination'
+  }
+
+  dynamic view runtime_retention_codex {
+    title 'A family of Codex sessions is retired as a whole'
+    runtime.retention -> system.p_programs 'read state and history databases; a family is taken only when every member is old, not held, readable and inside the root'
+    runtime.retention -> system.p_programs 'move mode: copy and check every file, read again, then delete threads through codex app-server, children first'
+  }
+
+  dynamic view runtime_retention_lattice {
+    title 'Archived lattice plans are retired'
+    runtime.retention -> system.p_programs 'the archived plan folder that the lattice port filled (charts, list, export, remove) as one tar.zst'
+    runtime.retention -> system.p_internet 'to the destination'
+  }
+
+  dynamic view runtime_retention_restore {
+    title 'A moved work folder is restored'
+    runtime.retention -> runtime.seat 'restore_work_folder: tar as the seat user'
+    runtime.retention -> system.p_internet 'read the archive from the destination'
+  }
+
+  dynamic view runtime_stall_log {
+    title 'Stall records'
+    runtime.seat -> conversation.p_loop_stall_log 'timeOperation seat.spawn'
+    runtime.childEntry -> conversation.p_loop_stall_log 'the members child watches its own loop'
+  }
+
+  dynamic view runtime_process_wait {
+    title 'A process wait runs a command in the Body'
+    runtime.seat -> runtime.seatEntry 'sh -c COMMAND as the seat user in the owner project (the wait service is in members)'
+    runtime.seatEntry -> system.p_programs 'the command; its tree keeps the seat OOM bias'
   }
 }

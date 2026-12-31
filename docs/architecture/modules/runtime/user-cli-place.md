@@ -22,38 +22,7 @@
 
 ## 機能図
 
-```mermaid
-flowchart LR
-  Button["AIの認証のボタン（Web・Mac・Windows・Linux）"] --> UsageApi[usage: 公開窓 / HarnessAuth]
-  UsageApi --> Child[usage子]
-  Child -->|"effect cli.probe / cli.install {harness}"| Effects["親: usage-cli-effects"]
-  Effects --> Table["vendor表（親だけ）: harness → 公式コマンド（AntigravityはGoogleのLinux installer）"]
-  Effects --> Runner["createUserPlaceRunner: sudo -n seat-exec → run-seat-command(project=/home/bell, base)"]
-  Runner --> Place[("/home/bell/.local（volume cursor-cli）")]
-  Place --> Seats["全席・Aiterm起動: PATH先頭 /home/bell/.local/bin"]
-  Cleanup["起動時 removeSeatClaudeCopies: &lt;project&gt;/.local だけ"] -.->|"置き場は消さない"| Place
-  Image["image: CLIなし（第2列車 2026-11-19）。空の ~/.local/bin だけ（新しいvolumeを席のUID 1000が書けるようにする種）"] -.->|"新しいvolumeの所有を写す"| Place
-```
-
-## データの流れ
-
-```mermaid
-sequenceDiagram
-  participant U as usage子
-  participant P as 親 usage-cli-effects
-  participant R as UserPlaceRunner
-  participant S as seat-exec(uid 1000)
-  participant H as /home/bell/.local
-  U->>P: cli.install {harness}
-  P->>P: harness閉集合・同時1件・10分
-  P->>R: vendor表のコマンド（固定）
-  R->>S: sudo -n seat-exec -- run-seat-command /home/bell --base-environment -- sh -c
-  S->>H: 公式インストーラー（HOME=/home/bell、Antigravityは ~/.local/bin/agy）
-  S-->>R: 終了コード（出力は返さない）
-  P->>R: cli.probe（command -v・--version、Antigravityは agy）
-  R-->>P: 置き場の下か・版
-  P-->>U: {version} か CLI_INSTALL_FAILED/NETWORK/TIMEOUT/UNSUPPORTED
-```
+Flows: dynamic view `runtime_user_cli_place` in [module.c4](module.c4).
 
 ## cli.probe / cli.install
 

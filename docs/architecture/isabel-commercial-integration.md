@@ -18,26 +18,7 @@ Corrections to the task memo: KiteRecall 0.4.0 has **no MV3 extension and no Nat
 
 ## 2. Function diagram
 
-```mermaid
-graph LR
-  subgraph Body["Body container (seats run here)"]
-    SEAT["seat CLI"] --> LA["bellteam-kitetab launcher (runtime, new)"]
-    LA --> KT["kitetab mcp / ab"]
-    KT --> RL["kitetab relay (one per bot)"]
-    RL -->|"P-CDP: filtered CDP upgrade"| BR["browser module (Ink)"]
-    BM["browser-mcp (unchanged)"] --> BR
-  end
-  subgraph SC["bellteam-browser (image and egress rules unchanged)"]
-    CH["Chromium per profile slot on Xvfb"]
-  end
-  BR -->|"/v1/profiles/ensure, /v1/cdp/slot"| CH
-  subgraph T["Desktop / remote terminal (user's own machine)"]
-    TS["seat CLI"] --> KT2["kitetab mcp / ab"] --> RL2["kitetab relay service"] --> UC["user's Chrome"]
-    TS --> AD["agent-desktop mcp"]
-    TS -. "after gate" .-> KR["kiterecall mcp"] --> RL2
-  end
-  TM["terminals upkeep (Crust)"] -->|"install / update pinned versions"| T
-```
+Flows: dynamic view `runtime_kitetab` in [module.c4](modules/runtime/module.c4).
 
 ## 3. Server side (container)
 

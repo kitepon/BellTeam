@@ -4,24 +4,7 @@ Startup, exchange, and retained-child failures use the [single module lifecycle 
 
 runtime所有：エピネル。基準03c952bf。Rootの固定通知契約とWebPush v1.1/b64a `/srv/bellteam/bots/bot-7b140b27/docs/web-push-contract-20261103.md` に従う。[全体図](../diagrams/README.md)→[runtime](README.md)、通知内部は[usage](../usage/README.md)、組立ては[integration](../integration/README.md)、署名供給は[distribution](../distribution/README.md)。同UID1001の協調writerと寿命を分ける。別UIDのOS隔離は残る。
 
-```mermaid
-flowchart TD
-  Install[既installer: --install-notifications / 承認済SHA・source・signer] --> Root[roothelper: private SH + 配置EX / 公式verifier]
-  Root --> Store[notifications/releases/SHA / root immutable]
-  Store --> Reader[prepareNotificationsRelease / protocol2・stateSchema2]
-  Reader --> Controller[通知controller: prepare / quiesce / ready / adoption]
-  Controller --> C[固定非特権C entry / UID1001]
-  C --> Lock[子自身: private SH FD4 / notifications.lock EX FD5]
-  Lock --> Child[通知子 / state・provider・inflight・saving]
-  Facade[Mika facade / 既IDと名前だけ / 未送信buffer256件1MiB] <-->|匿名Node IPC FD3 / 閉じたschema| Child
-  Controller -->|quiesce60秒・未完はresume| Child
-  Controller -->|quiesced後だけexit5秒・ready45秒| Child
-  Config[親唯一settings writer / 両config一回capture・epoch] --> Controller
-  Controller -->|resume ACK後も親受付閉鎖 / latest configure ACK| Child
-  Controller --> Adoption[親: notifications-release.json atomic]
-  Child --> State[既APNs schema1 + Web鍵・登録sidecar2 / 同通知lock]
-  Child -->|診断・ACK / drain中も有効| Diag[親の唯一Diagnostics writer]
-```
+Flows: dynamic view `runtime_notifications_start` in [module.c4](module.c4).
 
 ## 公開sourceと所有
 
@@ -60,7 +43,6 @@ Root WebPushv1.1/b64aにより親子protocol2/stateSchema2。既APNs file1とHTT
 
 両configurationの親snapshot/epochを一回捕捉し、交換中保存を失わず新子受付前に最新設定apply ACKを確認。ready null/status読取で既applyErrorを消さず、成功した同provider設定適用でだけ更新。P1成功群をABI2証明として再利用しない。実送信/鍵発行/Host本番は本工程の許可に含めない。
 
-
 ### 親設定の相関と公開epoch
 
 `configuration()`は設定 `{apns:{enabled,relayUrl}}` を一回で返す（a487n 2026-11-22以降。以前は`webPush:{enabled,subject}`も返した。古い親が送る`webPush`は子が読み捨てる）。親だけがcaptureごとの`configurationEpoch`とprovider別desired/applied/error epochを保持する。`snapshot()/onState`は既status/applyErrorのprovider pairに`configurationEpoch:number`と`appliedEpoch:{apns:number|null,webPush:number|null}`を加える。設定保存側に第二epoch writerを作らない。
@@ -72,7 +54,6 @@ Root WebPushv1.1/b64aにより親子protocol2/stateSchema2。既APNs file1とHTT
 `reserve/replace(versionId,{expectedRelease?})`は正式catalogの固定releaseを送信前にcloneする。P2/S2・source/platform/version・exact4互換をprepare時とquiesce後exit直前に照合し、不一致なら旧子resumeで中止する。通常mainの計画/供給/失効再検証は共通/Hostが所有し、この型一致を公式検証や鮮度の代用にしない。
 
 変更直接境界は新epoch/実dispatcher8、P2へ更新した機構caller15、reader3、current UID rootwriter stub3。新実root1001/公式署名/両nativeは配布担当へ同sourceで接続し、旧P1実物成立から補完しない。
-
 
 異常終了時は[module-processの自動再生成](module-process.md#子だけの自動再生成)と同じtimerを使い、固有の採用版・初期化・意図停止・実終端を保持する。
 
