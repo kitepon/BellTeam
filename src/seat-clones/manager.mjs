@@ -9,8 +9,6 @@ export const FOLD_SETTLE_MS = 60_000
 export const IDLE_STANDBY_MS = 90_000
 const RETRY_MS = [5, 15, 60].map(minutes => minutes * 60_000)
 const RETENTION_MS = 24 * 60 * 60_000
-// No clone starts or is reused this long after the latest clone start of the Bot (README §5.1).
-const CLONE_GRACE_MS = 50_000
 // AGAIN_MIN of the nudge: how long a clone that took nothing keeps the same tasks from counting again.
 const BACKOFF_MS = [1, 5, 15].map(minutes => minutes * 60_000)
 const UNCONFIRMED_MS = 10 * 60_000
@@ -216,14 +214,10 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     fold(clone, reason)
   }
 
-  // The latest clone start of the Bot: a dispatch, a reuse, or a seat that began to work.
-  const stamp = botId => { (data.spawns[botId] ??= { backoff: {} }).at = now() }
-
   const outcome = async (clone, state, error) => {
     if (data.clones[clone.cloneId] !== clone) return
     if (clone.state !== state) return
     if (!error) {
-      stamp(clone.botId)
       if (state === 'resuming') clone.zeroTurnLaunches = clone.turnsSinceLaunch ? 0 : clone.zeroTurnLaunches + 1
       clone.turnsSinceLaunch = 0
       return move(clone, 'running')
@@ -261,10 +255,13 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   const offerable = async botId => {
     const bot = await members.bot(botId)
     if (!bot || bot.terminalId || data.stopped || barred.has(botId)
-      || all().some(clone => clone.botId === botId && LAUNCHED.has(clone.state) && !keysOf(clone).length && !clone.turns)) return null
+      || busyClones(botId).some(clone => clone.state === 'settling' || !keysOf(clone).length)) return null
     return bot
   }
-  const paced = botId => { const at = data.spawns[botId]?.at; return at <= now() && now() - at < CLONE_GRACE_MS }
+  // Seat clones that hold no new clone back only once started (README §5.1); standby ones are judged apart.
+  const busyClones = botId => all().filter(clone => clone.botId === botId && (LAUNCHED.has(clone.state) || clone.state === 'settling'))
+  // Started: a key in progress, or confirmed and not ended. An unread key keeps the last answer.
+  const started = clone => clone.state !== 'settling' && Object.values(clone.keys).some(key => key.live ?? key.confirmed)
   const wake = clone => {
     if (clone.state !== 'standby') return
     delete clone.idleSince
@@ -298,7 +295,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     const backoff = data.spawns[botId]?.backoff ?? {}
     for (const key of Object.keys(backoff)) if (!readyKeys.includes(key)) delete backoff[key]
     const bot = await offerable(botId)
-    const open = bot && !paced(botId) ? readyKeys.filter(key => !drawingKeys.includes(key) && !leaseFor(key) && !backedOff(botId, key)) : []
+    const open = bot ? readyKeys.filter(key => !drawingKeys.includes(key) && !leaseFor(key) && !backedOff(botId, key)) : []
     const keys = [...new Set([...readyKeys, ...inProgressCloneTasks.map(task => task.taskKey)])]
     await save()
     return {
@@ -317,11 +314,16 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     if (!bot) return null
     // A seat launched with another harness than the Bot now has is not reused.
     for (const clone of standbys(botId)) if (clone.bot.harness !== bot.harness) await retire(clone, 'harness_changed')
-    if (paced(botId)) return null
     const warm = await reusable(bot)
     const candidates = readyTasks.filter(task => !leaseFor(task.taskKey) && !backedOff(botId, task.taskKey))
     if (!candidates.length) return null
-    const states = await taskStates([...new Set(candidates.flatMap(task => [task.taskKey, ...task.conflict?.conflictsWith ?? []]))])
+    // A bind or confirm during the read below marks its key again, and that key then keeps its own answer.
+    for (const clone of busyClones(botId)) for (const key of Object.values(clone.keys)) touched.delete(key)
+    const states = await taskStates([...new Set([...candidates.flatMap(task => [task.taskKey, ...task.conflict?.conflictsWith ?? []]),
+      ...busyClones(botId).flatMap(keysOf)])])
+    const busy = busyClones(botId)
+    for (const clone of busy) readKeys(clone, states)
+    if (!busy.every(started)) return null
     const demand = candidates.filter(task => {
       const state = states[task.taskKey]
       return state?.status === 'ready' && state.holderSession == null
@@ -331,6 +333,8 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     const offered = demand.map(task => task.taskKey)
     // A lock-free bind may have taken the standby clone during the reads above.
     if (warm && waiting(warm)) return reuse(warm, prompt, offered)
+    // A standby clone is itself a seat without a task: none is created beside it.
+    if (all().some(clone => clone.botId === botId && clone.state === 'standby')) return null
     const cloneId = newId()
     const clone = {
       cloneId, number: freeNumber(botId), botId, sessionName: cloneSessionName(botId, cloneId),
@@ -340,7 +344,6 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       state: 'spawning', startedAt: now(), turnIds: [],
     }
     data.clones[cloneId] = clone
-    stamp(botId)
     await save()
     try { await workspace.createWorkspace(clone.cloneDir, taskText(clone)) }
     catch (error) { log('workspace', error); await discard(clone); return null }
@@ -354,7 +357,6 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     Object.assign(clone, { prompt, reusePrompt: [REUSE_TEXT, prompt].filter(Boolean).join('\n\n'), offered, warm: false }, restAssignment())
     delete clone.idleSince
     move(clone, 'running')
-    stamp(clone.botId)
     await save()
     // CLONE_TASK.md carries this assignment too.
     await workspace.createWorkspace(clone.cloneDir, taskText(clone)).catch(error => log('workspace', error))
@@ -369,7 +371,6 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   // An unknown effect stays running; the idle nudge sends the same text again.
   const reuseOutcome = async (clone, idleSince, error) => {
     if (data.clones[clone.cloneId] !== clone) return
-    if (!error) stamp(clone.botId)
     if (clone.state !== 'running') return
     sends.delete(clone.cloneId)
     // A turn that ended while the send was in flight was left to this.
@@ -581,6 +582,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
         continue
       }
       if (task.holderSession === clone.sessionName || task.status !== 'ready') { key.confirmed = true; clone.everStarted = true }
+      key.live = task.status === 'in-progress' || Boolean(key.confirmed) && !ended(key, task)
       if (task.evidence) key.evidence = task.evidence
     }
   }
@@ -627,10 +629,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       readKeys(clone, states)
       if (launches.has(clone.cloneId)) return
       const { state } = await execution.cloneStatus(target(clone))
-      if (state === 'live' || state === 'hibernated') {
-        stamp(clone.botId)
-        return move(clone, 'running')
-      }
+      if (state === 'live' || state === 'hibernated') return move(clone, 'running')
       if (state !== 'absent') return
       if (await foldIfOver(clone, states)) return
       if (clone.state === 'spawning' && holdsNothing(clone)) return discard(clone)
@@ -712,6 +711,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     if (!clone || (leaseFor(taskKey) ?? clone) !== clone) throw cloneError('CLONE_NOT_RUNNING')
     const key = clone.keys[taskKey] ??= { boundAt: now() }
     key.confirmed = true
+    delete key.live
     if (verified === true) key.verified = true
     touched.add(key)
     clone.everStarted = true
