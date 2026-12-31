@@ -158,74 +158,25 @@ The direct (Owner to Bot) receive path runs in the body: `DurableMessageReceipts
 
 ## Function map
 
-```mermaid
-flowchart TD
-  subgraph Clients["Web / Apple / Windows / Linux, OS share sheet (clients' tasks)"]
-    Pick["転送: pick an item, then a Bot or room"]
-    Sheet["OS share sheet: text, URLs, images (files refused)"]
-    Draw["draw 転送 / 共有 mark, comment, content"]
-  end
-  subgraph Http["http-conversation-api / http-room-api"]
-    Val["CHANGED validate forward | share shape -> 400 ORIGIN_INVALID; files -> 400 FILES_INVALID, 413 FILE_TOO_LARGE / TOO_MANY_FILES"]
-  end
-  subgraph Ipc["conversation facade / child"]
-    Fac["CHANGED facade user() and room post pick forward, share"]
-    Req["CHANGED requests.mjs: user.post, user.turn, room.post allow optional forward, share"]
-  end
-  subgraph Origin["NEW src/origin-reference.mjs"]
-    Valid["validOrigin(forward, share)"]
-    Compose["composeOrigin(comment, content) -> message, origin, content_start"]
-    Notice["originNotice(origin, message) -> prompt block"]
-  end
-  subgraph Direct["direct path"]
-    Prep["CHANGED Messenger.prepareUserTurn and DurableMessageReceipts.receive:<br/>resolve forward source, copy images, compose, save origin"]
-    Env["CHANGED userEnvelope / directEnvelope: originNotice(record)"]
-  end
-  subgraph Room["room path"]
-    RM["RoomMessenger.sendroommessage: picks recipients; each gets the direct post above (room-v2)"]
-  end
-  subgraph Lookup["lookup of the original (read only)"]
-    FS["NEW ConversationStore.forwardSource(botId, id)"]
-    RS["RoomRegistry.forwardSource(roomId, id) via RoomTimeline (unified log)"]
-    Copy["MessageAssets.copyAll: assets.read effect, then write new images to the new row"]
-  end
-  subgraph Read["history projection"]
-    MI["CHANGED messageItem: origin"]
-  end
-  Pick --> Val
-  Sheet --> Val
-  Val --> Fac --> Req
-  Req --> Prep & RM
-  Prep --> FS
-  RM --> RS
-  FS & RS --> Compose
-  FS & RS --> Copy --> Prep
-  Compose --> Prep
-  Compose --> RM
-  Prep --> Env --> Notice
-  Prep --> MI --> Draw
-  Val --> Valid
-```
+Flow: views `conversation_c_forward_share` and `conversation_c_message_files` in [module.c4](module.c4).
+
+| Where | What |
+| --- | --- |
+| Web / Apple / Windows / Linux, OS share sheet (clients' tasks) | 転送: pick an item, then a Bot or room; OS share sheet: text, URLs, images (files refused); draw the 転送 / 共有 mark, comment, content |
+| `http-conversation-api` / `http-room-api` | CHANGED: validate the `forward` / `share` shape → 400 `ORIGIN_INVALID`; files → 400 `FILES_INVALID`, 413 `FILE_TOO_LARGE` / `TOO_MANY_FILES` |
+| conversation facade / child | CHANGED: the facade's `user()` and room post pick `forward`, `share`; `requests.mjs` `user.post`, `user.turn`, `room.post` allow the optional `forward`, `share` |
+| NEW `src/origin-reference.mjs` | `validOrigin(forward, share)`; `composeOrigin(comment, content)` → `message`, `origin`, `content_start`; `originNotice(origin, message)` → prompt block |
+| `Messenger.prepareUserTurn` and `DurableMessageReceipts.receive` | CHANGED: resolve the forward source, copy images, compose, save `origin` |
+| `userEnvelope` / `directEnvelope` | CHANGED: `originNotice(record)` |
+| `RoomMessenger.sendroommessage` | picks the recipients; each gets the direct post above (room-v2) |
+| lookup of the original (read only) | NEW `ConversationStore.forwardSource(botId, id)`; `RoomRegistry.forwardSource(roomId, id)` via `RoomTimeline` (unified log); `MessageAssets.copyAll`: `assets.read` effect, then write new images to the new row |
+| history projection | CHANGED: `messageItem` adds `origin` |
 
 Public surface after the change: the two HTTP POST bodies gain `forward` and `share`; history items gain `origin`; and the POST bodies gain `files`; new errors `ORIGIN_INVALID`, `FORWARD_SOURCE_NOT_FOUND`, `FILES_INVALID`, `FILE_TOO_LARGE`, `TOO_MANY_FILES`, `FILE_NOT_SUPPORTED`; `GET /api/message-files/...` is new. No MCP tool, SSE event, queue field, status or execution port changes.
 
 ## Data flow
 
-```mermaid
-flowchart LR
-  Owner["Owner client"] -->|"forward{source, message_id} + comment"| HTTP["HTTP: shape check"]
-  Share["OS share sheet via client"] -->|"share{app,text,urls} + images + comment"| HTTP
-  HTTP --> Child["conversation child: Messenger / RoomMessenger"]
-  Child -->|"forward only: read by id"| Source["source conversation (direct log view / room messages view), read only"]
-  Source -->|"original row: sender, at, text, image assets"| Child
-  Child -->|"copy image bytes"| Assets["MessageAssets: new owner-scoped images for the destination row"]
-  Child -->|"composeOrigin: message + origin"| Row["new row"]
-  Row -->|"append, fsync"| Log["direct-messages.jsonl"]
-  Row -->|"originNotice(row) + message = one string, images"| Transport["execution transport.turn / notify"]
-  Transport --> Bot["Bot turn"]
-  Log -->|"project, origin unchanged"| Page["history page / export"]
-  Page --> Owner
-```
+Flow: view `conversation_c_forward_share` in [module.c4](module.c4).
 
 | Datum | Owner / writer | Readers | Lifetime |
 | --- | --- | --- | --- |

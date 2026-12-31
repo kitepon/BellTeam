@@ -13,24 +13,9 @@ Owner ruling 13 (2026-11-20 20:0x JST): the machine seat's stream-json output is
 | conversation (N102) | Keeps the cursor, stores every line, projects every kind into a chat-log entry, streams the change, builds the Owner's answer lines | read Aiterm or the seat itself |
 | apps (Web, Apple, Windows, Linux) | Draw the entries and the card, post the answer | parse the raw line |
 
-## Function diagram
+## Functions
 
-```mermaid
-flowchart LR
-  Seat["claude -p (machine seat)"] --> Aiterm["Aiterm: stream_read (long poll)"]
-  Aiterm --> Exec["execution: one reader per seat"]
-  Exec -->|"envelope"| Port["conversation port seatStream.ingest"]
-  Port --> Store["MachineStream: events log + cursor (per Bot)"]
-  Store --> Project["project(line): view per kind"]
-  Project --> Views["createMessageViews: extra source of the Bot page"]
-  Project --> SSE["/api/events: topic timeline + botIds"]
-  Project --> Cards["can_use_tool the supplier lists as waiting (state.pending): question card / approval card + push; not listed: one folded line (allowed automatically)"]
-  Views --> Apps["apps draw entries and cards"]
-  Apps -->|"POST /api/seat-requests/:request_id/answer"| Api["http-seat-request-api (Owner only)"]
-  Api --> Store
-  Store -->|"streamSend(bot, {lines})"| Exec2["execution dispatch"]
-  Exec2 -->|"stream_send"| Aiterm
-```
+Flows: views `conversation_d_machine_ingest`, `conversation_d_seat_answer` in [module.c4](module.c4).
 
 | Function | Input / output | Responsibility |
 | --- | --- | --- |
@@ -74,16 +59,7 @@ The [published Aiterm stream contract](https://github.com/kitepon/aiterm-mcp/blo
 
 **Codex hook warning (Ratchet, 2026-12-02).** A `hook/completed` notification whose `params.run.entries` holds `warning` entries (Codex 0.170 `HookCompletedNotification`, `HookOutputEntry {kind, text}`; retained shape Rabbit .3 seq 6017, rule `wait-ci-in-foreground`) projects to one `system` entry titled `hook warning` whose `text` is the warning texts joined by newlines. The table shows it: `refine` gives `system` + title `hook warning` the value `show`, and `omit_except` keeps it off the `omit` list, so the Owner sees it once, in the turn that raised it, in the existing timeline (no new view, no app change). Every other `hook/completed` (no warning entry, or only `stop`/`feedback`/`context`/`error` entries) and every `hook/started` stay `unknown` and omitted as before. Ordinary completion, the stored line and the receipt are unchanged; the line is projected from the stored raw event, so paging and restart show the same row.
 
-```mermaid
-flowchart LR
-  Receiver["MachineStream.supportsHarnessIdentity"] --> Gate["Parent enables harness identity when both ends support it"]
-  Gate --> Exec
-  Native["Aiterm stream_read: lines and segment launch"] --> Exec["Execution relay: exact session / launch / harness"]
-  Exec --> Log["Conversation ingest: raw line and optional harness"]
-  Log --> Projection["Conversation projection: existing machine_event views"]
-  Projection --> History["Existing history and chat actions"]
-  Log --> Events["Existing timeline SSE invalidation"]
-```
+Flow: view `conversation_d_machine_ingest` in [module.c4](module.c4).
 
 - `MachineStream.supportsHarnessIdentity === true` declares receiver support. The parent opts in only when the active execution factory advertises the same capability. Execution then supplies the envelope's optional `harness`. `claude-machine` and `codex-machine` identify the launch that owns the lines, including replay. Explicit `null` or an unrecognized value uses the plain unknown view. An absent field is the legacy Claude relay. The stored line carries this field when present so that paging and restart use the same projection. The log cursor and public row schema stay the same.
 - Codex completed assistant messages and plans use the existing words bubble. Commentary and final assistant items keep their native phase as the row subtype. Completed reasoning uses the existing thinking setting. Started tools and completed tool results use the existing tool grouping. Deltas follow the unknown/background display so text from the completed item appears once. Turn lifecycle and native errors use the existing background and result rules. Unknown or unsupported lines remain available by sequence.
@@ -96,14 +72,7 @@ flowchart LR
 
 The [Aiterm 0.70.126 ACP stream contract](https://github.com/kitepon/aiterm-mcp/blob/v0.70.126/docs/architecture/acp-machine-stream.md) supplies native ACP v1 JSON-RPC and launch-local pending state. The receiving terminal needs 0.70.126 or later.
 
-```mermaid
-flowchart LR
-  Native["ACP session/update, permission, prompt_completed"] --> Ingest["Conversation ingest with returned session, launch and harness"]
-  Ingest --> JSONL["Raw lines + launch-local projection metadata"]
-  JSONL --> Timeline["Existing history views, quote/forward, timeline SSE"]
-  Native -->|exact pending request of the current launch| Card["Existing Owner approval card"]
-  Card -->|selected ACP option ID + exact launch/native request| Bound["Existing generation-gated bound send"]
-```
+Flows: views `conversation_d_machine_ingest`, `conversation_d_seat_answer` in [module.c4](module.c4). ACP rows are in the existing history views, quote / forward and timeline SSE.
 
 - Aiterm emits `session_opened` after loading history. Earlier replay updates stay in the raw stream and produce no duplicate bubbles. From that event onward, consecutive agent message and thought chunks accumulate into the existing words/thinking views. Tool calls, permission requests and prompt completion flush a run, and a long run emits bounded chunks. The last unfinished run is rebuilt from the retained lines on restart. Tool completion and prompt terminal status use the existing tool-result/result views.
 - A named allow-once and reject-once option maps to the existing allow/deny button. The response is `{type:"response",request_id,result:{outcome:{outcome:"selected",optionId}}}`. The card and its push require the session's current launch, a listed pending request and a generation with the dedicated answer port. Permission options with persistent effects and requests with no published matching client shape remain plain raw events. A launch-bound send never falls back to the legacy port.
@@ -239,18 +208,7 @@ Owner 2026-11-21 18:0x JST: 「thinkingは表示、非表示を選択できる�
 - **Clients** change nothing in the chat: they draw the page they get. The switch is a row of the server's feature list (`fields: []`, so a plain switch: title and `enabled`). A client whose features screen is built from `GET /api/settings` shows it without a release; the client owners (Rapi, Admi, Anis, Neon) check that a feature with `fields: []` is drawn as a switch on their screen.
 - Not a guard: nothing is refused or stopped; the setting only chooses what is drawn.
 
-```mermaid
-flowchart LR
-  Owner["Owner: settings screen switch"] --> Api["PATCH /api/settings/thinkingDisplay {enabled}"]
-  Api --> Usage["usage module (Mika): stores feature thinkingDisplay, default enabled false"]
-  Usage -->|"settings.onChange"| Body["body: MachineStream.displayChanged()"]
-  Lines["stored lines (unchanged)"] --> Apply["MachineStream.apply: rows incl. thinking rows"]
-  Usage -->|"settings.configuration('thinkingDisplay').enabled"| Show["showThinking()"]
-  Apply --> View["timelineView: thinking rows left out while showThinking() is false"]
-  Show --> View
-  View --> Page["Bot page / SSE / list preview"]
-  Body --> Page
-```
+Flow: view `conversation_d_history_page` in [module.c4](module.c4).
 
 ## Background rows and the replayed input are not sent (a481-hide-background-input)
 
@@ -262,15 +220,7 @@ Owner 2026-11-21 19:4x JST: 「アプリ上の表示で background と input は
 - **Newest-10 rule**: an omitted row is never changed afterwards, so no client has to find it. The one row that changes kind is a self-answered request the host then lists as waiting (`listed`): it first is omitted, then appears as a card at its own place a few rows behind the newest, while the push is sent at once (Aiterm 0.70.89 lists it before its line, so this is the rare old-host case).
 - **Clients change nothing.** They draw the page they get; a folded `background ×N` line simply no longer appears.
 
-```mermaid
-flowchart LR
-  Lines["stored lines (unchanged)"] --> Apply["MachineStream.apply: tool runs, bubbles, requests from every line"]
-  Apply --> Row["row entry"]
-  Row --> Omit{"omit list matches and omit_except does not?"}
-  Omit -->|"yes: hook, system, control, result, unknown, rate_limit, input"| Gone["in no index: not on the page, timeline, preview or SSE"]
-  Omit -->|"no: words, tools, errors, rejections, cards"| Page["Bot page / SSE"]
-  Lines --> Read["GET /machine-events/:seq reads any stored line"]
-```
+Flow: view `conversation_d_history_page` in [module.c4](module.c4).
 
 ## The body holds a window, the file is the log (heap-oom-n102-machine-stream-window)
 
@@ -301,27 +251,14 @@ Production 2026-11-24 04:11 JST: the body died of "JavaScript heap out of memory
 
 Conversation owns `scripts/restore-machine-stream.mjs <archiveDir> <liveDir> [--apply] [--only bot-a,bot-b]`, the live JSONL writer, and the stored sequences and cursors. Runtime owns invoking maintenance and generic update/restore orchestration.
 
-```mermaid
-flowchart LR
-  Stream["MachineStream: assign seq and cursor on the Bot chain"]
-  Runtime["Runtime maintenance: invoke conversation restore CLI"]
-  Archive["Archived JSONL"]
-  Lock["Per-file SQLite write lock on stable sibling path"]
-  Live["Live JSONL"]
-  Backup["Replaced inode kept as .cut-<stamp>"]
-  Stream -->|append one batch under lock| Lock --> Live
-  Runtime -->|apply: hold same lock across plan and replace| Lock
-  Archive -->|checked prefix + live tail| Live
-  Live -->|link before atomic rename| Backup
-  Live -->|inode change| Index["Rebuild history read index on demand"]
-```
+Flow: view `conversation_d_history_restore` in [module.c4](module.c4).
 
 | Function | Contract |
 | --- | --- |
 | `withMachineStreamWriteLock(path, work)` | The stable sibling `<file>.write-lock` uses a SQLite `BEGIN IMMEDIATE` transaction solely for cross-process exclusion. A waiter retries while the lock is held. The database closes after the operation or process exit, releasing the lock. |
 | `MachineStream.write` | Append one complete batch under that lock before updating the in-memory cursor and publishing timeline changes. |
 | restore CLI plan | Check the archive/overlap and the first added sequence. In report mode, write nothing. |
-| restore CLI apply | After a read-only preflight succeeds, take the same lock, plan again and write the archive prefix followed by each live record after the archive boundary. Keep the replaced inode and atomically replace the live path. The existing recovery pass retains a racing write using an already opened inode. Byte offsets for the checked boundary come from the last complete record, so an append after that observation cannot be mistaken for archive overlap. |
+| restore CLI apply | After a read-only preflight succeeds, take the same lock, plan again and write the archive prefix followed by each live record after the archive boundary. Keep the replaced inode (as `.cut-<stamp>`) and atomically replace the live path. The existing recovery pass retains a racing write using an already opened inode. Byte offsets for the checked boundary come from the last complete record, so an append after that observation cannot be mistaken for archive overlap. |
 
 The shared lock prevents a cooperative live writer from permanently outrunning restore's inode catch-up. The lock is per Bot, so other Bots continue writing during maintenance. Live history reads continue across the atomic replacement.
 
@@ -330,23 +267,7 @@ The shared lock prevents a cooperative live writer from permanently outrunning r
 
 **`line(botId, seq)` and `rowSource(botId, rowId)`** read the file (through the index) and are asynchronous; `GET /api/bots/:id/machine-events/:seq` and the `machine.rowSource` effect await them. Same results and codes (`MACHINE_EVENT_NOT_FOUND`, a `null` source).
 
-```mermaid
-flowchart LR
-  Env["ingest envelope"] --> Write["append to <botId>.jsonl (the log, unchanged)"]
-  Write --> Apply["apply: requests + rows of the window"]
-  Apply --> Win["window: newest WINDOW_RECORDS records: rows / shown / quiet / shownQuiet, folds, open requests"]
-  Win -->|"over 2x window: trim, floor moves up"| Win
-  Load["initialize: read the file backwards: window + reset record"] --> Win
-  Page["page(botId, limit, before, after, hint)"] --> Win
-  Page -->|"cursor or fill below floor"| Older["older(): index -> read backwards -> render rows"]
-  Older --> File["state/machine-stream/<botId>.jsonl"]
-  Idx["file index: checkpoints + closed requests (lazy, once)"] --> Older
-  File --> Idx
-  Line["line(seq), rowSource(me-seq-part)"] --> Idx
-  Win --> Rows["rows, skipped to messagePage"]
-  Older --> Rows
-  Rows --> Child["child timelinePage (unchanged)"]
-```
+Flow: view `conversation_d_history_page` in [module.c4](module.c4).
 
 ```mermaid
 stateDiagram-v2
@@ -377,13 +298,7 @@ Owner 2026-11-21 06:4x JST: 「ツールは1行に畳んで。連続したツー
 - **The line an app draws for a run of one `fold_group`** (the app still only merges neighbours of the same group): let `n` be the sum of `fold_count` (`1` when absent) of its members. `n > 1`: the label is `<fold_group> ×<n>`, for example `tools ×2` (`background ×9` as before). `n = 1`: when the run is one entry, the entry's own line; otherwise the `message` of the member with `fold_count: 1` (the tool name). `n = 0` (a tool run cut by a bubble the body does not see): `<fold_group> ×<members>`. Opened, the line lists its members in order, each as a closed line that opens to its text (for `tool_use` the `tool.summary`).
 - Tool rows still sit in the Bot list preview only when shown; since `tool_use` is folded the preview follows words and thinking.
 
-```mermaid
-flowchart LR
-  Lines["stored lines in time order"] --> Apply["MachineStream.apply: tool run opens at a folded tool_use, closes at a show entry or the turn result"]
-  Apply --> Row["entry: fold_group tools + fold_count (1 on tool_use, 0 others)"]
-  Row --> Page["Bot page / SSE, same order as stored"]
-  Page --> App["apps: merge neighbours of one group; label group x sum(fold_count); no entry is moved"]
-```
+Flow: view `conversation_d_machine_ingest` in [module.c4](module.c4).
 
 ## Every words entry is a bubble (a479-interim-bubble; replaces a471-tune-answer, a471-tune-reminder and a471-final-not-bubble)
 
@@ -396,14 +311,7 @@ Owner 2026-11-21 06:4x JST, on seeing the answer once as plain text and once as 
 - **The turn report check** (`turn-reports.mjs`) used `bubble` to find the turn's closing words. Every words row is a bubble now, so it takes the last words row of the turn as the final message and the earlier ones as progress notes, as before.
 - **Rule for every in-place change** (kept): it must sit within the newest 10 rows of the moment it is made, because the clients re-read only the newest 10 rows on a change event; a later rule that changes an older row has to say how the clients get it. Delivery status is such a change: see [Held unfinished rows](#held-unfinished-rows-are-re-read).
 
-```mermaid
-flowchart LR
-  Lines["stored lines (assistant text, ...)"] --> Apply["MachineStream.row: words, not input, not empty"]
-  Apply --> Row["entry bubble: true, from the moment it is stored"]
-  Row --> Page["Bot page / SSE: machine_event.bubble"]
-  Page --> Apps["apps: bubble true = message bubble"]
-  Row --> Report["turn report check: last words row = final, earlier = progress"]
-```
+Flow: view `conversation_d_machine_ingest` in [module.c4](module.c4).
 
 ## Held unfinished rows are re-read
 
@@ -471,14 +379,7 @@ Owner 2026-11-21 10:3x JST: 「返信機能とか、転送機能とか、引用�
 
 - **Both stores read the row (a471-reply-bubble-not-found, found 2026-11-21 12:0x JST on Tronie's seat).** The Owner's direct send is saved by the parent's durable receipts, whose conversation store had no `machineRow`, so a reply to or forward of `me-<seq>-<part>` came out as 「元の発言は見つかりませんでした」 (only the conversation child's store read the stream). The parent now hands its receipts store the same `machine.rowSource` read (`MachineStream.rowSource`), so reply, quote-reply and forward of a seat bubble resolve the speaker, time and text on the parent path too.
 
-```mermaid
-flowchart LR
-  Row["machine_event, bubble: true, id me-seq-part"] --> Gate["client gate: bubble true = quotable and forwardable"]
-  Gate --> Post["POST reply_to / forward.message_id = me-seq-part"]
-  Post --> Child["conversation child: quoteSource / forwardSource"]
-  Child --> Eff["effect machine.rowSource (parent MachineStream.rowSource)"]
-  Eff --> Snap["snapshot {sender, at, text} saved on the new row"]
-```
+Flow: view `conversation_d_quote_machine_row` in [module.c4](module.c4).
 
 ## One-line labels never carry raw JSON (a471-raw-lifecycle-row)
 
@@ -527,25 +428,13 @@ A page carries every row whole (no per-page byte cap and no further cut): the ou
 - **A page counts rows, not drawn items (decision N102 after Tronie's production measurement, Z145 live 2026-11-21 11:40 JST).** Measured on `bot-7b140b27` (3 runs each, all fast): `limit` 20 = 9 KB 0.26–0.41 s, 100 = 72 KB 0.23–0.26 s, 500 = 288 KB 0.24–0.28 s, 500 with `before` and `before_at` = 316 KB 0.33–0.42 s, the same without `before_at` 0.29–0.33 s; before Z145 a page took 5.3 s (20) and 9.4 s (200). One fact came with it: the newest 500 rows of a busy machine seat cover only about 7 minutes, because thinking, tool, hook and background rows each count as one row, and the apps then fold tools and background into single lines, so 500 rows draw far fewer items. `limit` stays a count of rows. The body and child cannot count drawn items: the fold groups are merged by each app when it draws, and the child holds only card ids and times. A page is cheap (time does not grow with `limit` at these sizes, size is about 0.6 KB a row), so a long look back is reached by more pages read as the Owner scrolls up, not by a different unit. What the Owner sees is decided by the fill rule below, which counts what is drawn.
 - **Fill rule (all four apps).** What is checked is what is drawn, never the number of rows held. At the open the app reads older pages (one at a time, `limit=1000`) only until the drawn content fills one screen, or `has_more` is false; it does not read ahead beyond that. After that, scrolling up decides: the app keeps reading older pages (one at a time, `limit=1000`) while the drawn height above the view is below the margin of the Prefetch rule above (`max(1 screen, 2 seconds of upward scroll speed)`), or until `has_more` is false. A page that arrives and draws almost nothing (all folded) does not end the loop while the margin is short. Pages stay 1000 (first and older) and the refresh check stays 10.
 
-```mermaid
-flowchart LR
-  App["app: limit 1000 (first and older), before + before_at, prefetch"] --> Parent["parent messagePage: window the cards by cursor time"]
-  Parent -->|"cards (at most limit per source) + skipped counts"| Child["child history.page: timelinePage"]
-  Child -->|"items {source, index}, has_more, remaining_before"| Parent
-  Parent --> App
-```
+Flow: view `conversation_d_history_page` in [module.c4](module.c4).
 
 ## The turn report check sees the stream (a471-silent-turn-check-misfires)
 
 Tronie 2026-11-21 (seat on machine mode since Z142): after every turn that ended with a final answer, BellTeam sent 「直前のターンでは、オーナーの会話画面に何も残りませんでした」 and the seat had to say it all again, so the Owner read each answer twice. Cause: `TurnReports.check` (`src/turn-reports.mjs`) looks for what the turn left on the Owner's screen only in the saved records (`bellteam.interim-word.v1` of the Bot and direct messages from the Bot to the Owner). A machine seat's words and its closing bubble are stream rows (`machine_event`, `view: "words"`), not saved records, so the check found nothing and asked for a report every time. Fix: the body hands the check the seat's stream rows (`MachineStream.timeline`); a shown `words` row inside the turn window counts as left on the screen: a row with `bubble: true` is the final message, the others are progress notes. Thinking, tools and folded rows do not count. A turn that left no saved record and no such row is still asked for a report. Nothing else changes: not the wire, not the clients, not the content check (Jev), which now also reads the bubble text.
 
-```mermaid
-flowchart LR
-  Turn["turn end (afterTurn)"] --> Check["TurnReports.check"]
-  Store["saved records: interim words, direct messages to the Owner"] --> Check
-  Stream["MachineStream.timeline(botId): shown words rows, bubble = final"] --> Check
-  Check -->|"nothing shown"| Ask["report request to the Bot"]
-```
+Flow: view `conversation_d_turn_report` in [module.c4](module.c4).
 
 ## Not changed
 
@@ -566,16 +455,7 @@ Owner 2026-11-20 21:1x JST: 「ツールを使ってチャットに表示する�
 | conversation, reply and forward of one shown row | `reply_to` / forward names a saved message id | a `machine_event` row `words` (and `tool_use`, `thinking`, any shown row) is quotable and forwardable: `reply_to` and `forward.id` accept its id `me-<seq>-<part>`; the snapshot is `{id, sender, at, text}` taken from that row (text cut as in reply.md). The saved snapshot never re-reads the stream |
 | apps | draw the old words rows and the stream rows | draw the stream rows only for a machine seat (nothing to hide: the old rows are not in the page) |
 
-```mermaid
-flowchart LR
-  Seat["machine seat (claude -p)"] --> Stream["stream lines (Aiterm stream_read)"]
-  Stream --> Exec["execution reader"]
-  Exec -->|"envelope"| Conv["conversation: machine_event rows (display)"]
-  Exec -.->|"turn.end, delivery.status, user.complete {stream:true}, error words"| Mech["conversation mechanics: receipts, reply record, relays"]
-  Mech --> Log["direct log: reply row labelled stream:true (not drawn)"]
-  Conv --> Page["Bot page / SSE: the only words the chat draws"]
-  Log --> List["recent, list preview, push, export"]
-```
+Flow: view `conversation_d_machine_reply_record` in [module.c4](module.c4).
 
 ### Capability and compatibility (agreed with Kiro, PR #2030)
 

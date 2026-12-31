@@ -395,25 +395,6 @@ flowchart LR
 
 P1 first usable path is the Owner's Mac, existing key, no sudo, API/MCP configuration; P2 adds Web/Apple UI; P3 completes remote per-model account switching, sudo and non-Owner terminals/product testing. Ziz is rebuilt after all four Owner completion conditions are met, including remote account switching. Required C1-C9 include Belorta's field/instruction revisions, Kiro's lifecycle/account/seat identity, Elegg's private remote PTY, Molly's LAN MCP/runtime composition, Mika's 1Password resolution, remote docs/memory access, transcript catch-up and latest CLI maintenance. Trony adopted them; this docs-only diff changes no peer's implementation or private state.
 
-## Proposed read-only fork inquiry
-
-Canonical owner: [conversation / N102, fork inquiry](modules/conversation/fork-inquiry.md). Design from the Owner-agreed spec of 2026-11-10 JST, adopted in #949. Conversation's side of F1–F3, F6 and F7 is implemented in source; F4/F5, fork-seat listing and client/work-graph/Throughline parts follow from their owners, and the feature becomes usable only when execution's `fork` port exists. No existing edge changes. Module descriptors change with each owner's implementation.
-
-```mermaid
-flowchart LR
-  A[Asker Bot main or fork seat] -->|F1 ask_readonly target/message| P1[P1 seat MCP: all tools; fork calls carry askerSeat]
-  P1 -->|F2 fork inquiry| P2[P2 conversation: shared prepareDirect, target history rows seat=fork]
-  P2 -->|F3 receipt running/delivery_id/fork_id| A
-  P2 -->|F4 forkInquiry, no main queue| P3[P3 execution: fork lifecycle from latest main session]
-  P3 -->|F5 read-only fork launch| N[Aiterm native fork, local/remote]
-  P3 -->|F6 status/interim/answer/turn-end| P2
-  P2 -->|F7 relay answer or FORK_FAILED via existing notify, main asker| A
-  P2 -->|F8 answer or FORK_FAILED as the tool result, fork asker| A
-  O[Owner message] -->|unchanged: always main seat, never forked or counted as load| P3
-```
-
-Remote forks launch like local ones; until Elegg 0.70.5 + Kiro #946 are live their in-turn words are missing exactly like a remote main seat's, and the answer still arrives. A failure after receipt reaches the asker as one `FORK_FAILED` message on F7, or as the tool result on F8 when the asker is itself a fork. A fork's `sendmessage` keeps today's edges, labelled `from_seat` fork. In the module child assembly F2/F4/F6 cross the conversation facade (root `fork.ask`), `ConversationNative` (effect `execution.fork`) and the parent channel as a registered delivery, like `notify`; owners and contracts in [child boundary B1–B8](modules/conversation/fork-inquiry.md#module-child-boundary-production-defect-2026-11-11). The only refusal is `FORK_UNAVAILABLE{readonly_unenforceable}`. No fallback into the main queue.
-
 ## Seat clones (seat-clones)
 
 Ports, connections and data flows are in [seat-clones `module.c4`](modules/seat-clones/module.c4); contracts in [seat-clones](modules/seat-clones/README.md). Clone lifecycle, `taskKey` leases and fold manifests have one writer, the `seat-clones` child (`state.json`).
