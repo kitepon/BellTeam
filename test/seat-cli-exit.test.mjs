@@ -72,6 +72,42 @@ test('a lost wait is not judged until it is read again, and its dead seat is lef
   assert.equal(f.reads(), 3) // one by the lost-link check, two by the exit check
 })
 
+const lostSsh = () => Object.assign(new Error('AITERM_WAIT_INVALID'), { code: 'AITERM_WAIT_INVALID', waitLayer: 'ssh' })
+
+// bug-dead-cli-late-end-20270101: the check must not wait for the read again of a lost wait to return.
+test('the exit check runs while a lost wait is read again', async t => {
+  let waits = 0
+  const f = fixture([dead], async () => { if (!waits++) throw lostSsh(); return new Promise(() => {}) })
+  f.transport.killedWaitDelays = [1]
+  t.after(() => f.transport.close())
+  await assert.rejects(f.transport.waitUntilDone(receipt), { message: 'AITERM_TURN_CLI_EXITED' })
+  assert.equal(f.reads(), 2)
+})
+
+test('the pause of a lost wait drops the dead count, however short', async t => {
+  let lose, reads = 0
+  const steps = [new Promise((_, reject) => { lose = reject })]
+  const transport = new AitermTransport({ seatExitCheckMs: 30, waitProcess: () => steps.shift() ?? new Promise(() => {}),
+    client: { async call() { if (++reads === 1) setImmediate(lose, lostSsh()); return { structuredContent: dead } } } })
+  transport.killedWaitDelays = [1]
+  t.after(() => transport.close())
+  await assert.rejects(transport.waitUntilDone(receipt), { message: 'AITERM_TURN_CLI_EXITED' })
+  assert.equal(reads, 3)
+})
+
+test('a launch that already exited ends a queued receipt at its first dead read', async t => {
+  const f = fixture([dead])
+  f.transport.exitedLaunches.set('synthetic', launch)
+  t.after(() => f.transport.close())
+  await assert.rejects(f.transport.waitUntilDone(receipt), { message: 'AITERM_TURN_CLI_EXITED' })
+  assert.equal(f.reads(), 1)
+  // A receipt without a launch never matches a session that has no exited launch.
+  const g = fixture([dead])
+  t.after(() => g.transport.close())
+  await assert.rejects(g.transport.waitUntilDone({ ...receipt, launch_id: undefined }), { message: 'AITERM_TURN_CLI_EXITED' })
+  assert.equal(g.reads(), 2)
+})
+
 test('the turn rows of an ended launch read idle, another launch is shown as it is', async t => {
   const running = { state: 'running', turn_id: 'turn', wait_process: { executable: 'stub', args: [] } }
   let row = launch
