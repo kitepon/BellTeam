@@ -467,7 +467,7 @@ Fact (Centi, clean host, source da9d2b6d): SIGKILL of a TUI seat's CLI while the
 
 **Where the read lives:** BellTeam. `pty_observe` is the existing Aiterm port and already states the exit, local and routed remote alike; Aiterm is not changed.
 
-**Rule.** While `#followTurn` waits, and while a words-only watch (a self-started turn that is not Codex, which has no waiter) follows a turn, the seat is also observed every 60 s (`SEAT_EXIT_CHECK_MS`, constructor option `seatExitCheckMs`). The turn ends when **two consecutive** observations answer `state: 'dead'` with a `launch_id` that equals the turn's (`deadSeatOf`: an answer without a `launch_id` never counts; a turn that names none takes the answer's). Codex turns of `#seatTurns` carry the row's `launch_id` for this. The second read is what makes a finished turn win: a turn whose end was recorded before the exit is returned by the running wait long before then. It also covers a CLI that replaces its own process.
+**Rule.** While `#followTurn` waits, and while a words-only watch (a self-started turn that is not Codex, which has no waiter) follows a turn, the seat is also observed every 60 s (`SEAT_EXIT_CHECK_MS`, constructor option `seatExitCheckMs`). The turn ends when **two consecutive** observations answer `state: 'dead'` with a `launch_id` that equals the turn's (`deadSeatOf`: an answer without a `launch_id` never counts; a turn that names none takes the answer's). Codex turns of `#seatTurns` carry the row's `launch_id` for this. A launch whose exit already ended a turn here (`exitedLaunches`) starts at 1: a receipt that was queued behind that turn (input accepted on the same launch) ends at its first dead read, within 60 s of being followed, not after another 120 s (bug-dead-cli-late-end-20270101). The second read is what makes a finished turn win: a turn whose end was recorded before the exit is returned by the running wait long before then. It also covers a CLI that replaces its own process.
 
 | Observation | Count of dead reads | Effect |
 | --- | --- | --- |
@@ -476,7 +476,7 @@ Fact (Centi, clean host, source da9d2b6d): SIGKILL of a TUI seat's CLI while the
 | `unknown`, another launch, `missing`, `hibernated` | 0 | unchanged: the wait and the lost-link rules decide |
 | the call fails or has not answered at the next tick | 0 | keep waiting; one read in flight at most |
 
-While a wait is lost (`lost`: killed or hop, not yet read again and the seat not seen) nothing is observed and the count stays 0. The lost-link check (`#seatAfterLoss`) answering `dead` for the receipt's launch does not end the turn: it clears `lost` and leaves the end to this check, so a turn whose end was recorded right before the exit still wins. This replaces the `dead` row of "A seat proven gone after a lost link": the CLI having exited is a known end, not a lost one.
+A lost wait (killed or hop) suspends the check only for the pause before the next read, while no wait is running (the count goes to 0). From the moment the next read starts the check counts again, although `lost` is still set: that read returns a recorded end within seconds, long before a second dead read 60 s later, and a link that is still down fails the observe too (count 0). Until bug-dead-cli-late-end-20270101 the check stayed off until that read timed out, up to 600 s + 120 s after the exit. The lost-link check (`#seatAfterLoss`) answering `dead` for the receipt's launch does not end the turn: it clears `lost` and leaves the end to this check, so a turn whose end was recorded right before the exit still wins. This replaces the `dead` row of "A seat proven gone after a lost link": the CLI having exited is a known end, not a lost one.
 
 The running wait is abandoned through a local `AbortController` of `#followTurn` (never the job's; a fork has no caller signal). The timer stops with the loop or the watch, and nothing is observed once the engine is leaving.
 
@@ -491,7 +491,7 @@ The running wait is abandoned through a local `AbortController` of `#followTurn`
 | Reports | no `SERVER_TURN_TRACKING_FAILED`, no delivery report (turn-end rule). One stderr line: `BellTeam Aiterm: turn ended, the CLI exited (<reason>): <session>` |
 | `SeatActivity` | released at once (`nativeTerminal`) |
 
-**Delay:** 60 to 120 s after the exit.
+**Delay:** 60 to 120 s from the moment Aiterm can answer `dead` and the terminal answers. A lost wait adds at most its pause (60 s).
 
 **Next message after the turn ended** (existing path, traced in aiterm-mcp 0.70.206): `pty_send` refuses a seat whose CLI is gone and types nothing (`AGENT_INPUT_TARGET_UNAVAILABLE` -> `BOT_INPUT_NOT_READY`) -> three immediate resends are refused -> observed `dead`, no running turn -> `close_and_wake`: the hibernate close of a dead seat is refused, so a plain close, a fresh launch with Throughline short-term memory, then the same words. The vendor conversation is not resumed.
 
@@ -499,13 +499,15 @@ The running wait is abandoned through a local `AbortController` of `#followTurn`
 
 **Limits.** Where Aiterm cannot prove the exit it answers `unknown` and the turn keeps waiting, as today. In aiterm-mcp 0.70.206 that is a **Windows Cursor seat** (no launch-exit tracking; Windows Claude, Codex, Grok, Antigravity and ACP launches write a `.launch-exited` marker and answer `dead`), and on any terminal a process table that cannot be read. An observe that always fails changes nothing.
 
+**Aiterm answering alive for a dead CLI** is outside this check: on 2027-01-01 (Centi, clean host, the first TUI launch after the lab wrapper replaced `claude`, local and remote) `pty_observe` kept answering alive for about 7 minutes after SIGKILL. The process it took for the harness was not captured. The proof of the exit is Aiterm's (`state: 'dead'`); this contract's delay starts there (Enikk, `n1-enikk-cause`).
+
 ### CLI exit: function
 
 ```mermaid
 flowchart TD
   Follow["#followTurn"] --> Wait["waitStep (existing)"]
   Words0["words-only watch"] --> Watch
-  Follow --> Watch["seat exit check: every 60 s"]
+  Follow --> Watch["seat exit check: every 60 s; off only during a lost wait's pause; count starts at 1 for an already exited launch"]
   Wait -->|"done / error / closed"| Existing["existing turn end"]
   Wait -->|"timeout / running"| Wait
   Watch --> Observe["pty_observe (client ?? this.client, routed)"]
@@ -531,6 +533,7 @@ flowchart LR
   Submit -->|"release"| Activity["SeatActivity"]
   Follow -->|"session_id, launch_id"| Map["exitedLaunches (memory)"]
   Map --> Turns["#seatTurns rows: turn idle"]
+  Map -->|"a queued receipt on the same launch: count starts at 1"| Follow
   Activity -->|"followed launch_id"| Send["dispatch: hold or close_and_wake"]
   Port -->|"state, launch_id"| Send
 ```
@@ -540,11 +543,15 @@ flowchart LR
 ```mermaid
 stateDiagram-v2
   [*] --> Waiting
+  [*] --> SeenDead: launch already in exitedLaunches
   Waiting --> SeenDead: observe dead (own launch)
   SeenDead --> Waiting: observe anything else or call failed
   SeenDead --> Exited: observe dead again
-  Waiting --> Lost: reader killed or hop lost
-  Lost --> Waiting: read again (dead or alive seat), count 0
+  Waiting --> Pausing: reader killed or hop lost
+  SeenDead --> Pausing: reader killed or hop lost
+  Pausing --> Waiting: next read starts, count 0
+  Pausing --> Aborted: caller's stop or restart
+  Pausing --> Parked: engine leaving
   Waiting --> Ended: wait returns the turn's end
   SeenDead --> Ended: wait returns the turn's end
   Waiting --> Aborted: caller's stop or restart
@@ -559,7 +566,7 @@ stateDiagram-v2
 
 The count lives in the loop's memory; a Body restart starts it at 0 on the resumed wait. The check's timer ends with the loop. Ports: none added.
 
-Tests (`test/seat-cli-exit.test.mjs`): two dead reads end a turn whose wait never returns; one dead read then busy does not; `unknown`, a failed observe, `blocked`, another launch and a missing `launch_id` never end it; `done` between the two reads wins; a words-only watch ends with the word and a message held meanwhile goes through after it; an `unknown` seat with a followed turn is not held; a Codex row of the ended launch reads idle.
+Tests (`test/seat-cli-exit.test.mjs`): two dead reads end a turn whose wait never returns; one dead read then busy does not; `unknown`, a failed observe, `blocked`, another launch and a missing `launch_id` never end it; `done` between the two reads wins; after a lost wait, two dead reads end the turn while the next read still hangs, and `done` from that read wins; a second receipt on an exited launch ends at one dead read; a words-only watch ends with the word and a message held meanwhile goes through after it; an `unknown` seat with a followed turn is not held; a Codex row of the ended launch reads idle.
 
 ## Body shutdown ends turn waits (bug-body-restart-45s-outage-20261228, e3; a3 audited)
 

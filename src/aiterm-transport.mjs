@@ -3705,22 +3705,22 @@ export class AitermTransport {
   }
 
   // Reads the seat every seatExitCheckMs; `seen` resolves once two reads in a row prove this launch's CLI gone, and never otherwise.
-  // A failed or late read, or any other state, starts the count again. `suspended` = a lost wait has not been read again yet.
-  #watchSeatExit(launchId, session, client, suspended = () => false) {
+  // A failed or late read, or any other state, starts the count again. pause() (a lost wait's delay) drops the count; resume() arms the timer again.
+  #watchSeatExit(launchId, session, client) {
     const stopped = new AbortController()
     const end = AbortSignal.any([stopped.signal, this.leaving.signal])
-    let timer = null, dead = 0, resolve
+    // An exit of this launch already ended a turn here: one more dead read is enough.
+    let timer = null, run = 0, dead = Boolean(launchId) && this.exitedLaunches.get(session) === launchId ? 1 : 0, resolve
     const seen = new Promise(done => { resolve = done })
     const next = () => {
       if (end.aborted) return
+      const armed = run
       timer = setTimeout(async () => {
         let seat = null
-        if (!suspended()) {
-          const limit = AbortSignal.any([end, AbortSignal.timeout(this.seatExitCheckMs)])
-          try { seat = (await abortable((client ?? this.client).call('pty_observe', { session_id: session }, { signal: limit }), limit)).structuredContent } catch { /* unproven */ }
-        }
-        if (end.aborted) return
-        dead = !suspended() && deadSeatOf(seat, launchId) ? dead + 1 : 0
+        const limit = AbortSignal.any([end, AbortSignal.timeout(this.seatExitCheckMs)])
+        try { seat = (await abortable((client ?? this.client).call('pty_observe', { session_id: session }, { signal: limit }), limit)).structuredContent } catch { /* unproven */ }
+        if (end.aborted || armed !== run) return
+        dead = deadSeatOf(seat, launchId) ? dead + 1 : 0
         if (dead < 2) return next()
         this.exitedLaunches.set(session, seat.launch_id)
         process.stderr.write(`BellTeam Aiterm: turn ended, the CLI exited (${seat.reason ?? 'no reason'}): ${session}\n`)
@@ -3730,7 +3730,7 @@ export class AitermTransport {
     }
     end.addEventListener('abort', () => clearTimeout(timer), { once: true })
     next()
-    return { seen, stop: () => stopped.abort() }
+    return { seen, stop: () => stopped.abort(), pause: () => { run++; clearTimeout(timer); dead = 0 }, resume: next }
   }
 
   // Parks when the engine leaves; 'there', { state, reason, launch_id } when the seat is gone, or null = nothing proven.
@@ -3752,7 +3752,7 @@ export class AitermTransport {
     let kills = 0 // consecutive lost waits: killed from outside, or the SSH hop
     let lost = false // a wait was lost and the seat has not been seen alive since
     let hopAt = null // first lost SSH hop since the seat was last seen
-    const exit = this.#watchSeatExit(receipt.launch_id, session, client, () => lost)
+    const exit = this.#watchSeatExit(receipt.launch_id, session, client)
     const abandon = new AbortController() // ends the running wait once the CLI is proven gone
     const waitSignal = signal ? AbortSignal.any([signal, abandon.signal]) : abandon.signal
     const exited = exit.seen.then(() => { abandon.abort(); if (job) this.workState.invalidate(job.bot.id); throw cliExitedTurn() })
@@ -3773,8 +3773,10 @@ export class AitermTransport {
         // Only once the short delays are used up: the answer may still be unread after an early kill.
         if (kills >= this.killedWaitDelays.length && idle()) throw unsettledTurn()
         process.stderr.write(`BellTeam Aiterm: wait ${hop ? 'lost (ssh)' : `killed (${error.signal})`}, waiting again (${kills}): ${session}\n`)
+        exit.pause()
         await this.#killedWaitDelay(this.killedWaitDelays[Math.min(kills, this.killedWaitDelays.length) - 1], signal)
         stopIfClosing()
+        exit.resume()
         continue
       }
       kills = 0
