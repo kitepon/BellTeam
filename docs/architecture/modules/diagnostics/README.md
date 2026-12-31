@@ -33,7 +33,57 @@ Signalが内部図・source・直接検証を同差分で供給、Signalが固�
 
 The `integration` module accepts two fixed `warn` codes: `LATTICE_UNAVAILABLE` (the lattice facade refused a call with 503; `diagnostic_log` = `<cause token> <method>`, one row per token and method a minute; runtime/lattice-child.md, LATTICE_UNAVAILABLE causes) and `REMOTE_SEAT_LISTEN_FAILED` (the body could not bind the remote-seat MCP listener, `diagnostic_log` = the errno; integration/remote-seat-ingress.md RS05). The parent records it without waiting and contains a refused report, so a refusal is never an unhandled rejection.
 
-Execution reports pass through the existing parent facade to the diagnostics validator, fixed-code registry and sole writer; persisted rows are restored and returned by the existing list. The `execution` module accepts five fixed `warn` codes: `REMOTE_SEAT_RESUME_REFUSED`, `RUNNING_EXCLUSIONS_UNAVAILABLE`, `RESTART_ACTIVITY_UNAVAILABLE`, `RUNTIME_LAUNCH_RECORD_UNAVAILABLE`, and `RESTART_RESUME_FAILED` (a401: a seat active before a body restart could not be resumed and its fresh continuation was not requested; before a401 this filed under `SERVER_TURN_TRACKING_FAILED`/`conversation`, which is BugHub 95f155b7's bucket). An older body that does not know the code refuses the report as `DIAGNOSTIC_INVALID`; the dispatcher already drops a refused report, so only that one diagnostic is lost until the body carries the code. Reports use the existing optional `diagnostic_log` string and existing aggregation and storage contract; they add no fields. `RESTART_ACTIVITY_UNAVAILABLE` covers both reading and writing the activity record used to resume after a body restart.
+Execution reports pass through the existing parent facade to the diagnostics validator, fixed-code registry and sole writer; persisted rows are restored and returned by the existing list. The `execution` module accepts six fixed `warn` codes: `REMOTE_SEAT_RESUME_REFUSED`, `RUNNING_EXCLUSIONS_UNAVAILABLE`, `RESTART_ACTIVITY_UNAVAILABLE`, `RUNTIME_LAUNCH_RECORD_UNAVAILABLE`, `FORK_LAUNCH_REFUSED` (a fork's `agent_launch` failed without a designed refusal; `diagnostic_log` is space-separated `key=value` closed tokens, never error text, as defined in [Refused fork launch](../execution/fork.md#refused-fork-launch), with `route` = `local` | `remote` | `terminal` and the vendor launcher tokens `launch_stage`, `error_name`, `cause_code`, `probe`, `probe_code`, `leading_code`), and `RESTART_RESUME_FAILED` (a401: a seat active before a body restart could not be resumed and its fresh continuation was not requested; before a401 this filed under `SERVER_TURN_TRACKING_FAILED`/`conversation`, which is BugHub 95f155b7's bucket). An older body that does not know the code refuses the report as `DIAGNOSTIC_INVALID`; the dispatcher already drops a refused report, so only that one diagnostic is lost until the body carries the code. Reports use the existing optional `diagnostic_log` string and existing aggregation and storage contract; they add no fields. `RESTART_ACTIVITY_UNAVAILABLE` covers both reading and writing the activity record used to resume after a body restart.
+
+### Report intake diagrams
+
+#### Function
+
+```mermaid
+flowchart LR
+  EX["execution reportError {code, module: execution, diagnostic_log}"] --> FA["parent diagnostics facade"]
+  FA --> VA{"validateDiagnosticReport: code and module in the closed registry, diagnostic_log bounded"}
+  VA -->|yes| WR["sole writer: aggregate per code:module, save"]
+  VA -->|no| RF["refuse DIAGNOSTIC_INVALID; the sender drops that row"]
+  WR --> LS["list / admin GET"]
+```
+
+#### Data flow
+
+```mermaid
+sequenceDiagram
+  participant E as execution
+  participant F as parent facade
+  participant D as diagnostics
+  participant S as logs/diagnostics.json
+  E->>F: report (not awaited by the caller's answer)
+  F->>D: record({report})
+  D->>D: validate, fingerprint code:module
+  D->>S: atomic write
+  D-->>F: saved row, or error
+```
+
+#### State
+
+```mermaid
+stateDiagram-v2
+  [*] --> absent
+  absent --> open: accepted report
+  open --> open: same code and module
+  open --> resolved: resolve
+  resolved --> open: same code and module
+  absent --> absent: refused or save failed
+```
+
+| Row state | Event | Next state |
+| --- | --- | --- |
+| absent | accepted report | open, count 1 |
+| open | same code:module | open, count + 1, diagnostic_log replaced by the existing aggregation |
+| open | resolve | resolved |
+| resolved | same code:module | open (recurrence) |
+| any | unknown code, or an older Body | unchanged; report refused |
+| any | save fails | previous file; no success, no recursive report |
+| any | Body restart | restored read-only from the same file |
 
 ## Restart-limit problems
 
