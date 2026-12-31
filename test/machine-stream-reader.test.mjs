@@ -178,3 +178,13 @@ test('machine-stream resume: repeated rows keep one reader; stop, self-end and s
   readers.open(); offer('e'); await settle(); assert.equal(reads.length, 5)
   readers.stopAll(); release({ launch_id: 'e', lines: [], cursor: 'c', state: null })
 })
+
+test('a saved cursor of a previous launch is drained without waiting; only the current launch is long polled', async () => {
+  const exited = { state: 'exited', reason: null, pending: [] }
+  const old = (lines, cursor, at_end) => ({ ...read(lines, cursor, exited, 'L'), current_launch_id: 'M', at_end })
+  const current = (lines, cursor) => ({ ...read(lines, cursor, idle, 'M'), current_launch_id: 'M', at_end: true })
+  const r = rig([old(['tail'], 'L:5', false), old([], 'L:5', true), current(['answer'], 'M:3'), current([], 'M:3')], { saved: { session: 's1', launch_id: 'L', cursor: 'L:2' } })
+  r.start(); await r.done
+  assert.deepEqual(r.sent.filter(e => e.lines.length).map(e => [e.launch_id, e.lines]), [['L', ['tail']], ['M', ['answer']]])
+  assert.deepEqual(r.calls.slice(0, 4).map(c => [c.cursor ?? null, c.wait_ms]), [['L:2', 0], ['L:5', 0], [null, 0], ['M:3', 30000]])
+})
