@@ -8,6 +8,7 @@ import { message } from './messages.mjs'
 import { OS_LABEL, childPath, isEntryName, isTerminalPath, parentPath, workspaceRootOf } from './paths.mjs'
 import { parseExport } from './trust-copy.mjs'
 import { LIMITS, exportLocal, importLocal, remoteCommand } from './docs-sync.mjs'
+import { trustWrite } from './host-trust.mjs'
 
 export const CONNECTION_CODES = ['TERMINAL_UNAVAILABLE', 'CREDENTIAL_UNAVAILABLE', 'TARGET_MISMATCH', 'TERMINAL_TARGET_CHANGED']
 const MESSAGES = {
@@ -163,7 +164,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     if (typeof native.trust !== 'function' || typeof registry.update !== 'function' || !ref) return
     try {
       const trust = await native.trust(ref)
-      if (trust?.revision && trust.revision !== target.hostTrust.revision) await registry.update(target.terminalId, { hostTrust: { provider: trust.provider, revision: trust.revision } }, stored => stored.revision === target.revision)
+      if (trust?.revision && trust.revision !== target.hostTrust.revision) await registry.update(target.terminalId, trustWrite(target, { type: 'REBOUND', hostTrust: { provider: trust.provider, revision: trust.revision } }), stored => stored.revision === target.revision)
     } catch {}
   }
 

@@ -4,6 +4,7 @@ import keyMachine from './key.machine.json' with { type: 'json' }
 import loginMachine from './login.machine.json' with { type: 'json' }
 import selfCheckMachine from './self-check.machine.json' with { type: 'json' }
 import { createTerminalRegistry, INTERNAL_FIELDS } from './registry.mjs'
+import { trustWrite } from './host-trust.mjs'
 import { OS_LABEL, isTerminalPath, workspaceRootOf } from './paths.mjs'
 import { message } from './messages.mjs'
 import { createTerminalConnection } from './connection.mjs'
@@ -89,7 +90,7 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
     const record = await registry.target(terminalId)
     if (!record || record.hostTrust) return
     const hostTrust = await firstTrust(record)
-    if (hostTrust) await registry.update(terminalId, { hostTrust }, sameTargetAs(record))
+    if (hostTrust) await registry.update(terminalId, trustWrite(record, { type: 'FIRST_TRUST', hostTrust }), sameTargetAs(record))
   }
 
   // Every read-then-write on one terminal (put, remove, key request/apply/remove) runs in this per-terminal order,
@@ -126,7 +127,7 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
     const targetChanged = existing && ['host', 'user', 'port'].some(field => field in input && input[field] !== existing[field])
     if (targetChanged) {
       if (confirmHostKey !== undefined) throw Object.assign(new Error('Change the target first, set its SSH key again, then confirm the host key of the new target'), { code: 'INVALID_TERMINAL', status: 400 })
-      Object.assign(input, { bindingRef: null, hostTrust: null })
+      Object.assign(input, { bindingRef: null }, trustWrite(existing, { type: 'RETARGET' }))
     }
     for (const kind of existing ? Object.values(KINDS) : []) {
       const given = kind.ref in input
@@ -138,10 +139,10 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
       Object.assign(input, write, given ? { [kind.ref]: input[kind.ref] } : {})
     }
     const next = { ...existing, ...input, terminalId: input.terminalId }
-    if (confirmHostKey !== undefined) input.hostTrust = await confirm(next, confirmHostKey)
+    if (confirmHostKey !== undefined) Object.assign(input, trustWrite(next, { type: 'CONFIRMED', hostTrust: await confirm(next, confirmHostKey) }))
     else if (!targetChanged && !input.hostTrust && !next.hostTrust) {
       const trust = await firstTrust(next)
-      if (trust) input.hostTrust = trust
+      if (trust) Object.assign(input, trustWrite(next, { type: 'FIRST_TRUST', hostTrust: trust }))
     }
     if (!existing) return registry.register(Object.fromEntries(Object.entries(input).filter(([, value]) => value !== null)))
     const { terminalId, ...patch } = input
@@ -164,7 +165,7 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
       if (!await registry.update(terminalId, { bindingRef }, sameTarget)) throw changed()
     }
     const hostTrust = await confirm({ ...record, bindingRef }, fingerprint)
-    const saved = await registry.update(terminalId, { hostTrust }, sameTarget)
+    const saved = await registry.update(terminalId, trustWrite(record, { type: 'CONFIRMED', hostTrust }), sameTarget)
     if (!saved) throw changed()
     return { terminal: saved }
   }

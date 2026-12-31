@@ -18,7 +18,7 @@ model {
     core = part 'Core' { description 'Assembly, registry writes, host trust, key setting and login authorization' metadata { source ['src/terminals/core.mjs', 'src/terminals/key.machine.json', 'src/terminals/login.machine.json', 'src/terminals/self-check.machine.json'] } }
     connection = part 'Connection' { description 'Launch target, reachability, folders, docs transfer and CLI upkeep' metadata { source ['src/terminals/connection.mjs', 'src/terminals/observer.machine.json'] } }
     remote = part 'Remote processes' { description 'UID1000 processes: Aiterm CLIs, ssh, ssh-agent and the known_hosts file' metadata { source ['src/terminals/remote-process.mjs', 'src/terminals/credential-agent.mjs', 'src/terminals/trust-file.mjs'] } }
-    registry = part 'Registry' { metadata { source ['src/terminals/registry.mjs', 'src/terminals/trust-copy.mjs'] } }
+    registry = part 'Registry' { metadata { source ['src/terminals/registry.mjs', 'src/terminals/trust-copy.mjs', 'src/terminals/host-trust.mjs', 'src/terminals/host-trust.machine.json'] } }
     products = part 'Terminal products' { description 'KiteTab, Agent Desktop and KiteRecall on a terminal' metadata { source ['src/terminals/products.mjs', 'src/terminals/products-remote.cjs'] } }
     docs = part 'Terminal files' { description 'The Node script that reads and writes folders on a terminal' metadata { source ['src/terminals/docs-sync.mjs'] } }
     common = part 'Path rules and messages' { metadata { source ['src/terminals/paths.mjs', 'src/terminals/messages.mjs', 'src/terminals/messages/'] } }
@@ -37,6 +37,7 @@ model {
   terminals.connection -[injected]-> terminals.remote 'the native processes, handed in by Core' { metadata { caller 'src/terminals/connection.mjs#createTerminalConnection' callee 'src/terminals/remote-process.mjs#createRemoteTerminalProcesses' } }
   terminals.connection -[calls]-> terminals.registry
   terminals.registry -[calls]-> terminals.common
+  terminals.registry -[calls]-> diagrams.p_runner
   terminals.products -[calls]-> terminals.common
   terminals.registry -[writes]-> terminals.records { metadata { caller 'src/terminals/registry.mjs#mutate' } }
   terminals.products -[writes]-> terminals.product_state { metadata { caller 'src/terminals/products.mjs#createProductUpkeep' } }
