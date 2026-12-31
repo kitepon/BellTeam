@@ -1103,7 +1103,7 @@ A fetch failure never fails another repository or a seat command by itself. When
 #### Order
 
 1. Body and child ship in one release: an older body disconnects a child that sends an unknown effect. Before rolling the body back below that release, the host takes private repositories off the list.
-2. Sakura grants `repo-read kitepon` and `repo-read quolu` and confirms each item reads every private repository of its account and is not expired. Only the Owner can edit a token.
+2. Sakura grants `repo-read kitepon` and `repo-read quolu` and confirms each item reads every private repository of its account and is not expired. Only the Owner can edit a token. RepoPeek (reachable from Gemini Web) uses the same two tokens, so widening their repository selection also lets RepoPeek read every private repository. If the Owner does not want that, the Owner creates a separate read-only token per account for this gate, stored under its own item name, and auth-mediation reads that item instead. Current selection: not verified.
 3. Then the host lists all private repositories at once.
 
 ## Size budget per hop (a457; root of a453's two failures, 2026-11-19)
