@@ -4,34 +4,7 @@ Owner of this page: Molly (parent side). Child entry, protocol, channel factorie
 
 ## Function map
 
-```mermaid
-flowchart LR
-  subgraph Parent["Body parent"]
-    Route["src/lattice/http-api.mjs (Flora, body-resident thin handler)<br/>auth / internal 403 / 405 / 404 / SSE framing + heartbeat<br/>GET blockers, POST unblock, GET / PUT chart reminders (Owner)"]
-    Tool["src/lattice/mcp.mjs (Flora)<br/>tool lattice; registered in mcp-tools.mjs (Molly)<br/>from = authenticated calling seat"]
-    Facade["src/lattice-facade.mjs (Molly)<br/>charts() / chart(id) / run(...) / subscribe(id, send)<br/>ownerTask(...) / link(...) (Approval Box extension only)<br/>reads sent at once; writes one lane at a time (lane = the project of a run / unblock / ownerTask; `shared` for nudge, deliver, link), lanes beside each other, at most 4 in flight:<br/>seat writes first, background after;<br/>a seat write unanswered at 40 s gets a PENDING result (queued or sent; a queued one stays queued); a background write or unblock queued over 50 s is dropped"]
-    Loop["refresh loop (Molly)<br/>only while >=1 subscriber; one timer from nextRefreshMs"]
-    Nudge["nudge timer (Flora, in the facade)<br/>compatible body: off<br/>arming body: facade’s 60 s default"]
-    Settings["body state: lattice-reminders.json"]
-    Proc["src/lattice-process.mjs (Molly)<br/>common createModuleProcess"]
-    Ports["onEffect handler (Molly)<br/>members.list over bots.listForClient,<br/>messages.send over messenger.sendmessage in the from actor scope,<br/>turns.read and claude.load over transport.runningState<br/>(fallback transport.currentTurn),<br/>turns.lastEndedAt over transport.lastTurnEndedAt,<br/>reminders.read over the reminder store (lattice/reminders.mjs, README L10b)"]
-    Update["catalog / installer / updater / adapters (Molly)<br/>componentId lattice"]
-  end
-  subgraph Child["lattice child (Flora)"]
-    Entry["src/lattice-entry.mjs<br/>fixed C bellteam-lattice-start, UID 1001<br/>verifyLatticeLocks()"]
-    Disp["dispatcher + core + cli + projection<br/>charts / chart / refresh / run / deliver / nudge / blockers / unblock"]
-  end
-  Route --> Facade
-  Tool --> Facade
-  Loop --> Facade
-  Nudge -->|"arming body only"| Facade
-  Facade <-->|"saved setting and enabled chart IDs"| Settings
-  Facade -->|"root charts / chart / refresh / run / nudge {} / {projectIds}"| Proc
-  Proc --> Entry --> Disp
-  Disp -->|"effect inside the root call"| Ports
-  Facade -->|"changed snapshots → that chart's subscribers"| Route
-  Update -->|"prepareRelease / exchange"| Proc
-```
+Flows: dynamic view `runtime_lattice_parent` in [module.c4](module.c4).
 
 ## Data flow
 

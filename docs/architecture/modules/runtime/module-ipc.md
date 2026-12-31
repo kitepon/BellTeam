@@ -41,15 +41,7 @@ Owner PR319により親子root/effect/callback（会話event含む）はMODULE_C
 
 Why removed and not reordered or lengthened (common rules `guards.remove-unnamed`): the timer protects none of data loss, wrong target, secret exposure, privilege escalation or overwriting state. Its expiry only rejects the caller; the slot, the lease and the work stay as they are until the result. The caller deadline (`timeout`, default 60 s) and disconnect (`fail`) already end a call whose peer never answers.
 
-```mermaid
-flowchart LR
-  Body -->|"root call"| Child["members (or any module child)"]
-  Child -->|"accepted, result"| Body
-  Child -->|"projection / effect call"| Body
-  Body -->|"accepted, result"| Child
-  Deadline["caller deadline"] -.->|"MODULE_IPC_TIMEOUT"| Body
-  Deadline -.->|"MODULE_IPC_TIMEOUT"| Child
-```
+Flows: dynamic view `runtime_members_call`, `runtime_stall_log` in [module.c4](module.c4).
 
 | Call state \ event | `accepted` read | ok `result` read | error `result` read | 5 s pass, own loop running or stalled | caller deadline | disconnect | process restart |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -66,16 +58,6 @@ Delivery: wire frames do not change, so old and new halves mix. Each module payl
 ## Body and child stall records
 
 Port `loop-stall-log` as N102 defines it in [history-store.md](../conversation/history-store.md) "Memory wait or blocking call". Log only.
-
-```mermaid
-flowchart LR
-  Http["integration http-server: /api and /mcp request start"] -->|"noteOperation('METHOD:route-type')"| Port["loop-stall-log"]
-  Spawn["runtime seat-process: spawn()"] -->|"timeOperation('seat.spawn')"| Port
-  Body["body watcher (exists)"] --> Port
-  Members["members-entry: watcher (new)"] --> Port
-  Diag["diagnostics-entry: watcher (new)"] --> Port
-  Port -->|"stderr line"| Logs["Body log, logs/module-stderr/*.log"]
-```
 
 | Call site | Call | Owner |
 | --- | --- | --- |

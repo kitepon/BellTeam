@@ -2,14 +2,7 @@
 
 Contract: [isabel-commercial-integration.md](../../isabel-commercial-integration.md) sections 3, 3.4 and 6. Source: `src/kitetab-launcher.mjs`, on every seat's PATH as `/usr/local/bin/bellteam-kitetab` (server image only). KiteTab itself is unchanged: only its CLI and environment ports are used.
 
-```mermaid
-flowchart LR
-  MCP["seat CLI -> mcp-lazy (idleStop 10m)"] --> L["bellteam-kitetab mcp|ab (seat user)"]
-  L -->|"flock per Bot, then start or reuse"| R["kitetab relay --port 0 (detached, one per Bot)"]
-  L -->|"kitetab mcp|ab --scope botId"| C["kitetab client"] --> R
-  R -->|"ws /api/browser/cdp + X-Bellteam-Seat: botId"| B["Body P-CDP (browser-cdp)"]
-  DEL["Body: Bot deleted"] -->|"bellteam-kitetab remove botId (user place runner)"| L
-```
+Flows: dynamic view `runtime_kitetab` in [module.c4](module.c4).
 
 | Port | Input | Output / failure |
 | --- | --- | --- |

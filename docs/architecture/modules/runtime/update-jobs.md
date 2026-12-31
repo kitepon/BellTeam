@@ -16,45 +16,7 @@ For updateJob, the installer reports dispatch failures and reply write errors se
 | Read | getJob/listJobs or socket HTTP GET /jobs/<UUID>, GET /jobs -> stored records | runtime client; no inference |
 | Restart observation | actual recovery candidate launch attempts + latest exit -> one limit problem, quiet window -> clear | runtime emits; Signal stores/GET; Molly assembles |
 
-```mermaid
-flowchart TD
-  App[Authenticated plan/start] --> Parent[Molly existing operation ledger]
-  Parent --> Admit[admitJob for each step before common HTTP202]
-  Admit --> Durable[updater state/jobs UUID JSON fsync + rename + directory fsync]
-  Durable --> Accept[Parent saves all admission receipts]
-  Accept --> Enrich[Read jobs for optional operation projection]
-  Enrich -->|read succeeds| AcceptedWithJobs[HTTP 202 operation with stored jobs]
-  Enrich -->|read fails| AcceptedOperation[HTTP 202 saved operation without jobs]
-  Enrich -->|either result| Start[client.start / startModuleInstall with same jobId]
-  Enrich -->|either result| Local[Parent-owned installed or builtin verification]
-  Start --> Launch[launcher thread: docker run / systemd-run, no time bound]
-  Launch --> Worker[existing fixed independent worker]
-  Launch -->|nonzero exit| End
-  Worker --> Abort[Earlier module failure / parent abort]
-  Local --> Abort
-  Abort --> Unclaimed[Container queued / no operation.json / no claimed marker]
-  Unclaimed --> Aborted[updateJob failed + reason / same durable job writer]
-  Aborted --> End
-  Local --> Verify
-  Worker --> Download[downloading / fixed artifact acquisition]
-  Download --> Verify[verifying / existing signature and install verification]
-  Verify --> Container[container swapping / existing installer]
-  Container --> End[ready or failed with reason]
-  Verify --> Module[installation complete / job remains verifying]
-  Module --> Swap[Molly updateJob swapping before controller exchange]
-  Swap -->|matching ACK| Intent[Parent persists applyIssued]
-  Swap -->|dispatch failure or reply write error| Log[Installer stderr / job UUID, requested state, stage, fixed reason]
-  Log -.->|no replay or ledger mutation by logger| Inspect[Operator correlates with durable transitions]
-  Intent --> Probe[runtime candidate public request / 30 second deadline]
-  Probe --> Report[Molly updateJob ready or failed READY_TIMEOUT/READY_PROBE_FAILED]
-  Report --> End
-  Durable --> Read[getJob + listJobs / HTTP GET jobs]
-  End --> Read
-  Read --> UI[Molly API/SSE -> Admi verbatim jobId state reason]
-  Restart[PR447 recovery attempt / unchanged delays] --> Limit[5 actual attempts in rolling 1800 seconds]
-  Limit --> Intake[onModuleRestartLimit DTO -> Signal recordModuleRestartLimit]
-  Quiet[full 1800 seconds continuously running] --> Clear[cleared DTO -> same intake]
-```
+Flows: dynamic view `runtime_update_jobs` in [module.c4](module.c4).
 
 ## IDs, fields, endpoints
 
