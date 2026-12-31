@@ -1,6 +1,7 @@
 // execFile-compatible reader for seat commands. The privileged entry and seat
 // wrapper own identity/environment and group cancellation, not this caller.
 import { spawn } from 'node:child_process'
+import { timeOperation } from './loop-stall-log.mjs'
 import { seatCommandSpec, validateSecretEnv } from './seat-command.mjs'
 import { runtimeHome } from './runtime-home.mjs'
 
@@ -23,7 +24,7 @@ export function createSeatProcessRunner(project, { environment = 'configured', s
     if (input !== undefined && typeof input !== 'string' && !Buffer.isBuffer(input)) throw failure('SEAT_INPUT_INVALID')
     if (signal?.aborted) return Promise.reject(failure('ABORT_ERR', { name: 'AbortError', effect: 'not_started' }))
     return new Promise((resolve, reject) => {
-      const child = spawnProcess(spec.command, spec.args, { env: spec.env, stdio: ['pipe', 'pipe', 'pipe'] })
+      const child = timeOperation('seat.spawn', () => spawnProcess(spec.command, spec.args, { env: spec.env, stdio: ['pipe', 'pipe', 'pipe'] }))
       onSpawn?.(child.pid) // the sudo entry's pid: the seat wrapper owns the group, so this is the liveness handle only
       const stdout = [], stderr = []
       let size = 0, stopped = null, spawnError = null, inputError = null, exited = false

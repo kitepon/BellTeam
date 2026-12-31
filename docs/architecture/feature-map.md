@@ -147,6 +147,7 @@ flowchart LR
   m_members -->|"lattice-schedule-connect (facade.run fixed 接続 verbs, L21; caller: body scheduler and registry removal hook, a164)"| m_lattice
   m_members -->|"seat-process"| m_runtime
   m_memory -->|"seat-process"| m_runtime
+  m_runtime -->|"loop-stall-log"| m_conversation
   m_runtime -->|"registry"| m_members
   m_runtime -->|"image"| m_distribution
   m_runtime -->|"members-admission"| m_execution

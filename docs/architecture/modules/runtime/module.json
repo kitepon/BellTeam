@@ -19,6 +19,10 @@
   ],
   "uses": [
     {
+      "module": "conversation",
+      "port": "loop-stall-log"
+    },
+    {
       "module": "members",
       "port": "registry"
     },
