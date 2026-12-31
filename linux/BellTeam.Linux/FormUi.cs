@@ -204,13 +204,7 @@ internal static class FormUi
         button.Click += (_, _) => click(); AutomationProperties.SetName(button, label); return button;
     }
     public static Border Note(string text, IBrush? color = null, double size = 13) => Row(Text(text, size, color ?? Secondary));
-    public static Border Labeled(string label, Control control, double labelWidth = 0)
-    {
-        var grid = new Grid { VerticalAlignment = VerticalAlignment.Center, ColumnDefinitions = [new ColumnDefinition(labelWidth > 0 ? new GridLength(labelWidth) : GridLength.Auto), new ColumnDefinition(GridLength.Star)] };
-        var caption = Text(label, 13); caption.VerticalAlignment = VerticalAlignment.Center; grid.Children.Add(caption);
-        control.HorizontalAlignment = HorizontalAlignment.Right; control.VerticalAlignment = VerticalAlignment.Center;
-        Grid.SetColumn(control, 1); grid.Children.Add(control); return Row(grid);
-    }
+    public static Border Labeled(string label, Control control, double labelWidth = 0) => EditorFormView.Labeled(label, control, labelWidth);
     public static ComboBox Popup(string label, IEnumerable<FormOption> options, string? selected)
     {
         var combo = new ComboBox { FontSize = 13, Padding = new Thickness(10, 5), MinWidth = 140, MaxWidth = 360, ItemTemplate = new FuncDataTemplate<FormOption>((option, _) => new TextBlock { Text = option?.Label }) };

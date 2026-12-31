@@ -319,6 +319,40 @@ flowchart LR
 
 Text in a member's colour uses `BellColors.Readable`: 4.5:1 against that colour's own tint over the darkest stop of the conversation background.
 
+## Labelled settings row
+
+`EditorFormView.Labeled` is the one row that pairs a label with a control (settings pages, editors and the chart reminder panel). When both fit, the control sits at the right of the label. When they do not, the control goes under the label. The label is never covered or cut.
+
+### Labelled row function
+
+```mermaid
+flowchart LR
+  Pages[SettingsPages language and picker rows] --> Labeled[EditorFormView.Labeled]
+  Editors[Member, schedule, terminal and folder editors] --> Labeled
+  Reminder[Chart reminder panel] --> Labeled
+  Labeled --> Row[LabeledRow layout]
+```
+
+### Labelled row data
+
+```mermaid
+flowchart LR
+  Width[card width] --> Row[LabeledRow layout]
+  Label[label size, or the fixed label column] --> Row
+  Control[control natural size] --> Row
+  Row --> Placed[label and control bounds]
+```
+
+### Labelled row states
+
+```mermaid
+stateDiagram-v2
+  [*] --> Beside: label plus control fit the width
+  [*] --> Under: they do not fit
+  Beside --> Under: narrower window or longer text
+  Under --> Beside: wider window or shorter text
+```
+
 ## データの流れ
 
 ```mermaid
