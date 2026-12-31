@@ -42,9 +42,9 @@ Texts are answered in the caller's Accept-Language, like the other texts of the 
 
 | Port | Contract |
 |---|---|
-| `GET /api/models` | key `opencode` present in every distribution. Each model has `fuel: "trial" \| "credit"` and the `display_name` above. Credit models are listed only while the switch is on. Not installed, or neither signed in nor a key: the existing error entry of that harness, with the sentence that names the way out (install; or 「AIの認証」でログインするか、Gemini APIキーを登録してください。) |
+| `GET /api/models` | key `opencode` present in every distribution. Each model has `fuel: "trial" \| "credit"` and the `display_name` above. Credit models are listed only while the switch is on. Not installed, or neither signed in nor a key: the existing error entry of that harness, with the sentence that names the way out (install; or 「AIの認証」でログインするか、Gemini APIキーを登録してください。お試しのモデルは、端末で使う時も、このサーバーでのログインが必要です。) |
 | Setting read | `GET /api/settings`, item `openCodeCredit`: `enabled` (default false), `status` (`unconfigured` without a key), `fields: [{key:"apiKey", label:"Gemini APIキー", secret:true, value:"", configured, required:true}]`, `guide {steps, link}` in the existing shape. The value is never returned |
-| Setting write | `PATCH /api/settings/openCodeCredit` with `{enabled?, values?: {apiKey}}`. A missing `apiKey` keeps the saved key; `""` removes it. On without a key: 400 `FEATURE_UNCONFIGURED`; removing the key while on needs `enabled:false` in the same call. A value that is not printable ASCII without spaces, or over 512 characters: 400 `FEATURE_VALUE_INVALID`. Owner only: a seat gets 403 `SETTINGS_FEATURE_OWNER_ONLY` for every write, because the key spends money |
+| Setting write | `PATCH /api/settings/openCodeCredit` with `{enabled?, values?: {apiKey}}`. A missing `apiKey` keeps the saved key; `""` removes it. On without a key: 400 `FEATURE_UNCONFIGURED`; removing the key while on needs `enabled:false` in the same call. Spaces and line ends around a pasted key are removed first. A value that is not printable ASCII without spaces, or over 512 characters: 400 `FEATURE_VALUE_INVALID`. Owner only: a seat gets 403 `SETTINGS_FEATURE_OWNER_ONLY` for every write, because the key spends money |
 | Setting screen | the generic feature editor. It shows `guide` when the item has one, and can remove a saved secret (Windows and Linux can; Apple gains it) |
 | Install and sign-in | existing `/api/harness-auth` row and routes, id `opencode`, in every distribution. `remove` stays unavailable (Aiterm has no OpenCode sign-out) |
 | Data terms of the trial | `startTerms` on the row, `terms_shown` on the start; see "Google's data terms come first" |
@@ -57,9 +57,9 @@ Switching without an app: any Bot calls `update_bot {harness:"opencode", model}`
 
 **Google's data terms come first.** The `opencode` row and every snapshot of it carry `startTerms` (text, in the caller's language), here and with `?terminalId=`. An app that knows the field shows it before every start, also when nobody is signed in yet, and sends `POST .../start` with `{"terms_shown": true}` after the user agreed. A start without it is refused with 409 `HARNESS_AUTH_TERMS_REQUIRED` and starts nothing; its sentence says that the app has to be updated for the trial and that the API key works in every version. `startWarning` cannot carry this: apps skip it while the sign-in is `blocked` (= not signed in), and Windows drops it for terminals. No server state: the check is on the one request.
 
-`startTerms`: 「Google AI Ultraに入っている個人のGoogleアカウントで許可してください。お試し枠で送った内容は、Googleが製品の改善に使い、人が読むことがあります。仕事の秘密や個人情報を扱うメンバーには、APIキーのモデルを選んでください。」
+`startTerms`: 「Google AI Ultraに入っている個人のGoogleアカウントで許可してください。お試し枠で送った内容は、Googleが製品の改善に使い、人が読むことがあります。仕事の秘密や個人情報を扱うメンバーには、APIキーのモデルを選んでください。」 With `?terminalId=` it ends with 「お試しのモデルを選ぶには、サーバー側の「AIの認証」でもログインが必要です。」
 
-Sign-in text shown with the URL: 「Google AI Ultraに入っている個人のGoogleアカウントで許可してください。お試し枠で送った内容は、Googleが製品の改善に使い、人が読むことがあります。仕事の秘密や個人情報を扱うメンバーには、APIキーのモデルを選んでください。許可すると、最後に 127.0.0.1 で始まるページが開けずに止まります。それで正常です。そのページのアドレスを全部コピーして、下の入力欄に貼ってください。」 The pasted address goes to `agent_auth` with `action:"input"`; `allowed_providers` is `["google-ai-plan"]`. The address holds a one-time code: never log it.
+Sign-in text shown with the URL: 「許可すると、最後に 127.0.0.1 で始まるページが開けずに止まります。それで正常です。そのページのアドレスを全部コピーして、下の入力欄に貼ってください。」 The pasted address goes to `agent_auth` with `action:"input"`; `allowed_providers` is `["google-ai-plan"]`. The address holds a one-time code: never log it.
 
 ## Failures
 A failed turn adds one row to the conversation at the place of the answer: the existing interim word with `kind:"error"`, `text` = the plain message, plus the optional field `code`. Apps translate by `code`, and show `text` when `code` is missing or unknown to them; the row therefore always returns `code` for the cases below. Execution fills both from provider and `failure.reason`; conversation stores and returns `code`. The delivery status follows the existing rule: `rate_limited` = delivered, other turn errors = failed. The row exists in both cases. Four codes are new names, because published apps hold a text for the old ones that speaks of a $100 credit: `OPENCODE_PLAN_NOT_ELIGIBLE` (was `OPENCODE_TRIAL_ENDED`), `OPENCODE_API_LIMIT_USED` (was `OPENCODE_CREDIT_USED`), `OPENCODE_API_KEY_PROBLEM` (was `OPENCODE_KEY_PROBLEM`), `OPENCODE_API_KEY_OFF` (was `OPENCODE_CREDIT_OFF`). An app that does not know a code shows `text`, so every published app shows the right sentence without an update. Apps keep the old names for rows saved before.
@@ -121,11 +121,12 @@ flowchart LR
 ### The key
 | Step | Owner | Contract |
 |---|---|---|
-| Save | usage | `shared/tools/bellteam-settings/opencode-key.json`, `{"apiKey": "..."}`, mode 0600, written like `settings.json` (temporary file, then rename), before `settings.json`. Its own file, because every older version refuses `settings.json` with an unknown field but never opens this file. A missing file means no key; an unreadable one means no key plus the setting's existing `error` |
+| Save | usage | `shared/tools/bellteam-settings/opencode-key.json`, `{"apiKey": "...", "revision": "<random id, new at every save>"}`, mode 0600, written like `settings.json` (temporary file, then rename), before `settings.json`. If the second write fails the answer is an error and the old key file is put back. Its own file, because every older version refuses `settings.json` with an unknown field but never opens this file. A missing file means no key; an unreadable one means no key plus the setting's existing `error` |
 | Keep and remove | usage | Turning the switch off keeps the key. `apiKey: ""` deletes the file. No key is written to a log, a conversation, a backup of ours or an OpenCode file |
 | Start with the switch on and no key | usage | reads as off, `status: "unconfigured"`; never an unreadable settings file |
-| `openCode.key()` | the parent, from usage's projection, like the `routing` key | `{ok:true, key}` or `{ok:false}`; read at each use, no second copy |
-| `privateEnv {names:["GEMINI_API_KEY"], resolve}` | execution | `agent_launch` (resume included) and `agent_models`, on the launcher's stdin or in the short-lived client's memory; to a terminal on Aiterm's private line, together with the seat's MCP token. Never in argv, a file or a log |
+| `openCode.key()` | the parent, from usage's projection, like the `routing` key | `{ok:true, key, revision}` or `{ok:false}`; read at each use, no second copy. `revision` says nothing about the key and may be stored |
+| Which key a seat runs on | execution | the launch record of a credit seat keeps `keyRevision`. The idle sweep and every send compare it with the current one, so "has to close" survives a restart and is never only in memory |
+| `privateEnv {names:["GEMINI_API_KEY"], resolve}` | execution | `agent_launch` (resume included) and `agent_models`, on the launcher's stdin or in the short-lived client's memory; to a terminal on Aiterm's private line, together with the seat's MCP token. Never in argv or a log, and in no file of BellTeam. Aiterm hands it to the process through a 0600 `.launch-env` file that the launch line reads and deletes at once |
 
 One source for every server, ours too: `geminiKey.acquire` (auth mediation F31, caller `internal:bellteam-opencode`) and runtime's `openCodeKey` port go away with this change. The switch has never been on anywhere, so nothing is migrated.
 
@@ -139,6 +140,7 @@ One source for every server, ours too: `geminiKey.acquire` (auth mediation F31, 
 | key, off | on | key, on |
 | key, on | off | key, off; credit seats close (next table) |
 | key, on | another key saved | key, on; credit seats close and take the new key at their next message |
+| any | a save is answered | as soon as the files are written; seats are closed afterwards in the background, so an unreachable terminal never holds the answer |
 | key, on or off | removed (`enabled:false`, `apiKey:""`) | no key, off |
 | any | restart | read from the two files; on without a key reads as no key, off |
 
@@ -156,20 +158,22 @@ The fuel check = provider of the model, and for `google` the switch. It runs bef
 | credit, idle | change to a trial model | stop, then resume the same conversation with the trial set; the key is not in the new process |
 | any, busy | change to the other provider | applied when the turn ends |
 | trial | not eligible, trial ended, allowance used or sign-in expired | error row; the next message tries again |
-| credit, idle | setting saved (off, on or another key) | the process is closed; the next message starts it again if the switch is on |
-| credit, busy | setting saved | the running turn finishes, then the process is closed |
-| credit | turn ends with `OPENCODE_API_KEY_PROBLEM` | error row and the process is closed, so the next message uses the key saved by then. This is also the way out when a restart forgot that a busy seat had to close |
+| credit, idle | switch off, or the seat's `keyRevision` is not the current one | the process is closed; the next message starts it again if the switch is on |
+| credit, busy | the same | the running turn finishes, then the idle sweep closes the process |
+| credit, state unknown (no answer, terminal unreachable) | the same | not counted as closed; the sweep tries again, and nothing is sent to the seat before it is closed or read as gone |
+| credit | Body restart | the same comparison from the saved record; nothing is forgotten |
+| credit | turn ends with `OPENCODE_API_KEY_PROBLEM` | error row and the process is closed, so the next message uses the key saved by then. |
 | credit, closed, switch off | message, also one queued earlier | not sent; row `OPENCODE_API_KEY_OFF`. Leaves by switch on or by a trial model |
 | any | Body or seat restart | switch from settings, model from the profile, fuel check, then resume |
 | any, on a terminal | terminal unreachable, Aiterm too old, or OpenCode not installed there | the existing terminal launch notice, with `opencode` as the harness; the message stays queued |
 | any | member moved to another machine | the existing move rule: a new conversation there. The conversation and the Google sign-in stay on the old machine |
-| resume refused | | delivery fails with the reason; never a new conversation and never the other provider |
+| resume refused | | delivery fails with the reason; never a new conversation and never the other provider. The next message tries again; the way out is another AI for the member |
 
 ## Terminals
 Every terminal signs in by itself, like the other AIs; Google's guide describes exactly this for a remote machine.
 
-- The model list is read on the main server for every member, as for the other AIs. Shortcut: trial models are offered only when the main server is signed in too; read the list per terminal when somebody needs the trial on a terminal alone. Credit models need only the key.
-- Rules and memory go in the launch context and MCP through the seat's reverse forward, as for the other ACP seats on a terminal; BellTeam writes nothing to the terminal user's own OpenCode configuration.
+- The model list is read on the main server for every member, as for the other AIs. Shortcut: trial models are offered only when the main server is signed in too; read the list per terminal when somebody needs the trial on a terminal alone. The user is told so twice: in the sentence of the model list and at the end of `startTerms` with `?terminalId=`. Credit models need only the key.
+- Rules and memory go in the launch context and MCP through the seat's reverse forward, as for the other ACP seats on a terminal; BellTeam writes nothing to the terminal user's own OpenCode configuration. A terminal OpenCode seat gets no KiteTab, Agent Desktop or KiteRecall server in this version (`products.mjs` does not list it).
 - A credit seat puts the key into a process on that terminal. Whoever controls the terminal's OS user can read it, as with the seat's MCP token.
 
 ## Invariants
@@ -185,7 +189,7 @@ Every terminal signs in by itself, like the other AIs; Google's guide describes 
 | members | `opencode` moves from `DEVELOPER` to `BASE` in `members/harnesses.mjs`; gemini-web stays gated |
 | usage | Gate removed in `usage/http-api.mjs` (auth row and routes, member count, settings list, PATCH 404). `feature-settings.mjs`: the secret field, `opencode-key.json`, the guide. `startTerms` on the row and snapshot, and the refusal of a start without `terms_shown`. `terminalId` accepted for `opencode` in `http-api.mjs`, `channel-protocol.mjs` and the terminal's list. New texts in every language. Not in `HARNESS_KIND`/`HARNESSES` of the first setup nor in `CLI_IDS`, which also validates fallback steps |
 | usage, both halves | `projection.mjs` in the parent accepts `openCodeCredit` with no field and with `apiKey`; the Body ships before the usage module |
-| execution | `model-catalog.mjs`: `servesOpenCode` goes. `opencode-fuel.mjs`: key from the `openCode` port, new names and messages. `aiterm-transport.mjs`: no `OPENCODE_REMOTE_UNSUPPORTED`; a remote launch adds the launch set and the key to the existing remote arguments; `openCodeCreditChanged` closes every credit seat; close after `OPENCODE_API_KEY_PROBLEM`. `localSeatMcpArgs` stays for local seats |
+| execution | `model-catalog.mjs`: `servesOpenCode` goes. `opencode-fuel.mjs`: key from the `openCode` port, new names and messages. `aiterm-transport.mjs`: no `OPENCODE_REMOTE_UNSUPPORTED`; a remote launch adds the launch set and the key to the existing remote arguments; `openCodeCreditChanged` starts the closing and is not awaited by the save; `openCodeClose` treats a missing observation as unknown, not as closed; `keyRevision` in the launch record, compared in `idle-sessions.mjs` and before each send; close after `OPENCODE_API_KEY_PROBLEM`. `localSeatMcpArgs` stays for local seats. `aiterm-client.mjs`: the OpenCode branch of the launch environment is for local launches only, so a terminal gets nothing but its named private values, never this server's environment. `run-seat-aiterm-launch.mjs`: the terminal branch accepts the Gemini key among those names |
 | terminals | `connection.target` accepts `opencode-machine` like the other ACP seats |
 | runtime | the `openCodeKey` port goes. Unchanged: OpenCode is one entry of the "最新版を入れる" installer and runs its `postinstall.mjs` explicitly; `~/.config/opencode/AGENTS.md` holds the full common rules, because OpenCode does not expand `@AGENTS.md`; one route per MCP server, `bellteam` and `call-bridge` only through the launch, the others only through the OpenCode config |
 | auth mediation | F31 goes, after the Body that no longer calls it |
@@ -212,4 +216,4 @@ The server does not wait for them. In a version without this change: the trial s
 | a version that knows OpenCode behind the developer gate | It starts: the harness id and the stored switch are known, the key file is never opened. OpenCode members stay visible and can be moved to another AI; credit models answer `OPENCODE_KEY_PROBLEM` (that version's name) and terminal seats are refused | nothing |
 | a version that does not know OpenCode | It refuses an unknown harness id and an unknown setting | in this order: move every `opencode` member to another AI, turn the switch off (this removes its entry from `settings.json`), then roll back |
 
-An update that fails goes back by itself to the version before it, so it can never meet an OpenCode member that version did not already know. The key file stays through every rollback and is used again after the next update; to delete it for good, remove the key in the settings first. Roll the Body and the usage module back together, Body first: an older Body refuses the `apiKey` field in a newer usage module's list. An older conversation module skips the saved error rows that carry `code` and logs them as `MESSAGE_LOG_INVALID`.
+An update that fails goes back by itself to the version before it, so it can never meet an OpenCode member that version did not already know. The key file stays through every rollback and is used again after the next update; to delete it for good, remove the key in the settings first. Order between the two halves: forward the Body first, back the usage module first, then the Body. A Body that does not know `apiKey` refuses the whole settings list of a newer usage module (`usageSettingValid` compares the number of fields), and with it settings, sign-in and secret requests; `stateCompatibility.settingsFeatures` does not catch this, because the setting ids are the same. An older conversation module skips the saved error rows that carry `code` and logs them as `MESSAGE_LOG_INVALID`.
