@@ -81,7 +81,7 @@ Claude: the hooks key of `<botDir>/.claude/settings.json` holds, in `PreToolUse`
 
 Nothing is blocked by this step. Not verified on a real terminal: hook firing of every family. A `terminal`-route launch needs container Aiterm >= 0.70.191 for a first-time forward.
 
-## Project rules file of a seat that left Codex (k1; designed, not built)
+## Project rules file of a seat that left Codex (k1)
 
 A Codex launch leaves the static layers in `<botDir>/AGENTS.md`. A later launch with another harness gets the rules in its launch context, so that file is a second, old copy that Cursor, Grok, Antigravity or Claude (through a `CLAUDE.md`) can read. The non-Codex launch removes it before `agent_launch`.
 
