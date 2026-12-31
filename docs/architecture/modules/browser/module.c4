@@ -11,21 +11,200 @@ model {
     p_browser_cdp = port 'browser-cdp' { metadata { entry 'src/browser/cdp-proxy.mjs#createCdpProxy' } }
     // Only integration uses this: it builds the service and its external Chrome driver once at start.
     p_assembly = port 'assembly' { metadata { entry ['src/browser/engine.mjs#createBrowserService', 'src/browser/drivers.mjs#createChromeOpsMcpClientFactory'] } }
+
+    surface = part 'Public surfaces' {
+      description 'Bot MCP tools, Owner HTTP and live WebSocket, and the WebSocket frames'
+      metadata { source ['src/browser/mcp.mjs', 'src/browser/http-api.mjs', 'src/browser/ws-protocol.mjs', 'src/browser/cdp-proxy.mjs'] }
+    }
+    service = part 'Browser service' {
+      description 'Sessions, tabs, the live view, sign-in, files and settings'
+      metadata { source ['src/browser/engine.mjs', 'src/browser/settings.mjs', 'src/browser/dom-mirror.mjs', 'src/browser/webrtc.mjs', 'src/browser/login.mjs', 'src/browser/login-steps.mjs', 'src/browser/google-login.mjs', 'src/browser/site-login.mjs', 'src/browser/ax-snapshot.mjs', 'src/browser/interact.mjs', 'src/browser/file-transfer.mjs', 'src/browser/ux-audit.mjs'] }
+    }
+    drivers = part 'Drivers' {
+      description 'The sidecar Chromium over CDP, or an external Chrome over chrome-ops'
+      metadata { source 'src/browser/drivers.mjs' }
+    }
+    facades = part 'In-process facades' {
+      description 'Gemini seat tabs, cookie export and the state of the sidecar runtime'
+      metadata { source ['src/browser/gemini-tab.mjs', 'src/browser/cookie-export.mjs', 'src/browser/runtime-monitor.mjs'] }
+    }
+    sidecar = part 'Chromium sidecar' {
+      description 'Separate container: one Xvfb and Chromium per profile slot, with its egress rules'
+      metadata { source ['distribution/browser-sidecar/', 'distribution/server/compose.browser-sidecar.yaml', '.github/workflows/publish-browser-sidecar.yml'] }
+    }
+    tests = part 'Tests' {
+      metadata { source ['test/browser-cdp-limits.test.mjs', 'test/browser-cdp-proxy.test.mjs', 'test/browser-optout.test.mjs', 'test/browser-cdp-real.test.mjs', 'test/browser-input-order.test.mjs', 'test/browser-close-tab-order.test.mjs', 'test/browser-dom-mirror.test.mjs', 'test/browser-opt-in-auto.mjs', 'test/browser-gemini-tab.test.mjs', 'test/browser-cookie-export.test.mjs', 'test/browser-gemini-tab-leak.test.mjs', 'test/browser-single-profile.test.mjs', 'test/browser-google-login.test.mjs', 'test/browser-sign-in.test.mjs', 'test/browser-mcp-page.test.mjs', 'test/browser-instant-frame.test.mjs', 'test/browser-lastframe-cache.test.mjs', 'test/browser-live-ws-heartbeat.test.mjs', 'test/browser-live-flow.test.mjs', 'test/browser-abandoned.test.mjs', 'test/browser-login-unblock.test.mjs', 'test/browser-play-console-hang.test.mjs', 'test/browser-upload-chooser.test.mjs', 'test/browser-service.test.mjs', 'test/browser-session-opened-event.test.mjs', 'test/browser-sidecar-compose.test.mjs', 'test/browser-sidecar-launcher.test.mjs', 'test/browser-runtime-launcher.test.mjs', 'test/browser-runtime-monitor.test.mjs', 'test/browser-viewport-resize.test.mjs', 'test/browser-webrtc.test.mjs', 'test/browser-ux-audit.test.mjs', 'test/browser-ssrf.test.mjs', 'test/browser-agent-tools.test.mjs', 'test/browser-google-login-fixtures.test.mjs', 'test/browser-live-defects.test.mjs', 'test/fixtures/browser/'] }
+    }
+    settings = store 'browser-settings.json and Bot overrides'
+    profiles = store 'browser-profiles (one directory per slot)'
+    inbox = store 'cookie-inbox'
   }
 
-  browser -[unclassified]-> members.p_registry
-  browser -[unclassified]-> usage.p_settings
-  browser -[unclassified]-> usage.p_notify
-  browser -[unclassified]-> runtime.p_seat_process
-  browser -[unclassified]-> terminals.p_connection
-  browser -[unclassified]-> integration.p_http_mcp
-  browser -[unclassified]-> web.p_ws_upgrade
-  browser -[unclassified]-> chrome-ops.p_chrome_ops_mcp_page_snapshot_interact_devtools_e
+  browser.surface -[calls]-> browser.service
+  browser.service -[calls]-> browser.surface
+  browser.service -[calls]-> browser.drivers
+  browser.facades -[calls]-> browser.drivers
+  browser.facades -[calls]-> browser.service
+  browser.drivers -[calls]-> browser.service
+  browser.drivers -[calls]-> browser.surface
+  browser.drivers -[wire]-> browser.sidecar 'control API on the unix socket' {
+    metadata { caller 'src/browser/drivers.mjs#sidecarJsonRequest' callee 'distribution/browser-sidecar/launcher.mjs' }
+  }
+  browser.surface -[wire]-> browser.sidecar 'CDP over WebSocket' {
+    metadata { caller 'src/browser/ws-protocol.mjs#connectWebSocketClient' callee 'distribution/browser-sidecar/launcher.mjs' }
+  }
+  browser.sidecar -[wire]-> system.p_programs 'Xvfb and Chromium' {
+    metadata { caller 'distribution/browser-sidecar/launcher.mjs#startProfileInstance' }
+  }
+  browser.sidecar -[wire]-> system.p_programs 'health probe of Chromium' {
+    metadata { caller 'distribution/browser-sidecar/runtime.mjs#probeBrowserWs' }
+  }
+  browser.sidecar -[wire]-> system.p_internet 'egress self-check' {
+    metadata { caller 'distribution/browser-sidecar/egress-check.mjs' }
+  }
+  browser.service -[wire]-> system.p_programs 'file commands as the seat user' {
+    metadata { caller 'src/browser/file-transfer.mjs#localRunFor' }
+  }
+  browser.drivers -[wire]-> chrome-ops.p_chrome_ops_mcp_page_snapshot_interact_devtools_e 'MCP over stdio or ssh' {
+    metadata { caller 'src/browser/drivers.mjs#createChromeOpsMcpClientFactory' }
+  }
+  browser.service -[writes]-> browser.settings { metadata { caller 'src/browser/settings.mjs#BrowserSettingsStore' } }
+  browser.sidecar -[writes]-> browser.profiles { metadata { caller 'distribution/browser-sidecar/launcher.mjs#ensureProfileInstance' } }
+  browser.facades -[writes]-> browser.inbox { metadata { caller 'src/browser/cookie-export.mjs#createCookieExport' } }
+  browser.service -[injected]-> members.p_registry {
+    metadata { caller 'src/browser/engine.mjs#createBrowserService' callee 'src/bot-registry.mjs#BotRegistry' }
+  }
+  browser.service -[injected]-> usage.p_notify 'handover question' {
+    metadata { caller 'src/browser/engine.mjs#createBrowserService' callee 'src/usage/notifications.mjs#createNotifications' }
+  }
+  browser.service -[injected]-> conversation.p_history 'browser_session_opened' {
+    metadata { caller 'src/browser/engine.mjs#createBrowserService' callee 'src/http-events.mjs#createMessageEvents' }
+  }
+  browser.surface -[injected]-> conversation.p_durable_messages {
+    metadata { caller 'src/browser/http-api.mjs#notifyHandoffDone' callee 'src/durable-message-receipts.mjs#DurableMessageReceipts.enqueueUserTurn' }
+  }
+  browser.service -[injected]-> auth-mediation.p_browser_login_parent_only_browserlogin_acquire_t {
+    metadata { caller 'src/browser/engine.mjs#createBrowserService' callee 'src/auth-mediation/core.mjs#browserLogin' }
+  }
+  browser.service -[injected]-> auth-mediation.p_browser_login_seat_parent_only_browserlogin_acqu {
+    metadata { caller 'src/browser/engine.mjs#createBrowserService' callee 'src/auth-mediation/core.mjs#browserLoginForBot' }
+  }
+  browser.service -[injected]-> runtime.p_seat_process {
+    metadata { caller 'src/browser/engine.mjs#createBrowserService' callee 'src/seat-process.mjs#createSeatProcessRunner' }
+  }
+  browser.facades -[injected]-> runtime.p_seat_process {
+    metadata { caller 'src/browser/cookie-export.mjs#createCookieExport' callee 'src/seat-process.mjs#createUserPlaceRunner' }
+  }
+  browser.drivers -[injected]-> terminals.p_connection {
+    metadata { caller 'src/browser/drivers.mjs#createChromeOpsMcpClientFactory' callee 'src/terminals/connection.mjs#createTerminalConnection' }
+  }
+  browser.drivers -[calls]-> runtime.p_seat_process
+  browser.surface -[calls]-> integration.p_http_mcp
+  browser.surface -[calls]-> integration.p_http_response
+  browser.service -[calls]-> integration.p_json_file
 }
 
 views {
   view browser_function of browser {
     title '内蔵ブラウザ'
     include *, * -> browser, browser -> *
+  }
+
+  dynamic view browser_tool_call {
+    title 'A seat uses a browser tool'
+    integration -> browser.p_browser_mcp 'tool call of a seat'
+    browser.surface -> browser.service 'open, snapshot, interact, close'
+    browser.service -> browser.drivers 'tab command'
+    browser.drivers -> browser.sidecar 'slot and CDP'
+    browser.drivers <- browser.sidecar 'result'
+    browser.service <- browser.drivers 'snapshot or picture'
+  }
+
+  dynamic view browser_live_view {
+    title 'The Owner watches and operates a session'
+    workspace -> browser.p_browser_live_ws 'sessions and WebSocket'
+    browser.surface -> browser.service 'attach, input, resize'
+    browser.service -> browser.drivers 'input, screencast, DOM watch'
+    browser.drivers -> browser.sidecar 'CDP'
+    browser.drivers <- browser.sidecar 'frames and DOM'
+    browser.service <- browser.drivers 'frame, snapshot, state'
+  }
+
+  dynamic view browser_handover {
+    title 'A session is handed to the Owner and back'
+    browser.service -> usage.p_notify 'question to the Owner'
+    browser.service -> conversation.p_history 'browser_session_opened'
+    workspace -> browser.p_browser_live_ws 'handoff-complete'
+    browser.surface -> conversation.p_durable_messages 'tell the Bot'
+    browser.surface <- conversation.p_durable_messages 'accepted or refused'
+    browser.surface -> browser.service 'clear the handover'
+  }
+
+  dynamic view browser_settings {
+    title 'The Owner changes the browser settings'
+    workspace -> browser.p_browser_settings 'GET and PATCH'
+    browser.surface -> browser.service 'settings and Bot overrides'
+    browser.service -> browser.settings 'saved'
+    browser.service -> integration.p_json_file 'atomic write'
+  }
+
+  dynamic view browser_sign_in {
+    title 'browser_sign_in fills a login in a new tab'
+    browser.surface -> browser.service 'sessionId and login'
+    browser.service -> browser.drivers 'new tab that belongs to no session'
+    browser.service -> auth-mediation.p_browser_login_seat_parent_only_browserlogin_acqu 'value for this Bot and origin'
+    browser.service <- auth-mediation.p_browser_login_seat_parent_only_browserlogin_acqu 'value or outcome'
+    browser.service -> browser.drivers 'type, then adopt or close the tab'
+  }
+
+  dynamic view browser_google_login {
+    title 'A signed-out Google page is signed in again'
+    browser.drivers -> browser.service 'tab on accounts.google.com'
+    browser.service -> auth-mediation.p_browser_login_parent_only_browserlogin_acquire_t 'password and TOTP for the fixed origin'
+    browser.service -> browser.drivers 'type into the page'
+  }
+
+  dynamic view browser_gemini_tab {
+    title 'The Gemini seat gets its own tab'
+    gemini-web -> browser.p_browser_gemini_tab 'acquire, fork, release'
+    browser.facades -> browser.service 'slot, Owner login, Google login'
+    browser.facades -> browser.drivers 'tab on the seat slot'
+    browser.drivers -> browser.sidecar 'CDP limited to that tab'
+  }
+
+  dynamic view browser_cookie_export {
+    title 'Cookie export on request (developer builds)'
+    browser.facades -> runtime.p_seat_process 'read the request marker as the user place'
+    browser.facades -> browser.drivers 'cookies through a forked tab'
+    browser.facades -> browser.inbox 'cookie file and result file'
+  }
+
+  dynamic view browser_cdp_client {
+    title 'KiteTab drives tabs over filtered CDP'
+    runtime -> browser.p_browser_cdp 'WebSocket upgrade'
+    browser.surface -> browser.service 'admit and hold the slot'
+    browser.surface -> browser.sidecar 'one upstream CDP socket per connection'
+  }
+
+  dynamic view browser_external {
+    title 'A session on an external Chrome'
+    browser.drivers -> terminals.p_connection 'where the terminal is'
+    browser.drivers -> runtime.p_seat_process 'command in the seat place'
+    browser.drivers -> chrome-ops.p_chrome_ops_mcp_page_snapshot_interact_devtools_e 'MCP over stdio or ssh'
+  }
+
+  dynamic view browser_runtime_status {
+    title 'The state of the sidecar runtime'
+    browser.facades -> browser.drivers 'poll every 15 s'
+    browser.drivers -> browser.sidecar 'GET /v1/status'
+    browser.drivers <- browser.sidecar 'slots and last wedge'
+  }
+
+  dynamic view browser_slot_start {
+    title 'The sidecar starts a profile slot'
+    browser.drivers -> browser.sidecar 'ensure'
+    browser.sidecar -> browser.profiles 'profile directory'
+    browser.sidecar -> system.p_programs 'Xvfb and Chromium'
+    browser.drivers <- browser.sidecar 'CDP endpoint'
   }
 }
