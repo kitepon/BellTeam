@@ -101,3 +101,41 @@ test('port missing (403): relayed as before, with the duplicate note and no repo
   assert.match(h.messages[0], /ignore this copy/)
   assert.deepEqual([h.row().delivery, h.row().claim], ['queued', 403])
 })
+
+test('K-NRHM4F: an event that arrives while a tick is running is read by the next tick; a parent cursor from before a restart is followed back', async () => {
+  let push = null, release = null, reached = null, blocking = true
+  const scanning = new Promise(resolve => { reached = resolve })
+  const gate = new Promise(resolve => { release = resolve })
+  const client = {
+    async call(_token, _method, path) {
+      if (path === '/v1/me') return { status: 200, json: { plan: 'active', expires_at: '2099-01-01T00:00:00Z', billing: 'store', store: 'app_store' } }
+      if (path.startsWith('/v1/decisions?')) return { status: 200, json: { items: [], next_cursor: null } }
+      return { status: 404, json: null }
+    },
+    async *events({ signal }) {
+      while (!signal.aborted) {
+        const item = await new Promise(resolve => { push = resolve; signal.addEventListener('abort', () => resolve(null), { once: true }) })
+        if (!item) return
+        yield item
+      }
+    },
+  }
+  const effect = async method => {
+    if (method === 'session.get') return { value: JSON.stringify({ token: 'kss_x', expiresAt: null }) }
+    if (method === 'lattice.charts' && blocking) { reached(); await gate }
+    return []
+  }
+  const core = createApprovalBoxExtensionCore({ client, stateDir: '/x', files: { read: async () => null, write: async () => {} } })
+  const first = core.refresh({ since: 0 }, effect)
+  await scanning
+  push({ id: '1', event: 'decision.updated', data: JSON.stringify({ decision_id: 'K-NRHM4F', version: 2 }) })
+  await new Promise(resolve => setTimeout(resolve, 5))
+  blocking = false
+  release()
+  const { seq } = await first
+  assert.equal(seq, 0)
+  const second = await core.refresh({ since: seq }, effect)
+  assert.deepEqual([second.seq, second.events.map(event => event.id)], [1, ['K-NRHM4F']])
+  assert.equal((await core.refresh({ since: 500 }, effect)).seq, 1)
+  core.release()
+})
