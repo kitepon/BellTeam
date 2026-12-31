@@ -153,3 +153,17 @@ test('unrecognized wait fields and message text do not enter status diagnostics'
   await assert.rejects(f.start())
   assert.deepEqual(f.statuses.at(-1), ['failed', { ...failedStatus, execution_failure: { step: 'wait' } }, unknown])
 })
+
+test('a turn that ended with its seat keeps the accepted / completion-unknown label and files nothing', async t => {
+  const error = Object.assign(new Error('AITERM_TURN_CLOSED'), { waitOutcome: 'closed', turnCompleted: true })
+  const f = await fixture(t, { wait: async () => { throw error } })
+  const reports = []
+  f.transport.reportError = report => reports.push(report)
+  const completion = f.start()
+  await assert.rejects(completion, value => value === error)
+  const [status, detail, ...tracking] = f.statuses.at(-1)
+  assert.equal(status, 'failed')
+  assert.equal(detail.turnCompleted, true)
+  assert.deepEqual(tracking, [unknown])
+  assert.deepEqual(reports, [])
+})

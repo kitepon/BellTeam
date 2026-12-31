@@ -23,6 +23,8 @@ flowchart LR
 | `submit`, other | no | any other stage | `SERVER_DELIVERY_FAILED` |
 | restart-resume receipt unconfirmed, restart close failed | no | — | `SERVER_DELIVERY_LAUNCH_FAILED` |
 
+A turn that ended with its seat after a lost link is an ended turn ([wait-contract.md](wait-contract.md#a-seat-proven-gone-after-a-lost-link-is-a-turn-end-not-a-lost-end-bug-39f23a1d88ed-r57)): `SERVER_TURN_TRACKING_FAILED` is not filed, by `recordDeliveryFailure` either, although the status keeps its accepted / completion-unknown tracking.
+
 "Accepted" is the same test that attaches `bellteam.delivery-tracking.v1` to the failed status (input receipt, not stopped, turn not ended). `diagnostic_log` keeps its fields (`code` = the stage), the one-filing-per-delivery-and-stage key is unchanged, and the existing skips (stopped, seat awaiting its user, swap refusal, remote not-started proof, unsupported image, memory pressure) still file nothing. No new code, port, state or stored record; existing BugHub rows are not rewritten.
 
 Timed-out Aiterm calls need no change here: MCP SDK 1.32.2 sends `notifications/cancelled` on its own request timeout. `signal` in `AitermClient.call` stays limited to `agent_wait`, whose caller stops the watch before the timeout.
