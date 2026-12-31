@@ -4,7 +4,7 @@ import { readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { message } from './messages.mjs'
 
 const PROGRAM = readFileSync(new URL('./products-remote.cjs', import.meta.url), 'utf8')
-const KITETAB_MINIMUM = '0.2.1'
+const KITETAB_MINIMUM = '1.0.2'
 const AGENT_DESKTOP = '1.4.1'
 const RUN_MS = 10 * 60_000
 // Harnesses whose caller mcp_config takes a stdio server: claude-code always; these from Aiterm 0.70.193 on the container and the terminal

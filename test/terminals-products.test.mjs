@@ -14,7 +14,7 @@ const { upkeep } = createRequire(import.meta.url)('../src/terminals/products-rem
 const temp = async t => { const dir = await mkdtemp(join(tmpdir(), 'products-')); t.after(() => rm(dir, { recursive: true, force: true })); return dir }
 
 test('the KiteTab pin is the higher of Body\'s value and the minimum; anything but x.y.z is the minimum', () => {
-  assert.deepEqual(['0.3.0', '0.2.10', '0.2.0', 'latest', undefined].map(kitetabPin), ['0.3.0', '0.2.10', '0.2.1', '0.2.1', '0.2.1'])
+  assert.deepEqual(['1.1.0', '1.0.10', '0.2.1', 'latest', undefined].map(kitetabPin), ['1.1.0', '1.0.10', '1.0.2', '1.0.2', '1.0.2'])
 })
 
 test('the terminal program installs the pins once, and a failed install is reported per product without throwing', async t => {
@@ -99,7 +99,7 @@ test('KiteRecall: needs uv; a removed or unset-up copy asks a person; a set-up o
     if (command === '/bin/sh') return { status: 0, stdout: bin + '\n' }
     if (line === 'uv tool dir --bin') return { status: 0, stdout: bin + '\n' }
     if (line === 'uv tool list --show-version-specifiers') return { status: 0, stdout: listed }
-    if (line.startsWith('uv tool install')) { listed = 'kiterecall v0.4.1 [required:  https://github.com/kitepon/kiterecall/archive/x.tar.gz]\n- kiterecall\n'; put('kiterecall'); return { status: 0, stdout: '' } }
+    if (line.startsWith('uv tool install')) { listed = 'kiterecall v0.5.1 [required:  https://github.com/kitepon/kiterecall/archive/x.tar.gz]\n- kiterecall\n'; put('kiterecall'); return { status: 0, stdout: '' } }
     if (line === 'kitetab --version') return { status: 0, stdout: kitetabVersion + '\n' }
     if (line === 'kiterecall status') return { status: 0, stdout: JSON.stringify({ phonebooks: '/data/kiterecall/phonebooks', browser: { history_readable: true }, harnesses: { claude: skill, codex: { ...skill, detected: false } } }) }
     if (line === 'kiterecall install') { assert.equal(options.env.KITERECALL_HOME, '/data/kiterecall'); return { status: configured ? 0 : 1, stdout: '' } }
@@ -145,7 +145,7 @@ test('KiteRecall: needs uv; a removed or unset-up copy asks a person; a set-up o
 const record = { terminalId: 'mac', host: 'h', user: 'u', port: 22, os: 'macos' }
 function upkeepFor(answer, file = null) {
   const sent = []
-  const products = createProductUpkeep({ file, pin: '0.3.0', registry: { target: async () => record }, remoteFor: async () => ({ remote: {} }),
+  const products = createProductUpkeep({ file, pin: '1.1.0', registry: { target: async () => record }, remoteFor: async () => ({ remote: {} }),
     native: { async runRemote(req) { sent.push(req); return { exitCode: 0, stdout: JSON.stringify(answer()) + '\n' } } } })
   return { products, sent }
 }
@@ -156,7 +156,7 @@ test('the stored result shows a state and an action, and only a claude-code laun
   const { products, sent } = upkeepFor(() => answer, file)
   assert.equal(products.view(record), null)
   products.start(record); await products.settled()
-  assert.deepEqual(sent[0].args, ['-', '0.3.0', '1.4.1'])
+  assert.deepEqual(sent[0].args, ['-', '1.1.0', '1.4.1'])
   assert.deepEqual(products.mcpServers(record, 'claude-code'), { kitetab: { command: '/n', args: ['k'] } })
   const at = version => ({ container: version, terminal: version })
   assert.equal(products.mcpServers(record, 'codex-cli'), null, 'versions unknown')
