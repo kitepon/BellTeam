@@ -29,7 +29,7 @@ const c = await createUpdateClients(), tag = process.argv[1]
 console.log(await c.module.checkCatalog(tag), await c.container.checkCatalog(tag))" updates-YYYYMMDDTHHMMSSZ
 ```
 
-二つとも `verified` を確かめてから入れ替える。入れ替えが終わったら、最後の tag を付けずに同じものを実行して名指しを解く。更新画面の再確認でも解ける。この機能より前の本体へ本体を替えると名指しが効かなくなるので、部品を先に替える。
+二つとも `verified` を確かめてから入れ替える。入れ替えが終わったら、最後の tag を付けずに同じものを実行して名指しを解く。この機能より前の本体へ本体を替えると名指しが効かなくなるので、部品を先に替える。
 
 ### 本番用への昇格（手で始める、1 日 1 回）
 

@@ -144,7 +144,11 @@ export function createUpdateCenter({ browserRuntime = null, gateway = () => null
         // A failed second store does not fail the Owner's call, but it is reported, never silent.
         for (const result of rest) if (result.status === 'rejected') try { onCatalogCheckError(result.reason) } catch {}
         if (first.status === 'rejected') throw first.reason
-        return first.value
+        if (tag === undefined) return first.value
+        // A named tag is held only if every store took it; answering for one alone would swap a mix of versions.
+        const rejected = rest.find(result => result.status === 'rejected')
+        if (rejected) throw rejected.reason
+        return rest.find(result => result.value?.status !== 'verified')?.value ?? first.value
       })
     },
     jobs: ({ runtime = false } = {}) => jobReader ? jobReader.jobs().then(value => visibleJobs(value, runtime)) : Promise.resolve({ jobs: [] }),

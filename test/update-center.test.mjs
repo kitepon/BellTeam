@@ -87,6 +87,18 @@ test('POST catalog-checkは公式取得を一回要求し、記録を200で返�
   assert.equal(checks, 1); assert.equal(named, undefined)
   await request('/api/updates/catalog-check?tag=updates-20261108T000000Z', { method: 'POST' })
   assert.equal(named, 'updates-20261108T000000Z')
+  for (const query of ['tags=updates-20261108T000000Z', 'tag=', 'tag=bad', 'tag=updates-20261108T000000Z&tag=updates-20261109T000000Z'])
+    assert.equal((await request('/api/updates/catalog-check?' + query, { method: 'POST' })).status, 400, query)
+  assert.equal(checks, 2)
+})
+
+test('a named tag is not reported as verified when either store did not take it', async () => {
+  let host
+  const center = createUpdateCenter({ moduleCatalog: { checkCatalog: async () => ({ status: 'verified' }) }, host: { checkCatalog: async () => host() } })
+  host = () => ({ status: 'failed' })
+  assert.deepEqual(await center.checkCatalog('updates-20261108T000000Z'), { status: 'failed' })
+  host = () => { throw Object.assign(new Error('x'), { code: 'UNREADABLE' }) }
+  await assert.rejects(center.checkCatalog('updates-20261108T000000Z'), { code: 'UNREADABLE' })
 })
 
 test('Update変更は既SSEのmessages/type=updatesだけを使い、watch停止後は届かない', async t => {

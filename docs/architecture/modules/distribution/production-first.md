@@ -23,7 +23,7 @@ Every merge publishes a newer candidate, and an updater offers only the newest, 
 | `checkCatalog` with | What the updater holds |
 |---|---|
 | `{tag}` | that release's catalog, even when a newer one was already accepted. The 15-minute timer, a service restart and a Body swap keep it (`catalog/named.json` in the updater's volume) |
-| no tag | the name is released: the newest of its channel, as before (the update screen's recheck does this) |
+| no tag | the name is released: the newest of its channel, as before |
 
 The input is `POST /api/updates/catalog-check?tag=updates-YYYYMMDDTHHMMSSZ`; both stores (Body and module) get it. A store keeps its previous catalog when the named one cannot be read or verified, and reports `failed`.
 
