@@ -23,6 +23,7 @@ class Stub(BaseHTTPRequestHandler):
     def do_POST(self):
         state, data = self.server.state, json.loads(self.rfile.read(int(self.headers['content-length'])))
         if self.path == '/api/updates/plans':
+            if state.get('starting', 0) > 0: state['starting'] -= 1; return self.answer(503, {'error': 'ENOENT'})
             state['plans'].append(data)
             return self.answer(409, {'error': 'UPDATE_ROLLBACK_UNAVAILABLE'}) if state.get('refuse') else self.answer(200, {'plan': {'planId': 'p1'}})
         if self.path == '/api/updates/operations': return self.answer(202, {'operation': {'requestId': data['requestId'], 'phase': 'pending'}})
@@ -30,6 +31,7 @@ class Stub(BaseHTTPRequestHandler):
 
     def do_GET(self):
         state = self.server.state
+        if self.path == '/api/updates': return self.answer(200, {'components': state['rows']})
         if self.path.startswith('/api/updates/operations/'):
             phases = state['phases']
             return self.answer(200, {'operation': {'requestId': 'r', 'phase': phases.pop(0) if len(phases) > 1 else phases[0], 'error': {'code': 'X'}}})
@@ -66,6 +68,21 @@ class PreswapTest(unittest.TestCase):
         self.server.state['refuse'] = True
         with self.assertRaisesRegex(preswap.Failed, 'plan refused.*UPDATE_ROLLBACK_UNAVAILABLE'): self.lab.operate('usage', rollback=True)
 
+    def test_the_updater_that_is_still_starting_is_waited_for(self):
+        self.server.state['starting'] = 3
+        self.lab.operate('members', rollback=True)
+        self.assertEqual(len(self.server.state['plans']), 1)
+
+    def test_modules_are_swapped_in_production_order_and_usage_is_left_out(self):
+        offered = lambda name: {'id': name, 'comparison': {'state': 'update_available'}}
+        self.server.state['rows'] = [offered('usage'), offered('lattice'), {'id': 'execution', 'comparison': {'state': 'up_to_date'}}, offered('members'), offered('codex')]
+        self.assertEqual(self.lab.offered(preswap.ORDER), ['members', 'lattice'])
+
+    def test_a_module_that_fell_back_to_builtin_is_reported(self):
+        self.server.state['rows'] = [{'id': 'members', 'current': {'digest': 'sha256:aa'}}, {'id': 'memory', 'current': {'digest': 'sha256:builtin'}}]
+        self.lab.in_use({'members': 'aa', 'usage': None, 'gone': 'zz'})
+        with self.assertRaisesRegex(preswap.Failed, 'memory runs sha256:builtin, production holds sha256:mm'): self.lab.in_use({'members': 'aa', 'memory': 'mm'})
+
     def test_the_sent_message_is_not_taken_for_the_reply(self):
         self.lab.reply('bot-00000001')
         self.assertGreaterEqual(self.server.state['reads'], 3)
@@ -74,15 +91,19 @@ class PreswapTest(unittest.TestCase):
 
     def test_export_carries_the_records_and_only_the_releases_they_name(self):
         source, target = Path(self.temp.name, 'from'), Path(self.temp.name, 'to')
-        for release in ('members/releases/aa', 'members/releases/bb', 'members/releases/old', 'usage/releases/cc'): (source / release).mkdir(parents=True); (source / release / 'manifest.json').write_text(release)
+        for release in ('members/releases/aa', 'members/releases/bb', 'members/releases/old', 'usage/releases/cc', 'memory-code/mm', 'memory-code/old'): (source / release).mkdir(parents=True); (source / release / 'manifest.json').write_text(release)
         (source / 'state').mkdir(); target.mkdir()
         (source / 'state/members-release.json').write_text(json.dumps({'currentVersionId': 'aa', 'previousVersionId': 'bb'}))
         (source / 'state/usage-release.json').write_text(json.dumps({'currentVersionId': 'cc', 'previousVersionId': None}))
+        (source / 'state/memory-release.json').write_text(json.dumps({'currentVersionId': 'mm'}))
         (source / 'state/other.json').write_text('{}')
         packed = subprocess.run([sys.executable, '-I', '-c', preswap.PACK.replace("'/v'", repr(str(source)))], check=True, capture_output=True).stdout
         subprocess.run([sys.executable, '-I', '-c', preswap.UNPACK.replace("'/v'", repr(str(target)))], input=packed, check=True)
+        Path(self.temp.name, 'state.tar').write_bytes(packed)
+        self.assertEqual(preswap.held(str(Path(self.temp.name, 'state.tar'))), {'members': 'aa', 'usage': 'cc', 'memory': 'mm'})
         found = sorted(str(path.relative_to(target)) for path in target.rglob('*') if path.is_file())
-        self.assertEqual(found, ['members/releases/aa/manifest.json', 'members/releases/bb/manifest.json', 'state/members-release.json', 'state/usage-release.json', 'usage/releases/cc/manifest.json'])
+        self.assertEqual(found, ['members/releases/aa/manifest.json', 'members/releases/bb/manifest.json', 'memory-code/mm/manifest.json',
+                                 'state/members-release.json', 'state/memory-release.json', 'state/usage-release.json', 'usage/releases/cc/manifest.json'])
 
     def test_the_new_image_must_be_a_digest(self):
         with self.assertRaises(SystemExit) as stopped: preswap.main(['run', '--dir', self.temp.name, '--new-image', 'repo:latest', '--harness', 'codex'])

@@ -2,18 +2,21 @@
 """The check before an internal production swap (AGENTS.md "本番と反映"), as one call:
 (a) the new Body starts with the module releases production holds now,
 (b) one message to a real seat gets its reply,
-(c) one swap, Body then modules, can be rolled back.
+(c) one swap, Body then modules, can be rolled back the way production rolls back: Body first, then modules.
 
   preswap-check.py export <state-volume> <body-image>
       On the production host. Writes a tar of the adoption records and of the releases they name to stdout.
-  preswap-check.py run --dir <install dir> --new-image <repo@sha256:...> --harness <name> [--state <tar>]
+  preswap-check.py run --dir <install dir> --new-image <repo@sha256:...> --harness <name> [--state <tar>] [--modules a,b]
       On the host of a test install that runs production's current Body and is signed in to the harness.
       Prints one line per step with its seconds and exits 0 only if every step passed.
 """
-import argparse, json, os, re, secrets, subprocess, sys, time, urllib.error, urllib.request, uuid
+import argparse, json, os, re, secrets, subprocess, sys, tarfile, time, urllib.error, urllib.request, uuid
 
 # src/update-module-executor.mjs "terminal": an operation ends in one of these and in no other phase.
 TERMINAL = ('completed', 'failed', 'unknown')
+# Production's module order, for the swap and for the rollback after the Body is back (Trony, 2027-01-01).
+# usage is not adopted before a swap is accepted and returns with the Body; runtime components (AI CLIs, browser) are not modules.
+ORDER = ('members', 'web-gateway', 'conversation', 'execution', 'diagnostics', 'auth-mediation', 'lattice', 'approval-box-extension')
 # Runs as root inside the Body image, so the records (0600, uid 1001) and releases (root, 0555) keep owner and mode.
 PACK = r'''
 import glob, json, os, sys, tarfile
@@ -22,9 +25,11 @@ with tarfile.open(fileobj=sys.stdout.buffer, mode='w|') as tar:
     for record in sorted(glob.glob('state/*-release.json')):
         tar.add(record)
         ids = json.load(open(record))
+        name = os.path.basename(record)[:-len('-release.json')]
         for key in ('currentVersionId', 'previousVersionId'):
-            release = '%s/releases/%s' % (os.path.basename(record)[:-len('-release.json')], ids.get(key))
-            if ids.get(key) and os.path.isdir(release): tar.add(release)
+            # memory runs from memory-code/<id>; the others from <component>/releases/<id>.
+            for release in ('%s/releases/%s' % (name, ids.get(key)), '%s-code/%s' % (name, ids.get(key))):
+                if ids.get(key) and os.path.isdir(release): tar.add(release)
 '''
 UNPACK = "import sys, tarfile; tarfile.open(fileobj=sys.stdin.buffer, mode='r|').extractall('/v', numeric_owner=True, filter='fully_trusted')"
 
@@ -54,6 +59,13 @@ def until(done, seconds, what, every=2):
         time.sleep(every)
 
 
+def held(path):
+    """The release each component runs in production, from the records in an export."""
+    with tarfile.open(path) as tar:
+        return {os.path.basename(member.name)[:-len('-release.json')]: json.load(tar.extractfile(member)).get('currentVersionId')
+                for member in tar if member.isfile() and member.name.startswith('state/') and member.name.endswith('-release.json')}
+
+
 class Install:
     def __init__(self, directory, every=2):
         self.dir, self.every = os.path.abspath(directory), every
@@ -66,7 +78,8 @@ class Install:
                                          headers={'content-type': 'application/json'})
         try:
             with urllib.request.urlopen(request, timeout=timeout) as answer: status, body = answer.status, answer.read()
-        except urllib.error.HTTPError as error: status, body = error.code, error.read()
+        except urllib.error.HTTPError as error:
+            with error: status, body = error.code, error.read()
         except OSError: return 0, None
         try: return status, json.loads(body)
         except ValueError: return status, None
@@ -95,19 +108,44 @@ class Install:
             return have is not None and needed <= have
         until(check, seconds, 'Body healthy with %s available' % (', '.join(sorted(needed)) or 'its components'), self.every)
 
-    def image(self, reference):
-        """The Body goes in by image, as production's swap and its rollback do: the installer recreates the container."""
+    def in_use(self, releases):
+        """A Body that fell back to its builtin module would otherwise pass: each row must run the release production holds."""
+        rows = self.components() or {}
+        for name, version in releases.items():
+            running = (rows.get(name, {}).get('current') or {}).get('digest')
+            if version and name in rows and running != 'sha256:' + version:
+                raise Failed('%s runs %s, production holds sha256:%s' % (name, running, version))
+
+    def record(self, reference):
         path = os.path.join(self.dir, '.env')
         with open(path) as env: text = re.sub(r'(?m)^BELLTEAM_SERVER_IMAGE=.*$', 'BELLTEAM_SERVER_IMAGE=' + reference, env.read())
         with open(path, 'w') as env: env.write(text)
+
+    def image(self, reference):
+        """The Body goes in by image, as production's swap does: the installer recreates the container."""
+        self.record(reference)
         with open(os.path.join(self.dir, 'install.log'), 'ab') as log:
             if subprocess.run(['sh', 'install.sh'], cwd=self.dir, stdout=log, stderr=log).returncode:
                 raise Failed('install.sh failed for %s; see %s/install.log' % (reference, self.dir))
 
+    def emergency(self, new, old):
+        """The old Body comes back as in production: the emergency script of the new image, given the old digest."""
+        path = os.path.join(self.dir, 'emergency-body.sh')
+        with open(path, 'w') as script: script.write(docker('run', '--rm', '--entrypoint', 'cat', new, '/app/distribution/server/emergency-body.sh') + '\n')
+        with open(os.path.join(self.dir, 'install.log'), 'ab') as log:
+            if subprocess.run(['sh', path, old], cwd=self.dir, stdout=log, stderr=log, env={**os.environ, 'BELLTEAM_PROJECT': self.project}).returncode:
+                raise Failed('emergency-body.sh failed for %s; see %s/install.log' % (old, self.dir))
+        self.record(old)
+
     def operate(self, component, rollback=False, seconds=600):
         """One /api/updates swap or rollback. A refused plan, a refused start and every end but "completed" fail."""
         kind = 'rollback' if rollback else 'swap'
-        status, plan = self.call('POST', '/api/updates/plans', {'scope': 'component', 'componentId': component, **({'action': 'rollback'} if rollback else {})})
+        request = {'scope': 'component', 'componentId': component, **({'action': 'rollback'} if rollback else {})}
+        def planned():
+            status, value = self.call('POST', '/api/updates/plans', request)
+            # Right after a Body comes back the updater answers 503 for some seconds.
+            return None if status in (0, 503) else (status, value)
+        status, plan = until(planned, 120, '%s %s: updater answering' % (kind, component), self.every)
         if status != 200 or not plan or 'plan' not in plan: raise Failed('%s %s: plan refused (%s %s)' % (kind, component, status, json.dumps(plan)[:300]))
         status, started = self.call('POST', '/api/updates/operations', {'planId': plan['plan']['planId'], 'requestId': str(uuid.uuid4()),
                                                                        'confirmContainerRestart': component == 'container'}, timeout=200)
@@ -121,9 +159,9 @@ class Install:
         if operation['phase'] != 'completed':
             raise Failed('%s %s ended %s: %s' % (kind, component, operation['phase'], json.dumps(operation.get('error') or operation.get('reason'))[:300]))
 
-    def offered(self):
-        return [name for name, row in (self.components() or {}).items()
-                if name != 'container' and (row.get('comparison') or {}).get('state') == 'update_available']
+    def offered(self, order):
+        rows = self.components() or {}
+        return [name for name in order if (rows.get(name, {}).get('comparison') or {}).get('state') == 'update_available']
 
     def seat(self, harness):
         # shortcut: the harness install and setup are awaited by retrying the next call until it is accepted; upgrade when setup reports its own state.
@@ -161,27 +199,31 @@ def run(options):
     def restarts(): return int(docker('inspect', '-f', '{{.RestartCount}}', lab.body()))
 
     total = time.monotonic()
+    # Taken before anything changes: what "every component is available" means for this install.
+    needed = until(lab.available, 120, 'the update list of the old Body', lab.every)
+    releases = held(options.state) if options.state else {}
     if options.state:
         def seed():
             with open(options.state, 'rb') as tar: in_volume(volume, old, UNPACK, '', stdin=tar)
-            count = restarts(); docker('restart', lab.body()); lab.ready(set(), count)
+            count = restarts(); docker('restart', lab.body()); lab.ready(needed, count); lab.in_use(releases)
         step('production module releases loaded into the old Body', seed)
-    needed = lab.available() or set()
     seat = []
     step('seat on the old Body', lambda: seat.append(lab.seat(options.harness)))
     step('reply on the old Body', lambda: lab.reply(seat[0]))
     # (a): nothing but the Body changes here, so the new Body meets exactly the releases production holds.
-    step('(a) new Body starts with those releases', lambda: (lab.image(options.new_image), lab.ready(needed, 0)))
+    step('(a) new Body starts with those releases', lambda: (lab.image(options.new_image), lab.ready(needed, 0), lab.in_use(releases)))
     swapped = []
     def modules():
-        for name in lab.offered(): lab.operate(name); swapped.append(name)
+        for name in lab.offered(options.modules): lab.operate(name); swapped.append(name)
         lab.ready(needed, restarts())
     step('(c) modules swapped', modules)
     step('(b) reply after the swap', lambda: lab.reply(seat[0]))
     def back():
-        for name in reversed(swapped): lab.operate(name, rollback=True)
-        lab.image(old); lab.ready(needed, 0)
-    step('(c) rolled back, modules then Body', back)
+        lab.emergency(options.new_image, old); lab.ready(needed, 0)
+        for name in options.modules:
+            if name in swapped: lab.operate(name, rollback=True)
+        lab.ready(needed, restarts()); lab.in_use(releases)
+    step('(c) rolled back, Body then modules', back)
     step('reply after the rollback', lambda: lab.reply(seat[0]))
     print('PASS %d steps, %d s, modules swapped: %s' % (len(steps), time.monotonic() - total, ', '.join(swapped) or 'none offered'), flush=True)
 
@@ -193,6 +235,7 @@ def main(argv=None):
     check = commands.add_parser('run')
     check.add_argument('--dir', required=True); check.add_argument('--new-image', required=True)
     check.add_argument('--harness', required=True); check.add_argument('--state')
+    check.add_argument('--modules', type=lambda text: tuple(text.split(',')), default=ORDER, help='modules to swap, in production order')
     options = parser.parse_args(argv)
     if options.command == 'export':
         try: in_volume(options.volume, options.image, PACK, ':ro', stdout=sys.stdout.buffer)
