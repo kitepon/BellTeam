@@ -11,7 +11,7 @@
       "on": {
         "APPROVED": {
           "target": "approved",
-          "description": "applied; or read back as approved because the history line carries its id. Known fault kept as is: the line is written before the master, so this does not prove the change was applied (plan members-state-faults-20270101)."
+          "description": "applied; or read back as approved because the history line carries its id. The line is written before the master, so it counts only while it is the last one for its version and the master reached that version."
         },
         "REJECTED": {
           "target": "rejected"

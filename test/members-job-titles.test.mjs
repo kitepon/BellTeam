@@ -3,11 +3,12 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { isDeepStrictEqual } from 'node:util'
 import { Readable } from 'node:stream'
-import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { chmod, mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createMembersDispatcher } from '../src/members/dispatcher.mjs'
 import { validateMembersEffect } from '../src/members/protocol.mjs'
+import { JobTitles } from '../src/members/job-titles.mjs'
 import { createJobTitlesPort, jobTitleOwnerMethod } from '../src/members/job-titles-port.mjs'
 import { JOB_TITLE_PRESETS } from '../src/members/job-title-presets.mjs'
 import { createOwnerApi } from '../src/members/owner-http.mjs'
@@ -345,4 +346,20 @@ test('apply budget: a slow per-bot stage answers at the budget with the unfinish
   open = true; releases.forEach(release => release())
   for (let n = 0; n < 50 && !f.bodies.get('bot-s19')?.includes('new general rules'); n++) await new Promise(resolve => setTimeout(resolve, 20))
   assert.ok(f.bodies.get('bot-s19').includes('new general rules'), 'the background writes finish')
+})
+
+test('a history line whose master write failed does not approve the request, also after another change took its version', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'job-titles-lost-'))
+  t.after(async () => { await chmod(directory, 0o700); await rm(directory, { recursive: true, force: true }) })
+  const titles = new JobTitles({ directory }), holders = new Map()
+  await titles.ensurePresets()
+  const filed = await titles.file({ requester: 'bot-a', reason: 'r', baseVersion: 1, changes: [{ op: 'create', name: 'Lost', rules: '' }], holders })
+  // The history file stays appendable, but the directory refuses the temporary file of the master.
+  await chmod(directory, 0o500)
+  await assert.rejects(titles.decide(filed.id, 'approve', { holders }), { code: 'EACCES' })
+  await chmod(directory, 0o700)
+  assert.equal((await titles.requests())[0].state, 'pending')
+  await titles.apply([{ op: 'create', name: 'Other', rules: '' }], { baseVersion: 1, holders })
+  assert.equal((await titles.request(filed.id)).state, 'pending')
+  await assert.rejects(titles.decide(filed.id, 'approve', { holders }), { code: 'JOB_TITLES_STALE' })
 })
