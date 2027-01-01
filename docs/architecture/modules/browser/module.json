@@ -19,6 +19,7 @@
     "src/browser/login-steps.mjs",
     "src/browser/site-login.mjs",
     "src/browser/runtime-monitor.mjs",
+    "src/browser/runtime.machine.json",
     "src/browser/ux-audit.mjs",
     "src/browser/mcp.mjs",
     "src/browser/http-api.mjs",

@@ -1,0 +1,166 @@
+{
+  "id": "browser-runtime",
+  "version": "1",
+  "initial": "configured",
+  "states": {
+    "configured": {
+      "description": "passed at once at start",
+      "always": [
+        {
+          "target": "absent",
+          "guard": {
+            "type": "noEndpoint"
+          }
+        },
+        {
+          "target": "unknown"
+        }
+      ]
+    },
+    "absent": {
+      "type": "final",
+      "description": "no sidecar endpoint in this install; never left"
+    },
+    "unknown": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends with the first answer or the third failed probe",
+      "on": {
+        "PROBE_OK": [
+          {
+            "target": "degraded",
+            "guard": {
+              "type": "bad"
+            }
+          },
+          {
+            "target": "ready"
+          }
+        ],
+        "PROBE_FAILED_LIMIT": {
+          "target": "unreachable"
+        }
+      }
+    },
+    "ready": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends with a bad answer, failed probes, a driver hint or a restart job",
+      "on": {
+        "PROBE_OK": {
+          "target": "degraded",
+          "guard": {
+            "type": "bad"
+          }
+        },
+        "PROBE_FAILED_LIMIT": {
+          "target": "unreachable"
+        },
+        "HINT": {
+          "target": "degraded"
+        },
+        "UPDATE_BEGIN": {
+          "target": "updating"
+        }
+      }
+    },
+    "degraded": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends with a clean answer, failed probes or a restart job",
+      "on": {
+        "PROBE_OK": {
+          "target": "ready",
+          "guard": {
+            "type": "clean"
+          },
+          "actions": [
+            {
+              "type": "healed"
+            }
+          ]
+        },
+        "PROBE_FAILED_LIMIT": {
+          "target": "unreachable"
+        },
+        "UPDATE_BEGIN": {
+          "target": "updating"
+        }
+      }
+    },
+    "unreachable": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends with the next answer or a restart job",
+      "on": {
+        "PROBE_OK": [
+          {
+            "target": "recovering",
+            "guard": {
+              "type": "bootChanged"
+            },
+            "actions": [
+              {
+                "type": "rebooted"
+              }
+            ]
+          },
+          {
+            "target": "ready"
+          }
+        ],
+        "UPDATE_BEGIN": {
+          "target": "updating"
+        }
+      }
+    },
+    "recovering": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends with the next answer or failed probes",
+      "on": {
+        "PROBE_OK": {
+          "target": "ready"
+        },
+        "PROBE_FAILED_LIMIT": {
+          "target": "unreachable"
+        }
+      }
+    },
+    "updating": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the restart job reports its end",
+      "entry": [
+        {
+          "type": "closeDrivers"
+        }
+      ],
+      "on": {
+        "UPDATE_END": [
+          {
+            "target": "unreachable",
+            "guard": {
+              "type": "unanswered"
+            }
+          },
+          {
+            "target": "degraded",
+            "guard": {
+              "type": "notHealthy"
+            }
+          },
+          {
+            "target": "ready"
+          }
+        ]
+      }
+    }
+  }
+}
