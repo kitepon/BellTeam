@@ -41,6 +41,7 @@ model {
   gemini-web.turns -[calls]-> gemini-web.page
   gemini-web.turns -[calls]-> gemini-web.tools
   gemini-web.turns -[calls]-> diagrams.p_runner
+  gemini-web.page -[calls]-> diagrams.p_runner
   gemini-web.turns -[injected]-> gemini-web.records {
     metadata { caller 'src/gemini-web/driver.mjs#createDriver' callee 'src/gemini-web/session-store.mjs#createSessionStore' }
   }
