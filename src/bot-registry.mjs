@@ -24,6 +24,7 @@ import { createProjectPort } from './members/project-port.mjs'
 import { createRunner } from './diagrams/runner.mjs'
 import deletionMachine from './members/member-deletion.machine.json' with { type: 'json' }
 import scheduleMachine from './members/schedule.machine.json' with { type: 'json' }
+import afterTurnMachine from './members/after-turn-schedule.machine.json' with { type: 'json' }
 
 // The saved value is what is on disk (a removal's files, a schedule's enabled); each step of it goes through the machine.
 function step(machine, state, type) {
@@ -33,6 +34,8 @@ function step(machine, state, type) {
 }
 const deletionStep = (state, type) => step(deletionMachine, state, type)
 const scheduleStep = (state, type) => step(scheduleMachine, state, type)
+// The saved value is the schedule's `state` field.
+const afterTurnStep = (state, type) => step(afterTurnMachine, state, type)
 
 const BOT_ID = /^[a-z0-9][a-z0-9-]{0,63}$/u
 
@@ -737,6 +740,10 @@ export class BotRegistry extends Map {
         && !['once', 'after_turn'].includes(input.kind) && !template && (notify === 'result' || Boolean(connect))
       const unchangedLegacyTemplateUntil = Boolean(existing?.template && template && template.until === existing.template.until)
       const unchangedLegacyUntil = Boolean(existing?.until && (keepUntil || (Object.hasOwn(input, 'until') && input.until === existing.until)))
+      // An after_turn schedule's next state; a new one, and a clock one replaced by it, enter at the initial state.
+      const turn = input.kind === 'after_turn'
+        ? afterTurnStep(existing?.kind === 'after_turn' ? existing.state : afterTurnMachine.initial, input.enabled === false ? 'EDIT_OFF' : 'EDIT_ON')
+        : null
       // A clock schedule's next state; a new one and an after_turn one are not of this machine.
       const next = existing && existing.kind !== 'after_turn'
         ? scheduleStep(existing.enabled ? 'enabled' : 'disabled',
@@ -753,7 +760,7 @@ export class BotRegistry extends Map {
         id: input.id ?? this.id(),
         lastRunAt: null,
         revision: nextScheduleRevision(existing),
-        ...(input.kind === 'after_turn' ? { afterTurn } : {}),
+        ...(turn ? { afterTurn, enabled: turn === 'waiting-for-turn-end' } : {}),
       }, this.now(), { enforceTemplateCommand: true, strictUntil: !unchangedLegacyUntil, strictTemplateUntil: !unchangedLegacyTemplateUntil })
       // An open 接続 stops task nudges and a result watch wakes nobody on 75, so a repeating wait needs a deadline to end by itself.
       const waits = item => item?.connect ? 'connect' : item?.notify === 'result' ? 'result' : null
@@ -772,7 +779,8 @@ export class BotRegistry extends Map {
     const value = await this.#mutateProfile(id, () => mutateSchedules(this, id, schedules => {
       removed = schedules.find(item => item.id === scheduleId)
       if (!removed) throw new Error(`SCHEDULE_NOT_FOUND: ${scheduleId}`)
-      if (removed.kind !== 'after_turn') scheduleStep(removed.enabled ? 'enabled' : 'disabled', 'REMOVE')
+      if (removed.kind === 'after_turn') afterTurnStep(removed.state, 'REMOVE')
+      else scheduleStep(removed.enabled ? 'enabled' : 'disabled', 'REMOVE')
       return { schedules: schedules.filter(item => item.id !== scheduleId), value: true }
     }))
     if (removed.connect) await this.#scheduleRemoved(id, removed, removedBy)
@@ -801,8 +809,10 @@ export class BotRegistry extends Map {
           || observedTurn.state === 'unknown') return { value: null }
         if (current.afterTurn.state === 'working' && observedTurn.state === 'working' && current.afterTurn.turnId === observedTurn.turnId) return { value: null }
         const binding = current.afterTurn.state === 'unknown' && observedTurn.state === 'working'
+        const consumed = afterTurnStep(current.state, binding ? 'BOUND' : 'CONSUMED') === 'completed'
         const updated = normalizeSchedule({ ...current,
-          ...(binding ? { afterTurn: observedTurn } : { enabled: false, lastRunAt: ranAt }),
+          ...(binding ? { afterTurn: observedTurn } : {}),
+          ...(consumed ? { enabled: false, lastRunAt: ranAt } : {}),
         }, new Date(ranAt), { strictUntil: false })
         return { schedules: schedules.map(item => item.id === scheduleId ? updated : item), value: binding ? null : structuredClone(current) }
       })
