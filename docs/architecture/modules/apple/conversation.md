@@ -384,21 +384,15 @@ Appleには失敗理由の行がなく、他にfailedを配達失敗として読
 
 ### iPad 幅広ワークスペースの状態遷移（S2）
 
-`DesktopWorkspaceView` だけが持つ。`wideWorkspace` ＝ iPad（Mac Catalyst を除く）かつ regular かつ `selectedTab == 0` かつ `inspectorVisible` かつ `workspaceRequest != nil`。`sidebarBeforeWorkspace` は S2 の間だけ非 nil（戻す先の `columnVisibility`）。
+`DesktopWorkspaceView` だけが持つ。`wideWorkspace` ＝ iPad（Mac Catalyst を除く）かつ regular かつ `selectedTab == 0` かつ `inspectorVisible` かつ `workspaceRequest != nil`。`sidebarBeforeWorkspace` は S2 に入る前の `columnVisibility`（戻す先）。
 
-```mermaid
-stateDiagram-v2
-  S0: S0 左一覧あり・右ペイン閉
-  S1: S1 左一覧あり・右ペイン=プロフィール
-  S3: S3 左一覧を畳んだ（利用者）・ワークスペースなし
-  S2: S2 左一覧を自動で畳む・会話50%+ワークスペース50%（レールは右端 rail=right）
-  S0 --> S2: macwindow / パスリンク（saved=現在の columnVisibility、detailOnly へ）
-  S1 --> S2: 同上
-  S3 --> S2: 同上
-  S2 --> S0: sidebar.left を押す（saved 破棄、一覧を開く、ワークスペースを閉じる）
-  S2 --> S1: macwindow で閉じる（プロフィールへ。columnVisibility=saved）
-  S2 --> S1: 別の会話へ替える（元の会話へ戻ると控えから S2 に戻る）・regular→compact・selectedTab≠0（wideWorkspace が偽になり columnVisibility=saved）
-```
+状態の図：`apple-wide-workspace`（[wide-workspace.machine.json](../../../../ios/BellBot/BellBot/Views/wide-workspace.machine.json)）。`wide`がS2、`normal`がそれ以外。
+
+| 操作 | 前 → 後 |
+| --- | --- |
+| `macwindow`・パスリンク | S0（左一覧あり・右ペイン閉）・S1（右ペイン=プロフィール）・S3（利用者が左一覧を畳んだ） → S2（左一覧を自動で畳む。会話とワークスペースが半分ずつ、レールは右端 rail=right） |
+| `sidebar.left` | S2 → S0（控えを捨て、一覧を開き、ワークスペースを閉じる） |
+| `macwindow`で閉じる・別の会話へ替える・regular→compact・`selectedTab`≠0 | S2 → S1など（左一覧は元の表示に戻る。元の会話へ戻ると控えから S2 に戻る） |
 
 - 行き止まりが無い根拠：S2 を成立させる条件（regular・tab 0・右ペイン表示・workspaceRequest）のどれが崩れても `onChange(of: wideWorkspace)` が `columnVisibility` を saved に戻す。S2 の間は `detailOnly` のナビゲーション左上にシステムの切替が出ない（シミュレーターで実測）ため、会話列の見出し行に自前の `sidebar.left`（`conversation-sidebar`）を置く。押すと saved を捨て、`workspaceRequest` を nil にして `columnVisibility = .all` に戻す（S2 → S0）。端のスワイプなどでシステムが開いた場合も `columnVisibility != .detailOnly` を検知して S2 を抜ける（3 列に潰れない）。出口はすべてこの端末内の操作か size class の変化で、外部の応答を待たない。
 - iPad の右ペインを `GeometryReader` で測って幅を決めてはならない：幅が動くたびに `ConversationView` が作り直され、長い会話（1000 行超）の `machineFolded` が毎回走って scene-update watchdog（0x8BADF00D）になった（build 240、iPad13,16 の実クラッシュで確認）。

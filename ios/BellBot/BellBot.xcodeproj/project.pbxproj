@@ -239,6 +239,7 @@
 		D09E4DE07C0D3C69E31C861D /* one-password-check.machine.json in Resources */ = {isa = PBXBuildFile; fileRef = 8E8B1C9740021D3456A6BDC2 /* one-password-check.machine.json */; };
 		D2B825C0E1E37368F926DBF3 /* BearerRedirectGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 887647AEA4453FDB025FBE81 /* BearerRedirectGuard.swift */; };
 		D2C41EF2F6330CC13B43961C /* NotificationService.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 9CF9B993CAE157FD87092D72 /* NotificationService.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		D32AAB0E80279DB0ADD3FFD8 /* wide-workspace.machine.json in Resources */ = {isa = PBXBuildFile; fileRef = 79F1693BD05B7125465F8C69 /* wide-workspace.machine.json */; };
 		D4A130FFEA9A6AA802FFC42B /* TerminalsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6781B9CADD0605237013A956 /* TerminalsView.swift */; };
 		D613CFF37C60022E6E71F71B /* Stage4PerfFixTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25984E8C26309AAFA7E2AE9A /* Stage4PerfFixTests.swift */; };
 		D617CD18C24396FD3621C0DA /* EventsFailureRunTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7CEF88E97B1E8CED7FAB05A /* EventsFailureRunTests.swift */; };
@@ -470,6 +471,7 @@
 		75B87E22433703F49BF8DB76 /* ConversationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationView.swift; sourceTree = "<group>"; };
 		776478A3D8DE35F33CEB5585 /* MessageInputTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageInputTests.swift; sourceTree = "<group>"; };
 		79B4C8B4F887C335AC863DBF /* AvatarTone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarTone.swift; sourceTree = "<group>"; };
+		79F1693BD05B7125465F8C69 /* wide-workspace.machine.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "wide-workspace.machine.json"; sourceTree = "<group>"; };
 		7A2B380C11C4A08661841A96 /* NetworkLifecycleProbeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkLifecycleProbeUITests.swift; sourceTree = "<group>"; };
 		7A560D1FFDFF8952E4A2772D /* MemoryBudget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryBudget.swift; sourceTree = "<group>"; };
 		7AB11A777E899D6CC8FE2089 /* ConversationReplyUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationReplyUITests.swift; sourceTree = "<group>"; };
@@ -954,6 +956,7 @@
 				6781B9CADD0605237013A956 /* TerminalsView.swift */,
 				490AA0A6D0C276CCC209A2DA /* UpdateView.swift */,
 				609C0F6E02EA425EE5F83EA3 /* UserRulesView.swift */,
+				79F1693BD05B7125465F8C69 /* wide-workspace.machine.json */,
 				32AA940588176E122E90B54C /* WorkGraphView.swift */,
 				A44A0B67CB69C955011FF375 /* WorkspacePanelView.swift */,
 			);
@@ -1342,6 +1345,7 @@
 				BC19A6B5DD7F3EEC8B91E04F /* server-installation.md in Resources */,
 				A2B4B3128EAF2AF892D7B8DA /* terminal-check.machine.json in Resources */,
 				81BF2220689E1409EA133A0B /* terminal-folder-picker.machine.json in Resources */,
+				D32AAB0E80279DB0ADD3FFD8 /* wide-workspace.machine.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

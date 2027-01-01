@@ -1,0 +1,35 @@
+{
+  "id": "apple-wide-workspace",
+  "version": "1",
+  "initial": "normal",
+  "description": "iPad: a workspace in the right pane folds the member list away (S2). Never on the Mac",
+  "states": {
+    "normal": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the workspace is open in the right pane at regular width on the conversations tab; the visibility of the list is kept for the way back",
+      "on": {
+        "WIDENED": {
+          "target": "wide"
+        }
+      }
+    },
+    "wide": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when one of those conditions ends, or the person opens the member list",
+      "on": {
+        "NARROWED": {
+          "target": "normal",
+          "description": "the list comes back as it was"
+        },
+        "LIST_OPENED": {
+          "target": "normal",
+          "description": "the kept visibility is dropped and the workspace closes"
+        }
+      }
+    }
+  }
+}
