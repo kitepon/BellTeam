@@ -572,7 +572,14 @@ export async function runShellCommand({ command, cwd, signal: commandSignal, onS
     // A seat clone's command runs in its own folder under the project; the environment stays the project's.
     const clone = cwd?.startsWith(`${options.seatProject}/work/.clones/`) && /\/\.clones\/[0-9a-f]{12}$/u.test(cwd)
     if (options.seatProject !== cwd && !clone) throw Object.assign(new Error('SEAT_PROJECT_MISMATCH'), { code: 'SEAT_PROJECT_MISMATCH' })
-    return createSeatProcessRunner(options.seatProject)('sh', clone ? ['-c', 'cd -- "$1" && exec sh -c "$2"', 'sh', cwd, command] : ['-c', command], { signal, acceptNonzero: true, onSpawn })
+    const run = (options.seatRunner ?? createSeatProcessRunner)(options.seatProject)
+    try {
+      return await run('sh', clone ? ['-c', 'cd -- "$1" && exec sh -c "$2"', 'sh', cwd, command] : ['-c', command], { signal, acceptNonzero: true, onSpawn })
+    } catch (error) {
+      // The seat runner rejects ABORT_ERR only after the privileged entry has ended its group: the stop is confirmed.
+      if (error.code !== 'ABORT_ERR') throw error
+      return { code: null, signal: 'SIGTERM', stdout: '', stderr: '', stopConfirmed: true }
+    }
   }
   return new Promise((resolve, reject) => {
     const grouped = process.platform !== 'win32'

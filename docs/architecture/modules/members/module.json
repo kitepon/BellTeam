@@ -131,6 +131,7 @@
     "src/member-read.mjs",
     "src/member-shared-tools.mjs",
     "test/member-shared-tools.test.mjs",
+    "test/scheduler-seat-stop.test.mjs",
     "docs/architecture/modules/members/shared-tools-reader.md"
   ]
 }
