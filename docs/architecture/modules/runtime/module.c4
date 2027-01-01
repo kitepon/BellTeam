@@ -78,7 +78,7 @@ model {
       metadata { source ['src/members-entry.mjs', 'scripts/members-start.c'] }
     }
     seatEntry = part 'Programs run as the seat user' {
-      metadata { source ['src/run-seat-runtime.mjs', 'src/run-seat-command.mjs', 'src/run-seat-setup.mjs', 'src/run-seat-character-sheet.mjs', 'src/run-seat-aiterm-launch.mjs', 'src/run-aiterm-mcp.mjs', 'src/run-memory-runtime.mjs', 'scripts/seat-exec.c'] }
+      metadata { source ['src/run-seat-runtime.mjs', 'src/run-seat-command.mjs', 'src/seat-command-oom.machine.json', 'src/run-seat-setup.mjs', 'src/run-seat-character-sheet.mjs', 'src/run-seat-aiterm-launch.mjs', 'src/run-aiterm-mcp.mjs', 'src/run-memory-runtime.mjs', 'scripts/seat-exec.c'] }
     }
   }
 

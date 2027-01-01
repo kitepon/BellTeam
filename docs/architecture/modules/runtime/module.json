@@ -71,6 +71,7 @@
     "src/retention/rclone.mjs",
     "src/retention/drive.mjs",
     "src/http-retention-api.mjs",
+    "src/seat-command-oom.machine.json",
     "src/run-seat-command.mjs",
     "src/run-seat-setup.mjs",
     "src/seat-stream.mjs",
