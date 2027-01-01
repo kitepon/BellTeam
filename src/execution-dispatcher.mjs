@@ -147,10 +147,13 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   // stream_read / stream_send: the machine seat reader and the Owner's answer (machine-stream.md); without them the reader's first read is refused and nothing is stored.
   // ensure_forward: the remote route's seat forward (remote-route.md); refused here it fell every launch back to `terminal` (a532b2s2f).
   const nativeMethods = EXECUTION_NATIVE_METHODS
+  // A list with a cursor waits in Aiterm for a change (seat-feed.mjs) and is open as long as the observer runs: counted as work
+  // in flight it would keep every drain waiting, and the drain's observer.stop() is what ends it.
+  const trackedCall = (name, args, value) => name === 'pty_list' && typeof args[0]?.cursor === 'string' ? value : track(value)
   native.call = (name, ...args) => {
     alive()
     if (!nativeMethods.has(name)) throw failure('EXECUTION_REQUEST_INVALID')
-    return track(ports.native.call(name, ...args))
+    return trackedCall(name, args, ports.native.call(name, ...args))
   }
   // remote-route.md "Keeper": the forward keeper's call, outside `pending`.
   native.untracked = (name, ...args) => {
@@ -168,7 +171,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
       call: { value: (name, ...args) => {
         alive()
         if (!nativeMethods.has(name)) throw failure('EXECUTION_REQUEST_INVALID')
-        return track(pinned.call(name, ...args))
+        return trackedCall(name, args, pinned.call(name, ...args))
       } },
       connect: { value: (...args) => { alive(); return track(pinned.connect(...args)) } },
       ...(typeof pinned.readToolSchemas === 'function' ? {
