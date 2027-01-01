@@ -48,14 +48,14 @@ A hook that cannot start, times out or answers unreadably is reported to the log
 - Known gap: `turn-ingest` keeps user and assistant text only, so `throughline detail` has no tool rows for OpenCode unless Throughline adds them.
 
 ## MCP inventory and user tools
-- `mcp-inventory.mjs` and `run-seat-runtime.mjs` `HARNESSES` are derived from the table (members that run a CLI in their home). Personal and commercial entries already reach OpenCode.
+- `mcp-inventory.mjs` and `run-seat-runtime.mjs` `HARNESSES` are derived from the table (the `runsCli` rows). Personal and commercial entries already reach OpenCode.
 - `user-tools.mjs` `readUserMcpServers` gets an OpenCode reader: `~/.config/opencode/opencode.json` `mcp.servers`; `local` = `command[]` + `environment`, `remote` = `url` + `headers`.
 
 ## Conversation clean-up
 `retention/transcripts-seat.mjs` gets an `opencode` reader like the codex one: OpenCode keeps all sessions in `~/.local/share/opencode/opencode.db`, so it reads (read-only) id, directory and last update from it, keeps what is held or outside the BellTeam root, copies with `opencode session export` for `move`, and removes with `opencode session delete --standalone <id>`, children first. The database layout and both commands on a real session are to be checked at build.
 
-## What the shared table must hold
-`id`; `hooks` (`{via:'file', path}` or `{via:'plugin', takes:'claude'}`); whether it runs a CLI in the member's home (`gemini-web`: no); the harness whose MCP entry it takes when a product declares none (`opencode`: `claude`). Readers stay driver functions.
+## Fields read from the shared table
+[harness-table.md](../members/harness-table.md) (branch `velota/harness-table`, commit `71bc2f73d`), "Rows": `hooks` (`{via:'file', home, project}` or `{via:'plugin', takes}`), `runsCli`, `mcpEntryFrom`. Readers stay driver functions.
 
 An older runtime has its own lists, so a newer table changes nothing for it; an older plugin never exists apart from its image.
 
