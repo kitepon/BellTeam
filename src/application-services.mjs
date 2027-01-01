@@ -292,6 +292,12 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const executionHandoffSupport = new Map()
   const executionBoundStreamSupport = new Map()
   const executionCloneSupport = new Map()
+  const executionRemoteCloneSupport = new Map()
+  // Terminal members get clones only from an engine that declares it; asked again at every probe.
+  const supportsRemoteClones = () => {
+    const current = execution?.controller.snapshot()
+    return Boolean(current?.available && executionRemoteCloneSupport.get(current.currentVersionId) === true)
+  }
   const modelHandoffGeneration = () => {
     const current = execution?.controller.snapshot()
     return current?.available && executionHandoffSupport.get(current.currentVersionId) === true ? current.generation : null
@@ -474,7 +480,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const bindSeatMcpCallCount = read => { seatMcpCallCount = read }
   const seatCredential = Object.freeze({
     async issue({ botId, sessionName, terminalId, kind = 'main' }) {
-      if (!await seatCredentialMatches({ botId, sessionName, kind }, name => transport.forkSeat?.(name)))
+      if (!await seatCredentialMatches({ botId, sessionName, kind }, name => transport.forkSeat?.(name), name => seatClones?.resolveSession({ sessionName: name })))
         throw Object.assign(new Error('SEAT_CREDENTIAL_INVALID'), { code: 'SEAT_CREDENTIAL_INVALID', status: 400 })
       if (!terminals) throw TERMINALS_UNAVAILABLE()
       const terminal = await terminals.registry.get(terminalId)
@@ -548,6 +554,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       executionHandoffSupport.set(factory.versionId, supported)
       executionBoundStreamSupport.set(factory.versionId, factory.supportsSeatStreamFencedSend === true)
       executionCloneSupport.set(factory.versionId, factory.supportsSeatClones === true)
+      executionRemoteCloneSupport.set(factory.versionId, factory.supportsRemoteClones === true)
       // Older engines reject unknown port keys; remote-seat ports go only to engines that declare them.
       const cli = usageAssembly?.harnessCli
       const harnessPort = factory.supportsHarnessCli === true && cli && typeof cli.installed === 'function' && typeof cli.watch === 'function'
@@ -843,7 +850,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     const effects = createSeatClonesEffects({ bots, transport, lattice: () => lattice, processWaits: () => processWaits, activeCounts,
       conversation: { recordCloneTurn: (botId, input) => asScheduler(() => directMessages.recordCloneTurn(botId, input)),
         releaseCloneDeliveries: (botId, cloneId) => directMessages.releaseCloneDeliveries(botId, cloneId) },
-      workspace: createCloneWorkspacePort({ bots, runnerFor: seatRuntime ? project => seatRunner(project, { environment: 'base' }) : null }) })
+      workspace: createCloneWorkspacePort({ bots, runnerFor: seatRuntime ? project => seatRunner(project, { environment: 'base' }) : null,
+        connection: () => terminals?.connection ?? null, supportsRemoteClones }) })
     seatClonesModule = seatClonesFactory({ root, exchangeMutex, prepareRelease: prepareSeatClones, onEffect: effects,
       startValues: () => ({ paused: aiControl.paused }),
       onModuleChildExit: moduleChildExitReporter.observe, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit, onState: () => updateCenter?.notify() })

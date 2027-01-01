@@ -456,7 +456,7 @@ views {
     title 'A seat on another terminal calls in'
     integration.assembly -> execution 'hands in seatCredential, terminals connection and watch, seatMcp.seen'
     execution -> terminals 'connection target of the member'
-    integration.assembly <- execution 'calls in: seatCredential.issue with bot, session, terminal and kind main or fork'
+    integration.assembly <- execution 'calls in: seatCredential.issue with bot, session, terminal and kind main, fork or clone'
     integration.assembly -> integration.seat 'session name must match the bot, else SEAT_CREDENTIAL_INVALID'
     integration.assembly -> terminals 'terminal must be registered, else TERMINAL_NOT_FOUND'
     integration.assembly -> integration.seat 'ensure the loopback listener, then issue a token stored as sha256'
