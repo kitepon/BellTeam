@@ -14,8 +14,9 @@ import argparse, json, os, re, secrets, subprocess, sys, tarfile, time, urllib.e
 
 # src/update-module-executor.mjs "terminal": an operation ends in one of these and in no other phase.
 TERMINAL = ('completed', 'failed', 'unknown')
-# Production's module order, for the swap and for the rollback after the Body is back (Trony, 2027-01-01).
+# Production's module order, for the swap and for the rollback after the Body is back (Trony, 2027-01-01); modules not named follow.
 # usage is not adopted before a swap is accepted and returns with the Body; runtime components (AI CLIs, browser) are not modules.
+RUNTIME = "import('/app/src/runtime-selection.mjs').then(module => console.log(Object.keys(module.RUNTIME_COMPONENTS).join(',')))"
 ORDER = ('members', 'web-gateway', 'conversation', 'execution', 'diagnostics', 'auth-mediation', 'lattice', 'approval-box-extension')
 # Runs as root inside the Body image, so the records (0600, uid 1001) and releases (root, 0555) keep owner and mode.
 PACK = r'''
@@ -159,9 +160,11 @@ class Install:
         if operation['phase'] != 'completed':
             raise Failed('%s %s ended %s: %s' % (kind, component, operation['phase'], json.dumps(operation.get('error') or operation.get('reason'))[:300]))
 
-    def offered(self, order):
-        rows = self.components() or {}
-        return [name for name in order if (rows.get(name, {}).get('comparison') or {}).get('state') == 'update_available']
+    def offered(self, skip):
+        """Every module the update list offers, so a module a later candidate changes is never silently left out."""
+        names = [name for name, row in (self.components() or {}).items()
+                 if name not in skip and (row.get('comparison') or {}).get('state') == 'update_available']
+        return sorted(names, key=lambda name: ORDER.index(name) if name in ORDER else len(ORDER))
 
     def seat(self, harness):
         # shortcut: the harness install and setup are awaited by retrying the next call until it is accepted; upgrade when setup reports its own state.
@@ -212,20 +215,22 @@ def run(options):
     step('reply on the old Body', lambda: lab.reply(seat[0]))
     # (a): nothing but the Body changes here, so the new Body meets exactly the releases production holds.
     step('(a) new Body starts with those releases', lambda: (lab.image(options.new_image), lab.ready(needed, 0), lab.in_use(releases)))
-    swapped = []
+    swapped, left = [], []
     def modules():
-        for name in lab.offered(options.modules): lab.operate(name); swapped.append(name)
+        offered = lab.offered({'container', 'usage', *docker('run', '--rm', '--entrypoint', 'node', options.new_image, '-e', RUNTIME).split(',')})
+        for name in offered if options.modules is None else options.modules: lab.operate(name); swapped.append(name)
+        left.extend(name for name in offered if name not in swapped)
         lab.ready(needed, restarts())
     step('(c) modules swapped', modules)
     step('(b) reply after the swap', lambda: lab.reply(seat[0]))
     def back():
         lab.emergency(options.new_image, old); lab.ready(needed, 0)
-        for name in options.modules:
-            if name in swapped: lab.operate(name, rollback=True)
+        for name in swapped: lab.operate(name, rollback=True)
         lab.ready(needed, restarts()); lab.in_use(releases)
     step('(c) rolled back, Body then modules', back)
     step('reply after the rollback', lambda: lab.reply(seat[0]))
-    print('PASS %d steps, %d s, modules swapped: %s' % (len(steps), time.monotonic() - total, ', '.join(swapped) or 'none offered'), flush=True)
+    print('PASS %d steps, %d s, modules swapped: %s; offered and not swapped: %s'
+          % (len(steps), time.monotonic() - total, ', '.join(swapped) or 'none', ', '.join(left) or 'none'), flush=True)
 
 
 def main(argv=None):
@@ -235,7 +240,7 @@ def main(argv=None):
     check = commands.add_parser('run')
     check.add_argument('--dir', required=True); check.add_argument('--new-image', required=True)
     check.add_argument('--harness', required=True); check.add_argument('--state')
-    check.add_argument('--modules', type=lambda text: tuple(text.split(',')), default=ORDER, help='modules to swap, in production order')
+    check.add_argument('--modules', type=lambda text: text.split(','), help='swap only these, in this order; default: every module the update list offers')
     options = parser.parse_args(argv)
     if options.command == 'export':
         try: in_volume(options.volume, options.image, PACK, ':ro', stdout=sys.stdout.buffer)
