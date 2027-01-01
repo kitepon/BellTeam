@@ -13,7 +13,7 @@ import streamMachine from './stream.machine.json' with { type: 'json' }
 import { createSecretMirror } from './secret-mirror.mjs'
 import { answeredAttachTarget, attachTarget, filedLabel, linkState, phaseClose, planLink, targetChart } from './link-plan.mjs'
 import { describeAction, keysOf, judgeReceipt, stepNext, stepState } from './operations.mjs'
-import { WITHDRAW_REASON, holds, isOwnerLane, cardsToTell, adderOf, tellMessage, keyOf, TELL_PER_SCAN, cardsToWithdraw, withdrawKey, withdrawMessage } from './owner-lane.mjs'
+import { WITHDRAW_REASON, holds, isOwnerLane, cardsToTell, adderOf, tellMessage, keyOf, tellState, TELL_PER_SCAN, cardsToWithdraw, withdrawKey, withdrawMessage } from './owner-lane.mjs'
 import { planRelay, relayAccepted, relayNext, relayRowState, RELAY_MAX_AGE_MS, RELAY_ROW_KEEP_MS, RELAY_FEATURE_START } from './answer-relay.mjs'
 import { approvalsError } from '../approval-box-extension-protocol.mjs'
 
@@ -449,6 +449,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   const toldPath = join(stateDir, 'owner-told.json')
   const loadTold = async () => (told ??= JSON.parse((await files.read(toldPath)) ?? '{"items":{}}').items ?? {})
   const saveTold = () => files.write(toldPath, `${JSON.stringify({ version: 1, items: told })}\n`)
+  const markTold = (record, key, target, count) => { if (tellState(record[key], now(), 'SENT') === 'told') record[key] = { toldAt: new Date(now()).toISOString(), count: count + 1, to: target } }
   const warn = (what, id, error) => process.stderr.write(`approval-box-extension owner-lane ${what} ${id} ${error?.code ?? 'FAILED'}\n`)
   const cardCache = new Map() // projectId -> { stamp, cards }: a chart whose epoch+version did not move keeps its cards, so a quiet minute spawns no Lattice CLI (audit F1)
   const ownerScan = async (effect, memo) => {
@@ -506,7 +507,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
           if (!open) continue
           const answer = await effect('seat.message', { target, message: withdrawMessage({ projectId: chart.projectId, chartName: chart.name, card, decisionId: row.decisionId, count, harness: harnessOf(target) }) })
           if (!relayAccepted(answer.delivery) && answer.delivery !== 'refused') continue
-          record[key] = { toldAt: new Date(now()).toISOString(), count: count + 1, to: target }
+          markTold(record, key, target, count)
           sent++
           await saveTold()
         } catch (error) { warn('withdraw-tell', key, error) }
@@ -521,7 +522,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
           if (count === 0) await effect('lattice.link', { projectId: chart.projectId, plan: card.plan, taskId: card.taskId }) // L18 then leaves the card to this telling
           const answer = await effect('seat.message', { target, message: tellMessage({ projectId: chart.projectId, chartName: chart.name, card, count, harness: harnessOf(target) }) })
           if (!relayAccepted(answer.delivery) && answer.delivery !== 'refused') continue // not taken: the next scan tries again
-          record[key] = { toldAt: new Date(now()).toISOString(), count: count + 1, to: target }
+          markTold(record, key, target, count)
           sent++
           await saveTold()
         } catch (error) { warn('tell', key, error) }
@@ -542,7 +543,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
         ? seenWithdraw.has(key) && rows.some(row => `withdraw:${row.projectId}/${row.plan}/${row.taskId}` === key && row.state === 'linked')
         : seen.has(key) && !rows.some(row => `${row.projectId}/${row.plan}/${row.taskId}` === key && holds(row))
     }
-    const keep = Object.fromEntries(Object.entries(record).filter(stays))
+    const keep = Object.fromEntries(Object.entries(record).filter(entry => stays(entry) || tellState(entry[1], now(), 'GONE') !== 'removed'))
     if (Object.keys(keep).length !== Object.keys(record).length) { told = keep; await saveTold() }
   }
 

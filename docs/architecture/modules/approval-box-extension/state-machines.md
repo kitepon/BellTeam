@@ -22,19 +22,6 @@ Source: main c34e005ac. Every first version does what the code does today, mista
 | 7 | `telling.machine.json` | `toldAt` / `count` of the owner-lane telling | owner-told.json |
 | 8 | `entries.machine.json` | `inflight`, `failed` of `approval-box-entries.mjs` | memory |
 
-## 7. telling (one per card key, also the `withdraw:` keys)
-
-| From | Event | To |
-|---|---|---|
-| quiet (no record) | card must be told and the message is taken or permanently refused | told (count 1) |
-| quiet | send not taken or fails | quiet, next scan |
-| told | 60 min | due |
-| due | taken or permanently refused | told (count + 1) |
-| told, due | card no longer qualifies (scan read the chart) | removed |
-| told, due | chart not read this scan | same |
-
-- Way out: `told` has the 60 min timer; `due` leaves at the next scan that reads the chart.
-- Restart: the timer is rebuilt from `toldAt`.
 
 ## 8. seat entries (two parallel regions)
 
