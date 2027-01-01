@@ -778,9 +778,9 @@ views {
 
   dynamic view runtime_catalog_fetch {
     title 'The host updater fetches and keeps the catalog'
-    runtime.hostUpdater -> system.p_internet 'stable: tag from the Latest redirect, else (and for candidate) the release list; catalog and bundle of one tag, transient errors retried within 60 s'
+    runtime.hostUpdater -> system.p_internet 'stable: tag from the Latest redirect, else (and for candidate) the release list; catalog and bundle of one tag, transient errors retried within 60 s; a tag named by checkCatalog is read instead and held'
     runtime.hostUpdater -> system.p_programs 'verify-update-catalog.py checks the signature'
-    runtime.hostUpdater -> runtime.catalogs 'accepted under catalog.lock; an older or revoked catalog is refused; old releases pruned; the optional runtime catalog follows'
+    runtime.hostUpdater -> runtime.catalogs 'accepted under catalog.lock; a revoked catalog is refused, and an older one unless it is the named one; old releases pruned; the optional runtime catalog follows'
     runtime.hostUpdater -> runtime.catalogs 'refresh.json: verified or failed; retried after 60 s when failed, else every 15 minutes (the module installer runs the same code)'
   }
 

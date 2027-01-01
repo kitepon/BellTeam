@@ -159,7 +159,7 @@ class HostTest(unittest.TestCase):
         running=[];overlap=[]
         def fetch(_):
             running.append(1);overlap.append(len(running));threading.Event().wait(0.05);running.pop();return self.digest
-        with patch.object(module,'_refresh_catalog',fetch),ThreadPoolExecutor(3) as pool:
+        with patch.object(module,'_refresh_catalog',lambda *a:fetch(a)),ThreadPoolExecutor(3) as pool:
             for result in [pool.submit(self.updater.dispatch,frame({})) for _ in range(3)]:self.assertEqual(result.result(5)['status'],'verified')
         self.assertEqual(max(overlap),1)
     def test_publication_fetch_recovers_cached_release_504_and_keeps_permanent_failures(self):
@@ -227,6 +227,31 @@ class HostTest(unittest.TestCase):
              patch.object(module, 'fetch_publication', return_value=json.dumps(rows).encode()), patch.object(module, 'trusted', lambda *a, **k: None):
             self.assertEqual(module._refresh_catalog(self.updater), 'id-updates-20261110T000000Z')
         self.assertEqual(seen, [tag, tag, 'updates-20261110T000000Z', 'updates-20261110T000000Z'])
+
+    def test_named_catalog_is_held_over_newer_ones_until_a_check_without_a_tag(self):
+        frame=lambda params:{'operation':'checkCatalog','params':params}
+        tag='updates-20261111T023152Z';tested=self.make_catalog(-600);newest=self.make_catalog(-1);seen=[]
+        self.install_catalog(newest);newest_id=self.digest
+        def publication(updater,fetch,chosen,named=False):
+            seen.append((chosen,named));catalog=tested if chosen==tag else newest
+            raw=json.dumps(catalog).encode();identifier=hashlib.sha256(raw).hexdigest()
+            receipt={'schema':'bellteam.update-catalog.verification.v1','catalogSha256':identifier,'catalog':catalog,
+             'verification':{'method':'github-oidc-attestation','repositoryId':'1404510084','sourceCommit':'f'*40,'signerCommit':'f'*40,
+              'signerWorkflow':'kitepon/BellTeam/.github/workflows/publish-update-catalog.yml'}}
+            return module.accept_catalog(updater,raw,receipt,named)
+        pointer=lambda:json.loads((self.prefix/'catalog/state.json').read_text())['catalogSha256']
+        tested_id=hashlib.sha256(json.dumps(tested).encode()).hexdigest()
+        with patch.object(module,'install_publication',publication),patch.object(module,'latest_stable_tag',return_value='updates-20261112T000000Z'):
+            self.assertEqual(self.updater.dispatch(frame({'tag':tag}))['status'],'verified')
+            self.assertEqual(pointer(),tested_id);self.updater.catalog(tested_id)  # the newer release no longer blocks the lookup
+            self.assertFalse((self.prefix/'catalog/releases'/newest_id).exists())
+            module.refresh_catalog(self.updater)  # the timer keeps the name
+            self.assertEqual((pointer(),seen[-1]),(tested_id,(tag,True)))
+            self.assertEqual(self.updater.dispatch(frame({}))['status'],'verified')
+            self.assertEqual((pointer(),seen[-1][1]),(newest_id,False));self.updater.catalog(newest_id)
+            module.refresh_catalog(self.updater);self.assertFalse(seen[-1][1])
+        for bad in ['latest','updates-1',None]:
+            with self.assertRaises(module.Failure):self.updater.dispatch(frame({'tag':bad}))
 
     def test_catalog_monotonic_replay_expiry_and_durable_revocation(self):
         first=self.digest

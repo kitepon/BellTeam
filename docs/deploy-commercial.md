@@ -18,6 +18,19 @@
 - 利用者向けの変更内容は、commit の末尾に `Release-Note: <日本語の一文>` を書いた行が、本番用の版より後の分だけ集まる。一つも無い部品は「内部の改良です。」になる。昇格は署名済みの資材をそのまま出すので、後から文面は直せない。
 - 新しい部品の行は自動では増えない。増やす時は従来どおり、読める本体を先に出してから手で追加する。
 
+### 試験した版を名指しで入れる
+
+main への取り込みのたびに新しい候補が出るので、試験と入れ替えの間は、試した tag を名指しする（[仕組み](architecture/modules/distribution/production-first.md#naming-the-tested-catalog)）。サーバーの host で、本体 container に対して実行する。
+
+```sh
+docker exec --user 1001 <本体container> node --input-type=module -e "
+import {createUpdateClients} from '/app/src/container-update-client.mjs'
+const c = await createUpdateClients(), tag = process.argv[1]
+console.log(await c.module.checkCatalog(tag), await c.container.checkCatalog(tag))" updates-YYYYMMDDTHHMMSSZ
+```
+
+二つとも `verified` を確かめてから入れ替える。入れ替えが終わったら、最後の tag を付けずに同じものを実行して名指しを解く。更新画面の再確認でも解ける。この機能より前の本体へ本体を替えると名指しが効かなくなるので、部品を先に替える。
+
 ### 本番用への昇格（手で始める、1 日 1 回）
 
 開発者用で動かして確認した先行公開の tag と、昇格前の確認の記録先を指定して実行する。最新でなく、少し前の版でもよい。候補カタログは直前の候補の行を引き継ぐので、**全部の行（本体の digest と各部品の版）がオーナーのサーバーで動いているものと同じ tag だけを昇格する**。
