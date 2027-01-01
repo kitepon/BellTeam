@@ -103,6 +103,16 @@ Whether the session streams is computed from all its subscribers, as today.
 | owner-login | - | owner-login | slot-only | owner-login | - | - | stopping | - | held |
 | stopping | waits for STOPPED, then slot-only | waits | - | - | - | - | stopping | absent | - |
 
+```mermaid
+stateDiagram-v2
+  [*] --> held: acquire
+  held --> owner_login: OWNER_LOGIN
+  owner_login --> held: HANDOVER_FAILED (no Owner session)
+  held --> stopping: IDLE / STOP
+  owner_login --> stopping: STOP
+  stopping --> [*]: STOPPED
+```
+
 An open fork blocks IDLE (guard on the fork set). A fork page is a member of that set, open until closed: no machine.
 
 ### 7. cdp-client
@@ -120,6 +130,18 @@ An open fork blocks IDLE (guard on the fork set). A fork page is a member of tha
 | connecting | - (shares the promise) | ready | current attempt: absent; replaced one: - | current instance: absent; old one: - | absent (drivers closed) | releasing | absent | - |
 | ready | - | - | - | current instance: absent; old one: - | absent (drivers closed) | releasing | absent | - |
 | releasing | waits for RELEASED, then connecting | - | - | - | - | - | - | absent |
+
+```mermaid
+stateDiagram-v2
+  [*] --> absent
+  absent --> connecting: GET
+  connecting --> ready: CONNECTED
+  connecting --> absent: CONNECT_FAILED of the current attempt
+  connecting --> connecting: CONNECT_FAILED of a replaced attempt
+  ready --> absent: CLOSED / UPDATING / SLOT_DROPPED
+  ready --> releasing: RELEASE
+  releasing --> absent: RELEASED
+```
 
 Closing the sessions of a closed driver stays outside the machine: it happens in every state, also absent and releasing.
 
