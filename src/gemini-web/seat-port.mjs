@@ -1,5 +1,7 @@
 // geminiWebSeat: the port execution (Kilo) consumes (execution/gemini-web-seat.md). Wraps the driver: ready/watch, run with emit and error codes, stop.
 import { readFile } from 'node:fs/promises'
+import { createRunner } from '../diagrams/runner.mjs'
+import cloneEntryMachine from './clone-entry.machine.json' with { type: 'json' }
 import { GEMINI_WEB_AUTH_REQUIRED, MODELS_TAB } from './driver.mjs'
 
 const fail = code => Object.assign(new Error(code), { code })
@@ -39,10 +41,20 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
   }
   const ownerLogin = async botId => { set(botId, true); await requestLogin({ botId }); waitLogin?.(botId).then(() => { clearTried(botId); set(botId, false) }, () => { clearTried(botId); set(botId, false) }) }
 
-  // seat-clones SC2b: one entry per running clone turn (or stop), registered before the first await, so BUSY and stop see it at once.
-  const clones = new Map() // sessionName -> { abort, done, end }
-  const enter = sessionName => { const entry = { abort: new AbortController() }; entry.done = new Promise(resolve => { entry.end = resolve }); clones.set(sessionName, entry); return entry }
-  const leave = (sessionName, entry) => { if (clones.get(sessionName) === entry) clones.delete(sessionName); entry.ended = true; entry.end() }
+  // seat-clones SC2b: clone-entry.machine.json per clone, entered before the first await, so BUSY and stop see it at once. Only a clone that is not absent is kept.
+  const clones = new Map() // sessionName -> { machine, turn, latestStop }
+  const cloneOf = sessionName => {
+    if (!clones.has(sessionName)) {
+      const clone = { turn: null, latestStop: null }
+      clone.machine = createRunner(cloneEntryMachine, { guards: { latestStop: event => event.stop === clone.latestStop } })
+      clones.set(sessionName, clone)
+    }
+    return clones.get(sessionName)
+  }
+  const tell = (sessionName, clone, event) => {
+    clone.machine.send(event)
+    if (clone.machine.value === 'absent' && clones.get(sessionName) === clone) clones.delete(sessionName)
+  }
   // The record is deleted under cwd: anything but a clone folder could be a member's own session.
   const cloneFolder = cwd => { if (!/\/work\/\.clones\/[0-9a-f]{12}$/u.test(cwd ?? '')) throw fail('GEMINI_WEB_CLONE_CWD_INVALID') }
   // The clone's tab cannot log in: ensureGoogleLogin and the Owner's pane act on the main tab. A running main turn meets the same login by itself.
@@ -61,14 +73,17 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
     if (!sessionName) throw fail('GEMINI_WEB_CLONE_NAME_REQUIRED')
     cloneFolder(cwd)
     if (clones.has(sessionName)) throw Object.assign(fail('GEMINI_WEB_CLONE_BUSY'), { status: 409, effect: 'not_started' })
-    const entry = enter(sessionName), onAbort = () => entry.abort.abort()
+    const clone = cloneOf(sessionName), turn = { abort: new AbortController() }, onAbort = () => turn.abort.abort()
+    turn.done = new Promise(resolve => { turn.end = resolve })
+    clone.turn = turn
+    tell(sessionName, clone, { type: 'RUN' })
     signal?.addEventListener('abort', onAbort, { once: true })
     try {
       const context = await startContext(botId)
       const attached = await Promise.all(images.map(loadImage))
       const go = () => {
-        if (entry.abort.signal.aborted) throw fail('ABORT_ERR')
-        return driver.run({ botId, sessionName, cwd, addendumPrompt, text, ...context, images: attached, files, mode: 'clone', model, reasoningEffort, runtimeMode, emit, signal: entry.abort.signal, onSent: () => emit({ kind: 'sent' }) })
+        if (turn.abort.signal.aborted) throw fail('ABORT_ERR')
+        return driver.run({ botId, sessionName, cwd, addendumPrompt, text, ...context, images: attached, files, mode: 'clone', model, reasoningEffort, runtimeMode, emit, signal: turn.abort.signal, onSent: () => emit({ kind: 'sent' }) })
       }
       let result = await go()
       if (result.state === 'awaiting_login' && !driver.busy(botId) && await cloneLogin(botId)) result = await go()
@@ -76,23 +91,26 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
       if (result.state === 'awaiting_login') throw fail(GEMINI_WEB_AUTH_REQUIRED)
       emit({ kind: 'text', text: result.text })
       return { text: result.text }
-    } finally { signal?.removeEventListener('abort', onAbort); leave(sessionName, entry) }
+    } finally { signal?.removeEventListener('abort', onAbort); turn.ended = true; turn.end(); tell(sessionName, clone, { type: 'TURN_ENDED' }) }
   }
   // Stop the clone's turn, wait for its last save, delete its record. Bounded: a turn that does not end, or a failed delete, rejects and keeps the record (execution reports unknown and asks again).
   const stopClone = async ({ sessionName, botId, cwd }) => {
     cloneFolder(cwd)
-    // Every stop waits for the run entry itself: another stop's entry ending (e.g. by timeout) says nothing about the turn.
-    const prior = clones.get(sessionName), running = prior && 'running' in prior ? prior.running : prior, entry = enter(sessionName)
-    entry.running = running
+    // Every stop waits for the turn itself: another stop ending (e.g. by timeout) says nothing about the turn.
+    const clone = cloneOf(sessionName), stop = {}, turn = clone.turn
+    clone.latestStop = stop
+    tell(sessionName, clone, { type: 'STOP' })
+    let outcome = 'REMOVE_FAILED'
     try {
-      if (running && !running.ended) {
-        running.abort.abort()
+      if (turn && !turn.ended) {
+        turn.abort.abort()
         let timer
-        const ended = await Promise.race([running.done.then(() => true), new Promise(resolve => { timer = setTimeout(resolve, stopBoundMs, false) })]).finally(() => clearTimeout(timer))
-        if (!ended) { if (clones.get(sessionName) === entry) clones.set(sessionName, running); throw fail('GEMINI_WEB_CLONE_STOP_TIMEOUT') }
+        const ended = await Promise.race([turn.done.then(() => true), new Promise(resolve => { timer = setTimeout(resolve, stopBoundMs, false) })]).finally(() => clearTimeout(timer))
+        if (!ended) { outcome = 'STOP_TIMEOUT'; throw fail('GEMINI_WEB_CLONE_STOP_TIMEOUT') }
       }
       await cloneStoreFor(botId, cwd).remove()
-    } finally { leave(sessionName, entry) }
+      outcome = 'REMOVED'
+    } finally { tell(sessionName, clone, { type: outcome, stop }) }
   }
 
   return {
