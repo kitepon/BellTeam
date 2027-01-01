@@ -93,12 +93,12 @@ final class ConversationTimelineStateTests: XCTestCase {
             let latest = Array(server.suffix(10))
             _ = state.mergeRefresh(latest: latest, after: rows)
             var reads = 0
-            await rereadUnfinishedRows(base: Set((latest + rows).map(\.id)), timeline: { state },
-                                       upsert: { state.upsert($0, before: $1) }) { successor in
+            let walk = await rereadUnfinishedRows(base: Set((latest + rows).map(\.id)), timeline: state) { successor in
                 reads += 1
                 let end = server.firstIndex { $0.id == successor.id }!
                 return Array(server[..<end].suffix(10))
             }
+            state.apply(walk)
             XCTAssertEqual(state.receivedMessages.first?.status, "delivered", "\(count)")
             XCTAssertEqual(state.receivedMessages.map(\.id), server.map(\.id))
             XCTAssertEqual(reads > 0, count >= 10, "\(count)")
@@ -115,18 +115,43 @@ final class ConversationTimelineStateTests: XCTestCase {
         var state = ConversationTimelineState()
         state.replaceReceived([sent, tail])
         var reads = 0
-        await rereadUnfinishedRows(base: ["t"], timeline: { state }, upsert: { state.upsert($0, before: $1) }) { successor in
+        let walk = await rereadUnfinishedRows(base: ["t"], timeline: state) { successor in
             reads += 1
             let end = server.firstIndex { $0.id == successor.id }!
             return Array(server[..<end].suffix(10))
         }
+        state.apply(walk)
         XCTAssertEqual(reads, 2)
         XCTAssertEqual(state.receivedMessages.map(\.id), server.map(\.id))
         XCTAssertEqual(state.receivedMessages.first?.status, "delivered")
 
         state.replaceReceived([sent, tail])
-        await rereadUnfinishedRows(base: ["t"], timeline: { state }, upsert: { state.upsert($0, before: $1) }) { _ in throw URLError(.timedOut) }
+        state.apply(await rereadUnfinishedRows(base: ["t"], timeline: state) { _ in throw URLError(.timedOut) })
         XCTAssertEqual(state.receivedMessages.map(\.id), ["u", "t"])
+        XCTAssertTrue(state.goneRows.isEmpty, "a failed read proves nothing about the row")
+    }
+
+    /// A server without the read by id: a row it no longer has is walked for once, not on every refresh.
+    @MainActor
+    func testARowTheServerNoLongerHasIsWalkedOnce() async throws {
+        let gone = try message("gone", text: "依頼")
+        let server = try (1...200).map { try message("r\($0)", text: "行", delivery: "delivered") }
+        var state = ConversationTimelineState()
+        state.replaceReceived([gone] + server)
+        var reads = 0
+        var perRefresh: [Int] = []
+        for _ in 1...2 {
+            reads = 0
+            let walk = await rereadUnfinishedRows(base: Set(server.suffix(10).map(\.id)), timeline: state) { successor in
+                reads += 1
+                let end = server.firstIndex { $0.id == successor.id }!
+                return Array(server[..<end].suffix(10))
+            }
+            state.apply(walk)
+            perRefresh.append(reads)
+        }
+        XCTAssertEqual(perRefresh, [191, 0], "the first refresh walks to the base rows, the next one does not")
+        XCTAssertEqual(state.receivedMessages.count, 201, "the held row stays")
     }
 
     func testRevisionMovesOnlyWhenARowChangesAndTheFoldIsKeptUntilThen() throws {
@@ -139,14 +164,14 @@ final class ConversationTimelineStateTests: XCTestCase {
         let rows = folded(state, inRoom: false)
 
         XCTAssertEqual(state.mergeRefresh(latest: [first, second], after: []), 0)
-        XCTAssertFalse(state.upsert([first], before: "second"))
+        state.apply(RereadRows(pages: [([first], "second")]))
         state.replaceReceived([first, second])
         state.rejectSend(id: "absent")
         XCTAssertEqual(state.revision, revision)
         let again = folded(state, inRoom: false)
         XCTAssertTrue(rows.withUnsafeBufferPointer { held in again.withUnsafeBufferPointer { held.baseAddress == $0.baseAddress } })
 
-        XCTAssertFalse(state.upsert([try message("first", text: "依頼", delivery: "delivered")], before: "second"))
+        state.apply(RereadRows(pages: [([try message("first", text: "依頼", delivery: "delivered")], "second")]))
         XCTAssertNotEqual(state.revision, revision)
         XCTAssertEqual(folded(state, inRoom: false).first?.delivery, "delivered")
         let sent = state.revision

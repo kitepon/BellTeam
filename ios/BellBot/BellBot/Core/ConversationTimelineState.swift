@@ -19,6 +19,7 @@ struct ConversationTimelineState {
 
     mutating func replaceReceived(_ items: [TimelineMessage]) {
         if receivedMessages != items { receivedMessages = items }
+        goneRows = []
         reconcileAcceptedSends()
     }
 
@@ -66,28 +67,35 @@ struct ConversationTimelineState {
         }.map(\.id)
     }
 
-    func successor(of id: String) -> TimelineMessage? {
-        guard let index = receivedMessages.firstIndex(where: { $0.id == id }), index + 1 < receivedMessages.count else { return nil }
-        return receivedMessages[index + 1]
-    }
+    /// Unfinished rows a whole walk did not find: they are not in the server's history, so no later refresh walks for them again.
+    private(set) var goneRows = Set<String>()
 
-    /// Updates held rows and inserts the unheld ones, in page order, right before `before`. Returns whether any row was inserted.
-    mutating func upsert(_ page: [TimelineMessage], before: String) -> Bool {
-        var updated = receivedMessages
-        let indices = Dictionary(uniqueKeysWithValues: updated.enumerated().map { ($0.element.id, $0.offset) })
-        var additions: [TimelineMessage] = []
-        var changed = false
-        for item in page {
-            if let index = indices[item.id] {
-                if updated[index] != item { updated[index] = item; changed = true }
-            } else {
-                additions.append(item)
+    /// Puts every page of one walk into the list at once: held rows are updated, unheld ones are inserted, in page order,
+    /// right before the row their page was read before. One pass over the list however many pages there are.
+    mutating func apply(_ walk: RereadRows) {
+        goneRows.formUnion(walk.gone)
+        var known = Set(receivedMessages.map(\.id))
+        var updates: [String: TimelineMessage] = [:]
+        var inserts: [String: [TimelineMessage]] = [:]
+        for page in walk.pages {
+            let anchored = known.contains(page.before)
+            for item in page.rows {
+                if known.contains(item.id) { updates[item.id] = item }
+                else if anchored { known.insert(item.id); inserts[page.before, default: []].append(item) }
             }
         }
-        if let index = indices[before], !additions.isEmpty { updated.insert(contentsOf: additions, at: index); changed = true }
+        var updated: [TimelineMessage] = []
+        updated.reserveCapacity(known.count)
+        var changed = !inserts.isEmpty
+        func emit(_ row: TimelineMessage) {
+            inserts[row.id]?.forEach(emit)
+            let next = updates[row.id] ?? row
+            if next != row { changed = true }
+            updated.append(next)
+        }
+        receivedMessages.forEach(emit)
         if changed { receivedMessages = updated }
         reconcileAcceptedSends()
-        return !additions.isEmpty && indices[before] != nil
     }
 
     /// 開き直した時に届く最初の頁。持っている行と重なれば、頁の行で既知を直し、既知の最後より後の行だけ足して true を返す（持っている行は消さない）。
@@ -115,6 +123,7 @@ struct ConversationTimelineState {
     }
 
     private mutating func reconcileAcceptedSends() {
+        guard pendingSends.contains(where: { $0.acceptedID != nil }) else { return }
         let receivedIDs = Set(receivedMessages.map(\.id))
         pendingSends.removeAll { pending in
             pending.acceptedID.map(receivedIDs.contains) ?? false
@@ -153,25 +162,48 @@ func readUnfinishedRows(ids: [String], idsPerRead: Int = 50, read: ([String]) as
     return rows
 }
 
+/// What one walk read: its pages, and the rows it looked for through the whole list without finding.
+struct RereadRows {
+    var pages: [(rows: [TimelineMessage], before: String)] = []
+    var gone: [String] = []
+}
+
 /// Reads, just before its successor, each unfinished held row that the base reads (`base`) did not return.
-/// A failed read ends it; the merged rows stay and the next refresh asks again.
+/// A failed read ends it; what was read is still applied and the next refresh asks again.
+/// The walk keeps its own order of the rows and never copies the list per page (a server without the read by id takes this path on every refresh).
 @MainActor
-func rereadUnfinishedRows(base: Set<String>, timeline: () -> ConversationTimelineState,
-                          upsert: ([TimelineMessage], String) -> Bool,
-                          read: (TimelineMessage) async throws -> [TimelineMessage]) async {
+func rereadUnfinishedRows(base: Set<String>, timeline: ConversationTimelineState,
+                          read: (TimelineMessage) async throws -> [TimelineMessage]) async -> RereadRows {
+    var result = RereadRows()
+    let ids = timeline.unfinishedIDs(excluding: base).filter { !timeline.goneRows.contains($0) }
+    guard !ids.isEmpty else { return result }
+    var order = timeline.receivedMessages
+    var position = Dictionary(uniqueKeysWithValues: order.enumerated().map { ($0.element.id, $0.offset) })
+    func successor(of id: String) -> TimelineMessage? {
+        guard let index = position[id], index + 1 < order.count else { return nil }
+        return order[index + 1]
+    }
     var returned = base
-    for id in timeline().unfinishedIDs(excluding: base) {
-        var cursor = timeline().successor(of: id)
-        while !returned.contains(id), let successor = cursor {
-            guard let page = try? await read(successor) else { return }
+    for id in ids {
+        var cursor = successor(of: id)
+        var walked = false
+        while !returned.contains(id), let next = cursor {
+            guard let page = try? await read(next) else { return result }
+            walked = true
             returned.formUnion(page.map(\.id))
-            if upsert(page, successor.id) {
-                cursor = timeline().successor(of: id)
+            result.pages.append((page, next.id))
+            let additions = page.filter { position[$0.id] == nil }
+            if !additions.isEmpty, let index = position[next.id] {
+                order.insert(contentsOf: additions, at: index)
+                for moved in index..<order.count { position[order[moved].id] = moved }
+                cursor = successor(of: id)
             } else {
-                cursor = base.contains(successor.id) ? nil : timeline().successor(of: successor.id)
+                cursor = base.contains(next.id) ? nil : successor(of: next.id)
             }
         }
+        if walked, !returned.contains(id) { result.gone.append(id) }
     }
+    return result
 }
 
 private struct PendingSend: Equatable {
