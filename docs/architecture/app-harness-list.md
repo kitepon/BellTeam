@@ -50,7 +50,7 @@ Stay in the apps: icon and colour (an unknown id gets the neutral badge), setup 
 
 ## The three app changes of opencode-setup.md
 - **First setup: accepted.** The `opencode` card gets a cue. While the snapshot has `startTerms` and `auth.status` is `blocked` or `failed`, the app shows two ways: an API key field (`PATCH /api/settings/openCodeCredit`, then `GET /api/setup`) and "agree and start", which shows the terms and sends `POST /api/setup/auth/start {"terms_shown":true}`. On `blocked` these take the place of `auth.message`, which speaks to apps without this screen; on `failed` the reason stays above them. Later states use today's screens. The pasted address uses the wording of the existing OpenCode sign-in.
-- **Background agent: changed.** OpenCode is not added to the fixed lists. It comes with `background`, so an older server, which refuses it, is never offered it. **Terms of the trial:** work summaries send every member's conversation to the chosen AI. So when a `google-ai-plan/*` model is saved and the trial terms were not agreed on this server, `PATCH /api/settings/background-agent` answers 409 `BACKGROUND_AGENT_TERMS_REQUIRED` with `startTerms` (the text, as in the sign-in answer) and saves nothing. The app shows that text with the agree and cancel buttons of the OpenCode sign-in; agreeing sends the same body again with `"termsShown":true`, cancelling keeps the old choice. The app sends `termsShown` only then: an older server refuses an unknown field.
+- **Background agent: changed.** OpenCode is not added to the fixed lists. It comes with `background`, so an older server, which refuses it, is never offered it. **Terms of the trial:** work summaries send every member's conversation to the chosen AI. So every `PATCH /api/settings/backgroundAgent` with harness `opencode`, a `google-ai-plan/*` model and no `"termsShown":true` is answered 409 `{"error":"BACKGROUND_AGENT_TERMS_REQUIRED","message","startTerms"}` and saves nothing. The server keeps no record of an earlier agreement, so a later save of a trial model shows the terms again. The app shows that text with the agree and cancel buttons of the OpenCode sign-in; agreeing sends the same body again with `"termsShown":true`, cancelling keeps the old choice. The app sends `termsShown` only then: an older server refuses an unknown field.
 - **Sign-out: nothing to change**, as the design says.
 
 ## Apps already published
@@ -80,6 +80,6 @@ Server and apps can ship in either order (rule 2). The `kinds` gate ships with o
 |---|---|
 | 404, failure and broken body give today's lists; an invented id appears in each picker by its uses; an unknown saved id survives a save | focused tests in Apple and Core |
 | Setup with key, with the trial, terms not agreed | each app against a real server |
-| Background AI with a trial model: terms shown once, cancel keeps the old choice, agree saves | focused tests, then a real server |
+| Background AI with a trial model: terms shown at each save, cancel keeps the old choice, agree saves | focused tests, then a real server |
 | Goal list with one unknown kind shows the other members; each paused reason above is readable | Apple and Core tests |
 | A request without `kinds` never gets a new kind, also for a member without a goal, and its `POST` changes nothing | execution test |
