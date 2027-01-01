@@ -100,6 +100,7 @@ Every published module archive carries its own copy of `src` (`scripts/module_ar
 | `onboarding.mjs` `HARNESS_KIND`, `HARNESSES`; `harness-auth.mjs` `AUTH_KIND`, `removable` | derived: `aiterm.cli`, `name`, `logoutSinceAiterm`, `extraAccounts`, `signInTerms`, `readyBySetting`, `authProviders` (usage design: [opencode-setup.md](../usage/opencode-setup.md); first setup offers the `runsCli` rows) | usage |
 | `model-catalog.mjs`, `configuration-request.mjs` id to Aiterm maps | derived: `aiterm.cli` | execution |
 | `user-tools.mjs` `HARNESS_ALIASES` | derived from `aiterm`; exception: gemini-web reads Claude's tools | runtime |
+| `bot-registry.mjs` no plan mode for grok | derived: `planMode`; its other per-CLI profile rules (cursor effort needs a model, antigravity model names) are model facts, drivers | members |
 | `members-project-files.mjs` global instruction folders | exception: each CLI has its own file rule; stays one driver in members | members |
 | `agent-launch-error.mjs` machine to launch map | derived: `aiterm.machine`, `aiterm.launch` | execution |
 | `harness-accounts.mjs` quota scopes, `capacity-continuation.mjs` receipts, `usage` sign-in special cases (antigravity relogin, OpenCode terms) | exception: wire facts of one provider, drivers | usage, execution |
