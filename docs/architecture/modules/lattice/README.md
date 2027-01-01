@@ -347,15 +347,14 @@ The one set for the goal across lattice, seat-clones, execution and body (Owner 
 
 #### All-started state
 
-```mermaid
-stateDiagram-v2
-  [*] --> Waiting: ready task
-  Waiting --> Waiting: main not started, a clone not started, or chart unreadable
-  Waiting --> Reuse: every seat started, standby usable
-  Waiting --> Spawn: every seat started, no standby
-  Reuse --> Waiting: the clone has no task yet
-  Spawn --> Waiting: the clone has no task yet
-```
+The seat-clones module runs this decision ([its diagrams](../seat-clones/module.c4)).
+
+| State | Event | Next state |
+|---|---|---|
+| Waiting | main not started, a clone not started, or chart unreadable | Waiting |
+| Waiting | every seat started, standby usable | Reuse |
+| Waiting | every seat started, no standby | Spawn |
+| Reuse or Spawn | the clone has no task yet | Waiting |
 
 | Main seat | Clones | Next |
 | --- | --- | --- |

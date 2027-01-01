@@ -73,53 +73,7 @@ Either way: 決裁箱 is reachable on every platform from the left menu in one t
 
 ## User path (state transitions)
 
-```mermaid
-stateDiagram-v2
-  [*] --> Gate: open (left menu 決裁箱)
-  Gate --> NotEntitled: not entitled (R4)
-  Gate --> Loading: entitled
-  NotEntitled --> [*]: 閉じる
-  NotEntitled --> Gate: 契約を確かめる (re-read entitlement)
-  Loading --> Pending: read ok, pending ≥ 1 (default 待ち)
-  Loading --> Empty: read ok, no pending and no held
-  Loading --> Reconnecting: 503 / network
-  Loading --> NoCredential: 401 (credential unusable)
-  Loading --> SubscriptionEnded: 402
-  Loading --> OldServer: 404
-  Reconnecting --> Loading: backoff 1,2,4..30 s while open
-  NoCredential --> Loading: 設定を開く then back / 読み直す
-  SubscriptionEnded --> Loading: 決裁箱の契約へ then back / 読み直す
-  OldServer --> [*]: 閉じる
-  Empty --> Loading: next event / 読み直す
-  Empty --> Done: 済みを見る
-  state Pending {
-    [*] --> List
-    List --> Detail: tap a card
-    Detail --> List: close / swipe / Esc
-    Detail --> Choose: tap an option
-    Choose --> Detail: やめる / Esc / tap elsewhere
-    Choose --> Sending: 答える
-    Detail --> Writing: 指示を送る (text answer, same two steps)
-    Sending --> Answered: 200
-    Sending --> Failed: 503 / network (nothing changed)
-    Sending --> Conflict: 409 (AI amended or answered elsewhere)
-    Failed --> Choose: 答える again (same Idempotency-Key)
-    Conflict --> Detail: shows the latest decision, never auto-answers
-    Detail --> Held: 保留にする
-    Held --> Detail: 保留を戻す
-    Detail --> Chart: 工程表で見る
-    Chart --> Detail: back (Lattice 詳細 has 決裁を開く back to here)
-  }
-  Answered --> Delivered: delivery delivered / fetched
-  Answered --> DeliveryUnknown: delivery unknown
-  DeliveryUnknown --> Delivered: Approval Box later reports delivered
-  DeliveryUnknown --> Detail: 再開の文をコピー (stays on screen)
-  Pending --> Done: 済み
-  Done --> Pending: 待ち
-  Done --> Detail: tap a row (read only)
-  Pending --> Reconnecting: stream drop / 35 s silence (view dimmed)
-  Pending --> [*]: close
-```
+No diagram here: a module draws only its own code, in its `module.c4`.
 
 Every button leads to exactly one next view. Re-reads: on open, 読み直す, on foregrounding, and from the stream while it holds; never on a timer while the stream is up.
 
@@ -208,21 +162,7 @@ The pure function is one per code base (`BellTeam.Core` for Windows, Linux and A
 
 The Owner decided BellTeam is added as an Approval Box client: nothing is pasted or typed. BellTeam is self-hosted (often on a LAN address with no public host), so there is **no redirect back to the user's server** (Trony). 決裁箱につなぐ asks the module for a request; the module obtains a request code from Approval Box and gives the app the hosted consent page address with the code already in it; the app opens it in the browser; the Owner signs in and allows BellTeam once; the module polls Approval Box in the background until the scoped session (90 days) is granted, denied or the request expires. The apps draw nothing of the sign-in. Approval Box's own page says what happened (「許可しました。BellTeamに戻ってください」); BellTeam has no landing page.
 
-```mermaid
-stateDiagram-v2
-  [*] --> NotConnected: no session / 401 / expired
-  NotConnected --> Opening: 決裁箱につなぐ
-  Opening --> Waiting: browser opened (the app got the page address from the module)
-  Opening --> NotConnected: could not start (503) · message under the button
-  Waiting --> Connected: the module's poll receives the session (the app sees it on the next read or the stream)
-  Waiting --> Denied: the Owner did not allow (poll status rejected)
-  Waiting --> Opening: poll status delivered (the session was handed over once and lost) or expired → a new request
-  Waiting --> NotConnected: やめる (the module stops polling) / the request expires
-  Waiting --> Opening: もう一度開く
-  Denied --> Opening: もう一度つなぐ
-  Connected --> NotConnected: つなぎを外す / 401 / 90 days
-  Connected --> [*]
-```
+No diagram here: a module draws only its own code, in its `module.c4`.
 
 | State | Shown | Action |
 | --- | --- | --- |
