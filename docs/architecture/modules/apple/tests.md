@@ -403,6 +403,9 @@ goalの直接4件は、`Core/GoalViewModel.swift:4`のGoalLoadCallContext（`tes
 | [testSecureConnectionFailureIsADeadConnectionOnlyWhenReused](../../../../ios/BellBot/BellBotTests/NetworkRecoveryTests.swift#L90) | -1200を取り直すのは再利用した接続の上だけ |
 | [testEarlyTimedOutGETIsRetriedOnceLikeALostConnection](../../../../ios/BellBot/BellBotTests/NetworkRecoveryTests.swift#L88) | 計時より早いGET timeout（死んだ共有接続）は接続喪失と同じく1回だけ再取得、回復は報告無し。計時を使い切るtimeoutは試験の短い計時（0.2秒）で再現 |
 | [testRepeatedLostGETReportsOnceAndIncludesAnonymousContext](../../../../ios/BellBot/BellBotTests/NetworkRecoveryTests.swift#L88) | 連続GET喪失は2試行・診断1件、既存値保持と匿名化した各試行記録 |
+| [testBrokenMemberListReadIsFiledOnlyAtTheFifthFailureInARow](../../../../ios/BellBot/BellBotTests/NetworkRecoveryTests.swift#L142) | 自動の読み直し中の接続切れは、続けて5回目に1件だけ届ける |
+| [testSuccessfulReadRestartsTheBrokenReadCount](../../../../ios/BellBot/BellBotTests/NetworkRecoveryTests.swift#L153) | 成功で数え直し。自動の読み直しが無ければ初回に届ける |
+| [testServerErrorAndOwnTimeoutAreNotABrokenConnection](../../../../ios/BellBot/BellBotTests/NetworkRecoveryTests.swift#L162) | サーバーが返した失敗は初回に届ける。60秒の計時を使い切った時間切れは接続切れに数えない |
 | [testBackgroundMemberListTimeoutRecordsItsCaller](../../../../ios/BellBot/BellBotTests/NetworkRecoveryTests.swift#L127) | 背景の名簿timeout：iPhone・iPadは報告しない（isSuspendedTimeout。裏で始まった-1009も同じ）、Macは呼出元/時計/状態revisionを保持 |
 | [testGoalListFailureDirectReportIncludesCallerContext](../../../../ios/BellBot/BellBotTests/NetworkRecoveryTests.swift#L158) | 合成goal一覧2試行の直接診断にcallerを含めquery秘密を隠す（UI未再現） |
 | [testGoalTimeoutOrdersCallPhaseChangeAndRequestOnContinuousClock](../../../../ios/BellBot/BellBotTests/NetworkRecoveryTests.swift#L185) | 背景で始まったgoal timeout：iPhone・iPadは報告しない、Macはgoal呼出→scene変化→試行の連続時計順序と状態revisionを記録 |

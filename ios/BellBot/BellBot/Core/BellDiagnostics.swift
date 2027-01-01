@@ -549,6 +549,18 @@ final class BellDiagnostics: NSObject, MXMetricManagerSubscriber {
         return result
     }
 
+    /// The connection broke before the server answered. A `timedOut` that used up the request's own timer is not one.
+    static func isBrokenOnTheWay(_ error: Error) -> Bool {
+        guard let code = (error as? URLError)?.code else { return false }
+        if code == .timedOut {
+            guard let trace = BellRequestTrace.from(error), let attempt = trace.attemptDetails.last,
+                  let limit = [trace.requestTimeoutMs, trace.sessionTimeoutMs].compactMap({ $0 }).min() else { return false }
+            return attempt.elapsedMonotonicMs < limit
+        }
+        return [.networkConnectionLost, .notConnectedToInternet, .cannotConnectToHost, .cannotFindHost,
+                .dnsLookupFailed, .dataNotAllowed, .internationalRoamingOff, .callIsActive].contains(code)
+    }
+
     /// OSが端末・回線の状態を示した値。これだけでは修理担当や重大度を決めない。
     static func isDeviceState(_ error: URLError) -> Bool {
         [.cancelled, .notConnectedToInternet, .dataNotAllowed, .internationalRoamingOff, .callIsActive].contains(error.code)

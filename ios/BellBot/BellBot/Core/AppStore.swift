@@ -16,7 +16,17 @@ struct MemberListRefreshError {
     /// 対象を絞った再取得が立てた時の資源。nilは全件取得などが立てた赤字で、部分の成功では消さない。
     private(set) var eventResources: Set<EventResource>?
 
-    mutating func clear() { message = nil; eventResources = nil }
+    /// Reads in a row that broke on the way (no answer from the server). Reset with the red line.
+    private(set) var brokenReads = 0
+
+    mutating func clear() { message = nil; eventResources = nil; brokenReads = 0 }
+
+    /// A broken connection is filed only at the `threshold`th read in a row while the automatic retry runs; anything else at once.
+    mutating func shouldReport(_ error: Error, automaticRetry: Bool, threshold: Int) -> Bool {
+        guard automaticRetry, BellDiagnostics.isBrokenOnTheWay(error) else { return true }
+        brokenReads += 1
+        return brokenReads == threshold
+    }
 
     mutating func fullRefreshFailed(_ text: String) { message = text; eventResources = nil }
 
@@ -904,11 +914,17 @@ final class AppStore: ObservableObject {
         catch {
             refreshFailure.fullRefreshFailed(error.localizedDescription)
             updateConnectionError()
-            let automaticRetry = retryRefreshWhileFailed()
-            api.diagnostics.report(error, path: "/api/bots", method: "GET",
-                                   observation: .read(error, retainedData: !bots.isEmpty || !rooms.isEmpty,
-                                                      automaticRetry: automaticRetry))
+            reportListReadFailure(error)
         }
+    }
+
+    private func reportListReadFailure(_ error: Error) {
+        let automaticRetry = retryRefreshWhileFailed()
+        guard refreshFailure.shouldReport(error, automaticRetry: automaticRetry,
+                                          threshold: Self.eventsFailureReportThreshold) else { return }
+        api.diagnostics.report(error, path: "/api/bots", method: "GET",
+                               observation: .read(error, retainedData: !bots.isEmpty || !rooms.isEmpty,
+                                                  automaticRetry: automaticRetry))
     }
 
     /// A failed list read is re-read after 1, 2, 4 … 30 s until it works (no attempt limit), so the red line never waits for the next event.
@@ -975,10 +991,7 @@ final class AppStore: ObservableObject {
         catch {
             refreshFailure.eventRefreshFailed(error.localizedDescription, resources: resources)
             updateConnectionError()
-            let automaticRetry = retryRefreshWhileFailed()
-            api.diagnostics.report(error, path: "/api/bots", method: "GET",
-                                   observation: .read(error, retainedData: !bots.isEmpty || !rooms.isEmpty,
-                                                      automaticRetry: automaticRetry))
+            reportListReadFailure(error)
         }
     }
 
