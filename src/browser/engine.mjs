@@ -7,6 +7,7 @@ import { isPeerId, webrtcConfig } from './webrtc.mjs'
 import { createGoogleLogin } from './google-login.mjs'
 import { createRunner } from '../diagrams/runner.mjs'
 import renderModeMachine from './render-mode.machine.json' with { type: 'json' }
+import domPictureMachine from './dom-picture.machine.json' with { type: 'json' }
 import { runSiteLogin } from './site-login.mjs'
 import { allocateBotDownloadPath, decodeInlineUploadPayload, readBotDownloadChunk, resolveBotUploadFile } from './file-transfer.mjs'
 import { assertSafeNavigationUrl, browserError, BrowserSettingsStore } from './settings.mjs'
@@ -161,8 +162,7 @@ export function createBrowserService({
   function haltStreams(session) {
     const id = session.activeTargetId
     session.screencasting = false
-    clearTimeout(session.domTimer)
-    session.domTimer = null
+    session.picture.send({ type: 'STREAMS_STOPPED' })
     if (!id) return
     void quiet(session.driver.stopScreencast(id))
     void quiet(session.driver.stopDomWatch?.(id))
@@ -255,8 +255,7 @@ export function createBrowserService({
   function stopStreams(session, targetId) {
     closeAllPeers(session, 'stream_stopped')
     session.screencasting = false
-    clearTimeout(session.domTimer)
-    session.domTimer = null
+    session.picture.send({ type: 'STREAMS_STOPPED' })
     session.lastFrame = null
     session.lastSnapshot = null
     for (const sub of session.subscribers) Object.assign(views.get(sub), { base: null, pending: null })
@@ -317,18 +316,29 @@ export function createBrowserService({
   }
 
   function requestSnapshot(session, delay = 150) {
-    if (session.renderMode !== 'dom' || activeSubscribers(session).length === 0 || !session.activeTargetId) return
-    if (session.domBusy) { session.domDirty = true; return }
-    if (session.domTimer) return
-    session.domTimer = setTimeout(() => { session.domTimer = null; void sendSnapshot(session) }, delay)
+    session.picture.send({ type: 'REQUEST', delay })
+  }
+
+  // When the DOM picture is taken is dom-picture.machine.json; the debounce length comes with the event, so the timer lives here.
+  function domPictureRunner(session) {
+    return createRunner(domPictureMachine, {
+      guards: {
+        canPicture: () => session.renderMode === 'dom' && activeSubscribers(session).length > 0 && Boolean(session.activeTargetId),
+        // Sign-in pages never go through the DOM mirror (no password form in a mirror); the user can still pin dom.
+        autoOnLoginPage: () => session.pinned === 'auto' && isAuthUrl(session.currentUrl),
+        secretTab: () => secretTargets.has(session.activeTargetId),
+      },
+      actions: {
+        arm: (event, params) => { session.domTimer = setTimeout(() => session.picture.send({ type: 'TIMER' }), params?.delay ?? event.delay) },
+        disarm: () => clearTimeout(session.domTimer),
+        fallBackToVideo: () => session.screen.send({ type: 'FALLBACK', reason: LOGIN_PAGE_REASON }),
+        capture: () => void sendSnapshot(session),
+      },
+    })
   }
 
   async function sendSnapshot(session) {
     const targetId = session.activeTargetId
-    // Sign-in pages never go through the DOM mirror (no password form in a mirror); the user can still pin dom.
-    if (session.pinned === 'auto' && isAuthUrl(session.currentUrl)) return session.screen.send({ type: 'FALLBACK', reason: LOGIN_PAGE_REASON })
-    if (secretTargets.has(targetId)) return
-    session.domBusy = true
     try {
       const raw = await session.driver.domSnapshot(targetId)
       if (session.renderMode !== 'dom' || session.activeTargetId !== targetId || activeSubscribers(session).length === 0) return
@@ -341,8 +351,7 @@ export function createBrowserService({
     } catch {
       session.screen.send({ type: 'FALLBACK', reason: 'dom_render_error' })
     } finally {
-      session.domBusy = false
-      if (session.domDirty) { session.domDirty = false; requestSnapshot(session) }
+      session.picture.send({ type: 'CAPTURED' })
     }
   }
 
@@ -399,7 +408,7 @@ export function createBrowserService({
     for (const session of [...sessions.values()]) {
       if (session.driver !== driver) continue
       sessions.delete(session.sessionId)
-      clearTimeout(session.domTimer)
+      session.picture.send({ type: 'STREAMS_STOPPED' })
       clearTimeout(session.viewportTimer)
       session.activeTargetId = null // no CDP call for a dead tab
       session.peers.clear()
@@ -617,10 +626,11 @@ export function createBrowserService({
       frameSeq: 0,
       renderMode: 'video',
       renderReason: typeof driver.domSnapshot === 'function' ? 'default' : 'dom_unsupported',
-      lastSnapshot: null, domSeq: 0, domTimer: null, domBusy: false, domDirty: false, fallbackUrl: null,
+      lastSnapshot: null, domSeq: 0, domTimer: null, fallbackUrl: null,
       lastActiveAt: now(),
     }
     session.screen = renderModeRunner(session)
+    session.picture = domPictureRunner(session)
     const countFor = id => [...sessions.values()].filter(s => s.ownerBotId === id).length
     const previousCountForBot = countFor(session.ownerBotId)
     const previousTotalCount = sessions.size
