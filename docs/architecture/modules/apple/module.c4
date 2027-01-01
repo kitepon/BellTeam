@@ -582,6 +582,11 @@ views {
     apple.core -> integration.p_http_sse 'a task of the Owner is opened: GET /api/approvals/by-task once; only a good answer shows the decision and its button'
   }
 
+  dynamic view apple_lattice_edges {
+    title 'Lines of a chart: one canvas per tile, one particle layer'
+    apple.screens -> apple.core 'lay out the board: card frames and board size from the snapshot (LatticeLayout)'
+    apple.screens <- apple.core 'frames and edges; LatticeEdgesLayer (tree and lanes) draws lines and arrowheads on a Canvas per tile of at most 2,048 pt, placed from the board size, and LatticeParticles draws the waiting edges on one layer over the board'
+  }
   dynamic view apple_lattice_blockers {
     title 'Blockers of all charts'
     apple.core -> integration.p_http_sse 'GET /api/lattice/blockers on open, pull, return and after every release; after a failure again in 1 to 30 s'

@@ -108,25 +108,25 @@ A custom layout is used instead of a compositional subclass: every frame and off
 | Older-page prefetch | Stored height above = `maxOffset - contentOffset`; upward speed counts user travel only (layout corrections are excluded). A failed request is asked again only after the user starts another scroll |
 | Row effect | Plays on opening (newest first), and on visible rows newer than every row already shown that an update inserts. Never for a past row that scrolls into view; not for the server's row replacing a pending one (Owner 2026-12-30) |
 
-Where the list is (following the newest edge, reading above it, moving) is read from the offset and the gesture each time and is stored nowhere. Only a jump to a quoted row is a state: `apple-quote-jump` ([quote-jump.machine.json](../../../../ios/BellBot/BellBot/Views/quote-jump.machine.json)). In the table, Jumping is its `motion.jumping`.
+Where the list is (following the newest edge, reading above it, moving) is read from the offset and the gesture each time and is stored nowhere. Only a jump to a quoted row is a state: `apple-quote-jump` ([quote-jump.machine.json](../../../../ios/BellBot/BellBot/Views/quote-jump.machine.json)). "A jump" below is its `motion.jumping`.
 
-| Event | Following | Reading | Moving (finger / trackpad / wheel / coasting) | Jumping |
-| --- | --- | --- | --- | --- |
-| Open, or a page with no overlap (also a seat-tab switch) | newest edge; entrance once on the visible rows | - | - | dropped |
-| Older page | appended at the far end; offset untouched | same | same; scrolling continues | jump issued again |
-| New row or queue at the newest end | stays on the newest edge, row effect | anchor kept; to-latest shows new messages | anchor kept, also next to the newest edge | jump issued again |
-| Pending send reconciled with the server row | stays, no effect | anchor kept, no effect | anchor kept, no effect | jump issued again |
-| Row height change (streaming, group expanded, late measurement) | stays on the newest edge | older side of the anchor: nothing; anchor or newer: anchor kept | as Reading | no correction; the end of the animation lands on the target |
-| View height change (keyboard, composer, window) | stays on the newest edge | rows stay on the same screen line | as Reading | retargeted at the end |
-| Inset change with the same view height (attachment strip, safe area) | rests on the new newest edge | offset untouched | offset untouched | retargeted at the end |
-| Width / rotation | stays on the newest edge | anchor kept while rows are measured again | as Reading | retargeted at the end |
-| Switch of conversation | new list, Following | new list | motion and wheel link stop with the old list | dropped |
-| Quote jump | -> Jumping | -> Jumping | stops the wheel, -> Jumping | retargets |
-| Send / to-latest | stays | offset to newest edge at once, -> Following | stops motion, offset to newest edge | same |
-| Drag or wheel starts | -> Moving | -> Moving | - | -> Moving |
-| Motion ends | - | - | Following if within 1 pt, else Reading | - |
-| Older page fails | rows kept | rows kept | rows kept | rows kept |
-| Background / app restart | offset kept while the view lives; a rebuilt list opens Following | same | motion ends, then as above | dropped |
+| When | What happens |
+| --- | --- |
+| Open, or a page with no overlap (also a seat-tab switch) | The list opens at the newest edge with the entrance once on the visible rows; a pending jump is dropped |
+| Older page | Appended at the far end, offset untouched; scrolling continues; a jump is issued again |
+| New row or queue at the newest end | At the newest edge it stays there, with the row effect; anywhere else the anchor is kept, also right next to the edge, and to-latest shows new messages; a jump is issued again |
+| Pending send reconciled with the server row | No effect on the position; a jump is issued again |
+| Row height change (streaming, group expanded, late measurement) | At the newest edge it stays there; otherwise a change on the older side of the anchor moves nothing, and one at the anchor or newer keeps the anchor. During a jump there is no correction and the end of the animation lands on the target |
+| View height change (keyboard, composer, window) | At the newest edge it stays there; otherwise rows stay on the same screen line; a jump is retargeted at the end |
+| Inset change with the same view height (attachment strip, safe area) | At the newest edge it rests on the new edge; otherwise the offset is untouched; a jump is retargeted at the end |
+| Width or rotation | At the newest edge it stays there; otherwise the anchor is kept while rows are measured again; a jump is retargeted at the end |
+| Switch of conversation | A new list at the newest edge; motion and the wheel link stop with the old list and a jump is dropped |
+| Quote jump | The wheel stops and the jump starts; a second one retargets it |
+| Send or to-latest | The offset goes to the newest edge at once and a running motion stops |
+| Drag or wheel starts | The list follows the gesture, and a jump ends |
+| Motion ends | Within 1 pt of the newest edge the list follows it again, otherwise the person is reading above it |
+| Older page fails | Rows are kept |
+| Background or app restart | The offset is kept while the view lives and a rebuilt list opens at the newest edge; a jump is dropped |
 
 ### List host: SwiftUI sizes an untransformed view
 
@@ -152,20 +152,9 @@ SwiftUI sets the frame of the representable's view, and UIKit leaves `frame` und
 | Host invariants | `autoresizesSubviews = false`, list `autoresizingMask = []`, no Auto Layout constraints, `list.frame` never read or written. A host resized back to zero is written too |
 | Input | The host's bounds, from SwiftUI only |
 | Output | The list's `bounds.size` and `center`. No `frame` of the list is written by app code or SwiftUI |
-| State owner | Size: SwiftUI, then the host. Offset and insets: the list, as in the table above |
+| State owner | Size: SwiftUI, then the host. Offset and insets: the list, as in the scroll rules above |
 | Upward | Nothing: the host has no `intrinsicContentSize` or `sizeThatFits` from the list, so the list cannot change the host's size |
 | Failure | A zero-size host gives a zero-size list, which stays hidden until its first pass with visible rows (unchanged) |
-
-#### List host state
-
-Not a state machine: the three words say how the size of the list compares with that of the host at that moment, and nothing remembers them.
-
-| Event | Unsized | Fitted | Stale |
-| --- | --- | --- | --- |
-| Host pass or `updateUIView` | writes, -> Fitted (stays Unsized at zero size) | writes nothing | writes size and center, -> Fitted |
-| SwiftUI changes the host size | - | -> Stale | stays Stale |
-| Inset or offset change in the list | stays | stays: the host size does not depend on it | stays |
-| View removed or app restarted | released | released | released |
 
 The host pass writes only downward and only differences, so it cannot drive itself: a repeated pass with the same size writes nothing. `ConversationCell`s are placed by UIKit through `bounds`/`center`; their `contentView` effect transforms are set and returned to identity in the same main-thread turn (the model value is identity between turns).
 
@@ -365,12 +354,6 @@ stateDiagram-v2
 
 状態の図：`apple-wide-workspace`（[wide-workspace.machine.json](../../../../ios/BellBot/BellBot/Views/wide-workspace.machine.json)）。`wide`がS2、`normal`がそれ以外。
 
-| 操作 | 前 → 後 |
-| --- | --- |
-| `macwindow`・パスリンク | S0（左一覧あり・右ペイン閉）・S1（右ペイン=プロフィール）・S3（利用者が左一覧を畳んだ） → S2（左一覧を自動で畳む。会話とワークスペースが半分ずつ、レールは右端 rail=right） |
-| `sidebar.left` | S2 → S0（控えを捨て、一覧を開き、ワークスペースを閉じる） |
-| `macwindow`で閉じる・別の会話へ替える・regular→compact・`selectedTab`≠0 | S2 → S1など（左一覧は元の表示に戻る。元の会話へ戻ると控えから S2 に戻る） |
-
 - 行き止まりが無い根拠：S2 を成立させる条件（regular・tab 0・右ペイン表示・workspaceRequest）のどれが崩れても `onChange(of: wideWorkspace)` が `columnVisibility` を saved に戻す。S2 の間は `detailOnly` のナビゲーション左上にシステムの切替が出ない（シミュレーターで実測）ため、会話列の見出し行に自前の `sidebar.left`（`conversation-sidebar`）を置く。押すと saved を捨て、`workspaceRequest` を nil にして `columnVisibility = .all` に戻す（S2 → S0）。端のスワイプなどでシステムが開いた場合も `columnVisibility != .detailOnly` を検知して S2 を抜ける（3 列に潰れない）。出口はすべてこの端末内の操作か size class の変化で、外部の応答を待たない。
 - iPad の右ペインを `GeometryReader` で測って幅を決めてはならない：幅が動くたびに `ConversationView` が作り直され、長い会話（1000 行超）の `machineFolded` が毎回走って scene-update watchdog（0x8BADF00D）になった（build 240、iPad13,16 の実クラッシュで確認）。
 - Mac Catalyst は `wideWorkspace` が常に偽で、左一覧を畳まない。
@@ -381,17 +364,17 @@ stateDiagram-v2
 - 状態は `apple-workspace-panel`（[workspace-panel.machine.json](../../../../ios/BellBot/BellBot/Views/workspace-panel.machine.json)：読込中・表示・失敗＋理由＋再試行と、ページのprocessが落ちた後の1回だけの自動の開き直し）だけ。失敗は ticket 取得の通信・応答不正・WebView の読込失敗で、再試行は ticket を取り直す。ディスクに保存する状態は増やさない。
 - 右ペイン（regular幅：Mac・iPad）だけ、表示済みのパネルの画面（WKWebView）を会話ごとに最大2つメモリに残し、同じ会話へ戻った時はticketを取り直さずそのまま出す。残す時のキーは Bot・ルーム・rail と有効な表示言語（`AppLanguage.locale`）で、言語を変えた後は前の言語で読んだ画面を出さず読み直す（[workspace](../workspace/README.md)「パネルの表示言語」）。iPhoneのsheetは従来どおり。
 
-| 残した画面の状態 | 出来事 | 次 |
-| --- | --- | --- |
-| なし | パネルを開き、本体がHTTP 400未満で読込を終えた（didFinish） | 残す（3つ目は最後に使ってから一番長い物を捨てる） |
-| あり（画面外） | 同じ会話・rail を同じ表示言語で開く（path・tab指定なし、または同じ依頼ID `WorkspaceRequest.id`） | そのまま出す。path・tabは依頼IDが使う一度きりの移動で、復元した依頼では読み直さない |
-| あり | 新しい依頼IDのpath・tab指定で開く | 捨てて読み込み直す |
-| あり | 読込失敗 | 捨てる（失敗表示と再試行は従来どおり） |
-| あり | WebContent終了 | 捨てて一度だけ読み直す。繰り返すなら失敗表示と再試行 |
-| あり | 作成から12時間（パネルのセッション期限） | 次に開く時に捨てて読み込む |
-| あり（画面外） | SSEの再接続（本体の再起動を含む）・メモリ警告 | 捨てる。画面に出している物は触らない |
-| あり | requireLogin・サインアウト・接続先の変更 | 全部捨てる |
-| あり | そのBot・ルームが一覧から消えた | 捨てる |
+| When | What happens |
+| --- | --- |
+| パネルを開き、本体がHTTP 400未満で読込を終えた（didFinish） | 画面を残す（3つ目は最後に使ってから一番長い物を捨てる） |
+| 残した画面があり、同じ会話・rail を同じ表示言語で開く（path・tab指定なし、または同じ依頼ID `WorkspaceRequest.id`） | そのまま出す。path・tabは依頼IDが使う一度きりの移動で、復元した依頼では読み直さない |
+| 新しい依頼IDのpath・tab指定で開く | 捨てて読み込み直す |
+| 読込失敗 | 捨てる（失敗表示と再試行は従来どおり） |
+| WebContent終了 | 捨てて一度だけ読み直す。繰り返すなら失敗表示と再試行 |
+| 作成から12時間（パネルのセッション期限）を過ぎた | 次に開く時に捨てて読み込む |
+| SSEの再接続（本体の再起動を含む）・メモリ警告 | 画面外の物は捨てる。画面に出している物は触らない |
+| requireLogin・サインアウト・接続先の変更 | 全部捨てる |
+| そのBot・ルームが一覧から消えた | 捨てる |
 
 捨てる時は `stopLoading`、delegate解除、画面から外し、`about:blank` を読んで接続とメディアを止める（画面に出ている物は閉じずに保持だけをやめる）。画面外の画面はwindowから外す（`document.hidden` がtrueになりストリームが止まる。透明化では止まらない）。delegateは残した項目が強く持つ。ページのクロージャはページを弱く持ち、画面が外れる時（`dismantleUIView`→`PanelWebCache.release`）に画面を掴まないものへ替える。残していないページ（sheet、読込中に閉じた物）はその場で閉じる。
 
@@ -406,13 +389,14 @@ Contract: [clone-chat](../conversation/clone-chat.md). Only `ConversationView` c
 
 Flow: `apple_clones` in [module.c4](module.c4).
 
-| State | Event | Next |
-| --- | --- | --- |
-| すべて (start, and every time the view is made) | tap a tab | that tab; timeline emptied and read again; the old tab's reads are cancelled; the reply target is cleared |
-| any tab | send in flight | tabs disabled until the answer |
-| 分身N | that clone leaves `clones` | すべて |
-| 本体 | `clones` becomes empty | stays 本体, tabs hidden (same log and target as main) |
-| room target includes a clone | the clone leaves `clones` | dropped; none left = default |
+| When | What happens |
+| --- | --- |
+| The view is made (every time) | The tab is すべて |
+| A tab is tapped | The timeline is emptied and read again; the old tab's reads are cancelled; the reply target is cleared |
+| A send is in flight | The tabs are disabled until the answer |
+| The clone of the selected tab leaves `clones` | The tab returns to すべて |
+| `clones` becomes empty while 本体 is selected | 本体 stays selected and the tabs are hidden (same log and target as main) |
+| A clone in the room targets leaves `clones` | It is dropped from the targets; with none left the default applies |
 
 Speaker name ([clone-chat](../conversation/clone-chat.md) "Speaker name"): the server's `sender.name` and `peerName` carry the Japanese `（分身N）` form, so the app does not draw it. `TimelineMessage.namingClones` runs before a row is drawn, quoted or forwarded and builds "member name from the app's list + its own clone label" in these places: a clone's message and interim rows (`from_seat.number`), a received peer row from another Bot's clone (member id `peer`), and, when `clone` is present, `reply_to.sender` and `origin.from`. A member missing from the list keeps the server's name. The same pass replaces the server's two fixed Japanese names wherever a row carries their id (sender, peer, reply quote, forward origin): `scheduler` is named in the app's language (自動実行 / "Automation"), and `user` by the Owner's profile name (あなた / "You" when there is none). The app builds no notification from the list's `recent` row, and list subtitles draw no sender name.
 
