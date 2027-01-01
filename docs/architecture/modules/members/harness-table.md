@@ -31,7 +31,7 @@ A module filters the table for the list it needs. What is a function on the wire
 | `stdioMcpSince` (Aiterm) | any | 0.70.193 | 0.70.193 | 0.70.193 | 0.70.193 | 0.70.207 | null |
 | `terminalSeatSince` (Aiterm) | null | null | null | null | null | 0.70.210 | null |
 | `privateHomeOnTerminal` | false | true | false | false | false | false | false |
-| `goal` | true | true | true | false | false | false | false |
+| `goal` | true | true | true | false | false | true | false |
 | `background` | true | true | true | true | false | true | false |
 | `probedByParent` (a Body older than the harness cannot answer its startup probe) | false | false | false | false | true | true | false |
 | `logoutSinceAiterm` (`null`: no sign-in row) | any | any | any | any | any | `unreleased` (after 0.70.216) | null |
@@ -64,7 +64,6 @@ Reasons of every "cannot", kept in the row as `why.<field>`:
 | grok, antigravity, opencode: `machineTakesFast` | the machine launch takes no fast flag. A TUI launch keeps today's handling |
 | antigravity: `background` | not offered ([current-work.md](../execution/current-work.md)) |
 | cursor, antigravity: `goal` | the CLI has no goal |
-| opencode: `goal` | a gap in Aiterm, not a limit of OpenCode: OpenCode 2.7.0 has `/goal` (read by the server lead), aiterm-mcp 4a41688 has no adapter for it. The row follows the design of opencode-shared-20270102/d1-elegg-goal |
 | opencode: `logoutSinceAiterm` | aiterm-mcp 0.70.216 refuses `logout` for `opencode-machine`; until the numbered release `removable` is false |
 
 ## Versions
