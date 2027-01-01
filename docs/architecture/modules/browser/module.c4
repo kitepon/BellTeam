@@ -18,7 +18,7 @@ model {
     }
     service = part 'Browser service' {
       description 'Sessions, tabs, the live view, sign-in, files and settings'
-      metadata { source ['src/browser/engine.mjs', 'src/browser/render-mode.machine.json', 'src/browser/dom-picture.machine.json', 'src/browser/settings.mjs', 'src/browser/dom-mirror.mjs', 'src/browser/webrtc.mjs', 'src/browser/login.mjs', 'src/browser/login-steps.mjs', 'src/browser/google-login.mjs', 'src/browser/site-login.mjs', 'src/browser/ax-snapshot.mjs', 'src/browser/interact.mjs', 'src/browser/file-transfer.mjs', 'src/browser/ux-audit.mjs'] }
+      metadata { source ['src/browser/engine.mjs', 'src/browser/render-mode.machine.json', 'src/browser/dom-picture.machine.json', 'src/browser/settings.mjs', 'src/browser/dom-mirror.mjs', 'src/browser/webrtc.mjs', 'src/browser/login.mjs', 'src/browser/login-steps.mjs', 'src/browser/google-login.mjs', 'src/browser/site-login.mjs', 'src/browser/sign-in.machine.json', 'src/browser/handover.machine.json', 'src/browser/live-subscriber.machine.json', 'src/browser/ax-snapshot.mjs', 'src/browser/interact.mjs', 'src/browser/file-transfer.mjs', 'src/browser/ux-audit.mjs'] }
     }
     drivers = part 'Drivers' {
       description 'The sidecar Chromium over CDP, or an external Chrome over chrome-ops'
@@ -26,7 +26,7 @@ model {
     }
     facades = part 'In-process facades' {
       description 'Gemini seat tabs, cookie export and the state of the sidecar runtime'
-      metadata { source ['src/browser/gemini-tab.mjs', 'src/browser/cookie-export.mjs', 'src/browser/runtime-monitor.mjs', 'src/browser/runtime.machine.json'] }
+      metadata { source ['src/browser/gemini-tab.mjs', 'src/browser/gemini-tab.machine.json', 'src/browser/cookie-export.mjs', 'src/browser/runtime-monitor.mjs', 'src/browser/runtime.machine.json'] }
     }
     sidecar = part 'Chromium sidecar' {
       description 'Separate container: one Xvfb and Chromium per profile slot, with its egress rules'

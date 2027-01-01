@@ -8,6 +8,9 @@ import { createGoogleLogin } from './google-login.mjs'
 import { createRunner } from '../diagrams/runner.mjs'
 import renderModeMachine from './render-mode.machine.json' with { type: 'json' }
 import domPictureMachine from './dom-picture.machine.json' with { type: 'json' }
+import handoverMachine from './handover.machine.json' with { type: 'json' }
+import signInMachine from './sign-in.machine.json' with { type: 'json' }
+import liveSubscriberMachine from './live-subscriber.machine.json' with { type: 'json' }
 import { runSiteLogin } from './site-login.mjs'
 import { allocateBotDownloadPath, decodeInlineUploadPayload, readBotDownloadChunk, resolveBotUploadFile } from './file-transfer.mjs'
 import { assertSafeNavigationUrl, browserError, BrowserSettingsStore } from './settings.mjs'
@@ -168,26 +171,34 @@ export function createBrowserService({
     void quiet(session.driver.stopDomWatch?.(id))
   }
 
-  function setVisible(session, sub, visible) {
-    const view = views.get(sub)
-    if (view.paused === !visible) return
-    view.paused = !visible
-    if (!visible) {
-      view.pending = null
-      for (const [id, peer] of [...session.peers]) if (peer.sub === sub) closePeer(session, id)
-      if (activeSubscribers(session).length) syncScreencast(session)
-      else haltStreams(session)
-      return
-    }
-    void front(session)
-    const cached = cachedPicture(session)
-    if (cached) sendPicture(sub, cached)
-    if (activeSubscribers(session).length === 1) startStream(session)
-    else {
-      syncScreencast(session)
-      if (!cached && session.renderMode === 'dom') requestSnapshot(session, 0)
-    }
+  // Whether a viewer gets pictures is live-subscriber.machine.json (one per socket). Only its actions set paused.
+  function liveSubscriberRunner(session, sub) {
+    return createRunner(liveSubscriberMachine, {
+      actions: {
+        holdBack: () => { views.get(sub).paused = true },
+        pause: () => {
+          const view = views.get(sub)
+          view.paused = true
+          view.pending = null
+          for (const [id, peer] of [...session.peers]) if (peer.sub === sub) closePeer(session, id)
+          if (activeSubscribers(session).length) syncScreencast(session)
+          else haltStreams(session)
+        },
+        resume: () => {
+          views.get(sub).paused = false
+          void front(session)
+          const cached = cachedPicture(session)
+          if (cached) sendPicture(sub, cached)
+          if (activeSubscribers(session).length === 1) startStream(session)
+          else {
+            syncScreencast(session)
+            if (!cached && session.renderMode === 'dom') requestSnapshot(session, 0)
+          }
+        },
+      },
+    })
   }
+
 
   // --- Render mode (docs: browser README "DOM ミラー"). dom = sanitised DOM snapshots; video = CDP screencast. Never both at once. ---
   const supportsDom = session => typeof session.driver.domSnapshot === 'function'
@@ -289,6 +300,25 @@ export function createBrowserService({
         rememberPage: () => { session.fallbackUrl = session.currentUrl },
         forgetFallback: () => { session.fallbackUrl = null },
         fellBack: event => setMode(session, 'video', event.reason),
+      },
+    })
+  }
+
+  // Whether the Owner is asked to operate a session is handover.machine.json. Only its actions set handoffReason.
+  function handoverRunner(session) {
+    return createRunner(handoverMachine, {
+      guards: {
+        // A notice answers the request it was sent for: a newer one stays open.
+        sameReason: event => event.reason === session.handoffReason,
+      },
+      actions: {
+        ask: event => { session.handoffReason = String(event.reason || 'ログインまたは認証操作が必要です').slice(0, 500); broadcastState(session) },
+        handedBack: () => {
+          session.handoffReason = null
+          broadcastState(session)
+          // The Owner may have signed in from another tab of the same profile; a page still showing the sign-in form needs a reload to see the cookies.
+          if (session.activeTargetId && isAuthUrl(session.currentUrl)) void quiet(session.driver.reload(session.activeTargetId))
+        },
       },
     })
   }
@@ -607,7 +637,7 @@ export function createBrowserService({
       driver,
       activeTargetId: created.targetId,
       currentUrl: created.url || safeUrl,
-      handoffReason,
+      handoffReason: null,
       allowedTargets: new Map([[created.targetId, {
         targetId: created.targetId,
         openerId: null,
@@ -631,6 +661,8 @@ export function createBrowserService({
     }
     session.screen = renderModeRunner(session)
     session.picture = domPictureRunner(session)
+    session.handover = handoverRunner(session)
+    if (handoffReason !== null) session.handover.send({ type: 'HAND_OVER', reason: handoffReason })
     const countFor = id => [...sessions.values()].filter(s => s.ownerBotId === id).length
     const previousCountForBot = countFor(session.ownerBotId)
     const previousTotalCount = sessions.size
@@ -663,8 +695,7 @@ export function createBrowserService({
   }
 
   async function handOver(session, botId, reason) {
-    session.handoffReason = String(reason || 'ログインまたは認証操作が必要です').slice(0, 500)
-    broadcastState(session)
+    session.handover.send({ type: 'HAND_OVER', reason })
     await onHandoff?.({ sessionId: session.sessionId, botId, reason: session.handoffReason, url: session.currentUrl })
   }
 
@@ -683,12 +714,13 @@ export function createBrowserService({
       // After a timeout or failure with the password sent, the account may be signed in: show the Owner the current state.
       const mayBeSignedIn = submitted && (reason === 'timeout' || reason === 'failed')
       console.warn('[browser] sign-in:', reason)
+      session.signingIn.send({ type: 'HANDOFF' })
       if (mayBeSignedIn) await quiet(session.driver.reload(session.activeTargetId))
       await handOver(session, botId, `「${login}」のサインインを手で操作してください（${reason}${mayBeSignedIn ? '。すでにサインインできている可能性があります' : ''}）`)
       return { sessionId, status, ...(status === 'handoff' ? { reason } : {}), ...(mayBeSignedIn ? { mayBeSignedIn } : {}) }
     }
 
-    session.signingIn = true
+    session.signingIn = createRunner(signInMachine) // one call at a time: set while it runs
     const deadline = now() + SIGN_IN_MS
     const alive = () => sessions.get(sessionId) === session && !session.handoffReason && now() < deadline
     let tab = null, cdp = null, adopted = false
@@ -712,7 +744,7 @@ export function createBrowserService({
         await cdp.send('Network.enable')
         await cdp.send('Network.setBypassServiceWorker', { bypass: true })
         await cdp.send('Network.setCacheDisabled', { cacheDisabled: true })
-        out = await siteLogin({ cdp, url, acquire, alive })
+        out = await siteLogin({ cdp, url, acquire, alive, send: event => session.signingIn.send(event) })
       } catch { out = { end: 'handoff', reason: 'failed' } }
 
       if (sessions.get(sessionId) !== session) throw browserError('BROWSER_SESSION_NOT_FOUND', 404, `Browser session not found: ${sessionId}`)
@@ -748,7 +780,8 @@ export function createBrowserService({
       cdp?.dispose()
       if (tab && !adopted) { await closePopups(); await quiet(session.driver.closeTab(tab)) }
       signInTabs.delete(tab)
-      session.signingIn = false
+      session.signingIn.send({ type: 'END' })
+      session.signingIn = null
       touch(session)
     }
   }
@@ -843,9 +876,8 @@ export function createBrowserService({
       let session = [...sessions.values()].find(s => s.ownerBotId === null && s.driver === driver && s.allowedTargets.has(targetId))
       const handoffReason = String(reason || 'ログインまたは認証操作が必要です').slice(0, 500)
       if (session) {
-        session.handoffReason = handoffReason
         touch(session)
-        broadcastState(session)
+        session.handover.send({ type: 'HAND_OVER', reason: handoffReason })
       } else {
         session = registerSession({ ownerBotId: null, engine: 'builtin', profileMode: 'owner', slot, driverKey: `builtin:${slot}`, driver, created: { targetId, url, title: url }, safeUrl: url, handoffReason })
       }
@@ -985,11 +1017,7 @@ export function createBrowserService({
       // A throw leaves handoffReason set, so the Owner can hand back again.
       if (ownerBotId && notify) await notify(ownerBotId)
       // Closed while notifying, or the Bot already asked for another handoff: nothing of ours left to clear.
-      if (sessions.get(sessionId) !== session || session.handoffReason !== reason) return { ok: true, sessionId, ownerBotId }
-      session.handoffReason = null
-      broadcastState(session)
-      // The Owner may have signed in from another tab of the same profile; a page still showing the sign-in form needs a reload to see the cookies.
-      if (session.activeTargetId && isAuthUrl(session.currentUrl)) void quiet(session.driver.reload(session.activeTargetId))
+      if (sessions.get(sessionId) === session) session.handover.send({ type: 'COMPLETE', reason })
       return { ok: true, sessionId, ownerBotId }
     },
 
@@ -1001,7 +1029,8 @@ export function createBrowserService({
 
     attachLiveSubscriber(sessionId, wsConn, { visible = true, domPatch = false } = {}) {
       const session = requireSessionForActor(sessionId, { actorKind: 'owner' })
-      views.set(wsConn, { paused: !visible, patch: domPatch, asked: false, base: null, pending: null })
+      views.set(wsConn, { paused: false, patch: domPatch, asked: false, base: null, pending: null, live: liveSubscriberRunner(session, wsConn) })
+      if (!visible) views.get(wsConn).live.send({ type: 'ATTACHED_HIDDEN' })
       session.subscribers.add(wsConn)
       if (visible) {
         void front(session)
@@ -1097,7 +1126,7 @@ export function createBrowserService({
               scrollX: num(msg.scrollX), scrollY: num(msg.scrollY) })
             requestSnapshot(session, 250)
           } else if (msg.type === 'visibility' && typeof msg.visible === 'boolean') {
-            setVisible(session, wsConn, msg.visible)
+            views.get(wsConn).live.send({ type: msg.visible ? 'VISIBLE' : 'HIDDEN' })
           } else if (msg.type === 'domPatch') {
             // The first one on a socket only opts in; a repeat (or a wrong baseSeq) means the client lost its base.
             const view = views.get(wsConn)

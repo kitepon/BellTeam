@@ -22,6 +22,8 @@
 
 ## 操作引き継ぎの完了（`POST /api/browser/sessions/:id/handoff-complete`）
 
+状態と移り方：[handover.machine.json](../../../../src/browser/handover.machine.json)（id `browser-handover`）。次の表は完了操作の結果と応答。
+
 Bot への通知が受け付けられてから状態を移す。セッションに `ownerBotId` が無ければ通知せず完了する（200）。
 
 | 状態 | 事象 | 次の状態 |
@@ -46,6 +48,8 @@ The reaper and the capacity check close idle sessions; a closed `chrome-ops-mcp`
 Client messages added for hidden or slow viewers. A client that sends none of them behaves as before.
 
 Attaching sends `state` to the newly attached subscriber only; the others are sent nothing.
+
+Whether one viewer gets pictures: [live-subscriber.machine.json](../../../../src/browser/live-subscriber.machine.json) (id `browser-live-subscriber`, one per socket).
 
 - `{type:"visibility", visible:boolean}`, or `?visible=0` on the WS URL: a paused subscriber gets no `frame` / `dom_snapshot` / `dom_patch` / `dom_scroll`, and its WebRTC peer is closed silently. It still gets `state`, `renderMode`, `pong` and errors, and its input, resize and navigate still apply. Screencast and DOM watch run only while at least one subscriber is Active.
 - `{type:"domPatch", baseSeq?}`, or `?domPatch=1`: later mirrors to this subscriber are splices against the last mirror actually written to it. The first message on a socket only opts in; `baseSeq: null`, or a repeat whose `baseSeq` differs from that mirror (or is absent), gets the full `dom_snapshot` again. A mirror equal to the last written one (tab, HTML, viewport) is not sent to anyone; a changed scroll position goes as `dom_scroll`.
@@ -143,6 +147,8 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | 入口（本体内の呼び出しだけ） | `browser.ensureGoogleLogin({ targetId, cdp })`（engine）、`geminiTab.ensureGoogleLogin({ botId })`（`browser-gemini-tab`。そのタブの `cdp` と `targetId` で engine を呼ぶ）。戻り値 `{ ok, reason }`。`reason` は `already_signed_in` / `logged_in` / `captcha_or_human_required` / `totp_required` / `credentials_unavailable` / `failed` |
 | 親が注入する資格情報 | `createBrowserService({ googleAutoLogin })`。`() => Promise<{ ok: true, username, password, totpCode: string \| null } \| { ok: false, outcome }>`。持ち主は auth-mediation（親が配線する。browser は秘密を保存・記録しない）。注入が無い、reject した（子の error code、`AUTH_MEDIATION_UNAVAILABLE`）、または `ok:false` なら `credentials_unavailable`。呼び出し側（gemini-web）はこれを受けて従来のオーナーハンドオフへ進む |
 | `google-login.mjs` | 手順の本体。タブの CDP ハンドルだけに触る（`Target.*` は元々拒否される） |
+
+Gemini 席の状態（タブ・オーナーのログイン中・停止中）と移り方：[gemini-tab.machine.json](../../../../src/browser/gemini-tab.machine.json)（id `browser-gemini-tab`、席ごと。フォークのページは状態を持たず、開いている集合が席の遊休停止を止める）。
 
 状態 × 事象の遷移表（正本。CI が `scripts/validate-stateful-tables.mjs` で検査する：Row ID は一意、非終端の状態ごとに停止・失敗・時間切れの出口、Test ID は `test/browser-*.test.mjs` の `test(...)` の題に含まれる）。状態は系ごとに名前を分ける。`Autologin.*`（`Start`＝最初の読み取り／`Transient`＝読み込み中・読み取り不能／`Field`＝メール・パスワード・TOTP 欄（送信前）／`Submitting`＝欄を送信した直後（`submittedField`）／`Chooser`／`Another`／`Selection`）、`Sidecar.*`（サイドカーのスロット）、`Driver.*`（本体の driver）、`GeminiTab.*`（Gemini タブ表）、`GeminiFork.*`（同じスロットの使い捨てタブ）、`CookieExport.*`（`browser-cookie-export`）、`Cdp.*`（`browser-cdp` の1接続）、`Slot.Held`（`browser-cdp` が押さえるスロット）。再起動・永続状態からの回復は `sc-ensure-launch`（`Singleton*` の掃除）と `drv-sweep`（`sweepTabs`）の行。終端は `module.json` の `stateful.terminals`（`Done`・`Failed`・`Stopped`・`AwaitingLogin`＝Owner ハンドオフ・`Running`・`Ready`＝この表の外で動く定常状態・`Idle`）。`Next State` が `Done` の行は `reason` を `Exit/Abort` に書く。実際の Google の /challenge/pwd の構造は `test/fixtures/browser/` に取り込み済み（`extract-dom-structure.mjs` で作る）で、本物の `STATE_EXPR` に当てて確かめる（`gl-fixture-pwd-passkey`・`gl-fixture-pwd-invalid`）。
 
