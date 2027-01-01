@@ -22,26 +22,6 @@ Source: main c34e005ac. Every first version does what the code does today, mista
 | 7 | `telling.machine.json` | `toldAt` / `count` of the owner-lane telling | owner-told.json |
 | 8 | `entries.machine.json` | `inflight`, `failed` of `approval-box-entries.mjs` | memory |
 
-## 5. relay row
-
-| From | Event | To |
-|---|---|---|
-| (no row) | claim 404 | gone |
-| (no row) | claim 409 not_available | yielded |
-| (no row) | claim other than 200 / 403 | (no row), asked again next tick |
-| (no row) | claim 200 (row saved before the send) | claimed |
-| (no row) | claim 403, send accepted or permanently refused | sent (that word) |
-| (no row) | claim 403, send fails otherwise | (no row), next tick |
-| claimed | send accepted | reporting delivered |
-| claimed | send refused, error, unknown, 20 s | reporting failed |
-| claimed | restart, answer younger than 24 h | claim again (same transitions as no row) |
-| reporting x | carry answered 200 / 403 / 404 / 409 | sent or failed |
-| reporting x | other answer or unreachable | reporting x (next tick) |
-| any | 30 days | removed |
-
-- Way out: claimed older than 24 h is never claimed again and leaves by age.
-- An answer older than the ledger or than 24 h gets no row.
-
 ## 6. secret row
 
 | From | Event | To |

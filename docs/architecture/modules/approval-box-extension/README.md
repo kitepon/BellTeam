@@ -212,31 +212,7 @@ Limits (the server keeps the answer readable; a BellTeam `delivered` report does
 
 Tests (t5): answer while both sides are down over 60 s, only BellTeam returns → one message; a request with no route → claim 200 and one message; claim reply lost → one message after the lapse; 404 → nothing sent; unknown send → report `failed`, no resend; unreported result sent again after a restart. Server side (t4): a `bellteam` session that ends and returns after hand-over leaves the queued copy in place; `delivered` without attachments leaves the content readable by `get_decision`.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Seen: answered, requester_bot_id is a roster Bot
-  Seen --> Claimed: claim 200 (row written before the send)
-  Seen --> Yielded: claim 409 "not_available" (nothing sent)
-  Seen --> Seen: claim 409 "claimed" or other failure (ask again next tick)
-  Seen --> Legacy: claim 403 (no port)
-  Seen --> Gone: claim 404 (request gone)
-  Seen --> Skipped: answered before since, or older than 24 h
-  Claimed --> ReportDelivered: seat.message accepted
-  Claimed --> ReportFailed: refused, error, unknown or 20 s limit (no resend)
-  Claimed --> Seen: restart before the result (claim again)
-  ReportDelivered --> Sent: carry delivered answered 200/409/403/404
-  ReportDelivered --> ReportDelivered: report failed (retry next tick, survives restart)
-  ReportFailed --> Failed: carry failed answered 200/409/403/404
-  ReportFailed --> ReportFailed: report failed (retry; the claim lapses by itself)
-  Legacy --> Sent: seat.message accepted
-  Legacy --> Gone: Bot no longer exists (permanent refusal)
-  Legacy --> Legacy: other send failure (retry next tick)
-  Sent --> [*]: row dropped after 30 days
-  Yielded --> [*]: after 30 days
-  Failed --> [*]: after 30 days
-  Gone --> [*]: after 30 days
-  Skipped --> [*]
-```
+The states of a ledger row are [relay.machine.json](../../../../src/approval-box-extension/relay.machine.json).
 
 ### L20 recovery
 

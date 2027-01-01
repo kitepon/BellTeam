@@ -14,7 +14,7 @@ import { createSecretMirror } from './secret-mirror.mjs'
 import { answeredAttachTarget, attachTarget, filedLabel, linkState, phaseClose, planLink, targetChart } from './link-plan.mjs'
 import { describeAction, keysOf, judgeReceipt, stepNext, stepState } from './operations.mjs'
 import { WITHDRAW_REASON, holds, isOwnerLane, cardsToTell, adderOf, tellMessage, keyOf, TELL_PER_SCAN, cardsToWithdraw, withdrawKey, withdrawMessage } from './owner-lane.mjs'
-import { planRelay, relayAccepted, RELAY_MAX_AGE_MS, RELAY_ROW_KEEP_MS, RELAY_FEATURE_START } from './answer-relay.mjs'
+import { planRelay, relayAccepted, relayNext, relayRowState, RELAY_MAX_AGE_MS, RELAY_ROW_KEEP_MS, RELAY_FEATURE_START } from './answer-relay.mjs'
 import { approvalsError } from '../approval-box-extension-protocol.mjs'
 
 export const STATE_DIR = '/srv/bellteam/state/approval-box-extension'
@@ -66,15 +66,17 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     const parsed = text ? JSON.parse(text) : null
     // Ledgers of version 1 were created at the first entitled tick, which on a closed gate (Owner account read expired, 11/27) was hours after install and hid the answers made meanwhile: one-time move back to the release date.
     const migrate = parsed && parsed.version !== 2
-    book = { since: migrate ? RELAY_FEATURE_START : parsed?.since ?? new Date(now()).toISOString(), rows: (parsed?.rows ?? []).filter(row => now() - Date.parse(row.at) < RELAY_ROW_KEEP_MS) }
+    book = { since: migrate ? RELAY_FEATURE_START : parsed?.since ?? new Date(now()).toISOString(), rows: (parsed?.rows ?? []).filter(row => now() - Date.parse(row.at) < RELAY_ROW_KEEP_MS || relayNext(relayRowState(row), 'AGED') !== 'removed') }
     if (!parsed || migrate) await saveBook()
     return book
   }
   let bookLoading = null
   const saveBook = () => files.write(bookPath, `${JSON.stringify({ ...book, version: 2 })}\n`)
   // F8 (README section 13, A4): claim at Approval Box, one send, report. The server holds who delivers, so one answer wakes a seat once.
-  const bookRow = async (id, fields) => {
-    const current = await loadBook()
+  // The event names the transition; the row is written only when the machine takes it.
+  const bookRow = async (id, type, fields) => {
+    const current = await loadBook(), state = relayRowState(current.rows.find(row => row.decisionId === id))
+    if (relayNext(state, type) === state && !(state === 'claimed' && type === 'CLAIMED')) return
     book = { ...current, rows: [...current.rows.filter(row => row.decisionId !== id), { decisionId: id, ...fields, at: new Date(now()).toISOString() }] }
     await saveBook()
   }
@@ -85,7 +87,8 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     if (!row?.report) return true
     try {
       const { status } = await carry(effect, id, row.report)
-      if (![200, 403, 404, 409].includes(status)) return true
+      const state = relayRowState(row)
+      if (![200, 403, 404, 409].includes(status) || relayNext(state, 'REPORTED') === state) return true
       delete row.report
       await saveBook()
       return true
@@ -99,17 +102,17 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     if (!plan) return
     const claim = await carry(effect, d.id, 'claim'), reason = claim.json?.error?.reason ?? null
     diagOnce(`claim|${d.id}|${claim.status}`, 'claim', { id: d.id, status: claim.status, reason })
-    if (claim.status === 404) return bookRow(d.id, { delivery: 'gone' })
-    if (claim.status === 409 && reason === 'not_available') return bookRow(d.id, { delivery: 'yielded' })
+    if (claim.status === 404) return bookRow(d.id, 'GONE', { delivery: 'gone' })
+    if (claim.status === 409 && reason === 'not_available') return bookRow(d.id, 'YIELDED', { delivery: 'yielded' })
     if (claim.status !== 200 && claim.status !== 403) throw fail('APPROVALS_UNAVAILABLE', 503) // includes 409 "claimed": asked again next tick
     const claimed = claim.status === 200
-    if (claimed) await bookRow(d.id, { delivery: 'claimed', claim: 200 }) // before the send
+    if (claimed) await bookRow(d.id, 'CLAIMED', { delivery: 'claimed', claim: 200 }) // before the send
     const sent = await effect('seat.message', { target: plan.target, message: claimed ? plan.message : plan.legacyMessage }, sendTimeoutMs)
       .catch(error => { if (!claimed) throw error; return null })
     const taken = Boolean(sent) && relayAccepted(sent.delivery)
     if (!claimed && !taken && sent.delivery !== 'refused') throw fail('APPROVALS_EFFECT_FAILED', 503)
     const delivery = taken || !claimed ? sent.delivery : 'failed' // A4b: one send per claim; on 'failed' the connector delivers
-    await bookRow(d.id, { delivery, deliveryId: sent?.deliveryId ?? null, claim: claim.status, ...claimed ? { report: taken ? 'delivered' : 'failed' } : {} })
+    await bookRow(d.id, !claimed ? 'SENT' : taken ? 'TAKEN' : 'NOT_TAKEN', { delivery, deliveryId: sent?.deliveryId ?? null, claim: claim.status, ...claimed ? { report: taken ? 'delivered' : 'failed' } : {} })
     process.stderr.write(`approval-box-extension relay ${d.id} claim ${claim.status} ${delivery}\n`)
     await report(effect, d.id)
   }
