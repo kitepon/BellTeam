@@ -15,6 +15,12 @@ Two fuels, chosen by the model. Neither needs the other.
 ## What is OpenCode's own
 OpenCode is built like the other ACP seats (Antigravity, Cursor, Grok) and uses their shared code. Only these may differ: the two fuels with their key and sign-in terms, the provider list, the failure texts, and the wire call for steer. Any other difference is a defect, not a design choice. A new harness is compared with the others row by row before its design is audited.
 
+**Shared, not copied** (Owner, 2027-01-02). The missing features below are not closed by writing the same code or one more name for OpenCode:
+- One harness table holds each harness's facts: ids, names, Aiterm harness names, protocol, how hooks are installed, what it cannot do and why. BellTeam's table belongs to members (`src/members/harnesses.mjs` today holds only the ids); Aiterm keeps its own in its machine-seat drivers, because each product runs alone.
+- A module derives its list from the table through one port. A list of harness names written inside a module is removed, not extended.
+- A feature is on for every harness in the table. An exception is a field in that harness's row with its reason, never a check for a harness name in the feature's code.
+- What differs on the wire, such as the call for steer, is one function of the harness's driver; queue, receipt and record stay in the shared host.
+
 Differences found in the code on 2027-01-02 that are not OpenCode's own. Each is closed by its module's owner, who removes the row.
 
 | Feature the other AIs have | Where OpenCode is left out | Owner |
