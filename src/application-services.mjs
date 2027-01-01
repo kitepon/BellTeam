@@ -525,7 +525,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       // resumed:false = the previous conversation could not be resumed; this delivery wakes the seat fresh (restart-resume.md).
       const send = () => messenger.sendmessage({ from: 'scheduler', target: botId, message: resumed === false
         ? `BellTeam was updated while you were working (last seen working ${start} JST, restarted ${end} JST), and your previous conversation could not be resumed. You have been started fresh. Continue the interrupted work from your docs/ and memory. Do not redo external actions that already completed.`
-        : `BellTeam reconnected after an interruption. Please summarize any output I missed between ${start} and ${end} JST. Do not repeat the previous task or external actions.` })
+        : `BellTeam restarted and cut your turn. Continue that work from where it stopped. Do not report on the interruption, and do not repeat external actions that are already done.` })
       return conversationAssembly ? conversationAssembly.run({ kind: 'scheduler' }, send) : send()
     }, ports: {
       native: executionClient, membersAdmission, bots,
