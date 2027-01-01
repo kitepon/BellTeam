@@ -10,7 +10,7 @@ import { createSign, generateKeyPairSync } from 'node:crypto'
 import { createServer as createNetServer } from 'node:net'
 import { createRunner } from '../src/diagrams/runner.mjs'
 import relaySendMachine from '../src/relay-send.machine.json' with { type: 'json' }
-import { APNsProvider, NotificationRelayProvider, PushNotifications, authSign } from '../src/push-notifications.mjs'
+import { APNsProvider, createProviderLink, NotificationRelayProvider, PushNotifications, authSign } from '../src/push-notifications.mjs'
 import { BellTeamMessenger } from '../src/messenger.mjs'
 import { SecretRequests } from '../src/secret-requests.mjs'
 import { createBellTeamServer } from '../src/http-server.mjs'
@@ -599,4 +599,24 @@ test('a drain and turning notifications off do not wait for a backoff', async t 
     await Promise.all(service.inflight)
     assert.equal(calls.length, 1)
   }
+})
+
+test('every row of the push-provider machine', () => {
+  const at = events => {
+    const link = createProviderLink()
+    for (const [type, enabled] of events) link.send({ type, enabled })
+    return link.value
+  }
+  const starting = [['CONFIGURE'], ['DRAINED', true]]
+  assert.equal(at([]), 'off')
+  assert.equal(at([['CONFIGURE']]), 'retiring')
+  assert.equal(at([['CONFIGURE'], ['DRAINED', false]]), 'off')
+  assert.equal(at(starting), 'starting')
+  assert.equal(at([...starting, ['CONFIGURE']]), 'retiring')
+  for (const [event, state] of [['READY', 'active'], ['START_FAILED', 'failed']]) {
+    assert.equal(at([...starting, [event]]), state)
+    assert.equal(at([...starting, [event], ['CONFIGURE']]), 'retiring')
+  }
+  assert.equal(at([['STATE_UNREADABLE']]), 'broken')
+  assert.equal(at([['STATE_UNREADABLE'], ...starting]), 'broken')
 })
