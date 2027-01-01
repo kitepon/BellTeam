@@ -43,7 +43,7 @@ Reading a Bot's role is the owner check those gates ask for, so the read arms th
 - Composition: passes the hook only for a Bot caller that is not a fork (a fork's read must not arm its parent's pairs); the Owner seat arms nothing.
 - Gate ports (conversation and lattice own them): `armRead(from, botIds): void`, synchronous, never throws; open gates take a no-op. A read-armed key expires 30 minutes after the latest read (a re-read renews it); a refusal-armed key keeps today's no-expiry rule and a read never shortens it. Consumption is unchanged: deleted on the accepted send or write. Lattice side: [lattice README](../lattice/README.md) "Read-to-Arm".
 - Unread targets keep the first-call refusal. A `list_bots` without `query` returns every role and therefore arms every pair.
-- State: not armed --read--> read-armed (30 min) --accepted send/write or expiry--> not armed; body restart -> not armed.
+- A Body restart leaves no pair armed. The states of the Lattice gate's pair are in [add-gate-pass.machine.json](../../../../src/lattice/add-gate-pass.machine.json).
 
 ## source分離の成立範囲
 
