@@ -148,5 +148,7 @@
   "feature.openCodeCredit.guide.3": "নিচের ঘরে কী-টি পেস্ট করে সেটিংটি চালু করুন।",
   "feature.openCodeCredit.guide.4": "API কী মডেল ব্যবহার করা যেকোনো সদস্যের AI এই কী পড়তে পারে। শুধু BellTeam-এর জন্য আলাদা একটি কী ব্যবহার করুন।",
   "feature.openCodeCredit.guide.link": "Google AI Studio-তে API কী তৈরি করুন",
-  "opencode.noAnswer": "Gemini উত্তর দেয়নি। অন্য কোনো মডেলে কাজ হতে পারে। Google-এর উত্তর:"
+  "opencode.noAnswer": "Gemini উত্তর দেয়নি। অন্য কোনো মডেলে কাজ হতে পারে। Google-এর উত্তর:",
+  "onboarding.openCodeSignIn": "OpenCode ব্যবহার করতে একটি Gemini API কী সংরক্ষণ করুন, অথবা Google AI Ultra ট্রায়ালে Google দিয়ে সাইন ইন করুন। এর জন্য কোনো বোতাম না দেখলে এই অ্যাপ আপডেট করুন।",
+  "backgroundAgent.unknownHarness": "ব্যাকগ্রাউন্ড এজেন্টের জন্য বেছে নেওয়া AI এই সংস্করণ চেনে না। ব্যাকগ্রাউন্ড এজেন্ট আবার বেছে নিন।"
 }

@@ -33,7 +33,7 @@ const authActions = {
   'auth.status': ['status', 'cancel'], 'auth.start': ['start', 'cancel', 'status'], 'auth.input': ['respond', 'input', 'cancel'], 'auth.cancel': ['cancel'], 'auth.remove': ['cancel', 'logout'],
   // The setup roots drive the same HarnessAuth: a status poll closes a finished login (cancel); select starts, install starts after the CLI arrives.
   'onboarding.status': ['status', 'cancel'], 'onboarding.select': ['start', 'cancel', 'status'], 'onboarding.input': ['respond', 'input', 'cancel'], 'onboarding.start': ['status', 'cancel'],
-  'onboarding.install': ['start', 'cancel', 'status'],
+  'onboarding.install': ['start', 'cancel', 'status'], 'onboarding.authStart': ['start', 'cancel', 'status'],
 }
 const INPUT_KEYS = ['Enter', 'Up', 'Down', 'Left', 'Right', 'Escape', 'Tab', 'Backspace', 'Ctrl+C', 'Space']
 // action `input`: a session, and exactly one of {text, submit?} or {key}; none of text/submit/key on any other action.
@@ -82,7 +82,8 @@ export function usageEffectValid(method, params, context, rootParams = {}) {
     && inputParamsValid(params)
     // OpenCode signs in only to the trial provider.
     && (params.harness === 'opencode-machine'
-      ? rootParams.harness === 'opencode' && Array.isArray(params.allowed_providers) && params.allowed_providers.join() === 'google-ai-plan'
+      // A setup root names no harness of its own.
+      ? (setup || rootParams.harness === 'opencode') && Array.isArray(params.allowed_providers) && params.allowed_providers.join() === 'google-ai-plan'
       : !Object.hasOwn(params, 'allowed_providers'))
     // A terminal call is the Owner's, names exactly the root's terminal, and carries no server path; a root without a terminal never names one.
     && Object.hasOwn(params, 'terminalId') === Object.hasOwn(rootParams, 'terminalId')
@@ -95,7 +96,7 @@ export function usageEffectValid(method, params, context, rootParams = {}) {
     && (context.method !== 'auth.start' || params.action !== 'status'
       || params.harness === 'antigravity-cli' && rootParams.antigravityRelogin === true)
     // select and install ask status only for Claude, whose token login opens a new sign-in on every start.
-    && (!['onboarding.select', 'onboarding.install'].includes(context.method) || params.action !== 'status' || params.harness === HARNESS.claude)
+    && (!['onboarding.select', 'onboarding.install'].includes(context.method) || params.action !== 'status' || [HARNESS.claude, 'opencode-machine'].includes(params.harness))
     && (params.harness !== 'antigravity-cli' || (!context.method.startsWith('auth.') || rootParams.harness === 'antigravity')
       && (!Object.hasOwn(params, 'relogin') || context.actor.kind === 'owner' && context.method === 'auth.start'
         && params.action === 'start' && rootParams.antigravityRelogin === true && params.relogin === true))

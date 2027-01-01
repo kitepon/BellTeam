@@ -3,6 +3,7 @@ import { rateLimitFallbackError } from '../feature-settings.mjs'
 import { terminalOs } from './process-schema.mjs'
 import { CLI_HARNESSES } from '../usage-cli-effects.mjs'
 import { INSTALL_IDS } from './harness-cli-notice.mjs'
+import { HARNESS_TABLE } from '../members/harness-table.mjs'
 
 // Request context is a parent-captured capability; caller fields never grant authority.
 export function createUsageFacade({ request, projection, toolsDirectory }) {
@@ -34,7 +35,7 @@ export function createUsageFacade({ request, projection, toolsDirectory }) {
     const install = projection.auth()?.harnesses?.find(item => item.id === id)?.install
     return install ? { harness: id, state: install.state, version: install.version, source: install.source, busy: install.busy } : null
   }
-  const cliList = () => Object.fromEntries(INSTALL_IDS.filter(id => id !== 'antigravity' && id !== 'opencode' || cliState(id)).map(id => [id, cliState(id)]))
+  const cliList = () => Object.fromEntries(INSTALL_IDS.filter(id => !HARNESS_TABLE[id].probedByParent || cliState(id)).map(id => [id, cliState(id)]))
   const cliLast = new Map()
   const facade = {
     settings: {
@@ -42,6 +43,7 @@ export function createUsageFacade({ request, projection, toolsDirectory }) {
       rateLimitFallback: (options = {}) => fallbackCall('settings.rateLimitFallback', {}, options.usageContext),
       updateRateLimitFallback: (input, options = {}) => fallbackCall('settings.updateRateLimitFallback', input, options.usageContext),
       hasBackgroundAgent: () => projection.hasBackgroundAgent(),
+      backgroundAgentUnknown: () => projection.backgroundAgentUnknown(),
       backgroundAgentConfiguration: async () => projection.backgroundAgent(),
       updateBackgroundAgent: (input, options = {}) => call('settings.updateBackgroundAgent', input, options.usageContext),
       hasMemoryBudget: () => projection.hasMemoryBudget(),
@@ -57,6 +59,7 @@ export function createUsageFacade({ request, projection, toolsDirectory }) {
       snapshot: () => projection.onboarding(), status: context => call('onboarding.status', {}, context),
       select: (harness, context) => call('onboarding.select', { harness }, context),
       input: (input, context) => call('onboarding.input', { input }, context),
+      authStart: context => call('onboarding.authStart', {}, context),
       start: (context, locale) => localized(locale, extra => call('onboarding.start', extra, context)), install: context => call('onboarding.install', {}, context),
       complete: (_, context) => call('onboarding.complete', {}, context),
       prepareStartup: (bot, context) => call('onboarding.prepareStartup', { botId: bot.id }, context),

@@ -148,5 +148,7 @@
   "feature.openCodeCredit.guide.3": "Paste the key into the field below and turn the setting on.",
   "feature.openCodeCredit.guide.4": "The AI of any member using an API key model can read this key. Use a key dedicated to BellTeam.",
   "feature.openCodeCredit.guide.link": "Create an API key in Google AI Studio",
-  "opencode.noAnswer": "Gemini did not answer. Another model may work. Google replied:"
+  "opencode.noAnswer": "Gemini did not answer. Another model may work. Google replied:",
+  "onboarding.openCodeSignIn": "To use OpenCode, save a Gemini API key, or sign in with Google to the Google AI Ultra trial. If you see no button for this, update this app.",
+  "backgroundAgent.unknownHarness": "This version does not know the AI chosen for the background agent. Choose the background agent again."
 }

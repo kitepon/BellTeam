@@ -1,7 +1,8 @@
 import { appendFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import guide from '../config/setup-guide.json' with { type: 'json' }
-import { HARNESS, HARNESS_KIND, GUIDE_BOT_ID } from './onboarding.mjs'
+import { HARNESS, HARNESS_KIND, GUIDE_BOT_ID, settingReady } from './onboarding.mjs'
+import { HARNESS_TABLE } from './members/harness-table.mjs'
 import { runtimeEnvironment } from './runtime-home.mjs'
 import { usageError } from './usage/process-schema.mjs'
 import { usageEffectResultValid, usageKnownHarness } from './usage/channel-protocol.mjs'
@@ -15,7 +16,7 @@ const complete = async attempt => {
 const unavailable = () => { throw usageError('USAGE_EFFECT_UNAVAILABLE') }
 
 // Auth effects run for the auth.* roots and for the unified onboarding roots (HarnessAuth is the one driver; Onboarding only calls it).
-const ONBOARDING_AUTH_ROOTS = ['onboarding.select', 'onboarding.status', 'onboarding.input', 'onboarding.start', 'onboarding.install']
+const ONBOARDING_AUTH_ROOTS = ['onboarding.select', 'onboarding.status', 'onboarding.input', 'onboarding.start', 'onboarding.install', 'onboarding.authStart']
 const authRoot = method => method.startsWith('auth.') || ONBOARDING_AUTH_ROOTS.includes(method)
 const INPUT_KEYS = ['Enter', 'Up', 'Down', 'Left', 'Right', 'Escape', 'Tab', 'Backspace', 'Ctrl+C', 'Space']
 // Live-PTY input: session_id plus exactly one of {text, submit?} or {key}; the fields are not valid for any other action.
@@ -45,10 +46,34 @@ export function remoteSupportsRelogin({ aitermVersion } = {}) {
   return true
 }
 
+// The connected Aiterm is at or above `since` ("x.y.z").
+export async function aitermAtLeast(client, since) {
+  if (typeof client?.connect !== 'function') return false
+  try { await client.connect() } catch { return false }
+  const server = (client.sdk ?? client.client)?.getServerVersion?.()
+  const have = server?.name === 'aiterm' && /^(\d+)\.(\d+)\.(\d+)/u.exec(server.version)
+  if (!have) return false
+  const want = since.split('.').map(Number), at = want.findIndex((part, index) => +have[index + 1] !== part)
+  return at < 0 || +have[at + 1] > want[at]
+}
+
 export async function antigravityReloginAvailable(client) {
   if (!antigravityReloginPlatform || typeof client?.connect !== 'function') return false
   try { await client.connect() } catch { return false }
   return supportsAntigravityRelogin(client.sdk ?? client.client)
+}
+
+// opencode-setup.md "Start": the guide has no model, and an OpenCode seat needs one of a fuel it can use:
+// the paid key's while the switch is on with a key, else the trial's. The catalog names each model's fuel.
+export async function setGuideModel({ bots, models, keyReady }, bot, context) {
+  if (bot.harness !== 'opencode') return
+  const fuel = keyReady(bot.harness) ? 'credit' : 'trial'
+  const catalog = (await complete(models?.list?.('opencode')))?.opencode
+  const listed = catalog?.error ? [] : catalog?.models ?? []
+  if (listed.some(item => item.id === bot.model && item.fuel === fuel)) return
+  const model = listed.find(item => item.fuel === fuel)
+  if (!model) throw usageError('BACKGROUND_AGENT_MODELS_UNAVAILABLE', 503)
+  await complete(bots.update(bot.id, { model: model.id }, context))
 }
 
 // The caller owns validated channel context, actor authority and callback lifetime.
@@ -208,7 +233,8 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
         await complete(bots.refresh(context))
         // A harness usage does not know (gemini-web) would invalidate the whole answer, older archives included, so it is sent as null.
         // The row stays: usage looks members up by id (a gemini-web Bot's fallback seat runs onboarding.prepareStartup).
-        result = [...bots.values()].map(metadata).map(row => usageKnownHarness(row.harness) ? row : { ...row, harness: null })
+        // Also null for an id an older usage module refuses with the whole list (the table's olderUsageRefusesId).
+        result = [...bots.values()].map(metadata).map(row => usageKnownHarness(row.harness) && !HARNESS_TABLE[row.harness]?.olderUsageRefusesId ? row : { ...row, harness: null })
         break
       case 'rooms.read':
         await complete(rooms.refresh(context))
@@ -236,6 +262,8 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
       }
       case 'onboarding.startConversation':
         if (params.botId !== GUIDE_BOT_ID) throw usageError('USAGE_EFFECT_INVALID')
+        await setGuideModel({ bots, models: services.models, keyReady: settingReady(() => services.settings) },
+          await readMember(bots, GUIDE_BOT_ID, context), context)
         await complete(messenger.enqueueUserTurn({ target: GUIDE_BOT_ID, message: params.message, recordUser: false }))
         break
       case 'secret.created': await complete(notifications.secret(params.item)); break

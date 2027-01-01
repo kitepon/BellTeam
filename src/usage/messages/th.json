@@ -148,5 +148,7 @@
   "feature.openCodeCredit.guide.3": "วางคีย์ในช่องด้านล่างแล้วเปิดใช้งาน",
   "feature.openCodeCredit.guide.4": "AI ของสมาชิกทุกคนที่ใช้โมเดลแบบคีย์ API จะอ่านคีย์นี้ได้ โปรดใช้คีย์ที่สร้างสำหรับ BellTeam โดยเฉพาะ",
   "feature.openCodeCredit.guide.link": "สร้างคีย์ API ใน Google AI Studio",
-  "opencode.noAnswer": "Gemini ไม่ได้ตอบ โมเดลอื่นอาจใช้งานได้ คำตอบจาก Google:"
+  "opencode.noAnswer": "Gemini ไม่ได้ตอบ โมเดลอื่นอาจใช้งานได้ คำตอบจาก Google:",
+  "onboarding.openCodeSignIn": "หากต้องการใช้ OpenCode ให้บันทึกคีย์ Gemini API หรือลงชื่อเข้าใช้การทดลองใช้ Google AI Ultra ด้วย Google หากไม่เห็นปุ่มสำหรับการนี้ ให้อัปเดตแอปนี้",
+  "backgroundAgent.unknownHarness": "เวอร์ชันนี้ไม่รู้จัก AI ที่เลือกไว้เป็นเอเจนต์เบื้องหลัง โปรดเลือกเอเจนต์เบื้องหลังอีกครั้ง"
 }

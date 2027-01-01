@@ -148,5 +148,7 @@
   "feature.openCodeCredit.guide.3": "Lipiți cheia în câmpul de mai jos și activați setarea.",
   "feature.openCodeCredit.guide.4": "AI-ul oricărui membru care folosește un model cu cheie API poate citi această cheie. Folosiți o cheie dedicată pentru BellTeam.",
   "feature.openCodeCredit.guide.link": "Creați o cheie API în Google AI Studio",
-  "opencode.noAnswer": "Gemini nu a răspuns. Este posibil ca alt model să funcționeze. Răspunsul de la Google:"
+  "opencode.noAnswer": "Gemini nu a răspuns. Este posibil ca alt model să funcționeze. Răspunsul de la Google:",
+  "onboarding.openCodeSignIn": "Pentru a folosi OpenCode, salvați o cheie Gemini API sau conectați-vă cu Google la versiunea de încercare Google AI Ultra. Dacă nu vedeți un buton pentru aceasta, actualizați această aplicație.",
+  "backgroundAgent.unknownHarness": "Această versiune nu cunoaște IA aleasă pentru agentul din fundal. Alegeți din nou agentul din fundal."
 }
