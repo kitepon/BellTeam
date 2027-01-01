@@ -53,11 +53,11 @@ test('auth-admin: entry-set (path and sha256 of the file), stop, token-set (valu
 
 test('auth exec: a SIGTERM sent only to auth reaches a command that is still running after 1 s, and auth mirrors its exit code', async () => {
   const m = await fakeModule(() => ({ outcome: 'granted', env: {} }))
-  const child = spawn(AUTH, ['exec', 'sh', '-c', 'trap "exit 7" TERM; while :; do sleep 0.1; done'], { env: { ...process.env, AUTH_SOCK: m.path } })
+  const child = spawn(AUTH, ['exec', 'sh', '-c', 'trap "exit 7" TERM; echo ready; while :; do sleep 0.1; done'], { env: { ...process.env, AUTH_SOCK: m.path } })
   const closed = new Promise(r => child.on('close', (code, signal) => r({ code, signal })))
-  await new Promise(r => setTimeout(r, 700)); child.kill('SIGTERM')
-  const timer = setTimeout(() => child.kill('SIGKILL'), 8000)
-  assert.deepEqual(await closed, { code: 7, signal: null }); clearTimeout(timer); m.close()
+  await new Promise(r => child.stdout.once('data', r)) // the trap is installed
+  await new Promise(r => setTimeout(r, 1000)); child.kill('SIGTERM') // the requirement: still forwarded after 1 s of running
+  assert.deepEqual(await closed, { code: 7, signal: null }); m.close()
 })
 
 test('auth exec: a command killed by a signal makes auth die by the same signal', async () => {
