@@ -96,36 +96,9 @@ One pull request each, through Epinel: M1, M5, M4, M3, M2. M2 waits for Molly's 
 
 Read on 2027-01-01. The rules of batch 1 apply. Counters, slot accounting (`released`), byte budgets and promise chains beside these states stay as data in the code. Every pair not in a table changes nothing or is refused exactly as today.
 
-### M6 `src/conversation-call.machine.json` (one per outgoing call, memory)
+### M6, M7 one outgoing and one incoming call of the channel
 
-| From | Event | To |
-| --- | --- | --- |
-| sent | ACCEPTED | accepted |
-| accepted | ADMITTED (`user.turn`, once) | admitted |
-| accepted, admitted | RESULT (result announced) | replying |
-| accepted | CONTROL_RESULT | done |
-| accepted, admitted | TIMEOUT with a native continuation (parent root: `fork.ask`, or admitted `user.turn`) | native (no timer) |
-| native | NATIVE_SETTLED | accepted or admitted, as before |
-| native | RESULT | replying |
-| sent, accepted, admitted, replying | TIMEOUT otherwise | abandoned: the caller's promise is rejected, the slot stays |
-| abandoned | ACCEPTED, RESULT | abandoned |
-| replying, abandoned | BODY | done |
-| any but done | ERROR, FAILED (channel dead) | done |
-
-A callback call of a dead channel is done only after its effects ended (`childClosed`), as today.
-
-### M7 `src/conversation-call-entry.machine.json` (one per incoming call, memory)
-
-| From | Event | To |
-| --- | --- | --- |
-| received (capacity and `accept` passed) | BODY_OPEN (streamed params) | receiving |
-| received (inline params), receiving | RUN | executing |
-| received, receiving | BUSY (byte budget), FAILED | finished |
-| executing | ANSWER (not `control`) | replying, waits `result-ready` |
-| executing | ANSWER (`control`), ERROR | finished |
-| replying | SENT, ERROR | finished |
-| executing | FAILED | executing (it ends with its own work) |
-| replying | FAILED | finished (the wait is rejected) |
+Implemented: [conversation-call.machine.json](../../../../src/conversation-call.machine.json) and [conversation-call-entry.machine.json](../../../../src/conversation-call-entry.machine.json), which the channel runs. The sender's frames, its body, and its deadline are independent facts, so M6 is parallel regions and not one line of states.
 
 ### M8 `src/conversation-background-parent.machine.json` (one per background job, parent, memory)
 
