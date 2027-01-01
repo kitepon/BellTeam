@@ -395,7 +395,10 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       clone.reuseIdleSince = clone.idleSince
       move(clone, 'RESERVE')
     }
+    const unavailable = new Set()
     for (const { taskKey, title } of demand) {
+      const project = taskKey.split('/')[0]
+      if (unavailable.has(project)) continue
       clone.task = { taskKey, title }
       clone.reserved = true
       await save()
@@ -414,6 +417,8 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       // Unknown: never asked again. The sweep reads the chart and settles it (settleReservation).
       if (!answer?.refused) return clone.cloneId
       log('tasks.start refused', clone.cloneId, taskKey, answer.refused)
+      // Not about the task: its chart's next one would wait in the same queue, past the dispatch deadline.
+      if (answer.refused === 'LATTICE_UNAVAILABLE') unavailable.add(project)
       if (clone.keys[taskKey] && !clone.keys[taskKey].confirmed) delete clone.keys[taskKey]
     }
     await abandon(clone)

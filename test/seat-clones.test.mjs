@@ -1051,6 +1051,14 @@ test('a clone is launched only after its one task is started for it; a refused s
   assert.doesNotMatch(world.launches[0].addendumPrompt, /ready tasks\n/u)
 })
 
+test('a busy chart is not asked again for its other candidates', async t => {
+  const { world, dispatch, calls } = await reserving(t)
+  const accept = world.start
+  world.start = input => input.taskKey === 'p/x/1' ? (calls.start.push(input.taskKey), { refused: 'LATTICE_UNAVAILABLE' }) : accept(input)
+  await dispatch(['p/x/1', 'p/x/2', 'q/x/1'])
+  assert.deepEqual(calls.start, ['p/x/1', 'q/x/1'])
+})
+
 test('when every start is refused nothing is launched and no record stays', async t => {
   const { world, manager, dispatch } = await reserving(t)
   world.start = () => ({ refused: 'TASK_NOT_READY' })
