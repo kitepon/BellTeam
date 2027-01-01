@@ -679,6 +679,43 @@ public sealed class LatticeChartTests
         finally { LatticeChartPage.View = "tree"; window.Close(); }
     });
 
+    // The oldest-goal capsule sits above the card's text (title in ツリー, state row in 担当), and nothing clips it away.
+    [Theory]
+    [InlineData("tree")]
+    [InlineData("board")]
+    public void TheOldestGoalCapsuleStaysOffTheCardText(string view) => RunSta(() =>
+    {
+        using var workspace = new Workspace(origin => new BellApi(origin, new LatticeFixture("chart")));
+        Await(workspace.ConnectAsync("http://localhost", listen: false));
+        var window = new LatticeWindow(workspace, _ => Task.CompletedTask) { Rendering = true };
+        try
+        {
+            LatticeChartPage.View = view;
+            window.Sync(); Until(() => window.ListSettled);
+            window.OpenChart("lattice"); var chart = window.Chart!;
+            Until(() => chart.Feed.Snapshot is not null);
+            var snapshot = chart.Feed.Snapshot!;
+            string[] ids = [.. snapshot.Cards.Select(card => card.Id)];
+            var marked = snapshot with { Focus = new LatticeFocus { GoalCardIds = ids[..1], CardIds = ids } };
+            if (view == "tree") chart.Tree.Show(marked, "工程表"); else chart.Board.Show(marked, null, DateTimeOffset.UtcNow);
+            var root = (FrameworkElement)window.Content; root.Measure(new Size(1360, 860)); root.Arrange(new Rect(0, 0, 1360, 860)); root.UpdateLayout();
+            Canvas canvas = view == "tree" ? chart.Tree : chart.Board;
+            var cards = LogicalTree.Find<Button>(canvas).Where(button => System.Windows.Automation.AutomationProperties.GetAutomationId(button) is "lattice-tree-card" or "lattice-card").ToList();
+            Assert.NotEmpty(cards);
+            foreach (var card in cards)
+            {
+                var texts = LogicalTree.Find<TextBlock>(card).ToList();
+                var text = texts.Single(block => block.Text == LatticeLook.OldestText("goal") || block.Text == LatticeLook.OldestText("tree"));
+                var capsule = (Border)text.Parent;
+                double Top(UIElement element) => element.TranslatePoint(default, card).Y;
+                foreach (var other in texts.Where(block => block != text && block.IsVisible == text.IsVisible && block.ActualHeight > 0))
+                    Assert.True(Top(capsule) + capsule.ActualHeight <= Top(other) + 1, $"capsule {Top(capsule)}+{capsule.ActualHeight} {other.Text} {Top(other)}");
+            }
+            chart.Stop();
+        }
+        finally { LatticeChartPage.View = "tree"; window.Close(); }
+    });
+
     private static void Pump() { var frame = new DispatcherFrame(); Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => frame.Continue = false)); Dispatcher.PushFrame(frame); }
     private static void Await(Task task) { Until(() => task.IsCompleted); task.GetAwaiter().GetResult(); }
     private static void Until(Func<bool> done) { var until = DateTime.UtcNow.AddSeconds(10); while (!done()) { if (DateTime.UtcNow > until) throw new TimeoutException(); Pump(); Thread.Sleep(1); } }

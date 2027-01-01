@@ -1286,4 +1286,8 @@
   <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. ಆ ಪುಟದ ಸಂಪೂರ್ಣ ವಿಳಾಸವನ್ನು ಅಂಟಿಸಿ</value></data>
   <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>ಪುಟದ ಸಂಪೂರ್ಣ ವಿಳಾಸವನ್ನು ಅಂಟಿಸಿ</value></data>
   <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>ವಿಳಾಸ ಕಳುಹಿಸಿ</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>ಕಾರ್ಯ</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>ಹಂತಕ್ಕೊಂದು</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>ಜವಾಬ್ದಾರರ ಪ್ರಕಾರ</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>ಹಂತ {0}</value></data>
 </root>

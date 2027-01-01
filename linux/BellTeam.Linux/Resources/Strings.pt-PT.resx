@@ -1286,4 +1286,8 @@ Quero configurar isto</value></data>
   <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Cole o endereço completo dessa página</value></data>
   <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Cole o endereço completo da página</value></data>
   <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Enviar o endereço</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>Tarefa</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Por nível</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Por responsável</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Linha {0}</value></data>
 </root>

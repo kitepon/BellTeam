@@ -1286,4 +1286,8 @@
   <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. วางที่อยู่ทั้งหมดของหน้านั้น</value></data>
   <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>วางที่อยู่หน้าเว็บทั้งหมด</value></data>
   <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>ส่งที่อยู่</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>งาน</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>ตามชั้น</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>ตามผู้รับผิดชอบ</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>ชั้นที่ {0}</value></data>
 </root>

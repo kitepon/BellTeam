@@ -1286,4 +1286,8 @@
   <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. そのページのアドレス全体を貼り付け</value></data>
   <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>ページのアドレス全体を貼り付け</value></data>
   <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>アドレスを送る</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>工程</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>段ごと</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>担当ごと</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>{0}段目</value></data>
 </root>

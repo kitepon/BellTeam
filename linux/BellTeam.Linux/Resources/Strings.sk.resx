@@ -1286,4 +1286,8 @@ Chcem to nastaviť</value></data>
   <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Prilepte celú adresu tej stránky</value></data>
   <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Prilepte celú adresu stránky</value></data>
   <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Odoslať adresu</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>Úloha</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Po úrovniach</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Podľa zodpovedného</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>{0}. úroveň</value></data>
 </root>

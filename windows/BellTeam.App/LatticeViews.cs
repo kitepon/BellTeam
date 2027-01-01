@@ -19,12 +19,13 @@ internal static class LatticeLook
     public static readonly Color Orange = Color.FromRgb(0xF5, 0x82, 0x0A);
     public static string OldestText(string kind) => kind == "goal" ? AppStrings.Lattice_OldestGoal : AppStrings.Lattice_OldestTree;
     public static string OldestName(string? kind, string label) => kind is null ? label : $"{OldestText(kind).TrimStart('◆', ' ')}, {label}";
-    public static void MarkOldest(Grid grid, string? kind, double radius, double size = 10.5, double lift = 4)
+    // The capsule rises into the gap above the card: inside, it would cover the state row or the title (screen-spec "Card states").
+    public static void MarkOldest(Grid grid, string? kind, double radius)
     {
         if (kind is null) return;
         grid.Children.Add(new Border { BorderBrush = Brush(Orange), BorderThickness = new Thickness(3), CornerRadius = new CornerRadius(radius), IsHitTestVisible = false });
-        var text = new TextBlock { Text = OldestText(kind), FontSize = size, FontWeight = FontWeights.Bold, Foreground = Brush(Color.FromRgb(0xB3, 0x5A, 0x00)) };
-        grid.Children.Add(new Border { Child = text, Background = Brush(Colors.White), BorderBrush = Brush(Orange), BorderThickness = new Thickness(1.2), CornerRadius = new CornerRadius(99), Padding = new Thickness(7, 0, 7, 1), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(10, -lift, 0, 0), IsHitTestVisible = false });
+        var text = new TextBlock { Text = OldestText(kind), FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Brush(Color.FromRgb(0xB3, 0x5A, 0x00)) };
+        grid.Children.Add(new Border { Child = text, Background = Brush(Colors.White), BorderBrush = Brush(Orange), BorderThickness = new Thickness(1.2), CornerRadius = new CornerRadius(99), Padding = new Thickness(7, 0, 7, 1), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(10, -9, 0, 0), IsHitTestVisible = false });
     }
     public static readonly FontFamily Icons = new("Segoe Fluent Icons, Segoe MDL2 Assets");
     // Motion is off when Windows' "Animation effects" is off (screen-spec "Reduce Motion": no particles, no rotation, no bloom; cross-fade only).

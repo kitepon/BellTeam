@@ -98,7 +98,7 @@ internal sealed class LatticeTreeView : Canvas
         };
         var grid = new Grid();
         if (card.State == "pending") { shell.BorderThickness = new Thickness(0); grid.Children.Add(new Rectangle { RadiusX = 10, RadiusY = 10, Stroke = Brush(Muted, 0x99), StrokeThickness = 1.2, StrokeDashArray = [4, 3], IsHitTestVisible = false }); }
-        grid.Children.Add(shell); MarkOldest(grid, oldest, 10, 9.5, lift: 9);   // the capsule sits in the row gap, clear of the one-line title
+        grid.Children.Add(shell); MarkOldest(grid, oldest, 10);
         var button = Plain(grid, OldestName(oldest, LatticeChart.CardLabel(card, owner))); button.Tag = card.Id; button.ToolTip = LatticeChart.Title(card);
         button.Click += (_, _) => CardOpened?.Invoke(card.Id);
         System.Windows.Automation.AutomationProperties.SetAutomationId(button, "lattice-tree-card");
