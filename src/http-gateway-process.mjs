@@ -329,7 +329,7 @@ export function createHttpGatewayProcess({ socketPath, port, appRoot, prepareRel
         if (run.previousVersion) await prepare(run.previousVersion, run.signal)
         await startAt(run.previousRoot, run.previousVersion)
       } catch (rollbackError) {
-        send(['READY_TIMEOUT', 'READY_PROBE_FAILED'].includes(rollbackError?.code) ? 'RESTORE_READY_FAILED' : 'RESTORE_FAILED', rollbackError)
+        send('RESTORE_FAILED', rollbackError)
         return run.reject(new AggregateError([...run.errors, rollbackError], 'GATEWAY_REPLACE_AND_ROLLBACK_FAILED'))
       }
       send('RESTORED')
