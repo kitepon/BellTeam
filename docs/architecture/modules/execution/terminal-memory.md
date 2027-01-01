@@ -1,8 +1,8 @@
 # Terminal seat memory for every AI
 
-Design (chart `opencode-shared-20270102/d4-kiro-terminal-memory`). Not built yet: Aiterm part in b6, Throughline part in b7, BellTeam part in b2.
+Design (chart `opencode-shared-20270102/d4-kiro-terminal-memory`). BellTeam's part is built (`src/remote-seats.mjs`). Not built yet: Aiterm part in b6, Throughline part in b7.
 
-## Today
+## Without the Aiterm part
 
 A terminal seat's turns reach the Bot's startup memory only through `RemoteSeats.forward` ([remote-seat.md](remote-seat.md) C7): `aiterm-transcript-read` → `throughline remote-ingest` → `throughline remote-handoff-context` at the next launch. The server never reads the terminal's own Throughline database.
 
@@ -56,12 +56,12 @@ The path stays the one Claude uses. Only the reader differs per AI, and it lives
 - A missing `completedAt` takes the ingest time, and a replay does not move it.
 - These turns carry text only: no tool detail (L3) for non-Claude terminal seats. Which host writes their L1 summaries is Throughline's choice.
 
-## BellTeam (b2)
+## BellTeam
 
 In `src/remote-seats.mjs` only:
 
-- `transcript(seat)`: `--cursor-session` is `cursor.claudeSessionId ?? cursor.conversationId`.
-- `forwardPages`: read `entries` or `turns` and send whichever came, with its `cursor`. No harness name.
+- `transcript(seat)`: `--cursor-session` is `cursor.claudeSessionId ?? cursor.conversationId`, sent only when it is a non-empty string and `offset` a safe integer.
+- `forwardPages`: read `entries` or `turns` and send whichever came, with its `cursor`; `more: false` ends the pass. No harness name.
 - Main, clone and fork seats use the same code.
 - Test: one completed terminal turn of each reader kind reaches `remote-handoff-context`. This includes that the turn's wait really passes through `RemoteSeats.waitProcess` or the fork's `forward`.
 

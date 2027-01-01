@@ -562,8 +562,8 @@ views {
   dynamic view execution_remote_rule_hooks {
     title 'Rule hooks on a remote seat'
     execution.remote -> terminals.p_connection 'target prepares the folder and codex home'
-    execution.remote -> ratchet.p_bellteam_ratchet_remote_v1_ratchet 'native hooks of the harness family'
-    execution.remote -> terminals.p_project_instructions 'writeClaudeHooks (shared hook first) or writeHarnessHooks; a failure only logs'
+    execution.remote -> ratchet.p_bellteam_ratchet_remote_v1_ratchet 'native hooks in the format the harness takes'
+    execution.remote -> terminals.p_project_instructions 'writeClaudeHooks (shared hook first) or writeHarnessHooks (a plugin harness: plugin texts from the openCode port, MCP server names); a failure only logs'
     execution.remote -> execution.client 'ensure_forward: terminal-side port P (from the remote route when switched)'
     execution.client -> aiterm.p_mcp_tools_stdio 'BELLTEAM_RATCHET_URL names P; no port: no variable'
   }
