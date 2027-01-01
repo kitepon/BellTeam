@@ -209,6 +209,16 @@ test('a snapshot names what is new since the last one, for moved modules, and a 
   commit({ 'docs/architecture/modules/a/module.c4': 'model { nonsense' }); assert.equal(run('snapshot', '--out', out).status, 1); assert.equal(read().commit, second.commit)
 })
 
+test('a machine that the code stops loading is refused, though a list and a comment still name it', () => {
+  const machine = { id: 'job', version: '1', initial: 'idle', states: { idle: { tags: ['open-ended'], description: 'until GO', on: { GO: { target: 'end' } } }, end: { type: 'final' } } }
+  const code = line => `// States in job.machine.json.\n${line}\nexport function run() { return job }\n`
+  const { put, check } = repository({ 'src/b/job.machine.json': JSON.stringify(machine), 'src/b/pack.py': "FILES = ['src/b/job.machine.json']\n", 'src/b/run.mjs': code("import job from './job.machine.json' with { type: 'json' }") })
+  assert.equal(check().status, 0, check().out)
+  put({ 'src/b/run.mjs': code("const job = { initial: 'other' }") })
+  const { status, out } = check()
+  assert.equal(status, 1, out); assert.match(out, /1 mismatch added/u); assert.match(out, /machine_not_loaded {2}job\n {2}src\/b\/job\.machine\.json/u)
+})
+
 test('machine rules: every state can be reached and has a way out', () => {
   const codes = states => readMachine(JSON.stringify({ id: 'm', version: '1', initial: 'a', states })).problems.map(one => `${one.code} ${one.state}`)
   const end = { type: 'final' }, to = target => ({ target })
