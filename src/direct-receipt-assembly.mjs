@@ -138,8 +138,8 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
       reported = true
       // The harness ended a turn the transport followed to its end (wait-contract "Turn-end failure"): not a tracking failure.
       if (error?.turnCompleted === true) return
-      // A confirmed stop (explicit restart/stop, BOT_STOPPED) is recorded by the 'stopped' status, not a tracking failure (BugHub 95f155b7).
-      if (error?.code === 'BOT_STOPPED') return
+      // A deliberate stop (explicit restart/stop, Owner pause of all AI) is recorded by the 'stopped' status, not a tracking failure (BugHub 95f155b7, 19f8721f).
+      if (error?.code === 'BOT_STOPPED' || error?.code === 'AI_GLOBAL_PAUSED') return
       // update-hold.md H2: refused before any input, so it stays queued; also covers an Owner turn's completion rejection.
       if (error?.code === 'BOT_UPDATE_HOLD' || error?.code === 'BOT_AWAITING_USER' || error?.code === 'BOT_RATE_LIMIT_WAIT' || error?.code === 'BOT_BROWSER_WAIT') return
       // a447n: a refusal by the swap (BOT_UPDATE_HOLD, or Aiterm's stale-generation frame proving not_started) is on the thrown error, not the status-stage object; durable receipts requeue on the same proof.
