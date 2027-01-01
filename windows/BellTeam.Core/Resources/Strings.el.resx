@@ -1198,4 +1198,11 @@ AI
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>Γλώσσα των AI</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>Η γλώσσα στην οποία γράφω</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>Χρησιμοποιείται στη συνομιλία, στα αιτήματα έγκρισης και στους τίτλους εργασιών. Τα AI μιλούν μεταξύ τους στα αγγλικά. Ένα AI που εργάζεται αλλάζει από την πρώτη συνομιλία μετά το τέλος της εργασίας.</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>Γύρος {0} από {1}</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>Διακόπηκε από τον χρήστη</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>Ο διακομιστής επανεκκινήθηκε ενώ ο στόχος ήταν ενεργός</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>Ο στόχος διακόπηκε μετά από σφάλμα</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>Δεν υπάρχει πρόοδος: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>Η συνεδρία απέτυχε: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>Με αυτό το μοντέλο, οι συνομιλίες ΟΛΩΝ των μελών αποστέλλονται στην Google με αυτούς τους όρους.</value></data>
 </root>

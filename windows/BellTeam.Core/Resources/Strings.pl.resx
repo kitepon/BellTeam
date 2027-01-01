@@ -1198,4 +1198,11 @@ Członkowie
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>Język, w którym mówią AI</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>Język, w którym piszę</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>Używany na czacie, w prośbach o zatwierdzenie i tytułach zadań. AI rozmawiają ze sobą po angielsku. AI w trakcie pracy zmieni język od pierwszej rozmowy po jej zakończeniu.</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>Runda {0} z {1}</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>Zatrzymane przez użytkownika</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>Serwer uruchomił się ponownie, gdy cel był aktywny</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>Cel zatrzymał się po błędzie</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>Brak postępów: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>Sesja nie powiodła się: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>Przy tym modelu rozmowy WSZYSTKICH członków są wysyłane do Google na tych warunkach.</value></data>
 </root>

@@ -1198,4 +1198,11 @@ Members
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>Language AIs speak</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>Match the language I write</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>Used for chat, approval requests, and task titles. AIs talk to each other in English. An AI that is working changes from the first conversation after that work ends.</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>Round {0} of {1}</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>Stopped by you</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>The server restarted while the goal was active</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>The goal stopped after an error</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>Not making progress: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>The session failed: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>With this model, the conversations of ALL members are sent to Google under these terms.</value></data>
 </root>

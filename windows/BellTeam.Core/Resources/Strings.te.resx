@@ -1198,4 +1198,11 @@ AI రకం: {7}
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI మాట్లాడే భాష</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>నేను రాసే భాషకు అనుగుణంగా</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>చాట్, ఆమోద అభ్యర్థనలు, పని శీర్షికలలో ఉపయోగిస్తారు. AIలు తమలో తాము ఇంగ్లీష్‌లో మాట్లాడుకుంటాయి. పనిలో ఉన్న AI ఆ పని పూర్తయిన తర్వాత వచ్చే మొదటి సంభాషణ నుండి మారుతుంది.</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>{1}లో {0}వ రౌండ్</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>వినియోగదారు ఆపారు</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>లక్ష్యం నడుస్తున్నప్పుడు సర్వర్ మళ్లీ ప్రారంభమైంది</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>ఒక లోపం తర్వాత లక్ష్యం ఆగింది</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>పురోగతి లేదు: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>సెషన్ విఫలమైంది: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>ఈ మోడల్‌లో సభ్యులందరి సంభాషణలు ఈ నిబంధనల కింద Googleకు పంపబడతాయి.</value></data>
 </root>

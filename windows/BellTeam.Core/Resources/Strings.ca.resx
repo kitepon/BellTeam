@@ -1198,4 +1198,11 @@ Membres participants
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>Idioma que parlen les IA</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>L’idioma en què escric</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>S’utilitza al xat, a les sol·licituds d’aprovació i als títols de les tasques. Les IA parlen entre elles en anglès. Una IA que treballa canvia a partir de la primera conversa després d’acabar aquesta feina.</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>Ronda {0} de {1}</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>Aturat per l’usuari</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>El servidor s’ha reiniciat mentre l’objectiu estava actiu</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>L’objectiu s’ha aturat després d’un error</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>No avança: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>La sessió ha fallat: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>Amb aquest model, les converses de TOTS els membres s’envien a Google segons aquestes condicions.</value></data>
 </root>

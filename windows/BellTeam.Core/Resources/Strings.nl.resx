@@ -1198,4 +1198,11 @@ Deelnemende leden
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>Taal die de AI’s spreken</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>De taal waarin ik schrijf</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>Wordt gebruikt voor chat, goedkeuringsverzoeken en taaktitels. AI’s spreken onderling Engels. Een AI die bezig is, schakelt over vanaf het eerste gesprek nadat dat werk klaar is.</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>Ronde {0} van {1}</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>Gestopt door de gebruiker</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>De server is opnieuw gestart terwijl het doel actief was</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>Het doel is na een fout gestopt</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>Geen voortgang: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>De sessie is mislukt: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>Bij dit model worden de gesprekken van ALLE leden onder deze voorwaarden naar Google gestuurd.</value></data>
 </root>

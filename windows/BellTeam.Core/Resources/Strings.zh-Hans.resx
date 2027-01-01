@@ -1198,4 +1198,11 @@ AI 类型: {7}
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI 使用的语言</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>与我书写的语言一致</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>用于对话、审批请求和任务标题。AI 之间用英语交流。正在工作的 AI 会从该工作结束后的对话开始改用新语言。</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>第 {0} 轮，共 {1} 轮</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>已由用户停止</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>目标运行期间服务器重新启动了</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>目标在发生错误后停止</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>没有进展：{0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>会话失败：{0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>使用此模型时，所有成员的对话都会按照这些条款发送给 Google。</value></data>
 </root>

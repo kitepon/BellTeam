@@ -1198,4 +1198,11 @@ AI 유형: {7}
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI가 말하는 언어</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>내가 쓰는 언어에 맞추기</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>대화, 승인 요청, 작업 제목에 사용됩니다. AI끼리는 영어로 소통합니다. 작업 중인 AI는 그 작업이 끝난 뒤의 대화부터 바뀝니다.</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>{1}회 중 {0}회차</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>사용자가 중지함</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>목표가 실행되는 동안 서버가 다시 시작됨</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>오류가 난 뒤 목표가 중지됨</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>진전이 없음: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>세션이 실패함: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>이 모델을 쓰면 모든 멤버의 대화가 이 약관에 따라 Google로 전송됩니다.</value></data>
 </root>

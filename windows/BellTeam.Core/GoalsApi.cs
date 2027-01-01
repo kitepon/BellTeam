@@ -8,9 +8,10 @@ public sealed record GoalChangeResult(bool Confirmed, GoalSnapshot Snapshot);
 // Server wire (src/http-goal-api.mjs): GET /api/goals -> { goals: [snapshot] }; GET /api/bots/{id}/goal -> { snapshot };
 // POST /api/bots/{id}/goal { action: create|edit|pause|resume|clear, binding, objective?, tokenBudget? } -> 200 | 202 { outcome: confirmed|unconfirmed, snapshot }.
 // There is no PUT or DELETE route: every write is one POST.
+// A goal of a newer kind is sent only to a request that names it in ?kinds= (app-harness-list.md "Goals of a new kind").
 public sealed class GoalsApi(BellApi api)
 {
-    public async Task<GoalSnapshot[]> ListAsync(CancellationToken token = default) => GoalParser.ParseList(await api.GetAsync<JsonElement>("/api/goals", token));
+    public async Task<GoalSnapshot[]> ListAsync(CancellationToken token = default) => GoalParser.ParseList(await api.GetAsync<JsonElement>("/api/goals" + Kinds, token));
     public async Task<GoalSnapshot> InspectAsync(string botId, CancellationToken token = default) => GoalParser.ParseDetail(await api.GetAsync<JsonElement>(Path(botId), token));
     public async Task<GoalChangeResult> ChangeAsync(string botId, string action, GoalBinding binding, string? objective, long? tokenBudget, CancellationToken token = default)
     {
@@ -22,7 +23,8 @@ public sealed class GoalsApi(BellApi api)
         if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("outcome", out var outcome) || outcome.ValueKind != JsonValueKind.String || outcome.GetString() is not ("confirmed" or "unconfirmed")) throw new BellApiException(CoreStrings.GoalsApi_ChangeAsync_1);
         return new GoalChangeResult(outcome.GetString() == "confirmed", GoalParser.ParseDetail(root));
     }
-    private static string Path(string botId) => $"/api/bots/{Uri.EscapeDataString(botId)}/goal";
+    private const string Kinds = "?kinds=" + OpenCodeGoal.Kind;
+    private static string Path(string botId) => $"/api/bots/{Uri.EscapeDataString(botId)}/goal" + Kinds;
 }
 
 public sealed class GoalChangeException(string message) : Exception(message);

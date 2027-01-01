@@ -1198,4 +1198,11 @@ Ahli terlibat
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>Bahasa yang digunakan AI</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>Ikut bahasa yang saya tulis</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>Digunakan untuk sembang, permintaan kelulusan dan tajuk tugas. AI berbual sesama sendiri dalam bahasa Inggeris. AI yang sedang bekerja akan bertukar mulai perbualan pertama selepas kerja itu selesai.</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>Pusingan {0} daripada {1}</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>Dihentikan oleh pengguna</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>Pelayan dimulakan semula semasa matlamat aktif</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>Matlamat berhenti selepas ralat</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>Tiada kemajuan: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>Sesi gagal: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>Dengan model ini, perbualan SEMUA ahli dihantar kepada Google di bawah terma ini.</value></data>
 </root>

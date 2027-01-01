@@ -1198,4 +1198,11 @@ Katılımcılar
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>Yapay zekâların konuştuğu dil</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>Yazdığım dile göre</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>Sohbette, onay isteklerinde ve görev başlıklarında kullanılır. Yapay zekâlar kendi aralarında İngilizce konuşur. Çalışmakta olan bir yapay zekâ, o iş bittikten sonraki ilk sohbetten itibaren değişir.</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>{1} turun {0}. turu</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>Kullanıcı durdurdu</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>Hedef etkinken sunucu yeniden başlatıldı</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>Hedef bir hatadan sonra durdu</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>İlerleme yok: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>Oturum başarısız oldu: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>Bu modelde TÜM üyelerin konuşmaları bu koşullar altında Google’a gönderilir.</value></data>
 </root>

@@ -1198,4 +1198,11 @@ AI ਦੀ ਕਿਸਮ: {7}
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI ਦੀ ਬੋਲਣ ਵਾਲੀ ਭਾਸ਼ਾ</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>ਮੇਰੀ ਲਿਖੀ ਭਾਸ਼ਾ ਅਨੁਸਾਰ</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>ਚੈਟ, ਮਨਜ਼ੂਰੀ ਬੇਨਤੀਆਂ ਅਤੇ ਕੰਮ ਦੇ ਸਿਰਲੇਖਾਂ ਲਈ ਵਰਤੀ ਜਾਂਦੀ ਹੈ। AI ਆਪਸ ਵਿੱਚ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਗੱਲ ਕਰਦੇ ਹਨ। ਕੰਮ ਕਰ ਰਿਹਾ AI ਉਸ ਕੰਮ ਦੇ ਮੁੱਕਣ ਤੋਂ ਬਾਅਦ ਦੀ ਪਹਿਲੀ ਗੱਲਬਾਤ ਤੋਂ ਬਦਲਦਾ ਹੈ।</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>{1} ਵਿੱਚੋਂ {0} ਗੇੜ</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>ਵਰਤੋਂਕਾਰ ਨੇ ਰੋਕਿਆ</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>ਟੀਚਾ ਚੱਲਦੇ ਸਮੇਂ ਸਰਵਰ ਮੁੜ ਸ਼ੁਰੂ ਹੋਇਆ</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>ਇੱਕ ਗਲਤੀ ਤੋਂ ਬਾਅਦ ਟੀਚਾ ਰੁਕ ਗਿਆ</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>ਤਰੱਕੀ ਨਹੀਂ ਹੋ ਰਹੀ: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>ਸੈਸ਼ਨ ਅਸਫਲ ਹੋਇਆ: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>ਇਸ ਮਾਡਲ ਵਿੱਚ ਸਾਰੇ ਮੈਂਬਰਾਂ ਦੀਆਂ ਗੱਲਬਾਤਾਂ ਇਨ੍ਹਾਂ ਸ਼ਰਤਾਂ ਹੇਠ Google ਨੂੰ ਭੇਜੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।</value></data>
 </root>

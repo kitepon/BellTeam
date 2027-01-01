@@ -358,6 +358,19 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     private void ActivityChanged() { Changed(nameof(ActivityText)); Changed(nameof(HasActivity)); Changed(nameof(ActivityRows)); Changed(nameof(StopEnabled)); Changed(nameof(CurrentBotCanStop)); }
     private void DraftChanged() { Changed(nameof(Quote)); Changed(nameof(DraftText)); Changed(nameof(SendError)); Changed(nameof(SendLabel)); Changed(nameof(CanSend)); Changed(nameof(CanAttach)); Changed(nameof(Attachments)); }
 
+    // The AI list of this connection (app-harness-list.md rule 1): memory only, Unanswered until the read comes back.
+    public HarnessList Harnesses { get; private set; } = HarnessList.Unanswered;
+    private async Task ReadHarnessesAsync(BellApi current, CancellationToken token)
+    {
+        try
+        {
+            var list = await HarnessList.ReadAsync(current, token);
+            if (api != current || token.IsCancellationRequested) return;
+            Harnesses = list; Changed(nameof(Harnesses));
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+    }
+
     public async Task ConnectAsync(string address, bool listen = true)
     {
         var origin = ServerOrigin.Parse(address);
@@ -373,6 +386,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         connection?.Dispose();
         api = apiFactory(origin);
         terminals = null;
+        Harnesses = HarnessList.Unanswered;
         avatars.Clear(); thumbnails.Clear(); thumbnailOrder.Clear();
         connection = new CancellationTokenSource();
         if (keep) { selection?.Dispose(); selection = CancellationTokenSource.CreateLinkedTokenSource(connection.Token); }
@@ -406,6 +420,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
             if (!session.Authenticated) { ConnectionRetryable = false; NeedsLogin = session.AuthMode == "cloudflare" || SessionLoginRequired; throw new BellApiException(SessionLoginRequired ? CoreStrings.Workspace_ConnectAsync_3 : NeedsLogin ? CoreStrings.BellApi_RawAsync_1 : CoreStrings.Workspace_ConnectAsync_5); }
             // A home server that has no owner yet is bound by the first console code: with no token held, the app asks for the code first.
             if (Login is { Bound: false } && current.SessionToken is null) { ConnectionRetryable = false; NeedsLogin = true; throw new BellApiException(CoreStrings.Workspace_ConnectAsync_3); }
+            _ = ReadHarnessesAsync(current, token);
             await RefreshAsync(current, token);
             ready = true; Changed(nameof(Connected));
             ConnectionStatus = CoreStrings.Workspace_ConnectAsync_6;
@@ -437,6 +452,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     {
         if (listening is not null || !ready || api is not { } current || connection is not { IsCancellationRequested: false } source) return;
         StartListening(current, source.Token);
+        _ = ReadHarnessesAsync(current, source.Token);
         try { await RefreshAsync(current, source.Token); ServerChanged?.Invoke(); } catch (Exception) when (!source.IsCancellationRequested) { }
     }
     // One stream at a time: after it ends or fails to open, wait the backoff (0/1/2/4/8/15 s) and open the next. Only cancel, sign-out, a new connection or a non-retryable error leaves the loop.
@@ -470,6 +486,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
                     ConnectionStatus = CoreStrings.Workspace_ListenAsync_1;
                     stream.Send("RECEIVED");
                     if (!connected) { connected = true; readsById = true; } // a swapped server is met here
+                    if (recovered) _ = ReadHarnessesAsync(current, token); // an updated server offers a new list
                     var typeName = item.TryGetProperty("type", out var type) && type.ValueKind == System.Text.Json.JsonValueKind.String ? type.GetString() : null;
                     if (JobTitles.IsNotice(item)) JobTitlesChanged?.Invoke();
                     if (typeName == "updates") UpdatesChanged?.Invoke();

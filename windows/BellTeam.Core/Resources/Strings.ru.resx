@@ -1198,4 +1198,11 @@
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>Язык, на котором говорят ИИ</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>Язык, на котором я пишу</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>Используется в чате, запросах на одобрение и названиях задач. Между собой ИИ общаются на английском. Занятый работой ИИ переключится с первого разговора после её завершения.</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>Раунд {0} из {1}</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>Остановлено пользователем</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>Сервер перезапустился, пока цель выполнялась</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>Цель остановилась после ошибки</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>Нет продвижения: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>Сеанс завершился сбоем: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>С этой моделью разговоры ВСЕХ участников отправляются в Google на этих условиях.</value></data>
 </root>

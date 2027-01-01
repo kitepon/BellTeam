@@ -1198,4 +1198,11 @@ Deltagere
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>Sprog, AI’erne taler</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>Det sprog, jeg skriver</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>Bruges til chat, godkendelsesanmodninger og opgavetitler. AI’er taler engelsk med hinanden. En AI, der arbejder, skifter fra den første samtale efter, at arbejdet er færdigt.</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>Runde {0} af {1}</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>Stoppet af brugeren</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>Serveren genstartede, mens målet var aktivt</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>Målet stoppede efter en fejl</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>Ingen fremskridt: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>Sessionen mislykkedes: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>Med denne model sendes ALLE medlemmers samtaler til Google på disse vilkår.</value></data>
 </root>
