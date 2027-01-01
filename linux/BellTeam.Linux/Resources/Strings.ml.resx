@@ -1282,4 +1282,8 @@
   <data name="Retention_failed" xml:space="preserve"><value>ലക്ഷ്യസ്ഥാനത്ത് പിശക് സംഭവിച്ചു</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>തുടങ്ങുന്നതിന് മുമ്പ് പരിശോധിക്കുക</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>സമ്മതിച്ച് തുടങ്ങുക</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>ടാസ്ക്</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>ഘട്ടം അനുസരിച്ച്</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>ചുമതല പ്രകാരം</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>{0}-ാം ഘട്ടം</value></data>
 </root>

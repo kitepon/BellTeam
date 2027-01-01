@@ -1282,4 +1282,8 @@ Jag vill konfigurera det här</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Ett fel uppstod på destinationen</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Kontrollera innan du börjar</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Godkänn och starta</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>Uppgift</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Per nivå</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Per ansvarig</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Nivå {0}</value></data>
 </root>

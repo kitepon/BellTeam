@@ -1282,4 +1282,8 @@ Bunu kurmak istiyorum</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Hedefte bir hata oluştu</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Başlamadan önce kontrol edin</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Kabul et ve başla</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>Görev</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Satır satır</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Sorumluya göre</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>{0}. kat</value></data>
 </root>

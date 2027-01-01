@@ -1282,4 +1282,8 @@ Quiero configurar esto</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Se produjo un error en el destino</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Revisa antes de empezar</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Aceptar y empezar</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>Tarea</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Por fila</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Por responsable</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Nivel {0}</value></data>
 </root>

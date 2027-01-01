@@ -1282,4 +1282,8 @@ Chcem to nastaviť</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>V cieli nastala chyba</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Pred spustením skontrolujte</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Súhlasím a začať</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>Úloha</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Po úrovniach</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Podľa zodpovedného</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>{0}. úroveň</value></data>
 </root>

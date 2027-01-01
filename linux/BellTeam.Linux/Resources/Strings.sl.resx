@@ -1282,4 +1282,8 @@ To želim nastaviti</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Napaka na mestu hrambe</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Preverite pred začetkom</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Strinjam se in začni</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>Opravilo</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Po stopnjah</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Po zadolženih</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Vrstica {0}</value></data>
 </root>

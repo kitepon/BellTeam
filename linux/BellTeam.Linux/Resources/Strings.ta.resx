@@ -1282,4 +1282,8 @@
   <data name="Retention_failed" xml:space="preserve"><value>சேமிப்பிடத்தில் பிழை ஏற்பட்டது</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>தொடங்கும் முன் சரிபார்க்கவும்</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>ஒப்புக்கொண்டு தொடங்கு</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>பணி</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>நிலை வாரியாக</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>பொறுப்பாளர் வாரியாக</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>{0} ஆம் நிலை</value></data>
 </root>

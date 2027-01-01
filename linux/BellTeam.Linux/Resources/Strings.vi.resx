@@ -1282,4 +1282,8 @@ Tôi muốn thiết lập cái này</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Đã xảy ra lỗi tại nơi lưu</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Kiểm tra trước khi bắt đầu</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Đồng ý và bắt đầu</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>Tác vụ</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Theo hàng</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Theo người phụ trách</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Hàng {0}</value></data>
 </root>

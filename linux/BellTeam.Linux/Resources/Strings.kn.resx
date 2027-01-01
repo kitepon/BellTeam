@@ -1282,4 +1282,8 @@
   <data name="Retention_failed" xml:space="preserve"><value>ಗಮ್ಯಸ್ಥಾನದಲ್ಲಿ ದೋಷ ಸಂಭವಿಸಿದೆ</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>ಪ್ರಾರಂಭಿಸುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>ಒಪ್ಪಿ ಪ್ರಾರಂಭಿಸಿ</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>ಕಾರ್ಯ</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>ಹಂತಕ್ಕೊಂದು</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>ಜವಾಬ್ದಾರರ ಪ್ರಕಾರ</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>ಹಂತ {0}</value></data>
 </root>

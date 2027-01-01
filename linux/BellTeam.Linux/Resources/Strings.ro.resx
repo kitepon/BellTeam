@@ -1282,4 +1282,8 @@ Vreau să configurez asta</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>A apărut o eroare la destinație</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Verificați înainte de a începe</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Accept și încep</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>Sarcină</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Pe rând</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>După responsabil</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Rândul {0}</value></data>
 </root>

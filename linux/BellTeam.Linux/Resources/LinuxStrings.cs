@@ -1280,4 +1280,8 @@ internal static class LinuxStrings
     public static string StartupViews_GuidePrerequisite => Get("StartupViews_GuidePrerequisite");
     public static string StartupViews_GuidePathAbout => Get("StartupViews_GuidePathAbout");
     public static string AccountGate_FreeCaption => Get("AccountGate_FreeCaption");
+    public static string LatticeTaskList_Tasks => Get("LatticeTaskList_Tasks");
+    public static string LatticeTaskList_ByDepth => Get("LatticeTaskList_ByDepth");
+    public static string LatticeTaskList_ByOwner => Get("LatticeTaskList_ByOwner");
+    public static string LatticeTaskList_Depth(int depth) => string.Format(Get("LatticeTaskList_Depth"), depth);
 }

@@ -1282,4 +1282,8 @@
   <data name="Retention_failed" xml:space="preserve"><value>저장소에서 오류가 발생했습니다</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>시작하기 전에 확인하세요</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>동의하고 시작</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>공정</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>단별</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>담당별</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>{0}단</value></data>
 </root>

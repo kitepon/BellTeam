@@ -1282,4 +1282,8 @@
   <data name="Retention_failed" xml:space="preserve"><value>સંગ્રહ સ્થાને ભૂલ આવી</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>શરૂ કરતાં પહેલાં તપાસો</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>સંમત થઈ શરૂ કરો</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>ટાસ્ક</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>સ્તર પ્રમાણે</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>જવાબદાર પ્રમાણે</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>સ્તર {0}</value></data>
 </root>

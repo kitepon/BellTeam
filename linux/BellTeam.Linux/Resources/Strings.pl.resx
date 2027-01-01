@@ -1282,4 +1282,8 @@ Chcę to skonfigurować</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Wystąpił błąd w miejscu przechowywania</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Sprawdź przed rozpoczęciem</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Zgadzam się, zacznij</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>Zadanie</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Wg poziomów</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Wg odpowiedzialnych</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Poziom {0}</value></data>
 </root>
