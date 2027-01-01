@@ -80,7 +80,7 @@ The PR287 `profiles.read` pin stays where it is used: `readCached` reads through
 
 ## 3. The observer check timer ([read-light](../conversation/read-light.md) D6)
 
-The 5 s tick stays; `src/observer-timer.mjs` says whether a tick runs the check: always while the child does not answer `pending: false` (a Bot left pending, or an older child) and for 20 s after any turn change (`transport.watchCurrentTurn`); otherwise once in 15 s. The quiet 15 s becomes 60 s once each CLI is seen to change a turn row on a self-started turn. Never more often than before.
+The 5 s tick stays; `src/observer-timer.mjs` says whether a tick runs the check: for 20 s after any turn change (`transport.watchCurrentTurn`), otherwise once in 15 s. A deferred read is therefore retried within 15 s; no answer field from the conversation child is needed (a new field would fail the channel of an older Body). The quiet 15 s becomes 60 s once each CLI is seen to change a turn row on a self-started turn. Never more often than before.
 
 ## Figures before
 

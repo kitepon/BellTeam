@@ -692,7 +692,6 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     if (!pollWork) {
       const result = conversationAssembly.run({ kind: 'observer' }, () => conversationAssembly.facade.selfTurns.poll())
       pollWork = result.completion ?? result
-      void pollWork.then(value => observer?.answered(value), () => observer?.answered())
       void pollWork.finally(() => { pollWork = null }).catch(() => {})
     }
     return pollWork
