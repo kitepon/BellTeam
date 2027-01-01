@@ -3,6 +3,7 @@ import { assertConversationRootAuthority } from './authority.mjs'
 import { CONVERSATION_CALLBACK_METHODS, validateConversationCallback } from './callbacks.mjs'
 import { validReplyQuote, validReplyTo } from '../reply-reference.mjs'
 import { validForward, validShare } from '../origin-reference.mjs'
+import { PAGE_IDS_MAX } from '../timeline-index.mjs'
 
 const invalid = () => { throw Object.assign(new Error('CONVERSATION_REQUEST_INVALID'), {
   code: 'CONVERSATION_REQUEST_INVALID', status: 400, outcome: 'not_accepted',
@@ -94,6 +95,14 @@ export function validateConversationInput(method, params, actor) {
         fields(params, { kind: oneOf('room-list', 'room-source'), id: roomId, cards: value => Array.isArray(value) && value.length === 0,
           query: value => fields(value, params.kind === 'room-source' ? { id: v => nonempty(v) && v.length <= 200 }
             : { limit: nullable(v => text(v) && /^[1-9][0-9]{0,2}$/u.test(v) && Number(v) <= 500), before: nullable(text), since: nullable(text), peer: nullable(text) }) })
+        return true
+      }
+      // machine-stream.md "One read by id": rows by id; no cursor key beside them and no card sources.
+      if (Array.isArray(params?.query?.ids)) {
+        fields(params, { kind: oneOf('bots', 'rooms'), id, cards: value => Array.isArray(value) && value.length === 0,
+          query: value => fields(value, { ids: list => list.length >= 1 && list.length <= PAGE_IDS_MAX && list.every(v => nonempty(v) && v.length <= 200) },
+            params.kind === 'bots' ? { seat: nullable(v => v === 'main' || cloneId(v)) } : {}) })
+        if (params.kind === 'rooms' && !roomId(params.id)) invalid()
         return true
       }
       fields(params, { kind: oneOf('bots', 'rooms'), id,
