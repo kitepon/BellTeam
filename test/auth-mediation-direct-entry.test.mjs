@@ -7,6 +7,7 @@ import { authMediationToolHandlers, authMediationTools } from '../src/auth-media
 import { createItemCache } from '../src/auth-mediation/items.mjs'
 import { emptyPolicy } from '../src/auth-mediation/policy.mjs'
 import definition from '../src/auth-mediation/direct-entry-reservation.machine.json' with { type: 'json' }
+import sessionDefinition from '../src/auth-mediation/direct-entry-session.machine.json' with { type: 'json' }
 import { createRunner } from '../src/diagrams/runner.mjs'
 import { validateAuthMediationRequest, validateAuthMediationResult } from '../src/auth-mediation-protocol.mjs'
 
@@ -176,4 +177,26 @@ test('direct-entry-reservation: every row of the machine, and the first end wins
   const answers = [], run = createRunner(definition, { actions: { answer: (_event, { status }) => answers.push(status) } })
   for (const type of ['BIND', 'TIMEOUT', 'SPENT', 'SENT', 'SESSION_CLOSED']) run.send({ type })
   assert.deepEqual([run.value, answers], ['ended', ['denied']])
+})
+
+test('direct-entry-session: every row of the machine', () => {
+  const into = { hello: [], listed: ['PROOF_OK'], claimed: ['PROOF_OK', 'SELECT'], closed: ['CLOSE'] }
+  const ends = ['RESERVATION_ENDED', 'BAD_FRAME', 'IDLE_TIMEOUT', 'CLOSE']
+  const closing = events => Object.fromEntries(events.map(event => [event, ['closed', 'teardown']]))
+  const rows = {
+    hello: { PROOF_OK: ['listed'], ...closing(['PROOF_REFUSED', 'BAD_FRAME', 'EVICTED', 'IDLE_TIMEOUT', 'CLOSE']) },
+    listed: { HUMAN: ['listed', 'HUMAN'], SELECT: ['claimed'], OTHER_MESSAGE: ['listed', 'MISMATCH'], ...closing(ends) },
+    claimed: { HUMAN: ['claimed', 'MISMATCH'], SELECT: ['claimed', 'MISMATCH'], OTHER_MESSAGE: ['claimed', 'MISMATCH'], ...closing(ends) },
+    closed: {},
+  }
+  assert.deepEqual(Object.keys(sessionDefinition.states), Object.keys(rows))
+  for (const [state, events] of Object.entries(rows)) {
+    assert.deepEqual(Object.keys(sessionDefinition.states[state].on ?? {}).sort(), Object.keys(events).sort(), state)
+    for (const [event, [next, ...effects]] of Object.entries(events)) {
+      const done = [], run = createRunner(sessionDefinition, { actions: { tell: (_event, params) => done.push(params.event), teardown: () => done.push('teardown') } })
+      for (const type of into[state]) run.send({ type })
+      done.length = 0; run.send({ type: event })
+      assert.deepEqual([run.value, done], [next, effects], state + ' ' + event)
+    }
+  }
 })

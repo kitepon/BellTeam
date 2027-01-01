@@ -1,0 +1,76 @@
+{
+  "id": "lattice-diagram-fetch",
+  "version": "1",
+  "initial": "anonymous",
+  "states": {
+    "anonymous": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Fetched without a token. Ends with the fetch.",
+      "on": {
+        "FETCHED": {
+          "target": "done"
+        },
+        "AUTH_FAILED": {
+          "target": "asking"
+        },
+        "FAILED": {
+          "target": "failed"
+        }
+      }
+    },
+    "asking": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "GitHub refused; the token is asked of auth-mediation. A background fetch asks again at each sweep while the answer is unavailable or error.",
+      "on": {
+        "TOKEN": {
+          "target": "authenticated"
+        },
+        "NO_TOKEN": {
+          "target": "failed"
+        },
+        "UNAVAILABLE": {
+          "target": "asking"
+        },
+        "STORED": {
+          "target": "done"
+        }
+      }
+    },
+    "authenticated": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Fetched with the token, which is then dropped.",
+      "on": {
+        "FETCHED": {
+          "target": "done"
+        },
+        "AUTH_FAILED": {
+          "target": "failed"
+        },
+        "FAILED": {
+          "target": "failed"
+        }
+      }
+    },
+    "done": {
+      "description": "The repository is stored.",
+      "type": "final"
+    },
+    "failed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A background fetch that failed without a refusal is retried by the next sweep; a refused one waits for a child restart, a seat call starts again at anonymous.",
+      "on": {
+        "RETRY": {
+          "target": "anonymous"
+        }
+      }
+    }
+  }
+}

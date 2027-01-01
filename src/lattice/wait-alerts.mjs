@@ -2,6 +2,10 @@
 // Pure parts (parse, message) and one sweep over injected reads and sends; the child core wires the CLI, the record and the effect.
 import { createHash } from 'node:crypto'
 import { isWeb } from './web-seats.mjs'
+import { delayOf, step, tagged } from './machine-step.mjs'
+import alertMachine from './wait-alert.machine.json' with { type: 'json' }
+import cardMachine from './orphan-card.machine.json' with { type: 'json' }
+import lateMachine from './late-task.machine.json' with { type: 'json' }
 const LIMIT = 4000
 const ID = /^[A-Za-z0-9:_-]{8,128}$/u
 const ACCEPTED = ['running', 'steered', 'queued', 'delivered', 'answered']
@@ -66,7 +70,7 @@ export function scheduleWaitMessage(entry, web = false) {
 }
 
 // Missing Approval Box card (README L28b, Trony 2026-12-14): an Owner-lane task that can start and has no open request for THAT task, for 15 minutes in a row, goes to the chart owner once.
-export const ORPHAN_GRACE_MS = 15 * 60_000
+export const ORPHAN_GRACE_MS = delayOf(cardMachine, 'counting')
 const OWNER_LANES = ['approval-box', '決裁箱']
 // charts: the nudge tick's verified chart reads [{projectId, cards, verified}]; the retired `owner` / `指揮官` spellings are not judged (extension O1 tells only the new lane).
 export function orphanCandidates(charts, laneOf) {
@@ -77,13 +81,15 @@ export function orphanCandidates(charts, laneOf) {
 // results: approvals.openCards `results`; seen: Map key -> first time of `none` (mutated). Only `none` for the whole grace is an orphan; a task missing from results is `unknown`, which keeps the clock.
 export function orphanCards(candidates, results, seen, nowMs, graceMs = ORPHAN_GRACE_MS) {
   const keys = new Set(candidates.map(item => item.key)), out = []
-  for (const key of [...seen.keys()]) if (!keys.has(key)) seen.delete(key)
+  const stateOf = key => !seen.has(key) ? 'unseen' : nowMs - seen.get(key) < graceMs ? 'counting' : 'orphan'
+  const on = (key, type) => { if (step(cardMachine, stateOf(key), type) === 'unseen') seen.delete(key) }
+  for (const key of [...seen.keys()]) if (!keys.has(key)) on(key, 'LEFT')
   for (const item of candidates) {
     const state = results?.[item.key]
-    if (state === 'open' || state === 'deferred') { seen.delete(item.key); continue }
+    if (state === 'open' || state === 'deferred') { on(item.key, 'CARD_OPEN'); continue }
     if (state !== 'none') continue
-    if (!seen.has(item.key)) seen.set(item.key, nowMs)
-    if (nowMs - seen.get(item.key) < graceMs) continue
+    if (step(cardMachine, stateOf(item.key), 'NO_CARD') === 'counting' && !seen.has(item.key)) seen.set(item.key, nowMs)
+    if (stateOf(item.key) !== 'orphan') continue
     const ref = 'task:' + item.key
     out.push({ id: 'abx:' + createHash('sha256').update(ref).digest('hex').slice(0, 32), kind: 'orphan', task_ref: ref, charts_involved: [item.projectId], project: item.projectId, plan: item.plan, task: item.taskId, added_by: item.addedBy })
   }
@@ -127,12 +133,12 @@ export async function waitAlertSweep(alerts, { ownerOf, fetchChain, effect, reco
   let dirty = false
   // deadSchedules null/absent = the schedule check did not run this tick: its records stay.
   // `late:` entries belong to the late-task notice (L32); only lateNoticeSweep removes them.
-  for (const id of Object.keys(record)) if (!current.has(id) && !id.startsWith('late:') && !(id.startsWith('sched:') && !alerts.deadSchedules) && !(id.startsWith('abx:') && !alerts.orphanCards)) { delete record[id]; dirty = true }
+  for (const id of Object.keys(record)) if (!current.has(id) && !id.startsWith('late:') && !(id.startsWith('sched:') && !alerts.deadSchedules) && !(id.startsWith('abx:') && !alerts.orphanCards) && step(alertMachine, 'told', 'GONE') === 'untold') { delete record[id]; dirty = true }
   for (const alert of list) {
     const tag = 'lattice-wait-alert ' + alert.id.slice(0, 12)
     const targets = [...new Set(alert.charts_involved.map(ownerOf).filter(Boolean))], seen = new Set(record[alert.id]?.to ?? [])
     if (!targets.length) { log(tag + ' no-owner'); continue }
-    const open = targets.filter(target => !seen.has(target))
+    const open = targets.filter(target => tagged(alertMachine, seen.has(target) ? 'told' : 'untold', 'sends'))
     if (!open.length) continue
     let chain = alert.kind === 'schedule' || alert.kind === 'orphan' ? alert : null
     if (!chain) try { chain = await fetchChain(alert) } catch (error) { log(tag + ' chain ' + (error?.code ?? 'FAILED')); continue }
@@ -142,7 +148,7 @@ export async function waitAlertSweep(alerts, { ownerOf, fetchChain, effect, reco
       web ??= await webSeats().catch(() => ({ ids: new Set(), unknown: true }))
       const message = build({ ...chain, id: alert.id }, isWeb(web, target))
       const value = await effect('messages.send', { from: 'scheduler', target, message }).catch(error => ({ delivery: 'error', code: error?.code }))
-      if (ACCEPTED.includes(value?.delivery)) {
+      if (ACCEPTED.includes(value?.delivery) && step(alertMachine, 'untold', 'ACCEPTED') === 'told') {
         seen.add(target); record[alert.id] = { to: [...seen] }; dirty = true; told.push(target)
         log(tag + ' sent ' + target + ' ' + value.delivery)
         await save()
@@ -155,6 +161,7 @@ export async function waitAlertSweep(alerts, { ownerOf, fetchChain, effect, reco
 
 // Late-task notice (README L32): a task in progress for 1 h, or waiting 1 h for an open task / schedule 接続, goes to the owner of its chart. Notify only.
 const HOUR = 3_600_000
+const LATE_AFTER_MS = delayOf(lateMachine, 'young')
 const LATE_HEAD = 'Lattice: tasks in charts you own are taking long. Nothing was stopped or changed. Close a task whose work is done, and check that what a task waits for is still coming.'
 const jst = ms => new Date(ms + 9 * HOUR).toISOString().slice(0, 16).replace('T', ' ') + ' JST'
 
@@ -183,13 +190,14 @@ export async function lateNoticeSweep(charts, { listed, ownerOf, told, effect, s
   let dirty = false
   for (const key of Object.keys(told)) {
     const projectId = key.split(':')[2]?.split('/')[0]
-    if (!keep.has(key) && (read.has(projectId) || !listed.has(projectId))) { delete told[key]; dirty = true }
+    if (!keep.has(key) && (read.has(projectId) || !listed.has(projectId)) && step(lateMachine, 'told', 'GONE') === 'young') { delete told[key]; dirty = true }
   }
-  const due = items.filter(item => {
+  const stateOf = item => {
     const entry = told[item.key]
-    if (!entry || entry.since !== item.since) return nowMs - item.sinceMs >= HOUR
-    return item.kind === 'wait' && nowMs >= Date.parse(entry.at) + Math.min(2 ** (entry.n - 1), 24) * HOUR
-  }).sort((a, b) => a.sinceMs - b.sinceMs || a.key.localeCompare(b.key))
+    if (!entry || entry.since !== item.since) return nowMs - item.sinceMs >= LATE_AFTER_MS ? 'due' : 'young'
+    return item.kind === 'wait' && nowMs >= Date.parse(entry.at) + Math.min(2 ** (entry.n - 1), 24) * HOUR ? step(lateMachine, 'told', 'REPEAT_DUE') : 'told'
+  }
+  const due = items.filter(item => stateOf(item) === 'due').sort((a, b) => a.sinceMs - b.sinceMs || a.key.localeCompare(b.key))
   const owners = new Map(), unowned = new Set()
   for (const item of due) {
     const owner = ownerOf(item.projectId)
@@ -215,7 +223,7 @@ export async function lateNoticeSweep(charts, { listed, ownerOf, told, effect, s
     }
     const value = await effect('messages.send', { from: 'scheduler', target, message }).catch(error => ({ delivery: 'error', code: error?.code }))
     if (!ACCEPTED.includes(value?.delivery)) { log('lattice-late-notice not-accepted ' + target); continue }
-    for (const item of fit) told[item.key] = { since: item.since, n: (told[item.key]?.since === item.since ? told[item.key].n : 0) + 1, at: new Date(nowMs).toISOString() }
+    for (const item of fit) if (step(lateMachine, 'due', 'ACCEPTED') === 'told') told[item.key] = { since: item.since, n: (told[item.key]?.since === item.since ? told[item.key].n : 0) + 1, at: new Date(nowMs).toISOString() }
     sent++
     log('lattice-late-notice sent ' + target + ' ' + fit.length)
     await persist()

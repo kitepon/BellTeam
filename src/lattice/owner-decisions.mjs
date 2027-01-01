@@ -2,6 +2,8 @@
 // an Owner-lane task that is in progress or can start is handed once to the chart's creator Bot, which files the one Approval Box request.
 // Owner 2026-11-14 (bug): a script cannot write a card the Owner understands from English chart rows, so Lattice files none itself.
 import { isWeb, webSeats } from './web-seats.mjs'
+import { step } from './machine-step.mjs'
+import handoverMachine from './owner-handover.machine.json' with { type: 'json' }
 const SENT = ['running', 'steered', 'queued', 'delivered', 'answered']
 export const OPTIONS = Object.freeze([{ id: 'done', label: '済んだ' }, { id: 'not-yet', label: 'まだ（理由を書く）' }])
 // The cancel reason the Owner reads, per card state that ends the task (README L19).
@@ -42,6 +44,13 @@ export async function ownerDecisions(charts, { laneOf, names, bots, records, eff
   const out = { filed: 0, routed: 0 }
   const record = await records.read()
   let seats
+  // One event of one task's row (owner-handover.machine.json): the row's status is the state, unasked is no row.
+  const move = async (key, item, type) => {
+    const status = step(handoverMachine, item.status ?? 'unasked', type)
+    if (status === 'unasked') delete record[key]
+    else record[key] = { ...item, status }
+    await records.write(record)
+  }
   const webFor = async id => isWeb(seats ??= await webSeats(effect), id)
   const byId = new Map(charts.map(chart => [chart.projectId, chart]))
   const cards = new Map(charts.flatMap(chart => chart.cards.map(card => [keyOf(chart.projectId, card), card])))
@@ -53,12 +62,12 @@ export async function ownerDecisions(charts, { laneOf, names, bots, records, eff
     try { value = await effect('decisions.read', { decisionId: item.decisionId }) } catch (error) {
       log(`lattice-owner-read ${key} ${error?.code ?? 'FAILED'}`)
       // Gone (a490f): nobody can answer it any more; dropping the record lets the hand-over below ask the creator once if the card is still open.
-      if (error?.code === 'LATTICE_DECISIONS_GONE') { delete record[key]; await records.write(record); log(`lattice-owner-gone ${key}`); continue }
+      if (error?.code === 'LATTICE_DECISIONS_GONE') { await move(key, item, 'GONE'); log(`lattice-owner-gone ${key}`); continue }
       if (goesOn(error)) continue
       return out
     }
     // A seen cancel of a re-ask (its reply or the delete was lost) still hands the task over (Epinel #1430).
-    if (value.status === 'cancelled') { if (item.status === 'reask') delete record[key]; else record[key] = { ...item, status: 'closed' }; await records.write(record); continue }
+    if (value.status === 'cancelled') { await move(key, item, 'CANCELLED'); continue }
     // An Owner task that ended on its chart takes its open request with it (Chime 2026-11-13); an unseen card is never taken as ended.
     const ended = ENDED[cards.get(key)?.state]
     if (ended && (value.status === 'pending' || value.status === 'held')) {
@@ -67,8 +76,7 @@ export async function ownerDecisions(charts, { laneOf, names, bots, records, eff
         if (error?.code === 'LATTICE_DECISIONS_UNAVAILABLE') return out
         continue
       }
-      record[key] = { ...item, status: 'closed' }
-      await records.write(record)
+      await move(key, item, 'ENDED')
       log(`lattice-owner-cancelled ${key}`)
       continue
     }
@@ -76,14 +84,13 @@ export async function ownerDecisions(charts, { laneOf, names, bots, records, eff
     const creator = chart.createdBy
     if ((value.status === 'pending' || value.status === 'held') && (item.status === 'reask' || (OPEN.has(cards.get(key)?.state) && bots.has(creator)))) {
       // The intent is durable before the cancel, so an ambiguous cancel or a failed write resumes next tick.
-      if (item.status !== 'reask') { record[key] = { ...item, status: 'reask' }; await records.write(record) }
+      if (item.status !== 'reask') await move(key, item, 'UNREADABLE')
       try { await effect('decisions.cancel', { decisionId: item.decisionId, reason: REASK(names.get(creator) ?? creator ?? '担当のBot') }) } catch (error) {
         log(`lattice-owner-cancel ${key} ${error?.code ?? 'FAILED'}`)
         if (error?.code === 'LATTICE_DECISIONS_UNAVAILABLE') return out
         continue
       }
-      delete record[key]
-      await records.write(record)
+      await move(key, record[key], 'WITHDRAWN')
       log(`lattice-owner-reask ${key}`)
       continue
     }
@@ -91,8 +98,7 @@ export async function ownerDecisions(charts, { laneOf, names, bots, records, eff
     if (!creator || !bots.has(creator)) { log(`lattice-owner-route ${item.projectId} no-creator`); continue }
     const sent = await effect('messages.send', { from: 'scheduler', target: creator, message: answerMessage(chart, item, value.answer, await webFor(creator)) }).catch(() => null)
     if (!SENT.includes(sent?.delivery)) { log(`lattice-owner-route ${item.projectId} not accepted`); continue }
-    record[key] = { ...item, status: 'routed' }
-    await records.write(record)
+    await move(key, record[key], 'ROUTED')
     out.routed++
   }
   for (const chart of charts) for (const card of chart.cards) {
@@ -103,8 +109,7 @@ export async function ownerDecisions(charts, { laneOf, names, bots, records, eff
     if (!bots.has(chart.createdBy)) { log(`lattice-owner-ask ${chart.projectId} no-creator`); continue }
     const sent = await effect('messages.send', { from: 'scheduler', target: chart.createdBy, message: askMessage(chart, card, await webFor(chart.createdBy)) }).catch(() => null)
     if (!SENT.includes(sent?.delivery)) { log(`lattice-owner-ask ${key} not accepted`); continue }
-    record[key] = { projectId: chart.projectId, plan: card.plan, taskId: card.taskId, title: card.title, status: 'asked', askedAt: new Date().toISOString() }
-    await records.write(record)
+    await move(key, { projectId: chart.projectId, plan: card.plan, taskId: card.taskId, title: card.title, askedAt: new Date().toISOString() }, 'SENT')
     out.filed++
   }
   return out
