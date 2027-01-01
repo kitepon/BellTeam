@@ -40,8 +40,18 @@ test('old generation, partial revisions, duplicates, images and replay cannot ad
 })
 test('projection reads cannot mutate the committed roster and impose no member-count limit', () => {
   const v = createMembersProjection(); v.begin('a'); publish(v, 'a', 0, Array.from({ length: 1001 }, (_, i) => 'bot-' + i))
-  v.get('bot-0').name = 'changed'; [...v.values()][0].name = 'changed'; v.snapshot().profiles[0].name = 'changed'
+  for (const row of [v.get('bot-0'), [...v.values()][0], v.snapshot().profiles[0]]) assert.throws(() => { row.name = 'changed' }, TypeError)
+  assert.equal(v.get('bot-0'), v.snapshot().profiles[0]) // a read copies no row
+  v.snapshot().profiles.length = 0 // the list itself belongs to its reader
   assert.equal(v.get('bot-0').name, 'bot-0'); assert.equal(v.snapshot().profiles.length, 1001)
+})
+
+test('nested fields of a row are frozen too, and the sent record stays the sender\'s', () => {
+  const v = createMembersProjection(); v.begin('a')
+  const sent = { ...bot('n'), jobTitle: { id: 'general', name: 'general' } }
+  for (const record of [{ type: 'snapshot-start', revision: 1 }, { type: 'profile', revision: 1, bot: sent }, { type: 'snapshot-end', revision: 1 }]) v.accept(record, context('a'))
+  assert.throws(() => { v.get('n').jobTitle.name = 'changed' }, TypeError)
+  assert.equal(Object.isFrozen(sent), false)
 })
 
 test('five-field context is required, initialization cannot claim continuation', () => {

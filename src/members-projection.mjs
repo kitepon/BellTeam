@@ -2,6 +2,11 @@ import { isDeepStrictEqual } from 'node:util'
 import { validateMembersProjection } from './members/protocol.mjs'
 
 const invalid = () => Object.assign(new Error('MEMBERS_PROJECTION_INVALID'), { code: 'MEMBERS_PROJECTION_INVALID', status: 503 })
+// Every read hands out the stored row itself, so it is frozen: a reader that changes one copies it first.
+const freeze = value => {
+  if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value) }
+  return value
+}
 
 // The channel validates live lease/initialize authority before forwarding a record.
 export function createMembersProjection({ onChange = () => {} } = {}) {
@@ -27,7 +32,7 @@ export function createMembersProjection({ onChange = () => {} } = {}) {
         if (!pending || pending.revision !== record.revision) throw invalid()
         if (record.type === 'profile') {
           if (pending.profiles.has(record.bot.id) || ['avatar', 'avatarLarge', 'avatarSource', 'avatarLargeSource'].some(key => Object.hasOwn(record.bot, key))) throw invalid()
-          pending.profiles.set(record.bot.id, structuredClone(record.bot))
+          pending.profiles.set(record.bot.id, freeze(structuredClone(record.bot)))
           return
         }
         changed = !available || generation !== targetGeneration || !isDeepStrictEqual(profiles, pending.profiles)
@@ -42,10 +47,10 @@ export function createMembersProjection({ onChange = () => {} } = {}) {
     invalidate() { available = false },
     // The revision a members child may leave unsent (profiles.md "Unchanged snapshot"), null when this view is not that generation's confirmed one.
     held(current) { return available && generation === current ? revision : null },
-    snapshot() { return { generation, revision, available, stale: !available, profiles: [...profiles.values()].map(value => structuredClone(value)) } },
-    get(id) { const value = profiles.get(id); return value ? structuredClone(value) : undefined },
+    snapshot() { return { generation, revision, available, stale: !available, profiles: [...profiles.values()] } },
+    get(id) { return profiles.get(id) },
     has(id) { return profiles.has(id) },
     keys() { return profiles.keys() },
-    values() { return [...profiles.values()].map(value => structuredClone(value)).values() },
+    values() { return [...profiles.values()].values() },
   }
 }
