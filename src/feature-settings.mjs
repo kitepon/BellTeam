@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
-import { chmod, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { isSupportedServerURL } from './server-address.mjs'
 import { writeAtomic } from './json-file.mjs'
@@ -20,8 +20,12 @@ const features = [
   { id: 'notifications', title: message('feature.notifications.title'), fields: [{ key: 'relayUrl', label: message('feature.notifications.relayUrl'), url: true }] },
   // a479: a plain switch, no fields; hidden until the Owner turns it on.
   { id: 'thinkingDisplay', title: message('feature.thinkingDisplay.title'), fields: [] },
-  // docs/architecture/opencode-seat.md: may an OpenCode seat run on the $100 credit. Default off; developer distribution only (usage/http-api.mjs).
-  { id: 'openCodeCredit', title: message('feature.openCodeCredit.title'), fields: [] },
+  // docs/architecture/opencode-seat.md "The key": may an OpenCode seat run on the user's Gemini API key. The key has its own file
+  // (keyFile): older versions refuse a settings.json with an unknown field but never open that file.
+  { id: 'openCodeCredit', title: message('feature.openCodeCredit.title'), keyFile: 'opencode-key.json',
+    fields: [{ key: 'apiKey', label: message('feature.openCodeCredit.apiKey'), secret: true, pattern: /^[\x21-\x7e]{1,512}$/u }],
+    guide: { steps: [message('feature.openCodeCredit.guide.1'), message('feature.openCodeCredit.guide.2'), message('feature.openCodeCredit.guide.3'), message('feature.openCodeCredit.guide.4')],
+      link: { label: message('feature.openCodeCredit.guide.link'), url: 'https://aistudio.google.com/apikey' } } },
 ]
 // Features added after the first release; a stored file without them gains their disabled default.
 const lateFeatures = ['thinkingDisplay', 'openCodeCredit']
@@ -58,6 +62,7 @@ function validateValues(feature, values) {
       throw new FeatureSettingsError('FEATURE_VALUE_INVALID', 400, message('feature.valueNotString'))
     }
     if (!value.trim()) continue
+    if (field.pattern && !field.pattern.test(value)) throw new FeatureSettingsError('FEATURE_VALUE_INVALID', 400, message('feature.valueFormat', { label: field.label }))
     if (field.url || field.domain) {
       let url
       try { url = new URL(field.domain ? `https://${value}` : value) }
@@ -86,6 +91,11 @@ export class FeatureSettings {
   }
 
   async initialize({ readOnly = false } = {}) {
+    const openCodeKey = await this.readKey(definition('openCodeCredit'))
+    if (openCodeKey.error) this.setError('openCodeCredit', openCodeKey.error)
+    // On without a key reads as off (never an unreadable settings file).
+    const withKey = settings => ({ ...settings, openCodeCredit: { enabled: settings.openCodeCredit.enabled && Boolean(openCodeKey.apiKey),
+      apiKey: openCodeKey.apiKey, revision: openCodeKey.revision } })
     let text
     try { text = await readFile(this.path, 'utf8') }
     catch (error) { if (error.code !== 'ENOENT') throw error }
@@ -111,7 +121,8 @@ export class FeatureSettings {
           const entry = settings[feature.id]
           if (!object(entry) || typeof entry.enabled !== 'boolean') throw new Error('FEATURE_SETTINGS_SHAPE')
           const { enabled, ...values } = entry
-          if (Object.keys(values).length !== feature.fields.length) throw new Error('FEATURE_SETTINGS_SHAPE')
+          if (Object.keys(values).length !== (feature.keyFile ? 0 : feature.fields.length)) throw new Error('FEATURE_SETTINGS_SHAPE')
+          if (feature.keyFile) continue
           validateValues(feature, values)
           if (enabled && !configured(feature, values)) {
             // 2026-11-27: "on with no relay URL" was the old direct-send state (an apns/config.json beside it); there is no direct send now, so it becomes off instead of a broken settings file.
@@ -120,8 +131,8 @@ export class FeatureSettings {
             switchedOffNotifications = true
           }
         }
-        this.settings = { ...settings, ...Object.fromEntries(missing.map(feature => [feature.id, {
-          enabled: false, ...Object.fromEntries(feature.fields.map(field => [field.key, ''])) }])) }
+        this.settings = withKey({ ...settings, ...Object.fromEntries(missing.map(feature => [feature.id, {
+          enabled: false, ...Object.fromEntries(feature.fields.map(field => [field.key, ''])) }])) })
         if ((missing.some(feature => feature.id !== 'openCodeCredit') || droppedWebPush || droppedOnePassword || droppedBridgeToken || switchedOffNotifications) && !readOnly) await this.save(this.settings)
       } catch (cause) {
         throw new FeatureSettingsError('FEATURE_SETTINGS_INVALID', 500, message('feature.settingsUnreadable'), cause)
@@ -136,10 +147,12 @@ export class FeatureSettings {
     ]
     for (const [id, key, name] of assignments) this.settings[id][key] = this.environment[name] ?? ''
     for (const feature of features) {
+      if (feature.keyFile) continue
       const { enabled, ...values } = this.settings[feature.id]
       validateValues(feature, values)
       this.settings[feature.id].enabled = feature.fields.length > 0 && configured(feature, values)
     }
+    this.settings = withKey(this.settings)
     await this.save(this.settings)
     return this.list()
   }
@@ -151,6 +164,7 @@ export class FeatureSettings {
         id: feature.id, title: feature.title, enabled: values.enabled,
         status: !configured(feature, values) ? 'unconfigured' : values.enabled ? 'enabled' : 'disabled',
         ...(this.errors.has(feature.id) ? { error: this.errors.get(feature.id) } : {}),
+        ...(feature.guide ? { guide: feature.guide } : {}),
         fields: feature.fields.map(field => ({
           key: field.key, label: field.label, secret: field.secret === true,
           value: field.secret ? '' : values[field.key], configured: Boolean(values[field.key].trim()),
@@ -186,6 +200,8 @@ export class FeatureSettings {
       }
       const values = input.values === undefined ? {} : { ...input.values }
       if (input.values !== undefined && !object(input.values)) throw new FeatureSettingsError('FEATURE_INPUT_INVALID', 400, message('feature.valuesFormat'))
+      // Spaces and line ends around a pasted key are removed first.
+      if (feature.keyFile && typeof values.apiKey === 'string') values.apiKey = values.apiKey.trim()
       validateValues(feature, values)
       const secret = feature.fields.find(field => field.secret)
       if (!allowSecretValues && feature.fields.some(field => field.secret && Object.hasOwn(values, field.key))) {
@@ -212,7 +228,10 @@ export class FeatureSettings {
         throw new FeatureSettingsError('FEATURE_UNCONFIGURED', 400, message('feature.unconfigured'))
       }
       const settings = { ...this.settings, [id]: next }
-      await this.save(settings)
+      if (feature.keyFile && Object.hasOwn(values, 'apiKey')) {
+        next.revision = next.apiKey ? randomUUID() : ''
+        await this.saveKey(feature, next, () => this.save(settings))
+      } else await this.save(settings)
       this.settings = settings
       if (id === 'routing') this.routingEpoch += 1
       this.setError(id, null)
@@ -228,11 +247,42 @@ export class FeatureSettings {
     return result
   }
 
+  keyPath(feature) { return join(dirname(this.path), feature.keyFile) }
+
+  // A missing file means no key; an unreadable one means no key plus the setting's error.
+  async readKey(feature) {
+    const none = { apiKey: '', revision: '' }
+    try {
+      const saved = JSON.parse(await readFile(this.keyPath(feature), 'utf8'))
+      if (!feature.fields[0].pattern.test(saved?.apiKey) || typeof saved.revision !== 'string' || !saved.revision) throw new Error('FEATURE_KEY_SHAPE')
+      return { apiKey: saved.apiKey, revision: saved.revision }
+    } catch (error) {
+      return error.code === 'ENOENT' ? none : { ...none, error: { code: 'FEATURE_KEY_UNREADABLE' } }
+    }
+  }
+
+  // The key file is written before settings.json; if that second write fails, the old key file is put back.
+  async saveKey(feature, { apiKey, revision }, save) {
+    const path = this.keyPath(feature)
+    let previous
+    try { previous = await readFile(path, 'utf8') }
+    catch (error) { previous = error.code === 'ENOENT' ? null : undefined }
+    await mkdir(dirname(path), { recursive: true, mode: 0o700 })
+    if (apiKey) await writeAtomic(path, { apiKey, revision })
+    else await rm(path, { force: true })
+    try { await save() }
+    catch (error) {
+      if (previous === null) await rm(path, { force: true })
+      else if (previous !== undefined) await writeFile(path, previous, { mode: 0o600 })
+      throw error
+    }
+  }
+
   async save(settings) {
     await mkdir(dirname(this.path), { recursive: true, mode: 0o700 })
     // An older server refuses a stored id it does not know, so the switch is on disk only while it is on: turning it off is the rollback step.
     const { openCodeCredit, ...rest } = settings
-    await writeFile(`${this.path}.tmp`, JSON.stringify(openCodeCredit?.enabled ? settings : rest) + '\n', { mode: 0o600 })
+    await writeFile(`${this.path}.tmp`, JSON.stringify(openCodeCredit?.enabled ? { ...rest, openCodeCredit: { enabled: true } } : rest) + '\n', { mode: 0o600 })
     await chmod(`${this.path}.tmp`, 0o600)
     await rename(`${this.path}.tmp`, this.path)
   }

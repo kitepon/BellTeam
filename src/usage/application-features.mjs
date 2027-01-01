@@ -120,7 +120,10 @@ export function createApplicationFeatures({ recoveryDelayMs = 30_000, services, 
         }
         if (id === 'thinkingDisplay') services.machineStream?.displayChanged()
         // opencode-seat.md "switch turned off": execution closes the idle credit seats (busy ones after their turn).
-        if (id === 'openCodeCredit') await services.transport?.openCodeCreditChanged?.(config.enabled)
+        // Not awaited: the save answers when the files are written, and an unreachable terminal never holds it (F3).
+        if (id === 'openCodeCredit') Promise.resolve(services.transport?.openCodeCreditChanged?.(config.enabled))
+          .catch(() => diagnostics.record({ code: 'SERVER_FEATURE_CONFIGURATION_FAILED', module: 'server', diagnostic_log: id }))
+          .catch(() => {})
       } catch (error) {
         await setError(id, error, epoch)
         throw error
