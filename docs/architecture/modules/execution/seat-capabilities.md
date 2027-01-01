@@ -79,19 +79,6 @@ Turbo baseline of `cursor-machine` / `grok-machine`: their ACP host starts with 
 - Before a delivery the seat is observed. A local hibernated record is resumed first by the restart-resume call (`require_existing_resume`, no model/effort/fast, so a settings compare cannot refuse it); if that fails, the ordinary `pty_send` goes on. Nothing is closed for this and no delivery is refused; an unreadable observation goes straight to `pty_send`.
 - Before and after the send, a seat whose `effective.auto_approve` reads `false` gets `set_auto_approve` only (a turn may be running). This covers seats already live, a failed control, and a record resumed inside `pty_send` (terminal seats, or hibernation between observe and send).
 
-```mermaid
-stateDiagram-v2
-  [*] --> Started: wakeNow / restart-resume (host auto_approve=false)
-  Started --> Ready: Turbo, control read back (auto_approve=true)
-  Started --> Asking: Turbo, control not effective -> log, seat kept
-  Started --> Ready: Plan / Supervised read back
-  Started --> Closed: Plan / Supervised not effective -> pty_close, SEAT_MODE_NOT_EFFECTIVE
-  Asking --> Ready: next delivery reads false -> set_auto_approve
-  Asking --> Asking: control fails -> log, words still sent
-  Ready --> Hibernated: idle close
-  Hibernated --> Started: delivery, local -> resume-only agent_launch
-  Hibernated --> Asking: delivery, resume failed or terminal seat -> pty_send, then set_auto_approve
-  Closed --> Started: next wake
-```
+BellTeam keeps no state for this. The mode is read back from the seat (`effective.auto_approve`) at each launch and delivery; a Plan or Supervised seat that does not read back is closed with `pty_close` and refused (`SEAT_MODE_NOT_EFFECTIVE`), and an idle close or hibernation is followed by the resume-only launch above.
 
 Claude Plan (Aiterm 0.70.137+): Plan is `set_permission_mode plan` followed by `set_auto_approve {enabled}`, so Turbo vs Supervised is an independent choice during Plan and both `effective.mode === 'plan'` and `effective.auto_approve === !supervised` must read back before first input (Aiterm keeps the Owner `ExitPlanMode` approval). A receiver below 0.70.137 rejects the control or reads auto_approve differently, so Claude Plan is refused there (`SEAT_MODE_NOT_EFFECTIVE`) instead of pretending. Outside Plan, Supervised is `default` and Turbo is `bypassPermissions`. Clients read observed state from `seat-inspection.effective` only; the `set_modes` fields are unchanged.

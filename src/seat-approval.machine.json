@@ -1,0 +1,29 @@
+{
+  "id": "execution-seat-approval",
+  "version": "1",
+  "initial": "open",
+  "states": {
+    "open": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "One prompt occurrence waits for an answer; ends by an answer (app, card or timeout auto-deny) or when the prompt or its seat is gone. Every tick looks again; the timeout is judged by the tick, because it depends on whether a card or a viewer exists.",
+      "on": {
+        "ANSWERED": {
+          "target": "answered"
+        },
+        "GONE": {
+          "target": "gone"
+        }
+      }
+    },
+    "answered": {
+      "type": "final",
+      "description": "The answer was sent to this prompt; a later answer is refused."
+    },
+    "gone": {
+      "type": "final",
+      "description": "The prompt ended another way; no answer is sent."
+    }
+  }
+}
