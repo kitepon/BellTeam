@@ -5,6 +5,8 @@ import { connect as netConnect } from 'node:net'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { appendFile, chmod, lstat, mkdir, mkdtemp, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import definition from './run.machine.json' with { type: 'json' }
+import { createRunner } from '../diagrams/runner.mjs'
 
 export const RUN_ROOT = '/run/bellteam-server/auth-run'
 export const STATE_ROOT = '/srv/bellteam/state/auth-mediation/run-state' // persistent, owned by the child
@@ -14,9 +16,9 @@ const LOG_MAX = 1 << 20, LOG_LINE = 4096 // current.log rotates to previous.log 
 const HEARTBEAT_MS = 15000, MAX_RUNS = 4, STDERR_MAX = 65536, DEFAULT_SECONDS = 3600, MAX_SECONDS = 86400, DEFAULT_IN = 4 * 2 ** 30
 const PATH_ENV = '/srv/bellteam/shared/tools/age/bin:/srv/bellteam/shared/tools/cloudflared/bin:/usr/local/bin:/usr/bin:/bin'
 const refuse = message => Object.assign(new Error(message), { code: 'RUN_REFUSED' })
-const live = new Map() // run id -> { item, kill, done, survive, holder, attach }
+const live = new Map() // run id -> { item, run (state machine auth-run), done, survive, holder }
 
-export const stopRuns = item => { for (const run of live.values()) if (!item || run.item === item) run.kill() }
+export const stopRuns = item => { for (const slot of live.values()) if (!item || slot.item === item) slot.run.send({ type: 'STOP' }) }
 // The child's own end (disconnect, SIGTERM, a row exchange): every command dies and its folder is removed before the process goes.
 // A run_survive run (README F25) lives in the run host and outlives its caller's stream; the host lists them for the child's reconcile.
 export const liveRuns = () => [...live.values()].map(({ item, holder, survive }) => ({ item, holder, survive }))
@@ -75,11 +77,13 @@ export function planRun(fields) {
 
 // A survive run that is still alive takes a new stream (the caller came back after a Body swap); only the caller that started it may. Returns false when no such run lives.
 export async function attachRun(item, holder, stream, { connect = netConnect } = {}) {
-  const run = [...live.values()].find(r => r.item === item && r.survive)
-  if (!run) return false
-  if (run.holder !== holder || !run.attach) throw refuse('This key is already in use.') // no attach yet: that run is still starting
+  const slot = [...live.values()].find(r => r.item === item && r.survive)
+  if (!slot) return false
+  if (slot.holder !== holder || slot.run.value === 'starting' || slot.run.value === 'stop_requested') throw refuse('This key is already in use.') // that run is still starting
   const socket = await new Promise((resolve, reject) => { const s = connect({ path: stream, allowHalfOpen: true }); s.once('connect', () => resolve(s)); s.once('error', () => reject(refuse('The caller is gone.'))) })
-  run.attach(socket)
+  // The run can end during the connect. Not false: the run host would start a new command on this stream, which the listener accepts only once.
+  if (slot.run.value === 'ended') { socket.destroy(); throw refuse('This run has just ended.') }
+  slot.run.send({ type: 'ATTACH', stream: socket })
   return true
 }
 
@@ -93,7 +97,17 @@ export async function startRun(plan, { item, stream, onEnd, holder = null, spawn
   if (counted && [...live.values()].filter(run => run.counted).length >= MAX_RUNS) throw refuse('Too many runs are in progress.')
   let finish; const done = new Promise(resolve => { finish = resolve })
   // Reserved before the first await, so concurrent starts see it and a stop during startup is not lost.
-  const id = Symbol(), slot = { item, counted, survive: plan.survive, holder, done, attach: null, stopped: false, kill: () => { slot.stopped = true } }
+  // The actions work on what exists once the command is spawned; the machine sends them only from then on.
+  let child = null, out = null, killed = null // out: where frames go now; a survive run may have none (its caller is gone) and drops the output
+  const watch = s => { const lost = () => { if (out !== s) return; out = null; run.send({ type: 'STREAM_LOST' }) }; s.on('close', lost); s.on('error', lost) } // only the current stream counts: a replaced one closes later
+  const swapStream = ({ stream: next }) => { const old = out; out = next; watch(next); try { old?.destroy() } catch {} }
+  const kill = (_event, { reason }) => {
+    killed ??= reason
+    try { child.stdout?.resume(); child.stderr?.resume() } catch {}
+    try { process.kill(-child.pid, 'SIGKILL') } catch { try { child.kill('SIGKILL') } catch {} }
+  }
+  const run = createRunner(definition, { guards: { survive: () => plan.survive }, actions: { kill, swapStream } })
+  const id = Symbol(), slot = { item, counted, survive: plan.survive, holder, done, run }
   live.set(id, slot)
   const release = () => { live.delete(id); finish() }
   const dir = await mkdir(root, { recursive: true, mode: 0o700 }).then(() => mkdtemp(join(root, 'run-'))).catch(error => { release(); throw error })
@@ -119,30 +133,22 @@ export async function startRun(plan, { item, stream, onEnd, holder = null, spawn
     }
     socket = await new Promise((resolve, reject) => { const s = connect({ path: stream, allowHalfOpen: true }); s.once('connect', () => resolve(s)); s.once('error', () => reject(refuse('The caller is gone.'))) })
     const log = plan.log ? await openRunLog(logRoot, folder, plan.secrets, logMax) : null // before spawn: an await after it could miss the child's close
-    if (slot.stopped) throw refuse('This key was stopped.') // no await between this check and the spawn
-    const child = spawn(plan.argv[0], plan.argv.slice(1), { env, cwd: dir, detached: true, stdio: [plan.stdin || plan.prefix ? 'pipe' : 'ignore', 'pipe', 'pipe'] }) // own process group: a kill reaches what the command started
+    if (run.value === 'stop_requested') throw refuse('This key was stopped.') // no await between this check and the spawn
+    child = spawn(plan.argv[0], plan.argv.slice(1), { env, cwd: dir, detached: true, stdio: [plan.stdin || plan.prefix ? 'pipe' : 'ignore', 'pipe', 'pipe'] }) // own process group: a kill reaches what the command started
     await new Promise((resolve, reject) => { child.once('spawn', resolve); child.once('error', () => reject(refuse('The command cannot start.'))) })
     log?.note(`start pid ${child.pid}`)
-    const started = Date.now(); let bytesIn = 0, bytesOut = 0, ended = false, killed = null, out = socket // out: where frames go now; a survive run may have none (its caller is gone) and drops the output
-    const kill = reason => {
-      if (ended) return
-      killed ??= reason ?? 'stopped'
-      try { child.stdout?.resume(); child.stderr?.resume() } catch {}
-      try { process.kill(-child.pid, 'SIGKILL') } catch { try { child.kill('SIGKILL') } catch {} }
-    }
-    // A stream that ends kills the run (hangup), except a survive run: it detaches and a later attach takes the next stream.
-    const watch = s => { const lost = () => { if (out === s) out = null; if (!plan.survive) kill('hangup') }; s.on('close', lost); s.on('error', lost) }
-    const attach = next => { const old = out; out = next; watch(next); try { old?.destroy() } catch {} }
-    Object.assign(slot, { kill, attach }); record(child.pid)
-    if (slot.stopped) kill() // a stop that came between the spawn and here
+    const started = Date.now(); let bytesIn = 0, bytesOut = 0
+    out = socket
+    record(child.pid)
+    run.send({ type: 'SPAWNED' }) // a stop that came between the spawn and here kills now
     // A heartbeat frame (tag 4, empty) every 15 s: when the caller is gone, the relay's write fails and it closes the stream, so a silent long-lived command (cloudflared) still ends with its caller.
     const beat = setInterval(() => { try { out?.write(frame(4, Buffer.alloc(0))) } catch {} }, HEARTBEAT_MS)
-    const timer = plan.seconds ? setTimeout(() => kill('time'), plan.seconds * 1000) : null
+    const timer = plan.seconds ? setTimeout(() => run.send({ type: 'TIME_LIMIT' }), plan.seconds * 1000) : null
     if (child.stdin) {
       child.stdin.on('error', () => {})
       if (plan.prefix) child.stdin.write(plan.prefix.endsWith('\n') ? plan.prefix : plan.prefix + '\n')
       if (plan.stdin) {
-        socket.on('data', chunk => { bytesIn += chunk.length; if (bytesIn > plan.bytesIn) return kill('size'); if (!child.stdin.write(chunk)) { socket.pause(); child.stdin.once('drain', () => socket.resume()) } })
+        socket.on('data', chunk => { bytesIn += chunk.length; if (bytesIn > plan.bytesIn) return run.send({ type: 'INPUT_LIMIT' }); if (!child.stdin.write(chunk)) { socket.pause(); child.stdin.once('drain', () => socket.resume()) } })
         socket.on('end', () => child.stdin.end())
       } else child.stdin.end()
     }
@@ -159,12 +165,13 @@ export async function startRun(plan, { item, stream, onEnd, holder = null, spawn
     child.stderr.on('data', chunk => { log?.err.push(chunk); if (errSize >= STDERR_MAX) return; let text = chunk.subarray(0, STDERR_MAX - errSize); errSize += text.length; text = Buffer.from(plan.secrets.reduce((all, s) => all.split(s).join('[redacted]'), text.toString('latin1')), 'latin1'); out?.write(frame(2, text)) })
     watch(socket)
     child.once('close', async (code, signal) => {
-      if (ended) return; ended = true; clearTimeout(timer); clearInterval(beat); live.delete(id)
+      if (run.value === 'ended') return
+      run.send({ type: 'CLOSED' }); clearTimeout(timer); clearInterval(beat); live.delete(id)
       const exit = killed ? 124 + (killed === 'hangup' ? 0 : 1) : code ?? 128, summary = { exit, reason: killed ?? (signal ? 'signal' : 'exit'), bytes_in: bytesIn, bytes_out: bytesOut, seconds: Math.round((Date.now() - started) / 1000) }
       try { out?.write(frame(3, Buffer.from(String(exit)))); out?.end() } catch {}
       if (log) { log.out.flush(); log.err.flush(); log.note(`end exit ${exit} reason ${summary.reason} seconds ${summary.seconds}`); await log.close() }
       await cleanup(); finish()
       onEnd?.(summary)
     })
-  } catch (error) { socket?.destroy(); await cleanup(); release(); throw error }
+  } catch (error) { run.send({ type: 'SETUP_FAILED' }); socket?.destroy(); await cleanup(); release(); throw error }
 }

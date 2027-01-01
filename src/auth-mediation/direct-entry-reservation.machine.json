@@ -1,0 +1,228 @@
+{
+  "id": "direct-entry-reservation",
+  "version": "1",
+  "initial": "waiting",
+  "states": {
+    "waiting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The seat waits for the device of the tuple to claim it. Ends by the proof, the reservation time (TIMEOUT) or the seat leaving (ABORT); the timer stays in the code because the time is a parameter.",
+      "on": {
+        "BIND": {
+          "target": "bound"
+        },
+        "ORIGIN_MISSING": {
+          "target": "ended",
+          "actions": [
+            {
+              "type": "answer",
+              "params": {
+                "status": "unavailable"
+              }
+            }
+          ]
+        },
+        "ORIGIN_MISMATCH": {
+          "target": "ended",
+          "actions": [
+            {
+              "type": "answer",
+              "params": {
+                "status": "target_mismatch"
+              }
+            }
+          ]
+        },
+        "TIMEOUT": {
+          "target": "ended",
+          "actions": [
+            {
+              "type": "answer",
+              "params": {
+                "status": "denied"
+              }
+            }
+          ]
+        },
+        "ABORT": {
+          "target": "ended",
+          "actions": [
+            {
+              "type": "answer",
+              "params": {
+                "status": "unavailable"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "bound": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A provider session with the device proof is listed or claimed; nothing is spent. Ends by its messages, its close, TIMEOUT or ABORT.",
+      "on": {
+        "HUMAN": {
+          "target": "ended",
+          "actions": [
+            {
+              "type": "answer",
+              "params": {
+                "status": "human_required"
+              }
+            }
+          ]
+        },
+        "MISMATCH": {
+          "target": "ended",
+          "actions": [
+            {
+              "type": "answer",
+              "params": {
+                "status": "target_mismatch"
+              }
+            }
+          ]
+        },
+        "SPEND_DENIED": {
+          "target": "ended",
+          "actions": [
+            {
+              "type": "answer",
+              "params": {
+                "status": "denied"
+              }
+            }
+          ]
+        },
+        "SPENT": {
+          "target": "spent"
+        },
+        "SESSION_CLOSED": {
+          "target": "ended",
+          "actions": [
+            {
+              "type": "answer",
+              "params": {
+                "status": "unavailable"
+              }
+            }
+          ]
+        },
+        "ABORT": {
+          "target": "ended",
+          "actions": [
+            {
+              "type": "answer",
+              "params": {
+                "status": "unavailable"
+              }
+            }
+          ]
+        },
+        "TIMEOUT": {
+          "target": "ended",
+          "actions": [
+            {
+              "type": "answer",
+              "params": {
+                "status": "denied"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "spent": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The one-use approval is spent and stays spent. Ends with the custody read and the send, or by the session close, TIMEOUT or ABORT.",
+      "on": {
+        "CUSTODY_FAILED": {
+          "target": "ended",
+          "actions": [
+            {
+              "type": "answer",
+              "params": {
+                "status": "unavailable"
+              }
+            }
+          ]
+        },
+        "SENT": {
+          "target": "ended",
+          "actions": [
+            {
+              "type": "answer",
+              "params": {
+                "status": "indeterminate"
+              }
+            }
+          ]
+        },
+        "SEND_FAILED": {
+          "target": "ended",
+          "actions": [
+            {
+              "type": "answer",
+              "params": {
+                "status": "indeterminate"
+              }
+            }
+          ]
+        },
+        "SESSION_CLOSED": {
+          "target": "ended",
+          "actions": [
+            {
+              "type": "answer",
+              "params": {
+                "status": "indeterminate"
+              }
+            }
+          ]
+        },
+        "ABORT": {
+          "target": "ended",
+          "actions": [
+            {
+              "type": "answer",
+              "params": {
+                "status": "indeterminate"
+              }
+            }
+          ]
+        },
+        "TIMEOUT": {
+          "target": "ended",
+          "actions": [
+            {
+              "type": "answer",
+              "params": {
+                "status": "indeterminate"
+              }
+            }
+          ]
+        },
+        "MISMATCH": {
+          "target": "ended",
+          "actions": [
+            {
+              "type": "answer",
+              "params": {
+                "status": "target_mismatch"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "ended": {
+      "type": "final",
+      "description": "The first end wins. A SPENT that arrives here changes nothing: the grant is used and nothing is sent."
+    }
+  }
+}
