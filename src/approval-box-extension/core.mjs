@@ -9,6 +9,7 @@ import { toViewDecision, summarize, attachmentView } from './origin-view.mjs'
 import { entitlementFrom, cacheMillis } from './entitlement.mjs'
 import { createRunner } from '../diagrams/runner.mjs'
 import connectMachine from './connect.machine.json' with { type: 'json' }
+import streamMachine from './stream.machine.json' with { type: 'json' }
 import { createSecretMirror } from './secret-mirror.mjs'
 import { answeredAttachTarget, attachTarget, filedLabel, phaseClose, planLink, targetChart } from './link-plan.mjs'
 import { describeAction, keysOf, judgeReceipt, UNKNOWN_REISSUE_MS } from './operations.mjs'
@@ -30,7 +31,10 @@ const sameJstDay = (iso, now) => typeof iso === 'string' && Math.floor((Date.par
 export function createApprovalBoxExtensionCore({ client = createApprovalBoxClient(), now = Date.now, stateDir = STATE_DIR, files = fileOps, streamBackoffMs = 1000, effectTimeoutMs = 60_000, sendTimeoutMs = 20_000, scanBudgetMs = 20_000 } = {}) {
   let session, rows = null, pairing = null, entitlement = null, entitlementAt = 0, roster = null, rosterAt = 0
   let lastOwnerScan = -Infinity
-  let seq = 0, ring = [], dirty = new Set(), caughtUp = false, lastCatchUp = 0, epoch = 1, fullDone = 0, stream = null, lastEventId = null
+  let seq = 0, ring = [], dirty = new Set(), lastCatchUp = 0, stream = null, lastEventId = null
+  // stream.machine.json says whether the event stream is open and what the catch-up owes; `stream` is only its abort handle.
+  const streamRunner = createRunner(streamMachine)
+  const move = type => streamRunner.send({ type })
   // connect.machine.json says where the session and the pairing request stand; `session` and `pairing` hold only their data.
   const connectRunner = createRunner(connectMachine)
   const send = type => connectRunner.send({ type })
@@ -228,13 +232,14 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   }
 
   // ---- Approval Box events held by the child (SSE), buffered with a sequence number
-  // A full catch-up (every answered page) is owed until one completes for the current epoch (README "Catch-up depth").
-  const oweFull = () => { epoch++; caughtUp = false }
-  const stopStream = () => { stream?.abort(); stream = null }
+  // A full catch-up (every answered page) is owed until one completes without a gap meanwhile (README "Catch-up depth").
+  const oweFull = () => move('GAP')
+  const stopStream = () => { stream?.abort(); stream = null; move('STOP') }
   const ensureStream = () => {
-    if (stream || !session || released.signal.aborted) return
+    if (streamRunner.value.stream !== 'closed' || !session || released.signal.aborted) return
     const controller = new AbortController(), token = session.token
     stream = controller
+    move('OPENED')
     void (async () => {
       let backoff = streamBackoffMs
       while (!controller.signal.aborted) {
@@ -249,10 +254,11 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
             if (ring.length > RING) ring.shift()
           }
           diag('stream_end', {})
-        } catch (error) { diag('stream_error', { code: error?.code ?? null, status: error?.status ?? null }); if (error?.status === 401) { send('STREAM_REFUSED'); stream = null; return } }
+        } catch (error) { diag('stream_error', { code: error?.code ?? null, status: error?.status ?? null }); if (error?.status === 401) { send('STREAM_REFUSED'); if (!controller.signal.aborted) { move('REFUSED'); stream = null } return } }
         if (controller.signal.aborted) return
-        oweFull() // a gap: read the whole list once more
+        move('ENDED'); oweFull() // a gap: read the whole list once more
         await sleep(backoff, controller.signal); backoff = Math.min(backoff * 2, 30_000)
+        if (!controller.signal.aborted) move('DELAY_OVER')
       }
     })()
   }
@@ -377,8 +383,12 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     if (closeFailure) throw closeFailure
   }
 
+  // one pass; a pass that throws leaves what was owed
   const catchUp = async effect => {
-    const started = epoch, full = fullDone < started
+    move('PASS_STARTED')
+    try { return await readLists(effect, streamRunner.value.catchup === 'readingFull') } catch (error) { move('PASS_FAILED'); throw error }
+  }
+  const readLists = async (effect, full) => {
     let pages = 0, complete = false
     const list = await loadRows()
     for (const status of ['pending,held']) {
@@ -420,9 +430,8 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     } while (cursor)
     list.filter(row => row.state === 'linked' || row.state === 'diverged' || row.state === 'deferred').forEach(row => dirty.add(row.decisionId))
     ;(await secretMirror.openDecisionIds()).forEach(id => dirty.add(id)) // F11: an answer or cancel the stream missed
-    if (epoch === started) { // a gap or a new session during this pass leaves the next tick to read again
-      if (full && complete) fullDone = started
-      caughtUp = true; lastCatchUp = now()
+    if (streamRunner.value.catchup.startsWith('reading')) { // a gap or a new session during this pass leaves the next tick to read again
+      move(full && !complete ? 'PASS_PARTIAL' : 'PASS_COMPLETE'); lastCatchUp = now()
     }
     return { full, pages }
   }
@@ -680,8 +689,8 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       ensureStream()
       const fresh = ring.filter(event => event.seq > since), upto = seq // taken together: an event that lands while this tick awaits stays unread for the next one (K-NRHM4F)
       fresh.forEach(event => { recoveryOnly.delete(event.id); dirty.add(event.id) })
-      const catching = !caughtUp || now() - lastCatchUp > CATCH_UP_MS
-      if (catching) { const began = now(); const depth = await catchUp(effect); diag('catch_up', { ...depth, dirty: dirty.size, ms: now() - began }) }
+      if (now() - lastCatchUp > CATCH_UP_MS) move('AGED')
+      if (['fullOwed', 'due'].includes(streamRunner.value.catchup)) { const began = now(); const depth = await catchUp(effect); diag('catch_up', { ...depth, dirty: dirty.size, ms: now() - began }) }
       await flushReports(effect)
       const memo = new Map()
       for (const id of [...dirty].slice(0, PER_TICK)) {
