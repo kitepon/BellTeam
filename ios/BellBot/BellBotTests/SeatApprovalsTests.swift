@@ -37,4 +37,79 @@ final class SeatApprovalsTests: XCTestCase {
         guard case .targeted(let topics, let bots, _) = event.scope else { return XCTFail("seat_approvals must stay a targeted event") }
         XCTAssertEqual(topics, [.seatApprovals]); XCTAssertEqual(bots, ["bot-1"])
     }
+
+    // MARK: one card's life (seat-approval.machine.json)
+
+    private static let waiting = #"{"approvals":[{"id":"sa-1","botId":"bot-1","harness":"claude","choices":[{"decision":"deny","label":"許可しない"}]}]}"#
+
+    @MainActor
+    private func makeModel() async throws -> (SeatApprovalsModel, BellAPI, SeatApproval) {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [SeatApprovalsProtocol.self]
+        let api = BellAPI(baseURL: URL(string: "https://seat-approvals.test.invalid")!, session: URLSession(configuration: configuration),
+                          diagnostics: BellDiagnostics(onReport: { _, _, _, _ in }), cookieStorage: configuration.httpCookieStorage!)
+        SeatApprovalsProtocol.reset(list: Self.waiting)
+        let model = SeatApprovalsModel()
+        try await model.refresh(api: api)
+        return (model, api, try XCTUnwrap(model.items.first))
+    }
+
+    @MainActor
+    func testASecondPressWhileSendingIsNothingAndAnAnsweredCardIsGone() async throws {
+        let (model, api, approval) = try await makeModel()
+        SeatApprovalsProtocol.reset(list: #"{"approvals":[]}"#)
+        let first = Task { await model.answer(approval, decision: "deny", api: api) }
+        while model.sending.isEmpty { await Task.yield() }
+        await model.answer(approval, decision: "deny", api: api)
+        await first.value
+        XCTAssertEqual(SeatApprovalsProtocol.posts, 1)
+        XCTAssertEqual(model.items, []); XCTAssertEqual(model.sending, []); XCTAssertEqual(model.failures, []); XCTAssertEqual(model.notices, [:])
+    }
+
+    @MainActor
+    func testAFailedAnswerKeepsTheCardAndTheNextPressSendsAgain() async throws {
+        let (model, api, approval) = try await makeModel()
+        SeatApprovalsProtocol.reset(answer: 502, list: Self.waiting)
+        await model.answer(approval, decision: "deny", api: api)
+        XCTAssertEqual(model.items.map(\.id), ["sa-1"]); XCTAssertEqual(model.sending, []); XCTAssertEqual(model.failures, ["sa-1"])
+        SeatApprovalsProtocol.reset(answer: 409, list: #"{"approvals":[]}"#)
+        await model.answer(approval, decision: "deny", api: api)
+        XCTAssertEqual(SeatApprovalsProtocol.posts, 1)
+        XCTAssertEqual(model.items, []); XCTAssertEqual(model.failures, [])
+        XCTAssertEqual(model.notices, ["bot-1": SeatApprovalsModel.Words.closed])
+    }
+
+    @MainActor
+    func testAFailureIsForgottenWhenTheListNoLongerHoldsTheApproval() async throws {
+        let (model, api, approval) = try await makeModel()
+        SeatApprovalsProtocol.reset(answer: 502, list: Self.waiting)
+        await model.answer(approval, decision: "deny", api: api)
+        SeatApprovalsProtocol.reset(list: #"{"approvals":[]}"#)
+        try await model.refresh(api: api)
+        XCTAssertEqual(model.failures, [])
+        SeatApprovalsProtocol.reset(list: Self.waiting)
+        try await model.refresh(api: api)
+        XCTAssertEqual(model.failures, [], "the card comes back waiting")
+    }
+}
+
+private final class SeatApprovalsProtocol: URLProtocol {
+    private static let lock = NSLock()
+    private static var answer = 200, list = "", count = 0
+    static var posts: Int { lock.withLock { count } }
+    static func reset(answer: Int = 200, list: String) { lock.withLock { (self.answer, self.list, count) = (answer, list, 0) } }
+
+    override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "seat-approvals.test.invalid" }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        let (status, body): (Int, String) = Self.lock.withLock {
+            guard request.httpMethod == "POST" else { return (200, Self.list) }
+            Self.count += 1
+            return (Self.answer, #"{"status":"answered"}"#)
+        }
+        client?.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: ["Content-Type": "application/json"])!, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Data(body.utf8))
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() {}
 }

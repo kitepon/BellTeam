@@ -14,17 +14,7 @@
 - 各カードの状態：待ち → 送信中 → （200）消える／（409）読み直して消え「別の場所で答えられたか、もう承認待ちではありません。」を出す／（400・404・502・つながらない）カードを残して「いまは送れませんでした。もう一度押してください。」。送信中は2つのボタンを押せない。同じ答えを自動で再送しない（非冪等）。
 - 読み直しの失敗は、次のSSEか次の前面復帰で取り直す。サーバーがまだ路を持たない（404）時は、空として扱い、診断には出さない。それ以外の失敗は一覧を保ち、診断へ1件送る。
 
-```mermaid
-stateDiagram-v2
-  [*] --> Waiting: GET が返した
-  Waiting --> Sending: 押した
-  Sending --> [*]: 200（読み直しで消える）
-  Sending --> Closed: 409（読み直す）
-  Sending --> Failed: 400・404・502・通信失敗
-  Failed --> Sending: もう一度押す
-  Closed --> [*]
-  Waiting --> [*]: 読み直しで一覧から消えた
-```
+状態の図：`apple-seat-approval`（[seat-approval.machine.json](../../../../ios/BellBot/BellBot/Core/seat-approval.machine.json)、`node diagrams/bin/diagrams.mjs show apple-seat-approval`）。
 
 ## 画面
 

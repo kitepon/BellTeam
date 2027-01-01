@@ -2,7 +2,7 @@
 
 担当：ラピ。Apple各画面と配布。
 
-部品・接続・データの流れの図は[module.c4](module.c4)（`node diagrams/bin/diagrams.mjs show` で一覧、`show <id>` で1枚）。状態遷移の図は各ページに残る。ほかの資料は[iOS README](../../../../ios/BellBot/README.md)と[iPad設計](../../../ipad-app.md)、実装はios/BellBot。
+部品・接続・データの流れの図は[module.c4](module.c4)（`node diagrams/bin/diagrams.mjs show` で一覧、`show <id>` で1枚）。状態遷移はSwiftの隣の`*.machine.json`で、コードがそれを読んで動く（図は`show <機械のid>`）。ほかの資料は[iOS README](../../../../ios/BellBot/README.md)と[iPad設計](../../../ipad-app.md)、実装はios/BellBot。
 
 範囲を絞ったページ：[予定一覧の取得](schedule-list.md)、[メンバー画像の保存と表示の更新](avatar-save-display.md)、[一覧の再取得の赤字](list-refresh-error.md)、[通信失敗の診断で残す経路の型](diagnostic-routes.md)。
 

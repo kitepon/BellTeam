@@ -48,6 +48,7 @@
 		17C9189FABBBEEAA32DC682E /* StoreKitTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 847040873E4AA72CFA437663 /* StoreKitTest.framework */; };
 		186A0863F9D4F126C05C7A6D /* JobTitlesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58715E4CF4938FCB07FE2D5F /* JobTitlesTests.swift */; };
 		1A2F7AA41FD24E7732272C61 /* McpInventoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0946B14F79A2C2B67E8B8E26 /* McpInventoryTests.swift */; };
+		1B2AF8B8F88B3AB4ACFDBA17 /* seat-approval.machine.json in Resources */ = {isa = PBXBuildFile; fileRef = 65694444972A88EF6CCBD94A /* seat-approval.machine.json */; };
 		1C6579253FE8FA670475A823 /* ApprovalsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1944A57E482DF484C82340C9 /* ApprovalsView.swift */; };
 		1CC218461C68AD39DC83D02F /* Intents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F7AFDC6BC1AC218DA4FCDCE2 /* Intents.framework */; };
 		1D0987B137B1F5F6708F731C /* CommunicationNotification.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D0FF407A73C66DA6E4E20B8 /* CommunicationNotification.swift */; };
@@ -441,6 +442,7 @@
 		604DBAED5DA63D267AA48720 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		609C0F6E02EA425EE5F83EA3 /* UserRulesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserRulesView.swift; sourceTree = "<group>"; };
 		6105A5B0589F52BE5CD1EC05 /* SSHHostKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHHostKey.swift; sourceTree = "<group>"; };
+		65694444972A88EF6CCBD94A /* seat-approval.machine.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "seat-approval.machine.json"; sourceTree = "<group>"; };
 		66A26CF8840BC42D2E270C99 /* AuthSetupOrderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthSetupOrderingTests.swift; sourceTree = "<group>"; };
 		6781B9CADD0605237013A956 /* TerminalsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalsView.swift; sourceTree = "<group>"; };
 		67DDD3A5EEA55B3EB2537B92 /* SettingsHome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsHome.swift; sourceTree = "<group>"; };
@@ -795,6 +797,7 @@
 				43B85C09709D34D193D11AD7 /* RatchetRules.swift */,
 				433D1F91A9177540E9A9C5A3 /* RateLimitFallback.swift */,
 				98C9F91EAD929BE2C4EBB70F /* RunningExclusions.swift */,
+				65694444972A88EF6CCBD94A /* seat-approval.machine.json */,
 				56707FD3194296636352CA03 /* SeatApprovals.swift */,
 				67EDA70709C779B0E57B0F2D /* SeatCapabilities.swift */,
 				54F3C994CE6911399B2DDC8E /* ServerLogin.swift */,
@@ -1296,6 +1299,7 @@
 				F7A76AA0BC0FB04964858F52 /* InfoPlist.xcstrings in Resources */,
 				12606CF476EED868D02A7131 /* Localizable.xcstrings in Resources */,
 				15ABF72E470915D08210186C /* product.json in Resources */,
+				1B2AF8B8F88B3AB4ACFDBA17 /* seat-approval.machine.json in Resources */,
 				7B634FDD47404E3AD5EAB926 /* server-installation.en.md in Resources */,
 				BC19A6B5DD7F3EEC8B91E04F /* server-installation.md in Resources */,
 			);
