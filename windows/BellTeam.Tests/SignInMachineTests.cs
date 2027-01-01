@@ -6,7 +6,7 @@ namespace BellTeam.Tests;
 // The sign-in machines of the Windows app: the moves the screens rely on.
 public sealed class SignInMachineTests
 {
-    private static StateMachineRunner Of(string id) => new(StateMachines.Load(id, typeof(StaleRead).Assembly));
+    private static StateMachineRunner Of(string id) => new(StateMachines.Load(id, typeof(LatticeReminderModel).Assembly));
     private static string At(StateMachineRunner machine) => machine.Value.GetValue<string>();
 
     [Fact]

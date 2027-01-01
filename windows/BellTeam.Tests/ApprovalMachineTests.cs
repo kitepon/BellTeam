@@ -6,7 +6,7 @@ namespace BellTeam.Tests;
 // The Approval Box machines: the moves the window relies on.
 public sealed class ApprovalMachineTests
 {
-    private static StateMachineRunner Of(string id) => new(StateMachines.Load(id, typeof(StaleRead).Assembly));
+    private static StateMachineRunner Of(string id) => new(StateMachines.Load(id, typeof(LatticeReminderModel).Assembly));
     private static string At(StateMachineRunner machine) => machine.Value.GetValue<string>();
 
     [Fact]

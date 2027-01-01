@@ -14,7 +14,7 @@ public sealed class LiveViewMachineTests
     [Theory]
     [InlineData("lattice-list", "old-server reconnecting login-required reading")]
     [InlineData("lattice-reminders", "saving saving-asked reading waiting reading idle")]
-    public void The_app_read_reaches_the_state_asked_for(string id, string path) => Walk(new(StateMachines.Load(id, typeof(StaleRead).Assembly)), path);
+    public void The_app_read_reaches_the_state_asked_for(string id, string path) => Walk(new(StateMachines.Load(id, typeof(LatticeReminderModel).Assembly)), path);
 
     private static void Walk(StateMachineRunner machine, string path)
     {
