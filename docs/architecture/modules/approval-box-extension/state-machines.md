@@ -22,22 +22,6 @@ Source: main c34e005ac. Every first version does what the code does today, mista
 | 7 | `telling.machine.json` | `toldAt` / `count` of the owner-lane telling | owner-told.json |
 | 8 | `entries.machine.json` | `inflight`, `failed` of `approval-box-entries.mjs` | memory |
 
-## 4. L20 step
-
-```mermaid
-stateDiagram-v2
-  [*] --> planned
-  planned --> issued: ISSUE
-  issued --> done: PROVEN
-  issued --> removed: REFUSED
-  issued --> planned: NOT_DISPATCHED [firstSend]
-  issued --> issued: TICK [reissueDue] / send
-  done --> [*]
-  removed --> [*]
-```
-
-- `reissueDue`: the action is still planned and 15 minutes passed since the last send. A batch of an older decision version is only observed.
-
 ## 5. relay row
 
 | From | Event | To |

@@ -240,7 +240,7 @@ stateDiagram-v2
 
 ### L20 recovery
 
-Implemented by `operations.mjs` (identity, receipt judgement) and `core.mjs#execute` (batch store `ops.json`). Parent dispatch: [lattice-child.md](../runtime/lattice-child.md#l20-admission-and-recovery) · [effects 3–5](../runtime/approval-box-extension-child.md) · [L20 scope](../lattice/README.md).
+The states of a step are [step.machine.json](../../../../src/approval-box-extension/step.machine.json). Implemented by `operations.mjs` (identity, receipt judgement) and `core.mjs#execute` (batch store `ops.json`). Parent dispatch: [lattice-child.md](../runtime/lattice-child.md#l20-admission-and-recovery) · [effects 3–5](../runtime/approval-box-extension-child.md) · [L20 scope](../lattice/README.md).
 
 Each decision has at most one batch in `ops.json` (`{version: 1, batches: {<decisionId>: {version, steps: [{key, operationId, at, invocations[], issuedAt?, done?}]}}}`, written atomically beside `links.json`). `execute` writes a step with its operationId before the first send and each invocationId before its send, so a crash after a committed note observes the receipt on the next tick and never writes again. `links.json` (the row and handledVersion) is saved only after every step is proven, then the batch is removed; a crash between the two leaves a fully proven batch that the next tick removes after replanning finds nothing to do. `link` steps keep no operationId: `ownerLinkState` first, `link` only when the state is not `linked`; the call is idempotent and writes no chart.
 

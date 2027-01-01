@@ -1,0 +1,58 @@
+{
+  "id": "approval-box-link-step",
+  "version": "1",
+  "initial": "planned",
+  "states": {
+    "planned": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Saved in ops.json with its operationId, not sent. Ends at the tick that sends it, or with the batch when a newer decision version starts.",
+      "on": {
+        "ISSUE": {
+          "target": "issued",
+          "actions": {
+            "type": "send"
+          }
+        }
+      }
+    },
+    "issued": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Sent, no proof yet: observed by its receipt on each tick. Ends by the receipt, a refusal, or a proven zero first send. A tick sends it again under the same operationId once 15 minutes passed and the action is still planned; a batch of an older decision version is only observed.",
+      "on": {
+        "PROVEN": {
+          "target": "done"
+        },
+        "REFUSED": {
+          "target": "removed"
+        },
+        "NOT_DISPATCHED": {
+          "target": "planned",
+          "guard": {
+            "type": "firstSend"
+          },
+          "description": "The parent proved zero sends and no earlier send exists. After an earlier send the step stays issued, with that send's time."
+        },
+        "TICK": {
+          "guard": {
+            "type": "reissueDue"
+          },
+          "actions": {
+            "type": "send"
+          }
+        }
+      }
+    },
+    "done": {
+      "type": "final",
+      "description": "The receipt proves it. Kept until every step is proven and the row is saved, then removed with the batch."
+    },
+    "removed": {
+      "type": "final",
+      "description": "Refused or collided: nothing was written. The step is dropped and the next tick plans afresh."
+    }
+  }
+}

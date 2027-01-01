@@ -12,7 +12,7 @@ import connectMachine from './connect.machine.json' with { type: 'json' }
 import streamMachine from './stream.machine.json' with { type: 'json' }
 import { createSecretMirror } from './secret-mirror.mjs'
 import { answeredAttachTarget, attachTarget, filedLabel, linkState, phaseClose, planLink, targetChart } from './link-plan.mjs'
-import { describeAction, keysOf, judgeReceipt, UNKNOWN_REISSUE_MS } from './operations.mjs'
+import { describeAction, keysOf, judgeReceipt, stepNext, stepState } from './operations.mjs'
 import { WITHDRAW_REASON, holds, isOwnerLane, cardsToTell, adderOf, tellMessage, keyOf, TELL_PER_SCAN, cardsToWithdraw, withdrawKey, withdrawMessage } from './owner-lane.mjs'
 import { planRelay, relayAccepted, RELAY_MAX_AGE_MS, RELAY_ROW_KEEP_MS, RELAY_FEATURE_START } from './answer-relay.mjs'
 import { approvalsError } from '../approval-box-extension-protocol.mjs'
@@ -278,17 +278,20 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   const observe = async (effect, batch, step) => {
     const answer = await effect('lattice.ownerTaskReceipt', { projectId: step.at.projectId, operationId: step.operationId })
     const verdict = judgeReceipt({ at: step.at, projectId: step.at.projectId, operationId: step.operationId, invocations: step.invocations }, answer)
-    if (verdict === 'done') { step.done = true; await saveOps(); return true }
-    if (verdict !== 'unknown') { await dropStep(batch, step); process.stderr.write(`approval-box-extension link step ${verdict}\n`); throw fail('APPROVALS_EFFECT_REFUSED', 409) }
-    return false
+    if (verdict === 'unknown') return false
+    const { state } = stepNext(stepState(step), { type: verdict === 'done' ? 'PROVEN' : 'REFUSED' })
+    if (state === 'done') { step.done = true; await saveOps(); return true }
+    await dropStep(batch, step); process.stderr.write(`approval-box-extension link step ${verdict}\n`); throw fail('APPROVALS_EFFECT_REFUSED', 409)
   }
   const issue = async (effect, batch, step, action) => {
     const invocationId = randomUUID(), sentAt = step.issuedAt
     step.invocations.push(invocationId); step.issuedAt = now()
     await saveOps() // before the send: a crash after this line observes, never writes blind
     try { await effect('lattice.ownerTask', { projectId: action.projectId, args: action.args, input: action.input ?? null, operationId: step.operationId, invocationId }) } catch (error) {
-      if (error?.code === 'APPROVALS_NOT_DISPATCHED') { step.invocations.pop(); step.issuedAt = sentAt; await saveOps() } // the parent proved zero sends: the same operation may go again
-      else if (error?.code === 'APPROVALS_EFFECT_REFUSED') await dropStep(batch, step)
+      if (error?.code === 'APPROVALS_NOT_DISPATCHED') { // the parent proved zero sends: the same operation may go again
+        const { state } = stepNext(stepState(step), { type: 'NOT_DISPATCHED', sends: step.invocations.length })
+        step.invocations.pop(); step.issuedAt = state === 'issued' ? sentAt : undefined; await saveOps()
+      } else if (error?.code === 'APPROVALS_EFFECT_REFUSED' && stepNext(stepState(step), { type: 'REFUSED' }).state === 'removed') await dropStep(batch, step)
       throw error
     }
     if (!(await observe(effect, batch, step))) throw fail('APPROVALS_EFFECT_FAILED', 503) // sent, no proof yet: later ticks observe
@@ -296,14 +299,14 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   // An issued step is observed, never written again, until the proof comes; after UNKNOWN_REISSUE_MS without any it is issued again under the same operationId (a replay answers with the receipt).
   const settle = async (effect, batch, step, action) => {
     if (await observe(effect, batch, step)) return
-    if (action && now() - step.issuedAt >= UNKNOWN_REISSUE_MS) return issue(effect, batch, step, action)
+    if (stepNext(stepState(step), { type: 'TICK', action: Boolean(action), issuedAt: step.issuedAt, now: now() }).send) return issue(effect, batch, step, action)
     throw fail('APPROVALS_EFFECT_FAILED', 503)
   }
   const execute = async (effect, d, plan) => {
     const all = await loadOps()
     let batch = all[d.id]
     if (batch && batch.version !== d.version) { // an older version's steps are resolved first; the newer version never inherits them
-      for (const step of batch.steps.filter(item => !item.done && item.invocations.length)) await settle(effect, batch, step, null)
+      for (const step of batch.steps.filter(item => stepState(item) === 'issued')) await settle(effect, batch, step, null)
       batch = null
     }
     batch = all[d.id] = batch ?? { version: d.version, steps: [] }
@@ -318,10 +321,10 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
         continue
       }
       let step = batch.steps.find(item => item.key === keys[i])
-      if (step?.done) continue
+      if (step && stepState(step) === 'done') continue
       if (!step) { step = { key: keys[i], operationId: randomUUID(), at: describeAction(action), invocations: [] }; batch.steps.push(step); await saveOps() }
-      if (step.invocations.length) await settle(effect, batch, step, action)
-      else await issue(effect, batch, step, action)
+      if (stepState(step) === 'issued') await settle(effect, batch, step, action)
+      else if (stepNext(stepState(step), { type: 'ISSUE' }).send) await issue(effect, batch, step, action)
     }
   }
   const process_ = async (effect, id, memo) => {

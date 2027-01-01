@@ -14,6 +14,7 @@
     "src/approval-box-extension/connect.machine.json",
     "src/approval-box-extension/stream.machine.json",
     "src/approval-box-extension/link.machine.json",
+    "src/approval-box-extension/step.machine.json",
     "src/approval-box-extension/core.mjs",
     "src/approval-box-extension/entitlement.mjs",
     "src/approval-box-extension/http-api.mjs",
