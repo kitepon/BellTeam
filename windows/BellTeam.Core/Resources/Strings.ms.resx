@@ -1176,14 +1176,14 @@ Ahli terlibat
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Data lama</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Padam dan pindahkan data lama</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automasi</value></data>
-  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>Tempoh percubaan telah tamat. Tukar kepada AI atau model lain.</value></data>
-  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Kuota percubaan bulan ini sudah habis. Tukar kepada AI atau model lain.</value></data>
-  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Log masuk Google anda telah tamat tempoh. Log masuk semula dari “{0}”.</value></data>
-  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>Anda belum log masuk ke OpenCode. Log masuk dari “{0}”.</value></data>
-  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>Kredit $100 sudah habis. Tukar kepada model lain.</value></data>
-  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>Kunci untuk kredit $100 tidak dapat digunakan. Semak tetapan kunci.</value></data>
-  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google sedang sibuk dan tidak dapat menjawab sekarang. Tunggu sebentar dan hantar semula.</value></data>
-  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Tidak dihantar kerana “Guna kredit $100 dalam OpenCode” dimatikan. Hidupkannya, atau tukar kepada model percubaan.</value></data>
+  <data name="OpenCodeFailure_PlanNotEligible" xml:space="preserve"><value>Akaun Google ini tidak boleh menggunakan model percubaan Ultra. Anda belum melanggan Google AI Ultra atau tempoh percubaan telah tamat. Tukar kepada model yang menggunakan kunci API atau AI lain.</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Kuota percubaan Ultra bulan ini telah habis. Tukar kepada model yang menggunakan kunci API atau AI lain.</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Sesi log masuk Google telah tamat. Google mewajibkan log masuk setiap 7 hari. Log masuk semula melalui “{0}”.</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>Anda belum log masuk ke OpenCode. Log masuk melalui “{0}”.</value></data>
+  <data name="OpenCodeFailure_ApiLimitUsed" xml:space="preserve"><value>Baki Gemini API telah habis atau had telah dicapai. Semak di Google AI Studio atau tukar kepada model lain.</value></data>
+  <data name="OpenCodeFailure_ApiKeyProblem" xml:space="preserve"><value>Kunci Gemini API tidak dapat digunakan. Semak kunci di bahagian “Gunakan kunci Gemini API dalam OpenCode” dalam Tetapan.</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google sedang sibuk dan tidak dapat menjawab buat masa ini. Tunggu sebentar dan hantar semula.</value></data>
+  <data name="OpenCodeFailure_ApiKeyOff" xml:space="preserve"><value>Mesej tidak dihantar kerana “Gunakan kunci Gemini API dalam OpenCode” dimatikan. Hidupkan pilihan ini atau tukar kepada model lain.</value></data>
   <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
   <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
   <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Tidak dihantar kepada: {0}</value></data>

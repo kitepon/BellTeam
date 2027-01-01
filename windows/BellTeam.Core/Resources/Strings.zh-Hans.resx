@@ -1176,14 +1176,14 @@ AI 类型: {7}
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>旧数据</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>删除和移动旧数据</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>自动执行</value></data>
-  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>试用期已结束。请切换到其他AI或模型。</value></data>
-  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>本月的试用额度已用完。请切换到其他AI或模型。</value></data>
-  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Google登录已过期。请从“{0}”重新登录。</value></data>
-  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>尚未登录OpenCode。请从“{0}”登录。</value></data>
-  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>100美元额度已用完。请切换到其他模型。</value></data>
-  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>无法使用100美元额度的密钥。请检查密钥设置。</value></data>
-  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google当前繁忙，暂时无法回答。请稍候再发送。</value></data>
-  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>未发送，因为“在OpenCode中使用100美元额度”处于关闭状态。请开启，或切换到试用模型。</value></data>
+  <data name="OpenCodeFailure_PlanNotEligible" xml:space="preserve"><value>此 Google 账号无法使用 Ultra 试用模型。你可能尚未订阅 Google AI Ultra，或试用期已结束。请切换到使用 API 密钥的模型或其他 AI。</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>本月的 Ultra 试用额度已用完。请切换到使用 API 密钥的模型或其他 AI。</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Google 登录已过期。根据 Google 的规定，每 7 天需登录一次。请通过“{0}”重新登录。</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>你尚未登录 OpenCode。请通过“{0}”登录。</value></data>
+  <data name="OpenCodeFailure_ApiLimitUsed" xml:space="preserve"><value>Gemini API 余额已用完或已达到用量上限。请前往 Google AI Studio 查看，或切换到其他模型。</value></data>
+  <data name="OpenCodeFailure_ApiKeyProblem" xml:space="preserve"><value>无法使用 Gemini API 密钥。请在设置的“在 OpenCode 中使用 Gemini API 密钥”中检查密钥。</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google 服务繁忙，暂时无法回复。请稍后重新发送。</value></data>
+  <data name="OpenCodeFailure_ApiKeyOff" xml:space="preserve"><value>“在 OpenCode 中使用 Gemini API 密钥”已关闭，消息未发送。请开启此选项或切换到其他模型。</value></data>
   <data name="RoomSend_Separator" xml:space="preserve"><value>、</value></data>
   <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
   <data name="RoomSend_NotDelivered" xml:space="preserve"><value>未送达：{0}</value></data>

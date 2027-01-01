@@ -1176,14 +1176,14 @@ AI
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>ข้อมูลเก่า</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>ลบและย้ายข้อมูลเก่า</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>ระบบอัตโนมัติ</value></data>
-  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>ช่วงทดลองใช้สิ้นสุดแล้ว โปรดเปลี่ยนไปใช้ AI หรือโมเดลอื่น</value></data>
-  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>โควตาทดลองของเดือนนี้หมดแล้ว โปรดเปลี่ยนไปใช้ AI หรือโมเดลอื่น</value></data>
-  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>การลงชื่อเข้าใช้ Google หมดอายุแล้ว โปรดลงชื่อเข้าใช้อีกครั้งจาก “{0}”</value></data>
-  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>คุณยังไม่ได้ลงชื่อเข้าใช้ OpenCode โปรดลงชื่อเข้าใช้จาก “{0}”</value></data>
-  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>เครดิต $100 หมดแล้ว โปรดเปลี่ยนไปใช้โมเดลอื่น</value></data>
-  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>ใช้คีย์ของเครดิต $100 ไม่ได้ โปรดตรวจสอบการตั้งค่าคีย์</value></data>
-  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google มีผู้ใช้หนาแน่น จึงตอบไม่ได้ในขณะนี้ รอสักครู่แล้วส่งอีกครั้ง</value></data>
-  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>ไม่ได้ส่ง เพราะ “ใช้เครดิต $100 ใน OpenCode” ปิดอยู่ โปรดเปิด หรือเปลี่ยนไปใช้โมเดลทดลอง</value></data>
+  <data name="OpenCodeFailure_PlanNotEligible" xml:space="preserve"><value>บัญชี Google นี้ใช้โมเดลทดลองของ Ultra ไม่ได้ เนื่องจากไม่ได้สมัคร Google AI Ultra หรือหมดช่วงทดลองแล้ว โปรดเปลี่ยนไปใช้โมเดลที่ใช้คีย์ API หรือ AI อื่น</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>ใช้โควตาทดลอง Ultra ของเดือนนี้หมดแล้ว โปรดเปลี่ยนไปใช้โมเดลที่ใช้คีย์ API หรือ AI อื่น</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>การเข้าสู่ระบบ Google หมดอายุแล้ว Google กำหนดให้เข้าสู่ระบบทุก 7 วัน โปรดเข้าสู่ระบบอีกครั้งผ่าน “{0}”</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>ยังไม่ได้เข้าสู่ระบบ OpenCode โปรดเข้าสู่ระบบผ่าน “{0}”</value></data>
+  <data name="OpenCodeFailure_ApiLimitUsed" xml:space="preserve"><value>ใช้เครดิตหรือโควตา Gemini API หมดแล้ว โปรดตรวจสอบใน Google AI Studio หรือเปลี่ยนไปใช้โมเดลอื่น</value></data>
+  <data name="OpenCodeFailure_ApiKeyProblem" xml:space="preserve"><value>ใช้คีย์ Gemini API ไม่ได้ โปรดตรวจสอบคีย์ที่ “ใช้คีย์ Gemini API ใน OpenCode” ในการตั้งค่า</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>ขณะนี้ Google มีผู้ใช้งานหนาแน่น จึงตอบไม่ได้ โปรดรอสักครู่แล้วส่งอีกครั้ง</value></data>
+  <data name="OpenCodeFailure_ApiKeyOff" xml:space="preserve"><value>ยังไม่ได้ส่งข้อความเนื่องจากปิด “ใช้คีย์ Gemini API ใน OpenCode” อยู่ โปรดเปิดตัวเลือกนี้หรือเปลี่ยนไปใช้โมเดลอื่น</value></data>
   <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
   <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
   <data name="RoomSend_NotDelivered" xml:space="preserve"><value>ส่งไม่ถึง: {0}</value></data>

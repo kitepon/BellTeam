@@ -263,6 +263,8 @@ Auch das Beenden der Benachrichtigungen schlug fehl. {0}</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Anmeldestatus eines anderen Kontos erhalten.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Anmeldestatus eines anderen Geräts erhalten.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>KI neu anmelden?</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Vor dem Start bitte prüfen</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Zustimmen und starten</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Abmelden und neu starten</value></data>
   <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}.</value></data>

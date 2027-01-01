@@ -263,6 +263,8 @@ Nepodarilo sa ani dokončiť vypínanie oznámení. {0}</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Odpoveď obsahuje stav overenia iného účtu.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Vrátil sa stav overenia iného zariadenia.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Zopakovať overenie AI?</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Pred spustením skontrolujte</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Súhlasím a začať</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Zrušiť</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Zrušiť overenie a začať znova</value></data>
   <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}.</value></data>

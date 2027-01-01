@@ -1176,14 +1176,14 @@ Miembros
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Datos antiguos</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Eliminar y mover datos antiguos</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automatización</value></data>
-  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>El periodo de prueba ha terminado. Cambia a otra IA o modelo.</value></data>
-  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Se ha agotado la cuota de prueba de este mes. Cambia a otra IA o modelo.</value></data>
-  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Tu sesión de Google ha caducado. Vuelve a iniciarla desde «{0}».</value></data>
+  <data name="OpenCodeFailure_PlanNotEligible" xml:space="preserve"><value>Esta cuenta de Google no permite usar los modelos de prueba de Ultra. No tienes una suscripción a Google AI Ultra o la prueba ha terminado. Cambia a un modelo con clave de API o a otra IA.</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Has agotado la cuota mensual de la prueba de Ultra. Cambia a un modelo con clave de API o a otra IA.</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Tu sesión de Google ha caducado. Google exige iniciar sesión cada 7 días. Vuelve a iniciar sesión desde «{0}».</value></data>
   <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>Aún no has iniciado sesión en OpenCode. Inicia sesión desde «{0}».</value></data>
-  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>Se ha agotado el crédito de 100 $. Cambia a otro modelo.</value></data>
-  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>No se pudo usar la clave del crédito de 100 $. Revisa la configuración de la clave.</value></data>
-  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google está saturado y no ha podido responder ahora. Espera un momento y vuelve a enviarlo.</value></data>
-  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>No se ha enviado porque «Usar el crédito de 100 $ en OpenCode» está desactivado. Actívalo o cambia a un modelo de prueba.</value></data>
+  <data name="OpenCodeFailure_ApiLimitUsed" xml:space="preserve"><value>Has agotado el saldo o alcanzado el límite de Gemini API. Compruébalo en Google AI Studio o cambia de modelo.</value></data>
+  <data name="OpenCodeFailure_ApiKeyProblem" xml:space="preserve"><value>No se ha podido usar la clave de Gemini API. Comprueba la clave en «Usar la clave de Gemini API en OpenCode» en Ajustes.</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google está saturado y no ha podido responder. Espera un poco y vuelve a enviar el mensaje.</value></data>
+  <data name="OpenCodeFailure_ApiKeyOff" xml:space="preserve"><value>No se ha enviado el mensaje porque «Usar la clave de Gemini API en OpenCode» está desactivado. Activa la opción o cambia de modelo.</value></data>
   <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
   <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
   <data name="RoomSend_NotDelivered" xml:space="preserve"><value>No entregado a: {0}</value></data>

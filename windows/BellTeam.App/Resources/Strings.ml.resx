@@ -263,6 +263,8 @@
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>മറ്റൊരു അക്കൗണ്ടിന്റെ പ്രാമാണീകരണ നില ലഭിച്ചു.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>മറ്റൊരു ഉപകരണത്തിന്റെ പ്രാമാണീകരണ നിലയാണ് ലഭിച്ചത്.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>AI പ്രാമാണീകരണം വീണ്ടും ചെയ്യണോ?</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>തുടങ്ങുന്നതിന് മുമ്പ് പരിശോധിക്കുക</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>സമ്മതിച്ച് തുടങ്ങുക</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>വേണ്ട</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>നിലവിലെ പ്രാമാണീകരണം റദ്ദാക്കി തുടങ്ങുക</value></data>
   <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}. </value></data>
