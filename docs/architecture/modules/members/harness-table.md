@@ -1,0 +1,107 @@
+# Harness table
+
+Design of the one table of harness facts ([opencode-seat.md](../../opencode-seat.md) "Shared, not copied", Owner 2027-01-02). Task opencode-steer-parity-20270102/p0-belorta-table. Lists read on origin/main c4d932b80.
+
+## Port
+Members, port `registry`, file `src/members/harnesses.mjs` (already in that port). New export `HARNESS_TABLE`: a frozen object, harness id to row, data only. No function, no import from another module. `ALL_MEMBER_HARNESSES` (its keys) and `MEMBER_HARNESSES` (keys without `developerOnly`, unless the Body is a developer one) are derived from it; `createHarnessGate` is unchanged.
+
+A module filters the table for the list it needs. What is a function on the wire stays in the owner's driver, keyed by harness id or by a row value; it is not in the table.
+
+## Rows
+| Field | claude | codex | grok | cursor | antigravity | opencode | gemini-web |
+|---|---|---|---|---|---|---|---|
+| `name` | Claude | Codex | Grok | Cursor | Antigravity | OpenCode | Gemini Web |
+| `developerOnly` | | | | | | | true |
+| `runsCli` (a CLI in the member's home) | true | true | true | true | true | true | false |
+| `cliName` (terminal sign-in text) | Claude Code | Codex CLI | Grok CLI | Cursor CLI | null | null | null |
+| `aiterm.cli` (sign-in, models, settings) | claude-code | codex-cli | grok-cli | cursor-cli | antigravity-cli | opencode-machine | null |
+| `aiterm.launch` (the member's seat) | claude-code | codex-cli | grok-cli | cursor-cli | antigravity-machine | opencode-machine | null |
+| `aiterm.machine` | claude-machine | codex-machine | grok-machine | cursor-machine | antigravity-machine | opencode-machine | null |
+| `protocol` of the machine stream | claude | codex | acp | acp | acp | acp | null |
+| `screenApproval` | true | true | false | false | false | false | false |
+| `asksApprovalsOverAcp` | false | false | true | true | false | true | false |
+| `autoApproveAtLaunch` | false | false | false | false | true | true | false |
+| `seatMcpAtLaunch` | false | false | true | false | true | true | false |
+| `machineTakesFast` | true | true | false | true | false | false | false |
+| `launchSet` (key of an execution driver) | null | null | null | null | null | openCodeFuel | null |
+| `hooks` | file | file | file | file | file | plugin, takes claude | null |
+| `mcpEntryFrom` (product declares none) | null | null | null | null | null | claude | null |
+| `maintenance` on a terminal | claude | cli | cli | cli | null | null | null |
+| `authCheckAfterMaintenance` | false | true | true | false | false | false | false |
+| `stdioMcpSince` (Aiterm) | any | 0.70.193 | 0.70.193 | 0.70.193 | 0.70.193 | 0.70.207 | null |
+| `terminalSeatSince` (Aiterm) | null | null | null | null | null | 0.70.210 | null |
+| `privateHomeOnTerminal` | false | true | false | false | false | false | false |
+| `goal` | true | true | true | false | false | false | false |
+| `background` | true | true | true | true | false | true | false |
+| `startupProbe` (install/probe at start) | true | true | true | true | true | false | false |
+| `signOut` | true | true | true | true | true | false | false |
+| `extraAccounts` | true | false | false | false | false | false | false |
+| `fork` | true | true | false | false | false | false | true (own port) |
+| `clone` | true | true | true | true | true | true | true (own port) |
+
+Hook file places (`hooks.via = 'file'`), `home` on the server, `project` on a terminal or clone; the file shape is a runtime/terminals driver:
+
+| | `home` | `project` |
+|---|---|---|
+| claude | `.claude/settings.json` | `.claude/settings.json` |
+| codex | `.codex/hooks.json` (trust step) | `.codex/hooks.json` (trust step) |
+| grok | `.grok/hooks/` (one file per product) | `.grok/hooks/bellteam-ratchet.json` |
+| cursor | `.cursor/hooks.json` | `.cursor/hooks.json` |
+| antigravity | `.gemini/config/hooks.json` | `.agents/hooks.json` |
+
+Reasons of every "cannot", kept in the row as `why.<field>`:
+
+| Harness and field | Reason |
+|---|---|
+| gemini-web: everything false or null | a browser tab, no CLI; not on a terminal |
+| grok, cursor, antigravity, opencode: `fork` | an ACP machine seat has no fork |
+| grok, antigravity, opencode: `machineTakesFast` | the machine launch takes no fast flag. A TUI launch keeps today's handling |
+| antigravity: `background` | not offered ([current-work.md](../execution/current-work.md)) |
+| cursor, antigravity: `goal` | the CLI has no goal |
+| opencode: `goal` | as today; no goal read through Aiterm is known. Execution confirms |
+| opencode: `startupProbe` | the startup probe uses that list (opencode-seat.md, usage row) |
+| opencode: `signOut` | Aiterm has no OpenCode sign-out |
+
+## Versions
+Every published module archive carries its own copy of `src` (`scripts/module_artifact_package.py`), and so does the Body. A module reads the table it was built with; no module reads another version's table, and no new wire exists. Therefore:
+- an older module keeps its own lists and behaves as before;
+- an archive with an explicit file list (conversation, memory, web gateway; `scripts/web_gateway_artifact.py`) adds `src/members/harnesses.mjs` when it first imports it;
+- a harness id without a row gets the caller's existing refusal, never another harness's row;
+- a field the table lacks keeps today's behaviour (terminals);
+- a program that runs on a terminal cannot import the table: its values go as arguments.
+
+## Lists and what replaces them
+"Derived" = a filter or lookup on the table. Where the filter adds OpenCode to a list that leaves it out today, the owner switches the list in the change that adds the OpenCode driver, never before.
+
+| List | Replacement | Owner |
+|---|---|---|
+| `harness-entries.mjs` `HOOK_HARNESSES`, `HOOK_FILES` | derived: `hooks` | runtime |
+| `harness-entries.mjs` `HARNESSES` | derived: `runsCli` ids; exception: `gemini` is a word of the product manifests, not a harness | runtime |
+| `harness-entries.mjs` `PERSONAL_HARNESSES` | derived: `runsCli` | runtime |
+| `mcp-inventory.mjs`, `run-seat-runtime.mjs` | derived: `runsCli`; the readers stay driver functions | runtime |
+| `mcp-tools.mjs` `list_models` enum | derived: `runsCli` | execution |
+| `seat-approvals.mjs` `HARNESSES`, `SCREEN_APPROVAL_HARNESSES`, card text | derived: `runsCli`, `screenApproval`, `name` | execution |
+| `team-background-summary.mjs`, `background-summary-runner.mjs` | derived: `background` (antigravity stays readable in saved settings); argument building is a driver | execution |
+| `usage/background-agent-settings.mjs` | derived: `background` | usage |
+| `bot-goals.mjs` | derived: `goal` | execution |
+| `running-exclusions.mjs`, `running-exclusions-mcp.mjs` | derived: `aiterm.cli` of `runsCli` rows. Saved words stay as they are | execution |
+| `machine-stream.mjs` `ACP_HARNESSES` | derived: `aiterm.machine` where `protocol` is acp; the projections per protocol are drivers | execution |
+| `aiterm-transport.mjs` `HARNESS`, `OPTIONAL_ACP`, `ASKING_ACP`, `MACHINE_ONLY` | derived: `aiterm.launch`, `aiterm.machine` (optional = acp and launch differs from machine), `asksApprovalsOverAcp`, machine only = launch equals machine | execution |
+| `clone-seats.mjs` refusal of opencode | derived: `clone` | execution |
+| `terminals/connection.mjs` `CLI_NAMES`, `NO_LAUNCH_AUTH_CHECK`, `ACP_MACHINES`, Codex home, hook-writer list; `terminals/docs-sync.mjs` hook places | derived: `cliName`, `authCheckAfterMaintenance`, `maintenance`, `privateHomeOnTerminal`, `hooks.project` | terminals |
+| `terminals/products.mjs` `GATED`, `STDIO_FROM` | derived: `stdioMcpSince` | terminals |
+| `seat-clones/workspace.mjs` `HOOK_FILES` | derived: `hooks.project` | execution |
+| `usage/harness-cli-notice.mjs` `CLI_IDS`, `INSTALL_IDS`, `NAMES`; `harness-cli-wait.mjs` `NAMES` | derived: `startupProbe`, `runsCli`, `name` | usage |
+| `onboarding.mjs` `HARNESS_KIND`, `HARNESSES`; `harness-auth.mjs` `AUTH_KIND`, `removable` | derived: `aiterm.cli`, `name`, `signOut`, `extraAccounts` | usage |
+| `model-catalog.mjs`, `configuration-request.mjs` id to Aiterm maps | derived: `aiterm.cli` | execution |
+| `user-tools.mjs` `HARNESS_ALIASES` | derived from `aiterm`; exception: gemini-web reads Claude's tools | runtime |
+| `members-project-files.mjs` global instruction folders | exception: each CLI has its own file rule; stays one driver in members | members |
+| `agent-launch-error.mjs` machine to launch map | derived: `aiterm.machine`, `aiterm.launch` | execution |
+| `harness-accounts.mjs` quota scopes, `capacity-continuation.mjs` receipts, `usage` sign-in special cases (antigravity relogin, OpenCode terms) | exception: wire facts of one provider, drivers | usage, execution |
+| `approval-box-extension/origin-view.mjs` `TOOLS` | exception: Approval Box's words for where a request came from, not BellTeam harnesses | Approval Box |
+
+## Order and check
+1. Members ships the table with its derived exports (no behaviour change). `test/members-harnesses.test.mjs` checks every row has every field and a reason for each "cannot".
+2. Each owner replaces its lists, in its own change, in any order.
+
+Not searched: the apps' lists (asked of the apps' owner). Aiterm keeps its own table in its drivers.
