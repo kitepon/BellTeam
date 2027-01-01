@@ -269,7 +269,7 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
       case 'delivery.resume': return messenger.resumeDelivery(params.deliveryId, params.target)
       case 'delivery.closeLaunch': return messenger.closeDeliveryLaunch(params.deliveryId, params.target).then(({ closed, ...result }) => ({ ...result, closureId: closed.closureId }))
       case 'call.receive': return messenger.receiveCallBridge(params)
-      case 'observation.poll': return selfTurns.poll().then(() => ({ applied: true }))
+      case 'observation.poll': return selfTurns.poll().then(() => ({ applied: true, pending: selfTurns.pending.size > 0 }))
       case 'display.words':
         if (!bots.has(params.botId)) throw new Error(`BOT_NOT_FOUND: ${params.botId}`)
         return messenger.appendInterimWords(params.botId, params.groupId, params.words).then(() => ({ applied: true }))

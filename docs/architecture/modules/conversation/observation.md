@@ -30,6 +30,8 @@ checkとreadは共通rootのrunnerをbase環境で使い、serverが持つThroug
 
 この二つは観測元も責任も違う。新しい共通poll managerを作る理由にはならない。Throughline内部やAiterm内部のターン判定は、公開返却との境界で留める。
 
+`observation.poll`の返事は`{applied: true, pending}`。`pending`は、読みを次のpollへ残したBotが一つでもあればtrueで、親のtimer（[read-light.md](read-light.md) D6）が次のpollを早めるのに使う。`pending`の無い返事は古い会話子。親が古いと返事を受け取れないので、親を先か同じ交換で出す。
+
 ## Observation failures (BugHub 9d0288c9 r5)
 
 Cause: one unreadable historical rollout makes `observer-check` answer `status: error` (`E_OBSERVER_CHECK_SOURCE`) for that project on every cycle. SelfTurns treats it as changed with no token, so it reads the Bot every 5 s forever. Command failures also lose their code (`SEAT_PROCESS_FAILED` only) and their target. The source defect is Throughline's (tl1); the contracts below are BellTeam's side.
