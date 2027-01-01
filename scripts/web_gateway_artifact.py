@@ -275,6 +275,7 @@ BUSINESS_FILES = {
         'src/lattice/diagram-snapshot.machine.json',
         'src/lattice/machine-step.mjs',
         'src/lattice/chart-archive.machine.json',
+        'src/lattice/chart-memo.machine.json',
         'src/lattice/connection-news.machine.json',
         'src/lattice/diagram-fetch.machine.json',
         'src/lattice/late-task.machine.json',
