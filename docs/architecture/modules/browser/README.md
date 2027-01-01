@@ -63,6 +63,8 @@ Attaching sends `state` to the newly attached subscriber only; the others are se
 
 DOM の絵をいつ取り込むか（まとめ待ち・取り込み中・取り込み中の変更）：[dom-picture.machine.json](../../../../src/browser/dom-picture.machine.json)（id `browser-dom-picture`）。
 
+P-CDP の1接続がどこまで進んだか：[cdp-client.machine.json](../../../../src/browser/cdp-client.machine.json)（id `browser-cdp-client`）。
+
 購読者が0・全員が非表示の時の停止と再開は、どの状態でも同じ（状態は変えず、配信だけ止める）。`domSnapshot` を持たないドライバーは `dom` / `auto` を `BROWSER_DOM_UNSUPPORTED` で断り、`Video` のまま。パネルの切り替えは `DOM` と `映像` だけで、`auto` を送る自社クライアントは無い（公開契約としては残す）。
 
 クライアント側：iOS / macOS・Windows・Linux・Android は自前の表示を持たず、サーバーのパネル（`src/workspace/panel-client.mjs`）を使う。パネルは `renderMode` を受ける前は方式なし（canvas 表示、`frame` を描く）で、`dom` を仮定しない。ネイティブアプリとサーバー API の変更は不要。
