@@ -1,0 +1,41 @@
+{
+  "id": "command-run",
+  "version": "1",
+  "initial": "running",
+  "states": {
+    "running": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "One run of a schedule command held in memory (BotScheduler.commandJobs), from its start until the command has ended and its notices and connection are handled. While one of a schedule is alive, a timer run of that schedule is skipped; run-now starts another. Nothing is saved: a Body restart forgets it.",
+      "on": {
+        "ABORT": {
+          "target": "aborting",
+          "description": "AI stop (interruptCommands) or Body stop (shutdownCommands) aborts its signal"
+        },
+        "SETTLED": {
+          "target": "ended"
+        }
+      }
+    },
+    "aborting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The signal is aborted; waiting for the process group to stop and for the run to finish. It stays here when the stop cannot be confirmed and the run never ends.",
+      "on": {
+        "ABORT": {
+          "target": "aborting",
+          "description": "a second stop aborts again"
+        },
+        "SETTLED": {
+          "target": "ended"
+        }
+      }
+    },
+    "ended": {
+      "type": "final",
+      "description": "Removed from commandJobs, whether the run succeeded, failed or threw."
+    }
+  }
+}
