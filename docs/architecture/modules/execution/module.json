@@ -15,6 +15,7 @@
     "src/execution-bridge.mjs",
     "src/capacity-continuation.mjs",
     "src/harness-accounts.mjs",
+    "src/account-limit.machine.json",
     "src/claude-limit-text.mjs",
     "src/remote-seats.mjs",
     "src/remote-route.mjs",
