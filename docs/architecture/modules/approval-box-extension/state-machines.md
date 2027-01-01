@@ -24,6 +24,36 @@ Source: main c34e005ac. Every first version does what the code does today, mista
 
 ## 2. stream (two parallel regions)
 
+```mermaid
+stateDiagram-v2
+  state stream {
+    [*] --> closed
+    closed --> open: OPENED
+    open --> waiting: ENDED
+    open --> closed: REFUSED, STOP
+    waiting --> open: DELAY_OVER
+    waiting --> closed: STOP
+  }
+  --
+  state catchup {
+    [*] --> fullOwed
+    fullOwed --> readingFull: PASS_STARTED
+    readingFull --> fresh: PASS_COMPLETE
+    readingFull --> freshFullOwed: PASS_PARTIAL
+    readingFull --> fullOwed: PASS_FAILED, GAP
+    fresh --> due: AGED
+    fresh --> fullOwed: GAP
+    due --> readingRecent: PASS_STARTED
+    due --> fullOwed: GAP
+    freshFullOwed --> fullOwed: AGED, GAP
+    readingRecent --> fresh: PASS_COMPLETE, PASS_PARTIAL
+    readingRecent --> due: PASS_FAILED
+    readingRecent --> fullOwed: GAP
+  }
+```
+
+- `AGED` is sent by the tick that finds the last pass older than 5 minutes (no timer of its own, as today).
+
 | Region / state | Event -> next | Way out |
 |---|---|---|
 | stream.closed | entitled tick with a session -> open | open-ended: tick |
