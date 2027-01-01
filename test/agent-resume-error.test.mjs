@@ -50,10 +50,13 @@ for (const code of ['AGENT_RESUME_UNCONFIRMED', 'AGENT_RESUME_FAILED']) {
     await transport.idle(bot.id)
     assert.deepEqual(calls.map(([name]) => name), ['pty_send', 'pty_observe', 'pty_close', 'pty_observe', 'agent_launch', 'pty_send', 'pty_observe', 'pty_read'])
     assert.deepEqual(calls[2][1], { session_id: 'bot-a' })
-    const records = await messenger.store.records()
-    assert.equal(records.length, 1)
+    // idle() releases the delivery slot before the reply row is appended.
+    let records
+    while ((records = await messenger.store.records()).length < 2) await new Promise(resolve => setTimeout(resolve, 5))
+    assert.equal(records.length, 2)
     assert.equal(records[0].message, 'synthetic unsent body')
     assert.equal(records[0].delivery, 'delivered')
+    assert.equal(records[1].message, '復旧しました')
     assert.deepEqual(diagnostics, [])
   })
 
