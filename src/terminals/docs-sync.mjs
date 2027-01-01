@@ -1,6 +1,8 @@
 // Non-destructive docs/ transfer (remote-seat-workspace-hardening h01). One bundle format and ONE implementation of export/import, used as is by the
 // container side and (as source text, run with `node -e` over the pinned ssh) by a terminal on Mac, Linux or Windows. Nothing is ever deleted,
 // a file that differs at the destination is reported and kept as it is, a failure leaves the source untouched. Bounded: LIMITS below.
+import { deflateRawSync } from 'node:zlib'
+
 export const LIMITS = Object.freeze({ files: 2000, bytes: 16 * 1024 * 1024, file: 4 * 1024 * 1024 })
 
 // Self-contained on purpose: toString() of these two functions is the terminal's script (they may use only their parameters).
@@ -97,33 +99,36 @@ function mergeHooksFile(fs, path, crypto, file, data, limits, whole = false) {
 }
 
 // terminals.project.writeHarnessHooks: the hook file of one non-Claude harness (terminals/README.md "Remote harness hooks"); the same function runs on the terminal.
+// With `cloneId` the files go into that clone's folder (also 'claude'), which must exist: a write never brings a cleaned-up clone back.
 // Needs mergeHooksFile, writeFileAtomic and trustCodexHooks beside it.
 function writeHarnessHooksFile(fs, path, crypto, os, cp, botDir, data, limits) {
-  const { harness, hooks } = JSON.parse(data.toString())
-  const parts = { codex: ['.codex', 'hooks.json'], cursor: ['.cursor', 'hooks.json'], grok: ['.grok', 'hooks', 'bellteam-ratchet.json'], antigravity: ['.agents', 'hooks.json'] }[harness]
-  const file = path.join(botDir, ...parts)
-  // a linked hook folder would put the write outside the Bot folder
+  const { harness, hooks, cloneId } = JSON.parse(data.toString())
+  const parts = { claude: ['.claude', 'settings.json'], codex: ['.codex', 'hooks.json'], cursor: ['.cursor', 'hooks.json'], grok: ['.grok', 'hooks', 'bellteam-ratchet.json'], antigravity: ['.agents', 'hooks.json'] }[harness]
+  const down = cloneId ? ['work', '.clones', cloneId] : []
+  const dir = path.join(botDir, ...down), file = path.join(dir, ...parts)
+  // a linked folder on the way would put the write outside the Bot folder
   let at = botDir
-  for (const part of parts.slice(0, -1)) {
+  for (const part of [...down, ...parts.slice(0, -1)]) {
     at = path.join(at, part)
-    let link = false
-    try { link = fs.lstatSync(at).isSymbolicLink() } catch (error) { if (error.code !== 'ENOENT') throw error }
-    if (link) throw Object.assign(new Error('DOCS_NOT_DIRECTORY'), { code: 'DOCS_NOT_DIRECTORY' })
+    let stat = null
+    try { stat = fs.lstatSync(at) } catch (error) { if (error.code !== 'ENOENT') throw error }
+    const code = stat?.isSymbolicLink() ? 'DOCS_NOT_DIRECTORY' : !stat && down.includes(part) ? 'FOLDER_MISSING' : null
+    if (code) throw Object.assign(new Error(code), { code })
   }
   const patch = harness === 'antigravity' ? hooks : harness === 'cursor' ? { version: 1, hooks } : { hooks }
   const written = mergeHooksFile(fs, path, crypto, file, Buffer.from(JSON.stringify(patch)), limits, true)
-  return harness === 'codex' ? trustCodexHooks(cp, fs, path, os, botDir, file).then(() => written) : written
+  return harness === 'codex' ? trustCodexHooks(cp, fs, path, os, dir, file, botDir).then(() => written) : written
 }
 
 // Codex runs a new hook only in a trusted project and with a recorded hash (its own app-server writes both; src/rtk-hooks.mjs is the container's twin).
 // The seat's CODEX_HOME is <workspaceRoot>/codex-home when terminals prepared it.
-function trustCodexHooks(cp, fs, path, os, botDir, file) {
+function trustCodexHooks(cp, fs, path, os, dir, file, botDir) {
   const home = path.join(botDir, '..', '..', 'codex-home'), env = { ...process.env }
   if (fs.existsSync(home)) env.CODEX_HOME = home
   let config = path.join(env.CODEX_HOME || path.join(os.homedir(), '.codex'), 'config.toml')
   try { config = fs.realpathSync(config) } catch {} // codex-home/config.toml is a link to the host file: write the file, keep the link
   const failure = code => Object.assign(new Error(code), { code })
-  const child = cp.spawn('codex', ['app-server'], { env, cwd: botDir, shell: os.platform() === 'win32', stdio: ['pipe', 'pipe', 'ignore'] })
+  const child = cp.spawn('codex', ['app-server'], { env, cwd: dir, shell: os.platform() === 'win32', stdio: ['pipe', 'pipe', 'ignore'] })
   const waiting = new Map()
   let buffer = '', id = 0, gone = null
   const end = () => { gone = failure('DOCS_CODEX_UNAVAILABLE'); for (const [, pending] of waiting) pending[1](gone) }
@@ -145,16 +150,16 @@ function trustCodexHooks(cp, fs, path, os, botDir, file) {
     waiting.set(++id, [resolve, reject]); send({ id, method, params })
   })
   const write = edits => call('config/batchWrite', { edits, filePath: config })
-  const listed = async () => ((await call('hooks/list', { cwds: [botDir] }))?.data?.[0]?.hooks || []).filter(hook => hook.sourcePath === fs.realpathSync(file) || hook.sourcePath === file)
+  const listed = async () => ((await call('hooks/list', { cwds: [dir] }))?.data?.[0]?.hooks || []).filter(hook => hook.sourcePath === fs.realpathSync(file) || hook.sourcePath === file)
   const trusted = hook => hook.enabled && hook.trustStatus === 'trusted'
   const set = (keyPath, value) => ({ keyPath, value, mergeStrategy: 'replace' })
   const timer = setTimeout(() => child.kill('SIGKILL'), 30000)
   return (async () => {
     await call('initialize', { clientInfo: { name: 'bellteam', version: '1' }, capabilities: { experimentalApi: true } })
     send({ method: 'initialized' })
-    const current = (await call('config/read', { cwd: botDir, includeLayers: false }))?.config || {}
+    const current = (await call('config/read', { cwd: dir, includeLayers: false }))?.config || {}
     // an explicit features.hooks = false is the user's own setting and stays
-    await write([set('projects.' + JSON.stringify(botDir) + '.trust_level', 'trusted'), ...(current.features?.hooks == null ? [set('features.hooks', true)] : [])])
+    await write([set('projects.' + JSON.stringify(dir) + '.trust_level', 'trusted'), ...(current.features?.hooks == null ? [set('features.hooks', true)] : [])])
     const edits = (await listed()).filter(hook => !trusted(hook)).flatMap(hook => {
       const key = 'hooks.state.' + JSON.stringify(hook.key)
       return [set(key + '.trusted_hash', hook.currentHash), set(key + '.enabled', true)]
@@ -277,7 +282,7 @@ export const remoteScript = mode => {
     + `const ${fnName}=${fn.toString()};`
     + (mode === 'mirror' || mode === 'hooks' || mode === 'harness-hooks' ? `const writeFileAtomic=${writeFileAtomic.toString()};` : '')
     + (mode === 'harness-hooks' ? `const cp=require('child_process');const mergeHooksFile=${mergeHooksFile.toString()};const trustCodexHooks=${trustCodexHooks.toString()};` : '')
-    + `const fail=e=>{process.stdout.write(JSON.stringify({error:e&&/^DOCS_/.test(e.code)?e.code:'DOCS_IO_FAILED'})+'\\n')};`
+    + `const fail=e=>{process.stdout.write(JSON.stringify({error:e&&/^(DOCS_|FOLDER_MISSING)/.test(e.code)?e.code:'DOCS_IO_FAILED'})+'\\n')};`
     + `const dir=process.argv[2],out=r=>process.stdout.write(JSON.stringify({ok:r})+'\\n');`
     + (mode === 'export' ? `try{out(exportDir(fs,path,crypto,dir,L))}catch(e){fail(e)}`
       : mode === 'layout' ? `try{out(ensureLayout(fs,path,crypto,dir))}catch(e){fail(e)}`
@@ -286,11 +291,11 @@ export const remoteScript = mode => {
         : `const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{try{const b=Buffer.concat(c);out(${mode === 'write' ? 'writeFileAtomic(fs,path,crypto,dir,b,L)' : mode === 'remove' ? 'removeMarkedFile(fs,dir,b,L)' : mode === 'hooks' ? 'mergeHooksFile(fs,path,crypto,dir,b,L)' : 'importBundle(fs,path,crypto,dir,JSON.parse(b.toString()),L)'})}catch(e){fail(e)}})`)
 }
 
-// The one command line the terminal runs; the script travels base64 so no shell (sh, cmd) has anything to interpret.
-// indentation and whole-line comments are dropped: the harness-hooks script would pass the Windows cmd limit (8191) with them
+// The one command line the terminal runs; the script travels deflated and base64 so no shell (sh, cmd) has anything to interpret.
+// deflated, without indentation and whole-line comments: the harness-hooks script passes the Windows cmd limit (8191) otherwise
 export const remoteCommand = (mode, dir) => ({
   command: 'node',
-  args: ['-e', `eval(Buffer.from('${Buffer.from(remoteScript(mode).replace(/^\s+(\/\/.*\n\s*)*/gm, '')).toString('base64')}','base64').toString())`, mode, dir]
+  args: ['-e', `eval(''+require('zlib').inflateRawSync(Buffer.from('${deflateRawSync(remoteScript(mode).replace(/^\s+(\/\/.*\n\s*)*/gm, '')).toString('base64')}','base64')))`, mode, dir]
 })
 
 export const SAFE_ARG = /^[A-Za-z0-9_.:\\/ @+=,~()-]+$/ // what Windows cmd is given verbatim inside double quotes (no " % ^ & | < > !)
