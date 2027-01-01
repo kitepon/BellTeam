@@ -120,28 +120,7 @@ Claude や Antigravity で利用制限がリセットされたら、「AIの認�
 
 ### 4.2 端末（U2）
 
-```mermaid
-stateDiagram-v2
-  [*] --> TList: 端末を開く（GET /api/terminals）
-  TList --> Empty: 登録なし
-  Empty --> Add: 「端末を追加」（Macは「このMacを追加」も）
-  TList --> TDetail: 端末の行を押す
-  Add --> TDetail: 保存
-  state TDetail {
-    [*] --> Unchecked
-    Unchecked --> Checking: 「つながるか確かめる」
-    Checking --> Reachable: つながる
-    Checking --> Unreachable: 眠っている・届かない（起きれば再開）
-    Checking --> Refused: 接続を断った（リモートログインを確かめる／Macは「共有設定を開く」）
-    Checking --> KeyMissing: 鍵が無い・入っていない（「鍵を設定」／「このMacにこの鍵を入れる」）
-    Checking --> HostKey: ホスト鍵を確かめる必要（「ホスト鍵を確かめる」）
-    Refused --> Checking: 直してから確かめる
-    KeyMissing --> Checking: 鍵を入れてから確かめる（自動）
-    HostKey --> Checking: 指紋を入れて信頼
-    Unreachable --> Checking: もう一度
-  }
-  TDetail --> TList: 戻る
-```
+端末を開くと一覧を読む。登録が無ければ「端末を追加」（Macは「このMacを追加」も）、あれば行から詳細へ進む。「つながるか確かめる」は`apple-terminal-check`（[terminal-check.machine.json](../../../../ios/BellBot/BellBot/Core/terminal-check.machine.json)）で動き、結果ごとの文と次の一手は[端末の状態](terminals.md#状態)の表。直した後（鍵を入れた・ホスト鍵を信頼した）はもう一度確かめる。
 
 - ⚠B21（Root review、直した）項目の説明が「メンバーの席を動かすMacと、その鍵」で、一覧にはWindows・Linuxもある。→ 「Mac・Windows・Linux」。
 - B6の材料（クラスト PR #1078、未採用）：`GET /api/terminals`・`/api/terminals/:id`の各項目に`lastCheck`（null=未確認、`{reachable:true,checkedAt}`=つながる、`{reachable:false,reason,action?,checkedAt}`=つながらない。reason・actionは`POST …/check`と同じ）。行の札は`lastCheck`と`checkedAt`で出す。旧本体は省略＝未確認。届くまで代わりの実装はしない（Root裁定）。

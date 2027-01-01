@@ -188,6 +188,7 @@
 		A0A459458B879425F7033290 /* AvatarImageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3AB6A1FD4893701341E2055 /* AvatarImageTests.swift */; };
 		A13B98D604ACC4745C9C02AD /* SecretRequestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A705FBAB6CC825EC30D4D015 /* SecretRequestView.swift */; };
 		A1D52684ED7706BBBF0599FD /* LatticeChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C73BE39705A7CEA2EA39465 /* LatticeChartView.swift */; };
+		A2B4B3128EAF2AF892D7B8DA /* terminal-check.machine.json in Resources */ = {isa = PBXBuildFile; fileRef = BE36ACF89FF6211575ED98A0 /* terminal-check.machine.json */; };
 		A3EBBF8CD2AEFAF4B68D9430 /* SeatCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67EDA70709C779B0E57B0F2D /* SeatCapabilities.swift */; };
 		A41265D127DA205D62D0F239 /* ShareClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED7B65BE00BB8FB2518E5666 /* ShareClientTests.swift */; };
 		A45B8D3EAE0E36A000548D59 /* ConversationDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3899063BEB68B3C806D39EC8 /* ConversationDetailView.swift */; };
@@ -542,6 +543,7 @@
 		B7585E5001BA67CAAB6FF128 /* get-job-titles-after-approval.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "get-job-titles-after-approval.json"; sourceTree = "<group>"; };
 		BC92D90A84D03CCFD5F8FA56 /* get-job-titles.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "get-job-titles.json"; sourceTree = "<group>"; };
 		BCF13D35CB467E0F42AA835C /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		BE36ACF89FF6211575ED98A0 /* terminal-check.machine.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "terminal-check.machine.json"; sourceTree = "<group>"; };
 		BE3EBBFD751613AF89CA54F1 /* AvatarCropUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarCropUITests.swift; sourceTree = "<group>"; };
 		BF6ACC15CCDC590E60F3CF80 /* server-installation.en.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "server-installation.en.md"; sourceTree = "<group>"; };
 		C03043D84E81301281D2DAF1 /* SelectableTextLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectableTextLayoutTests.swift; sourceTree = "<group>"; };
@@ -825,6 +827,7 @@
 				6105A5B0589F52BE5CD1EC05 /* SSHHostKey.swift */,
 				FB11FF0A780B86A23FA805B0 /* StateMachineDefinition.swift */,
 				4B95D329130180C382A1C82B /* StateMachineRunner.swift */,
+				BE36ACF89FF6211575ED98A0 /* terminal-check.machine.json */,
 				33CAC28A9D4C890B8934E567 /* terminal-folder-picker.machine.json */,
 				D33FB8806A0ADA98A6BDC3BB /* Terminals.swift */,
 				3D64B86E479E381CE5BE0CB7 /* ThisMac.swift */,
@@ -1333,6 +1336,7 @@
 				1B2AF8B8F88B3AB4ACFDBA17 /* seat-approval.machine.json in Resources */,
 				7B634FDD47404E3AD5EAB926 /* server-installation.en.md in Resources */,
 				BC19A6B5DD7F3EEC8B91E04F /* server-installation.md in Resources */,
+				A2B4B3128EAF2AF892D7B8DA /* terminal-check.machine.json in Resources */,
 				81BF2220689E1409EA133A0B /* terminal-folder-picker.machine.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

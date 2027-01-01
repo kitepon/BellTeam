@@ -121,6 +121,8 @@ final class AppStore: ObservableObject {
     @Published var backgroundAgent: BackgroundAgentRecord?
     @Published var backgroundAgentNotice: String?
     @Published var terminals = TerminalDirectory()
+    /// By terminal; no entry is ready (terminal-check.machine.json).
+    @Published var terminalChecks: [String: StateMachineRunner] = [:]
     @Published var authMode = "local"
     var openLoginAutomatically = false
     var routingEnabled: Bool { featureSettings.first { $0.id == "routing" }?.status == "enabled" }
@@ -344,6 +346,7 @@ final class AppStore: ObservableObject {
         backgroundAgent = nil
         backgroundAgentNotice = nil
         terminals = TerminalDirectory()
+        terminalChecks = [:]
         authMode = "local"
         phase = .setup
     }
@@ -1261,6 +1264,7 @@ final class AppStore: ObservableObject {
         profileImageDrafts.removeAll()
         pendingBotDeletionIDs.removeAll()
         terminals = TerminalDirectory()
+        terminalChecks = [:]
         resetAIControl()
         updates.reset()
         seatApprovals.reset()
