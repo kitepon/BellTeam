@@ -31,7 +31,8 @@ public sealed class FeatureEditor : EditorWindow
                 foreach (var step in guide.Steps) Body.Children.Add(new TextBlock { Text = step, TextWrapping = TextWrapping.Wrap, FontSize = 14, Margin = new Thickness(0, 4) });
                 if (guide.OpenableLink is { } link)
                 {
-                    var open = new Button { Content = link.Label, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, Margin = new Thickness(0, 6) };
+                    // A string label never wraps: a long translation lost its end on a phone.
+                    var open = new Button { Content = new TextBlock { Text = link.Label, TextWrapping = TextWrapping.Wrap }, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, Margin = new Thickness(0, 6) };
                     open.Click += (_, _) => SettingsUi.OpenExternal(link.Url.AbsoluteUri, message => ShowStatus(LinuxStrings.HarnessAuthenticationWindow_Render_10(message)));
                     Body.Children.Add(open);
                 }
