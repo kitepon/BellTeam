@@ -271,6 +271,17 @@ views {
     auth-mediation.childproc <- auth-mediation.core 'projected result, no opened value'
   }
 
+  dynamic view auth_mediation_held_key {
+    title 'Held key: one shared re-read, the held copy answers while it is slow or failing'
+    auth-mediation.childproc -> auth-mediation.core 'a request for an item past its cache period'
+    auth-mediation.core -> auth-mediation.policy 'grant and stop check, before any read'
+    auth-mediation.core -> auth-mediation.childproc 'effect secret.get, one shared re-read'
+    auth-mediation.childproc -> usage.p_secrets 'read token'
+    auth-mediation.core -> system.p_programs 'one op item get'
+    auth-mediation.core -> auth-mediation.audit_files 'stale and op_class when the held copy answers'
+    auth-mediation.childproc <- auth-mediation.core 'fresh or held answer, or the failure'
+  }
+
   dynamic view auth_mediation_audit_files {
     title 'Audit read, pruning and the retention archive port'
     auth-mediation.childproc -> auth-mediation.core 'admin audit, retention.list, retention.read, retention.archived'
