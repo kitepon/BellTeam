@@ -113,6 +113,7 @@ model {
   }
   members.body -[calls]-> members.child
   members.body -[calls]-> diagrams.p_runner
+  members.child -[calls]-> diagrams.p_runner
   members.child -[calls]-> members.body
   members.child -[calls]-> diagrams.p_runner
   members.body -[calls]-> runtime.p_project_files

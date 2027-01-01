@@ -12,7 +12,7 @@ export function nextConnect(state, event) {
       const next = POLL[event.status]
       return { state: next, again: next === 'waiting', startNew: event.status === 'delivered' || event.status === 'expired' }
     }
-    case 'cancel': return { state: state === 'waiting' ? 'not_connected' : state, again: false }
+    case 'cancel': return { state: state === 'waiting' || state === 'denied' ? 'not_connected' : state, again: false }
     case 'unauthorized': return { state: state === 'connected' ? 'expired' : state, again: false }
     case 'ended': return { state: 'expired', again: false }
     case 'remove': return { state: 'not_connected', again: false }

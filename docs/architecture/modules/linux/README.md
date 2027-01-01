@@ -2,7 +2,7 @@
 
 担当：ネオン（`bot-208dcbab`）。Linuxクライアント。
 
-機能図とデータの流れは[module.c4](module.c4)（`diagrams show`）。画面と操作の決まりは[Linuxアーキテクチャ](../../../linux-architecture.md)。共通部品`windows/BellTeam.Core`の所有はアニス。Androidが取り込む画面部品はポート`linux.p_shared`。
+機能図とデータの流れは[module.c4](module.c4)（`diagrams show`）。画面と操作の決まりは[Linuxアーキテクチャ](../../../linux-architecture.md)。共通部品`windows/BellTeam.Core`の所有はアニス。Androidが取り込む画面部品はポート`linux.p_shared`で、Androidは`linux/BellTeam.Linux/Shared/*.cs`を全部コンパイルする。Androidと共通の`.cs`だけをそこへ置く。
 
 本体接続はHTTP APIとSSE。連絡はBellTeamの直接会話を使う。見た目はMac版、コードはWindows版の共通部品を使う（2026-11-12 オーナー裁定）。
 
