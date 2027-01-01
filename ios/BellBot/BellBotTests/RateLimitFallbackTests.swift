@@ -126,6 +126,10 @@ final class RateLimitFallbackTests: XCTestCase {
         XCTAssertEqual(pattern.activeStep(in: [account(.opencode, limits: ["trial"])]), 1)
         XCTAssertNil(pattern.activeStep(in: [account(.opencode, limits: ["credit"])]))
         XCTAssertNil(pattern.activeStep(in: [account(.opencode, limits: ["trial", "credit"])]))
+        // The key switch is off when a read catalog lists no google/ model: that target is skipped.
+        XCTAssertNil(pattern.activeStep(in: [account(.opencode, limits: ["trial"])], catalog: listed))
+        let keyOn = try JSONDecoder().decode([String: HarnessModels].self, from: Data(#"{"opencode":{"models":[{"id":"google/m","label":"m","efforts":[],"fast":false}],"efforts":[]}}"#.utf8))
+        XCTAssertEqual(pattern.activeStep(in: [account(.opencode, limits: ["trial"])], catalog: keyOn), 1)
     }
 
     private func account(_ harness: RateLimitFallbackHarness, limits: [String] = [], known: [KnownLimitedScope]? = nil) -> HarnessAccounts {
