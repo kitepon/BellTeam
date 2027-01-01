@@ -137,29 +137,21 @@ SwiftUI sets the frame of the representable's view, and UIKit leaves `frame` und
 
 #### List host function
 
-`makeUIView` builds the list at zero frame, flips it and puts it in the host. `ConversationListView.fitList` writes the list's `bounds.size` and `center` when they differ; `updateUIView` calls it first, then hands over rows, insets and offset requests, and the host's `layoutSubviews` calls it too, then records the host figures for `LayoutWatch` (numbers only).
+`makeUIView` builds the list at zero frame, flips it and puts it in the host. `ConversationListView.fitList` writes the list's `bounds.size` and `center` when they differ; `updateUIView` calls it first, then hands over rows, insets and offset requests, and the host's `layoutSubviews` calls it too, then records the host figures for `LayoutWatch` (numbers only: host pass, host size, window size, safe area, in transition; from the list, pass and offset set).
 
-#### List host data flow
-
-| From | What | To |
-| --- | --- | --- |
-| SwiftUI layout | sets the frame | `ConversationListView` (identity transform) |
-| `ConversationListView` | in `layoutSubviews`, `bounds.size` and `center`, only when different; `bounds.origin` is kept | `ConversationCollectionView` (scale 1, -1) |
-| `ConversationList.Coordinator` | rows, insets, offset | `ConversationCollectionView` |
-| `ConversationCollectionView` | layout attributes: bounds, center, transform | `ConversationCell` (scale 1, -1) |
-| `ConversationListView` / `ConversationCollectionView` | host pass, host size, window size, safe area, in transition / pass, offset set | `LayoutWatch` |
+#### List host ports
 
 | Port | Contract |
 | --- | --- |
 | Entry | `makeUIView` returns the host; `updateUIView` calls `host.fitList()` before anything that lays out the list, and reaches it through `host.list` |
 | Host invariants | `autoresizesSubviews = false`, list `autoresizingMask = []`, no Auto Layout constraints, `list.frame` never read or written. A host resized back to zero is written too |
 | Input | The host's bounds, from SwiftUI only |
-| Output | The list's `bounds.size` and `center`. No `frame` of the list is written by app code or SwiftUI |
+| Output | The list's `bounds.size` and `center`; `bounds.origin` is kept. No `frame` of the list is written by app code or SwiftUI |
 | State owner | Size: SwiftUI, then the host. Offset and insets: the list, as in the scroll rules above |
 | Upward | Nothing: the host has no `intrinsicContentSize` or `sizeThatFits` from the list, so the list cannot change the host's size |
 | Failure | A zero-size host gives a zero-size list, which stays hidden until its first pass with visible rows (unchanged) |
 
-The host pass writes only downward and only differences, so it cannot drive itself: a repeated pass with the same size writes nothing. `ConversationCell`s are placed by UIKit through `bounds`/`center`; their `contentView` effect transforms are set and returned to identity in the same main-thread turn (the model value is identity between turns).
+The host pass writes only downward and only differences, so it cannot drive itself: a repeated pass with the same size writes nothing. `ConversationCell`s are placed by UIKit through `bounds`/`center` and are flipped again (scale 1, -1), like the list; their `contentView` effect transforms are set and returned to identity in the same main-thread turn (the model value is identity between turns).
 
 Not proven until seen on screen (m1): `adjustedContentInset` and the navigation bar's scroll-edge behaviour are the same with the list one level down; reading position through keyboard and window height changes; rotation and Duo fold.
 
