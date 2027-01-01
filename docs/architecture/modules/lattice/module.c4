@@ -212,6 +212,15 @@ views {
     lattice.runner -> lattice-product.p_contract_lattice_cli_only_k1_k8_a102_charts_list 'lattice CLI'
   }
 
+  dynamic view lattice_tree_order {
+    title 'Tree order reaches the screen and the sweep'
+    lattice.core -> lattice.runner 'open read (K3)'
+    lattice.runner -> lattice-product.p_contract_lattice_cli_only_k1_k8_a102_charts_list 'lattice CLI'
+    lattice.runner <- lattice-product.p_contract_lattice_cli_only_k1_k8_a102_charts_list 'focus goal and tree ids, tree_rank per ready task'
+    lattice.body <- lattice.child 'snapshot.focus {planKey, goalCardIds, cardIds}: apps draw the orange frame'
+    lattice.core -> lattice.prompts 'tree rank of each ready card: sweep lists by (tree_severity_rank, tree_goal_created_at, tree_rank, projectId, plan, task)'
+  }
+
   dynamic view lattice_clone_tasks {
     title 'Seat clones start, release and read tasks'
     seat-clones -> lattice.p_lattice_clone_tasks 'tasks.start, tasks.release, tasks.state'
