@@ -607,15 +607,36 @@ struct BotProfileAISection: View {
 
 struct BotProfileDetails: View {
     let bot: Bot
+    @EnvironmentObject private var store: AppStore
+    @State private var errorText: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            detail("担当する仕事", symbol: "briefcase.fill", tint: .blue, heading: BellTheme.headingBlue, value: bot.role)
-            detail("性格・考え方", symbol: "brain.head.profile", tint: .pink, heading: BellTheme.headingPink, value: bot.personality)
-            detail("口調", symbol: "text.bubble.fill", tint: .teal, heading: BellTheme.headingTeal, value: bot.speechStyle)
-            detail("背景・見た目・関係性", symbol: "person.text.rectangle.fill", tint: .orange, heading: BellTheme.headingOrange, value: bot.profileText)
+            if bot.profileLoaded {
+                detail("担当する仕事", symbol: "briefcase.fill", tint: .blue, heading: BellTheme.headingBlue, value: bot.role)
+                detail("性格・考え方", symbol: "brain.head.profile", tint: .pink, heading: BellTheme.headingPink, value: bot.personality)
+                detail("口調", symbol: "text.bubble.fill", tint: .teal, heading: BellTheme.headingTeal, value: bot.speechStyle)
+                detail("背景・見た目・関係性", symbol: "person.text.rectangle.fill", tint: .orange, heading: BellTheme.headingOrange, value: bot.profileText)
+            } else if let errorText {
+                Label(errorText, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(BellTheme.danger)
+            } else {
+                ProgressView()
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        // Read again on every open; held texts stay on screen meanwhile.
+        .task(id: bot.id) {
+            errorText = nil
+            do { try await store.loadProfile(bot.id) }
+            catch is CancellationError {}
+            catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
+            catch {
+                guard !Task.isCancelled else { return }
+                errorText = BellAPIError.operationFailureMessage(error)
+                store.api.diagnostics.report(error, path: "/api/bots/\(bot.id)", method: "GET",
+                                             observation: .read(error, retainedData: bot.profileLoaded))
+            }
+        }
     }
 
     /// One section as a card with its own icon; long text folds after a few lines (詳しく opens it).

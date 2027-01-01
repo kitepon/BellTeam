@@ -637,7 +637,7 @@ final class AppStore: ObservableObject {
 
     func refresh(origin: MemberListReadOrigin = .unspecified, includeRooms: Bool = true) async throws {
         let call = MemberListReadCallContext.capture(origin, diagnostics: api.diagnostics)
-        async let botResult: BotsResponse = api.get("/api/bots?avatar=omit", callerContext: call.log)
+        async let botResult: BotsResponse = api.get("/api/bots?avatar=omit&profile=omit", callerContext: call.log, conditional: true)
         async let roomResult: RoomsResponse = includeRooms ? api.get("/api/rooms?avatar=omit") : RoomsResponse(rooms: [])
         async let ownerResult: OwnerResponse = api.get("/api/owner?avatar=omit")
         let (bots, rooms, owner) = try await (botResult, roomResult, ownerResult)
@@ -837,7 +837,20 @@ final class AppStore: ObservableObject {
         return !bots.contains(where: { $0.id == id })
     }
 
-    func applyFetchedBots(_ fetched: [Bot]) {
+    /// Reads one member's profile texts and puts them on its row. The list does not carry them.
+    func loadProfile(_ id: String) async throws {
+        struct Response: Decodable { let bot: BotProfileTexts }
+        let (server, token) = (api.baseURL, api.sessionToken)
+        let response: Response = try await api.get("/api/bots/\(id)?avatar=omit")
+        // An answer belongs only to the connection that asked for it.
+        guard server == api.baseURL, token == api.sessionToken, let index = bots.firstIndex(where: { $0.id == id }) else { return }
+        let loaded = bots[index].with(response.bot)
+        if bots[index] != loaded { bots[index] = loaded }
+    }
+
+    func applyFetchedBots(_ list: [Bot]) {
+        let held = Dictionary(bots.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let fetched = list.map { $0.keepingTexts(of: held[$0.id]) }
         let currentIDs = Set(fetched.map(\.id))
         let removedIDs = Set(bots.map(\.id)).subtracting(currentIDs)
         if bots != fetched { bots = fetched }
@@ -916,16 +929,16 @@ final class AppStore: ObservableObject {
     }
 
     private func getForEvent<T: Decodable>(_ needed: Bool, path: String,
-                                           callerContext: String? = nil) async throws -> T? {
+                                           callerContext: String? = nil, conditional: Bool = false) async throws -> T? {
         guard needed else { return nil }
-        return try await api.get(path, callerContext: callerContext)
+        return try await api.get(path, callerContext: callerContext, conditional: conditional)
     }
 
     private func refreshResourcesFromEvent(_ resources: Set<EventResource>) async {
         do {
             let call = MemberListReadCallContext.capture(.sseResources, diagnostics: api.diagnostics)
-            async let bots: BotsResponse? = getForEvent(resources.contains(.bots), path: "/api/bots?avatar=omit",
-                                                         callerContext: call.log)
+            async let bots: BotsResponse? = getForEvent(resources.contains(.bots), path: "/api/bots?avatar=omit&profile=omit",
+                                                         callerContext: call.log, conditional: true)
             async let rooms: RoomsResponse? = getForEvent(resources.contains(.rooms), path: "/api/rooms?avatar=omit")
             async let owner: OwnerResponse? = getForEvent(resources.contains(.owner), path: "/api/owner?avatar=omit")
             let (botResponse, roomResponse, ownerResponse) = try await (bots, rooms, owner)

@@ -48,14 +48,16 @@ struct Bot: Decodable, Identifiable, Equatable {
     /// nil = this BellTeam predates the lock (a311); the editor then hides the switch.
     var configurationLocked: Bool? = nil
     let color: String
-    let profileText: String
-    let personality: String
-    let speechStyle: String
+    var profileText: String
+    var personality: String
+    var speechStyle: String
+    /// false: the list left the four texts out (profile=omit). They read as "" but mean "not loaded", never blank.
+    var profileLoaded = true
     /// 担当 (assignment). The server sends the same value as position; assignment wins when both are present.
     let position: String
     var jobTitleId: String? = nil
     var jobTitle: JobTitleRef? = nil
-    let role: String
+    var role: String
     var avatar: String
     var avatarVersion: String? = nil
     var avatarLargeVersion: String? = nil
@@ -206,13 +208,14 @@ extension Bot {
         runtimeMode = try c.decodeIfPresent(String.self, forKey: .runtimeMode) ?? "turbo"
         configurationLocked = try c.decodeIfPresent(Bool.self, forKey: .configurationLocked)
         color = try c.decode(String.self, forKey: .color)
-        profileText = try c.decode(String.self, forKey: .profileText)
-        personality = try c.decode(String.self, forKey: .personality)
-        speechStyle = try c.decode(String.self, forKey: .speechStyle)
+        profileLoaded = c.contains(.profileText)
+        profileText = try c.decodeIfPresent(String.self, forKey: .profileText) ?? ""
+        personality = try c.decodeIfPresent(String.self, forKey: .personality) ?? ""
+        speechStyle = try c.decodeIfPresent(String.self, forKey: .speechStyle) ?? ""
         position = try c.decodeIfPresent(String.self, forKey: .assignment) ?? c.decode(String.self, forKey: .position)
         jobTitleId = try? c.decodeIfPresent(String.self, forKey: .jobTitleId)
         jobTitle = try? c.decodeIfPresent(JobTitleRef.self, forKey: .jobTitle)
-        role = try c.decode(String.self, forKey: .role)
+        role = try c.decodeIfPresent(String.self, forKey: .role) ?? ""
         avatar = try c.decodeIfPresent(String.self, forKey: .avatar) ?? ""
         avatarVersion = try c.decodeIfPresent(String.self, forKey: .avatarVersion)
         avatarLargeVersion = try c.decodeIfPresent(String.self, forKey: .avatarLargeVersion)
@@ -233,6 +236,33 @@ extension Bot {
         clones = try? c.decodeIfPresent([CloneRef].self, forKey: .clones)
         activeCloneCount = try? c.decodeIfPresent(Int.self, forKey: .activeCloneCount)
         modelLabel = try? c.decodeIfPresent(String.self, forKey: .modelLabel)
+    }
+}
+
+/// The four texts of `GET /api/bots/:id`; the list leaves them out.
+struct BotProfileTexts: Decodable, Equatable {
+    let profileText: String
+    let personality: String
+    let speechStyle: String
+    let role: String
+}
+
+extension Bot {
+    func with(_ texts: BotProfileTexts) -> Bot {
+        var bot = self
+        bot.profileText = texts.profileText
+        bot.personality = texts.personality
+        bot.speechStyle = texts.speechStyle
+        bot.role = texts.role
+        bot.profileLoaded = true
+        return bot
+    }
+
+    /// A later list read must not wipe texts already loaded.
+    func keepingTexts(of held: Bot?) -> Bot {
+        guard !profileLoaded, let held, held.profileLoaded else { return self }
+        return with(BotProfileTexts(profileText: held.profileText, personality: held.personality,
+                                    speechStyle: held.speechStyle, role: held.role))
     }
 }
 
