@@ -18,8 +18,9 @@ const deferred = () => {
 const turn = () => new Promise(resolve => setImmediate(resolve))
 // A recovery attempt reads its adoption file from the real disk, so a fixed count of turns can end before it settles (flaked 1 in 3 under load): wait for the observable outcome.
 // Recovery reads real files (readAdoption), so a fixed count of loop turns or a fixed sleep races the thread pool; wait on the state instead.
+// until() turns the loop instead of sleeping, for tests that mock setTimeout.
 const eventually = async (condition, what) => { for (let i = 0; i < 3000; i++) { if (condition()) return; await new Promise(resolve => setTimeout(resolve, 10)) } assert.fail(`timed out waiting for ${what}`) }
-const until = async (condition, what) => { for (let i = 0; i < 5000; i++) { if (condition()) return; await turn() } assert.fail(`timed out waiting for ${what}`) }
+const until = async (condition, what) => { for (const end = performance.now() + 30_000; performance.now() < end;) { if (condition()) return; await turn() } assert.fail(`timed out waiting for ${what}`) }
 async function fixture(t, options = {}) {
   const component = options.component ?? 'diagnostics'
   const root = await mkdtemp(join(tmpdir(), 'module-controller-'))
