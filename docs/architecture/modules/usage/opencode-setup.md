@@ -12,17 +12,18 @@ Covers the usage row of "Differences found in the code" in [opencode-seat.md](..
 | `harness-auth.mjs` `removable` | false: aiterm-mcp 0.70.216 refuses `logout` for `opencode-machine` |
 
 ## Lists come from the shared table
-Usage keeps no list of harness names ("Shared, not copied" in opencode-seat.md). Every list above is derived from members' table (`src/members/harnesses.mjs`, Belorta, p0-belorta-table) through its one port. Facts usage needs in a row:
+Usage keeps no list of harness names ("Shared, not copied" in opencode-seat.md). Every list above is derived from members' table (`HARNESS_TABLE` in `src/members/harnesses.mjs`, [harness-table.md](../members/harness-table.md) "Rows", branch velota/harness-table 71bc2f73d). Fields usage reads:
 
 | Row fact | Used for | Exception and its reason |
 |---|---|---|
-| id, display name, Aiterm auth name | every list, row and wire check | none |
+| id, `name`, `aiterm.cli` | every list, row and wire check | none |
+| `runsCli` | the CLIs first setup offers and installs | `gemini-web`: a browser tab, no CLI |
 | `probedByParent` | startup probe list and setup / auth screens | `antigravity`, `opencode`: a body older than the harness cannot answer its probe at startup |
 | `signInTerms` (terms message id) | sign-in never starts by itself; it needs agreed terms | `opencode`: Google's data terms must be shown before the trial |
 | `readyBySetting` (setting id) | ready without sign-in while that setting is on | `opencode`: `openCodeCredit`, the API key fuel |
 | `authProviders` | `allowed_providers` of sign-in and sign-out | `opencode`: `google-ai-plan` only |
 | `logoutSinceAiterm` (release) | `removable` | `opencode`: an older Aiterm refuses `logout` |
-| `noBackgroundRun` | background agent choices; a stored choice stays readable | `antigravity`: the summary run does not support it |
+| `background` | background agent choices; a stored choice stays readable | `antigravity`: not offered |
 | `olderUsageRefusesId` | what the parent sends a usage child as a member's harness | `opencode`: a usage child released before it refuses the whole member list (`USAGE_MEMBERS_INVALID`) and loses settings and sign-in |
 
 **Mixed versions.** Each module archive carries its own copy of the table, so an older module never sees a newer row. For a row with `olderUsageRefusesId` the parent keeps sending `harness:null` in `members.read` and counts those members itself for the sign-in list (as today). `onboarding.ensureGuide` is asked only by a child that knows the id, so it answers with the real one, and `Onboarding` takes the guide's harness from its saved choice, not from `members.read`.
@@ -32,7 +33,7 @@ Converted here: the lists and name checks that first setup, background agent, si
 ## First setup
 | Step | Contract |
 |---|---|
-| Offer | every table row is offered. For a `probedByParent` row, `GET /api/setup` in `select_harness` asks the parent; the card is listed when the install view exists |
+| Offer | every `runsCli` row is offered. For a `probedByParent` row, `GET /api/setup` in `select_harness` asks the parent; the card is listed when the install view exists |
 | Select | `POST /api/setup/harness {harness}`: guide Bot and install as today. A row with `signInTerms` starts **no sign-in** (also not after install): the snapshot has `auth.status:"blocked"`, a message naming both ways, and `startTerms` |
 | Way 1, API key | The existing `PATCH /api/settings/openCodeCredit {enabled:true, values:{apiKey}}` (Owner only). While the row's `readyBySetting` is on with a key, the setup snapshot answers `auth.status:"authenticated"`. `Onboarding` gets this as one injected function; the key itself is not read |
 | Way 2, Ultra trial | New `POST /api/setup/auth/start {"terms_shown":true}` (Owner only). Without `terms_shown`: 409 `HARNESS_AUTH_TERMS_REQUIRED`, nothing starts. Then the existing sign-in screen and `/api/setup/auth/input` for the pasted address |
@@ -42,7 +43,7 @@ Converted here: the lists and name checks that first setup, background agent, si
 An app without the new screen shows the OpenCode card, and after selecting it the blocked sentence, which says to update the app. It starts no sign-in, so the trial terms are never skipped. The user can choose another AI.
 
 ## Background agent
-The choices are the rows without `noBackgroundRun`, so OpenCode is in. Model list and efforts come from the existing `backgroundAgent.models` effect (`models.list('opencode')`), so both fuels and the switch apply without new rules. The run itself and the `backgroundAgent.probe` refusal are execution's design (p2-kiro-clones): `background-summary-runner.mjs` refuses `opencode` today. Release both together, or a saved choice produces no summary. Rollback order in opencode-seat.md gains: choose another background AI before rolling back.
+The choices are the `background` rows, so OpenCode is in. Model list and efforts come from the existing `backgroundAgent.models` effect (`models.list('opencode')`), so both fuels and the switch apply without new rules. The run itself and the `backgroundAgent.probe` refusal are execution's design (p2-kiro-clones): `background-summary-runner.mjs` refuses `opencode` today. Release both together, or a saved choice produces no summary. Rollback order in opencode-seat.md gains: choose another background AI before rolling back.
 
 ## Sign-out
 Needs a new Aiterm release after 0.70.216 (Elegg; verified on OpenCode 2.7.0 Linux with a dummy key sign-in, not with a real trial sign-in, macOS, Windows or a terminal).
