@@ -147,7 +147,7 @@ Tool images of one main turn (show_image, read_evidence_image) leave as ONE foll
 | --- | --- |
 | gate passed, before `port.run` (main only; `forkInquiry` never) | `token = beginTurn(botId)` |
 | `onStatus('delivered')` returned | `completed = true` |
-| `finally`: tails, mains, ends and the refused re-drain cleared | `flushTurn(botId, token)` if completed, else `discardTurn` (stop, failure, login loss); then the turn-end report step below |
+| `finally`: tails, mains, ends and the refused re-drain cleared | `flushTurn(botId, token)` if completed, else `discardTurn` (stop, failure, login loss) |
 | Owner turn (`transcript`) | the flush runs one macrotask after the reply text is returned, so the reply row precedes the attachment row |
 | flush / discard rejects | one stderr line; a delivered turn is never rejected |
 | `forget(botId)` | `forget(botId)` on the tray |

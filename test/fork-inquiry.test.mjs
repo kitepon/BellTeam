@@ -42,7 +42,6 @@ test('ask_readonly returns the receipt at once, labels target rows and relays th
 
   await callbacks.onInterim([{ text: 'reading' }])
   await callbacks.onAnswer('X is Y.')
-  assert.equal(callbacks.onTurnEnd, undefined, 'a fork registers no turn-end (fork-inquiry B4)')
   await callbacks.onStatus('delivered')
   await callbacks.onStatus('failed', { code: 'LATE' })
 

@@ -31,8 +31,6 @@ const browserWait = (error, botId) => {
   try { process.stderr.write(`BellTeam gemini-web waits for the browser: ${botId} ${error.code}\n`) } catch { /* logging only */ }
   return Object.assign(new Error(`ブラウザの再起動を待ってから届けます (${botId})`, { cause: error }), { code: 'BOT_BROWSER_WAIT', status: 503, effect: 'not_started' })
 }
-// A turn refused with one of these is asked again under the same ID, so it runs no turn-end report (gemini-web-seat.md "Turn-end report").
-const REQUEUED = new Set(['BOT_AWAITING_USER', 'BOT_RATE_LIMIT_WAIT', 'BOT_BROWSER_WAIT', 'BOT_UPDATE_HOLD'])
 const loginRefusal = (notice, botId) => Object.assign(new Error(`${notice ?? NOTICE} (${botId})`),
   { code: 'BOT_AWAITING_USER', status: 409, effect: 'not_started', awaitingReason: GEMINI_WEB_LOGIN })
 
@@ -108,7 +106,7 @@ export class GeminiWebSeats {
     this.mains.set(bot.id, job)
     let end
     this.ends.set(bot.id, new Promise(resolve => { end = resolve }))
-    let temporary = [], turnToken = null, completed = false, requeued = false
+    let temporary = [], turnToken = null, completed = false
     const startedAt = this.now()
     try {
       check()
@@ -173,9 +171,6 @@ export class GeminiWebSeats {
       await onStatus?.('delivered')
       completed = true
       return transcript ? text : { delivery: 'delivered' }
-    } catch (error) {
-      requeued = REQUEUED.has(error?.code)
-      throw error
     } finally {
       await this.removeImages(temporary).catch(() => {})
       this.tails.delete(bot.id)
