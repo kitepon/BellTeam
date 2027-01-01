@@ -765,8 +765,16 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     // Owner stop list (L16): a read, so no chart lock; a chart that fails is named in unreadCharts.
     async blockers() {
       const { ids, rows: listedRows } = await listed(), rows = [], unreadCharts = []
+      const byId = tokensOf(listedRows)
+      // A memo current with this list and holding no blocked card answers "no stop" without a process; anything less sure asks Lattice.
+      const stopless = async id => {
+        const memo = memos.get(id), source = listedRows.get(id).source
+        return source != null && !memo?.dirty && memo?.content?.state === 'verified' && !memo.content.degraded.length && !memo.read.dropped_members?.length
+          && !memo.content.cards.some(card => card.state === 'blocked') && await token(id, memo, source, byId) === memo.token
+      }
       await pool(ids, async id => {
         try {
+          if (await stopless(id)) return
           const value = await lattice(id, ['todo', 'blockers', '--json'])
           rows.push(...stopsOf(id, value, { name: listedRows.get(id).name, createdBy: listedRows.get(id).createdBy }))
         } catch (error) { unreadCharts.push(id); log(`lattice-blockers ${id} ${error?.code ?? 'LATTICE_CLI_FAILED'}`) }
