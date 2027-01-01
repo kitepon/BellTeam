@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { EventEmitter } from 'node:events'
 import { createModuleEndpoint, MODULE_CONCURRENCY } from '../src/module-ipc.mjs'
-import { createModuleStreams, encodeModuleJson } from '../src/module-streams.mjs'
+import { createModuleStreams, encodeModuleJson, moduleJsonBytes } from '../src/module-streams.mjs'
 
 function pair() {
   const a = new EventEmitter(), b = new EventEmitter()
@@ -115,6 +115,23 @@ test('JSONの符号化は小さな断片を枠の上限までまとめ、行数�
   const body = Buffer.concat(chunks)
   assert.deepEqual(JSON.parse(body.toString('utf8')), rows)
   assert.ok(chunks.length <= Math.ceil(body.length / (256 * 1024)) + 1, `${chunks.length} chunks`)
+})
+
+test('the one-pass JSON bytes equal the incremental encoding, and a stream, a promise in an array or a very large value is left to the incremental encoder', async () => {
+  const incremental = async value => { const chunks = []; for await (const chunk of encodeModuleJson(value)) chunks.push(chunk); return Buffer.concat(chunks) }
+  const values = [null, 0, -0, 1e21, NaN, 'a"b\\\n\u2028', '\ud800', true, [], {}, [[], {}, [null]], { a: undefined, b: null, 'k"\n': [1, 'x', { c: false }] },
+    { at: new Date(0), bytes: Buffer.from('ab'), set: new Set([1]), map: new Map([[1, 2]]), promise: Promise.resolve(1) },
+    { members: Array.from({ length: 50 }, (_, i) => ({ id: `bot-${i}`, name: `日本語${i}`, avatar: null, nested: { list: [i, `${i}`] } })) }]
+  for (const value of values) assert.deepEqual(moduleJsonBytes(value), await incremental(value), JSON.stringify(value))
+  for (const value of [undefined, [undefined], [() => {}], new Array(2)]) {
+    assert.throws(() => moduleJsonBytes(value), { code: 'CONVERSATION_JSON_INVALID' })
+    await assert.rejects(incremental(value), { code: 'CONVERSATION_JSON_INVALID' })
+  }
+  const stream = { async *[Symbol.asyncIterator]() { yield 1 } }
+  assert.equal(moduleJsonBytes(stream), null)
+  assert.equal(moduleJsonBytes({ rows: [{ page: stream }] }), null)
+  assert.equal(moduleJsonBytes([Promise.resolve(1)]), null)
+  assert.equal(moduleJsonBytes(['x'.repeat(4 * 1024 * 1024)]), null)
 })
 
 test('shared business lanes admit 64 each, root overflow waits and the others reject, and retain completion independently of control', async t => {

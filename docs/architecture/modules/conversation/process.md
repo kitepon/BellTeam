@@ -134,6 +134,8 @@ Root21:55分担により会話固有parent/child adapterと薄いentryはN102が
 
 封筒idは送り手ごとの奇偶（親は奇数、子は偶数）で増える。旧`call()`はidを同期で取り、call封筒はparams長の計測`await encodedLength(params)`の後に送っていた。計測のtick数はparamsのJSON部品数で増えるので、同じmacrotaskで出た二つの呼び出しは大きさ順に出ることがある。部屋の18席fan-outでは、一つのAiterm stdio chunkが二席の応答を同時に解決する。すると親→子のcallback（delivery.words×3の後にdelivery.words×1、またはdelivery.status running）が逆順に届き、子の受け手`id > incoming`がCONVERSATION_IPC_INVALIDで経路を落としていた（Molly再現、608a7bae）。
 
+長さの計測と本体の符号化は`encodedBody`が1回で行う（2027-01-02）。async iterable（履歴のstream）を含まず4M文字以下の値は、`conversationJsonBytes`が同期の1回でJSONを作り、その同じbytesを長さの告知と本体の送信に使う。逐次符号化（`encodeConversationJson`）と同じbytesになることを`test/module-ipc.test.mjs`が固定する。streamを含む値・配列内のpromise・4M文字を超える値は、従来どおり逐次符号化で計測し、送る時にもう一度符号化する。変更前はキー・カンマ・値ごとにpromiseを挟む逐次符号化を計測と送信で2回走らせており、51KBのメンバー表1件に14.8ms（変更後0.7ms、Mac上の計測）かかっていた。call封筒の順序は計測の長さに依らず`await previous`が守る。
+
 | 側 | 契約 |
 | --- | --- |
 | 送り手 | 各call封筒は、直前に発行した呼び出しの封筒が送られるまで待つ。発行順＝送信順。計測は待たずに先に進める |

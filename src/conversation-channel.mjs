@@ -1,4 +1,4 @@
-import { createConversationStreams, encodeConversationJson, readConversationJson } from './conversation-streams.mjs'
+import { createConversationStreams, encodeConversationJson, conversationJsonBytes, readConversationJson } from './conversation-streams.mjs'
 import { createConversationInputBudget } from './conversation-input.mjs'
 import { createRunner } from './diagrams/runner.mjs'
 import lifecycleMachine from './conversation-channel.machine.json' with { type: 'json' }
@@ -46,10 +46,14 @@ const exitFailureCodes = new Set(['IPC_INVALID', 'IPC_DISCONNECTED', 'IPC_TIMEOU
 const parentFailureCodes = new Set([...exitFailureCodes, 'CONVERSATION_STREAM_IDLE', 'CONVERSATION_STREAM_ABORTED', 'CONVERSATION_STREAM_INVALID', 'CONVERSATION_STREAM_BUSY', 'CONVERSATION_STREAM_UNCONSUMED', 'CONVERSATION_IPC_INVALID', 'CONVERSATION_JSON_INVALID', 'CONVERSATION_BODY_TOO_LARGE'])
 const historyMethods = ['history.listMessages', 'history.listRoomMessages', 'history.page', 'history.recentBatch', 'history.recentRooms']
 const streamLane = kind => ['control', 'effect', 'event', 'diagnostic'].includes(kind) ? 'continuation' : kind
-async function encodedLength(value) {
-  let size = 0
-  for await (const chunk of encodeConversationJson(value)) size += chunk.length
-  return size
+// The announced length and the bytes that follow it. A plain value is encoded once and the same bytes serve both;
+// a value only the incremental encoder can write is measured by a first pass and encoded again when it is sent, as before.
+async function encodedBody(value) {
+  const bytes = conversationJsonBytes(value)
+  if (bytes) return { length: bytes.length, chunks: () => [bytes] }
+  let length = 0
+  for await (const chunk of encodeConversationJson(value)) length += chunk.length
+  return { length, chunks: () => encodeConversationJson(value) }
 }
 
 // Only conversation envelopes live here; byte/credit/UTF8 handling is Epi's shared stream implementation.
@@ -171,9 +175,9 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
       await acknowledged({ type: 'result', kind: entry.kind, stream: 'history', length: null })
       await write(encodeConversationJson(value), { lane: 'history', operation: entry.id })
     } else {
-      const lane = entry.kind === 'root' ? 'result' : 'continuation', length = await encodedLength(value)
+      const lane = entry.kind === 'root' ? 'result' : 'continuation', { length, chunks } = await encodedBody(value)
       await acknowledged({ type: 'result', kind: entry.kind, stream: lane, length })
-      await write(encodeConversationJson(value), { lane, operation: entry.id, length })
+      await write(chunks(), { lane, operation: entry.id, length })
     }
   }
   const execute = async (entry, params) => {
@@ -315,9 +319,9 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
         counts[kind]++
         const inline = ['event', 'diagnostic'].includes(kind) || kind === 'control' && method !== 'initialize'
         const lane = inline ? null : streamLane(kind)
-        let length = null, sent
+        let length = null, chunks, sent
         try {
-          if (!inline) length = await encodedLength(params)
+          if (!inline) ({ length, chunks } = await encodedBody(params))
           await previous
           touch(task)
           sent = control(task.id, { type: 'call', kind, method, context: task.context, source, stream: lane,
@@ -325,7 +329,7 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
         } finally { turn.resolve() }
         await sent
         await task.acknowledgement.promise
-        if (lane) await write(encodeConversationJson(params), { lane, operation: task.id, length })
+        if (lane) await write(chunks(), { lane, operation: task.id, length })
         task.body.resolve()
       })().catch(error => {
         task.body.reject(error)
