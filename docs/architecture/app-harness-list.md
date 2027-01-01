@@ -64,10 +64,11 @@ Stay in the apps: icon and colour (an unknown id gets the neutral badge), setup 
 
 ## Goals of a new kind
 Needed from execution (`bot-goals.mjs`) before any OpenCode goal is served:
-- `GET /api/goals` and the goal detail send a goal of a kind other than `codex-cli`, `claude-code` and `grok-cli` only to a request with `?kinds=<kind>[,<kind>]` that names it. Any other request gets that member as today: `availability:"unsupported"` with the existing sentence.
+- `GET /api/goals`, the goal detail and the answer of `POST /api/bots/:id/goal` send a goal of a kind other than `codex-cli`, `claude-code` and `grok-cli` only to a request with `?kinds=<kind>[,<kind>]` that names it. Any other request gets that member as today: `availability:"unsupported"` with the existing sentence, all capabilities false, `binding` null, no `goal` and no `nativeHistory`.
+- The filter sits in `http-goal-api.mjs`. The goal notice event carries no goal and stays as it is.
 - The wire shape of the OpenCode goal follows d1-elegg-goal. If it can be given in an existing kind's shape without inventing values, still use its own `kind`.
 
-Apps: add the parser for that kind, send `?kinds=` with it, and let an unreadable goal fail only its own row, never the list.
+Apps: add the parser for that kind, send `?kinds=` with it on every goal request (GET and POST), and let an unreadable goal fail only its own row, never the list.
 
 ## Order and checks
 Server and apps can ship in either order (rule 2). The `kinds` gate ships with or before the first OpenCode goal.
