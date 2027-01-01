@@ -1,0 +1,81 @@
+{
+  "id": "linux-startup-screen",
+  "version": "1",
+  "initial": "ready",
+  "on": {
+    "Checking": {
+      "target": ".checking"
+    },
+    "Failure": {
+      "target": ".failure"
+    },
+    "Setup": {
+      "target": ".setup"
+    },
+    "Onboarding": {
+      "target": ".onboarding"
+    },
+    "SignIn": {
+      "target": ".signIn"
+    },
+    "Paywall": {
+      "target": ".paywall"
+    },
+    "Account": {
+      "target": ".account"
+    },
+    "Ready": {
+      "target": ".ready"
+    }
+  },
+  "states": {
+    "checking": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the server answers"
+    },
+    "failure": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when a retry, a new address or another screen takes over"
+    },
+    "setup": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when a server address is chosen"
+    },
+    "onboarding": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the first setup of the server is done or left"
+    },
+    "signIn": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the sign-in succeeds or another server is chosen"
+    },
+    "paywall": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the pass is bought or another screen is chosen"
+    },
+    "account": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "only at a first start without a saved server and without a purchase, or after the parent signed this device out; ends when either way out is taken"
+    },
+    "ready": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the conversations are shown, with or without a purchase; ends when the connection, the sign-in or the owner leaves them"
+    }
+  }
+}

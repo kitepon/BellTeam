@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json.Nodes;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -31,7 +32,11 @@ internal sealed class McpInventoryView : StackPanel
     private readonly StackPanel stdioFields = new(), httpFields = new();
     private McpInventoryRecord? record;
     private string? readError, message, confirming;
-    private bool reading, working, retrying, formOpen, http;
+    private bool formOpen, http;
+    // mcp-page.machine.json: what the read and the write of this page are doing.
+    private readonly StateMachineRunner page = new(LinuxMachines.Load("mcp-page"));
+    private bool Reading => page.Value["read"]!.GetValue<string>() == "reading";
+    private bool Working => page.Value["write"]!.GetValue<string>() == "working";
     private int failures;
     private CancellationTokenSource? retryPause;
 
@@ -59,10 +64,12 @@ internal sealed class McpInventoryView : StackPanel
     // A failed read retries on the capped backoff until it works (client rule); a refusal (sign-in / owner / old server) does not.
     private async Task ReadAsync()
     {
-        if (reading || token.IsCancellationRequested) return;
+        if (Reading || token.IsCancellationRequested) return;
         retryPause?.Cancel();
-        retrying = false; reading = true; readError = null;
+        readError = null;
+        page.Send("READ");
         Render();
+        var outcome = "DONE";
         try
         {
             record = await McpInventory.ReadAsync(workspace.Management.Api, token);
@@ -70,13 +77,13 @@ internal sealed class McpInventoryView : StackPanel
             failures = 0;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-        catch (BellApiException error) when (error.Status is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden) { readError = LinuxStrings.SettingsMcp_Denied; }
-        catch (BellApiException error) when (error.Status == HttpStatusCode.NotFound) { readError = LinuxStrings.SettingsMcp_NotFound; }
-        catch (Exception error) { readError = LinuxStrings.SettingsMcp_ReadFailed(UserError.Text(error)); retrying = true; }
-        finally { reading = false; }
+        catch (BellApiException error) when (error.Status is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden) { readError = LinuxStrings.SettingsMcp_Denied; outcome = "REFUSED"; }
+        catch (BellApiException error) when (error.Status == HttpStatusCode.NotFound) { readError = LinuxStrings.SettingsMcp_NotFound; outcome = "REFUSED"; }
+        catch (Exception error) { readError = LinuxStrings.SettingsMcp_ReadFailed(UserError.Text(error)); outcome = "FAILED"; }
         if (token.IsCancellationRequested) return;
+        page.Send(outcome);
         Render();
-        if (retrying) _ = RetryAsync();
+        if (outcome == "FAILED") _ = RetryAsync();
     }
 
     private async Task RetryAsync()
@@ -91,12 +98,12 @@ internal sealed class McpInventoryView : StackPanel
 
     private async Task WriteAsync(Func<Task> write, Action? done = null)
     {
-        if (working || token.IsCancellationRequested) return;
-        working = true; message = null; confirming = null; setBusy(true); Render();
+        if (Working || token.IsCancellationRequested) return;
+        page.Send("WRITE"); message = null; confirming = null; setBusy(true); Render();
         try { await write(); token.ThrowIfCancellationRequested(); done?.Invoke(); }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { setBusy(false); return; }
         catch (Exception error) { message = Explain(error); }
-        working = false; setBusy(false);
+        page.Send("WRITTEN"); setBusy(false);
         if (token.IsCancellationRequested) return;
         try { record = await McpInventory.ReadAsync(workspace.Management.Api, token); }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
@@ -125,22 +132,22 @@ internal sealed class McpInventoryView : StackPanel
         Children.Clear();
         Children.Add(Text(LinuxStrings.SettingsMcp_Intro, 14, Secondary, null, new Thickness(0, 0, 0, 12)));
         if (readError is not null) Children.Add(Banner(readError));
-        if (reading) Children.Add(Text(LinuxStrings.SettingsMcp_Loading, 13, Secondary));
-        if (!reading && readError is not null) Children.Add(Command(LinuxStrings.SettingsRatchetRules_Retry, () => _ = ReadAsync()));
+        if (Reading) Children.Add(Text(LinuxStrings.SettingsMcp_Loading, 13, Secondary));
+        if (!Reading && readError is not null) Children.Add(Command(LinuxStrings.SettingsRatchetRules_Retry, () => _ = ReadAsync()));
         if (record is null) return;
 
         if (record.Sync.State == McpInventory.ApplyFailed)
         {
             Children.Add(Banner(record.Sync.Error is { Length: > 0 } why ? LinuxStrings.SettingsMcp_SyncFailed(why) : LinuxStrings.SettingsMcp_SyncFailedPlain));
-            Children.Add(Command(LinuxStrings.SettingsMcp_Resync, () => _ = WriteAsync(() => McpInventory.SyncAsync(workspace.Management.Api, token)), !working));
+            Children.Add(Command(LinuxStrings.SettingsMcp_Resync, () => _ = WriteAsync(() => McpInventory.SyncAsync(workspace.Management.Api, token)), !Working));
         }
         if (message is not null) Children.Add(Banner(message));
-        if (working) Children.Add(Text(LinuxStrings.SettingsMcp_Working, 13, Secondary));
+        if (Working) Children.Add(Text(LinuxStrings.SettingsMcp_Working, 13, Secondary));
 
         Children.Add(Section(LinuxStrings.SettingsMcp_CommercialHeader, record.Items.Where(item => item.Origin == "commercial")));
         Children.Add(Section(LinuxStrings.SettingsMcp_PersonalHeader, record.Items.Where(item => item.Origin != "commercial"), LinuxStrings.SettingsMcp_PersonalNone));
         if (formOpen) Children.Add(FormPanel());
-        else Children.Add(Command(LinuxStrings.SettingsMcp_Add, () => { formOpen = true; Render(); }, !working, primary: true));
+        else Children.Add(Command(LinuxStrings.SettingsMcp_Add, () => { formOpen = true; Render(); }, !Working, primary: true));
         Children.Add(Text(LinuxStrings.SettingsMcp_Note, 12, Secondary, null, new Thickness(0, 12, 0, 0)));
     }
 
@@ -175,7 +182,7 @@ internal sealed class McpInventoryView : StackPanel
             {
                 if (!sure) { confirming = item.Id; Render(); return; }
                 _ = WriteAsync(() => McpInventory.DeleteAsync(workspace.Management.Api, item.Id, token));
-            }, !working, primary: sure);
+            }, !Working, primary: sure);
             delete.Margin = new Thickness(0, 8, 0, 0);
             content.Children.Add(delete);
         }
@@ -194,20 +201,20 @@ internal sealed class McpInventoryView : StackPanel
         stdioFields.IsVisible = !http; httpFields.IsVisible = http;
         var panel = new StackPanel { Margin = new Thickness(0, 4, 0, 0) };
         var kind = new WrapPanel { Margin = new Thickness(0, 8, 0, 2) };
-        kind.Children.Add(Command("stdio", () => { http = false; Render(); }, !working, primary: !http));
-        kind.Children.Add(Command("http", () => { http = true; Render(); }, !working, primary: http));
+        kind.Children.Add(Command("stdio", () => { http = false; Render(); }, !Working, primary: !http));
+        kind.Children.Add(Command("http", () => { http = true; Render(); }, !Working, primary: http));
         panel.Children.Add(kind);
         if (form.Parent is Panel old) old.Children.Remove(form);
         panel.Children.Add(form);
         var commands = new WrapPanel { Margin = new Thickness(0, 10, 0, 2) };
-        commands.Children.Add(Command(LinuxStrings.SettingsMcp_Cancel, () => { formOpen = false; Render(); }, !working));
+        commands.Children.Add(Command(LinuxStrings.SettingsMcp_Cancel, () => { formOpen = false; Render(); }, !Working));
         commands.Children.Add(Command(LinuxStrings.SettingsMcp_Submit, () =>
         {
             McpAddition draft;
             try { draft = Draft(); }
             catch (FormatException error) { message = Explain(error); Render(); return; }
             _ = WriteAsync(() => McpInventory.AddAsync(workspace.Management.Api, draft, token), () => { formOpen = false; foreach (var box in new[] { idBox, nameBox, commandBox, argsBox, urlBox, envBox, headersBox }) box.Text = ""; });
-        }, !working, primary: true));
+        }, !Working, primary: true));
         panel.Children.Add(commands);
         return panel;
     }

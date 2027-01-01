@@ -44,18 +44,7 @@ Linux and Android share the account rows and confirmation page. The Claude 1st/2
 
 The server owns every fact (`/api/models`, `/api/settings`, `/api/harness-auth`, failure texts); the client only draws them. The key `opencode` is listed only when the seat may use it, `display_name` names the fuel, and credit models are listed only while the switch is on. Install, sign-in and failure messages use the existing rows. Both platforms use the same views.
 
-### OpenCode screen states
-
-```mermaid
-stateDiagram-v2
-  [*] --> Hidden: server lists neither opencode nor openCodeCredit
-  [*] --> Off: openCodeCredit enabled=false
-  Off --> On: save the switch
-  On --> Off: save the switch
-  Off --> Off: save fails, stored value stays
-  On --> On: save fails, stored value stays
-  Hidden --> Off: reopen on a server that offers it
-```
+When a save of the switch fails, the stored value stays. The rows are hidden when the server lists neither `opencode` nor `openCodeCredit`.
 
 ## Conversation seat controls
 
@@ -132,16 +121,6 @@ Text in a member's colour uses `BellColors.Readable`: 4.5:1 against that colour'
 ## Labelled settings row
 
 `EditorFormView.Labeled` is the one row that pairs a label with a control (settings pages, editors and the chart reminder panel). When both fit, the control sits at the right of the label. When they do not, the control goes under the label. The label is never covered or cut. The title bar of a page opened from inside a settings page uses the same layout for its back control and title.
-
-### Labelled row states
-
-```mermaid
-stateDiagram-v2
-  [*] --> Beside: label plus control fit the width
-  [*] --> Under: they do not fit
-  Beside --> Under: narrower window or longer text
-  Under --> Beside: wider window or shorter text
-```
 
 ## データの流れ
 
@@ -251,16 +230,7 @@ The window may be 900 px wide. The sidebar, a 5 px splitter, the conversation an
 
 sidebar max = clamp(width - 5 - conversation min 290 - panel 280 (or 0 when hidden), 320, 420). The splitter drag sets the sidebar column within it.
 
-### Column states
-
-```mermaid
-stateDiagram-v2
-  [*] --> PanelHidden
-  PanelHidden --> PanelShown: panel toggled on or a selection opens it, limit recomputed
-  PanelShown --> PanelHidden: panel toggled off, page or no selection, limit recomputed
-  PanelShown --> PanelShown: window resized, limit recomputed
-  PanelHidden --> PanelHidden: window resized, limit recomputed
-```
+The limit is recomputed when the panel is shown or hidden and when the window is resized.
 
 ## 画面の文言（多言語対応 第1段）
 
@@ -294,18 +264,7 @@ installerは公開版`linux-app`から、このCPUの`BellTeam-linux-<x64|arm64>
 
 公開は`.github/workflows/publish-linux-app.yml`を既定ブランチで手動実行する（担当はネオン）。Linuxの試験を通してから`scripts/package-linux-app.sh`で2つのCPUの配布物・`SHA256SUMS`・`install-linux.sh`を作り、GitHubの公開版`linux-app`（タグも同名で、公開した版のcommitへ動かす）の中身を置き換える。題名に`linux/BellTeam.Linux`の`Version`を出す。版はWindowsと同じく手で上げる：利用者に見える変更を公開する時は同じPRで`Version`を上げ、設定の「アプリの版」が新旧で変わるようにする（0.1.0の再公開を繰り返さない。a324）。導入済みのアプリに新しい版を知らせる仕組み（アプリ自身の更新通知）はWindows・Macにも無い共通の未定仕様で、今は利用者が導入の1行を再実行して取る。ロゴ横の「Update」バッジと設定の「アップデート」はBellTeam本体の更新で、アプリ自身の版は扱わない。ワークフローの入力`commit`が空なら`main`の先頭を作る。40桁のshaを入れると、`main`の祖先であることを確かめてからそのcommitを作る（ワークフロー自体は`main`から動かす）。配布物の名前・公開版の説明・タグは、実際に作ったcommitを指す。必要な値はリポジトリのシークレット`LOGIN_BILLING_READ_TOKEN`と`BELLTEAM_GOOGLE_DESKTOP_JSON`。本番のWorker（ブレッディ）が`product.json`に入るまで、ストア用・ローリング用の公開はしない（それまでmainのビルドはテストWorkerを向く）。この公開版は「Latest」にしない。「Latest」は本体の更新カタログが使い（`scripts/container-update-host.py`）、カタログの選び方は`updates-`で始まるタグだけを読むため、`linux-app`はカタログに混ざらない。
 
-### App release states
-
-```mermaid
-stateDiagram-v2
-  [*] --> Bumped: version-only commit
-  Bumped --> Verified: tests and builds pass
-  Bumped --> Bumped: failure, fix and rebuild
-  Verified --> Merged: main PR
-  Merged --> Published: publish from the seat or Play upload
-  Merged --> Merged: publish failure, rerun
-  Published --> [*]
-```
+公開までの順は、版だけを上げるcommit→試験とビルド→`main`へのPR→公開（席からの公開、またはPlayへの登録）。試験が失敗したら直して作り直し、公開が失敗したら同じcommitでやり直す。
 
 ## まだ無いものと計画
 
