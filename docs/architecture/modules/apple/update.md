@@ -4,20 +4,7 @@
 
 ## 流れ
 
-```mermaid
-flowchart TD
-  SSE["SSE type=updates / ready"] --> Side["AppStore.requestSideRefresh<br/>受信と別の1本にまとめる"]
-  Side --> Refresh["UpdateStore.refresh<br/>GET /api/updates と保存した要求IDのGET"]
-  Push["push kind=update<br/>BellUpdateRoute 3key完全一致"] -->|"タップ・接続先一致"| Open["AppStore.updatePresented=true<br/>refresh（POSTは送らない）"]
-  Scene["画面表示・前面化・再接続"] --> Refresh
-  Refresh --> Badge["UpdateBadge<br/>ロゴの右。update_availableだけ"]
-  Badge --> View["UpdateView"]
-  View -->|"対象を選ぶ"| Plan["makePlan<br/>POST /api/updates/plans"]
-  Plan -->|"計画を見せる"| Exec["execute<br/>requestIdを保存してから<br/>POST /api/updates/operations"]
-  Exec -->|"受付・不明"| Refresh
-  Exec -->|"409など4xx"| Replan["受け付けられなかったと表示<br/>要求ID・計画IDは過去の要求に残す<br/>自動で再計画・再送しない"]
-  Refresh -->|"completedなど確定"| Clear["保存requestIdを消す"]
-```
+流れの図：[module.c4](module.c4) の`apple_updates`。
 
 ## 責任と受渡し
 

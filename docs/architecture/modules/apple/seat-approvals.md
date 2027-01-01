@@ -6,17 +6,7 @@
 
 ## 機能図
 
-```mermaid
-flowchart LR
-  Ev["SSE /api/events: topic seat_approvals / ready"] --> Side["AppStore.requestSideRefresh(.seatApprovals)"]
-  Side --> Model["SeatApprovalsModel.refresh: GET /api/seat-approvals"]
-  Model --> Row["BotRow・サイドバーの行: 「承認待ち」の札（その席に1件以上）"]
-  Model --> Card["ConversationView（その席の画面）の上: SeatApprovalCard"]
-  Card -->|"1回だけ許可する / 許可しない"| Ans["SeatApprovalsModel.answer: POST /api/seat-approvals/:id/answer {decision}"]
-  Ans -->|"200"| Model
-  Ans -->|"409 SEAT_APPROVAL_CLOSED"| Model
-  Push["push: 既存のowner_question（タップでその席を開く）"] --> Card
-```
+流れの図：[module.c4](module.c4) の`apple_seat_approvals`。
 
 ## データの流れと状態
 

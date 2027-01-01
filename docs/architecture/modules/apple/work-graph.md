@@ -4,39 +4,7 @@
 
 ## 部品
 
-```mermaid
-flowchart LR
-  Nav["iPhone/iPad: タブ 相関図<br/>Mac: サイドバーの相関図 → MainWindow.bringToFront(work-graph)<br/>開いていれば前へ、無ければopenWindow（窓は1つだけ）"] --> View["Views/WorkGraphView.swift<br/>TimelineView(.animation, paused: still または背景) + Canvas<br/>空・再接続中・一部欠落・未対応の表示"]
-  View --> Model["Core/WorkGraphModel.swift<br/>WorkGraphModel（参照型・botId鍵）<br/>描画中の図・シミュレーション・接続状態"]
-  Model --> Stream["BellAPI.eventStream(path:)<br/>GET /api/work-graph/events"]
-  Stream --> Model
-  Stream -->|"snapshot.edges[] と edge-start / edge-update の edge"| Decode["WorkGraphEdge.init(from:)<br/>seat は任意・寛容に読む：seat.kind == fork の object だけ fork（forkId は文字列かnull）<br/>seat が無い・型が違う・未知のkind・forkId が文字列でない → 無し（本体の席の辺。読み込みは壊れない）"]
-  Decode -->|"fork あり"| Fork["WorkGraphEdge.isFork<br/>baseDash = 6pt 線・4pt 隙間（本体の席は実線）<br/>chipText = 「分身：」＋label（labelがnull・空なら札なし）"]
-  Fork -->|"baseDash（被覆と導線の2本とも。butt端）"| View
-  Fork -->|"chipText（測る文＝描く文）"| Chips
-  Model --> Sim["WorkGraphSimulation（純粋）<br/>力学・入退場・点滅位相・流れの点"]
-  Model -->|"毎コマ（step、衝突の前）"| Clear["WorkGraphModel.clearanceForces<br/>関係ないメンバーの四角（アイコン＋描く名前、6pt広げる）を<br/>線と、ふさがれた札から押し出す（kc 0.003）<br/>線の両端は逆の押し、自分の端に当たる札は線を伸ばす"]
-  Chips -->|"札の大きさ（Chip.size）"| Clear
-  Model -->|"30コマごと（step末尾）"| Uncross["WorkGraphModel.bestSwap(_:_:clear:)<br/>直線の線の交差と、関係ないメンバーの四角（広げない）を通る線を各1回と数え、最も減る2人（同数は並び順の先）の位置と速度を入れ替える<br/>αは変えない"]
-  Uncross -->|"入れ替えた2人: glideFrom・glideAt"| Look["WorkGraphModel.appearance<br/>描く位置はglideFromから新しい位置へ（enter曲線）<br/>動きを減らす設定は200msの出て入る"]
-  Look --> View
-  View -->|"名前ごとに3ptのcanvas色の縁取り（8方向の同じ文字）を先に描く"| Halo["WorkGraphView.drawNode"]
-  View --> Avatar["AvatarView（Canvas symbols）<br/>GET /api/bots/:id/avatar?v=avatarVersion"]
-  View -->|"毎フレームの線・指しているメンバー・Macのポインタが乗る線"| Chips["WorkGraphModel.layoutChips<br/>札をlatch frameで一度だけ作り辺の終わりまで残す<br/>置き場所（位置tと側。85個。札の枠を4pt広げた範囲を描画範囲Dの内側へ滑らせてから障害物を調べる。Dより高い札はOversize＝空きspotなし）・blocked・指した札・待つ札の見せ方（peek。Oversizeは高さDの箱で文を送る）<br/>名前の置き場所（下→上→隠す）と見せるメンバー"]
-  Drawable["WorkGraphModel.drawable（描画範囲D）<br/>安全域・タブを除き四方24pt内側"] -->|"D"| Chips
-  Drawable -->|"札の最大幅 = min(180pt, D幅 − 8pt)"| Measure["WorkGraphView.chipSize(_:maxWidth:)<br/>折り返して高さが決まる（行の高さ16pt）<br/>文の欄の幅は textColumn(札の幅) = 札の幅 − アイコン − 22pt。測る時も描く時（drawTag）も同じ欄"]
-  Measure -->|"札の大きさ（折り返しで高くなればOversizeになる）"| Chips
-  Wheel["Mac: PeekScrollCatcher<br/>窓のトラックパッド・ホイール（触れる操作は受けない）"] -->|"scrollPeek(by:at:) ポインタが最前面のOversizeの箱の中"| Chips
-  Press -->|"iPhone: updatePress(scrollsPeek:) 箱の中で始めた縦のドラッグ。メンバーの範囲で始めた押下は送らない"| Chips
-  View -->|"押下・指した位置"| Hit["WorkGraphModel.hit(at:)<br/>メンバー（44pt四方以上）＞札＞blockedの札＞線"]
-  Hit -->|"member: botId（押した時に決める）"| Press["WorkGraphPress<br/>10pt未満・500ms未満ならタップ<br/>500ms以上は長押しで開かない<br/>@State（取消・終了・scene喪失でnilへ戻る）"]
-  Hit -->|"chip / edge"| Chips
-  Press -->|"タップ（10pt未満・500ms未満）の押した位置"| Tap["WorkGraphModel.tap(at:)<br/>tappedEdge: 線→その辺 / 見せている札→そのまま / それ以外→消す"]
-  Tap -->|"iPhone/iPad: tappedEdge"| Chips
-  Press -->|"ChatTarget.bot(botId)"| Route["AppStore.openConversation<br/>通知のタップと同じ会話の経路"]
-  Route --> Chat["iPhone/iPad: 会話タブのConversationView<br/>戻ると相関図のタブへ（縮んだiPadは一覧の列へ戻る操作で）"]
-  Route --> Main["Mac: 相関図の窓は残し<br/>MainWindow.bringToFrontで本体の窓を前へ（無ければ開く）"]
-```
+流れの図：[module.c4](module.c4) の`apple_work_graph`。
 
 | 部品 | 持つもの | 持たないもの |
 | --- | --- | --- |

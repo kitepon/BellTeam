@@ -25,36 +25,7 @@
 
 ## 2. 機能図（項目・ページと、読む／書くサーバーの状態）
 
-```mermaid
-flowchart TD
-  Home["設定のホーム<br/>（iPhone: 一覧 / Mac: 左の列）"] --> Attn["要対応の帯<br/>失敗・更新あり・停止中を上に集める"]
-  Home --> S1["あなたとチーム"]
-  S1 --> P["プロフィール"]
-  S1 --> RU["チームの決まり"]
-  S1 --> RA["禁止ルール"]
-  Home --> S2["AIとメンバー"]
-  S2 --> AI["AIの認証と切替"]
-  AI --> AIR["AIごとの行（Claudeは1st/2nd）"] --> AIV["認証の画面<br/>状態機械は requests-and-auth.md"]
-  AI --> FBEDIT["フォールバック（Pattern list → Edit → Save）"]
-  S2 --> SUM["チーム補助AI<br/>（仕事の要約を書くAI + routing）"]
-  S2 --> T["端末"]
-  T --> TR["端末の行"] --> TD["端末の詳細<br/>接続先・つながるか・ホスト鍵・鍵"]
-  T --> TA["端末を追加"]
-  Home --> S3["通知と表示"]
-  N --> NR["工程表の催促（既定）<br/>GET・PUT /api/lattice/reminders/default"]
-  S3 --> N["通知（端末登録 + notifications）"]
-  S3 --> D["表示（会話の開き方 + thinkingDisplay）"]
-  Home --> S4["接続と外部連携"]
-  S4 --> C["接続（サーバー・セッション + cloudflare）"]
-  S4 --> INT["外部連携（1Password + callBridge）"] --> OPE["連携の画面"]
-  Home --> S5["サーバー管理"]
-  S5 --> UP["アップデート"] --> UPV["更新の画面（計画→実行→結果）"]
-  S5 --> ADV["詳細設定<br/>（稼働中に数えない処理 a64 + diagnostics）"]
-  Home --> S6["アカウントと端末引き継ぎ"]
-  S6 --> B["利用と課金・機種変更"]
-  S6 --> A["このアプリについて"]
-  Home --> S["全体停止"]
-```
+流れの図：[module.c4](module.c4) の`apple_settings`。
 
 | 項目 | 何をする | 読む（GET・SSE） | 書く（変更） | 状態の持ち主 |
 | --- | --- | --- | --- | --- |

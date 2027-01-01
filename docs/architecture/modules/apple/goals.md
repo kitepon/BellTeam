@@ -6,18 +6,7 @@
 
 ## 状態・取得・画面
 
-```mermaid
-flowchart TD
-  Page["GoalsView（Views/GoalsView.swift）<br/>独立したGoalViewModel（Core/GoalViewModel.swift）"] --> List["GET /api/goals"]
-  Chat["Bot会話のChatGoalBar（Views/GoalsView.swift）<br/>独立したGoalViewModel（Core/GoalViewModel.swift）"] --> Detail["GET /api/bots/:id/goal"]
-  List --> Model["snapshots / loaded / loading<br/>mutating / needsRefresh / error"]
-  Detail --> Model
-  Model --> Cards["GoalCard<br/>capabilityと現在状態から操作を表示"]
-  Cards --> Editor["GoalEditor<br/>目的・予算・selectionのbinding"]
-  Cards --> Action["pause / resume / clear"]
-  Editor --> Change["GoalViewModel.change"]
-  Action --> Change
-```
+流れの図：[module.c4](module.c4) の`apple_goals`。
 
 | 所有者・入口 | 契約と返却先 |
 | --- | --- |
@@ -52,18 +41,7 @@ GoalCardはcreate、edit、pause（activeだけ）、resume（pausedだけ）、
 
 ## 変更・結果不明・取消
 
-```mermaid
-flowchart TD
-  Edit["editor保存 / カード操作"] --> Guard["loading・mutating・needsRefresh検査<br/>現在snapshotとbinding一致"]
-  Guard --> Post["POST /api/bots/:id/goal<br/>action・binding・目的/予算"]
-  Post --> ID["snapshot.botId一致を確認して置換"]
-  ID --> Confirmed["confirmed<br/>error消去・editor成功なら閉じる"]
-  ID --> Unknown["unconfirmed<br/>needsRefresh=true・エラー"]
-  Post -->|"認証失敗"| Login["requireLoginへ"]
-  Post -->|"その他の失敗"| Read["診断→同じgoalをGET<br/>POSTは再送しない"]
-  Read --> Current["同じbotIdなら現在snapshotを置換<br/>変更結果は未確認のままエラー"]
-  Read -->|"失敗 / botId不一致"| Refresh["needsRefresh=true<br/>現在状態も確認不可"]
-```
+流れの図：[module.c4](module.c4) の`apple_goals`。
 
 [change](../../../../ios/BellBot/BellBot/Core/GoalViewModel.swift#L159)はdeferでmutating解除。変更POSTが通ってもsnapshot不一致ならneedsRefreshを立てる。GET照合で現在値が取れた時はreadbackAfterUnknownをthrowし、操作の成立をconfirmedへ読み替えない。カードrunはerrorへ、editor保存はerrorを残して閉じない。変更POSTの取消も認証以外の失敗catchを通り、同じGET照合を試みる。GET照合の失敗は認証エラーもこの内側catchでunknownOutcomeとなり、needsRefreshと診断へ返す。
 

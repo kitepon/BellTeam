@@ -13,45 +13,7 @@
 
 ## 部品と流れ
 
-```mermaid
-flowchart LR
-  Entry["入口（上の表）"] --> Home["Views/LatticeListView.swift<br/>LatticeHomeView：NavigationStack(path: [LatticeRoute]）<br/>一覧 → 工程表（.chart）。工程表から一覧へは .list を工程表の上へ積む（戻る＝その工程表の名前の矢印と端のスワイプ。タブ・相関図/工程表の切り替えは見えたまま）<br/>出す工程表（listed）が1枚だけなら一覧を飛ばして開く"]
-  Home --> ListModel["Core/LatticeChartModel.swift<br/>LatticeChartsModel（一覧・統括のBot）<br/>listed＝counts.total が0より大きい工程表（a107。サーバーの一覧はそのまま、統括のBot・工程表の名前探しは全件）"]
-  ListModel -->|"開いている間10秒ごと"| ListAPI["GET /api/lattice/charts<br/>bellteam.lattice-charts.v1"]
-  ListAPI -->|"404（旧本体）→ unsupported / 認証 → failed / 503・切断 → reconnecting（一覧は残す）"| ListModel
-  Home --> List["LatticeListView（listedだけ）<br/>ピン留め（統括）・すべての工程表・新しい工程表（説明だけ）<br/>絞り込み すべて/接続あり（`counts.connections`）・札は「接続 N」と、催促が入っている工程表だけ隣に「催促」のバッジ（一覧の`reminders`が`true`の時。無ければバッジなし）・検索（表示名）<br/>右上に「ブロック一覧」"]
-  List -->|"ブロック一覧（.stops を積む）"| Stops["LatticeStopsView＋LatticeStopsModel（画面の@StateObject）<br/>行＝LatticeStopRow（新しいブロックが上）・行の中で2段の外す"]
-  Stops -->|"開いた時・引っぱって読み直す（Macは読み直すボタン）・外すの答えの後・前面へ戻った時"| StopsAPI["GET /api/lattice/blockers<br/>bellteam.lattice-blockers.v1"]
-  StopsAPI -->|"404 → old / 認証 → failed / 503・切断・形が違う → retry（1, 2, 4 … 30秒、開いている間ずっと）"| Stops
-  Stops -->|"外す → このブロックを外しますか？ → 外す"| Unblock["POST /api/lattice/charts/:id/unblock {stopId}<br/>LatticeUnblockOutcome：200 removed/already-gone → 行を消す / 409 → 外せませんでした: reason / ほか → いまは外せませんでした"]
-  Unblock -->|"どの答えでも"| StopsAPI
-  Stops -->|"行を押す（.card を積む）"| Screen
-  List -->|"札を押す"| Screen["Views/LatticeChartView.swift<br/>LatticeChartScreen(projectId)<br/>ツリー / 担当 / 過去ログ N の切り替え（@SceneStorage）"]
-  Screen -->|"切り替え（選択肢はlistedだけ）・すべての工程表"| Over["一覧を工程表の上へ積む<br/>戻る → 同じ工程表（送りの位置も同じ）"]
-  Screen -->|"Settings gear in tree, lanes and history"| ReminderSheet["LatticeReminderSettingsSheet<br/>Chart name, switch, saved value and recoverable errors"]
-  ReminderSheet -->|"Open, reconnect, read again or toggle"| ReminderModel["LatticeRemindersModel<br/>One sheet owns the confirmed value and the current request"]
-  ReminderModel <-->|"BellAPI GET and PUT (enabled only)"| ReminderAPI["/api/lattice/charts/:projectId/reminders<br/>BellTeam owns the persisted value"]
-  ReminderModel -->|"Authentication failure"| LoginRecovery["AppStore.requireLogin"]
-  ReminderSheet -->|"Chart missing: return to the list"| Home
-  Screen --> Model["LatticeChartModel（参照型・projectId鍵）<br/>snapshot・layout・connection・completedAt・history（過去ログの頁。a457）"]
-  Model -->|"SSE"| Stream["BellAPI.eventStream(path:)<br/>GET /api/lattice/charts/:id/events<br/>event: snapshot → 図を丸ごと置き換え（差分は動きで見せる）"]
-  Model -->|"過去ログを開いた時だけ（a457）"| History["GET /api/lattice/charts/:id/history?limit=50&before=（前の頁のnext）<br/>bellteam.lattice-history.v1：閉じたツリーの終わった札（snapshotの cards は開いたツリーだけ）<br/>最初の頁＝開いた時、次の頁＝一覧の終わりまで送った時（before＝前の頁のnext。不透明）<br/>snapshotの history.closed が読んだ時と変わったら最初の頁を読み直す／404（旧本体）→ snapshotの札だけ・頁は読まない／503・切断・400 → 「続きを読めませんでした。」＋読み直す"]
-  Stream -->|"35秒無通信・切断・503"| Retry["reconnecting：最後の図を薄くして残し<br/>1, 2, 4 … 30秒（±20%）で開いている間ずっと"]
-  Stream -->|"404"| Probe["GET /api/lattice/charts/:id で見分ける<br/>LATTICE_CHART_NOT_FOUND → notFound（止める）<br/>それ以外 → unsupported（60秒ごとに確かめ直す）"]
-  Stream -->|"401/403"| Login["failed（ログインが必要です。）"]
-  Model --> Calc["Core/LatticeChart.swift（純粋）<br/>LatticeLayout：レーン=担当（archivedの札は除く。LatticeCard.owner：producer、無ければ書かれたlaneの文字、無ければ担当なし。統括→動きの多い順→名前順→名簿にない→書かれた担当→担当なし）、列=depth<br/>LatticeStructure（a98：ツリーの配置＝出ている札をつながりの塊ごと・列ごとに、前の工程の行の平均へ置く。旧LatticeTree・LatticeTreeLink・LatticeTreeArcを置き換える）・LatticeHistory（終わった工程のJSTの日ごと）<br/>LatticeCounts（接続＝開いている接続の数）・LatticeConnectionRow（札の`connections`と`externals[]`だけから作る接続の行。辺・`waits`は読まない）・LatticeDetail・LatticeBanner<br/>LatticeCurve・LatticeFlow（粒）・LatticeChipPlacement・LatticeDiff（新しい完了）"]
-  ListModel -->|"統括のBot（createdBy）"| Model
-  Calc --> Wide["広い面（sizeClass regular かつ 工程表に渡された幅が LatticeChartScreen.wideMinimum 760 以上：Mac・iPadの横向き）<br/>上の帯：一番左に「すべての工程表」のボタン（一覧を積む。iPhoneは見出しの右の同じボタン。Owner 2026-11-14）・切り替え（popover。工程表の行は最大440ptで、それより多いと行だけ縦に送る。「すべての工程表」は送りの外の下に残る）・ライブ・ツリー/担当/過去ログ N（各札は自分の文字の幅）・読み直し中・進み具合・数。1行に入らなければ進み具合と数を2行目へ（帯が工程表より広くならない）。この帯の輪は中に文字を持たず、横に done/total を書く。輪（`LatticeRing`）の中の文字はどこでも1行で、入らなければ縮める<br/>左：LatticeRail（担当の輪。押すとその担当だけ強調）<br/>中（ツリー、既定。a98）：担当と同じ盤（`LatticeChartScreen.board(tree: true)`）＝縦横に送る盤。担当のレーンと同じ札（LatticeCardView）と辺（LatticeEdgesLayer・前工程の札「前工程：◯◯」）を、レーンと名前の列なしで`LatticeLayout(LatticeStructure, size: .cards)`の位置へ置く<br/>中（過去ログ）：LatticeHistoryView＝縦に送る一覧（日の見出し→終わった工程）<br/>中（担当）：横に送る盤（レーン・札（接続のある札は「接続 N」の印）・LatticeEdgesLayer・前工程の札、右端に余白）の上に不透明な名前の列（固定。札はその下へ潜る）<br/>下：LatticeLegend＝中の列の下の帯（盤に重ねない。1行に入らなければ2行、それでも入らなければ3行。語の中では折らない）<br/>右：LatticeConnectionPanel（既定は閉じて右端のつまみ LatticeConnectionHandle＝鎖の印と接続の数。押すと開き、パネルの閉じるで畳む。左のレールの接続の印は、そのメンバーの札で開いた接続を持つ札の数）"]
-  Calc --> Compact["iPhone・幅が760未満の時（サイドバーの横のiPadの縦向き。iPadでは接続を既定で畳み、見出しを押すと開く＝lattice-waits-openを共有）<br/>切り替え・数（作業中・接続・ブロック）・接続（横に送る札）・工程（見出し「工程」の右にツリー/担当/過去ログ N。各札は自分の文字の幅で、同じ行に入らなければ見出しの下の行へ。Nの桁が増えても切らない。Owner 2026-11-14）（ツリー＝a98：LatticeIconMap＝LatticeStructureの位置に担当の小さな顔（レールの顔と同じ描き方）、作業中は顔の下に題、辺は札の文字なし。顔を押すとその札（広い面と同じLatticeCardView）を顔の上に出し、札を押すと詳細 / 担当＝段ごと・担当ごと の縦の流れ / 過去ログ＝日ごとの一覧）"]
-  Wide -->|"札を押す"| Detail["LatticeDetailPanel（screen-spec「詳細: layout and order」）<br/>動かない見出し（状態・題は3行まで／押すと全部・担当・会話を開く。面の半分まで）＋縦だけに送る本体（いま→終了条件→設計メモ→前後の工程（畳む）→記録。過去ログの札に`stored`があれば、終了条件・設計メモの位置に「保管先へ移した／削除した」の1行＝`LatticeCard.storedNote`）<br/>Mac・iPad：盤の上の不透明な面（幅350、中身に合わせた高さで盤の高さまで。札からmatchedGeometryEffectで育つ）<br/>iPhone：sheet（160pt・中・大、背後も操作可。高さ240未満は状態と担当を1行、題1行、会話を開くは本体の先頭）<br/>LatticeDetailHost：札がsnapshotから消えても、閉じるまで最後の内容を出す"]
-  Compact -->|"札を押す"| Detail
-  Detail -->|"前の工程・次の工程（取り下げた後続は次の工程に出さない。a185。次の工程の末尾には、この札の接続先を待つ他の工程表の工程＝カードの`waiters`も出す。2026-11-28、仕様は screen-spec「詳細: 次の工程 and the waiters」）"| Detail
-  Detail -->|"担当が指揮官（producer owner）の札を開いた時に1回（.task(id: 札のid)。snapshotごとではない）"| Decision["LatticeChartModel.decision(for:api:)<br/>GET /api/approvals/by-task?project&plan&task（決裁箱拡張、Delta）<br/>200で形が正しい → 終了条件の下に「決裁」：題（状態＝待ち/保留/回答済み/取り下げ）。idは出さない<br/>404・401・503・切断・形違い → 何も出さない（知らせも再試行もない）<br/>決裁を開く（approvals/<decisionId>）は、アプリに決裁箱の画面が入るまで出さない"]
-  Wide -->|"会話を開く"| Chat["LatticeChatOpener → AppStore.openConversation<br/>相関図の顔のタップと同じ経路"]
-  Compact -->|"会話を開く"| Chat
-  Wide -->|"工程へ移動"| Go["その札へ送り（ScrollViewReader）、詳細を開く"]
-  Compact -->|"工程へ移動"| Go
-```
+流れの図：[module.c4](module.c4) の`apple_lattice`・`apple_lattice_blockers`・`apple_lattice_reminders`。
 
 ## Chart reminder settings
 

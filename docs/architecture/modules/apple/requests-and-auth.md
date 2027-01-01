@@ -6,30 +6,7 @@
 
 ## 会話内の質問と秘密要求
 
-```mermaid
-flowchart TD
-  Message["会話履歴のTimelineMessage"] --> Cards["ConversationCardStates<br/>message ID別状態を保持"]
-  Cards --> Question["OwnerQuestionCard<br/>選択肢 / その他の文章"]
-  Cards --> Secret["SecretRequestCard<br/>入力sheetを会話の根で開く"]
-  Message -->|"kind machine_event（a471）"| Machine["MachineEventRow<br/>view別に描く。消す行は無い<br/>fold行はMachineFoldLine（1行・開閉・束ね）<br/>wordsのbubble:trueは普通の受信の吹き出し（MessageRow・全文）"]
-  Machine -->|"view question / approval"| MCard["MachineRequestCard<br/>質問ごとの選択肢・複数選択・その他 / 許可・拒否<br/>状態はConversationCardStatesがrequest_id別に保持"]
-  MCard --> Access
-  Access --> MAnswer["POST /api/seat-requests/:request_id/answer<br/>{answers:[{indexes,other}]} または {decision}"]
-  MAnswer --> MResult["返却requestのstatusをカードへ<br/>409 REQUEST_NOT_PENDINGも返却requestで期限切れ表示<br/>共通一覧refresh（行は同じidのまま状態だけ変わる）"]
-  Question --> Access["AppStore.authorizeAIUse<br/>要求元Bot宛て"]
-  Secret --> Sheet["SecretInputSheet<br/>秘密値・op://参照はsheet内だけ"]
-  TerminalKey["TerminalDetailPage 鍵の行<br/>（terminals.md AT07）"] --> Sheet
-  TerminalAuthorize["TerminalDetailPage「このMacにこの鍵を入れる」<br/>（terminals.md AT11・AT12）"] --> Sheet
-  Sheet --> Source["inputOptions.onePasswordAvailable<br/>1Password参照を先 / 保存値を代替"]
-  Sheet -->|"purpose terminal.login（Mika #855）"| Login["パスワード欄1つに貼るだけ<br/>1Passwordの選択肢・参照欄なし（inputOptionsを無視）<br/>文：このMacのログインパスワード（1回だけ使い、保存しません）<br/>題：サーバーのlabel（端末 （ID） のMacのログインパスワード）をそのまま"]
-  Source -->|"purpose terminal.ssh / terminal.sudo"| Picker["鍵・パスワードの選択: GET /api/secret-requests/:id/onepassword-items<br/>{items:[{title,vault,reference}]}（旧本体404は貼り付け・入力へ）"]
-  Picker --> Rows["OnePasswordKey.choices / countLine<br/>sudoは/passwordで終わる参照だけ・名前か保管庫で絞り込み・「N件から選んでください」"]
-  Sheet --> Access
-  Access --> Answer["POST /api/owner-questions/:id/answer"]
-  Access --> Finish["POST /api/secret-requests/:id/submit または cancel"]
-  Answer --> Result["返却されたquestionをカードへ<br/>共通一覧refresh"]
-  Finish --> Complete["返却されたrequestをcallbackへ<br/>sheetを閉じる"]
-```
+流れの図：[module.c4](module.c4) の`apple_requests`。
 
 | 所有者・操作 | 入出力・成功・失敗 |
 | --- | --- |
@@ -56,17 +33,7 @@ flowchart TD
 
 ## 接続先とWeb認証
 
-```mermaid
-flowchart TD
-  Setup["ServerSetupView<br/>address / error / guide表示状態"] --> Origin["ServerOrigin.url<br/>URLの受理・正規化"]
-  Origin --> Store["AppStore.setServerAddress<br/>保存・baseURL設定"]
-  Store --> Bootstrap["bootstrap<br/>WK cookie同期 → GET /api/session"]
-  Bootstrap --> Initial["settings → setup<br/>readyなら共通一覧取得"]
-  Bootstrap --> Login["Access認証要求<br/>LoginViewのWeb sheet"]
-  Login --> Web["WKWebView<br/>接続先 api/sessionを開く"]
-  Web --> Finish["didFinish → completeWebLogin<br/>サーバー所属の有効CF cookieを確認"]
-  Finish --> Session["cookie同期 → GET /api/session<br/>authenticatedを確認して初期状態へ"]
-```
+流れの図：[module.c4](module.c4) の`apple_sign_in`・`apple_start`。
 
 [LoginView.swift](../../../../ios/BellBot/BellBot/Views/LoginView.swift#L4)にはServerSetupViewも定義される。addressは画面内、導入ガイドsheetを閉じても同じaddressを保持。Mac Catalyst環境では表示時に読み取り専用の `GET http://localhost:18891/api/session`（1.5秒タイムアウト、画面離脱でキャンセル、`LocalServerProbe`）を1回だけプローブし、応答があれば「このMacのBellTeamに接続」ワンタップボタンを表示する。導入ガイドは同梱文書の表示・コピー/共有であり、接続処理は行わない。setServerAddressは接続先が変わると編集draft・会話page・画像draft・削除待ち・AI停止状態を整理し、UserDefaultsへURLを書いてbootstrapする。bootstrap内部の接続失敗（時間切れを含む）はphase.failureへ入り、入力画面へthrowで返す検証エラーと区別される。失敗の画面は理由（詳細）を見せたまま、1・2・4…30秒の上限付きの待ちで自動でbootstrapを読み直し続ける（回数の上限なし。成功で1秒へ戻る）。「もう一度試す」＝待っている次の試行を今実行する（`retryBootstrapNow`。試行中は押せず、並列に増えない）。接続先の変更・サインアウトの`preparingTask`取消で止まる。起動後の画面読み取り（メンバー・ルーム・オーナー一覧=`retryRefreshWhileFailed`、会話の本文=`ConversationView.loadFailures`、AI認証一覧と各AIの認証状態（GET /api/harness-auth/:id）、機能設定=`AppStore.readUntilDone`）も、失敗したら理由を見せたまま同じ上限付きの待ち（1・2・4…30秒、回数の上限なし）で自動で読み直す。手動の再読み込みは待ちを飛ばして今読む。書き込み（POST/PATCH）は二重実行を防ぐため自動で再送せず、結果を確かめてから再実行する。
 
@@ -80,7 +47,7 @@ flowchart TD
 
 **サーバーのセッションログイン（a485、a540で入口はコンソールのコードだけ）**：ホームの契約を持つ本体（`GET /api/home/session`が`login-billing-home/1`）か、`GET /api/session`の`login`がある本体は、確定した未認証（`authenticated:false`、または401）でKeychainのトークンを捨て、`ServerLoginView`（サーバーに入る画面。コンソールのコードの欄だけ）へ進む。コードはホームの本体なら`POST /api/home/login/console`、従来の本体なら`/api/login/console`へ送る。電話の承認・運営のパス・ホームの`connectHome`は無い（運営が無い）。`login`も無い本体は上のAccess経路のまま。トークンは共有Keychainの1項目（`ShareCredentials.Snapshot.sessionToken`、共有拡張も読む）に置き、`BellAPI.sessionToken`が全要求へ`Authorization: Bearer`で付ける。503 `SESSION_STORE_UNAVAILABLE`ではトークンを残し「サーバーの準備中です」を出して1・2・4…30秒で読み直す。`approved`のトークンは1回だけ。全体の図と状態は[login-billing.md](login-billing.md)。
 
-ServerOriginの定義は[Shared/ServerOrigin.swift](../../../../ios/BellBot/Shared/ServerOrigin.swift#L4)。サーバー到達性・TLS/Accessの外部設定をこの静的図では判定しない。
+ServerOriginの定義は[Shared/ServerOrigin.swift](../../../../ios/BellBot/Shared/ServerOrigin.swift#L4)。サーバー到達性・TLS/Accessの外部設定をこの調査では判定しない。
 
 ## 初回利用とtyped認証操作
 
@@ -92,22 +59,7 @@ ServerOriginの定義は[Shared/ServerOrigin.swift](../../../../ios/BellBot/Shar
 | AuthenticationUI.reply | bindingと空でないpromptDigest、対応するstage/input、HTTPS公式URLまたはchoicesを確認。空コードや候補外choiceはreplyを作らない |
 | AuthenticationReply | binding、prompt_digest、responseをencode。bindingはsession/launch/metadata/native/paneとprocess情報を送る |
 
-```mermaid
-flowchart TD
-  Choose["POST /api/setup/harness<br/>harness選択"] --> Setup["応答setupをAppStoreへ"]
-  Setup --> Instructions["認証案内・公式URL・code/choice"]
-  Instructions --> Reply["現在のauthUi一致とreply生成を確認"]
-  Reply --> Input["POST /api/setup/auth/input<br/>保護session"]
-  Input -->|"成功"| Setup
-  Input -->|"失敗"| Hold["setupAuthNeedsRefresh=true<br/>自動GETと再入力を止める"]
-  Hold --> Explicit["明示GET /api/setup<br/>成功でneedsRefresh解除"]
-  Setup --> Terminal["auth.terminal有り: 画面+入力/キー<br/>POST /api/setup/auth/input {session_id,text,submit?|key}"]
-  Terminal --> Setup
-  Setup --> Poll["waiting中3秒ごと（terminal alive中は1秒）<br/>active・非busy時GET /api/setup"]
-  Poll --> Setup
-  Setup --> Start["authenticatedで開始ボタン<br/>POST /api/setup/start"]
-  Start --> Ready["phase=ready応答を確認<br/>名簿取得→会話・guideへ→SSE/購読/通知"]
-```
+流れの図：[module.c4](module.c4) の`apple_onboarding`。
 
 入力は送信callback前、scene非active、auth変更で消す。busyはdeferで解除。performの認証失敗はrequireLogin、それ以外は画面errorとGETならread/変更ならsecretWrite診断。poll失敗はエラーを表示しloop終了。pollは非activeでもsleepのloopを続けるがGETは開始しない。startGuideはsetup応答がreadyでない場合throwし、続く共通一覧取得の失敗でも会話への移動を完了しない。HTTP受付と初回利用ready、案内役の処理完了は別段階。
 
@@ -115,15 +67,7 @@ flowchart TD
 
 設定ホームの「AIの認証」行（`SettingsHomeState.loadAI` → `SettingsSummary.ai`）は、各ログインの読みを並べて出し、届いた物から反映する。公開の口は変えない（`GET /api/harness-auth`・`GET /api/harness-auth/:harness[?slot=2nd]`・`GET /api/accounts`）。状態の持ち主は`SettingsHomeState.aiEntries`だけ。
 
-```mermaid
-flowchart LR
-  Reload["reload（開く・前面・SSE）"] --> Both["並行: GET /api/harness-auth と GET /api/accounts"]
-  Both --> Slots["対象の順の表（一覧の順、Claudeは1st・2nd）"]
-  Slots --> Publish["aiEntries = 順の表。値は前回の値、無ければ checking"]
-  Publish --> Fan["読みが要る対象だけ並行GET（login・未インストールは読まない）"]
-  Fan --> Apply["届いた対象の位置だけ置き換える"]
-  Apply --> Card["SettingsSummary.ai"]
-```
+流れの図：[module.c4](module.c4) の`apple_ai_login`。
 
 | 状態（1対象） | 出来事 | 次 |
 | --- | --- | --- |
@@ -140,31 +84,7 @@ flowchart LR
 
 ## 初回設定後のAI再認証
 
-```mermaid
-flowchart TD
-  Settings["設定のHarnessAuthenticationList"] --> List["GET /api/harness-auth"]
-  Settings --> Accounts["GET /api/accounts?limitScopes=exact<br/>404は旧本体で従来の1行<br/>失敗は理由を出し2〜60秒で読み直す"]
-  List --> Row["各RowがGET /api/harness-auth/:harness<br/>checking / unavailable / known"]
-  Accounts --> Claude["ClaudeAccountsCard<br/>1つ目/2つ目のアカウントの行（呼び名はWebと共通）：認証の札（AuthenticationProgress）・メール（この画面だけ、Root裁定）<br/>各制限の範囲と復旧日時・使用中のメンバー<br/>allLimitedの帯（使い分けの切替は無い）"]
-  Accounts --> Other["Antigravity・Codex・Grok・Cursor<br/>AIの行の下に各制限の範囲と復旧日時"]
-  Accounts -->|Claude knownLimited and other provider scopes| Patterns["Fallback Patterns: highlight the first usable step after a limited home"]
-  Claude --> ConfirmReset["AccountLimitResetControl（上限中のアカウントごと）<br/>対象枠のアカウントと制限を確認"]
-  Other --> ConfirmReset
-  ConfirmReset --> Reset["POST /api/accounts/:harness/:slot/limits/reset?limitScopes=exact<br/>Confirmed scope and limitId for the selected account"]
-  Reset --> ResetResult["解除件数・残った制限を対象枠に表示"]
-  ResetResult --> Accounts
-  Claude --> SlotView["HarnessAuthenticationView(slot)<br/>2ndは .../claude?slot=2nd"]
-  SlotView --> View
-  Row --> View["HarnessAuthenticationView<br/>StateObject HarnessAuthenticationFlow"]
-  View --> Read["明示refresh / waitingの3秒poll"]
-  View --> Start["必要時に警告確認→POST .../start"]
-  View --> Respond["現行UI照合→POST .../input"]
-  View --> Cancel["startedならやめる<br/>POST .../cancel → GET現在値"]
-  Read --> Auth["flow.authへ適用<br/>authenticatedならstarted=false"]
-  Start --> Auth
-  Respond --> Auth
-  Cancel --> Auth
-```
+流れの図：[module.c4](module.c4) の`apple_ai_login`。
 
 [HarnessAuthenticationFlow](../../../../ios/BellBot/BellBot/Core/HarnessAuthenticationFlow.swift#L6)がauth/started/busy/needsRefresh/requestSequenceを所有する。Owner の「認証を削除」は`flow.remove()`で、新本体（`GET /api/harness-auth/:harness`の応答に`removable`がある）は全AIと端末で`POST /api/harness-auth/:harness/remove`が返す未認証の状態を適用し、ボタンは`removable == true`の時だけ出す（false=隠す）。`removable`が無い旧本体は従来どおりClaudeが`DELETE /api/accounts/claude/{slot ?? 1st}/login`のあと状態をGETし直し、他のAIは同POST、端末は出さない（確認の文言に、Claudeでは動いているメンバーは再起動まで今の認証で動くと書く。旧本体の404などは操作の失敗として画面に理由を出す）。Claudeの2ndアカウントはflowの`slot`で、GET・start・input・cancelのすべてに`?slot=2nd`を付ける（1stは付けず従来どおり）。アカウントの形・文言は[harness-accounts](../execution/harness-accounts.md)が正本で、表示は`Core/HarnessAccounts.swift`の`AccountText`（各制限に範囲と端末時刻の復旧日時。日時が不明なら「解除時刻不明」）。使い分けの規則・切替は無い（Owner裁定 2026-11-09）：1stが上限のモデルだけ2ndで動き、解除か上限でないモデルで1stへ戻るのは本体が決め、アプリは表示だけ。`rules`と`preferredSlot`は読まない。SSEの変化（eventRevision）でアカウントを読み直す。404は旧本体で従来の1行、それ以外の失敗は前に読めた行を残して理由を出し、2・4・8…秒（上限60秒）で読み直し続ける（「一覧を更新」は待たずに読む）。行に使用中のメンバーの人数を表示する。メンバーのプロフィールのAI欄は、Bot項目に`account`がある時だけ「アカウント」行（いま動いているアカウント）を出す。Rowの失敗はunavailable（未認証とは表示しない）、認証失敗はrequireLogin。開始可否と警告はHarnessAuthenticationOptionのreloginSupportedと現在statusから決め、警告文は`GET /api/harness-auth/:harness`の応答が`startWarning`を返す時（nullを含む。nullは警告なし）はその値、返さない旧本体は一覧行の`startWarning`を使う。
 
@@ -251,18 +171,7 @@ stateDiagram-v2
 
 正本は[usage/harness-cli.md](../usage/harness-cli.md)。Appleは本体の言葉をそのまま出し、入っているかをクライアントで判定しない。`GET /api/harness-auth`の各項目の`install`（`state`・`version`・`source`・`busy`・`lastError`・`message`・`action`・`label`）を`CLIInstall`（`Core/CLIInstall.swift`）が読む。旧本体・読めない形は`install`なし（nil）として扱い、何も出さず何も読まない。
 
-```mermaid
-flowchart TD
-  List["GET /api/harness-auth<br/>各AIのinstall"] --> Row["Row / Claudeカード<br/>HarnessInstallFlow"]
-  Row --> Sec["CLIInstallSection<br/>message そのまま・actionがinstallなら「最新版を入れる」"]
-  Sec -->|押す| Post["POST /api/harness-auth/:id/install<br/>空body、本体が{harness, install}を返す"]
-  Post --> Poll["busy / checking の間 3秒ごと GET .../install"]
-  Row --> Badge["Badge: install.isMissing なら認証GETを送らない<br/>札は未インストール / 入れています / 入れられません"]
-  Poll -->|installed| Auth["認証画面を読む（GET /api/harness-auth/:id）"]
-  Home["設定ホーム loadAI"] -->|isMissing| Attn["要対応に数える（not_installed・failed）<br/>Claudeは1件にまとめる"]
-  Setup["初回 /api/setup<br/>install（選んだAI）"] -->|isMissing or busy| SetupBtn["本体の文と「最新版を入れる」<br/>POST /api/setup/install → setup応答を3秒poll"]
-  Editor["Botエディタ AI欄"] -->|GET /api/harness-auth| Notice["isMissing の時 install.message（保存は止めない）"]
-```
+流れの図：[module.c4](module.c4) の`apple_ai_login`・`apple_onboarding`。
 
 - `state`は`checking | installed | not_installed | installing | failed`。`isMissing`は`not_installed | installing | failed`で、本体はこの間`start`/`status`を409 `HARNESS_NOT_INSTALLED`で断る。Appleは断られる前にログインを読まず、段階は`AuthenticationProgress.notInstalled(CLIInstall)`（札・状態文は`install.message`）で出す。`installed`の更新中（`busy`）や`lastError`は段階を変えず、行の文と「最新版を入れる」だけが変わる。
 - 行・Claudeカード（1回だけ）・各AIの画面（セクション「インストール」）に同じ`CLIInstallSection`を出す。未インストールの画面は、ログインの節の代わりにこのセクションだけを出す。押した結果の失敗は押したボタンの下に出す。押下は自動再送しない。
