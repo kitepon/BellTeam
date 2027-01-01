@@ -3,6 +3,8 @@ import { parseLimitText } from './claude-limit-text.mjs'
 import { createHash, randomUUID } from 'node:crypto'
 import { MembersAdmission } from './members-admission.mjs'
 import { configurationError } from './configuration-request.mjs'
+import configurationApply from './configuration-apply.machine.json' with { type: 'json' }
+import { createRunner } from './diagrams/runner.mjs'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -1502,34 +1504,42 @@ export class AitermTransport {
     const inTurn = this.seatHarness(current) === 'claude-code' && !options.reapply && (current.fastMode === true) === (next.fastMode === true)
     let turns = inTurn ? [] : this.activity.of(current.id)
     let applying, applyOptions = options
-    const apply = () => applying ??= Promise.resolve().then(() => {
+    const state = createRunner(configurationApply)
+    const apply = () => applying ??= (state.send({ type: 'BOUNDARY' }), Promise.resolve().then(() => {
       this.requireStopVersion(current.id, version)
       return this.reconfigureNow(current, next, applyOptions, false)
-    })
+    }))
     const pending = (async () => {
       for (;;) {
         await Promise.all(turns.map(turn => (turn.nativeCompletion ?? turn.completion).catch(() => {})))
-        pending.boundaryReady = true
+        state.send({ type: 'BOUNDARY' })
         const ordered = (this.activity.dispatches.get(current.id) ?? Promise.resolve()).then(apply)
         this.activity.dispatches.track(current.id, ordered.then(() => {}, () => {}))
-        try { return await ordered } catch (error) {
+        try {
+          const result = await ordered
+          state.send({ type: 'SETTLED' })
+          return result
+        } catch (error) {
           // configuration-delivery.md (a53): a delivery that reached the CLI before this boundary was seen started a new turn,
           // and Aiterm refused the apply without issuing it. Apply again when the turns running now end; any other failure ends here.
           const running = this.activity.of(current.id).filter(turn => !turn.nativeTerminal)
           // a78: a picker refusal (Aiterm's configure_error) is not a running-turn refusal; it ends here, visible with its reason.
-          if (error?.code !== 'CONFIGURATION_NOT_APPLIED' || error.effect !== 'not_started' || error.refusal || error.aitermErrorCode === 'AGENT_RESUME_REQUIRED' || !running.length) throw error
+          if (error?.code !== 'CONFIGURATION_NOT_APPLIED' || error.effect !== 'not_started' || error.refusal || error.aitermErrorCode === 'AGENT_RESUME_REQUIRED' || !running.length) {
+            state.send({ type: 'FAILED' })
+            throw error
+          }
+          state.send({ type: 'REFUSED_WHILE_TURN_RUNS' })
           process.stderr.write(`BellTeam configuration: not applied while a turn runs, again at its end: ${current.id}\n`)
           turns = running
           applying = undefined
           // The refused request stays terminal under its ID (configuration-requests.md); the next apply is a new request.
           const { requestId: _refused, ...rest } = options
           applyOptions = rest
-          pending.boundaryReady = false
         }
       }
     })()
     pending.deferredSettings = true
-    pending.atBoundary = () => pending.boundaryReady || turns.every(turn => turn.nativeTerminal)
+    pending.atBoundary = () => state.value !== 'waiting_boundary' || turns.every(turn => turn.nativeTerminal)
     pending.applyAtBoundary = apply
     return this.activity.configurationChanges.track(current.id, pending)
   }
