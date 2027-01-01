@@ -20,6 +20,7 @@
     "src/auth-mediation/httpstream.mjs",
     "src/auth-mediation/mail.mjs",
     "src/auth-mediation/direct-entry.mjs",
+    "src/auth-mediation/direct-entry-reservation.machine.json",
     "src/auth-mediation/browser-login.mjs",
     "src/auth-mediation/imap.mjs",
     "src/auth-mediation/http.mjs",

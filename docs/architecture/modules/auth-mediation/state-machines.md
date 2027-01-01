@@ -35,26 +35,9 @@ Built: `src/auth-mediation/run.machine.json`.
 
 Both direct entry machines are `open-ended`: the timers stay in the code, because `helloSeconds` and `expirySeconds` are parameters and `after` takes only a fixed number.
 
-## direct-entry-reservation (one per tuple, at most one)
+## direct-entry-reservation
 
-| State | Event | Next (answer) |
-| --- | --- | --- |
-| waiting | BIND | bound |
-| waiting | ORIGIN_MISSING (signed proof without a single origin) | ended (unavailable) |
-| waiting | ORIGIN_MISMATCH (signed proof for another origin) | ended (target_mismatch) |
-| waiting | TIMEOUT / ABORT | ended (denied / unavailable) |
-| bound | HUMAN / MISMATCH / SPEND_DENIED | ended (human_required / target_mismatch / denied) |
-| bound | SPENT | spent |
-| bound | SESSION_CLOSED, ABORT / TIMEOUT | ended (unavailable / denied) |
-| spent | CUSTODY_FAILED | ended (unavailable) |
-| spent | SENT, SEND_FAILED, SESSION_CLOSED, ABORT, TIMEOUT | ended (indeterminate) |
-| spent | MISMATCH (before anything was sent: the send is then skipped) | ended (target_mismatch) |
-
-| ended | SPENT (the end came while the policy was being written) | ended: state and answer stay, the grant is used, nothing is sent |
-
-After `ended (indeterminate)` following a spend, `observe()` may still turn the answer into entered, verified or human_required.
-
-The first end wins. The reservation is memory only; a restart drops it and the spent grant stays spent.
+Built: `src/auth-mediation/direct-entry-reservation.machine.json`.
 
 ## Remembered facts without a machine
 
