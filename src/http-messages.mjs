@@ -1,5 +1,4 @@
-import { TimelineIndex, timelinePage, fullTimeline, cardWindow, rowsByIds, compareTime, pageLimit, LIST_MAX_LIMIT } from './timeline-index.mjs'
-import { PAGE_IDS_MAX } from './conversation/requests.mjs'
+import { TimelineIndex, timelinePage, fullTimeline, cardWindow, rowsByIds, PAGE_IDS_MAX, compareTime, pageLimit, LIST_MAX_LIMIT } from './timeline-index.mjs'
 import { plainQuoteText } from './reply-reference.mjs'
 import { MESSAGE_MAX_BYTES } from './message-assets.mjs'
 

@@ -3,6 +3,7 @@ import { assertConversationRootAuthority } from './authority.mjs'
 import { CONVERSATION_CALLBACK_METHODS, validateConversationCallback } from './callbacks.mjs'
 import { validReplyQuote, validReplyTo } from '../reply-reference.mjs'
 import { validForward, validShare } from '../origin-reference.mjs'
+import { PAGE_IDS_MAX } from '../timeline-index.mjs'
 
 const invalid = () => { throw Object.assign(new Error('CONVERSATION_REQUEST_INVALID'), {
   code: 'CONVERSATION_REQUEST_INVALID', status: 400, outcome: 'not_accepted',
@@ -51,9 +52,6 @@ const askerSeat = value => value?.kind === 'clone' ? fields(value, { kind: oneOf
 const address = value => id(splitCloneAddress(value).botId)
 
 // These are the private normalized payloads; ingress adapters preserve public aliases/defaults.
-// machine-stream.md "One read by id": one `ids` read names at most this many rows (the apps send more in several reads).
-export const PAGE_IDS_MAX = 50
-
 export function validateConversationRequest(method, params, context) {
   fields(context, { generation: identity, operationId: identity,
     actor: value => { assertConversationRootAuthority(method, value); return true }, continuation: bool })

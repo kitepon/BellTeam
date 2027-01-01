@@ -4,8 +4,8 @@ import { createConversationFacade } from '../src/conversation-facade.mjs'
 import { createMessageViews } from '../src/http-messages.mjs'
 import { createRoomApi } from '../src/http-room-api.mjs'
 import { respondHttpError } from '../src/http-errors.mjs'
-import { TimelineIndex, conversationHistoryPage, rowsByIds } from '../src/timeline-index.mjs'
-import { validateConversationRequest, PAGE_IDS_MAX } from '../src/conversation/requests.mjs'
+import { TimelineIndex, conversationHistoryPage, rowsByIds, PAGE_IDS_MAX } from '../src/timeline-index.mjs'
+import { validateConversationRequest } from '../src/conversation/requests.mjs'
 import { validateConversationPageRows } from '../src/conversation/results.mjs'
 
 // machine-stream.md "One read by id": GET <conversation>/messages?ids=... answers the held unfinished rows of an app in one read.
