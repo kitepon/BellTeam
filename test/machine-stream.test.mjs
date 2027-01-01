@@ -728,6 +728,16 @@ test('opencode-machine: live chunks, tool steps and the 429 retry wait are shown
   assert.equal(rows[1].text, 'Rate limit exceeded\n次の再試行 21:00:05 (JST)')
 })
 
+test('a failed OpenCode turn adds no stream row; other ACP harnesses keep theirs', async t => {
+  const failed = J({ aiterm: 'prompt_completed', stop_reason: 'error', is_error: true, error: { message: 'Provider is unavailable' } })
+  for (const [harness, shown] of [['opencode-machine', []], ['grok-machine', ['Provider is unavailable']]]) {
+    const launch = 'f'.repeat(32), { ms } = await service(t)
+    await ms.ingest({ ...env([opened, failed], null, 'f:1', pending(), launch), harness, current_launch_id: launch })
+    assert.deepEqual(ms.timeline({ botId: 'bot-d' }).map(row => row.machine_event.text), shown, harness)
+    assert.equal((await ms.line('bot-d', 2)).line, failed)
+  }
+})
+
 test('an error word keeps its code through the callback, the log and the row; other kinds drop it', async t => {
   const word = { text: '鍵', kind: 'error', code: 'OPENCODE_KEY_PROBLEM' }
   assert.deepEqual(normalizeConversationCallback('delivery.words', { words: [word] }), { words: [word] })

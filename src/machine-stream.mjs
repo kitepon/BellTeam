@@ -85,7 +85,7 @@ export function project(line, harness, record) {
   try { value = JSON.parse(line) } catch { return [{ type: 'not-json', subtype: null, view: 'unknown', title: 'not-json', text: line }] }
   if (!plain(value)) return [{ type: 'not-json', subtype: null, view: 'unknown', title: 'not-json', text: line }]
   if (harness === 'codex-machine') return [projectCodex(value, line, record)]
-  if (ACP_HARNESSES.has(harness)) return projectAcp(value, line, record)
+  if (ACP_HARNESSES.has(harness)) return projectAcp(value, line, record, harness)
   if (harness !== undefined && harness !== 'claude-machine') {
     const type = str(value.method) ?? str(value.type) ?? 'unknown'
     return [{ type, subtype: null, view: 'unknown', title: type, text: line, summary: '' }]
@@ -185,7 +185,7 @@ function advanceAcp(previous, record, stage = false) {
   return state
 }
 
-function projectAcp(value, line, record) {
+function projectAcp(value, line, record, harness) {
   const { method, params, aiterm } = value
   const type = str(method) ?? str(aiterm) ?? 'unknown'
   const update = method === 'session/update' ? params?.update : null
@@ -221,7 +221,9 @@ function projectAcp(value, line, record) {
     const output = content.flatMap(value => value?.type === 'content' && value.content?.type === 'text' ? [value.content.text] : []).join('\n')
     parts.push(part(subtype === 'tool_call' ? 'tool_use' : 'tool_result', name, output, { tool, is_error: update.status === 'failed' }))
   } else if (aiterm === 'prompt_completed') {
-    parts.push(part('result', str(value.stop_reason) ?? type, str(value.error?.message) ?? str(value.error) ?? '', { is_error: value.is_error === true || value.transport_error === true }))
+    // opencode-seat.md "Failures": one row per failed turn, and execution writes it for OpenCode.
+    const failed = value.is_error === true || value.transport_error === true
+    parts.push(part('result', str(value.stop_reason) ?? type, str(value.error?.message) ?? str(value.error) ?? '', { is_error: failed && harness !== 'opencode-machine' }))
   } else if (aiterm === 'session_open_failed') {
     parts.push(part('system', type, str(value.error?.message) ?? str(value.error) ?? '', { is_error: true }))
   } else if (!parts.length) {

@@ -577,7 +577,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
           ...(factory.supportsSeatMcpSeen === true ? { seatMcp: { seen: name => seatMcpSeen(name) } } : {}),
           ...(factory.supportsRemoteUserTools === true ? { userTools: { list: listUserToolsFor, callerReplace: aitermCallerReplaceSupported() } } : {}) } } : {}
       return Object.freeze({ ...factory, createExecutionDispatcher: input => {
-        input = { ...input, ports: { ...input.ports, ...remote, ...harnessPort, ...geminiWebMount, ...imageTrayMount, ...streamPort, ...localMcpPort, ...clonePort, ...(factory.supportsOpenCode === true ? { openCode: openCodePort({ settings: () => settings }) } : {}), ...(memoryBudget ? { memoryBudget } : {}) } }
+        input = { ...input, ports: { ...input.ports, ...remote, ...harnessPort, ...geminiWebMount, ...imageTrayMount, ...streamPort, ...localMcpPort, ...clonePort, ...(factory.supportsOpenCode === true ? { openCode: openCodePort({ settings: () => settings, ...(factory.supportsOpenCodeLanguage === true ? { userLanguage: async () => (await ownerProfile.get()).language } : {}) }) } : {}), ...(memoryBudget ? { memoryBudget } : {}) } }
         if (rateLimitFallback) input.ports.continuation = { ...input.ports.continuation, rateLimitFallback }
         if (factory.supportsRemoteSeats !== true) input.ports.native = refuseRemoteSeatLaunch({ native: input.ports.native, bots,
           botsRoot: join(root, 'bots'), versionId: factory.versionId, record: report => diagnostics.record(report) })
@@ -594,7 +594,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const transport = execution?.transport ?? createManagedTransport({ backgroundSummary, membersAdmission, client: executionClient, harnessCli: usageAssembly?.harnessCli ?? null,
     configurationRequests: new ConfigurationRequests({ client: executionClient, intents: new ConfigurationIntents(join(root, 'state/configuration-intents'),
       { trustedAnchor }) }),
-    reportError: report => diagnostics.record(report), localSeatMcp, openCode: openCodePort({ settings: () => settings }), ...seatPorts, ...storagePorts,
+    reportError: report => diagnostics.record(report), localSeatMcp, openCode: openCodePort({ settings: () => settings, userLanguage: async () => (await ownerProfile.get()).language }), ...seatPorts, ...storagePorts,
     assertWorkAllowed: () => aiControl.assertEnabled(), requireMember })
   scheduleTurns = transport
   if (!members) bots.currentTurn = botId => transport.currentTurn(botId)
