@@ -545,7 +545,7 @@ export class AitermTransport {
         const settle = [this.seatFeed?.setAside(session), ...(this.remoteSeats?.routes?.setAside?.(session) ?? [])].filter(Boolean)
         return (ok, launchId) => { for (const done of settle) done(ok, launchId) }
       },
-      invalidateWork: id => { this.workState.invalidate(id); this.backgroundSummary?.invalidate(id) },
+      invalidateWork: (id, options) => { this.workState.invalidate(id, options); this.backgroundSummary?.invalidate(id) },
       activity: {
         configuration: id => this.activity.configurationChanges.has(id),
         waking: id => this.activity.waking.has(id),

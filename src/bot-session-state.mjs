@@ -78,7 +78,7 @@ export class BotSessionState {
     const hibernate = name === 'pty_close' && args?.hibernate === true
     const invoke = () => {
       if (name !== 'pty_close') this.assertWorkAllowed()
-      if (!hibernate && ['pty_close', 'agent_launch'].includes(name)) this.invalidateWork(bot.id)
+      if (!hibernate && ['pty_close', 'agent_launch'].includes(name)) this.invalidateWork(bot.id, { launch: name === 'agent_launch' })
       issued = true
       if (name === 'agent_launch') this.launchIssued.add(bot.id)
       this.invalidateRunning()
