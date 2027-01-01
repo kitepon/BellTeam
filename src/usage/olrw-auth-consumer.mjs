@@ -3,6 +3,7 @@ import { open, mkdir, realpath, unlink } from 'node:fs/promises'
 import { join, isAbsolute } from 'node:path'
 import { isDeepStrictEqual as equal } from 'node:util'
 import { authUi } from '../auth-ui.mjs'
+import runMachine from './olrw-login-run.machine.json' with { type: 'json' }
 
 const origins = ['https://claude.ai', 'https://console.anthropic.com', 'https://platform.claude.com']
 const id = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,64}$/u.test(value)
@@ -22,7 +23,10 @@ export function createOlrwAuthConsumer({ secretRequests, runDirectory, context, 
     || plan.roomId !== null && !id(plan.roomId) || !Number.isFinite(Date.parse(plan.expiresAt))
     || !isAbsolute(runDirectory) || typeof assertAuthorized !== 'function'
     || !['start', 'status', 'respond', 'cleanup'].every(key => typeof auth?.[key] === 'function')) throw stop('invalid_context')
-  let state, journal, started = false, closed = false, guideReady = false, activeSignal
+  let phase = runMachine.initial // olrw-login-run.machine.json
+  const target = event => runMachine.states[phase].on?.[event]?.target
+  const step = event => { phase = target(event) ?? phase }
+  let state, journal, closed = false, guideReady = false, activeSignal
   const controller = new AbortController()
   const lockPath = join(runDirectory, 'target.lock')
   const receipt = (outcome, reason) => ({ runId: plan.runId, outcome, reason })
@@ -177,8 +181,8 @@ export function createOlrwAuthConsumer({ secretRequests, runDirectory, context, 
   }
   return {
     async execute({ signal } = {}) {
-      if (started || closed) return receipt('not_issued', 'already_closed')
-      started = true
+      if (!target('EXECUTE')) return receipt('not_issued', 'already_closed')
+      step('EXECUTE')
       const begunAt = Date.now()
       activeSignal = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal
       let lockOwned = false
@@ -201,7 +205,7 @@ export function createOlrwAuthConsumer({ secretRequests, runDirectory, context, 
           try { await reservation.writeFile(plan.runId); await reservation.sync() } finally { await reservation.close() }
           await syncDirectory(runDirectory)
         } catch (error) { throw stop(error?.code === 'EEXIST' ? 'session_reserved' : 'session_reservation_failed') }
-        state = { runId: plan.runId, phase: 'running', startedAt: begunAt, deadline: begunAt + 900000,
+        state = { runId: plan.runId, phase, startedAt: begunAt, deadline: begunAt + 900000,
           sessionId: plan.sessionId, requestId: null, binding: null, digest: null, stage: null, status: null, url: null,
           counts: { start: 0, status: 0, respond: 0, cleanup: 0 }, lastStatus: null, intent: null, consumed: false }
         await record()
@@ -219,12 +223,14 @@ export function createOlrwAuthConsumer({ secretRequests, runDirectory, context, 
               label: 'Claude認証コード', message: 'この専用カードの公式ログイン画面で認証し、表示されたコードを入力してください。通常チャットへは書かないでください。' }), deadline())
             if (typeof request.id !== 'string' || !/^[a-f0-9-]{1,64}$/u.test(request.id)) throw stop('invalid_request')
             state.requestId = request.id
-            state.phase = 'awaiting_secret'
+            step('URL_SHOWN')
+            state.phase = phase
             await record()
             guideReady = true
             secretRequests.notifyOwnerGuide(state.requestId)
             await submitted()
-            state.phase = 'running'
+            step('SUBMITTED')
+            state.phase = phase
             await record()
             await native('status', { binding: structuredClone(state.binding) })
           }
@@ -236,22 +242,24 @@ export function createOlrwAuthConsumer({ secretRequests, runDirectory, context, 
           } else if (state.status !== 'authenticated') await native('status', { binding: structuredClone(state.binding) })
         }
         await native('cleanup', { binding: structuredClone(state.binding) })
-        state.phase = 'complete'; state.url = null
+        state.phase = target('AUTHENTICATED'); state.url = null
         await record()
         await unlink(lockPath)
         await syncDirectory(runDirectory)
+        step('AUTHENTICATED') // only now: a failure while completing still stops the run
         return receipt('confirmed', 'authenticated_and_closed')
       } catch (error) {
         const outcome = !lockOwned ? 'not_issued' : error[stopped] ? error.outcome : 'unknown'
         const reason = error[stopped] ? error.reason : 'operation_unconfirmed'
+        step(outcome === 'unknown' ? 'STOP_UNKNOWN' : 'STOP_NOT_ISSUED')
         if (state) {
-          state.phase = outcome; state.url = null; state.reason = reason
+          state.phase = phase; state.url = null; state.reason = reason
           try { await record() } catch { return receipt('unknown', 'persistence_unconfirmed') }
         }
         return receipt(outcome, lockOwned ? reason : 'not_admitted')
       } finally { if (journal) await journal.close().catch(() => {}) }
     },
-    close() { closed = true; controller.abort() },
+    close() { step('CLOSE'); closed = true; controller.abort() },
     async ownerSecretGuide({ requestId, botId, roomId }) {
       try {
         if (!guideReady || !state || state.phase !== 'awaiting_secret' || requestId !== state.requestId || botId !== plan.requesterBotId
