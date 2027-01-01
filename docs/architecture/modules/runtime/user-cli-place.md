@@ -43,7 +43,7 @@ vendor表（親だけ）：`claude` / `codex` は `npm install --global --prefix
 
 ## コードを呼ぶ側と、CLIを自分で呼ぶ同梱の道具
 
-席・要約・モデル一覧・認証・案内役はAitermが起動する。ほかにCLIを呼ぶ物：`src/rtk-hooks.mjs`（`codex app-server`）、executionの背景要約、host側の `scripts/deploy-host.sh` の版確認、Throughline（リバリンに確認）。CLIが無い時の扱い（失敗にせず、AIの認証を案内して待つ）はキロの a451-launch-not-installed。
+席・要約・モデル一覧・認証・案内役はAitermが起動する。ほかにCLIを呼ぶ物：`src/rtk-hooks.mjs`（`codex app-server`）、executionの背景要約、Throughline（リバリンに確認）。CLIが無い時の扱い（失敗にせず、AIの認証を案内して待つ）はキロの a451-launch-not-installed。
 
 ## 版の順序
 

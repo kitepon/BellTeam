@@ -270,8 +270,6 @@ executionは`SERVER_MODEL_CONFIGURATION_FAILED`（bots）と`SERVER_TURN_TRACKIN
 
 この接続の本番反映と中央への実取込は未実施。隔離された保存・管理GETの確認を、本番BugHub登録済みの証明にしない。
 
-通常deployとcleanup結果保存の接続は[担当と保存契約](deploy-cleanup.md)へ。
-
 ## 型付きHTTP503の受動診断
 
 流れの図: `integration_diagnostics`（`diagrams show integration_diagnostics`）。
@@ -299,12 +297,6 @@ The public `GET /api/bots` slow or aborted record reuses the same server-generat
 型付き503の`error.code`は、大文字・数字・`_`だけの定数（`/^[A-Z][A-Z0-9_]{2,63}$/`）ならそのまま保存し、それ以外はunknownとする（2026-11-08、BugHub ef83d4ee）。旧allowlistはmembers IPCの符号だけで、control段階（更新・初期設定・認証・利用設定module・Web/通知公開）や他moduleのIPC符号（`USAGE_NOT_ACCEPTED`等）が全てunknown・route `/api/other`に潰れ、担当を特定できなかった。codeは製品内の固定符号で、本文・入力値・IDを含まない。routeの型・message/stack/query非記録・status/JSON応答は不変。
 
 GET `/api/schedules`の型付き503も固定routeのまま保存する。queryや任意pathは残さず、未登録routeは`/api/other`を保つ。既HTTP→Diagnostics保存/reloadの局所確認に同routeを含める。これは診断分類の修理であり、予定取得503の原因特定や回復を示さない。
-
-## 本番更新入口の旧profile保存
-
-流れの図: `integration_deploy`（`diagrams show integration_deploy`）。
-
-更新前の旧profileはmode444又は644の同じreadonly bindの公開fileだけを読む。Host上の元fileのmodeやmountを変更せず、保存世代に読取可能な644のコピーを固定する。normalはbellteam一serviceのまま検証し、同梱backendは別固定modelとして既public installerへ寿命管理を委譲する。Docker execが継承する本体の鍵環境を席UID1000のprocessへ渡さないため、既本体serverのUID/GIDを明示する。旧CID・開始時刻・Compose hash・profile mount/保存modeの照合は維持し、保存後にmainを取り込む。runtime内部の移行・復旧・停止条件は変更しない。範囲はこの非定期deploy入口の2読取で、Host全体の監査や過去の漏出有無を断定しない。
 
 ## 応答不明のMCP要求文脈
 
