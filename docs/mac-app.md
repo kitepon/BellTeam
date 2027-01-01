@@ -26,6 +26,8 @@ Macの読む文字は、一覧の名前16pt、説明・補助文14pt、会話本
 
 macOS 27・Xcode 27のMac Catalystで、単色ビューだけの検証アプリでも`defaultSize(width: 1280, height: 820)`が`sizeRestrictions.maximumSize`を1280×852へ制限した。同じアプリからその指定だけを外すと、最大サイズは両軸とも`CGFloat.greatestFiniteMagnitude`となった。ルートの推奨サイズを`frame`へ指定しても上限は付かなかった。Appleの文書では`defaultSize`は初期値、`contentMinSize`は最大サイズなしとされているため、この環境での実動作との差として記録する。
 
+工程表の窓が途中までしか広がらない報告（2027-01-01）は再現できず、原因は未確定。次の報告で読むために、工程表か決裁箱の窓が開いている間は、手で大きさを変え終えた時と画面構成が変わった時に、窓の大きさ・上限・styleMask・画面の使える範囲の数値だけを統合ログへ残す（`MainWindow.recordSizes`。subsystem `app.bellteam.bellbot`、category `diagnostics`。読み方は `log show --predicate 'eventMessage BEGINSWITH "window sizes"'`）。読むだけで、窓は変えない。
+
 修正後の署名付きRelease版をこのMacへ導入し、Mac標準の「ウインドウを拡大」で従来の上限を超えて画面全体へ広がることを実画面で確認した。
 
 ## このMacへの導入
