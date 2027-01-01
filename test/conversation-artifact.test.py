@@ -45,7 +45,7 @@ class ConversationArtifact(unittest.TestCase):
 
     def test_durable_receipt_dependency_and_new_files_are_the_modules_own_decision(self):
         required = CONVERSATION_FILES
-        self.assertEqual(len([name for name in required if not name.endswith('.machine.json')]), 69)
+        self.assertEqual(len([name for name in required if not name.endswith('.machine.json')]), 71)
         dependency = self.payload / 'src/direct-log-record.mjs'
         dependency.write_bytes((ROOT / 'src/direct-log-record.mjs').read_bytes())
         archive = self.root / 'durable-receipt.tar.gz'
@@ -83,7 +83,7 @@ class ConversationArtifact(unittest.TestCase):
 
     def test_packaging_selection_covers_literal_closure(self):
         required = CONVERSATION_FILES
-        self.assertEqual(len([name for name in required if not name.endswith('.machine.json')]), 69)
+        self.assertEqual(len([name for name in required if not name.endswith('.machine.json')]), 71)
         for selected in ['payload/src/diagrams/runner.mjs', 'payload/src/module-ipc.mjs', 'payload/src/module-streams.mjs', 'payload/src/conversation/probe-fixture.json',
                         'payload/src/conversation/dispatcher.mjs', 'payload/src/observer-check.mjs',
                         'payload/src/runtime-selection.mjs']:
@@ -106,6 +106,12 @@ class ConversationArtifact(unittest.TestCase):
             absent = subprocess.run(command, capture_output=True)
             self.assertNotEqual(absent.returncode, 0)
             self.assertIn(b'ERR_MODULE_NOT_FOUND', absent.stderr)
+            # The dispatcher pulls the whole child closure; an unlisted import fails here, before publication.
+            for name in ['src/module-ipc.mjs', 'src/direct-log-record.mjs']:  # the packager adds the latter itself
+                shutil.copyfile(ROOT / name, root / name)
+            command[-1] = 'await import(' + json.dumps((root / 'src/conversation/dispatcher.mjs').as_uri()) + ')'
+            closure = subprocess.run(command, capture_output=True, timeout=60)
+            self.assertEqual(closure.returncode, 0, closure.stderr.decode())
 
     def catalog(self):
         version=sha256(self.archive.read_bytes());url=f'https://github.com/kitepon/BellTeam/releases/download/updates-20261103T000000Z/conversation-{SOURCE}-linux-amd64.tar.gz'

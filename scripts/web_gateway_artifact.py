@@ -40,6 +40,7 @@ src/conversation-entry.mjs
 src/conversation-input.mjs
 src/conversation-ipc.mjs
 src/conversation-locks.mjs
+src/conversation-receipt.mjs
 src/conversation-store.mjs
 src/conversation-index-checkpoint.mjs
 src/conversation-streams.mjs
@@ -62,6 +63,7 @@ src/conversation/step.mjs
 src/delivery-tracking.mjs
 src/execution-bridge.mjs
 src/execution-error.mjs
+src/fork-notices.mjs
 src/json-file.mjs
 src/loop-stall-log.mjs
 src/machine-stream-file.mjs
