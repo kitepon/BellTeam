@@ -1,0 +1,121 @@
+{
+  "id": "runtime-module-phase",
+  "version": "1",
+  "initial": "unavailable",
+  "states": {
+    "unavailable": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No usable child. Ends with a start, a recovery, an exchange or close.",
+      "on": {
+        "START": {
+          "target": "starting"
+        },
+        "QUIESCE": {
+          "target": "quiescing"
+        },
+        "SERVE": {
+          "target": "running"
+        },
+        "CLOSE": {
+          "target": "closed"
+        }
+      }
+    },
+    "starting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A child is being launched. Ends when it serves, waits for activate, or fails.",
+      "on": {
+        "PAUSE": {
+          "target": "initializing"
+        },
+        "SERVE": {
+          "target": "running"
+        },
+        "LOSE": {
+          "target": "unavailable"
+        },
+        "CLOSE": {
+          "target": "closed"
+        }
+      }
+    },
+    "initializing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "usage only (startPaused): the child is ready and waits for activate, an exchange or close.",
+      "on": {
+        "SERVE": {
+          "target": "running"
+        },
+        "QUIESCE": {
+          "target": "quiescing"
+        },
+        "LOSE": {
+          "target": "unavailable"
+        },
+        "CLOSE": {
+          "target": "closed"
+        }
+      }
+    },
+    "running": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "New requests are accepted. Ends with child loss, an exchange, an install proof or close.",
+      "on": {
+        "START": {
+          "target": "starting"
+        },
+        "QUIESCE": {
+          "target": "quiescing"
+        },
+        "LOSE": {
+          "target": "unavailable"
+        },
+        "CLOSE": {
+          "target": "closed"
+        }
+      }
+    },
+    "quiescing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Admission is closed while the child drains. Ends when it is resumed, replaced or lost.",
+      "on": {
+        "START": {
+          "target": "starting"
+        },
+        "SERVE": {
+          "target": "running"
+        },
+        "LOSE": {
+          "target": "unavailable"
+        },
+        "CLOSE": {
+          "target": "closed"
+        }
+      }
+    },
+    "closed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Closed for good. Only a resume or a failed close of work already in flight still moves it.",
+      "on": {
+        "SERVE": {
+          "target": "running"
+        },
+        "LOSE": {
+          "target": "unavailable"
+        }
+      }
+    }
+  }
+}

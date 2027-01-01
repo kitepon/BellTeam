@@ -1163,6 +1163,8 @@ Anggota
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Atur memori untuk slot dan batas memori kontainer.</value></data>
   <data name="AccountLimit_AllModels" xml:space="preserve"><value>Semua model</value></data>
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Model pihak ketiga</value></data>
+  <data name="AccountLimit_Trial" xml:space="preserve"><value>Uji coba Ultra</value></data>
+  <data name="AccountLimit_ApiKey" xml:space="preserve"><value>Kunci API</value></data>
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>Jabatan</value></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>Aturan tiap jabatan dan usulan perubahan</value></data>
   <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>Daftar MCP dan penambahan MCP pribadi</value></data>

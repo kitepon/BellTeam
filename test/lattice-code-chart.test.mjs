@@ -52,3 +52,19 @@ test('core: seat runs on one chart run one at a time, with the code chart mainta
   await new Promise(resolve => setImmediate(resolve)); release(); await Promise.all([first, second])
   assert.deepEqual(order, ['maintain bellteam', 'start plan', 'end plan', 'maintain bellteam', 'start todo', 'end todo'])
 })
+
+test('core: a write releases its lane before its notices, and the next write does not wait for them', async () => {
+  const order = []
+  let release
+  const held = new Promise(resolve => { release = resolve })
+  const cli = { coordinator: async () => ({ state: 'absent' }), exists: async () => true, readRetractHoldRecord: async () => ({}), writeRetractHoldRecord: async () => {},
+    run: async ({ args }) => { order.push(args[1]); return { exitCode: 0, stdout: '{}', stderr: '' } } }
+  const core = createLatticeCore({ cli, codeCharts: { maintain: () => new Promise(() => {}) }, log: () => {} })
+  const effect = async method => { order.push(method); if (method === 'members.list') await held; return {} }
+  const write = sub => core.run({ from: 'bot-a', projectId: 'alpha', args: ['todo', sub, '--plan', 'p', '--task', 't'], input: null }, effect)
+  const first = write('note'), second = write('done')
+  for (let i = 0; i < 20; i++) await new Promise(resolve => setImmediate(resolve))
+  assert.ok(order.includes('done'), 'the second write ran while the first still told its notices: ' + order.join())
+  assert.ok(order.includes('lane.release'))
+  release(); await Promise.all([first, second])
+})

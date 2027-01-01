@@ -113,6 +113,21 @@ final class RateLimitFallbackTests: XCTestCase {
         XCTAssertNil(noModel.activeStep(in: [account(.geminiWeb, limits: ["model:gemini-web"])]))
     }
 
+    /// opencode-seat.md "Rate-limit fallback": offered when listed or saved; a limit covers every model of one fuel.
+    func testOpenCodeStepIsOfferedWhenListedAndMatchesItsFuelScope() throws {
+        let listed = try JSONDecoder().decode([String: HarnessModels].self, from: Data(#"{"opencode":{"models":[],"efforts":[]}}"#.utf8))
+        for home in [true, false] {
+            XCTAssertTrue(RateLimitFallbackHarness.choices(home: home, catalog: listed, current: .claude).contains(.opencode))
+            XCTAssertTrue(RateLimitFallbackHarness.choices(home: home, catalog: [:], current: .opencode).contains(.opencode))
+            XCTAssertFalse(RateLimitFallbackHarness.choices(home: home, catalog: [:], current: .claude).contains(.opencode))
+        }
+        let pattern = RateLimitFallbackPattern(steps: [.init(harness: .opencode, model: "google-ai-plan/m"),
+                                                       .init(harness: .opencode, model: "google/m")])
+        XCTAssertEqual(pattern.activeStep(in: [account(.opencode, limits: ["trial"])]), 1)
+        XCTAssertNil(pattern.activeStep(in: [account(.opencode, limits: ["credit"])]))
+        XCTAssertNil(pattern.activeStep(in: [account(.opencode, limits: ["trial", "credit"])]))
+    }
+
     private func account(_ harness: RateLimitFallbackHarness, limits: [String] = [], known: [KnownLimitedScope]? = nil) -> HarnessAccounts {
         .init(harness: harness.rawValue,
               slots: [.init(slot: "1st", loggedIn: nil, label: nil, history: nil,

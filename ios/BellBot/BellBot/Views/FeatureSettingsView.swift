@@ -370,6 +370,7 @@ struct FeatureSettingEditor: View {
     @State private var errorText: String?
     /// Saved fields the owner chose to change; a saved value is never printed back.
     @State private var changing: Set<String> = []
+    @State private var removing: FeatureField?
 
     private var currentSetting: FeatureSetting { store.featureSettings.first { $0.id == setting.id } ?? setting }
 
@@ -396,6 +397,14 @@ struct FeatureSettingEditor: View {
                     // The code stays out of sight (closed 詳細 and diagnostics); the plain sentence is the action.
                     Section { Label(failure.message, systemImage: "exclamationmark.triangle.fill").foregroundStyle(BellTheme.warning) }
                 }
+                if let guide = currentSetting.guide {
+                    Section {
+                        ForEach(Array(guide.steps.enumerated()), id: \.offset) { _, step in Text(step).font(.subheadline) }
+                        if let link = guide.openableLink {
+                            Link(link.label, destination: link.url).accessibilityIdentifier("feature-guide-link")
+                        }
+                    }
+                }
                 if !fields.isEmpty {
                 Section(header: BellSectionHeader(String(localized: "設定"))) {
                     ForEach(fields) { field in
@@ -407,6 +416,11 @@ struct FeatureSettingEditor: View {
                                 Button("変更") { changing.insert(field.key) }
                                     .buttonStyle(.bordered).controlSize(.small)
                                     .accessibilityIdentifier("feature-change-\(field.key)")
+                                if field.secret {
+                                    Button("削除", role: .destructive) { removing = field }
+                                        .buttonStyle(.bordered).controlSize(.small)
+                                        .accessibilityIdentifier("feature-remove-\(field.key)")
+                                }
                             }
                         } else {
                             VStack(alignment: .leading, spacing: 7) {
@@ -451,6 +465,10 @@ struct FeatureSettingEditor: View {
         }
         .navigationTitle(setting.title)
         .settingsSubPage()
+        .alert("保存した値を削除しますか？", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), presenting: removing) { field in
+            Button("削除しない", role: .cancel) { }
+            Button("削除", role: .destructive) { Task { await save(removing: field.key) } }
+        } message: { field in Text("保存した「\(field.label)」を削除して、この機能をオフにします。") }
         .task { await loadSettings() }
         .onDisappear { clearSecrets() }
     }
@@ -479,21 +497,22 @@ struct FeatureSettingEditor: View {
         }
     }
 
-    private func save() async {
+    /// `removing`: send only that secret as "" and turn the feature off (the server deletes it).
+    private func save(removing key: String? = nil) async {
         saving = true
         defer { saving = false }
-        let submitted = Dictionary(uniqueKeysWithValues: fields.compactMap { field -> (String, String)? in
+        let submitted = key.map { [$0: ""] } ?? Dictionary(uniqueKeysWithValues: fields.compactMap { field -> (String, String)? in
             let text = values[field.key, default: ""]
             return field.secret && text.isEmpty ? nil : (field.key, text)
         })
         clearSecrets()
         errorText = nil
         do {
-            _ = try await store.api.updateSetting(id: setting.id, body: FeatureSettingUpdate(enabled: enabled, values: submitted))
+            _ = try await store.api.updateSetting(id: setting.id, body: FeatureSettingUpdate(enabled: key == nil && enabled, values: submitted))
             let session: SessionResponse = try await store.api.get("/api/session")
             store.authMode = session.authMode
             try await store.refreshSettings()
-            if currentSetting.error == nil { if let navigator { navigator.pop() } else { dismiss() } }
+            if key != nil { await loadSettings() } else if currentSetting.error == nil { if let navigator { navigator.pop() } else { dismiss() } }
         } catch let error where BellAPIError.isAuthenticationError(error) {
             store.requireLogin(for: error)
         } catch {

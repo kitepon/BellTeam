@@ -1280,4 +1280,6 @@ Please set this up for me</value></data>
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>The copy did not match the original.</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>The retention settings cannot be read.</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>The storage reported an error.</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Check before you start</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Agree and start</value></data>
 </root>

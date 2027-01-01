@@ -416,3 +416,30 @@ test('F46: a read that finished is left alone by a late abort', async t => {
   await tick(); controller.abort(); await tick()
   assert.equal(cancels(), 0, 'the listener is gone')
 })
+
+test('lane.release frees the write lane of both ends while the write still runs; the drain still waits for it', async t => {
+  const ends = [new EventEmitter(), new EventEmitter()]
+  ends.forEach((end, i) => Object.assign(end, { connected: true, disconnect() { this.connected = false },
+    send: (message, done) => { setImmediate(() => ends[1 - i].emit('message', structuredClone(message))); done?.(); return true } }))
+  const runs = [], body = []
+  const channel = createLatticeParentChannel(ends[0], { generation, onEffect: async method => { body.push(method); return {} } })
+  createLatticeChildChannel({ event: ends[1], versionId: null, dispatcher: {
+    validateRequest: () => {}, disconnect: async () => {}, stopListRefresh: () => {},
+    control: async method => method === 'initialize' ? { stateCompatibility: LATTICE_STATE_COMPATIBILITY } : { resumed: true },
+    dispatch: (method, params, context, effect) => new Promise(resolve => runs.push({ effect, answer: () => resolve({ exitCode: 0, result: null, stdout: '', stderr: '' }) }))
+  } })
+  await channel.control('initialize', { generation, mode: 'bootstrap' }); await channel.ready
+  await channel.control('resume')
+  t.after(() => channel.dispose())
+  const run = () => channel.request('run', { from: 'bot-a', projectId: 'p1', args: ['todo', 'start'], input: null })
+  const first = run(), second = run()
+  let freed = false, answered = false
+  first.laneFree.then(() => { freed = true }); first.then(() => { answered = true })
+  for (let i = 0; i < 5; i++) await tick()
+  assert.deepEqual([runs.length, freed], [1, false], 'the second write waits behind the first')
+  await runs[0].effect('lane.release', {})
+  while (runs.length < 2) await tick()
+  assert.deepEqual([freed, answered, body], [true, false, []], 'released, not answered, never passed to the body')
+  runs[0].answer(); runs[1].answer()
+  await Promise.all([first, second, second.laneFree])
+})

@@ -106,6 +106,54 @@ screen-specの表をそのまま描く。図がある間は消さない（帯と
 - 置き換えで消える物：`LatticeTree`・`LatticeTreeLink`・`LatticeTreeArc`・`LatticeTreeCardBox`、識別子`lattice-tree-phase-*`・`lattice-tree-root`。残す識別子：`lattice-view-tree`・`lattice-center-picker`。札は`lattice-tree-box-<札のid>`（広い面）・`lattice-tree-icon-<札のid>`（iPhone）。
 - 試験：`LatticeChartTests.testStructureRowsFollowTheDependencies`（列・塊の順・行：一本道はまっすぐ、兄弟は下へ積む、合流は前の工程の行の平均、辺の無い札は最後・描く辺・読む順）、`testStructureLayoutDrawsCardsWithoutLanesAndIconsWithRoomForTitles`（寸法）、`LatticeChartUITests.testTreeBoxOpensDetailAndTheOverviewHasABackToTheChart`（iPhoneの顔→札→詳細）。
 
+## 線の層
+
+`LatticeEdgesLayer`はツリーと担当が共用する。線は盤を縦横とも2,048pt以下のタイルに分け、タイルごとの`Canvas`で描く（1枚の`Canvas`は盤が高いと何も描かない。iPadシミュレータ2倍で高さ約6,600ptは出て約6,980ptで消える。iPhoneは約2,500ptで出て約4,600ptで消える）。各`Canvas`はタイルの原点だけずらして同じ描画を行い、外接矩形がタイルに掛からない辺は飛ばす。線の見た目と粒の層は変えない。
+
+- タイルの原点と大きさは位置で決まる固定値で、盤の大きさが変わると最後の行と列だけが変わる。
+- 左上を基準に置く。タイルに遷移とアニメーションは付けない。各タイルは自分の枠で切り、重ねない（半透明の線は重なると濃い帯になる）。
+- 層は状態を持たない。描く内容はsnapshot・layout・強調・タイルの矩形だけで決まる。
+
+### 状態遷移（層の入力を持つ`LatticeChartModel.connection`）
+
+粒は`live`の間だけ動く。線は最後に受けたsnapshotを描く。
+
+```mermaid
+stateDiagram-v2
+  [*] --> connecting
+  connecting --> live: snapshotを受信
+  live --> reconnecting: 切断・35秒無通信
+  connecting --> reconnecting: 接続失敗
+  reconnecting --> live: snapshotを受信
+  connecting --> notFound: 404 LATTICE_CHART_NOT_FOUND（終了）
+  reconnecting --> notFound: 404 LATTICE_CHART_NOT_FOUND（終了）
+  connecting --> unsupported: 他の404（60秒ごとに再接続）
+  reconnecting --> unsupported: 他の404
+  unsupported --> live: snapshotを受信
+  connecting --> failed: 認証の異常（終了）
+  reconnecting --> failed: 認証の異常（終了）
+  live --> failed: 認証の異常（終了）
+```
+
+### 機能図
+
+```mermaid
+flowchart LR
+  Board["LatticeChartScreen.board / LatticeIconMap（ツリー・担当）"] --> Edges["LatticeEdgesLayer"]
+  Edges --> Tiles["タイル（2,048 x 2,048pt以下）ごとの Canvas：線と矢じり"]
+  Edges --> Particles["LatticeParticles（盤全体の1枚、Core Animationの層）：粒"]
+```
+
+### データの流れ
+
+```mermaid
+flowchart LR
+  Snapshot["LatticeChartSnapshot（辺）"] --> Edges["LatticeEdgesLayer"]
+  Layout["LatticeLayout（札の枠、盤の大きさ）"] --> Edges
+  Edges -->|"タイルの数と原点は盤の大きさから"| Canvas["タイルの Canvas（translate して draw）"]
+  Edges -->|"待ちの辺の曲線"| Particles["LatticeParticles"]
+```
+
 ## 札の中身
 
 上から状態の行、題（2行まで、続きは…）、1行の注記（ブロック＝理由、作業中＝◯◯がつくっています、ほか＝担当 ◯◯／担当なし）。札の高さ（`LatticeLayout.cardHeight` 116）は3つが重ならない高さ（screen-spec「Card body」）。

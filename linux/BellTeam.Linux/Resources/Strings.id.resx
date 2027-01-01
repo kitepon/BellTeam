@@ -1280,4 +1280,6 @@ Saya ingin menyiapkan ini</value></data>
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>Verifikasi salinan tidak cocok</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>Tidak dapat membaca pengaturan masa simpan</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Terjadi kesalahan di tujuan</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Periksa sebelum memulai</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Setuju dan mulai</value></data>
 </root>

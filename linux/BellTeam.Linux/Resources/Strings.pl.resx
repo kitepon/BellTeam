@@ -1280,4 +1280,6 @@ Chcę to skonfigurować</value></data>
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>Weryfikacja kopii nie powiodła się</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>Nie można odczytać ustawień okresu przechowywania</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Wystąpił błąd w miejscu przechowywania</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Sprawdź przed rozpoczęciem</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Zgadzam się, zacznij</value></data>
 </root>

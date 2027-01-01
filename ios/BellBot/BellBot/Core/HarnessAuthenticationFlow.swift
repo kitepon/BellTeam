@@ -32,6 +32,7 @@ final class HarnessAuthenticationFlow: ObservableObject {
 
     /// The snapshot's warning when it carries the key (null = none, e.g. non-destructive Codex/Grok); an older server falls back to the row.
     var startWarning: String? { snapshot?.hasStartWarning == true ? snapshot?.startWarning : harness.startWarning }
+    var startTerms: String? { snapshot?.startTerms ?? harness.startTerms }
     var needsStartConfirmation: Bool { harness.needsStartConfirmation(auth, warning: startWarning) }
     /// Hidden when the server says false. An older server (no key) keeps the legacy rule: not on a remote terminal.
     var canRemove: Bool { snapshot?.removable ?? harness.removable ?? (terminalId == nil) }
@@ -69,9 +70,12 @@ final class HarnessAuthenticationFlow: ObservableObject {
         if !busy && !needsRefresh && sequence == requestSequence { apply(next) }
     }
 
-    func start() async throws {
+    /// The server refuses a start with terms unless `termsShown`: pass true only after the user agreed to `startTerms`.
+    func start(termsShown: Bool = false) async throws {
         try await perform(mutation: true) {
-            let next: HarnessAuthenticationResponse = try await api.post(route("/start"), body: SetupEmptyBody())
+            let next: HarnessAuthenticationResponse = termsShown
+                ? try await api.post(route("/start"), body: ["terms_shown": true])
+                : try await api.post(route("/start"), body: SetupEmptyBody())
             machine.take(next.auth?.status != .authenticated ? "OPENED" : "CLOSED")
             return next
         }

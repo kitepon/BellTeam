@@ -160,7 +160,7 @@ internal sealed class TerminalDetailView : Grid, IDisposable
     private readonly StackPanel body = new() { Margin = new Thickness(20, 28, 20, 24), MaxWidth = 720 };
     private readonly Grid alertLayer = new() { Background = new SolidColorBrush(Color.FromArgb(0x59, 0, 0, 0)), IsVisible = false, ZIndex = 5 };
     private string? errorText;
-    private bool working, keysRouteMissing, otherWaysOpen, disposed;
+    private bool working, keysRouteMissing, otherWaysOpen, disposed, openCodeListed;
     private CancellationTokenSource? awaiting;
     public Button EditButton { get; }
     // Render seams.
@@ -175,6 +175,15 @@ internal sealed class TerminalDetailView : Grid, IDisposable
         var scroller = new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         Children.Add(scroller); Children.Add(alertLayer);
         model.Changed += Render; token.Register(Dispose); Render();
+        _ = ReadHarnessesAsync();
+    }
+    // OpenCode gets its login row only where the server's AI list has it (a server without it has no such login).
+    private async Task ReadHarnessesAsync()
+    {
+        try { openCodeListed = (await new HarnessAuthenticationApi(workspace.Management.Api).ListAsync(token)).Harnesses.Any(harness => harness.Id == SeatControlApi.OpenCodeId); }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+        catch (Exception error) { errorText = error.Message; }
+        Render();
     }
     public ScrollViewer Scroller => (ScrollViewer)Children[0];
 
@@ -218,7 +227,7 @@ internal sealed class TerminalDetailView : Grid, IDisposable
             body.Children.Add(FormSection(LinuxStrings.TerminalsView_Render_22, group));
         }
         // The terminal's own AI logins (harness-auth ?terminalId=): the Owner logs in here, never over SSH.
-        body.Children.Add(FormSection(LinuxStrings.SettingsPages_AiPageAsync_1, new GroupCard(AiLogins.Select(harness => Row(TerminalParts.IconRow(SettingsIcons.Key, BotProfileText.HarnessName(harness), Violet, () => _ = HarnessAuthenticationWindow.OpenForTerminalAsync(workspace, OwnerWindow.Of(this), harness, id)))).ToArray())));
+        body.Children.Add(FormSection(LinuxStrings.SettingsPages_AiPageAsync_1, new GroupCard((openCodeListed ? [.. AiLogins, SeatControlApi.OpenCodeId] : AiLogins).Select(harness => Row(TerminalParts.IconRow(SettingsIcons.Key, BotProfileText.HarnessName(harness), Violet, () => _ = HarnessAuthenticationWindow.OpenForTerminalAsync(workspace, OwnerWindow.Of(this), harness, id)))).ToArray())));
         body.Children.Add(FormSection(null, new GroupCard(Row(TerminalParts.IconRow(SettingsIcons.Trash, LinuxStrings.TerminalsView_Render_23, Red, working ? null : AskRemove)))));
         if (errorText is not null) body.Children.Add(FormSection(null, new GroupCard(Row(Banner(errorText)))));
     }

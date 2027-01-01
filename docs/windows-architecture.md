@@ -26,7 +26,7 @@ Contract: [opencode-seat.md](architecture/opencode-seat.md), "Ports for the apps
 | Terminal page | the OpenCode login row appears when `GET /api/harness-auth` lists it |
 | Failure row | the eight codes read in the app's language (Core `TimelineMessage.Message`, also the four earlier names); any other row keeps the server's text |
 
-OpenCode is never a rate-limit fallback target or a background-agent choice.
+OpenCode is a rate-limit fallback step like the other AIs, and not a background-agent choice.
 
 ## System sender names (the automatic runner and the Owner)
 
@@ -41,15 +41,7 @@ The server names its two fixed senders in Japanese (`src/member-identity.mjs`: i
 | user | `OwnerName` |
 | other | the server's name |
 
-### System sender state
-
-No state is kept or added: the name is built each time it is drawn.
-
-| State | Event | Next state |
-| --- | --- | --- |
-| drawn | language or Owner profile changes, then redraw | drawn with the new name |
-| drawn | row without an id (older server) | drawn with the server's name |
-| any | app restart | same rule, nothing persisted |
+No state is kept: the name is built each time it is drawn, so a language or Owner profile change shows on the next redraw.
 
 ## Room list preview (Windows, Linux, Android: Core)
 
@@ -63,14 +55,7 @@ No state is kept or added: the name is built each time it is drawn.
 
 A room summary, a room purpose and a member's work label are not messages and are shown as given. The server contract and the conversation view do not change.
 
-### Room list preview state
-
-No state of its own: the value is computed from the latest room read on every redraw.
-
-| State | Event | Next state |
-| --- | --- | --- |
-| rows shown | rooms read succeeds | rows shown, preview recomputed |
-| rows shown | rooms read fails or app stops | rows shown as before; a restart reads again |
+No state is kept: the value is computed from the latest room read on every redraw, and a failed read leaves the rows as they were.
 
 ## Machine seat controls in member conversations
 
@@ -93,15 +78,18 @@ Windows has no fallback editor under Settings → AI.
 
 The held list body is owned by one `BellApi` instance (memory only, one entry per `/api/bots` path). The server contract is the existing one; no request or response shape changes.
 
-| State | Event | Next state / effect |
+The held body is data, not a state: a read sends `If-None-Match` when one is held.
+
+| Held | Answer | Effect |
 |---|---|---|
-| none | GET, 200 with ETag | held (etag, body); parse and return |
-| none | GET, 200 without ETag (older server) | none; parse and return |
-| held | GET with If-None-Match, 304 | held; parse the body held when the request was sent |
-| held | GET, 200 with ETag | held (new etag, new body) |
-| held | GET, 200 without ETag | none |
-| held | non-success status, timeout, cancel | held unchanged; the error and the one timeout retry are as before |
-| any | `ClearCache` (sign-out, `BellApi` disposed, session token changed), app restart | gone |
+| nothing | 200 with ETag | hold (etag, body); parse and return |
+| nothing | 200 without ETag (older server) | parse and return |
+| a body | 304 | parse the body held when the request was sent |
+| a body | 200 with ETag | hold the new one |
+| a body | 200 without ETag | drop it |
+| a body | non-success status, timeout, cancel | keep it; the error and the one timeout retry are as before |
+
+`ClearCache` (sign-out, `BellApi` disposed, session token changed) and an app restart drop it.
 
 A held body is per path: exactly `/api/bots` or `/api/bots?…`, never `/api/bots/{id}/…`. The 304 is handled before the sign-in check (a 3xx otherwise means "sign in again"). `BellApi` asks for gzip on these reads only and decompresses when `Content-Encoding` says so.
 
@@ -126,16 +114,16 @@ The server contract is owned by the members module: `GET /api/bots?profile=omit`
 
 Port: `Bot.ProfileLoaded` is false while the four texts are absent (they then read as ""); profile views draw the text cards only when it is true. The member editor already reads the full `GET /api/bots/:id` and saves from that, so an absent key is never written back.
 
-| State (per member) | Event | Next state / effect |
+The texts held per member are data, not a state.
+
+| Texts of the member | Event | Effect |
 |---|---|---|
-| none | list item carries the texts (older server) | none; drawn from the list; no detail read |
-| none | member opened, texts absent | loading; one `GET /api/bots/:id?avatar=omit` |
-| loading | 200 | held; the four texts are merged into the row, `Selected` raised |
-| loading | error or timeout | none; the error is shown as an action error; opening again retries |
-| held | list refresh | held texts merged into the new row (an unchanged row keeps its instance) |
-| held | member opened again, or a management save read the list again for the selected member | held; read again, replaced on 200 |
-| held, not selected | a management save read the list again | none; read when opened |
-| any | sign-out or another connection, app restart | none |
+| in the list item (older server) | member opened | drawn from the list; no detail read |
+| absent, none held | member opened | one `GET /api/bots/:id?avatar=omit`; on 200 hold the four texts, merge them into the row and raise `Selected`; on error or timeout show the action error (opening again retries) |
+| held | list refresh | merge them into the new row (an unchanged row keeps its instance) |
+| held | member opened again, or a management save read the list again for the selected member | read again, replaced on 200 |
+| held, not selected | a management save read the list again | drop them; read when opened |
+| held | sign-out, another connection, app restart | drop them |
 
 A detail answer is applied only on the connection that asked for it, to the member it names (never to another selection's row).
 
@@ -145,55 +133,54 @@ A detail answer is applied only on the connection that asked for it, to the memb
 
 Port: constructed per view on `Workspace.Messages`; `Step`, `HasHidden`, `Grow()`, `Include(item)`, `SetFollowing(following)`, `Detach()`. State (window size, following) is owned by the instance. A view calls `SetFollowing(false)` while the reader is away from the newest row and `true` when back (Windows: on every scroll change).
 
-| State | Event | Next state |
-|---|---|---|
-| size N | `Grow` | max(N, rows drawn) + Step |
-| size N | `Include(row)` older than the window | size reaching that row |
-| any | source empty (reset or last row removed) | Step, following |
-| following, size N | other source change | N, the newest N rows of the source |
-| not following | other source change | N, rows from the current top row to the newest: the top row is never dropped |
-| not following | `SetFollowing(true)` | following, trimmed to the newest N rows |
+Which end the window reaches and whether the reader follows are the machine `BellTeam.Core/message-window.machine.json` (regions `end`: tail / range, `reader`: following / away). The size in the tail end is data:
+
+| Event | Size N becomes |
+|---|---|
+| `Grow` | max(N, rows drawn) + Step |
+| `Include(row)` older than the window | reaching that row |
+| source empty (reset or last row removed) | Step, and the reader follows |
+| other source change while following | N, the newest N rows of the source |
+| other source change while away | N, rows from the current top row to the newest: the top row is never dropped |
+| `SetFollowing(true)` | trimmed to the newest N rows |
 
 ### Window around a quoted row (Stage-4 r2 F96)
 
-A quote jump 500 rows back drew every row from the target to the newest (Windows 3.8-4.1 s, Linux 3.1-3.2 s). A far jump draws only the rows around the target. The window then has two states: **tail** (the table above; its end is the newest row) and **range** (first and last drawn row held by instance; newer rows are held but not drawn).
+A quote jump 500 rows back drew every row from the target to the newest (Windows 3.8-4.1 s, Linux 3.1-3.2 s). A far jump draws only the rows around the target: the `range` end of the machine (first and last drawn row held by instance; newer rows are held but not drawn).
 
 Port changes (the rest is unchanged): `Include(item)` may enter range; `HasHidden` = held rows above the first drawn one; new `HasNewer` (range only), `GrowNewer()`, `ShowNewest()`. `Reach` = 40 rows.
 
-| State | Event | Next state / effect |
-|---|---|---|
-| tail | `Include(row)` drawn | unchanged |
-| tail | `Include(row)` within `Reach` of the newest | tail, size reaching that row |
-| tail or range | `Include(row)` hidden and farther than `Reach` | range: `Step` rows before it, the row, `2 * Step` rows after it |
-| range | `Include(row)` drawn | unchanged |
-| range | `Grow` | range, `Step` more rows above |
-| range | `GrowNewer` not reaching the newest | range, `Step` more rows below |
-| range | `GrowNewer` reaching the newest | tail, size = rows from the first drawn row to the newest (nothing above the view is dropped); following unchanged |
-| range | `Include(row)` within `Reach`, not drawn | tail, size = rows from the row to the newest + `Step` |
-| range | `ShowNewest` | tail, `Step`, following |
-| range | rows appended, inserted or replaced in the source | range between the same first and last instances; if one left the source, the nearest surviving drawn row takes its place |
-| range | no drawn row survives, or source empty | tail, `Step`, following |
-| any | `SetFollowing` | stored; it only shapes the tail state |
+| Event | Rows drawn |
+|---|---|
+| `Include(row)` already drawn | unchanged |
+| `Include(row)` within `Reach` of the newest, from the tail | tail reaching that row |
+| `Include(row)` hidden and farther than `Reach` | range: `Step` rows before it, the row, `2 * Step` rows after it |
+| `Grow` in range | `Step` more rows above |
+| `GrowNewer` not reaching the newest | `Step` more rows below |
+| `GrowNewer` reaching the newest | tail from the first drawn row (nothing above the view is dropped) |
+| `Include(row)` within `Reach`, not drawn, in range | tail from the row, plus `Step` |
+| `ShowNewest` | newest `Step` rows, and the reader follows |
+| rows appended, inserted or replaced in range | between the same first and last instances; if one left the source, the nearest surviving drawn row takes its place |
+| no drawn row survives, or source empty | newest `Step` rows, and the reader follows |
 
 Self-exit: range ends by scrolling down (`GrowNewer`), by "latest" or sending (`ShowNewest`), by switching conversation (source empty), and with the view (`Detach`); it is never persisted.
 
 View obligations (all three apps): while `HasNewer`, the bottom of the drawn rows is not the newest end. The view keeps its row anchor there, calls `GrowNewer` while less than one screen is drawn below (the Fill rule, downward; also right after a jump), and shows the "latest" control. "Latest", sending and opening call `ShowNewest` before following the newest end. Windows: `BottomAnchoredScroller` asks the window for `HasNewer`; while it is true neither a layout pass nor a scroll to the bottom turns into "at the newest", and the scroll keeps its row anchor.
-| any | `Detach` (view closed) | stops following; the view drops it |
+`Detach` (view closed) stops the window following the source; the view drops it.
 
 ## メンバーの色（オーナー 2026-12-30）
 
-メンバーの色は、アバター画像の代表色。アバターが無い、または色が取れない（白黒）時だけプロフィールのテーマ色。持ち主は`MemberAccent`だけで、描く側は`MemberAccent.Of(botId, テーマ色)`を使う（吹き出し・見出し、アバター下地、プロフィール、工程表の札・線・粒・左の列・ツリー・詳細、稼働図）。文字に使う時は`MemberAccent.Ink`（自分の色を薄く敷いた地に対し4.5:1）。Ownerと名簿にないメンバーの扱い、ブロックの赤、最古ゴールの橙、完了の灰、色の設定欄は変えない。保存する状態はない。
+メンバーの色は、アバター画像の代表色。アバターが無い、または色が取れない（白黒）時だけプロフィールのテーマ色。持ち主は`MemberAccent`だけで、描く側は`MemberAccent.Of(botId, テーマ色)`を使う（吹き出し・見出し、アバター下地、プロフィール、工程表の札・線・粒・左の列・ツリー・詳細、稼働図）。文字に使う時は`MemberAccent.Ink`（自分の色を薄く敷いた地に対し4.5:1）。Ownerと名簿にないメンバーの扱い、ブロックの赤、最古ゴールの橙、完了の灰、色の設定欄は変えない。保存する状態はない。持つのはbotIdごとのデータ（最後に頼んだURLと、読めた色）だけで、状態の部品は無い。
 
-| 状態（botIdごと） | 出来事 | 次 |
-|---|---|---|
-| 色なし | 名簿にアバターURL U | 読込中(U) |
-| 読込中(U) | 色が取れた | 色あり(U) |
-| 読込中(U) | 白黒 | 色なし(U確定。読み直さない) |
-| 読込中(U) | 読めない | 直前の色のまま、次の名簿読みで再試行 |
-| 色あり・色なし | URLがU2へ | 読込中(U2)。直前の色のまま |
-| どれでも | アバターやメンバーが無くなる | 色なし |
-| どれでも | 接続先が替わる | 全部消す |
-| 読込中(U) | U以外の古い結果 | 捨てる |
+| 出来事 | 持っているデータの変化 |
+|---|---|
+| 名簿のアバターURLが、最後に頼んだURLと違う | URLを覚えて読む。読み終わるまで直前の色のまま |
+| 読めた画像に色がある | その色を持つ |
+| 読めた画像が白黒 | 色を捨てる。同じURLは読み直さない |
+| 画像が読めない | 色はそのまま。覚えたURLを捨て、次の名簿読みで読み直す |
+| アバターやメンバーが無くなる | URLと色を捨てる |
+| 接続先が替わる | 全部捨てる |
+| 覚えているURLと違う古い結果 | 捨てる |
 
 ## 画面構成（Mac版と同じ構成）
 
@@ -608,7 +595,7 @@ owns validation, the hash and persistence.
 
 ## MCP inventory in Settings
 
-State x event -> next state: Loaded x add/delete/sync -> Working -> Loaded (always re-read); Working x failure -> Loaded with the mapped message (MCP_ID_RESERVED, MCP_ID_CONFLICT, MCP_NOT_EDITABLE, MCP_NOT_FOUND, 400/422 text); Loaded x read failure -> retry on the capped backoff (a 401/403/404 stops). The list shows what the server holds; env and header values are never read back (key names only). The shared client (`BellTeam.Core/McpInventory.cs`) is used as is by Linux and Android; the contract is owned by [mcp-inventory-contract](https://github.com/kitepon/bellteam) Rev 2 §2.1 and §5.
+One write and one read at a time (`one-send`), and a failed read stays stale (`stale-read`) and is retried on the capped backoff (a 401/403/404 stops). After add, delete or sync the list is always read again; a failed write shows the mapped message (MCP_ID_RESERVED, MCP_ID_CONFLICT, MCP_NOT_EDITABLE, MCP_NOT_FOUND, 400/422 text). The list shows what the server holds; env and header values are never read back (key names only). The shared client (`BellTeam.Core/McpInventory.cs`) is used as is by Linux and Android; the contract is owned by [mcp-inventory-contract](https://github.com/kitepon/bellteam) Rev 2 §2.1 and §5.
 
 ## Rate-limit fallback in Settings
 
@@ -646,12 +633,11 @@ Contract: [data-retention.md](architecture/modules/runtime/data-retention.md) "S
 | Drive sign-in | `POST destination {kind:drive}`; show the code and URL; read again every 5 s while `signIn` is present and the page is open. |
 | failure | A first read failure shows its text and a reload button. A later read failure keeps the screen and the draft and shows its text. A refused write shows the contract's reason text (422) or the editor failure text; the draft stays. |
 
-| State \ event | read ok | read 404/503/403 | read other error | edit | save / setup sent | reply ok | reply refused | leave page / restart |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Loading | Shown (draft = saved policy) | Hidden row, page says unavailable | Failed | - | - | - | - | gone |
-| Failed | (reload button) Loading | | | - | - | - | - | gone |
-| Shown | Shown (draft kept) | Hidden row, page says unavailable | Shown (draft and 5 s reads kept, error text) | Shown (draft changed) | Sending | - | - | draft and password dropped |
-| Sending | - | - | - | - | - | apply the 200 reply, then read → Shown (after save: draft = saved policy; after setup: draft kept); a failed read still ends in Shown with its text | Shown with reason | request cancelled; the server keeps what it accepted |
+One write at a time and the 5 s reread of a pending drive sign-in are the machine `BellTeam.App/retention.machine.json`. What the page shows follows from what it holds:
+
+- Nothing read yet: a first read failure shows its text and the reload button. A 404/503/403 hides the sidebar row and the page says it is unavailable.
+- A read held: a later read keeps the draft. While a write is out, the buttons are off. A 200 reply is applied and the data read again (after a save the draft is the saved policy; after a NAS setup it is kept); a failed reread keeps the reply and shows its text. A refusal shows its reason and keeps the draft.
+- Leaving the page or restarting drops the draft and the password; the server keeps what it accepted.
 
 The draft choice is `none` when `policy` is null or a `move` policy names a destination the server does not offer; nothing is selected and 保存 is disabled until a choice is made. With `policy:null` the draft has no days (no period rows) until a reply brings them.
 
@@ -665,9 +651,6 @@ Screen text: title 古いデータ. Choices 削除（既定）/ Google Drive / N
 
 `SettingsStore` (Core, shared by Windows, Linux and Android) owns `settings.json`. Entry: `Save(LocalSettings)`. Failure: the original exception reaches the caller; nothing is swallowed.
 
-| State \ event | ok | replace refused (`UnauthorizedAccessException`), under 500 ms since the first refusal | refused, 500 ms passed | any other error | process ends |
-| --- | --- | --- | --- | --- | --- |
-| Writing `settings.json.tmp` | Replacing | - | - | throw | old file kept |
-| Replacing (`File.Move` overwrite) | done | wait 10 ms, Replacing | throw | throw | old or new file, never a partial one |
+It writes `settings.json.tmp` and replaces `settings.json` with it (`File.Move` overwrite) in one call, and keeps no state between calls. A replace refused with `UnauthorizedAccessException` is tried again every 10 ms until 500 ms have passed since the first refusal, then thrown; any other error is thrown at once. A failed or ended process leaves the old file or the new one, never a partial one.
 
 Why the replace waits: on Windows another process can hold the file for a moment and Windows signals no release (FOX probe: 61 refusals in 400,000 saves, all cleared within 28 ms). Only this step repeats.

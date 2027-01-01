@@ -32,58 +32,31 @@ The image is built from the public package, not from the whole repository: `scri
 
 State ownership is unchanged: the updater volume stays root-private; the data/home/Aiterm state volumes are untouched by this entry (the image's `install.sh` handles Aiterm state exactly as in App Update). No queue backup is taken: with no body there is no queue API, and the state volume is not touched.
 
-## State transitions of one run
+## Steps of one run
 
-One `emergency-body.sh` run is one container and one pass; there is no state kept between runs except what the installer already keeps (operation directory and `installation/normal.json`). Every path of the diagram ends in exactly one of: refused (nothing swapped), aborted by an exception, swapped and verified, or failed with the old model restored or not restorable. No refusal waits for anything: each exits at once with a closed code (the wrapper's own checks exit 2 with a message), so the next run starts from whatever the previous one left.
+One `emergency-body.sh` run is one container and one pass; there is no state kept between runs except what the installer already keeps (operation directory and `installation/normal.json`). Every path of the steps below ends in exactly one of: refused (nothing swapped), aborted by an exception, swapped and verified, or failed with the old model restored or not restorable. No refusal waits for anything: each exits at once with a closed code (the wrapper's own checks exit 2 with a message), so the next run starts from whatever the previous one left.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Wrapper
-  Wrapper --> Refused: emergency-body.sh: usage, BELLTEAM_PROJECT invalid, or published image not ghcr.io/kitepon/bellteam-server@sha256 (exit 2, message only)
-  Wrapper --> WrapperPull: published reference
-  Wrapper --> Resolving: --local, image id read from the local image
-  Wrapper --> Refused: --local image not found (docker image inspect fails, exit 1, docker's message)
-  WrapperPull --> Refused: docker pull fails (docker's own error; no time bound of ours, the operator can stop it)
-  WrapperPull --> Resolving
-  Resolving --> Refused: updater volume not found (docker volume inspect fails)
-  Resolving --> Parsing: docker run of the target image starts emergency-body.py
-  Parsing --> Refused: reference not a pinned ghcr digest, or local without --local (EMERGENCY_REFERENCE_INVALID)
-  Parsing --> Loading
-  Loading --> Refused: config.json, updater volume binding or host checks fail (HOST_UPDATE_CONFIG_INVALID, HOST_UPDATE_STORAGE_BINDING, HOST_UPDATE_ROOT_REQUIRED, HOST_UPDATE_TRUST)
-  Loading --> Identity
-  Identity --> Refused: running image is not the reference image (EMERGENCY_IMAGE_MISMATCH)
-  Identity --> Exclusive
-  Exclusive --> Refused: an update worker of this project is running (EMERGENCY_UPDATE_RUNNING)
-  Exclusive --> OldBody
-  OldBody --> Refused: more than one bellteam container (EMERGENCY_BODY_NOT_FOUND)
-  OldBody --> Planned: snapshot taken in any state (running, restarting, exited)
-  OldBody --> Planned: no bellteam container at all (a run aborted after the installer removed the old body); there is then no previous model, so no rollback
-  Planned --> Pulling: published reference
-  Planned --> Verifying: local image, no pull
-  Pulling --> Verifying: image already local, pull is a no-op
-  Verifying --> Refused: image id, source or old body changed meanwhile (HOST_UPDATE_IMAGE_INVALID, HOST_UPDATE_CURRENT_CHANGED)
-  Verifying --> Aborted: a docker command fails (EMERGENCY_BODY_STOPPED)
-  Verifying --> Preflight
-  Preflight --> Failed: target image preflight answers fail (HOST_UPDATE_PREFLIGHT_FAILED); old body untouched
-  Preflight --> Refused: the body changed during the preflight (second check, HOST_UPDATE_CURRENT_CHANGED); no swap yet
-  Preflight --> Swapping: pass or unknown
-  Swapping --> Aborted: installer runs over 1800 s or floods its output (HOST_UPDATE_INSTALL_TIMEOUT, HOST_UPDATE_INSTALL_OUTPUT_LIMIT): process group killed, the exception leaves, no rollback is attempted
-  Swapping --> RollingBack: installer exit non-zero
-  Swapping --> Confirming: installer exit 0
-  Confirming --> RollingBack: new body not running and healthy, other image or source, or storage binding differs (an inspection error is retried 3 x 10 s; an unhealthy answer is not, the installer already waited for readiness)
-  Confirming --> Saving: confirmed
-  Saving --> Cleaning: installation/normal.json and current-runtime.json saved
-  Saving --> Aborted: a write fails (installation/normal.json or current-runtime.json); the new body is running and verified, the saved model is not updated
-  Cleaning --> Succeeded: old image removed
-  Cleaning --> Succeeded: cleanup failed, kept as HOST_UPDATE_CLEANUP_FAILED
-  Cleaning --> Failed: the installer reported the Aiterm state step failed (HOST_UPDATE_AITERM_STATE_FAILED); the new body is kept
-  RollingBack --> Failed: installer --recover run; rollback is succeeded only when the old body is healthy again, otherwise failed
-  RollingBack --> Failed: no saved previous model (rollback unavailable)
-  Refused --> [*]: exit 1 (exit 2 for the wrapper's own checks), a code or message on stderr, nothing swapped
-  Aborted --> [*]: exit 1, one code on stderr, no result JSON; operation directory and installer.log are kept
-  Failed --> [*]: exit 1, JSON result and installer log tail
-  Succeeded --> [*]: exit 0, JSON result
-```
+One run, in order. A refusal exits at once with nothing swapped (exit 2 for the wrapper's own checks, else exit 1) and a code or message on stderr.
+
+| Step | Goes on when | Otherwise |
+| --- | --- | --- |
+| Wrapper (`emergency-body.sh`) | usage, `BELLTEAM_PROJECT` and the reference are valid | exit 2, message only |
+| Image | published: `docker pull` (docker's own error; no time bound of ours, the operator can stop it). `--local`: the image id is read from the local image | refused with docker's message |
+| Resolving | the updater volume is found | refused (`docker volume inspect` fails) |
+| Parsing (`emergency-body.py` in the target image) | the reference is a pinned ghcr digest, or local with `--local` | `EMERGENCY_REFERENCE_INVALID` |
+| Loading | config.json, updater volume binding and host checks pass | `HOST_UPDATE_CONFIG_INVALID`, `HOST_UPDATE_STORAGE_BINDING`, `HOST_UPDATE_ROOT_REQUIRED`, `HOST_UPDATE_TRUST` |
+| Identity | the running image is the reference image | `EMERGENCY_IMAGE_MISMATCH` |
+| Exclusive | no update worker of this project runs | `EMERGENCY_UPDATE_RUNNING` |
+| Old body | at most one `bellteam` container. Its snapshot is taken in any state; with none (an earlier run was aborted after the installer removed it) there is no previous model, so no rollback | `EMERGENCY_BODY_NOT_FOUND` |
+| Pull and verify | image pulled (no-op when local); image id, source and old body unchanged | `HOST_UPDATE_IMAGE_INVALID`, `HOST_UPDATE_CURRENT_CHANGED`; a failing docker command aborts (`EMERGENCY_BODY_STOPPED`) |
+| Preflight | the target image preflight answers pass or unknown, and the body is still the same | fail: `HOST_UPDATE_PREFLIGHT_FAILED`, old body untouched (JSON result); changed body: `HOST_UPDATE_CURRENT_CHANGED` |
+| Swap (installer) | exit 0 | non-zero exit: rollback. Over 1800 s or flooding output: `HOST_UPDATE_INSTALL_TIMEOUT` / `HOST_UPDATE_INSTALL_OUTPUT_LIMIT`, process group killed, abort with no rollback |
+| Confirm | new body running and healthy, image, source and storage binding as expected (an inspection error is retried 3 x 10 s; an unhealthy answer is not, the installer already waited) | rollback |
+| Save | `installation/normal.json` and `current-runtime.json` written | abort: the new body runs and is verified, the saved model is not updated |
+| Clean | old image removed, or a failure kept as `HOST_UPDATE_CLEANUP_FAILED`: succeeded | the installer reported the Aiterm state step failed: `HOST_UPDATE_AITERM_STATE_FAILED`, new body kept |
+| Rollback | `installer --recover`; succeeded only when the old body is healthy again | no saved previous model: rollback unavailable. The run ends failed |
+
+Ends: refused (code or message, nothing swapped); aborted (exit 1, one code, no result JSON; operation directory and `installer.log` kept); failed (exit 1, JSON result and installer log tail); succeeded (exit 0, JSON result).
 
 How each end is left:
 

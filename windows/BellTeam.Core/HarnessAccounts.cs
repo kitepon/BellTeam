@@ -117,7 +117,7 @@ public static class AccountText
     // The Mac slot row (HarnessAuthenticationView): how many members run on the slot now from the bots' accounts, else how many seats used it on an older body, else nothing. Never names or ids.
     public static string? UsersLine(IEnumerable<SeatAccount?> accounts, string harness, AccountSlot slot)
         => SlotUsers(accounts, harness, slot.Slot) is { } count ? SlotUsersLine(count) : slot.Seats.Length > 0 ? SeatsCount(slot) : null;
-    private static string ScopeName(string scope) => scope switch { "fable" => "Fable", "opus" => "Opus", "sonnet" => "Sonnet", "haiku" => "Haiku", _ => scope };
+    private static string ScopeName(string scope) => scope switch { "fable" => "Fable", "opus" => "Opus", "sonnet" => "Sonnet", "haiku" => "Haiku", "trial" => CoreStrings.AccountLimit_Trial, "credit" => CoreStrings.AccountLimit_ApiKey, _ => scope };
 
     public static string ScopeLabel(string scope) => scope switch
     {

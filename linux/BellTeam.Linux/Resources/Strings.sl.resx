@@ -1280,4 +1280,6 @@ To želim nastaviti</value></data>
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>Preverjanje kopije ni uspelo</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>Nastavitve obdobja hrambe ni mogoče prebrati</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Napaka na mestu hrambe</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Preverite pred začetkom</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Strinjam se in začni</value></data>
 </root>

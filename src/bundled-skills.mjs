@@ -3,6 +3,7 @@
 import { access, lstat, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import machine from './bundled-skill.machine.json' with { type: 'json' }
 
 const SOURCE = fileURLToPath(new URL('../', import.meta.url))
 const MARKER = '.bellteam-bundled'
@@ -25,7 +26,8 @@ export async function installBundledSkills(root, { source = SOURCE, report = mes
   for (const { name, from, extra } of SKILLS) {
     const to = join(root, 'shared/tools', name)
     try {
-      if (await exists(join(to, 'SKILL.md')) && !await exists(join(to, MARKER))) continue
+      const state = !await exists(join(to, 'SKILL.md')) ? 'absent' : await exists(join(to, MARKER)) ? 'ours' : 'own'
+      if (!machine.states[state].on?.CONFIGURE) continue
       await mkdir(to, { recursive: true })
       if ((await lstat(to)).isSymbolicLink()) throw Object.assign(new Error('symlink'), { code: 'ELOOP' })
       for (const file of extra) await place(join(to, file), await readFile(join(source, from, file)))
