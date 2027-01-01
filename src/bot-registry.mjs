@@ -673,7 +673,12 @@ export class BotRegistry extends Map {
         continue
       }
       deletionStep('pending', 'RESUME')
-      await this.finishRemoval(id)
+      // One member's cleanup never stops the start: it stays pending and a DELETE resumes it.
+      try { await this.finishRemoval(id) } catch (error) {
+        if (error.code !== 'BOT_DELETE_PENDING') throw error
+        this.deletionIntents.add(id)
+        process.stderr.write(`BellTeam registry: removal of ${id} is still pending after start\n`)
+      }
     }
   }
 
