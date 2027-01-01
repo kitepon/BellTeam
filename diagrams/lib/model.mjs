@@ -65,7 +65,9 @@ export async function readModel(repo, commit) {
   const machineFiles = tracked.filter(path => path.endsWith('.machine.json'))
   // rag/ keeps copies of outside documents; the README files at the root introduce the product to visitors. Neither is a design diagram of ours.
   const pages = tracked.filter(path => path.endsWith('.md') && !path.startsWith('rag/') && !/^README(?:\.\w+)?\.md$/u.test(path))
-  const text = readFiles(repo, commit, [...c4, ...manifests, ...machineFiles, ...pages])
+  const isTest = path => TESTS.some(glob => matchesGlob(path, glob))
+  const scripts = tracked.filter(path => /\.(?:sh|py)$/u.test(path) && !isTest(path))
+  const text = readFiles(repo, commit, [...c4, ...manifests, ...machineFiles, ...pages, ...scripts])
 
   const findings = []
   const add = (code, key, { module = '', modules = [module], path = '', line = 0, connection = '', symbol = '', detail, write }) =>
@@ -81,7 +83,6 @@ export async function readModel(repo, commit) {
   const elements = Object.values(data.elements), childrenOf = (id, kind) => elements.filter(one => one.kind === kind && one.id.startsWith(`${id}.`))
   const isModule = one => one.kind === 'module' || one.kind === 'external'
   const units = [...owners].map(([id, manifest]) => ({ id, source: [...manifest.source, `${MODULES}/${id}/`] }))
-  const isTest = path => TESTS.some(glob => matchesGlob(path, glob))
   const hasCode = new Set(tracked.filter(path => CODE.test(path) && !isTest(path)).map(path => ownerIn(units, path)))
 
   // Elements
@@ -146,8 +147,11 @@ export async function readModel(repo, commit) {
 
   // State machines
   const machines = [], machineText = new Map(), machineIds = new Map()
+  // A script that writes the full path only lists the file, for example for packing; any other naming loads it.
+  const loads = (script, path) => text.get(script).replaceAll(path, '').split(/[^\w.-]+/u).includes(posix.basename(path))
   for (const path of machineFiles) {
-    const module = ownerIn(units, path) ?? '', { id, machine, problems } = readMachine(text.get(path))
+    const module = ownerIn(units, path) ?? '', withoutRunner = scripts.some(script => loads(script, path) && (ownerIn(units, script) ?? '') === module)
+    const { id, machine, problems } = readMachine(text.get(path), withoutRunner)
     if (!module) add('machine_without_owner', [path], { path, detail: 'no module.json lists this file', write: 'add it to the source of its module' })
     for (const { code, state, detail, write } of problems) add(code, [path, state, detail], { module, path, detail, write })
     if (!id) continue
