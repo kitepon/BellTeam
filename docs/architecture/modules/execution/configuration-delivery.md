@@ -64,7 +64,8 @@ Focused tests for the implementation: (1) designed wait with a notice → no rep
 
 A delivery can have to change its seat (`switchAccount` from `dispatch` or `routeGeminiWeb`) while a settings change is tracked. A restart-type change, a deferred change and `stopForConfiguration` wait for the running deliveries before they touch the seat (`awaitsDeliveries`). Waiting for such a change from inside a delivery is a circle: neither ends, every later message queues behind them, and a member restart cannot free them (production 2027-01-01, Tronie: two settings changes during an Antigravity limit).
 
-- A delivery is admitted only while no non-deferred change is tracked (`submit` reads the map again after each wait). So a change with `awaitsDeliveries` seen from an admitted delivery always waits for it.
+- A delivery is admitted only while no non-deferred change is tracked (`submit` reads the map again after each wait). So a restart-type change or `stopForConfiguration` seen from an admitted delivery always waits for it.
+- A deferred change tracked before admission waits only for the turns running then, not for this delivery. The move may still pass it: `dispatchInOrder` applies a ready deferred change before `dispatch`, and a move happens only when no other turn is active. In `routeGeminiWeb` the change is a no-op on a gemini-web home, and while it applies it holds the dispatch slot, so a fallback seat does not move.
 - The delivery's move then runs at once and does not replace the change in `configurationChanges`: later deliveries still wait for the change, and the change still runs when the delivery ends.
 - Any other change (hibernate, route resume, explicit restart, an account move already running) is replacing the seat now and ends by itself. The delivery's move waits for it as before.
 

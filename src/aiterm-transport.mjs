@@ -2220,7 +2220,7 @@ export class AitermTransport {
         await this.executionStopping?.catch(() => {})
         job.assertNotStopped()
         // Wait for ordering, then judge the target independently of setting failure. Read again after each wait: admitted below
-        // with no change under way, so a change that awaits deliveries found later waits for this one (switchAccount).
+        // with no such change under way, so a restart or stop change found later waits for this one (switchAccount).
         for (let waited, configuration; (configuration = this.activity.configurationChanges.get(bot.id)) && configuration !== waited && !configuration.deferredSettings; waited = configuration)
           await configuration.catch(() => {})
         check()
