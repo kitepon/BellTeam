@@ -264,6 +264,10 @@ BUSINESS_FILES = {
         'package-lock.json',
         'package.json',
         'src/approval-box-extension-dispatcher.mjs',
+        'src/diagrams/definition.mjs',
+        'src/diagrams/runner.mjs',
+        # Machine files arrive one by one; the packager takes whichever the source carries.
+        *(f'src/approval-box-extension/{path.name}' for path in (Path(__file__).resolve().parents[1] / 'src/approval-box-extension').glob('*.machine.json')),
         'src/approval-box-extension-entry.mjs',
         'src/approval-box-extension-ipc.mjs',
         'src/approval-box-extension-locks.mjs',
