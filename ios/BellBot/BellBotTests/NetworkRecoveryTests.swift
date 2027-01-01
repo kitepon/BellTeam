@@ -159,24 +159,47 @@ final class NetworkRecoveryTests: XCTestCase {
         XCTAssertFalse(log.contains("network.test.invalid"))
     }
 
-    func testBrokenMemberListReadIsFiledOnlyAtTheFifthFailureInARow() async {
-        let scenario = NetworkScenario(failures: 10, failurePath: "/api/bots", skipAvatarVersion: true)
-        let store = AppStore(api: makeAPI(scenario))
+    func testBrokenMemberListReadIsFiledOnlyOnceItHasLasted() async {
+        let scenario = NetworkScenario(failures: 100, failurePath: "/api/bots", skipAvatarVersion: true)
+        let api = makeAPI(scenario)
+        var time = Date()
+        api.diagnostics.now = { time }
+        let store = AppStore(api: api)
         store.phase = .ready
-        for _ in 0..<4 { await store.refreshFromView(refreshSubscription: false) }
+        for _ in 0..<4 { // 0, 30, 60, 90 s: a server swap ends within this
+            await store.refreshFromView(refreshSubscription: false)
+            time += 30
+        }
         XCTAssertEqual(scenario.reports.count, 0)
         XCTAssertNotNil(store.connectionError)
         await store.refreshFromView(refreshSubscription: false)
         XCTAssertEqual(scenario.reports.count, 1)
+        time += 30
+        await store.refreshFromView(refreshSubscription: false)
+        XCTAssertEqual(scenario.reports.count, 1, "one report per run")
     }
 
-    func testSuccessfulReadRestartsTheBrokenReadCount() {
-        var failure = MemberListRefreshError()
-        let lost = URLError(.networkConnectionLost)
-        for _ in 0..<4 { XCTAssertFalse(failure.shouldReport(lost, automaticRetry: true, threshold: 5)) }
-        failure.clear()
-        XCTAssertFalse(failure.shouldReport(lost, automaticRetry: true, threshold: 5))
-        XCTAssertTrue(failure.shouldReport(lost, automaticRetry: false, threshold: 5), "no automatic retry files at once")
+    func testGatewayWithoutServerWaitsLikeABrokenConnectionAndOtherAnswersDoNot() {
+        let scenario = NetworkScenario(failures: 0)
+        let diagnostics = makeAPI(scenario).diagnostics
+        var time = Date()
+        diagnostics.now = { time }
+        let away = BellAPIError.httpStatus(503, "GATEWAY_UPSTREAM_UNAVAILABLE")
+        func report(_ error: Error, automaticRetry: Bool = true) {
+            diagnostics.report(error, path: "/api/bots", method: "GET",
+                               observation: .read(error, retainedData: true, automaticRetry: automaticRetry))
+        }
+        for _ in 0..<3 { report(away); time += 30 }
+        XCTAssertEqual(scenario.reports.count, 0)
+        diagnostics.answered(route: "/api/bots")
+        for _ in 0..<4 { report(away); time += 30 }
+        XCTAssertEqual(scenario.reports.count, 0, "an answer starts the count again")
+        report(BellAPIError.httpStatus(503, "AI_UNAVAILABLE"))
+        XCTAssertEqual(scenario.reports.count, 1, "another 503 code is filed at once")
+        report(away, automaticRetry: false)
+        XCTAssertEqual(scenario.reports.count, 2, "no automatic retry files at once")
+        report(away)
+        XCTAssertEqual(scenario.reports.count, 3, "120 s without an answer")
     }
 
     func testServerErrorAndOwnTimeoutAreNotABrokenConnection() async {
@@ -209,8 +232,10 @@ final class NetworkRecoveryTests: XCTestCase {
         #if !targetEnvironment(macCatalyst)
         XCTAssertEqual(scenario.reports.count, 0, "iPhone・iPadは裏で始まった時間切れを報告しない（isSuspendedTimeout）")
         #else
-        // A broken read is filed at the fifth in a row.
-        for _ in 0..<4 { await store.refreshFromView(origin: .homePull, refreshSubscription: false) }
+        // A broken read is filed once it has lasted.
+        var time = Date()
+        api.diagnostics.now = { time }
+        for _ in 0..<4 { time += 40; await store.refreshFromView(origin: .homePull, refreshSubscription: false) }
         XCTAssertEqual(scenario.reports.count, 1)
         let log = try XCTUnwrap(scenario.reports.first?.log)
         XCTAssertTrue(log.contains("operation=member_list_read"))
