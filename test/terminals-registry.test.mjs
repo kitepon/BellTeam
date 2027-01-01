@@ -95,6 +95,18 @@ test('malformed store is preserved and corrected source recovers on next operati
   assert.equal((await registry.register(input)).revision, 1)
 })
 
+test('the terminal launch input is stored in a form the previous registry reads', async t => {
+  const { stateRoot, registry } = await fixture(t)
+  await registry.register({ ...input, terminalId: 'owner-macbook' })
+  await registry.update('owner-macbook', { launchInput: 'terminal' })
+  const stored = async () => JSON.parse(await readFile(join(stateRoot, 'terminals.json'), 'utf8')).terminals[0]
+  assert.equal('launchInput' in await stored(), false)
+  assert.equal((await stored()).ingressUrl, 'launch-input:terminal')
+  assert.equal((await registry.get('owner-macbook')).launchInput, 'terminal')
+  assert.equal((await registry.update('owner-macbook', { launchInput: 'remote' })).launchInput, 'remote')
+  assert.equal((await stored()).ingressUrl, undefined)
+})
+
 test('legacy ingressUrl is dropped on read and refused as input', async t => {
   const { stateRoot, registry } = await fixture(t)
   const legacy = { ...input, terminalId: 'owner-macbook', port: 22, revision: 1, ingressUrl: 'http://192.168.1.20:18891' }

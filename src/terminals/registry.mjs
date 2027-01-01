@@ -10,6 +10,8 @@ const fields = ['host', 'user', 'port', 'os', 'accountOwner', 'workspaceRoot', '
 // Set only by terminals itself (key setting, Aiterm binding); never taken from a caller's register/update input.
 export const INTERNAL_FIELDS = ['hostTrust', 'keySource', 'sudoKeySource', 'bindingRef', 'sshKeyRequest', 'sudoKeyRequest', 'launchInput', 'maintainInput']
 const SOURCES = ['terminal-native', 'secret']
+// Stored form of launchInput 'terminal': registries up to 7d57afa3f refuse that value but drop ingressUrl on read, and read an absent launchInput as the terminal input.
+const STORED_TERMINAL_INPUT = 'launch-input:terminal'
 const STATUS = { INVALID_TERMINAL: 400, TERMINAL_NOT_FOUND: 404, TERMINAL_EXISTS: 409, INVALID_TERMINAL_STORE: 500 }
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const slug = /^[a-z0-9][a-z0-9-]{0,62}$/
@@ -83,7 +85,8 @@ export function createTerminalRegistry({ stateRoot, onChange } = {}) {
       if (!object(data) || Object.keys(data).length !== 1 || !Array.isArray(data.terminals)) throw invalid('Invalid terminal store')
       const ids = new Set()
       for (const record of data.terminals) {
-        delete record.ingressUrl // legacy field before the reverse-forward ingress (#793); dropped on read, gone on the next save
+        if (record.ingressUrl === STORED_TERMINAL_INPUT) record.launchInput = 'terminal'
+        delete record.ingressUrl // otherwise the legacy field before the reverse-forward ingress (#793); dropped on read, gone on the next save
         validate(record, true)
         if (ids.has(record.terminalId)) throw invalid('Duplicate terminal identity')
         ids.add(record.terminalId)
@@ -97,7 +100,7 @@ export function createTerminalRegistry({ stateRoot, onChange } = {}) {
       const records = await load()
       const result = action(records)
       if (!result.changed) return result.value
-      await writeAtomic(path, { terminals: records })
+      await writeAtomic(path, { terminals: records.map(record => record.launchInput === 'terminal' ? { ...record, launchInput: undefined, ingressUrl: STORED_TERMINAL_INPUT } : record) })
       if (onChange && !result.silent) {
         try { await onChange(result.event) } catch {}
       }
