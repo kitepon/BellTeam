@@ -44,7 +44,7 @@ model {
       metadata { source ['scripts/update_catalog.py', 'scripts/verify-update-catalog.py', 'scripts/check-update-catalog-publication.py', 'scripts/prepare-runtime-catalog.py', 'config/update-catalog.json', 'config/update-catalog-verification.json', 'config/runtime-releases.json', '.github/workflows/publish-update-catalog.yml'] }
     }
     ci = part 'Main branch check and test runner' {
-      metadata { source ['scripts/test.mjs', '.github/workflows/pr-main.yml', 'scripts/prune-absorbed-branches.sh'] }
+      metadata { source ['scripts/test.mjs', '.github/workflows/pr-main.yml', 'scripts/ci-runner-choice.mjs', 'scripts/prune-absorbed-branches.sh'] }
     }
     review_wipe = part 'Wipe of the Apple review server' {
       metadata { source ['scripts/apple-review-wipe.mjs', 'distribution/apple-review/'] }
@@ -217,6 +217,9 @@ model {
   distribution.ci -[wire]-> system.p_programs 'node --test, ps, testgate' {
     metadata { caller 'scripts/test.mjs' }
   }
+  distribution.ci -[wire]-> system.p_internet 'GitHub API: queued and running unit-test jobs' {
+    metadata { caller 'scripts/ci-runner-choice.mjs' }
+  }
   distribution.ci -[wire]-> system.p_internet 'list pull requests, delete absorbed branches' {
     metadata { caller 'scripts/prune-absorbed-branches.sh' }
   }
@@ -293,6 +296,7 @@ views {
 
   dynamic view distribution_main_check {
     title 'Pull request to main, push to main'
+    distribution.ci -> system.p_internet 'before the unit tests: read the Fox queue and choose Fox or a GitHub runner'
     distribution.ci -> system.p_programs 'npm test: the subset testgate relates to the change; the whole suite on main'
     distribution.ci -> system.p_internet 'push to main: delete branches that merging would not change main'
   }
