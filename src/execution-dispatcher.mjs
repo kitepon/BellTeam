@@ -150,7 +150,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     if (!nativeMethods.has(name)) throw failure('EXECUTION_REQUEST_INVALID')
     return track(ports.native.call(name, ...args))
   }
-  // remote-route.md "Keeper states": the forward keeper's call, outside `pending`.
+  // remote-route.md "Keeper": the forward keeper's call, outside `pending`.
   native.untracked = (name, ...args) => {
     alive()
     if (!nativeMethods.has(name)) throw failure('EXECUTION_REQUEST_INVALID')

@@ -1,0 +1,43 @@
+{
+  "id": "remote-keeper",
+  "version": "1",
+  "initial": "due",
+  "states": {
+    "due": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No successful call yet, the last one is 60 s old or more, or the last one failed. Ends at the next tick while the terminal has a seat.",
+      "on": {
+        "CALL": {
+          "target": "calling"
+        }
+      }
+    },
+    "calling": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "remoteFor and ensure_forward are in flight, one per terminal. Ends with the answer, a failure or the call deadline.",
+      "on": {
+        "SUCCEEDED": {
+          "target": "held"
+        },
+        "FAILED": {
+          "target": "due"
+        }
+      }
+    },
+    "held": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The last call succeeded. Ends at the first tick 60 s or more after it was sent.",
+      "on": {
+        "AGED": {
+          "target": "due"
+        }
+      }
+    }
+  }
+}
