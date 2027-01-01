@@ -61,6 +61,31 @@ struct ClaudeGoalStatus: Decodable {
 
 enum ClaudeGoalPhase: String, Decodable { case active }
 struct GrokGoalNative: Decodable { let objective: String }
+struct OpenCodeGoal: Decodable {
+    let objective: String
+    let status: GoalStatus
+    let reason: String?
+    let rounds: Int
+    let maxRounds: Int
+
+    /// OpenCode writes the reason in English; the known ones are shown in the app's language, any other as it came.
+    var pauseReason: String? {
+        guard status == .paused, let reason, !reason.isEmpty else { return nil }
+        switch reason {
+        case "Stopped by the user": return String(localized: "利用者が止めました。")
+        case "The server restarted while the goal was active": return String(localized: "ゴールの進行中にサーバーが再起動しました。")
+        case "The goal stopped after an error": return String(localized: "エラーが起きて、ゴールが止まりました。")
+        default: break
+        }
+        if let rest = Self.rest(reason, after: "Not making progress:") { return String(localized: "進んでいません：\(rest)") }
+        if let rest = Self.rest(reason, after: "The session failed:") { return String(localized: "セッションが失敗しました：\(rest)") }
+        return reason
+    }
+
+    private static func rest(_ text: String, after prefix: String) -> String? {
+        text.hasPrefix(prefix) ? String(text.dropFirst(prefix.count)).trimmingCharacters(in: .whitespaces) : nil
+    }
+}
 enum GrokCurrentStatus: Decodable {
     case status(StatusSnapshot)
     case detail(DetailSnapshot)
@@ -146,6 +171,10 @@ enum NativeGoal: Decodable {
     case codex(CodexGoal)
     case claude(phase: ClaudeGoalPhase, native: ClaudeGoalStatus, reportedTurns: Int?)
     case grok(native: GrokGoalNative, current: GrokCurrentStatus)
+    case openCode(OpenCodeGoal)
+
+    /// Kinds beyond the first three are sent only to a request that names them (app-harness-list.md).
+    static let kindsQuery = "?kinds=opencode-machine"
 
     private enum CodingKeys: String, CodingKey { case kind, native, phase, reportedTurns, currentStatus }
 
@@ -167,6 +196,7 @@ enum NativeGoal: Decodable {
                 throw DecodingError.dataCorruptedError(forKey: .currentStatus, in: value, debugDescription: "Invalid Grok current status")
             }
             self = .grok(native: try value.decode(GrokGoalNative.self, forKey: .native), current: current)
+        case "opencode-machine": self = .openCode(try value.decode(OpenCodeGoal.self, forKey: .native))
         default: throw DecodingError.dataCorruptedError(forKey: .kind, in: value, debugDescription: "Unknown goal kind")
         }
     }
@@ -176,7 +206,12 @@ enum NativeGoal: Decodable {
         case .codex(let goal): goal.objective
         case .claude(_, let native, _): native.condition
         case .grok(let native, _): native.objective
+        case .openCode(let goal): goal.objective
         }
+    }
+    var pauseReason: String? {
+        if case .openCode(let goal) = self { return goal.pauseReason }
+        return nil
     }
     var tokenBudget: Int? {
         if case .codex(let goal) = self { return goal.tokenBudget }
@@ -187,6 +222,7 @@ enum NativeGoal: Decodable {
         case .codex(let goal): goal.status.title
         case .claude: String(localized: "進行中")
         case .grok(_, let current): current.statusTitle
+        case .openCode(let goal): goal.status.title
         }
     }
     var isActive: Bool {
@@ -194,11 +230,13 @@ enum NativeGoal: Decodable {
         case .codex(let goal): goal.status == .active
         case .claude: true
         case .grok(_, let current): current.isActive
+        case .openCode(let goal): goal.status == .active
         }
     }
     var isPaused: Bool {
         if case .codex(let goal) = self { return goal.status == .paused }
         if case .grok(_, let current) = self { return current.isPaused }
+        if case .openCode(let goal) = self { return goal.status == .paused }
         return false
     }
     var usageText: String {
@@ -214,6 +252,8 @@ enum NativeGoal: Decodable {
             return parts.isEmpty ? String(localized: "使用量・作業時間はまだ取得していません。") : parts.joined(separator: " · ")
         case .grok(_, let current):
             return current.usageText
+        case .openCode(let goal):
+            return String(localized: "ラウンド \(goal.rounds) / \(goal.maxRounds)")
         }
     }
     var elapsedText: String? {
@@ -221,6 +261,7 @@ enum NativeGoal: Decodable {
         case .codex(let goal): String(localized: "\(goal.timeUsedSeconds.formatted(.number.locale(AppLanguage.locale)))秒")
         case .claude(_, let native, _): native.durationMs.map { String(localized: "\($0.formatted(.number.locale(AppLanguage.locale)))ミリ秒") }
         case .grok(_, let current): current.elapsedDisplay
+        case .openCode: nil
         }
     }
 }
@@ -245,6 +286,37 @@ struct GoalSnapshot: Decodable, Identifiable {
     let message: String?
     /// unavailable only: "seat_idle" (the seat is not running; normal) or "read_failed". Absent on older bodies = read_failed.
     let reason: String?
+
+    private enum CodingKeys: String, CodingKey { case botId }
+    private struct Body: Decodable {
+        let availability: GoalAvailability
+        let capabilities: GoalCapabilities
+        let fieldCapabilities: GoalFieldCapabilities
+        let binding: GoalBinding?
+        let goal: NativeGoal?
+        let nativeHistory: GoalNativeHistory?
+        let observedAt: String?
+        let message: String?
+        let reason: String?
+    }
+
+    /// A goal this app cannot read fails only its own row, never the list.
+    init(from decoder: Decoder) throws {
+        botId = try decoder.container(keyedBy: CodingKeys.self).decode(String.self, forKey: .botId)
+        let body: Body
+        if let read = try? Body(from: decoder) {
+            body = read
+        } else {
+            let none = GoalFields(objective: false, tokenBudget: false, combined: false)
+            body = Body(availability: .unavailable,
+                        capabilities: GoalCapabilities(inspect: false, create: false, edit: false, pause: false, resume: false, clear: false),
+                        fieldCapabilities: GoalFieldCapabilities(create: none, edit: none),
+                        binding: nil, goal: nil, nativeHistory: nil, observedAt: nil, message: nil, reason: nil)
+        }
+        availability = body.availability; capabilities = body.capabilities; fieldCapabilities = body.fieldCapabilities
+        binding = body.binding; goal = body.goal; nativeHistory = body.nativeHistory
+        observedAt = body.observedAt; message = body.message; reason = body.reason
+    }
 
     var id: String { botId }
     /// Not a failure: the seat is not running now, so there is no goal to read or act on.

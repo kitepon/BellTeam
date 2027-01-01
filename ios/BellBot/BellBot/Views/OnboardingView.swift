@@ -8,6 +8,8 @@ struct OnboardingView: View {
     @State private var errorText: String?
     @State private var selecting: String?
     @State private var confirmingAntigravity: String?
+    @State private var openCodeKey = ""
+    @State private var showingOpenCodeTerms = false
 
     var body: some View {
         ZStack {
@@ -61,12 +63,17 @@ struct OnboardingView: View {
                                         .accessibilityIdentifier("setup-start-guide")
                                 }
                                 .padding(18).frame(maxWidth: .infinity, alignment: .leading).bellCard()
+                            } else if let auth = setup.auth, let terms = setup.startTerms, auth.status == .blocked || auth.status == .failed {
+                                openCodeWays(auth, terms: terms)
                             } else if let auth = setup.auth {
                                 if auth.status == .failed || auth.authUi == nil {
                                     Text(authenticationText(auth)).foregroundStyle(BellTheme.muted)
                                 }
+                                // OpenCode's sign-in hands back a page address: the server's note says what to paste.
                                 AuthenticationInstructions(auth: auth, code: $input,
-                                                           busy: busy || store.setupAuthNeedsRefresh || errorText != nil, onRespond: { response, ui in
+                                                           busy: busy || store.setupAuthNeedsRefresh || errorText != nil,
+                                                           showsServerText: setup.harness != "opencode",
+                                                           note: setup.harness == "opencode" ? auth.message : nil, onRespond: { response, ui in
                                     input = ""
                                     perform { try await store.submitAuthResponse(response, for: ui) }
                                 }, onTerminal: { text, submit, key in
@@ -161,7 +168,48 @@ struct OnboardingView: View {
         case "grok": "xAI Grok CLI（xAI アカウントまたは API）"
         case "cursor": "Cursor CLI（Cursor アカウント）"
         case "antigravity": "Google Antigravity（AI専用のGoogleアカウントを推奨）"
+        case "opencode": "OpenCode（Google AI Ultraのお試し、またはGemini APIキー）"
         default: nil
+        }
+    }
+
+    /// opencode, not signed in yet: the API key, or the trial's sign-in after its data terms. On a failure the reason stays above.
+    private func openCodeWays(_ auth: SetupAuthentication, terms: String) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if auth.status == .failed {
+                Text(auth.message ?? authenticationText(auth)).foregroundStyle(BellTheme.warning)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Gemini APIキーを使う").font(.headline).foregroundStyle(BellTheme.ink)
+                SecureField("Gemini APIキー", text: $openCodeKey)
+                    .textFieldStyle(.roundedBorder)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .accessibilityIdentifier("setup-opencode-key")
+                Button {
+                    let key = openCodeKey
+                    openCodeKey = ""
+                    perform { try await store.saveSetupOpenCodeKey(key) }
+                } label: { Text("キーを保存する").frame(maxWidth: .infinity) }
+                    .buttonStyle(.bellPrimary)
+                    .disabled(busy || openCodeKey.isEmpty)
+                    .accessibilityIdentifier("setup-opencode-key-save")
+            }
+            .padding(18).frame(maxWidth: .infinity, alignment: .leading).bellCard()
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Google AI Ultraのお試しを使う").font(.headline).foregroundStyle(BellTheme.ink)
+                Button { showingOpenCodeTerms = true } label: { Text("同意して始める").frame(maxWidth: .infinity) }
+                    .buttonStyle(.bellPrimary)
+                    .disabled(busy)
+                    .accessibilityIdentifier("setup-opencode-agree")
+            }
+            .padding(18).frame(maxWidth: .infinity, alignment: .leading).bellCard()
+            .alert("お試しの利用条件", isPresented: $showingOpenCodeTerms) {
+                Button("同意して始める") { perform { try await store.startSetupAuthAfterTerms() } }
+                Button("キャンセル", role: .cancel) {}
+            } message: {
+                Text(terms)
+            }
         }
     }
 
