@@ -205,9 +205,11 @@ internal static class FormUi
     }
     public static Border Note(string text, IBrush? color = null, double size = 13) => Row(Text(text, size, color ?? Secondary));
     public static Border Labeled(string label, Control control, double labelWidth = 0) => EditorFormView.Labeled(label, control, labelWidth);
+    // The closed box shows this too: a long name wraps, so its end is never cut off.
+    public static FuncDataTemplate<FormOption> OptionText => new((option, _) => new TextBlock { Text = option?.Label ?? "", TextWrapping = TextWrapping.Wrap });
     public static ComboBox Popup(string label, IEnumerable<FormOption> options, string? selected)
     {
-        var combo = new ComboBox { FontSize = 13, Padding = new Thickness(10, 5), MinWidth = 140, MaxWidth = 360, ItemTemplate = new FuncDataTemplate<FormOption>((option, _) => new TextBlock { Text = option?.Label }) };
+        var combo = new ComboBox { FontSize = 13, Padding = new Thickness(10, 5), MinWidth = 140, MaxWidth = 360, ItemTemplate = OptionText };
         SetOptions(combo, options); SelectId(combo, selected);
         AutomationProperties.SetName(combo, label); return combo;
     }

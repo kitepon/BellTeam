@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.VisualTree;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
@@ -264,10 +265,17 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
             if (!retired && pane?.State == Avalonia.Controls.Platform.InputPaneState.Closed && root.Margin.Bottom != 0) root.Margin = default;
         });
         var insets = OperatingSystem.IsAndroidVersionAtLeast(35) ? top.InsetsManager : null;
+        ComboBox? OpenList() => top.GetVisualDescendants().OfType<ComboBox>().FirstOrDefault(list => list.IsDropDownOpen);
+        // Back closes an open list first: leaving the page under it would lose an unsaved edit. A Back key also arrives as
+        // Escape: closed by that, the list is gone when BackRequested comes and the page is left. So the press never reaches
+        // the list, and the release closes it only after BackRequested has had it (a keyboard's Escape sends no BackRequested).
+        EventHandler<KeyEventArgs> escapeDown = (_, e) => { if (e.Key == Key.Escape && OpenList() is not null) e.Handled = true; };
+        EventHandler<KeyEventArgs> escapeUp = (_, e) => { if (e.Key == Key.Escape) Dispatcher.UIThread.Post(() => { if (OpenList() is { } open) open.IsDropDownOpen = false; }); };
         EventHandler<Avalonia.Interactivity.RoutedEventArgs> back = (_, e) =>
         {
             if (retired) return;
-            if (galleryLayer.IsVisible) { CloseGallery(); e.Handled = true; }
+            if (OpenList() is { } open) { open.IsDropDownOpen = false; e.Handled = true; }
+            else if (galleryLayer.IsVisible) { CloseGallery(); e.Handled = true; }
             else if (sheetLayer.IsVisible) { if (sheetSaving?.DismissPopup() != true) CloseSheet(); e.Handled = true; }
             else if (pages.Count != 0) { GoBackPage(); e.Handled = true; }
             else if (startupHost.IsVisible && startupHost.Child is AccountGate gate && gate.GoBack()) e.Handled = true;
@@ -276,11 +284,15 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         if (pane is not null) pane.StateChanged += lift;
         if (insets is not null) insets.SafeAreaChanged += drop;
         top.BackRequested += back;
+        top.AddHandler(KeyDownEvent, escapeDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        top.AddHandler(KeyUpEvent, escapeUp, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         detach = () =>
         {
             if (pane is not null) pane.StateChanged -= lift;
             if (insets is not null) insets.SafeAreaChanged -= drop;
             top.BackRequested -= back;
+            top.RemoveHandler(KeyDownEvent, escapeDown);
+            top.RemoveHandler(KeyUpEvent, escapeUp);
         };
     }
 
