@@ -96,17 +96,7 @@ ServerOriginの定義は[Shared/ServerOrigin.swift](../../../../ios/BellBot/Shar
 
 ### Reflect a provider’s account limit reset
 
-```mermaid
-stateDiagram-v2
-  [*] --> AccountList
-  AccountList --> Confirming: 対象の枠と観測した制限を表示
-  Confirming --> AccountList: 取消・接続先またはセッション変更
-  Confirming --> Submitting: 利用者が確認
-  Submitting --> Result: 200・解除件数と残った制限
-  Submitting --> Unavailable: 404 NOT_FOUND
-  Submitting --> AccountList: 認証切れまたは結果の確認失敗
-  Result --> AccountList: 一覧を読み直す
-```
+State machine: `apple-account-limit-reset` ([account-limit-reset.machine.json](../../../../ios/BellBot/BellBot/Views/account-limit-reset.machine.json)).
 
 `HarnessAuthenticationList` reads the exact account snapshot on entry, settings events, and after reset. The AI settings page shares that snapshot with the fallback patterns. Each account displays each recorded limit separately, including its scope and the recovery date and time in the device’s time zone and app language. An absent date is displayed as unknown. `AccountLimitResetControl` owns confirmation and result state per account. `BellAPI.resetAccountLimits` submits the exact `{scope, limitId}` pairs captured at confirmation to the [account reset HTTP contract](../integration/README.md#account-limit-reset). The request is made once for the confirmed server and session. A successful or unconfirmed result triggers a fresh read. An older body can return fewer harnesses or a 404. Limits without observation IDs are display-only.
 
