@@ -57,6 +57,8 @@ export const EXECUTION_OPENCODE = true
 // and its `language` (the Owner's, for the row of an unknown failure).
 export const EXECUTION_OPENCODE_LANGUAGE = true
 export const EXECUTION_SEAT_CLONES = true
+// seat-clones §10: clones of terminal members. The Body reads it from the current generation at every probe.
+export const EXECUTION_REMOTE_CLONES = true
 const COMPATIBILITY = EXECUTION_STATE_COMPATIBILITY
 const failure = code => Object.assign(new Error(code), { code, effect: 'not_started', status: 503 })
 const asyncMethods = {
@@ -195,7 +197,8 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
       // No botIds: a change naming the Bot drains it, which would relaunch at once on the same failure.
       notify: () => transport.activity.emitChange({ all: false, topics: ['bots'], botIds: [], roomIds: [] }),
       seatCommand: ports.seat?.waitProcess ?? null,
-      recorded: async session => (await transport.readRuntimeLaunches())[session] ?? null }) : null
+      // Terminal clones are read from their own rows (clone-seats), never written into the main launch records.
+      recorded: async session => (await transport.readRuntimeLaunches())[session] ?? transport.cloneSeats.record(session) }) : null
   const memoryRecord = new MemoryBudgetRecord({ path: join(dirname(root), 'memory-budget.json') })
   const readMemoryBudget = () => {
     try { return ports.memoryBudget?.() ?? null } catch { return null }
@@ -494,7 +497,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
         // Fresh body and engine handover: warm() maps every recorded remote session before its first await, so the first
         // seat-turn read sees them (the routes are not exported), and reloads the app-set terminal keys (remote-seat.md R13).
         const launches = remoteSeats ? await transport.readRuntimeLaunches().catch(() => null) : null
-        if (launches) track(remoteSeats.warm(launches)).catch(() => {})
+        if (launches) track(remoteSeats.warm({ ...launches, ...transport.cloneSeats.records() })).catch(() => {})
         if (!handoff) {
           for (const reference of await transport.workState.takeRestartActivity()) {
             const bot = ports.bots.get(reference.botId)

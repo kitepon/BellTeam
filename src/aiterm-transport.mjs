@@ -742,9 +742,9 @@ export class AitermTransport {
   }
 
   // remote-seat.md "Reading an image the remote seat saved" (a521): one image file on the seat's terminal, chunked, no wake and no relaunch.
-  async readSeatImage(bot, path, maxBytes) {
+  // session: the calling seat when it is not the main one (a terminal member's clone).
+  async readSeatImage(bot, path, maxBytes, { session = this.session(bot) } = {}) {
     const fail = code => Object.assign(new Error(code), { code })
-    const session = this.session(bot)
     if (!session) throw fail('IMAGE_REMOTE_READ_UNAVAILABLE')
     if (typeof path !== 'string' || !path || !(maxBytes > 0)) throw fail('IMAGE_FILE_INVALID')
     const parts = []

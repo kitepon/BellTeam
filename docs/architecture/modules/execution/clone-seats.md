@@ -23,7 +23,19 @@ Separation: a clone is never in `sessions`, `jobs`, `active`, `watches`, the run
 | `cloneLoad()` | `[{sessionName, botId, harness, turn}]` from the registry, no I/O |
 | `mainState(botId)` | `{running: runningState === 'working', lastTurnEndAt: lastTurnEndedAt}`; `'unknown'` when `runningState` is `'unknown'`. Not `isIdle`, which only says there is no BellTeam job |
 
-A terminal-bound Bot answers `CLONE_UNSUPPORTED` (the clone folder is on the server). A harness or Aiterm that cannot launch in the clone folder answers the same.
+A harness or Aiterm that cannot launch in the clone folder answers `CLONE_UNSUPPORTED`.
+
+### Terminal members ([seat-clones](../seat-clones/README.md) §10)
+
+`project` is the member's `projectRoot` and `cwd` is `<projectRoot>/work/.clones/<cloneId>` in the terminal's path form. OpenCode and gemini-web members with a `terminalId` answer `CLONE_UNSUPPORTED`.
+
+| Point | What execution does |
+| --- | --- |
+| Launch | `RemoteSeats.prepare({kind:'clone'})`: the main seat's terminal target, login, seat MCP, private env and route under the clone's name and folder, `addendumPrompt` composed into the launch context, a `clone` seat credential. No CLI check, server launch options, local MCP or memory gate; no main-seat rules file, queue or notice |
+| Resume | Aiterm cannot require an existing record on another machine: a plain launch with the saved settings, only after `hibernated` was observed. `absent` answers `CLONE_RESUME_UNAVAILABLE`, `unknown` `CLONE_LAUNCH_UNKNOWN` |
+| Lookups | `clone-seats.json` rows keep terminal, folder, route, launch id and MCP names; seat and route lookups and the warm-up after a restart read them |
+| Hibernate | Keeps the route and the credential |
+| Transcript | After each turn and before `stopClone`: `throughline remote-ingest --clone`. The main seat's forward skips clone sessions |
 
 The facade lists `runClone`, `sendClone`, `stopClone`, `cloneStatus`, `onCloneTurn` and `onCloneWords` as dispatch methods, `cloneLoad` and `mainState` as projections. `transport.runClone` and `transport.sendClone` join `INPUT_METHODS` (update hold); stop and status stay open.
 

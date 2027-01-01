@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { loadBotEnvironment } from './bot-environment.mjs'
+import { isRemoteBot, KEY_RELOAD } from './remote-seats.mjs'
 import { portFiles, sendText } from './execution-transport.mjs'
 import { quietSession, IDLE_CLOSE_MS } from './idle-sessions.mjs'
 import seatMachine from './clone-seat.machine.json' with { type: 'json' }
@@ -155,14 +156,40 @@ export class CloneSeats {
     return { state, turn }
   }
 
+  // A terminal member's folders are in the terminal's own path form (either separator).
   validate({ bot, cloneId, sessionName, project, cwd }) {
-    if (bot.terminalId) throw fail('CLONE_UNSUPPORTED', { permanent: true })
-    if (!/^[0-9a-f]{12}$/u.test(cloneId ?? '') || !sessionName?.endsWith(`-clone-${cloneId}`) || sessionName.length > 64
-      || project !== bot.project || cwd !== join(bot.project, 'work', '.clones', cloneId)) throw fail('CLONE_LAUNCH_FAILED', { permanent: true })
+    const remote = isRemoteBot(bot), slashed = value => String(value).replaceAll('\\', '/')
+    if (remote && (!this.t.remoteSeats || this.t.geminiWebSeats.owns(bot))) throw fail('CLONE_UNSUPPORTED', { permanent: true })
+    const folder = remote ? project === bot.projectRoot && slashed(cwd) === `${slashed(project).replace(/\/$/u, '')}/work/.clones/${cloneId}`
+      : project === bot.project && cwd === join(bot.project, 'work', '.clones', cloneId)
+    if (!/^[0-9a-f]{12}$/u.test(cloneId ?? '') || !sessionName?.endsWith(`-clone-${cloneId}`) || sessionName.length > 64 || !folder)
+      throw fail('CLONE_LAUNCH_FAILED', { permanent: true })
   }
 
-  async memoryGate(origin) {
-    if (origin !== 'sweep' || !await this.t.launchGate?.tight()) return
+  // The launch record of a terminal clone, in the shape execution's seat and route lookups read for a main seat.
+  record(sessionName) {
+    const row = this.state.rows.get(sessionName)
+    if (!row?.terminalId) return null
+    return { botId: row.botId, cloneId: row.cloneId, target: `${row.terminalId}\n${row.projectRoot}`, launchId: row.launchId ?? null,
+      userMcp: row.userMcp ?? [], ...(row.route ? { route: row.route } : {}) }
+  }
+
+  records() {
+    return Object.fromEntries([...this.state.rows.keys()].map(name => [name, this.record(name)]).filter(([, record]) => record))
+  }
+
+  // §10.2: the terminal's Claude transcript of a clone goes to the Bot's remote store; a failure keeps the cursor for the next call.
+  async forwardTranscript(row) {
+    if (!row?.terminalId || !this.t.remoteSeats) return
+    const entry = this.entry(row.sessionName)
+    entry.transcript ??= { sessionName: row.sessionName, cloneId: row.cloneId, botId: row.botId, terminalId: row.terminalId,
+      projectRoot: row.cwd, launchId: row.launchId ?? null, cursor: null }
+    await this.t.remoteSeats.forward(entry.transcript)
+  }
+
+  // The gate measures this container: a terminal clone does not run in it (the terminal's memory is the probe's).
+  async memoryGate(origin, bot) {
+    if (origin !== 'sweep' || isRemoteBot(bot) || !await this.t.launchGate?.tight()) return
     this.t.launchGate.record?.refusal()
     throw fail('CLONE_LAUNCH_HELD_MEMORY')
   }
@@ -192,17 +219,26 @@ export class CloneSeats {
       if (resume) {
         if (!row || row.resumable === false) throw fail('CLONE_RESUME_UNAVAILABLE')
         if (row.gemini) await this.geminiTurn(bot, row, entry, { text: initialPrompt, addendumPrompt, version })
-        else if ((await this.status(row, { inLane: true })).state !== 'live') {
+        else {
+          const { state } = await this.status(row, { inLane: true })
+          if (state === 'live') return { accepted: true, sessionName }
+          // Aiterm cannot require an existing record on another machine: a plain launch without one would start a new conversation.
+          if (row.terminalId && state === 'absent') {
+            this.move(sessionName, 'RESUME_REFUSED', row)
+            throw fail('CLONE_RESUME_UNAVAILABLE')
+          }
+          if (row.terminalId && state !== 'hibernated') throw unknown()
           await this.wake(bot, row, entry, { origin, version, addendumPrompt })
           await this.send(bot, row, entry, initialPrompt, [], version)
         }
         return { accepted: true, sessionName }
       }
-      await this.memoryGate(origin)
+      await this.memoryGate(origin, bot)
       const gemini = this.t.geminiWebSeats.owns(bot) && !await this.t.accountFallback(bot)
       const use = gemini ? bot : await this.choose(bot, null)
       const next = { botId: bot.id, cloneId, sessionName, cwd, harness: use.harness, model: use.model ?? null,
-        reasoningEffort: use.reasoningEffort ?? null, gemini, phase: 'launching', resumable: true }
+        reasoningEffort: use.reasoningEffort ?? null, gemini, phase: 'launching', resumable: true,
+        ...(isRemoteBot(bot) ? { terminalId: bot.terminalId, projectRoot: bot.projectRoot } : {}) }
       if (gemini) {
         await this.geminiTurn(bot, next, entry, { text: initialPrompt, addendumPrompt, version, first: true })
         return { accepted: true, sessionName }
@@ -236,20 +272,30 @@ export class CloneSeats {
     const harness = HARNESS.get(use.harness), antigravity = harness === 'antigravity-machine'
     const machine = antigravity ? harness : OPTIONAL_ACP.get(harness) ?? (harness === 'codex-cli' ? 'codex-machine' : null)
     if (entry.abort.signal.aborted) entry.abort = new AbortController()
-    t.requireCli(use)
+    const terminal = isRemoteBot(bot)
+    if (!terminal) t.requireCli(use)
     const account = t.claudeAccountBot(use) ? await t.accounts.selection('claude', use.model) : null
-    const runtime = await t.captureLaunchRuntime()
-    const options = t.client.launchOptions ? await t.client.launchOptions(bot.project, runtime) : { env: await loadBotEnvironment(bot.project) }
+    let options = {}
+    if (!terminal) {
+      const runtime = await t.captureLaunchRuntime()
+      options = t.client.launchOptions ? await t.client.launchOptions(bot.project, runtime) : { env: await loadBotEnvironment(bot.project) }
+    }
     const args = { harness, cwd: row.cwd, session_name: row.sessionName, trust_project: true,
       ...(use.model ? { model: use.model } : {}), ...(use.reasoningEffort ? { reasoning_effort: use.reasoningEffort } : {}),
       ...(!antigravity && machine !== 'grok-machine' ? { fast: use.fastMode === true } : {}),
-      ...claudeLaunch(harness), ...(machine ? { harness: machine } : {}), ...t.localSeatMcpArgs(use, machine),
+      ...claudeLaunch(harness), ...(machine ? { harness: machine } : {}), ...(terminal ? {} : t.localSeatMcpArgs(use, machine)),
       ...(antigravity ? { auto_approve: use.runtimeMode !== 'supervised' } : {}),
       ...(addendumPrompt ? { append_system_prompt: addendumPrompt } : {}),
-      ...(resume ? { require_existing_resume: true } : {}) }
+      ...(resume && !terminal ? { require_existing_resume: true } : {}) }
     const saved = resume ? row.launched : null
     if (saved) { for (const key of RECIPE) delete args[key]; Object.assign(args, saved) }
     this.check(bot, version)
+    if (terminal) {
+      const launched = await this.launchOnTerminal(bot, row, entry, { args, harness, version, addendumPrompt, resume, saved, slot: account?.slot ?? null })
+      if (!resume) row.launched = Object.fromEntries(RECIPE.filter(key => Object.hasOwn(launched, key)).map(key => [key, launched[key]]))
+      if (isMachineHarness(launched.harness)) await t.applySavedModes(use, row.sessionName, launched.harness)
+      return
+    }
     const counted = t.launchGate?.launched() ?? null
     let launched = args
     const call = plain => {
@@ -268,9 +314,56 @@ export class CloneSeats {
     if (isMachineHarness(launched.harness)) await t.applySavedModes(use, row.sessionName, launched.harness)
   }
 
+  // remote-seat.md "one launch path": the main seat's terminal inputs (login, seat MCP, private env, route) under the clone's own name.
+  async launchOnTerminal(bot, row, entry, { args, harness, version, addendumPrompt, resume, saved, slot }) {
+    const t = this.t, { launchWithMachine, isMachineHarness } = this.kit
+    const remote = await t.remoteSeats.prepare(bot, args, { shortTermMemory: '', context: {}, slot, harness, kind: 'clone',
+      cloneId: row.cloneId, cloneCwd: row.cwd, addendumPrompt, deferRoute: true })
+    // A resume names the servers of its first launch: Aiterm compares them.
+    const sent = resume ? { userMcp: row.userMcp ?? [],
+      terminalMcp: Object.fromEntries(Object.entries(row.terminalMcp ?? {}).map(([name, definition]) => [name, remote.terminalMcp[name] ?? definition])) }
+      : { userMcp: remote.userMcp, terminalMcp: remote.terminalMcp }
+    let issued = false, launched
+    try {
+      this.check(bot, version)
+      // Saved before the launch: a lost answer must still leave the lookups that reach the seat.
+      Object.assign(row, { projectRoot: remote.projectRoot, route: remote.route ? 'remote' : null, terminalMcp: sent.terminalMcp, userMcp: sent.userMcp, launchId: null })
+      entry.transcript = null
+      this.save()
+      if (!remote.route) t.remoteSeats.routes.remove(row.sessionName)
+      remote.registerRoute?.()
+      let prepared = { ...remote.args, ...(resume ? { mcp_config: remote.configFor(sent.terminalMcp, sent.userMcp) } : {}) }
+      const invoke = plain => {
+        this.check(bot, version)
+        launched = plain
+        issued = true
+        return t.client.call('agent_launch', plain, { ...(remote.claudeLogin ? { claudeLogin: remote.claudeLogin } : {}), privateEnv: remote.privateEnv })
+      }
+      const call = async plain => {
+        try { return await invoke(plain) }
+        catch (error) {
+          const shorter = await remote.contextAfterRefusal?.(error)
+          if (shorter) return invoke({ ...plain, append_system_prompt: shorter })
+          if (remote.route || !KEY_RELOAD.has(error?.code)) throw error
+          return invoke({ ...plain, terminal: await remote.reloadKey() })
+        }
+      }
+      const launch = await (saved && isMachineHarness(prepared.harness) || harness === 'antigravity-machine' ? call(prepared) : launchWithMachine(prepared, call))
+      const launchId = launch?.structuredContent?.launch_id
+      row.launchId = typeof launchId === 'string' ? launchId : null
+      this.save()
+      await remote.activate?.()
+      return launched
+    } catch (error) {
+      // A credential of a launch that was never issued, or was refused, is revoked; a seat possibly running keeps its own.
+      if (!issued || refused(error)) await remote.revoke()
+      throw error
+    }
+  }
+
   // Resume of a hibernated row. A definitive refusal marks it not resumable; anything else leaves it hibernated.
   async wake(bot, row, entry, { origin, version, addendumPrompt = null }) {
-    await this.memoryGate(origin)
+    await this.memoryGate(origin, bot)
     entry.pending++
     try { await this.launch(bot, row, entry, { version, addendumPrompt, resume: true }) }
     catch (error) {
@@ -302,7 +395,8 @@ export class CloneSeats {
       const done = (async () => {
         try {
           // The last read of the words ends before the turn is reported: words after the answer are dropped by seat-clones.
-          const completion = await t.waitUntilDone(receipt, signal, row.sessionName, null, native.client).finally(() => words?.stop())
+          const completion = await t.waitUntilDone(receipt, signal, row.sessionName, null, native.client)
+            .finally(async () => { await words?.stop(); await this.forwardTranscript(row) })
           const answer = await t.readTurnAnswer({ session: row.sessionName, receipt }, completion, native.client)
           this.emit(row, turnId, 'completed', answer || null)
         } catch (error) {
@@ -449,7 +543,10 @@ export class CloneSeats {
       if (!force && row && !row.gemini && (await this.status(row, { inLane: true })).turn === 'working') return { result: 'busy' }
       if (row?.gemini) {
         try { await this.t.geminiWebSeats.port.stop({ sessionName, botId: row.botId, cwd: row.cwd }) } catch { return { result: 'unknown' } }
-      } else if (await this.close(sessionName) !== 'absent') return { result: 'unknown' }
+      } else {
+        await this.forwardTranscript(row)
+        if (await this.close(sessionName) !== 'absent') return { result: 'unknown' }
+      }
       this.move(sessionName, 'STOPPED', row)
       return { result: 'absent' }
     })
