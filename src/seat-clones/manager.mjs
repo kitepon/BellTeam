@@ -746,13 +746,20 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     await integrate(clone)
   }
 
+  // A branch left without the workspace's own reason was never offered for merging (mergeable).
+  const whyLeft = (clone, record) => {
+    if (record.outcome !== 'left') return ''
+    if (record.reason) return `: ${record.reason}`
+    if (mergeable(clone)) return ''
+    return clone.complete !== true || clone.dropped.length ? ': not every task of the clone was finished' : ": Lattice did not verify the independence of the clone's tasks"
+  }
   const noteText = clone => [
     `Clone ${clone.number} (${clone.cloneId}) ${clone.state === 'settling' ? 'integrated' : 'folded'}: ${clone.reason}.`,
     clone.reason === 'usage_limit' ? 'The account reached its usage limit, so this step was given back to pending. Take it up from the branch named here, if any.' : '',
     clone.state === 'kept' ? `KEPT, not merged: ${clone.keptReason}. Workspace intact at ${clone.cloneDir}${clone.bot.terminalId ? ` on terminal ${clone.bot.terminalId}` : ''}.` : '',
     ...(clone.result?.worktrees ?? clone.manifest?.worktrees ?? []).map(record => record.outcome === 'unchanged' ? ''
       : record.outcome === 'merged' ? `Merged ${record.branch} ${record.head} into ${record.target}.`
-        : `Left on branch ${record.on ?? record.branch} ${record.head}${record.outcome === 'conflict' ? ` (conflicts with ${record.target})` : ''}.`),
+        : `Left on branch ${record.on ?? record.branch} ${record.head}${record.outcome === 'conflict' ? ` (conflicts with ${record.target})` : ''}${whyLeft(clone, record)}.`),
     clone.manifest ? `Deliverables: ${outFolder(clone)} (if any).` : '',
     clone.result?.retained ? `Folder retained, remove it after taking the files: ${clone.cloneDir}` : '',
     clone.bot.terminalId

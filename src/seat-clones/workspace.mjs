@@ -298,40 +298,54 @@ async function inOperation(repoPath, target) {
   return false
 }
 
+// Why a branch is left is said in the task note.
+const left = reason => ({ outcome: 'left', reason })
+const folded = path => process.platform === 'win32' ? path.toLowerCase() : path
+const within = (path, dir) => folded(path + sep).startsWith(folded(dir + sep))
+
+// Named protection: wrong target. Another member's project (a sibling in the bots folder) is never written; any other repository may be.
+async function inOthersProject(cloneDir, path) {
+  const project = await realpath(dirname(dirname(dirname(cloneDir))))
+  return basename(dirname(project)) === 'bots' && within(path, dirname(project)) && !within(path, project)
+}
+
 async function mergeOne(cloneDir, record) {
   const { repoPath, branch, baseSha, target } = record
-  if (!record.inspected || record.dirtyPreserved || record.on !== branch || typeof target !== 'string'
-    || !String(branch).startsWith(`clone/${basename(cloneDir)}-`)) return 'left'
-  // Named protection: wrong target. Only a repository inside this Bot's project is ever written.
-  const project = await realpath(dirname(dirname(dirname(cloneDir))))
+  if (!record.inspected) return left('its worktree could not be inspected')
+  if (record.dirtyPreserved) return left('uncommitted work was saved in a safety commit')
+  if (record.on !== branch) return left('the worktree is not on the clone branch')
+  if (typeof target !== 'string') return left('the source was on no branch, so there is nothing to merge into')
+  if (!String(branch).startsWith(`clone/${basename(cloneDir)}-`)) return left("the record names a branch that is not this clone's")
   const repo = await orAbsent(realpath(repoPath), null)
-  const fold = path => process.platform === 'win32' ? path.toLowerCase() : path
-  if (!repo || !fold(repo).startsWith(fold(project + sep))) return 'left'
+  if (!repo) return left('the repository is gone')
+  if (await inOthersProject(cloneDir, repo)) return left("the repository is in another member's project")
   // main goes through a pull request.
-  if ([(await defaultBase(repo)).replace(/^origin\//u, ''), 'main', 'master'].includes(target)) return 'left'
+  if ([(await defaultBase(repo)).replace(/^origin\//u, ''), 'main', 'master'].includes(target)) return left(`${target} is a default branch, which takes a pull request`)
   const tip = await resolveRef(repo, `refs/heads/${target}`)
   const head = await resolveRef(repo, `refs/heads/${branch}`)
-  if (!tip || !head) return 'left'
-  if (await isAncestor(repo, head, tip)) return 'merged'
-  if (!await isAncestor(repo, baseSha, tip)) return 'left'
-  if (await inOperation(repo, target)) return 'refused'
+  if (!tip || !head) return left(`${tip ? branch : target} no longer exists`)
+  if (await isAncestor(repo, head, tip)) return { outcome: 'merged' }
+  if (!await isAncestor(repo, baseSha, tip)) return left(`${target} no longer contains the commit the work started from`)
+  if (await inOperation(repo, target)) return { outcome: 'refused' }
   // Judged without touching any tree: a conflicting merge is never started.
   let tree
   try { tree = (await git(repo, 'merge-tree', '--write-tree', tip, head)).split('\n')[0] }
-  catch (error) { if (error.code !== 1) throw error; return 'conflict' }
+  catch (error) { if (error.code !== 1) throw error; return { outcome: 'conflict' } }
   const message = `Merge ${branch} into ${target} (seat clone)`
   const checkedOut = (await git(repo, 'worktree', 'list', '--porcelain', '-z')).split('\0\0')
     .map(block => block.split('\0')).find(entry => entry.includes(`branch refs/heads/${target}`))
   if (checkedOut) {
     const path = checkedOut[0].slice('worktree '.length)
+    const real = await orAbsent(realpath(path), null)
+    if (real && await inOthersProject(cloneDir, real)) return left(`${target} is checked out in another member's project`)
     // git itself refuses to overwrite uncommitted files or to merge during another merge; that changes nothing.
     try { await git(path, ...IDENTITY, 'merge', '--no-ff', '--no-verify', '-m', message, head) }
-    catch { return 'refused' }
+    catch { return { outcome: 'refused' } }
   } else {
     const commit = (await git(repo, ...IDENTITY, 'commit-tree', tree, '-p', tip, '-p', head, '-m', message)).trim()
     await git(repo, 'update-ref', `refs/heads/${target}`, commit, tip)
   }
-  return 'merged'
+  return { outcome: 'merged' }
 }
 
 // Idempotent. merge:false when the clone-level conditions of §6 Step 2 fail; every branch is then left where it is.
@@ -341,8 +355,8 @@ export async function integrate(cloneDir, { manifest = null, merge = false } = {
   const worktrees = []
   for (const record of manifest.worktrees) {
     const { worktreePath, branch, target, head, on } = record
-    const outcome = !record.commits.length && !record.dirtyPreserved ? 'unchanged' : merge ? await mergeOne(cloneDir, record) : 'left'
-    worktrees.push({ worktreePath, branch, target, head, on, outcome })
+    const result = !record.commits.length && !record.dirtyPreserved ? { outcome: 'unchanged' } : merge ? await mergeOne(cloneDir, record) : { outcome: 'left' }
+    worktrees.push({ worktreePath, branch, target, head, on, ...result })
   }
   return { worktrees, retained: retained(manifest) }
 }

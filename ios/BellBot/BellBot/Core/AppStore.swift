@@ -1090,7 +1090,8 @@ final class AppStore: ObservableObject {
                             self.eventConnectionRevision += 1
                             self.panelCache.removeOffscreen()
                             self.requestRefreshFromEvent()
-                            self.requestSideRefresh([.updates, .seatApprovals])
+                            // Their events are lost while the stream is down.
+                            self.requestSideRefresh([.updates, .seatApprovals, .settings, .setup, .aiControl])
                             self.jobTitleChanges.send()
                         case "login.requested", "session.created", "session.ended": await self.serverSessions.refresh()
                         case "updates": self.requestSideRefresh([.updates])
