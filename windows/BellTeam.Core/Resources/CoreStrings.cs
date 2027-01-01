@@ -247,6 +247,12 @@ internal static class CoreStrings
     public static string GoalModels_UnavailableMessage_3 => Get("GoalModels_UnavailableMessage_3");
     public static string GoalModels_UnreadDetail_1 => Get("GoalModels_UnreadDetail_1");
     public static string GoalModels_Unread_1 => Get("GoalModels_Unread_1");
+    public static string GoalModels_Reason_Error => Get("GoalModels_Reason_Error");
+    public static string GoalModels_Reason_NoProgress(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("GoalModels_Reason_NoProgress"), a0);
+    public static string GoalModels_Reason_Restart => Get("GoalModels_Reason_Restart");
+    public static string GoalModels_Reason_SessionFailed(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("GoalModels_Reason_SessionFailed"), a0);
+    public static string GoalModels_Reason_User => Get("GoalModels_Reason_User");
+    public static string GoalModels_Rounds(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("GoalModels_Rounds"), a0, a1);
     public static string GoalModels_UsageText_1 => Get("GoalModels_UsageText_1");
     public static string GoalModels_UsageText_2(object? a0, object? a1, object? a2) => string.Format(CultureInfo.CurrentCulture, Get("GoalModels_UsageText_2"), a0, a1, a2);
     public static string GoalModels_UsageText_3(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("GoalModels_UsageText_3"), a0);
@@ -667,6 +673,7 @@ internal static class CoreStrings
     public static string SettingsModels_StatusText_2 => Get("SettingsModels_StatusText_2");
     public static string SettingsModels_StatusText_3 => Get("SettingsModels_StatusText_3");
     public static string SettingsModels_StatusText_4 => Get("SettingsModels_StatusText_4");
+    public static string SettingsModels_TrialNote => Get("SettingsModels_TrialNote");
     public static string SettingsModels_UnconfirmedText_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("SettingsModels_UnconfirmedText_1"), a0);
     public static string SettingsStatus_Ai_1 => Get("SettingsStatus_Ai_1");
     public static string SettingsStatus_Ai_10(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("SettingsStatus_Ai_10"), a0, a1);

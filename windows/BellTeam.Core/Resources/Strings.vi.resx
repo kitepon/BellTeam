@@ -1198,4 +1198,11 @@ Thành viên tham gia
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>Ngôn ngữ AI sử dụng</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>Theo ngôn ngữ tôi viết</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>Dùng cho trò chuyện, yêu cầu phê duyệt và tiêu đề công việc. Các AI trao đổi với nhau bằng tiếng Anh. AI đang làm việc sẽ đổi từ cuộc trò chuyện đầu tiên sau khi xong việc đó.</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>Vòng {0}/{1}</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>Người dùng đã dừng</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>Máy chủ khởi động lại khi mục tiêu đang chạy</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>Mục tiêu đã dừng sau một lỗi</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>Không có tiến triển: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>Phiên đã thất bại: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>Với mô hình này, cuộc trò chuyện của TẤT CẢ thành viên được gửi tới Google theo các điều khoản này.</value></data>
 </root>

@@ -213,7 +213,7 @@ public sealed class GoalTests
         await model.LoadDetailAsync("bot-a");
         Assert.Single(model.Snapshots);
         Assert.All(server.Calls, call => Assert.Equal(HttpMethod.Get, call.Method));
-        Assert.Equal(["/api/goals", "/api/bots/bot-a/goal"], server.Calls.Select(call => call.Path));
+        Assert.Equal(["/api/goals", "/api/bots/bot-a/goal"], server.Calls.Select(call => call.Path.Split('?')[0]));
     }
 
     [Fact]
@@ -247,7 +247,7 @@ public sealed class GoalTests
     [Fact]
     public async Task AnUnreadableAnswerIsAFailureNotAnEmptyList()
     {
-        var server = new Server { Respond = (_, _) => StubHandler.Json("{\"goals\":[{\"botId\":\"x\"}]}") };
+        var server = new Server { Respond = (_, _) => StubHandler.Json("{\"goals\":{}}") };
         var model = new GoalModel(server.Api());
         await model.LoadListAsync();
         Assert.True(model.NeedsRefresh); Assert.Null(model.ErrorText); Assert.StartsWith("BellTeamからの応答を読み取れませんでした。", model.ReadError);

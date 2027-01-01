@@ -82,6 +82,10 @@ public static class SeatControlApi
     // Offered only when GET /api/models lists it (opencode-harness contract).
     public const string OpenCodeId = "opencode";
 
+    // Without the server's AI list (HarnessList): gemini-web and opencode appear only when the model catalog lists them or the member already uses one.
+    public static IEnumerable<(string Id, string Label)> MemberToday(ICollection<string> catalog, string saved) =>
+        AllHarnesses.Concat(new (string Id, string Label)[] { (GeminiWebId, "Gemini Web"), (OpenCodeId, "OpenCode") }.Where(item => catalog.Contains(item.Id) || saved == item.Id));
+
     public static bool PlanSupported(string? harness) => !string.Equals(harness, "grok", StringComparison.OrdinalIgnoreCase);
 
     public static string[] CapabilityLines(SeatCapabilitiesSnapshot? caps)

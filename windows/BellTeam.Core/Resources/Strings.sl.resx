@@ -1198,4 +1198,11 @@ Skupno delo v tej sobi
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>Jezik, ki ga govorijo AI</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>Jezik, v katerem pišem</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>Uporablja se v klepetu, prošnjah za odobritev in naslovih opravil. AI se med seboj pogovarjajo v angleščini. AI, ki dela, preklopi od prvega pogovora po končanem delu.</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>Krog {0} od {1}</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>Ustavil uporabnik</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>Strežnik se je znova zagnal, medtem ko je bil cilj dejaven</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>Cilj se je po napaki ustavil</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>Ni napredka: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>Seja ni uspela: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>Pri tem modelu se pogovori VSEH članov pod temi pogoji pošiljajo Googlu.</value></data>
 </root>

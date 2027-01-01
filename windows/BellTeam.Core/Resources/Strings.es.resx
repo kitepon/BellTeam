@@ -1198,4 +1198,11 @@ Miembros
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>Idioma en que hablan las IA</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>El mismo idioma en que escribo</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>Se usa en el chat, las solicitudes de aprobación y los títulos de las tareas. Las IA hablan entre sí en inglés. Una IA que está trabajando cambia a partir de la primera conversación tras terminar ese trabajo.</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>Ronda {0} de {1}</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>Detenido por el usuario</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>El servidor se reinició mientras el objetivo estaba activo</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>El objetivo se detuvo tras un error</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>Sin avances: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>La sesión ha fallado: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>Con este modelo, las conversaciones de TODOS los miembros se envían a Google según estas condiciones.</value></data>
 </root>

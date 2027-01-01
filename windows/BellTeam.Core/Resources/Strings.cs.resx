@@ -1198,4 +1198,11 @@ Práce sdílená v této místnosti
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>Jazyk, kterým mluví AI</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>Jazyk, kterým píšu</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>Používá se v chatu, v žádostech o schválení a v názvech úkolů. AI spolu mluví anglicky. AI, která právě pracuje, se přepne od první konverzace po dokončení této práce.</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>Kolo {0} z {1}</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>Zastaveno uživatelem</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>Server se restartoval, zatímco byl cíl aktivní</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>Cíl se po chybě zastavil</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>Žádný postup: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>Relace selhala: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>U tohoto modelu se konverzace VŠECH členů odesílají Googlu podle těchto podmínek.</value></data>
 </root>

@@ -1198,4 +1198,11 @@ Deltakere
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>Språk KI-ene snakker</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>Samme språk som jeg skriver</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>Brukes i chat, godkjenningsforespørsler og oppgavetitler. KI-er snakker engelsk med hverandre. En KI som jobber, bytter fra den første samtalen etter at arbeidet er ferdig.</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>Runde {0} av {1}</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>Stoppet av brukeren</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>Serveren startet på nytt mens målet var aktivt</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>Målet stoppet etter en feil</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>Ingen fremgang: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>Økten mislyktes: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>Med denne modellen sendes samtalene til ALLE medlemmer til Google på disse vilkårene.</value></data>
 </root>

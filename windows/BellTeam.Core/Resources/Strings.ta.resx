@@ -1198,4 +1198,11 @@ AI வகை: {7}
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI பேசும் மொழி</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>நான் எழுதும் மொழிக்கு ஏற்ப</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>அரட்டை, ஒப்புதல் கோரிக்கைகள், பணித் தலைப்புகள் ஆகியவற்றில் பயன்படும். AI-கள் தங்களுக்குள் ஆங்கிலத்தில் பேசும். வேலையில் உள்ள AI, அந்த வேலை முடிந்த பிறகு வரும் முதல் உரையாடலிலிருந்து மாறும்.</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>{1}-இல் {0}-ஆம் சுற்று</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>பயனர் நிறுத்தினார்</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>இலக்கு இயங்கும்போது சேவையகம் மீண்டும் தொடங்கியது</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>ஒரு பிழைக்குப் பிறகு இலக்கு நின்றது</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>முன்னேற்றம் இல்லை: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>அமர்வு தோல்வியடைந்தது: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>இந்த மாடலில் அனைத்து உறுப்பினர்களின் உரையாடல்களும் இந்த விதிமுறைகளின் கீழ் Google-க்கு அனுப்பப்படும்.</value></data>
 </root>

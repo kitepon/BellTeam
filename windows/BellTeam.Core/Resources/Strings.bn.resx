@@ -1198,4 +1198,11 @@ AI-এর ধরন: {7}
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>AI যে ভাষায় কথা বলে</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>আমি যে ভাষায় লিখি সেই অনুযায়ী</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>চ্যাট, অনুমোদনের অনুরোধ ও কাজের শিরোনামে ব্যবহৃত হয়। AI-রা নিজেদের মধ্যে ইংরেজিতে কথা বলে। কাজে থাকা AI সেই কাজ শেষ হওয়ার পরের প্রথম কথোপকথন থেকে বদলায়।</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>{1}টির মধ্যে {0} নম্বর রাউন্ড</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>ব্যবহারকারী থামিয়েছেন</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>লক্ষ্য চলার সময় সার্ভার রিস্টার্ট হয়েছে</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>একটি ত্রুটির পর লক্ষ্যটি থেমে গেছে</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>অগ্রগতি হচ্ছে না: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>সেশন ব্যর্থ হয়েছে: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>এই মডেলে সব সদস্যের কথোপকথন এই শর্তের অধীনে Google-এ পাঠানো হয়।</value></data>
 </root>

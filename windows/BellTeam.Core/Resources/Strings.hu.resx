@@ -1198,4 +1198,11 @@ Résztvevők
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>Az MI-k nyelve</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>Az általam írt nyelv szerint</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>A csevegésben, a jóváhagyási kérelmekben és a feladatcímekben használatos. Az MI-k egymással angolul beszélnek. A dolgozó MI a munka befejezése utáni első beszélgetéstől vált át.</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>{0}. kör ({1} közül)</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>A felhasználó leállította</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>A kiszolgáló újraindult, miközben a cél aktív volt</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>A cél egy hiba után leállt</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>Nincs előrehaladás: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>A munkamenet meghiúsult: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>Ennél a modellnél MINDEN tag beszélgetése e feltételek szerint a Google-hoz kerül.</value></data>
 </root>
