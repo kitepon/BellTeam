@@ -5,7 +5,7 @@ model {
     p_lifecycle = port 'lifecycle' { metadata { entry ['src/lifecycle.mjs', 'src/runtime-selection.mjs', 'src/resume-storage.mjs'] } }
     p_seat_process = port 'seat-process' { metadata { entry ['src/seat-process.mjs', 'src/seat-command.mjs'] } }
     p_project_files = port 'project-files' { metadata { entry ['src/members-project-files.mjs', 'src/project-docs.mjs', 'src/bot-environment.mjs'] } }
-    p_cli_registration = port 'cli-registration' { metadata { entry ['src/harness-config.mjs', 'src/aiterm-hooks.mjs', 'src/usage-cli-effects.mjs'] } }
+    p_cli_registration = port 'cli-registration' { metadata { entry ['src/harness-config.mjs', 'src/harness-entries.mjs#opencodePluginFiles', 'src/aiterm-hooks.mjs', 'src/usage-cli-effects.mjs'] } }
     p_module_runner = port 'module-runner' { metadata { entry ['src/module-ipc.mjs', 'src/module-locks.mjs', 'src/module-process.mjs', 'src/module-release.mjs', 'src/notifications-ipc.mjs', 'src/work-graph-locks.mjs', 'src/module-streams.mjs', 'src/module-child-restart.mjs', 'src/module-ready-probe.mjs', 'src/module-exchange-diagnostic.mjs', 'src/conversation-ipc.mjs', 'src/diagnostics-locks.mjs', 'src/lattice-locks.mjs', 'src/usage-locks.mjs'] } }
     p_update = port 'update' { metadata { entry 'scripts/runtime_update.py' } }
     p_process_wait_host = port 'process-wait-host' { metadata { entry 'src/seat-process.mjs#createSeatProcessRunner' } }
@@ -63,7 +63,7 @@ model {
       metadata { source ['src/bot-environment.mjs', 'src/bundled-skills.mjs', 'src/bundled-skill.machine.json', 'src/seat-gitconfig-link.machine.json', 'scripts/smoke-bot-environment.mjs', 'integrations/assign-owner/who-owns.mjs'] }
     }
     cli = part 'CLI registration and launchers' {
-      metadata { source ['src/harness-config.mjs', 'src/harness-entries.mjs', 'src/rtk-hooks.mjs', 'src/aiterm-hooks.mjs', 'src/aiterm-native.mjs', 'src/cursor-instructions.mjs', 'src/personal-mcp-store.mjs', 'src/mcp-inventory.mjs', 'src/http-mcp-servers-api.mjs', 'src/user-tools.mjs', 'src/run-user-tool.mjs', 'src/usage-cli-effects.mjs', 'src/kitetab-launcher.mjs', 'src/throughline-runner.mjs', 'scripts/update-cursor.sh', 'scripts/cursor-update-entrypoint.sh'] }
+      metadata { source ['src/harness-config.mjs', 'src/harness-entries.mjs', 'integrations/opencode/bellteam-hooks/', 'src/rtk-hooks.mjs', 'src/aiterm-hooks.mjs', 'src/aiterm-native.mjs', 'src/cursor-instructions.mjs', 'src/personal-mcp-store.mjs', 'src/mcp-inventory.mjs', 'src/http-mcp-servers-api.mjs', 'src/user-tools.mjs', 'src/run-user-tool.mjs', 'src/usage-cli-effects.mjs', 'src/kitetab-launcher.mjs', 'src/throughline-runner.mjs', 'scripts/update-cursor.sh', 'scripts/cursor-update-entrypoint.sh'] }
     }
     selection = part 'Component selection' {
       metadata { source ['src/runtime-selection.mjs', 'scripts/runtime-exec.mjs'] }
@@ -211,6 +211,15 @@ model {
   runtime.retention -[wire]-> system.p_programs 'codex app-server and agy' {
     metadata { caller 'src/retention/transcripts-seat.mjs#deleteThreads' }
   }
+  runtime.retention -[wire]-> system.p_programs 'opencode session export and delete' {
+    metadata { caller 'src/retention/transcripts-seat.mjs#removeOpencode' }
+  }
+  runtime.cli -[wire]-> system.p_programs 'OpenCode plugin: the claude hook commands of lattice, ratchet and rtk' {
+    metadata { caller 'integrations/opencode/bellteam-hooks/server.js#setup' }
+  }
+  runtime.cli -[wire]-> throughline.p_context_cli 'OpenCode plugin: turn-ingest' {
+    metadata { caller 'integrations/opencode/bellteam-hooks/server.js#setup' }
+  }
   runtime.retention -[wire]-> system.p_programs 'git in work folders' {
     metadata { caller 'src/retention/work-folders-seat.mjs' }
   }
@@ -328,7 +337,8 @@ model {
   runtime.resume -[calls]-> runtime.seat
   runtime.resume -[calls]-> runtime.selection
   runtime.resume -[calls]-> runtime.state
-  runtime.retention -[calls]-> integration.p_http_response
+  runtime.cli -[calls]-> members.p_registry
+runtime.retention -[calls]-> integration.p_http_response
   runtime.retention -[calls]-> integration.p_json_file
   runtime.retention -[calls]-> runtime.seat
   runtime.runner -[calls]-> integration.p_json_file
@@ -489,6 +499,7 @@ views {
     runtime.cli -> system.p_programs 'codex app-server: MCP entries and features.hooks by config/batchWrite; MCP entries are read back; no Codex installed is skipped'
     runtime.cli -> runtime.cliFiles 'hooks per product and harness, atomically; an item owned by command or owns.commandIncludes is replaced at its position'
     runtime.cli -> system.p_programs 'codex app-server: hooks/list, trust only an untrusted handler of a written Codex hook'
+    runtime.cli -> runtime.cliFiles 'opencode.json plugins gets the BellTeam plugin; bellteam-hooks.json gets the claude hooks of lattice, ratchet and rtk, the server names and the throughline binary'
     runtime.cli -> runtime.cliFiles 'cursor permissions.allow, then applied.json records what was applied'
   }
 
@@ -901,6 +912,7 @@ views {
     runtime.retention -> system.p_programs 'read the Codex state and history databases and session files; a family is taken only when no member is held, all are old and every recorded folder is inside the root; an unreadable database is reported and Codex is skipped'
     runtime.retention -> system.p_internet 'move mode: the family goes as one tar.zst, read back and compared'
     runtime.retention -> system.p_programs 'both modes: the family is built and judged again (changed keeps all of it), then codex app-server deletes the threads, children and forks first, stopping at the first failure'
+    runtime.retention -> system.p_programs 'OpenCode: families read from its database; move copies each opencode session export; delete judges again and runs opencode session delete, deepest first'
   }
 
   dynamic view runtime_retention_lattice {
