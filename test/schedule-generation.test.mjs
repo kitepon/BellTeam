@@ -89,7 +89,7 @@ test('concurrent additions keep both schedules and a failed write releases the o
 test('a skipped old generation cannot consume a newly updated overdue request', async t => {
   const f = await fixture(t), [old] = await f.registry.listSchedules(f.owner)
   const latest = await f.registry.setSchedule(f.owner, { ...due, id: 'once-id', prompt: 'new explicit request' })
-  await f.registry.markScheduleRun(f.owner, old.id, now, { skipped: true, expectedRevision: old.revision ?? 0 })
+  assert.equal(await f.registry.skipDue({ botId: f.owner, scheduleId: old.id, expectedRevision: old.revision ?? 0, expectedNextRunAt: old.nextRunAt, ranAt: now }), null)
   assert.deepEqual((await f.registry.listSchedules(f.owner))[0], latest)
 })
 
