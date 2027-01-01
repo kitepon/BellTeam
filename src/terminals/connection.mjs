@@ -242,7 +242,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   }
 
   // a532b4 stage 2: copy Aiterm's public host trust once per terminal and registry generation, in the background of the open that saw a
-  // revision the copy does not have. Never awaited by a launch, never vetoes it; a failure leaves Aiterm's store live and the next open retries.
+  // revision the copy does not have. Never vetoes a launch; a failure leaves Aiterm's store live and the next open retries.
   function copyTrustOnce(target, ref, trust) {
     const revision = target.hostTrust?.revision
     if (typeof native.exportBinding !== 'function' || typeof registry.setTrustCopy !== 'function' || !revision) return
@@ -260,7 +260,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     Object.assign(trust, { revision, outcome: 'copying' })
     run.then(() => Object.assign(trust, { outcome: 'copied' }),
       error => Object.assign(trust, { outcome: 'failed', ...(typeof error?.code === 'string' && CODE.test(error.code) ? { reason: error.code } : {}) }))
-    return run // only harness auth waits for it; a launch never does
+    return run // awaited by harness auth and by a launch that has no current copy yet
   }
 
   // The conditions that do not depend on a launch: the copy, the key in the agent, the known_hosts file. {fields} or {reason}.
@@ -286,16 +286,19 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     }, revision: `${record.revision}:${copy.revision}` }
   }
 
-  // a532b4 stage 3: for a terminal whose launchInput is 'remote', the generic remote input of Aiterm (remote.ssh + a forward id) beside
-  // `terminal`; any unmet condition leaves `terminal` alone (the fallback) and says which in the evidence. Returns the extra target fields.
+  // a532b4 stage 3: the generic remote input of Aiterm (remote.ssh + a forward id) beside `terminal`, unless the terminal was switched back
+  // (launchInput 'terminal'); any unmet condition leaves `terminal` alone (the fallback) and says which in the evidence. Returns the extra target fields.
   async function remoteInput(record, binding, aiterm, evidence) {
-    if (record.launchInput !== 'remote') return {}
+    if (record.launchInput === 'terminal') return {}
     const stay = reason => { if (evidence) evidence.input = { outcome: 'terminal', reason }; return {} }
     // Execution's route over the remote input (transcript read over the pinned ssh, the wait, the launch) needs 0.70.113 on the terminal's
     // Aiterm and the container's, for every OS (Kiro's #2429, remote-route.md; Epinel). The surface itself began in 0.70.101.
     const minimum = REMOTE_ROUTE_MINIMUM
     if (!atLeast(aiterm?.before, minimum) || !atLeast(containerVersions.get(aiterm), minimum)) return stay(typeof native.trustFile === 'function' ? 'AITERM_TOO_OLD' : 'UNSUPPORTED')
-    const built = await assembleRemote(record, binding)
+    // A new terminal has no trust copy at its first launch: that launch waits for it (C8's copy is joined), or it would start on `terminal`.
+    const latest = async () => await registry.target(record.terminalId).catch(() => null) ?? record
+    try { await copyTrustOnce(await latest(), binding.ref, {}) } catch { return stay('TRUST_COPY_MISSING') }
+    const built = await assembleRemote(await latest(), binding)
     if (!built.fields) return stay(built.reason)
     if (evidence) evidence.input = { outcome: 'remote' }
     return built.fields
@@ -334,7 +337,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     let record = await registry.target(terminalId).catch(() => null)
     if (!current()) return { reason: 'TERMINAL_UNAVAILABLE' }
     if (!record) return { reason: 'TERMINAL_NOT_FOUND' }
-    if (!direct && record.launchInput !== 'remote') return { reason: 'NOT_SWITCHED' }
+    if (!direct && record.launchInput === 'terminal') return { reason: 'NOT_SWITCHED' }
     let binding
     try { binding = await resolveBinding(record, null) } catch (error) { return { reason: typeof error?.code === 'string' && CODE.test(error.code) ? error.code : 'TERMINAL_UNAVAILABLE' } }
     if (!current()) return { reason: 'TERMINAL_UNAVAILABLE' }
