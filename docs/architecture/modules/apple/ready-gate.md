@@ -13,17 +13,17 @@ Owner: Rapi. Scope: `ReadyGate`, `FirstApprovalView`, `MonthlyOffer`, `AccountEx
 | AccountExitButtons | Sign Out / Delete Account with the existing confirmations | LocalAccount (signOut, removeLocal), AppStore.deleteAccount |
 | LocalAccount.signInKey | UserDefaults flag: a Layer 2 request was made on this device; cleared by signOut and removeLocal | LocalAccount |
 
-## Data flow
-App Store (StoreKit 2) -> MonthlyOffer -> first-screen price line, purchase button title, Settings subscription card. No price or currency is written into the app; the free-month wording shows only when `isEligibleForIntroOffer` is true, otherwise price and period only. If the product cannot be loaded the lines are hidden (nothing is guessed).
+## Price wording
+The first-screen price line, the purchase button title and the Settings subscription card take price and period from MonthlyOffer, which reads them from StoreKit 2. No price or currency is written into the app; the free-month wording shows only when `isEligibleForIntroOffer` is true, otherwise price and period only. If the product cannot be loaded the lines are hidden (nothing is guessed).
 
-## Gate state transitions
-1. Store check pending: `account.checked == false` -> app content (unchanged).
-2. Paid -> app content.
-3. Unpaid, a server is configured (expired subscriber), not removed by a parent -> app content: read and JSON export work; AI use is refused by requirePaidAccess with the Settings pointer.
-3a. Unpaid and removedByParent -> first screen, even with a server configured (same landing as Android, Linux, Windows). Exits: "Start without subscribing" clears the flag -> app content (rule 3); a new purchase or parent approval makes it paid -> app content. Survives restart.
-4. Unpaid, no server, not continued -> first screen (Layer 1). "Start without subscribing" sets continuesWithoutSubscription for this launch -> server setup and the free guide-Bot onboarding; AI use after onboarding still needs a subscription.
-5. First screen after a Layer 2 sign-in (hasSignIn) shows Sign Out / Delete Account below the gate buttons; Delete Account follows account-deletion.md. Leaves the state: signOut/removeLocal clear signInKey.
-The gate has its own exit in every state: Layer 1 buttons, the free start link, Layer 2 "戻る", the waiting screen "やめる".
+## What the gate shows
+The gate keeps no state of its own; ReadyGate reads the values each time. It shows the first screen (Layer 1) only when the store check has finished with nothing paid (`requiresPurchase`) and either this device is `removedByParent`, or no server is configured and the person has not chosen to continue without subscribing. In every other case, including while the store check is still pending, it shows the app content.
+
+- An unpaid device with a server configured that no parent removed (expired subscriber) keeps read and JSON export; AI use is refused by requirePaidAccess with the Settings pointer.
+- A device removed by a parent gets the first screen even with a server configured (same landing as Android, Linux, Windows), also after a restart. A new purchase or a parent approval lets it through.
+- "Start without subscribing" clears `removedByParent` and sets `continuesWithoutSubscription` for this launch; without a server that leads to server setup and the free guide-Bot onboarding, and AI use after onboarding still needs a subscription.
+- After a Layer 2 sign-in (hasSignIn) the first screen shows Sign Out / Delete Account below the gate buttons; Delete Account follows account-deletion.md. signOut and removeLocal clear signInKey.
+- The first screen always has a way out: the Layer 1 buttons, the free start link, Layer 2 "戻る", the waiting screen "やめる".
 
 ## LAN keyholes (F8, not changed here)
 Device roles over http://<LAN-IP>:18891 fail on the server side (src/usage/device-roles.mjs requestOrigin accepts http only for loopback) and answer key_invalid; Apple shows it as the red status line. Fix owner: Mint (login-billing 0.31.4 pin, task t1b) and Tronie (server). The Apple pin moves only after 0.31.4 is published.
