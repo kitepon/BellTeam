@@ -1,6 +1,12 @@
 import './helpers/no-live-root.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createLatticeCli } from '../src/lattice/cli.mjs'
 import { liveHold, nudgeSweep, RETRACT_HOLD_MS } from '../src/lattice/nudge.mjs'
 import { createLatticeCore } from '../src/lattice/core.mjs'
 import { createLatticeEffects } from '../src/lattice-facade.mjs'
@@ -212,4 +218,31 @@ test('sweep: a retract-held task is not dispatched but holds no conflict partner
   assert.ok(idle.sent[0].includes('p/t1'))
   const unretracted = await sweep({ held, cards, independence })
   assert.ok(!unretracted.sent[0].includes('p/t1'), 'a lease on a never-retracted ready card still hides it')
+})
+
+// A chart made before Lattice 0.142.6 has no commit: its declarations were never judged, so a clone's work was never folded.
+const realBin = new URL('../distribution/lattice/node_modules/@quolu/lattice/bin/lattice.mjs', import.meta.url).pathname
+test('real Lattice: a clone lease is confirmed verified on a chart without a commit', { skip: !existsSync(realBin) && 'distribution/lattice not installed' }, async t => {
+  const root = await mkdtemp(join(tmpdir(), 'lattice-commitless-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const core = createLatticeCore({ cli: createLatticeCli({ bin: realBin, chartsRoot: join(root, 'charts'), home: join(root, 'home'), stateDir: join(root, 'state') }), log: () => {} })
+  const confirmed = []
+  const effect = async (method, params) => {
+    if (method === 'members.list') return { members: [] }
+    if (method === 'clones.bind') return {}
+    if (method === 'clones.confirm') { confirmed.push(params); return {} }
+    throw new Error('old body')
+  }
+  const run = async (args, input = null) => {
+    const result = await core.run({ from: 'bot-a', projectId: 'alpha', session, args, input }, effect)
+    assert.equal(result.exitCode, 0, result.stderr)
+  }
+  await run(['plan', 'create', '--json'], { schema: 'lattice.plan_create_input.v5', plan_key: 'p1', phases: [{ phase_id: 'a', title: 'A' }],
+    tasks: [{ task_id: 't1', kind: 'task', title: 'one', phase_id: 'a', design_memo: 'm', lane: 'bot-a' }], hard_dependencies: [] })
+  const git = (...args) => execFileSync('git', ['-C', join(root, 'charts', 'alpha'), ...args], { stdio: 'pipe' })
+  git('update-ref', '-d', 'HEAD')
+  assert.throws(() => git('rev-parse', '--verify', 'HEAD'))
+  await run(['todo', 'independence', 'witness', 'declare', '--plan', 'p1', '--task', 't1', '--owns', 'src/a.mjs#f'])
+  await run(['todo', 'start', '--plan', 'p1', '--task', 't1'])
+  assert.deepEqual(confirmed, [{ sessionName: session, taskKey: 'alpha/p1/t1', verified: true }])
 })
