@@ -593,7 +593,8 @@ test('core: a live round and a list keep a chart read inside its gap, max(10 s, 
 })
 
 test('core: cold lists return while projections are blocked and share one pooled refresh', async () => {
-  const x = rig()
+  // The 30 s first-list wait is not what is proved here: only that a blocked list answers 503 after it.
+  const x = rig({ firstListWaitMs: 100 })
   x.cli.charts = Array.from({ length: 40 }, (_, i) => `c${i}`)
   for (const id of x.cli.charts) { x.cli.reads[id] = chartRead({ agent: 'bot-a' }); x.cli.tokens[id] = 1 }
   x.cli.metas.c7 = { name: 'Coordinator chart', createdBy: 'bot-7b140b27' }
