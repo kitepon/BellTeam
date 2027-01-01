@@ -85,7 +85,8 @@ export class HarnessAuth {
 
   warning(harness, key) { return harness === 'codex' && this.safetyByKey.get(key) === 'non_destructive' ? null : START_WARNING[harness] ?? null }
   // Whether this body can sign the AI out: Claude's login is a token file the accounts port deletes; the others go through Aiterm's logout.
-  removable(harness, slot = '1st') { return harness !== 'claude' || slot.startsWith('@') || typeof this.accounts?.removeLogin === 'function' }
+  // Aiterm refuses logout for opencode-machine, so OpenCode is never offered for removal.
+  removable(harness, slot = '1st') { return harness !== 'opencode' && (harness !== 'claude' || slot.startsWith('@') || typeof this.accounts?.removeLogin === 'function') }
 
   // gemini-web (README §6/§7): a row only the parent can allow, built on request and never held in the projection; no CLI, so no install,
   // relogin or start/input (require() refuses the id).
@@ -169,6 +170,7 @@ export class HarnessAuth {
       this.require(harness, selected)
       this.requireInstalled(harness, selected)
       const slot = harnessAuthTarget(harness, selected), key = harnessAuthKey(harness, slot)
+      if (harness === 'opencode') throw new HarnessAuthError('HARNESS_AUTH_LOGOUT_UNSUPPORTED', 409, message('auth.logoutUnsupported'))
       if (this.sessions.has(key)) await this.end(harness, slot)
       if (harness === 'claude' && !slot.startsWith('@')) {
         if (typeof this.accounts?.removeLogin !== 'function') throw new HarnessAuthError('HARNESS_AUTH_ACCOUNTS_UNAVAILABLE', 503, message('auth.accountsUnavailable'))
