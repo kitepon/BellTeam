@@ -2794,7 +2794,7 @@ export class AitermTransport {
       const remote = await this.remoteSeats?.routes.views(meta, Boolean(feed)).catch(() => null)
       const answered = new Set([...(remote?.rows.map(row => row.session_id) ?? []), ...(remote?.unread ?? [])])
       this.workState.endRead({ seq: read.seq, targets: read.targets.filter(target => answered.has(target.sessionId)) },
-        { schema: 'aiterm.seat-turns.v1', seats: remote?.rows, unread: remote?.unread })
+        { schema: 'aiterm.seat-turns.v1', seats: remote?.rows, unread: remote?.unread, asOf: remote?.mark })
       this.workState.endRead({ seq: read.seq, targets: read.targets.filter(target => !answered.has(target.sessionId)) }, null)
       if (this.seatMcpSeen) this.resumeLostRoutes(bots, remote?.rows ?? [])
       throw error
@@ -2807,8 +2807,9 @@ export class AitermTransport {
       if (extra) data = { ...data, seats: [...data.seats, ...extra.rows], unread: [...(Array.isArray(data.unread) ? data.unread : []), ...extra.unread] }
     }
     // A held row is confirmed as of the start of the last answered call: settledAfter and a pending summary judge by that.
-    if (data && fed && !fed.result) data = { ...data, unread: [...(Array.isArray(data.unread) ? data.unread : []), ...fed.unread],
-      asOf: Math.min(fed.mark, ...(Number.isInteger(extra?.mark) ? [extra.mark] : [])) }
+    const held = fed && !fed.result ? fed : null, marks = [held?.mark, extra?.mark].filter(Number.isInteger)
+    if (data && marks.length) data = { ...data, unread: [...(Array.isArray(data.unread) ? data.unread : []), ...(held?.unread ?? [])],
+      asOf: Math.min(...marks) }
     // machine-stream.md "Readers after a body restart": listed rows (with or without a turn) offer their stream reader; never breaks the seat view.
     const listed = result?.structuredContent?.sessions
     // The same rows as a plain pty_list (hibernated and vanished seats included): they renew the held list (localSessions).
