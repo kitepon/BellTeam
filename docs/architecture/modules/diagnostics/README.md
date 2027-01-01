@@ -33,6 +33,22 @@ Signalが内部図・source・直接検証を同差分で供給、Signalが固�
 
 The `integration` module accepts two fixed `warn` codes: `LATTICE_UNAVAILABLE` (the lattice facade refused a call with 503; `diagnostic_log` = `<cause token> <method>`, one row per token and method a minute; runtime/lattice-child.md, LATTICE_UNAVAILABLE causes) and `REMOTE_SEAT_LISTEN_FAILED` (the body could not bind the remote-seat MCP listener, `diagnostic_log` = the errno; integration/remote-seat-ingress.md RS05). The parent records it without waiting and contains a refused report, so a refusal is never an unhandled rejection.
 
+The `integration` module also accepts two `warn` codes of the OLRW management assembly: `OLRW_MANAGEMENT_UNAVAILABLE` (preparing it at startup failed; no `diagnostic_log`) and `OLRW_MANAGEMENT_EXECUTION_UNCONFIRMED` (completion of the Owner-approved execution is not confirmed; it may or may not have run; nothing is retried). One row per code and module; the latest `diagnostic_log` replaces the previous one.
+
+### OLRW execution report
+
+The caller (`src/olrw-management-caller.mjs`, integration) decides from the receipt `{runId, outcome, reason}` that the usage consumer returns; `consumer.execute` does not throw for a failed run. `diagnostic_log` is `<outcome> <reason>`, two closed tokens, never error text.
+
+| What happened after the matching answer | Report | `diagnostic_log` |
+| --- | --- | --- |
+| receipt with `outcome` = `confirmed` | none | - |
+| receipt with any other `outcome` (`not_issued`, `unknown`) | yes | the receipt's `outcome` and `reason` |
+| refused before `execute` (admission, start authorization, stop) | yes | `not_issued refused_before_start` |
+| `execute` itself throws | yes | `unknown operation_unconfirmed` |
+| closing the native connection fails after a receipt | by the receipt only | the receipt |
+
+A different answer or `other` runs nothing and is not reported. A Body that stops during a run is not covered by this report.
+
 Execution reports pass through the existing parent facade to the diagnostics validator, fixed-code registry and sole writer; persisted rows are restored and returned by the existing list. The `execution` module accepts six fixed `warn` codes: `REMOTE_SEAT_RESUME_REFUSED`, `RUNNING_EXCLUSIONS_UNAVAILABLE`, `RESTART_ACTIVITY_UNAVAILABLE`, `RUNTIME_LAUNCH_RECORD_UNAVAILABLE`, `FORK_LAUNCH_REFUSED` (a fork's `agent_launch` failed without a designed refusal; `diagnostic_log` is space-separated `key=value` closed tokens, never error text, as defined in [Refused fork launch](../execution/fork.md#refused-fork-launch), with `route` = `local` | `remote` | `terminal` and the vendor launcher tokens `launch_stage`, `error_name`, `cause_code`, `probe`, `probe_code`, `leading_code`), and `RESTART_RESUME_FAILED` (a401: a seat active before a body restart could not be resumed and its fresh continuation was not requested; before a401 this filed under `SERVER_TURN_TRACKING_FAILED`/`conversation`, which is BugHub 95f155b7's bucket). An older body that does not know the code refuses the report as `DIAGNOSTIC_INVALID`; the dispatcher already drops a refused report, so only that one diagnostic is lost until the body carries the code. Reports use the existing optional `diagnostic_log` string and existing aggregation and storage contract; they add no fields. `RESTART_ACTIVITY_UNAVAILABLE` covers both reading and writing the activity record used to resume after a body restart.
 
 ### Report intake diagrams

@@ -51,6 +51,8 @@ test('既カードの回答で一回だけconsumerを呼び、既回答起動/�
     aiControl: { admit: () => () => {} }, assertAuthorized: async () => {},
     createConsumer: ({ assertAuthorized }) => { check = assertAuthorized; return { execute: async () => { executions++; await check('start') }, close: async () => { closes++ } } },
     reportFailure: () => assert.fail('unexpected failure') }
+  const confirmed = { runId: 'run', outcome: 'confirmed', reason: 'authenticated_and_closed' }
+  options.createConsumer = ({ assertAuthorized }) => { check = assertAuthorized; return { execute: async () => { executions++; await check('start'); return confirmed }, close: async () => { closes++ } } }
   const caller = attachOlrwOwnerQuestion(options)
   item.status = 'answered'; item.answer = 'yes'; item.other = false
   listener(); listener(); await caller.result
@@ -74,13 +76,13 @@ test('実OwnerQuestionsの保存後watchから一回実行し、親停止epoch�
   const caller = attachOlrwOwnerQuestion({ plan: { questionId: item.id, requesterBotId: 'bot', question: item.question, options: item.options, answer: 'yes' },
     ownerQuestions: questions, aiControl: { admit: () => { const admitted = epoch; return () => { if (epoch !== admitted) throw new Error('stopped') } } },
     assertAuthorized: async () => { epoch++ }, createConsumer: () => ({ execute: async () => { execute++ }, close: async () => {} }),
-    reportFailure: code => { failure = code } })
+    reportFailure: (code, log) => { failure = [code, log] } })
   t.after(() => caller.close())
   await questions.answer(item.id, { choice: 'yes' })
   await caller.result
   assert.equal(questions.get(item.id).status, 'answered')
   assert.equal(execute, 0)
-  assert.equal(failure, 'OLRW_MANAGEMENT_EXECUTION_UNCONFIRMED')
+  assert.deepEqual(failure, ['OLRW_MANAGEMENT_EXECUTION_UNCONFIRMED', 'not_issued refused_before_start'])
 })
 
 test('拒否回答と実行前許可失敗はconsumerを一回回収し再closeを重複しない', async () => {
@@ -94,5 +96,25 @@ test('拒否回答と実行前許可失敗はconsumerを一回回収し再close�
     item.status = 'answered'; item.answer = answer
     listener(); await caller.result; await caller.close(); await caller.close()
     assert.equal(executions, 0); assert.equal(closes, 1)
+  }
+})
+
+test('確認できない受取と実行中の例外だけを二語の理由で記録し、確認済みは記録しない', async () => {
+  for (const [execute, expected] of [
+    [async () => ({ outcome: 'confirmed', reason: 'authenticated_and_closed' }), []],
+    [async () => ({ outcome: 'unknown', reason: 'native_unconfirmed' }), ['unknown native_unconfirmed']],
+    [async () => ({ outcome: 'not_issued', reason: 'not_admitted' }), ['not_issued not_admitted']],
+    [async () => { throw new Error('secret text') }, ['unknown operation_unconfirmed']],
+  ]) {
+    let listener
+    const logs = []
+    const item = { botId: 'bot', question: 'synthetic?', options: ['yes', 'no'], allowOther: false, status: 'open' }
+    const caller = attachOlrwOwnerQuestion({ plan: { questionId: 'q', requesterBotId: 'bot', question: item.question, options: item.options, answer: 'yes' },
+      ownerQuestions: { get: () => ({ ...item }), watch: fn => { listener = fn; return () => {} } },
+      aiControl: { admit: () => () => {} }, assertAuthorized: async () => {}, reportFailure: (code, log) => { logs.push(log) },
+      createConsumer: () => ({ execute, close: async () => {} }) })
+    item.status = 'answered'; item.answer = 'yes'
+    listener(); await caller.result; await caller.close()
+    assert.deepEqual(logs, expected)
   }
 })
