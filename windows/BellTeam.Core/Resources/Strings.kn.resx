@@ -1176,14 +1176,14 @@ AI ಪ್ರಕಾರ: {7}
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>ಹಳೆಯ ಡೇಟಾ</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>ಹಳೆಯ ಡೇಟಾ ಅಳಿಸುವುದು ಮತ್ತು ಸ್ಥಳಾಂತರಿಸುವುದು</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>ಸ್ವಯಂಚಾಲನೆ</value></data>
-  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>ಪ್ರಾಯೋಗಿಕ ಅವಧಿ ಮುಗಿದಿದೆ. ಬೇರೆ AI ಅಥವಾ ಮಾಡೆಲ್‌ಗೆ ಬದಲಿಸಿ.</value></data>
-  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>ಈ ತಿಂಗಳ ಪ್ರಾಯೋಗಿಕ ಕೋಟಾ ಮುಗಿದಿದೆ. ಬೇರೆ AI ಅಥವಾ ಮಾಡೆಲ್‌ಗೆ ಬದಲಿಸಿ.</value></data>
-  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>ನಿಮ್ಮ Google ಸೈನ್-ಇನ್ ಅವಧಿ ಮುಗಿದಿದೆ. “{0}” ಇಂದ ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.</value></data>
-  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>ನೀವು ಇನ್ನೂ OpenCode ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿಲ್ಲ. “{0}” ಇಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ.</value></data>
-  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>$100 ಕ್ರೆಡಿಟ್ ಮುಗಿದಿದೆ. ಬೇರೆ ಮಾಡೆಲ್‌ಗೆ ಬದಲಿಸಿ.</value></data>
-  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>$100 ಕ್ರೆಡಿಟ್‌ನ ಕೀ ಬಳಸಲಾಗಲಿಲ್ಲ. ಕೀ ಸೆಟ್ಟಿಂಗ್ ಪರಿಶೀಲಿಸಿ.</value></data>
-  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google ಕಾರ್ಯನಿರತವಾಗಿರುವುದರಿಂದ ಈಗ ಉತ್ತರಿಸಲಾಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಕಾದು ಮತ್ತೆ ಕಳುಹಿಸಿ.</value></data>
-  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>“OpenCode ನಲ್ಲಿ $100 ಕ್ರೆಡಿಟ್ ಬಳಸಿ” ಆಫ್ ಇರುವುದರಿಂದ ಕಳುಹಿಸಿಲ್ಲ. ಅದನ್ನು ಆನ್ ಮಾಡಿ, ಅಥವಾ ಪ್ರಾಯೋಗಿಕ ಮಾಡೆಲ್‌ಗೆ ಬದಲಿಸಿ.</value></data>
+  <data name="OpenCodeFailure_PlanNotEligible" xml:space="preserve"><value>ಈ Google ಖಾತೆಯಲ್ಲಿ Ultra ಪ್ರಯೋಗದ ಮಾದರಿಯನ್ನು ಬಳಸಲಾಗುವುದಿಲ್ಲ. ನೀವು Google AI Ultra ಚಂದಾದಾರರಾಗಿಲ್ಲ ಅಥವಾ ಪ್ರಯೋಗದ ಅವಧಿ ಮುಗಿದಿದೆ. API ಕೀ ಬಳಸುವ ಮಾದರಿಗೆ ಅಥವಾ ಬೇರೆ AIಗೆ ಬದಲಿಸಿ.</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>ಈ ತಿಂಗಳ Ultra ಪ್ರಯೋಗದ ಮಿತಿಯನ್ನು ತಲುಪಿದ್ದೀರಿ. API ಕೀ ಬಳಸುವ ಮಾದರಿಗೆ ಅಥವಾ ಬೇರೆ AIಗೆ ಬದಲಿಸಿ.</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Google ಲಾಗಿನ್ ಅವಧಿ ಮುಗಿದಿದೆ. Google ನಿಯಮದಂತೆ ಪ್ರತಿ 7 ದಿನಗಳಿಗೊಮ್ಮೆ ಲಾಗಿನ್ ಮಾಡಬೇಕು. 「{0}」 ಮೂಲಕ ಮತ್ತೆ ಲಾಗಿನ್ ಮಾಡಿ.</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>ನೀವು ಇನ್ನೂ OpenCodeಗೆ ಲಾಗಿನ್ ಮಾಡಿಲ್ಲ. 「{0}」 ಮೂಲಕ ಲಾಗಿನ್ ಮಾಡಿ.</value></data>
+  <data name="OpenCodeFailure_ApiLimitUsed" xml:space="preserve"><value>Gemini API ಕ್ರೆಡಿಟ್ ಮುಗಿದಿದೆ ಅಥವಾ ಬಳಕೆಯ ಮಿತಿ ತಲುಪಿದೆ. Google AI Studioದಲ್ಲಿ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಬೇರೆ ಮಾದರಿಗೆ ಬದಲಿಸಿ.</value></data>
+  <data name="OpenCodeFailure_ApiKeyProblem" xml:space="preserve"><value>Gemini API ಕೀ ಬಳಸಲಾಗಲಿಲ್ಲ. ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ 「OpenCodeನಲ್ಲಿ Gemini API ಕೀ ಬಳಸಿ」 ಅಡಿಯಲ್ಲಿ ಕೀ ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google ಸೇವೆ ಕಾರ್ಯನಿರತವಾಗಿರುವುದರಿಂದ ಈಗ ಉತ್ತರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಕಾದು ಮತ್ತೆ ಕಳುಹಿಸಿ.</value></data>
+  <data name="OpenCodeFailure_ApiKeyOff" xml:space="preserve"><value>「OpenCodeನಲ್ಲಿ Gemini API ಕೀ ಬಳಸಿ」 ಆಫ್ ಆಗಿರುವುದರಿಂದ ಕಳುಹಿಸಿಲ್ಲ. ಅದನ್ನು ಆನ್ ಮಾಡಿ ಅಥವಾ ಬೇರೆ ಮಾದರಿಗೆ ಬದಲಿಸಿ.</value></data>
   <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
   <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
   <data name="RoomSend_NotDelivered" xml:space="preserve"><value>ಇವರಿಗೆ ತಲುಪಿಲ್ಲ: {0}</value></data>

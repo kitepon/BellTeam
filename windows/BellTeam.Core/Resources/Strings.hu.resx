@@ -1176,14 +1176,14 @@ Résztvevők
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Régi adatok</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Régi adatok törlése és áthelyezése</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automatizálás</value></data>
-  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>A próbaidőszak lejárt. Váltson másik MI-re vagy modellre.</value></data>
-  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Az e havi próbakeret elfogyott. Váltson másik MI-re vagy modellre.</value></data>
-  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>A Google-bejelentkezése lejárt. Jelentkezzen be újra itt: „{0}”.</value></data>
+  <data name="OpenCodeFailure_PlanNotEligible" xml:space="preserve"><value>Ezzel a Google-fiókkal nem használhatók az Ultra próbamodellek. Nincs Google AI Ultra előfizetése, vagy a próbaidőszak véget ért. Váltson API-kulcsos modellre vagy másik MI-re.</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Az e havi Ultra próbakeret elfogyott. Váltson API-kulcsos modellre vagy másik MI-re.</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>A Google-bejelentkezés lejárt. A Google szabálya szerint 7 naponta be kell jelentkezni. Jelentkezzen be újra itt: „{0}”.</value></data>
   <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>Még nem jelentkezett be az OpenCode-ba. Jelentkezzen be itt: „{0}”.</value></data>
-  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>A 100 dolláros keret elfogyott. Váltson másik modellre.</value></data>
-  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>A 100 dolláros keret kulcsát nem sikerült használni. Ellenőrizze a kulcs beállításait.</value></data>
-  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>A Google túlterhelt, most nem tudott válaszolni. Várjon egy kicsit, és küldje el újra.</value></data>
-  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Nem lett elküldve, mert a(z) „A 100 dolláros keret használata az OpenCode-ban” ki van kapcsolva. Kapcsolja be, vagy váltson próbamodellre.</value></data>
+  <data name="OpenCodeFailure_ApiLimitUsed" xml:space="preserve"><value>A Gemini API egyenlege vagy kerete elfogyott. Ellenőrizze a Google AI Studióban, vagy váltson másik modellre.</value></data>
+  <data name="OpenCodeFailure_ApiKeyProblem" xml:space="preserve"><value>A Gemini API-kulcs nem használható. Ellenőrizze a kulcsot a „Gemini API-kulcs használata az OpenCode-ban” beállításnál.</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>A Google most túlterhelt, ezért nem tudott válaszolni. Várjon egy kicsit, majd küldje el újra.</value></data>
+  <data name="OpenCodeFailure_ApiKeyOff" xml:space="preserve"><value>Nem lett elküldve, mert a „Gemini API-kulcs használata az OpenCode-ban” ki van kapcsolva. Kapcsolja be, vagy váltson másik modellre.</value></data>
   <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
   <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
   <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Nem kézbesült: {0}</value></data>

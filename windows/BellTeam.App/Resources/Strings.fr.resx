@@ -263,6 +263,8 @@ Impossible aussi de terminer l’arrêt des notifications. {0}</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>État d’authentification reçu pour un autre compte.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>État de connexion reçu d’un autre appareil.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Refaire l’authentification de l’IA ?</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>À vérifier avant de commencer</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Accepter et commencer</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Annuler</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Déconnecter et recommencer</value></data>
   <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}.</value></data>

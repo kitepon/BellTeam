@@ -145,6 +145,24 @@ public sealed class PlanningTests
             password.Password = FakeSecret; editor.Close(); Assert.Empty(password.Password);
         });
     }
+    // opencode-seat.md "Setting write": removing a required saved key while on turns the feature off in the same save.
+    [Fact]
+    public void RemovingARequiredKeyTurnsTheFeatureOffAndTheGuideIsShown()
+    {
+        RunSta(() =>
+        {
+            const string setting = """{"id":"openCodeCredit","title":"OpenCodeでGemini APIキーを使う","enabled":true,"status":"enabled","guide":{"steps":["手順1"],"link":{"label":"キーを作る","url":"https://aistudio.google.com/apikey"}},"fields":[{"key":"apiKey","label":"Gemini APIキー","secret":true,"value":"","configured":true,"required":true}]}""";
+            string? sent = null;
+            using var workspace = WorkspaceWithFeatures((request, _) => { sent = request.Content!.ReadAsStringAsync().Result; return Task.FromResult(StubHandler.Json("{\"setting\":" + setting + "}")); }, setting);
+            Await(workspace.ConnectAsync("http://localhost", listen: false));
+            var editor = new FeatureEditor(workspace, "openCodeCredit", "OpenCode"); Await(editor.InitializeAsync());
+            Assert.Contains(Descendants<TextBlock>(editor), text => text.Text == "手順1");
+            Assert.Contains(Descendants<Button>(editor), button => button.Content as string == "キーを作る");
+            Descendants<CheckBox>(editor).Single(box => (string)box.Content == "保存すると登録済みの値を消す").IsChecked = true;
+            Descendants<Button>(editor).Single(button => (string)button.Content == "保存").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Pump();
+            Assert.Contains("\"enabled\":false", sent); Assert.Contains("\"apiKey\":\"\"", sent); editor.Close();
+        });
+    }
     [Fact]
     public void FeatureWithNoFieldsIsOnePlainSwitch()
     {

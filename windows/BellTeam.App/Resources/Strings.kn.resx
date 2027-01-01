@@ -263,6 +263,8 @@
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>ಬೇರೊಂದು ಖಾತೆಯ ದೃಢೀಕರಣ ಸ್ಥಿತಿ ಬಂದಿದೆ.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>ಬೇರೆ ಸಾಧನದ ದೃಢೀಕರಣ ಸ್ಥಿತಿ ಬಂದಿದೆ.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>AI ದೃಢೀಕರಣವನ್ನು ಮತ್ತೆ ಮಾಡಬೇಕೇ?</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>ಪ್ರಾರಂಭಿಸುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>ಒಪ್ಪಿ ಪ್ರಾರಂಭಿಸಿ</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>ಬೇಡ</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>ಈಗಿನ ದೃಢೀಕರಣ ರದ್ದುಮಾಡಿ ಆರಂಭಿಸಿ</value></data>
   <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}.</value></data>

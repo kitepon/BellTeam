@@ -263,6 +263,8 @@
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>બીજા ખાતાની પ્રમાણીકરણ સ્થિતિ મળી.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>બીજા ઉપકરણની પ્રમાણીકરણ સ્થિતિ પાછી મળી.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>AIનું પ્રમાણીકરણ ફરી કરવું છે?</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>શરૂ કરતાં પહેલાં તપાસો</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>સંમત થઈ શરૂ કરો</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>રદ કરો</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>હાલનું પ્રમાણીકરણ દૂર કરી શરૂ કરો</value></data>
   <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}.</value></data>
