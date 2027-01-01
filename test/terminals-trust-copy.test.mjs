@@ -9,7 +9,7 @@ import { createTerminalConnection } from '../src/terminals/connection.mjs'
 import { createCredentialAgent, socketPath, AGENT_ROOT } from '../src/terminals/credential-agent.mjs'
 import { createTrustFile, trustFilePath } from '../src/terminals/trust-file.mjs'
 import { EXPORT_SCHEMA, parseExport } from '../src/terminals/trust-copy.mjs'
-import { fakeNative, fakeSecrets } from './helpers/terminals-native-double.mjs'
+import { fakeNative, fakeSecrets, fastClock } from './helpers/terminals-native-double.mjs'
 
 const sshKeyRef = 'a1b2c3d4-1234-4234-8234-123456789abc'
 const revision = `sha256:${'b'.repeat(64)}`
@@ -26,7 +26,7 @@ async function setup(t, { native = fakeNative(), changes = [] } = {}) {
   const registry = createTerminalRegistry({ stateRoot: root, onChange: event => changes.push(event) })
   await registry.register(base)
   changes.length = 0
-  const connection = createTerminalConnection({ registry, secrets: fakeSecrets(), native, probeDelays: { first: 5, max: 10 } })
+  const connection = createTerminalConnection({ registry, secrets: fakeSecrets(), native, probeClock: fastClock })
   t.after(() => connection.dispose())
   return { root, registry, connection, native }
 }
@@ -158,7 +158,7 @@ test('loadKey feeds the same bytes to the agent after Aiterm took them; an agent
   const secrets = { async withResolved(handle, context, consume) { return consume('KEY-BYTES') }, credential: async handle => ({ handle, revision: 2, available: true }) }
   const keyless = { ...base, keySource: 'secret', bindingRef: sshKeyRef }
   const target = { ...keyless }; await registry.remove('owner-macbook'); await registry.register(target)
-  const connection = createTerminalConnection({ registry, secrets, native, probeDelays: { first: 5, max: 10 } })
+  const connection = createTerminalConnection({ registry, secrets, native, probeClock: fastClock })
   t.after(() => connection.dispose())
   assert.ok((await connection.target(request)).terminal)
   assert.deepEqual(fed, [['owner-macbook', 9]])
@@ -219,7 +219,7 @@ async function switchedSetup(t, { native, launchInput = 'remote', trustCopy = tr
   if (workspaceRoot) await registry.update('owner-macbook', { workspaceRoot })
   if (trustCopy) await registry.setTrustCopy('owner-macbook', parseExport(exported({ ref: sshKeyRef }), sshKeyRef, 'now'), (await registry.target('owner-macbook')).revision)
   const secrets = { async withResolved(handle, context, consume) { return consume(resolved) }, credential: async handle => ({ handle, revision: 2, available: true }) }
-  const connection = createTerminalConnection({ registry, secrets, native, keyReader, memberTerminal, ...(botsRoot ? { botsRoot } : {}), ...(sharedRoot ? { sharedRoot } : {}), ...(report ? { report } : {}), probeDelays: { first: 5, max: 10 } })
+  const connection = createTerminalConnection({ registry, secrets, native, keyReader, memberTerminal, ...(botsRoot ? { botsRoot } : {}), ...(sharedRoot ? { sharedRoot } : {}), ...(report ? { report } : {}), probeClock: fastClock })
   t.after(() => connection.dispose())
   return { registry, connection }
 }
@@ -284,7 +284,7 @@ test('the production core forwards the stage 2-3 native methods and the launchIn
   const seen = []
   for (const name of ['exportBinding', 'loadAgent', 'agentHeld', 'trustFile']) { const original = native[name]; native[name] = async (...args) => { seen.push(name); return original(...args) } }
   const credentials = { async withResolved(handle, context, consume) { return consume('KEY') }, credential: async handle => ({ handle, revision: 2, available: true }), watchCredentials() { return () => {} }, current: () => null }
-  const core = createTerminalsCore({ stateRoot: root, credentials, adapter: native, probeDelays: { first: 5, max: 10 } })
+  const core = createTerminalsCore({ stateRoot: root, credentials, adapter: native, probeClock: fastClock })
   t.after(() => core.close())
   await core.ready
   const registry = createTerminalRegistry({ stateRoot: root })
@@ -381,7 +381,7 @@ test('every terminal needs Aiterm 0.70.113 on both sides before it gets the remo
     await registry.register({ ...base, os: 'windows', keySource: 'secret', bindingRef: sshKeyRef })
     await registry.update('owner-macbook', { launchInput: 'remote' })
     await registry.setTrustCopy('owner-macbook', parseExport(exported({ ref: sshKeyRef }), sshKeyRef, 'now'), (await registry.target('owner-macbook')).revision)
-    const connection = createTerminalConnection({ registry, secrets: { async withResolved(h, c, consume) { return consume('KEY') }, credential: async handle => ({ handle, revision: 2, available: true }) }, native, probeDelays: { first: 5, max: 10 } })
+    const connection = createTerminalConnection({ registry, secrets: { async withResolved(h, c, consume) { return consume('KEY') }, credential: async handle => ({ handle, revision: 2, available: true }) }, native, probeClock: fastClock })
     t.after(() => connection.dispose())
     return connection
   }

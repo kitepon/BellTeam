@@ -1,0 +1,63 @@
+{
+  "id": "terminal-host-trust",
+  "version": "1",
+  "initial": "untrusted",
+  "states": {
+    "untrusted": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "no held host trust; ends when a first use or the Owner confirms the fingerprint",
+      "on": {
+        "FIRST_TRUST": {
+          "target": "trusted",
+          "actions": [
+            {
+              "type": "bind"
+            }
+          ]
+        },
+        "CONFIRMED": {
+          "target": "trusted",
+          "actions": [
+            {
+              "type": "bind"
+            }
+          ]
+        }
+      }
+    },
+    "trusted": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a host trust revision is held; ends when the target moves to another host, user or port",
+      "on": {
+        "CONFIRMED": {
+          "target": "trusted",
+          "actions": [
+            {
+              "type": "bind"
+            }
+          ]
+        },
+        "REBOUND": {
+          "target": "trusted",
+          "actions": [
+            {
+              "type": "bind"
+            }
+          ]
+        },
+        "RETARGET": {
+          "target": "untrusted",
+          "actions": [
+            {
+              "type": "forget"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

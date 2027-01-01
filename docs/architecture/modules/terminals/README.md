@@ -8,7 +8,7 @@ Canonical connections: [module.json](module.json), [overall function map](../dia
 
 ## Diagrams
 
-Functions, connections and data flows: [module.c4](module.c4) (`node diagrams/bin/diagrams.mjs show terminals_function`, flows `terminals_*`). The state drawings below stay until their state machines replace them. The key reader drawing stays until integration offers a port for the key holder.
+Functions, connections and data flows: [module.c4](module.c4) (`node diagrams/bin/diagrams.mjs show terminals_function`, flows `terminals_*`). The state drawings below stay until their state machines replace them.
 
 ## Owned state and public projections
 
@@ -62,26 +62,7 @@ Resolved values exist only during the private consumer operation, never in argv,
 
 ## State and required protections
 
-```mermaid
-stateDiagram-v2
-  [*] --> Registered
-  Registered --> Resolving: launch/check desired
-  Resolving --> Connecting: credential consumer ready
-  Connecting --> Connected: target authenticated
-  Connected --> Registered: operation ends / connection released
-  Connecting --> Unreachable: terminal asleep / network unavailable
-  Connected --> Unreachable: transport lost
-  Unreachable --> Resolving: network or target availability event
-  Resolving --> CredentialUnavailable: resolution or private channel unavailable
-  CredentialUnavailable --> Resolving: credential/channel revision or secret-source availability event
-  Connecting --> TargetMismatch: trusted target or cwd binding fails
-  TargetMismatch --> Resolving: authoritative target/member/trust revision after Owner action
-  Connected --> PrivilegedUse: bound sudo requested and credential ready
-  PrivilegedUse --> Connected: result and audit recorded, secret channel released
-  Connected --> SudoUnavailable: sudo credential unavailable
-  SudoUnavailable --> Connected: ordinary seat work continues immediately
-  SudoUnavailable --> PrivilegedUse: credential revision and still-desired sudo use
-```
+Lasting states are [host-trust.machine.json](../../../../src/terminals/host-trust.machine.json) (derived from the record; a changed host key never moves it by itself) and [observer.machine.json](../../../../src/terminals/observer.machine.json) (an unreachable terminal).
 
 | Protection | Explicit protected asset and scope | Automatic exit; no sticky manual unlock |
 | --- | --- | --- |
@@ -139,24 +120,7 @@ Rules the code enforces:
 - Exits (no sticky state): a failed `target` for availability or credential records the terminal as wanted. Mika's `{available:true}` event for its handle, a registry change, or a successful observer `check` emits `available`. The observer is an in-process timer that runs `check` only while some wanted terminal is not yet usable (30 s, doubling to 5 min), stops on success or removal, and never wakes an AI.
 - Staleness and lifecycle (`target` and `check` alike):
 
-```mermaid
-stateDiagram-v2
-  [*] --> Reading: target / check (captures terminal generation before the registry read)
-  Reading --> Resolving: record read, generation unchanged, not disposed
-  Resolving --> Connecting: Mika binding resolved, generation unchanged, not disposed
-  Connecting --> Running: process connected, generation unchanged, not disposed (C8 commands or probe)
-  Running --> Closing: commands done
-  Running --> Discarding: registry change or dispose; checked before each C8 command, so no later command starts
-  Reading --> Discarded: registry change or dispose during the await
-  Resolving --> Discarded: registry change or dispose during the await
-  Connecting --> Discarding: registry change or dispose while connect was pending
-  Discarding --> Discarded: session closed (awaited), no command runs, no C8 record written
-  Closing --> [*]: session closed (awaited); target returned only if still current
-  Discarded --> [*]: TERMINAL_UNAVAILABLE not_started / check reachable:false (registry change already emitted available)
-  Closing --> LoginRequired: target only, C8 cli_auth_status answered false (codex-cli/grok-cli; null/error passes)
-  LoginRequired --> [*]: AGENT_AUTH_REQUIRED not_started (launchRefusal phase input), delivery stays queued, no observer armed
-  LoginRequired --> Reading: Owner logs in, member's next delivery or launch drains the queue and calls target again
-```
+The call order is the views `terminals_target` and `terminals_check` in [module.c4](module.c4). `target` / `check` capture the terminal generation before the registry read; a registry change or dispose during the read, the binding resolve or the connect discards the run. A session then connecting or running C8 commands is closed (awaited), no later command starts and no C8 record is written; the answer is `TERMINAL_UNAVAILABLE` not_started / check `reachable:false` (the registry change has already emitted `available`). `target` returns only if still current. On `target`, a C8 `cli_auth_status` answering false (`codex-cli` / `grok-cli`; null or error passes) answers `AGENT_AUTH_REQUIRED` not_started: the delivery stays queued, no observer is armed, and the member's next delivery or launch calls `target` again.
 
   `dispose()` (core `close()`) stops the observer, marks the core disposed and waits for every in-flight `target` / `check` through its discard-close. After dispose nothing starts, no C8 command or record write begins, and the observer cannot be re-armed.
 - C8: on `target` with any of the four harnesses (`claude-code`, `codex-cli`, `grok-cli`, `cursor-cli`; any other harness runs no C8, Aiterm answers it at launch; exception: `antigravity-machine` on a switched terminal runs no CLI command on the terminal (C8 skipped, `loggedIn` null, no `agy`, no auth check) and returns the pinned remote input + forward id from the open itself, with strict host key and the existing Aiterm version floors (0.70.113).), before returning, over one transient process: version, then update (or the official install when no CLI answers), then version. `claude-code` uses `claude_version` / `claude_update` / `claude_install` (Aiterm keeps them as aliases, so terminals on any Aiterm work); the other four use Aiterm >= 0.70.9 `cli_version` / `cli_update` / `cli_install` with `{harness}` -> `{op, harness, exit_code, version, output_tail}` (an older terminal answers `REMOTE_AITERM_TOO_OLD`, recorded as `failed`; the launch itself then refuses the same way). Concurrent launches on one terminal **and harness** share the run (per registry generation); a finished run is not reused, so each fresh launch updates again. The outcome is kept for `maintenance.last(terminalId, harness)`; the registry projection's `maintenance` stays the `claude-code` record (shape unchanged for Web/Apple). A failed update never vetoes the target, the installed CLI stays, running CLIs are untouched, and no version is pinned. An unreachable terminal is reported as `TERMINAL_UNAVAILABLE` (the launch could not start either).
@@ -171,21 +135,7 @@ Test double for execution: `test/helpers/terminals-native-double.mjs` (`fakeConn
 
 Gap found by Admi: Owner HTTP had no key route, `bind_terminal_key` takes an Aiterm-held UUID the Owner never sees, Mika's `credentials.bind` had no live caller, and `target` accepted only a native key. Adopted route, owner terminals (HTTP + registry):
 
-Pending-key lifecycle (per terminal and kind). Every read-then-write on one terminal (put, remove, key request/apply/remove) runs in one per-terminal order, and each key write is conditional inside the registry writer:
-
-```mermaid
-stateDiagram-v2
-  [*] --> NoKey
-  NoKey --> Pending: POST keys/kind -> request id R stored (conditional on unchanged host/user/port; else 409 TERMINAL_CHANGED)
-  Configured --> Pending: POST again (key stays until the new card binds)
-  Pending --> Pending: POST again -> new id R2 replaces R (a late R is ignored)
-  Pending --> Configured: event or current() with requestId == pending R -> ref + keySource secret, request cleared
-  Pending --> NoKey: DELETE -> unbind(ref or null = scope cancel of pending cards) + clear; a late R is ignored
-  Configured --> NoKey: DELETE -> Mika unbind, then clear ref/source/request
-  Pending --> Retarget: host/user/port changed -> request, bindingRef and hostTrust cleared; late R ignored
-  Configured --> Retarget: host/user/port changed -> bindingRef and hostTrust cleared; a native ssh key (Aiterm binding to the old target) is cleared and unbound, a card key stays
-  Retarget --> Pending: POST keys/ssh -> new keyless Aiterm binding for the new target, then confirmHostKey
-```
+Key setting per terminal and kind is [key.machine.json](../../../../src/terminals/key.machine.json). Its state (none, pending, configured, replacing) is derived from the record. Every read-then-write on one terminal (put, remove, key request/apply/remove) runs in one per-terminal order, and each key write is conditional inside the registry writer. A POST stores its request id only while host/user/port are unchanged (else 409 TERMINAL_CHANGED); a newer request replaces the older and a late one is ignored. DELETE unbinds (null = scope cancel of pending cards) before it clears. A new host/user/port also clears bindingRef and hostTrust; a native ssh key is cleared and unbound, a card key stays; the next POST keys/ssh makes a keyless Aiterm binding for the new target.
 
 `confirmHostKey` together with a target change is refused (confirm the new target after its binding exists). A trust rebind from the observer is conditional on the record revision it read. `core.close()` stops taking events, then joins startup reconciliation and every in-flight key operation before the mount closes the credential provider. Key kinds are only the own keys `ssh` / `sudo`; events apply only with `requestId` equal to the pending request (Mika adds `requestId` to the event and `current`).
 
@@ -447,19 +397,6 @@ State: a terminal `binding` --`set_terminal_launch_input maintenance remote`--> 
 
 A terminal's SSH key held by the 認証仲介 module's ssh agent; the key never reaches this parent, Aiterm's store or a file (Owner ruling 2026-11-28, replacing the loader of 2026-11-27). Mika's `onepassword` source needs a service account and BellTeam has none. Design of the route: Kiro's `terminal-keys-module-agent-20261128.md`; execution owns the holder and the port.
 
-```mermaid
-flowchart LR
-  Body[body mount: createApplicationServices terminalKeyReader] -->|keyReader option| Core[createTerminalsCore]
-  Core --> Conn[connection.resolveBinding / loadKey / assembleRemote]
-  Conn -->|available terminalId| Reader[keyReader port, Kiro]
-  Conn -->|agentSocket terminalId, on every call| Reader
-  Reader --> Holder[execution holder: auth ssh ... -- holder]
-  Holder --> Mod[認証仲介 module: agent with the keys]
-  Conn -->|remote.ssh.identity_agent = that socket| Aiterm[Aiterm remote calls]
-  Aiterm -->|ssh, agent signs| Term[terminal]
-  Conn -.->|no key bytes, no Mika call, no credential-load| Mika[usage secrets]
-```
-
 | Piece | Contract |
 | --- | --- |
 | Port (Kiro owns it) | `{owns(terminalId): boolean (sync), available(terminalId): Promise<{available, revision >= 1}> (never throws; available = the holder is up and this terminal's key is listed), agentSocket(terminalId): string | Promise<string> (the module agent's SSH_AUTH_SOCK; one stable path, the holder repoints it)}`. A port without `agentSocket` is the loader of 2026-11-27: `{..., load({terminalId, memberId, ref, handle, revision})}`; terminals then keeps calling `load` from `loadKey` and uses Aiterm's per-terminal agent as before |
@@ -542,20 +479,6 @@ Real terminals, 2026-12-28, read only: on the Mac (macOS 27.3) `agent-desktop st
 
 ### Terminal products: functions
 
-### Terminal products: states
-
-```mermaid
-stateDiagram-v2
-  [*] --> NoRun
-  NoRun --> Running: target()
-  Running --> Running: second target() joins
-  Running --> Stored: run finishes (ready / needs-person / failed per product)
-  Running --> Stored: run fails or busy (previous states kept with the reason)
-  Running --> NoRun: body restart, no earlier result
-  Stored --> Running: next target()
-  Stored --> NoRun: host, user, port or os change, or removal
-```
-
 ## Terminal products: KiteRecall (I6, isabel-commercial-integration.md sections 5, 7)
 
 Same upkeep run, lock, port, stored result and projection as KiteTab / agent-desktop above; this adds the product `kiterecall` to them. It runs after KiteTab in the same script. **Terminals only**: there is no server harness entry, because the Body cannot read a Chrome History.
@@ -611,14 +534,7 @@ A full folder pass as `path_status` / `make_dir` calls is 13 remote commands, ea
 
 No `cwd` under the workspace root (it may be gone), 20 s limit, the pin re-checked before and after. No port, receipt, reason code or caller changes.
 
-The connection remembers, per `terminalId` + `botId`, the `workspaceRevision` of the last ready receipt (memory only). Only the writers read it: `writeInstructions`, `writeClaudeHooks`, `writeHarnessHooks` skip the folder pass, read the record and pin again and write (`docsRun` re-verifies the pin right before the ssh).
-
-| State | Event | Next |
-| --- | --- | --- |
-| unknown | `workspace({terminalId, botId})` ends ready (after the session closed with no registry change) | remembered |
-| remembered | registry change of that terminal, dispose (body restart) | unknown |
-| remembered | a `workspace({terminalId, botId})` answer with a reason, a failed or thrown write, `TERMINAL_TARGET_CHANGED` | unknown (the next write runs `workspace` first) |
-| remembered | a write refused before any ssh (`KEY_NOT_IN_AGENT`, `UNSUPPORTED`, input too large) | unchanged |
+The connection remembers, per `terminalId` + `botId`, the `workspaceRevision` of the last ready receipt (memory only; set when `workspace` ends ready and its session closed with no registry change). Only the writers read it: `writeInstructions`, `writeClaudeHooks`, `writeHarnessHooks` skip the folder pass, read the record and pin again and write (`docsRun` re-verifies the pin right before the ssh). It is forgotten on a registry change of that terminal, a body restart, a `workspace` answer with a reason, a failed or thrown write, or `TERMINAL_TARGET_CHANGED` (the next write runs `workspace` first); a write refused before any ssh (`KEY_NOT_IN_AGENT`, `UNSUPPORTED`, input too large) keeps it.
 
 `workspace` without a `botId` neither reads nor changes the memory and keeps the serial Git guard.
 

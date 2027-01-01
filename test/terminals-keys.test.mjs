@@ -246,7 +246,8 @@ test('first-use trust (accept-new): no held trust -> scanned fingerprint goes to
   assert.equal(native.calls.some(call => call.op === 'scan'), false, 'no binding yet: nothing to trust')
   await core.keys.request('friend-mac', 'ssh')
   credentials.emit({ terminalId: 'friend-mac', purpose: 'terminal.ssh', handle, revision: 1, available: true, reason: 'revision', requestId })
-  await settle()
+  // The card's key is applied by several file writes after the event; wait for the trust, not for a fixed time.
+  for (let i = 0; i < 400 && !(await core.registry.get('friend-mac')).hostTrust; i++) await settle()
   assert.deepEqual(native.calls.find(call => call.op === 'scan').target, { host: '192.168.1.11', port: 22 })
   assert.equal(native.calls.find(call => call.op === 'confirmHostKey').fingerprint, scanned)
   assert.equal((await core.registry.get('friend-mac')).hostTrust.revision, `sha256:${'b'.repeat(64)}`, 'trusted without the Owner typing a fingerprint')
@@ -271,4 +272,17 @@ test('first-use trust (accept-new): no held trust -> scanned fingerprint goes to
   await core.keys.request('other-pc', 'ssh')
   await core.reachability.check('other-pc')
   assert.equal((await core.registry.get('other-pc')).hostTrust, undefined)
+})
+
+test('one save that moves the target and sets a sudo key; a bound sudo key leaves its open card pending', async t => {
+  const stateRoot = await mkdtemp(join(tmpdir(), 'terminals-keys-machine-'))
+  t.after(() => rm(stateRoot, { recursive: true, force: true }))
+  const core = createTerminalsCore({ stateRoot, credentials: fakeCredentials(), adapter: fakeNative() })
+  t.after(() => core.close())
+  await core.registry.put(terminal)
+  await core.keys.request('friend-mac', 'sudo')
+  const bound = await core.registry.put({ terminalId: 'friend-mac', sudoKeyRef: handle })
+  assert.deepEqual([bound.sudoKeyConfigured, bound.sudoKeyPending], [true, true])
+  const moved = await core.registry.put({ terminalId: 'friend-mac', host: '192.168.1.41' })
+  assert.deepEqual([moved.sudoKeyConfigured, moved.sudoKeyPending], [true, false], 'a sudo key stays; its open card is dropped')
 })
