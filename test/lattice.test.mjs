@@ -15,6 +15,8 @@ import { projectChart, projectHistory } from '../src/lattice/projection.mjs'
 import { validateLatticeResult } from '../src/lattice-protocol.mjs'
 import { createLatticeDispatcher } from '../src/lattice-dispatcher.mjs'
 
+// Waits for the state itself, never for a number of milliseconds; the suite's per-test limit ends a hang.
+const waitFor = async ready => { while (!await ready()) await new Promise(resolve => setImmediate(resolve)) }
 const ref = (plan, task) => ({ plan_key: plan, task_id: task })
 const at = minute => `2026-11-11T10:${String(minute).padStart(2, '0')}:00.000Z`
 const ev = (kind, task_id, agent, minute, extra = {}) => ({ kind, task_id, actor: { agent }, recorded_at: at(minute), ...extra })
@@ -964,30 +966,29 @@ test('cli: probes of one turn share one process; a later turn shares a running p
   const open = []
   const spawn = fakeSpawn(child => { open.push(child) })
   const cli = createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: spawn.impl })
-  const settle = () => new Promise(resolve => setTimeout(resolve, 15))
+  const spawns = count => waitFor(() => open.length >= count)
   const answer = (child, body) => { child.stdout.emit('data', Buffer.from(body)); child.emit('close', 0) }
   const [a, b] = [cli.sources(['alpha']), cli.sources(['beta', 'alpha'])]
-  await settle()
+  await spawns(1)
   const late = cli.sources(['alpha']) // shares the running probe
   const mixed = cli.sources(['alpha', 'gamma']) // only gamma starts a process
-  await settle()
+  await spawns(2)
   const probe = (...ids) => ['charts', 'source', ...ids.flatMap(id => ['--project', id]), '--json']
   const spawned = () => spawn.calls.map(call => call.args.slice(1))
   assert.deepEqual(spawned(), [probe('alpha', 'beta'), probe('gamma')])
   // A notice ack moves no token, so the running probe stays shared; any other write ends that.
   const ack = cli.run({ id: 'alpha', args: ['todo', 'notice', 'ack', '--lane', 'x', '--notice', 'n'] })
-  await settle()
-  const afterAck = cli.sources(['alpha'])
-  await settle()
+  await spawns(3)
+  const afterAck = cli.sources(['alpha']) // an extra probe would show in the list of spawns at the end
   assert.deepEqual(spawned().slice(2), [['todo', 'notice', 'ack', '--lane', 'x', '--notice', 'n']])
   const written = cli.run({ id: 'alpha', args: ['todo', 'note', '1'] })
-  await settle()
+  await spawns(4)
   const during = cli.sources(['alpha'])
-  await settle()
+  await spawns(5)
   answer(open[3], '{}')
   await written
   const afterWrite = cli.sources(['alpha'])
-  await settle()
+  await spawns(6)
   assert.deepEqual(spawned().slice(3).map(args => args[1]), ['note', 'source', 'source'], 'mid-write probe is not reused after the write')
   answer(open[0], '{"charts":{"alpha":"s1","beta":null}}')
   answer(open[1], '{"charts":{"gamma":null}}')
@@ -1432,6 +1433,8 @@ test('cli: code chart maintenance runs one at a time beside seat runs (d0a42588)
 })
 
 test('core + cli: the receipt read runs beside background runs and answers unknown at its deadline (d0a42588)', async t => {
+  // The deadline runs on the test's clock, so a slow host cannot pass it before the receipt child is spawned.
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const home = await mkdtemp(join(tmpdir(), 'lattice-home-')); t.after(() => rm(home, { recursive: true, force: true }))
   const held = []
   const spawned = fakeSpawn(child => {
@@ -1449,6 +1452,7 @@ test('core + cli: the receipt read runs beside background runs and answers unkno
   const asked = receipt()
   await until(2)
   assert.equal(held[1].args[1], 'operation')
+  t.mock.timers.tick(200)
   assert.deepEqual(await asked, unknown)
   assert.deepEqual(held[1].child.killed, ['SIGKILL'])
   held[1].child.emit('close', null); held[0].child.emit('close', 0)
@@ -1457,7 +1461,9 @@ test('core + cli: the receipt read runs beside background runs and answers unkno
   let answer
   let runs = 0
   const stuck = createLatticeCore({ cli: { exists: () => new Promise(resolve => { answer = resolve }), run: async () => { runs++ } }, log: () => {}, chartDeadlineMs: 10 })
-  assert.deepEqual(await stuck.ownerTaskReceipt({ projectId: 'alpha', operationId: 'op' }), unknown)
+  const late = stuck.ownerTaskReceipt({ projectId: 'alpha', operationId: 'op' })
+  t.mock.timers.tick(10)
+  assert.deepEqual(await late, unknown)
   answer(true)
   await new Promise(resolve => setImmediate(resolve))
   assert.equal(runs, 0)
@@ -1514,18 +1520,18 @@ test('projection & IPC protocol: task.kind === "bug" projects card.kind === "bug
 
 // Cold boot 2026-12-17 (BugHub bug-875b8287f496-r9): the background list refresh read one chart at a time, so slow reads under setup load never reached the 30 s list wait's goal.
 test('cold list: slow chart reads overlap, so the first list answers inside the wait instead of LATTICE_LIST_UNREAD', async () => {
-  const slow = 60, count = 8
-  const make = () => {
-    const x = rig({ firstListWaitMs: 300 })
-    for (let i = 0; i < count; i++) { const id = 'c' + i; x.cli.charts.push(id); x.cli.tokens[id] = 1; x.cli.reads[id] = chartRead() }
-    const run = x.cli.run
-    x.cli.run = async params => { if (params.args.join(' ') === READ) await new Promise(resolve => setTimeout(resolve, slow)); return run(params) }
-    return x
+  const count = 8
+  const x = rig()
+  for (let i = 0; i < count; i++) { const id = 'c' + i; x.cli.charts.push(id); x.cli.tokens[id] = 1; x.cli.reads[id] = chartRead() }
+  // No read answers until all of them are in flight: serial reads would never get there.
+  const run = x.cli.run, held = []
+  x.cli.run = async params => {
+    if (params.args.join(' ') === READ) await new Promise(resolve => { held.push(resolve); if (held.length === count + 1) for (const release of held) release() })
+    return run(params)
   }
-  const x = make()
   const out = await x.core.charts({}, x.effect)
   assert.equal(out.charts.length, count + 1)
-  assert.ok(out.charts.every(chart => chart.state !== 'unavailable'), 'every chart was read inside the wait (serial: 9 x 60 ms > 300 ms)')
+  assert.ok(out.charts.every(chart => chart.state !== 'unavailable'), 'every chart was read inside the wait')
   await x.core.stopListRefresh()
 })
 
@@ -1576,7 +1582,7 @@ test('core: a cold one-chart read is one probe and one open read; the catalogue 
 const ALERT = 'a'.repeat(64)
 async function spawnCounter(t) {
   const home = await mkdtemp(join(tmpdir(), 'lattice-s4-')); t.after(() => rm(home, { recursive: true, force: true }))
-  const world = { calls: [], charts: ['alpha', 'beta'], now: 0, hold: null }
+  const world = { calls: [], ended: [], charts: ['alpha', 'beta'], now: 0, hold: null }
   const answer = args => {
     if (args[0] === 'charts' && args[1] === 'list') return { charts: world.charts.map(id => ({ project_id: id, name: id, created_by: 'bot-a', source: id })),
       wait_alerts: { deadlocks: [], broken_waits: [{ id: ALERT, task_ref: 'task:alpha/p/t', kind: 'k' }] } }
@@ -1592,6 +1598,7 @@ async function spawnCounter(t) {
       if (gone) child.stderr.emit('data', Buffer.from(JSON.stringify({ code: 'CHART_NOT_FOUND' })))
       else child.stdout.emit('data', Buffer.from(JSON.stringify(answer(args))))
       child.emit('close', gone ? 1 : 0)
+      world.ended.push(args.join(' '))
     }
     if (world.hold && args[1] === 'note') world.hold.push(finish); else setImmediate(finish)
     return child
@@ -1601,7 +1608,8 @@ async function spawnCounter(t) {
 }
 const summary = cli => cli.list({ forSummary: true })
 
-const settle = () => new Promise(resolve => setTimeout(resolve, 20))
+// A write re-reads its row in the background: wait until no row of the list is unknown.
+const reread = cli => waitFor(async () => (await summary(cli)).every(row => row.source !== undefined))
 
 test('F54: the app list is served from the kept catalogue; a write re-reads only its row', async t => {
   const { world, cli, count } = await spawnCounter(t)
@@ -1613,9 +1621,9 @@ test('F54: the app list is served from the kept catalogue; a write re-reads only
   const write = cli.run({ id: 'alpha', args: ['todo', 'note'] })
   while (!world.hold.length) await new Promise(resolve => setImmediate(resolve))
   assert.deepEqual((await summary(cli)).map(row => row.source), [undefined, 'beta'], 'the written row is unknown, never its old token')
-  world.hold[0](); await write; await settle()
+  world.hold[0](); await write; await reread(cli)
   assert.deepEqual((await summary(cli)).map(row => row.source), ['alpha', 'beta'])
-  await cli.setName('alpha', 'n', 'bot-a'); await settle()
+  await cli.setName('alpha', 'n', 'bot-a'); await reread(cli)
   assert.equal((await summary(cli))[0].name, 'n')
   assert.deepEqual([count('charts list'), count('charts source')], [1, 2])
 })
@@ -1629,7 +1637,7 @@ test('F54: a new chart or a failed row read drops the copy; a refused write does
   await summary(cli)
   assert.equal(count('charts list'), 2, 'a write of a chart the copy does not have')
   world.charts = ['beta']
-  await cli.run({ id: 'alpha', args: ['todo', 'start'] }); await settle()
+  await cli.run({ id: 'alpha', args: ['todo', 'start'] }); await reread(cli)
   assert.deepEqual((await summary(cli)).map(row => row.id), ['beta'], 'the row read answered null')
   assert.equal(count('charts list'), 3)
 })
@@ -1639,13 +1647,16 @@ test('F54: a 90 s old copy is served at once and read behind; an overlapping wri
   await summary(cli)
   world.now = 89999; await summary(cli)
   assert.equal(count('charts list'), 1)
-  world.now = 90000; await summary(cli); await summary(cli); await settle()
+  world.now = 90000; await summary(cli); await summary(cli)
+  // The read behind has answered and been kept one turn after its process ended.
+  await waitFor(() => world.ended.filter(call => call.startsWith('charts list')).length === 2)
+  await new Promise(resolve => setImmediate(resolve))
   assert.equal(count('charts list'), 2, 'one shared read behind')
   world.hold = []
   const write = cli.run({ id: 'alpha', args: ['todo', 'note'] })
   while (!world.hold.length) await new Promise(resolve => setImmediate(resolve))
   assert.deepEqual((await cli.list()).map(row => row.source), [undefined, 'beta'], 'a read during a write leaves that row unknown')
-  world.hold[0](); await write; await settle()
+  world.hold[0](); await write; await reread(cli)
   assert.deepEqual((await summary(cli)).map(row => row.source), ['alpha', 'beta'])
 })
 
