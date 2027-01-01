@@ -123,15 +123,66 @@ CLIのログインは、この認証カード（各CLIが公開するログイ�
 
 ## OpenCode: the switch and the sign-in row
 
-The seat's contract is [OpenCode seat](../../opencode-seat.md). Usage's side of it:
+The seat's contract is [OpenCode seat](../../opencode-seat.md). Every distribution. Usage's side of it:
 
 | Piece | Behaviour |
 | --- | --- |
-| Setting `openCodeCredit` | Field-less, default off, titled 「OpenCodeで100ドル枠を使う」. Stored only while on, so a server older than the setting can read the file after the switch is turned off |
-| Who sees it | Developer distribution only; only the Owner's public PATCH changes it (a seat gets 403 `SETTINGS_FEATURE_OWNER_ONLY`), because it spends paid credit |
-| Execution's read | `settings.configuration('openCodeCredit').enabled`; after a change the parent calls `transport.openCodeCreditChanged(enabled)` when execution provides it |
-| harness-auth row `opencode` | Developer distribution, this server only. The parent asks usage for the install state when the Owner reads the list; the parent counts the members. Sign-in is `agent_auth opencode-machine` with `allowed_providers: ['google-ai-plan']`, and the message with the URL is the paste-the-address text |
-| Install | `cli.probe` / `cli.install` with `opencode`; the command is runtime's (`usage-cli-effects.mjs`). Until runtime has it, no row appears |
+| Setting `openCodeCredit` | One secret field `apiKey` and a guide, titled 「OpenCodeでGemini APIキーを使う」. Default off. Only the Owner's public PATCH changes it (a seat gets 403 `SETTINGS_FEATURE_OWNER_ONLY`), because the key spends money |
+| Stored | `settings.json` holds `{enabled}` only while on; the key is in `opencode-key.json` (0600, `{apiKey, revision}`), which an older server never opens |
+| Execution's read | `settings.configuration('openCodeCredit')` = `{enabled, apiKey, revision}` (`apiKey: ''` = none). After a save the parent calls `transport.openCodeCreditChanged(enabled)` and does not await it |
+| harness-auth row `opencode` | Server and terminals (`?terminalId=`). `startTerms` on the row and every snapshot; a start without `terms_shown: true` is refused with 409 `HARNESS_AUTH_TERMS_REQUIRED`. Sign-in is `agent_auth opencode-machine` with `allowed_providers: ['google-ai-plan']`. No sign-out |
+| Install | `cli.probe` / `cli.install` with `opencode`, this server only; the command is runtime's (`usage-cli-effects.mjs`). Until runtime has it, no server row appears |
+
+### OpenCode: functions
+
+```mermaid
+flowchart LR
+  App[Apps: Owner] -->|GET / PATCH /api/settings| Api[usage/http-api]
+  App -->|"/api/harness-auth/opencode/start {terms_shown}, status, input, cancel (?terminalId)"| Api
+  Api -->|no terms_shown| Refuse[409 HARNESS_AUTH_TERMS_REQUIRED, nothing started]
+  Api --> FS[FeatureSettings openCodeCredit]
+  Api --> HA[HarnessAuth opencode row and snapshot with startTerms]
+  HA -->|"agent_auth opencode-machine, google-ai-plan"| Aiterm[parent effect: Aiterm here or on the terminal]
+  FS -->|settings.changed| Parent[parent: application-features]
+  Parent -->|not awaited| Exec[execution: openCodeCreditChanged]
+```
+
+### OpenCode: data flow
+
+```mermaid
+flowchart LR
+  Owner["Owner's app"] -->|"enabled, apiKey"| FS[FeatureSettings]
+  FS -->|"{apiKey, revision}, first"| Key[("opencode-key.json 0600")]
+  FS -->|"{enabled}, only while on"| Set[("settings.json")]
+  FS -->|"title, configured, guide; never the key"| Owner
+  FS -->|"projection: {enabled, apiKey, revision}, private IPC"| Proj[parent projection]
+  Proj -->|settings.configuration| Exec[execution]
+  Aiterm -->|sign-in URL and screen| HA[HarnessAuth]
+  HA -->|"status, url, startTerms"| Owner
+  Owner -->|"pasted 127.0.0.1 address, never logged"| HA
+```
+
+### OpenCode: states of the setting
+
+```mermaid
+stateDiagram-v2
+  NoKey: no key, off
+  Off: key, off
+  On: key, on
+  [*] --> NoKey: start with no key file, or an unreadable one (setting error)
+  [*] --> Off: start with a key
+  [*] --> On: start with a key and enabled in settings.json
+  NoKey --> Off: key saved
+  NoKey --> On: key saved with enabled true
+  NoKey --> NoKey: on without a key, refused FEATURE_UNCONFIGURED
+  Off --> On: on
+  On --> Off: off, the key stays
+  On --> On: another key saved, new revision
+  Off --> Off: another key saved, new revision
+  Off --> NoKey: apiKey empty
+  On --> NoKey: apiKey empty with enabled false
+  On --> On: settings.json write fails, old key file put back
+```
 
 ## 任意機能：設定を保存したことと適用できたことを分ける
 
