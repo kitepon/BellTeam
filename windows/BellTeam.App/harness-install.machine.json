@@ -1,0 +1,47 @@
+{
+  "id": "windows-harness-install",
+  "version": "1",
+  "initial": "idle",
+  "description": "one install press or follow-up of an AI tool at a time",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the person presses install or a running install is followed",
+      "on": {
+        "PRESS": {
+          "target": "pressing"
+        },
+        "FOLLOW": {
+          "target": "following"
+        }
+      }
+    },
+    "pressing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the server has answered the press or it failed",
+      "on": {
+        "ANSWERED": {
+          "target": "following"
+        },
+        "END": {
+          "target": "idle"
+        }
+      }
+    },
+    "following": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the install is no longer waiting, fails or the screen closes",
+      "on": {
+        "END": {
+          "target": "idle"
+        }
+      }
+    }
+  }
+}

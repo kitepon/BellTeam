@@ -1,0 +1,76 @@
+{
+  "id": "windows-lattice-list",
+  "version": "1",
+  "initial": "reading",
+  "description": "what the chart list poll last said",
+  "states": {
+    "reading": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when a poll fails",
+      "on": {
+        "old-server": {
+          "target": "old-server"
+        },
+        "reconnecting": {
+          "target": "reconnecting"
+        },
+        "login-required": {
+          "target": "login-required"
+        }
+      }
+    },
+    "old-server": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when a poll succeeds",
+      "on": {
+        "reading": {
+          "target": "reading"
+        },
+        "reconnecting": {
+          "target": "reconnecting"
+        },
+        "login-required": {
+          "target": "login-required"
+        }
+      }
+    },
+    "reconnecting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when a poll succeeds",
+      "on": {
+        "reading": {
+          "target": "reading"
+        },
+        "old-server": {
+          "target": "old-server"
+        },
+        "login-required": {
+          "target": "login-required"
+        }
+      }
+    },
+    "login-required": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when a poll succeeds",
+      "on": {
+        "reading": {
+          "target": "reading"
+        },
+        "old-server": {
+          "target": "old-server"
+        },
+        "reconnecting": {
+          "target": "reconnecting"
+        }
+      }
+    }
+  }
+}

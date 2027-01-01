@@ -82,7 +82,9 @@ public sealed class AvatarImageSession
     // Saved, but the roster refresh failed and the shown image has not caught up.
     private readonly HashSet<AvatarVariant> refreshFailed = [];
     public event Action? Changed;
-    public bool Saving { get; private set; }
+    // one-send.machine.json
+    private readonly OneSend upload = new();
+    public bool Saving { get => upload.Sending; private set => upload.Sending = value; }
     public string? Message { get; private set; }
     public AvatarSelection? Pending(AvatarVariant variant) => pending.Selection(variant);
     public string? Error(AvatarVariant variant) => errors.GetValueOrDefault(variant);

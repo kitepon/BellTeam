@@ -11,7 +11,9 @@ namespace BellTeam.App;
 public sealed partial class SettingsWindow
 {
     private RunningExclusionList? exclusions;
-    private bool exclusionsUnreadable;
+    // stale-read.machine.json
+    private readonly StaleRead exclusionsUnreadableRead = new();
+    private bool exclusionsUnreadable { get => exclusionsUnreadableRead.Stale; set => exclusionsUnreadableRead.Stale = value; }
     internal RunningExclusionList? Exclusions => exclusions;
 
     private async Task LoadExclusionsAsync()
@@ -27,7 +29,9 @@ public sealed partial class SettingsWindow
     {
         var page = NewPage(SettingsPage.Exclusions); var area = new StackPanel(); page.Children.Add(area);
         page.Children.Insert(1, Text(RunningExclusions.Explain, 13, Secondary, null, new Thickness(4, 4, 4, 10)));
-        RunningExclusionsRead? failure = null; string? readError = null, note = null; bool reading = false, again = false; var attempt = 0; string? removing = null;
+        // one-send.machine.json and stale-read.machine.json
+        var reading = new OneSend(); var again = new OneSend();
+        RunningExclusionsRead? failure = null; string? readError = null, note = null;  var attempt = 0; string? removing = null;
         var retryWait = new ReadRetry((failed, stop) => Task.Delay(LatticeChart.BackoffMs(failed), stop), token);
         void Render()
         {
@@ -35,7 +39,7 @@ public sealed partial class SettingsWindow
             if (note is not null) area.Children.Add(Banner(note));
             if (exclusions is null)
             {
-                if (reading || failure is null && readError is null) { area.Children.Add(Loading(AppStrings.FeatureEditor_InitializeAsync_1)); return; }
+                if (reading.Sending || failure is null && readError is null) { area.Children.Add(Loading(AppStrings.FeatureEditor_InitializeAsync_1)); return; }
                 if (failure == RunningExclusionsRead.OldServer) { area.Children.Add(Text(RunningExclusions.OldServer, 14, Secondary, null, new Thickness(4, 6, 0, 0))); return; }
             }
             if (readError is not null)
@@ -53,11 +57,11 @@ public sealed partial class SettingsWindow
         // One read at a time: a read asked for while one runs is done once more after it; a waiting retry is cut short.
         async Task ReadAsync()
         {
-            if (reading) { again = true; return; }
+            if (reading.Sending) { again.Sending = true; return; }
             retryWait.Cancel();
             do
             {
-                reading = true; again = false; Render();
+                reading.Sending = true; again.Sending = false; Render();
                 try { exclusions = await workspace.Management.Api.ListAsync(token); exclusionsUnreadable = false; failure = null; readError = null; attempt = 0; }
                 catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
                 catch (Exception error)
@@ -65,18 +69,18 @@ public sealed partial class SettingsWindow
                     failure = RunningExclusions.Failure(error);
                     readError = failure == RunningExclusionsRead.OldServer ? null : UserError.Text(error); exclusionsUnreadable = readError is not null;
                 }
-                reading = false; RefreshRows(); Render();
-            } while (again);
+                reading.Sending = false; RefreshRows(); Render();
+            } while (again.Sending);
             if (readError is not null) retryWait.Schedule(attempt++, ReadAsync);
         }
-        // A failed read waits 1, 2, 4 … 30 s and tries again while the page is open; the page itself is ready after the first answer.
+        // A failed read waits 1, 2, 4 … 30 s and tries again.Sending while the page is open; the page itself is ready after the first answer.
         async Task RemoveAsync(string id, string summary)
         {
             if (removing is not null) return;
             var ask = new ConfirmationWindow(AppStrings.SettingsExclusions_ExclusionsPageAsync_1, AppStrings.SettingsExclusions_ExclusionsPageAsync_2(summary), AppStrings.ApprovalsWindow_LinkPanel_8) { Owner = DialogOwner };
             if (ask.ShowDialog() != true) return;
             removing = id; note = null; Render();
-            // Sent once; whatever the answer, the list is read again to show what the server holds.
+            // Sent once; whatever the answer, the list is read again.Sending to show what the server holds.
             try { await workspace.Management.Api.RemoveAsync(id, token); }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
             catch (Exception error) { note = RunningExclusions.RemoveFailure(error); }

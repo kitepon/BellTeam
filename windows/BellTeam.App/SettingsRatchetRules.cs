@@ -41,7 +41,16 @@ internal sealed class RatchetRulesEditor : StackPanel
     private string basis = RatchetRules.NoFileHash;
     private RatchetError[] errors = [];
     private string? readError, message, conflictHash;
-    private bool reading, working, retrying, passed, saved;
+    private bool passed, saved;
+    // stale-read.machine.json
+    private readonly StaleRead retryingRead = new();
+    private bool retrying { get => retryingRead.Stale; set => retryingRead.Stale = value; }
+    // one-send.machine.json
+    private readonly OneSend workingFlight = new();
+    private bool working { get => workingFlight.Sending; set => workingFlight.Sending = value; }
+    // one-send.machine.json
+    private readonly OneSend readingFlight = new();
+    private bool reading { get => readingFlight.Sending; set => readingFlight.Sending = value; }
     private int failures;
     private ReadRetry? retry;
     private ReadRetry Retry => retry ??= new(workspace.RetryDelayAsync, token);
