@@ -17,16 +17,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0 # the stateful PR diff gate needs the merge base
+          fetch-depth: 0 # the diagrams check needs the merge base
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
       - run: node --test test/feature-map.test.mjs
-      # A changed stateful.watch path of a "stateful" module needs a change in its state table, or Stateful-Contract-Rows: <module>/<row-id> in the PR body plus a changed test.
-      # The script reads the body from GITHUB_EVENT_PATH itself; nothing from the event is interpolated into the shell.
-      - name: Stateful PR diff gate
-        if: github.event_name == 'pull_request'
-        run: node scripts/validate-stateful-tables.mjs --diff "origin/${{ github.base_ref }}"
       # Pull request: refused for a mismatch between diagram and code that it adds (1), or when a tool could not run (2).
       # Skipped only when every changed file is text or a picture. npm ci --prefix diagrams is the whole setup.
       - name: Diagrams match the code

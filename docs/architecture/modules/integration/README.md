@@ -765,29 +765,13 @@ src/distribution-profile.mjs は distribution が持つ（開発者向け profil
 
 `src/members-facade.mjs` `bots.removeSchedule(botId, scheduleId, context)` sends the parent→members effect `schedules.remove {ownerKind, ownerId, scheduleId, removedBy?}`. `removedBy` is `context.removedBy` (the calling Bot id, `owner` or `system`; omitted when unknown) and still travels with the operation context. The members child forwards it to `BotRegistry.removeSchedule` (members/schedules.md SC10), whose `onScheduleRemoved` effect returns it to `scheduler.releaseConnection`; this is the only path by which `schedules.selfRemoved` fills under the members module. Mixed versions: a members child older than this change rejects the unknown `removedBy` key (MEMBERS_INPUT_INVALID), so the members module must be swapped before or with the Body; an old Body against a new child omits the key and is unchanged.
 
-## Stateful diagram gate (2026-12-18, Owner-approved; contract: bellteam/stateful-diagram-ci-gate-20261218, v2 after Eternity's audit)
+## Fixture leak scan
 
-Integration owns `scripts/validate-stateful-tables.mjs` and its wiring in `test/feature-map.test.mjs`; the CI trigger lives in distribution (`.github/workflows/pr-main.yml`, check `Feature map and ownership`). A module opts in by declaring `"stateful": {"table": "README.md", "watch": ["src/<mod>/"], "tests": ["test/<mod>*.test.mjs"], "terminals": ["Idle", "Done", "Failed", "Stopped"]}` in its own `module.json` (`watch` required; `terminals` optional, this list is the default); the module owns its table, tests and fixtures, integration only checks them. Node built-ins only, no npm dependency, no state, no network, no file writes.
+The repository is public, so tracked `test/fixtures/**` holds structure only. Integration owns `scripts/validate-fixtures.mjs` and its wiring in `test/feature-map.test.mjs` (runs on `pull_request` and `push`). Node built-ins only, no state, no network, no file writes.
 
 | Entry (export) | Input | Output | Failure |
 |---|---|---|---|
-| `validateStateful(repoRoot)` (also CLI with no argument, and `test/feature-map.test.mjs`; runs on `pull_request` and `push`) | every `module.json` with `stateful`, its table file, tracked files matching `tests`, tracked `test/fixtures/**` | list of error strings, empty = pass | missing/empty `watch`, bad `terminals`, table file missing, a `tests` glob matching no tracked file are errors |
-| `validateTable({module, markdown, testTitles, terminals})` | one table file, titles from `test(...)`/`it(...)` | error strings | see invariants |
-| `scanFixtureText(text)` / `validateFixtures(repoRoot)` | fixture text (the repository is public) | findings | a real email (only `@example.test` allowed), a `/app/<hex id of 10+>` chat path, or a URL query holding a token/key/secret/signature/auth/session/code/password value is named with its file |
-| `evaluateDiff({manifests, changedFiles, readBase, readHead, prBody})` (CLI `--diff <base>`; `pull_request` only; body read inside Node from `GITHUB_EVENT_PATH`) | PR changed files, base and head table text, PR body | error strings with a copy-pasteable hint | see PR gate |
-
-Invariants of `validateTable` (every module with `stateful`):
-
-| # | Invariant | Rejected when |
-|---|---|---|
-| 1 | one canonical table | not exactly one `<!-- stateful-table:start -->`/`<!-- stateful-table:end -->` pair, or another State/Event table outside the block |
-| 2 | valid rows | the header is not exactly the six columns Row ID, State, Event, Next State, Exit/Abort, Test ID (in that order), a row has another cell count or an empty cell (write `-` when nothing applies), a Row ID is not `^[a-z0-9][a-z0-9-]*$` or repeats |
-| 3 | closed graph and bounded exit | a Next State is neither a terminal nor a State of the table; or a non-terminal State has no row whose Event or Exit/Abort names stop/abort/timeout/fail/error/limit/expired (or 停止/時間切れ/上限/失敗) AND whose Next State is a terminal or AwaitingLogin, or whose Exit/Abort holds a named `ERROR_CODE` |
-| 4 | 1-to-1 Test ID | a Test ID (comma-separated allowed) is `-` or matches no `test(...)`/`it(...)` title of the files matching the declared `tests` on token boundaries (not preceded or followed by a letter, digit or `-`) |
-
-PR gate (`evaluateDiff`): a stateful module is triggered only when a changed file starts with one of its `watch` prefixes (packaging and workflow files in `source` never trigger it). A triggered module passes when the PR changed its table block between the merge base and HEAD, or when the PR body has `Stateful-Contract-Rows: <module>/<row-id>[, ...]` naming at least one existing row of that module and a changed file matches its `tests`; every entry must be module-qualified and name an existing row, so multi-module PRs never collide. A failure prints the module, the changed paths and the exact `Stateful-Contract-Rows:` line to paste. A PR with no watched change (docs, assets, tests only) passes untouched.
-
-流れの図: `integration_stateful_gate`（`diagrams show integration_stateful_gate`）。
+| `scanFixtureText(text)` / `validateFixtures(repoRoot)` | fixture text | list of findings, empty = pass | a real email (only `@example.test` allowed), a `/app/<hex id of 10+>` chat path, or a URL query holding a token/key/secret/signature/auth/session/code/password value is named with its file |
 
 ## Body loop-stall line (bug-332bfe76b23b-r2, 2026-12-30)
 

@@ -283,7 +283,6 @@ Every `id`, `from` and `to` is a full id (`module`, `module.part`, `module.port`
 
 - **One state machine per pull request.** Its first version reproduces today's behaviour, wrong parts included; a behaviour fix is a separate change.
 - **An old diagram is deleted in the pull request that replaces it.** A state diagram with no running machine behind it either becomes one or is deleted. `data-flow.md` loses each section when its last module moves, and the file goes with the last section.
-- The old state-table gate (`validate-stateful-tables.mjs`) is deleted when browser and gemini-web have moved.
 - Prose, rulings and port tables in a README stay. Only drawings move.
 
 Files that change with step 0, as agreed with their owners. Each builder hands branch and commit to Epinel (i1), who opens the one pull request; Red runs the conversion script again on that branch just before it, since main moves about 55 times a day.
