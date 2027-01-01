@@ -230,7 +230,7 @@ execution.reportの返値だけに既 `{delivery:'running'|'steered'}` 又はexa
 
 流れは[module.c4](module.c4)の`conversation_b_writer_seal`。
 
-Owner承認Root `protocol-failed-writer-retirement-proposal-20261105.md` の会話固有契約。親私有controller.retireProtocolFailedWriter({generation})は同親mutex/同instance/current failedを確認する。子controlは同generation envelope＋params{}だけ、quiesceWriter→exact{writerQuiesced:true}、exitWriter→exact{writerClosed:true}。通常quiesce/exitの全native/registry/context drainを流用しない。exitWriterはwriter封鎖と実writer pending0の再検査後のみACKし、channelは正規ACK送信後だけIPCを閉じる。私有kill/failed解除/偽保存ACKは無い。
+Owner承認Root `protocol-failed-writer-retirement-proposal-20261105.md` の会話固有契約。親は[本体の子process管理](../runtime/module-process.md)が同親mutex/同instance/current failedを確認して退役させる。子controlは同generation envelope＋params{}だけ、quiesceWriter→exact{writerQuiesced:true}、exitWriter→exact{writerClosed:true}。通常quiesce/exitの全native/registry/context drainを流用しない。exitWriterはwriter封鎖と実writer pending0の再検査後のみACKし、channelは正規ACK送信後だけIPCを閉じる。私有kill/failed解除/偽保存ACKは無い。
 
 dispatcherは非native rootとcallbackの既受付scope、背景報告、userTurn.prepareUserTurn/finishUserTurnの保存を追跡し、userTurnのnative待ちだけを分離する。seal後の新root/callbackは拒否。既受付scopeと同operation内の継続だけ実終端まで許し、scope0後は旧結果の新規保存もeffectも拒否する。seal後は既受付保存scopeからも新nativeのturn/notify/reportやreconcile/closeLaunchを発行しない。保存完了に付随する既背景begin/end等の追跡だけは同scopeで終端まで処理する。store/Room/画像/self cursorの書込はこれらの業務scopeを通る。bootstrap/restoreは通常initializeの既順序で、退役controlはinitialize済み世代にしか使えない。
 

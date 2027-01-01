@@ -8,13 +8,12 @@ Mの元delivery照合は[一件readの正本](process.md#m-元deliveryの保存�
 
 流れは [module.c4](module.c4) の `conversation_a_user_send`。
 
-1. 利用者が本文・宛先・画像を送り、HTTP受付が`BellTeamMessenger`の`enqueueUserTurn`を呼ぶ。
-2. 入力と受付条件を確認して画像を準備し、利用者の発言を会話記録へ保存する。
-3. `AitermTransport`へturnとcallbackを渡し、Aitermへ送信する（起動が要れば起動後に送る）。Aitermは受付と待機方法を返す。
-4. `completion.accepted`で発言IDと受付状態を返し、HTTP200で答える。背景の完了追跡はHTTP応答後も続く。
-5. 途中経過・配送状態を追記し、返却された方法で完了か失敗を待つ。所有するターンの回答・結果を記録する。
+1. 利用者が本文・宛先・画像を送り、HTTP受付が`enqueueUserTurn`を呼ぶ。
+2. 入力を確認して画像を保存し、利用者の発言を`delivery=queued`でfsyncする。ここで受領（発言ID）を返し、AIの起動や受付は待たない。
+3. 宛先ごとの順に`dispatching`を保存してから、実行担当へ本文・画像・callbackを渡す。
+4. 途中経過・配送状態・回答を会話記録へ追記する。
 
-`enqueueUserTurn` は受付を待ち、背景の `finishUserTurn` が結果を処理する。`userTurn` は完了を待つ入口なので、HTTPの受付だけを待つ経路と置き換えない。入力拒否、画像の失敗、実行受付前後の失敗で保存済みのものが異なる。
+受領と配送の詳細は[親安定の耐久受領](durable-receipt.md)。
 
 ## Bot間・通話・失敗配送の操作
 
