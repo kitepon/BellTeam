@@ -12,10 +12,9 @@ One rule carries the design: **every fact is written once, in the file that is u
 | 2 | How a part is written, how the whole is composed | One `module.c4` beside each module's README. LikeC4 merges all `.c4` files under `docs/architecture` into one model; the whole view is a predicate (`include *`), so there is no list to maintain. `module.json` keeps only file ownership; `feature-map.md` and its generator are deleted |
 | 3 | What is compared and where it stops | Lattice compares the exported model with the uses written in the source ([contract](#what-the-comparison-needs-from-lattice)). A pull request is refused for a mismatch it **adds**, in the required check `Feature map and ownership`. Connections the source does not name are anchored to a function at each end |
 | 4 | XState version, C#, Swift, sharing | XState **v5** (stable, 5.33.5) on the server. The runner owns the timers, so v5's lost timer does not matter ([tried](#what-was-tried-2027-01-01-main-da9d2b6d)). One JSON definition is shared by server and apps, in a small portable subset, run by one thin runner per language. Order: JavaScript, C#, Swift |
-| 5 | `todo diagrams set` | `<path>.c4#<view id>` and `<path>.machine.json#<machine id>`, or `<path>/module.c4#module` for all three kinds of a moved module, which `todo start` records by itself where the touched modules are certain. `file#heading` stays valid until the last module has moved |
+| 5 | `todo diagrams set` | `<path>.c4#<view id>` and `<path>.machine.json#<machine id>`, or `<path>/module.c4#module` for all three kinds of a moved module, which `todo start` records by itself where the touched modules are certain. `file#heading` is for a product outside the system |
 | 6 | Data flow | Guaranteed: every hop uses a drawn connection, every store has one writing module, and every anchored function exists. Not guaranteed: order, contents, completeness, failure handling. Those need a reader ([limits](#what-is-guaranteed-and-what-needs-a-reader)) |
 | 7 | Daily flow | It hangs on `todo start` and the existing pull-request check. No new step to remember; a change that alters no connection, flow or state asks nothing ([daily work](#daily-work)) |
-| 8 | Order | Convert the existing connection lists by script once, then move modules smallest first, one state machine per pull request. Old diagrams are deleted in the pull request that replaces them ([order](#moving-the-modules)) |
 
 ## What was tried (2027-01-01, main da9d2b6d)
 
@@ -68,16 +67,16 @@ Members call one command. Seats get it from `shared/tools/diagrams/` (installed 
 | Command | Input | Returns | Fails |
 |---|---|---|---|
 | `diagrams check [--base <ref>]` | the working tree, uncommitted and new files included; `--base` defaults to the merge base with `origin/main` | every finding the change adds: code, file and line, what differs, what to write. Also, not as a failure: flows to read again, edges not judged. When the base has no `.c4` file (the pull request that brings the system in), nothing counts as added | 1: at least one added finding. 2: a tool could not run |
-| `diagrams check --all [--module <id>]` | the working tree | every finding, grouped by module, what each module still has to move, and the pages below `docs/` with an old diagram that no module owns. This is the progress list of the move | 1: the diagrams are invalid. 2: a tool could not run |
+| `diagrams check --all [--module <id>]` | the working tree | every finding, grouped by module, what each module still has to move, and the pages below `docs/` with an old diagram that no module owns | 1: the diagrams are invalid. 2: a tool could not run |
 | `diagrams show <view id or machine id>` | the working tree | Mermaid text on stdout, made at that moment and never committed. Without an id: the list of views and machines | 1: no such id |
 | `diagrams model [--ref <ref>]` | a commit or the working tree | `diagrams.model.v1` JSON, for `who-owns` | 1: the model is invalid, or the commit has no `.c4` file |
 | `diagrams snapshot --out <file>` | `HEAD` of a clone with the remote `origin`; the file already at that path, if there is one | [`diagrams.snapshot.v1`](#the-snapshot): commit, model, Mermaid of every view and machine, every finding, and what is new since the file it replaces. Written whole, then renamed into place | 1 or 2: the previous file stays |
 
 State owner: none. A result depends only on the two commits and the pinned tool versions (a snapshot is an output, owned by the caller). `diagrams check` compares in one checkout of its own: it puts the base there, calls Lattice, moves the same checkout to the head and calls again, so the second call reuses the index. On a seat that checkout stays inside the clone's git directory as a cache; deleting it costs only time, and a run that finds it in use by a living process makes a temporary one.
 
-`diagrams/package.json` pins LikeC4 and `@quolu/lattice`, so `npm ci --prefix diagrams` is the whole setup in CI, base and head are judged by the same rules, and a new Lattice version never makes somebody's pull request red.
+`diagrams/package.json` pins LikeC4 and `@quolu/lattice`, so `npm ci --prefix diagrams` is the whole setup in CI, base and head are judged by the same rules, and a new Lattice version never makes somebody's pull request red. LikeC4 (211 MB) enters neither the image nor BellTeam's own `package.json`.
 
-The JavaScript runner is `src/diagrams/runner.mjs` with `definition.mjs` beside it. They are the only part that runs inside BellTeam, and they import only `xstate`.
+The JavaScript runner is `src/diagrams/runner.mjs` with `definition.mjs` beside it. They are the only part that runs inside BellTeam, and they import only `xstate`. Each separately packaged module that loads a runner carries it and `xstate`; the payload gate (`test/business-artifact.test.py`) reports a missing one for the modules it names.
 
 | Runner port | Input | Returns | Fails |
 |---|---|---|---|
@@ -142,7 +141,7 @@ The commands keep no state. Whether a module has moved is worked out from its fi
 
 A product whose code is elsewhere (its `module.json` lists no code file, tests aside) has only ports here, needs no `entry` on them and no `caller` on its connections, and counts as moved when none of its connections is `unclassified`.
 
-"Moved" says that the diagrams exist, not that they have no finding. Otherwise one mismatch on main would take a module out of the group whose owners are told, and `todo start` would stop recording its diagrams for everybody. The move of all modules is finished when every module is Moved **and** `check --all` is empty.
+"Moved" says that the diagrams exist, not that they have no finding. Otherwise one mismatch on main would take a module out of the group whose owners are told, and `todo start` would stop recording its diagrams for everybody.
 
 | When | What the runner does |
 |---|---|
@@ -196,7 +195,7 @@ The check sees main as it was when it ran. Two changes that are each clean can d
 | any member who starts a task on either module | every `todo start`, until it is gone | the open finding |
 | anyone | any time | `diagrams check --all` |
 
-**How it is delivered.** `diagrams snapshot` still has the file it replaces, so it writes the difference itself, file renames translated, as `new_findings`. Flora's module sends the messages and then stores that commit as delivered. It delivers a waiting snapshot before it makes the next one, so a restart loses nothing; a stop between sending and storing can repeat a message once. The very first snapshot has nothing to compare with and reports nothing as new. An owner without a `botId` in `module.json` gets no message; today that is only `apple`, and Rapi adds it when that module moves. This is not a Lattice notice: those say that a task became startable, and no Lattice command runs when main moves.
+**How it is delivered.** `diagrams snapshot` still has the file it replaces, so it writes the difference itself, file renames translated, as `new_findings`. Flora's module sends the messages and then stores that commit as delivered. It delivers a waiting snapshot before it makes the next one, so a restart loses nothing; a stop between sending and storing can repeat a message once. The very first snapshot has nothing to compare with and reports nothing as new. An owner without a `botId` in `module.json` gets no message. This is not a Lattice notice: those say that a task became startable, and no Lattice command runs when main moves.
 
 The module's owner corrects it as a bug. Modules that have not moved send no message, since they have many known findings; `todo start` and `--all` show those. A merge queue in GitHub would close the gap completely, but every merge would wait for its own check, so it is not part of this design.
 
@@ -263,36 +262,9 @@ Every `id`, `from` and `to` is a full id (`module`, `module.part`, `module.port`
 | Every process, network and MCP connection is drawn | each file that opens one must be named by a drawn connection. A second connection from an already named file can be missed |
 | `injected` connections | a drawn one has both its functions. **One that is not drawn is not found** |
 | A state diagram shows the running machine | complete for the machine: it is the loaded file. Shell and Python read only a flat one, which `check` enforces. **Not found**: a file name put together at run time, a loader that writes the full repository path, a script of another module, PowerShell, and a program without the ending `.sh` or `.py` |
-| A module with hand-written state outside a machine | **not found**. The owner and the audit look for it when the module moves |
+| A module with hand-written state outside a machine | **not found**. The owner and the audit look for it |
 | Data-flow diagram | every hop is a drawn and checked connection; every store has one writing module |
 | Order, contents, missing flows, behaviour on failure | **a reader**: the owner at each change (`check` names the flows to read again), Eternity at a design audit |
-
-## Moving the modules
-
-| Step | What | Who |
-|---|---|---|
-| 0 | In one pull request: the commands, the JavaScript runner and the comparison; a script writes every `module.c4` from the old `provides` and `uses` (connections become `unclassified`, no new fact is added), the moved keys leave `module.json`, and the old feature map and its generator are deleted. From here the check runs on every pull request | Red; Snow White; Molly (workflow, packaging, `who-owns`); Flora; Guilty |
-| 1 | Pilots: **work-graph** (8 files, stateless) and **seat-clones** (12 files, one real machine with a saved state, so it proves restart) | their owners, Red assists |
-| 2 | **browser**, **gemini-web**: their state tables become machines. The old gate ends for a module when its `stateful` key goes | owners |
-| 3 | memory, web, ratchet, diagnostics, terminals, members, workspace, approval-box-extension, usage, lattice, auth-mediation | owners |
-| 4 | conversation, execution, integration, distribution, runtime: the largest, with 49 of the 95 server state diagrams | owners |
-| Apps | C# runner in the shared Core library, then Linux, Android and Windows; the Swift runner, proven on an Apple device, then Apple. May start after step 1 | Princess assigns |
-
-- **One state machine per pull request.** Its first version reproduces today's behaviour, wrong parts included; a behaviour fix is a separate change.
-- **An old diagram is deleted in the pull request that replaces it.** A state diagram with no running machine behind it either becomes one or is deleted. `data-flow.md` loses each section when its last module moves, and the file goes with the last section.
-- Prose, rulings and port tables in a README stay. Drawings and [state tables](#state-transitions) go.
-
-Files that change with step 0, as agreed with their owners. Each builder hands branch and commit to Epinel (i1), who opens the one pull request; Red runs the conversion script again on that branch just before it, since main moves about 55 times a day.
-
-| Who | Files |
-|---|---|
-| Red (b1) | `diagrams/`, `src/diagrams/`, `docs/architecture/house.c4`; every `module.c4`, the keys that leave `module.json`, links to the old feature map; deletion of that map, the legacy map and their generator, with their tests. After the merge: `shared/tools/diagrams` and `shared/tools/diagrams-skill` |
-| Molly (b5) | `.github/workflows/pr-main.yml`, both `who-owns.mjs` and `test/who-owns-local.test.mjs`, `package.json` and its lock (`xstate`, exact), packaging. `who-owns` reads connections from `diagrams model`; a product without `.c4` keeps the current path. When that command is missing or fails, a question about connections says so and exits non-zero instead of answering "none". File ownership needs no command |
-| Guilty (b4) | the Ratchet rule "read the module's diagram first": accepts `module.c4` once the module has moved, or a `todo start` that showed the module. A module that is only converted still needs its README |
-| Flora (b3) | runs `diagrams snapshot` as the seat user, never as the server user; checks and places the file; fetches the commit into the diagram stores before that, so `todo start` finds it; delivers `new_findings` |
-| Trony (i2) | the shared copy of `who-owns.mjs`, right after the merge: the old copy would answer "none" without an error |
-
-LikeC4 (211 MB) enters neither the image nor BellTeam's own `package.json`. The diagram rules in `config/common-agents.md` are task `r1-behemoth-rules`. Each separately packaged module that loads a runner carries it and `xstate`; the payload gate (`test/business-artifact.test.py`) reports a missing one for the modules it names.
 
 ## Risks
 
