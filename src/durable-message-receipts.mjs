@@ -413,7 +413,7 @@ export class DurableMessageReceipts extends BellTeamMessenger {
   }
 
   // One lane per target (per target#cloneId for clone rows): a seat's slow or failing acceptance never delays another target's saved input.
-  // Inside a lane the saved order holds and each ID is attempted once; the lane keeps draining its target
+  // Inside a lane the Owner's rows go first, otherwise the saved order holds, and each ID is attempted once; the lane keeps draining its target
   // until nothing new is queued, so a record saved meanwhile joins it instead of waiting for a new drain.
   drainTarget(target) {
     const running = this.lanes.get(target)
@@ -424,7 +424,11 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     // A clone lane waits as a whole, so its saved order holds; only the main lane has the awaiting-user hold.
     const clone = target.includes('#')
     const held = () => clone ? waiting(target) : this.deferred(target)
-    const next = async () => held() ? undefined : (await this.pending()).find(record => this.laneOf(record) === target && !seen.has(record.delivery_id) && !waiting(record.delivery_id))
+    const next = async () => {
+      if (held()) return undefined
+      const ready = (await this.pending()).filter(record => this.laneOf(record) === target && !seen.has(record.delivery_id) && !waiting(record.delivery_id))
+      return ready.find(record => record.from === 'user') ?? ready[0]
+    }
     const lane = (async () => {
       for (let record = await next(); record; record = await next()) {
         const released = this.releases.get(target)

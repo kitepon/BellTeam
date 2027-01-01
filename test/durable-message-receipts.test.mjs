@@ -212,6 +212,18 @@ test('one target\'s pending acceptance never delays another target; same-target 
   assert.equal(f.service.lanes.size, 0)
 })
 
+test('the Owner\'s waiting rows go ahead of earlier member and notice rows of the same target, in their own order', async t => {
+  const order = []
+  const f = await fixture(t, { dispatch: async ({ record, callbacks }) => {
+    order.push(record.message)
+    await callbacks.onStatus('running')
+    return { delivery: 'running' }
+  } })
+  for (const [from, message] of [['bot-a', 'member'], ['scheduler', 'notice'], ['user', 'owner 1'], ['user', 'owner 2']]) await f.service.receive({ from, target: 'bot-b', message })
+  await f.service.drain()
+  assert.deepEqual(order, ['owner 1', 'owner 2', 'member', 'notice'])
+})
+
 test('a saved failed status stays failed only with a typed not-started frame; an unproven failure stays unknown', async t => {
   let frame = { schema: 'aiterm.execution-error.v1', code: 'EXECUTION_STATE_UNAVAILABLE', effect: 'not_started', follow_up: 'none' }
   const f = await fixture(t, { dispatch: async ({ callbacks }) => {
