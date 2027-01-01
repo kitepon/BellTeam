@@ -871,8 +871,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   // Missing or corrupt summary settings must not prevent the main application from starting.
   try { backgroundSummary.configure(await settings.backgroundAgentConfiguration()) } catch {}
   // Z-c: a hold saved by the replaced box is restored before the engine starts; release redrains saved input.
+  // The engine itself starts in run(): it resumes seats, and their MCP port has to answer first.
   if (execution?.hold) { await execution.hold.initialize(); execution.hold.watch(() => directMessages?.requestDrain()) }
-  if (execution) await execution.controller.start()
   let olrwAuthCaller = null
   try {
     if (olrwManagement === undefined) olrwManagement = await prepareOlrwManagement({ root, ownerQuestions, aiControl })

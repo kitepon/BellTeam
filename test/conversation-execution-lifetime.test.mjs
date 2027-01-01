@@ -53,6 +53,7 @@ async function setup(t, { compression } = {}) {
           children.push(child); return child
         } }),
     } })
+  await runtime.services.execution.controller.start() // run() does this; these cases drive the runtime without listening
   fixture.attach(runtime)
   // Mocked setTimeout must be off before closing (a case that failed with it on would wait forever in close), and no child may outlive the case, or the file never exits.
   t.after(async () => { t.mock.timers.reset(); await fixture.close(); await runtime.close(); for (const child of children) child.kill('SIGKILL'); await rm(root, { recursive: true, force: true }) })
