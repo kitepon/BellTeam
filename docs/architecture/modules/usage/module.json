@@ -6,6 +6,7 @@
     "src/onboarding.mjs",
     "src/harness-auth.mjs",
     "src/harness-cli.mjs",
+    "src/cli-install.machine.json",
     "src/auth-ui.mjs",
     "src/feature-settings.mjs",
     "src/owner-questions.mjs",
