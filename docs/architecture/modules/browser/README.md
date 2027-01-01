@@ -49,6 +49,8 @@ Client messages added for hidden or slow viewers. A client that sends none of th
 
 Attaching sends `state` to the newly attached subscriber only; the others are sent nothing.
 
+Whether one viewer gets pictures: [live-subscriber.machine.json](../../../../src/browser/live-subscriber.machine.json) (id `browser-live-subscriber`, one per socket).
+
 - `{type:"visibility", visible:boolean}`, or `?visible=0` on the WS URL: a paused subscriber gets no `frame` / `dom_snapshot` / `dom_patch` / `dom_scroll`, and its WebRTC peer is closed silently. It still gets `state`, `renderMode`, `pong` and errors, and its input, resize and navigate still apply. Screencast and DOM watch run only while at least one subscriber is Active.
 - `{type:"domPatch", baseSeq?}`, or `?domPatch=1`: later mirrors to this subscriber are splices against the last mirror actually written to it. The first message on a socket only opts in; `baseSeq: null`, or a repeat whose `baseSeq` differs from that mirror (or is absent), gets the full `dom_snapshot` again. A mirror equal to the last written one (tab, HTML, viewport) is not sent to anyone; a changed scroll position goes as `dom_scroll`.
 - `dom_patch` carries the `dom_snapshot` fields without `html`, plus `baseSeq`, `prefix`, `suffix` (UTF-16 units kept from each end of the base, never overlapping, never splitting a surrogate pair) and `insert`: `html = base.slice(0, prefix) + insert + base.slice(base.length - suffix)`.

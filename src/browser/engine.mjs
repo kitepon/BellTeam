@@ -9,6 +9,7 @@ import { createRunner } from '../diagrams/runner.mjs'
 import renderModeMachine from './render-mode.machine.json' with { type: 'json' }
 import domPictureMachine from './dom-picture.machine.json' with { type: 'json' }
 import handoverMachine from './handover.machine.json' with { type: 'json' }
+import liveSubscriberMachine from './live-subscriber.machine.json' with { type: 'json' }
 import { runSiteLogin } from './site-login.mjs'
 import { allocateBotDownloadPath, decodeInlineUploadPayload, readBotDownloadChunk, resolveBotUploadFile } from './file-transfer.mjs'
 import { assertSafeNavigationUrl, browserError, BrowserSettingsStore } from './settings.mjs'
@@ -169,26 +170,34 @@ export function createBrowserService({
     void quiet(session.driver.stopDomWatch?.(id))
   }
 
-  function setVisible(session, sub, visible) {
-    const view = views.get(sub)
-    if (view.paused === !visible) return
-    view.paused = !visible
-    if (!visible) {
-      view.pending = null
-      for (const [id, peer] of [...session.peers]) if (peer.sub === sub) closePeer(session, id)
-      if (activeSubscribers(session).length) syncScreencast(session)
-      else haltStreams(session)
-      return
-    }
-    void front(session)
-    const cached = cachedPicture(session)
-    if (cached) sendPicture(sub, cached)
-    if (activeSubscribers(session).length === 1) startStream(session)
-    else {
-      syncScreencast(session)
-      if (!cached && session.renderMode === 'dom') requestSnapshot(session, 0)
-    }
+  // Whether a viewer gets pictures is live-subscriber.machine.json (one per socket). Only its actions set paused.
+  function liveSubscriberRunner(session, sub) {
+    return createRunner(liveSubscriberMachine, {
+      actions: {
+        holdBack: () => { views.get(sub).paused = true },
+        pause: () => {
+          const view = views.get(sub)
+          view.paused = true
+          view.pending = null
+          for (const [id, peer] of [...session.peers]) if (peer.sub === sub) closePeer(session, id)
+          if (activeSubscribers(session).length) syncScreencast(session)
+          else haltStreams(session)
+        },
+        resume: () => {
+          views.get(sub).paused = false
+          void front(session)
+          const cached = cachedPicture(session)
+          if (cached) sendPicture(sub, cached)
+          if (activeSubscribers(session).length === 1) startStream(session)
+          else {
+            syncScreencast(session)
+            if (!cached && session.renderMode === 'dom') requestSnapshot(session, 0)
+          }
+        },
+      },
+    })
   }
+
 
   // --- Render mode (docs: browser README "DOM ミラー"). dom = sanitised DOM snapshots; video = CDP screencast. Never both at once. ---
   const supportsDom = session => typeof session.driver.domSnapshot === 'function'
@@ -1017,7 +1026,8 @@ export function createBrowserService({
 
     attachLiveSubscriber(sessionId, wsConn, { visible = true, domPatch = false } = {}) {
       const session = requireSessionForActor(sessionId, { actorKind: 'owner' })
-      views.set(wsConn, { paused: !visible, patch: domPatch, asked: false, base: null, pending: null })
+      views.set(wsConn, { paused: false, patch: domPatch, asked: false, base: null, pending: null, live: liveSubscriberRunner(session, wsConn) })
+      if (!visible) views.get(wsConn).live.send({ type: 'ATTACHED_HIDDEN' })
       session.subscribers.add(wsConn)
       if (visible) {
         void front(session)
@@ -1113,7 +1123,7 @@ export function createBrowserService({
               scrollX: num(msg.scrollX), scrollY: num(msg.scrollY) })
             requestSnapshot(session, 250)
           } else if (msg.type === 'visibility' && typeof msg.visible === 'boolean') {
-            setVisible(session, wsConn, msg.visible)
+            views.get(wsConn).live.send({ type: msg.visible ? 'VISIBLE' : 'HIDDEN' })
           } else if (msg.type === 'domPatch') {
             // The first one on a socket only opts in; a repeat (or a wrong baseSeq) means the client lost its base.
             const view = views.get(wsConn)
