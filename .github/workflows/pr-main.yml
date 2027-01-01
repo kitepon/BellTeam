@@ -22,6 +22,9 @@ jobs:
         with:
           node-version: '26'
       - run: node --test test/feature-map.test.mjs
+      # Code that reads a name that does not exist fails here: on 2027-01-01 one locked every app out.
+      - name: No undefined names
+        run: npx --yes oxlint@1.100.0 -c .github/oxlintrc.json
       # Pull request: refused for a mismatch between diagram and code that it adds (1), or when a tool could not run (2).
       # Skipped only when every changed file is text or a picture. npm ci --prefix diagrams is the whole setup.
       - name: Diagrams match the code
