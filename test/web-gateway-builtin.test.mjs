@@ -235,3 +235,12 @@ test('戻した旧版がready確認に失敗しても復旧して配り直す', 
   while (await f.serving(`http://127.0.0.1:${port}`).catch(() => null) !== 'signed' || !gateway.pid) await new Promise(resolve => setTimeout(resolve, 100))
   assert.equal(gateway.versionId, signed)
 })
+
+test('起動確認の途中で閉じても、子の終了を待ち切れなくならない', { timeout: 15000 }, async t => {
+  const asked = Promise.withResolvers()
+  const backend = createServer((_request, response) => { asked.resolve(); setTimeout(() => response.end('{"authenticated":true}'), 500) })
+  const f = await fixture(t, backend), gateway = f.create()
+  const starting = assert.rejects(gateway.start())
+  await asked.promise
+  await gateway.close(); await starting
+})

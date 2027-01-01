@@ -15,7 +15,9 @@ await new Promise((resolve, reject) => {
 })
 // The parent's ready read must reach this process, not whichever gateway the kernel picks on the shared port.
 // One connection, injected into the same server, then the loopback port closes.
-const probe = createServer(socket => { probe.close(); gateway.server.emit('connection', socket) })
+// server.close() does not count this socket, so stop() ends it itself or it keeps this process alive.
+let probeSocket = null
+const probe = createServer(socket => { probe.close(); probeSocket = socket; gateway.server.emit('connection', socket) })
 await new Promise((resolve, reject) => {
   probe.once('error', reject)
   probe.listen(0, '127.0.0.1', resolve)
@@ -28,7 +30,7 @@ const stop = async () => {
   if (probe.listening) probe.close()
   try { await gateway.close() }
   catch { process.exitCode = 1 }
-  finally { if (process.connected) process.disconnect() }
+  finally { probeSocket?.destroy(); if (process.connected) process.disconnect() }
 }
 process.on('message', message => { if (message?.type === 'close') void stop() })
 // The parent still offers the new version's asset root during an exchange (the exchange protocol is unchanged); there is nothing to serve from it, so check the shape and acknowledge.
