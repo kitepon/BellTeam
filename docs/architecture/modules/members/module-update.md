@@ -14,7 +14,7 @@
 
 ### Bot予定の保存窓口（第二差分）
 
-`BotRegistry.claimDue({botId,scheduleId,expectedRevision,expectedNextRunAt,ranAt})`と`skipDue(同DTO)`を公開。同per-Bot順序→既mutateSchedulesで現在状態を照合し、保存完了後だけ消化前snapshot、競合/不在/未到来はnull。skipはlastRunAtを保持する。旧revision0も受け入れる。応答不明からこの窓口を再送して発行権を復元しない。
+`BotRegistry.claimDue({botId,scheduleId,expectedRevision,expectedNextRunAt,ranAt})`と`skipDue(同DTO)`を公開。同per-Bot順序→既mutateSchedulesで現在状態を照合し、保存完了後だけ消化前snapshot、競合/不在/未到来はnull。skipはlastRunAtを保持する。旧revision0も受け入れる。消化はrevisionとnextRunAtの照合なので、応答不明の回は一覧が同じ時刻を示す間だけ再要求できる。保存済みの回の発行権は復元しない。
 
 Botのset/remove/markも退役と同per-Bot順序へ接続した。欠損scheduleの読取は空文書を返すだけでファイルを生成しないため、退役と交差した古い読取でdirectoryを再作成しない。bootstrap/createの初回予定作成は従来どおり。交換restoreは別に存在必須で検証する。
 
