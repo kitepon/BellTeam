@@ -5,6 +5,9 @@ import { join } from 'node:path'
 import { TimelineIndex, cardWindow, pageLimit } from './timeline-index.mjs'
 import { appendLines, backward, forward, head, parseRecord, withMachineStreamWriteLock } from './machine-stream-file.mjs'
 import displayRules from './machine-display-rules.json' with { type: 'json' }
+import { createRunner } from './diagrams/runner.mjs'
+import fileIndexMachine from './machine-file-index.machine.json' with { type: 'json' }
+import requestMachine from './machine-request.machine.json' with { type: 'json' }
 
 // A machine seat's stream-json as the chat log (conversation/machine-stream.md, a471).
 // Every line is stored unchanged; the view and the show/fold display are derived at read time.
@@ -322,6 +325,14 @@ export const WINDOW_RECORDS = 2000
 const CHECKPOINT_EVERY = 512 // one (seq, offset, at) per this many records of the file index
 const LOOKBACK_MAX = 20000 // shortcut: a run of tool lines with no shown line or result this long is read as starting at its first record, when a window needs the run state before it
 const seqOfId = id => Number(id.split('-')[1])
+// A card's status as machine-request.machine.json says. The card is the store, so no runner outlives the call.
+const openedStatus = auto => createRunner(requestMachine, { guards: { auto: () => auto, permission: () => false } }).value
+function statusAfter(status, type, permission) {
+  const runner = createRunner(requestMachine, { saved: { id: requestMachine.id, version: requestMachine.version, value: status, timers: [] }, guards: { auto: () => false, permission: () => permission } })
+  runner.send({ type })
+  return runner.value
+}
+const REQUEST_EVENTS = { answered: 'ANSWERED', auto: 'AUTO', listed: 'LISTED', rejected: 'REJECTED' }
 // A stored line that can open or close a card (the index pass and a read from the end parse only these).
 const closesCards = (top, line) => top.type === 'local' || line.includes('control_') || line.includes('"codex_pending"') || line.includes('"bound_pending"')
 const newBot = () => ({ seq: 0, cursor: null, acp: null, requests: new Map(), sources: new Map(), floor: 0, initFloor: 0, history: null, rows: new TimelineIndex(), shown: new TimelineIndex(), quiet: new TimelineIndex(), shownQuiet: new TimelineIndex(), toolRun: false, folds: new Map(), chain: Promise.resolve() })
@@ -416,7 +427,7 @@ export class MachineStream {
     if (isCard(part) && !bot.requests.has(part.request_id)) {
       bot.requests.set(part.request_id, { id: part.request_id, botId, seq: record.seq, part: n, tool: part.tool.name, input: part.input, reason: part.decision_reason ?? null, questions: part.questions,
         ...(part.nativeId ? { binding: { session: record.session, launch: record.launch_id, nativeId: part.nativeId, questionIds: part.questionIds, permission: part.permission } } : {}),
-        status: record.auto?.includes(part.request_id) ? 'auto' : 'pending', answers: null, decision: null, at: record.at, answeredAt: null, expiredAt: null })
+        status: openedStatus(Boolean(record.auto?.includes(part.request_id))), answers: null, decision: null, at: record.at, answeredAt: null, expiredAt: null })
       bot.sources.set(part.request_id, record) // the line of an open request: its row is drawn again when the status changes
     }
   }
@@ -438,11 +449,12 @@ export class MachineStream {
       if (request?.status === 'pending') request.submission = { answers: record.answers, decision: record.decision }
       return
     }
-    if (status === 'rejected' && request?.binding?.permission && request.status === 'answered') {
-      Object.assign(request, { status: 'expired', decision: null, answeredAt: null, expiredAt: at })
-    } else if (status === 'listed') { if (!request || request.status !== 'auto') return; request.status = 'pending' }
-    else if (!request || request.status !== 'pending') return
-    else Object.assign(request, status === 'answered' ? { status, answers: record?.answers ?? null, decision: record?.decision ?? null, answeredAt: at } : status === 'auto' ? { status } : { status: 'expired', expiredAt: at })
+    if (!request) return
+    // Every pair the machine does not list leaves the card as it is.
+    const next = statusAfter(request.status, REQUEST_EVENTS[status] ?? 'EXPIRE', Boolean(request.binding?.permission))
+    if (next === request.status) return
+    if (next === 'expired' && request.status === 'answered') Object.assign(request, { status: next, decision: null, answeredAt: null, expiredAt: at })
+    else Object.assign(request, next === 'answered' ? { status: next, answers: record?.answers ?? null, decision: record?.decision ?? null, answeredAt: at } : next === 'expired' ? { status: next, expiredAt: at } : { status: next })
     const source = bot.sources.get(id)
     if (source && request.seq > bot.floor) changed.push(this.setRow(bot, request.botId, source, request.part, partsOf(source)[request.part]))
     if (request.status === 'answered' || request.status === 'expired') {
@@ -814,7 +826,7 @@ export class MachineStream {
   // Whether the index as it stands answers for this cut: built, of this file, and reaching past it. Growth behind it does not matter.
   async indexed(bot, botId, cut) {
     const index = bot.history
-    if (!index?.built) return false
+    if (index?.machine.value !== 'built') return false
     const { size, ino } = await stat(this.path(botId))
     return ino === index.ino && size >= index.offset && (cut.seq === undefined ? cut.hint < index.at : cut.seq <= index.seq)
   }
@@ -827,7 +839,7 @@ export class MachineStream {
   // The file index, built once per Bot and process and extended to the end of the file at each later use: a checkpoint every
   // CHECKPOINT_EVERY records (seq, offset, at), and the requests (cards) of the records older than the window at load.
   history(bot, botId) {
-    const index = bot.history ??= { offset: 0, count: 0, checkpoints: [], prefix: bot.initFloor > 0 ? new Map() : null, work: Promise.resolve(), built: false, seq: 0, at: '' }
+    const index = bot.history ??= { offset: 0, count: 0, checkpoints: [], prefix: bot.initFloor > 0 ? new Map() : null, work: Promise.resolve(), machine: createRunner(fileIndexMachine), seq: 0, at: '' }
     const run = index.work.then(() => this.extend(bot, botId, index))
     index.work = run.catch(() => {})
     return run.then(() => index)
@@ -836,9 +848,22 @@ export class MachineStream {
   async extend(bot, botId, index) {
     const path = this.path(botId), { size: end, ino } = await stat(path), started = Date.now()
     // The file was replaced or cut under us (history put back, retention): the offsets are those of another file, start again.
-    if ((index.ino !== undefined && index.ino !== ino) || end < index.offset) Object.assign(index, { offset: 0, count: 0, checkpoints: [], prefix: bot.initFloor > 0 ? new Map() : null, built: false, seq: 0, at: '' })
+    if ((index.ino !== undefined && index.ino !== ino) || end < index.offset) {
+      Object.assign(index, { offset: 0, count: 0, checkpoints: [], prefix: bot.initFloor > 0 ? new Map() : null, seq: 0, at: '' })
+      index.machine.send({ type: 'REPLACED' })
+    }
     index.ino = ino
     if (end <= index.offset) return
+    index.machine.send({ type: 'BUILD' })
+    try { await this.scan(bot, botId, index, path, end) }
+    catch (error) { index.machine.send({ type: 'FAILED' }); throw error }
+    index.machine.send({ type: 'DONE' })
+    const took = Date.now() - started
+    if (took > 1000) process.stderr.write(`BellTeam machine stream: ${botId} file index built in ${took} ms (${Math.round(end / 1e6)} MB)\n`)
+  }
+
+  // One pass from the offset reached to `end`.
+  async scan(bot, botId, index, path, end) {
     for await (const { offset, line } of forward(path, index.offset, end)) {
       index.offset = offset + line.length + 1
       const found = head(line)
@@ -849,9 +874,6 @@ export class MachineStream {
     }
     if (index.prefix) this.adopt(bot, index.prefix)
     index.prefix = null
-    index.built = true
-    const took = Date.now() - started
-    if (took > 1000) process.stderr.write(`BellTeam machine stream: ${botId} file index built in ${took} ms (${Math.round(end / 1e6)} MB)\n`)
   }
 
   // The cards of a record older than the window (opened there, closed there or after): the request table for the rows read from the file.

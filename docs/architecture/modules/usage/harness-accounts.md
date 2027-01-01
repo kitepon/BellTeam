@@ -32,30 +32,7 @@ Each operation keeps selected-slot sessions separate. cancel/start for 2nd canno
 
 `HarnessAuth.change()` runs the entries of one key one after another. `status` adds an entry unless the last entry of that key is a status that has not started; then the caller gets that entry's promise. `start`, `input`, `cancel` and `remove` always add their own entry. So with no change between them a key holds at most one running and one waiting status read, and every answer comes from a read that started after its caller asked, also after an operation outside this queue (`DELETE /api/accounts/claude/:slot/login` calls `accounts.removeLogin` directly). A caller waits for the rest of the current read plus one read. Without the sharing, N equal reads became N `agent_auth` calls in series, and from about 7 the last one passed the 60 s usage IPC limit (production, 2026-12-31).
 
-| Last entry of the key | Event | Next |
-| --- | --- | --- |
-| none | status | status, waiting (starts at once); the caller owns it |
-| none | change (start / input / cancel / remove) | change entry |
-| status, waiting | status | unchanged; the caller joins and gets the same snapshot or the same error |
-| status, running | status | new status entry, waiting, behind the read |
-| status, waiting | it starts | status, running |
-| status (waiting or running) | change | change entry appended behind the read |
-| status, running | the read settles (success or failure) | none; the next status reads anew |
-| change | status | new status entry behind the change |
-| change | change | change entry appended |
-| change | that last change settles (success or failure) | none |
-| any | an entry settles while others are behind it | the next one starts; a failure does not stop the queue |
-| any | usage process exit or restart | none (memory only, never in a handoff) |
-
-```mermaid
-stateDiagram-v2
-  [*] --> Waiting: status, key idle or tail is a change or a running read
-  Waiting --> Waiting: status joins
-  Waiting --> Running: its turn
-  Running --> [*]: read succeeds or fails
-  Waiting --> [*]: usage process exit
-  Running --> [*]: usage process exit
-```
+Whether a call joins or adds an entry is [`harness-auth-queue.machine.json`](../../../../src/harness-auth-queue.machine.json), which `HarnessAuth` loads. The queue is process memory only, never in a handoff.
 
 - **The 60 s limit ends one caller's wait, not the shared read.** Each caller's deadline counts from its own root call. A first caller that times out or leaves does not end its root: the parent keeps that root's authority until the real request completes (`createUsageAssembly` `start`), so the `auth.call` / `auth.listAccounts` / `auth.prepareAccount` effects of the shared read stay under the first caller's root. A joiner that came later still gets the result if it arrives within the joiner's own deadline, otherwise it gets its own timeout.
 - **Self-exit.** The entry leaves the queue when the read settles. A read is a few effects in a row, and each ends by the child's own 60 s limit per effect (`src/module-ipc.mjs`). No lifetime, cache, new timeout or longer limit is added.
@@ -79,20 +56,9 @@ Own checks cover synthetic per-slot root/action isolation, wrong-slot input reje
 | Self-exit | `settle()`: authenticated closes the terminal; status failed, or blocked without a session id (Aiterm's 15 min idle / 60 min cap sweep, pane gone) forgets the session id (Running -> Idle). Onboarding persists the id Aiterm still holds and clears it with it; a restart re-adopts it and the next status reads the truth |
 | removable / startWarning | list rows: `removable` = this body can sign the AI out (Claude: accounts.removeLogin present); snapshots: `removable` = authenticated and removable, `startWarning` = Antigravity's account notice always, Codex's destructive notice unless Aiterm's `relogin_safety` (cached from start/status receipts, Aiterm >= 0.70.183) says non_destructive. Grok has no warning (non-destructive on abort, verified 1.0.106). Body-first rollout: the new keys are widened in process-results before a usage child sends them |
 
-State (per key harness | claude:2nd | harness@terminalId): Idle -start-> Running; Running -input-> Running; Running -status(authenticated)-> Authenticated (terminal closed); Running -status(failed | blocked, no session)-> Idle (session forgotten, final receipt returned once); any -cancel-> Idle; any -remove-> signed out; process restart -> Idle for Settings, re-adopted for setup.
+State per key (harness | claude:2nd | harness@terminalId): [`auth-login.machine.json`](../../../../src/auth-login.machine.json), which `HarnessAuth` loads. A process restart starts Settings logins at idle; the setup login is taken over again.
 
 ## Setup login when the slot already works
 
 The setup login passes `relogin: false`: a working login is never restarted. Claude's token mode (`login: "oauth_token"`) makes Aiterm `start` run `claude setup-token` without looking at the token file, so HarnessAuth asks `status` first. A usage half older than its parent may have `status` refused under the setup roots; it then starts the login as before.
 
-### Setup login: state
-
-```mermaid
-stateDiagram-v2
-  [*] --> Checking: start relogin false, Claude
-  Checking --> Authenticated: status authenticated
-  Checking --> Running: not authenticated, or status fails
-  Running --> Authenticated: status authenticated
-  Running --> [*]: cancel / failed
-  Authenticated --> [*]
-```

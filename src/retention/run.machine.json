@@ -1,0 +1,50 @@
+{
+  "id": "runtime-retention-run",
+  "version": "1",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No run in flight. A run starts at the hourly tick when a day has passed, or when one is asked for.",
+      "on": {
+        "RUN": {
+          "target": "running"
+        },
+        "CLOSE": {
+          "target": "closed"
+        }
+      }
+    },
+    "running": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "One run is in flight and a second one joins it. Ends when the run finishes.",
+      "on": {
+        "DONE": {
+          "target": "idle"
+        },
+        "CLOSE": {
+          "target": "closing"
+        }
+      }
+    },
+    "closing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The Body stops: no next item is started and nothing is removed or written. Ends when the run in flight returns.",
+      "on": {
+        "DONE": {
+          "target": "closed"
+        }
+      }
+    },
+    "closed": {
+      "type": "final",
+      "description": "No further run in this Body."
+    }
+  }
+}

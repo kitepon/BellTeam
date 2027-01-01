@@ -1,0 +1,55 @@
+{
+  "id": "conversation-background-parent",
+  "version": "1",
+  "initial": "working",
+  "states": {
+    "working": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the child works; ends with its end request, or a lost protocol",
+      "on": {
+        "END_REQUESTED": {
+          "target": "ending"
+        },
+        "FAILED": {
+          "target": "unconfirmed"
+        }
+      }
+    },
+    "ending": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the end was requested; ends with the completion of the child, or a lost protocol",
+      "on": {
+        "COMPLETE": {
+          "target": "completing"
+        },
+        "FAILED": {
+          "target": "unconfirmed"
+        }
+      }
+    },
+    "completing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the direct effects are awaited; ends when the ACK is sent, or a lost protocol",
+      "on": {
+        "ACKED": {
+          "target": "closed"
+        },
+        "FAILED": {
+          "target": "unconfirmed"
+        }
+      }
+    },
+    "closed": {
+      "type": "final"
+    },
+    "unconfirmed": {
+      "type": "final"
+    }
+  }
+}

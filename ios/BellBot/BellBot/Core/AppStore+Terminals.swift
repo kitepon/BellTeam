@@ -13,7 +13,6 @@ struct TerminalDirectory: Equatable {
     var state: State = .notLoaded
     var loading = false
     var checks: [String: TerminalCheck] = [:]
-    var checking: Set<String> = []
     /// S2 on the Mac app: terminals being attested now, the line to show per terminal, and those already tried since launch.
     var attesting: Set<String> = []
     var trustNotes: [String: TerminalTrustNote] = [:]
@@ -138,9 +137,11 @@ extension AppStore {
 
     /// One transient SSH probe on the server; it never launches a seat. Concurrent taps share the in-flight check.
     func checkTerminal(id: String) async throws {
-        guard !terminals.checking.contains(id) else { return }
-        terminals.checking.insert(id)
-        defer { terminals.checking.remove(id) }
+        let check = terminalChecks[id] ?? StateMachineRunner("terminal-check.machine.json")
+        guard check.take("CHECK") else { return }
+        terminalChecks[id] = check
+        // Looked up again: a sign-out forgets the checks that still run.
+        defer { if let check = terminalChecks[id] { check.take("DONE"); terminalChecks[id] = check } }
         do {
             let result: TerminalCheck = try await api.post("/api/terminals/\(id)/check", body: EmptyBody())
             terminals.checks[id] = result

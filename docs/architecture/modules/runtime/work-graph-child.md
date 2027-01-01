@@ -41,17 +41,7 @@ Released clients read `componentId` as a string and fall back to the id / a gene
 
 All of it is in memory: a body restart starts in `idle`, and the app reconnects and subscribes again. A child failure leaves the state as it is (the call rejects, subscribers stay, the next invalidation retries).
 
-```mermaid
-stateDiagram-v2
-  [*] --> idle
-  idle --> watching: first subscribe (start watchers)
-  watching --> watching: more or fewer subscribers
-  watching --> coalescing: provider invalidation or next-refresh timer
-  coalescing --> coalescing: further invalidation (absorbed)
-  coalescing --> watching: 100 ms, root refresh queued on the call chain
-  watching --> idle: last unsubscribe (stop watchers, clear timers)
-  coalescing --> idle: last unsubscribe (stop watchers, clear timers)
-```
+The states are [work-graph-facade.machine.json](../../../../src/work-graph-facade.machine.json) (idle, watching, coalescing); the coalescing time is 100 ms and the root refresh is queued on the call chain.
 
 A refresh that returns after the last unsubscribe is dropped. A refresh that returns in time sends its batch to every subscriber and replaces the next-refresh timer.
 

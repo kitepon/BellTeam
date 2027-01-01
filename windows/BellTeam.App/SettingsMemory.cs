@@ -20,7 +20,8 @@ public sealed partial class SettingsWindow
         MemoryBudgetRecord? record = null; ContainerMemoryInfo? container = null; ContainerMemoryOperation? operation = null;
         string limitText = "", softText = "", holdText = "", idleText = "", containerText = "";
         string? readFailure = null, budgetNote = null, budgetFailure = null, containerFailure = null;
-        bool loading = false, saving = false, watching = false, offline = false;
+        // one-send.machine.json and stale-read.machine.json
+        var loading = new OneSend(); var saving = new OneSend(); var watching = new OneSend(); var offline = new StaleRead();
         CancellationTokenSource? retry = null;
         TextBox? limitBox = null, softBox = null, holdBox = null, idleBox = null, containerBox = null;
 
@@ -41,8 +42,8 @@ public sealed partial class SettingsWindow
 
         async Task LoadAsync(int attempt = 0)
         {
-            if (loading) return;
-            loading = true; readFailure = null; Render();
+            if (loading.Sending) return;
+            loading.Sending = true; readFailure = null; Render();
             var again = false;
             try
             {
@@ -53,10 +54,10 @@ public sealed partial class SettingsWindow
             }
             catch (OperationCanceledException) when (pageToken.IsCancellationRequested) { return; }
             catch (Exception) { readFailure = AppStrings.SettingsMemory_ReadFailed; again = true; }
-            finally { loading = false; }
+            finally { loading.Sending = false; }
             if (again) _ = RetryReadAsync(attempt + 1);
             Render();
-            if (container is { Operation: { Finished: false } running } && !watching) _ = WatchAsync(running.RequestId);
+            if (container is { Operation: { Finished: false } running } && !watching.Sending) _ = WatchAsync(running.RequestId);
         }
 
         async Task RetryReadAsync(int attempt)
@@ -74,8 +75,8 @@ public sealed partial class SettingsWindow
         // Reads the container change until the updater says it ended. The restart drops the connection; that is waited out, not an error.
         async Task WatchAsync(string requestId)
         {
-            if (watching) return;
-            watching = true; offline = false;
+            if (watching.Sending) return;
+            watching.Sending = true; offline.Stale = false;
             var attempt = 0;
             try
             {
@@ -84,17 +85,17 @@ public sealed partial class SettingsWindow
                     try
                     {
                         operation = await planning.ContainerMemoryOperationAsync(requestId, pageToken);
-                        attempt = 0; offline = false; Render();
+                        attempt = 0; offline.Stale = false; Render();
                         if (operation.Finished) break;
                         await Task.Delay(MemoryPoll, pageToken);
                     }
                     catch (OperationCanceledException) when (pageToken.IsCancellationRequested) { return; }
                     catch (BellApiException error) when (error.Status == HttpStatusCode.NotFound) { operation = null; containerFailure = AppStrings.SettingsMemory_NotStarted; break; }
                     catch (BellApiException error) when (error.Status is HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized) { containerFailure = AppStrings.SettingsMemory_Owner; break; }
-                    catch (Exception) { offline = true; Render(); await Task.Delay(LatticeChart.BackoffMs(++attempt), pageToken); }
+                    catch (Exception) { offline.Stale = true; Render(); await Task.Delay(LatticeChart.BackoffMs(++attempt), pageToken); }
                 }
             }
-            finally { watching = false; offline = false; }
+            finally { watching.Sending = false; offline.Stale = false; }
             Render();
             await LoadAsync();
         }
@@ -119,17 +120,17 @@ public sealed partial class SettingsWindow
 
         async Task SaveAsync()
         {
-            if (record is not { } basis || saving) return;
+            if (record is not { } basis || saving.Sending) return;
             budgetNote = null; budgetFailure = null;
             if (Draft(out var problem) is not { } draft) { budgetFailure = problem; Render(); return; }
-            saving = true; Render();
+            saving.Sending = true; Render();
             var reread = false;
             try { UseRecord(await planning.SaveMemoryBudgetAsync(basis, draft, pageToken)); budgetNote = AppStrings.SettingsMemory_Saved; }
             catch (OperationCanceledException) when (pageToken.IsCancellationRequested) { return; }
             catch (BellApiException error) when (error.Status == HttpStatusCode.Conflict) { budgetFailure = AppStrings.SettingsMemory_Conflict; reread = true; }
             catch (Exception error) when (BellApiException.IsResultUnconfirmed(error)) { budgetFailure = AppStrings.SettingsMemory_SaveUnconfirmed; reread = true; }
             catch (BellApiException error) { budgetFailure = Failure(error, UserError.Text(error).Length != 0 ? UserError.Text(error) : AppStrings.SettingsMemory_SaveFailed); }
-            finally { saving = false; }
+            finally { saving.Sending = false; }
             if (reread) { record = null; await LoadAsync(); } else Render();
         }
 
@@ -167,25 +168,25 @@ public sealed partial class SettingsWindow
         void Render()
         {
             Sync(); body.Children.Clear();
-            if (loading && record is null && container is null) body.Children.Add(Loading(AppStrings.SettingsMemory_Loading));
+            if (loading.Sending && record is null && container is null) body.Children.Add(Loading(AppStrings.SettingsMemory_Loading));
             if (readFailure is not null) body.Children.Add(Banner(readFailure));
             if (retry is not null) body.Children.Add(Text(AppStrings.SettingsMemory_Retrying, 13, Secondary, null, new Thickness(0, 6, 0, 0)));
             if (record is not null)
             {
                 var group = new GroupCard(
-                    Number(AppStrings.SettingsMemory_Limit_Hint, limitText, box => limitBox = box, !saving), Number(AppStrings.SettingsMemory_Soft_Hint, softText, box => softBox = box, !saving),
-                    Number(AppStrings.SettingsMemory_Hold_Hint, holdText, box => holdBox = box, !saving), Number(AppStrings.SettingsMemory_Idle_Hint, idleText, box => idleBox = box, !saving));
+                    Number(AppStrings.SettingsMemory_Limit_Hint, limitText, box => limitBox = box, !saving.Sending), Number(AppStrings.SettingsMemory_Soft_Hint, softText, box => softBox = box, !saving.Sending),
+                    Number(AppStrings.SettingsMemory_Hold_Hint, holdText, box => holdBox = box, !saving.Sending), Number(AppStrings.SettingsMemory_Idle_Hint, idleText, box => idleBox = box, !saving.Sending));
                 body.Children.Add(FormSection(AppStrings.SettingsMemory_Budget_Heading, group, AppStrings.SettingsMemory_Budget_Footer));
                 if (budgetFailure is not null) body.Children.Add(Banner(budgetFailure));
-                if (saving) body.Children.Add(Loading(AppStrings.SettingsMemory_Saving));
+                if (saving.Sending) body.Children.Add(Loading(AppStrings.SettingsMemory_Saving));
                 else if (budgetNote is not null) body.Children.Add(Text(budgetNote, 13, Secondary, null, new Thickness(0, 6, 0, 0)));
-                body.Children.Add(Action(AppStrings.SettingsMemory_Save, () => _ = SaveAsync(), !saving, primary: true));
+                body.Children.Add(Action(AppStrings.SettingsMemory_Save, () => _ = SaveAsync(), !saving.Sending, primary: true));
             }
             if (container is { } info)
             {
                 var group = new GroupCard(Row(LabeledRow(AppStrings.SettingsMemory_Container_Current, Gb(info.ContainerLimitBytes))));
                 if (info.HostTotalBytes is not null) group.Add(Row(LabeledRow(AppStrings.SettingsMemory_Container_Host, Gb(info.HostTotalBytes))));
-                var running = watching || info.Busy;
+                var running = watching.Sending || info.Busy;
                 if (info.Supported) group.Add(Number(AppStrings.SettingsMemory_Container_Hint, containerText, box => containerBox = box, !running));
                 body.Children.Add(FormSection(AppStrings.SettingsMemory_Container_Heading, group, AppStrings.SettingsMemory_Container_Footer));
                 if (!info.Supported) body.Children.Add(Banner(AppStrings.SettingsMemory_Container_Unsupported));
@@ -195,11 +196,11 @@ public sealed partial class SettingsWindow
                     if (shown.Phase == "failed" && shown.Error is { Length: > 0 } code) body.Children.Add(Text(AppStrings.SettingsMemory_Cause(code), 13, Secondary, null, new Thickness(0, 2, 0, 0)));
                     if (shown.RollbackText is { } rollback) body.Children.Add(Text(rollback, 13, Secondary, null, new Thickness(0, 2, 0, 0)));
                 }
-                if (offline) body.Children.Add(Text(AppStrings.SettingsMemory_Waiting, 13, Secondary, null, new Thickness(0, 6, 0, 0)));
+                if (offline.Stale) body.Children.Add(Text(AppStrings.SettingsMemory_Waiting, 13, Secondary, null, new Thickness(0, 6, 0, 0)));
                 if (containerFailure is not null) body.Children.Add(Banner(containerFailure));
                 if (info.Supported) body.Children.Add(Action(AppStrings.SettingsMemory_Apply, () => _ = ApplyAsync(), !running));
             }
-            if (!loading && retry is null && (record is null || container is null)) body.Children.Add(Action(AppStrings.SettingsMemory_Reload, Reload));
+            if (!loading.Sending && retry is null && (record is null || container is null)) body.Children.Add(Action(AppStrings.SettingsMemory_Reload, Reload));
         }
 
         await LoadAsync();

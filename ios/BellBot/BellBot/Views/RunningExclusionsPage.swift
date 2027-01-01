@@ -5,8 +5,10 @@ import SwiftUI
 struct RunningExclusionsPage: View {
     @EnvironmentObject private var store: AppStore
     @EnvironmentObject private var home: SettingsHomeState
-    @State private var removing: String?
-    @State private var confirming: RunningExclusionEntry?
+    @StateObject private var machine = StateMachineRunner("exclusion-removal.machine.json")
+    /// The entry the dialog asks about, then the one being removed.
+    @State private var chosen: RunningExclusionEntry?
+    private var removing: String? { machine.isIn("removing") ? chosen?.id : nil }
     @State private var notice: String?
 
     var body: some View {
@@ -27,8 +29,8 @@ struct RunningExclusionsPage: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .task { await home.loadExclusions() }
-        .confirmationDialog("「\(confirming?.words ?? "")」を一覧から外しますか？", isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }),
-                            titleVisibility: .visible, presenting: confirming) { entry in
+        .confirmationDialog("「\(chosen?.words ?? "")」を一覧から外しますか？", isPresented: Binding(get: { machine.isIn("confirming") }, set: { if !$0 { machine.take("CANCEL") } }),
+                            titleVisibility: .visible, presenting: chosen) { entry in
             Button("一覧から外す", role: .destructive) { Task { await remove(entry) } }
         } message: { _ in
             Text("外すと、この処理が動いている間はまた作業中に数えます。")
@@ -47,7 +49,7 @@ struct RunningExclusionsPage: View {
                     if let approvedAt = entry.approvedAt { line("承認", dateTime(approvedAt)) }
                     if let reason = entry.reason, !reason.isEmpty { line("理由", reason) }
                     if let from = entry.from { line("提案", name(from) ?? from) }
-                    Button(removing == entry.id ? "外しています…" : "一覧から外す", role: .destructive) { confirming = entry }
+                    Button(removing == entry.id ? "外しています…" : "一覧から外す", role: .destructive) { chosen = entry; machine.take("ASK") }
                         .buttonStyle(.bordered)
                         .disabled(removing != nil)
                         .accessibilityIdentifier("exclusion-remove-\(entry.id)")
@@ -109,8 +111,7 @@ struct RunningExclusionsPage: View {
     }
 
     private func remove(_ entry: RunningExclusionEntry) async {
-        guard removing == nil else { return }
-        removing = entry.id
+        guard machine.take("REMOVE") else { return }
         notice = nil
         do {
             try await store.api.delete("/api/running-exclusions/\(entry.id)")
@@ -120,7 +121,7 @@ struct RunningExclusionsPage: View {
             notice = RunningExclusionsRead.removalFailure(error)
             store.api.diagnostics.report(error, path: "/api/running-exclusions", method: "DELETE", observation: .write)
         }
-        removing = nil
+        machine.take("DONE")
         await home.loadExclusions()
     }
 }

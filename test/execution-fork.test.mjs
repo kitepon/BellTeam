@@ -28,12 +28,12 @@ async function fixture({ launch = args => ({ structuredContent: receiptOf(args) 
   return { root, calls, tracked, transport, member }
 }
 
-test('local fork: fork_from launch, registry while running, answer then delivered then turn end, closed after', async () => {
+test('local fork: fork_from launch, registry while running, answer then delivered, closed after', async () => {
   const { root, calls, tracked, transport, member } = await fixture()
   try {
     const events = []
     const result = await transport.forkInquiry(member, 'question', { forkId: 'f-1', deliveryId: 'd-1',
-      onStatus: async status => events.push(status), onAnswer: async text => events.push(`answer:${text}`), onTurnEnd: () => events.push('end') })
+      onStatus: async status => events.push(status), onAnswer: async text => events.push(`answer:${text}`) })
     assert.deepEqual(result, { delivery: 'running', forkId: 'f-1' })
     const launch = calls.find(call => call.name === 'agent_launch').args
     assert.match(launch.session_name, /^bot-aaaa1111-fork-[0-9a-f]{12}$/u)
@@ -48,7 +48,7 @@ test('local fork: fork_from launch, registry while running, answer then delivere
     assert.equal(rows[0].groupId, 'd-1')
     assert.equal(transport.isIdle(member.id), true, 'the main seat stays idle')
     await Promise.all(tracked)
-    assert.deepEqual(events, ['running', 'answer:the answer', 'delivered', 'end'])
+    assert.deepEqual(events, ['running', 'answer:the answer', 'delivered'])
     assert.deepEqual(calls.at(-1), { name: 'pty_close', args: { session_id: launch.session_name }, options: undefined })
     assert.equal(transport.forkSeat(launch.session_name), null)
     assert.equal(transport.queueItems({}).length, 0)
@@ -82,7 +82,7 @@ test('fork names fit Aiterm while preserving the complete account or fallback pa
 test('a fork is launched with the main\'s saved model and effort (opusplan Bot: Opus in plan mode); a Bot without them passes neither', async () => {
   const withModel = await fixture({ bot: { model: 'opusplan', reasoningEffort: 'high' } })
   try {
-    await withModel.transport.forkInquiry(withModel.member, 'q', { forkId: 'f-m', deliveryId: 'd-m', onStatus: async () => {}, onAnswer: async () => {}, onTurnEnd: () => {} })
+    await withModel.transport.forkInquiry(withModel.member, 'q', { forkId: 'f-m', deliveryId: 'd-m', onStatus: async () => {}, onAnswer: async () => {} })
     const launch = withModel.calls.find(call => call.name === 'agent_launch').args
     assert.equal(launch.model, 'opusplan'); assert.equal(launch.reasoning_effort, 'high')
     assert.equal(Object.hasOwn(launch, 'fast'), false)
@@ -90,7 +90,7 @@ test('a fork is launched with the main\'s saved model and effort (opusplan Bot: 
   } finally { await rm(withModel.root, { recursive: true, force: true }) }
   const plain = await fixture()
   try {
-    await plain.transport.forkInquiry(plain.member, 'q', { forkId: 'f-p', deliveryId: 'd-p', onStatus: async () => {}, onAnswer: async () => {}, onTurnEnd: () => {} })
+    await plain.transport.forkInquiry(plain.member, 'q', { forkId: 'f-p', deliveryId: 'd-p', onStatus: async () => {}, onAnswer: async () => {} })
     const launch = plain.calls.find(call => call.name === 'agent_launch').args
     assert.deepEqual(['model', 'reasoning_effort'].filter(key => Object.hasOwn(launch, key)), [])
     await Promise.all(plain.tracked)

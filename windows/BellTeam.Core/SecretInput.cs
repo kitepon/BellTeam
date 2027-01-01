@@ -71,7 +71,10 @@ public sealed class SecretInputModel
     public SecretInputModel(SecretRequest request) { Request = request; UseOnePassword = request.OpensWithOnePassword; }
     public SecretRequest Request { get; }
     public bool UseOnePassword { get; set; }
-    public KeyListState Keys { get; private set; } = KeyListState.Loading;
+    // secret-keys.machine.json: an event is the name of the state asked for.
+    private readonly StateMachineRunner list = new(StateMachines.Load("secret-keys"));
+    public KeyListState Keys => Enum.Parse<KeyListState>(list.Value.GetValue<string>(), ignoreCase: true);
+    private void Move(KeyListState next) => list.Send(next.ToString().ToLowerInvariant());
     public string Search { get; private set; } = "";
     // The chosen 1Password item (picker) or the typed op:// reference (reference field).
     public string Reference { get; set; } = "";
@@ -116,13 +119,13 @@ public sealed class SecretInputModel
     public string CountLine => OnePasswordKey.CountLine(Shown.Length, Search, Noun);
     public bool HasKeys => Keys == KeyListState.Loaded && loaded.Length != 0;
 
-    public void Loading() => Keys = KeyListState.Loading;
+    public void Loading() => Move(KeyListState.Loading);
     public void KeysLoaded(OnePasswordKey[]? keys)
     {
-        if (keys is null) { Keys = KeyListState.Unsupported; UseOnePassword = false; return; }
-        loaded = OnePasswordKey.Choices(keys, Sudo, ""); Keys = KeyListState.Loaded;
+        if (keys is null) { Move(KeyListState.Unsupported); UseOnePassword = false; return; }
+        loaded = OnePasswordKey.Choices(keys, Sudo, ""); Move(KeyListState.Loaded);
     }
-    public void KeysFailed() => Keys = KeyListState.Failed;
+    public void KeysFailed() => Move(KeyListState.Failed);
     // A selection the search no longer shows is cleared, as on the Web card. The search text is not secret and is never sent.
     public void SetSearch(string search)
     {

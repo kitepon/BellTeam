@@ -109,9 +109,8 @@ test('a first start that cannot run returns unavailable at once and keeps recove
  const snapshot=await controller.start()
  assert.equal(snapshot.available,false);assert.equal(snapshot.phase,'unavailable')
  assert.equal(children.length,1)
- await new Promise(resolve=>setTimeout(resolve,1500))
- assert.ok(children.length>=2,'recovery retried the start by itself')
-},{timeout:5000})
+ while(children.length<2){t.signal.throwIfAborted();await new Promise(resolve=>setTimeout(resolve,10))} // recovery retried the start by itself
+})
 // The mocked clock only moves when the test ticks it, so a tick before the code under test armed its timer is lost and the awaited promise never settles
 // (2026-12-17 CI hang). Tick only after a timer with the wanted delay exists, and always give the real clock back.
 async function withMockTimeout(t,delays,run){
@@ -183,9 +182,7 @@ test('automatic recovery of the adopted child preserves state without parent rec
   const x = await setup(t); await x.controller.start()
   const before = x.controller.snapshot()
   x.children[0].kill('SIGKILL')
-  await new Promise(resolve => setTimeout(resolve, 1400))
-  assert.equal(x.children.length, 2)
-  assert.equal(x.controller.snapshot().available, true)
+  while (!(x.children.length === 2 && x.controller.snapshot().available)) { t.signal.throwIfAborted(); await new Promise(resolve => setTimeout(resolve, 10)) }
   assert.equal(x.controller.snapshot().currentVersionId, before.currentVersionId)
   await x.controller.close()
 })

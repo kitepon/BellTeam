@@ -87,7 +87,7 @@
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>जवाब</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} ने वापस लिया: {1}</value></data>
   <data name="ApprovalsWindow_Answered_4" xml:space="preserve"><value>{0} ने वापस लिया।</value></data>
-  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>, </value></data>
   <data name="ApprovalsWindow_Answered_6" xml:space="preserve"><value>संलग्न: {0}</value></data>
   <data name="ApprovalsWindow_Answered_7" xml:space="preserve"><value>कॉपी हो गया</value></data>
   <data name="ApprovalsWindow_Answered_8" xml:space="preserve"><value>फिर शुरू करने का संदेश कॉपी करें</value></data>

@@ -102,19 +102,16 @@ test('old saved configure request is not reapplied and ready-only null is reject
   assert.equal(f.children[1].signalCode, 'SIGKILL')
 })
 
-test('controller and real ABI2 dispatcher drain the synthetic provider, preserve the registrations and return to matching builtin', { timeout: 10000 }, async t => {
+test('controller and real ABI2 dispatcher drain the synthetic provider, preserve the registrations and return to matching builtin', async t => {
   const initial = off(); initial.apns.enabled = true
   const f = await setup(t, { realDispatcher: true, mode: 'receipt-provider', initial })
   await f.controller.start()
   await f.controller.request('register', { token: 'a'.repeat(64), environment: 'production', server: 'https://bellteam.example', signedTransaction: 'PRIVATE_TRANSACTION', provider: 'apns' })
   const before = await readFile(join(f.root, 'state', 'push-devices.json'))
   await f.controller.request('publish', { type: 'direct', id: 'slow', botId: 'bot-a', senderName: 'Fixture' })
-  for (let attempts = 0; ; attempts++) {
+  for (;;) {
     try { await readFile(join(f.root, 'sent.jsonl')); break }
-    catch (error) {
-      if (attempts >= 200) throw error
-      await new Promise(resolve => setTimeout(resolve, 5))
-    }
+    catch { t.signal.throwIfAborted(); await new Promise(resolve => setTimeout(resolve, 5)) }
   }
   let finished = false
   const updating = f.controller.replace(A).then(() => { finished = true })

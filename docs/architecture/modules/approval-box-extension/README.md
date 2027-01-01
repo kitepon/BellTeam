@@ -118,31 +118,7 @@ A second file `owner-told.json` (same folder, same atomic write) keeps the Owner
 
 A third file `diag.json` (same folder, same atomic write, at most one write per 10 s) keeps the last 100 notable engine facts: `gate` (entitlement changes), `stream_open` / `stream_end` / `stream_error`, `catch_up`, `id_failed` (id, code, ms; once per id and code per 5 min), `owner_scan` (charts, read, deferred, ms, readMsMax, readMsAvg of the chart reads started in that scan; only when slow or deferred) and `refresh_failed`. Ids, codes, counts and times only, no text. It exists because the child's stderr does not reach the Body log; read it first when the engine looks idle.
 
-Link record state machine (self-exits are the retries):
-
-```mermaid
-stateDiagram-v2
-  [*] --> New: pending decision seen, no row
-  New --> Linked: L1/L8 task created or attached (idempotent)
-  New --> Answered: L8 live path: an exact-label answer closes the task in the same pass; recovery path: only an answer that keeps the task open is registered; catch-up: an unlinked exact-label answer inside the relay window is live again
-  New --> New: chart read fails or is unverified (retry the link next tick)
-  Linked --> Answered: answered → start + done, or note only for an answer that keeps the wait open
-  Linked --> Deferred: answered while the task cannot start (pending / blocked): one note (L2)
-  Deferred --> Answered: the task is startable → re-read the answer, start + done (L11, O7); or the task ended / is gone
-  Deferred --> Deferred: task still not startable, or chart read failed (nothing written, retry next scan)
-  Linked --> Closed: cancelled → retire (own dec-* task) or unlink the Lattice mark (attached task, L3, R8)
-  Linked --> Diverged: task ended while decision pending (L6)
-  Diverged --> Answered: decision answered
-  Diverged --> Closed: decision cancelled
-  Answered --> Answered: chart read fails (keep attachment and retry the scan)
-  Answered --> Answered: L12 own approval-k plan's phase closed (phaseClosed), retried while the CLI is unavailable
-  Closed --> Closed: L12 same close after a cancel
-  Answered --> [*]: after 30 days, a verified read confirms the attached task ended or disappeared
-  Closed --> [*]: row removed after 30 days
-  Linked --> Linked: done uncertain, reconcile while the decision stays answered
-  Linked --> [*]: filed: true rows are cancelled and dropped (O4)
-  Linked --> Closed: attached request cancelled by its filer after O6 (the task is not retired)
-```
+The link record states are [link.machine.json](../../../../src/approval-box-extension/link.machine.json). A step that is not proven, or a chart that cannot be read, leaves the row as it is and the next tick retries.
 
 ## 7. Entry points the extension uses (public only)
 
@@ -236,35 +212,11 @@ Limits (the server keeps the answer readable; a BellTeam `delivered` report does
 
 Tests (t5): answer while both sides are down over 60 s, only BellTeam returns → one message; a request with no route → claim 200 and one message; claim reply lost → one message after the lapse; 404 → nothing sent; unknown send → report `failed`, no resend; unreported result sent again after a restart. Server side (t4): a `bellteam` session that ends and returns after hand-over leaves the queued copy in place; `delivered` without attachments leaves the content readable by `get_decision`.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Seen: answered, requester_bot_id is a roster Bot
-  Seen --> Claimed: claim 200 (row written before the send)
-  Seen --> Yielded: claim 409 "not_available" (nothing sent)
-  Seen --> Seen: claim 409 "claimed" or other failure (ask again next tick)
-  Seen --> Legacy: claim 403 (no port)
-  Seen --> Gone: claim 404 (request gone)
-  Seen --> Skipped: answered before since, or older than 24 h
-  Claimed --> ReportDelivered: seat.message accepted
-  Claimed --> ReportFailed: refused, error, unknown or 20 s limit (no resend)
-  Claimed --> Seen: restart before the result (claim again)
-  ReportDelivered --> Sent: carry delivered answered 200/409/403/404
-  ReportDelivered --> ReportDelivered: report failed (retry next tick, survives restart)
-  ReportFailed --> Failed: carry failed answered 200/409/403/404
-  ReportFailed --> ReportFailed: report failed (retry; the claim lapses by itself)
-  Legacy --> Sent: seat.message accepted
-  Legacy --> Gone: Bot no longer exists (permanent refusal)
-  Legacy --> Legacy: other send failure (retry next tick)
-  Sent --> [*]: row dropped after 30 days
-  Yielded --> [*]: after 30 days
-  Failed --> [*]: after 30 days
-  Gone --> [*]: after 30 days
-  Skipped --> [*]
-```
+The states of a ledger row are [relay.machine.json](../../../../src/approval-box-extension/relay.machine.json).
 
 ### L20 recovery
 
-Implemented by `operations.mjs` (identity, receipt judgement) and `core.mjs#execute` (batch store `ops.json`). Parent dispatch: [lattice-child.md](../runtime/lattice-child.md#l20-admission-and-recovery) · [effects 3–5](../runtime/approval-box-extension-child.md) · [L20 scope](../lattice/README.md).
+The states of a step are [step.machine.json](../../../../src/approval-box-extension/step.machine.json). Implemented by `operations.mjs` (identity, receipt judgement) and `core.mjs#execute` (batch store `ops.json`). Parent dispatch: [lattice-child.md](../runtime/lattice-child.md#l20-admission-and-recovery) · [effects 3–5](../runtime/approval-box-extension-child.md) · [L20 scope](../lattice/README.md).
 
 Each decision has at most one batch in `ops.json` (`{version: 1, batches: {<decisionId>: {version, steps: [{key, operationId, at, invocations[], issuedAt?, done?}]}}}`, written atomically beside `links.json`). `execute` writes a step with its operationId before the first send and each invocationId before its send, so a crash after a committed note observes the receipt on the next tick and never writes again. `links.json` (the row and handledVersion) is saved only after every step is proven, then the batch is removed; a crash between the two leaves a fully proven batch that the next tick removes after replanning finds nothing to do. `link` steps keep no operationId: `ownerLinkState` first, `link` only when the state is not `linked`; the call is idempotent and writes no chart.
 
@@ -316,14 +268,6 @@ Why: a Bot must not open a secret input that the Owner cannot see. Every secret 
 
 Other rules: a secret decision is **never** linked to a chart task, never relayed to a seat (F8: it has no answer text) and answerable from every BellTeam 決裁箱 screen (Owner 2026-12-16, after he saw a mirrored card with no field): the view carries `inputMode` (`secret` = Approval Box `input_mode`), the screen draws a masked input with a show/hide toggle plus Submit and Cancel, and `POST /api/approvals/:id/answer` takes `{secret, version}` or `{secretCancelled:true, version}` (contract). The child forwards them to Approval Box `/v1/decisions/:id/answer` as `{secret, version}` or `{secret_cancelled:true, version}` in the one call that carries them: the value is in no file, log, diag record, note, idempotency cache or response, and the answered card then goes through S2 as before (`secret/take`, `secrets.submit`). `settled` rows expire after 30 days like `closed` rows. The scan reads `secrets.sync {after}` (the cursor of the last handled settled event is kept in the same file) and is bounded by the tick's own budget like F9.
 
-State machine of the mirror's row (the request's own states belong to Mika):
-
-```mermaid
-stateDiagram-v2
-  [*] --> Open: S1 pending request mirrored (card created)
-  Open --> Settled: S2 take + submit, S3 cancel in Approval Box, or S4/S5 settled in chat (card cancelled)
-  Open --> [*]: S2 lost take or 410: row becomes refile (attempt + 1), S1 files a fresh card
-  Settled --> [*]: after 30 days
-```
+The states of a mirror row are [secret.machine.json](../../../../src/approval-box-extension/secret.machine.json); the request's own states belong to Mika.
 
 Requests: **R10 Nayuta** (done: contract v0.56, bellteam-client.md: create, cancel and take on the `bellteam` session). **R11 Molly** (parent side, same PR; her files `approval-box-parent-effects.mjs` / `application-services.mjs`): the effects `secrets.sync {after}` giving `{seq, pending: [item], settled: [{seq, id, status: 'submitted' or 'cancelled'}]}` (the parent keeps the last 500 settled events from `usageAssembly.facade.secretRequests.watchLifecycle`; `pending()` gives the list), `secrets.submit {id, value}` and `secrets.cancel {id}` (`usageAssembly.capture('secrets.submit' or 'secrets.cancel', {kind:'owner'})`); `SECRET_REQUEST_CLOSED` reaches the child as the fixed code `APPROVALS_EFFECT_REFUSED`; no value in any log or error text.

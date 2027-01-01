@@ -4,11 +4,12 @@
     <TargetFramework>net10.0</TargetFramework>
     <!-- Same assembly name as the Windows app: BellTeam.Core's InternalsVisibleTo("BellTeam") reaches the same render hooks. -->
     <AssemblyName>BellTeam</AssemblyName>
-    <Version>1.0.24</Version>
+    <Version>1.0.25</Version>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Assets/bellteam-icon.png" LogicalName="BellTeam.png" />
+    <EmbeddedResource Include="*.machine.json;Shared/*.machine.json" LogicalName="%(Filename)%(Extension)" />
     <!-- The Mac app bundles the same three files for its server setup screen. -->
     <EmbeddedResource Include="../../docs/server-installation.md" LogicalName="server-installation.md" />
     <EmbeddedResource Include="../../docs/server-installation.en.md" LogicalName="server-installation.en.md" WithCulture="false" />

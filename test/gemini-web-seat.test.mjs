@@ -5,6 +5,8 @@ import { join } from 'node:path'
 import test from 'node:test'
 
 import { AitermClient, AitermTransport } from '../src/aiterm-transport.mjs'
+import { createRunner } from '../src/diagrams/runner.mjs'
+import inputMachine from '../src/gemini-web-input.machine.json' with { type: 'json' }
 import { HarnessAccounts } from '../src/harness-accounts.mjs'
 
 // gw05 (docs/architecture/modules/execution/gemini-web-seat.md): a gemini-web seat's turn goes to the port, never to Aiterm.
@@ -530,50 +532,6 @@ test('IT-01: the image tray opens at a main turn, flushes after delivered with t
 })
 
 
-test('r50: the turn report waits for the image follow-up and uses the current turn\'s own onTurnEnd', async () => {
-  for (const followUp of ['delivered', 'failed before sent']) {
-    let turns = 0
-    const f = fixture({ run: async () => { if (++turns === 2 && followUp !== 'delivered') throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' }); return { text: 'ok' } } })
-    f.transport.geminiWebSeats.imageTray = { beginTurn: () => turns, discardTurn: async () => {}, forget: async () => {},
-      flushTurn: async () => ({ delivered: turns === 1 ? 4 : 0 }) }
-    const first = [], second = []
-    await f.transport.notify(bot, 'makes images', { onStatus: () => {}, onTurnEnd: window => first.push(window) })
-    await f.transport.idle(bot.id)
-    assert.deepEqual(first, [])
-    const before = f.transport.geminiWebSeats.reports.get(bot.id)
-    await f.transport.notify(bot, 'image follow-up', { onStatus: () => {}, onTurnEnd: window => second.push(window) }).catch(() => {})
-    await f.transport.idle(bot.id)
-    assert.deepEqual(first, [], 'an earlier delivery\'s callback is never called later')
-    assert.equal(second.length, 1, followUp)
-    assert.equal(second[0].startedAt, before)
-    assert.equal(f.transport.geminiWebSeats.reports.size, 0)
-  }
-})
-
-test('r50 B4: an Owner turn reports after its tray step, waits for an image follow-up, and a failed one keeps the pending report', async () => {
-  let delivered = 0, fail = false
-  const f = fixture({ run: async () => { if (fail) throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' }); return { text: '' } } })
-  f.transport.geminiWebSeats.imageTray = { beginTurn: () => 1, discardTurn: async () => {}, forget: async () => {}, flushTurn: async () => ({ delivered }) }
-  const settle = async () => { await f.transport.idle(bot.id); await new Promise(resolve => setImmediate(resolve)) }
-  const windows = []
-  const owner = async () => { await f.transport.turn(bot, 'owner', { onTurnEnd: window => windows.push(window) }).catch(() => {}); await settle() }
-  await owner()
-  assert.equal(windows.length, 1)
-  delivered = 4; windows.length = 0
-  await owner()
-  assert.deepEqual(windows, [])
-  const since = f.transport.geminiWebSeats.reports.get(bot.id)
-  delivered = 0; fail = true
-  await owner()
-  assert.deepEqual(windows, [])
-  assert.equal(f.transport.geminiWebSeats.reports.get(bot.id), since)
-  fail = false
-  await f.transport.notify(bot, 'image follow-up', { onStatus: () => {}, onTurnEnd: window => windows.push(window) })
-  await settle()
-  assert.equal(windows.length, 1)
-  assert.equal(windows[0].startedAt, since)
-})
-
 // gemini-web-seat.md "Rate limit and configured fallback".
 const NOW = Date.parse('2026-12-24T00:00:00Z')
 const limited = resetAt => Object.assign(new Error('limited'), { code: 'GEMINI_WEB_RATE_LIMITED', model: 'carbon', resetAt, notice: 'limit' })
@@ -715,4 +673,15 @@ test('steer: a message with a file attachment keeps the busy refusal', async () 
   await assert.rejects(second, { code: 'BOT_AWAITING_USER' })
   assert.equal(f.steers.length, 0)
   f.finish(); await f.main
+})
+
+test('the input boundary starts the input once, and a halted steer never starts it', () => {
+  const run = events => {
+    let started = 0
+    const input = createRunner(inputMachine, { actions: { inputStarted: () => { started += 1 } } })
+    for (const type of events) input.send({ type })
+    return [input.value, started]
+  }
+  assert.deepEqual(run(['INPUT', 'INPUT', 'HALT']), ['after', 1])
+  assert.deepEqual(run(['HALT', 'INPUT', 'HALT']), ['halted', 0])
 })

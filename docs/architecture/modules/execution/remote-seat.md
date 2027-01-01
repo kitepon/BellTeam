@@ -18,11 +18,11 @@ Claude: the hooks key of `<botDir>/.claude/settings.json` holds, in `PreToolUse`
 
 `BELLTEAM_RATCHET_URL` carries the terminal-side port P only, never the container port: Aiterm rewrites MCP URLs, not environment values. Without P the variable is absent.
 
-| State | Event | Next |
-| --- | --- | --- |
-| any | hooks written | the seat starts with them; the next launch replaces them (idempotent) |
-| any | read, write or writer failure | one stderr line `BellTeam remote seat: ratchet hook not written: <botId>: <code>`; the seat starts; exit: the next launch writes again |
-| no P | `ensure_forward` fails | one stderr line; the seat starts, its hook warns `[custom-rules-unavailable]`; exit: the next launch asks again |
+| When | What happens |
+| --- | --- |
+| Hooks are written | the seat starts with them; the next launch replaces them (idempotent) |
+| A read, write or writer fails | one stderr line `BellTeam remote seat: ratchet hook not written: <botId>: <code>`; the seat starts; exit: the next launch writes again |
+| No P (`ensure_forward` fails) | one stderr line; the seat starts, its hook warns `[custom-rules-unavailable]`; exit: the next launch asks again |
 
 Nothing is blocked by this step. Not verified on a real terminal: hook firing of every family. A `terminal`-route launch needs container Aiterm >= 0.70.191 for a first-time forward.
 
@@ -35,16 +35,6 @@ A Codex launch leaves the static layers in `<botDir>/AGENTS.md`. A later launch 
 Data flow: view `execution_remote_stale_rules` (module.c4).
 
 ### Stale rules file: state
-
-```mermaid
-stateDiagram-v2
-  [*] --> Absent
-  Absent --> BellTeamWritten: Codex launch
-  BellTeamWritten --> BellTeamWritten: Codex launch / removal fails / fork / restart
-  BellTeamWritten --> Absent: non-Codex launch, removed
-  UserWritten --> BellTeamWritten: Codex launch
-  UserWritten --> UserWritten: non-Codex launch / fork / restart
-```
 
 | `<botDir>/AGENTS.md` | Codex launch (own project) | Non-Codex launch (no forkCwd) | Launch with forkCwd |
 | --- | --- | --- | --- |
@@ -119,15 +109,15 @@ Below, `current` / `saved` mean both sets together.
 
 Data flow: view `execution_remote_mcp_resume` (module.c4).
 
-| State | Event | Effect | Next |
-| --- | --- | --- | --- |
-| first attempt (current) | accepted (fresh, or a resume with the same names) | record `current` | running |
-| first attempt | `AGENT_RESUME_CONFLICT`, `saved` != `current` (by name set) | one more launch inside the same `launchWith` (so the key-reload and fresh-after-close launches are covered too), same args, `mcp_config` rebuilt with the saved names (terminal servers: current definition where the name still exists, saved definition otherwise; user tools: the URL built from the saved name); nothing was launched by the refusal | saved attempt |
-| first attempt | `AGENT_RESUME_CONFLICT` with the same names, or `AGENT_RESUME_UNCONFIRMED` / `AGENT_RESUME_FAILED` | unchanged existing handling (no second attempt: a failed resume did start the CLI) | existing |
-| list fails (`userTools.list`) | the session has a record | the current user names are the saved `userMcp`, not none: a resume matches at once and a fresh launch keeps its tools (their URLs do not depend on the list). No record: none | first attempt |
-| saved attempt | accepted | record what was sent; the seat gets the new set at its next fresh launch | running |
-| saved attempt | resume refusal | the refusal had another cause (model, settings): existing handling, whose fresh launch sends `current` | existing |
-| any | other error | unchanged existing handling; the record is not written | existing |
+| When | What happens |
+| --- | --- |
+| The first attempt (`current`) is accepted (fresh, or a resume with the same names) | `current` is recorded |
+| The first attempt answers `AGENT_RESUME_CONFLICT` and `saved` differs from `current` by name set | one more launch inside the same `launchWith` (so the key-reload and fresh-after-close launches are covered too), same args, `mcp_config` rebuilt with the saved names (terminal servers: current definition where the name still exists, saved definition otherwise; user tools: the URL built from the saved name); nothing was launched by the refusal |
+| The first attempt answers `AGENT_RESUME_CONFLICT` with the same names, or `AGENT_RESUME_UNCONFIRMED` / `AGENT_RESUME_FAILED` | the existing handling, with no second attempt: a failed resume did start the CLI |
+| `userTools.list` fails and the session has a record | the current user names are the saved `userMcp`, not none: a resume matches at once and a fresh launch keeps its tools (their URLs do not depend on the list). No record: none |
+| The second attempt (saved names) is accepted | what was sent is recorded; the seat gets the new set at its next fresh launch |
+| The second attempt is refused as a resume | the refusal had another cause (model, settings): the existing handling, whose fresh launch sends `current` |
+| Any other error | the existing handling; the record is not written |
 
 The record is written from the arguments of the accepted launch, `{}` included, on every remote launch. Known limit: when `agent_launch` gets no answer but the seat did start, the record keeps the older names, and the conversation is lost only if the tool set changes again before the next resume.
 
@@ -182,7 +172,9 @@ A remote seat whose CLI gave up on the BellTeam MCP while the entrance was away 
 above). It is brought back by resuming the same conversation, which connects MCP at startup. One rule covers a body swap and a
 route lost outside a swap, because both rebuild the terminal's forward.
 
-Data flow: view `execution_remote_lost_route_resume` (module.c4).
+Data flow: view `execution_remote_lost_route_resume` (module.c4). A failed local `pty_list` does not stop this rule: the rows of `remote` seats are read per machine and judged as usual.
+
+State, per session and route (memory of the transport): [`lost-route-resume.machine.json`](../../../../src/lost-route-resume.machine.json), loaded by `resumeLostRoutes`. The retry time and `closedAt` are data beside the state.
 
 | Contact | Contract |
 | --- | --- |
@@ -192,7 +184,7 @@ Data flow: view `execution_remote_lost_route_resume` (module.c4).
 | Idle | `isIdle` (no BellTeam job) AND `currentTurn` idle AND no configuration change in flight. A working seat waits for a later poll after its turn; nothing interrupts it. |
 | Resume | `pty_close {hibernate:true}` keeps the conversation; `wake` launches the same session name through the ordinary path (prepare -> fresh credential, so the running CLI never keeps a token the store forgot; Known limit above is closed for this path). Aiterm 0.70.41 resumes the hibernated seat with this launch's secret values and rewrites its caller MCP file to the current forward port. |
 | Close timeout (a401b, BugHub 829de1dc, Anchor NOT COMPLETE 2026-11-18, Trony ruling) | The 60 s MCP request limit is not lengthened. A timed-out `pty_close {hibernate:true}` is an unknown outcome, not a refusal: Aiterm kept closing (Bay, fox-windows, 2026-11-18 00:00Z: the lifecycle record says hibernated 1.05 s after the report). BellTeam reads the seat once with `pty_observe`. Only Aiterm's lifecycle state `hibernated` (`pty_observe`: `exists:true`, `state:"hibernated"`, `pane_alive:false`) proves the close finished: no diagnostic, the flow goes on to the wake with `closedAt` set (the same record as a close that returned). `exists:false` or `pane_alive:false` alone prove nothing (they also appear while Aiterm is still stopping, `state:"unknown"`, reason `agent_stopping`). A seat that is plainly open (`exists:true`, pane alive, `state` not `hibernated`/`unknown`) files the diagnostic as for any failed close, with `seat=open` added to its `diagnostic_log`. Any other read (failed, invalid, still stopping) proves nothing: no diagnostic now, the retry after 60 s asks again (one report per route is kept for the first proven failure). Aiterm keeps closing after the client gave up (Elegg, 0.70.72 source: no cancellation reaches the handler); a second close behind a finished one answers `AGENT_HIBERNATE_UNAVAILABLE` (`observation_unconfirmed`), which the designed hold above already treats as "seat answered, wait for its next turn", so the retry never double-closes. Why the close takes about 60 s on Windows (Elegg, estimate): hibernate force-stops the process tree, `TERM`/`HUP` do not end a ConPTY console process (5 s grace each), and each signal starts heavy `pwsh` reads; no 60 s bound exists in Aiterm, the 60 s is BellTeam's SDK request wait. Same class as the designed-hold correction (#1564): a success is no longer reported as a failure. The delivery recovery `close_and_wake` (local or remote, [delivery-details](../../delivery-details.md)) does the same one read when its hibernate close goes unanswered: `hibernated` wakes the seat and sends once; anything else fails the delivery with nothing typed (BugHub 8c23f7cd r4). |
-| Failures | No give-up. `AGENT_BUSY` and `AGENT_HIBERNATE_UNAVAILABLE` (read from `_meta["aiterm/error_code"]`) are answers about the seat itself (background work Aiterm will not kill, no resume recipe for this launch); asking again on the next poll gets the same answer, so the close is held until the seat's next turn: a poll that sees the Bot not idle (BellTeam job or a running turn) re-arms it for the next idle poll. This hold is the designed path and leaves on its own, so it files no diagnostic (2026-11-15, BugHub 829de1dc: every body restart gives each remote seat a new route, and the report reopened the case each time). Before 2026-11-13 AGENT_BUSY was retried on every idle poll, which closed an idle seat with MCP helper processes every ~5 s for ever (Rapi bot-ed14f4f7 on the Mac, `background_work_or_unknown`). A terminal that is not reachable (the reachability codes of remote-seats.mjs: `TERMINAL_UNAVAILABLE`, `UNREACHABLE`, `CREDENTIAL_*` …) is the designed wait too: retried after 60 s, no diagnostic (BugHub 829de1dc, 2026-12-09: `stage=wake reason=TERMINAL_UNAVAILABLE`; the reachability notice already tells the Owner). Any other failure (refusal, transient, unclassified): retried after 60 s while the rule still holds, one `REMOTE_SEAT_RESUME_REFUSED` diagnostic per route and stage (module `execution`, detail only in `diagnostic_log` = `bot=<id> stage=close|wake reason=<Aiterm error code or none> message=<first 300 chars>`; registered by the diagnostics module). If `pty_close` succeeded and `wake` failed, the seat is hibernated and its row may be gone, so a per-session record `{closedAt, retryAt}` (memory) drives a wake-only retry every 60 s while the Bot is idle. |
+| Failures | No give-up. `AGENT_BUSY` and `AGENT_HIBERNATE_UNAVAILABLE` (read from `_meta["aiterm/error_code"]`) are answers about the seat itself (background work Aiterm will not kill, no resume recipe for this launch); asking again on the next poll gets the same answer, so the close is held until the seat's next turn: a poll that sees the Bot not idle (BellTeam job or a running turn) re-arms it for the next idle poll. An Owner pause or stop (`AI_GLOBAL_PAUSED`, `BOT_STOPPED`) ending the resume files no diagnostic either; the ordinary retry resumes the seat once it is lifted. This hold is the designed path and leaves on its own, so it files no diagnostic (2026-11-15, BugHub 829de1dc: every body restart gives each remote seat a new route, and the report reopened the case each time). Before 2026-11-13 AGENT_BUSY was retried on every idle poll, which closed an idle seat with MCP helper processes every ~5 s for ever (Rapi bot-ed14f4f7 on the Mac, `background_work_or_unknown`). A terminal that is not reachable (the reachability codes of remote-seats.mjs: `TERMINAL_UNAVAILABLE`, `UNREACHABLE`, `CREDENTIAL_*` …) is the designed wait too: retried after 60 s, no diagnostic (BugHub 829de1dc, 2026-12-09: `stage=wake reason=TERMINAL_UNAVAILABLE`; the reachability notice already tells the Owner). Any other failure (refusal, transient, unclassified): retried after 60 s while the rule still holds, one `REMOTE_SEAT_RESUME_REFUSED` diagnostic per route and stage (module `execution`, detail only in `diagnostic_log` = `bot=<id> stage=close|wake reason=<Aiterm error code or none> message=<first 300 chars>`; registered by the diagnostics module). If `pty_close` succeeded and `wake` failed, the seat is hibernated and its row may be gone, so a per-session record `{closedAt, retryAt}` (memory) drives a wake-only retry every 60 s while the Bot is idle. |
 | Harness | grok / cursor have no resume: untouched. |
 | Self-exit | The turn hold (named protection: Aiterm's own refusal to kill background work or a seat it cannot resume; BellTeam does not hammer it) ends when the seat runs a turn (any delivery or its own turn), when any launch moves `capturedAt` past `route_since`, or when the forward is rebuilt (new `route_since` = new key). Otherwise no guard: the resumed launch moves `capturedAt` past `route_since`, so the rule is false on the next poll. The wake record ends when our wake succeeds or when any launch of that session (ordinary wake on a delivery, explicit restart) records a `capturedAt` after `closedAt`. A body restart empties both maps: a seat left hibernated then wakes by the ordinary wake of its next delivery; a seat with a row is judged by the rule again. |
 
@@ -200,14 +192,9 @@ Data flow: view `execution_remote_lost_route_resume` (module.c4).
 
 One switch, one place: `AitermTransport.wakeNow` (main seat) and `forkInquiry` (fork seat) add `settings_env: {CLAUDE_CODE_EXPERIMENTAL_CODE_MODE: '1'}` to the `agent_launch` args when the harness is `claude-code` (Aiterm >= 0.70.76 writes it into the per-launch `claude-settings.json` env on every machine and keeps it in the resume template, so a resume keeps Code Mode). Local and remote seats use the same args; no per-machine or per-seat switch and no hand edit of any settings file. Other harnesses get nothing.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Launch: agent_launch + settings_env
-  Launch --> Seat: accepted (banner shows Code Mode)
-  Launch --> Fallback: REMOTE_AITERM_TOO_OLD (terminal Aiterm < 0.70.76) or AGENT_STARTUP_BLOCKED (Code Mode first-start confirm)
-  Fallback --> Seat: ONE more agent_launch without settings_env (no loop) + launch notice CODE_MODE_SKIPPED
-  Fallback --> Failed: the second launch also refused: the ordinary launch failure
-```
+One `agent_launch` carries `settings_env`. When Aiterm refuses it with `REMOTE_AITERM_TOO_OLD` (terminal Aiterm < 0.70.76) or `AGENT_STARTUP_BLOCKED` (Code Mode first-start confirm), exactly one more `agent_launch` goes without it (no loop) with the launch notice `CODE_MODE_SKIPPED`; if that one is refused too, it is the ordinary launch failure.
+
+Data flow: view `execution_machine_harness` (module.c4).
 
 Protects: a remote seat must not stop launching because its terminal lacks the newer Aiterm or has not answered Code Mode's one-time confirm (give-up-is-a-guard). `launchWithCodeMode` is the only place that reads the two refusal names (the error code, `aitermErrorCode`, `launchRefusal.code` or the message). The credential of the first launch is reused: Aiterm refuses before any value is sent (too old) or closed the seat it created itself (blocked). Self-exit: the notice (`RemoteSeats.codeModeSkipped`: names the terminal and the one step, update Aiterm or answer the Code Mode screen once) is cleared by the next successful launch (`RemoteSeats.launched`), and that launch carries `settings_env` again. Elegg's a442h (Aiterm answers exactly that confirm when this `settings_env` was passed) removes the second cause with no change here.
 
@@ -219,20 +206,13 @@ One switch, one place: `claudeLaunch(harness)` in `src/aiterm-transport.mjs`, us
 
 Receipts and rows of a `claude-machine` seat (agent_launch result, pty_list rows, pty_observe, dispatch and steer receipts) carry `harness: 'claude-machine'`; BellTeam's own records keep the member's `claude-code` (`seatHarnesses`, runtime launch record, current work targets), and every validator of an Aiterm value reads `claude-machine` as `claude-code` (`baseHarness`, one function in `agent-launch-error.mjs`: the seat rows of current work, the goal result's `harness` (the native goal's own `kind` stays `claude-code`, Elegg), launch errors, the limit-end rows and the `agent_configure` result, whose `provider` stays `claude`). A resume of a previously active seat (`resumePreviouslyActive`) names the harness its launch record says (`machine: true` -> `claude-machine`), so a restart never changes the mode of a seat. If the Aiterm does not list the harness (`AGENT_HARNESS_UNAVAILABLE`, a body newer than its Aiterm), the resume answers the typed `RESUME_CAPABILITY_UNAVAILABLE` like any resume Aiterm cannot do, and the existing fresh continuation wakes the seat through the one fallback above (TUI, notice).
 
-```mermaid
-stateDiagram-v2
-  [*] --> Probe: agent_launch with harness claude-machine (selector seat only)
-  Probe --> Fallback: the Aiterm in the container does not list claude-machine in agent_launch's harness enum (AGENT_HARNESS_UNAVAILABLE, nothing was sent)
-  Probe --> Launch: listed
-  Launch --> Machine: accepted, receipt harness is claude-machine
-  Launch --> Fallback: REMOTE_AITERM_TOO_OLD (terminal below 0.70.85, raised before anything is sent) or AGENT_MACHINE_UNAVAILABLE (the CLI did not come up in machine mode, Aiterm closed the half-made session)
-  Launch --> NotMachine: accepted but the receipt harness is not claude-machine
-  Fallback --> Tui: ONE more agent_launch with harness claude-code (its own single Code Mode fallback applies) + notice MACHINE_MODE_SKIPPED
-  NotMachine --> Tui: no relaunch (the seat is up); notice MACHINE_MODE_SKIPPED
-  Fallback --> Failed: the second launch also refused: the ordinary launch failure
-  Machine --> [*]: launch record machine true
-  Tui --> [*]: launch record without machine
-```
+Data flow: view `execution_machine_harness` (module.c4). Where the launch does not end in machine mode:
+
+| Where | What follows |
+| --- | --- |
+| the container's Aiterm does not list `claude-machine` (`AGENT_HARNESS_UNAVAILABLE`, nothing sent), `REMOTE_AITERM_TOO_OLD` (terminal below 0.70.85, nothing sent) or `AGENT_MACHINE_UNAVAILABLE` (the CLI did not come up in machine mode, Aiterm closed the half-made session) | one more `agent_launch` with `claude-code` (with its own single Code Mode fallback) and the notice `MACHINE_MODE_SKIPPED`; refused again: the ordinary launch failure |
+| accepted, but the receipt harness is not `claude-machine` | no relaunch (the seat is up); notice `MACHINE_MODE_SKIPPED`; the launch record has no `machine` |
+| accepted with `claude-machine` | the launch record has `machine: true` |
 
 Protects: a seat must not stop launching because of the new mode (give-up-is-a-guard). `launchWithMachine` is the only place that reads the three refusal names (error code, `aitermErrorCode`, `launchRefusal.code` or the message). The probe is `AitermClient.call`'s, as for `fork_from` and `require_existing_resume`: one `tools/list` read of the container's Aiterm, the answer decides before anything is sent (an older local Aiterm would fail the call with an MCP validation error on `harness`, with no Aiterm code, so BellTeam asks the schema instead of guessing from that error). Self-exit: the notice is cleared by the next machine launch that Aiterm confirms (`machineNotices` for a local seat, `RemoteSeats` notices for a terminal seat; both are read by `seatLaunch`), and that launch asks for the machine harness again. The receipt is the truth about the mode: `structuredContent.harness: 'claude-machine'` of the launch result. The launch record (`runtime-launches.json`) carries `machine: true` only for a seat Aiterm confirmed; the Bot screen view reads it (screen-observation.md). A live or hibernated seat is never closed to change mode (contract 4).
 
@@ -269,19 +249,7 @@ An edit to the terminal's `workspaceRoot` changes the current Members projection
 
 ## Pending delivery while the terminal is away (Owner ruling 2026-11-09 13:38)
 
-```mermaid
-stateDiagram-v2
-  [*] --> Queued: conversation saved original ID
-  Queued --> Preparing: drain -> wakeNow
-  Preparing --> Launched: target + context + credential + agent_launch ready
-  Preparing --> Failed: not_started (terminals / members / ingress / Aiterm terminal codes): onStatus failed + remote-seat not-started proof
-  Preparing --> Failed: agent_launch ended in the 60 s MCP request limit (-32001) -> TERMINAL_UNRESPONSIVE (prompt-free launch: nothing typed)
-  Failed --> Queued: durable receipt sees the proof bound to this deliveryId + target (integration message-receipt.md)
-  Launched --> Delivered: pty_send accepted (same ID once)
-  Queued --> Preparing: terminals watch reachable -> RemoteSeats.available -> emitQueue(botId) -> drain
-  Queued --> Preparing: next drain of the member's queue (its next delivery or launch; Claude auth not ready / Aiterm launch refusal)
-  Delivered --> Delivered: lost SSH is not a seat end; calls by session reconnect (Aiterm)
-```
+Data flows: views `execution_remote_launch` and `execution_remote_not_started` (module.c4). The conversation saves the original ID and the delivery goes out once under that ID: a lost SSH link after `pty_send` is accepted is not a seat end, and later calls by session reconnect (Aiterm).
 
 Not-started codes and their exits. The delivery does call `onStatus('failed')` (history shows the attempt) and rejects; the error carries the remote-seat not-started proof below, and the durable receipt (Molly, integration) turns the same ID back to `queued` only on that proof. No timer, no AI polling, no new queue, no immediate wake: the exit column is what drains it again.
 

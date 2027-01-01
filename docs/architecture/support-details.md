@@ -26,20 +26,7 @@
 
 ## 診断：観測、集約、調査注記を分ける
 
-```mermaid
-flowchart TD
-  IOS["Apple診断 POST"] --> Record["Diagnostics.record<br/>種別・module・重大度・log検証"]
-  HTTP["HTTPの未処理失敗"] --> Classify["respondHttpError<br/>既知 / 秘密 / 一般500を分ける"]
-  Classify --> Context["安全な要求種別・typed観測"]
-  Context --> Record
-  Services["設定・通知等の失敗"] --> Record
-  Record --> Group["fingerprint集約<br/>回数・最終log・open/resolved"]
-  Group --> Save["logs/diagnostics.jsonへ保存"]
-  Save --> List["管理HTTPの読取一覧"]
-  Investigate["調査のresolve / reopen / note"] --> Update["updateInvestigation<br/>原診断を保持して処置"]
-  Update --> Save
-  Save --> Header["一般HTTP500だけ<br/>相関3headerを返す"]
-```
+図は診断の担当（Signal）の正本に置く。
 
 `createControlApi`はIOS_受付、`respondHttpError`は本体HTTP、設定/通知の各サービスは固定codeで`record`を呼ぶ。`diagnosticReportContext`がlogから安全な分類を抽出し、同fingerprintの後発はcountを増やし再openする。診断原文・相関と、調査で分かったことを同じ値に上書きしない。
 

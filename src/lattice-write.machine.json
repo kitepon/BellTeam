@@ -1,0 +1,67 @@
+{
+  "id": "integration-lattice-write",
+  "version": "1",
+  "initial": "queued",
+  "states": {
+    "queued": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Waiting for its lane. Ends when it is sent, refused or dropped (answered), or the seat answer timer passes.",
+      "on": {
+        "SEND": {
+          "target": "sent"
+        },
+        "ANSWER_TIMER": {
+          "target": "pending"
+        },
+        "ANSWER": {
+          "target": "done"
+        }
+      }
+    },
+    "pending": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The seat was told LATTICE_WRITE_PENDING and the write keeps its place in the queue. Ends when it is sent or refused.",
+      "on": {
+        "SEND": {
+          "target": "late"
+        },
+        "ANSWER": {
+          "target": "done"
+        }
+      }
+    },
+    "sent": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "In the child. Ends with the real answer or the seat answer timer.",
+      "on": {
+        "ANSWER_TIMER": {
+          "target": "late"
+        },
+        "ANSWER": {
+          "target": "done"
+        }
+      }
+    },
+    "late": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "In the child, the seat already told PENDING: the real outcome goes to the seat as one message. Ends with the child answer or exit.",
+      "on": {
+        "ANSWER": {
+          "target": "done"
+        }
+      }
+    },
+    "done": {
+      "type": "final",
+      "description": "Answered."
+    }
+  }
+}

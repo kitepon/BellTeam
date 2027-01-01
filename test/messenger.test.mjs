@@ -54,11 +54,9 @@ test('sendmessageは自然な宛名と本文だけを配達し、識別情報は
     ]),
     transport,
     logPath: join(root, 'direct.jsonl'),
-    onTurnEnd: turn => turns.push(turn),
     now: () => '2026-08-31T00:00:00.000Z',
     deliveryId: () => 'delivery-1',
   })
-  const turns = []
 
   const result = await messenger.sendmessage({ from: 'bell-grok-a', target: 'bell-grok-b', message: '応答してくれ' })
 
@@ -66,10 +64,8 @@ test('sendmessageは自然な宛名と本文だけを配達し、識別情報は
   assert.equal(calls[0][1], 'bell-grok-b')
   assert.equal(calls[0][2], `「あかり」からあなたへ次のメッセージが届いています。\n\n${RECEIVER_LINE}\n\n応答してくれ`)
   assert.doesNotMatch(calls[0][2], /bell-grok-a|delivery-1|調査主任|調査担当/u)
-  const { onStatus, onInterim, onAnswer, onTurnEnd, onSummary, ...options } = calls[0][3]
+  const { onStatus, onInterim, onAnswer, onSummary, ...options } = calls[0][3]
   assert.equal(typeof onSummary, 'function')
-  onTurnEnd({ startedAt: 's', endedAt: 'e' })
-  assert.deepEqual(turns, [{ botId: 'bell-grok-b', context: 'direct', startedAt: 's', endedAt: 'e' }])
   assert.deepEqual(options, {
     images: [],
     queue: {
@@ -202,31 +198,15 @@ test('ユーザーからBotへはAitermの確定回答を自動で会話へ記�
       async turn(target, text) { calls.push(['turn', target.id, text]); return '順調です' },
     },
     logPath: join(root, 'direct.jsonl'),
-    onTurnEnd: turn => turns.push(turn),
     now: () => '2026-08-31T01:00:00.000Z',
     deliveryId: () => 'delivery-user-1',
   })
-  const turns = []
 
   await messenger.userTurn({ target: bot.id, message: '進捗を教えて' })
 
   assert.equal(calls[0][0], 'turn')
   const records = (await readFile(join(root, 'direct.jsonl'), 'utf8')).trim().split('\n').map(JSON.parse)
   assert.deepEqual(records.map(record => record.message), ['進捗を教えて', '順調です'])
-  // 返事を記録してから、そのターンの報告漏れを確かめる。
-  assert.deepEqual(turns, [{ botId: bot.id, context: 'owner', startedAt: '2026-08-31T01:00:00.000Z', endedAt: '2026-08-31T01:00:00.000Z' }])
-})
-
-test('実行中のターンへ差し込んだユーザー送信は、そのターンとして確かめない', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'bellteam-user-steer-'))
-  const bot = { id: 'bot-a', name: 'あかり', role: '調査担当' }
-  const turns = []
-  const messenger = new BellTeamMessenger({
-    bots: new Map([[bot.id, bot]]), transport: { async turn() { return { delivery: 'steered' } } },
-    logPath: join(root, 'direct.jsonl'), onTurnEnd: turn => turns.push(turn),
-  })
-  assert.equal((await messenger.userTurn({ target: bot.id, message: 'ついでにこれも' })).delivery, 'steered')
-  assert.deepEqual(turns, [])
 })
 
 test('ターン中の合間の言葉は受け取ったBotの会話画面の記録になり、確定回答と取り違えない', async () => {
@@ -416,10 +396,9 @@ test('通常ターン中にBotがuserへ送った行は別の発言として残�
 test('Botが回答を空で終えたターンは、空の発言を会話へ足さない', async () => {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-user-empty-'))
   const bot = { id: 'bot-a', name: 'あかり', role: '調査担当' }
-  const turns = []
   const messenger = new BellTeamMessenger({
     bots: new Map([[bot.id, bot]]), transport: { async turn() { return ' \n' } },
-    logPath: join(root, 'direct.jsonl'), onTurnEnd: turn => turns.push(turn.botId),
+    logPath: join(root, 'direct.jsonl'),
     deliveryId: (() => { let id = 0; return () => `delivery-${++id}` })(),
   })
 
@@ -428,7 +407,6 @@ test('Botが回答を空で終えたターンは、空の発言を会話へ足�
   const records = (await readFile(join(root, 'direct.jsonl'), 'utf8')).trim().split('\n').map(JSON.parse)
   assert.deepEqual(records.map(record => record.message), ['記録だけしておいて'])
   assert.deepEqual(result, { delivery: 'delivered', delivery_id: 'delivery-1', from: bot.id, target: 'user', reply: null })
-  assert.deepEqual(turns, [bot.id])
 })
 
 test('Botがuserへ送ってから回答を空で終えたターンは、送った行だけを残し空の返信を足さない', async () => {

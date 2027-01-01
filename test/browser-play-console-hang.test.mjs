@@ -49,8 +49,8 @@ test('「このページを離れますか」ダイアログは自動で答え�
   const { targetId } = await driver.createTab('https://example.org/')
   const nav = sc.log.find(m => m.method === 'Page.navigate')
   assert.ok(nav)
-  await new Promise(r => setTimeout(r, 50))
-  const handled = sc.log.find(m => m.method === 'Page.handleJavaScriptDialog')
+  let handled // the driver's answer crosses a real socket; a hang ends at the suite's limit
+  while (!(handled = sc.log.find(m => m.method === 'Page.handleJavaScriptDialog'))) { t.signal.throwIfAborted(); await new Promise(r => setTimeout(r, 10)) }
   assert.deepEqual([handled.params.accept, handled.sessionId], [true, 'S1'])
   assert.equal(targetId, 'T1')
   await driver.close()
@@ -58,7 +58,8 @@ test('「このページを離れますか」ダイアログは自動で答え�
 
 test('答えないCDP呼び出しはBROWSER_CDP_TIMEOUTで終わる', async t => {
   const sc = await fakeSidecar(t, msg => (msg.method === 'Runtime.evaluate' ? undefined : base(msg) ?? {}))
-  const driver = await sc.driver({ cdpTimeoutMs: 80 })
+  // createTab's real calls must answer inside this limit too, so it is not a few tens of ms.
+  const driver = await sc.driver({ cdpTimeoutMs: 5000 })
   await driver.createTab('https://example.org/')
   await assert.rejects(driver.snapshot('T1'), { code: 'BROWSER_CDP_TIMEOUT', status: 504 })
   await driver.close()
@@ -69,12 +70,12 @@ test('drv-cdp-closed: 閉じたCDP接続への送信と途中の切断は20秒�
     if (msg.method === 'Page.reload') { conn.close(); return undefined }
     return base(msg) ?? {}
   })
-  const driver = await sc.driver({ cdpTimeoutMs: 5000 })
+  const driver = await sc.driver({ cdpTimeoutMs: 60_000 })
   await driver.createTab('https://example.org/')
   const t0 = Date.now()
   await assert.rejects(driver.reload('T1'), { code: 'BROWSER_CDP_CLOSED', status: 502 })
   await assert.rejects(driver.createTab('https://example.org/'), { code: 'BROWSER_CDP_CLOSED', status: 502 })
-  assert.ok(Date.now() - t0 < 1000)
+  assert.ok(Date.now() - t0 < 20_000) // the real requirement: a closed link is not waited out for 20 s
 })
 
 test('clickは見つからない・ページ内エラー・指定なしをエラーで返し、見つかれば実マウスで押す。snapshotは件数を受ける', async t => {

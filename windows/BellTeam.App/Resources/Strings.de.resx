@@ -87,7 +87,7 @@
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Antwort</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} hat die Anfrage zurückgezogen: {1}</value></data>
   <data name="ApprovalsWindow_Answered_4" xml:space="preserve"><value>{0} hat die Anfrage zurückgezogen.</value></data>
-  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>, </value></data>
   <data name="ApprovalsWindow_Answered_6" xml:space="preserve"><value>Anhänge: {0}</value></data>
   <data name="ApprovalsWindow_Answered_7" xml:space="preserve"><value>Kopiert</value></data>
   <data name="ApprovalsWindow_Answered_8" xml:space="preserve"><value>Fortsetzungstext kopieren</value></data>

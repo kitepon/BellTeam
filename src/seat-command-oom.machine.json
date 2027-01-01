@@ -1,0 +1,50 @@
+{
+  "id": "runtime-seat-command-oom",
+  "version": "1",
+  "initial": "inherited",
+  "states": {
+    "inherited": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "oom_score_adj is the 1000 that seat-exec set. Ends when the command is spawned, or when the launch is marked to keep 0.",
+      "on": {
+        "MARKED_LAUNCH": {
+          "target": "marked"
+        },
+        "COMMAND_SPAWNED": {
+          "target": "kept"
+        },
+        "COMMAND_ENDED": {
+          "target": "ended"
+        }
+      }
+    },
+    "marked": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A launch marked BELLTEAM_OOM_BIAS=0: the wrapper wrote 0, the tree has 0, the wrapper is not rewritten. Ends with the command.",
+      "on": {
+        "COMMAND_ENDED": {
+          "target": "ended"
+        }
+      }
+    },
+    "kept": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The command tree holds 1000 and the wrapper wrote 500 to itself. Ends with the command.",
+      "on": {
+        "COMMAND_ENDED": {
+          "target": "ended"
+        }
+      }
+    },
+    "ended": {
+      "type": "final",
+      "description": "The command ended or the wrapper was stopped."
+    }
+  }
+}

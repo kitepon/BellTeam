@@ -25,14 +25,18 @@ public sealed class ScreenInputModel(BellApi api, string botId, Action<Exception
     public const string UnsupportedCode = "SCREEN_APPROVAL_UNSUPPORTED";
     public const string FailedCode = "SCREEN_INPUT_FAILED";
     private readonly TimeSpan feedbackTime = feedback ?? TimeSpan.FromSeconds(1.2);
-    private bool approvalFailureReported, retired;
+    // screen-input.machine.json: the one send in flight, what the server can do, and one report per failure streak.
+    private readonly StateMachineRunner machine = new(StateMachines.Load("screen-input"));
+    private bool Is(string region, string state) => machine.Value[region]!.GetValue<string>() == state;
+    private string? pressed;
+    private bool retired;
     private CancellationTokenSource? feedbackTask;
-    public bool Available { get; private set; } = true;
-    public string? SendingKey { get; private set; }
+    public bool Available => Is("server", "available");
+    public string? SendingKey => Is("send", "sending") ? pressed : null;
     public string? SentKey { get; private set; }
     public string? Notice { get; private set; }
     public ScreenApproval? Approval { get; private set; }
-    public bool ApprovalUnsupported { get; private set; }
+    public bool ApprovalUnsupported => Is("approval", "unsupported");
     // What the banner shows: an unsupported answer hides it while the keys stay.
     public ScreenApproval? Banner => ApprovalUnsupported ? null : Approval;
     // Every failure the Mac would send to diagnostics: the owner never sees these.
@@ -49,7 +53,7 @@ public sealed class ScreenInputModel(BellApi api, string botId, Action<Exception
     public async Task SendKeyAsync(string key)
     {
         if (!Available || SendingKey is not null) return;
-        SendingKey = key; SentKey = null; Notice = null; Raise();
+        pressed = key; machine.Send("SEND"); SentKey = null; Notice = null; Raise();
         try
         {
             await api.PostAsync<ScreenKeyAck>(Path("key"), new { key });
@@ -57,7 +61,7 @@ public sealed class ScreenInputModel(BellApi api, string botId, Action<Exception
             Succeeded(key);
         }
         catch (Exception error) { await HandleAsync(error, Path("key"), "POST"); }
-        finally { SendingKey = null; Raise(); }
+        finally { machine.Send("SENT"); Raise(); }
     }
 
     /// <summary>Called on every screen refresh, whatever the last answer was: no state here stops the probing.
@@ -68,17 +72,17 @@ public sealed class ScreenInputModel(BellApi api, string botId, Action<Exception
         {
             var result = await api.GetAsync<ScreenApproval>(Path("approval"), token);
             if (retired) return;
-            Available = true; ApprovalUnsupported = false; approvalFailureReported = false;
+            machine.Send("AVAILABLE"); machine.Send("READABLE"); machine.Send("CLEAR");
             Approval = result.IsRequired ? result : null;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-        catch (BellApiException error) when (Is(error, 503, UnavailableCode)) { Available = false; Approval = null; }
+        catch (BellApiException error) when (Is(error, 503, UnavailableCode)) { machine.Send("UNAVAILABLE"); Approval = null; }
         catch (BellApiException error) when (Is(error, 409, SeatAbsentCode)) { Approval = null; }
-        catch (BellApiException error) when (Is(error, 422, UnsupportedCode)) { Approval = null; ApprovalUnsupported = true; }
+        catch (BellApiException error) when (Is(error, 422, UnsupportedCode)) { Approval = null; machine.Send("UNSUPPORTED"); }
         catch (BellApiException error) when (error.RequiresLogin) { }
         catch (Exception error)
         {
-            if (!approvalFailureReported) { approvalFailureReported = true; Report(error, Path("approval"), "GET"); }
+            if (Is("report", "unreported")) { machine.Send("REPORT"); Report(error, Path("approval"), "GET"); }
         }
         Raise();
     }
@@ -86,7 +90,7 @@ public sealed class ScreenInputModel(BellApi api, string botId, Action<Exception
     public async Task RespondAsync(string decision)
     {
         if (!Available || SendingKey is not null || Approval is not { PromptDigest: { } digest }) return;
-        SendingKey = "approval:" + decision; Notice = null; Raise();
+        pressed = "approval:" + decision; machine.Send("SEND"); Notice = null; Raise();
         try
         {
             await api.PostAsync<ScreenApprovalAck>(Path("approval"), new { decision, promptDigest = digest });
@@ -94,7 +98,7 @@ public sealed class ScreenInputModel(BellApi api, string botId, Action<Exception
             Approval = null; Succeeded("approval:" + decision);
         }
         catch (Exception error) { await HandleAsync(error, Path("approval"), "POST"); }
-        finally { SendingKey = null; Raise(); }
+        finally { machine.Send("SENT"); Raise(); }
     }
 
     private void Succeeded(string id)
@@ -114,9 +118,9 @@ public sealed class ScreenInputModel(BellApi api, string botId, Action<Exception
         if (retired) return;
         switch (error)
         {
-            case BellApiException known when Is(known, 503, UnavailableCode): Available = false; break;
+            case BellApiException known when Is(known, 503, UnavailableCode): machine.Send("UNAVAILABLE"); break;
             case BellApiException known when Is(known, 409, ChangedCode): Notice = CoreStrings.ScreenInput_HandleAsync_1; Raise(); await RefreshApprovalAsync(); break;
-            case BellApiException known when Is(known, 422, UnsupportedCode): Approval = null; ApprovalUnsupported = true; Notice = CoreStrings.ScreenInput_HandleAsync_2; break;
+            case BellApiException known when Is(known, 422, UnsupportedCode): Approval = null; machine.Send("UNSUPPORTED"); Notice = CoreStrings.ScreenInput_HandleAsync_2; break;
             case BellApiException known when Is(known, 409, SeatAbsentCode): Notice = CoreStrings.ScreenInput_HandleAsync_3; break;
             // Mac maps every 401/403 here; an app 403 (SCREEN_INPUT_OWNER_REQUIRED) no longer counts as a lost sign-in, so name it too.
             case BellApiException known when known.RequiresLogin || known.Status == System.Net.HttpStatusCode.Forbidden: Notice = CoreStrings.ScreenInput_HandleAsync_4; break;

@@ -18,17 +18,7 @@ Corrections to the task memo: KiteRecall 0.4.0 has **no MV3 extension and no Nat
 
 ## 2. Function diagram
 
-Flows of the Body side: dynamic view `runtime_kitetab` in [module.c4](modules/runtime/module.c4). The desktop and remote terminal half is not drawn in module `terminals` yet, so its drawing stays here:
-
-```mermaid
-graph LR
-  subgraph T["Desktop / remote terminal (user's own machine)"]
-    TS["seat CLI"] --> KT2["kitetab mcp / ab"] --> RL2["kitetab relay service"] --> UC["user's Chrome"]
-    TS --> AD["agent-desktop mcp"]
-    TS -. "after gate" .-> KR["kiterecall mcp"] --> RL2
-  end
-  TM["terminals upkeep (Crust)"] -->|"install / update pinned versions"| T
-```
+Flows of the Body side: dynamic view `runtime_kitetab` in [module.c4](modules/runtime/module.c4). Terminal upkeep (install and update of the pinned versions) is dynamic view `terminals_products` in [module `terminals`](modules/terminals/module.c4). What runs on the user's machine is the products' own: a seat CLI uses `kitetab mcp|ab` through the `kitetab relay` service into the user's Chrome, `agent-desktop mcp` directly, and (after its gate) `kiterecall mcp` through the same relay.
 
 ## 3. Server side (container)
 
@@ -98,19 +88,7 @@ Required tests (I2): a `file://` navigation and a file path outside the upload f
 
 ### 3.4 Relay state (per bot)
 
-| State | Event | Next |
-| --- | --- | --- |
-| Absent | launcher call | Starting |
-| Starting | endpoint file answers | Up |
-| Starting | exit or no answer in 10 s | Absent (reason returned to the caller) |
-| Starting | second launcher call (MCP and `ab` together) | waits on the lock; one relay |
-| Up | launcher call, endpoint answers | Up |
-| Up | relay process ends or endpoint does not answer | Absent; the next call starts it |
-| Up | P-CDP closes (idle, eviction, sidecar restart) | Up, no upstream; next client reconnects with no tabs |
-| Up | profile mode becomes `owner` or engine `external` | Up; next upstream connect is refused with the reason |
-| Up | no client for `KITETAB_IDLE_EXIT_MS` (30 min) | Absent |
-| Up | bot deleted | Absent (runtime stops it, removes the state file) |
-| Up | Body restart | Absent |
+The relay of a Bot is started, probed and stopped by each launcher call; the rules are in [kitetab-launcher.md "When a relay is started or ends"](modules/runtime/kitetab-launcher.md#when-a-relay-is-started-or-ends).
 
 ## 4. Desktop and remote terminals (macOS / Windows / Linux)
 
@@ -124,16 +102,7 @@ Owner of installation on a terminal: `terminals` maintenance (Crust), the same p
 | KiteTab MCP add-on | install package | load extension, `kitetab-mcp setup` (offered, not run unattended) |
 | KiteRecall | nothing until the gate opens | TypeSafe key |
 
-| State (per terminal, per product) | Event | Next |
-| --- | --- | --- |
-| Unknown | upkeep runs | Ready / NeedsPerson(reason) / Failed(reason) |
-| NeedsPerson | person completes the step, next upkeep or self-check | Ready |
-| Failed | next launch's upkeep | retried |
-| Ready | pin raised by a BellTeam update | Updating |
-| Updating | installed, relay restarted | Ready, shown with "Chrome asks to Allow on first use" |
-| Updating | failed | Failed, old version still installed |
-| Ready | a later self-check fails (for example remote debugging turned off) | NeedsPerson(reason) |
-| any | terminal removed | nothing is uninstalled by BellTeam; the products' own uninstall commands stay valid |
+Each upkeep run asks the terminal again and replaces what is shown; nothing waits on the earlier answer ([terminals "Terminal products"](modules/terminals/README.md#terminal-products-kitetab-and-agent-desktop-upkeep-i4-isabel-commercial-integrationmd-sections-4-7-8)). A terminal that is removed has nothing uninstalled by BellTeam; the products' own uninstall commands stay valid.
 
 Self-checks: `kitetab --version` + endpoint file, `agent-desktop list-windows` (not `status` alone), `kitetab-mcp doctor`, `kiterecall status`.
 

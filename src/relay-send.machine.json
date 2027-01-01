@@ -1,0 +1,52 @@
+{
+  "id": "relay-send",
+  "version": "1",
+  "description": "One push to the relay (APNs and FCM), in memory only, inside NotificationRelayProvider.post. At most one repeat per entry of the provider's delays (5, 10, 20, 40, 60, 60 s).",
+  "initial": "sending",
+  "states": {
+    "sending": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "one POST with its own 30 s limit",
+      "on": {
+        "ACCEPTED": {
+          "target": "done"
+        },
+        "FAILED": [
+          {
+            "target": "waiting",
+            "guard": {
+              "type": "retry"
+            },
+            "description": "the relay cannot have taken it and a wait is left"
+          },
+          {
+            "target": "failed"
+          }
+        ]
+      }
+    },
+    "waiting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the provider's backoff timer; stopRetries ends it at once, also when it was already called",
+      "on": {
+        "ELAPSED": {
+          "target": "sending"
+        },
+        "STOP": {
+          "target": "failed"
+        }
+      }
+    },
+    "done": {
+      "type": "final"
+    },
+    "failed": {
+      "type": "final",
+      "description": "the last error is thrown"
+    }
+  }
+}

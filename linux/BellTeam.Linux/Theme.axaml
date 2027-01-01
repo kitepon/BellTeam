@@ -42,6 +42,10 @@
     <Setter Property="Background" Value="#5A5F73"/>
     <Setter Property="Opacity" Value="1"/>
   </Style>
+  <!-- A label that does not fit wraps and the button grows. Only the button's own label (a string, or a TextBlock given as its content): rows built from several texts keep theirs. -->
+  <Style Selector="Button.plain > :is(TextBlock)">
+    <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
   <!-- A conversation row of the sidebar: transparent, white while selected, a faint wash on hover. -->
   <Style Selector="Button.row">
     <Setter Property="HorizontalAlignment" Value="Stretch"/>

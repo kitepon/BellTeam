@@ -88,6 +88,7 @@ internal sealed class LatticeBoard : Canvas
         {
             var at = Layout.Cards[card.Id]; var owner = ownerOf(card); var view = CardView(card, owner, now, LatticeChart.Oldest(next, card.Id));
             var button = Plain(view, OldestName(LatticeChart.Oldest(next, card.Id), LatticeChart.CardLabel(card, owner))); button.Width = at.Width; button.Height = at.Height; button.Tag = card.Id;
+            button.ClipToBounds = false;   // the oldest-goal capsule rises above the card
             button.Click += (_, _) => CardOpened?.Invoke(card.Id);
             AutomationProperties.SetAutomationId(button, "lattice-card");
             SetLeft(button, at.X); SetTop(button, at.Y); Children.Add(button); cards[card.Id] = button;

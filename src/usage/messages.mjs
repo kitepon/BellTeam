@@ -43,6 +43,9 @@ const ERROR_MESSAGE_KEY = Object.freeze({
   HARNESS_AUTH_LOGOUT_UNSUPPORTED: 'auth.logoutUnsupported', HARNESS_AUTH_LOGOUT_FAILED: 'auth.logoutFailed',
   HARNESS_AUTH_TERMINAL_INVALID: 'auth.terminalInvalid', HARNESS_AUTH_TERMINAL_SLOT_CONFLICT: 'auth.terminalSlotConflict',
   HARNESS_AUTH_TERMINAL_UNAVAILABLE: 'auth.terminalUnavailable', HARNESS_AUTH_REMOTE_TARGET_CHANGED: 'auth.remoteTargetChanged',
+  FEATURE_NOT_FOUND: 'feature.notFound', FEATURE_INPUT_INVALID: 'feature.changeFormat', FEATURE_VALUE_INVALID: 'feature.valuesFormat',
+  FEATURE_UNCONFIGURED: 'feature.unconfigured', FEATURE_SECRET_VALUE_FORBIDDEN: 'feature.secretForbidden', FEATURE_SECRET_REQUEST_INVALID: 'feature.secretRequestRequired',
+  FEATURE_APPLY_FAILED: 'feature.applyFailedShort', FEATURE_SETTINGS_INVALID: 'feature.settingsUnreadable', FEATURE_SETTINGS_MISSING: 'feature.settingsMissing',
   HARNESS_AUTH_HARNESS_INVALID: 'auth.harnessInvalid', HARNESS_AUTH_ACCOUNTS_UNAVAILABLE: 'auth.accountsUnavailable', HARNESS_AUTH_ACCOUNTS_INVALID: 'auth.accountsInvalid',
 })
 // shortcut: HARNESS_AUTH_LOGIN_UNSUPPORTED names no slot in its code, so it stays Japanese; carry the slot in the error when it matters.
@@ -66,7 +69,7 @@ function localizeText(text, locale) {
 // The localized text of a typed error, or undefined when its message is a dynamic one (an Aiterm text) that no catalog entry covers.
 export function errorText(error, locale) {
   const key = ERROR_MESSAGE_KEY[error?.code]
-  if (key && (error.message === error.code || keyByText.has(error.message))) return message(key, {}, locale)
+  if (key && error.message === error.code) return message(key, {}, locale)
   // typed settings errors carry their ja catalog text (or a template of it) as the message
   const text = typeof error?.message === 'string' ? localizeText(error.message, locale) : undefined
   return text !== error?.message ? text : undefined

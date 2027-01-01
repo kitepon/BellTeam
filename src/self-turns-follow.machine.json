@@ -1,0 +1,44 @@
+{
+  "id": "self-turns-follow",
+  "version": "1",
+  "initial": "settled",
+  "states": {
+    "settled": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends with a read or a failed check of the Bot",
+      "on": {
+        "READ_STARTED": {
+          "target": "pending"
+        },
+        "CHECK_FAILED": {
+          "target": "pending"
+        }
+      }
+    },
+    "pending": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "read again at the next poll; ends with a complete read, or the Bot leaving the set",
+      "on": {
+        "READ_STARTED": {
+          "target": "pending"
+        },
+        "CHECK_FAILED": {
+          "target": "pending"
+        },
+        "READ_COMPLETE": {
+          "target": "settled"
+        },
+        "READ_DEFERRED": {
+          "target": "pending"
+        },
+        "BOT_GONE": {
+          "target": "settled"
+        }
+      }
+    }
+  }
+}

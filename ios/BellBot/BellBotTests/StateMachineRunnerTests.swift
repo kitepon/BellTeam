@@ -43,6 +43,29 @@ final class StateMachineRunnerTests: XCTestCase {
         }
     }
 
+    func testEveryMachineFileOfTheAppLoads() throws {
+        let files = try XCTUnwrap(Bundle(for: StateMachineRunner.self).urls(forResourcesWithExtension: "json", subdirectory: nil))
+        for file in files where file.lastPathComponent.hasSuffix(".machine.json") {
+            XCTAssertNoThrow(try StateMachineRunner(definition: Data(contentsOf: file)), file.lastPathComponent)
+        }
+    }
+
+    func testTakeSaysWhetherTheStateHadTheEventAndPublishesOnlyThen() throws {
+        let definition = #"{"id":"t","version":"1","type":"parallel","states":{"job":{"initial":"idle","states":{"idle":{"on":{"GO":{"target":"busy"}}},"busy":{"on":{"DONE":{"target":"idle"}}}}},"note":{"initial":"none","states":{"none":{}}}}}"#
+        let runner = try StateMachineRunner(definition: Data(definition.utf8))
+        var published = 0
+        let watch = runner.objectWillChange.sink { published += 1 }
+        defer { watch.cancel() }
+        XCTAssertFalse(runner.take("DONE"))
+        XCTAssertTrue(runner.isIn("job.idle"))
+        XCTAssertEqual(published, 0)
+        XCTAssertTrue(runner.take("GO"))
+        XCTAssertTrue(runner.isIn("job.busy"))
+        XCTAssertFalse(runner.isIn("job.idle"))
+        XCTAssertFalse(runner.take("GO"), "a second press")
+        XCTAssertEqual(published, 1)
+    }
+
     func testTraces() throws {
         var runs = 0
         for trace in try traces() {

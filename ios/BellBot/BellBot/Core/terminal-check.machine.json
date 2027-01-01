@@ -1,0 +1,30 @@
+{
+  "id": "apple-terminal-check",
+  "version": "1",
+  "initial": "ready",
+  "description": "one remote terminal: does it answer? The result is the last answer of the server and is kept apart",
+  "states": {
+    "ready": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the person asks, or a fixed cause is checked again by itself",
+      "on": {
+        "CHECK": {
+          "target": "checking"
+        }
+      }
+    },
+    "checking": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the server has answered or the request failed; a second press is nothing",
+      "on": {
+        "DONE": {
+          "target": "ready"
+        }
+      }
+    }
+  }
+}

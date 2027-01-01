@@ -68,20 +68,6 @@
 - メモリ: 席の記録は読取りの1ブロックと1まとまり、チャット列は1ページ（500行）とカーソル。
 - 書き出し中に記録が増える: 開始時の終点より後の席の行と、最初に読んだ最新ページより後のチャットの行は含まない。
 
-```mermaid
-stateDiagram-v2
-  [*] --> Collect: GET export
-  Collect --> Cut: 相手が切断（最初の行が出たら何も送らず閉じる）
-  Collect --> Error: 読取り失敗 / ページが戻らない（CONVERSATION_EXPORT_STALLED）→ 通常のエラー応答
-  Collect --> Send: 最初の1行が出た → 200
-  Send --> Done: 2列とも終わる → ]} を送る
-  Send --> Cut: 読取り失敗 / ページが戻らない → 応答を切る（閉じていないJSON）
-  Send --> Cut: 相手が切断
-  Done --> [*]
-  Cut --> [*]: routeが行の列を閉じ、fileも閉じる
-  Error --> [*]
-```
-
 - 終点は自分で抜ける: 切断・失敗のどれでも次の`GET`は最初から始まり、残る状態は無い。本体の再起動でも同じ。`history()`の索引だけがprocess内に残り、次回が速くなる。
 - 本体の負荷: 解析は本体processで行う。fileの1ブロック（1 MiB）ごとの読取りでevent loopへ戻り、相手が遅ければ`pipeline`の背圧で読取りも止まる。同時の書き出しは制限しない（1件ごとに上のメモリ量）。
 
@@ -105,6 +91,18 @@ HTTPの機能固有handlerは`http-conversation-api.mjs`（Bot履歴/投稿/queu
 
 `conversation-services.mjs:createConversationServices`は`{root,bots,transport,notifications,aiControl,settings,seatRuntime?,readRemovalStates?}`を受け、同じstore/assets/messenger実体とinitializeを返す。構築時からassetsの初回削除状態読取が始まる。共通組立ては初期案内のinitialize後にこのinitializeを呼び、assets復元完了後にselfTurns/seatTurns/rooms/roomMessengerを受け取る。factoryの構築だけでHTTPやtimerを起動しない。start/stop順はapplication-runtimeが登録する。
 
+## 状態の保存と再起動
+
+状態と遷移は各`*.machine.json`が正本。machineのファイルは保存先を書かないので、保存するものだけをここに挙げる。表に無いものは本体か会話子のメモリだけに置き、そのprocessが終わると消える。
+
+| machine | 保存先 | 再起動後 |
+| --- | --- | --- |
+| conversation-receipt | 直接会話ログの状態行 | ログの最後の値 |
+| machine-request | 保存しない | 機械席のログから作り直す |
+| room-schedule | `schedule.json`の`enabled` | 保存値 |
+| self-turns-follow | 状態はメモリ。読取り位置は`logs/self-turns.json` | 保存した位置から読む |
+| fork-notice | 保存しない | 最初の走査が直接会話ログから未通知を拾う |
+
 ## 保存と実行結果の変換
 
 流れは [module.c4](module.c4) の `conversation_a_save_results`。
@@ -113,7 +111,7 @@ HTTPの機能固有handlerは`http-conversation-api.mjs`（Bot履歴/投稿/queu
 | --- | --- |
 | 実行担当の公開callback（status / interim / answer / turn-end） | Messengerが配送ID・配送先へ対応付ける |
 | 失敗の変換 | `deliveryFailureFields`が許可した失敗fieldだけへ変換する |
-| 保存 | `ConversationWriter`が直接JSONLへ追記した後に通知する。回答所有・明示返信の照合を通った回答と、SelfTurns / TurnReports / SeatTurnsの表示callbackもここへ保存する |
+| 保存 | `ConversationWriter`が直接JSONLへ追記した後に通知する。回答所有・明示返信の照合を通った回答と、SelfTurns / SeatTurnsの表示callbackもここへ保存する |
 | 部屋 | `RoomFanIn`がメンバーの行を所属する部屋の統合ログへ追記する（`RoomRegistry.appendEntries`、`rooms/ID/timeline.jsonl`） |
 | 読取り | `ConversationStore` / `RoomTimeline`が保存記録から表示用に読む（部屋は統合ログ一本）。`interim-word(kind=answer)`は`kind=message/incoming`。出力は履歴 / ページ / export と、SSEの変更topic / 対象ID |
 
@@ -138,6 +136,6 @@ RoomRegistryのlist/set/remove/mark/read/write予定窓口、schedule-definition
 
 初回分離ではMCPの説明/schema/handler、HTTPの会話handler、writer/失敗変換、会話callbackの組立てを専用fileへ移した。初回共有差分はmcp-tools/http-bot-api/http-application-api/application-servicesの登録・呼出で、統合担当が取り込む。公開HTTP経路/status/JSON、MCP入力schema、JSONLの形式、実行callbackの意味と初期化順は保つ。各機能の内部変更はこれらの登録を再編集せず行える。共用mcp-schemaの構文補助とHTTPの認証/dispatchは統合が持つ。
 
-直接境界の確認先はconversation-module、messenger、mcp-tools/seat-mcp、room-messenger/routing/registry、delivery-recovery、call-bridge-server、message-assets、conversation-store/export、http-server/events、server-history-performance、self-turns/turn-reports、application-runtime、launch-action-required、execution-source。全試験と実席操作を定型の完了条件に加えない。
+直接境界の確認先はconversation-module、messenger、mcp-tools/seat-mcp、room-messenger/routing/registry、delivery-recovery、call-bridge-server、message-assets、conversation-store/export、http-server/events、server-history-performance、self-turns、application-runtime、launch-action-required、execution-source。全試験と実席操作を定型の完了条件に加えない。
 
 SelfTurnsの変更検知はThroughline公開observer-checkと既observer-readを使用する。project/checkToken/read cursor/seen/pendingと保存/取消の正本は[自主回答の図](observation.md)。席側runtimeの旧DB/WAL署名窓口もruntime担当の差分で除去し、consumerと同時結合した。Throughline内部のsource解析は製品が所有する。

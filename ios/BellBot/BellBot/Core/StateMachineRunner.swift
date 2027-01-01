@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 // Runs a *.machine.json, the Swift form of src/diagrams/runner.mjs. It interprets the subset itself (SwiftXState cannot
@@ -59,7 +60,7 @@ struct StateMachineError: LocalizedError {
 }
 
 @MainActor
-final class StateMachineRunner {
+final class StateMachineRunner: ObservableObject {
     typealias Event = [String: Any]
     typealias Guard = (Event, Any?) -> Bool
     typealias Action = (Event, Any?) throws -> Void
@@ -169,9 +170,27 @@ final class StateMachineRunner {
         }
     }
 
+    /// A machine file of the app, by its name with the ending. A missing or refused file is a build error, which StateMachineRunnerTests finds.
+    convenience init(_ file: String) {
+        let url = Bundle(for: StateMachineRunner.self).url(forResource: file, withExtension: nil)!
+        try! self.init(definition: Data(contentsOf: url))
+    }
+
     // MARK: ports
 
     var value: StateValue { valueOf(root) }
+
+    /// `path` is a state as the definition nests it: "sending", or "operation.sending" in a region.
+    func isIn(_ path: String) -> Bool { configuration.contains { $0.id == "\(id).\(path)" } }
+
+    /// Sends the event and says whether the current state had a transition for it, so the caller keeps its own answer to one that had not.
+    @discardableResult
+    func take(_ type: String) -> Bool {
+        current = ["type": type]
+        guard !stopped, !finished, !select(.named(type)).isEmpty else { return false }
+        do { try send(type) } catch { NSLog("State machine %@: %@", id, error.localizedDescription) }
+        return true
+    }
 
     func save() -> StateMachineSave {
         StateMachineSave(id: id, version: version, value: value, timers: timers.map(\.timer))
@@ -398,6 +417,7 @@ final class StateMachineRunner {
             if finished { return [] }
             let first = select(input)
             if first.isEmpty { return [] }
+            objectWillChange.send()
             microstep(first, &effects, &internalQueue)
             eventless = first.contains { $0.target != nil }
         }

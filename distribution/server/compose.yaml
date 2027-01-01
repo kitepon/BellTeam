@@ -108,7 +108,7 @@ services:
   # Built-in browser (standard, default-on): its own container on the project network. The image default is the digest of
   # scripts/browser-sidecar-service.json (a test keeps them equal). The body reaches it only through the browser-control socket.
   bellteam-browser:
-    image: ${BELLTEAM_BROWSER_IMAGE:-ghcr.io/kitepon/bellteam-browser@sha256:83ab22dd45c2f389e7b4f3394ded132d957c1b8341b2cf5c5c333586bde98a41}
+    image: ${BELLTEAM_BROWSER_IMAGE:-ghcr.io/kitepon/bellteam-browser@sha256:41f722ebc8ec867c5d2dbfc3357cbcb662af463ec99360caabba394956b1216d}
     init: true
     restart: unless-stopped
     read_only: true

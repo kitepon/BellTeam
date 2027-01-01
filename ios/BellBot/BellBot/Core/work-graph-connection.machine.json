@@ -1,0 +1,133 @@
+{
+  "id": "apple-work-graph-connection",
+  "version": "1",
+  "initial": "connecting",
+  "description": "the stream of the work graph while it is on the screen; the waits between the tries are in WorkGraphModel.run",
+  "states": {
+    "connecting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends with the first data or the first failure",
+      "on": {
+        "DATA": {
+          "target": "live",
+          "description": "a snapshot or a change was drawn"
+        },
+        "LOST": {
+          "target": "reconnecting"
+        },
+        "UNREADABLE": {
+          "target": "unreadable"
+        },
+        "NO_ROUTE": {
+          "target": "unsupported"
+        },
+        "SIGN_IN": {
+          "target": "failed"
+        }
+      }
+    },
+    "live": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the stream ends, fails or is silent",
+      "on": {
+        "LOST": {
+          "target": "reconnecting"
+        },
+        "UNREADABLE": {
+          "target": "unreadable"
+        },
+        "NO_ROUTE": {
+          "target": "unsupported"
+        },
+        "SIGN_IN": {
+          "target": "failed"
+        }
+      }
+    },
+    "reconnecting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the last graph stays, faded; ends with the next data",
+      "on": {
+        "DATA": {
+          "target": "live",
+          "description": "a snapshot or a change was drawn"
+        },
+        "UNREADABLE": {
+          "target": "unreadable"
+        },
+        "NO_ROUTE": {
+          "target": "unsupported"
+        },
+        "SIGN_IN": {
+          "target": "failed"
+        }
+      }
+    },
+    "unreadable": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "an answer could not be read; the sentence stays over later lost connections and ends with data that can be read",
+      "on": {
+        "DATA": {
+          "target": "live",
+          "description": "a snapshot or a change was drawn"
+        },
+        "NO_ROUTE": {
+          "target": "unsupported"
+        },
+        "SIGN_IN": {
+          "target": "failed"
+        }
+      }
+    },
+    "unsupported": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a server without the work graph (404); asked again once a minute",
+      "on": {
+        "DATA": {
+          "target": "live",
+          "description": "a snapshot or a change was drawn"
+        },
+        "LOST": {
+          "target": "reconnecting"
+        },
+        "UNREADABLE": {
+          "target": "unreadable"
+        },
+        "SIGN_IN": {
+          "target": "failed"
+        }
+      }
+    },
+    "failed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a sign-in is needed and the reading has stopped; ends when the page is opened again and the stream answers",
+      "on": {
+        "DATA": {
+          "target": "live",
+          "description": "a snapshot or a change was drawn"
+        },
+        "LOST": {
+          "target": "reconnecting"
+        },
+        "UNREADABLE": {
+          "target": "unreadable"
+        },
+        "NO_ROUTE": {
+          "target": "unsupported"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "id": "apple-harness-login",
+  "version": "1",
+  "type": "parallel",
+  "description": "the official login of one AI (one slot or one remote terminal) after the setup; its stages are read from the answer of the server and are not part of this machine",
+  "states": {
+    "operation": {
+      "initial": "idle",
+      "states": {
+        "idle": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the person starts, cancels, removes, refreshes or sends a code; any of them while another runs is refused with a sentence",
+          "on": {
+            "BEGIN": {
+              "target": "working"
+            },
+            "SEND_CODE": {
+              "target": "sending"
+            }
+          }
+        },
+        "working": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the request has answered or failed",
+          "on": {
+            "END": {
+              "target": "idle"
+            }
+          }
+        },
+        "sending": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the server has answered the code or the send failed; the page says that the code is being sent",
+          "on": {
+            "END": {
+              "target": "idle"
+            }
+          }
+        }
+      }
+    },
+    "answer": {
+      "initial": "known",
+      "states": {
+        "known": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the outcome of a sent reply is not certain",
+          "on": {
+            "UNCONFIRMED": {
+              "target": "unknown"
+            }
+          }
+        },
+        "unknown": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the person presses refresh and it succeeds; until then there is no poll and no second reply",
+          "on": {
+            "REFRESHED": {
+              "target": "known"
+            }
+          }
+        }
+      }
+    },
+    "session": {
+      "initial": "closed",
+      "states": {
+        "closed": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when a start was accepted and is not already authenticated",
+          "on": {
+            "OPENED": {
+              "target": "open"
+            }
+          }
+        },
+        "open": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the login was cancelled or removed, or the server says authenticated",
+          "on": {
+            "CLOSED": {
+              "target": "closed"
+            }
+          }
+        }
+      }
+    }
+  }
+}

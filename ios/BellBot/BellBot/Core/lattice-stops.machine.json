@@ -1,0 +1,57 @@
+{
+  "id": "apple-lattice-stops",
+  "version": "1",
+  "initial": "loading",
+  "description": "the reading of ブロック一覧; a row that is being taken out is marked beside it, and its answer starts another reading",
+  "on": {
+    "READ": {
+      "target": ".ready"
+    },
+    "FAILED": {
+      "target": ".retry"
+    },
+    "NO_ROUTE": {
+      "target": ".old"
+    },
+    "SIGN_IN": {
+      "target": ".failed"
+    }
+  },
+  "states": {
+    "loading": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends with the first answer",
+      "on": {}
+    },
+    "ready": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the rows are the last answer; ends when a later reading has another end",
+      "on": {}
+    },
+    "retry": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the last rows stay, faded; the reading goes on after each wait (1, 2, 4 … 30 s, LatticeStopsModel.run)",
+      "on": {}
+    },
+    "old": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a server without the list; read again when the page opens, returns to the front or is read again by hand",
+      "on": {}
+    },
+    "failed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a sign-in is needed; read again as for old",
+      "on": {}
+    }
+  }
+}

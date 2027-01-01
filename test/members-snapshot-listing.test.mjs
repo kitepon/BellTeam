@@ -4,6 +4,7 @@ import { createMemberProfileApi } from '../src/members/profiles-http.mjs'
 import { createMembersFacade } from '../src/members-facade.mjs'
 import { MembersAdmission } from '../src/members-admission.mjs'
 import { avatarVersion } from '../src/avatar-value.mjs'
+import { expireExchangeHold } from './helpers/expire-exchange-hold.mjs'
 
 const fields = ['avatar', 'avatarLarge', 'avatarSource', 'avatarLargeSource']
 function fixture({ legacy = false } = {}) {
@@ -96,14 +97,14 @@ test('listing rechecks active/pending/absent after asynchronous timeline work', 
   assert.deepEqual(bots.map(bot => [bot.id, bot.deleting, bot.online]), [['bot-a', true, false]])
 })
 
-test('unconfirmed or unavailable snapshots fail without an empty roster or extra requests', async () => {
+test('unconfirmed or unavailable snapshots fail without an empty roster or extra requests', async t => {
   for (const change of [{ available: false }, { generation: 'old' }, { revision: 0 }]) {
     const f = fixture(); Object.assign(f.view, change)
     await assert.rejects(listing(f), { code: 'MEMBERS_PROJECTION_UNCONFIRMED', status: 503, outcome: 'unknown' })
     assert.equal(f.calls.length, 1)
   }
   const f = fixture(); f.admission.close()
-  await assert.rejects(listing(f), { status: 503 }); assert.equal(f.calls.length, 0)
+  await expireExchangeHold(t, () => assert.rejects(listing(f), { status: 503 })); assert.equal(f.calls.length, 0)
 })
 
 test('omitted snapshot keeps its read pin until actual completion after caller unknown', async () => {

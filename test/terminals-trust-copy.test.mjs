@@ -9,7 +9,7 @@ import { createTerminalConnection } from '../src/terminals/connection.mjs'
 import { createCredentialAgent, socketPath, AGENT_ROOT } from '../src/terminals/credential-agent.mjs'
 import { createTrustFile, trustFilePath } from '../src/terminals/trust-file.mjs'
 import { EXPORT_SCHEMA, parseExport } from '../src/terminals/trust-copy.mjs'
-import { fakeNative, fakeSecrets, fastClock } from './helpers/terminals-native-double.mjs'
+import { until, fakeNative, fakeSecrets, fastClock } from './helpers/terminals-native-double.mjs'
 
 const sshKeyRef = 'a1b2c3d4-1234-4234-8234-123456789abc'
 const revision = `sha256:${'b'.repeat(64)}`
@@ -68,7 +68,8 @@ test('C8 copies the host trust once in the background, joins concurrent launches
   const [a, b] = await Promise.all([connection.target(request), connection.target({ ...request, harness: 'codex-cli' })])
   assert.ok(a.terminal && b.terminal, 'launches went on while the export was still running')
   assert.equal(exports, 1)
-  gate.resolve(); await settle()
+  gate.resolve()
+  await until(() => connection.maintenance.last('owner-macbook', 'claude-code').trust.outcome !== 'copying')
   assert.equal((await registry.target('owner-macbook')).trustCopy.revision, revision)
   assert.equal(connection.maintenance.last('owner-macbook', 'claude-code').trust.outcome, 'copied')
   await connection.target(request)
@@ -84,7 +85,7 @@ test('a failed or stale export never vetoes a launch, stores nothing, and the ne
   const expected = [['failed', 'REMOTE_AITERM_UNAVAILABLE'], ['failed', 'TRUST_REVISION_CHANGED'], ['failed', 'TRUST_EXPORT_INVALID'], ['copied', undefined]]
   for (const [outcome, reason] of expected) {
     assert.ok((await connection.target(request)).terminal)
-    await settle()
+    await until(() => connection.maintenance.last('owner-macbook', 'claude-code').trust.outcome !== 'copying')
     const trust = connection.maintenance.last('owner-macbook', 'claude-code').trust
     assert.equal(trust.outcome, outcome); assert.equal(trust.reason, reason)
     assert.equal(Boolean((await registry.target('owner-macbook')).trustCopy), outcome === 'copied')
@@ -291,7 +292,8 @@ test('the production core forwards the stage 2-3 native methods and the launchIn
   await registry.register({ ...base, keySource: 'secret', bindingRef: sshKeyRef })
   await core.launchInput.set('owner-macbook', 'remote')
   assert.equal((await registry.target('owner-macbook')).launchInput, 'remote')
-  await core.connection.target(request); await settle()
+  await core.connection.target(request)
+  await until(async () => (await registry.target('owner-macbook')).trustCopy && ['agentHeld', 'exportBinding', 'loadAgent', 'trustFile'].every(name => seen.includes(name)))
   // agentHeld and trustFile come from the product upkeep the first target() starts behind the launch, which takes the direct input.
   assert.deepEqual([...new Set(seen)].sort(), ['agentHeld', 'exportBinding', 'loadAgent', 'trustFile'])
   const second = await core.connection.target(request)

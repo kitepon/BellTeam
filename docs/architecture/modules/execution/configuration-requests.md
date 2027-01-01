@@ -17,22 +17,7 @@ Owner: Kiro. Owner/Trony D-steer contract, 2026-11-07. Preserve saved model/effo
 | Application view | BotAdministration reports `CONFIGURATION_NOT_APPLIED` as outcome `not_applied` with the effect above. The message says the change was not applied, gives the reason, and says the saved settings are used at the seat's next launch. Saved desired settings stay as saved. A picker refusal reaches this view at the boundary where it happened; it never stays `pending` behind a retry (a78: my 11-14 Fable request stayed pending until superseded). |
 | Aiterm generation | apply and reconcile are single `agent_configure` RPCs on the current generation; not pinned across requests ([aiterm-generation-pin.md](aiterm-generation-pin.md)). |
 
-```mermaid
-stateDiagram-v2
-  [*] --> Saved: save desired settings
-  Saved --> WaitingBoundary: existing turn active
-  WaitingBoundary --> WaitingBoundary: current-turn input steered
-  WaitingBoundary --> Applying: captured turn completes
-  Saved --> Applying: no existing turn
-  Applying --> Applied: native applied and audit persisted
-  Applying --> Failed: native rejection or recorded application failure
-  Applying --> Failed: returned refusal, terminal not_applied read by same-ID reconcile
-  Applying --> WaitingBoundary: running-turn refusal (no aiterm/configure_error) while a turn runs, fresh request ID (a53)
-  Applying --> Failed: picker refusal (aiterm/configure_error code), reason visible, never retried (a78)
-  Applied --> NextDelivery: same acceptance order
-  Failed --> [*]: failure visible; independent input remains possible
-  NextDelivery --> [*]
-```
+The states of one save's apply are [`src/configuration-apply.machine.json`](../../../../src/configuration-apply.machine.json), which `AitermTransport.reconfigure` loads. They live in memory only; the saved settings and the receipts are what survives a restart.
 
 DFD: member save → explicit pending operation → captured turn completion → ordered idempotent apply → native terminal receipt → append-only audit/application view → subsequent BellTeam delivery. Refusal path: Aiterm isError reply (`aiterm/configure_error` {code, relaunch} in `_meta`) → AitermClient error `configureRefusal` → same-ID reconcile → `CONFIGURATION_NOT_APPLIED` {effect, reason, refusal} → reconfigure: no `refusal` and a running turn = wait for its end and apply again; `refusal` present = application view failed with that reason. Separate DFD: original input → ordered send, bypassing deferred wait → current turn. There is no message-triggered cold-audit reapply, configuration-outcome fence, automatic old-ID retry, or private effective-settings getter.
 

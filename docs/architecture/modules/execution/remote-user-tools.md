@@ -26,16 +26,7 @@ Data flow: view `execution_remote_user_tools` (module.c4).
 
 ## Lifecycle
 
-```mermaid
-stateDiagram-v2
-  [*] --> Listed: prepare (U1 at each launch / wake)
-  Listed --> Idle: agent_launch writes the caller file
-  Idle --> Running: POST initialize, or any request under a valid bearer (adopt)
-  Running --> Running: requests
-  Running --> Gone: DELETE / credential issue for the seat (launch replaced) / revoke (RS04, seat closed)
-  Running --> Idle: body restart (closeAll() stops the hosts; the next body adopts the next request)
-  Gone --> [*]
-```
+A host starts at `initialize` or by adoption (U3) and ends on `DELETE`, when a credential is issued again for the seat (launch replaced), on revoke (seat closed, RS04), or at body shutdown (`closeAll()`; the next body adopts the next request).
 
 There is no idle stop (a135 change 1): a host lives for its seat launch. A tool added or removed in the container appears or
 disappears on the terminal seat at that seat's next launch or wake; a running CLI reads its MCP list only at start.

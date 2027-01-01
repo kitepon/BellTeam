@@ -23,7 +23,10 @@ public sealed class UpdateContent : UserControl, IDisposable
     private UpdateInventory? inventory;
     private string? readError, actionMessage;
     private UpdatePlan? plan;
-    private bool choosing, confirmedRestart, detailsOpen, refreshing;
+    private bool choosing, confirmedRestart, detailsOpen;
+    // one-send.machine.json
+    private readonly OneSend refreshingFlight = new();
+    private bool refreshing { get => refreshingFlight.Sending; set => refreshingFlight.Sending = value; }
     private UpdateKind kind = UpdateKind.Loading;
     private UpdateOperation? current;
     private UpdateComponent[] candidates = [];
@@ -38,7 +41,9 @@ public sealed class UpdateContent : UserControl, IDisposable
         poll.Tick += (_, _) => { if (kind == UpdateKind.Updating) _ = RefreshAsync(); };
         Render();
     }
-    public bool Busy { get; private set; }
+    // one-send.machine.json
+    private readonly OneSend planning = new();
+    public bool Busy { get => planning.Sending; private set => planning.Sending = value; }
     public UpdateKind Kind => kind;
     private bool disposed;
     public void Dispose() { disposed = true; workspace.UpdatesChanged -= Changed; poll.Stop(); }

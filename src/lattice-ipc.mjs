@@ -20,6 +20,7 @@ export function createLatticeParentChannel(child, { generation, onEffect }) {
   check(validLatticeGeneration(generation) && typeof onEffect === 'function')
   const ready = deferred()
   let readySeen = false, channel
+  const releases = new Map()
   const fail = () => ready.reject(failure('LATTICE_IPC_DISCONNECTED'))
   channel = createModuleEndpoint(child, {
     errorPrefix: 'LATTICE',
@@ -39,6 +40,8 @@ export function createLatticeParentChannel(child, { generation, onEffect }) {
       // An effect is valid only inside a root call that is still pending on this channel.
       check(message.kind === 'effect' && latticeObject(message.context, ['operation']) && channel.pending.get(message.context.operation)?.kind === 'root')
       validateLatticeEffect(message.method, message.params)
+      // Answered here: it is about this channel's own write lane, never the body.
+      if (message.method === 'lane.release') return () => { releases.get(message.context.operation)?.(); return {} }
       return async () => {
         try {
           const value = await onEffect(message.method, message.params)
@@ -58,20 +61,30 @@ export function createLatticeParentChannel(child, { generation, onEffect }) {
         // run may spend a 60 s CLI budget plus setup, so it outlives the default root timeout.
         // README L31: each outlives the child's CLI limit for it.
         const timeout = LONG_CALLS[method] ?? 60000
-        if (!signal || method !== 'run' || !latticeRunCancels(params)) return channel.call('root', method, params, { generation }, { timeout })
-        if (signal.aborted) {
+        const cancellable = signal && method === 'run' && latticeRunCancels(params)
+        if (cancellable && signal.aborted) {
           const done = Promise.resolve(latticeCancelled())
           return Object.defineProperty(done.then(value => value), 'completion', { value: done })
         }
         let id
+        const released = deferred()
+        const context = callId => { id = callId; releases.set(callId, released.resolve); return { generation } }
+        // laneFree: the child released the write lane, or the call is over (an older child never releases).
+        const track = root => {
+          const forget = () => releases.delete(id)
+          root.completion.then(forget, forget)
+          const laneFree = Promise.race([released.promise, root.completion]); laneFree.catch(() => {})
+          return Object.defineProperty(root, 'laneFree', { value: laneFree })
+        }
+        if (!cancellable) return track(channel.call('root', method, params, context, { timeout }))
         // Best effort: a child of the previous version refuses the unknown control and the run finishes as before.
         const cancel = () => { channel.call('control', 'cancel', { id }, null, { timeout: 5000 }).catch(() => {}) }
         // The id exists only once the call is issued (it may wait for a root slot), and the cancel frame must follow the call's own.
-        const root = channel.call('root', method, params, callId => { id = callId; return { generation } }, { timeout,
+        const root = channel.call('root', method, params, context, { timeout,
           beforeSend: () => { if (signal.aborted) queueMicrotask(cancel); else signal.addEventListener('abort', cancel, { once: true }) } })
         const unlisten = () => signal.removeEventListener('abort', cancel)
         root.completion.then(unlisten, unlisten)
-        return root
+        return track(root)
       } catch (error) {
         const rejected = Promise.reject(error); rejected.catch(() => {})
         Object.defineProperty(rejected, 'completion', { value: rejected })
@@ -145,12 +158,15 @@ export function createLatticeChildChannel({ dispatcher, event = process, version
       // Writes of one lane run one at a time in arrival order, lanes beside each other; reads never wait behind a write (README L3; incident 2026-11-14:
       // a ~40 s `todo add` on a large plan held every list and chart read; f20: and every write of every other chart). Each call reaches the parent only through its bound effect.
       const write = !(READS.has(message.method) || (message.method === 'run' && latticeRunReads(message.params))), done = deferred(), lane = write ? latticeWriteLane(message.method, message.params) : null, before = write ? lanes.get(lane) : null
-      if (write) lanes.set(lane, done.promise)
+      // The lane frees when the core releases it (lane.release) or the call ends; the drain still waits for `done`.
+      const freed = deferred()
+      if (write) lanes.set(lane, freed.promise)
       active.add(done.promise)
       // Only a read gets a controller, so a write cannot be cancelled whatever the parent sends.
       const controller = message.method === 'run' && latticeRunCancels(message.params) ? new AbortController() : null
       if (controller) readRuns.set(message.id, controller)
       const effect = async (method, params) => {
+        if (method === 'lane.release') freed.resolve()
         const value = await channel.call('effect', method, params, { operation: message.id }, { timeout: method === 'clones.dispatch' ? 120_000 : 30000 })
         validateLatticeEffectResult(method, value)
         return value
@@ -164,7 +180,7 @@ export function createLatticeChildChannel({ dispatcher, event = process, version
           if (controller?.signal.aborted) return latticeCancelled()
           throw Object.assign(new Error('LATTICE_OPERATION_FAILED'), latticeWireError(error, 'unknown')) }
       }
-      run.finish = () => { readRuns.delete(message.id); active.delete(done.promise); if (lanes.get(lane) === done.promise) lanes.delete(lane); done.resolve() }
+      run.finish = () => { readRuns.delete(message.id); active.delete(done.promise); if (lanes.get(lane) === freed.promise) lanes.delete(lane); freed.resolve(); done.resolve() }
       return run
     },
   })

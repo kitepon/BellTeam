@@ -1,0 +1,36 @@
+{
+  "id": "seat-exit",
+  "version": "1",
+  "initial": "unproven",
+  "states": {
+    "unproven": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No dead read of the launch in a row. Ends with the followed turn.",
+      "on": {
+        "DEAD_READ": {
+          "target": "dead-once"
+        }
+      }
+    },
+    "dead-once": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "One dead read, or an earlier turn of this launch already ended by its exit. Ends with the next read or with the followed turn.",
+      "on": {
+        "DEAD_READ": {
+          "target": "exited"
+        },
+        "NOT_PROVEN": {
+          "target": "unproven"
+        }
+      }
+    },
+    "exited": {
+      "type": "final",
+      "description": "Two dead reads in a row: the CLI of this launch is gone and the turn ends."
+    }
+  }
+}

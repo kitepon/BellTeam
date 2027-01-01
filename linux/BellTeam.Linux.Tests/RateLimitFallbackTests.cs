@@ -140,6 +140,7 @@ public sealed class RateLimitFallbackTests
             Assert.Equal(2, harnesses.Length);
             Assert.Contains("gemini-web", harnesses[0]);
             Assert.DoesNotContain("gemini-web", harnesses[1]);
+            Assert.All(harnesses, ids => Assert.Contains("opencode", ids));
             // One pair moves the pattern (only one, so disabled), one pair each step (blocked by the web home).
             var moves = Buttons(LinuxStrings.Fallback_Up).Concat(Buttons(LinuxStrings.Fallback_Down)).ToArray();
             Assert.Equal(6, moves.Length);

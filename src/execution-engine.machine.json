@@ -1,0 +1,114 @@
+{
+  "id": "execution-engine",
+  "version": "1",
+  "initial": "created",
+  "states": {
+    "created": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Ends when the generation initializes or discards it.",
+      "on": {
+        "INITIALIZE": {
+          "target": "initializing"
+        },
+        "DISCARD": {
+          "target": "discarding"
+        }
+      }
+    },
+    "initializing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Ends when initialization succeeds or fails (the generation bounds it).",
+      "on": {
+        "INITIALIZED": {
+          "target": "running"
+        },
+        "FAILED": {
+          "target": "failed"
+        }
+      }
+    },
+    "running": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Accepts work until an exchange or close.",
+      "on": {
+        "QUIESCE": {
+          "target": "quiescing"
+        },
+        "FAILED": {
+          "target": "failed",
+          "description": "a producer failed to start"
+        },
+        "DISCARD": {
+          "target": "discarding",
+          "description": "shutdown only"
+        }
+      }
+    },
+    "quiescing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Reads only. Ends when the drain finishes, a resume follows a failed drain, or shutdown discards it.",
+      "on": {
+        "QUIESCED": {
+          "target": "quiesced"
+        },
+        "RESUME": {
+          "target": "running"
+        },
+        "DISCARD": {
+          "target": "discarding",
+          "description": "shutdown only"
+        }
+      }
+    },
+    "quiesced": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Producers stopped; after a handover export the successor owns new work while own turns finish. Ends by resume or discard.",
+      "on": {
+        "RESUME": {
+          "target": "running"
+        },
+        "DISCARD": {
+          "target": "discarding"
+        }
+      }
+    },
+    "discarding": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Ends when the teardown returns.",
+      "on": {
+        "RETIRED": {
+          "target": "retired"
+        },
+        "FAILED": {
+          "target": "failed"
+        }
+      }
+    },
+    "failed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Ends when the generation discards it.",
+      "on": {
+        "DISCARD": {
+          "target": "discarding"
+        }
+      }
+    },
+    "retired": {
+      "type": "final"
+    }
+  }
+}

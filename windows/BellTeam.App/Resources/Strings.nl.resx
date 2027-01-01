@@ -87,7 +87,7 @@
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Antwoord</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} trok het verzoek in: {1}</value></data>
   <data name="ApprovalsWindow_Answered_4" xml:space="preserve"><value>{0} trok het verzoek in.</value></data>
-  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>, </value></data>
   <data name="ApprovalsWindow_Answered_6" xml:space="preserve"><value>Bijlagen: {0}</value></data>
   <data name="ApprovalsWindow_Answered_7" xml:space="preserve"><value>Gekopieerd</value></data>
   <data name="ApprovalsWindow_Answered_8" xml:space="preserve"><value>Hervattekst kopiëren</value></data>

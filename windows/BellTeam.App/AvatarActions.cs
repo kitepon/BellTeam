@@ -35,10 +35,17 @@ public sealed class AvatarActionsView : Grid, IDisposable
     private readonly IInspectorHost host;
     private readonly CancellationTokenSource lifetime;
     private AvatarProfile? settings;
-    private bool loading, unsupported;
+    // stale-read.machine.json
+    private readonly StaleRead unsupportedRead = new();
+    private bool unsupported { get => unsupportedRead.Stale; set => unsupportedRead.Stale = value; }
+    // one-send.machine.json
+    private readonly OneSend loadingFlight = new();
+    private bool loading { get => loadingFlight.Sending; set => loadingFlight.Sending = value; }
     private string? errorText;
     private BitmapSource? previewImage;
-    private bool previewFailed;
+    // stale-read.machine.json
+    private readonly StaleRead previewFailedRead = new();
+    private bool previewFailed { get => previewFailedRead.Stale; set => previewFailedRead.Stale = value; }
     private string? previewKey;
     public event Action? BusyChanged;
     public bool Busy => session.Saving;

@@ -1,9 +1,10 @@
 // ハーネス固有の取得・モデルID・エフォートの変換はAitermが所有する。
 // BellTeamは編集時と設定変更時に実行環境の一覧を取得し、永続化・再試行はしない。
 import { AitermClient } from './aiterm-client.mjs'
+import fillMachine from './model-label-fill.machine.json' with { type: 'json' }
 import { mcpDisconnectContext } from './mcp-request-context.mjs'
-import { harnessCliWait, HARNESS_NOT_INSTALLED } from './harness-cli-wait.mjs'
-import { OPENCODE_MACHINE, fuelOf, openCodeCreditOn, openCodeKeyEnv, openCodeLaunchRow, openCodeModelName } from './opencode-fuel.mjs'
+import { harnessCliWait, HARNESS_NOT_INSTALLED, NAMES } from './harness-cli-wait.mjs'
+import { OPENCODE_MACHINE, fuelOf, openCodeCreditOn, openCodeKeyEnv, openCodeKeyRevision, openCodeLaunchRow, openCodeModelName } from './opencode-fuel.mjs'
 
 const HARNESSES = { claude: 'claude-code', codex: 'codex-cli', grok: 'grok-cli', cursor: 'cursor-cli', antigravity: 'antigravity-cli' }
 
@@ -14,7 +15,7 @@ const SIGN_IN_OR_KEY = '「AIの認証」でログインするか、Gemini API�
 
 export class ModelCatalogError extends Error {
   constructor(code, harness, detail) {
-    super(code === HARNESS_NOT_INSTALLED ? detail : `${harness}のモデル一覧を取得できません（${detail}）`)
+    super(code === HARNESS_NOT_INSTALLED ? detail : `${NAMES[harness] ?? harness}のモデル一覧を取得できません（${detail}）`)
     this.code = code
     this.harness = harness
   }
@@ -46,7 +47,8 @@ export class LiveModelCatalog {
     const label = this.labels.get(harness)?.get(modelId)
     if (label) return label
     // Only the CLI catalogs fill on a miss: gemini-web is read when asked (signed out, its read opens the Owner's login pane).
-    if (Object.hasOwn(HARNESSES, harness) && !this.labelFills.has(harness) && !(this.now() < this.labelQuietUntil.get(harness))) {
+    const state = this.labelFills.has(harness) ? 'reading' : this.now() < this.labelQuietUntil.get(harness) ? 'quiet' : 'idle'
+    if (Object.hasOwn(HARNESSES, harness) && fillMachine.states[state].on.MISS) {
       this.labelFills.add(harness)
       // The read logs its own failure (forHarness); the labels already held stay.
       this.forHarness(harness).catch(() => {}).finally(() => this.labelFills.delete(harness))
@@ -57,6 +59,11 @@ export class LiveModelCatalog {
   watchLabels(listener) {
     this.labelWatchers.add(listener)
     return () => this.labelWatchers.delete(listener)
+  }
+
+  logRead(harness, started, failure) {
+    const ended = Date.now(), exit = mcpDisconnectContext(failure)
+    this.log(`model-catalog harness=${harness} start=${new Date(started).toISOString()} end=${new Date(ended).toISOString()} ms=${ended - started} outcome=${failure ? `error code=${failure.code ?? 'UNKNOWN'} message=${JSON.stringify(String(failure.message).slice(0, 200))}${exit ? ` exit_code=${exit.exit_code} signal=${exit.signal} initiator=${exit.initiator}` : ''}` : 'ok'}`)
   }
 
   holdLabels(harness, models) {
@@ -102,10 +109,19 @@ export class LiveModelCatalog {
   }
 
   // Read each time: the switch decides which providers are asked and whether the key goes along.
+  // Callers at the same moment with the same switch and key share the running read; nothing is kept after it ends.
   async forOpenCode() {
     await this.requireCli('opencode')
     const credit = await openCodeCreditOn(this.openCode)
-    const client = this.client()
+    const key = credit ? await openCodeKeyRevision(this.openCode) : false
+    const reads = this.openCodeReads ??= new Map()
+    if (!reads.has(key)) reads.set(key, this.readOpenCode(credit).finally(() => reads.delete(key)))
+    return reads.get(key)
+  }
+
+  async readOpenCode(credit) {
+    const started = Date.now(), client = this.client()
+    let failure = null
     try {
       const read = async keyed => {
         const options = client.seatProject != null ? { launchProject: this.cwd } : keyed ? { env: process.env } : {}
@@ -129,10 +145,12 @@ export class LiveModelCatalog {
       return { efforts: value.efforts, models, source: value.source, harnessVersion: value.harness_version,
         defaultModel: models.find(model => model.fuel === 'trial')?.id ?? models[0].id, fastUnavailable: null }
     } catch (error) {
+      failure = error
       if (error instanceof ModelCatalogError) throw error
       // A session that did not open for want of a sign-in or a key names both ways out.
       throw new ModelCatalogError('MODEL_CATALOG_UNAVAILABLE', 'opencode', openCodeLaunchRow('google-ai-plan/', error) ? SIGN_IN_OR_KEY : error.publicMessage ?? error.message)
     } finally {
+      this.logRead('opencode', started, failure)
       await client.close()
     }
   }
@@ -204,8 +222,7 @@ export class LiveModelCatalog {
     } finally {
       // One line per read in the kept Body journal, so a slow /api/models names the harness (bug 8c6fded6, 2026-12-19: 125 s, no log named it).
       // The Aiterm child's stderr is inherited by the Body's own stderr.
-      const ended = Date.now(), exit = mcpDisconnectContext(failure)
-      this.log(`model-catalog harness=${harness} start=${new Date(started).toISOString()} end=${new Date(ended).toISOString()} ms=${ended - started} outcome=${failure ? `error code=${failure.code ?? 'UNKNOWN'} message=${JSON.stringify(String(failure.message).slice(0, 200))}${exit ? ` exit_code=${exit.exit_code} signal=${exit.signal} initiator=${exit.initiator}` : ''}` : 'ok'}`)
+      this.logRead(harness, started, failure)
       await client.close()
     }
   }

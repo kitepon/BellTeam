@@ -77,7 +77,7 @@ export function createModuleUpdateCatalog({ client, history = loadSourceHistory(
   const select = async id => { requireValue(ids.includes(id) || runtimeComponentIds.includes(id)); return selection(await client.catalog(id), id) }
   return {
     select,
-    checkCatalog: () => client.checkCatalog(),
+    checkCatalog: tag => client.checkCatalog(tag),
     async snapshot(inventory) {
       // Runtime rows exist only in an opted-in inventory, so a released reader causes no runtime catalog read.
       await Promise.all([...ids, ...runtimeComponentIds].map(async id => {

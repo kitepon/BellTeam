@@ -219,7 +219,9 @@ ${EXIT_WITH_LAUNCHER}
   })
   t.after(() => { launcher.kill('SIGKILL') })
   const endpoint = 'http://127.0.0.1:' + port
-  for (let i = 0; i < 50; i++) {
+  // No deadline: a slow host is not a failure, and the runner's --test-timeout ends a hang.
+  for (;;) {
+    assert.equal(launcher.exitCode, null, 'the sidecar launcher exited before it was ready')
     const ok = await new Promise(resolve => { const r = request(endpoint + '/healthz', res => { res.resume(); resolve(res.statusCode === 200) }); r.on('error', () => resolve(false)); r.end() })
     if (ok) break
     await new Promise(r => setTimeout(r, 80))

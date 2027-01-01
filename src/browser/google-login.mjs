@@ -1,5 +1,7 @@
 // Google auto-relogin on the unified owner profile. Contract: docs/architecture/modules/browser/README.md ("Google 自動再ログイン").
 // Internal only (never an MCP tool or HTTP route). Secrets travel through CDP Input.insertText alone: never in an expression, an error, a log or a result.
+import { createRunner } from '../diagrams/runner.mjs'
+import machine from './google-login.machine.json' with { type: 'json' }
 import { readPage, settlePage } from './login-steps.mjs'
 
 const ORIGIN = 'https://accounts.google.com'
@@ -54,6 +56,11 @@ export function createGoogleLogin({ googleAutoLogin = null, onFail = null, sleep
     if (!res.ok) onFail?.(stage)
     return res
     async function attempt() {
+    // Which kind of page the call is on, and how it ends, is google-login.machine.json.
+    const runner = createRunner(machine)
+    const send = type => runner.send({ type })
+    const give = (type, reason = 'failed') => { send(type); return fail(reason) }
+    const arrive = s => send(`PAGE_${classify(s).toUpperCase()}`)
     const evaluate = async expression => (await cdp.send('Runtime.evaluate', { expression, returnByValue: true }))?.result?.value
     const read = () => readPage(cdp, STATE_EXPR)
     const signature = s => JSON.stringify([s.href, s.email, s.password, s.totp, s.captcha, s.options, s.chooser, s.anotherWay, s.invalid])
@@ -87,34 +94,37 @@ export function createGoogleLogin({ googleAutoLogin = null, onFail = null, sleep
     try {
       stage = 'read'
       let state = await read()
-      if (!state) { stage = 'settle'; state = await settle(null); if (!state) return fail('failed') }
+      if (!state) { stage = 'settle'; state = await settle(null); if (!state) return give('SETTLE_TIMEOUT') }
       let url = new URL(state.href)
       let typed = false
       let submitted = null
       if (url.origin !== ORIGIN) {
-        if (url.protocol !== 'https:' || !/(^|\.)google\.com$/u.test(url.hostname)) return fail('failed')
-        if (!state.signInHref) return { ok: true, reason: 'already_signed_in' } // a Google page that offers no sign-in is signed in
+        if (url.protocol !== 'https:' || !/(^|\.)google\.com$/u.test(url.hostname)) return give('ERROR')
+        if (!state.signInHref) { send('PAGE_DONE'); return { ok: true, reason: 'already_signed_in' } } // a Google page that offers no sign-in is signed in
         const before = signature(state)
         await cdp.send('Page.navigate', { url: signInTarget(state) })
+        send('PAGE_TRANSIENT')
         stage = 'settle'
         state = await settle(before)
-        if (!state) return fail('failed')
+        if (!state) return give('SETTLE_TIMEOUT')
       } else if (classify(state) === 'transient') {
+        send('PAGE_TRANSIENT')
         stage = 'settle'
         state = await settle(null)
-        if (!state) return fail('failed') // still on accounts.google.com with nothing to act on: never "signed in"
+        if (!state) return give('SETTLE_TIMEOUT') // still on accounts.google.com with nothing to act on: never "signed in"
       }
-      if (!state.top) return fail('failed')
+      if (!state.top) return give('ERROR')
+      arrive(state)
 
       let creds = null
       const done = new Set() // each action once: a second time means the first did not work
       for (let step = 0; step < 12; step++) {
-        const kind = classify(state)
+        const kind = runner.value
         if (kind === 'done') return { ok: true, reason: typed ? 'logged_in' : 'already_signed_in' }
-        if (kind === 'terminal') return fail('captcha_or_human_required')
+        if (kind === 'stopped') return fail('captcha_or_human_required')
         // A rejected acquire (child error code, AUTH_MEDIATION_UNAVAILABLE) is unavailable credentials: the caller falls back to the Owner handoff.
         creds ??= await googleAutoLogin?.().catch(() => null)
-        if (!creds?.ok) return fail('credentials_unavailable')
+        if (!creds?.ok) return give('NO_CREDENTIALS', 'credentials_unavailable')
         const once = key => !done.has(key) && done.add(key)
         const before = signature(state)
         stage = 'step_' + kind
@@ -123,29 +133,31 @@ export function createGoogleLogin({ googleAutoLogin = null, onFail = null, sleep
         if (kind === 'field') {
           const field = state.password ? 'password' : state.totp ? 'totp' : 'email'
           const value = field === 'email' ? creds.username : field === 'password' ? creds.password : creds.totpCode
-          if (typeof value !== 'string' || !value) return fail(field === 'totp' ? 'totp_required' : 'credentials_unavailable')
-          if (!once(field)) return fail('failed') // the same field came back: wrong value, never retried
-          if (!await type(field, value)) return fail('failed')
+          if (typeof value !== 'string' || !value) return give('NO_CREDENTIALS', field === 'totp' ? 'totp_required' : 'credentials_unavailable')
+          if (!once(field)) return give('REFUSED') // the same field came back: wrong value, never retried
+          if (!await type(field, value)) return give('REFUSED')
           typed = true
           submitted = field
         } else if (kind === 'chooser') {
           const i = state.chooser.findIndex(id => id.toLowerCase() === String(creds.username).toLowerCase())
-          if (i >= 0) { if (!once('chooser') || !await evaluate(clickChooser(i))) return fail('failed') }
-          else if (!state.anotherAccount || !once('anotherAccount') || !await evaluate(clickText(ANOTHER_ACCOUNT))) return fail('failed')
+          if (i >= 0) { if (!once('chooser') || !await evaluate(clickChooser(i))) return give('REFUSED') }
+          else if (!state.anotherAccount || !once('anotherAccount') || !await evaluate(clickText(ANOTHER_ACCOUNT))) return give('REFUSED')
         } else if (kind === 'another') {
-          if (!once('tryAnotherWay') || !await evaluate(clickText(ANOTHER_WAY))) return fail('captcha_or_human_required')
+          if (!once('tryAnotherWay') || !await evaluate(clickText(ANOTHER_WAY))) return give('HUMAN_REQUIRED', 'captcha_or_human_required')
         } else { // selection: password first, then the authenticator app
           const want = done.has('password') ? '6' : '1'
-          if (want === '6' && !creds.totpCode) return fail('totp_required')
-          if (!state.options.includes(want)) return fail('captcha_or_human_required')
-          if (!once('select' + want) || !await evaluate(clickOption(want))) return fail('failed')
+          if (want === '6' && !creds.totpCode) return give('HUMAN_REQUIRED', 'totp_required')
+          if (!state.options.includes(want)) return give('HUMAN_REQUIRED', 'captcha_or_human_required')
+          if (!once('select' + want) || !await evaluate(clickOption(want))) return give('REFUSED')
         }
+        send('ACTED')
         stage = 'settle'
         state = await settle(before, submitted)
-        if (!state) return fail('failed')
+        if (!state) return give('SETTLE_TIMEOUT')
+        arrive(state)
       }
-      return fail('failed')
-    } catch { return fail('failed') } // an error message could echo a value: report the reason only
+      return give('ERROR')
+    } catch { return give('ERROR') } // an error message could echo a value: report the reason only
     }
   }
 }

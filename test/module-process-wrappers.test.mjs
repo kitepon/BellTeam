@@ -78,6 +78,9 @@ test('usage wrapper stages bootstrap, activates real resume and restores a fixed
   assert.equal(f.children.length, 2)
 })
 
+// Recovery is a backoff plus a real child start: wait for its result; the suite limit ends a hang.
+const recovered = async (t, done) => { while (!done()) { t.signal.throwIfAborted(); await new Promise(resolve => setTimeout(resolve, 10)) } }
+
 test('automatic recovery restores usage services without a handoff', { timeout: 20000 }, async t => {
   const f = await fixture(t, 'usage'), admission = new MembersAdmission('usage'), authority = createUsageAuthority()
   const bots = new Map([['bot-a', { id: 'bot-a', name: 'A', harness: 'codex' }]]), projection = createUsageProjection({ bots })
@@ -108,8 +111,7 @@ test('automatic recovery restores usage services without a handoff', { timeout: 
     })
     assert.equal((await read()).length, 7)
     f.children[0].kill('SIGKILL')
-    await new Promise(resolve => setTimeout(resolve, 1400))
-    assert.equal(controller.snapshot().available, true)
+    await recovered(t, () => f.children.length === 2 && controller.snapshot().available)
     assert.equal((await read()).length, 7)
     assert.equal(controller.snapshot().currentVersionId, null)
   } finally { await controller.close() }
@@ -123,8 +125,7 @@ test('automatic recovery preserves diagnostics records in the same root', async 
     await controller.start()
     await controller.request('record', { report: { code: 'SERVER_HTTP_503', module: 'server' } })
     f.children[0].kill('SIGKILL')
-    await new Promise(resolve => setTimeout(resolve, 1400))
-    assert.equal(f.children.length, 2)
+    await recovered(t, () => f.children.length === 2 && controller.snapshot().available)
     assert.equal((await controller.request('list', {})).length, 1)
   } finally { await controller.close() }
 })

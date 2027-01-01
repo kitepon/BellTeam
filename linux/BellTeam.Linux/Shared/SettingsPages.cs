@@ -21,10 +21,12 @@ public sealed partial class SettingsWindow
 
     protected override Window? DialogOwner => OwnerWindow.Of(pane);
     private static IBrush Tone(HarnessTone tone) => tone switch { HarnessTone.Good => Green, HarnessTone.Warning => Orange, _ => Muted };
-    private static StackPanel CardTitle(string glyph, string title, double size = 13)
+    // A grid, not a row: a row gives the title unlimited width, so a long one ran past a narrow card.
+    internal static Grid CardTitle(string glyph, string title, double size = 13)
     {
-        var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        line.Children.Add(Glyph(glyph, size + 3, Ink)); line.Children.Add(Text(title, size, Ink, FontWeight.SemiBold)); ((TextBlock)line.Children[1]).VerticalAlignment = VerticalAlignment.Center;
+        var line = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 8 };
+        var text = Text(title, size, Ink, FontWeight.SemiBold); text.TextWrapping = TextWrapping.Wrap; text.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(text, 1);
+        line.Children.Add(Glyph(glyph, size + 3, Ink)); line.Children.Add(text);
         return line;
     }
     private static Border FillRow(Control content, Action? click)

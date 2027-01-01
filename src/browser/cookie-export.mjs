@@ -3,6 +3,8 @@
 // The Body (uid 1001) never touches the inbox itself: every read, delete and write runs as the user place (uid 1000) through seatRun, the cookie bytes on stdin only.
 
 import { join } from 'node:path'
+import { createRunner } from '../diagrams/runner.mjs'
+import machine from './cookie-export.machine.json' with { type: 'json' }
 
 // Derived from the Body's own install root, so a test or scratch Body never takes another install's marker.
 export const cookieInboxDir = root => join(root, 'shared/tools/internal-extras/cookie-inbox')
@@ -35,8 +37,14 @@ cat > "$tmp"; mv -fT -- "$tmp" "$d/$2"; trap - EXIT`
 
 export function createCookieExport({ geminiTab, sourceBotId, developerAccessAllowed, seatRun, inboxDir, pollMs = 30_000, warmPollMs = 250, warmLimitMs = 15_000, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), now = () => Date.now(), log = line => console.warn(line) }) {
   const enabled = developerAccessAllowed === true && Boolean(geminiTab && sourceBotId && seatRun && inboxDir)
-  const status = { state: enabled ? 'Idle' : 'Disabled', lastOkAt: null, lastReason: null, count: 0 }
-  let timer = null, flight = null, stopped = false
+  const status = { lastOkAt: null, lastReason: null, count: 0 }
+  let timer = null, flight = null
+  // The state is cookie-export.machine.json; status() keeps its public names.
+  const STATE_NAMES = { disabled: 'Disabled', idle: 'Idle', exporting: 'Exporting', stopping: 'Exporting', stopped: 'Stopped' }
+  const runner = createRunner(machine, {
+    guards: { unavailable: () => !enabled },
+    actions: { startExport: ({ requestId, host }) => { flight = run(requestId, host).finally(() => { flight = null; runner.send({ type: 'FINISHED' }) }) } },
+  })
 
   const sh = (script, args, input) => seatRun('bash', ['-c', script, '_', ...args], { acceptNonzero: true, maxBuffer: 64 * 1024, ...(input === undefined ? {} : { input }) })
   async function put(name, text) {
@@ -115,15 +123,12 @@ export function createCookieExport({ geminiTab, sourceBotId, developerAccessAllo
 
   // One export at a time: a second caller joins the flight (one fork).
   function exportGoogleSession({ requestId = '', host = '' } = {}) {
-    if (!enabled || stopped) return Promise.resolve({ ok: false, reason: 'disabled' })
-    if (flight) return flight
-    status.state = 'Exporting'
-    flight = run(requestId, host).finally(() => { flight = null; status.state = stopped ? 'Stopped' : 'Idle' })
-    return flight
+    if (runner.value === 'idle') runner.send({ type: 'REQUEST', requestId, host })
+    return runner.value === 'exporting' ? flight : Promise.resolve({ ok: false, reason: 'disabled' })
   }
 
   async function poll() {
-    if (!enabled || stopped || flight) return null
+    if (runner.value !== 'idle') return null
     let res
     try { res = await sh(TAKE_SCRIPT, [inboxDir, REQUEST_FILE]) } catch { return null }
     const out = res.stdout ?? ''
@@ -133,9 +138,9 @@ export function createCookieExport({ geminiTab, sourceBotId, developerAccessAllo
   }
 
   return {
-    start() { if (enabled && !timer && !stopped) { timer = setInterval(() => { void poll().catch(() => {}) }, pollMs); timer.unref?.() } },
-    async stop() { stopped = true; clearInterval(timer); timer = null; await flight?.catch(() => {}); status.state = enabled ? 'Stopped' : 'Disabled' },
+    start() { if (['idle', 'exporting'].includes(runner.value) && !timer) { timer = setInterval(() => { void poll().catch(() => {}) }, pollMs); timer.unref?.() } },
+    async stop() { runner.send({ type: 'STOP' }); clearInterval(timer); timer = null; await flight?.catch(() => {}) },
     exportGoogleSession, poll,
-    status: () => ({ ...status }),
+    status: () => ({ state: STATE_NAMES[runner.value], ...status }),
   }
 }

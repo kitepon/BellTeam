@@ -63,7 +63,7 @@ export function createHostUpdateAdapter({ root, client }) {
   }
   return {
     operation,
-    checkCatalog: () => client.checkCatalog(),
+    checkCatalog: tag => client.checkCatalog(tag),
     // Cleanup for the plan directory; the executor calls it only for expired plans that never started.
     async forgetPlan(id) {
       validateUpdateRequest('requestId', id)

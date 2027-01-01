@@ -1,0 +1,33 @@
+{
+  "id": "runtime-module-release-folder",
+  "version": "1",
+  "initial": "present",
+  "states": {
+    "present": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "releases/<name>. Ends when state maintenance finds the ledger does not keep it; an interrupted move leaves it here for the next one.",
+      "on": {
+        "RETIRE": {
+          "target": "retired"
+        }
+      }
+    },
+    "retired": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Moved aside as .remove-<name>.<uuid>, which nothing reads. Ends when a module-installer start deletes it; a failed delete is tried at the next start.",
+      "on": {
+        "SWEEP": {
+          "target": "deleted"
+        }
+      }
+    },
+    "deleted": {
+      "type": "final",
+      "description": "The folder is gone."
+    }
+  }
+}

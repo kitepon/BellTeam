@@ -108,7 +108,7 @@
 | 抽出先モジュール案 | 担当責務 | 現行メソッド・行範囲（実測） |
 | --- | --- | --- |
 | `src/execution/transport-seat-lifecycle.mjs` | 席の起動・再開・設定適用・停止・休止 | `ensure`, `wake`/`wakeNow`, `resumePreviouslyActive`, `reconfigure`/`reconfigureNow`, `restart`, `interrupt`/`interruptMany`, `closeIdle`, `stopForConfiguration`, `closeOldSeats`（L425–1104） |
-| `src/execution/transport-delivery.mjs` | 配送順序・送信・途中発言追跡・完了待ち・回答読取 | `notify`/`notifyReport`, `dispatchInOrder`, `sendToWokenSession`, `sendToSession`, `followAcceptedDelivery`, `followInterim`, `readInterim`, `readTurnAnswer`, `waitForTurnCompletion`, `waitUntilDone`（L1105–1550, L2025–2279） |
+| `src/execution/transport-delivery.mjs` | 配送順序・送信・途中発言追跡・完了待ち・回答読取 | `notify`, `dispatchInOrder`, `sendToWokenSession`, `sendToSession`, `followAcceptedDelivery`, `followInterim`, `readInterim`, `readTurnAnswer`, `waitForTurnCompletion`, `waitUntilDone`（L1105–1550, L2025–2279） |
 | `src/execution/transport-work-watch.mjs` | 稼働要約・現在ターン・自主ターン監視・キュー投影 | `startWorkSummary`, `startRequestSummary`, `currentWork`/`currentTurn`/`ownWork`, `seatTurns`, `watchTurn`, `shownInSelfTurn`, `queueItems`/`watchQueue`/`emitQueue`（L1553–1910） |
 | `src/execution/transport-remote-recovery.mjs` | リモート席のロストルート検知・再接続バックオフ | `resumeLostRoutes`, `routeRetryAt`, `seatClosedAfterTimeout`, `resumeRemoteSeat`（L1656–1775） |
 | `src/execution/transport-screen-media.mjs` | 画面読取・キー/承認送信・機械ストリーム・一時画像管理 | `screen`, `screenKey`, `screenApproval`, `resumeMachineStreams`, `streamSend`, `readSeatImage`, `imageFiles`/`imageFile`/`attachmentFile`/`removeTemporaryImages`（L325–424, L2222–2279） |

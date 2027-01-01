@@ -18,7 +18,10 @@ internal sealed class AccountView : StackPanel, IDisposable
     private readonly Border requestBlock;
     private CancellationTokenSource? attempt;
     private LocalRequest? request;
-    private bool signingIn, justPaid;
+    // account-sign-in.machine.json: where this PC's one try stands.
+    private readonly StateMachineRunner machine = new(StateMachines.Load("account-sign-in", typeof(AccountView).Assembly));
+    private bool signingIn => machine.Value.GetValue<string>() == "browser";
+    private bool justPaid;
 
     // What the first screen (FirstScreenView) draws from: the browser step before the QR, the request on screen, what the last try ended with.
     public bool SigningInWithBrowser => signingIn && request is null;
@@ -88,17 +91,17 @@ internal sealed class AccountView : StackPanel, IDisposable
     {
         CancelAttempt(); Failure = null; Sentence = null; justPaid = false;
         var mine = attempt = CancellationTokenSource.CreateLinkedTokenSource(life.Token);
-        signingIn = true; Render();   // 1.46: Google and Apple both sign in in the browser first
+        machine.Send("START"); Render();   // 1.46: Google and Apple both sign in in the browser first
         try
         {
             var made = await local.MakeRequestAsync(provider, AccountStore.OpenBrowser, mine.Token);
             if (mine.IsCancellationRequested) { made.Dispose(); return; }
-            Take = text => TakeAsync(text, mine); request = made; signingIn = false; requestView.ShowRequest(made.Qr, made.ExpiresAt, made.Code, Take, made.BoundCodeAsync); Render();
+            Take = text => TakeAsync(text, mine); request = made; machine.Send("SHOWN"); requestView.ShowRequest(made.Qr, made.ExpiresAt, made.Code, Take, made.BoundCodeAsync); Render();
             var outcome = await made.AwaitOutcomeAsync(mine.Token); DeviceRegistration.SavePending(outcome.Add); Paid = outcome.Paid; justPaid = Paid is not null;
         }
         catch (OperationCanceledException) { Sentence = null; requestView.ShowIdle(); }
         catch (LoginBillingException error) { Sentence = SentenceOf(error); requestView.ShowIdle(Sentence); }
-        finally { if (ReferenceEquals(attempt, mine)) { signingIn = false; request?.Dispose(); request = null; Take = null; } }
+        finally { if (ReferenceEquals(attempt, mine)) { machine.Send("END"); request?.Dispose(); request = null; Take = null; } }
         if (!life.IsCancellationRequested && ReferenceEquals(attempt, mine)) Render();
     }
 

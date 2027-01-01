@@ -306,19 +306,21 @@ export function createMembersProcess({ root, membersAdmission = new MembersAdmis
     closed = true; recovery.close(); available = false; cancellation?.abort()
     if (update?.status === 'accepted') update.status = 'not_started'
     closing = (async () => {
-      await operation?.catch(() => {})
-      const target = instance
-      if (target) {
-        const ticket = membersAdmission.close()
-        try { await drain(target); await finishExit(target) }
-        catch (error) {
-          // An unquiesced writer is not killed; parent loss uses the child's finite drain contract.
-          if (target.child.connected) target.child.disconnect()
-          await target.end
-          exchanging = false; state('closed'); throw error
+      try {
+        await operation?.catch(() => {})
+        const target = instance
+        if (target) {
+          const ticket = membersAdmission.close()
+          try { await drain(target); await finishExit(target) }
+          catch (error) {
+            // An unquiesced writer is not killed; parent loss uses the child's finite drain contract.
+            if (target.child.connected) target.child.disconnect()
+            await target.end
+            exchanging = false; state('closed'); throw error
+          }
         }
-      }
-      exchanging = false; state('closed')
+        exchanging = false; state('closed')
+      } finally { await stderrLog.settle() }
     })()
     return closing
   }

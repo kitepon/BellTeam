@@ -86,14 +86,7 @@ Owner (09:4x JST, after job 611ef3ae failed with EXECUTION_BUSY): "少し待つ�
 
 ## Engine exchange state
 
-```mermaid
-stateDiagram-v2
-  [*] --> Running: initialize
-  Running --> HandedOver: quiesce(handover), exportState
-  HandedOver --> Retired: own jobs and watches settled, pending 0, disconnect
-  HandedOver --> Running: quiesce or export failed, resume
-  Retired --> [*]: its queued account-registry writes have landed
-```
+The phases of one engine are [`src/execution-engine.machine.json`](../../../../src/execution-engine.machine.json), which the dispatcher loads. A handover is `quiescing` and `quiesced` followed by `exportState`; the retired engine is closed after its queued account-registry writes have landed.
 
 ## Busy exchange handover (2026-11-08, superseded by the section above)
 

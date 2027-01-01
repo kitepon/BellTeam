@@ -36,6 +36,8 @@ test('claim, fresh reads and dispatch share one live lease through native accept
   const refresh = f.bots.refresh.bind(f.bots), claim = f.bots.claimDue.bind(f.bots), list = f.bots.listSchedules.bind(f.bots)
   f.bots.refresh = async options => { if (options?.membersLease) observed.push(options.membersLease); return refresh() }
   f.bots.listSchedules = async (id, options) => { if (options?.membersLease) observed.push(options.membersLease); return list(id) }
+  const listAll = f.bots.listAllSchedules.bind(f.bots)
+  f.bots.listAllSchedules = async options => { if (options?.membersLease) observed.push(options.membersLease); return listAll() }
   f.bots.claimDue = async (input, options) => { observed.push(options.membersLease); assert.ok(f.gate.live.has(options.membersLease)); return claim(input) }
   const scheduler = new BotScheduler({ registry: f.bots, membersAdmission: f.gate, messenger: { async sendmessage(input, options) {
     observed.push(options.membersLease); assert.ok(f.gate.live.has(options.membersLease)); entered.resolve(); await release.promise

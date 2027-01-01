@@ -15,7 +15,10 @@ public abstract class EditorFormView : Grid, ISheetSave, IDisposable
     private readonly ScrollViewer scroller = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
     private readonly Grid alertLayer = new() { Background = new SolidColorBrush(Color.FromArgb(0x59, 0, 0, 0)), Visibility = Visibility.Collapsed };
     private readonly CancellationTokenSource lifetime;
-    private bool busy, closed;
+    private bool closed;
+    // one-send.machine.json
+    private readonly OneSend busyFlight = new();
+    private bool busy { get => busyFlight.Sending; set => busyFlight.Sending = value; }
     protected readonly StackPanel Form = new() { Margin = new Thickness(20, 4, 20, 28) };
     protected readonly List<Task> InitialLoads = [];
     protected EditorFormView(Workspace workspace)

@@ -48,7 +48,8 @@ test('device flow: a code is shown, the token is stored 0600, copies round trip'
   assert.equal(shown.signIn.userCode, 'ABCD-EFGH')
   assert.equal(google.sent[0].scope, 'https://www.googleapis.com/auth/drive.file')
   google.answers.push(granted('rt'))
-  await until(async () => (await drive.state()).ready)
+  // The token is saved before the pending sign-in is cleared: wait for both.
+  await until(async () => { const state = await drive.state(); return state.ready && !state.signIn })
   assert.deepEqual(await drive.state(), { ready: true })
   assert.equal((await stat(config)).mode & 0o777, 0o600)
   assert.match(await readFile(config, 'utf8'), /scope = drive\.file\ntoken = \{.*"refresh_token":"rt"/u)

@@ -105,11 +105,18 @@ export class BotScheduler {
             const claimed = await this.registry.claimAfterTurn({ botId: bot.id, scheduleId: schedule.id,
               expectedRevision: scheduleRevision(schedule), expectedAfterTurn: schedule.afterTurn, observedTurn, ranAt: new Date().toISOString() }, options)
             if (!claimed) continue
-            check()
+            try {
+              check()
+              this.assertNotStopping()
+            } catch (error) {
+              // Nothing was sent yet: wait for a turn end again, as a once is re-armed. The claim keeps the revision.
+              if (STOPPED.includes(error.code)) await this.enableAfterDisable(bot, claimed, { options, bumps: 0 })
+              throw error
+            }
             await this.dispatchBotSchedule(bot, claimed, options)
           }
         } catch (error) {
-          if (error.code === 'AI_GLOBAL_PAUSED' || error.code === 'MEMBERS_NOT_ACCEPTED') return
+          if (STOPPED.includes(error.code) || error.code === 'MEMBERS_NOT_ACCEPTED') return
           reportError(error)
         }
       }
@@ -136,8 +143,10 @@ export class BotScheduler {
         const sources = [this.registry]
         const retiredByOwner = new Map()
         for (const registry of sources) {
+          // One read for every owner; an owner it leaves out (unreadable file, older members child, a plain registry) is read alone as before.
+          const listed = new Map((await registry.listAllSchedules?.(options) ?? []).map(item => [item.id, item.schedules]))
           for (const owner of [...registry.values()]) {
-            for (const schedule of await registry.listSchedules(owner.id, options)) {
+            for (const schedule of listed.get(owner.id) ?? await registry.listSchedules(owner.id, options)) {
               if (!schedule.enabled) {
                 if (runMaintenance && typeof registry.removeSchedule === 'function') {
                   const action = retiredScheduleAction(schedule, cutoffMs)

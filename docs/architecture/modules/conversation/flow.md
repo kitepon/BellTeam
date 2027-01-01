@@ -8,13 +8,12 @@ Mの元delivery照合は[一件readの正本](process.md#m-元deliveryの保存�
 
 流れは [module.c4](module.c4) の `conversation_a_user_send`。
 
-1. 利用者が本文・宛先・画像を送り、HTTP受付が`BellTeamMessenger`の`enqueueUserTurn`を呼ぶ。
-2. 入力と受付条件を確認して画像を準備し、利用者の発言を会話記録へ保存する。
-3. `AitermTransport`へturnとcallbackを渡し、Aitermへ送信する（起動が要れば起動後に送る）。Aitermは受付と待機方法を返す。
-4. `completion.accepted`で発言IDと受付状態を返し、HTTP200で答える。背景の完了追跡はHTTP応答後も続く。
-5. 途中経過・配送状態を追記し、返却された方法で完了か失敗を待つ。所有するターンの回答・結果を記録する。
+1. 利用者が本文・宛先・画像を送り、HTTP受付が`enqueueUserTurn`を呼ぶ。
+2. 入力を確認して画像を保存し、利用者の発言を`delivery=queued`でfsyncする。ここで受領（発言ID）を返し、AIの起動や受付は待たない。
+3. 宛先ごとの順に`dispatching`を保存してから、実行担当へ本文・画像・callbackを渡す。
+4. 途中経過・配送状態・回答を会話記録へ追記する。
 
-`enqueueUserTurn` は受付を待ち、背景の `finishUserTurn` が結果を処理する。`userTurn` は完了を待つ入口なので、HTTPの受付だけを待つ経路と置き換えない。入力拒否、画像の失敗、実行受付前後の失敗で保存済みのものが異なる。
+受領と配送の詳細は[親安定の耐久受領](durable-receipt.md)。
 
 ## Bot間・通話・失敗配送の操作
 
@@ -25,7 +24,7 @@ Mの元delivery照合は[一件readの正本](process.md#m-元deliveryの保存�
 | resumeDelivery | 保存済みfailed/unknown配送と宛先を確認し、画像bytes・通話metadataを復元 | 同じ配送IDのnotify、recoveredExecution。明示操作はunknownも再送し得る。詳細は[復旧契約](delivery.md#saved-image-and-call-delivery-recovery) |
 | closeDeliveryLaunch | 同じ適用対象の検証後、未解決の起動を閉じる | 本文の再送とは別の明示操作 |
 
-直接通知の `onStatus/onInterim/onAnswer/onTurnEnd` の接続は同じ意味の重複である。notificationCallbacksで共通化した。保存の正本と型付き失敗の変換は[保存と実行結果の変換](README.md#保存と実行結果の変換)へ接続する。一方、利用者の回答保存には差し込み時の回答所有と重複抑止がある。部屋には参加者別の保存形式と返信者の検証がある。見た目が似ているだけで全経路を同じ処理へまとめない。
+直接通知の `onStatus/onInterim/onAnswer` の接続は同じ意味の重複である。notificationCallbacksで共通化した。保存の正本と型付き失敗の変換は[保存と実行結果の変換](README.md#保存と実行結果の変換)へ接続する。一方、利用者の回答保存には差し込み時の回答所有と重複抑止がある。部屋には参加者別の保存形式と返信者の検証がある。見た目が似ているだけで全経路を同じ処理へまとめない。
 
 ## 部屋の会話（ルームv2）
 
@@ -108,7 +107,7 @@ SSEは本文全体ではなく変更通知。サーバーはtopicと対象IDを�
 | native配送と結果 | aiterm-transport.mjs: submit, dispatch / delivery-job.mjs | aiterm-transport, aiterm-send-rejection, delivery-job |
 | 部屋の投稿（宛先の選択） | room-messenger.mjs（room.post） | room-messenger, room-routing |
 | 部屋の統合ログ | room-fan-in.mjs / room-timeline.mjs / room-registry.mjs | conversation-store.rowsOf, room-registry |
-| 自主ターンの観測 | seat-turns.mjs / self-turns.mjs / turn-reports.mjs | seat-turns, self-turns, turn-reports |
+| 自主ターンの観測 | seat-turns.mjs / self-turns.mjs | seat-turns, self-turns |
 | 保存記録の読取り | conversation-store.mjs / timeline-index.mjs / http-messages.mjs | conversation-store, server-history-performance |
 | 変更通知/画面更新 | http-events.mjs / application-runtime.mjs / web/app.js・conversation-timeline.js・conversation-composer.js | http-events, application-runtime, timeline-open-queue, chat-input |
 

@@ -4,6 +4,7 @@
 // the script repoints ONE stable symlink at it, which is the `identity_agent` of every pinned remote call and of Aiterm's forward keeper (it never
 // re-reads a path, so the path must not change when the holder restarts). The operator Bot and terminalId -> key name come from the install config.
 import { existsSync } from 'node:fs'
+import machine from './terminal-key-holder.machine.json' with { type: 'json' }
 
 export const TERMINAL_AGENT_PATH = '/tmp/bellteam-terminals/agent/module.sock'
 // The in-house shared tool where it exists; the public image ships the same client at /usr/local/bin/auth.
@@ -17,7 +18,12 @@ const RESTART_FIRST_MS = 2000, RESTART_MAX_MS = 30_000, HEALTHY_MS = 60_000, FRE
 export function createTerminalKeyHolder({ run, keys = {}, path = TERMINAL_AGENT_PATH, auth = AUTH_CLIENT, now = Date.now,
   sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), report = () => {} }) {
   const control = new AbortController()
-  let supervised = null, listing = null, checked = null
+  let supervised = null, listing = null, checked = null, state = machine.initial
+  const step = event => {
+    const target = machine.states[state].on?.[event]?.target
+    state = target ?? state
+    return Boolean(target)
+  }
   const holderNames = [...new Set(Object.values(keys))].join(',')
 
   const emitReport = payload => { try { Promise.resolve(report(payload)).catch(() => {}) } catch {} }
@@ -25,7 +31,7 @@ export function createTerminalKeyHolder({ run, keys = {}, path = TERMINAL_AGENT_
   // Restart on every exit with a backoff (a module restart does not end the holder; a container restart does). Nothing waits for a person.
   async function supervise() {
     let delay = 0
-    while (!control.signal.aborted) {
+    while (step('LAUNCH')) {
       const startedAt = now()
       // Marked so memory pressure does not take every remote seat's ssh keys (runtime/execution.md "Body-started work").
       try { await run('/usr/bin/env', ['BELLTEAM_OOM_BIAS=0', auth, 'ssh', holderNames, '--', '/bin/sh', '-c', HOLDER_SCRIPT, 'terminal-key-holder', path], { signal: control.signal, discardOutput: true }) }
@@ -34,7 +40,7 @@ export function createTerminalKeyHolder({ run, keys = {}, path = TERMINAL_AGENT_
           emitReport({ code: 'TERMINAL_KEY_HOLDER_EXITED', reason: String(error?.code ?? error?.message ?? 'EXIT').slice(0, 80) })
         }
       }
-      if (control.signal.aborted) return
+      if (!step('EXITED')) return
       checked = null
       delay = now() - startedAt > HEALTHY_MS ? RESTART_FIRST_MS : Math.min(RESTART_MAX_MS, delay ? delay * 2 : RESTART_FIRST_MS)
       await sleep(delay)
@@ -69,7 +75,7 @@ export function createTerminalKeyHolder({ run, keys = {}, path = TERMINAL_AGENT_
       return path
     },
     start() { supervised ??= supervise().catch(error => emitReport({ code: 'TERMINAL_KEY_HOLDER_FAILED', reason: String(error?.code ?? error?.message).slice(0, 80) })); return supervised },
-    stop() { control.abort() },
+    stop() { step('STOP'); control.abort() },
   }
   return port
 }

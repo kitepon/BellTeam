@@ -76,24 +76,14 @@ Flows: dynamic view `runtime_bundled_skills` in [module.c4](module.c4).
 
 One state per skill folder, at each configure:
 
-```mermaid
-stateDiagram-v2
-  [*] --> absent: no SKILL.md
-  [*] --> own: SKILL.md without marker
-  absent --> ours: configure copies the files and the marker .bellteam-bundled
-  ours --> ours: configure refreshes the files
-  own --> own: configure leaves it unchanged (the install's own copy)
-  ours --> own: diagrams/install.sh writes diagrams-skill/SKILL.md and no marker
-  absent --> absent: copy fails, reported, configure continues, next configure retries
-  ours --> ours: copy fails, reported, configure continues, next configure retries
-```
+The states are [bundled-skill.machine.json](../../../../src/bundled-skill.machine.json) (`diagrams show runtime-bundled-skill`). `diagrams/install.sh` writes `diagrams-skill/SKILL.md` without a marker, which makes that folder the install's own.
 
-| Shared gitconfig x configure | Next state |
+| At configure, when the shared gitconfig | What happens |
 | --- | --- |
-| folder or file absent | created with the neutral identity |
-| identity key missing where configure runs | that key added as a `[user]` section at the top, by temp file and rename; later entries override it |
-| identity present (the Owner's, or `gh`/`git config` wrote it) | unchanged |
-| write fails | reported; the next configure retries |
+| folder or file is absent | created with the neutral identity |
+| lacks an identity key where configure runs | that key is added as a `[user]` section at the top, by temp file and rename; later entries override it |
+| has an identity (the Owner's, or `gh`/`git config` wrote it) | unchanged |
+| cannot be written | reported; the next configure retries |
 
 ## Seat-local user MCP discovery and execution
 

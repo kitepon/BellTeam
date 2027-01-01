@@ -72,7 +72,7 @@ test('cold startup resumes saved active conversations with resume-only launches,
 })
 
 
-test('cold resume rejection reaches the existing registered diagnostics sink without exception text', async t => {
+for (const paused of [false, true]) test(`cold resume rejection reaches the existing registered diagnostics sink without exception text (paused: ${paused})`, async t => {
   const { Diagnostics } = await import('../src/diagnostics.mjs')
   const root = await mkdtemp(join(tmpdir(), 'restart-diagnostic-'))
   t.after(() => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 20 }))
@@ -86,14 +86,19 @@ test('cold resume rejection reaches the existing registered diagnostics sink wit
     native: { launchOptions: async () => ({}), call: async (tool, args) => {
       if (tool === 'pty_list') return { content: [] }
       assert.equal(tool, 'agent_launch'); assert.equal(args.require_existing_resume, true); called = true
-      throw Object.assign(Error('PRIVATE_BODY_STACK'), { code: 'AGENT_RESUME_UNAVAILABLE' })
+      throw Object.assign(Error('PRIVATE_BODY_STACK'), { code: paused ? 'AI_GLOBAL_PAUSED' : 'AGENT_RESUME_UNAVAILABLE' })
     } }, bots, rooms: {}, membersAdmission: new MembersAdmission(),
     configurationStorage: { root: join(root, 'intents'), ownerUid: process.getuid() },
     access: { assertWorkAllowed() {} }, diagnostics: { record: report => diagnostics.record(report) }, observer: { report() {} },
   } })
   t.after(async () => { await dispatcher.control('quiesce'); await dispatcher.control('exit') })
   await dispatcher.control('initialize')
-  for (let i = 0; i < 100 && !(await diagnostics.list()).length; i++) await new Promise(resolve => setTimeout(resolve, 1))
+  if (paused) {
+    // Nothing is filed for a pause, so there is no event to wait for.
+    for (let i = 0; i < 100 && !(await diagnostics.list()).length; i++) await new Promise(resolve => setTimeout(resolve, 1))
+    assert.equal(called, true); assert.deepEqual(await diagnostics.list(), []); return
+  }
+  while (!(await diagnostics.list()).length) await new Promise(resolve => setTimeout(resolve, 1))
   const rows = await diagnostics.list(); assert.equal(called, true); assert.equal(rows.length, 1)
   assert.deepEqual([rows[0].category, rows[0].module], ['RESTART_RESUME_FAILED', 'execution'])
   assert.deepEqual(JSON.parse(rows[0].diagnostic_log), { stage: 'restart_resume', code: 'RESTART_RESUME_UNAVAILABLE',
@@ -124,11 +129,12 @@ for (const sendFails of [false, true]) test(`refused resume asks for one fresh c
   } })
   t.after(async () => { await dispatcher.control('quiesce'); await dispatcher.control('exit') })
   await dispatcher.control('initialize')
-  for (let i = 0; i < 100 && !requests.length; i++) await new Promise(resolve => setTimeout(resolve, 1))
+  while (!requests.length) await new Promise(resolve => setTimeout(resolve, 1))
   for (let i = 0; i < 20; i++) await new Promise(resolve => setTimeout(resolve, 1))
   assert.equal(requests.length, 1)
   assert.equal(requests[0].botId, 'bot-active'); assert.equal(requests[0].resumed, false)
   assert.ok(Date.parse(requests[0].from) <= Date.parse(requests[0].to)) // the clock can tick within one millisecond
+  if (sendFails) while (!(await diagnostics.list()).length) await new Promise(resolve => setTimeout(resolve, 1))
   const rows = await diagnostics.list()
   if (!sendFails) assert.equal(rows.length, 0)
   else assert.equal(JSON.parse(rows[0].diagnostic_log).continuation, 'failed')
@@ -153,7 +159,7 @@ test('a resume refusal that carries its code only in the message is reported wit
   } })
   t.after(async () => { await dispatcher.control('quiesce'); await dispatcher.control('exit') })
   await dispatcher.control('initialize')
-  for (let i = 0; i < 100 && !(await diagnostics.list()).length; i++) await new Promise(resolve => setTimeout(resolve, 1))
+  while (!(await diagnostics.list()).length) await new Promise(resolve => setTimeout(resolve, 1))
   const rows = await diagnostics.list()
   assert.equal(JSON.parse(rows[0].diagnostic_log).error_code, 'AGENT_RESUME_FAILED')
   assert.ok(!JSON.stringify(rows).includes('PRIVATE_BODY_STACK'))

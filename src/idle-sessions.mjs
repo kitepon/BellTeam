@@ -57,8 +57,14 @@ export class IdleSessions {
     if (reading) this.record?.peak(reading.ratio)
     // bd03: the Approval Box capability is read once per check and shared by every Bot in it; the next check reads it again.
     this.pendingDecisions.begin?.()
+    // One list says which local seats run, so a Bot with no running seat (most of them) costs no pty_observe (load survey 2027-01-01).
+    // Remote seats are not in that list, and a list Aiterm did not answer says nothing: those are observed as before.
+    const isRemote = bot => typeof bot?.terminalId === 'string' && bot.terminalId !== '' // remote-seat.md: a member with a terminalId
+    const local = [...this.bots.values()].filter(bot => !isRemote(bot))
+    const live = this.allowClose() && local.length ? await this.transport.runningBots?.(local, { liveOnly: true }).catch(() => null) ?? null : null
     for (const bot of [...this.bots.values()]) {
       if (!this.allowClose()) break
+      if (live && !isRemote(bot) && !live.has(bot.id)) { this.seen.delete(bot.id); continue }
       try {
         await this.checkBot(bot)
       } catch (error) {

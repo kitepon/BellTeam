@@ -11,7 +11,7 @@ const asker = { id: 'bot-asker', name: 'Asker' }, owner = { id: 'bot-owner', nam
 
 async function setup(t, forkInquiry) {
   const root = await mkdtemp(join(tmpdir(), 'fork-inquiry-')); t.after(() => rm(root, { recursive: true, force: true }))
-  const notified = [], turnEnds = []
+  const notified = []
   let n = 0
   const transport = {
     forkInquiry,
@@ -19,18 +19,17 @@ async function setup(t, forkInquiry) {
   }
   const messenger = new BellTeamMessenger({
     bots: new Map([[asker.id, asker], [owner.id, owner]]), transport,
-    logPath: join(root, 'direct.jsonl'), deliveryId: () => `id-${++n}`, onTurnEnd: turn => turnEnds.push(turn),
+    logPath: join(root, 'direct.jsonl'), deliveryId: () => `id-${++n}`,
   })
   const rows = async () => (await readFile(join(root, 'direct.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line))
-  return { messenger, notified, turnEnds, rows }
+  return { messenger, notified, rows }
 }
 
-// The relay runs after the receipt settles and the saved rows are appended.
-const settle = () => new Promise(resolve => setTimeout(resolve, 50))
+// A relay finishes inside the awaited callback that caused it (messenger.askReadonly), so nothing here sleeps for it.
 
 test('ask_readonly returns the receipt at once, labels target rows and relays the answer once to the asker', async t => {
   let callbacks, envelope
-  const { messenger, notified, turnEnds, rows } = await setup(t, async (bot, text, options) => {
+  const { messenger, notified, rows } = await setup(t, async (bot, text, options) => {
     envelope = text; callbacks = options; return { delivery: 'running' }
   })
   const receipt = await messenger.askReadonly({ from: asker.id, target: owner.id, message: 'What is X?' })
@@ -43,13 +42,11 @@ test('ask_readonly returns the receipt at once, labels target rows and relays th
   await callbacks.onAnswer('X is Y.')
   assert.equal(callbacks.onTurnEnd, undefined, 'a fork registers no turn-end (fork-inquiry B4)')
   await callbacks.onStatus('delivered')
-  callbacks.onStatus('failed', { code: 'LATE' })
-  await settle(); await settle()
+  await callbacks.onStatus('failed', { code: 'LATE' })
 
   assert.equal(notified.length, 1, 'exactly one relay')
   assert.equal(notified[0].bot, asker.id)
   assert.match(notified[0].text, /「Owner Bot（分身）」（bot-owner）からあなたへ次のメッセージが届いています。\n\nX is Y\./)
-  assert.equal(turnEnds.length, 0, 'fork turns never trigger turn reports on the main seat')
   const saved = await rows()
   const inquiry = saved.find(row => row.delivery_id === 'id-2' && row.schema === 'bellteam.direct-message.v1')
   assert.deepEqual(inquiry.seat, { kind: 'fork', fork_id: 'id-1' })
@@ -72,7 +69,6 @@ test('a failure after receipt relays ONE FORK_FAILED message with the reason', a
   await messenger.askReadonly({ from: asker.id, target: owner.id, message: 'Q' })
   await callbacks.onStatus('failed', { code: 'FORK_FAILED', delivery_error: { code: 'FORK_FAILED' }, reason: 'NATIVE_EXITED' })
   await callbacks.onStatus('delivered')
-  await settle(); await settle()
   assert.equal(notified.length, 1)
   assert.match(notified[0].text, /FORK_FAILED: NATIVE_EXITED$/)
 })
@@ -83,7 +79,6 @@ test('delivered without an answer relays FORK_FAILED: NO_ANSWER', async t => {
   await messenger.askReadonly({ from: asker.id, target: owner.id, message: 'Q' })
   await callbacks.onAnswer('  ')
   await callbacks.onStatus('delivered')
-  await settle(); await settle()
   assert.equal(notified.length, 1)
   assert.match(notified[0].text, /FORK_FAILED: NO_ANSWER$/)
 })
@@ -94,7 +89,6 @@ test('a rejected fork launch is the tool error, recorded failed, never relayed a
     options.onStatus('failed', unavailable); throw unavailable
   })
   await assert.rejects(messenger.askReadonly({ from: asker.id, target: owner.id, message: 'Q' }), { code: 'FORK_UNAVAILABLE' })
-  await settle(); await settle()
   assert.equal(notified.length, 0)
   assert.ok((await rows()).some(row => row.schema === 'bellteam.delivery-status.v1' && row.delivery === 'failed'))
 })
@@ -105,7 +99,7 @@ test('an unknown-outcome launch error (IPC timeout) is the tool error but the fo
   const { messenger, notified, rows } = await setup(t, async (bot, text, options) => { callbacks = options; throw timeout })
   await assert.rejects(messenger.askReadonly({ from: asker.id, target: owner.id, message: 'Q' }), { code: 'CONVERSATION_IPC_TIMEOUT' })
   assert.ok(!(await rows()).some(row => row.schema === 'bellteam.delivery-status.v1' && row.delivery === 'failed'), 'not refused')
-  await callbacks.onAnswer('late answer'); await settle(); await settle()
+  await callbacks.onAnswer('late answer')
   assert.equal(notified.length, 1)
   assert.match(notified[0].text, /late answer/)
 })
@@ -116,7 +110,7 @@ test('a confirmed non-start (4xx or effect not_started) never relays a later ans
     const error = Object.assign(new Error('X'), { code: 'FORK_SOURCE_UNAVAILABLE', outcome: 'unknown', ...extra })
     const { messenger, notified } = await setup(t, async (bot, text, options) => { callbacks = options; throw error })
     await assert.rejects(messenger.askReadonly({ from: asker.id, target: owner.id, message: 'Q' }))
-    await callbacks.onAnswer('ghost'); await settle(); await settle()
+    await callbacks.onAnswer('ghost')
     assert.equal(notified.length, 0)
   }
 })
@@ -143,7 +137,6 @@ test('ask_readonly from a fork seat waits and returns the answer as its result, 
   const result = await messenger.askReadonly({ from: asker.id, target: owner.id, message: 'What is X?', askerSeat: { kind: 'fork', forkId: 'f-asker' } })
   assert.deepEqual(result, { delivery: 'answered', answer: 'X is Y.', delivery_id: 'id-2', fork_id: 'id-1', from: asker.id, target: owner.id, seat: 'fork' })
   assert.match(envelope, /^「Asker（分身）」から読み取り専用の問い合わせ/)
-  await settle()
   assert.equal(notified.length, 0, 'the asking fork gets the answer itself; main is not notified')
   const inquiry = (await rows()).find(row => row.delivery_id === 'id-2' && row.schema === 'bellteam.direct-message.v1')
   assert.deepEqual(inquiry.from_seat, { kind: 'fork', fork_id: 'f-asker' })
@@ -170,9 +163,8 @@ test('a failed relay stays owed and the next fork.sweep relays it once (fork-inq
   // Refused before handover (admission check): still owed. A refusal after handover is not resent (test below).
   messenger.admitWork = () => () => { if (refuse) throw Object.assign(new Error('AI_GLOBAL_PAUSED'), { code: 'AI_GLOBAL_PAUSED' }) }
   await callbacks.onAnswer('A.')
-  await settle()
   assert.equal(notified.length, 0)
-  assert.equal(messenger.forkNotices.owed.size, 1)
+  assert.equal(messenger.forkNotices.in('owed').length, 1)
   assert.deepEqual(await messenger.sweepForkNotices(), { relayed: 0, owed: 1 }, 'still refused: kept for the next sweep')
   refuse = false
   assert.deepEqual(await messenger.sweepForkNotices(), { relayed: 1, owed: 0 })
@@ -187,7 +179,6 @@ test('an admission-refused relay leaves no relay row, so a restarted process sti
   await first.messenger.askReadonly({ from: asker.id, target: owner.id, message: 'Q' })
   first.messenger.admitWork = () => () => { throw Object.assign(new Error('AI_GLOBAL_PAUSED'), { code: 'AI_GLOBAL_PAUSED' }) }
   await callbacks.onAnswer('A.')
-  await settle()
   assert.deepEqual(await first.messenger.sweepForkNotices(), { relayed: 0, owed: 1 })
   assert.ok(!(await first.rows()).some(row => row.in_reply_to), 'no relay row, stopped or otherwise')
   const notified = []
@@ -208,7 +199,6 @@ for (const recovery of ['resume', 'restart']) test(`a global stop during the rel
   await first.messenger.askReadonly({ from: asker.id, target: owner.id, message: 'Q' })
   first.messenger.requireAccess = async () => { throw new Error('ACCESS_LOST') } // live relay lost before its row
   await callbacks.onAnswer('A.')
-  await settle()
   first.messenger.requireAccess = async () => { paused = true } // the stop lands inside prepareDirect's access await
   assert.deepEqual(await first.messenger.sweepForkNotices(), { relayed: 0, owed: 1 })
   assert.ok(!(await first.rows()).some(row => row.in_reply_to), 'no relay row after a stop during preparation')
@@ -229,7 +219,6 @@ test('a sweep relay says how old it is; overlapping sweeps relay it once; an err
   clock[0] = '2026-11-11T11:31:20.000Z'
   first.messenger.requireAccess = async () => { throw new Error('AI_GLOBAL_PAUSED') } // relay lost before its row
   await callbacks.onAnswer('Old answer.')
-  await settle()
   // New process 10 h later: two ticks overlap while the first relay is still being handed over.
   const notified = [], release = Promise.withResolvers(), entered = Promise.withResolvers()
   const second = new BellTeamMessenger({ bots: first.messenger.bots, logPath: first.messenger.store.logPath, now: () => '2026-11-11T21:51:00.000Z',
@@ -253,11 +242,10 @@ test('a new process sweeps inquiries the lost one left: saved answer, interrupte
   const access = first.messenger.requireAccess
   first.messenger.requireAccess = async () => { throw new Error('AI_GLOBAL_PAUSED') } // the relay fails before its row; the process is then lost
   await callbacks[0].onAnswer('Saved answer.')
-  await settle()
   first.messenger.requireAccess = access
   await first.messenger.askReadonly({ from: asker.id, target: owner.id, message: 'still running' })
   void first.messenger.askReadonly({ from: asker.id, target: owner.id, message: 'fork asker', askerSeat: { kind: 'fork', forkId: 'f-1' } }) // waits for its answer (tool result)
-  await settle()
+  while (callbacks.length < 3) await new Promise(resolve => setTimeout(resolve, 2)) // handed to the execution side
   first.messenger.transport.forkInquiry = async () => { throw Object.assign(new Error('FORK_UNAVAILABLE'), { code: 'FORK_UNAVAILABLE', status: 503 }) }
   await assert.rejects(first.messenger.askReadonly({ from: asker.id, target: owner.id, message: 'refused' }), { code: 'FORK_UNAVAILABLE' })
   first.notified.length = 0
@@ -281,7 +269,6 @@ test('a post-accept failure is saved before its relay, so a new process still ow
   await first.messenger.askReadonly({ from: asker.id, target: owner.id, message: 'Q' })
   first.messenger.requireAccess = async () => { throw new Error('AI_GLOBAL_PAUSED') } // the relay fails before its row
   await callbacks.onStatus('failed', { code: 'FORK_FAILED', delivery_error: { code: 'FORK_FAILED' }, reason: 'NATIVE_EXITED' })
-  await settle()
   const saved = await first.rows()
   assert.ok(saved.some(row => row.schema === 'bellteam.interim-word.v1' && row.kind === 'error' && row.seat?.kind === 'fork'
     && row.group_id === 'id-2' && row.text === 'FORK_FAILED: NATIVE_EXITED'), 'the outcome row is written before the relay')
@@ -314,21 +301,20 @@ test('the failure outcome row is written before the failed status, so a loss bet
 })
 
 test('the first sweep settles inquiry rows a lost process left running; a live row is left to its callbacks', async t => {
-  let callbacks
-  const first = await setup(t, async (bot, text, options) => { callbacks = options; return { delivery: 'running' } })
+  let callbacks, launched = 0
+  const first = await setup(t, async (bot, text, options) => { callbacks = options; launched++; return { delivery: 'running' } })
   await first.messenger.askReadonly({ from: asker.id, target: owner.id, message: 'answered' }) // id-2
   await callbacks.onAnswer('A.') // relayed; the process is lost before delivered
-  await settle()
   await first.messenger.askReadonly({ from: asker.id, target: owner.id, message: 'lost' }) // id-6, lost while running
   void first.messenger.askReadonly({ from: asker.id, target: owner.id, message: 'fork asker', askerSeat: { kind: 'fork', forkId: 'f' } }) // id-8, never answered
-  await settle()
+  while (launched < 3) await new Promise(resolve => setTimeout(resolve, 2)) // handed to the execution side
   const entries = await first.messenger.store.entries()
   assert.deepEqual(unsettledForkInquiries(entries).map(row => [row.deliveryId, row.delivery]),
     [['id-2', 'delivered'], ['id-6', 'failed'], ['id-8', 'failed']])
 
   const restarted = new BellTeamMessenger({ bots: first.messenger.bots, logPath: first.messenger.store.logPath,
     transport: { async notify() { return { delivery: 'running' } } } })
-  restarted.forkNotices.live.add('id-8') // held live by this process
+  restarted.forkNotices.hold('id-8') // held live by this process
   await restarted.sweepForkNotices()
   const resolved = await restarted.store.entries()
   const status = id => resolved.find(row => row.schema === 'bellteam.direct-message.v1' && row.delivery_id === id)
@@ -397,13 +383,13 @@ test('prepareDirect failing after the inquiry row is durable settles that row be
     onMessage: async row => { if (row.seat?.kind === 'fork') throw new Error('ON_MESSAGE_FAILED') },
   })
   assert.deepEqual(statuses, ['failed'])
-  assert.equal(messenger.forkNotices.live.size, 0)
+  assert.equal(messenger.forkNotices.in('live').length, 0)
 })
 
 test('prepareDirect refusing before the inquiry row writes nothing and ends live', async t => {
   const { messenger, rows } = await setup(t, async () => assert.fail('never launched'))
   await assert.rejects(messenger.askReadonly({ from: 'bot-missing', target: owner.id, message: 'What is X?' }), /SENDER_NOT_FOUND/)
-  assert.equal(messenger.forkNotices.live.size, 0)
+  assert.equal(messenger.forkNotices.in('live').length, 0)
   await assert.rejects(rows(), { code: 'ENOENT' }, 'no row at all')
 })
 
@@ -421,11 +407,11 @@ async function transientStatusWrite(t, { forkInquiry, onMessage, refusal, status
   const statuses = async () => (await rows()).filter(row => row.schema === 'bellteam.delivery-status.v1').map(row => [row.delivery_id, row.delivery])
   assert.deepEqual(await messenger.sweepForkNotices(), { relayed: 0, owed: 0 })
   assert.deepEqual(await statuses(), [], 'storage still failing: nothing settled')
-  assert.ok(messenger.forkNotices.live.has('id-2'), 'still held live')
+  assert.ok(messenger.forkNotices.isLive('id-2'), 'still held live')
   broken = false // storage recovers
   assert.deepEqual(await messenger.sweepForkNotices(), { relayed: 0, owed: 0 })
   assert.deepEqual(await statuses(), [['id-2', status]], 'the next normal sweep settles the same inquiry once')
-  assert.equal(messenger.forkNotices.live.size, 0)
+  assert.equal(messenger.forkNotices.in('live').length, 0)
   await messenger.sweepForkNotices()
   assert.deepEqual(await statuses(), [['id-2', status]])
   assert.equal(notified.length, 0, 'never an interruption notice')
@@ -450,6 +436,6 @@ test('in the conversation child a forkInquiry refusal with an effect error code 
   await assert.rejects(messenger.askReadonly({ from: asker.id, target: owner.id, message: 'What is X?' }), /CONVERSATION_OPERATION_FAILED/)
   const rows = (await readFile(join(root, 'direct.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line))
   assert.deepEqual(rows.filter(row => row.schema === 'bellteam.delivery-status.v1').map(row => [row.delivery_id, row.delivery]), [['id-2', 'failed']])
-  assert.equal(messenger.forkNotices.refused.size, 0, 'nothing left to retry')
-  assert.equal(messenger.forkNotices.live.size, 0)
+  assert.equal(messenger.forkNotices.in('refused').length, 0, 'nothing left to retry')
+  assert.equal(messenger.forkNotices.in('live').length, 0)
 })

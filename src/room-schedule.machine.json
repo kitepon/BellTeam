@@ -1,0 +1,53 @@
+{
+  "id": "room-schedule",
+  "version": "1",
+  "initial": "enabled",
+  "states": {
+    "enabled": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when a once schedule is consumed, or it is saved off or removed",
+      "on": {
+        "CONSUMED": {
+          "target": "disabled"
+        },
+        "CLAIMED": {
+          "target": "enabled"
+        },
+        "SAVED_ON": {
+          "target": "enabled"
+        },
+        "SAVED_OFF": {
+          "target": "disabled"
+        },
+        "REMOVE": {
+          "target": "removed"
+        }
+      }
+    },
+    "disabled": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when it is saved on or removed",
+      "on": {
+        "MARKED": {
+          "target": "disabled"
+        },
+        "SAVED_ON": {
+          "target": "enabled"
+        },
+        "SAVED_OFF": {
+          "target": "disabled"
+        },
+        "REMOVE": {
+          "target": "removed"
+        }
+      }
+    },
+    "removed": {
+      "type": "final"
+    }
+  }
+}

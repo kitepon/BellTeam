@@ -6,20 +6,7 @@
 
 ## scene遷移とSSE再接続
 
-```mermaid
-flowchart TD
-  Cold["起動直後（更新後を含む）: bootstrap→enterConversations<br/>phase=ready → backgroundでなければSSE開始 → billing.connect → billing.refreshAccess<br/>（最初のactiveはready前で読めないので、ここで1回読む）"] --> Apple
-  Root["BellBotApp.onChange scenePhase<br/>アプリ全体の集約（全sceneがbackgroundの時だけbackground）"] --> Scene["AppStore.sceneChanged<br/>sceneと診断状態を更新"]
-  Scene --> Active["activeかつready"]
-  Active -->|"SSEが残っている（inactiveから戻った等）"| Keep["BellAPI.resetConnectionsだけ<br/>SSEと読込済みの値は保つ"]
-  Active -->|"SSEがない"| Flush["前のforegroundTaskをcancel<br/>BellAPI.resetConnections<br/>専用session.flush・cookie保持"]
-  Flush --> Start["すぐstartEvents（readyの合図が一覧を一度読む）"]
-  Start --> Parallel["並行（互いを待たない）<br/>AI全体停止状態GET／本体の購読状態GET／<br/>StoreKit本人権利確認→端末の役割の確認"]
-  Start --> Fallback["2秒たってもreadyが無ければ一覧を直接読む"]
-  Parallel --> Notify["役割の確認後<br/>親に外された端末：stopEvents・通知登録なし<br/>それ以外：activeかつreadyなら必要に応じ通知登録"]
-  Scene --> Background["background<br/>foregroundTaskとSSE/資源再取得を取消"]
-  Scene --> Inactive["inactive<br/>AppStoreでは停止分岐なし"]
-```
+流れの図：[module.c4](module.c4) の`apple_foreground`・`apple_start`。
 
 SSEが残ったまま前面へ戻る場合も接続プールは必ず捨てる。`resetConnections` は進行中のSSEを切らず、以後の要求だけを新しい接続にする。起動処理（`enterConversations`）が背景で終わる時はSSEと通知登録を始めないので、次の前面復帰は全経路を通る。
 
@@ -27,17 +14,7 @@ StoreKit本人権利確認は`LocalAccount.start`で、起動直後（ready到�
 
 根拠：[AppStore.sceneChanged](../../../../ios/BellBot/BellBot/Core/AppStore.swift#L650)。各待機後にTask.isCancelledを検査する。refreshFromViewは失敗をthrowせずエラー表示へ返すため、次の停止状態/本人権利照会は取消されていなければ進む。sceneChangedはアプリ全体のscenePhaseだけから呼ぶ。窓ごとのscenePhaseで呼ぶと、Macで本体の窓を1枚閉じた時のbackgroundでSSEが止まり、残った窓はactiveのまま変わらないので再接続されない（2026-11-13、起動中のMacにアバターの変更が届かなかった実被弾）。Debug preview引数ではsceneChangedの呼出しを省く。各画面のtask取消は別にあり、会話は非activeでreader/過去取得を止める。
 
-```mermaid
-flowchart TD
-  Events["startEvents<br/>前のSSEと資源taskを止めて開始"] --> Get["GET /api/events"]
-  Get --> Apply["受信イベント<br/>エラー消去→共通同期へ"]
-  Get --> End["正常終端 / URLError / 429・5xx<br/>404・形式等その他の失敗（理由を表示）"]
-  End --> Notice["再接続中をconnectionErrorへ"]
-  Notice --> Delay["1秒から倍増・最大30秒<br/>30秒超の接続で遅延/連続数を戻す"]
-  Delay --> Get
-  Get --> Auth["認証失敗<br/>requireLogin・loop終了"]
-  Get --> Cancel["取消（背景・サインアウト・接続先変更のstopEvents）<br/>loop終了"]
-```
+流れの図：[module.c4](module.c4) の`apple_events`。
 
 URLError連続5回目で診断し、429/5xxは各回診断する。404・読めない応答などその他の失敗も止めず、「更新を受け取れませんでした（理由）。再接続しています。」を出して同じ間隔で再接続し、失敗の連続の初回だけ診断する（Windows #677と同じ。止めるのは取消と認証拒否だけ）。取消は終了、stopEventsはeventsTask/eventRefreshTaskをcancelして保留資源集合も消す。接続が切れたことと再接続、イベント後のHTTP再取得、画面の再取得完了は別段階。[詳細](state-and-sync.md#sseの適用)へ接続する。
 
@@ -58,17 +35,7 @@ URLError連続5回目で診断し、429/5xxは各回診断する。404・読め�
 
 根拠：[BellNotifications.swift](../../../../ios/BellBot/BellBot/Core/BellNotifications.swift#L28)。routeはServerOriginを通したserver、reply/secret_request/owner_questionと空でないbotIdが必要。roomIdがあればルーム、秘密だけrequestIdを持つ。通知タップは現在の会話へpush追加せずchatPathを置換する。
 
-```mermaid
-flowchart LR
-  APNs["APNs payload"] --> Ext["BellNotificationService<br/>元contentとhandlerを保持"]
-  Ext --> Intent["CommunicationNotification.intent<br/>sender・body・画像を検査"]
-  Cache["App Group BotAvatarCache<br/>保存済みBot画像"] --> Intent
-  Intent --> Donate["incoming INInteractionをdonate"]
-  Donate --> Update["original.updating from intent<br/>handlerへ1回返す"]
-  Ext --> Original["情報不足・画像読取失敗・期限切れ<br/>元contentを返す"]
-  Donate -->|"失敗"| Original
-  Update -->|"書換え失敗"| Original
-```
+流れの図：[module.c4](module.c4) の`apple_notification_arrives`。
 
 [通知拡張](../../../../ios/BellBot/NotificationService/BellNotificationService.swift#L5)はNSLockでhandlerを取り出してnilにし、多重返却を抑える。途中失敗と期限切れはログを残して元の通知へ戻す。ネットワーク取得・SSE・診断POSTは行わない。
 
@@ -76,44 +43,15 @@ flowchart LR
 
 ### push登録の機能図
 
-```mermaid
-flowchart LR
-  Act["activate"] --> Status["サーバー通知状態とOS権限の確認"]
-  Status --> Apns["APNsへ登録"]
-  Apns --> Reg["registerToken"]
-  Det["detach"] --> Unreg["サーバー登録の解除"]
-  Status -.失敗.-> Rep["BellDiagnostics.reportPush<br/>stage・経路・要求記録"]
-  Apns -.失敗.-> Rep
-  Reg -.失敗.-> Rep
-  Unreg -.失敗.-> Rep
-```
+流れの図：[module.c4](module.c4) の`apple_notifications`。
 
 ### push登録のデータの流れ
 
-```mermaid
-flowchart TD
-  Tok["APNs device token"] --> Post["POST /api/notifications/devices<br/>token・environment・server・previousToken"]
-  Post -->|成功| Save["UserDefaults bellbot.pushToken"]
-  Post -->|URLError / HTTP失敗| Rep["reportPush"]
-  Trace["失敗が持つBellRequestTrace<br/>経路の型・方式・試行・サーバー診断（tokenとURLなし）"] --> Rep
-  Rep --> Diag["POST /api/diagnostics IOS_PUSH_FAILED"]
-```
+流れの図：[module.c4](module.c4) の`apple_notifications`。
 
 ### push登録の状態
 
-```mermaid
-stateDiagram-v2
-  [*] --> Detached: 起動（保存tokenだけが残る）
-  Detached --> Attaching: activate
-  Attaching --> Attached: 登録POST成功
-  Attaching --> Failed: 状態確認・APNs・登録POSTの失敗（reportPush）
-  Attaching --> Attaching: 権限拒否・サーバー未設定は文言だけ
-  Failed --> Attaching: 次のactivate（POSTは自動再送しない）
-  Attached --> Attaching: 次のactivate・token更新
-  Attached --> Detached: detach
-  Failed --> Detached: detach
-  Attaching --> Detached: detach（登録taskの終了を待つ）
-```
+状態の図：`apple-push-registration`（[push-registration.machine.json](../../../../ios/BellBot/BellBot/Core/push-registration.machine.json)）。失敗は`reportPush`で診断へ送り、POSTは自動で再送しない（次のactivateで試す）。権限拒否とサーバー未設定は文言だけ。detachは登録taskの終了を待つ。
 
 ## 通知アバターcache
 
@@ -128,16 +66,7 @@ stateDiagram-v2
 
 ## 購読・復元とAI利用（a540：この端末の確認だけ。サーバーは課金を判断しない）
 
-```mermaid
-flowchart TD
-  Local["LocalAccount.start&lt;br/&gt;この端末のStore（verifyAppleTransaction）→ なければ受け取った返事のpaidUntil"] --> Access["AppAccess.permitsAI&lt;br/&gt;初期guide / この端末の確認 のどちらか"]
-  Buy["「BellTeamの購読」カードの購入&lt;br/&gt;LocalAccount.purchase（purchaseLocal）"] --> Local
-  Restore["復元&lt;br/&gt;AppStore.sync → LocalAccount.start"] --> Local
-  QR["QRを出す→購読しているiPhoneの返事&lt;br/&gt;makeRequest / awaitPaid / accept"] --> Local
-  Access --> UI["UI・AI送信"]
-  Local --> Share["共有Keychainのpaid-until → 共有拡張"]
-  Local --> Wall["checked かつ未払い → 最初の画面（FirstApprovalView）"]
-```
+流れの図：[module.c4](module.c4) の`apple_access`・`apple_purchase`。
 
 根拠：[BillingStore](../../../../ios/BellBot/BellBot/Core/BillingStore.swift)、[LocalAccount](../../../../ios/BellBot/BellBot/Core/LocalAccount.swift)、[login-billing.md](login-billing.md)。
 

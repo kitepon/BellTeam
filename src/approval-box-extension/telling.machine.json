@@ -1,0 +1,49 @@
+{
+  "id": "approval-box-telling",
+  "version": "1",
+  "initial": "quiet",
+  "states": {
+    "quiet": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No record. Ends when a scan finds the card must be told and the message is taken or permanently refused; a send that fails or is not taken leaves it for the next scan.",
+      "on": {
+        "SENT": {
+          "target": "told"
+        }
+      }
+    },
+    "told": {
+      "description": "Told within the last hour, kept as toldAt in owner-told.json. Ends by the 60 minute timer, rebuilt from toldAt, or when a scan that read the chart finds the card no longer qualifies.",
+      "on": {
+        "GONE": {
+          "target": "removed"
+        }
+      },
+      "after": {
+        "3600000": {
+          "target": "due"
+        }
+      }
+    },
+    "due": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Told again at the next scan that reads the chart, or removed when the card no longer qualifies.",
+      "on": {
+        "SENT": {
+          "target": "told"
+        },
+        "GONE": {
+          "target": "removed"
+        }
+      }
+    },
+    "removed": {
+      "type": "final",
+      "description": "The record is deleted from owner-told.json."
+    }
+  }
+}

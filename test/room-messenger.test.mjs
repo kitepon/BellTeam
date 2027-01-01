@@ -100,12 +100,13 @@ test('曖昧・横断・低い確信・不正な答え・Jevのエラー・キ�
   assert.deepEqual(await choose(jev({}), { members: [members[0]] }), fallback)
 })
 
-test('a Jev call that never answers falls back to the default recipient after the timeout (F24)', async () => {
+test('a Jev call that never answers falls back to the default recipient after the timeout (F24)', async t => {
+  // The 1500 ms limit is the requirement. The test checks the limit asked for and fires it itself, not the host's elapsed time.
+  const timeout = new AbortController()
+  t.mock.method(AbortSignal, 'timeout', ms => { assert.equal(ms, 1500); setImmediate(() => timeout.abort()); return timeout.signal })
   const hung = (_url, { signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }))
-  const started = performance.now()
-  const result = await choose(hung)
-  assert.deepEqual(result, { botId: 'bot-a', routedBy: 'jev-fallback' })
-  assert.ok(performance.now() - started < 3000)
+  assert.deepEqual(await choose(hung), { botId: 'bot-a', routedBy: 'jev-fallback' })
+  assert.equal(timeout.signal.aborted, true)
 })
 
 test('route picks the recipients only: nothing is sent and the AI-global-pause check is skipped (the Owner post queues like a direct post)', async () => {

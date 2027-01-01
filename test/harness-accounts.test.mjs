@@ -49,7 +49,7 @@ async function setup(t, { usage = async () => [], probe = { answer: 'rejected' }
     for (const [id, timer] of [...timers]) if (timer.at <= clock) { timers.delete(id); timer.fn() }
     await accounts.writing; await new Promise(resolve => setImmediate(resolve)); await accounts.writing
   }
-  return { home, accounts, advance, timers, probe }
+  return { home, accounts, advance, timers, probe, seat }
 }
 
 test('prepare: every 1st entry and the 1st config are links, only the login is the slot\'s own; own entries moved aside', async t => {
@@ -306,9 +306,9 @@ test('one login per slot: a signed-out slot is not usable until its token change
 // harness-accounts.md "Signed-out self-exit by proof" (2026-11-13): a seat that ran the same token finishing a turn after
 // the mark clears it; a seat on an older token, or with no recorded login, proves nothing.
 test('signed out by one seat, cleared when another seat on the same token finishes a turn', async t => {
-  const { home } = await setup(t)
+  const { home, seat } = await setup(t)
   let now = Date.parse('2026-11-13T09:50:00Z')
-  const accounts = new HarnessAccounts({ home, statePath: join(home, 'proof-state.json'), now: () => now, log: () => {} })
+  const accounts = new HarnessAccounts({ home, statePath: join(home, 'proof-state.json'), now: () => now, seat, log: () => {} })
   const token = join(home, '.bellteam-accounts/claude/1st/oauth-token')
   await mkdir(join(home, '.bellteam-accounts/claude/1st'), { recursive: true }); await writeFile(token, 't')
   const stamp = (await accounts.selection('claude', 'opus')).stamp
@@ -371,7 +371,7 @@ test('Antigravity account limit: provider reset time or one hour, expiry by the 
   await assert.rejects(accounts.recordLimit({ harness: 'antigravity', slot: '2nd' }), { code: 'ACCOUNT_SLOT_INVALID' })
   // The list carries an antigravity row next to Claude's, with the limit and its id; allLimited names the account.
   const listed = await accounts.list()
-  assert.deepEqual(listed.harnesses.map(item => item.harness), ['claude', 'antigravity', 'codex', 'grok', 'cursor', 'gemini-web'])
+  assert.deepEqual(listed.harnesses.map(item => item.harness), ['claude', 'antigravity', 'codex', 'grok', 'cursor', 'gemini-web', 'opencode'])
   const row = listed.harnesses[1]
   assert.deepEqual(row.slots.map(slot => [slot.slot, slot.loggedIn, slot.limits.map(limit => limit.limitId)]), [['1st', null, [assumed.limitId]]])
   assert.deepEqual(row.allLimited, [{ scope: 'all', earliestResetAt: assumed.resetAt }])

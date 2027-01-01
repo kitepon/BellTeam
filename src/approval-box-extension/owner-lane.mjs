@@ -1,19 +1,34 @@
 // Approval Box extension F9 (README section 5b). The module never writes an Approval Box card for a chart task (Owner 2026-11-28):
 // the Bot that added an Owner-lane task is told to file it itself, until a request is linked. Pure helpers; the core reads the charts and writes the told record.
+import { createRunner } from '../diagrams/runner.mjs'
+import tellingMachine from './telling.machine.json' with { type: 'json' }
+
 export const WITHDRAW_REASON = '作り直します' // the short reason the Owner reads on a machine-written card that is withdrawn
 // The Owner lane as the chart spells it, matched case-insensitively as Lattice resolves it. The retired spellings `owner` / `指揮官` stay out: L8 never attached them (a188).
 export const OWNER_LANES = Object.freeze(['approval-box', '決裁箱'])
 export const isOwnerLane = lane => OWNER_LANES.includes(String(lane ?? '').trim().toLowerCase())
-export const TELL_MS = 60 * 60_000, TELL_PER_SCAN = 5 // shortcut: fixed 60 min between tellings of one card, when the Owner wants another interval make it a setting
+export const TELL_PER_SCAN = 5 // shortcut: fixed 60 min between tellings of one card (telling.machine.json), when the Owner wants another interval make it a setting
+const TELL_MS = Number(Object.keys(tellingMachine.states.told.after)[0])
 const STARTABLE = new Set(['ready', 'in-progress']) // Lattice's own word for a task that can start (a pending task behind an open predecessor is not told)
 export const keyOf = (projectId, card) => `${projectId}/${card.plan}/${card.taskId}`
 export const labelOf = (projectId, card) => `Lattice ${projectId} ${card.plan}/${card.taskId}`
 export const holds = row => row.state === 'linked' || row.state === 'deferred' || row.state === 'diverged' || (row.attached && (row.state === 'answered' || row.state === 'closed')) // closed + attached: its request was cancelled; the canceller is not told again (Owner 2026-12-14), Lattice wait-alerts catch an orphan
 
-// cards of one chart that must be told now: Owner lane, can start, no link row, not told within TELL_MS. told: {key: {toldAt}}.
+// The state of one card's telling (telling.machine.json) after an optional event. It is read from the record's toldAt, so owner-told.json keeps its format.
+export function tellState(record, now, type) {
+  const { id, version } = tellingMachine
+  const saved = record ? { id, version, value: 'told', timers: [{ state: `${id}.told`, delay: TELL_MS, dueAt: Date.parse(record.toldAt) + TELL_MS }] } : null
+  let elapsed // no real timer is set: an hour that has already passed fires below
+  const runner = createRunner(tellingMachine, { saved, clock: { now: () => now, setTimer: (run, ms) => { if (ms === 0) elapsed = run }, clearTimer: () => {} } })
+  elapsed?.()
+  if (type) runner.send({ type })
+  return runner.value
+}
+
+// cards of one chart that must be told now: Owner lane, can start, no link row, not in state `told`. told: {key: {toldAt}}.
 export const cardsToTell = ({ projectId, cards, rows, told, now }) => cards.filter(card => isOwnerLane(card.lane) && STARTABLE.has(card.state)
   && !rows.some(row => row.projectId === projectId && row.plan === card.plan && row.taskId === card.taskId && holds(row))
-  && !(told[keyOf(projectId, card)] && now - Date.parse(told[keyOf(projectId, card)].toldAt) < TELL_MS))
+  && tellState(told[keyOf(projectId, card)], now) !== 'told')
 
 // Who is told: the Bot that added the task, else the chart's creator; only a Bot of the roster. -> Bot id | null
 export const adderOf = ({ card, chart, roster }) => [card.addedBy, chart.createdBy].find(id => id && roster.has(id)) ?? null
@@ -42,7 +57,7 @@ export const withdrawKey = (projectId, card) => `withdraw:${keyOf(projectId, car
 export const cardsToWithdraw = ({ projectId, cards, rows, told, now }) => cards.flatMap(card => {
   const row = rows.find(item => item.projectId === projectId && item.plan === card.plan && item.taskId === card.taskId && item.state === 'linked' && item.attached && !item.filed)
   const last = told[withdrawKey(projectId, card)]
-  return row && isOwnerLane(card.lane) && NOT_STARTABLE.has(card.state) && !(last && now - Date.parse(last.toldAt) < TELL_MS) ? [{ card, row }] : []
+  return row && isOwnerLane(card.lane) && NOT_STARTABLE.has(card.state) && tellState(last, now) !== 'told' ? [{ card, row }] : []
 })
 export function withdrawMessage({ projectId, chartName, card, decisionId, count, harness }) {
   const ref = `${card.plan}/${card.taskId}`

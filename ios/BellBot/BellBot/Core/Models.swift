@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 /// conversation clone-chat.md: an addressable clone of a Bot (`GET /api/bots` `clones[]`).
@@ -47,14 +48,16 @@ struct Bot: Decodable, Identifiable, Equatable {
     /// nil = this BellTeam predates the lock (a311); the editor then hides the switch.
     var configurationLocked: Bool? = nil
     let color: String
-    let profileText: String
-    let personality: String
-    let speechStyle: String
+    var profileText: String
+    var personality: String
+    var speechStyle: String
+    /// false: the list left the four texts out (profile=omit). They read as "" but mean "not loaded", never blank.
+    var profileLoaded = true
     /// 担当 (assignment). The server sends the same value as position; assignment wins when both are present.
     let position: String
     var jobTitleId: String? = nil
     var jobTitle: JobTitleRef? = nil
-    let role: String
+    var role: String
     var avatar: String
     var avatarVersion: String? = nil
     var avatarLargeVersion: String? = nil
@@ -205,13 +208,14 @@ extension Bot {
         runtimeMode = try c.decodeIfPresent(String.self, forKey: .runtimeMode) ?? "turbo"
         configurationLocked = try c.decodeIfPresent(Bool.self, forKey: .configurationLocked)
         color = try c.decode(String.self, forKey: .color)
-        profileText = try c.decode(String.self, forKey: .profileText)
-        personality = try c.decode(String.self, forKey: .personality)
-        speechStyle = try c.decode(String.self, forKey: .speechStyle)
+        profileLoaded = c.contains(.profileText)
+        profileText = try c.decodeIfPresent(String.self, forKey: .profileText) ?? ""
+        personality = try c.decodeIfPresent(String.self, forKey: .personality) ?? ""
+        speechStyle = try c.decodeIfPresent(String.self, forKey: .speechStyle) ?? ""
         position = try c.decodeIfPresent(String.self, forKey: .assignment) ?? c.decode(String.self, forKey: .position)
         jobTitleId = try? c.decodeIfPresent(String.self, forKey: .jobTitleId)
         jobTitle = try? c.decodeIfPresent(JobTitleRef.self, forKey: .jobTitle)
-        role = try c.decode(String.self, forKey: .role)
+        role = try c.decodeIfPresent(String.self, forKey: .role) ?? ""
         avatar = try c.decodeIfPresent(String.self, forKey: .avatar) ?? ""
         avatarVersion = try c.decodeIfPresent(String.self, forKey: .avatarVersion)
         avatarLargeVersion = try c.decodeIfPresent(String.self, forKey: .avatarLargeVersion)
@@ -232,6 +236,33 @@ extension Bot {
         clones = try? c.decodeIfPresent([CloneRef].self, forKey: .clones)
         activeCloneCount = try? c.decodeIfPresent(Int.self, forKey: .activeCloneCount)
         modelLabel = try? c.decodeIfPresent(String.self, forKey: .modelLabel)
+    }
+}
+
+/// The four texts of `GET /api/bots/:id`; the list leaves them out.
+struct BotProfileTexts: Decodable, Equatable {
+    let profileText: String
+    let personality: String
+    let speechStyle: String
+    let role: String
+}
+
+extension Bot {
+    func with(_ texts: BotProfileTexts) -> Bot {
+        var bot = self
+        bot.profileText = texts.profileText
+        bot.personality = texts.personality
+        bot.speechStyle = texts.speechStyle
+        bot.role = texts.role
+        bot.profileLoaded = true
+        return bot
+    }
+
+    /// A later list read must not wipe texts already loaded.
+    func keepingTexts(of held: Bot?) -> Bot {
+        guard !profileLoaded, let held, held.profileLoaded else { return self }
+        return with(BotProfileTexts(profileText: held.profileText, personality: held.personality,
+                                    speechStyle: held.speechStyle, role: held.role))
     }
 }
 
@@ -572,15 +603,16 @@ struct TimelineMessage: Decodable, Identifiable, Equatable {
 enum OpenCodeFailure {
     static func text(_ code: String?) -> String? {
         let signIn = SettingsPage.ai.title
+        // Rows saved before keep the old names (TRIAL_ENDED, CREDIT_USED, KEY_PROBLEM, CREDIT_OFF).
         return switch code {
-        case "OPENCODE_TRIAL_ENDED": String(localized: "お試しの期間が終わりました。別のAIかモデルに切り替えてください。")
-        case "OPENCODE_ALLOWANCE_USED": String(localized: "お試しの今月分を使い切りました。別のAIかモデルに切り替えてください。")
-        case "OPENCODE_SIGN_IN_EXPIRED": String(localized: "Googleのログインが切れました。「\(signIn)」からログインし直してください。")
+        case "OPENCODE_PLAN_NOT_ELIGIBLE", "OPENCODE_TRIAL_ENDED": String(localized: "このGoogleアカウントでは、Ultraお試しのモデルを使えません。Google AI Ultraに入っていないか、お試しの期間が終わっています。APIキーのモデルか、別のAIに切り替えてください。")
+        case "OPENCODE_ALLOWANCE_USED": String(localized: "Ultraお試しの今月分を使い切りました。APIキーのモデルか、別のAIに切り替えてください。")
+        case "OPENCODE_SIGN_IN_EXPIRED": String(localized: "Googleのログインが切れました。Googleの決まりで、7日ごとにログインが必要です。「\(signIn)」からログインし直してください。")
         case "OPENCODE_NOT_SIGNED_IN": String(localized: "OpenCodeにまだログインしていません。「\(signIn)」からログインしてください。")
-        case "OPENCODE_CREDIT_USED": String(localized: "100ドル枠を使い切りました。別のモデルに切り替えてください。")
-        case "OPENCODE_KEY_PROBLEM": String(localized: "100ドル枠の鍵を使えませんでした。鍵の設定を確かめてください。")
+        case "OPENCODE_API_LIMIT_USED", "OPENCODE_CREDIT_USED": String(localized: "Gemini APIの残高か上限を使い切りました。Google AI Studioで確かめるか、別のモデルに切り替えてください。")
+        case "OPENCODE_API_KEY_PROBLEM", "OPENCODE_KEY_PROBLEM": String(localized: "Gemini APIキーを使えませんでした。設定の「OpenCodeでGemini APIキーを使う」で、キーを確かめてください。")
         case "OPENCODE_RATE_LIMITED": String(localized: "Googleが混み合っていて、今は答えられませんでした。少し待って、もう一度送ってください。")
-        case "OPENCODE_CREDIT_OFF": String(localized: "「OpenCodeで100ドル枠を使う」がオフなので、送っていません。オンにするか、お試しのモデルに切り替えてください。")
+        case "OPENCODE_API_KEY_OFF", "OPENCODE_CREDIT_OFF": String(localized: "「OpenCodeでGemini APIキーを使う」がオフなので、送っていません。オンにするか、別のモデルに切り替えてください。")
         default: nil
         }
     }
@@ -1106,8 +1138,11 @@ struct HarnessAuthenticationOption: Decodable, Identifiable {
     let install: CLIInstall?
     /// Only the gemini-web row. When present the state comes from here and nothing else is read for the row.
     let login: HarnessLogin?
+    /// Terms the server wants shown before every start (OpenCode's Google data terms).
+    let startTerms: String?
 
-    init(id: String, name: String, members: Int, startWarning: String?, reloginSupported: Bool? = nil, install: CLIInstall? = nil, login: HarnessLogin? = nil, removable: Bool? = nil) {
+    init(id: String, name: String, members: Int, startWarning: String?, reloginSupported: Bool? = nil, install: CLIInstall? = nil, login: HarnessLogin? = nil, removable: Bool? = nil, startTerms: String? = nil) {
+        self.startTerms = startTerms
         self.removable = removable
         self.id = id
         self.name = name
@@ -1118,7 +1153,7 @@ struct HarnessAuthenticationOption: Decodable, Identifiable {
         self.login = login
     }
 
-    private enum CodingKeys: String, CodingKey { case id, name, members, startWarning, reloginSupported, removable, install, login }
+    private enum CodingKeys: String, CodingKey { case id, name, members, startWarning, reloginSupported, removable, install, login, startTerms }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(String.self, forKey: .id)
@@ -1130,6 +1165,7 @@ struct HarnessAuthenticationOption: Decodable, Identifiable {
         // A body this app cannot read reads as absent (an older server), never as a failed list.
         install = try? c.decodeIfPresent(CLIInstall.self, forKey: .install)
         login = try? c.decodeIfPresent(HarnessLogin.self, forKey: .login)
+        startTerms = try c.decodeIfPresent(String.self, forKey: .startTerms)
     }
 
     var usageText: String { members > 0 ? String(localized: "\(members)人が使用") : String(localized: "使用していません") }
@@ -1152,8 +1188,9 @@ struct HarnessAuthenticationResponse: Decodable {
     /// `hasStartWarning` false: an older server (use the row's). True with nil: the server says there is nothing to warn about.
     let startWarning: String?
     let hasStartWarning: Bool
+    let startTerms: String?
 
-    private enum CodingKeys: String, CodingKey { case harness, auth, removable, startWarning }
+    private enum CodingKeys: String, CodingKey { case harness, auth, removable, startWarning, startTerms }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         harness = try c.decode(String.self, forKey: .harness)
@@ -1161,6 +1198,7 @@ struct HarnessAuthenticationResponse: Decodable {
         removable = try c.decodeIfPresent(Bool.self, forKey: .removable)
         hasStartWarning = c.contains(.startWarning)
         startWarning = try c.decodeIfPresent(String.self, forKey: .startWarning)
+        startTerms = try c.decodeIfPresent(String.self, forKey: .startTerms)
     }
 }
 struct FeatureField: Decodable, Identifiable, Equatable {
@@ -1255,22 +1293,42 @@ enum OnePasswordResult: Equatable {
         case .off: String(localized: "連携を解除しました。")
         }
     }
+}
+
+/// one-password-check.machine.json with the words the server gave.
+@MainActor
+final class OnePasswordCheck: ObservableObject {
+    private let machine = StateMachineRunner("one-password-check.machine.json")
+    private var watch: AnyCancellable?
+    private var detail = ""
+
+    init() { watch = machine.objectWillChange.sink { [weak self] in self?.objectWillChange.send() } }
+
+    var saving: Bool { machine.isIn("save.running") }
+    var result: OnePasswordResult {
+        if machine.isIn("result.checking") { return .checking }
+        if machine.isIn("result.connected") { return .connected(detail) }
+        if machine.isIn("result.failed") { return .failed(detail) }
+        return machine.isIn("result.off") ? .off : .none
+    }
+
+    func begin() { machine.take("CHECK") }
+    func end() { machine.take("DONE") }
+    func noAnswer() { machine.take("NO_ANSWER") }
 
     /// The PATCH response `{setting}`. Unlike the header line, no connection means no detail here (same as Web).
-    static func saved(_ setting: FeatureSetting) -> OnePasswordResult {
+    func saved(_ setting: FeatureSetting) {
         switch OnePasswordState(setting) {
-        case .failed: .failed(setting.error?.message ?? "")
-        case .connected: .connected(setting.connection == nil ? "" : OnePasswordState.connectionLine(setting) ?? "")
-        case .off: .off
+        case .failed: detail = setting.error?.message ?? ""; machine.take("REFUSED")
+        case .connected: detail = setting.connection == nil ? "" : OnePasswordState.connectionLine(setting) ?? ""; machine.take("CONNECTED")
+        case .off: machine.take("OFF")
         }
     }
 
     /// A settings refresh (or opening the screen): a failure is shown, a shown failure that cleared is hidden, the rest stays.
-    func refreshed(by setting: FeatureSetting) -> OnePasswordResult {
-        if self == .checking { return self }
-        if OnePasswordState(setting) == .failed { return .saved(setting) }
-        if case .failed = self { return .none }
-        return self
+    func refreshed(by setting: FeatureSetting) {
+        guard OnePasswordState(setting) == .failed else { machine.take("FAILURE_GONE"); return }
+        if machine.take("FAILURE_SHOWN") { detail = setting.error?.message ?? "" }
     }
 }
 /// `GET /api/secret-requests/:id/onepassword-items`. The reference is only submitted, never shown.

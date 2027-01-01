@@ -18,8 +18,9 @@ const deferred = () => {
 const turn = () => new Promise(resolve => setImmediate(resolve))
 // A recovery attempt reads its adoption file from the real disk, so a fixed count of turns can end before it settles (flaked 1 in 3 under load): wait for the observable outcome.
 // Recovery reads real files (readAdoption), so a fixed count of loop turns or a fixed sleep races the thread pool; wait on the state instead.
+// until() turns the loop instead of sleeping, for tests that mock setTimeout.
 const eventually = async (condition, what) => { for (let i = 0; i < 3000; i++) { if (condition()) return; await new Promise(resolve => setTimeout(resolve, 10)) } assert.fail(`timed out waiting for ${what}`) }
-const until = async (condition, what) => { for (let i = 0; i < 5000; i++) { if (condition()) return; await turn() } assert.fail(`timed out waiting for ${what}`) }
+const until = async (condition, what) => { for (const end = performance.now() + 30_000; performance.now() < end;) { if (condition()) return; await turn() } assert.fail(`timed out waiting for ${what}`) }
 async function fixture(t, options = {}) {
   const component = options.component ?? 'diagnostics'
   const root = await mkdtemp(join(tmpdir(), 'module-controller-'))
@@ -99,6 +100,14 @@ async function fixture(t, options = {}) {
   t.after(async () => { behavior.holdExit = false; behavior.quiesce = true; await process.close().catch(error => { if (component !== 'conversation' || error.code !== 'CONVERSATION_PROTOCOL_UNCONFIRMED') throw error }); await rm(root, { recursive: true, force: true }) })
   return { process, root, children, controls, preparations, requests, behavior, reap }
 }
+
+test('close() returns only after the pending stderr record is written', async t => {
+  const f = await fixture(t)
+  await f.process.start()
+  f.children[0].stderr.emit('data', Buffer.from('late line\n'))
+  await f.process.close()
+  assert.match(await readFile(join(f.root, 'logs/module-stderr/diagnostics.log'), 'utf8'), /late line/)
+})
 
 test('shared exchange mutex retains OS close and rejects another controller before prepare, then releases on failure', async t => {
   const exchangeMutex = createModuleExchangeMutex()

@@ -1,0 +1,130 @@
+{
+  "id": "browser-sidecar-slot",
+  "version": "1",
+  "initial": "absent",
+  "states": {
+    "absent": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "no Chromium for the slot; ends with ENSURE",
+      "on": {
+        "ENSURE": {
+          "target": "starting"
+        },
+        "STARTED": {
+          "target": "ready",
+          "actions": [
+            {
+              "type": "hold"
+            }
+          ]
+        }
+      }
+    },
+    "starting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Xvfb and Chromium are coming up; ends with STARTED or START_FAILED",
+      "on": {
+        "ENSURE": {
+          "target": "starting"
+        },
+        "STARTED": {
+          "target": "ready",
+          "actions": [
+            {
+              "type": "hold"
+            }
+          ]
+        },
+        "START_FAILED": {
+          "target": "absent"
+        }
+      }
+    },
+    "ready": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Chromium answers; ends with MISSED_LIMIT, RELEASE or EXITED",
+      "on": {
+        "ENSURE": {
+          "target": "ready"
+        },
+        "STARTED": {
+          "target": "ready",
+          "actions": [
+            {
+              "type": "hold"
+            }
+          ]
+        },
+        "MISSED_LIMIT": {
+          "target": "releasing",
+          "actions": [
+            {
+              "type": "recordWedge"
+            },
+            {
+              "type": "stop"
+            }
+          ]
+        },
+        "RELEASE": {
+          "target": "releasing",
+          "actions": [
+            {
+              "type": "stop"
+            }
+          ]
+        },
+        "EXITED": {
+          "target": "absent",
+          "guard": {
+            "type": "currentEntry"
+          },
+          "actions": [
+            {
+              "type": "drop"
+            }
+          ]
+        }
+      }
+    },
+    "releasing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Chromium is shutting down and still owns the profile; ends with EXITED or KILL_TIMEOUT",
+      "on": {
+        "EXITED": {
+          "target": "absent"
+        },
+        "KILL_TIMEOUT": {
+          "target": "stuck"
+        },
+        "STARTED": {
+          "target": "ready",
+          "actions": [
+            {
+              "type": "hold"
+            }
+          ]
+        }
+      }
+    },
+    "stuck": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Chromium survived SIGKILL, so the slot is refused; ends with EXITED or the launcher process",
+      "on": {
+        "EXITED": {
+          "target": "absent"
+        }
+      }
+    }
+  }
+}

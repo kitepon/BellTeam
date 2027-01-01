@@ -344,8 +344,8 @@ test('apply budget: a slow per-bot stage answers at the budget with the unfinish
   assert.equal(edited.version, 2, 'the master is applied')
   assert.ok(edited.failures.length > 0 && edited.failures.every(failure => failure.code === 'JOB_TITLE_APPLY_CONTINUING'))
   open = true; releases.forEach(release => release())
-  for (let n = 0; n < 50 && !f.bodies.get('bot-s19')?.includes('new general rules'); n++) await new Promise(resolve => setTimeout(resolve, 20))
-  assert.ok(f.bodies.get('bot-s19').includes('new general rules'), 'the background writes finish')
+  // Ends only when the background writes finish; the suite's time limit ends a hang.
+  while (!f.bodies.get('bot-s19')?.includes('new general rules')) await new Promise(resolve => setTimeout(resolve, 20))
 })
 
 test('a history line whose master write failed does not approve the request, also after another change took its version', async t => {

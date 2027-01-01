@@ -106,7 +106,7 @@ internal sealed class LatticeTreeView : Canvas
         };
         var grid = new Grid();
         if (card.State == "pending") { shell.BorderThickness = default; grid.Children.Add(new Rectangle { RadiusX = 10, RadiusY = 10, Stroke = Brush(Muted, 0x99), StrokeThickness = 1.2, StrokeDashArray = [4, 3], IsHitTestVisible = false }); }
-        grid.Children.Add(shell); MarkOldest(grid, oldest, 10, 9.5, lift: 10);
+        grid.Children.Add(shell); MarkOldest(grid, oldest, 10);
         var button = Plain(grid, OldestName(oldest, LatticeChart.CardLabel(card, owner))); button.Tag = card.Id; ToolTip.SetTip(button, LatticeChart.Title(card));
         button.ClipToBounds = false; // the capsule rises above the card
         button.Click += (_, _) => CardOpened?.Invoke(card.Id);

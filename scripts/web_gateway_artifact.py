@@ -14,8 +14,22 @@ MAX_BUNDLE = 16 * 1024**2
 MAX_FILES = 20000
 ENTRY = 'payload/src/http-gateway-entry.mjs'
 
+SOURCE_ROOT = Path(__file__).resolve().parents[1]
+# The conversation module's *.machine.json files in src/ and src/conversation/.
+CONVERSATION_MACHINES = ('send-gate', 'conversation-channel', 'conversation-receipt', 'machine-request', 'machine-file-index',
+    'conversation-call', 'conversation-call-entry', 'conversation-background-parent', 'conversation-background-child',
+    'conversation-delivery-release', 'conversation-native-delivery', 'receipt-wait', 'receipt-route', 'room-schedule',
+    'self-turns-follow', 'fork-notice', 'fork-sweep',
+    'room-timeline-index', 'room-checkpoint-save')
+
+
+def machine_files(*names):
+    """Machine files arrive one by one; the packager takes whichever the source carries."""
+    return [path.relative_to(SOURCE_ROOT).as_posix() for name in names for path in (SOURCE_ROOT / 'src').rglob(f'{name}.machine.json')]
+
+
 # Fixed child import closure plus the author's readonly restore fixture.
-CONVERSATION_FILES = frozenset('payload/' + name for name in '''
+CONVERSATION_FILES = frozenset('payload/' + name for name in [*machine_files(*CONVERSATION_MACHINES), *'''
 package-lock.json
 package.json
 src/agent-launch-error.mjs
@@ -27,6 +41,7 @@ src/conversation-entry.mjs
 src/conversation-input.mjs
 src/conversation-ipc.mjs
 src/conversation-locks.mjs
+src/conversation-receipt.mjs
 src/conversation-store.mjs
 src/conversation-index-checkpoint.mjs
 src/conversation-streams.mjs
@@ -45,9 +60,11 @@ src/conversation/results.mjs
 src/conversation/routing.mjs
 src/conversation/send-gate.mjs
 src/conversation/state-compatibility.mjs
+src/conversation/step.mjs
 src/delivery-tracking.mjs
 src/execution-bridge.mjs
 src/execution-error.mjs
+src/fork-notices.mjs
 src/json-file.mjs
 src/loop-stall-log.mjs
 src/machine-stream-file.mjs
@@ -55,6 +72,7 @@ src/member-identity.mjs
 src/message-assets.mjs
 src/messenger.mjs
 src/module-ipc.mjs
+src/module-ipc-call.machine.json
 src/module-streams.mjs
 src/notifications-ipc.mjs
 src/notifications-locks.mjs
@@ -76,14 +94,16 @@ src/schedule-mutations.mjs
 src/schedule-templates.mjs
 src/seat-command.mjs
 src/seat-process.mjs
+src/seat-run.machine.json
 src/self-turns.mjs
 src/server-address.mjs
 src/session-interruption.mjs
 src/throughline-runner.mjs
 src/timeline-index.mjs
-src/turn-reports.mjs
 src/usage/fcm-schema.mjs
-'''.split())
+src/diagrams/definition.mjs
+src/diagrams/runner.mjs
+'''.split()])
 
 
 def require(condition, code='GATEWAY_ARTIFACT_INVALID'):
@@ -124,6 +144,7 @@ BUSINESS_FILES = {
         'src/harness-cli.mjs',
         'src/json-file.mjs',
         'src/module-ipc.mjs',
+        'src/module-ipc-call.machine.json',
         'src/module-locks.mjs',
         'src/module-streams.mjs',
         'src/onboarding.mjs',
@@ -199,7 +220,9 @@ BUSINESS_FILES = {
         'src/diagrams/runner.mjs',
         # Machine files of the usage child arrive one by one; the packager takes whichever the source carries.
         *(path.relative_to(Path(__file__).resolve().parents[1]).as_posix()
-          for name in ('cli-install', 'usage-projection', 'auth-login', 'setup', 'secret-request')
+          for name in ('cli-install', 'usage-projection', 'projection-copy', 'auth-login', 'setup', 'secret-request',
+                       'relay-send', 'push-provider', 'notifications-apply-retry', 'olrw-login-run',
+                       'harness-auth-queue', 'secret-handle')
           for path in (Path(__file__).resolve().parents[1] / 'src').rglob(f'{name}.machine.json')),
     )},
     'diagnostics': {'payload/' + name for name in (
@@ -219,6 +242,7 @@ BUSINESS_FILES = {
         'src/json-file.mjs',
         'src/loop-stall-log.mjs',
         'src/module-ipc.mjs',
+        'src/module-ipc-call.machine.json',
         'src/module-locks.mjs',
         'src/module-streams.mjs',
     )},
@@ -226,6 +250,7 @@ BUSINESS_FILES = {
         'package-lock.json',
         'package.json',
         'src/module-ipc.mjs',
+        'src/module-ipc-call.machine.json',
         'src/module-locks.mjs',
         'src/module-streams.mjs',
         'src/work-graph-dispatcher.mjs',
@@ -252,10 +277,12 @@ BUSINESS_FILES = {
         'src/diagrams/runner.mjs',
         'src/lattice/retract-hold.machine.json',
         'src/conversation/send-gate.mjs',
+        *machine_files('send-gate'),
         'src/lattice/add-gate-pass.machine.json',
         'src/lattice/diagram-snapshot.machine.json',
         'src/lattice/machine-step.mjs',
         'src/lattice/chart-archive.machine.json',
+        'src/lattice/chart-memo.machine.json',
         'src/lattice/connection-news.machine.json',
         'src/lattice/diagram-fetch.machine.json',
         'src/lattice/late-task.machine.json',
@@ -279,6 +306,7 @@ BUSINESS_FILES = {
         'src/lattice/wait-alerts.mjs',
         'src/lattice/web-seats.mjs',
         'src/module-ipc.mjs',
+        'src/module-ipc-call.machine.json',
         'src/module-locks.mjs',
         'src/module-streams.mjs',
     )},
@@ -306,6 +334,7 @@ BUSINESS_FILES = {
         'src/approval-box-extension/owner-lane.mjs',
         'src/approval-box-extension/secret-mirror.mjs',
         'src/module-ipc.mjs',
+        'src/module-ipc-call.machine.json',
         'src/module-locks.mjs',
         'src/module-streams.mjs',
     )},
@@ -346,6 +375,7 @@ BUSINESS_FILES = {
         'src/auth-mediation/service.mjs',
         'src/auth-mediation/sshkey.mjs',
         'src/module-ipc.mjs',
+        'src/module-ipc-call.machine.json',
         'src/module-locks.mjs',
         'src/module-streams.mjs',
     )},
@@ -357,6 +387,7 @@ BUSINESS_FILES = {
         'src/diagrams/runner.mjs',
         'src/json-file.mjs',
         'src/module-ipc.mjs',
+        'src/module-ipc-call.machine.json',
         'src/module-locks.mjs',
         'src/module-streams.mjs',
         'src/seat-clones-dispatcher.mjs',
@@ -365,6 +396,7 @@ BUSINESS_FILES = {
         'src/seat-clones-protocol.mjs',
         'src/seat-clones/child-ports.mjs',
         'src/seat-clones/clone.machine.json',
+        'src/seat-clones/key.machine.json',
         'src/seat-clones/manager.mjs',
         'src/seat-clones/workspace.mjs',
     )},
@@ -385,6 +417,7 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/automatic-configuration-application.mjs',
     'src/bot-administration.mjs',
     'src/bot-environment.mjs',
+    'src/seat-gitconfig-link.machine.json',
     'src/bot-execution-errors.mjs',
     'src/bot-goals.mjs',
     'src/install-config.mjs',
@@ -423,10 +456,12 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/model-catalog.mjs',
     'src/model-handoff.mjs',
     'src/module-ipc.mjs',
+    'src/module-ipc-call.machine.json',
     'src/owner-profile.mjs',
     'src/remote-route.mjs',
     'src/remote-seats.mjs',
     'integrations/ratchet/bin/bellteam-ratchet-remote.mjs',
+    'integrations/ratchet/bin/restriction-reminder.machine.json',
     'integrations/ratchet/harness-entries.json',
     'src/resume-pipe.mjs',
     'src/resume-policy.mjs',
@@ -476,6 +511,11 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/usage/messages/sk.json',
     'src/usage/messages/sl.json',
     'src/usage/messages/sv.json',
+    'src/diagrams/definition.mjs',
+    'src/diagrams/runner.mjs',
+    # Execution's machine files sit directly under src/; the other modules that keep theirs there are left out.
+    *(f'src/{path.name}' for path in (SOURCE_ROOT / 'src').glob('*.machine.json')
+      if path.name.removesuffix('.machine.json') not in ('http-gateway', 'diagnostics-row', *CONVERSATION_MACHINES)),
     'src/running-exclusions.mjs',
     'src/runtime-home.mjs',
     'src/runtime-selection.mjs',
@@ -483,6 +523,7 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/seat-command.mjs',
     'src/seat-oom-bias.mjs',
     'src/seat-process.mjs',
+    'src/seat-run.machine.json',
     'src/seat-turns.mjs',
     'src/seat-view-shadow.mjs',
     'src/session-interruption.mjs',

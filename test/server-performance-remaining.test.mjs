@@ -31,7 +31,6 @@ async function http(t, options) {
 async function events(t, server, base) {
  await server.startMessageWatch()
  const abort=new AbortController();t.after(()=>abort.abort())
- const deadline=setTimeout(()=>abort.abort(new Error('SSE_EVENT_NOT_RECEIVED')),1000);t.after(()=>clearTimeout(deadline))
  const response=await fetch(base+'/api/events',{signal:abort.signal}), reader=response.body.getReader()
  let buffer=''
  const next=async()=>{while(!buffer.includes('\n\n')){const {value,done}=await reader.read();if(done)throw Error('SSE_ENDED');buffer+=new TextDecoder().decode(value)}const end=buffer.indexOf('\n\n');const raw=buffer.slice(0,end);buffer=buffer.slice(end+2);return raw}
@@ -39,14 +38,56 @@ async function events(t, server, base) {
  return async()=>{let raw;do{raw=await next()}while(!raw.startsWith('event: messages'));return JSON.parse(raw.slice(raw.indexOf('data: ')+6))}
 }
 
-test('overlapping screen/list requests share one pty_list; later requests are fresh',async()=>{
+test('overlapping screen/list requests share one pty_list; later requests read the held list until it is old',async()=>{
  let count=0,finish
  const pending=new Promise(r=>finish=r)
  const transport=new AitermTransport({client:{async call(name){if(name==='pty_list'){count++;await pending;return {content:[{type:'text',text:'bot-a\tx'}]}}if(name==='pty_read')return {content:[{type:'text',text:'screen'}]};throw Error(name)}}})
  const bot={id:'bot-a',session:'bot-a'}
  const reads=[transport.screen(bot),...Array.from({length:20},()=>transport.runningBots([bot]))]
  await new Promise(r=>setImmediate(r));assert.equal(count,1);finish();await Promise.all(reads)
+ assert.deepEqual([...await transport.runningBots([bot])],['bot-a']);assert.equal(count,1)
+ transport.sessionsHeldMs=0
  await transport.runningBots([bot]);assert.equal(count,2)
+})
+
+test('the seat-turns list renews the held list: a seat Aiterm ended alone is gone without a plain pty_list',async()=>{
+ let rows=[{session_id:'bot-a',current_command:'claude'},{session_id:'bot-b',current_command:'hibernated'}]
+ const names=[]
+ const transport=new AitermTransport({client:{async call(name,args){names.push(args?.include?'turns':name);if(name==='pty_list')return {structuredContent:{sessions:rows}};throw Error(name)}}})
+ const a={id:'bot-a',session:'bot-a'},b={id:'bot-b',session:'bot-b'}
+ await transport.seatTurns([a,b])
+ assert.deepEqual([...await transport.runningBots([a,b])],['bot-a','bot-b'])
+ assert.deepEqual([...await transport.runningBots([a,b],{liveOnly:true})],['bot-a'],'a hibernated seat is listed, not live')
+ rows=[rows[1]]
+ assert.deepEqual([...await transport.runningBots([a,b])],['bot-a','bot-b'],'until the next list')
+ await transport.seatTurns([a,b])
+ assert.deepEqual([...await transport.runningBots([a,b])],['bot-b'])
+ assert.deepEqual(names,['turns','turns'])
+})
+
+test('a send that resumes a hibernated seat drops the held list; a send to a live seat keeps it',async()=>{
+ let command='hibernated',lists=0
+ const bot={id:'bot-a',session:'bot-a'}
+ const transport=new AitermTransport({client:{async call(name){if(name==='pty_list'){lists++;return {structuredContent:{sessions:[{session_id:'bot-a',current_command:command}]}}}if(name==='pty_send')command='claude';return {}}}})
+ assert.deepEqual([...await transport.runningBots([bot],{liveOnly:true})],[])
+ await transport.sendToSession('bot-a','hello',[])
+ assert.deepEqual([...await transport.runningBots([bot],{liveOnly:true})],['bot-a']);assert.equal(lists,2)
+ await transport.sendToSession('bot-a','again',[])
+ await transport.runningBots([bot],{liveOnly:true});assert.equal(lists,2)
+ await transport.sendToSession('bot-r','to a terminal',[],undefined,undefined,{bot:{id:'bot-r',terminalId:'mac-1'}})
+ await transport.runningBots([bot],{liveOnly:true});assert.equal(lists,2,'a send to a remote seat keeps the local list')
+})
+
+test('a list read while BellTeam ends a seat is not held',async()=>{
+ let release
+ const gate=new Promise(r=>release=r),names=[]
+ const bot={id:'bot-a',session:'bot-a'}
+ const transport=new AitermTransport({client:{async call(name,args){names.push(args?.include?'turns':name);if(name==='pty_list'){if(args?.include)await gate;return {structuredContent:{sessions:args?.include?[{session_id:'bot-a'}]:[]}}}return {}}}})
+ const turns=transport.seatTurns([bot]);await new Promise(r=>setImmediate(r))
+ await transport.changeSession(bot,'pty_close',{session_id:'bot-a'})
+ release();await turns
+ assert.deepEqual([...await transport.runningBots([bot])],[],'the list from before the close did not come back')
+ assert.deepEqual(names,['turns','pty_close','pty_list'])
 })
 
 test('a past delivery update does not rematerialize every unchanged history row',async t=>{
@@ -161,6 +202,9 @@ test('session mutation invalidates a shared list across dispatch and completion'
  await transport.changeSession(bot,'pty_close',{session_id:'bot-a'})
  await transport.runningBots([bot]);assert.equal(lists,2)
  release();await first
+ // The list read after the close is held; the one from before it is not put back.
+ await transport.runningBots([bot]);assert.equal(lists,2)
+ await transport.changeSession(bot,'agent_launch',{session_name:'bot-a'})
  await transport.runningBots([bot]);assert.equal(lists,3)
 })
 

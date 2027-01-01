@@ -138,6 +138,62 @@ final class HarnessAuthenticationUITests: XCTestCase {
         XCTAssertLessThan(post, login, "the login is read only after the install ended")
     }
 
+    /// opencode-seat.md: the data terms come before the start, and the saved key can be read about and removed.
+    func testOpenCodeTermsGuideAndKeyRemoval() throws {
+        let server = try XCTUnwrap(ProcessInfo.processInfo.environment["BELLTEAM_AUTH_SMOKE_URL"])
+        let base = try XCTUnwrap(URL(string: server))
+        _ = try request(base, "/test/reset?opencode=1")
+        let app = XCUIApplication()
+        app.launchArguments = ["-bellbot-preview", "-bellbot-preview-server", server, "-AppleLanguages", "(ja)"]
+        app.launch()
+        defer { app.terminate() }
+        func keep(_ name: String) {
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = name
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
+        func reveal(_ element: XCUIElement) {
+            for _ in 0..<8 where !element.isHittable { app.swipeUp() }
+            XCTAssertTrue(element.waitForExistence(timeout: 5))
+        }
+        let settings = app.buttons["設定"].firstMatch
+        XCTAssertTrue(settings.waitForExistence(timeout: 8))
+        settings.tap()
+        XCTAssertTrue(app.buttons["settings-row-rules"].waitForExistence(timeout: 5))
+        reveal(app.buttons["settings-row-ai"])
+        app.buttons["settings-row-ai"].tap()
+        let row = app.buttons["harness-auth-opencode"]
+        reveal(row)
+        row.tap()
+        let start = app.buttons["harness-auth-start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        start.tap()
+        let terms = app.alerts["データの扱いを確かめてください"]
+        XCTAssertTrue(terms.waitForExistence(timeout: 3))
+        keep("opencode-terms")
+        terms.buttons["同意して始める"].tap()
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["harness-auth-error"].exists)
+        app.navigationBars.buttons.firstMatch.tap()
+        let card = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Gemini APIキーを使う")).firstMatch
+        reveal(card)
+        card.tap()
+        let remove = app.buttons["feature-remove-apiKey"]
+        XCTAssertTrue(remove.waitForExistence(timeout: 5))
+        keep("opencode-key-saved")
+        remove.tap()
+        let confirm = app.alerts["保存した値を削除しますか？"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 3))
+        keep("opencode-key-remove")
+        confirm.buttons["削除"].tap()
+        XCTAssertTrue(app.secureTextFields.firstMatch.waitForExistence(timeout: 5))
+        keep("opencode-key-removed")
+        let sent = String(decoding: try request(base, "/test/proof"), as: UTF8.self)
+        XCTAssertTrue(sent.contains(#""terms_shown":true"#), sent)
+        XCTAssertTrue(sent.contains(#""apiKey":"""#), sent)
+    }
+
     private func request(_ base: URL, _ path: String) throws -> Data {
         let finished = expectation(description: path)
         var result: Result<Data, Error>?

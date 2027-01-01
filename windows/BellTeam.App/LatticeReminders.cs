@@ -29,7 +29,11 @@ internal sealed class LatticeReminderModel : IDisposable
     private readonly Func<TimeSpan, CancellationToken, Task> delay;
     private readonly CancellationTokenSource lifetime;
     private CancellationTokenSource? backoff;
-    private bool working, saving, rereadAfterSave;
+    // lattice-reminders.machine.json: an event is the name of the state asked for.
+    private readonly StateMachineRunner machine = new(StateMachines.Load("lattice-reminders", typeof(LatticeReminderModel).Assembly));
+    private string Phase => machine.Value.GetValue<string>();
+    private bool working => Phase != "idle";
+    private bool saving => Phase is "saving" or "saving-asked";
 
     public LatticeReminderModel(BellApi api, string? projectId, CancellationToken connection, Func<TimeSpan, CancellationToken, Task>? delay = null)
     {
@@ -58,7 +62,7 @@ internal sealed class LatticeReminderModel : IDisposable
     public void Refresh()
     {
         if (Token.IsCancellationRequested) return;
-        if (saving) rereadAfterSave = true;
+        if (saving) machine.Send("saving-asked");
         else if (backoff is { } wait) wait.Cancel();
         else if (!working) _ = RunAsync();
     }
@@ -68,27 +72,27 @@ internal sealed class LatticeReminderModel : IDisposable
 
     internal async Task RunAsync(bool? desired = null)
     {
-        working = true;
+        machine.Send(desired is null ? "reading" : "saving");
         try
         {
             if (desired is { } enabled)
             {
-                saving = true; SaveFailed = false;
+                SaveFailed = false;
                 Show(Saving);
                 try
                 {
                     Confirm(await api.WriteAsync<Setting>(HttpMethod.Put, path, new { enabled }, Token));
-                    if (!rereadAfterSave) { Show("", ready: true); return; }
+                    if (Phase != "saving-asked") { Show("", ready: true); return; }
                 }
                 catch (Exception) when (Token.IsCancellationRequested) { return; }
                 catch (BellApiException error) when (error.RequiresLogin) { SaveFailed = true; Show(LatticeChart.LoginRequired); return; }
                 // An uncertain write is never sent again: the read below shows what the server holds.
                 catch (Exception) { SaveFailed = true; }
-                finally { saving = rereadAfterSave = false; }
+                finally { machine.Send("reading"); }
             }
             await ReadAsync();
         }
-        finally { working = false; }
+        finally { machine.Send("idle"); }
     }
 
     private async Task ReadAsync()
@@ -120,10 +124,10 @@ internal sealed class LatticeReminderModel : IDisposable
                 Show(AppStrings.LatticeReminders_ReadAsync_6(reason), retry: true);
             }
             using var wait = CancellationTokenSource.CreateLinkedTokenSource(Token);
-            backoff = wait;
+            backoff = wait; machine.Send("waiting");
             try { await delay(TimeSpan.FromMilliseconds(LatticeChart.BackoffMs(attempt)), wait.Token); }
             catch (OperationCanceledException) when (wait.IsCancellationRequested) { }
-            finally { backoff = null; }
+            finally { backoff = null; machine.Send("reading"); }
         }
     }
 

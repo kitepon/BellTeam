@@ -6,6 +6,9 @@ import { join } from 'node:path'
 import { createSeatApprovals, DEFAULT_APPROVAL_TIMEOUT_MS, maskSecrets, TIMEOUT_DENY_MESSAGE } from '../src/seat-approvals.mjs'
 import { createSeatApprovalsApi } from '../src/http-seat-approvals-api.mjs'
 
+// The tick's one list: every watched seat is there unless a test says otherwise.
+const listed = async bots => new Set(bots.map(bot => bot.id))
+
 const digest = char => `sha256:${char.repeat(64)}`
 async function fixture(t, { harness = 'claude', fileFails = false, hasViewer = () => true, timeoutMs } = {}) {
   const dir = await mkdtemp(join(tmpdir(), 'seat-approvals-'))
@@ -15,7 +18,7 @@ async function fixture(t, { harness = 'claude', fileFails = false, hasViewer = (
   const clock = { now: 1_700_000_000_000 }
   const seat = { inspect: { status: 'none' }, working: true, responses: [], streamAnswers: [], respondError: null, viewer: hasViewer }
   const transport = {
-    currentWork: () => ({ state: seat.state ?? (seat.working ? 'working' : 'idle') }),
+    runningBots: listed, currentWork: () => ({ state: seat.state ?? (seat.working ? 'working' : 'idle') }),
     screenApproval: async (_bot, request) => {
       if (request.action === 'inspect') { if (seat.inspectError) throw seat.inspectError; return seat.inspect }
       if (seat.respondError) throw seat.respondError
@@ -126,7 +129,7 @@ test('timeout auto-deny routes Claude machine seats through machineStream.answer
     bots: new Map([[bot.id, bot]]),
     hasViewer: () => false,
     transport: {
-      currentWork: () => ({ state: 'working' }),
+      runningBots: listed, currentWork: () => ({ state: 'working' }),
       screenApproval: async (_bot, req) => req.action === 'inspect' ? prompt() : (screenResponds++, { status: 'submitted', decision: req.decision }),
     },
     machineStream: {
@@ -240,7 +243,7 @@ test('a slow Aiterm never piles ticks up: five tick() calls join one run, and an
   const gate = new Promise(resolve => { release = resolve })
   const bot = { id: 'bot-aaaa1111', name: 'テスト', harness: 'claude' }
   const slow = createSeatApprovals({ path: '/dev/null', bots: new Map([[bot.id, bot]]),
-    transport: { currentWork: () => ({ state: 'working' }), screenApproval: async () => { inspects++; await gate; return { status: 'none' } } } })
+    transport: { runningBots: listed, currentWork: () => ({ state: 'working' }), screenApproval: async () => { inspects++; await gate; return { status: 'none' } } } })
   const ticks = Array.from({ length: 5 }, () => slow.tick())
   release()
   await Promise.all(ticks)
@@ -268,7 +271,7 @@ test('an idle seat without a pending row is not inspected at all', async t => {
   let inspects = 0
   const bot = { id: 'bot-aaaa1111', name: 'テスト', harness: 'claude' }
   const approvals = createSeatApprovals({ path: join(dir, 'a.json'), bots: new Map([[bot.id, bot]]), machineStream: { pendingApprovals: () => [] },
-    transport: { currentWork: () => ({ state: 'idle' }), screenApproval: async () => { inspects++; return { status: 'none' } } } })
+    transport: { runningBots: listed, currentWork: () => ({ state: 'idle' }), screenApproval: async () => { inspects++; return { status: 'none' } } } })
   await approvals.tick()
   assert.equal(inspects, 0)
 })
@@ -283,7 +286,7 @@ test('all 5 harnesses (cursor, grok, antigravity, codex-machine) route bound str
     const approvals = createSeatApprovals({
       path: join(dir, 'a.json'),
       bots: new Map([[bot.id, bot]]),
-      transport: { currentWork: () => ({ state: 'working' }), screenApproval: async () => { screenCalls++; return { status: 'none' } } },
+      transport: { runningBots: listed, currentWork: () => ({ state: 'working' }), screenApproval: async () => { screenCalls++; return { status: 'none' } } },
       machineStream: {
         pendingApprovals: () => [{ id: `req-${harness}-1`, tool: 'shell', command: 'echo ok', reason: null, bound: true }],
         answer: async (id, body) => { answered.push({ id, body }); return { id, status: 'answered' } },
@@ -311,7 +314,7 @@ async function fallbackFixture(t, { hasViewer = () => true, fileFails = false } 
   const calls = { screen: 0, answers: [], cancelled: [], filed: [] }
   const row = { id: '77cf218b', tool: 'Bash', command: "sh -c 'rm -rf /tmp/x'", reason: 'This shell -c script runs rm and could not be checked' } // unbound: the legacy claude-machine line
   const approvals = createSeatApprovals({ path: join(dir, 'a.json'), bots: new Map([[bot.id, bot]]), hasViewer,
-    transport: { currentWork: () => ({ state: 'unknown' }), screenApproval: async () => { calls.screen++; return { status: 'none' } } },
+    transport: { runningBots: listed, currentWork: () => ({ state: 'unknown' }), screenApproval: async () => { calls.screen++; return { status: 'none' } } },
     decisions: { file: async params => { if (fileFails) throw new Error('down'); calls.filed.push(params); return { decisionId: 'card-9', existing: false } }, read: async () => ({ status: 'pending' }),
       cancel: async (id, reason) => { calls.cancelled.push({ id, reason }); return { status: 'cancelled' } } },
     machineStream: { pendingApprovals: () => calls.rows ?? [row], answer: async (id, body) => { calls.answers.push({ id, body }); return { id, status: 'answered' } } },
@@ -343,7 +346,7 @@ test('the fallback session auto-denies at once with no card and no viewer (0 s),
   const dir = await mkdtemp(join(tmpdir(), 'seat-approvals-fallback-60-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   const approvals = createSeatApprovals({ path: join(dir, 'a.json'), bots: new Map([[carded.bot.id, carded.bot]]), hasViewer: () => false,
-    transport: { currentWork: () => ({ state: 'unknown' }), screenApproval: async () => ({ status: 'none' }) },
+    transport: { runningBots: listed, currentWork: () => ({ state: 'unknown' }), screenApproval: async () => ({ status: 'none' }) },
     decisions: { file: async () => ({ decisionId: 'card-9', existing: false }), read: async () => ({ status: 'pending' }), cancel: async (id, reason) => { carded.calls.cancelled.push({ id, reason }); return {} } },
     machineStream: { pendingApprovals: () => [{ id: '77cf218b', tool: 'Bash', command: 'x', reason: null }], answer: async (id, body) => { carded.calls.answers.push({ id, body }); return {} } }, now: () => now })
   await approvals.tick()
@@ -363,4 +366,23 @@ test('a fallback request that closed under the answer closes the entry (409), an
   await approvals.tick()
   assert.deepEqual(await approvals.list(), [])
   await assert.rejects(approvals.answer(id, 'deny'), { code: 'SEAT_APPROVAL_CLOSED' })
+})
+
+test('one tick reads the seat list once for all watched screen seats, and a seat that is not listed is not inspected', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'seat-approvals-one-list-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const bots = new Map(['a', 'b', 'c'].map(key => [`bot-${key}`, { id: `bot-${key}`, name: key, harness: key === 'c' ? 'codex' : 'claude' }]))
+  const calls = { lists: [], inspects: [] }
+  let answer = async asked => new Set(asked.map(bot => bot.id).filter(id => id !== 'bot-b'))
+  const approvals = createSeatApprovals({ path: join(dir, 'a.json'), bots, machineStream: { pendingApprovals: () => [] },
+    transport: { currentWork: () => ({ state: 'working' }), runningBots: async (asked, options) => { calls.lists.push([asked.map(bot => bot.id), options]); return answer(asked) },
+      screenApproval: async (bot, request) => { calls.inspects.push([bot.id, request]); return { status: 'none' } } } })
+  await approvals.tick()
+  assert.deepEqual(calls.lists, [[['bot-a', 'bot-b', 'bot-c'], { refreshRemote: true }]])
+  assert.deepEqual(calls.inspects, [['bot-a', { action: 'inspect', running: true }], ['bot-c', { action: 'inspect', running: true }]])
+  // Aiterm did not answer the list: nobody is inspected, the next tick looks again.
+  calls.inspects.length = 0
+  answer = async () => { throw new Error('down') }
+  await approvals.tick()
+  assert.deepEqual(calls.inspects, [])
 })

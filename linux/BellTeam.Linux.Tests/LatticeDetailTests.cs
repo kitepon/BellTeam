@@ -16,6 +16,8 @@ public sealed class LatticeDetailTests
     [Fact]
     public Task ALongDetailStaysOnScreenAndScrollsPastItsMemo() => Ui.Run(async () =>
     {
+        // Off: the endless arcs keep the headless window rendering, and each input then takes most of a second in software (minutes here).
+        var motion = LatticeLook.Motion; LatticeLook.Motion = false;
         using var workspace = new LinuxWorkspace(origin => new BellApi(origin, new LatticeFixture("detail-long")));
         await workspace.ConnectAsync("http://localhost", listen: false);
         var window = new LatticeWindow(workspace, _ => Task.CompletedTask) { Width = 900, Height = 600 };
@@ -46,7 +48,7 @@ public sealed class LatticeDetailTests
                 Assert.True(panel.Bounds.Height >= Math.Min(height, LatticeDetailPanel.Tall) / 2, $"{width}x{height}: {panel.Bounds.Size}");
             }
         }
-        finally { window.Close(); }
+        finally { window.Close(); LatticeLook.Motion = motion; }
     });
 
     [Fact]

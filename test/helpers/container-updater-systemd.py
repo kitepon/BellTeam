@@ -40,7 +40,7 @@ def main():
             (prefix/name).mkdir(mode=mode)
         os.chown(prefix/'socket',0,1001)
         release=prefix/'releases'/('a'*40);(release/'scripts').mkdir(parents=True)
-        runtime=release/'scripts/runtime-core.py';shutil.copyfile(ROOT/'scripts/container-update-host.py',runtime)
+        runtime=release/'scripts/runtime-core.py';shutil.copyfile(ROOT/'scripts/container-update-host.py',runtime);shutil.copyfile(ROOT/'scripts/update-job.machine.json',runtime.with_name('update-job.machine.json'))
         spec=importlib.util.spec_from_file_location('runtime',runtime);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
         current={'containerId':'a'*64,'imageId':'sha256:'+'b'*64,'sourceCommit':'c'*40,'health':'healthy','imageRef':None}
         config={'release':'a'*40,'projectName':'fixture','platform':{'os':'linux','arch':'amd64'},'python':python,

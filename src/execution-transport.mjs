@@ -35,10 +35,22 @@ export function sendStopOperations(seat, bots, options = {}) {
       // Descendants can be BellTeam members too. Cancel only preparations that
       // existed when the owner clicked Stop; a new owner input is still allowed.
       seat.sessionState.invalidateReached(session => sentSessions.has(session), rootIds)
-      const failed = cascade.targets.some(target => target.status === 'failed') || ['partial', 'failed'].includes(cascade.status)
-      return { requestSent: true, cascade, unconfirmedBotIds: roots.filter(bot => failed || !sentSessions.has(seat.session(bot))).map(bot => bot.id) }
+      return { requestSent: true, cascade, unconfirmedBotIds: unconfirmedRoots(cascade, roots, bot => seat.session(bot), options) }
     })
   })
+}
+
+// Each root is judged by its own target. The answer does not say whose callee another target is, so an unconfirmed one can belong
+// to any root. A partial/failed answer that no target explains (unread relation graph, every seat idle) leaves every root unconfirmed.
+function unconfirmedRoots({ status, targets }, roots, sessionOf, { pauseGoals = false } = {}) {
+  const ok = target => ['sent', 'idle'].includes(target.status) && !target.error
+    && (!pauseGoals || ['paused', 'already_inactive', 'no_goal'].includes(target.goal_pause))
+  const bad = new Set(targets.filter(target => !ok(target)).map(target => target.session_id))
+  const rootSessions = new Set(roots.map(sessionOf))
+  const all = [...bad].some(session => !rootSessions.has(session))
+    || !bad.size && (status === 'failed' || status === 'partial' && !targets.some(target => target.status === 'sent'))
+  const confirmed = session => !bad.has(session) && targets.some(target => target.session_id === session)
+  return roots.filter(bot => all || !confirmed(sessionOf(bot))).map(bot => bot.id)
 }
 
 // One temporary list holds images and attached files; only images go to Aiterm's `image`, files reach the seat as paths in the text.

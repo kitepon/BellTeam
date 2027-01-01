@@ -84,7 +84,7 @@ child用instanceではreadRemovalStates/prepare/cancel/openを使わず親専用
 
 private effect/返値の閉schema正本は`src/conversation/effects.mjs`。members.profiles.readは親fresh ACK/revision採用後の表示5fieldのみ、usageの3effectはMika本人factoryへ、席画像/observer/room-contextはruntime既口へ、native/背景派生はKiroの同親gateへ接続する。ready context operationId:nullからのeffectは全拒否。型検証とは別に親は同捕捉operationとopaque/live context、root method、登録済source、画像leaseを照合し、任意RPC/path/資格proxyにしない。
 
-execution.notify/turnはdeliveryId/target/message/images/queue/kinds（a288: 親は任意の`files`を`images`と同じく転送する。会話側が送り出すのはa289以降）。親はqueue.groupId=deliveryIdを固定してnative前registerDelivery、claimNativeはtransport内で一回だけ。turnの返値delivery=running/steeredはacceptedだけ、user.complete保存と最終replyは別のcallback/実lifetime。reportはsourceDeliveryId/target/deliveryId/reason/message/queue/kindsから同operationのdeliveryFor→一回deriveReport→notifyReport。report queue/context/targetは親も固定し、turn.end/user.completeの再帰を拒否する。
+execution.notify/turnはdeliveryId/target/message/images/queue/kinds（a288: 親は任意の`files`を`images`と同じく転送する。会話側が送り出すのはa289以降）。親はqueue.groupId=deliveryIdを固定してnative前registerDelivery、claimNativeはtransport内で一回だけ。turnの返値delivery=running/steeredはacceptedだけ、user.complete保存と最終replyは別のcallback/実lifetime。execution.reportは撤去前の会話子からだけ届き、親は送らずにreport unavailableを返す（撤去の次の安定版で削除）。
 
 execution.forkはroot `fork.ask`（bot actorのみ）からだけ出るdelivery effect。deliveryId/target/forkId/message/queue/kinds（status/words/answerの部分集合、turn.end/user.complete/画像/recoveryIdなし）、返値はdelivery=running（任意forkIdは同値）。親はnotifyと同じregisterDelivery/release ACKで扱う。正本は[fork-inquiry B1–B8](fork-inquiry.md#module-child-boundary-production-defect-2026-11-11)。
 
@@ -224,14 +224,13 @@ execution.reportの返値だけに既 `{delivery:'running'|'steered'}` 又はexa
 
 親channelは正常unionも閉validator通過後、register済みdeliveryへ既finishUnclaimedDeliveryを適用する。未claimのみを正規finishし、nativeClaimed/既finish済みはtransportの実finishを重ねない。release ACKは元operationの実参照とrecord holdに残し、DTOでresolve/削除しない。子は同binding/active callback無しを検査してrelease ACKを返す。ACKをdelivery自身のpendingへ入れる自己待ちは作らない。
 
-TurnReports.requestReportは未発行結果をそのまま返し、reason/recipients/groupIdの報告依頼済み結果へ進めない。inline/background双方のreports.checkは通常業務結果として終端する。報告保存/native受付/元要求成功/release済みを意味しない。一般background/lifetime/wireは変更せず、保存・相関・ACK未確認/切断・旧世代・dispatch開始後の失敗は既rejectを維持する。元pty_send条件反例や自然事故の原因解決は本差分に含まない。
 
 
 ## T：protocol-failed生存writer専用退役
 
 流れは[module.c4](module.c4)の`conversation_b_writer_seal`。
 
-Owner承認Root `protocol-failed-writer-retirement-proposal-20261105.md` の会話固有契約。親私有controller.retireProtocolFailedWriter({generation})は同親mutex/同instance/current failedを確認する。子controlは同generation envelope＋params{}だけ、quiesceWriter→exact{writerQuiesced:true}、exitWriter→exact{writerClosed:true}。通常quiesce/exitの全native/registry/context drainを流用しない。exitWriterはwriter封鎖と実writer pending0の再検査後のみACKし、channelは正規ACK送信後だけIPCを閉じる。私有kill/failed解除/偽保存ACKは無い。
+Owner承認Root `protocol-failed-writer-retirement-proposal-20261105.md` の会話固有契約。親は[本体の子process管理](../runtime/module-process.md)が同親mutex/同instance/current failedを確認して退役させる。子controlは同generation envelope＋params{}だけ、quiesceWriter→exact{writerQuiesced:true}、exitWriter→exact{writerClosed:true}。通常quiesce/exitの全native/registry/context drainを流用しない。exitWriterはwriter封鎖と実writer pending0の再検査後のみACKし、channelは正規ACK送信後だけIPCを閉じる。私有kill/failed解除/偽保存ACKは無い。
 
 dispatcherは非native rootとcallbackの既受付scope、背景報告、userTurn.prepareUserTurn/finishUserTurnの保存を追跡し、userTurnのnative待ちだけを分離する。seal後の新root/callbackは拒否。既受付scopeと同operation内の継続だけ実終端まで許し、scope0後は旧結果の新規保存もeffectも拒否する。seal後は既受付保存scopeからも新nativeのturn/notify/reportやreconcile/closeLaunchを発行しない。保存完了に付随する既背景begin/end等の追跡だけは同scopeで終端まで処理する。store/Room/画像/self cursorの書込はこれらの業務scopeを通る。bootstrap/restoreは通常initializeの既順序で、退役controlはinitialize済み世代にしか使えない。
 

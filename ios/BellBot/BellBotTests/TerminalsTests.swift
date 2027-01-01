@@ -378,21 +378,24 @@ final class TerminalsTests: XCTestCase {
         let bare = try item("enabled")
         let off = try item("disabled")
 
-        XCTAssertEqual(OnePasswordResult.saved(connected).text, "連携できました。読める保管庫：Infra　SSH鍵：2件")
-        XCTAssertEqual(OnePasswordResult.saved(bare).text, "連携できました。", "接続の内訳が無ければ一行だけ（Webと同じ）")
-        XCTAssertEqual(OnePasswordResult.saved(rejected).text, "連携できませんでした。受け付けませんでした")
-        XCTAssertEqual(OnePasswordResult.saved(off).text, "連携を解除しました。")
+        func after(_ steps: (OnePasswordCheck) -> Void) -> OnePasswordResult { let check = OnePasswordCheck(); steps(check); return check.result }
+        func saved(_ setting: FeatureSetting) -> OnePasswordResult { after { $0.begin(); $0.saved(setting); $0.end() } }
+        XCTAssertEqual(saved(connected).text, "連携できました。読める保管庫：Infra　SSH鍵：2件")
+        XCTAssertEqual(saved(bare).text, "連携できました。", "接続の内訳が無ければ一行だけ（Webと同じ）")
+        XCTAssertEqual(saved(rejected).text, "連携できませんでした。受け付けませんでした")
+        XCTAssertEqual(saved(off).text, "連携を解除しました。")
         XCTAssertEqual(OnePasswordResult.none.text, "", "拒否された要求は空（理由はフォームのerror）")
         XCTAssertEqual(OnePasswordResult.checking.text, "1Passwordにつないで確かめています…")
 
         // Opening on an already-failed state shows the failure once; a refresh never overwrites a running check.
-        XCTAssertEqual(OnePasswordResult.none.refreshed(by: rejected), .saved(rejected))
-        XCTAssertEqual(OnePasswordResult.checking.refreshed(by: rejected), .checking)
-        XCTAssertEqual(OnePasswordResult.checking.refreshed(by: connected), .checking)
+        XCTAssertEqual(after { $0.refreshed(by: rejected) }, saved(rejected))
+        XCTAssertEqual(after { $0.begin(); $0.refreshed(by: rejected) }, .checking)
+        XCTAssertEqual(after { $0.begin(); $0.refreshed(by: connected) }, .checking)
+        XCTAssertEqual(after { $0.begin(); $0.noAnswer() }, .none)
         // A refresh hides a failure that cleared, and leaves a spoken success or an empty line alone.
-        XCTAssertEqual(OnePasswordResult.saved(rejected).refreshed(by: connected), .none)
-        XCTAssertEqual(OnePasswordResult.saved(connected).refreshed(by: connected), .saved(connected))
-        XCTAssertEqual(OnePasswordResult.none.refreshed(by: off), .none)
+        XCTAssertEqual(after { $0.begin(); $0.saved(rejected); $0.refreshed(by: connected) }, .none)
+        XCTAssertEqual(after { $0.begin(); $0.saved(connected); $0.refreshed(by: connected) }, saved(connected))
+        XCTAssertEqual(after { $0.refreshed(by: off) }, .none)
     }
 
     func testOnePasswordTokenMustStartWithOps() {
@@ -1064,6 +1067,33 @@ final class TerminalsTests: XCTestCase {
         XCTAssertEqual(creates, 1)
         XCTAssertEqual(reads, 2, "作れたか分からない時は一覧を読み直して見せる")
         XCTAssertEqual(model.createNote, TerminalFolderPicker.createFailedText)
+    }
+
+    func testASecondCreateWhileOneRunsIsNothingAndAnOlderReadIsDropped() async {
+        var creates = 0
+        var held: CheckedContinuation<TerminalFolderStatus, Never>?
+        var older: CheckedContinuation<TerminalFolders, Never>?
+        let model = TerminalFolderPickerModel(read: { path in
+            if path == "/slow" { return await withCheckedContinuation { older = $0 } }
+            return TerminalFolders(path: path ?? "/Users/kite")
+        }, make: { _ in creates += 1; return await withCheckedContinuation { held = $0 } })
+        await model.open(nil)
+        model.newName = "x"
+        let create = Task { await model.createFolder() }
+        while held == nil { await Task.yield() }
+        XCTAssertTrue(model.creating)
+        await model.createFolder()
+        XCTAssertEqual(creates, 1)
+        held?.resume(returning: TerminalFolderStatus())
+        await create.value
+        XCTAssertFalse(model.creating)
+        let slow = Task { await model.open("/slow") }
+        while older == nil { await Task.yield() }
+        XCTAssertEqual(model.content, .loading)
+        await model.open("/Users/kite/new")
+        older?.resume(returning: TerminalFolders(path: "/slow"))
+        await slow.value
+        XCTAssertEqual(model.content, .listed(TerminalFolders(path: "/Users/kite/new")))
     }
 
     private func folders(_ path: String, parent: String?, names: [String]) -> TerminalFolders {

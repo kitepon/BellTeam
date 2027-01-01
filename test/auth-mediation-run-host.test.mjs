@@ -22,7 +22,8 @@ async function relaySide(dir, name) {
   await new Promise(resolve => server.listen(path, resolve))
   return { path, frames, server, closed: closedP }
 }
-const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+// Waits for the asserted state itself; only the test limit ends a wait that never comes true.
+const until = async done => { while (!await done()) await new Promise(resolve => setTimeout(resolve, 10)) }
 const FIELDS = { run_argv: JSON.stringify(['/bin/sh', '-c', 'echo hello; sleep 30']), run_survive: '1', run_stdin: '0', run_max_seconds: '0' }
 
 async function setup() {
@@ -37,16 +38,16 @@ test('run host: a survive run outlives its stream, a later attach takes the outp
   const holder = JSON.stringify({ caller: { kind: 'unit', folder: '/x' }, cwd: '/x' })
   const a = await relaySide(dir, 'a')
   assert.equal((await client.run({ item: 'run svc', fields: FIELDS, stream: a.path, holder })).outcome, 'started')
-  await wait(300); assert.match(Buffer.concat(a.frames.filter(f => f[0] === 1).map(f => f[1])).toString(), /hello/u)
-  a.server.last.destroy(); await a.closed; await wait(200) // the caller's stream is gone (a Body swap): the run must live on
+  await until(() => /hello/u.test(Buffer.concat(a.frames.filter(f => f[0] === 1).map(f => f[1])).toString()))
+  a.server.last.destroy(); await a.closed // the caller's stream is gone (a Body swap): the run must live on
   assert.deepEqual((await client.list()).map(r => r.item), ['run svc'])
   const b = await relaySide(dir, 'b')
   assert.equal((await client.run({ item: 'run svc', fields: FIELDS, stream: b.path, holder })).outcome, 'attached')
   await assert.rejects(client.run({ item: 'run svc', fields: FIELDS, stream: b.path, holder: JSON.stringify({ caller: { kind: 'unit', folder: '/other' }, cwd: '/other' }) }), /already in use/u)
   assert.equal((await client.stop('run svc')).stopped, 1)
-  await b.closed; await wait(200)
-  assert.deepEqual(await client.list(), [])
-  const ended = await client.drain(); assert.equal(ended.length, 1); assert.equal(ended[0].item, 'run svc'); assert.equal(ended[0].holder, holder); assert.deepEqual(await client.drain(), [])
+  await b.closed
+  await until(async () => !(await client.list()).length)
+  const ended = []; await until(async () => ended.push(...await client.drain())); assert.equal(ended.length, 1); assert.equal(ended[0].item, 'run svc'); assert.equal(ended[0].holder, holder); assert.deepEqual(await client.drain(), [])
   await host.close(); a.server.close(); b.server.close()
 })
 

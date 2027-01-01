@@ -1,0 +1,161 @@
+{
+  "id": "browser-driver",
+  "version": "1",
+  "initial": "absent",
+  "states": {
+    "absent": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "no driver for this key; ends with GET (a caller needs the browser) or RELEASE (a session of a driver dropped earlier closes)",
+      "on": {
+        "GET": {
+          "target": "connecting",
+          "actions": [
+            {
+              "type": "connect"
+            }
+          ]
+        },
+        "RELEASE": {
+          "target": "releasing",
+          "actions": [
+            {
+              "type": "release"
+            }
+          ]
+        }
+      }
+    },
+    "connecting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "one connect attempt that every caller shares; ends with CONNECTED, CONNECT_FAILED, CLOSED, UPDATING, SLOT_DROPPED or RELEASE",
+      "on": {
+        "CONNECTED": {
+          "target": "ready",
+          "guard": {
+            "type": "current",
+            "params": {}
+          }
+        },
+        "CONNECT_FAILED": {
+          "target": "absent",
+          "guard": {
+            "type": "current",
+            "params": {}
+          },
+          "actions": [
+            {
+              "type": "drop"
+            }
+          ]
+        },
+        "CLOSED": {
+          "target": "absent",
+          "guard": {
+            "type": "current",
+            "params": {}
+          },
+          "actions": [
+            {
+              "type": "drop"
+            }
+          ]
+        },
+        "UPDATING": {
+          "target": "absent",
+          "actions": [
+            {
+              "type": "close"
+            }
+          ]
+        },
+        "SLOT_DROPPED": {
+          "target": "absent",
+          "actions": [
+            {
+              "type": "drop"
+            }
+          ]
+        },
+        "RELEASE": {
+          "target": "releasing",
+          "actions": [
+            {
+              "type": "release"
+            }
+          ]
+        }
+      }
+    },
+    "ready": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the driver is connected and cached; ends with CLOSED, UPDATING, SLOT_DROPPED or RELEASE",
+      "on": {
+        "CLOSED": {
+          "target": "absent",
+          "guard": {
+            "type": "current",
+            "params": {}
+          },
+          "actions": [
+            {
+              "type": "drop"
+            }
+          ]
+        },
+        "UPDATING": {
+          "target": "absent",
+          "actions": [
+            {
+              "type": "close"
+            }
+          ]
+        },
+        "SLOT_DROPPED": {
+          "target": "absent",
+          "actions": [
+            {
+              "type": "drop"
+            }
+          ]
+        },
+        "RELEASE": {
+          "target": "releasing",
+          "actions": [
+            {
+              "type": "release"
+            }
+          ]
+        }
+      }
+    },
+    "releasing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the slot is being released and new callers wait; ends with RELEASED",
+      "on": {
+        "RELEASE": {
+          "target": "releasing",
+          "actions": [
+            {
+              "type": "release"
+            }
+          ]
+        },
+        "RELEASED": {
+          "target": "absent",
+          "guard": {
+            "type": "latest",
+            "params": {}
+          }
+        }
+      }
+    }
+  }
+}

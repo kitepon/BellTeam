@@ -1,0 +1,57 @@
+{
+  "id": "workspace-view",
+  "version": "1",
+  "initial": "empty",
+  "states": {
+    "empty": {
+      "tags": ["open-ended"],
+      "description": "ends when the Owner opens something",
+      "on": {
+        "SHOW_FILE": { "target": "file" },
+        "SHOW_BROWSER": { "target": "browser" },
+        "SHOW_DIFF": { "target": "diff" },
+        "HOME": { "target": "home" }
+      }
+    },
+    "file": {
+      "tags": ["open-ended"],
+      "description": "ends when the Owner switches, closes the file or presses Home",
+      "on": {
+        "SHOW_EMPTY": { "target": "empty" },
+        "SHOW_BROWSER": { "target": "browser" },
+        "SHOW_DIFF": { "target": "diff" },
+        "HOME": { "target": "home" }
+      }
+    },
+    "browser": {
+      "tags": ["open-ended"],
+      "description": "ends when the Owner switches, closes the tab or presses Home",
+      "on": {
+        "SHOW_EMPTY": { "target": "empty" },
+        "SHOW_FILE": { "target": "file" },
+        "SHOW_DIFF": { "target": "diff" },
+        "HOME": { "target": "home" }
+      }
+    },
+    "diff": {
+      "tags": ["open-ended"],
+      "description": "ends when the Owner switches, closes the tab or presses Home",
+      "on": {
+        "SHOW_EMPTY": { "target": "empty" },
+        "SHOW_FILE": { "target": "file" },
+        "SHOW_BROWSER": { "target": "browser" },
+        "HOME": { "target": "home" }
+      }
+    },
+    "home": {
+      "tags": ["open-ended"],
+      "description": "ends when the Owner opens a file or a tab",
+      "on": {
+        "SHOW_EMPTY": { "target": "empty" },
+        "SHOW_FILE": { "target": "file" },
+        "SHOW_BROWSER": { "target": "browser" },
+        "SHOW_DIFF": { "target": "diff" }
+      }
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "id": "execution-machine-stream-reader",
+  "version": "1",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No reader of this session and no mark. Memory only: a body restart brings every session here. Ends when a launch or wake, or a listed row of the current machine session, starts a reader.",
+      "on": {
+        "LAUNCH": {
+          "target": "reading"
+        },
+        "ROW": {
+          "target": "reading"
+        },
+        "STOP": {
+          "target": "stopped"
+        },
+        "STOP_ALL": {
+          "target": "closed"
+        }
+      }
+    },
+    "reading": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The one reader relays stream_read lines to conversation; a failed call is retried with backoff and another launch rebinds it. Ends when the seat is stopped, the stream ends, the seat is gone or no longer named by the launch record, or the engine closes its readers.",
+      "on": {
+        "STOP": {
+          "target": "stopped"
+        },
+        "SELF_ENDED": {
+          "target": "ended"
+        },
+        "LEFT": {
+          "target": "idle"
+        },
+        "STOP_ALL": {
+          "target": "closed"
+        }
+      }
+    },
+    "stopped": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The seat was closed or hibernated. A row read before the stop is dropped before the machine. Ends when a later row or a launch starts a reader, or the engine closes.",
+      "on": {
+        "LAUNCH": {
+          "target": "reading"
+        },
+        "ROW": {
+          "target": "reading"
+        },
+        "STOP_ALL": {
+          "target": "closed"
+        }
+      }
+    },
+    "ended": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The reader ended by itself for one launch (exited or STREAM_UNSUPPORTED). A row of that launch is dropped before the machine. Ends when a row of another launch or a launch starts a reader, or the engine closes.",
+      "on": {
+        "LAUNCH": {
+          "target": "reading"
+        },
+        "ROW": {
+          "target": "reading"
+        },
+        "STOP_ALL": {
+          "target": "closed"
+        }
+      }
+    },
+    "closed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The engine gave up its readers (quiesce or retire); a listed row starts nothing. A launch still starts a reader. Ends when the engine opens again, which also clears the marks.",
+      "on": {
+        "OPEN": {
+          "target": "idle"
+        },
+        "LAUNCH": {
+          "target": "reading"
+        }
+      }
+    }
+  }
+}

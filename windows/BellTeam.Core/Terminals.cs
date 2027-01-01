@@ -445,7 +445,9 @@ public sealed class TerminalsModel(TerminalsApi api, IThisPc? pc = null)
     public string? FailedMessage { get; private set; }
     // A later read failed while a list is shown: the list stays (last known registry) with this reason.
     public string? ReadError { get; private set; }
-    public bool Loading { get; private set; }
+    // one-send.machine.json
+    private readonly OneSend listRead = new();
+    public bool Loading { get => listRead.Sending; private set => listRead.Sending = value; }
     // The folders route answered 404 (not TERMINAL_NOT_FOUND) or 405: the member editor shows the typed path from the start. The next read that works clears it.
     public bool FoldersUnsupported { get; private set; }
     public Dictionary<string, TerminalCheck> Checks { get; } = [];

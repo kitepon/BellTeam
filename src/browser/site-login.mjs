@@ -50,7 +50,9 @@ const holdsSecret = (href, secrets) => {
 
 // acquire(origin) -> the module's answer, or null when there is no module. alive() is false once the session closed, was handed to the Owner or the time ran out.
 // Returns { end: 'passed' | 'no_login_form' | 'aborted' | 'unavailable' | 'module' | 'handoff', reason?, status?, url?, submitted }.
-export async function runSiteLogin({ cdp, url, acquire, alive, sleep = ms => new Promise(r => setTimeout(r, ms)), settleMs = 15_000, pollMs = 250, stableMs = 2_000 }) {
+export async function runSiteLogin({ cdp, url, acquire, alive, sleep = ms => new Promise(r => setTimeout(r, ms)), settleMs = 15_000, pollMs = 250, stableMs = 2_000, send = () => {} }) {
+  // Where the call is: sign-in.machine.json (the caller owns the runner and ends it).
+  const step = type => send({ type })
   let submitted = false // a password was sent to the site
   const result = (end, extra = {}) => ({ end, submitted, ...extra })
   const handoff = reason => result('handoff', { reason })
@@ -96,10 +98,12 @@ export async function runSiteLogin({ cdp, url, acquire, alive, sleep = ms => new
   const secrets = []
   const receivers = new Set() // documents that received a value
   try {
+    step('OPEN')
     await open(url)
     let state = await next(typed, null)
     if (!state) return handoff('timeout')
     if (!state.captcha && !fields(state).length) return result('no_login_form')
+    step('SETTLED')
     for (let submits = 0; ; submits++) {
       if (!alive()) return result('aborted')
       if (state.captcha) return handoff('captcha_or_human_required')
@@ -110,6 +114,7 @@ export async function runSiteLogin({ cdp, url, acquire, alive, sleep = ms => new
       if (submits >= 4) return handoff('unknown_page')
       // A code goes alone; a user name and password may share a page.
       for (const kind of wanted.includes('otp') ? ['otp'] : wanted) {
+        step(kind === wanted[0] || wanted.includes('otp') ? 'FILL' : 'NEXT_FIELD')
         const creds = await acquire(state.origin)
         if (!alive()) return result('aborted') // a late answer is dropped, never typed
         if (!creds) return result('unavailable')
@@ -118,6 +123,7 @@ export async function runSiteLogin({ cdp, url, acquire, alive, sleep = ms => new
         if (typeof value !== 'string' || !value) return handoff(kind === 'otp' ? 'totp_required' : 'failed')
         const objectId = (await cdp.send('Runtime.evaluate', { expression: fieldExpr(kind) }))?.result?.objectId
         if (!objectId) return handoff('unknown_page')
+        step('VALUE')
         receivers.add(await loaderId())
         if (kind !== 'user') secrets.push(value)
         const written = await cdp.send('Runtime.callFunctionOn', { objectId, functionDeclaration: WRITE, arguments: [{ value: state.origin }, { value }], returnByValue: true }).catch(() => null)
@@ -128,19 +134,24 @@ export async function runSiteLogin({ cdp, url, acquire, alive, sleep = ms => new
       pending.clear()
       if (typed.has('password')) submitted = true
       for (const type of ['keyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, ...(type === 'keyDown' ? { text: '\r' } : {}) })
+      step('ENTER')
       const after = await next(typed, state.doc)
       if (!after) return handoff('timeout')
       if (after.invalid && fields(after).length) return handoff('rejected')
+      step('SETTLED')
       state = after
     }
     if (!submitted) return handoff('unknown_page')
+    step('FORM_GONE')
     if (holdsSecret(state.href, secrets)) return handoff('failed')
     // A single-page site hides the form instead of leaving it: the value is still in that document, so load the page again.
     if (receivers.has(await loaderId())) {
+      step('RELOAD')
       await open(state.href)
       state = await next(typed, null)
       if (!state) return handoff('timeout')
       if (state.captcha || fields(state).length || holdsSecret(state.href, secrets)) return handoff('failed')
+      step('RELOADED')
     }
     if (!alive()) return result('aborted')
     await cdp.send('Page.resetNavigationHistory')

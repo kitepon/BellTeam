@@ -19,6 +19,7 @@ public sealed class PhoneSettingsPage : ScrollViewer
 
         // The other Mac settings pages (AI, terminals, features, display, update, stop) are the Linux screens, opened as a page of their own.
         var details = new Button { Classes = { "plain" }, Background = BellTheme.ProminentFill, Foreground = Brushes.White, Padding = new Thickness(16, 12), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center, Content = AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_1 };
+        TextBlock.SetTextAlignment(details, TextAlignment.Center);   // wrapped lines stay centred, like the single line
         details.Click += (_, _) => openDetails();
         column.Children.Add(details);
 
@@ -71,12 +72,7 @@ public sealed class PhoneSettingsPage : ScrollViewer
         Content = column;
     }
 
-    private static StackPanel CardTitle(string glyph, string title, double size)
-    {
-        var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        line.Children.Add(Glyph(glyph, size + 3, Ink)); var text = Text(title, size, Ink, FontWeight.SemiBold); text.VerticalAlignment = VerticalAlignment.Center; line.Children.Add(text);
-        return line;
-    }
+    private static Grid CardTitle(string glyph, string title, double size) => SettingsWindow.CardTitle(glyph, title, size);
 
     private static string Version() => MainActivity.Current.PackageManager?.GetPackageInfo(MainActivity.Current.PackageName!, 0)?.VersionName ?? AndroidStrings.PhoneSettingsPage_Version_1;
 

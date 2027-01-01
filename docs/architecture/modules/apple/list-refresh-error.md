@@ -6,20 +6,7 @@
 
 ## 流れ
 
-```mermaid
-flowchart TD
-  Full["refreshFromView<br/>全件取得"] -->|"成功"| Clear["MemberListRefreshError.clear"]
-  Full -->|"失敗"| FullFail["fullRefreshFailed<br/>発生元：全件取得"]
-  Event["refreshResourcesFromEvent<br/>bots・rooms・owner・queueの一部"] -->|"成功"| EventOK["eventRefreshSucceeded<br/>失敗した資源をすべて読み直したか"]
-  Event -->|"失敗"| EventFail["eventRefreshFailed<br/>発生元：対象の資源を足す"]
-  EventOK -->|"すべて含む"| Clear
-  EventOK -->|"足りない、または全件取得の赤字"| Keep["赤字を残す"]
-  FullFail --> Banner["AppStore.connectionError<br/>eventsError ?? 一覧の赤字 ?? 通知の赤字"]
-  EventFail --> Banner
-  Keep --> Banner
-  Clear --> Banner
-  Other["requireLogin・削除の確認"] --> Clear
-```
+流れの図：[module.c4](module.c4) の`apple_list`。
 
 ## 責任と受渡し
 

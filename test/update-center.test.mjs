@@ -75,8 +75,8 @@ test('Owner HTTPは厳密入力と未供給503、内部/認証拒否403を保つ
 
 test('POST catalog-checkは公式取得を一回要求し、記録を200で返し、他methodと内部/認証拒否を保つ', async t => {
   const record = { status: 'failed', checkedAt: '2026-11-08T00:00:00Z', error: 'HOST_UPDATE_PUBLICATION_UNCONFIRMED' }
-  let checks = 0
-  const center = createUpdateCenter({ moduleCatalog: { checkCatalog: async () => { checks++; return record } } })
+  let checks = 0, named
+  const center = createUpdateCenter({ moduleCatalog: { checkCatalog: async tag => { checks++; named = tag; return record } } })
   const { request } = await serverFixture(t, { center })
   const response = await request('/api/updates/catalog-check', { method: 'POST' })
   assert.equal(response.status, 200); assert.deepEqual(await response.json(), { publication: record }); assert.equal(checks, 1)
@@ -84,7 +84,21 @@ test('POST catalog-checkは公式取得を一回要求し、記録を200で返�
   assert.equal((await (await serverFixture(t)).request('/api/updates/catalog-check', { method: 'POST' })).status, 503)
   assert.equal((await (await serverFixture(t, { center, internal: true })).request('/api/updates/catalog-check', { method: 'POST' })).status, 403)
   assert.equal((await (await serverFixture(t, { center, authenticated: false })).request('/api/updates/catalog-check', { method: 'POST' })).status, 403)
-  assert.equal(checks, 1)
+  assert.equal(checks, 1); assert.equal(named, undefined)
+  await request('/api/updates/catalog-check?tag=updates-20261108T000000Z', { method: 'POST' })
+  assert.equal(named, 'updates-20261108T000000Z')
+  for (const query of ['tags=updates-20261108T000000Z', 'tag=', 'tag=bad', 'tag=updates-20261108T000000Z&tag=updates-20261109T000000Z'])
+    assert.equal((await request('/api/updates/catalog-check?' + query, { method: 'POST' })).status, 400, query)
+  assert.equal(checks, 2)
+})
+
+test('a named tag is not reported as verified when either store did not take it', async () => {
+  let host
+  const center = createUpdateCenter({ moduleCatalog: { checkCatalog: async () => ({ status: 'verified' }) }, host: { checkCatalog: async () => host() } })
+  host = () => ({ status: 'failed' })
+  assert.deepEqual(await center.checkCatalog('updates-20261108T000000Z'), { status: 'failed' })
+  host = () => { throw Object.assign(new Error('x'), { code: 'UNREADABLE' }) }
+  await assert.rejects(center.checkCatalog('updates-20261108T000000Z'), { code: 'UNREADABLE' })
 })
 
 test('Update変更は既SSEのmessages/type=updatesだけを使い、watch停止後は届かない', async t => {

@@ -1,0 +1,43 @@
+{
+  "id": "machine-file-index",
+  "version": "1",
+  "initial": "none",
+  "states": {
+    "none": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "no index of this file; ends when a use needs one",
+      "on": {
+        "BUILD": {
+          "target": "building"
+        }
+      }
+    },
+    "building": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a pass reads the file; ends when it reaches the end or fails. The next use resumes an unfinished one",
+      "on": {
+        "DONE": {
+          "target": "built"
+        },
+        "FAILED": {
+          "target": "none"
+        }
+      }
+    },
+    "built": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the index covers the file as it was read; ends when the file is replaced or cut",
+      "on": {
+        "REPLACED": {
+          "target": "building"
+        }
+      }
+    }
+  }
+}

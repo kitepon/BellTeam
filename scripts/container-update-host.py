@@ -28,7 +28,9 @@ CATALOG_LIMIT = 1024 * 1024
 CATALOG_KEEP = 8  # newest accepted releases kept on disk besides the current and the previous one
 VERIFY_ATTEMPTS, VERIFY_RETRY_SECONDS = 3, 10  # shortcut: fixed retry count, tune if a host stalls longer than ~2 min
 TERMINAL = {'completed', 'failed'}
-JOB_STATES = ['queued', 'downloading', 'verifying', 'swapping', 'ready', 'failed']
+# The states of one update job and the order they may move in; the same file is the state diagram.
+JOB_MACHINE = json.loads(Path(__file__).with_name('update-job.machine.json').read_text())
+JOB_STATES = list(JOB_MACHINE['states'])
 JOB_RETAIN = 256
 MODULES = {'web-gateway', 'notifications', 'members', 'memory', 'usage', 'diagnostics', 'conversation', 'execution', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones'}
 # Z-b2 fixed runtime targets; same set as runtime_update.COMPONENTS (docs/architecture/modules/runtime/runtime-updates.md).
@@ -282,8 +284,7 @@ class HostUpdater:
         if job['state'] == state:
             check(job['reason'] == reason, 'HOST_UPDATE_JOB_CONFLICT', 409)
             return job
-        check(job['state'] not in {'ready', 'failed'} and (state == 'failed'
-              or JOB_STATES.index(state) == JOB_STATES.index(job['state']) + 1), 'HOST_UPDATE_JOB_CONFLICT', 409)
+        check(JOB_MACHINE['states'][job['state']].get('on', {}).get(state.upper()), 'HOST_UPDATE_JOB_CONFLICT', 409)
         check((exact(reason, 'code,message') and type(reason['code']) is str and re.fullmatch('[A-Z_0-9]{1,100}', reason['code'])
                and type(reason['message']) is str and 1 <= len(reason['message']) <= 256)
               if state == 'failed' else reason is None)
@@ -939,8 +940,8 @@ class HostUpdater:
                     'publishedAt':catalog['publishedAt'],'expiresAt':catalog['expiresAt'],'release':selected[0] if selected else None,
                     'publication':read_json(self.prefix/'catalog/refresh.json',self.uid) if (self.prefix/'catalog/refresh.json').exists() else {'status':'unconfirmed','checkedAt':None,'error':'HOST_UPDATE_PUBLICATION_UNCONFIRMED'}}
         if action == 'checkCatalog':
-            check(params == {})
-            try: refresh_catalog(self)
+            check(params == {} or exact(params, 'tag') and type(params['tag']) is str and re.fullmatch(r'updates-\d{8}T\d{6}Z', params['tag']))
+            try: refresh_catalog(self, params.get('tag', ''))
             except Exception: pass # A failed check is a normal fact: refresh.json already holds status 'failed'.
             return read_json(self.prefix/'catalog/refresh.json', self.uid)
         if action == 'plan': return self.plan(params)
@@ -1839,19 +1840,20 @@ def sweep_catalog_stages(releases, uid):
         for path in stale.iterdir(): trusted(path, uid); path.unlink()
         stale.rmdir()
 
-def prune_catalogs(updater, keep, published):
+def prune_catalogs(updater, keep, published, drop_newer=False):
     # Caller holds catalog.lock. Newer than state = not committed yet, so the lookup guard still needs it.
+    # A named older catalog drops the newer ones for the same guard; they are fetched again once the name is released.
     store = updater.prefix / 'catalog'; releases = store / 'releases'
     dated = sorted(((parse_time(read_json(entry / 'installation.json', updater.uid)['publishedAt']), entry.name)
                     for entry in releases.iterdir() if re.fullmatch('[a-f0-9]{64}', entry.name)), reverse=True)
     for index, (date, name) in enumerate(dated):
-        if index < CATALOG_KEEP or name in keep or date > published: continue
+        if (not drop_newer) if date > published else (index < CATALOG_KEEP or name in keep): continue
         (store / 'runtime' / (name + '.json')).unlink(missing_ok=True)
         # The rename removes the release in one step; an interrupted delete is finished by the next sweep.
         os.rename(releases / name, releases / ('.catalog-' + name))
     sweep_catalog_stages(releases, updater.uid)
 
-def accept_catalog(updater, raw, receipt):
+def accept_catalog(updater, raw, receipt, named=False):
     check(len(raw) <= CATALOG_LIMIT, 'HOST_UPDATE_CATALOG_LIMIT')
     identifier = hashlib.sha256(raw).hexdigest()
     catalog = decode(raw)
@@ -1874,7 +1876,7 @@ def accept_catalog(updater, raw, receipt):
         if previous:
             check(time.time() + 300 >= parse_time(previous['lastObservedAt']), 'HOST_UPDATE_CLOCK_UNCERTAIN')
             prior = parse_time(previous['publishedAt'])
-            check(published > prior or published == prior and identifier == previous['catalogSha256'], 'HOST_UPDATE_CATALOG_ROLLBACK', 409)
+            check(named or published > prior or published == prior and identifier == previous['catalogSha256'], 'HOST_UPDATE_CATALOG_ROLLBACK', 409)
             revoked.update(previous['revokedCatalogs'])
         check(identifier not in revoked, 'HOST_UPDATE_CATALOG_REVOKED')
         releases = store / 'releases'; releases.mkdir(mode=0o755, exist_ok=True)
@@ -1909,10 +1911,10 @@ def accept_catalog(updater, raw, receipt):
         state = {'schema': 'bellteam.update-catalog.state.v1', 'catalogSha256': identifier, 'publishedAt': catalog['publishedAt'],
                  'expiresAt': catalog['expiresAt'], 'revokedCatalogs': sorted(revoked), 'lastObservedAt': stamp()}
         atomic(state_path, state, CATALOG_LIMIT)
-        prune_catalogs(updater, {identifier, previous and previous['catalogSha256']}, published)
+        prune_catalogs(updater, {identifier, previous and previous['catalogSha256']}, published, named)
         return identifier
 
-def verify_and_install_catalog(updater, catalog_path, bundle_path, expectation=None, *, runtime_for=None):
+def verify_and_install_catalog(updater, catalog_path, bundle_path, expectation=None, *, runtime_for=None, named=False):
     release = updater.code_root
     verifier = release / 'scripts/verify-update-catalog.py'; trusted(verifier, updater.uid)
     if expectation:
@@ -1942,7 +1944,7 @@ def verify_and_install_catalog(updater, catalog_path, bundle_path, expectation=N
         output = updater.command(args, timeout=120)
         check(len(output) <= 4 * CATALOG_LIMIT, 'HOST_UPDATE_CATALOG_RECEIPT_LIMIT')
         if runtime_for: return accept_runtime_catalog(updater, paths[0].read_bytes(), decode(output), runtime_for)
-        return accept_catalog(updater, paths[0].read_bytes(), decode(output))
+        return accept_catalog(updater, paths[0].read_bytes(), decode(output), named)
 
 def accept_runtime_catalog(updater, raw, receipt, catalog_id):
     # Z-b2: runtime rows ride a separate signed asset bound to one accepted main catalog, so released readers never see them.
@@ -2011,13 +2013,13 @@ def latest_stable_tag(opener=None):
         return found.group(1)
     check(False, 'HOST_UPDATE_PUBLICATION_REDIRECT')
 
-def install_publication(updater, fetch, tag):
+def install_publication(updater, fetch, tag, named=False):
     # Every asset comes from this one tag, so a Latest move mid-check never mixes releases.
     with tempfile.TemporaryDirectory(prefix='catalog-fetch-', dir=updater.state) as staging:
         for name, limit in [('catalog.json', CATALOG_LIMIT), ('catalog.json.sigstore.json', 16 * CATALOG_LIMIT)]:
             raw = fetch(RELEASE_DOWNLOAD + tag + '/' + name, limit)
             (Path(staging) / name).write_bytes(raw)
-        identifier = verify_and_install_catalog(updater, Path(staging)/'catalog.json', Path(staging)/'catalog.json.sigstore.json')
+        identifier = verify_and_install_catalog(updater, Path(staging)/'catalog.json', Path(staging)/'catalog.json.sigstore.json', named=named)
         try:
             for name, limit in [('runtime-catalog.json', CATALOG_LIMIT), ('runtime-catalog.json.sigstore.json', 16 * CATALOG_LIMIT)]:
                 raw = fetch(RELEASE_DOWNLOAD + tag + '/' + name, limit)
@@ -2027,9 +2029,11 @@ def install_publication(updater, fetch, tag):
             pass # Optional asset: absent or invalid leaves runtime targets unavailable; the accepted main catalog stands.
         return identifier
 
-def _refresh_catalog(updater):
+def _refresh_catalog(updater, tag=''):
     opener = publication_opener()
     fetch = lambda url, limit: fetch_publication(opener, url, limit)
+    if tag:
+        return install_publication(updater, fetch, tag, named=True)
     channel = updater.config.get('channel', 'stable')
     if channel == 'stable':
         try:
@@ -2047,11 +2051,16 @@ def _refresh_catalog(updater):
     check(bool(candidates), 'HOST_UPDATE_PUBLICATION_UNAVAILABLE')
     return install_publication(updater, fetch, candidates[0]['tag'])
 REFRESH_LOCK = threading.Lock() # Serializes the background thread and on-demand checks so two catalog installs never overwrite each other.
-def refresh_catalog(updater):
+def refresh_catalog(updater, tag=None):
+    """tag: a release tag names the catalog to hold, '' releases the name, None (timer, CLI) keeps what is named."""
     path = updater.prefix/'catalog/refresh.json'
+    named = updater.prefix/'catalog/named.json'
     with REFRESH_LOCK:
         try:
-            identifier = _refresh_catalog(updater)
+            if tag == '': named.unlink(missing_ok=True)
+            held = tag if tag is not None else read_json(named, updater.uid)['tag'] if named.exists() else ''
+            identifier = _refresh_catalog(updater, held)
+            if tag: atomic(named, {'tag': tag})
         except Exception:
             atomic(path, {'status':'failed','checkedAt':stamp(),'error':'HOST_UPDATE_PUBLICATION_UNCONFIRMED'})
             raise

@@ -67,27 +67,10 @@ Owner 2026-12-04 19:13-19:16 JST (via Trony): 「アカウントごとにレー�
 
 Views: `execution_delivery_route`, `execution_quota_fallback`, `execution_limit_reset`.
 
-```mermaid
-stateDiagram-v2
-  [*] --> none
-  none --> limited: recordLimit (bound individual or third-party result): until = reset_at, else since + 1 h
-  limited --> limited: another bound result while limited: the row is replaced (new limitId, later until)
-  limited --> none: timer at resetAt (expired)
-  limited --> none: Owner reset (observed limitId matches)
-  none --> none: Owner reset with a stale or repeated observation (no-op)
-```
+The states of one registry row are [`src/account-limit.machine.json`](../../../../src/account-limit.machine.json), which the registry runs on every record and clear.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Home
-  Home --> Fallback: a delivery arrives while its model matches a live account or third-party limit
-  Home --> Fallback: the home turn ends on a bound account or third-party result: record, move the pointer, the continuation re-inputs the text once
-  Fallback --> Fallback: later deliveries while the limit lasts
-  Fallback --> BoundaryWait: next provider selectable while the old seat is busy
-  BoundaryWait --> Fallback: receipt retries after two seconds and the idle check permits a move
-  Fallback --> Home: next idle delivery after the limit is none (expired or reset)
-  Home --> Fallback: that one home try ends on a bound account or third-party result again: record again, the delivery goes to the fallback (continuation as above)
-```
+
+Home or fallback is not a saved state of its own: `accountFallback` derives it at every delivery from the registry and the session's launch record.
 
 Routing contract: `accounts.limitFor('antigravity', '1st', model)` includes the account-wide row for all models and the third-party row only for non-Gemini models. Each row has its own timer and compare-and-clear scope, and existing account-wide rows remain readable. For every member on the shared account, `accountFallback` checks both the saved home and the current fallback step before dispatch; `nextFallback` skips limited steps and keeps Gemini eligible while only the third-party pool is exhausted. Existing idle-boundary moves select the next eligible step without provider input to the limited seat; if an alternative is selectable but the seat is still busy, dispatch answers the existing `BOT_RATE_LIMIT_WAIT` with a two-second retry (or an earlier known reset). The receipt checks the idle boundary again on that retry. When every candidate is limited, the receipt uses the provider reset or the existing account-change release. Accepted work on an existing turn is left running. Routing on a separate remote account uses its own quota evidence; the shared registry does not place holds on it.
 
@@ -167,8 +150,10 @@ Usable slots = the slots that are logged in (token present and not signed out at
 | A seat's turn ends `failure.category:'authentication'` (E6) on S with a token | The seat user probes S's token (`seatFiles('probe')`: `GET https://api.anthropic.com/v1/models` with that token, 20 s; the token never leaves that process; the verdict carries the mtime of the token it sent, read through one open handle). A verdict counts only for the stamp it names: a token changed before the probe read it is `unknown` for the recorded stamp. 401 at the recorded stamp = rejected: record `signedOut` for S at the token's current stamp (one stderr line with the text, never a token); S stops being usable at once: the failed seat moves exactly like a limit (new seat on the effective slot + continuation message) when another slot is usable; otherwise it stays and is added to the entry's `seats`. Other running seats on S move at their next idle boundary (same as a limit). 200, any other status or no answer = not proven: nothing is marked and only the failed seat renews on S (`stale`), with one stderr line. Legacy 1st is not marked (no stamp; today's behaviour until the 1st token exists). |
 | S's token file gets a new stamp (a new login in the card), or the token probe accepts S's token | The self-exit of `signedOut`: `accounts.list()` (the card's status call and Claude auth completion read it) compares the stamp; the 10-minute re-read compares the stamp and probes the token of each entry still at its stamp (200 for that same stamp = the token works). Either removes the entry and saves. It needs no seat on S: a signed-out slot holds none, so a seat-based proof alone could never come (2026-11-14, the 2nd stayed signed out from 11-13 18:51 JST while its token answered). Even when S was never marked `signedOut` (for example a proactive re-login or an org-disabled error that did not trigger E6), `renewDue` also treats any seat on S whose recorded `logins` stamp differs from S's current token stamp as due for renewal; `accounts.list()` records the new slot stamp and emits once when stale seats exist, and `dispatch` checks `renewDue` at an idle boundary too. Its seats then get a new seat on their effective slot at the next idle boundary, also when that slot is S (renewal: a running CLI keeps the old env token, so only a new launch reads the new one). Seats that are not running read the new token at their next launch or resume (E7). |
 | Fallback selection symmetry (stage2 s02) | execution | `fallbackSkip(bot, steps)` is the one skip rule for `accountFallback`, `homeAccountFallback` and `advanceFallback`: an Antigravity step matching a live quota scope, and a Claude step whose model has no usable slot (`bothLimited(step.model)`, Owner account domain only). A running Antigravity step whose account becomes limited moves to the next allowed step on the next delivery, without `refreshOrder`. An Antigravity-home member, its limit recording (`startHomeFallback`, `advanceFallback`) and its routing (`homeAccountFallback`) act only on the Owner's account domain (`ownerAccountDomain`): a non-owner remote terminal never reads or writes the container `antigravity/1st`. A Claude step of a running plan that fails with a Claude limit text naming its reset time (`recordFallbackClaudeLimit`, Aiterm `recoveryFailure` required) records that slot's limit and the plan advances; an ordinary throttle without that text keeps the selection. |
+| Claude step login | execution | A running Claude step keeps the login it was launched with. `fallbackSlotMoved` compares the recorded seat slot and login stamp with `selection('claude', step.model)`, as for a Claude-home seat (Owner account domain only). When they differ, `dispatch`, `routeGeminiWeb` and `switchAccount` move the same step to a new seat at its idle boundary; the plan does not change. |
 | Known-limited hold | execution | `dispatch` for a Claude-home member (or an Antigravity-home member whose model matches an active Antigravity quota limit) on the Owner's account domain, no setup test, no usable current or configured fallback step (a running step that is itself limited with no later usable step makes `accountFallback`/`homeAccountFallback` return null, never the limited step), and the home limit live (Claude: `accounts.knownLimit(model)` non-null, every usable slot has a live confirmed limit; usable = logged in; with no limit recorded on any slot `knownLimit` answers null without reading the login stamps, audit F19) throws `{code:'BOT_RATE_LIMIT_WAIT', effect:'not_started', resetAt}` before any Aiterm call (Owner 2026-12-09: do not keep calling a harness BellTeam knows is limited). `resetAt` = the earliest known reset across the home harness and every limited fallback step of the matching pattern (running plan if one runs), so recovery wakes at the provider that unblocks first (null = all unknown). `submit` returns the same typed rejection before emitting a failed status, recording failure activity, or filing a tracking diagnostic. The receipt (conversation, durable-receipt.md "Rate-limit wait") keeps the same ID queued, skips it in the drain and asks once at `resetAt`. Self-exit: `resetAt` elapses, a slot frees or logs in, a fallback step becomes available, or the Owner clears the limit: the parent calls `receipts.releaseRateLimitWait()` on every `accounts` change (application-services), and a still-limited member answers the wait again with no Aiterm call. Memory-only: a restart tries once. A seat already running (a limit hold on its own turn) is untouched. |
 | Both slots limited for a scope | `accounts.list()` lists that scope in `allLimited:[{scope, earliestResetAt}]`. Mika shows it on the AIの認証 card and in the status banner. Seats keep running as described above. With confirmed limits on both slots for the member’s model, a matching pattern can supply a temporary seat to the limit-ended member through the existing keyed continuation. |
+| An OpenCode turn ends on a used-up quota | One row `opencode/1st` per fuel (`trial`, `credit`), covering every model of it; `openCodeQuotaFailure` is the evidence and [opencode-seat.md](../../opencode-seat.md#rate-limit-fallback) the contract. |
 | A self-started turn (no BellTeam delivery) ends on a limit | The watch sees the limit as an `error` interim word. It records the (S, scope) entry like a wait result. Aiterm 0.70.26 closes the limit-ended turn (seat idle, span closed), so the watch ends; before it, the span stayed running and the member never moved (production 2026-11-11 21:51 JST, Elegg). |
 
 ### All slots limited: limit end and account recovery (Trony/Owner 2026-11-11/12, any number of slots; Aiterm 0.70.26 contract)
@@ -221,6 +206,7 @@ Views: `execution_old_seat_exit`.
 | Contact | Contract |
 | --- | --- |
 | Which seats | For each Bot, only while the installed Approval Box states its requester-wake contract (`approval-box version --json` capability `bellteam-requester-wake`, observation-details.md; bd03 2026-11-14: an open decision of a closed seat wakes its requester by sendmessage, so no per-seat count): sessions named `<botId>` or `<botId>-…` from `pty_list` rows and from `execution-runtime-launches.json` entries with that `botId`, minus the Bot's current seat (`session(bot)`), fork seats (`…-fork-<12 hex>`, closed by their own delivery) and rows Aiterm lists as dormant. The same enumeration as member DELETE. Seats left before a48 are found the same way (no record of the move is needed, so a body restart loses nothing). |
+| Gone | A recorded session whose `pty_observe` answers `exists:false` gets `gone:true` on its launch record (not while the engine is stopping). This sweep skips it from then on; the record itself stays for resume and member DELETE, a new launch of that name writes a new record, and a local row of that name is still looked at. |
 | In use | a session that BellTeam still reads (rules-relaunch.md "Seat in use") stays; the next tick looks again. |
 | Quiet | `quietSession` of idle-sessions.mjs, the rule the Bot's own idle close already uses. A count Aiterm does not give is not 0, so the seat stays. Claude seats whose MCP helpers Aiterm counts as post-startup processes stay until Aiterm stops counting them (a47, Aiterm 0.70.44). |
 | Close | `pty_close` through the routed client, like member DELETE. No `changeSession`: the old seat is not the Bot's seat, so the Bot's deliveries and stop generation are not touched. A failed observe or close is logged (`BellTeam old seat:`); the next tick tries again (no give-up, no new guard). |
@@ -232,29 +218,14 @@ Seat name format (public contract with integration `seat-mcp`, #759): a Bot's se
 
 Production 2026-11-22 15:06:33-15:07:37Z: the 2nd account's weekly limit (both slots limited, `allLimited` until 11-25 19:00Z) ended the turns of ~21 seats at once. 11 deliveries, among them the Owner's own to Nayuta and Hansel, were recorded `failed` (`BOT_SEND_FAILED` / `BOT_LAUNCH_FAILED`) although the seat had taken the text (an `input` in its activity 1-11 s before the failure) and only the TURN stopped at the limit. The Owner re-sent them. A "failed" for a text that arrived is a give-up with no protection behind it, so it is removed.
 
-| State of the delivery | Event | Next state | What the Owner sees |
-| --- | --- | --- | --- |
-| queued -> dispatching | input typed and accepted by the seat | running | the message, as sent |
-| running | the turn ends `rate_limited` (wait outcome `rate_limited`, or `failure.category: rate_limited`), receipt present (input accepted), not stopped | **delivered** (was: `failed`) | the message as delivered, plus the seat's own words: 「利用上限に達したため、このターンはここで止まりました。」(a443, from the seat's record or this sentence). No 配達失敗, no re-send needed |
-| running | the turn ends any other way (error, closed, not taken) | failed (unchanged) | 配達失敗 |
-| not accepted | the seat could not be started or typed into | failed (unchanged) | 配達失敗 |
+| When | What happens |
+| --- | --- |
+| The seat took the input and the turn ends `rate_limited` (wait outcome or `failure.category`), not stopped | The delivery is **delivered** (was: `failed`) and shows the seat's own words: 「利用上限に達したため、このターンはここで止まりました。」(a443, from the seat's record or this sentence). No 配達失敗, no re-send needed |
+| The turn ends any other way (error, closed, not taken), or the seat could not be started or typed into | 配達失敗, as before |
 
 What keeps the work: nothing new. `recordAccountLimit` still writes the limit into the registry, Aiterm's `limit_end` (`at`, `continued: false`) on that seat still arms the one continuation, and the registry timer clearing the limit at `resetAt` (or any slot becoming free) runs `reviewAccounts` -> `recoverMember`, which sends ONE continuation message (`（継続キー: <limit_end.at>）`) to every seat whose last turn is that limit end. An Owner message that arrived while both slots were limited gets a continuation on a configured temporary seat when the limits are confirmed and a matching target is available, or on Claude when a slot becomes usable.
 
-```mermaid
-stateDiagram-v2
-  [*] --> queued
-  queued --> dispatching
-  dispatching --> running: input accepted by the seat
-  dispatching --> failed: not started or not typed
-  running --> delivered: turn ends normally
-  running --> delivered: turn ends rate_limited (a526)
-  running --> failed: turn ends in another error
-  delivered --> continued: limit end seen: ONE continuation at reset or when a slot is free (recoverMember)
-  continued --> [*]
-  delivered --> [*]
-  failed --> [*]
-```
+The delivery's own states are conversation's. The one continuation of a cut turn is [`src/limit-continuation.machine.json`](../../../../src/limit-continuation.machine.json), which the account registry runs on every intent and claim.
 
 Self-exit: the limit entry clears at its `resetAt` (timer) or when a slot is logged in and not limited; the continuation then runs once per limit end (the claim at the input boundary). Named limit: a seat whose last turn did not end at a limit end Aiterm can see (no `limit_end` row) gets no continuation; its message stays answered by the limit words only.
 
@@ -279,24 +250,15 @@ Views: `execution_quota_fallback`, `execution_cut_turn_review`.
 - Saves that can free a cut without a limit change (the member's harness/model/effort, the fallback list) are reviewed through `transport.reviewCutTurns(botIds?)`, which the parent calls where it releases held deliveries.
 - `resume` without a kept original must not say 「一時的に利用できるAIの席」 when the member is back on its home seat: it says the limit has ended.
 
-| State (per member) | Event | Next state | Messages sent |
-| --- | --- | --- | --- |
-| none | turn ends on a bound limit | cut(at) | 0 |
-| none | turn ends normally, also one that did all its work | none | 0 |
-| cut | a fallback step takes it at once | claimed(at) | 1 |
-| cut | no usable seat | waiting | 0 |
-| waiting | the limit ends (timer or Owner reset), or a step becomes usable | claimed(at) | 1 |
-| waiting | the reset time was unknown: one hour passes | claimed(at); still limited = that turn ends on a limit = cut(new at) | 1 per limit end |
-| cut / waiting | another message is delivered first (seat usable) | claimed(at) by that delivery, which carries the cut | 0 extra |
-| cut / waiting | the seat finished a turn of its own | none (`inputs` after `at`) | 0 |
-| cut / waiting | member settings or fallback list saved | reviewed; due = claimed(at) | 1 if due |
-| cut / waiting | stop or member DELETE | none (`stops`; an unknown member is skipped) | 0 |
-| cut / waiting | server restart or module exchange | same state (`accounts.json`); reviewed at engine start | 0 extra |
-| waiting | the seat is alive | the message is typed into it | 1 |
-| waiting | the seat is gone | the delivery launches or resumes it | 1 |
-| claimed, `deliveryId` null (crash before the send) | review | claimed by the resend | 1 in all |
-| claimed | review again, redelivery of the same id | claimed | 0 new |
-| claimed | a second message for the same `at` (chain and review race) | refused at the input boundary (`CONTINUATION_SUPERSEDED`) | 0 typed |
+| When | What happens |
+| --- | --- |
+| A turn ends on a bound limit | The cut is recorded; a usable fallback step takes it at once with one message, else it waits until the limit ends (timer or Owner reset) or a step becomes usable, then gets one message |
+| The reset time was unknown and one hour passes | The continuation is sent; if still limited, that turn ends on a limit and is a new cut (one message per limit end) |
+| Another message is delivered first (seat usable) | It carries the cut; no extra message |
+| The seat finishes a turn of its own, or is stopped, or the member is deleted | No message (`inputs` or `stops` after `at`; an unknown member is skipped) |
+| Server restart or module exchange | The cut stays in `accounts.json` and is reviewed at engine start |
+| The continuation is sent | A live seat gets it typed in; a gone seat is launched or resumed by the delivery |
+| A crash between the claim (`deliveryId` null) and the send | The review's resend claims it: one message in all |
 
 Nothing runs twice: one `at` can be claimed by one delivery only, and a later input or stop voids it. The provider's evidence says only that the turn ended (`future_effects: unknown`), so the message keeps telling the seat to check what was done and not repeat it.
 
@@ -374,15 +336,7 @@ Views: `execution_limit_reset`, `execution_delivery_route`.
 | Client rule: does a fallback step match a limit | For a `gemini-web` step, a limit of `gemini-web/1st` applies when its scope is `all`, or `model:` + the step's model with a leading `<digits>-` removed (`4-carbon` -> `model:carbon`). A step model of `''` or `gemini-web` matches only `all`. The scope is shown as `<name>` with the first letter capitalized (`Carbon`). |
 | Client rule: where the row is shown | Limits and reset appear only on the Gemini Web row that `GET /api/harness-auth` lists. A client never creates a card from the account row alone, so a server that hides Gemini Web keeps hiding it. |
 
-| State (`gemini-web/1st` × scope) | Event | Next / what the screens show |
-| --- | --- | --- |
-| clear | turn rejected RATE_LIMITED | limited; row with `resetAt` (`provider`, or `assumed` one hour) |
-| limited | another rejection of the same scope | replaced by the new `limitId` and `resetAt` (an unreadable notice replaces a known time with one hour) |
-| limited | Owner resets the observed `limitId` | clear; the row is gone, routing reviews the seat |
-| limited | reset with an older `limitId` | stays limited (successful no-op) |
-| limited | `resetAt` passes | clear (existing timer) |
-| limited | Body restart | stays limited (persisted row) |
-| clear while Gemini still refuses | next turn or fork | limited again from that rejection |
+Each `gemini-web/1st` scope is one registry row of [`account-limit.machine.json`](../../../../src/account-limit.machine.json). The row shows `resetAt` (`provider`, or `assumed` one hour), so an unreadable notice replaces a known time with one hour.
 
 Known limit: Execution reads Gemini's limit only when a turn or fork runs. A limit whose notice gives no readable time (the English form, or unknown wording on a disabled item) is recorded for one hour, so after that hour the screens show no limit until the next turn records it again. A Japanese notice with a date up to 8 days ahead, which covers a weekly limit, keeps its real time. A weekly notice was seen live (production registry, 2026-12-28 21:33 JST, read by Trony): `model:carbon`, `resetSource: provider`, `resetAt: 2026-12-30T13:31:00.000Z`. A notice that neither disables the item nor matches the pattern is not detected, and is not guessed at here.
 

@@ -46,7 +46,7 @@ HTTPは共通認証・エラー変換の後で各機能の公開handlerへ渡す
 | `GET /api/accounts` | The legacy response contains Claude and Antigravity. Claude's slot limits and `allLimited` are unchanged, and the exact-only `knownLimited` field is omitted. Antigravity's slot limits and `allLimited` contain only the account-wide `all` scope. An Antigravity row still uses null for `loggedIn` and `label` and an empty `seats` array. |
 | `GET /api/accounts?limitScopes=exact` | Return `execution.accounts.list()` with its exact scopes and opaque `limitId` values. This includes Antigravity `third_party`, and Codex, Grok, Cursor and `gemini-web` when the engine lists them. `gemini-web` scopes are `all` and `model:<name>` ([execution contract](../execution/harness-accounts.md#gemini-web-in-the-account-list-bug-gemini-web-settings-limit-20261228)). Scope-aware clients use literal observations, including Cursor `other_models:<model>`, and label each scope according to its meaning. The Claude harness row carries Execution's `knownLimited` when supplied. |
 | `POST /api/accounts/:harness/:slot/limits/reset` | Legacy reset accepts Claude (`1st`, `2nd`) and Antigravity (`1st`, `all` only). The returned Antigravity limits contain only `all`. |
-| `POST /api/accounts/:harness/:slot/limits/reset?limitScopes=exact` | Scope-aware reset additionally accepts Codex, Grok, Cursor and `gemini-web` (`1st`), and the exact scopes supported by the engine, including Antigravity `third_party`. The result includes exact cleared scopes and remaining limits. |
+| `POST /api/accounts/:harness/:slot/limits/reset?limitScopes=exact` | Scope-aware reset additionally accepts Codex, Grok, Cursor, `gemini-web` and OpenCode (`1st`), and the exact scopes supported by the engine, including Antigravity `third_party` and OpenCode `trial` / `credit`. The result includes exact cleared scopes and remaining limits. |
 
 Both reset requests are Owner-only and receive `{"observedLimits":[{"scope":"sonnet","limitId":"<opaque value from GET /api/accounts>"}]}`. The client sends the exact observations it showed at confirmation. Integration forwards them unchanged to `execution.accounts.resetLimits(slot, observedLimits, harness)`; Execution validates scopes and compares each pair with the current observation before clearing it. For a non-Claude reset Integration first checks for the matching harness in `accounts.list()` (404 `NOT_FOUND` when absent), protecting the Claude slot when an older engine ignores the harness argument. The Claude path never rereads the list. `ACCOUNT_HARNESS_INVALID`, `ACCOUNT_SLOT_INVALID` and `ACCOUNT_LIMIT_RESET_INVALID` answer 400. The HTTP projection does not change the registry, routing or SSE event contract.
 
@@ -205,17 +205,7 @@ A clone has its main seat's authority. The contract and the per-tool effects are
 
 本体の更新を越えて動き続ける席のCLIが、古い道具一覧を持ち続けないための接続。`src/seat-mcp.mjs`の`/mcp`（内部入口と`/api/seat-mcp`の両方）が持つ。
 
-```mermaid
-stateDiagram-v2
-  [*] --> Stateless: POST、mcp-session-idなし、initialize以外（本版より前に接続した席）
-  Stateless --> Stateless: 要求ごとにServerを作り、応答後に閉じる（従来どおり）
-  [*] --> Session: POST initialize、mcp-session-idなし
-  Session --> Session: POST/GET/DELETE、同じid・同じ席（名札・Bot・forkが初期化時と同じ）
-  Session --> Gone: DELETE / 6時間要求なし / 本体停止（handle.close）
-  Session --> Gone: 本体の再起動（idは記憶だけにある）
-  Gone --> NotFound: 消えたid・別の席が出したid
-  NotFound --> Session: 404を受けたCLIが初期化し直し、tools/listを読み直す
-```
+セッションの状態は[seat-mcp-session.machine.json](../../../../src/seat-mcp-session.machine.json)（`diagrams show integration-seat-mcp-session`）。idの無い`initialize`以外のPOSTは状態を持たない（SM04）。
 
 | 項目 | 契約 |
 | --- | --- |
@@ -235,15 +225,7 @@ stateDiagram-v2
 
 端末の席（リモート席）は、本体が再起動しても端末の上で動き続ける。本体が止まっている間、席のCLIから見た入口（端末側の転送口）は接続を断る。
 
-```mermaid
-stateDiagram-v2
-  [*] --> Connected: initialize（POST）
-  Connected --> Connected: POSTの道具呼出し
-  Connected --> Outage: 本体停止（入口が接続を断る）
-  Outage --> Outage: その間の呼出しは1回ずつ失敗で返る（道具は残る）
-  Outage --> Stale: 新しい本体と転送口が戻る
-  Stale --> Connected: 次のPOSTが404（SM03）→ CLIが初期化し直す
-```
+停止中の呼出しは1回ずつ失敗で返り、道具は会話に残る。新しい本体が戻った後の次のPOSTは404（SM03）になり、CLIが初期化し直す。
 
 | 項目 | 契約 |
 | --- | --- |
@@ -288,8 +270,6 @@ executionは`SERVER_MODEL_CONFIGURATION_FAILED`（bots）と`SERVER_TURN_TRACKIN
 
 この接続の本番反映と中央への実取込は未実施。隔離された保存・管理GETの確認を、本番BugHub登録済みの証明にしない。
 
-通常deployとcleanup結果保存の接続は[担当と保存契約](deploy-cleanup.md)へ。
-
 ## 型付きHTTP503の受動診断
 
 流れの図: `integration_diagnostics`（`diagrams show integration_diagnostics`）。
@@ -297,11 +277,6 @@ executionは`SERVER_MODEL_CONFIGURATION_FAILED`（bots）と`SERVER_TURN_TRACKIN
 早期returnしていた型付き503だけを既writerへ記録する。ただし`BOT_UPDATE_HOLD`（本体入れ替え中の設計どおりの保留。update-hold.md H2、`effect: not_started`、解除が自己脱出）は障害ではないので記録しない（応答の503とJSONは変えない。BugHub ef83d4ee、Tronny ruling a444m）。他の型付き503は従来どおり記録する。本体の停止（closeAllConnections）で接続を切られた要求が、停止中に閉じた会話子などへ当たって503を選んだ場合は、応答先の接続（`response.destroyed`又は`request.socket.destroyed`）が既に無く、誰にも届かないので記録しない（BugHub ef83d4ee、停止の窓。生きた接続への同じcodeは従来どおり記録する）。任意のerror.message/stack/header/body/queryや対象IDは記録せず、未知codeはunknown、routeは固定型又は`/api/other`。HTTP段階はhandlerの進行位置で、members内部の失敗phaseではない。親拒否分類・live数・失敗phaseを同一判定へ結び付ける既公開口が無いためunknown/nullを保持し、catch直後のcapture/snapshotから補完しない。既集約はSERVER_HTTP_503/serverの1行でcountと最新診断を保持し、旧500/Apple診断の集約・状態を変えない。診断保存失敗は固定文だけをstderrへ残し元HTTP応答を返す。認可・既入場上限・既処理・status/JSON・再送方針は不変。自然再発や実席probeは検証条件にしない。更新用ソケット（`/run/bellteam-updater/update.sock`、`/run/bellteam-container-updater/update.sock`）の`UNREADABLE`のうち理由`ENOENT`は、本体入れ替え直後にmodule-installerがソケットを作り直すまでの設計どおりの窓なので、503は返すがSERVER_HTTP_503として記録せず、1行をstderrへ出す（ef83d4ee）。container-updater（`/run/bellteam-container-updater/update.sock`）は本体入れ替え中に自分を再起動して開いた接続を閉じるため、そのソケットの理由`CONNECTION_CLOSED`も同じ窓として記録しない（ef83d4ee 6回目）。host側ソケットや他の理由・pathは従来どおり記録する。クライアントが本文を送る途中で切った`ECONNRESET aborted`は応答先がもう無いので、500にも記録にもしない（401cb849）。
 
 **Answer before record (bug-95bbb8b629ab-r12).** For a typed error answered with 503, `respondHttpError` sends the response first and then awaits `diagnostics.record()`. The response carries nothing from the report, so the client no longer waits for the diagnostics child and its file write (126 ms per queued report at 2026-12-31 10:24 JST, after the stall). `response_selected_at` is unchanged; a failed record still writes one stderr line. The 500 path keeps record-then-answer because its headers come from the report. Limit: a Body stop between the answer and the save loses that record.
-
-| State \ event | answer written | record saved | record fails | Body stops |
-| --- | --- | --- | --- | --- |
-| selected 503 | recording | — | — | nothing sent, nothing saved |
-| recording | — | done | done (stderr line) | answered; record lost |
 
 **`GET /api/rooms` stays a fresh read (decided in the same design).** The fresh read is deliberate (PR287 pin). With the module IPC acknowledgement timer removed ([module-ipc](../runtime/module-ipc.md) "Body stall"), a Body stall no longer turns it into 503, and serving it from `readCached` would not have saved `GET /api/bots` in the same seconds.
 
@@ -322,12 +297,6 @@ The public `GET /api/bots` slow or aborted record reuses the same server-generat
 型付き503の`error.code`は、大文字・数字・`_`だけの定数（`/^[A-Z][A-Z0-9_]{2,63}$/`）ならそのまま保存し、それ以外はunknownとする（2026-11-08、BugHub ef83d4ee）。旧allowlistはmembers IPCの符号だけで、control段階（更新・初期設定・認証・利用設定module・Web/通知公開）や他moduleのIPC符号（`USAGE_NOT_ACCEPTED`等）が全てunknown・route `/api/other`に潰れ、担当を特定できなかった。codeは製品内の固定符号で、本文・入力値・IDを含まない。routeの型・message/stack/query非記録・status/JSON応答は不変。
 
 GET `/api/schedules`の型付き503も固定routeのまま保存する。queryや任意pathは残さず、未登録routeは`/api/other`を保つ。既HTTP→Diagnostics保存/reloadの局所確認に同routeを含める。これは診断分類の修理であり、予定取得503の原因特定や回復を示さない。
-
-## 本番更新入口の旧profile保存
-
-流れの図: `integration_deploy`（`diagrams show integration_deploy`）。
-
-更新前の旧profileはmode444又は644の同じreadonly bindの公開fileだけを読む。Host上の元fileのmodeやmountを変更せず、保存世代に読取可能な644のコピーを固定する。normalはbellteam一serviceのまま検証し、同梱backendは別固定modelとして既public installerへ寿命管理を委譲する。Docker execが継承する本体の鍵環境を席UID1000のprocessへ渡さないため、既本体serverのUID/GIDを明示する。旧CID・開始時刻・Compose hash・profile mount/保存modeの照合は維持し、保存後にmainを取り込む。runtime内部の移行・復旧・停止条件は変更しない。範囲はこの非定期deploy入口の2読取で、Host全体の監査や過去の漏出有無を断定しない。
 
 ## 応答不明のMCP要求文脈
 
@@ -421,7 +390,7 @@ Owner権限は公開HTTPの既authorize成功後だけ、PATCH ownerとPUT user-
 
 流れの図: `integration_members_reads`（`diagrams show integration_members_reads`）。
 
-親投影は`createMembersProjection`の一実体。beginで次generationを固定するが表示中の旧generation/revisionは採用まで変更しない。画像本文・重複ID・異世代・revision不一致・再送を拒否し、件数の新上限は作らない。get/values/snapshotはcopyを返しcaller変更で正本を変えない。contextのinitialize/live lease・相関の実検証はruntime channelの公開責任であり、投影helperだけを本人確認に使わない。onChangeは全件採用後、世代・可用性・metadata内容が変わった場合だけ呼ぶ。同じ内容のrevision更新は通知せず、SSE→GET→snapshotの読取ループを作らない。controller/facade/SSEへ接続済みで、実交換の実物受入は別工程。
+親投影は`createMembersProjection`の一実体。beginで次generationを固定するが表示中の旧generation/revisionは採用まで変更しない。画像本文・重複ID・異世代・revision不一致・再送を拒否し、件数の新上限は作らない。get/values/snapshotは保持する行そのもの（採用時に入れ子まで凍結）を読取ごとのcopyなしで返し、callerは正本を変えられない。行を変える読者は自分でcopyする。contextのinitialize/live lease・相関の実検証はruntime channelの公開責任であり、投影helperだけを本人確認に使わない。onChangeは全件採用後、世代・可用性・metadata内容が変わった場合だけ呼ぶ。同じ内容のrevision更新は通知せず、SSE→GET→snapshotの読取ループを作らない。controller/facade/SSEへ接続済みで、実交換の実物受入は別工程。
 
 ## members facade：fresh readと旧lease callback（結合候補）
 
@@ -679,7 +648,7 @@ stop失敗は既502/BOT_STOP_UNCONFIRMED/messageを保持し、元errorのdata p
 
 流れの図: `integration_update_inspect_close`（`diagrams show integration_update_inspect_close`）。
 
-`POST /api/updates/catalog-check`（空body、他methodは405、Owner認証/internal 403は他の/api/updates経路と同じ）は`updateCenter.checkCatalog()`→module catalog→既module clientの`checkCatalog`で公式catalog取得を一回要求し、200 `{publication:{status,checkedAt,error}}`を返す。取得失敗もstatus:failedの200。GET `/api/updates`は変更しない。
+`POST /api/updates/catalog-check`（空body、任意のquery `tag`は[試験した版の名指し](../distribution/production-first.md#naming-the-tested-catalog)、他methodは405、Owner認証/internal 403は他の/api/updates経路と同じ）は`updateCenter.checkCatalog()`→module catalog→既module clientの`checkCatalog`で公式catalog取得を一回要求し、200 `{publication:{status,checkedAt,error}}`を返す。取得失敗もstatus:failedの200。`tag`を指定した時は二つの置き場の両方が取れた時だけ`verified`で、片方でも失敗ならその失敗（status:failedまたはerror）を返す。`tag`一つ以外のqueryと形の違う値は400 `HOST_UPDATE_ARGUMENTS`で、置き場を呼ばない。GET `/api/updates`は変更しない。
 
 `GET /api/updates/operations/:requestId/reconciliation/:installRequestId`は共通ledgerの保存結果だけを返し、backend readやinspectionを発行しない。同URIの明示POSTは閉`{action:"inspect",originalOperationSha256}`だけを受ける。既Owner認証と同requestのfresh認可を通した私有grantが必要で、内部席/bodyのactorやgrant JSONでは発行できない。runtimeのinspection先行I/O v1と同validator/hashを使い、元UUID/plan/component/source/target/original unknown SHAへ束縛する。公開副資源は元phaseと閉inspection概要だけ、private target/storage/path/証明本文は出さない。
 
@@ -783,29 +752,13 @@ src/distribution-profile.mjs は distribution が持つ（開発者向け profil
 
 `src/members-facade.mjs` `bots.removeSchedule(botId, scheduleId, context)` sends the parent→members effect `schedules.remove {ownerKind, ownerId, scheduleId, removedBy?}`. `removedBy` is `context.removedBy` (the calling Bot id, `owner` or `system`; omitted when unknown) and still travels with the operation context. The members child forwards it to `BotRegistry.removeSchedule` (members/schedules.md SC10), whose `onScheduleRemoved` effect returns it to `scheduler.releaseConnection`; this is the only path by which `schedules.selfRemoved` fills under the members module. Mixed versions: a members child older than this change rejects the unknown `removedBy` key (MEMBERS_INPUT_INVALID), so the members module must be swapped before or with the Body; an old Body against a new child omits the key and is unchanged.
 
-## Stateful diagram gate (2026-12-18, Owner-approved; contract: bellteam/stateful-diagram-ci-gate-20261218, v2 after Eternity's audit)
+## Fixture leak scan
 
-Integration owns `scripts/validate-stateful-tables.mjs` and its wiring in `test/feature-map.test.mjs`; the CI trigger lives in distribution (`.github/workflows/pr-main.yml`, check `Feature map and ownership`). A module opts in by declaring `"stateful": {"table": "README.md", "watch": ["src/<mod>/"], "tests": ["test/<mod>*.test.mjs"], "terminals": ["Idle", "Done", "Failed", "Stopped"]}` in its own `module.json` (`watch` required; `terminals` optional, this list is the default); the module owns its table, tests and fixtures, integration only checks them. Node built-ins only, no npm dependency, no state, no network, no file writes.
+The repository is public, so tracked `test/fixtures/**` holds structure only. Integration owns `scripts/validate-fixtures.mjs` and its wiring in `test/feature-map.test.mjs` (runs on `pull_request` and `push`). Node built-ins only, no state, no network, no file writes.
 
 | Entry (export) | Input | Output | Failure |
 |---|---|---|---|
-| `validateStateful(repoRoot)` (also CLI with no argument, and `test/feature-map.test.mjs`; runs on `pull_request` and `push`) | every `module.json` with `stateful`, its table file, tracked files matching `tests`, tracked `test/fixtures/**` | list of error strings, empty = pass | missing/empty `watch`, bad `terminals`, table file missing, a `tests` glob matching no tracked file are errors |
-| `validateTable({module, markdown, testTitles, terminals})` | one table file, titles from `test(...)`/`it(...)` | error strings | see invariants |
-| `scanFixtureText(text)` / `validateFixtures(repoRoot)` | fixture text (the repository is public) | findings | a real email (only `@example.test` allowed), a `/app/<hex id of 10+>` chat path, or a URL query holding a token/key/secret/signature/auth/session/code/password value is named with its file |
-| `evaluateDiff({manifests, changedFiles, readBase, readHead, prBody})` (CLI `--diff <base>`; `pull_request` only; body read inside Node from `GITHUB_EVENT_PATH`) | PR changed files, base and head table text, PR body | error strings with a copy-pasteable hint | see PR gate |
-
-Invariants of `validateTable` (every module with `stateful`):
-
-| # | Invariant | Rejected when |
-|---|---|---|
-| 1 | one canonical table | not exactly one `<!-- stateful-table:start -->`/`<!-- stateful-table:end -->` pair, or another State/Event table outside the block |
-| 2 | valid rows | the header is not exactly the six columns Row ID, State, Event, Next State, Exit/Abort, Test ID (in that order), a row has another cell count or an empty cell (write `-` when nothing applies), a Row ID is not `^[a-z0-9][a-z0-9-]*$` or repeats |
-| 3 | closed graph and bounded exit | a Next State is neither a terminal nor a State of the table; or a non-terminal State has no row whose Event or Exit/Abort names stop/abort/timeout/fail/error/limit/expired (or 停止/時間切れ/上限/失敗) AND whose Next State is a terminal or AwaitingLogin, or whose Exit/Abort holds a named `ERROR_CODE` |
-| 4 | 1-to-1 Test ID | a Test ID (comma-separated allowed) is `-` or matches no `test(...)`/`it(...)` title of the files matching the declared `tests` on token boundaries (not preceded or followed by a letter, digit or `-`) |
-
-PR gate (`evaluateDiff`): a stateful module is triggered only when a changed file starts with one of its `watch` prefixes (packaging and workflow files in `source` never trigger it). A triggered module passes when the PR changed its table block between the merge base and HEAD, or when the PR body has `Stateful-Contract-Rows: <module>/<row-id>[, ...]` naming at least one existing row of that module and a changed file matches its `tests`; every entry must be module-qualified and name an existing row, so multi-module PRs never collide. A failure prints the module, the changed paths and the exact `Stateful-Contract-Rows:` line to paste. A PR with no watched change (docs, assets, tests only) passes untouched.
-
-流れの図: `integration_stateful_gate`（`diagrams show integration_stateful_gate`）。
+| `scanFixtureText(text)` / `validateFixtures(repoRoot)` | fixture text | list of findings, empty = pass | a real email (only `@example.test` allowed), a `/app/<hex id of 10+>` chat path, or a URL query holding a token/key/secret/signature/auth/session/code/password value is named with its file |
 
 ## Body loop-stall line (bug-332bfe76b23b-r2, 2026-12-30)
 

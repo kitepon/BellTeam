@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
-import { chmod, lstat, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises'
+import { chmod, lstat, mkdir, mkdtemp, readdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises'
 import { connect, createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -85,8 +85,8 @@ test('a run through a body-hosted caller: the module child joins the stream sock
   const hosted = createAuthMediationCallerSockets({ facade, root, physicalRoot, streamDir }); await hosted.start(); t.after(() => hosted.close())
   const out = await ask(physical, JSON.stringify({ op: 'run', name: 'moomoo-opend-unlock' }) + '\n')
   assert.equal(out, '{"outcome":"granted"}\nchild-says-hi')
-  await new Promise(r => setTimeout(r, 100)); assert.equal((await stat(streamDir)).isDirectory(), true)
-  assert.equal(spawnSync('sh', ['-c', 'ls ' + join(streamDir, 'runs') + ' | wc -l'], { encoding: 'utf8' }).stdout.trim(), '0')
+  assert.equal((await stat(streamDir)).isDirectory(), true)
+  while ((await readdir(join(streamDir, 'runs'))).length) await new Promise(r => setTimeout(r, 10)) // the unawaited rm; only the test limit ends the wait
 })
 
 test('activation is decided before any listener and kept: a protected folder reserves its logical unit even when the listener cannot start or is stopped; absence is not activation', async t => {
@@ -222,24 +222,35 @@ test('admission: only the excess connection of a caller is busy, the held one an
 })
 
 test('admission: refused connections past the draining bound are closed at once', async t => {
-  const path = await served(t, granted, { limits: { ...small, budget: 1024 } })
+  // the line and draining timers are far past the test limit, so a closed connection below was closed at once and not by a timer
+  const path = await served(t, granted, { limits: { ...small, budget: 1024, idleMs: 600000, baseMs: 600000 } })
   await hold(path('one')); await pause(50)
-  const started = Date.now(), drained = [await hold(path('one')), await hold(path('one'))]
+  const drained = [await hold(path('one')), await hold(path('one'))]
   await pause(50)
   const past = await hold(path('one'))
-  assert.deepEqual(await past.answer, BUSY); assert.ok(Date.now() - started < 1000)
-  assert.deepEqual([await drained[0].closed(), await drained[1].closed(), await past.closed()], [false, false, true])
+  assert.deepEqual(await past.answer, BUSY)
+  while (!await past.closed()) {}
+  assert.deepEqual([await drained[0].closed(), await drained[1].closed()], [false, false])
 })
 
 test('admission: a trickled line is ended by the total deadline, which grows with the bytes received', async t => {
-  const path = await served(t, granted, { limits: { ...small, idleMs: 400, baseMs: 600, minRate: 1024 } })
-  const trickle = async (first, forMs) => {
-    const one = await hold(path('one'), first), started = Date.now()
-    const timer = setInterval(() => { if (Date.now() - started < forMs) one.rest(' '); else clearInterval(timer) }, 100)
-    const reply = await one.answer; clearInterval(timer)
-    return { reply, ms: Date.now() - started }
+  // The real deadline arithmetic on a clock the test moves: one byte every 100 ms of that clock, whatever the host's speed.
+  let time = 0, line = null, armed = 0
+  const path = await served(t, granted, { limits: { ...small, idleMs: 400, baseMs: 600, minRate: 1024 }, now: () => time,
+    setTimer: (fn, ms) => ms <= 400 ? (armed++, line = { fn, at: time + ms }) : setTimeout(fn, ms) })
+  const rearmed = async before => { while (armed === before) await pause(1) }
+  const trickle = async first => {
+    const started = time; let before = armed
+    const one = await hold(path('one'))
+    await rearmed(before); before = armed; one.rest(first)
+    for (;;) {
+      await rearmed(before); before = armed
+      if (line.at <= time + 100) { time = line.at; line.fn(); break }
+      time += 100; one.rest(' ')
+    }
+    return { reply: await one.answer, ms: time - started }
   }
-  const slow = await trickle('{', 5000), bigger = await trickle('{' + ' '.repeat(2048), 5000)
+  const slow = await trickle('{'), bigger = await trickle('{' + ' '.repeat(2048))
   assert.equal(slow.reply.error, 'Bad request.'); assert.ok(slow.ms >= 500 && slow.ms < 1500, String(slow.ms))
   assert.ok(bigger.ms >= 2300, String(bigger.ms)) // 600 ms + 2 KiB at 1 KiB/s
 })

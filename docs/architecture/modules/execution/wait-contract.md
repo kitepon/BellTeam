@@ -179,21 +179,6 @@ A wait is "killed from outside" when all three hold. Anything else keeps today's
 | JSON `ok:false` / unknown outcome | `AITERM_TURN_*` | unchanged |
 | killed from outside | `AITERM_WAIT_INVALID` + signal | wait again |
 
-```mermaid
-stateDiagram-v2
-  [*] --> Waiting
-  Waiting --> Ended: JSON done / error / rate_limited / other
-  Waiting --> Waiting: JSON timeout / running (n = 0)
-  Waiting --> Delaying: killed from outside (n = n + 1)
-  Delaying --> Waiting: delay passed, same receipt
-  Delaying --> Unsettled: n >= 4 and seat stream idle >= 120 s
-  Delaying --> Aborted: caller's abort (AITERM_WAIT_STOPPED)
-  Delaying --> Parked: engine leaving
-  Waiting --> Failed: exit without JSON / crash signal
-  Waiting --> Aborted: caller's abort
-  Waiting --> Parked: engine leaving
-```
-
 - **Delay, no tight loop**: 1 s, 5 s, 25 s, then 60 s for every further consecutive kill. Any wait that returns JSON sets `n` back to 0. The delay ends at once on the caller's abort or on leaving. There is no attempt limit: giving up would report a failure for a turn that may be running.
 - **Way out when every new wait is killed**: the delivery stays `running`, which is what is known. It ends by the first wait that survives (`done`, `closed` for a gone seat, ...), by the Owner's stop or restart, by Body shutdown (the next Body resumes it), or by the idle rule. The Body runs at most one wait per seat and, after the short delays, starts one per 60 s. If the ssh ControlMaster dies too, the pipes close at once and the `aiterm-wait` on the terminal is expected to live on to its 600 s deadline (inferred), so about 13 can overlap there at worst.
 - **Stream idle rule** (`STREAM_IDLE_SETTLE_MS`): applied only from the fourth consecutive kill (the one that leads to a 60 s delay), then `AITERM_TURN_UNSETTLED` as for `timeout/running`. A remote kill is noticed only at the waiter's 600 s deadline (ssh ControlMaster holds the pipe), so the seat may long be idle while its answer is still unread, and that stays true after a second kill; the new wait reads it. A seat without a stream reader has no such exit. Before this change a killed wait became `nativeUnconfirmed` and the next valid idle read retired the job; now only a surviving wait, stop / restart or shutdown ends it.
@@ -262,23 +247,11 @@ Effects of `turnCompleted: true`: `delivery_wait`, `seat_watch`, `delivery_compl
 
 **Known limit:** exit 255 is also what a kill on the terminal itself looks like, and the hop stays lost until the seat is next seen, up to one read (600 s) after a short network cut. A real crash in either case files nothing; the conversation and the sender are still told, and the stderr line finds the case.
 
-Loop state: `lost` becomes none / killed / hop. A hop makes it `hop`; a later kill keeps `hop`; seeing the seat alive clears it.
+Loop state: `lost` is the machine [`lost-wait.machine.json`](../../../../src/lost-wait.machine.json) (none / killed / hop), loaded by `#followTurn`. A hop makes it `hop`; a later kill keeps `hop`; seeing the seat alive clears it. The end of the followed turn ends the machine with the loop:
 
-```mermaid
-stateDiagram-v2
-  [*] --> None
-  None --> Killed: reader killed
-  None --> Hop: ssh hop lost
-  Killed --> Hop: ssh hop lost
-  Hop --> Hop: reader killed
-  Killed --> None: seat seen alive
-  Hop --> None: seat seen alive
-  Hop --> EndKnown: own-launch read, then missing / native_vanished / relaunched (turnCompleted, no report)
-  Hop --> ExitCheck: dead seat of this launch (left to the exit check)
-  Hop --> EndReported: idle_timeout, or a result naming another launch (closed, reported)
-  Killed --> EndReported: seat gone (closed, reported)
-  None --> EndReported: Aiterm closed (reported)
-```
+- `hop`, own-launch read, then `missing` / `native_vanished` / relaunched: turn completed, not reported.
+- `hop`, dead seat of this launch: left to the exit check.
+- `hop` with `idle_timeout` or a result naming another launch, `killed` with a gone seat, or Aiterm closed in `none`: closed and reported.
 
 A Body restart drops `lost` with the loop: the resumed wait has not lost anything, so such an end is still reported (the safe side).
 
@@ -289,27 +262,6 @@ A Body restart drops `lost` with the loop: the resumed wait has not lost anythin
 図: view `execution_lost_wait`。
 
 ### Lost hop: state
-
-```mermaid
-stateDiagram-v2
-  [*] --> Waiting
-  Waiting --> Ended: JSON done / error / rate_limited / other
-  Waiting --> Waiting: JSON timeout or running, not lost (n = 0)
-  Waiting --> Delaying: killed or hop lost (n = n + 1, lost)
-  Waiting --> Checking: JSON timeout or running, lost (n = 0)
-  Checking --> Waiting: seat there (lost cleared) / unproven (lost kept)
-  Checking --> Ended: seat gone, hibernated or relaunched (closed)
-  Delaying --> Waiting: delay passed, same receipt
-  Delaying --> Unsettled: n >= 4 and seat stream idle >= 120 s
-  Delaying --> Aborted: caller's abort
-  Delaying --> Parked: engine leaving
-  Waiting --> Failed: other exit without JSON
-  Waiting --> Stopped: killed or hop lost while the seat is being closed (BOT_STOPPED)
-  Waiting --> Aborted: caller's abort
-  Waiting --> Parked: engine leaving
-  Checking --> Aborted: caller's abort
-  Checking --> Parked: engine leaving
-```
 
 `n` and `lost` live in the loop's memory only. After a Body restart the next Body's existing resume applies, unchanged.
 
@@ -384,30 +336,7 @@ With `R` = 7.2 s (slowest seen) the sum is 99 s. It stays within 120 s while `R`
 
 ### CLI exit: state
 
-```mermaid
-stateDiagram-v2
-  [*] --> Waiting
-  [*] --> SeenDead: launch already in exitedLaunches
-  Waiting --> Waiting: 30 s after the last answer, observe anything else, call failed or no answer in 60 s
-  Waiting --> SeenDead: 30 s after the last answer, observe dead (own launch)
-  SeenDead --> Waiting: 30 s later, observe anything else, call failed or no answer in 60 s
-  SeenDead --> Exited: 30 s later, observe dead again
-  Waiting --> Pausing: reader killed or hop lost
-  SeenDead --> Pausing: reader killed or hop lost
-  Pausing --> Waiting: next read starts, count 0
-  Pausing --> Aborted: caller's stop or restart
-  Pausing --> Parked: engine leaving
-  Waiting --> Ended: wait returns the turn's end
-  SeenDead --> Ended: wait returns the turn's end
-  Waiting --> Aborted: caller's stop or restart
-  SeenDead --> Aborted: caller's stop or restart
-  Waiting --> Parked: engine leaving
-  SeenDead --> Parked: engine leaving
-  Exited --> [*]
-  Ended --> [*]
-  Aborted --> [*]
-  Parked --> [*]
-```
+State: [`src/seat-exit.machine.json`](../../../../src/seat-exit.machine.json) (the dead reads of one followed turn). The loop ends the check when the wait returns the turn's end, on the caller's stop or restart, and when the engine leaves.
 
 The count lives in the loop's memory; a Body restart starts it at 0 on the resumed wait. The check's timer ends with the loop. Ports: none added.
 
@@ -421,20 +350,18 @@ Rule: a shutting-down engine ends its own waits, starts no new one, and settles 
 
 図: view `execution_shutdown_waits`。
 
-| Wait state | Event | Next | Effect |
-| --- | --- | --- | --- |
-| queued behind the seat's wait (`#takeSeatWait`) | engine leaving | parked | the head never releases, so it never starts |
-| delivery accepted after leaving (`pty_send` returns late) | the rest of the delivery is refused (`EXECUTION_GENERATION_RETIRED`) | rejected in memory | activity entry kept: `finishActivity` does nothing while leaving |
-| answer being read at leaving (wait already done) | read fails or is refused | rejected in memory | activity entry kept, same reason |
-| tool-list read before `agent_wait` | engine leaving | parked | no call, no process |
-| not started (turn accepted late, `timeout`/`running` re-wait) | `waitStep` while leaving | parked | nothing spawned, no Aiterm call |
-| `agent_wait` in flight | engine leaving | parked | call aborted; `agentWaitSeen` unchanged; no process fallback |
-| process wait in flight (group A: remote seat, no pinned client, 10 min fallback) | engine leaving | parked | child gets SIGTERM: `waitStep` always passes the leaving signal, combined with the caller's if any (a fork has none) |
-| any wait | its outcome or error arrives after leaving | parked | discarded |
-| any wait | its own caller's stop/abort while not leaving | unchanged | existing paths |
-| parked | process exit | gone | next Body: resume below |
-
-"Parked" is a promise that never settles; it holds no handle. It is not a guard on a running Body: the only trigger is shutdown of this engine, and process exit is its end. Protection: a wait ended by shutdown must not be recorded as a failed or stopped delivery, nor drop the resume record.
+| When | What happens |
+| --- | --- |
+| A wait is queued behind the seat's wait (`#takeSeatWait`) and the engine leaves | parked: the head never releases, so it never starts |
+| A delivery is accepted after leaving (`pty_send` returns late) | the rest of the delivery is refused (`EXECUTION_GENERATION_RETIRED`) and it is rejected in memory; the activity entry is kept, as `finishActivity` does nothing while leaving |
+| An answer is being read at leaving (the wait is already done) and the read fails or is refused | rejected in memory; activity entry kept, same reason |
+| The engine leaves during the tool-list read before `agent_wait` | parked: no call, no process |
+| `waitStep` is reached while leaving (turn accepted late, `timeout` / `running` re-wait) | parked: nothing spawned, no Aiterm call |
+| The engine leaves with `agent_wait` in flight | parked: the call is aborted, `agentWaitSeen` is unchanged, no process fallback |
+| The engine leaves with a process wait in flight (group A: remote seat, no pinned client, 10 min fallback) | parked: the child gets SIGTERM, as `waitStep` always passes the leaving signal, combined with the caller's if any (a fork has none) |
+| An outcome or error of any wait arrives after leaving | parked: discarded |
+| A wait's own caller stops or aborts while the engine is not leaving | the existing paths |
+| The process exits with parked waits | they are gone; the next Body resumes (below) |
 
 Records at shutdown (nothing below is written by ending a wait):
 

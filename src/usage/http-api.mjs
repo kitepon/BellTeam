@@ -264,9 +264,9 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       if (!settings) return json(response, 404, { error: 'NOT_FOUND' })
       const body = await readJson(request, 32768)
       // SEC-173 (b): the internal (seat) listener never changes the Cloudflare Access authorizer; only the Owner's public route does.
-      if (internal && settingsMatch[1] === 'cloudflare') return json(response, 403, { error: 'SETTINGS_FEATURE_OWNER_ONLY' })
+      if (internal && settingsMatch[1] === 'cloudflare') return json(response, 403, { error: 'SETTINGS_FEATURE_OWNER_ONLY', message: message('settings.ownerRequired') })
       // The key spends money: the Owner's choice alone, no seat turns it on or changes it.
-      if (settingsMatch[1] === 'openCodeCredit' && internal) return json(response, 403, { error: 'SETTINGS_FEATURE_OWNER_ONLY' })
+      if (settingsMatch[1] === 'openCodeCredit' && internal) return json(response, 403, { error: 'SETTINGS_FEATURE_OWNER_ONLY', message: message('settings.ownerRequired') })
       const botId = internal ? body.botId : undefined
       if (internal) delete body.botId
       const setting = await settings.update(settingsMatch[1], body, { secretRequests, botId, allowSecretValues: !internal, usageContext: await context('settings.update') })
@@ -383,10 +383,13 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
   }
   return async (request, response, url) => {
     const locale = resolveLocale(request.headers?.['accept-language'])
-    if (locale === 'ja' || !/^\/api\/(setup|harness-auth|settings|notifications)(\/|$)/u.test(url.pathname)) return handle(request, response, url)
+    if (!/^\/api\/(setup|harness-auth|settings|notifications)(\/|$)/u.test(url.pathname)) return handle(request, response, url)
+    // A typed error crossed the usage IPC as its code alone; its sentence is restored here, in Japanese too.
+    const explain = error => { const text = errorText(error, locale); if (text && !error.publicMessage) error.publicMessage = text; throw error }
+    if (locale === 'ja') return handle(request, response, url).catch(explain)
     const localized = { writeHead: (status, headers) => { localized.head = [status, headers] },
       end: body => { const text = localizeJsonText(body, locale); const [status, headers] = localized.head; response.writeHead(status, { ...headers, 'content-length': Buffer.byteLength(text) }); response.end(text) } }
     try { return await handle(request, localized, url) }
-    catch (error) { const text = errorText(error, locale); if (text && !error.publicMessage) error.publicMessage = text; throw error }
+    catch (error) { explain(error) }
   }
 }

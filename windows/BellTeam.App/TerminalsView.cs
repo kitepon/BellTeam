@@ -191,7 +191,10 @@ internal sealed class TerminalDetailView : Grid, IDisposable
     private readonly StackPanel body = new() { Margin = new Thickness(20, 28, 20, 24), MaxWidth = 720 };
     private readonly Grid alertLayer = new() { Background = new SolidColorBrush(Color.FromArgb(0x59, 0, 0, 0)), Visibility = Visibility.Collapsed };
     private string? errorText;
-    private bool working, keysRouteMissing, otherWaysOpen, addressOpen, disposed, ownsPc, openCodeListed;
+    private bool keysRouteMissing, otherWaysOpen, addressOpen, disposed, ownsPc, openCodeListed;
+    // one-send.machine.json
+    private readonly OneSend workingFlight = new();
+    private bool working { get => workingFlight.Sending; set => workingFlight.Sending = value; }
     private CancellationTokenSource? awaiting;
     public Button EditButton { get; }
     // Render seams.

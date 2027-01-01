@@ -1,0 +1,133 @@
+{
+  "id": "conversation-call",
+  "version": "1",
+  "type": "parallel",
+  "states": {
+    "ack": {
+      "initial": "sent",
+      "states": {
+        "sent": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends with the accepted frame of the receiver, or with the channel",
+          "on": {
+            "ACCEPTED": {
+              "target": "accepted"
+            }
+          }
+        },
+        "accepted": {
+          "type": "final"
+        }
+      }
+    },
+    "admission": {
+      "initial": "waiting",
+      "states": {
+        "waiting": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "only a user.turn is admitted; ends with the admitted frame, or with the call",
+          "on": {
+            "ADMITTED": {
+              "target": "admitted"
+            }
+          }
+        },
+        "admitted": {
+          "type": "final"
+        }
+      }
+    },
+    "reply": {
+      "initial": "awaiting",
+      "states": {
+        "awaiting": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends with a result, a control result or an error frame, or with the channel",
+          "on": {
+            "RESULT": {
+              "target": "replying"
+            },
+            "CONTROL_RESULT": {
+              "target": "done"
+            },
+            "ERROR": {
+              "target": "done"
+            }
+          }
+        },
+        "replying": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "the result is announced; ends when its body opens, or with the channel",
+          "on": {
+            "BODY_OPEN": {
+              "target": "receiving"
+            }
+          }
+        },
+        "receiving": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "the body arrives; ends when it is read, or with the channel",
+          "on": {
+            "BODY": {
+              "target": "done"
+            }
+          }
+        },
+        "done": {
+          "type": "final"
+        }
+      }
+    },
+    "deadline": {
+      "initial": "running",
+      "states": {
+        "running": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "the timer of the sender runs, and starts again at each frame of the receiver; ends with the call",
+          "on": {
+            "NATIVE_WAIT": {
+              "target": "native"
+            },
+            "EXPIRED": {
+              "target": "abandoned"
+            }
+          }
+        },
+        "native": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "no timer while a native continuation runs; ends when it settles",
+          "on": {
+            "NATIVE_SETTLED": {
+              "target": "running"
+            }
+          }
+        },
+        "abandoned": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "the promise of the caller is rejected and the slot stays; ends with the call",
+          "on": {
+            "NATIVE_WAIT": {
+              "target": "native"
+            }
+          }
+        }
+      }
+    }
+  }
+}

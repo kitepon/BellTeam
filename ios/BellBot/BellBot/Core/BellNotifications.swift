@@ -1,3 +1,4 @@
+import Combine
 import UIKit
 import UserNotifications
 
@@ -45,16 +46,17 @@ struct BellUpdateRoute: Equatable {
 @MainActor
 final class BellNotifications: NSObject, ObservableObject, UNUserNotificationCenterDelegate {
     static let shared = BellNotifications()
-    static var registeringText: String { String(localized: "通知を登録しています") }
+    private let machine = StateMachineRunner("push-registration.machine.json")
+    private var watch: AnyCancellable?
     @Published var statusText = String(localized: "未設定")
     @Published var errorText: String?
     /// What the OS says about this app's notifications; nil until first read (`refreshAuthorization`).
     @Published private(set) var authorization: OSNotificationAuthorization?
     /// True once this device's token was accepted by the server in this launch.
-    @Published private(set) var registered = false
+    var registered: Bool { machine.isIn("device.registered") || machine.isIn("device.renewing") }
     /// The last registration failure in plain words (the raw reason stays in `errorText`); nil while fine.
     @Published private(set) var failure: String?
-    var registering: Bool { statusText == Self.registeringText }
+    var registering: Bool { machine.isIn("device.registering") || machine.isIn("device.renewing") }
     var visibleConversation: ChatTarget?
     var onOpen: ((BellNotificationRoute) -> Void)? {
         didSet {
@@ -73,19 +75,22 @@ final class BellNotifications: NSObject, ObservableObject, UNUserNotificationCen
     var pushToken: String? { token }
     /// 通知トークンが変わった時（ホームのチケットを新しい値で証明し直す）。
     var onTokenChange: (() -> Void)?
-    private var attached = false
-    private var activating = false
+    private var attached: Bool { machine.isIn("attachment.attached") }
     private var registrationTask: Task<Void, Never>?
+
+    override init() {
+        super.init()
+        watch = machine.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }
+    }
 
     func refreshAuthorization() async {
         authorization = OSNotificationAuthorization(await UNUserNotificationCenter.current().notificationSettings().authorizationStatus)
     }
 
     func activate(api: BellAPI) async {
-        guard !activating else { return }
-        activating = true
-        defer { activating = false }
-        attached = true
+        guard !machine.isIn("activation.asking") else { return }
+        machine.take("ACTIVATE")
+        defer { machine.take("ASKED") }
         self.api = api
         errorText = nil
         failure = nil
@@ -95,6 +100,7 @@ final class BellNotifications: NSObject, ObservableObject, UNUserNotificationCen
             let server: PushServerStatus = try await api.get("/api/notifications")
             guard attached else { return }
             guard server.configured, server.environments.contains(try Self.environment()) else {
+                machine.take("STOPPED")
                 statusText = String(localized: "サーバーで通知が設定されていません")
                 failure = String(localized: "サーバーに、この端末へ通知を送る設定がありません。")
                 return
@@ -109,13 +115,16 @@ final class BellNotifications: NSObject, ObservableObject, UNUserNotificationCen
             }
             authorization = OSNotificationAuthorization(settings.authorizationStatus)
             guard authorization == .authorized else {
+                machine.take("STOPPED")
                 statusText = String(localized: "端末の設定で通知がオフです")
                 return
             }
             guard attached else { return }
-            statusText = Self.registeringText
+            machine.take("REQUESTED")
+            statusText = String(localized: "通知を登録しています")
             UIApplication.shared.registerForRemoteNotifications()
         } catch {
+            machine.take("STOPPED")
             statusText = String(localized: "通知を登録できませんでした")
             errorText = error.localizedDescription
             failure = String(localized: "通知を登録できませんでした。通信と端末の通知設定を確かめて、もう一度試してください。")
@@ -141,11 +150,11 @@ final class BellNotifications: NSObject, ObservableObject, UNUserNotificationCen
             statusText = String(localized: "返信・入力要求を通知します")
             errorText = nil
             failure = nil
-            registered = true
+            machine.take("ACCEPTED")
         } catch {
             statusText = String(localized: "通知を登録できませんでした")
             errorText = error.localizedDescription
-            registered = false
+            machine.take("FAILED")
             failure = String(localized: "通知を登録できませんでした。通信と端末の通知設定を確かめて、もう一度試してください。")
             api.diagnostics.reportPush(error, stage: "register_device", elapsedMilliseconds: BellDiagnostics.elapsedMilliseconds(since: started))
         }
@@ -154,13 +163,13 @@ final class BellNotifications: NSObject, ObservableObject, UNUserNotificationCen
     func registrationFailed(_ error: Error) {
         statusText = String(localized: "Appleの通知サービスへ登録できませんでした")
         errorText = String(localized: "通信状態と端末の通知設定を確認してください。")
-        registered = false
+        machine.take("FAILED")
         failure = String(localized: "Appleの通知サービスへ登録できませんでした。通信状態を確かめて、もう一度試してください。")
         BellDiagnostics.shared.reportPush(error, stage: "apns_token")
     }
 
     func detach() async {
-        attached = false
+        machine.take("DETACH")
         UIApplication.shared.unregisterForRemoteNotifications()
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
         await registrationTask?.value
@@ -177,7 +186,7 @@ final class BellNotifications: NSObject, ObservableObject, UNUserNotificationCen
         pendingUpdateRoute = nil
         visibleConversation = nil
         statusText = String(localized: "未設定")
-        registered = false
+        machine.take("DETACHED")
         failure = nil
     }
 

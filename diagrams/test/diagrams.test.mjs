@@ -159,6 +159,17 @@ test('an old diagram keeps a module from being moved wherever its page is, and a
   assert.match(out, /== a: not moved, missing: removal of the old diagrams in docs\/a-app\.md;/u); assert.match(out, /== b: .*old diagrams in README\.md;/u); assert.match(out, /no module owns: docs\/loose\.md\n/u)
 })
 
+test('a table of states and events is refused on the pages of a moved module and on pages of nobody; an old one stops nobody', () => {
+  const table = (...header) => `\n| ${header.join(' | ')} |\n|${' --- |'.repeat(header.length)}\n| x | y | z |\n`
+  const page = 'docs/architecture/modules/a/README.md', old = table('State', 'Event', 'Next state')
+  const { put, check, run } = repository({ [page]: old, 'docs/architecture/modules/b/README.md': old })
+  assert.equal(check().status, 0); assert.match(run('check', '--all').out, /== a: moved; 1 mismatch\nstate_table[^\n]*\n {2}docs\/architecture\/modules\/a\/README\.md:2\n[\s\S]*== b: [^\n]*; 0 mismatches/u)
+  put({ [page]: `${old}${table('状態 \\ 事象', '期限', '断線')}`, 'docs/loose.md': table('Session', 'Event', 'Next'), 'docs/architecture/modules/b/more.md': old })
+  const { status, out } = check(); assert.equal(status, 1); assert.match(out, /2 mismatches added/u); assert.match(out, /a\/README\.md:6/u); assert.match(out, /docs\/loose\.md:2/u)
+  put({ [page]: table('Event', 'Result') + table('Condition', 'Shown', 'What happens next') + 'State, event, next\n', 'docs/loose.md': null })
+  assert.equal(check().status, 0, check().out)
+})
+
 test('outside documents, the front page, and the ports of a product whose code is elsewhere are not left to move', () => {
   const drawing = '```mermaid\nflowchart LR\n```\n', json = 'docs/architecture/modules/a/module.json', far = 'docs/architecture/modules/far'
   const { run } = repository({ [json]: JSON.stringify({ ...JSON.parse(FILES[json]), source: ['src/a/', 'rag/a/', 'README.md', 'README.ja.md'] }), 'rag/a/raw/page.md': drawing, 'README.md': drawing, 'README.ja.md': drawing,

@@ -1,0 +1,237 @@
+{
+  "id": "browser-render-mode",
+  "version": "1",
+  "initial": "video",
+  "states": {
+    "video": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "pinned to video (a new session); ends with setRenderMode or the session",
+      "on": {
+        "SET_VIDEO": {
+          "target": "video",
+          "actions": [
+            {
+              "type": "show",
+              "params": {
+                "pinned": "video",
+                "mode": "video",
+                "reason": "user"
+              }
+            }
+          ]
+        },
+        "SET_DOM": {
+          "target": "dom",
+          "actions": [
+            {
+              "type": "show",
+              "params": {
+                "pinned": "dom",
+                "mode": "dom",
+                "reason": "user"
+              }
+            }
+          ]
+        },
+        "SET_AUTO": {
+          "target": "autoDom",
+          "actions": [
+            {
+              "type": "forgetFallback"
+            },
+            {
+              "type": "show",
+              "params": {
+                "pinned": "auto",
+                "mode": "dom",
+                "reason": "default"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "dom": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "pinned to the DOM view; ends with setRenderMode or the session",
+      "on": {
+        "SET_VIDEO": {
+          "target": "video",
+          "actions": [
+            {
+              "type": "show",
+              "params": {
+                "pinned": "video",
+                "mode": "video",
+                "reason": "user"
+              }
+            }
+          ]
+        },
+        "SET_DOM": {
+          "target": "dom",
+          "actions": [
+            {
+              "type": "show",
+              "params": {
+                "pinned": "dom",
+                "mode": "dom",
+                "reason": "user"
+              }
+            }
+          ]
+        },
+        "SET_AUTO": {
+          "target": "autoDom",
+          "actions": [
+            {
+              "type": "forgetFallback"
+            },
+            {
+              "type": "show",
+              "params": {
+                "pinned": "auto",
+                "mode": "dom",
+                "reason": "default"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "autoDom": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "auto, showing the DOM view; ends with a fallback, setRenderMode or the session",
+      "on": {
+        "SET_VIDEO": {
+          "target": "video",
+          "actions": [
+            {
+              "type": "show",
+              "params": {
+                "pinned": "video",
+                "mode": "video",
+                "reason": "user"
+              }
+            }
+          ]
+        },
+        "SET_DOM": {
+          "target": "dom",
+          "actions": [
+            {
+              "type": "show",
+              "params": {
+                "pinned": "dom",
+                "mode": "dom",
+                "reason": "user"
+              }
+            }
+          ]
+        },
+        "SET_AUTO": {
+          "target": "autoDom",
+          "actions": [
+            {
+              "type": "forgetFallback"
+            },
+            {
+              "type": "show",
+              "params": {
+                "pinned": "auto",
+                "mode": "dom",
+                "reason": "default"
+              }
+            }
+          ]
+        },
+        "FALLBACK": {
+          "target": "autoVideo",
+          "actions": [
+            {
+              "type": "rememberPage"
+            },
+            {
+              "type": "fellBack"
+            }
+          ]
+        }
+      }
+    },
+    "autoVideo": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "auto, fallen back to video; ends when the tab reaches another page, with setRenderMode or the session",
+      "on": {
+        "SET_VIDEO": {
+          "target": "video",
+          "actions": [
+            {
+              "type": "show",
+              "params": {
+                "pinned": "video",
+                "mode": "video",
+                "reason": "user"
+              }
+            }
+          ]
+        },
+        "SET_DOM": {
+          "target": "dom",
+          "actions": [
+            {
+              "type": "show",
+              "params": {
+                "pinned": "dom",
+                "mode": "dom",
+                "reason": "user"
+              }
+            }
+          ]
+        },
+        "SET_AUTO": {
+          "target": "autoDom",
+          "actions": [
+            {
+              "type": "forgetFallback"
+            },
+            {
+              "type": "show",
+              "params": {
+                "pinned": "auto",
+                "mode": "dom",
+                "reason": "default"
+              }
+            }
+          ]
+        },
+        "NAVIGATED": {
+          "target": "autoDom",
+          "guard": {
+            "type": "anotherPage"
+          },
+          "actions": [
+            {
+              "type": "forgetFallback"
+            },
+            {
+              "type": "show",
+              "params": {
+                "pinned": "auto",
+                "mode": "dom",
+                "reason": "default"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -73,7 +73,6 @@ quiesceは新requestを閉じ、処理中と同root effectの実終端まで待�
 
 `exportState()`はquiesced/pending0だけで`bellteam.usage-volatile.v1`（epochs/errors/sessions/receipts/onboardingAuth）を返す。秘密値や全settingsをhandoffへ重複させない。native auth端末はcancelせず、closeは子の参照だけを破棄する。新子/戻しは同diskをread-onlyで読み、private handoffからメモリだけ復元する。
 
-
 ## 実装済みの受渡し上の注意
 
 初回private投影は`projection.seed(initializeSettings返却,generation)`と`seed(initializeSubscriptions返却,generation)`で先行利用し、完全snapshotのcommitまでbootstrap順序を止めない。別の世代のseedが来た時は、commitしていない前の世代（途中で止まった候補）の仮置きと、その世代が進めたrevisionを捨てて受ける（a399。子は同時に一つ。commit済みの世代のやり直しは断る。状態図は`runtime/module-process.md`）。記録の読み方は`runtime/module-ipc.md`の「Records between halves that ship apart」に従う。`subscription`・`onboarding`・`auth`・`event`・`credentialRecovery`の行は、使う項目の有無と型だけを見て、知らない項目を断らない。`secret`・`question`・`settings`・`credential`の行は、親が保存した形のまま返すので、項目の一覧を閉じたままにする（秘密の近くへ余分な値を通さない）。full ready前に許すのはsystemによるsettings読取/epoch付きerror記録だけ。Owner/Bot業務はready後。
@@ -88,34 +87,11 @@ Onboarding.authの任意scalarは既HarnessAuth同様null/booleanへ正規化し
 
 ## 入場と投影の状態遷移（a500 / a507c）
 
-状態はusage子のメモリだけにある。`accepting`・`quiesced`・`stopped`は入場の状態、`projectionFailed`（閉じ）は親の写しが古い印で、別の軸。
+状態はusage子のメモリだけにある。`accepting`・`quiesced`・`stopped`は入場の状態、投影の`behind`・`resyncing`（閉じ）は親の写しが古い印で、別の軸。
 
-```mermaid
-stateDiagram-v2
-  [*] --> 初期化中
-  初期化中 --> 受付中: initialize完了（accepting）
-  受付中 --> 静止: quiesce（新入場を閉じ、処理中を待つ）
-  静止 --> 受付中: resume
-  静止 --> 停止: close（pendingが0）
+入場（初期化中・受付中・静止・停止）はruntimeの部品制御が持つ。投影の状態は [`usage-projection.machine.json`](../../../../src/usage-projection.machine.json) にある。
 
-  state "投影の状態" as Projection {
-    [*] --> 同期済み
-    同期済み --> 閉じ: 公開が1行失敗（ACK無し）
-    閉じ --> 再公開中: 受付中で停止前のrequestが来た（同時に1つ）
-    再公開中 --> 同期済み: 全行のACKが揃い、その間に別の失敗が無い
-    再公開中 --> 閉じ: 1行でも失敗、または別の公開が失敗
-    閉じ --> 閉じ: 静止中・停止後（再公開しない）
-  }
-```
-
-| 投影の状態 | 入力 | 次の状態 / 応答 |
-| --- | --- | --- |
-| 同期済み | 公開（settings・onboarding・auth・subscription・secret・question・event）がACKされる | 同期済み |
-| 同期済み | 公開が1行失敗 | 閉じ。保存済み状態は巻戻さない。その要求は`USAGE_PROJECTION_UNAVAILABLE` |
-| 閉じ | 受付中で停止前のrequest | 再公開中（settings・onboarding・auth・subscriptionと未決のsecret・questionを新しいrevisionでliveに全て公開） |
-| 再公開中 | 全行ACK、かつ再公開の間に他の公開失敗が無い | 同期済み。その要求はそのまま通る |
-| 再公開中 | 1行でも失敗 | 閉じのまま。その要求は`USAGE_PROJECTION_UNAVAILABLE`、次のrequestがもう一度やり直す |
-| 閉じ | quiesce・resume・close・callback | 再公開しない（入場が閉じているか停止後、callbackは入場ではない）。閉じの間のcallbackも、終わりに`USAGE_PROJECTION_UNAVAILABLE`で終わる |
+公開する行は settings・onboarding・auth・subscription・secret・question・event。公開が1行でも失敗すると閉じ、保存済み状態は巻戻さず、その要求は`USAGE_PROJECTION_UNAVAILABLE`。閉じている間の次のrequestが、settings・onboarding・auth・subscriptionと未決のsecret・questionを新しいrevisionで全て公開し直し、全行ACK（その間の他の公開失敗も無し）ならそのまま通る。quiesce・resume・close・callbackは公開し直さず、閉じの間のcallbackも`USAGE_PROJECTION_UNAVAILABLE`で終わる。
 
 閉じの自力の出口は「次の入場による全状態の再公開」で、時間もプロセスの死も要らない（以前は出口が無く、利用量のプロセスが死ぬまで配達・起動・設定が全て断られた）。閉じが守るのは「親の写しが落ちた行の分だけ古いこと」で、再公開が全行ACKされるまで入場を閉じたままにすることでそれを保つ。
 
@@ -139,9 +115,7 @@ entryはverifyUsageLocks()を通過後、固定rootのdispatcher/factoryだけ�
 
 切断時onSnapshotAbort(context)で未採用stagingをdiscardする。afterResult/commit callbackが遅着しても投影を採用せず、成功/.completionはreapedまで未確認のまま保持する。
 
-
 parent channelのdrainIncoming()は共通endpointへ直接委譲する。controllerは子OS/IPC/pipe終端→受信済み親effect/afterResult commitの実終端→reaped→次子の順を必須とする。outgoingのreaped待ちcredit/.completionはdrainIncomingに含めず、子終了後も残る親処理を待つために循環を作らない。wire/業務は維持し、件数は共通MODULE_CONCURRENCYへ従う。
-
 
 cold parent restartは既adoptionと保存済diskを読み、settings({restore:true})→subscriptions→servicesをhandoff無しで初期化する。volatile stateは新規のまま、保存値/依頼/秘密値のbytesと形式を保持する。mode=restoreのhotswapは実private handoffを必須とする。認証開始・入力、設定apply、通知の再発行を初期化に加えない。runtimeのstartPaused/activateはEpiの責任で、親private seed後に段階初期化し、activateで実resume/同admissionを再開する。
 

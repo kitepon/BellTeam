@@ -99,8 +99,9 @@ test('start publishes at once and close stops the timer', async t => {
   const file = join(root, 'e', 'harness-entries.json')
   const publisher = createSeatEntryPublisher({ file, run: async () => ({ stdout: JSON.stringify(e1('0.2.0-pc.5')) }), setTimer: (fn, ms) => { timers.push([fn, ms]); return { unref() {} } }, clearTimer: () => timers.push('cleared') })
   publisher.start()
-  await new Promise(resolve => setTimeout(resolve, 30))
-  assert.equal(JSON.parse(await readFile(file, 'utf8')).version, '0.2.0-pc.5')
+  let text // start() does not hand out its promise: wait for the file it publishes; the suite's 120 s ends a hang
+  while (!(text = await readFile(file, 'utf8').catch(() => null))) await new Promise(resolve => setTimeout(resolve, 5))
+  assert.equal(JSON.parse(text).version, '0.2.0-pc.5')
   assert.equal(timers[0][1], 60000)
   publisher.close(); assert.equal(timers.at(-1), 'cleared')
 })

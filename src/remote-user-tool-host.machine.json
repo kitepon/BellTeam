@@ -1,0 +1,49 @@
+{
+  "id": "integration-user-tool-host",
+  "version": "1",
+  "initial": "running",
+  "states": {
+    "running": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The stdio host process of one (seat, tool) answers requests. Ends when the relay stops it (DELETE, relaunch or close of the seat, body shutdown) or the process exits.",
+      "on": {
+        "STOP": {
+          "target": "stopping",
+          "actions": [
+            {
+              "type": "terminate"
+            }
+          ]
+        },
+        "EXITED": {
+          "target": "exited"
+        }
+      }
+    },
+    "stopping": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Told to end (stdin closed, SIGTERM); requests already on it still wait. Ends when the process exits.",
+      "on": {
+        "STOP": {
+          "target": "stopping",
+          "actions": [
+            {
+              "type": "terminate"
+            }
+          ]
+        },
+        "EXITED": {
+          "target": "exited"
+        }
+      }
+    },
+    "exited": {
+      "type": "final",
+      "description": "The process is gone: waiting and later requests get USER_TOOL_EXITED."
+    }
+  }
+}

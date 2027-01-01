@@ -11,12 +11,14 @@ internal sealed class HarnessInstallRunner(HarnessAuthenticationApi api, string 
 {
     private static readonly TimeSpan Longest = TimeSpan.FromSeconds(30);
     private readonly TimeSpan every = interval ?? TimeSpan.FromSeconds(3);
-    private bool running;
+    // harness-install.machine.json: one press or follow-up at a time.
+    private readonly StateMachineRunner machine = new(StateMachines.Load("harness-install", typeof(HarnessInstallRunner).Assembly));
+    private string Phase => machine.Value.GetValue<string>();
     public HarnessCliInstall? Install { get; private set; } = initial;
     public string? Error { get; private set; }
-    public bool Running => running;
+    public bool Running => Phase != "idle";
     // Mac flow.pressing: the POST is in flight; the press says so until the server answers.
-    public bool Pressing { get; private set; }
+    public bool Pressing => Phase == "pressing";
     public string PressLabel => Pressing ? AppStrings.HarnessInstallRunner_PressLabel_1 : Install?.ButtonLabel ?? HarnessCliInstall.DefaultLabel;
     public event Action? Changed;
     public Task PressAsync() => RunAsync(post: true);
@@ -30,11 +32,11 @@ internal sealed class HarnessInstallRunner(HarnessAuthenticationApi api, string 
     }
     private async Task RunAsync(bool post)
     {
-        if (running) return;
-        running = true; Pressing = post; Error = null; Changed?.Invoke();
+        if (Running) return;
+        machine.Send(post ? "PRESS" : "FOLLOW"); Error = null; Changed?.Invoke();
         try
         {
-            if (post) { var first = await api.InstallAsync(harness, token); Pressing = false; Apply(first); }
+            if (post) { var first = await api.InstallAsync(harness, token); machine.Send("ANSWERED"); Apply(first); }
             var wait = every;
             while (Install is { } now && Waiting(now) && !token.IsCancellationRequested)
             {
@@ -46,7 +48,7 @@ internal sealed class HarnessInstallRunner(HarnessAuthenticationApi api, string 
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
         catch (Exception error) { Error = UserError.Text(error); }
-        finally { running = false; Pressing = false; if (!token.IsCancellationRequested) Changed?.Invoke(); }
+        finally { machine.Send("END"); if (!token.IsCancellationRequested) Changed?.Invoke(); }
     }
 }
 

@@ -87,7 +87,7 @@
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Resposta</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} retirou a solicitação: {1}</value></data>
   <data name="ApprovalsWindow_Answered_4" xml:space="preserve"><value>{0} retirou a solicitação.</value></data>
-  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>, </value></data>
   <data name="ApprovalsWindow_Answered_6" xml:space="preserve"><value>Anexos: {0}</value></data>
   <data name="ApprovalsWindow_Answered_7" xml:space="preserve"><value>Copiado</value></data>
   <data name="ApprovalsWindow_Answered_8" xml:space="preserve"><value>Copiar texto de retomada</value></data>

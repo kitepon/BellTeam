@@ -54,7 +54,7 @@ The child is hosted like the other module children: fixed C entry `bellteam-seat
 
 ## 2. Diagrams
 
-Ports, parts, connections and data flows are in [`module.c4`](module.c4). The state diagram is [`clone.machine.json`](../../../../src/seat-clones/clone.machine.json), which the running manager loads. `diagrams show` prints them.
+Ports, parts, connections and data flows are in [`module.c4`](module.c4). The state diagrams are [`clone.machine.json`](../../../../src/seat-clones/clone.machine.json) (one clone) and [`key.machine.json`](../../../../src/seat-clones/key.machine.json) (one task bound to a clone), which the running manager loads. `diagrams show` prints them.
 
 
 ---
@@ -127,13 +127,6 @@ A clone is **active** while its state is `spawning`, `running` (hibernated inclu
 | `watchActiveCounts(listener) -> stop` | Called with the Bot ids whose count changed. |
 | `GET /api/bots` item | `activeCloneCount: n` only when `n >= 1`; absent otherwise and while the Bot is being deleted. |
 | `/api/events` | A count change sends the existing `{all:false, topics:['bots'], botIds, roomIds:[]}` (`botIds` = the changed Bots, never empty), so current apps re-read `/api/bots` only. |
-
-| Cache state | Event | Next |
-| --- | --- | --- |
-| empty (Body start) | `observe.activeCounts` | holds the map; watchers get the added ids |
-| holds a map | `observe.activeCounts` | holds the new map; watchers get the differing ids (none = no call) |
-| holds a map | child crash, exchange or restart | keeps the map (display only) until the new child's first save replaces it |
-| any | Body restart | empty, then the child's start-up publish |
 
 Ship order: any. A new child with an old Body has the effect rejected (the channel stays); an old child never sends it, so the new Body shows no badge.
 

@@ -6,85 +6,13 @@
 
 ## 機能図
 
-```mermaid
-flowchart TD
-  SettingsRow["SettingsView: SettingsPage.terminals<br/>設定の「端末」"] --> List["TerminalListPage<br/>一覧・追加・未対応の一行"]
-  EditorLink["BotEditor「端末」<br/>「端末を管理」"] --> List
-  List --> Detail["TerminalDetailPage<br/>接続先・BellTeamフォルダ・確認結果・ホスト鍵・鍵・C8"]
-  List --> Form["TerminalEditor<br/>ID・ホスト・ユーザー・ポート・OS（macOS / Windows / Linux）・持ち主・workspaceRoot"]
-  Detail --> Form
-  Detail --> HostKey["HostKeyConfirmSheet<br/>端末で読んだ指紋を入力"]
-  Detail --> Keys["TerminalKeyRow（SSH鍵・sudo鍵）<br/>設定済み/未設定/設定待ち + 鍵の出どころ<br/>「設定する」「設定し直す」「外す」"]
-  Keys --> KeyState["Terminal.key → TerminalKeyState<br/>旧本体は未対応の一行"]
-  Keys --> Card["SecretInputSheet（既存の秘密入力カード）<br/>SSH鍵: 1Passwordから選ぶ / ここに貼り付ける<br/>sudo: 1Passwordから選ぶ（/passwordの参照だけ） / ここに入力する<br/>どちらも検索欄「名前や保管庫で絞り込む」"]
-  Card --> Items["BellAPI.onePasswordKeys<br/>GET /api/secret-requests/:id/onepassword-items（SSH鍵・sudo共通）"]
-  Card --> SecretAPI["BellAPI.finishSecretRequest<br/>保護session"]
-  Form --> Rules["TerminalDraft.problem<br/>サーバーと同じ形の検査"]
-  HostKey --> FP["HostKeyFingerprint.problem<br/>SHA256:+43文字"]
-  Store["AppStore+Terminals<br/>terminals: TerminalDirectory"] --> API["BellAPI get/put/post/delete"]
-  List --> Store
-  Detail --> Store
-  Form -->|Workspace path only on edit or reset| Store
-  HostKey --> Store
-  Keys --> Store
-  Section["MemberTerminalSection<br/>このBellTeam / 登録した端末"] --> Store
-  Section --> Pair["MemberBinding.problem(os:)<br/>組の規則・端末のOSの絶対パス"]
-  BotEditor["BotEditor.save"] --> Pair
-  BotEditor --> Members["BotSettings.terminalId<br/>対応サーバーだけ送る"]
-  Store --> Errors["TerminalErrorText<br/>フォルダ拒否の符号と端末のOSから案内を表示"]
-  Form --> ThisMacAdd["Mac専用「このMacを追加」（S1）<br/>ThisMac: IPv4・NSUserName・22番の応答"]
-  ThisMacAdd --> Form
-  Detail --> Attest["「このMacを確かめる」（S2）<br/>AppStore.attestThisMac"]
-  Form -->|"保存後に1回"| Attest
-  Store -->|"一覧を読んだ時、未信用でこのMacのホスト"| Attest
-  Attest --> Probe["ThisMac.hostKeyFingerprint → SSHHostKey<br/>127.0.0.1:22のKEXをREPLYまで・署名検証"]
-  Attest --> Trust["POST /api/terminals/:id/trust<br/>{fingerprint}だけ"]
-  Detail -->|"確認結果がホスト鍵の理由（problem == hostKey）の時だけ"| Other["「ほかの方法」<br/>HostKeyConfirmSheet（指紋を手で入れる）"]
-  Form -->|"iPhone・iPad"| RLLine["リモートログインの一行（前提）"]
-  Detail --> Reasons["TerminalCheck.problem<br/>CONNECTION_REFUSED / AUTH_FAILED / UNREACHABLE の文"]
-  Reasons -->|"AUTH_FAILED"| Authorize["「このMacにこの鍵を入れる」（step 4）<br/>AppStore.requestKeyAuthorization / awaitKeyAuthorization"]
-  Authorize --> AuthAPI["POST /api/terminals/:id/keys/ssh/authorize（本文なし）<br/>→ terminal.login カード → GET /api/terminals/:id を待つ"]
-  AuthAPI -->|"AUTHORIZED / ALREADY_AUTHORIZED"| Recheck["つながるか確かめるを自動で1回"]
-  Form -->|"Registered terminal: browse workspaceRoot"| Picker["TerminalFolderPickerSheet（S6）<br/>いまの場所・上へ・サブフォルダ・このフォルダにする・新しいフォルダ"]
-  Form -->|This Mac| Native[macOS folder panel]
-  Native --> Chosen
-  Picker --> PickerModel["TerminalFolderPickerModel<br/>content: loading / listed / failed / unsupported"]
-  PickerModel --> NameRule["TerminalFolderPicker.name(os:)<br/>空・.・..・/や\\を含む（Windowsは:も）・255バイト超は送らない"]
-  PickerModel --> FolderReason["TerminalFolderPicker.sentence<br/>reasonとactionを一文に"]
-  PickerModel --> FoldersAPI["AppStore.terminalFolders / createTerminalFolder"]
-  FoldersAPI --> FoldersGet["GET /api/terminals/:id/folders[?path=]<br/>pathなし=端末のユーザーのホーム。何も書かない"]
-  FoldersAPI --> FolderPost["POST /api/terminals/:id/folder {path:現在+端末の区切り+名前, create:true}<br/>送るのは1回、自動で再送しない"]
-  FolderPost -->|"reason null"| Relist["現在の場所を読み直し、新しいフォルダを開く（＝選択）"]
-  FoldersGet -->|"404（TERMINAL_NOT_FOUND以外）・405"| Unsup["foldersUnsupported = true<br/>文字入力を残す"]
-  Picker -->|"このフォルダにする"| Chosen["Use chosen path as workspaceRoot"]
-```
+流れの図：[module.c4](module.c4) の`apple_terminals`・`apple_this_mac`・`apple_terminal_keys`・`apple_terminal_authorize`。
 
 ### このMacの自己登録（S1・S2、Mac Catalystだけ）
 
 Macアプリの端末の詳細・追加画面にだけ出る。iPhone・iPadに新しい表示はない。判定は`ProcessInfo.processInfo.isMacCatalystApp`。サンドボックスは`network.client`だけで、`/etc/ssh/ssh_host_ed25519_key.pub`は読めない（実測で拒否）。127.0.0.1:22へのTCPは通る。
 
-```mermaid
-flowchart TD
-  Add["追加画面「このMacを追加」"] --> Facts["ホスト=getifaddrsの最初の非リンクローカルIPv4（en0優先）<br/>ユーザー=NSUserName() / ポート22 / 持ち主=自分の端末<br/>欄は編集できる"]
-  Add --> Login{"127.0.0.1:22へTCP"}
-  Login -->|"応答あり"| On["何も言わない"]
-  Login -->|"ECONNREFUSED"| Off["一行：リモートログインがオフ<br/>「共有設定を開く」→ UIApplication.open<br/>x-apple.systempreferences:com.apple.Sharing-Settings.extension"]
-  Login -->|"その他（時間切れ等）"| Unknown["一行：オンか確かめられなかった（オフとは言わない）"]
-  Save["保存（新規）"] --> Own{"ホストはこのMacのアドレスか<br/>getifaddrsのIPv4/IPv6・127.0.0.1・::1・localhost・gethostname<br/>他の名前は解決しない"}
-  List["一覧を読んだ時"] --> Own
-  Own -->|"はい・未信用・起動後に未試行"| Run["attestThisMac"]
-  Press["詳細「このMacを確かめる」（このMacのホストの端末）"] --> Run
-  Run --> KEX["banner → KEXINIT（curve25519-sha256 / @libssh.org、ホスト鍵はssh-ed25519だけ）<br/>→ KEX_ECDH_INIT（CryptoKit Curve25519.KeyAgreement）→ KEX_ECDH_REPLY<br/>H = SHA256(V_C,V_S,I_C,I_S,K_S,Q_C,Q_S,K) の署名をK_Sで検証"]
-  KEX -->|"署名が有効なときだけ"| FP["SHA256: + base64(SHA256(K_S))（=無し）<br/>ソケットを閉じる（NEWKEYS・認証なし）"]
-  KEX -->|"拒否・時間切れ・ed25519なし・署名不正"| Local["POSTしない。詳細に一行＋「ほかの方法」"]
-  FP --> Post["POST /api/terminals/:id/trust {fingerprint}"]
-  Post -->|"200 {terminal}"| Replace["一覧のterminalを置換（hostTrustあり）"]
-  Post -->|"409 HOST_KEY_FINGERPRINT_MISMATCH"| Not["「このアドレスで答えているのは、このMacではありません」何も書かれない"]
-  Post -->|"409 TERMINAL_CHANGED"| Again["一覧を読み直して1回だけやり直す"]
-  Post -->|"503 TERMINAL_UNAVAILABLE"| Later["あとでもう一度の一行"]
-  Post -->|"404（TERMINAL_NOT_FOUND以外）旧本体"| Quiet["何も言わず「ほかの方法」を残す"]
-  Post -->|"400 INVALID_TERMINAL・404 TERMINAL_NOT_FOUND"| Msg["符号の文、無ければサーバーのmessage"]
-```
+流れの図：[module.c4](module.c4) の`apple_this_mac`。
 
 サーバーは端末の最初のホスト鍵を`ssh -o StrictHostKeyChecking=accept-new`と同じに自分で採用する（鍵の適用・保存・確認の時。止めるのは変わった鍵だけ）。そのため`hostTrust`が無いだけではオーナーに何も求めず、ホスト鍵の行はオレンジの感嘆符（Webの「ホスト鍵 未登録」と同じ注意）に留める。`checkTerminal`は成功後も端末に`hostTrust`が無ければ一覧を読み直し、採用された信用を見せる。
 
@@ -105,30 +33,7 @@ flowchart TD
 
 確認結果が`AUTH_FAILED`のとき、詳細の確認結果の下に「このMacにこの鍵を入れる」を出す（Mac・iPhone・iPad共通。パスワードはカードにだけ貼り、アプリは保存も表示もしない）。確認結果は証拠であって診断ではないので、文は「かもしれません」で止め、直し方のボタンを添える。
 
-```mermaid
-sequenceDiagram
-  participant D as TerminalDetailPage
-  participant S as AppStore+Terminals
-  participant T as terminals HTTP
-  participant C as SecretInputSheet（terminal.login）
-  D->>S: requestKeyAuthorization(id)
-  S->>T: POST /api/terminals/:id/keys/ssh/authorize（本文なし）
-  alt 409 HOST_TRUST_MISSING / SSH_KEY_UNSET・503 CREDENTIAL_UNAVAILABLE・旧本体の404
-    T-->>S: 符号
-    S-->>D: authorizations[id] = 文（パスワードは聞かない）
-  else 200
-    T-->>S: {secretRequest}
-    S-->>D: カードを開く（題=サーバーのlabel、貼り付けだけの1欄）
-    D->>C: パスワードを貼って「パスワードを渡す」
-    C-->>D: status = submitted（断った時は何もしない）
-    D->>S: awaitKeyAuthorization(id, requestId)
-    loop keyAuthorizationPending が false で keyAuthorization.requestId が一致するまで（上限なし・1秒間隔）
-      S->>T: GET /api/terminals/:id
-      T-->>S: {keyAuthorizationPending, keyAuthorization}
-    end
-    S-->>D: outcome の文、または自動の確認
-  end
-```
+流れの図：[module.c4](module.c4) の`apple_terminal_authorize`。
 
 | 状態（`TerminalAuthorize.State`） | 画面 |
 | --- | --- |
@@ -155,16 +60,7 @@ sequenceDiagram
 
 `Terminal.os`は受け取った文字列のまま持つ（知らない値もそのまま表示し、POSIXのパスの規則で読む）。`TerminalOS`が名前・文の名詞・SSHの前提の一文・sudo鍵の有無を一箇所で持ち、どの文も`os`を渡さなければmacOSの文（これまでと同じ）になる。
 
-```mermaid
-flowchart LR
-  Read["GET /api/terminals の os"] --> Terminal["Terminal.os（文字列のまま）"]
-  Terminal --> Label["osLabel: macOS / Windows / Linux / そのまま"]
-  Terminal --> Draft["TerminalDraft.os → PUT body.os<br/>編集で別のOSへ戻さない"]
-  Form["TerminalEditor の OS の選択"] --> Draft
-  Terminal --> Words["TerminalOS.machine: Mac / Windows PC / Linuxマシン<br/>確認結果・鍵を入れる・フォルダの文"]
-  Terminal --> Path["MemberBinding.folderProblem・childPath・defaultPath<br/>POSIX / Windows X:\\"]
-  Terminal --> Sudo["Windowsはsudo鍵の行を出さない"]
-```
+流れの図：[module.c4](module.c4) の`apple_terminals`。
 
 | 項目 | macOS | Linux | Windows |
 | --- | --- | --- | --- |
@@ -205,29 +101,7 @@ Botの起動できない理由（`SeatLaunch.line`）は、どのOSでも「端�
 | AT08 | 鍵の行「外す」 -> `DELETE /api/terminals/:id/keys/{ssh|sudo}` | 確認ダイアログの後。サーバーが鍵を外し（設定待ちの依頼も取り消し）、一覧を読み直す |
 | AT06 | Member save → `PATCH /api/bots/:id` or `POST /api/bots` | Sends `terminalId` only. An empty ID selects the container. |
 
-```mermaid
-sequenceDiagram
-  participant Row as TerminalKeyRow
-  participant Store as AppStore+Terminals
-  participant T as terminals HTTP
-  participant Card as SecretInputSheet
-  participant S as secret-requests HTTP
-  Row->>Store: requestTerminalKey(id, kind)
-  Store->>T: POST /api/terminals/:id/keys/ssh|sudo {}
-  T-->>Store: {secretRequest}
-  Store->>T: GET /api/terminals（設定待ち）
-  Store-->>Row: secretRequest
-  Row->>Card: 開く（1Password参照が先）
-  Card->>S: GET /api/secret-requests/:id/onepassword-items（SSH鍵・接続済み）
-  S-->>Card: {items:[{title,vault,reference}]}|404（旧本体）
-  Card->>S: POST /api/secret-requests/:id/submit {source:'onepassword',reference} | {value}
-  S-->>Card: {request}
-  Card-->>Row: 完了 / 閉じる
-  Row->>Store: refreshTerminals（設定済み・鍵の出どころ）
-  Row->>Store: removeTerminalKey(id, kind)（確認の後）
-  Store->>T: DELETE /api/terminals/:id/keys/ssh|sudo
-  Store->>T: GET /api/terminals
-```
+流れの図：[module.c4](module.c4) の`apple_terminal_keys`。
 
 | 鍵の行（`Terminal.key`） | 表示と操作 |
 | --- | --- |
@@ -240,19 +114,16 @@ SSH鍵は「必須。これが無いと端末につなげません。」、sudo�
 
 ## 状態
 
-```mermaid
-stateDiagram-v2
-  [*] --> NotLoaded
-  NotLoaded --> Loading: 画面を開く
-  Loading --> Supported: 200
-  Loading --> Unsupported: 404 / 405（初回の経路なし）
-  Loading --> Failed: 初回のその他の失敗（503 TERMINALS_UNAVAILABLE を含む。理由と再読込）
-  Failed --> Loading: 再読込
-  Unsupported --> Loading: 画面を開き直す
-  Supported --> Supported: 保存・削除・ホスト鍵は応答を一覧へ反映、確認は checks へ
-  Supported --> Loading: 画面を開き直す・再読込（後の失敗は404・405・503を含め一覧を残して readError）
-  Supported --> [*]: サインアウト / 接続先変更で破棄
-```
+一覧（`TerminalDirectory.state`）は`GET /api/terminals`の最後の答えで、端末に保存しない。
+
+| 答え | 一覧 |
+| --- | --- |
+| まだ無い | 読み込み中の表示。サインアウト・接続先変更でここへ戻る |
+| 200 | 端末の一覧。保存・削除・ホスト鍵は応答を一覧へ反映し、確認の結果は`checks`へ |
+| 404・405（経路の無い本体） | 「対応していない」の一行。前に読めた一覧があっても置き換わる |
+| その他の失敗（503 TERMINALS_UNAVAILABLE を含む） | 前に読めた一覧があれば残して`readError`、無ければ理由と再読込 |
+
+画面を開き直す・再読込で読み直す。「つながるか確かめる」は端末ごとに`apple-terminal-check`（[terminal-check.machine.json](../../../../ios/BellBot/BellBot/Core/terminal-check.machine.json)）で動く。
 
 | 確認結果（`reason`） | 表示 |
 | --- | --- |
@@ -269,19 +140,7 @@ stateDiagram-v2
 
 ### フォルダ選びの状態（S6）
 
-```mermaid
-stateDiagram-v2
-  [*] --> Loading: シートを開く（ホーム）
-  Loading --> Listed: 200（reasonの有無によらず）
-  Loading --> Failed: 通信失敗・5xx・TERMINAL_NOT_FOUND
-  Loading --> Unsupported: 404（TERMINAL_NOT_FOUND以外）・405
-  Failed --> Loading: もう一度（同じ場所）
-  Listed --> Loading: サブフォルダ・上へ・もう一度（reasonあり）
-  Listed --> Listed: 作るの拒否（reasonあり・名前の誤り）は欄の下に文
-  Listed --> Loading: 作る成功（現在を読み直し、続けて新しいフォルダを開く）
-  Listed --> [*]: このフォルダにする（reasonなしのときだけ）→ workspaceRoot
-  Unsupported --> [*]: 閉じる（文字入力の欄が残る）
-```
+状態の図：`apple-terminal-folder-picker`（[terminal-folder-picker.machine.json](../../../../ios/BellBot/BellBot/Core/terminal-folder-picker.machine.json)）。「作る」が拒否された時（`reason`あり・名前の誤り）は一覧のまま欄の下に文を出す。作れた時は現在の場所を読み直し、続けて新しいフォルダを開く。「このフォルダにする」は`reason`が無い時だけ出る。
 
 最新の要求だけが画面を更新する（連打した古い読みは捨てる）。ロックや二重実行の防止は置かず、読みは何度でも繰り返せる。
 

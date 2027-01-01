@@ -14,9 +14,11 @@ import { createSyntheticNotificationsProcess } from './helpers/notifications-pro
 
 const recordInitialize = (order, assembly) => ({ ...assembly, initialize() { order.push('conversation'); return assembly.initialize() } })
 
-test('normal conversation parent authenticates ingress and keeps its sole writer through exchange', { timeout: 15000 }, async t => {
+test('normal conversation parent authenticates ingress and keeps its sole writer through exchange', async t => {
   const root = await mkdtemp(join(tmpdir(), 'conversation-common-')), children = []
-  t.after(() => rm(root, { recursive: true, force: true }))
+  let runtime
+  // One hook, so the directory is removed only after the runtime has stopped writing, also when an assertion fails.
+  t.after(async () => { await runtime?.close(); await rm(root, { recursive: true, force: true }) })
   await mkdir(join(root, 'state'))
   const seedPath = join(root, 'seed.json')
   await writeFile(seedPath, JSON.stringify({ schema: 'bellteam.bots.v1', bots: [{ id: 'bot-fixture', name: 'Fixture', harness: 'codex', session: 'bot-fixture', project: join(root, 'bots/bot-fixture') }] }))
@@ -24,7 +26,7 @@ test('normal conversation parent authenticates ingress and keeps its sole writer
   const ownerProfile = new OwnerProfile({ root }), userRules = new UserRules({ root })
   for (const value of [bots, settings, ownerProfile, userRules]) await value.initialize()
   const order = []
-  const runtime = await createApplicationRuntime({ root, appRoot: new URL('../', import.meta.url).pathname, home: join(root, 'home'),
+  runtime = await createApplicationRuntime({ root, appRoot: new URL('../', import.meta.url).pathname, home: join(root, 'home'),
     environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: '0', BELLTEAM_REMOTE_SEAT_PORT: '0' },
     client: { async call() { return { content: [{ type: 'text', text: '(セッション無し)' }] } }, async close() {} },
     bootstrap: { bots, settings, ownerProfile, userRules, refreshGlobalInstructions: async () => {}, aiterm: { command: 'synthetic', args: [] },
@@ -39,7 +41,6 @@ test('normal conversation parent authenticates ingress and keeps its sole writer
           children.push(child); return child
         } })),
     } })
-  t.after(() => runtime.close())
   for (const producer of ['scheduler', 'selfTurns', 'seatTurns', 'idleSessions']) if (runtime.services[producer]) runtime.services[producer].start = () => {}
   assert.deepEqual(order, ['auth-mediation', 'conversation'])
   await runtime.start()
@@ -61,7 +62,7 @@ test('normal conversation parent authenticates ingress and keeps its sole writer
   response = await fetch(url + '/api/bots/bot-fixture/export')
   assert.equal(response.status, 200, await response.clone().text())
   assert.deepEqual((await response.json()).messages.map(row => row.id), ['before', 'after'])
-  for (let n = 0; n < 100 && !(await runtime.services.diagnostics.list()).some(row => row.category === 'MESSAGE_LOG_INVALID'); n++) await new Promise(resolve => setTimeout(resolve, 5))
+  while (!(await runtime.services.diagnostics.list()).some(row => row.category === 'MESSAGE_LOG_INVALID')) await new Promise(resolve => setTimeout(resolve, 5))
   const reports = (await runtime.services.diagnostics.list()).filter(row => row.category === 'MESSAGE_LOG_INVALID')
   assert.equal(reports.length, 1)
   const diagnostic = JSON.parse(reports[0].diagnostic_log)

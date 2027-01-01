@@ -136,7 +136,10 @@ test('ce-stop: stop() clears the timer, finishes the flight and closes its fork'
   const { dir, ex, calls } = await setup(t)
   ex.start()
   const flight = ex.exportGoogleSession({ requestId: 'z' })
-  await ex.stop()
+  const stopping = ex.stop()
+  assert.equal(ex.status().state, 'Exporting')
+  assert.deepEqual(await ex.exportGoogleSession(), { ok: false, reason: 'disabled' })
+  await stopping
   assert.equal((await flight).ok, true)
   assert.equal(calls.close, 1)
   assert.equal(ex.status().state, 'Stopped')

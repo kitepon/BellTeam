@@ -1,0 +1,140 @@
+{
+  "id": "conversation-receipt",
+  "version": "1",
+  "initial": "queued",
+  "states": {
+    "queued": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "saved, not yet sent; ends when a dispatch or a report arrives",
+      "on": {
+        "DISPATCH": {
+          "target": "dispatching"
+        },
+        "SETTLE": {
+          "target": "stopped"
+        }
+      }
+    },
+    "dispatching": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "being sent; ends with its result or a dispatch error",
+      "on": {
+        "RESULT": [
+          {
+            "target": "running",
+            "guard": {
+              "type": "is",
+              "params": {
+                "value": "running"
+              }
+            }
+          },
+          {
+            "target": "steered",
+            "guard": {
+              "type": "is",
+              "params": {
+                "value": "steered"
+              }
+            }
+          },
+          {
+            "target": "delivered",
+            "guard": {
+              "type": "is",
+              "params": {
+                "value": "delivered"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "running": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the receiver took it; ends with a report"
+    },
+    "steered": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "joined a running turn; ends with a report"
+    },
+    "delivered": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "delivered; a later report still replaces it"
+    },
+    "failed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "not delivered; a later report still replaces it"
+    },
+    "stopped": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "stopped; a later report still replaces it"
+    },
+    "unknown": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "outcome not proven; ends with a report"
+    }
+  },
+  "on": {
+    "RUNNING": {
+      "target": ".running"
+    },
+    "STEERED": {
+      "target": ".steered"
+    },
+    "DELIVERED": {
+      "target": ".delivered"
+    },
+    "FAILED": {
+      "target": ".failed"
+    },
+    "STOPPED": {
+      "target": ".stopped"
+    },
+    "DISPATCH_ERROR": [
+      {
+        "target": ".queued",
+        "guard": {
+          "type": "is",
+          "params": {
+            "value": "queued"
+          }
+        }
+      },
+      {
+        "target": ".unknown",
+        "guard": {
+          "type": "is",
+          "params": {
+            "value": "unknown"
+          }
+        }
+      },
+      {
+        "target": ".failed",
+        "guard": {
+          "type": "is",
+          "params": {
+            "value": "failed"
+          }
+        }
+      }
+    ]
+  }
+}

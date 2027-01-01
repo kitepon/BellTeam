@@ -379,3 +379,18 @@ test('module-written secret (R7) is system-only on the usage IPC and its results
   assert.ok(!JSON.stringify([rows, service.exportState()]).includes('synthetic-session-token'))
   service.resume()
 })
+
+test('a resolve that fails after its card was erased leaves nothing to recover', async t => {
+  let fail, started
+  const reading = new Promise(resolve => { started = resolve })
+  const { service } = await fixture(t, { secretProviders: { slow: { available: true, resolve: () => new Promise((_, reject) => { fail = reject; started() }) } } })
+  const item = await service.create(input)
+  await service.submitProvider(item.id, 'slow')
+  await service.bindCredential(item.id, scope)
+  const resolving = service.resolveValue(item.id)
+  await reading
+  await service.cancel(item.id)
+  fail(new Error('gone'))
+  await assert.rejects(resolving, { code: 'SECRET_SOURCE_UNAVAILABLE' })
+  assert.equal(service.credentials.recoveryState().recoveryNeeded, false)
+})

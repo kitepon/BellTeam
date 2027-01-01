@@ -2,7 +2,7 @@
 
 Owner of this page: N102 (conversation). [Module contract](README.md) / [function map](../diagrams/README.md) / [delivery](delivery.md) / [rooms](rooms.md) / [history display](flow.md).
 
-Status: contract and diagrams for chart tasks `a264-n102-reply-contract` (whole-message reply, merged #1713) and `a273-n102-quote-range-contract` (reply to a selected part, section [Quoting a selected part](#quoting-a-selected-part)). Source is written by `a265-n102-reply-impl` from this page; clients (`a269`–`a272`) and the lab/ship tasks start from it. Nothing below is implemented yet.
+Status: contract and diagrams for chart tasks `a264-n102-reply-contract` (whole-message reply, merged #1713) and `a273-n102-quote-range-contract` (reply to a selected part, section [Quoting a selected part](#quoting-a-selected-part)). Source is written by `a265-n102-reply-impl` from this page; clients (`a269`–`a272`) and the lab/ship tasks start from it. The server side is implemented.
 
 Origin: Owner 2026-11-16 JST (21:2x; the selected-part addition 21:4x: 「テキストを範囲選択して。その範囲の文章に対する返信みたいな感じ。」「ではそれも実装してください」) (「そうだそれだ。計画立てて実装してくれ。」): pick one message in a conversation and reply to it, like LINE or Slack. The sent reply shows the original as a small quote, tapping the quote jumps to the original, and the Bot is told which message the reply is about, so it cannot mistake the topic after the conversation has moved on.
 

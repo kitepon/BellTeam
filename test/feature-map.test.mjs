@@ -5,7 +5,7 @@ import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import { loadModuleManifests, resolveFileOwners } from '../scripts/who-owns.mjs'
-import { validateStateful } from '../scripts/validate-stateful-tables.mjs'
+import { validateFixtures } from '../scripts/validate-fixtures.mjs'
 
 async function walkFiles(dir) {
   const entries = await readdir(dir, { withFileTypes: true })
@@ -42,7 +42,7 @@ test('src/** と docs/architecture/modules/<mod>/** の全ファイルが所有�
   assert.deepEqual(missing, [])
 })
 
-test('"stateful" を宣言する全 module が単一の状態表・有限な脱出行・Test ID の 1 対 1 対応を満たす', async () => {
+test('test/fixtures/** に実在らしいメール・チャット ID・query の秘密が無い（公開リポジトリ）', async () => {
   const repoRoot = fileURLToPath(new URL('..', import.meta.url))
-  assert.deepEqual(await validateStateful(repoRoot), [])
+  assert.deepEqual(await validateFixtures(repoRoot), [])
 })

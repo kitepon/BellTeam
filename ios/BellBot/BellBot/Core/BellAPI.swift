@@ -124,6 +124,9 @@ struct BellEvent: Sendable {
 
 final class BellAPI {
     var baseURL: URL?
+    /// Last body and ETag of the conditional reads. A hit needs the same URL and token, so a sign-out or a server change never reuses one.
+    private var conditionalReads: [URL: (token: String?, etag: String, body: Data)] = [:]
+    private let conditionalLock = NSLock()
     /// サーバーのセッショントークン（app-sessions.md）。あれば全要求に`Authorization: Bearer`で付ける。
     var sessionToken: String? {
         didSet { diagnostics.updateSessionToken(sessionToken) }
@@ -277,8 +280,10 @@ final class BellAPI {
         return URLSession(configuration: configuration, delegate: SecretRedirectDelegate(), delegateQueue: nil)
     }
 
-    func get<T: Decodable>(_ path: String, callerContext: String? = nil, timeout: TimeInterval? = nil) async throws -> T {
-        let (body, status) = try await dataWithStatus(path: path, method: "GET", callerContext: callerContext, timeout: timeout)
+    /// `conditional`: send back the kept ETag; a 304 answers with the kept body.
+    func get<T: Decodable>(_ path: String, callerContext: String? = nil, timeout: TimeInterval? = nil, conditional: Bool = false) async throws -> T {
+        let (body, status) = try await dataWithStatus(path: path, method: "GET", callerContext: callerContext, timeout: timeout,
+                                                      conditional: conditional)
         return try decode(T.self, from: body, path: path, method: "GET", status: status)
     }
 
@@ -404,7 +409,8 @@ final class BellAPI {
     }
 
     private func dataWithStatus(path: String, method: String, body: Data? = nil,
-                                callerContext: String? = nil, timeout: TimeInterval? = nil) async throws -> (Data, Int) {
+                                callerContext: String? = nil, timeout: TimeInterval? = nil,
+                                conditional: Bool = false) async throws -> (Data, Int) {
         do {
             var request = try request(path: path, method: method)
             if let timeout { request.timeoutInterval = timeout }
@@ -412,10 +418,27 @@ final class BellAPI {
                 request.httpBody = body
                 request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             }
+            var kept: (token: String?, etag: String, body: Data)?
+            if conditional, let url = request.url {
+                kept = conditionalLock.withLock { conditionalReads[url] }
+                if kept?.token != sessionToken { kept = nil }
+                // URLSession's own cache would swallow the 304.
+                request.cachePolicy = .reloadIgnoringLocalCacheData
+                if let kept { request.setValue(kept.etag, forHTTPHeaderField: "If-None-Match") }
+            }
+            let token = sessionToken
             let (data, response, trace) = try await load(request, callerContext: callerContext)
+            if let kept, let http = response as? HTTPURLResponse, http.statusCode == 304 {
+                try validate(response, keepStatus: true)
+                return (kept.body, 200)
+            }
             do { try validate(response, data: data) }
             catch { throw traced(error, with: trace, body: data) }
             guard let http = response as? HTTPURLResponse else { throw BellAPIError.invalidResponse }
+            if conditional, let url = request.url {
+                let etag = http.value(forHTTPHeaderField: "ETag")
+                conditionalLock.withLock { conditionalReads[url] = etag.map { (token, $0, data) } }
+            }
             if !(data.isEmpty || http.statusCode == 204),
                http.value(forHTTPHeaderField: "Content-Type")?.contains("application/json") != true {
                 throw BellAPIError.invalidResponse

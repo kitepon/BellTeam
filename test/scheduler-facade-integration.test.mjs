@@ -15,6 +15,7 @@ function fixture({ stopAfterClaim = false } = {}) {
   const { bots } = createMembersFacade({ admission, projection: { values: () => [profile].values(), snapshot: () => ({ available: true, generation: 'test', revision: 1, profiles: [profile] }) }, request: async (method, params, { membersLease }) => {
     admission.assertLease(membersLease); seen.push(membersLease)
     if (method === 'profiles.read') return { revision: 1 }
+    if (method === 'schedules.listAll') return { owners: [{ id: profile.id, schedules: consumed ? [] : [schedule] }] }
     if (method === 'schedules.list') return { schedules: consumed ? [] : [schedule] }
     assert.equal(method, 'schedules.claimDue')
     assert.deepEqual(params, { ownerKind: 'bot', ownerId: profile.id, scheduleId: schedule.id, expectedRevision: 0, expectedNextRunAt: schedule.nextRunAt, ranAt: now.toISOString() })

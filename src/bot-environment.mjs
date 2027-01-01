@@ -1,4 +1,5 @@
 import { execFile, spawn } from 'node:child_process'
+import linkMachine from './seat-gitconfig-link.machine.json' with { type: 'json' }
 import { access, chmod, lstat, mkdir, mkdtemp, open, readdir, readFile, readlink, realpath, rename, rm, rmdir, symlink, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
@@ -53,8 +54,9 @@ async function linkSeatHome(file, home, report) {
   const absent = error => { if (error.code !== 'ENOENT') throw error; return null }
   try {
     const link = join(home, '.gitconfig'), info = await lstat(link).catch(absent)
-    if (!info) await symlink(file, link)
-    else if (!info.isSymbolicLink() || await readlink(link) !== file) report(`BellTeam git: ${link} は共有のgitconfigへのリンクではありません（席ではこちらが優先されます）`)
+    const state = !info ? 'absent' : info.isSymbolicLink() && await readlink(link) === file ? 'linked' : 'own'
+    if (state === 'absent') await symlink(file, link)
+    else if (!linkMachine.states[state].on?.SEAT_START) report(`BellTeam git: ${link} は共有のgitconfigへのリンクではありません（席ではこちらが優先されます）`)
     // Git writes --global here while a HOME has no .gitconfig, and every seat keeps this XDG_CONFIG_HOME.
     const xdg = join(home, '.config/git/config')
     if (await lstat(xdg).catch(absent)) report(`BellTeam git: ${xdg} があります（自分のHOMEを持つスクリプトの書き込みが全員に効きます）`)

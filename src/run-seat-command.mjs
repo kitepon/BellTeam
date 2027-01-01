@@ -5,6 +5,7 @@ import { isAbsolute } from 'node:path'
 import { baseBotEnvironment, loadBotEnvironment } from './bot-environment.mjs'
 import { RESUME_STATE_BASE } from './resume-policy.mjs'
 import { validateSecretEnv } from './seat-command.mjs'
+import oom from './seat-command-oom.machine.json' with { type: 'json' }
 
 // O2: exactly one line from fd 0, byte by byte, so nothing after the newline is consumed (the command inherits the rest as its stdin).
 function readEnvLine(limit = 128 * 1024) {
@@ -54,7 +55,9 @@ async function run(command, args, options, capture = false) {
       stdio: options?.stdio ?? (capture ? ['ignore', 'pipe', 'ignore'] : 'inherit') })
     // execution.md "The wrapper is kept above its command": synchronous after spawn, so the command tree already holds 1000.
     if (!capture) try {
-      if (readFileSync('/proc/self/oom_score_adj', 'utf8').trim() === '1000') writeFileSync('/proc/self/oom_score_adj', '500\n')
+      const own = readFileSync('/proc/self/oom_score_adj', 'utf8').trim()
+      const state = own === '1000' ? 'inherited' : own === '0' ? 'marked' : 'kept'
+      if (oom.states[state].on.COMMAND_SPAWNED?.target === 'kept') writeFileSync('/proc/self/oom_score_adj', '500\n')
     } catch {}
     const running = { child, timer: null }
     active = running

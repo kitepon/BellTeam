@@ -2,7 +2,6 @@ import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { goalFailureCause } from './execution-failure-report.mjs'
-import { TurnReports, judgeOwnerReport } from './turn-reports.mjs'
 import { createDirectReceiptAssembly, directFailureReport } from './direct-receipt-assembly.mjs'
 import { createModuleChildExitReporter } from './module-child-exit-reporter.mjs'
 import { lstat, mkdir } from 'node:fs/promises'
@@ -612,7 +611,6 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     : createConversationServices({ root, bots, transport, notifications, aiControl, settings, seatRuntime, seatObservation: !execution,
       onLogCorruption: report => diagnostics.record({ code: report.code, module: 'conversation', diagnostic_log: JSON.stringify(report) }) })
   const { store } = conversation
-  let directTurnReports
   directMessages = createDirectReceiptAssembly({ root, bots, assets: conversationAssembly?.directAssets ?? conversation.assets,
     legacy: conversation.messenger, conversation: conversationAssembly, transport, aiControl, exchangeMutex, environmentReady: botEnvironments?.ready,
     // forward.md: a forward's original is read from the direct log or the room's saved messages (rooms is assigned below).
@@ -622,17 +620,11 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     machineRow: async (botId, rowId) => machineStream.rowSource(botId, rowId),
     // room-v2: a row the body saved (the Owner's direct message, statuses of turns it runs) goes to the Bot's rooms; a failed room write never fails the save.
     onMessage: record => { roomRows.records(record, saved => directMessages.receipts.store.rowsOf(saved)).catch(error => roomRows.report(error)); return notifications.direct(record) },
-    onTurnEnd: turn => directTurnReports.afterTurn(turn),
     onError: (error, context) => diagnostics.record(directFailureReport(error, context)),
     ...(cloneRoute ? { cloneRoute } : {}),
     onLogCorruption: conversationDiagnosticPort(diagnostics) })
   conversationPorts.directReceipts = directMessages.receipts
   const messenger = directMessages.messenger
-  directTurnReports = new TurnReports({ bots, store: directMessages.receipts.store, transport,
-    enabled: () => !aiControl.paused && settings.configuration('routing').enabled,
-    judge: value => judgeOwnerReport({ ...value, apiKey: settings.configuration('routing').apiKey }),
-    streamRows: botId => machineStream.timeline({ botId }),
-    appendInterimWords: (...args) => directMessages.receipts.appendInterimWords(...args) })
   // 認証仲介 (runtime/auth-mediation-child.md): optional like work-graph; the sockets, the MCP tool and the admin route answer "not running" until the child serves. Starts without waiting, and above both conversation initialize paths so the caller sockets are back early (body-shutdown.md B).
   if (authMediationFactory) {
     providerIngress = createProviderIngress({ facade: () => authMediation })
@@ -879,8 +871,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   // Missing or corrupt summary settings must not prevent the main application from starting.
   try { backgroundSummary.configure(await settings.backgroundAgentConfiguration()) } catch {}
   // Z-c: a hold saved by the replaced box is restored before the engine starts; release redrains saved input.
+  // The engine itself starts in run(): it resumes seats, and their MCP port has to answer first.
   if (execution?.hold) { await execution.hold.initialize(); execution.hold.watch(() => directMessages?.requestDrain()) }
-  if (execution) await execution.controller.start()
   let olrwAuthCaller = null
   try {
     if (olrwManagement === undefined) olrwManagement = await prepareOlrwManagement({ root, ownerQuestions, aiControl })
@@ -907,6 +899,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   return {
     homeFront, aiControl, subscriptions, settings, onboarding, harnessAuth, updateCenter, containerMemoryControl, moduleChildExitReporter, membersAuthorization, members, usageAssembly, conversationAssembly, execution, modelHandoffGeneration, backgroundSummary, directMessages,
     notifications, secretRequests, ownerQuestions, machineStream, bots, rooms,
+    // limit-wait.md: a save that can end a member's wait (the OpenCode key or switch) asks the held messages again.
+    releaseRateLimitWait: () => directMessages.receipts.releaseRateLimitWait(),
     roomMessenger, messenger, store, transport, memory,
     ownerProfile, userRules, characterSheets, assets,
     cookieExport, bindSeatMcpCallCount, imageTray, scheduler, processWaits, noticeMessenger: waitMessenger, diagnostics, diagnosticsModule, workGraph, workGraphModule, lattice, latticeModule, approvals, approvalsModule, authMediation, authMediationModule, authMediationRetention, providerIngress, authMediationRelay, authMediationCallerSockets, seatClones, seatClonesModule, accounts, terminals, terminalKeys, terminalKeyLoader, runningExclusions, seatApprovals, workspace, browser, seatEntries, seatCredentials, userToolRelay, remoteSeatListener, bindSeatMcpSeen, credentialRefresh, idleSessions, selfTurns, seatTurns, administration, beforeRestart, goals, olrwAuthCaller, usageServices,

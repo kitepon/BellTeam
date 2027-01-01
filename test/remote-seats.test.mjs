@@ -7,6 +7,7 @@ import { RemoteSeats, gitIdentityEnv, pieces, remoteSeatNotStarted, workspaceRoo
 import { remoteHooks } from '../integrations/ratchet/bin/bellteam-ratchet-remote.mjs'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
 import { BOT_GIT_IDENTITY } from '../src/bot-environment.mjs'
+import { AitermClient } from '../src/aiterm-client.mjs'
 
 // SEC-111: a terminal seat gets the same noreply commit identity as a container seat, by name through the private env.
 const GIT_NAMES = [...(BOT_GIT_IDENTITY ? ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL'] : []), 'CLAUDE_CODE_DISABLE_AUTO_MEMORY']
@@ -250,6 +251,18 @@ test('an unlisted pre-launch refusal gets the proof and drains on the availabili
   assert.equal(remoteSeatNotStarted(bot, 'd-1', Object.assign(code('AITERM_FAILED'), { effect: 'not_started' })), null, 'not marked by prepare')
   emit({ terminalId: 'mac-1', reachable: true })
   assert.deepEqual(queued, ['bot-aaaa1111'])
+})
+
+test('call count: the routed client names the asker although it awaits the route before it calls', async () => {
+  const { seats } = fixture()
+  const noted = []
+  const base = new AitermClient({ callCounts: { note: (...seen) => noted.push(seen) } })
+  base.client = { async callTool() { return { structuredContent: { sessions: [] } } } }
+  const client = seats.route(base)
+  // The asker does not await, as localSessions' snapshot: after the wrapper's await only the stack it took is left.
+  await Promise.resolve().then(() => client.call('pty_list'))
+  await client.call('pty_observe', { session_id: 'bot-local' }, { callStack: 'Error\n    at members (file:///app/src/members/profiles-http.mjs:58:9)' })
+  assert.deepEqual(noted.map(([name, , site]) => [name, site.replace(/:\d+$/u, '')]), [['pty_list', 'remote-seats.test.mjs'], ['pty_observe', 'profiles-http.mjs']])
 })
 
 test('credential release: a successful pty_close of a remote seat revokes it, also after a body restart; other names stay', async () => {

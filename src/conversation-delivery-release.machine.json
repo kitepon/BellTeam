@@ -1,0 +1,41 @@
+{
+  "id": "conversation-delivery-release",
+  "version": "1",
+  "initial": "registered",
+  "states": {
+    "registered": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the delivery ends, or the release is lost",
+      "on": {
+        "TERMINAL": {
+          "target": "sent"
+        },
+        "FAILED": {
+          "target": "unconfirmed"
+        }
+      }
+    },
+    "sent": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the release is sent; ends with the ACK of the same binding, or a lost protocol",
+      "on": {
+        "ACK": {
+          "target": "released"
+        },
+        "FAILED": {
+          "target": "unconfirmed"
+        }
+      }
+    },
+    "released": {
+      "type": "final"
+    },
+    "unconfirmed": {
+      "type": "final"
+    }
+  }
+}

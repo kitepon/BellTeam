@@ -15,6 +15,10 @@ let unreadable = null
 let accounts = null // null: older body (404). 'fable': 1st limited for Fable. 'both': both slots limited for Fable.
 let requests = []
 let secondLimits = []
+// opencode-seat.md "Ports for the apps": `/test/reset?opencode=1` adds the row with its data terms and the key setting.
+let openCode = false
+let openCodeKey = true
+const openCodeRow = { id: 'opencode', name: 'OpenCode', members: 0, startWarning: null, startTerms: 'Google AI Ultraに入っている個人のGoogleアカウントで許可してください。お試し枠で送った内容は、Googleが製品の改善に使い、人が読むことがあります。' }
 let antigravityLimits = []
 // Claudeのslotごとの段階（Appleの認証の状態機械の撮影用）。null は従来の status に従う。
 let claude = {}
@@ -61,6 +65,9 @@ const auth = harness => {
     user_code: current === 'waiting' ? 'UI-TEST-CODE' : null, input_required: current === 'waiting',
     message: current === 'blocked' ? '認証し直すで入り直せます。' : null }
 }
+const openCodeSetting = () => ({ id: 'openCodeCredit', title: 'OpenCodeでGemini APIキーを使う', enabled: false,
+  status: openCodeKey ? 'disabled' : 'unconfigured', fields: [{ key: 'apiKey', label: 'Gemini APIキー', secret: true, value: '', configured: openCodeKey, required: true }],
+  guide: { steps: ['Google AI Studioで、Gemini APIのキーを作ります。', '料金は、キーを作ったGoogleのプロジェクトにかかります。', 'キーを下の欄に貼って、オンにします。'], link: { label: 'Google AI Studio', url: 'https://aistudio.google.com/apikey' } } })
 const server = createServer(async (request, response) => {
   const url = new URL(request.url, 'http://localhost')
   const path = url.pathname
@@ -72,6 +79,7 @@ const server = createServer(async (request, response) => {
     blocked = url.searchParams.get('blocked'); unreadable = url.searchParams.get('unreadable'); accounts = url.searchParams.get('accounts')
     secondLimits = accounts === 'reset' ? [{ scope: 'sonnet', limitId: 'fixture-second' }] : []
     antigravityLimits = accounts === 'reset' ? [{ scope: 'all', resetAt: '2026-12-31T03:00:00.000Z', limitId: 'fixture-antigravity' }, { scope: 'third_party', resetAt: null, limitId: 'fixture-third-party' }] : []
+    openCode = url.searchParams.get('opencode') === '1'; openCodeKey = true
     return json({ ok: true })
   }
   // 一覧が全AIを読むので、失敗は対象のAIだけに当てる。
@@ -100,7 +108,7 @@ const server = createServer(async (request, response) => {
     }
     return json({ harness, install: installBody(current.state, current) })
   }
-  if (path === '/api/harness-auth') return json({ harnesses: harnesses.map(h => installs[h.id] ? { ...h, install: installBody(installs[h.id].state, installs[h.id]) } : h) })
+  if (path === '/api/harness-auth') return json({ harnesses: [...harnesses, ...(openCode ? [openCodeRow] : [])].map(h => installs[h.id] ? { ...h, install: installBody(installs[h.id].state, installs[h.id]) } : h) })
   if (path === '/api/accounts') {
     if (!accounts) { response.statusCode = 404; return json({ error: 'NOT_FOUND' }) }
     const exact = url.searchParams.get('limitScopes') === 'exact'
@@ -163,6 +171,10 @@ const server = createServer(async (request, response) => {
     }
     // Antigravityは認証済みなら何も変えず、未認証なら公式の認証を始める。
     if (path.endsWith('/start') && path.includes('/antigravity/') && harness !== blocked) return json({ harness, auth: auth(harness) })
+    if (harness === 'opencode') {
+      if (path.endsWith('/start') && body?.terms_shown !== true) { response.statusCode = 409; return json({ error: 'HARNESS_AUTH_TERMS_REQUIRED', message: 'アプリの更新が必要です。' }) }
+      return json({ harness, startTerms: openCodeRow.startTerms, auth: { status: 'blocked', url: null, user_code: null, input_required: false, message: null } })
+    }
     if (path.endsWith('/start')) { status = 'waiting'; blocked = null }
     if (path.endsWith('/input') && body?.text) status = 'authenticated'
     if (path.endsWith('/cancel')) { status = 'blocked'; return json({ harness: 'codex', auth: null }) }
@@ -175,7 +187,16 @@ const server = createServer(async (request, response) => {
     ] }] } })
   }
   if (path === '/api/models' && accounts === 'reset') return json({ models: {} })
-  if (path === '/api/settings') return json({ settings: [] })
+  if (openCode && path === '/api/settings/openCodeCredit' && request.method === 'PATCH') {
+    let text = ''
+    for await (const chunk of request) text += chunk
+    const body = JSON.parse(text)
+    requests.push({ path, method: request.method, body })
+    if (body.values?.apiKey === '') openCodeKey = false
+    return json({ setting: openCodeSetting() })
+  }
+  if (path === '/api/session' && openCode) return json({ authenticated: true, authMode: 'none' })
+  if (path === '/api/settings') return json({ settings: openCode ? [openCodeSetting()] : [] })
   if (path === '/api/subscription') return json({ subscription: { accessMode: 'developer', entitled: false, canUseAI: true } })
   response.statusCode = 404
   json({ error: 'NOT_FOUND' })

@@ -1,0 +1,54 @@
+{
+  "id": "integration-terminal-key-holder",
+  "version": "1",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Not started. Ends with the first use or start.",
+      "on": {
+        "LAUNCH": {
+          "target": "holding"
+        },
+        "STOP": {
+          "target": "stopped"
+        }
+      }
+    },
+    "holding": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The holder command runs and serves the agent socket for as long as it lives. No time limit.",
+      "on": {
+        "EXITED": {
+          "target": "backingOff",
+          "description": "the command ended on its own"
+        },
+        "STOP": {
+          "target": "stopped"
+        }
+      }
+    },
+    "backingOff": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Waits 2 s, doubling to 30 s, then starts again; the supervisor keeps that time.",
+      "on": {
+        "LAUNCH": {
+          "target": "holding"
+        },
+        "STOP": {
+          "target": "stopped"
+        }
+      }
+    },
+    "stopped": {
+      "type": "final",
+      "description": "The body is shutting down."
+    }
+  }
+}

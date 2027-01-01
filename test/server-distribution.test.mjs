@@ -28,7 +28,7 @@ test('配布archiveはcommitから必要な公開ファイルを収録し個人�
     'scripts/verify-update-catalog.py', 'scripts/update_catalog.py', 'config/update-catalog-verification.json',
     'scripts/module-update-service.py', 'scripts/module-update-compose.mjs',
     'scripts/body-quiesce-helper.mjs',
-    'scripts/container-update-host.py', 'scripts/browser-sidecar-service.json', 'scripts/install-container-update-code.py', 'scripts/cleanup-deploy-images.py', 'scripts/save-deploy-restore-point.py',
+    'scripts/container-update-host.py', 'scripts/update-job.machine.json', 'scripts/browser-sidecar-service.json', 'scripts/install-container-update-code.py', 'scripts/cleanup-deploy-images.py', 'scripts/save-deploy-restore-point.py',
     ...['bellteam-container-update-host.service.in', 'bellteam-update-catalog-refresh.service.in', 'bellteam-update-catalog-refresh.timer', 'compose.overlay.yaml', 'README.md', 'root-code-paths.json'].map(name => 'distribution/server/updater/' + name),
     'services/subscriptions/product.json', 'services/subscriptions/endpoints.json',
     'compose.cursor-update.yaml', 'compose.state-maintenance.json', 'src/server-state-transfer.mjs', 'scripts/update-cursor.sh', 'scripts/cursor-update-entrypoint.sh', 'scripts/bellteam-console.mjs',
@@ -41,13 +41,13 @@ test('配布archiveはcommitから必要な公開ファイルを収録し個人�
     'config/work-graph-verification.json', 'config/lattice-verification.json', 'config/approval-box-extension-verification.json', 'config/auth-mediation-verification.json', 'config/execution-verification.json',
     'scripts/work-graph-start.c', 'scripts/lattice-start.c', 'scripts/approval-box-extension-start.c', 'scripts/auth-mediation-start.c', 'config/seat-clones-verification.json', 'scripts/seat-clones-start.c', 'scripts/bellteam-clone-worktree.mjs', 'scripts/verify-seat-clones.py', 'scripts/install-seat-clones-release.py', 'scripts/auth-mediation/relay.py', 'scripts/auth-mediation/grant', 'scripts/auth-mediation/auth', 'scripts/auth-mediation/auth-admin', 'scripts/auth-mediation/opend-unlock.mjs', 'scripts/auth-mediation/vendor-host-start.sh', 'scripts/verify-work-graph.py', 'scripts/verify-lattice.py', 'scripts/verify-approval-box-extension.py', 'scripts/verify-auth-mediation.py', 'scripts/verify-execution.py',
     'scripts/install-work-graph-release.py', 'scripts/install-lattice-release.py', 'scripts/install-approval-box-extension-release.py', 'scripts/install-auth-mediation-release.py', 'scripts/install-execution-release.py',
-    'scripts/module-worker-termination.py', 'scripts/body-preflight.mjs', 'scripts/container-update-service.py', 'scripts/container-update-compose.mjs', 'scripts/read-container-update-normal.mjs',
+    'scripts/module-worker-termination.py', 'scripts/module-worker-successor.machine.json', 'scripts/body-preflight.mjs', 'scripts/container-update-service.py', 'scripts/container-update-compose.mjs', 'scripts/read-container-update-normal.mjs',
     'runtime/home/auth.json', '.env', 'config/bots.json', 'services/subscriptions/keys/private.p8',
     'distribution/server/bridge/bridge.env',
   ]
   for (const path of paths) {
     await mkdir(join(root, path, '..'), { recursive: true })
-    await writeFile(join(root, path), path === 'distribution/server/updater/root-code-paths.json' ? JSON.stringify({schema:'bellteam.host-updater.code-paths.v1',files:['scripts/container-update-host.py','install.sh','scripts/cleanup-deploy-images.py','scripts/save-deploy-restore-point.py','scripts/verify-update-catalog.py','scripts/update_catalog.py','scripts/module_artifact_verifier.py','scripts/web_gateway_artifact.py','config/update-catalog-verification.json','config/web-gateway-trusted-root.jsonl','distribution/server/updater/bellteam-container-update-host.service.in','distribution/server/updater/bellteam-update-catalog-refresh.service.in','distribution/server/updater/bellteam-update-catalog-refresh.timer','distribution/server/updater/compose.overlay.yaml'].map(name=>({imagePath:'/app/'+name,installPath:name}))}) : path === 'config/bots.json' ? '{"bots":[{"id":"owner-private"}]}' : `${path}\n`)
+    await writeFile(join(root, path), path === 'distribution/server/updater/root-code-paths.json' ? JSON.stringify({schema:'bellteam.host-updater.code-paths.v1',files:['scripts/container-update-host.py','scripts/update-job.machine.json','install.sh','scripts/cleanup-deploy-images.py','scripts/save-deploy-restore-point.py','scripts/verify-update-catalog.py','scripts/update_catalog.py','scripts/module_artifact_verifier.py','scripts/web_gateway_artifact.py','config/update-catalog-verification.json','config/web-gateway-trusted-root.jsonl','distribution/server/updater/bellteam-container-update-host.service.in','distribution/server/updater/bellteam-update-catalog-refresh.service.in','distribution/server/updater/bellteam-update-catalog-refresh.timer','distribution/server/updater/compose.overlay.yaml'].map(name=>({imagePath:'/app/'+name,installPath:name}))}) : path === 'config/bots.json' ? '{"bots":[{"id":"owner-private"}]}' : `${path}\n`)
   }
   await mkdir(join(root, 'distribution/server'), { recursive: true })
   for (const path of ['distribution-profile.mjs', 'bots.json', 'compose.yaml', 'compose.aiterm-checkpoint.yaml', 'compose.browser-sidecar.yaml', 'compose.run-host.yaml', 'compose.vendor-host.yaml', '.env.example', 'README.md', 'install.sh']) {
@@ -101,7 +101,7 @@ test('配布archiveはcommitから必要な公開ファイルを収録し個人�
   const rootCode = JSON.parse(await readFile(join(output, 'distribution/server/updater/root-code-manifest.json'), 'utf8'))
   assert.equal(rootCode.schema, 'bellteam.host-updater.code-manifest.v1')
   assert.equal(rootCode.sourceCommit, result.sourceCommit)
-  assert.equal(rootCode.files.length, 14)
+  assert.equal(rootCode.files.length, 15)
   for (const item of rootCode.files) {
     const bytes = await readFile(join(output, item.installPath))
     assert.equal(item.bytes, bytes.length)

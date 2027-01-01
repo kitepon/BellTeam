@@ -60,7 +60,7 @@ model {
       metadata { source ['src/seat-runtime.mjs', 'src/seat-process.mjs', 'src/seat-command.mjs', 'src/seat-stream.mjs', 'src/aiterm-generation-client.mjs', 'src/members-project-files.mjs', 'src/project-docs.mjs', 'src/runtime-home.mjs'] }
     }
     environment = part 'Bot environment and skills' {
-      metadata { source ['src/bot-environment.mjs', 'src/bundled-skills.mjs', 'scripts/smoke-bot-environment.mjs', 'integrations/assign-owner/who-owns.mjs'] }
+      metadata { source ['src/bot-environment.mjs', 'src/bundled-skills.mjs', 'src/bundled-skill.machine.json', 'src/seat-gitconfig-link.machine.json', 'scripts/smoke-bot-environment.mjs', 'integrations/assign-owner/who-owns.mjs'] }
     }
     cli = part 'CLI registration and launchers' {
       metadata { source ['src/harness-config.mjs', 'src/harness-entries.mjs', 'src/rtk-hooks.mjs', 'src/aiterm-hooks.mjs', 'src/aiterm-native.mjs', 'src/cursor-instructions.mjs', 'src/personal-mcp-store.mjs', 'src/mcp-inventory.mjs', 'src/http-mcp-servers-api.mjs', 'src/user-tools.mjs', 'src/run-user-tool.mjs', 'src/usage-cli-effects.mjs', 'src/kitetab-launcher.mjs', 'src/throughline-runner.mjs', 'scripts/update-cursor.sh', 'scripts/cursor-update-entrypoint.sh'] }
@@ -78,7 +78,7 @@ model {
       metadata { source ['src/members-entry.mjs', 'scripts/members-start.c'] }
     }
     seatEntry = part 'Programs run as the seat user' {
-      metadata { source ['src/run-seat-runtime.mjs', 'src/run-seat-command.mjs', 'src/run-seat-setup.mjs', 'src/run-seat-character-sheet.mjs', 'src/run-seat-aiterm-launch.mjs', 'src/run-aiterm-mcp.mjs', 'src/run-memory-runtime.mjs', 'scripts/seat-exec.c'] }
+      metadata { source ['src/run-seat-runtime.mjs', 'src/run-seat-command.mjs', 'src/seat-command-oom.machine.json', 'src/run-seat-setup.mjs', 'src/run-seat-character-sheet.mjs', 'src/run-seat-aiterm-launch.mjs', 'src/run-aiterm-mcp.mjs', 'src/run-memory-runtime.mjs', 'scripts/seat-exec.c'] }
     }
   }
 
@@ -664,7 +664,7 @@ views {
 
   dynamic view runtime_members_readpin {
     title 'A read of members pins its generation'
-    runtime.children -> execution.p_members_admission 'members-process checks the read pin of a fixed read method (profiles.read, profile.read, removals.read, owner.read, rules.read, schedules.list); members-facade entered it and holds it until the real completion'
+    runtime.children -> execution.p_members_admission 'members-process checks the read pin of a fixed read method (profiles.read, profile.read, removals.read, owner.read, rules.read, schedules.list, schedules.listAll); members-facade entered it and holds it until the real completion'
     runtime.children -> runtime.childEntry 'same IPC call; a pin survives admission close and stays valid for the next generation, so adoption does not wait for it; during an exchange the call is held up to 60 s and sent after resume'
   }
 
@@ -778,9 +778,9 @@ views {
 
   dynamic view runtime_catalog_fetch {
     title 'The host updater fetches and keeps the catalog'
-    runtime.hostUpdater -> system.p_internet 'stable: tag from the Latest redirect, else (and for candidate) the release list; catalog and bundle of one tag, transient errors retried within 60 s'
+    runtime.hostUpdater -> system.p_internet 'stable: tag from the Latest redirect, else (and for candidate) the release list; catalog and bundle of one tag, transient errors retried within 60 s; a tag named by checkCatalog is read instead and held'
     runtime.hostUpdater -> system.p_programs 'verify-update-catalog.py checks the signature'
-    runtime.hostUpdater -> runtime.catalogs 'accepted under catalog.lock; an older or revoked catalog is refused; old releases pruned; the optional runtime catalog follows'
+    runtime.hostUpdater -> runtime.catalogs 'accepted under catalog.lock; a revoked catalog is refused, and an older one unless it is the named one; old releases pruned; the optional runtime catalog follows'
     runtime.hostUpdater -> runtime.catalogs 'refresh.json: verified or failed; retried after 60 s when failed, else every 15 minutes (the module installer runs the same code)'
   }
 
@@ -850,7 +850,7 @@ views {
 
   dynamic view runtime_image_cleanup {
     title 'Old images are removed'
-    runtime.hostUpdater -> runtime.state 'after a verified swap: cleanup-deploy-images.py --rollback-image of the previous Body (deploy-cleanup.sh does the same); a failure marks only the cleanup as failed'
+    runtime.hostUpdater -> runtime.state 'after a verified swap: cleanup-deploy-images.py --rollback-image of the previous Body; a failure marks only the cleanup as failed'
     runtime.state <- runtime.restorePoints 'without --rollback-image: the image of the newest validated restore point is the rollback'
     runtime.state -> system.p_programs 'list containers and BellTeam images, print the plan keeping referenced images, the rollback and the newest unused cloudflared; skip newly referenced ones; docker image rm --no-prune by reference, checking references and tags before each'
   }

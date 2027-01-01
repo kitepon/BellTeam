@@ -36,17 +36,9 @@ The start script runs as root with NET_ADMIN, SETUID, SETGID and SETPCAP only, i
 
 IPv6 is off in the service (`sysctls`); where it is on all the same, the script rejects all IPv6 egress.
 
-## States
-```mermaid
-stateDiagram-v2
-  [*] --> Preparing: compose up
-  Preparing --> Guarding: folder made
-  Preparing --> [*]: prepare failed (host not started)
-  Guarding --> Exited: a rule failed
-  Guarding --> Serving: rules verified, privileges dropped, socket bound (stale one removed)
-  Serving --> Exited: crash or stop
-  Exited --> Guarding: restart unless-stopped
-```
+## Start and exit
+Each start runs the same steps and keeps no state: the one-shot prepare makes the socket folder (a failure keeps the host from starting), the start script installs and verifies the rules, drops privileges and serves (it removes a stale socket when it binds). A failed rule or a crash exits, and `restart: unless-stopped` starts over.
+
 | Fault | Effect | Self-exit |
 | --- | --- | --- |
 | vendor host absent or down before a request is handed over | op `vendor` answers `unavailable` / `not_sent`; nothing else changes | compose restarts it |

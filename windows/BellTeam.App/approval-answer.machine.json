@@ -1,0 +1,30 @@
+{
+  "id": "windows-approval-answer",
+  "version": "1",
+  "initial": "confirm",
+  "description": "one answer the person is giving to a decision; no machine means no answer is open",
+  "states": {
+    "confirm": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the person answers or cancels",
+      "on": {
+        "sending": {
+          "target": "sending"
+        }
+      }
+    },
+    "sending": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the book shows the decision closed, or the send is refused",
+      "on": {
+        "confirm": {
+          "target": "confirm"
+        }
+      }
+    }
+  }
+}

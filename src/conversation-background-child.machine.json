@@ -1,0 +1,86 @@
+{
+  "id": "conversation-background-child",
+  "version": "1",
+  "initial": "issued",
+  "states": {
+    "issued": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the ID is issued; ends when the work is tracked or the end is acknowledged",
+      "on": {
+        "END_ACKED": {
+          "target": "issuedEnded"
+        },
+        "TRACK": {
+          "target": "working"
+        },
+        "FAILED": {
+          "target": "unconfirmed"
+        }
+      }
+    },
+    "issuedEnded": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ended before the work is tracked; ends when it is tracked",
+      "on": {
+        "TRACK": {
+          "target": "workingEnded"
+        },
+        "FAILED": {
+          "target": "unconfirmed"
+        }
+      }
+    },
+    "working": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the work runs; ends when the end is acknowledged (a work that finishes first is a failure)",
+      "on": {
+        "END_ACKED": {
+          "target": "workingEnded"
+        },
+        "FAILED": {
+          "target": "unconfirmed"
+        }
+      }
+    },
+    "workingEnded": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the work runs and the end is acknowledged; ends when the completion is sent",
+      "on": {
+        "COMPLETE_SENT": {
+          "target": "sent"
+        },
+        "FAILED": {
+          "target": "unconfirmed"
+        }
+      }
+    },
+    "sent": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the completion is sent; ends with the ACK of the parent, or a lost protocol",
+      "on": {
+        "ACK": {
+          "target": "closed"
+        },
+        "FAILED": {
+          "target": "unconfirmed"
+        }
+      }
+    },
+    "closed": {
+      "type": "final"
+    },
+    "unconfirmed": {
+      "type": "final"
+    }
+  }
+}

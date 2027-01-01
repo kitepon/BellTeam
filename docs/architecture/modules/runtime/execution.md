@@ -47,14 +47,7 @@ Owner: Molly. From `bug-body-restart-45s-outage-20261228` (e4).
 
 A process that left the command's process group (Aiterm's ssh ControlMaster) keeps a copy of the run's stderr, so `close` never fires although the privileged entry has exited. A *stopped* run (abort or `SEAT_BUFFER_EXCEEDED`) discards its output anyway, so once the entry has exited `createSeatProcessRunner` destroys the child's stdin/stdout/stderr and lets `close` follow. A run that was not stopped still reads to the end. On a forwarded signal the entry exits only after the command's group is gone (`run-seat-command`). If the entry had already exited before the abort, it left without checking the group, so a same-group background job may still run when `ABORT_ERR` is reported; this is accepted (no wait or guard). Error codes are unchanged; no timeout is added and nothing calls `process.exit()`.
 
-| State | Event | Next |
-|---|---|---|
-| running | abort / output over maxBuffer | stopped: SIGTERM to the entry |
-| running | entry exit, pipes still open | exited: keep reading |
-| running / exited | `close` | settled by exit code |
-| stopped | entry exit | destroy stdio -> `close` -> reject with the stop error |
-| exited | abort (Body shutdown included) / output over maxBuffer | stopped: destroy stdio at once (no further exit will come) |
-| stopped | entry does not exit | stays pending (unchanged; the wrapper escalates to SIGKILL after 250 ms) |
+The states of one run are [seat-run.machine.json](../../../../src/seat-run.machine.json) (`diagrams show runtime-seat-run`).
 
 streamの役割は巨大な画像を全量JSONへ載せないこと。通常の`SeatRuntime.readImage`は小さい会話添付をbase64で回収する別窓口であり、二つを同じbuffer方式へ統合しない。
 
@@ -132,16 +125,7 @@ Cause: `run-seat-command.mjs` stays alive as the parent of its command and inher
 
 Change: after the command has been spawned, and only when the wrapper's own value is `1000`, the wrapper writes `500` to its own `/proc/self/oom_score_adj`. The command tree keeps 1000, so the ruling above (large jobs first) is unchanged. A seat UID may lower the value.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Inherited: seat-exec set 1000
-  Inherited --> Marked: leading BELLTEAM_OOM_BIAS=0 (writes 0, as before)
-  Inherited --> Spawned: command spawned (command tree has 1000)
-  Spawned --> Kept: own value is 1000, write 500
-  Marked --> Running: command spawned (tree has 0, wrapper is not rewritten)
-  Kept --> [*]: command ends or wrapper is stopped
-  Running --> [*]
-```
+The states are [seat-command-oom.machine.json](../../../../src/seat-command-oom.machine.json) (`diagrams show runtime-seat-command-oom`).
 
 | Item | Value |
 | --- | --- |
@@ -212,7 +196,7 @@ Contract: Throughline [ADR 0073](https://github.com/kitepon/Throughline/blob/mai
 | --- | --- |
 | Value | `THROUGHLINE_HOME=/srv/bellteam/shared/throughline` (absolute). Data (`throughline.db`, logs, state, handoff) at the top, `app-state/` (receipts, runtime errors; was `$XDG_STATE_HOME/throughline`), `app-config/` (was `$XDG_CONFIG_HOME/throughline`). Every process that runs Throughline sees the same value; one that does not writes a separate store at the defaults. |
 | Carriers | Image `ENV` (body and everything spawned from its env); `seat-exec.c` fixed list (it clears the env, so the value is set there like `BELLTEAM_ROOT`); `runtimeEnvironment` spreads it unchanged; `AITERM_SEAT_ENV_VARS` forwards it to Codex/Cursor MCP servers. |
-| Mount | `compose.yaml` and `distribution/internal/compose.overlay.yaml` no longer bind `runtime/data/shared/throughline` onto `/home/bell/.throughline`; the same host dir is already `/srv/bellteam/shared/throughline`. Production: Trony removes that mount entry from the updater `normal.json` at the swap (mount removal is allowed); no new mount. |
+| Mount | `compose.yaml` no longer binds `runtime/data/shared/throughline` onto `/home/bell/.throughline`; the same host dir is already `/srv/bellteam/shared/throughline`. Production: Trony removes that mount entry from the updater `normal.json` at the swap (mount removal is allowed); no new mount. |
 | Boot migration | `bootstrap` → `SeatRuntime.migrateThroughlineStorage` → `run-seat-runtime` (seat UID1000, the owner of the files) → `migrateThroughlineStorage` in `runtime-home.mjs`, once per boot before any seat or harness registration runs Throughline. In order, `~/.throughline → $THROUGHLINE_HOME` (installs that never had the bind below; production already has its DB there, so it is kept), `<XDG_STATE_HOME>/throughline → $THROUGHLINE_HOME/app-state` and `<XDG_CONFIG_HOME>/throughline → app-config` (the defaults in the ADR's table): each only when the source has entries and the destination does not exist. Rename on the same filesystem; otherwise copy to a staging sibling, compare every entry's size, rename the staging dir in, then remove the source. Never overwrites a destination. Protection: no data loss. A failure removes only the staging copy, leaves the source, is logged (`THROUGHLINE_STORAGE_MIGRATION`), and boot continues; the next boot retries while the destination is still absent. |
 | Backup | `archive-live-volume.py create` asks `storage locate`, skips any Throughline root inside the archived volume, and only then adds a `storage export` of all roots under `throughline/` (manifest `throughline` = export counts). Restore places it beside the restored volume as `<destination>.throughline`, ready to be pointed at or copied into an empty `THROUGHLINE_HOME`. After the migration no root is inside `/home/bell/.local`, so the restore point carries no Throughline data; the DB and app state are under the shared dir that the nightly backup covers (moving to `storage export` is bd18, Trony). No `throughline` command means nothing to exclude. |
 | Package probe | `scripts/package-runtime.py` requires >= 0.19.0, runs `observer-check` with `THROUGHLINE_HOME=<probe>/tl`, then checks with `storage locate --json` (source `THROUGHLINE_HOME`) that no reported root exists. |

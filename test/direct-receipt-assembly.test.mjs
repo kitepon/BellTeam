@@ -300,17 +300,24 @@ test('a failed status the transport followed to its end (turnCompleted) files no
   assert.equal(f.errors[0].turnCompleted, undefined)
 })
 
-test('a confirmed stop (BOT_STOPPED) at acceptance files no tracking-failure report; other rejections still do', async t => {
+test('a deliberate stop (BOT_STOPPED, AI_GLOBAL_PAUSED) at preflight or acceptance files no tracking-failure report; other rejections still do', async t => {
   const f = await fixture(t, { createTransport: ({ membersAdmission }) => ({ membersAdmission, isIdle: () => false, watchQueue: () => () => {}, async close() {},
     async notify(_bot, envelope) {
-      throw envelope.includes('restart') ? Object.assign(new Error('BOT_STOPPED'), { code: 'BOT_STOPPED' }) : Object.assign(new Error('BOT_SEND_FAILED'), { code: 'BOT_SEND_FAILED' })
+      const code = envelope.includes('restart') ? 'BOT_STOPPED' : envelope.includes('pause') ? 'AI_GLOBAL_PAUSED' : 'BOT_SEND_FAILED'
+      throw Object.assign(new Error(code), { code })
     } }) })
   f.direct.start(); f.aiControl.enable()
   const receive = message => f.conversation.run({ kind: 'bot', botId: 'bot-peer' }, () => f.direct.messenger.sendmessage({ from: 'bot-peer', target: 'bot-quincy', message }))
   await receive('restart'); await tick(); await tick()
+  await receive('pause'); await tick(); await tick()
   assert.deepEqual(f.errors, [])
   await receive('lost'); await settled(() => f.errors.length === 1)
   assert.equal(f.errors[0].code, 'BOT_SEND_FAILED')
+  // preflight: the pause refuses before any input (last, because that message stays at the head of the target's lane)
+  let refused = 0
+  f.aiControl.admit = () => { refused++; throw Object.assign(new Error('AI_GLOBAL_PAUSED'), { code: 'AI_GLOBAL_PAUSED' }) }
+  await receive('before input'); await settled(() => refused > 0); await tick(); await tick()
+  assert.equal(f.errors.length, 1)
 })
 
 test('an update-hold refusal (BOT_UPDATE_HOLD) keeps the receipt queued without a report; the release drain delivers it', async t => {

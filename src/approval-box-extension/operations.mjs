@@ -1,9 +1,26 @@
 // Approval Box extension F4 (README "L20 recovery"): the identity of one decision action and the proof that Lattice committed it. Pure; core.mjs owns the store.
 // An action's identity is (decisionId, version, verb, target, after, occurrence). No decision text enters a key; the operationId is an opaque UUID kept in ops.json.
+import { createRunner } from '../diagrams/runner.mjs'
+import stepMachine from './step.machine.json' with { type: 'json' }
+
 export const UNKNOWN_REISSUE_MS = 15 * 60_000 // shortcut: fixed wait before an unproven step is issued again under the same operationId (the product answers a replay with the receipt, a changed command with a collision); upgrade when Lattice reports a send fence
 
 const flag = (args, name) => { const at = args.indexOf(name); return at < 0 ? null : args[at + 1] ?? null }
 const ref = text => { const at = String(text ?? '').indexOf('/'); return at < 0 ? { plan: null, taskId: null } : { plan: text.slice(0, at), taskId: text.slice(at + 1) } }
+
+// The state of a step (step.machine.json) is read from its saved fields, so ops.json keeps its format.
+export const stepState = step => step.done ? 'done' : step.invocations.length ? 'issued' : 'planned'
+const STEP_GUARDS = {
+  firstSend: event => event.sends === 1,
+  reissueDue: event => event.action && event.now - event.issuedAt >= UNKNOWN_REISSUE_MS,
+}
+// -> {state, send}: the state after the event, and whether the step is to be sent now. An event the state does not take changes nothing.
+export function stepNext(state, event) {
+  let send = false
+  const runner = createRunner(stepMachine, { guards: STEP_GUARDS, actions: { send: () => { send = true } }, saved: { id: stepMachine.id, version: stepMachine.version, value: state, timers: [] } })
+  runner.send(event)
+  return { state: runner.value, send }
+}
 
 // action: {op:'link', projectId, plan, taskId} | {op:'ownerTask', projectId, args, input?} -> {verb, projectId, plan, taskId, after: {plan, taskId}|null}
 export function describeAction(action) {

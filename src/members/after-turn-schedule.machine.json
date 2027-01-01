@@ -16,7 +16,7 @@
         },
         "CONSUMED": {
           "target": "completed",
-          "description": "claimAfterTurn disables before dispatch. Known fault kept as is: an AI stop arriving between the claim and the send loses the prompt (a once schedule is re-armed here, this kind is not)."
+          "description": "claimAfterTurn disables before dispatch. A stop arriving between the claim and the send re-arms the schedule (EDIT_ON), so nothing is lost."
         },
         "EDIT_ON": {
           "target": "waiting-for-turn-end",

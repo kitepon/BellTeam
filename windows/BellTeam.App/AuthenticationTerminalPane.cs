@@ -19,7 +19,7 @@ internal sealed class AuthenticationTerminalPane : StackPanel
     private readonly TextBlock starting = MacUi.Text(AppStrings.AuthGuide_TerminalStarting, 12, MacUi.Muted);
     private readonly StackPanel controls = new();
     private readonly TextBox input = new() { Padding = new Thickness(8, 6, 8, 6), FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 13 };
-    private bool sending;
+    private readonly OneSend line = new();
     // send(text, key, submit): the caller owns the session id and the request; a refusal is its to show.
     public AuthenticationTerminalPane(Func<string?, string?, bool, Task> send, Brush ink, Brush surface)
     {
@@ -60,9 +60,9 @@ internal sealed class AuthenticationTerminalPane : StackPanel
     }
     private async Task SendAsync(string? text, string? key, bool submit)
     {
-        if (sending) return;
-        sending = true; var typed = text is not null; if (typed) input.Clear(); controls.IsEnabled = false;
+        if (line.Sending) return;
+        line.Begin(); var typed = text is not null; if (typed) input.Clear(); controls.IsEnabled = false;
         try { await send(text, key, submit); }
-        finally { sending = false; controls.IsEnabled = true; if (typed || key is "Enter") input.Focus(); }
+        finally { line.End(); controls.IsEnabled = true; if (typed || key is "Enter") input.Focus(); }
     }
 }

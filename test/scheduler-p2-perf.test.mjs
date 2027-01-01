@@ -26,3 +26,13 @@ test('the nightly restart check runs after due schedules with bounded concurrenc
   assert.equal(cached, 1)
   assert.equal(refreshed, 0)
 })
+
+test('a due check reads every owner in one call; an owner the answer leaves out is read alone', async () => {
+  const list = bots(200), calls = { all: 0, one: [] }
+  const registry = { refresh: async () => {}, values: () => list, get: () => null,
+    listAllSchedules: async () => { calls.all++; return list.slice(0, 199).map(bot => ({ id: bot.id, schedules: [] })) },
+    listSchedules: async id => { calls.one.push(id); return [] } }
+  const scheduler = new BotScheduler({ registry, messenger: {} })
+  await scheduler.runDue(new Date('2026-12-06T03:00:00Z'))
+  assert.deepEqual(calls, { all: 1, one: ['bot-199'] })
+})

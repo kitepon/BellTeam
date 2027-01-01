@@ -7,7 +7,7 @@ import { createTerminalRegistry } from '../src/terminals/registry.mjs'
 import { createTerminalConnection } from '../src/terminals/connection.mjs'
 import { createRemoteTerminalProcesses } from '../src/terminals/remote-process.mjs'
 import { EXPORT_SCHEMA, parseExport } from '../src/terminals/trust-copy.mjs'
-import { fakeNative, fastClock } from './helpers/terminals-native-double.mjs'
+import { until, fakeNative, fastClock } from './helpers/terminals-native-double.mjs'
 
 const sshKeyRef = 'a1b2c3d4-1234-4234-8234-123456789abc'
 const revision = `sha256:${'b'.repeat(64)}`
@@ -115,7 +115,7 @@ test('maintainInput remote passes remote to background provision so auth-mediati
   const provisioned = []
   native.provision = async req => { provisioned.push(req); return { schema: 'aiterm.remote-provision.v1', result: 'PROVISIONED', version: '1.0.1' } }
   assert.ok((await connection.target(request)).terminal)
-  await new Promise(resolve => setTimeout(resolve, 15))
+  await until(() => connection.maintenance.last('owner-macbook', 'claude-code').aiterm.outcome !== 'updating')
   assert.equal(provisioned.length, 1)
   assert.equal(provisioned[0].ref, sshKeyRef)
   assert.deepEqual(provisioned[0].remote, { host: '192.168.1.12', user: 'kite', port: 22, ssh: { known_hosts_file: '/tmp/bellteam-terminals/trust/owner-macbook.known_hosts', host_key_alias: 'bt-mac', identity_agent: '/tmp/bellteam-terminals/agent/owner-macbook.sock', strict_host_key: true } })

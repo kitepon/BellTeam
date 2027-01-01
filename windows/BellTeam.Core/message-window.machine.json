@@ -1,0 +1,62 @@
+{
+  "id": "windows-message-window",
+  "version": "1",
+  "description": "which rows of one conversation view are drawn: the end it reaches and whether the reader is at the newest row",
+  "type": "parallel",
+  "states": {
+    "end": {
+      "initial": "tail",
+      "states": {
+        "tail": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when a row far from the newest one is asked for",
+          "on": {
+            "RANGE": {
+              "target": "range"
+            }
+          }
+        },
+        "range": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when newer rows reach the newest one, a near row is asked for, latest is pressed or the source empties",
+          "on": {
+            "TAIL": {
+              "target": "tail"
+            }
+          }
+        }
+      }
+    },
+    "reader": {
+      "initial": "following",
+      "states": {
+        "following": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the reader scrolls away from the newest row",
+          "on": {
+            "LEAVE": {
+              "target": "away"
+            }
+          }
+        },
+        "away": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the reader is back at the newest row, presses latest or the source empties",
+          "on": {
+            "FOLLOW": {
+              "target": "following"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -220,7 +220,7 @@ if (mode === 'initialize') {
     await progress('return-builtin'); await replace('builtin')
     await progress('preserve-builtin-return')
     await fixture.exercise({ runtime, label: 'builtin-return', versionId: 'builtin' })
-    for (const kind of ['ai', 'callback', 'report']) {
+    for (const kind of ['ai', 'callback']) {
       await progress('hold-' + kind)
       const held = await lifetime.hold(kind), before = controller.snapshot(), count = children.length
       const child = await identity(children.at(-1).pid), started = performance.now()
@@ -244,8 +244,7 @@ if (mode === 'initialize') {
     readonlyRestoreVerified = businessVerified = true
     await publish('done'); await command('finish')
     const completed = lifetime.snapshot()
-    for (const [key, value] of Object.entries({ holds: 3, resumed: 3, released: 3, sourceSends: 3, reportSends: 1, nativeDone: 4, nativeAborts: 0, nativeStops: 0, bodyResends: 0, sdkCloses: 0, ptyCloses: 0 })) assert.equal(completed[key], value, key)
-    assert.equal(completed.reportUsesOriginalOperation, true)
+    for (const [key, value] of Object.entries({ holds: 2, resumed: 2, released: 2, sourceSends: 2, nativeDone: 2, nativeAborts: 0, nativeStops: 0, bodyResends: 0, sdkCloses: 0, ptyCloses: 0 })) assert.equal(completed[key], value, key)
     await lifetime.close(); await runtime.close(); business.kill('SIGTERM'); await once(business, 'close')
     assert.equal(controller.snapshot().phase, 'closed')
     for (const child of children) {

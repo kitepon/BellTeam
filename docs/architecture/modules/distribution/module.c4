@@ -41,13 +41,16 @@ model {
       metadata { source ['scripts/package-runtime.py', 'scripts/runtime-builder.Dockerfile', '.github/workflows/publish-runtime.yml'] }
     }
     catalog = part 'Update catalog: schema, preflight, publisher' {
-      metadata { source ['scripts/update_catalog.py', 'scripts/verify-update-catalog.py', 'scripts/check-update-catalog-publication.py', 'scripts/prepare-runtime-catalog.py', 'config/update-catalog.json', 'config/update-catalog-verification.json', 'config/runtime-releases.json', '.github/workflows/publish-update-catalog.yml'] }
+      metadata { source ['scripts/update_catalog.py', 'scripts/verify-update-catalog.py', 'scripts/check-update-catalog-publication.py', 'scripts/prepare-runtime-catalog.py', 'config/update-catalog.json', 'config/update-catalog-verification.json', 'config/runtime-releases.json', '.github/workflows/publish-update-catalog.yml', 'scripts/developer_channel.py', '.github/workflows/developer-channel.yml', 'scripts/promote-update-catalog.py', '.github/workflows/promote-update-catalog.yml'] }
     }
     ci = part 'Main branch check and test runner' {
-      metadata { source ['scripts/test.mjs', '.github/workflows/pr-main.yml', 'scripts/prune-absorbed-branches.sh'] }
+      metadata { source ['scripts/test.mjs', '.github/workflows/pr-main.yml', 'scripts/ci-runner-choice.mjs', 'scripts/prune-absorbed-branches.sh'] }
     }
     review_wipe = part 'Wipe of the Apple review server' {
       metadata { source ['scripts/apple-review-wipe.mjs', 'distribution/apple-review/'] }
+    }
+    preswap = part 'Check before an internal production swap' {
+      metadata { source ['scripts/preswap-check.py'] }
     }
     review_marks = store 'review-seen and last-wipe.json on the review server'
     review_data = store 'data and home of the Apple review server'
@@ -58,6 +61,11 @@ model {
   distribution.catalog -[calls]-> distribution.format
   distribution.catalog -[calls]-> distribution.verifier
   distribution.catalog -[calls]-> distribution.packager
+  distribution.catalog -[calls]-> distribution.image
+  distribution.catalog -[calls]-> distribution.promotion
+  distribution.catalog -[wire]-> system.p_programs 'gh releases and attestation, git diff and log, node' {
+    metadata { caller 'scripts/developer_channel.py#run' }
+  }
   distribution.image -[wire]-> system.p_programs 'git archive, tar' {
     metadata { caller 'scripts/package-server.mjs' }
   }
@@ -72,6 +80,12 @@ model {
   }
   distribution.image -[wire]-> usage.p_homelogin_api_home_bellteam_console 'console unix socket' {
     metadata { caller 'scripts/bellteam-console.mjs' callee 'src/usage/home-login.mjs' }
+  }
+  distribution.preswap -[wire]-> system.p_programs 'docker, install.sh and emergency-body.sh of a test install' {
+    metadata { caller 'scripts/preswap-check.py#docker' }
+  }
+  distribution.preswap -[wire]-> integration.p_http_sse 'test install: /api/updates, /api/setup, /api/bots' {
+    metadata { caller 'scripts/preswap-check.py#Install.call' callee 'src/http-server.mjs#createBellTeamServer' }
   }
   distribution.promotion -[wire]-> system.p_internet 'read index, manifests and configs of GHCR' {
     metadata { caller 'scripts/promote-server-image.mjs#verifyCandidate' }
@@ -214,8 +228,17 @@ model {
   distribution.catalog -[wire]-> system.p_internet 'attest, release, Latest read back' {
     metadata { caller '.github/workflows/publish-update-catalog.yml' }
   }
+  distribution.catalog -[wire]-> system.p_programs 'gh: release read and download, attestation verify, release to Latest' {
+    metadata { caller 'scripts/promote-update-catalog.py#gh' }
+  }
+  distribution.catalog -[wire]-> system.p_internet 'Latest read back after promotion' {
+    metadata { caller 'scripts/promote-update-catalog.py#make_latest' }
+  }
   distribution.ci -[wire]-> system.p_programs 'node --test, ps, testgate' {
     metadata { caller 'scripts/test.mjs' }
+  }
+  distribution.ci -[wire]-> system.p_internet 'GitHub API: queued and running unit-test jobs' {
+    metadata { caller 'scripts/ci-runner-choice.mjs' }
   }
   distribution.ci -[wire]-> system.p_internet 'list pull requests, delete absorbed branches' {
     metadata { caller 'scripts/prune-absorbed-branches.sh' }
@@ -249,6 +272,16 @@ views {
     distribution.promotion -> system.p_programs 'no rebuild: tag latest and preview, or candidate; read the tags back'
   }
 
+  dynamic view distribution_preswap_check {
+    title 'Check before an internal production swap'
+    distribution.preswap -> system.p_programs 'export on production: adoption records and the releases they name; load them into the test install'
+    distribution.preswap -> integration.p_http_sse 'seat, one message, wait for its reply'
+    distribution.preswap -> system.p_programs 'install.sh with the new image: only the Body changes'
+    distribution.preswap -> integration.p_http_sse 'GET /api/updates: all available, each running production release; swap every offered module'
+    distribution.preswap -> system.p_programs 'emergency-body.sh of the new image with the old digest'
+    distribution.preswap -> integration.p_http_sse 'rollback of the swapped modules, then one more reply'
+  }
+
   dynamic view distribution_module_artifact {
     title 'Module archive: package, probe, sign'
     distribution.packager -> system.p_programs 'files of one main commit, npm ci --omit=dev'
@@ -276,6 +309,25 @@ views {
     distribution.catalog -> system.p_internet 'attest both, release four assets; stable is marked Latest and read back'
   }
 
+  dynamic view distribution_developer_catalog {
+    title 'A main merge to the developer repository'
+    distribution.catalog -> system.p_internet 'newest candidate catalog, signature checked: which parts changed since each row'
+    distribution.catalog -> distribution.packager 'build and sign only the changed module archives'
+    distribution.catalog -> distribution.image 'build the Body image when its sources changed'
+    distribution.catalog -> system.p_internet 'one release for the built archives (not Latest)'
+    distribution.catalog -> distribution.promotion 'candidate tag to the Body digest of the new catalog'
+    distribution.catalog -> system.p_internet 'only the built rows move: preflight, attest, signed prerelease'
+  }
+
+  dynamic view distribution_promote_catalog {
+    title 'Promote a tested candidate catalog to stable'
+    distribution.catalog -> system.p_programs 'release of promote_tag, not older than Latest: download, attestation verify'
+    distribution.catalog -> distribution.promotion 'latest and preview to the container digest of that catalog'
+    distribution.catalog -> system.p_internet 'preflight of the downloaded catalog, stable mode'
+    distribution.catalog -> system.p_programs 'same release: not prerelease, marked Latest'
+    distribution.catalog -> system.p_internet 'Latest read back'
+  }
+
   dynamic view distribution_runtime_closure {
     title 'Runtime closure: codex, claude-code, throughline'
     distribution.closures -> system.p_internet 'latest version and integrity on npm'
@@ -293,6 +345,7 @@ views {
 
   dynamic view distribution_main_check {
     title 'Pull request to main, push to main'
+    distribution.ci -> system.p_internet 'before the unit tests: read the Fox queue and choose Fox or a GitHub runner'
     distribution.ci -> system.p_programs 'npm test: the subset testgate relates to the change; the whole suite on main'
     distribution.ci -> system.p_internet 'push to main: delete branches that merging would not change main'
   }

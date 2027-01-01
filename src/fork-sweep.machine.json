@@ -1,0 +1,22 @@
+{
+  "id": "conversation-fork-sweep",
+  "version": "1",
+  "initial": "unscanned",
+  "states": {
+    "unscanned": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The next sweep of this process scans the log; a failed scan stays here.",
+      "on": {
+        "SCANNED": {
+          "target": "scanned"
+        }
+      }
+    },
+    "scanned": {
+      "type": "final",
+      "description": "The one scan of this process is done."
+    }
+  }
+}

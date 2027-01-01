@@ -320,14 +320,19 @@ public sealed class ProfileView : StackPanel
 
     // Mac BotProfileAISection.onRestart: one POST that the server answers after the new seat is up (180 s). Meanwhile the button reads 「再起動しています…」 and is off;
     // a success is one line, a failure keeps the server's message. Never sent again, and the state belongs to the member it was started for.
-    private sealed record RestartState(string Id, bool Busy = false, string? Note = null, string? Error = null);
+    private sealed record RestartState(string Id, string? Note = null, string? Error = null)
+    {
+        // one-send.machine.json
+        public OneSend Flight { get; } = new();
+        public bool Busy => Flight.Sending;
+    }
     private RestartState? restart;
     private Button? restartButton;
     private TextBlock? restartNote, restartError;
     internal async Task RestartAsync(Workspace workspace, string id)
     {
         if (restart is { Busy: true } && restart.Id == id) return;
-        var token = workspace.ConnectionToken; restart = new(id, Busy: true); RenderRestart(id);
+        var token = workspace.ConnectionToken; restart = new(id); restart.Flight.Begin(); RenderRestart(id);
         try { await workspace.RestartBotAsync(id, token); await workspace.RefreshManagementAsync(); restart = new(id, Note: AppStrings.ProfileView_RestartAsync_1); }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { restart = null; }
         catch (AiNotAllowedException refusal) { restart = new(id, Error: refusal.Message); }
@@ -343,7 +348,7 @@ public sealed class ProfileView : StackPanel
         restartError!.Text = state?.Error ?? ""; restartError.Visibility = state?.Error is null ? Visibility.Collapsed : Visibility.Visible;
     }
     // Render seam: the in-progress and success states of the restart, which would need a POST the mock never answers.
-    internal void SetRestartForRender(string id, bool busy) { restart = busy ? new(id, Busy: true) : new(id, Note: AppStrings.ProfileView_RestartAsync_1); RenderRestart(id); }
+    internal void SetRestartForRender(string id, bool busy) { restart = busy ? new(id) : new(id, Note: AppStrings.ProfileView_RestartAsync_1); if (busy) restart.Flight.Begin(); RenderRestart(id); }
 
     private UIElement EditButton(Workspace workspace, ConversationEntry entry)
     {

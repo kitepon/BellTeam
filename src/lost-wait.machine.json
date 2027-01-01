@@ -1,0 +1,46 @@
+{
+  "id": "lost-wait",
+  "version": "1",
+  "initial": "none",
+  "states": {
+    "none": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No wait lost since the seat was last seen. Ends when the followed turn returns or throws.",
+      "on": {
+        "KILLED": {
+          "target": "killed"
+        },
+        "HOP_LOST": {
+          "target": "hop"
+        }
+      }
+    },
+    "killed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Only a reader was killed; the seat has not been seen alive since. Ends with the followed turn.",
+      "on": {
+        "HOP_LOST": {
+          "target": "hop"
+        },
+        "SEEN_ALIVE": {
+          "target": "none"
+        }
+      }
+    },
+    "hop": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The SSH hop was lost; only this lets a proven-gone seat count as a turn end. Ends with the followed turn.",
+      "on": {
+        "SEEN_ALIVE": {
+          "target": "none"
+        }
+      }
+    }
+  }
+}

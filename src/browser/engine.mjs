@@ -5,6 +5,13 @@ import { DOM_SIZE_LIMIT_BYTES, FALLBACK_REASONS, domSplice, sanitizeMirrorHtml }
 import { isAuthUrl, LOGIN_PAGE_REASON } from './login.mjs'
 import { isPeerId, webrtcConfig } from './webrtc.mjs'
 import { createGoogleLogin } from './google-login.mjs'
+import { createRunner } from '../diagrams/runner.mjs'
+import renderModeMachine from './render-mode.machine.json' with { type: 'json' }
+import domPictureMachine from './dom-picture.machine.json' with { type: 'json' }
+import handoverMachine from './handover.machine.json' with { type: 'json' }
+import signInMachine from './sign-in.machine.json' with { type: 'json' }
+import liveSubscriberMachine from './live-subscriber.machine.json' with { type: 'json' }
+import driverMachine from './driver.machine.json' with { type: 'json' }
 import { runSiteLogin } from './site-login.mjs'
 import { allocateBotDownloadPath, decodeInlineUploadPayload, readBotDownloadChunk, resolveBotUploadFile } from './file-transfer.mjs'
 import { assertSafeNavigationUrl, browserError, BrowserSettingsStore } from './settings.mjs'
@@ -50,10 +57,9 @@ export function createBrowserService({
   allowInternalPreviewOrigin = null,
   now = () => Date.now(),
 } = {}) {
-  const drivers = new Map() // driverKey -> Promise<driver>
+  const drivers = new Map() // driverKey -> { state: driver.machine.json runner, attempt, released, closing }
   const openingCounts = new Map() // driverKey -> in-flight openSession count (guards against premature slot reclaim)
   const pcdp = new Map() // driverKey -> { slot, conns: Set, keeper: Promise<targetId> | null }: slots held by browser-cdp connections
-  const releasing = new Map() // driverKey -> the slot release in flight; a new driver waits for it
   let uxAudits = 0
   const sessions = new Map() // sessionId -> session
   let reaperTimer = null
@@ -65,13 +71,31 @@ export function createBrowserService({
   }
 
   // The restart job was admitted: close every cached driver so no session keeps talking to the Chromium that is about to go (new work is refused by assertUsable).
-  runtime?.onUpdating(() => { void endCdp('BROWSER_RUNTIME_UPDATING'); for (const d of [...drivers.values()]) void Promise.resolve(d).then(x => x.close?.()).catch(() => {}); drivers.clear() })
+  runtime?.onUpdating(() => { void endCdp('BROWSER_RUNTIME_UPDATING'); for (const link of drivers.values()) link.state.send({ type: 'UPDATING' }) })
+
+  function driverLink(key) {
+    let link = drivers.get(key)
+    if (link) return link
+    link = { attempt: null, released: null, closing: null, state: null } // attempt: Promise<driver> while connecting or ready
+    link.state = createRunner(driverMachine, {
+      guards: { current: event => link.attempt === event.attempt, latest: event => link.released === event.done },
+      actions: {
+        connect: event => { link.attempt = event.connect() },
+        drop: () => { link.attempt = null },
+        close: () => { link.closing = Promise.resolve(link.attempt).then(d => d.close?.()).catch(() => {}); link.attempt = null },
+        release: event => { link.attempt = null; link.released = event.release() },
+      },
+    })
+    drivers.set(key, link)
+    return link
+  }
 
   async function getDriver(engine, slot, externalTerminalId) {
     const key = engine === 'external' ? `external:${externalTerminalId || 'local'}` : `builtin:${slot}`
     if (engine !== 'external') runtime?.assertUsable()
-    if (releasing.has(key)) await releasing.get(key)
-    if (!drivers.has(key)) {
+    const link = driverLink(key)
+    while (link.state.value === 'releasing') await link.released
+    const connect = () => {
       const creating = (async () => {
         const driver = driverFactory
           ? await driverFactory({ engine, profileSlot: slot, externalTerminalId })
@@ -90,15 +114,16 @@ export function createBrowserService({
         })
         return driver
       })()
-      creating.catch(err => {
-        if (drivers.get(key) === creating) drivers.delete(key) // a release or update may already have made a newer one
+      creating.then(() => link.state.send({ type: 'CONNECTED', attempt: creating }), err => {
+        link.state.send({ type: 'CONNECT_FAILED', attempt: creating }) // a release or update may already have made a newer one
         // The seat's error text names the runtime state, so a wedged runtime reads differently from a Google login problem.
         if (/^BROWSER_(SIDECAR|CDP)_/u.test(err?.code ?? '') && runtime?.note()) err.message += runtime.note()
         if (err?.code === 'BROWSER_CDP_TIMEOUT' || err?.code === 'BROWSER_CDP_CLOSED') runtime?.hint()
       })
-      drivers.set(key, creating)
+      return creating
     }
-    return drivers.get(key)
+    if (link.state.value === 'absent') link.state.send({ type: 'GET', connect })
+    return link.attempt
   }
 
   function statePayload(session) {
@@ -159,33 +184,40 @@ export function createBrowserService({
   function haltStreams(session) {
     const id = session.activeTargetId
     session.screencasting = false
-    clearTimeout(session.domTimer)
-    session.domTimer = null
+    session.picture.send({ type: 'STREAMS_STOPPED' })
     if (!id) return
     void quiet(session.driver.stopScreencast(id))
     void quiet(session.driver.stopDomWatch?.(id))
   }
 
-  function setVisible(session, sub, visible) {
-    const view = views.get(sub)
-    if (view.paused === !visible) return
-    view.paused = !visible
-    if (!visible) {
-      view.pending = null
-      for (const [id, peer] of [...session.peers]) if (peer.sub === sub) closePeer(session, id)
-      if (activeSubscribers(session).length) syncScreencast(session)
-      else haltStreams(session)
-      return
-    }
-    void front(session)
-    const cached = cachedPicture(session)
-    if (cached) sendPicture(sub, cached)
-    if (activeSubscribers(session).length === 1) startStream(session)
-    else {
-      syncScreencast(session)
-      if (!cached && session.renderMode === 'dom') requestSnapshot(session, 0)
-    }
+  // Whether a viewer gets pictures is live-subscriber.machine.json (one per socket). Only its actions set paused.
+  function liveSubscriberRunner(session, sub) {
+    return createRunner(liveSubscriberMachine, {
+      actions: {
+        holdBack: () => { views.get(sub).paused = true },
+        pause: () => {
+          const view = views.get(sub)
+          view.paused = true
+          view.pending = null
+          for (const [id, peer] of [...session.peers]) if (peer.sub === sub) closePeer(session, id)
+          if (activeSubscribers(session).length) syncScreencast(session)
+          else haltStreams(session)
+        },
+        resume: () => {
+          views.get(sub).paused = false
+          void front(session)
+          const cached = cachedPicture(session)
+          if (cached) sendPicture(sub, cached)
+          if (activeSubscribers(session).length === 1) startStream(session)
+          else {
+            syncScreencast(session)
+            if (!cached && session.renderMode === 'dom') requestSnapshot(session, 0)
+          }
+        },
+      },
+    })
   }
+
 
   // --- Render mode (docs: browser README "DOM ミラー"). dom = sanitised DOM snapshots; video = CDP screencast. Never both at once. ---
   const supportsDom = session => typeof session.driver.domSnapshot === 'function'
@@ -220,16 +252,9 @@ export function createBrowserService({
     if (!id || activeSubscribers(session).length === 0) return
     if (session.viewportSet) void quiet(session.driver.setViewport(id, session.viewport))
     if (session.renderMode === 'dom') {
-      void session.driver.startDomWatch(id).catch(() => fallBackOnRenderError(session))
+      void session.driver.startDomWatch(id).catch(() => session.screen.send({ type: 'FALLBACK', reason: 'dom_render_error' }))
       requestSnapshot(session, 0)
     } else beginScreencast(session)
-  }
-
-  // fallbackUrl lets retryDomOnNavigation try the DOM view again on the next page.
-  function fallBackOnRenderError(session) {
-    if (session.pinned !== 'auto' || session.renderMode !== 'dom') return
-    session.fallbackUrl = session.currentUrl
-    setMode(session, 'video', 'dom_render_error')
   }
 
   // Page.startScreencast only emits after Chromium repaints, so a static page stays blank: take one screenshot right away.
@@ -260,8 +285,7 @@ export function createBrowserService({
   function stopStreams(session, targetId) {
     closeAllPeers(session, 'stream_stopped')
     session.screencasting = false
-    clearTimeout(session.domTimer)
-    session.domTimer = null
+    session.picture.send({ type: 'STREAMS_STOPPED' })
     session.lastFrame = null
     session.lastSnapshot = null
     for (const sub of session.subscribers) Object.assign(views.get(sub), { base: null, pending: null })
@@ -281,6 +305,41 @@ export function createBrowserService({
     session.renderReason = reason
     for (const sub of session.subscribers) sub.send(modeMessage(session))
     if (changed) switchStream(session, session.activeTargetId)
+  }
+
+  // Which mode a session is in, and what changes it, is render-mode.machine.json. Only its actions set pinned and renderMode.
+  function renderModeRunner(session) {
+    return createRunner(renderModeMachine, {
+      guards: {
+        // Automatic fallback is per navigation: a new URL gets another DOM try.
+        anotherPage: () => supportsDom(session) && Boolean(session.fallbackUrl) && session.currentUrl !== session.fallbackUrl && !isAuthUrl(session.currentUrl),
+      },
+      actions: {
+        show: (_, { pinned, mode, reason }) => { session.pinned = pinned; setMode(session, mode, reason) },
+        rememberPage: () => { session.fallbackUrl = session.currentUrl },
+        forgetFallback: () => { session.fallbackUrl = null },
+        fellBack: event => setMode(session, 'video', event.reason),
+      },
+    })
+  }
+
+  // Whether the Owner is asked to operate a session is handover.machine.json. Only its actions set handoffReason.
+  function handoverRunner(session) {
+    return createRunner(handoverMachine, {
+      guards: {
+        // A notice answers the request it was sent for: a newer one stays open.
+        sameReason: event => event.reason === session.handoffReason,
+      },
+      actions: {
+        ask: event => { session.handoffReason = String(event.reason || 'ログインまたは認証操作が必要です').slice(0, 500); broadcastState(session) },
+        handedBack: () => {
+          session.handoffReason = null
+          broadcastState(session)
+          // The Owner may have signed in from another tab of the same profile; a page still showing the sign-in form needs a reload to see the cookies.
+          if (session.activeTargetId && isAuthUrl(session.currentUrl)) void quiet(session.driver.reload(session.activeTargetId))
+        },
+      },
+    })
   }
 
   // Debounced and deduplicated resize: the last size wins when several panels are attached.
@@ -306,47 +365,42 @@ export function createBrowserService({
   }
 
   function requestSnapshot(session, delay = 150) {
-    if (session.renderMode !== 'dom' || activeSubscribers(session).length === 0 || !session.activeTargetId) return
-    if (session.domBusy) { session.domDirty = true; return }
-    if (session.domTimer) return
-    session.domTimer = setTimeout(() => { session.domTimer = null; void sendSnapshot(session) }, delay)
+    session.picture.send({ type: 'REQUEST', delay })
+  }
+
+  // When the DOM picture is taken is dom-picture.machine.json; the debounce length comes with the event, so the timer lives here.
+  function domPictureRunner(session) {
+    return createRunner(domPictureMachine, {
+      guards: {
+        canPicture: () => session.renderMode === 'dom' && activeSubscribers(session).length > 0 && Boolean(session.activeTargetId),
+        // Sign-in pages never go through the DOM mirror (no password form in a mirror); the user can still pin dom.
+        autoOnLoginPage: () => session.pinned === 'auto' && isAuthUrl(session.currentUrl),
+        secretTab: () => secretTargets.has(session.activeTargetId),
+      },
+      actions: {
+        arm: (event, params) => { session.domTimer = setTimeout(() => session.picture.send({ type: 'TIMER' }), params?.delay ?? event.delay) },
+        disarm: () => clearTimeout(session.domTimer),
+        fallBackToVideo: () => session.screen.send({ type: 'FALLBACK', reason: LOGIN_PAGE_REASON }),
+        capture: () => void sendSnapshot(session),
+      },
+    })
   }
 
   async function sendSnapshot(session) {
     const targetId = session.activeTargetId
-    // Sign-in pages never go through the DOM mirror (no password form in a mirror); the user can still pin dom.
-    if (session.pinned === 'auto' && isAuthUrl(session.currentUrl)) {
-      session.fallbackUrl = session.currentUrl
-      return setMode(session, 'video', LOGIN_PAGE_REASON)
-    }
-    if (secretTargets.has(targetId)) return
-    session.domBusy = true
     try {
       const raw = await session.driver.domSnapshot(targetId)
       if (session.renderMode !== 'dom' || session.activeTargetId !== targetId || activeSubscribers(session).length === 0) return
       const html = sanitizeMirrorHtml(raw.html, raw.baseUrl)
       const signal = raw.signals?.[0] ?? (Buffer.byteLength(html) > DOM_SIZE_LIMIT_BYTES ? 'dom_size_limit' : null)
-      if (signal && session.pinned === 'auto') {
-        session.fallbackUrl = session.currentUrl
-        setMode(session, 'video', signal)
-        return
-      }
+      if (signal && session.pinned === 'auto') return session.screen.send({ type: 'FALLBACK', reason: signal })
       session.lastSnapshot = { type: 'dom_snapshot', targetId, seq: ++session.domSeq, baseUrl: raw.baseUrl, viewport: raw.viewport,
         docHeight: raw.docHeight, scrollX: raw.scrollX, scrollY: raw.scrollY, html }
       for (const sub of session.subscribers) sendPicture(sub, session.lastSnapshot)
     } catch {
-      fallBackOnRenderError(session)
+      session.screen.send({ type: 'FALLBACK', reason: 'dom_render_error' })
     } finally {
-      session.domBusy = false
-      if (session.domDirty) { session.domDirty = false; requestSnapshot(session) }
-    }
-  }
-
-  // Automatic fallback is per navigation: a new URL gets another DOM try (a pinned or unsupported mode never retries).
-  function retryDomOnNavigation(session) {
-    if (session.pinned === 'auto' && session.renderMode === 'video' && supportsDom(session) && session.fallbackUrl && session.currentUrl !== session.fallbackUrl && !isAuthUrl(session.currentUrl)) {
-      session.fallbackUrl = null
-      setMode(session, 'dom', 'default')
+      session.picture.send({ type: 'CAPTURED' })
     }
   }
 
@@ -398,12 +452,12 @@ export function createBrowserService({
 
   // The CDP socket is gone: its sessions are dead. Match the instance, so a late close cannot take a replacement driver with it.
   function evictDriver(driverKey, creating, driver) {
-    if (drivers.get(driverKey) === creating) drivers.delete(driverKey)
+    drivers.get(driverKey)?.state.send({ type: 'CLOSED', attempt: creating })
     void Promise.resolve(driver.close?.()).catch(() => {})
     for (const session of [...sessions.values()]) {
       if (session.driver !== driver) continue
       sessions.delete(session.sessionId)
-      clearTimeout(session.domTimer)
+      session.picture.send({ type: 'STREAMS_STOPPED' })
       clearTimeout(session.viewportTimer)
       session.activeTargetId = null // no CDP call for a dead tab
       session.peers.clear()
@@ -446,7 +500,7 @@ export function createBrowserService({
           if (url && url !== entry.url && session.activeTargetId === targetId) dropStalePictures(session)
           if (url) entry.url = url
           if (title) entry.title = title
-          if (session.activeTargetId === targetId && url) { session.currentUrl = url; retryDomOnNavigation(session); maybeAutoLogin(session, targetId, url) }
+          if (session.activeTargetId === targetId && url) { session.currentUrl = url; session.screen.send({ type: 'NAVIGATED' }); maybeAutoLogin(session, targetId, url) }
           broadcastState(session)
         }
       }
@@ -521,11 +575,12 @@ export function createBrowserService({
   const slotInUse = key => (openingCounts.get(key) ?? 0) > 0 || [...sessions.values()].some(s => s.driverKey === key)
 
   async function releaseSlot(key, driver) {
-    drivers.delete(key)
-    const done = Promise.resolve(typeof driver.release === 'function' ? driver.release() : driver.close?.()).catch(() => {})
-    releasing.set(key, done)
+    const link = driverLink(key)
+    let done = null
+    const release = () => (done = (async () => typeof driver.release === 'function' ? driver.release() : driver.close?.())().catch(() => {}))
+    link.state.send({ type: 'RELEASE', release })
     await done
-    if (releasing.get(key) === done) releasing.delete(key)
+    link.state.send({ type: 'RELEASED', done })
   }
 
   // Slots only browser-cdp holds: each is one unit of maxConcurrentSessions, like a session.
@@ -557,7 +612,7 @@ export function createBrowserService({
         if (entry.conns.size) return
         pcdp.delete(key)
         const keeper = await entry.keeper?.catch(() => null)
-        const driver = await drivers.get(key)?.catch(() => null)
+        const driver = await drivers.get(key)?.attempt?.catch(() => null)
         if (!driver) return
         if (!slotInUse(key) && !pcdp.has(key)) await releaseSlot(key, driver)
         else if (keeper) await driver.closeTab(keeper).catch(() => {})
@@ -602,7 +657,7 @@ export function createBrowserService({
       driver,
       activeTargetId: created.targetId,
       currentUrl: created.url || safeUrl,
-      handoffReason,
+      handoffReason: null,
       allowedTargets: new Map([[created.targetId, {
         targetId: created.targetId,
         openerId: null,
@@ -621,9 +676,13 @@ export function createBrowserService({
       frameSeq: 0,
       renderMode: 'video',
       renderReason: typeof driver.domSnapshot === 'function' ? 'default' : 'dom_unsupported',
-      lastSnapshot: null, domSeq: 0, domTimer: null, domBusy: false, domDirty: false, fallbackUrl: null,
+      lastSnapshot: null, domSeq: 0, domTimer: null, fallbackUrl: null,
       lastActiveAt: now(),
     }
+    session.screen = renderModeRunner(session)
+    session.picture = domPictureRunner(session)
+    session.handover = handoverRunner(session)
+    if (handoffReason !== null) session.handover.send({ type: 'HAND_OVER', reason: handoffReason })
     const countFor = id => [...sessions.values()].filter(s => s.ownerBotId === id).length
     const previousCountForBot = countFor(session.ownerBotId)
     const previousTotalCount = sessions.size
@@ -656,8 +715,7 @@ export function createBrowserService({
   }
 
   async function handOver(session, botId, reason) {
-    session.handoffReason = String(reason || 'ログインまたは認証操作が必要です').slice(0, 500)
-    broadcastState(session)
+    session.handover.send({ type: 'HAND_OVER', reason })
     await onHandoff?.({ sessionId: session.sessionId, botId, reason: session.handoffReason, url: session.currentUrl })
   }
 
@@ -676,12 +734,13 @@ export function createBrowserService({
       // After a timeout or failure with the password sent, the account may be signed in: show the Owner the current state.
       const mayBeSignedIn = submitted && (reason === 'timeout' || reason === 'failed')
       console.warn('[browser] sign-in:', reason)
+      session.signingIn.send({ type: 'HANDOFF' })
       if (mayBeSignedIn) await quiet(session.driver.reload(session.activeTargetId))
       await handOver(session, botId, `「${login}」のサインインを手で操作してください（${reason}${mayBeSignedIn ? '。すでにサインインできている可能性があります' : ''}）`)
       return { sessionId, status, ...(status === 'handoff' ? { reason } : {}), ...(mayBeSignedIn ? { mayBeSignedIn } : {}) }
     }
 
-    session.signingIn = true
+    session.signingIn = createRunner(signInMachine) // one call at a time: set while it runs
     const deadline = now() + SIGN_IN_MS
     const alive = () => sessions.get(sessionId) === session && !session.handoffReason && now() < deadline
     let tab = null, cdp = null, adopted = false
@@ -705,7 +764,7 @@ export function createBrowserService({
         await cdp.send('Network.enable')
         await cdp.send('Network.setBypassServiceWorker', { bypass: true })
         await cdp.send('Network.setCacheDisabled', { cacheDisabled: true })
-        out = await siteLogin({ cdp, url, acquire, alive })
+        out = await siteLogin({ cdp, url, acquire, alive, send: event => session.signingIn.send(event) })
       } catch { out = { end: 'handoff', reason: 'failed' } }
 
       if (sessions.get(sessionId) !== session) throw browserError('BROWSER_SESSION_NOT_FOUND', 404, `Browser session not found: ${sessionId}`)
@@ -741,7 +800,8 @@ export function createBrowserService({
       cdp?.dispose()
       if (tab && !adopted) { await closePopups(); await quiet(session.driver.closeTab(tab)) }
       signInTabs.delete(tab)
-      session.signingIn = false
+      session.signingIn.send({ type: 'END' })
+      session.signingIn = null
       touch(session)
     }
   }
@@ -814,8 +874,9 @@ export function createBrowserService({
     async releaseGeminiSlot(botId) {
       const slot = geminiSlotKey(botId)
       const key = `builtin:${slot}`
-      const pending = drivers.get(key)
-      drivers.delete(key)
+      const link = drivers.get(key)
+      const pending = link?.attempt
+      link?.state.send({ type: 'SLOT_DROPPED' })
       const driver = pending ? await pending.catch(() => null) : null
       if (typeof driver?.release === 'function') await driver.release().catch(() => {})
       else {
@@ -836,9 +897,8 @@ export function createBrowserService({
       let session = [...sessions.values()].find(s => s.ownerBotId === null && s.driver === driver && s.allowedTargets.has(targetId))
       const handoffReason = String(reason || 'ログインまたは認証操作が必要です').slice(0, 500)
       if (session) {
-        session.handoffReason = handoffReason
         touch(session)
-        broadcastState(session)
+        session.handover.send({ type: 'HAND_OVER', reason: handoffReason })
       } else {
         session = registerSession({ ownerBotId: null, engine: 'builtin', profileMode: 'owner', slot, driverKey: `builtin:${slot}`, driver, created: { targetId, url, title: url }, safeUrl: url, handoffReason })
       }
@@ -978,11 +1038,7 @@ export function createBrowserService({
       // A throw leaves handoffReason set, so the Owner can hand back again.
       if (ownerBotId && notify) await notify(ownerBotId)
       // Closed while notifying, or the Bot already asked for another handoff: nothing of ours left to clear.
-      if (sessions.get(sessionId) !== session || session.handoffReason !== reason) return { ok: true, sessionId, ownerBotId }
-      session.handoffReason = null
-      broadcastState(session)
-      // The Owner may have signed in from another tab of the same profile; a page still showing the sign-in form needs a reload to see the cookies.
-      if (session.activeTargetId && isAuthUrl(session.currentUrl)) void quiet(session.driver.reload(session.activeTargetId))
+      if (sessions.get(sessionId) === session) session.handover.send({ type: 'COMPLETE', reason })
       return { ok: true, sessionId, ownerBotId }
     },
 
@@ -994,7 +1050,8 @@ export function createBrowserService({
 
     attachLiveSubscriber(sessionId, wsConn, { visible = true, domPatch = false } = {}) {
       const session = requireSessionForActor(sessionId, { actorKind: 'owner' })
-      views.set(wsConn, { paused: !visible, patch: domPatch, asked: false, base: null, pending: null })
+      views.set(wsConn, { paused: false, patch: domPatch, asked: false, base: null, pending: null, live: liveSubscriberRunner(session, wsConn) })
+      if (!visible) views.get(wsConn).live.send({ type: 'ATTACHED_HIDDEN' })
       session.subscribers.add(wsConn)
       if (visible) {
         void front(session)
@@ -1042,10 +1099,7 @@ export function createBrowserService({
             await session.driver.reload(session.activeTargetId)
           } else if (msg.type === 'setRenderMode' && ['auto', 'dom', 'video'].includes(msg.pinned)) {
             if (msg.pinned !== 'video' && !supportsDom(session)) throw browserError('BROWSER_DOM_UNSUPPORTED', 409, 'This browser engine cannot mirror the DOM; use video')
-            session.pinned = msg.pinned
-            if (msg.pinned === 'auto') session.fallbackUrl = null
-            if (msg.pinned === 'video') setMode(session, 'video', 'user')
-            else setMode(session, 'dom', msg.pinned === 'dom' ? 'user' : 'default')
+            session.screen.send({ type: `SET_${msg.pinned.toUpperCase()}` })
           } else if (msg.type === 'webrtc_offer') {
             const refuse = reason => wsConn.send({ type: 'webrtc_close', peerId: isPeerId(msg.peerId) ? msg.peerId : null, reason })
             if (session.renderMode !== 'video' || !webrtcOk(session) || views.get(wsConn).paused) return refuse('unavailable')
@@ -1079,10 +1133,7 @@ export function createBrowserService({
           } else if (msg.type === 'resize') {
             requestResize(session, msg.width, msg.height)
           } else if (msg.type === 'domFallback') {
-            if (session.pinned === 'auto' && session.renderMode === 'dom' && FALLBACK_REASONS.includes(msg.reason)) {
-              session.fallbackUrl = session.currentUrl
-              setMode(session, 'video', msg.reason)
-            }
+            if (FALLBACK_REASONS.includes(msg.reason)) session.screen.send({ type: 'FALLBACK', reason: msg.reason })
           } else if (msg.type === 'domInput' && ['click', 'input', 'key', 'scroll'].includes(msg.action)) {
             if (session.renderMode !== 'dom' || !supportsDom(session)) return
             const targetId = session.activeTargetId
@@ -1096,7 +1147,7 @@ export function createBrowserService({
               scrollX: num(msg.scrollX), scrollY: num(msg.scrollY) })
             requestSnapshot(session, 250)
           } else if (msg.type === 'visibility' && typeof msg.visible === 'boolean') {
-            setVisible(session, wsConn, msg.visible)
+            views.get(wsConn).live.send({ type: msg.visible ? 'VISIBLE' : 'HIDDEN' })
           } else if (msg.type === 'domPatch') {
             // The first one on a socket only opts in; a repeat (or a wrong baseSeq) means the client lost its base.
             const view = views.get(wsConn)
@@ -1142,8 +1193,10 @@ export function createBrowserService({
       if (reaperTimer) { clearInterval(reaperTimer); reaperTimer = null }
       await endCdp('BROWSER_SHUTTING_DOWN')
       for (const sid of [...sessions.keys()]) await closeSessionInternal(sid)
-      for (const drv of drivers.values()) await Promise.resolve(drv).then(d => d.close()).catch(() => {})
-      drivers.clear()
+      for (const link of drivers.values()) {
+        link.state.send({ type: 'UPDATING' })
+        await link.closing
+      }
     },
   }
 }

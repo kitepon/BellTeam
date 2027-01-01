@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { createExecutionGeneration } from '../src/execution-generation.mjs'
 import { createExecutionDispatcher, EXECUTION_STATE_COMPATIBILITY } from '../src/execution-dispatcher.mjs'
 import { MembersAdmission } from '../src/members-admission.mjs'
+import { MODULE_HOLD_MS } from '../src/module-child-restart.mjs'
 
 const version = 'a'.repeat(64), badVersion = 'b'.repeat(64), sourceCommit = 'c'.repeat(40)
 const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no }); return { promise, resolve, reject } }
@@ -82,7 +83,12 @@ test('real engine exchange serves the previous synchronous projection until the 
   await entered.promise
   // Reads never 503 during an exchange: the previous engine answers until the new one is running.
   assert.equal(f.controller.project(request('administration.view', f.bot)).fixtureVersion, null)
-  await assert.rejects(f.controller.dispatch(request('transport.notify', f.bot, 'LATE')), { code: 'EXECUTION_NOT_ACCEPTING' })
+  // Input during an exchange is held, and refused only after the hold bound (module-child-restart.mjs).
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const late = assert.rejects(f.controller.dispatch(request('transport.notify', f.bot, 'LATE')), { code: 'EXECUTION_NOT_ACCEPTING' })
+  t.mock.timers.tick(MODULE_HOLD_MS)
+  await late
+  t.mock.timers.reset()
   assert.equal(f.controller.snapshot().currentVersionId, null)
   assert.equal(f.created.length, 2); assert.equal(f.created[0].retired, false)
   ack.resolve(); await replacing

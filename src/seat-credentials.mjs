@@ -4,10 +4,15 @@ import { createHash, randomBytes } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 
 import { writeAtomic } from './json-file.mjs'
+import machine from './seat-credential.machine.json' with { type: 'json' }
 
 const SESSION = /^[a-z0-9][a-z0-9-]{0,63}$/u
 const hash = token => createHash('sha256').update(token).digest('hex')
 const invalid = () => Object.assign(new Error('SEAT_CREDENTIAL_INVALID'), { code: 'SEAT_CREDENTIAL_INVALID', status: 400 })
+
+// The saved row says where a seat name stands; the machine file says where an event leads.
+const stateOf = entry => !entry ? 'none' : entry.prev ? 'rotating' : entry.used ? 'used' : 'fresh'
+const after = (entry, event) => machine.states[stateOf(entry)].on?.[event]?.target
 
 export function createSeatCredentials({ path }) {
   const tokens = new WeakMap()
@@ -40,7 +45,7 @@ export function createSeatCredentials({ path }) {
       // The seat that already runs keeps its token (prev) until the new one is first used: a launch that never starts must not lock it out.
       await change(seats => {
         const old = seats[sessionName]
-        const prev = old ? (old.used ? old.hash : old.prev) : undefined
+        const prev = after(old, 'ISSUE') === 'rotating' ? (old.used ? old.hash : old.prev) : undefined
         seats[sessionName] = { hash: hash(token), ...(prev ? { prev } : {}), botId, terminalId, ...(kind === 'fork' ? { kind } : {}), issuedAt: new Date().toISOString() }
       })
       const ref = Object.freeze({ toJSON: () => '[seat credential]', toString: () => '[seat credential]' })
@@ -56,7 +61,7 @@ export function createSeatCredentials({ path }) {
       const digest = hash(token)
       return change(seats => {
         const entry = seats[sessionName]
-        if (entry?.hash === digest) seats[sessionName] = { ...entry, used: true, prev: undefined }
+        if (entry?.hash === digest && after(entry, 'TAKEN') === 'used') seats[sessionName] = { ...entry, used: true, prev: undefined }
       })
     },
     // Without ref: the seat is closed, every token of the name goes. With ref: that issue's launch never started, so only it
@@ -67,10 +72,11 @@ export function createSeatCredentials({ path }) {
       if (ref !== undefined && !token) throw invalid()
       return change(seats => {
         const entry = seats[sessionName]
-        if (!token) delete seats[sessionName]
+        if (!token) { if (after(entry, 'CLOSED') === 'none') delete seats[sessionName] }
         else if (entry?.hash === hash(token)) {
-          if (entry.prev) seats[sessionName] = { ...entry, hash: entry.prev, used: true, prev: undefined }
-          else delete seats[sessionName]
+          const target = after(entry, 'WITHDRAWN')
+          if (target === 'used') seats[sessionName] = { ...entry, hash: entry.prev, used: true, prev: undefined }
+          else if (target === 'none') delete seats[sessionName]
         }
       })
     },
@@ -88,7 +94,7 @@ export function createSeatCredentials({ path }) {
       if (!entry) return null
       const [sessionName, seat] = entry
       // First use of the new token: the launch took, so the older one ends.
-      if (seat.hash === digest && (!seat.used || seat.prev)) await change(seats => { if (seats[sessionName]?.hash === digest) seats[sessionName] = { ...seats[sessionName], used: true, prev: undefined } }).catch(() => {})
+      if (seat.hash === digest && stateOf(seat) !== 'used') await change(seats => { if (seats[sessionName]?.hash === digest && after(seats[sessionName], 'TAKEN') === 'used') seats[sessionName] = { ...seats[sessionName], used: true, prev: undefined } }).catch(() => {})
       return { sessionName, botId: seat.botId, terminalId: seat.terminalId, kind: seat.kind ?? 'main' }
     },
   })

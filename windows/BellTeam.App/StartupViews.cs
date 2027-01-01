@@ -259,7 +259,7 @@ internal sealed class ServerCodeView : StartupBackdrop
     private readonly Func<string, Task<string?>> submit;
     private readonly TextBox code = new() { Style = null, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0), FontSize = 13, VerticalContentAlignment = VerticalAlignment.Center };
     private readonly TextBlock error = MacUi.Text("", 12, MacUi.Red, margin: new Thickness(0, 22, 0, 0));
-    private bool busy;
+    private readonly OneSend send = new();
     public string Code { get => code.Text; set => code.Text = value; }
     public string? ErrorText => error.Visibility == Visibility.Visible ? error.Text : null;
     // submit returns the sentence to show when the code was refused, or null when the login went through (the caller then connects again and replaces this screen).
@@ -284,10 +284,10 @@ internal sealed class ServerCodeView : StartupBackdrop
     }
     public async Task SubmitAsync()
     {
-        if (busy || string.IsNullOrWhiteSpace(code.Text)) return;
-        busy = true; error.Visibility = Visibility.Collapsed;
+        if (send.Sending || string.IsNullOrWhiteSpace(code.Text)) return;
+        send.Begin(); error.Visibility = Visibility.Collapsed;
         try { if (await submit(code.Text) is { } refusal) { error.Text = refusal; error.Visibility = Visibility.Visible; } }
-        finally { busy = false; }
+        finally { send.End(); }
     }
 }
 

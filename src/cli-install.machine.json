@@ -1,0 +1,90 @@
+{
+  "id": "cli-install",
+  "version": "1",
+  "type": "parallel",
+  "description": "One AI CLI on the box, in the usage child memory only (HarnessCli, one per AI): whether it is there, and the press that installs or updates it. The apps see: presence checking = checking; installed = installed; absent with press running = installing, failed = failed, idle = not_installed.",
+  "states": {
+    "presence": {
+      "initial": "checking",
+      "states": {
+        "checking": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when a probe is answered; a probe that cannot be answered leaves it",
+          "on": {
+            "FOUND": {
+              "target": "installed"
+            },
+            "MISSING": {
+              "target": "absent"
+            }
+          }
+        },
+        "installed": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when a probe finds the CLI gone",
+          "on": {
+            "MISSING": {
+              "target": "absent"
+            }
+          }
+        },
+        "absent": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when a probe finds the CLI: after a press, a recheck or the next start",
+          "on": {
+            "FOUND": {
+              "target": "installed"
+            }
+          }
+        }
+      }
+    },
+    "press": {
+      "initial": "idle",
+      "states": {
+        "idle": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the button is pressed",
+          "on": {
+            "PRESS": {
+              "target": "running"
+            }
+          }
+        },
+        "running": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the queued installer and the probe after it have answered (the parent ends an installer after 10 minutes); another press returns the same work",
+          "on": {
+            "SUCCEEDED": {
+              "target": "idle"
+            },
+            "FAILED": {
+              "target": "failed"
+            }
+          }
+        },
+        "failed": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the button is pressed again",
+          "on": {
+            "PRESS": {
+              "target": "running"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "apple-profile-save",
+  "version": "1",
+  "initial": "editing",
+  "description": "saving the owner's profile; a name that is missing is said under the button and changes no state",
+  "states": {
+    "editing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the person presses save with a name",
+      "on": {
+        "SAVE": {
+          "target": "saving"
+        }
+      }
+    },
+    "saving": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the profile is saved and the lists are read again, or one of the two failed; the sentence says which",
+      "on": {
+        "SAVED": {
+          "target": "saved"
+        },
+        "FAILED": {
+          "target": "editing"
+        }
+      }
+    },
+    "saved": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the person presses save again or leaves the page",
+      "on": {
+        "SAVE": {
+          "target": "saving"
+        }
+      }
+    }
+  }
+}

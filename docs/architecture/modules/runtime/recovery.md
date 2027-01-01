@@ -36,15 +36,15 @@ Protects against a Body removed with no way back (production outage 2026-12-28 2
 
 `data_moves = (direction=to-legacy AND state-untouched absent) OR runtime/data is not a directory` (an interrupted migration leaves data sealed as a file).
 
-| state | event | next state |
-|---|---|---|
-| Body running (old) | preflight fails | Body running (old), nothing changed |
-| Body running (old) | preflight passes | stopped/removed, `state-untouched` present |
-| removed | writer check or later step fails | recovery |
-| recovery, data does not move | any unrelated container | previous Body running (no check, no maintenance) |
-| recovery, data moves | writer check fails | Body absent, named blocker; operator stops it and reruns `--recover` (self-exit) |
-| recovery, data moves | writer check passes | maintenance, previous Body running |
-| any, host reboot mid-swap | rerun `--recover <saved>` | same rows; `state-untouched` persists in the saved generation, a generation without it counts as mutated. Nothing reruns it automatically; the host watchdog task of this bug owns detecting a missing Body |
+| During a Body swap, when | What happens |
+|---|---|
+| the preflight fails | the old Body keeps running, nothing changed |
+| the preflight passes | the old Body is stopped and removed, `state-untouched` present |
+| the writer check or a later step fails after the removal | recovery |
+| recovery moves no data, any unrelated container | the previous Body runs (no check, no maintenance) |
+| recovery moves data and the writer check fails | the Body stays absent and the blocker is named; the operator stops it and reruns `--recover` (self-exit) |
+| recovery moves data and the writer check passes | maintenance, then the previous Body runs |
+| the host reboots mid-swap | rerun `--recover <saved>`: the same rows. `state-untouched` persists in the saved generation, and a generation without it counts as mutated. Nothing reruns it automatically; the host watchdog task of this bug owns detecting a missing Body |
 
 | point | contract |
 |---|---|
@@ -62,13 +62,14 @@ Rollout: the checker is extracted from the selected (target) image, so the missi
 
 `prepareServerStateRuntime` prepares whatever folder is mounted at `state-data` and keeps no record of which folder that was. It keeps no `.prepared.json` receipt, deletes one left by an older release, and always returns `prepared`.
 
-| State of `state-data` | Event | Next state |
-| --- | --- | --- |
-| Not prepared, prepared, restored copy, or same folder under a new device number | `prepare` (install, update, `migrateServerState`) | Prepared |
-| Any | `prepare` finds a symlink or a non-directory (`state-data`, `memory-code`, `home`), or a chown/chmod fails | Unchanged; installer halts (rerun after fixing the path) |
-| Any | Process or host dies during `prepare` | Partly prepared; the next `prepare` completes it (every step is repeatable) |
-| Prepared by this code | `prepare` of an older release | No receipt, so it writes its own and passes |
-| Prepared | Host restart or body start | Prepared (`prepare` does not run) |
+| When `prepare` (install, update, `migrateServerState`) | What happens |
+| --- | --- |
+| runs on a folder not yet prepared, already prepared, restored from a copy, or under a new device number | prepared |
+| finds a symlink or a non-directory (`state-data`, `memory-code`, `home`), or a chown/chmod fails | unchanged; the installer halts (rerun after fixing the path) |
+| is cut by a process or host death | partly prepared; the next `prepare` completes it (every step is repeatable) |
+| is the one of an older release, after this code prepared | no receipt, so it writes its own and passes |
+
+`prepare` does not run at a host restart or a body start.
 
 Kept: the directory-type checks, owner/mode setup, and the transaction record checks in `migrateServerState`.
 
@@ -100,7 +101,7 @@ An in-app update runs the `install.sh` maintenance step with the target release 
 
 `save-deploy-restore-point.py`の控えは**imageとCursor volume**。本体全state/HOMEの完全backupと呼ばない。`mount_guard`は所定NASがなければlocalへfallbackしない。`archive`はpartialへ帯域制限付き保存→再読hash→rename、producer異常ならpartial削除。`image_blob/checked_image_blob`は既保存のimage本人性を確認して再利用。`validated_points/prune_points`は控えの構成と参照を検証してから古い二世代外を除く。失敗世代はfailed.jsonを残す。
 
-Cursorのreaderは本体の環境を継承する`docker exec`をUID/GID1001で開始し、既存の固定`bellteam-seat-exec`が環境を消してからUID/GID1000へ移す。本体環境を持った席UIDのPythonや`env -i`を先に起動しない。producerにはstdinのarchive scriptと固定引数だけを渡し、同じCIDのCursor volumeを従来の席権限で読む。固定入口/sudo規則のない旧imageでは保存を失敗させ、直接席execへ戻らない。これは本体UID1001から席UID1000への既存境界であり、席の既存sudo権限全体を閉じる変更ではない。通常deploy-image.shはこの保存scriptを呼ばず、本番入口やHost内部nightlyの修理とは別経路である。
+Cursorのreaderは本体の環境を継承する`docker exec`をUID/GID1001で開始し、既存の固定`bellteam-seat-exec`が環境を消してからUID/GID1000へ移す。本体環境を持った席UIDのPythonや`env -i`を先に起動しない。producerにはstdinのarchive scriptと固定引数だけを渡し、同じCIDのCursor volumeを従来の席権限で読む。固定入口/sudo規則のない旧imageでは保存を失敗させ、直接席execへ戻らない。これは本体UID1001から席UID1000への既存境界であり、席の既存sudo権限全体を閉じる変更ではない。この保存scriptは、本番の入れ替えやHost内部nightlyの修理とは別経路である。
 
 `archive-live-volume.py.create`は一般fileの変化を拒否し、SQLiteのrawは観測bytesとしてだけ保存、復元用DBはread-only接続のbackup APIから作る。DBごとに120秒とquick_checkを持つ。Throughlineのrootは`storage locate`で知り、volume内にあればrawから除いて`storage export`の写しを`throughline/`へ入れる（[契約](execution.md#throughline-storage-through-its-contract-throughline_home-molly-2026-11-14)）。Throughlineの内部file名や書込み方式は前提にしない。全volumeが同一瞬間のsnapshotという意味ではない。
 
@@ -112,24 +113,26 @@ Cursorのreaderは本体の環境を継承する`docker exec`をUID/GID1001で�
 
 ## image cleanup helperの出力接点
 
-`cleanup-deploy-images.py`の選択/削除はruntime、通常deployからの呼出し・世代別stdout/stderr/exitの原本結合はMolly。既stdoutをNDJSONとして扱い、既完了行/個々のDocker結果は保持する。追加の`bellteam.deploy-image-cleanup.plan.v1`を削除前にflushし、rollback/保護全image集合/稼働・停止container参照/対象IDを固定する。planは選択の証拠で削除成功ではなく、途中例外でも完了行を補完しない。callerは非0/欠測をunknown/failedのまま保存する。
+`cleanup-deploy-images.py`の選択/削除はruntime。呼ぶのはhost updater（入れ替えの確認後）。既stdoutをNDJSONとして扱い、既完了行/個々のDocker結果は保持する。追加の`bellteam.deploy-image-cleanup.plan.v1`を削除前にflushし、rollback/保護全image集合/稼働・停止container参照/対象IDを固定する。planは選択の証拠で削除成功ではなく、途中例外でも完了行を補完しない。callerは非0/欠測をunknown/failedのまま保存する。
 
-通常deployは`--rollback-image sha256:<64hex>`でcallerが世代別previous-runtime/previous-normalの一致から固定した実前版image IDを渡す。helperはそのIDの存在/実inspect本人性を先に確認し、欠測でもNAS最新へfallbackしない。通常modeはNASへアクセスしない。UID0の通常callerはroot_squash/0700のNAS writer1000契約では祖先を辿れず、旧NAS検査を無条件に使うとplan前に失敗するため、実前版を直接渡すmodeから依存を分離した。引数無しの旧NAS restore-point modeは従来どおりexact NAS mount/既NAS lock/検証済み復元点を必須とし、localへfallbackしない。
+host updater（`scripts/container-update-host.py`）は、新しい本体のhealthを確認した後に、保存世代の`previous-runtime.json`の`Image`を`--rollback-image sha256:<64hex>`で渡す。失敗はcleanupだけをfailedとし、入れ替えた本体は残す。helperはそのIDの存在/実inspect本人性を先に確認し、欠測でもNAS最新へfallbackしない。通常modeはNASへアクセスしない。引数無しの旧NAS restore-point modeは従来どおりexact NAS mount/既NAS lock/検証済み復元点を必須とし、localへfallbackしない。
 
-全cleanup modeとsave helperは、最初に`image_lock`でscriptのある固定checkout root directory inodeへ非待機の排他flockを取り、終了まで保持する。新lock fileを作らず、同repo直下の異なるdeploy世代も同じ排他へ届く。旧NAS modeとsaveはその後に従来NAS lockも取るため取得順は共通。競合は削除/backupより前に失敗し、例外でもFDを閉じる。Mollyの通常callerは`/home/kite/BellTeam`固定で、このrootをrename/交換しない。別checkoutから同じDocker daemonを操作する並行運用はこの接続の対象外。実前版の証拠選択と新呼出しをhelperが他人の環境から探索しない。
+全cleanup modeとsave helperは、最初に`image_lock`でscriptのある固定checkout root directory inodeへ非待機の排他flockを取り、終了まで保持する。新lock fileを作らず、同repo直下の異なるdeploy世代も同じ排他へ届く。旧NAS modeとsaveはその後に従来NAS lockも取るため取得順は共通。競合は削除/backupより前に失敗し、例外でもFDを閉じる。updaterは自身のrelease directoryからscriptを実行し、更新を自分で直列にする。別checkoutから同じDocker daemonを操作する並行運用はこの接続の対象外。実前版の証拠選択と新呼出しをhelperが他人の環境から探索しない。
 
 `remove_image` (one target image). Every error releases `image_lock` and leaves the already healthy body in place; `rm` never uses `--force`.
 
-| State (`rm` run so far) | Event | Next |
-| --- | --- | --- |
-| none | image gone | error: disappeared before cleanup |
-| one or more | image gone | removed |
-| one or more | image present, no tags (containerd store keeps a parent image untagged) | removed; no further reference check |
-| any other | a container references the image | error: new container reference |
-| any other | tags not a subset of the planned ones, or family changed (includes no tags before any `rm`) | error: tags changed |
-| any other | no tag left that was not already tried | error: no progress |
-| any other | `rm --no-prune <ref>` exit 0 | print the command row, repeat |
-| any other | `rm`, inspect or reference query fails | error |
+Each round inspects the image again.
+
+| When | What happens |
+| --- | --- |
+| the image is gone before any `rm` | error: disappeared before cleanup |
+| the image is gone after an `rm` | removed |
+| after an `rm` it is present without tags (containerd store keeps a parent image untagged) | removed; no further reference check |
+| otherwise, a container references the image | error: new container reference |
+| otherwise, the tags are not a subset of the planned ones, or the family changed (includes no tags before any `rm`) | error: tags changed |
+| otherwise, no tag is left that was not already tried | error: no progress |
+| otherwise, `rm --no-prune <ref>` exits 0 | prints the command row and repeats |
+| otherwise, `rm`, inspect or the reference query fails | error |
 
 A later run does not list an untagged image (`image ls <repo>`), so the kept parent is ignored.
 

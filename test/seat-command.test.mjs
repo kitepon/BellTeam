@@ -60,12 +60,15 @@ test('the seat wrapper loads an env.sh that leaves a background job without wait
   const wrapper = fileURLToPath(new URL('../src/run-seat-command.mjs', import.meta.url))
   const start = () => spawn(process.execPath, [wrapper, root, '--', '/bin/echo', 'ran'], { env: { PATH: '/usr/bin:/bin', HOME: root }, stdio: ['ignore', 'pipe', 'ignore'] })
   const finished = child => new Promise(resolve => { let out = ''; child.stdout.on('data', d => { out += d }); child.once('close', code => resolve({ code, out })) })
-  await writeFile(join(root, 'environment/env.sh'), '( cd "$BELLTEAM_PROJECT" && sleep 3 >/dev/null 2>&1 < /dev/null & )\n')
+  await writeFile(join(root, 'environment/env.sh'), '( cd "$BELLTEAM_PROJECT" && sleep 60 >/dev/null 2>&1 < /dev/null & )\n')
+  // Real time requirement: the wrapper returns without waiting for the 60 s background job.
   const began = Date.now(), ok = await finished(start())
-  assert.deepEqual([ok.code, ok.out], [0, 'ran\n']); assert.ok(Date.now() - began < 2000, 'waited for the background job')
-  await writeFile(join(root, 'environment/env.sh'), 'sleep 30\n')
+  assert.deepEqual([ok.code, ok.out], [0, 'ran\n']); assert.ok(Date.now() - began < 45000, 'waited for the background job')
+  await writeFile(join(root, 'environment/env.sh'), 'touch "$BELLTEAM_PROJECT/started"; sleep 300\n')
   const child = start(), done = finished(child)
-  await new Promise(resolve => setTimeout(resolve, 400)); child.kill('SIGTERM')
+  const { access } = await import('node:fs/promises')
+  while (!await access(join(root, 'started')).then(() => true, () => false)) { t.signal.throwIfAborted(); await new Promise(resolve => setTimeout(resolve, 10)) }
+  child.kill('SIGTERM')
   const cancelled = Date.now(); await done
-  assert.ok(Date.now() - cancelled < 3000, 'TERM did not stop the env.sh process group')
+  assert.ok(Date.now() - cancelled < 60000, 'TERM did not stop the env.sh process group')
 })

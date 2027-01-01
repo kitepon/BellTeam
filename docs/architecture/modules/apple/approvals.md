@@ -19,27 +19,7 @@
 
 ## 部品と流れ（子の端末として部品が読み答える）
 
-```mermaid
-flowchart LR
-  Run["App/BellBotApp.swift RootView ApprovalsRunner：前面の間 ApprovalsModel.run → ApprovalBoxLink.start（1回だけ）。読み直す＝いま生きていなければ retryNow"] --> Model
-  Entry["入口（上の表）ApprovalsEntryRow：数＝pendingCount"] --> Model
-  Model["Core/Approvals.swift ApprovalsModel（AppStore.approvals）<br/>gate（loading・ready・reconnecting・join・notEntitled・updateRequired）・summary・open・done・sending・notes。summary は部品が持つ決裁から数える（今日の回答・今日来た数・待ち・急ぎ・保留）"]
-  Link["Core/PeerApprovals/ApprovalBoxLink.swift（ChildJoinSource を満たす）<br/>State：join・joining・live・reconnecting・notEntitled・updateRequired・adding（peer 経路で、親の決裁箱が端末の持ち込みで足すのを待つ間）。部品の @Observable（join.state・client.state・open・closed）を1回追って sync、変わるたびに追い直す"]
-  Link -->|"state → gate / decisions → open・done"| Model
-  Link -->|"ApprovalBoxClient（SwiftPM 0.9.1（タグ client-v0.9.1）、696c460。端末の持ち込み＝device carry入り：registry に写しの無い子が自分を申し出て、親が操作なしで受け入れる。待つ間は needsApproval(note: awaiting_parent) で、画面は文字だけ出し requestApproval は呼ばない。construct に peer: PeerConfiguration（履歴の置き場所＝Application Support/ApprovalBoxPeer・端末名・platform・Keychain service dev.kitepon.bellbot.approvalbox.peer）を渡し、サーバーの peer_channel が true の時だけ部品が peer 経路（/pc/v1）を選ぶ。鍵の登録 keys/accept・keys/leave は /v1 の下。ChildJoin.make に hostAppId＝このアプリの bundle id）：requestJoin／cancelJoin／leave・take（戻りのリンク lbr1）・start／stop・retryNow・answer／hold／unhold・attachment"| Comp["埋め込みの部品 ApprovalBoxClient（ChildJoin.make：サインイン Apple／Google・子の鍵・QR・承認待ち・読み・答え・SSE・再接続）"]
-  Comp -->|"https://approval-box.kitepon.dev（auth/v1・/pc/v1・/v1）"| AB["Approval Box（Nayuta）"]
-  Comp -.->|"login-billing 0.30.4（部品の依存）"| LB["LoginBilling 0.30.4：LocalForm・KeyholeClient・子の鍵（appId dev.kitepon.approvalbox）。購入なし"]
-  Comp --> Link
-  Link -->|"joinState(of:)：部品の JoinState → ChildJoinState"| CJ["Core/PeerApprovals/ChildJoin.swift：ChildJoinState・ポート ChildJoinSource（requestJoin／cancelJoin／leave／take）・ChildJoinView・参加コードの区画 JoinCodeBlock・接続中の ChildJoinLiveBlock・ChildJoinWords"]
-  Link -->|"record(_:)：Decision → PeerDecisionRecord（変わった時だけ・添付の原本は SHA-256 を照合して端末のメモリへ）"| Rec["Core/PeerApprovals/PeerDecisionRecord.swift（画面が読む1つの形）"]
-  Rec --> Model
-  Model --> Screen["ApprovalsScreen：待ち／保留／済み・出どころの絞り込み（外部だけ。BellTeamの出どころは、工程とのつながりを足す時に加える）・今日の回答の輪<br/>ApprovalCard"]
-  Screen -->|"札を押す"| Detail["ApprovalDetailView：背景・添付（blob を id と照合）・答えを選ぶ・指示を書いて返す・保留にする"]
-  Detail -->|"answer / hold → ApprovalsModel.send → Link（ApprovalWriteOutcome）→ 部品"| Comp
-  Link -.->|"結果：accepted → 結果の文（届いた）/ closedElsewhere・stale・draftKept・refused → 文を出して選びは残す。自動では再送しない。打った文と添付は accepted の時だけ消す"| Model
-  Model -->|"gate = join"| CJ
-  Model -->|"gate = notEntitled / updateRequired"| GateView["ApprovalGateView：文と『確かめ直す』『今すぐ試す』（retryNow）だけ"]
-```
+流れの図：[module.c4](module.c4) の`apple_approvals`・`apple_approval_links`。
 
 **何がどこへ移ったか（#2615）**：サインイン（Apple／Google の Web サインイン・Approval Box のパス）、端末の承認（genesis・レジストリ・承認待ちのコードと QR）、`/v1` の読み書きと SSE、peer-channel の端末の核は、すべて部品の中にある。アプリから消えたもの：`ApprovalBoxServer`・`PeerDevice`・`PeerDeviceStore`・`PeerDecisionHistory`・`ApprovalBoxLiveTests`・`ApprovalBoxServerTests`、状態 SignedOut・SigningIn・NeedsApproval・Waiting、`signIn`・`signOut`・`askForApproval`・`cancelApproval`・`cancelSignIn`、`/v1` と端末の経路の切り替え（`GET /v1/auth/config` の `peer_channel`）。`ApprovalBoxLink` の `start`・`retryNow`・`answer`・`hold` は async throws ではなくなった（答えと保留は `ApprovalWriteOutcome` を返し、投げない）。
 
@@ -65,16 +45,7 @@ flowchart LR
 
 この版に入れていないもの：実機 iPhone での確認（TestFlight のビルドと Owner の Apple ID が要る）。
 
-```mermaid
-flowchart LR
-  Waiting["Waiting for parent: component retains request, QR and reply wait"] -->|Generate code| Bound["ApprovalBoxClient.boundCode()"]
-  Bound -->|Cancel code wait| Waiting
-  Bound -->|Code| Parent["Approval Box opens the code and answers"]
-  Parent -->|Normal return link| Host["BellBotApp → LocalAccount.open → ApprovalBoxLink.take"]
-  Host -->|Reply to the original request| Waiting
-  Waiting -->|Parent admits this device| Joined["Child joined"]
-  Waiting -->|Cancel join| Closed["ApprovalBoxClient.cancelJoin() closes the request"]
-```
+流れの図：[module.c4](module.c4) の`apple_approvals`・`apple_link`。
 
 ## Answer form states (ApprovalDetailView)
 

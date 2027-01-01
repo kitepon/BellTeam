@@ -70,7 +70,7 @@ const gate = async ({ clone, show = { state: { status: 'pending' } }, bind = { b
     run: async ({ args, env }) => { runs.push({ args, env }); return { exitCode: args[1] === 'show' ? 0 : exit, stdout: JSON.stringify(args[1] === 'show' ? show : {}), stderr: '' } } } })
   const effect = async (method, params) => {
     if (method === 'members.list') return { members: [] }
-    validateLatticeEffect(method, params); effects.push(method)
+    validateLatticeEffect(method, params); if (method !== 'lane.release') effects.push(method)
     if (method === 'clones.leaseOf') return { lease }
     if (method === 'clones.bind') { if (!bind) throw new Error('timeout'); return bind }
     return { ok: true }

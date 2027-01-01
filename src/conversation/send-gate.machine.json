@@ -1,0 +1,107 @@
+{
+  "id": "conversation-send-gate",
+  "version": "1",
+  "initial": "open",
+  "states": {
+    "open": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "no pass; ends with a read of the target or a first send",
+      "on": {
+        "READ": {
+          "target": "readArmed",
+          "actions": [
+            {
+              "type": "renew"
+            }
+          ]
+        },
+        "SEND": [
+          {
+            "target": "open",
+            "guard": {
+              "type": "replyOwed"
+            },
+            "actions": [
+              {
+                "type": "exempt"
+              }
+            ]
+          },
+          {
+            "target": "armed",
+            "actions": [
+              {
+                "type": "refuse"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "readArmed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a read armed one delivery; ends with an accepted delivery, or the first send after its time (the sender judges the time then)",
+      "on": {
+        "READ": {
+          "target": "readArmed",
+          "actions": [
+            {
+              "type": "renew"
+            }
+          ]
+        },
+        "SEND": [
+          {
+            "target": "open",
+            "guard": {
+              "type": "expiredReplyOwed"
+            },
+            "actions": [
+              {
+                "type": "exempt"
+              }
+            ]
+          },
+          {
+            "target": "armed",
+            "guard": {
+              "type": "expired"
+            },
+            "actions": [
+              {
+                "type": "refuse"
+              }
+            ]
+          },
+          {
+            "target": "readArmed"
+          }
+        ],
+        "ACCEPTED": {
+          "target": "open"
+        }
+      }
+    },
+    "armed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "refused once; the next send is delivered. Ends with an accepted delivery or a body restart",
+      "on": {
+        "READ": {
+          "target": "armed"
+        },
+        "SEND": {
+          "target": "armed"
+        },
+        "ACCEPTED": {
+          "target": "open"
+        }
+      }
+    }
+  }
+}

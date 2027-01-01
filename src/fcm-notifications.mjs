@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { importPKCS8, SignJWT } from 'jose'
-import { authSign, NotificationRelayProvider } from './push-notifications.mjs'
+import { authSign, createProviderLink, NotificationRelayProvider } from './push-notifications.mjs'
 import { message } from './usage/messages.mjs'
 import { FCM_CHANNEL, fcmError, validateFcmDevice, validateFcmToken } from './usage/fcm-schema.mjs'
 
@@ -162,10 +162,13 @@ export class FcmNotifications {
     this.relayUrl = ''
     this.provider = null
     this.error = null
-    this.broken = false
+    this.link = createProviderLink()
     this.inflight = new Set()
     this.saving = Promise.resolve()
   }
+
+  // push-provider.machine.json: the state file cannot be read.
+  get broken() { return this.link.value === 'broken' }
 
   // Never throws: a broken config, key or device file reports a fixed code and leaves APNs / Web push untouched.
   async initialize() {
@@ -175,17 +178,18 @@ export class FcmNotifications {
         if (state?.schema !== STATE_SCHEMA || !Array.isArray(state.devices)) throw new Error()
         for (const device of state.devices) this.devices.set(device.token, validateFcmDevice(device))
       }
-    } catch { this.broken = true; await this.#fail(fcmError('FCM_STATE_INVALID'), 'SERVER_PUSH_UNAVAILABLE'); return }
+    } catch { this.link.send({ type: 'STATE_UNREADABLE' }); await this.#fail(fcmError('FCM_STATE_INVALID'), 'SERVER_PUSH_UNAVAILABLE'); return }
   }
 
   // relayUrl set = the operator relay carries the send (like APNs); empty = no provider: the server holds no Firebase credential (Tronie 2026-11-27).
   async load() {
-    await this.#retire()
+    await this.#retire(true)
     try {
       this.provider = this.relayUrl ? await FcmRelayProvider.create(this.relayUrl, this.request) : null
+      this.link.send({ type: this.provider ? 'READY' : 'START_FAILED' })
       this.error = null
     // The relay being unreachable is the cause the APNs apply already reports; FCM only shows it on its status.
-    } catch (error) { await this.#fail(error, 'SERVER_PUSH_UNAVAILABLE', !/^PUSH_RELAY_/u.test(error.code ?? '')) }
+    } catch (error) { this.link.send({ type: 'START_FAILED' }); await this.#fail(error, 'SERVER_PUSH_UNAVAILABLE', !/^PUSH_RELAY_/u.test(error.code ?? '')) }
   }
 
   // The Owner's notification setting (apns.enabled) and relay URL are the one setting for every platform.
@@ -194,17 +198,19 @@ export class FcmNotifications {
     this.enabled = enabled
     this.relayUrl = relayUrl.trim()
     if (!enabled) {
-      await this.#retire()
+      await this.#retire(false)
       if (!this.broken) this.error = null // after the drain: a woken push records its failure while draining
-    } else if (!this.broken && (changed || !this.provider)) await this.load()
+    } else if (!this.broken && (changed || this.link.value !== 'active')) await this.load()
   }
 
-  async #retire() {
+  async #retire(enabled) {
     const previous = this.provider
     this.provider = null
+    this.link.send({ type: 'CONFIGURE' })
     previous?.stopRetries?.()
     await Promise.all(this.inflight)
     previous?.close()
+    this.link.send({ type: 'DRAINED', enabled })
   }
 
   stopRetries() { this.provider?.stopRetries?.() }

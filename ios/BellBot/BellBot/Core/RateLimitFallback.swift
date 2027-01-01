@@ -1,12 +1,19 @@
 import Foundation
 
 enum RateLimitFallbackHarness: String, CaseIterable, Codable {
-    case claude, codex, grok, cursor, antigravity
+    case claude, codex, grok, cursor, antigravity, opencode
     case geminiWeb = "gemini-web"
 
-    /// Gemini Web is a home only, offered by developer servers (/api/models lists it) or kept when already chosen.
+    /// OpenCode and Gemini Web (a home only) are offered when /api/models lists them or when already chosen.
     static func choices(home: Bool, catalog: [String: HarnessModels], current: Self) -> [Self] {
-        allCases.filter { $0 != .geminiWeb || (home && (catalog[$0.rawValue] != nil || current == $0)) }
+        allCases.filter {
+            let listed = catalog[$0.rawValue] != nil || current == $0
+            return switch $0 {
+            case .geminiWeb: home && listed
+            case .opencode: listed
+            default: true
+            }
+        }
     }
 
     var label: String {
@@ -16,6 +23,7 @@ enum RateLimitFallbackHarness: String, CaseIterable, Codable {
         case .grok: "Grok"
         case .cursor: "Cursor"
         case .antigravity: "Antigravity"
+        case .opencode: "OpenCode"
         case .geminiWeb: "Gemini Web"
         }
     }
@@ -28,6 +36,12 @@ struct RateLimitFallbackStep: Codable, Equatable {
 }
 
 private extension RateLimitFallbackStep {
+    // opencode-seat.md: the server skips a google/ target while the key switch is off; /api/models lists google/ models only while it is on.
+    func isSkipped(in catalog: [String: HarnessModels]) -> Bool {
+        harness == .opencode && model.hasPrefix("google/") && !catalog.isEmpty
+            && catalog[harness.rawValue]?.models.contains { $0.id.hasPrefix("google/") } != true
+    }
+
     func isLimited(in accounts: [HarnessAccounts]) -> Bool? {
         let account = accounts.first { $0.harness == harness.rawValue }
         if harness == .claude {
@@ -39,6 +53,8 @@ private extension RateLimitFallbackStep {
         }
         let scope: String? = switch harness {
         case .antigravity: !model.isEmpty && !model.hasPrefix("gemini-") ? "third_party" : nil
+        // opencode-seat.md "Rate-limit fallback": one scope covers every model of a fuel.
+        case .opencode: model.hasPrefix("google-ai-plan/") ? "trial" : model.hasPrefix("google/") ? "credit" : nil
         // Registry scope model:<name>, the version prefix removed (4-carbon -> model:carbon).
         case .geminiWeb: model.isEmpty || model == harness.rawValue ? nil : "model:" + model.replacing(/^[0-9]+-/, with: "")
         default: model
@@ -56,9 +72,9 @@ struct RateLimitFallbackPattern: Codable, Equatable {
     static let stepLimit = 5
     var steps: [RateLimitFallbackStep] = [.init()]
 
-    func activeStep(in accounts: [HarnessAccounts]) -> Int? {
+    func activeStep(in accounts: [HarnessAccounts], catalog: [String: HarnessModels] = [:]) -> Int? {
         guard steps.first?.isLimited(in: accounts) == true else { return nil }
-        for index in steps.indices.dropFirst() {
+        for index in steps.indices.dropFirst() where !steps[index].isSkipped(in: catalog) {
             guard let limited = steps[index].isLimited(in: accounts) else { return nil }
             if !limited { return index }
         }

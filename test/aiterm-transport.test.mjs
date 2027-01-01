@@ -606,11 +606,9 @@ test('処理中のBotへの連絡はBellTeamで待たずAitermの送信口へ渡
   const first = transport.turn(bot, '最初の依頼', { queue: { context: 'direct' } })
   assert.deepEqual(await first.accepted, { delivery: 'running' })
   const statuses = []
-  const turnEnds = []
   const second = await transport.notify(bot, '追加の依頼', {
     queue: { context: 'direct', message: '追加の依頼' },
     onStatus: status => statuses.push(status),
-    onTurnEnd: window => turnEnds.push(window),
   })
   assert.deepEqual(second, { delivery: 'steered' })
   assert.deepEqual(calls.filter(([name]) => name === 'pty_send').map(([, args]) => args.text), ['最初の依頼', '追加の依頼'].map(text => text))
@@ -619,35 +617,7 @@ test('処理中のBotへの連絡はBellTeamで待たずAitermの送信口へ渡
   assert.equal(await first, '了解')
   await transport.idle(bot.id)
   assert.deepEqual(statuses, ['running', 'delivered'])
-  // 差し込みは元のターンの一部なので、ターンの終わりとして扱わない。
-  assert.deepEqual(turnEnds, [])
   assert.deepEqual(transport.queueItems({ botId: bot.id }), [])
-})
-
-test('新しく始まった通知のターンが終わると、その時間の幅をonTurnEndへ渡す', async () => {
-  let clock = 0
-  const transport = new AitermTransport({
-    client: { async call(name) {
-      if (name === 'pty_send') return { structuredContent: { mode: 'agent_dispatch', event_cursor: 1, wait_process: { executable: '/node', args: ['wait'] } } }
-      if (name === 'pty_read') return { structuredContent: { schema: 'aiterm.pty-read-result.v1', mode: 'agent_transcript', text: '返したよ' } }
-      throw new Error(`unexpected ${name}`)
-    } },
-    handoffContext: noMemory, waitProcess: async () => ({ outcome: 'done' }),
-    now: () => `2026-10-01T00:00:0${clock++}.000Z`,
-  })
-  const bot = { id: 'bot-b', session: 'bot-b', harness: 'claude', project: '/bots/bot-b' }
-  const order = []
-  await transport.notify(bot, '依頼', {
-    onAnswer: text => order.push(['answer', text]),
-    onStatus: status => order.push(['status', status]),
-    onTurnEnd: window => order.push(['end', window]),
-  })
-  await transport.idle(bot.id)
-  assert.deepEqual(order, [
-    ['status', 'running'], ['answer', '返したよ'], ['status', 'delivered'],
-    // この時計は読むたびに1秒進む。job作成で1回読んだ次が終わりの時刻。
-    ['end', { startedAt: '2026-10-01T00:00:00.000Z', endedAt: '2026-10-01T00:00:01.000Z' }],
-  ])
 })
 
 test('ユーザー追加指示もpty_send一回でAitermへ渡し、差し込みなら別回答を作らない', async () => {
@@ -1116,10 +1086,10 @@ test('BellTeamが始めていないターンへの差し込みは、その文を
     waitProcess: async process => { waits.push(process); return waiting },
   })
   const bot = { id: 'bot-a', session: 'bot-a', harness: 'codex', project: '/bots/bot-a' }
-  const statuses = [], words = [], answers = [], turnEnds = []
+  const statuses = [], words = [], answers = []
   const accepted = await transport.notify(bot, '追加の依頼', {
     onStatus: status => statuses.push(status), onInterim: batch => words.push(...batch),
-    onAnswer: text => answers.push(text), onTurnEnd: window => turnEnds.push(window),
+    onAnswer: text => answers.push(text),
   })
   assert.deepEqual(accepted, { delivery: 'steered' })
   assert.deepEqual(statuses, ['running'])
@@ -1130,7 +1100,6 @@ test('BellTeamが始めていないターンへの差し込みは、その文を
   assert.deepEqual(words, [{ text: '見てくるね', kind: 'interim' }])
   // そのターンの回答は、ターンを始めた側が出す。差し込みの側では読まない。
   assert.deepEqual(answers, [])
-  assert.deepEqual(turnEnds, [])
   assert.equal(calls.some(([name]) => name === 'pty_read'), false)
   const { admissionCheck: finalCheck, ...sendOptions } = calls.find(([name]) => name === 'pty_send')[2]
   assert.equal(typeof finalCheck, 'function')
@@ -1162,12 +1131,10 @@ test('前のターンが終わった後で新しいターンになった差し�
   const order = []
   await transport.notify(bot, '連絡', {
     onStatus: status => order.push(['status', status]), onAnswer: text => order.push(['answer', text]),
-    onTurnEnd: window => order.push(['end', window]),
   })
   await transport.idle(bot.id)
   assert.deepEqual(order, [
     ['status', 'running'], ['answer', '答えたよ'], ['status', 'delivered'],
-    ['end', { startedAt: '2026-10-13T12:00:00.000Z', endedAt: '2026-10-13T12:00:00.000Z' }],
   ])
   assert.deepEqual(reads, [{ session_id: 'bot-a', agent_transcript: true }, { session_id: 'bot-a', agent_transcript: true }])
 })

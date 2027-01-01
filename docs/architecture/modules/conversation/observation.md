@@ -9,7 +9,7 @@
 - SeatTurnsはAitermが観測する現在ターンを5秒ごとに読み、未観測で本体jobがないターンを追う。処理中と合間の言葉を表示し、表示済みの言葉と終了時刻を保持する。
 - CLI終了hookがThroughlineへ記録する。SelfTurnsは開始時pendingを最大4本まで並行readし、pending以外を公開observer-checkへ256件かつUTF8 JSON 1MiB内で直列分割して渡し、全結果のschema/id/順序/status/tokenを確認する。
 - changed / resync / errorは既observer-read v2で全page・固定throughを読み、selfと子の結果から始まったターンを選ぶ。変わったBotは最大4本まで並行に読み、状態の保存は1本ずつ（F34）。unchangedは次へ進む。
-- 表示済みの言葉は、同じ回答の先頭と一致する分だけ除いてOwner会話へ保存し、その後に報告漏れの確認へ進む。
+- 表示済みの言葉は、同じ回答の先頭と一致する分だけ除いてOwner会話へ保存する。
 - stopは同巡signalをabortし、現在のrunnerをstdio closeまで回収して、次のBot/page/chunkを開始しない。
 
 | 状態所有 | 関数と契約 | 失敗後の状態 |
@@ -68,35 +68,6 @@ Order: an older parent rejects the extra key and closes the channel. Roll out m1
 
 ## 報告が不足した時だけ、通常通知へ戻す
 
-流れは[module.c4](module.c4)の`conversation_b_turn_report`。終了した直接・部屋・自主ターンの時間内の会話記録から、Owner表示と他Bot宛てを集める。Owner表示が空で部屋以外なら、報告を通常notifyで依頼する。それ以外で他Bot宛てがありJevが有効なら、内容の反映と具体性を判定し、不足なら依頼する。依頼への回答はOwner画面へ出て、この依頼は再判定しない。
-
-`TurnReports.afterTurn`は配送の終了を待たせないcallbackから呼ぶ。`turnView`は保存時間の幅で直接発言と途中経過を集める。メンバーへ送ったものに数えるのは、そのBotが他のメンバーへ送った直接発言だけで、自分宛ての記録（Approval Boxの通知がBot→同じBotで残る行）は数えない（2026-12-16、F10a）。部屋でsilentを守った場合を「表示なし」にしない。Jevのoutcome/substanceは0..1検証後、それぞれ0.35/0.5を使う。判定失敗はlogだけで依頼を送らない。`requestReport`はonTurnEndを渡さず、同じ報告要求の無限連鎖を作らない。
-
-同じBotの窓は一度だけ確かめる（2026-11-27、実行は配送jobごとにonTurnEndを呼ぶため、同じターンに終わるN件の配送がN個の重なる窓になる）。`afterTurn`は同期でBotごとに「確かめ済みの終端」を持ち、終端がそれ以前の窓は確かめず（logに残す）、重なる窓は確かめ済みの終端から始める。その窓は「表示なし」と判定しない（確かめ済みの部分にオーナーへ出た行があり得る）。報告を頼む時は理由と窓をlogに残す。追加notify自体も通常の全体停止/入力制御を通る。
-
-### Owner turn report order (r50 B4)
-
-The report of an Owner turn must not reach the seat ahead of that turn's tool-image follow-up. Only execution knows whether a follow-up was queued, so the Owner turn hands its `onTurnEnd` to execution like every other delivery; conversation only makes it wait for the saved reply row. Scope: saved Owner deliveries (`DurableMessageReceipts.runSaved`, `record.from === 'user'`: Owner HTTP posts, Owner room posts).
-
-流れは[module.c4](module.c4)の`conversation_b_owner_report`。
-
-| Port | Contract | State owner | Failure |
-| --- | --- | --- | --- |
-| `transport.turn(bot, message, {onTurnEnd})` (execution) | forwards `onTurnEnd` to the turn, called at most once when a turn that started ends, never for a steer, and **never awaited**: the callback waits for the reply row, which is written only after `turn()` returns, so an await would deadlock the delivery. An Aiterm seat calls it after `delivered`. A gemini-web seat applies its turn-end report step (execution `gemini-web-seat.md`) after the tray step, including for `transcript` turns, whose tray step stays one macrotask after the return | execution (pending `startedAt`) | a turn that fails or stops calls it only where that step already says so. A `transcript` turn that did not complete leaves an older pending report untouched (conversation drops a failed turn's callback); the next delivered turn takes it |
-| saved Owner delivery (conversation) | `finishUserTurn` does not fire `onTurnEnd` itself; it passes context `owner` (not `direct`), the callback waits until the reply row is saved (or found empty) and replaces `endedAt` with the current time, so the window holds the reply | conversation (`replySaved`, memory only) | the reply save fails: no report, as today (`finishUserTurn` threw before firing) |
-| other Owner turns (`recordUser: false`, conversation child) | unchanged: `finishUserTurn` fires it. Their lease does not allow `turn.end` | conversation | unchanged |
-
-| State (one Owner delivery) | Event | Effect | Next |
-| --- | --- | --- | --- |
-| Running | reply row saved or reply empty | resolve `replySaved` | Saved |
-| Running | `onTurnEnd` | hold behind `replySaved` | Held |
-| Held | reply row saved or reply empty | `afterTurn`, `endedAt` = now | Reported |
-| Saved | `onTurnEnd` | `afterTurn`, `endedAt` = now | Reported |
-| Saved | `onTurnEnd` not called (follow-up queued) | nothing; the follow-up delivery's end reports from the kept `startedAt` | Done |
-| Running / Held | reply save or turn fails | dropped with the delivery | Done |
-| any | Owner turn fails while an older report is pending | execution calls nothing and keeps the pending `startedAt` | Done, report still pending |
-| any | `steered` | execution does not call it; `finishUserTurn` returns before saving | Done |
-| any | Body restart | memory only, no report (same as TurnReports today) | - |
 
 ### State write (Stage-4 F34)
 

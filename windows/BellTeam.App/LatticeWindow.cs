@@ -29,7 +29,13 @@ public sealed class LatticeWindow : Window
     internal Func<double>? Clock { get; set; }
     private string origin;
     private LatticeChartList? list;
-    private string? listProblem;      // null, OldServer, Reconnecting or LoginRequired
+    // lattice-list.machine.json: the problem of the last list poll; null, OldServer, Reconnecting or LoginRequired.
+    private readonly StateMachineRunner listRead = new(StateMachines.Load("lattice-list", typeof(LatticeReminderModel).Assembly));
+    private string? listProblem
+    {
+        get => listRead.Value.GetValue<string>() switch { "old-server" => LatticeChart.OldServer, "reconnecting" => LatticeChart.Reconnecting, "login-required" => LatticeChart.LoginRequired, _ => null };
+        set => listRead.Send(value is null ? "reading" : value == LatticeChart.OldServer ? "old-server" : value == LatticeChart.Reconnecting ? "reconnecting" : "login-required");
+    }
     private bool autoOpened;
     private CancellationTokenSource? listLoop;
     internal LatticeChartPage? Chart { get; private set; }

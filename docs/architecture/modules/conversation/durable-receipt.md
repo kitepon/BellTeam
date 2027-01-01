@@ -56,11 +56,7 @@ Contract and state table: [lattice "AI stop"](../lattice/README.md). The chart s
 | `captureReceipt('direct.post')` | drops `repeatable` before the strict conversation-module check (the field is only between the Body and its receipts) | keeping it: `CONVERSATION_REQUEST_INVALID`, every chart prompt refused |
 | `settleRepeatable()` → settled IDs | called by resume before the first drain (wired by integration). Takes each queued `repeatable` row through `claims` (after any attempt in flight), re-reads it and appends `stopped` if still `queued`; clears `backoff`, `executionSources`, `toMain` | an append error reaches the caller, which logs it and resumes anyway; the rows left `queued` are delivered once |
 
-```mermaid
-stateDiagram-v2
-  queued --> stopped: settleRepeatable (repeatable only)
-  queued --> dispatching: drain (every other row)
-```
+The delivery values and what moves one to another are [conversation-receipt.machine.json](../../../../src/conversation-receipt.machine.json): at resume `settleRepeatable` sends SETTLE (a repeatable row only), a drain sends DISPATCH for every other row.
 
 ## A seat awaiting its user (a413, BugHub 7681 follow-up, Trony 2026-11-18)
 

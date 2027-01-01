@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 // F-SEAT-HOST P2 (docs/architecture/modules/apple/terminals.md). Every field the server added is optional when decoding.
@@ -611,10 +612,18 @@ final class TerminalFolderPickerModel: ObservableObject {
         case unsupported
     }
 
-    @Published private(set) var content = Content.loading
+    private let machine = StateMachineRunner("terminal-folder-picker.machine.json")
+    private var watch: AnyCancellable?
+    private var folders = TerminalFolders()
+    private var failure = ""
+    var content: Content {
+        if machine.isIn("list.listed") { return .listed(folders) }
+        if machine.isIn("list.failed") { return .failed(failure) }
+        return machine.isIn("list.unsupported") ? .unsupported : .loading
+    }
     @Published var newName = ""
     @Published private(set) var createNote: String?
-    @Published private(set) var creating = false
+    var creating: Bool { machine.isIn("form.creating") }
     /// The path last asked for (nil = the terminal user's home); 「もう一度」 asks for it again.
     private(set) var requested: String?
     private var sequence = 0
@@ -627,6 +636,7 @@ final class TerminalFolderPickerModel: ObservableObject {
         self.os = os
         self.read = read
         self.make = make
+        watch = machine.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }
     }
 
     /// Only the newest request writes `content`.
@@ -634,16 +644,18 @@ final class TerminalFolderPickerModel: ObservableObject {
         sequence += 1
         let mine = sequence
         requested = path
-        content = .loading
+        machine.take("OPEN")
         if !creating { createNote = nil }
         do {
             let result = try await read(path)
-            if mine == sequence { content = .listed(result) }
+            guard mine == sequence else { return }
+            folders = result
+            machine.take("LISTED")
         } catch {
             guard mine == sequence else { return }
-            if TerminalErrorText.isFoldersUnsupported(error) { content = .unsupported }
-            else if TerminalErrorText.code(error) == "TERMINAL_NOT_FOUND" { content = .failed(String(localized: "この端末は登録されていません。")) }
-            else { content = .failed(TerminalFolderPicker.readFailedText) }
+            if TerminalErrorText.isFoldersUnsupported(error) { machine.take("UNSUPPORTED"); return }
+            failure = TerminalErrorText.code(error) == "TERMINAL_NOT_FOUND" ? String(localized: "この端末は登録されていません。") : TerminalFolderPicker.readFailedText
+            machine.take("FAILED")
         }
     }
 
@@ -655,9 +667,9 @@ final class TerminalFolderPickerModel: ObservableObject {
         let (name, problem) = TerminalFolderPicker.name(newName, os: os)
         if let problem { createNote = problem; return }
         let path = TerminalFolderPicker.childPath(of: directory, name: name, os: os)
-        creating = true
+        machine.take("CREATE")
         createNote = nil
-        defer { creating = false }
+        defer { machine.take("DONE") }
         do {
             let status = try await make(path)
             if let reason = status.reason { createNote = TerminalFolderPicker.sentence(reason: reason, action: status.action, os: os); return }

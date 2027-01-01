@@ -86,9 +86,10 @@ test('restore while the body appends: no record is lost', async t => {
   const reborn = make(root, { window: 6 }); await reborn.initialize()
   let cursor = cursors['bot-d'], next = 300, stop = false
   const writer = (async () => { while (!stop) { cursor = await fill(reborn, 'bot-d', 1, next++, cursor) } })()
-  await new Promise(done => setTimeout(done, 100))
+  const appended = async upTo => { while (next < upTo) await new Promise(done => setTimeout(done, 2)) }
+  await appended(320) // appends are running before the replacement
   const applied = await run('node', [script, archive, live, '--apply', '--only', 'bot-d'])
-  await new Promise(done => setTimeout(done, 300))
+  await appended(next + 100) // and keep running after it
   stop = true; await writer
   assert.match(applied.stdout, /applied/)
   assert.doesNotMatch(applied.stdout, /BUT/)

@@ -10,6 +10,7 @@ import { CallToolRequestSchema, ListToolsRequestSchema, isInitializeRequest } fr
 
 import { bellTeamTools, callBellTeamTool, callOwnerSeatTool, cloneRefusal, forkWritesProject, ownerSeatTools } from './mcp-tools.mjs'
 import { MCP_IMAGE } from './members/profiles-mcp.mjs'
+import sessionMachine from './seat-mcp-session.machine.json' with { type: 'json' }
 import { isCloneSessionName, seatCandidates } from './seat-name.mjs'
 import { readJson } from './http-response.mjs'
 import { MESSAGE_MAX_BYTES } from './message-assets.mjs'
@@ -318,8 +319,15 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
     })
     return server
   }
+  // Only open sessions are kept; an event that ends one takes it out (seat-mcp-session.machine.json).
+  const endSession = (id, event) => {
+    const session = sessions.get(id)
+    if (!session || !sessionMachine.states.open.on[event]) return null
+    sessions.delete(id)
+    return session
+  }
   const closeIdle = () => {
-    for (const [id, session] of sessions) if (now() - session.lastSeen > SEAT_SESSION_IDLE_MS) { sessions.delete(id); session.transport.close().catch(() => {}) }
+    for (const [id, session] of sessions) if (now() - session.lastSeen > SEAT_SESSION_IDLE_MS) endSession(id, 'IDLE')?.transport.close().catch(() => {})
   }
   // fork: {botId} from a remote fork credential (SK03); otherwise the local registry is asked first (SK01).
   const handle = async (request, response, url, fork = null, grant = null) => {
@@ -384,7 +392,7 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
       closeIdle()
       const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: randomUUID, enableJsonResponse: true,
         onsessioninitialized: id => { sessions.set(id, { transport, seat, seatRef, lastSeen: now() }) } })
-      transport.onclose = () => { if (transport.sessionId) sessions.delete(transport.sessionId); server.close().catch(() => {}) }
+      transport.onclose = () => { if (transport.sessionId) endSession(transport.sessionId, 'CLOSED'); server.close().catch(() => {}) }
       await server.connect(transport)
       return transport.handleRequest(request, response, body)
     }
@@ -400,7 +408,7 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
   handle.callCount = name => calls.get(name) ?? forkCalls.get(name) ?? cloneCalls.get(name) ?? 0
   handle.close = () => {
     for (const end of relays) end()
-    for (const [id, session] of sessions) { sessions.delete(id); session.transport.close().catch(() => {}) }
+    for (const id of [...sessions.keys()]) endSession(id, 'STOPPED')?.transport.close().catch(() => {})
   }
   return handle
 }

@@ -2,49 +2,17 @@
 
 [担当の正本](README.md) / [状態と同期](state-and-sync.md) / [ファイル・関数索引](function-index.md)。
 
-調査source：`refactor/apple-feature-map-20261103`、HEAD `4e01fadcb5edcaa74c010436a47be9cb26eabeec`。以下はこの版のApple実装を静的に読んだ結果。図のHTTPはAppleが呼ぶ公開route、SSEはAppleが解釈するイベント名・topicを示す。本体内部の処理完了をAppleのHTTP成功から補っていない。
+調査source：`refactor/apple-feature-map-20261103`、HEAD `4e01fadcb5edcaa74c010436a47be9cb26eabeec`。以下はこの版のApple実装を静的に読んだ結果。ここに書くHTTPはAppleが呼ぶ公開route、SSEはAppleが解釈するイベント名・topicを示す。本体内部の処理完了をAppleのHTTP成功から補っていない。
 
 ## 入口と画面配置
 
-```mermaid
-flowchart TD
-  App["BellBotApp<br/>AppStoreを生成・共有"] --> Root["RootView<br/>phaseで表示を選択"]
-  Root --> Setup["setup: ServerSetupView<br/>URL入力・導入ガイド"]
-  Root --> Login["signIn: LoginView<br/>CloudflareのWebログイン"]
-  Root --> Onboarding["onboarding: OnboardingView<br/>公式AI認証・案内役"]
-  Root --> Failure["checking / failure<br/>待機・接続失敗（ConnectionFailureView：自動でも上限付きの待ちで読み直す、もう一度試す＝待ちを飛ばして今bootstrap、接続先を変更＝確認の後changeServer、原因の原文は詳細の中）"]
-  Root --> Ready["ready"]
-  Ready --> Phone["iPhone: BellTabs<br/>会話・予定・ゴール・相関図（工程表との切り替え）・設定"]
-  Ready --> Wide["iPad / Mac Catalyst<br/>DesktopWorkspaceView"]
-  Wide --> Sidebar["一覧・検索<br/>chatPath / selectedTabを更新"]
-  Wide --> Detail["会話または予定・ゴール・設定"]
-  Wide --> Inspector["プロフィール・端末画面<br/>iPadはinspector、MacはHStack"]
-  App --> EditorWindow["Macのmember-editor WindowGroup<br/>共通BotEditor"]
-  App --> LatticeWindow["Macのlattice WindowGroup<br/>工程表（lattice-chart.md）"]
-  App --> ApprovalsWindow["Macのapprovals WindowGroup<br/>決裁箱（approvals.md。iPhoneは会話タブから押し込み、iPadは詳細の列 selectedTab = 6）"]
-```
+流れの図：[module.c4](module.c4) の`apple_start`。
 
 入口は [BellBotApp.swift](../../../../ios/BellBot/BellBot/App/BellBotApp.swift#L4)、配置は [DesktopWorkspaceView.swift](../../../../ios/BellBot/BellBot/Views/DesktopWorkspaceView.swift#L25)。iPadのcompact幅では一覧・詳細を切替え、詳細パネルを閉じる。Macは個別Botの会話とプロフィールを等幅にし、ルーム詳細は固定幅。iPhoneの詳細はシート。全画面が同じ`AppStore`、通信・編集部品を使う。
 
 ## 機能と状態の接続
 
-```mermaid
-flowchart TD
-  List["一覧・検索<br/>HomeView / DesktopWorkspaceView"] --> Selection["AppStore.chatPath / selectedTab"]
-  Selection --> Chat["ConversationView<br/>履歴・送信・添付・宛先・停止・書出し"]
-  Selection --> Pages["予定 / GoalsView / 相関図 / 工程表 / SettingsView<br/>Macの相関図はwork-graph、工程表はlattice WindowGroup<br/>どちらも窓は1つだけ（開いていれば前へ）"]
-  Open["AppStore.openConversation<br/>通知のタップ・相関図のメンバーのタップ・工程表の会話を開く"] --> Selection
-  Edit["BotEditor / RoomEditor / ProfileEditor<br/>画像・追加機能の編集"] --> HTTP["BellAPI<br/>HTTP応答を呼出元へ返す"]
-  Chat --> HTTP
-  Pages --> HTTP
-  HTTP --> Server["本体の公開HTTP /api/*"]
-  Server --> Events["GET /api/events<br/>変更通知を受信"]
-  Events --> Store["AppStore<br/>再取得・共通状態更新・変更通知"]
-  Store --> List
-  Store --> Chat
-  Store --> Pages
-  Store --> HTTP
-```
+流れの図：[module.c4](module.c4) の`apple_list`・`apple_open`・`apple_events`。
 
 SSE本文をそのまま名簿や会話の正本にしない。`AppStore`が必要な資源のHTTP再取得、`eventRevision`、`conversationChanges`、`scheduleChanges`へ振り分け、画面も自分の履歴・予定・goalを読み直す。詳細は[状態と同期](state-and-sync.md#sseの適用)を参照。
 
@@ -83,17 +51,7 @@ Appleソースで独立したApproval Box用の型・route・画面は確認し�
 
 ## 通知・購読・端末保存
 
-```mermaid
-flowchart LR
-  Store["AppStore / BillingStore"] --> Push["BellNotifications<br/>本体へAPNs token・署名取引を登録"]
-  APNs["APNs通知"] --> Ext["BellNotificationService<br/>CommunicationNotificationへ書換え"]
-  Cache["App Group<br/>BotAvatarCache"] --> Ext
-  Store --> Cache
-  APNs --> Tap["通知タップ<br/>BellNotificationRoute"]
-  Tap --> Navigate["AppStore<br/>server照合・chatPath変更<br/>秘密要求を必要時GET"]
-  Apple["StoreKit<br/>商品・本人権利・取引・復元"] <--> Billing["BillingStore"]
-  Billing --> Verify["POST /api/subscription/verify<br/>応答取得後transaction.finish"]
-```
+流れの図：[module.c4](module.c4) の`apple_notifications`・`apple_notification_arrives`・`apple_access`。
 
 通知拡張は送り主・アバター不足、画像読取・Intent寄付・書換え失敗、期限切れではログを出して元の通知を返す。購読画面は購入のpendingと取消、権利の未確認と失効を別に表示する。`deliver`はverify応答を得て`status`を更新し、取引をfinishした後で`subscription.error`を検査する。
 
@@ -105,17 +63,7 @@ flowchart LR
 
 ### Apple の署名とアーキテクチャ
 
-```mermaid
-flowchart LR
-  Source["採用済みの Apple ソース"] --> IOS["iPhone・iPad の iOS アーカイブ"]
-  Source --> Mac["Mac Catalyst アーカイブ・arm64"]
-  IOS --> IPA["署名付き IPA"]
-  Mac --> CheckArchive["アプリと拡張の arm64 検査"]
-  CheckArchive --> PKG["署名付き pkg"]
-  PKG --> CheckPackage["書き出した pkg の署名と arm64 を検証"]
-  IPA --> TestFlight["承認されたビルドを TestFlight へ"]
-  CheckPackage --> TestFlight
-```
+Mac で作って入れる流れの図：[module.c4](module.c4) の`apple_release`。配布は、Mac の arm64 の pkg と iPhone・iPad の iOS アーカイブから書き出した署名付き IPA を、承認されたビルドだけ TestFlight へ送る。アーカイブと TestFlight への送信をする script はこの repo に無いので、図に描かない。
 
 Mac Catalyst の Xcode 設定は macOS SDK で arm64 を選ぶ。通常の署名手順では Mac アーカイブのアプリと拡張の実行ファイルを [アーキテクチャ検査](../../../../scripts/verify-mac-app-architecture.sh) に渡し、書き出した pkg も展開して同じ検査を行う。iOS のターゲットは iPhone・iPad の両方。過去の TestFlight ビルドはそのビルドの状態に従う。
 

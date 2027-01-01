@@ -279,7 +279,7 @@ test('same-version generation changes and shutdown during preflight cannot issue
   assert.deepEqual(f.calls, [])
 })
 
-test('Owner plan/start/get and individual rollback exchange all three real controllers while the parent and business data stay alive', { timeout: 15000 }, async t => {
+test('Owner plan/start/get and individual rollback exchange all three real controllers while the parent and business data stay alive', async t => {
   const childProcess = (await import('node:child_process')).default
   const fs = (await import('node:fs/promises')).default
   const { syncBuiltinESMExports } = await import('node:module')

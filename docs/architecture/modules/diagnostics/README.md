@@ -42,19 +42,7 @@ Execution reports pass through the existing parent facade to the diagnostics val
 
 ### Report intake state
 
-#### State
-
 The running definition is [diagnostics-row.machine.json](../../../../src/diagnostics-row.machine.json); `diagrams show` prints it.
-
-| Row state | Event | Next state |
-| --- | --- | --- |
-| absent | accepted report | open, count 1 |
-| open | same code:module | open, count + 1, diagnostic_log replaced by the existing aggregation |
-| open | resolve | resolved |
-| resolved | same code:module | open (recurrence) |
-| any | unknown code, or an older Body | unchanged; report refused |
-| any | save fails | previous file; no success, no recursive report |
-| any | Body restart | restored read-only from the same file |
 
 ## Restart-limit problems
 

@@ -49,19 +49,7 @@ Secret values pass only: the child's memory, the `seat.run` effect, one stdin li
 
 ## States (parent side)
 
-```mermaid
-stateDiagram-v2
-  [*] --> Absent
-  Absent --> Starting: body start (optional module, never holds the body start)
-  Starting --> Serving: child ready (probe: root connection {})
-  Starting --> Backoff: child exit or no ready
-  Serving --> Backoff: child exit
-  Backoff --> Starting: 1, 2, 4, 8, 16, 30 s, no attempt limit
-  Serving --> Exchange: a new release is prepared (common exchange)
-  Exchange --> Serving: probe ok
-  Exchange --> Serving: probe failed, the old child keeps serving
-  Serving --> Closed: body close
-```
+The child's states are the shared ones: [module-phase.machine.json](../../../../src/module-phase.machine.json) and [module-restart.machine.json](../../../../src/module-restart.machine.json). The module is optional and never holds the body start; in an exchange whose probe fails the old child keeps serving. In the table below, Absent, Starting and Backoff are the phases without a serving child.
 
 | State | Sockets / MCP answer |
 | --- | --- |

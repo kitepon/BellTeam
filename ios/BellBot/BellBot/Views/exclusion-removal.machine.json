@@ -1,0 +1,48 @@
+{
+  "id": "apple-exclusion-removal",
+  "version": "1",
+  "initial": "idle",
+  "description": "removing one entry of the processes that do not count as work",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the person presses remove on an entry",
+      "on": {
+        "ASK": {
+          "target": "confirming"
+        },
+        "REMOVE": {
+          "target": "removing",
+          "description": "the dialog may close before its button runs"
+        }
+      }
+    },
+    "confirming": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the person confirms or closes the dialog",
+      "on": {
+        "REMOVE": {
+          "target": "removing"
+        },
+        "CANCEL": {
+          "target": "idle"
+        }
+      }
+    },
+    "removing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the server has answered or the request failed; every remove button is off and the list is read again after it",
+      "on": {
+        "DONE": {
+          "target": "idle"
+        }
+      }
+    }
+  }
+}

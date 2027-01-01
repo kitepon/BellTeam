@@ -42,7 +42,7 @@ View `conversation_e_clone_chat` in [module.c4](module.c4). An Owner message to 
 - An Owner row to a clone keeps `to_seat`. `number` is stamped onto `to_seat` once, at receipt write time (`DurableMessageReceipts.receive`, from the Body's active-clone cache; absent if unknown), so "→ 分身N" survives fold and restart with no read-time call.
 - One final bubble per turn: `onCloneWords` carries only text before the answer. `seat-clones` calls `recordCloneTurn` one at a time per clone, in order; it drops words that arrive after the turn's answer, and skips the answer when it is identical to the turn's last words (those are then the final bubble).
 - Rooms get the rows through `RoomFanIn` like any row of the member. No room schema change.
-- No push notification and no turn report for clone turn rows.
+- No push notification for clone turn rows.
 
 ## Apps (Apple / Windows / Linux / Android, each app owner)
 
@@ -103,15 +103,15 @@ Edge changes for `seat`:
 
 ## State (Owner message to a picked clone)
 
-| State | Event | Next |
-| --- | --- | --- |
-| tab = 分身N | clone leaves `clones` | tab = All (send target main) |
-| tab = All / 本体 / 分身N | Owner selects a tab | log reloads with its `seat`; send target follows |
-| sent, clone alive | SC4 route = clone | delivered to the clone; its words and answer appear as clone rows |
-| sent, clone folded meanwhile | SC4 route = main | delivered to main with the existing banner; main answers |
-| sent | route = wait | queued (existing clone lane) |
-| answer finished | `recordCloneTurn` fails | kept by `seat-clones`, retried; same id, so no double row |
-| Body restart during a turn | - | that turn raises no `onCloneTurn`: no row (existing limit of execution) |
+| When | What happens |
+| --- | --- |
+| the clone of the chosen tab 分身N leaves `clones` | the tab goes back to All (the send target is main) |
+| the Owner selects a tab | the log reloads with its `seat`; the send target follows |
+| the Owner sends to a living clone (SC4 route = clone) | it is delivered to the clone; its words and answer appear as clone rows |
+| the clone folded meanwhile (SC4 route = main) | it is delivered to main with the existing banner; main answers |
+| the route answers wait | it is queued (existing clone lane) |
+| `recordCloneTurn` fails after an answer | `seat-clones` keeps it and retries; same id, so no double row |
+| the Body restarts during a turn | that turn raises no `onCloneTurn`: no row (existing limit of execution) |
 
 No new guard: nothing here refuses an operation that was allowed before; the only refusals are input validation.
 

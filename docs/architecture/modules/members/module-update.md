@@ -28,7 +28,7 @@ Rootの全体設計に沿い、membersの台帳・規範生成・予定定義/�
 
 `src/members/protocol.mjs`のMEMBERS_REQUEST_METHODS/MEMBERS_CALLBACK_METHODS/MEMBERS_EFFECT_METHODSが現在の閉集合。validateMembersRequest/Callback/Effect/Result/EffectResult/Projection/Controlを同fileで公開。16MiB UTF8と既field制約を検証する。Result不正はunknownであり、保存前のnot_acceptedとは扱わない。
 
-- 現root：profiles.read、profile.read/create/preview/update/startup、removals.read、owner.read/update、rules.read/update/botUpdate/history、schedules.list/set/remove/claimDue/skipDue。profile.session/fastModeはcallbackだけ。profile.removeと予定run/prepareResumeは未接続で、未知methodを成功へ丸めない。
+- 現root：profiles.read、profile.read/create/preview/update/startup、removals.read、owner.read/update、rules.read/update/botUpdate/history、schedules.list/listAll/set/remove/claimDue/skipDue。profile.session/fastModeはcallbackだけ。profile.removeと予定run/prepareResumeは未接続で、未知methodを成功へ丸めない。
 - effect(method,params,context)：project.ensureRoot `{}`、claim/initialize/remove/readPreviousSession `{botId}`、writeInstructions `{botId,body}`、prepareStartupContext `{botId,previousSession,body}`、appendInstructions `{botId,text}`、global.writeInstructions `{body}`、cli.configure `{botIds}`、models.read `{harness}`、harnesses.read `{}` → `{harnesses}`（新しい子だけが、自分の一覧に無い gemini-web を入力された時に問う。結果は ALL_MEMBER_HARNESSES の部分集合）、memory.ensureScope `{botId}`、room.schedules.list/set/remove/claimDue/skipDue（roomIdと既DTO）。任意path/home/env/関数を受けない。project読取は文字列、Roomは既snapshot/null、モデルはcatalog、その他runtime書込みはvoid/nullを返す。
 - projection(record,context)：ACKを待つsnapshot-start `{type,revision}`→profile `{type,revision,bot}`を一件ずつ→snapshot-end `{type,revision}`。画像4fieldは省きhasAvatar/hasAvatarLargeへ。generationはcontext。同revisionを全件受信後だけ親が採用。初回はleaseId:nullのinitialize context限定、以降はlive lease。
 - control.initialize `{generation}`と同generation/leaseId:nullの第3contextでread-restore/初期投影→`{stateCompatibility}`。resume/quiesce/exitは`{}`。root受付を閉じても旧lease callbackは通し、active処理と投影の終端後だけquiescedを返す。遅いquiesceはepochを照合し、resume後に再停止しない。disconnectもactiveをdrainし再送しない。
@@ -93,7 +93,7 @@ profiles.readのresultを全metadata配列から小さい`{revision}`へ変更�
 | `http-server.mjs`、`mcp-tools.mjs`、`seat-mcp.mjs`、`http-events.mjs` | refresh、caller資格、Map、watch | モリーの共通facade接続。SSE通知は再読込の契機で正本ではない |
 | `application-services.mjs`、`bot-administration.mjs` | preview/update、prepareStartup、session/fast保存、適用Map | async公開操作。稼働反映/receipt/停止はキロの所有を保つ |
 | `messenger.mjs`、`room-messenger.mjs`、`room-registry.mjs`、`identity.mjs`、`member-identity.mjs`、`mcp-conversation-tools.mjs` | 名簿照合・名前・room member検証 | 確定投影を読取り、変更は公開操作で再検証。対象削除の資材save停止はconversation所有 |
-| `self-turns.mjs`、`seat-turns.mjs`、`idle-sessions.mjs`、`turn-reports.mjs` | 観測対象/名前、定期処理 | 交換で停止/再生成しない。新session変更のadmissionだけ実行担当へ |
+| `self-turns.mjs`、`seat-turns.mjs`、`idle-sessions.mjs` | 観測対象/名前、定期処理 | 交換で停止/再生成しない。新session変更のadmissionだけ実行担当へ |
 | `http-{bot,conversation,goal}-api.mjs`、`call-bridge-server.mjs` | 存在/対象取得 | 公開async refresh又は確定投影。既受付の出力保存は名簿子の応答に依存させない |
 | `onboarding.mjs`、`harness-auth.mjs`、`owner-questions.mjs`、`secret-requests.mjs`、`card-timelines.mjs`、`usage/{http-api,application-features,notifications}.mjs` | create/update、資格、名前、一覧 | onboarding固定ID作成も専用認証済操作。通知/カード既保存のcallbackは投影で継続 |
 | `memory-service.mjs`、`seat-runtime.mjs`、`bot-environment.mjs`、`harness-config.mjs` | project列挙/名前解決/一回初期化 | runtime/記憶の公開操作へ必要fieldだけ渡す。再初期化やCLI writer複製をしない |

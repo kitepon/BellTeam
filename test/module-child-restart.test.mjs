@@ -103,6 +103,14 @@ test('child stderr lines land masked and bounded in a readable per-component rec
   assert.equal(rows.length, 200)
   assert.deepEqual(rows.at(-1), { at: '2026-11-12T00:00:00.000Z', child: 4, line: 'line 204' })
   assert.equal((await stat(file)).mode & 0o777, 0o644)
+  // settle() (used by close()) writes what is pending and nothing else.
+  const idle = join(await mkdtemp(join(tmpdir(), 'bellteam-stderr-')), 'x.log')
+  const quiet = createChildStderrLog(idle, { delayMs: 60_000 })
+  await quiet.settle()
+  await assert.rejects(stat(idle), { code: 'ENOENT' })
+  quiet.append(1, 'pending')
+  await quiet.settle()
+  assert.match(await readFile(idle, 'utf8'), /pending/)
   // An unwritable place never throws into the module.
   await createChildStderrLog('/proc/no/such/dir/x.log').flush()
 })

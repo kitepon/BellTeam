@@ -87,7 +87,7 @@
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Jawaban</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} menarik permintaan: {1}</value></data>
   <data name="ApprovalsWindow_Answered_4" xml:space="preserve"><value>{0} menarik permintaan.</value></data>
-  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>, </value></data>
   <data name="ApprovalsWindow_Answered_6" xml:space="preserve"><value>Lampiran: {0}</value></data>
   <data name="ApprovalsWindow_Answered_7" xml:space="preserve"><value>Tersalin</value></data>
   <data name="ApprovalsWindow_Answered_8" xml:space="preserve"><value>Salin pesan lanjutan</value></data>

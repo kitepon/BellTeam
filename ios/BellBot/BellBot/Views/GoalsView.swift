@@ -109,7 +109,7 @@ struct GoalsView: View {
                 }
             }
             .sheet(item: $editing) { selection in
-                GoalEditor(selection: selection, snapshots: $goals.snapshots, refreshing: $goals.loading) { objective, tokenBudget in
+                GoalEditor(selection: selection, snapshots: $goals.snapshots, refreshing: goals.loading) { objective, tokenBudget in
                     try await goals.change(selection.snapshot, action: selection.action, store: store,
                                            objective: objective, tokenBudget: tokenBudget)
                 }
@@ -252,7 +252,7 @@ struct ChatGoalBar: View {
         .frame(maxWidth: .infinity)
         .zIndex(2)
         .sheet(item: $editing) { selection in
-            GoalEditor(selection: selection, snapshots: $goals.snapshots, refreshing: $goals.loading) { objective, tokenBudget in
+            GoalEditor(selection: selection, snapshots: $goals.snapshots, refreshing: goals.loading) { objective, tokenBudget in
                 try await goals.change(selection.snapshot, action: selection.action, store: store,
                                        objective: objective, tokenBudget: tokenBudget)
             }
@@ -445,7 +445,7 @@ private struct GoalEditor: View {
     @Environment(\.dismiss) private var dismiss
     let selection: GoalEditorSelection
     @Binding var snapshots: [GoalSnapshot]
-    @Binding var refreshing: Bool
+    let refreshing: Bool
     let onSave: (String?, Int?) async throws -> Void
     @State private var objective: String
     @State private var budget: String
@@ -454,11 +454,11 @@ private struct GoalEditor: View {
     @State private var saving = false
     @State private var errorText: String?
 
-    init(selection: GoalEditorSelection, snapshots: Binding<[GoalSnapshot]>, refreshing: Binding<Bool>,
+    init(selection: GoalEditorSelection, snapshots: Binding<[GoalSnapshot]>, refreshing: Bool,
          onSave: @escaping (String?, Int?) async throws -> Void) {
         self.selection = selection
         _snapshots = snapshots
-        _refreshing = refreshing
+        self.refreshing = refreshing
         self.onSave = onSave
         _objective = State(initialValue: selection.snapshot.goal?.objective ?? "")
         _budget = State(initialValue: selection.snapshot.goal?.tokenBudget.map(String.init) ?? "")

@@ -27,6 +27,7 @@ import { readServerSourceCommit } from './server-source.mjs'
 import { remoteSeatPort } from './remote-seat-port.mjs'
 import { listenBodyQuiesce } from './body-quiesce.mjs'
 import { watchLoopStalls } from './loop-stall-log.mjs'
+import lifecycleMachine from './body-lifecycle.machine.json' with { type: 'json' }
 
 // Fixed bounds for the optional lifecycle contacts (Z-c slice 2); the shutdown one leaves most of the 30 s stop grace to close().
 // A pipe or TTY handle alone says nothing; name each live child (pid, program) and socket/server (fd, direction) so a holder has an owner.
@@ -70,7 +71,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     },
   }) : null
   const harnessCli = services.usageAssembly?.harnessCli
-  const cliRegistration = mcpInventory && harnessCli ? createCliRegistration({ harnessCli, resync: () => mcpInventory.resync(), stopped: () => stopRequested }) : null
+  const cliRegistration = mcpInventory && harnessCli ? createCliRegistration({ harnessCli, resync: () => mcpInventory.resync(), stopped: () => stopRequested() }) : null
   if (cliRegistration) services.usageServices.cliRegistration = cliRegistration
   const webGatewayControl = createWebGatewayControl({ gateway: () => gateway, notify: () => services.updateCenter.notify() })
   // seat-clones SC3: the live clone registry; null when the module is absent.
@@ -205,14 +206,16 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     server.once('error', failed)
     server.listen(...args, () => { server.removeListener('error', failed); resolve() })
   })
-  let stopRequested = false, started = false, starting = null, interrupt
+  let phase = lifecycleMachine.initial, starting = null, interrupt
+  const advance = event => { phase = lifecycleMachine.states[phase].on?.[event]?.target ?? phase }
+  const stopRequested = () => phase.startsWith('stopping')
   // RS05: one bind at a time; a failure is recorded and leaves it unbound, so the next issue (or start) binds again.
   let remoteSeatBinding = null, remoteSeatBound = false
-  const ensureRemoteSeatListener = () => remoteSeatBound ? Promise.resolve() : remoteSeatBinding ??= (stopRequested
+  const ensureRemoteSeatListener = () => remoteSeatBound ? Promise.resolve() : remoteSeatBinding ??= (stopRequested()
     ? Promise.reject(Object.assign(new Error('STARTUP_INTERRUPTED'), { code: 'STARTUP_INTERRUPTED' }))
     : listen(remoteSeatServer, remoteSeatPort(environment), '127.0.0.1')).then(async () => {
       // A bind that lands after close() began is undone, never left serving a disposed body.
-      if (stopRequested) { await closeServer(remoteSeatServer).catch(() => {}); throw Object.assign(new Error('STARTUP_INTERRUPTED'), { code: 'STARTUP_INTERRUPTED' }) }
+      if (stopRequested()) { await closeServer(remoteSeatServer).catch(() => {}); throw Object.assign(new Error('STARTUP_INTERRUPTED'), { code: 'STARTUP_INTERRUPTED' }) }
       remoteSeatBound = true
     }, error => {
       process.stderr.write(`REMOTE_SEAT_LISTEN_FAILED ${error.code ?? ''}\n`)
@@ -223,7 +226,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
   services.remoteSeatListener?.bind(ensureRemoteSeatListener)
   const interrupted = new Promise(resolve => { interrupt = resolve })
   const proceed = () => {
-    if (stopRequested) throw Object.assign(new Error('STARTUP_INTERRUPTED'), { code: 'STARTUP_INTERRUPTED' })
+    if (stopRequested()) throw Object.assign(new Error('STARTUP_INTERRUPTED'), { code: 'STARTUP_INTERRUPTED' })
   }
   // An optional contact supplied by the execution assembly; its failure or timeout is logged and never stops the body.
   const contact = async (name, bound, input) => {
@@ -245,14 +248,16 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     try {
       await features.initialize(); proceed()
       await server.startMessageWatch(); proceed()
-      if (aiControl.paused) void aiControl.enforce()
       socketDirectory = await mkdtemp(join(tmpdir(), 'bellteam-http-')); proceed()
       const socketPath = join(socketDirectory, 'public.sock')
-      await listen(server, socketPath); proceed()
       await listen(internalServer, internalPort, '127.0.0.1'); proceed()
       // A failed remote-seat listener does not stop the body; each remote launch retries it and fails visibly while it is down.
       await ensureRemoteSeatListener().catch(() => {}); proceed()
       if (mcpBridgeServer) await listen(mcpBridgeServer, bridgeConfig.port, '0.0.0.0').catch(error => process.stderr.write(`MCP_BRIDGE_LISTEN_FAILED ${error.code ?? ''}\n`)); proceed()
+      // Resumes seats: a Claude seat drops an MCP server that refuses its start, for its whole life. The public socket opens only after.
+      await services.execution?.controller.start(); proceed()
+      if (aiControl.paused) void aiControl.enforce()
+      await listen(server, socketPath); proceed()
       // Without this endpoint the installer records quiesce=unconfirmed and still stops; serving matters more.
       if (quiesceSocket) quiesceEndpoint = await listenBodyQuiesce({ path: quiesceSocket, ...(services.lifecycle?.quiesce ? { quiesce: services.lifecycle.quiesce } : {}) }).catch(error => {
         process.stderr.write(`BODY_QUIESCE_UNAVAILABLE ${error.code ?? ''}\n`)
@@ -275,7 +280,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
       services.runningExclusions?.start()
       services.seatApprovals?.start()
       services.seatEntries?.start()
-      started = true
+      advance('STARTED')
     } catch (error) {
       if (error?.code === 'STARTUP_INTERRUPTED') throw error // stop() closes after its shutdown contact
       try { await close() }
@@ -295,7 +300,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
   const close = () => {
     closing ??= (async () => {
       // Both close paths: no further startup step or remote seat bind/retry once disposal begins.
-      stopRequested = true; services.remoteSeatListener?.close(); cliRegistration?.close()
+      advance('STOP'); services.remoteSeatListener?.close(); cliRegistration?.close()
       const errors = []
       const step = async stop => {
         const began = performance.now()
@@ -352,9 +357,10 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
   let stopping = null
   const stop = () => {
     stopping ??= (async () => {
-      stopRequested = true; services.remoteSeatListener?.close(); cliRegistration?.close()
+      const interruptedPhase = phase === 'running' || phase === 'stopping' ? 'running' : 'starting'
+      advance('STOP'); services.remoteSeatListener?.close(); cliRegistration?.close()
       interrupt()
-      await contact('onShutdownSignal', SHUTDOWN_SIGNAL_MS, { phase: started ? 'running' : 'starting' })
+      await contact('onShutdownSignal', SHUTDOWN_SIGNAL_MS, { phase: interruptedPhase })
       await starting?.catch(() => {})
       await close()
     })()

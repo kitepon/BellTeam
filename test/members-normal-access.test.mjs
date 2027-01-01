@@ -10,6 +10,7 @@ import { createBellTeamServer } from '../src/http-server.mjs'
 import { callBellTeamTool } from '../src/mcp-tools.mjs'
 import { BellTeamMessenger } from '../src/messenger.mjs'
 import { openSendGate } from '../src/conversation/send-gate.mjs'
+import { expireExchangeHold } from './helpers/expire-exchange-hold.mjs'
 
 async function fixture(t, { internal = false } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'members-normal-'))
@@ -99,7 +100,7 @@ test('direct conversation reads avoid a whole-roster refresh and preserve 401/40
   assert.equal((await f.request('/api/bots/bot-target/messages', { headers: { authorization: 'wrong' } })).status, 401)
   assert.equal(f.calls.length, count)
   f.admission.close()
-  const closed = await f.request('/api/bots/bot-target/messages')
+  const closed = await expireExchangeHold(t, () => f.request('/api/bots/bot-target/messages'))
   assert.equal(closed.status, 503)
   assert.equal((await closed.json()).error, 'MEMBERS_NOT_ACCEPTED')
 })
@@ -147,7 +148,7 @@ test('Owner queue projection does not require members refresh and keeps authoriz
   const denied = await f.request('/api/queue', { headers: { authorization: 'invalid' } })
   assert.equal(denied.status, 401); assert.deepEqual(f.calls, [])
   const internal = await fixture(t, { internal: true }); internal.admission.close()
-  const unchanged = await internal.request('/api/queue')
+  const unchanged = await expireExchangeHold(t, () => internal.request('/api/queue'))
   assert.equal(unchanged.status, 503)
   assert.equal((await unchanged.json()).error, 'MEMBERS_NOT_ACCEPTED')
 })

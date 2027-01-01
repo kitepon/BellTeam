@@ -1,12 +1,12 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2027-01-01T02:19:02Z",
-  "expiresAt": "2027-01-08T02:19:02Z",
+  "publishedAt": "2027-01-01T12:59:25Z",
+  "expiresAt": "2027-01-08T12:59:25Z",
   "releases": [
     {
       "componentId": "usage",
-      "sourceCommit": "03449dab101919858f0a6046e1c602086fd60f48",
-      "versionId": "6826eb020b9de39293bfefa0027d4c5e0f174e5a55149b1043e8c765a8733587",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "ae473289d02f7e943064d0c8de6b320fdc502b8e4161a5e7f5bc4b357361ab84",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -14,16 +14,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021806Z/usage-03449dab101919858f0a6046e1c602086fd60f48-linux-amd64.tar.gz",
-          "bytes": 293753,
-          "sha256": "6826eb020b9de39293bfefa0027d4c5e0f174e5a55149b1043e8c765a8733587"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125727Z/usage-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-amd64.tar.gz",
+          "bytes": 4499515,
+          "sha256": "ae473289d02f7e943064d0c8de6b320fdc502b8e4161a5e7f5bc4b357361ab84"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021806Z/usage-03449dab101919858f0a6046e1c602086fd60f48-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11102,
-          "sha256": "6e0deb94b796c8b4dd5d03f3f5656f558805bb8fee50eeadec359b138de8afd8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125727Z/usage-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10808,
+          "sha256": "2ad8c82b1de6c0f4aa47db851f4b5941ba66d895b43f3bfdea0c964234c25114"
         },
-        "signerCommit": "03449dab101919858f0a6046e1c602086fd60f48"
+        "signerCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -48,16 +48,14 @@
         }
       },
       "changes": [
-        "日本語以外の言語でも、モデルの一覧にログインの手順を表示するようにしました。",
-        "サインイン状態の確認が重なった時に、時間切れにならないようにしました。",
-        "Antigravityの再サインインが必要な時も、OpenCodeを使うメンバーの人数を表示するようにしました。",
-        "解除できないOpenCodeのサインインには、削除の操作を出さないようにしました。"
+        "OpenCodeを、利用制限の時の予備にも選べるようにしました。",
+        "設定のエラーを、記号ではなく文で表示するようにしました。"
       ]
     },
     {
       "componentId": "usage",
-      "sourceCommit": "03449dab101919858f0a6046e1c602086fd60f48",
-      "versionId": "3d428f892c78b09e96ceadf1b147e5b66b40e3310eaccabdb9e9f044765e81f9",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "9db6226d3b9ed2c6046b7d80123d630ef817f29ff50a9deaa40b7e6406a1d914",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -65,16 +63,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021806Z/usage-03449dab101919858f0a6046e1c602086fd60f48-linux-arm64.tar.gz",
-          "bytes": 293753,
-          "sha256": "3d428f892c78b09e96ceadf1b147e5b66b40e3310eaccabdb9e9f044765e81f9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125727Z/usage-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-arm64.tar.gz",
+          "bytes": 4499516,
+          "sha256": "9db6226d3b9ed2c6046b7d80123d630ef817f29ff50a9deaa40b7e6406a1d914"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021806Z/usage-03449dab101919858f0a6046e1c602086fd60f48-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11090,
-          "sha256": "6f5274e12e91dcf6fb2c4524f87d38249f45daa96e4a73614efb0fea05d4df11"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125727Z/usage-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10906,
+          "sha256": "7e616a8510499aed272f4e25907974cfbb00ce3fa5fdb3219cd9fac15be2596d"
         },
-        "signerCommit": "03449dab101919858f0a6046e1c602086fd60f48"
+        "signerCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -99,10 +97,8 @@
         }
       },
       "changes": [
-        "日本語以外の言語でも、モデルの一覧にログインの手順を表示するようにしました。",
-        "サインイン状態の確認が重なった時に、時間切れにならないようにしました。",
-        "Antigravityの再サインインが必要な時も、OpenCodeを使うメンバーの人数を表示するようにしました。",
-        "解除できないOpenCodeのサインインには、削除の操作を出さないようにしました。"
+        "OpenCodeを、利用制限の時の予備にも選べるようにしました。",
+        "設定のエラーを、記号ではなく文で表示するようにしました。"
       ]
     },
     {
@@ -189,8 +185,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "03449dab101919858f0a6046e1c602086fd60f48",
-      "versionId": "cff867c0e67e32ce06101a112be2923c2746f936eefeb443a0307044fa7a268c",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "2df7a6ae03d27cff59aa538283b3ce106d17d24fc79da28dbede743acb8719d3",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -198,16 +194,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021611Z/conversation-03449dab101919858f0a6046e1c602086fd60f48-linux-amd64.tar.gz",
-          "bytes": 4326993,
-          "sha256": "cff867c0e67e32ce06101a112be2923c2746f936eefeb443a0307044fa7a268c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125508Z/conversation-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-amd64.tar.gz",
+          "bytes": 4337780,
+          "sha256": "2df7a6ae03d27cff59aa538283b3ce106d17d24fc79da28dbede743acb8719d3"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021611Z/conversation-03449dab101919858f0a6046e1c602086fd60f48-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11183,
-          "sha256": "2cebb0e10b48949761398aa10c379bd1e6c3d33399c066185f21f1a3f589b99f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125508Z/conversation-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10854,
+          "sha256": "fc54080aa0196b21ac8f8f1fec1842e101184450909b513ecda0b64def67344c"
         },
-        "signerCommit": "03449dab101919858f0a6046e1c602086fd60f48"
+        "signerCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -237,13 +233,14 @@
         }
       },
       "changes": [
-        "長い会話でも、最新のページを開く時にファイル全体の読み込みを待たないようにしました。"
+        "会話の記録を移したあとも、古い会話でAIの返事が読めるようにしました。",
+        "メンバーへのメッセージを、待たせずにすぐ届けるようにしました。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "03449dab101919858f0a6046e1c602086fd60f48",
-      "versionId": "7b122111b5a43b10f411847b8bfd1af723088aee1fe4b19087e5c695f5911657",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "1464605562fbcd2f4d89e59232041e667695b3f729e8ce1b451f28b608483ad8",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -251,16 +248,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021611Z/conversation-03449dab101919858f0a6046e1c602086fd60f48-linux-arm64.tar.gz",
-          "bytes": 4326994,
-          "sha256": "7b122111b5a43b10f411847b8bfd1af723088aee1fe4b19087e5c695f5911657"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125508Z/conversation-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-arm64.tar.gz",
+          "bytes": 4337780,
+          "sha256": "1464605562fbcd2f4d89e59232041e667695b3f729e8ce1b451f28b608483ad8"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021611Z/conversation-03449dab101919858f0a6046e1c602086fd60f48-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11089,
-          "sha256": "8c250e0ef7db3eaa0adecaf8ae659aaff29d333df685f306234e5062427f2d31"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125508Z/conversation-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10948,
+          "sha256": "d889b72226024029500da4fbe2b7cac89798aa8d1777a263022cca70eaedb92d"
         },
-        "signerCommit": "03449dab101919858f0a6046e1c602086fd60f48"
+        "signerCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -290,13 +287,14 @@
         }
       },
       "changes": [
-        "長い会話でも、最新のページを開く時にファイル全体の読み込みを待たないようにしました。"
+        "会話の記録を移したあとも、古い会話でAIの返事が読めるようにしました。",
+        "メンバーへのメッセージを、待たせずにすぐ届けるようにしました。"
       ]
     },
     {
       "componentId": "notifications",
-      "sourceCommit": "65d2c1506a1b2d03d04b56abab07f72cab157cbe",
-      "versionId": "6215be75867bea1b1001417ee79b02ffce887f11957d0a4a2bb410115e4229e8",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "b87ee70170785e79288e36292f5554729927a4a48d177baf938d75d647ebbedd",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -304,16 +302,48 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T123839Z/notifications-65d2c1506a1b2d03d04b56abab07f72cab157cbe-linux-amd64.tar.gz",
-          "bytes": 5730177,
-          "sha256": "6215be75867bea1b1001417ee79b02ffce887f11957d0a4a2bb410115e4229e8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125710Z/notifications-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-amd64.tar.gz",
+          "bytes": 6375908,
+          "sha256": "b87ee70170785e79288e36292f5554729927a4a48d177baf938d75d647ebbedd"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T123839Z/notifications-65d2c1506a1b2d03d04b56abab07f72cab157cbe-linux-amd64.tar.gz.sigstore.json",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125710Z/notifications-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10975,
+          "sha256": "6d55cb2e244a8c927c87190c5f6097749d323fb850b5ed50d5a56e730bde8ccf"
+        },
+        "signerCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1"
+      },
+      "compatibility": {
+        "nodeMajor": 26,
+        "parentProtocol": 2,
+        "stateSchema": 2,
+        "containerUpdate": null
+      },
+      "changes": [
+        "内部の改良です。"
+      ]
+    },
+    {
+      "componentId": "notifications",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "4b9d2fee4bc76a0652e9f1c05a9139b46004b9dd84512a82ad278f78a085c58d",
+      "platform": {
+        "os": "linux",
+        "arch": "arm64"
+      },
+      "artifact": {
+        "kind": "archive",
+        "archive": {
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125710Z/notifications-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-arm64.tar.gz",
+          "bytes": 6375906,
+          "sha256": "4b9d2fee4bc76a0652e9f1c05a9139b46004b9dd84512a82ad278f78a085c58d"
+        },
+        "bundle": {
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125710Z/notifications-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-arm64.tar.gz.sigstore.json",
           "bytes": 11034,
-          "sha256": "b0ea1bc58fc9aabf8cb7fd1e511ca64c88f604ba2f653a126341e7479cde13ae"
+          "sha256": "992ede69c578ad4008a5881fd3633f9b23dfa5ec9d91be1f86e29268fa6d2530"
         },
-        "signerCommit": "65d2c1506a1b2d03d04b56abab07f72cab157cbe"
+        "signerCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -322,45 +352,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "通知の中継が受け取れなかった時は、通知を送り直すようにしました。"
-      ]
-    },
-    {
-      "componentId": "notifications",
-      "sourceCommit": "65d2c1506a1b2d03d04b56abab07f72cab157cbe",
-      "versionId": "5a9c063214b7499161466e85ff943d44b8b3246cf116ecc71872f2033e32ab17",
-      "platform": {
-        "os": "linux",
-        "arch": "arm64"
-      },
-      "artifact": {
-        "kind": "archive",
-        "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T123839Z/notifications-65d2c1506a1b2d03d04b56abab07f72cab157cbe-linux-arm64.tar.gz",
-          "bytes": 5730177,
-          "sha256": "5a9c063214b7499161466e85ff943d44b8b3246cf116ecc71872f2033e32ab17"
-        },
-        "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T123839Z/notifications-65d2c1506a1b2d03d04b56abab07f72cab157cbe-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11081,
-          "sha256": "d32c852476f4cdf249a29be0c11d772af8ce1b28797f9dd803cc18c9f1c49416"
-        },
-        "signerCommit": "65d2c1506a1b2d03d04b56abab07f72cab157cbe"
-      },
-      "compatibility": {
-        "nodeMajor": 26,
-        "parentProtocol": 2,
-        "stateSchema": 2,
-        "containerUpdate": null
-      },
-      "changes": [
-        "通知の中継が受け取れなかった時は、通知を送り直すようにしました。"
+        "内部の改良です。"
       ]
     },
     {
       "componentId": "diagnostics",
-      "sourceCommit": "03449dab101919858f0a6046e1c602086fd60f48",
-      "versionId": "4ba29825716d11f5c27d6d026793fb27e06255e498a864da111bfeb7f3281dcb",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "b021c15829bdc6bd19549ca37af54d7216e274673b4de42c42af95bb0d472586",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -368,16 +366,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021629Z/diagnostics-03449dab101919858f0a6046e1c602086fd60f48-linux-amd64.tar.gz",
-          "bytes": 4219581,
-          "sha256": "4ba29825716d11f5c27d6d026793fb27e06255e498a864da111bfeb7f3281dcb"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125533Z/diagnostics-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-amd64.tar.gz",
+          "bytes": 4220114,
+          "sha256": "b021c15829bdc6bd19549ca37af54d7216e274673b4de42c42af95bb0d472586"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021629Z/diagnostics-03449dab101919858f0a6046e1c602086fd60f48-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11155,
-          "sha256": "50f1e2d0665bd762016e79a9a8dc99822fe706060daaa626acffb2e066b1a25f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125533Z/diagnostics-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10979,
+          "sha256": "8b2c77474491bca00a839c262dd08e5d18a41d1d0cf458712d81366b6217c227"
         },
-        "signerCommit": "03449dab101919858f0a6046e1c602086fd60f48"
+        "signerCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -390,13 +388,13 @@
         }
       },
       "changes": [
-        "OLRWの実行が確認できない時に、診断に記録するようにしました。"
+        "内部の改良です。"
       ]
     },
     {
       "componentId": "diagnostics",
-      "sourceCommit": "03449dab101919858f0a6046e1c602086fd60f48",
-      "versionId": "0f44182ac3c8322ee94112561f9beba5357b3e6c949c5653c10307d5a13cc56c",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "89339523fa45785361054f900e2a64e66e5c2e14f98141e751cacfaf0dd727d4",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -404,16 +402,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021629Z/diagnostics-03449dab101919858f0a6046e1c602086fd60f48-linux-arm64.tar.gz",
-          "bytes": 4219581,
-          "sha256": "0f44182ac3c8322ee94112561f9beba5357b3e6c949c5653c10307d5a13cc56c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125533Z/diagnostics-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-arm64.tar.gz",
+          "bytes": 4220114,
+          "sha256": "89339523fa45785361054f900e2a64e66e5c2e14f98141e751cacfaf0dd727d4"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021629Z/diagnostics-03449dab101919858f0a6046e1c602086fd60f48-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11167,
-          "sha256": "33b8bed24515c0b778dabc73b92bb8877364d2ad4ab8382ed4ee012dbc9eadb6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125533Z/diagnostics-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10889,
+          "sha256": "d7fab522957a51d73963c8887055054af3bc6b86e39a47889280cf9c8c710f39"
         },
-        "signerCommit": "03449dab101919858f0a6046e1c602086fd60f48"
+        "signerCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -426,13 +424,13 @@
         }
       },
       "changes": [
-        "OLRWの実行が確認できない時に、診断に記録するようにしました。"
+        "内部の改良です。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "03449dab101919858f0a6046e1c602086fd60f48",
-      "versionId": "de2cc87796f05cce5cc206bc670ae6e6141513a85f61fda34162d716b1e89e86",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "8a8bd60edea2fd422031f84bd1c1c44be55ebd497bd8d4d453deb6d99529c4d4",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -440,16 +438,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021823Z/web-gateway-03449dab101919858f0a6046e1c602086fd60f48-linux-amd64.tar.gz",
-          "bytes": 6284054,
-          "sha256": "de2cc87796f05cce5cc206bc670ae6e6141513a85f61fda34162d716b1e89e86"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125750Z/web-gateway-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-amd64.tar.gz",
+          "bytes": 6388158,
+          "sha256": "8a8bd60edea2fd422031f84bd1c1c44be55ebd497bd8d4d453deb6d99529c4d4"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021823Z/web-gateway-03449dab101919858f0a6046e1c602086fd60f48-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11249,
-          "sha256": "ee6aa98de67d31d88c1dfe3cbe13c347a95312adcb912243880edd1e95a965d8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125750Z/web-gateway-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10814,
+          "sha256": "f9f43b8530ad112c1e5969aa321999a815651fd49ac3fdc3ab022339cfb720c4"
         },
-        "signerCommit": "03449dab101919858f0a6046e1c602086fd60f48"
+        "signerCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -458,15 +456,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "日本語以外の言語でも、モデルの一覧にログインの手順を表示するようにしました。",
-        "OpenCodeやAntigravityが入っていないサーバーでは、インストールが必要なことを表示するようにしました。",
-        "画面の入口の切り替えに失敗した時は、前の版を起動し直すようにしました。"
+        "内部の改良です。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "03449dab101919858f0a6046e1c602086fd60f48",
-      "versionId": "77e1b34de2bfd55cae3b5e22e1b328d3c8937d0de2b41e1de1cb160f83eafbec",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "0189b01e6ad402dc9cfcbf525d365e35e0e4580a0e8582e525550d264bf5b3cb",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -474,16 +470,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021823Z/web-gateway-03449dab101919858f0a6046e1c602086fd60f48-linux-arm64.tar.gz",
-          "bytes": 6284055,
-          "sha256": "77e1b34de2bfd55cae3b5e22e1b328d3c8937d0de2b41e1de1cb160f83eafbec"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125750Z/web-gateway-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-arm64.tar.gz",
+          "bytes": 6388158,
+          "sha256": "0189b01e6ad402dc9cfcbf525d365e35e0e4580a0e8582e525550d264bf5b3cb"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021823Z/web-gateway-03449dab101919858f0a6046e1c602086fd60f48-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11253,
-          "sha256": "8245659f764c154b6df0a7133bccf70f39d532cea0bad0f9dd09e13fcf15d5b5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125750Z/web-gateway-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10967,
+          "sha256": "2042dd59a7795345f4e41c66b4ed120bba9e3765f9b3a935486eede5c720f618"
         },
-        "signerCommit": "03449dab101919858f0a6046e1c602086fd60f48"
+        "signerCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -492,15 +488,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "日本語以外の言語でも、モデルの一覧にログインの手順を表示するようにしました。",
-        "OpenCodeやAntigravityが入っていないサーバーでは、インストールが必要なことを表示するようにしました。",
-        "画面の入口の切り替えに失敗した時は、前の版を起動し直すようにしました。"
+        "内部の改良です。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "03449dab101919858f0a6046e1c602086fd60f48",
-      "versionId": "f1cbad81bd5bb7479f04f8b2a2fc5b8627deefa34c76f889699fdffc43a88445",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "77b73e45b9542b01f654bab3252f914fac57d5bf78995ca41aef51f09ed00a4e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -508,16 +502,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021647Z/execution-03449dab101919858f0a6046e1c602086fd60f48-linux-amd64.tar.gz",
-          "bytes": 4681671,
-          "sha256": "f1cbad81bd5bb7479f04f8b2a2fc5b8627deefa34c76f889699fdffc43a88445"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125552Z/execution-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-amd64.tar.gz",
+          "bytes": 4730119,
+          "sha256": "77b73e45b9542b01f654bab3252f914fac57d5bf78995ca41aef51f09ed00a4e"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021647Z/execution-03449dab101919858f0a6046e1c602086fd60f48-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11127,
-          "sha256": "f9eba6486e898648facd17221fcade5b990b88cd7e955b3e0a1153846f208a0f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125552Z/execution-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10798,
+          "sha256": "46bbbb9fc38ea2be28f26b27b7cbc93db35d41c1e9a3a2500031152e03e3037f"
         },
-        "signerCommit": "03449dab101919858f0a6046e1c602086fd60f48"
+        "signerCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -527,17 +521,17 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "サインインの確認や席の見回りの間も、メンバーの一覧などにすぐ答えられるようにしました。",
-        "AIのプログラムが落ちた時に返事を待ち続けず、通信が遅い席でも2分以内に知らせるようにしました。",
-        "起こし直したメンバーの最初の答えが、約30秒遅れないようにしました。",
-        "OpenCodeやAntigravityが入っていないサーバーでは、インストールが必要なことを表示するようにしました。",
-        "日本語以外の言語でも、モデルの一覧にログインの手順を表示するようにしました。"
+        "Claudeの予備の段が利用制限に当たった時は、使える別のアカウントへ自動で移るようにしました。",
+        "OpenCodeを、利用制限の時の予備にも選べるようにしました。",
+        "設定の変更と席の移動が重なった時に、メンバーが止まる不具合を直しました。",
+        "全員をまとめて止める時に、席ごとの結果を判定するようにしました。",
+        "同時にモデル一覧を開いた時は、読み込みを一回にまとめるようにしました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "03449dab101919858f0a6046e1c602086fd60f48",
-      "versionId": "73369132c640843a6286d64f2e05bb6f9173c5583d06b4d7fb0dc7f6374a63dc",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "6f1cd941dbcc71be8abc496001d990330d802fdafa5c686effd46e3e3184d156",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -545,16 +539,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021647Z/execution-03449dab101919858f0a6046e1c602086fd60f48-linux-arm64.tar.gz",
-          "bytes": 4681671,
-          "sha256": "73369132c640843a6286d64f2e05bb6f9173c5583d06b4d7fb0dc7f6374a63dc"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125552Z/execution-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-arm64.tar.gz",
+          "bytes": 4730119,
+          "sha256": "6f1cd941dbcc71be8abc496001d990330d802fdafa5c686effd46e3e3184d156"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021647Z/execution-03449dab101919858f0a6046e1c602086fd60f48-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11174,
-          "sha256": "82a940fcbb35a56d9d0364b193b79942f8138fedd0acc7f20f81c57991d3d9fa"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125552Z/execution-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10923,
+          "sha256": "c7e738cb45a4267293a7f65abb32b2a59af77bf3df6a8a94b6a67e469a063c19"
         },
-        "signerCommit": "03449dab101919858f0a6046e1c602086fd60f48"
+        "signerCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -564,17 +558,17 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "サインインの確認や席の見回りの間も、メンバーの一覧などにすぐ答えられるようにしました。",
-        "AIのプログラムが落ちた時に返事を待ち続けず、通信が遅い席でも2分以内に知らせるようにしました。",
-        "起こし直したメンバーの最初の答えが、約30秒遅れないようにしました。",
-        "OpenCodeやAntigravityが入っていないサーバーでは、インストールが必要なことを表示するようにしました。",
-        "日本語以外の言語でも、モデルの一覧にログインの手順を表示するようにしました。"
+        "Claudeの予備の段が利用制限に当たった時は、使える別のアカウントへ自動で移るようにしました。",
+        "OpenCodeを、利用制限の時の予備にも選べるようにしました。",
+        "設定の変更と席の移動が重なった時に、メンバーが止まる不具合を直しました。",
+        "全員をまとめて止める時に、席ごとの結果を判定するようにしました。",
+        "同時にモデル一覧を開いた時は、読み込みを一回にまとめるようにしました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "03449dab101919858f0a6046e1c602086fd60f48",
-      "versionId": "37299705fa8aa45d81e55a32c4c6be6c0ff1685ffa2833273644fe0a6e817e38",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "094db24f307429f44076493c41f3d3520d6a89fb93e657dfb51be3624ae9928f",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -582,16 +576,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021743Z/members-03449dab101919858f0a6046e1c602086fd60f48-linux-amd64.tar.gz",
-          "bytes": 6286681,
-          "sha256": "37299705fa8aa45d81e55a32c4c6be6c0ff1685ffa2833273644fe0a6e817e38"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125642Z/members-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-amd64.tar.gz",
+          "bytes": 6390070,
+          "sha256": "094db24f307429f44076493c41f3d3520d6a89fb93e657dfb51be3624ae9928f"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021743Z/members-03449dab101919858f0a6046e1c602086fd60f48-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11087,
-          "sha256": "503f8fdd45205c5f1dd0d5a514747e0026f79886aa7798af5ca517e25f70810e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125642Z/members-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10805,
+          "sha256": "d61812a8bcd3e4a07e2af0f9a14678b2939684736fa407fb076be1c18d1d4724"
         },
-        "signerCommit": "03449dab101919858f0a6046e1c602086fd60f48"
+        "signerCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -609,13 +603,16 @@
         }
       },
       "changes": [
-        "内部の改良です。"
+        "Claudeの予備の段が利用制限に当たった時は、使える別のアカウントへ自動で移るようにしました。",
+        "OpenCodeを、利用制限の時の予備にも選べるようにしました。",
+        "メンバー一覧や予定の読み込みを軽くし、一覧の読み込みに一度失敗しても、その後の読み込みが止まらないようにしました。",
+        "AIの停止と重なった時に予定の指示が失われる不具合と、停止を不具合として通知する不具合を直しました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "03449dab101919858f0a6046e1c602086fd60f48",
-      "versionId": "4b3527556c8544bb146cb8862b300421dd63176b523d8c3c7267d7f39e999666",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "658f6198237433acf36a19dda3e63221d3c261ec3d8d6e5da2fbb9415331fc91",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -623,16 +620,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021743Z/members-03449dab101919858f0a6046e1c602086fd60f48-linux-arm64.tar.gz",
-          "bytes": 6286681,
-          "sha256": "4b3527556c8544bb146cb8862b300421dd63176b523d8c3c7267d7f39e999666"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125642Z/members-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-arm64.tar.gz",
+          "bytes": 6390071,
+          "sha256": "658f6198237433acf36a19dda3e63221d3c261ec3d8d6e5da2fbb9415331fc91"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021743Z/members-03449dab101919858f0a6046e1c602086fd60f48-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11181,
-          "sha256": "f9a04c65399c71b60c8f70acc35e761342d2cbd3a55998853985a01430107b79"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125642Z/members-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10852,
+          "sha256": "56662b84f1d4fdc08872d111704b8b91429d74fc8b2518d7d4cfe3c97ec2bf17"
         },
-        "signerCommit": "03449dab101919858f0a6046e1c602086fd60f48"
+        "signerCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -650,48 +647,51 @@
         }
       },
       "changes": [
+        "Claudeの予備の段が利用制限に当たった時は、使える別のアカウントへ自動で移るようにしました。",
+        "OpenCodeを、利用制限の時の予備にも選べるようにしました。",
+        "メンバー一覧や予定の読み込みを軽くし、一覧の読み込みに一度失敗しても、その後の読み込みが止まらないようにしました。",
+        "AIの停止と重なった時に予定の指示が失われる不具合と、停止を不具合として通知する不具合を直しました。"
+      ]
+    },
+    {
+      "componentId": "work-graph",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "867cb9fe79bd785cca213f54195bb460481ea1c3a61f6326f2c2db7e4eeb3992",
+      "platform": {
+        "os": "linux",
+        "arch": "amd64"
+      },
+      "artifact": {
+        "kind": "archive",
+        "archive": {
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125819Z/work-graph-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-amd64.tar.gz",
+          "bytes": 4205544,
+          "sha256": "867cb9fe79bd785cca213f54195bb460481ea1c3a61f6326f2c2db7e4eeb3992"
+        },
+        "bundle": {
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125819Z/work-graph-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10955,
+          "sha256": "ca67ea394de5bdf43c47d687a6c2f754399c21fceba3520393a840881355641d"
+        },
+        "signerCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1"
+      },
+      "compatibility": {
+        "nodeMajor": 26,
+        "parentProtocol": 1,
+        "stateSchema": null,
+        "containerUpdate": null,
+        "stateCompatibility": {
+          "state": "none"
+        }
+      },
+      "changes": [
         "内部の改良です。"
       ]
     },
     {
       "componentId": "work-graph",
-      "sourceCommit": "96bce3396f0b64aaefb68ca4c535a57d05e88644",
-      "versionId": "7f33081e91e47131b67ebdce49e28b5b3008405a06b865e9c6cc7978060857a7",
-      "platform": {
-        "os": "linux",
-        "arch": "amd64"
-      },
-      "artifact": {
-        "kind": "archive",
-        "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T040536Z/work-graph-96bce3396f0b64aaefb68ca4c535a57d05e88644-linux-amd64.tar.gz",
-          "bytes": 3710139,
-          "sha256": "7f33081e91e47131b67ebdce49e28b5b3008405a06b865e9c6cc7978060857a7"
-        },
-        "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T040536Z/work-graph-96bce3396f0b64aaefb68ca4c535a57d05e88644-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10810,
-          "sha256": "ab6eb9ea1e7decd9ed0597bd813ff22a917ab81d8c27d66887e26ec5e388f1c3"
-        },
-        "signerCommit": "96bce3396f0b64aaefb68ca4c535a57d05e88644"
-      },
-      "compatibility": {
-        "nodeMajor": 26,
-        "parentProtocol": 1,
-        "stateSchema": null,
-        "containerUpdate": null,
-        "stateCompatibility": {
-          "state": "none"
-        }
-      },
-      "changes": [
-        "本体の今の版に合わせて更新しました。"
-      ]
-    },
-    {
-      "componentId": "work-graph",
-      "sourceCommit": "96bce3396f0b64aaefb68ca4c535a57d05e88644",
-      "versionId": "31f5fb61baf378f95cf9c3c12018d3d6c5bde493fc764382d9eaf637f6608a2b",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "253098fed4f794f4c4542c659a9db590bb87aba7b931f12162abff704aea338d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -699,16 +699,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T040536Z/work-graph-96bce3396f0b64aaefb68ca4c535a57d05e88644-linux-arm64.tar.gz",
-          "bytes": 3710139,
-          "sha256": "31f5fb61baf378f95cf9c3c12018d3d6c5bde493fc764382d9eaf637f6608a2b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125819Z/work-graph-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-arm64.tar.gz",
+          "bytes": 4205544,
+          "sha256": "253098fed4f794f4c4542c659a9db590bb87aba7b931f12162abff704aea338d"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T040536Z/work-graph-96bce3396f0b64aaefb68ca4c535a57d05e88644-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10998,
-          "sha256": "2c0b3ddd8d848da48d7684f2486b56d984f2cea497634aa1ca9c2b0b301a6119"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125819Z/work-graph-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10857,
+          "sha256": "0dd874d61003e275b26b715148a93ce1057393dc4679a27f9773433eee127fce"
         },
-        "signerCommit": "96bce3396f0b64aaefb68ca4c535a57d05e88644"
+        "signerCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -720,20 +720,20 @@
         }
       },
       "changes": [
-        "本体の今の版に合わせて更新しました。"
+        "内部の改良です。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "03449dab101919858f0a6046e1c602086fd60f48",
-      "versionId": "sha256:6949fd9dfbe71186a43a0278c942ec286ee3b47d2daba16a869ac6b82ecb8e49",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "sha256:4e8573e2b0f59de4543073c4207c5e206a75ce2bb95f47a495ca0f023195e9db",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6949fd9dfbe71186a43a0278c942ec286ee3b47d2daba16a869ac6b82ecb8e49"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4e8573e2b0f59de4543073c4207c5e206a75ce2bb95f47a495ca0f023195e9db"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -743,34 +743,32 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "ログインした状態のGemini Webの席へ、メッセージが送れない不具合を直しました。回答の停止もできます。",
-        "ルームで複数の相手に一度に送ったメッセージを、1つの吹き出しにまとめて表示するようにしました。",
-        "AIのプログラムだけが落ちた時に、返事を待ち続けず、止まったことを会話に表示して次のメッセージに答えるようにしました。",
-        "OpenCodeに未ログインの時は、モデルの一覧にログインの案内と手順を、日本語以外の言語でも表示するようにしました。",
-        "日本語以外の言語では、初めから入っている役職名がその言語で表示されるようになりました。",
-        "席で動かした試験用の処理が、全員で使うgitの設定を書き換えないようにしました。",
-        "設計図とプログラムの食い違いを確かめる仕組みと、設計図の扱い方の決まりを追加・更新しました。",
-        "サインインの確認や席の見回りの間も、メンバーの一覧などにすぐ答えられるようにしました。",
-        "サーバーが混み合っている時でも、登録してあるSSHの鍵などが使えなくならないようにしました。",
-        "AIのプログラムが落ちた時に返事を待ち続けず、通信が遅い席でも2分以内に知らせるようにしました。起こし直したメンバーの最初の答えが、約30秒遅れないようにしました。",
-        "OpenCodeやAntigravityが入っていないサーバーでは、インストールが必要なことを表示するようにしました。サインイン状態の確認が重なった時に、時間切れにならないようにしました。",
-        "Antigravityの再サインインが必要な時も、OpenCodeを使うメンバーの人数を表示するようにしました。解除できないOpenCodeのサインインには、削除の操作を出さないようにしました。",
-        "分身を作る時は、担当の工程を先に確保してから渡すようにしました。開始が遅れても、分身のいない工程が残らないようにしました。分身のメモが二重に書かれたり、順番待ちが故障として記録されたりしないようにしました。",
-        "決裁箱との接続を断られた後、取り消しや期限切れでも表示が画面に残る不具合を直しました。長い会話でも、最新のページを開く時にファイル全体の読み込みを待たないようにしました。",
-        "画面の入口の切り替えに失敗した時は、前の版を起動し直すようにしました。OLRWの実行が確認できない時に、診断に記録するようにしました。"
+        "Claudeの予備の段が利用制限に当たった時は、使える別のアカウントへ自動で移るようにしました。",
+        "OpenCodeを、利用制限の時の予備にも選べるようにしました。",
+        "本体の再起動の後も、席からBellTeamの道具が使えるようにしました。",
+        "設定の変更と席の移動が重なった時に、メンバーが止まる不具合を直しました。",
+        "会話の記録を移したあとも、古い会話でAIの返事が読めるようにしました。",
+        "メンバー一覧や予定の読み込みを軽くし、一覧の読み込みに一度失敗しても、その後の読み込みが止まらないようにしました。",
+        "メンバーへのメッセージを、待たせずにすぐ届けるようにしました。",
+        "AIの停止と重なった時に予定の指示が失われる不具合と、停止を不具合として通知する不具合を直しました。",
+        "設定のエラーを、記号ではなく文で表示するようにしました。",
+        "工程表への書き込みの順番待ちを短くし、遅れて成功した時は知らせを送らないようにしました。",
+        "全員をまとめて止める時に、席ごとの結果を判定するようにしました。",
+        "同時にモデル一覧を開いた時は、読み込みを一回にまとめるようにしました。",
+        "内部の改良です。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "03449dab101919858f0a6046e1c602086fd60f48",
-      "versionId": "sha256:6949fd9dfbe71186a43a0278c942ec286ee3b47d2daba16a869ac6b82ecb8e49",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "sha256:4e8573e2b0f59de4543073c4207c5e206a75ce2bb95f47a495ca0f023195e9db",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6949fd9dfbe71186a43a0278c942ec286ee3b47d2daba16a869ac6b82ecb8e49"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4e8573e2b0f59de4543073c4207c5e206a75ce2bb95f47a495ca0f023195e9db"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -780,27 +778,25 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "ログインした状態のGemini Webの席へ、メッセージが送れない不具合を直しました。回答の停止もできます。",
-        "ルームで複数の相手に一度に送ったメッセージを、1つの吹き出しにまとめて表示するようにしました。",
-        "AIのプログラムだけが落ちた時に、返事を待ち続けず、止まったことを会話に表示して次のメッセージに答えるようにしました。",
-        "OpenCodeに未ログインの時は、モデルの一覧にログインの案内と手順を、日本語以外の言語でも表示するようにしました。",
-        "日本語以外の言語では、初めから入っている役職名がその言語で表示されるようになりました。",
-        "席で動かした試験用の処理が、全員で使うgitの設定を書き換えないようにしました。",
-        "設計図とプログラムの食い違いを確かめる仕組みと、設計図の扱い方の決まりを追加・更新しました。",
-        "サインインの確認や席の見回りの間も、メンバーの一覧などにすぐ答えられるようにしました。",
-        "サーバーが混み合っている時でも、登録してあるSSHの鍵などが使えなくならないようにしました。",
-        "AIのプログラムが落ちた時に返事を待ち続けず、通信が遅い席でも2分以内に知らせるようにしました。起こし直したメンバーの最初の答えが、約30秒遅れないようにしました。",
-        "OpenCodeやAntigravityが入っていないサーバーでは、インストールが必要なことを表示するようにしました。サインイン状態の確認が重なった時に、時間切れにならないようにしました。",
-        "Antigravityの再サインインが必要な時も、OpenCodeを使うメンバーの人数を表示するようにしました。解除できないOpenCodeのサインインには、削除の操作を出さないようにしました。",
-        "分身を作る時は、担当の工程を先に確保してから渡すようにしました。開始が遅れても、分身のいない工程が残らないようにしました。分身のメモが二重に書かれたり、順番待ちが故障として記録されたりしないようにしました。",
-        "決裁箱との接続を断られた後、取り消しや期限切れでも表示が画面に残る不具合を直しました。長い会話でも、最新のページを開く時にファイル全体の読み込みを待たないようにしました。",
-        "画面の入口の切り替えに失敗した時は、前の版を起動し直すようにしました。OLRWの実行が確認できない時に、診断に記録するようにしました。"
+        "Claudeの予備の段が利用制限に当たった時は、使える別のアカウントへ自動で移るようにしました。",
+        "OpenCodeを、利用制限の時の予備にも選べるようにしました。",
+        "本体の再起動の後も、席からBellTeamの道具が使えるようにしました。",
+        "設定の変更と席の移動が重なった時に、メンバーが止まる不具合を直しました。",
+        "会話の記録を移したあとも、古い会話でAIの返事が読めるようにしました。",
+        "メンバー一覧や予定の読み込みを軽くし、一覧の読み込みに一度失敗しても、その後の読み込みが止まらないようにしました。",
+        "メンバーへのメッセージを、待たせずにすぐ届けるようにしました。",
+        "AIの停止と重なった時に予定の指示が失われる不具合と、停止を不具合として通知する不具合を直しました。",
+        "設定のエラーを、記号ではなく文で表示するようにしました。",
+        "工程表への書き込みの順番待ちを短くし、遅れて成功した時は知らせを送らないようにしました。",
+        "全員をまとめて止める時に、席ごとの結果を判定するようにしました。",
+        "同時にモデル一覧を開いた時は、読み込みを一回にまとめるようにしました。",
+        "内部の改良です。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "03449dab101919858f0a6046e1c602086fd60f48",
-      "versionId": "f3e83b9f0cfcd15e61058d6cef4ad7e9d5a7650442279d13bd25329879a58f5c",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "0e237a0fe979fbae0a8b7340225465e8c8de3fcf7a889a5a666119cb12683ed3",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -808,16 +804,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021718Z/lattice-03449dab101919858f0a6046e1c602086fd60f48-linux-amd64.tar.gz",
-          "bytes": 16146404,
-          "sha256": "f3e83b9f0cfcd15e61058d6cef4ad7e9d5a7650442279d13bd25329879a58f5c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125618Z/lattice-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-amd64.tar.gz",
+          "bytes": 16156716,
+          "sha256": "0e237a0fe979fbae0a8b7340225465e8c8de3fcf7a889a5a666119cb12683ed3"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021718Z/lattice-03449dab101919858f0a6046e1c602086fd60f48-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10899,
-          "sha256": "64fabbddd7d85eaf045ec9ad17dd728b78cabed81779726abacc45310c1c06b4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125618Z/lattice-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10617,
+          "sha256": "fdca65b601b7df709b12f669b36a8db93005bda0e994890204e848bde5228533"
         },
-        "signerCommit": "03449dab101919858f0a6046e1c602086fd60f48"
+        "signerCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -829,14 +825,13 @@
         }
       },
       "changes": [
-        "分身を作る時は、担当の工程を先に確保してから渡すようにしました。開始が遅れても、分身のいない工程が残らないようにしました。",
-        "分身のメモが二重に書かれたり、順番待ちが故障として記録されたりしないようにしました。"
+        "工程表への書き込みの順番待ちを短くし、遅れて成功した時は知らせを送らないようにしました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "03449dab101919858f0a6046e1c602086fd60f48",
-      "versionId": "8bd1057783a2100383e399b62df734b931642cabbe4eb506483949a8ec57de50",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "4359cdd665cbd6e12b2928d4f4d1adcafea34556cf575548ed2e0b3899dd9bbb",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -844,16 +839,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021718Z/lattice-03449dab101919858f0a6046e1c602086fd60f48-linux-arm64.tar.gz",
-          "bytes": 16146404,
-          "sha256": "8bd1057783a2100383e399b62df734b931642cabbe4eb506483949a8ec57de50"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125618Z/lattice-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-arm64.tar.gz",
+          "bytes": 16156717,
+          "sha256": "4359cdd665cbd6e12b2928d4f4d1adcafea34556cf575548ed2e0b3899dd9bbb"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021718Z/lattice-03449dab101919858f0a6046e1c602086fd60f48-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11232,
-          "sha256": "471e9f6dc8f7b013318480f015156b720f136a7ff6cee36b048dc1df44a7b316"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125618Z/lattice-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10977,
+          "sha256": "411a1216454f79e7b91b41c2f8b35e095c21772d254a419a811b88513196e716"
         },
-        "signerCommit": "03449dab101919858f0a6046e1c602086fd60f48"
+        "signerCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -865,14 +860,13 @@
         }
       },
       "changes": [
-        "分身を作る時は、担当の工程を先に確保してから渡すようにしました。開始が遅れても、分身のいない工程が残らないようにしました。",
-        "分身のメモが二重に書かれたり、順番待ちが故障として記録されたりしないようにしました。"
+        "工程表への書き込みの順番待ちを短くし、遅れて成功した時は知らせを送らないようにしました。"
       ]
     },
     {
       "componentId": "approval-box-extension",
-      "sourceCommit": "03449dab101919858f0a6046e1c602086fd60f48",
-      "versionId": "9a253f882640ce760f9b3a9889a778086be704a96b960117980bbac5c7baaa84",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "b47cdd71ec55b9a661cdce6c9fc29f6091d854f7a0311e2f620ac784ff8ca46b",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -880,16 +874,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021547Z/approval-box-extension-03449dab101919858f0a6046e1c602086fd60f48-linux-amd64.tar.gz",
-          "bytes": 4236813,
-          "sha256": "9a253f882640ce760f9b3a9889a778086be704a96b960117980bbac5c7baaa84"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125429Z/approval-box-extension-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-amd64.tar.gz",
+          "bytes": 4242131,
+          "sha256": "b47cdd71ec55b9a661cdce6c9fc29f6091d854f7a0311e2f620ac784ff8ca46b"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021547Z/approval-box-extension-03449dab101919858f0a6046e1c602086fd60f48-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11324,
-          "sha256": "4554e18b050792593366765f06e0ba4911a1f94e78e63eeb3957accbcfce9ed1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125429Z/approval-box-extension-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11136,
+          "sha256": "f9c105a80580360865c54df6f2a26e01dd857d40ce0a402b2cecd1b501e71dd8"
         },
-        "signerCommit": "03449dab101919858f0a6046e1c602086fd60f48"
+        "signerCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -901,14 +895,13 @@
         }
       },
       "changes": [
-        "工程表から出し直した承認の申請が「未送信」になった時に、その手順が進まなくなる不具合を直しました。",
-        "決裁箱との接続を断られた後、取り消しや期限切れでも表示が画面に残る不具合を直しました。"
+        "内部の改良です。"
       ]
     },
     {
       "componentId": "approval-box-extension",
-      "sourceCommit": "03449dab101919858f0a6046e1c602086fd60f48",
-      "versionId": "d7c41be2cc9a7fbe70b7c8a8e6915f7b0b3e021a25cd951f952be049eab165db",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "4a61aef1817e058282ee22afa7b22709050b60fbe46175884e59e2c6c091cb6e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -916,16 +909,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021547Z/approval-box-extension-03449dab101919858f0a6046e1c602086fd60f48-linux-arm64.tar.gz",
-          "bytes": 4236812,
-          "sha256": "d7c41be2cc9a7fbe70b7c8a8e6915f7b0b3e021a25cd951f952be049eab165db"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125429Z/approval-box-extension-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-arm64.tar.gz",
+          "bytes": 4242131,
+          "sha256": "4a61aef1817e058282ee22afa7b22709050b60fbe46175884e59e2c6c091cb6e"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T021547Z/approval-box-extension-03449dab101919858f0a6046e1c602086fd60f48-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11422,
-          "sha256": "f4e7a73be7a5b42eb7075502453ec08893f990bfabb0e3cf5e2e8e0cdee07417"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125429Z/approval-box-extension-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11089,
+          "sha256": "c887640215c4cf211c77e3e8f8214a7556cbb4d83329ed413df5395324f4b2bf"
         },
-        "signerCommit": "03449dab101919858f0a6046e1c602086fd60f48"
+        "signerCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -937,14 +930,13 @@
         }
       },
       "changes": [
-        "工程表から出し直した承認の申請が「未送信」になった時に、その手順が進まなくなる不具合を直しました。",
-        "決裁箱との接続を断られた後、取り消しや期限切れでも表示が画面に残る不具合を直しました。"
+        "内部の改良です。"
       ]
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "6aec09e2cb989e15e38cf42fa97adec20e004a27",
-      "versionId": "98baef27b33ca0456ff09f88150a64e66176632ffbc8ed27d4b7e658e1b5c3b1",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "7d72efeb01ab6af2916bd2001501bc1e1a1565cec67e9a2ad02d27d7f2b7d327",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -952,16 +944,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T002458Z/auth-mediation-6aec09e2cb989e15e38cf42fa97adec20e004a27-linux-amd64.tar.gz",
-          "bytes": 4276708,
-          "sha256": "98baef27b33ca0456ff09f88150a64e66176632ffbc8ed27d4b7e658e1b5c3b1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125446Z/auth-mediation-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-amd64.tar.gz",
+          "bytes": 4283567,
+          "sha256": "7d72efeb01ab6af2916bd2001501bc1e1a1565cec67e9a2ad02d27d7f2b7d327"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T002458Z/auth-mediation-6aec09e2cb989e15e38cf42fa97adec20e004a27-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11027,
-          "sha256": "7ad09854d1bdd5fe293063d9a72151fc831db98302bbeb7139ea5e0b42e3875f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125446Z/auth-mediation-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10937,
+          "sha256": "d56aeff3c3e58060adfb98e62d8bb927f57b6c45adc4879a54b160ada1c1b129"
         },
-        "signerCommit": "6aec09e2cb989e15e38cf42fa97adec20e004a27"
+        "signerCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -973,13 +965,13 @@
         }
       },
       "changes": [
-        "サーバーが混み合っている時でも、登録してあるSSHの鍵などが使えなくならないようにしました。"
+        "内部の改良です。"
       ]
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "6aec09e2cb989e15e38cf42fa97adec20e004a27",
-      "versionId": "eb881a19c635e41596139f5b30d096b7265ccb744816ab99e0d0f52e24fdba2f",
+      "sourceCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1",
+      "versionId": "4bac229ea8173affdcf3c4eb57de8ffbb978898e04b7af5526cfb397654a4ff4",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -987,16 +979,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T002458Z/auth-mediation-6aec09e2cb989e15e38cf42fa97adec20e004a27-linux-arm64.tar.gz",
-          "bytes": 4276709,
-          "sha256": "eb881a19c635e41596139f5b30d096b7265ccb744816ab99e0d0f52e24fdba2f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125446Z/auth-mediation-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-arm64.tar.gz",
+          "bytes": 4283568,
+          "sha256": "4bac229ea8173affdcf3c4eb57de8ffbb978898e04b7af5526cfb397654a4ff4"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T002458Z/auth-mediation-6aec09e2cb989e15e38cf42fa97adec20e004a27-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10980,
-          "sha256": "af0e3213ac297674477e951e4d4fab418e043d35f419ca49787bf17b89678768"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T125446Z/auth-mediation-26bbf130e637f2a13cdd73120b23fa4cde6125d1-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10937,
+          "sha256": "642188a23ec4a9c45a12640922e333123343089bf0a4e92be0681cd7340c19a8"
         },
-        "signerCommit": "6aec09e2cb989e15e38cf42fa97adec20e004a27"
+        "signerCommit": "26bbf130e637f2a13cdd73120b23fa4cde6125d1"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -1008,7 +1000,7 @@
         }
       },
       "changes": [
-        "サーバーが混み合っている時でも、登録してあるSSHの鍵などが使えなくならないようにしました。"
+        "内部の改良です。"
       ]
     }
   ],

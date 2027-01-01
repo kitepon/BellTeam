@@ -98,6 +98,9 @@ enum AccountText {
     static func scopeName(_ scope: String) -> String {
         // Gemini Web scopes are model:<name> (harness-accounts.md "Gemini Web in the account list").
         if scope.hasPrefix("model:") { let name = scope.dropFirst("model:".count); return name.prefix(1).uppercased() + name.dropFirst() }
+        // OpenCode's two fuels (opencode-seat.md "Rate-limit fallback").
+        if scope == "trial" { return String(localized: "Ultraお試し") }
+        if scope == "credit" { return String(localized: "APIキー") }
         return ["fable": "Fable", "opus": "Opus", "sonnet": "Sonnet", "haiku": "Haiku"][scope] ?? scope
     }
 

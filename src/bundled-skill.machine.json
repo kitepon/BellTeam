@@ -1,0 +1,47 @@
+{
+  "id": "runtime-bundled-skill",
+  "version": "1",
+  "initial": "absent",
+  "states": {
+    "absent": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No SKILL.md in the shared folder. Ends when a configure copies the files; a failed copy is reported and the next configure tries again.",
+      "on": {
+        "CONFIGURE": {
+          "target": "ours"
+        },
+        "WRITTEN_WITHOUT_MARKER": {
+          "target": "own"
+        }
+      }
+    },
+    "ours": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "SKILL.md with the marker .bellteam-bundled: every configure refreshes it.",
+      "on": {
+        "CONFIGURE": {
+          "target": "ours",
+          "reenter": true
+        },
+        "WRITTEN_WITHOUT_MARKER": {
+          "target": "own"
+        }
+      }
+    },
+    "own": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "SKILL.md without the marker: the install's own copy, never touched. Ends only when someone removes it.",
+      "on": {
+        "REMOVED": {
+          "target": "absent"
+        }
+      }
+    }
+  }
+}

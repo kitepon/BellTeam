@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 
 import { createChatRetention } from '../src/chat-retention.mjs'
+import { ConversationStore } from '../src/conversation-store.mjs'
 import { MachineStream } from '../src/machine-stream.mjs'
 import { DEFAULT_POLICY, savePolicy } from '../src/retention/policy.mjs'
 import { createRetention } from '../src/retention/run.mjs'
@@ -87,6 +88,52 @@ test('an idle Bot keeps its last record and cursor; a source that changed is not
   const again = new MachineStream({ root, bots })
   await again.initialize()
   assert.deepEqual([again.cursor('bot-d').cursor, again.state.get('bot-d').seq, ms.cursor('bot-d').cursor], ['c61', 61, 'c61'])
+})
+
+// The answer execution saves from a machine seat's turn: kept forever, not drawn while its stream row is drawn.
+const saved = (id, at, message) => J({ schema: 'bellteam.direct-message.v1', delivery_id: id, at, from: 'bot-d', target: 'user', message, image: false, delivery: 'delivered', stream: true })
+const ownerRow = (id, at) => J({ schema: 'bellteam.direct-message.v1', delivery_id: id, at, from: 'user', target: 'bot-d', message: 'q ' + id, image: false, delivery: 'delivered' })
+async function answers(root) {
+  await mkdir(join(root, 'logs'), { recursive: true })
+  const logPath = join(root, 'logs/direct-messages.jsonl')
+  await writeFile(logPath, [ownerRow('u1', '2026-01-01T00:00:00.100Z'), saved('a1', '2026-01-01T00:00:00.500Z', 'day 1 turn 19'),
+    ownerRow('u3', '2026-01-03T00:00:00.100Z'), saved('a3', '2026-01-03T00:00:00.500Z', 'day 3 turn 19')].join('\n') + '\n')
+  return logPath
+}
+const messages = async store => (await store.timeline('bot-d')).map(item => item.message)
+
+test('a saved answer is drawn once its stream row has moved away', async t => {
+  const { root, chat } = await setup(t)
+  const logPath = await answers(root), store = new ConversationStore({ logPath })
+  assert.deepEqual(await messages(store), ['q u1', 'q u3'])
+  for (const { item_id } of await chat.list({ before: new Date(Date.UTC(2026, 0, 2, 12)) })) assert.equal(await chat.remove(item_id), 'removed')
+  const drawn = ['q u1', 'day 1 turn 19', 'q u3']
+  assert.deepEqual(await messages(store), drawn)
+  assert.deepEqual((await store.timelineView('bot-d', 'main')).snapshot().map(item => item.message), drawn)
+  // Across page borders, and after a restart.
+  const again = await new ConversationStore({ logPath }).timelineView('bot-d'), url = new URL('http://x/?limit=2')
+  const newest = timelinePage([again], url)
+  url.searchParams.set('before', newest.items[0].id)
+  assert.deepEqual([...timelinePage([again], url).items, ...newest.items].map(item => item.message), drawn)
+  // The rooms that held the day's rows show it once, in its place, and a second removal adds nothing.
+  const inRoom = (await new RoomTimeline(join(root, 'rooms/room-1/timeline.jsonl')).messages()).map(item => item.message)
+  assert.deepEqual([inRoom[0], inRoom[1], inRoom.filter(text => text === 'day 1 turn 19').length], ['AskUserQuestion: Which?', 'day 1 turn 19', 1])
+  assert.equal(await chat.remove('bot-d.2026-01-01'), 'gone')
+  assert.deepEqual(await messages(new ConversationStore({ logPath })), drawn)
+})
+
+test('an answer saved across midnight from its row, or whose row is kept, is drawn once', async t => {
+  const { root, ms, chat, send } = await setup(t)
+  const logPath = await answers(root)
+  // Saved just before the day turns, its words row comes just after; and the newest row of an idle Bot is kept.
+  await writeFile(logPath, [saved('a2', '2026-01-02T23:59:59.000Z', 'day 3 turn 0'), saved('a3', '2026-01-03T00:00:00.500Z', 'day 3 turn 19')].join('\n') + '\n')
+  const store = new ConversationStore({ logPath })
+  const remove = async day => assert.equal(await chat.remove(`bot-d.2026-01-0${day}`), 'removed')
+  await remove(1); await remove(2)
+  assert.deepEqual(await messages(store), [])
+  await remove(3)
+  assert.equal(ms.timelineView({ botId: 'bot-d' }).snapshot().at(-1).message, 'day 3 turn 19')
+  assert.deepEqual(await messages(store), ['day 3 turn 0'])
 })
 
 test('the daily run deletes past days through the port', async t => {

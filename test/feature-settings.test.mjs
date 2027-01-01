@@ -6,6 +6,7 @@ import test from 'node:test'
 import { FeatureSettings, FeatureSettingsError } from '../src/feature-settings.mjs'
 import { SecretRequests } from '../src/secret-requests.mjs'
 import { usageSettingValid } from '../src/usage/projection.mjs'
+import { createApplicationFeatures } from '../src/usage/application-features.mjs'
 
 async function fixture(t, options = {}) {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-settings-'))
@@ -321,4 +322,21 @@ test('2026-11-28: a bridge token an older version stored is dropped when the fil
   assert.ok(!(await readFile(path, 'utf8')).includes('OLD-BRIDGE-TOKEN'))
   assert.deepEqual(settings.list().find(item => item.id === 'callBridge').fields.map(field => field.key), ['url'])
   await assert.rejects(settings.update('callBridge', { values: { token: 'x' } }, { allowSecretValues: true }), errorCode('FEATURE_INPUT_INVALID'))
+})
+
+test('a retry refused because the notifications module is busy is tried again', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-feature-busy-'))
+  const settings = new FeatureSettings({ root, environment: {} })
+  await settings.initialize()
+  const refusals = ['PUSH_RELAY_RESPONSE_INVALID', 'PUSH_CONFIGURATION_BUSY', 'PUSH_NOT_ACCEPTING']
+  let n = 0
+  const features = createApplicationFeatures({ recoveryDelayMs: 5, home: join(root, 'home'), callBridgeHeaders: join(root, 'auth/headers'), environment: {},
+    aiterm: { command: 'synthetic-aiterm', args: [] },
+    services: { bots: new Map(), messenger: {}, settings, diagnostics: { async record() {} }, transport: {},
+      notifications: { async configure() { const code = refusals[n++]; if (code) throw Object.assign(new Error('x'), { code }) } } }, notify() {} })
+  t.after(async () => { await features.close(); await rm(root, { recursive: true, force: true }) })
+  await features.initialize()
+  await new Promise(resolve => setTimeout(resolve, 100))
+  assert.equal(n, 4)
+  assert.equal(settings.errors.get('notifications')?.code ?? null, null)
 })

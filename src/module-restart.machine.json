@@ -1,0 +1,86 @@
+{
+  "id": "runtime-module-restart",
+  "version": "1",
+  "initial": "starting",
+  "states": {
+    "starting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The first start has not reported a result. Ends when the module runs, is lost or is closed.",
+      "on": {
+        "RUNNING": {
+          "target": "available"
+        },
+        "LOST": {
+          "target": "backoff"
+        },
+        "CLOSE": {
+          "target": "closed"
+        }
+      }
+    },
+    "available": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The module answers. Ends when the child or an exchange is lost, or at close.",
+      "on": {
+        "LOST": {
+          "target": "backoff"
+        },
+        "LOST_IN_ATTEMPT": {
+          "target": "recovering"
+        },
+        "CLOSE": {
+          "target": "closed"
+        }
+      }
+    },
+    "backoff": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Ends when the one timer (1 s doubling to 30 s) fires, when an exchange brings the module up, or at close.",
+      "on": {
+        "ATTEMPT": {
+          "target": "recovering"
+        },
+        "RUNNING": {
+          "target": "available"
+        },
+        "CLOSE": {
+          "target": "closed"
+        }
+      }
+    },
+    "recovering": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "One restart is running. Ends when it brings the module up, returns without it (back to backoff), or at close.",
+      "on": {
+        "RUNNING": {
+          "target": "available"
+        },
+        "ATTEMPT_ENDED": {
+          "target": "backoff"
+        },
+        "CLOSE": {
+          "target": "closed"
+        }
+      }
+    },
+    "closed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No restart is scheduled again. Only an exchange already in flight can still report a running child.",
+      "on": {
+        "RUNNING": {
+          "target": "available"
+        }
+      }
+    }
+  }
+}

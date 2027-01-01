@@ -1,3 +1,4 @@
+import OSLog
 import SwiftUI
 
 @main
@@ -12,6 +13,7 @@ struct BellBotApp: App {
         AppLanguage.applyLive()
         #if targetEnvironment(macCatalyst)
         MainWindow.noteKeyWindows()
+        MainWindow.recordSizes()
         #endif
     }
 
@@ -136,6 +138,34 @@ enum MainWindow {
                 BellCrashContext.shared?.note(focus: screen)
             }
         }
+    }
+
+    /// Numbers only, for the unreproduced width stop of the chart and approvals windows (docs/mac-app.md). Reads, never writes.
+    static func recordSizes() {
+        for event in ["NSWindowDidEndLiveResizeNotification", "NSApplicationDidChangeScreenParametersNotification"] {
+            NotificationCenter.default.addObserver(forName: Notification.Name(event), object: nil, queue: .main) { _ in
+                MainActor.assumeIsolated { logSizes(event) }
+            }
+        }
+    }
+
+    private static func logSizes(_ event: String) {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let recorded = ["lattice", "approvals"].compactMap { id -> String? in
+            guard let scene = scenes.first(where: { $0.session.persistentIdentifier == sessionIDs[id] }) else { return nil }
+            let limits = scene.sizeRestrictions
+            return "\(id) frame=\(scene.effectiveGeometry.systemFrame) min=\(limits?.minimumSize ?? .zero) max=\(limits?.maximumSize ?? .zero)"
+        }
+        guard !recorded.isEmpty else { return }
+        // UIKit does not say which NSWindow is a scene's, so every AppKit window is listed; the reader matches them by size.
+        let app = (NSClassFromString("NSApplication") as? NSObject.Type)?.value(forKey: "sharedApplication") as? NSObject
+        let windows = (app?.value(forKey: "windows") as? [NSObject] ?? []).map { window in
+            let numbers = ["frame", "maxSize", "contentMaxSize", "styleMask"].map { "\($0)=\(window.value(forKey: $0) ?? "none")" }
+            let screen = (window.value(forKey: "screen") as? NSObject)?.value(forKey: "visibleFrame") ?? "none"
+            return "\(numbers.joined(separator: " ")) visibleFrame=\(screen)"
+        }
+        let line = (["window sizes \(event)"] + recorded + windows).joined(separator: " | ")
+        Logger(subsystem: "app.bellteam.bellbot", category: "diagnostics").notice("\(line, privacy: .public)")
     }
 
     /// Opening size of a new Mac window. A request, not a limit: defaultSize caps the window on Catalyst (docs/mac-app.md).

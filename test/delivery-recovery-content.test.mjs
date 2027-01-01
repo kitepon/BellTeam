@@ -15,12 +15,12 @@ test('saved recovery retains image bytes and call identity without a content-typ
   const bots = new Map([['bot-sender', { id: 'bot-sender', name: 'Sender' }],
     ['bot-target', { id: 'bot-target', name: 'Target' }]])
   const assets = new MessageAssets({ root })
-  const logPath = join(root, 'messages.jsonl'), calls = [], turns = []
+  const logPath = join(root, 'messages.jsonl'), calls = []
   const recovered = {}, closed = {}, access = []
   let initial = true, nextId = 'image-bot'
   const messenger = new BellTeamMessenger({ bots, assets, logPath,
     deliveryId: () => { assert.ok(initial, 'recovery must reuse the saved ID'); return nextId },
-    requireAccess: input => { access.push(input) }, onTurnEnd: value => turns.push(value),
+    requireAccess: input => { access.push(input) },
     transport: {
       async reconcileLaunch(bot, request, target) {
         calls.push({ kind: 'reconcile', bot: bot.id, request, target }); return recovered
@@ -37,7 +37,6 @@ test('saved recovery retains image bytes and call identity without a content-typ
         }
         assert.equal(options.recoveredExecution, recovered)
         await options.onStatus('running')
-        await options.onTurnEnd({})
         return { delivery: 'running' }
       },
     } })
@@ -82,7 +81,6 @@ test('saved recovery retains image bytes and call identity without a content-typ
       assert.equal(sent.text, initialCalls.find(call => call.options.queue.groupId === row.delivery_id).text)
       assert.equal(sent.text.includes('call_send'), row.call_reply_required)
       assert.deepEqual(sent.options.queue.call, { sessionId: 'original-call', event: row.call_event, seq: row.call_seq })
-      assert.equal(turns.at(-1).context, 'call')
     }
     assert.deepEqual(access.at(-1), { from: row.from, target: 'bot-target' })
   }

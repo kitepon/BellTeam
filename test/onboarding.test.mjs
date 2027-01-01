@@ -166,3 +166,21 @@ test('初期設定のコードも同じ専用respondへ一回だけ送り、設�
   assert.equal(f.calls.filter(call => call.args.action === 'respond').length, 1)
   assert.equal((await readFile(f.onboarding.path, 'utf8')).includes('synthetic-code-never-store'), false)
 })
+
+test('setup: every row of the machine, seen through what setup answers', async t => {
+  const f = await fixture(t), o = f.onboarding
+  const phase = () => [o.snapshot().phase, o.snapshot().complete]
+  // select_harness: nothing else moves it
+  await assert.rejects(o.start(), { code: 'SETUP_HARNESS_REQUIRED' })
+  await assert.rejects(o.complete(), { code: 'SETUP_GUIDE_REQUIRED' })
+  assert.deepEqual(phase(), ['select_harness', false])
+  await o.select('codex'); assert.deepEqual(phase(), ['authenticate', false])
+  await o.select('claude'); assert.deepEqual(phase(), ['authenticate', false])
+  await assert.rejects(o.complete(), { code: 'SETUP_GUIDE_REQUIRED' })
+  f.authenticate()
+  await o.start(); assert.deepEqual(phase(), ['ready', false])
+  await assert.rejects(o.select('codex'), { code: 'SETUP_ALREADY_STARTED' })
+  await o.complete(); assert.deepEqual(phase(), ['ready', true])
+  await assert.rejects(o.select('codex'), { code: 'SETUP_ALREADY_STARTED' })
+  await o.complete(); assert.deepEqual(phase(), ['ready', true])
+})

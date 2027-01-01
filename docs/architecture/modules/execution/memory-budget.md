@@ -34,23 +34,11 @@ Data flow: `diagrams show execution_memory_pressure`.
 
 ## State transitions (a507a)
 
-Two state machines meet at every delivery: the container's memory (what `memoryPressure` + `LaunchGate` read) and a seat (what Aiterm shows). Nothing is stored for either; each is recomputed from the cgroup and from Aiterm on every check or delivery.
+Two things meet at every delivery: the container's memory (what `memoryPressure` + `LaunchGate` read) and a seat (what Aiterm shows). Nothing is stored for either; each is recomputed from the cgroup and from Aiterm on every check or delivery, so neither is a state machine.
 
 ### Memory state
 
 `ratio` = cgroup anon / effective `max` (read every check, 2 s cache). `effective` = (anon + seats launched in the last 30 s x 0.75 GB) / effective `max` (what `LaunchGate.tight()` uses: a launch shows in the reading only after it ran). Default thresholds: `SOFT` 0.55, `HOLD` 0.70. No reading (`memory.max` is `max` with `limitGb: null`, or the files cannot be read) = `NORMAL`.
-
-```mermaid
-stateDiagram-v2
-  [*] --> NORMAL
-  NORMAL --> SOFT: ratio >= SOFT (seats launched, turns grow)
-  SOFT --> NORMAL: ratio < SOFT (early sleep and finished turns freed memory)
-  SOFT --> TIGHT: effective >= HOLD (more cold launches, or recent launches not yet in the reading)
-  TIGHT --> SOFT: effective < HOLD (the 30 s window passes, seats sleep, turns end)
-  NORMAL --> TIGHT: effective >= HOLD (a burst of launches: the recent-launch term alone can do it)
-  TIGHT --> NORMAL: effective and ratio fall below the thresholds
-  NORMAL --> NORMAL: no reading (unknown is not danger)
-```
 
 | State | What `IdleSessions` does | What a Lattice sweep prompt to a cold seat meets |
 | --- | --- | --- |
@@ -62,20 +50,7 @@ stateDiagram-v2
 
 Seat states: **never launched** (no Aiterm record), **hibernated** (record, no process; wakes by resume), **dead** (pane left, harness exited, e.g. OOM-killed; wakes by a fresh launch), **warm, turn running**, **warm, turn ended** (quiet: no background work, no child delivery, no pending Approval Box decision). The first three are COLD: a delivery has to launch or resume them in `wakeNow`.
 
-```mermaid
-stateDiagram-v2
-  state "cold (never launched / hibernated / dead)" as COLD
-  state "warm, turn running" as RUN
-  state "warm, turn ended" as QUIET
-  [*] --> COLD
-  COLD --> RUN: delivery from the Owner, a member, a room, a call or another schedule (wakeNow always launches; launched() recorded)
-  COLD --> RUN: Lattice sweep prompt while NOT tight (launched() recorded)
-  COLD --> COLD: Lattice sweep prompt while TIGHT (refused in wakeNow, nothing launched, nothing recorded as a launch)
-  RUN --> QUIET: the turn ends
-  QUIET --> RUN: any delivery (no launch: the seat is warm)
-  QUIET --> COLD: closeIdle (hibernate): SOFT or TIGHT at the next 15 s check; NORMAL after idleMinutes
-  RUN --> COLD: only by OOM kill or a stop (never by this budget: Aiterm refuses to hibernate a running turn)
-```
+`RUN` (a warm seat with a turn running) becomes cold only by an OOM kill or a stop, never by this budget: Aiterm refuses to hibernate a running turn.
 
 | Delivery from | Seat COLD, memory not tight | Seat COLD, TIGHT | Seat warm |
 | --- | --- | --- | --- |

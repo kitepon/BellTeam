@@ -6,9 +6,11 @@ export function createScheduleApi({ bots, rooms, scheduler }) {
     if (request.method === 'GET' && url.pathname === '/api/schedules') {
       await rooms?.refresh?.()
       const sources = []
+      // One members read for every Bot; a Bot it leaves out is read alone, so its error is reported as before.
+      const listed = new Map((await bots.listAllSchedules?.() ?? []).map(item => [item.id, item.schedules]))
       for (const profile of bots.values()) {
         sources.push({ kind: 'bot', id: profile.id, name: profile.displayName ?? profile.name ?? profile.id,
-          schedules: await bots.listSchedules(profile.id) })
+          schedules: listed.get(profile.id) ?? await bots.listSchedules(profile.id) })
       }
       for (const room of rooms?.values() ?? []) sources.push({ kind: 'room', id: room.id, name: room.displayName ?? room.name ?? room.id, schedules: [] })
       return json(response, 200, { sources })

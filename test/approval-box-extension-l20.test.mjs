@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createApprovalBoxExtensionCore } from '../src/approval-box-extension/core.mjs'
-import { keysOf, judgeReceipt, describeAction, UNKNOWN_REISSUE_MS } from '../src/approval-box-extension/operations.mjs'
+import { keysOf, judgeReceipt, describeAction, stepNext, stepState, UNKNOWN_REISSUE_MS } from '../src/approval-box-extension/operations.mjs'
 import { l20Fake, receiptReference } from './helpers/l20-fake.mjs'
 import { validateApprovalsEffect, validateApprovalsEffectResult } from '../src/approval-box-extension-protocol.mjs'
 
@@ -11,7 +11,7 @@ const decision = { id: 'K-L20AAA', title: '決めてください', context: '', 
   resume_phrase: 'x', history: [], source: { client: 'claude-code', session_label: 'ブレッディ / billing', requester: 'ブレッディ', requester_bot_id: 'bot-823b56e9', via: 'connector' } }
 
 // A fake Approval Box and a fake parent whose Lattice side is the L20 stand-in. send(params, mem) may throw after or instead of the write.
-function rig({ send = null, now = Date.now, charts = null, chartDelay = 0, scanBudgetMs } = {}) {
+function rig({ send = null, now = Date.now, charts = null, chartRead = null, scanBudgetMs } = {}) {
   const calls = [], reads = [], files = new Map(), mem = { ops: new Map(), writes: [], fail: () => false }, fake = l20Fake(mem)
   const client = { async call(_t, _m, path) { return path === '/v1/me' ? { status: 200, json: ME } : path.startsWith('/v1/decisions?') ? { status: 200, json: { items: [decision], next_cursor: null } } : { status: 200, json: decision } }, async *events() { await new Promise(() => {}) } }
   const effect = async (method, params) => {
@@ -19,7 +19,7 @@ function rig({ send = null, now = Date.now, charts = null, chartDelay = 0, scanB
     if (method === 'session.get') return { value: JSON.stringify({ token: 'kss_x', expiresAt: null }) }
     if (method === 'members.list') return [{ id: 'bot-823b56e9', name: 'ブレッディ' }]
     if (method === 'lattice.charts') return charts ?? [{ projectId: 'lattice', name: 'Lattice', createdBy: 'bot-823b56e9', coordinator: true }]
-    if (method === 'lattice.chart') { if (chartDelay) await new Promise(resolve => setTimeout(resolve, chartDelay)); reads.push(params.projectId); return { cards: [], edges: [] } }
+    if (method === 'lattice.chart') { await chartRead?.(); reads.push(params.projectId); return { cards: [], edges: [] } }
     if (method === 'lattice.link') return { schema: 'bellteam.lattice-link.v1', ...params, linked: true }
     if (method === 'seat.message') return { delivery: 'delivered', deliveryId: 'd' }
     if (method === 'lattice.ownerTask' && send) { const out = await send(params, mem, fake); if (out) return out }
@@ -88,10 +88,13 @@ test('L20 not dispatched on a reissue: the earlier send keeps its clock, so the 
 
 test('F9 scan: a cold chart cache is read over several ticks, so the decisions in the queue are not held for minutes (2026-12-12, 14 min after a child start)', async () => {
   const charts = Array.from({ length: 12 }, (_, i) => ({ projectId: `c${i}`, name: `C${i}`, createdBy: null, coordinator: i === 0, epoch: 'e', version: 1 }))
-  const h = rig({ charts, chartDelay: 30, scanBudgetMs: 50 })
-  const began = Date.now()
+  // The budget is a time requirement, so it is measured on the test's own clock: every chart read takes 30 ms of it, and reads in flight together overlap.
+  let t = Date.parse('2026-12-12T00:00:00Z')
+  const chartRead = async () => { const end = t + 30; await new Promise(resolve => setImmediate(resolve)); t = Math.max(t, end) }
+  const h = rig({ charts, chartRead, now: () => t, scanBudgetMs: 50 })
+  const began = t
   await h.tick()
-  const first = Date.now() - began
+  const first = t - began
   assert.ok(h.rows().some(row => row.decisionId === decision.id), 'the decision of this tick is linked before the scan')
   assert.ok(first < 12 * 30, `the first tick read only part of the charts (${first} ms)`)
   const afterFirst = new Set(h.reads.filter(id => id.startsWith('c'))).size
@@ -151,4 +154,13 @@ test('L12 phase close: an answered own approval-k plan has its phase main closed
     t += 10 * 60_000; await h.tick()
     assert.equal(h.calls.filter(isClose).length, 2, 'closed once')
   } finally { Object.assign(decision, { status: 'pending', version: 1 }); delete decision.answer }
+})
+
+test('L20 step machine: sent once planned, sent again only when due with the action present, and NOT_DISPATCHED agrees with the saved fields', () => {
+  const due = { type: 'TICK', action: true, issuedAt: 0, now: UNKNOWN_REISSUE_MS }
+  assert.deepEqual(stepNext('planned', { type: 'ISSUE' }), { state: 'issued', send: true })
+  assert.deepEqual(stepNext('issued', due), { state: 'issued', send: true })
+  for (const held of [{ ...due, now: due.now - 1 }, { ...due, action: false }, { ...due, issuedAt: undefined }]) assert.equal(stepNext('issued', held).send, false)
+  for (const invocations of [['a'], ['a', 'b']]) assert.equal(stepNext('issued', { type: 'NOT_DISPATCHED', sends: invocations.length }).state, stepState({ invocations: invocations.slice(0, -1) }))
+  for (const state of ['done', 'removed']) assert.deepEqual(stepNext(state, due), { state, send: false })
 })

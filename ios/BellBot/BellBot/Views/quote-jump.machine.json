@@ -1,0 +1,62 @@
+{
+  "id": "apple-quote-jump",
+  "version": "1",
+  "type": "parallel",
+  "description": "going to a quoted row of the conversation log; the reading position itself is the offset of the list and no state",
+  "states": {
+    "request": {
+      "initial": "none",
+      "states": {
+        "none": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when a quoted row is asked for",
+          "on": {
+            "REQUESTED": {
+              "target": "waiting"
+            }
+          }
+        },
+        "waiting": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the row is in the list; the newest request replaces an older one",
+          "on": {
+            "FOUND": {
+              "target": "none"
+            }
+          }
+        }
+      }
+    },
+    "motion": {
+      "initial": "resting",
+      "states": {
+        "resting": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when an animated scroll to a row starts; a row that is in place already starts none",
+          "on": {
+            "STARTED": {
+              "target": "jumping"
+            }
+          }
+        },
+        "jumping": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the animation ends, the person scrolls, sends or goes to the latest row, or the rows are replaced as a whole; rows that arrive meanwhile aim it again",
+          "on": {
+            "ENDED": {
+              "target": "resting"
+            }
+          }
+        }
+      }
+    }
+  }
+}

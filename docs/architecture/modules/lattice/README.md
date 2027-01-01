@@ -62,7 +62,7 @@ Removed by a102: the charts-root scan and `.lattice` checks, the per-chart `disp
 | L6 | apps -> body API -> facade -> child | `charts {}`, `chart {projectId}`; SSE: `refresh {projectIds}` every `nextRefreshMs` while subscribers exist | Snapshot pushed whole on each change. The snapshot's `focus` is the first tree of the one [tree order](#tree-order); every client draws it as given and has no order of its own |
 | L6a | child list -> K1 catalogue and existing chart memos -> apps | K1 gives current chart ids, names, creators and tokens. Return the last projection per chart, or an unavailable row when none exists. If an unread chart could affect the one-chart auto-open decision, wait for the background read up to 30 s and answer with the real counts; refuse with the retryable 503 only when fewer than two nonempty charts are read by then or the child quiesces. The catalogue and one roster read are the only I/O on the list response path. **Kept catalogue** (Stage-4 F54, r2): `cli.mjs` keeps one K1 answer and serves this list from it at once (stale-while-revalidate); only with no kept copy does the list wait for a K1 read. Every other K1 read (`nudge`, `deliver`, `blockers`, name and creator) is fresh and replaces the copy. A write no longer drops the copy: when a writing call ends (every `run` that `latticeRunReads` does not call a read, except the receipt read `todo operation show`; `chart set`, `chart repo bind|sync`), only the written chart's row is brought up to date in the background: its change token by K2 (`charts source --project <id>`, concurrent writes share one process), and its name from the `chart set --name` that just succeeded. From the write's start until that answer the row's token is unknown (never the old one, so a chart read made meanwhile is not stamped with it): the list leaves that row's `version` out without probing, and the refresh asks K2. Every K2 answer of the child brings kept rows up to date; one is applied only if no later write of that chart started or ended since it was asked. The copy is dropped, so the next list waits for a full read, when: a write that did not fail hits a chart the copy does not have (a new chart must show at once, with Lattice's own name and creator); the K2 read fails or answers `null` for a kept chart; or a background full read fails (the list then reports the error as before). A full read that started before the drop is neither kept nor joined; an older read never replaces a newer copy; charts written after a kept read began are re-read by K2. A background full read starts when a list finds the copy 90 s old and no K1 read is running: the 60 s sweep's own read normally replaces the copy first, so it is the full sweep, and an open screen adds reads only while the sweep is off. Shortcut: a write can move the token of a linked chart (cross-chart 接続); that row follows at the next full read (up to 90 s), so its `version` mark can lag that long. A write made outside this child (operator only) shows up to 90 s late. State: none -> (full read) kept; kept -> (own write of a listed chart) kept, row re-read; kept -> (new chart written, K2 or background read failed) none; kept -> (90 s, a list) kept, full read in the background; child restart -> none. Every state leaves by itself. | List callers with no kept copy join the K1 read that is already running; other K1 / K2 probes share a child within one turn, or by joining a running one (L4a, L4b). The child takes the roster within the root and then refreshes projections through the same bounded pool as every other multi-chart read (`pool`, up to 16 at once), coordinator first, outside the root, with no effects. It used to read one chart at a time: on a cold boot, under the setup load of 25+ seats, the serial reads did not reach two nonempty charts within the 30 s wait and the first list was refused `LATTICE_LIST_UNREAD` (BugHub bug-875b8287f496-r9, Body 8bb615dd 2026-12-17 14:36Z; the next list answered 200 after 29.6 s). The 30 s wait, the two-nonempty-chart rule and the refusal are unchanged. The latest catalogue replaces pending refresh input. List projection flights are separate from foreground SSE flights. Quiesce/disconnect pauses the list worker and cancels its queued or active CLI read before draining root calls; resume permits the next list to restart the refresh. |
 | L7 | child -> Lattice CLI (K4) | a seat `run` with `name`: `lattice chart set --name <name> --json` with `LATTICE_SEAT_ID=from`; a rename alone needs an existing chart (K2 null -> `LATTICE_CHART_NOT_FOUND`); with a command, the name is set only when that command made the chart (it did not exist before the call) and succeeded, so a refused command never leaves a named empty chart, and a name carried by a later ordinary call (a status, a todo add) never overwrites an existing chart's name (Owner 2026-11-28: six charts became `x`). A `name` that is exactly a command word (`SEAT_COMMANDS`) while `args[0]` is not one is refused before any lock or read: `{exitCode:1, result:{code:'LATTICE_NAME_IS_COMMAND', next_action}}`, nothing written, resend with the word in `args` and no `name` (named protection: overwriting an existing chart name; `session-context` sent as `name` renamed a chart on 2026-12-07). So an existing chart cannot be renamed to exactly one of these words. The creator is Lattice's (`created_by`, the seat whose run created the store, never overwritten) | Lattice keeps both in its store (`.lattice/chart.json`, Lattice 0.101.0); BellTeam reads them from K1 |
-| L8 | child -> Lattice CLI (K7) | before a seat run on a code chart, at most every 120 s: `lattice chart repo bind --url <url> --branch <branch> --json` once per child generation, then `lattice chart set --no-code-lane approval-box --json` once per child generation (a234; the bellteam chart carries the Owner-wait lane so enforced start gates 1-3 do not hold 決裁箱 tasks; `lattice.chart_set_result.v1`, idempotent), then `lattice chart repo sync --json` -> `lattice.chart_repo_result.v1` `{status: current/synced/dirty/diverged/failed, tip, accepted_tip, sensor, failure?: {step, message}}` | Lattice owns the checkout, git and sensor: depth-1 fetch the first time and without depth after (history stays connected, 0.107.0), fast-forward only from `accepted_tip`, never reset or force (K7). Only `bellteam` is a code chart (`CODE_CHARTS`). A status other than current/synced is one log line `lattice-code <id> <status> [step]`; the seat command runs on the checkout as it is |
+| L8 | child -> Lattice CLI (K7) | started by a seat run on a code chart and not awaited (no write waits for the fetch and sensor sync; the drain does), at most every 120 s: `lattice chart repo bind --url <url> --branch <branch> --json` once per child generation, then `lattice chart set --no-code-lane approval-box --json` once per child generation (a234; the bellteam chart carries the Owner-wait lane so enforced start gates 1-3 do not hold 決裁箱 tasks; `lattice.chart_set_result.v1`, idempotent), then `lattice chart repo sync --json` -> `lattice.chart_repo_result.v1` `{status: current/synced/dirty/diverged/failed, tip, accepted_tip, sensor, failure?: {step, message}}` | Lattice owns the checkout, git and sensor: depth-1 fetch the first time and without depth after (history stays connected, 0.107.0), fast-forward only from `accepted_tip`, never reset or force (K7). Only `bellteam` is a code chart (`CODE_CHARTS`). A status other than current/synced is one log line `lattice-code <id> <status> [step]`; the seat command runs on the checkout as it is |
 | L10 | child (inside root `run`) -> parent effect -> messenger | When a seat's write returns Lattice's `notices` (0.90.0: `done`, `retire`, `unblock`, `phase accept`, `phase close-unaudited`, `dependency disconnect`), each notice goes to its recipients: every `waiting[].agent` (Lattice 0.92.0; since 0.104.0 the mark is the 優先接続, `todo connect priority`, old `todo wait`) that equals a roster Bot id (not deleting), minus the notice's `acked_recipients` (already informed when an earlier waiter set was acked): effect `messages.send {from, target, message}` per recipient (from = the seat Bot that wrote; <= 4000 chars). Owner ruling 2026-11-12: a notice is information, never an order: the text says the task can start now (prerequisite done), that whether and when to start is the lane's call, the done condition, and Lattice's `next_action` only "for reference, if you start it". Delivery rule (Owner ruling via Snow White, 0.92.0): a notice with `waiting` is always delivered and wakes each waiting roster Bot; its text names the wait (since, reason) and, to a waiter that is not the lane, says the lane starts it and the wait ends when the task starts or is retired. A notice without a waiting roster Bot is sent to nobody and acked (plain notices abolished 2026-11-13, module-prompt: the 1-minute sweep prompts the idle lane instead); the lane is a recipient only when it set its own waiting mark. Each send -> `{delivery, deliveryId, code?}` from `messenger.sendmessage`, the same path as the `sendmessage` tool (Trony ruling 2026-11-12; waking a sleeping seat is the messenger's). The writing Bot is never sent to (the notice is in its own result) and counts as informed. Recipients that are not roster Bots (`owner`, `main`, names) are never sent; a notice with no roster recipient at all is acked with nothing sent. A seat's own `todo notice list|ack` is not a release write and is passed through untouched | Delivery never changes the seat's result. At most 50 sends per root call (`NOTICE_SLICE`) |
 | L10b | same relay, R3 (Owner 2026-12-05, plan lattice-connect-push-bellteam-20261205/f2): a lane is told at once only when the reminder of the chart of its task is OFF | Lattice 0.120.0 notices `kind: "connection_settled" \| "connection_removed"` (addressed to the WAITING task: `project_id` = the waiting chart, `lane`, `reason` target_done \| target_removed \| target_retired \| target_reopened \| target_content_changed, `summary`; also in `todo notice list` of the waiting chart) and startable notices. The relay reads `reminders.read` once per call (effective value: the chart's own switch, else the default, L25); OFF -> `messages.send` of the notice's `summary` (connection) or the startable text to the lane Bot (a lane that is no roster Bot gets nothing; the 1-minute sweep prompts it or the chart creator); ON -> acked with nothing sent, the sweep prompts within a minute. 優先接続 waiters keep their startable notice either way; audit findings (L10a) follow their own rule. A failed or unreadable `reminders.read` counts as OFF (a notice too many, never one lost). Ack runs on the waiting chart (`notice ack --lane`). | Same retry rules as L10. |
 | L10a | same relay, notices with `kind: "audit_finding"` (Lattice i2, Snow White ruling 2026-12-05; Owner: audit open trees on every chart write, notify only the task owner, who reports to the chart owner, one route = this relay, never the per-minute nudge) | `notices[]` of a write result and `todo notice list --json`: `{notice_id, kind, plan_key, task_id, title, lane, finding (unused_output \| duplicate_result \| goal_not_declared), why, proposed_change, related_task_ids, chart_owner, summary, waiting: [], waiting_digest}`. The recipient is the Bot of `lane` (the writing Bot is skipped as in L10); a lane that is not a roster Bot and not `owner` falls to `chart_owner` (the L14 lane rule); `owner` and unknown lanes are acked unsent. The message is `summary` behind "Lattice audit finding (advice, not an order) on chart <id>:". Ack as L11 (`--lane`, notice_id; one ack once the recipient accepted). A notice without `kind` or `startable` takes the waiter path unchanged. Advisory: nothing blocks, BellTeam judges no finding | Same state as L10/L11 (Lattice keeps the unacked list; the child keeps the covered set in memory) |
@@ -71,7 +71,7 @@ Removed by a102: the charts-root scan and `.lattice` checks, the per-chart `disp
 | L13 | facade -> child root `nudge {}` (with a reminder store) or `{projectIds: []}` (without one) | The compatible body passes `nudgeMs: null`. The arming body uses the facade’s existing 60 s default after [verified cutover](#reminder-rollout-order). One unref’d timer queues a sweep and re-arms after it settles, independent of subscribers. For `{}` the child reads the switches itself at execution (`reminders.read`, L25: the chart's own value, else the global default, ON until the Owner changes it) and applies them to the one K1 list of the sweep; with every switch OFF and no process wait it prompts nothing (the late-task notice of L32 does not read the switch and still lists and reads every chart). A `{projectIds}` request (an older body) is intersected with that list, without reading the switches. Both the Bot sweep and the Owner-lane hand-over operate on that set. | Before `startedAt + 3 min` (a509) or for an empty set the child returns zero counters and skips the sweep and delivery (the late-task notice of L32 still reads every chart after the 3 minutes). Each new child generation starts a new 3-minute warm-up so cut turns can resume first. An older protocol rejects the changed request. A failed store read or root call ends this tick and the timer tries again on the next tick. An already dispatched sweep can finish after the setting changes. Immediate priority notices (L10-L12) use their own path. Tree order (Owner 2026-12-19, Lattice plan tree-order-severity-20261219, d1; supersedes the 2026-12-18 oldest-goal order): the nudge never works an order out and never sorts by severity itself; it follows [the tree order](#tree-order). Each `next_ready[i]` carries `tree_rank` (0 = the orange tree of its chart), `tree_severity_rank` (0|1|2) and `tree_goal_created_at` (ISO 8601 or null) of the first tree containing it. The memo keeps it beside the ready set (`projection.focus`, never in the app snapshot). A Bot's startable tasks of every chart are listed sorted by `(tree_severity_rank, tree_goal_created_at with null last, tree_rank, projectId, plan key, task id)` (`tree_rank` is chart-local, so across charts the first two fields decide; audit TO-01), after its in-progress tasks. The message never names a task to start (Owner 2026-12-29): it lists the Bot's tasks and the Bot, or its clone, chooses; only finishing in-progress work first is asked. A read without `tree_rank` (Lattice before the tree-order release) falls back to the previous key `(severity_rank, goal_created_at with null last, plan key, task id)`; readiness and the exclusion of tasks waiting on a predecessor or open 接続 are unchanged. |
 | L14 | child memo -> nudge.mjs | No `todo nudge`: the sweep reads each enabled chart's projection through the same memo sync as `charts` (L4, display read, re-read when the chart's token moved; a chart whose read fails is skipped and counted `failed`). Per card: `in-progress`, or `ready` (pending and listed in Lattice's `next_ready`, K9: Lattice decides whether a task can start, the module computes no readiness of its own; Owner 2026-11-14, a448, after a prompt said "can start" for a task whose predecessor added by `todo add --before` was unfinished), and not `blocked`/`done`/`retired`. Target = the card's lane resolved as the projection does (a roster Bot id or name, not deleting); `owner` goes to L18; any other lane (empty, a deleting Bot, or an id that is no roster Bot: Lattice takes any lane id, Snow White 2026-11-15) goes to the chart's creator (K1 `created_by`, a roster Bot) as a reassign entry (task a145, Owner 2026-11-15: 「こんなに工程があるのに、動いてるやつが少ない…催促で動くんじゃないんだっけ」; production had ready cards in lanes `bughub-host-vault-worker`, `olrw-apple-claude-20261031`, `execution-only-swap` unprompted for hours to days); no creator Bot -> logged `lattice-nudge-lane <project> no-creator` once per chart per tick, and the chart leaves that state when its creator is set (K4) or the card is reassigned. The reassign warning about one card reaches its creator ONCE (task b25, Trony 2026-11-15: Shiratsuru's `mac-bench` card warned her three times in minutes, each delivery starting a turn): the child keeps the delivered warnings in memory (key chart/plan/task/lane/state -> creator), sends again only when the card changes (state or lane) or leaves and re-enters the warning, and an unaccepted send is retried at the next sweep; a child restart warns once more. Per verified `audit_pending` phase (`projection.auditPending`, sweep-internal from verified `member.phases` in `gate_ready`/`reviewing`/`rejected`, `auditRequired = coordination.mode === 'enforced' && gate_policy === 'heavy'`): target = `laneOf(phase.owner)` (member `created_by.agent`, the plan genesis creator Lattice adds to each `store.members[]` of the compact/open read, absent before that release -> `coordination.declared_by.agent`; never `activity.first.agent`, which a revision restarts and which named a worker, Rapi's report 2026-12-06) falling back to `laneOf(createdBy)`; Owner-lane or no roster Bot logs `lattice-nudge-lane <project> no-creator` once per chart per tick without prompting. `audit_pending` phases share the Bot's ONE sweep message, enter its `again` backoff signature (`project/plan/phase/status/ar|a`), and are re-checked in `core.mjs` `fresh()` right before send (dropped if closed or if the chart read degraded). The lane/owner Bot's own prompt repeats every sweep (subject to `again` backoff) by design. Lattice adds nothing and the module adds no other condition | Read-only; nothing is recorded |
 | L15 | child -> parent effects | `turns.lastEndedAt {botIds}` -> `{endedAt: {<id>: epoch ms | null}}` (optional effect, separate from `turns.read` so mixed versions stay valid; Trony 2026-12-20 NC-01..NC-04). `turns.read {botIds}` -> `{turns: {<id>: 'working'|'idle'|'unknown'}}` (`transport.runningState(id)`: `working` while a turn runs (native read, or a turn BellTeam itself follows) or the Bot has its own background work (a process its CLI started, or a pending subagent result) that is not on the Owner-approved exclusion list (task a41); a schedule never makes a Bot read `working`, Owner ruling 2026-11-14, task a72); for each lane Bot that is not `working` (`unknown` or a failed read is prompted): ONE `messages.send {from: 'scheduler', target, message}` per Bot per tick (<= 4000 chars, the send contract; Epinel gate: never more than one message). Post-turn cooldown: a lane Bot whose last turn ended less than `POST_TURN_COOLDOWN_MS` (60 s) ago is skipped as `post-turn-cooldown` (batch read before the cap check, and again right after the per-Bot `turns.read` recheck); `null`, an `endedAt` in the future (clock stepped back), a failed read or an old body never skip (fail open); it self-exits by elapsed time; 優先接続 notices are outside the sweep and stay immediate. Task lines that would pass 4000 are left out and the message ends with `... and N more of your tasks are in progress or can start: see \`lattice status\` on each chart.`). Text (English): `Lattice: you are not running, and you have tasks in progress or tasks that can start (every prerequisite is done). Work on at least one now: continue in-progress tasks first. Run `todo start` before working on a task.` and a few lines telling a Bot with nothing it can move that its chart setup is wrong (wait not linked, or still in-progress): do not just reply "waiting"; link per common rules SECTION waiting (Other AI work needs a 前工程 or cross-chart task 接続. Owner judgment, device action or input needs an approval-box 前工程 and exactly one Approval Box card (request_decision). External review or a fixed time needs a schedule 接続 and no card.) and `todo retract` an in-progress task so it returns to pending (Snow White f1 2026-12-07, Owner-approved; Tronie 2026-11-28, Owner-approved: the CLI how-to the head used to carry repeated those rules; the first-line prefixes `Lattice: you are not running` and `Lattice: on charts you created` stay, `SWEEP_PROMPT` in `src/aiterm-transport.mjs` matches them; the `audit_pending` section head also starts with `Lattice: you are not running` so an `audit_pending`-only prompt matches `SWEEP_PROMPT` too). Then one line per task, grouped by chart, in-progress first: `<plan>/<task> 「title」: in progress|can start`, with no command. Reassign entries (L14, a145) follow in the same ONE message under their own head (the start head is left out when the Bot has only those): the tasks on charts it created are in progress or can start but their lane is no Bot or the Owner, so nobody is prompted; give each to a member Bot id or `owner` (`plan show --json`, change the lane, `plan revise`; or `todo retire` and `todo add --lane`); one line each `<plan>/<task> 「title」: lane "<lane>" is not a Bot` (or `lane is empty`). Every tick repeats it while the condition holds (Owner: 1 minute). Back-off (Tronie 2026-11-28, Owner-approved): a Bot whose prompted entries are unchanged since its last accepted prompt (the same set of `project/plan/task/state` keys, news and reassign lines included) is prompted again after 1 min, then 5 min, then 15 min (cap 15); any entry added, finished or changed resets it to 1 min, and a tick with no entry for it forgets it. Kept in memory per child generation (like the reassign warnings; a restart prompts once at once). Claude cap (Owner 2026-11-28 rate-limit order via Tronie; both Claude accounts hit their limits): each tick the sweep reads `claude.load {}` -> `{cap, claude: [ids of Claude seats], working: [ids of those working], geminiWeb?: [ids]}` (BellTeam's own facts: `harness === 'claude'` of the roster and the same `runningState` as `turns.read`, never the usage API, which answers 403/429; `cap` = env `LATTICE_CLAUDE_CAP`, a positive integer, default 5). A lane Bot that is a Claude seat and not `working` is prompted only while `cap - working - (prompts accepted this tick)` is above 0; at or above the cap it gets nothing this tick, counts `skipped`, and the next tick asks again (self-exit: the seats finish, or the cap rises). Below the cap the free places go to the fairest first: the Claude lane Bot prompted longest ago (never prompted first; kept in memory per child generation). Other harnesses, seats already working, and every other path (Owner messages, sendmessage, rooms, calls, startable notices and 優先接続 news L10, schedules, Approval Box answers, mid-turn inserts) are not counted or limited. A failed `claude.load` (old body, error) prompts as before, with no cap;  a capped tick is logged `lattice-nudge-cap <working>/<cap>`. `geminiWeb: [ids of gemini-web seats]` is optional (`harness === 'gemini-web'`, not deleting; Owner 2026-12-16): the child sends such a Bot the web text of `nudgeMessage`: plain words only, no `lattice ...` command, flag, JSON arg array or tool-argument syntax anywhere (a task line reads `can start`, a phase line `accept the phase` / `reject it and say why`, the omission line asks the `lattice` tool for each chart's status, the process-wait tail names `extend_process_wait` / `cancel_process_wait` / `list_process_waits` without braces), and omits the Approval Box and schedule routes ("Gemini Web: natural language only" below); an absent `geminiWeb` (old body, error) is the standard text for every Bot. | Reserve every nonempty section header and omission count before fitting lines to 4000 UTF-16 units. Sweep → child stderr → module-stderr/lattice.log (ML01–05): one decision per candidate Bot (working at batch/recheck, again-window, cap, no-open, prompted with delivery, or not accepted with delivery/error symbol and message length). No message text or raw exceptions. Only acceptance advances backoff; refusal retries next tick. |
-| L16 | Owner app -> body API -> facade -> child root `blockers {}` | per chart listed by K1 (up to 16 at once, pool as L4; no lock: a read) `lattice todo blockers --json` (Lattice 0.96.0) -> `bellteam.lattice-blockers.v1` (contract: Public contract, Stops). Chart name and creator from K1. A chart whose read fails is listed in `unreadCharts` and logged `lattice-blockers <id> <code>` | Read-only; nothing cached |
+| L16 | Owner app -> body API -> facade -> child root `blockers {}` | per chart listed by K1 that may hold a stop (up to 16 at once, pool as L4; no lock: a read; a chart whose memo is current with that K1 token, verified, not dirty, complete and without a `blocked` card answers no stop and starts no process) `lattice todo blockers --json` (Lattice 0.96.0) -> `bellteam.lattice-blockers.v1` (contract: Public contract, Stops). Chart name and creator from K1. A chart whose read fails is listed in `unreadCharts` and logged `lattice-blockers <id> <code>` | Read-only; nothing cached |
 | L17 | Owner app -> body API -> facade -> child root `unblock {projectId, stopId}` | under the chart's run lock: `todo blockers --json` again, find `stopId`; absent -> `already-gone`; present -> `lattice todo unblock --plan P --task T` with env `LATTICE_SEAT_ID=owner` (no other args, no input) -> exit 0 = `removed` (`unchanged: true` -> `already-gone`, `TASK_NOT_FOUND` / `PLAN_NOT_FOUND` / no chart -> `already-gone`), any other refusal -> `refused {code, reason}`. The result's notices go out as L10 with `from: 'scheduler'` (the messenger refuses `owner` as a sender). The chart's memo is marked dirty, so its subscribers get the new snapshot | Named protection (privilege escalation: an Owner-named write): `owner` reaches `LATTICE_SEAT_ID` only from this route; a seat's `from` is always its Bot id (L1) |
 | L18 | child -> record -> parent effect `messages.send` -> chart creator Bot (which files the Approval Box request) | Owner: 「決裁箱連発すんなよ。決裁箱に出した記録もつけてスクリプトで判断しろ。」 Owner 2026-11-14 (bug): 「基本的にLatticeから送ってくる決裁箱の内容が全然わからん。何を決済して欲しいのか全然わからん。」 Lattice files nothing to the Approval Box itself: a script cannot write the card the Approval Box instructions require (title = what to decide in one sentence; background = reason and impact first; plain words in the user's language; each option says what happens after it; what is to be approved, e.g. a draft, on the card), and chart rows are English (voice.language), so the old script card showed the English title and design memo raw and duplicated the Bot's own request. Each tick, every Owner-lane card that is `in-progress` or `ready` (L14) with no record under `<project>/<plan>/<task>` is handed ONCE to the chart creator Bot (K1 `created_by`, a roster Bot): `messages.send {from:'scheduler', target: creator, message}` (English) naming the task and asking it to make sure exactly ONE Approval Box request (`request_decision`, its own) exists for that decision, written to those instructions (none if it or the Bot that added the task already filed one), to record the Owner's answer on the chart (`todo start` unless in progress, then `todo done`; or `todo note`) and to `cancel_decision` its request if the task is retired or done first; the hand-over also says who closes the card (Trony 2026-11-16, a189; text corrected 2026-12-05, task handover-text-flora): a request filed with the asked session_label is attached (extension L8) and driven by the extension, which starts and closes the task on his decision and only notes a 'not yet' answer (extension, task hold-answer-delta: a free-text answer or an option id hold, wait, later or not-yet; any other option closes the task, so the filer gives a 'not yet' choice one of those ids); the Bot closes it by hand only when it filed no request with that label; a card the extension drives (a link row) is skipped here; after a noted answer the filer closes (`todo done`) or keeps the task by what the Owner said, and a hand close while the row is still linked shows as diverged (extension L6). Accepted delivery -> record `{projectId, plan, taskId, title, status:'asked', askedAt}` written atomically (temp + rename) before the next card; the nudge result counts it in `filed`. The hand-over asks the creator to set the request's session_label to `Lattice <project> <plan>/<task>`, so the answer that reaches it names the task. No reminder (task a211, Owner 2026-11-16 「毎時間ポーリングでAI起こすのは禁止では？」; this removed the hourly reminder of a145, which broke the common rules `waiting.bot` (formerly completion.no-idling: never a timed schedule just to check on another AI) and the Owner's 11/08 ruling that no timed wake watches a peer): the hand-over is the only message a handed-over task ever causes, sent once on the card's own state and never on a clock. The Owner's answer reaches the Bot that filed the request in its own conversation (Approval Box delivers it there), and that Bot records it; a card the extension drives (L20, lane `approval-box`) is closed by the extension itself. `remindedAt` is no longer written; a row that has it is read as before and keeps it. No creator Bot (none recorded, or not a roster Bot) -> logged `lattice-owner-ask <project> no-creator`; delivery not accepted -> logged `lattice-owner-ask <key> not accepted`; nothing is recorded and the next tick tries again | Named protection (Owner: no repeated filing): the record, one hand-over per task (`shortcut: a reopened Owner task is not handed over again; upgrade if the Owner asks for it`). Self-exit: `asked`, `routed` and `closed` are final and never block the sweep; a chart with no creator leaves the state when its creator is set (K4) |
 | L19 | child -> parent effects `decisions.read`, `decisions.cancel` -> messenger / Approval Box | Legacy: `open` records are requests Lattice itself filed before 2026-11-14 (old L18: `decisions.file` with the English title and memo). Each tick, every `open` record for a chart in the sweep: `decisions.read {decisionId}` -> `{status: 'pending'|'held'|'answered'|'cancelled', answer?: {optionId?, text?}}` (`GET /connector/v1/decisions/{id}`; through the P1 decision port `approvals.decisions.read(id)` ([decision-port.md](../approval-box-extension/decision-port.md), f24; before it `GET /connector/v1/decisions/{id}` with Lattice's own token); on `answered` P1 also marks the request fetched inside the call, once, so it shows the answer was collected). `answered` -> `messages.send {from:'scheduler', target: chart creator (K1 `created_by`, L7)}` with the task, the Owner's answer and the command to record it (`todo start` unless already in progress, then `todo done`; or `todo note`), then the record becomes `routed`. `cancelled` -> `closed`. The Approval Box no longer knows the request (P1 answers kind `GONE`, an id the hosted connection never filed or purged; since f24 an id filed on Lattice's own old connection is GONE too, because the secret pair and the token-path fallback are retired; the body throws `LATTICE_DECISIONS_GONE`, a490f) -> the record is dropped and logged `lattice-owner-gone <key>`, so the L18 hand-over below asks the chart creator once if the Owner-lane card is still `in-progress` or `ready` (before a490f: `REFUSED` was logged every tick and the record stayed `open`, so nobody was ever asked again). Still `pending` or `held` while the task has ended on its chart (card `done` or `retired`; Chime 2026-11-13: a retired Owner task left a live request with a "済んだ" button the Owner could not make sense of) -> `decisions.cancel {decisionId, reason}` (P1 `approvals.decisions.cancel(id, reason)`, the reason names the end in Japanese for the Owner) -> `closed`, nothing routed; a card not seen in the projection (unreadable chart) is never taken as an end. Still `pending` or `held` while the card is `in-progress` or `ready` and its chart has a roster creator Bot (the unreadable card the Owner reported, already pending) -> the record becomes `reask` (written before the cancel, so the intent survives a lost cancel reply or a failed later write; Epinel #1430) -> `decisions.cancel {decisionId, reason}` (reason in Japanese: the card was hard to read, `<creator name>` asks again in plain words) -> the record is deleted, so L18 hands the task to the creator in the same tick; one decision ends with one card, the Bot's. A `reask` record is read every tick like `open`: `cancelled` (the cancel took effect though its reply or the delete was lost) -> deleted and handed over; `pending`/`held` -> the cancel is retried; `answered` -> routed; an ended card -> cancelled as ended -> `closed`. No creator Bot (none recorded, or not a roster Bot) -> logged `lattice-owner-route <project> no-creator`, the record stays `open` until one exists | A failed read, cancel or refused send changes nothing; the next tick retries. `LATTICE_DECISIONS_UNAVAILABLE` (P1 kind `UNAVAILABLE`: not linked, 401, timeout, network, 5xx, or no `approvals` object at all) ends the tick's L18-L19 part (L18); any other cancel failure (P1 `REFUSED`, a `GONE` of a cancel, mapped to refused as before, or a body without `decisions.cancel`) skips that record only |
@@ -93,15 +93,12 @@ Removed by a102: the charts-root scan and `.lattice` checks, the per-chart `disp
 
 Live 2026-12-29: acks run one CLI process per lane (~6.5 s each) inside the root `run`, so they held the chart's write lane (91% busy; a `todo start` waited 12 min 57 s). The sends stay in the root call (effects exist only inside it); only the acks move. Lattice serializes ack sets itself (its own notices lock, host-local `.lattice/todo/notices/`), so an ack runs safely beside a write. The ack moves no chart token, so it bumps no write sequence and re-reads no kept row (L4a, L6a; also a seat's own `todo notice ack`).
 
-| State | Event | Next state |
-| --- | --- | --- |
-| idle | the sends of a call covered notices | running: one `todo notice ack` at a time, per lane, in arrival order |
-| running | more covered notices (same or another lane) | running: ids of a lane not yet started join one call; an id already queued or running is not queued again |
-| running | an ack succeeds or fails | the next queued lane; a failed one marks the chart pending (re-listed at its next run or generation, acked again with no second send) |
-| running | queue empty | idle |
-| running | `quiesce` / disconnect | the dispatcher waits for every chart's queue after the active root calls, as when acks ran inside them |
-| any | `exit` while a queue is running (a `resume` raced the quiesce) | refused `LATTICE_NOT_QUIESCED` |
-| running | child killed | the unacked notices stay in Lattice; the next generation's `deliver` lists and sends them again (as before) |
+**Write lane of a seat write** (live 2027-01-01: 5-9 s per `todo start` / `todo done` for a CLI of 2-4 s, and writes answered pending): the chart lock and the write lane cover the checks and the write CLI only. The chart re-sync of the diagram gate and the L10 notices follow, each in write order per chart and both before the write is answered. As soon as the CLI part ends the child sends the effect `lane.release {}` (inside the pending root call): `lattice-ipc.mjs` frees the child's lane, answers it itself (the body never sees it) and resolves `laneFree` on the parent call. A body that does not know the effect refuses it and sends the next write when this one is answered.
+
+- One `todo notice ack` runs at a time per lane, in arrival order. Ids of a lane not yet started join one call; an id already queued or running is not queued again. The states of a notice are [notice-delivery.machine.json](../../../../src/lattice/notice-delivery.machine.json).
+- A failed ack marks the chart pending: it is re-listed at its next run or generation and acked again with no second send.
+- `quiesce` / disconnect wait for every chart's queue after the active root calls. `exit` while a queue is running (a `resume` raced the quiesce) is refused `LATTICE_NOT_QUIESCED`.
+- A killed child leaves the unacked notices in Lattice; the next generation's `deliver` lists and sends them again.
 
 ### L26 entries never told
 
@@ -161,7 +158,7 @@ For either edge path, match successor (`target`) first and predecessor (`after`)
 
 The members writer owns schedule persistence. The integration assembly owns add after save and rollback. The Members scheduler adapter selects the completion mode from the fixed verb. The parent facade owns the queued job. Lattice owns the connection.
 
-| Event | Parent flow and state |
+| When | What the parent does |
 | --- | --- |
 | New or changed connection saved | Assembly calls `scheduler.runLattice(from, projectId, args)` once as the schedule owner. For `todo connect condition add` alone, the scheduler calls `facade.run({from, projectId, args}, {waitForCompletion:true})`. The option stays in the parent. |
 | Queued or dispatched | Keep the same job and lane through execution. Await its result without the seat answer timer, late seat notification or a second submission. A lane release alone does not establish success. |
@@ -173,7 +170,7 @@ Ordinary seat MCP pending and late delivery, task reads, explicit removal, settl
 
 ### Code charts (Trony assignment 2026-11-12; Owner: Lattice is not a plain table)
 
-A code chart is bound to its product repo so that Lattice's conflict check (`todo independence witness scaffold|declare|compile`) and code graph (`todo structure input|compile|realize`) read the real source. Since a102 the checkout, its git, the fast-forward and the sensor are Lattice's (K7, Lattice 0.101.0; L8): BellTeam only names the repo (`CODE_CHARTS`: `bellteam` -> `https://github.com/kitepon/BellTeam.git` `main`, Trony assignment 2026-11-12) and asks for a sync before a seat run on that chart, at most every 120 s, so a gate adoption is in the checkout at the next use. Lattice's sync fetches depth 1 the first time (later without depth, so history stays connected), fast-forwards only from its accepted tip, never resets or forces, and reports `dirty` / `diverged` / `failed` instead of touching someone's edits.
+A code chart is bound to its product repo so that Lattice's conflict check (`todo independence witness scaffold|declare|compile`) and code graph (`todo structure input|compile|realize`) read the real source. Since a102 the checkout, its git, the fast-forward and the sensor are Lattice's (K7, Lattice 0.101.0; L8): BellTeam only names the repo (`CODE_CHARTS`: `bellteam` -> `https://github.com/kitepon/BellTeam.git` `main`, Trony assignment 2026-11-12) and asks for a sync when a seat runs on that chart, at most every 120 s, without waiting for it, so a gate adoption is in the checkout once that sync ends. Lattice's sync fetches depth 1 the first time (later without depth, so history stays connected), fast-forwards only from its accepted tip, never resets or forces, and reports `dirty` / `diverged` / `failed` instead of touching someone's edits.
 
 ## AI stop (chart prompts while all AI is stopped)
 
@@ -191,24 +188,24 @@ Cause (read at BellTeam 744f7a373). `AiControl.paused` (`src/ai-control.mjs`) is
 
 The late answer of a seat's own write (`onLate`) is a result, not a chart prompt: it keeps today's path. `clones.dispatch` starts nothing while paused (`{spawnedCloneId: null}`). S3 serializes each row through the receipts' `claims` and re-reads it as `queued` before closing it, so an attempt still in flight cannot write `queued` over `stopped`.
 
-### State x event
+### Behaviour around a stop
 
-| State | Event | Next | What happens |
-| --- | --- | --- | --- |
-| running | sweep tick | running | today's sweep |
-| running | stop | stopped | nothing from this module; `promptedAt` kept |
-| stopped | sweep tick | stopped | S1 true: `again` cleared; return zero counters; no send, no filing, no record write |
-| stopped | a chart notice is due (Owner write during the stop) | stopped | send answers `stopped`; the chart is added to `unvisited`, notice stays unacked |
-| stopped | child or Body restart | stopped | stop is persisted by `AiControl`; `deliver` lists nothing and puts every chart in `unvisited` |
-| stop arrives mid-tick | next send of that tick | stopped | S2 answers `stopped`; `again`, news, reassign and notice records are not advanced; the tick ends there (no clone step) |
-| stop arrives after S2 passed, before the row is saved | resume | running | the row is `queued`: S3 closes it if repeatable, else delivered once |
-| stopped, repeatable prompt queued before the stop | resume | running | S3 closes it; the sweep makes the current one |
-| stopped, prompt with news / reassign / notice queued before the stop | resume | running | delivered once: it is not made again |
-| stopped | resume fails (`AI_CONTROL_SAVE_FAILED`) | stopped | rows S3 already closed are re-made by the sweep after a later resume |
-| stopped | resume | running | next tick (<= 60 s) drains `unvisited` and sends each idle Bot one prompt of the current state. A new `epoch` clears `again`, so a stop no tick saw does not leave a Bot inside its repeat window |
-| stopped | second stop request | stopped | no change |
+| When | What happens |
+| --- | --- |
+| a sweep ticks while AI is running | the usual sweep |
+| AI is stopped by the Owner | this module sends nothing of its own; `promptedAt` is kept |
+| a sweep ticks while stopped (S1 true) | `again` is cleared; zero counters are returned; no send, no filing, no record write |
+| a chart notice is due while stopped (Owner write during the stop) | the send answers `stopped`; the chart is added to `unvisited`, the notice stays unacked |
+| the child or Body restarts while stopped | the stop is persisted by `AiControl`; `deliver` lists nothing and puts every chart in `unvisited` |
+| the stop arrives mid-tick | S2 answers `stopped` to the next send; `again`, news, reassign and notice records are not advanced; the tick ends there (no clone step) |
+| the stop arrives after S2 passed, before the row is saved | the row is `queued`: on resume S3 closes it if repeatable, else it is delivered once |
+| resume, with a repeatable prompt queued before the stop | S3 closes it; the sweep makes the current one |
+| resume, with a news / reassign / notice prompt queued before the stop | delivered once: it is not made again |
+| resume fails (`AI_CONTROL_SAVE_FAILED`) | AI stays stopped; rows S3 already closed are re-made by the sweep after a later resume |
+| resume | the next tick (<= 60 s) drains `unvisited` and sends each idle Bot one prompt of the current state. A new `epoch` clears `again`, so a stop no tick saw does not leave a Bot inside its repeat window |
+| a second stop request | no change |
 
-Way out of every state: the Owner's resume. No timer and no stored state is added here.
+The way out of a stop is the Owner's resume. No timer and no stored state is added here.
 
 ## Seat clones (SC1, SC1b, SC3 lease)
 
@@ -290,16 +287,16 @@ The states are [retract-hold.machine.json](../../../../src/lattice/retract-hold.
 
 The parent answers `PENDING` while this child call still runs, so `confirm` follows the real end of a pending write.
 
-State of one (clone, task) binding as Lattice drives it:
+One (clone, task) binding, as Lattice drives it:
 
-| State | Event | Next |
-| --- | --- | --- |
-| none | `bind` refused | none (start refused) |
-| none | `bind` outcome unknown (timeout) | none (`unbind`, start refused) |
-| none | `bind` ok | unconfirmed |
-| unconfirmed | start exit 0 | confirmed |
-| unconfirmed | start refused | none (`unbind`) |
-| unconfirmed | outcome unknown, child stopped, or `confirm`/`unbind` lost | unconfirmed; seat-clones confirms or drops it (contract §5.3) |
+| When | What the binding becomes |
+| --- | --- |
+| `bind` refused | none (start refused) |
+| `bind` outcome unknown (timeout) | none (`unbind`, start refused) |
+| `bind` ok | unconfirmed |
+| the start of an unconfirmed binding exits 0 | confirmed |
+| that start is refused | none (`unbind`) |
+| outcome unknown, child stopped, or `confirm`/`unbind` lost | stays unconfirmed; seat-clones confirms or drops it (contract §5.3) |
 
 ### tasks.state
 
@@ -311,13 +308,13 @@ State of one (clone, task) binding as Lattice drives it:
 
 A clone that leaves writes one note on each task it held. The note that can never be written must end as a refusal, or the clone stays in `integrating` and asks every tick. Lattice archives a plan when its last task closes, so the clone that closed it finds `PLAN_ARCHIVED`.
 
-#### Fold note state
+#### Fold note answers
 
-| State | Event | Next |
-| --- | --- | --- |
-| integrating | `{ok:true}` | note recorded; the clone goes on |
-| integrating | refusal (`CHART_NOT_FOUND`, `STORE_UNINITIALIZED`, `PLAN_NOT_FOUND`, `NOTE_TASK_NOT_FOUND`; CLI `PLAN_ARCHIVED` is answered as `PLAN_NOT_FOUND`) | diagnostic, note dropped; the clone goes on |
-| integrating | any other failure, restart | integrating; asked again next tick |
+| Answer to the note | What the clone does |
+| --- | --- |
+| `{ok:true}` | the note is recorded; the clone goes on |
+| refusal (`CHART_NOT_FOUND`, `STORE_UNINITIALIZED`, `PLAN_NOT_FOUND`, `NOTE_TASK_NOT_FOUND`; CLI `PLAN_ARCHIVED` is answered as `PLAN_NOT_FOUND`) | diagnostic, the note is dropped; the clone goes on |
+| any other failure, or a restart | keeps integrating; asked again next tick |
 
 `PLAN_ARCHIVED` travels as `PLAN_NOT_FOUND` so the port values do not change and an older body accepts the answer. Reads are not affected: `todo show` answers for an archived plan.
 
@@ -325,27 +322,11 @@ A clone that leaves writes one note on each task it held. The note that can neve
 
 Without `BELLTEAM_ROOT` the core reads `/srv/bellteam`, so on a container seat a test would follow the live diagram-gate config and write live ledgers. Every lattice test that builds the core imports `test/helpers/no-live-root.mjs`.
 
-#### Test root state
-
-| State | Event | Next |
-| --- | --- | --- |
-| live root (default) | helper imported | isolated: gate off, no ledger |
-| isolated | test sets its own root | that root |
-
 ### Every seat started before a clone (goal diagrams, clone-all-started)
 
 The one set for the goal across lattice, seat-clones, execution and body (Owner 2026-12-31 22:07 JST; contract `bot-7b140b27:docs/clone-all-started-contract.md` with audit conditions C1-C6). A new clone is created only when every existing seat of the Bot, the main seat included, has started a task. No time value decides it.
 
-#### All-started state
-
 The seat-clones module runs this decision ([its diagrams](../seat-clones/module.c4)).
-
-| State | Event | Next state |
-|---|---|---|
-| Waiting | main not started, a clone not started, or chart unreadable | Waiting |
-| Waiting | every seat started, standby usable | Reuse |
-| Waiting | every seat started, no standby | Spawn |
-| Reuse or Spawn | the clone has no task yet | Waiting |
 
 | Main seat | Clones | Next |
 | --- | --- | --- |
@@ -364,35 +345,22 @@ A clone has started when one of its keys is `in-progress`, or is confirmed and n
 
 The one set for the goal across lattice, seat-clones and body (Owner 2027-01-01 06:42 JST; contract `bot-7b140b27:docs/clone-prestarted-task-contract.md` with audit conditions C1-C5). seat-clones starts one ready task under the clone's session before it launches the clone or sends to a standby one.
 
-#### Prestart state
+#### Prestart rules
 
 One task and the clone that is to do it.
 
-| State | Event | Next |
-| --- | --- | --- |
-| ready, no holder | `tasks.start` accepted (`status` `in-progress`) | in progress under the clone's session, lease confirmed |
-| ready, no holder | refused by the gate or Lattice, or a function split (`pending`, `FUNCTION_SPLIT_HELD`) | unchanged, lease dropped |
-| any | start or release outcome unknown (no exit code) | seat-clones reads `tasks.state` next sweep |
-| in progress under the clone's session | `tasks.release` (launch certainly not done) | ready, no retract hold |
-| held by anyone else, or gone | `tasks.release` | unchanged, `TASK_NOT_HELD_BY_SESSION` |
-| lease `reserving` / `releasing`, task in progress by the clone | main seat `todo start` | refused `TASK_LEASED_TO_CLONE` |
-| in progress by the clone, lease unverified | its `witness declare` is compiled, coverage `verified`, no conflict with and no uncovered active task | lease verified (the fold may merge) |
-| in progress by the clone, lease unverified | any other declare answer, or an unreadable read | stays unverified |
+| When | What happens to the task |
+| --- | --- |
+| `tasks.start` on a ready task nobody holds is accepted (`status` `in-progress`) | in progress under the clone's session, lease confirmed |
+| it is refused by the gate or Lattice, or answers a function split (`pending`, `FUNCTION_SPLIT_HELD`) | unchanged, lease dropped |
+| a start or release outcome is unknown (no exit code) | seat-clones reads `tasks.state` next sweep |
+| `tasks.release` by the holding clone session (launch certainly not done) | ready, no retract hold |
+| `tasks.release` of a task held by anyone else, or gone | unchanged, `TASK_NOT_HELD_BY_SESSION` |
+| main seat `todo start` while a `reserving` / `releasing` lease has the task in progress by the clone | refused `TASK_LEASED_TO_CLONE` |
+| the clone's `witness declare` compiles, coverage `verified`, no conflict with and no uncovered active task | lease verified (the fold may merge) |
+| any other declare answer, or an unreadable read | the lease stays unverified |
 
-The clone record in seat-clones (the pair of the table above; seat-clones owns it and draws it in its own module):
-
-| Clone state | Event | Next |
-| --- | --- | --- |
-| none / standby | dispatch, every seat has started | `reserving` (record saved, no process, no send) |
-| `reserving` | start accepted | `spawning` (new clone) or `running` (standby clone) |
-| `reserving` | start refused, another ready task | `reserving`, next task |
-| `reserving` | start refused, no task left | cleaned (new) / standby |
-| `reserving` | outcome unknown, or child restarted | read `tasks.state`: held by this session -> `spawning` / `running`; not held -> cleaned / standby; unreadable -> stays |
-| `spawning` | launched | `running` |
-| `spawning` / reuse send | certainly not launched or sent | `releasing` |
-| `spawning` / reuse send | outcome unknown, or child restarted | seat live -> `running`; seat absent -> launch again (crash loop limit 3) |
-| `releasing` | released, or the task no longer held by this session | cleaned / standby, back-off on that task |
-| `releasing` | unknown or failed | stays, retried each sweep |
+The clone record that pairs with these rules is seat-clones' [clone.machine.json](../../../../src/seat-clones/clone.machine.json).
 
 ## Seat tool `lattice` (public contract for seats)
 
@@ -458,37 +426,11 @@ Owner 2026-12-04 19:34 JST (`plan backchain` draft lanes), Owner 2026-12-10 21:4
 - **Non-blocking acceptance-lane advisory (`releaseAcceptanceAdvisory`)**: on an accepted publishing `plan create` / `plan revise` (not `plan backchain` partial additions, not `--dry-run`/`--template`), if `registry` contains an active product-test / pre-acceptance Bot (`製品試験` / `事前受入` in `assignment` or `role`; dynamic lookup so standalone installs without such a seat emit nothing) and the plan's `plan_key` / `title` / `goal` / task `title` or `owns` targets a production rollout / `update-catalog` / train / swap / deploy without that Bot's lane in `input.tasks`, the tool never refuses (`SECTION guards` `stopping-is-not-safety`) and instead returns a 1-line `advisory` string on the accepted response.
 - Named protections: (1) work assigned to the wrong party (wrong target connection / out-of-scope write); (2) sealing an active bug/incident state as `done` on symptom-only first aid without causal identification or an open root-cause follow-up task (overwriting unresolved fault state). The task-start reminder is text, not a guard. Self-exit: (1) for the armed plan-write gate, the next call with the same key runs (memory only; body restart arms again; known limit: two parallel first calls to one key let the second pass); (2) for `admitDone`, stateless pure check on `(args, open chart cards)`—passing concrete `原因:` or creating an open `kind: 'bug'` follow-up task and passing `止血: ... / 根治工程: ...` succeeds immediately on the next call.
 
-Read-to-Arm, one key (`plan|from|laneBot`), state x event -> next state:
-
-| State | Event | Next / action |
-| --- | --- | --- |
-| Open | gated write | Armed (no expiry); refused, nothing runs |
-| Open | matching read succeeds (seat, not fork) | ReadArmed (now + 30 min) |
-| Open | matching read fails, or unrelated read | Open |
-| ReadArmed | gated write before expiry, Lattice accepts | Open; runs |
-| ReadArmed | gated write before expiry, Lattice refuses | ReadArmed; runs, pass kept |
-| ReadArmed | matching read succeeds again | ReadArmed (renewed) |
-| ReadArmed | gated write after expiry | Armed (no expiry); refused |
-| Armed | matching read | Armed (no expiry) |
-| Armed | gated write, Lattice accepts / refuses | Open / Armed |
-| any | body restart | Open |
+Read-to-Arm keeps one pass per key (`plan|from|laneBot`).
 
 A write naming several lane Bots is refused if any lane key is Open or expired, names only those Bots, and arms all of its keys with no expiry (as today).
 
-```mermaid
-stateDiagram-v2
-  [*] --> Open
-  Open --> ReadArmed: matching read
-  ReadArmed --> Open: accepted write, or 30 min passed
-  ReadArmed --> ReadArmed: refused write, or read again
-  Open --> Armed: first plan write (plan|from|laneBot)<br/>not run, check error returns, key stored
-  Armed --> Open: second call with same key<br/>runs, key deleted when accepted (exit 0 or LATTICE_WRITE_PENDING)
-  Armed --> Armed: call refused by Lattice<br/>(pass kept for retry)
-  Armed --> Open: body restart (memory only)
-  Open --> Open: target or follow-up read failed, no write. Recheck on next call
-  Open --> Open: kind='bug' todo done lacking concrete 原因: or (止血: + open kind='bug' 根治工程:)<br/>not run, TODO_DONE_ROOT_CAUSE_REQUIRED returns (stateless)
-  Open --> Open: kind='bug' todo done with valid 原因: / verified 止血:+根治工程:, or non-bug command -> runs
-```
+The states of the pass are [add-gate-pass.machine.json](../../../../src/lattice/add-gate-pass.machine.json), which the code runs (`diagrams show lattice-add-gate-pass`).
 
 ## Public contract (apps)
 
@@ -604,7 +546,7 @@ Owner ruling 2026-11-12: 「ブロッカー（止め）一覧は作ってくれ�
 
 #### `GET /api/lattice/blockers`
 
-Every stop on every chart, read from `lattice todo blockers --json` per chart at request time (no cache).
+Every stop on every chart, read from `lattice todo blockers --json` at request time (no cache of stops). A chart the child has already read at its current token and found without a blocked card is not asked again (L16).
 
 ```json
 { "schema": "bellteam.lattice-blockers.v1", "at": "…",
@@ -718,42 +660,17 @@ Effects: `schedules.selfRemoved {}` -> `{ids: [string]}` (connected schedules th
 | Per-chart reminder switch and global default | Body state `/srv/bellteam/state/lattice-reminders.json`: `{schema: 'bellteam.lattice-reminders-store.v2', default: boolean, charts: {<id>: boolean}}`; absent file = default ON, no charts; the first shape (array of enabled IDs) reads as default ON with those IDs ON | Body facade via `lattice/reminders.mjs` (serialized read-modify-write, atomic rename) | Owner reminder API and facade sweep dispatch |
 | Nudge gate `startedAt` (when this child's core was made; a509) | child memory | child at start | child `nudge`: before `startedAt + 3 min` the tick returns the empty result (L13) |
 
-Nudge gate (`core.mjs` `nudge`, a509; L13). The diagram shows the cadence with the automatic timer enabled:
+Nudge gate (`core.mjs` `nudge`, a509; L13). After the warm-up every 60 s tick runs the L14-L15 sweep and the L18 hand-over for enabled charts.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Waiting: child starts (startedAt)
-  Waiting --> Waiting: nudge tick before startedAt + 3 min: empty result, nothing read or sent
-  Waiting --> Sweeping: first nudge tick at or after startedAt + 3 min
-  Sweeping --> Sweeping: every 60 s tick: L14-L15 sweep and L18 hand-over for enabled charts
-  Sweeping --> [*]: child exits (the next child waits again)
-```
+The states are [sweep-warmup.machine.json](../../../../src/lattice/sweep-warmup.machine.json), which the code runs (`diagrams show lattice-sweep-warmup`).
 
 Connection news (L26; the record `connection-news.json`, 2026-11-28):
 
-```mermaid
-stateDiagram-v2
-  [*] --> Recorded: first sight of the entry in a sweep read: recorded, nothing sent
-  Recorded --> Recorded: same state and same content digest
-  Recorded --> Pending: Lattice re-judged it (state differs: open -> settled / gone, settled -> open) or the target's content digest differs, at a sweep read
-  Pending --> Pending: tick skipped (chart's 催促 off, warm-up, lane Bot working, send not accepted): record not advanced
-  Pending --> Recorded: ONE line in the lane's sweep message accepted (or lane is `owner`): record advanced and written
-  Recorded --> [*]: entry gone from a verified read: key deleted
-```
+The states are [connection-news.machine.json](../../../../src/lattice/connection-news.machine.json), which the code runs (`diagrams show lattice-connection-news`).
 
 Missing Approval Box card (L28b; ids `abx:<hash>` in `wait-alerts.json`):
 
-```mermaid
-stateDiagram-v2
-  [*] --> NotCandidate
-  NotCandidate --> Seen: Owner-lane card ready/in-progress and openCards none at a check (T = first time)
-  Seen --> Seen: openCards none again before T + 15 min, or unknown (state kept, never advanced)
-  Seen --> NotCandidate: openCards open/deferred, or the card done/retired/not startable/gone
-  Seen --> Told: check ran, none, T + 15 min passed: ONE message per recipient accepted, id recorded
-  Told --> Told: still orphaned, or the check did not run (record kept; nobody told twice)
-  Told --> NotCandidate: a successful check finds no orphan (card open, answered, ended): id deleted; orphaned again later = told again
-  NotCandidate --> [*]: child exits (memory T lost: the alert is only delayed, the record keeps who was told)
-```
+The states are [orphan-card.machine.json](../../../../src/lattice/orphan-card.machine.json), which the code runs (`diagrams show lattice-orphan-card`).
 
 Late-task notice (L32; entries `late:` in `wait-alerts.json`):
 
@@ -787,26 +704,18 @@ States of one item: **None** (no entry) and **Told(n)** (entry). "Due" is `now >
 
 Every state leaves by itself; no manual step. A module older than L32 removes `late:` entries (its L28 clear step); after moving forward again each late item is told once more.
 
-```mermaid
-stateDiagram-v2
-  [*] --> None
-  None --> None: not late yet, or send not accepted
-  None --> Told: 1 h passed, send accepted
-  Told --> Told: wait only, next gap (1, 2, 4 ... 24 h) passed, send accepted
-  Told --> None: task or 接続 ended, new start, chart gone
-```
+The states are [late-task.machine.json](../../../../src/lattice/late-task.machine.json), which the code runs (`diagrams show lattice-late-task`).
 
 Memo per chart (`core.mjs` `sync`, every `charts` / `chart` / `refresh` / `nudge`; task a95):
 
-| From | Condition (checked in order) | To | Cost |
-| --- | --- | --- | --- |
-| none | first observation | Read | one display read (CLI); name and creator from K1 (from the caller's list, else the kept catalogue row whatever its token (every task write moves the token; a name changes only through this module's `chart set`, which drops the kept row, and every `charts` list refreshes the rows), else one `charts list` that refreshes the kept rows: a one-chart read of a known chart never lists every chart) |
-| any | token `null` (source failed) or memo dirty (after a run, unblock or a failed read) | Read | the same |
-| Current | token differs from the memo's | Read | the same |
-| Current | token same, view key differs (roster, or the memo version of a chart it has an external predecessor, connection or waiter on) | Re-projected | none: projection of the kept read with the new roster and the other charts' names, titles and producers |
-| Current | token and view key same | Current | none |
-| Read | read and name ok | Current | - |
-| Read | read or name fails | Current, dirty, `degraded:['lattice-read']` | - |
+Whether a memo's read can be reused is [chart-memo.machine.json](../../../../src/lattice/chart-memo.machine.json), which the code runs (`diagrams show lattice-chart-memo`): `stale` until a read succeeds, and again after a run, unblock or a failed read. Checked in this order:
+
+| When | What the sync does |
+| --- | --- |
+| no kept read, a `stale` memo, a token of `null` (source failed) or a token that differs from the memo's | one display read (CLI). Name and creator come from K1: the caller's list, else the kept catalogue row whatever its token (every task write moves the token; a name changes only through this module's `chart set`, which drops the kept row, and every `charts` list refreshes the rows), else one `charts list` that refreshes the kept rows (a one-chart read of a known chart never lists every chart) |
+| only the view key differs (roster, or the memo version of a chart it has an external predecessor, connection or waiter on) | projects the kept read again with the new roster and the other charts' names, titles and producers; no CLI |
+| token and view key are the same | nothing |
+| the read or the name fails | keeps what it had, `stale`, `degraded:['lattice-read']` |
 
 Self-exit of the dirty state: the next sync reads again. No time ceiling: the token covers every Lattice input of the snapshot (own store, external predecessors' charts); the view key covers the roster and the other charts' memos; the chart name changes only through a run, which marks dirty).
 
@@ -816,12 +725,12 @@ Self-exit of the dirty state: the next sync reads again. No time ceiling: the to
 
 Public source names no Bot (Stage-3 F9). A null `createdBy` is never `coordinator`. The installation may override the choice with `coordinator.json` in the module state dir, `{"botId": "<Bot id>" | null}`, written by its operator; the child only reads it (never renames or rewrites it). Without the file, the built-in 統括 job title decides. The child reads the file once per root call that reads the roster, and both the file and `jobTitleId` are part of the view key, so a change re-projects kept reads without a restart.
 
-| State of `coordinator.json` | Event | Result |
-| --- | --- | --- |
-| absent | root call | `coordinator` = the live creator's `jobTitleId` is `coordinator` |
-| `{"botId": id}` | root call | only charts created by `id` |
-| `{"botId": null}` | root call | none |
-| not a regular file, unreadable or another shape | root call | none, one `lattice-coordinator` log line per distinct error; the next call reads again (self-exit: fix the file) |
+| `coordinator.json` at a root call | Who is `coordinator` |
+| --- | --- |
+| absent | the live creator whose `jobTitleId` is `coordinator` |
+| `{"botId": id}` | only charts created by `id` |
+| `{"botId": null}` | nobody |
+| not a regular file, unreadable or another shape | nobody, one `lattice-coordinator` log line per distinct error; the next call reads again (self-exit: fix the file) |
 
 `jobTitleId` crosses L5: the child asks `members.list {jobTitle: true}` and an older body's `LATTICE_INVALID` makes it ask `{}`; a body answers the field only when asked, so an older child never sees it.
 
@@ -833,17 +742,17 @@ Contract: BellTeam "no code without the diagrams of its goal" (audited 2026-12-3
 
 ### State
 
-| State | Event | Next State | Notes |
-| --- | --- | --- | --- |
-| not listed (no config, empty list) | any | not listed | no entry is read or written, no extra Lattice run; standalone behaviour |
-| not listed | the host lists a repository | listed, locked | the next sweep writes the entries and starts the first fetch of each repository without a store (600 s, not awaited) |
-| locked (no entry, or no task with `recorded:true`) | the session holds an in-progress task whose set is recorded | open | written before the seat's `start` / `set` answer returns; a set recorded by another seat: same chart at that seat's call, else the next sweep |
-| open | `done`, `retract`, `retire`, `need` of the last such task | locked | the file is removed when the session holds no task |
-| any | Body or child restart | same, then rewritten | files persist; the first sweep rewrites them |
-| any | main seat moves to another session (account slot, fallback) | locked, then rebuilt | the new name comes from `members.list`; at the next call on the chart or the next sweep |
-| any | a chart read is unverified or fails | same | that chart's rows are carried over unchanged |
-| listed | config unreadable | listed, no writes | Ratchet warns (its side); `set` is refused (`LATTICE_DIAGRAM_REPOS` empty) |
-| any | `members.list` refuses `sessions` (older body) | main seats have no entry | `jobTitle` is still asked (coordinator); clone entries are still written; ship the body first or together |
+| When | What happens to the entries |
+| --- | --- |
+| no config or an empty list | no entry is read or written, no extra Lattice run (standalone behaviour) |
+| the host lists a repository | the next sweep writes the entries and starts the first fetch of each repository without a store (600 s, not awaited) |
+| a session holds an in-progress task whose set is recorded | its entry opens the code, written before the seat's `start` / `set` answer returns; a set recorded by another seat: same chart at that seat's call, else the next sweep |
+| `done`, `retract`, `retire`, `need` of the last such task | the entry no longer opens it; the file is removed when the session holds no task |
+| Body or child restart | files persist; the first sweep rewrites them |
+| the main seat moves to another session (account slot, fallback) | the new name comes from `members.list`; rebuilt at the next call on the chart or the next sweep |
+| a chart read is unverified or fails | that chart's rows are carried over unchanged |
+| listed, but the config is unreadable | no writes; Ratchet warns (its side) and `set` is refused (`LATTICE_DIAGRAM_REPOS` empty) |
+| `members.list` refuses `sessions` (older body) | main seats have no entry; `jobTitle` is still asked (coordinator), clone entries are still written; ship the body first or together |
 
 ### Rules
 
@@ -876,20 +785,7 @@ The parent accepts an effect only while the root call that asked is still pendin
 
 #### Private fetch state
 
-| State | Event | Next State | Notes |
-| --- | --- | --- | --- |
-| anonymous | fetched | done | no token is asked for: public repositories need no grant and leave no audit line |
-| anonymous | `DIAGRAM_REPO_AUTH_FAILED` | asking | |
-| anonymous | other failure | failed | as today (`DIAGRAM_UNREADABLE`) |
-| asking | `{ok:true, token}` | authenticated | |
-| asking | `{ok:false}`, effect error, timeout, no effect port | failed | `credential` = `denied`, `stopped`, `not-registered`, `error` or `unavailable` |
-| authenticated | fetched | done | the token is dropped |
-| authenticated | `DIAGRAM_REPO_AUTH_FAILED` | failed | `credential: "refused"`: the token does not cover the repository or has expired (the Owner edits it) |
-| authenticated | other failure | failed | |
-| any | child or body restart | gone | nothing about the credential is persisted; the next call starts at anonymous |
-| failed | next `set`, `start` with references | anonymous | self-exit, no restart: a grant takes effect on the next call; an edited token within auth-mediation's item cache time (`cache_seconds`, default 1 hour), until then `refused` |
-| failed (`unavailable`, `error`) | next sweep (no store yet) | asking | |
-| failed (`denied`, `stopped`, `not-registered`, `refused`) | child restart | anonymous | the sweep does not ask again before that |
+The states of one fetch are [diagram-fetch.machine.json](../../../../src/lattice/diagram-fetch.machine.json), which the code runs (`diagrams show lattice-diagram-fetch`). A public repository is fetched without a token, so it needs no grant and leaves no audit line. A failed fetch reads as `DIAGRAM_UNREADABLE`. When no token is had, `credential` is `denied`, `stopped`, `not-registered`, `error` or `unavailable`; `refused` means the token does not cover the repository or has expired (the Owner edits it). The token is dropped after the fetch.
 
 #### Ports
 
@@ -925,32 +821,17 @@ Contract: [diagrams README](../diagrams/README.md) "Daily work" and "Mismatches 
 
 The server uid never executes anything under `shared/tools`. No seat command waits for a snapshot. An install without `shared/tools/diagrams` runs nothing and sets no variable.
 
-### State transitions
+### Snapshot states
 
 The states are [diagram-snapshot.machine.json](../../../../src/lattice/diagram-snapshot.machine.json), which the code runs (`diagrams show lattice-diagram-snapshot`).
 
 State owned: the placed snapshot, and `diagram-snapshot-delivered.json` (`{commit}`, or `{sending, sent}` part way through). Both survive a restart.
-
-| State | Event | Next state |
-|---|---|---|
-| None / Delivered | refresh: run fails, output unusable, or same commit | unchanged; the next refresh (120 s) tries again; the placed file stays |
-| None / Delivered | refresh: new commit, store fetch fails | unchanged; the built file waits and is placed by a later refresh without building again |
-| None / Delivered | refresh: new commit, store fetch done | Waiting |
-| Waiting | refresh | unchanged: the next snapshot is not built until this one is told |
-| Waiting | sweep: every message taken or refused for good | Delivered |
-| Waiting | sweep: a send fails or all AI is stopped | Waiting; owners already sent to are not sent to again |
 
 ### Modules shown by todo start (audit D2)
 
 An accepted `todo start` whose answer has `diagram_context.modules[]` (shown in full) adds `shownModules: ["<module id>"]` to that task's row in the session entry. Ratchet accepts a moved module listed there as read. It survives a rewrite of the entry and a restart (read back from the file), and goes when the task leaves its holder or another start shows none.
 
 Entries are written while the gate's repository list is not empty, and also while any held task has shown modules.
-
-| State of a task's row | Event | Next |
-|---|---|---|
-| no list | start answer shows modules | listed |
-| listed | entry rewrite, child restart | listed |
-| listed | task done, retracted or retired; a later start shows none | no list |
 
 ## Size budget per hop (a457; root of a453's two failures, 2026-11-19)
 

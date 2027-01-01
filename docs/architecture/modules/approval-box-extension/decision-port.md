@@ -51,12 +51,7 @@ Protected: decision content and any credential (never copied by a caller). No ot
 
 `failure()` on the publisher (`services.seatEntries`) returns `'write_failed'` when the last write of the entries file failed, else `null`. It is in memory only, and a failed write leaves no `.tmp` file. `publish()` answers `busy` while a pass is in flight; `publish({wait:true})` waits for it and runs its own pass. Consumer: Molly's `mcp-inventory`, which runs `publish({wait:true})` before it applies and, while `failure()` is non-null, reports Approval Box `inactive` and the sync `apply_failed`.
 
-| State (`failure()`) | Event: publish outcome | Next |
-| --- | --- | --- |
-| `null` or `write_failed` | written, or content already equal | `null` |
-| `null` or `write_failed` | `write_failed` (mkdir, chmod, write or rename threw) | `write_failed` |
-| `null` or `write_failed` | `unreadable` or `busy` (no write attempted) | unchanged |
-| any | body restart | `null`, then the publish at start decides |
+Its states are [approval-box-entries.machine.json](../../../../src/approval-box-entries.machine.json). The state is in memory, so a body restart starts at `null` and the publish at start decides.
 
 Self-exit: `POST /api/mcp-servers/sync` (resync) re-publishes at once, and the publisher retries every minute, so `write_failed` clears on the first write that works. Nothing is refused or stopped because of it.
 

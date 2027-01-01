@@ -31,10 +31,15 @@ public sealed class GoalChangeException(string message) : Exception(message);
 public sealed class GoalModel(GoalsApi api)
 {
     public IReadOnlyList<GoalSnapshot> Snapshots { get; private set; } = [];
-    public bool Loading { get; private set; }
+    // one-send.machine.json
+    private readonly OneSend goalRead = new();
+    public bool Loading { get => goalRead.Sending; private set => goalRead.Sending = value; }
     public bool Loaded { get; private set; }
-    public bool Mutating { get; private set; }
-    public bool NeedsRefresh { get; private set; }
+    // one-send.machine.json and stale-read.machine.json
+    private readonly OneSend change = new();
+    private readonly StaleRead unconfirmed = new();
+    public bool Mutating { get => change.Sending; private set => change.Sending = value; }
+    public bool NeedsRefresh { get => unconfirmed.Stale; private set => unconfirmed.Stale = value; }
     public string? ErrorText { get; private set; }
     // Why the last read failed, for the folded 詳細 only (the Mac sends it to diagnostics); a read that works clears it.
     public string? ReadError { get; private set; }

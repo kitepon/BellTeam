@@ -1,0 +1,118 @@
+{
+  "id": "apple-lattice-reminders",
+  "version": "1",
+  "initial": "loading",
+  "description": "the 催促 switch of one chart, or the default of all charts; each REREAD and SAVE starts a new request of LatticeRemindersModel",
+  "on": {
+    "REREAD": {
+      "target": ".loading",
+      "description": "the page returns to the front, the chart connects again, or 読み直す"
+    },
+    "CONFIRMED": {
+      "target": ".ready",
+      "description": "the server said the value"
+    },
+    "SAVE_FAILED": {
+      "target": ".loading",
+      "description": "the switch says that it was not saved, and the value is read back"
+    },
+    "RETRY": {
+      "target": ".retry"
+    },
+    "NO_ROUTE": {
+      "target": ".unsupported"
+    },
+    "NOT_FOUND": {
+      "target": ".notFound"
+    },
+    "SIGN_IN": {
+      "target": ".signIn"
+    },
+    "REFUSED": {
+      "target": ".refused"
+    }
+  },
+  "states": {
+    "loading": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends with the answer",
+      "on": {}
+    },
+    "ready": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the only state where the switch can be moved",
+      "on": {
+        "SAVE": {
+          "target": "saving"
+        }
+      }
+    },
+    "saving": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends with the answer to the save",
+      "initial": "alone",
+      "states": {
+        "alone": {
+          "on": {
+            "REREAD": {
+              "target": "rereadAsked",
+              "description": "the read waits for the answer to the save"
+            }
+          }
+        },
+        "rereadAsked": {
+          "on": {
+            "REREAD": {
+              "target": "rereadAsked"
+            },
+            "CONFIRMED": {
+              "target": "#apple-lattice-reminders.loading",
+              "description": "the value is read once more"
+            }
+          }
+        }
+      }
+    },
+    "retry": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the reason is on the screen; the reading goes on after each wait (1, 2, 4 … 30 s, LatticeRemindersModel.run)",
+      "on": {}
+    },
+    "unsupported": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a server without the switch; ends with a reread",
+      "on": {}
+    },
+    "notFound": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the chart does not exist; ends with a reread",
+      "on": {}
+    },
+    "signIn": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a sign-in is needed; ends with a reread after it",
+      "on": {}
+    },
+    "refused": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the server refused the reading; ends with a reread",
+      "on": {}
+    }
+  }
+}

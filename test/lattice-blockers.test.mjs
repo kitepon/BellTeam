@@ -6,7 +6,7 @@ import { mkdtemp, rm, mkdir, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { stopsOf, stopIdOf, unblockOutcome } from '../src/lattice/blockers.mjs'
 import { createLatticeApi } from '../src/lattice/http-api.mjs'
 import { createLatticeCli } from '../src/lattice/cli.mjs'
@@ -93,7 +93,9 @@ const bin = new URL('../distribution/lattice/node_modules/@quolu/lattice/bin/lat
 test('real Lattice: list across charts, Owner unblock recorded as owner, re-send is already-gone, nothing sent as owner', { skip: !existsSync(bin) && 'distribution/lattice not installed' }, async t => {
   const root = await mkdtemp(join(tmpdir(), 'lattice-stops-'))
   t.after(() => rm(root, { recursive: true, force: true }))
-  const cli = createLatticeCli({ bin, chartsRoot: join(root, 'charts'), home: join(root, 'home'), stateDir: join(root, 'state') })
+  const asked = []
+  const spawnImpl = (command, args, options) => { asked.push(args.slice(1, 3).join(' ')); return spawn(command, args, options) }
+  const cli = createLatticeCli({ bin, chartsRoot: join(root, 'charts'), home: join(root, 'home'), stateDir: join(root, 'state'), spawnImpl })
   const core = createLatticeCore({ cli, log: () => {} })
   const sent = []
   const effect = async (method, params) => method === 'members.list' ? { members: ['bot-a', 'bot-b'].map(id => ({ id, name: id, color: 'c', avatarVersion: 'v', deleting: false })) }
@@ -111,6 +113,15 @@ test('real Lattice: list across charts, Owner unblock recorded as owner, re-send
   assert.deepEqual(list.blockers.map(row => [row.projectId, row.cardId, row.reason, row.blockedBy]), [['alpha', 'p1/t1', 'waiting for CI', 'bot-a']])
   assert.deepEqual(list.unreadCharts, [])
   const { stopId } = list.blockers[0]
+  // Process starts per stop-list read: one per chart while nothing was read, then only the charts that may hold a stop.
+  assert.equal((await run('beta', ['plan', 'create', '--json'], plan)).exitCode, 0)
+  const starts = async () => { asked.length = 0; const rows = (await core.blockers()).blockers.map(row => row.projectId); return { rows, list: asked.filter(a => a === 'charts list').length, blockers: asked.filter(a => a === 'todo blockers').length } }
+  const charts = (await cli.list()).length
+  assert.deepEqual(await starts(), { rows: ['alpha'], list: 1, blockers: charts })
+  await core.refresh({ projectIds: ['alpha', 'beta'] }, effect)
+  assert.deepEqual(await starts(), { rows: ['alpha'], list: 1, blockers: charts - 1 })
+  await run('beta', ['todo', 'start', '--plan', 'p1', '--task', 't1'])
+  assert.equal((await starts()).blockers, charts, 'a written chart is asked again until it is read')
   assert.equal((await core.unblock({ projectId: 'alpha', stopId }, effect)).outcome, 'removed')
   assert.deepEqual((await core.blockers()).blockers, [])
   assert.equal((await core.unblock({ projectId: 'alpha', stopId }, effect)).outcome, 'already-gone', 're-send is harmless')

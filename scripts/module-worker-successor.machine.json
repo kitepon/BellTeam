@@ -1,0 +1,47 @@
+{
+  "id": "runtime-module-worker-successor",
+  "version": "1",
+  "initial": "none",
+  "states": {
+    "none": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No successor for this source. Ends when an authorized inspect writes the pending file.",
+      "on": {
+        "WRITE_PENDING": {
+          "target": "pending"
+        }
+      }
+    },
+    "pending": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The pending file is not linked. Ends when it is linked as the final file, or removed by this or the next inspect.",
+      "on": {
+        "LINK": {
+          "target": "linked"
+        },
+        "REMOVE_PENDING": {
+          "target": "none"
+        }
+      }
+    },
+    "linked": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Final and pending are the same file. Ends when this or the next inspect removes the pending name.",
+      "on": {
+        "REMOVE_PENDING": {
+          "target": "published"
+        }
+      }
+    },
+    "published": {
+      "type": "final",
+      "description": "The immutable successor: inspect validates and reuses it, finalize only reads it."
+    }
+  }
+}

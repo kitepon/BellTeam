@@ -273,6 +273,13 @@ final class ConversationAppearanceUITests: XCTestCase {
     }
     #endif
 
+    private func attach(_ app: XCUIApplication, _ name: String) {
+        let capture = XCTAttachment(screenshot: app.screenshot())
+        capture.name = name
+        capture.lifetime = .keepAlways
+        add(capture)
+    }
+
     /// MacではtapがSwiftUIのボタンへ届かないため、クリックで押す。
     private func press(_ element: XCUIElement) {
         #if targetEnvironment(macCatalyst)
@@ -300,6 +307,98 @@ final class ConversationAppearanceUITests: XCTestCase {
     private func imageFixtureProof(_ base: URL) async throws -> [String: Any] {
         let data = try await imageFixtureData("/test/proof", base: base)
         return try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    }
+
+    /// The send button is off only until the send is answered: slow reads after it never hold it,
+    /// and a send cut without an answer gives the text back.
+    @MainActor
+    func testSendButtonIsFreeOnceTheSendIsAnswered() async throws {
+        continueAfterFailure = false
+        let base = try imageFixtureURL()
+        _ = try await imageFixtureData("/test/reset?mode=attachments&slowReads=12000", base: base)
+        let app = XCUIApplication()
+        app.launchArguments = ["-bellbot-preview", "-bellbot-preview-server", base.absoluteString, "-bellbot-preview-paid"]
+        app.launch()
+        defer { app.terminate() }
+        let member = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "ユキ、")).firstMatch
+        XCTAssertTrue(member.waitForExistence(timeout: 10), app.debugDescription)
+        press(member)
+        let input = app.textViews["message-input"]
+        XCTAssertTrue(input.waitForExistence(timeout: 5), app.debugDescription)
+        let send = app.buttons["送信"]
+        press(input)
+        input.typeText("one")
+        press(send)
+        press(input)
+        input.typeText("two")
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: send)
+        await fulfillment(of: [enabled], timeout: 5)
+        press(send)
+        try await Task.sleep(for: .seconds(45))
+        let first = app.textViews.matching(identifier: "message-text-accepted-1")
+        let second = app.textViews.matching(identifier: "message-text-accepted-2")
+        XCTAssertEqual(first.count, 1, app.debugDescription)
+        XCTAssertEqual(second.count, 1, app.debugDescription)
+        XCTAssertLessThan(first.firstMatch.frame.minY, second.firstMatch.frame.minY)
+        attach(app, "two-sends-while-reads-are-slow")
+
+        _ = try await imageFixtureData("/test/reset?mode=attachments&holdSend=1", base: base)
+        press(input)
+        input.typeText("cut")
+        press(send)
+        var proof = try await imageFixtureProof(base)
+        for _ in 0..<50 where proof["heldSends"] as? Int != 1 {
+            try await Task.sleep(for: .seconds(0.1))
+            proof = try await imageFixtureProof(base)
+        }
+        XCTAssertFalse(send.isEnabled)
+        _ = try await imageFixtureData("/test/cut-send", base: base)
+        XCTAssertTrue(app.staticTexts["send-error"].waitForExistence(timeout: 70))
+        XCTAssertEqual(input.value as? String, "cut")
+        XCTAssertTrue(send.isEnabled)
+        attach(app, "send-cut-by-restart")
+    }
+
+    /// A failed send shows its error when the button comes back, keeps it over the reconcile read,
+    /// and never shows it over a newer send.
+    @MainActor
+    func testSendErrorIsThereWithTheButtonAndOnlyForItsOwnSend() async throws {
+        continueAfterFailure = false
+        let base = try imageFixtureURL()
+        let app = XCUIApplication()
+        app.launchArguments = ["-bellbot-preview", "-bellbot-preview-server", base.absoluteString, "-bellbot-preview-paid"]
+        let send = app.buttons["送信"]
+        let error = app.staticTexts["send-error"]
+        func failOneSend() async throws {
+            _ = try await imageFixtureData("/test/reset?mode=attachments&slowReads=12000&failFirst=1", base: base)
+            app.launch()
+            let member = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "ユキ、")).firstMatch
+            XCTAssertTrue(member.waitForExistence(timeout: 10), app.debugDescription)
+            press(member)
+            let input = app.textViews["message-input"]
+            XCTAssertTrue(input.waitForExistence(timeout: 5), app.debugDescription)
+            press(input)
+            input.typeText("one")
+            press(send)
+            let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: send)
+            await fulfillment(of: [enabled], timeout: 5)
+            XCTAssertTrue(error.waitForExistence(timeout: 1), app.debugDescription)
+            XCTAssertEqual(input.value as? String, "one")
+        }
+        defer { app.terminate() }
+
+        try await failOneSend()
+        attach(app, "failed-send-error-with-button")
+        try await Task.sleep(for: .seconds(30))
+        XCTAssertTrue(error.exists, "the reconcile read keeps the error")
+        app.terminate()
+
+        try await failOneSend()
+        press(send)
+        try await Task.sleep(for: .seconds(30))
+        XCTAssertFalse(error.exists, app.debugDescription)
+        XCTAssertEqual(app.textViews.matching(identifier: "message-text-accepted-1").count, 1)
+        attach(app, "second-send-without-old-error")
     }
 
     func testPartOfMessageCopiesIntoComposer() {

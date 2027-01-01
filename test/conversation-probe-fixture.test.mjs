@@ -36,7 +36,7 @@ test('the fixed distribution probe state restores read-only with no observer/Jev
   const effects = []
   const forbidden = (...args) => { effects.push(args); assert.fail('probe restore must not issue work') }
   const self = new SelfTurns({ bots, statePath: join(root, 'logs/self-turns.json'),
-    read: forbidden, changed: forbidden, appendAnswer: forbidden, afterTurn: forbidden })
+    read: forbidden, changed: forbidden, appendAnswer: forbidden })
   await self.restore()
   assert.deepEqual(self.state, state.selfState)
   assert.deepEqual(effects, [])

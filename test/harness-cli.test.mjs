@@ -75,6 +75,35 @@ test('install of an absent CLI: installing -> installed (user); a failed press w
   assert.deepEqual(events.filter(([id]) => id === 'codex').map(([, state]) => state), ['installing', 'failed', 'installing', 'installed'])
 })
 
+test('cli-install: every row of the machine, seen through the state the apps read', async () => {
+  let fact, gate
+  const cli = new HarnessCli({
+    probe: async () => { if (fact instanceof Error) throw fact; return fact },
+    install: () => new Promise((resolve, reject) => { gate = error => error ? reject(new Error(error)) : resolve({}) }),
+  })
+  const see = () => { const { state, busy } = cli.get('codex'); return [state, busy] }
+  const probe = async next => { fact = next; await cli.recheck('codex') }
+  const broken = new Error('unanswered')
+  await probe(broken); assert.deepEqual(see(), ['checking', false])
+  await probe(image); assert.deepEqual(see(), ['installed', false])
+  await probe(image); assert.deepEqual(see(), ['installed', false])
+  await probe(gone); assert.deepEqual(see(), ['not_installed', false])
+  await probe(gone); await probe(broken); assert.deepEqual(see(), ['not_installed', false])
+  const first = cli.install('codex'); await settle()
+  assert.deepEqual(see(), ['installing', true]); assert.equal(cli.install('codex'), first)
+  gate('no'); await first; assert.deepEqual(see(), ['failed', false])
+  const second = cli.install('codex'); await settle(); assert.deepEqual(see(), ['installing', true])
+  gate(); await second; assert.deepEqual(see(), ['not_installed', false])
+  await probe(image); assert.deepEqual(see(), ['installed', false])
+  // before any probe is answered, checking comes before the press
+  const unknown = new HarnessCli({ probe: async () => { throw broken }, install: () => new Promise(resolve => { gate = resolve }) })
+  const early = unknown.install('grok'); await settle()
+  assert.deepEqual([unknown.get('grok').state, unknown.get('grok').busy], ['checking', true])
+  gate(); await early
+  const absent = new HarnessCli({ probe: async () => gone, install: async () => {} })
+  await absent.probeAll(); assert.equal(absent.state('claude'), 'not_installed')
+})
+
 test('presses run one at a time', async () => {
   const b = box()
   const cli = new HarnessCli({ probe: b.probe, install: b.install })

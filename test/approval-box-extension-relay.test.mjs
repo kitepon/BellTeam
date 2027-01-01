@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createApprovalBoxExtensionCore } from '../src/approval-box-extension/core.mjs'
+import { relayNext, relayRowState } from '../src/approval-box-extension/answer-relay.mjs'
 import { l20Fake } from './helpers/l20-fake.mjs'
 
 // F8 (README section 13): claim, one send, report. Stand-ins for Approval Box and the parent; `files` survives a child restart.
@@ -138,4 +139,17 @@ test('K-NRHM4F: an event that arrives while a tick is running is read by the nex
   assert.deepEqual([second.seq, second.events.map(event => event.id)], [1, ['K-NRHM4F']])
   assert.equal((await core.refresh({ since: 500 }, effect)).seq, 1)
   core.release()
+})
+
+test('relay machine: the state an event leads to is the state read back from the row it writes; settled rows take nothing but age', () => {
+  const accepted = { delivery: 'queued', claim: 200 }
+  for (const [from, type, row] of [['new', 'CLAIMED', { delivery: 'claimed', claim: 200 }], ['new', 'GONE', { delivery: 'gone' }], ['new', 'YIELDED', { delivery: 'yielded' }],
+    ['new', 'SENT', { delivery: 'refused', claim: 403 }], ['claimed', 'TAKEN', { ...accepted, report: 'delivered' }], ['claimed', 'NOT_TAKEN', { delivery: 'failed', claim: 200, report: 'failed' }],
+    ['reporting_delivered', 'REPORTED', accepted], ['reporting_failed', 'REPORTED', { delivery: 'failed', claim: 200 }]]) {
+    assert.equal(relayNext(from, type), relayRowState(row), `${from} ${type}`)
+  }
+  for (const state of ['sent', 'failed', 'yielded', 'gone']) {
+    assert.equal(relayNext(state, 'CLAIMED'), state)
+    assert.equal(relayNext(state, 'AGED'), 'removed')
+  }
 })

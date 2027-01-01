@@ -1,0 +1,164 @@
+{
+  "id": "browser-sign-in",
+  "version": "1",
+  "initial": "accepted",
+  "states": {
+    "accepted": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the checks passed and no tab has been loaded yet",
+      "on": {
+        "OPEN": {
+          "target": "loading"
+        },
+        "END": {
+          "target": "end"
+        },
+        "HANDOFF": {
+          "target": "handoff"
+        }
+      }
+    },
+    "loading": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the new tab is loading the sign-in page",
+      "on": {
+        "SETTLED": {
+          "target": "reading"
+        },
+        "END": {
+          "target": "end"
+        },
+        "HANDOFF": {
+          "target": "handoff"
+        }
+      }
+    },
+    "reading": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a page with a field or a CAPTCHA is being judged",
+      "on": {
+        "FILL": {
+          "target": "asking"
+        },
+        "FORM_GONE": {
+          "target": "done"
+        },
+        "END": {
+          "target": "end"
+        },
+        "HANDOFF": {
+          "target": "handoff"
+        }
+      }
+    },
+    "asking": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the authentication module is asked for one value",
+      "on": {
+        "VALUE": {
+          "target": "typing"
+        },
+        "END": {
+          "target": "end"
+        },
+        "HANDOFF": {
+          "target": "handoff"
+        }
+      }
+    },
+    "typing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a value is being written into the page",
+      "on": {
+        "NEXT_FIELD": {
+          "target": "asking"
+        },
+        "ENTER": {
+          "target": "submitted"
+        },
+        "END": {
+          "target": "end"
+        },
+        "HANDOFF": {
+          "target": "handoff"
+        }
+      }
+    },
+    "submitted": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Enter was sent; waiting for the page to settle",
+      "on": {
+        "SETTLED": {
+          "target": "reading"
+        },
+        "END": {
+          "target": "end"
+        },
+        "HANDOFF": {
+          "target": "handoff"
+        }
+      }
+    },
+    "done": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the form is gone; the result is checked and adopted",
+      "on": {
+        "RELOAD": {
+          "target": "reloading"
+        },
+        "END": {
+          "target": "end"
+        },
+        "HANDOFF": {
+          "target": "handoff"
+        }
+      }
+    },
+    "reloading": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the page is loaded again to see that no login field comes back",
+      "on": {
+        "RELOADED": {
+          "target": "done"
+        },
+        "END": {
+          "target": "end"
+        },
+        "HANDOFF": {
+          "target": "handoff"
+        }
+      }
+    },
+    "handoff": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the Owner takes over; the new tab is closed",
+      "on": {
+        "END": {
+          "target": "end"
+        }
+      }
+    },
+    "end": {
+      "type": "final",
+      "description": "the call answered"
+    }
+  }
+}

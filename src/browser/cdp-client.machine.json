@@ -1,0 +1,46 @@
+{
+  "id": "browser-cdp-client",
+  "version": "1",
+  "initial": "connecting",
+  "states": {
+    "connecting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the slot and the upstream CDP are being opened; ends with SERVING or END",
+      "on": {
+        "SERVING": {
+          "target": "open",
+          "actions": [
+            {
+              "type": "serve"
+            }
+          ]
+        },
+        "END": {
+          "target": "closed"
+        }
+      }
+    },
+    "open": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the client drives its tabs; ends with END (client close, Browser.close, idle, eviction, upstream closed, restart, shutdown)",
+      "on": {
+        "END": {
+          "target": "closed",
+          "actions": [
+            {
+              "type": "teardown"
+            }
+          ]
+        }
+      }
+    },
+    "closed": {
+      "type": "final",
+      "description": "the connection is gone"
+    }
+  }
+}

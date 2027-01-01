@@ -1,0 +1,27 @@
+{
+  "id": "integration-seat-mcp-session",
+  "version": "1",
+  "initial": "open",
+  "states": {
+    "open": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Made by initialize and kept in memory only; requests of the same seat go to it. Ends with DELETE, six idle hours (looked at on the next initialize), or the body stopping. Afterwards its id gets 404 and the CLI initializes again.",
+      "on": {
+        "CLOSED": {
+          "target": "ended"
+        },
+        "IDLE": {
+          "target": "ended"
+        },
+        "STOPPED": {
+          "target": "ended"
+        }
+      }
+    },
+    "ended": {
+      "type": "final"
+    }
+  }
+}

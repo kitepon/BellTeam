@@ -16,7 +16,9 @@ export function findChromium() {
 
 export async function startChromium(t, binary) {
   const profile = await mkdtemp(join(tmpdir(), 'bellteam-cdp-chrome-'))
-  const proc = spawn(binary, ['--headless=new', '--no-sandbox', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--disable-gpu', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
+  const proc = spawn(binary, ['--headless=new', '--no-sandbox', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--disable-gpu',
+    // A desktop with a mouse, whatever the host has: a CI VM without one reports no fine pointer and the panel then never takes the keys.
+    '--blink-settings=primaryPointerType=4,availablePointerTypes=4', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
   // Registered at spawn: a browser that already exited will not emit 'exit' again.
   const gone = new Promise(r => proc.once('exit', r))
   t.after(async () => { proc.kill('SIGKILL'); await gone; await rm(profile, { recursive: true, force: true, maxRetries: 5 }) })

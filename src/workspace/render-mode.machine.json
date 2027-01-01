@@ -1,0 +1,35 @@
+{
+  "id": "workspace-render-mode",
+  "version": "1",
+  "initial": "unknown",
+  "states": {
+    "unknown": {
+      "tags": ["open-ended"],
+      "description": "ends when the server names the render mode",
+      "entry": [{ "type": "modeChanged" }],
+      "on": {
+        "SERVER_DOM": { "target": "dom" },
+        "SERVER_VIDEO": { "target": "video" }
+      }
+    },
+    "dom": {
+      "tags": ["open-ended"],
+      "description": "ends when the server or the panel switches to video, or the session is reset",
+      "entry": [{ "type": "modeChanged" }],
+      "on": {
+        "SERVER_VIDEO": { "target": "video" },
+        "CLIENT_FALLBACK": { "target": "video", "guard": { "type": "pinnedAuto" }, "actions": [{ "type": "reportDomFallback" }] },
+        "RESET": { "target": "unknown" }
+      }
+    },
+    "video": {
+      "tags": ["open-ended"],
+      "description": "ends when the server switches to DOM or the session is reset",
+      "entry": [{ "type": "modeChanged" }],
+      "on": {
+        "SERVER_DOM": { "target": "dom" },
+        "RESET": { "target": "unknown" }
+      }
+    }
+  }
+}

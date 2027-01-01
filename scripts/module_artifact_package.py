@@ -11,13 +11,14 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
-from web_gateway_artifact import BUSINESS_FILES, EXECUTION_FILES, CONVERSATION_FILES, check_archive, contract, require, safe_path, write_archive
+from web_gateway_artifact import BUSINESS_FILES, EXECUTION_FILES, CONVERSATION_FILES, MEMORY_FILES, check_archive, contract, require, safe_path, write_archive
 
 
 # The signed web-gateway payload; test/web-gateway-artifact.test.py checks every relative import stays inside it.
 WEB_GATEWAY_PATHS = ('src', 'package.json', 'package-lock.json', 'services/subscriptions/product.json',
     'services/subscriptions/endpoints.json', 'config/setup-guide.json',
-    'integrations/ratchet/bin/bellteam-ratchet-remote.mjs', 'integrations/ratchet/harness-entries.json')
+    'integrations/ratchet/bin/bellteam-ratchet-remote.mjs',
+    'integrations/ratchet/bin/restriction-reminder.machine.json', 'integrations/ratchet/harness-entries.json')
 
 
 def validate_members_source(payload):
@@ -38,6 +39,24 @@ def validate_conversation_source(payload):
     return actual
 
 
+def source_paths(component):
+    """Repository paths the packager takes with git archive."""
+    if component == 'execution':
+        return sorted(name.removeprefix('payload/') for name in EXECUTION_FILES)
+    if component in BUSINESS_FILES:
+        return sorted(name.removeprefix('payload/') for name in BUSINESS_FILES[component])
+    if component == 'conversation':
+        return sorted({*(name.removeprefix('payload/') for name in CONVERSATION_FILES), 'src/direct-log-record.mjs'})
+    if component == 'memory':
+        return sorted(name.removeprefix('payload/') for name in MEMORY_FILES)
+    if component == 'web-gateway':
+        return list(WEB_GATEWAY_PATHS)
+    paths = ['src', 'package.json', 'package-lock.json']
+    if component == 'members':
+        paths += ['config/common-agents.md', 'config/common-agents-gemini-web.md']
+    return paths
+
+
 def main(component):
     contract(component)
     parser = argparse.ArgumentParser(description=__doc__)
@@ -55,18 +74,7 @@ def main(component):
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='web-gateway-', dir=args.output.parent) as work:
         root = Path(work); payload = root / 'payload'; payload.mkdir()
-        paths = ['src', 'package.json', 'package-lock.json']
-        if component == 'web-gateway':
-            paths = list(WEB_GATEWAY_PATHS)
-        elif component == 'members':
-            paths += ['config/common-agents.md', 'config/common-agents-gemini-web.md']
-        if component == 'execution':
-            paths = sorted(name.removeprefix('payload/') for name in EXECUTION_FILES)
-        if component in BUSINESS_FILES:
-            paths = sorted(name.removeprefix('payload/') for name in BUSINESS_FILES[component])
-        if component == 'conversation':
-            paths = sorted({*(name.removeprefix('payload/') for name in CONVERSATION_FILES), 'src/direct-log-record.mjs'})
-        raw = subprocess.check_output(['git', 'archive', source, *paths], cwd=repo)
+        raw = subprocess.check_output(['git', 'archive', source, *source_paths(component)], cwd=repo)
         with tarfile.open(fileobj=io.BytesIO(raw)) as tar:
             for item in tar:
                 safe_path(item.name)

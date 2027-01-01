@@ -28,7 +28,16 @@ internal sealed class McpInventoryView : StackPanel
     private readonly StackPanel stdioFields = new(), httpFields = new();
     private McpInventoryRecord? record;
     private string? readError, message, confirming;
-    private bool reading, working, retrying, formOpen, http;
+    private bool formOpen, http;
+    // stale-read.machine.json
+    private readonly StaleRead retryingRead = new();
+    private bool retrying { get => retryingRead.Stale; set => retryingRead.Stale = value; }
+    // one-send.machine.json
+    private readonly OneSend workingFlight = new();
+    private bool working { get => workingFlight.Sending; set => workingFlight.Sending = value; }
+    // one-send.machine.json
+    private readonly OneSend readingFlight = new();
+    private bool reading { get => readingFlight.Sending; set => readingFlight.Sending = value; }
     private int failures;
     private ReadRetry? retry;
     private ReadRetry Retry => retry ??= new(workspace.RetryDelayAsync, token);

@@ -23,31 +23,15 @@ Seats get `GIT_CONFIG_GLOBAL=<root>/shared/tools/github/gitconfig`. The variable
 
 Flows: dynamic view `runtime_gitconfig` in [module.c4](module.c4).
 
-## State
+## States and saved records
 
-```mermaid
-stateDiagram-v2
-  Absent --> Linked: seat runtime start
-  Absent --> Absent: link cannot be made (reported, shared still read)
-  Linked --> Linked: seat runtime start
-  Own --> Own: seat runtime start (reported, never replaced)
-  OldRecord --> OldRecord: resume with saved names (old write target)
-  OldRecord --> NewRecord: fresh launch
-  NewRecord --> NewRecord: resume (GIT_CONFIG_SYSTEM)
-```
+The seat HOME link's states are [seat-gitconfig-link.machine.json](../../../../src/seat-gitconfig-link.machine.json) (`diagrams show runtime-seat-gitconfig-link`). A link that cannot be made is reported and seats still read the shared file through `GIT_CONFIG_SYSTEM`. Saved seat records are below.
 
-| `$HOME/.gitconfig` | event | next |
-|---|---|---|
-| absent | seat runtime start | link to shared |
-| link to shared | seat runtime start | unchanged |
-| other file or link | seat runtime start | unchanged, reported |
-| any | link cannot be made | unchanged, reported; seats still read shared through `GIT_CONFIG_SYSTEM` |
-
-| hibernated seat record (Aiterm) | event | next |
-|---|---|---|
-| saved with `GIT_CONFIG_GLOBAL` (not a secret name, so its value is in the recipe) | resume with saved env names | resumes; keeps the old write target until a fresh launch |
-| saved with `GIT_CONFIG_GLOBAL` | resume that sends explicit `env_vars` | the names differ: same path as any earlier seat env name change (`AGENT_RESUME_CONFLICT`) |
-| saved after the change | resume | resumes with `GIT_CONFIG_SYSTEM` |
+| Hibernated seat record (Aiterm) | What a resume does |
+|---|---|
+| saved with `GIT_CONFIG_GLOBAL` (not a secret name, so its value is in the recipe), resumed with the saved env names | resumes; keeps the old write target until a fresh launch |
+| saved with `GIT_CONFIG_GLOBAL`, the resume sends explicit `env_vars` | the names differ: same path as any earlier seat env name change (`AGENT_RESUME_CONFLICT`) |
+| saved after the change | resumes with `GIT_CONFIG_SYSTEM` |
 
 A running tmux server keeps its environment; the Body update that ships this restarts the container, which ends it.
 

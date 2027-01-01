@@ -27,6 +27,10 @@ async function observe(store) {
   return { rows, queued: await store.durableQueued().then(rows => rows.map(row => row.delivery_id), error => error.code), fork: (await store.forkEntries()).map(row => row.delivery_id ?? row.id),
     byId: await store.byId('d-8'), summaries: (await store.byId('d-12')) }
 }
+// The checkpoint is written in the background and renamed into place whole.
+const checkpointed = async dir => {
+  while (!(await readFile(join(dir, 'direct-messages.index.json'), 'utf8').catch(() => '')).includes('bellteam.direct-index.v2')) await new Promise(resolve => setTimeout(resolve, 10))
+}
 const options = path => ({ logPath: path, onCorruption: () => {}, checkpointMinBytes: 1, checkpointStepBytes: 1 })
 
 test('a checkpoint gives the same index as reading the log in full, including rows appended after it', async () => {
@@ -34,8 +38,7 @@ test('a checkpoint gives the same index as reading the log in full, including ro
   try {
     await writeFile(log, records(0, 60).join('') + '{broken\n')
     const first = new ConversationStore(options(log))
-    await first.snapshot(); await new Promise(resolve => setTimeout(resolve, 300)) // the background write
-    assert.ok((await readFile(join(dir, 'direct-messages.index.json'), 'utf8')).includes('bellteam.direct-index.v2'))
+    await first.snapshot(); await checkpointed(dir)
     await appendFile(log, records(60, 80).join(''))
     const found = []
     const restored = new ConversationStore({ ...options(log), onCorruption: value => found.push(value.reason) })
@@ -50,7 +53,7 @@ test('a checkpoint without a bad line gives the same queued rows', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'index-checkpoint-')), log = join(dir, 'direct-messages.jsonl')
   try {
     await writeFile(log, records(0, 60).join(''))
-    await new ConversationStore(options(log)).snapshot(); await new Promise(resolve => setTimeout(resolve, 300))
+    await new ConversationStore(options(log)).snapshot(); await checkpointed(dir)
     await appendFile(log, records(60, 80).join(''))
     const restored = new ConversationStore(options(log)), full = new ConversationStore({ ...options(log), indexPath: null })
     const a = await observe(restored)
@@ -63,7 +66,7 @@ test('a checkpoint that does not match the log is ignored and the log is read in
   const dir = await mkdtemp(join(tmpdir(), 'index-checkpoint-')), log = join(dir, 'direct-messages.jsonl')
   try {
     await writeFile(log, records(0, 40).join(''))
-    await new ConversationStore(options(log)).snapshot(); await new Promise(resolve => setTimeout(resolve, 300))
+    await new ConversationStore(options(log)).snapshot(); await checkpointed(dir)
     // other bytes before the checkpoint's offset (a replaced log of the same size or longer)
     const other = records(0, 40).join('').replaceAll('words', 'WORDS') + records(40, 50).join('')
     await writeFile(log, other)

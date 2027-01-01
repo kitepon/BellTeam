@@ -1,0 +1,76 @@
+{
+  "id": "windows-lattice-connect",
+  "version": "1",
+  "initial": "idle",
+  "description": "the connection of the chart to the Approval Box through the browser consent page",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the person starts a connection or one is found waiting",
+      "on": {
+        "opening": {
+          "target": "opening"
+        },
+        "waiting": {
+          "target": "waiting"
+        },
+        "denied": {
+          "target": "denied"
+        }
+      }
+    },
+    "opening": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the server has given the consent page or failed",
+      "on": {
+        "idle": {
+          "target": "idle"
+        },
+        "waiting": {
+          "target": "waiting"
+        },
+        "denied": {
+          "target": "denied"
+        }
+      }
+    },
+    "waiting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the consent is given, refused or lapses, or the person stops",
+      "on": {
+        "idle": {
+          "target": "idle"
+        },
+        "opening": {
+          "target": "opening"
+        },
+        "denied": {
+          "target": "denied"
+        }
+      }
+    },
+    "denied": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the person tries again or leaves the panel",
+      "on": {
+        "idle": {
+          "target": "idle"
+        },
+        "opening": {
+          "target": "opening"
+        },
+        "waiting": {
+          "target": "waiting"
+        }
+      }
+    }
+  }
+}

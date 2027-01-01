@@ -33,38 +33,9 @@ function fixture(t) {
   return { members, admission, root, delivery, oldMembers, context, effect, params, services, accepted, state }
 }
 
-test('derived report rechecks fresh members under one short lease while original conversation identities survive acceptance', async t => {
-  const f = fixture(t), result = f.effect('execution.report', f.params, f.context)
-  await tick(); assert.equal(f.state.native, 1); f.members.assertLease(f.state.lease)
-  f.accepted.resolve({ delivery: 'running' }); assert.deepEqual(await result, { delivery: 'running' })
-  assert.throws(() => f.members.assertLease(f.state.lease), { code: 'MEMBERS_NOT_ACCEPTED' })
+test('a report request from an older conversation child is answered unavailable without any send', async t => {
+  const f = fixture(t)
+  assert.deepEqual(await f.effect('execution.report', f.params, f.context), { report: 'unavailable', reason: 'not_issued' })
+  assert.equal(f.state.fresh, 0); assert.equal(f.state.native, 0)
   f.admission.assertDelivery(f.delivery); f.admission.assertLease(f.context.conversationLease)
-})
-
-test('not-issued report adapter retains captured identity and releases only its fresh preparation lease', async t => {
-  const f = fixture(t), unavailable = { report: 'unavailable', reason: 'not_issued' }
-  const result = f.effect('execution.report', f.params, f.context)
-  await tick(); assert.equal(f.state.native, 1)
-  f.accepted.resolve(unavailable)
-  assert.equal(await result, unavailable)
-  f.admission.assertDelivery(f.delivery)
-  assert.throws(() => f.members.assertLease(f.state.lease), { code: 'MEMBERS_NOT_ACCEPTED' })
-})
-
-test('a members exchange holds the one derived preparation before fresh/native and runs it once on resume', async t => {
-  const f = fixture(t), ticket = f.members.close()
-  void f.effect('execution.report', f.params, f.context)
-  await tick(); assert.equal(f.state.fresh, 0); assert.equal(f.state.native, 0)
-  f.members.resume(ticket); await tick(); await tick()
-  assert.equal(f.state.fresh, 1); assert.equal(f.state.native, 1)
-})
-
-test('fresh await retains the captured stop check and releases its new preparation lease on refusal', async t => {
-  const f = fixture(t); let allowed = true
-  f.context.admissionCheck = () => { if (!allowed) throw Object.assign(Error('paused'), { code: 'AI_GLOBAL_PAUSED' }) }
-  const read = f.services.bots.readMember
-  f.services.bots.readMember = async (...args) => { await read(...args); allowed = false }
-  await assert.rejects(f.effect('execution.report', f.params, f.context), { code: 'AI_GLOBAL_PAUSED' })
-  assert.equal(f.state.native, 0)
-  assert.throws(() => f.members.assertLease(f.state.lease), { code: 'MEMBERS_NOT_ACCEPTED' })
 })

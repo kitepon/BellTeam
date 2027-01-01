@@ -1,5 +1,10 @@
 import { createConversationStreams, encodeConversationJson, readConversationJson } from './conversation-streams.mjs'
 import { createConversationInputBudget } from './conversation-input.mjs'
+import { createRunner } from './diagrams/runner.mjs'
+import lifecycleMachine from './conversation-channel.machine.json' with { type: 'json' }
+import { follow } from './conversation/step.mjs'
+import callMachine from './conversation-call.machine.json' with { type: 'json' }
+import entryMachine from './conversation-call-entry.machine.json' with { type: 'json' }
 import { MESSAGE_MAX_BYTES } from './message-assets.mjs'
 import { MODULE_CONCURRENCY } from './module-ipc.mjs'
 import { conversationCallbackFailureFields, normalizeConversationCallbackError } from './conversation/callbacks.mjs'
@@ -49,7 +54,7 @@ async function encodedLength(value) {
 
 // Only conversation envelopes live here; byte/credit/UTF8 handling is Epi's shared stream implementation.
 export function createConversationPeer(endpoint, { side, accept, validateResult, onControl, onDisconnect, afterResponse = async () => {} }) {
-  let sequence = side === 'parent' ? -1 : 0, sent = 0, received = 0, dead = false, ordinaryStreams = 0
+  let sequence = side === 'parent' ? -1 : 0, sent = 0, received = 0, ordinaryStreams = 0
   const pending = new Map(), running = new Map(), counts = Object.fromEntries([...kinds].map(kind => [kind, 0]))
   const inbound = { ...counts }, waiters = new Set(), budget = createConversationInputBudget(), incomingWork = new Set()
   let streams, exitOriginReported = false, announced = Promise.resolve()
@@ -90,17 +95,23 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
     record.released = true; (outbound ? counts : inbound)[record.kind]--; wake()
   }
   const finishEntry = entry => {
-    if (entry.finished) return
-    entry.finished = true; running.delete(entry.id); release(entry, false); entry.finish?.()
+    if (entry.machine.value === 'finished') return
+    entry.machine.send({ type: 'FINISH' }); running.delete(entry.id); release(entry, false); entry.finish?.()
   }
+  // open / closing / dead: conversation-channel.machine.json. The runner hands the actions the event that ended the channel.
+  const lifecycle = createRunner(lifecycleMachine, { actions: {
+    teardown: ({ error }) => teardown(error),
+    shut: () => { streams.close(); if (endpoint.connected) endpoint.disconnect() },
+  } })
+  const dead = () => lifecycle.value === 'dead'
   const fail = cause => {
-    if (dead) return
-    dead = true
-    const error = cause ?? conversationChannelError('CONVERSATION_IPC_DISCONNECTED')
+    if (!dead()) lifecycle.send({ type: 'FAIL', error: cause ?? conversationChannelError('CONVERSATION_IPC_DISCONNECTED') })
+  }
+  const teardown = error => {
     exitOrigin('peer_failure', error)
     parentCause(error)
     for (const task of pending.values()) { clearTimeout(task.timer); task.result.reject(error); task.admitted.reject(error); task.acknowledgement.reject(error) }
-    for (const entry of running.values()) if (!entry.bodyStarted && !entry.executing) finishEntry(entry)
+    for (const entry of running.values()) if (entry.machine.value === 'received') finishEntry(entry)
     for (const entry of running.values()) entry.replyReady?.reject(error)
     streams?.close()
     if (endpoint.connected) endpoint.disconnect()
@@ -110,7 +121,7 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
   const write = async (chunks, meta) => {
     const ordinary = !['callback', 'continuation'].includes(meta.lane)
     if (ordinary) {
-      while (ordinaryStreams >= 4 || streams.snapshot().sending >= 8) { await new Promise(resolve => waiters.add(resolve)); channelCheck(!dead) }
+      while (ordinaryStreams >= 4 || streams.snapshot().sending >= 8) { await new Promise(resolve => waiters.add(resolve)); channelCheck(!dead()) }
       ordinaryStreams++
     }
     try { return await streams.write(chunks, meta) }
@@ -118,22 +129,23 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
   }
   const touch = task => {
     clearTimeout(task.timer)
-    if (task.nativeWait) return
+    if (task.machine.value.deadline === 'native') return
     if (task.timeout > 0) {
       task.timer = setTimeout(() => {
         let continuation
-        if (side === 'parent' && task.kind === 'root' && (task.method === 'fork.ask' || task.method === 'user.turn' && task.admittedSeen)) {
+        if (side === 'parent' && task.kind === 'root' && (task.method === 'fork.ask' || task.method === 'user.turn' && task.machine.value.admission === 'admitted')) {
           try { continuation = task.getNativeContinuation?.() } catch {}
         }
         if (!(continuation instanceof Promise)) {
           // channel.md "No acknowledgement timer": both promises end at the deadline (admitted is a no-op once resolved).
           const error = conversationChannelError('CONVERSATION_IPC_TIMEOUT')
+          task.machine.send({ type: 'EXPIRED' })
           task.result.reject(error); task.admitted.reject(error); return
         }
-        task.nativeWait = continuation
+        task.machine.send({ type: 'NATIVE_WAIT' })
         const settled = () => {
-          task.nativeWait = null
-          if (!dead && pending.get(task.id) === task) touch(task)
+          task.machine.send({ type: 'NATIVE_SETTLED' })
+          if (!dead() && pending.get(task.id) === task) touch(task)
         }
         continuation.then(settled, settled)
       }, task.timeout)
@@ -142,7 +154,7 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
   }
   const finish = async (task, error, value) => {
     try { await task.body.promise } catch (cause) { if (cause.outcome !== 'not_accepted') { fail(cause); return }; error ??= cause }
-    if (dead) return
+    if (dead()) return
     pending.delete(task.id); release(task, true)
     clearTimeout(task.timer)
     if (error) { task.result.reject(error); task.admitted.reject(error); task.completion.reject(error) }
@@ -151,6 +163,7 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
   const reply = async (entry, value) => {
     if (entry.kind === 'control') return control(entry.id, { type: 'control-result', value })
     entry.replyReady = deferred()
+    entry.machine.send({ type: 'ANSWER' })
     // No deadline: an error after a sent result breaks the peer's protocol. Only channel failure ends this wait.
     const acknowledged = async metadata => { await control(entry.id, metadata); await entry.replyReady.promise }
     if (historyMethods.includes(entry.method)) {
@@ -164,7 +177,7 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
     }
   }
   const execute = async (entry, params) => {
-    entry.executing = true
+    entry.machine.send({ type: 'RUN' })
     try {
       const result = entry.run(params)
       if (entry.kind === 'root' && entry.method === 'user.turn') {
@@ -178,14 +191,14 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
       await reply(entry, value)
       await afterResponse(entry, value)
     } catch (error) {
-      if (!dead) await control(entry.id, { type: 'error', kind: entry.kind, error: safeError(error, side) }).catch(fail)
+      if (!dead()) await control(entry.id, { type: 'error', kind: entry.kind, error: safeError(error, side) }).catch(fail)
     } finally { finishEntry(entry) }
   }
   streams = createConversationStreams(endpoint, {
     maxBody: MESSAGE_MAX_BYTES + 64 * 1024, // README.md "画像の上限": the root body of a 100 MiB data image
     onFailure: fail,
     onControl: frame => trackIncoming(async () => {
-      channelCheck(!dead)
+      channelCheck(!dead())
       channelCheck(frame.seq === received++)
       const value = frame.capability, id = frame.operation
       if (value?.type === 'call') {
@@ -199,34 +212,36 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
         try { operation = accept(entry) }
         catch (error) { await control(id, { type: 'error', kind: value.kind, error: { ...safeError(error, side), outcome: 'not_accepted' } }); return }
         entry.run = operation; entry.finish = operation.finish
+        // What follows what on the receiving side: conversation-call-entry.machine.json.
+        entry.machine = follow(entryMachine)
         inbound[entry.kind]++; running.set(id, entry)
         await control(id, { type: 'accepted', kind: entry.kind })
-        if (!entry.stream && !dead) void trackIncoming(() => execute(entry, entry.params)).catch(fail)
+        if (!entry.stream && !dead()) void trackIncoming(() => execute(entry, entry.params)).catch(fail)
       } else if (value?.type === 'accepted') {
         channelCheck(exactChannelKeys(value, 'type,kind'))
-        const task = pending.get(id); channelCheck(task && task.kind === value.kind && !task.acknowledged)
-        task.acknowledged = true; task.acknowledgement.resolve(); touch(task)
+        const task = pending.get(id); channelCheck(task && task.kind === value.kind && task.machine.value.ack === 'sent')
+        task.machine.send({ type: 'ACCEPTED' }); task.acknowledgement.resolve(); touch(task)
       } else if (value?.type === 'admitted') {
         channelCheck(exactChannelKeys(value, 'type,value'))
-        const task = pending.get(id); channelCheck(task?.kind === 'root' && task.method === 'user.turn' && task.acknowledged && !task.admittedSeen)
+        const task = pending.get(id); channelCheck(task?.kind === 'root' && task.method === 'user.turn' && task.machine.value.ack === 'accepted' && task.machine.value.admission === 'waiting')
         validateResult('accepted', task.method, value.value)
-        task.admittedSeen = true; task.admitted.resolve(value.value); release(task, true); touch(task)
+        task.machine.send({ type: 'ADMITTED' }); task.admitted.resolve(value.value); release(task, true); touch(task)
       } else if (value?.type === 'control-result') {
         channelCheck(exactChannelKeys(value, 'type,value'))
-        const task = pending.get(id); channelCheck(task?.kind === 'control' && task.acknowledged && !task.reply)
-        validateResult(task.kind, task.method, value.value, task); task.reply = value
+        const task = pending.get(id); channelCheck(task?.kind === 'control' && task.machine.value.ack === 'accepted' && task.machine.value.reply === 'awaiting')
+        validateResult(task.kind, task.method, value.value, task); task.machine.send({ type: 'CONTROL_RESULT' })
         void finish(task, null, value.value)
       } else if (value?.type === 'result') {
         channelCheck(exactChannelKeys(value, 'type,kind,stream,length'))
-        const task = pending.get(id); channelCheck(task && task.kind === value.kind && task.acknowledged && !task.reply)
+        const task = pending.get(id); channelCheck(task && task.kind === value.kind && task.machine.value.ack === 'accepted' && task.machine.value.reply === 'awaiting')
         channelCheck(value.stream === (task.kind === 'root' ? historyMethods.includes(task.method) ? 'history' : 'result' : 'continuation'))
-        task.reply = value; touch(task)
+        task.reply = value; task.machine.send({ type: 'RESULT' }); touch(task)
         await control(id, { type: 'result-ready', kind: task.kind })
       } else if (value?.type === 'result-ready') {
         channelCheck(exactChannelKeys(value, 'type,kind'))
         const entry = running.get(id)
-        channelCheck(entry?.kind === value.kind && entry.replyReady && !entry.replyAcknowledged)
-        entry.replyAcknowledged = true; entry.replyReady.resolve()
+        channelCheck(entry?.kind === value.kind && entry.machine.value === 'replying')
+        entry.machine.send({ type: 'READY' }); entry.replyReady.resolve()
       } else if (value?.type === 'error') {
         const { mcp_error, native_launch, delivery_error, effect, normalInputPending: proof, ...base } = value.error ?? {}
         channelCheck(exactChannelKeys(value, 'type,kind,error') && exactChannelKeys(base, 'code,outcome,status')
@@ -238,25 +253,25 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
           ...(Object.hasOwn(value.error, 'native_launch') ? { native_launch } : {}) })
         if (Object.hasOwn(value.error, 'effect') || Object.hasOwn(value.error, 'normalInputPending'))
           channelCheck(Boolean(normalInputPending(value.error)))
-        const task = pending.get(id); channelCheck(task && task.kind === value.kind && !task.reply)
-        task.reply = value
+        const task = pending.get(id); channelCheck(task && task.kind === value.kind && task.machine.value.reply === 'awaiting')
+        task.reply = value; task.machine.send({ type: 'ERROR' })
         const error = Object.assign(new Error(value.error.code), value.error)
-        if (!task.acknowledged) task.acknowledgement.reject(error)
+        if (task.machine.value.ack === 'sent') task.acknowledgement.reject(error)
         void finish(task, error)
       } else await onControl?.(value)
     }),
     onOpen: meta => {
       const entry = running.get(meta.operation)
-      if (entry && entry.stream === meta.lane && entry.length === meta.length && !entry.bodyStarted) {
+      if (entry && entry.stream === meta.lane && entry.length === meta.length && entry.machine.value === 'received') {
         if (!budget.claim(meta)) {
           finishEntry(entry)
           void control(entry.id, { type: 'error', kind: entry.kind, error: safeError(conversationChannelError('CONVERSATION_INPUT_BUSY', 'not_accepted'), side) }).catch(fail)
           return false
         }
-        entry.bodyStarted = true; return true
+        entry.machine.send({ type: 'BODY_OPEN' }); return true
       }
       const task = pending.get(meta.operation)
-      if (task?.reply?.stream === meta.lane && task.reply.length === meta.length && !task.bodyStarted) { task.bodyStarted = true; return true }
+      if (task?.machine.value.reply === 'replying' && task.reply.stream === meta.lane && task.reply.length === meta.length) { task.machine.send({ type: 'BODY_OPEN' }); return true }
       return false
     },
     onStream: (meta, chunks) => trackIncoming(async () => {
@@ -265,13 +280,14 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
         try { await execute(entry, await (meta.lane === 'root' ? budget.read(meta, chunks) : readConversationJson(chunks))) }
         finally { budget.release(meta); finishEntry(entry) }
       } else {
-        const task = pending.get(meta.operation); channelCheck(task?.bodyStarted)
+        const task = pending.get(meta.operation); channelCheck(task?.machine.value.reply === 'receiving')
         let value
         if (meta.lane === 'history') {
           channelCheck(typeof task.onChunk === 'function')
           for await (const chunk of chunks) { await task.onChunk(chunk); touch(task) }
           value = { streamed: true }
         } else { value = await readConversationJson(chunks); validateResult(task.kind, task.method, value, task) }
+        task.machine.send({ type: 'BODY' })
         void finish(task, null, value)
       }
     }),
@@ -279,12 +295,14 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
   endpoint.on('error', fail)
   function call(kind, method, params, { context = null, source = null, beforeSend, onChunk, getNativeContinuation, timeout = 60000 } = {}) {
     const task = { id: sequence += 2, kind, method, params, context, source, timeout, onChunk, getNativeContinuation,
-      result: deferred(), completion: deferred(), admitted: deferred(), body: deferred(), acknowledgement: deferred(), released: false }
+      result: deferred(), completion: deferred(), admitted: deferred(), body: deferred(), acknowledgement: deferred(), released: false,
+      // What follows what on the sending side: conversation-call.machine.json (four regions, each a fact of its own).
+      machine: follow(callMachine) }
     const result = task.result.promise
     result.completion = task.completion.promise
     if (kind === 'root' && method === 'user.turn') result.accepted = task.admitted.promise
     try {
-      channelCheck(!dead && endpoint.connected && kinds.has(kind))
+      channelCheck(lifecycle.value === 'open' && endpoint.connected && kinds.has(kind))
       if (counts[kind] >= (['root', 'effect', 'callback', 'event'].includes(kind) ? MODULE_CONCURRENCY : 16))
         throw conversationChannelError('CONVERSATION_IPC_CAPACITY', 'not_accepted')
       if (typeof context === 'function') task.context = context(task.id)
@@ -314,7 +332,7 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
         const reported = task.reply?.type === 'error' ? Object.assign(new Error(task.reply.error.code), task.reply.error) : error
         task.result.reject(reported); task.admitted.reject(reported)
         if (error.outcome !== 'not_accepted') fail(error)
-        else if (!task.acknowledged) void finish(task, error)
+        else if (task.machine.value.ack === 'sent') void finish(task, error)
       })
     } catch (error) { task.body.reject(error); task.result.reject(error); task.admitted.reject(error); task.completion.reject(error) }
     return result
@@ -335,7 +353,8 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
     reaped() { fail(); for (const task of pending.values()) task.completion.reject(conversationChannelError('CONVERSATION_CHILD_EXITED')); pending.clear() },
     close(origin) {
       if (origin === 'exit' || origin === 'exitWriter') exitOrigin(origin === 'exit' ? 'exit_control' : 'exit_writer_control')
-      streams.close(); if (endpoint.connected) endpoint.disconnect()
+      // A second close, or a close of a dead channel, changes nothing.
+      lifecycle.send({ type: 'CLOSE' })
     },
     fail, snapshot: () => ({ ...counts, inbound: { ...inbound }, pending: pending.size, running: running.size, ...streams.snapshot() }),
   }

@@ -228,3 +228,20 @@ test('memory budget: soft and idleMs may be functions read at each check (settin
   await idle.check()
   assert.deepEqual(closed, ['bot-a'], 'a lowered soft reads as pressure: closed at once')
 })
+
+test('一覧で動いていないローカルの席は観測せず、リモートの席と一覧が読めない時は今までどおり観測する', async () => {
+  const observed = []
+  let list = async (bots, options) => { assert.deepEqual([bots.map(bot => bot.id), options], [['bot-a', 'bot-b'], { liveOnly: true }]); return new Set(['bot-a']) }
+  const transport = { isIdle: () => true, runningBots: (...args) => list(...args), closeIdle: async () => true,
+    async observeChain(bot) { observed.push(bot.id); return { observation: quiet(), generation: null } } }
+  const idle = new IdleSessions({ bots: new Map([['bot-a', { id: 'bot-a' }], ['bot-b', { id: 'bot-b' }], ['bot-r', { id: 'bot-r', terminalId: 'terminal-1' }]]),
+    transport, pendingDecisions: async () => 0, idleMs: 30 * MINUTE, now: () => 0, report: () => {} })
+  idle.seen.set('bot-b', { cursor: 'old', generation: null, since: 0 })
+  await idle.check()
+  assert.deepEqual(observed, ['bot-a', 'bot-r'])
+  assert.equal(idle.seen.has('bot-b'), false)
+  observed.length = 0
+  list = async () => { throw new Error('AITERM_DOWN') }
+  await idle.check()
+  assert.deepEqual(observed, ['bot-a', 'bot-b', 'bot-r'])
+})

@@ -1,0 +1,35 @@
+{
+  "id": "conversation-native-delivery",
+  "version": "1",
+  "initial": "open",
+  "states": {
+    "open": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends with the reply of the turn or the release of the parent",
+      "on": {
+        "USER_COMPLETE": {
+          "target": "replied"
+        },
+        "RELEASE": {
+          "target": "released"
+        }
+      }
+    },
+    "replied": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the reply is taken; ends with the release of the parent",
+      "on": {
+        "RELEASE": {
+          "target": "released"
+        }
+      }
+    },
+    "released": {
+      "type": "final"
+    }
+  }
+}

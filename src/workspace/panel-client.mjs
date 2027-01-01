@@ -2,7 +2,14 @@ import { fuzzyScore } from './fs-worker.mjs'
 import { baseName, parentPath } from './path-input.mjs'
 export const WORKSPACE_PANEL_JS = `
 import { createRunner } from './runner.mjs'
+import renderModeMachine from './machines/render-mode.mjs'
 import rtcMachine from './machines/rtc.mjs'
+import viewMachine from './machines/view.mjs'
+import textRowMachine from './machines/text-row.mjs'
+import searchMachine from './machines/search.mjs'
+import touchMachine from './machines/touch.mjs'
+import compositionMachine from './machines/composition.mjs'
+import domPatchMachine from './machines/dom-patch.mjs'
 ${fuzzyScore.toString()}
 ${parentPath.toString()}
 ${baseName.toString()}
@@ -19,16 +26,14 @@ const state = {
   tabs: [], // { path, content, savedContent, etag, isBinary, imageDataUrl, mime }
   activeTabPath: '',
   dockCollapsed: false,
-  textBar: false, // the browser's text-send row
   pointerMouse: Boolean(globalThis.matchMedia?.('(pointer: fine)').matches), // kind of the last pointer used in the panel
-  composing: null, // the session an IME composition on the key sink started in
+  composingSession: null, // the session the composition on the key sink started in
   special: [], // open non-file tabs: 'browser' | 'diff'
   rail: boot.rail || '',
   dismissedSessions: new Set(), // browser sessions whose tab the user closed: do not surface them again
   lastSessions: [],
   freshCount: null, // non-dismissed scoped browser sessions at the last poll; null before the first one
   activeSpecial: '',
-  home: false, // Welcome shown while tabs stay open; any tab activation clears it
   sideBySide: window.innerWidth >= 900,
   diffData: null, // the changed-files list (counts only)
   diffFile: null, // hunks of selectedDiffFile
@@ -36,13 +41,18 @@ const state = {
   queryAbort: null, // the one quick-open / search request in flight
   jumpFiles: null, // { root, files } read once per quick open
   browserVisible: true, // what the live socket was last told
-  modalKind: 'jump', // 'jump' | 'rg'
   browserWs: null,
   browserPing: null, // heartbeat interval of the current ws
   browserRetry: null, // pending reconnect timer
   browserSessionId: '',
   browserViewport: { width: 1280, height: 800 },
 }
+
+// What is on screen is the state of view.machine.json; the tabs, the remembered special tab and the active path stay data.
+const panelView = createRunner(viewMachine)
+const textRow = createRunner(textRowMachine) // the browser's text-send row
+const search = createRunner(searchMachine) // the quick open / full-text search modal
+const composition = createRunner(compositionMachine) // an IME composition on the key sink
 
 const $ = id => document.getElementById(id)
 function toast(msg) {
@@ -108,8 +118,8 @@ async function surfaceBrowserTab({ atLoad = false } = {}) {
     const has = state.special.includes('browser')
     if (has && !focus) return
     if (!has) state.special.push('browser')
-    if (focus) { state.activeSpecial = 'browser'; state.home = false }
-    showActive()
+    if (focus) { state.activeSpecial = 'browser'; show('SHOW_BROWSER') }
+    else showActive() // a new chip, same view
   } catch { /* browser module not mounted */ }
 }
 
@@ -201,9 +211,20 @@ function svgDataUrl(text) {
 }
 
 // One strip, one active thing: a file, or the Live Browser / Git Diff tab, or nothing (empty state).
-// What is on screen: Home hides the active tab without closing anything.
-function curSpecial() { return state.home ? '' : state.activeSpecial }
-function curTab() { return state.home ? null : activeTab() }
+// Home hides the active tab without closing anything.
+function curSpecial() { return panelView.value === 'browser' || panelView.value === 'diff' ? panelView.value : '' }
+function curTab() { return panelView.value === 'file' ? activeTab() : null }
+
+function show(event) {
+  panelView.send({ type: event })
+  showActive()
+}
+
+// After a close: Home stays; otherwise the remembered special tab, else the active file, else nothing.
+function showRemaining() {
+  if (panelView.value !== 'home') panelView.send({ type: state.activeSpecial ? 'SHOW_' + state.activeSpecial.toUpperCase() : activeTab() ? 'SHOW_FILE' : 'SHOW_EMPTY' })
+  showActive()
+}
 
 function showActive() {
   const tab = curTab()
@@ -248,21 +269,20 @@ function syncInstructBar() {
 function addSpecial(kind) {
   if (!state.special.includes(kind)) state.special.push(kind)
   state.activeSpecial = kind
-  state.home = false
-  showActive()
+  show('SHOW_' + kind.toUpperCase())
 }
 
 function closeFileTab(path) {
   state.tabs = state.tabs.filter(t => t.path !== path)
   if (state.activeTabPath === path) state.activeTabPath = state.tabs.at(-1)?.path || ''
-  showActive()
+  showRemaining()
 }
 
 function closeSpecial(kind) {
   if (kind === 'browser') state.lastSessions.forEach(id => state.dismissedSessions.add(id))
   state.special = state.special.filter(k => k !== kind)
   if (state.activeSpecial === kind) state.activeSpecial = state.special.at(-1) || ''
-  showActive()
+  showRemaining()
 }
 
 function renderTabs() {
@@ -289,12 +309,12 @@ function renderTabs() {
   for (const tab of state.tabs) {
     const dirty = !tab.isBinary && tab.content !== tab.savedContent
     const name = baseName(tab.path)
-    chip(isHtmlTab(tab) ? '📰' : '📄', (dirty ? '● ' : '') + name, !curSpecial() && !state.home && tab.path === state.activeTabPath,
-      () => { state.home = false; state.activeSpecial = ''; state.activeTabPath = tab.path; showActive() }, () => closeFileTab(tab.path))
+    chip(isHtmlTab(tab) ? '📰' : '📄', (dirty ? '● ' : '') + name, panelView.value === 'file' && tab.path === state.activeTabPath,
+      () => { state.activeSpecial = ''; state.activeTabPath = tab.path; show('SHOW_FILE') }, () => closeFileTab(tab.path))
   }
   const SPECIAL = { browser: t('special.browser'), diff: t('special.diff') }
   for (const kind of state.special)
-    chip(kind === 'browser' ? '🌐' : '±', SPECIAL[kind], curSpecial() === kind, () => { state.home = false; state.activeSpecial = kind; showActive() }, () => closeSpecial(kind))
+    chip(kind === 'browser' ? '🌐' : '±', SPECIAL[kind], curSpecial() === kind, () => addSpecial(kind), () => closeSpecial(kind))
   box.querySelector('.tab-chip.active')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
 }
 
@@ -368,9 +388,8 @@ async function openFile(path, jumpLine = null) {
   }
   state.activeTabPath = tab.path
   state.activeSpecial = ''
-  state.home = false
   if (jumpLine) tab.view = 'code'
-  showActive()
+  show('SHOW_FILE')
   if (jumpLine && !tab.isBinary) {
     const lines = tab.content.split('\\n')
     let offset = 0
@@ -789,12 +808,13 @@ function sendBrowserWs(msg) {
 // script-less sandboxed iframe (no allow-scripts, CSP script-src none inside the document), never executed. Two frames
 // alternate so a refresh swaps in without a flash and keeps the scroll position. Input is sent back as domInput. ----
 const DOM_FALLBACK_REASONS = ['large_canvas_or_webgl', 'active_video', 'large_cross_origin_iframe', 'dom_size_limit', 'asset_error_burst', 'height_mismatch', 'dom_render_error']
-const dom = { mode: null, pinned: 'auto', reason: '', front: 0, key: '', token: 0, scrollUntil: 0, pendingScroll: null, resumed: false, viewport: { width: 1280, height: 800 } }
+// mode is the state of render-mode.machine.json (null while unknown); the rest is data.
+const dom = { get mode() { return renderModeState.value === 'unknown' ? null : renderModeState.value }, pinned: 'auto', reason: '', front: 0, key: '', token: 0, scrollUntil: 0, pendingScroll: null, resumed: false, viewport: { width: 1280, height: 800 } }
 const domFrames = () => [$('domFrameA'), $('domFrameB')]
 
 function resetDom() {
   rtcPeer.send({ type: 'RESET' }); rtc.available = false
-  dom.mode = null; dom.pinned = 'auto'; dom.reason = ''; dom.key = ''; dom.token++; dom.pendingScroll = null
+  dom.pinned = 'auto'; dom.reason = ''; dom.key = ''; dom.token++; dom.pendingScroll = null
   for (const f of domFrames()) { f.removeAttribute('srcdoc'); f.classList.remove('front') }
   setRenderUi({ mode: null, pinned: 'auto', reason: '' })
 }
@@ -825,6 +845,14 @@ const rtcPeer = createRunner(rtcMachine, {
     reportUnsupported: () => sendBrowserWs({ type: 'webrtc_fallback', peerId: newPeerId(), reason: 'unsupported' }), // JPEG is already flowing; the server just learns why
     countRestart: () => { rtc.restarts++ },
     clearRestarts: () => { rtc.restarts = 0 },
+  },
+})
+
+const renderModeState = createRunner(renderModeMachine, {
+  guards: { pinnedAuto: () => dom.pinned === 'auto' },
+  actions: {
+    modeChanged: () => rtcPeer.send({ type: 'MODE_CHANGED' }), // a mode change is a fresh chance for WebRTC
+    reportDomFallback: ({ reason }) => { dom.reason = reason; sendBrowserWs({ type: 'domFallback', reason }) },
   },
 })
 
@@ -919,7 +947,7 @@ function onWebrtcClose(msg) {
 
 // ---- Keyboard on the picture (docs: src/workspace/README.md). A transparent textarea takes keys, IME and paste for the canvas / video. ----
 function keysLive() {
-  return state.pointerMouse && curSpecial() === 'browser' && Boolean(state.browserSessionId) && dom.mode !== 'dom' && !$('searchModal').classList.contains('open')
+  return state.pointerMouse && curSpecial() === 'browser' && Boolean(state.browserSessionId) && dom.mode !== 'dom' && search.value === 'closed'
 }
 
 function syncKeys() {
@@ -941,41 +969,49 @@ function takeKeys() {
 function syncTextBar() {
   syncKeys() // every connect and render-mode change passes here
   const connected = Boolean(state.browserSessionId)
-  if (!connected) state.textBar = false
-  $('textBar').style.display = state.textBar ? '' : 'none'
+  if (!connected) textRow.send({ type: 'HIDE' })
+  const shown = textRow.value === 'shown'
+  $('textBar').style.display = shown ? '' : 'none'
   $('textBarToggle').disabled = !connected
-  $('textBarBtn').style.display = connected && !state.textBar && dom.mode === 'video' && globalThis.matchMedia?.('(pointer: coarse)').matches ? '' : 'none'
+  $('textBarBtn').style.display = connected && !shown && dom.mode === 'video' && globalThis.matchMedia?.('(pointer: coarse)').matches ? '' : 'none'
 }
 
 function showTextBar(show) {
-  state.textBar = show
+  textRow.send({ type: show ? 'SHOW' : 'HIDE' })
   syncTextBar()
   document.querySelectorAll('details.more').forEach(d => { d.open = false })
-  if (state.textBar) $('browserInsertText').focus()
+  if (textRow.value === 'shown') $('browserInsertText').focus()
 }
 
+const RENDER_EVENTS = new Map([[null, 'RESET'], ['dom', 'SERVER_DOM'], ['video', 'SERVER_VIDEO']])
+
 function setRenderUi(msg) {
-  if (msg.mode !== dom.mode) rtcPeer.send({ type: 'MODE_CHANGED' }) // a mode change is a fresh chance for WebRTC
+  if (!RENDER_EVENTS.has(msg.mode)) return
   if ('webrtcAvailable' in msg) { rtc.available = msg.webrtcAvailable === true; rtc.iceServers = Array.isArray(msg.iceServers) ? msg.iceServers : [] }
-  dom.mode = msg.mode; dom.pinned = msg.pinned || 'auto'; dom.reason = msg.reason || ''
-  if (msg.mode !== 'dom') dom.token++ // a snapshot still loading must not swap in after a switch to video
-  document.querySelector('.browser-stage').classList.toggle('dom-on', msg.mode === 'dom')
+  dom.pinned = msg.pinned || 'auto'; dom.reason = msg.reason || ''
+  renderModeState.send({ type: RENDER_EVENTS.get(msg.mode) })
+  showRenderMode()
+}
+
+function showRenderMode() {
+  if (dom.mode !== 'dom') dom.token++ // a snapshot still loading must not swap in after a switch to video
+  document.querySelector('.browser-stage').classList.toggle('dom-on', dom.mode === 'dom')
   const unsupported = dom.reason === 'dom_unsupported'
-  const auto = msg.mode === 'video' && dom.pinned === 'auto' && DOM_FALLBACK_REASONS.includes(dom.reason)
+  const auto = dom.mode === 'video' && dom.pinned === 'auto' && DOM_FALLBACK_REASONS.includes(dom.reason)
   rtc.autoLabel = auto ? dom.reason : ''
   syncRtc()
   updateVideoLabel()
   syncTextBar()
   document.querySelectorAll('[data-rm]').forEach(b => {
-    b.classList.toggle('active', b.dataset.rm === msg.mode)
+    b.classList.toggle('active', b.dataset.rm === dom.mode)
     if (b.dataset.rm === 'dom') { b.disabled = unsupported; b.title = unsupported ? t('browser.domUnsupported') : '' }
   })
 }
 
 function domFallback(reason) {
-  if (dom.pinned !== 'auto' || dom.mode !== 'dom') return
-  sendBrowserWs({ type: 'domFallback', reason })
-  setRenderUi({ mode: 'video', pinned: 'auto', reason })
+  if (dom.mode !== 'dom') return
+  renderModeState.send({ type: 'CLIENT_FALLBACK', reason })
+  if (dom.mode === 'video') showRenderMode()
 }
 
 function frameScroll(frame) {
@@ -1187,7 +1223,7 @@ function connectBrowserSession(sessionId, attempt = 0) {
   const hidden = !state.browserVisible // said in the URL too, so the server does not start streaming for a hidden view
   const ws = new WebSocket(proto + '//' + location.host + '/api/browser/sessions/' + encodeURIComponent(sessionId) + '/ws' + (hidden ? '?visible=0' : ''))
   state.browserWs = ws
-  const mirror = { base: null, asked: false, resync: false } // dom_patch (F70): the last html received on this socket
+  const mirror = createMirror()
   view.sent = '' // a new connection is told the size again
   let opened = false, lastRx = Date.now()
   const lost = () => { // only the current ws may reconnect: a replaced/closed one has already left state.browserWs
@@ -1256,20 +1292,27 @@ function connectBrowserSession(sessionId, attempt = 0) {
   }
 }
 
+// dom_patch (F70): the last html received on a socket, and what was asked of the server (dom-patch.machine.json).
+function createMirror() {
+  return { base: null, patches: createRunner(domPatchMachine, { actions: {
+    askPatches: event => sendBrowserWs({ type: 'domPatch', baseSeq: event.seq }),
+    askFull: () => sendBrowserWs({ type: 'domPatch', baseSeq: null }),
+  } }) }
+}
+
 // Kept in every render mode, so a patch always has its base. Patches are asked for once a full snapshot is here (no second full send),
 // and a patch that does not fit asks for a full one, once.
 function receiveDom(mirror, msg) {
   if (msg.type === 'dom_snapshot') {
     if (typeof msg.html !== 'string') return
     mirror.base = { seq: msg.seq, html: msg.html }
-    mirror.resync = false
-    if (!mirror.asked) { mirror.asked = true; sendBrowserWs({ type: 'domPatch', baseSeq: msg.seq }) }
+    mirror.patches.send({ type: 'SNAPSHOT', seq: msg.seq })
     return applyDomSnapshot(msg)
   }
   const html = patchedHtml(mirror.base, msg)
   if (html === null) {
     mirror.base = null
-    if (!mirror.resync) { mirror.resync = true; sendBrowserWs({ type: 'domPatch', baseSeq: null }) }
+    mirror.patches.send({ type: 'MISFIT' })
     return
   }
   mirror.base = { seq: msg.seq, html }
@@ -1302,7 +1345,7 @@ function wireEvents() {
     }
   })
   document.querySelectorAll('[data-rm]').forEach(b => { b.onclick = () => sendBrowserWs({ type: 'setRenderMode', pinned: b.dataset.rm }) })
-  $('homeBtn').onclick = () => { state.home = true; showActive() }
+  $('homeBtn').onclick = () => show('HOME')
   $('toggleSidebarBtn').onclick = () => $('sidebar').classList.toggle('hidden')
   $('botSelect').onchange = e => { state.botId = e.target.value; void loadTree('') }
   $('sideMore').addEventListener('click', e => { if (e.target.closest('button')) $('sideMore').open = false })
@@ -1375,7 +1418,7 @@ function wireEvents() {
     await api('/api/workspace/entry', { method: 'DELETE', body: JSON.stringify({ botId: tab.botId, path: tab.path }) })
     state.tabs = state.tabs.filter(t => t.path !== tab.path)
     state.activeTabPath = state.tabs.at(-1)?.path || ''
-    showActive(); await loadTree(state.currentDir)
+    showRemaining(); await loadTree(state.currentDir)
   }
   $('sendInstructBtn').onclick = async () => {
     const note = $('instructInput').value.trim()
@@ -1404,13 +1447,14 @@ function wireEvents() {
   const abortQuery = () => { state.queryAbort?.abort(); state.queryAbort = null }
   const closeModal = () => {
     abortQuery()
-    if (!$('searchModal').classList.contains('open')) return
+    if (search.value === 'closed') return
+    search.send({ type: 'CLOSE' })
     $('searchModal').classList.remove('open')
     takeKeys()
   }
   const openModal = kind => {
     abortQuery()
-    state.modalKind = kind
+    search.send({ type: kind === 'jump' ? 'OPEN_JUMP' : 'OPEN_GREP' })
     state.jumpFiles = null
     $('searchModal').classList.add('open')
     syncKeys()
@@ -1447,10 +1491,11 @@ function wireEvents() {
     const data = await queryApi('/api/workspace/files?all=1&' + queryBase())
     if (!data) return
     state.jumpFiles = data
+    search.send({ type: 'LISTED' })
     renderJump()
   }
   function renderJump() {
-    if (!state.jumpFiles) return // still listing: rendered when it arrives
+    if (search.value !== 'ready') return // still listing: rendered when it arrives
     const q = $('modalSearchInput').value, root = state.jumpFiles.root.replace(/\\/+$/, '')
     // The list is cut at the server's cap: only the server can look through every name.
     if (q && state.jumpFiles.truncated) return void searchJump(q)
@@ -1477,7 +1522,7 @@ function wireEvents() {
       div.innerHTML = '<div><strong>' + escapeHtml(m.relPath) + ':' + m.line + '</strong></div><div style="color:var(--muted);">' + escapeHtml(m.preview) + '</div>'
     }, m.path, m.line)
   }
-  $('modalSearchInput').oninput = e => { if (state.modalKind === 'jump') renderJump(); else void runSearch(e.target.value) }
+  $('modalSearchInput').oninput = e => { if (search.value === 'grep') void runSearch(e.target.value); else renderJump() }
 
   window.addEventListener('keydown', e => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); void saveActiveFile(false) }
@@ -1512,7 +1557,7 @@ function wireEvents() {
     $('browserInsertText').value = ''
   }
   $('browserEnterKeyBtn').onclick = () => sendBrowserWs({ type: 'key', key: 'Enter' })
-  $('textBarToggle').onclick = () => showTextBar(!state.textBar)
+  $('textBarToggle').onclick = () => showTextBar(textRow.value === 'hidden')
   $('textBarBtn').onclick = () => showTextBar(true)
   $('textBarClose').onclick = () => showTextBar(false)
   $('navReloadBtn').onmousedown = ev => ev.preventDefault() // keep the address field's focus, so a mistaken reload does not lose what is being typed
@@ -1529,11 +1574,15 @@ function wireEvents() {
     }
     const mouse = (action, ev) => sendBrowserWs({ type: 'mouse', action, ...coords(ev), button: 'left', clickCount: 1 })
     // A finger is a click only if it stays put; a moving one scrolls (wheel), so nothing is pressed until it lifts.
-    let touch = null
+    const finger = createRunner(touchMachine)
+    let touch = null // where that finger was last
     el.addEventListener('pointerdown', ev => {
-      if (ev.pointerType === 'touch') { touch ??= { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false }; return }
+      if (ev.pointerType === 'touch') {
+        if (finger.value === 'idle') { touch = { id: ev.pointerId, x: ev.clientX, y: ev.clientY }; finger.send({ type: 'DOWN' }) }
+        return
+      }
       if (!keysLive()) { el.focus(); mouse('mousePressed', ev); return }
-      if (state.composing !== null) $('browserKeys').blur() // the confirmed text goes to the old field, before the press moves it
+      if (composition.value === 'composing') $('browserKeys').blur() // the confirmed text goes to the old field, before the press moves it
       mouse('mousePressed', ev)
       $('browserKeys').focus({ preventScroll: true })
     })
@@ -1541,18 +1590,20 @@ function wireEvents() {
     el.addEventListener('pointermove', ev => {
       if (touch?.id !== ev.pointerId) return
       const dx = touch.x - ev.clientX, dy = touch.y - ev.clientY
-      if (!touch.moved && Math.hypot(dx, dy) < 10) return
-      Object.assign(touch, { x: ev.clientX, y: ev.clientY, moved: true })
+      if (finger.value === 'held' && Math.hypot(dx, dy) < 10) return
+      finger.send({ type: 'MOVE' })
+      Object.assign(touch, { x: ev.clientX, y: ev.clientY })
       const scale = canvas.width / Math.max(1, el.getBoundingClientRect().width)
       sendBrowserWs({ type: 'wheel', ...coords(ev), deltaX: Math.round(dx * scale), deltaY: Math.round(dy * scale) })
     })
     el.addEventListener('pointerup', ev => {
       if (ev.pointerType !== 'touch') return mouse('mouseReleased', ev)
       if (touch?.id !== ev.pointerId) return
-      if (!touch.moved) { el.focus(); mouse('mousePressed', ev); mouse('mouseReleased', ev) }
+      if (finger.value === 'held') { el.focus(); mouse('mousePressed', ev); mouse('mouseReleased', ev) }
       touch = null
+      finger.send({ type: 'END' })
     })
-    el.addEventListener('pointercancel', ev => { if (touch?.id === ev.pointerId) touch = null })
+    el.addEventListener('pointercancel', ev => { if (touch?.id === ev.pointerId) { touch = null; finger.send({ type: 'END' }) } })
     el.addEventListener('wheel', ev => { ev.preventDefault(); sendBrowserWs({ type: 'wheel', ...coords(ev), deltaX: ev.deltaX, deltaY: ev.deltaY }) }, { passive: false })
     el.addEventListener('keydown', ev => {
       ev.preventDefault()
@@ -1566,7 +1617,7 @@ function wireEvents() {
   const sink = $('browserKeys')
   const send = text => { if (text) sendBrowserWs({ type: 'insertText', text }) }
   sink.addEventListener('keydown', ev => {
-    if (state.composing !== null || ev.isComposing || ev.keyCode === 229 || ev.key === 'Dead') return // the input method's keys
+    if (composition.value === 'composing' || ev.isComposing || ev.keyCode === 229 || ev.key === 'Dead') return // the input method's keys
     const mod = ev.ctrlKey || ev.metaKey
     if (mod && ev.key.toLowerCase() === 'v') return // left to the browser, so paste fires
     if (!mod && ev.key.length === 1) return // text has one way in: input / compositionend
@@ -1575,14 +1626,15 @@ function wireEvents() {
   })
   sink.addEventListener('paste', ev => { ev.preventDefault(); send(ev.clipboardData?.getData('text/plain')) })
   sink.addEventListener('input', ev => {
-    if (state.composing !== null || ev.isComposing) return
+    if (composition.value === 'composing' || ev.isComposing) return
     send(sink.value)
     sink.value = ''
   })
-  sink.addEventListener('compositionstart', () => { state.composing = state.browserSessionId; sink.classList.add('composing') })
+  sink.addEventListener('compositionstart', () => { state.composingSession = state.browserSessionId; composition.send({ type: 'START' }); sink.classList.add('composing') })
   sink.addEventListener('compositionend', ev => {
-    if (state.composing === state.browserSessionId) send(ev.data)
-    state.composing = null
+    if (state.composingSession === state.browserSessionId) send(ev.data)
+    state.composingSession = null
+    composition.send({ type: 'END' })
     sink.classList.remove('composing')
     sink.value = ''
   })

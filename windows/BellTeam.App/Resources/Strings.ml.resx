@@ -87,7 +87,7 @@
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>മറുപടി</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} പിൻവലിച്ചു: {1}</value></data>
   <data name="ApprovalsWindow_Answered_4" xml:space="preserve"><value>{0} പിൻവലിച്ചു.</value></data>
-  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>, </value></data>
   <data name="ApprovalsWindow_Answered_6" xml:space="preserve"><value>ചേർത്തവ: {0}</value></data>
   <data name="ApprovalsWindow_Answered_7" xml:space="preserve"><value>പകർത്തി</value></data>
   <data name="ApprovalsWindow_Answered_8" xml:space="preserve"><value>തുടരാനുള്ള വാചകം പകർത്തുക</value></data>

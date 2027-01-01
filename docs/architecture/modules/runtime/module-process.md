@@ -12,21 +12,7 @@ Flows: dynamic view `runtime_module_exchange`, `runtime_module_recovery`, `runti
 
 This is the single recovery contract for common module-process, members, notifications, memory, and execution-generation. The existing `module-child-restart` lifecycle owns one cancellable timer: 1/2/4/8/16/30 seconds, capped at30 seconds without an attempt limit; a healthy minute resets the delay. Initial failure also enables recovery. Public start waits for that same actor to become available, keeping parent bootstrap from tearing down the graph on a transient child failure, except for the optional notifications module: its start returns the unavailable snapshot after the first failed attempt (every failure stage registers recovery) so a child that cannot start never holds the body (a500, 2026-11-22); internal retry attempts release their operation before the next backoff. Close releases startup waiters without reopening a controller. An unavailable snapshot is transient: it always registers lifecycle recovery, including when an instance is retained. Closing cancels recovery and never reopens the controller.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Starting
-  Starting --> Available: initialize / ready / restore succeeds
-  Starting --> Unavailable: lifecycle failure
-  Available --> Unavailable: exit / exchange or resume failure
-  Unavailable --> Backoff: register retained generation or lost child
-  Backoff --> Recovering: one timer / local and shared exchange ownership
-  Recovering --> Backoff: failure / keep the same lifecycle work
-  Recovering --> Available: resume/probe completes and controller is initialized
-  Starting --> Closed: close
-  Available --> Closed: close
-  Backoff --> Closed: close cancels timer
-  Recovering --> Closed: close cancels future work
-```
+The controller states are the machine files the code runs: [module-restart.machine.json](../../../../src/module-restart.machine.json) (recovery: starting, available, backoff, recovering, closed) and [module-phase.machine.json](../../../../src/module-phase.machine.json) (the `phase` of one controller).
 
 Child and memory controllers reread normal adoption before recovery, so a failed adoption save cannot leave the running source and persisted selection inconsistent. A retained writer whose selected source changed is drained through its existing lifecycle before replacement. Only lifecycle work is retried. No memory mutation, notification send, delivery, or accepted business request is replayed. Invalid output fails that request without latching the module. Memory start is coalesced only while starting, not cached forever; recovery rereads normal selection and probes its source without rolling back business data. Execution retains engine/handoff ownership and retries resume or actual cleanup before reconstructing its selected generation; native jobs, shared SDKs, and conversation identity are not reset. Conversation writer retirement continues to require its actual writer/effect protections. Retained OS-closed children retry the failed termination stage instead of awaiting a permanently rejected `end` promise. A live writer is resumed, never killed as an unavailable shortcut.
 
@@ -92,15 +78,7 @@ Molly共通executorは当該component一致と同validatorで検証したコピ�
 
 Seen on the lab (Z89, Z94): a usage candidate the body refused during `initialize` failed the exchange in under a second, and the old usage then stayed in `backoff` until the body container was restarted. Cause: the candidate's first seed row had been accepted, so the parent's private projection (`createUsageProjection`) kept the candidate's generation as the only one allowed to seed; `commit()` was the only reset, and a killed candidate never commits. The rollback child and every 30 s recovery attempt were refused at their first row (`USAGE_PROJECTION_INVALID`).
 
-```mermaid
-stateDiagram-v2
-  running --> exchanging: replace(candidate)
-  exchanging --> running: candidate ready, probe passed, adoption written
-  exchanging --> rollback: candidate refused or dead (killed, nothing adopted)
-  rollback --> running: previous version relaunched; its seed replaces the candidate's uncommitted rows
-  rollback --> backoff: previous version fails too
-  backoff --> running: recovery attempt (1 s doubling to 30 s) succeeds
-```
+An exchange moves the controller through [module-phase.machine.json](../../../../src/module-phase.machine.json): quiescing, starting, running. A refused or dead candidate is killed with nothing adopted and the previous version is relaunched; if that fails too, recovery takes over ([module-restart.machine.json](../../../../src/module-restart.machine.json)).
 
 Rule: one child lives at a time, so a seed from another generation means the earlier one died before its snapshot. Its uncommitted rows and the revisions it raised are dropped and the new generation seeds. A committed generation is still never replayed. `test/usage-process.test.mjs` runs the sequence on the real projection. Which records a body refuses at all is in module-ipc.md, "Records between halves that ship apart".
 
@@ -144,7 +122,7 @@ admission snapshot不在/失敗とconsole失敗は観測欠測になり、元制
 | --- | --- |
 | ML01 | 行は`{"at":ISO,"child":childSequence,"line":伏字済み}`のJSON。空行は控えない。8KiBを超えて頭を捨てた行は、引用の始まりが失われているので本文を書かず`[line truncated]`だけを控える。 |
 | ML02 | 伏字：`'…'` `"…"` `` `…` ``の中身を`…`（`\`で逃がした区切りは中身。閉じない引用は行末まで中身）、`[A-Za-z0-9+=_-]`の40字以上の連続を`[redacted]`。そのあと300字で切る。会話本文・JSON値・token・鍵・hashは残らない。UUID（36字）とファイル位置は残る。 |
-| ML03 | 控えは子のprocessをまたいで同じファイルの末尾200行。本体の再起動では前の内容を読み直さず、最初の書込で置き換わる。 |
+| ML03 | 控えは子のprocessをまたいで同じファイルの末尾200行。本体の再起動では前の内容を読み直さず、最初の書込で置き換わる。`close()`は子の終了後に、待っている書込を済ませてから返る（書くものが無ければ書かない）。 |
 | ML04 | 書込の失敗は捨てる（子・交換・再起動・終了報告へ伝えない）。書く場所は`<root>/logs/module-stderr/`（0755）。`logs/`は0711のままで、ファイル名を知る者だけが読む。 |
 | ML05 | 守るもの：秘密と本文の露出（ML02）。止まる仕組みは無い。 |
 | ML07 | membersの子（`members-process.mjs`）も同じ控え（`logs/module-stderr/members.log`、ML01〜ML05）を書く。子を起動できない・起動後に用意できない時は、`MODULE_RESTART_FAILED`（component、reason＝errorのcode、message＝ML02の伏字済み）を1回ごとにconsole行へ出す（`module-child-restart.mjs`の再起動と`members-process.mjs`の初回起動）。判断は変えない。 |
@@ -218,16 +196,13 @@ Only `lattice` changes. Every other component keeps the current order.
 
 Required result: a new read's wait does not depend on how long an old read takes.
 
-| State | New read | New write | Next |
-|---|---|---|---|
-| running | old child | old child | `replace` -> A |
-| A: writes draining | old child (tracked) | held | last write settled -> retiring; budget spent -> stopping |
-| retiring (quiesce, export, retire) | held | held | old child gone -> starting candidate |
-| budget spent, old child being stopped | held | held | old child gone -> success or failure of A continues as today; never admitted to the dying child |
-| candidate start | held; unfinished old reads queued | held | candidate resumed, or rollback resumed -> running |
-| candidate `prepare` fails before retirement | old child | old child | old resumed -> running |
-| parent close during A | refused | refused | A ends first, then the close rule below |
-| old child dies during A | held | held | existing recovery; the exchange continues |
+The phases are [module-phase.machine.json](../../../../src/module-phase.machine.json) (`diagrams show runtime-module-phase`). What happens to a new call during `replace`:
+
+- While writes drain, a new read goes to the old child (tracked) and a new write is held. When the last write settles the old child retires; when the drain budget is spent it is stopped.
+- From retirement until the candidate is resumed both are held; a call is never admitted to a dying child. Unfinished old reads stay queued during the candidate start.
+- A candidate `prepare` that fails before retirement resumes the old child, which takes both again.
+- A parent close during the drain refuses new calls; the exchange ends first, then the close rule below applies.
+- An old child that dies during the drain is recovered as today and the exchange goes on.
 
 Contract:
 

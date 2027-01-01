@@ -1,0 +1,96 @@
+{
+  "id": "apple-goal-change",
+  "version": "1",
+  "type": "parallel",
+  "description": "the goals one page shows: the request that runs, and whether the values may be used",
+  "states": {
+    "request": {
+      "initial": "idle",
+      "states": {
+        "idle": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the page reads, or a change is sent; a change is sent only while no change is unconfirmed",
+          "on": {
+            "READ": {
+              "target": "reading"
+            },
+            "CHANGE": {
+              "target": "changing"
+            }
+          }
+        },
+        "reading": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends with the answer; another read is not started and a change is refused meanwhile",
+          "on": {
+            "READ_ENDED": {
+              "target": "idle"
+            }
+          }
+        },
+        "changing": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends with the answer, or with the read that follows a lost answer; a read and another change are not started meanwhile",
+          "on": {
+            "CHANGE_ENDED": {
+              "target": "idle"
+            }
+          }
+        }
+      }
+    },
+    "values": {
+      "initial": "unread",
+      "on": {
+        "READ_OK": {
+          "target": ".confirmed"
+        }
+      },
+      "states": {
+        "unread": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends with the first answer",
+          "on": {
+            "UNCONFIRMED": {
+              "target": "unreadable",
+              "description": "the read failed"
+            }
+          }
+        },
+        "unreadable": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "nothing was read yet and the read failed; ends when a read succeeds",
+          "on": {}
+        },
+        "confirmed": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "the values are the last answer of the server; ends when a read fails or the result of a change is not known",
+          "on": {
+            "UNCONFIRMED": {
+              "target": "unconfirmed"
+            }
+          }
+        },
+        "unconfirmed": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "the values are kept but not shown and no change is sent; ends when a read succeeds",
+          "on": {}
+        }
+      }
+    }
+  }
+}

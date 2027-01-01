@@ -1,0 +1,50 @@
+{
+  "id": "auth-login",
+  "version": "1",
+  "description": "One official AI sign-in per state key (harness, claude:2nd, harness@terminal), HarnessAuth in the usage child. Saved as the session id in the handoff and in onboarding.json: a key with a session id is running.",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when a start is answered with a session id, or a session from before a restart is taken over",
+      "on": {
+        "STARTED": {
+          "target": "running"
+        },
+        "ADOPT": {
+          "target": "running"
+        }
+      }
+    },
+    "running": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when status or input answers authenticated or failed, Aiterm no longer holds the session, or the Owner cancels or removes",
+      "on": {
+        "STARTED": {
+          "target": "running"
+        },
+        "ADOPT": {
+          "target": "running"
+        },
+        "INPUT": {
+          "target": "running"
+        },
+        "ENDED": {
+          "target": "idle",
+          "description": "the terminal was cancelled: authenticated, start again, cancel or remove"
+        },
+        "GONE": {
+          "target": "idle",
+          "description": "failed, or blocked without a session id"
+        },
+        "TARGET_CHANGED": {
+          "target": "idle"
+        }
+      }
+    }
+  }
+}

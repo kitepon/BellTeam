@@ -1,0 +1,30 @@
+{
+  "id": "windows-harness-login",
+  "version": "1",
+  "initial": "none",
+  "description": "whether a login this window started is still open, so leaving the screen ends it",
+  "states": {
+    "none": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when this window starts a login",
+      "on": {
+        "STARTED": {
+          "target": "started"
+        }
+      }
+    },
+    "started": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the login finishes or is cancelled",
+      "on": {
+        "ENDED": {
+          "target": "none"
+        }
+      }
+    }
+  }
+}

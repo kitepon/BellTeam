@@ -30,9 +30,23 @@ internal sealed class FallbackEditor(Workspace workspace, CancellationToken toke
     private AccountsResponse? accounts;
     private List<FallbackStep>? steps;
     private int? editIndex;
-    private bool reviewing, saving, reading, catalogReading, finished;
+    private bool finished;
+    // stale-read.machine.json
+    private readonly StaleRead reviewingRead = new();
+    private bool reviewing { get => reviewingRead.Stale; set => reviewingRead.Stale = value; }
+    // one-send.machine.json
+    private readonly OneSend catalogReadingFlight = new();
+    private bool catalogReading { get => catalogReadingFlight.Sending; set => catalogReadingFlight.Sending = value; }
+    // one-send.machine.json
+    private readonly OneSend readingFlight = new();
+    private bool reading { get => readingFlight.Sending; set => readingFlight.Sending = value; }
+    // one-send.machine.json
+    private readonly OneSend savingFlight = new();
+    private bool saving { get => savingFlight.Sending; set => savingFlight.Sending = value; }
     private string? readError, writeMessage, catalogError, accountsError;
-    private bool retrying;
+    // stale-read.machine.json
+    private readonly StaleRead retryingRead = new();
+    private bool retrying { get => retryingRead.Stale; set => retryingRead.Stale = value; }
     private int failures;
     private ReadRetry? retry;
     private ReadRetry Retry => retry ??= new(workspace.RetryDelayAsync, token);
@@ -244,7 +258,7 @@ internal sealed class FallbackEditor(Workspace workspace, CancellationToken toke
     {
         var card = new StackPanel();
         var persisted = (latest ?? saved)?.Patterns.Any(item => item.Steps.SequenceEqual(pattern.Steps)) == true;
-        var active = persisted ? RateLimitFallback.ActiveStep(pattern, accounts) : null;
+        var active = persisted ? RateLimitFallback.ActiveStep(pattern, accounts, catalog) : null;
         for (var i = 0; i < pattern.Steps.Length; i++)
         {
             var step = pattern.Steps[i];

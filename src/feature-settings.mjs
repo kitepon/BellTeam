@@ -312,7 +312,7 @@ function fallbackPatternsValid(patterns) {
     && pattern.steps.every((step, index) => object(step) && Object.hasOwn(step, 'harness') && Object.hasOwn(step, 'model')
       && Object.keys(step).every(key => ['harness', 'model', 'reasoningEffort'].includes(key))
       // gemini-web is a home only; the Owner HTTP entrance also gates it to the developer distribution.
-      && (CLI_IDS.includes(step.harness) || index === 0 && step.harness === 'gemini-web') && fallbackText(step.model, 200)
+      && (CLI_IDS.includes(step.harness) || step.harness === 'opencode' || index === 0 && step.harness === 'gemini-web') && fallbackText(step.model, 200)
       && (!Object.hasOwn(step, 'reasoningEffort') || fallbackText(step.reasoningEffort, 50))))
 }
 

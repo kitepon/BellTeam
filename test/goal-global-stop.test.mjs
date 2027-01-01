@@ -10,6 +10,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { CallToolRequestSchema } from '@modelcontextprotocol/sdk/types.js'
 import { AitermClient, createManagedTransport } from '../src/aiterm-transport.mjs'
 import { AiControl, stopRegisteredWork } from '../src/ai-control.mjs'
+import { sendStopOperations } from '../src/execution-transport.mjs'
 import { createBellTeamServer } from '../src/http-server.mjs'
 
 // Real HTTP, AiControl, transport and MCP SDK; native pause/key are synthetic.
@@ -101,4 +102,20 @@ test('old key-only response cannot satisfy newly requested global goal pause', a
   assert.deepEqual(f.aiControl.snapshot().unconfirmedBotIds, [f.bot.id])
   assert.equal(f.calls.length, 1)
   assert.equal(f.state().keys, 1)
+})
+
+test('a stop answer leaves only the seats it cannot confirm unconfirmed; an unconfirmed callee can belong to any of them', async () => {
+  const roots = ['a', 'b', 'c'].map(id => ({ id }))
+  const stop = async (status, targets, options) => (await sendStopOperations({
+    sessionState: { invalidate() {}, invalidateReached() {}, stopping: null }, activity: { stopTargets: () => [], emit() {} },
+    session: bot => bot.id, requestStop: async () => ({ status, targets }),
+  }, roots, options)).unconfirmedBotIds
+  const sent = (id, extra = {}) => ({ session_id: id, status: 'sent', goal_pause: 'no_goal', ...extra })
+  const pause = { pauseGoals: true }
+  assert.deepEqual(await stop('sent', [sent('a'), sent('b'), sent('c')], pause), [])
+  assert.deepEqual(await stop('partial', [sent('a'), sent('b', { goal_pause: 'unavailable' }), sent('c')], pause), ['b'])
+  assert.deepEqual(await stop('partial', [sent('a'), { session_id: 'b', status: 'failed' }, sent('c')]), ['b'])
+  assert.deepEqual(await stop('partial', [sent('a'), sent('b'), sent('c'), { session_id: 'child', status: 'failed' }]), ['a', 'b', 'c'])
+  assert.deepEqual(await stop('partial', [sent('a'), sent('b'), { session_id: 'c', status: 'idle' }]), [], 'a mixed terminal answer is partial with nothing wrong')
+  assert.deepEqual(await stop('partial', ['a', 'b', 'c'].map(id => ({ session_id: id, status: 'idle' }))), ['a', 'b', 'c'], 'nothing in the answer explains the partial')
 })

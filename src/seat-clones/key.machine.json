@@ -1,0 +1,45 @@
+{
+  "id": "seat-clone-key",
+  "version": "1",
+  "initial": "unconfirmed",
+  "states": {
+    "unconfirmed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A task is bound to the clone and its start is not yet seen. Ends by CONFIRM (confirm, an accepted start, or the chart showing the start), UNBIND (the start was refused), EXPIRE (sent by the 60 s sweep or the standby step 10 minutes after boundAt) or END.",
+      "on": {
+        "CONFIRM": {
+          "target": "confirmed"
+        },
+        "UNBIND": {
+          "target": "dropped"
+        },
+        "EXPIRE": {
+          "target": "dropped"
+        },
+        "END": {
+          "target": "dropped"
+        }
+      }
+    },
+    "confirmed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The start is known. Ends by END: the task ended and was integrated, another session holds it, or its start was given back.",
+      "on": {
+        "CONFIRM": {
+          "target": "confirmed"
+        },
+        "END": {
+          "target": "dropped"
+        }
+      }
+    },
+    "dropped": {
+      "type": "final",
+      "description": "The key is deleted from the clone record."
+    }
+  }
+}

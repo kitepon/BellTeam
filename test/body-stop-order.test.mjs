@@ -31,31 +31,27 @@ async function started(t) {
   return runtime
 }
 const status = (port) => new Promise(resolve => {
-  const req = request({ host: '127.0.0.1', port, path: '/healthz', timeout: 500 }, res => { res.resume(); resolve(res.statusCode) })
-  req.on('error', () => resolve(0)); req.on('timeout', () => { req.destroy(); resolve(-1) }); req.end()
+  const req = request({ host: '127.0.0.1', port, path: '/healthz' }, res => { res.resume(); resolve(res.statusCode) })
+  req.on('error', () => resolve(0)); req.end()
 })
 
-test('body stop: the public port answers until the last step, and a step that never finishes does not hold the exit', { timeout: 20000 }, async t => {
+test('body stop: the public port answers until the last step, and a step that never finishes does not hold the exit', { timeout: 120_000 }, async t => {
   const runtime = await started(t)
   const port = runtime.gateway.address.port
-  let stepDone = null
   const original = runtime.services.scheduler.stop.bind(runtime.services.scheduler)
-  let finished = false
-  runtime.services.scheduler.stop = async () => { await original(); await new Promise(resolve => setTimeout(resolve, 3600)); finished = true } // a slow step in the middle of the close
+  let atSlowEnd = null, atClose = null
+  runtime.services.scheduler.stop = async () => { await original(); await new Promise(resolve => setTimeout(resolve, 3600)); atSlowEnd = await status(port) } // a slow step in the middle of the close
+  // Order, not elapsed time: healthy when the slow step ends, and still answering when the gateway is about to close.
+  const gateway = runtime.gateway, close = gateway.close.bind(gateway)
+  gateway.close = async () => { atClose ??= { slowStepDone: atSlowEnd !== null, answers: await status(port) !== 0 }; await close() }
   assert.equal(await status(port), 200)
-  const answers = []
-  let probing = true
-  const probe = (async () => { while (probing) { answers.push([Date.now(), await status(port)]); await new Promise(r => setTimeout(r, 25)) } })()
   const stderr = []
   const write = process.stderr.write.bind(process.stderr)
   process.stderr.write = chunk => { stderr.push(String(chunk)); return true }
-  const began = Date.now()
-  try { await runtime.stop(); stepDone = Date.now() } finally { process.stderr.write = write }
-  probing = false; await probe
-  assert.ok(finished && stepDone - began >= 3500, 'the slow step is awaited to its end, never cut')
+  try { await runtime.stop() } finally { process.stderr.write = write }
+  assert.equal(atSlowEnd, 200)
+  assert.deepEqual(atClose, { slowStepDone: true, answers: true }, 'the slow step is awaited to its end, never cut, and the port is the last thing closed')
   assert.ok(stderr.some(line => line.startsWith('BODY_STOP_PENDING') && line.includes('scheduler.stop')), 'the slow step names itself while it runs')
-  const lastOk = Math.max(...answers.filter(([, code]) => code === 200).map(([at]) => at))
-  assert.ok(lastOk >= stepDone - 400, `still answering 200 until the gateway is the last thing closed (last 200 ${stepDone - lastOk}ms before the end)`)
 })
 
 test('body stop closes the auth-mediation caller sockets (their listening servers held the idle Body alive to SIGKILL)', { timeout: 20000 }, async t => {

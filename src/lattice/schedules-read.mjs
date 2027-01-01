@@ -5,7 +5,9 @@ const LIVE = ['connecting', 'running', 'needs_decision', 'settling']
 export async function readSchedules(bots, waits = null) {
   if (typeof bots?.listSchedules !== 'function') throw Object.assign(new Error('LATTICE_UNAVAILABLE'), { code: 'LATTICE_UNAVAILABLE', status: 503 })
   const text = value => value == null ? '' : String(value), out = []
-  for (const bot of await bots.listForClient()) for (const item of await bots.listSchedules(bot.id)) out.push({ id: text(item.id), name: text(item.name), enabled: item.enabled !== false, nextRunAt: item.nextRunAt ?? null })
+  // One members read for every Bot; a Bot it leaves out is read alone, so a failed read still throws.
+  const listed = new Map((await bots.listAllSchedules?.() ?? []).map(item => [item.id, item.schedules]))
+  for (const bot of await bots.listForClient()) for (const item of listed.get(bot.id) ?? await bots.listSchedules(bot.id)) out.push({ id: text(item.id), name: text(item.name), enabled: item.enabled !== false, nextRunAt: item.nextRunAt ?? null })
   // enabled: true and a non-null nextRunAt keep an older child from judging a live wait dead; never the command or the output tail (spec R5).
   const rows = typeof waits === 'function' ? await waits() : waits
   // Rows that are not the port's projection would be dropped as "not live" and read as deleted waits: throw, so the child reads unknown.

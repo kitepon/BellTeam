@@ -38,6 +38,10 @@ const forkHistories = new Map([['/api/bots/bot-one/messages', [
   incoming('bad-seat-type', { seat: 'bogus', message: 'seatが文字列の行（通常の行として表示）' }),
   incoming('unknown-kind', { seat: { kind: 'future' }, message: '未知のkindの行（通常の行として表示）' }),
 ]]])
+// slowReads (ms): the POST is accepted at once; from then on history reads answer that late and /api/bots 8 s later still.
+// Keep it under the app's 15 s history read timeout, or no read ever succeeds.
+let slowReads = 0, failFirst = false, accepted = []
+const delayed = async (ms = slowReads) => { if (sends.length) await new Promise(resolve => setTimeout(resolve, ms)) }
 let mode = 'images', failImages = false, holdSend = false
 let reads = [], sends = [], diagnostics = [], heldSends = []
 const subscribers = new Set()
@@ -57,10 +61,20 @@ const server = createServer(async (request, response) => {
     subscribers.clear()
     mode = nextMode; failImages = url.searchParams.get('failImages') === '1'
     holdSend = url.searchParams.get('holdSend') === '1'
+    slowReads = Number(url.searchParams.get('slowReads') ?? 0); accepted = []
+    failFirst = url.searchParams.get('failFirst') === '1'
     reads = []; sends = []; diagnostics = []; heldSends = []
     return json(response, { ok: true })
   }
   if (path === '/test/proof') return json(response, { mode, failImages, reads, sends, diagnostics, heldSends: heldSends.length })
+  // A server restart while it holds a send: the connection drops without an answer.
+  if (path === '/test/cut-send') {
+    holdSend = false
+    const cut = heldSends.length
+    for (const held of heldSends) held.socket.destroy()
+    heldSends = []
+    return json(response, { cut })
+  }
   if (path === '/test/release-send') {
     holdSend = false
     const released = heldSends.length
@@ -92,6 +106,11 @@ const server = createServer(async (request, response) => {
       response.on('close', () => { heldSends = heldSends.filter(held => held !== response) })
       return
     }
+    if (slowReads && !(failFirst && sends.length === 1)) {
+      const id = `accepted-${accepted.length + 1}`
+      accepted.push(message(id, { message: parsed.message, at: new Date().toISOString() }))
+      return json(response, { deliveryId: id })
+    }
     return sendFailure(response)
   }
   if (request.method !== 'GET') return json(response, { error: 'METHOD_NOT_ALLOWED' }, 405)
@@ -104,14 +123,15 @@ const server = createServer(async (request, response) => {
   }
   if (histories.has(path)) {
     reads.push({ method: 'GET', path, query: url.search })
-    const items = mode === 'attachments' ? [] : mode === 'fork' && forkHistories.has(path) ? forkHistories.get(path) : histories.get(path)
+    await delayed()
+    const items = slowReads ? accepted : mode === 'attachments' ? [] : mode === 'fork' && forkHistories.has(path) ? forkHistories.get(path) : histories.get(path)
     // 全件が初回limit=10以内。before/afterは既に返したID以降/以前だけを返す。
     const before = items.findIndex(item => item.id === url.searchParams.get('before'))
     const after = items.findIndex(item => item.id === url.searchParams.get('after'))
     return json(response, { items: before >= 0 ? items.slice(0, before) : after >= 0 ? items.slice(after + 1) : items,
       has_more: false, remaining_before: 0 })
   }
-  if (path === '/api/bots') return json(response, { bots: preview.bots })
+  if (path === '/api/bots') { await delayed(slowReads + 8000); return json(response, { bots: preview.bots }) }
   if (path === '/api/rooms') return json(response, { rooms: preview.rooms })
   if (path === '/api/owner') return json(response, { owner: preview.owner })
   if (path === '/api/subscription') return json(response, { subscription: {

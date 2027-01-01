@@ -1,21 +1,40 @@
 // browser-gemini-tab: one dedicated tab per Gemini seat, each seat in its own sidecar slot (Xvfb + Chromium `gemini-<botId>`), driven by gemini-web through a tab-scoped CDP handle.
 // Tabs live only in this table, never in the engine's session map, so browser_navigate/snapshot/... answer BROWSER_SESSION_NOT_FOUND for them.
+import { createRunner } from '../diagrams/runner.mjs'
+import machine from './gemini-tab.machine.json' with { type: 'json' }
 import { browserError } from './settings.mjs'
 
 export const GEMINI_URL = 'https://gemini.google.com/app'
 
 export function createGeminiTab({ browser, developerAccessAllowed, seatExists = () => true, reconcileMs = 60_000, idleMs = 600_000, now = () => Date.now() }) {
-  const tabs = new Map() // botId -> { targetId, driver, cdp, unwatch, handoff }
+  const tabs = new Map() // botId -> { targetId, driver, cdp, unwatch }
   const lastUsed = new Map() // botId -> ms of the last acquire or CDP call through the tab handle
   const forkTabs = new Map() // botId -> Set<{ forkId, targetId, driver, raw, unwatch, closed, close }>: ephemeral extra pages in the seat's slot, never in `tabs`
   const stopping = new Map() // botId -> Promise: a stop in flight; acquire waits for it, then starts the slot again
 
   const slotFree = botId => browser.releaseGeminiSlot?.(botId)?.catch?.(() => {})
+  // Where a seat is (tab, Owner login, stop in flight) is gemini-tab.machine.json; the maps hold what its actions work on.
+  const runners = new Map() // botId -> runner
+  const seat = botId => {
+    if (!runners.has(botId)) runners.set(botId, createRunner(machine, {
+      guards: { noForks: () => !forkCount(botId) }, // GF-01: a seat with an open fork page never idles out
+      actions: {
+        // Tab closed first, then the seat's Xvfb + Chromium stop; the profile dir stays on disk, so the Google login survives and the next acquire starts the slot again.
+        stopSeat: () => track(botId, async () => { await closeForks(botId); await discard(botId); await slotFree(botId); lastUsed.delete(botId) }),
+        freeAfterFork: ({ driver, targetId }) => track(botId, async () => { await driver.closeTab(targetId).catch(() => {}); await slotFree(botId); lastUsed.delete(botId) }),
+      },
+    }))
+    return runners.get(botId)
+  }
+  const track = (botId, work) => {
+    stopping.set(botId, work().finally(() => { stopping.delete(botId); seat(botId).send({ type: 'STOPPED' }) }))
+  }
   const forget = botId => {
     const tab = tabs.get(botId)
     if (!tab) return
     tabs.delete(botId)
     tab.unwatch?.(); tab.cdp.dispose()
+    seat(botId).send({ type: 'TAB_LOST' })
   }
   // Closes the tab before the table entry goes: dropping the entry alone leaves the page open in Chromium (the leak behind BROWSER_CDP_TIMEOUT).
   const discard = async botId => {
@@ -27,11 +46,9 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
   const forkCount = botId => forkTabs.get(botId)?.size ?? 0
   const closeForks = botId => Promise.all([...(forkTabs.get(botId) ?? [])].map(entry => entry.shut(true)))
   // Seats deleted while their tab was open: nothing calls release for them.
-  // Tab closed first, then the seat's Xvfb + Chromium stop; the profile dir stays on disk, so the Google login survives and the next acquire starts the slot again.
   const stop = async botId => {
-    const p = (async () => { await closeForks(botId); await discard(botId); await slotFree(botId); lastUsed.delete(botId) })()
-    stopping.set(botId, p)
-    try { await p } finally { stopping.delete(botId) }
+    seat(botId).send({ type: 'STOP' })
+    await stopping.get(botId)
   }
   const isCdpWedge = err => {
     const wedge = err?.code === 'BROWSER_CDP_TIMEOUT' || err?.code === 'BROWSER_CDP_CLOSED'
@@ -39,12 +56,15 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
     return wedge
   }
   // Seats deleted while their tab was open, and seats with no turn for idleMs (never while the Owner is handling a login in that tab, and never the id being acquired right now).
-  // GF-01: a seat with an active fork page never idles out; a deleted seat loses main tab and forks alike.
+  // A deleted seat loses main tab and forks alike.
   const reconcile = async (skipBotId = null) => {
     for (const botId of new Set([...tabs.keys(), ...forkTabs.keys(), ...lastUsed.keys()])) { // lastUsed: a slot whose tab is gone still runs
       if (botId === skipBotId) continue
-      const tab = tabs.get(botId)
-      if (!seatExists(botId) || (!tab?.handoff && !forkCount(botId) && now() - (lastUsed.get(botId) ?? 0) >= idleMs)) await stop(botId)
+      if (!seatExists(botId)) await stop(botId)
+      else if (now() - (lastUsed.get(botId) ?? 0) >= idleMs) {
+        seat(botId).send({ type: 'IDLE' })
+        await stopping.get(botId)
+      }
     }
   }
   let timer = null
@@ -58,6 +78,7 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
       check(botId)
       await stopping.get(botId)
       lastUsed.set(botId, now())
+      seat(botId).send({ type: 'ACQUIRE_STARTED' })
       timer ??= setInterval(() => { void reconcile().catch(() => {}) }, reconcileMs).unref()
       await reconcile(botId)
       const openFresh = async () => {
@@ -103,12 +124,13 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
       }
       const { driver: activeDriver, created, raw } = opened
       const cdp = { ...raw, send: (...args) => { lastUsed.set(botId, now()); return raw.send(...args) } }
-      const entry = { targetId: created.targetId, driver: activeDriver, cdp, unwatch: null, handoff: false }
+      const entry = { targetId: created.targetId, driver: activeDriver, cdp, unwatch: null }
       entry.unwatch = activeDriver.onTargetEvent(event => {
         const gone = event.type === 'closed' || (event.type === 'destroyed' && event.targetId === entry.targetId)
         if (gone && tabs.get(botId) === entry) forget(botId)
       })
       tabs.set(botId, entry)
+      seat(botId).send({ type: 'ACQUIRED' })
       return { tabId: entry.targetId, cdp: entry.cdp }
     },
 
@@ -118,6 +140,7 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
       if (typeof forkId !== 'string' || !forkId) throw browserError('GEMINI_TAB_BAD_REQUEST', 400, 'forkId is required')
       await stopping.get(botId)
       lastUsed.set(botId, now())
+      seat(botId).send({ type: 'ACQUIRE_STARTED' })
       timer ??= setInterval(() => { void reconcile().catch(() => {}) }, reconcileMs).unref()
       await reconcile(botId)
       for (const old of [...(forkTabs.get(botId) ?? [])]) if (old.forkId === forkId) await old.close() // same fork re-acquired: no orphan page
@@ -131,7 +154,7 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
         if (forkCount(botId)) return false
         const main = tabs.get(botId)
         if (!main) return true
-        if (main.handoff) return false
+        if (seat(botId).value === 'ownerLogin') return false
         if (await main.cdp.send('Runtime.evaluate', { expression: '1' }).then(() => true, () => false)) return false
         forget(botId)
         return true
@@ -158,9 +181,8 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
           set?.delete(entry)
           if (set && !set.size) forkTabs.delete(botId)
           if (!skipSlot && !tabs.has(botId) && !forkCount(botId) && !stopping.has(botId)) {
-            const p = (async () => { await drv.closeTab(entry.targetId).catch(() => {}); await slotFree(botId); lastUsed.delete(botId) })()
-            stopping.set(botId, p)
-            try { await p } finally { stopping.delete(botId) }
+            seat(botId).send({ type: 'LAST_FORK_CLOSED', driver: drv, targetId: entry.targetId })
+            await stopping.get(botId)
           } else await drv.closeTab(entry.targetId).catch(() => {})
         },
       }
@@ -193,12 +215,12 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
       check(botId)
       const tab = tabs.get(botId)
       if (!tab) throw browserError('GEMINI_TAB_GONE', 409, 'No Gemini tab for this seat: acquire again')
-      tab.handoff = true // the Owner is in this tab: no idle stop until it closes
+      seat(botId).send({ type: 'OWNER_LOGIN' }) // the Owner is in this tab: no idle stop until it closes
       try {
         await browser.adoptOwnerSession({ targetId: tab.targetId, url: GEMINI_URL, reason, botId })
       } catch (err) {
         // No Owner session means nothing would ever end the handoff; a failed notice alone keeps it (the session is in the panel).
-        if (!browser.hasOwnerSession(tab.targetId)) tab.handoff = false
+        if (!browser.hasOwnerSession(tab.targetId)) seat(botId).send({ type: 'HANDOVER_FAILED' })
         throw err
       }
       return { ok: true }

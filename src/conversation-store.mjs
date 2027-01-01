@@ -1,8 +1,9 @@
 import { deliveryError } from './conversation-writer.mjs'
+import { appendLines } from './machine-stream-file.mjs'
 import { cloneMark, cloneName } from './direct-log-record.mjs'
 import { deliveryTracking } from './delivery-tracking.mjs'
 import { closeSync, fstatSync, openSync, readSync, watch } from 'node:fs'
-import { mkdir, stat } from 'node:fs/promises'
+import { mkdir, readFile as readText, stat } from 'node:fs/promises'
 import { read as readFile } from 'node:fs'
 import { promisify } from 'node:util'
 import { dirname, basename } from 'node:path'
@@ -34,7 +35,9 @@ export class ConversationStore {
     this.machineRow = machineRow
     this.logPath = logPath
     this.onCorruption = onCorruption
-    this.read = emptyRead()
+    // Saved answers whose stream row retention moved away (chat-retention.md); ids are only ever added.
+    this.movedPath = movedAnswersPath(logPath); this.moved = new Set(); this.movedSize = 0
+    this.read = emptyRead(this.moved)
     this.observedSize = null
     this.queue = Promise.resolve()
     this.listeners = new Set()
@@ -52,7 +55,8 @@ export class ConversationStore {
   // Saved rows still waiting to be dispatched: the state is read from the status map, only these bodies are loaded.
   async durableQueued() {
     const state = await this.durableState()
-    return state.entries.filter(ref => ref.schema === DIRECT && ref.durable && (state.statuses.get(ref.id) ?? ref).delivery === 'queued')
+    // The queued set is kept while records are applied (a drain asks per lane step); a requeued row is re-added, so restore the saved order.
+    return [...state.queued].sort((a, b) => a.off - b.off)
       .map(ref => resolveStatus(load(state, ref), state.statuses))
   }
   // The saved rows of one delivery ID (durableReceipts for a single ID).
@@ -137,7 +141,7 @@ export class ConversationStore {
     return state.entries.map(ref => record(state, ref))
   }
   snapshot() {
-    const run = this.queue.then(() => this.readAppended())
+    const run = this.queue.then(async () => { await this.readMoved(); return this.readAppended() })
     this.queue = run.catch(() => {})
     return run
   }
@@ -149,8 +153,8 @@ export class ConversationStore {
     const same = await tailHashOf((buffer, position) => readAt(fd, buffer, 0, buffer.length, position).then(result => result.bytesRead), value.offset)
     if (same !== value.tailHash) return
     const state = this.read
-    for (const row of value.refs) addRef(state, new Ref(null, row, value.strings))
     for (const [id, status] of value.statuses) state.statuses.set(id, status)
+    for (const row of value.refs) addRef(state, new Ref(null, row, value.strings))
     for (const [id, text] of value.summaries) state.summaries.set(id, text)
     state.offset = value.offset; state.lines = value.lines; state.checkpointOffset = value.offset
     state.corrupt = value.corrupt
@@ -171,6 +175,20 @@ export class ConversationStore {
       .finally(() => { this.checkpointing = false })
   }
 
+  async readMoved() {
+    let size
+    try { size = (await stat(this.movedPath)).size } catch (error) { if (error.code === 'ENOENT') return; throw error }
+    if (size === this.movedSize) return
+    const held = this.moved.size
+    for (const line of (await readText(this.movedPath, 'utf8')).split('\n')) {
+      try { this.moved.add(JSON.parse(line)) } catch { /* an empty line, or one a host stop cut: the next run writes it again */ }
+    }
+    this.movedSize = size
+    if (this.moved.size === held) return
+    this.read.views.clear(); this.preview = null
+    this.changed({ all: true })
+  }
+
   async readAppended() {
     let info
     try { info = await stat(this.logPath, { bigint: true }) }
@@ -179,7 +197,7 @@ export class ConversationStore {
       if (this.observedSize !== null) this.changed({ all: true })
       this.observedSize = null; this.preview = null
       retire(this.read.reader)
-      return this.read = emptyRead()
+      return this.read = emptyRead(this.moved)
     }
     {
       const size = Number(info.size), ino = `${info.dev}:${info.ino}`, mtimeMs = Number(info.mtimeMs)
@@ -189,7 +207,7 @@ export class ConversationStore {
       this.observedSize = size
       if (reset) {
         retire(this.read.reader)
-        this.read = { ...emptyRead(), ino, mtimeMs, signature }
+        this.read = { ...emptyRead(this.moved), ino, mtimeMs, signature }
         this.preview = null
         this.changed({ all: true })
       }
@@ -249,7 +267,7 @@ export class ConversationStore {
     const state = await this.snapshot()
     if (!seat) return botView(state, botId).index
     // shortcut: built per request over the Bot's whole list; cache it beside botView if a seat page gets slow.
-    const shown = (state.byBot.get(botId) ?? []).filter(ref => listed(ref) && inSeat(ref, botId, seat))
+    const shown = (state.byBot.get(botId) ?? []).filter(ref => listed(state, ref) && inSeat(ref, botId, seat))
     return new TimelineIndex(shown, shown, ref => display(load(state, ref), botId, state.statuses, state.summaries))
   }
   // Whether this Bot already has the interim row id (recordCloneTurn saves one row per id).
@@ -259,7 +277,7 @@ export class ConversationStore {
   async timeline(botId) {
     const state = await this.snapshot(), view = botView(state, botId)
     // Not kept: each call reads the rows it returns (the old API's whole list) and lets them go.
-    return (state.byBot.get(botId) ?? []).filter(listed).map(key => view.index.get(key))
+    return (state.byBot.get(botId) ?? []).filter(ref => listed(state, ref)).map(key => view.index.get(key))
   }
   async timelineViews(botIds) {
     const state = await this.snapshot()
@@ -271,7 +289,7 @@ export class ConversationStore {
     const refs = record.schema === STATUS || record.schema === SUMMARY ? state.byDelivery.get(record.delivery_id) ?? []
       : record.schema === INTERIM ? [state.interims.get(interimKey(record.bot, record.id))].filter(Boolean)
         : (state.byDelivery.get(record.delivery_id) ?? []).slice(-1)
-    for (const ref of refs) if (listed(ref)) for (const bot of participants(ref)) out.push({ botId: bot, item: display(load(state, ref), bot, state.statuses, state.summaries) })
+    for (const ref of refs) if (listed(state, ref)) for (const bot of participants(ref)) out.push({ botId: bot, item: display(load(state, ref), bot, state.statuses, state.summaries) })
     return out
   }
   changed(change) {
@@ -281,7 +299,7 @@ export class ConversationStore {
     await mkdir(dirname(this.logPath), { recursive: true })
     const filename = basename(this.logPath)
     const watcher = watch(dirname(this.logPath), (_event, changed) => {
-      if (changed == null || changed === filename) this.snapshot().catch(() => this.changed({ all: true }))
+      if (changed == null || changed === filename || changed === basename(this.movedPath)) this.snapshot().catch(() => this.changed({ all: true }))
     })
     watcher.on('error', () => this.changed({ all: true }))
     this.listeners.add(onChange)
@@ -370,8 +388,8 @@ function peerItem(record, direction, peer, requestSummary) {
   }
 }
 
-function emptyRead() {
-  return { ino: null, mtimeMs: null, offset: 0, lines: 0, corrupt: [], checkpointOffset: 0, entries: [], statuses: new Map(), summaries: new Map(), byBot: new Map(), byDelivery: new Map(), interims: new Map(), views: new Map(), reader: new Reader() }
+function emptyRead(moved) {
+  return { moved, ino: null, mtimeMs: null, offset: 0, lines: 0, corrupt: [], checkpointOffset: 0, entries: [], statuses: new Map(), summaries: new Map(), byBot: new Map(), byDelivery: new Map(), interims: new Map(), queued: new Set(), views: new Map(), reader: new Reader() }
 }
 // One small index row per saved record; the body stays in the file at [off, off + len).
 class Ref {
@@ -450,8 +468,13 @@ function resolveStatus(record, statuses) {
   return { ...original, delivery: status.delivery, ...(error ? { delivery_error: error } : {}), ...(tracking ? { delivery_tracking: tracking } : {}),
     ...(status.delivery === 'delivered' && status.steered === true ? { steered: true } : {}) }
 }
-// A machine seat's final answer is saved for the turn's result, export and push but the stream row is the one drawn (machine-stream.md).
-const listed = record => record.stream !== true
+// A machine seat's final answer is saved for the turn's result, export and push but the stream row is the one drawn (machine-stream.md);
+// once retention has moved that row away, the saved answer is drawn (chat-retention.md).
+const listed = (state, ref) => ref.stream !== true || state.moved.has(ref.id)
+export const movedAnswersPath = logPath => logPath.replace(/\.jsonl$/u, '') + '.moved-answers.jsonl'
+export const markMovedAnswers = (logPath, ids) => appendLines(movedAnswersPath(logPath), ids.map(id => JSON.stringify(id)).join('\n') + '\n')
+// The same row the Bot page draws for a saved answer, for the room logs.
+export const answerItem = record => messageItem(record, 'incoming')
 function display(record, bot, statuses, summaries = new Map()) {
   if (record.schema === INTERIM) return interimItem(record)
   const value = resolveStatus(record, statuses)
@@ -464,7 +487,7 @@ function display(record, bot, statuses, summaries = new Map()) {
 // A Bot's rows are listed by Ref; the index draws a row (reads its body) only when a page, a cursor or the newest row asks for it.
 function botView(state, bot) {
   if (!state.views.has(bot)) {
-    const shown = (state.byBot.get(bot) ?? []).filter(listed)
+    const shown = (state.byBot.get(bot) ?? []).filter(ref => listed(state, ref))
     state.views.set(bot, { index: new TimelineIndex(shown, shown, ref => display(load(state, ref), bot, state.statuses, state.summaries)) })
   }
   return state.views.get(bot)
@@ -489,16 +512,17 @@ function applyRecords(items, state, notify = true) {
       for (const original of state.byDelivery.get(value.delivery_id) ?? []) {
         for (const bot of participants(original)) {
           const view = state.views.get(bot)
-          if (view && listed(original)) view.index.set(original, original)
+          if (view && listed(state, original)) view.index.set(original, original)
         }
       }
     } else if (value.schema === STATUS) {
       const { delivery, delivery_error, delivery_tracking, steered } = value
       state.statuses.set(value.delivery_id, { delivery, delivery_error, delivery_tracking, steered })
       for (const original of state.byDelivery.get(value.delivery_id) ?? []) {
+        trackQueued(state, original)
         for (const bot of participants(original)) {
           const view = state.views.get(bot)
-          if (view && listed(original)) view.index.set(original, original)
+          if (view && listed(state, original)) view.index.set(original, original)
         }
       }
     } else addRef(state, new Ref(value, off, len))
@@ -510,6 +534,7 @@ function addRef(state, ref) {
   if (ref.schema === DIRECT) {
     if (!state.byDelivery.has(ref.id)) state.byDelivery.set(ref.id, [])
     state.byDelivery.get(ref.id).push(ref)
+    trackQueued(state, ref)
   } else if (!state.interims.has(interimKey(ref.bot, ref.id))) state.interims.set(interimKey(ref.bot, ref.id), ref)
   // The same Bots as participants(ref), without an array and a Set per record (the first read of a large log calls this for every record).
   if (ref.schema === INTERIM) link(state, ref, ref.bot)
@@ -518,12 +543,17 @@ function addRef(state, ref) {
     if (ref.target !== 'user' && ref.target !== ref.from) link(state, ref, ref.target)
   }
 }
+function trackQueued(state, ref) {
+  if (!ref.durable) return
+  if ((state.statuses.get(ref.id) ?? ref).delivery === 'queued') state.queued.add(ref)
+  else state.queued.delete(ref)
+}
 function link(state, ref, bot) {
   let list = state.byBot.get(bot)
   if (!list) state.byBot.set(bot, list = [])
   list.push(ref)
   const view = state.views.size ? state.views.get(bot) : undefined
-  if (view && listed(ref)) view.index.set(ref, ref)
+  if (view && listed(state, ref)) view.index.set(ref, ref)
 }
 function validateRecord(record, line) {
   if (record?.schema === 'bellteam.direct-message.v1' || record?.schema === 'bellteam.interim-word.v1' || record?.schema === 'bellteam.delivery-summary.v1'
@@ -550,8 +580,8 @@ function parseRecords(buffer, state, onCorruption) {
   return { records, lines }
 }
 function cloneRead(source) {
-  const state = { ...emptyRead(), ino: source.ino, mtimeMs: source.mtimeMs, offset: source.offset, reader: source.reader }
-  for (const ref of source.entries) addRef(state, ref)
+  const state = { ...emptyRead(source.moved), ino: source.ino, mtimeMs: source.mtimeMs, offset: source.offset, reader: source.reader }
   state.statuses = new Map(source.statuses); state.summaries = new Map(source.summaries); state.lines = source.lines
+  for (const ref of source.entries) addRef(state, ref)
   return state
 }

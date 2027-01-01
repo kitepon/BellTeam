@@ -326,7 +326,9 @@ public sealed class GoalEditorView : ScrollViewer, ISheetSave
     private readonly TextBlock count = new(), placeholder = new(), codexNote, staleNote, errorText;
     private readonly StackPanel choice = new(), objectiveSection = new(), budgetSection = new();
     private readonly Border objectiveSegment = new(), budgetSegment = new();
-    private bool saving;
+    // one-send.machine.json
+    private readonly OneSend savingFlight = new();
+    private bool saving { get => savingFlight.Sending; set => savingFlight.Sending = value; }
     public bool CanSave { get; private set; }
     public event Action? CanSaveChanged;
     public GoalEditorModel Editor => editor;

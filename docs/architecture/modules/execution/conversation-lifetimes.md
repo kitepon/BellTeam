@@ -88,7 +88,7 @@ SelfTurns/子afterTurnは、元observer/保存operationのregistered sourceか�
 
 `claimNative(deliveryLease,{deliveryId,target,kind:turn|notify|report})`をtransportが同job作成直後・native前に一回だけ消費する。groupId（無ければjob.id）/Bot.idを登録へ一致させ、同tokenからの二重発行0。実completionを同期trackし、accepted/admissionCompletionは従来の時点に返す。登録user.completeがあればその保存/回答claim ACKのPromiseを別に同期trackし、turnの返却replyはその保存まで保持する。非await onTurnEndはinvoke自身が起動前に参照を取得するので、native job idleと報告完了を分ける。実jobと保存ACK/背景参照が全て終端するまでdelivery/operationはlive。
 
-派生は親固定report effectから `transport.notifyReport(bot,message,{conversationDelivery,queue:{context:report,groupId,...}})` だけを使用。元target/deriveReport一回権に束縛し、通常global stop/新members準備を迂回しない。新onTurnEndを渡さず再帰0。parent dispatchはN102のnormalizeで安全plain DTOを作ってchildへ送り、親元Errorをwireへ直接渡さない。保存ACKが不正/不明になったdeliveryは以後のcallback発行も拒否し、同保存を再送しない。
+旧会話子への互換（撤去の次の安定版で削除）: 撤去前の会話子が `turn.end` 登録・`derive_report`・`execution.report` を使っても配送は失敗しない。親は `execution.report` に送信なしで `{report:'unavailable',reason:'not_issued'}` を返す。
 
 既親watchは同gateを参照する。新watch作成時だけtryEnterし、閉鎖中はskip。元pty_list読取/currentWork更新と既watchのidle/別turn終了検知は継続する。新watchはnative waiterより前にdeliveryと実completionを登録し、既followInterimの最後のread/保存ACKまで保持。onInterimの第4内部引数へcapturedBindingを渡すため、parent facadeはそのgenerationへ固定して保存しexact{applied:true}を返す。root callback枠8をAI終了まで占有しない。watch pollの返却はfinish条件ではない。
 
@@ -98,7 +98,7 @@ source/fakeのgate9＋native接続8境界を確認。native接続の初期fixtur
 
 N102の`execution.background.begin {deliveryId,target}`は親captured operationでdeliveryForを引き、parent所有のdeferred実completionをrunBackgroundへ同期登録してからopaque背景登録に対応するbackgroundIdをACKする。backgroundIdは同operation/sourceに束縛し、子paramsから権限を作らない。`execution.background.end {backgroundId} -> {requested:true}`は終了要求だけでdeferredをsettleしない。既channelの実子背景/保存/check/report終端又は確認済みOScloseと親effect終端が揃ってruntimeが実completionを終端させる。caller timeout/ACKだけではreleaseしない。turn.endはinvokeが既に背景windowを開くので同sourceへbeginを重ねない。
 
-native effectはparentの承認targetからregisterDelivery→transport.turn/notify（claimNativeはtransportが一度だけ行う）。queue.groupIdを登録deliveryIdへ親が一致させ、子queueの別値を権限にしない。turnは従来の最終reply Promiseを保ち、acceptedだけを別窓口でrunning/steeredへ返す。reportは同sourceのderiveReport一回→notifyReport、targetを元登録から固定、queue.context=reportを親が設定。
+native effectはparentの承認targetからregisterDelivery→transport.turn/notify（claimNativeはtransportが一度だけ行う）。queue.groupIdを登録deliveryIdへ親が一致させ、子queueの別値を権限にしない。turnは従来の最終reply Promiseを保ち、acceptedだけを別窓口でrunning/steeredへ返す。
 
 SelfTurnsは新native操作ではなくobserver source。親が捕捉したobservation.pollのopaqueと検証済みBot snapshot/各保存対象を使う固定callerが、afterTurn一回ごとのsourceをkinds:[]でregisterDeliveryし、子へ本人sourceのIDだけを渡す必要がある。子自己申告IDだけでbeginがsource登録を兼ねることは認めない。現通常SeatTurnWatchはwordsだけのsourceであり、Throughline SelfTurnsの元turn証明へ代用しない。既root/observer readのどの箇所がこの登録を所有するかはN102/Epi/Mollyのdispatcher結合で固定し、未供給ならbeginを拒否して未結合を残す。source登録Promise/子の同期pendingとparent begin ACKが揃うまで元root/保存callbackの最後の参照を落とさない。
 
@@ -146,14 +146,6 @@ receipt取得後に元native waiterを一回開始し、その実Promiseをcallb
 
 retired watchは全体closeでも新writer側のwatch取消へ混ぜず、その元native/既observer終端まで実watch.completionを待つ。元世代からの容量継続は新世代へ再root化せず、通常currentの容量継続は元実資源cleanup後に既guardで進める。
 
-
-## T：report専用の確定した未発行結果
-
-図: `execution_report_not_issued`。
-
-notifyReportだけが既accepted結果又はexact `{report:'unavailable',reason:'not_issued'}`を返す。親ローカルの元job/opaque/target/groupIdに束縛し、dispatchInOrderに入る前の失敗だけを候補とする。元jobの実completion終端後に、元失敗object本人・失敗status callbackの成功（無登録なら保存要求無し）・unsent・executionFinishUnconfirmed=false・同writer世代・unconfirmed=falseを確認する。callback保存失敗が既catchで保持された場合やcleanupが別例外を返した場合は分類しない。code/status/effect/receipt無しから未発行を推測しない。
-
-普通notifyの受付返却は待たせず、reportも受付成功は従来時点に返す。確定拒否の場合だけ実job終端を待つ。子の報告分類/validator/親adapterはN102、一般背景wireはEpi、一般lifetimeは変更しない。not_issuedはnative受付/報告保存/元要求成功/配送releaseACK済みを意味しない。元pty_send例外の条件付き反例はdispatch後なのでこの結果の対象外。既failed解除や再送をしない。
 
 
 ## 承認済みT：protocol故障からのwriter退役起点

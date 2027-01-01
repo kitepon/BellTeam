@@ -99,7 +99,7 @@ test('an unconfirmed move retries only that member, on a doubling wait', async (
   const stderr = process.stderr.write.bind(process.stderr); process.stderr.write = () => true
   try {
     await transport.reviewAccounts()
-    await new Promise(resolve => setTimeout(resolve, 230))
+    while (!(transport.moveFailures.get('bot-a') >= 4)) await new Promise(resolve => setTimeout(resolve, 5))
   } finally { process.stderr.write = stderr }
   assert.equal(attempts['bot-b'].length, 1, 'a member whose move succeeded is not reviewed by the retry')
   const gaps = attempts['bot-a'].slice(1).map((at, i) => at - attempts['bot-a'][i])

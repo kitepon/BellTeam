@@ -1,0 +1,68 @@
+{
+  "id": "apple-terminal-folder-picker",
+  "version": "1",
+  "type": "parallel",
+  "description": "the folder picker of a remote terminal (S6): the shown folder and the new-folder form go on side by side",
+  "states": {
+    "list": {
+      "initial": "loading",
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the newest read has answered, or the person opens a folder, goes up or presses again; answers of older reads are dropped before they get here",
+      "on": {
+        "OPEN": {
+          "target": ".loading"
+        }
+      },
+      "states": {
+        "loading": {
+          "on": {
+            "LISTED": {
+              "target": "listed",
+              "description": "200, with or without a reason"
+            },
+            "FAILED": {
+              "target": "failed",
+              "description": "network, 5xx or TERMINAL_NOT_FOUND"
+            },
+            "UNSUPPORTED": {
+              "target": "unsupported",
+              "description": "404 or 405: an older BellTeam without this route"
+            }
+          }
+        },
+        "listed": {},
+        "failed": {},
+        "unsupported": {}
+      }
+    },
+    "form": {
+      "initial": "idle",
+      "states": {
+        "idle": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the person creates a folder with a usable name in a listed folder",
+          "on": {
+            "CREATE": {
+              "target": "creating"
+            }
+          }
+        },
+        "creating": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the create has answered and the folders were read again; a second press is nothing",
+          "on": {
+            "DONE": {
+              "target": "idle"
+            }
+          }
+        }
+      }
+    }
+  }
+}

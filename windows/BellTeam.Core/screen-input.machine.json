@@ -1,0 +1,115 @@
+{
+  "id": "windows-screen-input",
+  "version": "1",
+  "type": "parallel",
+  "states": {
+    "send": {
+      "initial": "idle",
+      "states": {
+        "idle": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when a key or an approval answer is pressed",
+          "on": {
+            "SEND": {
+              "target": "sending"
+            }
+          }
+        },
+        "sending": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the server has answered or the send failed",
+          "on": {
+            "SENT": {
+              "target": "idle"
+            }
+          }
+        }
+      }
+    },
+    "server": {
+      "initial": "available",
+      "states": {
+        "available": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the server says screen input is unavailable",
+          "on": {
+            "UNAVAILABLE": {
+              "target": "unavailable"
+            }
+          }
+        },
+        "unavailable": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when a screen read succeeds",
+          "on": {
+            "AVAILABLE": {
+              "target": "available"
+            }
+          }
+        }
+      }
+    },
+    "approval": {
+      "initial": "readable",
+      "states": {
+        "readable": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the server cannot read the approval on screen",
+          "on": {
+            "UNSUPPORTED": {
+              "target": "unsupported"
+            }
+          }
+        },
+        "unsupported": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when a screen read succeeds",
+          "on": {
+            "READABLE": {
+              "target": "readable"
+            }
+          }
+        }
+      }
+    },
+    "report": {
+      "initial": "unreported",
+      "states": {
+        "unreported": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when an unexpected read failure is reported",
+          "on": {
+            "REPORT": {
+              "target": "reported"
+            }
+          }
+        },
+        "reported": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when a screen read succeeds",
+          "on": {
+            "CLEAR": {
+              "target": "unreported"
+            }
+          }
+        }
+      }
+    }
+  }
+}

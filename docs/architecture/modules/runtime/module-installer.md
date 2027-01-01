@@ -74,16 +74,7 @@ The source-specific filename and its `.pending` staging alias are owned solely b
 
 The existing receipt's evidenceSha256 commits `workerTerminationSha256 = hash({predecessorSha256,successorSha256})` on the successor path; same-source evidence remains unchanged. Public20-key receipts and exact2-/3-key POST bodies do not change. Final checks revalidate existing successor, original/current/storage/placement, decision/catalog/recovery absence and one fence. These Python files require a new formal server image and matching module-installer adoption; no live source patch or implicit full-install termination-helper replay is part of this contact.
 
-```mermaid
-stateDiagram-v2
-  [*] --> NoSuccessor
-  NoSuccessor --> Pending: authorized inspect / full original+current checks
-  Pending --> Published: complete file fsync / exclusive final link
-  Pending --> NoSuccessor: explicit inspect recovers owned unlinked pending
-  Published --> Valid: remove owned pending alias / directory fsync
-  Published --> Valid: next explicit inspect validates linked alias and final
-  Valid --> Valid: inspect reuses or finalize reads / no new successor
-```
+The publication states are [module-worker-successor.machine.json](../../../../scripts/module-worker-successor.machine.json): the pending file is written and fsynced, linked exclusively as the final file, then removed.
 
 成功時は元operationと別のroot-owned一回fenceをO_EXCL/file fsync/directory fsyncで保存する。閉返値は`{fenceSha256,fence}`、fence本体は`schema,requestId,planId,originalOperationSha256,decisionSha256,commonProofSha256,action,closedAt`、schema=`bellteam.module-install-fence.v1`/action=close_without_activation。`validateInstallReconciliationFence`を共通へexportする。応答不明/再起動後は同ID readだけで、別decisionでも再発行しない。
 

@@ -146,9 +146,8 @@ test('automatic recovery restores conversation in the same durable root', { time
   const h = await fixture(t); await h.controller.start()
   const before = h.controller.snapshot().generation
   h.children[0].kill('SIGKILL')
-  await new Promise(resolve => setTimeout(resolve, 1400))
-  assert.equal(h.children.length, 2)
-  assert.equal(h.controller.snapshot().available, true)
+  // Recovery is a backoff plus a real child start: wait for its result; the test limit ends a hang.
+  while (!(h.children.length === 2 && h.controller.snapshot().available)) { t.signal.throwIfAborted(); await new Promise(resolve => setTimeout(resolve, 10)) }
   assert.notEqual(h.controller.snapshot().generation, before)
   assert.equal((await h.request('rooms.list', {})).rooms.length, 1)
   assert.equal(h.native.length, 0)

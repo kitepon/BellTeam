@@ -4,6 +4,9 @@
 // initialized here, so a call after a body restart works without the CLI re-initializing (a135 change 3).
 import { randomUUID } from 'node:crypto'
 import { createInterface } from 'node:readline'
+import { createRunner } from './diagrams/runner.mjs'
+import hostMachine from './remote-user-tool-host.machine.json' with { type: 'json' }
+import relayMachine from './user-tool-relay.machine.json' with { type: 'json' }
 
 const LATEST = '2025-06-18'
 const json = (response, status, body, headers = {}) => {
@@ -16,11 +19,12 @@ const readBody = async request => { const chunks = []; for await (const chunk of
 export function createUserToolRelay({ spawnHost, log = message => process.stderr.write(`${message}\n`) }) {
   const hosts = new Map() // `${sessionName}\0${name}` -> host
   const adopting = new Map() // same key -> in-flight adopt, shared by concurrent requests (parallel calls after a restart)
-  let seq = 0, closed = false
+  let seq = 0, relay = relayMachine.initial
 
   const start = (binding, name) => {
     const child = spawnHost(binding, name)
-    const host = { child, session: null, pending: new Map(), exited: false, sessionName: binding.sessionName, name }
+    const state = createRunner(hostMachine, { actions: { terminate: () => { child.stdin.end(); child.kill('SIGTERM') } } })
+    const host = { child, state, session: null, pending: new Map(), sessionName: binding.sessionName, name }
     child.stdin.on('error', () => {})
     createInterface({ input: child.stdout }).on('line', line => {
       let message
@@ -33,7 +37,7 @@ export function createUserToolRelay({ spawnHost, log = message => process.stderr
     let stderr = ''
     child.stderr?.on('data', chunk => { stderr = `${stderr}${chunk}`.slice(-2000) })
     child.on('exit', () => {
-      host.exited = true
+      state.send({ type: 'EXITED' })
       for (const [id, resolve] of host.pending) resolve(rpcError(JSON.parse(id), `USER_TOOL_EXITED${stderr.trim() ? `: ${stderr.trim().split('\n').at(-1)}` : ''}`))
       host.pending.clear()
       // Every exit: a process the host left behind can hold these pipes, and a self-exited host is no longer in the map.
@@ -45,11 +49,11 @@ export function createUserToolRelay({ spawnHost, log = message => process.stderr
     return host
   }
   const key = (sessionName, name) => `${sessionName}\0${name}`
-  const stop = host => { if (!host.exited) { host.child.stdin.end(); host.child.kill('SIGTERM') } }
+  const stop = host => host.state.send({ type: 'STOP' })
   const call = (host, message) => {
     if (message.id === undefined) { host.child.stdin.write(`${JSON.stringify(message)}\n`); return Promise.resolve(null) }
     return new Promise(resolve => {
-      if (host.exited) return resolve(rpcError(message.id, 'USER_TOOL_EXITED'))
+      if (host.state.value === 'exited') return resolve(rpcError(message.id, 'USER_TOOL_EXITED'))
       host.pending.set(JSON.stringify(message.id), resolve)
       host.child.stdin.write(`${JSON.stringify(message)}\n`)
     })
@@ -85,7 +89,7 @@ export function createUserToolRelay({ spawnHost, log = message => process.stderr
       try { body = JSON.parse(await readBody(request)) } catch { return json(response, 400, rpcError(null, 'PARSE_ERROR')) }
       const messages = Array.isArray(body) ? body : [body]
       // Body shutdown: a request read after closeAll() must not start a host nothing will stop.
-      if (closed) return json(response, 503, rpcError(messages.find(message => message?.id !== undefined)?.id ?? null, 'USER_TOOL_EXITED'))
+      if (relay === 'closed') return json(response, 503, rpcError(messages.find(message => message?.id !== undefined)?.id ?? null, 'USER_TOOL_EXITED'))
       const initialize = messages.find(message => message?.method === 'initialize')
       let host = hosts.get(key(binding.sessionName, name))
       let session = sessionId
@@ -120,7 +124,7 @@ export function createUserToolRelay({ spawnHost, log = message => process.stderr
     },
     // Body shutdown: stop every host without waiting and start no other.
     closeAll() {
-      closed = true
+      relay = relayMachine.states[relay].on?.CLOSE_ALL?.target ?? relay
       for (const host of hosts.values()) stop(host)
       hosts.clear()
     },

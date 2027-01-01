@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { mkdtempSync } from 'node:fs'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -121,15 +122,18 @@ for (const body of [{ prompt: 'x' }, { command: 'true' }]) test(`a ${Object.keys
   await assert.rejects(scheduler.runBotSchedule(bot.id, 's'), { code: 'BODY_STOPPING' })
 })
 
-test('an aborted command settles while a process outside its group holds the pipes', { skip: process.platform === 'win32', timeout: 10_000 }, async () => {
+test('an aborted command settles while a process outside its group holds the pipes', { skip: process.platform === 'win32', timeout: 120_000 }, async t => {
+  const root = await mkdtemp(join(tmpdir(), 'pipe-holder-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const marker = join(root, 'pid')
   const controller = new AbortController()
-  const code = "const c=require('node:child_process').spawn('sleep',['30'],{detached:true,stdio:['ignore','inherit','inherit']});console.log(c.pid);setTimeout(()=>{},30000)"
-  const run = runShellCommand({ command: `"${process.execPath}" -e "${code}"`, cwd: process.cwd(), signal: controller.signal })
-  await new Promise(resolve => setTimeout(resolve, 1500))
+  // The holder outlives the time limit, so the run can only settle if the abort does not wait for its pipes.
+  const code = "const c=require('node:child_process').spawn('sleep',['300'],{detached:true,stdio:['ignore','inherit','inherit']});const f=require('node:fs');f.writeFileSync('pid.tmp',String(c.pid));f.renameSync('pid.tmp','pid');setTimeout(()=>{},300000)"
+  const run = runShellCommand({ command: `"${process.execPath}" -e "${code}"`, cwd: root, signal: controller.signal })
+  let pid
+  while (!pid) { pid = Number(await readFile(marker, 'utf8').catch(() => '')); await new Promise(resolve => setTimeout(resolve, 20)) }
   controller.abort()
   const result = await run
-  const pid = Number(result.stdout.trim())
-  assert.ok(pid > 0)
   process.kill(pid, 'SIGKILL')
   assert.equal(result.stopConfirmed, true)
 })

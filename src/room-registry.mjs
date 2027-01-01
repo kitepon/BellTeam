@@ -9,11 +9,16 @@ import { validateAvatar } from './avatar-value.mjs'
 import { RoomTimeline, appendRoomEntries } from './room-timeline.mjs'
 import { roomForwardSource } from './origin-reference.mjs'
 import { mutateSchedules, nextScheduleRevision, scheduleRevision } from './schedule-mutations.mjs'
+import { step } from './conversation/step.mjs'
+import scheduleMachine from './room-schedule.machine.json' with { type: 'json' }
 
 const ROOM_ID = /^[a-z0-9][a-z0-9-]{0,63}$/u
 const FIELDS = new Set(['name', 'purpose', 'defaultBotId', 'memberIds', 'avatar'])
 // The room representative Bot was removed (Owner 2026-12-04); an old client may still send the key and an old room.json may still hold it: both are ignored.
 const withoutRepresentative = ({ representativeId: _gone, ...rest } = {}) => rest
+// A room schedule's state is its saved `enabled`. What follows what: room-schedule.machine.json.
+const enabledAfter = (enabled, event) => step(scheduleMachine, enabled ? 'enabled' : 'disabled', event) === 'enabled'
+const consumedEvent = schedule => schedule.kind === 'once' ? 'CONSUMED' : 'CLAIMED'
 // room-v2: the old per-room log (all room-only conversation) is discarded (Owner 2026-12-04); the unified log is a new file.
 const LEGACY_LOG = 'messages.jsonl', TIMELINE_LOG = 'timeline.jsonl'
 
@@ -255,6 +260,7 @@ export class RoomRegistry extends Map {
       const targets = input.targets == null ? null : uniqueMembers(input.targets, room.memberIds)
       if (input.command !== undefined) throw new Error('SCHEDULE_COMMAND_ROOM_UNSUPPORTED')
       const schedule = { ...normalizeSchedule({ ...input, id: input.id ?? this.id(), lastRunAt: null, revision: nextScheduleRevision(existing) }, this.now()), targets }
+      schedule.enabled = enabledAfter(existing?.enabled ?? true, schedule.enabled ? 'SAVED_ON' : 'SAVED_OFF')
       return { schedules: existing ? schedules.map(item => item.id === schedule.id ? schedule : item) : [...schedules, schedule], value: schedule }
     })
   }
@@ -271,7 +277,7 @@ export class RoomRegistry extends Map {
       const current = schedules.find(item => item.id === scheduleId)
       if (expectedRevision !== undefined && (!current || scheduleRevision(current) !== expectedRevision)) return { value: current ?? null }
       if (!current) throw new Error(`SCHEDULE_NOT_FOUND: ${scheduleId}`)
-      const base = normalizeSchedule({ ...current, lastRunAt: skipped ? current.lastRunAt : new Date(ranAt).toISOString(), enabled: current.kind === 'once' ? false : current.enabled }, new Date(ranAt))
+      const base = normalizeSchedule({ ...current, lastRunAt: skipped ? current.lastRunAt : new Date(ranAt).toISOString(), enabled: enabledAfter(current.enabled, current.enabled === false ? 'MARKED' : consumedEvent(current)) }, new Date(ranAt))
       const updated = { ...base, targets: current.targets ?? null }
       return { schedules: schedules.map(item => item.id === scheduleId ? updated : item), value: updated }
     })
@@ -299,7 +305,7 @@ export class RoomRegistry extends Map {
         || current.nextRunAt !== expectedNextRunAt || due > at) return { value: null }
       const updated = { ...normalizeSchedule({ ...current,
         lastRunAt: skipped ? current.lastRunAt : at.toISOString(),
-        enabled: current.kind === 'once' ? false : current.enabled,
+        enabled: enabledAfter(current.enabled, consumedEvent(current)),
       }, at), targets: current.targets ?? null }
       return { schedules: schedules.map(item => item.id === scheduleId ? updated : item), value: structuredClone(current) }
     })

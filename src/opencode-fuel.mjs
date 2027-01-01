@@ -8,6 +8,21 @@ const FUEL_NAMES = { trial: 'Ultraお試し', credit: 'APIキー' }
 
 export const providerOf = model => typeof model === 'string' && model.includes('/') ? model.slice(0, model.indexOf('/')) : null
 export const fuelOf = model => FUELS.get(providerOf(model)) ?? null
+export const fuelProvider = fuel => [...FUELS].find(([, name]) => name === fuel)?.[0] ?? null
+
+// The quota reason of each provider; a busy Google (rate_limit) and every other failure never move a fallback.
+const QUOTA_REASONS = { 'google-ai-plan': 'allowance_used', google: 'quota_used' }
+// Aiterm's opencode-machine failure carries `reason` and no vendor boundary, so recoverableTurnFailure refuses it: the same
+// bound evidence for a used-up quota of the model the turn ran on, else null.
+export function openCodeQuotaFailure(receipt, result, model) {
+  const failure = result?.failure
+  if (receipt?.mode !== 'agent_dispatch' || receipt.harness !== OPENCODE_MACHINE || result.outcome !== 'rate_limited'
+    || failure?.category !== 'rate_limited' || failure.terminal !== true
+    || result.session_id !== receipt.session_id || !receipt.launch_id || result.launch_id !== receipt.launch_id
+    || !Object.hasOwn(QUOTA_REASONS, providerOf(model) ?? '') || failure.reason !== QUOTA_REASONS[providerOf(model)]) return null
+  return structuredClone({ category: failure.category, execution: failure.execution, terminal: true, future_effects: 'unknown',
+    boundary: failure.boundary, session_id: result.session_id, launch_id: result.launch_id, quotaSource: failure.reason, vendor: 'opencode' })
+}
 
 // Apps translate a row by its code and show this text when they do not know it.
 const MESSAGES = {

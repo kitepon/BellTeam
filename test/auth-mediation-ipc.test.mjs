@@ -134,13 +134,14 @@ test('a long MCP run does not block a socket caller, and each call keeps its own
   const service = createAuthMediationService({ policyPath: join(dir, 'policy.json'), auditPath: join(dir, 'a.jsonl'), realpath: async p => p, runOp: async () => ok })
   const dispatcher = createAuthMediationDispatcher({ core: service })
   await dispatcher.control('initialize', { generation, mode: 'bootstrap' }); await dispatcher.control('resume', {})
-  let release
+  let release, reached
+  const running = new Promise(resolve => { reached = resolve })
   const slow = async method => method === 'members.roots' ? { roots: { 'bot-a': '/srv/bellteam/bots/bot-a' } }
-    : method === 'seat.run' ? new Promise(resolve => { release = () => resolve({ exitCode: 0, stdout: 'done', stderr: '', truncated: false, timedOut: false }) })
+    : method === 'seat.run' ? new Promise(resolve => { release = () => resolve({ exitCode: 0, stdout: 'done', stderr: '', truncated: false, timedOut: false }); reached() })
       : { value: 'tok' }
   const fast = async method => method === 'members.roots' ? { roots: { 'bot-a': '/srv/bellteam/bots/bot-a' } } : { value: 'tok' }
   const run = dispatcher.dispatch('resolve', { command: ['node', 'app.mjs'], cwd: '/srv/bellteam/bots/bot-a', via: 'mcp', botId: 'bot-a', timeoutSec: 1800 }, { generation }, slow)
-  await new Promise(r => setTimeout(r, 30))
+  await running
   const quick = await dispatcher.dispatch('resolve', { command: ['node', 'app.mjs'], cwd: '/srv/bellteam/bots/bot-a', via: 'container-socket' }, { generation }, fast)
   assert.equal(quick.outcome, 'granted'); assert.deepEqual(quick.env, { API_KEY: SECRET })
   release(); assert.equal((await run).stdout, 'done')

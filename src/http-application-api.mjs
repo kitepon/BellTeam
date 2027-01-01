@@ -84,7 +84,10 @@ export function createControlApi(options) {
       }
       if (url.pathname === '/api/updates/catalog-check') {
         if (request.method !== 'POST') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
-        return json(response, 200, { publication: await updateCenter.checkCatalog() })
+        // No query releases a named tag, so a misspelled one must not read as no query.
+        const tag = url.searchParams.get('tag') ?? undefined
+        if (url.search && !(url.searchParams.size === 1 && /^updates-\d{8}T\d{6}Z$/u.test(tag ?? ''))) return json(response, 400, { error: 'HOST_UPDATE_ARGUMENTS' })
+        return json(response, 200, { publication: await updateCenter.checkCatalog(tag) })
       }
       if (url.pathname === '/api/updates/plans') {
         if (request.method !== 'POST') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })

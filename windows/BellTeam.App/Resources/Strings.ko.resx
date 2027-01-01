@@ -87,7 +87,7 @@
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>답변</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} 님이 철회했습니다: {1}</value></data>
   <data name="ApprovalsWindow_Answered_4" xml:space="preserve"><value>{0} 님이 철회했습니다.</value></data>
-  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>, </value></data>
   <data name="ApprovalsWindow_Answered_6" xml:space="preserve"><value>첨부: {0}</value></data>
   <data name="ApprovalsWindow_Answered_7" xml:space="preserve"><value>복사했습니다</value></data>
   <data name="ApprovalsWindow_Answered_8" xml:space="preserve"><value>재개 문구 복사</value></data>

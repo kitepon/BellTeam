@@ -25,13 +25,13 @@ internal static class LatticeLook
     public static readonly Color Orange = Color.FromRgb(0xF5, 0x82, 0x0A);
     public static string OldestText(string kind) => kind == "goal" ? LinuxStrings.Lattice_OldestGoal : LinuxStrings.Lattice_OldestTree;
     public static string OldestName(string? kind, string label) => kind is null ? label : $"{OldestText(kind).TrimStart('◆', ' ')}, {label}";
-    // lift: how far the capsule rises above the card. A 32 px tree row has no room inside, so it takes the gap above (screen-spec "Card states").
-    public static void MarkOldest(Grid grid, string? kind, double radius, double size = 10.5, double lift = 4)
+    // The capsule rises into the gap above the card: inside, it would cover the state row or the title (screen-spec "Card states").
+    public static void MarkOldest(Grid grid, string? kind, double radius)
     {
         if (kind is null) return;
         grid.Children.Add(new Border { BorderBrush = Brush(Orange), BorderThickness = new Thickness(3), CornerRadius = new CornerRadius(radius), IsHitTestVisible = false });
-        var text = new TextBlock { Text = OldestText(kind), FontSize = size, FontWeight = FontWeight.Bold, Foreground = Brush(Color.FromRgb(0xB3, 0x5A, 0x00)) };
-        grid.Children.Add(new Border { Child = text, Background = Brush(Colors.White), BorderBrush = Brush(Orange), BorderThickness = new Thickness(1.2), CornerRadius = new CornerRadius(99), Padding = new Thickness(7, 0, 7, 1), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(10, -lift, 0, 0), IsHitTestVisible = false });
+        var text = new TextBlock { Text = OldestText(kind), FontSize = 9.5, FontWeight = FontWeight.Bold, Foreground = Brush(Color.FromRgb(0xB3, 0x5A, 0x00)) };
+        grid.Children.Add(new Border { Child = text, Background = Brush(Colors.White), BorderBrush = Brush(Orange), BorderThickness = new Thickness(1.2), CornerRadius = new CornerRadius(99), Padding = new Thickness(7, 0, 7, 1), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(10, -10, 0, 0), IsHitTestVisible = false });
     }
     // Linux has no system-wide "animations off" setting to read, so motion is on except for the render modes (screenshots are taken at a fixed clock).
     public static bool Motion { get; set; } = true;

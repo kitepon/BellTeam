@@ -1,0 +1,30 @@
+{
+  "id": "windows-stale-read",
+  "version": "1",
+  "initial": "fresh",
+  "description": "whether the last request of a screen failed, so what it shows waits for a good one",
+  "states": {
+    "fresh": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when a request fails",
+      "on": {
+        "FAIL": {
+          "target": "stale"
+        }
+      }
+    },
+    "stale": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when a later request or read succeeds",
+      "on": {
+        "OK": {
+          "target": "fresh"
+        }
+      }
+    }
+  }
+}

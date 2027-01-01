@@ -81,3 +81,6 @@ export function fakeConnection({ targetError, accountOwner = 'owner' } = {}) {
     emitAvailable(terminalId) { for (const listener of listeners) listener({ terminalId }) }
   }
 }
+
+// Wait for the state a test asserts, not for a time: a busy host is slower than any number. A hang ends at the suite's own limit.
+export async function until(done) { while (!await done()) await new Promise(resolve => setTimeout(resolve, 5)) }

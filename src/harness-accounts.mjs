@@ -2,13 +2,17 @@ import { randomUUID } from 'node:crypto'
 import { lstat, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { writeAtomic } from './json-file.mjs'
+import accountLimit from './account-limit.machine.json' with { type: 'json' }
+import limitContinuation from './limit-continuation.machine.json' with { type: 'json' }
+import { createRunner } from './diagrams/runner.mjs'
 import { MODEL_FAMILIES, modelScope, parseLimitText } from './claude-limit-text.mjs'
+import { fuelOf, fuelProvider } from './opencode-fuel.mjs'
 
 // harness-accounts.md: 1st/2nd slots per harness, limits per (slot, model scope). No secrets are stored here.
 // Selection is limit-driven only (Owner ruling 2026-11-09): 1st unless the model is limited there; no preference rules.
 export const ACCOUNT_SLOTS = ['1st', '2nd']
 // Accounts per harness: Claude has the two slots, the other providers have one shared login each.
-export const ACCOUNT_SLOTS_OF = Object.freeze({ claude: ACCOUNT_SLOTS, antigravity: ['1st'], codex: ['1st'], grok: ['1st'], cursor: ['1st'], 'gemini-web': ['1st'] })
+export const ACCOUNT_SLOTS_OF = Object.freeze({ claude: ACCOUNT_SLOTS, antigravity: ['1st'], codex: ['1st'], grok: ['1st'], cursor: ['1st'], 'gemini-web': ['1st'], opencode: ['1st'] })
 export const ACCOUNT_HARNESSES = Object.keys(ACCOUNT_SLOTS_OF)
 const hasSlot = (harness, slot) => ACCOUNT_SLOTS_OF[harness]?.includes(slot) === true
 const ASSUMED_LIMIT_MS = 3_600_000
@@ -23,6 +27,8 @@ const validScope = (harness, scope) => scope === 'all' || (harness === 'claude' 
   || (harness === 'antigravity' && scope === 'third_party')
   || (harness === 'cursor' && typeof scope === 'string' && CURSOR_MODEL_SCOPE.test(scope))
   || (harness === 'gemini-web' && typeof scope === 'string' && GEMINI_WEB_MODEL_SCOPE.test(scope))
+  // opencode-seat.md "Rate-limit fallback": one pool per fuel, every model of it.
+  || (harness === 'opencode' && (scope === 'trial' || scope === 'credit'))
 // The picker dropped and may restore a version prefix ("4-carbon" / "carbon"): one model, one limit and one fallback home.
 export const bareModel = model => String(model ?? '').replace(/^\d+-/u, '')
 // The retired placeholder id 'gemini-web' is no model (gemini-web-seat.mjs settingsOf).
@@ -150,6 +156,16 @@ export async function readClaudeUsage(root, { seat = seatFiles } = {}) {
     percent: Number(row?.percent), resetsAt: iso(row?.resets_at) ? new Date(row.resets_at).toISOString() : null,
   })).filter(row => row.scope && Number.isFinite(row.percent))
 }
+
+// The state is what the registry's row already says; the machine only gives the next one.
+function next(machine, state, type) {
+  const runner = createRunner(machine, { saved: { id: machine.id, version: machine.version, value: state, timers: [] } })
+  runner.send({ type })
+  return runner.value
+}
+const limitAfter = (row, type) => next(accountLimit, row ? 'limited' : 'free', type)
+// resumed[botId] = {at, deliveryId|null} for the limit end `at`; another `at` (or none) is a limit end still due.
+const continuationOf = (entry, at) => entry?.at !== at ? 'due' : entry.deliveryId ? 'claimed' : 'intended'
 
 export class HarnessAccounts {
   constructor({ home, statePath, seat = seatFiles, readUsage = root => readClaudeUsage(root, { seat }), now = () => Date.now(),
@@ -283,7 +299,10 @@ export class HarnessAccounts {
   // engine's input boundary, and any other delivery for the same limit end is refused there.
   resumed(botId) { return this.state.resumed[botId] ?? null }
   intendResume(botId, at) {
-    return this.update(state => state.resumed[botId]?.at === at ? state : { ...state, resumed: { ...state.resumed, [botId]: { at, deliveryId: null } } })
+    return this.update(state => {
+      const before = continuationOf(state.resumed[botId], at)
+      return next(limitContinuation, before, 'INTEND') === before ? state : { ...state, resumed: { ...state.resumed, [botId]: { at, deliveryId: null } } }
+    })
   }
   // 'claimed' (this delivery owns the continuation), 'duplicate' (another delivery does), 'obsolete' (a newer limit end exists),
   // 'stopped' (the member was stopped after that limit end: the stop ended that work).
@@ -293,8 +312,9 @@ export class HarnessAccounts {
       const entry = state.resumed[botId]
       if (Date.parse(state.stops[botId] ?? '') >= Date.parse(at)) { outcome = 'stopped'; return state }
       if (entry && Date.parse(entry.at) > Date.parse(at)) { outcome = 'obsolete'; return state }
-      if (entry?.at === at && entry.deliveryId && entry.deliveryId !== deliveryId) { outcome = 'duplicate'; return state }
-      if (entry?.at === at && entry.deliveryId === deliveryId) return state
+      const before = continuationOf(entry, at)
+      if (before === 'claimed' && entry.deliveryId !== deliveryId) { outcome = 'duplicate'; return state }
+      if (next(limitContinuation, before, 'CLAIM') === before) return state
       return { ...state, resumed: { ...state.resumed, [botId]: { at, deliveryId } } }
     })
     return outcome
@@ -428,6 +448,7 @@ export class HarnessAccounts {
     if (harness === 'antigravity' && antigravityThirdPartyModel(model)) scope = 'third_party'
     if (harness === 'cursor' && model) scope = 'other_models:' + model
     if (harness === 'gemini-web') scope = geminiWebScope(model)
+    if (harness === 'opencode') scope = fuelOf(model)
     return this.state.limits.filter(entry => entry.harness === harness && entry.slot === slot && (entry.scope === 'all' || entry.scope === scope))
   }
 
@@ -489,6 +510,7 @@ export class HarnessAccounts {
       if (harness === 'antigravity' && quotaGroup === 'third_party') scope = 'third_party'
       if (harness === 'cursor' && quotaGroup === 'Other Models') scope = 'other_models:' + (model ?? '')
       if (harness === 'gemini-web') scope = geminiWebScope(model) ?? 'all'
+      if (harness === 'opencode') scope = fuelOf(model)
       if (!validScope(harness, scope)) throw fail('ACCOUNT_LIMIT_SCOPE_INVALID')
       // An assumed limit hit again right after it ended doubles: 1, 2, 4, then 6 h.
       const now = this.now(), key = `${harness}:${slot}:${scope}`, prior = this.assumed.get(key)
@@ -498,7 +520,7 @@ export class HarnessAccounts {
         resetAt: new Date(known ? Date.parse(given) : now + assumed).toISOString(), resetSource: known ? 'provider' : 'assumed',
         text: String(text ?? '').slice(0, 300) }
       this.log(`BellTeam accounts: ${harness} ${slot} limited for ${scope} until ${entry.resetAt} (source ${entry.resetSource})`)
-      await this.update(state => ({ ...state, limits: [...state.limits.filter(value => this.key(value) !== this.key(entry)), entry] }))
+      await this.store(entry)
       this.arm(entry)
       return structuredClone(entry)
     }
@@ -516,10 +538,17 @@ export class HarnessAccounts {
     scope ??= 'all'
     const entry = { harness, slot, scope, scopeConfirmed, since: new Date(this.now()).toISOString(), limitId: randomUUID(), resetAt, resetSource, text: String(text ?? '').slice(0, 300) }
     this.log(`BellTeam accounts: ${harness} ${slot} limited for ${scope} until ${resetAt ?? 'unknown'} (source ${resetSource ?? 'none'}, zone ${parsed.zone}, parsed ${parsed.parsedAt ?? 'none'}): ${entry.text}`)
-    await this.update(state => ({ ...state, limits: [...state.limits.filter(value => this.key(value) !== this.key(entry)), entry] }))
+    await this.store(entry)
     this.arm(entry)
     this.syncReread()
     return structuredClone(entry)
+  }
+
+  store(entry) {
+    return this.update(state => {
+      const prior = state.limits.find(value => this.key(value) === this.key(entry))
+      return limitAfter(prior, 'RECORD') === 'limited' ? { ...state, limits: [...state.limits.filter(value => value !== prior), entry] } : state
+    })
   }
 
   trusted(value) {
@@ -542,7 +571,7 @@ export class HarnessAccounts {
       this.resetTimers.delete(key)
       if (!this.state.limits.includes(entry)) return
       if (Date.parse(entry.resetAt) > this.now()) return this.arm(entry)
-      void this.clear(entry).catch(error => {
+      void this.clear(entry, 'RESET_TIME_REACHED').catch(error => {
         if (!retryMs) this.log(`BellTeam accounts: reset write failed, retrying every ${CLEAR_RETRY_MS / 1000}s: ${key} ${error?.code ?? 'UNKNOWN'}`)
         this.arm(entry, CLEAR_RETRY_MS)
       })
@@ -551,9 +580,9 @@ export class HarnessAccounts {
     this.resetTimers.set(key, timer)
   }
 
-  async clear(entry) {
+  async clear(entry, exit = 'OWNER_RESET') {
     await this.update(state => {
-      const limits = state.limits.filter(value => this.key(value) !== this.key(entry) || limitId(value) !== limitId(entry))
+      const limits = state.limits.filter(value => this.key(value) !== this.key(entry) || limitId(value) !== limitId(entry) || limitAfter(value, exit) !== 'free')
       return limits.length === state.limits.length ? state : { ...state, limits }
     })
     this.syncReread()
@@ -588,7 +617,7 @@ export class HarnessAccounts {
     let remaining
     await this.update(state => {
       const limits = state.limits.filter(entry => {
-        if (!inSlot(entry) || observed.get(entry.scope) !== limitId(entry)) return true
+        if (!inSlot(entry) || observed.get(entry.scope) !== limitId(entry) || limitAfter(entry, 'OWNER_RESET') !== 'free') return true
         removed.push(entry)
         return false
       })
@@ -618,7 +647,7 @@ export class HarnessAccounts {
       const matching = rows?.filter(value => value.scope === entry.scope)
       if (!matching?.length) continue
       if (matching.every(row => row.percent < 100)) {
-        await this.clear(entry).catch(() => {})
+        await this.clear(entry, 'USAGE_BELOW_FULL').catch(() => {})
         continue
       }
       const row = matching.find(value => value.percent >= 100)
@@ -632,7 +661,7 @@ export class HarnessAccounts {
 
   // A turn in scope that ends done is an exit only for an entry whose reset time is unknown.
   async turnSucceeded(harness, slot, model, botId = null) {
-    for (const entry of this.limitFor(harness, slot, model).filter(value => !value.resetAt)) await this.clear(entry).catch(() => {})
+    for (const entry of this.limitFor(harness, slot, model).filter(value => !value.resetAt)) await this.clear(entry, 'TURN_SUCCEEDED').catch(() => {})
     // harness-accounts.md "Signed-out self-exit by proof": a seat that ran this very token finished a turn after the mark.
     const login = botId === null ? null : this.state.logins[botId] ?? null, at = this.now()
     const proven = this.state.signedOut.filter(entry => entry.harness === harness && entry.slot === slot
@@ -665,7 +694,7 @@ export class HarnessAccounts {
       }
       const scopes = [...new Set(this.state.limits.filter(entry => entry.harness === harness).map(entry => entry.scope))]
       const allLimited = scopes.flatMap(scope => {
-        const model = scope === 'all' ? '' : scope.replace(/^(?:other_models|model):/u, '')
+        const model = scope === 'all' ? '' : harness === 'opencode' ? fuelProvider(scope) + '/' : scope.replace(/^(?:other_models|model):/u, '')
         const entries = ACCOUNT_SLOTS_OF[harness].map(slot => this.limitFor(harness, slot, model))
         if (entries.some(list => !list.length)) return []
         const known = entries.flat().map(entry => entry.resetAt).filter(Boolean).sort()

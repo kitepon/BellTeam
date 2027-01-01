@@ -17,16 +17,7 @@
 
 ## channelの状態遷移
 
-```mermaid
-stateDiagram-v2
-  [*] --> open: peer生成 (endpoint connected)
-  open --> open: call / accepted / result / stream open-data-end-closed
-  open --> dead: fail(cause) [stream不正・idle・peer不正・effect不正]
-  open --> dead: endpoint disconnect (相手が閉じた)
-  open --> closing: close(exit / exitWriter)
-  closing --> dead: endpoint.disconnect()
-  dead --> [*]: pending全拒否 / running解放 / onDisconnect(error)
-```
+The states and transitions are [conversation-channel.machine.json](../../../../src/conversation-channel.machine.json), which `createConversationPeer` runs on both sides. FAIL covers an invalid stream, idle, an invalid peer or effect and a disconnect; its actions reject every pending call, release the running ones and call `onDisconnect(error)`. A call is refused outside `open`.
 
 - 子が dead になる原因は origin で区別する: parent_disconnect（親が閉じた）/ peer_failure（子自身が不正を検出）/ exit_control。parent_disconnect の根は親側の fail() で、親は CONVERSATION_PARENT_PEER_FAILED に原因を残す。
 - 親が受信した不正frameで fail() した場合の連鎖: 受信検査 → streams.failure → peer.fail → endpoint.disconnect() → 子 parent_disconnect。
@@ -68,12 +59,11 @@ Why removed (`guards.remove-unnamed`): the timer protects no data, target, secre
 
 It is not hung-child recovery. `fail()` only disconnects; a child whose loop never returns cannot read the disconnect, and a resumed child is not killed outside exchange and close. It stayed running with the timer too.
 
-| Call state \ event | `accepted` read | `error` read | 5 s pass | caller deadline (`timeout` > 0) | disconnect | process restart |
-| --- | --- | --- | --- | --- | --- | --- |
-| issued (body not sent) | acknowledged: body is written | ended | **no change** | `result` fails `CONVERSATION_IPC_TIMEOUT`/`unknown`; **`admitted` (user.turn) fails with it** | ended (`unknown`) | lost with the channel |
-| issued, caller already failed | body is still written and runs; values dropped by the caller | ended | **no change** | — | ended | same |
-| acknowledged | broken envelope (as now) | ended | **no change** | `result` fails; **`admitted` too while no `admitted` frame has come**; native continuation as in [process.md](process.md) | ended (`unknown`) | same |
-| deadline 0 (`quiesce`, `quiesceWriter`), issued | acknowledged | ended | **no change** | no timer; the controller's drain bound ends its own wait | ended | same |
+The states of one call are [conversation-call.machine.json](../../../../src/conversation-call.machine.json) (regions `ack`, `admission`, `reply`, `deadline`), of the channel [conversation-channel.machine.json](../../../../src/conversation-channel.machine.json). What the files do not say:
+
+- A deadline of 0 (`quiesce`, `quiesceWriter`) starts no timer; the controller's drain bound ends its own wait.
+- A caller that already failed at its deadline drops the values of the body that still runs.
+- An expired deadline rejects `admitted` too while no `admitted` frame has come; for native continuation see [process.md](process.md).
 
 - The one added line of behaviour: an expired deadline rejects `task.admitted` together with `result`. Without it `result.accepted` of a `user.turn` not yet admitted (`accepted` frame or not) waits until disconnect. It is the existing deadline applied to the existing second promise. An admitted turn is unchanged (already resolved).
 - `completion`, the slot and the lease are held until the result or the child's real end, as today (`fail()` does not release them).

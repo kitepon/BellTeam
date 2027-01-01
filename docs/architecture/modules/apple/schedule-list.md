@@ -6,30 +6,7 @@
 
 ## 流れ
 
-```mermaid
-flowchart TD
-  Bots["GET /api/bots<br/>BotRegistry.listForClient<br/>削除待ちは deleting:true"] --> Store["AppStore.bots / rooms"]
-  Rooms["GET /api/rooms"] --> Store
-  Store --> Listed["ScheduleSource.listed<br/>削除待ちを除く"]
-  Listed --> Fetch["SchedulesView.fetchEntries"]
-  Fetch -->|"初回と全件更新"| Bulk["GET /api/schedules<br/>実行対象のactive Mapだけ"]
-  Fetch -->|"全件取得の後の差分更新"| Each["GET bots|rooms/:id/schedules"]
-  Bulk --> Check["AllSchedulesResponse.schedules(expected:)<br/>対象が1回ずつ揃うこと"]
-  Bulk -->|"404: 旧本体"| Each
-  Check -->|"揃った"| Show["entriesを更新<br/>errorTextを消す"]
-  Each --> Show
-  Check -->|"重複・未知のkind"| Invalid["BellAPIError.invalidResponse"]
-  Check -->|"対象の不足"| Incomplete["ScheduleListIncomplete<br/>件数だけを持つ"]
-  Invalid --> Failed["errorTextを表示<br/>読めた一覧は残す"]
-  Incomplete --> Failed
-  Bulk -->|"通信・復号の失敗"| Failed
-  Each -->|"通信・復号の失敗"| Failed
-  Failed --> Report["BellDiagnostics.report<br/>失敗の種類ごとのコード / module schedules"]
-  Bulk -->|"取消"| Cancelled["CancellationError<br/>表示も報告もしない"]
-  Each -->|"取消"| Cancelled
-  Bulk -->|"認証切れ"| Login["store.requireLogin"]
-  Each -->|"認証切れ"| Login
-```
+流れの図：[module.c4](module.c4) の`apple_schedules`。
 
 ## 責任と受渡し
 

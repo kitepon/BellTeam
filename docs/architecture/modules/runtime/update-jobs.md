@@ -24,20 +24,14 @@ The worker writes the ended operation.json first and the job second, both under 
 
 Data flow: worker -> operation.json (ended) -> [process may die] -> job JSON; reader (`getJob`/`listJobs`, under `ledger.lock`) -> operation.json -> job JSON.
 
-```mermaid
-stateDiagram-v2
-  open --> ready: read, operation completed, worker gone, job swapping (container, runtime, companion)
-  open --> failed: read, operation failed, worker gone
-  open --> open: read, worker still alive
-  verifying --> verifying: read, module operation completed
-```
+The job states are [update-job.machine.json](../../../../scripts/update-job.machine.json); this is how a read settles an open one.
 
-| job | operation.json | worker process | event | next job |
-| --- | --- | --- | --- | --- |
-| open | completed, container / runtime / companion, job swapping | dead | read | ready |
-| open | failed | dead or never recorded | read | failed with the operation's error |
-| verifying | completed, module | any | read | unchanged (the parent reports the exchange) |
-| open | ended | alive | read | unchanged (next read) |
+| A read finds an open job and | It settles it so |
+| --- | --- |
+| a completed operation of a container, runtime or companion job that is swapping, worker dead | ready |
+| a failed operation, worker dead or never recorded | failed with the operation's error |
+| a completed operation of a module job that is verifying | leaves it (the parent reports the exchange) |
+| an ended operation whose worker is still alive | leaves it for the next read |
 
 ## IDs, fields, endpoints
 
@@ -53,13 +47,13 @@ stateDiagram-v2
 - Retention: latest 256 terminal job records plus all nonterminal records. Active jobs are never removed. Idempotency keys are scoped to retained records, not an unbounded promise. Pruning removes known terminal job JSON and its terminal updater operation directory/logs; legacy operation evidence without a new job record, payloads and plans are preserved. This bounds new per-job evidence as well as the public ledger. Current/previous pointers may name expired jobs and then return404; they never prevent a new request. List reads are bounded to 16 records so the 64KiB frame remains valid.
 - Daemon/worker loss is failed with HOST_UPDATE_WORKER_LOST after identity proves loss; start replies once the operation is durable and the launcher runs in its own thread without a time bound (a busy disk makes it slow, not failed; a launcher error fails the job HOST_UPDATE_HANDOFF_FAILED). Readers never infer success. A queued, unbound admission exits without replay as follows.
 
-| queued, no worker | event | next |
-| --- | --- | --- |
-| launcher in flight | read, any age | queued |
-| launcher in flight | launcher nonzero / OSError | failed HOST_UPDATE_HANDOFF_FAILED |
-| launcher returned, or updater restarted | worker claims | worker recorded, downloading |
-| launcher returned, or updater restarted | read more than 30 s after the launch ended (after admission if restarted) | failed HOST_UPDATE_HANDOFF_FAILED |
-| any | worker claims after plan.expiresAt | failed HOST_UPDATE_PLAN_EXPIRED |
+| A queued job without a worker, when | What happens |
+| --- | --- |
+| the launcher is in flight and a read comes, at any age | nothing |
+| the launcher exits nonzero or raises `OSError` | failed `HOST_UPDATE_HANDOFF_FAILED` |
+| the worker claims it after the launcher returned or the updater restarted | the worker is recorded and downloading starts |
+| a read comes more than 30 s after the launch ended (after admission if restarted) | failed `HOST_UPDATE_HANDOFF_FAILED` |
+| the worker claims it after `plan.expiresAt` | failed `HOST_UPDATE_PLAN_EXPIRED` |
 
 The Body client waits for the reply of plan, start, admitJob, operation reads, updateJob, applyMemoryLimit and restartCompanion without a post-connect cut (5 s connect only).
 

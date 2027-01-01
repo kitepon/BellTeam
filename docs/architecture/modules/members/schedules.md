@@ -9,6 +9,7 @@
 | 編集 | HTTP/MCP → Registry.setSchedule → `mutateSchedules` | 既存IDの存在を確認しrevisionを増やす。prompt/commandはちょうど一方 |
 | 次回計算 | `normalizeSchedule/intervalDaysNext/cronNext` | once/cron/interval_days/interval_hours。timezoneと暦日で計算。disabledはnextRunAtなし |
 | 更新の順序 | `mutateSchedules` | registry実体とownerごとの短命Promise。read→edit→write、finallyで解放。配送queueではない |
+| 全Botの一括読取（One read for every Bot, 2027-01-01） | `runDue` / `GET /api/schedules` / lattice `schedules.read` → `bots.listAllSchedules` → members `schedules.listAll {}` | Returns `{owners:[{id, schedules}]}` for every Bot of the child's current registry in one call (read pin or lease, no effect, no projection snapshot). Before, each caller asked `schedules.list` once per Bot: 209 member-child calls per 15 s tick on production, now 1. A Bot whose `schedule.json` cannot be read is left out, and so is every Bot when an older child refuses the method (`MEMBERS_INPUT_INVALID`, the facade answers `[]`); the caller reads a Bot that is not in the answer with `listSchedules`, so errors surface where they did. `claimDue` still checks the revision it was given. Edits, single-Bot reads, `runAfterTurn` and `prepareResume` keep `schedules.list`. |
 | 自動発行 | `BotScheduler.runDue` → claimDue → dispatch | 同module leaseでfresh読取/消化保存/発行受付。claim前と発行前に停止世代を検証。null/不明は発行0、消化を戻さない |
 | 実行記録 | 各Registry.claimDue/skipDue | revision/nextRunAt/enabled/期限を照合し保存。成功時は消化前の最新snapshot、競合はnull |
 | command | `runCommandSchedule/performCommandSchedule` | jobを登録しAbortSignalを渡す。発行と終了を分け、成功/中断では失敗通知を出さない。`notify=result`の0は結果配送、75は未完で通知0 |
@@ -102,7 +103,7 @@ Owner contract, 2026-11-08. Bot schedules add `kind=after_turn`: one prompt-only
 | AT3 | Execution owns active-turn identity and all normal/error/stop terminal events. Scheduler uses only public snapshot/subscription, including after an engine change; execution internals remain execution-owned. |
 | AT4 | Registry change after save and execution terminal event request reconciliation. Snapshot comparison after the durable save closes the end-during-save race. Startup reconciliation recovers persisted waiters whose captured turn has already ended. No clock tick wakes an after_turn continuation. |
 | AT5 | `claimAfterTurn(botId,scheduleId,expectedRevision,expectedAfterTurn,ranAt)` uses the existing per-owner writer. Exactly one caller receives the latest pre-consumption snapshot; replacement/removal/disabled or duplicate event yields null. It disables before ordinary dispatch. |
-| AT6 | Scheduler uses the existing module operation context, stop admission, and `dispatchBotSchedule` Messenger path. A prompt enters the ordinary next-turn delivery path; no execution-internal access or separate queue is added. Existing explicit global AI stop remains authoritative. |
+| AT6 | Scheduler uses the existing module operation context, stop admission, and `dispatchBotSchedule` Messenger path. A prompt enters the ordinary next-turn delivery path; no execution-internal access or separate queue is added. Existing explicit global AI stop remains authoritative. A stop that arrives after the claim but before the send re-arms the schedule, as a `once` is re-armed. |
 | AT7 | A members module exchange closes admission for about a second. The shared module operation context enters members admission directly and was refused at once (`MEMBERS_NOT_ACCEPTED`, nothing started), so the scheduler logged `BellTeam scheduler error` on every members update and dropped the after_turn reconciliation requested in that window (turn-end events and the new generation's registry change), which nothing retried. A fresh scheduler run (runDue, runAfterTurn, prepareResume; no caller context) now passes its context reservation to `MembersAdmission.whenOpen(enter)`, which runs it synchronously while admission is open: at once, or right after `resume` (re-checking, so a new close waits again), with the existing `MEMBERS_EXCHANGE_HOLD_MS` (60 s) self-exit to the existing refusal when no resume comes. There is no await between the open check and the reservation, so a close cannot fall in between. Runs with a caller context keep their lease and never wait. |
 
 Affected scope: schedule-definition, BotRegistry writer/CAS, members request/effect/facade/assembly, parent scheduler wiring, Bot MCP description/schema and HTTP's existing delegated path. The scheduler and parent wiring remain body-resident; members child definition/storage/MCP are distributed in members. The execution handoff is owned and tested by Kiro. A focused schedules test covers binding, delayed/immediate activation, update/remove/duplicate-event races and input rejection. Existing clock schedule behavior is outside this change.
@@ -119,25 +120,16 @@ Owner decision, 2026-12-31 JST: when the AI stop ends, every one-time (`once`) s
 
 No new saved state: a caught-up schedule is an ordinary due `once` (`enabled`, past `nextRunAt`).
 
-| State of a once schedule | Event | Next state |
-| --- | --- | --- |
-| enabled, not yet due | AI stop | unchanged; nothing is claimed while paused (runDue returns) |
-| enabled, not yet due | time passes during the stop | enabled, due |
-| enabled, due | Body restarts during the stop | unchanged (saved schedule, saved paused=true) |
-| enabled, due | resume succeeds | claimed by the next tick: disabled, run once |
-| enabled, due | resume fails (refresh, skip or save) or a new stop arrives before it completes | unchanged; runs at the next successful resume. Repeating schedules may already be skipped |
-| enabled, due | removed or disabled during the stop | never runs |
-| enabled, due | edited during the stop | the edit wins: a future `at` runs then, a past `at` runs at resume |
-| enabled, due | second stop before its claim | unchanged; runs at the next resume |
-| claimed, not dispatched | second stop (admission check before dispatch throws `AI_GLOBAL_PAUSED`, or `BOT_STOPPED` when a stop and a resume both happened during the claim) | enabled, due again (restored in the same members lease, only while the saved revision is still the claimed one; an editor wins). Nothing was sent, so it still runs once. A failure after dispatch started is never restored |
-| running command | second stop | aborted and **not** run again (it may have acted already). No notice: nothing is delivered while stopped. A connected 接続 stays open until the 03:00 removal of the disabled schedule releases it (the first 03:00 JST pass at least 24 h after `lastRunAt`, so 24 to 48 h) |
-| prompt handed to delivery | second stop | the delivery follows execution's stop rule; the schedule does not send it again |
-| running or claimed | Body stop | unchanged rules: not run again; a running command sends the interrupted notice |
-| connected, due | resume | its command runs; exit 0 resolves the 接続 and releases the task, other exits (75 included) notify the lane once ([Connected schedules](#connected-schedules-connect-a164)) |
-| connected, due, task already done / retired / gone | resume | removed without running (unchanged) |
-| once with `template.until` already past | resume | settles once as `deadline passed` (exit 1; the check itself is not run, as the hard deadline says): the connected lane, or the owning Bot (`notify=result`, plain command), is told once |
-
-All caught-up schedules are dispatched in the first tick: commands run side by side, prompts are handed over one after another, in no promised time order.
+| When | What happens |
+| --- | --- |
+| a once schedule falls due during the stop | nothing is claimed while paused (runDue returns); it stays saved as enabled and past its time, also across a Body restart |
+| the resume succeeds | the next tick claims and runs it once |
+| the resume fails (refresh, skip or save), or a new stop arrives before it completes | it runs at the next successful resume; repeating schedules may already be skipped |
+| it is removed or disabled during the stop | it never runs |
+| it is edited during the stop | the edit wins: a future `at` runs then, a past `at` runs at resume |
+| a second stop arrives after the claim and before dispatch (the admission check throws `AI_GLOBAL_PAUSED`, or `BOT_STOPPED` when a stop and a resume both happened during the claim) | enabled again, restored in the same members lease only while the saved revision is still the claimed one (an editor wins); nothing was sent, so it still runs once. A failure after dispatch started is never restored |
+| a second stop arrives while its command runs | the command is aborted and not run again (it may have acted already). No notice: nothing is delivered while stopped. A connected 接続 stays open until the 03:00 removal of the disabled schedule releases it (the first 03:00 JST pass at least 24 h after `lastRunAt`, so 24 to 48 h) |
+| a second stop arrives after its prompt was handed to delivery | the delivery follows execution's stop rule; the schedule does not send it again |
 
 ## Command result delivery (`notify=result`)
 
@@ -176,24 +168,23 @@ The signed Members child owns definition, storage and removal reports. The Membe
 | Removal | One report per removed connected schedule (SC10), after the write. A `condition remove` refused because the 接続 is already gone (`CONNECTION_INVALID` + `connection_not_found`) counts as released, with no notice (same rule as process waits). If the report fails the 接続 stays open without a schedule; accepted shortcut (parent down while the child runs is a stop anyway), upgrade only if it recurs. |
 | Disable after a run | The body disables through `setSchedule` with editable fields, after its own revision check (an editor change wins). No CAS on the members protocol; the read-to-save window is milliseconds. `connect`/`template` survive because an update that omits them keeps them. |
 
-### Repeating connected schedule: state and self-exit
+### Repeating connected schedule: self-exit
 
-The deadline is the only requirement on a repeating wait: an open 接続 stops the task's nudges, so a check that answers 75 forever would stall the task silently. With `until` every such schedule leaves the waiting state by itself.
+The deadline is the only requirement on a repeating wait: an open 接続 stops the task's nudges, so a check that answers 75 forever would stall the task silently. With `until` every such schedule leaves the waiting state by itself. The enabled, disabled and removed states are [schedule.machine.json](../../../../src/members/schedule.machine.json).
 
-| State | Event | Next state |
-| --- | --- | --- |
-| none | save with `until` / `template` | enabled, 接続 added (`condition add` refused `not_accepted`: back to none; `unknown`: kept) |
-| none | save without a deadline | none (`SCHEDULE_UNTIL_REQUIRED`) |
-| enabled | exit 75 before the deadline | enabled |
-| enabled | exit 0, resolve succeeds | disabled, 接続 resolved |
-| enabled | other exit / signal / failed resolve | disabled, 接続 open, one lane notice |
-| enabled | deadline reached (command not run) | disabled, 接続 open, one lane notice |
-| enabled | disable fails | enabled, no notice sent, settled again on the next tick |
-| enabled | lane notice fails after the disable | enabled again, settled and noticed on the next tick (a `once` stays disabled) |
-| enabled | task done, retired or gone | removed, 接続 closed |
-| enabled | restart | enabled (`until` is persisted; an expired one is handled on the first tick) |
-| disabled | `remove_schedule` / HTTP DELETE | removed, 接続 closed, the task is nudged again |
-| disabled | once: 24 h after `lastRunAt`, else `at`; repeating: 24 h after `until` (disabling resets `lastRunAt`), or when the task has ended (03:00 JST maintenance) | removed, 接続 closed, the task is nudged again |
-| stored before the requirement, no deadline | rename / disable / enable, same kind and command | unchanged rules, no deadline asked |
+| When | What happens |
+| --- | --- |
+| saved with `until` / `template` | saved enabled, then the 接続 is added (`condition add` refused `not_accepted`: the schedule is taken back; `unknown`: kept) |
+| saved without a deadline | refused (`SCHEDULE_UNTIL_REQUIRED`), nothing saved |
+| exit 75 before the deadline | stays enabled |
+| exit 0 and the resolve succeeds | disabled, 接続 resolved |
+| other exit, signal, failed resolve, or the deadline reached (command not run) | disabled, 接続 open, one lane notice |
+| the disable fails | no notice; settled again on the next tick |
+| the lane notice fails after the disable | enabled again, settled and noticed on the next tick (a `once` stays disabled) |
+| the task is done, retired or gone | removed, 接続 closed |
+| restart | `until` is persisted; an expired one is handled on the first tick |
+| `remove_schedule` / HTTP DELETE of a disabled one | removed, 接続 closed, the task is nudged again |
+| disabled for 24 h (once: after `lastRunAt`, else `at`; repeating: after `until`, since disabling resets `lastRunAt`), or the task has ended (03:00 JST maintenance) | removed, 接続 closed, the task is nudged again |
+| stored before the deadline requirement: rename, disable or enable with the same kind and command | unchanged rules, no deadline asked |
 
 Release order: body first (its `members/protocol.mjs` and `schedule-definition.mjs` accept `connect`/`template` and the `schedules.connectionRemoved` effect, and `members-assembly` calls `scheduler.releaseConnection`), then members. Add-after-save is the parent facade's (Molly).

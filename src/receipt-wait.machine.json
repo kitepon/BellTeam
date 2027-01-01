@@ -1,0 +1,119 @@
+{
+  "id": "conversation-receipt-wait",
+  "version": "1",
+  "initial": "none",
+  "states": {
+    "none": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "no wait; ends when an ask is refused",
+      "on": {
+        "DELAY": {
+          "target": "delayed"
+        },
+        "RATE_LIMITED": {
+          "target": "limited"
+        }
+      }
+    },
+    "delayed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "waiting 1 s doubling to 60 s; ends with its timer, a lane release or an accepted or terminal row",
+      "on": {
+        "TIMER": {
+          "target": "due"
+        },
+        "DELAY": {
+          "target": "delayed"
+        },
+        "RATE_LIMITED": {
+          "target": "limited"
+        },
+        "LANE_RELEASED": {
+          "target": "none"
+        },
+        "SETTLED": {
+          "target": "none"
+        },
+        "HANDED_OFF": {
+          "target": "none"
+        }
+      }
+    },
+    "due": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the growing wait ended and the failure count is kept; ends with the next answer",
+      "on": {
+        "DELAY": {
+          "target": "delayed"
+        },
+        "RATE_LIMITED": {
+          "target": "limited"
+        },
+        "LANE_RELEASED": {
+          "target": "none"
+        },
+        "SETTLED": {
+          "target": "none"
+        },
+        "HANDED_OFF": {
+          "target": "none"
+        }
+      }
+    },
+    "limited": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "rate limited until resetAt (at most 6 h); ends with its timer, a limit release or an accepted or terminal row",
+      "on": {
+        "TIMER": {
+          "target": "limitDue"
+        },
+        "DELAY": {
+          "target": "delayed"
+        },
+        "RATE_LIMITED": {
+          "target": "limited"
+        },
+        "LIMIT_RELEASED": {
+          "target": "none"
+        },
+        "SETTLED": {
+          "target": "none"
+        },
+        "HANDED_OFF": {
+          "target": "none"
+        }
+      }
+    },
+    "limitDue": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "resetAt passed; ends with the next answer",
+      "on": {
+        "DELAY": {
+          "target": "delayed"
+        },
+        "RATE_LIMITED": {
+          "target": "limited"
+        },
+        "LIMIT_RELEASED": {
+          "target": "none"
+        },
+        "SETTLED": {
+          "target": "none"
+        },
+        "HANDED_OFF": {
+          "target": "none"
+        }
+      }
+    }
+  }
+}

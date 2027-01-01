@@ -43,7 +43,7 @@ test('restore plus tail equals a full read (replaced rows, equal times, a row wi
   await appendFile(log, line('r5', 2, 'changed after') + line('r7', 90, 'moved') + rows(60, 70))
   const restored = open(log)
   assert.deepEqual(await observe(restored), await observe(full(log)))
-  assert.equal(restored.state.restored, true)
+  assert.equal(restored.state.source.value, 'restored')
 }))
 
 test('a row replaced while the save runs is read again from the tail', () => inRoom(async log => {

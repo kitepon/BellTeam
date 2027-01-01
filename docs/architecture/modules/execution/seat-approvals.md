@@ -10,17 +10,7 @@ Data flow: views `execution_seat_approval_open` and `execution_seat_approval_ans
 
 `id = sa-<botId>-<digest first 16 hex>-<firstSeen seconds>`; fields: `botId, harness, digest, firstSeen, facts{tool, command, reason}, status open|answered|gone, answeredBy app|card|timeout|elsewhere, decisionId|null`. The file survives a body restart; Delta's `file()` re-adopts the card by its `session_label`, so a restart files nothing twice.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Open: inspect = approval_required (new digest)
-  Open --> Answered: answer (app or card) and respond = submitted
-  Open --> Answered: timeout auto-deny (60 s elapsed, or 0 s when no card and no connected screen viewer)
-  Open --> Gone: inspect = none, or another digest (answered in the chat card, seat stopped)
-  Open --> Gone: inspect = SCREEN_SEAT_ABSENT (the seat is closed; its stream may still list the request as pending)
-  Open --> Gone: respond = 409 SCREEN_APPROVAL_CHANGED (stale, nothing was sent)
-  Answered --> [*]
-  Gone --> [*]
-```
+The states of one record are [`src/seat-approval.machine.json`](../../../../src/seat-approval.machine.json), which runs every status change. `ANSWERED`: an answer from the app or the card, or the timeout auto-deny, and respond = submitted. `GONE`: inspect = none or another digest (answered in the chat card, seat stopped), inspect = `SCREEN_SEAT_ABSENT` (the seat is closed; its stream may still list the request as pending), or respond = 409 `SCREEN_APPROVAL_CHANGED` (stale, nothing was sent).
 
 Every state leaves by the next tick, by timeout auto-deny, or by a prompt change; an unanswered prompt never holds an unattended seat for an hour. When an Approval Box card is filed or an Owner client SSE stream (`/api/events`) is connected, the prompt waits up to 60 s (`DEFAULT_APPROVAL_TIMEOUT_MS`) for an interactive answer; when neither an Approval Box card nor a connected screen viewer is present, it auto-denies immediately (`0 s`) with guidance to rewrite without restricted syntax or ask the Owner in chat and end the turn. Any open Approval Box card is withdrawn on timeout (`時間切れのため自動で拒否しました。`). A card still unanswered when the prompt is gone is cancelled.
 
@@ -37,7 +27,7 @@ The Bot screen keeps `GET/POST /api/bots/:id/screen/approval` ([screen-input.md]
 
 ## Rules
 
-- Detection: every tick, for each Bot across all 5 harnesses (`claude`, `codex`, `cursor`, `grok`, `antigravity`) whose current work is `working` or whose machine stream lists a pending approval (a machine seat stopped at a tool approval reads `unknown` within seconds, Centi's lab 11/24; `unknown` itself is not watched: every Bot without a running seat reads it and each inspect starts tmux):
+- Detection: every tick, for each Bot across all 5 harnesses (`claude`, `codex`, `cursor`, `grok`, `antigravity`) whose current work is `working` or whose machine stream lists a pending approval (a machine seat stopped at a tool approval reads `unknown` within seconds, Centi's lab 11/24; `unknown` itself is not watched: every Bot without a running seat reads it and each inspect starts tmux). One `runningBots` read per tick answers whether the screen seats (`claude`, `codex`) are listed: a seat that is not listed has no prompt and is not inspected, a listed one is inspected with `running: true` so `screenApproval` issues no list of its own (asked per Bot it was one `pty_list` each per tick), and a tick whose list Aiterm did not answer inspects nobody:
   - **One contract for every machine seat** (`claude-machine`, `codex-machine`, `cursor-machine`, `grok-machine`, `antigravity-machine`, including a fallback session such as a `1st-fallback` `claude-machine` of a Bot whose profile says `antigravity`): detection, facts and answering go through `machineStream.pendingApprovals(bot.id)` and `machineStream.answer(requestId, { decision })`, bound (launch-fenced) or not (legacy `claude-machine` line). The digest is `stream:<request id>`. Nothing here reads `bot.harness` to choose the path: the running seat shows itself by having a pending row, and the entry's `harness` is the harness of the line that opened the request (the Bot's profile harness only when the row names none). Why: a Bot whose active session is not its profile's harness (Epinel, `antigravity` profile on a `claude-machine` fallback, 2026-12-14 02:14Z-02:48Z) stalled 34.5 min on Claude Code's `safetyCheck` `can_use_tool` because the Claude path was gated on the profile.
   - Only a TUI seat has no stream row: `claude` and `codex` Bots with no pending row use `screenApproval inspect` / `respond` (digest-bound, `claude_approval` / `agent_approval`). Machine seats cost no tmux read.
 - Facts: machine seat = the Bot's first pending `approval` row of the machine stream (tool name, command); Codex = `agent_approval`'s `prompt` and `kind` (cut at 2000); the harness's reason is a fixed sentence per harness plus, for a Claude machine seat, Claude Code's own `decision_reason` of the `can_use_tool` request (measured on Bready's seat 11/24: `Dangerous rm operation on working directory or its ancestor: <path>`, `classifier_approvable: false`; the request line also carries `decision_reason_type` and `description`). Secrets in the command (tokens, keys, `*=…` of secret-looking names, private key blocks) are masked before the record or the card holds the text.

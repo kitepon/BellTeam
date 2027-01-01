@@ -1,0 +1,47 @@
+{
+  "id": "browser-live-subscriber",
+  "version": "1",
+  "initial": "active",
+  "states": {
+    "active": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the viewer gets pictures; ends when it reports hidden, or with its socket",
+      "on": {
+        "HIDDEN": {
+          "target": "paused",
+          "actions": [
+            {
+              "type": "pause"
+            }
+          ]
+        },
+        "ATTACHED_HIDDEN": {
+          "target": "paused",
+          "actions": [
+            {
+              "type": "holdBack"
+            }
+          ]
+        }
+      }
+    },
+    "paused": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "no picture is sent to the viewer (hidden, or attached with ?visible=0); ends when it reports visible, or with its socket",
+      "on": {
+        "VISIBLE": {
+          "target": "active",
+          "actions": [
+            {
+              "type": "resume"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

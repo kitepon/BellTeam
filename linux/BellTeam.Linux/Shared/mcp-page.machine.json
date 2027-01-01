@@ -1,0 +1,100 @@
+{
+  "id": "linux-mcp-page",
+  "version": "1",
+  "type": "parallel",
+  "states": {
+    "read": {
+      "initial": "unread",
+      "states": {
+        "unread": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the page asks for the list",
+          "on": {
+            "READ": {
+              "target": "reading"
+            }
+          }
+        },
+        "reading": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the server answers, refuses or the read fails; no second read starts meanwhile",
+          "on": {
+            "DONE": {
+              "target": "shown"
+            },
+            "REFUSED": {
+              "target": "refused"
+            },
+            "FAILED": {
+              "target": "retrying"
+            }
+          }
+        },
+        "shown": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "the list on screen is what the server holds; ends when it is read again",
+          "on": {
+            "READ": {
+              "target": "reading"
+            }
+          }
+        },
+        "refused": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "sign-in, owner or old server; not retried by itself, ends when the owner retries or a write reads again",
+          "on": {
+            "READ": {
+              "target": "reading"
+            }
+          }
+        },
+        "retrying": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the capped backoff elapses or the owner retries",
+          "on": {
+            "READ": {
+              "target": "reading"
+            }
+          }
+        }
+      }
+    },
+    "write": {
+      "initial": "idle",
+      "states": {
+        "idle": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the owner adds, deletes or syncs",
+          "on": {
+            "WRITE": {
+              "target": "working"
+            }
+          }
+        },
+        "working": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the server answers the write; no second write starts meanwhile, and the list is then read",
+          "on": {
+            "WRITTEN": {
+              "target": "idle"
+            }
+          }
+        }
+      }
+    }
+  }
+}

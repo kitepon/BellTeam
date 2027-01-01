@@ -1,0 +1,85 @@
+{
+  "id": "push-provider",
+  "version": "1",
+  "description": "The connection that sends pushes, one for APNs (PushNotifications) and one for FCM (FcmNotifications), in the notifications process memory only.",
+  "initial": "off",
+  "states": {
+    "off": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "notifications are off, or nothing was applied yet",
+      "on": {
+        "CONFIGURE": {
+          "target": "retiring"
+        },
+        "STATE_UNREADABLE": {
+          "target": "broken"
+        }
+      }
+    },
+    "retiring": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the provider is removed, its repeats are stopped and the pushes in flight are awaited",
+      "on": {
+        "DRAINED": [
+          {
+            "target": "off",
+            "guard": {
+              "type": "disabled"
+            }
+          },
+          {
+            "target": "starting"
+          }
+        ]
+      }
+    },
+    "starting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the relay status is asked (30 s limit)",
+      "on": {
+        "READY": {
+          "target": "active"
+        },
+        "START_FAILED": {
+          "target": "failed",
+          "description": "also when no relay URL is set"
+        },
+        "CONFIGURE": {
+          "target": "retiring"
+        }
+      }
+    },
+    "active": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a failed send stays here: the error is data, cleared by the next success. FCM: the same relay URL again changes nothing",
+      "on": {
+        "CONFIGURE": {
+          "target": "retiring"
+        }
+      }
+    },
+    "failed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "until the setting is applied again",
+      "on": {
+        "CONFIGURE": {
+          "target": "retiring"
+        }
+      }
+    },
+    "broken": {
+      "type": "final",
+      "description": "FCM only: its state file cannot be read; applying the setting changes nothing until the process starts again and reads it"
+    }
+  }
+}

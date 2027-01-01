@@ -1,0 +1,75 @@
+{
+  "id": "olrw-login-run",
+  "version": "1",
+  "description": "One dedicated Claude login run per consumer (createOlrwAuthConsumer, Body), only with a root-provisioned plan. Saved as the phase field of the run journal.",
+  "initial": "new",
+  "states": {
+    "new": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the run is executed or the consumer is closed",
+      "on": {
+        "EXECUTE": {
+          "target": "running"
+        },
+        "CLOSE": {
+          "target": "closed"
+        }
+      }
+    },
+    "running": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the login is shown, confirmed or stopped (refusal, budget, 900 s, abort)",
+      "on": {
+        "URL_SHOWN": {
+          "target": "awaiting_secret"
+        },
+        "AUTHENTICATED": {
+          "target": "complete"
+        },
+        "STOP_NOT_ISSUED": {
+          "target": "not_issued"
+        },
+        "STOP_UNKNOWN": {
+          "target": "unknown"
+        }
+      }
+    },
+    "awaiting_secret": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the Owner submits the code, or the run is stopped (also after 600 s without input)",
+      "on": {
+        "SUBMITTED": {
+          "target": "running"
+        },
+        "STOP_NOT_ISSUED": {
+          "target": "not_issued"
+        },
+        "STOP_UNKNOWN": {
+          "target": "unknown"
+        }
+      }
+    },
+    "complete": {
+      "type": "final",
+      "description": "authenticated and cleaned up; the target lock is removed"
+    },
+    "closed": {
+      "type": "final",
+      "description": "closed before it ran: nothing was issued"
+    },
+    "not_issued": {
+      "type": "final",
+      "description": "stopped with no effect issued; an owned target lock is kept"
+    },
+    "unknown": {
+      "type": "final",
+      "description": "stopped with an unconfirmed effect; the target lock is kept"
+    }
+  }
+}
