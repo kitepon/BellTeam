@@ -49,6 +49,8 @@
     "src/seat-gitconfig-link.machine.json",
     "src/bundled-skills.mjs",
     "integrations/assign-owner/",
+    "integrations/opencode/",
+    "test/opencode-hooks-plugin.test.mjs",
     "test/bundled-skills.test.mjs",
     "test/install-config.test.mjs",
     "test/shared-gitconfig.test.mjs",

@@ -199,7 +199,7 @@ Permission modes, also after a resume:
 | Supervised | `build` | false; the request appears as an approval |
 | Plan (a separate choice, with either of the above) | `plan` | as chosen above, like the other ACP seats in `modeControlLines` |
 
-Hooks: OpenCode has plugins instead of the hook files BellTeam writes. Throughline, Ratchet, RTK and Lattice hooks do not run on these seats in this version, also not the custom Prohibition Rules on a terminal; MCP and AGENTS.md do.
+Hooks: OpenCode has plugins instead of the hook files BellTeam writes; BellTeam's plugin runs the Ratchet, RTK and Lattice hooks and sends the turns to Throughline ([opencode-hooks.md](modules/runtime/opencode-hooks.md)). Terminal seats: terminals README.
 
 ## Older apps
 The server does not wait for them. In a version without this change: the trial sign-in is refused with the reason above; the key editor has no guide, but the field and its label work; the terminal page of Windows, Linux and Android has no OpenCode row; Apple can turn off or replace a saved key, not remove it. Outside Japanese, Windows shows its general error for the refusal. Everything else follows the server's list.

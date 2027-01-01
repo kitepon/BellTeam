@@ -1,11 +1,12 @@
 // MCP inventory projection and the McpInventorySync state machine (docs/architecture/modules/runtime/mcp-inventory.md).
 // Commercial standard MCPs are fixed and read-only; personal ones come from the registry (editable), the host overlay and the seat user's own CLI configs (read-only).
 import { readFile } from 'node:fs/promises'
+import { HARNESS_TABLE } from './members/harness-table.mjs'
 import syncMachine from './mcp-inventory-sync.machine.json' with { type: 'json' }
 import { RESERVED_MCP_IDS, validatePersonalMcp } from './personal-mcp-store.mjs'
 import { safeMessage } from './harness-entries.mjs'
 
-const HARNESSES = ['claude', 'codex', 'grok', 'cursor', 'antigravity']
+const HARNESSES = Object.keys(HARNESS_TABLE).filter(id => HARNESS_TABLE[id].runsCli)
 const COMMERCIAL = [
   { id: 'bellteam', name: 'BellTeam', managedBy: 'builtin', transport: 'http', summary: 'BellTeam core seat tools', configPreview: { endpoint: 'internal' } },
   { id: 'aiterm', name: 'Aiterm', managedBy: 'builtin', transport: 'stdio', summary: 'Terminal and agent tools', configPreview: { endpoint: 'builtin' } },

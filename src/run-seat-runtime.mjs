@@ -4,6 +4,7 @@ import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { ProjectFiles } from './project-files.mjs'
 import { SEAT_PROJECT_METHODS } from './seat-runtime.mjs'
 import { configureHarnesses, writeHarnessConfig } from './harness-config.mjs'
+import { HARNESS_TABLE } from './members/harness-table.mjs'
 import { installBundledSkills } from './bundled-skills.mjs'
 import { ensureSharedGitConfig } from './bot-environment.mjs'
 import { removeSeatClaudeCopies, removeSeatThroughlineCopies } from './bot-environment.mjs'
@@ -40,7 +41,7 @@ async function operate(request) {
       await ensureSharedGitConfig(request.root, { home: request.home })
       return configureHarnesses(bots, request.home, { aiterm: async () => request.aiterm, callBridge: request.callBridge, personalMcps: request.personalMcps ?? [] })
     case 'list-user-tools':
-      return ['claude', 'codex', 'grok', 'cursor', 'antigravity'].flatMap(harness => { try { return listUserTools(harness, request.home).map(tool => ({ harness, ...tool })) } catch { return [] } })
+      return Object.keys(HARNESS_TABLE).filter(id => HARNESS_TABLE[id].runsCli).flatMap(harness => { try { return listUserTools(harness, request.home).map(tool => ({ harness, ...tool })) } catch { return [] } })
     case 'write-harness-config':
       await ensureSharedGitConfig(request.root, { home: request.home })
       return writeHarnessConfig(bots, request.home, { aiterm: async () => request.aiterm, callBridge: request.callBridge })
