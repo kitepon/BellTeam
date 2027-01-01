@@ -316,7 +316,9 @@ test('remote clone seat: issued, verified and accepted only while the clone regi
   const root = await mkdtemp(join(tmpdir(), 'seat-clone-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const sessionName = 'bot-aa-clone-0123456789ab'
-  let row = { botId: 'bot-aa', cloneId: '0123456789ab', cloneNumber: 1, taskKeys: [], cloneDir: '/x' }, down = false
+  let row = { botId: 'bot-aa', cloneId: '0123456789ab', cloneNumber: 1, taskKeys: [], cloneDir: '/x', terminalId: 'owner-macbook' }, down = false
+  let memberTerminal = 'owner-macbook'
+  const members = { ...bots, get: () => ({ terminalId: memberTerminal }) }
   const cloneSeat = async name => { if (down) throw new Error('down'); return name === sessionName ? row : null }
   assert.equal(await seatCredentialMatches({ botId: 'bot-aa', sessionName, kind: 'clone' }, null, cloneSeat), true)
   assert.equal(await seatCredentialMatches({ botId: 'bot-bb', sessionName, kind: 'clone' }, null, cloneSeat), false)
@@ -325,7 +327,7 @@ test('remote clone seat: issued, verified and accepted only while the clone regi
   const token = credentials.reveal(await credentials.issue({ botId: 'bot-aa', sessionName, terminalId: 'owner-macbook', kind: 'clone' }))
   assert.equal((await credentials.verify(`Bearer ${token}`)).kind, 'clone')
   const calls = []
-  const server = createRemoteSeatServer(createRemoteSeatIngress({ credentials, bots, cloneSeat,
+  const server = createRemoteSeatServer(createRemoteSeatIngress({ credentials, bots: members, cloneSeat,
     seatMcp: () => (request, response, url, fork) => { calls.push([request.headers['x-bellteam-seat'], url.pathname, fork]); response.end('ok') } }))
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   t.after(() => new Promise(resolve => server.close(resolve)))
@@ -334,6 +336,10 @@ test('remote clone seat: issued, verified and accepted only while the clone regi
   assert.deepEqual(calls, [[sessionName, '/mcp', undefined]])
   down = true
   assert.equal((await post()).status, 503)
-  down = false; row = null
+  down = false; memberTerminal = 'rabbit-linux'
+  assert.equal((await post()).status, 400)
+  memberTerminal = 'owner-macbook'; row = { ...row, terminalId: 'rabbit-linux' }
+  assert.equal((await post()).status, 400)
+  row = null
   assert.equal((await post()).status, 400)
 })

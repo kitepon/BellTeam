@@ -84,7 +84,7 @@ async function cloneRow(name, cloneSeat) {
 export async function resolveCloneSeat(name, bots, cloneSeat) {
   const found = await cloneRow(name, cloneSeat)
   const botId = found ? await memberId(found.botId, bots) : null
-  return botId ? { botId, clone: { cloneId: found.cloneId, cloneNumber: found.cloneNumber, sessionName: name, taskKeys: found.taskKeys, cloneDir: found.cloneDir } } : null
+  return botId ? { botId, clone: { cloneId: found.cloneId, cloneNumber: found.cloneNumber, sessionName: name, taskKeys: found.taskKeys, cloneDir: found.cloneDir, ...(found.terminalId && { terminalId: found.terminalId }) } } : null
 }
 
 // SK07: the internal HTTP API's seat. A running fork (execution's forkSeat registry) speaks for its Bot on every
@@ -155,7 +155,13 @@ export function createRemoteSeatIngress({ credentials, bots, seatMcp, userTools 
       return seatMcp()(request, response, new URL(`${path}${url.search}`, url), { botId: binding.botId })
     }
     let from
-    try { from = binding.kind === 'clone' ? (await resolveCloneSeat(binding.sessionName, bots, cloneSeat))?.botId : await resolveSeatBotId(request, bots) }
+    try {
+      if (binding.kind === 'clone') {
+        // DF2: a clone left on a terminal its member has moved away from is refused.
+        const found = await resolveCloneSeat(binding.sessionName, bots, cloneSeat)
+        if (found?.clone.terminalId === binding.terminalId && bots.get(found.botId)?.terminalId === binding.terminalId) from = found.botId
+      } else from = await resolveSeatBotId(request, bots)
+    }
     catch (error) { return reply(response, error.status ?? 503, { error: error.code ?? 'MEMBERS_UNAVAILABLE' }) }
     if (from !== binding.botId) return reply(response, 400, { error: 'BELLTEAM_SEAT_UNRESOLVED' })
     if (ratchet) return judgeRatchet(request, response, url, evaluate, binding)
