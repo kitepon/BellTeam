@@ -196,16 +196,13 @@ Only `lattice` changes. Every other component keeps the current order.
 
 Required result: a new read's wait does not depend on how long an old read takes.
 
-| State | New read | New write | Next |
-|---|---|---|---|
-| running | old child | old child | `replace` -> A |
-| A: writes draining | old child (tracked) | held | last write settled -> retiring; budget spent -> stopping |
-| retiring (quiesce, export, retire) | held | held | old child gone -> starting candidate |
-| budget spent, old child being stopped | held | held | old child gone -> success or failure of A continues as today; never admitted to the dying child |
-| candidate start | held; unfinished old reads queued | held | candidate resumed, or rollback resumed -> running |
-| candidate `prepare` fails before retirement | old child | old child | old resumed -> running |
-| parent close during A | refused | refused | A ends first, then the close rule below |
-| old child dies during A | held | held | existing recovery; the exchange continues |
+The phases are [module-phase.machine.json](../../../../src/module-phase.machine.json) (`diagrams show runtime-module-phase`). What happens to a new call during `replace`:
+
+- While writes drain, a new read goes to the old child (tracked) and a new write is held. When the last write settles the old child retires; when the drain budget is spent it is stopped.
+- From retirement until the candidate is resumed both are held; a call is never admitted to a dying child. Unfinished old reads stay queued during the candidate start.
+- A candidate `prepare` that fails before retirement resumes the old child, which takes both again.
+- A parent close during the drain refuses new calls; the exchange ends first, then the close rule below applies.
+- An old child that dies during the drain is recovered as today and the exchange goes on.
 
 Contract:
 

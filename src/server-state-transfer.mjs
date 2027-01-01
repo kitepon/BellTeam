@@ -9,6 +9,7 @@ import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { validateAiControlState } from './ai-control-state-transfer.mjs'
 import { listenerSockets, prepareServerStateOwnership } from './server-state-ownership.mjs'
+import releaseFolder from './module-release-folder.machine.json' with { type: 'json' }
 
 const botId = /^[a-z0-9][a-z0-9-]{0,63}$/u
 const failure = code => Object.assign(new Error(code), { code })
@@ -528,6 +529,7 @@ export async function retireModuleReleases({ privateRoot, uid = 1001, gid = 1001
   await serverDirectory(state, uid)
   const keep = await ledgerKeeps(state, owner)
   const aside = async (parent, name, destination) => {
+    if (releaseFolder.states.present.on.RETIRE.target !== 'retired') return
     await rename(join(parent, name), join(destination, `.remove-${name}.${randomUUID()}`))
     await syncDirectory(destination); await syncDirectory(parent)
   }

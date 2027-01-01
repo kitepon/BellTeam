@@ -190,10 +190,7 @@ Protection: data needed to run or roll back a module is not deleted.
 2. `module-installer` (`module-update-service.py`), at start and after its socket is published, deletes every `.remove-<sha>.<uuid>` in the component folders and `memory-code` in a background thread. It takes no lock on the private folder: nothing reads these names, `install.sh` removes the old `module-installer` before the window, and a held shared lock could only make the `flock -x -n` of the next maintenance refuse with the Body already stopped.
 3. A failure writes a fixed code to stderr (`MODULE_RELEASE_RETIRE_FAILED`, `MODULE_RELEASE_SWEEP_FAILED`), continues with the other entries, and never sets an exit code or stops the update.
 
-| State \\ event | to-server: kept by the rule | to-server: not kept | module-installer start | interrupted |
-| --- | --- | --- | --- | --- |
-| `releases/R` | `releases/R` | `.remove-R` | `releases/R` | `releases/R` (next `to-server`) |
-| `.remove-R` | `.remove-R` | `.remove-R` | deleted | `.remove-R` (next start) |
+The states of one release folder are [module-release-folder.machine.json](../../../../src/module-release-folder.machine.json) (`diagrams show runtime-module-release-folder`). A folder the rule keeps is not touched.
 
 Every `.remove-*` leaves at a later `module-installer` start; a catalog can install R again meanwhile under `releases/R`.
 

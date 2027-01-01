@@ -36,6 +36,9 @@ SOCKET = Path('/run/bellteam-updater')
 REMOVED = re.compile(r'\.remove-[a-f0-9]{64}\.[a-f0-9-]{36}')
 
 
+RELEASE_FOLDER = json.loads((Path(__file__).parents[1] / 'src' / 'module-release-folder.machine.json').read_text())
+
+
 def sweep_removed_releases(private):
     """Delete the releases that state maintenance moved aside; nothing reads these names, so no lock."""
     installer = load_module('sweep_fixed_installer', 'install-web-gateway-release.py')
@@ -44,6 +47,8 @@ def sweep_removed_releases(private):
         except FileNotFoundError: continue
         except OSError: names = []; sys.stderr.write('MODULE_RELEASE_SWEEP_FAILED\n')
         for name in names:
+            # The .remove- name is the saved state "retired"; the listing above holds no other.
+            if 'SWEEP' not in RELEASE_FOLDER['states']['retired']['on']: continue
             try:
                 installer.remove_stage(parent / name)
                 installer.sync_directory(parent)

@@ -72,6 +72,7 @@ src/member-identity.mjs
 src/message-assets.mjs
 src/messenger.mjs
 src/module-ipc.mjs
+src/module-ipc-call.machine.json
 src/module-streams.mjs
 src/notifications-ipc.mjs
 src/notifications-locks.mjs
@@ -93,6 +94,7 @@ src/schedule-mutations.mjs
 src/schedule-templates.mjs
 src/seat-command.mjs
 src/seat-process.mjs
+src/seat-run.machine.json
 src/self-turns.mjs
 src/server-address.mjs
 src/session-interruption.mjs
@@ -142,6 +144,7 @@ BUSINESS_FILES = {
         'src/harness-cli.mjs',
         'src/json-file.mjs',
         'src/module-ipc.mjs',
+        'src/module-ipc-call.machine.json',
         'src/module-locks.mjs',
         'src/module-streams.mjs',
         'src/onboarding.mjs',
@@ -239,6 +242,7 @@ BUSINESS_FILES = {
         'src/json-file.mjs',
         'src/loop-stall-log.mjs',
         'src/module-ipc.mjs',
+        'src/module-ipc-call.machine.json',
         'src/module-locks.mjs',
         'src/module-streams.mjs',
     )},
@@ -246,6 +250,7 @@ BUSINESS_FILES = {
         'package-lock.json',
         'package.json',
         'src/module-ipc.mjs',
+        'src/module-ipc-call.machine.json',
         'src/module-locks.mjs',
         'src/module-streams.mjs',
         'src/work-graph-dispatcher.mjs',
@@ -301,6 +306,7 @@ BUSINESS_FILES = {
         'src/lattice/wait-alerts.mjs',
         'src/lattice/web-seats.mjs',
         'src/module-ipc.mjs',
+        'src/module-ipc-call.machine.json',
         'src/module-locks.mjs',
         'src/module-streams.mjs',
     )},
@@ -328,6 +334,7 @@ BUSINESS_FILES = {
         'src/approval-box-extension/owner-lane.mjs',
         'src/approval-box-extension/secret-mirror.mjs',
         'src/module-ipc.mjs',
+        'src/module-ipc-call.machine.json',
         'src/module-locks.mjs',
         'src/module-streams.mjs',
     )},
@@ -368,6 +375,7 @@ BUSINESS_FILES = {
         'src/auth-mediation/service.mjs',
         'src/auth-mediation/sshkey.mjs',
         'src/module-ipc.mjs',
+        'src/module-ipc-call.machine.json',
         'src/module-locks.mjs',
         'src/module-streams.mjs',
     )},
@@ -379,6 +387,7 @@ BUSINESS_FILES = {
         'src/diagrams/runner.mjs',
         'src/json-file.mjs',
         'src/module-ipc.mjs',
+        'src/module-ipc-call.machine.json',
         'src/module-locks.mjs',
         'src/module-streams.mjs',
         'src/seat-clones-dispatcher.mjs',
@@ -446,6 +455,7 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/model-catalog.mjs',
     'src/model-handoff.mjs',
     'src/module-ipc.mjs',
+    'src/module-ipc-call.machine.json',
     'src/owner-profile.mjs',
     'src/remote-route.mjs',
     'src/remote-seats.mjs',
@@ -512,6 +522,7 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/seat-command.mjs',
     'src/seat-oom-bias.mjs',
     'src/seat-process.mjs',
+    'src/seat-run.machine.json',
     'src/seat-turns.mjs',
     'src/seat-view-shadow.mjs',
     'src/session-interruption.mjs',

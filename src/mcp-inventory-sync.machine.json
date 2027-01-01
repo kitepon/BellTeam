@@ -1,0 +1,55 @@
+{
+  "id": "runtime-mcp-inventory-sync",
+  "version": "1",
+  "initial": "synced",
+  "states": {
+    "synced": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The last configure pass applied the personal MCPs. Ends with an add, remove, resync or a failed pass.",
+      "on": {
+        "APPLY": {
+          "target": "applying"
+        },
+        "PASS_OK": {
+          "target": "synced"
+        },
+        "PASS_FAILED": {
+          "target": "apply_failed"
+        }
+      }
+    },
+    "applying": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "This inventory applies the stored list to every harness; passes started elsewhere are not judged. Ends with that apply.",
+      "on": {
+        "APPLIED": {
+          "target": "synced"
+        },
+        "FAILED": {
+          "target": "apply_failed"
+        }
+      }
+    },
+    "apply_failed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The stored list is kept and was not fully applied. Ends with a retry or a pass that succeeds.",
+      "on": {
+        "APPLY": {
+          "target": "applying"
+        },
+        "PASS_OK": {
+          "target": "synced"
+        },
+        "PASS_FAILED": {
+          "target": "apply_failed"
+        }
+      }
+    }
+  }
+}

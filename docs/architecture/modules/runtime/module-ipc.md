@@ -16,19 +16,23 @@ root呼び出しは同時64を超えるか、frameがbyte予算に入らない�
 
 byte予算（Lattice kitepon-bellteam bug-ipc-credit-shared）: rootは `queued + size(params) + envelope <= 業務buffer - (16MiB + 64KiB)` の時だけ発行し、待てないframe（effect結果・callback・root結果）の一件分を残す。予算の総量は変えない。byteが返った時と期限切れで待ちが抜けた時も、次のturnに先頭を調べる（解放の中からは発行しない）。先頭が入らない間は後ろの小さいrootも待つ（大きいrootを飢えさせない）。待ち中のparamsは予算に数えず、上限はそれを抱える入口（auth-mediationはSEC-342の呼出元ごとの受付予算）が持つ。このためcaller socketの受付予算より先に出荷しない。
 
-| 状態 \ 事象 | slot空き / byte空き | 期限 | 断線・fail() | result |
-| --- | --- | --- | --- | --- |
-| waiting | 先頭が両方に入ればissued | ended（`MODULE_IPC_TIMEOUT`/`not_accepted`）、次の先頭を調べる | ended（`not_accepted`） | — |
-| issued | — | ended扱いで呼び手へ失敗（slotはresultまで保持） | ended（`unknown`） | accepted後にended |
-| accepted | — | 同上 | ended（`unknown`） | ended（slotを返し次を調べる） |
+送った後の呼び出しの状態は [module-ipc-call.machine.json](../../../../src/module-ipc-call.machine.json)（`diagrams show runtime-module-ipc-call`）。待ち列にいる間はまだ送っていない。
+
+| 待ち列の呼び出しが | どうなるか |
+| --- | --- |
+| 先頭で、slotとbyteの両方に入る | 送る |
+| 期限になる | `MODULE_IPC_TIMEOUT`/`not_accepted`で抜け、次の先頭を調べる |
+| 断線・`fail()`にあう | `not_accepted`で抜ける |
 
 rootの最後のframe（成功の結果もerror replyも）は、予算に入らなければ捨てず・失敗にせず、返す側のFIFOで空きを待つ（Eternity 2026-12-30: 上限の結果3件が同時に返ると3件目が、実行済みなのに`IPC_CAPACITY`/`unknown`になった。error replyが落ちると呼び手のroot slotが返らない）。「入る」は `queued + frame + envelope(64KiB) <= 業務buffer`で、待てない小さいframeの余地を残す。列が空でなければ、新しいrootの結果は入る大きさでも末尾に並ぶ。byteが返った次のturnに先頭から送り、列が空になるまで新しいrootを発行しない。frameの大きさは一件につき一度だけ計る。effect/callback/projectionの結果、accepted、小さいframeは従来どおりすぐ予算を調べる。待ちに期限は置かない（呼び手のcaller deadlineは呼び手側で切れ、slotはresultが届くまで残る）。
 
-| 状態 \ 事象 | 列が空で入る | 列がある、または入らない | 他のframeのbyteが返る | 断線・fail() | process再起動 |
-| --- | --- | --- | --- | --- | --- |
-| rootの最後のframeあり | sending | waiting-reply（末尾） | — | ended（列に入れない） | — |
-| waiting-reply | — | 据え置き | 先頭が入れば sending | 待ちをrejectしてended（operationのfinishまで走る。呼び手は`IPC_DISCONNECTED`/`unknown`） | 失う（断線と同じ） |
-| sending | — | — | — | 送信callbackで解放 | 同上 |
+| rootの最後のframeが | どうなるか |
+| --- | --- |
+| 列が空で、予算に入る | すぐ送り、送信callbackで予算を返す |
+| 列がある、または入らない | 列の末尾で待つ。他のframeのbyteが返り、先頭が入れば送る |
+| 断線・`fail()`の後に来る | 列に入れない |
+| 列で断線・`fail()`にあう | 待ちをrejectする（operationのfinishまで走る。呼び手は`IPC_DISCONNECTED`/`unknown`） |
+| processが再起動する | 失う（断線と同じ） |
 
 抜ける道: 予算を持つのは未送信frame（送信callbackで返る）とdispatch待ちの受信frame（`operation()`の直後に返る）だけで、どちらも待っている結果に依存しない。相手が読まなくなった場合は断線で抜ける。
 限界: 待つ結果は返す側のメモリに残る。上限はendpointあたり 64 × payloadLimit（16MiBの部品で1GiB、auth-mediationは約12.4GB = 64 × 193,054,496）と送信中のframe。auth-mediationの呼び出し元ごとの受付予算は要求のbyteを数えるので、これを抑えない。上限は置かない（相手が生きていればpipeが列を流す。http応答の上限はRaiの別の設計）。受け側の予算が結果で埋まっている間は、大きい受信rootを`not_accepted`で断り得る（何も実行していない）。呼び手側の文言（auth-mediationの「動いていない」）は各facadeが持つ。
@@ -43,13 +47,9 @@ Why removed and not reordered or lengthened (common rules `guards.remove-unnamed
 
 Flows: dynamic view `runtime_members_call`, `runtime_stall_log` in [module.c4](module.c4).
 
-| Call state \ event | `accepted` read | ok `result` read | error `result` read | 5 s pass, own loop running or stalled | caller deadline | disconnect | process restart |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| issued | accepted | broken envelope (channel cut, as now) | ended (the error's outcome) | **no change** | caller fails `TIMEOUT`/`unknown`; slot held until result | ended (`unknown`) | lost with the channel |
-| accepted | broken envelope (as now) | ended | ended | **no change** | same | ended (`unknown`) | same |
-| caller already failed by deadline | accepted | ended, value dropped by the caller | ended | **no change** | — | ended | same |
+The states are [module-ipc-call.machine.json](../../../../src/module-ipc-call.machine.json). Elapsed time alone changes none of them: the caller deadline fails only the caller (`TIMEOUT`/`unknown`) and the slot is held until the result; a disconnect ends the call for the caller (`unknown`). A broken `accepted` or ok `result` envelope cuts the channel.
 
-Both directions are this one table, because both ends run `createModuleEndpoint`: Body -> child (the Body is stalled when its timers run before the socket is read) and child -> Body (the child is not stalled and cannot know the Body is; it now waits up to its own deadline instead of 5 s).
+Both directions are this one machine, because both ends run `createModuleEndpoint`: Body -> child (the Body is stalled when its timers run before the socket is read) and child -> Body (the child is not stalled and cannot know the Body is; it now waits up to its own deadline instead of 5 s).
 
 Change of behaviour: a peer whose event loop is hung but connected is reported after the caller deadline as `*_IPC_TIMEOUT` instead of after 5 s as `*_IPC_ACK_TIMEOUT`. This holds for every module on this endpoint. Control calls keep their own deadlines.
 

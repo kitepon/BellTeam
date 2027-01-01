@@ -25,21 +25,21 @@ State folder `$BELLTEAM_HOME/.cache/bellteam-kitetab/<botId>/` (0700): `endpoint
 
 agent-browser keeps a background session `kitetab-<botId>`. It follows a relay that moved to a new port and token, ends itself after one hour without a command (its default), and `remove` closes it.
 
-## Relay state (per Bot)
+## When a relay is started or ends
 
-| State | Event | Next |
-| --- | --- | --- |
-| Absent | launcher call | Starting (the recorded old relay, if that same process is still alive, is stopped first; stale `endpoint` removed) |
-| Starting | `/close` probe answers with the right `X-KiteTab-Proof` | Up |
-| Starting | process exits, or no answer in 10 s | Absent (relay stopped, reason to the caller; the next call retries) |
-| Starting | second launcher call (MCP and `ab` together) | waits on the flock; one relay |
-| Up | launcher call, probe answers within 2 s | Up. The probe is `/devtools/browser/bellteam-probe/close`: a scope no client uses (the clients use `ab-<botId>`), so it closes no tab, never opens upstream and re-arms the idle timer |
-| Up | relay ends, or no probe answer in 2 s | Absent; the same call stops the old process (pid and start time must match) and starts a new one |
-| Up | relay ends while a `mcp` launcher is running | that launcher ends (checked every 2 s, twice in a row); mcp-lazy starts it again at the next tool call, which starts a relay |
-| Up | P-CDP closes or refuses (idle, eviction, restart, `owner` profile, `external` engine) | Up, no upstream |
-| Up | no client for 30 min (`KITETAB_IDLE_EXIT_MS`; longer than mcp-lazy's idleStop) | Absent |
-| Up | Bot deleted | Absent, folder removed |
-| Up | Body restart | Absent; a leftover `endpoint` fails the probe |
+Nothing is kept as a state: each launcher call probes the recorded endpoint and decides from the answer.
+
+| When | What happens |
+| --- | --- |
+| a launcher call finds no relay answering | under the flock: the recorded old relay, if that same process (pid and start time) is still alive, is stopped, the stale `endpoint` is removed and a new relay is started |
+| the probe answers within 2 s with the right `X-KiteTab-Proof` | that relay is used. The probe is `/devtools/browser/bellteam-probe/close`: a scope no client uses (the clients use `ab-<botId>`), so it closes no tab, never opens upstream and re-arms the idle timer |
+| the new relay exits or does not answer in 10 s | it is stopped and the caller gets the reason; the next call tries again |
+| a second call (MCP and `ab` together) | waits on the flock; one relay |
+| the recorded relay ends while a `mcp` launcher runs | that launcher ends (checked every 2 s, twice in a row); mcp-lazy starts it again at the next tool call, which starts a relay |
+| P-CDP closes or refuses (idle, eviction, restart, `owner` profile, `external` engine) | the relay stays up without an upstream |
+| no client for 30 min (`KITETAB_IDLE_EXIT_MS`; longer than mcp-lazy's idleStop) | the relay exits |
+| the Bot is deleted | the relay is stopped and the folder removed |
+| the Body restarts | the relay is gone; a leftover `endpoint` fails the probe |
 
 The flock is a kernel lock held by `flock -o`, released when that process ends for any reason; the detached relay never inherits it. A launcher that cannot get it within 30 s exits 1; the next call retries.
 

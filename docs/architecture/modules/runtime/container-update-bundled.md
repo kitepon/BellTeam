@@ -32,40 +32,17 @@ Read cost: the running updater reads that file once per image id (`sha256:<64 he
 
 Contract: the Body image carries `/app/scripts/browser-sidecar-service.json` = `{schema:"bellteam.browser-sidecar-service.v1", image:"ghcr.io/kitepon/bellteam-browser@sha256:<index>", mem_limit, shm_size}`. The Body image is selected by a signed catalog row (digest-pinned), so the pin inherits that trust.
 
-| state | event | next state |
-|---|---|---|
-| normal has no `bellteam-browser` service | swap | the default-on add rule below ([Built-in browser](#built-in-browser-is-part-of-the-standard-installation-default-on-molly-2026-12-27-jst)) |
-| target image has no `browser-sidecar-service.json` (older Body; the image read exits 75) | swap | sidecar unchanged |
-| the image read fails any other way | swap | job fails `HOST_UPDATE_SIDECAR_UNAVAILABLE` before any change (never mistaken for an older Body) |
-| `browser-sidecar-service.json` invalid (schema, image not `ghcr.io/kitepon/bellteam-browser@sha256:<64 hex>`, limits not `^[0-9]+(b\|k\|m\|g)b?# 公開箱の本体更新serviceと独立worker
-
-所有エピネル。公開受付/親ledger/DIは[integration](../integration/README.md)、正式target/catalogは[distribution](../distribution/update-catalog.md)、既Hostの同protocolは[container-update](container-update.md)。Rootの2026-11-04専用service裁定内のsource実装。本番導入/公開Docker製品受入は別結果へ結ぶ。
-
-## 公開入力と権限
-
-既Owner認証済みGET/plan/start/get、元UUID、明示containerRestart確認、既NDJSONの64KiB/受信5秒/16接続を維持（client側の応答待ちは[update-jobs](update-jobs.md)）。任意shell/path/env/URL/image/Docker引数やDocker API proxyを公開しない。container targetは既正式catalogのOCI index/source/platform/containerUpdate1だけ。module catalog/planは専用module backendへ残す。
-
-`container-update-compose.mjs`はnormalのbellteam image ID/projectから別modelを作る。normalへ専用socket親をRO mountし、module socketを維持。専用serviceだけrootでDocker socketと専用root/socket volumeを持つ。任意利用者environment/mount/port/service/entryを転送せず、readonly image・cap drop ALL/CHOWN/DAC_OVERRIDE/FOWNER・no-new-privileges・固定resource上限・TCP公開無し。古い明示Host socket構成は既Hostを維持し、この別serviceを重複導入しない。
-
-Docker socket保持はHost相当の強い権限を持つ。閉RPCでその権限自体が弱くなるとは扱わない。本体/Bot/module-installerにはDocker socketを与えない。Docker公式CLIとCompose pluginを同imageへ収録するため、Hostへの追加package/systemd/daemon変更や手SSHは不要。本番でこの権限を新設する判断はRootが既Owner条件で行う。
-
-## 状態所有と起動
-
-専用root volume `<project>-container-updater` は凍結normal/config、公式catalog、plan/operation/claim/ACK、結果、作業用世代を持つ。socketは別volume `<project>-container-socket`。normal/config/logは秘密を含み得るためroot private fileのまま、公開DTOへ自由本文や環境値を投影しない。
-
-installerは本体とmodule backendの正常起動後、選択imageの`--configure`へ最終normalをstdinで渡す。実project/CID/image/source/healthy/mount bindingと、固定名local/no-options/Compose所属の専用volumeを照合してからconfig/normalを保存。受付はconfigを起動時に一度だけ読むため、専用serviceは同じimageでも`--force-recreate`で作り直してから起動/healthまで待ち（同image再実行の`.env`変更、例えば`BELLTEAM_UPDATE_CHANNEL`を受付へ反映。更新workerは別containerなので寿命は分かれたまま）、失敗は`CONTAINER_UPDATER_START_FAILED`で非0。本体の到達点と保存世代を保持する。
-
-workerは固定image/entry/元UUIDの別Docker containerとして起動し、restart no/自動除去を指定。保存intent後だけ一回起動、実container ID/image/StartedAt/固定project・UUID labelを記録し、排他claimと永続ACKの後だけaccepted。本体/受付の置換から寿命を分ける。新しい受付imageからも保存済みworkerの旧image/ID/出生を照合し、更新中workerを誤って消失扱いしない。terminal保存後のworkerはDockerが自己回収する。
-
-作業世代は専用volumeの`installation/work`。workerはそのvolumeを固定prefixに加えてDocker inspectの実Mountpointへもmountする。TMPDIR/保存世代をdaemonにも同じ絶対pathで見せ、container内だけの/tmpをHost bind元へ渡さない。data/home/runtime/private stateをworkerへ直接mountしない。runtime directory作成とpathのcanonical化は既固定Docker helperへ委ね、既全writer検査と保守lockをそのまま通す。workerの存在をwriter検査の例外にしない。
-
-`execute_installer`は既code_root差し替えを使ってimage内の固定installerを実行し、追加serviceを含むnormalを保持する。旧Host側のcode_root/trust/root closureは既定のまま。新normalの保存と実source/image/healthy/storage本人性確認後だけcompleted、起動失敗/recover/cleanup分離は既実装を維持し追加戻し機能は作らない。
-) | swap | job fails `HOST_UPDATE_SIDECAR_INVALID` before any change (no half Body/sidecar pair) |
-| valid, sidecar pull fails | swap | job fails `HOST_UPDATE_SIDECAR_UNAVAILABLE` before any change; retry from the update screen |
-| valid, pulled | swap | input normal gets `image`, `mem_limit`, `shm_size` of `bellteam-browser`; install.sh recreates the sidecar with the Body |
-| install or verification fails | recover | `previous-normal.json` (copied before the edit) restores the old sidecar image and limits with the old Body |
-| same pin as running | swap | no-op recreate (compose sees no change) |
-| Body endpoint is a shipped default, the target ships the socket endpoint and part of the wiring is missing (SEC-359) | swap by this updater, or converge (the same Body is planned again) | `wire_sidecar` sets the Body endpoint, Body mount, `browser-control` volume, sidecar LISTEN / tmpfs / mount in one step; an operator's own endpoint is left alone; recover restores `previous-normal.json` |
+| At a Body swap, when | What happens |
+|---|---|
+| normal has no `bellteam-browser` service | the default-on add rule below ([Built-in browser](#built-in-browser-is-part-of-the-standard-installation-default-on-molly-2026-12-27-jst)) |
+| target image has no `browser-sidecar-service.json` (older Body; the image read exits 75) | sidecar unchanged |
+| the image read fails any other way | job fails `HOST_UPDATE_SIDECAR_UNAVAILABLE` before any change (never mistaken for an older Body) |
+| `browser-sidecar-service.json` invalid (schema, image not `ghcr.io/kitepon/bellteam-browser@sha256:<64 hex>`, limits not `^[0-9]+(b\|k\|m\|g)b?$`) | job fails `HOST_UPDATE_SIDECAR_INVALID` before any change (no half Body/sidecar pair) |
+| valid, sidecar pull fails | job fails `HOST_UPDATE_SIDECAR_UNAVAILABLE` before any change; retry from the update screen |
+| valid, pulled | input normal gets `image`, `mem_limit`, `shm_size` of `bellteam-browser`; install.sh recreates the sidecar with the Body |
+| install or verification fails (recover) | `previous-normal.json` (copied before the edit) restores the old sidecar image and limits with the old Body |
+| same pin as running | no-op recreate (compose sees no change) |
+| Body endpoint is a shipped default, the target ships the socket endpoint and part of the wiring is missing (SEC-359) (swap by this updater, or converge (the same Body is planned again)) | `wire_sidecar` sets the Body endpoint, Body mount, `browser-control` volume, sidecar LISTEN / tmpfs / mount in one step; an operator's own endpoint is left alone; recover restores `previous-normal.json` |
 
 Ports: entry `execute_installer(updater, plan, directory)` (runtime owner); input the target image file above; state owner `installation/normal.json` (written only from the saved generation after verification, as before); failure codes above. Release step (Molly): after publishing the sidecar image, update `scripts/browser-sidecar-service.json` in a normal main PR before the Body that carries it is built. The file must be in `scripts/package-server.mjs` (the Body image is packaged from that allowlist; Centi 41842efe found it missing). On a bundled install the container-updater runs from the Body image, so the sidecar moves on the swap done by the NEW updater (the second swap); on a host updater the root code is installed first and the first swap moves it. The first Body with this file moves the sidecar only after the root updater code of that Body is installed (root code path), because the running updater is still the old code.
 
@@ -77,7 +54,7 @@ Rule: **the sidecar never decides the Body result.** `install.sh` pulls and star
 
 "The Body ships the sidecar" = `/app/compose.yaml` of that image has `services.bellteam-browser` (`docker run` read + `docker compose config --format json`; kept per image id). A missing `/app/compose.yaml` means "does not ship it"; any other read failure is a failure, not that.
 
-| state (installed normal) | event | next state |
+| Installed normal | When | What happens |
 |---|---|---|
 | any | fresh install or manual `sh install.sh` with the new compose.yaml (also `--no-pull`: only a missing sidecar image is pulled) | Body installed; sidecar running, or one warning line and Body installed |
 | no sidecar, own `BELLTEAM_BROWSER_SIDECAR` | any | unchanged, converged (the operator's endpoint is not overwritten) |
@@ -184,13 +161,11 @@ Result of a failed apply (Trony ruling 2026-11-10: a swap whose apply failed mus
 
 This terminal branch stops nothing: the new body is already running and the swap stays. It only changes what the record says.
 - Named protection: overwriting existing state. A failed apply leaves stores that the target Aiterm declared as `resets` in place, so the new Aiterm may open state written in a format it declared it cannot read. It also leaves no line in `aiterm-state.log`. Reporting `completed` would hide this from the Owner and the execution owner (who reads that log). The failed record names the step so they can act.
-- Self-exit (state transitions, no human step needed to leave it):
+- Self-exit (no human step needed to leave it; the job states are [update-job.machine.json](../../../../scripts/update-job.machine.json)):
 
-| State | Transition | Next state |
-| --- | --- | --- |
-| operation running | installer exit 0 + healthy target + marker | operation `failed` (execution succeeded) — settled at once |
-| operation `failed` (settled) | clients release the request id (Apple `isSettled` = `phase == .failed`, #857; Web settles on job `failed`) and the plan gate opens | any next plan/start accepted (same version shows `up_to_date`, Web keeps the failure notice on it, #853) |
-| next accepted body swap | `resume_apply` runs again from that target's selection and appends its line | operation `completed` on success |
+  - The installer exits 0 with a healthy target and the marker: the operation is settled `failed` (execution succeeded) at once.
+  - Clients then release the request id (Apple `isSettled` = `phase == .failed`, #857; Web settles on job `failed`) and the plan gate opens: any next plan/start is accepted (the same version shows `up_to_date`, Web keeps the failure notice on it, #853).
+  - The next accepted body swap runs `resume_apply` again from that target's selection and appends its line; on success that operation completes.
 
 Clients: Apple TestFlight 1.0.6 (124) (main 6c993511, #857) settles this shape; older Apple builds would keep polling it. Web #853 shows "新しい版で動いています" with the step. The shape takes effect when the receiver that runs the swap carries it (the worker uses the current body's code).
 
