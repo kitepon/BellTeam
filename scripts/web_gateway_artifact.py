@@ -15,7 +15,7 @@ MAX_FILES = 20000
 ENTRY = 'payload/src/http-gateway-entry.mjs'
 
 SOURCE_ROOT = Path(__file__).resolve().parents[1]
-# docs/architecture/modules/conversation/state-machines.md M1-M17.
+# The conversation module's *.machine.json files in src/ and src/conversation/.
 CONVERSATION_MACHINES = ('send-gate', 'conversation-channel', 'conversation-receipt', 'machine-request', 'machine-file-index',
     'conversation-call', 'conversation-call-entry', 'conversation-background-parent', 'conversation-background-child',
     'conversation-delivery-release', 'conversation-native-delivery', 'receipt-wait', 'receipt-route', 'room-schedule',
