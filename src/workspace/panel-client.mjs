@@ -889,7 +889,7 @@ async function startRtc() {
     if (rtc.pc !== pc) return
     sendBrowserWs({ type: 'webrtc_offer', peerId, sdp: pc.localDescription?.sdp ?? offer.sdp })
   } catch {
-    if (rtc.pc === pc || !rtc.pc) fallbackRtc('ice_failed')
+    if (!pc || rtc.pc === pc) fallbackRtc('ice_failed') // no pc: the constructor threw. A dropped peer's rejected offer is not a failure
   }
 }
 
