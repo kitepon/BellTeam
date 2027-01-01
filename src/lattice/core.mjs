@@ -256,7 +256,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     const previousRead = memo.read
     let began = now()
     try {
-      ;[read, meta] = await Promise.all([displayRead(id, current, signal ?? limit, at => { began = at }), metaOf(id, row)])
+      // A caller without a row (tasks.state, link, plan list, the clone starts, a permission write's entry sync) has just taken `current` from K2: the same rule as a row that answered K2.
+      ;[read, meta] = await Promise.all([displayRead(id, current, signal ?? limit, at => { began = at }), metaOf(id, row ?? { source: current })])
       if (signal?.aborted) return memo
       // Another holder of the same read has already applied it: nothing to project again.
       if (memo.read === read && memo.token === current && memo.state === 'fresh' && memo.view === viewKey) return memo
