@@ -15,6 +15,43 @@ flowchart LR
   Facade -->|Revision and ordered patterns| HTTP
 ```
 
+## Fallback list: functions
+
+```mermaid
+flowchart LR
+  Http["createUsageApi"] --> Input["rateLimitFallbackInputValid: every step is an AI or opencode, gemini-web only as home"]
+  Http --> Update["RateLimitFallbackSettings.update"]
+  Update --> Input
+  Update --> Canon["canonicalFallbackPatterns"]
+  Boot["RateLimitFallbackSettings.initialize"] --> Record["rateLimitFallbackRecordValid"]
+  Channel["usage process schema and results"] --> Input
+  Channel --> Record
+  Execution --> Read["RateLimitFallbackSettings.configuration"]
+```
+
+## Fallback list: data flow
+
+```mermaid
+flowchart LR
+  Owner["Owner's app"] -->|expectedRevision, patterns| Valid{input valid, homes distinct, revision current}
+  Valid -->|no| Refuse["typed refusal, nothing written"]
+  Valid -->|yes| File[("rate-limit-fallback.json")]
+  File -->|revision, patterns| Owner
+  File -->|revision, patterns| Execution
+```
+
+## Fallback list: states
+
+```mermaid
+stateDiagram-v2
+  [*] --> Empty: no file
+  [*] --> Saved: file valid
+  [*] --> Invalid: file unreadable or a step is unknown to this version
+  Empty --> Saved: update
+  Saved --> Saved: update, empty list included
+  Invalid --> [*]: the file stays, exit is a version that knows it
+```
+
 ## Public contract
 
 `GET /api/settings/rateLimitFallback` returns `{"rateLimitFallback": Record}`. `PATCH` at the same path accepts `Update` as an `application/json` body and returns the same envelope. Both paths require the Owner's authenticated app connection. Each PATCH replaces the whole ordered list and must supply the revision last read. An empty list clears the setting. An unsaved installation reads as `{"rateLimitFallback":{"revision":null,"patterns":[]}}`.
