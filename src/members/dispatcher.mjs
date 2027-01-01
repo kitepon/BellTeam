@@ -255,7 +255,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
   // profiles.md "Unchanged snapshot": the views of the last snapshot the parent acknowledged to its end; null while a send is unfinished or failed.
   let confirmed = null
   const helds = new Set()
-  // held (profiles.read only): the revision the parent's projection holds, null when it holds none. A root's own snapshot passes none.
+  // held (profiles.read only): the revision the parent's projection holds, null when it holds none (that read needs a full snapshot). A root's own snapshot passes none.
   const snapshot = (context, held) => {
     if (held !== undefined) helds.add(held)
     // A snapshot not yet started refreshes after every caller that joins it, so they share it.
@@ -277,8 +277,10 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
         const view = context.leaseId === null ? { ...profile, projectRoot: '' } : await withWorkspace(profile, readRoot)
         views.push(withoutImages(await titled(view, master)))
       }
-      // The registry was just re-read: when no view differs and every asking parent read still holds that snapshot, nothing is sent.
-      if (confirmed && asked.every(value => value === confirmed.revision) && isDeepStrictEqual(views, confirmed.views)) return confirmed.revision
+      // The registry was just re-read: when no view differs and no asking read comes from a parent that holds nothing, nothing is sent.
+      // An available parent projection is never behind `confirmed` (a failed accept makes it unavailable, a failed send clears `confirmed`),
+      // so a read queued while the confirmed snapshot was still being sent names the revision before it and is answered all the same.
+      if (confirmed && asked.every(value => value !== null) && isDeepStrictEqual(views, confirmed.views)) return confirmed.revision
       const current = ++revision
       confirmed = null
       const send = async record => { validateMembersProjection(record, context); await projection(record, context) }

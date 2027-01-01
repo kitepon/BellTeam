@@ -453,15 +453,15 @@ test('an unchanged roster sends nothing to a parent that still holds the last sn
   let before = sent()
   assert.deepEqual(await f.request('profiles.read', { held: first.revision }), first)
   assert.equal(sent(), before)
-  // A parent that is new or lost its projection sends no held revision; one that holds another revision is not the confirmed one.
+  // A parent that is new or lost its projection sends no held revision.
   const again = await f.request('profiles.read', {})
   assert.equal(again.revision, first.revision + 1)
   assert.deepEqual(f.records.slice(before).map(item => item.record.type), ['snapshot-start', 'profile', 'snapshot-end'])
+  // A read that named the revision before the confirmed one was queued while that one was being sent: its parent holds it by now.
   before = sent()
-  assert.equal((await f.request('profiles.read', { held: first.revision })).revision, again.revision + 1)
-  assert.equal(sent(), before + 3)
+  assert.deepEqual(await f.request('profiles.read', { held: first.revision }), again)
+  assert.equal(sent(), before)
   // A root that changes a view sends it before it returns; the parent then holds that revision.
-  before = sent()
   await f.request('profile.update', { botId: 'bot-a', changes: { name: 'Changed' } })
   assert.equal(sent(), before + 3)
   assert.equal(f.records.at(-2).record.bot.name, 'Changed')
@@ -485,6 +485,24 @@ test('a failed snapshot send is never taken as held by the parent', async t => {
   const before = f.records.length
   assert.ok((await f.request('profiles.read', { held: first.revision })).revision > first.revision)
   assert.equal(f.records.length, before + 3)
+})
+
+test('steady reads around one change send the roster once, not once per read queued behind it', async t => {
+  let hold = null
+  const f = await fixture(t, undefined, async record => { if (hold && record.type === 'snapshot-start') await hold.promise })
+  const starts = () => f.records.filter(item => item.record.type === 'snapshot-start').length
+  const first = await f.request('profiles.read', {})
+  const before = starts()
+  hold = deferred()
+  const changing = f.request('profile.update', { botId: 'bot-a', changes: { name: 'Once' } })
+  while (starts() === before) await new Promise(resolve => setImmediate(resolve))
+  // These readers still see the parent projection at the revision before the one being sent.
+  const readers = Array.from({ length: 5 }, () => f.request('profiles.read', { held: first.revision }))
+  const gate = hold; hold = null; gate.resolve()
+  await changing
+  const sentRevision = f.records.at(-1).record.revision
+  assert.ok((await Promise.all(readers)).every(value => value.revision === sentRevision))
+  assert.equal(starts(), before + 1)
 })
 
 test('a resumed child sends a full snapshot even when nothing changed', async t => {
