@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { writeAtomic } from './json-file.mjs'
+import { createRunner } from './diagrams/runner.mjs'
+import receiptMachine from './update-push-receipt.machine.json' with { type: 'json' }
 
 const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/iu.test(value)
 const time = value => value === null || typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}\+09:00$/u.test(value) && Number.isFinite(Date.parse(value))
@@ -13,6 +15,12 @@ export const apnsReceipt = value => ({
   apnsStatus: Number.isInteger(value?.apnsStatus) && value.apnsStatus >= 100 && value.apnsStatus <= 599 ? value.apnsStatus : null,
   apnsId: uuid(value?.apnsId) ? value.apnsId : null,
 })
+
+export function receiptAfter(state, type) {
+  const run = createRunner(receiptMachine, { saved: { id: receiptMachine.id, version: receiptMachine.version, value: state, timers: [] } })
+  run.send({ type })
+  return run.value
+}
 
 export function validateUpdateAttemptQuery(value = {}) {
   if (!value || typeof value !== 'object' || Array.isArray(value)
@@ -28,7 +36,7 @@ function restore(value) {
   if (value?.schema !== 'bellteam.update-push-attempt.v1' || !uuid(value.attemptId)
     || !/^[a-f0-9]{64}$/u.test(value.candidateId ?? '') || !time(value.attemptedAt) || value.attemptedAt === null
     || !time(value.sentAt) || !time(value.completedAt) || !integer(value.targetDeviceCount)
-    || !['pending', 'completed', 'not_sent', 'unknown'].includes(value.state)
+    || !Object.hasOwn(receiptMachine.states, value.state)
     || value.errorReason !== null && updatePushReason(value.errorReason) !== value.errorReason
     || !Array.isArray(value.devices) || value.devices.length !== value.targetDeviceCount) throw new Error('PUSH_ATTEMPT_STATE_INVALID')
   const devices = value.devices.map((row, index) => {
@@ -42,7 +50,7 @@ function restore(value) {
   })
   return { schema: value.schema, attemptId: value.attemptId, candidateId: value.candidateId,
     attemptedAt: value.attemptedAt, sentAt: value.sentAt, completedAt: value.completedAt,
-    targetDeviceCount: value.targetDeviceCount, state: value.state === 'pending' ? 'unknown' : value.state,
+    targetDeviceCount: value.targetDeviceCount, state: receiptAfter(value.state, 'READ_BACK'),
     errorReason: value.errorReason, devices }
 }
 
@@ -73,7 +81,7 @@ export class UpdatePushAttempts {
   create(candidateId, devices, configured) {
     const item = { schema: 'bellteam.update-push-attempt.v1', attemptId: randomUUID(), candidateId,
       attemptedAt: jstNow(), sentAt: null, completedAt: null, targetDeviceCount: devices.length,
-      state: configured && devices.length ? 'pending' : 'not_sent',
+      state: configured && devices.length ? receiptMachine.initial : receiptAfter(receiptMachine.initial, 'NO_TARGET'),
       errorReason: !configured ? 'PUSH_NOT_CONFIGURED' : !devices.length ? 'PUSH_NO_REGISTERED_DEVICES' : null,
       devices: devices.map((device, index) => ({ device: index + 1, environment: device.environment,
         sentAt: null, apnsStatus: null, apnsId: null, outcome: configured ? 'pending' : 'not_sent', errorReason: configured ? null : 'PUSH_NOT_CONFIGURED' })) }

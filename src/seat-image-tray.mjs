@@ -2,11 +2,12 @@ import { randomUUID } from 'node:crypto'
 import { mkdir, readdir, stat, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { MAX_IMAGE_BYTES } from './message-assets.mjs'
+import machine from './seat-image-tray.machine.json' with { type: 'json' }
 
 // IT-01..IT-03 (integration README "Seat image tray"): tool images (show_image, read_evidence_image) of one seat turn are staged here and
 // leave as ONE follow-up message when the turn ends, instead of one wake-up message per tool call. Memory only except the spooled bytes.
 export const GEMINI_WEB_MAX_IMAGES_PER_MESSAGE = 10
-const ABORT_MS = 60_000
+const ABORT_MS = Number(Object.keys(machine.states.aborted.after)[0])
 const NUMBER = /^\d+\.\s+/u
 const sizeOf = item => item.bytes ?? 0
 
@@ -22,6 +23,9 @@ export function attachmentLabels(message, count) {
 export function createSeatImageTray({ deliver, spoolDir = null, now = Date.now, maxImages = GEMINI_WEB_MAX_IMAGES_PER_MESSAGE, maxBytes = MAX_IMAGE_BYTES }) {
   const turns = new Map(), abortedUntil = new Map()
   let sequence = 0
+  // The machine decides per Bot; the maps hold which state it is in. No target = the event changes nothing.
+  const stateOf = botId => turns.has(botId) ? 'open' : (abortedUntil.get(botId) ?? 0) > now() ? 'aborted' : 'closed'
+  const targetOf = (botId, event) => machine.states[stateOf(botId)].on[event]?.target
   // The spool belongs to this process: whatever an earlier process left is swept before the first stage.
   const ready = spoolDir
     ? readdir(spoolDir).then(names => Promise.all(names.map(name => unlink(join(spoolDir, name)).catch(() => {})))).catch(error => { if (error.code !== 'ENOENT') throw error })
@@ -81,14 +85,14 @@ export function createSeatImageTray({ deliver, spoolDir = null, now = Date.now, 
     // images: [{mime, data(base64), label}] (spooled) or [{path, label}] (already a file); returns the show_image result shape (IT-05).
     async stage(botId, images) {
       await ready
-      const open = turns.has(botId)
+      const open = targetOf(botId, 'STAGE') === 'open'
       const items = await Promise.all(images.map(async image => measure(open ? await spool(image) : image)))
-      const turn = turns.get(botId)
-      if (turn) {
+      const target = targetOf(botId, 'STAGE'), turn = turns.get(botId)
+      if (target === 'open') {
         turn.items.push(...items)
         return { queued: items.length, staged: items.length, pendingTotal: turn.items.length, deliveryId: null }
       }
-      if ((abortedUntil.get(botId) ?? 0) > now()) { await drop(items); return { queued: 0, staged: 0, dropped: true, deliveryId: null } }
+      if (target === 'aborted') { await drop(items); return { queued: 0, staged: 0, dropped: true, deliveryId: null } }
       const [deliveryId] = await send(botId, items)
       return { queued: items.length, deliveryId: deliveryId ?? null }
     },
@@ -100,14 +104,14 @@ export function createSeatImageTray({ deliver, spoolDir = null, now = Date.now, 
     },
     async flushTurn(botId, token) {
       const turn = turns.get(botId)
-      if (!turn || turn.token !== token) return { delivered: 0, stale: true }
+      if (!targetOf(botId, 'FLUSH') || turn.token !== token) return { delivered: 0, stale: true }
       turns.delete(botId)
       if (!turn.items.length) return { delivered: 0, deliveryIds: [] }
       return { delivered: turn.items.length, deliveryIds: await send(botId, turn.items) }
     },
     async discardTurn(botId, token) {
       const turn = turns.get(botId)
-      if (!turn || turn.token !== token) return { discarded: 0 }
+      if (!targetOf(botId, 'DISCARD') || turn.token !== token) return { discarded: 0 }
       turns.delete(botId)
       abortedUntil.set(botId, now() + ABORT_MS)
       await drop(turn.items)

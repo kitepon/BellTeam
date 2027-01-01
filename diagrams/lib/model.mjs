@@ -39,6 +39,9 @@ export function stateTables(text) {
   })
 }
 
+/** Lines where a page draws a Mermaid diagram. */
+export const drawings = text => text.split('\n').flatMap((line, row) => /^\s*`{3,}\s*mermaid/u.test(line) ? [row + 1] : [])
+
 async function parse(files) {
   const directory = realpathSync(mkdtempSync(join(tmpdir(), 'diagrams-c4-')))
   try {
@@ -170,7 +173,7 @@ export async function readModel(repo, commit) {
     if (machine) machineText.set(id, machineToMermaid(machine))
   }
 
-  const drawn = Map.groupBy(pages.filter(path => /^\s*`{3}mermaid/mu.test(text.get(path))), path => ownerIn(units, path))
+  const drawn = Map.groupBy(pages.filter(path => drawings(text.get(path)).length), path => ownerIn(units, path))
   const describe = module => {
     const file = at.element[module.id].path, own = connections.filter(one => one.from.split('.')[0] === module.id), into = connections.filter(one => one.to.split('.')[0] === module.id)
     const functionView = views.find(view => view._type === 'element' && view.viewOf === module.id)?.id ?? ''
@@ -180,8 +183,9 @@ export async function readModel(repo, commit) {
     const machineIdsHere = machines.filter(one => one.module === module.id).map(one => one.id), stateless = data.elements[module.id].metadata?.stateless
     // A product whose code is elsewhere has only its ports here.
     const old = (drawn.get(module.id) ?? []).map(path => path.replace(`${MODULES}/${module.id}/`, ''))
-    const missing = [...hasCode.has(module.id) ? [!functionView && 'function view', !flows.length && 'data-flow view', !machineIdsHere.length && !stateless && 'state machine or "stateless"'] : [], own.some(one => one.kind === 'unclassified') && 'kinds of its connections',
-      old.length && `removal of the old diagrams in ${old.join(', ')}`].filter(Boolean)
+    const missing = [...hasCode.has(module.id) ? [!functionView && 'function view', !flows.length && 'data-flow view', !machineIdsHere.length && !stateless && 'state machine or "stateless"'] : [], own.some(one => one.kind === 'unclassified') && 'kinds of its connections'].filter(Boolean)
+    // On a moved module a drawing is a finding. Were it a reason for "not moved", a change that adds one would be refused by nothing.
+    if (missing.length && old.length) missing.push(`removal of the old diagrams in ${old.join(', ')}`)
     const neighbour = (list, side, direction) => [...new Map(list.filter(one => one[side].split('.')[0] !== module.id).map(one => {
       const id = one[side].split('.')[0]
       return [`${id} ${one.to}`, { module: id, direction, port: one.to, botId: owners.get(id)?.botId ?? '' }]
@@ -191,14 +195,16 @@ export async function readModel(repo, commit) {
   const described = modules.filter(one => owners.has(one.id)).map(describe), byHand = new Set(described.filter(one => !one.moved).map(one => one.id))
   for (const path of pages) {
     const module = ownerIn(units, path) ?? ''
-    if (!byHand.has(module)) stateTables(text.get(path)).forEach((line, index) => add('state_table', [path, String(index + 1)], { module, path, line, detail: 'a table of states and events is a state diagram that no code runs',
+    if (byHand.has(module)) continue
+    drawings(text.get(path)).forEach((line, index) => add('drawing_in_page', [path, String(index + 1)], { module, path, line, detail: 'a Mermaid diagram in a page is a second picture that nothing compares with the code',
+      write: 'draw it in module.c4 or a *.machine.json and delete it here; `diagrams show` prints the picture from those files' }))
+    stateTables(text.get(path)).forEach((line, index) => add('state_table', [path, String(index + 1)], { module, path, line, detail: 'a table of states and events is a state diagram that no code runs',
       write: 'if the code keeps this state, make it a *.machine.json that the code loads and delete the table; if not, write the rules without these columns, or delete the table' }))
   }
   return {
     commit, valid: true, findings,
     model: { schema: 'diagrams.model.v1', tests: TESTS, modules, connections: connections.map(({ label, ...one }) => one), machines },
     modules: described,
-    ownerless: (drawn.get(null) ?? []).filter(path => path.startsWith('docs/')),
     mermaid: Object.fromEntries([...views.map(view => [view.id, viewToMermaid(view)]), ...machineText]),
     titles: Object.fromEntries([...views.map(view => [view.id, view.title ?? '']), ...machines.map(one => [one.id, `state machine, ${one.file}`])]),
   }
