@@ -3,7 +3,7 @@
 import { AitermClient } from './aiterm-client.mjs'
 import fillMachine from './model-label-fill.machine.json' with { type: 'json' }
 import { mcpDisconnectContext } from './mcp-request-context.mjs'
-import { harnessCliWait, HARNESS_NOT_INSTALLED } from './harness-cli-wait.mjs'
+import { harnessCliWait, HARNESS_NOT_INSTALLED, NAMES } from './harness-cli-wait.mjs'
 import { OPENCODE_MACHINE, fuelOf, openCodeCreditOn, openCodeKeyEnv, openCodeKeyRevision, openCodeLaunchRow, openCodeModelName } from './opencode-fuel.mjs'
 
 const HARNESSES = { claude: 'claude-code', codex: 'codex-cli', grok: 'grok-cli', cursor: 'cursor-cli', antigravity: 'antigravity-cli' }
@@ -15,7 +15,7 @@ const SIGN_IN_OR_KEY = '「AIの認証」でログインするか、Gemini API�
 
 export class ModelCatalogError extends Error {
   constructor(code, harness, detail) {
-    super(code === HARNESS_NOT_INSTALLED ? detail : `${harness}のモデル一覧を取得できません（${detail}）`)
+    super(code === HARNESS_NOT_INSTALLED ? detail : `${NAMES[harness] ?? harness}のモデル一覧を取得できません（${detail}）`)
     this.code = code
     this.harness = harness
   }
