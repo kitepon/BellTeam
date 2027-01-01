@@ -318,32 +318,43 @@ final class LatticeRemindersModel: ObservableObject {
         let enabled: Bool
     }
 
-    @Published private(set) var phase: Phase = .loading
+    private let machine = StateMachineRunner("lattice-reminders.machine.json")
+    private var watch: AnyCancellable?
+    /// The reason of `retry` and `refused`.
+    private var reason = ""
     @Published private(set) var enabled: Bool?
     @Published private(set) var saveFailed = false
     @Published private(set) var request = Request()
-    private var rereadAfterSave = false
     private let projectId: String?
 
+    var phase: Phase {
+        if machine.isIn("ready") { return .ready }
+        if machine.isIn("saving") { return .saving }
+        if machine.isIn("retry") { return .retry(reason) }
+        if machine.isIn("unsupported") { return .unsupported }
+        if machine.isIn("notFound") { return .notFound }
+        if machine.isIn("signIn") { return .signIn }
+        if machine.isIn("refused") { return .refused(reason) }
+        return .loading
+    }
+
     /// nil = the global default that charts without their own switch follow.
-    init(projectId: String? = nil) { self.projectId = projectId }
+    init(projectId: String? = nil) {
+        self.projectId = projectId
+        watch = machine.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }
+    }
 
     private var path: String { projectId.map { "/api/lattice/charts/\($0)/reminders" } ?? "/api/lattice/reminders/default" }
 
     func reread() {
-        if phase == .saving {
-            rereadAfterSave = true
-            return
-        }
-        rereadAfterSave = false
-        phase = .loading
+        machine.take("REREAD")
+        if phase == .saving { return }
         request = Request()
     }
 
     func setEnabled(_ value: Bool) {
-        guard phase == .ready, value != enabled else { return }
+        guard value != enabled, machine.take("SAVE") else { return }
         saveFailed = false
-        phase = .saving
         request = Request(enabled: value)
     }
 
@@ -353,18 +364,17 @@ final class LatticeRemindersModel: ObservableObject {
             do {
                 let result: Setting = try await api.put(path, body: ["enabled": desired])
                 try confirm(result, for: request)
-                if !rereadAfterSave { return }
+                if phase == .ready { return }
             } catch {
                 guard request == self.request, !Task.isCancelled else { return }
                 saveFailed = true
                 if BellAPIError.isAuthenticationError(error) {
-                    phase = .signIn
+                    machine.take("SIGN_IN")
                     requireLogin(error)
                     return
                 }
+                machine.take("SAVE_FAILED")
             }
-            rereadAfterSave = false
-            phase = .loading
         }
 
         var attempt = 0
@@ -377,20 +387,22 @@ final class LatticeRemindersModel: ObservableObject {
                 guard request == self.request, !Task.isCancelled else { return }
                 switch error {
                 case BellAPIError.httpStatus(404, "NOT_FOUND", _):
-                    phase = .unsupported
+                    machine.take("NO_ROUTE")
                     return
                 case BellAPIError.httpStatus(404, "LATTICE_CHART_NOT_FOUND", _):
-                    phase = .notFound
+                    machine.take("NOT_FOUND")
                     return
                 case let error where BellAPIError.isAuthenticationError(error):
-                    phase = .signIn
+                    machine.take("SIGN_IN")
                     requireLogin(error)
                     return
                 case BellAPIError.httpStatus(403, _, _):
-                    phase = .refused(error.localizedDescription)
+                    reason = error.localizedDescription
+                    machine.take("REFUSED")
                     return
                 default:
-                    phase = .retry(error.localizedDescription)
+                    reason = error.localizedDescription
+                    machine.take("RETRY")
                 }
                 try? await Task.sleep(for: latticeRetryDelay(attempt))
                 attempt += 1
@@ -406,6 +418,6 @@ final class LatticeRemindersModel: ObservableObject {
             throw BellAPIError.invalidResponse
         }
         enabled = result.enabled
-        phase = .ready
+        machine.take("CONFIRMED")
     }
 }

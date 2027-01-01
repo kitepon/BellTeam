@@ -155,6 +155,7 @@
 		7D3AE1ECCCE3782D9998E9BA /* MemoryKnowledgeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE1F4D4F8A710137E1543609 /* MemoryKnowledgeUITests.swift */; };
 		7ED63FAD87974D4838E6C975 /* ApprovalBoxClient in Frameworks */ = {isa = PBXBuildFile; productRef = E4C92BC76FAC3D0276C10F4D /* ApprovalBoxClient */; };
 		7EDA8878BC6C2253AD736426 /* CommunicationNotificationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E84D909378D259B30ED5A9AE /* CommunicationNotificationTests.swift */; };
+		7FC89B999507FF6CD47D2530 /* lattice-reminders.machine.json in Resources */ = {isa = PBXBuildFile; fileRef = 0F5C3394DEE06372426E16AE /* lattice-reminders.machine.json */; };
 		80CF3C9F6A0C641FEE20B560 /* ConversationDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DA4E9B64A2516F75A7E8655 /* ConversationDraft.swift */; };
 		816C50C9F172E115A2F03147 /* push-registration.machine.json in Resources */ = {isa = PBXBuildFile; fileRef = 901DA3FF96F6B4E50A86DD51 /* push-registration.machine.json */; };
 		81BF2220689E1409EA133A0B /* terminal-folder-picker.machine.json in Resources */ = {isa = PBXBuildFile; fileRef = 33CAC28A9D4C890B8934E567 /* terminal-folder-picker.machine.json */; };
@@ -371,6 +372,7 @@
 		0D0FF407A73C66DA6E4E20B8 /* CommunicationNotification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunicationNotification.swift; sourceTree = "<group>"; };
 		0D4B2C43F299A71E7AB0A718 /* CharacterSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterSheets.swift; sourceTree = "<group>"; };
 		0DA5119779328CE482E4FA75 /* server-installation.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "server-installation.md"; sourceTree = "<group>"; };
+		0F5C3394DEE06372426E16AE /* lattice-reminders.machine.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "lattice-reminders.machine.json"; sourceTree = "<group>"; };
 		1059C273C08DFFD40999AB9A /* BotTerminalTextViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BotTerminalTextViewTests.swift; sourceTree = "<group>"; };
 		111BABF39834B4AAC46442D0 /* ConversationTimelineStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationTimelineStateTests.swift; sourceTree = "<group>"; };
 		13E96D036E6FB833A7C3EDD3 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
@@ -820,6 +822,7 @@
 				A30968C64BD470645CDCA7A4 /* HomeSessions.swift */,
 				FBA7366932207A6528D9BEC5 /* JobTitles.swift */,
 				EA9556EC83BBDE7A3371F807 /* lattice-chart-connection.machine.json */,
+				0F5C3394DEE06372426E16AE /* lattice-reminders.machine.json */,
 				CA4CC65751F59C024E9397EC /* lattice-stops.machine.json */,
 				FF98EC1BA8F9837664FF94DC /* LatticeChart.swift */,
 				E4159C3582B4767E992BA897 /* LatticeChartModel.swift */,
@@ -1356,6 +1359,7 @@
 				334DFE117ABC77075ACAE42C /* harness-login.machine.json in Resources */,
 				11044DC19D395F4E4E453C49 /* job-title-default.machine.json in Resources */,
 				14D74F108E3D54312B9C4A7F /* lattice-chart-connection.machine.json in Resources */,
+				7FC89B999507FF6CD47D2530 /* lattice-reminders.machine.json in Resources */,
 				4C836D383E8120DE15486E96 /* lattice-stops.machine.json in Resources */,
 				D09E4DE07C0D3C69E31C861D /* one-password-check.machine.json in Resources */,
 				15ABF72E470915D08210186C /* product.json in Resources */,
