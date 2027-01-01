@@ -2,31 +2,7 @@
 
 runtime正本。HTTP交換制御は[integration](../integration/README.md)、内蔵版選択/採用状態の固有境界は[Web](../web/gateway-builtin.md)、資材/発行元認証と完全file集合の供給は[distribution](../distribution/README.md)。この段階はsource・図・隔離fixtureの契約で、正式attestation・実root配置・実Host/本番の成立ではない。
 
-```mermaid
-flowchart TD
-  Untrusted[未信頼archive/bundle] --> Snapshot[root installer: root stagingへ同bytesを確保]
-  Policy[image/既root管理の期待identity/digest/互換] --> Verify[distribution公開verifier<br/>公式gh署名検証＋repoID/完全file集合]
-  Snapshot --> Verify
-  Shared[private root SH: 通常本体と共存・全体EX保守と排他] --> Snapshot
-  Component[web-gateway専用EX: 配置writer一つ] --> Snapshot
-  Verify -->|成功だけ| Place[runtime root writer<br/>専用配置lock・immutable新digest dir]
-  Place --> Store[既private root/web-gateway/releases/digest<br/>normalにはreadonlyで見える]
-  Store --> Prepare[runtime prepareGatewayRelease<br/>root受入記録・manifest・file実bytesを再確認]
-  Prepare --> Descriptor[versionId / appRoot / protocolVersion 1]
-  Descriptor --> Share[integration: 旧受付子へasset-version 新版key/root → ack]
-  Share -->|ack| Ready[新受付子を同portへreusePortで起動・自分のprobePortで/api/sessionを読んでready]
-  Ready --> Adopt[親UID1001: 採用版記録をatomic更新]
-  Adopt --> Alive{新受付子はまだ生存}
-  Alive -->|生存| Commit[新子を採用・旧受付子へclose 5秒drain]
-  Alive -->|書込中に終了| Restore[採用記録を旧版へ書き戻す・旧子が配り続ける・交換失敗]
-  Ready -->|起動/ready失敗| KeepOld[新子だけ回収・旧子と採用記録はそのまま]
-  Adopt -->|書込失敗| KeepOld
-  Share -->|ack無し・error| Fallback[従来順: 旧受付回収→新版ready→採用記録]
-  Ready -->|EADDRINUSE / port非共有| Fallback
-  Fallback -->|起動失敗| Previous[旧descriptorを再確認して旧受付へ戻す]
-  Verify -->|失敗| Keep[旧採用版/資材/受付を維持]
-  Prepare -->|欠測/不一致| Keep
-```
+Flows: dynamic view `runtime_gateway_release` in [module.c4](module.c4).
 
 ## Installer wait and maintenance-marker correction (2026-11-08)
 
@@ -49,19 +25,6 @@ stateDiagram-v2
   Staging --> Released: verification or I/O error / cleanup own stage / close FDs
   Verified --> Released: publication or I/O error / cleanup own stage / close FDs
   Released --> [*]
-```
-
-```mermaid
-flowchart LR
-  Caller[Existing install.sh helper / bundled module updater / seven fixed wrappers] --> Shared[Wait for private-root SH / coexist with body SH]
-  Maintenance[Maintenance EX FD close / process exit] --> Shared
-  Shared --> Exclusive[Wait for component install EX]
-  Previous[Previous installer FD close / process exit] --> Exclusive
-  Exclusive --> Stage[Clean orphan stage then snapshot own incoming]
-  Stage --> Verify[Existing authenticated verifier and content hashes]
-  Verify --> Publish[Existing immutable release publication]
-  Publish --> Read[Existing read-only prepare / later explicit adoption]
-  Marker[Existing transaction marker] -. preserved without admission check .-> Stage
 ```
 
 The same helper bytes serve `install-{notifications,members,memory,usage,diagnostics,execution,conversation}-release.py` and `module-update-service.py`; only their shared wait behavior changes. Tests of those callers inherit the shared writer contract; direct wrapper lock fixtures now expect queued success. This script is fixed image code included by the server packager, absent from the Web module archive and the Host root-code bundle. Normal Web module update cannot activate the correction: it needs a subsequent formal image/body/helper supply (and the relevant installer companion binding), under its owners' existing operational conditions.
@@ -115,7 +78,6 @@ helper entryは空envの固定`python3 -I /app/scripts/install-web-gateway-relea
 rootwriter隔離fixtureはcurrent UIDへ所有者検査を差替え、verifier成功receiptを契約mockとして渡す。rootのDAC_OVERRIDEもこのfixture内だけで模擬し、NOREPLACE syscall/lock/filebytes/mode/cleanupは実一時fileで確認する。これは実root/署名成功の採用ではない。別fixtureで通常installer入口から停止を発行しない固定helper選択・CID/image/mount不一致拒否を確認する。
 
 Docker観測ではMounts.Sourceはvolume rootで、subpathはHostConfig.Mounts.VolumeOptions.Subpathにある。installer planは両観測のvolume名/RO/NoCopy/明示subpathと既normalを合わせ、Sourceへsubpathを足した推測をしない。実装根拠は[Moby mount Path](https://github.com/moby/moby/blob/master/daemon/volume/mounts/mounts.go)とcontainer GetMountPoints（取得blob c48f0be08227600b31cc28459ef566fef7f26b2d）を参照。
-
 
 異常終了時は[module-processの自動再生成](module-process.md#子だけの自動再生成)と同じtimerを使い、固有の採用版・初期化・意図停止・実終端を保持する。
 

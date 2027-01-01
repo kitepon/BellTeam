@@ -36,18 +36,7 @@ This accepted B delta changes the common executor contract for `close_without_ac
 | Admission interrupted by a body restart (2026-11-24) | An operation whose `admissionComplete` is still false at ledger load never reached `work()`, so nothing was applied. Load ends it as `admission:rejected, phase:failed, execution:failed, verification:failed, error UPDATE_PARENT_INTERRUPTED` and sets `interrupted`; the next read fails its already admitted jobs (host or module) with the same code, and also a job the host queued under a binding the body never saved as admitted (read by its persisted jobId; a missing job is fine, any other read error keeps `interrupted` for the next read; Centi z194-lab: such jobs stayed queued forever). Unless a close intent is retained (that keeps its own convergence). The same idempotency key then replays this saved result and admits nothing; a new key starts a new operation. Before this, the entry stayed `preparing` with the host job `queued` until a retry with the same key that no client sends, and every app showed 本体 更新中 (production 06:07 JST). `phase:unknown` keeps its one meaning: the apply may have run, the result is not confirmed, the client keeps reading the same request id; it never shows 更新中. Exit: the failed result is terminal; no retry or timer. |
 | Guard exit and ownership | Active work or a mutating reader exits by actual operation finish and owner release; a competing request receives busy and can make a new explicit request. A retained uncertain claim exits through matching-claim fence convergence and saved completion. No periodic retry, old-worker replay or inferred success is introduced. |
 
-```mermaid
-flowchart LR
-  Request[Explicit authorized same-ID close] --> Owner[Executor-local ledger / exchange owner; no active original work]
-  MutatingRead[publicJobs / flush / interrupted-read ledger mutation] -->|same owner or busy refusal| Owner
-  Owner -->|new exact claim; fresh auth / current / catalog| Claim[Durable common claim]
-  Claim --> Runtime[Runtime-owned worker / storage / predecessor-successor checks and fence]
-  Runtime -->|matching fence| Complete[Durable common completion]
-  Retained[Retained exact claim] -->|new explicit request under same owner| ReadFence[Read matching fence only]
-  ReadFence --> Complete
-  Owner -->|actual operation finishes| Released[Local owner released]
-  Normal[Unrelated Bot reception] --> Existing[Existing normal reception and lifecycle]
-```
+流れの図: `integration_update_inspect_close`（`diagrams show integration_update_inspect_close`）。
 
 ## Functions and data flow
 
@@ -60,51 +49,9 @@ flowchart LR
 | Terminal report reconciliation | Saved ready/failed report intent in existing parent ledger | Retry only idempotent updateJob ACK; never replay controller/business work |
 | Restart visibility | Runtime active/clear DTO | Existing reporter -> Signal writer -> closed problems projection -> existing update screen |
 
-```mermaid
-flowchart LR
-  HTTP[Authenticated existing update HTTP] --> Center[Common update center]
-  Center --> Executor[Existing parent step ledger]
-  Executor --> Admit[Runtime admitJob per step]
-  Admit --> Receipt[All durable receipts saved before 202]
-  Receipt --> InitialRead[Read optional jobs projection]
-  InitialRead -->|success| Acceptance[HTTP 202 operation with jobs]
-  InitialRead -->|read error| SavedAcceptance[HTTP 202 saved accepted operation]
-  InitialRead -->|either result| Work[Start one worker with the saved bindings]
-  Work --> Adapter[Existing controller replace]
-  Executor --> Reports[Saved terminal report intents / ACK reconciliation]
-  Reports --> Report
-  Adapter --> Probe[Runtime actual candidate read]
-  Probe --> Report[Runtime updateJob ready or failed]
-  Center --> Reader[Runtime job and jobs client reads]
-  Reader --> Projection[Closed unchanged record projection]
-  Projection --> HTTP
-  Projection --> SSE[Existing update messages SSE]
-  Executor -->|active work settles; active cleared and reservation released| Completion[Internal operationCompleted notification]
-  Completion -->|application-services forwards to updateCenter.watch; preserve through pending read| SSE
-```
+流れの図: `integration_update_apply`（`diagrams show integration_update_apply`）。
 
-```mermaid
-flowchart LR
-  Caller[Caller plan/request/key] --> Common[Common validation and bindings]
-  Common -->|Persisted UUID/key/target| Admit[Runtime admission]
-  Admit -->|Atomic fsync record| Disk[(Updater state jobs)]
-  Disk -->|Stored receipt or explicit read error| Reader[Runtime body client]
-  Reader -->|Exact record| Common
-  Common -->|All step receipts before202| Caller
-  Common -->|swapping| Runtime[Runtime updateJob]
-  Runtime -->|matching ACK| Intent[Parent saves applyIssued]
-  Intent --> Replace[Replace and probe]
-  Replace -->|actual result| Runtime
-  Runtime -->|missing or invalid ACK| Failure[Parent saves failed report without apply]
-  Failure -->|failed with sanitized reason| Runtime
-  Runtime -->|Durable transition| Disk
-  Reader -->|Exact recent records or reader error| View[HTTP / existing SSE consumers]
-  Detector[Runtime actual restart/clear DTO] --> Reporter[Existing parent reporter]
-  Reporter --> Writer[Signal recordModuleRestartLimit]
-  Writer --> Diagnostics[(Existing diagnostics state)]
-  Diagnostics --> Problems[Signal closed problem/resolved projection]
-  Problems --> View
-```
+流れの図: `integration_update_apply`（`diagrams show integration_update_apply`）。
 
 `GET /api/updates` also includes `problems[]` from Signal's `moduleRestartLimitProblems(await diagnostics.list('all',1000))`. Each row has exactly fingerprint/status/kind/moduleId/count/windowSeconds/lastExit{code,signal}/lastReason. Status is open or resolved; resolved retains the last active evidence. The reporter's acknowledged write invalidates existing update SSE so Web refetches the inventory. Usage/conversation candidate probes capture the documented trusted actor and matching current generation lease, call the candidate channel directly, track actual completion, and release authority only at that completion. The separate BugHub-key /api/admin/logs server and raw diagnostic_log/investigation are not exposed to Web. No new diagnostics writer, timer, restart policy, privilege policy, rollback, replay or production operation is added.
 
@@ -132,15 +79,7 @@ Owner defect: the standard screens rendered `jobs[]` as a flat history (same par
 | Failure after a kept swap | latest job failed with `reason.code === "HOST_UPDATE_AITERM_STATE_FAILED"` (container-update-bundled.md: swap kept, `execution: succeeded`, `verification: failed`) | always shown, even when up_to_date: the failure happened on the newest version itself. Sentence names the step and says the new version runs (never 元の版のまま); `actionRequired:false` |
 | Need for the user | failed latest job + `availability.available === false` | `tone:"attention"`, `actionRequired:true`, `action` text. A failed job while the part still runs (or the body answering, for `container`) is `actionRequired:false` |
 
-```mermaid
-flowchart LR
-  Rows[Projected components] --> Status[componentStatus per row]
-  Jobs[Visible jobs: newest 16, runtime filtered unless runtime=1] --> Latest[Latest job per moduleId]
-  Latest --> Status
-  Status --> Body["GET /api/updates components[].status"]
-  Body --> Apple[Bell: Apple standard screen shows line/action; jobs, IDs, codes under 詳細]
-  Body --> Web[Admi: Web same]
-```
+流れの図: `integration_update_read`（`diagrams show integration_update_read`）。
 
 Compatibility: additive only. Released Apple (Codable ignores unknown keys) and Web (`validUpdateInventory` checks consumed keys only) keep working; `jobs[]` stays unchanged for 詳細 and old clients. New clients must treat a missing `status` (older server) by falling back to their current rendering. SSE is unchanged (it still triggers GET).
 
@@ -176,13 +115,7 @@ Found at the final-modularization swap: module rows read `/run/bellteam-updater/
 - `HOST_MODULE_SOURCE_CHANGED` removed (Trony boundary ruling: module replacement is the box's). `moduleInstallCapabilities` no longer requires the Host installer source to equal `/app/distribution.json`; the protection is the module-install protocol (`moduleInstallProtocol === 1`), which is unchanged. After a body swap, modules stay installable before the Host installer code is reinstalled.
 - Host plan directory cleanup: when the executor's ledger cleanup drops an expired, never-started container plan, it also calls `host.forgetPlan(planId)`, which removes that one plan file (missing is fine).
 
-```mermaid
-flowchart LR
-  POST[POST /api/updates/catalog-check] --> Center[updateCenter.checkCatalog]
-  Center --> M[moduleCatalog → module socket store]
-  Center --> H[host adapter → container socket store]
-  M --> Resp["200 {publication} (module result)"]
-```
+流れの図: `integration_update_read`（`diagrams show integration_update_read`）。
 
 ## Update Center HTTP text follows Accept-Language (2026-12-09, task i02)
 
@@ -197,16 +130,6 @@ Owner ruling 2026-12-09: every user-facing string of /api/updates* answers in th
 | `createMessageEvents` in `http-events.mjs` (SSE `type:"updates"`) | the subscriber's `Accept-Language` is recorded at `connect`; `writeEvent` serializes an updates event once per distinct language through `localizeUpdateJson` | each subscriber receives its own locale (job reason messages, error message); other topics are written as before. A subscriber with no/ja header gets the original text |
 | `src/update-messages/<localeId>.json` | key -> text | ja is the source catalog (every Japanese literal of `update-center.mjs`, `update-center-contract.mjs`, `update-host-adapter.mjs`, `update-module-executor.mjs`, `update-hold.mjs`); the other 42 files have the same keys and placeholders. Code keeps Japanese literals, so internal matching and the ja output do not change; the guard test pins every literal to a key |
 
-```mermaid
-flowchart LR
-  Req["GET/POST /api/updates*  Accept-Language"] --> Edge["createControlApi: localizingResponse"]
-  Edge --> Handler["updateCenter.snapshot / plan / start / operation / jobs / checkCatalog"]
-  Handler --> Json["json(response, status, ja body)"]
-  Json --> Edge
-  Edge --> Loc["localizeUpdateJson (resolveLocale from usage/messages + update-messages/<id>.json)"]
-  Loc --> Out["localized body, content-length recomputed"]
-  Sse["SSE connect: Accept-Language per subscriber"] --> Ev["writeEvent type=updates"] --> Loc
-  Err["typed error publicMessage"] --> HE["respondHttpError"] --> Text["localizeUpdateText"] --> Out
-```
+流れの図: `integration_update_read`（`diagrams show integration_update_read`）。
 
 State ownership: no state; the catalogs are read once at load. Failure: an unknown locale resolves to ja; a key missing from a locale file falls back to ja text, never empty. Remaining: the APNs push text is owned by the notifications module (this module hands it only the release id).

@@ -2,20 +2,6 @@
 
 配布の正本。Root通知単独更新契約とWeb Push v1.1のABI2を実装し、runtimeの通知配置/reader、usageの通知entry/状態へ接続する。通知独立更新の基盤を初回imageへ入れる工程と、その後の署名archive単独更新を分ける。実署名・実root配置・本番の成立は固定run原本で別に確認する。
 
-```mermaid
-flowchart LR
-  Git[固定main / 通知entry / package-lock] --> Pack[clean Git src / prod npm ci / 全file inventory]
-  Pack --> Tar[通知manifest + payload / archive SHA版ID]
-  Tar --> OIDC[publish-notifications.yml / 両native / Node26 / 公式attest]
-  Trust[固定通知policy / 既信頼根 / root承認3期待値] --> Verify[verify-notifications.py / 同FD / 公式gh / 完全inventory]
-  OIDC --> Verify
-  Verify --> Receipt[notifications.verification.v1]
-  Receipt --> Writer[Epi install-notifications-release / 最後にinstallation公開]
-  Writer --> Reader[Epi prepareNotificationsRelease / stateSchema2]
-  Reader --> C[固定image C entry / UID1001 / 独立lock]
-  C --> Child[Mika 通知entry / APNs-Web登録と鍵の唯一writer]
-```
-
 component=notifications、artifact/installation/verification各bellteam.notifications.*.v1、entry=payload/src/notifications-entry.mjs。runtimeはlinux/amd64又はarm64/Node26/parentProtocol2/stateSchema2。Webのschema/runtimeキー/公開CLIは不変。固定Web/通知とRootが別途採用したmembersの内部契約だけを使い、manifestが任意policy/entry/workflowを選ぶ入口は作らない。
 
 archiveはmanifest.json先頭とpayload通常fileのみ。sourceCommit40hex、完全inventory各path/bytes/SHA256。通知のsrc/package/lockとclean production依存を自己完結させる。通知はWeb資材を必要条件にしない。実HOME/APNs鍵/端末/状態/envは収録しない。既archive512MiB/展開512MiB/bundle16MiB/manifest8MiB/20000file、link/越境/重複拒否を維持する。
@@ -42,15 +28,5 @@ private登録照会/register/unregisterだけに親検証済canonical HTTPS orig
 
 
 ABI2 native fixtureはMika正規 `writeNotificationsWebFixture` をtest-only readonly配置から呼び、人工APNs配列・VAPID・2origin登録を0600で作る。実facade/C経路で欠測・非canonical origin拒否、別origin照会/解除false、409時の3保存file全bytes不変、同origin置換を確認する。各交換前に最新Web設定を保存し、P2/S2・公開鍵・最新epoch/設定と3保存hash、writer inode、親/Web/業務processの出生・portを照合する。
-
-```mermaid
-flowchart LR
-  Seed[正規人工writer / test-only] --> C[実C / builtin→同source署名→builtin]
-  C --> Keep[origin所有・409・最新epoch・鍵登録保持]
-  IPC[別UID1001 Node IPC companion / 同image実dispatcher] --> Artificial[人工APNs+Web provider]
-  Artificial --> Drain[両inflight終了→quiesce→exit/OSclose]
-  Keep --> Clean[既有限allocation/cleanup]
-  Drain --> Clean
-```
 
 companionは専用使い捨てrootの実IPCと実dispatcherへ人工providerを渡す。APNs解放後もWeb2件解放まではquiesce未完、保存不変・実OScloseを検査し、固定C/署名子内の実送信とは区別する。製品entryのprovider/path/envは増やさない。managed normalの人工data rootは本番契約と同じ1000:1000/0711にし、privateと書込子directoryは既所有条件を守る。fixture sourceと検査対象image sourceは独立固定し、実Owner鍵・実送信・本番・AIは扱わない。

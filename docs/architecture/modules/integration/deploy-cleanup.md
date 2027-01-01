@@ -2,26 +2,7 @@
 
 共通callerと結果保存はモリー、image選択・保護・削除helperはruntime（モリー）。本番実行・採否はトロニー。公開接点は既runtime.updateで、新API/queue/IDを追加しない。
 
-```mermaid
-flowchart LR
-  Entry["integration: deploy.sh / client"] --> Worker["Host: setsid deploy-host.sh / 全工程を所有"]
-  Worker --> Adapter["既deploy-image.sh"]
-  Worker --> Terminal["元deploy log: deploy-caller-exit / 全工程終端"]
-  Terminal --> Reader["client: 読取のみ / 消失しても工程は継続"]
-  Adapter --> Installer["runtime: 公開installer"]
-  Installer --> Health["共通caller: 正常health読戻し"]
-  Health --> Capture["integration: cleanupの結果保存wrapper"]
-  Previous["同deployのprevious-normal世代 / 実前版"] --> Capture
-  Capture --> Helper["runtime: cleanup-deploy-images.py"]
-  Helper --> Plan["削除前の対象/保護集合"]
-  Helper --> Result["削除結果/失敗/exit"]
-  Plan --> Saved["同previous世代: stdout JSONL / stderr / exit manifest"]
-  Result --> Saved
-  Saved --> Ref["元deploy logへ正規参照"]
-  Ref --> Versions["既CLI版診断"]
-  Versions --> BotStatus["Bot稼働数は未確認 / 席権限が無いworkerからGETしない"]
-  BotStatus --> Terminal
-```
+流れの図: `integration_deploy`（`diagrams show integration_deploy`）。
 
 既callerにはhelper呼出しが無かった。06:37保存source6cffac3とmain80fで確認済み。06:37のcleanup成否・保護残存は欠測unknownを保持し、別回の実績や新実行から補わない。
 

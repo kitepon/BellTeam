@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.Net;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Windows;
 using System.Windows.Controls;
 using BellTeam.Core;
@@ -43,11 +45,20 @@ internal sealed class RetentionView : StackPanel
     private RetentionState? state;
     private string? choice, readError, message;
     private Dictionary<string, RetentionPeriod> days = [];
-    private bool sending, polling, unavailable;
+    private bool unavailable;
+    // retention.machine.json: one write at a time, and the reread every 5 s while a drive sign-in is pending.
+    private readonly StateMachineRunner machine;
+    private bool Sending => machine.Value["write"]!.GetValue<string>() == "sending";
 
     public RetentionView(Workspace workspace, CancellationToken token, Action<bool> offered)
     {
         this.workspace = workspace; this.token = token; this.offered = offered;
+        machine = new(StateMachines.Load("retention", typeof(RetentionView).Assembly), new()
+        {
+            Clock = new ContextClock(),
+            Actions = new Dictionary<string, Action<JsonObject, JsonElement?>> { ["read"] = (_, _) => _ = PollAsync() },
+        });
+        token.Register(() => machine.Send("CLOSED"));
         (var server, serverBox) = Field(AppStrings.Retention_Server, "");
         (var share, shareBox) = Field(AppStrings.Retention_Share, "");
         (var folder, folderBox) = Field(AppStrings.Retention_Folder, "");
@@ -79,24 +90,16 @@ internal sealed class RetentionView : StackPanel
         catch (Exception error) when (NotOffered(error)) { unavailable = true; state = null; offered(false); }
         catch (Exception error) { readError = AppStrings.Retention_ReadFailed(UserError.Text(error)); }
         Render();
-        if (state is not null && SigningIn && !polling) _ = PollAsync();
+        if (state is not null && SigningIn) machine.Send("PENDING");   // ignored while the reread already runs
     }
 
     private bool SigningIn => state?.Destinations.GetValueOrDefault(Retention.Drive)?.SignIn is not null;
 
+    // While a write is being sent the read waits for the next round. A closed page has already left the wait.
     private async Task PollAsync()
     {
-        polling = true;
-        try
-        {
-            while (SigningIn)
-            {
-                await Task.Delay(SignInPoll, token);
-                if (!sending) await ReadAsync(reset: false);
-            }
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        finally { polling = false; }
+        if (!Sending) await ReadAsync(reset: false);
+        if (!token.IsCancellationRequested) machine.Send(SigningIn ? "PENDING" : "OVER");
     }
 
     private void ResetDraft()
@@ -138,14 +141,14 @@ internal sealed class RetentionView : StackPanel
     // An accepted write is applied from its reply, then read again; a refused one keeps the draft and shows why.
     private async Task SendAsync(bool reset, Func<Task> write)
     {
-        if (sending || token.IsCancellationRequested) return;
-        sending = true; message = null; Render();
+        if (Sending || token.IsCancellationRequested) return;
+        machine.Send("SEND"); message = null; Render();
         var accepted = false;
         try { await write(); token.ThrowIfCancellationRequested(); accepted = true; }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
         catch (BellApiException error) when (error.Status == HttpStatusCode.UnprocessableEntity) { message = Reason(error.Reason); }
         catch (Exception error) { message = EditorText.Failure(error); }
-        finally { sending = false; }
+        finally { machine.Send("WRITTEN"); }
         if (accepted) await ReadAsync(reset); else Render();
     }
 
@@ -192,7 +195,7 @@ internal sealed class RetentionView : StackPanel
             {
                 var options = RetentionPeriod.Choices.Select(period => new FormOption(Id(period), period.Days is { } count ? AppStrings.Retention_DayCount(count) : AppStrings.Retention_Never)).ToArray();
                 var row = SettingsWindow.Picker(KindName(kind), options, Id(days[kind]), value => days[kind] = RetentionPeriod.Choices.First(period => Id(period) == value));
-                row.IsEnabled = !sending;
+                row.IsEnabled = !Sending;
                 group.Add(row);
             }
             Children.Add(FormSection(AppStrings.Retention_Days, group));
@@ -203,7 +206,7 @@ internal sealed class RetentionView : StackPanel
 
         if (message is not null) Children.Add(Banner(message));
         var save = Command(AppStrings.Retention_Save, () => _ = SaveAsync(), primary: true);
-        save.IsEnabled = choice is not null && !sending;
+        save.IsEnabled = choice is not null && !Sending;
         save.Margin = new Thickness(0, 12, 0, 0);
         Children.Add(save);
 
@@ -214,7 +217,7 @@ internal sealed class RetentionView : StackPanel
             // The form is built once so typed text survives every redraw.
             (nasForm.Parent as Panel)?.Children.Remove(nasForm);
             section.Children.Add(nasForm);
-            var connect = Command(AppStrings.Retention_Connect, () => _ = SetNasAsync()); connect.IsEnabled = !sending; connect.Margin = new Thickness(0, 10, 0, 0);
+            var connect = Command(AppStrings.Retention_Connect, () => _ = SetNasAsync()); connect.IsEnabled = !Sending; connect.Margin = new Thickness(0, 10, 0, 0);
             section.Children.Add(connect);
             Children.Add(FormSection(AppStrings.Retention_NasHeader, section));
         }
@@ -229,7 +232,7 @@ internal sealed class RetentionView : StackPanel
                 section.Children.Add(Note(signIn.VerificationUrl));
                 section.Children.Add(Command(AppStrings.Retention_OpenSignIn, () => Open(signIn.VerificationUrl)));
             }
-            var start = Command(AppStrings.Retention_SignIn, () => _ = SignInAsync()); start.IsEnabled = !sending; start.Margin = new Thickness(0, 8, 0, 0);
+            var start = Command(AppStrings.Retention_SignIn, () => _ = SignInAsync()); start.IsEnabled = !Sending; start.Margin = new Thickness(0, 8, 0, 0);
             section.Children.Add(start);
             Children.Add(FormSection(AppStrings.Retention_DriveHeader, section));
         }
@@ -245,7 +248,7 @@ internal sealed class RetentionView : StackPanel
 
     private void AddChoice(Panel panel, string id, string label)
     {
-        var button = new RadioButton { Content = label, IsChecked = choice == id, IsEnabled = !sending, FontSize = 14, Foreground = Ink, Margin = new Thickness(0, 4, 0, 4) };
+        var button = new RadioButton { Content = label, IsChecked = choice == id, IsEnabled = !Sending, FontSize = 14, Foreground = Ink, Margin = new Thickness(0, 4, 0, 4) };
         button.Checked += (_, _) => { choice = id; Render(); };
         panel.Children.Add(button);
     }

@@ -18,7 +18,7 @@ flowchart LR
 | Function | Input and output | Responsibility |
 | --- | --- | --- |
 | `MachineStreamReaders.start(bot, session, identity)` | Idempotent per session; identity carries `harness` and `launchId` when available | Starts the main seat reader after the launch receipt confirms machine mode in `structuredContent.harness`. The published ACP `agent_launch` receipt can leave launch identity unbound. In that case use the supplier's returned segment harness and launch from `stream_read`; do not infer a binding from later liveness. On engine resume and on every seat-view read, `resume` binds a live listed row by its `harness` and `launch_id` (see "Readers after a body restart"). Forks do not have readers. Reads `port.cursor(botId)` first (after a restart) and continues from it when its session matches, else from the start of the launch |
-| reader loop | `stream_read {session_id, cursor?, max_lines:1000, wait_ms:30000}` | Sends an envelope when it has lines, the returned launch changes, the opted-in current launch changes, or the `state` changes (a state-only envelope has `lines: []`; conversation closes cards from `state.pending`). `stored` -> cursor = `cursor_after`. `resync` -> cursor = the returned one. Aiterm `STREAM_CURSOR_STALE` (the launch's files are gone, seat closed) -> cursor null (start of the current launch). A previous launch stays readable after a wake or restart: its lines come with `launch_id` = the old one and `current_launch_id` = the new one; once `at_end` the next read starts at the current launch. `state: exited` of the current launch after the final envelope -> the reader ends. `STREAM_UNSUPPORTED` (a seat started by a screen-based machine host, aiterm-mcp 0.70.82/0.70.83) -> the reader ends; the seat's next launch starts one |
+| reader loop | `stream_read {session_id, cursor?, max_lines:1000, wait_ms:30000 or 0}` | Waits 30 s only after an answer of the current launch. The first read, the read after a resync or a stale cursor, and every read after an answer of a previous launch use `wait_ms:0`, so a finished launch is drained without waiting. Sends an envelope when it has lines, the returned launch changes, the opted-in current launch changes, or the `state` changes (a state-only envelope has `lines: []`; conversation closes cards from `state.pending`). `stored` -> cursor = `cursor_after`. `resync` -> cursor = the returned one. Aiterm `STREAM_CURSOR_STALE` (the launch's files are gone, seat closed) -> cursor null (start of the current launch). A previous launch stays readable after a wake or restart: its lines come with `launch_id` = the old one and `current_launch_id` = the new one; once `at_end` the next read starts at the current launch. `state: exited` of the current launch after the final envelope -> the reader ends. `STREAM_UNSUPPORTED` (a seat started by a screen-based machine host, aiterm-mcp 0.70.82/0.70.83) -> the reader ends; the seat's next launch starts one |
 | engine lifetime | `stopAll()` on quiesce and retire; `start` replaces a stopped reader | A swapped-out engine gives up every reader (its native calls are refused from then on, so a kept reader would only log forever, and a reader still polling must not hand its last lines over). The successor's `initialize` (or the same engine's `resume`) runs `resumeMachineStreams`, and each later seat-view read offers its rows again ("Readers after a body restart"); one reader per machine seat starts from `port.cursor`. A seat that is down (container restart) has no row, and a dormant row (`dormantSeats`: hibernated, vanished, resume states) gets no reader (a478b); its reader starts at its next wake or resume launch, or when a row lists it running again (an in-place resume by `pty_send`) |
 | failures | any other error of `stream_read` or `ingest` | Never gives up while the seat lives: wait 2 s, doubling to 30 s, read again from the same cursor. No tight loop. The reader leaves by the seat's exit, `stop(session)` at a seat close or an idle hibernation (`closeIdle`, a478), or when the launch record no longer names this session |
 | `AitermTransport.streamSend(bot, { lines, expected_launch_id? })` | 1..20 JSON objects; optional exact launch from the card | With the binding, the resident MCP must advertise the 0.70.125 input; the relay verifies the receiving terminal on its actual write connection. Only the supplied launch and native request can accept the unchanged lines. A typed launch mismatch is a no-effect refusal. The receipt must confirm all input lines in order, with matching types and native response IDs. A lost or inconsistent receipt requires observation and does not trigger another write. Existing callers without the binding keep their original request. Owner-only (conversation route). |
@@ -76,6 +76,21 @@ The rows are offered as listed, with or without a `turn` field (only `session_id
 | closed | row | closed |
 | closed | `open` | no reader, no marks |
 | any | body restart | no reader, no marks (memory only); rows bring it back |
+
+```mermaid
+stateDiagram-v2
+  [*] --> no_reader
+  no_reader --> reading: start / listed row of the current machine session
+  reading --> reading: listed row / start of another launch (rebinds) / stream call fails (backoff)
+  reading --> stopped: stop(session)
+  reading --> ended_L: exited / STREAM_UNSUPPORTED (launch L)
+  reading --> no_reader: gone / record no longer names the session
+  reading --> closed: stopAll
+  stopped --> reading: row read after the stop / start
+  ended_L --> reading: row of another launch / start
+  closed --> no_reader: open
+  no_reader --> [*]: body restart (memory only)
+```
 
 The marks are a guard. They protect against reading a closed or hibernated seat again from a stale row (a478b) and against restarting a reader that cannot read every tick over ssh. Self-exit: the stop mark by the next tick's read; the self-end mark by the session's next launch (a row or `start`), engine resume, or body restart. Nothing is refused.
 

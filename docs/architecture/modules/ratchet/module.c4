@@ -1,16 +1,93 @@
 model {
   ratchet = module 'Ratchet共通ルール評価' {
     description '版を固定した無改造の上流Ratchetと、BellTeam共通ルール（版付き）・固定設定・禁止ルールの閲覧・検証・更新の窓口（追加ルールは本体の state、検査後に原子的に保存）・警告専用ラッパー（既存フック上で上流の結果を保ち、外部待ちループの警告を足す）・Claude/Codex/Cursor/Antigravity向けread-only harness entries（Grokは読み込むClaude登録で同じラッパーに入る）。助言は警告、席を止める起動（approval-box-receive.mjs）と席を塞ぐCI待機（gh run watch、--watch）と、図先行の検査（5ハーネス×3OSの編集ツールで、持ち主moduleの図（README、移行済みの部品はmodule.c4かtodo startの表示も可）が未読、またはmodule.jsonに無いコードを拒否。読んだ記録はOS一時ディレクトリの席ごとの台帳）だけ拒否。CLIファイルへの書込と署名配布はモリー、main採用はエピネル、製品試験はセンチ、本番はトロニー'
+    metadata { stateless 'Each hook call is a new process that decides from files. It keeps only a per-session record of what was read or shown; the diagram gate state is owned by lattice.' }
+
     p_bellteam_harness_entries_v1_ratchet = port 'bellteam.harness-entries.v1 (ratchet)' { metadata { entry 'integrations/ratchet/harness-entries.json' } }
     p_bellteam_ratchet_rules_v1_ratchet = port 'bellteam.ratchet-rules.v1 (ratchet)' { metadata { entry 'integrations/ratchet/bin/bellteam-ratchet-rules.mjs' } }
     p_bellteam_ratchet_remote_v1_ratchet = port 'bellteam.ratchet-remote.v1 (ratchet)' { metadata { entry 'integrations/ratchet/bin/bellteam-ratchet-remote.mjs' } }
     p_seat_checks = port 'seat checks (ratchet)' { metadata { entry 'integrations/ratchet/bin/bellteam-ratchet.mjs' } }
+
+    wrapper = part 'Hook wrapper' {
+      description 'The hook every seat runs before a tool call: upstream verdict, read-before-write, release and bug-cause gates'
+      metadata { source 'integrations/ratchet/bin/bellteam-ratchet.mjs' }
+    }
+    core = part 'Shared gate and remote seats' {
+      description 'Diagram gate, reply shapes, read ledger, the remote terminal hook and its server side'
+      metadata { source 'integrations/ratchet/bin/bellteam-ratchet-remote.mjs' }
+    }
+    rules = part 'Rules CLI' { metadata { source 'integrations/ratchet/bin/bellteam-ratchet-rules.mjs' } }
+    release = part 'Install' {
+      description 'Fetches the pinned upstream and places a version under shared tools'
+      metadata { source 'integrations/ratchet/install.sh' }
+    }
+    checks = part 'Tests' {
+      metadata { source ['test/ratchet-evaluator.test.mjs', 'test/ratchet-rules-port.test.mjs', 'test/ratchet-remote.test.mjs', 'test/ratchet-diagram-gate.test.mjs'] }
+    }
+    ledger = store 'read ledger (OS temp dir, one file per session)'
+    custom = store 'custom-rules.md (Owner rules)'
+    versions = store 'installed versions (shared/tools/ratchet)'
   }
+
+  ratchet.wrapper -[calls]-> ratchet.core
+  ratchet.wrapper -[writes]-> ratchet.ledger { metadata { caller 'integrations/ratchet/bin/bellteam-ratchet.mjs#noteReads' } }
+  ratchet.wrapper -[reads]-> ratchet.ledger { metadata { caller 'integrations/ratchet/bin/bellteam-ratchet.mjs#readNoted' } }
+  ratchet.core -[writes]-> ratchet.ledger { metadata { caller 'integrations/ratchet/bin/bellteam-ratchet-remote.mjs#withRestrictionRule' } }
+  ratchet.core -[reads]-> ratchet.ledger { metadata { caller 'integrations/ratchet/bin/bellteam-ratchet-remote.mjs#withRestrictionRule' } }
+  ratchet.rules -[writes]-> ratchet.custom { metadata { caller 'integrations/ratchet/bin/bellteam-ratchet-rules.mjs#run' } }
+  ratchet.wrapper -[reads]-> ratchet.custom { metadata { caller 'integrations/ratchet/bin/bellteam-ratchet.mjs#ruleState' } }
+  ratchet.core -[reads]-> ratchet.custom { metadata { caller 'integrations/ratchet/bin/bellteam-ratchet-remote.mjs#judgeRules' } }
+  ratchet.release -[writes]-> ratchet.versions { metadata { caller 'integrations/ratchet/install.sh' } }
+
+  ratchet.wrapper -[wire]-> system.p_programs 'upstream ratchet hook' { metadata { caller 'integrations/ratchet/bin/bellteam-ratchet.mjs#main' } }
+  ratchet.wrapper -[wire]-> system.p_programs 'bash -n' { metadata { caller 'integrations/ratchet/bin/bellteam-ratchet.mjs#shellSyntaxIssue' } }
+  ratchet.wrapper -[wire]-> system.p_programs 'gh pr view, gh api graphql' { metadata { caller 'integrations/ratchet/bin/bellteam-ratchet.mjs#mergeIssue' } }
+  ratchet.core -[wire]-> system.p_programs 'upstream ratchet hook' { metadata { caller 'integrations/ratchet/bin/bellteam-ratchet-remote.mjs#judgeRules' } }
+  ratchet.core -[wire]-> system.p_programs 'git' { metadata { caller 'integrations/ratchet/bin/bellteam-ratchet-remote.mjs#probeRepo' } }
+  ratchet.rules -[wire]-> system.p_programs 'upstream ratchet lint' { metadata { caller 'integrations/ratchet/bin/bellteam-ratchet-rules.mjs#validate' } }
+  ratchet.release -[wire]-> system.p_internet 'download of the pinned upstream release' { metadata { caller 'integrations/ratchet/install.sh' } }
+  ratchet.core -[wire]-> integration.p_http_mcp 'POST /api/seat-mcp/ratchet from a remote terminal' { metadata { caller 'integrations/ratchet/bin/bellteam-ratchet-remote.mjs#terminalHook' callee 'src/seat-mcp.mjs#judgeRatchet' } }
 }
 
 views {
   view ratchet_function of ratchet {
     title 'Ratchet共通ルール評価'
     include *, * -> ratchet, ratchet -> *
+  }
+
+  dynamic view ratchet_tool_call {
+    title 'One tool call of a seat'
+    ratchet.wrapper -> system.p_programs 'the hook input to the upstream'
+    ratchet.wrapper <- system.p_programs 'a warning, a verdict or nothing'
+    ratchet.wrapper -> ratchet.ledger 'a read diagram is noted'
+    ratchet.wrapper -> ratchet.core 'diagram gate, restriction rule'
+    ratchet.wrapper -> system.p_programs 'syntax check of a silent shell command'
+  }
+
+  dynamic view ratchet_merge_gate {
+    title 'Before a pull request is merged'
+    ratchet.wrapper -> system.p_programs 'gh reads the checks'
+    ratchet.wrapper <- system.p_programs 'all green, or refused'
+  }
+
+  dynamic view ratchet_remote_seat {
+    title 'A tool call on a remote terminal'
+    ratchet.core -> system.p_programs 'git facts of the clone'
+    ratchet.core -> integration.p_http_mcp 'hook input and git facts'
+    ratchet.core -> ratchet.custom 'the server side reads the rules'
+    ratchet.core -> system.p_programs 'upstream judges'
+    ratchet.core <- integration.p_http_mcp 'the hook output as it is'
+  }
+
+  dynamic view ratchet_rules_edit {
+    title 'The Owner edits the prohibition rules'
+    ratchet.rules -> system.p_programs 'lint before saving'
+    ratchet.rules -> ratchet.custom 'replaced atomically'
+  }
+
+  dynamic view ratchet_install {
+    title 'A new version is placed'
+    ratchet.release -> system.p_internet 'pinned release, checked by sha256'
+    ratchet.release -> ratchet.versions 'new folder, current moved'
   }
 }

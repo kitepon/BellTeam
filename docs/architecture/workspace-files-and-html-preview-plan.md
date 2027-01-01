@@ -45,46 +45,7 @@
 
 ## 4. アーキテクチャとデータフロー
 
-```mermaid
-flowchart TB
-  subgraph Clients["4 クライアント（ラピ / アニス / ネオン）"]
-    App["Apple WKWebView / Windows WebView2 / Android WebView / Linux 既定ブラウザ"]
-  end
-
-  subgraph Gateway["web-gateway（アドミ）"]
-    GW["/api/* 転送 + WS Upgrade 中継（非 /api/* は 410 維持）"]
-  end
-
-  subgraph Workspace["workspace モジュール（ミルク）"]
-    Ticket["ワンタイム panel-ticket -> HttpOnly 短命セッション"]
-    Panel["共通 Web パネル（マルチタブ ハイライトエディタ / Diff / 検索 / ライブ枠）"]
-    FilesAPI["Workspace Files / Search / Git Diff API"]
-    Preview["隔離 HTML プレビュー (/api/workspace/preview/:token/*, sandbox opaque origin)"]
-    SendLine["選択行・Diff ハンク -> Bot 直接指示送信"]
-  end
-
-  subgraph Browser["browser モジュール（インク）"]
-    Router["Engine Router: (builtin | external) × (owner | shared | per_bot)"]
-    LiveWS["案A Live WS: Screencast + URLバー + タブ切替 + OAuth追従 + 文字流し込み"]
-    BMCP["seat-mcp: browser_* ツール（128席 待機メモリ増ゼロ）"]
-  end
-
-  subgraph Exec["実行・外部境界"]
-    LocalFS["ローカル: bellteam-seat-exec (uid 1000)"]
-    RemoteFS["リモート: terminals.runRemote (固定 SSH)"]
-    Sidecar["Chromium サイドカー (Xvfb + GUI Chromium, 4GiB, shm 1GiB, RFC1918遮断)"]
-    ChromeOps["chrome-ops-mcp（イサベル・外部実 Chrome）"]
-  end
-
-  App -->|"POST /api/workspace/panel-ticket -> open"| GW --> Ticket --> Panel
-  Panel --> FilesAPI --> LocalFS & RemoteFS
-  Panel -->|"sandbox='allow-scripts allow-downloads'"| Preview
-  Panel --> SendLine
-  Panel <-->|"WS /api/browser/sessions/:id/ws"| LiveWS --> Router
-  BMCP --> Router
-  Router -->|"builtin"| Sidecar
-  Router -->|"external"| ChromeOps
-```
+図は [workspace の図](modules/workspace/module.c4) と [browser の図](modules/browser/module.c4) が正本（`diagrams show`）。
 
 ---
 

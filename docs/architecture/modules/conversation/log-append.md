@@ -2,16 +2,7 @@
 
 [会話の保存責任](README.md#保存と実行結果の変換)と[全体図](../diagrams/README.md)に接続する。Owner指定のクラッシュ恒久修理はモリーが親/writerを持ち、読取固有部品はN102が持つ。
 
-```mermaid
-flowchart LR
-  Caller[Messenger / 状態・途中発言callback] --> Queue[同writerの追記を直列化]
-  Queue --> Tail[同FDの末尾1byteを確認]
-  Tail --> Boundary[非LF末尾ならLFを追加 / 元bytesは不変]
-  Boundary --> Write[1record JSON＋LFを追記]
-  Write --> Sync[file fsync / close]
-  Sync --> Notify[既onMessage / 保存後の通知]
-  Boundary --> Read[ConversationStore / 不正確定行の局所診断]
-```
+追記の順序: 呼び出し元(Messenger、状態・途中発言のcallback)の追記を同じwriterで直列化し、同じFDの末尾1byteを確認して、非LF末尾ならLFを足す(元のbytesは変えない)。1recordのJSON＋LFを追記し、fsync・closeした後で、既存のonMessage(保存後の通知)を呼ぶ。不正な確定行はConversationStoreが局所診断する。流れは[module.c4](module.c4)の view `conversation_d_log_append`。
 
 公開I/Oは既`append(record) -> Promise<void>`のまま。保存前のJSON化失敗・末尾読取失敗・write/fsync/close失敗はrejectし、onMessageへ到達しない。通知の同期throwは既保存を取り消さずrejectする。どの失敗も次の追記queueを永久拒否にしない。同writer以外の第二writerは生成せず、module交換の既writer lockを維持する。
 

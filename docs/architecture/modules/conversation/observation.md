@@ -4,28 +4,13 @@
 
 ## nativeの現在と、保存された回答
 
-```mermaid
-flowchart TD
-  Native["Aitermが観測する現在ターン"] --> Seat["SeatTurns<br/>5秒ごとに読む"]
-  Seat --> Watch["未観測で本体jobがないターンを追う"]
-  Watch --> Busy["処理中・合間の言葉を表示"]
-  Watch --> Words["表示済みの言葉と終了時刻を保持"]
-  Hook["CLI終了hookでThroughlineへ記録"] --> Pending["SelfTurns: 開始時pendingを最大4本まで並行read"]
-  Pending --> Batch["pending以外を公開observer-check<br/>256件かつUTF8 JSON 1MiB内で直列分割"]
-  Batch --> Validate["全結果のschema/id/順序/status/tokenを確認"]
-  Validate -->|"changed / resync / error"| Observer["既observer-read v2<br/>全page・固定throughを読む<br/>変わったBotは最大4本まで並行、状態の保存は1本ずつ(F34)"]
-  Validate -->|"unchanged"| Next["次chunk / 次巡"]
-  Observer --> Origin["self / 子の結果から始まったターンを選ぶ"]
-  Words --> Dedup["同じ回答の先頭と一致する分だけ除く"]
-  Origin --> Dedup
-  Dedup --> Answer["Owner会話へ回答を保存"]
-  Answer --> Saved["append成功後seen・全page後cursorを更新<br/>check時tokenと同じ原子stateへ保存"]
-  Saved --> Check["報告漏れの確認へ / 次chunk"]
-  Validate -->|"全体失敗・不正・取消"| Retry["旧cursor/token保持・未確定対象pending"]
-  Observer -->|"projection_pending / 失敗"| Retry
-  Saved -->|"state保存失敗"| Retry
-  Stop["stop: 同巡signalをabort"] --> Collect["現在のrunnerをstdio closeまで回収<br/>次Bot/page/chunkを開始しない"]
-```
+流れは[module.c4](module.c4)の`conversation_b_self_turns`。現在ターンの追跡（SeatTurns）は実行担当のコードで、自主ターンの回答の取込み（SelfTurns）とは別。
+
+- SeatTurnsはAitermが観測する現在ターンを5秒ごとに読み、未観測で本体jobがないターンを追う。処理中と合間の言葉を表示し、表示済みの言葉と終了時刻を保持する。
+- CLI終了hookがThroughlineへ記録する。SelfTurnsは開始時pendingを最大4本まで並行readし、pending以外を公開observer-checkへ256件かつUTF8 JSON 1MiB内で直列分割して渡し、全結果のschema/id/順序/status/tokenを確認する。
+- changed / resync / errorは既observer-read v2で全page・固定throughを読み、selfと子の結果から始まったターンを選ぶ。変わったBotは最大4本まで並行に読み、状態の保存は1本ずつ（F34）。unchangedは次へ進む。
+- 表示済みの言葉は、同じ回答の先頭と一致する分だけ除いてOwner会話へ保存し、その後に報告漏れの確認へ進む。
+- stopは同巡signalをabortし、現在のrunnerをstdio closeまで回収して、次のBot/page/chunkを開始しない。
 
 | 状態所有 | 関数と契約 | 失敗後の状態 |
 | --- | --- | --- |
@@ -83,18 +68,7 @@ Order: an older parent rejects the extra key and closes the channel. Roll out m1
 
 ## 報告が不足した時だけ、通常通知へ戻す
 
-```mermaid
-flowchart TD
-  End["直接・部屋・自主ターンの終了"] --> View["その時間内の会話記録から<br/>Owner表示と他Bot宛てを集める"]
-  View --> Missing{"Ownerへの表示が空か"}
-  Missing -->|"空で部屋以外"| Request["報告を通常notifyで依頼"]
-  Missing -->|"表示あり / 部屋"| Members{"他Bot宛てがありJev有効か"}
-  Members -->|"はい"| Judge["内容の反映と具体性をJevで判定"]
-  Members -->|"いいえ"| Finish["追加依頼なし"]
-  Judge -->|"不足"| Request
-  Judge -->|"充足"| Finish
-  Request --> Owner["回答はOwner画面へ<br/>この依頼は再判定しない"]
-```
+流れは[module.c4](module.c4)の`conversation_b_turn_report`。終了した直接・部屋・自主ターンの時間内の会話記録から、Owner表示と他Bot宛てを集める。Owner表示が空で部屋以外なら、報告を通常notifyで依頼する。それ以外で他Bot宛てがありJevが有効なら、内容の反映と具体性を判定し、不足なら依頼する。依頼への回答はOwner画面へ出て、この依頼は再判定しない。
 
 `TurnReports.afterTurn`は配送の終了を待たせないcallbackから呼ぶ。`turnView`は保存時間の幅で直接発言と途中経過を集める。メンバーへ送ったものに数えるのは、そのBotが他のメンバーへ送った直接発言だけで、自分宛ての記録（Approval Boxの通知がBot→同じBotで残る行）は数えない（2026-12-16、F10a）。部屋でsilentを守った場合を「表示なし」にしない。Jevのoutcome/substanceは0..1検証後、それぞれ0.35/0.5を使う。判定失敗はlogだけで依頼を送らない。`requestReport`はonTurnEndを渡さず、同じ報告要求の無限連鎖を作らない。
 
@@ -104,22 +78,7 @@ flowchart TD
 
 The report of an Owner turn must not reach the seat ahead of that turn's tool-image follow-up. Only execution knows whether a follow-up was queued, so the Owner turn hands its `onTurnEnd` to execution like every other delivery; conversation only makes it wait for the saved reply row. Scope: saved Owner deliveries (`DurableMessageReceipts.runSaved`, `record.from === 'user'`: Owner HTTP posts, Owner room posts).
 
-```mermaid
-sequenceDiagram
-  participant C as conversation (receipts + Messenger)
-  participant E as execution (turn)
-  participant T as image tray
-  C->>E: turn(..., onTurnEnd) then completion.then(finishUserTurn)
-  E-->>C: reply text
-  C->>C: save the reply row, resolve replySaved
-  E->>T: gemini-web only: flushTurn, one macrotask after the reply is returned
-  alt follow-up queued, or another turn holds the seat
-    E->>E: keep the pending startedAt, the follow-up's end reports
-  else nothing queued
-    E->>C: onTurnEnd({startedAt, endedAt})
-    C->>C: await replySaved, then TurnReports.afterTurn with endedAt = now
-  end
-```
+流れは[module.c4](module.c4)の`conversation_b_owner_report`。
 
 | Port | Contract | State owner | Failure |
 | --- | --- | --- | --- |

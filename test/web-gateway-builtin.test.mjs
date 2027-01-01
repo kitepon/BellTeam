@@ -203,3 +203,35 @@ test('実Owner HTTP builtinの202後に実子切替し完了GETへ反映、未�
     method, headers, ...(method === 'POST' ? { body: JSON.stringify({ versionId: 'builtin' }) } : {}),
   })).status, 403)
 })
+
+test('採用の書込が終わるまで次の版交換を断り、close後のreplaceは起動せずに断る', { timeout: 5000 }, async t => {
+  const entered = Promise.withResolvers(), release = Promise.withResolvers()
+  const f = await fixture(t), gateway = f.create({ writeAdoption: async () => { entered.resolve(); await release.promise; throw new Error('SYNTHETIC_WRITE') } })
+  await gateway.start()
+  const failing = assert.rejects(gateway.replace(signed), { message: 'GATEWAY_REPLACE_ROLLED_BACK' })
+  await entered.promise
+  await assert.rejects(gateway.replace('builtin'), /GATEWAY_UPDATE_IN_PROGRESS/)
+  release.resolve(); await failing
+  await gateway.close()
+  const count = (await f.children()).length
+  await assert.rejects(gateway.replace(signed), /GATEWAY_CLOSED/)
+  assert.equal((await f.children()).length, count)
+})
+
+test('戻した旧版がready確認に失敗しても復旧して配り直す', { timeout: 15000 }, async t => {
+  let unhealthy = 0
+  const backend = createServer((request, response) => {
+    if (request.url === '/healthz' && unhealthy-- > 0) response.statusCode = 503
+    response.end('{"authenticated":true}')
+  })
+  const f = await fixture(t, backend), gateway = f.create()
+  await gateway.start(); await gateway.replace(signed)
+  const port = gateway.address.port, entry = join(f.roots.builtin, 'src/http-gateway-entry.mjs')
+  // First start: no probe port, so the exchange falls back to stop-then-start. Second start: exits before ready.
+  const source = await readFile(entry, 'utf8'), marker = JSON.stringify(join(f.root, 'started'))
+  await writeFile(entry, `import { existsSync, writeFileSync } from 'node:fs'\nif (existsSync(${marker})) process.exit(1)\nwriteFileSync(${marker}, '')\n${source.replace(', probePort: probe.address().port', '')}`)
+  unhealthy = 1
+  await assert.rejects(gateway.replace('builtin'), { message: 'GATEWAY_REPLACE_AND_ROLLBACK_FAILED' })
+  while (await f.serving(`http://127.0.0.1:${port}`).catch(() => null) !== 'signed' || !gateway.pid) await new Promise(resolve => setTimeout(resolve, 100))
+  assert.equal(gateway.versionId, signed)
+})

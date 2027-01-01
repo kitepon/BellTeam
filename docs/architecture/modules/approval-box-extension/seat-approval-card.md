@@ -63,17 +63,7 @@ stateDiagram-v2
 
 ## Data flow
 
-```mermaid
-flowchart LR
-  Seat["seat (Aiterm blocked: tool approval)"] --> Watch["body watcher (Kiro)"]
-  Watch -->|"GET screen/approval: digest, choices"| Aiterm["Aiterm claude_approval / agent_approval"]
-  Watch -->|"file(): title, masked context, options, session_label"| Door["P1 decision port: the host's public Approval Box client (Kiro's backend)"]
-  Door --> Server["Approval Box (the host's own connector)"] --> Phone["Owner's Approval Box / BellTeam 決裁箱"]
-  Phone -->|"answer approve_once / deny"| Server --> Door
-  Watch -->|"read() every tick; fetched"| Door
-  Watch -->|"respond {decision, digest}"| Aiterm
-  Watch -->|"prompt gone: cancel()"| Door
-```
+No diagram here: a module draws only its own code, in its `module.c4`.
 
 ## What the 決裁箱 screens do with it (client rows follow, Kiro's contract first)
 

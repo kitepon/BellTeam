@@ -2,22 +2,9 @@
 
 Appleの審査が終わるたびに、審査用サーバー（main-server `/home/kite/BellTeam/runtime/apple-review/server`、Compose project `bellteam-review` の `bellteam`）から、審査員が残した端末番号・試しの購入記録・入力内容を消す。デモアカウント（Dex、別project）と審査用の設定は消さない。担当はラピ（審査用サーバーの運用。トロニー裁定 2026-11-19）。依頼元はミランダ（プライバシー統括、工程 privacy/f01-rapi）。
 
-## 機能図
-
-```mermaid
-flowchart LR
-  Sched["コマンド予定（BellTeamコンテナ、AIなし）<br/>毎時、Skyの review-state.py の終了コードを`ssh main-server`先へ渡す"] --> Run
-  ASC["Sky: integrations/asc/review-state.py<br/>appStoreVersions と reviewSubmissions の状態だけを読む<br/>0=審査なし 75=WAITING_FOR_REVIEW/IN_REVIEWあり 1=読めない"] --> Sched
-  subgraph Host["main-server runtime/apple-review/wipe/（git管理外、ここへ置く）"]
-    Run["run.sh &lt;終了コード&gt;"] --> Seen[("review-seen<br/>審査を見た印")]
-    Run --> Wipe["apple-review-wipe.mjs wipe|check"]
-    Wipe --> Last[("last-wipe.json<br/>消す前後の件数と最古mtime")]
-  end
-  Run -->|"stop → wipe → start → healthy待ち"| Srv["bellteam-review-bellteam-1"]
-  Wipe --> Data[("runtime/data・runtime/home")]
-```
-
 ## データの流れ
+
+部品と流れの図は[module.c4](../../../docs/architecture/modules/distribution/module.c4)の`distribution_review_wipe`。
 
 | 入力 | 処理 | 出力 |
 |---|---|---|

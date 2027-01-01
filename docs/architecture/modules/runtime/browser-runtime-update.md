@@ -13,20 +13,7 @@ Status: **design, not implemented**. The Update Center / container-updater side 
 
 ## Boundaries (function diagram)
 
-```mermaid
-flowchart LR
-  Starter[Owner on the update screen, or coordinator after Owner Approval Box approval] --> API[/api/updates plan and start: action restart on browser-runtime]
-  API --> Adm[admitJob: kind companion, moduleId browser-runtime]
-  Adm --> Hold[Body hold and drain: Kiro lease 180 s, Body-local]
-  Hold --> CU[container-updater: closed operation restart_companion, service bellteam-browser]
-  CU --> Svc[bellteam-browser recreated at the running Body pin, profiles volume kept]
-  Svc --> Probe[Body probe: /healthz and /v1/status build.imageDigest equals the pin]
-  Probe --> Ledger[job ready or failed in the job ledger, hold released]
-  Pin[running Body image: scripts/browser-sidecar-service.json] --> CU
-  Pin --> Row[inventory row browser-runtime: installed digest, pin, converged, actionRequired]
-  Status[/v1/status via browser monitor] --> Row
-  Swap[Body swap job, t2s] --> Svc
-```
+Flows: dynamic view `runtime_browser_restart` in [module.c4](module.c4).
 
 | Owner | Part |
 | --- | --- |

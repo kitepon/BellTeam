@@ -4,23 +4,15 @@
 
 ## 入口が違っても、受付と終了は別の時点
 
-```mermaid
-flowchart TD
-  Entry["直接会話・通話・部屋の投稿"] --> Prepare["会話側で検証<br/>本文と画像を保存"]
-  Prepare --> Job["配送jobを登録"]
-  Job --> Gate["停止と設定変更の完了を待つ<br/>受付条件を再確認"]
-  Gate --> Order["同じBotへの送信順序を守る"]
-  Order --> Native["Aitermへ入力を要求"]
-  Native --> Receipt["返却された受付をjobへ結ぶ<br/>停止結果と照合"]
-  Receipt --> Owner["観測者と回答担当を決める"]
-  Owner --> Status["runningを記録<br/>停止条件を再確認"]
-  Status --> Accepted["受付Promiseを返す"]
-  Accepted --> Wait["背景でターン終了を追う"]
-  Wait -->|"実追跡故障・受付根拠あり"| Tracking["failedと受付済み/完了不明を別々に保存"]
-  Tracking --> Projection["直接item / 部屋の宛先別deliveryTracking"]
-  Wait --> Result["担当する回答と配送結果を記録"]
-  Result --> Cleanup["一時画像とjobを片付ける"]
-```
+流れは [module.c4](module.c4) の `conversation_a_user_send` と [module.c4](module.c4) の `conversation_a_save_results`。入口は直接会話・通話・部屋の投稿。
+
+1. 会話側で検証し、本文と画像を保存する。
+2. 配送jobを登録し、停止と設定変更の完了を待って受付条件を再確認する。
+3. 同じBotへの送信順序を守ってAitermへ入力を要求する。
+4. 返却された受付をjobへ結び、停止結果と照合して、観測者と回答担当を決める。
+5. `running`を記録して停止条件を再確認し、受付Promiseを返す。
+6. 背景でターン終了を追う。実追跡の故障で受付の根拠がある時は、`failed`と受付済み/完了不明を別々に保存し、直接item / 部屋の宛先別`deliveryTracking`へ出す。
+7. 担当する回答と配送結果を記録し、一時画像とjobを片付ける。
 
 | 入口/caller | 会話側の実関数 | 受付後の仕事と失敗の返し先 |
 | --- | --- | --- |
@@ -30,21 +22,13 @@ flowchart TD
 | 通話bridge | `receiveCallBridge` | call session/event/seqを記録。失敗時も元記録を残しfailed/stoppedを追記。通話の戻り先は保存metadataで指定 |
 | BotからOwnerへの送信 | `sendmessage`のtarget=user分岐 | native処理なし。画像はこの入口の一枚契約、直接記録と通知で完了 |
 | Ownerの返信（任意`reply_to`） | `prepareUserTurn`/`receive`が原本を同じ会話から引いて引用snapshotを行に保存し、`userEnvelope`が同じsnapshotから本文へ足す。部屋の投稿はこの直接送信を宛先ごとに行う | 原本が無くても受付する。契約・図は[reply.md](reply.md) |
-| 部屋 | `RoomMessenger.sendroommessage` | 宛先を選び、宛先ごとに通常の直接送信。部屋には何も保存しない（統合ログは各メンバーの行の書込みで増える）。下図へ |
+| 部屋 | `RoomMessenger.sendroommessage` | 宛先を選び、宛先ごとに通常の直接送信。部屋には何も保存しない（統合ログは各メンバーの行の書込みで増える）。下の「部屋の投稿」の節へ |
 
 `recordUserReply`は、そのターンの空でない最終回答を新しい返信として一度保存する。ターン中にBotがOwnerへ送った行（`sendmessage` target=user、規範承認の通知）は独立した発言で、最終回答を置き換えない。以前の「明示返信を優先」はsend_user_message廃止（a116）で根拠を失い、承認通知が最終回答を消していた（a148、Z26 lab）。空回答を新しい発言にしない。この処理は通知の単なる表示callbackとは責務が違う。
 
 ### members予定から配送への既受付lease
 
-```mermaid
-flowchart LR
-  Scheduler["親scheduler: 同membersLeaseでclaim成功"] --> Messenger["sendmessage(input, {membersLease})"]
-  Scheduler --> Room["sendroommessage(input)"]
-  Room --> Messenger
-  Messenger --> Fresh["bots.refresh({membersLease}) / 同既受付profiles.read"]
-  Messenger --> Notify
-  Notify --> Execution["execution: live lease検証・既受付の継続"]
-```
+予定の流れは、親schedulerが同じ`membersLease`でclaimに成功した後、`sendmessage(input, {membersLease})`（部屋は`sendroommessage`経由）を呼ぶ。配送前の台帳refreshと`notify`へ同じleaseを渡し、executionがlive leaseを検証して既受付を継続する。
 
 第2内部引数の`membersLease`だけを呼出時に捕捉し、同じ参照をnotify optionsへ渡す。部屋の投稿は宛先ごとの通常の直接送信になるので、同じ規則に従う。入力本文/会話record/queue/通知文/返却へleaseを保存せず、第1引数の同名fieldから権限を作らない。第2引数省略時は従来のoptionsを保つ。leaseの実在/世代/相関と継続・終端はexecution/runtimeが検証し、会話はclone/再入場/finish/再送を行わない。既全体停止のadmitWork/requireAccessも維持する。ユーザーturn/過去配送の再開/通話の意味をこの予定接点で拡張しない。
 
@@ -58,21 +42,7 @@ flowchart LR
 
 ### 保存画像GETの読取り寿命
 
-```mermaid
-flowchart LR
-  Assembly["conversation-assembly: assets.openを親readerへ接続"] --> Caller["http-application-api.createApplicationApi"]
-  Caller --> HTTP["createConversationAssetsApi / GET message-images"]
-  HTTP --> Open["createConversationAssetReader / openConversationAsset: owner/file検証・O_NOFOLLOW・stat"]
-  Open --> Stream["FileHandle.createReadStream / autoClose: true"]
-  Stream --> Active{"responseは未終了か"}
-  Active -->|"destroyed / writableEnded"| Destroy
-  Active -->|"未終了"| Pipeline["stream.pipeline: sourceとresponseの終了を接続"]
-  Pipeline --> Response["HTTP response / 画像bytes"]
-  Response -->|"途中close・error"| Destroy["未完了sourceをdestroy"]
-  Destroy --> Closed["stream close / FileHandleを閉じる"]
-  Stream -->|"正常EOF"| Closed
-  Pipeline -->|"read error"| Closed
-```
+流れは [module.c4](module.c4) の `conversation_a_image_get`。`conversation-assembly`が`assets.open`を親readerへ接続し、`http-application-api.createApplicationApi` → `createConversationAssetsApi`（GET message-images） → `createConversationAssetReader` / `openConversationAsset`がowner/fileを検証して`O_NOFOLLOW`で開きstatする。streamは`FileHandle.createReadStream`（`autoClose: true`）。
 
 | DFD接点 | データと所有 | 終端 |
 | --- | --- | --- |
@@ -83,19 +53,7 @@ flowchart LR
 
 ### 対象Bot削除の保存境界
 
-```mermaid
-flowchart TD
-  Restore["members公開readRemovalStates / removals.read"] --> Ready["MessageAssets.initialize: 既receipt/退役Bot gate復元"]
-  Ready --> Admission["Bot save/saveAll受付 / 対象gate検査"]
-  Admission --> Accepted["readImageから最終writeまで同ownerの進行保存"]
-  Prepare["prepareBotAssetRemoval(botId)"] --> Closed["対象新保存を先に拒否 / 他Bot・user継続"]
-  Closed --> Drain["既受付保存を全てsettleまでdrain"]
-  Accepted --> Drain
-  Drain --> Lease["Bot/gate世代に束縛したopaque lease"]
-  Lease --> Rename["members: receipt / 退役rename / cleanup"]
-  Lease --> Cancel["同per-Bot直列fresh active/no intent/no retired判定"]
-  Cancel --> Same["cancelBotAssetRemoval: 同leaseだけ早期開放"]
-```
+削除境界では、対象Botの新しい保存を先に拒否し（他Botとuserの保存は続く）、既に受け付けた保存（`readImage`から最終writeまで）を全てsettleするまで待ってから、Bot・gate世代に束縛したopaque leaseを返す。membersはそのleaseの下でreceipt・退役rename・cleanupを行う。取消しはmembersの同じper-Bot直列化内のfresh判定（active / intentなし / 退役なし）を渡した時だけ、同じleaseを早期に開放する。
 
 factory option `readRemovalStates: () => Promise<{removals:[{botId:string,active:boolean,hasIntent:true,retired:boolean}]}>`をmembers facadeへ接続する。省略時も`bots.readRemovalStates()`を呼び、空一覧へ失敗を丸めない。構築時に一度読取りを開始し、`assets.initialize(): Promise<void>`とconversation.initializeが復元完了を待つ。初回読取前/失敗時はBot画像を受付せず、userは継続。restoreは既receipt/退役の読取結果だけでgateを閉じ、新しいtombstoneや削除副作用を作らない。active+retired/不正DTOは失敗。親の同じMessageAssetsをmodule交換で保持し、復元を繰り返して開けない。
 
@@ -103,20 +61,7 @@ factory option `readRemovalStates: () => Promise<{removals:[{botId:string,active
 
 ## 部屋の投稿は宛先を選んで通常の直接送信にする（ルームv2）
 
-```mermaid
-flowchart TD
-  Post["room.post (Owner / 予定)"] --> Check["部屋・送信者・本文・modeを検証<br/>全体停止ならここで止める"]
-  Check --> Mode{"mode"}
-  Mode -->|default| D["room.defaultBotId"]
-  Mode -->|member| M["targetBotId / targets (部屋のメンバーだけ)"]
-  Mode -->|all| A["memberIds全員"]
-  Mode -->|auto| J["room-routing: Jev(役割が一人に決まる時だけ)<br/>曖昧・低確信・エラー・OFF → defaultBotId"]
-  D --> Send["宛先ごとに通常の直接送信"]
-  M --> Send
-  A --> Send
-  J --> Send
-  Send --> Result["{ok, mode, recipients, routedBy, deliveries, failed?}"]
-```
+流れは [module.c4](module.c4) の `conversation_a_room_post`（予定は [module.c4](module.c4) の `conversation_a_room_schedule`）。`room.post`は部屋・送信者・本文・modeを検証し、全体停止ならここで止める。宛先はmode `default`が`room.defaultBotId`、`member`が`targetBotId` / `targets`（部屋のメンバーだけ）、`all`が`memberIds`全員、`auto`がJev（役割が一人に決まる時だけ。曖昧・低確信・エラー・OFFは`defaultBotId`）。宛先ごとに通常の直接送信をし、`{ok, mode, recipients, routedBy, deliveries, failed?}`を返す。
 
 | 段階 | caller/実関数 | 保存と失敗 |
 | --- | --- | --- |
@@ -131,18 +76,7 @@ flowchart TD
 
 原因（Enikk、トロニー再確認）: Ownerの部屋投稿は子の `userPost('user.post')` → 子の`messenger.userTurn`を通り、耐久受領が無かった。席が使用中（`BOT_AWAITING_USER` / `SEAT_TURN_RUNNING`、`not_started`）で断ると、execution が `failed` を書き、`queued`へ戻す持ち主が無く、行は配達失敗のまま残った（Marianへの01:04:21 JSTの投稿）。直接チャットの`user.post`は親の受領を通るので戻る。契約: Ownerのメッセージは、直接でも部屋でも、席が使用中という理由では`failed`にしない。`queued`のまま、実行中のターンの後、Body交換をまたいで届ける。
 
-```mermaid
-flowchart LR
-  Http["POST /api/rooms/:id/messages (Owner)"] --> Facade["親 roomMessenger.sendroommessage (directMessages.messenger を持つ層)"]
-  Facade -->|"from=scheduler"| Old["子 room.post (従来どおり)"]
-  Facade -->|"from=user"| Route["子 room.route: 検証・宛先・Jev (保存も送信もしない)"]
-  Route --> Each["宛先ごと: directMessages.messenger.enqueueUserTurn (executionSource捕捉)"]
-  Each --> Rcpt["DurableMessageReceipts.receive: 同ID direct JSONL queued + fsync"]
-  Rcpt --> Drain["drainTarget → dispatch (既存)"]
-  Drain -->|"BOT_AWAITING_USER not_started"| Wait["queued のまま; awaiting[target]; 失敗行0"]
-  Wait -->|"席のqueue change / 60秒 / Body swap後の起動"| Drain
-  Facade --> Result["postResult(route, 受領結果) = {ok, room, id, mode, recipients, routedBy, deliveries, failed?}"]
-```
+流れは [module.c4](module.c4) の `conversation_a_room_post`。親の`roomMessenger.sendroommessage`（`directMessages.messenger`を持つ層）が、`from=scheduler`は従来の子`room.post`へ、`from=user`は子`room.route`と宛先ごとの`enqueueUserTurn`へ分ける。
 
 | 口 | 所有者 | 入力 → 出力・状態 | 失敗 |
 | --- | --- | --- | --- |
@@ -167,16 +101,7 @@ Not done: 予定の部屋投稿（`scheduler`）は従来の子の経路のま�
 
 The owner-only `delivery.resume` and `delivery.closeLaunch` entries use the saved failed or unknown row and expected target launch. Content type and sender category do not determine recoverability: image, user, scheduler and call rows use the same saved-ID lookup. Authentication and actor capture stay in the parent; bridge peers gain no recovery authority. A missing row, any other status, or a missing target remains invalid. Resume is an explicit owner operation: it may send the saved input again even when execution cannot prove whether the earlier send was issued. With no execution bridge, an explicit resume dispatches the saved input through ordinary notify; that does not prove the earlier send was never issued. Legacy adapters retain their own execution-owned checks; conversation does not make those checks a universal no-replay precondition. The concrete parent receipt handling for this path is part of the execution integration contract.
 
-```mermaid
-flowchart LR
-  Owner[Authenticated owner / saved delivery ID and expected launch] --> Row[Messenger: original failed or unknown row and current target]
-  Row --> Close[closeDeliveryLaunch: same-ID execution close / no input or asset read]
-  Row --> Assets[resumeDelivery: load original saved image bytes]
-  Assets --> Reconcile[Execution: original request and expected generation]
-  Reconcile --> Notify[Normal notify / same delivery ID / saved envelope and call metadata]
-  Notify --> Status[Original row status and existing callbacks]
-  Close --> Original[Original failed or unknown row retained]
-```
+流れは [module.c4](module.c4) の `conversation_a_resume_delivery`。
 
 | Function / DFD edge | Ownership and contract |
 | --- | --- |
@@ -237,22 +162,7 @@ Two defects, two owners of the fix:
 | Owner → remote seat | 配達失敗, text lost too | Text and image travel in one `pty_send`; Aiterm refuses `image` for a terminal session (`REMOTE_IMAGE_UNSUPPORTED`, nothing typed), execution rethrows it as `BOT_IMAGE_UNSUPPORTED` and the receipt ends `failed` (a463). It protects no data and the text alone could be delivered, so it is a give-up guard (common rule `guards.remove-unnamed`). | Execution resends the same turn once without `image`, with one note line, until Aiterm lifts the refusal (task `a521-exec-image-fallback`, Kiro). Aiterm uploads the saved image to the terminal's temp folder and attaches it there, as for a local seat (task `a521-aiterm-remote-image`, Elegg). Conversation sends the same `{mime,data}` bytes as today; nothing changes in the saved record. |
 | Remote seat → Owner | `IMAGE_FILE_NOT_FOUND` | `callConversationTool` resolves the `image` path on the body (`resolveBotImagePath`) and `readImageBytes` opens it on the container's disk; a Mac path is not there. | A caller that is a remote seat (`isRemoteBot(bot)`: `terminalId` and `projectRoot`) names a path on its own terminal. the three conversation tools (`sendmessage`, `sendroommessage`, `respond_to_room`) skip `resolveBotImagePath` for such a caller and keep the path as given (the terminal's own form; a Windows `C:\x.png` is not absolute on the body). The shared resolver is unchanged, so `set_avatar`, which reads the body's disk, keeps its relative-path guard. The tool sends `image: { path }` as before: no new field. Every `MessageAssets` that saves a seat's image reads through one function, `seatImageReader` (`bot-image-path.mjs`; `MessageAssets` passes the saving owner to `readImage`): the parent's direct receipts (a seat's `sendmessage` takes this path, built in `conversation-assembly.mjs`), the legacy `conversation-services.mjs`, and the module child's effect `runtime.image.read`. It decides by the saving owner: a path image whose owner is a remote seat is not opened on the body but read on that seat's terminal: the effect calls `services.transport.readSeatImage(bot, path, 100 MiB)` (execution's Aiterm client call, task `a521-exec-image-read`), which uses Aiterm 0.70.97 `image_read` (aiterm-mcp `remote-terminal.md` R24: absolute path inside the seat's folder, the OS temp folder, `/tmp` or the uploaded-image folder; png/jpeg/gif/webp; chunked by `offset`/`length` <= 6 MiB because one MCP message must stay under 10 MiB; sha256 checked); the bytes then go through the existing `MessageAssets` save (type from magic bytes, 100 MiB cap, 0600/wx). Data images (`{mime,data}`) and local seats are untouched. |
 
-```mermaid
-flowchart LR
-  Owner["Owner app: images [{mime,data}]"] -->|POST /api/bots/:id/messages| Save["receive: MessageAssets.saveAll (body disk)"]
-  Save --> Run["runSaved: dispatch images {mime,data}"]
-  Run --> Exec["execution: temp file, pty_send image [server path]"]
-  Exec -->|"local seat"| Local["seat reads the path"]
-  Exec -->|"remote seat, Aiterm lifted (Elegg)"| Put["Aiterm: upload to the terminal temp folder, attach the remote path"]
-  Exec -.->|"old Aiterm: REMOTE_IMAGE_UNSUPPORTED"| Fallback["execution: resend once without image + note line (Kiro); no failed status"]
-  Seat["seat: sendmessage image=path"] --> Tool["callConversationTool"]
-  Tool -->|"local seat"| Read["resolveBotImagePath + readImageBytes on the body"]
-  Tool -->|"remote seat: image {path}, path on the terminal"| Eff["parent effect runtime.image.read: owner is a remote seat (Molly wires)"]
-  Eff -->|"transport.readSeatImage: Aiterm image_read on the seat's terminal (Elegg 0.70.97; client Kiro)"| Bytes["bytes"]
-  Read --> Assets["MessageAssets: magic bytes, 100 MiB, 0600/wx"]
-  Bytes --> Assets
-  Assets --> Row["row image:true, image_assets: apps unchanged"]
-```
+流れは [module.c4](module.c4) の `conversation_a_seat_image`。Ownerの画像は`POST /api/bots/:id/messages`で`MessageAssets.saveAll`が本体のdiskへ保存し、`runSaved`が`images {mime,data}`を渡し、executionが一時fileを作って`pty_send`の`image`にserver pathを渡す。ローカル席はそのpathを読む。
 
 Data flow: bytes live on the body (saved assets) or on the terminal (the seat's own file); they cross only through Aiterm's terminal-bound calls, never through the seat MCP (4 MiB body, no base64 from the model) and never by the body reading a terminal path directly. Failure handling: an Aiterm read refusal (not found, too large, not an image, not readable by the seat) is returned to the calling seat as the coded tool error (`IMAGE_FILE_NOT_FOUND`, `IMAGE_FILE_TOO_LARGE`, `IMAGE_FILE_INVALID`) with nothing stored; a body whose transport has no `readSeatImage` (or an Aiterm older than 0.70.97) answers `IMAGE_REMOTE_READ_UNAVAILABLE` (`conversation-parent-effects.mjs`); the transport maps Aiterm's `IMAGE_NOT_FOUND`/`IMAGE_TOO_LARGE`/`IMAGE_NOT_AN_IMAGE`/`IMAGE_PATH_INVALID`/`IMAGE_PATH_NOT_ALLOWED` to those names (the seat is told to ask the Owner, not told the file is missing). This changes no delivery state and adds no guard: nothing was accepted, so nothing is given up.
 
@@ -262,17 +172,7 @@ Product boundary (both products' diagrams): Conversation → Aiterm: `pty_send i
 
 peer行（`kind: "peer"`、ラベル「送り手 → 宛先」）の下に、相関図の線と同じ日本語の依頼要約を出す。要約は実行側（Kiro、`TeamBackgroundSummary`）が作る。会話はそれを peer 行へ保存して配るだけで、作らない。実行側の線は[current-work.md「Request summary」](../execution/current-work.md)。
 
-```mermaid
-flowchart LR
-  Send["messenger.notificationCallbacks(context=direct)<br/>即時の sendmessage / 持久受付 runSaved / resume が共通で onSummary を渡す"] --> Reg["native.#register: kinds に delivery.summary"]
-  Ready["実行: 要約が出来た (groupId = deliveryId)"] -->|"callback delivery.summary {text 1..200字、一行}<br/>配送ごとに高々一回"| Cb["native.dispatchCallback → onSummary"]
-  Reg --> Cb
-  Cb --> Rec["appendDeliverySummary: direct log に<br/>bellteam.delivery-summary.v1 {delivery_id, at, request_summary}"]
-  Rec --> Store["ConversationStore: summaries(delivery_id) 最初の一つ<br/>peerItem.requestSummary、両Botの画面"]
-  Rec --> Emit["dispatcher emit: all:true の timeline 通知"]
-  Rec --> Fan["RoomFanIn.record: rowsOf(summary) = その配送のpeer行<br/>同じ行IDで置き換え"]
-  Store --> Read["履歴 / SSE: requestSummary（無ければ項目なし）"]
-```
+要約の流れは [module.c4](module.c4) の `conversation_a_save_results`。即時の`sendmessage`・耐久受付の`runSaved`・`resume`は共通の`notificationCallbacks(context=direct)`で`onSummary`を渡し、`native.#register`の`kinds`に`delivery.summary`が入る。記録後はdispatcherが`all:true`のtimeline通知を出し、`RoomFanIn`は`rowsOf(summary)`（その配送のpeer行）を同じ行IDで置き換える。
 
 | 項目 | 内容 |
 | --- | --- |

@@ -17,35 +17,6 @@
 
 ## 2. 全体構造（2つの独立した目的）
 
-```mermaid
-flowchart LR
-  subgraph DAILY["軸2：日常の実装 PR（高速・自律・機械ゲート）"]
-    DEV["実装席 / 製品統括"]
-    RAT["Ratchet 決定論フック (main直push遮断 / 出荷前PR一覧確認)"]
-    CI["差分連動 CI + testgate (変更関係テストのみ実行 / 未配線穴ゼロ)"]
-    MAIN["main マージ (テスト赤・未追従は例外なく現場止血)"]
-    DEV --> RAT --> CI --> MAIN
-  end
-
-  subgraph GATE["軸1-B：出荷前の完成 RC（WIP=1 最終関門の置換）"]
-    RC["完成 RC 提出"]
-    GWAUDIT["gemini-web 総合監査席 (現行マリアン4段監査チームを段階置換)"]
-    ATTEST["attested_sha 発行 → 各ストア・本番出荷"]
-    RC --> GWAUDIT --> ATTEST
-  end
-
-  subgraph PARTNER["軸1-A：オーナー直轄の参謀・抜き打ち監査"]
-    OWNER["オーナー"]
-    GWPARTNER["gemini-web 参謀席 (壁打ち相談・統括監査・設計/修正PR作成)"]
-    OWNER <--> GWPARTNER
-    GWPARTNER -.->|"PR作成時は他席がレビュー"| RAT
-  end
-
-  MAIN --> RC
-  GWAUDIT -.->|"仕様縮小・層間ズレは現場へ即差し戻し"| DEV
-  GWAUDIT -.->|"外部ハード制約・方針変更のみ"| ABX["Approval Box (オーナー決裁)"]
-```
-
 ## 3. 軸1：`gemini-web` 席の本来の目的と「総合監査チーム」置き換え
 
 ### 狙い

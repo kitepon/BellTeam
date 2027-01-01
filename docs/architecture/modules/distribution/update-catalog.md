@@ -6,20 +6,6 @@ Why: the host updater listed releases through unauthenticated `api.github.com` (
 
 Contract (stable channel): the stable catalog is the release GitHub marks **Latest**. The catalog publisher sets Latest explicitly on every stable catalog release and reads it back; every other `updates-*` release (module formal releases, runtime closures) is created with `--latest=false`. Latest is therefore also the highest stable catalog tag, the selector the release list used and still uses as the fallback.
 
-```mermaid
-flowchart LR
-  Pub[publish-update-catalog prerelease=false] -->|gh release create --latest| Rel[stable catalog release]
-  Pub -->|read back: api releases/latest == tag AND fixed URL?fresh 302 -> tag| Gate{Latest is this tag?}
-  Gate -->|no| Fail[run fails: Owner/Molly re-mark Latest]
-  Others[module formal / publish-runtime releases] -->|--latest=false| NotLatest[never Latest]
-  Host[_refresh_catalog stable] -->|GET releases/latest/download/catalog.json?fresh=ns, first hop only| Loc[302 Location releases/download/TAG/catalog.json]
-  Loc --> DL[catalog + bundle + runtime-catalog from TAG, signature verification unchanged]
-  DL -->|verified + not older| Ok[refresh.json verified]
-  Host -.->|no redirect / bad Location / download, signature or ROLLBACK failure| API[fallback: api.github.com release list, highest tag]
-  API --> DL2[same download + verification] --> Ok
-  DL2 -.->|fails| Failed[refresh.json failed, accepted catalog keeps serving]
-```
-
 - Host (`scripts/container-update-host.py`): `latest_stable_tag()` reads only the first hop of `https://github.com/kitepon/BellTeam/releases/latest/download/catalog.json?fresh=<ns>` and takes the tag from the `Location` (`releases/download/updates-YYYYMMDDTHHMMSSZ/catalog.json`). All assets are then read from that one tag, so the catalog, bundle and runtime catalog always come from one release even if Latest moves mid-check. The one-off query is needed: on 2026-11-11 02:34Z the plain URL still redirected to the previous stable release 2.5 min after the new one was published, while the same URL with a query string redirected to the new one (a server-side cache, like the cached 504 in the retry section below).
 - (a) Latest serves an older catalog than the installed one: `install_catalog` keeps rejecting it (`HOST_UPDATE_CATALOG_ROLLBACK`; protection: never replace accepted state with an older catalog). The host then falls back to the release list once. If Latest is a release without `catalog.json`, the download 404s and the same fallback applies. The API is used only in these fault cases, not on every check.
 - (b) github.com release pages and downloads are web traffic, not the REST API: they are not counted against the 60/h REST quota and need no token. Our worst case is one check per minute while failing (1 redirect + up to 4 asset reads). Transient failures keep the existing 60 s retry of `fetch_publication`.
@@ -33,17 +19,6 @@ Impact: `scripts/container-update-host.py` (`latest_stable_tag`, `_refresh_catal
 ## Candidate channel for app-path body tests (class fix, Trony 2026-11-09)
 
 Why: a body could reach the app update path only after it was in the stable catalog, so "update over production's adopted modules" ran first in production. Constraint (Trony): use the public mechanism only, and never offer an untested body to users.
-
-```mermaid
-flowchart LR
-  Image[publish-server-image candidate index] -->|promote stage=candidate| Tag[ghcr :candidate only]
-  Tag --> Pre[publish-update-catalog prerelease=true / same signer workflow / container row == :candidate]
-  Pre --> GH[GitHub Release prerelease:true]
-  GH -->|channel=candidate| Test[test install: BELLTEAM_UPDATE_CHANNEL=candidate / app Update]
-  GH -.->|channel=stable ignores prerelease| Prod[production / unchanged]
-  Test -->|same BELLTEAM_UPDATE_CHANNEL| Modules[module-installer env -> ModuleUpdater config.channel]
-  Test -->|PASS| Stable[promote stage=stable :latest+:preview -> stable catalog]
-```
 
 - `scripts/update_catalog.py publication_candidates(records, channel)`: `stable` (default) keeps draft:false + prerelease:false; `candidate` also accepts prerelease:true. The newest tag wins over all listed rows (sorted by tag before the 10-row cut; GitHub's REST list order is not recency, 2026-11-10 Centi lab: the prerelease was the 14th catalog row and was dropped), so a later stable catalog supersedes a candidate one. The selector runs from the running body's image (`container-update-host.py _refresh_catalog` loads it from `code_root`), so the fix applies from a body that carries it.
 - The bundled container-updater writes `channel` from the install model's `BELLTEAM_UPDATE_CHANNEL` (compose default `stable`). Configs written before the channel existed have no `channel` key = stable. The module installer reads the same channel (2026-11-10, Centi lab FAIL: it always read stable, so a candidate module row could never be planned): `scripts/module-update-compose.mjs` copies only `BELLTEAM_UPDATE_CHANNEL` (`stable`|`candidate`, absent = no key) from the normal `bellteam` service environment into the `module-installer` service environment, and `module-update-service.py load()` puts it into the ModuleUpdater config as `channel` (absent = stable, any other value = `HOST_UPDATE_CHANNEL_INVALID`). `_refresh_catalog` already selects by `config.channel`. Like the container channel, it works from the body that carries it, because the installer runs from the body image.
@@ -66,18 +41,6 @@ From this change on:
 - Publisher re-verification (`check-update-catalog-publication.py`): each downloaded formal archive is checked against its own row: `check_archive(..., state=<row state>)` and `validate_*_archive(release, manifest, <row state>)` require row == signed manifest. Signature, source/signer, size/sha256 and formal-release checks are unchanged. `validate_members_source` / `validate_conversation_source` still check that main's own export matches its contract.
 - Installers and the running body keep the per-target guard: `check_archive` without `state` compares the manifest with the installing body's contract, and the container-update-host plan runs the body's own `assert*StateCompatibility` on the target row. That is where a state the body cannot read is refused (protection: no install over state the code cannot interpret), and only that target is refused.
 
-```mermaid
-flowchart LR
-  Row[published row state] --> Form{well formed?}
-  Form -->|no| Reject[catalog rejected]
-  Form -->|yes| Pub[publisher: signed archive manifest == row state]
-  Pub -->|mismatch| Refuse[refuse before signing]
-  Pub --> Sign[sign catalog]
-  Sign --> Plan[running body plan: row state == own consumer?]
-  Plan -->|no| One[refuse this target only]
-  Plan -->|yes| Install[installer: manifest == own contract] --> Done[install]
-```
-
 Impact: `scripts/web_gateway_artifact.py` (`state_form`; optional `state` on `validate_manifest`/`check_archive`, default unchanged), `scripts/update_catalog.py` (members/memory/conversation compatibility and archive checks; business imports `state_form`), `scripts/check-update-catalog-publication.py` (row state into the archive checks), tests of those artifacts. Callers of `check_archive` without `state` (installers, packagers, image probes) are unchanged. Installed bodies keep their old reader until the next body.
 
 ## Publisher preflight download: transient recovery, 2026-11-09 JST
@@ -89,20 +52,6 @@ Cause (Centi classified, Trony ruling): Web766 publisher run 42566309359 attempt
 
 `download` now repeats the request on the same URL and headers when the failure is transient: HTTP 408/425/429/500/502/503/504, or a network/timeout/truncated-read error. New attempts are scheduled with a 2 s backoff doubling up to 30 s, within a 240 s retry window measured from the first request. The last request retains the existing 30 s timeout, and the workflow retains its 10 min job timeout. Every other HTTP status (404, 401, 403, ...) is raised at once. Retry happens only before bytes are accepted; the byte cap, then `download_asset`'s size/sha256, then signature/archive/formal-release checks run unchanged on the bytes that arrived, and their failures are never retried. No API-only substitute URL, no rebuild/re-sign. When the window passes, the error is raised as before: the preflight refuses before signing (protection: never sign a catalog whose formal targets were not read), and the next ordinary publisher run from main is the exit.
 
-```mermaid
-flowchart LR
-  Req[GET fixed public URL] -->|2xx| Cap[byte cap]
-  Req -->|408/425/429/500/502/503/504, network, timeout, truncated| Wait{within 240 s?}
-  Wait -->|yes: sleep 2..30 s; release URL gets a one-off query| Req
-  Wait -->|no| Refuse[raise: refuse before OIDC/sign/upload]
-  Req -->|other HTTP status| Refuse
-  Cap -->|over| Refuse
-  Cap --> Identity[size + sha256 / signature / formal release]
-  Identity -->|mismatch| Refuse
-  Identity --> Sign[continue to OIDC attest + release]
-  Refuse -.->|next ordinary publisher run| Req
-```
-
 Impact: only `scripts/check-update-catalog-publication.py:download` and its test. Callers (`download_asset`, the GHCR token/manifest/blob reads in `main`) keep their signatures and checks; `gh api` release lookup, catalog schema, readers, state writers and other modules are unchanged. Owner line of this module corrected to Molly per the 2026-11-08 Owner ruling (Centi: product testing).
 
 ## Forward-compatible readers: unknown component rows, 2026-11-08 JST
@@ -110,16 +59,6 @@ Impact: only `scripts/check-update-catalog-publication.py:download` and its test
 Cause (Trony ruling, found by Centi at 20:38 JST): body 386de126's `validate_catalog` had a closed componentId list, so the signed catalog `updates-20261108T113402Z` with the new `work-graph` rows was rejected wholesale (`UPDATE_CATALOG_INVALID` → `HOST_UPDATE_PUBLICATION_UNCONFIRMED`). Every installed body kept its old catalog and could plan nothing, the f851a0be swap included.
 
 From the next body on, readers (`verify-update-catalog.py` in the root host/installer, through `validate_catalog`) skip a row whose `componentId` they do not know. The row must still be an object with a lowercase id. It is listed through `ignored` and is never planned or trusted. The signed bytes are accepted unchanged, so the row stays visible in the stored catalog. Known rows keep the full validation; a malformed known row still rejects the catalog. The publisher's preflight (`check-update-catalog-publication.py`) runs `strict=True`: an unknown or misspelt component, or a runtime row in the main catalog, is still refused before signing.
-
-```mermaid
-flowchart LR
-  Signed[signed catalog bytes] --> Rows{each release row}
-  Rows -->|known componentId| Full[full validation / any defect rejects the catalog]
-  Rows -->|unknown componentId| Skip[ignored: not planned, not trusted / noted]
-  Full --> Accept[accept catalog / unchanged bytes]
-  Skip --> Accept
-  Publisher[publisher preflight strict=True] -->|unknown| Refuse[refuse before signing]
-```
 
 Already installed bodies (386de126, f851a0be) keep the closed list. A new component row can be published only after the bodies that must read it carry this reader. Until then the supply order is: body first, then the new component's rows.
 
@@ -151,20 +90,6 @@ Preserve the other eight records, container target, all compatibility values and
 
 配布が非実行JSONのschema/固定publisher公式検証/正式発行、runtimeがroot受入と鮮度/失効state、integrationがread-only providerとUpdate APIを持つ。CI候補・単なるarchive署名を一般Updateへ昇格しない。公開発行と本番設置の成立は別の具体原本で確認する。
 
-```mermaid
-flowchart LR
-  Formal[正式採用した固定資材 / 互換 / 変更] --> Catalog[非実行update-catalog.v1]
-  Catalog --> Publish[main専用publish-update-catalog / 公式OIDC / 正式Release]
-  API[固定同repo Release一覧 / 未信頼selector] --> Fetch[固定名catalog + bundle / 上限付きsnapshot]
-  Publish --> Fetch
-  Policy[固定repoID / main / workflow / 既trustroot] --> Verify[公式gh / 同FD / 実subject SHA]
-  Pin[初回だけ承認済SHA/source/signer] --> Verify
-  Fetch --> Verify
-  Verify --> Identity[成功certificateだけからsource/signerを導出]
-  Identity --> Writer[runtime root受入 / 旧時刻拒否 / 失効union / 原子公開]
-  Writer --> Provider[integration read-only provider / publishedと理由]
-```
-
 catalog rootはschema/publishedAt/expiresAt/releases/revokedCatalogs。固定container/web-gateway/notifications、同platform重複不可、OCIは固定GHCR repo@digest、moduleは同repo正式Release archive/bundleのhash/sizeで固定する。source/version/互換/変更の供給と、現在稼働版/計画/実行結果を分ける。未知互換はnullで保持し、旧正式d9dの通知対応を捏造しない。
 
 公式検証はverify-update-catalog.py CATALOG BUNDLE EXPECTATION（初回catalogSha256/sourceCommit/signerCommit）又は固定--publisher CATALOG BUNDLE（常用）。未信頼JSONから期待値を作らず、固定policyで公式gh検証後の証明書/subjectから実SHA/source/signerを導出する。sourceとsignerを抽出できない証明や複数の異なるidentityは拒否。root通常file/同FD/bundle.json alias/秘密env不継承/既public trustrootを継承する。CLIは認証receiptだけを返し、採用stateを書かない。
@@ -183,28 +108,11 @@ Host収録の後続差分はEpi固定root-code-pathsの14entryを使い、bootst
 
 専用verify-container-updater-systemdは採用mainのsourceを照合し、使い捨てamd64 root/systemd VMだけでEpiの固定fixtureを実行する。actual Handler/worker launch_service、UID1001 peer、別service cgroup、受付stop後worker生存、同requestId読戻し、socket親inodeと対象unit/temp回収を原本へ保存する。engine・署名receipt・root prefixは人工、production entry load/実Docker/公式crypto/Host導入の証明にはしない。
 
-```mermaid
-flowchart LR
-  Main[採用main固定source] --> VM[専用root/systemd VM]
-  VM --> Fixture[runtime固定fixture / Handlerとworker]
-  Fixture --> Evidence[実peer1001 / 別cgroup / stop跨ぎ / 原本]
-  Fixture --> Cleanup[自分のunitとtempだけ回収]
-```
-
 ## membersだけの複合状態互換
 
 Rootのmembers catalog裁定に従い固定componentへmembersだけを追加する。既container/Web/通知のcompatibilityは既4key/型/意味のまま。membersだけnodeMajor=26/parentProtocol=1/stateSchema=null/containerUpdate=null/stateCompatibility=作者実6key-valueの厳密5keyを持つ。欠測/余剰/型変換/未知/部分一致を拒否し、架空stateSchema:1を与えない。
 
 producerは同固定sourceの作者state exportを照合し、membersの既正式Release assetをSHA-sizeまで実読取り、固定専用workflowの公式OIDCを確認してからarchive manifestとcatalog/consumerの互換6値/source/archを一致検査する。verifierは非実行JSONのまま、payload JSを実行しない。validate_members_archive(release,manifest,consumer_state)が計画時/交換直前にも使う固定の照合窓口。実state read-restoreを静的manifest検査へ置き換えない。
-
-```mermaid
-flowchart LR
-  Author[固定sourceの作者state export] --> Preflight[正式公開members資材 / SHA-size / 公式署名]
-  Archive[署名archive manifest] --> Bind[catalog・archive・consumerの同一6値]
-  Preflight --> Bind
-  Bind --> Catalog[membersだけ厳密5key / 元catalog SHA・対象digest]
-  Catalog --> Plan[Epi・Molly 計画時と交換直前に再照合]
-```
 
 旧consumerの未知component拒否を緩めない。新consumer/validator/root受入/provider/plan/module executorの同契約が供給された正式catalogだけを提供し、未対応はcapability false/計画無し・現稼働保持にする。今回source差分で正式catalog/Release/Host/本番は発行しない。
 

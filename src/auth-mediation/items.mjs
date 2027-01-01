@@ -1,11 +1,14 @@
 import { execFile } from 'node:child_process'
 
+// A failed re-read of these classes leaves a key that was readable usable for one more period (Sakura, 2027-01-01).
+const HELD_CLASSES = new Set(['no_token', 'token_unreachable', 'op_timeout', 'op_failed'])
+
 // The two fixed failures of an item read. Neither carries stderr, an argument or a value.
 export const itemNotFound = () => Object.assign(new Error('AUTH_ITEM_NOT_FOUND'), { code: 'AUTH_ITEM_NOT_FOUND' })
-export const itemUnreadable = opClass => Object.assign(new Error('AUTH_ITEM_UNREADABLE'), { code: 'AUTH_ITEM_UNREADABLE', opClass }) // op_failed | op_timeout | no_token
+export const itemUnreadable = opClass => Object.assign(new Error('AUTH_ITEM_UNREADABLE'), { code: 'AUTH_ITEM_UNREADABLE', opClass }) // op_failed | op_timeout | no_token | token_unreachable
 
 // One cache per child. A miss costs one `op item get` (the account limit is shared by every Bot).
-export function createItemCache({ runOp, now = Date.now }) {
+export function createItemCache({ runOp, now = Date.now, heldWaitMs = 2000 }) {
   const cache = new Map(), inflight = new Map()
   let epoch = 0
   // Requests for one item that arrive while its first read is running wait for that read (one `op item get`, not one per request).
@@ -13,7 +16,7 @@ export function createItemCache({ runOp, now = Date.now }) {
     const mine = epoch
     let out, fields
     try { out = await runOp(['item', 'get', name, '--vault', vault, '--reveal', '--format', 'json']) } catch (error) {
-      if (error?.code === 'AUTH_ITEM_NOT_FOUND') return null
+      if (error?.code === 'AUTH_ITEM_NOT_FOUND') { cache.delete(name); return null } // "no such item" is an answer: the held copy goes, whatever was flushed meanwhile
       throw itemUnreadable(error?.opClass ?? 'op_failed')
     }
     try {
@@ -23,19 +26,49 @@ export function createItemCache({ runOp, now = Date.now }) {
     } catch { throw itemUnreadable('op_failed') } // a parse error can quote the revealed output: never pass it on
     // Per key: an item field `cache_seconds` (whole seconds, 0 = never kept) decided by what the key protects; else the policy's. The lower-case label never leaves the module.
     const own = /^\d{1,5}$/u.test(fields.cache_seconds ?? '') && Number(fields.cache_seconds) <= 86400 ? Number(fields.cache_seconds) : undefined
-    if (mine === epoch && own !== 0) cache.set(name, { fields, at: now(), ttl: own }) // a flush during the read drops its result
+    if (own === 0) cache.delete(name)
+    else if (mine === epoch) cache.set(name, { fields, at: now(), ttl: own }) // a flush during the read drops its result
     return fields
   }
   return {
+    // {fields, hit} or, from an expired entry whose re-read is slow or failing, {fields, hit: true, stale: op_class | 'read_running'}.
     async get(name, vault, ttlSeconds) {
+      const asked = epoch // taken right after the caller's grant check: any flush from here on ends a held answer for this request
       const hit = cache.get(name)
       if (hit && now() < hit.at + (hit.ttl ?? ttlSeconds) * 1000) return { fields: hit.fields, hit: true }
-      const waiting = inflight.get(name)
-      if (waiting) { const fields = await waiting; return fields && { fields, hit: true } }
-      const task = read(name, vault, ttlSeconds).finally(() => { if (inflight.get(name) === task) inflight.delete(name) }) // a flushed read must not delete a newer read's entry
-      inflight.set(name, task)
-      const fields = await task
-      return fields && { fields, hit: false }
+      let running = inflight.get(name)
+      const joined = Boolean(running)
+      if (!running) {
+        const started = running = { since: performance.now() }
+        // Settled even when nobody waits any more: a held answer may leave before the read ends.
+        running.done = read(name, vault, ttlSeconds)
+          .then(fields => ({ fields }), error => { const entry = cache.get(name); if (entry) entry.stale = error.opClass; return { error } })
+          .finally(() => { if (inflight.get(name) === started) inflight.delete(name) }) // a flushed read must not delete a newer read's entry
+        inflight.set(name, running)
+      }
+      // Judged when the answer is given, not when the read starts.
+      const held = () => {
+        const entry = cache.get(name)
+        return asked === epoch && entry && now() < entry.at + 2 * (entry.ttl ?? ttlSeconds) * 1000 ? entry : null
+      }
+      const stale = entry => ({ fields: entry.fields, hit: true, stale: entry.stale ??= 'read_running' })
+      const before = held()
+      if (before?.stale) return stale(before) // already answering from the held copy: no wait while the read goes on
+      let result
+      if (before) {
+        let timer
+        result = await Promise.race([running.done, new Promise(resolve => { timer = setTimeout(resolve, Math.max(0, heldWaitMs - (performance.now() - running.since))) })])
+        clearTimeout(timer)
+        const entry = !result && held()
+        if (entry) return stale(entry)
+      }
+      const { fields, error } = result ?? await running.done
+      if (error) {
+        const entry = held()
+        if (entry && HELD_CLASSES.has(error.opClass)) return stale(entry)
+        throw error
+      }
+      return fields && { fields, hit: joined }
     },
     flush: name => { epoch++; if (name) { inflight.delete(name); cache.delete(name) } else { inflight.clear(); cache.clear() } },
   }

@@ -94,31 +94,11 @@ Nothing about the other conversation (existence, text, sender) is returned or sa
 
 Tronie's ruling 2026-11-21 11:0x JST: the quote line shows raw Markdown marks (`**` and the like) on all five clients, because each draws `reply_to.text` as it is. The server now serves `reply_to.text` as plain readable text on every read (`webMessage`, `plainQuoteText`), so old replies are fixed too and no client changes. Removed: emphasis (`**`, `__`, `*`, `_`, `~~`), inline code backticks and the fence lines of code blocks (the code stays), heading `#`, blockquote `>`, list markers (`-`, `*`, `+`, `1.`, `1)`), links `[t](u)` to `t` and images `![alt](u)` to `alt`. Line breaks stay. Snake_case words, a lone `*` and `2*3*4` stay as they are. What is saved is unchanged: the snapshot on the row, `range` (it refers to the original's own text), what the Bot reads (`replyNotice`), and copy and forward of the original message, which keep the original text.
 
-```mermaid
-flowchart LR
-  Saved["saved row: reply_to.text as selected (raw)"] --> Serve["webMessage: plainQuoteText"]
-  Serve --> Apps["five clients draw reply_to.text as served"]
-  Saved --> Bot["replyNotice: Bot reads the saved text"]
-```
+Flow: view `conversation_c_reply` in [module.c4](module.c4).
 
 ### The quote while the reply is being written (Windows, Linux, Android)
 
 The server's read does not reach the quote a client builds itself. `BellTeam.Core` `ReplyReference.Local` applies the same rule as `plainQuoteText` to the shown `Text`, so the bar and the unsent card read like the sent quote. The selection sent as `reply_quote` stays exact.
-
-#### Local quote function
-
-```mermaid
-flowchart LR
-  Pick["pick a message or a part"] --> Local["ReplyReference.Local: plain readable text"] --> Show["reply bar and unsent card"]
-```
-
-#### Local quote data flow
-
-```mermaid
-flowchart LR
-  Raw["message text or selection (raw)"] --> Cut["first 300 code points"] --> Plain["same rule as plainQuoteText"] --> Text["ReplyReference.Text (shown only)"]
-  Sel["QuoteSelection (raw)"] --> Request["reply_quote of the request"]
-```
 
 #### Local quote state
 
@@ -236,91 +216,33 @@ Original not available: `これは過去の発言の一部への返信ですが�
 - Failures: malformed `reply_quote` → 400 `REPLY_QUOTE_INVALID` before anything is saved; a selection that is not found in the original, an unreadable original or another conversation's id never refuse the post.
 - shortcut: matching is exact on the raw text (no CRLF, width or markup normalization), upgrade to normalized matching if clients report selections that never locate.
 
-```mermaid
-flowchart LR
-  Select["Owner selects text, 引用して返信"] --> Send["POST {message, reply_to, reply_quote{text, start?}}"]
-  Send --> Check["HTTP: shape check, 400 REPLY_QUOTE_INVALID"]
-  Check --> Resolve["Messenger / RoomMessenger: original row of the same conversation"]
-  Resolve --> Locate["locateQuote: hint, then first occurrence"]
-  Locate --> Snap["snapshotReply: text<=300, part:true, range?"]
-  Resolve -->|"not usable"| Snap
-  Snap --> Row["row.reply_to"]
-  Row --> Notice["replyNotice: part block"]
-  Row --> History["history item reply_to: draw text, jump, highlight range"]
-```
+Flow: view `conversation_c_reply` in [module.c4](module.c4).
 
 ## Function map
 
 New/changed items are marked. Everything else is today's code.
 
-```mermaid
-flowchart TD
-  subgraph Clients["Web / Apple / Windows / Linux (a269-a272)"]
-    Pick["pick an item, send {message, reply_to}"]
-    Draw["draw quote from item.reply_to, tap = jump by id"]
-  end
-  subgraph Http["http-conversation-api / http-room-api"]
-    Val["CHANGED validate reply_to (string, 1..200, no NUL) -> 400 REPLY_TO_INVALID<br/>and reply_quote {text, start?} -> 400 REPLY_QUOTE_INVALID"]
-  end
-  subgraph Ipc["conversation facade / child"]
-    Fac["CHANGED conversation-facade user() and room post pick reply_to"]
-    Req["CHANGED requests.mjs: user.post, user.turn, room.post allow optional reply_to (id)"]
-    Disp["dispatcher passes params unchanged"]
-  end
-  subgraph Direct["direct path"]
-    Recv["CHANGED DurableMessageReceipts.receive: allowed key reply_to,<br/>resolve snapshot before saveReceipt"]
-    Prep["CHANGED Messenger.prepareUserTurn (legacy/onboarding path): same resolve"]
-    Rec["CHANGED Messenger.record: optional reply_to field"]
-    Env["CHANGED userEnvelope / directEnvelope: replyNotice(record.reply_to)"]
-    Dsp["direct-receipt-assembly dispatch: passes record.reply_to to userEnvelope"]
-  end
-  subgraph Room["room path"]
-    RM["RoomMessenger.sendroommessage: picks recipients; each gets the direct post above (room-v2)"]
-  end
-  subgraph Reply["NEW src/reply-reference.mjs"]
-    Valid["validReplyTo(value)"]
-    Snap["snapshotReply(id, source, quote) -> reply_to snapshot (300 cp, part, range)"]
-    Locate["locateQuote(originalText, quote) -> range | none"]
-    Notice["replyNotice(reply_to) -> prompt block"]
-  end
-  subgraph Lookup["lookup of the original (read only)"]
-    SQ["NEW ConversationStore.quoteSource(botId, id)"]
-    RQ["RoomRegistry.quoteSource(roomId, id) via RoomTimeline (unified log)"]
-  end
-  subgraph Read["history projection"]
-    MI["CHANGED conversation-store messageItem: reply_to"]
-    WM["webMessage: unchanged, copies keys"]
-  end
-  Pick --> Val --> Fac --> Req --> Disp
-  Disp --> Recv & Prep & RM
-  Val --> Valid
-  Recv & Prep --> SQ --> Snap
-  Snap --> Locate
-  RM --> RQ --> Snap
-  Snap --> Rec
-  Snap --> RM
-  Rec --> Env
-  Dsp --> Env --> Notice
-  Rec --> MI --> WM --> Draw
-```
+Flow: view `conversation_c_reply` in [module.c4](module.c4).
+
+| Where | What |
+| --- | --- |
+| Web / Apple / Windows / Linux (`a269`–`a272`) | pick an item and send `{message, reply_to}`; draw the quote from `item.reply_to`, tap = jump by id |
+| `http-conversation-api` / `http-room-api` | CHANGED: validate `reply_to` (string, 1..200, no NUL) → 400 `REPLY_TO_INVALID`, and `reply_quote {text, start?}` → 400 `REPLY_QUOTE_INVALID` |
+| `conversation-facade` / child | CHANGED: the facade's `user()` and room post pick `reply_to`; `requests.mjs` `user.post`, `user.turn`, `room.post` allow the optional `reply_to` (id); the dispatcher passes params unchanged |
+| `DurableMessageReceipts.receive` | CHANGED: allows the key `reply_to` and resolves the snapshot before `saveReceipt` |
+| `Messenger.prepareUserTurn` (legacy/onboarding path) | CHANGED: the same resolve |
+| `Messenger.record` | CHANGED: optional `reply_to` field |
+| `userEnvelope` / `directEnvelope` | CHANGED: `replyNotice(record.reply_to)`; `direct-receipt-assembly` `dispatch` passes `record.reply_to` to `userEnvelope` |
+| `RoomMessenger.sendroommessage` | picks the recipients; each gets the direct post above (room-v2) |
+| NEW `src/reply-reference.mjs` | `validReplyTo(value)`; `snapshotReply(id, source, quote)` → `reply_to` snapshot (300 code points, `part`, `range`); `locateQuote(originalText, quote)` → range or none; `replyNotice(reply_to)` → prompt block |
+| lookup of the original (read only) | NEW `ConversationStore.quoteSource(botId, id)`; `RoomRegistry.quoteSource(roomId, id)` via `RoomTimeline` (unified log) |
+| history projection | CHANGED: `conversation-store` `messageItem` adds `reply_to`; `webMessage` copies the keys |
 
 Public surface after the change: the two HTTP POST bodies gain `reply_to`; history items gain `reply_to`; the module exports `reply-reference` helpers. No MCP tool, SSE event, queue item, status or execution port changes.
 
 ## Data flow
 
-```mermaid
-flowchart LR
-  Owner["Owner client"] -->|"POST {message, reply_to}"| HTTP["HTTP handler: shape check only"]
-  HTTP -->|"reply_to id"| Child["conversation child: Messenger / RoomMessenger"]
-  Child -->|"read by id, same conversation only"| Source["direct-messages.jsonl view / room messages view"]
-  Source -->|"original row"| Child
-  Child -->|"snapshot {sender, at, text<=300, image?}"| Row["new row with reply_to"]
-  Row -->|"append, fsync"| Log["logs/direct-messages.jsonl"]
-  Row -->|"replyNotice(snapshot) + body = one string"| Transport["execution transport.turn / notify"]
-  Transport --> Bot["Bot turn"]
-  Log -->|"project, reply_to unchanged"| Page["history page / export"]
-  Page --> Owner
-```
+Flow: view `conversation_c_reply` in [module.c4](module.c4).
 
 | Datum | Owner / writer | Readers | Lifetime |
 | --- | --- | --- | --- |

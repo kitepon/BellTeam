@@ -4,24 +4,7 @@
 
 標準Dockerと公開install.shだけで同imageの専用Compose serviceを導入する。別Host-image/sourceの選択、Host sudo/package/unit/daemon変更、Docker socketは要求しない。本体container全体更新は[専用service](container-update-bundled.md)へ分け、このmodule serviceへDocker socketを与えない。
 
-```mermaid
-flowchart TD
-  Install[公開install.sh / .env / Compose標準追加構成] --> Normal[通常bellteamと追加service / 既control RO]
-  Install --> Backend[同imageのmodule-installer service]
-  Normal --> Socket[同projectのsocket volume / normal RO]
-  Socket --> Capacity[Shared Server / 16 active handlers / wait for slot]
-  Capacity --> Backend
-  Backend --> Ledger[root private ledger / 同UUID plan-start-get]
-  Backend --> Get[get / ledger排他解放後の原本再読]
-  Get --> Ledger
-  Backend --> Catalog[公式catalog取得 / 既verifier・鮮度・失効]
-  Ledger --> Worker[独立process / 実PID出生・元要求claim]
-  Worker --> Verify[公式archive / 既署名・runtime・inventory検証]
-  Image[選択した正式同source image / app reader] --> Verify
-  Verify --> Store[同private volume RW / code・receipt配置]
-  Store --> Normal
-  Normal --> Exchange[親prepareRelease / 対象moduleだけ交換]
-```
+Flows: dynamic view `runtime_module_install`, `runtime_module_termination` in [module.c4](module.c4).
 
 公開NDJSONのcapabilities/catalog/plan/start/getとmoduleInstallProtocol:1を維持する。capabilitiesのsupportedはcontainer全体更新用でfalse、moduleInstallSupportedでmodule能力を明示する。runtime clientは新しい明示値を優先し、旧Hostのみsupportedへfallbackする。HTTP/operation ledgerを新しく二重実装しない。
 
@@ -32,7 +15,6 @@ workerは同IDを一回claimし、実process出生と永続ACK後だけaccepted�
 getは[既HostUpdaterの台帳待機契約](container-update.md#実行保存と異常)を共用する。正常なworker書込みとの短い競合では排他解放を待ち、最新原本を読む。既通信期限やworker消失によるunknownと、設置後の親module交換は分けて保持する。
 
 catalog/署名/公開codeの既verifierと既固定component installerを使い、全体保守の排他やroot所有境界を保持する。まず既正式usage1249の導入/交換までを先行受入し、全module/3OS全群を待ち条件にしない。局所試験は新しいbackendと直結client/installer/Composeだけ、Docker製品受入はセンチが公開導入→通常利用→module単品更新で確認する。
-
 
 固定entryは`/app/scripts/module-update-service.py`、モデル生成は`/app/scripts/module-update-compose.mjs`。backendモデルは凍結normalのbellteamから同image ID・同project・選択private volumeだけを使って生成し、利用者の任意service/command/envをroot serviceへ転送しない。normalの追加serviceは保持し、生成する`module-installer`名との衝突を拒否する。保守/Cursorのimage選択はbellteamを明示する。package-serverの明示収録と既image CIのpath filterに含める。
 
@@ -46,16 +28,6 @@ archive readerは選択した正式image内の`/app/scripts/install-web-gateway-
 
 Root横断契約 `same-install-id-reconciliation-contract-20261104.md`の意味で、元operationのunknownとは別にroot-owned追補receiptを持つ。commonの既Owner認証→private client→peer1001の既Unix境界だけから明示inspect/closeを受け、通常get/readは既耐久結果だけを返す。元planはID/target/storage証拠で、期限切れplanを権限にしない。親のfresh認可/decisionとclosed証拠を照合し、本番は別正式供給/製品/Root発行を要する。
 
-```mermaid
-flowchart LR
-  Common[共通Owner認可と同public-ID decision] --> Inspect[元IDと原unknown SHA / 既排他下の検査と追補保存]
-  Inspect --> Receipt[root追補receipt / content hash / 原本不変]
-  Receipt --> Read[readInstallReconciliation / 既receipt読取だけ]
-  Read --> Common
-  Common --> Fence[close_without_activation / 原作用発行不明0を検査]
-  Fence --> Store[元IDの耐久fence / 旧Start再発行不可]
-```
-
 inspectionはworker/ledger/private保守/component installer排他と元storage本人性を検査し、固定execution targetだけのroot immutable receipt/manifest/payload inventory/hashを読取る。既component直下に未所有stageがあれば削除せずunconfirmed。incoming cacheの存在を設置成功にしない。placement verified_present/absent/unconfirmed、quiescence confirmed/busy/unconfirmedを分ける。原operation/install receiptのbytes・理由・時刻を保持し、照合をcompletedへ投影しない。新口未完成の間は公開capabilityを広告しない。commonだけが別の明示consumeと公開副資源/busy解消を所有する。
 
 ### inspection先行I/O v1
@@ -67,7 +39,6 @@ placement=`verified_present|absent|unconfirmed`、quiescence=`confirmed|busy|unc
 hashは全階層のobject keyを辞書順へ整列し、compact JSON/UTF-8/非ASCII非escape/末尾LF一つをSHA256する。target hashは元plan.target全体、storage hashは元plan.expected.privateVolumeと実bindingの一致したobject、runtime current hashは検査時のinspect_current object。`src/container-update-client.mjs`は`validateInstallReconciliation(envelope)->boolean`と`installReconciliationHash(value)`をexportし、共通が閉validator/hashを再利用できる。これは入力DTO/hashからOwner権限を作る口ではない。
 
 初回版はinspect/readと以下のclose/fenceだけを実装し、recover/consumeは未提供。normal read/get/snapshotが検査を起動せず、原unknown/receiptを変更しない条件は全工程で維持する。
-
 
 ### fresh明示close/fence I/O v1
 
@@ -101,18 +72,6 @@ Fixed file: `state/operations/<original UUID>/worker-termination-successor-<curr
 
 The source-specific filename and its `.pending` staging alias are owned solely by this issuer. Write/fsync0600 complete pending bytes, link exclusively to final, remove pending and fsync the directory. Under the same locks, a later explicit inspect can remove only this reserved trusted pending alias: if linked to final both must identify the same inode with exactly two links; otherwise pending has one link. This recovers an interrupted publication without partial final bytes or overwriting any immutable record. Read/finalize paths never perform that recovery or write. Existing final records are validated/reused with their original issuedAt and directory fsynced by inspect.
 
-```mermaid
-flowchart LR
-  Inspect[Fresh authorized inspect / original locks] --> Original[Validate complete immutable predecessor]
-  Current[Trusted official source / actual storage] --> Original
-  Original --> Successor[Separate immutable current-bound successor]
-  Successor --> Evidence[Existing20-key receipt / predecessor+successor commitment]
-  Evidence --> Claim[Common original-ID close ownership / one claim]
-  Claim --> Final[Runtime final locks / existing successor read only]
-  Final --> Fence[Original-ID durable fence]
-  Fence --> Save[Common matching completion / history stays unknown]
-```
-
 The existing receipt's evidenceSha256 commits `workerTerminationSha256 = hash({predecessorSha256,successorSha256})` on the successor path; same-source evidence remains unchanged. Public20-key receipts and exact2-/3-key POST bodies do not change. Final checks revalidate existing successor, original/current/storage/placement, decision/catalog/recovery absence and one fence. These Python files require a new formal server image and matching module-installer adoption; no live source patch or implicit full-install termination-helper replay is part of this contact.
 
 ```mermaid
@@ -130,27 +89,7 @@ stateDiagram-v2
 
 ### Fence read and plan retention (B-1, 2026-11-08)
 
-```mermaid
-flowchart LR
-  Plan[plan: prune expired plans] --> Keep[keep plans of pointer ops AND every non-terminal op]
-  Switch[termination bridge: scan all ops] --> Fenced{unknown + fence?}
-  Fenced -- yes --> Read[read fence: original operation bytes/hash + fence envelope; plan not read]
-  Fenced -- no, unknown --> Origin[reconciliation_origin: plan retained above]
-  Read --> Skip[closed op excluded from pending]
-```
-
 Termination locks (a114f, 2026-11-19): after the walk the switch takes `worker.lock` without waiting (held = a worker job or a reconciliation inspection/proof is running: refuse `HOST_UPDATE_BUSY`, nothing stopped), then `ledger.lock` **waiting**. Every ledger reader (the module service's job and status reads behind `GET /api/updates`) holds `ledger.lock` exclusively for a few milliseconds, and the switch runs while the old body still serves; a non-blocking take there failed the production Z114 body swap with `HOST_UPDATE_BUSY` although no module job was open. Lock order stays worker → ledger, the same as the module worker and the inspection, so the wait cannot deadlock; the installer's 1800 s deadline bounds it.
-
-```mermaid
-flowchart LR
-  Walk[ledger walk: a non-terminal op that is not unknown+fenced] -->|HOST_UPDATE_BUSY| Refuse[refuse, nothing stopped]
-  Walk --> Worker{worker.lock free?}
-  Worker -- no: job or inspection --> Refuse
-  Worker -- yes --> Ledger[ledger.lock: wait for the short reader]
-  Ledger --> Same{operations unchanged?}
-  Same -- no --> Changed[HOST_MODULE_ORIGINAL_CHANGED]
-  Same -- yes --> Stop[stop and remove the old module-installer]
-```
 
 A durable fence is bound to the original operation raw SHA, requestId and planId (taken from the operation itself), so `read_install_reconciliation_fence` validates it without the saved plan. Plan pruning keeps every plan referenced by a non-terminal (unknown) operation, since reconciliation and the termination bridge read it. Cause: production op 53d582f5 had a fence, but its expired plan 5cd4bfd1 had been pruned by a later module plan. The bridge's fence read then raised an uncoded FileNotFoundError (`HOST_MODULE_TERMINATION_UNCONFIRMED`), which blocked the body swap before any stop.
 
@@ -159,19 +98,6 @@ A durable fence is bound to the original operation raw SHA, requestId and planId
 ## 正規切替時の元worker終端bridge
 
 Root 2026-11-05採用契約。旧worker namespaceを新版namespace不一致だけで終端扱いしない。公開install.shが選択した同正式imageのmodule-worker-termination.pyだけを短命helperとして起動する。固定helper modelはmodule-update-compose.mjs --termination-helperがnormalのproject/image/private volumeと検証済data/home同親runtimeから導出し、ledger/privateと固定Docker socketだけをmountする。通常module-installer/本体にはDocker socketを追加しない。helperのDocker権限は既公開installerと同等であり、一般利用者向けRPCは追加しない。
-
-```mermaid
-flowchart LR
-  Public[新正式公開install.sh + 同source image] --> Storage[凍結normalの同親data/homeからprivate device固定]
-  Storage --> Lock[固定helper / worker ledger private component排他]
-  Lock --> Bind[元unknown hash plan storage worker と実旧CID namespaceを照合]
-  Bind --> Prepare[元ID prepare O_EXCL + file dir fsync]
-  Prepare --> Stop[同CID restart no / stop / wait / 最終実停止確認]
-  Stop --> Record[prepare hash束縛 完全root receipt / O_EXCL fsync]
-  Record --> Remove[同CIDだけ削除 / 新版service起動]
-  Record --> Inspect[新版inspect/finalize 最終排他で再検証]
-  Inspect --> Evidence[既20key receipt / evidenceSha256へのcommitment]
-```
 
 helperは対象namespace内で固定readonly Python probeを実行し、元workerのPID出生が不在/別出生でnamespaceが元記録と一致することを停止前に確認する。probeは新正式helper内の固定codeで、旧serviceの/appを差し替えず、本文/資格を読まない。旧serviceのproject/service/image/StartedAt・固定entrypoint/root/read-only/private PID namespaceと3volumeを照合する。正常な初回導入は旧service/未完operationが共に無い場合だけskip。通常切替もworker/ledger排他を維持し、他の未完workerを停止してprepare条件を作らない。
 

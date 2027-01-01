@@ -4,8 +4,10 @@ public sealed class ConversationDraft
 {
     public string Text { get; set; } = "";
     public string? Error { get; private set; }
-    public bool Sending { get; private set; }
-    public bool Attaching { get; set; }
+    // draft.machine.json: a send of this draft and the reading of files for it.
+    private readonly StateMachineRunner machine = new(StateMachines.Load("draft"));
+    public bool Sending => machine.Value["send"]!.GetValue<string>() == "sending";
+    public bool Attaching { get => machine.Value["attach"]!.GetValue<string>() == "attaching"; set => machine.Send(value ? "ATTACH" : "ATTACHED"); }
     public string[] Targets { get; set; } = [];
     // room-v2: default / auto / all; choosing members (Targets) sends as "member" (Workspace.SendMode).
     public string Mode { get; set; } = RoomSendMode.Default;
@@ -24,17 +26,17 @@ public sealed class ConversationDraft
         Quote = null; Selection = null;
         Attachments.Clear();
         Error = null;
-        Sending = true;
+        machine.Send("SEND");
         return sent;
     }
     // A refusal to send (or a failed paste) shown above the input; the next send clears it.
     public void Reject(string error) => Error = error;
-    public void CompleteSend() => Sending = false;
+    public void CompleteSend() => machine.Send("SENT");
     public void FailSend(string sent, string error)
     {
         Text = string.Join('\n', new[] { sent, Text }.Where(part => part.Length != 0));
         Error = error;
-        Sending = false;
+        machine.Send("FAILED");
     }
     public void FailSend(DraftContent sent, string error)
     {

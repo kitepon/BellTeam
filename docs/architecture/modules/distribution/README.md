@@ -4,9 +4,9 @@
 
 配布構成・候補build・image/source受入・公開版発行とpromotion。設置/移行の実装はモリー、本番実行はトロニー。
 
-接続の正本は[module.c4](module.c4)。全体の[機能図](../diagrams/README.md)と[担当・変更手順](../../module-ownership.md)から、呼出元と依存先を辿る。
+接続とデータの流れの正本は[module.c4](module.c4)。全体の[機能図](../diagrams/README.md)と[担当・変更手順](../../module-ownership.md)から、呼出元と依存先を辿る。
 
-## 現行図と移管工程
+## 詳しい説明
 
 - [distribution-details.md](../../distribution-details.md)
 - [H1 offline保存更新の配布入力](h1-offline.md)
@@ -21,7 +21,7 @@
 - [正式Update catalogの信頼境界](update-catalog.md)
 - [Runtime closure publication](runtime-artifact.md)
 
-上の既存詳細図は現行実装の読取資料。複数担当が含まれる章は最初の分離で当moduleへ移し、元の章を参照リンクへ置換する。内容を二つの現行図へ複製しない。図とコードの分離完了はまだ宣言していない。
+上の文書は説明と表を持つ。図は[module.c4](module.c4)だけに置く。
 
 ## 最初の成果
 
@@ -53,16 +53,6 @@ Defect: the body installer (`scripts/web_gateway_artifact.py validate_manifest`,
 
 `EXECUTION_FILES`, `BUSINESS_FILES`, `MEMORY_FILES`, `CONVERSATION_FILES` remain only as the packager's selection from the module's own source commit (`module_artifact_package.py`, `package-memory.py`) and its source-side import-closure tests. Changing them is a module-source change and never needs a body swap once the body carrying this validator is installed. This validator ships with the next approved body swap (the Aiterm hot-path swap); until then the installed body still enforces the old closed sets, so a module must stay inside them.
 
-```mermaid
-flowchart LR
-  Src[Module source commit] --> Pack[Packager: module's own selection lists] --> Manifest[manifest.json files + entry + runtime]
-  Manifest --> Sign[Signed catalog / archive SHA]
-  Sign --> Install[Body validate_manifest: signature chain, paths, entry contract, state compatibility]
-  Install --> Probe[Candidate probe in child]
-  Probe -->|ok| Swap[Swap]
-  Probe -->|missing import / fail| Keep[Old version keeps serving]
-```
-
 ### Rabbit pre-acceptance body candidate
 
 The ordinary main image jobs use the latest published Aiterm. The same build,
@@ -81,13 +71,6 @@ After the normal completion line (`iPhone・iPad・別のMacなどからは、�
 ## Built-in browser sidecar in the standard installation
 
 The commercial `compose.yaml` starts `bellteam-browser` by default (Owner 2026-12-27). Composition, existing-install paths and the image pin: [runtime/container-update-bundled.md](../runtime/container-update-bundled.md) "Built-in browser is part of the standard installation". Publishing a new sidecar image updates `scripts/browser-sidecar-service.json` and the `compose.yaml` default in one PR.
-
-```mermaid
-flowchart LR
-  Compose[compose.yaml: bellteam + bellteam-browser] --> Install[install.sh]
-  Pin[scripts/browser-sidecar-service.json] -.same digest, tested.- Compose
-  Install --> Body[bellteam] -->|BELLTEAM_BROWSER_SIDECAR| Sidecar[bellteam-browser / browser-profiles volume]
-```
 
 ## 開発者向け profile
 
