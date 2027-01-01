@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createSecretMirror } from '../src/approval-box-extension/secret-mirror.mjs'
+import { createSecretMirror, secretNext } from '../src/approval-box-extension/secret-mirror.mjs'
 import { validateApprovalsEffect, validateApprovalsEffectResult } from '../src/approval-box-extension-protocol.mjs'
 
 const SECRET = 'sk-test-VALUE-1234'
@@ -124,4 +124,10 @@ test('protocol: the secret effects are validated and carry no extra keys', () =>
   validateApprovalsEffectResult('secrets.sync', { seq: 1, pending: [{ id: 'sr-1' }], settled: [{ seq: 1, id: 'sr-2', status: 'cancelled' }] })
   assert.throws(() => validateApprovalsEffectResult('secrets.sync', { seq: 1, pending: [], settled: [{ seq: 1, id: 'x', status: 'open' }] }))
   validateApprovalsEffectResult('secrets.submit', { ok: true })
+})
+
+test('secret row machine: only a filed card opens, only an open row is closed or spent, and an open row never ages', () => {
+  for (const [from, type, to] of [[undefined, 'FILED', 'open'], ['refile', 'FILED', 'open'], ['open', 'CLOSED', 'settled'], ['open', 'LOST', 'refile'], ['settled', 'AGED', 'removed'], ['refile', 'AGED', 'removed']]) assert.equal(secretNext(from, type), to)
+  assert.equal(secretNext('open', 'AGED'), 'open')
+  for (const type of ['FILED', 'CLOSED', 'LOST']) assert.equal(secretNext('settled', type), 'settled')
 })

@@ -1,0 +1,64 @@
+{
+  "id": "approval-box-entries",
+  "version": "1",
+  "type": "parallel",
+  "states": {
+    "run": {
+      "initial": "idle",
+      "states": {
+        "idle": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "No pass runs. Ends by the next publish: the 60 second interval or a resync.",
+          "on": {
+            "PUBLISH": {
+              "target": "publishing"
+            }
+          }
+        },
+        "publishing": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "One pass runs; its read has a 5 second limit. A publish without wait is answered busy, one with wait runs after this pass.",
+          "on": {
+            "PASS_DONE": {
+              "target": "idle"
+            }
+          }
+        }
+      }
+    },
+    "result": {
+      "initial": "ok",
+      "states": {
+        "ok": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "failure() is null. Ends when a write of the entries file fails.",
+          "on": {
+            "WRITE_FAILED": {
+              "target": "write_failed"
+            }
+          }
+        },
+        "write_failed": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "failure() is write_failed. Ends by a pass that writes the file or finds it unchanged; an unreadable answer leaves it.",
+          "on": {
+            "WRITTEN": {
+              "target": "ok"
+            },
+            "UNCHANGED": {
+              "target": "ok"
+            }
+          }
+        }
+      }
+    }
+  }
+}
