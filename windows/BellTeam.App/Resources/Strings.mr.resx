@@ -87,7 +87,7 @@
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>उत्तर</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} यांनी मागे घेतले: {1}</value></data>
   <data name="ApprovalsWindow_Answered_4" xml:space="preserve"><value>{0} यांनी मागे घेतले.</value></data>
-  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>, </value></data>
   <data name="ApprovalsWindow_Answered_6" xml:space="preserve"><value>जोडलेल्या फाइल्स: {0}</value></data>
   <data name="ApprovalsWindow_Answered_7" xml:space="preserve"><value>कॉपी केले</value></data>
   <data name="ApprovalsWindow_Answered_8" xml:space="preserve"><value>पुन्हा सुरू करण्याचा मजकूर कॉपी करा</value></data>

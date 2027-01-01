@@ -87,7 +87,7 @@
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>คำตอบ</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} ถอนคำขอ: {1}</value></data>
   <data name="ApprovalsWindow_Answered_4" xml:space="preserve"><value>{0} ถอนคำขอแล้ว</value></data>
-  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>, </value></data>
   <data name="ApprovalsWindow_Answered_6" xml:space="preserve"><value>ไฟล์แนบ: {0}</value></data>
   <data name="ApprovalsWindow_Answered_7" xml:space="preserve"><value>คัดลอกแล้ว</value></data>
   <data name="ApprovalsWindow_Answered_8" xml:space="preserve"><value>คัดลอกข้อความเริ่มต่อ</value></data>

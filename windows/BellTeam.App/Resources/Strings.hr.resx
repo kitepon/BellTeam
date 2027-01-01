@@ -87,7 +87,7 @@
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Odgovor</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} povlači zahtjev: {1}</value></data>
   <data name="ApprovalsWindow_Answered_4" xml:space="preserve"><value>{0} povlači zahtjev.</value></data>
-  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>, </value></data>
   <data name="ApprovalsWindow_Answered_6" xml:space="preserve"><value>Prilozi: {0}</value></data>
   <data name="ApprovalsWindow_Answered_7" xml:space="preserve"><value>Kopirano</value></data>
   <data name="ApprovalsWindow_Answered_8" xml:space="preserve"><value>Kopiraj tekst za nastavak</value></data>

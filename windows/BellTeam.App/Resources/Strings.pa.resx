@@ -87,7 +87,7 @@
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>ਜਵਾਬ</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} ਨੇ ਬੇਨਤੀ ਵਾਪਸ ਲਈ: {1}</value></data>
   <data name="ApprovalsWindow_Answered_4" xml:space="preserve"><value>{0} ਨੇ ਬੇਨਤੀ ਵਾਪਸ ਲਈ।</value></data>
-  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>, </value></data>
   <data name="ApprovalsWindow_Answered_6" xml:space="preserve"><value>ਨੱਥੀ: {0}</value></data>
   <data name="ApprovalsWindow_Answered_7" xml:space="preserve"><value>ਕਾਪੀ ਹੋ ਗਿਆ</value></data>
   <data name="ApprovalsWindow_Answered_8" xml:space="preserve"><value>ਮੁੜ ਸ਼ੁਰੂ ਕਰਨ ਦਾ ਸੁਨੇਹਾ ਕਾਪੀ ਕਰੋ</value></data>
