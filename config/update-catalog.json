@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2027-01-01T01:09:02Z",
-  "expiresAt": "2027-01-08T01:09:02Z",
+  "publishedAt": "2027-01-01T01:25:54Z",
+  "expiresAt": "2027-01-08T01:25:54Z",
   "releases": [
     {
       "componentId": "usage",
@@ -917,8 +917,8 @@
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "da9d2b6dbfe9532d4cde8f256af34d1e77145ff5",
-      "versionId": "399c872f0a608f54f0fc620a67c101bdff768d2fa01c7a55e9ae7d8665192465",
+      "sourceCommit": "6aec09e2cb989e15e38cf42fa97adec20e004a27",
+      "versionId": "98baef27b33ca0456ff09f88150a64e66176632ffbc8ed27d4b7e658e1b5c3b1",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -926,16 +926,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T162021Z/auth-mediation-da9d2b6dbfe9532d4cde8f256af34d1e77145ff5-linux-amd64.tar.gz",
-          "bytes": 3781163,
-          "sha256": "399c872f0a608f54f0fc620a67c101bdff768d2fa01c7a55e9ae7d8665192465"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T002458Z/auth-mediation-6aec09e2cb989e15e38cf42fa97adec20e004a27-linux-amd64.tar.gz",
+          "bytes": 4276708,
+          "sha256": "98baef27b33ca0456ff09f88150a64e66176632ffbc8ed27d4b7e658e1b5c3b1"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T162021Z/auth-mediation-da9d2b6dbfe9532d4cde8f256af34d1e77145ff5-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10980,
-          "sha256": "7e21e5c5824d0713464c581ddc20d80bb0d461fcb9c2d603a76739c36b38d810"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T002458Z/auth-mediation-6aec09e2cb989e15e38cf42fa97adec20e004a27-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11027,
+          "sha256": "7ad09854d1bdd5fe293063d9a72151fc831db98302bbeb7139ea5e0b42e3875f"
         },
-        "signerCommit": "da9d2b6dbfe9532d4cde8f256af34d1e77145ff5"
+        "signerCommit": "6aec09e2cb989e15e38cf42fa97adec20e004a27"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -947,13 +947,13 @@
         }
       },
       "changes": [
-        "内部の改良です。"
+        "サーバーが混み合っている時でも、登録してあるSSHの鍵などが使えなくならないようにしました。"
       ]
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "da9d2b6dbfe9532d4cde8f256af34d1e77145ff5",
-      "versionId": "7566771d5cbc7e38396089fb22c5ade8574760e8de1029f5b459e9d3d5c9be36",
+      "sourceCommit": "6aec09e2cb989e15e38cf42fa97adec20e004a27",
+      "versionId": "eb881a19c635e41596139f5b30d096b7265ccb744816ab99e0d0f52e24fdba2f",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -961,16 +961,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T162021Z/auth-mediation-da9d2b6dbfe9532d4cde8f256af34d1e77145ff5-linux-arm64.tar.gz",
-          "bytes": 3781159,
-          "sha256": "7566771d5cbc7e38396089fb22c5ade8574760e8de1029f5b459e9d3d5c9be36"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T002458Z/auth-mediation-6aec09e2cb989e15e38cf42fa97adec20e004a27-linux-arm64.tar.gz",
+          "bytes": 4276709,
+          "sha256": "eb881a19c635e41596139f5b30d096b7265ccb744816ab99e0d0f52e24fdba2f"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T162021Z/auth-mediation-da9d2b6dbfe9532d4cde8f256af34d1e77145ff5-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11031,
-          "sha256": "6ae3a0439befff14b97b7deb2c7cac74fdd58a29b11c73be409dd9b8432bb1c8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T002458Z/auth-mediation-6aec09e2cb989e15e38cf42fa97adec20e004a27-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10980,
+          "sha256": "af0e3213ac297674477e951e4d4fab418e043d35f419ca49787bf17b89678768"
         },
-        "signerCommit": "da9d2b6dbfe9532d4cde8f256af34d1e77145ff5"
+        "signerCommit": "6aec09e2cb989e15e38cf42fa97adec20e004a27"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -982,7 +982,7 @@
         }
       },
       "changes": [
-        "内部の改良です。"
+        "サーバーが混み合っている時でも、登録してあるSSHの鍵などが使えなくならないようにしました。"
       ]
     }
   ],

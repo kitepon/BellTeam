@@ -15,7 +15,7 @@ model {
 
     intake = part '受付と唯一writer' {
       description '固定code表・検証・集約・直列保存・一覧・注記・管理API'
-      metadata { source ['src/diagnostics.mjs'] }
+      metadata { source ['src/diagnostics.mjs', 'src/diagnostics-row.machine.json'] }
     }
     report = part '失敗の詳細' {
       description '固定の原因codeと要求文脈だけから集約単位と詳細を作る'
@@ -49,6 +49,7 @@ model {
   diagnostics.channel -[calls]-> diagnostics.dispatch
   diagnostics.dispatch -[calls]-> diagnostics.intake
   diagnostics.intake -[calls]-> diagnostics.report
+  diagnostics.intake -[calls]-> diagrams.p_runner
   diagnostics.checks -[calls]-> diagnostics.dispatch
   diagnostics.checks -[calls]-> diagnostics.channel
   diagnostics.checks -[wire]-> diagnostics.entry 'probe: spawns the fixed entry' {
