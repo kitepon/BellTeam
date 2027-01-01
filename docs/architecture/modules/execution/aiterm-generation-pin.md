@@ -22,20 +22,10 @@ Not pinned (per-RPC on the current generation):
 | seat-level stops (`sendSessionStop`) | Elegg A3: seat-level stops share native ownership across live generations |
 | execution reservations / `interruptExecutions` | removed (a532b2 stage 1); the dispatcher's managed transport never assembled them |
 
-```mermaid
-stateDiagram-v2
-  [*] --> Pinned: operation start, native.pin()
-  Pinned --> Pinned: chain RPCs and wait process on the pinned generation
-  Pinned --> Held: owner ended, a bound operation holds
-  Pinned --> Released: owner ended, no holds
-  Held --> Released: last hold ends
-  Released --> [*]: generation reference count decreases (retirement may proceed)
-```
-
 Data flow: `diagrams show execution_generation_pin`.
 
 DFD: dispatcher native (facade) -> `pin()` -> lease (dispatcher checks) -> DeliveryJob / SeatTurnWatch / observe chain -> original AitermClient of that generation -> receipt / turn / cursor stays with the operation -> real end -> `release()` -> facade reference count -> `retireGeneration` waiter (Elegg/Molly).
 
-Guard check: the pin adds no stop and no wait state. Its exit is the operation's existing real completion.
+Guard check: the pin adds no stop and no wait state (a hold count, not a state machine). Its exit is the operation's existing real completion.
 
 Tests: `test/aiterm-generation-pin.test.mjs` with an injected two-generation native fake (publish while an operation is active).

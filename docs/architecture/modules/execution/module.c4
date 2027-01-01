@@ -125,6 +125,7 @@ model {
   }
 
   execution -[calls]-> runtime.p_throughline_runner
+  execution.engine -[calls]-> diagrams.p_runner
   execution -[calls]-> runtime.p_seat_process
   execution -[calls]-> runtime.p_cli_registration
   execution -[calls]-> runtime.p_project_files
@@ -268,7 +269,6 @@ model {
   execution.configuration -[injected]-> execution.turns { metadata { caller 'src/capacity-continuation.mjs#CapacityContinuation.continue' callee 'src/aiterm-transport.mjs#AitermTransport.recoverAccount' } }
   execution.configuration -[injected]-> conversation.p_messages { metadata { caller 'src/capacity-continuation.mjs#CapacityContinuation.resume' callee 'src/messenger.mjs#BellTeamMessenger.sendmessage' } }
   execution.configuration -[injected]-> usage.p_auth { metadata { caller 'src/capacity-continuation.mjs#CapacityContinuation.continue' callee 'src/harness-auth.mjs#HarnessAuth.status' } }
-  execution.accounts -[injected]-> auth-mediation.p_gemini_key_parent_only_geminikey_acquire_the_bod { metadata { caller 'src/opencode-fuel.mjs#openCodeKeyEnv' callee 'src/auth-mediation/core.mjs#geminiKey' } }
   execution.resources -[injected]-> execution.turns { metadata { caller 'src/idle-sessions.mjs#IdleSessions.check' callee 'src/aiterm-transport.mjs#AitermTransport.closeOldSeats' } }
   execution.turns -[injected]-> execution.digest {
     metadata { caller 'src/aiterm-transport.mjs#AitermTransport.startWorkSummary' callee 'src/team-background-summary.mjs#TeamBackgroundSummary.accept' }
@@ -782,7 +782,7 @@ views {
     execution.turns -> execution.accounts 'fuel check for the model'
     execution.accounts -> usage.p_settings 'openCodeCredit on?'
     execution.turns -> execution.client 'launch or resume with the fuel set'
-    execution.accounts -> auth-mediation.p_gemini_key_parent_only_geminikey_acquire_the_bod 'credit only: the key, in memory'
+    execution.accounts <- usage.p_settings 'credit only: the key, in memory'
     execution.client -> aiterm.p_mcp_tools_stdio 'model, allowed_providers, key name on stdin'
     conversation.messaging <- execution.p_turn 'answer, or an error row with code'
   }

@@ -226,7 +226,7 @@ The list is re-read every 5 s while the Browser view is on screen; a session chi
 
 | Piece | Behaviour |
 | --- | --- |
-| Heartbeat + reconnect | The live WS is held by `connectBrowserSession`. While OPEN it sends `{type:'ping'}` every 20 s; Ink's `attachLiveSubscriber` answers `{type:'pong'}` (no ids/payload). No inbound frame for 50 s, or `onclose`, makes the *current* ws `lost`: `stopRtc`, show `#browserConnStatus` ("reconnecting", `role=status`) and reconnect the **same** session after 1 s, 2 s, 4 s … capped at 10 s (a socket that never opened keeps backing off; one that had opened restarts at 1 s). Reconnect re-sends the viewport (`view.sent = ''`) and the server re-sends state / renderMode / frame. A stale ws (replaced, or closed by the panel) is no longer `state.browserWs` and never reconnects; switching or closing a session, or the 5 s list dropping it, calls `connectBrowserSession`, which clears the ping and retry timers. |
+| Heartbeat + reconnect | The live WS is held by `connectBrowserSession`. While OPEN it sends `{type:'ping'}` every 20 s; Ink's `attachLiveSubscriber` answers `{type:'pong'}` (no ids/payload). No inbound frame for 50 s, or `onclose`, makes the *current* ws `lost`: the WebRTC peer is dropped (`DROP`), show `#browserConnStatus` ("reconnecting", `role=status`) and reconnect the **same** session after 1 s, 2 s, 4 s … capped at 10 s (a socket that never opened keeps backing off; one that had opened restarts at 1 s). Reconnect re-sends the viewport (`view.sent = ''`) and the server re-sends state / renderMode / frame. A stale ws (replaced, or closed by the panel) is no longer `state.browserWs` and never reconnects; switching or closing a session, or the 5 s list dropping it, calls `connectBrowserSession`, which clears the ping and retry timers. |
 | Close a session | `closeBrowserSession(id)` calls `DELETE /api/browser/sessions/:id` (owner route; the panel cookie reaches it), then `refreshBrowserSessions()`. If the closed one was connected, the first remaining session is connected, else the empty hint returns over a blank stage (picture and DOM mirror are cleared whenever no session is connected). A failure is a toast; the list is untouched. The Browser tab's own x still only hides the view (dismiss), it does not end sessions. |
 | Close a tab | Tab chips (popups inside one session) get an x only when the session has 2+ tabs and send `{ type: 'closeTab', targetId }` over the live WS (Ink's engine closes the target; its existing `destroyed` handling picks the fallback and re-broadcasts `state`). The last tab is the session: it closes through the session chip / `…` menu. |
 | Layout | The × buttons are small siblings inside the existing horizontally scrolling strips, and "close this session" is one more row of the `…` popover, so the toolbar stays single-row on the ~500px rail. |
@@ -289,26 +289,13 @@ stateDiagram-v2
 
 Server side is Ink's `src/browser/webrtc.mjs` (default off; `webrtcAvailable` and `iceServers` ride `renderMode` / `state`). The panel is the offerer: only while the mode is `video`, `webrtcAvailable` is true, `RTCPeerConnection` exists and the Browser tab is on screen, it creates `RTCPeerConnection({ iceServers })` with a recvonly video transceiver, sends `webrtc_offer` with a fresh `peerId`, applies `webrtc_answer`, and exchanges `webrtc_ice` (candidates that arrive before the answer wait in a queue). The track goes into `<video id="rtcVideo" autoplay playsinline muted>`, which replaces the JPEG canvas on the first frame; pointer and wheel use the same handler on the canvas and the video (`bindLive`; keys: "Live Browser: keyboard on the picture", positions scaled to the server viewport).
 
-```mermaid
-stateDiagram-v2
-  [*] --> Jpeg: video mode, WebRTC not offered
-  Jpeg --> Negotiating: webrtcAvailable and RTCPeerConnection and Browser tab shown
-  Negotiating --> Live: first frame (playing / loadeddata) within 3 s
-  Negotiating --> Jpeg: 3 s without a frame -> webrtc_fallback ice_timeout
-  Negotiating --> Jpeg: ICE failed / answer rejected -> webrtc_fallback ice_failed
-  Live --> Jpeg: connection failed -> webrtc_fallback ice_failed
-  Live --> Negotiating: server webrtc_close navigated (up to 3 times)
-  Live --> Jpeg: server webrtc_close other / stream_stopped
-  Live --> Jpeg: DOM mode, another tab, session switch -> webrtc_close
-  Jpeg --> [*]: WS close (peer closed locally)
-  note right of Jpeg: after a failure there is no retry until the render mode changes or the session is reopened
-```
+The states of the peer are [rtc.machine.json](rtc.machine.json); the page runs it with the runner of `diagrams` (served as `/api/workspace/panel/runner.mjs`, `definition.mjs`, `xstate/*`, `machines/rtc.mjs`).
 
 | Invariant | How it holds |
 | --- | --- |
-| Self-exit | The 3 s timer starts at the offer; any failure, a refusal (`webrtc_close`) or a missing `RTCPeerConnection` ends on the JPEG canvas, which the server keeps feeding (and replays the last frame on `webrtc_fallback`). |
+| Self-exit | The 3 s timer starts at the offer (`after` of `negotiating`); any failure, a refusal (`webrtc_close`) or a missing `RTCPeerConnection` ends on the JPEG canvas, which the server keeps feeding (and replays the last frame on `webrtc_fallback`). |
 | No idle encoding | `webrtc_close` is sent when the mode leaves `video`, when the Browser tab is no longer shown, before switching to another session and on page teardown; a WS close drops the peer locally (the server already ends it). |
-| No retry loop | `rtc.failed` stays set until `renderMode` changes mode or the session reconnects; `state` messages never restart it. |
+| No retry loop | `failed` lasts until `renderMode` changes mode or the session reconnects; `state` messages never restart it. |
 | Toolbar | The video pill label is `映像 (WebRTC)` while live, `映像 (自動)` after an automatic DOM -> video fallback on JPEG, otherwise `映像`. |
 | Shortcut | Pointer scaling assumes the captured video has the viewport's aspect ratio (the canvas and the video share the same CSS box); if the capture size ever differs, scale by `videoWidth/videoHeight`. |
 

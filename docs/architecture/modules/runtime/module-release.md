@@ -23,3 +23,7 @@ cold parent restartは既採用recordから選択した同版へsettings restore
 usage/diagnosticsの固定wrapperは親が渡したexchangeMutexを再生成せず同identityで共通createModuleProcessへ転送する。親組立てとledgerの別予約はintegration所有で、この変更で親のlockを重ねない。
 
 usage/conversation/diagnosticsの薄wrapperは親の`onModuleChildExit`を[共通controller](module-process.md#子終了診断のcallback)へそのまま転送する。診断writerや復旧の寿命をwrapperへ増やさない。
+
+## OpenCode: release and rollback order (opencode-seat.md F1)
+
+The Body and the usage module ship and roll back in this order. Forward: the Body first, then the usage module. Back: the usage module first, then the Body. A Body that does not know `apiKey` refuses the whole settings list of a newer usage module (`usageSettingValid` counts the fields), and `stateCompatibility.settingsFeatures` does not catch this.

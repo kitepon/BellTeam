@@ -119,7 +119,11 @@ test('project削除失敗は正本を退役しIDを予約、再起動は未完�
   assert.equal(await readFile(join(project, 'keep.txt'), 'utf8'), 'synthetic')
   assert.equal((await stat(pending)).isDirectory(), true)
   await assert.rejects(f.registry.create({ name: 'Replacement' }), { code: 'BOT_DELETE_PENDING' })
-  await assert.rejects(new BotRegistry(f.options).initialize(), { code: 'BOT_DELETE_PENDING' })
+  // A cleanup that keeps failing leaves only that member pending: the Body still starts and DELETE stays reachable.
+  const blocked = new BotRegistry(f.options); await blocked.initialize()
+  assert.equal(blocked.has('bot-a'), true); assert.equal(blocked.has('bot-b'), false)
+  assert.equal((await blocked.listForClient()).find(bot => bot.id === 'bot-b').deleting, true)
+  await assert.rejects(blocked.remove('bot-b'), { code: 'BOT_DELETE_PENDING' })
   await chmod(project, 0o700)
   const restarted = new BotRegistry(f.options); await restarted.initialize()
   assert.equal(restarted.has('bot-b'), false); assert.equal(restarted.has('bot-a'), true)

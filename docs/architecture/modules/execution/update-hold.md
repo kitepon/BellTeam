@@ -13,16 +13,7 @@ Owner: Kiro. Design record: Kiro docs/z-c-seat-survival-design-20261107.md (sect
 | H5 | Release → in-process hold cleared first (unconditional exit), then hold file removed (a removal failure is reported and only re-holds until the next startup release) → listeners get `{released:true}` once, only after input is admitted again. `hold.watch` → direct receipts `requestDrain`; N102 drains held room rows. `afterListenReady` starts direct receipts first; while held `executionReady` is false, so nothing drains before the release, and the drain never depends on the release settling | `UpdateHold.release` / `hold.watch` |
 | H6 | SIGTERM/SIGINT first step: if a hold exists and has no answer yet, persist the interrupted markers for still-active deliveries | `lifecycle.onShutdownSignal` |
 
-```mermaid
-stateDiagram-v2
-  [*] --> Serving
-  Serving --> Holding: quiesce(requestId, deadline), hold saved
-  Holding --> Answered: at once; running deliveries saved as interrupted, answer saved
-  Answered --> [*]: SIGTERM within 120 s, box replaced
-  Answered --> Serving: answeredAt + 120 s, body still alive (aborted update) → release
-  [*] --> StaleHold: new box start finds a saved hold
-  StaleHold --> Serving: afterListenReady → release
-```
+State machine of the body hold: [`src/update-hold.machine.json`](../../../../src/update-hold.machine.json) (loaded by `UpdateHold`).
 
 ## Data
 
@@ -46,7 +37,7 @@ Source: [browser README "Managed browser runtime"](../browser/README.md) (Ink, b
 
 | ID | Function: input → output | Code (to build) |
 | --- | --- | --- |
-| H7 | `holdBrowser {jobId, leaseMs}` (parent, only from the Update Center `restart` job, before the host step) → saves `<state>/execution-browser-hold.json` `{schema:"bellteam.browser-hold.v1", jobId, startedAt, leaseUntil}` and answers at once; same `jobId` returns the saved answer. The parent passes `leaseMs` = the job budget, 180 s | `UpdateHold.holdBrowser` |
+| H7 | `holdBrowser {jobId, leaseMs}` (parent, only from the Update Center `restart` job, before the host step) → saves `<state>/execution-browser-hold.json` `{schema:"bellteam.browser-hold.v1", jobId, startedAt, leaseUntil}` and answers at once; same `jobId` returns the saved answer. The lease is the job budget, 180 s (`browser-hold.machine.json`) | `UpdateHold.holdBrowser` |
 | H8 | While the browser hold exists, a delivery to a seat whose harness is `gemini-web` is refused with `BOT_UPDATE_HOLD`, by its own port key `ports.access.assertBrowserInput` (`assertInput` takes no seat, so it cannot be scoped). The parent passes the key only to an engine that exports `EXECUTION_BROWSER_HOLD_GATE` (loader flag `supportsBrowserHold`, Molly's `execution-loader.mjs`; an older engine rejects an unknown key and is simply not gated). `GeminiWebSeats.turn` calls it first, before the busy refusal, so a delivery arriving while a stopped turn unwinds gets `BOT_UPDATE_HOLD`, never `SEAT_TURN_RUNNING` (BR-N2) (503, `effect: not_started`). The refusal takes the existing `not_started` path (`GeminiWebSeats.turn` refuses before it touches `inputMayHaveStarted`), so the durable row stays `queued`: no failed row, no filing. Every other harness is not gated by this hold | `UpdateHold.assertInput`; `GeminiWebSeats.turn` |
 | H9 | A `gemini-web` turn already running at H7 is not waited for (Owner rule, H1): the hold is saved first, then `transport.interruptMany` stops the seat (`port.stop`) and waits, bounded to 5 s, until `GeminiWebSeats.unwound(botId)` says the turn's `finally` has cleared `tails` and `running` (BR-N2). The stopped delivery ends with the existing stop outcome `BOT_STOPPED` (status `stopped`: not retried, not `BOT_DELIVERY_FAILED`, not filed); the hold file records it as interrupted. The Bot's next delivery after release starts a fresh turn | `UpdateHold.holdBrowser`; `AitermTransport.interruptMany`; `GeminiWebSeats.stop/unwound` |
 | H10 | Release: the in-process hold is cleared first, the hold file removed, and `hold.watch` fires `{released:true, scope:'browser'}` last, once (so queued rows drain only after input is admitted again), which makes `emitQueue` drain the queued rows in saved order | `UpdateHold.releaseBrowser` |
@@ -57,6 +48,8 @@ Scope. Only `gemini-web` seats are held: they are the only seats whose turn need
 Who sets and clears. The parent (Body, Update Center job runner) is the one setter and the one clearer: `holdBrowser(jobId)` before the host step, `releaseBrowser(jobId)` when the job reaches `ready` or `failed` (browser README rows rt-update-ok, rt-update-fail-degraded, rt-update-fail-unreach all release). Execution never starts or ends a job and never reads the runtime state. Two holds can exist together (Body swap during a browser job); each is released only by its own id.
 
 Data flow: `diagrams show execution_browser_hold`.
+
+State machine of the browser hold: [`src/browser-hold.machine.json`](../../../../src/browser-hold.machine.json) (loaded by `UpdateHold`).
 
 | Row | From | Trigger | To | Effect / exit |
 | --- | --- | --- | --- | --- |

@@ -1,0 +1,67 @@
+{
+  "id": "gemini-clone-entry",
+  "version": "1",
+  "initial": "absent",
+  "states": {
+    "absent": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No turn of this clone. Ends with run or stop.",
+      "on": {
+        "RUN": {
+          "target": "running"
+        },
+        "STOP": {
+          "target": "stopping"
+        }
+      }
+    },
+    "running": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "One turn (machine gemini-turn). Ends with the turn or a stop. A second run is refused (GEMINI_WEB_CLONE_BUSY). gw-clone-gone is thrown by the turn.",
+      "on": {
+        "TURN_ENDED": {
+          "target": "absent"
+        },
+        "STOP": {
+          "target": "stopping"
+        }
+      }
+    },
+    "stopping": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Abort the turn, wait at most stopBoundMs, delete the record. RUN is refused (GEMINI_WEB_CLONE_BUSY). TURN_ENDED ends the wait and changes no state. REMOVED, REMOVE_FAILED and STOP_TIMEOUT count only for the latest stop.",
+      "on": {
+        "REMOVED": {
+          "target": "absent",
+          "guard": {
+            "type": "latestStop"
+          }
+        },
+        "REMOVE_FAILED": {
+          "target": "absent",
+          "description": "the record stays; execution asks again",
+          "guard": {
+            "type": "latestStop"
+          }
+        },
+        "STOP_TIMEOUT": {
+          "target": "running",
+          "description": "the turn did not end: it still counts",
+          "guard": {
+            "type": "latestStop"
+          }
+        },
+        "STOP": {
+          "target": "stopping",
+          "description": "each stop waits for the turn itself and deletes the record"
+        }
+      }
+    }
+  }
+}

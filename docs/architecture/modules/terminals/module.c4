@@ -57,6 +57,7 @@ model {
 
   terminals.core -[injected]-> usage.p_secrets 'key value for one use' { metadata { caller 'src/terminals/core.mjs#createTerminalsCore' callee 'src/usage/secret-credentials.mjs#SecretCredentials.withResolved' } }
   terminals.core -[injected]-> usage.p_secrets 'secret input card' { metadata { caller 'src/terminals/core.mjs#requestKeyNow' callee 'src/secret-requests.mjs#requestTerminalKey' } }
+  terminals.core -[injected]-> usage.p_secretrequests_lifecycle_watchlifecycle_pending_ 'cancelled terminal card and card status' { metadata { caller 'src/terminals/core.mjs#createTerminalsCore' callee 'src/usage/facade.mjs#createUsageFacade' } }
   terminals.core -[injected]-> usage.p_secrets 'key removal' { metadata { caller 'src/terminals/core.mjs#removeKeyNow' callee 'src/usage/secret-credentials.mjs#SecretCredentials.unbind' } }
   terminals.connection -[injected]-> members.p_registry 'which terminal a Bot is on' { metadata { caller 'src/terminals/connection.mjs#createTerminalConnection' callee 'src/bot-registry.mjs#BotRegistry' } }
   terminals.connection -[calls]-> diagrams.p_runner
@@ -104,6 +105,14 @@ views {
     integration -> terminals.p_registry 'key kind'
     terminals.core -> usage.p_secrets 'secret input card'
     terminals.core -> terminals.registry 'pending request id'
+    terminals.registry -> terminals.records 'saved'
+  }
+
+  dynamic view terminals_key_cancel {
+    title 'A key or login card is cancelled'
+    terminals.core -> usage.p_secretrequests_lifecycle_watchlifecycle_pending_ 'watch cancelled cards; card status at start'
+    terminals.core <- usage.p_secretrequests_lifecycle_watchlifecycle_pending_ 'cancelled request id'
+    terminals.core -> terminals.registry 'clear the pending request'
     terminals.registry -> terminals.records 'saved'
   }
 

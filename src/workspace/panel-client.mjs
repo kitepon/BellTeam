@@ -1,6 +1,8 @@
 import { fuzzyScore } from './fs-worker.mjs'
 import { baseName, parentPath } from './path-input.mjs'
 export const WORKSPACE_PANEL_JS = `
+import { createRunner } from './runner.mjs'
+import rtcMachine from './machines/rtc.mjs'
 ${fuzzyScore.toString()}
 ${parentPath.toString()}
 ${baseName.toString()}
@@ -791,7 +793,7 @@ const dom = { mode: null, pinned: 'auto', reason: '', front: 0, key: '', token: 
 const domFrames = () => [$('domFrameA'), $('domFrameB')]
 
 function resetDom() {
-  stopRtc({ send: false }); rtc.available = false; rtc.failed = false; rtc.restarts = 0
+  rtcPeer.send({ type: 'RESET' }); rtc.available = false
   dom.mode = null; dom.pinned = 'auto'; dom.reason = ''; dom.key = ''; dom.token++; dom.pendingScroll = null
   for (const f of domFrames()) { f.removeAttribute('srcdoc'); f.classList.remove('front') }
   setRenderUi({ mode: null, pinned: 'auto', reason: '' })
@@ -799,13 +801,38 @@ function resetDom() {
 
 // ---- WebRTC video (design doc section 8). Video mode prefers a recvonly RTCPeerConnection; the JPEG canvas is the always-available floor:
 // no frame within 3 s, ICE failure, a server webrtc_close, or no RTCPeerConnection -> back to JPEG. Never retried until the mode changes. ----
-const RTC_TIMEOUT_MS = 3000
-const rtc = { available: false, iceServers: [], pc: null, peerId: '', live: false, failed: false, timer: 0, restarts: 0, pendingIce: [], autoLabel: '' }
+const rtc = { available: false, iceServers: [], pc: null, peerId: '', restarts: 0, pendingIce: [], autoLabel: '' }
+// The state of the peer (rtc.machine.json); rtc above is its data. Actions run after the new state is set.
+const rtcPeer = createRunner(rtcMachine, {
+  guards: {
+    wanted: () => rtcWanted(),
+    notWanted: () => !rtcWanted(),
+    unsupported: () => Boolean(dom.mode === 'video' && rtc.available && !globalThis.RTCPeerConnection && state.browserWs),
+    canRestart: event => event.navigated && rtc.restarts < 3,
+  },
+  actions: {
+    openPeer: () => { void startRtc() },
+    showVideo: () => {
+      rtc.restarts = 0
+      document.querySelector('.browser-stage').classList.add('rtc-on')
+      $('browserEmptyHint').style.display = 'none'
+      updateVideoLabel()
+    },
+    dropPeer: () => dropPeer(),
+    // webrtc_close tells the server to stop encoding for us at once.
+    closePeer: () => { const { pc, peerId } = rtc; dropPeer(); if (pc) sendBrowserWs({ type: 'webrtc_close', peerId }) },
+    reportFailure: (event, { reason }) => { if (rtc.peerId) sendBrowserWs({ type: 'webrtc_fallback', peerId: rtc.peerId, reason }) },
+    reportUnsupported: () => sendBrowserWs({ type: 'webrtc_fallback', peerId: newPeerId(), reason: 'unsupported' }), // JPEG is already flowing; the server just learns why
+    countRestart: () => { rtc.restarts++ },
+    clearRestarts: () => { rtc.restarts = 0 },
+  },
+})
 
 function updateVideoLabel() {
   const btn = $('rmVideoBtn')
-  btn.textContent = rtc.live ? t('browser.videoWebrtc') : rtc.autoLabel ? t('browser.videoAuto') : t('browser.video')
-  btn.title = rtc.live ? t('browser.titleWebrtc') : rtc.autoLabel ? t('browser.titleAuto', { label: rtc.autoLabel }) : ''
+  const live = rtcPeer.value === 'live'
+  btn.textContent = live ? t('browser.videoWebrtc') : rtc.autoLabel ? t('browser.videoAuto') : t('browser.video')
+  btn.title = live ? t('browser.titleWebrtc') : rtc.autoLabel ? t('browser.titleAuto', { label: rtc.autoLabel }) : ''
 }
 
 function newPeerId() {
@@ -821,75 +848,51 @@ function syncVisibility() {
   if (visible === state.browserVisible) return
   state.browserVisible = visible
   sendBrowserWs({ type: 'visibility', visible })
-  if (!visible) stopRtc({ send: false })
+  if (!visible) rtcPeer.send({ type: 'DROP' })
   else { dom.resumed = true; reportViewport() }
 }
 
 function rtcWanted() {
-  return Boolean(dom.mode === 'video' && rtc.available && globalThis.RTCPeerConnection && !rtc.failed
+  return Boolean(dom.mode === 'video' && rtc.available && globalThis.RTCPeerConnection
     && state.browserWs && state.browserWs.readyState === 1 && browserVisible())
 }
 
-// Close the peer. send: tell the server (webrtc_close) so it stops encoding for us at once; the JPEG canvas takes over again.
-function stopRtc({ send = true } = {}) {
-  clearTimeout(rtc.timer)
-  const { pc, peerId } = rtc
-  rtc.pc = null; rtc.peerId = ''; rtc.live = false; rtc.pendingIce = []
+// Close the peer; the JPEG canvas takes over again.
+function dropPeer() {
+  const { pc } = rtc
+  rtc.pc = null; rtc.peerId = ''; rtc.pendingIce = []
   if (pc) { pc.onicecandidate = pc.ontrack = pc.onconnectionstatechange = pc.oniceconnectionstatechange = null; try { pc.close() } catch { /* already closed */ } }
   const video = $('rtcVideo')
   video.srcObject = null
   document.querySelector('.browser-stage').classList.remove('rtc-on')
-  if (pc && send) sendBrowserWs({ type: 'webrtc_close', peerId })
   updateVideoLabel()
 }
 
-function fallbackRtc(reason) {
-  const peerId = rtc.peerId
-  rtc.failed = true // JPEG until the mode changes or the session is reopened
-  if (peerId) sendBrowserWs({ type: 'webrtc_fallback', peerId, reason })
-  stopRtc({ send: false })
-}
-
-function syncRtc() {
-  if (rtc.pc && !rtcWanted()) { stopRtc(); return }
-  if (!rtc.pc && rtcWanted()) void startRtc()
-  else if (!rtc.pc && dom.mode === 'video' && rtc.available && !globalThis.RTCPeerConnection && !rtc.failed && state.browserWs) {
-    rtc.failed = true
-    sendBrowserWs({ type: 'webrtc_fallback', peerId: newPeerId(), reason: 'unsupported' }) // JPEG is already flowing; the server just learns why
-  }
-}
+function syncRtc() { rtcPeer.send({ type: 'SYNC' }) }
 
 async function startRtc() {
   const peerId = newPeerId()
   let pc
   try {
     pc = new RTCPeerConnection({ iceServers: rtc.iceServers })
-    rtc.pc = pc; rtc.peerId = peerId; rtc.live = false; rtc.pendingIce = []
+    rtc.pc = pc; rtc.peerId = peerId; rtc.pendingIce = []
     pc.addTransceiver('video', { direction: 'recvonly' })
     pc.onicecandidate = e => { if (e.candidate) sendBrowserWs({ type: 'webrtc_ice', peerId, candidate: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate }) }
     pc.ontrack = e => {
       const video = $('rtcVideo')
       video.srcObject = e.streams?.[0] || new MediaStream([e.track])
-      const first = () => {
-        if (rtc.pc !== pc || rtc.live) return
-        clearTimeout(rtc.timer)
-        rtc.live = true; rtc.restarts = 0
-        document.querySelector('.browser-stage').classList.add('rtc-on')
-        $('browserEmptyHint').style.display = 'none'
-        updateVideoLabel()
-      }
+      const first = () => { if (rtc.pc === pc) rtcPeer.send({ type: 'FRAME' }) }
       video.onplaying = first; video.onloadeddata = first
       void video.play?.().catch(() => {})
     }
-    pc.onconnectionstatechange = () => { if (rtc.pc === pc && (pc.connectionState === 'failed' || pc.connectionState === 'closed')) fallbackRtc('ice_failed') }
-    pc.oniceconnectionstatechange = () => { if (rtc.pc === pc && pc.iceConnectionState === 'failed') fallbackRtc('ice_failed') }
-    rtc.timer = setTimeout(() => { if (rtc.pc === pc && !rtc.live) fallbackRtc('ice_timeout') }, RTC_TIMEOUT_MS)
+    pc.onconnectionstatechange = () => { if (rtc.pc === pc && (pc.connectionState === 'failed' || pc.connectionState === 'closed')) rtcPeer.send({ type: 'FAILED' }) }
+    pc.oniceconnectionstatechange = () => { if (rtc.pc === pc && pc.iceConnectionState === 'failed') rtcPeer.send({ type: 'FAILED' }) }
     const offer = await pc.createOffer()
     await pc.setLocalDescription(offer)
     if (rtc.pc !== pc) return
     sendBrowserWs({ type: 'webrtc_offer', peerId, sdp: pc.localDescription?.sdp ?? offer.sdp })
   } catch {
-    if (!pc || rtc.pc === pc) fallbackRtc('ice_failed') // no pc: the constructor threw. A dropped peer's rejected offer is not a failure
+    if (!pc || rtc.pc === pc) rtcPeer.send({ type: 'FAILED' }) // no pc: the constructor threw. A dropped peer's rejected offer is not a failure
   }
 }
 
@@ -904,15 +907,14 @@ async function onWebrtcMessage(msg) {
       if (pc.remoteDescription) await pc.addIceCandidate(msg.candidate).catch(() => {})
       else rtc.pendingIce.push(msg.candidate)
     }
-  } catch { if (rtc.pc === pc) fallbackRtc('ice_failed') }
+  } catch { if (rtc.pc === pc) rtcPeer.send({ type: 'FAILED' }) }
 }
 
 // The server already dropped the peer. 'navigated' means the page changed under the capture: negotiate again (a few times); anything else stays on JPEG.
 function onWebrtcClose(msg) {
   if (msg.peerId !== rtc.peerId) return
-  const navigated = msg.reason === 'navigated'
-  stopRtc({ send: false })
-  if (navigated && rtc.restarts < 3) { rtc.restarts++; syncRtc() } else rtc.failed = true
+  rtcPeer.send({ type: 'SERVER_CLOSE', navigated: msg.reason === 'navigated' })
+  syncRtc()
 }
 
 // ---- Keyboard on the picture (docs: src/workspace/README.md). A transparent textarea takes keys, IME and paste for the canvas / video. ----
@@ -953,7 +955,7 @@ function showTextBar(show) {
 }
 
 function setRenderUi(msg) {
-  if (msg.mode !== dom.mode) { rtc.failed = false; rtc.restarts = 0 } // a mode change is a fresh chance for WebRTC
+  if (msg.mode !== dom.mode) rtcPeer.send({ type: 'MODE_CHANGED' }) // a mode change is a fresh chance for WebRTC
   if ('webrtcAvailable' in msg) { rtc.available = msg.webrtcAvailable === true; rtc.iceServers = Array.isArray(msg.iceServers) ? msg.iceServers : [] }
   dom.mode = msg.mode; dom.pinned = msg.pinned || 'auto'; dom.reason = msg.reason || ''
   if (msg.mode !== 'dom') dom.token++ // a snapshot still loading must not swap in after a switch to video
@@ -1175,7 +1177,7 @@ function commitAddress() {
 function connectBrowserSession(sessionId, attempt = 0) {
   clearBrowserWsTimers()
   setBrowserConn('')
-  if (state.browserWs) { stopRtc(); state.browserWs.close(); state.browserWs = null } // webrtc_close first, so the server stops encoding
+  if (state.browserWs) { rtcPeer.send({ type: 'STOP' }); state.browserWs.close(); state.browserWs = null } // webrtc_close first, so the server stops encoding
   state.browserSessionId = sessionId
   $('browserSessionSelect').value = sessionId
   syncTextBar()
@@ -1193,7 +1195,7 @@ function connectBrowserSession(sessionId, attempt = 0) {
     state.browserWs = null
     ws.onclose = ws.onmessage = null
     try { ws.close() } catch {}
-    stopRtc({ send: false }); clearBrowserWsTimers()
+    rtcPeer.send({ type: 'DROP' }); clearBrowserWsTimers()
     setBrowserConn(t('browser.reconnecting'))
     const next = opened ? 0 : attempt + 1
     state.browserRetry = setTimeout(() => { if (state.browserSessionId === sessionId) connectBrowserSession(sessionId, next) }, Math.min(1000 * 2 ** next, 10000))
@@ -1590,7 +1592,7 @@ function wireEvents() {
   if (typeof ResizeObserver === 'function') new ResizeObserver(() => reportViewport()).observe(document.querySelector('.browser-stage'))
   window.addEventListener('resize', () => reportViewport())
   document.addEventListener('visibilitychange', () => { syncVisibility(); syncRtc() })
-  window.addEventListener('pagehide', () => stopRtc()) // closing the panel ends the peer on the server too
+  window.addEventListener('pagehide', () => rtcPeer.send({ type: 'STOP' })) // closing the panel ends the peer on the server too
 }
 
 // Why a link target did not open, in words the Owner can act on.

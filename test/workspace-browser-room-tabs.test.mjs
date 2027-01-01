@@ -3,7 +3,7 @@ import test from 'node:test'
 import { WORKSPACE_PANEL_JS } from '../src/workspace/panel-client.mjs'
 
 test('パネルのスクリプトは構文が正しい', () => {
-  assert.doesNotThrow(() => new Function(WORKSPACE_PANEL_JS))
+  assert.doesNotThrow(() => new Function(WORKSPACE_PANEL_JS.replace(/^import .*$/gmu, ''))) // a module script
 })
 
 test('ルーム右ペインはメンバーとオーナー/共有のセッションだけを並べ、ルーム外は全件', () => {

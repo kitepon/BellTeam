@@ -49,7 +49,7 @@ Initial `absent` without a sidecar endpoint, else `unknown`. "bad" = a slot wedg
 | --- | --- | --- | --- | --- | --- | --- |
 | video (pinned, initial) | video | dom | auto.dom | - | - | - |
 | dom (pinned) | video | dom | auto.dom | - | - | - |
-| auto.dom | video | dom | auto.dom | auto.video (sets `fallbackUrl`) | auto.video (no `fallbackUrl`) | - |
+| auto.dom | video | dom | auto.dom | auto.video (sets `fallbackUrl`) | auto.video (sets `fallbackUrl`) | - |
 | auto.video | video | dom | auto.dom | - | - | `fallbackUrl` set: auto.dom; else - |
 
 SET dom and SET auto are refused before the machine when the driver cannot mirror the DOM. SET of the mode already held still sends the mode message (the action stays on the self transition).
@@ -95,13 +95,23 @@ Whether the session streams is computed from all its subscribers, as today.
 
 ### 6. gemini-tab
 
-| State | ACQUIRE_STARTED, FORK_ACQUIRED | ACQUIRED | TAB_LOST (destroyed, dead, driver replaced) | OWNER_LOGIN | IDLE | LAST_FORK_CLOSED (no main tab) | STOP (release, seat gone) | STOPPED |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| absent | slot-only | held | - | - | - | - | stopping (release frees the slot even with no tab) | - |
-| slot-only (no tab, slot running) | - | held | - | - | stopping | stopping | stopping | - |
-| held | - | held | slot-only | owner-login | stopping | - | stopping | - |
-| owner-login | - | owner-login | slot-only | owner-login | - | - | stopping | - |
-| stopping | waits for STOPPED, then slot-only | waits | - | - | - | - | stopping | absent |
+| State | ACQUIRE_STARTED, FORK_ACQUIRED | ACQUIRED | TAB_LOST (destroyed, dead, driver replaced) | OWNER_LOGIN | IDLE | LAST_FORK_CLOSED (no main tab) | STOP (release, seat gone) | STOPPED | HANDOVER_FAILED (no Owner session) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| absent | slot-only | held | - | - | - | - | stopping (release frees the slot even with no tab) | - | - |
+| slot-only (no tab, slot running) | - | held | - | - | stopping | stopping | stopping | - | - |
+| held | - | held | slot-only | owner-login | stopping | - | stopping | - | - |
+| owner-login | - | owner-login | slot-only | owner-login | - | - | stopping | - | held |
+| stopping | waits for STOPPED, then slot-only | waits | - | - | - | - | stopping | absent | - |
+
+```mermaid
+stateDiagram-v2
+  [*] --> held: acquire
+  held --> owner_login: OWNER_LOGIN
+  owner_login --> held: HANDOVER_FAILED (no Owner session)
+  held --> stopping: IDLE / STOP
+  owner_login --> stopping: STOP
+  stopping --> [*]: STOPPED
+```
 
 An open fork blocks IDLE (guard on the fork set). A fork page is a member of that set, open until closed: no machine.
 
@@ -117,9 +127,21 @@ An open fork blocks IDLE (guard on the fork set). A fork page is a member of tha
 | State | GET | CONNECTED | CONNECT_FAILED | CLOSED (names its driver instance) | UPDATING (runtime restart, service close) | RELEASE (no session, opening or P-CDP hold) | SLOT_DROPPED (gemini slot release) | RELEASED |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | absent (initial) | connecting | - | - | - | - | - | - | - |
-| connecting | - (shares the promise) | ready | absent | current instance: absent; old one: - | absent (drivers closed) | releasing | absent | - |
+| connecting | - (shares the promise) | ready | current attempt: absent; replaced one: - | current instance: absent; old one: - | absent (drivers closed) | releasing | absent | - |
 | ready | - | - | - | current instance: absent; old one: - | absent (drivers closed) | releasing | absent | - |
 | releasing | waits for RELEASED, then connecting | - | - | - | - | - | - | absent |
+
+```mermaid
+stateDiagram-v2
+  [*] --> absent
+  absent --> connecting: GET
+  connecting --> ready: CONNECTED
+  connecting --> absent: CONNECT_FAILED of the current attempt
+  connecting --> connecting: CONNECT_FAILED of a replaced attempt
+  ready --> absent: CLOSED / UPDATING / SLOT_DROPPED
+  ready --> releasing: RELEASE
+  releasing --> absent: RELEASED
+```
 
 Closing the sessions of a closed driver stays outside the machine: it happens in every state, also absent and releasing.
 

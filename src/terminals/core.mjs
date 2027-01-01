@@ -46,6 +46,14 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
     if (event?.purpose === 'terminal.login') return void applyLogin(event)
     void applyKey(event).catch(() => {}); connection.onCredentialEvent(event)
   })
+  // A cancelled, superseded or unbound card. Queued, login too: authorizeKey records its request id only after the request call.
+  const unwatchCancelled = credentials?.watchCancelled?.(event => {
+    if (closing) return
+    const { terminalId, requestId } = event
+    void serial(terminalId, () => event.purpose === 'terminal.login'
+      ? loginRunners.get(terminalId)?.send({ type: 'CANCELLED', requestId })
+      : cancelKeyNow(event)).catch(() => {})
+  })
 
   const target = connection.target
   connection.target = async request => {
@@ -98,6 +106,8 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
   const queues = new Map()
   const inflight = new Set()
   let closing = false
+  let stopWaiting
+  const closed = new Promise(resolve => { stopWaiting = resolve })
   function serial(terminalId, run) {
     const operation = (queues.get(terminalId) ?? Promise.resolve()).then(run)
     const settled = operation.catch(() => {})
@@ -246,6 +256,17 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
     if (saved && kind.purpose === 'terminal.ssh') await adoptFirstTrust(terminalId)
   }
 
+  async function cancelKeyNow({ terminalId, purpose, requestId } = {}) {
+    const kind = Object.hasOwn(PURPOSES, purpose) ? PURPOSES[purpose] : null
+    if (!kind || typeof requestId !== 'string') return
+    const record = await registry.target(terminalId)
+    if (!record) return
+    const write = keyWrite(record, kind, { type: 'CANCELLED', requestId })
+    if (!Object.keys(write).length) return
+    await registry.update(terminalId, write, stored => stored[kind.request] === requestId)
+      .catch(error => { if (error?.code !== 'TERMINAL_NOT_FOUND') throw error })
+  }
+
   // S4 (Mika #855): one-time Mac login password -> Aiterm authorize-key. Pending requests and outcomes live in memory only:
   // after a restart Mika's login handles are revoked, so the app simply asks again.
   // Its state is login.machine.json, one runner per terminal; `logins` holds the data of the open request. A removal does not
@@ -277,6 +298,7 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
       },
       actions: {
         drop,
+        forget: () => { logins.delete(terminalId) },
         authorize: ({ handle }) => {
           const pending = logins.get(terminalId)
           const work = connection.authorize({ terminalId, generation: pending.generation, handle })
@@ -302,15 +324,24 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
     loginRunner(terminalId).send({ type: 'PASSWORD', handle, requestId })
   }
 
-  // Restart: an event missed while down is recovered from Mika's current handle.
+  // Restart: an arrived key or a cancel missed while down is recovered from Mika's current handle and card status.
   async function reconcileKeys() {
     if (typeof credentials?.current !== 'function') return
     for (const item of await registry.list().catch(() => [])) {
       const record = await registry.target(item.terminalId)
       for (const kind of Object.values(KINDS)) {
-        if (!record?.[kind.request]) continue
+        const requestId = record?.[kind.request]
+        if (!requestId) continue
+        // Also the wait for the usage services, so current() is not asked during a slow start. close() ends it.
+        let status
+        if (credentials.requestStatus) {
+          status = await Promise.race([credentials.requestStatus(requestId), closed])
+          if (closing) return
+        }
         const current = await Promise.resolve(credentials.current({ terminalId: record.terminalId, purpose: kind.purpose })).catch(() => null)
         if (current?.handle) await applyKey({ terminalId: record.terminalId, purpose: kind.purpose, handle: current.handle, requestId: current.requestId })
+        // cancelKeyNow reads the record again, so a key applied just above is left alone.
+        if (status === 'cancelled') await serial(record.terminalId, () => cancelKeyNow({ terminalId: record.terminalId, purpose: kind.purpose, requestId }))
       }
     }
   }
@@ -383,6 +414,8 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
     // Joins startup reconciliation and in-flight key work before the caller closes the credential provider.
     async close() {
       closing = true
+      stopWaiting()
+      unwatchCancelled?.()
       for (const runner of selfChecks.values()) runner.stop()
       unwatchCredentials?.()
       await ready
