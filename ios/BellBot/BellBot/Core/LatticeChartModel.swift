@@ -222,9 +222,12 @@ final class LatticeChartModel: ObservableObject {
 /// 読めない間だけ 1, 2, 4 … 30秒で読み直し続ける。
 @MainActor
 final class LatticeStopsModel: ObservableObject {
-    enum Phase: Equatable { case loading, ready, retry, old, failed(String) }
+    /// The states of lattice-stops.machine.json.
+    enum Phase: String, CaseIterable { case loading, ready, retry, old, failed }
 
-    @Published private(set) var phase = Phase.loading
+    private let machine = StateMachineRunner("lattice-stops.machine.json")
+    private var watch: AnyCancellable?
+    var phase: Phase { Phase.allCases.first { machine.isIn($0.rawValue) }! }
     @Published private(set) var blockers: [LatticeBlocker] = []
     @Published private(set) var unread = false
     @Published private(set) var removing: Set<String> = []
@@ -236,12 +239,16 @@ final class LatticeStopsModel: ObservableObject {
 
     static let path = "/api/lattice/blockers"
 
+    init() {
+        watch = machine.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }
+    }
+
     func reread() { readRequest &+= 1 }
 
     func run(api: BellAPI) async {
         var attempt = 0
         while !Task.isCancelled, !(await read(api: api)) {
-            phase = .retry
+            machine.take("FAILED")
             try? await Task.sleep(for: latticeRetryDelay(attempt))
             attempt += 1
         }
@@ -257,15 +264,15 @@ final class LatticeStopsModel: ObservableObject {
             unread = !(list.unreadCharts ?? []).isEmpty
             if let confirming, !ids.contains(confirming) { self.confirming = nil }
             notes = notes.filter { ids.contains($0.key) }
-            phase = .ready
+            machine.take("READ")
             return true
         } catch is CancellationError {
             return true
         } catch BellAPIError.httpStatus(404, _, _) {
-            phase = .old
+            machine.take("NO_ROUTE")
             return true
         } catch let error where BellAPIError.isAuthenticationError(error) {
-            phase = .failed(LatticeText.login)
+            machine.take("SIGN_IN")
             return true
         } catch {
             return (error as? URLError)?.code == .cancelled

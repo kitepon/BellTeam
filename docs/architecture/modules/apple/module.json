@@ -21,6 +21,7 @@
     "ios/BellBot/BellBot/Views/workspace-panel.machine.json",
     "ios/BellBot/BellBot/Core/work-graph-connection.machine.json",
     "ios/BellBot/BellBot/Core/lattice-chart-connection.machine.json",
+    "ios/BellBot/BellBot/Core/lattice-stops.machine.json",
     "docs/app-review-mac-follow-up.md",
     "docs/app-review-preparation.md",
     "docs/app-review-response.md",
