@@ -1,0 +1,49 @@
+{
+  "id": "android-phone-detail",
+  "version": "1",
+  "initial": "list",
+  "on": {
+    "LIST": {
+      "target": ".list"
+    },
+    "CONVERSATION": {
+      "target": ".conversation"
+    },
+    "SETTINGS": {
+      "target": ".settings"
+    }
+  },
+  "states": {
+    "list": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "neither page is shown over the list (two columns: the welcome page); ends when a conversation or the settings are opened"
+    },
+    "conversation": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the conversation page is shown; ends when another page is chosen, or by Back in one column (two columns leave Back to the system)",
+      "on": {
+        "BACK": {
+          "target": "list",
+          "guard": {
+            "type": "oneColumn"
+          }
+        }
+      }
+    },
+    "settings": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the settings page is shown; ends when another page is chosen or by Back",
+      "on": {
+        "BACK": {
+          "target": "list"
+        }
+      }
+    }
+  }
+}

@@ -16,7 +16,7 @@ The first screen registers this PC's device key at sign-in (`KeyholeSetup`, stor
 
 BellTeam device roles use the selected HTTPS body. With login-billing 0.31.13 (contract 1.76 section 11.8) the keyholes also take plain `http://` on loopback and private-LAN hosts (RFC1918, link-local, `.local`); the library refuses any other http origin as `bad_request`, which the role card shows (F8).
 
-Startup order and the AI gate (both Linux and Android): see the state table in [modules/linux](architecture/modules/linux/README.md) (起動順とAI利用の門). The account screen stands before the server only on a first start that is not entitled; AI use is gated at each use by `Workspace.EnsureAiAsync`.
+Startup order and the AI gate (both Linux and Android): see the rules in [modules/linux](architecture/modules/linux/README.md) (起動順とAI利用の門). The account screen stands before the server only on a first start that is not entitled; AI use is gated at each use by `Workspace.EnsureAiAsync`.
 
 Cloudflare Access sign-in (F11): `LoginView` runs `DesktopAccessSession.LoginAsync` (`AccessLogin.cs`): read the application's AUD from the edge's login redirect (`kid`), open the system browser at `<app>/cdn-cgi/access/cli` with an ephemeral X25519 public key, poll `https://login.cloudflareaccess.org/transfer/<key>` (cloudflared's own flow; no loopback listener, no embedded browser), open the NaCl box answer with the private key (BouncyCastle X25519 and XSalsa20-Poly1305, own HSalsa20) and keep `app_token` as `CF_Authorization` in a 0600 file per host. `BellApi` sends it as the cookie (Core `AccessCookies`); it is read again before each connection while its own `exp` holds, and Sign Out and Delete Account remove it. Verified: the crypto against tweetnacl output, the URL, the polling and the token reading in `AccessLoginTests`; not verified: a live Access-protected server.
 The shared role card reads user-facing text and accessibility labels from the Linux resource catalog, which Android also links.
@@ -46,18 +46,7 @@ The server owns every fact (`/api/models`, `/api/settings`, `/api/harness-auth`,
 
 When a save of the switch fails, the stored value stays. The rows are hidden when the server lists neither `opencode` nor `openCodeCredit`.
 
-A sign-in start of a harness with `startTerms` (server text, also on terminals) shows it first; nothing is sent unless the user agrees.
-
-```mermaid
-stateDiagram-v2
-  [*] --> Idle
-  Idle --> Confirming: start (re-login warning, if any)
-  Confirming --> Terms: agreed, startTerms present
-  Confirming --> Idle: declined
-  Terms --> Starting: agreed, POST start terms_shown=true
-  Terms --> Idle: declined, nothing sent
-  Starting --> Idle: answer or error shown
-```
+A sign-in start asks in order: the re-login warning, if any, then `startTerms` (server text, also on terminals), if the harness has it. Nothing is sent unless the user agrees to each, and the start request then carries `terms_shown`.
 
 Removing a required key in the feature editor also saves `enabled: false`. The terminal page lists OpenCode only when the server's AI list has it.
 
@@ -106,7 +95,7 @@ The budget saves only on the Save button. The container limit is applied only af
 
 Settings / 接続と外部連携 / MCP (`SettingsPage.Mcp`, `McpInventoryView` in `SettingsMcp.cs`) follows the Windows view and the contract `docs/mcp-inventory-contract.md` Rev 2 §2.1 and §5 on the shared Core client `BellTeam.Core/McpInventory.cs` (owner Anis, not changed here). Android opens the same page through the shared `SettingsWindow`.
 
-State x event -> next: Loading x read ok -> Shown; Loading x refused (401/403/404) -> Refused (no retry); Loading x other failure -> Retrying (capped backoff, then Loading); Shown x add/delete/再同期 -> Working -> read -> Shown (a failed write keeps the form and shows the server's reason); Shown x sync apply_failed -> 再同期 -> Working. Nothing is persisted on the client.
+When the page reads, retries, stops or writes is [mcp-page.machine.json](../linux/BellTeam.Linux/Shared/mcp-page.machine.json). A failed write keeps the form and shows the server's reason. Nothing is persisted on the client.
 
 ## Prohibition Rules settings
 
@@ -120,16 +109,7 @@ The built-in rules sit in a collapsed list (id, level, reason, fix). Typing clea
 
 A member's colour is the representative colour of the avatar picture; the profile theme colour (`bot.Color`) is used without an avatar or when the picture gives no colour (grey or empty). This is the contract of [windows-architecture.md](windows-architecture.md) (`MemberAccent`). The sole holder is `BellColors`; drawing code calls `BellColors.Accent(botId, themeColour)`. Android compiles the same files and behaves the same. Nothing is persisted.
 
-| State (per botId) | Event | Next |
-|---|---|---|
-| no colour | roster has avatar URL U | reading(U); theme colour shown |
-| reading(U) | picture has a colour | colour(U) |
-| reading(U) | grey picture | no colour (U is settled and not read again) |
-| reading(U) | load fails | the colour already shown stays; read again at the next roster read |
-| reading(U) | URL changes to U2 before U ends | reading(U2); the late result of U is ignored |
-| colour or no colour | URL changes to U2 | reading(U2); previous colour kept meanwhile |
-| any | the member has no avatar or leaves the roster | no colour |
-| any | the server changes | all cleared |
+When a picture is read, and when its colour is shown, kept or dropped, is [member-colour.machine.json](../linux/BellTeam.Linux/Shared/member-colour.machine.json), one per botId.
 
 Text in a member's colour uses `BellColors.Readable`: 4.5:1 against that colour's own tint over the darkest stop of the conversation background.
 
