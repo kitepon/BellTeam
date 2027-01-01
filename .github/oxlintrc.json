@@ -1,0 +1,7 @@
+{
+  "plugins": [],
+  "categories": { "correctness": "off" },
+  "env": { "builtin": true, "es2024": true, "node": true, "browser": true },
+  "rules": { "no-undef": "error" },
+  "overrides": [{ "files": ["**/webrtc.mjs"], "globals": { "btRtc": "readonly" } }]
+}
