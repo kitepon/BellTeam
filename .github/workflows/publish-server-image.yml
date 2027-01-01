@@ -199,7 +199,7 @@ jobs:
           const session = await (await fetch(base + "/api/session")).json();
           assert.equal(session.authMode, "local");
           const settings = await (await fetch(base + "/api/settings")).json();
-          assert.deepEqual(settings.settings.map(setting => setting.id), ["routing", "callBridge", "cloudflare", "diagnostics", "notifications", "thinkingDisplay"]);
+          assert.deepEqual(settings.settings.map(setting => setting.id), ["routing", "callBridge", "cloudflare", "diagnostics", "notifications", "thinkingDisplay", "openCodeCredit"]);
           assert.ok(settings.settings.every(setting => setting.enabled === false));
           const { subscription } = await (await fetch(base + "/api/subscription")).json();
           assert.equal(subscription.entitled, false);
@@ -249,11 +249,11 @@ jobs:
           const response = await fetch(base + "/api/models");
           assert.equal(response.status, 200);
           const { models } = await response.json();
-          assert.deepEqual(Object.keys(models).sort(), ["antigravity", "claude", "codex", "cursor", "grok"]);
+          assert.deepEqual(Object.keys(models).sort(), ["antigravity", "claude", "codex", "cursor", "grok", "opencode"]);
           for (const [harness, entry] of Object.entries(models)) {
-            if (harness === "antigravity") {
+            if (harness === "antigravity" || harness === "opencode") {
               assert.equal(entry.error.code, "HARNESS_NOT_INSTALLED");
-              assert.match(entry.error.message, /Antigravity/);
+              assert.match(entry.error.message, harness === "opencode" ? /OpenCode/ : /Antigravity/);
               assert.deepEqual(entry.models, []);
               continue;
             }
