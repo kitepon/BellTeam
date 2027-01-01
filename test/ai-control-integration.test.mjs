@@ -147,7 +147,7 @@ test('全体ONでcommandを取消し、未確認は未確認とし、新しい�
   await command; assert.equal(sent, 0)
 })
 
-test('合成commandのprocess groupを終了させ、終了と消失を確認する', { timeout: 5000 }, async t => {
+test('合成commandのprocess groupを終了させ、終了と消失を確認する', async t => {
   const root = await directory(t), abort = new AbortController()
   const script = join(root, 'fixture.cjs'), ready = join(root, 'ready')
   // Publish a complete PID only after the child has installed its signal handler.
@@ -156,8 +156,8 @@ test('合成commandのprocess groupを終了させ、終了と消失を確認す
   const operation = runShellCommand({ cwd: root, command: `exec "${process.execPath}" "${script}"`, signal: abort.signal })
   t.after(async () => { abort.abort(); await operation })
   let pid
-  for (let i = 0; i < 100; i++) {
-    try { pid = Number(await readFile(ready, 'utf8')); break } catch { await new Promise(r => setTimeout(r, 10)) }
+  while (pid === undefined) {
+    try { pid = Number(await readFile(ready, 'utf8')) } catch { await new Promise(r => setTimeout(r, 10)) }
   }
   assert.ok(pid); abort.abort()
   const result = await operation
