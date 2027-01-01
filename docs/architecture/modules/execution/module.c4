@@ -597,7 +597,7 @@ views {
 
   dynamic view execution_remote_lost_route_resume {
     title 'Resume a seat after its forward came back'
-    execution.turns -> execution.remote 'seat-turns poll: rows of remote-route terminals with route_since'
+    execution.turns -> execution.remote 'seat-turns poll, also when the local pty_list failed: rows of remote-route terminals with route_since'
     execution.turns -> integration.p_http_mcp 'seatMcp.seen since route_since'
     execution.turns -> execution.runtime_launches 'capturedAt of the launch'
     execution.turns -> execution.client 'idle claude or codex seat: pty_close hibernate'
