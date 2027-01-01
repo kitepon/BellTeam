@@ -1,6 +1,6 @@
-# Windowsアプリの機能図と作業手順
+# Windowsアプリの設計と作業手順
 
-担当はアニス（`bot-0d7da1c1`）。この文書をWindows製品内部の機能図の正本とする。本体側の接続登録は[Windowsアプリ](architecture/modules/windows/README.md)、担当と変更手順は[機能担当と変更の手順](architecture/module-ownership.md)を参照する。
+担当はアニス（`bot-0d7da1c1`）。機能図とデータの流れは[module.c4](architecture/modules/windows/module.c4)、状態は`windows/`の`*.machine.json`が正本で（`node diagrams/bin/diagrams.mjs show`で見る）、この文書は契約の表と説明を持つ。本体側の接続登録は[Windowsアプリ](architecture/modules/windows/README.md)、担当と変更手順は[機能担当と変更の手順](architecture/module-ownership.md)を参照する。
 
 ## 現在の接続と所有
 
@@ -197,7 +197,7 @@ View obligations (all three apps): while `HasNewer`, the bottom of the drawn row
 
 ## 画面構成（Mac版と同じ構成）
 
-工程W-MAC（オーナー指示 2026-11-08）で、Windowsの画面をMac版（main `f62a4286`の`ios/`、Mac Catalyst）と同じ構成へ作り直す。下の2つの図は作り直し後の構成で、各PRがこの図に沿って画面を置き換える。差分と進み具合は[差分一覧](windows-mac-parity-gaps.md)に置く。OSの違いだけをWindowsの作法へ置き換える（⌘→Ctrl、窓の操作ボタン、タイトルバー）。Mac版の購入とAPNsの登録は移植しない。「利用と課金」は案内とリンクだけ、「通知」は起動中の通知の切替だけを置く（トロニー裁定 2026-11-08）。
+工程W-MAC（オーナー指示 2026-11-08）で、Windowsの画面をMac版（main `f62a4286`の`ios/`、Mac Catalyst）と同じ構成へ作り直す。下の2つの一覧は作り直し後の構成を示す。差分と進み具合は[差分一覧](windows-mac-parity-gaps.md)に置く。OSの違いだけをWindowsの作法へ置き換える（⌘→Ctrl、窓の操作ボタン、タイトルバー）。Mac版の購入とAPNsの登録は移植しない。「利用と課金」は案内とリンクだけ、「通知」は起動中の通知の切替だけを置く（トロニー裁定 2026-11-08）。
 
 - 主窓 1280×820・最小1100×640
 - サイドバー 幅320〜420 / BellTeam・＋▾ メンバーを追加/ルームを作成 / Updateバッジ（更新がある時だけ） / 検索 Ctrl+K / ルーム・メンバーの行: アバター57.6・2行の今の仕事・起動できない理由の赤い行（メンバーだけ）・在席の点・ファスト / 予定 Ctrl+2・ゴール Ctrl+3・相関図 Ctrl+4・工程表 Ctrl+5・設定 Ctrl+, / N人オンライン・利用者名
