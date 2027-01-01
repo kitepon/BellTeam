@@ -370,6 +370,11 @@ private struct GoalCard: View {
                             .font(.footnote).foregroundStyle(BellTheme.muted)
                     }
                 }
+                if let pauseReason = snapshot.goal?.pauseReason {
+                    Text(pauseReason).font(.footnote).foregroundStyle(BellTheme.warning)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("goal-pause-reason")
+                }
                 if let history = snapshot.nativeHistory {
                     Text("前のゴール：\(history.title) · \(history.native.condition)")
                         .font(.footnote).foregroundStyle(BellTheme.muted)

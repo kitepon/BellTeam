@@ -1123,6 +1123,8 @@ struct SetupResponse: Decodable {
     var harnessNotice: String? = nil
     /// a451: the chosen AI's install state; nil from a server that does not return it.
     var install: CLIInstall? = nil
+    /// opencode: the data terms of the trial; nil for the other AIs.
+    var startTerms: String? = nil
 }
 struct HarnessSelection: Encodable { let harness: String }
 struct SetupEmptyBody: Encodable {}

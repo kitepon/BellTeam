@@ -58,7 +58,8 @@ struct RateLimitFallbackView: View {
             RateLimitFallbackEditor(
                 pattern: edit.pattern,
                 others: draft.patterns.enumerated().filter { $0.offset != edit.index }.map(\.element),
-                catalog: catalog
+                catalog: catalog,
+                list: store.harnessList
             ) { pattern in
                 if let index = edit.index { draft.patterns[index] = pattern }
                 else { draft.patterns.append(pattern) }
@@ -85,7 +86,7 @@ struct RateLimitFallbackView: View {
             ForEach(draft.patterns.indices, id: \.self) { index in
                 let pattern = draft.patterns[index]
                 let activeStep = draft.saved?.patterns.contains(pattern) == true ? pattern.activeStep(in: accounts, catalog: catalog) : nil
-                RateLimitFallbackCard(pattern: pattern, catalog: catalog, activeStep: activeStep) {
+                RateLimitFallbackCard(pattern: pattern, catalog: catalog, list: store.harnessList, activeStep: activeStep) {
                     HStack(spacing: 12) {
                         Button("編集") { editor = Edit(index: index, pattern: pattern) }
                             .buttonStyle(.bordered)
@@ -105,7 +106,7 @@ struct RateLimitFallbackView: View {
                 }
             }
             Button("パターンを追加", systemImage: "plus") {
-                editor = Edit(index: nil, pattern: .init())
+                editor = Edit(index: nil, pattern: .init(steps: [.new(home: true, list: store.harnessList)]))
             }
             .buttonStyle(.bordered)
             .disabled(draft.patterns.count >= RateLimitFallbackPattern.limit)
@@ -134,12 +135,12 @@ struct RateLimitFallbackView: View {
                 if latest.patterns.isEmpty { Text("パターンがありません。").foregroundStyle(BellTheme.muted) }
                 ForEach(latest.patterns.indices, id: \.self) { index in
                     let pattern = latest.patterns[index]
-                    RateLimitFallbackCard(pattern: pattern, catalog: catalog, activeStep: pattern.activeStep(in: accounts, catalog: catalog)) { EmptyView() }
+                    RateLimitFallbackCard(pattern: pattern, catalog: catalog, list: store.harnessList, activeStep: pattern.activeStep(in: accounts, catalog: catalog)) { EmptyView() }
                 }
                 DisclosureGroup("編集中のパターンを見る") {
                     if draft.patterns.isEmpty { Text("パターンがありません。") }
                     ForEach(draft.patterns.indices, id: \.self) { index in
-                        RateLimitFallbackCard(pattern: draft.patterns[index], catalog: catalog, activeStep: nil) { EmptyView() }
+                        RateLimitFallbackCard(pattern: draft.patterns[index], catalog: catalog, list: store.harnessList, activeStep: nil) { EmptyView() }
                     }
                 }
                 Button("サーバーの設定を使う") {
@@ -254,6 +255,7 @@ private func fallbackStepTitle(_ index: Int) -> String {
 private struct RateLimitFallbackCard<Actions: View>: View {
     let pattern: RateLimitFallbackPattern
     let catalog: [String: HarnessModels]
+    let list: HarnessList?
     let activeStep: Int?
     @ViewBuilder var actions: Actions
 
@@ -302,7 +304,7 @@ private struct RateLimitFallbackCard<Actions: View>: View {
         let model = catalog[step.harness.rawValue]?.models.first { $0.id == step.model }?.label ?? step.model
         let effort = step.reasoningEffort.map(EffortText.label)
             ?? (home ? String(localized: "すべての思考の深さ") : nil)
-        return [step.harness.label, model, effort].compactMap { $0 }.joined(separator: " · ")
+        return [step.harness.label(in: list), model, effort].compactMap { $0 }.joined(separator: " · ")
     }
 }
 
@@ -311,6 +313,7 @@ private struct RateLimitFallbackEditor: View {
     @State var pattern: RateLimitFallbackPattern
     let others: [RateLimitFallbackPattern]
     let catalog: [String: HarnessModels]
+    let list: HarnessList?
     let apply: (RateLimitFallbackPattern) -> Void
 
     private var problem: String? { pattern.problem(overlapping: others) }
@@ -320,7 +323,7 @@ private struct RateLimitFallbackEditor: View {
             Form {
                 ForEach(pattern.steps.indices, id: \.self) { index in
                     Section {
-                        RateLimitFallbackPickers(step: $pattern.steps[index], home: index == 0, catalog: catalog)
+                        RateLimitFallbackPickers(step: $pattern.steps[index], home: index == 0, catalog: catalog, list: list)
                     } header: {
                         HStack {
                             Text(fallbackStepTitle(index))
@@ -341,7 +344,7 @@ private struct RateLimitFallbackEditor: View {
                     }
                 }
                 Section {
-                    Button("切り替え先を追加", systemImage: "plus") { pattern.steps.append(.init()) }
+                    Button("切り替え先を追加", systemImage: "plus") { pattern.steps.append(.new(home: false, list: list)) }
                         .disabled(pattern.steps.count >= RateLimitFallbackPattern.stepLimit)
                     if let problem { Text(problem).foregroundStyle(BellTheme.warning).font(.footnote) }
                 }
@@ -363,6 +366,7 @@ private struct RateLimitFallbackPickers: View {
     @Binding var step: RateLimitFallbackStep
     let home: Bool
     let catalog: [String: HarnessModels]
+    let list: HarnessList?
 
     private var models: [ModelChoice] { catalog[step.harness.rawValue]?.models ?? [] }
     private var efforts: [String] { models.first { $0.id == step.model }?.efforts ?? [] }
@@ -371,7 +375,10 @@ private struct RateLimitFallbackPickers: View {
         Picker("CLI", selection: Binding(get: { step.harness }, set: {
             if step.harness != $0 { step = RateLimitFallbackStep(harness: $0) }
         })) {
-            ForEach(RateLimitFallbackHarness.choices(home: home, catalog: catalog, current: step.harness), id: \.self) { Text($0.label).tag($0) }
+            ForEach(RateLimitFallbackHarness.choices(home: home, catalog: catalog, current: step.harness, list: list), id: \.self) { choice in
+                // Only an AI without a row in the server's list is marked retired.
+                Text(list.map { $0.row(choice.rawValue) == nil } == true ? String(localized: "\(choice.label(in: list))（終了）") : choice.label(in: list)).tag(choice)
+            }
         }
         Picker("モデル", selection: Binding(get: { step.model }, set: {
             if step.model != $0 {

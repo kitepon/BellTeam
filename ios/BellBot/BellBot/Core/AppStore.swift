@@ -117,6 +117,8 @@ final class AppStore: ObservableObject {
     private var setupReadSequence = 0
     private var setupAuthUpdating = false
     @Published var featureSettings: [FeatureSetting] = []
+    /// Read again at each event-stream connect; kept in memory only.
+    @Published var harnessList: HarnessList?
     /// nilは未取得か、サーバーが要約のAIの設定を持たない版。
     @Published var backgroundAgent: BackgroundAgentRecord?
     @Published var backgroundAgentNotice: String?
@@ -350,6 +352,7 @@ final class AppStore: ObservableObject {
         setupReadSequence += 1
         setupAuthUpdating = false
         featureSettings = []
+        harnessList = nil
         backgroundAgent = nil
         backgroundAgentNotice = nil
         terminals = TerminalDirectory()
@@ -432,6 +435,14 @@ final class AppStore: ObservableObject {
         setup = try await api.get("/api/setup")
         guard setup?.phase == "ready" else { phase = .onboarding; return }
         try await enterConversations(openGuide: setup?.complete == false, origin: origin)
+    }
+
+    /// A 404 of an older server, a failure or an unreadable body is not shown: the pickers use today's lists.
+    func refreshHarnessList() async {
+        let server = api.baseURL, token = api.sessionToken
+        let list: HarnessList? = try? await api.get("/api/harnesses")
+        guard server == api.baseURL, token == api.sessionToken else { return }
+        if harnessList != list { harnessList = list }
     }
 
     func refreshSettings() async throws {
@@ -566,6 +577,20 @@ final class AppStore: ObservableObject {
         setupAuthUpdating = true
         defer { setupAuthUpdating = false; setupAuthRevision += 1 }
         setup = try await api.post("/api/setup/harness", body: HarnessSelection(harness: harness))
+    }
+
+    /// opencode first setup: the trial's sign-in starts only after the user agreed to `startTerms`.
+    func startSetupAuthAfterTerms() async throws {
+        setupAuthRevision += 1
+        setupAuthUpdating = true
+        defer { setupAuthUpdating = false; setupAuthRevision += 1 }
+        setup = try await api.post("/api/setup/auth/start", body: ["terms_shown": true])
+    }
+
+    /// opencode first setup: the Gemini API key instead of the trial. The setup snapshot is read after the save.
+    func saveSetupOpenCodeKey(_ key: String) async throws {
+        _ = try await api.updateSetting(id: "openCodeCredit", body: FeatureSettingUpdate(enabled: true, values: ["apiKey": key]))
+        try await refreshSetup(explicit: true)
     }
 
     /// a451: install the chosen AI (the same press updates it). The snapshot answers busy, then the login once it is there.
@@ -1077,6 +1102,7 @@ final class AppStore: ObservableObject {
                             self.eventRevision += 1
                             self.eventConnectionRevision += 1
                             self.panelCache.removeOffscreen()
+                            Task { await self.refreshHarnessList() }
                             self.requestRefreshFromEvent()
                             // Their events are lost while the stream is down.
                             self.requestSideRefresh([.updates, .seatApprovals, .settings, .setup, .aiControl])
@@ -1210,6 +1236,7 @@ final class AppStore: ObservableObject {
         foregroundTask?.cancel()
         foregroundTask = nil
         stopEvents()
+        harnessList = nil
         resetAIControl()
         refreshFailure.clear()
         eventsError = nil
@@ -1292,6 +1319,7 @@ final class AppStore: ObservableObject {
         pendingBotDeletionIDs.removeAll()
         terminals = TerminalDirectory()
         terminalChecks = [:]
+        harnessList = nil
         resetAIControl()
         updates.reset()
         seatApprovals.reset()

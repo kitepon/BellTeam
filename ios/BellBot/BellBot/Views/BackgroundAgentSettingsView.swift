@@ -1,6 +1,7 @@
 import SwiftUI
 
-let backgroundAgentHarnesses = [("codex", "Codex"), ("claude", "Claude"), ("grok", "Grok"), ("cursor", "Cursor")]
+/// Today's list, used when the server gives none (an older server refuses other AIs).
+let backgroundAgentHarnesses = ["codex", "claude", "grok", "cursor"]
 
 /// The effort in plain words for the settings screens (an effort the app does not know is shown as sent).
 enum EffortText {
@@ -50,6 +51,7 @@ struct BackgroundAgentEditor: View {
     @State private var effort = ""
     @State private var errorText: String?
     @State private var savedText: String?
+    @State private var trialTerms: String?
 
     private var choices: BackgroundAgentChoices { BackgroundAgentChoices(catalog: catalog) }
     private var draft: BackgroundAgentSelection { BackgroundAgentSelection(harness: harness, model: model, reasoningEffort: effort) }
@@ -57,7 +59,7 @@ struct BackgroundAgentEditor: View {
 
     /// "Codex · GPT-6-Luna · 高": the CLI by name, the model by display name, the effort in words.
     private func summary(_ selection: BackgroundAgentSelection) -> String {
-        let cli = backgroundAgentHarnesses.first { $0.0 == selection.harness }?.1 ?? selection.harness
+        let cli = HarnessList.name(selection.harness, in: store.harnessList)
         let model = choices.models(for: selection.harness).first { $0.id == selection.model }?.label ?? selection.model
         return [cli, model, EffortText.label(selection.reasoningEffort)].joined(separator: " · ")
     }
@@ -76,8 +78,7 @@ struct BackgroundAgentEditor: View {
                             .accessibilityIdentifier("background-agent-notice")
                     }
                     Picker("CLI", selection: Binding(get: { harness }, set: { harness = $0; model = ""; effort = "" })) {
-                        ForEach(backgroundAgentHarnesses, id: \.0) { Text($0.1).tag($0.0) }
-                        if !backgroundAgentHarnesses.contains(where: { $0.0 == harness }) { Text("\(harness)（終了）").tag(harness) }
+                        ForEach(HarnessList.options(store.harnessList, use: .background, today: backgroundAgentHarnesses, saved: harness)) { Text($0.label).tag($0.id) }
                     }
                     Picker("モデル", selection: Binding(get: { model }, set: { next in
                         model = next
@@ -99,6 +100,20 @@ struct BackgroundAgentEditor: View {
                     }
                 } footer: { Group {
                     Text("保存しても、要約がすぐ作られるとは限りません。要約の状態はメンバー一覧で確かめてください。").font(BellTheme.secondaryFont) }.foregroundStyle(BellTheme.muted)
+                }
+                // Work summaries send every member's conversation to this AI, so the trial's terms stand beside the choice.
+                if model.hasPrefix("google-ai-plan/") {
+                    Section {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label("仕事の要約にこのモデルを使うと、全メンバーの会話が、お試し枠の条件でGoogleに送られます。", systemImage: "exclamationmark.triangle.fill")
+                                .foregroundStyle(BellTheme.warning)
+                            if let trialTerms { Text(trialTerms).foregroundStyle(BellTheme.ink) }
+                        }
+                        .font(.footnote)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("background-agent-trial-terms")
+                    }
                 }
                 // The one prominent button; what happened to it is written right under it.
                 Section {
@@ -142,6 +157,12 @@ struct BackgroundAgentEditor: View {
             revision = record?.revision
             if let selection = record?.selection {
                 harness = selection.harness; model = selection.model; effort = selection.reasoningEffort
+            } else {
+                harness = HarnessList.preselected(harness, use: .background, in: store.harnessList)
+            }
+            // Without this answer the app's own sentence still stands.
+            if let accounts: HarnessAuthenticationsResponse = try? await store.api.get("/api/harness-auth") {
+                trialTerms = accounts.harnesses.first { $0.id == "opencode" }?.startTerms
             }
             errorText = nil
         } catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }

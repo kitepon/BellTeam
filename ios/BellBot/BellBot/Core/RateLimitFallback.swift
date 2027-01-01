@@ -1,12 +1,21 @@
 import Foundation
 
-enum RateLimitFallbackHarness: String, CaseIterable, Codable {
-    case claude, codex, grok, cursor, antigravity, opencode
-    case geminiWeb = "gemini-web"
+/// An open id: a server may name an AI this app does not know, and it is saved back unchanged.
+struct RateLimitFallbackHarness: RawRepresentable, Hashable, Codable {
+    let rawValue: String
 
-    /// OpenCode and Gemini Web (a home only) are offered when /api/models lists them or when already chosen.
-    static func choices(home: Bool, catalog: [String: HarnessModels], current: Self) -> [Self] {
-        allCases.filter {
+    static let claude = Self(rawValue: "claude"), codex = Self(rawValue: "codex"), grok = Self(rawValue: "grok")
+    static let cursor = Self(rawValue: "cursor"), antigravity = Self(rawValue: "antigravity")
+    static let opencode = Self(rawValue: "opencode"), geminiWeb = Self(rawValue: "gemini-web")
+
+    /// With the server's list: its rows for this step, and the saved AI. Without it: OpenCode and Gemini Web
+    /// (a home only) are offered when /api/models lists them or when already chosen.
+    static func choices(home: Bool, catalog: [String: HarnessModels], current: Self, list: HarnessList? = nil) -> [Self] {
+        if let list {
+            return HarnessList.options(list, use: home ? .fallbackHome : .fallbackTarget, today: [], saved: current.rawValue)
+                .map { Self(rawValue: $0.id) }
+        }
+        return [claude, codex, grok, cursor, antigravity, opencode, geminiWeb].filter {
             let listed = catalog[$0.rawValue] != nil || current == $0
             return switch $0 {
             case .geminiWeb: home && listed
@@ -16,23 +25,18 @@ enum RateLimitFallbackHarness: String, CaseIterable, Codable {
         }
     }
 
-    var label: String {
-        switch self {
-        case .claude: "Claude"
-        case .codex: "Codex"
-        case .grok: "Grok"
-        case .cursor: "Cursor"
-        case .antigravity: "Antigravity"
-        case .opencode: "OpenCode"
-        case .geminiWeb: "Gemini Web"
-        }
-    }
+    func label(in list: HarnessList?) -> String { HarnessList.name(rawValue, in: list) }
 }
 
 struct RateLimitFallbackStep: Codable, Equatable {
     var harness: RateLimitFallbackHarness = .claude
     var model = ""
     var reasoningEffort: String?
+
+    /// Today's default, or the first AI the server's list offers for this step.
+    static func new(home: Bool, list: HarnessList?) -> Self {
+        .init(harness: .init(rawValue: HarnessList.preselected("claude", use: home ? .fallbackHome : .fallbackTarget, in: list)))
+    }
 }
 
 private extension RateLimitFallbackStep {
