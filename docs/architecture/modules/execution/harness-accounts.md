@@ -224,20 +224,7 @@ Production 2026-11-22 15:06:33-15:07:37Z: the 2nd account's weekly limit (both s
 
 What keeps the work: nothing new. `recordAccountLimit` still writes the limit into the registry, Aiterm's `limit_end` (`at`, `continued: false`) on that seat still arms the one continuation, and the registry timer clearing the limit at `resetAt` (or any slot becoming free) runs `reviewAccounts` -> `recoverMember`, which sends ONE continuation message (`（継続キー: <limit_end.at>）`) to every seat whose last turn is that limit end. An Owner message that arrived while both slots were limited gets a continuation on a configured temporary seat when the limits are confirmed and a matching target is available, or on Claude when a slot becomes usable.
 
-```mermaid
-stateDiagram-v2
-  [*] --> queued
-  queued --> dispatching
-  dispatching --> running: input accepted by the seat
-  dispatching --> failed: not started or not typed
-  running --> delivered: turn ends normally
-  running --> delivered: turn ends rate_limited (a526)
-  running --> failed: turn ends in another error
-  delivered --> continued: limit end seen: ONE continuation at reset or when a slot is free (recoverMember)
-  continued --> [*]
-  delivered --> [*]
-  failed --> [*]
-```
+The delivery's own states are conversation's. The one continuation of a cut turn is [`src/limit-continuation.machine.json`](../../../../src/limit-continuation.machine.json), which the account registry runs on every intent and claim.
 
 Self-exit: the limit entry clears at its `resetAt` (timer) or when a slot is logged in and not limited; the continuation then runs once per limit end (the claim at the input boundary). Named limit: a seat whose last turn did not end at a limit end Aiterm can see (no `limit_end` row) gets no continuation; its message stays answered by the limit words only.
 
