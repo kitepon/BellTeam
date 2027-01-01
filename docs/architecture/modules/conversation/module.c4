@@ -940,6 +940,7 @@ dynamic view conversation_c_image_original {
   dynamic view conversation_d_chat_retention {
     title '保存期間を過ぎた会話の削除'
     conversation.retention -> conversation.machine 'list / export / remove の対象(残す record を除く)'
+    conversation.retention -> conversation.room_log '回ごとに一度全部読み、Bot の行がある範囲を覚える'
     conversation.retention -> conversation.machine_log '対象の日の record を読む'
     conversation.retention -> conversation.direct_log '行が移る、保存した返事を探す'
     conversation.retention -> conversation.moved_answers 'その返事の ID を足す'

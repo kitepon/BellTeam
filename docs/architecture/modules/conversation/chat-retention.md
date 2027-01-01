@@ -6,9 +6,11 @@ Flow: view `conversation_d_chat_retention` in [module.c4](module.c4). A removal 
 
 | Port | Behaviour |
 | --- | --- |
-| `list({before})` | `<botId>.<YYYY-MM-DD>` for every whole UTC day before `before` that has a removable record |
-| `export(item)` | `<day>.jsonl`: the removable records as stored, then `{"room":id,"row":...}` for each room log line of those records. `proof.hash` (sha256 of those bytes) is set when the stream has been read |
+| `list({before})` | `<YYYY-MM-DD>` for every whole UTC day before `before` on which any Bot has a removable record; it also indexes the room logs |
+| `export(item)` | `<day>.jsonl`: for each Bot `{"bot":id}` and its removable records as stored, then `{"room":id,"row":...}` for each room log line of those records. `proof.hash` (sha256 of those bytes) is set when the stream has been read |
 | `remove(item, {proof})` | `gone` (nothing removable), `changed` (bytes differ from `proof`; nothing removed) or `removed` |
+
+**One item is a day of all Bots, not of one Bot.** A removal cuts rows out of whole room logs and reads the direct log, both gigabytes or hundreds of megabytes, so those costs are paid once per day. The room logs are indexed once per run (the seq range of each Bot in each 4 MiB block, extended with what is appended later and remade by a rewrite), so `export` reads only the blocks that hold the item's rows. Reading whole logs inside `export` left the NAS copy idle past rclone's 60 s.
 
 Kept, although past the period: the records of a pending request (in use), the Bot's last record (the next `seq` continues from it) and its last record with `cursor_after` (without it execution would read the whole launch again).
 

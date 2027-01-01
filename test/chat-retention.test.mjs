@@ -61,7 +61,7 @@ const drain = async stream => { const chunks = []; for await (const chunk of str
 for (const window of [6, 1e9]) test(`paging after a removal starts at the first record left (window ${window})`, async t => {
   const { root, ms, room, send, chat } = await setup(t, window)
   const before = new Date(Date.UTC(2026, 0, 3, 12))
-  assert.deepEqual(await chat.list({ before }), [{ item_id: 'bot-d.2026-01-01' }, { item_id: 'bot-d.2026-01-02' }])
+  assert.deepEqual(await chat.list({ before }), [{ item_id: '2026-01-01' }, { item_id: '2026-01-02' }])
   for (const { item_id } of await chat.list({ before })) {
     const source = await chat.export(item_id)
     assert.ok((await drain(source.stream)).includes('"room":"room-1"'))
@@ -83,7 +83,7 @@ for (const window of [6, 1e9]) test(`paging after a removal starts at the first 
 
 test('an idle Bot keeps its last record and cursor; a source that changed is not removed', async t => {
   const { root, ms, chat } = await setup(t)
-  assert.equal(await chat.remove('bot-d.2026-01-01', { proof: { hash: 'other' } }), 'changed')
+  assert.equal(await chat.remove('2026-01-01', { proof: { hash: 'other' } }), 'changed')
   for (const { item_id } of await chat.list({ before: new Date(Date.UTC(2026, 5, 1)) })) assert.equal(await chat.remove(item_id), 'removed')
   const again = new MachineStream({ root, bots })
   await again.initialize()
@@ -118,7 +118,7 @@ test('a saved answer is drawn once its stream row has moved away', async t => {
   // The rooms that held the day's rows show it once, in its place, and a second removal adds nothing.
   const inRoom = (await new RoomTimeline(join(root, 'rooms/room-1/timeline.jsonl')).messages()).map(item => item.message)
   assert.deepEqual([inRoom[0], inRoom[1], inRoom.filter(text => text === 'day 1 turn 19').length], ['AskUserQuestion: Which?', 'day 1 turn 19', 1])
-  assert.equal(await chat.remove('bot-d.2026-01-01'), 'gone')
+  assert.equal(await chat.remove('2026-01-01'), 'gone')
   assert.deepEqual(await messages(new ConversationStore({ logPath })), drawn)
 })
 
@@ -128,7 +128,7 @@ test('an answer saved across midnight from its row, or whose row is kept, is dra
   // Saved just before the day turns, its words row comes just after; and the newest row of an idle Bot is kept.
   await writeFile(logPath, [saved('a2', '2026-01-02T23:59:59.000Z', 'day 3 turn 0'), saved('a3', '2026-01-03T00:00:00.500Z', 'day 3 turn 19')].join('\n') + '\n')
   const store = new ConversationStore({ logPath })
-  const remove = async day => assert.equal(await chat.remove(`bot-d.2026-01-0${day}`), 'removed')
+  const remove = async day => assert.equal(await chat.remove(`2026-01-0${day}`), 'removed')
   await remove(1); await remove(2)
   assert.deepEqual(await messages(store), [])
   await remove(3)
@@ -142,4 +142,29 @@ test('the daily run deletes past days through the port', async t => {
   const result = await createRetention({ root, owners: [chat], now: () => Date.UTC(2026, 3, 2, 12) }).run() // 90 days before is 2026-01-02 12:00
   assert.deepEqual([result.removed, result.failed, result.blocked], [1, [], null])
   assert.equal((await walk(ms)).includes('day 1 turn 0'), false)
+})
+
+const rchar = async () => Number(/rchar: (\d+)/.exec(await readFile('/proc/self/io', 'utf8'))[1])
+
+test('one item is a day of every Bot, and a room log without its rows is read once per run', async t => {
+  const { root, ms, chat, room } = await setup(t)
+  bots.set('bot-e', { id: 'bot-e', name: 'E' }); t.after(() => bots.delete('bot-e'))
+  await writeFile(ms.path('bot-e'), [1, 2].map(seq => J({ seq, type: 'line', at: `2026-01-0${seq}T01:00:00.000Z`, harness: 'claude', line: words(`e${seq}`) })).join('\n') + '\n')
+  await ms.initialize()
+  const row = (seq, text) => J(roomEntry({ id: 'bot-e', name: 'E' }, { id: `me-${seq}-0`, at: '2026-01-01T01:00:00.000Z', message: text })) + '\n'
+  const other = join(root, 'rooms/room-2/timeline.jsonl'), filler = row(0, 'x'.repeat(2000)).replaceAll('bot-e', 'bot-z')
+  await mkdir(join(root, 'rooms/room-2'), { recursive: true })
+  await writeFile(other, filler.repeat(10000)) // about 20 MB of rows that are no part of any item
+  const before = new Date(Date.UTC(2026, 0, 2, 12))
+  assert.deepEqual(await chat.list({ before }), [{ item_id: '2026-01-01' }])
+  await writeFile(room, (await readFile(room, 'utf8')) + row(1, 'appended after the list'))
+  const start = await rchar()
+  const source = await chat.export('2026-01-01')
+  let copy = ''
+  for await (const piece of source.stream) copy += piece
+  assert.equal(await chat.remove('2026-01-01', { proof: source.proof }), 'removed')
+  assert.ok(await rchar() - start < filler.length * 5000, 'the other room log was read again')
+  for (const wanted of ['{"bot":"bot-d"}', '{"bot":"bot-e"}', 'appended after the list']) assert.ok(copy.includes(wanted), wanted)
+  assert.equal((await readFile(room, 'utf8')).includes('appended after the list'), false)
+  assert.equal((await readFile(other, 'utf8')).length, filler.length * 10000)
 })
