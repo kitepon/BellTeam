@@ -13,6 +13,10 @@ export const META = '.bellteam-clone'
 export const terminalJoin = (base, ...parts) => [base.replace(/[\\/]+$/u, ''), ...parts].join(/^(?:[a-z]:|\\\\)/iu.test(base) ? '\\' : '/')
 const CACHES = ['node_modules', '.venv', '__pycache__', '.cache']
 const EXCLUDES = CACHES.map(name => `:(exclude,glob)**/${name}/**`)
+// The seat's rule hooks, which the runtime itself writes into the clone folder (terminals/docs-sync.mjs writeHarnessHooksFile): not work.
+const HOOK_FILES = ['.claude/settings.json', '.codex/hooks.json', '.cursor/hooks.json', '.grok/hooks/bellteam-ratchet.json', '.agents/hooks.json']
+// A repository folder name as one valid git ref part (git check-ref-format): it names the branch, the worktree folder and the kept refs.
+const refName = text => text.replace(/[\x00-\x20\x7f~^:?*[\\]|@\{/gu, '-').replace(/\.{2,}/gu, '.').replace(/^\.+|\.+$/gu, '').replace(/\.lock$/u, '-lock') || 'repo'
 
 export const git = async (cwd, ...args) => (await exec('git', ['-C', cwd, ...args], { maxBuffer: 64 * 1024 * 1024 })).stdout
 const lines = text => text.split('\n').filter(Boolean)
@@ -93,8 +97,9 @@ export async function addWorktree(cloneDir, repoPath, baseRef) {
   const onDisk = await orAbsent(readdir(join(cloneDir, 'repos')), [])
   const taken = name => onDisk.includes(name) || records.some(record => basename(record.worktreePath) === name) || refs.includes(`refs/heads/clone/${basename(cloneDir)}-${name}`)
     || refs.some(ref => ref.startsWith(`refs/clone-kept/${basename(cloneDir)}/${name}-`) && /^\d+$/u.test(ref.slice(ref.lastIndexOf('/') + name.length + 2)))
-  let name = basename(repo)
-  for (let n = 2; taken(name); n++) name = `${basename(repo)}-${n}`
+  const base = refName(basename(repo))
+  let name = base
+  for (let n = 2; taken(name); n++) name = `${base}-${n}`
   const worktreePath = join(cloneDir, 'repos', name)
   const branch = `clone/${basename(cloneDir)}-${name}`
   // The branch checked out where the clone pointed is what its work is merged into (absent when detached).
@@ -258,6 +263,7 @@ export async function capture(cloneDir, { commitDirty = true } = {}) {
     }
     if (tracked.has(path)) return
     const relativePath = inside(path)
+    if (entry.isFile() && HOOK_FILES.includes(relativePath)) return
     if (entry.isSymbolicLink()) files.push({ relativePath, link: await readlink(path) })
     else if (entry.isFile()) files.push({ relativePath, bytes: (await lstat(path)).size, sha256: await sha256(path) })
   })
