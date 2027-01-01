@@ -40,7 +40,10 @@
 - 本番は `ssh main-server` の `/home/kite/BellTeam`。`origin` は GitHub の `kitepon/BellTeam` で、`main` を正とする（旧サーバー独立履歴はタグ `server-history-20260925`）。
 - BellTeam コンテナの再起動・再作成・停止を伴う操作は、実行前に必ず一度止まり、オーナーの許可を取ってから行う。通常のデプロイも対象とし、作業開始や実装の承認だけで再起動の許可を得たと扱わない。例外は、会話の部品（`conversation-entry`）が終了したまま 5 分戻らない時だけとし、外部復旧担当（ベル）は許可なしで、記録を保存してから現行の正規設定のまま本体コンテナだけを作り直す。image と設定は変えず、結果はトロニーへ報告する（オーナー裁定 2026-11-05）。
 - 反映は commit してから `scripts/deploy.sh` 一回で行う。GitHub の `main` へ push し、本番は `git merge --ff-only` で取り込むだけで、本番側で commit を作らない。本番の作業ツリーに未 commit の変更があれば反映を止める。反映すると Bot 全員が停止し、次のメッセージで起動する。`scripts/deploy.sh` は反映前に処理待ち一覧を `runtime/backups/` へ保存する。止めた Bot へ「再開しろ」は自動で送らない。
-- 内部本番を含む BellTeam 更新は、必ず製品試験担当センチへ対象と差分を渡し、必要な事前試験と受入結果を受けて進める（配布・image 実装の担当はモリー、本番実行判断はトロニー）。可能な限り商用コンテナを内部で先に使い、`BELLTEAM_DEPLOY_IMAGE=repo@sha256:digest` と既存 quiet 対象を指定する経路では、受け入れた同じ image を再 build せず使う。内部 profile 等の外付け差分は [distribution/internal/README.md](distribution/internal/README.md) に従う。未変更 public 構成と内部構成を混同しない。
+- 本番反映は二段で行う（オーナー裁定 2027-01-01）。内部本番（オーナーのサーバー）へは速やかに入れ、商用公開は 1 日 1 回、内部本番で明確な問題が出なかった版を上げる。
+- 内部本番へ入れる前の試験は、製品試験担当センチへ対象と差分を渡して行う次の確認だけとする（配布・image 実装の担当はモリー、本番実行判断はトロニー）。(a) 新しい本体が、本番が今持っている部品の版のまま起動し、利用可能だった部品がすべて利用可能になる。(b) 実際の席へ 1 通送り、返事が届く。(c) 本番と同じ順の入れ替えを 1 回行い、巻き戻せる。保存済みのデータを削除・移動・形式変更する変更は、その操作も入れ替え前に実行して確かめる。それ以外の不具合は内部本番で見つけて直す。試験中に見つけた対象外の不具合は記録して担当へ渡し、試験は続ける。
+- 商用公開へ上げる時は、センチが商用受入を行う。
+- `BELLTEAM_DEPLOY_IMAGE=repo@sha256:digest` と既存 quiet 対象を指定する経路では、確認した同じ image を再 build せず使う。内部 profile 等の外付け差分は [distribution/internal/README.md](distribution/internal/README.md) に従う。未変更 public 構成と内部構成を混同しない。
 - `config/bots.json` は GitHub の `main` の内容が本番の台帳になる。変える時は commit して反映する。
 - コンテナ image に同梱する基盤（Node.js・Corepack・Aiterm・Throughline・GitHub CLI・1Password CLI・mcp-lazy 等）は、特別な理由がある固定品（`Dockerfile` 参照）を除き版を固定せず、商用候補 build 時にキャッシュなしで公式現行版を導入する。AI CLI 本体（Claude Code・Codex・Grok・Cursor）はサーバー image に同梱せず、利用者がアプリの「AI の認証」から `/home/bell/.local` へ導入・更新する（a451、オーナー裁定 2026-11-19）。`bellteam-update-cursor` は互換のための空入口として残る。Claude Code は席で自動更新させない（`DISABLE_AUTOUPDATER=1`）。
 - API 入口は `http://192.168.1.2:18891/api/...`（`127.0.0.1` では bind しない）。token は本番の `runtime/web.env` の `BELLTEAM_WEB_TOKEN`。
