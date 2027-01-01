@@ -24,6 +24,42 @@ Source: main c34e005ac. Every first version does what the code does today, mista
 
 ## 1. connect (two parallel regions)
 
+```mermaid
+stateDiagram-v2
+  state session {
+    [*] --> none
+    none --> saved: LOADED
+    none --> unsaved: ADOPT
+    unsaved --> saved: SAVED
+    unsaved --> unsaved: ADOPT
+    saved --> unsaved: ADOPT
+    unsaved --> refused: STREAM_REFUSED
+    saved --> refused: STREAM_REFUSED
+    refused --> unsaved: ADOPT
+    unsaved --> expired: REFUSED
+    saved --> expired: REFUSED
+    refused --> expired: REFUSED
+    expired --> unsaved: ADOPT
+    expired --> none: CONNECT, POLL_*, DISCONNECT
+    unsaved --> none: DISCONNECT
+    saved --> none: DISCONNECT
+    refused --> none: DISCONNECT
+  }
+  --
+  state pairing {
+    [*] --> idle
+    idle --> waiting: CONNECT
+    waiting --> waiting: CONNECT
+    waiting --> claimed: POLL_CLAIMED
+    waiting --> denied: POLL_REJECTED
+    waiting --> idle: POLL_ENDED, CANCEL, DISCONNECT, RELEASE
+    claimed --> idle: ADOPT, CANCEL, DISCONNECT, RELEASE
+    claimed --> waiting: CONNECT
+    denied --> waiting: CONNECT
+    denied --> idle: REFUSED, CANCEL, DISCONNECT, RELEASE
+  }
+```
+
 | Region / state | Event -> next | Way out |
 |---|---|---|
 | session.none | stored session loaded -> saved; adopt a claimed pairing -> unsaved | open-ended: connect |
