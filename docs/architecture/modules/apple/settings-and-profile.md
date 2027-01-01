@@ -364,3 +364,7 @@ flowchart TD
 ## 項目の無い機能は切替だけ（a479）
 
 `fields`が空の機能（`thinkingDisplay`「AIの考えの表示」）の`FeatureSettingEditor`は、「有効にする」の切替と保存だけを描く。「設定」の見出しと「必要な項目を登録してから…」の案内は`fields`が一つ以上ある時だけ出す。保存は従来どおり`enabled`だけを送る（`values`は空）。`FeatureSetting.look`は`thinkingDisplay`に`brain`・紫・「AIが考えている内容を、会話に表示します。」（Webの案内と同文）を持つ。iPhoneとMacは同じ画面。試験は`TerminalsUITests.testFieldlessFeatureIsOneSwitch`。
+
+## フォールバックのOpenCode
+
+フォールバックのCLI欄の`opencode`は、`/api/models`に`opencode`がある時か保存済みの時だけ出す（普段使うAIと切り替え先の両方）。上限の判定は燃料ごと（`google-ai-plan/`はscope `trial`、`google/`は`credit`）。
