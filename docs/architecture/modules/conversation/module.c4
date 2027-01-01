@@ -238,6 +238,7 @@ model {
         'src/chat-retention.mjs'
       ] } }
     direct_log = store 'logs/direct-messages.jsonl'
+    moved_answers = store 'logs/direct-messages.moved-answers.jsonl'
     receipts = store 'message receipts'
     rooms_json = store 'rooms/*.json'
     room_log = store 'room logs'
@@ -282,12 +283,14 @@ model {
   conversation.process -[calls]-> conversation.messaging
   conversation.process -[calls]-> conversation.observation
   conversation.process -[calls]-> conversation.rooms
+  conversation.retention -[calls]-> conversation.history
   conversation.retention -[calls]-> conversation.machine
   conversation.retention -[calls]-> conversation.rooms
   conversation.rooms -[calls]-> conversation.history
   conversation.rooms -[calls]-> conversation.machine
   conversation.rooms -[calls]-> conversation.messaging
   conversation.channel -[calls]-> runtime.p_module_runner
+  conversation.history -[calls]-> conversation.machine
   conversation.history -[calls]-> runtime.p_runtime_home
   conversation.http -[calls]-> integration.p_current_work
   conversation.http -[calls]-> integration.p_http_mcp
@@ -360,6 +363,15 @@ model {
   }
   conversation.http -[wire]-> process 'history.page' {
     metadata { caller 'src/http-messages.mjs#createMessageViews' callee 'src/conversation/dispatcher.mjs#createConversationDispatcher' }
+  }
+  conversation.retention -[reads]-> direct_log {
+    metadata { caller 'src/chat-retention.mjs#orphaned' }
+  }
+  conversation.retention -[writes]-> moved_answers {
+    metadata { caller 'src/conversation-store.mjs#markMovedAnswers' }
+  }
+  conversation.history -[reads]-> moved_answers {
+    metadata { caller 'src/conversation-store.mjs#ConversationStore.readMoved' }
   }
   conversation.retention -[writes]-> room_log {
     metadata { caller 'src/chat-retention.mjs#rewrite' }
@@ -929,6 +941,9 @@ dynamic view conversation_c_image_original {
     title '保存期間を過ぎた会話の削除'
     conversation.retention -> conversation.machine 'list / export / remove の対象(残す record を除く)'
     conversation.retention -> conversation.machine_log '対象の日の record を読む'
+    conversation.retention -> conversation.direct_log '行が移る、保存した返事を探す'
+    conversation.retention -> conversation.moved_answers 'その返事の ID を足す'
+    conversation.retention -> conversation.room_log 'その返事を部屋ログへ足す'
     conversation.retention -> conversation.room_log '先に部屋ログから該当行を除いて書き直す'
     conversation.retention -> conversation.machine_log '次に Bot のログを書き直す'
     conversation.retention -> conversation.machine 'forget(botId, seqs, roomIds): memory と timeline SSE'
