@@ -245,14 +245,16 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     try {
       await features.initialize(); proceed()
       await server.startMessageWatch(); proceed()
-      if (aiControl.paused) void aiControl.enforce()
       socketDirectory = await mkdtemp(join(tmpdir(), 'bellteam-http-')); proceed()
       const socketPath = join(socketDirectory, 'public.sock')
-      await listen(server, socketPath); proceed()
       await listen(internalServer, internalPort, '127.0.0.1'); proceed()
       // A failed remote-seat listener does not stop the body; each remote launch retries it and fails visibly while it is down.
       await ensureRemoteSeatListener().catch(() => {}); proceed()
       if (mcpBridgeServer) await listen(mcpBridgeServer, bridgeConfig.port, '0.0.0.0').catch(error => process.stderr.write(`MCP_BRIDGE_LISTEN_FAILED ${error.code ?? ''}\n`)); proceed()
+      // Resumes seats: a Claude seat drops an MCP server that refuses its start, for its whole life. The public socket opens only after.
+      await services.execution?.controller.start(); proceed()
+      if (aiControl.paused) void aiControl.enforce()
+      await listen(server, socketPath); proceed()
       // Without this endpoint the installer records quiesce=unconfirmed and still stops; serving matters more.
       if (quiesceSocket) quiesceEndpoint = await listenBodyQuiesce({ path: quiesceSocket, ...(services.lifecycle?.quiesce ? { quiesce: services.lifecycle.quiesce } : {}) }).catch(error => {
         process.stderr.write(`BODY_QUIESCE_UNAVAILABLE ${error.code ?? ''}\n`)

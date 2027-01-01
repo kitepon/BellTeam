@@ -29,7 +29,7 @@ export function createExecutionAssembly({ ports, loadFactory, onAdopt, backgroun
     membersAdmission: ports.membersAdmission, requestStop, watchQueue, hold })
   const lifecycle = Object.freeze({
     quiesce: input => hold.quiesce(input),
-    // The controller started (and R-resume reconnected) before listen; a hold saved by the replaced box ends here.
+    // The controller started (and R-resume reconnected) after the internal MCP port answered and before the public listen; a hold saved by the replaced box ends here.
     afterListenReady: () => hold.releaseStartup(),
     // H7/H10: called only by the parent's Update Center browser-runtime job runner.
     holdBrowser: input => hold.holdBrowser(input),
