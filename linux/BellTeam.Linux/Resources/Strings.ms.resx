@@ -768,7 +768,7 @@ Proses menutup pemberitahuan juga gagal. {0}</value></data>
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>Mendapatkan status slot…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>Pelayan MCP slot</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>Tetapan model {0}</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok tidak menyokong mod Plan.</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0} tidak menyokong mod Plan.</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>Sambung semula</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>Muat semula</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>Simpan</value></data>
@@ -1221,6 +1221,8 @@ Saya mahu sediakan ini</value></data>
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (akaun xAI atau API)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (akaun Cursor)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (akaun Google khusus AI disyorkan)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (kunci API Google Gemini atau percubaan pelan Google AI)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Kunci API Gemini</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Semak akaun Google untuk Antigravity</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Kami mengesyorkan anda log masuk dengan akaun Google khusus untuk Antigravity, berasingan daripada akaun Google harian anda. Teruskan?</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Menyediakan alat rasmi… (kali pertama mengambil masa sekitar 20–30 saat)</value></data>

@@ -1198,4 +1198,11 @@ Deltagare
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>Språk som AI talar</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>Samma språk som jag skriver</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>Används i chatten, godkännandeförfrågningar och uppgiftstitlar. AI:er talar engelska med varandra. En AI som arbetar byter från det första samtalet efter att arbetet är klart.</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>Omgång {0} av {1}</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>Stoppat av användaren</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>Servern startades om medan målet var aktivt</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>Målet stoppades efter ett fel</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>Inga framsteg: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>Sessionen misslyckades: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>Med den här modellen skickas ALLA medlemmars konversationer till Google enligt dessa villkor.</value></data>
 </root>

@@ -122,12 +122,12 @@ final class GoalViewModel: ObservableObject {
         do {
             try Task.checkCancellation()
             if let botId {
-                let result: GoalDetailResponse = try await store.api.get(path)
+                let result: GoalDetailResponse = try await store.api.get(path + NativeGoal.kindsQuery)
                 try Task.checkCancellation()
                 guard result.snapshot.botId == botId else { throw GoalViewError.invalidResponse }
                 snapshots = [result.snapshot]
             } else {
-                let result: GoalsResponse = try await store.api.get(path)
+                let result: GoalsResponse = try await store.api.get(path + NativeGoal.kindsQuery)
                 try Task.checkCancellation()
                 snapshots = result.goals
             }
@@ -178,7 +178,7 @@ final class GoalViewModel: ObservableObject {
                                         tokenBudget: tokenBudget)
         let response: GoalChangeResponse
         do {
-            response = try await store.api.post(path, body: request)
+            response = try await store.api.post(path + NativeGoal.kindsQuery, body: request)
         } catch let error where BellAPIError.isAuthenticationError(error) {
             throw error
         } catch {
@@ -186,7 +186,7 @@ final class GoalViewModel: ObservableObject {
             let latest: GoalDetailResponse
             let reconcileContext = GoalLoadCallContext.capture(trigger: "change_reconcile",
                 viewPhase: nil, diagnostics: store.api.diagnostics)
-            do { latest = try await store.api.get(path) }
+            do { latest = try await store.api.get(path + NativeGoal.kindsQuery) }
             catch {
                 machine.take("UNCONFIRMED")
                 store.api.diagnostics.report(error, path: path, method: "GET",

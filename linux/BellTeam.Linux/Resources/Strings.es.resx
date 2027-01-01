@@ -768,7 +768,7 @@ Tampoco se pudo finalizar el proceso de notificación. {0}</value></data>
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>Obteniendo el estado del puesto…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>Servidor MCP del puesto</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>Configuración de modelo de {0}</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok no admite el modo Plan.</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0} no admite el modo Plan.</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>Reconectar</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>Actualizar</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>Guardar</value></data>
@@ -1221,6 +1221,8 @@ Quiero configurar esto</value></data>
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (cuenta o API de xAI)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (cuenta de Cursor)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (se recomienda una cuenta de Google exclusiva para IA)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (clave de API de Google Gemini o prueba con un plan de Google AI)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Clave de API de Gemini</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Comprueba la cuenta de Google para Antigravity</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Recomendamos usar una cuenta de Google exclusiva para Antigravity, separada de la habitual. ¿Quieres continuar?</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Preparando la herramienta oficial… (la primera vez tarda unos 20–30 segundos)</value></data>

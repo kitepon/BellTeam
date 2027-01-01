@@ -32,6 +32,8 @@ public abstract record NativeGoal
     public virtual bool IsPaused => false;
     public abstract string UsageText { get; }
     public abstract string? ElapsedText { get; }
+    // Why a goal stands still, when its CLI says so.
+    public virtual string? ReasonText => null;
 }
 
 public sealed record CodexGoal(string Text, string Status, long? Budget, long TokensUsed, double TimeUsedSeconds) : NativeGoal
@@ -85,6 +87,29 @@ public sealed record GrokGoal(string Text, GrokCurrentStatus Current) : NativeGo
     public override bool IsPaused => Current.Paused;
     public override string UsageText => Current.UsageText;
     public override string? ElapsedText => Current.ElapsedDisplay;
+}
+
+// aiterm-mcp opencode-machine-adapter.md "Goal": paused covers a limit, a blocked goal, the user's pause and a restart alike; the reason tells them apart.
+public sealed record OpenCodeGoal(string Text, string Status, string? Reason, long? Rounds, long? MaxRounds) : NativeGoal
+{
+    public const string Kind = "opencode-machine";
+    public override string Objective => Text;
+    public override string StatusTitle => GoalText.StatusTitle(Status);
+    public override bool IsActive => Status == "active";
+    public override bool IsPaused => Status == "paused";
+    public override string UsageText => Rounds is { } rounds && MaxRounds is { } max ? CoreStrings.GoalModels_Rounds(GoalText.Number(rounds), GoalText.Number(max)) : CoreStrings.GoalModels_UsageText_7;
+    public override string? ElapsedText => null;
+    // OpenCode words its reasons in English: the known ones are said in the app's language, any other is shown as it came.
+    public override string? ReasonText => Reason switch
+    {
+        null or "" => null,
+        "Stopped by the user" => CoreStrings.GoalModels_Reason_User,
+        "The server restarted while the goal was active" => CoreStrings.GoalModels_Reason_Restart,
+        "The goal stopped after an error" => CoreStrings.GoalModels_Reason_Error,
+        _ when Reason.StartsWith("Not making progress:", StringComparison.Ordinal) => CoreStrings.GoalModels_Reason_NoProgress(Reason["Not making progress:".Length..].Trim()),
+        _ when Reason.StartsWith("The session failed:", StringComparison.Ordinal) => CoreStrings.GoalModels_Reason_SessionFailed(Reason["The session failed:".Length..].Trim()),
+        _ => Reason
+    };
 }
 
 public sealed record GoalNativeHistory(string Terminal, ClaudeGoalStatus Native)
@@ -147,7 +172,18 @@ public static class GoalParser
     private static double Real(JsonElement parent, string name) => OptReal(parent, name) ?? throw Bad(CoreStrings.AppLogin_RefusedText_4(name));
     private static double? OptReal(JsonElement parent, string name) => Find(parent, name) is { } value ? value.ValueKind == JsonValueKind.Number ? value.GetDouble() : throw Bad(CoreStrings.AppLogin_RefusedText_4(name)) : null;
 
-    public static GoalSnapshot[] ParseList(JsonElement root) => Need(root, "goals") is { ValueKind: JsonValueKind.Array } list ? [.. list.EnumerateArray().Select(ParseSnapshot)] : throw Bad(CoreStrings.GoalModels_ParseList_1);
+    public static GoalSnapshot[] ParseList(JsonElement root) => Need(root, "goals") is { ValueKind: JsonValueKind.Array } list ? [.. list.EnumerateArray().Select(ParseRow).OfType<GoalSnapshot>()] : throw Bad(CoreStrings.GoalModels_ParseList_1);
+    // An unreadable goal fails its own row, never the list: the member stands as "cannot be checked". A row that names no member is left out.
+    private static GoalSnapshot? ParseRow(JsonElement item)
+    {
+        try { return ParseSnapshot(item); }
+        catch (BellApiException)
+        {
+            if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("botId", out var id) || id.ValueKind != JsonValueKind.String) return null;
+            var none = new GoalFields(false, false, false);
+            return new(id.GetString()!, GoalAvailability.Unavailable, new(false, false, false, false, false, false), new(none, none), null, null, null, null, null);
+        }
+    }
     public static GoalSnapshot ParseDetail(JsonElement root) => ParseSnapshot(Need(root, "snapshot"));
 
     public static GoalSnapshot ParseSnapshot(JsonElement item)
@@ -180,6 +216,9 @@ public static class GoalParser
         {
             case null: return Codex(goal);
             case "codex-cli": return Codex(Need(goal, "native"));
+            case OpenCodeGoal.Kind:
+                var open = Need(goal, "native");
+                return new OpenCodeGoal(Text(open, "objective"), Text(open, "status"), OptText(open, "reason"), OptWhole(open, "rounds"), OptWhole(open, "maxRounds"));
             case "claude-code":
                 var native = Claude(Need(goal, "native"));
                 if (native.Type != "goal_status" || native.Met || Text(goal, "phase") != "active") throw Bad(CoreStrings.GoalModels_Goal_1);

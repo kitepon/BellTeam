@@ -1000,7 +1000,7 @@
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan முடக்கம்</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>முறை மாற்றம்</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>சேமிக்க வேண்டிய உரையாடல் முறையை மாற்று</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok இல் Plan முறைக்கு ஆதரவில்லை.</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0} இல் Plan முறைக்கு ஆதரவில்லை.</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>உறுதிப்படுத்தலுடன்</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>சேமிக்க வேண்டிய இயக்க முறையை மாற்று</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>இயல்பு மாதிரி</value></data>
@@ -1278,4 +1278,8 @@
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. அந்தப் பக்கத்தின் முழு முகவரியையும் ஒட்டவும்</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>பக்கத்தின் முழு முகவரியையும் ஒட்டவும்</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>முகவரியை அனுப்பு</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Google AI Ultra சோதனை அல்லது API விசையுடன் பயன்படுத்தலாம்</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Google AI Studio API விசை</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>இந்த விசையைப் பயன்படுத்து</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>ஒப்புக்கொண்டு தொடங்கு</value></data>
 </root>

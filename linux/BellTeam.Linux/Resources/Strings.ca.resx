@@ -768,7 +768,7 @@ Tampoc no s'ha pogut completar el tancament de les notificacions. {0}</value></d
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>S'està obtenint l'estat del seient…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>Servidors MCP del seient</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>Configuració del model de {0}</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok no és compatible amb el mode Plan.</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0} no és compatible amb el mode Plan.</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>Torna a connectar</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>Actualitza</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>Desa</value></data>
@@ -1221,6 +1221,8 @@ Vull configurar-ho</value></data>
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (compte xAI o API)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (compte Cursor)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (es recomana un compte de Google exclusiu per a l’AI)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (clau d’API de Google Gemini o prova amb un pla de Google AI)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Clau d’API de Gemini</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Comprova el compte de Google per a Antigravity</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Et recomanem iniciar sessió amb un compte de Google exclusiu per a Antigravity, diferent del que uses habitualment. Vols continuar?</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>S’està preparant l’eina oficial… (el primer cop triga uns 20–30 segons)</value></data>

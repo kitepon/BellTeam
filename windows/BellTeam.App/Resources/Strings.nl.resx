@@ -1000,7 +1000,7 @@ Dit wil ik instellen</value></data>
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan uit</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>Modus wijzigen</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>Opgeslagen gespreksmodus wijzigen</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok ondersteunt de Plan-modus niet.</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0} ondersteunt de Plan-modus niet.</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>Met bevestiging</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>Opgeslagen uitvoermodus wijzigen</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>Standaardmodel</value></data>
@@ -1278,4 +1278,8 @@ Dit wil ik instellen</value></data>
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Plak het volledige adres van die pagina</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Plak het volledige paginaadres</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Adres verzenden</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Gebruik het met de Google AI Ultra-proefperiode of een API-sleutel</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>API-sleutel van Google AI Studio</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Deze sleutel gebruiken</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Akkoord en starten</value></data>
 </root>

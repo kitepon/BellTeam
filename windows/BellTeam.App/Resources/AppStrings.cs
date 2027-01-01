@@ -1072,7 +1072,7 @@ internal static class AppStrings
     public static string SeatControlBar_Refresh_1 => Get("SeatControlBar_Refresh_1");
     public static string SeatControlBar_Refresh_10 => Get("SeatControlBar_Refresh_10");
     public static string SeatControlBar_Refresh_2 => Get("SeatControlBar_Refresh_2");
-    public static string SeatControlBar_Refresh_3 => Get("SeatControlBar_Refresh_3");
+    public static string SeatControlBar_Refresh_3(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("SeatControlBar_Refresh_3"), a0);
     public static string SeatControlBar_Refresh_4 => Get("SeatControlBar_Refresh_4");
     public static string SeatControlBar_Refresh_5 => Get("SeatControlBar_Refresh_5");
     public static string SeatControlBar_Refresh_6 => Get("SeatControlBar_Refresh_6");
@@ -1219,6 +1219,10 @@ internal static class AppStrings
     public static string Onboarding_CueCodex => Get("Onboarding_CueCodex");
     public static string Onboarding_CueGrok => Get("Onboarding_CueGrok");
     public static string Onboarding_CueCursor => Get("Onboarding_CueCursor");
+    public static string Onboarding_CueOpenCode => Get("Onboarding_CueOpenCode");
+    public static string Onboarding_OpenCodeKey => Get("Onboarding_OpenCodeKey");
+    public static string Onboarding_OpenCodeUseKey => Get("Onboarding_OpenCodeUseKey");
+    public static string Onboarding_OpenCodeAgree => Get("Onboarding_OpenCodeAgree");
     public static string Onboarding_CueAntigravity => Get("Onboarding_CueAntigravity");
     public static string Onboarding_AntigravityTitle => Get("Onboarding_AntigravityTitle");
     public static string Onboarding_AntigravityBody => Get("Onboarding_AntigravityBody");

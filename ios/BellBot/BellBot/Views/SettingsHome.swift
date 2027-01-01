@@ -261,7 +261,7 @@ final class SettingsHomeState: ObservableObject {
         case .ai: return aiAnswered ? SettingsSummary.ai(aiEntries) : SettingsStatus(line: page.detail)
         case .summary:
             if let errorStatus = SettingsSummary.featureError(store.featureSettings.first { $0.id == "routing" }, page: .summary) { return errorStatus }
-            return SettingsSummary.summaryAgent(store.backgroundAgent, catalog: modelCatalog)
+            return SettingsSummary.summaryAgent(store.backgroundAgent, catalog: modelCatalog, harnesses: store.harnessList)
         case .terminals: return SettingsSummary.terminals(store.terminals.state)
         case .integrations: return SettingsSummary.integrations(store.featureSettings)
         case .notifications:

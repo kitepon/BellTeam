@@ -71,6 +71,7 @@ views {
     apple.core -> integration.p_http_sse 'POST /api/setup/harness; POST /api/setup/install when the official tool is missing'
     apple.core <- integration.p_http_sse 'setup with the sign-in instructions or the live terminal'
     apple.screens -> apple.core 'code, choice or key'
+    apple.core -> integration.p_http_sse 'OpenCode not signed in: PATCH /api/settings/openCodeCredit with the API key then GET /api/setup, or POST /api/setup/auth/start after the data terms are agreed'
     apple.core -> integration.p_http_sse 'POST /api/setup/auth/input on the session that stores nothing; a failure stops reads and input until the person asks for GET /api/setup'
     apple.core -> integration.p_http_sse 'while it waits and the app is active: GET /api/setup every 3 s, every 1 s with a live terminal'
     apple.core -> integration.p_http_sse 'POST /api/setup/start once signed in'
@@ -84,6 +85,7 @@ views {
     apple.screens <- apple.core 'targeted messages: the open conversation, schedules or job titles page reads its own data again'
     apple.core -> integration.p_http_sse 'ready, bots, untargeted or unknown events: the common lists, merged and at most once per second; a resource that failed stays in the next read'
     apple.core -> integration.p_http_sse 'settings, setup, ai-control, updates, seat approvals (all again after ready): one side read at a time, one more waits; login and session events: the sessions list'
+    apple.core -> integration.p_http_sse 'ready: GET /api/harnesses, the AI list of every picker; no answer: the lists built into the app'
     apple.screens <- apple.core 'new lists; the reconnect reason is shown while the stream is lost'
   }
 
@@ -238,7 +240,7 @@ views {
   dynamic view apple_goals {
     title 'Goals: list, one member, change'
     apple.screens -> apple.core 'goals tab, or the goal bar of a conversation; each has its own state'
-    apple.core -> integration.p_http_sse 'GET /api/goals, or GET /api/bots/:id/goal'
+    apple.core -> integration.p_http_sse 'GET /api/goals, or GET /api/bots/:id/goal, both with kinds=opencode-machine; a goal the app cannot read fails only its own row'
     apple.screens <- apple.core 'goals with the operations the server allows'
     apple.screens -> apple.core 'create, edit, pause, resume or clear; only while the shown goal is still the current one'
     apple.core -> integration.p_http_sse 'POST /api/bots/:id/goal with action and binding, once'

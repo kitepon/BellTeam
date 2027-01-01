@@ -233,10 +233,10 @@ enum SettingsSummary {
     // MARK: 仕事の要約を書くAI
 
     /// - catalog: the model list (`GET /api/models`) so the line says the model's display name; an id not in it is shown as is.
-    static func summaryAgent(_ record: BackgroundAgentRecord?, catalog: [String: HarnessModels] = [:]) -> SettingsStatus {
+    static func summaryAgent(_ record: BackgroundAgentRecord?, catalog: [String: HarnessModels] = [:], harnesses: HarnessList? = nil) -> SettingsStatus {
         guard let record else { return SettingsStatus(line: SettingsPage.summary.detail) }
         guard let selection = record.selection else { return SettingsStatus(line: String(localized: "まだ選んでいません"), badge: String(localized: "未設定"), tone: .gray) }
-        let name = backgroundAgentHarnesses.first { $0.0 == selection.harness }?.1 ?? selection.harness
+        let name = HarnessList.name(selection.harness, in: harnesses)
         let model = catalog[selection.harness]?.models.first { $0.id == selection.model }?.label ?? selection.model
         return SettingsStatus(line: [name, model, EffortText.label(selection.reasoningEffort)].joined(separator: " · "), badge: String(localized: "設定済み"), tone: .green)
     }

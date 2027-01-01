@@ -768,7 +768,7 @@ Myöskään ilmoitusten lopetusta ei voitu viimeistellä. {0}</value></data>
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>Haetaan paikan tilaa…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>Paikan MCP-palvelimet</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>{0}: malliasetukset</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok ei tue Plan-tilaa.</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0} ei tue Plan-tilaa.</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>Yhdistä uudelleen</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>Päivitä</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>Tallenna</value></data>
@@ -1221,6 +1221,8 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI-tili tai API)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor-tili)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (suositus: erillinen Google-tili AI:lle)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (Google Gemini -API-avain tai Google AI -tilauksen kokeilu)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Gemini API -avain</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Tarkista Antigravity-käyttöön tarkoitettu Google-tili</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Suosittelemme tavallisesta Google-tilistäsi erillistä Google-tiliä vain Antigravity-käyttöön. Jatketaanko?</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Valmistellaan virallista työkalua… (ensimmäisellä kerralla noin 20–30 sekuntia)</value></data>

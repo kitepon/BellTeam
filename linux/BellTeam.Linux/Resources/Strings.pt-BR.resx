@@ -768,7 +768,7 @@ Também não foi possível encerrar as notificações. {0}</value></data>
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>Obtendo estado do posto…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>Servidores MCP do posto</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>Configurações de modelo de {0}</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok não é compatível com o modo Plan.</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0} não é compatível com o modo Plan.</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>Reconectar</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>Atualizar</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>Salvar</value></data>
@@ -1221,6 +1221,8 @@ Quero configurar isto</value></data>
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (conta xAI ou API)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (conta Cursor)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (recomenda-se uma conta Google exclusiva para IA)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (chave de API do Google Gemini ou teste com um plano do Google AI)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Chave de API do Gemini</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Confirme a conta Google para o Antigravity</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Recomendamos usar uma conta Google exclusiva para o Antigravity, separada da sua conta habitual. Deseja continuar?</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Preparando a ferramenta oficial… (na primeira vez, leva cerca de 20 a 30 segundos)</value></data>

@@ -768,7 +768,7 @@
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>Получение состояния места…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>MCP-серверы места</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>Настройки модели {0}</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok не поддерживает режим Plan.</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0} не поддерживает режим Plan.</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>Переподключить</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>Обновить</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>Сохранить</value></data>
@@ -1221,6 +1221,8 @@
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (аккаунт xAI или API)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (аккаунт Cursor)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (рекомендуется отдельный аккаунт Google для AI)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (ключ API Google Gemini или пробный доступ по тарифу Google AI)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Ключ API Gemini</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Проверьте аккаунт Google для Antigravity</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Рекомендуем входить через отдельный аккаунт Google только для Antigravity, а не через основной аккаунт Google. Продолжить?</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Подготовка официального инструмента… (при первом запуске — около 20–30 секунд)</value></data>

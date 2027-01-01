@@ -127,6 +127,14 @@ struct BotEditor: View {
     private var memberFieldsAvailable: Bool { initial.map { $0.terminalId != nil } ?? true }
     private var bindingAvailable: Bool { store.terminals.supported && memberFieldsAvailable }
 
+    /// Today's list when the server gives none: Gemini Web and OpenCode only when /api/models lists them (a member already on OpenCode keeps its name).
+    private var harnessOptions: [HarnessList.Option] {
+        var today = ["codex", "claude", "grok", "cursor", "antigravity"]
+        if catalog["gemini-web"] != nil { today.append("gemini-web") }
+        if catalog["opencode"] != nil || harness == "opencode" { today.append("opencode") }
+        return HarnessList.options(store.harnessList, use: .member, today: today, saved: harness)
+    }
+
     private var modelChoices: [ModelChoice] { catalog[harness]?.models ?? [] }
     private var effortChoices: [String] {
         catalog[harness]?.effortChoices(harness: harness, model: model) ?? []
@@ -269,17 +277,7 @@ struct BotEditor: View {
                             model = ""
                             effort = ""
                         })) {
-                            Text("Codex").tag("codex")
-                            Text("Claude").tag("claude")
-                            Text("Grok").tag("grok")
-                            Text("Cursor").tag("cursor")
-                            Text("Antigravity").tag("antigravity")
-                            // Only a server that lists it in /api/models (a developer environment; contract gemini-web §6).
-                            if catalog["gemini-web"] != nil { Text("Gemini Web").tag("gemini-web") }
-                            // OpenCode likewise (contract opencode-seat.md); a member already on it keeps its name.
-                            if catalog["opencode"] != nil || harness == "opencode" { Text("OpenCode").tag("opencode") }
-                            // A retired AI the member still has: keep it selectable so the picker is valid until the user switches.
-                            if !["codex", "claude", "grok", "cursor", "antigravity", "opencode"].contains(harness) && !(harness == "gemini-web" && catalog["gemini-web"] != nil) { Text("\(harness)（終了）").tag(harness) }
+                            ForEach(harnessOptions) { Text($0.label).tag($0.id) }
                         }
                         .accessibilityIdentifier("member-harness-picker")
                         if let install = installs[harness], install.isMissing {
@@ -481,6 +479,7 @@ struct BotEditor: View {
             guard !Task.isCancelled else { return }
             catalog = response.models
             modelErrorText = nil
+            if initial == nil { harness = HarnessList.preselected(harness, use: .member, in: store.harnessList) }
         } catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
         catch {
             guard !Task.isCancelled else { return }

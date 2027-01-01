@@ -1198,4 +1198,11 @@ AI
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>ภาษาที่ AI ใช้พูด</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>ตามภาษาที่ฉันเขียน</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>ใช้กับการแชต คำขออนุมัติ และชื่องาน AI คุยกันเองเป็นภาษาอังกฤษ AI ที่กำลังทำงานอยู่จะเปลี่ยนตั้งแต่บทสนทนาแรกหลังงานนั้นเสร็จ</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>รอบที่ {0} จาก {1}</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>ผู้ใช้หยุดไว้</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>เซิร์ฟเวอร์รีสตาร์ตขณะที่เป้าหมายกำลังทำงาน</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>เป้าหมายหยุดหลังเกิดข้อผิดพลาด</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>ไม่มีความคืบหน้า: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>เซสชันล้มเหลว: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>เมื่อใช้โมเดลนี้ บทสนทนาของสมาชิกทุกคนจะถูกส่งไปยัง Google ภายใต้ข้อกำหนดเหล่านี้</value></data>
 </root>

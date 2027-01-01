@@ -1000,7 +1000,7 @@
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan बंद</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>मोड बदला</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>जतन करायचा संवाद मोड बदला</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok मध्ये Plan मोड उपलब्ध नाही.</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0} मध्ये Plan मोड उपलब्ध नाही.</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>स lit पुष्टीसह</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>जतन करायचा कार्यान्वयन मोड बदला</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>डीफॉल्ट मॉडेल</value></data>
@@ -1278,4 +1278,8 @@
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. त्या पानाचा संपूर्ण पत्ता पेस्ट करा</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>पानाचा संपूर्ण पत्ता पेस्ट करा</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>पत्ता पाठवा</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Google AI Ultra चाचणी किंवा API कीने वापरा</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Google AI Studio API की</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>ही की वापरा</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>सहमती देऊन सुरू करा</value></data>
 </root>

@@ -768,7 +768,7 @@ Afslutning af notifikationer kunne heller ikke fuldføres. {0}</value></data>
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>Henter pladsstatus…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>Pladsens MCP-servere</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>Modelindstillinger for {0}</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok understøtter ikke Plan-tilstand.</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0} understøtter ikke Plan-tilstand.</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>Forbind igen</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>Opdater</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>Gem</value></data>
@@ -1221,6 +1221,8 @@ Jeg vil konfigurere dette</value></data>
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI-konto eller API)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor-konto)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (en særskilt Google-konto til AI anbefales)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (Google Gemini API-nøgle eller prøve med et Google AI-abonnement)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Gemini API-nøgle</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Kontrollér Google-kontoen til Antigravity</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Vi anbefaler, at du bruger en særskilt Google-konto til Antigravity i stedet for din normale Google-konto. Vil du fortsætte?</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Klargør det officielle værktøj… (første gang tager ca. 20–30 sekunder)</value></data>

@@ -1000,7 +1000,7 @@
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan ਬੰਦ</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>ਮੋਡ ਬਦਲੋ</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>ਸੰਭਾਲਣ ਲਈ ਗੱਲਬਾਤ ਮੋਡ ਬਦਲੋ</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok ਵਿੱਚ Plan ਮੋਡ ਦਾ ਸਮਰਥਨ ਨਹੀਂ ਹੈ।</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0} ਵਿੱਚ Plan ਮੋਡ ਦਾ ਸਮਰਥਨ ਨਹੀਂ ਹੈ।</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>ਪੁਸ਼ਟੀ ਨਾਲ</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>ਸੰਭਾਲਣ ਲਈ ਚਲਾਉਣ ਦਾ ਮੋਡ ਬਦਲੋ</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>ਡਿਫਾਲਟ ਮਾਡਲ</value></data>
@@ -1278,4 +1278,8 @@
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. ਉਸ ਪੰਨੇ ਦਾ ਪੂਰਾ ਪਤਾ ਪੇਸਟ ਕਰੋ</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>ਪੰਨੇ ਦਾ ਪੂਰਾ ਪਤਾ ਪੇਸਟ ਕਰੋ</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>ਪਤਾ ਭੇਜੋ</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Google AI Ultra ਅਜ਼ਮਾਇਸ਼ ਜਾਂ API ਕੁੰਜੀ ਨਾਲ ਵਰਤੋ</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Google AI Studio API ਕੁੰਜੀ</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>ਇਹ ਕੁੰਜੀ ਵਰਤੋ</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>ਸਹਿਮਤ ਹੋ ਕੇ ਸ਼ੁਰੂ ਕਰੋ</value></data>
 </root>

@@ -1000,7 +1000,7 @@ To želim nastaviti</value></data>
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan izklopljen</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>Spremeni način</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>Spremeni shranjeni način pogovora</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok ne podpira načina Plan.</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0} ne podpira načina Plan.</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>S potrditvijo</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>Spremeni shranjeni način izvajanja</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>Privzeti model</value></data>
@@ -1278,4 +1278,8 @@ To želim nastaviti</value></data>
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Prilepite celoten naslov te strani</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Prilepite celoten naslov strani</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Pošlji naslov</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Uporabljajte ga s preizkusom Google AI Ultra ali s ključem API</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Ključ API za Google AI Studio</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Uporabi ta ključ</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Strinjam se in začni</value></data>
 </root>

@@ -768,7 +768,7 @@
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>સીટની સ્થિતિ મેળવી રહ્યાં છીએ…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>સીટના MCP સર્વર</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>{0}ની મોડલ સેટિંગ્સ</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok Plan મોડને સમર્થન આપતું નથી.</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0} Plan મોડને સમર્થન આપતું નથી.</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>ફરી જોડો</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>અપડેટ</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>સાચવો</value></data>
@@ -1221,6 +1221,8 @@
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI એકાઉન્ટ અથવા API)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor એકાઉન્ટ)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (AI માટે અલગ Google એકાઉન્ટની ભલામણ)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (Google Gemini API કી અથવા Google AI પ્લાનનું ટ્રાયલ)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Gemini API કી</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Antigravity માટેનું Google એકાઉન્ટ તપાસો</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>તમારા સામાન્ય Google એકાઉન્ટથી અલગ, માત્ર Antigravity માટેના Google એકાઉન્ટથી લૉગ ઇન કરવાની ભલામણ છે. આગળ વધશો?</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>અધિકૃત ટૂલ તૈયાર થઈ રહ્યું છે… (પહેલી વાર લગભગ 20〜30 સેકન્ડ લાગશે)</value></data>

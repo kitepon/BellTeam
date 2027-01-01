@@ -76,6 +76,10 @@ public sealed record SetupState
     public string? GuideBotId { get; init; }
     public required bool Complete { get; init; }
     public AuthenticationState? Auth { get; init; }
+    // usage/opencode-setup.md: the terms of the trial sign-in, which never starts by itself.
+    public string? StartTerms { get; init; }
+    // The two ways (API key, agree and start) stand while nothing is running.
+    public bool OffersTerms => !string.IsNullOrEmpty(StartTerms) && Auth?.Status is "blocked" or "failed";
     // The chosen AI's install state (a451); null from a server that does not report it.
     public HarnessCliInstall? Install { get; init; }
 }
@@ -84,6 +88,13 @@ public sealed class SetupApi(BellApi api)
     public Task<SetupState> StatusAsync(CancellationToken token = default) => api.GetAsync<SetupState>("/api/setup", token);
     // The server writes the seeded Guide Bot in this request's language, so it is named even when the OS language is followed (F5).
     public Task<SetupState> SelectAsync(string harness, CancellationToken token = default) => api.PostInUiLanguageAsync<SetupState>("/api/setup/harness", new { harness }, token);
+    // The other way: the API key. While it is on, the setup snapshot answers authenticated.
+    public async Task<SetupState> SaveOpenCodeKeyAsync(string key, CancellationToken token = default)
+    {
+        await new PlanningApi(api).SaveFeatureAsync("openCodeCredit", true, new() { ["apiKey"] = key }, token);
+        return await StatusAsync(token);
+    }
+    public Task<SetupState> AgreeAndStartSignInAsync(CancellationToken token = default) => PostAsync("/api/setup/auth/start", new { terms_shown = true }, token);
     public Task<SetupState> InputAsync(string? text, string? key, CancellationToken token = default, string? sessionId = null, bool submit = false) => PostAsync("/api/setup/auth/input", AuthenticationInput.Body(text, key, sessionId, submit), token);
     public Task<SetupState> RespondAsync(AuthenticationUi ui, object response, CancellationToken token = default)
         => PostAsync("/api/setup/auth/input", new { binding = ui.Binding, prompt_digest = ui.PromptDigest, response }, token);

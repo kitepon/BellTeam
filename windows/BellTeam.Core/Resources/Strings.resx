@@ -1198,4 +1198,11 @@ AIの種類: {7}
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>AIが話す言語</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>自分が書いた言語に合わせる</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>会話、承認の申請、工程の表題に使います。AI同士のやりとりは英語です。作業中のAIは、その作業が終わった後の会話から変わります。</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>{1}回中{0}回目</value><comment> | sites: GoalModels.cs OpenCodeGoal | ja chars: 10</comment></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>利用者が止めました</value><comment> | sites: GoalModels.cs OpenCodeGoal | ja chars: 9</comment></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>ゴールの実行中にサーバーが再起動しました</value><comment> | sites: GoalModels.cs OpenCodeGoal | ja chars: 20</comment></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>エラーのあと、ゴールが止まりました</value><comment> | sites: GoalModels.cs OpenCodeGoal | ja chars: 17</comment></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>進みがありません: {0}</value><comment> | sites: GoalModels.cs OpenCodeGoal | ja chars: 13</comment></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>セッションが失敗しました: {0}</value><comment> | sites: GoalModels.cs OpenCodeGoal | ja chars: 17</comment></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>このモデルでは、全メンバーの会話がこの規約のもとでGoogleに送られます。</value><comment> | sites: SettingsModels.cs BackgroundAgentChoices.TrialNote | ja chars: 38</comment></data>
 </root>

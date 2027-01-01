@@ -507,6 +507,7 @@ private struct BotProfileAvatarActions: View {
 
 struct BotProfileAISection: View {
     let bot: Bot
+    @EnvironmentObject private var store: AppStore
 
     /// Name, icon and color per AI; an unknown harness shows its own id with a generic icon.
     /// Original per-AI badges (no third-party logos): a color pair and an SF Symbol each.
@@ -521,7 +522,7 @@ struct BotProfileAISection: View {
         case "antigravity": return ("Antigravity", "arrow.up.circle.fill", rgb(0x6147D4), rgb(0x4338CA))
         case "opencode": return ("OpenCode", "curlybraces", rgb(0x0F766E), rgb(0x115E59))
         case "gemini-web": return ("Gemini Web", "diamond.fill", rgb(0x3B82F6), rgb(0x2563EB))
-        default: return (bot.harness, "cpu", rgb(0x6147D4), rgb(0x6147D4))
+        default: return (HarnessList.name(bot.harness, in: store.harnessList), "cpu", rgb(0x6147D4), rgb(0x6147D4))
         }
     }
     private var summary: String {

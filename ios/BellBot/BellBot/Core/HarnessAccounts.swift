@@ -55,14 +55,13 @@ struct AccountLimitResetRequest: Encodable {
     private enum CodingKeys: String, CodingKey { case observedLimits }
 
     init?(harness: String = "claude", slot: AccountSlot) {
-        guard let harness = RateLimitFallbackHarness(rawValue: harness),
-              slot.slot == "1st" || (harness == .claude && slot.slot == "2nd"),
+        guard slot.slot == "1st" || (harness == "claude" && slot.slot == "2nd"),
               !slot.limits.isEmpty else { return nil }
         let observations = slot.limits.compactMap { limit in
             limit.limitId.map { Observation(scope: limit.scope, limitId: $0) }
         }
         guard observations.count == slot.limits.count else { return nil }
-        self.harness = harness.rawValue
+        self.harness = harness
         self.slot = slot.slot
         observedLimits = observations
     }

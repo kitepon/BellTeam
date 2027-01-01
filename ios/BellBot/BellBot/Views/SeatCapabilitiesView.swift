@@ -280,7 +280,7 @@ struct ChatSeatControlBar: View {
 
     private var isPlan: Bool { bot.interactionMode == "plan" }
     private var isSupervised: Bool { bot.runtimeMode == "supervised" }
-    private var planSupported: Bool { bot.harness != "grok" }
+    private var planSupported: Bool { store.harnessList?.row(bot.harness)?.planMode ?? (bot.harness != "grok") }
     private var canSelectModes: Bool {
         isAvailable(.modeSelection) && modeUnavailable == nil
     }
@@ -376,7 +376,7 @@ struct ChatSeatControlBar: View {
                 if let inspectionUnavailable { Text(inspectionUnavailable) }
             }
             if !planSupported {
-                Text("GrokはPlanモードに対応していません。")
+                Text("\(HarnessList.name(bot.harness, in: store.harnessList))はPlanモードに対応していません。")
                     .accessibilityIdentifier("seat-plan-unavailable")
             }
             if let modeNotice {

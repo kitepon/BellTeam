@@ -768,7 +768,7 @@
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>Λήψη κατάστασης θέσης…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>Διακομιστές MCP της θέσης</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>Ρυθμίσεις μοντέλου: {0}</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Το Grok δεν υποστηρίζει τη λειτουργία Plan.</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Το {0} δεν υποστηρίζει τη λειτουργία Plan.</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>Επανασύνδεση</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>Ανανέωση</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>Αποθήκευση</value></data>
@@ -1221,6 +1221,8 @@
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (λογαριασμός xAI ή API)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (λογαριασμός Cursor)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (συνιστάται λογαριασμός Google αποκλειστικά για AI)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (κλειδί API του Google Gemini ή δοκιμή με πρόγραμμα Google AI)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Κλειδί API Gemini</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Ελέγξτε τον λογαριασμό Google για το Antigravity</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Συνιστούμε να συνδεθείτε με ξεχωριστό λογαριασμό Google αποκλειστικά για το Antigravity. Θέλετε να συνεχίσετε;</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Προετοιμασία επίσημου εργαλείου… (την πρώτη φορά χρειάζονται περίπου 20–30 δευτ.)</value></data>

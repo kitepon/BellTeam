@@ -1000,7 +1000,7 @@ Jag vill sätta upp det här</value></data>
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan av</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>Byt läge</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>Byt sparat dialogläge</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok stöder inte Plan-läget.</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0} stöder inte Plan-läget.</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>Med bekräftelse</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>Byt sparat körläge</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>Standardmodell</value></data>
@@ -1278,4 +1278,8 @@ Jag vill sätta upp det här</value></data>
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Klistra in hela adressen till sidan</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Klistra in hela sidadressen</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Skicka adressen</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Använd den med Google AI Ultra-provperioden eller en API-nyckel</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>API-nyckel för Google AI Studio</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Använd den här nyckeln</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Godkänn och starta</value></data>
 </root>

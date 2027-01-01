@@ -1198,4 +1198,11 @@ Mitglieder
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>Sprache der KIs</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>So wie ich schreibe</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>Gilt für Chat, Genehmigungsanfragen und Aufgabentitel. KIs sprechen untereinander Englisch. Eine arbeitende KI wechselt ab dem ersten Gespräch nach Abschluss dieser Arbeit.</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>Runde {0} von {1}</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>Vom Benutzer angehalten</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>Der Server wurde neu gestartet, während das Ziel aktiv war</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>Das Ziel wurde nach einem Fehler angehalten</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>Kein Fortschritt: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>Die Sitzung ist fehlgeschlagen: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>Bei diesem Modell werden die Unterhaltungen ALLER Mitglieder zu diesen Bedingungen an Google gesendet.</value></data>
 </root>

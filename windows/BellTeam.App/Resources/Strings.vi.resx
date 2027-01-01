@@ -1000,7 +1000,7 @@ Muốn cài cái này</value></data>
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan tắt</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>Đổi chế độ</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>Đổi chế độ tương tác đã lưu</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok chưa hỗ trợ chế độ Plan.</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0} chưa hỗ trợ chế độ Plan.</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>Có xác nhận</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>Đổi chế độ thực thi đã lưu</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>Mô hình mặc định</value></data>
@@ -1278,4 +1278,8 @@ Muốn cài cái này</value></data>
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Dán toàn bộ địa chỉ của trang đó</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Dán toàn bộ địa chỉ trang</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Gửi địa chỉ</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Dùng với bản dùng thử Google AI Ultra hoặc khóa API</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Khóa API Google AI Studio</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Dùng khóa này</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Đồng ý và bắt đầu</value></data>
 </root>

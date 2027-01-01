@@ -145,7 +145,7 @@ public sealed class SeatControlBar : StackPanel
 
         var isPlan = bot.InteractionMode == "plan";
         var isSupervised = bot.RuntimeMode == "supervised";
-        var planSupported = SeatControlApi.PlanSupported(bot.Harness);
+        var planSupported = Harnesses.PlanSupported(bot.Harness);
         var modeAvailable = Supports("mode_selection");
 
         planBtn.Content = isPlan ? "Plan" : AppStrings.SeatControlBar_Refresh_1;
@@ -154,7 +154,7 @@ public sealed class SeatControlBar : StackPanel
         planBtn.ToolTip = AppStrings.SeatControlBar_Refresh_2;
         var planSwitchable = modeAvailable && planSupported;
         planBtn.Visibility = planSwitchable ? Visibility.Visible : Visibility.Collapsed;
-        planText.Text = planBtn.Content as string; planText.ToolTip = planSupported ? null : AppStrings.SeatControlBar_Refresh_3;
+        planText.Text = planBtn.Content as string; planText.ToolTip = planSupported ? null : AppStrings.SeatControlBar_Refresh_3(Harnesses.Label(bot.Harness));
         planText.Visibility = planSwitchable ? Visibility.Collapsed : Visibility.Visible;
 
         runtimeBtn.Content = isSupervised ? AppStrings.SeatControlBar_Refresh_4 : "Turbo";
@@ -203,6 +203,8 @@ public sealed class SeatControlBar : StackPanel
         panelHost.Visibility = Visibility.Collapsed;
     }
 
+    private HarnessList Harnesses => workspace?.Harnesses ?? HarnessList.Unanswered;
+
     private Bot? CurrentBot() => workspace is null || string.IsNullOrEmpty(botId)
         ? null
         : workspace.Bots.FirstOrDefault(b => b.Id == botId);
@@ -210,7 +212,7 @@ public sealed class SeatControlBar : StackPanel
     private async Task TogglePlanAsync()
     {
         var bot = CurrentBot();
-        if (bot is null || !SeatControlApi.PlanSupported(bot.Harness)) return;
+        if (bot is null || !Harnesses.PlanSupported(bot.Harness)) return;
         await SetModesAsync(bot, bot.InteractionMode == "plan" ? "default" : "plan", bot.RuntimeMode);
     }
 

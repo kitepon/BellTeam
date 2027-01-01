@@ -1198,4 +1198,11 @@ Membri participanți
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>Limba vorbită de AI</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>Limba în care scriu</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>Folosită în chat, în cererile de aprobare și în titlurile sarcinilor. AI-urile vorbesc între ele în engleză. Un AI care lucrează trece la noua limbă de la prima conversație după terminarea acelei lucrări.</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>Runda {0} din {1}</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>Oprit de utilizator</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>Serverul a repornit în timp ce obiectivul era activ</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>Obiectivul s-a oprit după o eroare</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>Nu se înregistrează progres: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>Sesiunea a eșuat: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>Cu acest model, conversațiile TUTUROR membrilor sunt trimise la Google conform acestor termeni.</value></data>
 </root>

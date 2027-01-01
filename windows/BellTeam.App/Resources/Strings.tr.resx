@@ -1000,7 +1000,7 @@ Bunu kurmak istiyorum</value></data>
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan kapalı</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>Modu değiştir</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>Kaydedilecek etkileşim modunu değiştir</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok, Plan modunu desteklemiyor.</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0}, Plan modunu desteklemiyor.</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>Onaylı</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>Kaydedilecek yürütme modunu değiştir</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>Varsayılan model</value></data>
@@ -1278,4 +1278,8 @@ Bunu kurmak istiyorum</value></data>
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. O sayfanın adresinin tamamını yapıştırın</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Sayfa adresinin tamamını yapıştırın</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Adresi gönder</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Google AI Ultra denemesiyle veya API anahtarıyla kullanın</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Google AI Studio API anahtarı</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Bu anahtarı kullan</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Kabul et ve başla</value></data>
 </root>

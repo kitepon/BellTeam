@@ -1198,4 +1198,11 @@ Osallistujat
   <data name="OwnerLanguage_Title" xml:space="preserve"><value>Tekoälyjen puhuma kieli</value></data>
   <data name="OwnerLanguage_Match" xml:space="preserve"><value>Kirjoittamani kielen mukaan</value></data>
   <data name="OwnerLanguage_Note" xml:space="preserve"><value>Käytetään keskustelussa, hyväksyntäpyynnöissä ja tehtävien otsikoissa. Tekoälyt puhuvat keskenään englantia. Työssä oleva tekoäly vaihtaa kieltä työn päätyttyä käytävästä ensimmäisestä keskustelusta alkaen.</value></data>
+  <data name="GoalModels_Rounds" xml:space="preserve"><value>Kierros {0}/{1}</value></data>
+  <data name="GoalModels_Reason_User" xml:space="preserve"><value>Käyttäjä pysäytti</value></data>
+  <data name="GoalModels_Reason_Restart" xml:space="preserve"><value>Palvelin käynnistyi uudelleen tavoitteen ollessa käynnissä</value></data>
+  <data name="GoalModels_Reason_Error" xml:space="preserve"><value>Tavoite pysähtyi virheen jälkeen</value></data>
+  <data name="GoalModels_Reason_NoProgress" xml:space="preserve"><value>Ei edistymistä: {0}</value></data>
+  <data name="GoalModels_Reason_SessionFailed" xml:space="preserve"><value>Istunto epäonnistui: {0}</value></data>
+  <data name="SettingsModels_TrialNote" xml:space="preserve"><value>Tällä mallilla KAIKKIEN jäsenten keskustelut lähetetään Googlelle näiden ehtojen mukaisesti.</value></data>
 </root>

@@ -1000,7 +1000,7 @@
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan ಆಫ್</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>ಮೋಡ್ ಬದಲಿಸಿ</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>ಉಳಿಸಬೇಕಾದ ಸಂಭಾಷಣೆಯ ಮೋಡ್ ಬದಲಿಸಿ</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok ಬೆಂಬಲಿಸುವ ಮೋಡ್‌ಗಳಲ್ಲಿ Plan ಇಲ್ಲ.</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0} ಬೆಂಬಲಿಸುವ ಮೋಡ್‌ಗಳಲ್ಲಿ Plan ಇಲ್ಲ.</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>ದೃಢೀಕರಣ ಬೇಕು</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>ಉಳಿಸಬೇಕಾದ ಕಾರ್ಯಾಚರಣೆ ಮೋಡ್ ಬದಲಿಸಿ</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>ಡೀಫಾಲ್ಟ್ ಮಾದರಿ</value></data>
@@ -1278,4 +1278,8 @@
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. ಆ ಪುಟದ ಸಂಪೂರ್ಣ ವಿಳಾಸವನ್ನು ಅಂಟಿಸಿ</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>ಪುಟದ ಸಂಪೂರ್ಣ ವಿಳಾಸವನ್ನು ಅಂಟಿಸಿ</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>ವಿಳಾಸ ಕಳುಹಿಸಿ</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Google AI Ultra ಪ್ರಯೋಗ ಅಥವಾ API ಕೀಯೊಂದಿಗೆ ಬಳಸಿ</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Google AI Studio API ಕೀ</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>ಈ ಕೀ ಬಳಸಿ</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>ಒಪ್ಪಿ ಪ್ರಾರಂಭಿಸಿ</value></data>
 </root>
