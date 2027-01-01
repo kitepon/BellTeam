@@ -3,6 +3,8 @@ import { usageError } from './process-schema.mjs'
 import { backgroundRecordValid, backgroundAgentError } from './background-agent-settings.mjs'
 import { memoryBudgetRecordValid, memoryBudgetError } from './memory-budget-settings.mjs'
 import { credentialDtoValid, credentialScopeValid } from './secret-credentials.mjs'
+import { createRunner } from '../diagrams/runner.mjs'
+import copyMachine from './projection-copy.machine.json' with { type: 'json' }
 
 const object = value => value && typeof value === 'object' && !Array.isArray(value)
 const keys = (value, required, optional = []) => object(value) && required.every(key => Object.hasOwn(value, key)) && Object.keys(value).every(key => [...required, ...optional].includes(key))
@@ -89,6 +91,8 @@ export function usageProjectionRecordValid(row) {
 // This private ACK projection serves synchronous legacy readers, never writer authority.
 export function createUsageProjection({ bots }) {
   let generation = null, staging = null, current = null, revision = -1, bootstrap = null, bootstrapGeneration = null, bootstrapBase = -1
+  // projection-copy.machine.json decides what readers see and whether a snapshot is being received; the rows are kept here.
+  const phase = createRunner(copyMachine)
   const seenGenerations = new Set()
   const records = new Set(['settings', 'onboarding', 'auth', 'subscription', 'secret', 'question', 'event', 'credential', 'credentialRecovery'])
   const empty = () => ({ settings: null, onboarding: null, auth: null, subscription: null, secrets: new Map(), questions: new Map(),
@@ -113,7 +117,7 @@ export function createUsageProjection({ bots }) {
       state[row.type] = copy(row.value)
     }
   }
-  const state = () => { if (!current && !bootstrap) throw usageError('USAGE_PROJECTION_UNAVAILABLE'); return current ?? bootstrap }
+  const state = () => { if (phase.value.readable === 'none') throw usageError('USAGE_PROJECTION_UNAVAILABLE'); return current ?? bootstrap }
   return {
     backgroundAgent() {
       const row = state().settings
@@ -138,30 +142,38 @@ export function createUsageProjection({ bots }) {
         if (bootstrap) revision = bootstrapBase; else bootstrapBase = revision
         bootstrap = empty(); bootstrapGeneration = next
       }
+      phase.send({ type: 'SEED' })
       apply(bootstrap, row); revision = Math.max(revision, row.revision)
     },
     begin(next) {
       if (!validGeneration(next) || seenGenerations.has(next)) throw usageError('USAGE_PROJECTION_GENERATION')
       staging = { generation: next, state: empty(), revision: null }
+      phase.send({ type: 'BEGIN' })
     },
     accept(row, next) {
       if (!usageProjectionRecordValid(row)) throw usageError('USAGE_PROJECTION_INVALID')
-      if (staging && staging.generation === next) {
+      if (phase.value.snapshot === 'staging' && staging.generation === next) {
         if (staging.revision !== null && staging.revision !== row.revision) throw usageError('USAGE_PROJECTION_REVISION')
         apply(staging.state, row); staging.revision = row.revision
-      } else if (!current && bootstrap && next === bootstrapGeneration) {
+        phase.send({ type: 'ROW' })
+      } else if (phase.value.readable === 'seeded' && next === bootstrapGeneration) {
         if (row.revision <= revision) throw usageError('USAGE_PROJECTION_REVISION')
         apply(bootstrap, row); revision = row.revision
       } else {
-        if (next !== generation || !current || !Number.isSafeInteger(row.revision) || row.revision <= revision) throw usageError('USAGE_PROJECTION_GENERATION')
+        if (next !== generation || phase.value.readable !== 'committed' || !Number.isSafeInteger(row.revision) || row.revision <= revision) throw usageError('USAGE_PROJECTION_GENERATION')
         apply(current, row); revision = row.revision
       }
     },
     commit(next) {
-      if (!staging || staging.generation !== next || !['settings', 'onboarding', 'auth', 'subscription'].every(key => staging.state[key])) throw usageError('USAGE_PROJECTION_INCOMPLETE')
+      if (phase.value.snapshot !== 'staging' || staging.generation !== next || !['settings', 'onboarding', 'auth', 'subscription'].every(key => staging.state[key])) throw usageError('USAGE_PROJECTION_INCOMPLETE')
       generation = next; seenGenerations.add(next); current = staging.state; revision = staging.revision; staging = null; bootstrap = null; bootstrapGeneration = null
+      phase.send({ type: 'COMMIT' })
     },
-    discard(next) { if (staging?.generation === next) staging = null },
+    discard(next) {
+      if (phase.value.snapshot !== 'staging' || staging.generation !== next) return
+      staging = null
+      phase.send({ type: 'DISCARD' })
+    },
     configuration(id) {
       const entry = state().settings.configurations[id]
       if (!entry) throw usageError('FEATURE_NOT_FOUND', 404)
