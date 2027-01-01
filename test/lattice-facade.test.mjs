@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createLatticeFacade, createLatticeEffects, lateAnswerText, MAX_WRITES, NUDGE_MS, QUEUE_WAIT_MS, SEAT_ANSWER_MS } from '../src/lattice-facade.mjs'
+import { createLatticeFacade, createLatticeEffects, lateAnswerText, MAX_WRITES, NUDGE_MS, QUEUE_WAIT_MS, SEAT_ANSWER_MS, NOTE_HUNG_MS } from '../src/lattice-facade.mjs'
 
 const tick = () => new Promise(resolve => setImmediate(resolve))
 // A reminder store with the shape of lattice/reminders.mjs; `state` may change between calls.
@@ -722,4 +722,50 @@ test('tasksStart and tasksRelease: child answers pass, an accepted write pushes 
   assert.deepEqual(f.calls.find(([method]) => method === 'tasks.release')[1], { ...params, reason: 'not started' })
   await f.facade.close()
   assert.deepEqual(await f.facade.tasksStart(params), { refused: 'LATTICE_UNAVAILABLE' })
+})
+
+// d0a42588: a clone write that only waited its turn is not an outage, and a slow tasks.note is not written twice.
+test('clone writes behind a busy lane expire unfiled and are never sent; a real child failure is still filed', async () => {
+  let clock = 0
+  const unavailable = []
+  const f = fixture({ now: () => clock, onUnavailable: info => unavailable.push(info), respond: method => method === 'tasks.note' ? Object.assign(new Error('x'), { code: 'LATTICE_CHILD_EXITED' }) : null })
+  const release = f.hold()
+  const first = f.facade.run({ from: 'bot-a', projectId: 'alpha', args: ['todo', 'note'] })
+  await tick()
+  const note = assert.rejects(f.facade.tasksNote({ botId: 'bot-a', taskKey: 'alpha/p/t', text: 'done' }), { cause: 'QUEUE_WAIT_EXPIRED' })
+  const start = f.facade.tasksStart({ botId: 'bot-a', sessionName: 's-clone-0123456789ab', taskKey: 'alpha/p/t' })
+  clock = QUEUE_WAIT_MS + 1
+  release()
+  await first
+  await note
+  assert.deepEqual(await start, { refused: 'LATTICE_UNAVAILABLE' })
+  assert.deepEqual(f.calls.map(([method]) => method), ['run'])
+  assert.deepEqual(unavailable, [])
+  await assert.rejects(f.facade.tasksNote({ botId: 'bot-a', taskKey: 'alpha/p/t', text: 'done' }), { code: 'LATTICE_UNAVAILABLE' })
+  assert.deepEqual(unavailable.map(info => info.method), ['tasks.note'])
+})
+
+test('a tasks.note whose IPC deadline passes waits for the child; a child that never answers is filed once', async () => {
+  const unavailable = [], timers = []
+  let calls = 0, fail, end
+  const controller = { request: () => {
+    calls++
+    const completion = new Promise(resolve => { end = resolve })
+    return Object.defineProperty(new Promise((_, no) => { fail = () => no(Object.assign(new Error('LATTICE_IPC_TIMEOUT'), { code: 'LATTICE_IPC_TIMEOUT', outcome: 'unknown' })) }), 'completion', { value: completion })
+  } }
+  const facade = createLatticeFacade({ controller, nudgeMs: null, onUnavailable: info => unavailable.push(info), setTimer: (run, ms) => { const timer = { run, ms }; timers.push(timer); return timer }, clearTimer: timer => { if (timer) timer.cleared = true } })
+  let settled = false
+  const note = facade.tasksNote({ botId: 'bot-a', taskKey: 'alpha/p/t', text: 'done' }).finally(() => { settled = true })
+  await tick()
+  fail()
+  await tick()
+  assert.equal(settled, false)
+  const [hung] = timers.filter(timer => timer.ms === NOTE_HUNG_MS)
+  hung.run()
+  assert.deepEqual(unavailable, [{ cause: 'CHILD_IPC_TIMEOUT', method: 'tasks.note' }])
+  end({ ok: true })
+  await note
+  await tick()
+  assert.equal(calls, 1)
+  assert.equal(hung.cleared, true)
 })

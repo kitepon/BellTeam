@@ -83,27 +83,28 @@ The child runs the writes of one lane one at a time, the lanes beside each other
 - Write lanes (f20; Trony 2026-11-26: one chart edit took 15-37 s because every write of every project waited in one line behind the ~40 s writes of the ~2,800-task plan). `latticeWriteLane(method, params)` in `src/lattice-protocol.mjs`, the same function in the facade and in the child entry: `run` (a write), `unblock` and `ownerTask` belong to the lane `project:<projectId>`; `nudge`, `deliver` and `link` belong to the lane `shared`. Why `shared`: `link` and the nudge's Owner-lane filing both read, change and write the one Owner record file (temp file named by pid, so two writers of one process collide), and `deliver` migrates that record once and sweeps every chart. Writes of one lane run one at a time in arrival order; writes of different lanes run beside each other, so a slow project holds up only its own writes. At most `MAX_WRITES` = 4 writes are in flight (the child takes 8 root calls at once, reads included; a ninth is refused `LATTICE_NOT_ACCEPTED`). Only the order inside a lane matters to a chart: Lattice's own lock protects the store, and core's per-chart lock holds the child side of a project's lane.
 - Writes, taken from two queues. Seat writes: every other `run`, and `unblock` (a seat or the Owner waits on the answer). Background writes: `nudge`, `deliver` (timers; nobody waits). When a write ends (the child finished it), the next write sent is the oldest seat write whose lane is free; a background write goes only when no seat write could be sent (one that waits for its own busy lane does not hold it back). A seat write of another project does not wait for a nudge or a deliver in flight, and they do not wait for it. A write in flight is never interrupted. Its IPC timeout (60 s; `run`, `tasks.start` and `tasks.release` 70 s; `nudge` 5 min, as it holds the clone dispatch that starts tasks) starts when it is sent. Effects time out after 30 s, `clones.dispatch` after 120 s.
 
-Clone writes (`tasks.note`, `tasks.start`, `tasks.release`) are seat writes whose caller is seat-clones, not a seat: nobody reads their error, and seat-clones or the next nudge asks again. The 50 s queue wait bound applies to all three (an expired job is certainly not sent), and an expiry is **not filed**. They are not in `NO_AGE_EXPIRY`: the sweep holds its lock while it waits, and `tasks.start` runs inside the 120 s `clones.dispatch` effect. A sent `tasks.note` whose IPC call fails `LATTICE_IPC_TIMEOUT` is not answered: the facade waits for the call's `completion` and returns the child's real answer, because a retry would write the note twice (the effect budget of the seat-clones child is 10 min). A sent `tasks.start` / `tasks.release` keeps answering `{unknown: true}`; seat-clones settles it by reading the chart.
+Clone writes (`tasks.note`, `tasks.start`, `tasks.release`) are seat writes whose caller is seat-clones, not a seat: nobody reads their error, and seat-clones or the next nudge asks again. The 50 s queue wait bound applies to all three (an expired job is certainly not sent), and an expiry is **not filed**. They are not in `NO_AGE_EXPIRY`: the sweep holds its lock while it waits, and `tasks.start` runs inside the 120 s `clones.dispatch` effect. A sent `tasks.note` whose IPC call fails `LATTICE_IPC_TIMEOUT` is not answered: the facade waits for the call's `completion` and returns the child's real answer, because a retry would write the note twice (the effect budget of the seat-clones child is 10 min). A hung child must still be seen: if `completion` has not settled `NOTE_HUNG_MS` (150 s) after the deadline, one `CHILD_IPC_TIMEOUT tasks.note` row is filed and the lane stays held until the child answers or exits. A sent `tasks.start` / `tasks.release` answers `{unknown: true}` when its IPC deadline passes or the child cannot tell; seat-clones settles a start by reading the chart and sends a release again (the child answers `TASK_NOT_HELD_BY_SESSION` once it is done). A `tasks.note` refusal (`{refused}`) is permanent for seat-clones and not filed.
 
 ```mermaid
 stateDiagram-v2
     [*] --> Queued: tasks.note / tasks.start / tasks.release
     Queued --> Sent: lane free within 50 s
     Queued --> NotSent: lane free after 50 s (QUEUE_WAIT_EXPIRED, not filed)
-    Queued --> NotSent: Body close (FACADE_CLOSING)
+    [*] --> NotSent: Body close sealed the facade (FACADE_CLOSING, new writes only, queued ones drain)
     Sent --> Done: child answers
     Sent --> Failed: child refuses or fails (real failures are filed)
     Sent --> AwaitingChild: tasks.note, IPC deadline passes
+    AwaitingChild --> AwaitingChild: 150 s later still unanswered (filed once)
     AwaitingChild --> Done: completion, child answers
     AwaitingChild --> Failed: completion, child fails or exits (filed)
     Sent --> Unknown: tasks.start or tasks.release, IPC deadline passes (filed)
     NotSent --> [*]: note and release asked again next sweep, start at a later nudge
     Done --> [*]
     Failed --> [*]: note asked again next sweep
-    Unknown --> [*]: sweep reads the chart
+    Unknown --> [*]: a start is settled by the next sweep reading the chart, a release is sent again
 ```
 
-Limits: under a backlog that stays over 50 s a note is delayed until the lane drains (never lost: seat-clones keeps it as not noted). A note whose write lands but whose answer is lost (child or seat-clones restart, Lattice CLI timeout) can be written twice; there is no request id.
+Limits: under a backlog that stays over 50 s a note is delayed until the lane drains (never lost: seat-clones keeps it as not noted). A note whose write lands but whose answer is lost (child or seat-clones restart, Lattice CLI timeout) can be written twice; there is no request id. The same for task 1 of a clone with two or more tasks when task 2's note fails while the clone folds: seat-clones starts the notes over. `reserve()` asks for candidates one after another, so three starts behind one busy lane take over the 120 s of `clones.dispatch`. A start still queued behind the chart lock after its IPC deadline can be read as not started by the sweep and land afterwards, leaving a lease with no clone (both are seat-clones behaviour).
 
 For [L21 completion](../lattice/README.md#l21-completion), the scheduler waits for the same queued job without queue expiry, a seat answer timer or late notification. The request result determines the outcome. IPC uncertainty keeps the schedule and reports its ID. The completion signal only releases the lane.
 
@@ -156,4 +157,4 @@ After the facade `stop()` (the first Body close step) no token above is filed; t
 | A background write, `unblock` or clone write waited over 50 s in the facade queue | 503 `LATTICE_UNAVAILABLE` (clone writes: `{refused}` for start and release; not filed); the write is never sent | The next queued write is sent at once; see Call queue |
 | Incompatible adopted release | Common prepareRelease refusal, same as the other modules; a state-format mismatch falls back to builtin | Common adoption path |
 
-Guards: the 40 s seat answer timer (it answers, never drops) and the 50 s queue wait bound for background writes and `unblock` (Call queue: named protection and self-exit). Beyond them, the route and the tool wait only on the child request itself.
+Guards: the 40 s seat answer timer (it answers, never drops) and the 50 s queue wait bound for background writes, `unblock` and clone writes (Call queue: named protection and self-exit). Beyond them, the route and the tool wait only on the child request itself.
