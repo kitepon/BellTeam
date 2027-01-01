@@ -369,16 +369,19 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       else log(`lattice-diagram-fetch ${owned[0].split('/')[0]} ${outcome}`)
     }))
   }
-  // Every entry from every chart, whatever its reminder switch says.
+  // Every entry from every chart, whatever its reminder switch says. True = K1 answered in this call.
   async function syncEntries(effect) {
-    if (!diagramGate.active()) return
+    if (!diagramGate.active()) return false
     const { state, repos } = diagramGate.config()
     if (state === 'on') await fetchListed(repos, effect)
+    let read = false
     try {
       const { ids, rows } = await listed()
+      read = true
       const synced = await syncAll(ids, effect, rows, tokensOf(rows))
       diagramGate.apply(new Map(ids.map((id, i) => [id, rowsOf(id, synced[i])])), { complete: true })
     } catch (error) { log(`lattice-diagram-gate ${error?.code ?? 'FAILED'}`) }
+    return read
   }
   async function fetchListed(repos, effect) {
     const fresh = repos.filter(repo => !stored.has(repo) && !existsSync(diagramGate.store(repo)))
@@ -429,9 +432,9 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
   // Memory, once loaded, is the authority over the record's `late:` entries, so a failed write repeats nothing.
   let lateTold = null
   const lateEntries = record => Object.fromEntries(Object.entries(record).filter(([key]) => key.startsWith('late:')))
-  async function lateNotice(effect, known) {
+  async function lateNotice(effect, known, list = listed) {
     try {
-      const rows = known ?? (await listed()).rows, ids = [...rows.keys()]
+      const rows = known ?? (await list()).rows, ids = [...rows.keys()]
       const sources = await cli.sources(ids)
       const present = ids.filter(id => sources.get(id) !== null)
       const synced = await syncAll(present, effect, new Map(present.map(id => [id, { ...rows.get(id), source: sources.get(id) }])), sources)
@@ -629,7 +632,9 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     // Every minute (README L13-L15): the facade passes enabled project IDs.
     async nudge({ projectIds }, effect) {
       const empty = { charts: 0, prompted: 0, skipped: 0, failed: 0, filed: 0, routed: 0 }
-      if (diagramGate.active() && !(await aiControl(effect))?.paused) await syncEntries(effect)
+      // One K1 per tick (215 charts, 3.5-8 s each): after the entry sync has listed, the sweep takes the kept copy of that answer, which this child's own writes keep current (L6a).
+      const entriesListed = diagramGate.active() && !(await aiControl(effect))?.paused && await syncEntries(effect)
+      const tickList = () => listed(entriesListed ? { forSummary: true } : undefined)
       void snapshots?.refresh()
       if (!tagged(warmupMachine, now() - startedAt < firstNudgeMs ? 'warming' : 'sweeping', 'sweeps')) return empty
       const control = await aiControl(effect)
@@ -643,8 +648,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       // No projectIds (L13): the switches are applied here, to the same list the sweep uses. All OFF and no wait = no reminder sweep (L30); the late-task notice still reads every chart (L32).
       const switches = projectIds === undefined ? await effect('reminders.read', {}) : null
       const anyOn = switches ? switches.default || Object.values(switches.charts).includes(true) : projectIds.length > 0
-      if (!anyOn && !waits.length) { await lateNotice(effect); return empty }
-      const { rows, alerts: listAlerts } = await listed()
+      if (!anyOn && !waits.length) { await lateNotice(effect, undefined, tickList); return empty }
+      const { rows, alerts: listAlerts } = await tickList()
       for (const id of memos.keys()) if (!rows.has(id)) memos.delete(id)
       const ids = switches ? [...rows.keys()].filter(id => switches.charts[id] ?? switches.default) : projectIds.filter(projectId => rows.has(projectId))
       if (!ids.length && !waits.length) { await lateNotice(effect, rows); return empty }
