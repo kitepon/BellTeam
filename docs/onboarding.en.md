@@ -4,7 +4,7 @@
 
 Once the container is running, native apps (iPhone, iPad, Mac, Windows, Linux, and Android) can connect directly from the same machine (`http://localhost:18891`) or across your local network (`http://<LAN-IP>:18891`). *(The standalone browser Web UI was retired on 2026-11-22; the HTTP port operates as the API/SSE gateway and embedded Workspace panel host for native apps.)* Connections through a public domain protected by Cloudflare Access authenticate with Cloudflare Access JWT verification.
 
-During first-time setup in the app, all you need to do is pick your initial AI harness (**Claude, Codex, Grok, or Cursor**) and complete official vendor sign-in. *(Once initial setup is complete, all 5 supported harnesses — including **Antigravity** via official `agy acp` — are available in **AI Authentication** under Settings and when creating or editing members.)* If the chosen harness CLI is not yet installed (`not_installed`), selecting it (`POST /api/setup/harness`) automatically installs the latest official CLI into `/home/bell/.local` and proceeds straight to official authentication (if installation fails, you can retry via `POST /api/setup/install`). The Guide Bot profile ships in the public distribution and is instantiated using your chosen harness. Authentication is driven by Aiterm launching the official CLI while you complete login on the vendor's official web page — BellTeam never owns vendor auth commands, screen scraping, or raw credentials.
+During first-time setup in the app, all you need to do is pick your initial AI harness (**Claude, Codex, Grok, or Cursor**) and complete official vendor sign-in. *(Once initial setup is complete, all 5 supported harnesses — including **Antigravity** via official `agy acp` — are available in **AI Authentication** under Settings and when creating or editing members. You can also add [OpenCode](#using-opencode).)* If the chosen harness CLI is not yet installed (`not_installed`), selecting it (`POST /api/setup/harness`) automatically installs the latest official CLI into `/home/bell/.local` and proceeds straight to official authentication (if installation fails, you can retry via `POST /api/setup/install`). The Guide Bot profile ships in the public distribution and is instantiated using your chosen harness. Authentication is driven by Aiterm launching the official CLI while you complete login on the vendor's official web page — BellTeam never owns vendor auth commands, screen scraping, or raw credentials.
 
 Right after authentication, the Guide Bot starts a conversation and helps you spin up and try your first AI team (members and a room) from ready-made templates:
 - **Development Team**
@@ -21,6 +21,7 @@ Enabling Cloudflare Access preserves direct LAN access. Direct-connection **Owne
 | Optional Feature | Required Configuration | Behavior When Disabled |
 | --- | --- | --- |
 | Automatic Room Responder Selection (`routing`) | TypeSafe API key | Select room responders manually |
+| Gemini API key for [OpenCode](#using-opencode) (`openCodeCredit`) | Gemini API key from Google AI Studio | API key models are unavailable |
 | Call Bridge (`callBridge`) | Call Bridge MCP URL in Settings; the shared token goes into [Auth Mediation](#call-bridge-token-lives-in-auth-mediation) | Call Bridge MCP is not registered |
 | Remote Access (`cloudflare`) | Cloudflare Access team domain, audience (AUD), and public URL | Direct LAN / localhost connection only |
 | Diagnostics Integration (`diagnostics`) | Diagnostics API shared key | External diagnostics API stays closed; internal logs continue |
@@ -37,6 +38,58 @@ BellTeam Settings holds only the Call Bridge MCP URL. Auth Mediation keeps the s
 3. Give that Bot the service account token through a secret input; the Bot passes it to `auth-admin token-set` on stdin (`use_secret`).
 4. Create the vault item `http call-bridge-mcp-bellteam` (URL and token), and have the admin Bot grant it to the BellTeam server. Item fields and the grant command are in the [Auth Mediation setup](architecture/modules/auth-mediation/README.md#per-installation-owner-f2-target-contract).
 5. Enter only the URL in BellTeam Settings.
+
+## Using OpenCode
+
+OpenCode runs a member on Gemini models. It is not offered in first-time setup; add it after setup is complete.
+
+### 1. Install OpenCode
+
+In **AI authentication** under Settings, choose **Install latest version** on the OpenCode row.
+
+### 2. Choose how to pay
+
+Either one works on its own. You can also set up both and pick per member by model.
+
+| | Your own Gemini API key | Google AI Ultra trial |
+| --- | --- | --- |
+| Who can use it | Anyone with a Gemini API key | A personal @gmail.com account that pays for Google AI Ultra, 18 or older. Not Pro, Workspace, or a non-paying family member |
+| Cost | Billed to the Google project that owns the key | Uses your Google AI Ultra allowance (monthly limit) |
+| What you provide | The key, once | A Google sign-in, repeated every 7 days |
+| Model label | Ends with 「（APIキー）」 (API key) | Ends with 「（Ultraお試し）」 (Ultra trial) |
+
+The trial is a time-limited Google pilot, currently set to end on 2027-01-09. The API key option is not affected.
+
+**Google's data terms**: Google may use content sent through the trial to improve its products, and people may read it. For members that handle work secrets or personal data, choose an API key model. With an API key whose project has billing enabled, Google's [paid service terms](https://aistudio.google.com/docs/terms) apply.
+
+**With an API key**
+
+1. Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey). To avoid overspending, use prepaid billing and turn auto-reload off.
+2. In Settings, paste the key under **Use a Gemini API key in OpenCode** and turn it on (only the Owner can add or change it).
+
+The AI of any member using an API key model can read this key. Use a key dedicated to BellTeam.
+
+**With the Ultra trial**
+
+1. In **AI authentication**, choose **Authenticate** for OpenCode, read the notice, and agree.
+2. Allow access on Google's page. It ends on a page starting with `127.0.0.1` that fails to load; this is expected. Copy that page's whole address and paste it into the field in the app.
+
+Older apps that do not show the notice cannot sign in. Update the app.
+
+### 3. Choose it for a member
+
+When creating or editing a member, choose **OpenCode** as the AI, then a model. You can also ask a member to switch itself or another member to OpenCode. It can also be a fallback when usage limits hit.
+
+### On a registered device
+
+To run a member on a registered device, install OpenCode on that device yourself (the app's install button is for the server). API key models only need the saved key. The Ultra trial needs a sign-in in that device's **AI authentication** and also one on the server.
+
+### Stop using it
+
+1. Switch members that use OpenCode to another AI, and remove it from the usage-limit fallback list if you added it there.
+2. Turning off **Use a Gemini API key in OpenCode** stops the key from being used. To erase it from the server, delete the saved key on the same screen.
+
+The app cannot revoke the Google sign-in. Remove the access in your Google Account.
 
 ## Setup & Settings HTTP API
 
