@@ -30,7 +30,6 @@ Data (`pc`, `peerId`, restart count, ICE queue, availability) stays in the page.
 | --- | --- | --- | --- |
 | idle (JPEG; open-ended: until the view wants WebRTC) | SYNC [wanted] | negotiating | entry: open the peer and send the offer |
 | idle | SYNC [mode is video, WebRTC offered, no `RTCPeerConnection`, socket object present; neither an open socket nor a visible tab is required] | failed | send `webrtc_fallback unsupported` with a fresh peer id |
-| idle | FAILED (the offer of an already dropped peer failed; today's behaviour, see below) | failed | send nothing |
 | negotiating | after 3000 ms | failed | send `webrtc_fallback ice_timeout`, drop the peer |
 | negotiating | FRAME | live | show the video, restart count = 0 |
 | negotiating, live | FAILED | failed | send `webrtc_fallback ice_failed` (when a peer id exists), drop the peer |
@@ -46,7 +45,7 @@ Data (`pc`, `peerId`, restart count, ICE queue, availability) stays in the page.
 
 `live` is open-ended: it ends when the peer fails, the server closes it, or the view no longer wants it. `negotiating` leaves by its timer. Messages and callbacks of a replaced peer are still ignored by the `peerId` / `pc` comparison before any event is sent.
 
-One exception is kept on purpose: `startRtc()`'s `catch` also reports a failure when `rtc.pc` is empty, so a peer dropped while its offer is pending turns WebRTC off until the mode changes. This is a bug (`bellteam / bug-workspace-rtc-stale-offer-20270101`); the first version keeps it (`idle` + FAILED), the repair removes that row.
+The offer of an already dropped peer that fails sends no event (`startRtc()` ignores it).
 
 ## 2. Render mode (`src/workspace/render-mode.machine.json`)
 
