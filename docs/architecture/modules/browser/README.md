@@ -22,6 +22,8 @@
 
 ## 操作引き継ぎの完了（`POST /api/browser/sessions/:id/handoff-complete`）
 
+状態と移り方：[handover.machine.json](../../../../src/browser/handover.machine.json)（id `browser-handover`）。次の表は完了操作の結果と応答。
+
 Bot への通知が受け付けられてから状態を移す。セッションに `ownerBotId` が無ければ通知せず完了する（200）。
 
 | 状態 | 事象 | 次の状態 |

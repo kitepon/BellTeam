@@ -7,6 +7,7 @@ import { isPeerId, webrtcConfig } from './webrtc.mjs'
 import { createGoogleLogin } from './google-login.mjs'
 import { createRunner } from '../diagrams/runner.mjs'
 import renderModeMachine from './render-mode.machine.json' with { type: 'json' }
+import handoverMachine from './handover.machine.json' with { type: 'json' }
 import { runSiteLogin } from './site-login.mjs'
 import { allocateBotDownloadPath, decodeInlineUploadPayload, readBotDownloadChunk, resolveBotUploadFile } from './file-transfer.mjs'
 import { assertSafeNavigationUrl, browserError, BrowserSettingsStore } from './settings.mjs'
@@ -290,6 +291,25 @@ export function createBrowserService({
         rememberPage: () => { session.fallbackUrl = session.currentUrl },
         forgetFallback: () => { session.fallbackUrl = null },
         fellBack: event => setMode(session, 'video', event.reason),
+      },
+    })
+  }
+
+  // Whether the Owner is asked to operate a session is handover.machine.json. Only its actions set handoffReason.
+  function handoverRunner(session) {
+    return createRunner(handoverMachine, {
+      guards: {
+        // A notice answers the request it was sent for: a newer one stays open.
+        sameReason: event => event.reason === session.handoffReason,
+      },
+      actions: {
+        ask: event => { session.handoffReason = String(event.reason || 'ログインまたは認証操作が必要です').slice(0, 500); broadcastState(session) },
+        handedBack: () => {
+          session.handoffReason = null
+          broadcastState(session)
+          // The Owner may have signed in from another tab of the same profile; a page still showing the sign-in form needs a reload to see the cookies.
+          if (session.activeTargetId && isAuthUrl(session.currentUrl)) void quiet(session.driver.reload(session.activeTargetId))
+        },
       },
     })
   }
@@ -598,7 +618,7 @@ export function createBrowserService({
       driver,
       activeTargetId: created.targetId,
       currentUrl: created.url || safeUrl,
-      handoffReason,
+      handoffReason: null,
       allowedTargets: new Map([[created.targetId, {
         targetId: created.targetId,
         openerId: null,
@@ -621,6 +641,8 @@ export function createBrowserService({
       lastActiveAt: now(),
     }
     session.screen = renderModeRunner(session)
+    session.handover = handoverRunner(session)
+    if (handoffReason !== null) session.handover.send({ type: 'HAND_OVER', reason: handoffReason })
     const countFor = id => [...sessions.values()].filter(s => s.ownerBotId === id).length
     const previousCountForBot = countFor(session.ownerBotId)
     const previousTotalCount = sessions.size
@@ -653,8 +675,7 @@ export function createBrowserService({
   }
 
   async function handOver(session, botId, reason) {
-    session.handoffReason = String(reason || 'ログインまたは認証操作が必要です').slice(0, 500)
-    broadcastState(session)
+    session.handover.send({ type: 'HAND_OVER', reason })
     await onHandoff?.({ sessionId: session.sessionId, botId, reason: session.handoffReason, url: session.currentUrl })
   }
 
@@ -833,9 +854,8 @@ export function createBrowserService({
       let session = [...sessions.values()].find(s => s.ownerBotId === null && s.driver === driver && s.allowedTargets.has(targetId))
       const handoffReason = String(reason || 'ログインまたは認証操作が必要です').slice(0, 500)
       if (session) {
-        session.handoffReason = handoffReason
         touch(session)
-        broadcastState(session)
+        session.handover.send({ type: 'HAND_OVER', reason: handoffReason })
       } else {
         session = registerSession({ ownerBotId: null, engine: 'builtin', profileMode: 'owner', slot, driverKey: `builtin:${slot}`, driver, created: { targetId, url, title: url }, safeUrl: url, handoffReason })
       }
@@ -975,11 +995,7 @@ export function createBrowserService({
       // A throw leaves handoffReason set, so the Owner can hand back again.
       if (ownerBotId && notify) await notify(ownerBotId)
       // Closed while notifying, or the Bot already asked for another handoff: nothing of ours left to clear.
-      if (sessions.get(sessionId) !== session || session.handoffReason !== reason) return { ok: true, sessionId, ownerBotId }
-      session.handoffReason = null
-      broadcastState(session)
-      // The Owner may have signed in from another tab of the same profile; a page still showing the sign-in form needs a reload to see the cookies.
-      if (session.activeTargetId && isAuthUrl(session.currentUrl)) void quiet(session.driver.reload(session.activeTargetId))
+      if (sessions.get(sessionId) === session) session.handover.send({ type: 'COMPLETE', reason })
       return { ok: true, sessionId, ownerBotId }
     },
 
