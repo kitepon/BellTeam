@@ -100,6 +100,8 @@
     "src/seat-turns.mjs",
     "src/idle-sessions.mjs",
     "src/clone-seats.mjs",
+    "src/clone-seat.machine.json",
+    "src/clone-turn.machine.json",
     "src/seat-oom-bias.mjs",
     "src/bot-administration.mjs",
     "src/automatic-configuration-application.mjs",

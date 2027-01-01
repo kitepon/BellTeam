@@ -53,34 +53,23 @@ No Aiterm session and no new port key ([gemini-web](../gemini-web/README.md), cl
 
 One row per clone: `{botId, cloneId, sessionName, project, cwd, harness, model, reasoningEffort, slot, launched, phase:'launching'|'open', resumable, receipt}`. Written before `agent_launch`, removed only on a confirmed stop or a first launch that was refused without creating a seat. `launching` is the first launch only; a wake of an existing row is an in-memory `waking` and never deletes the row. The file survives a Body restart; `activity.clones` shares it with a successor engine, and a followed turn is a tracked operation, so the old engine retires after it. After a restart no old turn is re-followed: `turn` comes from the next observation and that turn raises no `onCloneTurn`.
 
-## State (per clone)
+## Life of a clone seat
 
-| State | Event | Next / effect |
-| --- | --- | --- |
-| none | `runClone`, sweep origin and memory tight | none; `CLONE_LAUNCH_HELD_MEMORY` |
-| none | `runClone`, AI stopped | none; `AI_STOPPED` |
-| none | `runClone`, no usable account step | none; `BOT_RATE_LIMIT_WAIT` with `resetAt` |
-| none | `runClone` | launching (row written, launch counted in LaunchGate) |
-| launching | launch or first send refused, no seat | none; count taken back; `not_started` |
-| launching | seat created, first send refused | close it; closed -> none, `not_started`; unanswered -> open, `unknown` |
-| launching | no answer, launch request not ended | stays; `cloneStatus` `unknown`; error `effect: unknown` |
-| launching | the launch request has ended (launcher exited, or Body restart) | seat observed alive -> open; observed missing -> row removed, `absent` |
-| launching | input accepted | open, working; followed in the background |
-| launching | `stopClone` / Bot or global stop | launch cancelled, seat closed -> none |
-| open, working | the clone says something | open, working; `onCloneWords` |
-| open, working | turn ends | open, idle; last words, then `onCloneTurn` |
-| open, working | input | steered into the turn. Its temporary images and files are not removed with the delivery: they stay until the clone's next new turn, hibernation or removal (as for the main seat's untracked steer, [delivery-details](../../delivery-details.md)) |
-| open, idle | input | working |
-| open, idle | idle sweep, quiet by the main seats' full rule (`quietSession`: idle time, no background process, child delivery or task, no pending decision) | `pty_close {hibernate:true}` -> hibernated. Refused -> stays open and idle; no plain close, since a clone has nothing to restore context from |
-| hibernated | input / `sendClone` / `runClone(resume:true)` | waking: resume with the row's harness and model -> working |
-| waking | hold (memory, account limit, AI stopped, update) | hibernated; `not_started` |
-| waking | no answer | stays; `unknown` |
-| waking | a resume call | `harness`, `model`, `reasoning_effort`, `fast`, `auto_approve` are the row's `launched` values, not the Bot's current settings, with no machine-to-plain fallback (Aiterm compares them). `AGENT_RESUME_UNAVAILABLE` covers both a lost conversation and differing arguments: definitive only for a row with `launched`. `env_vars` names are still set by the seat launcher from the current Bot environment |
-| waking | answered, definitive resume refusal | row marked not resumable: `cloneStatus` `absent`, input `CLONE_GONE`, `runClone(resume:true)` `CLONE_RESUME_UNAVAILABLE`; `runClone(resume:false)` launches fresh |
-| waking | `stopClone` / Bot or global stop | closed -> none |
-| open or hibernated | `stopClone(force)` / Bot or global stop, close answered | none |
-| any | close not answered | stays; `unknown`; a Bot or global stop lists the Bot in `unconfirmedBotIds` |
-| open | Aiterm reports the seat missing | row kept, `absent`; `runClone(resume:false)` relaunches the same name |
+The registry row runs from [`clone-seat.machine.json`](../../../../src/clone-seat.machine.json) and its turn from [`clone-turn.machine.json`](../../../../src/clone-turn.machine.json), both loaded by `CloneSeats`. Hibernated is not kept: each status read asks Aiterm.
+
+| When | What happens |
+| --- | --- |
+| `runClone` of sweep origin while memory is tight, AI stopped, or no usable account step | No row: `CLONE_LAUNCH_HELD_MEMORY`, `AI_STOPPED`, `BOT_RATE_LIMIT_WAIT` with `resetAt` |
+| The launch or the first send is refused | No seat: no row, `not_started`; a refused launch is taken back from the LaunchGate count. A seat created before the refused send is closed; an unanswered close keeps the row, `unknown` |
+| The launch request gets no answer and has not ended | `cloneStatus` `unknown`, error `effect: unknown` |
+| Input while a turn runs | Steered into the turn. Its temporary images and files are not removed with the delivery: they stay until the clone's next new turn, hibernation or removal (as for the main seat's untracked steer, [delivery-details](../../delivery-details.md)) |
+| Idle sweep, quiet by the main seats' full rule (`quietSession`: idle time, no background process, child delivery or task, no pending decision) | `pty_close {hibernate:true}`. A refusal leaves the seat open; no plain close, since a clone has nothing to restore context from |
+| Input, `sendClone` or `runClone(resume:true)` on a hibernated seat | Resume with the row's harness and model. `harness`, `model`, `reasoning_effort`, `fast`, `auto_approve` are the row's `launched` values, not the Bot's current settings, with no machine-to-plain fallback (Aiterm compares them). `env_vars` names are still set by the seat launcher from the current Bot environment |
+| That resume is held (memory, account limit, AI stopped, update) or gets no answer | Held: stays hibernated, `not_started`. No answer: `unknown` |
+| That resume is definitively refused | Input answers `CLONE_GONE`, `runClone(resume:true)` `CLONE_RESUME_UNAVAILABLE`; `runClone(resume:false)` launches fresh. `AGENT_RESUME_UNAVAILABLE` covers both a lost conversation and differing arguments: definitive only for a row with `launched` |
+| `stopClone` or a Bot or global stop during a launch or resume | It is cancelled and the seat closed |
+| A close is not answered | The row stays, `unknown`; a Bot or global stop lists the Bot in `unconfirmedBotIds` |
+| Aiterm reports an open seat missing | The row is kept, `absent`; `runClone(resume:false)` relaunches the same name |
 
 ## Guards
 

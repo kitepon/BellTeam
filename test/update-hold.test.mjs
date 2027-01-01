@@ -116,7 +116,7 @@ test('browser hold (H7-H10): scoped refusal, idempotent job id, busy for another
   await assert.rejects(readFile(f.hold.browserPath), { code: 'ENOENT' })
   assert.deepEqual(f.released, [{ released: true, scope: 'browser', reason: 'job_end' }])
   assert.deepEqual(await f.hold.releaseBrowser('job-1'), { result: 'not_holder' })
-  // bh-lease: a hung job does not keep seats held.
+  // The lease: a hung job does not keep seats held.
   await f.hold.holdBrowser({ jobId: 'job-3' })
   f.timer.callback()
   while (f.released.length < 2) await new Promise(resolve => setTimeout(resolve, 5))

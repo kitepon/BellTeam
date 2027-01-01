@@ -37,28 +37,7 @@ The rows are offered as listed, with or without a `turn` field (only `session_id
 | reader ends by itself | `exited`: marks `read.launch_id`, the launch that actually ended. `STREAM_UNSUPPORTED`: marks the launch bound when that read was issued. A reader that was stopped or replaced marks nothing. `gone` and "the launch record no longer names the session" mark nothing: the row filter covers them, and a live row that disagrees is newer |
 | `stopAll()` / `open()` | `stopAll` (quiesce, retire) also closes `resume`: an outgoing engine's late seat read starts nothing. `open` (engine start or resume) accepts again and clears the marks |
 
-The states run from [machine-stream-reader.machine.json](../../../../src/machine-stream-reader.machine.json).
-
-| State of one session | Event | Next |
-| --- | --- | --- |
-| no reader | launch / wake (`start`), or a listed row of the current machine session | reading |
-| no reader | terminal not answering (no row) | unchanged; the next tick offers it again |
-| reading | listed row | reading (no-op) |
-| reading | `start` of another launch | reading (rebinds) |
-| reading | stream call fails (terminal asleep, route not ready) | reading, backoff (unchanged rule) |
-| reading | `stop(session)` | stopped |
-| reading | `exited` / `STREAM_UNSUPPORTED` | ended (launch L) |
-| reading | `gone` / record no longer names the session | no reader |
-| reading | ends after it was stopped or replaced | no mark from it |
-| reading | `stopAll` | closed |
-| stopped | row read before the stop | stopped |
-| stopped | row read after the stop, or `start` | reading |
-| ended (L) | row of L | ended |
-| ended (L) | row of another launch, or `start` | reading |
-| ended (L) | `stop(session)` | ended (L), and earlier reads are covered |
-| closed | row | closed |
-| closed | `open` | no reader, no marks |
-| any | body restart | no reader, no marks (memory only); rows bring it back |
+The states of one session's reader run from [machine-stream-reader.machine.json](../../../../src/machine-stream-reader.machine.json). A terminal that does not answer lists no row, so nothing changes and the next tick offers it again.
 
 The marks are a guard. They protect against reading a closed or hibernated seat again from a stale row (a478b) and against restarting a reader that cannot read every tick over ssh. Self-exit: the stop mark by the next tick's read; the self-end mark by the session's next launch (a row or `start`), engine resume, or body restart. Nothing is refused.
 
