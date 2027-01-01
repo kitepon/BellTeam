@@ -67,15 +67,9 @@ One exec contract with two transports (Tronie ruling on #2652), plus an admin po
 
 ### Boundary: standalone OSS AutoFill client (Owner, 2026-12-13)
 
-The Apple AutoFill Credential Provider Extension is **not** part of the public BellTeam Apple app. It is a standalone OSS developer tool, an external WSS client of F26 that connects only to the existing private ingress `/api/auth-mediation/provider` (no query, no cookies, no seat credentials). The public BellTeam Apple app carries no AutoFill extension and no AutoFill entitlement, so the provider has no part in its App Store review. F26's claim protocol and the ingress path stay unchanged: the client pins the F26 key, proves the enrolled device key and speaks the same end-to-end records, so F26 treats it as any other enrolled provider. Without an installed and enabled client, a surface returns `unavailable`.
+The Apple AutoFill Credential Provider Extension is **not** part of the public BellTeam Apple app. It is a standalone OSS developer tool, an external WSS client of F26 that connects only to the existing private ingress `/api/auth-mediation/provider` (no query, no cookies, no seat credentials; Molly's ingress carries ciphertext only to the F26 claim port). The public BellTeam Apple app carries no AutoFill extension and no AutoFill entitlement, so the provider has no part in its App Store review. F26's claim protocol and the ingress path stay unchanged: the client pins the F26 key, proves the enrolled device key and speaks the same end-to-end records, so F26 treats it as any other enrolled provider. Without an installed and enabled client, a surface returns `unavailable`.
 
 **No approval button in auth-mediation (Owner, 2026-12-13 10:37 JST).** The module offers no approval screen, button, prompt or callback for direct entry. The one-use approval is only Sakura's grant `direct-entry <device> <account> <field>`, filed through the registered entry program. The nonsecret account label the client shows and the operator's selection in the OS AutoFill sheet are the client's own UI and carry no authority; F26 rechecks registration and the grant on selection.
-
-```
-public BellTeam Apple app (Rapi)   -- no AutoFill extension, no entitlement
-standalone OSS AutoFill client --WSS /api/auth-mediation/provider--> Molly's ingress (ciphertext only) --> F26 claim port (Rai)
-seat auth_direct_entry({device,account,field}) -> {status}                                          F26 <- Sakura grant (one use)
-```
 
 ### Mac AutoFill target (Owner A, 2026-12-12)
 
