@@ -337,7 +337,7 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | pc-keeper-close | Slot.Held | last connection ends while a session or opening exists | Running | stop: blank page closed, Chromium stays | pc-keeper-close |
 | pc-slot-release | Slot.Held | last connection ends and no session or opening exists | Stopped | stop: blank page and Chromium released, profile dir stays | pc-slot-release |
 | rm-default | Idle | a session is created | Render.Video | none (pinned video; no DOM watch or snapshot until setRenderMode dom or auto) | rm-default |
-| rm-dom-error-retry | Render.Video | auto session: the DOM watch or capture fails, then the URL changes to another non-login page | Render.Dom | error: dom_render_error falls back to video for that page only | rm-dom-error-retry |
+| rm-dom-error-retry | Render.Video | auto session: the DOM watch or capture fails, then the URL changes to another non-login page | Running | error: dom_render_error falls back to video for that page only | rm-dom-error-retry |
 | rm-close | Render.Video | the session closes, or the CDP socket fails | Stopped | stop: every stream and DOM watch of the session stops | rm-close |
 <!-- stateful-table:end -->
 

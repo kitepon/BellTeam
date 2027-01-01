@@ -118,6 +118,19 @@ test('videoへ落ちたautoは、別URLへ移ると再びdomを試す', async t 
   assert.equal(a.got.filter(m => m.type === 'renderMode').at(-1).mode, 'dom')
 })
 
+test('rm-dom-error-retry a DOM capture failure or a failed DOM watch falls back to video for that page only', async t => {
+  for (const broken of ['domSnapshot', 'startDomWatch']) {
+    const e = await open(t)
+    const real = e.driver[broken]
+    e.driver[broken] = async () => { throw new Error('boom') }
+    const a = e.attach()
+    await until(() => a.got.some(m => m.type === 'renderMode' && m.reason === 'dom_render_error'))
+    e.driver[broken] = real
+    e.emit({ type: 'changed', targetInfo: { targetId: e.session.activeTargetId, url: 'https://example.org/next', title: 't' } })
+    await until(() => a.got.filter(m => m.type === 'renderMode').at(-1).mode === 'dom')
+  }
+})
+
 test('domInputはbtIdとx,yを渡し、不正な操作とvideo中は無視する。DOM変化はseq付き再取得、scrollはdom_scroll', async t => {
   const e = await open(t)
   const a = e.attach()
