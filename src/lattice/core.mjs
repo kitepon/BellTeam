@@ -281,7 +281,10 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       return memo
     }
     if (signal?.aborted || signal && previousRead !== memo.read) return memo
-    Object.assign(memo, { token: current, state: step(memoMachine, memo.state, 'READ'), logged: null, read, meta, ready, focus, readAt: now(), readMs: now() - began })
+    // A read Lattice could not verify still exits 0: its inconsistency code is the only record of why a plan list was refused (d0a42588).
+    const fault = read?.state !== 'verified' && read?.inconsistency?.code ? `${read.inconsistency.code} ${read.inconsistency.detail?.reason ?? '-'}` : null
+    if (fault && memo.logged !== fault) log(`lattice-read ${id} ${fault}`)
+    Object.assign(memo, { token: current, state: step(memoMachine, memo.state, 'READ'), logged: fault, read, meta, ready, focus, readAt: now(), readMs: now() - began })
     return project(id, memo, read, meta, rosterBad, viewKey)
   }
   function project(id, memo, read, meta, rosterBad, viewKey) {

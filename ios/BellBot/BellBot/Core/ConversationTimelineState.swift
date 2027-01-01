@@ -224,3 +224,41 @@ private struct PendingSend: Equatable {
                         replyTo: replyTo, files: fileNames.isEmpty ? nil : fileNames.map { MessageFile(name: $0, size: nil) })
     }
 }
+
+/// The one read of a conversation in flight. A request while it runs only asks it for one more pass. Events request and do
+/// not wait: with events arriving steadily the read never ends, and each waiter would keep its own copy of the message list.
+@MainActor
+final class ReadCoordinator {
+    private(set) var task: Task<Void, Never>?
+    private var again = false
+    private var generation = 0
+
+    /// `started` is false when the request joined the read in flight; `read` and `active` are then dropped.
+    @discardableResult
+    func request(repeatInterval: Duration, active: @escaping () -> Bool,
+                 read: @escaping @MainActor () async -> Void) -> (task: Task<Void, Never>, started: Bool) {
+        if let task {
+            again = true
+            return (task, false)
+        }
+        generation += 1
+        let current = generation
+        let task = Task { @MainActor in
+            repeat {
+                again = false
+                await read()
+                if again { try? await Task.sleep(for: repeatInterval) }
+            } while again && !Task.isCancelled && active()
+            if generation == current { self.task = nil }
+        }
+        self.task = task
+        return (task, true)
+    }
+
+    func cancel() {
+        task?.cancel()
+        task = nil
+        again = false
+        generation += 1
+    }
+}

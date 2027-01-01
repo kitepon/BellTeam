@@ -255,6 +255,25 @@ test('protocol: root nudge and effect turns.read', () => {
 
 // Task a60 (Lattice 0.99.0): a task waiting on a task of another chart is prompted only after that task is done.
 const bin = new URL('../distribution/lattice/node_modules/@quolu/lattice/bin/lattice.mjs', import.meta.url).pathname
+// d0a42588 (Lattice 0.142.4): a read between a writer's publishes goes on to the journal tail, so plan list is not refused.
+test('real Lattice: plan list answers while writes run', { skip: !existsSync(bin) && 'distribution/lattice not installed' }, async t => {
+  const root = await mkdtemp(join(tmpdir(), 'lattice-writes-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const core = createLatticeCore({ cli: createLatticeCli({ bin, chartsRoot: join(root, 'charts'), home: join(root, 'home'), stateDir: join(root, 'state') }), log: () => {} })
+  const effect = async method => method === 'members.list' ? { members: [] } : Promise.reject(new Error('old body'))
+  const run = (args, input = null) => core.run({ from: 'bot-a', projectId: 'alpha', args, input }, effect)
+  assert.equal((await run(['plan', 'create', '--json'], { schema: 'lattice.plan_create_input.v5', plan_key: 'p1', phases: [{ phase_id: 'a', title: 'A' }],
+    tasks: [{ task_id: 't1', kind: 'task', title: 'one', phase_id: 'a', design_memo: 'm', lane: 'bot-a' }], hard_dependencies: [] })).exitCode, 0)
+  let writing = true
+  const writes = (async () => {
+    try { for (let i = 0; i < 40; i++) assert.equal((await run(['todo', 'note', '--plan', 'p1', '--task', 't1', '--message', `n${i}`])).exitCode, 0) } finally { writing = false }
+  })()
+  let lists = 0
+  while (writing) { assert.deepEqual((await run(['plan', 'list'])).result.plans.map(plan => plan.plan_key), ['p1']); lists++ }
+  await writes
+  assert.ok(lists > 5, `${lists} lists during the writes`)
+})
+
 test('real Lattice: a predecessor on another chart holds the prompt until it is done, and the snapshot names it', { skip: !existsSync(bin) && 'distribution/lattice not installed' }, async t => {
   const root = await mkdtemp(join(tmpdir(), 'lattice-cross-'))
   t.after(() => rm(root, { recursive: true, force: true }))

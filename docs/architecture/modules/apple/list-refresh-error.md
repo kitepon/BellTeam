@@ -15,7 +15,7 @@
 | 赤字と発生元 | `MemberListRefreshError`（`Core/AppStore.swift`） | 文言と、対象を絞った再取得が立てた時の資源の集合。集合が無ければ全件取得などが立てた赤字 |
 | 全件取得 | `AppStore.refreshFromView` | 成功で消す。失敗で発生元を全件取得にする |
 | 対象の再取得 | `AppStore.refreshResourcesFromEvent` | 失敗で資源を足す（全件取得の赤字があれば発生元は変えない）。成功で、失敗した資源をすべて読み直した時だけ消す |
-| 失敗の届け出 | `MemberListRefreshError.shouldReport`（`AppStore.reportListReadFailure`） | 下の「届け出の規則」。途中で接続が切れた失敗は `BellDiagnostics.isBrokenOnTheWay`（接続できない・切断・要求の計時より早いtimedOut） |
+| 失敗の届け出 | `BellDiagnostics.report`（自動の読み直しがある読み取り全部） | 下の「届け出の規則」。サーバーがいない失敗は `BellDiagnostics.isServerNotThere`（途中で接続が切れた、または `503 GATEWAY_UPSTREAM_UNAVAILABLE`） |
 | 重なりと遅着 | `requestRefreshFromEvent` | 対象の再取得は一本ずつ順に走る（既存）。全件取得と重なっても、全件取得の赤字は部分の成功で消えない |
 | 表示 | `AppStore.updateConnectionError` | `eventsError`、一覧の赤字、通知の赤字の順。文言は変えない |
 

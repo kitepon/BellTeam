@@ -385,10 +385,16 @@ final class BellAPI {
             var request = try request(path: "/api/events", method: "GET")
             request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
             let (bytes, response) = try await session.bytes(for: request, delegate: metrics)
-            try validate(response)
+            // The code in a 503 body says whether the server is only away.
+            var refusal = Data()
+            if (response as? HTTPURLResponse)?.statusCode == 503 {
+                for try await byte in bytes where refusal.count < 4096 { refusal.append(byte) }
+            }
+            try validate(response, data: refusal)
             guard (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Type")?.hasPrefix("text/event-stream") == true else {
                 throw BellAPIError.invalidResponse
             }
+            diagnostics.answered(route: "/api/events")
             var parser = SSEParser()
             for try await byte in bytes {
                 if let payload = try parser.feed(byte) {
@@ -432,6 +438,7 @@ final class BellAPI {
             let (data, response, trace) = try await load(request, callerContext: callerContext)
             if let kept, let http = response as? HTTPURLResponse, http.statusCode == 304 {
                 try validate(response, keepStatus: true)
+                diagnostics.answered(route: trace.route)
                 return (kept.body, 200)
             }
             do { try validate(response, data: data) }
@@ -445,6 +452,7 @@ final class BellAPI {
                http.value(forHTTPHeaderField: "Content-Type")?.contains("application/json") != true {
                 throw BellAPIError.invalidResponse
             }
+            diagnostics.answered(route: trace.route)
             return (data, http.statusCode)
         } catch {
             try Task.checkCancellation()

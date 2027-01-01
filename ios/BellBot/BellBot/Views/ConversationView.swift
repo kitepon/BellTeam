@@ -229,10 +229,10 @@ private struct ConversationContent: View {
             }
         }
         .onChange(of: store.eventRevision) { _, _ in
-            if appIsActive { Task { await load() } }
+            if appIsActive { loadForEvent() }
         }
         .onReceive(store.conversationChanges) { changedTarget in
-            if changedTarget == target && appIsActive { Task { await load() } }
+            if changedTarget == target && appIsActive { loadForEvent() }
         }
         .environment(\.openWorkspacePath, openWorkspacePath)
         .sheet(item: $workspacePath) { request in
@@ -317,10 +317,7 @@ private struct ConversationContent: View {
         }
         .onChange(of: scenePhase) { _, next in
             if next != .active {
-                reader.task?.cancel()
-                reader.task = nil
-                reader.again = false
-                reader.generation += 1
+                reader.cancel()
                 olderTask?.cancel()
                 loading = false
                 loadingOlder = false
@@ -342,10 +339,7 @@ private struct ConversationContent: View {
         .onChange(of: selectedTargets) { _, next in store.draft(for: target).selectedTargets = next }
         .onChange(of: roomMode) { _, next in store.draft(for: target).roomMode = next }
         .onDisappear {
-            reader.task?.cancel()
-            reader.task = nil
-            reader.again = false
-            reader.generation += 1
+            reader.cancel()
             olderTask?.cancel()
             rememberPage()
             if BellNotifications.shared.visibleConversation == target { BellNotifications.shared.visibleConversation = nil }
@@ -826,10 +820,7 @@ private struct ConversationContent: View {
     /// The log is read again for the tab; what the old tab's reads bring back is dropped.
     private func select(tab: String?) {
         guard tab != seatTab else { return }
-        reader.task?.cancel()
-        reader.task = nil
-        reader.again = false
-        reader.generation += 1
+        reader.cancel()
         olderTask?.cancel()
         seatTab = tab
         timeline = ConversationTimelineState()
@@ -931,24 +922,22 @@ private struct ConversationContent: View {
     private func load() async -> ConversationLoadCallResult {
         guard scenePhase == .active else { return .skippedSceneInactive }
         guard !awaitingSendResponse else { return .skippedAwaitingSend }
-        if let task = reader.task {
-            reader.again = true
-            await task.value
-            return .joinedReaderReturned
+        let read = requestRead()
+        await read.task.value
+        return read.started ? .startedReaderReturned : .joinedReaderReturned
+    }
+
+    /// An event asks for a read and waits for none (see `ReadCoordinator`).
+    private func loadForEvent() {
+        guard scenePhase == .active, !awaitingSendResponse else { return }
+        requestRead()
+    }
+
+    @discardableResult
+    private func requestRead() -> (task: Task<Void, Never>, started: Bool) {
+        reader.request(repeatInterval: ConversationHistoryPage.repeatInterval, active: { scenePhase == .active }) {
+            if timeline.receivedMessages.isEmpty { await loadInitial() } else { await refresh() }
         }
-        reader.generation += 1
-        let generation = reader.generation
-        let task = Task {
-            repeat {
-                reader.again = false
-                if timeline.receivedMessages.isEmpty { await loadInitial() } else { await refresh() }
-                if reader.again { try? await Task.sleep(for: ConversationHistoryPage.repeatInterval) }
-            } while reader.again && !Task.isCancelled && scenePhase == .active
-            if reader.generation == generation { reader.task = nil }
-        }
-        reader.task = task
-        await task.value
-        return .startedReaderReturned
     }
 
     private func loadInitial() async {
@@ -1293,12 +1282,6 @@ enum ConversationSheet: Identifiable {
         case .secret(let request, _): "secret-\(request.id)"
         }
     }
-}
-
-private final class ReadCoordinator {
-    var task: Task<Void, Never>?
-    var again = false
-    var generation = 0
 }
 
 /// machine-stream.md「History pages of a long stream」。頁の大きさと先読みの規則（全アプリ共通の契約。実測で変えるのはこの数字だけ）。

@@ -1266,6 +1266,17 @@ test('mcp: plan list reads every open plan and never serves stale cards', async 
   await assert.rejects(list(), { code: 'LATTICE_UNAVAILABLE' })
 })
 
+test('core: an unverified read refuses plan list and logs Lattice\'s inconsistency code once', async () => {
+  const x = rig()
+  x.cli.reads.alpha = { ...chartRead(), state: 'unverified', inconsistency: { code: 'STORE_INCONSISTENT', detail: { reason: 'manifest_journal_head_mismatch' } } }
+  const list = () => x.core.run({ from: 'bot-a', projectId: 'alpha', args: ['plan', 'list'] }, x.effect)
+  for (const token of [2, 3]) {
+    x.cli.tokens.alpha = token
+    await assert.rejects(list(), { code: 'LATTICE_UNAVAILABLE' })
+  }
+  assert.deepEqual(x.logs, ['lattice-read alpha STORE_INCONSISTENT manifest_journal_head_mismatch'])
+})
+
 test('mcp: one tool with a strict schema; the handler runs the chart for the calling Bot', async () => {
   assert.deepEqual(latticeTools.map(tool => tool.name), ['lattice'])
   const { inputSchema, description } = latticeTools[0]

@@ -237,6 +237,31 @@ test('a first launch without an answer keeps its row until Aiterm shows the seat
   assert.deepEqual(await f.registry(), {})
 })
 
+test('a launch cut by a lost connection stays unknown and its empty seat is closed once the terminal answers', async t => {
+  const lost = () => { throw Object.assign(new Error('aiterm: CONNECTION_LOST: ssh ended'), { aitermResponseReturned: true }) }
+  let reachable = false, shell = false
+  const f = await fixture(t, { launch: () => { shell = true; lost() } })
+  const original = f.transport.client.call
+  f.transport.client.call = async (name, args, options) => {
+    if (name === 'pty_close') {
+      if (!reachable) lost()
+      shell = false
+    }
+    if (name === 'pty_observe' && shell) {
+      return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: NAME, exists: true, pane_alive: true, harness_alive: false, state: 'dead' } }
+    }
+    return original(name, args, options)
+  }
+  await assert.rejects(f.transport.runClone(f.input()), { code: 'CLONE_LAUNCH_UNKNOWN', effect: 'unknown' })
+  assert.equal((await f.registry())[NAME].phase, 'launching')
+  assert.deepEqual(await f.transport.cloneStatus(f.input()), { state: 'unknown', turn: 'unknown' })
+  assert.equal((await f.registry())[NAME].phase, 'launching')
+  reachable = true
+  assert.deepEqual(await f.transport.cloneStatus(f.input()), { state: 'absent', turn: 'idle' })
+  assert.equal(shell, false)
+  assert.deepEqual(await f.registry(), {})
+})
+
 test('a refused first send whose close is not answered leaves an open row', async t => {
   const f = await fixture(t, { send: () => { throw new Error('refused') } })
   const original = f.transport.client.call
