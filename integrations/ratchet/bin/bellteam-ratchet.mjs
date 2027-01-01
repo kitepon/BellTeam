@@ -278,7 +278,7 @@ function mergeIssue(repo, num, dir, io) {
   const bad = checks.filter((c) => !isGreen(c))
   const local = bad.length ? localCi(j, dir, io) : null
   if (local?.passed) return null
-  if (local) return 'bellteam: [pr-merge-green-ci] GitHub did not start the failed jobs, so local CI decides, and this machine has no testgate pass for the PR head ' + local.oid + ' (tree ' + local.tree + '). On a clean checkout of that commit run the whole suite through testgate (testgate run -- <full test command>; if testgate refuses the whole suite here, use the TESTGATE_FULL form its refusal names: in BellTeam, TESTGATE_FULL=1 TESTGATE_FULL_LIMIT_SEC=1500 npm test), then retry the merge.'
+  if (local) return 'bellteam: [pr-merge-green-ci] GitHub did not start the failed jobs, so local CI decides, and this machine has no testgate pass for the PR head ' + local.oid + ' (tree ' + local.tree + '). On a clean checkout of that commit run the project tests so that testgate records them, then retry the merge. Where the project test script calls testgate itself (BellTeam): npm test, and if testgate refuses it, TESTGATE_FULL=1 TESTGATE_FULL_LIMIT_SEC=1500 npm test. Otherwise: testgate run -- <test runner command>.'
   return bad.length ? fail(bad.length + ' of ' + checks.length + ' checks are not green: ' + bad.slice(0, 5).map((c) => (c.name ?? c.context) + '=' + (c.conclusion || c.state || c.status)).join(', ') + '.') : null
 }
 // prCommandIssue(command, cwd, io) -> deny message or null; callable from other seats (gemini-web SeatFs.bash) next to commandIssue
