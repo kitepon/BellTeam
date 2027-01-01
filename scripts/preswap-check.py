@@ -1,0 +1,206 @@
+#!/usr/bin/python3
+"""The check before an internal production swap (AGENTS.md "本番と反映"), as one call:
+(a) the new Body starts with the module releases production holds now,
+(b) one message to a real seat gets its reply,
+(c) one swap, Body then modules, can be rolled back.
+
+  preswap-check.py export <state-volume> <body-image>
+      On the production host. Writes a tar of the adoption records and of the releases they name to stdout.
+  preswap-check.py run --dir <install dir> --new-image <repo@sha256:...> --harness <name> [--state <tar>]
+      On the host of a test install that runs production's current Body and is signed in to the harness.
+      Prints one line per step with its seconds and exits 0 only if every step passed.
+"""
+import argparse, json, os, re, secrets, subprocess, sys, time, urllib.error, urllib.request, uuid
+
+# src/update-module-executor.mjs "terminal": an operation ends in one of these and in no other phase.
+TERMINAL = ('completed', 'failed', 'unknown')
+# Runs as root inside the Body image, so the records (0600, uid 1001) and releases (root, 0555) keep owner and mode.
+PACK = r'''
+import glob, json, os, sys, tarfile
+os.chdir('/v')
+with tarfile.open(fileobj=sys.stdout.buffer, mode='w|') as tar:
+    for record in sorted(glob.glob('state/*-release.json')):
+        tar.add(record)
+        ids = json.load(open(record))
+        for key in ('currentVersionId', 'previousVersionId'):
+            release = '%s/releases/%s' % (os.path.basename(record)[:-len('-release.json')], ids.get(key))
+            if ids.get(key) and os.path.isdir(release): tar.add(release)
+'''
+UNPACK = "import sys, tarfile; tarfile.open(fileobj=sys.stdin.buffer, mode='r|').extractall('/v', numeric_owner=True, filter='fully_trusted')"
+
+
+class Failed(Exception):
+    pass
+
+
+def docker(*args, stdin=None, stdout=subprocess.PIPE):
+    done = subprocess.run(('docker',) + args, stdin=stdin, stdout=stdout, stderr=subprocess.PIPE)
+    if done.returncode: raise Failed('docker %s: %s' % (args[0], done.stderr.decode(errors='replace').strip()[-300:]))
+    return done.stdout.decode(errors='replace').strip() if stdout is subprocess.PIPE else ''
+
+
+def in_volume(volume, image, code, mode, **streams):
+    docker('run', '--rm', '-i', '--user', '0:0', '--network', 'none', '-v', '%s:/v%s' % (volume, mode),
+           '--entrypoint', '/usr/bin/python3', image, '-I', '-c', code, **streams)
+
+
+def until(done, seconds, what, every=2):
+    """Waits on a condition, never a fixed time: returns its first truthy value or fails at the deadline."""
+    end = time.monotonic() + seconds
+    while True:
+        value = done()
+        if value: return value
+        if time.monotonic() > end: raise Failed('%s: not within %d s' % (what, seconds))
+        time.sleep(every)
+
+
+class Install:
+    def __init__(self, directory, every=2):
+        self.dir, self.every = os.path.abspath(directory), every
+        with open(os.path.join(self.dir, '.env')) as env: self.env = dict(line.strip().split('=', 1) for line in env if '=' in line)
+        self.base = 'http://%s:18891' % self.env['BELLTEAM_BIND_IP']
+        self.project = os.path.basename(self.dir)
+
+    def call(self, method, path, data=None, timeout=60):
+        request = urllib.request.Request(self.base + path, None if data is None else json.dumps(data).encode(), method=method,
+                                         headers={'content-type': 'application/json'})
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as answer: status, body = answer.status, answer.read()
+        except urllib.error.HTTPError as error: status, body = error.code, error.read()
+        except OSError: return 0, None
+        try: return status, json.loads(body)
+        except ValueError: return status, None
+
+    def body(self):
+        return docker('ps', '-q', '--filter', 'label=com.docker.compose.project=' + self.project,
+                      '--filter', 'label=com.docker.compose.service=bellteam')
+
+    def components(self):
+        status, value = self.call('GET', '/api/updates')
+        return {row['id']: row for row in value['components']} if status == 200 and value else None
+
+    def available(self):
+        rows = self.components()
+        return None if rows is None else {name for name, row in rows.items()
+                                          if row.get('available', (row.get('availability') or {}).get('available')) is True}
+
+    def ready(self, needed, restarts, seconds=300):
+        """Up, not restarting by itself, and every component in `needed` available."""
+        def check():
+            cid = self.body()
+            if not cid or self.call('GET', '/healthz')[0] != 200: return False
+            count = int(docker('inspect', '-f', '{{.RestartCount}}', cid))
+            if count > restarts: raise Failed('the Body restarted by itself %d times' % (count - restarts))
+            have = self.available()
+            return have is not None and needed <= have
+        until(check, seconds, 'Body healthy with %s available' % (', '.join(sorted(needed)) or 'its components'), self.every)
+
+    def image(self, reference):
+        """The Body goes in by image, as production's swap and its rollback do: the installer recreates the container."""
+        path = os.path.join(self.dir, '.env')
+        with open(path) as env: text = re.sub(r'(?m)^BELLTEAM_SERVER_IMAGE=.*$', 'BELLTEAM_SERVER_IMAGE=' + reference, env.read())
+        with open(path, 'w') as env: env.write(text)
+        with open(os.path.join(self.dir, 'install.log'), 'ab') as log:
+            if subprocess.run(['sh', 'install.sh'], cwd=self.dir, stdout=log, stderr=log).returncode:
+                raise Failed('install.sh failed for %s; see %s/install.log' % (reference, self.dir))
+
+    def operate(self, component, rollback=False, seconds=600):
+        """One /api/updates swap or rollback. A refused plan, a refused start and every end but "completed" fail."""
+        kind = 'rollback' if rollback else 'swap'
+        status, plan = self.call('POST', '/api/updates/plans', {'scope': 'component', 'componentId': component, **({'action': 'rollback'} if rollback else {})})
+        if status != 200 or not plan or 'plan' not in plan: raise Failed('%s %s: plan refused (%s %s)' % (kind, component, status, json.dumps(plan)[:300]))
+        status, started = self.call('POST', '/api/updates/operations', {'planId': plan['plan']['planId'], 'requestId': str(uuid.uuid4()),
+                                                                       'confirmContainerRestart': component == 'container'}, timeout=200)
+        if status != 202 or not started or 'operation' not in started: raise Failed('%s %s: start refused (%s %s)' % (kind, component, status, json.dumps(started)[:300]))
+        request = started['operation']['requestId']
+        def ended():
+            status, value = self.call('GET', '/api/updates/operations/' + request)
+            operation = (value or {}).get('operation') if status == 200 else None
+            return operation if operation and operation.get('phase') in TERMINAL else None
+        operation = until(ended, seconds, '%s %s to end' % (kind, component), self.every)
+        if operation['phase'] != 'completed':
+            raise Failed('%s %s ended %s: %s' % (kind, component, operation['phase'], json.dumps(operation.get('error') or operation.get('reason'))[:300]))
+
+    def offered(self):
+        return [name for name, row in (self.components() or {}).items()
+                if name != 'container' and (row.get('comparison') or {}).get('state') == 'update_available']
+
+    def seat(self, harness):
+        # shortcut: the harness install and setup are awaited by retrying the next call until it is accepted; upgrade when setup reports its own state.
+        if self.call('POST', '/api/setup/harness', {'harness': harness}, timeout=240)[0] != 200: raise Failed('setup/harness refused %s' % harness)
+        until(lambda: self.call('POST', '/api/setup/start', {}, timeout=240)[0] == 200, 300, 'setup/start accepted', self.every)
+        def create():
+            status, value = self.call('POST', '/api/bots', {'name': 'preswap', 'harness': harness}, timeout=240)
+            found = re.search(r'bot-[0-9a-f]{8}', json.dumps(value)) if status == 201 else None
+            return found.group(0) if found else None
+        return until(create, 300, 'seat created', self.every)
+
+    def reply(self, seat, seconds=420):
+        """Sends one message and waits for the seat's own text. The 200 of the send only says "queued"."""
+        left, right = 'PRESWAP', secrets.token_hex(3).upper()
+        status, _ = self.call('POST', '/api/bots/%s/messages' % seat, {'message': '「%s」と「%s」をハイフンでつないだ文字列だけを返してください。' % (left, right)}, timeout=240)
+        if status != 200: raise Failed('message to %s refused (%s)' % (seat, status))
+        wanted = '%s-%s' % (left, right)
+        def answered():
+            status, value = self.call('GET', '/api/bots/%s/messages' % seat)
+            return status == 200 and any(wanted in str(item.get('message') or (item.get('machine_event') or {}).get('text') or '')
+                                         for item in (value or {}).get('items', []))
+        until(answered, seconds, 'reply %s from %s' % (wanted, seat), self.every)
+
+
+def run(options):
+    lab, steps = Install(options.dir), []
+    old, volume = lab.env['BELLTEAM_SERVER_IMAGE'], lab.env['BELLTEAM_SERVER_STATE_VOLUME']
+    def step(name, action):
+        start = time.monotonic()
+        try: action()
+        except Failed as error:
+            print('FAIL %s after %d s: %s' % (name, time.monotonic() - start, error), flush=True)
+            raise SystemExit(1)
+        steps.append(name); print('ok %s %d s' % (name, time.monotonic() - start), flush=True)
+    def restarts(): return int(docker('inspect', '-f', '{{.RestartCount}}', lab.body()))
+
+    total = time.monotonic()
+    if options.state:
+        def seed():
+            with open(options.state, 'rb') as tar: in_volume(volume, old, UNPACK, '', stdin=tar)
+            count = restarts(); docker('restart', lab.body()); lab.ready(set(), count)
+        step('production module releases loaded into the old Body', seed)
+    needed = lab.available() or set()
+    seat = []
+    step('seat on the old Body', lambda: seat.append(lab.seat(options.harness)))
+    step('reply on the old Body', lambda: lab.reply(seat[0]))
+    # (a): nothing but the Body changes here, so the new Body meets exactly the releases production holds.
+    step('(a) new Body starts with those releases', lambda: (lab.image(options.new_image), lab.ready(needed, 0)))
+    swapped = []
+    def modules():
+        for name in lab.offered(): lab.operate(name); swapped.append(name)
+        lab.ready(needed, restarts())
+    step('(c) modules swapped', modules)
+    step('(b) reply after the swap', lambda: lab.reply(seat[0]))
+    def back():
+        for name in reversed(swapped): lab.operate(name, rollback=True)
+        lab.image(old); lab.ready(needed, 0)
+    step('(c) rolled back, modules then Body', back)
+    step('reply after the rollback', lambda: lab.reply(seat[0]))
+    print('PASS %d steps, %d s, modules swapped: %s' % (len(steps), time.monotonic() - total, ', '.join(swapped) or 'none offered'), flush=True)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest='command', required=True)
+    export = commands.add_parser('export'); export.add_argument('volume'); export.add_argument('image')
+    check = commands.add_parser('run')
+    check.add_argument('--dir', required=True); check.add_argument('--new-image', required=True)
+    check.add_argument('--harness', required=True); check.add_argument('--state')
+    options = parser.parse_args(argv)
+    if options.command == 'export':
+        try: in_volume(options.volume, options.image, PACK, ':ro', stdout=sys.stdout.buffer)
+        except Failed as error: sys.exit(str(error))
+    else:
+        # A tag can move between the check and the swap; production takes the digest that was checked.
+        if '@sha256:' not in options.new_image: sys.exit('--new-image must be pinned: repo@sha256:<digest>')
+        run(options)
+
+
+if __name__ == '__main__': main()
