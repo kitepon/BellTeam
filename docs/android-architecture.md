@@ -1,53 +1,20 @@
-# Androidアプリの機能図と作業手順
+# Androidアプリの作業手順
 
-担当はネオン（`bot-208dcbab`）。この文書をAndroid製品内部の機能図とデータの流れ図の正本とする。本体側の接続登録は[Androidアプリ](architecture/modules/android/README.md)、担当と変更手順は[機能担当と変更の手順](architecture/module-ownership.md)を参照する。
+担当はネオン（`bot-208dcbab`）。この文書はAndroid製品内部の決まりと手順の正本とする。本体側の接続登録は[Androidアプリ](architecture/modules/android/README.md)、担当と変更手順は[機能担当と変更の手順](architecture/module-ownership.md)を参照する。
 
 オーナー指示（2026-11-17、task a350）：全プラットフォームで仕様は1つ。見た目と操作はMac版（`ios/`）に揃え、BellTeamのAndroid版をGoogle Playの内部テストへ出す。コードは[Linuxアーキテクチャ](linux-architecture.md)と同じ方針で、`windows/BellTeam.Core`（plain `net10.0`、所有はアニス）をProject参照で使い、画面はAvalonia 12（`net10.0-android`）で作る。Androidで新しく書くのは「携帯の形」の殻（`PhoneShell`）とAndroid固有の入口だけとする。
 
-## 機能図
+## 図
+
+機能図・データの流れ・状態は[Androidモジュール](architecture/modules/android/module.c4)と[phone-detail.machine.json](../android/BellTeam.Android/phone-detail.machine.json)が正本。`diagrams show`で表示する。
+
+## 構成
 
 ### BellTeam device roles
 
 Android links the [shared settings card and role flow](linux-architecture.md#bellteam-device-roles). Its adapter uses the selected body's HTTPS origin and the Android `Keyholes` and `LocalForm` bindings in the pinned package. The Android Keystore holds the BellTeam role key under a separate storage name. The ordinary Play purchase form keeps its existing storage and lifecycle. The role card requires HTTPS.
 
 To test room avatar navigation, install the debug APK on a disposable emulator that can reach the conversation list, then run `python3 android/test-room-avatar-navigation.py emulator-PORT`. The script configures the emulator app to use a local fixture server.
-
-```mermaid
-flowchart LR
-  user[利用者] --> shell[PhoneShell<br/>1画面ずつ：会話一覧 → 会話<br/>android/BellTeam.Android]
-  shell --> views[画面部品<br/>ConversationRow・MessageCard・MarkdownView・起動の各画面ほか<br/>linux/BellTeam.Linux の .cs をリンク]
-  views --> ws[会話の状態・一覧・送信・SSE・再接続・下書き<br/>Workspace&lt;TImage&gt; in BellTeam.Core]
-  views -->|Tap an incoming room message avatar with a valid sender| shell
-  shell -->|PhoneShell.Select opens that sender's DM| ws
-  shell --> core[通信・モデル・設定<br/>windows/BellTeam.Core]
-  ws --> core
-  core -->|HTTP API・SSE| integration[BellTeam共通入口<br/>モリー]
-  core --> local[アプリの私有領域の設定<br/>settings.json]
-  shell --> account[AccountCard・AccountStore<br/>Play購入の確認・購入・QRの要求・返事の確認・サインアウト<br/>a540 契約1.36 §10 ローカル形式のA部]
-  account --> approve[ApprovePanel（Playの購読を持つスマホ）<br/>QR読み取り・確認・自分のPlayの購入を直接送る]
-  account --> choice[ProviderChoice（設定の口座カードの中、承認パネルの直下。契約11.12：選択は押したボタンの隣）<br/>初回サインインのAppleかGoogleを本人が選ぶ。ApprovePanelと役割カードの返答の両方が聞く]
-  shell --> sessions[HomeSessionsCard（契約1.75 §11.12 親の設定）<br/>サーバーの端末の一覧と1行ごとの終了]
-  sessions -->|HomeSessionsAsync・EndHomeSessionAsync（既存のポート）| core
-  approve -->|QR| scanner[Googleのコードスキャナー<br/>Play services]
-  shell --> abx[決裁箱（Approval Boxのクライアント）<br/>ApprovalsHub・ApprovalsWindow・ClientApprovalSource（Kitepon.ApprovalBox.Client）<br/>linux/BellTeam.Linux の .cs をリンク]
-  abx -->|IApprovalSource：ClientApprovalSource＝Kitepon.ApprovalBox.Client（部品がpeer_channelを読んで/v1か/pc/v1を選ぶ）| abxsrv[Approval Box<br/>/auth/v1・/v1・（/pc/v1）]
-  abx -->|by-decision・by-task・connection（idと連携だけ）| core
-  account -->|サインイン・要求・返事の確認・Play購入| lib[login-billing android部<br/>Kitepon.LoginBilling.Android LocalForm]
-  approve -->|AnswerAsync・OwnPurchasesAsync| lib
-  lib <-->|同じネットワーク（同じLAN）・直接・暗号化| peer[相手の端末<br/>QRを出す端末 / 購読しているスマホ]
-  lib -->|Googleのサインインだけ| google[Google Credential Manager]
-  shell --> access[Accessログイン<br/>WebView・CookieManager]
-  access -->|CF_Authorization| core
-  shell --> fallback[Compact SettingsWindow: shared Fallback page]
-  fallback --> core
-  shell --> memory[Compact SettingsWindow: shared memory control page]
-  memory --> core
-  shell --> roles[PhoneSettingsPage → AccountStore → Keyholes]
-  roles -->|Signed role requests over HTTPS| integration
-  shell --> android[Android入口<br/>MainActivity・AvaloniaAndroidApplication<br/>戻る・安全領域・平文http許可]
-  release[配布 apk/aab<br/>Google Play 内部テスト] --> device[Android端末]
-  integration --> server[BellTeam本体の各機能]
-```
 
 - Linux版の画面部品は、`BellTeam.Android.csproj` が `linux/BellTeam.Linux/*.cs`（`Program.cs`・`App.cs`を除く）をそのままコンパイルして使う。画面の直しは1か所（Linux側）で両方へ届く。窓（`Window`）に載る画面は携帯では使えないため、`PhoneShell` が1画面ずつの頁として載せ直す。
 - エラー帯：`PhoneShell`は`ConnectionError`・`ActionError`を、頁の外側（頁の下、全頁共通の1本）の帯に出す。会話・設定・一覧のどの頁でも同じ帯が見える（Macの窓全体の帯と同じ。Core・共有部品は変えない）。
@@ -64,30 +31,6 @@ A window whose smallest width is 600 dp or more places the list and the detail s
 The avatar picture decides a member's colour, by the same code as Linux: [Member colour](linux-architecture.md#member-colour).
 
 ## データの流れ
-
-```mermaid
-flowchart TD
-  input[タップ・文字入力・戻る] --> shell[PhoneShell]
-  shell -->|ConnectAsync・SelectAsync・SendAsync・StopCurrentAsync・LoadOlderAsync| ws[Workspace]
-  ws -->|HTTP要求| api[BellApi ほか]
-  api -->|JSON| server[(BellTeam本体)]
-  server -->|SSE| sse[SseReader]
-  sse --> ws
-  ws -->|Entries・Messages・状態の更新| shell
-  shell --> rows[ConversationRow・MessageCard]
-  shell --> fallback[Shared Fallback draft and selectors]
-  fallback -->|Owner GET and revisioned PATCH| api
-  api -->|409 or write outcome unknown| fallback
-  api -->|Latest server settings for comparison| fallback
-  settings[(settings.json<br/>アプリの私有領域 BellTeam/)] <--> local[SettingsStore]
-  shell --> local
-  local --> api
-  access[AccessSession CookieContainer] -->|CF_Authorization| keyholes[Android Keyholes HTTPS transport]
-  tokens[KeystoreSessionTokenStore] -->|Optional Bearer, read for the selected origin| keyholes
-  shell -->|Settings: selected body origin| keyholes
-  keyholes -->|Login-Billing-Key and existing session credentials| server
-  back[戻るボタン] -->|会話 → 一覧| shell
-```
 
 - 接続先は`SettingsStore`の`ServerUrl`（`SpecialFolder.LocalApplicationData`＝アプリの私有領域）に保存する。起動時に保存があれば`StartupRoute`に従って自動で接続し、無ければ接続先の入力画面（Mac版と同じ）を出す。入力した住所が`ServerOrigin.Parse`で拒まれたら（`ConnectToAddress`が`ArgumentException`を受ける）、接続を始めず保存もせず、その文を`StartupFailureView`（「再試行」＝今の接続先へ、「接続先を変える」＝入力画面へ）に出す。
 - 画面の部品が窓に頼る3つ（転送のシート・メンバー間の連絡のシート・画像ギャラリー）は、Linux側の`IMessageHost`（`ISheetHost`を含む）に分けた。カードは見た目の祖先から`IMessageHost`を探して頼み、Linuxでは`MainWindow`、Androidでは`PhoneShell`が答える（シートは頁の上に重ね、ヘッダー右の「転送」などの保存ボタンは`ISheetSave`に従う。ギャラリーは全面）。返信の帯（`Workspace.Quote`）は入力欄の上に出す。戻るボタンはギャラリー → シート → 頁の順に閉じる。
@@ -118,39 +61,6 @@ flowchart TD
 ## Soft keyboard inset
 
 `PhoneShell` owns one value, the bottom margin of the page (`root.Margin`). Avalonia's Android input pane owns the keyboard state. The page is lifted on Android 15 and later only (older versions shrink the window). Above Android 10 the pane raises `StateChanged` only when a keyboard inset animation starts, so a keyboard that vanishes without one (its process dies) raises no event; the pane's `State` is still updated on every window inset pass, and every pass raises `IInsetsManager.SafeAreaChanged` just before that update. `SafeAreaChanged` only drops the lift and never lifts: an open keyboard is lifted through `StateChanged` even with "Remove animations" on.
-
-### Keyboard inset functions
-
-```mermaid
-flowchart LR
-  Lift[Lift the page by the keyboard height] --> Reveal[Scroll the focused field into view]
-  Drop[Give the full height back when the keyboard is gone]
-```
-
-### Keyboard inset data
-
-```mermaid
-flowchart LR
-  IME[keyboard process] --> Insets[Android window insets]
-  Insets --> Pane[Avalonia IInputPane: State, StateChanged]
-  Insets --> Safe[Avalonia IInsetsManager: SafeAreaChanged]
-  Pane -->|event: Open with height, or Closed| Margin[PhoneShell root.Margin]
-  Safe -->|API 35+, posted: read State, Closed means 0, drop only| Margin
-```
-
-### Keyboard inset states
-
-```mermaid
-stateDiagram-v2
-  [*] --> FullHeight
-  FullHeight --> Lifted: StateChanged Open, margin = keyboard height
-  Lifted --> Lifted: StateChanged Open, new height
-  Lifted --> FullHeight: StateChanged Closed (back, hide button, send)
-  Lifted --> FullHeight: SafeAreaChanged and State is Closed (keyboard gone without animation)
-  FullHeight --> FullHeight: SafeAreaChanged
-  Lifted --> Lifted: SafeAreaChanged and State is Open
-  Lifted --> [*]: app or shell restarts, the margin is not persisted and a detached shell removes its handlers
-```
 
 ## 画面の文言（多言語対応 第1段）
 
