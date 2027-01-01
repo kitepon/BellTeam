@@ -15,7 +15,7 @@ Why: senders hand work to the wrong party without reading the owner map. The che
 ## What the guard protects, and how it is left
 
 - Protects: work (a request) sent to the wrong party — "connection to the wrong target" (common rule guards.named-protection). Nothing else.
-- A refusal is a guard (common rule guards.give-up-is-a-guard). Self-exit: **the next call for the same sender and target is delivered** (state diagram below). No timer, no Owner action, no other tool is needed. A body restart empties the state: the guard is armed again by the first call, never stuck.
+- A refusal is a guard (common rule guards.give-up-is-a-guard). Self-exit: **the next call for the same sender and target is delivered** (state below). No timer, no Owner action, no other tool is needed. A body restart empties the state: the guard is armed again by the first call, never stuck.
 - A refused call stores nothing: no direct JSONL row, no delivery id, no queue item, no push. The sender's tool call returns an error that says "not sent". The message is never silently dropped.
 
 ## Read-to-Arm (design, chart audit-mcp-efficiency-20261222 t1b; Owner-approved via Eternity/Trony 2026-12-22; design audit passed. The gate side is in `send-gate.mjs`; the callers are members and integration)
@@ -45,16 +45,6 @@ A read that already shows the caller the target's role arms the pair, so the fir
 | Armed | `sendmessage` accepted / refused | Open / Armed |
 | any | body restart | Open |
 
-```mermaid
-stateDiagram-v2
-  [*] --> Open
-  Open --> ReadArmed: read returns the target
-  ReadArmed --> ReadArmed: read again, or delivery refused
-  ReadArmed --> Open: accepted delivery, or 30 min passed
-  Open --> Armed: first sendmessage, refused
-  Armed --> Open: accepted delivery, or body restart
-```
-
 Multi-target (B3): read-armed pairs pass; only the unarmed ones are named in the single refusal (nothing is sent), and they become Armed.
 
 Known consequence, approved by the design audit: one unfiltered `list_bots` arms every pair of the caller for 30 minutes. It shows the same name, assignment and role the refusal would show, so it is within the approved rule, but it does skip the `assign-owner` prompt for those sends.
@@ -77,19 +67,9 @@ The receiver line is the only Messenger change: `directEnvelope` adds it. It is 
 | direct JSONL record | `ConversationWriter` (unchanged) | Holds the sender's own text. The receiver line is not stored; history and the Web show what the sender wrote. |
 | envelope text | `directEnvelope` | Preface, then the receiver line, then the body. Built at notify time and at replay from the same record. |
 
-## State diagram (one sender + target pair)
+## State (one sender + target pair)
 
-```mermaid
-stateDiagram-v2
-  [*] --> Open
-  Open --> Armed: sendmessage (first call)<br/>not delivered, error returns, key stored
-  Armed --> Open: sendmessage (next call, same pair)<br/>delivered, key deleted after accept
-  Armed --> Armed: next call refused by BOT_STOPPED / access / admission<br/>(judgment is kept, the sender retries)
-  Armed --> Open: body restart (memory only)
-  Open --> Open: target = user, or an unknown target (BOT_NOT_FOUND)
-```
-
-Every state has an exit by a plain next call; the guard never needs a timer or a person. Different pairs do not influence each other: a call to another target starts its own Open -> Armed -> Open cycle.
+The states and transitions are [send-gate.machine.json](../../../../src/conversation/send-gate.machine.json), which the gate runs. Every state has an exit by a plain next call; the guard never needs a timer or a person. Different pairs do not influence each other. `user` and an unknown target send no event.
 
 ## The two texts
 

@@ -11,6 +11,7 @@ import { readImageBytes } from './message-assets.mjs'
 import { jst, replyNotice, requireReplyQuote, requireReplyTo, snapshotReply } from './reply-reference.mjs'
 import { originNotice, requireFiles, resolveOrigin } from './origin-reference.mjs'
 import { receiverLine, receiverTail } from './conversation/send-gate.mjs'
+import { receiptReport } from './conversation-receipt.mjs'
 
 export function directEnvelope(from, message, { fork = false, cloneNumber, replyAddress = null, replyTo = null, origin = null, answer = false, to = null } = {}) {
   const identity = typeof from === 'string' ? { id: from, name: from, position: '', role: '' } : from
@@ -345,7 +346,7 @@ export class BellTeamMessenger extends ConversationWriter {
 
   notificationCallbacks(botId, deliveryId, context) {
     return {
-      onStatus: (status, error, tracking, mark) => this.appendDeliveryStatus(deliveryId, status, error, tracking, mark),
+      onStatus: (status, error, tracking, mark) => this.appendDeliveryStatus(deliveryId, receiptReport(status), error, tracking, mark),
       onInterim: words => this.appendInterimWords(botId, deliveryId, words),
       onAnswer: text => this.appendInterimWords(botId, deliveryId, [{ text, kind: 'answer' }]),
       onTurnEnd: window => this.onTurnEnd({ botId, context, ...window }),
@@ -421,7 +422,7 @@ export class BellTeamMessenger extends ConversationWriter {
         context: 'direct', contextId: target, groupId: deliveryId,
         from: 'user', fromName: 'ユーザー', target, message,
       },
-      onStatus: (status, error, tracking, mark) => this.appendDeliveryStatus(deliveryId, status, error, tracking, mark),
+      onStatus: (status, error, tracking, mark) => this.appendDeliveryStatus(deliveryId, receiptReport(status), error, tracking, mark),
       onInterim: words => this.appendInterimWords(target, deliveryId, words),
       onStreamReply: () => { prepared.stream = true },
     })

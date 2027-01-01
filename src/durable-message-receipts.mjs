@@ -1,6 +1,7 @@
 import { open, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { BellTeamMessenger, forkSeatLabel } from './messenger.mjs'
+import { receiptNext } from './conversation-receipt.mjs'
 import { CLONE_ID, isCloneNumber, splitCloneAddress } from './direct-log-record.mjs'
 import { ConversationStore } from './conversation-store.mjs'
 import { memberIdentity } from './member-identity.mjs'
@@ -271,7 +272,7 @@ export class DurableMessageReceipts extends BellTeamMessenger {
       const claim = (async () => {
         const delivery = (await this.store.durableOf(id))[0].delivery
         if (delivery !== 'queued') return { delivery_id: id, delivery, dispatched: false }
-        await this.appendDeliveryStatus(id, 'stopped')
+        await this.appendDeliveryStatus(id, receiptNext({ type: 'SETTLE' }, delivery))
         this.backoff.delete(id)
         this.executionSources.delete(id)
         this.toMain.delete(id)
@@ -292,7 +293,7 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     const record = matches[0]
     if (record.delivery !== 'queued') { this.backoff.delete(deliveryId); this.toMain.delete(deliveryId); return { delivery_id: deliveryId, delivery: record.delivery, dispatched: false } }
     // A v4 clone fold handoff left unsent: its turn would ask for the removed clone_fold_ack; the fold now writes a task note.
-    if (deliveryId.startsWith('handoff-')) { await this.appendDeliveryStatus(deliveryId, 'stopped'); return { delivery_id: deliveryId, delivery: 'stopped', dispatched: false } }
+    if (deliveryId.startsWith('handoff-')) { await this.appendDeliveryStatus(deliveryId, receiptNext({ type: 'SETTLE' }, record.delivery)); return { delivery_id: deliveryId, delivery: 'stopped', dispatched: false } }
     let route = null
     let cloneLane = null
     if (record.to_seat) {
@@ -312,7 +313,7 @@ export class DurableMessageReceipts extends BellTeamMessenger {
       }
       if (route.route === 'clone') cloneLane = lane
     }
-    await this.appendDeliveryStatus(deliveryId, 'dispatching')
+    await this.appendDeliveryStatus(deliveryId, receiptNext({ type: 'DISPATCH' }, record.delivery))
     let observed = false
     const callbacks = this.notificationCallbacks(record.target, deliveryId, record.session_id ? 'call' : 'direct')
     const prepared = { target: record.target, deliveryId, startedAt: this.now(), turnEndByExecution: record.from === 'user' && !cloneLane }
@@ -361,7 +362,7 @@ export class DurableMessageReceipts extends BellTeamMessenger {
       const gone = !observed && error?.effect === 'not_started' && /^BOT_NOT_FOUND\b/.test(error?.code ?? error?.message ?? '')
       const delivery = gone ? 'failed' : staleTerminal || remoteWaiting ? 'queued' : !observed && error?.effect === 'not_started' ? 'queued'
         : unsent || (observed && saved !== 'dispatching') ? saved : 'unknown'
-      if (latest?.delivery !== delivery) await this.appendDeliveryStatus(deliveryId, delivery)
+      if (latest?.delivery !== delivery) await this.appendDeliveryStatus(deliveryId, receiptNext({ type: 'DISPATCH_ERROR', value: delivery }, saved))
       if (delivery !== 'queued') this.executionSources.delete(deliveryId)
       // BugHub 3beb1932: a plain not-started launch refusal has no release event, so its next ask waits longer each time;
       // hold, awaiting-user, stale-swap and remote proofs keep their own release events and are asked at once.
@@ -376,7 +377,7 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     }
     // A synchronous completion callback may already have saved a terminal status.
     const latest = (await this.store.byId(deliveryId))[0]
-    if (latest.delivery === 'dispatching') await this.appendDeliveryStatus(deliveryId, result.delivery)
+    if (latest.delivery === 'dispatching') await this.appendDeliveryStatus(deliveryId, receiptNext({ type: 'RESULT', value: result.delivery }, latest.delivery))
     this.executionSources.delete(deliveryId)
     this.backoff.delete(cloneLane ?? deliveryId) // accepted: the wait ends
     this.toMain.delete(deliveryId)

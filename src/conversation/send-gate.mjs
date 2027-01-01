@@ -1,4 +1,6 @@
 import { posix, win32 } from 'node:path'
+import { createRunner } from '../diagrams/runner.mjs'
+import machine from './send-gate.machine.json' with { type: 'json' }
 // send-gate.md: the first sendmessage from a sender to a Bot is refused unless a read armed the pair; the next one for the same pair is delivered.
 // shortcut: memory only, so a body restart arms every pair again; two parallel first calls to one pair let the second pass (the Owner's design has no token).
 export const OWNER_SKILL = 'assign-owner'
@@ -43,26 +45,35 @@ export function ownerCheckRefusal(bot, sender = null) {
 // admit(from, bot) throws the refusal on the first call of a pair and arms it; on the next call it returns settle(), to run once the delivery is accepted.
 export const READ_ARM_MS = 30 * 60 * 1000
 export function createSendGate({ now = Date.now } = {}) {
-  // key -> expiresAt: Infinity after a refusal, a time after a read (send-gate.md Read-to-Arm).
+  // key -> expiresAt: Infinity = armed, a time = readArmed, no entry = open. What follows what: send-gate.machine.json.
   const armed = new Map()
+  // One event for one pair. No runner outlives the step and no timer runs: expiry is judged when the next event comes.
+  const step = (key, event) => {
+    const at = now(), expiresAt = armed.get(key), expired = !(expiresAt > at), effects = new Set()
+    const runner = createRunner(machine, {
+      saved: { id: machine.id, version: machine.version, value: expiresAt === undefined ? 'open' : expiresAt === Infinity ? 'armed' : 'readArmed', timers: [] },
+      guards: { replyOwed: () => event.replyOwed, expired: () => expired, expiredReplyOwed: () => expired && event.replyOwed },
+      actions: { renew: () => { armed.set(key, at + READ_ARM_MS) }, exempt: () => { effects.add('exempt') }, refuse: () => { effects.add('refuse') } }
+    })
+    runner.send(event)
+    if (runner.value === 'open') armed.delete(key)
+    else if (runner.value === 'armed') armed.set(key, Infinity)
+    return effects
+  }
   return {
     // Integration calls this after a successful get_bot / list_bots by a Bot seat; a read never shortens a refusal's pass.
     armRead(from, botIds) {
       const at = now()
       for (const [key, expiresAt] of armed) if (expiresAt <= at) armed.delete(key)
-      for (const id of botIds) {
-        const key = `${from}|${id}`
-        if (armed.get(key) !== Infinity) armed.set(key, at + READ_ARM_MS)
-      }
+      for (const id of botIds) step(`${from}|${id}`, { type: 'READ' })
     },
     // replyOwed: the target's newest DM to the sender is newer than the sender's last send to it (one exempt reply per inbound DM); the pair is then delivered at once, unarmed.
     admit(from, bot, sender = null, { replyOwed = false } = {}) {
       const key = `${from}|${bot.id}`
-      if (!(armed.get(key) > now())) {
-        if (replyOwed) return Object.assign(() => {}, { exempt: true })
-        armed.set(key, Infinity); throw ownerCheckRefusal(bot, sender)
-      }
-      return () => armed.delete(key)
+      const effects = step(key, { type: 'SEND', replyOwed })
+      if (effects.has('exempt')) return Object.assign(() => {}, { exempt: true })
+      if (effects.has('refuse')) throw ownerCheckRefusal(bot, sender)
+      return () => { step(key, { type: 'ACCEPTED' }) }
     },
     // B3: arms every unarmed pair of a list and throws one refusal naming them all; returns the settle functions when none was unarmed.
     admitAll(from, bots, sender = null, owed = () => false) {
