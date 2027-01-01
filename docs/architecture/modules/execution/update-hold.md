@@ -49,6 +49,17 @@ Who sets and clears. The parent (Body, Update Center job runner) is the one sett
 
 Data flow: `diagrams show execution_browser_hold`.
 
+```mermaid
+stateDiagram-v2
+  [*] --> None
+  None --> Holding: holdBrowser(jobId), hold saved
+  Holding --> Held: running gemini-web turns stopped
+  Held --> None: releaseBrowser(jobId), or 180 s lease over
+  Holding --> None: releaseBrowser(jobId), or the save failed
+  [*] --> StaleHold: new box start finds a saved hold
+  StaleHold --> None: afterListenReady → release
+```
+
 | Row | From | Trigger | To | Effect / exit |
 | --- | --- | --- | --- | --- |
 | bh-hold | BrowserHold none | holdBrowser(jobId) | BrowserHold active | file saved, answer at once; running gemini-web turns stopped (H9) |
