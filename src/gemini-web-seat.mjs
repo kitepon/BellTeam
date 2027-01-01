@@ -141,7 +141,7 @@ export class GeminiWebSeats {
         if (error?.code === 'ABORT_ERR' || job.stopped) throw stoppedError()
         if (error?.code === 'GEMINI_WEB_AUTH_REQUIRED') {
           this.waits.set(bot.id, { code: GEMINI_WEB_LOGIN, action: NOTICE, terminalId: null, at: this.now() }); this.emitChange()
-          // Before the first event or 3 s nothing counts as sent and the receipt queues it. After that tools may have run: it fails visibly, never sent twice.
+          // Before the first event nothing counts as sent and the receipt queues it. After that tools may have run: it fails visibly, never sent twice.
           if (input.value === 'before') throw loginRefusal(undefined, bot.id)
         }
         if (error?.code === GEMINI_WEB_RATE_LIMITED && this.limits) {
