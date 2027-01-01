@@ -51,7 +51,7 @@ public sealed class AccessLoginView : DockPanel, IDisposable
 {
     private readonly WebView2 browser = new();
     private readonly TextBlock status = new() { Text = AppStrings.AccessLogin_status_1, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12) };
-    private bool checking;
+    private readonly OneSend check = new();
     private bool closed;
     private bool started;
     private readonly DesktopAccess access;
@@ -84,8 +84,8 @@ public sealed class AccessLoginView : DockPanel, IDisposable
     public void Dispose() { if (closed) return; closed = true; lifetime.Cancel(); lifetime.Dispose(); browser.Dispose(); }
     private async Task CheckAsync()
     {
-        if (checking || closed) return;
-        checking = true;
+        if (check.Sending || closed) return;
+        check.Begin();
         try
         {
             if (!await access.CopyCookiesAsync(browser.CoreWebView2, origin) || closed) return;
@@ -95,6 +95,6 @@ public sealed class AccessLoginView : DockPanel, IDisposable
         }
         catch (BellApiException error) when (error.RequiresLogin) { }
         catch (Exception) { if (!closed) status.Text = AppStrings.AccessLogin_CheckAsync_1; }
-        finally { checking = false; }
+        finally { check.End(); }
     }
 }

@@ -6,22 +6,7 @@
 
 ## 一覧の素材と検索語の所有
 
-```mermaid
-flowchart TD
-  Fetch["AppStore.refresh / refreshResourcesFromEvent<br/>bots・rooms・owner と画像を取得"] --> Models["AppStore.bots / rooms / owner"]
-  PhoneInput["HomeView.searchField<br/>@State search"] --> PhoneFilter["Bot.displayName / Room.name<br/>大文字小文字を区別しない包含検索"]
-  WideInput["DesktopWorkspaceView.sidebar<br/>@State search・FocusState searching"] --> WideFilter["同じ2フィールドの包含検索"]
-  Models --> PhoneFilter
-  Models --> WideFilter
-  PhoneFilter --> PhoneOrder["recentFirst<br/>日時をparse・同日時は元の順<br/>→ pinnedFirst（Botだけ）"]
-  WideFilter --> WideOrder["recent.atの文字列降順<br/>→ pinnedFirst（Botだけ）"]
-  PhoneOrder --> PhoneRows["RoomRow / BotRow<br/>共通の行HomeRow・縦並び"]
-  WideOrder --> WideRows["row<br/>引数subtitleを表示"]
-  Models -->|"Bot.seatLaunch.line<br/>(null・欠落・不正は無し)"| Notice["SeatLaunchLine<br/>BotRow・SidebarRowLabel・会話ヘッダー"]
-  Models -->|"Bot.limitWait.line<br/>(null・欠落・不正は無し)"| Notice
-  PhoneRows --> Nav["ChatTargetを選択<br/>AppStore.chatPath"]
-  WideRows --> Nav
-```
+流れの図：[module.c4](module.c4) の`apple_list`。
 
 | 表示 | タイトル・副題と補助表示の出どころ |
 | --- | --- |
@@ -80,21 +65,7 @@ BotSettingsRequestは小/大画像を変更flagに応じて送る。fastModeはi
 
 ## メンバー保存：受付・照合・再取得
 
-```mermaid
-flowchart TD
-  Pick["BotEditor effort selection<br/>CLIの既定 = empty string, 中 = medium"] --> Form["BotEditor.save<br/>名前を検査・submittedSettingsを保持"] --> Existing["既存: BellAPI.saveBotSettings<br/>PATCH /api/bots/:id"]
-  Form --> New["新規: POST /api/bots"]
-  Existing -->|"成功"| Saved["saveResult = saved"]
-  New -->|"成功"| Saved
-  Existing -->|"接続喪失・timeout"| Confirm["GET /api/bots/:id<br/>送った内容を照合、PATCH再送なし"]
-  Confirm --> Result["confirmed / different / unconfirmed<br/>画面を開いたまま結果を表示"]
-  Result --> Manual["different / unconfirmedの確認ボタン<br/>confirmSave → GETで再照合"]
-  Saved --> Refresh["AppStore.refresh<br/>名簿・ルーム・Owner・queueと画像"]
-  Refresh -->|"成功"| Close["close<br/>既存Botのdraftを削除して閉じる"]
-  Refresh -->|"失敗"| Retain["保存済み結果・入力を残し<br/>errorTextを表示"]
-  Existing -->|"その他失敗"| Retain
-  New -->|"失敗"| Retain
-```
+流れの図：[module.c4](module.c4) の`apple_member_save`。
 
 `saveBotSettings`のGET照合はBotSettings.normalizedと応答を比較する。変更していない小/大画像は応答の現在値をexpectedへ採用する。照合GETの認証失敗はthrow、それ以外はunconfirmedを返す。BotEditor.saveは戻り値がsavedの時だけ後続refreshへ進むため、confirmedから自動で閉じる経路は無い。`confirmSave`自身も結果表示までで、一覧refreshやcloseは呼ばない。
 
@@ -104,55 +75,19 @@ flowchart TD
 
 役職の一覧はサーバーが持ち、アプリの言語で名前が変わる。既定の役職は固定の`id: "general"`（`[JobTitle].generalId`）だけで探す。
 
-```mermaid
-stateDiagram-v2
-  [*] --> NoList: BotEditor開く
-  NoList --> NoList: 取得失敗・routeの無いサーバー（Pickerを出さず、何も送らない）
-  NoList --> Preselected: 一覧を取得（新規作成・未操作ならgeneralIdを選ぶ）
-  Preselected --> Preselected: job-titles通知で読み直す（操作前だけ初期値を入れる）
-  Preselected --> Chosen: ユーザーが選ぶ（「なし」を含む）
-  Chosen --> Chosen: 読み直しても選択を保つ
-  Preselected --> [*]: 保存（現在値かgeneralIdと同じなら送らない）
-  Chosen --> [*]: 保存（違えば PUT /api/bots/:id/job-title）
-```
+一覧が取れない・routeの無いサーバーではPickerを出さず、何も送らない。一覧が取れるたび（開いた時・`job-titles`通知）、新規作成で選択が空なら初期値を入れる。Pickerの値が変わった後（「なし」を含む）は、読み直しても選択を保つ。この区別は`apple-job-title-default`（[job-title-default.machine.json](../../../../ios/BellBot/BellBot/Views/job-title-default.machine.json)）で動く。保存は、現在値（新規は`generalId`）と違う時だけ`PUT /api/bots/:id/job-title`を送る。
 
 ## ルーム一覧の副題の関数
 
-```mermaid
-flowchart TD
-  Sub["Room.listSubtitle"] -->|"summary.textあり"| Summary["そのまま"]
-  Sub -->|"recentあり・machine_event以外"| Preview["RecentMessage.preview"]
-  Sub -->|"それ以外"| Purpose["purpose／「チームで話す」"]
-  Preview -->|"message空"| Image["「画像」"]
-  Preview --> Plain["RecentMessage.plain：FoundationのMarkdown解析で記号を外し、段落を半角空白でつなぐ"]
-  Plain -->|"何も残らない"| Raw["改行だけ半角空白にした原文"]
-```
+流れの図：[module.c4](module.c4) の`apple_rows`。
 
 ## ルーム一覧の副題の状態
 
-```mermaid
-stateDiagram-v2
-  [*] --> Shown: 行を描く（状態を持たず毎回計算）
-  Shown --> Shown: rooms再読込（新しいrecentから計算し直す）
-  Shown --> [*]: 行が画面から消える
-```
+状態は持たない。行を描くたびに、今の`recent`から計算する。
 
 ## ルーム編集とメンバー選択
 
-```mermaid
-flowchart TD
-  Initial["RoomEditor.populate<br/>initialのname・purpose・画像・参加ID・デフォルト送信先"] --> Draft["画面の@State<br/>members: Set of String<br/>defaultBot: String"]
-  Bots["AppStore.bots"] --> Toggle["全BotのToggle"]
-  Toggle -->|"選択"| Draft
-  Toggle -->|"デフォルト送信先を解除"| Empty["membersから除去<br/>defaultBotを空にする"]
-  Empty --> Draft
-  Draft --> Picker["デフォルト送信先Picker<br/>選択membersに含まれるBotと「最初のメンバー」<br/>説明はRoom.defaultRecipientNote(選んだメンバーのposition)"]
-  Picker --> Draft
-  Draft --> Save["名前を検査<br/>memberIdsはsorted、空のdefaultBotは送らない"]
-  Save --> API["POST /api/rooms<br/>またはPATCH /api/rooms/:id"]
-  API -->|"RoomResponse"| Apply["AppStore.applySavedRoom<br/>前回recentを残して一覧へ適用・閉じる"]
-  API -->|"失敗・結果不明"| Stay["alertを表示<br/>画面内の入力を保持"]
-```
+流れの図：[module.c4](module.c4) の`apple_room_save`。
 
 デフォルト送信先（ルームv2、`defaultBotId`）はPickerで参加メンバーから選び、編集時は`Room.defaultMemberId`（未設定・外れは最初のメンバー）を初期値にする。保存は空なら送らず、参加者を外すとそれがデフォルトなら空に戻す。説明文は選んでいるメンバー（「最初のメンバー」はsortした参加IDの先頭）の役職を括弧で示し、役職が空なら括弧を出さない。ルームの代表Botという項目は無く、`representativeId`は読まず送らない。選択IDはRoomEditorだけが保持し、AppStoreへ保存前に書かない。選択候補はstore.botsの全件で、deletingを除外する条件はこのToggle列には無い。
 
@@ -163,6 +98,8 @@ flowchart TD
 キャンセルはdismissのみ。未保存変更の確認、AppStoreへの保存前適用は無い。画像の切り抜き結果もRoomEditor.avatarに留まり、保存ボタンでRoomRequestへ含める。
 
 ## 削除：受付と完了を分ける
+
+流れの図：[module.c4](module.c4) の`apple_member_delete`。
 
 | 段階 | メンバー | ルーム |
 | --- | --- | --- |

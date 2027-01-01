@@ -6,19 +6,7 @@
 
 ## 流れ
 
-```mermaid
-flowchart TD
-  Save["BotProfileImageState.saveImage<br/>保存前の名簿の版を控える"] --> Patch["BellAPI.saveBotAvatarSelection<br/>PATCH、切断時だけGETで照合"]
-  Patch -->|"saved / confirmed"| Refresh["AppStore.refresh<br/>名簿・ルーム・Owner・queueと画像"]
-  Patch -->|"different / unconfirmed / 失敗"| Kept["赤字と選択の保持<br/>この修理では変えない"]
-  Refresh -->|"成功"| Done["画像を保存しました"]
-  Refresh -->|"失敗"| Check["noteRefreshFailure<br/>名簿のその版は保存前と違うか"]
-  Check -->|"違う：別の更新で表示済み"| Done
-  Check -->|"同じ：表示が追い付いていない"| Stale["赤字：表示を更新できませんでした<br/>refreshFailedVariantsへ記録"]
-  Later["SSEなど後の名簿更新<br/>BotProfileHeroがその版の変化を受ける"] --> Clear["avatarVersionChanged<br/>記録があれば赤字を消す"]
-  Stale --> Clear
-  Clear --> Done
-```
+流れの図：[module.c4](module.c4) の`apple_member_image`。
 
 ## 責任と受渡し
 

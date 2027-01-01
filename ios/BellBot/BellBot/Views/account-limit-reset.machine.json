@@ -1,0 +1,55 @@
+{
+  "id": "apple-account-limit-reset",
+  "version": "1",
+  "initial": "ready",
+  "description": "reset of one account's recorded usage limits",
+  "states": {
+    "ready": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the person presses the reset button",
+      "on": {
+        "ASK": {
+          "target": "confirming"
+        },
+        "CONFIRM": {
+          "target": "resetting",
+          "description": "the alert may close before its button runs"
+        }
+      }
+    },
+    "confirming": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the person confirms or closes the alert",
+      "on": {
+        "CONFIRM": {
+          "target": "resetting"
+        },
+        "CANCEL": {
+          "target": "ready"
+        }
+      }
+    },
+    "resetting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the request has answered, failed or was dropped because the server or session is another one",
+      "on": {
+        "DONE": {
+          "target": "ready"
+        },
+        "UNSUPPORTED": {
+          "target": "unavailable",
+          "description": "404: an older BellTeam; the button is gone until the row is built again"
+        }
+      }
+    },
+    "unavailable": {
+      "type": "final"
+    }
+  }
+}

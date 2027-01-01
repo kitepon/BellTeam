@@ -25,11 +25,13 @@ public sealed class SeatControlBar : StackPanel
     private CancellationToken viewToken;
     private SeatCapabilitiesSnapshot? capabilities;
     private string? capabilityError;
-    private bool readingCapabilities;
+    // one-send.machine.json: the capability read and the one mode change in flight.
+    private readonly OneSend reading = new(), change = new();
+    private bool readingCapabilities => reading.Sending;
     private (string Harness, bool Online)? seat;
     private int panelVersion;
     private string? botId;
-    private bool busy;
+    private bool busy => change.Sending;
     private string? activePanel;
 
     public SeatControlBar()
@@ -73,7 +75,7 @@ public sealed class SeatControlBar : StackPanel
             seat = null;
             capabilities = null;
             capabilityError = null;
-            readingCapabilities = busy = false;
+            reading.End(); change.End();
             ClosePanel();
             receiptText.Text = "";
             ClearError();
@@ -102,7 +104,7 @@ public sealed class SeatControlBar : StackPanel
         if (api is not { } current || botId is not { } id || readingCapabilities) return;
         var token = viewToken;
         var requestedSeat = seat;
-        readingCapabilities = true;
+        reading.Begin();
         capabilityError = null;
         Refresh();
         try
@@ -128,7 +130,7 @@ public sealed class SeatControlBar : StackPanel
         {
             if (!token.IsCancellationRequested)
             {
-                readingCapabilities = false;
+                reading.End();
                 if (seat != requestedSeat) _ = ReadCapabilitiesAsync();
                 Refresh();
             }
@@ -223,7 +225,7 @@ public sealed class SeatControlBar : StackPanel
     {
         if (workspace is not { } model || api is not { } current || !Supports("mode_selection") || readingCapabilities || busy) return;
         var token = viewToken;
-        busy = true;
+        change.Begin();
         receiptText.Text = "";
         ClearError();
         Refresh();
@@ -244,7 +246,7 @@ public sealed class SeatControlBar : StackPanel
         {
             if (!token.IsCancellationRequested)
             {
-                busy = false;
+                change.End();
                 Refresh();
             }
         }

@@ -1,5 +1,7 @@
 import { validateConversationCallback, validateConversationCallbackResult } from './callbacks.mjs'
 import { validateConversationCallbackContext } from './requests.mjs'
+import { step } from './step.mjs'
+import machine from '../conversation-native-delivery.machine.json' with { type: 'json' }
 
 const failure = () => Object.assign(new Error('CONVERSATION_DELIVERY_PROTOCOL_INVALID'), {
   code: 'CONVERSATION_DELIVERY_PROTOCOL_INVALID', outcome: 'unknown',
@@ -25,7 +27,7 @@ export class ConversationNative {
       deliveryId: queue.groupId, target: bot.id }
     const kinds = Object.entries(callbackNames).filter(([, name]) => typeof options[name] === 'function').map(([kind]) => kind)
     if (kind === 'turn') kinds.push('user.complete')
-    const entry = { binding, options, kinds, state, active: 0, closed: Promise.withResolvers(),
+    const entry = { binding, options, kinds, state, phase: machine.initial, active: 0, closed: Promise.withResolvers(),
       reply: kind === 'turn' ? Promise.withResolvers() : null }
     if (this.#deliveries.has(key(binding))) throw failure()
     this.#deliveries.set(key(binding), entry)
@@ -66,8 +68,8 @@ export class ConversationNative {
       return await this.run({ ...entry.state, context,
         source: { deliveryId: context.deliveryId, target: context.target }, }, async () => {
         if (method === 'user.complete') {
-          if (entry.replied || !entry.reply || !entry.state.userSaved) throw failure()
-          entry.replied = true
+          if (entry.phase !== 'open' || !entry.reply || !entry.state.userSaved) throw failure()
+          entry.phase = step(machine, entry.phase, 'USER_COMPLETE')
           // a471-chat-from-stream: execution says the turn ran on a machine seat; its answer row is not drawn (the stream is).
           if (params.stream === true) entry.options.onStreamReply?.()
           entry.reply.resolve(params.reply)
@@ -89,6 +91,7 @@ export class ConversationNative {
     if (!binding || Object.keys(binding).length !== names.length || names.some(name => !Object.hasOwn(binding, name))) throw failure()
     const entry = this.#deliveries.get(key(binding))
     if (!entry || entry.active) throw failure()
+    entry.phase = step(machine, entry.phase, 'RELEASE')
     this.#deliveries.delete(key(binding))
     entry.closed.resolve()
     return { released: true }

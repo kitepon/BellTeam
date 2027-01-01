@@ -1,0 +1,132 @@
+{
+  "id": "approval-box-relay-row",
+  "version": "1",
+  "initial": "new",
+  "states": {
+    "new": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No row yet. Ends by the answer of the claim: 404 gone, 409 not_available yielded, 200 claimed (saved before the send); with no claim port (403) by a send that is accepted or permanently refused. Anything else leaves no row and is asked again next tick.",
+      "on": {
+        "CLAIMED": {
+          "target": "claimed"
+        },
+        "GONE": {
+          "target": "gone"
+        },
+        "YIELDED": {
+          "target": "yielded"
+        },
+        "SENT": {
+          "target": "sent"
+        },
+        "AGED": {
+          "target": "removed"
+        }
+      }
+    },
+    "claimed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The claim is held and the send has no recorded result. After a restart the answer is claimed again while it is younger than 24 hours; an older one is never claimed again and leaves by age.",
+      "on": {
+        "TAKEN": {
+          "target": "reporting_delivered"
+        },
+        "NOT_TAKEN": {
+          "target": "reporting_failed"
+        },
+        "GONE": {
+          "target": "gone"
+        },
+        "YIELDED": {
+          "target": "yielded"
+        },
+        "SENT": {
+          "target": "sent"
+        },
+        "AGED": {
+          "target": "removed"
+        }
+      }
+    },
+    "reporting_delivered": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The seat took the message; the server has not answered the report. Ends when the report is answered 200, 403, 404 or 409 (asked again each tick).",
+      "on": {
+        "REPORTED": {
+          "target": "sent"
+        },
+        "AGED": {
+          "target": "removed"
+        }
+      }
+    },
+    "reporting_failed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The one send was not taken; the server has not answered the report. Ends when the report is answered (asked again each tick); the claim lapses by itself and the connector delivers.",
+      "on": {
+        "REPORTED": {
+          "target": "failed"
+        },
+        "AGED": {
+          "target": "removed"
+        }
+      }
+    },
+    "sent": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The word of the send is recorded. Kept 30 days.",
+      "on": {
+        "AGED": {
+          "target": "removed"
+        }
+      }
+    },
+    "failed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Reported as not sent; F8 never sends this answer again. Kept 30 days.",
+      "on": {
+        "AGED": {
+          "target": "removed"
+        }
+      }
+    },
+    "yielded": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Not ours to deliver. Kept 30 days.",
+      "on": {
+        "AGED": {
+          "target": "removed"
+        }
+      }
+    },
+    "gone": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Approval Box no longer has the request. Kept 30 days.",
+      "on": {
+        "AGED": {
+          "target": "removed"
+        }
+      }
+    },
+    "removed": {
+      "type": "final",
+      "description": "Dropped from answers.json at load, 30 days after its last write."
+    }
+  }
+}

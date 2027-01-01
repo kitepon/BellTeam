@@ -13,8 +13,9 @@ struct DesktopWorkspaceView: View {
     /// The open workspace per conversation, so leaving a Bot and coming back keeps its right pane; a manual close removes the entry.
     @State private var workspaceByTarget: [ChatTarget: WorkspaceRequest] = [:]
     @State private var columnVisibility: NavigationSplitViewVisibility = .automatic
-    /// Non-nil while the iPad wide-workspace state (S2) holds the sidebar collapsed: the visibility to restore on exit.
-    @State private var sidebarBeforeWorkspace: NavigationSplitViewVisibility?
+    @StateObject private var wideState = StateMachineRunner("wide-workspace.machine.json")
+    /// While the wide state (S2) holds the sidebar collapsed: the visibility to restore on exit.
+    @State private var sidebarBeforeWorkspace: NavigationSplitViewVisibility = .automatic
     #if DEBUG
     @State private var creatingBot = ProcessInfo.processInfo.arguments.contains("-bellbot-preview-new-member")
     #else
@@ -107,17 +108,17 @@ struct DesktopWorkspaceView: View {
         }
         .onChange(of: wideWorkspace) { _, wide in
             if wide {
+                wideState.take("WIDENED")
                 sidebarBeforeWorkspace = columnVisibility
                 columnVisibility = .detailOnly
-            } else if let saved = sidebarBeforeWorkspace {
-                columnVisibility = saved
-                sidebarBeforeWorkspace = nil
+            } else if wideState.take("NARROWED") {
+                columnVisibility = sidebarBeforeWorkspace
             }
         }
         .onChange(of: columnVisibility) { _, visibility in
             // The user reopened the member list (sidebar.left) in S2: S2 -> S0, workspace closes, no restore.
             if wideWorkspace && visibility != .detailOnly {
-                sidebarBeforeWorkspace = nil
+                wideState.take("LIST_OPENED")
                 workspaceRequest = nil
             }
         }
@@ -210,7 +211,7 @@ struct DesktopWorkspaceView: View {
     private var paneBar: PaneBar? {
         guard horizontalSizeClass == .regular, store.selectedTab == 0, selection != nil, inspectorVisible, workspaceRequest != nil else { return nil }
         // S2 -> S0: the member list is collapsed and the hidden bar has no system toggle.
-        let showSidebar: () -> Void = { sidebarBeforeWorkspace = nil; workspaceRequest = nil; columnVisibility = .all }
+        let showSidebar: () -> Void = { wideState.take("LIST_OPENED"); workspaceRequest = nil; columnVisibility = .all }
         return PaneBar(showSidebar: wideWorkspace ? showSidebar : nil, closeWorkspace: closeWorkspace)
     }
 

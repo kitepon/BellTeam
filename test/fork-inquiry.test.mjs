@@ -171,7 +171,7 @@ test('a failed relay stays owed and the next fork.sweep relays it once (fork-inq
   await callbacks.onAnswer('A.')
   await settle()
   assert.equal(notified.length, 0)
-  assert.equal(messenger.forkNotices.owed.size, 1)
+  assert.equal(messenger.forkNotices.in('owed').length, 1)
   assert.deepEqual(await messenger.sweepForkNotices(), { relayed: 0, owed: 1 }, 'still refused: kept for the next sweep')
   refuse = false
   assert.deepEqual(await messenger.sweepForkNotices(), { relayed: 1, owed: 0 })
@@ -327,7 +327,7 @@ test('the first sweep settles inquiry rows a lost process left running; a live r
 
   const restarted = new BellTeamMessenger({ bots: first.messenger.bots, logPath: first.messenger.store.logPath,
     transport: { async notify() { return { delivery: 'running' } } } })
-  restarted.forkNotices.live.add('id-8') // held live by this process
+  restarted.forkNotices.hold('id-8') // held live by this process
   await restarted.sweepForkNotices()
   const resolved = await restarted.store.entries()
   const status = id => resolved.find(row => row.schema === 'bellteam.direct-message.v1' && row.delivery_id === id)
@@ -396,13 +396,13 @@ test('prepareDirect failing after the inquiry row is durable settles that row be
     onMessage: async row => { if (row.seat?.kind === 'fork') throw new Error('ON_MESSAGE_FAILED') },
   })
   assert.deepEqual(statuses, ['failed'])
-  assert.equal(messenger.forkNotices.live.size, 0)
+  assert.equal(messenger.forkNotices.in('live').length, 0)
 })
 
 test('prepareDirect refusing before the inquiry row writes nothing and ends live', async t => {
   const { messenger, rows } = await setup(t, async () => assert.fail('never launched'))
   await assert.rejects(messenger.askReadonly({ from: 'bot-missing', target: owner.id, message: 'What is X?' }), /SENDER_NOT_FOUND/)
-  assert.equal(messenger.forkNotices.live.size, 0)
+  assert.equal(messenger.forkNotices.in('live').length, 0)
   await assert.rejects(rows(), { code: 'ENOENT' }, 'no row at all')
 })
 
@@ -420,11 +420,11 @@ async function transientStatusWrite(t, { forkInquiry, onMessage, refusal, status
   const statuses = async () => (await rows()).filter(row => row.schema === 'bellteam.delivery-status.v1').map(row => [row.delivery_id, row.delivery])
   assert.deepEqual(await messenger.sweepForkNotices(), { relayed: 0, owed: 0 })
   assert.deepEqual(await statuses(), [], 'storage still failing: nothing settled')
-  assert.ok(messenger.forkNotices.live.has('id-2'), 'still held live')
+  assert.ok(messenger.forkNotices.isLive('id-2'), 'still held live')
   broken = false // storage recovers
   assert.deepEqual(await messenger.sweepForkNotices(), { relayed: 0, owed: 0 })
   assert.deepEqual(await statuses(), [['id-2', status]], 'the next normal sweep settles the same inquiry once')
-  assert.equal(messenger.forkNotices.live.size, 0)
+  assert.equal(messenger.forkNotices.in('live').length, 0)
   await messenger.sweepForkNotices()
   assert.deepEqual(await statuses(), [['id-2', status]])
   assert.equal(notified.length, 0, 'never an interruption notice')
@@ -449,6 +449,6 @@ test('in the conversation child a forkInquiry refusal with an effect error code 
   await assert.rejects(messenger.askReadonly({ from: asker.id, target: owner.id, message: 'What is X?' }), /CONVERSATION_OPERATION_FAILED/)
   const rows = (await readFile(join(root, 'direct.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line))
   assert.deepEqual(rows.filter(row => row.schema === 'bellteam.delivery-status.v1').map(row => [row.delivery_id, row.delivery]), [['id-2', 'failed']])
-  assert.equal(messenger.forkNotices.refused.size, 0, 'nothing left to retry')
-  assert.equal(messenger.forkNotices.live.size, 0)
+  assert.equal(messenger.forkNotices.in('refused').length, 0, 'nothing left to retry')
+  assert.equal(messenger.forkNotices.in('live').length, 0)
 })

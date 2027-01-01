@@ -1,0 +1,93 @@
+{
+  "id": "fork-launch",
+  "version": "1",
+  "initial": "registered",
+  "states": {
+    "registered": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "In the registry, no launch issued. Ends with the launch or with a refusal.",
+      "on": {
+        "LAUNCH_ISSUED": {
+          "target": "launching"
+        },
+        "NO_SEAT_PROVEN": {
+          "target": "refused"
+        }
+      }
+    },
+    "launching": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "agent_launch issued, no receipt. Ends with its answer.",
+      "on": {
+        "FALLBACK_ATTEMPT": {
+          "target": "registered"
+        },
+        "RECEIPT": {
+          "target": "received"
+        },
+        "NO_SEAT_PROVEN": {
+          "target": "refused"
+        },
+        "FAILED": {
+          "target": "unknown",
+          "actions": [
+            {
+              "type": "closeSeat"
+            }
+          ]
+        }
+      }
+    },
+    "received": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A seat exists. Ends with the write ban and the accepted turn, or with a failure.",
+      "on": {
+        "ACCEPTED": {
+          "target": "accepted"
+        },
+        "FAILED": {
+          "target": "refused",
+          "actions": [
+            {
+              "type": "closeSeat"
+            }
+          ]
+        }
+      }
+    },
+    "accepted": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The turn is followed in the background. Ends when the turn ends or fails.",
+      "on": {
+        "TURN_ENDED": {
+          "target": "closed",
+          "actions": [
+            {
+              "type": "closeSeat"
+            }
+          ]
+        }
+      }
+    },
+    "refused": {
+      "type": "final",
+      "description": "The launch was refused or failed with its outcome known."
+    },
+    "unknown": {
+      "type": "final",
+      "description": "A seat may have started; it was closed and the row stays live."
+    },
+    "closed": {
+      "type": "final",
+      "description": "The turn ended and the seat was closed."
+    }
+  }
+}

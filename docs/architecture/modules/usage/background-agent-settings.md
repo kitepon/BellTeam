@@ -14,19 +14,6 @@ usageのsettings rowに任意backgroundAgent又は固定backgroundAgentErrorを�
 
 `cursor-agent models` also lists models the account's plan refuses (Plus, 2026-12-30: `grok-4.7-low` is listed, a run answers `ActionRequiredError: Model unavailable on Plus`), so only a run can tell. The plan is never guessed from names.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Validate: PATCH
-  Validate --> Kept: same selection (no probe)
-  Validate --> Probe: changed, listed model and effort
-  Probe --> Refused: execution answers refused=true
-  Probe --> Saved: refused=false (answered, failed for another reason, effect missing, or 20 s passed)
-  Refused --> [*]: 400 BACKGROUND_AGENT_MODEL_UNAVAILABLE, previous selection kept
-  Saved --> [*]: 200
-  Saved --> Notice: a real run of this revision is refused
-  Notice --> Saved: a run succeeds, or a new selection
-```
-
 Closed parent effect `backgroundAgent.probe({harness,model,reasoningEffort})` (only under `settings.updateBackgroundAgent`, equal to its input) returns `{refused:boolean}`. The parent effect owns the limit: it passes `AbortSignal.timeout(20000)` (pool wait included) to execution's `backgroundSummary.refused(selection,{signal})` and answers false when it fires, so the CLI process ends too. 20 s because Windows cancels the whole PATCH at 30 s. execution runs cursor only, once, on a fixed short text with no user data, and is true only for `BACKGROUND_SUMMARY_MODEL_UNAVAILABLE`. A probe that is missing, rejected (older parent) or failing counts as not refused. Protection: a working selection is not overwritten by one that can never write. No state is kept, so every later PATCH probes afresh.
 
 A probe can miss (first cursor run about 23 s, full pool, plan change after saving), so real runs are reported too: execution exposes `backgroundSummary.refusedRevision()` (memory only, read-only; null after a successful run or a new selection), integration passes `backgroundSummary` to the usage HTTP API, and `GET /api/settings` adds the existing string field `backgroundAgentNotice` (`backgroundAgent.modelRefused`) while that revision is the saved one; the 400 uses `backgroundAgent.modelUnavailable`, which says the previous choice is kept. iOS, Windows and Linux already show it.

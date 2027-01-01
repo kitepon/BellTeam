@@ -121,6 +121,8 @@ final class AppStore: ObservableObject {
     @Published var backgroundAgent: BackgroundAgentRecord?
     @Published var backgroundAgentNotice: String?
     @Published var terminals = TerminalDirectory()
+    /// By terminal; no entry is ready (terminal-check.machine.json).
+    @Published var terminalChecks: [String: StateMachineRunner] = [:]
     @Published var authMode = "local"
     var openLoginAutomatically = false
     var routingEnabled: Bool { featureSettings.first { $0.id == "routing" }?.status == "enabled" }
@@ -142,8 +144,10 @@ final class AppStore: ObservableObject {
     /// A job-title master or request change (topic "job-titles"), or a reconnect where anything may have changed.
     let jobTitleChanges = PassthroughSubject<Void, Never>()
     @Published private(set) var aiControl: AIControl?
-    @Published private(set) var aiControlLoading = false
-    @Published private(set) var aiControlUpdating = false
+    private let aiStop = StateMachineRunner("ai-stop.machine.json")
+    private var aiStopWatch: AnyCancellable?
+    var aiControlLoading: Bool { aiStop.isIn("read.reading") }
+    var aiControlUpdating: Bool { aiStop.isIn("change.changing") }
     @Published private(set) var aiControlError: String?
     @Published var connectionError: String?
     private var refreshFailure = MemberListRefreshError()
@@ -218,7 +222,6 @@ final class AppStore: ObservableObject {
     private var checkingLogin = false
     private var aiControlEpoch = 0
     private var aiControlReadSequence = 0
-    private var aiControlRefreshPending = false
     private struct AvatarCacheEntry: Equatable {
         let id: String
         let dataURL: String
@@ -258,6 +261,7 @@ final class AppStore: ObservableObject {
         billing = suppliedBilling ?? BillingStore(api: api, account: localAccount)
         updates = UpdateStore(api: api)
         seatApprovals.$items.map { Set($0.map(\.botId)) }.removeDuplicates().assign(to: &$seatApprovalBots)
+        aiStopWatch = aiStop.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }
         billing.onSetupRequired = { [weak self] in
             guard let self else { return }
             try await self.refreshSetup()
@@ -342,6 +346,7 @@ final class AppStore: ObservableObject {
         backgroundAgent = nil
         backgroundAgentNotice = nil
         terminals = TerminalDirectory()
+        terminalChecks = [:]
         authMode = "local"
         phase = .setup
     }
@@ -431,7 +436,7 @@ final class AppStore: ObservableObject {
 
     func refreshAIControl() async {
         if aiControlUpdating {
-            aiControlRefreshPending = true
+            aiStop.take("NEWS")
             return
         }
         await readAIControl()
@@ -441,8 +446,7 @@ final class AppStore: ObservableObject {
         guard !aiControlUpdating, let aiControl, aiControl.paused != paused else { return }
         let epoch = aiControlEpoch
         aiControlReadSequence += 1
-        aiControlLoading = false
-        aiControlUpdating = true
+        aiStop.take("CHANGE")
         aiControlError = nil
         do {
             let response: AIControlResponse = try await api.patch("/api/ai-control", body: AIControlUpdate(paused: paused))
@@ -471,11 +475,8 @@ final class AppStore: ObservableObject {
             }
         }
         guard epoch == aiControlEpoch else { return }
-        if aiControlRefreshPending {
-            aiControlRefreshPending = false
-            await readAIControl()
-        }
-        aiControlUpdating = false
+        if aiStop.take("REREAD") { await readAIControl() }
+        aiStop.take("DONE")
     }
 
     private func readAIControl() async {
@@ -485,7 +486,7 @@ final class AppStore: ObservableObject {
         let epoch = aiControlEpoch
         aiControlReadSequence += 1
         let sequence = aiControlReadSequence
-        if !aiControlLoading { aiControlLoading = true }
+        aiStop.take("READ")
         do {
             let response: AIControlResponse = try await api.get("/api/ai-control")
             guard epoch == aiControlEpoch, sequence == aiControlReadSequence else { return }
@@ -502,7 +503,7 @@ final class AppStore: ObservableObject {
             aiControlError = String(localized: "全体停止の状態を確認できませんでした。接続を確認して再読み込みしてください。")
             api.diagnostics.report(error, path: "/api/ai-control", method: "GET", observation: .read(error, retainedData: false))
         }
-        if aiControlLoading { aiControlLoading = false }
+        aiStop.take("READ_ENDED")
     }
 
     #if DEBUG
@@ -531,9 +532,7 @@ final class AppStore: ObservableObject {
         aiControlEpoch += 1
         aiControlReadSequence += 1
         aiControl = nil
-        aiControlLoading = false
-        aiControlUpdating = false
-        aiControlRefreshPending = false
+        aiStop.take("RESET")
         aiControlError = nil
     }
 
@@ -1265,6 +1264,7 @@ final class AppStore: ObservableObject {
         profileImageDrafts.removeAll()
         pendingBotDeletionIDs.removeAll()
         terminals = TerminalDirectory()
+        terminalChecks = [:]
         resetAIControl()
         updates.reset()
         seatApprovals.reset()

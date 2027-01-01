@@ -1,12 +1,16 @@
 import { open, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { BellTeamMessenger, forkSeatLabel } from './messenger.mjs'
+import { receiptNext } from './conversation-receipt.mjs'
 import { CLONE_ID, isCloneNumber, splitCloneAddress } from './direct-log-record.mjs'
 import { ConversationStore } from './conversation-store.mjs'
 import { memberIdentity } from './member-identity.mjs'
 import { returnedExecutionError } from './execution-error.mjs'
 import { readImageBytes } from './message-assets.mjs'
 import { requireFiles, resolveOrigin } from './origin-reference.mjs'
+import { createRunner } from './diagrams/runner.mjs'
+import waitMachine from './receipt-wait.machine.json' with { type: 'json' }
+import routeMachine from './receipt-route.machine.json' with { type: 'json' }
 
 // A caller's invalid input answers 4xx at the HTTP edge (forward.md); an unlisted code stays a server fault (500).
 const refusals = { MESSAGE_REQUIRED: 400, MESSAGE_INPUT_INVALID: 400, USER_TO_USER_NOT_ALLOWED: 400, SENDER_NOT_FOUND: 404 }
@@ -50,12 +54,12 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     this.lanes = new Map()
     this.executionSources = new Map()
     this.childRecords = new WeakSet()
-    this.backoff = new Map() // deliveryId, or clone lane botId#cloneId -> { failures, notBefore }; memory only, a restart tries once
+    this.backoff = new Map() // receipt-wait.machine.json: deliveryId or clone lane botId#cloneId -> { state, failures, notBefore }; no entry = none; memory only, a restart tries once
     this.judgeLimitWait = judgeLimitWait
     this.judgeLimitWaitMs = judgeLimitWaitMs
     this.cloneRoute = cloneRoute
     this.cloneRouteDeadlineMs = cloneRouteDeadlineMs
-    this.toMain = new Map() // deliveryId -> the definite main answer; the row then belongs to the main lane
+    this.toMain = new Map() // receipt-route.machine.json in main: deliveryId -> { state, route }; the row then belongs to the main lane
     this.releases = new Map() // clone lane -> release count, so a release during an attempt is not lost
     this.cloneTurns = new Map()
   }
@@ -220,7 +224,7 @@ export class DurableMessageReceipts extends BellTeamMessenger {
   releaseCloneDeliveries(botId, cloneId) {
     const lane = `${botId}#${cloneId}`
     this.releases.set(lane, (this.releases.get(lane) ?? 0) + 1)
-    if (!this.backoff.get(lane)?.rateLimit) this.backoff.delete(lane)
+    this.endWait(lane, 'LANE_RELEASED')
     this.report(() => this.onPending(lane))
   }
 
@@ -230,7 +234,7 @@ export class DurableMessageReceipts extends BellTeamMessenger {
 
   // Resolved before the row is marked dispatching, so a waiting clone writes no status rows.
   async resolveCloneRoute(record) {
-    const moved = this.toMain.get(record.delivery_id)
+    const moved = this.toMain.get(record.delivery_id)?.route
     if (moved) return moved
     if (!this.bots.has(record.target)) await this.bots.refresh?.()
     let route = { route: 'main', taskKeys: [], state: null }
@@ -271,10 +275,10 @@ export class DurableMessageReceipts extends BellTeamMessenger {
       const claim = (async () => {
         const delivery = (await this.store.durableOf(id))[0].delivery
         if (delivery !== 'queued') return { delivery_id: id, delivery, dispatched: false }
-        await this.appendDeliveryStatus(id, 'stopped')
-        this.backoff.delete(id)
+        await this.appendDeliveryStatus(id, receiptNext({ type: 'SETTLE' }, delivery))
+        this.endWait(id, 'SETTLED')
         this.executionSources.delete(id)
-        this.toMain.delete(id)
+        this.settleRoute(id)
         settled.push(id)
         return { delivery_id: id, delivery: 'stopped', dispatched: false }
       })()
@@ -290,9 +294,9 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     if (originals.length !== 1) fail('DURABLE_RECEIPT_NOT_FOUND')
     if (matches.length !== 1 || matches[0].durable_receipt !== true) fail('DURABLE_RECEIPT_NOT_FOUND')
     const record = matches[0]
-    if (record.delivery !== 'queued') { this.backoff.delete(deliveryId); this.toMain.delete(deliveryId); return { delivery_id: deliveryId, delivery: record.delivery, dispatched: false } }
+    if (record.delivery !== 'queued') { this.endWait(deliveryId, 'SETTLED'); this.settleRoute(deliveryId); return { delivery_id: deliveryId, delivery: record.delivery, dispatched: false } }
     // A v4 clone fold handoff left unsent: its turn would ask for the removed clone_fold_ack; the fold now writes a task note.
-    if (deliveryId.startsWith('handoff-')) { await this.appendDeliveryStatus(deliveryId, 'stopped'); return { delivery_id: deliveryId, delivery: 'stopped', dispatched: false } }
+    if (deliveryId.startsWith('handoff-')) { await this.appendDeliveryStatus(deliveryId, receiptNext({ type: 'SETTLE' }, record.delivery)); return { delivery_id: deliveryId, delivery: 'stopped', dispatched: false } }
     let route = null
     let cloneLane = null
     if (record.to_seat) {
@@ -305,14 +309,14 @@ export class DurableMessageReceipts extends BellTeamMessenger {
       }
       if (route.route === 'main' && !moved) {
         // The main lane sends it, in saved order and under the main seat's holds.
-        this.toMain.set(deliveryId, route)
-        this.backoff.delete(lane)
+        this.routeToMain(deliveryId, route)
+        this.endWait(lane, 'HANDED_OFF')
         this.report(() => this.onPending(deliveryId))
         return { delivery_id: deliveryId, delivery: 'queued', dispatched: false }
       }
       if (route.route === 'clone') cloneLane = lane
     }
-    await this.appendDeliveryStatus(deliveryId, 'dispatching')
+    await this.appendDeliveryStatus(deliveryId, receiptNext({ type: 'DISPATCH' }, record.delivery))
     let observed = false
     const callbacks = this.notificationCallbacks(record.target, deliveryId, record.session_id ? 'call' : 'direct')
     const prepared = { target: record.target, deliveryId }
@@ -357,7 +361,7 @@ export class DurableMessageReceipts extends BellTeamMessenger {
       const gone = !observed && error?.effect === 'not_started' && /^BOT_NOT_FOUND\b/.test(error?.code ?? error?.message ?? '')
       const delivery = gone ? 'failed' : staleTerminal || remoteWaiting ? 'queued' : !observed && error?.effect === 'not_started' ? 'queued'
         : unsent || (observed && saved !== 'dispatching') ? saved : 'unknown'
-      if (latest?.delivery !== delivery) await this.appendDeliveryStatus(deliveryId, delivery)
+      if (latest?.delivery !== delivery) await this.appendDeliveryStatus(deliveryId, receiptNext({ type: 'DISPATCH_ERROR', value: delivery }, saved))
       if (delivery !== 'queued') this.executionSources.delete(deliveryId)
       // BugHub 3beb1932: a plain not-started launch refusal has no release event, so its next ask waits longer each time;
       // hold, awaiting-user, stale-swap and remote proofs keep their own release events and are asked at once.
@@ -366,27 +370,59 @@ export class DurableMessageReceipts extends BellTeamMessenger {
       const key = cloneLane ?? deliveryId
       if (delivery === 'queued' && !observed && error?.code === RATE_LIMIT_WAIT) this.waitUntilReset(key, record.target, error.resetAt)
       else if (delivery === 'queued' && (cloneLane || (!observed && !staleTerminal && !remoteWaiting && !['BOT_UPDATE_HOLD', 'BOT_AWAITING_USER'].includes(error?.code)))) this.delayAsk(key)
-      else this.backoff.delete(key)
-      if (delivery !== 'queued') this.toMain.delete(deliveryId)
+      else this.endWait(key, delivery === 'queued' ? 'HANDED_OFF' : 'SETTLED')
+      if (delivery !== 'queued') this.settleRoute(deliveryId)
       return { delivery_id: deliveryId, delivery, dispatched: false }
     }
     // A synchronous completion callback may already have saved a terminal status.
     const latest = (await this.store.byId(deliveryId))[0]
-    if (latest.delivery === 'dispatching') await this.appendDeliveryStatus(deliveryId, result.delivery)
+    if (latest.delivery === 'dispatching') await this.appendDeliveryStatus(deliveryId, receiptNext({ type: 'RESULT', value: result.delivery }, latest.delivery))
     this.executionSources.delete(deliveryId)
-    this.backoff.delete(cloneLane ?? deliveryId) // accepted: the wait ends
-    this.toMain.delete(deliveryId)
+    this.endWait(cloneLane ?? deliveryId, 'SETTLED') // accepted: the wait ends
+    this.settleRoute(deliveryId)
     return { delivery_id: deliveryId, delivery: result.delivery, dispatched: true }
+  }
+
+  routeToMain(deliveryId, route) {
+    const state = createRunner(routeMachine)
+    state.send({ type: 'ROUTED_MAIN' })
+    this.toMain.set(deliveryId, { state, route })
+  }
+
+  settleRoute(deliveryId) {
+    this.toMain.get(deliveryId)?.state.send({ type: 'SETTLED' })
+    this.toMain.delete(deliveryId)
+  }
+
+  // A new entry per wait, so a spent timer of an earlier one cannot end this one.
+  startWait(key, type, data) {
+    const state = this.backoff.get(key)?.state ?? createRunner(waitMachine)
+    state.send({ type })
+    const entry = { state, ...data }
+    this.backoff.set(key, entry)
+    return entry
+  }
+
+  waitTimer(key, entry) {
+    entry.notBefore = 0
+    if (this.backoff.get(key) === entry) entry.state.send({ type: 'TIMER' })
+    this.report(() => this.onPending(key))
+  }
+
+  endWait(key, type) {
+    const entry = this.backoff.get(key)
+    if (!entry) return
+    entry.state.send({ type })
+    if (entry.state.value === 'none') this.backoff.delete(key)
   }
 
   // 1 s, doubling to 60 s; the timer asks once when the wait ends, the drain skips the ID until then.
   delayAsk(deliveryId) {
     const failures = (this.backoff.get(deliveryId)?.failures ?? 0) + 1
     const wait = Math.min(1000 * 2 ** (failures - 1), 60_000)
-    const entry = { failures, notBefore: Date.now() + wait }
-    this.backoff.set(deliveryId, entry)
+    const entry = this.startWait(deliveryId, 'DELAY', { failures, notBefore: Date.now() + wait })
     // The timer clock can fire before Date.now() reaches notBefore: end the wait here, or the drain skips the ID and this spent timer never asks again.
-    setTimeout(() => { entry.notBefore = 0; this.report(() => this.onPending(deliveryId)) }, wait).unref?.()
+    setTimeout(() => this.waitTimer(deliveryId, entry), wait).unref?.()
   }
 
   // Holds one ID without calling execution until resetAt; memory only (a restart tries once, and execution answers the wait again).
@@ -395,16 +431,15 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     const at = Date.parse(resetAt)
     const wait = Number.isFinite(at) ? Math.min(Math.max(at - Date.now(), 1000), MAX_WAIT_MS) : MAX_WAIT_MS
     clearTimeout(this.backoff.get(deliveryId)?.timer)
-    const entry = { failures: 0, notBefore: Date.now() + wait, rateLimit: true, target }
-    entry.timer = setTimeout(() => { entry.notBefore = 0; this.report(() => this.onPending(deliveryId)) }, wait) // same early-timer rule as delayAsk
+    const entry = this.startWait(deliveryId, 'RATE_LIMITED', { failures: 0, notBefore: Date.now() + wait, target })
+    entry.timer = setTimeout(() => this.waitTimer(deliveryId, entry), wait) // same early-timer rule as delayAsk
     entry.timer.unref?.()
-    this.backoff.set(deliveryId, entry)
   }
 
   // Public port for execution/accounts: a limit ended early (slot or fallback free, Owner cleared it). Re-asks each waiting ID once.
   releaseRateLimitWait({ target } = {}) {
-    const ids = [...this.backoff].filter(([, entry]) => entry.rateLimit && (!target || entry.target === target)).map(([id]) => id)
-    for (const id of ids) { clearTimeout(this.backoff.get(id).timer); this.backoff.delete(id); this.report(() => this.onPending(id)) }
+    const ids = [...this.backoff].filter(([, entry]) => ['limited', 'limitDue'].includes(entry.state.value) && (!target || entry.target === target)).map(([id]) => id)
+    for (const id of ids) { clearTimeout(this.backoff.get(id).timer); this.endWait(id, 'LIMIT_RELEASED'); this.report(() => this.onPending(id)) }
     return ids
   }
 
@@ -426,7 +461,7 @@ export class DurableMessageReceipts extends BellTeamMessenger {
         const released = this.releases.get(target)
         const result = await this.dispatchSaved(record.delivery_id)
         if (clone && result.delivery === 'queued' && !this.toMain.has(record.delivery_id)) {
-          if (this.releases.get(target) !== released) { this.backoff.delete(target); continue }
+          if (this.releases.get(target) !== released) { this.endWait(target, 'HANDED_OFF'); continue }
           results.push(result)
           break
         }

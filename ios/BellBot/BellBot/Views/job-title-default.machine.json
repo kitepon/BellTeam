@@ -1,0 +1,23 @@
+{
+  "id": "apple-job-title-default",
+  "version": "1",
+  "initial": "open",
+  "description": "the job title in the member editor: may the default still be put in?",
+  "states": {
+    "open": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the value of the shown picker changes; until then each list that is read puts the default title into an empty choice of a new member",
+      "on": {
+        "CHANGED": {
+          "target": "chosen"
+        }
+      }
+    },
+    "chosen": {
+      "type": "final",
+      "description": "the choice stays as it is, \"none\" too, whatever list is read later"
+    }
+  }
+}

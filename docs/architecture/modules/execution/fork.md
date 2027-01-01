@@ -60,24 +60,7 @@ Anything else (lost reply, timeout, `AGENT_LAUNCH_UNCONFIRMED`) keeps its effect
 
 ### State
 
-```mermaid
-stateDiagram-v2
-  [*] --> Registered
-  Registered --> Launching: agent_launch issued
-  Registered --> Refused: failure, no seat proven
-  Launching --> Refused: failure, no seat proven (no pty_close)
-  Launching --> Unknown: not proven (pty_close, row kept live, 503)
-  Launching --> Received: receipt
-  Received --> Accepted: write ban and wait_process
-  Received --> Refused: failure (pty_close)
-  Accepted --> Closed: turn end or turn failure (pty_close)
-  Registered --> Lost: Body restart
-  Launching --> Lost: Body restart
-  Refused --> [*]: row already failed, nothing owed
-  Closed --> [*]
-  Unknown --> [*]: conversation reports the unconfirmed row
-  Lost --> [*]: FORK_LATE INTERRUPTED
-```
+The launch states and transitions are [`fork-launch.machine.json`](../../../../src/fork-launch.machine.json), loaded by `forkInquiry`. They live in memory only; the table adds what a Body restart leaves behind.
 
 | State \ Event | error, no seat proven | error, not proven | receipt | Body restart |
 | --- | --- | --- | --- | --- |

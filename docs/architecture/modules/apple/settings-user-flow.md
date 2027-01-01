@@ -25,36 +25,7 @@
 
 ## 2. 機能図（項目・ページと、読む／書くサーバーの状態）
 
-```mermaid
-flowchart TD
-  Home["設定のホーム<br/>（iPhone: 一覧 / Mac: 左の列）"] --> Attn["要対応の帯<br/>失敗・更新あり・停止中を上に集める"]
-  Home --> S1["あなたとチーム"]
-  S1 --> P["プロフィール"]
-  S1 --> RU["チームの決まり"]
-  S1 --> RA["禁止ルール"]
-  Home --> S2["AIとメンバー"]
-  S2 --> AI["AIの認証と切替"]
-  AI --> AIR["AIごとの行（Claudeは1st/2nd）"] --> AIV["認証の画面<br/>状態機械は requests-and-auth.md"]
-  AI --> FBEDIT["フォールバック（Pattern list → Edit → Save）"]
-  S2 --> SUM["チーム補助AI<br/>（仕事の要約を書くAI + routing）"]
-  S2 --> T["端末"]
-  T --> TR["端末の行"] --> TD["端末の詳細<br/>接続先・つながるか・ホスト鍵・鍵"]
-  T --> TA["端末を追加"]
-  Home --> S3["通知と表示"]
-  N --> NR["工程表の催促（既定）<br/>GET・PUT /api/lattice/reminders/default"]
-  S3 --> N["通知（端末登録 + notifications）"]
-  S3 --> D["表示（会話の開き方 + thinkingDisplay）"]
-  Home --> S4["接続と外部連携"]
-  S4 --> C["接続（サーバー・セッション + cloudflare）"]
-  S4 --> INT["外部連携（1Password + callBridge）"] --> OPE["連携の画面"]
-  Home --> S5["サーバー管理"]
-  S5 --> UP["アップデート"] --> UPV["更新の画面（計画→実行→結果）"]
-  S5 --> ADV["詳細設定<br/>（稼働中に数えない処理 a64 + diagnostics）"]
-  Home --> S6["アカウントと端末引き継ぎ"]
-  S6 --> B["利用と課金・機種変更"]
-  S6 --> A["このアプリについて"]
-  Home --> S["全体停止"]
-```
+流れの図：[module.c4](module.c4) の`apple_settings`。
 
 | 項目 | 何をする | 読む（GET・SSE） | 書く（変更） | 状態の持ち主 |
 | --- | --- | --- | --- | --- |
@@ -115,20 +86,14 @@ An invalid draft explains what to fix. A home with no effort filter overlaps eve
 
 ### 4.0 ホーム
 
-```mermaid
-stateDiagram-v2
-  [*] --> Home: 設定タブ（iPhone）／設定（Mac ⌘,）
-  Home --> Page: 行を押す（Macは左の列で選ぶ）
-  Home --> Page: 要対応の帯を押す
-  Page --> Home: 戻る（iPhone）／別の行を選ぶ（Mac）
-  Page --> SubPage: ページ内の行（AIの行・端末の行・1Password）
-  SubPage --> Page: 戻る
-  note right of Home
-    各行: アイコン・題名・いまの状態の一行・状態の札
-    「古いデータ」が何も消せていない時の一行は監査記録の注意で終わるので、切らずに全文を出し、札は下に置く
-    ⚠B1（直した）全項目が「いまの状態の一行」と札を出す。旧記述：固定の説明文。札は通知・課金・全体停止の3つだけ
-  end note
-```
+| いまの場所 | 操作 | 行き先 |
+| --- | --- | --- |
+| 設定タブ（iPhone）／設定（Mac ⌘,） | 開く | ホーム |
+| ホーム | 行を押す（Macは左の列で選ぶ）、要対応の帯を押す | 項目のページ |
+| 項目のページ | ページ内の行（AIの行・端末の行・1Password） | その中のページ |
+| ページ | 戻る（iPhone）／別の行を選ぶ（Mac） | 一つ前のページ／選んだ項目のページ |
+
+ホームの各行は、アイコン・題名・いまの状態の一行・状態の札。「古いデータ」が何も消せていない時の一行は監査記録の注意で終わるので、切らずに全文を出し、札は下に置く。⚠B1（直した）全項目が「いまの状態の一行」と札を出す。旧記述：固定の説明文。札は通知・課金・全体停止の3つだけ。
 
 ### 4.1 AIの認証（U1）
 
@@ -136,30 +101,7 @@ Claude や Antigravity で利用制限がリセットされたら、「AIの認�
 
 段階・文・遷移は[requests-and-auth.md 状態機械](requests-and-auth.md#表示する認証の段階状態機械)が正本（checking / unknown / waitingSite / waitingCode / sendingCode / confirming / done / failed / needsLogin）。ここでは導線だけ。
 
-```mermaid
-stateDiagram-v2
-  [*] --> List: AIの認証を開く（各行がGET）
-  List --> AuthScreen: 行を押す
-  state AuthScreen {
-    [*] --> Read
-    Read --> Done: 認証済み
-    Read --> NeedsLogin: 未認証・期限切れ（signedOutAt）
-    Read --> Failed: 失敗（理由）
-    Read --> Unknown: 読めない
-    NeedsLogin --> WaitingCode: 「認証する」
-    Done --> WaitingCode: 「認証し直す」
-    Failed --> WaitingCode: 「認証し直す」
-    Unknown --> Read: 「状態を更新」
-    WaitingCode --> WaitingCode: 「公式サイトを開く」→ブラウザ→戻る
-    WaitingCode --> Sending: コードを貼って「認証コードを送る」
-    Sending --> Confirming: 受付
-    Sending --> WaitingCode: 送れなかった（理由＋「状態を更新」）
-    Confirming --> Done: 3秒ごとに読み直す
-    Confirming --> Failed
-    WaitingCode --> Read: 「やめる」
-  }
-  AuthScreen --> List: 戻る（行は進行中なら「コード待ち」のまま見える）
-```
+一覧の行を押すと認証画面が開き、答えを読む。ログインが必要・失敗なら「認証する」「認証し直す」で始め、「公式サイトを開く」→コードを貼る→「認証コードを送る」の後は3秒ごとに読み直して終わりを知る。送れなかった時は理由と「状態を更新」、途中なら「やめる」が出る。戻ると、行は進行中なら「コード待ち」のまま見える。
 
 - ⚠B2（直した：PR rapi/apple-auth-states）一覧のClaudeの行が`/api/accounts`の`loggedIn`で「認証済み」を出し、サーバーがコードを待っている間も終わったように見えた（11-11 20:01、開始24秒後に利用者が「済んだ」と判断）。
 - ⚠B3（直した）待っている間の文が段階を問わず「公式サイトでの認証を待っています。」で、「コードを貼って送る」が言われていなかった。
@@ -172,28 +114,7 @@ stateDiagram-v2
 
 ### 4.2 端末（U2）
 
-```mermaid
-stateDiagram-v2
-  [*] --> TList: 端末を開く（GET /api/terminals）
-  TList --> Empty: 登録なし
-  Empty --> Add: 「端末を追加」（Macは「このMacを追加」も）
-  TList --> TDetail: 端末の行を押す
-  Add --> TDetail: 保存
-  state TDetail {
-    [*] --> Unchecked
-    Unchecked --> Checking: 「つながるか確かめる」
-    Checking --> Reachable: つながる
-    Checking --> Unreachable: 眠っている・届かない（起きれば再開）
-    Checking --> Refused: 接続を断った（リモートログインを確かめる／Macは「共有設定を開く」）
-    Checking --> KeyMissing: 鍵が無い・入っていない（「鍵を設定」／「このMacにこの鍵を入れる」）
-    Checking --> HostKey: ホスト鍵を確かめる必要（「ホスト鍵を確かめる」）
-    Refused --> Checking: 直してから確かめる
-    KeyMissing --> Checking: 鍵を入れてから確かめる（自動）
-    HostKey --> Checking: 指紋を入れて信頼
-    Unreachable --> Checking: もう一度
-  }
-  TDetail --> TList: 戻る
-```
+端末を開くと一覧を読む。登録が無ければ「端末を追加」（Macは「このMacを追加」も）、あれば行から詳細へ進む。「つながるか確かめる」は`apple-terminal-check`（[terminal-check.machine.json](../../../../ios/BellBot/BellBot/Core/terminal-check.machine.json)）で動き、結果ごとの文と次の一手は[端末の状態](terminals.md#状態)の表。直した後（鍵を入れた・ホスト鍵を信頼した）はもう一度確かめる。
 
 - ⚠B21（Root review、直した）項目の説明が「メンバーの席を動かすMacと、その鍵」で、一覧にはWindows・Linuxもある。→ 「Mac・Windows・Linux」。
 - B6の材料（クラスト PR #1078、未採用）：`GET /api/terminals`・`/api/terminals/:id`の各項目に`lastCheck`（null=未確認、`{reachable:true,checkedAt}`=つながる、`{reachable:false,reason,action?,checkedAt}`=つながらない。reason・actionは`POST …/check`と同じ）。行の札は`lastCheck`と`checkedAt`で出す。旧本体は省略＝未確認。届くまで代わりの実装はしない（Root裁定）。
@@ -202,17 +123,7 @@ stateDiagram-v2
 
 ### 4.3 1Password（U3）
 
-```mermaid
-stateDiagram-v2
-  [*] --> OPNot: 未連携
-  OPNot --> OPChecking: tokenを貼って「保存して連携を確かめる」
-  OPChecking --> OPOn: 連携できました（読める保管庫と鍵の数）
-  OPChecking --> OPFail: 連携できませんでした（サーバーの理由）
-  OPChecking --> OPNot: tokenが ops_ で始まらない（送らずに言う）
-  OPFail --> OPChecking: tokenを貼り直す
-  OPOn --> OPNot: 連携を外す
-  OPOn --> OPFail: 後でtokenが失効（一覧の再取得で分かる）
-```
+「保存して連携を確かめる」と結果の一行は`apple-one-password-check`（[one-password-check.machine.json](../../../../ios/BellBot/BellBot/Core/one-password-check.machine.json)）で動く。札（連携中・未連携・失敗）はサーバーの設定の答え。tokenが`ops_`で始まらない時は送らずに言う。後でtokenが失効すると、設定の再取得で失敗の一行が出る。
 
 - ⚠B8（直した）1Passwordはホームの1項目（`settings-row-onepassword`）になり、札（連携中・未連携・失敗）を出す。追加機能の一覧から外した。旧記述：1Passwordは「追加機能」の中にある。利用者は「1Password」を探すが、ホームには「追加機能：通知の送信などを使うための設定」としか無い。→ 1Passwordをホームの1項目にし、札（連携中・未連携・失敗）を出す。「追加機能」は残りの機能設定だけ（通知の送信など）。
 
@@ -220,22 +131,14 @@ stateDiagram-v2
 
 この端末に通知が届くには、3つが要る：サーバーで通知の送信が有効、端末のOSで許可、この端末の登録。
 
-```mermaid
-stateDiagram-v2
-  [*] --> NRead: 通知を開く
-  NRead --> ServerOff: サーバーで通知の送信が無効
-  NRead --> OSOff: 端末の通知がオフ
-  NRead --> NotRegistered: 許可済み・未登録
-  NRead --> On: この端末に届く
-  ServerOff --> ServerSetup: 「サーバーで通知を使う」→通知の送信の設定画面へ直接
-  ServerSetup --> NRead: 保存して戻る
-  OSOff --> OSSettings: 「端末の通知設定を開く」
-  OSSettings --> NRead: 戻る（前面に戻った時に読み直す）
-  NotRegistered --> Registering: 「この端末で受け取る」（未確定ならOSの許可を求める）
-  Registering --> On: 登録できた
-  Registering --> NFail: 登録できなかった（理由＋もう一度）
-  NFail --> Registering: もう一度
-```
+ページの状態は、サーバーの設定・OSの許可・この端末の登録から毎回決める（`NotificationState.decide`。上から見て最初に当たる行）。登録そのものは`apple-push-registration`（[lifecycle-and-platform.md](lifecycle-and-platform.md#push登録の状態)）で動く。
+
+| 状態 | 主ボタン |
+| --- | --- |
+| サーバーで通知の送信が無効 | 「サーバーで通知を使う」→通知の送信の設定画面へ直接。保存して戻ると読み直す |
+| 端末の通知がオフ | 「端末の通知設定を開く」→OSの設定。前面に戻った時に読み直す |
+| 許可済みか未確定で、未登録 | 「この端末で受け取る」（未確定ならOSの許可を求める）。登録中は「登録しています…」、失敗は理由がボタンの下に出てもう一度押せる |
+| この端末に届く | なし |
 
 - ⚠B9（直した）通知のページは開いた時と前面に戻った時にOSの許可とサーバーの設定を読み、4状態（サーバーで無効・OSでオフ・未登録・届きます）の札と一文を出し、その状態の主ボタン1つだけを出す。登録しているあいだはボタンが「登録しています…」、失敗の一文はボタンの下。旧記述：ページは「状態：…」の文字一行と、状態に関係なく常にある2つのボタン。登録済みでも「この端末で通知を受け取る」が並ぶ。開いた時の状態は「未設定」から始まり、ボタンを押すまで実際の状態を読まない。→ 開いた時にOSの許可とサーバーの設定を読み、上の4状態のどれかを札で言い、その状態の主ボタン1つだけ出す。
 - ⚠B10（直した）サーバーで無効の時の主ボタン「サーバーで通知を使う」は通知の送信の設定画面を直接開く。旧記述：サーバーで無効の時は「追加機能で通知の送信を設定する」から一般の機能一覧へ飛び、そこから探させる。→ 通知の送信の設定画面へ直接行く。
@@ -249,34 +152,20 @@ stateDiagram-v2
 
 ### 4.6 全体停止（U6）
 
-```mermaid
-stateDiagram-v2
-  [*] --> SRead: 開く（GET /api/ai-control）
-  SRead --> Running: 動作中
-  SRead --> Stopped: 停止中
-  SRead --> SUnknown: 読めない（「状態を再確認」）
-  Running --> Stopping: スイッチをON
-  Stopping --> Stopped: 全員止まった
-  Stopping --> Unconfirmed: 止まったか確かめられない（N人）。「状態を更新」
-  Unconfirmed --> Stopped: 読み直して確かめられた
-  Stopped --> Running: スイッチをOFF
-  SUnknown --> SRead: 再確認
-```
+スイッチの操作と読み直しは`apple-ai-stop`（[ai-stop.machine.json](../../../../ios/BellBot/BellBot/Core/ai-stop.machine.json)）で動く。出ている状態はサーバーの最後の答えで、次の4つ。
+
+| 状態 | 見えるもの |
+| --- | --- |
+| 動作中 | スイッチはOFF |
+| 停止中 | スイッチはON |
+| 止まったか確かめられない（N人） | 「状態を更新」。読み直して確かめられたら停止中になる |
+| 読めない | 「状態を再確認」 |
 
 今の導線は成立している（札・一行・失敗からの出口あり）。ホームの札も出ている。
 
 ### 4.7 プロフィール（U7）・仕事の要約を書くAI（U8）
 
-```mermaid
-stateDiagram-v2
-  [*] --> Editing: 開く（読み込み）
-  Editing --> Saving: 「保存」
-  Saving --> Saved: 保存しました
-  Saving --> SaveFail: 保存できませんでした（入力は残る）
-  SaveFail --> Saving: もう一度
-  Saving --> Partial: プロフィールは保存、決まりは保存できなかった
-  Partial --> Saving: もう一度（決まりだけ送り直す）
-```
+プロフィールの保存は`apple-profile-save`（[profile-save.machine.json](../../../../ios/BellBot/BellBot/Views/profile-save.machine.json)）で動く。失敗した時は入力が残り、もう一度「保存」を押せる。
 
 - ⚠B13（直した）プロフィールはOwnerだけを保存する（決まりは別項目）。保存の失敗は「プロフィールを保存できませんでした。入力は残っています」、保存後の表示更新だけの失敗は「プロフィールは保存しました。画面の表示を更新できませんでした」と言い分ける。決まりの保存失敗は「決まりを保存できませんでした。…プロフィールには影響しません」。旧記述：プロフィールの保存は2つの要求（Owner・決まり）で、後ろだけ失敗した時に「どちらが保存されたか」を言わない。→ 一部保存を別の文で言う。
 - ⚠B14（直した）「仕事の要約を書くAI」はホームの独立した1項目（`settings-row-summary`）で、一行に「Claude · haiku · CLIの既定」など選んでいる値を出す。AIの認証ページのカードは無くなった。旧記述：「仕事の要約を書くAI」は「AIの設定」ページの、認証の一覧の下のカードで、ホームからは見えない。→ ホームの独立した1項目にし、一行に「Claude Haiku · 低」など選んでいる値。
@@ -292,19 +181,14 @@ stateDiagram-v2
 
 Web（a63、user-paths.md 4.10）と同じ語・同じ札。Macが基準の見た目で、Windows（a65）が合わせる。
 
-```mermaid
-stateDiagram-v2
-  [*] --> Read: 設定を開く／前面に戻る／ページを開く
-  Read --> List: 200（承認済み・答え待ちのカード）
-  Read --> Empty: 200で両方が空「いまは何もありません。メンバーの処理は、すべて作業中に数えます。」
-  Read --> Old: 404/405 旧本体「本体を更新すると使えます」
-  Read --> Fail: 503・通信・読めない応答「一覧を読めませんでした」＋「読み直す」
-  List --> Confirm: 「一覧から外す」
-  Confirm --> Removing: 確認で「外す」（ボタンは「外しています…」、他の外すは止める）
-  Removing --> Read: 200／404「もう一覧にありませんでした」
-  Removing --> Read: 503「一覧を読めないため、外せませんでした」／他「外せませんでした。もう一度お試しください」
-  Fail --> Read: 読み直す
-```
+一覧はサーバーの最後の答えで、外す操作は`apple-exclusion-removal`（[exclusion-removal.machine.json](../../../../ios/BellBot/BellBot/Views/exclusion-removal.machine.json)）で動く。設定を開く・前面に戻る・ページを開く時と、外した後に読み直す。
+
+| 答え | 見えるもの |
+| --- | --- |
+| 200 | 承認済み・答え待ちのカード。両方が空なら「いまは何もありません。メンバーの処理は、すべて作業中に数えます。」 |
+| 404・405（旧本体） | 「この本体では使えません。」とアップデートの案内 |
+| 503・通信・読めない応答 | 「一覧を読めませんでした。」 |
+| 外す操作の失敗 | 404「もう一覧にありませんでした。」／503「一覧を読めないため、外せませんでした。」／他「外せませんでした。もう一度お試しください。」 |
 
 - ホームの一行：「N件」か「なし」、答え待ちがあれば「・答え待ちN件」。札は出さない（答え待ちはApproval Boxが知らせる）。読めない時は「確認できません」の橙の札で要対応の帯へ。旧本体は「本体を更新すると使えます」で札なし。
 - 承認済みのカード：アイコン（処理＝`terminal`、子の席＝`person.crop.circle`）、処理の語（処理は「<exe> <args>」、子の席は「<AI名> の子の席「<session>」」か「（どの席でも）」）、対象（「全員」か名前、知らないIDはそのまま）、承認（`approvedAt`）、理由、提案（`from`の名前）、「一覧から外す」（赤の枠線、確認つき）。

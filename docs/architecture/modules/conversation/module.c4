@@ -131,6 +131,9 @@ model {
     channel = part 'Child channel contract' {
       metadata { source [
         'src/conversation-channel.mjs',
+        'src/conversation-channel.machine.json',
+        'src/conversation-call.machine.json',
+        'src/conversation-call-entry.machine.json',
         'src/conversation-streams.mjs',
         'src/conversation-input.mjs',
         'src/conversation/requests.mjs',
@@ -141,6 +144,11 @@ model {
         'src/conversation/authority.mjs',
         'src/conversation-background-ipc.mjs',
         'src/conversation-delivery-release.mjs',
+        'src/conversation/step.mjs',
+        'src/conversation-background-parent.machine.json',
+        'src/conversation-background-child.machine.json',
+        'src/conversation-delivery-release.machine.json',
+        'src/conversation-native-delivery.machine.json',
         'src/conversation/probe-fixture.json'
       ] } }
     background = part 'Background work in the child' {
@@ -159,13 +167,21 @@ model {
     messaging = part 'Direct messages and receipts' {
       metadata { source [
         'src/messenger.mjs',
+        'src/fork-notices.mjs',
+        'src/fork-notice.machine.json',
+        'src/fork-sweep.machine.json',
         'src/conversation-writer.mjs',
+        'src/conversation-receipt.mjs',
+        'src/conversation-receipt.machine.json',
         'src/delivery-tracking.mjs',
         'src/direct-log-record.mjs',
         'src/reply-reference.mjs',
         'src/origin-reference.mjs',
         'src/conversation/send-gate.mjs',
+        'src/conversation/send-gate.machine.json',
         'src/durable-message-receipts.mjs',
+        'src/receipt-wait.machine.json',
+        'src/receipt-route.machine.json',
         'src/mcp-conversation-tools.mjs'
       ] } }
     rooms = part 'Rooms' {
@@ -175,7 +191,8 @@ model {
         'src/room-routing.mjs',
         'src/room-timeline.mjs',
         'src/room-fan-in.mjs',
-        'src/room-access.mjs'
+        'src/room-access.mjs',
+        'src/room-schedule.machine.json'
       ] } }
     history = part 'History, images and words' {
       metadata { source [
@@ -190,6 +207,8 @@ model {
     machine = part 'Machine seat stream' {
       metadata { source [
         'src/machine-stream.mjs',
+        'src/machine-request.machine.json',
+        'src/machine-file-index.machine.json',
         'src/machine-stream-file.mjs',
         'src/machine-display-rules.json',
         'scripts/restore-machine-stream.mjs'
@@ -207,7 +226,8 @@ model {
     observation = part 'Self-started answers' {
       metadata { source [
         'src/self-turns.mjs',
-        'src/observer-check.mjs'
+        'src/observer-check.mjs',
+        'src/self-turns-follow.machine.json'
       ] } }
     calls = part 'Call bridge intake' {
       metadata { source [
@@ -231,6 +251,7 @@ model {
   conversation.background -[calls]-> conversation.history
   conversation.background -[calls]-> conversation.rooms
   conversation.channel -[calls]-> conversation.background
+  conversation.channel -[calls]-> diagrams.p_runner
   conversation.channel -[calls]-> conversation.history
   conversation.channel -[calls]-> conversation.messaging
   conversation.channel -[calls]-> conversation.observation
@@ -240,9 +261,15 @@ model {
   conversation.http -[calls]-> conversation.messaging
   conversation.machine -[calls]-> conversation.history
   conversation.messaging -[calls]-> conversation.channel
+  conversation.messaging -[calls]-> diagrams.p_runner
+  conversation.channel -[calls]-> diagrams.p_runner
+  conversation.machine -[calls]-> diagrams.p_runner
   conversation.messaging -[calls]-> conversation.history
   conversation.messaging -[calls]-> conversation.rooms
+  conversation.messaging -[calls]-> diagrams.p_runner
   conversation.observation -[calls]-> conversation.background
+  conversation.observation -[calls]-> conversation.channel
+  conversation.rooms -[calls]-> conversation.channel
   conversation.parent -[calls]-> conversation.background
   conversation.parent -[calls]-> conversation.channel
   conversation.parent -[calls]-> conversation.history

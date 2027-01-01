@@ -1,0 +1,61 @@
+{
+  "id": "browser-handover",
+  "version": "1",
+  "initial": "none",
+  "states": {
+    "none": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the Owner is not asked; ends with a handover request or the session",
+      "on": {
+        "HAND_OVER": {
+          "target": "waiting",
+          "actions": [
+            {
+              "type": "ask"
+            }
+          ]
+        },
+        "COMPLETE": {
+          "target": "none",
+          "guard": {
+            "type": "sameReason"
+          },
+          "actions": [
+            {
+              "type": "handedBack"
+            }
+          ]
+        }
+      }
+    },
+    "waiting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the Owner is asked to operate the session; ends when the Owner hands it back, or with the session (24 h without activity or a viewer)",
+      "on": {
+        "HAND_OVER": {
+          "target": "waiting",
+          "actions": [
+            {
+              "type": "ask"
+            }
+          ]
+        },
+        "COMPLETE": {
+          "target": "none",
+          "guard": {
+            "type": "sameReason"
+          },
+          "actions": [
+            {
+              "type": "handedBack"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

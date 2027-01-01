@@ -1,0 +1,44 @@
+{
+  "id": "usage-projection",
+  "version": "1",
+  "description": "Whether the Body's copy of the usage data has every row (createUsageServices, usage child), in memory only. Outside synced, effects and requests are refused.",
+  "initial": "synced",
+  "states": {
+    "synced": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when a row is not acknowledged",
+      "on": {
+        "PUBLISH_FAILED": {
+          "target": "behind"
+        }
+      }
+    },
+    "behind": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends with the next request after the start-up, which publishes the whole state again",
+      "on": {
+        "REQUEST": {
+          "target": "resyncing"
+        }
+      }
+    },
+    "resyncing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when every row was acknowledged or was not; requests arriving meanwhile wait for the same run",
+      "on": {
+        "RESYNC_DONE": {
+          "target": "synced"
+        },
+        "RESYNC_FAILED": {
+          "target": "behind"
+        }
+      }
+    }
+  }
+}

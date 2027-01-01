@@ -1,0 +1,127 @@
+{
+  "id": "apple-push-registration",
+  "version": "1",
+  "type": "parallel",
+  "description": "this device's registration for notifications in this launch; the saved token of an earlier launch stays until it is unregistered",
+  "states": {
+    "attachment": {
+      "initial": "detached",
+      "states": {
+        "detached": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the signed-in app turns notifications on",
+          "on": {
+            "ACTIVATE": {
+              "target": "attached"
+            }
+          }
+        },
+        "attached": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends at sign-out; a token that arrives while attached is sent to the server",
+          "on": {
+            "DETACH": {
+              "target": "detached"
+            }
+          }
+        }
+      }
+    },
+    "activation": {
+      "initial": "idle",
+      "states": {
+        "idle": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the app or the person asks for notifications",
+          "on": {
+            "ACTIVATE": {
+              "target": "asking"
+            }
+          }
+        },
+        "asking": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the server and the system have answered; another request meanwhile is nothing",
+          "on": {
+            "ASKED": {
+              "target": "idle"
+            }
+          }
+        }
+      }
+    },
+    "device": {
+      "initial": "unregistered",
+      "on": {
+        "ACCEPTED": {
+          "target": ".registered",
+          "description": "the server took the token"
+        },
+        "FAILED": {
+          "target": ".unregistered",
+          "description": "Apple or the server refused the token; the next request tries again"
+        },
+        "DETACHED": {
+          "target": ".unregistered",
+          "description": "the server was told, or could not be told"
+        }
+      },
+      "states": {
+        "unregistered": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the system is asked for a token, or a token is accepted",
+          "on": {
+            "REQUESTED": {
+              "target": "registering"
+            }
+          }
+        },
+        "registering": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the token is accepted or refused",
+          "on": {
+            "STOPPED": {
+              "target": "unregistered",
+              "description": "notifications are off on the server or the device, or the questions failed"
+            }
+          }
+        },
+        "registered": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when a token is asked for again or refused, or at sign-out",
+          "on": {
+            "REQUESTED": {
+              "target": "renewing"
+            }
+          }
+        },
+        "renewing": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the token is accepted or refused; the device counts as registered meanwhile",
+          "on": {
+            "STOPPED": {
+              "target": "registered",
+              "description": "as for registering"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,15 +1,676 @@
 model {
   apple = external 'Appleアプリ' {
     description 'Apple各画面と配布'
+
+    screens = part 'Screens' { metadata { source ['ios/BellBot/BellBot/App/', 'ios/BellBot/BellBot/Views/', 'ios/BellBot/BellBot/Design/'] } }
+    core = part 'Client, state and models' { metadata { source 'ios/BellBot/BellBot/Core/' } }
+    shared = part 'Code shared with the extensions' { metadata { source 'ios/BellBot/Shared/' } }
+    extensions = part 'Share and notification extensions' { metadata { source ['ios/BellBot/ShareExtension/', 'ios/BellBot/NotificationService/'] } }
+    checks = part 'Tests and UI checks' { metadata { source ['ios/BellBot/BellBotTests/', 'ios/BellBot/BellBotUITests/', 'ios/BellBot/BellBotStoreKitPrime/', 'ios/BellBot/Tests/'] } }
+    packaging = part 'Build, check and install scripts' { metadata { source ['scripts/apple-string-sites.py', 'scripts/apple-unit-tests.sh', 'scripts/check-apple-catalogs.py', 'scripts/check-apple-strings.py', 'scripts/install-mac.sh', 'scripts/verify-mac-app-architecture.sh'] } }
   }
 
-  apple -[unclassified]-> integration.p_http_sse
-  apple -[unclassified]-> workspace.p_workspace_panel
+  apple.core -[wire]-> integration.p_http_sse 'BellTeam server HTTP and SSE' { metadata { caller 'ios/BellBot/BellBot/Core/BellAPI.swift#BellAPI' callee 'src/http-server.mjs#createBellTeamServer' } }
+  apple.core -[wire]-> integration.p_http_sse 'app diagnostics: POST /api/diagnostics' { metadata { caller 'ios/BellBot/BellBot/Core/BellDiagnostics.swift#BellDiagnostics' callee 'src/http-server.mjs#createBellTeamServer' } }
+  apple.core -[wire]-> web.p_ratchet_rules_api '/api/ratchet-rules' { metadata { caller 'ios/BellBot/BellBot/Core/BellAPI.swift#BellAPI' callee 'src/http-ratchet-rules-api.mjs#createRatchetRulesApi' } }
+  apple.core -[wire]-> approval-box.p_bellteam_client_client_session_on_v1_decisions_a '/v1 and peer channel through the ApprovalBoxClient package' { metadata { caller 'ios/BellBot/BellBot/Core/PeerApprovals/ApprovalBoxLink.swift' } }
+  apple.core -[wire]-> system.p_programs 'test relay to the fixture server (debug builds)' { metadata { caller 'ios/BellBot/BellBot/Core/PreviewFixtureRelay.swift#startIfRequested' } }
+  apple.screens -[wire]-> system.p_internet 'Cloudflare Access sign-in page in a web view' { metadata { caller 'ios/BellBot/BellBot/Views/LoginView.swift#makeUIView' } }
+  apple.screens -[wire]-> workspace.p_workspace_panel 'workspace panel in a web view' { metadata { caller 'ios/BellBot/BellBot/Views/WorkspacePanelView.swift' callee 'src/workspace/http-api.mjs#createWorkspacePublicRoutes' } }
+  apple.shared -[wire]-> integration.p_http_sse 'share sheet: destinations and send' { metadata { caller 'ios/BellBot/Shared/ShareClient.swift#send' callee 'src/http-server.mjs#createBellTeamServer' } }
+  apple.core -[wire]-> integration.p_http_sse 'device roles: /api/device-roles through the login-billing package' { metadata { caller 'ios/BellBot/BellBot/Core/LocalAccount.swift#makeRegisteredDeviceRecovery' callee 'src/http-server.mjs#createBellTeamServer' } }
+  apple.core -[wire]-> system.p_internet 'App Store: purchases and prices' { metadata { caller 'ios/BellBot/BellBot/Core/LocalAccount.swift#start' } }
+  apple.core -[wire]-> system.p_internet 'Apple or Google sign-in and approval by another device on the LAN, through the login-billing package' { metadata { caller 'ios/BellBot/BellBot/Core/LocalAccount.swift#showRequest' } }
+  apple.core -[wire]-> system.p_internet 'Apple push registration' { metadata { caller 'ios/BellBot/BellBot/Core/BellNotifications.swift#activate' } }
+  apple.core -[wire]-> system.p_programs 'ssh server of this Mac on 127.0.0.1' { metadata { caller 'ios/BellBot/BellBot/Core/ThisMac.swift#fingerprint' } }
+  apple.screens -[wire]-> system.p_programs 'system browser and system settings' { metadata { caller 'ios/BellBot/BellBot/Views/WorkspacePanelView.swift#webView' } }
+  apple.packaging -[wire]-> system.p_programs 'xcodebuild, codesign, ditto and open' { metadata { caller 'scripts/install-mac.sh' } }
+
+  apple.checks -[calls]-> apple.screens
+  apple.core -[calls]-> apple.screens
+  apple.core -[calls]-> apple.shared
+  apple.extensions -[calls]-> apple.shared
+  apple.screens -[calls]-> apple.core
 }
 
 views {
   view apple_function of apple {
     title 'Appleアプリ'
     include *, * -> apple, apple -> *
+  }
+
+  dynamic view apple_start {
+    title 'Start: saved server, session, setup, lists, live events'
+    apple.screens -> apple.core 'open the app; the store check of this device runs beside it'
+    apple.core -> integration.p_http_sse 'GET /api/home/session (404 or not JSON: no home contract), then GET /api/session'
+    apple.core <- integration.p_http_sse 'signed in; refused: sign in; unreachable or 503: the reason is shown and the read repeats after 1 to 30 s'
+    apple.core -> integration.p_http_sse 'GET /api/settings, then GET /api/setup'
+    apple.core <- integration.p_http_sse 'ready, or not ready: first setup'
+    apple.core -> integration.p_http_sse 'GET /api/bots?avatar=omit and /api/owner?avatar=omit together; a picture is read only when its version is neither in memory nor in the app group'
+    apple.core -> apple.shared 'keep member pictures in the app group for the notification extension'
+    apple.screens <- apple.core 'the first screen for this phase: conversations on iPhone tabs, or the sidebar workspace on iPad and Mac'
+    apple.core -> integration.p_http_sse 'after ready: GET /api/rooms, repeated after 2 to 60 s on failure; subscribe to events; GET /api/subscription; then pending notifications and push registration'
+  }
+
+  dynamic view apple_sign_in {
+    title 'Sign in to the server: Cloudflare Access or a console code'
+    apple.screens -> apple.core 'server address, accepted and normalised before it is saved'
+    apple.screens -> system.p_internet 'Cloudflare Access page in a web view that opens api/session of the server'
+    apple.screens -> apple.core 'page finished: take the valid Access cookie of this server'
+    apple.core -> integration.p_http_sse 'GET /api/session with the cookie'
+    apple.screens -> apple.core 'or the one-time code of the server console'
+    apple.core -> integration.p_http_sse 'POST /api/home/login/console, or /api/login/console on a server without the home contract; never sent again by itself'
+    apple.core <- integration.p_http_sse 'token and session id, given once'
+    apple.core -> apple.shared 'server, cookie and token for the share extension'
+    apple.screens <- apple.core 'the start runs again; a refused code shows the reason'
+  }
+
+  dynamic view apple_onboarding {
+    title 'First setup: official tool, its sign-in, the guide'
+    apple.screens -> apple.core 'choose the AI'
+    apple.core -> integration.p_http_sse 'POST /api/setup/harness; POST /api/setup/install when the official tool is missing'
+    apple.core <- integration.p_http_sse 'setup with the sign-in instructions or the live terminal'
+    apple.screens -> apple.core 'code, choice or key'
+    apple.core -> integration.p_http_sse 'POST /api/setup/auth/input on the session that stores nothing; a failure stops reads and input until the person asks for GET /api/setup'
+    apple.core -> integration.p_http_sse 'while it waits and the app is active: GET /api/setup every 3 s, every 1 s with a live terminal'
+    apple.core -> integration.p_http_sse 'POST /api/setup/start once signed in'
+    apple.screens <- apple.core 'phase ready: conversations open at the guide'
+  }
+
+  dynamic view apple_events {
+    title 'Live events: what one message makes the app read again'
+    apple.core -> integration.p_http_sse 'GET /api/events (SSE); after a loss again in 1 to 30 s, back to 1 s after a connection of more than 30 s; a refused sign-in ends it'
+    apple.core <- integration.p_http_sse 'event with its topic and ids'
+    apple.screens <- apple.core 'targeted messages: the open conversation, schedules or job titles page reads its own data again'
+    apple.core -> integration.p_http_sse 'ready, bots, untargeted or unknown events: the common lists, merged and at most once per second; a resource that failed stays in the next read'
+    apple.core -> integration.p_http_sse 'settings, setup, ai-control, updates, seat approvals: one side read at a time, one more waits; login and session events: the sessions list'
+    apple.screens <- apple.core 'new lists; the reconnect reason is shown while the stream is lost'
+  }
+
+  dynamic view apple_foreground {
+    title 'Background and foreground'
+    apple.screens -> apple.core 'phase of the whole app, not of one window'
+    apple.core -> integration.p_http_sse 'background: events and running reads are cancelled; foreground: old connections are dropped, an events stream that still lives is kept, else it starts at once'
+    apple.core -> integration.p_http_sse 'with a new stream, beside each other: GET /api/ai-control and /api/subscription; the lists directly when no ready came within 2 s'
+    apple.core -> system.p_internet 'StoreKit: purchases of this Apple Account, then the role of this device'
+    apple.screens <- apple.core 'a device its parent removed goes to the first screen and stops events; any other one registers for notifications'
+    apple.screens <- apple.core 'work graph, charts and blockers close their stream on background, server or token change and open a new one with the present server and token'
+  }
+
+  dynamic view apple_list {
+    title 'Conversation list: read, resolve pictures, search, order'
+    apple.core -> integration.p_http_sse 'GET /api/bots, /api/rooms and /api/owner without pictures; GET the picture only for a new version'
+    apple.core <- integration.p_http_sse 'all answers and pictures are held until complete, then applied together'
+    apple.screens <- apple.core 'search in the display name or room name without case; newest first, pinned members on top; seat start error and usage-limit wait as one line'
+    apple.core <- integration.p_http_sse 'a failed read keeps the rows, shows the reason and repeats after 1 to 30 s; the reason goes away when every failed resource has been read; a time-out while the app was suspended stays silent'
+    apple.screens -> apple.core 'press a row'
+    apple.screens <- apple.core 'conversation in the iPhone stack or the workspace of iPad and Mac'
+  }
+
+  dynamic view apple_open {
+    title 'Open a conversation: history, refresh, older pages'
+    apple.screens -> apple.core 'open, pull, event for this conversation, or after a send; one reader at a time, a further request waits 1 s'
+    apple.screens <- apple.core 'the last page held in memory, at once'
+    apple.core -> integration.p_http_sse 'GET T/messages?limit=1000 and GET T/queue together; a clone tab adds the seat'
+    apple.screens <- apple.core 'rows first, then the queue; a failed queue keeps the rows'
+    apple.core -> integration.p_http_sse 'refresh: the newest 10 rows, the rows after the last known id, and the queue; for an older row that is not finished the page before its successor'
+    apple.screens -> apple.core 'scroll up until little is left above'
+    apple.core -> integration.p_http_sse 'GET T/messages?limit=1000 with before and before_at'
+    apple.screens <- apple.core 'known rows replaced by id, new ones added; the reading position does not move'
+    apple.screens -> apple.core 'press a member picture in a room message: open the direct conversation of that member, if it is in the list'
+  }
+
+  dynamic view apple_rows {
+    title 'What a row says: clone, several recipients, lost tracking, list preview'
+    apple.core <- integration.p_http_sse 'history row with optional seat, deliveries and deliveryTracking; room with summary and recent message'
+    apple.screens <- apple.core 'seat.kind fork: badge in front of the time; anything unreadable counts as no seat'
+    apple.screens <- apple.core 'failed and routing failed: delivery failed in red; failed but every failed recipient has tracking v1, accepted and unknown: neutral, accepted and completion not confirmed'
+    apple.screens <- apple.core 'room row with several named recipients: all names up to 3, else the first two and the number of the rest; under it one line per group for failed, unknown, completion not confirmed and stopped, and then only the time; with no such line the time and the delivery of the row'
+    apple.screens <- apple.core 'room subtitle: the summary; else the recent message as plain text in one line, or the word for picture; else the purpose'
+  }
+
+  dynamic view apple_send {
+    title 'Send a message, with reply and quote'
+    apple.screens -> apple.core 'text, pictures, files, recipients, reply target and the selected words; the input is emptied and a temporary row stands at the end'
+    apple.core -> integration.p_http_sse 'the access check first: own purchase, parent approval or the first guide'
+    apple.core -> integration.p_http_sse 'POST T/messages within background run time; reply_to for a reply, reply_quote with a selection, clone_id for a clone, mode and targets in a room'
+    apple.core <- integration.p_http_sse 'id of the accepted message; a missing id is a failure'
+    apple.core -> integration.p_http_sse 'read the conversation and the lists again'
+    apple.screens <- apple.core 'the history row with that id replaces the temporary one and shows its delivery'
+    apple.screens <- apple.core 'failure: text, pictures and reply come back into the input; a refused sign-in opens the sign-in; the conversation is read again after a failed access check, or when the result of the POST is unknown, and only while active; the POST is never repeated'
+    apple.screens <- apple.core 'press a quote: older pages are read until the row is found, then it is scrolled to and highlighted'
+  }
+
+  dynamic view apple_forward {
+    title 'Forward a message'
+    apple.screens -> apple.core 'a row that can be forwarded, a destination and an optional comment'
+    apple.core -> integration.p_http_sse 'access check for the destination, then POST its messages with forward: source kind, source id and message_id; a room gets its default recipients'
+    apple.core <- integration.p_http_sse 'row with its origin, or a refusal'
+    apple.screens <- apple.core 'sent, or the reason in words for 400, 404, 415 and the rest; the row shows mark, source, time, comment and the quoted content'
+  }
+
+  dynamic view apple_share {
+    title 'Share from another app into BellTeam'
+    apple.core -> apple.shared 'server address, cookie header and its expiry, session token and paid-until in the shared keychain; cleared on sign-out'
+    apple.extensions -> apple.shared 'text, http(s) links and up to 10 pictures, 40 MiB in all; no files'
+    apple.shared -> integration.p_http_sse 'GET /api/bots and /api/rooms for the destinations'
+    apple.extensions <- apple.shared 'destinations, or: sign in again in the app when the cookie is missing, expired or refused'
+    apple.extensions -> apple.shared 'destination and comment; the saved paid-until is compared on this device'
+    apple.shared -> integration.p_http_sse 'POST T/messages with share and images'
+    apple.extensions <- apple.shared 'sent to the destination, or the reason'
+  }
+
+  dynamic view apple_images {
+    title 'Picture viewer: zoom, save, share'
+    apple.screens -> apple.core 'press a picture of a message'
+    apple.core -> integration.p_http_sse 'GET the original bytes, unless they are held in memory'
+    apple.screens <- apple.core 'full size, zoom 1 to 8; a swipe without zoom turns the page'
+    apple.screens <- apple.core 'download to a chosen file, add to Photos on iPhone and iPad, or the system share sheet, each with the original bytes and name; the result in one line, nothing after a cancel'
+  }
+
+  dynamic view apple_workspace {
+    title 'Workspace panel in a web view'
+    apple.screens -> apple.core 'folder button, or an absolute path in a message'
+    apple.core -> integration.p_http_sse 'POST /api/workspace/panel-ticket with the member or the room, and the path'
+    apple.core <- integration.p_http_sse 'openPath with a one-time ticket'
+    apple.screens -> workspace.p_workspace_panel 'open the panel on the same web data store as the sign-in; at most 2 panels are kept, for 12 h'
+    apple.screens -> system.p_programs 'a link to another host opens in the system browser'
+  }
+
+  dynamic view apple_stop {
+    title 'Stop, restart and the pause for all AIs'
+    apple.screens -> apple.core 'stop a member'
+    apple.core -> integration.p_http_sse 'POST /api/bots/:id/stop'
+    apple.screens <- apple.core 'stop sent, or confirmed with the session kept; an answer for another member is refused'
+    apple.screens -> apple.core 'restart from the details or the Mac profile; the button is off while it runs'
+    apple.core -> integration.p_http_sse 'access check, then POST T/restart, waiting up to 180 s for the new seat'
+    apple.screens <- apple.core 'restarted, or the reason; the Mac profile also reports the failure'
+    apple.screens -> apple.core 'pause or resume all AIs'
+    apple.core -> integration.p_http_sse 'PATCH /api/ai-control; after a failure only GET /api/ai-control'
+    apple.screens <- apple.core 'the state the server answered, never an assumed one'
+  }
+
+  dynamic view apple_seat {
+    title 'Seat state, saved preferences and model'
+    apple.core -> integration.p_http_sse 'GET T/seat-capabilities, T/seat-inspection and /api/models for the open member'
+    apple.screens <- apple.core 'observed state, availability and which operations the seat supports; hidden on an older server; a failed read shows the reason and repeats'
+    apple.screens -> apple.core 'change plan, Turbo or confirmation'
+    apple.core -> integration.p_http_sse 'POST T/seat-control'
+    apple.screens -> apple.core 'change model, effort or Fast; an effort the model does not have is cleared'
+    apple.core -> integration.p_http_sse 'PATCH T with model, effort and a changed Fast'
+    apple.core -> integration.p_http_sse 'read the list again'
+    apple.screens <- apple.core 'saved preferences; live values only from the inspection'
+  }
+
+  dynamic view apple_seat_approvals {
+    title 'A seat waits for a tool approval'
+    apple.core <- integration.p_http_sse 'event seat_approvals or ready'
+    apple.core -> integration.p_http_sse 'GET /api/seat-approvals'
+    apple.screens <- apple.core 'badge on the row of the member, card above its conversation'
+    apple.screens -> apple.core 'allow once or refuse'
+    apple.core -> integration.p_http_sse 'POST /api/seat-approvals/:id/answer with the decision'
+    apple.core <- integration.p_http_sse 'accepted, or 409 already closed: both read the list again'
+  }
+
+  dynamic view apple_requests {
+    title 'Questions, seat requests and secret input'
+    apple.screens <- apple.core 'card from the history row; its state is held per message or request id. A seat question offers free text only when it is allowed; a missing flag allows it'
+    apple.screens -> apple.core 'answer'
+    apple.core -> integration.p_http_sse 'access check, then POST /api/owner-questions/:id/answer or /api/seat-requests/:id/answer; free text is left out when it is not allowed'
+    apple.core <- integration.p_http_sse 'the request with its new state; a seat request that is no longer open says so'
+    apple.screens -> apple.core 'open the secret sheet; the value stays in the sheet only'
+    apple.core -> integration.p_http_sse 'GET /api/secret-requests/:id/onepassword-items for an ssh key or sudo; not for the sign-in password of a terminal, which is only pasted'
+    apple.core -> integration.p_http_sse 'POST /api/secret-requests/:id/submit or cancel on the session that stores nothing; the access check runs when the request belongs to a member'
+    apple.core -> integration.p_http_sse 'read the lists again'
+    apple.screens <- apple.core 'answered, sent or cancelled'
+  }
+
+  dynamic view apple_clones {
+    title 'Conversation with a clone of a member'
+    apple.core <- integration.p_http_sse 'GET /api/bots: clones of the member'
+    apple.screens <- apple.core 'tabs all, main and one per clone in a direct conversation; clones beside their member among the room recipients'
+    apple.screens -> apple.core 'choose a tab, or recipients in a room'
+    apple.core -> integration.p_http_sse 'GET messages with seat=main or the clone; the timeline starts empty and the old reads are cancelled'
+    apple.core -> integration.p_http_sse 'POST /api/bots/:id/messages with clone_id from a clone tab, or POST /api/rooms/:id/messages with targets'
+    apple.screens <- apple.core 'rows named after the member, or the member and its clone'
+  }
+
+  dynamic view apple_goals {
+    title 'Goals: list, one member, change'
+    apple.screens -> apple.core 'goals tab, or the goal bar of a conversation; each has its own state'
+    apple.core -> integration.p_http_sse 'GET /api/goals, or GET /api/bots/:id/goal'
+    apple.screens <- apple.core 'goals with the operations the server allows'
+    apple.screens -> apple.core 'create, edit, pause, resume or clear; only while the shown goal is still the current one'
+    apple.core -> integration.p_http_sse 'POST /api/bots/:id/goal with action and binding, once'
+    apple.core <- integration.p_http_sse 'confirmed and of the same member: shown; not confirmed: read again before the next change'
+    apple.core -> integration.p_http_sse 'failure: report, then GET the goal once; the POST is not repeated'
+    apple.screens <- apple.core 'the present goal, and that the change itself is not confirmed'
+  }
+
+  dynamic view apple_schedules {
+    title 'Schedules: list, partial read, run'
+    apple.screens -> apple.core 'open the schedules tab; members waiting for deletion are left out'
+    apple.core -> integration.p_http_sse 'GET /api/schedules; on an older server (404), or for changed members only, GET T/schedules of each'
+    apple.core <- integration.p_http_sse 'every member exactly once; a missing or unknown one is an incomplete answer'
+    apple.screens <- apple.core 'entries; on a failure the entries stay and the reason is shown'
+    apple.core -> integration.p_http_sse 'the failure, with counts only, to diagnostics; a cancel is not reported, a refused sign-in opens the sign-in'
+    apple.screens -> apple.core 'create, edit, delete or run now'
+    apple.core -> integration.p_http_sse 'POST, PUT or DELETE T/schedules, POST T/schedules/:id/run; saving and running need the access check'
+    apple.screens <- apple.core 'the entries read again'
+  }
+
+  dynamic view apple_member_save {
+    title 'Create or edit a member'
+    apple.screens -> apple.core 'name, profile, model, effort (empty is the CLI default), terminal and folder'
+    apple.core -> integration.p_http_sse 'PATCH /api/bots/:id, or POST /api/bots for a new one'
+    apple.core -> integration.p_http_sse 'after a lost connection GET /api/bots/:id compares what was sent; the PATCH is not repeated'
+    apple.core <- integration.p_http_sse 'saved or confirmed; different or unconfirmed stay open with a button that compares again'
+    apple.core -> integration.p_http_sse 'PUT /api/bots/:id/job-title when the job title changed'
+    apple.core -> integration.p_http_sse 'read the lists again'
+    apple.screens <- apple.core 'the editor closes, also when only this last read failed; a failed save keeps the input, and a retry does not create a second member'
+  }
+
+  dynamic view apple_member_image {
+    title 'Member picture: crop, save, show the new version'
+    apple.screens -> apple.core 'press the small or the large picture'
+    apple.core -> integration.p_http_sse 'GET /api/bots/:id with render, source and crop'
+    apple.screens -> apple.core 'choose or readjust, crop, save; the selection is kept as a draft'
+    apple.core -> integration.p_http_sse 'PATCH the 3 fields of this variant; after a lost connection a GET compares'
+    apple.core -> integration.p_http_sse 'saved or confirmed: drop the draft and read the lists again'
+    apple.screens <- apple.core 'saved. Different or unconfirmed: reason and draft stay. List read failed: saved if the list already has a new version, else a red line until that version changes'
+  }
+
+  dynamic view apple_room_save {
+    title 'Create or edit a room'
+    apple.screens -> apple.core 'name, purpose, picture, members and a default recipient among them; removing that member clears the default'
+    apple.core -> integration.p_http_sse 'POST /api/rooms or PATCH /api/rooms/:id with sorted member ids; an empty default is not sent'
+    apple.core <- integration.p_http_sse 'the saved room'
+    apple.screens <- apple.core 'the room in the list with its recent message kept; on a failure the input stays'
+  }
+
+  dynamic view apple_member_delete {
+    title 'Delete a member or a room'
+    apple.screens -> apple.core 'confirm the deletion'
+    apple.core -> integration.p_http_sse 'DELETE /api/bots/:id, which is only accepted, or /api/rooms/:id'
+    apple.screens <- apple.core 'a room leaves the list at once; a member stays locked with a button that checks the result'
+    apple.screens -> apple.core 'check the result'
+    apple.core -> integration.p_http_sse 'read the lists again'
+    apple.screens <- apple.core 'gone when the list says so; its drafts and open conversation are dropped'
+  }
+
+  dynamic view apple_memory {
+    title 'Memory, knowledge and character sheets of a member'
+    apple.screens -> apple.core 'save a memory or a piece of knowledge'
+    apple.core -> integration.p_http_sse 'POST /api/bots/:id/memory or /knowledge, once'
+    apple.screens <- apple.core 'saved; the input is emptied unless it was changed meanwhile'
+    apple.screens -> apple.core 'search'
+    apple.core -> integration.p_http_sse 'GET the same path with query and scope; only the newest search writes its result'
+    apple.screens <- apple.core 'rows, nothing found, or one reason'
+    apple.screens -> apple.core 'open the character sheets'
+    apple.core -> integration.p_http_sse 'GET /api/bots/:id/character-sheet, then its pictures one after another'
+    apple.screens <- apple.core 'sheets with file name and time; one failed picture replaces all by the reason; an older server (405, or 404 for anything but the member) gives one calm line'
+  }
+
+  dynamic view apple_terminals {
+    title 'Terminals: list, edit, check, folder'
+    apple.screens -> apple.core 'settings page or member editor'
+    apple.core -> integration.p_http_sse 'GET /api/terminals'
+    apple.screens <- apple.core 'host, user, port, system (unknown ones word for word), host key, keys; the words and path rules follow the system, Windows has no sudo key'
+    apple.screens -> apple.core 'add, edit or remove; checked on the device by the rules of the server'
+    apple.core -> integration.p_http_sse 'PUT or DELETE /api/terminals/:id; the workspace path only when it was changed or reset'
+    apple.core -> integration.p_http_sse 'POST /api/terminals/:id/check'
+    apple.screens <- apple.core 'reachable, or the reason: refused, not accepted, unreachable, host key'
+    apple.screens -> apple.core 'browse folders; This Mac uses the folder panel of macOS'
+    apple.core -> integration.p_http_sse 'GET /api/terminals/:id/folders, POST /api/terminals/:id/folder with create, once'
+    apple.screens <- apple.core 'the folder to take as workspace; an older server keeps the text field'
+  }
+
+  dynamic view apple_this_mac {
+    title 'This Mac as a terminal: prove its host key (Mac only)'
+    apple.screens -> apple.core 'add this Mac, press check, or the list shows this Mac without trust (once per launch)'
+    apple.core -> system.p_programs 'connect to 127.0.0.1:22: version, key exchange, ed25519 signature checked, then closed without signing in'
+    apple.core <- system.p_programs 'SHA256 fingerprint; refused means Remote Login is off; anything else is not sent'
+    apple.core -> integration.p_http_sse 'POST /api/terminals/:id/trust with the fingerprint; TERMINAL_CHANGED reads the list and tries once more'
+    apple.core <- integration.p_http_sse 'terminal with hostTrust, or mismatch: another machine answers at this address'
+    apple.screens -> system.p_programs 'open the Sharing settings of macOS when Remote Login is off'
+    apple.screens <- apple.core 'trusted, or one line and the other ways'
+  }
+
+  dynamic view apple_terminal_keys {
+    title 'Set or remove an ssh or sudo key'
+    apple.screens -> apple.core 'set the key'
+    apple.core -> integration.p_http_sse 'POST /api/terminals/:id/keys/ssh or sudo, then GET /api/terminals'
+    apple.screens <- apple.core 'waiting, and the secret sheet of the answer opens'
+    apple.core -> integration.p_http_sse 'GET /api/secret-requests/:id/onepassword-items; 404 on an older server leaves the text field'
+    apple.core -> integration.p_http_sse 'POST /api/secret-requests/:id/submit with the 1Password reference or the value'
+    apple.core -> integration.p_http_sse 'GET /api/terminals'
+    apple.screens <- apple.core 'key set and where it comes from'
+    apple.screens -> apple.core 'remove the key, after a confirmation'
+    apple.core -> integration.p_http_sse 'DELETE /api/terminals/:id/keys/ssh or sudo, then GET /api/terminals'
+  }
+
+  dynamic view apple_terminal_authorize {
+    title 'Put the key on the machine when it is not accepted'
+    apple.screens -> apple.core 'put this key on this machine'
+    apple.core -> integration.p_http_sse 'POST /api/terminals/:id/keys/ssh/authorize'
+    apple.core <- integration.p_http_sse 'the request for the sign-in password, or a reason (no host trust, no key, older server) and no password is asked'
+    apple.screens <- apple.core 'sheet with one field; closing or refusing it starts nothing'
+    apple.core -> integration.p_http_sse 'POST /api/secret-requests/:id/submit'
+    apple.core -> integration.p_http_sse 'GET /api/terminals/:id every 1 s until this request has an outcome, without a limit, until the page is left'
+    apple.core -> integration.p_http_sse 'authorized: POST /api/terminals/:id/check once'
+    apple.screens <- apple.core 'the outcome or the result of the check'
+  }
+
+  dynamic view apple_ai_login {
+    title 'Sign in to an AI, accounts and limits'
+    apple.screens -> apple.core 'open the AI page, return to the app, or an event'
+    apple.core -> integration.p_http_sse 'GET /api/harness-auth and /api/accounts?limitScopes=exact; then GET /api/harness-auth/:id only for the ones that need it (slot or terminal in the query)'
+    apple.screens <- apple.core 'one row per AI, two accounts for Claude, limits with their reset time, the first usable fallback; each row filled when its answer comes'
+    apple.screens -> apple.core 'install the official tool'
+    apple.core -> integration.p_http_sse 'POST /api/harness-auth/:id/install, then GET every 3 s while busy'
+    apple.screens -> apple.core 'start, answer or cancel a sign-in'
+    apple.core -> integration.p_http_sse 'POST .../start, .../input (session that stores nothing) or .../cancel; GET every 3 s while it waits'
+    apple.screens -> apple.core 'remove a saved login, or reset a limit after a confirmation'
+    apple.core -> integration.p_http_sse 'POST .../remove, or DELETE /api/accounts/claude/:slot/login; POST /api/accounts/:harness/:slot/limits/reset'
+    apple.screens <- apple.core 'the present state; remaining limits and what was reset'
+  }
+
+  dynamic view apple_settings {
+    title 'Settings home and pages'
+    apple.screens -> apple.core 'open the settings: a list on iPhone, two columns on iPad and Mac'
+    apple.core -> integration.p_http_sse 'GET harness-auth, accounts, terminals, settings, updates, ai-control, user-rules, running-exclusions, job-title-requests, models and retention, beside each other'
+    apple.screens <- apple.core 'one line and badge per entry, entries that need action on top; an entry the server does not offer is not shown'
+    apple.screens -> apple.core 'save a feature'
+    apple.core -> integration.p_http_sse 'PATCH /api/settings/:id on the session that stores nothing, without an empty secret; then GET /api/session and GET /api/settings'
+    apple.screens <- apple.core 'closed, or the error the server reports for that feature; secret fields are emptied before the request; before the first successful read nothing can be edited'
+    apple.screens -> apple.core 'team rules, the AI that writes work summaries, or an entry not counted as running'
+    apple.core -> integration.p_http_sse 'PUT /api/user-rules, PATCH /api/settings/backgroundAgent, DELETE /api/running-exclusions/:id'
+    apple.screens <- apple.core 'the saved value, or the reason with the input kept'
+  }
+
+  dynamic view apple_one_password {
+    title '1Password connection (only a server that lists it)'
+    apple.core -> integration.p_http_sse 'GET /api/settings'
+    apple.screens <- apple.core 'connected, not connected or failed, with the readable vaults and keys'
+    apple.screens -> apple.core 'token; one that does not begin with ops_ is not sent'
+    apple.core -> integration.p_http_sse 'PATCH /api/settings/onePassword, then GET /api/settings'
+    apple.screens <- apple.core 'the result in one line; the token is gone from the field also after a failure'
+  }
+
+  dynamic view apple_memory_limit {
+    title 'Memory budget and restart of the container'
+    apple.core -> integration.p_http_sse 'GET /api/settings/memoryBudget and its container'
+    apple.screens -> apple.core 'change the budget'
+    apple.core -> integration.p_http_sse 'PATCH with expectedRevision'
+    apple.screens -> apple.core 'apply to the container, after a confirmation'
+    apple.core -> integration.p_http_sse 'POST .../apply-container, not repeated; then GET .../apply-container/:id after 2 s, up to 30 s after failures, until completed or failed'
+    apple.screens <- apple.core 'the saved budget and the phase of the restart'
+  }
+
+  dynamic view apple_retention {
+    title 'Old data: policy and destination'
+    apple.core -> integration.p_http_sse 'GET /api/retention; 404 or 503 hides the entry'
+    apple.screens -> apple.core 'delete, or move to a destination'
+    apple.core -> integration.p_http_sse 'PUT /api/retention/policy; POST /api/retention/destination, up to 90 s'
+    apple.core -> integration.p_http_sse 'GET /api/retention after every write'
+    apple.screens <- apple.core 'the saved state, or the refusal of the server; the password field never shows a saved one'
+  }
+
+  dynamic view apple_fallback {
+    title 'Usage-limit fallback patterns'
+    apple.core -> integration.p_http_sse 'GET /api/models, /api/settings/rateLimitFallback and the exact accounts'
+    apple.screens <- apple.core 'ordered patterns; the first usable step after a limited home is marked'
+    apple.screens -> apple.core 'edit; homes may not overlap'
+    apple.core -> integration.p_http_sse 'PATCH the whole draft with expectedRevision'
+    apple.core <- integration.p_http_sse 'saved; after 409 or an unclear result the latest list is read and the draft is kept'
+    apple.screens <- apple.core 'take the saved list, or save the draft on the latest revision'
+  }
+
+  dynamic view apple_profile {
+    title 'Owner profile and the language the AIs speak'
+    apple.screens -> apple.core 'name, profile, picture, links'
+    apple.core -> integration.p_http_sse 'PATCH /api/owner, then the lists again'
+    apple.screens <- apple.core 'saved; a failed save keeps the input; a failed read after it says that only the display is old'
+    apple.screens -> apple.core 'language of the AIs; not shown when the server has no such value'
+    apple.core -> integration.p_http_sse 'PATCH /api/owner with the language only; after a failure GET /api/owner'
+    apple.screens <- apple.core 'the saved language'
+  }
+
+  dynamic view apple_rules {
+    title 'Ratchet rules'
+    apple.core -> web.p_ratchet_rules_api 'GET /api/ratchet-rules'
+    apple.screens <- apple.core 'built-in rules, read only, and the added text'
+    apple.screens -> apple.core 'check or save the whole text'
+    apple.core -> web.p_ratchet_rules_api 'POST .../validate, or PUT with the hash that was read'
+    apple.core <- web.p_ratchet_rules_api 'saved; 422 with errors per line; 409: the latest is read'
+    apple.screens <- apple.core 'on a conflict the input stays: take the latest text, or overwrite it with its hash'
+  }
+
+  dynamic view apple_mcp {
+    title 'MCP servers'
+    apple.core -> integration.p_http_sse 'GET /api/mcp-servers'
+    apple.screens <- apple.core 'commercial ones and host ones, read only; own ones can be removed; names of variables, never values'
+    apple.screens -> apple.core 'add, remove or sync again'
+    apple.core -> integration.p_http_sse 'POST /api/mcp-servers, DELETE /api/mcp-servers/:id or POST /api/mcp-servers/sync, then GET'
+    apple.screens <- apple.core 'the sync state; a refusal changes nothing, says why and keeps the input'
+  }
+
+  dynamic view apple_job_titles {
+    title 'Job titles and requests to change them'
+    apple.core -> integration.p_http_sse 'GET /api/job-titles and the pending /api/job-title-requests; again on the event job-titles'
+    apple.screens <- apple.core 'titles; requests with reason, difference and affected members, all worked out by the server'
+    apple.screens -> apple.core 'approve or refuse one or all; add, edit or delete a title'
+    apple.core -> integration.p_http_sse 'POST /api/job-title-requests/:id/approve or reject, or .../decision with the ids; POST, PUT or DELETE /api/job-titles with baseVersion'
+    apple.screens <- apple.core '409: both lists are read again and nothing is overwritten; a refused decision stays visible until the next action'
+  }
+
+  dynamic view apple_notifications {
+    title 'Push registration and removal'
+    apple.core -> integration.p_http_sse 'GET /api/notifications'
+    apple.screens <- apple.core 'permission dialog of the operating system'
+    apple.core -> system.p_internet 'register with Apple push'
+    apple.core <- system.p_internet 'device token'
+    apple.core -> integration.p_http_sse 'POST /api/notifications/devices with token, environment, server and previousToken; the token is saved after success'
+    apple.core -> integration.p_http_sse 'sign-out: POST /api/notifications/unregister with the token'
+    apple.core -> integration.p_http_sse 'a failure of any stage: POST /api/diagnostics with the stage, without token or address'
+  }
+
+  dynamic view apple_notification_arrives {
+    title 'A notification arrives and is pressed'
+    apple.extensions -> apple.shared 'sender, text and the saved member picture'
+    apple.extensions <- apple.shared 'communication notification; anything missing, failed or late shows the original one'
+    apple.screens -> apple.core 'press: server, kind and ids must fit the saved server'
+    apple.core -> integration.p_http_sse 'secret request: GET /api/secret-requests/:id'
+    apple.screens <- apple.core 'the conversation, the secret sheet while the request is pending, or the update screen'
+  }
+
+  dynamic view apple_access {
+    title 'May this device use the AIs: purchase, approval, parent'
+    apple.core -> system.p_internet 'StoreKit: own purchases, verified on this device; also when the store sends an update'
+    apple.screens <- apple.core 'own purchase, else the kept answer of a parent device that is still valid; neither: the first screen'
+    apple.core -> apple.shared 'paid-until for the share extension'
+    apple.core -> integration.p_http_sse 'before an AI use, run or saved schedule: a device that lives on an answer asks /api/device-roles who it is'
+    apple.core <- integration.p_http_sse 'registered: go on; network failure: error, role and answer are kept; not signed in: role and answer are dropped'
+    apple.screens <- apple.core 'with an own purchase access stays; without one the first screen returns'
+  }
+
+  dynamic view apple_purchase {
+    title 'First screen: start here, join, free start'
+    apple.core -> system.p_internet 'StoreKit: price, period and whether the free month applies; hidden when it cannot be read'
+    apple.screens -> apple.core 'start here'
+    apple.core -> system.p_internet 'an own purchase is used again, else the purchase sheet; the returned purchase is verified on this device'
+    apple.core -> integration.p_http_sse 'register as parent at /api/device-roles; without a server, or after a failure, it is kept and done later'
+    apple.screens -> apple.core 'join from another device: Apple, or Google where it is offered'
+    apple.core -> system.p_internet 'login-billing: one sign-in, QR or join code, answer of the parent over the LAN'
+    apple.core <- system.p_internet 'sealed answer, checked for signature and same account'
+    apple.core -> integration.p_http_sse 'send the signed add to /api/device-roles; kept until accepted, also over a restart'
+    apple.screens -> apple.core 'free start: server, guide, reading and export without a subscription'
+    apple.screens <- apple.core 'the app, or the reason on the same card'
+  }
+
+  dynamic view apple_link {
+    title 'A login-billing link opens the app'
+    apple.screens -> apple.core 'link from the camera or another app; anything else is ignored'
+    apple.core -> system.p_internet 'the own waiting request takes it first'
+    apple.core -> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'not its answer: the waiting join of the approval box takes it'
+    apple.screens <- apple.core 'neither: if a request has run out say so, else ask to approve the other device; other failures give the reason'
+  }
+
+  dynamic view apple_device_roles {
+    title 'Parent and child devices'
+    apple.core -> integration.p_http_sse 'read the role of this device at /api/device-roles; a parent role again every 5 s while its card is shown'
+    apple.screens -> apple.core 'parent: read the QR or paste the code of another device'
+    apple.core -> system.p_internet 'login-billing: check the same account, ask for approval, seal the answer; signs in once if needed'
+    apple.screens <- apple.core 'result of the approval, and a return link when the other device was not reached'
+    apple.screens -> apple.core 'child: take over from a parent that is lost, or hand over from one that works'
+    apple.core -> system.p_internet 'login-billing: sign in with Apple or Google; the hand-over shows a QR'
+    apple.core -> integration.p_http_sse 'change the role at /api/device-roles; a signed add that failed is kept, can be tried again or dropped after reading the role'
+    apple.screens -> apple.core 'parent: sign out all other devices'
+    apple.screens <- apple.core 'the new role, or the refusal with purchase and account unchanged'
+  }
+
+  dynamic view apple_account_deletion {
+    title 'Delete the account on this device'
+    apple.screens -> apple.core 'confirm'
+    apple.core -> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'leave the approval box of the parent'
+    apple.screens -> apple.core 'the local sign-in and the kept answers go too'
+    apple.core -> apple.shared 'clear the saved server, cookie and token, once both sign-ins are gone; if one of the two failed, nothing else is touched'
+    apple.core -> integration.p_http_sse 'remove the push registration and end the session: DELETE /api/home/sessions/:id or /api/sessions/:id'
+    apple.screens <- apple.core 'first screen with the result once; on a failure which part and why, and the same button goes on from there'
+  }
+
+  dynamic view apple_sessions {
+    title 'Devices signed in to the server'
+    apple.core -> integration.p_http_sse 'GET /api/home/sessions; on an older server GET /api/sessions and /api/login/requests'
+    apple.screens <- apple.core 'devices; waiting sign-ins also as a banner above every screen'
+    apple.screens -> apple.core 'end another device, allow or refuse a sign-in'
+    apple.core -> integration.p_http_sse 'DELETE the session, or POST /api/login/:id/approve or deny; then the lists again'
+    apple.screens -> apple.core 'add an app'
+    apple.core -> integration.p_http_sse 'POST /api/login/code'
+    apple.screens <- apple.core 'one-time code for 10 minutes, forgotten when the sheet closes'
+  }
+
+  dynamic view apple_approvals {
+    title 'Approval Box: join as a child, read, answer'
+    apple.screens -> apple.core 'open the approvals while the app is in front'
+    apple.core -> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'start once; join with Apple or Google, QR or bound code; the package keeps key, sign-in, stream and retries'
+    apple.core <- approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'joined, joining, live, reconnecting, not entitled or update required; open and closed decisions'
+    apple.core -> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'attachment bytes, checked against their SHA-256 and held in memory only'
+    apple.screens <- apple.core 'summary and cards; while it reconnects the last list stays'
+    apple.screens -> apple.core 'choose, write, attach, hold, or send a secret'
+    apple.core -> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'files as draft uploads (inline on the peer path), then the answer; hold or release; a secret once'
+    apple.core <- approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'accepted, closed elsewhere, changed, unknown or refused'
+    apple.screens <- apple.core 'accepted empties the input; anything else keeps it, a secret never; nothing is sent again by itself'
+  }
+
+  dynamic view apple_approval_links {
+    title 'Decision and its chart task'
+    apple.core -> integration.p_http_sse 'GET /api/approvals/by-decision for each open or just closed decision, every 30 s'
+    apple.core <- integration.p_http_sse 'project, plan, task and state; 404: no task; other failures change nothing'
+    apple.core -> integration.p_http_sse 'GET /api/lattice/charts/:id, held for 20 s'
+    apple.screens <- apple.core 'task with the ones before and after it; press it to open the chart at that card'
+  }
+
+  dynamic view apple_lattice {
+    title 'Lattice charts: list, chart, history'
+    apple.core -> integration.p_http_sse 'GET /api/lattice/charts every 10 s while open'
+    apple.screens <- apple.core 'charts that have tasks; a single one opens at once; a lost connection keeps the list'
+    apple.core -> integration.p_http_sse 'GET /api/lattice/charts/:id/events (SSE); silent for 35 s, lost or 503: again after 1 to 30 s'
+    apple.core <- integration.p_http_sse 'snapshot that replaces the chart; 404: GET the chart to tell a missing one from an older server, which is asked again every 60 s'
+    apple.screens <- apple.core 'tree, lanes or history; the last chart stays, paler, while it reconnects'
+    apple.core -> integration.p_http_sse 'history only when it is opened: GET .../history?limit=50, next page with before; the first page again when the number of closed tasks changed'
+    apple.core -> integration.p_http_sse 'a task of the Owner is opened: GET /api/approvals/by-task once; only a good answer shows the decision and its button'
+  }
+
+  dynamic view apple_lattice_blockers {
+    title 'Blockers of all charts'
+    apple.core -> integration.p_http_sse 'GET /api/lattice/blockers on open, pull, return and after every release; after a failure again in 1 to 30 s'
+    apple.screens <- apple.core 'newest first with reason and people; press a row for its card in the chart'
+    apple.screens -> apple.core 'release, then confirm in the row'
+    apple.core -> integration.p_http_sse 'POST /api/lattice/charts/:id/unblock with stopId'
+    apple.screens <- apple.core 'released or already gone: the row leaves; 409: its reason under the row'
+  }
+
+  dynamic view apple_lattice_reminders {
+    title 'Reminder switch of a chart and its default'
+    apple.core -> integration.p_http_sse 'GET /api/lattice/charts/:id/reminders, or /api/lattice/reminders/default'
+    apple.screens -> apple.core 'toggle'
+    apple.core -> integration.p_http_sse 'PUT the same path with enabled only'
+    apple.screens <- apple.core 'the confirmed value; an unclear write is read again; a missing chart returns to the list'
+  }
+
+  dynamic view apple_work_graph {
+    title 'Work graph'
+    apple.screens -> apple.core 'open; only while visible and active'
+    apple.core -> integration.p_http_sse 'GET /api/work-graph/events (SSE); silent for 35 s or lost: again after 0, 1, 2, 4, 8, 15 s; 404: again every 60 s'
+    apple.core <- integration.p_http_sse 'snapshot, then changes in version order; a gap asks for a new snapshot; a seat of kind fork makes a clone edge, anything unreadable a normal one'
+    apple.core -> integration.p_http_sse 'GET the member picture by version'
+    apple.screens <- apple.core 'members and request lines drawn each frame; positions, labels and crossings are worked out on the device; the last picture stays while it reconnects'
+    apple.screens -> apple.core 'press a member'
+    apple.screens <- apple.core 'its conversation; on the Mac the main window comes to the front'
+  }
+
+  dynamic view apple_updates {
+    title 'Updates of the server'
+    apple.core <- integration.p_http_sse 'event updates or ready; also a pressed update notification, which only opens the screen'
+    apple.core -> integration.p_http_sse 'GET /api/updates and GET each saved operation'
+    apple.screens <- apple.core 'badge only when an update is available'
+    apple.screens -> apple.core 'choose the targets'
+    apple.core -> integration.p_http_sse 'POST /api/updates/plans'
+    apple.screens <- apple.core 'the plan'
+    apple.screens -> apple.core 'run it'
+    apple.core -> integration.p_http_sse 'request id saved first, then POST /api/updates/operations'
+    apple.screens <- apple.core 'progress until it is final, then the id is dropped; a 4xx says it was not accepted and keeps the ids; no new plan and no second POST by itself'
+  }
+
+  dynamic view apple_diagnostics {
+    title 'Failure reports'
+    apple.screens -> apple.core 'failure with what the app did about it'
+    apple.core -> integration.p_http_sse 'POST /api/diagnostics to the set server only: code, module, path without values, attempts with network state, effect on the person; token when signed in'
+    apple.core <- integration.p_http_sse '202; a redirect is refused, and a failed report is only logged'
+    apple.screens <- apple.core 'not reported: cancels, time-outs while suspended, notification paths (they report their own stage)'
+    apple.core -> integration.p_http_sse 'hang and crash reports of MetricKit; stacks of previews, simulator or tests are dropped'
+  }
+
+  dynamic view apple_layout_watch {
+    title 'Layout and main-thread record'
+    apple.screens -> apple.core 'layout passes, sizes, offsets, route, insets and app phase as numbers only, beside a probe of the main queue every second'
+    apple.core -> integration.p_http_sse 'next launch: when the last record shows a stall, one IOS_HANG report, then the record is removed'
+  }
+
+  dynamic view apple_crash_context {
+    title 'Last screen and action in a crash report'
+    apple.screens -> apple.core 'screen, action and form change as fixed words, kept in one slot per run, last 32 runs'
+    apple.core -> integration.p_http_sse 'crash report of MetricKit at a later launch, joined with the newest slot of the same process id and build'
+  }
+
+  dynamic view apple_ui_fixture {
+    title 'UI checks against a fixture server (debug)'
+    apple.checks -> apple.screens 'launch the app with preview arguments'
+    apple.screens -> apple.core 'invented members and phase ready; without preview arguments the normal start'
+    apple.core -> system.p_programs 'requests to the fixture server; the relay passes the calls of the test runner to the same server'
+    apple.screens <- apple.core 'screens of the fixture; events and subscription only when their argument asks for them'
+    apple.checks <- apple.screens 'what the screen shows, compared apart from the requests the fixture counted'
+  }
+
+  dynamic view apple_release {
+    title 'Mac build, check and install'
+    apple.packaging -> system.p_programs 'xcodebuild for Mac Catalyst, signed for development'
+    apple.packaging -> system.p_programs 'codesign, then arm64 only for the app and its extensions; the same arm64 check takes an exported pkg'
+    apple.packaging -> system.p_programs 'back up the installed app, quit it, copy the new one, check it again and open it'
+  }
+
+  dynamic view apple_screen {
+    title 'Terminal screen of a member'
+    apple.screens -> apple.core 'open the screen; only while it is visible and active'
+    apple.core -> integration.p_http_sse 'GET /api/bots/:id/screen, the first time with ?history=1, then once per second'
+    apple.screens <- apple.core 'text and online state; a failed read keeps the last text'
+  }
+
+  dynamic view apple_export {
+    title 'Export a conversation'
+    apple.screens -> apple.core 'export'
+    apple.core -> integration.p_http_sse 'GET T/export'
+    apple.screens <- apple.core 'JSON file at the place the person chooses, or the reason'
   }
 }

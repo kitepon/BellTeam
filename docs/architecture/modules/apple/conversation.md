@@ -22,15 +22,7 @@
 
 ## Room message avatar navigation
 
-```mermaid
-flowchart LR
-  Message["Incoming room message"] --> Author["Author ID from sender or legacy log owner"]
-  Roster["Current AppStore bot roster"] --> Match["Match author to a bot"]
-  Author --> Match
-  Match --> Avatar["Avatar button in the message header"]
-  Avatar --> Route["AppStore.openConversation(.bot(id))"]
-  Route --> Layout["iPhone navigation stack or iPad/Mac workspace"]
-```
+Flow: `apple_open` in [module.c4](module.c4).
 
 The room header of a matched Bot reads `name（assignment）` (`Bot.roomSenderName`: the roster `name` and trimmed `position`, the member list's second line), or `name` alone when the assignment is empty; it stays on one line and truncates at the tail. An author not in the roster keeps its own title.
 
@@ -40,16 +32,7 @@ The room timeline matches the message author against the current bot roster. It 
 
 The iPhone detail sheet and the Mac profile column share the “AI and controls” section. The section shows the observed seat state and availability in one row, followed by a disclosure for operation support. Both views use the same labels and render the same response. No other conversation entry point is added.
 
-```mermaid
-flowchart LR
-  Phone["iPhone conversation details"] --> Profile["Shared AI and controls section"]
-  Mac["Mac conversation profile"] --> Profile
-  Execution["Execution capability observation"] --> Integration["Owner GET /api/bots/:id/seat-capabilities"]
-  Integration --> DTO["Apple seat-capability DTO"]
-  DTO --> Profile
-  Profile --> Seat["Observed seat state and availability"]
-  Profile --> Operations["Per-operation support, disclosure"]
-```
+Flow: `apple_seat` in [module.c4](module.c4).
 
 | Input | Display and ownership |
 | --- | --- |
@@ -61,19 +44,7 @@ flowchart LR
 
 ## Machine-seat controls in direct conversations
 
-```mermaid
-flowchart LR
-  Direct["iPhone / iPad / Mac direct conversation"] --> Composer["Shared seat control bar"]
-  Roster["GET /api/bots: saved preferences"] --> Composer
-  Capabilities["GET T/seat-capabilities: observed availability and operations"] --> Composer
-  Composer --> Modes["POST T/seat-control: requested saved modes"]
-  Modes --> Roster
-  Composer --> Inspect["GET T/seat-inspection: observed live values"]
-  Composer --> Picker["Shared member model, effort and Fast rules"]
-  Catalog["GET /api/models"] --> Picker
-  Picker --> Profile["PATCH T: saved model, effort and changed Fast"]
-  Profile --> Roster
-```
+Flow: `apple_seat` in [module.c4](module.c4).
 
 - The composer labels the roster values as saved preferences. The mode write shows that saved preferences were refreshed and directs the user to inspection for the observed result. A send acknowledgement is not an observation of the live state.
 - Direct-chat composer order (top to bottom): reply bar, input, goal pill (ChatGoalBar), saved-settings strip (ChatSeatControlBar). The strip shows "Plan" or "Plan オフ" (Plan off is the standard mode) and Turbo / 確認あり as separate axes. A mode the capability contract can switch is a button with its existing result notice; one it cannot switch is plain saved status, not a disabled button. The inspection button appears only when inspection is supported. There is no persistent "seat unconfirmed" paragraph. An unset goal is a much smaller pill that keeps its tap target. The model pill shows the configured model and effort on the white background, naming the model by its catalog label when the body sends one (`modelLabel`, `activeFallback.modelLabel`; members/profiles.md "Model pill display label"); while `Bot.activeFallback` ({harness, model, reasoningEffort?}, optional on /api/bots, absent = not in fallback) is set, it shows the fallback model and effort (`Bot.modelPillText`) on a yellow background and hides the fast-mode bolt. Tapping still opens the configured-model picker.
@@ -85,31 +56,13 @@ flowchart LR
 
 ## Machine question input
 
-```mermaid
-flowchart LR
-  Timeline["Conversation history: machine_event.request.questions"] --> Decode["MachineQuestion: allowOther, defaults to true if absent"]
-  Decode --> Card["Shared MachineRequestCard on iPhone and Mac"]
-  Card --> Choices["Pending: options plus free text only when allowed"]
-  Choices --> Answer["POST /api/seat-requests/:id/answer: omit disallowed free text"]
-```
+Flow: `apple_requests` in [module.c4](module.c4).
 
 A pending question without options and with free text allowed uses a direct answer field. Expired and answered cards still show their existing history. A missing flag keeps the older question-card behavior.
 
 ## 初回・更新・過去の取得
 
-```mermaid
-flowchart TD
-  Trigger["activeの画面task・全更新・対象会話通知・pull・送信後"] --> Load["load<br/>非active / 送信応答待ちは開始しない"]
-  Load --> Join["reader進行中ならagainを立てて待つ<br/>終わると必要な再読取を実行"]
-  Load --> Initial["受信履歴が空ならloadInitial"]
-  Load --> Refresh["履歴ありならrefresh"]
-  Initial --> Cache["AppStoreの前回pageを先に表示"]
-  Cache --> First["GET T/messages?limit=30<br/>GET T/queueを並列開始"]
-  First --> Text["本文応答を先に適用・remember<br/>loading終了"]
-  Text --> Queue["queue応答を適用<br/>queueのみ失敗しても本文を残す"]
-  Refresh --> Delta["最新20件・after=最終受信ID・queue<br/>3応答が揃ってから適用"]
-  Delta --> Merge["既知行はlatestの値に更新<br/>未知IDはafterから追加"]
-```
+流れの図：[module.c4](module.c4) の`apple_open`。
 
 [load以降](../../../../ios/BellBot/BellBot/Views/ConversationView.swift#L557)を確認した。初回のrememberは取得開始時の`conversationGeneration`が同じ時だけ書く。logout/接続先変更後の初回応答は成功・失敗とも捨てる。更新で受信履歴末尾が無い経路は最新20件とqueueを適用し、hasMoreと末尾移動を更新する。通常の差分更新はhasMoreや保存pageを更新しない。
 
@@ -134,16 +87,12 @@ flowchart TD
 
 The list is flipped and ordered newest first, so **an older page never moves the offset**: it is appended at the far end. The collection view and every cell carry `scale(1, -1)` (cells through their layout attributes), so a cell's own coordinates are the screen's. Code: [ConversationList.swift](../../../../ios/BellBot/BellBot/Views/ConversationList.swift).
 
-```mermaid
-flowchart LR
-  Model["TimelineMessage / queue, oldest to newest"] --> Prepare["Coordinator.present<br/>MessageText.prerender of unseen sources; only the latest set is kept"]
-  Prepare --> Apply["UICollectionViewDiffableDataSource: queue, then newest first<br/>reconfigure only rows whose body, queue or row context changed; no change = untouched"]
-  Apply --> Layout["NewestFirstLayout (small custom UICollectionViewLayout)<br/>one column, heights cached by row id (estimate 120)<br/>layout y = 0 is the newest edge; self-sizing rows"]
-  User["finger / trackpad / wheel smoother"] --> Offset["contentOffset"]
-  Layout -->|"contentOffsetAdjustment in an invalidation context"| Offset
-  Act["send, to-latest, quote jump"] --> Offset
-  Offset --> Edge["distance from newest <= 1 pt to the parent (to-latest button)"]
-```
+| Step | What happens |
+| --- | --- |
+| `Coordinator.present` | takes the messages and the queue, oldest to newest; `MessageText.prerender` of unseen sources, and only the latest set is kept |
+| `UICollectionViewDiffableDataSource` | queue, then newest first; only rows whose body, queue or row context changed are configured again, no change leaves the list untouched |
+| `NewestFirstLayout` (small custom `UICollectionViewLayout`) | one column of self-sizing rows, heights cached by row id (estimate 120); layout y = 0 is the newest edge. Its corrections reach `contentOffset` as a `contentOffsetAdjustment` in an invalidation context |
+| `contentOffset` | also moved by the finger, trackpad or wheel smoother, and by send, to-latest and quote jump. A distance from the newest edge of 1 pt or less is told to the parent (to-latest button) |
 
 A custom layout is used instead of a compositional subclass: every frame and offset correction is plain arithmetic (`NewestFirstGeometry`), and UIKit applies no anchoring of its own.
 
@@ -159,23 +108,7 @@ A custom layout is used instead of a compositional subclass: every frame and off
 | Older-page prefetch | Stored height above = `maxOffset - contentOffset`; upward speed counts user travel only (layout corrections are excluded). A failed request is asked again only after the user starts another scroll |
 | Row effect | Plays on opening (newest first), and on visible rows newer than every row already shown that an update inserts. Never for a past row that scrolls into view; not for the server's row replacing a pending one (Owner 2026-12-30) |
 
-```mermaid
-stateDiagram-v2
-  [*] --> Following: open, or a page with no overlap
-  Following --> Moving: finger, trackpad, wheel
-  Reading --> Moving: finger, trackpad, wheel
-  Moving --> Following: at rest within 1 pt
-  Moving --> Reading: at rest beyond 1 pt
-  Following --> Jumping: quote jump
-  Reading --> Jumping: quote jump
-  Moving --> Jumping: quote jump
-  Jumping --> Reading: animation ends, or target is here already, beyond 1 pt
-  Jumping --> Following: animation ends, or target is here already, within 1 pt
-  Jumping --> Moving: user takes over
-  Reading --> Following: send, to-latest
-  Moving --> Following: send, to-latest
-  Jumping --> Following: send, to-latest
-```
+Where the list is (following the newest edge, reading above it, moving) is read from the offset and the gesture each time and is stored nowhere. Only a jump to a quoted row is a state: `apple-quote-jump` ([quote-jump.machine.json](../../../../ios/BellBot/BellBot/Views/quote-jump.machine.json)). In the table, Jumping is its `motion.jumping`.
 
 | Event | Following | Reading | Moving (finger / trackpad / wheel / coasting) | Jumping |
 | --- | --- | --- | --- | --- |
@@ -201,25 +134,17 @@ SwiftUI sets the frame of the representable's view, and UIKit leaves `frame` und
 
 #### List host function
 
-```mermaid
-flowchart TD
-  Make["makeUIView: build the list at zero frame, flip it, put it in the host"] --> Fit["ConversationListView.fitList: write the list's bounds.size and center when they differ"]
-  Update["updateUIView: fitList first, then rows, insets, offset requests"] --> Fit
-  Pass["host layoutSubviews"] --> Fit
-  Pass --> Record["LayoutWatch: host figures, numbers only"]
-```
+`makeUIView` builds the list at zero frame, flips it and puts it in the host. `ConversationListView.fitList` writes the list's `bounds.size` and `center` when they differ; `updateUIView` calls it first, then hands over rows, insets and offset requests, and the host's `layoutSubviews` calls it too, then records the host figures for `LayoutWatch` (numbers only).
 
 #### List host data flow
 
-```mermaid
-flowchart LR
-  SwiftUI["SwiftUI layout"] -->|"sets frame"| Host["ConversationListView (identity transform)"]
-  Host -->|"layoutSubviews: bounds.size and center, only when different; bounds.origin kept"| List["ConversationCollectionView (scale 1, -1)"]
-  List -->|"layout attributes: bounds, center, transform"| Cells["ConversationCell (scale 1, -1)"]
-  Coordinator["ConversationList.Coordinator"] -->|"rows, insets, offset"| List
-  Host -->|"host pass, host size, window size, safe area, in transition"| Watch["LayoutWatch"]
-  List -->|"pass, offset set"| Watch
-```
+| From | What | To |
+| --- | --- | --- |
+| SwiftUI layout | sets the frame | `ConversationListView` (identity transform) |
+| `ConversationListView` | in `layoutSubviews`, `bounds.size` and `center`, only when different; `bounds.origin` is kept | `ConversationCollectionView` (scale 1, -1) |
+| `ConversationList.Coordinator` | rows, insets, offset | `ConversationCollectionView` |
+| `ConversationCollectionView` | layout attributes: bounds, center, transform | `ConversationCell` (scale 1, -1) |
+| `ConversationListView` / `ConversationCollectionView` | host pass, host size, window size, safe area, in transition / pass, offset set | `LayoutWatch` |
 
 | Port | Contract |
 | --- | --- |
@@ -233,14 +158,7 @@ flowchart LR
 
 #### List host state
 
-```mermaid
-stateDiagram-v2
-  [*] --> Unsized: host made, list at zero size
-  Unsized --> Fitted: host pass with a non-zero size
-  Fitted --> Stale: SwiftUI changes the host size
-  Stale --> Fitted: host pass writes the list's size and center
-  Fitted --> Fitted: host pass, nothing differs, nothing written
-```
+Not a state machine: the three words say how the size of the list compares with that of the host at that moment, and nothing remembers them.
 
 | Event | Unsized | Fitted | Stale |
 | --- | --- | --- | --- |
@@ -263,13 +181,7 @@ Tests: `NewestFirstListTests` (arithmetic, entrance rows), `ConversationScrollUI
 
 Botの直接会話の行は、読取専用の分身への問い合わせ（[契約](../conversation/fork-inquiry.md#records-and-display-spec-items-56)「Records and display」）の問い合わせ・途中の言葉・答え・中継のとき、任意の`seat:{kind:'fork',fork_id}`を持つ（中継行はさらに`in_reply_to`）。`seat`の無い行は本席の行で、表示は従来と同じ。旧本体は両方のキーを送らない。
 
-```mermaid
-flowchart LR
-  Body["GET T/messages・SSE後のGET<br/>行に seat?:{kind,fork_id}、中継行に in_reply_to?"] --> Decode["TimelineMessage<br/>seat: MessageSeat? を kind だけ読む<br/>不正な型・欠落・nullは kind=nil、行の取得は失敗しない"]
-  Decode --> IsFork["TimelineMessage.isFork<br/>seat.kind == fork"]
-  IsFork -->|true| Badge["MessageRow の時刻行の先頭に<br/>ForkSeatBadge「分身」（カプセル＋arrow.triangle.branch）"]
-  IsFork -->|false・無し・未知のkind| Plain["従来の行（変更なし）"]
-```
+流れの図：[module.c4](module.c4) の`apple_rows`。
 
 | 項目 | 規則 |
 | --- | --- |
@@ -294,22 +206,9 @@ flowchart LR
 
 ## 送信・受付・配送
 
-```mermaid
-flowchart TD
-  Send["送信可能・宛先検査"] --> Save["本文trim・画像・宛先を退避<br/>draftと添付を空にする"]
-  Save --> Local["timeline.beginSend<br/>受付確認中の仮行・末尾移動"]
-  Local --> Access["AppStore.authorizeAIUse"]
-  Access --> Post["BellAPI.sendMessage<br/>BackgroundMessageSendでPOST T/messages"]
-  Post --> ID["Roomはack.id / Botはack.deliveryId<br/>空や欠損は失敗"]
-  ID --> Accepted["acceptSend<br/>受付済み・反映待ち"]
-  Accepted --> Load["activeなら会話と共通一覧を取得"]
-  Load --> Received["履歴に同じ受付IDが到着<br/>仮行を除去・履歴の配送状態を表示"]
-  Access -->|"失敗"| Failure["失敗の3経路<br/>正本は状態と同期の送信図"]
-  Post -->|"失敗・取消・期限終了"| Failure
-  ID -->|"応答不正"| Failure
-```
+流れの図：[module.c4](module.c4) の`apple_send`。
 
-失敗の経路は[状態と同期の送信図](state-and-sync.md#送信停止取消途中失敗)を正本とし、ここでは複製しない。要点は3つに分かれる。`authorizeAIUse`の認証失敗は入力を戻して`requireLogin`し、loadしない（[send](../../../../ios/BellBot/BellBot/Views/ConversationView.swift#L764)）。その他の事前失敗は入力を戻し、結果不明かどうかを問わずactiveならloadしてエラーを表示する（同772行）。POSTとackの失敗だけが`SendFailureReconcileObservation`を通り、activeかつ結果不明の時にloadする（同792行）。
+失敗の経路は[状態と同期の送信の節](state-and-sync.md#送信停止取消途中失敗)を正本とし、ここでは複製しない。要点は3つに分かれる。`authorizeAIUse`の認証失敗は入力を戻して`requireLogin`し、loadしない（[send](../../../../ios/BellBot/BellBot/Views/ConversationView.swift#L764)）。その他の事前失敗は入力を戻し、結果不明かどうかを問わずactiveならloadしてエラーを表示する（同772行）。POSTとackの失敗だけが`SendFailureReconcileObservation`を通り、activeかつ結果不明の時にloadする（同792行）。
 
 本文は元の送信文＋送信中の新しい入力、画像は元の画像＋新しい画像の順に復元する。宛先は送信前に消さない。`SendFailureReconcileObservation`はload呼出しと実HTTP成功を区別して記録する。自動POST再送はない。
 
@@ -321,24 +220,13 @@ flowchart TD
 
 契約はWebと[配送](../conversation/delivery.md)に同じ。Appleは`Delivery.deliveryTracking`と直接行の`TimelineMessage.deliveryTracking`を任意で読む。`DeliveryTracking`の復号は失敗せず、型違い・欠落はfieldなしになる。
 
-```mermaid
-flowchart TD
-  Row["outgoing行のstatus == failed"] --> Routing{"routing.failed"}
-  Routing -->|"はい"| Failed["配達失敗（赤）"]
-  Routing -->|"いいえ"| Direct{"直接delivery あり"}
-  Direct -->|"はい"| Own{"自分のdeliveryTracking が<br/>schema・admission・completion全一致"}
-  Direct -->|"いいえ（部屋）"| Each{"failed宛先が1件以上で<br/>全failed宛先のdeliveries[i].deliveryTrackingが全一致"}
-  Own -->|"はい"| Neutral["中立表示（赤なし）<br/>直接「受付済み・完了未確認」<br/>部屋「完了未確認の宛先あり」"]
-  Each -->|"はい"| Neutral
-  Own -->|"いいえ"| Failed
-  Each -->|"いいえ"| Failed
-```
+流れの図：[module.c4](module.c4) の`apple_rows`。
 
 | 関数 | 入力→出力 |
 | --- | --- |
 | `DeliveryTracking.init(from:)` / `isAcceptedCompletionUnknown`（`Core/Models.swift`） | 不正な値でも失敗せずnil fieldになる。3値が`bellteam.delivery-tracking.v1`・`accepted`・`unknown`のときだけ真 |
-| `TimelineMessage.completionUnknown`（同） | 上の図の判定。routing.failedは偽、直接は自分のtuple、部屋は`deliveries[]`のfailed宛先全員のtuple。部屋のトップレベル`deliveryTracking`は読まない。`status`は変えない |
-| `MessageRow.statusLabel`・時刻行の色（`Views/ConversationView.swift`） ← `ConversationContent` | statusがfailedで`completionUnknown`なら、`isRoom`（会話対象が部屋）に応じて上の文言にし、赤にしない。running/queued/delivered/stoppedの扱いは変えない |
+| `TimelineMessage.completionUnknown`（同） | 受付済み・完了未確認の判定。status が failed の行だけを見る。routing.failedは偽、直接は自分のtuple、部屋は`deliveries[]`のfailed宛先全員のtuple。部屋のトップレベル`deliveryTracking`は読まない。`status`は変えない |
+| `MessageRow.statusLabel`・時刻行の色（`Views/ConversationView.swift`） ← `ConversationContent` | statusがfailedで`completionUnknown`なら、`isRoom`（会話対象が部屋）なら「完了未確認の宛先あり」、直接なら「受付済み・完了未確認」にし、赤にしない。running/queued/delivered/stoppedの扱いは変えない |
 
 Appleには失敗理由の行がなく、他にfailedを配達失敗として読む所もない（Macも同じ`ConversationView`）。呼び出し元は`PendingSend.message`だけが`TimelineMessage`を直接組み、新fieldは既定nilのまま。
 
@@ -346,33 +234,13 @@ Appleには失敗理由の行がなく、他にfailedを配達失敗として読
 
 契約は[rooms.md](../conversation/rooms.md)の「一回の送信は一行」と画面の契約が正本。畳むのはサーバーで、Appleは届いた1行を描くだけ。新しい状態は持たない（行の更新は通常の再取得で届く）。
 
-```mermaid
-flowchart LR
-  Row["部屋の行 deliveries[]（target・name・delivery・to_seat・deliveryTracking）"] --> Send["TimelineMessage.roomSend"]
-  Send -->|"nil（直接の行・宛先1件・nameなし）"| Plain["従来の表示"]
-  Send --> Head["名前の行: A、B、C宛て／4件以上は A、Bほか2人宛て（折返し）"]
-  Send --> Lines["吹き出しの下: failed（赤）・unknown・完了未確認・stopped の組ごとに1行"]
-  Lines -->|"1行以上"| Time["時刻だけ（全体状態は出さない）"]
-  Lines -->|"0行"| Status["時刻 · 行の delivery"]
-```
+流れの図：[module.c4](module.c4) の`apple_rows`。
 
 ## 返信（reply_to）
 
 契約・サーバー側の図は[reply.md](../conversation/reply.md)が正本。Appleは「選んだ1行へ返信する」「引用を描く」「引用を押して元へ移る」だけを持ち、引用は`item.reply_to`の保存済みsnapshotからだけ描く（読込済みの行から組み直さない）。範囲選択の引用は同ページ「Quoting a selected part」（a273）の契約に従う。
 
-```mermaid
-flowchart TD
-  Pick["吹き出しの右下の小さな3つのアイコン（返信／転送／コピー。MessageRow.BubbleActions。返信はスワイプと選択メニューと同じ入口）<br/>または行を左へスワイプ（iPhone/iPad。セルのUIKit pan、横が縦の1.5倍超の左ドラッグだけ。指に付いて動き、右に返信の矢印、56pt超で確定→行全体への返信。Macは付けない）<br/>または本文を長押し（Macはドラッグ）で選ぶ→選択メニューの「返信」（行全体）/「引用して返信」（選んだ文字）<br/>MessageRow.replySwipe / MessageText.customActions ← TimelineMessage.isQuotable<br/>本文の無い行（画像だけ）はバブルのcontextMenu「返信」"] --> Snap["ConversationContent.startReply(selection?)<br/>ReplyReference(quoting:) で送信者・本文（選択ならその文字）300字・画像の有無を写す<br/>replyingTo に保持"]
-  Snap --> Bar["composerの replyBar「<送信者>への返信」＋1行＋×（取消でreplyingTo=nil）"]
-  Bar --> Send["send(): reply を退避→replyingTo=nil<br/>beginSend(replyTo:) の仮行に同じ引用を載せる<br/>SendMessageBody.reply_to = reply.id、選択なら reply_quote.text = 選んだ文字全体（start は送らない）"]
-  Send -->|"POST T/messages {message, reply_to}"| Server["本体（契約 reply.md）"]
-  Send -->|"事前失敗・POST失敗"| Restore["restoreUnconfirmedSend(reply:)<br/>入力と一緒に返信の相手も戻す"]
-  Server --> History["GET T/messages の行に reply_to<br/>TimelineMessage.replyTo: ReplyReference?"]
-  History --> Quote["MessageRow の吹き出し先頭に ReplyQuote<br/>available=true: 送信者・本文2行・押せる / false: 固定「元のメッセージを表示できません」押せない / false かつ part: 選んだ文章と固定行・押せない"]
-  Quote -->|"押す: onJump(id)"| Jump["ConversationContent.jump(to:)<br/>読込済みに無ければ before で過去を足す（進まなければ止める）"]
-  Jump -->|"見つからない"| NotFound["error「元のメッセージは見つかりません。」"]
-  Jump -->|"ある"| Scroll["ConversationJump(id, revision, flashesBubble) → ConversationList.Coordinator.requestJump<br/>行が入り次第 scrollToItem(中央) → 元の行を作り直し、部分引用は本文の該当部分を2秒光らせ（MarkdownHighlight）、全体返信は吹き出しを光らせる"]
-```
+流れの図：[module.c4](module.c4) の`apple_send`。
 
 | 関数・値 | 規則 |
 | --- | --- |
@@ -409,16 +277,7 @@ flowchart TD
 
 契約は[image-original](../conversation/image-original.md)。履歴の`image_urls[i]`が原寸のバイト列で、保存名は`{id}.{ext}`（URLの末尾）、型は拡張子から決める。新しい保存や取得の経路は持たず、表示で取得済みのバイト列（`ConversationImageCache`）を使う。
 
-```mermaid
-flowchart TD
-  Tap["吹き出しの画像を押す → MessageImageGallery（全画面・黒）"] --> Page["ZoomableAuthenticatedImage<br/>原寸を復号して ZoomableImage（UIScrollView）に載せる"]
-  Page --> Zoom["ピンチ・ダブルタップ（1x↔3x、押した点を固定）・拡大中のドラッグで移動、1x〜8x<br/>Macは「−」「＋」ボタン（1.5倍ずつ）。拡大していない間の横スワイプは頁送り"]
-  Tap --> Bar["上の帯: 閉じる・n/m・ダウンロード・保存（iPhone/iPadのみ）・共有"]
-  Bar -->|"ダウンロード"| File["fileExporter: ImageFileDocument（保存名・型）→ ファイルへ"]
-  Bar -->|"保存"| Photos["PHPhotoLibrary.performChanges: 原寸のまま追加（追加だけの許可 NSPhotoLibraryAddUsageDescription）"]
-  Bar -->|"共有"| Share["一時ファイル（保存名のまま）→ UIActivityViewController（LINE・メールなど）"]
-  File & Photos & Share --> Status["結果の一行を2秒: ダウンロードしました / 写真に保存しました / 共有しました / できませんでした（取り消しは何も出さない）"]
-```
+流れの図：[module.c4](module.c4) の`apple_images`。
 
 | 項目 | 規則 |
 | --- | --- |
@@ -434,15 +293,7 @@ flowchart TD
 
 契約は[forward](../conversation/forward.md)。クライアントは「どの発言か」の識別子だけを送り、本文はサーバーが元の発言から組む。他のアプリからの共有拡張（`share`）は次の節。
 
-```mermaid
-flowchart TD
-  Pick["本文を長押しして選ぶ → 選択メニューの「転送」（行全体）<br/>画像だけの行はバブルのcontextMenu<br/>MessageText.customActions ← TimelineMessage.isForwardable"] --> Sheet["ForwardSheet（.sheet）<br/>プレビュー・転送先（Bot→部屋、8件超は検索）・コメント（任意）"]
-  Sheet --> Send["SendMessageBody{message: コメント, forward:{source:{kind,id}, message_id}}<br/>POST 転送先 T/messages（authorizeAIUse → BellAPI.sendMessage）<br/>部屋はmode省略（デフォルト宛先）で送る"]
-  Send -->|"成功"| Done["「転送しました（転送先）。」"]
-  Send -->|"404 / 415 / 400 / その他"| Words["ForwardSheet.failureMessage: 言葉で出す（サーバーの文言は出さない）"]
-  Server["本体: 元の発言を引いて message と origin を保存"] --> History["GET T/messages の行に origin"]
-  History --> Row["TimelineMessage.origin: MessageOrigin<br/>MessageRow.originBody: 「転送」/「共有」の印・転送元と時刻・コメント・内容（引用ブロック）"]
-```
+流れの図：[module.c4](module.c4) の`apple_forward`。
 
 | 項目 | 規則 |
 | --- | --- |
@@ -459,19 +310,7 @@ flowchart TD
 
 他のアプリの共有シートに「BellTeam」を出す（テキスト・URL・画像）。契約は[forward](../conversation/forward.md)の`share`。拡張は別プロセスなので、アプリの接続先とログインを、共有Keychainの1項目で受け取る（オーナー承認済み。標準のApp Group/共有Keychain方式で、中身はCloudflare Accessのクッキーと接続先URL）。拡張からはログインしない。
 
-```mermaid
-flowchart TD
-  App["BellTeamアプリ: AppStore.publishShareCredentials<br/>接続先設定・ログイン（syncCookies）・購読の変化・ログアウトで呼ぶ"] -->|"ShareCredentials.save: JSON 1項目（serverURL, Cookieヘッダー, クッキー期限, 購読期限）<br/>kSecAttrAccessGroup = BellTeamKeychainGroup"| Keychain["共有Keychain（同じチーム・同じアプリ）"]
-  App -->|"接続先なし・ログアウト"| Clear["ShareCredentials.clear"]
-  Other["他のアプリの共有シート: テキスト・URL・画像"] --> Ext["ShareExtension: ShareViewController → ShareView"]
-  Ext --> Load["ShareLoader.load: NSItemProviderからテキスト/URL(http・https)/画像を1つずつ読む<br/>画像10枚・合計40MiBまで。ファイルは「まだ共有できません」（本体の対応が本番に出るまで）"]
-  Keychain -->|"ShareCredentials.load"| Client["ShareClient(credentials)"]
-  Ext --> Client
-  Client -->|"validate: クッキー期限切れ→案内して止まる"| Dest["GET /api/bots・/api/rooms → 送り先（Bot→部屋）"]
-  Client -->|"requireAccess: GET /api/subscription が developer か、購読の期限が有効"| Post["POST 送り先 T/messages<br/>{message: コメント, share:{text,urls}, images:[{mime,data}]}"]
-  Post --> Done["「送りました（送り先）。」"]
-  Client -->|"別ホストが応答・401・403"| Expired["「ログインの期限が切れています。BellTeamのアプリを開いて、ログインし直してください。」"]
-```
+流れの図：[module.c4](module.c4) の`apple_share`。
 
 | 項目 | 規則 |
 | --- | --- |
@@ -488,6 +327,8 @@ flowchart TD
 
 ## 個別停止・再起動・端末画面・書出し
 
+流れの図：[module.c4](module.c4) の`apple_stop`・`apple_screen`・`apple_export`。
+
 | 操作 | 受付・完了・失敗・後始末 |
 | --- | --- |
 | 個別停止 | Bot会話は対象queueにrunning/queuedがある時。ルームは参加者だけ、表示queueの同じBotの最初の該当行だけにボタン。stoppingBotIDがある間は次の停止を抑止。`POST /api/bots/:id/stop`の202/stop_sentは送付済み、200/interruptedかつsessionPreserved=trueは確認済み。Bot IDも照合する |
@@ -502,35 +343,21 @@ flowchart TD
 
 契約は [workspace](../workspace/README.md) の `workspace-panel`。アプリは薄い枠だけを持ち、閲覧・編集・Diff はサーバー配信のパネルが行う。
 
-```mermaid
-flowchart LR
-  Folder["右上のフォルダ（regular=DesktopWorkspaceView のツールバー、compact=ConversationView のツールバー。メンバー=その Bot、部屋=botId なし）"] --> Req["WorkspaceRequest(path nil)"]
-  Link["MessageText の絶対パス（2区間以上、本文・`コード`、fenced 除く）→ bellworkspace://open?path="] --> Req
-  Req --> Sheet["WorkspacePanelView（compact=sheet / regular=DesktopInspector）"]
-  Sheet -->|"POST /api/workspace/panel-ticket {botId?, roomId?, path?}（BellAPI.workspacePanelURL。部屋は roomId＝部屋の ID、botId なしで、サーバーが部屋の全メンバーのタブをまとめて出す。旧サーバーは roomId を無視する）"| Srv["サーバー（30秒・単発の ticket → openPath）"]
-  Sheet -->|"serverURL + openPath"| Web["WKWebView（store.webDataStore。パネルの HttpOnly cookie は /api/ 限定）"]
-  Web -->|"別ホストのリンク"| Sys["システムのブラウザ"]
-```
+流れの図：[module.c4](module.c4) の`apple_workspace`。
 
 - 表示先は `horizontalSizeClass`で決まる：compact（iPhone、iPad の狭い分割）は `ConversationView` の `.sheet`。regular（Mac Catalyst・iPad）は `DesktopWorkspaceView` が `onOpenWorkspace` を `ConversationView` へ渡し、ワークスペースボタン（`macwindow`、ツールバーの `sidebar.right` の隣）と本文のパスリンクが `workspaceRequest` を立てて `DesktopInspector`（本物の右ペイン、1:1もルームも）に出す。右ペイン上端のツールバーは `macwindow`（ワークスペースの開閉）と `sidebar.right`（右ペインの開閉）の2アイコンだけで、分節ピッカーは持たない。ワークスペースを右ペインで開いている間は詳細列のナビゲーションバーを隠して（ワークスペースの上に空の帯を作らない）、会話列の上端の見出し行（`PaneBar`：S2 だけ `sidebar.left`、名前、`macwindow`（閉じる）、書き出し、詳細（iPad のみ））が代わりを持つ。`sidebar.right` はその間出ない。ワークスペースの「閉じる」はプロフィールへ戻り、画面はプロフィールの「Botの画面を見る」から開いて「プロフィールに戻る」で戻る。`workspaceRequest` は会話（`ChatTarget`）ごとに `workspaceByTarget` へ控え、会話を替えて戻るとその会話のワークスペース（パスと `tab`）を開き直す。メンバー一覧を開くための `sidebar.left` で閉じた場合は控えを残し、手動で閉じる（`macwindow` の再押下・パネルの「閉じる」）とその会話の控えは消え、勝手には開かない（開き直しはパネルの ticket を取り直すため、パネル内で利用者が切り替えたタブは戻らず、開いた時の `tab` になる）。幅：Mac は右ペインが開いていれば会話と半分ずつ（ルームもワークスペース表示中は半分）、iPad は下の S2（幅広ワークスペース）で `.inspectorColumnWidth` を 380/640/800 にして会話とほぼ半分ずつにする（固定幅。GeometryReader で測らない）。別のパスを押すと `WorkspaceRequest` が替わり、`.id(request.id)` で開き直る。
 
 ### iPad 幅広ワークスペースの状態遷移（S2）
 
-`DesktopWorkspaceView` だけが持つ。`wideWorkspace` ＝ iPad（Mac Catalyst を除く）かつ regular かつ `selectedTab == 0` かつ `inspectorVisible` かつ `workspaceRequest != nil`。`sidebarBeforeWorkspace` は S2 の間だけ非 nil（戻す先の `columnVisibility`）。
+`DesktopWorkspaceView` だけが持つ。`wideWorkspace` ＝ iPad（Mac Catalyst を除く）かつ regular かつ `selectedTab == 0` かつ `inspectorVisible` かつ `workspaceRequest != nil`。`sidebarBeforeWorkspace` は S2 に入る前の `columnVisibility`（戻す先）。
 
-```mermaid
-stateDiagram-v2
-  S0: S0 左一覧あり・右ペイン閉
-  S1: S1 左一覧あり・右ペイン=プロフィール
-  S3: S3 左一覧を畳んだ（利用者）・ワークスペースなし
-  S2: S2 左一覧を自動で畳む・会話50%+ワークスペース50%（レールは右端 rail=right）
-  S0 --> S2: macwindow / パスリンク（saved=現在の columnVisibility、detailOnly へ）
-  S1 --> S2: 同上
-  S3 --> S2: 同上
-  S2 --> S0: sidebar.left を押す（saved 破棄、一覧を開く、ワークスペースを閉じる）
-  S2 --> S1: macwindow で閉じる（プロフィールへ。columnVisibility=saved）
-  S2 --> S1: 別の会話へ替える（元の会話へ戻ると控えから S2 に戻る）・regular→compact・selectedTab≠0（wideWorkspace が偽になり columnVisibility=saved）
-```
+状態の図：`apple-wide-workspace`（[wide-workspace.machine.json](../../../../ios/BellBot/BellBot/Views/wide-workspace.machine.json)）。`wide`がS2、`normal`がそれ以外。
+
+| 操作 | 前 → 後 |
+| --- | --- |
+| `macwindow`・パスリンク | S0（左一覧あり・右ペイン閉）・S1（右ペイン=プロフィール）・S3（利用者が左一覧を畳んだ） → S2（左一覧を自動で畳む。会話とワークスペースが半分ずつ、レールは右端 rail=right） |
+| `sidebar.left` | S2 → S0（控えを捨て、一覧を開き、ワークスペースを閉じる） |
+| `macwindow`で閉じる・別の会話へ替える・regular→compact・`selectedTab`≠0 | S2 → S1など（左一覧は元の表示に戻る。元の会話へ戻ると控えから S2 に戻る） |
 
 - 行き止まりが無い根拠：S2 を成立させる条件（regular・tab 0・右ペイン表示・workspaceRequest）のどれが崩れても `onChange(of: wideWorkspace)` が `columnVisibility` を saved に戻す。S2 の間は `detailOnly` のナビゲーション左上にシステムの切替が出ない（シミュレーターで実測）ため、会話列の見出し行に自前の `sidebar.left`（`conversation-sidebar`）を置く。押すと saved を捨て、`workspaceRequest` を nil にして `columnVisibility = .all` に戻す（S2 → S0）。端のスワイプなどでシステムが開いた場合も `columnVisibility != .detailOnly` を検知して S2 を抜ける（3 列に潰れない）。出口はすべてこの端末内の操作か size class の変化で、外部の応答を待たない。
 - iPad の右ペインを `GeometryReader` で測って幅を決めてはならない：幅が動くたびに `ConversationView` が作り直され、長い会話（1000 行超）の `machineFolded` が毎回走って scene-update watchdog（0x8BADF00D）になった（build 240、iPad13,16 の実クラッシュで確認）。
@@ -539,7 +366,7 @@ stateDiagram-v2
 - 右ペインのワークスペースは `WorkspaceRequest.tab`（例 `browser`）をパネル URL のクエリ `tab` へ足す。ブラウザの初回セッション通知（[state-and-sync](state-and-sync.md)）が `tab=browser` で自動的に開く。
 - 会話の行は `UIHostingConfiguration` のセルで、環境値を引き継がない。`openWorkspacePath` は `ConversationView` が行の中身へ明示的に渡す（渡さないと本文のパスがリンクにならない。build 241 の不具合）。
 - `rail=right` は `WorkspacePanelView(rail:)` がパネル URL のクエリへ足す（iPad のみ。サーバー側が無視しても害は無い）。
-- 状態は `WorkspacePanelView.Phase`（読込中・表示・失敗＋理由＋再試行）だけ。失敗は ticket 取得の通信・応答不正・WebView の読込失敗で、再試行は ticket を取り直す。ディスクに保存する状態は増やさない。
+- 状態は `apple-workspace-panel`（[workspace-panel.machine.json](../../../../ios/BellBot/BellBot/Views/workspace-panel.machine.json)：読込中・表示・失敗＋理由＋再試行と、ページのprocessが落ちた後の1回だけの自動の開き直し）だけ。失敗は ticket 取得の通信・応答不正・WebView の読込失敗で、再試行は ticket を取り直す。ディスクに保存する状態は増やさない。
 - 右ペイン（regular幅：Mac・iPad）だけ、表示済みのパネルの画面（WKWebView）を会話ごとに最大2つメモリに残し、同じ会話へ戻った時はticketを取り直さずそのまま出す。残す時のキーは Bot・ルーム・rail と有効な表示言語（`AppLanguage.locale`）で、言語を変えた後は前の言語で読んだ画面を出さず読み直す（[workspace](../workspace/README.md)「パネルの表示言語」）。iPhoneのsheetは従来どおり。
 
 | 残した画面の状態 | 出来事 | 次 |
@@ -557,7 +384,7 @@ stateDiagram-v2
 捨てる時は `stopLoading`、delegate解除、画面から外し、`about:blank` を読んで接続とメディアを止める（画面に出ている物は閉じずに保持だけをやめる）。画面外の画面はwindowから外す（`document.hidden` がtrueになりストリームが止まる。透明化では止まらない）。delegateは残した項目が強く持つ。ページのクロージャはページを弱く持ち、画面が外れる時（`dismantleUIView`→`PanelWebCache.release`）に画面を掴まないものへ替える。残していないページ（sheet、読込中に閉じた物）はその場で閉じる。
 
 アプリの再起動で持ち越さない。パネルのセッションCookieは会話に紐づかないので、複数の画面で共有できる。
-- App header (contract: [workspace](../workspace/README.md) "App frames"). `BellAPI.workspacePanelURL` appends `close=1` when the ticket says `hostClose`; `WorkspacePanelFrame` (Core/WorkspacePanel.swift) judges addresses against the opened page's origin, and `WorkspacePanelView` hides its navigation bar (title and 閉じる) only while `phase == .ready` and the page on show is the panel with `close=1` and status < 400. Loading, failure, a dead web process, any other page and servers without `hostClose` keep the header. A kept side-pane page is judged again when shown. In the sheet the hidden header leaves a 16 pt inset in the panel's background colour, so the rounded corners do not clip the panel's buttons. The web view runs to the bottom edge (only the container safe area is ignored, so the keyboard still pushes it up) with the scroll view's automatic inset off, because the served page has no `viewport-fit=cover`. The sheet has interactive dismissal disabled: a downward drag belongs to the page (the live browser scrolls with it) and the sheet closes with the panel's button or 閉じる. A main-frame navigation to `/api/workspace/panel/close` is cancelled and runs what 閉じる ran (`onClose` / `dismiss`); the same address from an iframe or a new window is cancelled and does nothing.
+- App header (contract: [workspace](../workspace/README.md) "App frames"). `BellAPI.workspacePanelURL` appends `close=1` when the ticket says `hostClose`; `WorkspacePanelFrame` (Core/WorkspacePanel.swift) judges addresses against the opened page's origin, and `WorkspacePanelView` hides its navigation bar (title and 閉じる) only while the state is `page.ready` and the page on show is the panel with `close=1` and status < 400. Loading, failure, a dead web process, any other page and servers without `hostClose` keep the header. A kept side-pane page is judged again when shown. In the sheet the hidden header leaves a 16 pt inset in the panel's background colour, so the rounded corners do not clip the panel's buttons. The web view runs to the bottom edge (only the container safe area is ignored, so the keyboard still pushes it up) with the scroll view's automatic inset off, because the served page has no `viewport-fit=cover`. The sheet has interactive dismissal disabled: a downward drag belongs to the page (the live browser scrolls with it) and the sheet closes with the panel's button or 閉じる. A main-frame navigation to `/api/workspace/panel/close` is cancelled and runs what 閉じる ran (`onClose` / `dismiss`); the same address from an iframe or a new window is cancelled and does nothing.
 - `WorkspacePathLinks.linkify`（`Core/WorkspacePanel.swift`）は `\.openWorkspacePath` が設定された `MessageText` だけで効く（会話の画面。それ以外の `MessageText` は従来どおり）。
 - 試験：`WorkspacePathLinksTests`。右ペインの見え方（Mac・iPad）と実サーバーでの表示は未確認。
 
@@ -565,15 +392,7 @@ stateDiagram-v2
 
 Contract: [clone-chat](../conversation/clone-chat.md). Only `ConversationView` changes; the right pane is untouched.
 
-```mermaid
-flowchart LR
-  Bots["GET /api/bots clones[] (Bot.clones)"] --> Tabs["tabs すべて / 本体 / 分身N (1:1, clones non-empty)"]
-  Bots --> Picker["room target picker: member + its clones (botId#cloneId)"]
-  Tabs -->|"history reads add &seat=main|cloneId"| Log["timeline"]
-  Tabs -->|"clone tab only: clone_id"| Post["POST /api/bots/:id/messages"]
-  Picker -->|"targets"| Room["POST /api/rooms/:id/messages"]
-  Log --> Rows["speaker header: main = Bot name, clone = member name + app clone label; → 分身N on rows sent to a clone"]
-```
+Flow: `apple_clones` in [module.c4](module.c4).
 
 | State | Event | Next |
 | --- | --- | --- |

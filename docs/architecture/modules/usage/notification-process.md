@@ -14,7 +14,7 @@ Root正本 `/srv/bellteam/bots/bot-7b140b27/docs/notification-update-contract-20
 - bufferの送出は一件のrequest結果を待ってから次を試みる。channelの同時未終端64件をflush自身で超えない。送信を試みる直前にbufferから除き、交換が再び始まった時の未試行分は件数/bytes制限に含めたまま保持する。
 - `src/usage/notifications-dispatcher.mjs:createNotificationsDispatcher` はDTO検証/5method dispatchと4controlを持つ。親の名簿や設定全体を読まない。runtime ChildChannelはquiesce受信時に同期でgateを閉じ、accepted送信待ちを含むdispatchを待ってからusageのquiesceへ入る。resumeは並行して旧quiesce世代を取り消す。
 - `src/notifications-entry.mjs` はruntimeのverifyNotificationsLocks/CreateChildChannelを使い、一度だけready。exit結果のIPC送信完了後のafterControlでchannel.close。親切断の最大60秒回収と固定lock/FDはruntimeが持つ。
-- 起動時の通知適用が`PUSH_RELAY_RESPONSE_INVALID`または`PUSH_RELAY_CONNECTION_FAILED`で失敗した時は、保存済みの設定は有効のまま、`application-features`が同じ`notifications.configure`を30秒から5分の間隔で再適用して機能を戻す（Ownerが設定を保存して世代が変われば止める。その他のcodeは再試行しない）。再適用が成功したら`settings.setError`の`recovered:true`で、その保存設定（同じepoch）の同じcodeの初期化errorだけを消す（別の新しいerrorと編集後の設定は残る）。中継のstatus失敗の診断`diagnostic_log`は、codeに`_HTTP_<状態>_<NOT_JSON|NO_ERROR_CODE|STATUS_SHAPE>`だけを足す（送信の応答が200のJSONでも`accepted:true`が無い時は`_HTTP_200_NOT_ACCEPTED_<NOT_OBJECT|ACCEPTED_MISSING|ACCEPTED_FALSE|ACCEPTED_OTHER>`。接続そのものが失敗した時（fetchの拒否・30秒の時間切れ）は`PUSH_RELAY_CONNECTION_FAILED_<クラス>`で、クラスはNodeのerror code/nameの固定語（ECONNRESET・UND_ERR_CONNECT_TIMEOUT・TIMEOUTERROR等、取れなければUNKNOWN）だけ。素のcodeだけの診断は、この区別を持たない旧版が出したもの）（応答本文・URL・資格・通知内容は残さない）。
+- 起動時の通知適用が`PUSH_RELAY_RESPONSE_INVALID`または`PUSH_RELAY_CONNECTION_FAILED`で失敗した時は、保存済みの設定は有効のまま、`application-features`が同じ`notifications.configure`を30秒から5分の間隔で再適用して機能を戻す（状態は[notifications-apply-retry](../../../../src/usage/notifications-apply-retry.machine.json)。Ownerが設定を保存して世代が変われば止める。その他のcodeは再試行しない）。再適用が成功したら`settings.setError`の`recovered:true`で、その保存設定（同じepoch）の同じcodeの初期化errorだけを消す（別の新しいerrorと編集後の設定は残る）。中継のstatus失敗の診断`diagnostic_log`は、codeに`_HTTP_<状態>_<NOT_JSON|NO_ERROR_CODE|STATUS_SHAPE>`だけを足す（送信の応答が200のJSONでも`accepted:true`が無い時は`_HTTP_200_NOT_ACCEPTED_<NOT_OBJECT|ACCEPTED_MISSING|ACCEPTED_FALSE|ACCEPTED_OTHER>`。接続そのものが失敗した時（fetchの拒否・30秒の時間切れ）は`PUSH_RELAY_CONNECTION_FAILED_<クラス>`で、クラスはNodeのerror code/nameの固定語（ECONNRESET・UND_ERR_CONNECT_TIMEOUT・TIMEOUTERROR等、取れなければUNKNOWN）だけ。素のcodeだけの診断は、この区別を持たない旧版が出したもの）（応答本文・URL・資格・通知内容は残さない）。
 - 通知provider/保存は既PushNotificationsを使用。state配列/端末形式の不正は固定PUSH_STATE_INVALIDで初期化失敗とし、空状態へ置換しない。APNs/relayの既exportと外部callerは保持する。
 - 交換中の別設定保存によるFEATURE_APPLY_FAILEDは、後のready applyError=nullで消さない。共通onStateはapplyErrorがある時だけ設定errorへ投影し、clearは既明示設定applyが持つ。
 
@@ -156,17 +156,6 @@ runtime案のUID1001固定は寿命/協調writerの分離を提供する。同UI
 
 部品の再起動と制限行の状態（a503）:
 
-```mermaid
-stateDiagram-v2
-  [*] --> backoff
-  backoff --> available: ready（running）
-  available --> backoff: 子が落ちた・probe失敗（lost）
-  available --> available: 1800秒続けて元気 → 閉じる合図を1回（このプロセスで未送信なら、他プロセスが残した行のため）
-  backoff --> backoff: 再起動を5回/1800秒 → 制限行を開く（1回だけ）
-  available --> closed: close
-  backoff --> closed: close
-```
-
 | 行（診断） | 入力 | 次 |
 | --- | --- | --- |
 | 無し | 5回目の再起動（1800秒窓） | 開く |
@@ -207,28 +196,13 @@ The wait state is memory only, inside the provider, part of the push's existing 
 
 ### State per device and push
 
-| State \ event | accepted | repeatable failure | other failure | wait elapsed | stopRetries |
-| --- | --- | --- | --- | --- | --- |
-| sending (attempt n of 7) | done | n<7 and not stopped: waiting; else failed | failed | - | keeps sending; no further wait |
-| waiting | - | - | - | sending n+1 | failed (last error) |
-
-```mermaid
-stateDiagram-v2
-  [*] --> sending
-  sending --> done: accepted
-  sending --> waiting: repeatable failure, attempt under 7, not stopped
-  sending --> failed: other failure, attempt 7, or stopped
-  waiting --> sending: wait elapsed
-  waiting --> failed: stopRetries (timer cleared at once)
-  done --> [*]
-  failed --> [*]
-```
+The states are the machine [relay-send](../../../../src/relay-send.machine.json), which `NotificationRelayProvider.post` runs, one per push and device.
 
 `done` and `failed` are terminal, so every push ends without outside help. Process exit or crash while waiting drops the push; a saved update receipt still `pending` is read as `unknown` and never resent (existing rule).
 
 Stopping: `stopRetries` clears any running backoff timer immediately, so a drain never waits for a backoff (only for a POST already in flight, as today; the 60 s quiesce limit is unchanged). `quiesce` and `disconnect` call it on both providers before draining; `resume` calls `resumeRetries` on the current providers only.
 
-`PushNotifications.configure` and `FcmNotifications.configure` retire a provider the same way: detach it, `stopRetries`, await `inflight`, `close`. A retired provider is detached, so `resumeRetries` never re-enables it. With `enabled: false`, `error` is cleared **after** the drain, because a woken push records its failure while draining. FCM retires on OFF and on a relay URL change .
+`PushNotifications.configure` and `FcmNotifications.configure` share the states of [push-provider](../../../../src/push-provider.machine.json) and retire a provider the same way: detach it, `stopRetries`, await `inflight`, `close`. A retired provider is detached, so `resumeRetries` never re-enables it. With `enabled: false`, `error` is cleared **after** the drain, because a woken push records its failure while draining. FCM retires on OFF and on a relay URL change .
 
 Update-push receipts keep their meaning: one row per device holding the final result of that push; `pending` while repeating; `sentAt`/`apnsStatus`/`apnsId` come from the answer that ended it. A repeat is not a new attempt and adds no row.
 

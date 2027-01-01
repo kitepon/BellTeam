@@ -1,0 +1,146 @@
+{
+  "id": "windows-work-graph-connection",
+  "version": "1",
+  "initial": "connecting",
+  "description": "the event stream of the work graph",
+  "states": {
+    "connecting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the first event or a failure comes",
+      "on": {
+        "live": {
+          "target": "live"
+        },
+        "reconnecting": {
+          "target": "reconnecting"
+        },
+        "unreadable": {
+          "target": "unreadable"
+        },
+        "unsupported": {
+          "target": "unsupported"
+        },
+        "failed": {
+          "target": "failed"
+        }
+      }
+    },
+    "live": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the stream drops or goes silent",
+      "on": {
+        "connecting": {
+          "target": "connecting"
+        },
+        "reconnecting": {
+          "target": "reconnecting"
+        },
+        "unreadable": {
+          "target": "unreadable"
+        },
+        "unsupported": {
+          "target": "unsupported"
+        },
+        "failed": {
+          "target": "failed"
+        }
+      }
+    },
+    "reconnecting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when events come again",
+      "on": {
+        "connecting": {
+          "target": "connecting"
+        },
+        "live": {
+          "target": "live"
+        },
+        "unreadable": {
+          "target": "unreadable"
+        },
+        "unsupported": {
+          "target": "unsupported"
+        },
+        "failed": {
+          "target": "failed"
+        }
+      }
+    },
+    "unreadable": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when a readable event comes",
+      "on": {
+        "connecting": {
+          "target": "connecting"
+        },
+        "live": {
+          "target": "live"
+        },
+        "reconnecting": {
+          "target": "reconnecting"
+        },
+        "unsupported": {
+          "target": "unsupported"
+        },
+        "failed": {
+          "target": "failed"
+        }
+      }
+    },
+    "unsupported": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the window is opened again",
+      "on": {
+        "connecting": {
+          "target": "connecting"
+        },
+        "live": {
+          "target": "live"
+        },
+        "reconnecting": {
+          "target": "reconnecting"
+        },
+        "unreadable": {
+          "target": "unreadable"
+        },
+        "failed": {
+          "target": "failed"
+        }
+      }
+    },
+    "failed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the window is opened again",
+      "on": {
+        "connecting": {
+          "target": "connecting"
+        },
+        "live": {
+          "target": "live"
+        },
+        "reconnecting": {
+          "target": "reconnecting"
+        },
+        "unreadable": {
+          "target": "unreadable"
+        },
+        "unsupported": {
+          "target": "unsupported"
+        }
+      }
+    }
+  }
+}

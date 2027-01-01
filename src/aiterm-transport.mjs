@@ -3,6 +3,8 @@ import { parseLimitText } from './claude-limit-text.mjs'
 import { createHash, randomUUID } from 'node:crypto'
 import { MembersAdmission } from './members-admission.mjs'
 import { configurationError } from './configuration-request.mjs'
+import configurationApply from './configuration-apply.machine.json' with { type: 'json' }
+import { createRunner } from './diagrams/runner.mjs'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -15,6 +17,7 @@ import { returnedExecutionError, returnedWaitFailure } from './execution-error.m
 import { AitermClient, textResult } from './aiterm-client.mjs'
 import { latestThroughlineHandoffContext, NIGHTLY_RESTART_TURNS } from './throughline-context.mjs'
 import { runWaitProcess } from './aiterm-wait-process.mjs'
+import lostWaitMachine from './lost-wait.machine.json' with { type: 'json' }
 import { BotSessionState } from './bot-session-state.mjs'
 import { DeliveryJob } from './delivery-job.mjs'
 import { SeatActivity, SeatTurnWatch } from './seat-activity.mjs'
@@ -25,6 +28,7 @@ import { ACCOUNT_SLOTS, ACCOUNT_HARNESSES, antigravityThirdPartyModel, bareModel
 import { quietSession } from './idle-sessions.mjs'
 import { LaunchGate } from './launch-gate.mjs'
 import { CloneSeats } from './clone-seats.mjs'
+import forkLaunchMachine from './fork-launch.machine.json' with { type: 'json' }
 import { memoryPressure } from './memory-pressure.mjs'
 import { stoppedError } from './bot-execution-errors.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'
@@ -1500,34 +1504,42 @@ export class AitermTransport {
     const inTurn = this.seatHarness(current) === 'claude-code' && !options.reapply && (current.fastMode === true) === (next.fastMode === true)
     let turns = inTurn ? [] : this.activity.of(current.id)
     let applying, applyOptions = options
-    const apply = () => applying ??= Promise.resolve().then(() => {
+    const state = createRunner(configurationApply)
+    const apply = () => applying ??= (state.send({ type: 'BOUNDARY' }), Promise.resolve().then(() => {
       this.requireStopVersion(current.id, version)
       return this.reconfigureNow(current, next, applyOptions, false)
-    })
+    }))
     const pending = (async () => {
       for (;;) {
         await Promise.all(turns.map(turn => (turn.nativeCompletion ?? turn.completion).catch(() => {})))
-        pending.boundaryReady = true
+        state.send({ type: 'BOUNDARY' })
         const ordered = (this.activity.dispatches.get(current.id) ?? Promise.resolve()).then(apply)
         this.activity.dispatches.track(current.id, ordered.then(() => {}, () => {}))
-        try { return await ordered } catch (error) {
+        try {
+          const result = await ordered
+          state.send({ type: 'SETTLED' })
+          return result
+        } catch (error) {
           // configuration-delivery.md (a53): a delivery that reached the CLI before this boundary was seen started a new turn,
           // and Aiterm refused the apply without issuing it. Apply again when the turns running now end; any other failure ends here.
           const running = this.activity.of(current.id).filter(turn => !turn.nativeTerminal)
           // a78: a picker refusal (Aiterm's configure_error) is not a running-turn refusal; it ends here, visible with its reason.
-          if (error?.code !== 'CONFIGURATION_NOT_APPLIED' || error.effect !== 'not_started' || error.refusal || error.aitermErrorCode === 'AGENT_RESUME_REQUIRED' || !running.length) throw error
+          if (error?.code !== 'CONFIGURATION_NOT_APPLIED' || error.effect !== 'not_started' || error.refusal || error.aitermErrorCode === 'AGENT_RESUME_REQUIRED' || !running.length) {
+            state.send({ type: 'FAILED' })
+            throw error
+          }
+          state.send({ type: 'REFUSED_WHILE_TURN_RUNS' })
           process.stderr.write(`BellTeam configuration: not applied while a turn runs, again at its end: ${current.id}\n`)
           turns = running
           applying = undefined
           // The refused request stays terminal under its ID (configuration-requests.md); the next apply is a new request.
           const { requestId: _refused, ...rest } = options
           applyOptions = rest
-          pending.boundaryReady = false
         }
       }
     })()
     pending.deferredSettings = true
-    pending.atBoundary = () => pending.boundaryReady || turns.every(turn => turn.nativeTerminal)
+    pending.atBoundary = () => state.value !== 'waiting_boundary' || turns.every(turn => turn.nativeTerminal)
     pending.applyAtBoundary = apply
     return this.activity.configurationChanges.track(current.id, pending)
   }
@@ -3063,11 +3075,13 @@ export class AitermTransport {
     }
     // Registered before the launch: the fork's MCP calls in its first turn resolve as this Bot's fork (SK01).
     this.activity.forks.set(sessionName, { botId: bot.id, forkId, row })
-    let remote = null, issued = false, receipt, machineSkipped
+    let remote = null, receipt, machineSkipped, seatToClose = false
+    // The states of the launch, and which of them end with the seat closed, are fork-launch.machine.json.
+    const launchState = createRunner(forkLaunchMachine, { actions: { closeSeat: () => { seatToClose = true } } })
     let startupStage = 'setup'
     const native = operationLease(this.client)
     const close = async () => {
-      if (issued) await native.client.call('pty_close', { session_id: sessionName }).catch(error =>
+      if (seatToClose) await native.client.call('pty_close', { session_id: sessionName }).catch(error =>
         process.stderr.write(`BellTeam fork: close failed: ${sessionName}: ${error.message}\n`))
       native.release()
       if (remote) await this.remoteSeats.revoke(sessionName)
@@ -3095,11 +3109,11 @@ export class AitermTransport {
         claudeLogin = remote.claudeLogin
       }
       const launch = await launchWithMachine(args, async plain => {
-        // A fallback attempt refused by check() must not inherit the first attempt's issued.
-        issued = false
+        // A fallback attempt refused by check() must not inherit the first attempt's launch.
+        launchState.send({ type: 'FALLBACK_ATTEMPT' })
         startupStage = 'launch_admission'
         check()
-        issued = true
+        launchState.send({ type: 'LAUNCH_ISSUED' })
         startupStage = 'agent_launch'
         try {
           return await native.client.call('agent_launch', plain, { ...launchOptions,
@@ -3112,11 +3126,13 @@ export class AitermTransport {
       })
       startupStage = 'launch_receipt'
       receipt = launch?.structuredContent
+      if (receipt) launchState.send({ type: 'RECEIPT' })
       // Protects the project folder: only a launch Aiterm proved write-banned counts as a fork.
       if (!receipt?.fork_of?.write_ban || !receipt.wait_process) throw forkUnavailable()
       startupStage = 'acceptance'
       if (remote) await remote.activate?.()
       await onStatus?.('running')
+      launchState.send({ type: 'ACCEPTED' })
     } catch (caught) {
       const error = writable(caught)
       // Aiterm returns its fork_from refusals only as text "aiterm: FORK_*: ..." (no _meta code); they come before any seat.
@@ -3130,12 +3146,12 @@ export class AitermTransport {
       // 409, not 503: the target has nothing to fork (fork.md); a 503 would be recorded as a server outage.
       if (refusal) Object.assign(error, { code: refusal, effect: 'not_started', status: refusal === 'FORK_INVALID' ? 400 : 409 })
       // fork.md "No seat proven". A launch that answered without a receipt may have a seat, so it is closed whatever its effect says.
-      const proven = !receipt && (!issued || startupStage === 'agent_launch' && (requestPhase === 'connect' || unenforceable
+      const proven = launchState.value === 'registered' || launchState.value === 'launching' && (startupStage === 'agent_launch' && (requestPhase === 'connect' || unenforceable
         || error.code === 'SEAT_LAUNCH_ARGUMENTS' || error.effect === 'not_started' || error.effect === 'not_issued'
         || launchRefusal(error.launchRefusal) !== null || authenticationPreflightFailure(error.agentLaunchError) !== null
         || error.launchMeta?.phase === 'vendor_launcher' && error.launchMeta.code === 'AGENT_LAUNCH_NOT_STARTED'))
+      launchState.send({ type: proven ? 'NO_SEAT_PROVEN' : 'FAILED' })
       if (proven) {
-        issued = false
         error.effect = 'not_started'
         if (!forkOutage(error.code)) error.status ??= 409
       } else if (error.code !== 'FORK_UNAVAILABLE' && error.status >= 400 && error.status < 500) {
@@ -3191,6 +3207,7 @@ export class AitermTransport {
         if (remote) await this.remoteSeats.forward({ sessionName, botId: bot.id, terminalId: bot.terminalId, projectRoot: remote.args.cwd,
           launchId: typeof receipt.launch_id === 'string' ? receipt.launch_id : null, cursor: null,
           fork: { parentSessionId: receipt.fork_of.vendor_session_id, forkId } })
+        launchState.send({ type: 'TURN_ENDED' })
         await close()
       }
     })()
@@ -3759,8 +3776,8 @@ export class AitermTransport {
   async #followTurn(receipt, signal, session, job, client) {
     const idle = () => (this.machineStreams.idleFor(session) ?? 0) >= STREAM_IDLE_SETTLE_MS
     let kills = 0 // consecutive lost waits: killed from outside, or the SSH hop
-    let lost = false // a wait was lost and the seat has not been seen alive since
-    let hopAt = null // first lost SSH hop since the seat was last seen
+    const link = createRunner(lostWaitMachine) // none / killed / hop: a wait was lost and the seat has not been seen alive since
+    let hopAt = null // when the SSH hop was first lost, for the log line
     const exit = this.#watchSeatExit(receipt.launch_id, session, client)
     const abandon = new AbortController() // ends the running wait once the CLI is proven gone
     const waitSignal = signal ? AbortSignal.any([signal, abandon.signal]) : abandon.signal
@@ -3776,7 +3793,7 @@ export class AitermTransport {
         // An explicit restart or member removal is the way out of a terminal that never answers: no new read.
         const stopIfClosing = () => { if (job?.seatClosing === true) { job.markStopped(); throw stoppedError() } }
         stopIfClosing()
-        lost = true
+        link.send({ type: hop ? 'HOP_LOST' : 'KILLED' })
         if (hop) hopAt ??= Date.now()
         kills += 1
         // Only once the short delays are used up: the answer may still be unread after an early kill.
@@ -3791,15 +3808,15 @@ export class AitermTransport {
       kills = 0
       let endedWithSeat = false
       if (receipt.launch_id && result.launch_id && receipt.launch_id !== result.launch_id) result = { outcome: 'closed' }
-      else if (lost && (result.outcome === 'timeout' || result.outcome === 'running')) {
+      else if (link.value !== 'none' && (result.outcome === 'timeout' || result.outcome === 'running')) {
         // wait-contract.md "A terminal that comes back without the seat": aiterm-wait only reads records and never says so.
         const seat = await this.#seatAfterLoss(receipt.launch_id ?? result.launch_id, session, signal, client)
         if (signal?.aborted) break
         // A dead seat of this launch is left to the exit check: a turn that ended just before the exit still wins.
-        if (seat === 'there' || deadSeatOf(seat, receipt.launch_id)) { lost = false; hopAt = null }
+        if (seat === 'there' || deadSeatOf(seat, receipt.launch_id)) { link.send({ type: 'SEEN_ALIVE' }); hopAt = null }
         else if (seat) {
           // wait-contract.md "A seat proven gone after a lost link": only a read of this turn's own launch proves it had not ended.
-          endedWithSeat = hopAt !== null && Boolean(receipt.launch_id) && result.launch_id === receipt.launch_id
+          endedWithSeat = link.value === 'hop' && Boolean(receipt.launch_id) && result.launch_id === receipt.launch_id
             && (seat.state === 'relaunched' || seat.state === 'missing' || seat.state === 'hibernated' && seat.reason === 'native_vanished')
           if (endedWithSeat) process.stderr.write(`BellTeam Aiterm: turn ended with the seat (${seat.state}, ${seat.reason ?? 'no reason'}, ${Math.round((Date.now() - hopAt) / 1000)}s after the lost hop): ${session}\n`)
           result = { outcome: 'closed' }

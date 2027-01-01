@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createApprovalBoxExtensionCore } from '../src/approval-box-extension/core.mjs'
-import { keysOf, judgeReceipt, describeAction, UNKNOWN_REISSUE_MS } from '../src/approval-box-extension/operations.mjs'
+import { keysOf, judgeReceipt, describeAction, stepNext, stepState, UNKNOWN_REISSUE_MS } from '../src/approval-box-extension/operations.mjs'
 import { l20Fake, receiptReference } from './helpers/l20-fake.mjs'
 import { validateApprovalsEffect, validateApprovalsEffectResult } from '../src/approval-box-extension-protocol.mjs'
 
@@ -151,4 +151,13 @@ test('L12 phase close: an answered own approval-k plan has its phase main closed
     t += 10 * 60_000; await h.tick()
     assert.equal(h.calls.filter(isClose).length, 2, 'closed once')
   } finally { Object.assign(decision, { status: 'pending', version: 1 }); delete decision.answer }
+})
+
+test('L20 step machine: sent once planned, sent again only when due with the action present, and NOT_DISPATCHED agrees with the saved fields', () => {
+  const due = { type: 'TICK', action: true, issuedAt: 0, now: UNKNOWN_REISSUE_MS }
+  assert.deepEqual(stepNext('planned', { type: 'ISSUE' }), { state: 'issued', send: true })
+  assert.deepEqual(stepNext('issued', due), { state: 'issued', send: true })
+  for (const held of [{ ...due, now: due.now - 1 }, { ...due, action: false }, { ...due, issuedAt: undefined }]) assert.equal(stepNext('issued', held).send, false)
+  for (const invocations of [['a'], ['a', 'b']]) assert.equal(stepNext('issued', { type: 'NOT_DISPATCHED', sends: invocations.length }).state, stepState({ invocations: invocations.slice(0, -1) }))
+  for (const state of ['done', 'removed']) assert.deepEqual(stepNext(state, due), { state, send: false })
 })

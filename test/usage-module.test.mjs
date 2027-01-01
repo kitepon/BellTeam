@@ -12,6 +12,8 @@ import { SecretRequests } from '../src/secret-requests.mjs'
 import { respondHttpError } from '../src/http-errors.mjs'
 import { createUsageApi } from '../src/usage/http-api.mjs'
 import { createApplicationFeatures } from '../src/usage/application-features.mjs'
+import { createRunner } from '../src/diagrams/runner.mjs'
+import applyRetryMachine from '../src/usage/notifications-apply-retry.machine.json' with { type: 'json' }
 import { usageToolHandlers, usageTools } from '../src/usage/mcp-tools.mjs'
 
 async function fixture(t, options) {
@@ -145,4 +147,20 @@ test('usageのMCP公開登録は説明/schemaと全7handlerを持ち、Bot本人
   const own = await usageToolHandlers.get_secret_request({ ...context, args: { requestId: 'r' } })
   assert.equal(own.request.id, 'r')
   await assert.rejects(usageToolHandlers.get_secret_request({ ...context, from: 'bot-b', args: { requestId: 'r' } }), /SECRET_REQUEST_NOT_FOUND/u)
+})
+
+test('every row of the notifications-apply-retry machine', () => {
+  const at = (superseded, events) => {
+    const run = createRunner(applyRetryMachine, { guards: { superseded: () => superseded } })
+    for (const type of events) run.send({ type })
+    return run.value
+  }
+  const applying = ['START_FAILED_TRANSIENT', 'ELAPSED']
+  assert.equal(at(false, []), 'idle')
+  assert.equal(at(false, ['START_FAILED_TRANSIENT']), 'waiting')
+  assert.equal(at(true, applying), 'idle')
+  assert.equal(at(false, applying), 'applying')
+  assert.equal(at(false, [...applying, 'APPLIED']), 'idle')
+  assert.equal(at(false, [...applying, 'FAILED_TRANSIENT']), 'waiting')
+  assert.equal(at(false, [...applying, 'FAILED_OTHER']), 'idle')
 })

@@ -88,3 +88,13 @@ test('gt-tabless-slot an expired Gemini login handover still releases the seat s
   await tab.reconcile()
   assert.equal(released, 1)
 })
+
+test('a notice for an older handover does not clear a newer one', async t => {
+  const e = await setup(t)
+  const id = await e.handover()
+  const reason = () => e.browser.listSessions().find(s => s.sessionId === id).handoffReason
+  await e.browser.completeHandoff(id, () => e.browser.handoffToOwner({ botId: 'bot-a', sessionId: id, reason: 'captcha' }))
+  assert.equal(reason(), 'captcha')
+  await e.browser.completeHandoff(id)
+  assert.equal(reason(), null)
+})

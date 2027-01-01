@@ -156,11 +156,12 @@ final class HarnessAuthenticationTests: XCTestCase {
         let log = RequestLog()
         let flow = makeFlow(log) { _, _ in (200, self.response("waiting", input: true)) }
         try await flow.start()
-        var busyStates: [Bool] = []
-        let observation = flow.$busy.sink { busyStates.append($0) }
+        var steps = 0
+        let observation = flow.machine.objectWillChange.sink { steps += 1 }
         try await flow.poll()
         observation.cancel()
-        XCTAssertEqual(busyStates, [false], "自動照会で入力を無効にしない")
+        XCTAssertEqual(steps, 0, "自動照会で入力を無効にしない")
+        XCTAssertFalse(flow.busy)
         XCTAssertTrue(flow.started)
     }
 

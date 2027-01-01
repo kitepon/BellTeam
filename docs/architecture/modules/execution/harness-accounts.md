@@ -67,27 +67,10 @@ Owner 2026-12-04 19:13-19:16 JST (via Trony): 「アカウントごとにレー�
 
 Views: `execution_delivery_route`, `execution_quota_fallback`, `execution_limit_reset`.
 
-```mermaid
-stateDiagram-v2
-  [*] --> none
-  none --> limited: recordLimit (bound individual or third-party result): until = reset_at, else since + 1 h
-  limited --> limited: another bound result while limited: the row is replaced (new limitId, later until)
-  limited --> none: timer at resetAt (expired)
-  limited --> none: Owner reset (observed limitId matches)
-  none --> none: Owner reset with a stale or repeated observation (no-op)
-```
+The states of one registry row are [`src/account-limit.machine.json`](../../../../src/account-limit.machine.json), which the registry runs on every record and clear.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Home
-  Home --> Fallback: a delivery arrives while its model matches a live account or third-party limit
-  Home --> Fallback: the home turn ends on a bound account or third-party result: record, move the pointer, the continuation re-inputs the text once
-  Fallback --> Fallback: later deliveries while the limit lasts
-  Fallback --> BoundaryWait: next provider selectable while the old seat is busy
-  BoundaryWait --> Fallback: receipt retries after two seconds and the idle check permits a move
-  Fallback --> Home: next idle delivery after the limit is none (expired or reset)
-  Home --> Fallback: that one home try ends on a bound account or third-party result again: record again, the delivery goes to the fallback (continuation as above)
-```
+
+Home or fallback is not a saved state of its own: `accountFallback` derives it at every delivery from the registry and the session's launch record.
 
 Routing contract: `accounts.limitFor('antigravity', '1st', model)` includes the account-wide row for all models and the third-party row only for non-Gemini models. Each row has its own timer and compare-and-clear scope, and existing account-wide rows remain readable. For every member on the shared account, `accountFallback` checks both the saved home and the current fallback step before dispatch; `nextFallback` skips limited steps and keeps Gemini eligible while only the third-party pool is exhausted. Existing idle-boundary moves select the next eligible step without provider input to the limited seat; if an alternative is selectable but the seat is still busy, dispatch answers the existing `BOT_RATE_LIMIT_WAIT` with a two-second retry (or an earlier known reset). The receipt checks the idle boundary again on that retry. When every candidate is limited, the receipt uses the provider reset or the existing account-change release. Accepted work on an existing turn is left running. Routing on a separate remote account uses its own quota evidence; the shared registry does not place holds on it.
 

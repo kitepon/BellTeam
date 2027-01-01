@@ -1,36 +1,10 @@
 # workspace panel: state transitions
 
-Canonical contract and ports: [docs/architecture/modules/workspace/README.md](../../docs/architecture/modules/workspace/README.md). This file owns the panel's client state machine.
+Canonical contract and ports: [docs/architecture/modules/workspace/README.md](../../docs/architecture/modules/workspace/README.md). This file owns the panel's client states.
 
 State: `tabs[]` (files), `special[]` (`browser`, `diff`), `activeSpecial`, `activeTabPath`, `sidebar` (shown/hidden), `rail` (`''` = horizontal top bar, `right` = vertical rail; set once from `?rail=right`, also kept through the ticket exchange redirect).
 
-```mermaid
-stateDiagram-v2
-  [*] --> Empty: panel opens, no tab
-  Empty --> FileTab: pick a file in the tree
-  Empty --> Browser: + / 内蔵ブラウザを開く
-  Empty --> Diff: + / 変更差分を見る
-  FileTab --> FileTab: pick/open another file, click a tab
-  FileTab --> Browser: + / 内蔵ブラウザを開く
-  FileTab --> Diff: + / 変更差分を見る
-  Browser --> FileTab: click a file tab or pick a file
-  Diff --> FileTab: click a file tab or pick a file
-  FileTab --> Empty: x on the last tab
-  Browser --> Empty: x on the last tab
-  Diff --> Empty: x on the last tab
-  FileTab --> FileTab: x on one of several tabs (activates the last remaining tab)
-  Empty --> Empty: card ファイルを見る / + ファイルを選ぶ / ≡ (opens the tree)
-  note right of Empty: Welcome screen with the tree CLOSED; an opened tree fills the width; in a room it starts at the member list
-  Empty --> Browser: card 内蔵ブラウザ
-  Empty --> Diff: card Diff
-  FileTab --> Home: Home button (tabs stay open)
-  Browser --> Home: Home button
-  Diff --> Home: Home button
-  Home --> FileTab: tap a file chip / open a file
-  Home --> Browser: tap the browser chip / card / +
-  Home --> Diff: tap the Diff chip / card / dock row
-  note right of Home: Welcome + changed-files dock, no chip highlighted. The dock exists only on the Welcome (Home or no tab)
-```
+The view states (`empty`, `file`, `browser`, `diff`, `home`) are [view.machine.json](view.machine.json). A pick or an open (tree, chip, card, `+`, dock row) shows what was picked; a close shows the last special tab, else the active file, else `empty`, and a close while in `home` stays there. The tree starts closed on the Welcome.
 
 Invariants (checked by `test/workspace-files.test.mjs` and the jsdom smoke run in the PR):
 
@@ -138,7 +112,7 @@ The apps (Apple, Windows, Android, Linux) have no changed-files UI of their own;
 
 ## Home button
 
-`#homeBtn` (inline house SVG) sits right under `≡` in the top bar and in the right rail. `state.home = true` makes `showActive()` render the Welcome (`pane-empty`, `is-empty`) while `tabs`, `special`, `activeTabPath` and `activeSpecial` are untouched, so nothing is closed and the live-browser socket and session list stay as they were. `curSpecial()` / `curTab()` are what is on screen (empty while Home), so the dock, pills and chip highlight follow the Home state: the changed-files dock shows whatever tab is remembered, and no chip is active. Any activation clears `home`: a chip tap (straight to that tab), `openFile`, `addSpecial` (cards, `+`, dock rows), or a browser 0 -> 1 focus. The button is highlighted whenever the Welcome is showing (Home or no tab at all).
+`#homeBtn` (inline house SVG) sits right under `≡` in the top bar and in the right rail. The `home` view makes `showActive()` render the Welcome (`pane-empty`, `is-empty`) while `tabs`, `special`, `activeTabPath` and `activeSpecial` are untouched, so nothing is closed and the live-browser socket and session list stay as they were. `curSpecial()` / `curTab()` are what is on screen (empty while Home), so the dock, pills and chip highlight follow the Home state: the changed-files dock shows whatever tab is remembered, and no chip is active. Any activation leaves `home`: a chip tap (straight to that tab), `openFile`, `addSpecial` (cards, `+`, dock rows), or a browser 0 -> 1 focus. The button is highlighted whenever the Welcome is showing (Home or no tab at all).
 
 ## Compact chrome (panel + app frames)
 
@@ -267,16 +241,7 @@ Contract: Ink's browser README (`dom_patch`). The panel keeps `base = {seq, html
 
 Contract: [browser-dom-webrtc-hybrid-design.md](/srv/bellteam/bots/bot-7b140b27/docs/browser-dom-webrtc-hybrid-design.md); server side is Ink's `src/browser/` (additive WS messages only). The panel never runs page script: the server sanitises (scripts, `on*`, `javascript:` removed, `<meta CSP script-src 'none'>`, `data-bt-id` tags) and the panel shows the snapshot in an `<iframe sandbox="allow-same-origin">` with no `allow-scripts`. `allow-same-origin` is only there so the panel can attach listeners and scroll the document.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Unknown: connectBrowserSession (resetDom)
-  Unknown --> DOM: renderMode dom
-  Unknown --> Video: renderMode video
-  DOM --> Video: renderMode video (server signal / pill)
-  DOM --> Video: client signal -> send domFallback, switch at once (pinned auto only)
-  Video --> DOM: renderMode dom (pill DOM, or new page under auto)
-  note right of Video: reason in the fallback list and pinned auto -> the pill says 映像 (自動); dom_unsupported -> DOM button disabled
-```
+The render mode states are [render-mode.machine.json](render-mode.machine.json). A fallback reason under `auto` makes the pill say `映像 (自動)`; `dom_unsupported` disables the DOM button.
 
 | Piece | Behaviour |
 | --- | --- |

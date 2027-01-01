@@ -1,0 +1,50 @@
+{
+  "id": "windows-confirm-step",
+  "version": "1",
+  "initial": "idle",
+  "description": "a step that asks once before it acts: leaving the Approval Box, removing the chart connection",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the person asks for the step",
+      "on": {
+        "confirm": {
+          "target": "confirm"
+        },
+        "busy": {
+          "target": "busy"
+        }
+      }
+    },
+    "confirm": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the person says yes or no",
+      "on": {
+        "idle": {
+          "target": "idle"
+        },
+        "busy": {
+          "target": "busy"
+        }
+      }
+    },
+    "busy": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the request has answered or failed, or the panel is opened again",
+      "on": {
+        "idle": {
+          "target": "idle"
+        },
+        "confirm": {
+          "target": "confirm"
+        }
+      }
+    }
+  }
+}
