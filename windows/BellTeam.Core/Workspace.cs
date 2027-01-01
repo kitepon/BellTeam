@@ -535,8 +535,6 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         catch (OperationCanceledException) when (token.IsCancellationRequested) { refresh!.Send("CANCELLED"); return; }
         catch (Exception error)
         {
-            // The lists of a failed read are still owed to the next one.
-            refreshLists |= lists;
             refreshFault = error; refresh!.Send("FAILED");
             // The stream that asked for this read may already be disposed; the machine must leave "reading" either way.
             try { stream.Cancel(); } catch (ObjectDisposedException) { }
@@ -613,6 +611,8 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
                 else { ReturnToProfile(); selection?.Cancel(); Messages.Clear(); ReplyMembers.Clear(); HasMore = false; DraftChanged(); }
             }
         }
+        // A failed read leaves lists unread, and several callers do not show or retry it (resume, a seat answer): the next event reads everything.
+        catch (Exception) when (!token.IsCancellationRequested) { refreshLists = EventLists.All; throw; }
         finally { refreshLock.Release(); }
     }
 

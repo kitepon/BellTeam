@@ -157,6 +157,29 @@ public class EventListsTests
         Assert.Equal([2, 3, 2, 2, 2, 2], server.Reads);
     }
 
+    [Fact]
+    public async Task AReadThatFailedIsHealedByTheNextEvent()
+    {
+        var (workspace, server, changes) = await ConnectAsync();
+        using var _ = workspace;
+        // Android: the app comes back to the foreground and its one read of everything fails; the failure is not shown and the stream is not the reconnect path.
+        workspace.PauseListening();
+        var failing = true;
+        server.Hold = (path, _) => path == "/api/rooms" && Volatile.Read(ref failing) ? Task.FromException(new HttpRequestException("connection lost")) : Task.CompletedTask;
+        await workspace.ResumeListeningAsync();
+        await Until(() => server.Streams == 2);
+        Assert.Equal(0, changes());
+        Volatile.Write(ref failing, false);
+        var before = server.Reads;
+        await server.EventAsync("""{"all":false,"topics":["bots"],"botIds":[],"roomIds":[]}""");
+        await Until(() => changes() == 1);
+        Assert.Equal(before.Select(count => count + 1), server.Reads);
+        // Healed: the next event is limited to its lists again.
+        await server.EventAsync("""{"all":false,"topics":["owner"],"botIds":[],"roomIds":[]}""");
+        await Until(() => changes() == 2);
+        Assert.Equal(before.Select((count, list) => count + (list == 3 ? 2 : 1)), server.Reads);
+    }
+
     private static async Task Until(Func<bool> done)
     {
         for (var turn = 0; turn < 250 && !done(); turn++) await Task.Delay(20);
