@@ -91,6 +91,18 @@ HTTPの機能固有handlerは`http-conversation-api.mjs`（Bot履歴/投稿/queu
 
 `conversation-services.mjs:createConversationServices`は`{root,bots,transport,notifications,aiControl,settings,seatRuntime?,readRemovalStates?}`を受け、同じstore/assets/messenger実体とinitializeを返す。構築時からassetsの初回削除状態読取が始まる。共通組立ては初期案内のinitialize後にこのinitializeを呼び、assets復元完了後にselfTurns/seatTurns/rooms/roomMessengerを受け取る。factoryの構築だけでHTTPやtimerを起動しない。start/stop順はapplication-runtimeが登録する。
 
+## 状態の保存と再起動
+
+状態と遷移は各`*.machine.json`が正本。machineのファイルは保存先を書かないので、保存するものだけをここに挙げる。表に無いものは本体か会話子のメモリだけに置き、そのprocessが終わると消える。
+
+| machine | 保存先 | 再起動後 |
+| --- | --- | --- |
+| conversation-receipt | 直接会話ログの状態行 | ログの最後の値 |
+| machine-request | 保存しない | 機械席のログから作り直す |
+| room-schedule | `schedule.json`の`enabled` | 保存値 |
+| self-turns-follow | 状態はメモリ。読取り位置は`logs/self-turns.json` | 保存した位置から読む |
+| fork-notice | 保存しない | 最初の走査が直接会話ログから未通知を拾う |
+
 ## 保存と実行結果の変換
 
 流れは [module.c4](module.c4) の `conversation_a_save_results`。

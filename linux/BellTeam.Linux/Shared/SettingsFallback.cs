@@ -286,7 +286,7 @@ public sealed partial class SettingsWindow
             if (showSteps)
             {
                 var saved = (latest ?? current)?.Patterns.Any(pattern => pattern.Steps.SequenceEqual(steps)) == true;
-                var active = saved ? RateLimitFallback.ActiveStep(new(steps), accounts) : null;
+                var active = saved ? RateLimitFallback.ActiveStep(new(steps), accounts, catalog) : null;
                 for (var i = 0; i < steps.Length; i++)
                 {
                     var label = StepTitle(i) + "  " + Describe(steps[i], i);
