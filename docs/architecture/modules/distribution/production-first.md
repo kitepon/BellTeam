@@ -22,7 +22,7 @@ The Owner allowed the automatic build on each main merge, for the developer repo
 
 ## Promotion
 
-Input `promote_tag`: the candidate release that was run and checked. It may be older than the newest one. The signed assets are published unchanged:
+`promote-update-catalog.yml`, started by hand with `promote_tag` (the candidate release that was run and checked; it may be older than the newest one) and `result` (where that check is recorded). The signed assets are published unchanged:
 
 1. Download and verify the four assets of the release. Stop if its tag is older than the current Latest (customers' updaters would refuse it).
 2. Point the image tags `latest` and `preview` at its container digest.
