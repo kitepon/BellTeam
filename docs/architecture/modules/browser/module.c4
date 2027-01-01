@@ -26,7 +26,7 @@ model {
     }
     facades = part 'In-process facades' {
       description 'Gemini seat tabs, cookie export and the state of the sidecar runtime'
-      metadata { source ['src/browser/gemini-tab.mjs', 'src/browser/cookie-export.mjs', 'src/browser/runtime-monitor.mjs', 'src/browser/runtime.machine.json'] }
+      metadata { source ['src/browser/gemini-tab.mjs', 'src/browser/gemini-tab.machine.json', 'src/browser/cookie-export.mjs', 'src/browser/runtime-monitor.mjs', 'src/browser/runtime.machine.json'] }
     }
     sidecar = part 'Chromium sidecar' {
       description 'Separate container: one Xvfb and Chromium per profile slot, with its egress rules'
