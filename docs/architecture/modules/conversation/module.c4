@@ -162,6 +162,8 @@ model {
       metadata { source [
         'src/messenger.mjs',
         'src/conversation-writer.mjs',
+        'src/conversation-receipt.mjs',
+        'src/conversation-receipt.machine.json',
         'src/delivery-tracking.mjs',
         'src/direct-log-record.mjs',
         'src/reply-reference.mjs',

@@ -27,6 +27,8 @@
     "src/call-bridge-server.mjs",
     "src/http-events.mjs",
     "src/conversation-writer.mjs",
+    "src/conversation-receipt.mjs",
+    "src/conversation-receipt.machine.json",
     "src/mcp-conversation-tools.mjs",
     "src/bot-image-path.mjs",
     "src/room-access.mjs",
