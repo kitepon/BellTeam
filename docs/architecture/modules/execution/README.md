@@ -38,7 +38,7 @@
 - [Harness accounts: 1st/2nd slots, limit failover and return](harness-accounts.md)
 - [AI CLI not installed: wait, notice, continue (a451)](cli-not-installed.md)
 - [Remote seats: lifecycle through terminals, pending while away, capture (C2/C7)](remote-seat.md)
-- [OpenCode seat: fuel check, launch set, busy refusal and failure rows](../../opencode-seat.md). `opencode-fuel.mjs` holds the fuel rules and the `openCode` port (`creditEnabled` from usage, `key` from runtime). An OpenCode member has no clone or fork seat (neither launch carries a fuel set).
+- [OpenCode seat: fuel check, launch set, busy refusal and failure rows](../../opencode-seat.md). `opencode-fuel.mjs` holds the fuel rules and the `openCode` port (`creditEnabled` and `key`, both from usage's projection; a credit seat's launch record keeps `keyRevision`). An OpenCode member has no clone or fork seat (neither launch carries a fuel set).
 - [Fork port: forkInquiry / forkSeat (project-write-banned fork of the main seat)](fork.md)
 - [Clone seats: SC2 launch, delivery, stop and hibernation](clone-seats.md)
 - [Gemini Web seat harness (developer-only, Freesia)](../gemini-web/README.md)

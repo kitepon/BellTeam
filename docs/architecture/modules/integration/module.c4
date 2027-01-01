@@ -281,9 +281,6 @@ model {
   integration.facades -[injected]-> auth-mediation.p_browser_login_seat_parent_only_browserlogin_acqu {
     metadata { caller 'src/auth-mediation-facade.mjs#createAuthMediationSeatBrowserLogin' callee 'src/auth-mediation/core.mjs#browserLoginForBot' }
   }
-  integration.facades -[injected]-> auth-mediation.p_gemini_key_parent_only_geminikey_acquire_the_bod {
-    metadata { caller 'src/auth-mediation-facade.mjs#createAuthMediationGeminiKey' callee 'src/auth-mediation/core.mjs#geminiKey' }
-  }
   integration.facades -[injected]-> auth-mediation.p_repo_read_parent_only_reporead_acquire_the_body_ {
     metadata { caller 'src/auth-mediation-facade.mjs#createAuthMediationRepoRead' callee 'src/auth-mediation/core.mjs#repoRead' }
   }
@@ -873,7 +870,7 @@ views {
     integration.http -> execution 'models.list, seats read listCached (one minute)'
     execution -> usage 'installed state before a CLI read (recheck for antigravity and opencode), a missing CLI is not asked'
     integration.assembly <- execution 'calls in: OpenCode credit on: ask for the key'
-    integration.assembly -> integration.facades 'geminiKey of auth-mediation'
+    integration.assembly -> usage 'key and revision from usage\'s openCodeCredit setting, read at each use'
     integration.http <- execution 'per CLI models or its error, an unknown harness answers 400'
     integration.assembly <- execution 'calls in: a changed model label redraws the Bots showing that harness'
   }
