@@ -529,7 +529,13 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         var (current, token, stream) = refreshFlight;
         try { await RefreshAsync(current, token, notify: true); ServerChanged?.Invoke(); }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { refresh!.Send("CANCELLED"); return; }
-        catch (Exception error) { refreshFault = error; stream.Cancel(); refresh!.Send("FAILED"); return; }
+        catch (Exception error)
+        {
+            refreshFault = error; refresh!.Send("FAILED");
+            // The stream that asked for this read may already be disposed; the machine must leave "reading" either way.
+            try { stream.Cancel(); } catch (ObjectDisposedException) { }
+            return;
+        }
         refresh!.Send("READ");
     }
 

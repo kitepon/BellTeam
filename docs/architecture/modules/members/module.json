@@ -117,6 +117,7 @@
     "src/members/process-wait.machine.json",
     "src/members/member-deletion.machine.json",
     "src/members/schedule.machine.json",
+    "src/members/command-run.machine.json",
     "src/members/job-title-request.machine.json",
     "src/members/after-turn-schedule.machine.json",
     "src/members/process-waits-mcp.mjs",
@@ -134,6 +135,7 @@
     "src/member-read.mjs",
     "src/member-shared-tools.mjs",
     "test/member-shared-tools.test.mjs",
+    "test/scheduler-seat-stop.test.mjs",
     "docs/architecture/modules/members/shared-tools-reader.md"
   ]
 }
