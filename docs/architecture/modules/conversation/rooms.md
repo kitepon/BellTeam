@@ -16,6 +16,8 @@ Bot間（peer）の行の`requestSummary`（依頼の要約）も、要約の記
 
 図は[module.c4](module.c4)の`conversation_c_room_fan_in`。
 
+行は自分の時刻の位置に入る。参加前の行の配送状態が後から変わった時と、保存期間の処理が移した回答は、画面が持つ行より前に増えるので、開いたままの会話の`?after=`には出ず、次に最初の頁か古い頁を読んだ時に出る（2027-01-02、直さない: `?after=`で古い行を返すと、配布済みのAppleアプリは末尾へ足し、次の位置がその古い行に戻る）。
+
 - 書き手は二つ: 会話の子（自分の書き込み。dispatcherの`emit`）と、本体の持久受付（Ownerの直接発言・本体が走らせるターンの状態。`application-services`の`onMessage`→`RoomRowFanIn.records`）。
 - 行は`ConversationStore.rowsOf(record)`（そのBotの画面と同じ行）から作り、`RoomFanIn.record`がそのメンバーの入っている部屋ごとに`RoomRegistry.appendEntries`で`rooms/ID/timeline.jsonl`へ一行ずつ足す。
 - Bot間の受信側の行は、送信者も同じ部屋にいる時は省く（一通は一行）。

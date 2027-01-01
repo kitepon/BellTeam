@@ -12,6 +12,7 @@ import { validateDirectLogRecord } from '../src/direct-log-record.mjs'
 import { validateConversationInput } from '../src/conversation/requests.mjs'
 import { validateConversationResult } from '../src/conversation/results.mjs'
 import { postResult } from '../src/room-messenger.mjs'
+import { timelinePage } from '../src/timeline-index.mjs'
 
 const CLONE = '0123456789ab'
 const members = () => new Map([['bot-a', { id: 'bot-a', name: 'A' }], ['bot-b', { id: 'bot-b', name: 'B' }]])
@@ -159,6 +160,20 @@ test('a clone turn row is saved once per id, named for the clone, and the seat f
   await new ConversationStore(options).snapshot(); await new Promise(resolve => setTimeout(resolve, 300))
   const restored = await new ConversationStore(options).timelineView('bot-b', CLONE)
   assert.deepEqual([restored.at(0).message, restored.at(1).message, restored.length], ['done', 'to clone', 2])
+})
+
+test('k8: a clone word recorded late reaches an open conversation through ?after= and keeps the time it was said', async t => {
+  const f = await fixture(t)
+  await f.service.receive({ from: 'bot-a', target: 'bot-b', message: 'already on screen' })
+  const store = new ConversationStore({ logPath: f.service.logPath })
+  const held = (await store.timelineView('bot-b')).at(0).id
+  const said = '2026-01-01T00:00:00.000Z'
+  await f.service.recordCloneTurn('bot-b', { cloneId: CLONE, turnId: 'turn-late', kind: 'answer', seq: 1, text: 'late', at: said })
+  const page = timelinePage([await store.timelineView('bot-b')], new URL(`http://x/?after=${held}`))
+  assert.deepEqual(page.items.map(item => item.message), ['late'])
+  const saved = JSON.parse((await readFile(f.service.logPath, 'utf8')).trim().split('\n').at(-1))
+  assert.equal(saved.written_at, said)
+  validateDirectLogRecord(saved)
 })
 
 test('requests take a seat page without cards and a clone address for Owner and room posts', () => {
