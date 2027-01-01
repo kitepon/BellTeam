@@ -27,7 +27,7 @@ Flow: view `conversation_d_history_index` in [module.c4](module.c4).
 | `timelineView(botId)` / `timelineViews(ids)` | a lazy `TimelineIndex`: `length`, `at(i)`, `indexOfId`, `get(key)` read the row from the file on demand | history page (`conversationHistoryPage`), recent, the parent's Owner reads |
 | `timeline(botId)` | every row of the Bot in log order, drawn for this call and not kept | the MCP list tool, the user-rules update (a whole-history call; its cost is the Bot's history, not resident memory) |
 | `byId(deliveryId)` | the direct rows of one delivery id with status | fork refusal settle, resume / close of a delivery, `runSaved` |
-| `durableOf(deliveryId)`, `durableQueued()` | the durable rows of one id; every durable row still `queued` (status read from the map, only those bodies loaded). A bad line is reported and does not stop them (see below); they never read the unterminated preview | `runSaved`, `pending` |
+| `durableOf(deliveryId)`, `durableQueued()` | the durable rows of one id; every durable row still `queued`, in saved order (the set of queued Refs is kept while records are applied, so a call reads only those; only those bodies are loaded). A bad line is reported and does not stop them (see below); they never read the unterminated preview | `runSaved`, `pending` |
 | `turnEntries(botId, from, to)` | the Bot's rows whose `at` is in the range (index scan, bodies of the matches only) | none (no caller; remove with the next store change) |
 | `forkEntries()` | rows flagged `interest` | the first fork sweep of a process |
 | `records()`, `entries()`, `durableReceipts()` | the whole log with bodies, for this call only | tests and tools; no per-message production path calls them |

@@ -52,7 +52,8 @@ export class ConversationStore {
   // Saved rows still waiting to be dispatched: the state is read from the status map, only these bodies are loaded.
   async durableQueued() {
     const state = await this.durableState()
-    return state.entries.filter(ref => ref.schema === DIRECT && ref.durable && (state.statuses.get(ref.id) ?? ref).delivery === 'queued')
+    // The queued set is kept while records are applied (a drain asks per lane step); a requeued row is re-added, so restore the saved order.
+    return [...state.queued].sort((a, b) => a.off - b.off)
       .map(ref => resolveStatus(load(state, ref), state.statuses))
   }
   // The saved rows of one delivery ID (durableReceipts for a single ID).
@@ -149,8 +150,8 @@ export class ConversationStore {
     const same = await tailHashOf((buffer, position) => readAt(fd, buffer, 0, buffer.length, position).then(result => result.bytesRead), value.offset)
     if (same !== value.tailHash) return
     const state = this.read
-    for (const row of value.refs) addRef(state, new Ref(null, row, value.strings))
     for (const [id, status] of value.statuses) state.statuses.set(id, status)
+    for (const row of value.refs) addRef(state, new Ref(null, row, value.strings))
     for (const [id, text] of value.summaries) state.summaries.set(id, text)
     state.offset = value.offset; state.lines = value.lines; state.checkpointOffset = value.offset
     state.corrupt = value.corrupt
@@ -371,7 +372,7 @@ function peerItem(record, direction, peer, requestSummary) {
 }
 
 function emptyRead() {
-  return { ino: null, mtimeMs: null, offset: 0, lines: 0, corrupt: [], checkpointOffset: 0, entries: [], statuses: new Map(), summaries: new Map(), byBot: new Map(), byDelivery: new Map(), interims: new Map(), views: new Map(), reader: new Reader() }
+  return { ino: null, mtimeMs: null, offset: 0, lines: 0, corrupt: [], checkpointOffset: 0, entries: [], statuses: new Map(), summaries: new Map(), byBot: new Map(), byDelivery: new Map(), interims: new Map(), queued: new Set(), views: new Map(), reader: new Reader() }
 }
 // One small index row per saved record; the body stays in the file at [off, off + len).
 class Ref {
@@ -496,6 +497,7 @@ function applyRecords(items, state, notify = true) {
       const { delivery, delivery_error, delivery_tracking, steered } = value
       state.statuses.set(value.delivery_id, { delivery, delivery_error, delivery_tracking, steered })
       for (const original of state.byDelivery.get(value.delivery_id) ?? []) {
+        trackQueued(state, original)
         for (const bot of participants(original)) {
           const view = state.views.get(bot)
           if (view && listed(original)) view.index.set(original, original)
@@ -510,6 +512,7 @@ function addRef(state, ref) {
   if (ref.schema === DIRECT) {
     if (!state.byDelivery.has(ref.id)) state.byDelivery.set(ref.id, [])
     state.byDelivery.get(ref.id).push(ref)
+    trackQueued(state, ref)
   } else if (!state.interims.has(interimKey(ref.bot, ref.id))) state.interims.set(interimKey(ref.bot, ref.id), ref)
   // The same Bots as participants(ref), without an array and a Set per record (the first read of a large log calls this for every record).
   if (ref.schema === INTERIM) link(state, ref, ref.bot)
@@ -517,6 +520,11 @@ function addRef(state, ref) {
     if (ref.from !== 'user') link(state, ref, ref.from)
     if (ref.target !== 'user' && ref.target !== ref.from) link(state, ref, ref.target)
   }
+}
+function trackQueued(state, ref) {
+  if (!ref.durable) return
+  if ((state.statuses.get(ref.id) ?? ref).delivery === 'queued') state.queued.add(ref)
+  else state.queued.delete(ref)
 }
 function link(state, ref, bot) {
   let list = state.byBot.get(bot)
@@ -551,7 +559,7 @@ function parseRecords(buffer, state, onCorruption) {
 }
 function cloneRead(source) {
   const state = { ...emptyRead(), ino: source.ino, mtimeMs: source.mtimeMs, offset: source.offset, reader: source.reader }
-  for (const ref of source.entries) addRef(state, ref)
   state.statuses = new Map(source.statuses); state.summaries = new Map(source.summaries); state.lines = source.lines
+  for (const ref of source.entries) addRef(state, ref)
   return state
 }
