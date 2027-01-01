@@ -9,6 +9,7 @@
 | 編集 | HTTP/MCP → Registry.setSchedule → `mutateSchedules` | 既存IDの存在を確認しrevisionを増やす。prompt/commandはちょうど一方 |
 | 次回計算 | `normalizeSchedule/intervalDaysNext/cronNext` | once/cron/interval_days/interval_hours。timezoneと暦日で計算。disabledはnextRunAtなし |
 | 更新の順序 | `mutateSchedules` | registry実体とownerごとの短命Promise。read→edit→write、finallyで解放。配送queueではない |
+| 全Botの一括読取（One read for every Bot, 2027-01-01） | `runDue` / `GET /api/schedules` / lattice `schedules.read` → `bots.listAllSchedules` → members `schedules.listAll {}` | Returns `{owners:[{id, schedules}]}` for every Bot of the child's current registry in one call (read pin or lease, no effect, no projection snapshot). Before, each caller asked `schedules.list` once per Bot: 209 member-child calls per 15 s tick on production, now 1. A Bot whose `schedule.json` cannot be read is left out, and so is every Bot when an older child refuses the method (`MEMBERS_INPUT_INVALID`, the facade answers `[]`); the caller reads a Bot that is not in the answer with `listSchedules`, so errors surface where they did. `claimDue` still checks the revision it was given. Edits, single-Bot reads, `runAfterTurn` and `prepareResume` keep `schedules.list`. |
 | 自動発行 | `BotScheduler.runDue` → claimDue → dispatch | 同module leaseでfresh読取/消化保存/発行受付。claim前と発行前に停止世代を検証。null/不明は発行0、消化を戻さない |
 | 実行記録 | 各Registry.claimDue/skipDue | revision/nextRunAt/enabled/期限を照合し保存。成功時は消化前の最新snapshot、競合はnull |
 | command | `runCommandSchedule/performCommandSchedule` | jobを登録しAbortSignalを渡す。発行と終了を分け、成功/中断では失敗通知を出さない。`notify=result`の0は結果配送、75は未完で通知0 |

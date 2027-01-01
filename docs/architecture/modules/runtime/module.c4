@@ -664,7 +664,7 @@ views {
 
   dynamic view runtime_members_readpin {
     title 'A read of members pins its generation'
-    runtime.children -> execution.p_members_admission 'members-process checks the read pin of a fixed read method (profiles.read, profile.read, removals.read, owner.read, rules.read, schedules.list); members-facade entered it and holds it until the real completion'
+    runtime.children -> execution.p_members_admission 'members-process checks the read pin of a fixed read method (profiles.read, profile.read, removals.read, owner.read, rules.read, schedules.list, schedules.listAll); members-facade entered it and holds it until the real completion'
     runtime.children -> runtime.childEntry 'same IPC call; a pin survives admission close and stays valid for the next generation, so adoption does not wait for it; during an exchange the call is held up to 60 s and sent after resume'
   }
 

@@ -102,7 +102,7 @@ const requests = {
     decision: value => { if (!['approve', 'reject'].includes(value)) fail() } }),
   'jobTitles.edit': value => object(value, { changes: jobTitleChanges, baseVersion: revision }, ['changes']),
   'schedules.claimAfterTurn': value => object(value, turnClaim),
-  'schedules.list': value => object(value, owner),
+  'schedules.list': value => object(value, owner), 'schedules.listAll': value => empty(value),
   'schedules.set': value => object(value, { ...owner, input: schedule }),
   'schedules.remove': value => object(value, { ...owner, scheduleId: text, removedBy: text }, ['ownerKind', 'ownerId', 'scheduleId']),
   'schedules.claimDue': value => object(value, claim), 'schedules.skipDue': value => object(value, claim),
@@ -246,6 +246,10 @@ function checkMembersResult(method, value) {
   if (method === 'rules.history') { object(value, { changes: values => { if (!Array.isArray(values)) fail(); values.forEach(rulesChange) } }); return }
   if (['owner.read', 'owner.update'].includes(method)) { object(value, { owner: value => { const { schema, ...fields } = value ?? {}; if (schema !== 'bellteam.owner-profile.v1') fail(); ownerChanges(fields) } }); return }
   if (method === 'schedules.list') { object(value, { schedules: values => { if (!Array.isArray(values)) fail(); values.forEach(persistedSchedule) } }); return }
+  if (method === 'schedules.listAll') {
+    object(value, { owners: values => { if (!Array.isArray(values)) fail(); values.forEach(item => object(item, { id, schedules: list => { if (!Array.isArray(list)) fail(); list.forEach(persistedSchedule) } })) } })
+    return
+  }
   if (method === 'schedules.set') { object(value, { schedule: persistedSchedule }); return }
   if (method === 'schedules.remove') { object(value, { removed: text }); return }
   if (['schedules.claimDue', 'schedules.skipDue', 'schedules.claimAfterTurn'].includes(method)) { nullableSchedule(value); return }

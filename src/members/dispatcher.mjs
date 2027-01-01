@@ -401,6 +401,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
       }
       case 'rules.history': return { changes: await userRules.history() }
       case 'schedules.claimAfterTurn': return bots.claimAfterTurn(params)
+      case 'schedules.listAll': return { owners: await bots.listAllSchedules() }
       case 'schedules.list': return { schedules: params.ownerKind === 'bot' ? await bots.listSchedules(params.ownerId)
         : await call('room.schedules.list', { roomId: params.ownerId }) }
       case 'schedules.set': return { schedule: params.ownerKind === 'bot' ? await bots.setSchedule(params.ownerId, params.input)
@@ -423,7 +424,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     ;(callback ? validateMembersCallback : validateMembersRequest)(method, params, context)
     assertContext(context)
     return track(() => contexts.run(context, async () => {
-      const changesProjection = !['profiles.cli', 'profiles.read', 'profile.read', 'profile.preview', 'removals.read', 'owner.read', 'rules.read', 'rules.history', 'schedules.list', 'profile.launchContext', 'profile.syncPendingDocs', 'profile.rulesRevision', 'docs.list', 'docs.read', 'docs.write', 'jobTitles.read', 'jobTitles.request', 'jobTitles.requests'].includes(method)
+      const changesProjection = !['profiles.cli', 'profiles.read', 'profile.read', 'profile.preview', 'removals.read', 'owner.read', 'rules.read', 'rules.history', 'schedules.list', 'schedules.listAll', 'profile.launchContext', 'profile.syncPendingDocs', 'profile.rulesRevision', 'docs.list', 'docs.read', 'docs.write', 'jobTitles.read', 'jobTitles.request', 'jobTitles.requests'].includes(method)
       try {
         const result = await execute(method, params)
         validateMembersResult(method, result)

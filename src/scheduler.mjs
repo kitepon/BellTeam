@@ -143,8 +143,10 @@ export class BotScheduler {
         const sources = [this.registry]
         const retiredByOwner = new Map()
         for (const registry of sources) {
+          // One read for every owner; an owner it leaves out (unreadable file, older members child, a plain registry) is read alone as before.
+          const listed = new Map((await registry.listAllSchedules?.(options) ?? []).map(item => [item.id, item.schedules]))
           for (const owner of [...registry.values()]) {
-            for (const schedule of await registry.listSchedules(owner.id, options)) {
+            for (const schedule of listed.get(owner.id) ?? await registry.listSchedules(owner.id, options)) {
               if (!schedule.enabled) {
                 if (runMaintenance && typeof registry.removeSchedule === 'function') {
                   const action = retiredScheduleAction(schedule, cutoffMs)

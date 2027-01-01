@@ -340,6 +340,22 @@ test('a refused read-pinned owner.read in flight does not satisfy the leased pro
   assert.deepEqual(writes, ['lease'])
 })
 
+test('schedules.listAll answers every Bot in one call, sends no snapshot, and leaves an unreadable Bot to the per-Bot read', async t => {
+  const f = await fixture(t)
+  await f.request('schedules.set', { ownerKind: 'bot', ownerId: 'bot-a', input: { kind: 'once', at: '2099-01-01', prompt: 'go' } })
+  const before = f.records.length
+  const { schedules } = await f.request('schedules.list', { ownerKind: 'bot', ownerId: 'bot-a' })
+  const result = await f.request('schedules.listAll', {})
+  validateMembersResult('schedules.listAll', result)
+  assert.deepEqual(result, { owners: [{ id: 'bot-a', schedules }] })
+  assert.equal(schedules.length, 1)
+  assert.equal(f.records.length, before)
+  assert.throws(() => validateMembersRequest('schedules.listAll', { ownerId: 'bot-a' }, context), /MEMBERS_INPUT_INVALID/)
+  await writeFile(join(f.root, 'state/bots/bot-a/schedule.json'), '{')
+  assert.deepEqual(await f.request('schedules.listAll', {}), { owners: [] })
+  await assert.rejects(f.request('schedules.list', { ownerKind: 'bot', ownerId: 'bot-a' }))
+})
+
 test('concurrent reads share the queued snapshot instead of queueing one full snapshot each', async t => {
   let hold = null
   const f = await fixture(t, undefined, async record => { if (hold && record.type === 'snapshot-start') await hold.promise })

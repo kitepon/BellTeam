@@ -205,6 +205,21 @@ test('a153: a lease carried across an exchange reads the current generation rost
 })
 
 // 2026-11-26 (members-roster-per-dispatch): a cached roster read and an image-free existence read.
+test('listAllSchedules is one members call; an older child that refuses the method answers no owner, any other error propagates', async () => {
+  const admission = new MembersAdmission('generation'), owners = [{ id: bot.id, schedules: [] }]
+  let failure = null
+  const { bots } = createMembersFacade({ admission, projection: {}, callback: async () => ({}), request: async (method, params) => {
+    assert.deepEqual([method, params], ['schedules.listAll', {}])
+    if (failure) throw failure
+    return { owners }
+  } })
+  assert.deepEqual(await bots.listAllSchedules(), owners)
+  failure = Object.assign(new Error('MEMBERS_INPUT_INVALID'), { code: 'MEMBERS_INPUT_INVALID', status: 400 })
+  assert.deepEqual(await bots.listAllSchedules(), [])
+  failure = Object.assign(new Error('MEMBERS_UNAVAILABLE'), { code: 'MEMBERS_UNAVAILABLE', status: 503 })
+  await assert.rejects(bots.listAllSchedules(), { code: 'MEMBERS_UNAVAILABLE' })
+})
+
 function cachedFixture({ summaryRejects = null } = {}) {
   const admission = new MembersAdmission('generation'), requests = []
   const view = { available: true, generation: 'generation', revision: 1, profiles: [bot] }
