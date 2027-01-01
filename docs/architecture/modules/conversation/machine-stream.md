@@ -174,18 +174,7 @@ For an approval card the body is `{ "decision": "allow" | "deny" }`.
 
 ## State and exit
 
-```mermaid
-stateDiagram-v2
-  [*] --> auto: can_use_tool line stored, state.pending of the same envelope does not list it
-  auto --> pending: a later state lists it (the state file trailed the stream line)
-  auto --> [*]
-  [*] --> pending: can_use_tool line stored, state.pending lists it (or the envelope has no state)
-  pending --> answered: answer line accepted by Aiterm (state.pending / exited cannot close it while the answer is in flight)
-  pending --> expired: control_cancel_request / not in state.pending / exited (answer not in flight) / REQUEST_NOT_PENDING
-  pending --> pending: answer invalid or transport failure
-  answered --> [*]
-  expired --> [*]
-```
+The states and transitions of a card are [machine-request.machine.json](../../../../src/machine-request.machine.json). A card opens `auto` when the line of the request is stored and `state.pending` of the same envelope does not list it (a later state that lists it sends LISTED), else `pending`. ANSWERED is the answer line Aiterm accepted (`state.pending` / exited cannot close it while the answer is in flight); EXPIRE is `control_cancel_request`, not in `state.pending`, exited or `REQUEST_NOT_PENDING`. An invalid answer or a transport failure leaves it `pending`.
 
 The held request is Claude Code's own; BellTeam adds no timer and no refusal. `pending` always leaves by the Owner, by the seat (cancel, interrupt, turn end, exit) or by the answer attempt itself (`REQUEST_NOT_PENDING`).
 
@@ -263,16 +252,7 @@ The read from the end is proportional to the distance from the end of the file, 
 
 **The file index (one pass per Bot and process).** Checkpoints (`seq`, byte offset, `at` for every 512th record) and the table of *closed* requests below the window. It is started by a page with a cursor, `line(seq)`, `rowSource` of an old row or an export; the load never waits for it. The pass parses only the lines that can close a card and yields the loop between blocks.
 
-```mermaid
-stateDiagram-v2
-  [*] --> none: body start (initialize reads the window only)
-  none --> building: page with a cursor below the window / line / rowSource / export
-  building --> building: page below the window: read from the end
-  building --> built: the pass reaches the end of the file
-  building --> none: read error (waiting callers get it, else one log line; the offset reached is kept)
-  built --> built: a later use extends to the new end (growth is not waited for by pages)
-  built --> none: another inode or a shorter file (retention or restore replaced it): read from the end until built again
-```
+The states of the file index are [machine-file-index.machine.json](../../../../src/machine-file-index.machine.json). BUILD comes from a page with a cursor below the window, `line`, `rowSource` or an export; a page below the window meanwhile reads from the end. A read error is FAILED (waiting callers get it, else one log line; the offset reached is kept). In `built` a later use extends to the new end; REPLACED is another inode or a shorter file (retention or restore).
 
 `built` is memory only: a body start begins at `none`. No state waits for a timer and nothing is refused.
 
@@ -300,14 +280,6 @@ The shared lock prevents a cooperative live writer from permanently outrunning r
 
 Flow: view `conversation_d_history_page` in [module.c4](module.c4).
 
-```mermaid
-stateDiagram-v2
-  [*] --> InWindow: record applied (ingest) or loaded (tail)
-  InWindow --> InWindow: request status changes: row drawn again in place
-  InWindow --> OnFile: trim: seq <= floor (rows, folds, auto requests, inputs of closed requests leave)
-  OnFile --> OnFile: page / line / rowSource read it (not kept)
-  note right of OnFile: the record is never removed from the file; leaving memory is a move, not an end
-```
 
 Heap bound per Bot: about `2 × WINDOW_RECORDS` records of rows plus the closed requests below the window (cards only, never `auto`) plus the checkpoints (one per 512 records); it no longer grows with the file.
 

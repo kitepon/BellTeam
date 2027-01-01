@@ -42,6 +42,8 @@
     "src/durable-message-receipts.mjs",
     "src/direct-log-record.mjs",
     "src/machine-stream.mjs",
+    "src/machine-request.machine.json",
+    "src/machine-file-index.machine.json",
     "src/machine-stream-file.mjs",
     "src/chat-retention.mjs",
     "scripts/restore-machine-stream.mjs",
