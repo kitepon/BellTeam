@@ -172,6 +172,9 @@ test('input deadline hides guide and stops without native cleanup', async t => {
   assert.equal(await f.consumer.ownerSecretGuide({ requestId: item.id, botId: item.botId, roomId: null }), null)
   assert.notEqual((await f.pending).outcome, 'confirmed')
   assert.deepEqual(f.calls.map(x => x.action), ['start'])
+  // The card nobody will read any more is withdrawn: a late code is refused.
+  assert.equal(f.secrets.get(item.id).status, 'cancelled')
+  await assert.rejects(f.secrets.submit(item.id, 'LATE-CODE'), /SECRET_REQUEST_CLOSED/u)
 })
 
 test('cross-run target lock blocks another caller, expired plans issue zero native', async t => {

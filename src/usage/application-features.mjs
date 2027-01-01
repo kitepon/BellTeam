@@ -57,6 +57,8 @@ export function createApplicationFeatures({ recoveryDelayMs = 30_000, services, 
   // A relay that answered badly or not at all at start is usually back soon, and the saved setting stays on: reapply it through the ordinary configure
   // (backoff 30 s to 5 min) until it works or the Owner saves a new value (a new epoch ends this). Only a relay answer that may be transient counts.
   const transient = new Set(['PUSH_RELAY_RESPONSE_INVALID', 'PUSH_RELAY_CONNECTION_FAILED'])
+  // A retry that meets a module exchange or another save in progress is refused for the moment only.
+  const busy = new Set(['PUSH_CONFIGURATION_BUSY', 'PUSH_NOT_ACCEPTING'])
   const recoveries = new Set()
   const recover = (id, epoch, code, delay = recoveryDelayMs) => {
     const timer = setTimeout(async () => {
@@ -64,7 +66,7 @@ export function createApplicationFeatures({ recoveryDelayMs = 30_000, services, 
       const state = settings.configurationState?.(id)
       if (state?.epoch !== epoch) return
       try { await notifications.configure(state?.configuration ?? settings.configuration(id)) } catch (error) {
-        if (transient.has(error.code)) recover(id, epoch, code, Math.min(delay * 2, 5 * 60_000))
+        if (transient.has(error.code) || busy.has(error.code)) recover(id, epoch, code, Math.min(delay * 2, 5 * 60_000))
         return
       }
       // Only the initialization error of this saved setting goes (same epoch, same code); a newer error or an edited setting stays.
