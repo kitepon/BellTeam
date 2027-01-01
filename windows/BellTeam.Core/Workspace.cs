@@ -611,8 +611,8 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
                 else { ReturnToProfile(); selection?.Cancel(); Messages.Clear(); ReplyMembers.Clear(); HasMore = false; DraftChanged(); }
             }
         }
-        // A failed read leaves lists unread, and several callers do not show or retry it (resume, a seat answer): the next event reads everything.
-        catch (Exception) when (!token.IsCancellationRequested) { refreshLists = EventLists.All; throw; }
+        // The lists of a failed read are still owed, and several callers do not show or retry it (resume, a seat answer): the next event reads them too.
+        catch (Exception) when (!token.IsCancellationRequested) { refreshLists |= lists; throw; }
         finally { refreshLock.Release(); }
     }
 
