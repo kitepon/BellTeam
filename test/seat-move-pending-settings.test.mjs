@@ -8,7 +8,8 @@ const settle = () => new Promise(resolve => setTimeout(resolve, 20))
 
 function fixture(t, saved) {
   const sent = [], order = []
-  const accounts = { watch: () => () => {}, close: () => {}, state: { seats: {} }, now: () => Date.now(), limitFor: () => [], knownLimit: async () => null }
+  const accounts = { watch: () => () => {}, close: () => {}, state: { seats: {} }, now: () => Date.now(), limitFor: () => [], knownLimit: async () => null,
+    selection: async () => ({ slot: '1st', stamp: null }), seatSlot: () => '1st', renewDue: async () => false, setSeat: async () => {} }
   const transport = new AitermTransport({ client: { call: async () => ({}) }, accounts, resolveBot: () => saved })
   t.after(() => transport.close())
   const fallback = { steps: [{ harness: 'claude', model: 'sonnet' }], index: 0 }
