@@ -1661,17 +1661,19 @@ export class AitermTransport {
     const dormant = new Set(rows.filter(row => dormantSeats.has(row?.current_command)).map(row => row.session_id)), closed = []
     const accountSeat = new RegExp(`^(.+)-(?:${ACCOUNT_SLOTS.join('|')})-[a-z0-9]+$`, 'u')
     const belongsTo = (id, botId) => id === botId || accountSeat.exec(id)?.[1] === botId
+    const gone = []
     for (const bot of bots) {
       const current = this.session(bot)
       const old = id => typeof id === 'string' && id !== current && !dormant.has(id) && !/-fork-[0-9a-f]{12}$/u.test(id)
         && belongsTo(id, bot.id)
-      const sessions = new Set([...Object.entries(launches).filter(([id, seat]) => seat?.botId === bot.id && old(id)
+      const sessions = new Set([...Object.entries(launches).filter(([id, seat]) => seat?.botId === bot.id && !seat.gone && old(id)
         && (Boolean(seat?.target) || !seat?.machine || localIds.has(id))).map(([id]) => id), ...[...localIds].filter(old)])
       for (const session_id of sessions) {
         try {
           const observation = (await this.client.call('pty_observe', { session_id })).structuredContent
           if (observation?.exists !== true) {
             if (launches[session_id]?.route === 'remote') this.remoteSeats?.routes?.remove(session_id)
+            if (observation?.exists === false && launches[session_id] && !this.executionStopping) gone.push([session_id, launches[session_id]])
             continue
           }
           if (!quietSession(observation) || this.activity.sessionInUse(bot.id, session_id)) continue
@@ -1680,7 +1682,20 @@ export class AitermTransport {
         } catch (error) { process.stderr.write(`BellTeam old seat: ${bot.id} ${session_id}: ${error?.code ?? error?.message}\n`) }
       }
     }
+    if (gone.length) await this.markRuntimeLaunchesGone(gone)
     return closed
+  }
+
+  // "Old seat exit": the record stays (resume, member DELETE); only this sweep skips it. A new launch of the name writes a new record.
+  markRuntimeLaunchesGone(gone) {
+    this.runtimeLaunchQueue = this.runtimeLaunchQueue.then(async () => {
+      const launches = await this.readRuntimeLaunches()
+      for (const [id, record] of gone) if (launches[id] === record) launches[id] = { ...record, gone: true }
+      if (!this.runtimeLaunchesPath) return
+      await mkdir(dirname(this.runtimeLaunchesPath), { recursive: true, mode: 0o700 })
+      await writeAtomic(this.runtimeLaunchesPath, { schema: 'bellteam.runtime-launches.v1', launches })
+    }).catch(() => this.reportError({ code: 'RUNTIME_LAUNCH_RECORD_UNAVAILABLE', module: 'execution' }))
+    return this.runtimeLaunchQueue
   }
 
   // harness-accounts.md "Member DELETE": a deleted member leaves no seat on any terminal, also the one an account move left.
