@@ -399,7 +399,7 @@ private struct TeamBoardTab: View {
     var body: some View {
         // 切り替えは上に縦に並べる（重ねると工程表のナビゲーションバーと重なる）。
         VStack(spacing: 0) {
-            Picker("表示", selection: $board) {
+            Picker(String(localized: "settings.display.title", defaultValue: "表示"), selection: $board) {
                 ForEach(Board.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)

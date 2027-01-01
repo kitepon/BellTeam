@@ -4,20 +4,7 @@ Owner: Kiro (execution). Card contract: Delta, [seat-approval-card.md](../approv
 
 ## Function diagram
 
-```mermaid
-flowchart LR
-  Seat["seat blocked on a tool approval<br/>any machine seat (claude/codex/cursor/grok/antigravity-machine, also a fallback session): pending approval row<br/>TUI Claude / Codex: dialog on screen"] -->|"TUI only: Aiterm claude_approval / agent_approval"| Insp["transport.screenApproval inspect<br/>digest, choices, prompt facts"]
-  Tick["SeatApprovals.tick (Bots with a pending stream row, or a working TUI Claude/Codex Bot)"] --> Insp
-  Insp --> Rec["one record per prompt occurrence<br/>state/seat-approvals.json"]
-  Stream["machineStream.pendingApprovals(bot)<br/>id, tool, command, harness of the line"] -->|every machine seat, bound or not: detection, facts, answer| Rec
-  Rec -->|"GET /api/seat-approvals + SSE topic seat_approvals + push (no card)"| Apps["every client: same entry, same two buttons"]
-  Rec -->|"P1 file() / read(id) / cancel(id, reason)"| Card["Approval Box card (Delta)"]
-  Apps -->|"POST /api/seat-approvals/:id/answer"| Ans["SeatApprovals.answer"]
-  Card -->|"answered: read()"| Ans
-  Ans -->|"machine seat: machineStream.answer(row id)"| Seat
-  Ans -->|"TUI seat: screenApproval respond {decision, stored digest}"| Insp2["Aiterm re-checks the dialog (digest-bound)"] --> Seat
-  Ans -->|"cancel() the card when answered elsewhere"| Card
-```
+Data flow: views `execution_seat_approval_open` and `execution_seat_approval_answer` in [module.c4](module.c4).
 
 ## Data flow and state (one record = one prompt occurrence)
 
@@ -62,13 +49,7 @@ The Bot screen keeps `GET/POST /api/bots/:id/screen/approval` ([screen-input.md]
 
 The interface stays as Delta kept it (file / read / cancel, typed errors `UNAVAILABLE` / `REFUSED` / `GONE`, idempotent per `session_label`, origins `seat-approval` / `running-exclusions` / `lattice`). Its backend is no longer the body's hosted connector: it is `approval-box mcp` (stdio MCP, the same client every AI uses), already set up for the seat user on the host. Approval Box and the host's settings stay untouched. Implementation: `src/approval-box-client.mjs` (`createApprovalBoxClientPort({ seatRun })`), wired in `application-services` as the one `decisions` object (running exclusions, seat approvals, approvals facade, Lattice adapter). Delta removes the daemon, pairing, QR tool and door in a separate change.
 
-```mermaid
-flowchart LR
-  Callers["SeatApprovals / RunningExclusions / Lattice decisions adapter"] --> Port["approvals.decisions: file / read / cancel"]
-  Port --> Run["seatRun (seat user, 15 s)&lt;br/&gt;~/.approval-box/bin/approval-box mcp&lt;br/&gt;stdin: initialize, initialized, tools/call"]
-  Run --> MCP["Approval Box MCP: list_my_decisions / request_decision / get_decision / cancel_decision"]
-  MCP --> Box["Approval Box (the Owner's one connection of this host)"]
-```
+Data flow: the same two views (Approval Box steps).
 
 | Port call | Client calls | Result and errors |
 | --- | --- | --- |

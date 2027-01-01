@@ -1,17 +1,209 @@
 model {
   linux = external 'Linuxアプリ' {
-    description 'Linuxクライアント'
-    p_public = port 'public'
+    description 'Linux client. Its screens and parts are also compiled into the Android app'
+    p_shared = port 'screens and parts that Android compiles' { metadata { entry ['linux/BellTeam.Linux/AccountDeletion.cs', 'linux/BellTeam.Linux/AppleReturnLog.cs', 'linux/BellTeam.Linux/ApprovalDecisionView.cs', 'linux/BellTeam.Linux/ApprovalLinks.cs', 'linux/BellTeam.Linux/ApprovalSource.cs', 'linux/BellTeam.Linux/ApprovalsChildJoin.cs', 'linux/BellTeam.Linux/ApprovalsCopyText.cs', 'linux/BellTeam.Linux/ApprovalsDetail.cs', 'linux/BellTeam.Linux/ApprovalsDeviceStrip.cs', 'linux/BellTeam.Linux/ApprovalsHub.cs', 'linux/BellTeam.Linux/ApprovalsViews.cs', 'linux/BellTeam.Linux/ApprovalsWindow.cs', 'linux/BellTeam.Linux/AttachmentTile.cs', 'linux/BellTeam.Linux/AvaloniaImageCodec.cs', 'linux/BellTeam.Linux/AvatarActions.cs', 'linux/BellTeam.Linux/AvatarEditor.cs', 'linux/BellTeam.Linux/AvatarTile.cs', 'linux/BellTeam.Linux/BellColors.cs', 'linux/BellTeam.Linux/BellTheme.cs', 'linux/BellTeam.Linux/ClaudeLimitResetWindow.cs', 'linux/BellTeam.Linux/ConnectView.cs', 'linux/BellTeam.Linux/ConversationEntrance.cs', 'linux/BellTeam.Linux/ConversationParts.cs', 'linux/BellTeam.Linux/ConversationRow.cs', 'linux/BellTeam.Linux/DesktopNotifications.cs', 'linux/BellTeam.Linux/DeviceRoleCard.cs', 'linux/BellTeam.Linux/DropDownGestures.cs', 'linux/BellTeam.Linux/EditorForm.Settings.cs', 'linux/BellTeam.Linux/EditorForm.cs', 'linux/BellTeam.Linux/EditorWindow.cs', 'linux/BellTeam.Linux/ExternalLink.cs', 'linux/BellTeam.Linux/FeatureEditor.cs', 'linux/BellTeam.Linux/FormKit.cs', 'linux/BellTeam.Linux/FormUi.cs', 'linux/BellTeam.Linux/ForwardViews.cs', 'linux/BellTeam.Linux/GoalViews.cs', 'linux/BellTeam.Linux/GuidedAuthPanel.cs', 'linux/BellTeam.Linux/HarnessAuthenticationWindow.cs', 'linux/BellTeam.Linux/HarnessBadge.cs', 'linux/BellTeam.Linux/HarnessInstallPanel.cs', 'linux/BellTeam.Linux/HomeSessionEnd.cs', 'linux/BellTeam.Linux/ImageViewer.cs', 'linux/BellTeam.Linux/JoinCodeView.cs', 'linux/BellTeam.Linux/LatticeBoard.cs', 'linux/BellTeam.Linux/LatticeDetailPanel.cs', 'linux/BellTeam.Linux/LatticeReminderSettings.cs', 'linux/BellTeam.Linux/LatticeStopsPage.cs', 'linux/BellTeam.Linux/LatticeTreeView.cs', 'linux/BellTeam.Linux/LatticeViews.cs', 'linux/BellTeam.Linux/LatticeWindow.cs', 'linux/BellTeam.Linux/LinuxAccountAbxHost.cs', 'linux/BellTeam.Linux/LiveTerminalPanel.cs', 'linux/BellTeam.Linux/MachineCards.cs', 'linux/BellTeam.Linux/MarkdownView.cs', 'linux/BellTeam.Linux/MemberCharts.cs', 'linux/BellTeam.Linux/MemberEditors.cs', 'linux/BellTeam.Linux/MemberFolderView.cs', 'linux/BellTeam.Linux/MessageCard.cs', 'linux/BellTeam.Linux/NewestColumn.cs', 'linux/BellTeam.Linux/OnboardingView.cs', 'linux/BellTeam.Linux/OnePasswordView.cs', 'linux/BellTeam.Linux/OwnerWindow.cs', 'linux/BellTeam.Linux/PeerMessageView.cs', 'linux/BellTeam.Linux/ProfileView.cs', 'linux/BellTeam.Linux/PurchaseEntry.cs', 'linux/BellTeam.Linux/QrView.cs', 'linux/BellTeam.Linux/RateLimitFallback.cs', 'linux/BellTeam.Linux/RemoteImages.cs', 'linux/BellTeam.Linux/ReplyTargetButton.cs', 'linux/BellTeam.Linux/RequestCards.cs', 'linux/BellTeam.Linux/ReturnLinkBox.cs', 'linux/BellTeam.Linux/ScheduleEditors.cs', 'linux/BellTeam.Linux/ScreenView.cs', 'linux/BellTeam.Linux/SeatApprovalBar.cs', 'linux/BellTeam.Linux/SeatControlBar.cs', 'linux/BellTeam.Linux/SeatLaunchBar.cs', 'linux/BellTeam.Linux/SeatTabs.cs', 'linux/BellTeam.Linux/SessionTokenStore.cs', 'linux/BellTeam.Linux/SettingsEditors.cs', 'linux/BellTeam.Linux/SettingsExclusions.cs', 'linux/BellTeam.Linux/SettingsFallback.cs', 'linux/BellTeam.Linux/SettingsJobTitles.cs', 'linux/BellTeam.Linux/SettingsLanguage.cs', 'linux/BellTeam.Linux/SettingsMcp.cs', 'linux/BellTeam.Linux/SettingsMemory.cs', 'linux/BellTeam.Linux/SettingsNotifications.cs', 'linux/BellTeam.Linux/SettingsPages.cs', 'linux/BellTeam.Linux/SettingsRatchetRules.cs', 'linux/BellTeam.Linux/SettingsRetention.cs', 'linux/BellTeam.Linux/SettingsTerminals.cs', 'linux/BellTeam.Linux/SettingsUi.cs', 'linux/BellTeam.Linux/SheetFormView.cs', 'linux/BellTeam.Linux/SidebarGroups.cs', 'linux/BellTeam.Linux/StartupViews.cs', 'linux/BellTeam.Linux/SystemMotion.cs', 'linux/BellTeam.Linux/TerminalsView.cs', 'linux/BellTeam.Linux/UpdateContent.cs', 'linux/BellTeam.Linux/UserError.cs', 'linux/BellTeam.Linux/WorkGraphText.cs', 'linux/BellTeam.Linux/WorkGraphView.cs', 'linux/BellTeam.Linux/WorkGraphWindow.cs', 'linux/BellTeam.Linux/WorkingLine.cs', 'linux/BellTeam.Linux/WorkspacePanel.cs', 'linux/BellTeam.Linux/Resources/', 'linux/BellTeam.Linux/Assets/bellteam-icon.png', 'linux/BellTeam.Linux/Theme.axaml'] } }
+
+    app = part 'Desktop app: startup, main window, account, one instance' { metadata { source ['linux/BellTeam.Linux/AccessLogin.cs', 'linux/BellTeam.Linux/App.cs', 'linux/BellTeam.Linux/Launcher.cs', 'linux/BellTeam.Linux/LinuxAccountAbxAccount.cs', 'linux/BellTeam.Linux/LinuxAccountCard.cs', 'linux/BellTeam.Linux/LinuxAccountGate.cs', 'linux/BellTeam.Linux/LinuxAccountStore.cs', 'linux/BellTeam.Linux/MainWindow.Account.cs', 'linux/BellTeam.Linux/MainWindow.Inspector.cs', 'linux/BellTeam.Linux/MainWindow.cs', 'linux/BellTeam.Linux/Program.cs', 'linux/BellTeam.Linux/SingleInstance.cs'] } }
+    screens = part 'Screens and parts shared with Android' { metadata { source ['linux/BellTeam.Linux/AccountDeletion.cs', 'linux/BellTeam.Linux/AppleReturnLog.cs', 'linux/BellTeam.Linux/ApprovalDecisionView.cs', 'linux/BellTeam.Linux/ApprovalLinks.cs', 'linux/BellTeam.Linux/ApprovalSource.cs', 'linux/BellTeam.Linux/ApprovalsChildJoin.cs', 'linux/BellTeam.Linux/ApprovalsCopyText.cs', 'linux/BellTeam.Linux/ApprovalsDetail.cs', 'linux/BellTeam.Linux/ApprovalsDeviceStrip.cs', 'linux/BellTeam.Linux/ApprovalsHub.cs', 'linux/BellTeam.Linux/ApprovalsViews.cs', 'linux/BellTeam.Linux/ApprovalsWindow.cs', 'linux/BellTeam.Linux/AttachmentTile.cs', 'linux/BellTeam.Linux/AvaloniaImageCodec.cs', 'linux/BellTeam.Linux/AvatarActions.cs', 'linux/BellTeam.Linux/AvatarEditor.cs', 'linux/BellTeam.Linux/AvatarTile.cs', 'linux/BellTeam.Linux/BellColors.cs', 'linux/BellTeam.Linux/BellTheme.cs', 'linux/BellTeam.Linux/ClaudeLimitResetWindow.cs', 'linux/BellTeam.Linux/ConnectView.cs', 'linux/BellTeam.Linux/ConversationEntrance.cs', 'linux/BellTeam.Linux/ConversationParts.cs', 'linux/BellTeam.Linux/ConversationRow.cs', 'linux/BellTeam.Linux/DesktopNotifications.cs', 'linux/BellTeam.Linux/DeviceRoleCard.cs', 'linux/BellTeam.Linux/DropDownGestures.cs', 'linux/BellTeam.Linux/EditorForm.Settings.cs', 'linux/BellTeam.Linux/EditorForm.cs', 'linux/BellTeam.Linux/EditorWindow.cs', 'linux/BellTeam.Linux/ExternalLink.cs', 'linux/BellTeam.Linux/FeatureEditor.cs', 'linux/BellTeam.Linux/FormKit.cs', 'linux/BellTeam.Linux/FormUi.cs', 'linux/BellTeam.Linux/ForwardViews.cs', 'linux/BellTeam.Linux/GoalViews.cs', 'linux/BellTeam.Linux/GuidedAuthPanel.cs', 'linux/BellTeam.Linux/HarnessAuthenticationWindow.cs', 'linux/BellTeam.Linux/HarnessBadge.cs', 'linux/BellTeam.Linux/HarnessInstallPanel.cs', 'linux/BellTeam.Linux/HomeSessionEnd.cs', 'linux/BellTeam.Linux/ImageViewer.cs', 'linux/BellTeam.Linux/JoinCodeView.cs', 'linux/BellTeam.Linux/LatticeBoard.cs', 'linux/BellTeam.Linux/LatticeDetailPanel.cs', 'linux/BellTeam.Linux/LatticeReminderSettings.cs', 'linux/BellTeam.Linux/LatticeStopsPage.cs', 'linux/BellTeam.Linux/LatticeTreeView.cs', 'linux/BellTeam.Linux/LatticeViews.cs', 'linux/BellTeam.Linux/LatticeWindow.cs', 'linux/BellTeam.Linux/LinuxAccountAbxHost.cs', 'linux/BellTeam.Linux/LiveTerminalPanel.cs', 'linux/BellTeam.Linux/MachineCards.cs', 'linux/BellTeam.Linux/MarkdownView.cs', 'linux/BellTeam.Linux/MemberCharts.cs', 'linux/BellTeam.Linux/MemberEditors.cs', 'linux/BellTeam.Linux/MemberFolderView.cs', 'linux/BellTeam.Linux/MessageCard.cs', 'linux/BellTeam.Linux/NewestColumn.cs', 'linux/BellTeam.Linux/OnboardingView.cs', 'linux/BellTeam.Linux/OnePasswordView.cs', 'linux/BellTeam.Linux/OwnerWindow.cs', 'linux/BellTeam.Linux/PeerMessageView.cs', 'linux/BellTeam.Linux/ProfileView.cs', 'linux/BellTeam.Linux/PurchaseEntry.cs', 'linux/BellTeam.Linux/QrView.cs', 'linux/BellTeam.Linux/RateLimitFallback.cs', 'linux/BellTeam.Linux/RemoteImages.cs', 'linux/BellTeam.Linux/ReplyTargetButton.cs', 'linux/BellTeam.Linux/RequestCards.cs', 'linux/BellTeam.Linux/ReturnLinkBox.cs', 'linux/BellTeam.Linux/ScheduleEditors.cs', 'linux/BellTeam.Linux/ScreenView.cs', 'linux/BellTeam.Linux/SeatApprovalBar.cs', 'linux/BellTeam.Linux/SeatControlBar.cs', 'linux/BellTeam.Linux/SeatLaunchBar.cs', 'linux/BellTeam.Linux/SeatTabs.cs', 'linux/BellTeam.Linux/SessionTokenStore.cs', 'linux/BellTeam.Linux/SettingsEditors.cs', 'linux/BellTeam.Linux/SettingsExclusions.cs', 'linux/BellTeam.Linux/SettingsFallback.cs', 'linux/BellTeam.Linux/SettingsJobTitles.cs', 'linux/BellTeam.Linux/SettingsLanguage.cs', 'linux/BellTeam.Linux/SettingsMcp.cs', 'linux/BellTeam.Linux/SettingsMemory.cs', 'linux/BellTeam.Linux/SettingsNotifications.cs', 'linux/BellTeam.Linux/SettingsPages.cs', 'linux/BellTeam.Linux/SettingsRatchetRules.cs', 'linux/BellTeam.Linux/SettingsRetention.cs', 'linux/BellTeam.Linux/SettingsTerminals.cs', 'linux/BellTeam.Linux/SettingsUi.cs', 'linux/BellTeam.Linux/SheetFormView.cs', 'linux/BellTeam.Linux/SidebarGroups.cs', 'linux/BellTeam.Linux/StartupViews.cs', 'linux/BellTeam.Linux/SystemMotion.cs', 'linux/BellTeam.Linux/TerminalsView.cs', 'linux/BellTeam.Linux/UpdateContent.cs', 'linux/BellTeam.Linux/UserError.cs', 'linux/BellTeam.Linux/WorkGraphText.cs', 'linux/BellTeam.Linux/WorkGraphView.cs', 'linux/BellTeam.Linux/WorkGraphWindow.cs', 'linux/BellTeam.Linux/WorkingLine.cs', 'linux/BellTeam.Linux/WorkspacePanel.cs', 'linux/BellTeam.Linux/Theme.axaml', 'linux/BellTeam.Linux/Resources/', 'linux/BellTeam.Linux/Assets/'] } }
+    checks = part 'Tests' { metadata { source 'linux/BellTeam.Linux.Tests/' } }
+    packaging = part 'Build, package, publish and install' { metadata { source ['.github/workflows/publish-linux-app.yml', 'linux/fetch-approval-box-client.sh', 'linux/fetch-login-billing.sh', 'linux/native/', 'scripts/install-linux.sh', 'scripts/package-linux-app.sh'] } }
+
+    records = store 'login-billing records, device role keys, pending-add.json, apple-return.log'
+    access = store 'Cloudflare Access tokens (0600)'
+    session = store 'session tokens'
   }
 
-  linux -[unclassified]-> integration.p_http_sse
-  linux -[unclassified]-> web.p_ratchet_rules_api
-  linux -[unclassified]-> workspace.p_workspace_panel
+  linux.app -[calls]-> linux.screens
+  linux.app -[calls]-> windows.p_public
+  linux.screens -[calls]-> windows.p_public
+  linux.checks -[calls]-> linux.app
+  linux.checks -[calls]-> linux.screens
+  linux.checks -[calls]-> windows.p_public
+
+  linux.app -[wire]-> integration.p_http_sse 'BellTeam server HTTP and SSE (through Core BellApi)' { metadata { caller 'linux/BellTeam.Linux/Launcher.cs#RunWindowAsync' callee 'src/http-server.mjs#createBellTeamServer' } }
+  linux.screens -[wire]-> integration.p_http_sse 'is a BellTeam server on this PC' { metadata { caller 'linux/BellTeam.Linux/StartupViews.cs#ProbeDefaultLocalAsync' callee 'src/http-server.mjs#createBellTeamServer' } }
+  linux.screens -[wire]-> web.p_ratchet_rules_api '/api/ratchet-rules' { metadata { caller 'linux/BellTeam.Linux/SettingsRatchetRules.cs#RatchetRulesEditor.ReadAsync' callee 'src/http-ratchet-rules-api.mjs#createRatchetRulesApi' } }
+  linux.screens -[wire]-> workspace.p_workspace_panel 'workspace panel in the default browser' { metadata { caller 'linux/BellTeam.Linux/WorkspacePanel.cs#OpenAsync' callee 'src/workspace/http-api.mjs#createWorkspacePublicRoutes' } }
+  linux.screens -[wire]-> approval-box.p_bellteam_client_client_session_on_v1_decisions_a '/v1 through Kitepon.ApprovalBox.Client' { metadata { caller 'linux/BellTeam.Linux/LinuxAccountAbxHost.cs#LinuxApprovalBoxDevice' } }
+  linux.screens -[wire]-> system.p_programs 'default browser' { metadata { caller 'linux/BellTeam.Linux/ExternalLink.cs#ExternalLink.Launch' } }
+  linux.screens -[wire]-> system.p_programs 'xdg-open: an image in another app' { metadata { caller 'linux/BellTeam.Linux/ImageViewer.cs#XdgOpen' } }
+  linux.screens -[wire]-> system.p_programs 'D-Bus: freedesktop notifications' { metadata { caller 'linux/BellTeam.Linux/DesktopNotifications.cs#DBusNotificationBus.ConnectAsync' } }
+  linux.screens -[wire]-> system.p_programs 'D-Bus: reduced motion setting' { metadata { caller 'linux/BellTeam.Linux/SystemMotion.cs#WatchAsync' } }
+  linux.app -[wire]-> system.p_programs 'Unix socket to the BellTeam already running' { metadata { caller 'linux/BellTeam.Linux/SingleInstance.cs#SingleInstance' } }
+  linux.app -[wire]-> system.p_internet 'Cloudflare Access sign-in and transfer' { metadata { caller 'linux/BellTeam.Linux/AccessLogin.cs#CloudflareTransfer.LoginAsync' } }
+  linux.app -[wire]-> system.p_internet 'login-billing desktop: Google and Apple sign-in, the paying phone on the LAN' { metadata { caller 'linux/BellTeam.Linux/LinuxAccountStore.cs#LinuxAccountStore' } }
+
+  linux.app -[wire]-> usage.p_deviceroles '/api/device-roles through login-billing KeyholeClient' { metadata { caller 'linux/BellTeam.Linux/LinuxAccountStore.cs#LinuxAccountStore.SyncAsync' callee 'src/usage/device-roles.mjs#createDeviceRoleApi' } }
+  linux.packaging -[wire]-> system.p_internet 'gh release download of the pinned LoginBilling package' { metadata { caller 'linux/fetch-login-billing.sh' } }
+  linux.packaging -[wire]-> system.p_internet 'gh release download of the pinned Approval Box client package' { metadata { caller 'linux/fetch-approval-box-client.sh' } }
+  linux.packaging -[wire]-> system.p_internet 'gh release upload of linux-app' { metadata { caller '.github/workflows/publish-linux-app.yml' } }
+  linux.packaging -[wire]-> system.p_internet 'download of the linux-app release' { metadata { caller 'scripts/install-linux.sh' } }
+
+  linux.app -[writes]-> linux.records { metadata { caller 'linux/BellTeam.Linux/LinuxAccountStore.cs#KeepAdd' } }
+  linux.screens -[writes]-> linux.records { metadata { caller 'linux/BellTeam.Linux/AppleReturnLog.cs#AppleReturnLog.Append' } }
+  linux.app -[writes]-> linux.access { metadata { caller 'linux/BellTeam.Linux/AccessLogin.cs#DesktopAccessSession.LoginAsync' } }
+  linux.screens -[writes]-> linux.session { metadata { caller 'linux/BellTeam.Linux/SessionTokenStore.cs#FileSessionTokenStore' } }
 }
 
 views {
   view linux_function of linux {
     title 'Linuxアプリ'
     include *, * -> linux, linux -> *
+  }
+
+  dynamic view linux_input {
+    title 'Input, send and live updates'
+    linux.screens -> windows 'keys, clicks, pasted images, drag-in of text, links and images: send, edit, operate (Workspace and each Api)'
+    windows -> integration 'HTTP requests; writes are never resent on their own'
+    windows <- integration 'JSON and SSE events; history carries origin, reply_to, machine_event'
+    linux.screens <- windows 'list, conversation and state updates; the message window draws only the newest N rows'
+    linux.screens -> windows 'reply and quote (reply_to, reply_quote); forward (source, message_id); share (text, urls, images)'
+    linux.screens -> system.p_programs 'freedesktop notification of a new message'
+    linux.app -> system.p_programs 'a second start asks the running window to come to the front'
+    linux.app <- linux.screens 'press on a sender avatar in a room (MessageCard): MainWindow.Select'
+    linux.app -> windows 'open the DM with that member from the directory entry'
+  }
+
+  dynamic view linux_images {
+    title 'Open an image'
+    linux.screens -> windows 'original bytes of image_urls[i]; bitmaps are decoded through IImageCodec'
+    windows -> integration 'image request'
+    linux.screens -> system.p_programs 'save to a file the user picked, copy to the clipboard, or write a 0600 temp file and xdg-open it; a failure says what to do next'
+  }
+
+  dynamic view linux_account {
+    title 'Account screen: Google and Apple sign-in and the paying phone'
+    linux.app -> system.p_internet 'sign-in only and public keys: Google, or Apple whose static return page login-billing.kitepon.dev/apple-return hands the fragment to 127.0.0.1'
+    linux.app -> system.p_internet 'encrypted, direct, same LAN: the phone reads the QR and sends the reply'
+    linux.app -> linux.records 'provider, subject and the received reply (0600)'
+    linux.screens -> linux.records 'apple-return.log keeps one line per Apple return: no token, code or subject, never sent'
+    linux.app -> linux.screens 'QR, valid-until, waiting, paid-until'
+  }
+
+  dynamic view linux_device_roles {
+    title 'Device roles: parent add and revocation'
+    linux.app -> linux.records 'the parent signed add from the QR or the pasted return link, kept as pending-add.json'
+    linux.app -> usage 'on every authenticated connection: keys/accept, then keys/me'
+    linux.app -> usage 'the role card in Settings also reads keys/me'
+    linux.app <- usage '401 not_signed_in with a kept reply: removed by the parent, once'
+    linux.app -> linux.records 'SignOutLocal; the first screen returns. Sign Out and account deletion also delete the kept add'
+  }
+
+  dynamic view linux_access {
+    title 'Cloudflare Access sign-in'
+    linux.app -> system.p_internet 'read the AUD, open the browser at cdn-cgi/access/cli with an ephemeral X25519 key, poll the transfer service'
+    linux.app <- system.p_internet 'NaCl box answer with app_token'
+    linux.app -> linux.access 'keep it as CF_Authorization, 0600 per host'
+    linux.app -> windows 'sent as a cookie; read again before each connection while its exp holds'
+  }
+
+  dynamic view linux_approvals {
+    title 'Approval Box window'
+    linux.screens -> approval-box 'list, answer (version and Idempotency-Key), hold, attachments, events on /v1 or the peer channel of this device'
+    linux.screens <- approval-box 'Decision, ClientState, AnswerResult; the origin keeps its raw value and the four client rules decide what is shown'
+    linux.screens -> windows 'by-decision, connection and connect: only the link between a decision and a chart'
+    windows -> integration '/api/approvals/by-decision (ids and states only), connection, connect'
+  }
+
+  dynamic view linux_seat_approvals {
+    title 'Tool approvals and questions of a seat'
+    windows -> integration 'GET /api/seat-approvals, oldest first'
+    windows <- integration 'tool, command, reason, choices; SSE seat_approvals is only the signal to read again'
+    linux.screens <- windows 'waiting badge in the list and the approval bar above the conversation'
+    linux.screens -> windows 'allow once or deny'
+    windows -> integration 'POST /api/seat-approvals/:id/answer, or POST /api/seat-requests/:id/answer for a question card; 409 means answered elsewhere: read again'
+  }
+
+  dynamic view linux_seat_controls {
+    title 'Conversation seat controls'
+    linux.screens -> windows 'saved model, effort and modes from the roster'
+    windows -> integration 'capabilities, inspection, mode write, MCP reconnect (Core SeatControlApi); model catalog and profile PATCH'
+    linux.screens <- windows 'typed capability, seat liveness, operation status, observed values, appliedLive; catalog restrictions'
+  }
+
+  dynamic view linux_tool_details {
+    title 'Tool details in the history'
+    windows <- integration 'history and SSE with machine_event.tool.detail'
+    linux.screens <- windows 'MachineTool.Detail: the folded row opens to read-only paths, patches and exit codes; without detail the existing text'
+  }
+
+  dynamic view linux_accounts {
+    title 'AI accounts, limits and reset'
+    linux.screens -> windows 'GET accounts with limitScopes=exact'
+    windows -> integration 'accounts per harness, slot and scope'
+    linux.screens <- windows 'recovery time or unknown per scope'
+    linux.screens -> windows 'confirmed reset of the selected slot with the captured (scope, limitId) pairs'
+    windows -> integration 'POST /api/accounts/:harness/:slot/limits/reset, once per confirmation'
+    linux.screens <- windows 'cleared scopes and remaining limits'
+  }
+
+  dynamic view linux_fallback {
+    title 'Rate-limit fallback settings'
+    linux.screens -> windows 'read settings, choices and account limits'
+    windows -> integration 'GET rateLimitFallback, GET models, GET accounts'
+    linux.screens -> windows 'validate homes, then PATCH expectedRevision and patterns'
+    linux.screens <- windows 'saved, or 409 and unknown outcome: keep the draft, read the latest record, the owner chooses'
+  }
+
+  dynamic view linux_memory {
+    title 'Memory control settings'
+    linux.screens -> windows 'read with capped back-off; one PATCH with expectedRevision'
+    windows -> integration 'GET memoryBudget and memoryBudget/container'
+    linux.screens -> windows 'restart confirmation, then one POST apply-container with a new requestId'
+    windows -> integration 'read apply-container/requestId every 2 s until completed or failed; 404 means it never started'
+  }
+
+  dynamic view linux_mcp {
+    title 'MCP settings'
+    linux.screens -> windows 'McpInventory read, add, delete, sync; every write is followed by a read'
+    windows -> integration 'GET and POST /api/mcp-servers, DELETE /:id, POST /sync'
+    linux.screens <- windows 'commercial rows read-only; personal rows with host_file and cli_config read-only; apply_failed shows the error and a sync button'
+  }
+
+  dynamic view linux_rules {
+    title 'Prohibition Rules settings'
+    linux.screens -> windows 'read, validate, save with the last hash (Core RatchetRules)'
+    windows -> web 'GET, POST validate and PUT /api/ratchet-rules'
+    linux.screens <- windows 'built-in rules, custom text, saved hash; conflict or invalid keeps the draft; a lost reply is settled by reading'
+  }
+
+  dynamic view linux_terminals {
+    title 'Terminals and member assignment'
+    linux.screens -> windows 'folder picker on a registered terminal; save workspaceRoot; member sends only terminalId'
+    windows -> integration 'terminals and members HTTP API; the server derives workspaceRoot/bots/botId'
+    linux.screens <- windows 'registered terminal and localized folder errors for its OS'
+  }
+
+  dynamic view linux_opencode {
+    title 'OpenCode seats'
+    windows -> integration 'GET /api/models (key opencode, display_name names the fuel) and GET /api/settings item openCodeCredit'
+    linux.screens <- windows 'CLI and model picker; one switch on the AI page'
+    linux.screens -> windows 'save harness=opencode and model; PATCH /api/settings/openCodeCredit'
+  }
+
+  dynamic view linux_reminders {
+    title 'Chart reminder sheet'
+    linux.screens -> windows 'open or reconnect with the current chart id; one PUT per switch change'
+    windows -> integration 'GET and PUT /api/lattice/charts/:projectId/reminders'
+    linux.screens <- windows 'confirmed value, or read and save failure'
+  }
+
+  dynamic view linux_colour {
+    title 'Member colour'
+    linux.screens -> windows 'roster changed: avatar URL per member through the image cache'
+    linux.screens <- windows 'picture, from which BellColors takes the representative colour for cards, tiles, profile, chart and work graph'
+  }
+
+  dynamic view linux_workspace_panel {
+    title 'Workspace panel'
+    linux.screens -> windows 'folder button or a path in a message: botId or roomId, and path'
+    windows -> integration 'POST /api/workspace/panel-ticket (30 s, single use)'
+    linux.screens -> workspace 'open openPath in the default browser; reading, editing and diff happen in the panel'
+  }
+
+  dynamic view linux_release {
+    title 'Release, install and update'
+    linux.packaging -> system.p_internet 'replace the GitHub release linux-app: two CPU packages, SHA256SUMS, install-linux.sh'
+    linux.packaging <- system.p_internet 'the installer takes the package and SHA256SUMS, verifies, then installs under ~/.local'
   }
 }

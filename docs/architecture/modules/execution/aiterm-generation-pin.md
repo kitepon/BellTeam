@@ -32,6 +32,8 @@ stateDiagram-v2
   Released --> [*]: generation reference count decreases (retirement may proceed)
 ```
 
+Data flow: `diagrams show execution_generation_pin`.
+
 DFD: dispatcher native (facade) -> `pin()` -> lease (dispatcher checks) -> DeliveryJob / SeatTurnWatch / observe chain -> original AitermClient of that generation -> receipt / turn / cursor stays with the operation -> real end -> `release()` -> facade reference count -> `retireGeneration` waiter (Elegg/Molly).
 
 Guard check: the pin adds no stop and no wait state. Its exit is the operation's existing real completion.

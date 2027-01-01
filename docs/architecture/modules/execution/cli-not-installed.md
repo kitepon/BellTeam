@@ -31,29 +31,7 @@ Notice sentences (Mika 2026-11-19; the AI name is Claude / Codex / Grok / Cursor
 
 ## Data flow
 
-```mermaid
-flowchart TD
-  Probe[usage: probe at start, after each install press] --> Cache[(usage cached state per harness)]
-  Cache -->|installed() sync| Gate{N2 wakeNow gate, local Bot}
-  Gate -->|installed or window absent| Launch[existing launch: agent_launch]
-  Gate -->|not ready| Refuse[BOT_AWAITING_USER reason HARNESS_NOT_INSTALLED, not_started, no Aiterm call]
-  Refuse --> Queued[durable receipt stays queued, no failed status row, no BugHub filing, assembly skips the Bot]
-  Refuse --> Notice[N3 seatLaunch notice on the member, bots topic]
-  Cache -->|watch change| Changed[N4 cliChanged]
-  Changed -->|ready| Clear[clear notice]
-  Clear --> Edge[emitQueue bot id: existing queue edge]
-  Edge --> Queued
-  Queued -->|drain, same ID| Gate
-  Launch -->|not_started, no cause code, state installed| Recheck[N5 recheck once]
-  Recheck -->|not installed| Refuse
-  Cache -->|installed()| Catalog[N6 model catalog]
-  Http[GET /api/models] --> Catalog
-  Members[Members models.read] --> Catalog
-  Catalog -->|antigravity or opencode fact absent or checking: harnessCli.recheck| Ask[usage probes that CLI]
-  Ask --> Cache
-  Catalog -->|ready, body cwd| Models[Aiterm agent_models]
-  Cache -->|installed()| Summary[N7 summary runner]
-```
+Views: `execution_cli_not_installed_launch`, `execution_cli_not_installed_reads`.
 
 ## Guards
 

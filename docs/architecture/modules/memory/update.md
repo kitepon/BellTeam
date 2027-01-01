@@ -1,19 +1,6 @@
 # 単体更新の業務factoryと処理完了
 
-業務はビスケット、席UID/proxy・固定版runner/依存source・実子終端/世代交換はruntime、親の安定facade/assemblyと公開HTTP/MCPの登録はintegration。全体は[機能図](../diagrams/README.md)、処理内部と既データ形式は[details.md](details.md)を参照する。
-
-```mermaid
-flowchart TD
-  Caller["既HTTP/MCP・メンバー作成<br/>同じ親facade"] --> Factory["createMemoryService<br/>呼出し時の最小id/project台帳"]
-  Factory --> Runtime["runtime固定版channel<br/>受付・結果返却・実子終端を保持"]
-  Runtime --> Dispatcher["createMemoryDispatcher<br/>固定10操作だけをdispatch"]
-  Dispatcher --> Work["要求ごとのBellTeamMemory<br/>同じroot・対象scope"]
-  Work --> State["既memory.db・RAG notes/INDEX/index.db<br/>検索も索引writer"]
-  Work --> Done["元結果/例外・rollback/closeの完了"]
-  Done --> Runtime
-  Control["runtime: initialize/resume/quiesce/exit"] --> Dispatcher
-  Dispatcher --> Drain["受付停止・受付済の全操作drain<br/>DB内容を交換状態へコピーしない"]
-```
+業務はビスケット、席UID/proxy・固定版runner/依存source・実子終端/世代交換はruntime、親の安定facade/assemblyと公開HTTP/MCPの登録はintegration。機能図とデータの流れは[module.c4](module.c4)、処理内部と既データ形式は[details.md](details.md)を参照する。
 
 ## factoryと閉じたdispatch
 
@@ -44,14 +31,6 @@ flowchart TD
 ## 実保存形式の互換宣言
 
 `src/memory/state-compatibility.mjs:MEMORY_STATE_COMPATIBILITY` と `assertMemoryStateCompatibility` をarchive/catalog/consumer共通で使用する。dispatcherからも再exportする。既members方式と同じ完全一致で判定し、欠落・追加・変更を `MEMORY_STATE_INCOMPATIBLE` とする。control initializeの `{restored:true}` とDB無作用の性質は維持する。
-
-```mermaid
-flowchart LR
-  DDL["現memory-serviceが作るDDL<br/>user_versionは両DBとも0"] --> Contract["memory/state-compatibility<br/>必須schema指紋・実保存形式"]
-  Index["memory-searchの実索引版<br/>1:実行NodeのICU版"] --> Contract
-  Contract --> Archive["distribution: archive/catalog"]
-  Contract --> Consumer["runtime: 同版consumer"]
-```
 
 | 宣言値 | 実装の根拠 |
 | --- | --- |

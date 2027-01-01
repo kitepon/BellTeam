@@ -263,6 +263,8 @@ Tudi ustavitve obvestil ni bilo mogoče dokončati. {0}</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Prejeto je bilo stanje prijave za drug račun.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Vrnjeno je stanje prijave druge naprave.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Ponoviti prijavo v AI?</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Preverite pred začetkom</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Strinjam se in začni</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Prekliči</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Odjavi se in začni</value></data>
   <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}.</value></data>

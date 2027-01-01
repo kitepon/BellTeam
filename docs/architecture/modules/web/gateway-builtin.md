@@ -18,30 +18,7 @@ asset catalogへnullやbuiltinという仮keyは追加しない。実子readyの
 
 ## 受付子の状態
 
-`http-gateway-process.mjs`の`createHttpGatewayProcess`が持つ、今の動きの状態図。
-
-```mermaid
-stateDiagram-v2
-  [*] --> Stopped
-  Stopped --> Starting: start（採用記録を読む）
-  Starting --> Serving: 子がready・/healthz 200
-  Starting --> Stopped: 起動失敗・記録不正
-  Serving --> Exchanging: replace（新子を横で起動）
-  Exchanging --> Serving: 採用を保存して旧子を停止
-  Exchanging --> Serving: 起動・保存失敗（旧子のまま）
-  Exchanging --> Replacing: 版表かportを共有できない
-  Replacing --> Serving: 旧子停止後に新子ready、又は旧版へ復旧
-  Replacing --> Recovering: ready確認の失敗、又は復旧も失敗
-  Serving --> Recovering: 子が想定外に終了
-  Recovering --> Serving: 子の再起動に成功
-  Stopped --> Closed: close
-  Starting --> Closed: close
-  Serving --> Closed: close
-  Exchanging --> Closed: close
-  Replacing --> Closed: close
-  Recovering --> Closed: close
-  Closed --> [*]
-```
+状態の正本は[http-gateway.machine.json](../../../../src/http-gateway.machine.json)で、`http-gateway-process.mjs`がこのfileを読んで動く。保存はしない（再起動後の事実は採用記録）。版交換・起動は一度に一つで、後片付けと採用記録の書込が終わるまで次を受けない。readyを返した子が想定外に終わると、採用前でも復旧する。版交換で旧版の戻しにも失敗した時は、理由を問わず復旧へ入り、旧版の起動を間隔を空けて繰り返す。closeの後の`replace()`は`GATEWAY_CLOSED`。
 
 ## 公開受付が返すもの（a487、2026-11-22、Owner「ブラウザ版を廃止しよう」「今すぐ廃止しよう」）
 

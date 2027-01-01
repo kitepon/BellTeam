@@ -263,6 +263,8 @@
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>दूसरे खाते की प्रमाणीकरण स्थिति मिली।</value></data>
   <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>दूसरे डिवाइस की लॉगिन स्थिति मिली।</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>AI को फिर प्रमाणित करें?</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>शुरू करने से पहले देख लें</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>सहमत होकर शुरू करें</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>रद्द करें</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>मौजूदा प्रमाणीकरण हटाएँ और शुरू करें</value></data>
   <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}।</value></data>

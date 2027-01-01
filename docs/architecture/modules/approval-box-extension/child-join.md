@@ -54,24 +54,7 @@ Where: the 決裁箱 window itself. When the client is not joined it is the firs
 
 The child never shows 「ほかの端末を追加する」, a purchase or a plan. 「つなぎを外す」 removes this device from his Approval Box account (it disappears from his 接続 list too) and never touches BellTeam's own sign-in; a parent can also remove this device there at any time.
 
-```mermaid
-stateDiagram-v2
-  [*] --> notJoined: first start, no credential on this device
-  notJoined --> signingIn: Apple | Google (requestJoin(provider))
-  failed --> signingIn: Apple | Google
-  signingIn --> waitingForParent: signed in, request made
-  signingIn --> notJoined: やめる (cancelJoin) | sign-in cancelled
-  signingIn --> failed: the library refused
-  waitingForParent --> notJoined: やめる (cancelJoin) | expiry
-  waitingForParent --> failed: the parent refused | a library refusal
-  waitingForParent --> joined: the parent allowed it
-  joined --> joined: live / reconnecting / joining (state of the component)
-  joined --> notJoined: つなぎを外す (leave)
-  joined --> notJoined: notJoined(removed): a signed call answers 401 not_signed_in
-  joined --> notEntitled: 402
-  notEntitled --> joined: 確かめ直す
-  joined --> updateRequired: /v1 closed and this build has no child join
-```
+No diagram here: a module draws only its own code, in its `module.c4`.
 
 Every state leaves by the action on the screen, the offer's own expiry (5 minutes) or the next start; none waits for an operator.
 

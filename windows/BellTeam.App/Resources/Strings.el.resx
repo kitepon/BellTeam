@@ -263,6 +263,8 @@
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Επιστράφηκε κατάσταση σύνδεσης για άλλον λογαριασμό.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Επιστράφηκε η κατάσταση ταυτοποίησης άλλης συσκευής.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Νέα σύνδεση στο AI;</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Ελέγξτε πριν ξεκινήσετε</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Αποδοχή και έναρξη</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Ακύρωση</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Αποσύνδεση και νέα σύνδεση</value></data>
   <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}.</value></data>

@@ -31,53 +31,7 @@ One login per slot (Trony request 2026-11-11, Owner: 「何度も何度もログ
 
 ## Data flow
 
-```mermaid
-flowchart TD
-  Owner[Owner: 設定 → AIの認証 → Claude → 1st/2ndアカウント → ログイン] --> Auth[Mika HarnessAuth slot]
-  Auth -->|accounts.prepare → tokenFile of slot| AitermAuth[Aiterm agent_auth login:oauth_token: claude setup-token]
-  AitermAuth --> Token[(.bellteam-accounts/claude/slot/oauth-token 0600, seat user — the slot's only login)]
-  Token -->|presence + mtime| LoggedIn[loggedIn: token present and not signed out at this mtime; 1st without token = not logged in (the card shows ログイン)]
-  LoggedIn --> Select
-  Registry[(execution accounts.json: limit state + signed-out slots + seat slots, no secrets)] --> Select
-  Bot[Bot model / harness → model scope; launch or model change] --> Select[Select slot among logged-in slots: 1st unless limited → 2nd → earliest reset; none logged in → 1st]
-  Select -->|claudeLogin: slot -> seat launcher reads that token, CLAUDE_CODE_OAUTH_TOKEN in the CLI env; same 1st root; container and Owner terminals| Launch[Aiterm launch / resume E7]
-  Launch --> Seat[Claude seat]
-  Seat --> AuthFail[wait failure.category authentication E6]
-  AuthFail -->|token probe: GET /v1/models with the slot token, seat user| Probe{401 rejected?}
-  Probe -->|yes| SignedOut[mark slot signed out at the token's mtime + seat]
-  Probe -->|no: 200 or not reached| RenewSeat[renew only the failed seat, slot stays usable]
-  SignedOut --> Registry
-  SignedOut --> Failover
-  Token -->|new mtime: a new login, or the probe accepts the token, seen by the 10-min re-read; a new mtime also by list| Renew[clear signed-out entry; its seats get a new seat at next idle boundary]
-  Seat -->|turn done after the mark, launched on the same slot with the same token mtime| Proven[clear signed-out entry: the token works]
-  Proven --> Registry
-  Seat --> Wait[wait result rate_limited / failure.category rate_limited, incl. E5 rate_limit API-error records + the seat's limit text]
-  Wait --> Parse[parse scope and reset time from the limit text]
-  Parse --> Mark[mark slot × scope limited until resetAt]
-  Parse -->|text has no time| Usage[usage reading with that slot's token, in process: row of the same scope]
-  Usage -.->|UNOFFICIAL third-party: .credentials.json token + GET /api/oauth/usage (Claude Code private), execution seatFiles only| ClaudePrivate[(Claude Code private endpoints/files)]
-  Label[accounts.list label] -.->|UNOFFICIAL: .credentials.json token + GET /api/oauth/profile, execution seatFiles only| ClaudePrivate
-  Auth -.->|accounts.prepare: UNOFFICIAL link copy of ~/.claude into the slot root, execution seatFiles only| ClaudePrivate
-  Usage -->|resets_at| Mark
-  Mark --> Registry
-  Seat --> End[Aiterm pty_list limit end per seat: last_input_at, limit_end at / continued / hold armed|cancelled; the turn is closed, its watch ends]
-  Seat --> Words[self-started turn: limit error word in its interim words] --> Parse
-  End --> Recover[account recovery when a usable slot is free for the model: pty_key Escape once on each armed hold of the member]
-  Recover -->|no seat still armed, last turn limit_end not continued, no recorded input after it| Failover[ONE continuation on the free slot: the seat is renamed to that slot when the member is on another one and the continuation's delivery launches it; old seats left as they are, holds cancelled; closed only by member DELETE]
-  Recover -->|last turn continued, an input recorded after the limit end, or no limit end| Done[no message]
-  Accepted[delivery accepted by Aiterm, any member input incl. the continuation; time taken before typing] --> Seen[engine memory: visible to recovery at once] --> Recover
-  Seen --> Inputs[registry inputs, serialized write; a failed write is logged and rewritten with the next input] --> Recover
-  Mark --> Idle[other running seats on that slot whose model is in the scope: renamed at their next idle boundary; the next delivery launches the new seat]
-  Clock[timer at resetAt / usage below limit / successful turn when resetAt unknown] --> Return[slot × scope available]
-  Owner -->|Confirm upstream quota reset for one Claude slot| Reset[Owner-authenticated Integration caller]
-  List -->|Observed scope and limitId| Reset
-  Reset -->|accounts.resetLimits selected slot and observations| Compare[Compare current observations inside registry write]
-  Compare -->|Persist matched removals only| Registry
-  Compare -->|After commit: existing accounts change and review| Return
-  Return --> Recover
-  Return --> Back[seats whose effective slot is now the 1st: switch back at next idle boundary]
-  Registry --> List[accounts.list / seatAccount] --> UI[settings card, member card, both-limited banner]
-```
+Views: `execution_slot_login`, `execution_claude_limit_recovery`, `execution_signed_out`, `execution_limit_reset`.
 
 ## Shared rate-limit fallback
 
@@ -91,33 +45,7 @@ flowchart TD
 | Screen and fork | Classify the current temporary session from its launch record when its harness differs from the saved home. ACP screen reads use observation. ACP forks return the existing typed 409 before native launch. |
 | Delivery | Preserve the existing keyed Claude limit-end continuation, including armed hold handling. An uncertain or stale completion cannot advance the session or repeat a turn. A bound terminal limit on a selected fallback moves the pointer to the next eligible step and enqueues one continuation. When the order is exhausted the pointer returns home and the chain ends. Later deliveries enter the existing rate-limit wait while all matching accounts remain limited. |
 
-```mermaid
-flowchart LR
-  Limit[Claude terminal usage signal] --> Slots[Existing account priority and limits]
-  Slots -->|Usable same-harness slot| Account[Existing Claude slot switch]
-  Slots -->|Both scopes confirmed limited| Match[Match the saved home]
-  Usage[Shared Usage settings] --> Match
-  Match --> Ordered[Select next distinct configured step]
-  Ordinary[Ordinary delivery at an idle boundary] -->|Saved order changed| Match
-  Review[Registry review or delivery] -->|Earlier step clears in the active order| Recovered[Select first earlier eligible step]
-  Recovered --> Record
-  Ordered --> Record[Persist fallback on new Execution session]
-  Record --> Pointer[Move session pointer at idle boundary]
-  Pointer --> Wake[Existing on-demand launch and delivery]
-  Pointer --> Badge[seatFallback projection and bots change event]
-  Pointer --> Seat[Current session launch record]
-  Seat -->|ACP harness| Observe[Screen observes and fork refuses before launch]
-  Wake --> Evidence[Bound terminal evidence and matching receiver session metadata]
-  Evidence -->|Bound quota: record in the account registry| Match
-  Evidence -->|Fallback turn stopped| Advance[Advance to the next eligible step or return home]
-  Advance -->|Next step| Continued[Queue one continuation on the normal delivery path]
-  Advance -->|Exhausted order| HomePointer[Return the pointer home and end this chain]
-  Pointer -->|Non-Claude home until passed| Home
-  Evidence -->|Confirmed terminal exhaustion| Eligible[Apply confirmed provider quota scope]
-  Eligible --> Ordered
-  Slots -->|Original scope has a usable slot again| Home[Return to saved home at idle boundary]
-  Home --> Pointer
-```
+Views: `execution_delivery_route`, `execution_quota_fallback`.
 
 The additive waiter field requires a matching Aiterm runtime. Claude records by credential slot and model scope. Antigravity records bound individual and third-party results. Codex rollout and Grok ACP free-allowance exhaustion record the shared one-slot account; Cursor transcript and ACP evidence (ACP source supported from Aiterm 0.70.158) record generic account exhaustion or the reported Other Models pool for the failing model. The Cursor waiter does not identify which other models share that pool, so the model-scoped row applies to all members using the observed model. Generic throttles and observations without bound terminal quota evidence do not enter the registry.
 
@@ -137,32 +65,7 @@ Owner 2026-12-04 19:13-19:16 JST (via Trony): 「アカウントごとにレー�
 | Route a delivery: home or fallback | execution | `transport.accountFallback(bot)`, the one place that decides; `dispatch` asks it at every delivery |
 | Show / clear from the apps | Integration (Molly) → clients | [Account limit reset HTTP contract](../integration/README.md#account-limit-reset) defines the legacy and exact-scope views and reset requests. Integration reads and clears limits through the execution `accounts` port. |
 
-```mermaid
-flowchart LR
-  subgraph Execution
-    Evidence[bound provider quota result<br/>from a home or a fallback step] -->|recordLimit provider/1st, reset time or +1 h| Registry[(account registry: Claude slots and provider quota scopes)]
-    Timer[arm timer at resetAt] -->|clear| Registry
-    Registry -->|limitFor| Route["transport.accountFallback(bot): the one routing decision"]
-    Dispatch[dispatch: every delivery] --> Route
-    Registry -->|reset or expiry| Review[Review active fallback seats]
-    Review --> Route
-    Route -->|"Claude home: both slots limited / Antigravity model: quota limited"| Fallback[configured fallback of the saved pattern]
-    Route -->|"no applicable unexpired limit"| Home[saved home]
-    Fallback --> Pointer[switchAccount: move the session pointer at an idle boundary, then seatFallback and a bots change event]
-    Home --> Pointer
-    Registry -->|list| List["accounts.list()"]
-    Route --> Eligibility["knownLimit: confirmed live limits for effective Claude slots"]
-    Eligibility --> List
-    Reset["accounts.resetLimits(slot, observedLimits, harness)"] -->|compare-and-remove| Registry
-  end
-  subgraph Integration
-    Route2["src/http-accounts-api.mjs (Molly)<br/>GET /api/accounts · POST /api/accounts/:harness/:slot/limits/reset (Owner only)"] --> List
-    Route2 --> Reset
-  end
-  subgraph Clients
-    Apps["Apple · Windows · Linux · Android settings: AI auth/switch"] -->|HTTP only| Route2
-  end
-```
+Views: `execution_delivery_route`, `execution_quota_fallback`, `execution_limit_reset`.
 
 ```mermaid
 stateDiagram-v2
@@ -313,13 +216,7 @@ The switch names a new seat; it never stops, hibernates or resumes the old one, 
 
 **Old seat exit (a48, Trony ruling 2026-11-13 within the Owner's 11-09 "1stは放置" and 11-07 "an idle seat may be down").** The old seat keeps running while it works: its turn, its background processes and any child it waits on are never cut. Once Aiterm sees it quiet, BellTeam closes it. Before a48 this exit was Aiterm's idle clock, and that clock never ends a BellTeam Claude seat (the login secret leaves no resume recipe, so the clock skips it). The Mac seat `bot-ed14f4f7` therefore ran from 11/11 to 11/13 beside Rapi's new seat and kept taking cross-session messages.
 
-```mermaid
-flowchart LR
-  Tick["IdleSessions tick (5 min, execution engine while running)"] -->|"Bots with pending decisions known 0"| Old["transport.closeOldSeats(bots): one pty_list + runtime launches (D5)"]
-  Old -->|"own session ≠ Bot's seat now, not a fork, not a dormant row"| Obs["pty_observe(session)"]
-  Obs -->|"quietSession: idle, composer_ready, post_startup_process_count 0, pending_child_deliveries 0"| Close["pty_close (routed; a remote close revokes its credential)"]
-  Obs -->|"working, background work, waited child, count unknown"| Keep["leave it; the next tick looks again"]
-```
+Views: `execution_old_seat_exit`.
 
 | Contact | Contract |
 | --- | --- |
@@ -373,19 +270,7 @@ Before this the review resumed Claude seats only. Ruling search (2026-12-30: `do
 
 **The cut record.** `at` is taken on entry of the turn's failure handler in `AitermTransport` and travels in the continuation context; the engine that processes the context writes the limit and the cut (`recordCut`), so a turn that ends on a retired engine is written by its successor. Written only for a bound provider limit: `failure.quotaExceeded` (any non-Claude vendor, home or fallback step), or a Claude fallback step of a non-Claude home that `recordFallbackClaudeLimit` confirmed; only on the Owner's account domain. Order: the account limit first (`recordSharedQuota`, in `recordCut`, before any idle check), then the cut. So a cut never exists without its limit, and a move refused for a busy seat leaves both. A reset time the provider did not give is one hour; hit again right after it ended, it doubles: 1, 2, 4, then 6 h (`recordLimit`, memory only).
 
-```mermaid
-flowchart LR
-  Cut["turn ends on a bound provider limit"] --> Rec["registry: account limit, then cuts[botId]"]
-  Rec --> Move["CapacityContinuation: startHomeFallback / advanceFallback (unchanged)"]
-  Move -->|moved| Send["resume(limitEnd: at): the one keyed message"]
-  Move -->|no usable seat| Wait["end of this chain; row shows the wait"]
-  Wait --> Review["reviewAccounts: limits change, engine start"]
-  Review --> Due{"continuationDue and (home free or a usable step)"}
-  Due -->|no| Wait
-  Due -->|yes| Recover["recoverMember (no armed hold): switchAccount, resume(limitEnd: at)"]
-  Recover --> Claim["claimContinuation at the input boundary"]
-  Send --> Claim
-```
+Views: `execution_quota_fallback`, `execution_cut_turn_review`.
 
 - The review's candidates include the members of `cuts`. It skips a member whose `CapacityContinuation` chain is running; that chain calls `transport.recoverAccount` when it ends without sending.
 - "Home free" for a non-Claude home is `providerLimit(bot) === null`; a usable step is what `homeAccountFallback` returns. `switchAccount` on a home that never left is a no-op, so the same seat continues.
@@ -479,16 +364,7 @@ The serialized update removes only matching observations for the selected Claude
 
 The registry already records Gemini Web limits ([gemini-web seat](gemini-web-seat.md#rate-limit-and-configured-fallback)). This section makes them visible and resettable. It adds no store, no copy and no new write path.
 
-```mermaid
-flowchart LR
-  Turn[gemini-web run rejects RATE_LIMITED] -->|recordLimit gemini-web/1st, model:name| Registry[(account registry)]
-  Registry -->|list: gemini-web row| Exact["GET /api/accounts?limitScopes=exact"]
-  Exact --> Settings[Settings: show limits, offer reset]
-  Exact --> Highlight[Fallback screen: active step]
-  Settings -->|observedLimits| Reset["POST /api/accounts/gemini-web/1st/limits/reset?limitScopes=exact"]
-  Reset -->|accounts.resetLimits| Registry
-  Registry -->|limitFor| Route[transport.accountFallback]
-```
+Views: `execution_limit_reset`, `execution_delivery_route`.
 
 | Port | Contract |
 | --- | --- |

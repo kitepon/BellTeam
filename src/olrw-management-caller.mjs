@@ -74,15 +74,22 @@ export function attachOlrwOwnerQuestion({ plan, ownerQuestions, aiControl, asser
     invoked = true
     unwatch()
     if (current.other || current.answer !== plan.answer) { pending = close(); return }
+    let executing = false
+    // The log is two closed tokens "<outcome> <reason>", never error text.
+    const report = async log => { try { await reportFailure('OLRW_MANAGEMENT_EXECUTION_UNCONFIRMED', log) } catch {} }
     pending = (async () => {
       admission = aiControl.admit()
       await assertAuthorized('start')
       controller.signal.throwIfAborted()
       admission()
-      return consumer.execute({ signal: controller.signal })
+      executing = true
+      // execute does not throw for a failed run; the receipt says whether it is confirmed.
+      const receipt = await consumer.execute({ signal: controller.signal })
+      if (receipt.outcome !== 'confirmed') await report(`${receipt.outcome} ${receipt.reason}`)
+      return receipt
     })().catch(async () => {
       try { await close() } catch {}
-      try { await reportFailure('OLRW_MANAGEMENT_EXECUTION_UNCONFIRMED') } catch {}
+      await report(executing ? 'unknown operation_unconfirmed' : 'not_issued refused_before_start')
     })
   })
   return { status: 'watching', get result() { return pending },

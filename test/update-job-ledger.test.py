@@ -178,4 +178,32 @@ class DurableJobs(unittest.TestCase):
             self.assertEqual(self.updater.read_job(owned['jobId'])['state'], 'downloading' if marker == 'started' else 'queued')
         self.assertEqual(self.launches, [])
 
+    def test_read_settles_a_job_left_open_after_its_operation_ended(self):
+        # The process dies between writing the ended operation and writing the job.
+        actual_set_job, actual_execute = self.updater.set_job, self.updater.execute
+        def dies(identifier, state, reason=None):
+            if state in {'ready', 'failed'}: raise SystemExit
+            return actual_set_job(identifier, state, reason)
+        def fails(plan, directory):
+            return dict(actual_execute(plan, directory), execution='failed')
+        cases = [('container', actual_execute, 'ready', None),
+                 ('container', fails, 'failed', 'HOST_UPDATE_EXECUTION_FAILED'),
+                 ('usage', fails, 'failed', 'HOST_UPDATE_EXECUTION_FAILED'),
+                 ('usage', actual_execute, 'verifying', None)]  # installed module: the parent reports the exchange
+        for component, execute, state, code in cases:
+            with self.subTest(component=component, state=state):
+                self.updater.set_job, self.updater.execute = dies, execute
+                plan = self.plan(component); identifier = str(uuid.uuid4())
+                self.updater.start(dict(requestId=identifier, planId=plan['planId'], confirmContainerRestart=component == 'container'))
+                self.finish(); self.updater.wait_launches()
+                self.updater.set_job = actual_set_job
+                self.updater.worker_alive = lambda worker: True
+                if component == 'container': self.assertEqual(self.updater.job(identifier)['state'], 'swapping')
+                self.updater.worker_alive = lambda worker: False
+                job = self.updater.job(identifier)
+                self.assertEqual(job['state'], state)
+                self.assertEqual(job['reason'] and job['reason']['code'], code)
+                if state == 'verifying':
+                    with host.locked(self.updater.state / 'ledger.lock'): actual_set_job(identifier, 'failed', {'code': 'X', 'message': 'X'})
+
 if __name__ == '__main__': unittest.main()

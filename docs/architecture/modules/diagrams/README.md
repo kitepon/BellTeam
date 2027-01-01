@@ -1,6 +1,6 @@
 # Diagram management system (diagrams)
 
-Owner: Arkranger Red (bot-3109fb01). Chart `bellteam/diagram-system-20270101`. How to write a diagram: [writing.md](writing.md). The diagrams of this module: [module.c4](module.c4). Lattice side, by Snow White: [`dfd-diagrams-compare.md`](https://github.com/kitepon/Lattice/blob/v0.142.1/docs/architecture/dfd-diagrams-compare.md); it is canonical for the comparison rules, this page for the model, the snapshot and the commands. Owner decision 2027-01-01: LikeC4 for function and data-flow diagrams, the XState family for state diagrams on the server and in all apps, Lattice for comparing diagram and code; "a mechanism, not effort".
+Owner: Arkranger Red (bot-3109fb01). Chart `bellteam/diagram-system-20270101`. How to write a diagram: [writing.md](writing.md). The diagrams of this module: [module.c4](module.c4). Lattice side, by Snow White: [`dfd-diagrams-compare.md`](https://github.com/kitepon/Lattice/blob/v0.142.2/docs/architecture/dfd-diagrams-compare.md); it is canonical for the comparison rules, this page for the model, the snapshot and the commands. Owner decision 2027-01-01: LikeC4 for function and data-flow diagrams, the XState family for state diagrams on the server and in all apps, Lattice for comparing diagram and code; "a mechanism, not effort".
 
 One rule carries the design: **every fact is written once, in the file that is used**. A connection is written in the module's `module.c4`, and the comparison reads that file. A state machine is written in a JSON file, and the running code loads that file. Nothing is drawn a second time.
 
@@ -87,6 +87,19 @@ The JavaScript runner is `src/diagrams/runner.mjs` with `definition.mjs` beside 
 | `runner.value`, `runner.save()` | - | the state; `{id, version, value, timers: [{state, delay, dueAt}]}` | - |
 
 The module stores what `save()` returns in its own store; the runner never writes a file. `onChange` receives it after every step.
+
+**Shell and Python have no runner.** Such code loads the same file with the JSON reader it has and looks one thing up: `states[state].on[event].target`. The answer is the next state or nothing, and with nothing the program decides, as its code does today: ignore the event, or refuse it. A state that is not in the file is an error. The program decides which event happened, does the work, keeps the time and stores the name of the state.
+
+It reads nothing else, so its machine is **flat**:
+
+| Where | Allowed |
+|---|---|
+| the machine | `id`, `version`, `initial`, `states`, `tags`, `description` |
+| a state | `on`, `"type": "final"`, `tags`, `description` |
+| an event | its full name, without `*`; one transition, not a list |
+| a transition | `target`, which must be there and is the plain name of a state; `description` |
+
+`diagrams check` refuses anything more as `machine_not_flat`, because the program would pass over it without a word and the diagram would be wrong. It looks at the `.sh` and `.py` files of the machine's own module, tests left out. One that names the machine by its full path in the repository only lists it, for example for packing; any other naming (`$here/job.machine.json`) loads it. Then the machine must be flat, also when JavaScript, C# or Swift runs it too: their runners can run a flat one.
 
 ## Data flow
 
@@ -252,7 +265,7 @@ Every `id`, `from` and `to` is a full id (`module`, `module.part`, `module.port`
 | Connections between parts inside the C# and Swift apps | **partly found**: the C# rule sees 38 % of the real file pairs, Swift the same or less, both without a wrong one |
 | Every process, network and MCP connection is drawn | each file that opens one must be named by a drawn connection. A second connection from an already named file can be missed |
 | `injected` connections | a drawn one has both its functions. **One that is not drawn is not found** |
-| A state diagram shows the running machine | complete for the machine: it is the loaded file |
+| A state diagram shows the running machine | complete for the machine: it is the loaded file. Shell and Python read only a flat one, which `check` enforces. **Not found**: a file name put together at run time, a loader that writes the full repository path, a script of another module, PowerShell, and a program without the ending `.sh` or `.py` |
 | A module with hand-written state outside a machine | **not found**. The owner and the audit look for it when the module moves |
 | Data-flow diagram | every hop is a drawn and checked connection; every store has one writing module |
 | Order, contents, missing flows, behaviour on failure | **a reader**: the owner at each change (`check` names the flows to read again), Eternity at a design audit |

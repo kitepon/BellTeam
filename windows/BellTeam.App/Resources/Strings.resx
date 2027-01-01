@@ -263,6 +263,8 @@
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>別のアカウントの認証状態が返されました。</value><comment> | sites: HarnessAuthenticationWindow.cs:219 Apply: new BellApiException() | ja chars: 20</comment></data>
   <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>別の端末の認証状態が返されました。</value><comment> | sites: HarnessAuthenticationWindow.cs Apply: new BellApiException() | ja chars: 17</comment></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>AIの認証をやり直しますか？</value><comment> | sites: HarnessAuthenticationWindow.cs:246 AuthenticationConfirmationWindow: - ; HarnessAuthenticationWindow.cs:249 AuthenticationConfirmationWindow: Heading() | ja chars: 14</comment></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>始める前に確認してください</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>同意して始める</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>始めない</value><comment> | sites: HarnessAuthenticationWindow.cs:250 AuthenticationConfirmationWindow: CloseButton.Content = ...;  | ja chars: 4</comment></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>今の認証を手放して始める</value><comment> | sites: HarnessAuthenticationWindow.cs:251 AuthenticationConfirmationWindow: SaveButton.Content = ...;  | ja chars: 12</comment></data>
   <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}。</value><comment>{0} = harness.UsageText;  | sites: HarnessAuthenticationWindow.cs:89 Render: HarnessAuthenticationWindow_Render_2() | ja chars: 4</comment></data>

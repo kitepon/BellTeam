@@ -12,19 +12,7 @@ Owner: Kiro. Contract owner of P6 (`src/runtime-selection.mjs`) and D2/D3: Molly
 | C4 | Accepted launch → D5 live reference `{generation, capturedAt}` keyed by native session name | `AitermTransport.recordRuntimeLaunch` |
 | C5 | Background summary → `captureRuntime()` per run; a release component spawns its captured absolute `claude` / `codex`, a builtin one keeps the harness name resolved through the base PATH | `createBackgroundSummaryRunner` |
 
-```mermaid
-flowchart LR
-  D3[D3 selection current.json and generations] --> C1[C1 capture at wake]
-  D3 --> C2[C2 capture stored generation at resume]
-  D5[D5 execution-runtime-launches.json] --> C2
-  C1 --> C3[C3 launch env and launcher MCP]
-  C2 --> C3
-  C3 --> Aiterm[Aiterm agent_launch resolves CLI from launch env]
-  C1 --> C4[C4 record live reference]
-  C4 --> D5
-  D5 --> P8[P8 retention, later]
-  D3 --> C5[C5 background summary spawn]
-```
+Data flow: view `execution_runtime_capture` in [module.c4](module.c4).
 
 ## Store D5
 

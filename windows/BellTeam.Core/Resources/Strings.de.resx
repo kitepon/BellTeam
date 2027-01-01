@@ -1176,14 +1176,14 @@ Mitglieder
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Alte Daten</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Alte Daten löschen und verschieben</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automatisierung</value></data>
-  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>Der Testzeitraum ist abgelaufen. Wechseln Sie zu einer anderen KI oder einem anderen Modell.</value></data>
-  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Das Testkontingent für diesen Monat ist aufgebraucht. Wechseln Sie zu einer anderen KI oder einem anderen Modell.</value></data>
-  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Ihre Google-Anmeldung ist abgelaufen. Melden Sie sich unter „{0}“ erneut an.</value></data>
-  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>Sie sind noch nicht bei OpenCode angemeldet. Melden Sie sich unter „{0}“ an.</value></data>
-  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>Das Guthaben von 100 $ ist aufgebraucht. Wechseln Sie zu einem anderen Modell.</value></data>
-  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>Der Schlüssel für das 100-$-Guthaben konnte nicht verwendet werden. Prüfen Sie die Schlüsseleinstellungen.</value></data>
-  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google ist ausgelastet und konnte gerade nicht antworten. Warten Sie kurz und senden Sie erneut.</value></data>
-  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Nicht gesendet, weil „100-$-Guthaben in OpenCode verwenden“ ausgeschaltet ist. Schalten Sie die Option ein oder wechseln Sie zu einem Testmodell.</value></data>
+  <data name="OpenCodeFailure_PlanNotEligible" xml:space="preserve"><value>Mit diesem Google-Konto können Sie die Modelle der Ultra-Testversion nicht nutzen. Sie haben kein Google AI Ultra-Abo oder der Testzeitraum ist abgelaufen. Wechseln Sie zu einem Modell mit API-Schlüssel oder einer anderen KI.</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Das Monatskontingent der Ultra-Testversion ist aufgebraucht. Wechseln Sie zu einem Modell mit API-Schlüssel oder einer anderen KI.</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Ihre Google-Anmeldung ist abgelaufen. Google verlangt alle 7 Tage eine erneute Anmeldung. Melden Sie sich über „{0}“ erneut an.</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>Sie sind noch nicht bei OpenCode angemeldet. Melden Sie sich über „{0}“ an.</value></data>
+  <data name="OpenCodeFailure_ApiLimitUsed" xml:space="preserve"><value>Ihr Guthaben für die Gemini API ist aufgebraucht oder Ihr Limit erreicht. Prüfen Sie dies in Google AI Studio oder wechseln Sie zu einem anderen Modell.</value></data>
+  <data name="OpenCodeFailure_ApiKeyProblem" xml:space="preserve"><value>Der Gemini API-Schlüssel konnte nicht verwendet werden. Prüfen Sie den Schlüssel in den Einstellungen unter „Gemini API-Schlüssel in OpenCode verwenden“.</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google ist derzeit überlastet und konnte nicht antworten. Warten Sie kurz und senden Sie die Nachricht erneut.</value></data>
+  <data name="OpenCodeFailure_ApiKeyOff" xml:space="preserve"><value>Die Nachricht wurde nicht gesendet, da „Gemini API-Schlüssel in OpenCode verwenden“ deaktiviert ist. Aktivieren Sie die Option oder wechseln Sie zu einem anderen Modell.</value></data>
   <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
   <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
   <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Nicht zugestellt an: {0}</value></data>

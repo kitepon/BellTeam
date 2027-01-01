@@ -1,18 +1,129 @@
 model {
   memory = module '記憶・知識' {
     description '短期/長期記憶・知識の内容、保存形式、検索と索引、業務factory/dispatcher。席proxy・起動停止・版交換はエピネル'
+    metadata { stateless 'No job, timer or connection runs here: what a call does is decided by its arguments and by the stored data. A record status (active, superseded, consolidated) and its pin are saved data that queries filter on. The fork-read snapshot is a cache. initialize, resume, quiesce and exit of the child belong to the module controller of runtime.' }
     p_memory = port 'memory' { metadata { entry 'src/memory-service.mjs#BellTeamMemory' } }
     p_child = port 'child' { metadata { entry ['src/memory/factory.mjs', 'src/memory/dispatcher.mjs'] } }
     p_state_compatibility = port 'state-compatibility' { metadata { entry 'src/memory/state-compatibility.mjs' } }
+
+    facade = part 'Business factory (parent side)' {
+      metadata { source 'src/memory/factory.mjs' }
+    }
+    dispatcher = part 'Dispatcher of the fixed operations (child side)' {
+      metadata { source 'src/memory/dispatcher.mjs' }
+    }
+    service = part 'Scopes, records, knowledge files and databases' {
+      metadata { source 'src/memory-service.mjs' }
+    }
+    search = part 'Index and search' {
+      metadata { source 'src/memory-search.mjs' }
+    }
+    compatibility = part 'Saved format declaration' {
+      metadata { source 'src/memory/state-compatibility.mjs' }
+    }
+
+    memory_db = store 'memory/memory.db'
+    note_files = store 'rag/notes and INDEX.md'
+    knowledge_db = store 'rag/index.db'
+    snapshots = store 'fork-read copies in the OS temporary folder'
   }
 
-  memory -[unclassified]-> runtime.p_seat_process
-  memory -[unclassified]-> throughline.p_context_cli
+  memory.facade -[calls]-> memory.dispatcher
+  memory.dispatcher -[calls]-> memory.service
+  memory.dispatcher -[calls]-> memory.compatibility
+  memory.service -[calls]-> memory.search
+  memory.compatibility -[calls]-> memory.search
+
+  memory.facade -[injected]-> members.p_registry {
+    metadata { caller 'src/memory/factory.mjs#createMemoryService' callee 'src/bot-registry.mjs#BotRegistry' }
+  }
+  memory.facade -[injected]-> runtime.p_seat_process {
+    metadata { caller 'src/memory/factory.mjs#createMemoryService' callee 'src/seat-process.mjs#createSeatProcessRunner' }
+  }
+  memory.service -[injected]-> members.p_registry {
+    metadata { caller 'src/memory-service.mjs#BellTeamMemory.initialize' callee 'src/bot-registry.mjs#BotRegistry.refresh' }
+  }
+
+  memory.service -[writes]-> memory.memory_db {
+    metadata { caller 'src/memory-service.mjs#BellTeamMemory.remember' }
+  }
+  memory.service -[reads]-> memory.memory_db {
+    metadata { caller 'src/memory-service.mjs#BellTeamMemory.openMemory' }
+  }
+  memory.service -[writes]-> memory.note_files {
+    metadata { caller 'src/memory-service.mjs#BellTeamMemory.recordKnowledge' }
+  }
+  memory.service -[reads]-> memory.note_files {
+    metadata { caller 'src/memory-service.mjs#BellTeamMemory.rebuildKnowledgeIndex' }
+  }
+  memory.service -[writes]-> memory.knowledge_db {
+    metadata { caller 'src/memory-service.mjs#upsertKnowledge' }
+  }
+  memory.search -[writes]-> memory.memory_db {
+    metadata { caller 'src/memory-search.mjs#syncMemoryIndex' }
+  }
+  memory.search -[writes]-> memory.knowledge_db {
+    metadata { caller 'src/memory-search.mjs#syncSectionIndex' }
+  }
+  memory.search -[reads]-> memory.knowledge_db {
+    metadata { caller 'src/memory-search.mjs#searchSections' }
+  }
+  memory.search -[reads]-> memory.memory_db {
+    metadata { caller 'src/memory-search.mjs#searchMemories' }
+  }
+  memory.service -[writes]-> memory.snapshots {
+    metadata { caller 'src/memory-service.mjs#copyStable' }
+  }
+  memory.service -[reads]-> memory.snapshots {
+    metadata { caller 'src/memory-service.mjs#withStoreSnapshot' }
+  }
 }
 
 views {
   view memory_function of memory {
     title '記憶・知識'
     include *, * -> memory, memory -> *
+  }
+
+  dynamic view memory_call {
+    title 'A call reaches the service: scope and Bot first, then the database'
+    integration -> memory.p_memory 'direct configuration: the parent holds the service itself'
+    memory.facade -> members.p_registry 'the one profile of this call (all at initialize, none for shared)'
+    memory.facade -> runtime.p_seat_process 'seat configuration: one short seat-user runner per call'
+    memory.facade <- runtime.p_seat_process 'result; 503 while unavailable, an unconfirmed result is unknown'
+    memory.facade -> memory.dispatcher 'method, args, profiles'
+    memory.dispatcher -> memory.service 'one of the ten fixed operations'
+    memory.dispatcher <- memory.service 'result, or the original error'
+    memory.facade <- memory.dispatcher 'the same'
+  }
+
+  dynamic view memory_record {
+    title 'remember, revise, pin, consolidate: record, judgement and evidence'
+    memory.service -> memory.memory_db 'BEGIN, raw event, assertion, evidence, COMMIT or ROLLBACK'
+  }
+
+  dynamic view memory_knowledge {
+    title 'record_knowledge, and rebuild of the database from the notes'
+    memory.service -> memory.note_files 'notes/id.md, then a line in INDEX.md'
+    memory.service -> memory.knowledge_db 'upsert the document and drop its old sections; no transaction spans the three'
+    memory.service <- memory.note_files 'rebuild: every note again'
+    memory.service -> memory.knowledge_db 'rebuild in one transaction'
+  }
+
+  dynamic view memory_search {
+    title 'recall_memory and search_knowledge'
+    memory.service -> memory.snapshots 'fork seat only: copy the databases, write nothing in the project'
+    memory.service -> memory.search 'open databases, query, limit'
+    memory.search -> memory.memory_db 'add missing index rows'
+    memory.search -> memory.knowledge_db 'add missing sections and index rows'
+    memory.search <- memory.knowledge_db 'nearest section of each document'
+    memory.search <- memory.memory_db 'active records'
+    memory.service <- memory.search 'knowledge first, then memory; recall returns memory only'
+  }
+
+  dynamic view memory_saved_format {
+    title 'The saved format that release and catalog compare'
+    memory.compatibility -> memory.search 'index version, with the ICU version'
+    memory.dispatcher -> memory.compatibility 'declaration and exact-match check, exported again'
   }
 }

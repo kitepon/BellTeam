@@ -14,6 +14,7 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
     private readonly string? slot, terminalId;
     private readonly string title;
     private readonly Func<string, bool> confirm;
+    private readonly Func<string, bool> agree;
     private readonly PasswordBox input = new();
     private readonly AuthenticationGuide guide;
     // removable of the last snapshot (usage u6): null until a server that sends it has answered.
@@ -42,6 +43,7 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         guide = new(SendLiveAsync, SubmitCodeAsync, (ui, response) => PerformAsync(() => api.RespondAsync(this.harness.Id, ui, response, Token, slot: this.slot, terminalId: this.terminalId)), message => Status.Text = message);
         installer = new(api, harness.Id, harness.Install, Token); installer.Changed += InstallChanged;
         this.confirm = confirm ?? (warning => new AuthenticationConfirmationWindow(warning) { Owner = host ?? this }.ShowDialog() == true);
+        agree = confirm ?? (terms => new AuthenticationConfirmationWindow(terms, terms: true) { Owner = host ?? this }.ShowDialog() == true);
         SaveButton.Visibility = Visibility.Collapsed; CloseButton.Content = AppStrings.ApprovalsWindow_NotUsable_1; Body.MaxWidth = 650;
         Deactivated += (_, _) => { ClearInput(); StopReading(); }; Closed += (_, _) => { ClearInput(); StopReading(); CancelRemoteSession(); };
         Activated += (_, _) => UpdatePolling(); timer.Tick += async (_, _) => await PollAsync(); Render();
@@ -242,7 +244,9 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         if (Busy || harness.ReloginSupported == false && Authentication is not { Status: not "authenticated" }) return;
         ClearInput();
         if (harness.NeedsStartConfirmation(Authentication) && !confirm(harness.StartWarning!)) return;
-        await PerformAsync(async () => { var next = await api.StartAsync(harness.Id, Token, slot: slot, terminalId: terminalId); Started = next.Auth?.Status != "authenticated"; return next; });
+        var terms = harness.StartTerms;
+        if (!string.IsNullOrEmpty(terms) && !agree(terms)) return;
+        await PerformAsync(async () => { var next = await api.StartAsync(harness.Id, Token, slot: slot, terminalId: terminalId, termsShown: !string.IsNullOrEmpty(terms)); Started = next.Auth?.Status != "authenticated"; return next; });
     }
     private async Task PerformAsync(Func<Task<HarnessAuthenticationResponse>> action, bool clearInput = true)
     {
@@ -264,6 +268,8 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         if (next.TerminalId != terminalId) throw new BellApiException(AppStrings.HarnessAuthenticationWindow_Apply_3);
         if (terminalId is not null && next.ReloginSupported is { } relogin) harness = harness with { ReloginSupported = relogin };
         if (next.Removable is { } removable) { canRemove = removable; if (terminalId is null) harness = harness with { StartWarning = next.StartWarning }; }
+        // A terminal's login page is opened without the list row, so the terms come with its snapshot.
+        if (next.StartTerms is { } startTerms) harness = harness with { StartTerms = startTerms };
         if (Authentication is { Terminal: { } was } && next.Auth is { Terminal: { } now } && Authentication.SessionId == next.Auth.SessionId)
         {
             // A read that began before the last input must not bring the older screen back.
@@ -297,11 +303,11 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
 }
 public sealed class AuthenticationConfirmationWindow : EditorWindow
 {
-    public AuthenticationConfirmationWindow(string warning) : base(AppStrings.HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1)
+    public AuthenticationConfirmationWindow(string warning, bool terms = false) : base(terms ? AppStrings.HarnessAuthentication_TermsTitle : AppStrings.HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1)
     {
         Width = 700; Height = 330; MinHeight = 280;
-        Heading(AppStrings.HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1); Body.Children.Add(SecretCard.CardBody(warning));
+        Heading(Title); Body.Children.Add(SecretCard.CardBody(warning));
         CloseButton.Content = AppStrings.HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3; CloseButton.IsCancel = true;
-        SaveButton.Content = AppStrings.HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4; SaveButton.Click += (_, _) => DialogResult = true;
+        SaveButton.Content = terms ? AppStrings.HarnessAuthentication_TermsAgree : AppStrings.HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4; SaveButton.Click += (_, _) => DialogResult = true;
     }
 }

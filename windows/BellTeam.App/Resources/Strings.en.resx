@@ -263,6 +263,8 @@ Couldn't finish shutting down notifications either. {0}</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Received auth status for a different account.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>The response contained another device’s login status.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Reauthenticate the AI?</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Check before you start</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Agree and start</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Cancel</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Sign out and restart</value></data>
   <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}.</value></data>

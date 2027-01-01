@@ -7,7 +7,7 @@ import { createTerminalRegistry } from '../src/terminals/registry.mjs'
 import { createTerminalConnection } from '../src/terminals/connection.mjs'
 import { createRemoteTerminalProcesses } from '../src/terminals/remote-process.mjs'
 import { EXPORT_SCHEMA, parseExport } from '../src/terminals/trust-copy.mjs'
-import { fakeNative } from './helpers/terminals-native-double.mjs'
+import { fakeNative, fastClock } from './helpers/terminals-native-double.mjs'
 
 const sshKeyRef = 'a1b2c3d4-1234-4234-8234-123456789abc'
 const revision = `sha256:${'b'.repeat(64)}`
@@ -65,7 +65,7 @@ async function setup(t, { maintainInput = 'remote', containerVersion = '0.70.113
   Object.assign(native, { async containerAitermVersion() { return containerVersion }, async loadAgent() {}, async agentHeld() { return agentHeld }, agentSocket: ({ terminalId }) => `/tmp/bellteam-terminals/agent/${terminalId}.sock`,
     async trustFile({ terminalId }) { return `/tmp/bellteam-terminals/trust/${terminalId}.known_hosts` } })
   const secrets = { async withResolved(handle, context, consume) { return consume('KEY') }, credential: async handle => ({ handle, revision: 2, available: true }) }
-  const connection = createTerminalConnection({ registry, secrets, native, probeDelays: { first: 5, max: 10 } })
+  const connection = createTerminalConnection({ registry, secrets, native, probeClock: fastClock })
   t.after(() => connection.dispose())
   return { connection, registry, native, opens: () => ({ bindingOpens, remoteOpens }) }
 }

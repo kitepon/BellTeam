@@ -2,25 +2,7 @@
 
 所有キロ。Root `team-background-agent-contract-20261105.md` の方式を採用。主agentの本人要約writerは使わず、親同graphの `TeamBackgroundSummary` 一実体が全Botの変更入力を逐次処理する。Mollyがassemblyの別引数backgroundSummaryから同実体を各execution世代へ渡す。既閉portsへ新keyを追加せず、factory呼出の加法的引数を使うため旧dispatcherは無視でき、旧選択sourceに未提供要約機能を補完しない。設定はusageの全体一件、限定本文はconversationの専用readだけを使う。
 
-```mermaid
-flowchart TD
-  Settings[Mika: 全体revisionと選択] --> Worker[親のTeamBackgroundSummary一実体]
-  Effect[認証済親effect / 通常actorとrootMethod] --> Authority[actor・rootMethodだけ / 同期assertCurrentは配送job側 / 元request leaseに依存しない]
-  Authority --> Job[実DeliveryJob / accepted receipt session-launch / 元job ID]
-  Job --> Latest[Botごと最新入力 / 旧結果失効]
-  Latest --> Worker
-  Worker --> Reader[N102: 一件read / 要約自身の新しい短いoperation / 最大4000字と固定status1000字]
-  Reader --> Runner[既seat process / tools無しCLI: claude print・codex exec --json・grok -p・cursor-agent -p / 実run一件]
-  Runner --> Check[設定revision / 元job・停止世代 / 同session-launch再照合]
-  Check --> Memory[短い句、長さで捨てず切らない / 10分TTL]
-  Worker --> Drop[落とした試行: stderr一行 stage・code / 本文なし]
-  Native[Existing SeatTurns / all five live observations] --> State[Parent activity / independent of summary]
-  Native --> Legacy[Codex-only legacy watch and wait]
-  Memory --> DTO[既currentWork 6key / source background_agent]
-  State --> DTO
-  DTO --> Public[Molly API・既SSE / Web・Apple・Windows]
-  End[新入力・停止・不明・世代失効] --> Latest
-```
+図: `execution_background_summary`。
 
 ## 親の固定port
 
@@ -40,14 +22,7 @@ flowchart TD
 
 Every offered AI runs (usage's `backgroundHarnesses`: claude, codex, grok, cursor). Grok and Cursor have no persistent worker: one process per run in the same pool, like Codex. Both CLIs read user config, MCP servers, hooks, skills and instruction files from their home, so the run never sees the seats' home; only each CLI's `auth.json` is shared.
 
-```mermaid
-flowchart LR
-  Run[runner: selection + limited JSON on stdin] --> Sh[sh: sweep, mktemp run folder, trap]
-  Sh -->|grok| G[grok -p<br/>HOME and GROK_HOME in the run folder<br/>GROK_AUTH_PATH = real ~/.grok/auth.json]
-  Sh -->|cursor| C[cursor-agent -p --mode ask<br/>HOME = project/cursor-home with deny-all hook<br/>CURSOR_CONFIG_DIR, CURSOR_DATA_DIR, cwd in the run folder<br/>XDG_CONFIG_HOME = real, for auth.json]
-  G -->|init lists no tool, MCP or skill; one successful result| Out[summary string]
-  C -->|no tool_call event; one successful result| Out
-```
+図: `execution_summary_cli_run`。
 
 | Port | Contract |
 | --- | --- |
@@ -107,22 +82,7 @@ Non-Codex word watch (2026-11-10, contract agreed with Elegg; Owner: in-turn wor
 
 Public read and change stream for the members scheduler's `after_turn` (once, prompt only). The source is the same native CurrentWork observation as the Bot list; no delivery/callback lifetime and no execution internals cross the boundary.
 
-```mermaid
-flowchart LR
-  Poll[SeatTurns poll: every Bot, one pty_list] --> EndRead[CurrentWork.endRead]
-  Poll -->|"agent rows without a turn key (Aiterm < 0.70.108)"| Quit[polling stops; an empty list or only plain terminals is a valid read]
-  EndRead -->|row running| Working[working: session+launch+native turn+started_at]
-  EndRead -->|row idle| Idle[idle]
-  EndRead -->|valid read, no row| Absent[no live seat: absent=true; DTO idle while fresh]
-  EndRead -->|"session in data.unread (Aiterm >= 0.70.7: its terminal failed / >4 s / no seat_turns; >= 0.70.10: seat held by another reader, local seats too)"| Unread[not read: previous observation kept, expires to unknown after 15 s (held while a read is in flight); never absent]
-  EndRead -->|stale/ambiguous/mismatch/starting| Unknown[unknown]
-  Done["Aiterm agent wait outcome done for this exact working turn"] -->|"fresh native observation; reads begun earlier fenced; a later read still showing this turn running = unknown"| Idle
-  Working & Idle & Absent & Unknown --> Turn["transport.currentTurn(botId[, {startedAt:true}])<br/>project, pure read"]
-  EndRead -->|state, turn or absent changed| Notify[activity.emit bot id]
-  Notify --> Queue[parent watchQueue: botIds]
-  Queue --> Watch["facade transport.watchCurrentTurn(listener)<br/>emits {botId,state,turnId,startedAt} when currentTurn differs"]
-  Watch --> Scheduler[Belorta: CAS claim + ordinary delivery]
-```
+図: `execution_seat_view`。
 
 | Contact | Contract |
 | --- | --- |
@@ -142,17 +102,7 @@ flowchart LR
 
 The edge label shows what one Bot asked another, summarized once per request by the member-card model (`backgroundAgentConfiguration`). It is separate from the member-card `currentWork` summary, which is unchanged.
 
-```mermaid
-flowchart LR
-  Accept[AitermTransport.submit: delivery accepted<br/>authority actor kind bot, context direct/room] -->|"first job of that groupId only<br/>(room post with several responders = one run)"| Req["TeamBackgroundSummary.request(groupId, info.message, {current, ready})"]
-  Req --> Serial[request lane of the two-lane drain, never behind the member-card lane<br/>runs share the worker pool: at most two processes]
-  Serial --> Run["runner(selection, {text}, {purpose:'request'})<br/>request instruction"]
-  Run --> Store[requests Map groupId → phrase]
-  Store -->|ready| Emit[activity.emit for the group's jobs → queue SSE]
-  Store -->|"ready: once per delivery registered with delivery.summary"| Peer["job.onSummary(text) → conversation callback delivery.summary → kind=peer rows requestSummary"]
-  Rows["transport.queueItems() rows"] -->|"requestSummary = requestSummary(groupId) ?? null"| WG[Molly queue.read → Black work-graph label]
-  Release[SeatActivity.release: last active job of the groupId] -->|forgetRequest| Store
-```
+図: `execution_request_summary`。
 
 | Contact | Contract |
 | --- | --- |
@@ -170,16 +120,7 @@ flowchart LR
 
 Owner: 「スクリプトやCIの結果をただ待つ時に予定機能を使うな。CLIの中で待つ（a41・a68）が正しい。予定機能に例外を作りたくない。」 (ruling: Trony's docs/waiting-and-running-ruling-20261114.md; common rule #1343). A Bot waits on its own script, build, test or CI inside its CLI, and that counts through own work (section below). A Bot that watches an outside condition uses a repeating command schedule and reads idle until the schedule wakes it. The execution facade has no scheduler input: an enabled `notify:'result'` command schedule or a running command job of the Bot changes neither `currentWork` nor `runningState`.
 
-```mermaid
-flowchart LR
-  Native["engine transport.currentWork / currentTurn (native)"] --> Facade["execution facade (body)"]
-  Own["engine transport.ownWork (a41/a69, section below)"] --> Facade
-  Facade --> Work["transport.currentWork(bot): working = turn OR own work"]
-  Facade --> Running["transport.runningState(botId): same rule"]
-  Work --> Screens["GET /api/bots, rooms, get_self -> Web/Apple/Windows/相関図"]
-  Running --> Lattice["lattice turns.read (L15)"]
-  Native --> AfterTurn["transport.currentTurn -> after_turn (native only)"]
-```
+図: `execution_running_judgment`。
 
 | Contact | Contract |
 | --- | --- |
@@ -195,24 +136,7 @@ Owner: a Bot waiting on something it started itself is running, whatever the com
 never-ending process must not keep it running: 「稼働中判定除外リストを作るべき。安易にリストに追加せず必ず俺が承認する形で。」
 A subagent started through Aiterm counts the same. Design record: Kiro docs/running-definition-design-20261113.md (sections 3, 6, 10).
 
-```mermaid
-flowchart LR
-  List["running exclusions (execution state, Kiro)<br/>entries {id, kind, exe, args, scope, decisionId, approvedAt, reason}"] --> Req
-  Req["SeatTurns.poll: one pty_list(seat_turns), request _meta aiterm/own_work_exclusions {digest, entries per session}"] --> Aiterm
-  subgraph Aiterm["Aiterm on the body and on each terminal (Elegg)"]
-    Proc["process table, one read per call"] --> Own["own_work per seat:<br/>processes = post-startup, not plumbing, not excluded<br/>excluded, child_results, exclusions_digest, oldest {exe,args,since}"]
-  end
-  Own --> Row["seat row {turn, own_work}"]
-  Row --> End["CurrentWork.endRead: keeps turn (unchanged) + own work"]
-  End --> Facade["facade: working = turn running OR own work"]
-  Facade --> Work["transport.currentWork (card, rooms, get_self) + reason"]
-  Facade --> Running["transport.runningState (Lattice L15)"]
-  End --> CT["transport.currentTurn -> after_turn (turn only, unchanged)"]
-  Card["card shows 'background: exe args since HH:MM'"] --> Prop["propose_running_exclusion / _removal (any Bot)"]
-  Prop --> File["P1 of the 決裁箱拡張 module (approvals.decisions): one decision, proposal stored in pending BEFORE filing, own uuid session_label, origin running-exclusions"]
-  File --> Ans["Owner answer -> 60 s poll decisions.read: approve for that id"]
-  Ans --> List
-```
+図: `execution_seat_view`, `execution_running_exclusion_change`。
 
 | Contact | Contract |
 | --- | --- |
@@ -237,18 +161,7 @@ flowchart LR
 
 The Lattice nudge read `runningState` (turn, own work, or a turn BellTeam itself runs or follows) while the member list and the 相関図 read `currentWork`, whose working/idle came from the native observation alone. For a remote-route seat the native read is slow or unread (it sat at unknown with `observedAt` null while the seat worked), so the two disagreed. The judgment the nudge uses is the right one; `currentWork` now takes its state from it and the second formula is gone.
 
-```mermaid
-flowchart LR
-  Native["workState.turn(botId): native observation<br/>working / idle / unknown (absent = idle)"] --> Judge
-  Own["workState.own(botId): own work of an idle seat"] --> Judge
-  Busy["isIdle(botId) false: a job or watch BellTeam runs or follows (a485)"] --> Judge
-  Judge["AitermTransport.runningState(botId)<br/>the one judgment: working / idle / unknown"] --> Nudge["Lattice nudge: turns.read"]
-  Judge --> Work["AitermTransport.currentWork(bot)<br/>DTO state from the judgment; summary and observedAt as before"]
-  Work --> List["member list, 相関図, apps: GET /api/bots currentWork"]
-  Work --> Approvals["seat-approvals watched"]
-  Schedule["a schedule"] -. "never an input (a71)" .-> Judge
-  Native --> Turn["currentTurn: native only, for after_turn (unchanged)"]
-```
+図: `execution_running_judgment`。
 
 Data flow: the three inputs are read in place (no copy, no new state). `currentWork` keeps `observedAt` of the last native observation, or the time of the judgment when the seat works only because BellTeam runs the turn and the native read has none. The DTO shape is unchanged (six keys + optional reason), so the integration contract needs no change. The body facade (execution-facade.mjs) now delegates `transport.runningState` to the engine's `transport.runningState` (the old formula stays only as the fallback for an older engine that does not supply the method), and `currentWork` keeps adding the reason: the native turn first, else the own work, else a followed turn; no change of result.
 
@@ -256,17 +169,7 @@ Data flow: the three inputs are read in place (no copy, no new state). `currentW
 
 The Lattice nudge skips an idle Bot for 60 s after its turn ended (post-turn cooldown). Execution only supplies the fact; the cooldown and its window belong to `lattice`.
 
-```mermaid
-flowchart LR
-  Job["main delivery job released<br/>(sent, receipt, or inputMayHaveStarted)"] --> Stamp
-  Watch["SeatActivity.endWatch: followed / self-started turn"] --> Stamp
-  Native["CurrentWork: working or own work -> idle / unknown<br/>(endRead, completedTurn, unknown)"] --> Stamp
-  Gemini["GeminiWebSeats.turn finally: running.delete + onWork"] --> Stamp
-  Stamp["#stampEnded(botId): only when runningState is not working<br/>lastEndedAt.set(botId, now ms)"] --> Read["transport.lastTurnEndedAt(botId): ms | null"]
-  Read --> Facade["facade: try/catch -> null (older engine, mid-exchange)"] --> Lattice["lattice facade turns.lastEndedAt (S2)"]
-  Fork["forkInquiry"] -. "never stamps" .-> Stamp
-  Refused["job refused before any input"] -. "never stamps" .-> Stamp
-```
+図: `execution_last_turn_end`。
 
 | Event | Result |
 | --- | --- |
@@ -285,25 +188,7 @@ Port: `transport.lastTurnEndedAt(botId) -> number | null` (epoch ms). Failure: t
 
 Inside the Owner's background-agent setting only (subscription CLI, no pay-as-you-go API). `src/background-summary-worker.mjs` owns the pool, `background-summary-runner.mjs` the CLI arguments and result reading, `team-background-summary.mjs` the queues and refresh. The runner checks the selected model with `LiveModelCatalog.forHarnessCached` (one Aiterm catalog read per harness a minute, audit F62).
 
-```mermaid
-flowchart LR
-  Slot["claudeSlot(model): accounts.effectiveSlot, else 1st"] -->|slot name, part of the pool key| Run
-  Run -->|Claude| Login["run-summary-claude.mjs (seat UID): accountLoginEnvironment(slot) into the CLI env only"]
-  Delivery[accepted delivery] --> Accept[TeamBackgroundSummary.accept]
-  Timer["refresh timer, 30 s while records exist"] --> Queue
-  Accept --> Queue[card lane]
-  Req[request lane] --> Run
-  Queue --> Read[workInput read: text + progress]
-  Read -->|same text and progress as the last summary| Renew[renew TTL, no model run]
-  Read -->|changed| Run[runner: acquire from the pool]
-  Run --> Pool{pool: max 2 live processes}
-  Pool -->|Claude| Warm[warm persistent worker per selection and purpose]
-  Pool -->|Codex, Grok, Cursor| Once[one process per run in a pool slot]
-  Warm --> Text[backgroundSummaryText: one line, 160 cut with ellipsis]
-  Once --> Text
-  Text --> Record[replace the record's summary; the old one stays until now]
-  Pool -->|idle 3 min, other key needs a slot, config change, close| Gone[worker closed: idle = 0 processes]
-```
+図: `execution_background_summary`, `execution_summary_cli_run`。
 
 | Contact | Contract |
 | --- | --- |

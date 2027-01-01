@@ -114,7 +114,7 @@
     "test/common-agents-gemini-web.test.mjs",
     "test/user-rules.test.mjs",
     "src/members/process-waits.mjs",
-    "src/members/process-waits-mcp.mjs",
+    "src/members/process-wait.machine.json",    "src/members/process-waits-mcp.mjs",
     "test/process-waits.test.mjs",
     "test/process-waits-clone.test.mjs",
     "test/body-shutdown-commands.test.mjs",

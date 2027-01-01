@@ -2,36 +2,6 @@
 
 Owner: Kiro (execution). Counterpart: Elegg (Aiterm; mirror in aiterm-mcp `docs/architecture/bellteam-boundary.md`). Owner's principle: Aiterm relays what the machine's mouth offers; BellTeam-specific features live in BellTeam. Staged, nothing stops: BellTeam takes each piece live before Aiterm drops it, and Aiterm stays usable standalone. Source of the piece list: Elegg's inventory (`bot-c2adbe04/docs/aiterm-boundary-inventory-20261123.md`, aiterm-mcp 0.70.98). Rulings: Tronie accepted the order and owners below (2026-11-23).
 
-## Function diagram (who calls which Aiterm piece today)
-
-```mermaid
-flowchart LR
-  subgraph BT["BellTeam (execution Kiro, runtime Molly, terminals Krust)"]
-    DEL["AitermTransport delivery: send, wake, follow the turn end"]
-    STOP["session-interruption: sendSessionStop (stop button, restart, delete)"]
-    VIEW["seat view: seatTurns, route-resume, current work"]
-    REG["aiterm-hooks.mjs: seat/parent registration; runtime harness-entries (bd14)"]
-    RSEAT["remote-seats.mjs: mcp_config for a remote seat"]
-    BRIDGE["execution-bridge.mjs + execution-transport.mjs (bridge path)"]
-  end
-  subgraph AT["Aiterm (Elegg)"]
-    GEN["generic tools: pty_*, agent_launch/configure/goal, stream_*, image_*"]
-    STEER["steer-follow: wait_process, input_ref (was steer_id), input_id, aiterm-wait --input-ref (was --steer)"]
-    SEATV["seat_turns, route_since, unread in pty_list"]
-    ESRV["execution-native-server / parent-worker / native-setup; agent_stop; bellteam.harness-entries.v1"]
-    ESTORE["agent_execution, agent_execution_roots, execution store (most of 33 execution-*.ts)"]
-    TL["throughline_source_session / throughline_supplement_file options"]
-    MCPC["mcp_config seat-route rewriting"]
-  end
-  DEL --> GEN
-  DEL --> STEER
-  VIEW --> SEATV
-  STOP --> ESRV
-  REG --> ESRV
-  RSEAT --> MCPC
-  BRIDGE -. "removed in 1a (never used in production)" .-> ESTORE
-```
-
 ## Data flow
 
 Nothing here adds a data path. Each stage replaces an Aiterm-shaped fact by one BellTeam derives from generic Aiterm facts (`pty_list`, `pty_observe`, the seat's events and transcript through `aiterm-transcript-read`), compares both in a shadow run, switches, and only then Aiterm drops the shaped one. State files stay Aiterm's (state root); BellTeam reads them only through tools and CLIs.

@@ -71,6 +71,21 @@ test('L20 not dispatched: a parent that proves zero sends lets the same operatio
   assert.equal(h.mem.writes.length, 1); assert.equal(h.mem.writes[0].operationId, ids[0][0]); assert.notEqual(h.mem.writes[0].invocationId, ids[0][1])
 })
 
+test('L20 not dispatched on a reissue: the earlier send keeps its clock, so the step is issued again later instead of staying unproven for ever', async () => {
+  let t = Date.parse('2027-01-01T00:00:00Z'), mode = 'lost'
+  const h = rig({ now: () => t, send: async () => {
+    if (mode === 'lost') throw new Error('never reached the chart')
+    if (mode === 'refused') { mode = 'ok'; throw Object.assign(new Error('x'), { code: 'APPROVALS_NOT_DISPATCHED' }) }
+    return null
+  } })
+  await h.tick()
+  t += UNKNOWN_REISSUE_MS; mode = 'refused'
+  await h.tick() // the reissue is proven not dispatched
+  assert.equal(h.batch().steps[0].invocations.length, 1)
+  await h.tick()
+  assert.equal(h.mem.writes.length, 1, 'issued again'); assert.equal(h.rows()[0].state, 'linked'); assert.equal(h.batch(), undefined)
+})
+
 test('F9 scan: a cold chart cache is read over several ticks, so the decisions in the queue are not held for minutes (2026-12-12, 14 min after a child start)', async () => {
   const charts = Array.from({ length: 12 }, (_, i) => ({ projectId: `c${i}`, name: `C${i}`, createdBy: null, coordinator: i === 0, epoch: 'e', version: 1 }))
   const h = rig({ charts, chartDelay: 30, scanBudgetMs: 50 })
