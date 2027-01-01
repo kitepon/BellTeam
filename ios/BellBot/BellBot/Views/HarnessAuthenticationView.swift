@@ -401,7 +401,7 @@ struct HarnessAuthenticationView: View {
             if let auth = flow.auth {
                 AuthenticationInstructions(auth: auth, code: $input, busy: flow.busy || blocked,
                                            showsServerText: false,
-                                           note: flow.harness.id == "opencode" ? auth.authUi?.message ?? auth.message : nil, sending: flow.sendingCode, onRespond: { response, ui in
+                                           note: flow.harness.id == "opencode" ? auth.message : nil, sending: flow.sendingCode, onRespond: { response, ui in
                     run { try await flow.respond(response, for: ui) }
                 }, onTerminal: { text, submit, key in
                     Task { await perform { try await flow.sendTerminal(text: text, submit: submit, key: key) } }
