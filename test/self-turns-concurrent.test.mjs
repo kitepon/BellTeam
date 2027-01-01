@@ -16,7 +16,7 @@ test('10 changed Bots are read at most 4 at a time, answered once each, and all 
       peak = Math.max(peak, ++active); await new Promise(resolve => setTimeout(resolve, 20)); active--
       return { status: 'snapshot', throughCursor: 'c1', turns: [{ source_sha256: 'k-' + request.project, turn_start: 'self', assistant: 'done', completed_at: 5000 }] }
     },
-    appendAnswer: async (...args) => answers.push(args), afterTurn: () => {}, log: () => {}, report: () => {} })
+    appendAnswer: async (...args) => answers.push(args), log: () => {}, report: () => {} })
   await service.initialize()
   await service.poll() // first sight: the position is taken, nothing shown
   assert.equal(answers.length, 0)

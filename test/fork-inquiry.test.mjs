@@ -11,7 +11,7 @@ const asker = { id: 'bot-asker', name: 'Asker' }, owner = { id: 'bot-owner', nam
 
 async function setup(t, forkInquiry) {
   const root = await mkdtemp(join(tmpdir(), 'fork-inquiry-')); t.after(() => rm(root, { recursive: true, force: true }))
-  const notified = [], turnEnds = []
+  const notified = []
   let n = 0
   const transport = {
     forkInquiry,
@@ -19,10 +19,10 @@ async function setup(t, forkInquiry) {
   }
   const messenger = new BellTeamMessenger({
     bots: new Map([[asker.id, asker], [owner.id, owner]]), transport,
-    logPath: join(root, 'direct.jsonl'), deliveryId: () => `id-${++n}`, onTurnEnd: turn => turnEnds.push(turn),
+    logPath: join(root, 'direct.jsonl'), deliveryId: () => `id-${++n}`,
   })
   const rows = async () => (await readFile(join(root, 'direct.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line))
-  return { messenger, notified, turnEnds, rows }
+  return { messenger, notified, rows }
 }
 
 // The relay runs after the receipt settles and the saved rows are appended.
@@ -30,7 +30,7 @@ const settle = () => new Promise(resolve => setTimeout(resolve, 50))
 
 test('ask_readonly returns the receipt at once, labels target rows and relays the answer once to the asker', async t => {
   let callbacks, envelope
-  const { messenger, notified, turnEnds, rows } = await setup(t, async (bot, text, options) => {
+  const { messenger, notified, rows } = await setup(t, async (bot, text, options) => {
     envelope = text; callbacks = options; return { delivery: 'running' }
   })
   const receipt = await messenger.askReadonly({ from: asker.id, target: owner.id, message: 'What is X?' })
@@ -49,7 +49,6 @@ test('ask_readonly returns the receipt at once, labels target rows and relays th
   assert.equal(notified.length, 1, 'exactly one relay')
   assert.equal(notified[0].bot, asker.id)
   assert.match(notified[0].text, /「Owner Bot（分身）」（bot-owner）からあなたへ次のメッセージが届いています。\n\nX is Y\./)
-  assert.equal(turnEnds.length, 0, 'fork turns never trigger turn reports on the main seat')
   const saved = await rows()
   const inquiry = saved.find(row => row.delivery_id === 'id-2' && row.schema === 'bellteam.direct-message.v1')
   assert.deepEqual(inquiry.seat, { kind: 'fork', fork_id: 'id-1' })

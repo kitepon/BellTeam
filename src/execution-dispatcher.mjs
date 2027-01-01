@@ -60,7 +60,7 @@ const failure = code => Object.assign(new Error(code), { code, effect: 'not_star
 const asyncMethods = {
   transport: ['isRunning', 'runningBots', 'screen', 'ensure', 'wake', 'restart', 'reconfigure',
     'reconcileConfiguration', 'stop', 'interrupt', 'interruptMany', 'reconcileLaunch', 'closeLaunch',
-    'observe', 'seatCapabilities', 'seatControl', 'seatInspect', 'goalTargets', 'closeIdle', 'stopForConfiguration', 'turn', 'setupTest', 'notify', 'notifyReport',
+    'observe', 'seatCapabilities', 'seatControl', 'seatInspect', 'goalTargets', 'closeIdle', 'stopForConfiguration', 'turn', 'setupTest', 'notify',
     'idle', 'restartIfIdle', 'updateWorkSummary', 'seatTurns', 'watchSeatTurns', 'screenKey', 'screenApproval', 'forkInquiry', 'streamSend', 'streamSendBound', 'readSeatImage',
     'judgeLimitWait', 'reviewCutTurns', 'openCodeCreditChanged', 'runClone', 'sendClone', 'stopClone', 'cloneStatus', 'onCloneTurn', 'onCloneWords'],
   administration: ['configureFromMcp', 'update', 'reconcile', 'readConfigurationOperation', 'stop', 'restart', 'remove'],
@@ -302,7 +302,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
       resetLimits: (slot, observedLimits, harness) => accounts.resetLimits(slot, observedLimits, harness),
       removeLogin: (harness, slot) => accounts.removeLogin(harness, slot),
       effectiveSlot: (harness, model) => accounts.effectiveSlot(harness, model) } }
-  const deliveryMethods = new Set(['transport.turn', 'transport.notify', 'transport.notifyReport', 'transport.setupTest', 'transport.forkInquiry', 'transport.runClone', 'transport.sendClone'])
+  const deliveryMethods = new Set(['transport.turn', 'transport.notify', 'transport.setupTest', 'transport.forkInquiry', 'transport.runClone', 'transport.sendClone'])
   const invoke = (request, type) => {
     enterFor({ type, method: request?.method }); validateRequest(request, type)
     const [owner, method] = request.method.split('.')

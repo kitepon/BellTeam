@@ -26,7 +26,6 @@
     "src/conversation/send-gate.mjs",
     "src/conversation/send-gate.machine.json",
     "src/observer-check.mjs",
-    "src/turn-reports.mjs",
     "src/call-bridge-server.mjs",
     "src/http-events.mjs",
     "src/conversation-writer.mjs",
@@ -210,7 +209,6 @@
     "test/server-history-performance.test.mjs",
     "test/server-performance-remaining.test.mjs",
     "test/timeline-set-many.test.mjs",
-    "test/turn-reports.test.mjs",
     "test/working-words.test.mjs"
   ]
 }

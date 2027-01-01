@@ -98,7 +98,7 @@ test('clone rows go to the clone seat; main envelopes carry the reply address, t
   const transport = { membersAdmission: { withLease: run => run({}) }, watchQueue: () => () => {}, isIdle: () => true,
     async notify(bot, envelope, options) { sent.push({ envelope, clone: options.clone }); options.onStatus('running'); return { delivery: 'running' } } }
   const direct = createDirectReceiptAssembly({ root, bots, legacy: {}, transport, exchangeMutex: { waitForIdle: async () => {} },
-    aiControl: { paused: false, watch: () => () => {}, admit: () => () => {} }, onMessage: () => {}, onTurnEnd: () => {},
+    aiControl: { paused: false, watch: () => () => {}, admit: () => () => {} }, onMessage: () => {},
     cloneRoute: { resolveTarget: async () => answer.route, listActive: async () => [{ cloneId: CLONE, taskKeys: [], state: 'running' }, { cloneId: 'ffffffffffff', cloneNumber: 3, taskKeys: ['p/k'], state: 'kept', reason: 'merge_conflict', branch: 'clone/x', target: 'main' }] } })
   t.after(async () => { await direct.close(); await rm(root, { recursive: true, force: true }) })
   direct.start()
