@@ -107,6 +107,15 @@ test('no SM10 port (older body): the transport has no seen reader, so #seatTurns
   assert.equal(new AitermTransport({ client: { call: async () => ({}) } }).seatMcpSeen, null)
 })
 
+test('the local list fails: remote rows are still read and the lost route is still resumed', async () => {
+  const resumed = []
+  const transport = new AitermTransport({ client: { call: async () => { throw new Error('local list down') } }, seatMcpSeen: () => null })
+  transport.remoteSeats = { routes: { views: async () => ({ rows: [{ session_id: 's1', route_since: later }], unread: [], listed: [] }) } }
+  transport.resumeLostRoutes = (_bots, rows) => { resumed.push(...rows.map(row => row.session_id)) }
+  await assert.rejects(transport.seatTurns([bot]), /local list down/u)
+  assert.deepEqual(resumed, ['s1'])
+})
+
 // a401b (BugHub 829de1dc): the 60 s MCP limit on a hibernate close that Aiterm finished 1 s later is not a refusal.
 const timeout = () => Object.assign(new Error('MCP error -32001: Request timed out'), { code: -32001 })
 function closing(observation, { wake = async () => true } = {}) {

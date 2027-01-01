@@ -76,11 +76,9 @@ model {
         'src/bot-image-path.mjs#resolveBotImagePath'
       ] }
     }
-    p_reports = port 'turn reports' {
-      description 'Self-started answers and reports to the Owner'
+    p_reports = port 'self-started answers' {
+      description 'Self-started answers'
       metadata { entry [
-        'src/turn-reports.mjs#TurnReports',
-        'src/turn-reports.mjs#judgeOwnerReport',
         'src/self-turns.mjs#readObserverTurns',
         'src/observer-check.mjs#checkObserverProjects'
       ] }
@@ -225,11 +223,10 @@ model {
         'src/http-seat-request-api.mjs',
         'scripts/benchmark-history-http.mjs'
       ] } }
-    observation = part 'Self-started answers and reports' {
+    observation = part 'Self-started answers' {
       metadata { source [
         'src/self-turns.mjs',
         'src/observer-check.mjs',
-        'src/turn-reports.mjs',
         'src/self-turns-follow.machine.json'
       ] } }
     calls = part 'Call bridge intake' {
@@ -328,21 +325,6 @@ model {
   conversation.observation -[injected]-> messaging {
     metadata { caller 'src/self-turns.mjs#SelfTurns.accept' callee 'src/messenger.mjs#BellTeamMessenger' }
   }
-  conversation.observation -[injected]-> history {
-    metadata { caller 'src/turn-reports.mjs#TurnReports.check' callee 'src/conversation-store.mjs#ConversationStore.turnEntries' }
-  }
-  conversation.observation -[injected]-> channel {
-    metadata { caller 'src/turn-reports.mjs#TurnReports.requestReport' callee 'src/conversation/native.mjs#ConversationNative.report' }
-  }
-  conversation.observation -[injected]-> execution.p_turn {
-    metadata { caller 'src/turn-reports.mjs#TurnReports.requestReport' callee 'src/aiterm-transport.mjs#AitermTransport.notify' }
-  }
-  conversation.messaging -[injected]-> process {
-    metadata { caller 'src/messenger.mjs#BellTeamMessenger.finishUserTurn' callee 'src/conversation/dispatcher.mjs#createConversationDispatcher' }
-  }
-  conversation.messaging -[injected]-> observation {
-    metadata { caller 'src/durable-message-receipts.mjs#DurableMessageReceipts.runSaved' callee 'src/turn-reports.mjs#TurnReports.afterTurn' }
-  }
   conversation.background -[reads]-> self_turns {
     metadata { caller 'src/conversation/restore.mjs#readSelfTurnsState' }
   }
@@ -372,15 +354,6 @@ model {
   }
   conversation.history -[injected]-> machine {
     metadata { caller 'src/conversation-store.mjs#ConversationStore.quoteSource' callee 'src/machine-stream.mjs#MachineStream.rowSource' }
-  }
-  conversation.messaging -[injected]-> observation {
-    metadata { caller 'src/messenger.mjs#BellTeamMessenger.finishUserTurn' callee 'src/turn-reports.mjs#TurnReports.afterTurn' }
-  }
-  conversation.observation -[injected]-> machine {
-    metadata { caller 'src/turn-reports.mjs#TurnReports.check' callee 'src/machine-stream.mjs#MachineStream.timeline' }
-  }
-  conversation.observation -[injected]-> messaging {
-    metadata { caller 'src/turn-reports.mjs#TurnReports.requestReport' callee 'src/conversation-writer.mjs#ConversationWriter.appendInterimWords' }
   }
   conversation.messaging -[wire]-> process 'history.page room-list' {
     metadata { caller 'src/mcp-conversation-tools.mjs#callConversationTool' callee 'src/conversation/dispatcher.mjs#createConversationDispatcher' }
@@ -438,9 +411,6 @@ model {
   }
   conversation.observation -[wire]-> throughline.p_context_cli 'Throughline observer CLI' {
     metadata { caller 'src/self-turns.mjs#readObserverTurns' }
-  }
-  conversation.observation -[wire]-> system.p_internet 'judge a missing Owner report' {
-    metadata { caller 'src/turn-reports.mjs#judgeOwnerReport' }
   }
   conversation.rooms -[wire]-> system.p_internet 'choose the room recipient' {
     metadata { caller 'src/room-routing.mjs#chooseRoomMember' }
@@ -683,7 +653,6 @@ dynamic view conversation_b_user_turn {
   conversation.channel -> conversation.process '登録済み delivery callback と user.complete'
   conversation.process -> conversation.messaging '回答と状態を保存'
   conversation.messaging -> conversation.direct_log '回答行'
-  conversation.messaging -> conversation.process 'onTurnEnd（背景の報告確認を登録）'
   conversation.channel <- conversation.process 'callback ACK（保存と背景beginの後）'
   conversation.channel -> conversation.process 'delivery release'
 }
@@ -778,30 +747,6 @@ dynamic view conversation_b_self_turns {
   conversation.observation -> conversation.messaging '回答をappend（表示済みの先頭を除く）'
   conversation.process -> conversation.channel 'execution.shown.consume'
   conversation.observation -> conversation.self_turns 'seen と、全page後の cursor・token'
-}
-
-dynamic view conversation_b_turn_report {
-  title '会話子の報告漏れ確認と報告依頼'
-  conversation.process -> conversation.background 'turn.end の後に背景を登録'
-  conversation.background -> conversation.channel 'execution.background.begin / end'
-  conversation.channel -> conversation.parent 'execution.background'
-  conversation.process -> conversation.observation 'TurnReports.afterTurn'
-  conversation.observation -> conversation.history '時間内の会話記録'
-  conversation.observation -> system.p_internet 'Jev判定（他Bot宛てがある時）'
-  conversation.observation -> conversation.channel '足りなければ execution.report'
-  conversation.channel -> conversation.parent 'execution.report'
-  conversation.parent -> execution.p_turn '報告依頼のturn'
-  conversation.channel <- conversation.parent 'running / steered 又は report unavailable not_issued'
-}
-
-dynamic view conversation_b_owner_report {
-  title 'Ownerターンの報告は回答行の保存後'
-  conversation.messaging -> execution.p_turn 'turn と onTurnEnd（待たない）'
-  conversation.messaging -> conversation.direct_log '回答行'
-  conversation.messaging -> conversation.observation '保存後に afterTurn（endedAt は現在）'
-  conversation.observation -> conversation.history '時間内の会話記録'
-  conversation.observation -> system.p_internet 'Jev判定（他Bot宛てがある時）'
-  conversation.observation -> execution.p_turn '足りなければ通常の通知'
 }
 
 dynamic view conversation_b_writer_seal {
@@ -972,15 +917,6 @@ dynamic view conversation_c_image_original {
     conversation.process -> conversation.messaging 'user.complete {stream: true}'
     conversation.messaging -> conversation.direct_log '回答の行に stream: true(ページと全 timeline は描かない)'
     conversation.process -> conversation.observation '自分で始めたターン: shown.stream なら回答を書かない'
-  }
-
-  dynamic view conversation_d_turn_report {
-    title 'ターン終了の報告確認'
-    conversation.messaging -> conversation.observation 'afterTurn(turn)'
-    conversation.observation -> conversation.history 'turnEntries: ターン内の保存記録'
-    conversation.observation -> conversation.machine '本体側の確認だけ: 席の stream の行(bubble が最終回答)'
-    conversation.observation -> system.p_internet '中身の判定'
-    conversation.observation -> conversation.messaging '依頼したターンの返事を interim words に保存'
   }
 
   dynamic view conversation_d_history_restore {

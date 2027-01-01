@@ -4,7 +4,6 @@ import { BellTeamMessenger } from './messenger.mjs'
 import { MessageAssets } from './message-assets.mjs'
 import { RoomMessenger } from './room-messenger.mjs'
 import { RoomRegistry } from './room-registry.mjs'
-import { TurnReports, judgeOwnerReport } from './turn-reports.mjs'
 import { SeatTurns } from './seat-turns.mjs'
 import { seatImageReader } from './bot-image-path.mjs'
 import { SelfTurns, readObserverTurns, resyncLogAppender } from './self-turns.mjs'
@@ -14,7 +13,6 @@ import { chooseRoomMember } from './room-routing.mjs'
 // 最初に直接会話を接続し、初期案内の初期化後に観測と部屋を初期化する。
 export function createConversationServices({ root, bots, transport, notifications, aiControl, settings, seatRuntime = null, seatObservation = true, onLogCorruption,
   readRemovalStates = () => bots.readRemovalStates() }) {
-  let turnReports
   const logPath = join(root, 'logs/direct-messages.jsonl')
   const store = new ConversationStore({ logPath, onCorruption: onLogCorruption })
   const assets = new MessageAssets({ root, readRemovalStates, ...(seatRuntime ? {
@@ -28,21 +26,13 @@ export function createConversationServices({ root, bots, transport, notification
     admitWork: () => aiControl.admit(),
     requireAccess: () => aiControl.assertEnabled(),
     onMessage: record => notifications.direct(record),
-    onTurnEnd: turn => turnReports.afterTurn(turn),
   })
   const initialize = async () => {
     await assets.initialize()
-    turnReports = new TurnReports({
-      bots, store, transport,
-      enabled: () => !aiControl.paused && settings.configuration('routing').enabled,
-      judge: value => judgeOwnerReport({ ...value, apiKey: settings.configuration('routing').apiKey }),
-      appendInterimWords: (botId, groupId, words) => messenger.appendInterimWords(botId, groupId, words),
-    })
     // ハーネスが自分から始めたターンは配送を通らないので、Throughlineの記録から拾って会話画面へ出す。
     const selfTurns = new SelfTurns({
       bots, statePath: join(root, 'logs/self-turns.json'), log: resyncLogAppender(join(root, 'logs/self-turns-resync.jsonl')),
       appendAnswer: (botId, groupId, text) => messenger.appendInterimWords(botId, groupId, [{ text, kind: 'answer' }]),
-      afterTurn: turn => turnReports.afterTurn(turn),
       shown: botId => transport.shownInSelfTurn(botId),
       read: (request, options) => readObserverTurns(request, { ...options, root, seatCommands: Boolean(seatRuntime) }),
       check: (request, options) => checkObserverProjects(request, { ...options, root, seatCommands: Boolean(seatRuntime) }),

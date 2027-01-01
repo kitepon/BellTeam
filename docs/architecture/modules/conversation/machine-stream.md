@@ -311,7 +311,6 @@ Owner 2026-11-21 06:4x JST, on seeing the answer once as plain text and once as 
 - **Every `words` entry carries `bubble: true`**: the assistant text of the seat, interim or final, as long as it is not the replayed `input` (`title: "input"`) and its text is not empty. It is set when the row is made, from the entry alone: no turn state, no `result`, no `Stop` hook, no `silent_turn_reminder` marker. The entry never changes afterwards, so no client has to re-read an older row (the earlier rule marked the last words at `result`, 11 rows behind the end behind Stop hooks, and the apps re-read only the newest 10 rows: a471-final-not-bubble). Nothing moves; a restart rebuilds the same rows. The `silent_turn_reminder` line stays a folded `system` entry in `background`, like every other system line.
 - **Apps** draw a `words` entry with `bubble: true` as an ordinary incoming message bubble (the same look and Markdown rendering as a saved message; `**` is never shown raw), and any other `words` entry (the replayed input) as before. The app does not decide which words count; it reads `bubble`. Apps already draw exactly this; nothing changes in them.
 - The Bot list preview (`recent`) is unchanged: the latest `display: show` entry.
-- **The turn report check** (`turn-reports.mjs`) used `bubble` to find the turn's closing words. Every words row is a bubble now, so it takes the last words row of the turn as the final message and the earlier ones as progress notes, as before.
 - **Rule for every in-place change** (kept): it must sit within the newest 10 rows of the moment it is made, because the clients re-read only the newest 10 rows on a change event; a later rule that changes an older row has to say how the clients get it. Delivery status is such a change: see [Held unfinished rows](#held-unfinished-rows-are-re-read).
 
 Flow: view `conversation_d_machine_ingest` in [module.c4](module.c4).
@@ -353,7 +352,7 @@ Owner 2026-11-21 11:5x JST: 「Thinkingも吹き出しにして」. Today a thin
 - **Which rows.** Every shown row with `view: "thinking"` (it has text; display `show`). A `thinking (no text)` row stays folded as now. No other view changes: plain written lines (`words` without `bubble`), tools and cards keep their drawing.
 - **Look.** The row is drawn in the same incoming bubble container the app uses for the seat's answer bubble (`words` with `bubble: true`): same shape, colour, width, alignment, sender and time rules. Inside, the whole `machine_event.text` as in the thinking-full rule, lighter and slanted as now, so a thinking bubble cannot be mistaken for the answer. One bubble per row (no merging of rows). Order and time stay those of the row.
 - **Actions: copy only.** A thinking bubble has copy (the whole text, and the selected part when the Owner selects text). It has no reply, quote-reply or forward: those stay on the answer bubbles (`bubble: true`, see the reply section), because a thinking row is the seat's working note, not a message to the Owner. The body already accepts a thinking row id for `reply_to` and `forward`, so widening later changes only the clients' gate.
-- **Nothing else.** No new field, no body change, no change to the list preview, fold groups or the turn report check.
+- **Nothing else.** No new field, no body change, no change to the list preview, fold groups .
 
 ## Reply, forward, quote and copy of a bubble (a471-reply-forward-broken)
 
@@ -409,12 +408,6 @@ A page carries every row whole (no per-page byte cap and no further cut): the ou
 - **Fill rule (all four apps).** What is checked is what is drawn, never the number of rows held. At the open the app reads older pages (one at a time, `limit=1000`) only until the drawn content fills one screen, or `has_more` is false; it does not read ahead beyond that. After that, scrolling up decides: the app keeps reading older pages (one at a time, `limit=1000`) while the drawn height above the view is below the margin of the Prefetch rule above (`max(1 screen, 2 seconds of upward scroll speed)`), or until `has_more` is false. A page that arrives and draws almost nothing (all folded) does not end the loop while the margin is short. Pages stay 1000 (first and older) and the refresh check stays 10.
 
 Flow: view `conversation_d_history_page` in [module.c4](module.c4).
-
-## The turn report check sees the stream (a471-silent-turn-check-misfires)
-
-Tronie 2026-11-21 (seat on machine mode since Z142): after every turn that ended with a final answer, BellTeam sent 「直前のターンでは、オーナーの会話画面に何も残りませんでした」 and the seat had to say it all again, so the Owner read each answer twice. Cause: `TurnReports.check` (`src/turn-reports.mjs`) looks for what the turn left on the Owner's screen only in the saved records (`bellteam.interim-word.v1` of the Bot and direct messages from the Bot to the Owner). A machine seat's words and its closing bubble are stream rows (`machine_event`, `view: "words"`), not saved records, so the check found nothing and asked for a report every time. Fix: the body hands the check the seat's stream rows (`MachineStream.timeline`); a shown `words` row inside the turn window counts as left on the screen: a row with `bubble: true` is the final message, the others are progress notes. Thinking, tools and folded rows do not count. A turn that left no saved record and no such row is still asked for a report. Nothing else changes: not the wire, not the clients, not the content check (Jev), which now also reads the bubble text.
-
-Flow: view `conversation_d_turn_report` in [module.c4](module.c4).
 
 ## Not changed
 

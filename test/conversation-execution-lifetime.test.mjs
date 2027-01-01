@@ -54,57 +54,52 @@ test('lifetime helper is dormant and rejects missing runtime, invalid target and
   await f.close(); assert.equal(f.snapshot().closed, true)
 })
 
-for (const kind of ['ai', 'callback', 'report']) test(`actual AppRuntime RPC ${kind} survives a planned exchange: no gate, no replay, unknown outcome only for the dying child's callers`, { timeout: kind === 'report' ? 80_000 : 15_000 }, async t => {
+for (const kind of ['ai', 'callback']) test(`actual AppRuntime RPC ${kind} survives a planned exchange: no gate, no replay, unknown outcome only for the dying child's callers`, { timeout: 15_000 }, async t => {
   const { fixture, runtime, children } = await setup(t)
   const controller = runtime.services.conversationAssembly.controller, before = controller.snapshot()
   const held = await fixture.hold(kind), pending = held.snapshot()
   assert.equal(pending.originalOperationLive, true)
   if (kind === 'callback') assert.equal(pending.callbackPending, true)
-  if (kind === 'report') {
-    assert.equal(pending.rootResultSettled, true); assert.equal(pending.rootRPCSettled, true)
-    assert.equal(pending.reportUsesOriginalOperation, true); assert.equal(pending.reportSends, 1)
-  }
-  if (kind !== 'report') t.mock.timers.enable({ apis: ['setTimeout'] })
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const replacing = controller.replace(version); let settled = false
   replacing.then(() => { settled = true }, () => { settled = true })
   for (let n = 0; n < 100 && controller.snapshot().phase !== 'quiescing'; n++) await tick()
   await tick()
   // The bound timer can be armed later on a slow runner (CI 4 vCPU): then the one advance came too early and the exchange waited for ever. Advance again only while it is still stuck in 'quiescing' a real second after the last advance (a later advance would also fire the new child's own timers).
-  for (let start = Date.now(), last = 0; kind !== 'report' && !settled && Date.now() - start < 8_000;) {
+  for (let start = Date.now(), last = 0; !settled && Date.now() - start < 8_000;) {
     if (controller.snapshot().phase === 'quiescing' && Date.now() - last > 1_000) { t.mock.timers.tick(60_000); last = Date.now() }
     await tick()
   }
   await replacing // the exchange is no longer vetoed by the live turn: quiesce bound passes, the old child is replaced
-  if (kind !== 'report') t.mock.timers.reset()
+  t.mock.timers.reset()
   assert.equal(children.length, 2); assert.notEqual(controller.snapshot().generation, before.generation)
   assert.equal(held.snapshot().originalOperationLive, true)
-  // The dying child's own callers end with unknown outcome; the report ACK is already settled. Which code names it depends on which comes first at the mocked 60 s tick: the call's own deadline (TIMEOUT) or the quiesce bound that closes the child (DISCONNECTED). Both fail every pending caller of the one channel, so both are the contract.
+  // The dying child's own callers end with unknown outcome. Which code names it depends on which comes first at the mocked 60 s tick: the call's own deadline (TIMEOUT) or the quiesce bound that closes the child (DISCONNECTED). Both fail every pending caller of the one channel, so both are the contract.
   const outcome = await held.release().then(() => 'ok', error => error.code)
-  if (kind === 'report') assert.equal(outcome, 'ok')
-  else assert.ok(['CONVERSATION_IPC_TIMEOUT', 'CONVERSATION_IPC_DISCONNECTED'].includes(outcome), outcome)
+  assert.ok(['CONVERSATION_IPC_TIMEOUT', 'CONVERSATION_IPC_DISCONNECTED'].includes(outcome), outcome)
   assert.equal(held.snapshot().originalOperationLive, false)
   assert.equal(fixture.snapshot().sourceSends, 1); assert.equal(fixture.snapshot().bodyResends, 0)
   assert.equal(fixture.snapshot().nativeAborts, 0); assert.equal(fixture.snapshot().nativeStops, 0)
   assert.equal(fixture.snapshot().sdkCloses, 0); assert.equal(fixture.snapshot().ptyCloses, 0)
   await controller.replace(version); await controller.replace('builtin')
   assert.equal(children.length, 3); assert.equal(controller.snapshot().currentVersionId, null)
-  t.diagnostic(JSON.stringify({ kind, clock: kind === 'report' ? 'actual 60 seconds' : 'local setTimeout advanced; native image must measure actual 60 seconds', ...fixture.snapshot() }))
+  t.diagnostic(JSON.stringify({ kind, clock: 'local setTimeout advanced; native image must measure actual 60 seconds', ...fixture.snapshot() }))
 })
 
-test('all three same-root phases finish their own operation and preserve the original report identity after earlier replies', { timeout: 15_000 }, async t => {
+test('both same-root phases finish their own operation after earlier replies', { timeout: 15_000 }, async t => {
   const { fixture } = await setup(t)
-  for (const kind of ['ai', 'callback', 'report']) {
+  for (const kind of ['ai', 'callback']) {
     const held = await fixture.hold(kind)
     assert.equal(held.snapshot().originalOperationLive, true)
     await held.release()
     assert.equal(held.snapshot().originalOperationLive, false)
   }
   const state = fixture.snapshot()
-  assert.equal(state.holds, 3); assert.equal(state.released, 3)
-  assert.equal(state.sourceSends, 3); assert.equal(state.reportSends, 1)
-  assert.equal(state.reportUsesOriginalOperation, true); assert.equal(state.nativeDone, 4)
+  assert.equal(state.holds, 2); assert.equal(state.released, 2)
+  assert.equal(state.sourceSends, 2)
+  assert.equal(state.nativeDone, 2)
   assert.equal(state.nativeAborts, 0); assert.equal(state.bodyResends, 0)
-  t.diagnostic(JSON.stringify({ scope: 'same-root-after-three-phases', ...state }))
+  t.diagnostic(JSON.stringify({ scope: 'same-root-after-two-phases', ...state }))
 })
 
 test('caller rejection still waits a separate real callback ACK and original operation done before preserving the same error', { timeout: 15_000 }, async t => {

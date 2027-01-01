@@ -42,7 +42,7 @@ View `conversation_e_clone_chat` in [module.c4](module.c4). An Owner message to 
 - An Owner row to a clone keeps `to_seat`. `number` is stamped onto `to_seat` once, at receipt write time (`DurableMessageReceipts.receive`, from the Body's active-clone cache; absent if unknown), so "→ 分身N" survives fold and restart with no read-time call.
 - One final bubble per turn: `onCloneWords` carries only text before the answer. `seat-clones` calls `recordCloneTurn` one at a time per clone, in order; it drops words that arrive after the turn's answer, and skips the answer when it is identical to the turn's last words (those are then the final bubble).
 - Rooms get the rows through `RoomFanIn` like any row of the member. No room schema change.
-- No push notification and no turn report for clone turn rows.
+- No push notification for clone turn rows.
 
 ## Apps (Apple / Windows / Linux / Android, each app owner)
 
