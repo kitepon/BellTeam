@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { SecretRequests } from '../src/secret-requests.mjs'
 import assert from 'node:assert/strict'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { Readable } from 'node:stream'
@@ -285,4 +286,21 @@ test('one save that moves the target and sets a sudo key; a bound sudo key leave
   assert.deepEqual([bound.sudoKeyConfigured, bound.sudoKeyPending], [true, true])
   const moved = await core.registry.put({ terminalId: 'friend-mac', host: '192.168.1.41' })
   assert.deepEqual([moved.sudoKeyConfigured, moved.sudoKeyPending], [true, false], 'a sudo key stays; its open card is dropped')
+})
+
+test('a cancelled key card does not leave the terminal pending', { todo: 'cancelled-card.md: fails until terminals and the assembly implement it' }, async t => {
+  const root = await mkdtemp(join(tmpdir(), 'terminals-cancel-'))
+  const listeners = new Set()
+  const secrets = new SecretRequests({ root, bots: new Map(), rooms: new Map(), notify: async () => {}, onSave: item => {
+    if (item.botId === null && item.status === 'cancelled') for (const listener of listeners) listener({ terminalId: item.terminalId, purpose: item.purpose, requestId: item.id })
+  } })
+  await secrets.initialize()
+  secrets.watchCancelled = listener => { listeners.add(listener); return () => listeners.delete(listener) }
+  const core = createTerminalsCore({ stateRoot: root, credentials: secrets, adapter: fakeNative() })
+  t.after(async () => { await core.close(); secrets.close(); await rm(root, { recursive: true, force: true }) })
+  await core.registry.put(terminal)
+  const { secretRequest } = await core.keys.request('friend-mac', 'ssh')
+  await secrets.cancel(secretRequest.id)
+  for (let i = 0; i < 100 && (await core.registry.get('friend-mac')).sshKeyPending; i++) await settle()
+  assert.equal((await core.registry.get('friend-mac')).sshKeyPending, false)
 })
