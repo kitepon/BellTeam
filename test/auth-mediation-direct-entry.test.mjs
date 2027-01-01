@@ -6,6 +6,8 @@ import { createDirectEntry, createProviderClient, serviceOrigin } from '../src/a
 import { authMediationToolHandlers, authMediationTools } from '../src/auth-mediation/mcp.mjs'
 import { createItemCache } from '../src/auth-mediation/items.mjs'
 import { emptyPolicy } from '../src/auth-mediation/policy.mjs'
+import definition from '../src/auth-mediation/direct-entry-reservation.machine.json' with { type: 'json' }
+import { createRunner } from '../src/diagrams/runner.mjs'
 import { validateAuthMediationRequest, validateAuthMediationResult } from '../src/auth-mediation-protocol.mjs'
 
 const TUPLE = { device: 'mac-1', account: 'qa-main', field: 'password' }, KEY = 'mac-1 qa-main password', CWD = '/srv/bellteam/bots/bot-a', SECRET = 'synthetic-pw-not-real'
@@ -151,4 +153,27 @@ test('seat tool: listed with three registered IDs only; the Bot ID comes from th
   const out = await authMediationToolHandlers.auth_direct_entry({ args: { ...TUPLE, botId: 'bot-evil', url: 'https://x.test', text: 'x' }, from: 'bot-a', authDirectEntry: input => { seen = input; return { status: 'denied' } }, authExec: () => { execCalled = true } })
   assert.deepEqual(seen, { botId: 'bot-a', ...TUPLE }); assert.deepEqual(out, { status: 'denied' }); assert.equal(execCalled, false)
   assert.deepEqual(await authMediationToolHandlers.auth_direct_entry({ args: TUPLE, from: 'bot-a', authExec: () => { execCalled = true } }), { status: 'unavailable' }); assert.equal(execCalled, false)
+})
+
+test('direct-entry-reservation: every row of the machine, and the first end wins', () => {
+  const into = { waiting: [], bound: ['BIND'], spent: ['BIND', 'SPENT'], ended: ['ABORT'] }
+  const rows = {
+    waiting: { BIND: 'bound', ORIGIN_MISSING: 'unavailable', ORIGIN_MISMATCH: 'target_mismatch', TIMEOUT: 'denied', ABORT: 'unavailable' },
+    bound: { HUMAN: 'human_required', MISMATCH: 'target_mismatch', SPEND_DENIED: 'denied', SPENT: 'spent', SESSION_CLOSED: 'unavailable', ABORT: 'unavailable', TIMEOUT: 'denied' },
+    spent: { CUSTODY_FAILED: 'unavailable', SENT: 'indeterminate', SEND_FAILED: 'indeterminate', SESSION_CLOSED: 'indeterminate', ABORT: 'indeterminate', TIMEOUT: 'indeterminate', MISMATCH: 'target_mismatch' },
+    ended: {},
+  }
+  assert.deepEqual(Object.keys(definition.states), Object.keys(rows))
+  for (const [state, events] of Object.entries(rows)) {
+    assert.deepEqual(Object.keys(definition.states[state].on ?? {}).sort(), Object.keys(events).sort(), state)
+    for (const [event, next] of Object.entries(events)) {
+      const answers = [], run = createRunner(definition, { actions: { answer: (_event, { status }) => answers.push(status) } })
+      for (const type of [...into[state], event]) run.send({ type })
+      const target = rows[next] ? next : 'ended'
+      assert.deepEqual([run.value, answers], [target, rows[next] ? [] : [next]], state + ' ' + event)
+    }
+  }
+  const answers = [], run = createRunner(definition, { actions: { answer: (_event, { status }) => answers.push(status) } })
+  for (const type of ['BIND', 'TIMEOUT', 'SPENT', 'SENT', 'SESSION_CLOSED']) run.send({ type })
+  assert.deepEqual([run.value, answers], ['ended', ['denied']])
 })
