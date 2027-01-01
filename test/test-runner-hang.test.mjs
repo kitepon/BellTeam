@@ -14,7 +14,7 @@ const runSuite = async (t, body, env = {}) => {
   await mkdir(join(dir, 'test'))
   await writeFile(join(dir, 'test', 'stuck.test.mjs'), body)
   const { NODE_TEST_CONTEXT, ...clean } = process.env
-  const out = spawnSync(process.execPath, [RUNNER], { cwd: dir, encoding: 'utf8', timeout: 60_000, env: { ...clean, TESTGATE_FULL: '1', ...env } })
+  const out = spawnSync(process.execPath, [RUNNER], { cwd: dir, encoding: 'utf8', timeout: 60_000, env: { ...clean, TESTGATE_BIN: '', ...env } })
   return { status: out.status, text: out.stdout + out.stderr }
 }
 

@@ -1,0 +1,62 @@
+name: Promote a candidate catalog to stable
+
+# Started by hand, once a day. Signs nothing: the signed assets of the tested release are published unchanged.
+on:
+  workflow_dispatch:
+    inputs:
+      promote_tag:
+        description: Candidate release that was run and checked (updates-YYYYMMDDTHHMMSSZ)
+        required: true
+        type: string
+      result:
+        description: Where the pre-promotion check of this version is recorded
+        required: true
+        type: string
+
+concurrency:
+  group: formal-update-catalog
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  promote:
+    if: github.repository == 'kitepon/BellTeam' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PROMOTE_TAG: ${{ inputs.promote_tag }}
+      IMAGE: ghcr.io/kitepon/bellteam-server
+      ACCEPTANCE_RESULT: ${{ inputs.result }}
+      PROMOTION_STAGE: stable
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: node
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download the release and verify both signatures
+        id: release
+        run: |
+          python3 test/promote-update-catalog.test.py
+          python3 scripts/promote-update-catalog.py fetch "$PROMOTE_TAG" runtime/promotion > container.txt
+          cat container.txt >> "$GITHUB_OUTPUT"
+      - name: Point latest and preview at the same image digest
+        env:
+          ACCEPTED_DIGEST: ${{ steps.release.outputs.digest }}
+          ACCEPTED_SOURCE: ${{ steps.release.outputs.source }}
+        run: node scripts/promote-server-image.mjs promote
+      - name: Publication preflight of the downloaded catalog, stable mode
+        run: python3 scripts/check-update-catalog-publication.py runtime/promotion/catalog.json
+      - name: Make the release Latest and read it back
+        run: python3 scripts/promote-update-catalog.py latest "$PROMOTE_TAG"

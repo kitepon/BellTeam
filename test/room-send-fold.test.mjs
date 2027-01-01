@@ -53,7 +53,7 @@ test('one send is one row with the first recipient id, and later states and refu
   await timeline.saving
   const restored = room.open()
   assert.deepEqual(await restored.messages(), items)
-  assert.equal(restored.state.restored, true)
+  assert.equal(restored.state.source.value, 'restored')
 })
 
 test('accepted-completion-unknown is the overall tracking only when every failure has it', async t => {

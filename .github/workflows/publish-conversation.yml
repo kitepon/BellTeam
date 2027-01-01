@@ -1,7 +1,8 @@
 {
   "name": "conversation専用archiveとOIDC provenanceを作る",
   "on": {
-    "workflow_dispatch": {}
+    "workflow_dispatch": {},
+    "workflow_call": {}
   },
   "permissions": {
     "contents": "read",

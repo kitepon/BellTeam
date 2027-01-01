@@ -3,6 +3,12 @@ import { mkdir, open, readdir, realpath, rename, rm, writeFile } from 'node:fs/p
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { EventEmitter } from 'node:events'
+import handleMachine from './secret-handle.machine.json' with { type: 'json' }
+
+// secret-handle.machine.json: where an event takes a region of a handle, or nothing when it is refused there.
+const next = (region, from, type) => handleMachine.states[region].states[from].on?.[type]?.target
+const takes = (record, type) => next('handle', record.revoked ? 'revoked' : 'live', type)
+const revoke = record => ({ ...record, revoked: takes(record, 'REVOKE') === 'revoked', revision: record.revision + 1 })
 
 const id = value => typeof value === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,199}$/u.test(value)
 const error = (code, status = 400) => Object.assign(new Error(code), { code, status })
@@ -188,8 +194,8 @@ export class SecretCredentials {
       scope = normalizeCredentialScope(scope)
       const record = this.#handles.get(handle)
       if (!record || record.terminalId !== scope.terminalId || record.purpose !== scope.purpose) throw error('SECRET_CREDENTIAL_FORBIDDEN', 403)
-      const next = record.revoked ? record : { ...record, revoked: true, revision: record.revision + 1 }
-      if (!record.revoked) await this.#save(next)
+      const next = takes(record, 'REVOKE') ? revoke(record) : record
+      if (takes(record, 'REVOKE')) await this.#save(next)
       this.#events.emit('change', this.#event(next, 'unbound'))
       if (![...this.#handles.values()].some(row => !row.revoked && row.requestId === record.requestId)) this.#availability.delete(record.requestId)
       this.#publishRecovery()
@@ -199,8 +205,8 @@ export class SecretCredentials {
   unbindScope(scope) {
     return this.#serialize(async () => {
       scope = normalizeCredentialScope(scope)
-      for (const record of this.#handles.values()) if (!record.revoked && record.terminalId === scope.terminalId && record.purpose === scope.purpose) {
-        const next = { ...record, revoked: true, revision: record.revision + 1 }
+      for (const record of this.#handles.values()) if (takes(record, 'REVOKE') && record.terminalId === scope.terminalId && record.purpose === scope.purpose) {
+        const next = revoke(record)
         await this.#save(next)
         this.#events.emit('change', this.#event(next, 'unbound'))
         this.#availability.delete(record.requestId)
@@ -212,8 +218,8 @@ export class SecretCredentials {
   eraseRequest({ id: requestId, toolId }) {
     return this.#serialize(async () => {
       if (!id(requestId) || !id(toolId)) throw error('SECRET_REQUEST_INVALID')
-      for (const record of this.#handles.values()) if (!record.revoked && record.requestId === requestId) {
-        const next = { ...record, revoked: true, revision: record.revision + 1 }
+      for (const record of this.#handles.values()) if (takes(record, 'REVOKE') && record.requestId === requestId) {
+        const next = revoke(record)
         await this.#save(next)
         this.#events.emit('change', this.#event(next, 'unbound'))
       }
@@ -231,7 +237,7 @@ export class SecretCredentials {
       scope = normalizeCredentialScope(scope)
       if (!moduleScope(scope)) throw error('SECRET_CREDENTIAL_FORBIDDEN', 403)
       if (typeof value !== 'string' || !value.length || Buffer.byteLength(value) > 16384 || value.includes('\0')) throw error('SECRET_VALUE_INVALID')
-      const live = [...this.#handles.values()].find(row => row.module && !row.revoked && row.terminalId === scope.terminalId && row.purpose === scope.purpose)
+      const live = [...this.#handles.values()].find(row => row.module && takes(row, 'PUT') && row.terminalId === scope.terminalId && row.purpose === scope.purpose)
       const handle = live?.handle ?? randomUUID()
       const path = join(this.moduleDirectory, handle)
       await mkdir(this.moduleDirectory, { recursive: true, mode: 0o700 })
@@ -251,8 +257,8 @@ export class SecretCredentials {
       scope = normalizeCredentialScope(scope)
       if (!moduleScope(scope)) throw error('SECRET_CREDENTIAL_FORBIDDEN', 403)
       for (const record of [...this.#handles.values()]) if (record.module && record.terminalId === scope.terminalId && record.purpose === scope.purpose) {
-        if (!record.revoked) {
-          const next = { ...record, revoked: true, revision: record.revision + 1 }
+        if (takes(record, 'REVOKE')) {
+          const next = revoke(record)
           await this.#save(next)
           this.#events.emit('change', this.#event(next, 'unbound'))
         }
@@ -280,7 +286,8 @@ export class SecretCredentials {
     // A resolve that was in flight when its card was erased must not bring the card back into recovery.
     if (this.#closed || this.#erased.has(requestId)) return
     const before = this.#available(requestId)
-    this.#availability.set(requestId, available)
+    const state = next('source', before ? 'available' : 'unavailable', available ? 'AVAILABLE' : 'UNAVAILABLE')
+    this.#availability.set(requestId, state ? state === 'available' : before)
     for (const record of this.#handles.values()) {
       if (!record.revoked && record.requestId === requestId && (before !== available || !this.#announced.has(record.handle))) {
         this.#events.emit('change', this.#event(record, 'availability'))

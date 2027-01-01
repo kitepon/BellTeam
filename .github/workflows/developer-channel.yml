@@ -1,0 +1,133 @@
+# Every merge to main builds the parts it changed and offers them on the candidate channel, which only the Owner's server
+# and the labs read (docs/deploy-commercial.md). Customers get a version only through promote-update-catalog.yml.
+name: Developer channel
+
+on:
+  push:
+    branches: [main]
+
+# One run at a time; of the merges that wait, only the newest runs, and it builds everything not yet offered.
+concurrency:
+  group: developer-channel
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    if: github.repository == 'kitepon/BellTeam'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    outputs:
+      components: ${{ steps.changed.outputs.components }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # compares with the commits the current rows were built from
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+      - id: changed
+        run: |
+          python3 test/developer-channel.test.py
+          components=$(python3 scripts/developer_channel.py changed)
+          echo "components=$components" | tee -a "$GITHUB_OUTPUT"
+
+  container:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.components), 'container')
+    uses: ./.github/workflows/publish-server-image.yml
+    permissions: { contents: read, packages: write }
+    secrets: inherit
+
+  web-gateway:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.components), 'web-gateway')
+    uses: ./.github/workflows/publish-web-gateway.yml
+    permissions: { contents: read, id-token: write, attestations: write }
+
+  notifications:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.components), 'notifications')
+    uses: ./.github/workflows/publish-notifications.yml
+    permissions: { contents: read, id-token: write, attestations: write }
+
+  members:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.components), 'members')
+    uses: ./.github/workflows/publish-members.yml
+    permissions: { contents: read, id-token: write, attestations: write }
+
+  memory:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.components), 'memory')
+    uses: ./.github/workflows/publish-memory.yml
+    permissions: { contents: read, id-token: write, attestations: write }
+
+  usage:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.components), 'usage')
+    uses: ./.github/workflows/publish-usage.yml
+    permissions: { contents: read, id-token: write, attestations: write }
+
+  diagnostics:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.components), 'diagnostics')
+    uses: ./.github/workflows/publish-diagnostics.yml
+    permissions: { contents: read, id-token: write, attestations: write }
+
+  execution:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.components), 'execution')
+    uses: ./.github/workflows/publish-execution.yml
+    permissions: { contents: read, id-token: write, attestations: write }
+
+  conversation:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.components), 'conversation')
+    uses: ./.github/workflows/publish-conversation.yml
+    permissions: { contents: read, id-token: write, attestations: write }
+
+  work-graph:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.components), 'work-graph')
+    uses: ./.github/workflows/publish-work-graph.yml
+    permissions: { contents: read, id-token: write, attestations: write }
+
+  lattice:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.components), 'lattice')
+    uses: ./.github/workflows/publish-lattice.yml
+    permissions: { contents: read, id-token: write, attestations: write }
+
+  approval-box-extension:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.components), 'approval-box-extension')
+    uses: ./.github/workflows/publish-approval-box-extension.yml
+    permissions: { contents: read, id-token: write, attestations: write }
+
+  auth-mediation:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.components), 'auth-mediation')
+    uses: ./.github/workflows/publish-auth-mediation.yml
+    permissions: { contents: read, id-token: write, attestations: write }
+
+  seat-clones:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.components), 'seat-clones')
+    uses: ./.github/workflows/publish-seat-clones.yml
+    permissions: { contents: read, id-token: write, attestations: write }
+
+  publish:
+    needs: [plan, container, web-gateway, notifications, members, memory, usage, diagnostics, execution, conversation, work-graph, lattice, approval-box-extension, auth-mediation, seat-clones]
+    # A failed or skipped build does not hold the others back.
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.components != '[]' }}
+    uses: ./.github/workflows/publish-update-catalog.yml
+    permissions: { contents: write, id-token: write, attestations: write, packages: write }
+    with:
+      developer: true
+      built: ${{ toJSON(needs) }}

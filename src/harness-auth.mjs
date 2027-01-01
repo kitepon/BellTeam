@@ -8,6 +8,7 @@ import { HARNESS_KIND, HARNESSES } from './onboarding.mjs'
 import { authUi, authResponse, authInput, authReceipt } from './auth-ui.mjs'
 import { message } from './usage/messages.mjs'
 import loginMachine from './auth-login.machine.json' with { type: 'json' }
+import queueMachine from './harness-auth-queue.machine.json' with { type: 'json' }
 
 // 認証し直しを始める前に、利用者へ知らせる事。Antigravityは常に専用アカウントの案内。
 // Codex: Aiterm >= 0.70.183 は relogin_safety を返す（destructive の時だけ警告）。返さない古いAitermでは、従来どおり常に警告する。
@@ -347,16 +348,20 @@ export class HarnessAuth {
     let key = null
     try { if (Object.hasOwn(AUTH_KIND, harness)) key = harnessAuthKey(harness, harnessAuthTarget(harness, selected)) } catch {}
     if (key === null) return Promise.resolve().then(run)
-    if (shared && this.waiting.has(key)) return this.waiting.get(key)
+    // harness-auth-queue.machine.json: waiting holds the shareable tail, pending the tail of any other kind.
+    const state = () => this.waiting.has(key) ? 'shareable' : this.pending.has(key) ? 'busy' : 'idle'
+    const takes = type => queueMachine.states[state()].on[type]?.target
+    if (shared && state() === 'shareable') return this.waiting.get(key)
     const start = () => {
-      if (this.waiting.get(key) === result) this.waiting.delete(key)
+      if (this.waiting.get(key) === result && takes('START') === 'busy') this.waiting.delete(key)
       return run()
     }
     const result = (this.pending.get(key) ?? Promise.resolve()).then(start, start)
+    const next = takes(shared ? 'STATUS' : 'CHANGE')
     this.pending.set(key, result)
-    if (shared) this.waiting.set(key, result)
+    if (next === 'shareable') this.waiting.set(key, result)
     else this.waiting.delete(key)
-    const clear = () => { if (this.pending.get(key) === result) this.pending.delete(key) }
+    const clear = () => { if (this.pending.get(key) === result && takes('SETTLED') === 'idle') this.pending.delete(key) }
     result.then(clear, clear)
     return result
   }

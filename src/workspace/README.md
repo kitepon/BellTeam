@@ -57,13 +57,12 @@ The explorer stops at `/srv/bellteam/bots` (the Bot list). `GET /api/workspace/t
 
 Diff tab selection (`state.diffFile` holds only the hunks of `selectedDiffFile`):
 
-| State | Event | Next |
-| --- | --- | --- |
-| any | select a file (list row, dock row, loadDiff) | Loading(file): the list highlights it, the view is cleared. A dock row asks for the file alongside the list, not after it |
-| Loading(file) | response, file still selected, list unchanged | Shown(file) |
-| Loading(file) | response, another file selected or a newer list | ignored |
-| Loading(file) | request fails | view shows the error toast; the list stays; selecting again retries |
-| Shown(file) | Bot/dir switch, save, discard (new list) | Loading(selected or first file) |
+| When | What happens |
+| --- | --- |
+| A file is picked (list row, dock row, opening the Diff tab) | The list highlights it and the view is cleared until its hunks arrive. A dock row asks for the file alongside the list, not after it |
+| The answer is for a file that is no longer selected, or for an older list | It is ignored |
+| The request fails | A toast; the list stays, picking again retries |
+| A new list (Bot or folder switch, save, discard) while the Diff tab loads | The selected file if it is still listed, else the first |
 
 | Invariant | How it holds |
 | --- | --- |
@@ -81,32 +80,17 @@ One modal, one request in flight. Quick open reads the file list once per open (
 
 Flow: `diagrams show workspace_search`.
 
-| State | Event | Next |
-| --- | --- | --- |
-| Closed | open | Open(jump: Listing / search: Idle); an empty result box |
-| Listing | list arrives | Ready: render the current input value |
-| Listing | keystroke | Listing (rendered when the list arrives) |
-| Listing | error (not abort, e.g. a remote seat) | Idle: toast, box cleared |
-| Ready | keystroke | Ready: filter and render |
-| Idle / Searching | keystroke | abort, then Searching (empty query: Idle, box cleared) |
-| Searching | response | Idle: render |
-| Searching | error (not abort) | Idle: toast, box cleared |
-| any | close, open the other kind, pick a result | abort; a reopened modal lists again |
+The states of the modal are [search.machine.json](search.machine.json).
+
+| When | What happens |
+| --- | --- |
+| A new keystroke, closing, or opening again | The request in flight is aborted |
+| The query is empty (full-text search, or a truncated quick open) | Full-text search clears the box; quick open shows the cached list |
+| A request fails (not an abort, e.g. a remote seat) | A toast and an empty box; a quick open whose list failed shows nothing until it is opened again |
 
 ## Large tables and diffs
 
 CSV/TSV tables and diff hunks render the first rows at once and append the rest in later tasks, so all rows end up in the DOM (browser find and copy work; 2,000 x 100 cap unchanged). A newer render of the same box cancels the pending appends.
-
-### Dock visibility
-
-| State | Event | Next |
-| --- | --- | --- |
-| Shown (Welcome, git repo with changes) | open a file, a tab chip, Browser / Diff (card, `+`, dock row), browser 0 -> 1 focus, `?tab=browser` / `?path` at load | Hidden |
-| Hidden (sub-view) | Home button, or `x` on the last tab | Shown, if there are changes |
-| Shown | the list becomes empty, not a repo, or the member list | Hidden |
-| Hidden (no changes) | a new list with changes while on the Welcome | Shown |
-| any | a browser session is added without focus (the Welcome stays on screen) | unchanged |
-| any | panel reload | decided again from the boot view |
 
 The apps (Apple, Windows, Android, Linux) have no changed-files UI of their own; they show this panel, so the rule holds on all of them without an app change. `AutoOpenBrowser` lands here as `?tab=browser` or as the panel's own 0 -> 1 focus.
 
@@ -133,13 +117,7 @@ Top to bottom: top bar (`≡` `⌂` tab chips, `+`, `×` only with `close=1`), b
 
 Text-send row (`textBar`, this panel view only, not persisted):
 
-| State | Event | Next |
-| --- | --- | --- |
-| Hidden (start, and after reload) | `…` > 文字送信, or the stage's 文字 button, with a connected session | Shown, input focused |
-| Shown | `…` > 文字送信, or the row's `×` | Hidden (typed text stays in the input) |
-| Shown | session closed and none left | Hidden |
-| Shown | session switch, other tab and back | Shown |
-| Hidden | no connected session, `…` > 文字送信 | Hidden (the menu row is disabled) |
+The states of the row are [text-row.machine.json](text-row.machine.json). `…` > 文字送信 toggles it and the stage's 文字 button shows it; showing focuses its input, the row's `×` hides it. With no connected session it is hidden and the menu row is disabled. Typed text stays in the input while hidden.
 
 In 映像 mode the picture raises no on-screen keyboard, so this row is the only way to type on a touch device. While the row is hidden, a session is connected, the mode is `video` and the pointer is coarse (`pointer: coarse`), a small 文字 button (`#textBarBtn`, label `browser.sendText`) sits at the stage's bottom right corner and opens the row in one tap. Otherwise the button is not shown.
 
@@ -159,14 +137,14 @@ The apps drop their own header (title ワークスペース + 閉じる) and the
 
 App header (only when `close=1` was appended; otherwise always shown). "The panel" means the main frame's finished page has the server's origin, path `/api/workspace/panel/`, `close=1` in its final address and status < 400. Judge again on every main-frame load: the web view shares the Access login's cookies, so a load can end on a login page with status 200, and a same-origin link can replace the panel.
 
-| State | Event | Next |
-| --- | --- | --- |
-| Header shown (also while opening) | main frame finishes on the panel | Header hidden |
-| Header shown | main frame finishes on any other page, or fails | Header shown |
-| Header hidden | main frame finishes on any other page, or fails | Header shown |
-| Header hidden | tap `×` | frame closed |
-| Header hidden | web process died | Header shown until the reload finishes on the panel |
-| any | a kept page is shown again (Apple side pane) | judged from that page's address |
+| When | What the app does |
+| --- | --- |
+| The panel is opening | The header is shown |
+| A main-frame load finishes on the panel | The header is hidden |
+| A main-frame load finishes on any other page, or fails | The header is shown |
+| `×` is tapped (header hidden) | The frame is closed |
+| The web process dies | The header is shown until the reload finishes on the panel |
+| A kept page is shown again (Apple side pane) | Judged from that page's address |
 
 | App | Owner | Change |
 | --- | --- | --- |
@@ -179,16 +157,13 @@ App header (only when `close=1` was appended; otherwise always shown). "The pane
 
 "Session" means `state.browserSessionId` is set. Without one, committing does what 「ブラウザを開く」 does, through the same `openBrowser('url')` path (same URL handling, login profile and failure toast).
 
-| State | Event | Next | Effect |
-| --- | --- | --- | --- |
-| No session | `↵` or Enter, box not empty | Opening | `POST /api/browser/sessions` with the typed URL; the input loses focus |
-| No session | `↵` or Enter, box empty (or spaces) | No session | nothing |
-| Opening | the call succeeds | Session | the new session is connected |
-| Opening | the call fails | No session | `toast.browserStartFailed`; the box keeps the text |
-| Session | `↵` or Enter, box not empty | Session | `{type:'navigate', url}` on the live WS (dropped while reconnecting, as today); the input loses focus, so the address follows the page again and the keyboard closes |
-| Session | the server refuses the URL (`{type:'error'}` with `BROWSER_URL_INVALID`, `BROWSER_URL_SCHEME_FORBIDDEN` or `BROWSER_SSRF_BLOCKED`; on this socket only navigate raises them) | Session | toast with the reason; the box keeps the text |
-| Session | `↵` or Enter, box empty | Session | nothing |
-| any | Enter during IME composition (`isComposing`, keyCode 229) or auto-repeat | unchanged | nothing |
+| When `↵` or Enter | What happens |
+| --- | --- |
+| The box is empty (or spaces) | Nothing |
+| No session | `POST /api/browser/sessions` with the typed URL and the input loses focus; on success the new session is connected, on failure `toast.browserStartFailed` and the box keeps the text. A second commit before the answer behaves like a second tap on 「ブラウザを開く」 (no extra lock) |
+| A session | `{type:'navigate', url}` on the live WS (dropped while reconnecting); the input loses focus, so the address follows the page again and the keyboard closes |
+| The server refuses the URL (`{type:'error'}` with `BROWSER_URL_INVALID`, `BROWSER_URL_SCHEME_FORBIDDEN` or `BROWSER_SSRF_BLOCKED`; on this socket only navigate raises them) | A toast with the reason; the box keeps the text |
+| IME composition (`isComposing`, keyCode 229) or auto-repeat | Nothing |
 
 A second tap during Opening behaves like a second tap on 「ブラウザを開く」 (no extra lock).
 
@@ -209,17 +184,7 @@ The list is re-read every 5 s while the Browser view is on screen; a session chi
 
 A hidden view must not stream. `visible = !document.hidden && curSpecial() === 'browser'`. Over the live WS (port `browser-live-ws`, Ink's `src/browser/`) the panel sends `{type:'visibility', visible}` on every change of `visible`; a WS opened while hidden carries `?visible=0` and repeats it on open (a new subscriber is visible by default). Hiding sends `visibility` first and then closes the local WebRTC peer without `webrtc_close`. On resume the next snapshot takes the server's scroll position. The socket, ping/pong, session list and last picture stay.
 
-Server contract (per subscriber, Ink):
-
-| Subscriber state | Event | Next | Server does |
-| --- | --- | --- | --- |
-| Active | `visibility false` | Paused | sends it no `frame` / `dom_snapshot` / `dom_patch` / `dom_scroll` and closes its WebRTC peer silently (no `webrtc_close`, not a fallback); when a session has no Active subscriber, stops screencast and DOM watch (session stays subscribed, not idle-reaped) |
-| Paused | `visibility true` | Active | restarts the stream if stopped, sends the cached `frame` / `dom_snapshot` of the current tab at once; a fresh one follows only if the stream had been stopped. The panel renegotiates WebRTC |
-| Paused | tab / mode / viewport change, handoff | Paused | still sends `state`, `renderMode`, `pong`, errors; no picture |
-| Paused | `webrtc_offer` | Paused | refuses with `webrtc_close` reason `unavailable` |
-| Paused | input / resize / navigate | Paused | applies it |
-| any | same `visibility` value again | unchanged | no-op |
-| any | WS close | gone | as today; a reconnect is Active until it says otherwise |
+Server side (Ink): whether a subscriber gets pictures is [live-subscriber.machine.json](../browser/live-subscriber.machine.json). A paused subscriber has its WebRTC peer closed without `webrtc_close` and a `webrtc_offer` refused (reason `unavailable`); it still gets `state`, `renderMode`, `pong` and errors, and its input, resize and navigate are applied. A session with no active subscriber stops screencast and DOM watch but is not idle-reaped. On resume the cached `frame` / `dom_snapshot` is sent at once and the panel renegotiates WebRTC. A reconnect is active until it says otherwise.
 
 `visibilitychange` and `showActive()` send `{type:'visibility'}`; the engine pauses that subscriber, and WebRTC is wanted only while visible.
 
@@ -229,13 +194,13 @@ A server without this message ignores it (the stream goes on as today).
 
 Contract: Ink's browser README (`dom_patch`). The panel keeps `base = {seq, html}` of the last snapshot received on this socket, in any render mode, and opts in with `{type:'domPatch', baseSeq: seq}` after the first full snapshot (the server keeps that base and does not resend it). `dom_patch` carries `baseSeq`, `prefix`, `suffix`, `insert`: `html = base.html.slice(0, prefix) + insert + base.html.slice(base.html.length - suffix)`, with integers `prefix, suffix >= 0`, `prefix + suffix <= base.html.length`, then it is applied like a `dom_snapshot`.
 
-| Base | Event | Next | Panel does |
-| --- | --- | --- | --- |
-| none | first `dom_snapshot` on the socket | that snapshot | applies it, sends `domPatch` with its seq (once) |
-| any | `dom_snapshot` | that snapshot | applies it |
-| `seq === baseSeq`, bounds hold | `dom_patch` | patched html, new seq | applies it |
-| otherwise | `dom_patch` | none | drops it; sends `{type:'domPatch', baseSeq:null}` once until a full snapshot arrives |
-| any | WS open / session switch | none | as the first row |
+What was asked of the server on this socket is [dom-patch.machine.json](dom-patch.machine.json); every new socket starts fresh.
+
+| When | What the panel does |
+| --- | --- |
+| A `dom_snapshot` | Keeps it as the base and applies it |
+| A `dom_patch` with `seq === baseSeq` of the base and bounds that hold | Applies it; the result is the new base |
+| Any other `dom_patch` | Drops it and the base |
 
 ## Live Browser: DOM mirror renderer
 
@@ -289,15 +254,13 @@ A file that opened never toasts about its folder (a parent that cannot be listed
 
 The canvas (JPEG) and the `<video>` share one input path (`bindLive`). Mouse and pen press and release as they happen. A finger is held back until it is known to be a tap or a swipe (one finger at a time; a second one is ignored).
 
-| State | Event (`pointerType: touch`) | Next | Sent |
-| --- | --- | --- | --- |
-| Idle | pointerdown | Held | nothing |
-| Held | pointermove under 10px | Held | nothing |
-| Held | pointermove 10px or more | Scrolling | `wheel` with the finger's travel in viewport pixels (finger up = positive `deltaY`) |
-| Scrolling | pointermove | Scrolling | `wheel` with the travel since the last one |
-| Held | pointerup | Idle | `mousePressed` + `mouseReleased` (a click) |
-| Scrolling | pointerup | Idle | nothing |
-| Held / Scrolling | pointercancel | Idle | nothing |
+The states of the finger are [touch.machine.json](touch.machine.json).
+
+| When (`pointerType: touch`) | Sent |
+| --- | --- |
+| The finger moves 10px or more, and on every move after that | `wheel` with the travel since the last one in viewport pixels (finger up = positive `deltaY`) |
+| It lifts without having moved 10px | `mousePressed` + `mouseReleased` (a click) |
+| Anything else | nothing |
 
 ## Live Browser: keyboard on the picture
 
@@ -317,42 +280,42 @@ No new message and no server change. The sink owns no state besides its focus an
 
 Only the Owner's own action gives the sink the keyboard. A view change or a message from the server never does, so text being typed elsewhere cannot land in the remote page.
 
-| State | Event | Next | Effect |
-| --- | --- | --- | --- |
-| Away | live, mouse press on the picture | Holding | the press is sent as today; `mousedown` is prevented so the picture does not take the focus |
-| Away | live, mouse click elsewhere in the panel (`detail > 0`) and the focus did not end in a field | Holding | the clicked control works as today |
-| Away | live, the address field commits to a connected session, or the search modal closes | Holding | |
-| Away | the panel load, or an Owner-opened session (「ブラウザを開く」 / address commit) connects, and live, focus not in a field, `document.hasFocus()` | Holding | the page that focused its own field takes typing without a press; a parent frame being typed in keeps its keyboard |
-| Away | Tab onto the sink | Holding | |
-| Away | the Owner closes the shown session and another one shows | Holding | |
-| Away | keyboard activation of a button, or Tab onto one | Away | keyboard users keep their focus |
-| Away | automatic tab surface (0 -> 1), 5 s list, any server message | Away | nothing |
-| Holding | focus moves to a field | Away | keys belong to the field |
-| Holding | not live any more (other view, Home, modal, no session, DOM mode, touch) | Away | the sink is blurred |
-| Holding | document hidden, app or window loses focus, and comes back | Holding | nothing is blurred; the browser restores the focus |
-| Holding | connection lost / reconnecting to the same session, canvas <-> video | Holding | what is typed, confirmed or pasted while the socket is not open is dropped, as today |
-| Holding | the shown session changes without the Owner's action (5 s list) | Away | the sink is blurred after the new session id is set, so an open composition is dropped |
-| any | panel reload | Away | the load row decides again |
+**Holding** = the sink has the focus.
+
+| When | What happens |
+| --- | --- |
+| Live, mouse press on the picture | The sink takes the keyboard; the press is sent, and `mousedown` is prevented so the picture does not take the focus |
+| Live, mouse click elsewhere in the panel (`detail > 0`) and the focus did not end in a field | The sink takes it; the clicked control works as usual |
+| Live, the address field commits to a connected session, or the search modal closes | The sink takes it |
+| The panel load, or an Owner-opened session (「ブラウザを開く」 / address commit) connects, live, focus not in a field, `document.hasFocus()` | The sink takes it: the page that focused its own field takes typing without a press; a parent frame being typed in keeps its keyboard |
+| Tab onto the sink, or the Owner closes the shown session and another one shows | The sink takes it |
+| Keyboard activation of a button, Tab onto one, automatic tab surface (0 -> 1), the 5 s list, any server message | The sink does not take it |
+| Holding, focus moves to a field | Keys belong to the field |
+| Holding, no longer live (other view, Home, modal, no session, DOM mode, touch) | The sink is blurred |
+| Holding, document hidden or app / window focus lost, and back | Nothing is blurred; the browser restores the focus |
+| Holding, connection lost or reconnecting to the same session, canvas <-> video | Still holding; what is typed, confirmed or pasted while the socket is not open is dropped |
+| Holding, the shown session changes without the Owner's action (5 s list) | The sink is blurred after the new session id is set, so an open composition is dropped |
+| Panel reload | As on panel load |
 
 Without any press or click in the panel the app's web view does not have the OS keyboard, and script cannot take it; that case stays as today.
 
 ### What the sink sends (Holding)
 
-| State | Event | Next | Sent |
-| --- | --- | --- | --- |
-| Idle | `keydown`, one printable character, no Ctrl / Meta | Idle | nothing, **not** prevented: the text arrives as `input` or starts a composition (an iOS-family web view may deliver that first key before composing) |
-| Idle | `keydown` Cmd+V or Ctrl+V | Idle | nothing, **not** prevented, so `paste` fires |
-| Idle | `paste` | Idle | `insertText` with the `text/plain` data (prevented; empty or non-text: nothing) |
-| Idle | `keydown` with `isComposing`, `keyCode 229` or `Dead` | Idle | nothing, not prevented |
-| Idle | any other `keydown` | Idle | `key` (prevented, as today; other modifier shortcuts are out of scope) |
-| Idle | `input` outside a composition with text in the sink (letters, emoji picker, dictation) | Idle | `insertText`; the sink is emptied |
-| Idle | `compositionstart` | Composing | nothing; remember the session id; show the sink |
-| Composing | `keydown`, `input` | Composing | nothing (Enter, arrows and Esc belong to the input method) |
-| Composing | mouse press on the picture | Idle | blur the sink first (`compositionend` -> `insertText` to the old field), then the press, then focus the sink |
-| Composing | `paste` | Composing | `insertText` with the pasted text (prevented); the composition goes on |
-| Composing | `compositionend`, same session | Idle | `insertText` with the confirmed text (empty: nothing); empty and hide the sink |
-| Composing | `compositionend`, the session changed | Idle | nothing (the text was meant for another page); empty and hide |
-| Composing | blur (click into a field, view change) | Idle | the browser ends the composition: the two rows above |
+Whether an input method is composing is [composition.machine.json](composition.machine.json).
+
+| When (holding) | Sent |
+| --- | --- |
+| `keydown` of one printable character without Ctrl / Meta | nothing, **not** prevented: the text arrives as `input` or starts a composition (an iOS-family web view may deliver that first key before composing) |
+| `keydown` Cmd+V or Ctrl+V | nothing, **not** prevented, so `paste` fires |
+| `keydown` with `isComposing`, `keyCode 229` or `Dead`, or any `keydown` while composing | nothing, not prevented (Enter, arrows and Esc belong to the input method) |
+| Any other `keydown` | `key` (prevented; other modifier shortcuts are out of scope) |
+| `paste`, also while composing (the composition goes on) | `insertText` with the `text/plain` data (prevented; empty or non-text: nothing) |
+| `input` outside a composition with text in the sink (letters, emoji picker, dictation) | `insertText`; the sink is emptied |
+| `compositionstart` | nothing; the session id is remembered and the sink is shown |
+| `compositionend`, same session | `insertText` with the confirmed text (empty: nothing); the sink is emptied and hidden |
+| `compositionend`, the session changed | nothing (the text was meant for another page); emptied and hidden |
+| Mouse press on the picture while composing | the sink is blurred first (`compositionend` -> `insertText` to the old field), then the press, then the sink is focused |
+| Blur while composing (click into a field, view change) | the browser ends the composition: the `compositionend` rows |
 
 WebKit fires `compositionend` before the confirming Enter's `keydown` (`keyCode 229`), so that Enter is not sent. A late `input` after `compositionend` finds the sink empty.
 
