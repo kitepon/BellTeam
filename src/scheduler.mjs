@@ -2,6 +2,8 @@ import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { runtimeEnvironment } from './runtime-home.mjs'
 import { createSeatProcessRunner } from './seat-process.mjs'
+import { createRunner } from './diagrams/runner.mjs'
+import commandRunMachine from './members/command-run.machine.json' with { type: 'json' }
 import { scheduleDeadline } from './schedule-definition.mjs'
 import { scheduleRevision } from './schedule-mutations.mjs'
 
@@ -257,11 +259,17 @@ export class BotScheduler {
 
   runCommandSchedule(bot, schedule, options = {}) {
     this.assertWorkAllowed()
-    const job = { controller: new AbortController(), key: `${bot.id}\0${schedule.id}` }
+    const job = { controller: new AbortController(), key: `${bot.id}\0${schedule.id}`, runner: createRunner(commandRunMachine) }
+    job.controller.signal.addEventListener('abort', () => job.runner.send({ type: 'ABORT' }))
     this.commandJobs.add(job)
     const operation = this.performCommandSchedule(bot, schedule, job, options)
     job.completion = operation
-    operation.then(() => this.commandJobs.delete(job), () => this.commandJobs.delete(job))
+    const finish = () => {
+      this.commandJobs.delete(job)
+      job.runner.send({ type: 'SETTLED' })
+      job.runner.stop()
+    }
+    operation.then(finish, finish)
     return operation
   }
 
@@ -287,6 +295,7 @@ export class BotScheduler {
       if (this.stopping && schedule.kind === 'once' && !manual) await this.noticeRestartAbort(bot, schedule)
       return result
     }
+    job.runner.send({ type: 'SETTLING' })
     if (schedule.connect) return this.settleConnection(bot, schedule, result, { manual })
     if (schedule.notify === 'result' && expired) {
       let status

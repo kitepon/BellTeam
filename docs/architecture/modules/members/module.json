@@ -115,6 +115,7 @@
     "test/user-rules.test.mjs",
     "src/members/process-waits.mjs",
     "src/members/process-wait.machine.json",
+    "src/members/command-run.machine.json",
     "src/members/job-title-request.machine.json",
     "src/members/process-waits-mcp.mjs",
     "test/process-waits.test.mjs",

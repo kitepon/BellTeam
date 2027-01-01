@@ -19,7 +19,7 @@
 | 手動 | HTTP run → `runBotSchedule` | 既存予定を読むがmarkScheduleRunしない。返却202は発行まで |
 | 全体再開 | AiControl → `prepareResume` | 進行tickを待ち、同leaseで停止解除要求時刻以前の**反復予定だけ**skipDue（lastRunAtと新revisionを保持）。`once` は触らず、再開後のrunDueが一回実行する（[AI stop and one-time schedules](#ai-stop-and-one-time-schedules)） |
 | 定時の席整理・退役予定GC | `pruneRetiredSchedules` / `runNightlySessionRestarts` | 東京03時、当日一回。同じtickの期限予定のclaim/発行のあと、(1) 無効化済みの一回予定（`once` で `lastRunAt ?? at` から24時間経過）・完了済みターン終了継続（`after_turn` で `lastRunAt` から24時間経過）・`until` 期限切れから24時間経過した無効予定・消化後24時間経過（または接続先工程終了済み）の無効 `connect` 予定を revision 一致確認の上で `removeSchedule` で自動削除（`until`/`connect` を持たない通常の休止中反復予定は保持）、(2) idleかつ生きた席（`isRunning(bot,{liveOnly:true})`）でThroughline完了ターン閾値以上の席を最大8並列で再起動する |
-| command予定の重複 | `dispatchBotSchedule` | 同じBot・同じ予定の前回commandがcommandJobsに生きている間、予定による発行は飛ばす（stderrへ一度知らせる）。手動の「今すぐ実行」は飛ばさない。席を通さない経路のstdout/stderrは末尾1MiBだけ残す |
+| command予定の重複 | `dispatchBotSchedule` | 同じBot・同じ予定の前回commandがcommandJobsに生きている間、予定による発行は飛ばす（stderrへ一度知らせる）。手動の「今すぐ実行」は飛ばさない。一回の実行の状態は [command-run.machine.json](../../../../src/members/command-run.machine.json)（`diagrams show command-run`）。席を通さない経路のstdout/stderrは末尾1MiBだけ残す |
 | 名簿の読み | `refreshRoster` | tick・after_turnの名簿は`readCached`（無ければ`refresh`）。投影が古い/無い時だけ読み直す |
 
 予定定義と文書共通処理は基底のBotRegistryから`schedule-definition.mjs`と`json-file.mjs`へ移し、Bot/roomが直接使う。BotRegistryの既exportは互換窓口として残す。[整理案D2](../../detail-status.md#d2-機能の所有者を経由している共通処理を分離する)はこの依存方向を対象にする。時刻計算やwriter順序を作り直す必要はない。

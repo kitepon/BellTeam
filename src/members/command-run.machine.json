@@ -7,11 +7,14 @@
       "tags": [
         "open-ended"
       ],
-      "description": "One run of a schedule command held in memory (BotScheduler.commandJobs), from its start until the command has ended and its notices and connection are handled. While one of a schedule is alive, a timer run of that schedule is skipped; run-now starts another. Nothing is saved: a Body restart forgets it.",
+      "description": "One run of a schedule command held in memory (BotScheduler.commandJobs, one machine per job), from its start until the command has ended. While any job of the same Bot and schedule is alive, a timer run and a timer deadline-expiry dispatch are skipped (one stderr line per job that blocks); run-now starts another job. Nothing is saved: a Body restart forgets it.",
       "on": {
         "ABORT": {
           "target": "aborting",
-          "description": "AI stop (interruptCommands) or Body stop (shutdownCommands) aborts its signal"
+          "description": "AI stop (interruptCommands), Body stop (shutdownCommands), or the run itself when Body stop has already begun, aborts its signal"
+        },
+        "SETTLING": {
+          "target": "settling"
         },
         "SETTLED": {
           "target": "ended"
@@ -22,11 +25,26 @@
       "tags": [
         "open-ended"
       ],
-      "description": "The signal is aborted; waiting for the process group to stop and for the run to finish. It stays here when the stop cannot be confirmed and the run never ends.",
+      "description": "The signal is aborted; waiting for the process group to stop (if one was started), for the Body-stop notice of a timer-claimed once, and for the run to finish. It stays here when the run never ends.",
       "on": {
         "ABORT": {
           "target": "aborting",
-          "description": "a second stop aborts again"
+          "description": "a further stop calls controller.abort() (no-op on an already-aborted signal) and awaits the same completion"
+        },
+        "SETTLED": {
+          "target": "ended"
+        }
+      }
+    },
+    "settling": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The command step or deadline check passed the abort check; the connection is settled, the schedule disabled, or the result or failure notice sent, while the job is still in commandJobs.",
+      "on": {
+        "ABORT": {
+          "target": "settling",
+          "description": "a stop here aborts a signal nobody reads any more; settlement and notices continue while the caller awaits completion"
         },
         "SETTLED": {
           "target": "ended"
