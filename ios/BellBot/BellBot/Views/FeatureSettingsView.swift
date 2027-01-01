@@ -121,20 +121,32 @@ struct RelocatedFeatureFormSection: View {
 private struct FeatureRow: View {
     let setting: FeatureSetting
 
+    private var text: some View {
+    VStack(alignment: .leading, spacing: 3) {
+        Text(setting.title).font(.headline).foregroundStyle(BellTheme.ink).fixedSize(horizontal: false, vertical: true)
+        if let failure = setting.error {
+            // The code stays out of sight; the server's plain sentence is enough to act on.
+            Text(failure.message).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.warning).lineLimit(2)
+        } else if let summary = setting.look.summary {
+            Text(summary).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted).lineLimit(3).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+    }
+
     var body: some View {
         HStack(spacing: 14) {
             SettingsIconTile(symbol: setting.look.symbol, tint: setting.look.tint, side: 38)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(setting.title).font(.headline).foregroundStyle(BellTheme.ink).lineLimit(3).fixedSize(horizontal: false, vertical: true)
-                if let failure = setting.error {
-                    // The code stays out of sight; the server's plain sentence is enough to act on.
-                    Text(failure.message).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.warning).lineLimit(2)
-                } else if let summary = setting.look.summary {
-                    Text(summary).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted).lineLimit(3).fixedSize(horizontal: false, vertical: true)
+            // A long badge beside a long title leaves a column a few letters wide: then the badge goes under the text.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 14) {
+                    text.frame(minWidth: 160, idealWidth: 160, maxWidth: .infinity, alignment: .leading)
+                    FeatureBadge(setting: setting)
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    text.frame(maxWidth: .infinity, alignment: .leading)
+                    FeatureBadge(setting: setting)
                 }
             }
-            Spacer(minLength: 12)
-            FeatureBadge(setting: setting)
             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(BellTheme.muted)
                 .accessibilityHidden(true)
         }
@@ -378,6 +390,7 @@ struct FeatureSettingEditor: View {
     private var savedDetails: [FeatureField] { fields.filter { $0.configured && !$0.secret && !$0.value.isEmpty } }
 
     var body: some View {
+        ScrollViewReader { proxy in
         Form {
             Section {
                 SettingsSubHeader(symbol: currentSetting.look.symbol, tint: currentSetting.look.tint,
@@ -458,7 +471,7 @@ struct FeatureSettingEditor: View {
                 if let errorText {
                     if !loaded { Text("設定を読み込めませんでした").font(.headline) }
                     Label(errorText, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(BellTheme.danger)
-                    Button("再読み込み") { Task { await loadSettings() } }.disabled(loading)
+                    Button("再読み込み") { Task { await loadSettings() } }.disabled(loading).id("feature-failure-end")
                 }
             }
             if loading && !loaded { HStack { Spacer(); ProgressView("読み込んでいます…"); Spacer() } }
@@ -471,6 +484,9 @@ struct FeatureSettingEditor: View {
         } message: { field in Text("保存した「\(field.label)」を削除して、この機能をオフにします。") }
         .task { await loadSettings() }
         .onDisappear { clearSecrets() }
+        // 保存 sits at the screen's edge, so the failure line under it would appear out of sight.
+        .onChange(of: errorText) { _, text in if text != nil { withAnimation { proxy.scrollTo("feature-failure-end", anchor: .bottom) } } }
+        }
     }
 
     private func value(for key: String) -> Binding<String> {
