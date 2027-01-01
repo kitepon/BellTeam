@@ -50,6 +50,8 @@ export class RemoteRoutes {
     this.resolving = new Map() // terminalId -> promise (overlapping remoteFor calls share one)
     this.kept = new Map() // terminalId -> ms the last successful keeper call was sent
     this.viewing = new Map() // terminalId -> promise of the pty_list in flight (one reader per machine)
+    this.feeds = new Map() // terminalId -> SeatFeed while makeFeed is set (the observer runs)
+    this.makeFeed = null
     this.readyAt = new Map() // terminalId -> ready_at of the forward keeper, from the last ensure_forward answer (stage 3 step 2: route_since)
     this.reported = new Set()
   }
@@ -59,6 +61,24 @@ export class RemoteRoutes {
     this.sessions.set(session, terminalId)
     this.addedAt.set(session, this.now())
     if (route.readyAt) this.readyAt.set(terminalId, route.readyAt)
+  }
+
+  startFeeds(makeFeed) { this.makeFeed = makeFeed }
+
+  async stopFeeds() {
+    const feeds = [...this.feeds.values()]
+    this.feeds.clear()
+    this.makeFeed = null
+    await Promise.all(feeds.map(feed => feed.stop()))
+  }
+
+  setAside(session) { return [...this.feeds.values()].map(feed => feed.setAside(session)) }
+
+  feedFor(terminalId) {
+    if (!this.makeFeed) return null
+    let feed = this.feeds.get(terminalId)
+    if (!feed) this.feeds.set(terminalId, feed = this.makeFeed(async () => this.routes.get(terminalId) ?? await this.resolve(terminalId)))
+    return feed
   }
 
   remove(session) { this.sessions.delete(session); this.addedAt.delete(session) }
@@ -181,18 +201,27 @@ export class RemoteRoutes {
 
   // The seat view of the terminals that have `remote` seats: one pty_list per machine, never two at once (the span lock).
   // A machine that did not answer: its sessions are not read this time (the unread of today). meta = the exclusion list.
-  async views(meta) {
+  // fed = the observer's read, served from the machine's SeatFeed; any other reader asks the machine.
+  async views(meta, fed = false) {
     if (!this.client) return null
     const bySession = new Map()
     for (const [session, terminalId] of this.sessions) bySession.set(terminalId, [...(bySession.get(terminalId) ?? []), session])
+    for (const [terminalId, feed] of this.feeds) if (!bySession.has(terminalId)) { this.feeds.delete(terminalId); void feed.stop() }
     const parts = await Promise.all([...bySession].map(([terminalId, sessions]) => {
       const busy = this.viewing.get(terminalId)
       if (busy) return busy.then(() => ({ rows: [], unread: sessions, listed: [] }))
       const run = (async () => {
         try {
-          const route = this.routes.get(terminalId) ?? await this.resolve(terminalId)
-          const result = await this.client.call('pty_list', { remote: route.remote, include: ['turn', 'own_work'] }, meta ? { meta } : {})
-          const seen = viewRows(result?.structuredContent?.sessions)
+          const feed = fed ? this.feedFor(terminalId) : null
+          let table = null, result = null
+          if (feed) table = await feed.list(meta ?? undefined)
+          else {
+            const route = this.routes.get(terminalId) ?? await this.resolve(terminalId)
+            result = await this.client.call('pty_list', { remote: route.remote, include: ['turn', 'own_work'] }, meta ? { meta } : {})
+          }
+          const listedRows = (table ? table.sessions : result?.structuredContent?.sessions) ?? []
+          const seen = viewRows(listedRows)
+          for (const id of table?.unread ?? []) seen.unread.push(id)
           // A valid answer without a session: the seat is gone from that machine, so it leaves the table (no turn can run).
           // Keep sessions added within LAUNCH_GRACE_MS so an in-flight SSH agent_launch / forkInquiry is never evicted mid-start.
           const known = new Set([...seen.rows.map(row => row.session_id), ...seen.unread])
@@ -201,13 +230,15 @@ export class RemoteRoutes {
           // route_since = the keeper's ready_at (null/absent while not ready): the lost-route resume (remote-seat.md) reads it from the row.
           const since = this.readyAt.get(terminalId)
           return { rows: seen.rows.filter(row => sessions.includes(row.session_id)).map(row => since ? { ...row, route_since: since } : row), unread: seen.unread.filter(id => sessions.includes(id)),
-            listed: (result?.structuredContent?.sessions ?? []).filter(row => sessions.includes(row?.session_id)) }
+            listed: listedRows.filter(row => sessions.includes(row?.session_id)), mark: table?.mark }
         } catch { return { rows: [], unread: sessions, listed: [] } }
       })().finally(() => this.viewing.delete(terminalId))
       this.viewing.set(terminalId, run)
       return run
     }))
-    return { rows: parts.flatMap(part => part.rows), unread: parts.flatMap(part => part.unread), listed: parts.flatMap(part => part.listed) }
+    const marks = parts.map(part => part.mark).filter(Number.isInteger)
+    return { rows: parts.flatMap(part => part.rows), unread: parts.flatMap(part => part.unread), listed: parts.flatMap(part => part.listed),
+      ...(marks.length ? { mark: Math.min(...marks) } : {}) }
   }
 
   // The pinned-ssh flags of aiterm-transcript-read (Aiterm >= 0.70.112) for a seat on `remote`; [] for any other seat.

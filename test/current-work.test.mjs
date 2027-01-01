@@ -70,7 +70,7 @@ test('terminal same-turn reads idle at once and fences reads; another turn done 
   f.work.completedTurn(done); assert.equal(f.snapshot().summaryStatus, 'current')
   f.work.completedTurn({ ...done, turn_id: 'turn-a' }); assert.equal(f.snapshot().state, 'idle'); assert.equal(f.snapshot().summary, null)
   f.work.endRead(old, data(row())); assert.equal(f.snapshot().state, 'idle')
-  f.observe(); assert.equal(f.snapshot().state, 'unknown')
+  f.observe(); assert.equal(f.snapshot().state, 'idle', 'a held row still shows the ended turn')
   f.observe(data(row('turn-b'))); assert.equal(f.snapshot().state, 'working'); assert.equal(f.snapshot().summary, null)
 })
 test('stop acceptance clears summary to unknown and ignores an in-flight pre-stop observation', async t => {

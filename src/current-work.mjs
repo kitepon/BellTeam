@@ -215,6 +215,8 @@ export class CurrentWork {
   endRead(read, data) {
     this.reads.delete(read.seq)
     if (this.closed) return
+    // Rows held from a waiting pty_list are confirmed only as of data.asOf, the start of its last answered call.
+    const asOf = Number.isInteger(data?.asOf) ? Math.min(data.asOf, read.seq) : read.seq
     const valid = data?.schema === 'aiterm.seat-turns.v1' && !Object.hasOwn(data, 'error') && Array.isArray(data.seats)
     const rows = valid ? data.seats : []
     // Aiterm >= 0.70.7: terminal-bound seats whose terminal was not read this time (current-work.md "unread").
@@ -235,7 +237,7 @@ export class CurrentWork {
       // A valid read without this seat proves no turn can run (after_turn reads it as idle; the DTO stays unknown).
       const absent = valid && matches.length === 0
       if (record.absent !== absent) { record.absent = absent; try { this.notify(record.botId) } catch {} }
-      if (absent) record.settledSeq = read.seq
+      if (absent) record.settledSeq = asOf
       const row = matches.length === 1 ? matches[0] : null, turn = row?.turn
       const running = turn?.state === 'running' && text(turn.turn_id) && (baseHarness(row.harness) === 'codex-cli'
         || keys(turn, ['state', 'turn_id', 'started_at', 'event_cursor', 'interim_from', 'wait_process'])
@@ -252,14 +254,15 @@ export class CurrentWork {
         if (absent) { record.observedAt = this.now(); record.absentMono = this.monotonic() }
         continue
       }
-      const next = { sessionId: target.sessionId, launchId: row.launch_id, turnId: running ? turn.turn_id : null }
-      if (running && record.completed === point(next)) { this.unknown(record, false, true); continue }
-      const state = running ? 'working' : 'idle'
-      if (!running) record.settledSeq = read.seq
+      // A row that still shows a turn completedTurn() ended leaves the seat idle (a held row stays until the next change).
+      const live = running && record.completed !== point({ sessionId: target.sessionId, launchId: row.launch_id, turnId: turn.turn_id })
+      const next = { sessionId: target.sessionId, launchId: row.launch_id, turnId: live ? turn.turn_id : null }
+      const state = live ? 'working' : 'idle'
+      if (!live) record.settledSeq = asOf
       const changed = record.state !== state || record.launchId !== next.launchId || record.turnId !== next.turnId
-      const left = !running && (record.state === 'working' || Boolean(record.own))
+      const left = !live && (record.state === 'working' || Boolean(record.own))
       if (changed) {
-        const started = running && typeof turn.started_at === 'string' && Number.isFinite(Date.parse(turn.started_at))
+        const started = live && typeof turn.started_at === 'string' && Number.isFinite(Date.parse(turn.started_at))
         this.clearSummary(record); Object.assign(record, next, { state, startedAt: started ? new Date(turn.started_at).toISOString() : null })
       }
       record.observedAt = this.now(); record.observedMono = this.monotonic()
@@ -268,7 +271,7 @@ export class CurrentWork {
       record.ownMono = this.monotonic()
       if (JSON.stringify(own) !== JSON.stringify(record.own)) { record.own = own; if (!changed) try { this.notify(record.botId) } catch {} }
       const active = this.restartActivity.get(target.botId)
-      if (running) {
+      if (live) {
         if (active?.sessionId === target.sessionId && active.launchId === row.launch_id) {
           active.observedAt = record.observedAt; void this.saveActivity().catch(() => {})
         } else this.startedActivity(target.botId, kind, target.sessionId, { session_id: target.sessionId, launch_id: row.launch_id })
@@ -277,7 +280,7 @@ export class CurrentWork {
       if (left) this.ended(record.botId)
       this.expire(record)
       const pending = this.pending.get(target.botId)
-      if (pending && read.seq > pending.seq) this.commit(pending, record)
+      if (pending && asOf > pending.seq) this.commit(pending, record)
     }
     this.observed()
     this.schedule()

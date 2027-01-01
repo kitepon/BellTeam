@@ -47,7 +47,7 @@ Arithmetic against the 120 s: due at 60 s, tick 5 s, `remoteFor` 5 s, a hung cal
 
 ## What stage 3 reads for a switched terminal
 
-`sessions[]` of `pty_list({remote, include: ["turn", "own_work"]})` per terminal, one call per terminal per tick, the same row shape as the local ones (Elegg to confirm). The same rows offer each live machine seat its stream reader, which is how a remote seat gets it back after a body restart once its terminal answers ([machine-stream.md](machine-stream.md) "Readers after a body restart"). A terminal whose Aiterm is older than `include` returns rows without `turn`: read as not returned (the unread of today), same rule as stage 3.
+`sessions[]` of `pty_list({remote, include: ["turn", "own_work"]})` per terminal, one waiting call per terminal while the observer runs (`SeatFeed`; a terminal whose Aiterm gives no `cursor` is read at every tick), the same row shape as the local ones. The same rows offer each live machine seat its stream reader, which is how a remote seat gets it back after a body restart once its terminal answers ([machine-stream.md](machine-stream.md) "Readers after a body restart"). A terminal whose Aiterm is older than `include` returns rows without `turn`: read as not returned (the unread of today), same rule as stage 3.
 
 ## Answers from Elegg (2026-11-23) and what they change
 

@@ -29,11 +29,12 @@ function changeReport(bot, name, args, result, error) {
 // BellTeam owns session-slot changes and their pending operations.
 // Delivery/job state is supplied as observations; native execution stays in Aiterm.
 export class BotSessionState {
-  constructor({ assertWorkAllowed, call, invalidateRunning, invalidateWork = () => {}, activity, writeLog = line => process.stderr.write(line) }) {
+  constructor({ assertWorkAllowed, call, invalidateRunning, invalidateWork = () => {}, seatChange = () => null, activity, writeLog = line => process.stderr.write(line) }) {
     this.assertWorkAllowed = assertWorkAllowed
     this.call = call
     this.invalidateRunning = invalidateRunning
     this.invalidateWork = invalidateWork
+    this.seatChange = seatChange
     this.activity = activity
     this.writeLog = writeLog
     this.sessions = new Map()
@@ -72,7 +73,7 @@ export class BotSessionState {
   changeSession(bot, name, args, options) {
     if (name !== 'pty_close') this.assertWorkAllowed()
     const { execution, configurationRequest: _auditBinding, ...clientOptions } = options ?? {}
-    let issued = false
+    let issued = false, settleRow = null
     // A refused hibernate close leaves the seat as it was, so its work is forgotten only once the close took or went unanswered.
     const hibernate = name === 'pty_close' && args?.hibernate === true
     const invoke = () => {
@@ -81,6 +82,7 @@ export class BotSessionState {
       issued = true
       if (name === 'agent_launch') this.launchIssued.add(bot.id)
       this.invalidateRunning()
+      if (!hibernate && ['pty_close', 'agent_launch'].includes(name)) settleRow = this.seatChange(args.session_id ?? args.session_name)
       return execution ? execution.invoke(name, args, clientOptions) : this.call(name, args, clientOptions)
     }
     const pending = Promise.resolve(invoke())
@@ -100,7 +102,8 @@ export class BotSessionState {
       // Logging is observational and must not change the operation's outcome.
       try { this.writeLog(`BellTeam session result: ${JSON.stringify(changeReport(bot, name, args, result, error))}\n`) } catch {}
     }
-    pending.then(result => { if (hibernate) this.invalidateWork(bot.id); report(result); clear() }, error => {
+    pending.then(result => { if (hibernate) this.invalidateWork(bot.id); settleRow?.(true, name === 'agent_launch' ? result?.structuredContent?.launch_id : null); report(result); clear() }, error => {
+      settleRow?.(false)
       if (hibernate && !error?.aitermResponseReturned) this.invalidateWork(bot.id)
       report(undefined, error)
       clear()
