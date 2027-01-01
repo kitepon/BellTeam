@@ -142,6 +142,10 @@ final class AppStore: ObservableObject {
     /// Latest browser_session_opened event (no reload); the desktop workspace decides whether to show it.
     @Published var browserSessionOpened: BrowserSessionOpened?
     @Published private(set) var eventConnectionRevision = 0
+    /// machine-stream.md "One read by id": the event connection on which this server answered an `ids` read without `by_ids`.
+    /// It is a server from before that read, and is not asked again until the stream connects anew (a swapped server is met then).
+    var rowsByIDUnansweredOn: Int?
+    var answersRowsByID: Bool { rowsByIDUnansweredOn != eventConnectionRevision }
     let conversationChanges = PassthroughSubject<ChatTarget, Never>()
     let scheduleChanges = PassthroughSubject<Set<ChatTarget>, Never>()
     /// A job-title master or request change (topic "job-titles"), or a reconnect where anything may have changed.

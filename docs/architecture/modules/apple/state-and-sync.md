@@ -75,6 +75,8 @@ goalのGoalLoadCallContextとGoalForegroundLoadは`Core/GoalViewModel.swift:4,28
 
 `ConversationContent.load`は非activeと送信応答待ちで取得を始めない。進行中readerがあれば次の読取要求をまとめ、まとめた分を続けて読む時は`ConversationHistoryPage.repeatInterval`（1秒）あけてから読む。初回本文とqueueは並列に取り、本文を先に表示するので、queueだけが失敗しても本文を残せる。初回は`ConversationHistoryPage.firstPage`の1000件、過去取得は`pageSize`の1000件（`before`＋`before_at`）。更新は最新`refreshPage`の10件とafter取得を併合する。会話を出る時と最初の頁を読めた時に、持っている最新の側（最大`firstPage`行）を`AppStore.conversationPages`へ控える。控えは最後に控えた`conversationPageLimit`（8）件の会話だけで、古い順に捨てる（捨てた会話は開き直すと控え無しの初回読み込みと同じ表示になる）。SSEの知らせを受けた読み直しは、読んでいる間に溜まった分を次の1回にまとめ、続けて読む時は`eventRefreshInterval`（1秒）あけてから読む。最初の知らせはすぐ読む。控えを出し、開き直しでは控えを出してから最初の頁を重なる所から後ろだけ足す（`mergeLatestPage`。a471-iphone-flash-jump-177）。
 
+処理中のまま持っている行の読み直し（[machine-stream.md](../conversation/machine-stream.md#held-unfinished-rows-are-re-read)）：`refresh`は`limit=10`と`after`を足した後、どちらにも入らなかった処理中の行を`readUnfinishedRows`で`messages?ids=`へまとめて聞く（50件以下ずつ、新しい行から、重複なし）。`by_ids: true`の返事は持っている行だけをIDで置き換え、行を足さず、`hasMore`・過去の頁の位置・スクロール位置・未読の印を変えない。返らなかった行はそのまま残す。読み取りの失敗は何も変えず、会話のエラーも出さない。`by_ids`の無い返事は`ids`を知らない古い本体の最新ページなので、その行は使わず、その回は従来の1行1ページ（`rereadUnfinishedRows`）で読み、`AppStore.rowsByIDUnansweredOn`にその時のイベント接続を控えて、接続し直す（`ready`）まで`ids`を聞かない。読んでいる間に会話・席タブ・接続先・サインインが変わった時（task の取消）と送信の返事を待っている間は、返事を捨てる。
+
 | 場面 | 停止・後始末・返却先 |
 | --- | --- |
 | AppStoreがbackgroundへ | foregroundTaskをcancel、stopEventsでSSE task・資源再取得taskをcancelして保留集合を消す |

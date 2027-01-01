@@ -323,7 +323,7 @@ A sent row's `delivery` (and each `deliveries[].delivery` of a room post) change
 
 **Unfinished** = `delivery`, or any `deliveries[].delivery`, is `queued`, `dispatching`, `running`, `steered` or `unknown` (an unconfirmed send can still be reported `running` or `delivered` later, so a row that stays `unknown` for good costs one bounded page per refresh). Every other value (and a row without one) is finished.
 
-On every refresh of a conversation (change event, reconnect, return to the app), after the existing `?limit=10` and `?after=<last held id>` reads:
+On every refresh of a conversation (change event, reconnect, return to the app), after the existing `?limit=10` and `?after=<last held id>` reads (an app that reads by id, read-light.md D7b, does step 1 and then one `?ids=` read for all those rows instead of steps 2 to 4; it keeps steps 2 to 4 for a server that answers without `by_ids`):
 
 1. After merging the existing reads, take each held server row (not a local echo) that is unfinished and that neither read returned.
 2. `S` is the held server row right after it in the merged list. Read `<conversation>/messages?limit=10&before=<S.id>&before_at=<S.at>`. The page ends just before `S`, so it holds the unfinished row. A row already returned by such a page in this refresh needs no read of its own.
