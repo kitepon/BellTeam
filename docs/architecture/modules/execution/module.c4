@@ -1309,9 +1309,9 @@ views {
   dynamic view execution_seat_approval_open {
     title '席の道具の承認待ちがOwnerに届く'
     execution.approvals -> conversation.p_seatstream_cursor_ingest '機械の席: pendingApprovals'
-    execution.approvals -> execution.turns 'TUIのClaude / Codex: screenApproval inspect'
+    execution.approvals -> execution.turns 'TUIのClaude / Codex: tickに1回のrunningBotsでいる席を調べ、いる席だけscreenApproval inspect'
     execution.turns -> execution.client '画面の承認を調べる'
-    execution.client -> aiterm.p_mcp_tools_stdio 'claude_approval / agent_approval'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_list (tickに1回)、claude_approval / agent_approval (席ごと)'
     execution.approvals -> execution.seat_approvals '1回の問いにつき1件 (秘密は伏せる)'
     execution.approvals -> approval-box.p_connector_v1_http 'approval-box mcp: list_my_decisions、request_decision (session_labelで一度)'
     execution.approvals -> usage.p_notify 'カードが出せない時だけpush'
