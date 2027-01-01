@@ -1,0 +1,36 @@
+{
+  "id": "conversation-receipt-route",
+  "version": "1",
+  "initial": "clone",
+  "states": {
+    "clone": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the row is sent to its clone lane; ends when the route answers main or the row ends",
+      "on": {
+        "ROUTED_MAIN": {
+          "target": "main"
+        },
+        "SETTLED": {
+          "target": "gone"
+        }
+      }
+    },
+    "main": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the main lane sends the row; ends when the row leaves queued",
+      "on": {
+        "SETTLED": {
+          "target": "gone"
+        }
+      }
+    },
+    "gone": {
+      "type": "final",
+      "description": "the row needs no route"
+    }
+  }
+}

@@ -143,12 +143,13 @@ A second USER_COMPLETE and a RELEASE with a callback running are refused, as tod
 
 | From | Event | To |
 | --- | --- | --- |
-| none, due, limitDue, delayed | DELAY | delayed (1 s doubling to 60 s) |
+| any | DELAY | delayed (1 s doubling to 60 s) |
 | any | RATE_LIMITED | limited (until `resetAt`, at most 6 h) |
 | delayed / limited | TIMER | due / limitDue |
 | delayed, due | LANE_RELEASED | none |
 | limited, limitDue | LIMIT_RELEASED | none |
 | any | SETTLED (accepted or terminal) | none |
+| delayed, due, limited, limitDue | HANDED_OFF (something else asks next: a hold refusal with its own release event, the row moved to the main lane, a release during the attempt) | none |
 
 ### M13 `src/receipt-route.machine.json` (one per row sent to a clone, memory)
 

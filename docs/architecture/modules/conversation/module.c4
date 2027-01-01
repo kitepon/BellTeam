@@ -179,6 +179,8 @@ model {
         'src/conversation/send-gate.mjs',
         'src/conversation/send-gate.machine.json',
         'src/durable-message-receipts.mjs',
+        'src/receipt-wait.machine.json',
+        'src/receipt-route.machine.json',
         'src/mcp-conversation-tools.mjs'
       ] } }
     rooms = part 'Rooms' {
@@ -204,6 +206,8 @@ model {
     machine = part 'Machine seat stream' {
       metadata { source [
         'src/machine-stream.mjs',
+        'src/machine-request.machine.json',
+        'src/machine-file-index.machine.json',
         'src/machine-stream-file.mjs',
         'src/machine-display-rules.json',
         'scripts/restore-machine-stream.mjs'
@@ -259,6 +263,7 @@ model {
   conversation.messaging -[calls]-> conversation.channel
   conversation.messaging -[calls]-> diagrams.p_runner
   conversation.channel -[calls]-> diagrams.p_runner
+  conversation.machine -[calls]-> diagrams.p_runner
   conversation.messaging -[calls]-> conversation.history
   conversation.messaging -[calls]-> conversation.rooms
   conversation.observation -[calls]-> conversation.background
