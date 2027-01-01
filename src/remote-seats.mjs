@@ -191,8 +191,10 @@ export class RemoteSeats {
       const route = await this.ensureRoute(bot, { remote, forward, url })
       const registerRoute = route ? () => this.routes.add(sessionName, bot.terminalId, route) : null
       if (!deferRoute) registerRoute?.()
-      const seatUrl = route?.url ?? url
-      const ratchetUrl = await this.ratchetUrl(bot, { route, terminal, url })
+      // Without a route the seat is launched on `terminal`, where D is not the Body: its URLs name the forward port of the binding.
+      const forwarded = route ? null : await this.terminalUrl(bot, { terminal, url })
+      const seatUrl = route?.url ?? forwarded ?? url
+      const ratchetUrl = route || forwarded ? `${seatUrl}/ratchet` : null
       const headers = { Authorization: 'Bearer ${BELLTEAM_MCP_TOKEN}', ...SEAT_MCP_LAUNCH_HEADERS }
       // remote-user-tools.md U4: the Bot's user-global MCP servers of this harness, each through the same seat listener.
       // A list failure never stops the launch: the seat starts with bellteam and call-bridge only.
@@ -316,17 +318,16 @@ export class RemoteSeats {
     return JSON.parse(JSON.stringify(claude, (key, value) => typeof value === 'string' ? value.replaceAll(RATCHET_HOOK, () => command) : value))
   }
 
-  // The terminal-side URL of the rule route (never the container port); null when no forward port is known.
-  async ratchetUrl(bot, { route, terminal, url }) {
-    if (route) return `${route.url}/ratchet`
+  // The terminal-side seat URL of a `terminal` launch (never the container port); null when no forward port is known.
+  async terminalUrl(bot, { terminal, url }) {
     const client = this.routes.client
     if (!client || !terminal?.ref) return null
     try {
       const seat = new URL(url)
       const port = await forwardPort(client, { id: terminal.ref, to: { host: '127.0.0.1', port: Number(seat.port) } })
-      if (port) return `http://127.0.0.1:${port}${seat.pathname.replace(/\/$/u, '')}/ratchet`
+      if (port) return `http://127.0.0.1:${port}${seat.pathname.replace(/\/$/u, '')}`
     } catch {}
-    process.stderr.write(`BellTeam remote seat: no forward port for the rule hook: ${bot.id}\n`)
+    process.stderr.write(`BellTeam remote seat: no forward port, no BellTeam tools or rule hook: ${bot.id}\n`)
     return null
   }
 
