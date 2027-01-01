@@ -1,0 +1,214 @@
+{
+  "id": "browser-google-login",
+  "version": "1",
+  "initial": "start",
+  "states": {
+    "start": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the first read of the page; ends with its class or a navigation to sign-in",
+      "on": {
+        "PAGE_DONE": {
+          "target": "done"
+        },
+        "PAGE_TERMINAL": {
+          "target": "stopped"
+        },
+        "PAGE_FIELD": {
+          "target": "field"
+        },
+        "PAGE_CHOOSER": {
+          "target": "chooser"
+        },
+        "PAGE_ANOTHER": {
+          "target": "another"
+        },
+        "PAGE_SELECTION": {
+          "target": "selection"
+        },
+        "PAGE_TRANSIENT": {
+          "target": "transient"
+        },
+        "SETTLE_TIMEOUT": {
+          "target": "failed"
+        },
+        "ERROR": {
+          "target": "failed"
+        }
+      }
+    },
+    "transient": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "waiting for the page to settle; ends with its class or after settleMs",
+      "on": {
+        "PAGE_DONE": {
+          "target": "done"
+        },
+        "PAGE_TERMINAL": {
+          "target": "stopped"
+        },
+        "PAGE_FIELD": {
+          "target": "field"
+        },
+        "PAGE_CHOOSER": {
+          "target": "chooser"
+        },
+        "PAGE_ANOTHER": {
+          "target": "another"
+        },
+        "PAGE_SELECTION": {
+          "target": "selection"
+        },
+        "SETTLE_TIMEOUT": {
+          "target": "failed"
+        },
+        "ERROR": {
+          "target": "failed"
+        }
+      }
+    },
+    "submitting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a field was sent; ends with the next settled page or after settleMs",
+      "on": {
+        "PAGE_DONE": {
+          "target": "done"
+        },
+        "PAGE_TERMINAL": {
+          "target": "stopped"
+        },
+        "PAGE_FIELD": {
+          "target": "field"
+        },
+        "PAGE_CHOOSER": {
+          "target": "chooser"
+        },
+        "PAGE_ANOTHER": {
+          "target": "another"
+        },
+        "PAGE_SELECTION": {
+          "target": "selection"
+        },
+        "SETTLE_TIMEOUT": {
+          "target": "failed"
+        },
+        "ERROR": {
+          "target": "failed"
+        }
+      }
+    },
+    "field": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a visible email, password or totp field; ends when it is typed or given up",
+      "on": {
+        "ACTED": {
+          "target": "submitting"
+        },
+        "NO_CREDENTIALS": {
+          "target": "awaitingLogin"
+        },
+        "HUMAN_REQUIRED": {
+          "target": "stopped"
+        },
+        "REFUSED": {
+          "target": "failed"
+        },
+        "ERROR": {
+          "target": "failed"
+        }
+      }
+    },
+    "chooser": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the account chooser; ends when a row is clicked or given up",
+      "on": {
+        "ACTED": {
+          "target": "transient"
+        },
+        "NO_CREDENTIALS": {
+          "target": "awaitingLogin"
+        },
+        "HUMAN_REQUIRED": {
+          "target": "stopped"
+        },
+        "REFUSED": {
+          "target": "failed"
+        },
+        "ERROR": {
+          "target": "failed"
+        }
+      }
+    },
+    "another": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a challenge that offers another way; ends when it is clicked or given up",
+      "on": {
+        "ACTED": {
+          "target": "transient"
+        },
+        "NO_CREDENTIALS": {
+          "target": "awaitingLogin"
+        },
+        "HUMAN_REQUIRED": {
+          "target": "stopped"
+        },
+        "REFUSED": {
+          "target": "failed"
+        },
+        "ERROR": {
+          "target": "failed"
+        }
+      }
+    },
+    "selection": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the list of challenges; ends when one is clicked or given up",
+      "on": {
+        "ACTED": {
+          "target": "transient"
+        },
+        "NO_CREDENTIALS": {
+          "target": "awaitingLogin"
+        },
+        "HUMAN_REQUIRED": {
+          "target": "stopped"
+        },
+        "REFUSED": {
+          "target": "failed"
+        },
+        "ERROR": {
+          "target": "failed"
+        }
+      }
+    },
+    "done": {
+      "type": "final",
+      "description": "signed in"
+    },
+    "failed": {
+      "type": "final",
+      "description": "timeout, error, an action that did not work, or more than 12 steps"
+    },
+    "stopped": {
+      "type": "final",
+      "description": "CAPTCHA or a challenge only a person can answer"
+    },
+    "awaitingLogin": {
+      "type": "final",
+      "description": "no usable credentials; the caller hands over to the Owner"
+    }
+  }
+}
