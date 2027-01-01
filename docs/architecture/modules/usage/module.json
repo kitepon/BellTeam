@@ -89,6 +89,7 @@
     "services/notifications/relay.mjs",
     "src/usage/olrw-auth-consumer.mjs",
     "src/usage/services.mjs",
+    "src/usage-projection.machine.json",
     "src/usage/home-login.mjs",
     "src/usage/process-schema.mjs",
     "src/usage/authority.mjs",

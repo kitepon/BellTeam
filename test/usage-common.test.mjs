@@ -162,3 +162,24 @@ test('usage-projection-copy: every row of the machine, seen through what readers
   const direct = createUsageProjection({ bots })
   direct.begin('d'); for (const row of rows) direct.accept(row, 'd'); direct.commit('d'); assert.ok(direct.list().length)
 })
+
+test('usage-projection: every row of the machine, seen through what a request gets', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-usage-projection-'))
+  let failing = false, published = 0
+  const service = createUsageServices({ root, bots: new Map(), rooms: new Map(), effect: async () => {},
+    onProjection: async () => { published++; if (failing) throw new Error('not acknowledged') } })
+  await service.initializeSettings(); await service.initialize()
+  t.after(async () => { await service.quiesce(); service.close(); await rm(root, { recursive: true, force: true }) })
+  const owner = { kind: 'owner', botId: null }, list = () => service.request('settings.list', {}, owner)
+  const closed = run => assert.rejects(run, { code: 'USAGE_PROJECTION_UNAVAILABLE' })
+  await list() // synced
+  failing = true
+  await closed(list()) // synced -> behind
+  await closed(list()) // behind -> resyncing -> behind: a row was not acknowledged
+  failing = false
+  const before = published
+  const [a, b] = await Promise.all([list(), list()]) // behind -> resyncing, shared -> synced
+  assert.deepEqual(a, b)
+  assert.ok(published > before)
+  await list()
+})

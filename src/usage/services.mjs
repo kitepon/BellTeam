@@ -12,6 +12,8 @@ import { authReceipt, authUi } from '../auth-ui.mjs'
 import { usageError, validateUsageRequest } from './process-schema.mjs'
 import { BackgroundAgentSettings } from './background-agent-settings.mjs'
 import { MemoryBudgetSettings } from './memory-budget-settings.mjs'
+import { createRunner } from '../diagrams/runner.mjs'
+import projectionMachine from '../usage-projection.machine.json' with { type: 'json' }
 import { createHomeLogin, migrateLegacyHome } from './home-login.mjs'
 
 const clone = value => structuredClone(value)
@@ -66,7 +68,8 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
   const homeReady = () => home ?? (() => { throw usageError('SESSION_STORE_UNAVAILABLE') })()
   let accepting = false, initialized = false, settingsReady = false, stopped = false, quiesced = false, wave = 0, revision = 0
   let settingsInitializing = false, initializing = false, subscriptionReady = false, subscriptionInitializing = false
-  let projectionFailed = false, projectionFailures = 0, projectionTail = Promise.resolve()
+  const projection = createRunner(projectionMachine), projectionBehind = () => projection.value !== 'synced'
+  let projectionFailures = 0, projectionTail = Promise.resolve()
   const epochs = new Map(['routing', 'callBridge', 'cloudflare', 'diagnostics', 'notifications', 'thinkingDisplay', 'openCodeCredit'].map(id => [id, 0]))
   const pending = new Set(), effectScope = new AsyncLocalStorage()
   const track = run => {
@@ -81,8 +84,8 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
     return result
   }
   const callEffect = (method, params) => {
-    const projection = projectionTail
-    return scoped(async () => { await projection; if (projectionFailed) throw usageError('USAGE_PROJECTION_UNAVAILABLE'); return effect(method, clone(params)) })
+    const published = projectionTail
+    return scoped(async () => { await published; if (projectionBehind()) throw usageError('USAGE_PROJECTION_UNAVAILABLE'); return effect(method, clone(params)) })
   }
   const settings = new FeatureSettings({ root, environment,
     onChange: async (id, configuration) => {
@@ -132,7 +135,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
     onRequest: item => background('question.created', { item }),
     notify: item => callEffect('question.answered', { botId: item.botId, message: ownerAnswerMessage(item), ...(item.cloneId ? { cloneId: item.cloneId } : {}) }) })
   const assertOpen = (method, actor) => {
-    if (projectionFailed) throw usageError('USAGE_PROJECTION_UNAVAILABLE')
+    if (projectionBehind()) throw usageError('USAGE_PROJECTION_UNAVAILABLE')
     if (!initialized && settingsReady && !stopped && actor.kind === 'system' && ['settings.list', 'settings.configuration', 'settings.setError', 'settings.backgroundAgent', 'settings.memoryBudget'].includes(method)) return
     if (stopped || !initialized || !accepting) throw usageError('USAGE_UNAVAILABLE')
   }
@@ -208,7 +211,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
   const publish = (record, { quiet = false } = {}) => {
     const row = clone({ ...record, revision: ++revision }), previous = projectionTail
     const result = scoped(async () => { await previous; await onProjection(row) })
-    projectionTail = result.catch(() => { projectionFailures++; if (!quiet) projectionFailed = true })
+    projectionTail = result.catch(() => { projectionFailures++; if (!quiet) projection.send({ type: 'PUBLISH_FAILED' }) })
     return result
   }
   // a500: a failed publish leaves the parent's copy stale for that row; the exit is to publish the whole current state again.
@@ -216,10 +219,11 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
   let resyncing = null
   const resync = () => resyncing ??= (async () => {
     const failures = projectionFailures
+    projection.send({ type: 'REQUEST' })
     try {
       for (const row of fullProjection()) await publish(row, { quiet: true })
-      if (projectionFailures === failures) projectionFailed = false
-    } catch {} finally { resyncing = null }
+      projection.send({ type: projectionFailures === failures ? 'RESYNC_DONE' : 'RESYNC_FAILED' })
+    } catch { projection.send({ type: 'RESYNC_FAILED' }) } finally { resyncing = null }
   })()
   const settingsProjection = () => ({ type: 'settings', epochs: Object.fromEntries(epochs), list: settings.list(), configurations: Object.fromEntries(settings.list().map(({ id }) => [id, settings.configuration(id)])), ...backgroundAgent.projection(), ...memoryBudget.projection() })
   const fullProjection = () => [...baseProjection(), ...[...secretRequests.items.keys()].map(id => ({ type: 'secret', value: secretRequests.get(id) })),
@@ -236,7 +240,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
           for (const row of initialized ? baseProjection() : [settingsProjection()]) publish(row)
           const { effects } = effectScope.getStore()
           while (effects.size) await Promise.allSettled([...effects])
-          if (projectionFailed) throw usageError('USAGE_PROJECTION_UNAVAILABLE')
+          if (projectionBehind()) throw usageError('USAGE_PROJECTION_UNAVAILABLE')
         }
       }))
   }
@@ -282,7 +286,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
     },
     async request(method, params, actor) {
       validateUsageRequest(method, params, actor)
-      if (projectionFailed && initialized && accepting && !stopped) await resync()
+      if (projectionBehind() && initialized && accepting && !stopped) await resync()
       assertOpen(method, actor); params = clone(params); actor = { ...actor }
       return dispatch(method, params, actor)
     },
