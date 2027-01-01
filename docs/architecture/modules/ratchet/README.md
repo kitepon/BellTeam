@@ -61,16 +61,16 @@
 
 評価の入力: `cwd` は本体の目印 Git フォルダに置き換える。端末の hook が添える `bellteam_git_root`（`cwd` から上へ `.git` を探した場所、無ければ `cwd`）の下を指すファイルパスは、そこからの相対（`/` 区切り）に直す。本体内の席の相対パスの扱いと同じになる。根の外の絶対パスは本体内の席と同じく一致しない。Windows のパスは `\` を `/` にそろえ、ドライブ文字の大文字小文字を区別せずに根と比べる。
 
-### 状態と失敗
+### 呼び出しの結果と失敗
 
-| 状態 | 出来事 | 結果 → 次 |
-| --- | --- | --- |
-| 席が起動済み | `BELLTEAM_RATCHET_URL` も `AITERM_SESSION_ID` も無い（BellTeam の起動ではない利用者の CLI） | 無出力 |
-| 同上 | 200、rule に一致 | 上流の拒否・警告を返す（拒否は実行を止める） |
-| 同上 | 200、一致なし・rule なし | 無出力 |
-| 同上 | 接続できない・URL の P が不明・400・401・5xx・8秒超過 | **実行は止めず**、`[custom-rules-unavailable] 禁止ルールを確認できませんでした` の警告を出す（Antigravity・Grok で表示されるかは実機で確認する）→ 次の呼び出しで再試行（自己回復） |
-| 同上 | 413（本体が 4 MiB 超、またはシェルのコマンドが 65,536 バイト以上） | **拒否**（`[custom-rules-too-large]`、分けて実行するよう示す）→ 小さくした呼び出しは判定される。大きさでのすり抜けを防ぐ |
-| 本体 | 評価器が異常終了 | 500 → 上の警告 |
+| いつ | 起きること |
+| --- | --- |
+| 起動済みの席: `BELLTEAM_RATCHET_URL` も `AITERM_SESSION_ID` も無い（BellTeam の起動ではない利用者の CLI） | 無出力 |
+| 起動済みの席: 200、rule に一致 | 上流の拒否・警告を返す（拒否は実行を止める） |
+| 起動済みの席: 200、一致なし・rule なし | 無出力 |
+| 起動済みの席: 接続できない・URL の P が不明・400・401・5xx・8秒超過 | **実行は止めず**、`[custom-rules-unavailable] 禁止ルールを確認できませんでした` の警告を出す（Antigravity・Grok で表示されるかは実機で確認する）→ 次の呼び出しで再試行（自己回復） |
+| 起動済みの席: 413（本体が 4 MiB 超、またはシェルのコマンドが 65,536 バイト以上） | **拒否**（`[custom-rules-too-large]`、分けて実行するよう示す）→ 小さくした呼び出しは判定される。大きさでのすり抜けを防ぐ |
+| 本体: 評価器が異常終了 | 500 → 上の警告 |
 
 守る対象: オーナーが保存した禁止操作。止めない判断の理由: 本体に届かない間は MCP も使えず、全ツールを拒否すると席が復帰の操作もできなくなる（`guards.stopping-is-not-safety`、自己脱出なし）。知らせずに通すことはしない。
 
@@ -120,12 +120,12 @@ Grok は project の `.claude/settings.json` も読むので、1回のツール�
 
    読んだ図（`[diagram-first]` が認めるもの）: README を読んでいれば、どの部品でも通る。図面管理の仕組み（[diagrams](../diagrams/README.md)）へ移行を終えた部品は、`module.c4` を読んだ記録か、持っている工程の `todo start` がその部品の図を表示した記録でも通る。移行前の部品は、これまでと同じく README だけ。「移行を終えた」は図面の道具を使わずに次の全部で決める: `module.c4` があり、`unclassified` の接続が無く、`module.json` に `stateful` が無く（状態遷移表が残っていない）、README に mermaid の図が無い。表示の記録は `state/diagram-gate/sessions/<sessionName>.json` の `tasks[].shownModules`（全文を表示した部品の id の配列。書き手は lattice で、関所の対象リポジトリの一覧が空でも書く）。項目が無い・ファイルが無い・他の席のものなら、読んだ記録だけで判定する。
 
-| 部品の状態 | 読んだ記録 | 結果 -> 次 |
-| --- | --- | --- |
-| 移行前または移行済み | README | 通す |
-| 移行済み | `module.c4` か `todo start` の表示 | 通す |
-| 移行前 | `module.c4` か表示だけ | 拒否（README を名指し） -> README を読んで再実行 |
-| 移行済み | 無し | 拒否（`module.c4` を名指し） -> 読んで再実行 |
+| いつ | 起きること |
+| --- | --- |
+| README を読んだ記録がある | 通す |
+| 移行済みの部品で、`module.c4` を読んだ記録か `todo start` の表示がある | 通す |
+| 移行前の部品で、`module.c4` の記録か表示だけがある | README を名指しして拒否。README を読んで再実行する |
+| 移行済みの部品で、記録も表示も無い | `module.c4` を名指しして拒否。読んで再実行する |
 
    別の端末の席と gemini-web の席は、表示の記録を見ない（端末には state が無く、gemini-web は読んだ記録だけを渡す）。`module.c4` を読めば通る。
 
@@ -140,12 +140,12 @@ Grok は project の `.claude/settings.json` も読むので、1回のツール�
 
 オーナー裁定（2026-12-26）: GitHub Actions が料金の上限でジョブを起動できない時は、ローカルマシンの CI でマージする。守る対象は変えない（試験を通していないコードを main に入れない）。GitHub の試験が実際に走って落ちた時と、実行中・順番待ちの時は、これまでどおり拒否する。
 
-| 状態（`gh pr view` の後） | 出来事 | 次 |
-| --- | --- | --- |
-| 緑でない | 全部が「起動していない」＋ head のツリーの合格記録あり | 通す |
-| 緑でない | 全部が「起動していない」＋記録なし | 拒否。head を取り出して testgate に合格記録が残る形で試験を通し（試験の script が自分で testgate を呼ぶ BellTeam は `npm test`、断られたら `TESTGATE_FULL=1 TESTGATE_FULL_LIMIT_SEC=1500 npm test`。他は `TESTGATE_FULL=1 TESTGATE_FULL_LIMIT_SEC=1500 testgate run -- <テスト実行コマンド1つ>`）、同じ merge を再実行する（出口） |
-| 緑でない | 起動した失敗・実行中・順番待ち・StatusContext の非成功が混じる | 拒否。直して push するか、緑を待つ（出口は従来どおり） |
-| 緑でない | 2回目の読み取りが失敗・3秒超過 | 拒否。同じ merge の再実行で読み直す |
+| いつ（`gh pr view` が緑でない） | 起きること |
+| --- | --- |
+| 全部が「起動していない」＋ head のツリーの合格記録あり | 通す |
+| 全部が「起動していない」＋記録なし | 拒否。head を取り出して testgate に合格記録が残る形で試験を通し（試験の script が自分で testgate を呼ぶ BellTeam は `npm test`、断られたら `TESTGATE_FULL=1 TESTGATE_FULL_LIMIT_SEC=1500 npm test`。他は `TESTGATE_FULL=1 TESTGATE_FULL_LIMIT_SEC=1500 testgate run -- <テスト実行コマンド1つ>`）、同じ merge を再実行する（出口） |
+| 起動した失敗・実行中・順番待ち・StatusContext の非成功が混じる | 拒否。直して push するか、緑を待つ（出口は従来どおり） |
+| 2回目の読み取りが失敗・3秒超過 | 拒否。同じ merge の再実行で読み直す |
 
 - **「起動していない」**: CheckRun が COMPLETED で緑でなく、`annotationLevel` が `FAILURE` の annotation が1件以上あり、その全部の message が `The job was not started because` で始まる。`NOTICE`・`WARNING` は判定に使わない（実物: kitepon/kiterecall PR #1 の macOS の job は、料金の `FAILURE` と混雑案内の `NOTICE` を同時に持つ）。走って落ちた job は終了値やタイムアウトの `FAILURE` annotation を持つので通らない（料金の上限の実物: kitepon/kitetab PR #11 の `changes`。後続の job は SKIPPED で、従来から緑扱い）。
 - **時間**: `gh pr view`・GraphQL・`verify-tree` は各3秒まで（hook の10秒の中に収める）。`verify-tree` は終了値0かつ `ok:true` の時だけ合格で、判定不能は拒否。
@@ -195,17 +195,17 @@ MCP matchers for the four write tools are added to the Claude and Codex entries 
 
 The Body cannot see the terminal's repository. The terminal hook runs the same parser and adds the header `X-Bellteam-Ratchet-Git`: `{origin, root, stagedCode, branchCode}`. `origin`/`root` come from the first write that is not a diagram file and whose folder has an origin (edited path, shell write target, then the directory of `git commit` / `gh pr create`), so a diagram file or `/tmp` file listed first, or `cwd` above the clone, hides nothing. Credentials in the URL are removed. The command travels gzip-compressed to stay under the Windows `cmd` line limit. The route calls `evaluateRemote({harness, body, botId, sessionName, git})` (`git` = the raw header string, parsed here; names agreed with Molly, `molly/ratchet-binding` @ `2eee2a4c`). The gate is judged before the "no custom rules" early answer. The mirrored wrapper on a terminal finds no state directory there and stays silent.
 
-### State x event
+### What the gate does
 
-| Session state | Event | Result -> next |
-| --- | --- | --- |
-| list missing or empty | any write | silent |
-| list or entry exists but is unreadable, not JSON, or of another schema or seat | code write | passes with a warning (stderr log too) -> re-read at the next call |
-| locked (no entry, no task, or no recorded set) | code write in a listed repository | refused (`warnOnly`: passes with the warning) -> `todo start` / `diagrams set` / `diagrams need` |
-| locked | diagram file (`*.md`, `*.c4`), read, other folder, unlisted repository | silent |
-| open | any write | silent |
-| any | git, origin or diff cannot be read | that call is not judged, passes |
-| any | seat or Body restart | nothing kept in Ratchet; next call re-reads the files |
+| When | What happens |
+| --- | --- |
+| The list is missing or empty | silent |
+| A code write, and the list or entry is unreadable, not JSON, or of another schema or seat | passes with a warning (stderr log too) -> re-read at the next call |
+| A code write in a listed repository while the session is locked (no entry, no task, or no recorded set) | refused (`warnOnly`: passes with the warning) -> `todo start` / `diagrams set` / `diagrams need` |
+| A locked session writes a diagram file (`*.md`, `*.c4`), reads, or writes another folder or an unlisted repository | silent |
+| Any write while the session is open (a held task has a recorded set) | silent |
+| git, origin or diff cannot be read | that call is not judged, passes |
+| The seat or the Body restarts | nothing kept in Ratchet; next call re-reads the files |
 
 Protects: the Owner's order (no code without the diagrams of its goal). Self-exit: the three commands above, none needs the Owner; taking the repository off the list ends it.
 
@@ -213,13 +213,7 @@ Known limits: a commit made inside a script the hook cannot see; a remote body o
 
 ## Restriction rule reminder (`[restriction-rule]`)
 
-In-house only. The rule on restrictions (`RESTRICTION_RULE` in `bin/bellteam-ratchet-remote.mjs`) is shown to the model once per session, the first time code is written (edit tools, `apply_patch`, shell write to a code file, file-writing MCP tools) or `diagram-first` / the diagram gate answers. It never refuses: a refused call carries the text inside its refusal reason, a passing call gets the warning form of the diagram gate. "Shown" is one line in the read ledger; without a session id, or when the ledger cannot be written, nothing is shown.
-
-| Event | Result -> next |
-| --- | --- |
-| not shown, first code write or diagram answer | text added to the answer -> shown |
-| shown, anything | answer unchanged |
-| not shown, other call / ledger not writable / no session id | answer unchanged -> not shown |
+In-house only. The rule on restrictions (`RESTRICTION_RULE` in `bin/bellteam-ratchet-remote.mjs`) is shown to the model once per session, the first time code is written (edit tools, `apply_patch`, shell write to a code file, file-writing MCP tools) or `diagram-first` / the diagram gate answers. It never refuses: a refused call carries the text inside its refusal reason, a passing call gets the warning form of the diagram gate. "Shown" is one line in the read ledger; without a session id, or when the ledger cannot be written, nothing is shown and it stays not shown. The states are `bin/restriction-reminder.machine.json`, which the code loads.
 
 | Seat | Who shows it | Ledger |
 | --- | --- | --- |
