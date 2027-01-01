@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises'
 import { createRunner } from '../diagrams/runner.mjs'
 import cloneEntryMachine from './clone-entry.machine.json' with { type: 'json' }
+import loginMachine from './login.machine.json' with { type: 'json' }
 import { GEMINI_WEB_AUTH_REQUIRED, MODELS_TAB } from './driver.mjs'
 
 const fail = code => Object.assign(new Error(code), { code })
@@ -17,14 +18,33 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
     const raw = await instructions(botId), { text, rulesRevision } = typeof raw === 'string' ? { text: raw } : raw
     return { launchContext: text, rulesRevision: /^[a-f0-9]{16}$/u.test(rulesRevision) ? rulesRevision : null }
   }
-  // gw41/gw45/gw64: no hammering Google's login while a failed try is unresolved. Two marks (a models-tab try never blocks a seat's turn); each clears on a working login, on waitLogin settling, or after retryAfterMs, so nothing locks a seat out until restart.
-  // gw67: one mark per botId (the models tab is its own key): every seat has its own browser profile, so another seat's try or success must never skip or clear this seat's login.
-  const triedAt = new Map()
-  const clearTried = botId => triedAt.delete(botId)
+  // gw41/gw45/gw64: no hammering Google's login while a failed try is unresolved. The try mark (a models-tab try never blocks a seat's turn) clears on a working login, on waitLogin settling, or after retryAfterMs, so nothing locks a seat out until restart.
+  // gw67: one login.machine.json per botId (the models tab is its own key): every seat has its own browser profile, so another seat's try or success must never skip or clear this seat's login.
+  const loginStates = new Map() // botId -> { machine, triedAt, opening }
+  const loginOf = botId => {
+    if (!loginStates.has(botId)) {
+      const entry = { triedAt: 0, opening: null }
+      // deferred a microtask: the listeners hear login_required before the Owner's pane is asked for
+      entry.machine = createRunner(loginMachine, { actions: { requestOwnerLogin: () => { entry.opening = Promise.resolve().then(() => requestLogin({ botId })) } } })
+      loginStates.set(botId, entry)
+    }
+    return loginStates.get(botId)
+  }
+  const listeners = new Set()
+  const tellLogin = (botId, type) => {
+    const { machine } = loginOf(botId), before = machine.value.owner
+    machine.send({ type })
+    const after = machine.value.owner
+    if (before !== after) for (const listener of listeners) listener({ botId, state: after === 'required' ? 'login_required' : 'ready' })
+  }
+  const cooling = entry => entry.machine.value.attempt === 'cooling' && now() - entry.triedAt < retryAfterMs
+  const clearTried = botId => tellLogin(botId, 'TRY_CLEARED')
   const autoLogin = async botId => {
-    const last = triedAt.get(botId)
-    if (!ensureGoogleLogin || (last !== undefined && now() - last < retryAfterMs)) return false
-    triedAt.set(botId, now())
+    const entry = loginOf(botId)
+    if (!ensureGoogleLogin || cooling(entry)) return false
+    if (entry.machine.value.attempt === 'cooling') tellLogin(botId, 'COOLDOWN_OVER')
+    tellLogin(botId, 'AUTO_LOGIN')
+    entry.triedAt = now()
     try {
       const res = await ensureGoogleLogin({ botId })
       if (res?.ok !== true) console.warn('[gemini-web] google auto-login:', res?.reason ?? 'failed')
@@ -32,14 +52,12 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
     } catch { console.warn('[gemini-web] google auto-login:', 'threw'); return false }
   }
   let modelsLogin = null // the background auto-login of the models tab, while it runs
-  const login = new Map() // botId -> true while the Owner has to log in
-  const listeners = new Set()
-  const set = (botId, needed) => {
-    if (Boolean(login.get(botId)) === needed) return
-    if (needed) login.set(botId, true); else login.delete(botId)
-    for (const listener of listeners) listener({ botId, state: needed ? 'login_required' : 'ready' })
+  const ownerLogin = async botId => {
+    tellLogin(botId, 'OWNER_NEEDED')
+    await loginOf(botId).opening
+    const over = () => { clearTried(botId); tellLogin(botId, 'OWNER_WAIT_OVER') }
+    waitLogin?.(botId).then(over, over)
   }
-  const ownerLogin = async botId => { set(botId, true); await requestLogin({ botId }); waitLogin?.(botId).then(() => { clearTried(botId); set(botId, false) }, () => { clearTried(botId); set(botId, false) }) }
 
   // seat-clones SC2b: clone-entry.machine.json per clone, entered before the first await, so BUSY and stop see it at once. Only a clone that is not absent is kept.
   const clones = new Map() // sessionName -> { machine, turn, latestStop }
@@ -115,10 +133,13 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
 
   return {
     // gw61: login_required refuses a delivery before run, and auto-login runs only inside run: once the no-hammering mark has expired the seat reports ready so the next delivery reaches run and retries (self-exit). The mark stays: inside retryAfterMs nothing is retried.
-    ready: botId => (login.get(botId) && !(ensureGoogleLogin && (!triedAt.has(botId) || now() - triedAt.get(botId) >= retryAfterMs)) ? { state: 'login_required', notice: NOTICE } : { state: 'ready', notice: null }),
+    ready: botId => {
+      const entry = loginStates.get(botId)
+      return entry?.machine.value.owner === 'required' && (!ensureGoogleLogin || cooling(entry)) ? { state: 'login_required', notice: NOTICE } : { state: 'ready', notice: null }
+    },
     watch(listener) { listeners.add(listener); return () => listeners.delete(listener) },
     // The page adapter calls this when it sees the Owner has logged in (tab URL left accounts.google.com).
-    loginDone: botId => { clearTried(botId); set(botId, false) },
+    loginDone: botId => { clearTried(botId); tellLogin(botId, 'OWNER_WAIT_OVER') },
     async run(input) {
       if (input.mode === 'clone') return runClone(input)
       const { botId, sessionName = null, text, images = [], files = [], mode = 'main', model = null, reasoningEffort = null, runtimeMode = 'turbo', signal, emit = () => {} } = input
@@ -152,7 +173,7 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
         if (result.state !== 'awaiting_login') clearTried(botId)
         if (result.state === 'stopped') throw fail('ABORT_ERR')
         if (result.state === 'awaiting_login') { await ownerLogin(botId); throw fail(GEMINI_WEB_AUTH_REQUIRED) }
-        set(botId, false)
+        tellLogin(botId, 'OWNER_WAIT_OVER')
         emit({ kind: 'text', text: result.text })
         return { text: result.text }
       } finally { signal?.removeEventListener('abort', onAbort) }

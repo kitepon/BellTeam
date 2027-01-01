@@ -12,6 +12,7 @@ import { inspectDefinition } from '../src/diagrams/definition.mjs'
 import turnMachine from '../src/gemini-web/turn.machine.json' with { type: 'json' }
 import cloneEntryMachine from '../src/gemini-web/clone-entry.machine.json' with { type: 'json' }
 import sendMachine from '../src/gemini-web/send.machine.json' with { type: 'json' }
+import loginMachine from '../src/gemini-web/login.machine.json' with { type: 'json' }
 import replyMachine from '../src/gemini-web/reply.machine.json' with { type: 'json' }
 import { resetIso } from '../src/gemini-web/gemini-page.mjs'
 import { createMemory } from '../src/gemini-web/memory.mjs'
@@ -2156,6 +2157,10 @@ test('the reply machine the page runs is a portable definition with no findings'
 
 test('the clone-entry machine the seat port runs is a portable definition with no findings', () => {
   assert.deepEqual(inspectDefinition(cloneEntryMachine).problems, [])
+})
+
+test('the login machine the seat port runs is a portable definition with no findings', () => {
+  assert.deepEqual(inspectDefinition(loginMachine).problems, [])
 })
 
 test('the turn machine the driver runs is a portable definition with no findings', () => {
