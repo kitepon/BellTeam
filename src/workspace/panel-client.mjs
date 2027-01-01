@@ -5,6 +5,11 @@ import { createRunner } from './runner.mjs'
 import renderModeMachine from './machines/render-mode.mjs'
 import rtcMachine from './machines/rtc.mjs'
 import viewMachine from './machines/view.mjs'
+import textRowMachine from './machines/text-row.mjs'
+import searchMachine from './machines/search.mjs'
+import touchMachine from './machines/touch.mjs'
+import compositionMachine from './machines/composition.mjs'
+import domPatchMachine from './machines/dom-patch.mjs'
 ${fuzzyScore.toString()}
 ${parentPath.toString()}
 ${baseName.toString()}
@@ -21,9 +26,8 @@ const state = {
   tabs: [], // { path, content, savedContent, etag, isBinary, imageDataUrl, mime }
   activeTabPath: '',
   dockCollapsed: false,
-  textBar: false, // the browser's text-send row
   pointerMouse: Boolean(globalThis.matchMedia?.('(pointer: fine)').matches), // kind of the last pointer used in the panel
-  composing: null, // the session an IME composition on the key sink started in
+  composingSession: null, // the session the composition on the key sink started in
   special: [], // open non-file tabs: 'browser' | 'diff'
   rail: boot.rail || '',
   dismissedSessions: new Set(), // browser sessions whose tab the user closed: do not surface them again
@@ -37,7 +41,6 @@ const state = {
   queryAbort: null, // the one quick-open / search request in flight
   jumpFiles: null, // { root, files } read once per quick open
   browserVisible: true, // what the live socket was last told
-  modalKind: 'jump', // 'jump' | 'rg'
   browserWs: null,
   browserPing: null, // heartbeat interval of the current ws
   browserRetry: null, // pending reconnect timer
@@ -47,6 +50,9 @@ const state = {
 
 // What is on screen is the state of view.machine.json; the tabs, the remembered special tab and the active path stay data.
 const panelView = createRunner(viewMachine)
+const textRow = createRunner(textRowMachine) // the browser's text-send row
+const search = createRunner(searchMachine) // the quick open / full-text search modal
+const composition = createRunner(compositionMachine) // an IME composition on the key sink
 
 const $ = id => document.getElementById(id)
 function toast(msg) {
@@ -941,7 +947,7 @@ function onWebrtcClose(msg) {
 
 // ---- Keyboard on the picture (docs: src/workspace/README.md). A transparent textarea takes keys, IME and paste for the canvas / video. ----
 function keysLive() {
-  return state.pointerMouse && curSpecial() === 'browser' && Boolean(state.browserSessionId) && dom.mode !== 'dom' && !$('searchModal').classList.contains('open')
+  return state.pointerMouse && curSpecial() === 'browser' && Boolean(state.browserSessionId) && dom.mode !== 'dom' && search.value === 'closed'
 }
 
 function syncKeys() {
@@ -963,17 +969,18 @@ function takeKeys() {
 function syncTextBar() {
   syncKeys() // every connect and render-mode change passes here
   const connected = Boolean(state.browserSessionId)
-  if (!connected) state.textBar = false
-  $('textBar').style.display = state.textBar ? '' : 'none'
+  if (!connected) textRow.send({ type: 'HIDE' })
+  const shown = textRow.value === 'shown'
+  $('textBar').style.display = shown ? '' : 'none'
   $('textBarToggle').disabled = !connected
-  $('textBarBtn').style.display = connected && !state.textBar && dom.mode === 'video' && globalThis.matchMedia?.('(pointer: coarse)').matches ? '' : 'none'
+  $('textBarBtn').style.display = connected && !shown && dom.mode === 'video' && globalThis.matchMedia?.('(pointer: coarse)').matches ? '' : 'none'
 }
 
 function showTextBar(show) {
-  state.textBar = show
+  textRow.send({ type: show ? 'SHOW' : 'HIDE' })
   syncTextBar()
   document.querySelectorAll('details.more').forEach(d => { d.open = false })
-  if (state.textBar) $('browserInsertText').focus()
+  if (textRow.value === 'shown') $('browserInsertText').focus()
 }
 
 const RENDER_EVENTS = new Map([[null, 'RESET'], ['dom', 'SERVER_DOM'], ['video', 'SERVER_VIDEO']])
@@ -1216,7 +1223,7 @@ function connectBrowserSession(sessionId, attempt = 0) {
   const hidden = !state.browserVisible // said in the URL too, so the server does not start streaming for a hidden view
   const ws = new WebSocket(proto + '//' + location.host + '/api/browser/sessions/' + encodeURIComponent(sessionId) + '/ws' + (hidden ? '?visible=0' : ''))
   state.browserWs = ws
-  const mirror = { base: null, asked: false, resync: false } // dom_patch (F70): the last html received on this socket
+  const mirror = createMirror()
   view.sent = '' // a new connection is told the size again
   let opened = false, lastRx = Date.now()
   const lost = () => { // only the current ws may reconnect: a replaced/closed one has already left state.browserWs
@@ -1285,20 +1292,27 @@ function connectBrowserSession(sessionId, attempt = 0) {
   }
 }
 
+// dom_patch (F70): the last html received on a socket, and what was asked of the server (dom-patch.machine.json).
+function createMirror() {
+  return { base: null, patches: createRunner(domPatchMachine, { actions: {
+    askPatches: event => sendBrowserWs({ type: 'domPatch', baseSeq: event.seq }),
+    askFull: () => sendBrowserWs({ type: 'domPatch', baseSeq: null }),
+  } }) }
+}
+
 // Kept in every render mode, so a patch always has its base. Patches are asked for once a full snapshot is here (no second full send),
 // and a patch that does not fit asks for a full one, once.
 function receiveDom(mirror, msg) {
   if (msg.type === 'dom_snapshot') {
     if (typeof msg.html !== 'string') return
     mirror.base = { seq: msg.seq, html: msg.html }
-    mirror.resync = false
-    if (!mirror.asked) { mirror.asked = true; sendBrowserWs({ type: 'domPatch', baseSeq: msg.seq }) }
+    mirror.patches.send({ type: 'SNAPSHOT', seq: msg.seq })
     return applyDomSnapshot(msg)
   }
   const html = patchedHtml(mirror.base, msg)
   if (html === null) {
     mirror.base = null
-    if (!mirror.resync) { mirror.resync = true; sendBrowserWs({ type: 'domPatch', baseSeq: null }) }
+    mirror.patches.send({ type: 'MISFIT' })
     return
   }
   mirror.base = { seq: msg.seq, html }
@@ -1433,13 +1447,14 @@ function wireEvents() {
   const abortQuery = () => { state.queryAbort?.abort(); state.queryAbort = null }
   const closeModal = () => {
     abortQuery()
-    if (!$('searchModal').classList.contains('open')) return
+    if (search.value === 'closed') return
+    search.send({ type: 'CLOSE' })
     $('searchModal').classList.remove('open')
     takeKeys()
   }
   const openModal = kind => {
     abortQuery()
-    state.modalKind = kind
+    search.send({ type: kind === 'jump' ? 'OPEN_JUMP' : 'OPEN_GREP' })
     state.jumpFiles = null
     $('searchModal').classList.add('open')
     syncKeys()
@@ -1476,10 +1491,11 @@ function wireEvents() {
     const data = await queryApi('/api/workspace/files?all=1&' + queryBase())
     if (!data) return
     state.jumpFiles = data
+    search.send({ type: 'LISTED' })
     renderJump()
   }
   function renderJump() {
-    if (!state.jumpFiles) return // still listing: rendered when it arrives
+    if (search.value !== 'ready') return // still listing: rendered when it arrives
     const q = $('modalSearchInput').value, root = state.jumpFiles.root.replace(/\\/+$/, '')
     // The list is cut at the server's cap: only the server can look through every name.
     if (q && state.jumpFiles.truncated) return void searchJump(q)
@@ -1506,7 +1522,7 @@ function wireEvents() {
       div.innerHTML = '<div><strong>' + escapeHtml(m.relPath) + ':' + m.line + '</strong></div><div style="color:var(--muted);">' + escapeHtml(m.preview) + '</div>'
     }, m.path, m.line)
   }
-  $('modalSearchInput').oninput = e => { if (state.modalKind === 'jump') renderJump(); else void runSearch(e.target.value) }
+  $('modalSearchInput').oninput = e => { if (search.value === 'grep') void runSearch(e.target.value); else renderJump() }
 
   window.addEventListener('keydown', e => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); void saveActiveFile(false) }
@@ -1541,7 +1557,7 @@ function wireEvents() {
     $('browserInsertText').value = ''
   }
   $('browserEnterKeyBtn').onclick = () => sendBrowserWs({ type: 'key', key: 'Enter' })
-  $('textBarToggle').onclick = () => showTextBar(!state.textBar)
+  $('textBarToggle').onclick = () => showTextBar(textRow.value === 'hidden')
   $('textBarBtn').onclick = () => showTextBar(true)
   $('textBarClose').onclick = () => showTextBar(false)
   $('navReloadBtn').onmousedown = ev => ev.preventDefault() // keep the address field's focus, so a mistaken reload does not lose what is being typed
@@ -1558,11 +1574,15 @@ function wireEvents() {
     }
     const mouse = (action, ev) => sendBrowserWs({ type: 'mouse', action, ...coords(ev), button: 'left', clickCount: 1 })
     // A finger is a click only if it stays put; a moving one scrolls (wheel), so nothing is pressed until it lifts.
-    let touch = null
+    const finger = createRunner(touchMachine)
+    let touch = null // where that finger was last
     el.addEventListener('pointerdown', ev => {
-      if (ev.pointerType === 'touch') { touch ??= { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false }; return }
+      if (ev.pointerType === 'touch') {
+        if (finger.value === 'idle') { touch = { id: ev.pointerId, x: ev.clientX, y: ev.clientY }; finger.send({ type: 'DOWN' }) }
+        return
+      }
       if (!keysLive()) { el.focus(); mouse('mousePressed', ev); return }
-      if (state.composing !== null) $('browserKeys').blur() // the confirmed text goes to the old field, before the press moves it
+      if (composition.value === 'composing') $('browserKeys').blur() // the confirmed text goes to the old field, before the press moves it
       mouse('mousePressed', ev)
       $('browserKeys').focus({ preventScroll: true })
     })
@@ -1570,18 +1590,20 @@ function wireEvents() {
     el.addEventListener('pointermove', ev => {
       if (touch?.id !== ev.pointerId) return
       const dx = touch.x - ev.clientX, dy = touch.y - ev.clientY
-      if (!touch.moved && Math.hypot(dx, dy) < 10) return
-      Object.assign(touch, { x: ev.clientX, y: ev.clientY, moved: true })
+      if (finger.value === 'held' && Math.hypot(dx, dy) < 10) return
+      finger.send({ type: 'MOVE' })
+      Object.assign(touch, { x: ev.clientX, y: ev.clientY })
       const scale = canvas.width / Math.max(1, el.getBoundingClientRect().width)
       sendBrowserWs({ type: 'wheel', ...coords(ev), deltaX: Math.round(dx * scale), deltaY: Math.round(dy * scale) })
     })
     el.addEventListener('pointerup', ev => {
       if (ev.pointerType !== 'touch') return mouse('mouseReleased', ev)
       if (touch?.id !== ev.pointerId) return
-      if (!touch.moved) { el.focus(); mouse('mousePressed', ev); mouse('mouseReleased', ev) }
+      if (finger.value === 'held') { el.focus(); mouse('mousePressed', ev); mouse('mouseReleased', ev) }
       touch = null
+      finger.send({ type: 'END' })
     })
-    el.addEventListener('pointercancel', ev => { if (touch?.id === ev.pointerId) touch = null })
+    el.addEventListener('pointercancel', ev => { if (touch?.id === ev.pointerId) { touch = null; finger.send({ type: 'END' }) } })
     el.addEventListener('wheel', ev => { ev.preventDefault(); sendBrowserWs({ type: 'wheel', ...coords(ev), deltaX: ev.deltaX, deltaY: ev.deltaY }) }, { passive: false })
     el.addEventListener('keydown', ev => {
       ev.preventDefault()
@@ -1595,7 +1617,7 @@ function wireEvents() {
   const sink = $('browserKeys')
   const send = text => { if (text) sendBrowserWs({ type: 'insertText', text }) }
   sink.addEventListener('keydown', ev => {
-    if (state.composing !== null || ev.isComposing || ev.keyCode === 229 || ev.key === 'Dead') return // the input method's keys
+    if (composition.value === 'composing' || ev.isComposing || ev.keyCode === 229 || ev.key === 'Dead') return // the input method's keys
     const mod = ev.ctrlKey || ev.metaKey
     if (mod && ev.key.toLowerCase() === 'v') return // left to the browser, so paste fires
     if (!mod && ev.key.length === 1) return // text has one way in: input / compositionend
@@ -1604,14 +1626,15 @@ function wireEvents() {
   })
   sink.addEventListener('paste', ev => { ev.preventDefault(); send(ev.clipboardData?.getData('text/plain')) })
   sink.addEventListener('input', ev => {
-    if (state.composing !== null || ev.isComposing) return
+    if (composition.value === 'composing' || ev.isComposing) return
     send(sink.value)
     sink.value = ''
   })
-  sink.addEventListener('compositionstart', () => { state.composing = state.browserSessionId; sink.classList.add('composing') })
+  sink.addEventListener('compositionstart', () => { state.composingSession = state.browserSessionId; composition.send({ type: 'START' }); sink.classList.add('composing') })
   sink.addEventListener('compositionend', ev => {
-    if (state.composing === state.browserSessionId) send(ev.data)
-    state.composing = null
+    if (state.composingSession === state.browserSessionId) send(ev.data)
+    state.composingSession = null
+    composition.send({ type: 'END' })
     sink.classList.remove('composing')
     sink.value = ''
   })

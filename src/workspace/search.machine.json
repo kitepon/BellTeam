@@ -1,0 +1,69 @@
+{
+  "id": "workspace-search",
+  "version": "1",
+  "initial": "closed",
+  "states": {
+    "closed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the Owner opens quick open or full-text search",
+      "on": {
+        "OPEN_JUMP": {
+          "target": "listing"
+        },
+        "OPEN_GREP": {
+          "target": "grep"
+        }
+      }
+    },
+    "listing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "quick open, waiting for the file list; keys typed now are shown when it arrives. Ends when the list arrives or the Owner closes (a failed listing stays here)",
+      "on": {
+        "LISTED": {
+          "target": "ready"
+        },
+        "OPEN_GREP": {
+          "target": "grep"
+        },
+        "CLOSE": {
+          "target": "closed"
+        }
+      }
+    },
+    "ready": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "quick open, filtering the file list; ends when the Owner closes, picks a result or opens again",
+      "on": {
+        "OPEN_JUMP": {
+          "target": "listing"
+        },
+        "OPEN_GREP": {
+          "target": "grep"
+        },
+        "CLOSE": {
+          "target": "closed"
+        }
+      }
+    },
+    "grep": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "full-text search; ends when the Owner closes, picks a result or opens quick open",
+      "on": {
+        "OPEN_JUMP": {
+          "target": "listing"
+        },
+        "CLOSE": {
+          "target": "closed"
+        }
+      }
+    }
+  }
+}

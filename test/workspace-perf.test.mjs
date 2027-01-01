@@ -8,6 +8,8 @@ import test from 'node:test'
 import { promisify } from 'node:util'
 import { runWorkspaceWorkerOp } from '../src/workspace/fs-worker.mjs'
 import { WORKSPACE_PANEL_JS } from '../src/workspace/panel-client.mjs'
+import { createRunner } from '../src/diagrams/runner.mjs'
+import domPatchMachine from '../src/workspace/dom-patch.machine.json' with { type: 'json' }
 
 const execFile = promisify(execFileCb)
 
@@ -79,10 +81,10 @@ test('quick open past the 20,000-name cap: the list says it is truncated and the
 })
 
 test('dom_patch: asks once after the first snapshot, applies a fitting patch, asks for a full snapshot once on a bad one', () => {
-  const src = /function receiveDom[\s\S]*?\n\}\n[\s\S]*?function patchedHtml[\s\S]*?\n\}\n/.exec(WORKSPACE_PANEL_JS)[0]
+  const src = /function createMirror[\s\S]*?function patchedHtml[\s\S]*?\n\}\n/.exec(WORKSPACE_PANEL_JS)[0]
   const sent = [], applied = []
-  const receive = new Function('sendBrowserWs', 'applyDomSnapshot', src + '; return receiveDom')(m => sent.push(m), m => applied.push(m.html))
-  const mirror = { base: null, asked: false, resync: false }
+  const [receive, createMirror] = new Function('sendBrowserWs', 'applyDomSnapshot', 'createRunner', 'domPatchMachine', src + '; return [receiveDom, createMirror]')(m => sent.push(m), m => applied.push(m.html), createRunner, domPatchMachine)
+  const mirror = createMirror()
   receive(mirror, { type: 'dom_snapshot', seq: 1, html: '<p>12:00</p>' })
   receive(mirror, { type: 'dom_patch', seq: 2, baseSeq: 1, prefix: 6, suffix: 5, insert: '1' })
   assert.deepEqual(applied, ['<p>12:00</p>', '<p>12:10</p>'])

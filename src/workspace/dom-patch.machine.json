@@ -1,0 +1,74 @@
+{
+  "id": "workspace-dom-patch",
+  "version": "1",
+  "initial": "fresh",
+  "states": {
+    "fresh": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a new socket: ends with the first full snapshot, or a patch that does not fit",
+      "on": {
+        "SNAPSHOT": {
+          "target": "following",
+          "actions": [
+            {
+              "type": "askPatches"
+            }
+          ]
+        },
+        "MISFIT": {
+          "target": "early",
+          "actions": [
+            {
+              "type": "askFull"
+            }
+          ]
+        }
+      }
+    },
+    "early": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a patch came before any full snapshot and one was asked for; ends when it arrives",
+      "on": {
+        "SNAPSHOT": {
+          "target": "following",
+          "actions": [
+            {
+              "type": "askPatches"
+            }
+          ]
+        }
+      }
+    },
+    "following": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "patches were asked for; ends when one does not fit",
+      "on": {
+        "MISFIT": {
+          "target": "resyncing",
+          "actions": [
+            {
+              "type": "askFull"
+            }
+          ]
+        }
+      }
+    },
+    "resyncing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a full snapshot was asked for, once; ends when it arrives",
+      "on": {
+        "SNAPSHOT": {
+          "target": "following"
+        }
+      }
+    }
+  }
+}

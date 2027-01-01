@@ -1,3 +1,6 @@
+import { createRunner } from '../src/diagrams/runner.mjs'
+import textRowMachine from '../src/workspace/text-row.machine.json' with { type: 'json' }
+import touchMachine from '../src/workspace/touch.machine.json' with { type: 'json' }
 import assert from 'node:assert/strict'
 import { execFile as execFileCb } from 'node:child_process'
 import { once } from 'node:events'
@@ -108,7 +111,7 @@ test('Bot内部リスナーからのワークスペースAPIアクセスは全�
   assert.match(await panelHtml.text(), /id="toggleSidebarBtn"/)
 
   // The state machine runner the page imports, under the panel cookie and CSP
-  for (const name of ['runner.mjs', 'definition.mjs', 'xstate/xstate.esm.js', 'machines/rtc.mjs', 'machines/render-mode.mjs', 'machines/view.mjs']) {
+  for (const name of ['runner.mjs', 'definition.mjs', 'xstate/xstate.esm.js', 'machines/rtc.mjs', 'machines/render-mode.mjs', 'machines/view.mjs', 'machines/text-row.mjs', 'machines/search.mjs', 'machines/touch.mjs', 'machines/composition.mjs', 'machines/dom-patch.mjs']) {
     const script = await fetch(`${ownerBase}/api/workspace/panel/${name}`, { headers: { cookie: cookiePair } })
     assert.equal(script.status, 200, name)
     assert.match(script.headers.get('content-security-policy'), /script-src 'self'/)
@@ -627,7 +630,7 @@ test('映像ビューの指: 動けばwheel、動かなければクリック、�
   const src = js.match(/const bindLive = el => \{[\s\S]*?\n  \}\n  bindLive\(canvas\)/)[0].replace(/\n  bindLive\(canvas\)$/, '')
   const sent = [], on = {}
   const el = { addEventListener: (type, fn) => { on[type] = fn }, focus() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 300 }) }
-  new Function('canvas', 'sendBrowserWs', 'keysLive', src + '\nreturn bindLive')({ width: 800, height: 600 }, msg => sent.push(msg), () => false)(el)
+  new Function('canvas', 'sendBrowserWs', 'keysLive', 'createRunner', 'touchMachine', src + '\nreturn bindLive')({ width: 800, height: 600 }, msg => sent.push(msg), () => false, createRunner, touchMachine)(el)
   const fire = (type, x, y, pointerType = 'touch', pointerId = 1) => on[type]?.({ clientX: x, clientY: y, pointerType, pointerId })
   const take = () => sent.splice(0).map(m => m.type === 'wheel' ? ['wheel', m.deltaX, m.deltaY] : [m.action, m.x, m.y])
 
@@ -663,9 +666,10 @@ test('文字送信の行: 頼むまで隠し、指の端末の映像では「文
   const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
   const src = js.match(/function syncTextBar\(\) \{[\s\S]*?\n\}\n/)[0]
   const run = ({ session = 's1', textBar = false, mode = 'video', coarse = true } = {}) => {
-    const els = {}, state = { browserSessionId: session, textBar }
-    new Function('state', '$', 'dom', 'globalThis', 'syncKeys', src + 'syncTextBar()')(state, id => els[id] ??= { style: {} }, { mode }, { matchMedia: () => ({ matches: coarse }) }, () => {})
-    return [els.textBar.style.display === '', els.textBarBtn.style.display === '', els.textBarToggle.disabled, state.textBar]
+    const els = {}, state = { browserSessionId: session }, textRow = createRunner(textRowMachine)
+    if (textBar) textRow.send({ type: 'SHOW' })
+    new Function('state', '$', 'dom', 'globalThis', 'syncKeys', 'textRow', src + 'syncTextBar()')(state, id => els[id] ??= { style: {} }, { mode }, { matchMedia: () => ({ matches: coarse }) }, () => {}, textRow)
+    return [els.textBar.style.display === '', els.textBarBtn.style.display === '', els.textBarToggle.disabled, textRow.value === 'shown']
   }
   assert.deepEqual(run(), [false, true, false, false])
   assert.deepEqual(run({ textBar: true }), [true, false, false, true])

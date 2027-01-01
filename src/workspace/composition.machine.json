@@ -1,0 +1,29 @@
+{
+  "id": "workspace-composition",
+  "version": "1",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when an input method starts composing on the key sink",
+      "on": {
+        "START": {
+          "target": "composing"
+        }
+      }
+    },
+    "composing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "keys and input belong to the input method; ends when the composition ends (confirmed, or the sink is blurred)",
+      "on": {
+        "END": {
+          "target": "idle"
+        }
+      }
+    }
+  }
+}
