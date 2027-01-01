@@ -192,7 +192,7 @@ public sealed class AccountCard : StackPanel
     private static Control Links()
     {
         var links = new List<Control>();
-        foreach (var (label, url) in new[] { (AndroidStrings.PhoneSettingsPage_About_Terms, SettingsWindow.TermsUrl), (AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_8, SettingsWindow.PrivacyPolicyUrl), (LinuxStrings.SettingsPages_BillingPage_4, SettingsWindow.SupportUrl) })
+        foreach (var (label, url) in new[] { (AndroidStrings.PhoneSettingsPage_About_Terms, LocalFormText.TermsUrl), (AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_8, LocalFormText.PrivacyUrl), (LinuxStrings.SettingsPages_BillingPage_4, LocalFormText.SupportUrl) })
         {
             var link = Capsule(label, Brushes.Transparent, Muted, 8, 12, new Thickness(0, 6)); link.FontWeight = FontWeight.Normal; link.Click += (_, _) => ExternalLink.Launch(new Uri(url)); links.Add(link);
         }

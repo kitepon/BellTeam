@@ -21,6 +21,21 @@ public sealed class LocalFormTests
         Assert.Equal("スマホの返事を待っています（" + end.ToLocalTime().ToString("H:mm") + "まで）", LocalFormText.WaitingUntil(end));
     }
 
+    [Theory]
+    [InlineData("ja", "https://kitepon.dev/")]
+    [InlineData("en", "https://kitepon.dev/en/")]
+    [InlineData("de", "https://kitepon.dev/en/")]
+    public void LegalPagesOpenInTheAppsLanguage(string language, string site)
+    {
+        var before = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo(language);
+            Assert.Equal((site + "apps/bellteam/terms/", site + "apps/bellteam/privacy/", site + "support/"), (LocalFormText.TermsUrl, LocalFormText.PrivacyUrl, LocalFormText.SupportUrl));
+        }
+        finally { System.Globalization.CultureInfo.CurrentUICulture = before; }
+    }
+
     [Fact]
     public void EveryFailureLineIsTheTablesByLibraryCodeAndAnUnknownCodeSaysItself()
     {

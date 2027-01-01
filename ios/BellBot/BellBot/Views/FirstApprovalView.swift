@@ -169,9 +169,9 @@ struct AccountStatusLines: View {
 struct LegalLinks: View {
     var body: some View {
         HStack(spacing: 16) {
-            Link("利用規約", destination: BillingStore.configuration.termsUrl)
-            Link("プライバシー方針", destination: BillingStore.configuration.privacyPolicyUrl)
-            Link("サポート", destination: BillingStore.configuration.supportUrl)
+            Link("利用規約", destination: AppLanguage.sitePage(BillingStore.configuration.termsUrl))
+            Link("プライバシー方針", destination: AppLanguage.sitePage(BillingStore.configuration.privacyPolicyUrl))
+            Link("サポート", destination: AppLanguage.sitePage(BillingStore.configuration.supportUrl))
         }.font(.footnote)
     }
 }

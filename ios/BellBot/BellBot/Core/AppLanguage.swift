@@ -27,6 +27,17 @@ enum AppLanguage {
     static var locale: Locale { selected().map { Locale(identifier: $0) } ?? .current }
     static var isJapanese: Bool { locale.language.languageCode?.identifier == "ja" }
 
+    /// The language the screens really show: the pick, or the localization the bundle chose at launch.
+    static var shown: String { selected() ?? Bundle.main.preferredLocalizations.first ?? "ja" }
+
+    /// A kitepon.dev page for the shown language: Japanese at the address as given, every other language under /en/ (no other exists).
+    static func sitePage(_ url: URL, shown: String = AppLanguage.shown) -> URL {
+        guard Locale(identifier: shown).language.languageCode?.identifier != "ja" else { return url }
+        var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)!
+        parts.path = "/en" + parts.path
+        return parts.url!
+    }
+
     /// Points string lookups at the chosen .lproj and tells the screens to rebuild. Called at launch and on every pick.
     @MainActor static func applyLive() {
         LiveBundle.install(selected())

@@ -54,7 +54,7 @@ public sealed class PhoneSettingsPage : ScrollViewer
         billing.Children.Add(Text(AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_7, 14, Muted, null, new Thickness(0, 14, 0, 6)));
         // F14: no PurchaseEntry here: its sentence sends the person to buy on an Apple device, and this phone buys through the Google Play card above.
         var notice = new StackPanel();
-        billing.Children.Add(Link(AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_8, SettingsWindow.PrivacyPolicyUrl, notice)); billing.Children.Add(Link(AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_9, SettingsWindow.SupportUrl, notice)); billing.Children.Add(notice);
+        billing.Children.Add(Link(AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_8, BellTeam.Core.LocalFormText.PrivacyUrl, notice)); billing.Children.Add(Link(AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_9, BellTeam.Core.LocalFormText.SupportUrl, notice)); billing.Children.Add(notice);
         column.Children.Add(Card(billing));
 
         column.Children.Add(SettingsLanguage.Section(new SettingsStore(SettingsStore.UserDirectory)));
@@ -66,7 +66,7 @@ public sealed class PhoneSettingsPage : ScrollViewer
         about.Children.Add(Text(AndroidStrings.PhoneSettingsPage_About_Operator, 13, Muted, null, new Thickness(0, 12, 0, 2))); about.Children.Add(Text(SettingsWindow.OperatorName, 15, Ink));
         about.Children.Add(Text(AndroidStrings.PhoneSettingsPage_About_Contact, 13, Muted, null, new Thickness(0, 12, 0, 2))); about.Children.Add(Text(SettingsWindow.ContactAddress, 15, Ink));
         var aboutNotice = new StackPanel();
-        about.Children.Add(Link(AndroidStrings.PhoneSettingsPage_About_Terms, SettingsWindow.TermsUrl, aboutNotice)); about.Children.Add(Link(AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_8, SettingsWindow.PrivacyPolicyUrl, aboutNotice)); about.Children.Add(aboutNotice);
+        about.Children.Add(Link(AndroidStrings.PhoneSettingsPage_About_Terms, BellTeam.Core.LocalFormText.TermsUrl, aboutNotice)); about.Children.Add(Link(AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_8, BellTeam.Core.LocalFormText.PrivacyUrl, aboutNotice)); about.Children.Add(aboutNotice);
         column.Children.Add(Card(about));
 
         Content = column;
