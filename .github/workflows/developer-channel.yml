@@ -1,5 +1,5 @@
 # Every merge to main builds the parts it changed and offers them on the candidate channel, which only the Owner's server
-# and the labs read (docs/deploy-commercial.md). Customers get a version only by promote_tag on publish-update-catalog.yml.
+# and the labs read (docs/deploy-commercial.md). Customers get a version only through promote-update-catalog.yml.
 name: Developer channel
 
 on:
