@@ -1,0 +1,79 @@
+{
+  "id": "linux-pending-entry",
+  "version": "1",
+  "type": "parallel",
+  "states": {
+    "add": {
+      "initial": "none",
+      "states": {
+        "none": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "no add waits; ends when the paying device answers this device",
+          "on": {
+            "ADDED": {
+              "target": "kept"
+            }
+          }
+        },
+        "kept": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "pending-add.json holds the signed add; ends when a body connection sends it (taken or dead), the file cannot be read, or the person signs out or deletes the account",
+          "on": {
+            "ADDED": {
+              "target": "kept"
+            },
+            "SETTLED": {
+              "target": "none"
+            },
+            "UNREADABLE": {
+              "target": "none"
+            },
+            "FORGOTTEN": {
+              "target": "none"
+            }
+          }
+        }
+      }
+    },
+    "start": {
+      "initial": "none",
+      "states": {
+        "none": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "no parent start waits; ends when the person presses the parent button and Play holds the purchase (Android only)",
+          "on": {
+            "PARENT_PRESSED": {
+              "target": "asked"
+            }
+          }
+        },
+        "asked": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "start-parent waits for a body connection; ends when the entry is read or made, an add takes its place, or the person signs out or deletes the account",
+          "on": {
+            "ENTERED": {
+              "target": "none"
+            },
+            "ADDED": {
+              "target": "none"
+            },
+            "SETTLED": {
+              "target": "none"
+            },
+            "FORGOTTEN": {
+              "target": "none"
+            }
+          }
+        }
+      }
+    }
+  }
+}

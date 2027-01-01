@@ -12,7 +12,7 @@
 契約の入口と出口（詳細は[Linuxアーキテクチャ](../../../linux-architecture.md)）。
 - **起動順とAI利用の門（login-billing 1.76 D1.5、Windowsと同じ。LinuxとAndroid共通）：** アカウントの画面は下の表の時だけ出る。AIを使う操作は、そのたびに`Workspace.EnsureAiAsync`が判定する（表は[Windowsアーキテクチャ](../../../windows-architecture.md)の「AI利用の門」。`Workspace.Paid`はLinuxが`!NeedsAccount()`、Androidが`AccountStore.Paid()`＝記録した期間またはこの端末のPlayの購入）。
 
-  | 状態 × 出来事 | 次 |
+  | 条件 | 画面と動き |
   |---|---|
   | 起動／アカウント削除後、保存済みサーバーなし、未購読 | アカウントの画面（サーバーの用意の説明と「購読なしで続ける」）→どちらの出口もサーバー画面 |
   | 起動、保存済みサーバーあり、または購読中（公開ソースのビルドは購読中と同じ） | そのまま接続／サーバー画面 |
@@ -21,7 +21,7 @@
   | 未購読で送信などAIを使う操作（初回設定中の案内役は除く） | 何も送らず「購読はまだありません。」、下書きは残る |
 
   画面の購読が有効になると「購読なしで続ける」「読み取り専用」は消え、「サーバーにつなぐ」だけになる。関門にはサインインが残る間だけサインアウトと「アカウントを削除」を置く。
-- **子端末の取り消し（F9）：** 入口は本体の `/api/device-roles`（`keys/accept`・`keys/me`）。状態の所有者は`LinuxAccountStore`（鍵 `BellTeam.DeviceRoles`、保留の add は `pending-add.json`）。本体接続のたびに保留の add を送り、自分の項目を読む。401 `not_signed_in` で受けた返事が残っていれば「親にほかの端末としてサインアウトされた」ので、`SignOutLocal` して最初の画面へ戻る（1回だけ。返事が無い端末は未登録のまま閲覧・書き出しを使える）。読み取りは`DeviceRoleCard.ReadEntryAsync`（Androidと共有、状態の表は[modules/android](../android/README.md)）。保留の add が二度と通らない答え（`time_off`・`add_used`・`add_invalid`・`add_not_yours`・`signer_not_parent`）なら add を消し、最初の画面へ戻る時はその理由を一度だけ出す。それ以外の失敗は add を残して次の接続で送る。サインアウトとアカウント削除でも add を消す。
+- **子端末の取り消し（F9）：** 入口は本体の `/api/device-roles`（`keys/accept`・`keys/me`）。状態の所有者は`LinuxAccountStore`（鍵 `BellTeam.DeviceRoles`、保留の add は `pending-add.json`）。本体接続のたびに保留の add を送り、自分の項目を読む。401 `not_signed_in` で受けた返事が残っていれば「親にほかの端末としてサインアウトされた」ので、`SignOutLocal` して最初の画面へ戻る（1回だけ。返事が無い端末は未登録のまま閲覧・書き出しを使える）。読み取りは`DeviceRoleCard.ReadEntryAsync`（Androidと共有、読み取りの決まりは[modules/android](../android/README.md)）。保留の add が二度と通らない答え（`time_off`・`add_used`・`add_invalid`・`add_not_yours`・`signer_not_parent`）なら add を消し、最初の画面へ戻る時はその理由を一度だけ出す。それ以外の失敗は add を残して次の接続で送る。サインアウトとアカウント削除でも add を消す。
 - **鍵穴の接続先（F8）：** login-billing 0.31.13（契約1.76 §11.8）で、https と、loopback・私設LAN（RFC1918・リンクローカル・`.local`）の http。ほかの http はライブラリが `bad_request` で拒む。
 - **Cloudflare Accessのログイン（F11）：** システムブラウザと cloudflared 標準の転送サービス（`login.cloudflareaccess.org/transfer/<公開鍵>` のポーリング、NaCl箱の復号）。loopbackの受け口も埋め込みブラウザも使わない。`app_token` を `CF_Authorization` として0600のファイルに保つ（`DesktopAccessSession`）。
 - **端末ごとの文言：** 引き継ぎ画面は「どちらのアカウントでサインインしますか」（AppleまたはGoogle）、QRの有効期限を出し、待つ間は「確認しています」を出さない（F4）。最初の画面に規約・プライバシー・サポートのリンクを置く（F5）。入力欄はURL用の `TextInputOptions`（F13）。

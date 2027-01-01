@@ -91,12 +91,15 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     private bool syncingComposer, listQueued;
     // Tablet two-pane (docs/architecture/modules/android): the same controls, placed by margin and width; none moves to another parent.
     private bool wide;
+    // phone-detail.machine.json: which page is over the list.
+    private readonly StateMachineRunner detail;
     private readonly Border welcome = new() { Background = BellTheme.ConversationBackground, IsVisible = false };
     private Button back = null!, settingsBack = null!;
 
     public PhoneShell(bool reopenSettings = false)
     {
         this.reopenSettings = reopenSettings;
+        detail = new(LinuxMachines.Load("phone-detail"), new() { Guards = new Dictionary<string, Func<System.Text.Json.Nodes.JsonObject, System.Text.Json.JsonElement?, bool>> { ["oneColumn"] = (_, _) => !wide } });
         model = new LinuxWorkspace(origin => new BellApi(origin, cookies: access.Cookies) { SessionToken = tokens.Load(origin) }, access.PrepareAsync);
         model.Paid = AccountStore.Paid; AccountStore.Foreground += RefreshEntitlement;
         AccountStore.Revoked = () => Dispatcher.UIThread.Post(() => _ = BeginAfterAccountAsync(forceGate: true));
@@ -271,7 +274,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
             else if (sheetLayer.IsVisible) { if (sheetSaving?.DismissPopup() != true) CloseSheet(); e.Handled = true; }
             else if (pages.Count != 0) { GoBackPage(); e.Handled = true; }
             else if (startupHost.IsVisible && startupHost.Child is AccountGate gate && gate.GoBack()) e.Handled = true;
-            else if (settingsPage.IsVisible || conversationPage.IsVisible && !wide) { ShowList(); e.Handled = true; }
+            else { var from = Detail; detail.Send("BACK"); if (Detail != from) { ApplyDetail(); e.Handled = true; } }
         };
         if (pane is not null) pane.StateChanged += lift;
         if (insets is not null) insets.SafeAreaChanged += drop;
@@ -323,7 +326,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         if (approvalBox is { } device) try { await device.DeleteLocalAsync(); } catch (Exception error) { failed.Add(AndroidStrings.PhoneShell_DeleteAccountAsync_2, error, (error as Kitepon.LoginBilling.LoginBillingException)?.Status ?? 0); }
         try { AccountStore.Local?.SignOutLocal(); } catch (Exception error) { failed.Add(AndroidStrings.PhoneShell_DeleteAccountAsync_3, error); }
         if (failed.Any) { ShowDeletionResult(AccountDeletionText.FailedTitle, failed.Text); return; }
-        AccountStore.StartRequested = false; AccountStore.PendingAdd = null;
+        AccountStore.Entry.Send("FORGOTTEN");
         CloseAllPages();
         if (model.Server is { Length: > 0 } server && Uri.TryCreate(server, UriKind.Absolute, out _)) tokens.Clear(ServerOrigin.Parse(server));
         access.SignOut();
@@ -563,8 +566,15 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     }
     private void CloseGallery() { galleryLayer.Children.Clear(); galleryLayer.IsVisible = false; }
 
-    private void ShowList() { conversationPage.IsVisible = false; settingsPage.IsVisible = false; EndSettings(); UpdateViewing(); }
-    private void ShowConversation() { settingsPage.IsVisible = false; conversationPage.IsVisible = true; EndSettings(); UpdateViewing(); }
+    private string Detail => (string)detail.Value!;
+    private void ShowList() { detail.Send("LIST"); ApplyDetail(); }
+    private void ShowConversation() { detail.Send("CONVERSATION"); ApplyDetail(); }
+    private void ApplyDetail()
+    {
+        conversationPage.IsVisible = Detail == "conversation"; settingsPage.IsVisible = Detail == "settings";
+        if (Detail != "settings") EndSettings();   // a hidden approve panel must not take a join link
+        UpdateViewing();
+    }
     // A page may refuse to close (the settings window while it works): the conversation and the selection then stay, as in the Linux window.
     private bool ClearPages()
     {
@@ -627,7 +637,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         EndSettings();
         settingsLife = CancellationTokenSource.CreateLinkedTokenSource(model.ConnectionToken);
         settingsBody = new PhoneSettingsPage(model, access, tokens, () => ShowStartup(StartupPhase.Setup), async () => { var end = HomeSessionEnd.Begin(model, tokens); await PushRegistration.UnregisterAsync(model); if (await end.EndAsync()) { access.SignOut(); ShowList(); model.SignOut(); } }, ShowDetailedSettings, settingsLife.Token); Grid.SetRow(settingsBody, 1); settingsBody.MaxWidth = 720; settingsPage.Children.Add(settingsBody);
-        conversationPage.IsVisible = false; settingsPage.IsVisible = true; UpdateViewing();
+        detail.Send("SETTINGS"); ApplyDetail();
     }
     // The page's reads end when it is left.
     private void EndSettings() { settingsLife?.Cancel(); settingsLife = null; if (settingsBody is not null) { settingsPage.Children.Remove(settingsBody); settingsBody = null; } }
