@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Nie udało się odczytać listy harmonogramów.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Nie udało się odczytać ustawień funkcji dodatkowych. Sprawdź połączenie i uwierzytelnienie.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Nie udało się potwierdzić zapisania i zastosowania ustawień. Zamknij ekran i sprawdź aktualny stan.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Najpierw wpisz klucz lub inną wymaganą wartość, a potem włącz.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>Wartość ma nieprawidłowy format. Sprawdź skopiowany tekst i wpisz ją ponownie.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>Serwer odrzucił to ustawienie, więc nie zostało zapisane.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}.{0} ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Nie można przekształcić strefy czasowej tego komputera na nazwę regionu (np. Asia/Tokyo).</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Brak następnego terminu</value></data>

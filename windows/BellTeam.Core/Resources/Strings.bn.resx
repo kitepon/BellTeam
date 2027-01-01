@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Schedule তালিকা পড়া যায়নি।</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>অতিরিক্ত ফিচারের সেটিংস পড়া যায়নি।সংযোগ ও প্রমাণীকরণ যাচাই করুন।</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>সেটিংস সংরক্ষণ ও প্রয়োগের ফল যাচাই করা যায়নি।বন্ধ করে সর্বশেষ অবস্থা দেখুন।</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>আগে কী বা অন্য প্রয়োজনীয় মান লিখুন, তারপর এটি চালু করুন।</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>মানটির ফরম্যাট ঠিক নয়। কপি করা লেখা যাচাই করে আবার লিখুন।</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>সার্ভার এই সেটিংটি গ্রহণ করেনি, তাই সংরক্ষণ হয়নি।</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}/{0} ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>এই PC-এর টাইমজোনকে অঞ্চল নামে (যেমন: Asia/Tokyo) রূপান্তর করা যায়নি।</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>পরের সময় অনির্ধারিত</value></data>

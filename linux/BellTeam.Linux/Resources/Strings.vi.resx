@@ -1282,4 +1282,8 @@ Tôi muốn thiết lập cái này</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Đã xảy ra lỗi tại nơi lưu</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Kiểm tra trước khi bắt đầu</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Đồng ý và bắt đầu</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>Sau khi đăng nhập, khi xuất hiện trang không mở được, hãy sao chép toàn bộ địa chỉ của trang.</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Dán toàn bộ địa chỉ của trang đó</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Dán toàn bộ địa chỉ trang</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Gửi địa chỉ</value></data>
 </root>

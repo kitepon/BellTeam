@@ -1274,4 +1274,8 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Säilytysaika-asetuksia ei voi lukea</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>Tallennuskohteessa tapahtui virhe</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Mitään ei poisteta ennen kuin valitset tavan ja tallennat sen.</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>Kun kirjautumisen jälkeen näkyy sivu, joka ei avaudu, kopioi sen koko osoite.</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Liitä sivun koko osoite</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Liitä sivun koko osoite</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Lähetä osoite</value></data>
 </root>

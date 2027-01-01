@@ -32,7 +32,9 @@ public sealed partial class SettingsWindow
         try
         {
             if (selected != SettingsPage.Terminals || !inSubPage) await SelectAsync(SettingsPage.Terminals);
-            var option = new HarnessAuthenticationOption(harnessId, BotProfileText.HarnessName(harnessId), 0, null);
+            // The terminal's list row carries the terms whether or not the terminal answers; a status read alone would leave the start without them.
+            var rows = await new HarnessAuthenticationApi(workspace.Management.Api).ListAsync(Token, terminalId);
+            var option = new HarnessAuthenticationOption(harnessId, BotProfileText.HarnessName(harnessId), 0, null, StartTerms: rows.Harnesses.FirstOrDefault(row => row.Id == harnessId)?.StartTerms);
             await OpenLoginAsync(option, null, $"{option.Name} ({terminalId})", null, null, false, terminalId);
         }
         catch (OperationCanceledException) when (Token.IsCancellationRequested) { }

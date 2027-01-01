@@ -1282,4 +1282,8 @@
   <data name="Retention_failed" xml:space="preserve"><value>गंतव्य पर त्रुटि हुई</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>शुरू करने से पहले देख लें</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>सहमत होकर शुरू करें</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>लॉगिन के बाद न खुलने वाला पेज दिखे, तो उसका पूरा पता कॉपी करें।</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. उस पेज का पूरा पता पेस्ट करें</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>पेज का पूरा पता पेस्ट करें</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>पता भेजें</value></data>
 </root>

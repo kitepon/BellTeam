@@ -54,18 +54,25 @@ internal sealed class AuthenticationGuide : StackPanel
         Children.Clear();
         var ui = auth.AuthUi; var stage = ui?.Stage;
         var broken = auth.Status == "failed" || stage == "failed";
+        // OpenCode's Google sign-in ends on a 127.0.0.1 page that does not open: the reply is that address, and the server's sentence says so.
+        var pastes = harness == SeatControlApi.OpenCodeId;
+        // auth.Message is the server's localized sentence; auth_ui.message is Aiterm's English one.
+        var note = pastes ? auth.Message ?? ui?.Message : null;
+        if (!string.IsNullOrEmpty(note)) Children.Add(MacUi.Text(note, 13, MacUi.Ink));
+        var hint = pastes ? AppStrings.AuthGuide_AddressPrompt : AppStrings.AuthGuide_CodePrompt;
+        codeHint.Text = hint; System.Windows.Automation.AutomationProperties.SetName(code, hint);
         var url = ui?.OfficialUrl ?? Https(auth.Url);
         var userCode = ui?.UserCode ?? auth.UserCode;
         if (!broken && stage is "paste_code" or "device_code" or "open_url" or "waiting" or "select" or "complete")
         {
-            if (serverText && Lead(stage) is { } lead) Children.Add(MacUi.Text(lead, 13, MacUi.Muted));
+            if (!pastes && serverText && Lead(stage) is { } lead) Children.Add(MacUi.Text(lead, 13, MacUi.Muted));
             switch (stage)
             {
                 case "paste_code":
-                    Heading(AppStrings.AuthGuide_Step1Open); Children.Add(MacUi.Text(AppStrings.AuthGuide_Step1Caption, 12, MacUi.Muted, margin: new Thickness(0, 4, 0, 0)));
+                    Heading(AppStrings.AuthGuide_Step1Open); Children.Add(MacUi.Text(pastes ? AppStrings.AuthGuide_AddressCopy : AppStrings.AuthGuide_Step1Caption, 12, MacUi.Muted, margin: new Thickness(0, 4, 0, 0)));
                     OpenPage(url, true);
-                    Heading(AppStrings.AuthGuide_Step2Paste);
-                    if (replyable) Code(ui!, sending);
+                    Heading(pastes ? AppStrings.AuthGuide_AddressPasteTitle : AppStrings.AuthGuide_Step2Paste);
+                    if (replyable) Code(ui!, sending, pastes ? AppStrings.AuthGuide_AddressSubmit : AppStrings.HarnessAuthenticationWindow_Render_16);
                     break;
                 case "device_code":
                     Heading(AppStrings.AuthGuide_Step1Code); UserCode(userCode);
@@ -93,7 +100,7 @@ internal sealed class AuthenticationGuide : StackPanel
             if (url is not null) OpenPage(url, false);
             UserCode(userCode);
             var reason = broken || stage == "unavailable" && auth.Terminal is null || ui is null && auth.Terminal is null ? ui?.Message ?? auth.Message : null;
-            if (serverText && !string.IsNullOrEmpty(reason)) Children.Add(MacUi.Text(reason, 12, MacUi.Ink, margin: new Thickness(0, 12, 0, 0)));
+            if (!pastes && serverText && !string.IsNullOrEmpty(reason)) Children.Add(MacUi.Text(reason, 12, MacUi.Ink, margin: new Thickness(0, 12, 0, 0)));
         }
         if (auth.Terminal is null) return;
         pane.Show(auth);
@@ -142,7 +149,7 @@ internal sealed class AuthenticationGuide : StackPanel
         });
         button.Margin = new Thickness(0, 8, 0, 0); System.Windows.Automation.AutomationProperties.SetAutomationId(button, id); return button;
     }
-    private void Code(AuthenticationUi ui, bool sending)
+    private void Code(AuthenticationUi ui, bool sending, string sendLabel)
     {
         var row = new DockPanel { Margin = new Thickness(0, 10, 0, 0) };
         var paste = MacUi.Bordered(AppStrings.AuthGuide_Paste, () =>
@@ -154,7 +161,7 @@ internal sealed class AuthenticationGuide : StackPanel
         DockPanel.SetDock(paste, Dock.Right); row.Children.Add(paste);
         var field = new Grid(); code.IsEnabled = !locked; codeHint.Visibility = code.Password.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         field.Children.Add(code); field.Children.Add(codeHint); row.Children.Add(field); Children.Add(row);
-        send = MacUi.Primary(sending ? AppStrings.HarnessAuthenticationWindow_Render_15 : AppStrings.HarnessAuthenticationWindow_Render_16, () =>
+        send = MacUi.Primary(sending ? AppStrings.HarnessAuthenticationWindow_Render_15 : sendLabel, () =>
         {
             var value = Line(code.Password); if (value.Length == 0) return;
             code.Clear(); _ = submit(ui, value);

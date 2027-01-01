@@ -1274,4 +1274,8 @@
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>保存期間の設定を読めません</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>保存先でエラーが起きました</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>方式を選んで保存するまで、何も消しません。</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>ログイン後に開けなくなるページが出たら、そのページのアドレスを全部コピーしてください。</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. そのページのアドレス全体を貼り付け</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>ページのアドレス全体を貼り付け</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>アドレスを送る</value></data>
 </root>

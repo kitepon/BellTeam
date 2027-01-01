@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Schedule listesi okunamadı.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Ek özellik ayarları okunamadı. Bağlantı ve kimlik doğrulamayı kontrol edin.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Ayarların kaydedilip uygulandığı doğrulanamadı. Kapatıp güncel durumu kontrol edin.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Önce anahtarı veya gerekli değeri girin, sonra açın.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>Değerin biçimi doğru değil. Kopyaladığınızı kontrol edip yeniden girin.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>Sunucu bu ayarı reddetti, bu yüzden kaydedilmedi.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}.{0} ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Bu PC'nin saat dilimi bölge adına (örn. Asia/Tokyo) dönüştürülemiyor.</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Sonraki belirsiz</value></data>

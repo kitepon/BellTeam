@@ -41,6 +41,21 @@ public sealed class GuidedAuthTests
         return Task.CompletedTask;
     });
 
+    // OpenCode: the reply is the page address, and a login nobody started shows no wait for the browser.
+    [Theory]
+    [InlineData("blocked", "waiting", false)]
+    [InlineData("waiting", "waiting", true)]
+    [InlineData("waiting", "paste_code", false)]
+    public Task TheBrowserWaitShowsOnlyForARunningLoginAndOpenCodeAsksForTheAddress(string status, string stage, bool waits) => Ui.Run(() =>
+    {
+        var panel = new GuidedAuthPanel(_ => { }, (_, _) => { }, (_, _) => Task.CompletedTask, _ => Task.CompletedTask, _ => { }) { PastesAddress = true };
+        panel.Update(State(status, stage, terminal: true), enabled: true, canReply: true);
+        var shown = panel.GetLogicalDescendants().OfType<TextBlock>().Select(text => text.Text).ToArray();
+        Assert.Equal(waits, shown.Contains(LinuxStrings.GuidedAuth_WaitingBrowser));
+        if (stage == "paste_code") Assert.Superset(new HashSet<string?> { LinuxStrings.GuidedAuth_AddressCopy, LinuxStrings.GuidedAuth_AddressPasteTitle }, shown.ToHashSet());
+        return Task.CompletedTask;
+    });
+
     [Theory]
     [InlineData("server-installation.md", "## 自分で進める")]
     [InlineData("server-installation.en.md", "## Set It Up Yourself")]

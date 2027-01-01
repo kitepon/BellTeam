@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Zeitpläne konnten nicht geladen werden.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Die Einstellungen der Zusatzfunktionen konnten nicht geladen werden. Prüfen Sie Verbindung und Anmeldung.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Das Ergebnis des Speicherns und Übernehmens konnte nicht geprüft werden. Schließen Sie die Ansicht und prüfen Sie den aktuellen Stand.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Geben Sie zuerst den Schlüssel oder den erforderlichen Wert ein und schalten Sie dann ein.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>Der Wert hat nicht das richtige Format. Prüfen Sie das Kopierte und geben Sie ihn erneut ein.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>Der Server hat diese Einstellung abgelehnt, sie wurde nicht gespeichert.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}.{0}. ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Die Zeitzone dieses PCs kann nicht in einen Regionsnamen wie Asia/Tokyo umgewandelt werden.</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Nächster Lauf offen</value></data>

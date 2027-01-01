@@ -71,6 +71,16 @@ public sealed class PlanningApi(BellApi api)
             var result = await api.WriteAsync<JsonElement>(HttpMethod.Patch, "/api/settings/" + Uri.EscapeDataString(id), body, token);
             return FeatureSetting.Read(result.GetProperty("setting"));
         }
+        // A 4xx is the server's answer, not an unknown result. The sentence is chosen by code: the server's own text or code can hold the entered secret.
+        catch (BellApiException refusal) when ((int?)refusal.Status is >= 400 and < 500)
+        {
+            throw new BellApiException(refusal.Code switch
+            {
+                "FEATURE_UNCONFIGURED" => CoreStrings.PlanningApi_SaveFeature_Unconfigured,
+                "FEATURE_VALUE_INVALID" => CoreStrings.PlanningApi_SaveFeature_ValueInvalid,
+                _ => CoreStrings.PlanningApi_SaveFeature_Refused,
+            }, refusal.Status);
+        }
         catch (Exception) { throw new BellApiException(CoreStrings.PlanningApi_SaveFeatureAsync_1); }
     }
 }

@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Seznam plánů se nepodařilo načíst.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Nastavení doplňkových funkcí se nepodařilo načíst. Zkontrolujte připojení a ověření.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Výsledek uložení a použití nastavení nelze ověřit. Zavřete okno a zkontrolujte aktuální stav.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Nejprve zadejte klíč nebo jinou povinnou hodnotu a pak funkci zapněte.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>Hodnota nemá správný formát. Zkontrolujte, co jste zkopírovali, a zadejte ji znovu.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>Server toto nastavení odmítl, takže se neuložilo.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}. {0}. ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Časové pásmo tohoto počítače nelze převést na název oblasti (např. Asia/Tokyo).</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Další termín neurčen</value></data>

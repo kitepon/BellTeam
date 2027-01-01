@@ -1274,4 +1274,8 @@ Chcem to nastaviť</value></data>
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Nastavenia doby uchovávania sa nedajú načítať</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>V cieľovom úložisku nastala chyba</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Kým nevyberiete a neuložíte spôsob, nič sa neodstráni.</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>Keď sa po prihlásení zobrazí stránka, ktorá sa neotvorí, skopírujte celú jej adresu.</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Prilepte celú adresu tej stránky</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Prilepte celú adresu stránky</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Odoslať adresu</value></data>
 </root>

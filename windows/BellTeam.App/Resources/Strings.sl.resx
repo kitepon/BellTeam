@@ -1274,4 +1274,8 @@ To želim nastaviti</value></data>
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Nastavitev časa hrambe ni mogoče prebrati</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>Na cilju je prišlo do napake</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Dokler ne izberete in shranite načina, ne bomo ničesar izbrisali.</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>Ko se po prijavi pokaže stran, ki se ne odpre, kopirajte njen celoten naslov.</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Prilepite celoten naslov te strani</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Prilepite celoten naslov strani</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Pošlji naslov</value></data>
 </root>

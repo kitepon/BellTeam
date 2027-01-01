@@ -1282,4 +1282,8 @@ Bunu kurmak istiyorum</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Hedefte bir hata oluştu</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Başlamadan önce kontrol edin</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Kabul et ve başla</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>Giriş yaptıktan sonra açılmayan bir sayfa görünürse adresinin tamamını kopyalayın.</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. O sayfanın adresinin tamamını yapıştırın</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Sayfa adresinin tamamını yapıştırın</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Adresi gönder</value></data>
 </root>

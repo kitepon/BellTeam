@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>அட்டவணைப் பட்டியலைப் படிக்க முடியவில்லை.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>கூடுதல் அம்ச அமைப்புகளைப் படிக்க முடியவில்லை. இணைப்பையும் அங்கீகாரத்தையும் சரிபார்க்கவும்.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>அமைப்பு சேமிக்கப்பட்டுப் பயன்படுத்தப்பட்டதா எனச் சரிபார்க்க முடியவில்லை. மூடிவிட்டுத் தற்போதைய நிலையைப் பார்க்கவும்.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>முதலில் விசை அல்லது தேவையான மதிப்பை உள்ளிட்டு, பிறகு இதை இயக்குங்கள்.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>மதிப்பின் வடிவம் சரியில்லை. நகலெடுத்ததைச் சரிபார்த்து மீண்டும் உள்ளிடுங்கள்.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>சேவையகம் இந்த அமைப்பை ஏற்கவில்லை, எனவே இது சேமிக்கப்படவில்லை.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}/{0} ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>இந்த PC-யின் நேர மண்டலத்தைப் பகுதி பெயராக (எ.கா. Asia/Tokyo) மாற்ற முடியவில்லை.</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>அடுத்த நேரம் இல்லை</value></data>

@@ -1274,4 +1274,8 @@
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>சேமிப்புக் கால அமைப்புகளைப் படிக்க முடியவில்லை</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>சேமிப்பிடத்தில் பிழை ஏற்பட்டது</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>முறையைத் தேர்ந்தெடுத்துச் சேமிக்கும் வரை எதுவும் நீக்கப்படாது.</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>உள்நுழைந்த பிறகு திறக்காத பக்கம் தோன்றினால், அதன் முழு முகவரியையும் நகலெடுக்கவும்.</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. அந்தப் பக்கத்தின் முழு முகவரியையும் ஒட்டவும்</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>பக்கத்தின் முழு முகவரியையும் ஒட்டவும்</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>முகவரியை அனுப்பு</value></data>
 </root>

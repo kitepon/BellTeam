@@ -1274,4 +1274,8 @@
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>నిల్వ వ్యవధి సెట్టింగ్‌లను చదవలేకపోయాం</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>నిల్వ స్థానంలో లోపం సంభవించింది</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>విధానాన్ని ఎంచుకుని సేవ్ చేసే వరకు ఏదీ తొలగించబడదు.</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>లాగిన్ తర్వాత తెరుచుకోని పేజీ కనిపిస్తే, దాని పూర్తి చిరునామాను కాపీ చేయండి.</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. ఆ పేజీ పూర్తి చిరునామాను అతికించండి</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>పేజీ పూర్తి చిరునామాను అతికించండి</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>చిరునామా పంపండి</value></data>
 </root>

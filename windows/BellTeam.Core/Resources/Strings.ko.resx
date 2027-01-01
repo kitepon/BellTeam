@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>일정 목록을 불러오지 못했습니다.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>추가 기능 설정을 불러오지 못했습니다. 연결과 인증을 확인하세요.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>설정의 저장·적용 결과를 확인하지 못했습니다. 닫고 최신 상태를 확인하세요.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>먼저 키 등 필요한 값을 입력한 다음 켜세요.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>값의 형식이 올바르지 않습니다. 복사한 내용을 확인하고 다시 입력하세요.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>서버가 이 설정을 거부하여 저장되지 않았습니다.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{0}월 {1}일({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>이 PC의 시간대를 지역명(예: Asia/Tokyo)으로 변환하지 못했습니다.</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>다음 일정 미정</value></data>

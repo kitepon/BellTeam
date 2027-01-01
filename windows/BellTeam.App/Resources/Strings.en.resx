@@ -1274,4 +1274,8 @@ Please set this up for me</value></data>
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Cannot read retention settings</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>An error occurred at the destination</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Nothing is deleted until you choose a method and save.</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>When a page that will not open appears after you sign in, copy its whole address.</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Paste the whole address of that page</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Paste the whole page address</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Send the address</value></data>
 </root>

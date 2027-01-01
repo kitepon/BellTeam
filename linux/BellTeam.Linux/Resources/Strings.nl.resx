@@ -1282,4 +1282,8 @@ Ik wil dit instellen</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Fout op de bestemming</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Controleer dit voor je begint</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Akkoord en starten</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>Als er na het inloggen een pagina verschijnt die niet opent, kopieer dan het volledige adres.</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Plak het volledige adres van die pagina</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Plak het volledige paginaadres</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Adres verzenden</value></data>
 </root>

@@ -1282,4 +1282,8 @@
   <data name="Retention_failed" xml:space="preserve"><value>保存先でエラーが起きました</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>始める前に確認してください</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>同意して始める</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>ログイン後に開けなくなるページが出たら、そのページのアドレスを全部コピーしてください。</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. そのページのアドレス全体を貼り付け</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>ページのアドレス全体を貼り付け</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>アドレスを送る</value></data>
 </root>

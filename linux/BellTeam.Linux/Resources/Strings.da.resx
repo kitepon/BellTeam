@@ -1282,4 +1282,8 @@ Jeg vil konfigurere dette</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Der opstod en fejl på destinationen</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Læs dette, før du starter</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Accepter og start</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>Når der efter login vises en side, der ikke kan åbnes, skal du kopiere hele dens adresse.</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Indsæt hele adressen på siden</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Indsæt hele sidens adresse</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Send adressen</value></data>
 </root>

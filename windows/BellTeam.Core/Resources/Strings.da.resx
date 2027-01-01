@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Kunne ikke hente tidsplanerne.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Kunne ikke hente indstillingerne for ekstra funktioner. Kontrollér forbindelse og login.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Kunne ikke bekræfte, at indstillingerne blev gemt og anvendt. Luk, og kontrollér den nyeste status.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Indtast først nøglen eller den påkrævede værdi, og slå derefter funktionen til.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>Værdien har ikke det rigtige format. Kontrollér det kopierede, og indtast den igen.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>Serveren afviste indstillingen, så den blev ikke gemt.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}.{0}. ({2}) {3}.{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Denne pc’s tidszone kan ikke konverteres til et områdenavn (f.eks. Asia/Tokyo).</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Næste ukendt</value></data>

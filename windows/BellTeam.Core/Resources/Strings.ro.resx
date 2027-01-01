@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Nu s-a putut citi lista programărilor.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Nu s-au putut citi setările funcțiilor suplimentare. Verificați conexiunea și autentificarea.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Nu s-a putut confirma salvarea și aplicarea setărilor. Închideți și verificați starea actuală.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Introduceți mai întâi cheia sau valoarea necesară, apoi activați.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>Valoarea nu are formatul corect. Verificați ce ați copiat și introduceți-o din nou.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>Serverul a refuzat această setare, așa că nu a fost salvată.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}.{0} ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Fusul orar al acestui PC nu poate fi convertit într-un nume regional (ex.: Asia/Tokyo).</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Următoarea: nesetată</value></data>

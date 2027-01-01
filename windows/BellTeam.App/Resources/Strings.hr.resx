@@ -1274,4 +1274,8 @@ Zaustavljanje obavijesti također nije uspjelo.{0}</value></data>
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Nije moguće pročitati postavke razdoblja čuvanja</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>Došlo je do pogreške na odredištu</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Ništa se neće izbrisati dok ne odaberete i spremite način.</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>Kad se nakon prijave pojavi stranica koja se ne otvara, kopirajte njezinu cijelu adresu.</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Zalijepite cijelu adresu te stranice</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Zalijepite cijelu adresu stranice</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Pošalji adresu</value></data>
 </root>

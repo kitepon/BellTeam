@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Không thể đọc danh sách lịch.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Không thể đọc cấu hình tính năng bổ sung. Hãy kiểm tra kết nối và xác thực.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Không thể xác nhận kết quả lưu và áp dụng. Hãy đóng rồi kiểm tra trạng thái mới nhất.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Hãy nhập khóa hoặc giá trị bắt buộc trước, rồi bật.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>Giá trị không đúng định dạng. Kiểm tra nội dung đã sao chép rồi nhập lại.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>Máy chủ đã từ chối cài đặt này nên chưa được lưu.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}/{0} ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Không thể đổi múi giờ của PC này sang tên vùng (ví dụ: Asia/Tokyo).</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Chưa định lần tới</value></data>

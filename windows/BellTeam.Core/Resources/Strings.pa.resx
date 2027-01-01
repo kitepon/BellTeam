@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>ਸ਼ਡਿਊਲਾਂ ਦੀ ਸੂਚੀ ਨਹੀਂ ਪੜ੍ਹੀ ਜਾ ਸਕੀ।</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>ਵਾਧੂ ਫੀਚਰ ਸੈਟਿੰਗਾਂ ਨਹੀਂ ਪੜ੍ਹੀਆਂ ਜਾ ਸਕੀਆਂ। ਕਨੈਕਸ਼ਨ ਅਤੇ ਪ੍ਰਮਾਣੀਕਰਨ ਜਾਂਚੋ।</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>ਸੈਟਿੰਗ ਸੰਭਾਲਣ ਅਤੇ ਲਾਗੂ ਹੋਣ ਦਾ ਨਤੀਜਾ ਨਹੀਂ ਜਾਂਚਿਆ ਜਾ ਸਕਿਆ। ਬੰਦ ਕਰਕੇ ਤਾਜ਼ਾ ਹਾਲਤ ਵੇਖੋ।</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>ਪਹਿਲਾਂ ਕੁੰਜੀ ਜਾਂ ਲੋੜੀਂਦਾ ਮੁੱਲ ਭਰੋ, ਫਿਰ ਇਸਨੂੰ ਚਾਲੂ ਕਰੋ।</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>ਮੁੱਲ ਦਾ ਫਾਰਮੈਟ ਸਹੀ ਨਹੀਂ ਹੈ। ਕਾਪੀ ਕੀਤੀ ਲਿਖਤ ਜਾਂਚੋ ਅਤੇ ਮੁੜ ਭਰੋ।</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>ਸਰਵਰ ਨੇ ਇਹ ਸੈਟਿੰਗ ਸਵੀਕਾਰ ਨਹੀਂ ਕੀਤੀ, ਇਸ ਲਈ ਇਹ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਹੋਈ।</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}/{0} ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>ਇਸ PC ਦਾ ਸਮਾਂ-ਖੇਤਰ ਖੇਤਰੀ ਨਾਮ (ਜਿਵੇਂ Asia/Tokyo) ਵਿੱਚ ਨਹੀਂ ਬਦਲਿਆ ਜਾ ਸਕਿਆ।</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>ਅਗਲੀ ਵਾਰ ਅਣਨਿਰਧਾਰਤ</value></data>

@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Não foi possível ler os agendamentos.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Não foi possível ler as configurações dos recursos extras. Verifique a conexão e a autenticação.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Não foi possível confirmar se a configuração foi salva e aplicada. Feche e verifique o estado mais recente.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Primeiro informe a chave ou o valor obrigatório e depois ative.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>O valor não está no formato correto. Confira o que você copiou e informe novamente.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>O servidor recusou esta configuração, e ela não foi salva.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}/{0} ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Não foi possível converter o fuso horário deste PC em um nome regional (ex.: Asia/Tokyo).</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Próxima execução indefinida</value></data>

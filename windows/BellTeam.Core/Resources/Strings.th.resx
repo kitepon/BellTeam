@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>อ่านรายการกำหนดการไม่ได้</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>อ่านการตั้งค่าฟีเจอร์เสริมไม่ได้ โปรดตรวจสอบการเชื่อมต่อและการยืนยันตัวตน</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>ตรวจสอบผลการบันทึกและนำการตั้งค่าไปใช้ไม่ได้ โปรดปิดแล้วตรวจสอบสถานะล่าสุด</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>กรอกคีย์หรือค่าที่จำเป็นก่อน แล้วจึงเปิดใช้งาน</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>รูปแบบของค่าไม่ถูกต้อง โปรดตรวจสอบสิ่งที่คัดลอกแล้วกรอกใหม่</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>เซิร์ฟเวอร์ปฏิเสธการตั้งค่านี้ จึงไม่ได้บันทึก</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}/{0} ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>แปลงเขตเวลาของ PC นี้เป็นชื่อภูมิภาคไม่ได้ (เช่น Asia/Tokyo)</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>ยังไม่กำหนดครั้งถัดไป</value></data>

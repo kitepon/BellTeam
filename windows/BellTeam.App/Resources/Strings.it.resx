@@ -1274,4 +1274,8 @@ Vorrei configurarlo</value></data>
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Impossibile leggere le impostazioni di conservazione</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>Si è verificato un errore nella destinazione</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Non verrà eliminato nulla finché non scegli e salvi una modalità.</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>Quando dopo l’accesso compare una pagina che non si apre, copiane l’indirizzo completo.</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Incolla l’indirizzo completo di quella pagina</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Incolla l’indirizzo completo della pagina</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Invia l’indirizzo</value></data>
 </root>

@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Kon het planningsoverzicht niet lezen.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Kon de instellingen voor extra functies niet lezen. Controleer de verbinding en aanmelding.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Kon niet bevestigen dat de instelling is opgeslagen en toegepast. Sluit dit en controleer de nieuwste status.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Voer eerst de sleutel of andere vereiste waarde in en schakel dit daarna in.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>De waarde heeft niet de juiste vorm. Controleer wat u hebt gekopieerd en voer deze opnieuw in.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>De server heeft deze instelling geweigerd, dus die is niet opgeslagen.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}-{0} ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Kan de tijdzone van deze pc niet omzetten naar een regionaam, zoals Asia/Tokyo.</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Nog niet gepland</value></data>

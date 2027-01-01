@@ -1274,4 +1274,8 @@ Dit wil ik instellen</value></data>
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Kan de instellingen voor de bewaartermijn niet lezen</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>Er is een fout opgetreden op de opslaglocatie</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Er wordt niets verwijderd totdat je een methode kiest en opslaat.</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>Als er na het inloggen een pagina verschijnt die niet opent, kopieer dan het volledige adres.</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Plak het volledige adres van die pagina</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Plak het volledige paginaadres</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Adres verzenden</value></data>
 </root>

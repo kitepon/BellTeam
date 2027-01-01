@@ -1282,4 +1282,8 @@ Saya ingin menyiapkan ini</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Terjadi kesalahan di tujuan</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Periksa sebelum memulai</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Setuju dan mulai</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>Setelah masuk, jika muncul halaman yang tidak dapat dibuka, salin seluruh alamatnya.</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Tempel seluruh alamat halaman itu</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Tempel seluruh alamat halaman</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Kirim alamat</value></data>
 </root>

@@ -1274,4 +1274,8 @@
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>સંગ્રહ અવધિનાં સેટિંગ્સ વાંચી શકાતાં નથી</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>સંગ્રહસ્થાને ભૂલ આવી</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>પદ્ધતિ પસંદ કરીને સાચવો ત્યાં સુધી કંઈ કાઢી નાખવામાં આવશે નહીં.</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>લૉગિન પછી ન ખૂલતું પેજ દેખાય ત્યારે તેનું આખું સરનામું કૉપિ કરો.</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. તે પેજનું આખું સરનામું પેસ્ટ કરો</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>પેજનું આખું સરનામું પેસ્ટ કરો</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>સરનામું મોકલો</value></data>
 </root>

@@ -1282,4 +1282,8 @@ Jag vill konfigurera det här</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Ett fel uppstod på destinationen</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Kontrollera innan du börjar</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Godkänn och starta</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>När en sida som inte kan öppnas visas efter inloggningen kopierar du hela adressen.</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Klistra in hela adressen till sidan</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Klistra in hela sidadressen</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Skicka adressen</value></data>
 </root>

@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Popis rasporeda nije učitan.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Postavke dodatnih funkcija nisu učitane. Provjerite vezu i autentifikaciju.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Rezultat spremanja i primjene postavki nije potvrđen. Zatvorite i provjerite najnovije stanje.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Najprije unesite ključ ili drugu obaveznu vrijednost, a zatim uključite.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>Vrijednost nije u ispravnom obliku. Provjerite kopirano i unesite je ponovno.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>Poslužitelj je odbio ovu postavku pa nije spremljena.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}. {0}. ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Vremensku zonu ovog računala nije moguće pretvoriti u naziv regije (npr. Asia/Tokyo).</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Sljedeći termin nije određen</value></data>

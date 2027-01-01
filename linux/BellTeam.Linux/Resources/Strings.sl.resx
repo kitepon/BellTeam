@@ -1282,4 +1282,8 @@ To želim nastaviti</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Napaka na mestu hrambe</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Preverite pred začetkom</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Strinjam se in začni</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>Ko se po prijavi pokaže stran, ki se ne odpre, kopirajte njen celoten naslov.</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Prilepite celoten naslov te strani</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Prilepite celoten naslov strani</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Pošlji naslov</value></data>
 </root>

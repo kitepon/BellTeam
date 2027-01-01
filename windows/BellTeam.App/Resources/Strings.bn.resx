@@ -1274,4 +1274,8 @@
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>সংরক্ষণের মেয়াদের সেটিংস পড়া যাচ্ছে না</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>গন্তব্যে ত্রুটি ঘটেছে</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>পদ্ধতি বেছে সংরক্ষণ না করা পর্যন্ত কিছুই মুছব না।</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>লগইনের পর যে পেজটি খুলবে না, সেটি দেখা গেলে তার সম্পূর্ণ ঠিকানা কপি করুন।</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. সেই পেজের সম্পূর্ণ ঠিকানা পেস্ট করুন</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>পেজের সম্পূর্ণ ঠিকানা পেস্ট করুন</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>ঠিকানা পাঠান</value></data>
 </root>

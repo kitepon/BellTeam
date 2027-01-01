@@ -1274,4 +1274,8 @@ Szeretném ezt beállítani.</value></data>
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>A megőrzési idő beállításai nem olvashatók</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>Hiba történt a célhelyen</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Amíg nem választ és ment egy módszert, semmit sem törlünk.</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>Ha bejelentkezés után egy meg nem nyíló oldal jelenik meg, másolja ki a teljes címét.</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Illessze be az oldal teljes címét</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Illessze be az oldal teljes címét</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Cím küldése</value></data>
 </root>
