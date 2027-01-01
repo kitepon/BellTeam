@@ -37,6 +37,8 @@ The rows are offered as listed, with or without a `turn` field (only `session_id
 | reader ends by itself | `exited`: marks `read.launch_id`, the launch that actually ended. `STREAM_UNSUPPORTED`: marks the launch bound when that read was issued. A reader that was stopped or replaced marks nothing. `gone` and "the launch record no longer names the session" mark nothing: the row filter covers them, and a live row that disagrees is newer |
 | `stopAll()` / `open()` | `stopAll` (quiesce, retire) also closes `resume`: an outgoing engine's late seat read starts nothing. `open` (engine start or resume) accepts again and clears the marks |
 
+The states run from [machine-stream-reader.machine.json](../../../../src/machine-stream-reader.machine.json).
+
 | State of one session | Event | Next |
 | --- | --- | --- |
 | no reader | launch / wake (`start`), or a listed row of the current machine session | reading |
@@ -57,21 +59,6 @@ The rows are offered as listed, with or without a `turn` field (only `session_id
 | closed | row | closed |
 | closed | `open` | no reader, no marks |
 | any | body restart | no reader, no marks (memory only); rows bring it back |
-
-```mermaid
-stateDiagram-v2
-  [*] --> no_reader
-  no_reader --> reading: start / listed row of the current machine session
-  reading --> reading: listed row / start of another launch (rebinds) / stream call fails (backoff)
-  reading --> stopped: stop(session)
-  reading --> ended_L: exited / STREAM_UNSUPPORTED (launch L)
-  reading --> no_reader: gone / record no longer names the session
-  reading --> closed: stopAll
-  stopped --> reading: row read after the stop / start
-  ended_L --> reading: row of another launch / start
-  closed --> no_reader: open
-  no_reader --> [*]: body restart (memory only)
-```
 
 The marks are a guard. They protect against reading a closed or hibernated seat again from a stale row (a478b) and against restarting a reader that cannot read every tick over ssh. Self-exit: the stop mark by the next tick's read; the self-end mark by the session's next launch (a row or `start`), engine resume, or body restart. Nothing is refused.
 
