@@ -765,44 +765,65 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     private async Task RereadUnfinishedAsync(BellApi current, ChatTarget target, CancellationTokenSource? activeSelection, HashSet<string> baseIds, CancellationToken token)
     {
         var read = new HashSet<string>(baseIds);
-        foreach (var id in Received().Where(message => Timeline.IsUnfinished(message) && !baseIds.Contains(message.Id)).Select(message => message.Id).ToArray())
+        var pages = new List<(TimelineMessage[] Items, string Before)>(); // reach the list in one write after the last read
+        // The list's rows with the pages read so far put in.
+        List<TimelineMessage> Walk()
         {
             var rows = Received().ToList();
+            foreach (var (items, successor) in pages)
+            {
+                var fresh = new List<TimelineMessage>();
+                foreach (var item in items)
+                {
+                    var at = rows.FindIndex(message => message.Id == item.Id);
+                    if (at >= 0) rows[at] = item; else fresh.Add(item);
+                }
+                var before = rows.FindIndex(message => message.Id == successor);
+                if (before >= 0) rows.InsertRange(before, fresh);
+            }
+            return rows;
+        }
+        var failed = false;
+        foreach (var id in Received().Where(message => Timeline.IsUnfinished(message) && !baseIds.Contains(message.Id)).Select(message => message.Id).ToArray())
+        {
+            if (failed) break;
+            var rows = Walk();
             var cursor = rows.FindIndex(message => message.Id == id) + 1;
             while (!read.Contains(id) && cursor > 0 && cursor < rows.Count)
             {
                 var successor = rows[cursor];
                 MessagePage older;
                 try { older = await current.GetAsync<MessagePage>(HistoryPath(target, "limit=10&before=" + Uri.EscapeDataString(successor.Id) + "&before_at=" + HistoryPaging.BeforeAt(successor.At)), token); }
-                catch (Exception) when (!token.IsCancellationRequested) { return; } // the base reads stay; the next refresh asks again
+                catch (Exception) when (!token.IsCancellationRequested) { failed = true; break; } // what was read stays; the next refresh asks again
                 if (selected?.Target != target || Loading || api != current || selection != activeSelection) return;
-                rows = Received().ToList();
-                var fresh = new List<TimelineMessage>();
-                foreach (var item in older.Items)
-                {
-                    read.Add(item.Id);
-                    var at = rows.FindIndex(message => message.Id == item.Id);
-                    if (at >= 0) rows[at] = item; else fresh.Add(item);
-                }
+                rows = Walk();
+                if (rows.All(message => message.Id != successor.Id)) break;
+                var known = rows.Select(message => message.Id).ToHashSet();
+                var fresh = older.Items.Count(item => !known.Contains(item.Id));
+                read.UnionWith(older.Items.Select(item => item.Id));
+                pages.Add((older.Items, successor.Id));
+                rows = Walk();
                 var before = rows.FindIndex(message => message.Id == successor.Id);
-                if (before < 0) break;
-                rows.InsertRange(before, fresh);
-                ShowMessages([.. rows]);
                 // New rows: ask again before the row now after it. None: move on, until the cursor was already among the base reads.
-                if (fresh.Count != 0) cursor = rows.FindIndex(message => message.Id == id) + 1;
+                if (fresh != 0) cursor = rows.FindIndex(message => message.Id == id) + 1;
                 else if (baseIds.Contains(successor.Id)) break;
                 else cursor = before + 1;
             }
         }
+        if (pages.Count == 0 || selected?.Target != target || Loading || api != current || selection != activeSelection) return;
+        var walked = Walk();
+        if (!MessageItem.SameRows(walked, Received())) ShowMessages([.. walked]);
     }
 
     // The server history as the list holds it: everything except the local echoes.
     private TimelineMessage[] Received() => Timeline.Expand(Messages.Select(item => item.Message)).Where(message => !PendingSend.IsLocal(message.Id)).ToArray();
 
     // Mac visibleMessages: puts the list to "received history, then the echoes the history does not have yet", keeping the rows (and their loaded images) that stay.
+    internal int ListWrites { get; private set; } // measured by the tests
     private void ShowMessages(TimelineMessage[] received)
     {
         if (selected is not { } entry) return;
+        ListWrites++;
         var key = (Server, entry.Target);
         var pending = PendingSend.Reconcile(pendingSends.GetValueOrDefault(key) ?? [], received);
         if (pending.Count == 0) pendingSends.Remove(key); else pendingSends[key] = pending;
