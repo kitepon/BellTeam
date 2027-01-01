@@ -114,45 +114,7 @@ screen-specの表をそのまま描く。図がある間は消さない（帯と
 - 左上を基準に置く。タイルに遷移とアニメーションは付けない。各タイルは自分の枠で切り、重ねない（半透明の線は重なると濃い帯になる）。
 - 層は状態を持たない。描く内容はsnapshot・layout・強調・タイルの矩形だけで決まる。
 
-### 状態遷移（層の入力を持つ`LatticeChartModel.connection`）
-
-粒は`live`の間だけ動く。線は最後に受けたsnapshotを描く。
-
-```mermaid
-stateDiagram-v2
-  [*] --> connecting
-  connecting --> live: snapshotを受信
-  live --> reconnecting: 切断・35秒無通信
-  connecting --> reconnecting: 接続失敗
-  reconnecting --> live: snapshotを受信
-  connecting --> notFound: 404 LATTICE_CHART_NOT_FOUND（終了）
-  reconnecting --> notFound: 404 LATTICE_CHART_NOT_FOUND（終了）
-  connecting --> unsupported: 他の404（60秒ごとに再接続）
-  reconnecting --> unsupported: 他の404
-  unsupported --> live: snapshotを受信
-  connecting --> failed: 認証の異常（終了）
-  reconnecting --> failed: 認証の異常（終了）
-  live --> failed: 認証の異常（終了）
-```
-
-### 機能図
-
-```mermaid
-flowchart LR
-  Board["LatticeChartScreen.board / LatticeIconMap（ツリー・担当）"] --> Edges["LatticeEdgesLayer"]
-  Edges --> Tiles["タイル（2,048 x 2,048pt以下）ごとの Canvas：線と矢じり"]
-  Edges --> Particles["LatticeParticles（盤全体の1枚、Core Animationの層）：粒"]
-```
-
-### データの流れ
-
-```mermaid
-flowchart LR
-  Snapshot["LatticeChartSnapshot（辺）"] --> Edges["LatticeEdgesLayer"]
-  Layout["LatticeLayout（札の枠、盤の大きさ）"] --> Edges
-  Edges -->|"タイルの数と原点は盤の大きさから"| Canvas["タイルの Canvas（translate して draw）"]
-  Edges -->|"待ちの辺の曲線"| Particles["LatticeParticles"]
-```
+粒は`apple-lattice-chart-connection`（上の「失敗と端の表示」）が`live`の間だけ動く。線は最後に受けたsnapshotを描く。線の層の流れ：[module.c4](module.c4) の`apple_lattice_edges`。
 
 ## 札の中身
 

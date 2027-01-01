@@ -665,8 +665,10 @@ private struct DisplaySettingsPage: View {
     @AppStorage(ConversationOpening.storageKey) private var opening = ConversationOpening.rise
     @EnvironmentObject private var store: AppStore
     @State private var language = AppLanguage.selected()
-    /// The choice being saved; a second one is not taken until the answer.
-    @State private var savingAILanguage: String?
+    /// A second choice is not taken until the answer.
+    @StateObject private var aiLanguageSave = StateMachineRunner("ai-language-save.machine.json")
+    @State private var chosenAILanguage = ""
+    private var savingAILanguage: Bool { aiLanguageSave.isIn("saving") }
     @State private var aiLanguageError: String?
 
     var body: some View {
@@ -688,11 +690,11 @@ private struct DisplaySettingsPage: View {
             }
             if let stored = store.owner?.language {
                 Section {
-                    Picker("AIが話す言語", selection: Binding(get: { savingAILanguage ?? stored }, set: { saveAILanguage($0) })) {
+                    Picker("AIが話す言語", selection: Binding(get: { savingAILanguage ? chosenAILanguage : stored }, set: { saveAILanguage($0) })) {
                         Text("自分が書いた言語に合わせる").tag("")
                         ForEach(AppLanguage.supported, id: \.self) { Text(AppLanguage.autonym($0)).tag($0) }
                     }
-                    .disabled(savingAILanguage != nil)
+                    .disabled(savingAILanguage)
                     .accessibilityIdentifier("settings-ai-language")
                     if let aiLanguageError { SettingsBanner(message: aiLanguageError) }
                 } header: {
@@ -719,13 +721,13 @@ private struct DisplaySettingsPage: View {
     }
 
     private func saveAILanguage(_ id: String) {
-        guard savingAILanguage == nil, id != store.owner?.language else { return }
-        savingAILanguage = id
+        guard id != store.owner?.language, aiLanguageSave.take("CHOSEN") else { return }
+        chosenAILanguage = id
         aiLanguageError = nil
         Task {
             let error = await store.chooseOwnerLanguage(id)
             aiLanguageError = error.map(BellAPIError.operationFailureMessage)
-            savingAILanguage = nil
+            aiLanguageSave.take("ANSWERED")
         }
     }
 }

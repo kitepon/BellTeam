@@ -89,21 +89,20 @@
 | 通常経路の重さ | 配置1回に時計1回・数値の書込み十数個、セルごとに加算1回、1秒おきの起床1回。診断の通信・ファイル読込みは配置の中で行わない |
 | 限界 | 配置が入れ子で再入すると内側のexitで外側の進行中が閉じる（計測では再入は無かった）。端末が電源断・OS更新で記録が消えた時は送れない |
 
-### LayoutWatch state
+### LayoutWatch rules
 
-| 状態（`phase`／探り） | イベント | 次の状態・書き込み |
-| --- | --- | --- |
-| 起動直後（active、`mainAliveTick`=`watcherTick`=起動時刻） | タイマー1秒 | `watcherTick`=今、主キューへ探りを1つ投げる。主キューが空いていれば`mainAliveTick`=その時刻 |
-| active | willResignActive | inactive、`phaseTick`=今 |
-| inactive | didEnterBackground | background、`phaseTick`=今 |
-| inactive / background | didBecomeActive | active、`phaseTick`=今 |
-| 任意 | 主キューが塞がる（配置・ナビゲーションバー・その他） | 探りが返らず`mainAliveTick`が止まる。`watcherTick`だけ進む（別スレッド） |
-| 任意 | OSが強制終了（0x8BADF00D） | 何も走らない。ファイルに最後の値が残る |
-| 次の起動 | `LayoutWatch.init` | 前回の記録を`previous`へ退避。`report(previous)`が行を作れば`.pending`へ置き、新しい記録で始める |
-| 次の起動 | `configure`（接続先または`onReport`あり） | `.pending`を読み`send(IOS_HANG)`を呼んで消す |
-| 次の起動 | `configure`（接続先なし） | 何もしない。`.pending`は残る |
+| When | What happens |
+| --- | --- |
+| 起動直後 | フェーズはactive、`mainAliveTick`と`watcherTick`は起動時刻 |
+| タイマー1秒 | `watcherTick`=今、主キューへ探りを1つ投げる。主キューが空いていれば`mainAliveTick`=その時刻 |
+| willResignActive／didEnterBackground／didBecomeActive | `phase`=inactive／background／active、`phaseTick`=今 |
+| 主キューが塞がる（配置・ナビゲーションバー・その他） | 探りが返らず`mainAliveTick`が止まる。`watcherTick`だけ進む（別スレッド） |
+| OSが強制終了（0x8BADF00D） | 何も走らない。ファイルに最後の値が残る |
+| 次の起動（`LayoutWatch.init`） | 前回の記録を`previous`へ退避。`report(previous)`が行を作れば`.pending`へ置き、新しい記録で始める |
+| 次の起動の`configure`で接続先または`onReport`がある | `.pending`を読み`send(IOS_HANG)`を呼んで消す |
+| 次の起動の`configure`で接続先がない | 何もしない。`.pending`は残る |
 
-状態機械は無い。アプリは数値を書くだけで、「応答なし」は次の起動が2つの時刻の差から決める。固まったプロセスの中では何も決めない（主スレッドで確保も錠も使えない）。
+アプリは数値を書くだけで、「応答なし」は次の起動が2つの時刻の差から決める。固まったプロセスの中では何も決めない（主スレッドで確保も錠も使えない）。
 
 `main_stall`の条件は「`watcherTick` − `mainAliveTick` ≥ 2秒」。プロセスが中断された時は両方が同時に止まるので差は1秒余りで、条件に当たらない。
 
@@ -159,17 +158,16 @@ Owner: each `BellDiagnostics` instance (same lock as the app state), with its ow
 
 A "change" is any update whose `NWPath` differs from the previous one (`Equatable`), so Wi-Fi to Wi-Fi or a new gateway counts. The previous path is kept in memory only. A change delivered after an attempt ended is not in that attempt: after attempt 1 it shows in attempt 2, after the last attempt it is lost. The report does not wait for it.
 
-| State | Event | Next state |
-| --- | --- | --- |
-| not started | first `configure` | waiting; snapshot `unknown` |
-| not started / waiting | attempt start or end | same; `unknown` (the request proceeds, never waits) |
-| waiting | first path update | observed(pair), no change tick |
-| observed | update with a different path | observed(new path), change tick = now |
-| observed | update with an equal path | unchanged |
-| observed | attempt start or end | unchanged; current values copied |
-| any | `configure` again (server switched or nil) | unchanged |
-| observed | app suspended / resumed | unchanged until the OS delivers an update |
-| any | process ends | gone; the next launch starts at not started |
+| When | What happens |
+| --- | --- |
+| The first `configure` | The observer starts; the snapshot is `unknown` until the first path update |
+| An attempt starts or ends | The current values are copied, `unknown` if there are none yet; the request never waits |
+| The first path update | The path and interface are kept, with no change tick |
+| An update with a different path | The new path is kept and the change tick is now |
+| An update with an equal path | No change tick |
+| `configure` again (server switched or nil) | The observer is left as it is |
+| The app is suspended or resumed | Nothing changes until the OS delivers an update |
+| The process ends | All of it is gone; the next launch starts over |
 
 ## Crash context: open screen, last action, last form swap
 
@@ -188,16 +186,16 @@ Added lines, after the crash fields and before the stack:
 
 Ports: `BellCrashContext.note(_:)` (entry, any thread, owns the file); `BellCrashContext.lines(pid:build:)` (read, used only by `BellDiagnostics`).
 
-| State of a run's slot | Event | Next state |
-| --- | --- | --- |
-| none | launch | open (screen chats, action none, swap none); the oldest of 32 slots is reused |
-| open | screen / action / swap | open, fields replaced |
-| open | (Mac) another window becomes key | screen is that window's; back on the main window it is the main route's |
-| open | SIGTRAP | trapped (time stored), then the default crash |
-| open / trapped | crash diagnostic with this pid and build | lines added; the slot stays until reused |
-| (no matching slot) | crash diagnostic | all four lines unknown; the record is sent as today |
-| any | file unreadable or write fails | no lines beyond unknown; nothing else changes |
-| any | simulator, DEBUG | the slot is written; MetricKit is not subscribed and the handler is installed only with `-bellbot-crash-context-trap` |
+| When | What happens |
+| --- | --- |
+| Launch | The oldest of 32 slots is reused for this run: screen chats, action none, swap none |
+| A screen, action or form swap is noted | The fields of the slot are replaced |
+| (Mac) Another window becomes key | The screen is that window's; back on the main window it is the main route's |
+| SIGTRAP | The time is stored, then the default crash |
+| A crash diagnostic with the pid and build of a slot | The four lines are added; the slot stays until reused |
+| A crash diagnostic that matches no slot | All four lines are unknown; the record is sent as today |
+| The file is unreadable or a write fails | No lines beyond unknown; nothing else changes |
+| Simulator or DEBUG | The slot is written; MetricKit is not subscribed and the handler is installed only with `-bellbot-crash-context-trap` |
 
 Darwin ignores `SA_RESETHAND` for SIGTRAP, so the handler restores the default itself; a kept handler re-runs the trap forever and the app freezes instead of crashing.
 
