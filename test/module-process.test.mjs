@@ -100,6 +100,14 @@ async function fixture(t, options = {}) {
   return { process, root, children, controls, preparations, requests, behavior, reap }
 }
 
+test('close() returns only after the pending stderr record is written', async t => {
+  const f = await fixture(t)
+  await f.process.start()
+  f.children[0].stderr.emit('data', Buffer.from('late line\n'))
+  await f.process.close()
+  assert.match(await readFile(join(f.root, 'logs/module-stderr/diagnostics.log'), 'utf8'), /late line/)
+})
+
 test('shared exchange mutex retains OS close and rejects another controller before prepare, then releases on failure', async t => {
   const exchangeMutex = createModuleExchangeMutex()
   const first = await fixture(t, { exchangeMutex }), second = await fixture(t, { exchangeMutex })

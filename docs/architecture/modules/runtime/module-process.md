@@ -122,7 +122,7 @@ admission snapshot不在/失敗とconsole失敗は観測欠測になり、元制
 | --- | --- |
 | ML01 | 行は`{"at":ISO,"child":childSequence,"line":伏字済み}`のJSON。空行は控えない。8KiBを超えて頭を捨てた行は、引用の始まりが失われているので本文を書かず`[line truncated]`だけを控える。 |
 | ML02 | 伏字：`'…'` `"…"` `` `…` ``の中身を`…`（`\`で逃がした区切りは中身。閉じない引用は行末まで中身）、`[A-Za-z0-9+=_-]`の40字以上の連続を`[redacted]`。そのあと300字で切る。会話本文・JSON値・token・鍵・hashは残らない。UUID（36字）とファイル位置は残る。 |
-| ML03 | 控えは子のprocessをまたいで同じファイルの末尾200行。本体の再起動では前の内容を読み直さず、最初の書込で置き換わる。 |
+| ML03 | 控えは子のprocessをまたいで同じファイルの末尾200行。本体の再起動では前の内容を読み直さず、最初の書込で置き換わる。`close()`は子の終了後に、待っている書込を済ませてから返る（書くものが無ければ書かない）。 |
 | ML04 | 書込の失敗は捨てる（子・交換・再起動・終了報告へ伝えない）。書く場所は`<root>/logs/module-stderr/`（0755）。`logs/`は0711のままで、ファイル名を知る者だけが読む。 |
 | ML05 | 守るもの：秘密と本文の露出（ML02）。止まる仕組みは無い。 |
 | ML07 | membersの子（`members-process.mjs`）も同じ控え（`logs/module-stderr/members.log`、ML01〜ML05）を書く。子を起動できない・起動後に用意できない時は、`MODULE_RESTART_FAILED`（component、reason＝errorのcode、message＝ML02の伏字済み）を1回ごとにconsole行へ出す（`module-child-restart.mjs`の再起動と`members-process.mjs`の初回起動）。判断は変えない。 |

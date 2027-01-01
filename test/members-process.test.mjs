@@ -56,6 +56,14 @@ test('a slow first owner.read (job-title migration) is not the ready probe: the 
   await seen()
 })
 
+test('close() returns only after the pending stderr record is written', async t => {
+  const x = await setup(t)
+  await x.controller.start()
+  x.children[0].stderr.emit('data', Buffer.from('late line\n'))
+  await x.controller.close()
+  assert.match(await readFile(join(x.root, 'logs/module-stderr/members.log'), 'utf8'), /late line/)
+})
+
 test('shared exchange mutex rejects members before prepare and releases when close aborts preparation', async t => {
   const exchangeMutex = createModuleExchangeMutex()
   let entered, finish, preparations = 0
