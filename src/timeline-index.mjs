@@ -230,6 +230,11 @@ function mergeItems(sources, starts, ends, forward, count) {
   return items
 }
 
+// machine-stream.md "One read by id": the saved message rows with these ids, each once and oldest first, one index lookup per id.
+// An id the index does not hold is absent; so is a machine row (a room log holds them, and they carry no delivery).
+export const rowsByIds = (index, ids) => [...new Set(ids.map(id => index.indexOfId(id)).filter(position => position >= 0))]
+  .sort((a, b) => a - b).map(position => index.at(position)).filter(item => item.kind !== 'machine_event')
+
 // Card bodies stay in the parent; source/index refer to its captured card snapshot.
 export function conversationHistoryPage(base, { query, cards, skipped = [] }) {
   const references = new Map()

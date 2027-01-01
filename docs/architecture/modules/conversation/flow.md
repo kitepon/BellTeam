@@ -51,6 +51,7 @@ Mの元delivery照合は[一件readの正本](process.md#m-元deliveryの保存�
 | 直接会話JSONL（読取専用） | LF確定行ごとにJSON/schema検証し、物理行数とbyte位置を進める。有効行は`ConversationStore`のsnapshotと索引へ。不正な確定行は[破損した直接履歴の読取](#破損した直接履歴の読取) |
 | 子`history.page` | 直接・部屋の索引と、親のカード（秘密入力・質問）のid/at列から`timelinePage`で選び、履歴行とカード位置だけを返す。カード本文は親が同snapshotのまま保持する |
 | 親 | 同カード本文へ復元して`webMessage`にする。既ID・順序・ページmetadataを保つ |
+| `?ids=`（1〜50件） | 親が形を確かめ、子`history.page`へ`query.ids`と`cards: []`で1回だけ渡す。子は同じ索引からIDで行を引き、古い順に返す。親は`webMessage`にして`by_ids: true`を付ける。カード・機械行は読まない（[machine-stream.md](machine-stream.md#one-read-by-id-ids)） |
 | `messagePage` | ここだけが任意の`ownerSecretGuide`を照会し、GET Bot/room messagesへ返す（取得失敗は既カード）。`sources` / `timeline` / `recent` / `export`には案内URLを付けない |
 | 画面 | Webの選択中timeline。会話/queue/カード等の変更はSSE（topicとBot/roomのID）で知らせ、クライアントが必要な情報を再取得する |
 

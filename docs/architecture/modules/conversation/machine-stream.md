@@ -332,6 +332,21 @@ On every refresh of a conversation (change event, reconnect, return to the app),
 
 A failed extra page does not discard the merged base reads and shows no conversation error.
 
+### One read by id (`ids`)
+
+The rule above costs one page per unfinished row on every refresh (Owner's server 2027-01-02: 5 peer rows `running` 47 to 567 rows back in one room, 2 + 5 reads per refresh, 6.0 message reads a second). The server answers all of them in one read; an app that uses it replaces steps 2 to 4 (design: read-light.md D7b).
+
+| | |
+| --- | --- |
+| Request | `GET /api/rooms/:id/messages?ids=<id>&ids=<id>...` and `GET /api/bots/:id/messages?ids=...`: the parameter repeated, 1 to 50 ids, each 1 to 200 characters. `seat` keeps its meaning for a Bot. |
+| Refused | `400 {"error":"CONVERSATION_REQUEST_INVALID"}`: more than 50 ids, an empty or longer id, or `ids` beside `limit`, `before`, `after`, `before_at` or `after_at`. Nothing is cut silently. |
+| Answer | `200 {"items":[...],"by_ids":true}`: each found row once, in the item shape of the page, oldest first. No `has_more`, no `remaining_before`. |
+| Absent | An id that is not a saved message row of the conversation the path names: gone, of another conversation, a card, a machine row. No error and no marker per id. |
+| Access | The check of the page for the same path (`history.page`: the Bot exists; the room exists and a Bot actor is its member). |
+| Work | One `history.page` call with `query.ids` and `cards: []`; the child takes the rows from the index the page uses (`rowsByIds`: position by id). No page is cut and no card source or machine stream is read. |
+| Older server | It ignores `ids` and answers the newest page, which has no `by_ids`. An app uses rows for this purpose only from an answer with `by_ids: true`. |
+| Older conversation child | It refuses `query.ids`. The Body then answers the newest page without `by_ids`, as an older server does. Release order: the child first or with the Body; rollback the Body first. |
+
 Apple: the pages of one refresh reach the screen in one write after the last read, and a refresh that changed no row writes nothing (each write draws the whole conversation again).
 
 | When a held row is | What a refresh does |

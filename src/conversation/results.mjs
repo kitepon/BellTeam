@@ -96,8 +96,13 @@ export function validateConversationControlResult(method, value) {
 }
 
 // The parent validates decoded history envelopes before restoring captured card bodies.
-export function validateConversationPageRows(rows, cards) {
+export function validateConversationPageRows(rows, cards, byIds = false) {
   if (!Array.isArray(rows) || rows.length !== 1) invalid()
+  // machine-stream.md "One read by id": an `ids` read answers history rows only, with its marker and no cursor keys.
+  if (byIds) {
+    fields(rows[0], { items: array(value => fields(value, { source: oneOf(0), item: plain })), by_ids: value => value === true })
+    return rows[0]
+  }
   const reference = value => {
     if (value?.source === 0) return fields(value, { source: oneOf(0), item: plain })
     fields(value, { source: value => integer(value) && value > 0 && value <= cards.length, index: integer })

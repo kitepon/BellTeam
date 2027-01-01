@@ -256,6 +256,26 @@ test('child recent/page use fresh profiles, one batch snapshot, room authorizati
   await assert.rejects(h.dispatch('history.page', { kind: 'bots', id: botId, query, cards: [[], []] }), /BOT_NOT_FOUND/)
 })
 
+// machine-stream.md "One read by id": the held unfinished rows of an app come in one child call, from the index the page uses.
+test('child page by ids answers the found rows oldest first with the page access check', async t => {
+  const h = await setup(t); await initialize(h)
+  const botId = h.fixture.bots[0].id
+  const read = async (params, actor) => { const rows = []; for await (const value of await h.dispatch('history.page', params, actor)) rows.push(value); return rows }
+  for (const message of ['first', 'second', 'third']) await h.dispatch('direct.post', { from: botId, target: 'user', message, images: [] })
+  const [page] = await read({ kind: 'bots', id: botId, query: { limit: '10', before: null, after: null }, cards: [[], []] })
+  const saved = page.items.map(entry => entry.item)
+  assert.deepEqual(saved.map(item => item.message), ['first', 'second', 'third'])
+  const answer = await read({ kind: 'bots', id: botId, query: { ids: [saved[2].id, 'gone', saved[0].id] }, cards: [] })
+  assert.deepEqual(answer, [{ items: [{ source: 0, item: saved[0] }, { source: 0, item: saved[2] }], by_ids: true }])
+  // A room's log is another log: a direct row's id is not found there, and the room's own check stays.
+  assert.deepEqual(await read({ kind: 'rooms', id: 'room-conversation-probe', query: { ids: [saved[0].id] }, cards: [] }), [{ items: [], by_ids: true }])
+  h.fixture.bots.push({ id: 'bot-outsider', name: 'Outsider' })
+  await assert.rejects(h.dispatch('history.page', { kind: 'rooms', id: 'room-conversation-probe', query: { ids: ['x'] }, cards: [] }, { kind: 'bot', botId: 'bot-outsider' }), /MEMBER_REQUIRED/)
+  await assert.rejects(h.dispatch('history.page', { kind: 'rooms', id: 'room-missing', query: { ids: ['x'] }, cards: [] }), /ROOM_NOT_FOUND/)
+  await assert.rejects(h.dispatch('history.page', { kind: 'bots', id: 'bot-missing', query: { ids: ['x'] }, cards: [] }), /BOT_NOT_FOUND/)
+  await assert.rejects(async () => h.dispatch('history.page', { kind: 'bots', id: botId, query: { ids: ['x'], limit: '10' }, cards: [] }), { code: 'CONVERSATION_REQUEST_INVALID' })
+})
+
 // fork-inquiry B1–B8: production 2026-11-11 returned INTERNAL_ERROR because the child had no fork path.
 test('fork.ask crosses the child as execution.fork, labels target rows and relays one answer to the asker', async t => {
   const h = await setup(t, undefined, fixture => fixture.bots.push({ id: 'bot-asker', name: 'Asker' }))

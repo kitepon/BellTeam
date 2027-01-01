@@ -1,4 +1,5 @@
-import { TimelineIndex, timelinePage, fullTimeline, cardWindow, compareTime, pageLimit, LIST_MAX_LIMIT } from './timeline-index.mjs'
+import { TimelineIndex, timelinePage, fullTimeline, cardWindow, rowsByIds, compareTime, pageLimit, LIST_MAX_LIMIT } from './timeline-index.mjs'
+import { PAGE_IDS_MAX } from './conversation/requests.mjs'
 import { plainQuoteText } from './reply-reference.mjs'
 import { MESSAGE_MAX_BYTES } from './message-assets.mjs'
 
@@ -22,6 +23,24 @@ export function createMessageViews({ rooms, store, secretRequests, ownerQuestion
     let page
     // clone-chat.md "Log filter": the route validated it. A clone's page holds no cards or machine rows (they are the main seat's).
     const seat = (kind === 'bots' && url.searchParams.get('seat')) || undefined
+    // machine-stream.md "One read by id": the held unfinished rows of an app in one read. Checked here first, so a refusal after it can only be an older child's.
+    if (url.searchParams.has('ids')) {
+      const ids = url.searchParams.getAll('ids')
+      if (ids.length > PAGE_IDS_MAX || ids.some(value => !value || value.length > 200 || value.includes('\0'))
+        || ['limit', 'before', 'after', 'before_at', 'after_at'].some(key => url.searchParams.has(key)))
+        throw Object.assign(new Error('CONVERSATION_REQUEST_INVALID'), { code: 'CONVERSATION_REQUEST_INVALID', status: 400 })
+      if (!store?.messagePage) return { items: rowsByIds((await sources(kind, id, null, false, seat))[0], ids).map(webMessage), by_ids: true }
+      try {
+        const result = await store.messagePage({ kind, id, query: { ids, ...(seat ? { seat } : {}) }, cards: [] })
+        return { items: result.items.map(entry => webMessage(entry.item)), by_ids: true }
+      } catch (error) {
+        // A conversation child from before this read (rolled back alone) refuses the key: the app gets the newest page, sees no by_ids and keeps its old reads.
+        if ((error?.code ?? error?.message) !== 'CONVERSATION_REQUEST_INVALID') throw error
+        const plain = new URL(url)
+        plain.searchParams.delete('ids')
+        return messagePage(kind, id, plain, { guide, machine: withMachine })
+      }
+    }
     if (store?.messagePage) {
       const query = { ...Object.fromEntries(['limit', 'before', 'after'].map(key => [key, url.searchParams.get(key)])), ...(seat ? { seat } : {}) }
       // a471-page-request-bound: the child gets only the cards that can fall in the page, and how many older ones were left out.
