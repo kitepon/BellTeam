@@ -279,6 +279,15 @@ views {
     distribution.catalog -> system.p_internet 'attest both, release four assets; stable is marked Latest and read back'
   }
 
+  dynamic view distribution_promote_catalog {
+    title 'Promote a tested candidate catalog to stable'
+    distribution.catalog -> system.p_internet 'release of promote_tag: four assets; tag not older than Latest'
+    distribution.catalog -> system.p_programs 'gh attestation verify of both catalogs'
+    distribution.promotion -> system.p_internet 'latest and preview to the container digest of that catalog'
+    distribution.catalog -> system.p_internet 'preflight of the downloaded catalog, stable mode'
+    distribution.catalog -> system.p_internet 'same release: not prerelease, marked Latest, read back'
+  }
+
   dynamic view distribution_runtime_closure {
     title 'Runtime closure: codex, claude-code, throughline'
     distribution.closures -> system.p_internet 'latest version and integrity on npm'
