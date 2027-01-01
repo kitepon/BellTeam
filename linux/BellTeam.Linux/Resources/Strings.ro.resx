@@ -1280,4 +1280,6 @@ Vreau să configurez asta</value></data>
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>Copia nu a trecut verificarea</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>Setările perioadei de păstrare nu pot fi citite</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>A apărut o eroare la destinație</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Verificați înainte de a începe</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Accept și încep</value></data>
 </root>

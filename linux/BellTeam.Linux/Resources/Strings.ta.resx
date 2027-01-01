@@ -1280,4 +1280,6 @@
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>நகல் சரிபார்ப்பு பொருந்தவில்லை</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>சேமிப்புக் கால அமைப்பைப் படிக்க முடியவில்லை</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>சேமிப்பிடத்தில் பிழை ஏற்பட்டது</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>தொடங்கும் முன் சரிபார்க்கவும்</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>ஒப்புக்கொண்டு தொடங்கு</value></data>
 </root>

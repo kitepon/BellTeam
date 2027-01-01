@@ -19,6 +19,7 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
     private readonly string? terminalLabel;
     private readonly string title;
     private readonly Func<string, Task<bool>> confirm;
+    private readonly Func<string, Task<bool>> agree;
     private readonly TextBox input = new() { PasswordChar = '•', FontSize = 16 };
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(3) };
     private readonly GuidedAuthPanel guided;
@@ -37,6 +38,7 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
             (ui, response) => _ = PerformAsync(() => api.RespondAsync(harness.Id, ui, response, Token, slot: slot, terminalId: terminalId)), SendText, SendKey, ShowStatus); this.harness = harness; this.slot = slot; this.terminalId = terminalId; this.terminalLabel = terminalLabel; install = harness.Install;
         if (install is not null && !HarnessCliInstall.Ready(install)) { panel = new HarnessInstallPanel(api, harness.Id, harness.Name, install, Token); panel.Changed += InstallChanged; } title = slot is null ? harness.Name : harness.Name + " " + AccountText.SlotName(slot);
         this.confirm = confirm ?? (async warning => await new AuthenticationConfirmationWindow(warning).ShowDialog<bool?>(this) == true);
+        agree = confirm ?? (async terms => await new AuthenticationConfirmationWindow(terms, LinuxStrings.HarnessAuthentication_TermsTitle, go: LinuxStrings.HarnessAuthentication_TermsAgree).ShowDialog<bool?>(this) == true);
         SaveButton.IsVisible = false; CloseButton.Content = LinuxStrings.ApprovalsViews_NotUsable_1; Body.MaxWidth = 650;
         Deactivated += (_, _) => { input.Text = ""; guided.Clear(); StopReading(); }; Closed += (_, _) => { input.Text = ""; guided.Clear(); StopReading(); CancelRemote(); };
         Activated += (_, _) => UpdatePolling(); timer.Tick += async (_, _) => await PollAsync(); Render();
@@ -110,7 +112,9 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         if (Busy || harness.ReloginSupported == false && Authentication is not { Status: not "authenticated" }) return;
         input.Text = "";
         if (harness.NeedsStartConfirmation(Authentication) && !await confirm(harness.StartWarning!)) return;
-        await PerformAsync(async () => { var next = await api.StartAsync(harness.Id, Token, slot: slot, terminalId: terminalId); Started = next.Auth?.Status != "authenticated"; return next; });
+        var terms = harness.StartTerms;
+        if (!string.IsNullOrEmpty(terms) && !await agree(terms)) return;
+        await PerformAsync(async () => { var next = await api.StartAsync(harness.Id, Token, slot: slot, terminalId: terminalId, termsShown: !string.IsNullOrEmpty(terms)); Started = next.Auth?.Status != "authenticated"; return next; });
     }
     private async Task PerformAsync(Func<Task<HarnessAuthenticationResponse>> action, bool clearInput = true)
     {
@@ -126,6 +130,8 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         if (next.Slot is { } answered && answered != (slot ?? "1st")) throw new BellApiException(LinuxStrings.HarnessAuthenticationWindow_Apply_2);
         // A server that knows the live form sends removable with startWarning: the snapshot then owns the warning (null = the re-login is not destructive).
         if (next.Removable is { } removable) harness = harness with { Removable = removable, StartWarning = next.StartWarning };
+        // A terminal's login page is opened without the list row, so the terms come with its snapshot.
+        if (next.StartTerms is { } startTerms) harness = harness with { StartTerms = startTerms };
         var before = Authentication; var changed = before != next.Auth; Authentication = next.Auth;
         if (changed && LiveTerminalPanel.OnlyScreenChanged(before, Authentication)) { guided.UpdateScreen(Authentication!); if (!Authentication!.InProgress) timer.Stop(); return; }
         if (Authentication?.Status == "authenticated") Started = false;

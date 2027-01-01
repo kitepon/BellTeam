@@ -1280,4 +1280,6 @@
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>복사 확인 결과가 일치하지 않았습니다</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>보관 기간 설정을 읽을 수 없습니다</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>저장소에서 오류가 발생했습니다</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>시작하기 전에 확인하세요</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>동의하고 시작</value></data>
 </root>

@@ -1280,4 +1280,6 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>Kopion tarkistus ei täsmännyt</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>Säilytysasetusta ei voitu lukea</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Säilytyskohteessa tapahtui virhe</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Tarkista ennen aloittamista</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Hyväksy ja aloita</value></data>
 </root>

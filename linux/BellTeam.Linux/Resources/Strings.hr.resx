@@ -1280,4 +1280,6 @@ Nije dovršeno ni zaustavljanje obavijesti. {0}</value></data>
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>Provjera kopije nije uspjela</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>Nije moguće pročitati postavke razdoblja čuvanja</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Došlo je do pogreške na odredištu</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Provjerite prije početka</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Prihvati i počni</value></data>
 </root>

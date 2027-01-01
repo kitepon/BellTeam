@@ -1280,4 +1280,6 @@
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>การตรวจสอบสำเนาไม่ตรงกัน</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>อ่านการตั้งค่าระยะเวลาเก็บไม่ได้</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>เกิดข้อผิดพลาดที่ปลายทางจัดเก็บ</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>โปรดตรวจสอบก่อนเริ่ม</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>ยอมรับและเริ่ม</value></data>
 </root>

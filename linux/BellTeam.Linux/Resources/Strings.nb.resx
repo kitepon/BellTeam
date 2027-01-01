@@ -1280,4 +1280,6 @@ Jeg vil sette opp dette</value></data>
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>Kopibekreftelsen mislyktes</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>Kan ikke lese oppbevaringsinnstillingen</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Det oppstod en feil på lagringsstedet</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Sjekk før du starter</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Godta og start</value></data>
 </root>

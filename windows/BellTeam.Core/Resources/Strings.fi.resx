@@ -1163,6 +1163,8 @@ Osallistujat
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Määritä paikkojen muisti ja kontin muistiraja.</value></data>
   <data name="AccountLimit_AllModels" xml:space="preserve"><value>Kaikki mallit</value></data>
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Kolmannen osapuolen mallit</value></data>
+  <data name="AccountLimit_Trial" xml:space="preserve"><value>Ultra-kokeilu</value></data>
+  <data name="AccountLimit_ApiKey" xml:space="preserve"><value>API-avain</value></data>
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>Roolit</value></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>Roolisäännöt ja muutospyynnöt</value></data>
   <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>MCP-luettelo ja omien lisäys</value></data>
