@@ -89,6 +89,7 @@ struct RateLimitFallbackView: View {
                     HStack(spacing: 12) {
                         Button("編集") { editor = Edit(index: index, pattern: pattern) }
                             .buttonStyle(.bordered)
+                            .fixedSize()
                             .accessibilityLabel("パターン \(index + 1) を編集")
                         Menu {
                             Button("上へ移動", systemImage: "arrow.up") { draft.patterns.swapAt(index, index - 1) }
