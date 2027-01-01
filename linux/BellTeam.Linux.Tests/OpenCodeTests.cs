@@ -34,6 +34,62 @@ public sealed class OpenCodeTests
         }
     }
 
+    // The key guide, the data terms and the terminal sign-in of the commercial contract.
+    private sealed class Commercial : HttpMessageHandler
+    {
+        public readonly List<string> Writes = [];
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var path = request.RequestUri!.PathAndQuery;
+            if (request.Method != HttpMethod.Get) Writes.Add(request.Method + " " + path + " " + await request.Content!.ReadAsStringAsync(cancellationToken));
+            const string setting = """{"id":"openCodeApiKey","title":"Google APIキー","enabled":true,"status":"enabled","guide":{"steps":["手順1"],"link":{"label":"キーを作る","url":"https://aistudio.google.com/apikey"}},"fields":[{"key":"apiKey","label":"APIキー","secret":true,"configured":true,"required":true}]}""";
+            var body = path switch
+            {
+                "/api/settings" => $$"""{"settings":[{{setting}}]}""",
+                "/api/settings/openCodeApiKey" => $$"""{"setting":{{setting}}}""",
+                _ when path.StartsWith("/api/harness-auth/opencode") => """{"harness":"opencode","terminalId":"rabbit","startTerms":"利用条件","auth":null}""",
+                _ => null
+            };
+            return body is null ? new HttpResponseMessage(HttpStatusCode.NotFound) : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+        }
+    }
+
+    [Fact]
+    public Task TheKeyGuideShowsAndRemovingTheRequiredKeyTurnsTheFeatureOff() => Ui.Run(async () =>
+    {
+        var server = new Commercial();
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, server));
+        await workspace.ConnectAsync("http://localhost:1/", listen: false);
+        var editor = new FeatureEditor(workspace, "openCodeApiKey", "Google APIキー");
+        var page = editor.AsPage(() => { }, keepActions: true);
+        await editor.InitializeAsync();
+        var window = new Window { Content = page }; window.Show();
+        Assert.Contains("手順1", Shown(page));
+        Assert.Contains(page.GetVisualDescendants().OfType<Button>(), button => button.Content as string == "キーを作る");
+        page.GetVisualDescendants().OfType<CheckBox>().Last().IsChecked = true; // remove the saved key
+        page.GetVisualDescendants().OfType<Button>().Single(button => button.Content as string == "保存").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        for (var round = 0; round < 100 && server.Writes.Count == 0; round++) { Dispatcher.UIThread.RunJobs(); await Task.Delay(20); }
+        Assert.Equal("PATCH /api/settings/openCodeApiKey {\"values\":{\"apiKey\":\"\"},\"enabled\":false}", Assert.Single(server.Writes));
+        window.Close();
+    });
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task ASignInStartsOnlyAfterTheDataTermsAreAgreed(bool agreed) => Ui.Run(async () =>
+    {
+        var server = new Commercial();
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, server));
+        await workspace.ConnectAsync("http://localhost:1/", listen: false);
+        var asked = new List<string>();
+        var window = new HarnessAuthenticationWindow(workspace, new("opencode", "OpenCode", 0, null), confirm: text => { asked.Add(text); return Task.FromResult(agreed); }, terminalId: "rabbit");
+        await window.InitializeAsync(); // the terms arrive with the snapshot, as on a terminal's page
+        await window.StartAsync();
+        Assert.Equal(["利用条件"], asked);
+        Assert.Equal(agreed ? ["POST /api/harness-auth/opencode/start?terminalId=rabbit {\"terms_shown\":true}"] : [], server.Writes);
+        window.Close();
+    });
+
     private static string[] Shown(Control root) => root.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible).Select(text => text.Text ?? "").ToArray();
 
     [Theory]

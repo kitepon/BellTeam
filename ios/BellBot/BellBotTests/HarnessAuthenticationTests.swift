@@ -254,13 +254,22 @@ final class HarnessAuthenticationTests: XCTestCase {
             try decoder.decode(TimelineMessage.self, from: Data(#"{"id":"m","at":"2027-01-01T00:00:00Z","kind":"error","message":"server text","code":"\#(code)"}"#.utf8))
                 .namingClones { _ in nil }.message
         }
-        for code in ["TRIAL_ENDED", "ALLOWANCE_USED", "SIGN_IN_EXPIRED", "NOT_SIGNED_IN", "CREDIT_USED", "KEY_PROBLEM", "RATE_LIMITED", "CREDIT_OFF"] {
+        for code in ["PLAN_NOT_ELIGIBLE", "TRIAL_ENDED", "ALLOWANCE_USED", "SIGN_IN_EXPIRED", "NOT_SIGNED_IN", "API_LIMIT_USED", "CREDIT_USED", "API_KEY_PROBLEM", "KEY_PROBLEM", "RATE_LIMITED", "API_KEY_OFF", "CREDIT_OFF"] {
             XCTAssertNotEqual(try shown("OPENCODE_" + code), "server text", code)
         }
         XCTAssertEqual(try shown("OPENCODE_SOMETHING_NEW"), "server text")
         for code in ["SIGN_IN_EXPIRED", "NOT_SIGNED_IN"] {
             XCTAssertTrue(try XCTUnwrap(shown("OPENCODE_" + code)).contains(SettingsPage.ai.title), "\(code) names the page the user sees")
         }
+    }
+
+    /// opencode-seat.md "Google's data terms come first": the row and the snapshot carry `startTerms`.
+    func testStartTermsAreReadFromTheRowAndTheSnapshot() throws {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let row = try decoder.decode(HarnessAuthenticationOption.self, from: Data(#"{"id":"opencode","name":"OpenCode","members":0,"start_warning":null,"startTerms":"terms"}"#.utf8))
+        XCTAssertEqual(row.startTerms, "terms")
+        XCTAssertEqual(try decoder.decode(HarnessAuthenticationResponse.self, from: Data(#"{"harness":"opencode","auth":null,"startTerms":"terms"}"#.utf8)).startTerms, "terms")
     }
 
     /// gw06b/c/e: the gemini-web row carries login inline; no per-id read, no CLI. Unknown states are unknown, never guessed.

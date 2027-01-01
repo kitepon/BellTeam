@@ -1280,4 +1280,6 @@
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>副本校验不一致</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>无法读取保留期限设置</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>保存位置发生错误</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>开始前请先确认</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>同意并开始</value></data>
 </root>

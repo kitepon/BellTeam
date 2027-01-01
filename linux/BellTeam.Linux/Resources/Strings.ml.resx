@@ -1280,4 +1280,6 @@
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>പകർപ്പ് പരിശോധന പൊരുത്തപ്പെട്ടില്ല</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>സംഭരണ കാല ക്രമീകരണം വായിക്കാനാവില്ല</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>ലക്ഷ്യസ്ഥാനത്ത് പിശക് സംഭവിച്ചു</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>തുടങ്ങുന്നതിന് മുമ്പ് പരിശോധിക്കുക</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>സമ്മതിച്ച് തുടങ്ങുക</value></data>
 </root>

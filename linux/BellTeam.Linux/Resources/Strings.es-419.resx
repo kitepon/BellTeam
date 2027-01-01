@@ -1280,4 +1280,6 @@ Quiero configurar esto</value></data>
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>La verificación de la copia no coincidió</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>No se puede leer el período de retención</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Ocurrió un error en el destino</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Revisa antes de empezar</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Aceptar y empezar</value></data>
 </root>

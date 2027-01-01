@@ -333,10 +333,16 @@ struct HarnessAuthenticationView: View {
         }
         .navigationTitle(title)
         .settingsSubPage()
-        .alert("AIの認証をやり直しますか？", isPresented: $confirming) {
+        .alert(flow.startTerms == nil ? String(localized: "AIの認証をやり直しますか？") : String(localized: "データの扱いを確かめてください"), isPresented: $confirming) {
             Button("始めない", role: .cancel) { }
-            Button("今の認証を手放して始める", role: .destructive) { run(.start) { try await flow.start() } }
-        } message: { Text(flow.startWarning ?? "") }
+            if flow.startTerms == nil {
+                Button("今の認証を手放して始める", role: .destructive) { run(.start) { try await flow.start() } }
+            } else {
+                Button("同意して始める") { run(.start) { try await flow.start(termsShown: true) } }
+            }
+        } message: {
+            Text([flow.needsStartConfirmation ? flow.startWarning : nil, flow.startTerms].compactMap { $0 }.joined(separator: "\n\n"))
+        }
         .alert("認証を削除しますか？", isPresented: $confirmingRemoval) {
             Button("削除しない", role: .cancel) { }
             Button("認証を削除", role: .destructive) { run(.remove) { try await flow.remove() } }
@@ -429,7 +435,7 @@ struct HarnessAuthenticationView: View {
             let label = acting == .start ? String(localized: "始めています…") : title
             let press = {
                 input = ""
-                if flow.needsStartConfirmation { confirming = true }
+                if flow.needsStartConfirmation || flow.startTerms != nil { confirming = true }
                 else { run(.start) { try await flow.start() } }
             }
             if quiet {

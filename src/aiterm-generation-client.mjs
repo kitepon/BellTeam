@@ -1,4 +1,9 @@
 import { isNativeRegistration } from './aiterm-native.mjs'
+import generationMachine from './aiterm-generation.machine.json' with { type: 'json' }
+
+// aiterm-generation.machine.json: one published client.
+const accepts = (record, event) => Boolean(generationMachine.states[record.state].on?.[event])
+const step = (record, event) => { record.state = generationMachine.states[record.state].on?.[event]?.target ?? record.state }
 // Product lifecycle (Aiterm runtime-adoption.ts). argv, never env: spawned seats/hooks must not inherit it.
 const TOKEN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/
 
@@ -45,12 +50,14 @@ export class AitermGenerationClient {
     const generation = runtimeCapture?.generation ?? null
     let record = this.records.get(generation)
     if (record) {
-      if (record.client !== client || record.runtimeCapture !== runtimeCapture || record.retirement)
+      if (record.client !== client || record.runtimeCapture !== runtimeCapture || !accepts(record, 'PUBLISH'))
         throw new Error('AITERM_GENERATION_CONFLICT')
     } else {
-      record = { generation, client, runtimeCapture, references: 0, zeroWaiters: new Set(), retirement: null }
+      record = { generation, client, runtimeCapture, state: generationMachine.initial, references: 0, zeroWaiters: new Set(), retirement: null }
       this.records.set(generation, record)
     }
+    if (this.current && this.current !== record) step(this.current, 'REPLACED')
+    step(record, 'PUBLISH')
     this.current = record
     return generation
   }
@@ -80,15 +87,18 @@ export class AitermGenerationClient {
 
   retireGeneration(generation, retireCallback) {
     const record = this.records.get(generation)
-    if (!record || record === this.current || typeof retireCallback !== 'function')
+    if (!record || typeof retireCallback !== 'function' || record.state !== 'retiring' && !accepts(record, 'RETIRE'))
       return Promise.reject(new Error('AITERM_GENERATION_RETIRE_INVALID'))
-    if (record.retirement) return record.retirement
+    if (record.state === 'retiring') return record.retirement
+    step(record, 'RETIRE')
     record.retirement = (async () => {
       if (record.references) await new Promise(resolve => record.zeroWaiters.add(resolve))
       await retireCallback(record.client, record.runtimeCapture)
+      step(record, 'RETIRED')
       this.records.delete(generation)
     })()
     return record.retirement.catch(error => {
+      step(record, 'FAILED')
       record.retirement = null
       throw error
     })

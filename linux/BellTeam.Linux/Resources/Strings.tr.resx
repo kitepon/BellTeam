@@ -1280,4 +1280,6 @@ Bunu kurmak istiyorum</value></data>
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>Kopya doğrulaması eşleşmedi</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>Saklama süresi ayarı okunamıyor</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Hedefte bir hata oluştu</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Başlamadan önce kontrol edin</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Kabul et ve başla</value></data>
 </root>

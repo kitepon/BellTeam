@@ -28,7 +28,9 @@ CATALOG_LIMIT = 1024 * 1024
 CATALOG_KEEP = 8  # newest accepted releases kept on disk besides the current and the previous one
 VERIFY_ATTEMPTS, VERIFY_RETRY_SECONDS = 3, 10  # shortcut: fixed retry count, tune if a host stalls longer than ~2 min
 TERMINAL = {'completed', 'failed'}
-JOB_STATES = ['queued', 'downloading', 'verifying', 'swapping', 'ready', 'failed']
+# The states of one update job and the order they may move in; the same file is the state diagram.
+JOB_MACHINE = json.loads(Path(__file__).with_name('update-job.machine.json').read_text())
+JOB_STATES = list(JOB_MACHINE['states'])
 JOB_RETAIN = 256
 MODULES = {'web-gateway', 'notifications', 'members', 'memory', 'usage', 'diagnostics', 'conversation', 'execution', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones'}
 # Z-b2 fixed runtime targets; same set as runtime_update.COMPONENTS (docs/architecture/modules/runtime/runtime-updates.md).
@@ -282,8 +284,7 @@ class HostUpdater:
         if job['state'] == state:
             check(job['reason'] == reason, 'HOST_UPDATE_JOB_CONFLICT', 409)
             return job
-        check(job['state'] not in {'ready', 'failed'} and (state == 'failed'
-              or JOB_STATES.index(state) == JOB_STATES.index(job['state']) + 1), 'HOST_UPDATE_JOB_CONFLICT', 409)
+        check(JOB_MACHINE['states'][job['state']].get('on', {}).get(state.upper()), 'HOST_UPDATE_JOB_CONFLICT', 409)
         check((exact(reason, 'code,message') and type(reason['code']) is str and re.fullmatch('[A-Z_0-9]{1,100}', reason['code'])
                and type(reason['message']) is str and 1 <= len(reason['message']) <= 256)
               if state == 'failed' else reason is None)

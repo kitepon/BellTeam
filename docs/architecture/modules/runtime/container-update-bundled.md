@@ -109,16 +109,12 @@ Real bundled swap in CI (Trony 2026-11-10; one job, no matrix): `publish-server-
 
 ## Body readiness deadline and installer restore on recovery (B-2, 2026-11-08)
 
-```mermaid
-stateDiagram-v2
-  [*] --> Terminated: termination helper removes old module-installer (waits for a short module ledger reader, a114f)
-  Terminated --> Starting: compose up --wait (target body, deadline 300s)
-  Starting --> Healthy: /healthz 200 (boot = Bot setup.sh restore + parent start)
-  Starting --> Failed: still starting at 300s (healthcheck start_period covers the same 300s)
-  Healthy --> Serving: new module-installer + container-updater started
-  Failed --> Recovered: --recover restores previous body
-  Recovered --> Serving: (server layout) previous module-installer regenerated from previous-normal with the previous image and started
-```
+One run of install.sh, in order:
+
+1. The termination helper removes the old module-installer (it waits for a short module ledger reader, a114f).
+2. `compose up --wait` starts the target body with a deadline of 300 s. Boot is the Bot `setup.sh` restore and the parent start.
+3. `/healthz` 200 within the deadline: the new module-installer and container-updater are started.
+4. Still starting at 300 s (the healthcheck `start_period` covers the same 300 s): the run fails and `--recover` restores the previous body; in the server layout the previous module-installer is regenerated from previous-normal with the previous image and started.
 
 One deadline judges the swap: install.sh's `--wait-timeout 300`. `container-update-compose.mjs` (run from the target image on every bundled swap, and bound by `--configure`) sets the body healthcheck `start_period` to 300s, so a body that is still booting stays `starting` and cannot turn `unhealthy` before that deadline. `distribution/server/compose.yaml` and `compose.yaml` carry the same value for new installs. Cause: the body runs every Bot's `setup.sh` in order before it listens (about 150s for 67 Bots on 2026-11-08), so boot took about 170s, while the bound healthcheck (`start_period` 120s + 5 × 10s) marked it unhealthy at about 163s and `compose up --wait` failed at once. Production request 804be36d: target dcebdf56 turned unhealthy at 02:44:35 JST, became healthy 11s later, and had already been rolled back. Z-e (2026-11-08): the body now starts every Bot's `setup.sh` in the background (same order, one run each, per-Bot failure isolation) and listens first, so `/healthz` no longer depends on the Bot count. A Bot's seat launch waits in `AitermClient.launchOptions` until that Bot's setup has finished; see [cli-registration](cli-registration.md).
 
@@ -146,17 +142,12 @@ Authority: Node exposes no SO_PEERCRED for Unix sockets, so the 0700 directory o
 | exit 2/75, exec failure (old image without helper, container not running), no answer by the deadline | `quiesce=unconfirmed` | same stop; nothing is inferred about hold markers |
 | exact CID gone or replaced | `quiesce=unconfirmed` | the stop of that exact CID fails and the installer exits non-zero; a replacement is never stopped by name (existing `SERVER_STATE_GENERATION_CHANGED` binding checks run earlier) |
 
-```mermaid
-stateDiagram-v2
-  [*] --> Checked: nondestructive checks passed
-  Checked --> Requested: one helper exec, deadline fixed once
-  Requested --> Answered: drained / deadline / unsupported
-  Requested --> Unconfirmed: helper exit non-zero or deadline reached
-  Answered --> Stopping: docker stop --time 30 exact CID
-  Unconfirmed --> Stopping
-  Stopping --> StoppedProof: existing Running/Restarting false check
-  Stopping --> Failed: exact CID missing, stop fails, installer exits non-zero
-```
+Order within one run:
+
+1. All nondestructive checks pass.
+2. One helper exec with a deadline fixed once. It answers drained, deadline or unsupported; a non-zero exit or no answer by the deadline is unconfirmed.
+3. In every case, `docker stop --time 30` on the exact CID.
+4. The existing Running/Restarting false check proves the stop. A missing CID or a failed stop ends the installer non-zero.
 
 The deadline is `now + 300 s`, capped at installer start + 1800 − 450 s so the stop grace, the sidecar wait and body start still fit the worker's budget; the helper ends at that deadline on its own, so the wait is bounded without a separate timer in sh. `stop_grace_period: 30s` is set on the body service in `compose.yaml`, `distribution/server/compose.yaml` and by `container-update-compose.mjs` on every bundled swap; `module-update-compose.mjs` leaves the body service as is. The legacy host-socket layout keeps its model unchanged, and the explicit `--time 30` covers its installer stop.
 
@@ -205,16 +196,11 @@ Clients: Apple TestFlight 1.0.6 (124) (main 6c993511, #857) settles this shape; 
 
 Recovery: `--recover <generation>` is unchanged. After a preserved swap its `previous-normal.json` names the same volume, so it remounts the retained backing with no create or initialization, after the existing writer check that includes that volume. The previous Aiterm then reads what the target wrote; Aiterm's expand/contract rule (writers change only after supported recovery-image readers read them) owns that, and the installer does not gate recovery. After a reset swap the old volume is retained under the existing previous-normal policy (never deleted, overwritten or cleaned up), and `--recover` mounts that recorded previous backing, not the new one. Unchanged: `resume_stopped`/`resume_capture` (no targets), the writer check, the stop proof, HOME/data/Cursor/private-state handling, and H1 checkpoint/restore. Residual: between the recheck and `compose up` a Host root actor could still swap the volume; not covered.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Bound: plan + mount + sole-reference checks pass, aiterm=preserved (reset=stores per declaration)
-  [*] --> ResetPlanned: any pre-stop binding check fails, aiterm=reset reason=code
-  ResetPlanned --> ResetStarted: existing reset path, new initialized volume, old volume untouched
-  Bound --> Stopped: quiesce, exact stop, rm, writer check
-  Stopped --> Started: identity unchanged, declared stores moved aside, line logged, compose up on same backing
-  Stopped --> Recovering: identity changed or later step fails
-  Recovering --> Started: --recover, previous image on same backing
-```
+Order within one run:
+
+1. Before the stop, the plan, mount and sole-reference checks. All pass: `aiterm=preserved` (stores are reset only as the declaration says). Any fails: `aiterm=reset reason=<code>`, the reset path with a new initialized volume; the old volume is untouched.
+2. Preserve path: quiesce, exact stop, rm, writer check. Backing identity unchanged: declared stores are moved aside, the line is logged and compose starts on the same backing.
+3. Identity changed or a later step fails: `--recover` starts the previous image on the same backing.
 
 ## Target-image preflight before the swap (class fix, Trony 2026-11-09)
 
@@ -230,19 +216,12 @@ Why: four production body swaps (11/8 01:44, 02:47, 11:53, 11/9 19:15) failed be
 
 Result `preflight.json` in the operation directory: `{result: pass|fail, failures[], warnings[], report}`.
 
-```mermaid
-stateDiagram-v2
-  [*] --> verifying: pull + identity checks
-  verifying --> preflight: target image /app/scripts/body-preflight.mjs
-  preflight --> recheck: pass
-  preflight --> recheck: unknown (cannot run, timeout, older target without the entry, uncoded error)
-  recheck --> swapping: current body == plan expected
-  recheck --> failed: HOST_UPDATE_CURRENT_CHANGED (body changed during preflight)
-  preflight --> failed: definite fail / HOST_UPDATE_PREFLIGHT_FAILED / old body untouched, rollback not_needed
-  failed --> [*]: next target gets a fresh plan and a fresh preflight
-  swapping --> failed: install.sh writer preflight refused / HOST_UPDATE_WRITER_PREFLIGHT_FAILED / nothing stopped, rollback not_needed (recovery.md)
-  swapping --> [*]: install.sh as before
-```
+Order within one update job (its job states are [update-job.machine.json](../../../../scripts/update-job.machine.json)):
+
+1. verifying: pull and identity checks, then the target image's `/app/scripts/body-preflight.mjs`.
+2. A definite fail (`HOST_UPDATE_PREFLIGHT_FAILED`) ends the job failed with the old body untouched and rollback not_needed. The next target gets a fresh plan and a fresh preflight.
+3. Pass or unknown (cannot run, timeout, older target without the entry, uncoded error): the current body is checked against the plan again. A change ends it with `HOST_UPDATE_CURRENT_CHANGED`.
+4. swapping: install.sh as before. Its writer preflight may refuse (`HOST_UPDATE_WRITER_PREFLIGHT_FAILED`) with nothing stopped and rollback not_needed ([recovery.md](recovery.md)).
 
 Scope: this runs in the updater that the **current** body carries. Swaps away from a body without it (7c54e0e0, abe262ad) are covered by Molly's manual read-only preflight instead (integrations/abe262ad-manual-preflight-20261109).
 
@@ -258,17 +237,12 @@ A host reboot during a Body swap loses the worker (`HOST_UPDATE_WORKER_LOST`). T
 
 t2s addendum (Molly 2026-12-18 JST): `converged` is also false while `installation/normal.json` has `services.bellteam-browser` whose `image`, `mem_limit` or `shm_size` differ from `scripts/browser-sidecar-service.json` of the RUNNING Body (`HostUpdater.sidecar_converged`; `mem_limit`/`shm_size` are compared as bytes because Compose saves `16g`/`4gb` into `normal.json` as `17179869184`/`4294967296`; a missing sidecar service counts as converged only when the running Body ships none or the body already has its own `BELLTEAM_BROWSER_SIDECAR`; no pin file or an unreadable normal/pin/compose counts as converged, so there is no extra swap). Why: a first swap done by an older updater moves the Body but not the sidecar, and "nothing left to update" would leave the new Body driving the old sidecar (no `/v1/profiles/release`, files, downloads; 4g). The existing UPDATE_CONVERGE offer below then re-applies the same release with the new updater; `apply_sidecar` moves the sidecar; the rerun makes `converged` true (self-exit).
 
-```mermaid
-stateDiagram-v2
-  [*] --> Swapping: start (worker runs install.sh)
-  Swapping --> Converged: body, module-installer, configure, updater recreated
-  Swapping --> HalfState: host reboot, HOST_UPDATE_WORKER_LOST (body new, siblings old or missing)
-  HalfState --> Offered: capabilities.converged=false, offer UPDATE_CONVERGE (same release)
-  Offered --> Swapping: plan accepted (ref equals but not converged), start reruns install.sh on the same image
-  Swapping --> Failed: install.sh or verify fails, recover to the same image
-  Failed --> HalfState: still not converged, offered again by the Owner
-  Converged --> [*]: converged=true, offer returns to up_to_date, plan ALREADY_CURRENT
-```
+Nothing about the half state is saved: `converged` is observed each time.
+
+- A completed swap has body, module-installer, configure and updater recreated.
+- A host reboot or `HOST_UPDATE_WORKER_LOST` can leave the body new and its siblings old or missing. Then `capabilities.converged=false` and `UPDATE_CONVERGE` (same release) is offered.
+- An accepted plan (the ref is equal but not converged) reruns install.sh on the same image. A failed install.sh or verify recovers to the same image; it is still not converged and is offered to the Owner again.
+- Once converged the offer returns to up_to_date and a plan answers `ALREADY_CURRENT`.
 
 Self-exit: the rerun makes `converged` true, so the offer and the plan return to up-to-date; there is no timer and no automatic retry (the Owner or the Bot operator starts it). Limit: the first rerun needs the old updater to be running (the state seen on Rabbit .3). A reboot after the updater was recreated but before `--configure` cannot occur in the install.sh order (configure runs first) and is not covered. Test: `test/container-update-host.test.py` (converged, plan, capabilities), `test/update-host-adapter.test.mjs` (offer), and Centi kills the worker mid swap on the lab.
 
@@ -276,18 +250,13 @@ Self-exit: the rerun makes `converged` true, so the offer and the plan return to
 
 Fact (production, every Body swap of 2026-12-04, dockerd `Container failed to exit within 30s of signal 15 - using the force`): `docker stop --time 30` always ended in SIGKILL, and the outage swung 27-60 s with when the web gateway (docker 18891 -> 4180) stopped answering. `close()` closed the gateway as the 8th of ~38 sequential steps, so the public port went down at SIGTERM and the rest of the grace was outage.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Serving
-  Serving --> Signalled: SIGTERM (supervisor waitForShutdown)
-  Signalled --> Contact: stop(): onShutdownSignal contact (execution persists markers, bounded 10 s)
-  Contact --> Closing: close(): quiesce socket, modules, scheduler, public/internal servers (open streams ended), providers
-  Closing --> GatewayLast: every step is awaited to its end; one still running after 3 s logs BODY_STOP_PENDING (with the live children and sockets), a finished one over 200 ms logs BODY_STOP_SLOW
-  GatewayLast --> Exited: gateway.close() then socket directory removed, supervisor exits
-  Exited --> [*]
-  Exited --> Held: loop still held 3 s after stop() ends (BODY_EXIT_HELD lists the resources, no exit is forced)
-  Held --> [*]: the lab names the holder, its owner fixes it
-```
+Order of one stop (nothing is saved):
+
+1. SIGTERM reaches the supervisor (`waitForShutdown`), which calls `stop()`.
+2. The `onShutdownSignal` contact (execution persists markers, bounded 10 s).
+3. `close()`: quiesce socket, modules, scheduler, public and internal servers (open streams ended), providers. Every step is awaited to its end; one still running after 3 s logs `BODY_STOP_PENDING` (with the live children and sockets), a finished one over 200 ms logs `BODY_STOP_SLOW`.
+4. The gateway (public port) is closed last, then the socket directory is removed and the supervisor exits.
+5. A loop still held 3 s after `stop()` ends logs `BODY_EXIT_HELD` with the resources; no exit is forced. The lab names the holder and its owner fixes it.
 
 | Step | Owner | Contract |
 | --- | --- | --- |

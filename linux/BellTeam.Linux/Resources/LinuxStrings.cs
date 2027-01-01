@@ -355,6 +355,8 @@ internal static class LinuxStrings
     public static string GoalViews_Title_6 => Get("GoalViews_Title_6");
     public static string HarnessAuthenticationWindow_Apply_1 => Get("HarnessAuthenticationWindow_Apply_1");
     public static string HarnessAuthenticationWindow_Apply_2 => Get("HarnessAuthenticationWindow_Apply_2");
+    public static string HarnessAuthentication_TermsTitle => Get("HarnessAuthentication_TermsTitle");
+    public static string HarnessAuthentication_TermsAgree => Get("HarnessAuthentication_TermsAgree");
     public static string HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1 => Get("HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1");
     public static string HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3 => Get("HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3");
     public static string HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4 => Get("HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4");

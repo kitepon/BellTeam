@@ -132,16 +132,7 @@ Cause: `run-seat-command.mjs` stays alive as the parent of its command and inher
 
 Change: after the command has been spawned, and only when the wrapper's own value is `1000`, the wrapper writes `500` to its own `/proc/self/oom_score_adj`. The command tree keeps 1000, so the ruling above (large jobs first) is unchanged. A seat UID may lower the value.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Inherited: seat-exec set 1000
-  Inherited --> Marked: leading BELLTEAM_OOM_BIAS=0 (writes 0, as before)
-  Inherited --> Spawned: command spawned (command tree has 1000)
-  Spawned --> Kept: own value is 1000, write 500
-  Marked --> Running: command spawned (tree has 0, wrapper is not rewritten)
-  Kept --> [*]: command ends or wrapper is stopped
-  Running --> [*]
-```
+The states are [seat-command-oom.machine.json](../../../../src/seat-command-oom.machine.json) (`diagrams show runtime-seat-command-oom`).
 
 | Item | Value |
 | --- | --- |

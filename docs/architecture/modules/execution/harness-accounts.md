@@ -153,6 +153,7 @@ Usable slots = the slots that are logged in (token present and not signed out at
 | Claude step login | execution | A running Claude step keeps the login it was launched with. `fallbackSlotMoved` compares the recorded seat slot and login stamp with `selection('claude', step.model)`, as for a Claude-home seat (Owner account domain only). When they differ, `dispatch`, `routeGeminiWeb` and `switchAccount` move the same step to a new seat at its idle boundary; the plan does not change. |
 | Known-limited hold | execution | `dispatch` for a Claude-home member (or an Antigravity-home member whose model matches an active Antigravity quota limit) on the Owner's account domain, no setup test, no usable current or configured fallback step (a running step that is itself limited with no later usable step makes `accountFallback`/`homeAccountFallback` return null, never the limited step), and the home limit live (Claude: `accounts.knownLimit(model)` non-null, every usable slot has a live confirmed limit; usable = logged in; with no limit recorded on any slot `knownLimit` answers null without reading the login stamps, audit F19) throws `{code:'BOT_RATE_LIMIT_WAIT', effect:'not_started', resetAt}` before any Aiterm call (Owner 2026-12-09: do not keep calling a harness BellTeam knows is limited). `resetAt` = the earliest known reset across the home harness and every limited fallback step of the matching pattern (running plan if one runs), so recovery wakes at the provider that unblocks first (null = all unknown). `submit` returns the same typed rejection before emitting a failed status, recording failure activity, or filing a tracking diagnostic. The receipt (conversation, durable-receipt.md "Rate-limit wait") keeps the same ID queued, skips it in the drain and asks once at `resetAt`. Self-exit: `resetAt` elapses, a slot frees or logs in, a fallback step becomes available, or the Owner clears the limit: the parent calls `receipts.releaseRateLimitWait()` on every `accounts` change (application-services), and a still-limited member answers the wait again with no Aiterm call. Memory-only: a restart tries once. A seat already running (a limit hold on its own turn) is untouched. |
 | Both slots limited for a scope | `accounts.list()` lists that scope in `allLimited:[{scope, earliestResetAt}]`. Mika shows it on the AIの認証 card and in the status banner. Seats keep running as described above. With confirmed limits on both slots for the member’s model, a matching pattern can supply a temporary seat to the limit-ended member through the existing keyed continuation. |
+| An OpenCode turn ends on a used-up quota | One row `opencode/1st` per fuel (`trial`, `credit`), covering every model of it; `openCodeQuotaFailure` is the evidence and [opencode-seat.md](../../opencode-seat.md#rate-limit-fallback) the contract. |
 | A self-started turn (no BellTeam delivery) ends on a limit | The watch sees the limit as an `error` interim word. It records the (S, scope) entry like a wait result. Aiterm 0.70.26 closes the limit-ended turn (seat idle, span closed), so the watch ends; before it, the span stayed running and the member never moved (production 2026-11-11 21:51 JST, Elegg). |
 
 ### All slots limited: limit end and account recovery (Trony/Owner 2026-11-11/12, any number of slots; Aiterm 0.70.26 contract)
@@ -225,20 +226,7 @@ Production 2026-11-22 15:06:33-15:07:37Z: the 2nd account's weekly limit (both s
 
 What keeps the work: nothing new. `recordAccountLimit` still writes the limit into the registry, Aiterm's `limit_end` (`at`, `continued: false`) on that seat still arms the one continuation, and the registry timer clearing the limit at `resetAt` (or any slot becoming free) runs `reviewAccounts` -> `recoverMember`, which sends ONE continuation message (`（継続キー: <limit_end.at>）`) to every seat whose last turn is that limit end. An Owner message that arrived while both slots were limited gets a continuation on a configured temporary seat when the limits are confirmed and a matching target is available, or on Claude when a slot becomes usable.
 
-```mermaid
-stateDiagram-v2
-  [*] --> queued
-  queued --> dispatching
-  dispatching --> running: input accepted by the seat
-  dispatching --> failed: not started or not typed
-  running --> delivered: turn ends normally
-  running --> delivered: turn ends rate_limited (a526)
-  running --> failed: turn ends in another error
-  delivered --> continued: limit end seen: ONE continuation at reset or when a slot is free (recoverMember)
-  continued --> [*]
-  delivered --> [*]
-  failed --> [*]
-```
+The delivery's own states are conversation's. The one continuation of a cut turn is [`src/limit-continuation.machine.json`](../../../../src/limit-continuation.machine.json), which the account registry runs on every intent and claim.
 
 Self-exit: the limit entry clears at its `resetAt` (timer) or when a slot is logged in and not limited; the continuation then runs once per limit end (the claim at the input boundary). Named limit: a seat whose last turn did not end at a limit end Aiterm can see (no `limit_end` row) gets no continuation; its message stays answered by the limit words only.
 

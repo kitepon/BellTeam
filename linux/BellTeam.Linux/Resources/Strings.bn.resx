@@ -1280,4 +1280,6 @@
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>কপি যাচাই মেলেনি</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>সংরক্ষণের মেয়াদের সেটিং পড়া যাচ্ছে না</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>গন্তব্যে ত্রুটি হয়েছে</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>শুরু করার আগে দেখে নিন</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>সম্মত হয়ে শুরু করুন</value></data>
 </root>

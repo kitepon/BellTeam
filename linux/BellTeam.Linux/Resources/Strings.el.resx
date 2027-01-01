@@ -1280,4 +1280,6 @@
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>Η επαλήθευση του αντιγράφου απέτυχε</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>Δεν είναι δυνατή η ανάγνωση της περιόδου διατήρησης</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Παρουσιάστηκε σφάλμα στον προορισμό</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Ελέγξτε πριν ξεκινήσετε</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Αποδοχή και έναρξη</value></data>
 </root>

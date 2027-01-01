@@ -573,15 +573,16 @@ struct TimelineMessage: Decodable, Identifiable, Equatable {
 enum OpenCodeFailure {
     static func text(_ code: String?) -> String? {
         let signIn = SettingsPage.ai.title
+        // Rows saved before keep the old names (TRIAL_ENDED, CREDIT_USED, KEY_PROBLEM, CREDIT_OFF).
         return switch code {
-        case "OPENCODE_TRIAL_ENDED": String(localized: "お試しの期間が終わりました。別のAIかモデルに切り替えてください。")
-        case "OPENCODE_ALLOWANCE_USED": String(localized: "お試しの今月分を使い切りました。別のAIかモデルに切り替えてください。")
-        case "OPENCODE_SIGN_IN_EXPIRED": String(localized: "Googleのログインが切れました。「\(signIn)」からログインし直してください。")
+        case "OPENCODE_PLAN_NOT_ELIGIBLE", "OPENCODE_TRIAL_ENDED": String(localized: "このGoogleアカウントでは、Ultraお試しのモデルを使えません。Google AI Ultraに入っていないか、お試しの期間が終わっています。APIキーのモデルか、別のAIに切り替えてください。")
+        case "OPENCODE_ALLOWANCE_USED": String(localized: "Ultraお試しの今月分を使い切りました。APIキーのモデルか、別のAIに切り替えてください。")
+        case "OPENCODE_SIGN_IN_EXPIRED": String(localized: "Googleのログインが切れました。Googleの決まりで、7日ごとにログインが必要です。「\(signIn)」からログインし直してください。")
         case "OPENCODE_NOT_SIGNED_IN": String(localized: "OpenCodeにまだログインしていません。「\(signIn)」からログインしてください。")
-        case "OPENCODE_CREDIT_USED": String(localized: "100ドル枠を使い切りました。別のモデルに切り替えてください。")
-        case "OPENCODE_KEY_PROBLEM": String(localized: "100ドル枠の鍵を使えませんでした。鍵の設定を確かめてください。")
+        case "OPENCODE_API_LIMIT_USED", "OPENCODE_CREDIT_USED": String(localized: "Gemini APIの残高か上限を使い切りました。Google AI Studioで確かめるか、別のモデルに切り替えてください。")
+        case "OPENCODE_API_KEY_PROBLEM", "OPENCODE_KEY_PROBLEM": String(localized: "Gemini APIキーを使えませんでした。設定の「OpenCodeでGemini APIキーを使う」で、キーを確かめてください。")
         case "OPENCODE_RATE_LIMITED": String(localized: "Googleが混み合っていて、今は答えられませんでした。少し待って、もう一度送ってください。")
-        case "OPENCODE_CREDIT_OFF": String(localized: "「OpenCodeで100ドル枠を使う」がオフなので、送っていません。オンにするか、お試しのモデルに切り替えてください。")
+        case "OPENCODE_API_KEY_OFF", "OPENCODE_CREDIT_OFF": String(localized: "「OpenCodeでGemini APIキーを使う」がオフなので、送っていません。オンにするか、別のモデルに切り替えてください。")
         default: nil
         }
     }
@@ -1107,8 +1108,11 @@ struct HarnessAuthenticationOption: Decodable, Identifiable {
     let install: CLIInstall?
     /// Only the gemini-web row. When present the state comes from here and nothing else is read for the row.
     let login: HarnessLogin?
+    /// Terms the server wants shown before every start (OpenCode's Google data terms).
+    let startTerms: String?
 
-    init(id: String, name: String, members: Int, startWarning: String?, reloginSupported: Bool? = nil, install: CLIInstall? = nil, login: HarnessLogin? = nil, removable: Bool? = nil) {
+    init(id: String, name: String, members: Int, startWarning: String?, reloginSupported: Bool? = nil, install: CLIInstall? = nil, login: HarnessLogin? = nil, removable: Bool? = nil, startTerms: String? = nil) {
+        self.startTerms = startTerms
         self.removable = removable
         self.id = id
         self.name = name
@@ -1119,7 +1123,7 @@ struct HarnessAuthenticationOption: Decodable, Identifiable {
         self.login = login
     }
 
-    private enum CodingKeys: String, CodingKey { case id, name, members, startWarning, reloginSupported, removable, install, login }
+    private enum CodingKeys: String, CodingKey { case id, name, members, startWarning, reloginSupported, removable, install, login, startTerms }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(String.self, forKey: .id)
@@ -1131,6 +1135,7 @@ struct HarnessAuthenticationOption: Decodable, Identifiable {
         // A body this app cannot read reads as absent (an older server), never as a failed list.
         install = try? c.decodeIfPresent(CLIInstall.self, forKey: .install)
         login = try? c.decodeIfPresent(HarnessLogin.self, forKey: .login)
+        startTerms = try c.decodeIfPresent(String.self, forKey: .startTerms)
     }
 
     var usageText: String { members > 0 ? String(localized: "\(members)人が使用") : String(localized: "使用していません") }
@@ -1153,8 +1158,9 @@ struct HarnessAuthenticationResponse: Decodable {
     /// `hasStartWarning` false: an older server (use the row's). True with nil: the server says there is nothing to warn about.
     let startWarning: String?
     let hasStartWarning: Bool
+    let startTerms: String?
 
-    private enum CodingKeys: String, CodingKey { case harness, auth, removable, startWarning }
+    private enum CodingKeys: String, CodingKey { case harness, auth, removable, startWarning, startTerms }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         harness = try c.decode(String.self, forKey: .harness)
@@ -1162,6 +1168,7 @@ struct HarnessAuthenticationResponse: Decodable {
         removable = try c.decodeIfPresent(Bool.self, forKey: .removable)
         hasStartWarning = c.contains(.startWarning)
         startWarning = try c.decodeIfPresent(String.self, forKey: .startWarning)
+        startTerms = try c.decodeIfPresent(String.self, forKey: .startTerms)
     }
 }
 struct FeatureField: Decodable, Identifiable, Equatable {

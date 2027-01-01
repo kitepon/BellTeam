@@ -1,7 +1,11 @@
 // opencode-seat.md: the credit never runs while the switch is off, and a busy seat takes nothing.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { openCodeFuel, openCodeFailureRow, openCodeLaunchRow, openCodeModelName, openCodePort, joinPrivateEnv } from '../src/opencode-fuel.mjs'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { openCodeFuel, openCodeFailureRow, openCodeLaunchRow, openCodeModelName, openCodePort, joinPrivateEnv, openCodeQuotaFailure } from '../src/opencode-fuel.mjs'
+import { HarnessAccounts } from '../src/harness-accounts.mjs'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
 import { LiveModelCatalog } from '../src/model-catalog.mjs'
 import { AitermClient } from '../src/aiterm-client.mjs'
@@ -151,4 +155,70 @@ test('terminal launch: the key travels with the seat values and no server enviro
   await launch({ model: 'google-ai-plan/m' }, { names: ['BELLTEAM_MCP_TOKEN'], resolve: async () => ({ BELLTEAM_MCP_TOKEN: 't' }) })
   assert.deepEqual(launches.map(([, names]) => names), [['BELLTEAM_MCP_TOKEN', 'GEMINI_API_KEY'], ['BELLTEAM_MCP_TOKEN']])
   assert.equal(credit.used.revision, 'r1')
+})
+
+// opencode-seat.md "Rate-limit fallback": one quota pool per fuel, the running step decides, a credit step without a key is skipped.
+const TRIAL = 'google-ai-plan/m', CREDIT = 'google/m'
+const keyless = { creditEnabled: async () => false, key: async () => ({ ok: false }) }
+const home = { id: 'bot-o', harness: 'opencode', model: TRIAL, project: '/tmp' }
+
+async function registry(t) {
+  const root = await mkdtemp(join(tmpdir(), 'opencode-fallback-'))
+  const accounts = new HarnessAccounts({ home: root, statePath: join(root, 'state.json'), log: () => {} })
+  t.after(async () => { accounts.close(); await rm(root, { recursive: true, force: true }) })
+  return accounts
+}
+
+function transportWith(t, { accounts = null, openCode = on, record = null, launches = {} } = {}) {
+  const transport = new AitermTransport({ accounts, openCode, client: { call: async () => ({}) }, rateLimitFallback: async () => record })
+  transport.readRuntimeLaunches = async () => launches
+  transport.ownerAccountDomain = async () => true
+  t.after(() => transport.close())
+  return transport
+}
+
+test('quota: one limit per fuel over every model of it, listed as all limited and reset by the Owner', async t => {
+  const accounts = await registry(t)
+  await accounts.recordLimit({ harness: 'opencode', slot: '1st', model: TRIAL, text: 'allowance_used' })
+  assert.equal(accounts.limitFor('opencode', '1st', 'google-ai-plan/other').length, 1)
+  assert.equal(accounts.limitFor('opencode', '1st', CREDIT).length, 0)
+  const row = (await accounts.list()).harnesses.find(entry => entry.harness === 'opencode')
+  assert.deepEqual(row.allLimited.map(entry => entry.scope), ['trial'])
+  const { scope, limitId } = row.slots[0].limits[0]
+  assert.deepEqual((await accounts.resetLimits('1st', [{ scope, limitId }], 'opencode')).clearedScopes, ['trial'])
+})
+
+const receipt = { mode: 'agent_dispatch', harness: 'opencode-machine', session_id: 's', launch_id: 'a'.repeat(32) }
+const failed = reason => ({ outcome: 'rate_limited', session_id: 's', launch_id: 'a'.repeat(32),
+  failure: { category: 'rate_limited', reason, execution: 'unknown', terminal: true, future_effects: 'unknown', boundary: {} } })
+
+test('only a used-up quota of the running provider is quota evidence', () => {
+  assert.equal(openCodeQuotaFailure(receipt, failed('allowance_used'), TRIAL).quotaSource, 'allowance_used')
+  assert.equal(openCodeQuotaFailure(receipt, failed('quota_used'), CREDIT).quotaSource, 'quota_used')
+  for (const [reason, model] of [['rate_limit', TRIAL], ['plan_not_eligible', TRIAL], ['quota_used', TRIAL], ['allowance_used', CREDIT], ['quota_used', 'opus']])
+    assert.equal(openCodeQuotaFailure(receipt, failed(reason), model), null)
+  assert.equal(openCodeQuotaFailure(receipt, { ...failed('quota_used'), launch_id: 'b'.repeat(32) }, CREDIT), null)
+})
+
+test('a limited OpenCode home goes to its first usable step; a credit step without a key is skipped', async t => {
+  const accounts = await registry(t)
+  await accounts.recordLimit({ harness: 'opencode', slot: '1st', model: TRIAL, text: 'allowance_used' })
+  const record = { patterns: [{ steps: [{ harness: 'opencode', model: TRIAL }, { harness: 'opencode', model: CREDIT }, { harness: 'codex', model: 'gpt' }] }] }
+  assert.equal((await transportWith(t, { accounts, record }).accountFallback(home)).index, 1)
+  assert.equal((await transportWith(t, { accounts, record, openCode: keyless }).accountFallback(home)).index, 2)
+  const step = { harness: 'opencode', model: CREDIT }
+  assert.equal((await transportWith(t, { openCode: keyless }).fallbackSkip(home, [step]))(step), true)
+})
+
+test('a fallback seat runs the step, also for the credit check of another member\'s harness', async t => {
+  const session = 'bot-c-1st-fallback' + 'c'.repeat(32)
+  const member = { id: 'bot-c', harness: 'claude', model: 'opus', session, project: '/tmp' }
+  const plan = { home: { harness: 'claude', model: 'opus', reasoningEffort: null }, steps: [{ harness: 'claude', model: 'opus' }, { harness: 'opencode', model: CREDIT }], index: 1 }
+  const launches = { [session]: { harness: 'opencode-machine', botId: 'bot-c', fallback: plan, fuelModel: CREDIT, keyRevision: 'r0', settings: { model: 'opus' } } }
+  const transport = transportWith(t, { launches })
+  transport.session = () => session
+  assert.equal((await transport.runningBot(member)).model, CREDIT)
+  assert.equal(await transport.openCodeCreditStale(member), true)
+  launches[session].keyRevision = 'r1'
+  assert.equal(await transport.openCodeCreditStale(member), false)
 })

@@ -1,5 +1,6 @@
 import { mkdir, rename, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
+import restartMachine from './module-restart.machine.json' with { type: 'json' }
 
 // Only lifecycle recovery is retried; accepted business requests are never replayed.
 // A request arriving between children waits for the next usable state instead of being refused (Owner 2026-11-08).
@@ -7,7 +8,7 @@ import { dirname } from 'node:path'
 export const MODULE_HOLD_MS = 60000
 
 export function createModuleChildRestart(restart, component = null, onModuleRestartLimit) {
-  let timer = null, closed = false, delay = 1000, healthySince = null, attempting = false, state = null
+  let timer = null, closed = false, delay = 1000, healthySince = null, attempting = false, state = restartMachine.initial, shownState = null
   let quietTimer = null, reported = false, told = false, attempts = [], lastExit = { code: null, signal: null }, lastReason = 'recovery_failed'
   const emit = value => { try { Promise.resolve(onModuleRestartLimit?.(value)).catch(() => {}) } catch {} }
   const clearQuiet = () => { clearTimeout(quietTimer); quietTimer = null }
@@ -25,10 +26,13 @@ export function createModuleChildRestart(restart, component = null, onModuleRest
   }
   const waiters = new Set()
   const wake = () => { for (const resolve of waiters) resolve(); waiters.clear() }
-  const transition = next => {
-    if (state === next) return
-    state = next
-    if (component) try { console.error(JSON.stringify({ code: 'MODULE_LIFECYCLE_STATE', component, state: next })) } catch {}
+  // module-restart.machine.json: an event without a transition changes nothing. A running attempt still reads as backoff in the record.
+  const send = event => {
+    state = restartMachine.states[state].on[event]?.target ?? state
+    const shown = state === 'recovering' ? 'backoff' : state
+    if (shown === 'starting' || shown === shownState) return
+    shownState = shown
+    if (component) try { console.error(JSON.stringify({ code: 'MODULE_LIFECYCLE_STATE', component, state: shown })) } catch {}
   }
   const schedule = () => {
     if (closed || timer || attempting) return
@@ -36,6 +40,7 @@ export function createModuleChildRestart(restart, component = null, onModuleRest
       timer = null
       if (closed) return
       attempting = true
+      send('ATTEMPT')
       try { await restart() }
       catch (error) {
         // The failed restart's cause was never recorded (members backoff at 160 bots, 2026-12-10); code and masked message only.
@@ -44,13 +49,14 @@ export function createModuleChildRestart(restart, component = null, onModuleRest
       finally {
         delay = Math.min(30000, delay * 2)
         attempting = false
+        send('ATTEMPT_ENDED')
         if (healthySince === null) schedule()
       }
     }, delay)
     timer.unref?.()
   }
   return {
-    running() { healthySince ??= Date.now(); clearTimeout(timer); timer = null; quiet(); transition('available'); wake() },
+    running() { healthySince ??= Date.now(); clearTimeout(timer); timer = null; quiet(); send('RUNNING'); wake() },
     lost(error) {
       if (closed) return
       clearQuiet()
@@ -58,7 +64,7 @@ export function createModuleChildRestart(restart, component = null, onModuleRest
       else if (error?.code === 'READY_PROBE_FAILED') lastReason = 'ready_probe_failed'
       if (healthySince !== null && Date.now() - healthySince >= 60000) delay = 1000
       healthySince = null
-      transition('backoff')
+      send(attempting ? 'LOST_IN_ATTEMPT' : 'LOST')
       schedule()
     },
     restarting() {
@@ -88,7 +94,7 @@ export function createModuleChildRestart(restart, component = null, onModuleRest
         waiters.add(waiter)
       })
     },
-    close() { closed = true; clearTimeout(timer); clearQuiet(); timer = null; transition('closed'); wake() },
+    close() { closed = true; clearTimeout(timer); clearQuiet(); timer = null; send('CLOSE'); wake() },
   }
 }
 

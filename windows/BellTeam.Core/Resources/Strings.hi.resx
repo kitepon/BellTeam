@@ -1163,6 +1163,8 @@ AI का प्रकार: {7}
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>सीट की मेमोरी और कंटेनर की मेमोरी सीमा तय करें।</value></data>
   <data name="AccountLimit_AllModels" xml:space="preserve"><value>सभी मॉडल</value></data>
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>तृतीय-पक्ष मॉडल</value></data>
+  <data name="AccountLimit_Trial" xml:space="preserve"><value>Ultra ट्रायल</value></data>
+  <data name="AccountLimit_ApiKey" xml:space="preserve"><value>API कुंजी</value></data>
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>पद</value></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>पदों के नियम और बदलाव का आवेदन</value></data>
   <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>MCP सूची और निजी MCP जोड़ें</value></data>

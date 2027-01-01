@@ -26,7 +26,7 @@ Contract: [opencode-seat.md](architecture/opencode-seat.md), "Ports for the apps
 | Terminal page | the OpenCode login row appears when `GET /api/harness-auth` lists it |
 | Failure row | the eight codes read in the app's language (Core `TimelineMessage.Message`, also the four earlier names); any other row keeps the server's text |
 
-OpenCode is never a rate-limit fallback target or a background-agent choice.
+OpenCode is a rate-limit fallback step like the other AIs, and not a background-agent choice.
 
 ## System sender names (the automatic runner and the Owner)
 

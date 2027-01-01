@@ -68,57 +68,7 @@ The seat's contract is [OpenCode seat](../../opencode-seat.md). Every distributi
 | Execution's read | `settings.configuration('openCodeCredit')` = `{enabled, apiKey, revision}` (`apiKey: ''` = none). After a save the parent calls `transport.openCodeCreditChanged(enabled)` and does not await it |
 | harness-auth row `opencode` | Server and terminals (`?terminalId=`). `startTerms` on the row and every snapshot; a start without `terms_shown: true` is refused with 409 `HARNESS_AUTH_TERMS_REQUIRED`. Sign-in is `agent_auth opencode-machine` with `allowed_providers: ['google-ai-plan']`. No sign-out |
 | Install | `cli.probe` / `cli.install` with `opencode`, this server only; the command is runtime's (`usage-cli-effects.mjs`). Until runtime has it, no server row appears |
-
-### OpenCode: functions
-
-```mermaid
-flowchart LR
-  App[Apps: Owner] -->|GET / PATCH /api/settings| Api[usage/http-api]
-  App -->|"/api/harness-auth/opencode/start {terms_shown}, status, input, cancel (?terminalId)"| Api
-  Api -->|no terms_shown| Refuse[409 HARNESS_AUTH_TERMS_REQUIRED, nothing started]
-  Api --> FS[FeatureSettings openCodeCredit]
-  Api --> HA[HarnessAuth opencode row and snapshot with startTerms]
-  HA -->|"agent_auth opencode-machine, google-ai-plan"| Aiterm[parent effect: Aiterm here or on the terminal]
-  FS -->|settings.changed| Parent[parent: application-features]
-  Parent -->|not awaited| Exec[execution: openCodeCreditChanged]
-```
-
-### OpenCode: data flow
-
-```mermaid
-flowchart LR
-  Owner["Owner's app"] -->|"enabled, apiKey"| FS[FeatureSettings]
-  FS -->|"{apiKey, revision}, first"| Key[("opencode-key.json 0600")]
-  FS -->|"{enabled}, only while on"| Set[("settings.json")]
-  FS -->|"title, configured, guide; never the key"| Owner
-  FS -->|"projection: {enabled, apiKey, revision}, private IPC"| Proj[parent projection]
-  Proj -->|settings.configuration| Exec[execution]
-  Aiterm -->|sign-in URL and screen| HA[HarnessAuth]
-  HA -->|"status, url, startTerms"| Owner
-  Owner -->|"pasted 127.0.0.1 address, never logged"| HA
-```
-
-### OpenCode: states of the setting
-
-```mermaid
-stateDiagram-v2
-  NoKey: no key, off
-  Off: key, off
-  On: key, on
-  [*] --> NoKey: start with no key file, or an unreadable one (setting error)
-  [*] --> Off: start with a key
-  [*] --> On: start with a key and enabled in settings.json
-  NoKey --> Off: key saved
-  NoKey --> On: key saved with enabled true
-  NoKey --> NoKey: on without a key, refused FEATURE_UNCONFIGURED
-  Off --> On: on
-  On --> Off: off, the key stays
-  On --> On: another key saved, new revision
-  Off --> Off: another key saved, new revision
-  Off --> NoKey: apiKey empty
-  On --> NoKey: apiKey empty with enabled false
-  On --> On: settings.json write fails, old key file put back
-```
+| Switch and key | Off with no key file or an unreadable one (the latter is a setting error). On without a key is refused (`FEATURE_UNCONFIGURED`). Off keeps the key; another key gets a new revision; an empty `apiKey` with `enabled: false` removes it. If writing `settings.json` fails, the old key file is put back |
 
 ## 任意機能：設定を保存したことと適用できたことを分ける
 
@@ -207,31 +157,6 @@ DFD: parent authoritative member creation → later system-authorized onboarding
 | 同時 | 認証仲介の流れの枠は全体で8本（`run` と共有）。9本目は `CALL_BRIDGE_UNREACHABLE` で、席は後で再接続する |
 | 識別 | 本体専用の呼び出し元ソケットは0660・グループ1001（本体）。席（uid 1000）は開けない。開けると席が本体の合言葉で橋を呼び、名札を偽れるため |
 
-## Typed errors: functions
+## Typed errors: their sentence
 
-```mermaid
-flowchart LR
-  Child["usage child: typed error with code and status"] --> Channel["usage channel: carries the code only"]
-  Channel --> Api["createUsageApi"]
-  Api --> Text["errorText: sentence for the code"]
-  Text --> Respond["respondHttpError"]
-```
-
-## Typed errors: data flow
-
-```mermaid
-flowchart LR
-  Request["settings, sign-in, setup, notification request"] -->|Accept-Language| Edge{usage HTTP edge}
-  Catalog[("usage/messages/&lt;locale&gt;.json")] --> Edge
-  Edge -->|"error: code, message: sentence in the caller's language"| App["app"]
-```
-
-## Typed errors: states
-
-No state is kept: every answer is built from the error code and the request's language.
-
-```mermaid
-stateDiagram-v2
-  [*] --> answered: one request, one answer
-  answered --> [*]
-```
+The usage channel carries only a typed error's code and status. The usage HTTP edge restores the sentence from the code, in the caller's language (`Accept-Language`, Japanese included); an error that already has a specific catalog sentence keeps it.

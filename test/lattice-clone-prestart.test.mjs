@@ -17,7 +17,7 @@ const make = ({ show = { state: { status: 'pending' } }, answers = {}, lease = n
     } } })
   const effect = async (method, params) => {
     if (method === 'members.list') return { members: [] }
-    validateLatticeEffect(method, params); effects.push([method, params])
+    validateLatticeEffect(method, params); if (method !== 'lane.release') effects.push([method, params])
     return method === 'clones.leaseOf' ? { lease } : method === 'clones.bind' ? { bound: true } : { ok: true }
   }
   const call = async (method, params) => {

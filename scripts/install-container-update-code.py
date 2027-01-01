@@ -15,6 +15,7 @@ import tempfile
 PREFIX = Path('/srv/bellteam/shared/tools/bellteam-container-update-host')
 PATHS = {
  '/app/scripts/container-update-host.py':'scripts/container-update-host.py',
+ '/app/scripts/update-job.machine.json':'scripts/update-job.machine.json',
  '/app/install.sh':'install.sh',
  '/app/scripts/cleanup-deploy-images.py':'scripts/cleanup-deploy-images.py',
  '/app/scripts/save-deploy-restore-point.py':'scripts/save-deploy-restore-point.py',

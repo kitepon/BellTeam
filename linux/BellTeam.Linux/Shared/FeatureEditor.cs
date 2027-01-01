@@ -26,6 +26,16 @@ public sealed class FeatureEditor : EditorWindow
             // A feature with no fields (thinkingDisplay) is the switch alone: nothing to register, so no guide and no empty 設定 heading.
             if (original.Fields.Length > 0) Body.Children.Add(new TextBlock { Text = LinuxStrings.FeatureEditor_InitializeAsync_3, TextWrapping = TextWrapping.Wrap });
             if (original.ApplyFailed) Body.Children.Add(new TextBlock { Text = LinuxStrings.FeatureEditor_InitializeAsync_4, TextWrapping = TextWrapping.Wrap, Foreground = BellTheme.Red });
+            if (original.Guide is { } guide)
+            {
+                foreach (var step in guide.Steps) Body.Children.Add(new TextBlock { Text = step, TextWrapping = TextWrapping.Wrap, FontSize = 14, Margin = new Thickness(0, 4) });
+                if (guide.OpenableLink is { } link)
+                {
+                    var open = new Button { Content = link.Label, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, Margin = new Thickness(0, 6) };
+                    open.Click += (_, _) => SettingsUi.OpenExternal(link.Url.AbsoluteUri, message => ShowStatus(LinuxStrings.HarnessAuthenticationWindow_Render_10(message)));
+                    Body.Children.Add(open);
+                }
+            }
             if (original.Fields.Length > 0) Heading(LinuxStrings.FeatureEditor_InitializeAsync_5);
             foreach (var field in original.Fields)
             {
@@ -41,6 +51,8 @@ public sealed class FeatureEditor : EditorWindow
             {
                 var values = CollectChanges(); ClearSecrets();
                 bool? changedEnabled = (enabled.IsChecked == true) == original.Enabled ? null : enabled.IsChecked == true;
+                // A feature cannot stay on without a required value, so removing its saved key turns it off in the same save.
+                if (original.Fields.Any(field => field.Required && values.TryGetValue(field.Key, out var value) && value.Length == 0)) changedEnabled = false;
                 if (values.Count == 0 && changedEnabled is null) return true;
                 try
                 {

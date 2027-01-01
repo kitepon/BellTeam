@@ -18,17 +18,7 @@ Corrections to the task memo: KiteRecall 0.4.0 has **no MV3 extension and no Nat
 
 ## 2. Function diagram
 
-Flows of the Body side: dynamic view `runtime_kitetab` in [module.c4](modules/runtime/module.c4). The desktop and remote terminal half is not drawn in module `terminals` yet, so its drawing stays here:
-
-```mermaid
-graph LR
-  subgraph T["Desktop / remote terminal (user's own machine)"]
-    TS["seat CLI"] --> KT2["kitetab mcp / ab"] --> RL2["kitetab relay service"] --> UC["user's Chrome"]
-    TS --> AD["agent-desktop mcp"]
-    TS -. "after gate" .-> KR["kiterecall mcp"] --> RL2
-  end
-  TM["terminals upkeep (Crust)"] -->|"install / update pinned versions"| T
-```
+Flows of the Body side: dynamic view `runtime_kitetab` in [module.c4](modules/runtime/module.c4). Terminal upkeep (install and update of the pinned versions) is dynamic view `terminals_products` in [module `terminals`](modules/terminals/module.c4). What runs on the user's machine is the products' own: a seat CLI uses `kitetab mcp|ab` through the `kitetab relay` service into the user's Chrome, `agent-desktop mcp` directly, and (after its gate) `kiterecall mcp` through the same relay.
 
 ## 3. Server side (container)
 
