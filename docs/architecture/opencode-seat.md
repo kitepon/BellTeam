@@ -114,42 +114,31 @@ One source for every server, ours too: `geminiKey.acquire` (auth mediation F31, 
 
 `resolve` runs only after the switch was read as on. A trial launch passes none of `GEMINI_API_KEY`, `GOOGLE_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY`, even if the server's or the terminal's own environment has one.
 
-## State: the setting
-| State | Event | Next |
-|---|---|---|
-| no key, off | key saved | key, off; or key, on when `enabled:true` came with it |
-| no key, off | on without a key | refused `FEATURE_UNCONFIGURED`, unchanged |
-| key, off | on | key, on |
-| key, on | off | key, off; credit seats close (next table) |
-| key, on | another key saved | key, on; credit seats close and take the new key at their next message |
-| any | a save is answered | as soon as the files are written; seats are closed afterwards in the background, so an unreachable terminal never holds the answer |
-| key, on or off | removed (`enabled:false`, `apiKey:""`) | no key, off |
-| any | restart | read from the two files; on without a key reads as no key, off |
+## The setting
 
-## State: one seat's fuel
+| When | What happens |
+|---|---|
+| the switch is turned on and no key is saved or sent with it | refused `FEATURE_UNCONFIGURED`, nothing changes |
+| a save of the switch or the key | answered as soon as the files are written. Credit seats are closed afterwards in the background, so an unreachable terminal never holds the answer |
+
+## One seat's fuel
 The fuel check = provider of the model, and for `google` the switch. It runs before every launch, every resume and every real send, never only at acceptance. It is the same on the main server and on a terminal.
 
-| State | Event | Next |
-|---|---|---|
-| trial, idle | message | runs on `google-ai-plan`; no key in its process |
-| credit, idle, switch on | message | runs on `google` with the key |
-| any, busy | message | nothing is typed: Aiterm refuses the seat with `AGENT_SEND_BUSY` (`send_effect: not_started`; also before the seat is ready and while an approval is open), BellTeam keeps the message under its own queued receipt and sends it after the turn, with a new fuel check |
-| busy | 429 | waits as described under Failures; ends by an answer, by the last retry or by Stop |
-| any | model change, same provider | `agent_configure` |
-| trial, idle | change to a credit model, switch on | stop, then resume the same conversation with the credit set |
-| credit, idle | change to a trial model | stop, then resume the same conversation with the trial set; the key is not in the new process |
-| any, busy | change to the other provider | applied when the turn ends |
-| trial | not eligible, trial ended, allowance used or sign-in expired | error row; the next message tries again |
-| credit, idle | switch off, or the seat's `keyRevision` is not the current one | the process is closed; the next message starts it again if the switch is on |
-| credit, busy | the same | the running turn finishes, then the idle sweep closes the process |
-| credit, state unknown (no answer, terminal unreachable) | the same | not counted as closed; the sweep tries again, and nothing is sent to the seat before it is closed or read as gone |
-| credit | Body restart | the same comparison from the saved record; nothing is forgotten |
-| credit | turn ends with `OPENCODE_API_KEY_PROBLEM` | error row and the process is closed, so the next message uses the key saved by then. |
-| credit, closed, switch off | message, also one queued earlier | not sent; row `OPENCODE_API_KEY_OFF`. Leaves by switch on or by a trial model |
-| any | Body or seat restart | switch from settings, model from the profile, fuel check, then resume |
-| any, on a terminal | terminal unreachable, Aiterm too old, or OpenCode not installed there | the existing terminal launch notice, with `opencode` as the harness; the message stays queued |
-| any | member moved to another machine | the existing move rule: a new conversation there. The conversation and the Google sign-in stay on the old machine |
-| resume refused | | delivery fails with the reason; never a new conversation and never the other provider. The next message tries again; the way out is another AI for the member |
+| When | What happens |
+|---|---|
+| a message to an idle seat | a trial model runs on `google-ai-plan` and no key goes into its process; a credit model with the switch on runs on `google` with the key |
+| a message while the seat is busy | nothing is typed: Aiterm refuses the seat with `AGENT_SEND_BUSY` (`send_effect: not_started`; also before the seat is ready and while an approval is open), BellTeam keeps the message under its own queued receipt and sends it after the turn, with a new fuel check |
+| a 429 during a turn | waits as described under Failures; ends by an answer, by the last retry or by Stop |
+| a model change within one provider | `agent_configure` |
+| a change to the other provider | idle seat (a credit model needs the switch on): stop, then resume the same conversation with the new set; after a change to a trial model the key is not in the new process. Busy seat: applied when the turn ends |
+| a trial turn: not eligible, trial ended, allowance used or sign-in expired | error row; the next message tries again |
+| a credit seat whose switch is off, or whose `keyRevision` is not the current one | idle: the process is closed, and the next message starts it again if the switch is on. Busy: the running turn finishes, then the idle sweep closes the process. State unknown (no answer, terminal unreachable): not counted as closed; the sweep tries again, and nothing is sent to the seat before it is closed or read as gone. After a Body restart the same comparison is made from the saved record |
+| a credit turn ends with `OPENCODE_API_KEY_PROBLEM` | error row and the process is closed, so the next message uses the key saved by then |
+| a message, also one queued earlier, for a closed credit seat while the switch is off | not sent; row `OPENCODE_API_KEY_OFF`. It ends when the switch is on or the model is a trial one |
+| the Body or a seat restarts | switch from settings, model from the profile, fuel check, then resume |
+| on a terminal: terminal unreachable, Aiterm too old, or OpenCode not installed there | the existing terminal launch notice, with `opencode` as the harness; the message stays queued |
+| the member is moved to another machine | the existing move rule: a new conversation there. The conversation and the Google sign-in stay on the old machine |
+| a resume is refused | delivery fails with the reason; never a new conversation and never the other provider. The next message tries again; the way out is another AI for the member |
 
 ## Terminals
 Every terminal signs in by itself, like the other AIs; Google's guide describes exactly this for a remote machine.

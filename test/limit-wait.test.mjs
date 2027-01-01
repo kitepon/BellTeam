@@ -57,3 +57,14 @@ test('a seat hibernated under the old Antigravity name is not stale, so it keeps
   assert.equal(await transport.hibernatedStaleSettings({ ...bot, model: 'gemini-4-neon-high' }, 's'), false)
   assert.equal(await transport.hibernatedStaleSettings({ ...bot, reasoningEffort: 'low' }, 's'), true)
 })
+
+test('the row follows limit-wait.machine.json: account changes release a held wait only; an accept or a switch releases both', () => {
+  const { transport, bot, limits } = world()
+  transport.noteLimitWait(bot, limits.antigravity)
+  transport.clearLimitWait('bot-a', 'ACCOUNTS_CHANGED'); assert.equal(transport.limitWait('bot-a'), null)
+  for (const event of ['ACCEPTED', 'SWITCHING']) {
+    transport.noteLimitWait(bot, limits.antigravity, true)
+    transport.clearLimitWait('bot-a', 'ACCOUNTS_CHANGED'); assert.deepEqual(transport.limitWait('bot-a'), { resetAt: limits.antigravity })
+    transport.clearLimitWait('bot-a', event); assert.equal(transport.limitWait('bot-a'), null)
+  }
+})

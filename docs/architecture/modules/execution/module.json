@@ -14,6 +14,7 @@
     "src/lost-route-resume.machine.json",
     "src/remote-keeper.machine.json",
     "src/seat-exit.machine.json",
+    "src/limit-wait.machine.json",
     "src/antigravity-model-id.mjs",
     "src/opencode-fuel.mjs",
     "test/opencode-seat.test.mjs",

@@ -1,0 +1,82 @@
+{
+  "id": "limit-wait",
+  "version": "1",
+  "initial": "none",
+  "states": {
+    "none": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No wait is shown on the member row. Ends when a delivery is refused for a limit or a turn is cut by one.",
+      "on": {
+        "REFUSED": {
+          "target": "held"
+        },
+        "TURN_CUT": {
+          "target": "cut"
+        }
+      }
+    },
+    "held": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A delivery is held for a limit. Ends with an accepted delivery or a refusal that only waits for a fallback switch, a change of the account limits, or a read that finds the reset time passed, the harness, model or effort changed, or no new refusal for 7 hours.",
+      "on": {
+        "REFUSED": {
+          "target": "held"
+        },
+        "TURN_CUT": {
+          "target": "cut"
+        },
+        "ACCEPTED": {
+          "target": "none"
+        },
+        "SWITCHING": {
+          "target": "none"
+        },
+        "ACCOUNTS_CHANGED": {
+          "target": "none"
+        },
+        "MEMBER_CHANGED": {
+          "target": "none"
+        },
+        "RESET_PASSED": {
+          "target": "none"
+        },
+        "REASK_OVERDUE": {
+          "target": "none"
+        }
+      }
+    },
+    "cut": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A limit cut a turn and no fallback step can take it. Ends with an accepted delivery or a refusal that only waits for a fallback switch, or a read that finds the reset time passed, the harness, model or effort changed, or the home provider no longer limited.",
+      "on": {
+        "REFUSED": {
+          "target": "held"
+        },
+        "TURN_CUT": {
+          "target": "cut"
+        },
+        "ACCEPTED": {
+          "target": "none"
+        },
+        "SWITCHING": {
+          "target": "none"
+        },
+        "MEMBER_CHANGED": {
+          "target": "none"
+        },
+        "RESET_PASSED": {
+          "target": "none"
+        },
+        "HOME_FREE": {
+          "target": "none"
+        }
+      }
+    }
+  }
+}
