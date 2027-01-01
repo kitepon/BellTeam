@@ -88,23 +88,29 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
   const send = (method, params, signal) => Promise.resolve().then(() => controller.request(method, params, ...(signal ? [{ signal }] : [])))
     .catch(error => { throw signal?.aborted ? error : fail(error, method, params) })
 
-  // A lane is busy until the child finishes the write (the call's completion), not at the parent's IPC deadline: sent order stays child order.
+  // A lane is busy until the child releases it (the call's laneFree: the write CLI is done) or finishes the write (completion), not at the parent's
+  // IPC deadline: sent order stays child order. MAX_WRITES counts unfinished calls, so released ones still bound the child's root slots.
   // Seat writes are taken first; a background write goes when no seat write could be sent now.
   const pump = () => {
     for (const queue of [queues.seat, queues.background]) {
-      for (let i = 0; i < queue.length && busyLanes.size < MAX_WRITES;) {
+      for (let i = 0; i < queue.length && sent.size < MAX_WRITES;) {
         const job = queue[i]
         if (job.answered) { queue.splice(i, 1); continue }
         if (busyLanes.has(job.lane)) { i++; continue }
         queue.splice(i, 1)
         if (!job.waitForCompletion && !job.pending && !NO_AGE_EXPIRY.has(job.method) && now() - job.queuedAt > waitMs) { job.reject(refuse('QUEUE_WAIT_EXPIRED', job.method)); continue }
         busyLanes.add(job.lane); job.sent = true; sent.add(job)
-        const finish = () => { busyLanes.delete(job.lane); sent.delete(job); pump(); settled() }
+        let freed = false
+        const free = () => { if (!freed) { freed = true; busyLanes.delete(job.lane); pump() } }
+        const finish = () => { sent.delete(job); free(); pump(); settled() }
         // refused: an older child's LATTICE_INVALID goes there, and the lane stays held for it.
         const sendJob = (params, refused = null) => {
           let request
           try { request = controller.request(job.method, params) } catch (error) { request = Promise.reject(error) }
-          const release = () => { Promise.resolve(request.completion ?? request).then(() => {}, () => {}).finally(finish) }
+          const release = () => {
+            request.laneFree?.then(free, free)
+            Promise.resolve(request.completion ?? request).then(() => {}, () => {}).finally(finish)
+          }
           // A write answered PENDING that outlives its IPC deadline still lands in the child: its real answer, not the deadline, is the outcome (lattice-child.md, Late answer).
           const settle = error => job.reject(fail(error, job.method, job.params))
           if (refused) request.then(value => { job.resolve(value); release() }, error => {

@@ -768,3 +768,38 @@ test('a tasks.note whose IPC deadline passes waits for the child; a child that n
   assert.equal(calls, 1)
   assert.equal(hung.cleared, true)
 })
+
+test('lane.release: the next write of a lane is sent while the released one is unanswered; MAX_WRITES still counts it, and close() waits for it', async () => {
+  const sent = [], calls = []
+  const controller = { request: (method, params) => {
+    sent.push(params.args[1])
+    let release, end
+    const completion = new Promise(resolve => { end = resolve })
+    const result = Object.defineProperty(completion.then(() => ({ method })), 'completion', { value: completion })
+    Object.defineProperty(result, 'laneFree', { value: Promise.race([new Promise(resolve => { release = resolve }), completion]) })
+    calls.push({ release, end })
+    return result
+  } }
+  const facade = createLatticeFacade({ controller, nudgeMs: null })
+  const writes = ['a', 'b', 'c', 'd', 'e'].map(step => writeRun({ facade }, step))
+  await tick()
+  assert.deepEqual(sent, ['a'])
+  for (let i = 0; i < 3; i++) { calls[i].release(); await tick() }
+  assert.deepEqual(sent, ['a', 'b', 'c', 'd'], 'each release passes the lane on before any answer')
+  calls[3].release(); await tick()
+  assert.equal(sent.length, 4, 'released calls still count against MAX_WRITES')
+  calls[0].end(); await tick()
+  assert.deepEqual(sent, ['a', 'b', 'c', 'd', 'e'])
+  // A late completion of a released write must not free the lane its successor holds.
+  const next = writeRun({ facade }, 'f')
+  calls[1].end(); await tick()
+  assert.equal(sent.length, 5)
+  let closed = false
+  const closing = facade.close().then(() => { closed = true })
+  calls[4].release(); await tick()
+  assert.equal(closed, false)
+  for (const i of [2, 3, 4]) calls[i].end()
+  await tick()
+  calls[5].end()
+  await Promise.all([...writes, next, closing])
+})
