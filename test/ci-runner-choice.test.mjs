@@ -22,3 +22,5 @@ test('only queued and running Fox unit-test jobs count', async () => {
   }
   assert.deepEqual(await foxJobs(async path => answers[path]), { queued: 1, running: 1 })
 })
+
+// h1 overflow check b: temporary, never merged
