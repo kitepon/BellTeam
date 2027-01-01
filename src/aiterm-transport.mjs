@@ -25,7 +25,7 @@ import { BotSessionState } from './bot-session-state.mjs'
 import { SeatFeed } from './seat-feed.mjs'
 import { DeliveryJob } from './delivery-job.mjs'
 import { SeatActivity, SeatTurnWatch } from './seat-activity.mjs'
-import { executionFailureReport, reportExecutionFailure, statusExecutionFailure } from './execution-failure-report.mjs'
+import { executionFailureReport, failedSendStep, reportExecutionFailure, statusExecutionFailure } from './execution-failure-report.mjs'
 import { continuationKeyOf, recoverableTurnFailure } from './capacity-continuation.mjs'
 import { isLimitText } from './claude-limit-text.mjs'
 import { ACCOUNT_SLOTS, ACCOUNT_HARNESSES, antigravityThirdPartyModel, bareModel } from './harness-accounts.mjs'
@@ -2499,7 +2499,7 @@ export class AitermTransport {
           if (!limited && !job.stopped && !awaitingUser && !swapped && !remoteProof && error.code !== 'BOT_IMAGE_UNSUPPORTED' && error.code !== 'BOT_MEMORY_PRESSURE') await this.noticeSenderOfFailure(info, bot, stage, error)
           if (!acknowledged && !job.stopped && !awaitingUser && !swapped && error.code !== 'BOT_IMAGE_UNSUPPORTED' && error.code !== 'BOT_MEMORY_PRESSURE' && !remoteProof
             // delivery-failure-report.md: the receipt holder (direct-receipt-assembly) is the only reporter of its delivery.
-            && !durableReceipt && !seatEnded && !refusedRow) await this.recordDeliveryFailure(bot.id, info.groupId ?? job.id, stage, aitermFailureCause(error),
+            && !durableReceipt && !seatEnded && !refusedRow) await this.recordDeliveryFailure(bot.id, info.groupId ?? job.id, stage, { ...aitermFailureCause(error), ...failedSendStep(error) },
               { accepted: tracking.length > 0, outcomeUnknown: sendOutcomeUnknown(error) })
         } catch (callbackError) { if (!conversationDelivery) throw callbackError }
         finally { if (!acknowledged) rejectAcceptance(error) }

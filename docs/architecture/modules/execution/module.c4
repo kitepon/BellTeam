@@ -82,7 +82,8 @@ model {
       'src/returned-mcp-error.mjs#returnedMcpError',
       'src/execution-error.mjs#returnedExecutionError',
       'src/execution-error.mjs#returnedExecutionFailure',
-      'src/execution-failure-report.mjs#goalFailureCause'
+      'src/execution-failure-report.mjs#goalFailureCause',
+      'src/execution-failure-report.mjs#failedSendStep'
     ] } }
     p_state_compat = port 'state-compatibility' { metadata { entry [
       'src/execution-dispatcher.mjs#createExecutionDispatcher',

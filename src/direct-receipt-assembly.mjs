@@ -7,6 +7,7 @@ import { returnedExecutionError, returnedExecutionFailure } from './execution-er
 import { returnedMcpError } from './returned-mcp-error.mjs'
 import { readMemberSummary } from './members-facade.mjs'
 import { aitermFailureCause } from './agent-launch-error.mjs'
+import { failedSendStep } from './execution-failure-report.mjs'
 import { createRunner } from './diagrams/runner.mjs'
 import lifecycleMachine from './direct-receipt.machine.json' with { type: 'json' }
 
@@ -57,6 +58,7 @@ export function directFailureReport(error, context) {
     outcome: request?.outcome ?? null,
     // BugHub 7681ba25 b740c850 3beb1932 95f155b7: the cause was null for every delivery stage; the Aiterm error captureMcpError already cleaned (no inputs, no secrets) names it.
     mcp_error: returnedMcpError(error),
+    ...failedSendStep(context),
     ...(executionFailure ? { execution_failure: executionFailure } : {}),
     // BugHub 8c23f7cd: an agent_launch whose answer was lost has no text (private tool); its error type and known-cause tokens name the kind.
     failure: thrown?.failure ?? diagnosticFailureDetails(error),
@@ -172,7 +174,7 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
       const thrown = stage === 'status' && !accepted && evidence !== error
         ? { ...aitermFailureCause(evidence), returned: typeof evidence?.aitermResponseReturned === 'boolean' ? evidence.aitermResponseReturned : null,
           code: evidence?.code, failure: diagnosticFailureDetails(evidence) } : null
-      report(unknown ? evidence : error, { ...(thrown ? { thrown_cause: thrown } : {}), delivery_id: record.delivery_id, target: record.target, stage, accepted, ...(unknown ? { outcome: 'unknown' } : {}),
+      report(unknown ? evidence : error, { ...(thrown ? { thrown_cause: thrown } : {}), ...failedSendStep(evidence), delivery_id: record.delivery_id, target: record.target, stage, accepted, ...(unknown ? { outcome: 'unknown' } : {}),
         evidence: evidence === error ? 'same' : 'thrown', evidence_code: evidence?.code, evidence_effect: evidence?.effect, remote_proof: Boolean(evidence?.remoteSeatNotStarted) })
     }
     try {

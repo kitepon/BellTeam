@@ -257,6 +257,17 @@ test('browser lost before sent: BOT_BROWSER_WAIT, no failed row or filing for a 
   assert.deepEqual(sent.statuses, ['running', 'failed'])
 })
 
+test('a failed send names its step in the filing, before and after the message is sent', async () => {
+  let send = false
+  const reports = []
+  const { transport } = fixture({ run: async ({ emit }) => { if (send) emit({ kind: 'sent' }); throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_SELECTOR_BROKEN', failedStep: send ? 'send_not_submitted' : 'no_input' }) } })
+  transport.reportError = async report => { reports.push(report) }
+  for (send of [false, true]) { await transport.notify(bot, 'hello', {}).catch(() => {}); await transport.idle(bot.id) }
+  const logs = reports.map(report => JSON.parse(report.diagnostic_log))
+  assert.ok(logs.some(log => log.stage === 'delivery' && log.failedStep === 'no_input'))
+  assert.ok(logs.some(log => log.phase === 'delivery_completion' && log.failedStep === 'send_not_submitted'))
+})
+
 test('no port: GEMINI_WEB_UNAVAILABLE, not started, a visible failure', async () => {
   const transport = new AitermTransport({ client: new AitermClient(), handoffContext: async () => '' })
   await assert.rejects(transport.notify(bot, 'hello', {}), { code: 'GEMINI_WEB_UNAVAILABLE', effect: 'not_started' })

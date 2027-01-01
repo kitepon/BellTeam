@@ -301,6 +301,20 @@ test('a failed status the transport followed to its end (turnCompleted) files no
   assert.equal(f.errors[0].turnCompleted, undefined)
 })
 
+test('the receipt holder\'s report names the failed send step of the thrown error (a Gemini Web send that never reached acceptance)', async t => {
+  const logs = []
+  const f = await fixture(t, { onError: (error, context) => logs.push(JSON.parse(directFailureReport(error, context).diagnostic_log)),
+    createTransport: ({ membersAdmission }) => ({ membersAdmission, isIdle: () => false, watchQueue: () => () => {}, async close() {},
+      async notify(_bot, _envelope, options) {
+        await options.onStatus('failed', { code: 'BOT_DELIVERY_FAILED', delivery_error: { code: 'BOT_DELIVERY_FAILED' } })
+        throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_SELECTOR_BROKEN', failedStep: 'pictures_not_uploaded' })
+      } }) })
+  f.direct.start(); f.aiControl.enable()
+  await f.conversation.run({ kind: 'bot', botId: 'bot-peer' }, () => f.direct.messenger.sendmessage({ from: 'bot-peer', target: 'bot-quincy', message: 'ten pictures' }))
+  await settled(() => logs.length === 1)
+  assert.equal(logs[0].failedStep, 'pictures_not_uploaded')
+})
+
 test('a deliberate stop (BOT_STOPPED, AI_GLOBAL_PAUSED) at preflight or acceptance files no tracking-failure report; other rejections still do', async t => {
   const f = await fixture(t, { createTransport: ({ membersAdmission }) => ({ membersAdmission, isIdle: () => false, watchQueue: () => () => {}, async close() {},
     async notify(_bot, envelope) {

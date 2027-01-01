@@ -97,6 +97,10 @@ export function executionFailureReport(botId, phase, error, context = {}) {
     module: phase === 'configuration' ? 'bots' : 'queue', diagnostic_log: JSON.stringify(detail) }
 }
 
+const SEND_STEPS = new Set(['no_input', 'no_send_button', 'pictures_not_uploaded', 'send_not_submitted'])
+// The failed send step a driver put on its error (wait-contract.md), for every report of that failure.
+export const failedSendStep = source => SEND_STEPS.has(source?.failedStep) ? { failedStep: source.failedStep } : {}
+
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu
 // An accepted delivery that failed before its end: which step, and a code token only (wait-contract.md).
 function completionFailureReport(botId, error, context) {
@@ -106,7 +110,7 @@ function completionFailureReport(botId, error, context) {
   if (error?.turnCompleted === true) return null
   const detail = { schema: 'bellteam.execution-failure.v1',
     botId: typeof botId === 'string' && /^bot-[a-z0-9-]{1,100}$/u.test(botId) ? botId : null, phase: 'delivery_completion',
-    step: ['answer', 'delivered', 'turn_end'].includes(context?.step) ? context.step : 'other' }
+    step: ['answer', 'delivered', 'turn_end'].includes(context?.step) ? context.step : 'other', ...failedSendStep(error) }
   for (const key of ['jobId', 'groupId']) if (uuid.test(context?.[key] ?? '')) detail[key] = context[key]
   const code = returnedExecutionError(error?.executionError)?.code ?? error?.code
   // Aiterm tool errors arrive as "aiterm: <CODE>: <text>"; only the code token is kept.
