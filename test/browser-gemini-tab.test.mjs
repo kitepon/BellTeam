@@ -85,6 +85,45 @@ test('every login expiry re-raises the handoff: first and repeat for the same ta
   assert.deepEqual(handoffs.map(h => [h.sessionId, h.reason]), [[sessionId, 'first expiry'], [sessionId, 'second expiry']])
 })
 
+test('gt-owner-login-fail a handover with no Owner session lets the idle stop run again', async t => {
+  const { browser } = await setup(t)
+  let clock = 0
+  const tab = createGeminiTab({ browser, developerAccessAllowed: true, reconcileMs: 1e9, idleMs: 1000, now: () => clock })
+  const adopt = browser.adoptOwnerSession
+  const a = await tab.acquire({ botId: 'bot-a' })
+  browser.adoptOwnerSession = async () => { throw new Error('no session') }
+  await assert.rejects(tab.requestOwnerLogin({ botId: 'bot-a' }), /no session/)
+  clock = 2000; await tab.reconcile()
+  assert.notEqual((await tab.acquire({ botId: 'bot-a' })).tabId, a.tabId)
+  // A notice that fails after the session exists keeps the handoff.
+  browser.adoptOwnerSession = async args => { await adopt(args); throw new Error('notice failed') }
+  const b = await tab.acquire({ botId: 'bot-a' })
+  await assert.rejects(tab.requestOwnerLogin({ botId: 'bot-a' }), /notice failed/)
+  clock = 5000; await tab.reconcile()
+  assert.equal((await tab.acquire({ botId: 'bot-a' })).tabId, b.tabId)
+})
+
+test('drv-late-fail a replaced connect attempt that fails leaves the newer driver in the table', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-late-fail-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const bots = new Map([['bot-a', { id: 'bot-a' }]])
+  bots.refresh = async () => {}
+  let made = 0, failFirst
+  const browser = createBrowserService({ root, bots, driverFactory: async () => ++made === 1 ? new Promise((_, reject) => { failFirst = reject }) : fakeDriver() })
+  await browser.initialize()
+  t.after(() => browser.close())
+  const old = browser.geminiProfileDriver('bot-a')
+  old.catch(() => {})
+  await new Promise(r => setImmediate(r))
+  const released = browser.releaseGeminiSlot('bot-a')
+  const newer = await browser.geminiProfileDriver('bot-a')
+  failFirst(new Error('late'))
+  await released
+  await assert.rejects(old, /late/)
+  assert.equal(await browser.geminiProfileDriver('bot-a'), newer)
+  assert.equal(made, 2)
+})
+
 test('gt-unavailable outside developer environments every call is GEMINI_TAB_UNAVAILABLE', async t => {
   const { tab } = await setup(t, false)
   for (const call of [tab.acquire, tab.release, tab.requestOwnerLogin]) await assert.rejects(call({ botId: 'bot-a' }), { code: 'GEMINI_TAB_UNAVAILABLE' })
