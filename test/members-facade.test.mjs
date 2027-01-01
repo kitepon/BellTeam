@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { MembersAdmission } from '../src/members-admission.mjs'
 import { createMembersFacade } from '../src/members-facade.mjs'
+import { expireExchangeHold } from './helpers/expire-exchange-hold.mjs'
 const bot = { id: 'bot-test', name: 'test', harness: 'codex', session: 'session' }
 function fixture() {
   const admission = new MembersAdmission('generation'), calls = []
@@ -19,7 +20,7 @@ function fixture() {
   })
   return { ...facade, admission, calls }
 }
-test('fresh refresh and persistence keep the old opaque lease during closure, new roots reject', async () => {
+test('fresh refresh and persistence keep the old opaque lease during closure, new roots reject', async t => {
   const f = fixture(), lease = f.admission.enter(), ticket = f.admission.close(), membersEffect = Object.freeze({})
   let enters = 0
   const enter = f.admission.enter.bind(f.admission)
@@ -30,9 +31,11 @@ test('fresh refresh and persistence keep the old opaque lease during closure, ne
   assert.equal(enters, 0); assert.ok(f.calls.every(call => call.context.membersLease === lease))
   assert.equal(f.calls[1].context.membersEffect, membersEffect)
   f.admission.assertLease(lease)
-  await assert.rejects(f.bots.refresh(), { status: 503 })
-  await assert.rejects(f.bots.updateSession(bot.id, 'next'), { status: 503 })
-  await assert.rejects(f.bots.refresh({ membersLease: { ...lease } }), { status: 503 })
+  await expireExchangeHold(t, async () => {
+    await assert.rejects(f.bots.refresh(), { status: 503 })
+    await assert.rejects(f.bots.updateSession(bot.id, 'next'), { status: 503 })
+    await assert.rejects(f.bots.refresh({ membersLease: { ...lease } }), { status: 503 })
+  })
   f.admission.finish(lease); await f.admission.drain(ticket)
 })
 test('fresh identity read never uses the display projection and finished callback cannot revive', async () => {
