@@ -3365,6 +3365,7 @@ export class AitermTransport {
             { code: 'BOT_RATE_LIMIT_WAIT', effect: 'not_started', resetAt: limited.resetAt })
         }
         const renew = !fallback && this.claudeAccountBot(bot) && await this.accounts.renewDue(bot.id, 'claude', bot.model)
+          || Boolean(fallback) && fallback === current && await this.fallbackSlotMoved(bot, current)
         // The return to a gemini-web home has no Aiterm launch: routeGeminiWeb and the review do it, never this dispatch.
         if (!(this.geminiWebSeats.owns(bot) && !fallback) && (fallback !== current || !fallback && fallbackSession(bot.id, session) || renew)) {
           const observed = await this.observeForDispatch(bot, check)
@@ -3883,7 +3884,7 @@ export class AitermTransport {
     if (!this.accounts || !onFallback && !this.providerLimit(bot)) return
     if (onFallback) {
       const fallback = await this.accountFallback(bot, { refreshOrder: true })
-      if (fallback && fallback === await this.currentFallback(bot)) return
+      if (fallback && fallback === await this.currentFallback(bot) && !await this.fallbackSlotMoved(bot, fallback)) return
       if (!fallbackIdle(await this.observeForDispatch(bot, check))) return
       // A delivery still on its way to the fallback seat has no nativeSession yet (gemini-web-seat.md, rules-relaunch.md).
       if (this.activity.dispatches.has(bot.id) || this.activity.waking.has(bot.id)
@@ -3981,6 +3982,14 @@ export class AitermTransport {
     }
     if (!usable) return null
     return index !== -1 && index < current.index ? { ...current, index } : current
+  }
+
+  // harness-accounts.md "Claude step login": a running Claude step keeps the login it was launched with, so it is compared like a Claude-home seat.
+  async fallbackSlotMoved(bot, plan) {
+    const step = plan?.steps[plan.index]
+    if (!this.accounts || step?.harness !== 'claude' || !await this.ownerAccountDomain(bot)) return false
+    const selected = await this.accounts.selection('claude', step.model)
+    return (this.accounts.seatSlot(bot.id) ?? '1st') !== selected.slot || this.accounts.renewDue(bot.id, 'claude', step.model, selected)
   }
 
   // Registry limits belong to the shared account. Keep independently authenticated remote seats out of that decision.
@@ -4204,8 +4213,12 @@ export class AitermTransport {
       const claude = this.claudeAccountBot(bot)
       const account = fallback || !claude ? null : await this.accounts.selection('claude', bot.model)
       const slot = account?.slot ?? null
-      if (fallback ? fallback === currentPlan : !wasFallback && (!claude || (this.accounts.seatSlot(bot.id) ?? '1st') === slot
-        && !await this.accounts.renewDue(bot.id, 'claude', bot.model))) return { botId: bot.id, session: current, slot }
+      if (fallback ? fallback === currentPlan && !await this.fallbackSlotMoved(bot, fallback)
+        : !wasFallback && (!claude || (this.accounts.seatSlot(bot.id) ?? '1st') === slot
+          && !await this.accounts.renewDue(bot.id, 'claude', bot.model))) return { botId: bot.id, session: current, slot }
+      // The new Claude step seat's login is recorded at the move, so the next delivery does not move it again before its launch.
+      const step = fallback?.steps[fallback.index]
+      const stepAccount = step?.harness === 'claude' && await this.ownerAccountDomain(bot) ? await this.accounts.selection('claude', step.model) : null
       const session = fallback ? `${bot.id}-1st-fallback${randomUUID().replaceAll('-', '')}` : claude ? accountSessionName(bot.id, slot ?? '1st') : bot.id
       if (fallback) await this.recordRuntimeLaunch(session, { generation: null }, HARNESS.get(fallback.steps[fallback.index].harness),
         { fallback, botId: bot.id, target: seatTarget(bot) }, { required: true })
@@ -4218,7 +4231,8 @@ export class AitermTransport {
       this.sessions.set(bot.id, session)
       // The fallback started, advanced or cleared: clients re-read the member's seatFallback.
       this.activity.emitChange({ all: false, topics: ['bots'], botIds: [bot.id], roomIds: [] })
-      if (account) await this.accounts.setSeat(bot.id, slot, account.stamp ?? null).catch(() => {})
+      const login = account ?? stepAccount
+      if (login) await this.accounts.setSeat(bot.id, login.slot, login.stamp ?? null).catch(() => {})
       return { botId: bot.id, session, slot }
     }, { membersLease: lease })
     const previous = this.activity.configurationChanges.get(bot.id) ?? Promise.resolve()
