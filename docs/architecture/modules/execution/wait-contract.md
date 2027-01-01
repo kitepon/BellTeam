@@ -350,20 +350,18 @@ Rule: a shutting-down engine ends its own waits, starts no new one, and settles 
 
 図: view `execution_shutdown_waits`。
 
-| Wait state | Event | Next | Effect |
-| --- | --- | --- | --- |
-| queued behind the seat's wait (`#takeSeatWait`) | engine leaving | parked | the head never releases, so it never starts |
-| delivery accepted after leaving (`pty_send` returns late) | the rest of the delivery is refused (`EXECUTION_GENERATION_RETIRED`) | rejected in memory | activity entry kept: `finishActivity` does nothing while leaving |
-| answer being read at leaving (wait already done) | read fails or is refused | rejected in memory | activity entry kept, same reason |
-| tool-list read before `agent_wait` | engine leaving | parked | no call, no process |
-| not started (turn accepted late, `timeout`/`running` re-wait) | `waitStep` while leaving | parked | nothing spawned, no Aiterm call |
-| `agent_wait` in flight | engine leaving | parked | call aborted; `agentWaitSeen` unchanged; no process fallback |
-| process wait in flight (group A: remote seat, no pinned client, 10 min fallback) | engine leaving | parked | child gets SIGTERM: `waitStep` always passes the leaving signal, combined with the caller's if any (a fork has none) |
-| any wait | its outcome or error arrives after leaving | parked | discarded |
-| any wait | its own caller's stop/abort while not leaving | unchanged | existing paths |
-| parked | process exit | gone | next Body: resume below |
-
-"Parked" is a promise that never settles; it holds no handle. It is not a guard on a running Body: the only trigger is shutdown of this engine, and process exit is its end. Protection: a wait ended by shutdown must not be recorded as a failed or stopped delivery, nor drop the resume record.
+| When | What happens |
+| --- | --- |
+| A wait is queued behind the seat's wait (`#takeSeatWait`) and the engine leaves | parked: the head never releases, so it never starts |
+| A delivery is accepted after leaving (`pty_send` returns late) | the rest of the delivery is refused (`EXECUTION_GENERATION_RETIRED`) and it is rejected in memory; the activity entry is kept, as `finishActivity` does nothing while leaving |
+| An answer is being read at leaving (the wait is already done) and the read fails or is refused | rejected in memory; activity entry kept, same reason |
+| The engine leaves during the tool-list read before `agent_wait` | parked: no call, no process |
+| `waitStep` is reached while leaving (turn accepted late, `timeout` / `running` re-wait) | parked: nothing spawned, no Aiterm call |
+| The engine leaves with `agent_wait` in flight | parked: the call is aborted, `agentWaitSeen` is unchanged, no process fallback |
+| The engine leaves with a process wait in flight (group A: remote seat, no pinned client, 10 min fallback) | parked: the child gets SIGTERM, as `waitStep` always passes the leaving signal, combined with the caller's if any (a fork has none) |
+| An outcome or error of any wait arrives after leaving | parked: discarded |
+| A wait's own caller stops or aborts while the engine is not leaving | the existing paths |
+| The process exits with parked waits | they are gone; the next Body resumes (below) |
 
 Records at shutdown (nothing below is written by ending a wait):
 

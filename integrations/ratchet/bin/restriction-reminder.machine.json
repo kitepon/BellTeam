@@ -1,0 +1,21 @@
+{
+  "id": "restriction-reminder",
+  "version": "1",
+  "initial": "notShown",
+  "states": {
+    "notShown": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Ends at the first code write or diagram answer of the session",
+      "on": {
+        "SHOW": {
+          "target": "shown"
+        }
+      }
+    },
+    "shown": {
+      "type": "final"
+    }
+  }
+}

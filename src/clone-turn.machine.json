@@ -1,0 +1,43 @@
+{
+  "id": "execution-clone-turn",
+  "version": "1",
+  "initial": "unknown",
+  "states": {
+    "unknown": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No turn was started since this process loaded the row; status comes from Aiterm. Ends when an input starts a turn.",
+      "on": {
+        "TURN_STARTED": {
+          "target": "working"
+        }
+      }
+    },
+    "working": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A followed turn runs: input is steered into it (a gemini-web clone refuses it), and stop without force answers busy. Ends when the turn ends or fails.",
+      "on": {
+        "TURN_STARTED": {
+          "target": "working"
+        },
+        "TURN_ENDED": {
+          "target": "idle"
+        }
+      }
+    },
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The last followed turn ended. Ends with the next turn; the idle sweep may hibernate the seat.",
+      "on": {
+        "TURN_STARTED": {
+          "target": "working"
+        }
+      }
+    }
+  }
+}

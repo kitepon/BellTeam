@@ -6,6 +6,8 @@ services:
     environment:
       BELLTEAM_DIAGNOSTIC_INVESTIGATIONS: /srv/bellteam/bots/bot-7b140b27/integrations/bughub-event-audit-20261016/registration-investigations.json
       BELLTEAM_SUBSCRIPTION_ACCESS_MODE: ${BELLTEAM_SUBSCRIPTION_ACCESS_MODE:-developer}
+      # The Owner's server is the developer install: updates come from the candidate channel.
+      BELLTEAM_UPDATE_CHANNEL: candidate
     volumes:
       - type: bind
         source: /home/kite/BellTeam/runtime/home

@@ -5,6 +5,7 @@
   "source": [
     "src/application-services.mjs",
     "src/home-login-front.mjs",
+    "src/home-login-mode.machine.json",
     "src/terminal-key-holder.machine.json",
     "src/terminal-key-holder.mjs",
     "src/application-runtime.mjs",
@@ -106,6 +107,7 @@
     "src/conversation-assembly.mjs",
     "src/conversation-facade.mjs",
     "src/direct-receipt-assembly.mjs",
+    "src/direct-receipt.machine.json",
     "src/module-child-exit-reporter.mjs",
     "src/background-summary-assembly.mjs",
     "src/json-file.mjs",

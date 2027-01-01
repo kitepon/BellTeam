@@ -6,6 +6,8 @@ import { dirname, join } from 'node:path'
 import { loadBotEnvironment } from './bot-environment.mjs'
 import { portFiles, sendText } from './execution-transport.mjs'
 import { quietSession, IDLE_CLOSE_MS } from './idle-sessions.mjs'
+import seatMachine from './clone-seat.machine.json' with { type: 'json' }
+import turnMachine from './clone-turn.machine.json' with { type: 'json' }
 
 const fail = (code, extra = {}) => Object.assign(new Error(code), { code, effect: 'not_started', permanent: false, ...extra })
 const unknown = cause => Object.assign(new Error('CLONE_LAUNCH_UNKNOWN', { cause }), { code: 'CLONE_LAUNCH_UNKNOWN', effect: 'unknown', permanent: false })
@@ -17,6 +19,10 @@ const NO_SEAT = /\b(SESSION_NOT_FOUND|no such session|can't find (session|pane))
 const text = error => `${error?.aitermErrorCode ?? ''} ${error?.code ?? ''} ${error?.message ?? ''}`
 // Holds that keep a queued receipt and a hibernated row.
 const HELD = ['BOT_RATE_LIMIT_WAIT', 'AI_STOPPED', 'BOT_UPDATE_HOLD', 'CLONE_LAUNCH_HELD_MEMORY', 'CLONE_LAUNCH_HELD_SEAT']
+// The target of an event, or undefined: an event without a transition changes nothing.
+const after = (machine, state, event) => machine.states[state].on?.[event]?.target
+// The state of a row (clone-seat.machine.json) is read from its saved fields, so clone-seats.json keeps its format.
+const rowState = row => !row ? 'none' : row.resumable === false ? 'unresumable' : row.phase
 
 export class CloneSeats {
   constructor(transport, kit) {
@@ -59,6 +65,18 @@ export class CloneSeats {
     if (temporary.length) this.t.retainedImages.set(sessionName, [...this.t.retainedImages.get(sessionName) ?? [], ...temporary])
   }
   drop(name) { this.state.rows.delete(name); this.state.live.delete(name); this.save(); this.t.removeRetainedImages(name).catch(() => {}) }
+  // One event of clone-seat.machine.json. A launch writes a new row over whatever the name has.
+  move(sessionName, event, row = this.state.rows.get(sessionName), entry = undefined) {
+    const to = after(seatMachine, rowState(event === 'LAUNCH' ? this.state.rows.get(sessionName) : row), event)
+    if (to === 'none') return this.drop(sessionName)
+    if (to === 'launching') return this.put(row, entry)
+    if (to === 'open') row.phase = 'open'
+    else if (to === 'unresumable') row.resumable = false
+    else return
+    this.save()
+  }
+  // clone-turn.machine.json; entry.turn is null until the first turn.
+  turnEvent(entry, event) { entry.turn = after(turnMachine, entry.turn ?? 'unknown', event) ?? entry.turn }
   onTurn(listener) { this.state.listeners.add(listener); return () => this.state.listeners.delete(listener) }
   onWords(listener) { this.state.words.add(listener); return () => this.state.words.delete(listener) }
 
@@ -118,10 +136,7 @@ export class CloneSeats {
     const { state, turn, seen } = await this.observe(sessionName)
     if (state === 'unknown') return { state, turn: 'unknown' }
     // The launch request has ended (nothing is pending, or the Body restarted): what Aiterm shows now is the truth.
-    if (row?.phase === 'launching' && (inLane || !this.state.live.get(sessionName)?.pending)) {
-      if (state === 'absent') this.drop(sessionName)
-      else { row.phase = 'open'; this.save() }
-    }
+    if (row && (inLane || !this.state.live.get(sessionName)?.pending)) this.move(sessionName, state === 'absent' ? 'SEEN_MISSING' : 'SEEN_ALIVE', row)
     return { state, turn: state === 'live' ? (entry?.run ? 'working' : turn) : 'idle', seen }
   }
 
@@ -196,22 +211,21 @@ export class CloneSeats {
       if ((row || (await this.observe(sessionName)).state !== 'absent') && await this.close(sessionName) !== 'absent') throw unknown()
       entry.pending++
       try {
-        this.put(next, entry)
+        this.move(sessionName, 'LAUNCH', next, entry)
         try { await this.launch(bot, next, entry, { version, addendumPrompt }) }
         catch (error) {
           if (!refused(error)) throw unknown(error)
-          this.drop(sessionName)
+          this.move(sessionName, 'NO_SEAT', next)
           throw HELD.includes(error.code) || error.code?.startsWith('CLONE_') ? error : fail('CLONE_LAUNCH_FAILED', { cause: error })
         }
         try { await this.send(bot, next, entry, initialPrompt, [], version) }
         catch (error) {
-          if (await this.close(sessionName) === 'absent') { this.drop(sessionName); throw fail('CLONE_LAUNCH_FAILED', { cause: error }) }
-          next.phase = 'open'; this.save()
+          if (await this.close(sessionName) === 'absent') { this.move(sessionName, 'NO_SEAT', next); throw fail('CLONE_LAUNCH_FAILED', { cause: error }) }
+          this.move(sessionName, 'SEAT_NOT_CLOSED', next)
           throw unknown(error)
         }
       } finally { entry.pending-- }
-      next.phase = 'open'
-      this.save()
+      this.move(sessionName, 'INPUT_ACCEPTED', next)
       return { accepted: true, sessionName }
     })
   }
@@ -262,7 +276,7 @@ export class CloneSeats {
     catch (error) {
       // UNAVAILABLE also means "arguments differ": for a row from before `launched`, that cannot be told apart, so it is kept.
       if (error.aitermResponseReturned === true && RESUME_GONE.test(text(error)) && (row.launched || error.code !== 'AGENT_RESUME_UNAVAILABLE')) {
-        row.resumable = false; this.save()
+        this.move(row.sessionName, 'RESUME_REFUSED', row)
         throw fail('CLONE_RESUME_UNAVAILABLE', { cause: error })
       }
       if (HELD.includes(error.code)) throw error
@@ -283,7 +297,7 @@ export class CloneSeats {
       // A new turn: the seat was idle, so it has read what was typed into it before.
       if (receipt.mode !== 'agent_steer') await t.removeRetainedImages(row.sessionName).catch(() => {}) // the input is typed: cleanup must not fail it
       const turnId = receipt.input_id ?? randomUUID(), signal = entry.abort.signal
-      entry.turn = 'working'
+      this.turnEvent(entry, 'TURN_STARTED')
       const words = this.followWords(row, receipt, turnId, native.client)
       const done = (async () => {
         try {
@@ -297,7 +311,7 @@ export class CloneSeats {
           throw error
         } finally {
           native.release()
-          if (entry.run === done) { entry.run = null; entry.turn = 'idle'; entry.idleSince = this.clock() }
+          if (entry.run === done) { entry.run = null; this.turnEvent(entry, 'TURN_ENDED'); entry.idleSince = this.clock() }
         }
       })()
       followed = true
@@ -324,32 +338,31 @@ export class CloneSeats {
     const turnId = randomUUID(), abort = entry.abort = new AbortController()
     let sent
     const accepted = new Promise(resolve => { sent = resolve })
-    if (first) this.put(row, entry)
+    if (first) this.move(row.sessionName, 'LAUNCH', row, entry)
     const settled = seats.port.run({ mode: 'clone', botId: bot.id, sessionName: row.sessionName, cwd: row.cwd, text: message, images, files,
       ...(addendumPrompt ? { addendumPrompt } : {}), ...(row.model ? { model: row.model } : {}), ...(row.reasoningEffort ? { reasoningEffort: row.reasoningEffort } : {}),
       signal: abort.signal, emit: event => { if (event?.kind === 'sent') sent() } }).then(result => ({ result }), error => ({ error }))
     const done = settled.then(async ({ result, error }) => {
-      if (entry.run === done) { entry.run = null; entry.turn = 'idle' }
+      if (entry.run === done) { entry.run = null; this.turnEvent(entry, 'TURN_ENDED') }
       if (error?.code === 'GEMINI_WEB_RATE_LIMITED') await seats.limits?.record(bot, error)
       this.emit(row, turnId, error ? (abort.signal.aborted ? 'stopped' : 'failed') : 'completed', result?.text || null)
       if (error) throw error
     })
     entry.run = done
-    entry.turn = 'working'
+    this.turnEvent(entry, 'TURN_STARTED')
     done.catch(() => {})
     this.t.trackCompletion(done.catch(() => {}))
     const early = await Promise.race([accepted.then(() => null), settled])
     if (early?.error) {
       await done.catch(() => {})
-      if (first) this.drop(row.sessionName)
+      if (first) this.move(row.sessionName, 'NO_SEAT', row)
       if (early.error.code === 'GEMINI_WEB_AUTH_REQUIRED') throw fail('CLONE_LAUNCH_HELD_SEAT', { cause: early.error })
       if (early.error.code === 'GEMINI_WEB_RATE_LIMITED') throw this.kit.rateLimitWait(undefined, early.error.resetAt ?? null)
       // The port has no chat record to continue (SC2b): absent, so seat-clones relaunches with its addendum.
-      if (early.error.code === 'GEMINI_WEB_CLONE_GONE') { row.resumable = false; this.save(); throw fail('CLONE_GONE', { cause: early.error }) }
+      if (early.error.code === 'GEMINI_WEB_CLONE_GONE') { this.move(row.sessionName, 'RESUME_REFUSED', row); throw fail('CLONE_GONE', { cause: early.error }) }
       throw first ? fail('CLONE_LAUNCH_FAILED', { cause: early.error }) : early.error
     }
-    row.phase = 'open'
-    this.save()
+    this.move(row.sessionName, 'INPUT_ACCEPTED', row)
     return { steered: false, done }
   }
 
@@ -437,7 +450,7 @@ export class CloneSeats {
       if (row?.gemini) {
         try { await this.t.geminiWebSeats.port.stop({ sessionName, botId: row.botId, cwd: row.cwd }) } catch { return { result: 'unknown' } }
       } else if (await this.close(sessionName) !== 'absent') return { result: 'unknown' }
-      this.drop(sessionName)
+      this.move(sessionName, 'STOPPED', row)
       return { result: 'absent' }
     })
   }

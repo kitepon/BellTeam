@@ -7,6 +7,8 @@
     "src/setup.machine.json",
     "src/harness-auth.mjs",
     "src/auth-login.machine.json",
+    "src/harness-auth-queue.machine.json",
+    "src/usage/secret-handle.machine.json",
     "src/harness-cli.mjs",
     "src/cli-install.machine.json",
     "src/auth-ui.mjs",

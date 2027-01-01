@@ -2,6 +2,9 @@
 // a532b2 stage 2, Tronie ruling B): Aiterm keeps no session map for it, so BellTeam names the route on every call.
 // terminalId -> {remote, forward, revision}; session -> terminalId. A seat launched on `terminal` is never here.
 
+import keeperMachine from './remote-keeper.machine.json' with { type: 'json' }
+import { createRunner } from './diagrams/runner.mjs'
+
 // The seat listener's own port, the same value as remote-seat-port.mjs (not imported: that file is not in the execution artifact).
 const KEEP_MS = 60_000 // Aiterm holds a forward without a binding for 120 s from each ensure_forward call (Elegg 2026-11-23)
 const TICK_MS = 5_000
@@ -33,7 +36,7 @@ export class RemoteRoutes {
   // recorded(session) reads the transport's launch record (D5): {route: 'remote', target: 'terminalId\nprojectRoot'}.
   constructor({ terminals, recorded = async () => null, report = () => {}, port = () => Number(process.env.BELLTEAM_REMOTE_SEAT_PORT ?? 4183), now = Date.now, remoteForMs = REMOTE_FOR_MS }) {
     this.remoteForMs = remoteForMs
-    this.renewing = new Map() // terminalId -> the keeper call in flight
+    this.keepers = new Map() // terminalId -> runner of remote-keeper.machine.json
     this.timer = null
     this.terminals = terminals
     this.recorded = recorded
@@ -117,7 +120,7 @@ export class RemoteRoutes {
     return { ...results[0], isError: results.some(result => result?.isError), structuredContent: { ...data[0], status, targets } }
   }
 
-  // The keeper's own timer (remote-route.md "Keeper states"): no seat read is waited for.
+  // The keeper's own timer (remote-keeper.machine.json): no seat read is waited for.
   startKeeper() {
     if (this.timer) return
     this.timer = setInterval(() => void this.keep(), TICK_MS)
@@ -134,7 +137,11 @@ export class RemoteRoutes {
 
   // The same ensure_forward again keeps the forward: one call per terminal at a time, due 60 s after the last successful one was sent.
   renew(terminalId) {
-    if (this.renewing.has(terminalId) || this.now() - (this.kept.get(terminalId) ?? -Infinity) < KEEP_MS) return
+    const keeper = this.keepers.get(terminalId) ?? createRunner(keeperMachine)
+    this.keepers.set(terminalId, keeper)
+    if (keeper.value === 'held' && this.now() - this.kept.get(terminalId) >= KEEP_MS) keeper.send({ type: 'AGED' })
+    if (keeper.value !== 'due') return
+    keeper.send({ type: 'CALL' })
     const run = (async () => {
       try {
         const route = await this.current(terminalId)
@@ -148,13 +155,14 @@ export class RemoteRoutes {
         const ready = answer?.structuredContent?.ready_at
         if (typeof ready === 'string' && ready) this.readyAt.set(terminalId, ready); else this.readyAt.delete(terminalId)
         this.reported.delete(terminalId)
+        keeper.send({ type: 'SUCCEEDED' })
       } catch (error) {
+        keeper.send({ type: 'FAILED' })
         if (this.reported.has(terminalId)) return
         this.reported.add(terminalId)
         process.stderr.write(`BellTeam remote route: ${terminalId}: ${error?.code ?? 'KEEP_FAILED'}\n`)
       }
-    })().finally(() => this.renewing.delete(terminalId))
-    this.renewing.set(terminalId, run)
+    })()
     return run
   }
 
