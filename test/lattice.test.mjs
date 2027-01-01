@@ -1661,6 +1661,20 @@ test('F54: a 90 s old copy is served at once and read behind; an overlapping wri
   assert.deepEqual((await summary(cli)).map(row => row.source), ['alpha', 'beta'])
 })
 
+test('a sweep with the diagram gate active lists every chart once: the entry sync reads, the sweep and the late notice use that answer', async t => {
+  const { cli, count } = await spawnCounter(t)
+  let switches = { default: true, charts: {} }
+  const effect = async method => method === 'reminders.read' ? switches : method === 'members.list' ? { members: roster(['bot-a']) }
+    : method === 'schedules.read' ? { schedules: [] } : method === 'messages.send' ? { delivery: 'running' } : {}
+  const diagramGate = { config: () => ({ state: 'off', repos: [] }), active: () => true, apply() {}, noteShown() {}, store: () => '.' }
+  const core = createLatticeCore({ cli, diagramGate, firstNudgeMs: 0, log: () => {} })
+  assert.equal((await core.nudge({}, effect)).charts, 2)
+  assert.equal(count('charts list'), 1)
+  switches = { default: false, charts: {} }
+  await core.nudge({}, effect)
+  assert.equal(count('charts list'), 2, 'every switch OFF: still one list per tick')
+})
+
 test('F43: a sweep with {} applies the switches itself and lists once, wait alerts included', async t => {
   const { cli, count, world } = await spawnCounter(t)
   let switches = { default: false, charts: {} }
