@@ -64,7 +64,7 @@ const CALL_COUNT_INTERVAL_MS = 60_000
 
 // Who asked: the first frame of the stack that is not this client or one of the wrappers a call passes through on its way here.
 // The count per tool showed plain pty_list 72 times a minute and not which of its dozen call sites (production, 2027-01-01).
-const PASS_THROUGH = /(?:^|[/\\])(?:aiterm-client|application-services|execution-dispatcher)\.mjs$/u
+const PASS_THROUGH = /(?:^|[/\\])(?:aiterm-client|aiterm-generation-client|application-services|execution-dispatcher)\.mjs$/u
 export function aitermCallSite(stack) {
   for (const line of String(stack).split('\n').slice(1)) {
     const at = /(?:\(|at (?:async )?)((?:file:\/\/)?[^()\s]+):(\d+):\d+\)?$/u.exec(line)
@@ -216,7 +216,9 @@ export class AitermClient {
   prepareAuthConnection() { return authCapability(this) }
 
   async call(name, args = {}, options = {}) {
-    const site = aitermCallSite(new Error().stack) // before the first await: the caller's frames are still on the stack
+    // Before the first await, while the asker's frames are on the stack. A wrapper that awaits before it calls (the remote route)
+    // has lost them by now and hands down the stack it saw.
+    const site = aitermCallSite(options.callStack ?? new Error().stack)
     const { signal, timeoutMs, env, meta, launchProject, expectedAuthConnection, expectedConfiguration, admissionCheck, runtime, claudeLogin, privateEnv, resumeSavedEnv, cloneEnv } = options
     // seat-clones s2: only a local agent_launch into the clone folder, with exactly the three names.
     if (Object.hasOwn(options, 'cloneEnv') && (name !== 'agent_launch' || args.terminal || args.remote || !(env || launchProject)
