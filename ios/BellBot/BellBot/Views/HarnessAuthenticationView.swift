@@ -509,9 +509,9 @@ private struct AccountLimitResetControl: View {
     let accountName: String
     let reloadAccounts: () async -> Void
     @State private var confirmation: Confirmation?
-    @State private var resetting = false
+    @StateObject private var machine = StateMachineRunner("account-limit-reset.machine.json")
     @State private var notice: String?
-    @State private var unavailable = false
+    private var resetting: Bool { machine.isIn("resetting") }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -521,9 +521,10 @@ private struct AccountLimitResetControl: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("\(harness.id)-limit-\(slot.slot)-\(limit.scope)")
             }
-            if !unavailable, let request = AccountLimitResetRequest(harness: harness.id, slot: slot) {
+            if !machine.isIn("unavailable"), let request = AccountLimitResetRequest(harness: harness.id, slot: slot) {
                 Button(resetting ? "反映しています…" : "リセットを反映") {
                     confirmation = Confirmation(request: request, limits: slot.limits, server: store.serverURL, sessionID: store.sessionID)
+                    machine.take("ASK")
                 }
                 .buttonStyle(.bordered)
                 .disabled(resetting)
@@ -535,11 +536,10 @@ private struct AccountLimitResetControl: View {
             }
         }
         .alert("\(harness.name) のリセットを反映しますか？",
-               isPresented: Binding(get: { confirmation != nil }, set: { if !$0 { confirmation = nil } }),
+               isPresented: Binding(get: { machine.isIn("confirming") }, set: { if !$0 { machine.take("CANCEL") } }),
                presenting: confirmation) { selection in
             Button("リセットを反映") {
-                guard !resetting, isCurrent(selection) else { return }
-                resetting = true
+                guard isCurrent(selection), machine.take("CONFIRM") else { return }
                 Task { await reset(selection) }
             }
             Button("やめる", role: .cancel) {}
@@ -555,7 +555,7 @@ private struct AccountLimitResetControl: View {
     }
 
     private func reset(_ selection: Confirmation) async {
-        defer { resetting = false }
+        defer { machine.take("DONE") }
         guard isCurrent(selection) else { return }
         notice = nil
         do {
@@ -572,7 +572,7 @@ private struct AccountLimitResetControl: View {
             guard isCurrent(selection) else { return }
             switch error {
             case BellAPIError.httpStatus(404, _, _):
-                unavailable = true
+                machine.take("UNSUPPORTED")
                 notice = String(localized: "接続先は利用制限のリセット反映に対応していません。")
             case _ where BellAPIError.isAuthenticationError(error):
                 store.requireLogin(for: error)

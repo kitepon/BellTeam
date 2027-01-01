@@ -56,6 +56,8 @@ test('done gate passes a bug task whose has_cause is true without 原因:', asyn
 test('a PENDING todo cause writes nothing at accept time; onLate records it when it lands', async () => {
   const src = await (await import('node:fs/promises')).readFile(new URL('../src/application-services.mjs', import.meta.url), 'utf8')
   assert.match(src, /recordBugLock\(\{ from: late\.from, project: late\.projectId, args: late\.args, result: late\.value \}\)/u)
+  // A late success is silent: the ledger is written first, then only a refusal or an error is sent.
+  assert.match(src, /late\.value \}\)\n[^\n]*\n\s*if \(!late\.error && late\.value\.exitCode === 0\) return\n\s*return latticeEffects/u)
   const root = setup()
   call(root, ['todo', 'start', '--plan', 'p', '--task', 't'], { task_kind: 'bug', has_cause: false })
   assert.equal(call(root, ['todo', 'cause', '--plan', 'p', '--task', 't'], { code: 'LATTICE_WRITE_PENDING' }, null), false)

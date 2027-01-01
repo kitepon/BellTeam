@@ -530,50 +530,6 @@ test('IT-01: the image tray opens at a main turn, flushes after delivered with t
 })
 
 
-test('r50: the turn report waits for the image follow-up and uses the current turn\'s own onTurnEnd', async () => {
-  for (const followUp of ['delivered', 'failed before sent']) {
-    let turns = 0
-    const f = fixture({ run: async () => { if (++turns === 2 && followUp !== 'delivered') throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' }); return { text: 'ok' } } })
-    f.transport.geminiWebSeats.imageTray = { beginTurn: () => turns, discardTurn: async () => {}, forget: async () => {},
-      flushTurn: async () => ({ delivered: turns === 1 ? 4 : 0 }) }
-    const first = [], second = []
-    await f.transport.notify(bot, 'makes images', { onStatus: () => {}, onTurnEnd: window => first.push(window) })
-    await f.transport.idle(bot.id)
-    assert.deepEqual(first, [])
-    const before = f.transport.geminiWebSeats.reports.get(bot.id)
-    await f.transport.notify(bot, 'image follow-up', { onStatus: () => {}, onTurnEnd: window => second.push(window) }).catch(() => {})
-    await f.transport.idle(bot.id)
-    assert.deepEqual(first, [], 'an earlier delivery\'s callback is never called later')
-    assert.equal(second.length, 1, followUp)
-    assert.equal(second[0].startedAt, before)
-    assert.equal(f.transport.geminiWebSeats.reports.size, 0)
-  }
-})
-
-test('r50 B4: an Owner turn reports after its tray step, waits for an image follow-up, and a failed one keeps the pending report', async () => {
-  let delivered = 0, fail = false
-  const f = fixture({ run: async () => { if (fail) throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' }); return { text: '' } } })
-  f.transport.geminiWebSeats.imageTray = { beginTurn: () => 1, discardTurn: async () => {}, forget: async () => {}, flushTurn: async () => ({ delivered }) }
-  const settle = async () => { await f.transport.idle(bot.id); await new Promise(resolve => setImmediate(resolve)) }
-  const windows = []
-  const owner = async () => { await f.transport.turn(bot, 'owner', { onTurnEnd: window => windows.push(window) }).catch(() => {}); await settle() }
-  await owner()
-  assert.equal(windows.length, 1)
-  delivered = 4; windows.length = 0
-  await owner()
-  assert.deepEqual(windows, [])
-  const since = f.transport.geminiWebSeats.reports.get(bot.id)
-  delivered = 0; fail = true
-  await owner()
-  assert.deepEqual(windows, [])
-  assert.equal(f.transport.geminiWebSeats.reports.get(bot.id), since)
-  fail = false
-  await f.transport.notify(bot, 'image follow-up', { onStatus: () => {}, onTurnEnd: window => windows.push(window) })
-  await settle()
-  assert.equal(windows.length, 1)
-  assert.equal(windows[0].startedAt, since)
-})
-
 // gemini-web-seat.md "Rate limit and configured fallback".
 const NOW = Date.parse('2026-12-24T00:00:00Z')
 const limited = resetAt => Object.assign(new Error('limited'), { code: 'GEMINI_WEB_RATE_LIMITED', model: 'carbon', resetAt, notice: 'limit' })

@@ -12,8 +12,8 @@ const causeOf = error => token(error?.cause) ?? (error?.code === 'LATTICE_NOT_AC
 // Not an error: the write was accepted and has not finished, running or queued behind others (docs/architecture/modules/runtime/lattice-child.md: Call queue).
 // A Gemini Web caller (harness 'gemini-web') is never shown command syntax: the same facts in plain words (Owner 2026-12-17).
 const pending = natural => ({ exitCode: null, result: { schema: 'bellteam.lattice-write-pending.v1', code: 'LATTICE_WRITE_PENDING',
-  next_action: natural ? 'Your change was accepted and has not finished yet. Please do not send it again: you will get one message with the result when it ends.'
-    : 'The write was accepted and has not finished (running, or waiting behind other writes). Do not resend and do not poll todo show: its real outcome is sent to you as one message when it ends.' }, stdout: null, stderr: null })
+  next_action: natural ? 'Your change was accepted; please carry on with your work and do not send it again. A message comes only if it is refused or fails.'
+    : 'The write is accepted (running, or waiting behind other writes): go on with your work. Do not resend and do not poll todo show: a message comes only if it is refused or fails.' }, stdout: null, stderr: null })
 // Request errors the caller can act on keep their code; anything else means the child is not serving.
 // A seat run over the 16 MiB module frame is a size refusal, not an outage: Lattice is up, nothing is filed (BugHub d0a42588 r5, Tronie ruling 2026-12-13).
 const TOO_LARGE_NEXT = 'The answer is larger than the 16 MiB limit between the parts (the full display read of a large chart is). Ask for less: add --open to todo display read, or --plan <key> / --task <id>, or use todo status, todo display history --limit, plan list.'
@@ -47,19 +47,17 @@ export const NOTE_HUNG_MS = 150_000
 // Seat writes: Claude Code aborts the MCP call at 60 s ("The operation timed out."), so the seat gets a definite answer first (a162).
 export const SEAT_ANSWER_MS = 40_000
 
-// Late answer: the one-line outcome of a write that was answered PENDING (never `input`; the first 8 args only).
+// Late answer: the one-line refusal or failure of a write that was answered PENDING (never `input`; the first 8 args only).
 export function lateAnswerText({ projectId, args, value, error, natural = false }) {
   if (natural) {
-    const refusedNatural = value?.exitCode !== 0 ? (value?.result ?? {}) : null
     const result = error ? 'did not finish normally and may not have been saved; please look at the chart once to confirm'
-      : refusedNatural ? `was refused (${refusedNatural.code ?? `exit ${value.exitCode}`})` : 'was saved'
+      : `was refused (${value.result?.code ?? `exit ${value.exitCode}`})`
     return `Lattice: your earlier change to chart ${projectId} ${result}. Please do not send it again.`.slice(0, 1500)
   }
   const what = `${args.slice(0, 8).join(' ')} (chart ${projectId})`
-  const refused = value?.exitCode !== 0 ? (value?.result ?? {}) : null
+  const refused = value?.result ?? {}
   const outcome = error ? `failed with ${error.code ?? 'an error'}; it may not have landed, check once with todo show`
-    : refused ? `refused: ${refused.code ?? `exit ${value.exitCode}`} ${refused.message ?? refused.detail?.reason ?? ''} ${refused.next_action ?? refused.detail?.next_action ?? ''}`.trim()
-      : 'landed'
+    : `refused: ${refused.code ?? `exit ${value.exitCode}`} ${refused.message ?? refused.detail?.reason ?? ''} ${refused.next_action ?? refused.detail?.next_action ?? ''}`.trim()
   return `Lattice: your write that was answered LATTICE_WRITE_PENDING has finished: ${what} -> ${outcome}. Do not resend and do not poll todo show.`.slice(0, 1500)
 }
 
@@ -81,7 +79,7 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
     if ([...sent].every(job => job.method === 'nudge') && queues.seat.every(job => job.state === 'done' || job.lane === sweeping)) drained()
   }
 
-  // The seat was told PENDING: its real outcome goes to the body once, swallowed on failure (the seat's own todo show still tells the truth).
+  // The seat was told PENDING: its real outcome goes to the body once (the body messages the seat only on a refusal or failure), swallowed on failure (the seat's own todo show still tells the truth).
   // The caller's harness read at the moment of the answer; an unreadable lookup reads as the ordinary text.
   const naturalFor = params => { try { return harnessOf?.(params?.from) === 'gemini-web' } catch { return false } }
   const late = (job, outcome) => { if (toldPending(job) && onLate) try { Promise.resolve(onLate({ from: job.params.from, to: job.params.session ? `${job.params.from}#${job.params.session.slice(-12)}` : job.params.from, projectId: job.params.projectId, args: job.params.args, natural: naturalFor(job.params), ...outcome })).catch(() => {}) } catch {} }

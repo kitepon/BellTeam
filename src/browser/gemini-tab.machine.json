@@ -1,0 +1,160 @@
+{
+  "id": "browser-gemini-tab",
+  "version": "1",
+  "initial": "absent",
+  "states": {
+    "absent": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the seat holds no tab and no slot is known to run; ends with an acquire",
+      "on": {
+        "ACQUIRE_STARTED": {
+          "target": "slotOnly"
+        },
+        "ACQUIRED": {
+          "target": "held"
+        },
+        "STOP": {
+          "target": "stopping",
+          "actions": [
+            {
+              "type": "stopSeat"
+            }
+          ]
+        },
+        "IDLE": {
+          "target": "stopping",
+          "guard": {
+            "type": "noForks"
+          },
+          "actions": [
+            {
+              "type": "stopSeat"
+            }
+          ]
+        },
+        "LAST_FORK_CLOSED": {
+          "target": "stopping",
+          "actions": [
+            {
+              "type": "freeAfterFork"
+            }
+          ]
+        }
+      }
+    },
+    "slotOnly": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "no main tab, the slot may run (acquire in progress, tab lost, or forks only); ends with a tab or a stop",
+      "on": {
+        "ACQUIRED": {
+          "target": "held"
+        },
+        "IDLE": {
+          "target": "stopping",
+          "guard": {
+            "type": "noForks"
+          },
+          "actions": [
+            {
+              "type": "stopSeat"
+            }
+          ]
+        },
+        "LAST_FORK_CLOSED": {
+          "target": "stopping",
+          "actions": [
+            {
+              "type": "freeAfterFork"
+            }
+          ]
+        },
+        "STOP": {
+          "target": "stopping",
+          "actions": [
+            {
+              "type": "stopSeat"
+            }
+          ]
+        }
+      }
+    },
+    "held": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the seat has its tab; ends when it is lost, handed to the Owner, idle or released",
+      "on": {
+        "TAB_LOST": {
+          "target": "slotOnly"
+        },
+        "OWNER_LOGIN": {
+          "target": "ownerLogin"
+        },
+        "IDLE": {
+          "target": "stopping",
+          "guard": {
+            "type": "noForks"
+          },
+          "actions": [
+            {
+              "type": "stopSeat"
+            }
+          ]
+        },
+        "STOP": {
+          "target": "stopping",
+          "actions": [
+            {
+              "type": "stopSeat"
+            }
+          ]
+        }
+      }
+    },
+    "ownerLogin": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the Owner signs in inside the tab, so no idle stop; ends when the tab is lost or the seat is released",
+      "on": {
+        "TAB_LOST": {
+          "target": "slotOnly"
+        },
+        "HANDOVER_FAILED": {
+          "target": "held"
+        },
+        "STOP": {
+          "target": "stopping",
+          "actions": [
+            {
+              "type": "stopSeat"
+            }
+          ]
+        }
+      }
+    },
+    "stopping": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "tabs are closing and the slot is being freed; an acquire waits; ends with STOPPED",
+      "on": {
+        "STOPPED": {
+          "target": "absent"
+        },
+        "STOP": {
+          "target": "stopping",
+          "actions": [
+            {
+              "type": "stopSeat"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

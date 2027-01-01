@@ -85,6 +85,9 @@ test('setup and harness-auth answers follow Accept-Language; ja, no header, othe
   assert.equal(errorText(typed('SETUP_AUTH_REQUIRED', 409), 'fr'), message('onboarding.authRequired', {}, 'fr'))
   assert.equal(errorText(Object.assign(new Error('Aiterm says no'), { code: 'SETUP_AUTH_REQUIRED' }), 'fr'), undefined, 'a dynamic Aiterm message is never replaced')
   assert.equal(errorText(typed('UNKNOWN_CODE', 500), 'fr'), undefined)
+  const specific = Object.assign(new Error(message('auth.antigravityInstallUnsupported')), { code: 'CLI_INSTALL_UNSUPPORTED' })
+  assert.equal(errorText(specific, 'ja'), undefined, 'a specific sentence is not replaced by the generic one')
+  assert.equal(errorText(specific, 'fr'), message('auth.antigravityInstallUnsupported', {}, 'fr'))
   assert.equal(localizeJsonText('{"a":"x"}', 'fr'), '{"a":"x"}')
 })
 

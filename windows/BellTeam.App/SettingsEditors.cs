@@ -35,7 +35,19 @@ public sealed partial class SettingsWindow : EditorWindow
 
     // What the home knows about every item (Mac SettingsHomeState). Read when settings open and when the app comes back to the front.
     private List<AIAuthEntry>? aiEntries;
-    private bool aiAnswered, controlUnreadable, rulesUnreadable, homeReading, homePending;
+    private bool aiAnswered;
+    // stale-read.machine.json
+    private readonly StaleRead rulesUnreadableRead = new();
+    private bool rulesUnreadable { get => rulesUnreadableRead.Stale; set => rulesUnreadableRead.Stale = value; }
+    // stale-read.machine.json
+    private readonly StaleRead controlUnreadableRead = new();
+    private bool controlUnreadable { get => controlUnreadableRead.Stale; set => controlUnreadableRead.Stale = value; }
+    // one-send.machine.json
+    private readonly OneSend homePendingFlight = new();
+    private bool homePending { get => homePendingFlight.Sending; set => homePendingFlight.Sending = value; }
+    // one-send.machine.json
+    private readonly OneSend homeReadingFlight = new();
+    private bool homeReading { get => homeReadingFlight.Sending; set => homeReadingFlight.Sending = value; }
     private FeatureSetting[]? features;
     private BackgroundAgentRecord? backgroundAgent;
     private Dictionary<string, HarnessModels> modelCatalog = [];

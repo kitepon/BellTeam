@@ -113,7 +113,7 @@ HTTPの機能固有handlerは`http-conversation-api.mjs`（Bot履歴/投稿/queu
 | --- | --- |
 | 実行担当の公開callback（status / interim / answer / turn-end） | Messengerが配送ID・配送先へ対応付ける |
 | 失敗の変換 | `deliveryFailureFields`が許可した失敗fieldだけへ変換する |
-| 保存 | `ConversationWriter`が直接JSONLへ追記した後に通知する。回答所有・明示返信の照合を通った回答と、SelfTurns / TurnReports / SeatTurnsの表示callbackもここへ保存する |
+| 保存 | `ConversationWriter`が直接JSONLへ追記した後に通知する。回答所有・明示返信の照合を通った回答と、SelfTurns / SeatTurnsの表示callbackもここへ保存する |
 | 部屋 | `RoomFanIn`がメンバーの行を所属する部屋の統合ログへ追記する（`RoomRegistry.appendEntries`、`rooms/ID/timeline.jsonl`） |
 | 読取り | `ConversationStore` / `RoomTimeline`が保存記録から表示用に読む（部屋は統合ログ一本）。`interim-word(kind=answer)`は`kind=message/incoming`。出力は履歴 / ページ / export と、SSEの変更topic / 対象ID |
 
@@ -138,6 +138,6 @@ RoomRegistryのlist/set/remove/mark/read/write予定窓口、schedule-definition
 
 初回分離ではMCPの説明/schema/handler、HTTPの会話handler、writer/失敗変換、会話callbackの組立てを専用fileへ移した。初回共有差分はmcp-tools/http-bot-api/http-application-api/application-servicesの登録・呼出で、統合担当が取り込む。公開HTTP経路/status/JSON、MCP入力schema、JSONLの形式、実行callbackの意味と初期化順は保つ。各機能の内部変更はこれらの登録を再編集せず行える。共用mcp-schemaの構文補助とHTTPの認証/dispatchは統合が持つ。
 
-直接境界の確認先はconversation-module、messenger、mcp-tools/seat-mcp、room-messenger/routing/registry、delivery-recovery、call-bridge-server、message-assets、conversation-store/export、http-server/events、server-history-performance、self-turns/turn-reports、application-runtime、launch-action-required、execution-source。全試験と実席操作を定型の完了条件に加えない。
+直接境界の確認先はconversation-module、messenger、mcp-tools/seat-mcp、room-messenger/routing/registry、delivery-recovery、call-bridge-server、message-assets、conversation-store/export、http-server/events、server-history-performance、self-turns、application-runtime、launch-action-required、execution-source。全試験と実席操作を定型の完了条件に加えない。
 
 SelfTurnsの変更検知はThroughline公開observer-checkと既observer-readを使用する。project/checkToken/read cursor/seen/pendingと保存/取消の正本は[自主回答の図](observation.md)。席側runtimeの旧DB/WAL署名窓口もruntime担当の差分で除去し、consumerと同時結合した。Throughline内部のsource解析は製品が所有する。

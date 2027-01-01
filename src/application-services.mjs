@@ -2,7 +2,6 @@ import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { goalFailureCause } from './execution-failure-report.mjs'
-import { TurnReports, judgeOwnerReport } from './turn-reports.mjs'
 import { createDirectReceiptAssembly, directFailureReport } from './direct-receipt-assembly.mjs'
 import { createModuleChildExitReporter } from './module-child-exit-reporter.mjs'
 import { lstat, mkdir } from 'node:fs/promises'
@@ -612,7 +611,6 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     : createConversationServices({ root, bots, transport, notifications, aiControl, settings, seatRuntime, seatObservation: !execution,
       onLogCorruption: report => diagnostics.record({ code: report.code, module: 'conversation', diagnostic_log: JSON.stringify(report) }) })
   const { store } = conversation
-  let directTurnReports
   directMessages = createDirectReceiptAssembly({ root, bots, assets: conversationAssembly?.directAssets ?? conversation.assets,
     legacy: conversation.messenger, conversation: conversationAssembly, transport, aiControl, exchangeMutex, environmentReady: botEnvironments?.ready,
     // forward.md: a forward's original is read from the direct log or the room's saved messages (rooms is assigned below).
@@ -622,17 +620,11 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     machineRow: async (botId, rowId) => machineStream.rowSource(botId, rowId),
     // room-v2: a row the body saved (the Owner's direct message, statuses of turns it runs) goes to the Bot's rooms; a failed room write never fails the save.
     onMessage: record => { roomRows.records(record, saved => directMessages.receipts.store.rowsOf(saved)).catch(error => roomRows.report(error)); return notifications.direct(record) },
-    onTurnEnd: turn => directTurnReports.afterTurn(turn),
     onError: (error, context) => diagnostics.record(directFailureReport(error, context)),
     ...(cloneRoute ? { cloneRoute } : {}),
     onLogCorruption: conversationDiagnosticPort(diagnostics) })
   conversationPorts.directReceipts = directMessages.receipts
   const messenger = directMessages.messenger
-  directTurnReports = new TurnReports({ bots, store: directMessages.receipts.store, transport,
-    enabled: () => !aiControl.paused && settings.configuration('routing').enabled,
-    judge: value => judgeOwnerReport({ ...value, apiKey: settings.configuration('routing').apiKey }),
-    streamRows: botId => machineStream.timeline({ botId }),
-    appendInterimWords: (...args) => directMessages.receipts.appendInterimWords(...args) })
   // 認証仲介 (runtime/auth-mediation-child.md): optional like work-graph; the sockets, the MCP tool and the admin route answer "not running" until the child serves. Starts without waiting, and above both conversation initialize paths so the caller sockets are back early (body-shutdown.md B).
   if (authMediationFactory) {
     providerIngress = createProviderIngress({ facade: () => authMediation })
@@ -781,7 +773,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     latticeModule = latticeFactory({ root, exchangeMutex, prepareRelease: prepareLattice, onEffect: latticeEffects,
       onGeneration: () => { void lattice?.deliver() },
       onModuleChildExit: moduleChildExitReporter.observe, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit, onState: () => updateCenter?.notify() })
-    // Late answer (lattice-child.md): the real outcome of a write that was answered PENDING goes to its seat, through the notice send path.
+    // Late answer (lattice-child.md): a refused or failed write that was answered PENDING is sent to its seat, through the notice send path.
     // One diagnostics row per cause and method a minute: a refused burst (all charts in 2 s) is one line, not nine.
     const refusedAt = new Map()
     lattice = createLatticeFacade({ controller: latticeModule, reminders, harnessOf: id => bots.get(id)?.harness,
@@ -794,6 +786,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       onLate: late => {
         // A write answered LATTICE_WRITE_PENDING skipped the bug-lock ledger at accept time (exitCode null); record it when it really lands.
         if (late.value) recordBugLock({ from: late.from, project: late.projectId, args: late.args, result: late.value })
+        // Success is silent: a message would wake an idle AI for a paid turn with nothing to do (Owner 2027-01-01).
+        if (!late.error && late.value.exitCode === 0) return
         return latticeEffects('messages.send', { from: 'scheduler', target: late.to, message: lateAnswerText(late) }, { late: true })
       } })
     void latticeModule.start().catch(() => {})

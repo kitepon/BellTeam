@@ -6,18 +6,7 @@
 
 ## 流れ
 
-```mermaid
-flowchart TD
-  Req["BellAPI の要求<br/>実際のpath"] --> Route["BellRequestTrace.route(for:)<br/>値を落として経路の型にする"]
-  Route -->|"/api/schedules"| Sch["/api/schedules<br/>operation schedule_read・module schedules"]
-  Route -->|"/api/message-images/所有者/ファイル"| Img["/api/message-images/:id/:id<br/>module image"]
-  Route -->|"/api/harness-auth/種類"| Auth["/api/harness-auth/:id<br/>module session"]
-  Route -->|"上の表と既存の型にないもの"| Other["/api/other<br/>module app"]
-  Sch --> Report["BellDiagnostics.report<br/>IOS_HTTP_5XXなどを /api/diagnostics へ"]
-  Img --> Report
-  Auth --> Report
-  Other --> Report
-```
+流れの図：[module.c4](module.c4) の`apple_diagnostics`。
 
 ## 責任と受渡し
 
@@ -54,12 +43,7 @@ flowchart TD
 
 `metrickitd`はMac上で同じbundle IDの診断を、別の実行（Xcode Previewsやsimulator）の分もRelease版へ渡す。開発の実行がクラッシュしても本番の障害にしないよう、受け取り側で落とす。
 
-```mermaid
-flowchart TD
-  MK["MetricKit didReceive<br/>hang / crash の各診断"] --> Dev{"isDevelopmentStack<br/>libPlaygrounds / PreviewsFoundationOS / dyld_sim<br/>XCTestCore / libXCTestBundleInject / .debug.dylib を含む"}
-  Dev -->|はい| Drop["送らない"]
-  Dev -->|いいえ| Send["send(IOS_HANG / IOS_CRASH)"]
-```
+流れの図：[module.c4](module.c4) の`apple_diagnostics`。
 
 - 所有者: `BellDiagnostics`（入力は`callStackTree.jsonRepresentation()`、状態は持たない）。このJSONのフレームはファイル名（`binaryName`）だけでパスを持たないので、名前で見分ける。印のないスタックと読めないJSONは今までどおり送る。
 - 試験: `BellDiagnosticsTests.testPreviewsAndSimulatorStacksAreDroppedAndAppStacksKept`。
@@ -68,19 +52,7 @@ flowchart TD
 
 `BellAPI.sessionToken`の`didSet`が`BellDiagnostics.updateSessionToken`へ同じ値を渡す。診断は`send`が`serverURL`と`sessionToken`を同じ錠の中で一緒に読み、`BellDiagnostics.request(baseURL:token:)`が`<設定した接続先>/api/diagnostics`へのPOSTを作る。トークンがあれば`Authorization: Bearer`を付ける。
 
-```mermaid
-flowchart TD
-  Tok["BellAPI.sessionToken 変更<br/>（ログイン・サインアウト・接続先変更・401）"] -->|didSet| Upd["BellDiagnostics.updateSessionToken"]
-  Srv["AppStore.setServerAddress / changeServer<br/>BellDiagnostics.configure(serverURL:)"] -->|"接続先が前と違う（nilを含む）"| Drop["sessionTokenを捨てる"]
-  Srv -->|"初回 nil→url"| Keep["復元済みのトークンを残す"]
-  Upd --> Send["BellDiagnostics.send<br/>serverURLとtokenを同じ錠で読む"]
-  Drop --> Send
-  Keep --> Send
-  Send --> Req["request(baseURL:token:)<br/>POST 設定した接続先/api/diagnostics"]
-  Req --> Net["URLSession.shared + SecretRedirectDelegate"]
-  Net -->|"リダイレクト"| Refuse["拒否（completionHandler(nil)）。別オリジンへ再送しない"]
-  Net -->|"202"| Done["完了"]
-```
+流れの図：[module.c4](module.c4) の`apple_diagnostics`。
 
 - トークンが出る先は、設定した接続先のオリジンだけ。接続先の変更・サインアウトでは`BellAPI`が先にトークンを消し（`AppStore`の接続先変更は`api.sessionToken = nil`の後に`configure`）、`configure`も前と違う接続先でトークンを捨てる。リダイレクトは`SecretRedirectDelegate`が拒否するので、302の先へ`Authorization`が付くことはない。
 - 試験：`BellDiagnosticsTests.testDiagnosticsBearerStaysOnTheConfiguredOrigin`。
@@ -93,32 +65,11 @@ flowchart TD
 
 記録（下の収集と読み出し）と、次の起動の1回の送信だけを持つ。画面の動きは変えない。
 
-```mermaid
-flowchart LR
-  Collect["会話一覧・ホスト・経路・フェーズの数値を受ける"] --> Keep["共有メモリのファイルに保つ"]
-  Probe["主キューを1秒おきに探る"] --> Keep
-  Keep --> Report["次の起動で行を作り1回送る"]
-```
+流れの図：[module.c4](module.c4) の`apple_layout_watch`。
 
 ### LayoutWatch data flow
 
-```mermaid
-flowchart TD
-  Layout["ConversationCollectionView.layoutSubviews&lt;br/&gt;enter（行数・内容高さ・位置・境界・下余白＝反転した一覧の contentInset.top。位置は最新の端から過去へ増える）→ super → exit"] --> Rec["LayoutWatch 記録&lt;br/&gt;Caches/layout-watch.bin（mmap共有）"]
-  Host["ConversationListView.layoutSubviews / safeAreaInsetsDidChange<br/>ホストの配置回数・大きさの変化、安全域、窓の大きさ、遷移中か（VC は didMoveToWindow で1回だけ解決し、読み出しは autoreleasepool で包む。didMoveToWindow と safeAreaInsetsDidChange でも見て、animate が受け付けた遷移を数え、完了（取り消しを含む）・窓から外れた時・チケットの解放で1回だけ減らす）"] --> Rec
-  Offset["ConversationCollectionView.contentOffset didSet と scrollViewDidScroll<br/>記録済みの値（1/100pt）と違う時だけ回数を+1"] --> Rec
-  Cell["ConversationCell.apply / preferredLayoutAttributesFitting&lt;br/&gt;配置中の属性適用数・測定数を+1"] --> Rec
-  Timer["1秒おきのタイマー（全フェーズ）&lt;br/&gt;主キューへ1行投げ、返った時刻（mainAliveTick）と自分の起床時刻（watcherTick）を書く。配置が1秒以上続く間は heartbeat も書く"] --> Rec
-  Phase["UIApplication の willResignActive / didEnterBackground / didBecomeActive 通知（LayoutWatch が自分で購読）&lt;br/&gt;phase = active / inactive / background。SwiftUI の scenePhase は使わない（同じ主スレッドが塞がると届かない）"] --> Rec
-  Route["AppStore.selectedTab / chatPath の didSet&lt;br/&gt;LayoutWatch.route(tab, depth, top)"] --> Rec
-  Inset["ConversationCollectionView.adjustedContentInsetDidChange&lt;br/&gt;LayoutWatch.topInset（画面上の上余白。反転した一覧では adjustedContentInset.bottom）"] --> Rec
-  Rec -->|"終了（強制終了を含む）後の次の起動"| Open["LayoutWatch.init が前回の記録を previous に退避し新しい記録で始める"]
-  Open --> Rep["LayoutWatch.report&lt;br/&gt;主キュー停止 / 未完 / 連続 / 多すぎる / 遅い配置の時だけ数値の行を作る"]
-  Rep --> Pend["Caches/layout-watch.bin.pending に1枠だけ保存（次の起動が空の記録で始まっても残る）"]
-  Pend --> Conf["BellDiagnostics.configure が、接続先（または onReport）がある起動で send(IOS_HANG, app) を1回呼び、保存を消す"]
-  Conf --> Srv["POST /api/diagnostics（既存のcode。サーバーの変更なし）"]
-  MK["MetricKit MXDiagnosticPayload（既存）&lt;br/&gt;次の起動後〜約24時間・スレッドごとに1フレーム1行へ平らにして24KBで切る（BellDiagnostics.stackLog）"] --> Srv
-```
+流れの図：[module.c4](module.c4) の`apple_layout_watch`。
 
 | 項目 | 契約 |
 | --- | --- |
@@ -152,17 +103,7 @@ flowchart TD
 | 次の起動 | `configure`（接続先または`onReport`あり） | `.pending`を読み`send(IOS_HANG)`を呼んで消す |
 | 次の起動 | `configure`（接続先なし） | 何もしない。`.pending`は残る |
 
-```mermaid
-stateDiagram-v2
-  [*] --> Recording: init（前回を読み、新しい記録）
-  Recording --> Recording: 配置・位置・余白・経路（数値を代入）
-  Recording --> Silent: 主キューが応えない
-  Silent --> Recording: 探りが返る（mainAliveTick と passes の控えを更新）
-  Silent --> Silent: 配置が走る（passes だけ増える）
-  Recording --> Ended: プロセス終了
-  Silent --> Ended: 強制終了（0x8BADF00D）
-  Ended --> Recording: 次の起動（2秒以上の無応答・配置の形なら .pending へ）
-```
+状態機械は無い。アプリは数値を書くだけで、「応答なし」は次の起動が2つの時刻の差から決める。固まったプロセスの中では何も決めない（主スレッドで確保も錠も使えない）。
 
 `main_stall`の条件は「`watcherTick` − `mainAliveTick` ≥ 2秒」。プロセスが中断された時は両方が同時に止まるので差は1秒余りで、条件に当たらない。
 
@@ -180,18 +121,7 @@ stateDiagram-v2
 
 The cause of the repeating timeout is not proven. These lines record what the next occurrence needs. Nothing else changes: no retry change, no `user_impact` change, no new request id, no extra report, no server change (`/api/diagnostics` stores `diagnostic_log` as an opaque string).
 
-```mermaid
-flowchart TD
-  Load["BellAPI.load<br/>attempt 1 and the one GET retry"] --> Att["BellNetworkAttempt<br/>BellRequestTrace.networkAttempts"]
-  Ev["BellAPI.events<br/>one attempt"] --> Att
-  TM["URLSessionTaskMetrics.transactionMetrics.last<br/>(and its response)"] --> Att
-  Err["thrown NSError.userInfo"] --> Att
-  Mon["NWPathMonitor"] --> Diag["BellDiagnostics<br/>owner of the latest path snapshot"]
-  Diag -->|"snapshot at attempt start and end"| Att
-  Att --> Log["BellRequestTrace.log<br/>attempt_N_* lines"]
-  Dev["OS version, hardware model"] --> Log
-  Log --> Rep["BellDiagnostics.report -> POST /api/diagnostics"]
-```
+Flow: `apple_diagnostics` in [module.c4](module.c4).
 
 ### Fields
 
@@ -245,14 +175,7 @@ A "change" is any update whose `NWPath` differs from the previous one (`Equatabl
 
 The crash report carries four lines: three fixed words and one number of milliseconds. No text, decision ids, names or paths are written. `BellCrashContext` is in `Core/LayoutWatch.swift`.
 
-```mermaid
-flowchart TD
-  UI["Screens and actions<br/>AppStore / ApprovalsModel / composer"] -->|"note(screen) / note(action) / note(swap), enum only"| Ctx["BellCrashContext<br/>Caches/crash-context.bin (mmap, one slot per run, last 32 runs)"]
-  Trap["SIGTRAP handler (arm64 release, not under a debugger)<br/>restores SIG_DFL itself, stores the monotonic time, returns; the trap re-runs"] --> Ctx
-  MK["MetricKit didReceive (next launch or later)<br/>crash diagnostic, metaData.pid"] --> Join["BellDiagnostics.crashLog<br/>newest slot with the same pid (> 0) and app build string"]
-  Ctx --> Join
-  Join -->|"existing IOS_CRASH record, same code and fingerprint"| Send["send"]
-```
+Flow: `apple_crash_context` in [module.c4](module.c4).
 
 Added lines, after the crash fields and before the stack:
 

@@ -128,7 +128,8 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
         var loadingOlder = false
         var scrollToBottomRevision = 0
         private var jumpRevision = 0
-        private var pendingJump: String?
+        private let jump = StateMachineRunner("quote-jump.machine.json")
+        private var requestedJump: String?
         private var pendingFlash = true
         private weak var view: ConversationCollectionView?
         private weak var layout: NewestFirstLayout?
@@ -143,7 +144,8 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
         private var lastScrollTime: CFTimeInterval = 0
         private var atBottom = true
         /// The row an animated quote jump is heading for.
-        private var jumpingTo: ConversationRow?
+        private var jumpingTo: ConversationRow? { jump.isIn("motion.jumping") ? jumpTarget : nil }
+        private var jumpTarget: ConversationRow?
         private var refreshing = false
         private let spinner = UIActivityIndicatorView(style: .medium)
         private var prepared: Set<String> = []
@@ -257,7 +259,7 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
             let held = Set(previous)
             // 前の行と一つも重ならない（開き直した間に頁より多く進み、控えの頁が丸ごと入れ替わった）時は、別の内容として最新の端から出し直す。
             if previous.isEmpty || !rows.contains(where: { $0 != .queue && held.contains($0) }) {
-                jumpingTo = nil
+                jump.take("ENDED")
                 UIView.performWithoutAnimation {
                     dataSource.applySnapshotUsingReloadData(snapshot)
                     view.layoutIfNeeded()
@@ -316,19 +318,20 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
             }
         }
 
-        func requestJump(_ jump: ConversationJump) {
-            if jump.revision != jumpRevision {
-                jumpRevision = jump.revision
-                pendingJump = jump.id
-                pendingFlash = jump.flashesBubble
+        func requestJump(_ request: ConversationJump) {
+            if request.revision != jumpRevision {
+                jumpRevision = request.revision
+                requestedJump = request.id
+                pendingFlash = request.flashesBubble
+                jump.take("REQUESTED")
             }
             performPendingJump()
         }
 
         /// 行が入っていれば中央へ移し、少し光らせる。
         private func performPendingJump() {
-            guard let id = pendingJump, dataSource?.indexPath(for: .message(id)) != nil else { return }
-            pendingJump = nil
+            guard jump.isIn("request.waiting"), let id = requestedJump, dataSource?.indexPath(for: .message(id)) != nil else { return }
+            jump.take("FOUND")
             #if targetEnvironment(macCatalyst)
             wheel?.stop()
             #endif
@@ -345,14 +348,15 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
         }
 
         private func scroll(to row: ConversationRow) {
-            guard let view, let y = centeredOffset(row) else { jumpingTo = nil; return }
+            guard let view, let y = centeredOffset(row) else { jump.take("ENDED"); return }
             // UIKit reports no end of an animation that does not move.
             guard abs(y - view.contentOffset.y) > 0.5 else {
-                jumpingTo = nil
+                jump.take("ENDED")
                 report()
                 return
             }
-            jumpingTo = row
+            jumpTarget = row
+            jump.take("STARTED")
             view.setContentOffset(CGPoint(x: view.contentOffset.x, y: y), animated: true)
         }
 
@@ -364,7 +368,7 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
                 view.layoutIfNeeded()
                 if let y = centeredOffset(row) { view.contentOffset.y = y }
             }
-            jumpingTo = nil
+            jump.take("ENDED")
             report()
         }
 
@@ -388,7 +392,7 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
             #if targetEnvironment(macCatalyst)
             wheel?.stop()
             #endif
-            jumpingTo = nil
+            jump.take("ENDED")
             view.setContentOffset(CGPoint(x: view.contentOffset.x, y: view.minOffset), animated: false)
             report()
         }
@@ -480,7 +484,7 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
 
         /// A new scroll by the user: it takes over a jump, and a failed older-page request may be asked again.
         private func gestureBegan() {
-            jumpingTo = nil
+            jump.take("ENDED")
             prefetchRequested = false
         }
 

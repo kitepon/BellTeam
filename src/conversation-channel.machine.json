@@ -1,0 +1,50 @@
+{
+  "id": "conversation-channel",
+  "version": "1",
+  "initial": "open",
+  "states": {
+    "open": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "calls are accepted; ends with a failure or a close",
+      "on": {
+        "FAIL": {
+          "target": "dead",
+          "actions": [
+            {
+              "type": "teardown"
+            }
+          ]
+        },
+        "CLOSE": {
+          "target": "closing",
+          "actions": [
+            {
+              "type": "shut"
+            }
+          ]
+        }
+      }
+    },
+    "closing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "closed on purpose, calls are refused; ends when the disconnect is seen",
+      "on": {
+        "FAIL": {
+          "target": "dead",
+          "actions": [
+            {
+              "type": "teardown"
+            }
+          ]
+        }
+      }
+    },
+    "dead": {
+      "type": "final"
+    }
+  }
+}

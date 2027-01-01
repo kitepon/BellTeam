@@ -42,7 +42,6 @@ N102 b0602e18の6case/35.790054msを継承。親の新規接続だけを追加�
 
 親受領の入力検証は既requestsの純粋な入力部分を公開して再利用する。親受領のために偽のgeneration/operation/leaseを作らない。既IPC要求は元context検証を保持した上で同入力検証を呼ぶ。
 
-新しい直接配送のonTurnEndも既TurnReportsへ接続する。親側の同保存store/transport/既routing設定を使い、元会話子のcallback/Room報告は付替えない。既報告確認は受領ACKを待たせず、新pollを足さない。
 
 ## 新conversation資材の閉inventory受入
 
@@ -126,7 +125,6 @@ Two methods (`src/direct-receipt-assembly.mjs`):
 | --- | --- | --- |
 | `dispatch()`: on entry, during the `environmentReady` wait, before the clone list, and directly before `transport.turn` / `transport.notify` (no await between) | throws `BOT_UPDATE_HOLD`, `effect: not_started`; the receipt stays `queued` | same |
 | main-lane `deferred` port of `DurableMessageReceipts` | every target deferred, so held receipts are not rewritten | same |
-| `onTurnEnd` (turn reports) | does nothing: no Jev or notify call during shutdown | same |
 | `reportOnce` (all stages) | files nothing | same |
 | `onStatus`, `onUserComplete`, `onInterim`, `onAnswer`, `onSummary`, `onStreamReply` | unchanged: saved | do nothing, so a late turn never writes `delivered` without its reply row |
 

@@ -29,8 +29,8 @@ struct WorkGraphView: View {
                 switch model.connection {
                 case .unsupported:
                     notice(String(localized: "このサーバーでは相関図をまだ使えません"))
-                case .failed(let text):
-                    notice(text)
+                case .failed:
+                    notice(String(localized: "ログインが必要です。"))
                 default:
                     graph(insets: proxy.safeAreaInsets)
                     if model.isEmpty && model.connection == .live { empty.transition(.opacity) }

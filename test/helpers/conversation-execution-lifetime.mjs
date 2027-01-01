@@ -8,9 +8,9 @@ const fail = code => Object.assign(new Error(code), { code })
 // The outer fixture owns AppRuntime, the real conversation process, replacement and cleanup.
 export function createConversationExecutionLifetimeFixture({ botId }) {
   if (typeof botId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,127}$/.test(botId)) throw fail('CONVERSATION_LIFETIME_BOT_INVALID')
-  let runtime, execution, ports, current = null, last = null, unsubscribe = null, closed = false, releasedAt = -1
+  let runtime, execution, ports, current = null, last = null, unsubscribe = null, closed = false
   const sends = new Map()
-  const counts = { sourceSends: 0, reportSends: 0, nativeCalls: 0, nativeWaits: 0, nativeDone: 0,
+  const counts = { sourceSends: 0, nativeCalls: 0, nativeWaits: 0, nativeDone: 0,
     nativeAborts: 0, nativeStops: 0, nativeLaunches: 0, sdkCloses: 0, ptyCloses: 0,
     callbacksHeld: 0, holds: 0, released: 0, resumed: 0, bodyResends: 0 }
   const live = () => {
@@ -22,8 +22,7 @@ export function createConversationExecutionLifetimeFixture({ botId }) {
     const state = current ?? last
     return { attached: Boolean(runtime), closed, holding: Boolean(current && !current.releasing),
       rootResultSettled: state?.rootResultSettled ?? false, rootRPCSettled: state?.rootRPCSettled ?? false,
-      originalOperationLive: state?.operationLive ?? false, reportUsesOriginalOperation: state?.sameReportOperation ?? false,
-      callbackPending: Boolean(state?.callbackPending), ...counts, actualSeatSDK: false, externalEffects: 0 }
+      originalOperationLive: state?.operationLive ?? false, callbackPending: Boolean(state?.callbackPending), ...counts, actualSeatSDK: false, externalEffects: 0 }
   }
   const client = {
     async connect() {}, async launchOptions() { return {} }, async close() { counts.sdkCloses++ },
@@ -40,23 +39,16 @@ export function createConversationExecutionLifetimeFixture({ botId }) {
         assert.equal(args.session_id, session()); assert.equal(args.require_agent, true)
         assert.equal(typeof options.admissionCheck, 'function'); options.admissionCheck()
         const operation = assembly.currentOperation()
-        const report = args.text.includes('BellTeamからの確認です。')
-        if (report) {
-          assert.equal(state.kind, 'report'); assert.equal(state.report, undefined)
-          assembly.admission.assertLease(operation.conversationLease)
-          assert.equal(operation, state.operation); state.sameReportOperation = true; counts.reportSends++
-        } else {
-          assembly.moduleOperations.assert(operation)
-          if (state.source) counts.bodyResends++
-          assert.equal(state.source, undefined); counts.sourceSends++
-          state.operation = operation
-          state.operationDone = assembly.admission.operationCompletion(operation.conversationLease)
-          state.operationDone.then(() => { state.operationLive = false })
-          state.operationLive = true
-        }
+        assembly.moduleOperations.assert(operation)
+        if (state.source) counts.bodyResends++
+        assert.equal(state.source, undefined); counts.sourceSends++
+        state.operation = operation
+        state.operationDone = assembly.admission.operationCompletion(operation.conversationLease)
+        state.operationDone.then(() => { state.operationLive = false })
+        state.operationLive = true
         const id = String(sends.size + 1), waiting = deferred()
-        const entry = { id, report, waiting, state, done: false }
-        sends.set(id, entry); state[report ? 'report' : 'source'] = entry
+        const entry = { id, waiting, state, done: false }
+        sends.set(id, entry); state.source = entry
         return { structuredContent: { mode: 'agent_dispatch', session_id: session(), launch_id: 'a'.repeat(32),
           vendor: 'codex', event_cursor: Number(id), wait_process: { executable: 'synthetic-lifetime-only', args: [id] } } }
       }
@@ -66,7 +58,7 @@ export function createConversationExecutionLifetimeFixture({ botId }) {
         const entry = sends.get(String(args.operation_id).replace('synthetic-operation-', ''))
         assert.ok(entry?.done, 'CONVERSATION_LIFETIME_TRANSCRIPT_BEFORE_DONE')
         return { structuredContent: { schema: 'aiterm.pty-read-result.v1', mode: 'agent_transcript',
-          turn_id: `synthetic-turn-${entry.id}`, text: entry.state.kind === 'report' ? '' : 'synthetic lifetime reply' } }
+          turn_id: `synthetic-turn-${entry.id}`, text: 'synthetic lifetime reply' } }
       }
       throw fail('CONVERSATION_LIFETIME_NATIVE_UNEXPECTED')
     },
@@ -78,7 +70,7 @@ export function createConversationExecutionLifetimeFixture({ botId }) {
     const abort = () => { counts.nativeAborts++; aborted.reject(fail('CONVERSATION_LIFETIME_NATIVE_ABORTED')) }
     signal?.addEventListener('abort', abort, { once: true })
     if (signal?.aborted) abort()
-    if (entry.report || entry.state.kind === 'ai') entry.state.entered.resolve()
+    if (entry.state.kind === 'ai') entry.state.entered.resolve()
     try {
       await Promise.race([entry.waiting.promise, aborted.promise])
       entry.done = true; counts.nativeDone++
@@ -88,7 +80,7 @@ export function createConversationExecutionLifetimeFixture({ botId }) {
   }
   const release = state => state.releasing ??= (async () => {
     state.callback.resolve()
-    state.source?.waiting.resolve(); state.report?.waiting.resolve()
+    state.source?.waiting.resolve()
     let failure
     try { await state.root } catch (error) { failure = error }
     finally {
@@ -100,7 +92,7 @@ export function createConversationExecutionLifetimeFixture({ botId }) {
     assert.equal(state.operationLive, false)
     assert.equal(counts.nativeAborts, 0); assert.equal(counts.nativeStops, 0)
     assert.equal(counts.bodyResends, 0); assert.equal(counts.ptyCloses, 0); assert.equal(counts.sdkCloses, 0)
-    counts.released++; releasedAt = Date.now()
+    counts.released++
     if (current === state) { last = state; current = null }
     if (failure) throw failure
     return snapshot()
@@ -132,10 +124,8 @@ export function createConversationExecutionLifetimeFixture({ botId }) {
     },
     async hold(kind) {
       const assembly = live()
-      assert.ok(['ai', 'callback', 'report'].includes(kind), 'CONVERSATION_LIFETIME_KIND_INVALID')
+      assert.ok(['ai', 'callback'].includes(kind), 'CONVERSATION_LIFETIME_KIND_INVALID')
       assert.equal(current, null); assert.equal(assembly.controller.snapshot().available, true)
-      // Report windows include both endpoints; do not include the preceding fixture reply in the next turn.
-      while (Date.now() <= releasedAt) await new Promise(resolve => setTimeout(resolve, 1))
       const state = current = { kind, entered: deferred(), callback: deferred(), accepted: false,
         generation: assembly.controller.snapshot().generation, rootResultSettled: false, rootRPCSettled: false }
       counts.holds++
@@ -152,7 +142,6 @@ export function createConversationExecutionLifetimeFixture({ botId }) {
         assert.ok(state.operationLive)
         if (kind !== 'ai') state.source.waiting.resolve()
         await Promise.race([state.entered.promise, state.operationDone.then(() => assert.fail('CONVERSATION_LIFETIME_HOLD_NOT_OBSERVED'))])
-        if (kind === 'report') { await state.root; await completion; assert.equal(state.sameReportOperation, true) }
         assert.ok(state.operationLive); assert.ok(assembly.admission.snapshot().active > 0)
         return { snapshot,
           assertResumed() {
@@ -165,7 +154,7 @@ export function createConversationExecutionLifetimeFixture({ botId }) {
           },
           release: () => release(state),
         }
-      } catch (error) { state.callback.resolve(); state.source?.waiting.resolve(); state.report?.waiting.resolve(); throw error }
+      } catch (error) { state.callback.resolve(); state.source?.waiting.resolve(); throw error }
     },
     async close() {
       if (current) await release(current)

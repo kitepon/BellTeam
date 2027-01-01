@@ -1,0 +1,80 @@
+{
+  "id": "conversation-call-entry",
+  "version": "1",
+  "initial": "received",
+  "states": {
+    "received": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the body of a streamed call opens, the call runs, or it is dropped",
+      "on": {
+        "BODY_OPEN": {
+          "target": "receiving"
+        },
+        "RUN": {
+          "target": "executing"
+        },
+        "FINISH": {
+          "target": "finished"
+        }
+      }
+    },
+    "receiving": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the params arrive; ends when the call runs or the body fails",
+      "on": {
+        "RUN": {
+          "target": "executing"
+        },
+        "FINISH": {
+          "target": "finished"
+        }
+      }
+    },
+    "executing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends with its own work, also on a dead channel",
+      "on": {
+        "ANSWER": {
+          "target": "replying"
+        },
+        "FINISH": {
+          "target": "finished"
+        }
+      }
+    },
+    "replying": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "waits for result-ready; ends with it, or with the channel",
+      "on": {
+        "READY": {
+          "target": "sending"
+        },
+        "FINISH": {
+          "target": "finished"
+        }
+      }
+    },
+    "sending": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the result is sent; ends when it is written or fails",
+      "on": {
+        "FINISH": {
+          "target": "finished"
+        }
+      }
+    },
+    "finished": {
+      "type": "final"
+    }
+  }
+}

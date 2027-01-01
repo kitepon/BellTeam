@@ -74,3 +74,11 @@ test('HTTP: Owner only, routes and error codes', async t => {
   assert.deepEqual((await call(owner, 'POST', '/api/bots/bot-a/screen/approval', { decision: 'approve_once', promptDigest: digest })).body, { status: 'submitted', decision: 'approve_once' })
   assert.equal(await call(owner, 'GET', '/api/bots/bot-a/screen'), false)
 })
+
+test('approval inspect from the seat-approvals tick (running: true) issues no pty_list; respond still reads the seat', async t => {
+  const f = fixture(); t.after(() => f.transport.close())
+  await f.transport.screenApproval(claude, { action: 'inspect', running: true })
+  assert.deepEqual(f.calls.map(([name]) => name), ['claude_approval'])
+  await f.transport.screenApproval(claude, { action: 'respond', decision: 'deny', promptDigest: digest, running: true })
+  assert.equal(f.calls.filter(([name]) => name === 'pty_list').length, 1)
+})

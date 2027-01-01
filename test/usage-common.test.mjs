@@ -1,4 +1,6 @@
 import test from 'node:test'
+import { createUsageProjection } from '../src/usage/projection.mjs'
+import { createUsageServices } from '../src/usage/services.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
@@ -119,4 +121,65 @@ test('usage staged parent assembly authenticates HTTP and seat callers and uses 
   await runtime.close(); assert.equal(sharedCloses, 1)
   assert.equal(JSON.parse(await readFile(join(root, 'state/secret-requests', id + '.json'))).botId, 'bot-fixture')
   for (const child of children) assert.equal(child.exitCode, 0)
+})
+
+test('usage-projection-copy: every row of the machine, seen through what readers and the receiver get', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-projection-copy-'))
+  const bots = new Map()
+  const service = createUsageServices({ root, bots, rooms: new Map(), effect: async () => {}, onProjection: () => {} })
+  const seed = await service.initializeSettings(); await service.initialize()
+  t.after(async () => { await service.quiesce(); service.close(); await rm(root, { recursive: true, force: true }) })
+  const rows = [...service.snapshot()], settings = rows.find(row => row.type === 'settings')
+  const copy = createUsageProjection({ bots })
+  const refused = (run, code) => assert.throws(run, { code })
+  const send = generation => { for (const row of rows) copy.accept(row, generation) }
+  // none: readers refused, nothing is taken without a seed or a snapshot
+  refused(() => copy.list(), 'USAGE_PROJECTION_UNAVAILABLE')
+  refused(() => copy.accept(settings, 'a'), 'USAGE_PROJECTION_GENERATION')
+  refused(() => copy.commit('a'), 'USAGE_PROJECTION_INCOMPLETE')
+  // seeded, then seeded again by the same and by another generation
+  copy.seed(seed, 'a'); assert.ok(copy.list().length)
+  copy.seed({ ...seed, revision: seed.revision + 1 }, 'a')
+  copy.seed(seed, 'b'); assert.ok(copy.list().length)
+  refused(() => copy.accept(settings, 'a'), 'USAGE_PROJECTION_GENERATION')
+  // staging: rows, an incomplete commit, another generation's discard, a second begin, discard
+  copy.begin('b'); copy.accept(settings, 'b')
+  refused(() => copy.commit('b'), 'USAGE_PROJECTION_INCOMPLETE')
+  copy.discard('other'); copy.accept(rows.find(row => row.type === 'onboarding'), 'b')
+  copy.begin('b'); copy.discard('b')
+  refused(() => copy.commit('b'), 'USAGE_PROJECTION_INCOMPLETE')
+  // committed
+  copy.begin('b'); send('b'); copy.commit('b')
+  assert.ok(copy.onboarding())
+  refused(() => copy.commit('b'), 'USAGE_PROJECTION_INCOMPLETE')
+  refused(() => copy.accept(settings, 'b'), 'USAGE_PROJECTION_GENERATION') // not a newer revision
+  copy.accept({ ...settings, revision: 1e9 }, 'b')
+  // a later child's seed is held: readers keep the committed copy until its snapshot is complete
+  copy.seed(seed, 'c'); assert.ok(copy.onboarding())
+  refused(() => copy.accept({ ...settings, revision: 2e9 }, 'c'), 'USAGE_PROJECTION_GENERATION')
+  copy.begin('c'); send('c'); copy.commit('c'); assert.ok(copy.onboarding())
+  // a first snapshot without any seed
+  const direct = createUsageProjection({ bots })
+  direct.begin('d'); for (const row of rows) direct.accept(row, 'd'); direct.commit('d'); assert.ok(direct.list().length)
+})
+
+test('usage-projection: every row of the machine, seen through what a request gets', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-usage-projection-'))
+  let failing = false, published = 0
+  const service = createUsageServices({ root, bots: new Map(), rooms: new Map(), effect: async () => {},
+    onProjection: async () => { published++; if (failing) throw new Error('not acknowledged') } })
+  await service.initializeSettings(); await service.initialize()
+  t.after(async () => { await service.quiesce(); service.close(); await rm(root, { recursive: true, force: true }) })
+  const owner = { kind: 'owner', botId: null }, list = () => service.request('settings.list', {}, owner)
+  const closed = run => assert.rejects(run, { code: 'USAGE_PROJECTION_UNAVAILABLE' })
+  await list() // synced
+  failing = true
+  await closed(list()) // synced -> behind
+  await closed(list()) // behind -> resyncing -> behind: a row was not acknowledged
+  failing = false
+  const before = published
+  const [a, b] = await Promise.all([list(), list()]) // behind -> resyncing, shared -> synced
+  assert.deepEqual(a, b)
+  assert.ok(published > before)
+  await list()
 })

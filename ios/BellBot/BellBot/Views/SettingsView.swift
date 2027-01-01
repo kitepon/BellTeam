@@ -891,9 +891,8 @@ private struct ProfileEditor: View {
     @State private var avatar = ""
     @State private var links: [LinkDraft] = []
     @State private var cropSource: AvatarCropSource?
-    @State private var saving = false
+    @StateObject private var machine = StateMachineRunner("profile-save.machine.json")
     @State private var errorText: String?
-    @State private var saved = false
 
     var body: some View {
         Form {
@@ -932,10 +931,10 @@ private struct ProfileEditor: View {
             }
             // The result of 保存 appears right under it.
             Section {
-                SettingsMainButton(title: String(localized: "保存"), busyTitle: String(localized: "保存しています…"), busy: saving, identifier: "profile-save") { Task { await save() } }
+                SettingsMainButton(title: String(localized: "保存"), busyTitle: String(localized: "保存しています…"), busy: machine.isIn("saving"), identifier: "profile-save") { Task { await save() } }
                     .settingsButtonRow()
                 if let errorText { SettingsBanner(message: errorText) }
-                if saved { Label("プロフィールを保存しました", systemImage: "checkmark.circle.fill").foregroundStyle(BellTheme.success) }
+                if machine.isIn("saved") { Label("プロフィールを保存しました", systemImage: "checkmark.circle.fill").foregroundStyle(BellTheme.success) }
             }
         }
         // The Mac detail column insets a Form on the right only; the cards then touch the divider.
@@ -964,10 +963,9 @@ private struct ProfileEditor: View {
         guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             errorText = String(localized: "名前を入力してください。"); return
         }
-        saving = true
-        saved = false
+        machine.take("SAVE")
         errorText = nil
-        defer { saving = false }
+        defer { machine.take("FAILED") }
         do {
             let body = OwnerRequest(name: name, profile: profile, avatar: avatar, xUrl: xUrl,
                                     githubUrl: githubUrl,
@@ -983,7 +981,7 @@ private struct ProfileEditor: View {
         // The Owner is saved from here on: a failure below says so instead of reading as an unsaved profile.
         do {
             try await store.refresh(origin: .ownerSave)
-            saved = true
+            machine.take("SAVED")
         } catch let error where BellAPIError.isAuthenticationError(error) {
             store.requireLogin(for: error)
         } catch {

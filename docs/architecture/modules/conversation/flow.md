@@ -25,7 +25,7 @@ Mの元delivery照合は[一件readの正本](process.md#m-元deliveryの保存�
 | resumeDelivery | 保存済みfailed/unknown配送と宛先を確認し、画像bytes・通話metadataを復元 | 同じ配送IDのnotify、recoveredExecution。明示操作はunknownも再送し得る。詳細は[復旧契約](delivery.md#saved-image-and-call-delivery-recovery) |
 | closeDeliveryLaunch | 同じ適用対象の検証後、未解決の起動を閉じる | 本文の再送とは別の明示操作 |
 
-直接通知の `onStatus/onInterim/onAnswer/onTurnEnd` の接続は同じ意味の重複である。notificationCallbacksで共通化した。保存の正本と型付き失敗の変換は[保存と実行結果の変換](README.md#保存と実行結果の変換)へ接続する。一方、利用者の回答保存には差し込み時の回答所有と重複抑止がある。部屋には参加者別の保存形式と返信者の検証がある。見た目が似ているだけで全経路を同じ処理へまとめない。
+直接通知の `onStatus/onInterim/onAnswer` の接続は同じ意味の重複である。notificationCallbacksで共通化した。保存の正本と型付き失敗の変換は[保存と実行結果の変換](README.md#保存と実行結果の変換)へ接続する。一方、利用者の回答保存には差し込み時の回答所有と重複抑止がある。部屋には参加者別の保存形式と返信者の検証がある。見た目が似ているだけで全経路を同じ処理へまとめない。
 
 ## 部屋の会話（ルームv2）
 
@@ -108,7 +108,7 @@ SSEは本文全体ではなく変更通知。サーバーはtopicと対象IDを�
 | native配送と結果 | aiterm-transport.mjs: submit, dispatch / delivery-job.mjs | aiterm-transport, aiterm-send-rejection, delivery-job |
 | 部屋の投稿（宛先の選択） | room-messenger.mjs（room.post） | room-messenger, room-routing |
 | 部屋の統合ログ | room-fan-in.mjs / room-timeline.mjs / room-registry.mjs | conversation-store.rowsOf, room-registry |
-| 自主ターンの観測 | seat-turns.mjs / self-turns.mjs / turn-reports.mjs | seat-turns, self-turns, turn-reports |
+| 自主ターンの観測 | seat-turns.mjs / self-turns.mjs | seat-turns, self-turns |
 | 保存記録の読取り | conversation-store.mjs / timeline-index.mjs / http-messages.mjs | conversation-store, server-history-performance |
 | 変更通知/画面更新 | http-events.mjs / application-runtime.mjs / web/app.js・conversation-timeline.js・conversation-composer.js | http-events, application-runtime, timeline-open-queue, chat-input |
 

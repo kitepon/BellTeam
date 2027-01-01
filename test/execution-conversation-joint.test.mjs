@@ -85,22 +85,3 @@ test('real dispatcher passes parent dual reservation to deletion and tracks actu
   assert.equal(finishes, 1); assert.equal(closes, 0); assert.equal(gate.snapshot().active, 0)
 })
 
-test('real engine stays busy for gate-generated background callback after native job idle', async t => {
-  const root = await mkdtemp(join(tmpdir(), 'execution-callback-joint-')); t.after(() => rm(root, { recursive: true, force: true }))
-  const gate = new ConversationLifetimes('synthetic'), ack = deferred(), began = deferred()
-  const bots = new Map([[bot.id, bot]]); bots.list = () => []; let closes = 0, sends = 0
-  const engine = createExecutionDispatcher({ generation: 'synthetic', ports: { native: { async call(name) {
-    if (name === 'pty_list') return { content: [{ type: 'text', text: '' }] }
-    if (name === 'pty_send') { sends++; return { structuredContent: { mode: 'agent_dispatch', session_id: bot.id, launch_id: launch, vendor: 'codex', event_cursor: 1, wait_process: { executable: 'fake', args: [] } } } }
-    throw Error('unexpected ' + name)
-  }, async close() { closes++ } }, bots, rooms: {}, membersAdmission: new MembersAdmission(), conversationAdmission: gate,
-    configurationStorage: { root: join(root, 'intents'), ownerUid: process.getuid() }, access: { assertWorkAllowed() {} }, seat: { waitProcess: async () => done } } })
-  await engine.control('initialize')
-  const operation = gate.enter(), delivery = gate.registerDelivery(operation, { deliveryId: group, target: bot.id, kinds: ['turn.end'], dispatch: async () => { began.resolve(); return ack.promise } })
-  assert.deepEqual(await engine.dispatch({ method: 'transport.notify', args: [bot, 'synthetic', { queue: { groupId: group }, conversationDelivery: delivery }] }), { delivery: 'running' })
-  gate.finish(operation); await began.promise
-  await engine.dispatch({ method: 'transport.idle', args: [bot.id] })
-  await assert.rejects(engine.control('quiesce', { timeoutMs: 0 }), { code: 'EXECUTION_BUSY' })
-  ack.resolve({ applied: true }); await engine.control('quiesce', { timeoutMs: 500 }); await engine.disconnect()
-  assert.equal(sends, 1); assert.equal(closes, 0); assert.equal(gate.snapshot().active, 0)
-})

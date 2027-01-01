@@ -17,16 +17,7 @@
 
 ## channelの状態遷移
 
-```mermaid
-stateDiagram-v2
-  [*] --> open: peer生成 (endpoint connected)
-  open --> open: call / accepted / result / stream open-data-end-closed
-  open --> dead: fail(cause) [stream不正・idle・peer不正・effect不正]
-  open --> dead: endpoint disconnect (相手が閉じた)
-  open --> closing: close(exit / exitWriter)
-  closing --> dead: endpoint.disconnect()
-  dead --> [*]: pending全拒否 / running解放 / onDisconnect(error)
-```
+The states and transitions are [conversation-channel.machine.json](../../../../src/conversation-channel.machine.json), which `createConversationPeer` runs on both sides. FAIL covers an invalid stream, idle, an invalid peer or effect and a disconnect; its actions reject every pending call, release the running ones and call `onDisconnect(error)`. A call is refused outside `open`.
 
 - 子が dead になる原因は origin で区別する: parent_disconnect（親が閉じた）/ peer_failure（子自身が不正を検出）/ exit_control。parent_disconnect の根は親側の fail() で、親は CONVERSATION_PARENT_PEER_FAILED に原因を残す。
 - 親が受信した不正frameで fail() した場合の連鎖: 受信検査 → streams.failure → peer.fail → endpoint.disconnect() → 子 parent_disconnect。

@@ -556,7 +556,9 @@ public sealed class LatticeChartFeed
     public delegate IAsyncEnumerable<LatticeSnapshot> Opener(Action onActivity, CancellationToken token);
     public LatticeSnapshot? Snapshot { get; private set; }
     public LatticeDiff? LastDiff { get; private set; }
-    public LatticeConnection Connection { get; private set; } = LatticeConnection.Connecting;
+    // lattice-connection.machine.json: an event is the name of the state asked for.
+    private readonly StateMachineRunner link = new(StateMachines.Load("lattice-connection"));
+    public LatticeConnection Connection => Enum.Parse<LatticeConnection>(link.Value.GetValue<string>(), ignoreCase: true);
     public event Action? Changed;
     private readonly Func<TimeSpan, CancellationToken, Task> delay;
     private readonly TimeSpan silence;
@@ -595,7 +597,7 @@ public sealed class LatticeChartFeed
     {
         try { await delay(wait, token); return true; } catch (OperationCanceledException) { return false; }
     }
-    private void Set(LatticeConnection next, bool force = false) { if (!force && next == Connection) return; Connection = next; Changed?.Invoke(); }
+    private void Set(LatticeConnection next, bool force = false) { if (!force && next == Connection) return; link.Send(next.ToString().ToLowerInvariant()); Changed?.Invoke(); }
 }
 
 /// <summary>The closed trees' finished cards of one open chart (a457). Pages are kept only while 過去ログ is open: the first page when it opens, the next when the list ends, the first again when history.closed changes (Reset), nothing across opens.
@@ -612,15 +614,18 @@ public sealed class LatticeHistoryFeed
     public string? Next { get; private set; }
     /// <summary>The first page has been read (or the server has no route).</summary>
     public bool Opened { get; private set; }
-    public bool Loading { get; private set; }
-    public bool Failed { get; private set; }
-    public bool Unsupported { get; private set; }
+    // history-feed.machine.json: the page read in flight and whether the last one failed.
+    private readonly StateMachineRunner read = new(StateMachines.Load("history-feed"));
+    private string Read => read.Value["read"]!.GetValue<string>();
+    public bool Loading => Read == "loading";
+    public bool Failed => read.Value["last"]!.GetValue<string>() == "failed";
+    public bool Unsupported => Read == "unsupported";
     /// <summary>history.closed the loaded pages were read at; null before the first page.</summary>
     public int? ClosedAtLoad => pages.Count > 0 ? pages[0].Closed : null;
     public event Action? Changed;
     public void Reset()
     {
-        generation++; pages.Clear(); Next = null; Opened = Loading = Failed = Unsupported = false; merged = null;
+        generation++; pages.Clear(); Next = null; Opened = false; read.Send("RESET"); merged = null;
         retry?.TrySetResult(); retry = null;
     }
     /// <summary>Asks the page that failed again at once (読み直す).</summary>
@@ -635,7 +640,7 @@ public sealed class LatticeHistoryFeed
     public async Task LoadAsync(Func<string?, CancellationToken, Task<LatticeHistoryPage>> fetch, CancellationToken token)
     {
         if (Loading || Unsupported || (Opened && Next is null)) return;
-        var mine = generation; var attempt = 0; Loading = true;
+        var mine = generation; var attempt = 0; read.Send("LOAD");
         try
         {
             while (!token.IsCancellationRequested && mine == generation)
@@ -644,23 +649,23 @@ public sealed class LatticeHistoryFeed
                 {
                     var page = await fetch(Opened ? Next : null, token);
                     if (mine != generation) return;
-                    pages.Add(page); Opened = true; Failed = false; Next = page.State is "verified" or "last_verified" ? page.Next : null;
+                    pages.Add(page); Opened = true; read.Send("OK"); Next = page.State is "verified" or "last_verified" ? page.Next : null;
                     return;
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-                catch (BellApiException error) when (error.Status == System.Net.HttpStatusCode.NotFound) { if (mine == generation) { Unsupported = true; Opened = true; } return; }
+                catch (BellApiException error) when (error.Status == System.Net.HttpStatusCode.NotFound) { if (mine == generation) { read.Send("UNSUPPORTED"); Opened = true; } return; }
                 catch (Exception error)
                 {
                     if (mine != generation) return;
                     // A refused cursor cannot be asked again: start from the first page; the rows already known stay until it is read.
                     if (error is BellApiException { Status: System.Net.HttpStatusCode.BadRequest }) { Opened = false; Next = null; }
-                    Failed = true; Changed?.Invoke();
+                    read.Send("FAILED"); Changed?.Invoke();
                     var again = retry = new TaskCompletionSource();
                     try { await Task.WhenAny(delay(TimeSpan.FromMilliseconds(LatticeChart.BackoffMs(attempt++)), token), again.Task); } catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
                 }
             }
         }
-        finally { if (mine == generation) { Loading = false; retry = null; Changed?.Invoke(); } }
+        finally { if (mine == generation) { read.Send("END"); retry = null; Changed?.Invoke(); } }
     }
 }
 

@@ -5,7 +5,9 @@ import { isRelativeWorkspaceInput, parseWorkspacePathInput } from './path-input.
 import { createWorkspaceBackend } from './fs-backend.mjs'
 import { resolveLocale } from './i18n.mjs'
 import { WORKSPACE_PANEL_JS } from './panel-client.mjs'
+import renderModeMachine from './render-mode.machine.json' with { type: 'json' }
 import rtcMachine from './rtc.machine.json' with { type: 'json' }
+import viewMachine from './view.machine.json' with { type: 'json' }
 import { renderWorkspacePanelHtml, WORKSPACE_PANEL_CSS } from './panel-html.mjs'
 import { createPanelSessionStore, createPreviewTokenStore, isBlockedPreviewRelPath, isPanelCookieAllowedPath } from './tickets.mjs'
 
@@ -17,7 +19,9 @@ const XSTATE_DIR = new URL('.', import.meta.resolve('xstate'))
 const PANEL_MODULES = new Map([
   ['runner.mjs', source('../diagrams/runner.mjs').replace("'xstate'", "'./xstate/xstate.esm.js'")],
   ['definition.mjs', source('../diagrams/definition.mjs')],
+  ['machines/render-mode.mjs', `export default ${JSON.stringify(renderModeMachine)}\n`],
   ['machines/rtc.mjs', `export default ${JSON.stringify(rtcMachine)}\n`],
+  ['machines/view.mjs', `export default ${JSON.stringify(viewMachine)}\n`],
 ])
 
 /** The module the panel page imports at /api/workspace/panel/<name>, or null. */

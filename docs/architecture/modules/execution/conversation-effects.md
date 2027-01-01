@@ -6,7 +6,7 @@
 
 notify/turn/reportは固定公開口のみ。turnはnative受付Promiseだけをeffectへ返し、reply/user.complete保存/実ACKは既gateとTransportが保持する。callbackは登録時の元controller channelが発行し、adapterで上書きしない。execution.background.begin/endは既conversation-ipcが消費するため、このadapterへの直接到達は拒否する。observation.source/shownは親channelの許可済observer operationに限定する。
 
-不足報告は元conversationLease/operationContext/delivery/actualCompletionを保持し、元members leaseが既に終了していても新しい通常members入場を一回だけ行う。同親`transport.membersAdmission.withLease`で短命leaseを取得し、fresh `bots.readMember(id,{membersLease})`と`notifyReport`のoptions.membersLeaseへ渡す。元operationContextのmembersLeaseを書き換えず、会話の新root・予約・authorityを生成しない。withLeaseはnotifyReportのaccepted返却まで、Transportは既admissionCompletionを同leaseへnative前に登録するため、準備/受付失敗cleanupは保持しAI/callback完走まで不要にmembers準備64枠を占有しない。members閉鎖・本人削除・元stop checkの拒否はそのまま返し、resume後に自動再発行しない。fork応答の中継（`rootMethod` `fork.ask`の`execution.notify`、forkの`delivery.answer` callbackから出る。fork-inquiry.md「Live relay members lease」、2026-11-12）も同じく新しい通常members入場を一回だけ行う。fork.ask rootのmembers leaseはroot結果で返却済みのため。それ以外の通常notify/turnは既元contextのmembers leaseを維持する。
+旧会話子への互換（撤去の次の安定版で削除）: 撤去前の会話子が `turn.end` 登録・`derive_report`・`execution.report` を使っても配送は失敗しない。親は `execution.report` に送信なしで `{report:'unavailable',reason:'not_issued'}` を返す。
 
 reconcileは既deliveryExecutionRefとtransport.reconcileLaunchを使い、実execution objectを親に保持して同operation/target/deliveryのrecoveryIdを一回notifyへ消費する。closeLaunchも元公開検証を使い、子にはclosureIdだけ返す。親最終HTTPは固定`effect.consumeClosure(closureId,operationContext)`で同operationの元生receiptを一回取り出す。未知/別operation/再利用を拒否し、元要求やreceiptを形から再作成しない。shown handleも元object/取得prefixに束縛し、古いhandleで新watchを消費しない。
 

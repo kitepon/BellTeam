@@ -2,7 +2,7 @@
   "id": "windows-one-send",
   "version": "1",
   "initial": "idle",
-  "description": "one card or sheet's send: a press while it is sent is nothing",
+  "description": "one request of a card, sheet or screen in flight: a press while it is out is nothing",
   "states": {
     "idle": {
       "tags": [

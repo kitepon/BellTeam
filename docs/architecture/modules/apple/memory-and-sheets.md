@@ -10,28 +10,7 @@ Webにある二つの画面をAppleにも置く。メンバー編集の「記憶
 
 ## 機能図
 
-```mermaid
-flowchart TD
-  Editor["BotEditor（既存メンバーだけ）<br/>節「記憶とキャラクターシート」= MemberToolRows<br/>削除の受付中・結果不明は無効"] -->|"NavigationLink(value: .memory)"| Memory["MemberMemoryScreen<br/>題「表示名の記憶と知識」"]
-  Editor -->|"NavigationLink(value: .sheets)"| Sheets["CharacterSheetScreen<br/>題「表示名のキャラクターシート」"]
-  Editor -.->|"DEBUG -bellbot-preview-member-screen memory か sheets"| Memory
-  Memory --> Model["MemoryScreenModel（画面ごとに1つ）<br/>入力欄・結果・失敗の1行・送信中"]
-  Model --> Remember["remember / saveKnowledge<br/>POST 1回、送信中は押せない"]
-  Model --> Search["recall / searchKnowledge<br/>GET、最新の検索だけが結果を書く"]
-  Remember --> Routes["MemberToolRoutes<br/>/api/bots/:id/memory か knowledge<br/>検索語はencodeURIComponent相当で%エスケープ"]
-  Search --> Routes
-  Routes --> API["BellAPI.post / get（既存の認証・診断）"]
-  Search --> Rows["MemoryItem.rowText / KnowledgeItem.rowText<br/>MemoryKind.label（種類を日本語で）"]
-  Sheets --> SheetModel["CharacterSheetModel（画面ごとに1つ）<br/>content: loading / sheets / unsupported / failed"]
-  SheetModel --> List["GET /api/bots/:id/character-sheet"]
-  SheetModel --> Image["BellAPI.image(url)<br/>アバターと同じ認証・順に1枚ずつ"]
-  SheetModel --> Caption["CharacterSheetCaption.text<br/>「file（yyyy/M/d H:mm:ss）」"]
-  List --> API
-  Image --> API
-  Model --> Old["MemberToolError.isUnsupported<br/>405、またはBOT_NOT_FOUND以外の404"]
-  SheetModel --> Old
-  Old --> Calm["TerminalsCalmLine（identifier付き）<br/>「このBellTeamはまだ…に対応していません」"]
-```
+流れの図：[module.c4](module.c4) の`apple_memory`。
 
 ## 機能の所有と呼び出し元
 
@@ -48,23 +27,7 @@ flowchart TD
 
 ## データの流れ
 
-```mermaid
-flowchart LR
-  Owner["Owner"] -->|"記憶する / 知識を保存"| Post["POST /api/bots/:id/memory か knowledge<br/>{kind, scope, content} か {scope, title, content}"]
-  Post --> Server["BellTeamのmemory<br/>（既存。変更なし）"]
-  Server -->|"201"| Note["「記憶しました。」「知識を保存しました。」<br/>送った後に変えていなければ入力を消す"]
-  Owner -->|"検索"| Get["GET …?query=（%エスケープ済み）&scope=personal か shared"]
-  Get --> Server
-  Server -->|"{items:[{kind,content}]} か {items:[{title,excerpt}]}"| Rows["バッジ＋本文 / 題＋抜粋<br/>0件は「見つかりませんでした。」"]
-  Server -->|"失敗"| Line["「記憶できませんでした（…）」<br/>「保存できませんでした（…）」<br/>「検索できませんでした（…）」を1回だけ"]
-  Server -->|"404 / 405（旧本体）"| Calm["未対応の一行。入力は押せない"]
-  Owner -->|"キャラクターシートを開く"| List["GET /api/bots/:id/character-sheet"]
-  List --> Server
-  Server -->|"{sheets:[{file,updatedAt,url}]}"| Fetch["BellAPI.image(url) を順に1枚ずつ"]
-  Fetch --> Server
-  Fetch -->|"画像"| Cards["カード＋「file（日時）」"]
-  Fetch -->|"1枚でも失敗"| Fail["「キャラクターシートを読めませんでした（…）」だけ"]
-```
+流れの図：[module.c4](module.c4) の`apple_memory`。
 
 読みの結果は画面のモデルだけが持ち、`AppStore`や永続層へ書かない。サーバーの項目のうちWebが使わない`id`・`importance`・`metadata`・`match`・`path`・`tags`などは読まず、固定・改訂の操作も持たない。
 

@@ -1,0 +1,66 @@
+{
+  "id": "apple-workspace-panel",
+  "version": "1",
+  "type": "parallel",
+  "description": "the workspace panel: the page, and the one automatic reading after its process died",
+  "states": {
+    "page": {
+      "initial": "loading",
+      "on": {
+        "OPEN": {
+          "target": ".loading",
+          "description": "the panel appears, 再試行 is pressed, or its process died for the first time"
+        },
+        "SHOWN": {
+          "target": ".ready"
+        },
+        "FAILED": {
+          "target": ".failed"
+        }
+      },
+      "states": {
+        "loading": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the address of the page is known or cannot be had",
+          "on": {}
+        },
+        "ready": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "the page is on the screen; ends when it fails to load or its process dies for the second time",
+          "on": {}
+        },
+        "failed": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "the reason and 再試行 are on the screen; ends when 再試行 is pressed",
+          "on": {}
+        }
+      }
+    },
+    "rereading": {
+      "initial": "available",
+      "states": {
+        "available": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the process of the page dies; the panel then opens again by itself",
+          "on": {
+            "DIED": {
+              "target": "used"
+            }
+          }
+        },
+        "used": {
+          "type": "final",
+          "description": "the next time the process dies the panel has failed; lasts as long as the panel is on the screen"
+        }
+      }
+    }
+  }
+}

@@ -227,10 +227,11 @@ public sealed class WorkGraphModel(Func<string, double> measureName)
 
     public WorkGraphConnection Connection
     {
-        get => connection;
-        private set { if (connection == value) return; connection = value; Changed?.Invoke(); }
+        get => Enum.Parse<WorkGraphConnection>(link.Value.GetValue<string>(), ignoreCase: true);
+        private set { if (Connection == value) return; link.Send(value.ToString().ToLowerInvariant()); Changed?.Invoke(); }
     }
-    private WorkGraphConnection connection = WorkGraphConnection.Connecting;
+    // work-graph-connection.machine.json: an event is the name of the state asked for.
+    private readonly StateMachineRunner link = new(StateMachines.Load("work-graph-connection"));
     /// <summary>Raised when a change was applied or the connection changed, so a view that stopped its clock draws again.</summary>
     public event Action? Changed;
     /// <summary>The message while <see cref="Connection"/> is Failed.</summary>

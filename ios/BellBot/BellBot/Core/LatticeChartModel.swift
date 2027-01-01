@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 private func latticeRetryDelay(_ attempt: Int) -> Duration {
@@ -53,12 +54,15 @@ final class LatticeChartsModel: ObservableObject {
 /// 1枚の工程表。SSEのsnapshotで描画中の図を置き換え、差分を動きで見せる（screen-spec.md「Data handling」）。
 @MainActor
 final class LatticeChartModel: ObservableObject {
-    enum Connection: Equatable { case connecting, live, reconnecting, notFound, unsupported, failed(String) }
+    /// The states of lattice-chart-connection.machine.json.
+    enum Connection: String, CaseIterable { case connecting, live, reconnecting, notFound, unsupported, failed }
 
     let projectId: String
     @Published private(set) var snapshot: LatticeChartSnapshot?
     @Published private(set) var layout: LatticeLayout?
-    @Published private(set) var connection: Connection = .connecting
+    private let machine = StateMachineRunner("lattice-chart-connection.machine.json")
+    private var watch: AnyCancellable?
+    var connection: Connection { Connection.allCases.first { machine.isIn($0.rawValue) }! }
     /// 新しく完了になった札と、その時刻（seal の跳ねと花の開き）。
     @Published private(set) var completedAt: [String: Date] = [:]
     var coordinator: String?
@@ -69,7 +73,10 @@ final class LatticeChartModel: ObservableObject {
     private var historyOpen = false
     private var historyRun = 0
 
-    init(projectId: String) { self.projectId = projectId }
+    init(projectId: String) {
+        self.projectId = projectId
+        watch = machine.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }
+    }
 
     private var encodedProjectId: String { projectId.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? projectId }
     var path: String { "/api/lattice/charts/\(encodedProjectId)/events" }
@@ -107,18 +114,18 @@ final class LatticeChartModel: ObservableObject {
                 return
             } catch BellAPIError.httpStatus(404, _, _) {
                 // SSEの404は本文を読まないので、見つからない工程表か旧本体かを通常の読み取りで見分ける。
-                if await chartMissing(api: api) { connection = .notFound; return }
-                connection = .unsupported
+                if await chartMissing(api: api) { machine.take("NOT_FOUND"); return }
+                machine.take("NO_ROUTE")
                 attempt = 0
                 try? await Task.sleep(for: .seconds(60))
                 continue
             } catch let error where BellAPIError.isAuthenticationError(error) {
-                connection = .failed(LatticeText.login)
+                machine.take("SIGN_IN")
                 return
             } catch {}
             if Task.isCancelled { return }
             if connection == .live { attempt = 0 }
-            connection = .reconnecting
+            machine.take("LOST")
             let wait = latticeRetryDelay(attempt)
             attempt += 1
             try? await Task.sleep(for: wait)
@@ -203,7 +210,7 @@ final class LatticeChartModel: ObservableObject {
         withAnimation(snapshot == nil ? nil : animation) {
             snapshot = next
             layout = LatticeLayout(next, coordinator: coordinator)
-            connection = .live
+            machine.take("DATA")
             let now = Date()
             for id in completed { completedAt[id] = now }
             completedAt = completedAt.filter { now.timeIntervalSince($0.value) < 2 }
@@ -215,9 +222,12 @@ final class LatticeChartModel: ObservableObject {
 /// 読めない間だけ 1, 2, 4 … 30秒で読み直し続ける。
 @MainActor
 final class LatticeStopsModel: ObservableObject {
-    enum Phase: Equatable { case loading, ready, retry, old, failed(String) }
+    /// The states of lattice-stops.machine.json.
+    enum Phase: String, CaseIterable { case loading, ready, retry, old, failed }
 
-    @Published private(set) var phase = Phase.loading
+    private let machine = StateMachineRunner("lattice-stops.machine.json")
+    private var watch: AnyCancellable?
+    var phase: Phase { Phase.allCases.first { machine.isIn($0.rawValue) }! }
     @Published private(set) var blockers: [LatticeBlocker] = []
     @Published private(set) var unread = false
     @Published private(set) var removing: Set<String> = []
@@ -229,12 +239,16 @@ final class LatticeStopsModel: ObservableObject {
 
     static let path = "/api/lattice/blockers"
 
+    init() {
+        watch = machine.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }
+    }
+
     func reread() { readRequest &+= 1 }
 
     func run(api: BellAPI) async {
         var attempt = 0
         while !Task.isCancelled, !(await read(api: api)) {
-            phase = .retry
+            machine.take("FAILED")
             try? await Task.sleep(for: latticeRetryDelay(attempt))
             attempt += 1
         }
@@ -250,15 +264,15 @@ final class LatticeStopsModel: ObservableObject {
             unread = !(list.unreadCharts ?? []).isEmpty
             if let confirming, !ids.contains(confirming) { self.confirming = nil }
             notes = notes.filter { ids.contains($0.key) }
-            phase = .ready
+            machine.take("READ")
             return true
         } catch is CancellationError {
             return true
         } catch BellAPIError.httpStatus(404, _, _) {
-            phase = .old
+            machine.take("NO_ROUTE")
             return true
         } catch let error where BellAPIError.isAuthenticationError(error) {
-            phase = .failed(LatticeText.login)
+            machine.take("SIGN_IN")
             return true
         } catch {
             return (error as? URLError)?.code == .cancelled
@@ -304,32 +318,43 @@ final class LatticeRemindersModel: ObservableObject {
         let enabled: Bool
     }
 
-    @Published private(set) var phase: Phase = .loading
+    private let machine = StateMachineRunner("lattice-reminders.machine.json")
+    private var watch: AnyCancellable?
+    /// The reason of `retry` and `refused`.
+    private var reason = ""
     @Published private(set) var enabled: Bool?
     @Published private(set) var saveFailed = false
     @Published private(set) var request = Request()
-    private var rereadAfterSave = false
     private let projectId: String?
 
+    var phase: Phase {
+        if machine.isIn("ready") { return .ready }
+        if machine.isIn("saving") { return .saving }
+        if machine.isIn("retry") { return .retry(reason) }
+        if machine.isIn("unsupported") { return .unsupported }
+        if machine.isIn("notFound") { return .notFound }
+        if machine.isIn("signIn") { return .signIn }
+        if machine.isIn("refused") { return .refused(reason) }
+        return .loading
+    }
+
     /// nil = the global default that charts without their own switch follow.
-    init(projectId: String? = nil) { self.projectId = projectId }
+    init(projectId: String? = nil) {
+        self.projectId = projectId
+        watch = machine.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }
+    }
 
     private var path: String { projectId.map { "/api/lattice/charts/\($0)/reminders" } ?? "/api/lattice/reminders/default" }
 
     func reread() {
-        if phase == .saving {
-            rereadAfterSave = true
-            return
-        }
-        rereadAfterSave = false
-        phase = .loading
+        machine.take("REREAD")
+        if phase == .saving { return }
         request = Request()
     }
 
     func setEnabled(_ value: Bool) {
-        guard phase == .ready, value != enabled else { return }
+        guard value != enabled, machine.take("SAVE") else { return }
         saveFailed = false
-        phase = .saving
         request = Request(enabled: value)
     }
 
@@ -339,18 +364,17 @@ final class LatticeRemindersModel: ObservableObject {
             do {
                 let result: Setting = try await api.put(path, body: ["enabled": desired])
                 try confirm(result, for: request)
-                if !rereadAfterSave { return }
+                if phase == .ready { return }
             } catch {
                 guard request == self.request, !Task.isCancelled else { return }
                 saveFailed = true
                 if BellAPIError.isAuthenticationError(error) {
-                    phase = .signIn
+                    machine.take("SIGN_IN")
                     requireLogin(error)
                     return
                 }
+                machine.take("SAVE_FAILED")
             }
-            rereadAfterSave = false
-            phase = .loading
         }
 
         var attempt = 0
@@ -363,20 +387,22 @@ final class LatticeRemindersModel: ObservableObject {
                 guard request == self.request, !Task.isCancelled else { return }
                 switch error {
                 case BellAPIError.httpStatus(404, "NOT_FOUND", _):
-                    phase = .unsupported
+                    machine.take("NO_ROUTE")
                     return
                 case BellAPIError.httpStatus(404, "LATTICE_CHART_NOT_FOUND", _):
-                    phase = .notFound
+                    machine.take("NOT_FOUND")
                     return
                 case let error where BellAPIError.isAuthenticationError(error):
-                    phase = .signIn
+                    machine.take("SIGN_IN")
                     requireLogin(error)
                     return
                 case BellAPIError.httpStatus(403, _, _):
-                    phase = .refused(error.localizedDescription)
+                    reason = error.localizedDescription
+                    machine.take("REFUSED")
                     return
                 default:
-                    phase = .retry(error.localizedDescription)
+                    reason = error.localizedDescription
+                    machine.take("RETRY")
                 }
                 try? await Task.sleep(for: latticeRetryDelay(attempt))
                 attempt += 1
@@ -392,6 +418,6 @@ final class LatticeRemindersModel: ObservableObject {
             throw BellAPIError.invalidResponse
         }
         enabled = result.enabled
-        phase = .ready
+        machine.take("CONFIRMED")
     }
 }

@@ -1,0 +1,108 @@
+{
+  "id": "windows-lattice-reminders",
+  "version": "1",
+  "initial": "idle",
+  "description": "one reminder switch: the read or the one write in flight",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the switch opens, is pressed or is read again",
+      "on": {
+        "reading": {
+          "target": "reading"
+        },
+        "saving": {
+          "target": "saving"
+        },
+        "saving-asked": {
+          "target": "saving-asked"
+        },
+        "waiting": {
+          "target": "waiting"
+        }
+      }
+    },
+    "reading": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the server answers or the read fails",
+      "on": {
+        "idle": {
+          "target": "idle"
+        },
+        "saving": {
+          "target": "saving"
+        },
+        "saving-asked": {
+          "target": "saving-asked"
+        },
+        "waiting": {
+          "target": "waiting"
+        }
+      }
+    },
+    "saving": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the write is answered",
+      "on": {
+        "idle": {
+          "target": "idle"
+        },
+        "reading": {
+          "target": "reading"
+        },
+        "saving-asked": {
+          "target": "saving-asked"
+        },
+        "waiting": {
+          "target": "waiting"
+        }
+      }
+    },
+    "saving-asked": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the write is answered, then the value is read again",
+      "on": {
+        "idle": {
+          "target": "idle"
+        },
+        "reading": {
+          "target": "reading"
+        },
+        "saving": {
+          "target": "saving"
+        },
+        "waiting": {
+          "target": "waiting"
+        }
+      }
+    },
+    "waiting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the backoff passes or is cut short",
+      "on": {
+        "idle": {
+          "target": "idle"
+        },
+        "reading": {
+          "target": "reading"
+        },
+        "saving": {
+          "target": "saving"
+        },
+        "saving-asked": {
+          "target": "saving-asked"
+        }
+      }
+    }
+  }
+}

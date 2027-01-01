@@ -1,3 +1,4 @@
+import Combine
 import Darwin
 import SwiftUI
 
@@ -88,11 +89,18 @@ private enum GoalViewError: LocalizedError {
 @MainActor
 final class GoalViewModel: ObservableObject {
     @Published var snapshots: [GoalSnapshot] = []
-    @Published var loading = false
-    @Published var loaded = false
-    @Published var mutating = false
-    @Published var needsRefresh = false
     @Published var errorText: String?
+    private let machine = StateMachineRunner("goal-change.machine.json")
+    private var watch: AnyCancellable?
+
+    init() {
+        watch = machine.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }
+    }
+
+    var loading: Bool { machine.isIn("request.reading") }
+    var mutating: Bool { machine.isIn("request.changing") }
+    var loaded: Bool { machine.isIn("values.confirmed") || machine.isIn("values.unconfirmed") }
+    var needsRefresh: Bool { machine.isIn("values.unreadable") || machine.isIn("values.unconfirmed") }
 
     var currentSnapshots: [GoalSnapshot] { needsRefresh ? [] : snapshots }
     func currentSnapshot(for botId: String) -> GoalSnapshot? {
@@ -109,9 +117,8 @@ final class GoalViewModel: ObservableObject {
     }
 
     private func load(path: String, botId: String?, store: AppStore, diagnosticContext: String? = nil) async {
-        guard !loading && !mutating else { return }
-        loading = true
-        defer { loading = false }
+        guard machine.take("READ") else { return }
+        defer { machine.take("READ_ENDED") }
         do {
             try Task.checkCancellation()
             if let botId {
@@ -124,8 +131,7 @@ final class GoalViewModel: ObservableObject {
                 try Task.checkCancellation()
                 snapshots = result.goals
             }
-            loaded = true
-            needsRefresh = false
+            machine.take("READ_OK")
             errorText = nil
         } catch is CancellationError { return }
         catch let error where BellAPIError.isAuthenticationError(error) {
@@ -134,7 +140,7 @@ final class GoalViewModel: ObservableObject {
         }
         catch {
             guard !Task.isCancelled else { return }
-            needsRefresh = true
+            machine.take("UNCONFIRMED")
             // A failed read is shown as the plain 確認できません state; its raw cause goes to diagnostics only.
             // errorText is left as it is: it can only hold a change's own sentence (outcome unknown), which must survive.
             store.api.diagnostics.report(error, path: path, method: "GET",
@@ -165,8 +171,8 @@ final class GoalViewModel: ObservableObject {
               let binding = snapshot.binding, current.binding == binding else {
             throw GoalViewError.changedConversation
         }
-        mutating = true
-        defer { mutating = false }
+        machine.take("CHANGE")
+        defer { machine.take("CHANGE_ENDED") }
         let path = "/api/bots/\(snapshot.botId)/goal"
         let request = GoalChangeRequest(action: action, binding: binding, objective: objective,
                                         tokenBudget: tokenBudget)
@@ -182,26 +188,26 @@ final class GoalViewModel: ObservableObject {
                 viewPhase: nil, diagnostics: store.api.diagnostics)
             do { latest = try await store.api.get(path) }
             catch {
-                needsRefresh = true
+                machine.take("UNCONFIRMED")
                 store.api.diagnostics.report(error, path: path, method: "GET",
                                              observation: .read(error, retainedData: true),
                                              diagnosticContext: reconcileContext.log)
                 throw GoalViewError.unknownOutcome
             }
             guard latest.snapshot.botId == snapshot.botId else {
-                needsRefresh = true
+                machine.take("UNCONFIRMED")
                 throw GoalViewError.invalidResponse
             }
             replace(latest.snapshot)
             throw GoalViewError.readbackAfterUnknown
         }
         guard response.snapshot.botId == snapshot.botId else {
-            needsRefresh = true
+            machine.take("UNCONFIRMED")
             throw GoalViewError.invalidResponse
         }
         replace(response.snapshot)
         if response.outcome == .unconfirmed {
-            needsRefresh = true
+            machine.take("UNCONFIRMED")
             throw GoalViewError.outcomeUnconfirmed
         }
         errorText = nil
