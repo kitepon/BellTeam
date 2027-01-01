@@ -46,6 +46,12 @@ public sealed class SettingsFallbackTests
         Assert.Null(RateLimitFallback.ActiveStep(new([gemini, home]), accounts));
         Assert.Null(RateLimitFallback.ActiveStep(new([home with { Model = "claude-opus" }, gemini]), accounts));
         Assert.Null(RateLimitFallback.ActiveStep(new([home, gemini]), null));
+        // OpenCode: a spent trial skips google-ai-plan/* and leaves google/* usable; the API key the other way round.
+        var openCode = JsonSerializer.Deserialize<AccountsResponse>("""{"harnesses":[{"harness":"claude","knownLimited":[{"scope":"all"}]},{"harness":"opencode","slots":[{"slot":"1st","limits":[{"scope":"trial"}]}]}]}""", new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+        var trial = new FallbackStep("opencode", "google-ai-plan/gemini-x"); var credit = new FallbackStep("opencode", "google/gemini-x");
+        Assert.Equal(2, RateLimitFallback.ActiveStep(new([home, trial, credit]), openCode));
+        Assert.Equal(1, RateLimitFallback.ActiveStep(new([home, credit, trial]), openCode));
+        Assert.Equal(("OpenCode", CoreStrings.AccountLimit_Trial), (RateLimitFallback.Label("opencode"), AccountText.ScopeLabel("trial")));
         Assert.Null(RateLimitFallback.ActiveStep(new([home, gemini]), new() { Harnesses = [Harness("claude", Slot("all", false))] }));
     }
 
@@ -68,11 +74,11 @@ public sealed class SettingsFallbackTests
     public void GeminiWebIsAHomeChoiceOnlyAndNeverAFallbackTarget()
     {
         string[] Ids(int index, bool listed, string current) => [.. RateLimitFallback.Choices(index, listed, current).Select(item => item.Id)];
-        string[] five = ["claude", "codex", "grok", "cursor", "antigravity"];
-        Assert.Equal([.. five, "gemini-web"], Ids(0, true, "claude"));
-        Assert.Equal([.. five, "gemini-web"], Ids(0, false, "gemini-web"));
-        Assert.Equal(five, Ids(0, false, "claude"));
-        Assert.Equal(five, Ids(1, true, "claude"));
+        string[] targets = ["claude", "codex", "grok", "cursor", "antigravity", "opencode"];
+        Assert.Equal([.. targets, "gemini-web"], Ids(0, true, "claude"));
+        Assert.Equal([.. targets, "gemini-web"], Ids(0, false, "gemini-web"));
+        Assert.Equal(targets, Ids(0, false, "claude"));
+        Assert.Equal(targets, Ids(1, true, "claude"));
         Assert.Equal("Gemini Web", RateLimitFallback.Label("gemini-web"));
         Assert.Null(RateLimitFallback.ActiveStep(new([new("gemini-web", "4-carbon"), new("claude", "opus")]), new() { Harnesses = [] }));
     }
@@ -92,8 +98,8 @@ public sealed class SettingsFallbackTests
                 Click(settings, "編集");
                 var pickers = Controls<ComboBox>(settings).ToArray();
                 Assert.Equal("gemini-web", pickers[0].SelectedValue);
-                Assert.Equal(6, pickers[0].Items.Count);
-                Assert.Equal(5, pickers[3].Items.Count);
+                Assert.Equal(7, pickers[0].Items.Count);
+                Assert.Equal(6, pickers[3].Items.Count);
                 Assert.DoesNotContain(Controls<Button>(settings), button => (Equals(button.Content, "上へ移動") || Equals(button.Content, "下へ移動")) && button.IsEnabled);
             }
             finally { settings.Close(); }

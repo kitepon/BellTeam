@@ -1163,6 +1163,8 @@ AI प्रकार: {7}
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>सीटसाठी मेमरी आणि कंटेनरची मेमरी मर्यादा ठरवा.</value></data>
   <data name="AccountLimit_AllModels" xml:space="preserve"><value>सर्व मॉडेल</value></data>
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>तृतीय-पक्ष मॉडेल</value></data>
+  <data name="AccountLimit_Trial" xml:space="preserve"><value>Ultra चाचणी</value></data>
+  <data name="AccountLimit_ApiKey" xml:space="preserve"><value>API की</value></data>
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>पदे</value></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>पदनिहाय नियम व बदलाचा अर्ज</value></data>
   <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>MCP सूची आणि वैयक्तिक MCP जोडा</value></data>
