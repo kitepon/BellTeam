@@ -1,0 +1,41 @@
+{
+  "id": "lattice-chart-archive",
+  "version": "1",
+  "initial": "untried",
+  "states": {
+    "untried": {
+      "tags": [
+        "open-ended",
+        "tries"
+      ],
+      "description": "Not in the archive record; the first read of the chart tries once.",
+      "on": {
+        "FIRST_READ": {
+          "target": "archiving"
+        }
+      }
+    },
+    "archiving": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "`todo archive` runs. Ends with its answer.",
+      "on": {
+        "MOVED": {
+          "target": "archived"
+        },
+        "FAILED": {
+          "target": "failed"
+        }
+      }
+    },
+    "failed": {
+      "description": "Not tried again by this child generation; the next one starts at untried.",
+      "type": "final"
+    },
+    "archived": {
+      "description": "Recorded; never tried again.",
+      "type": "final"
+    }
+  }
+}

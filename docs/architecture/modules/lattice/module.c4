@@ -22,11 +22,11 @@ model {
     }
     core = part 'Core' {
       description 'Per-chart memo, projection, stops, Owner actor, code chart'
-      metadata { source ['src/lattice/core.mjs', 'src/lattice/projection.mjs', 'src/lattice/code-chart.mjs', 'src/lattice/blockers.mjs', 'src/lattice/owner-task.mjs', 'src/lattice/web-seats.mjs'] }
+      metadata { source ['src/lattice/core.mjs', 'src/lattice/projection.mjs', 'src/lattice/code-chart.mjs', 'src/lattice/blockers.mjs', 'src/lattice/owner-task.mjs', 'src/lattice/web-seats.mjs', 'src/lattice/machine-step.mjs', 'src/lattice/sweep-warmup.machine.json', 'src/lattice/chart-archive.machine.json', 'src/lattice/diagram-fetch.machine.json'] }
     }
     prompts = part 'Prompts' {
       description 'Startable notices, sweep prompts, wait alerts, Owner-lane hand-over'
-      metadata { source ['src/lattice/notices.mjs', 'src/lattice/nudge.mjs', 'src/lattice/wait-alerts.mjs', 'src/lattice/owner-decisions.mjs', 'src/lattice/retract-hold.machine.json'] }
+      metadata { source ['src/lattice/notices.mjs', 'src/lattice/nudge.mjs', 'src/lattice/wait-alerts.mjs', 'src/lattice/owner-decisions.mjs', 'src/lattice/retract-hold.machine.json', 'src/lattice/wait-alert.machine.json', 'src/lattice/orphan-card.machine.json', 'src/lattice/late-task.machine.json', 'src/lattice/connection-news.machine.json', 'src/lattice/notice-delivery.machine.json', 'src/lattice/notice-chart.machine.json', 'src/lattice/owner-handover.machine.json', 'src/lattice/nudge-backoff.machine.json', 'src/lattice/reassign-warning.machine.json'] }
     }
     runner = part 'CLI runner' {
       description 'Runs the bundled lattice CLI and keeps the module records'
@@ -58,6 +58,7 @@ model {
   lattice.core -[calls]-> lattice.body
   lattice.body -[calls]-> lattice.child
   lattice.prompts -[calls]-> diagrams.p_runner
+  lattice.core -[calls]-> diagrams.p_runner
   lattice.body -[calls]-> diagrams.p_runner
   lattice.diagram -[calls]-> diagrams.p_runner
   lattice.diagram -[calls]-> lattice.core

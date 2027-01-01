@@ -1,6 +1,9 @@
 // Audit finding notices (Lattice i2, 2026-12-05) go to the task's lane Bot through the same relay (README L10); startable notices (Lattice 0.90.0; waiting marks 0.92.0, Lattice docs/architecture/dfd-done-notice.md) to every waiting Bot only
 // (plain lane notices abolished 2026-11-13: the 1-minute sweep in nudge.mjs prompts the idle lane) through the public send path (effect messages.send -> messenger.sendmessage; waking a sleeping seat stays the messenger's). README L10-L12.
 import { isWeb, webSeats } from './web-seats.mjs'
+import { step, tagged } from './machine-step.mjs'
+import deliveryMachine from './notice-delivery.machine.json' with { type: 'json' }
+import chartMachine from './notice-chart.machine.json' with { type: 'json' }
 export const NOTICE_SLICE = 50
 // One deliver call may hold the module exchange drain (60 s) closed to seat reads: it stops listing charts after this long (live 2026-12-13 14:46Z: 204 charts took over 97 s).
 export const DELIVER_MS = 15_000
@@ -46,8 +49,15 @@ export function createNoticeDelivery({ run, log }) {
   // README L11a: chart -> {lanes: lane -> Map(covered key -> notice id), done}. One `todo notice ack` per chart at a time, outside the root call.
   const acking = new Map(), queued = new Set()
 
+  // The two sets are the two regions of notice-chart.machine.json.
+  function mark(chart, type) {
+    const next = step(chartMachine, { retry: pending.has(chart) ? 'pending' : 'clear', reach: unvisited.has(chart) ? 'unvisited' : 'reached' }, type)
+    if (next.retry === 'pending') pending.add(chart); else pending.delete(chart)
+    if (next.reach === 'unvisited') unvisited.add(chart); else unvisited.delete(chart)
+  }
+
   function queueAck(chart, lane, id, key) {
-    if (queued.has(key)) return
+    if (!tagged(deliveryMachine, queued.has(key) ? 'acking' : 'open', 'queues')) return
     queued.add(key)
     let queue = acking.get(chart)
     if (!queue) acking.set(chart, queue = { lanes: new Map() })
@@ -59,11 +69,13 @@ export function createNoticeDelivery({ run, log }) {
     // A lane queued again while its ack runs is visited again by this same iteration.
     for (const [lane, entries] of queue.lanes) {
       queue.lanes.delete(lane)
+      let answer = 'ACK_OK'
       try { await run(chart, ['todo', 'notice', 'ack', '--lane', lane, '--notice', [...entries.values()].join(',')]) } catch (error) {
-        pending.add(chart)
+        answer = 'ACK_FAILED'
+        mark(chart, 'RETRY_NEEDED')
         log(`lattice-notice-ack ${chart} ${error.code ?? 'LATTICE_CLI_FAILED'}`)
       }
-      for (const key of entries.keys()) queued.delete(key)
+      for (const key of entries.keys()) if (step(deliveryMachine, 'acking', answer) === 'open') queued.delete(key)
     }
     acking.delete(chart)
   }
@@ -101,14 +113,14 @@ export function createNoticeDelivery({ run, log }) {
       let complete = true
       for (const target of recipients) {
         if (done.has(target)) continue
-        if (budget.left <= 0) { pending.add(chart); complete = false; break }
+        if (budget.left <= 0) { mark(chart, 'RETRY_NEEDED'); complete = false; break }
         budget.left--
         const web = isWeb(seats ??= await webSeats(effect), target)
         const value = await effect('messages.send', { from, target, message: audit ? auditMessage(chart, notice, web) : connection ? connectionMessage(notice, web) : noticeMessage(chart, notice, target, web) }).catch(() => null)
         // Only a confirmed acceptance covers a recipient; the notice stays unacked and the chart is re-listed at the next run or generation.
         // AI stop: kept unacked for the first tick after resume, not a failure.
-        if (value?.delivery === 'stopped') { unvisited.add(chart); complete = false; break }
-        if (!ACCEPTED.has(value?.delivery)) { out.failed++; pending.add(chart); complete = false; continue }
+        if (value?.delivery === 'stopped') { mark(chart, 'OUT_OF_TIME'); complete = false; break }
+        if (!ACCEPTED.has(value?.delivery)) { out.failed++; mark(chart, 'RETRY_NEEDED'); complete = false; continue }
         done.add(target)
         out.delivered++
       }
@@ -122,10 +134,10 @@ export function createNoticeDelivery({ run, log }) {
   }
 
   async function recover(projectId, context) {
-    pending.delete(projectId)
+    mark(projectId, 'LISTED')
     let listed
     try { listed = await run(projectId, ['todo', 'notice', 'list', '--json']) } catch (error) {
-      pending.add(projectId)
+      mark(projectId, 'RETRY_NEEDED')
       log(`lattice-notice-list ${projectId} ${error.code ?? 'LATTICE_CLI_FAILED'}`)
       return { delivered: 0, failed: 0 }
     }
@@ -139,7 +151,7 @@ export function createNoticeDelivery({ run, log }) {
     // After a seat run: the result's notices first; a chart with notices:null or earlier failures is re-listed.
     async afterRun(projectId, result, { from, roster, effect }) {
       // No roster yet (first members.list failed): nothing can be matched to a Bot, so the chart waits for the next run or deliver.
-      if (!roster.length) { pending.add(projectId); return }
+      if (!roster.length) { mark(projectId, 'RETRY_NEEDED'); return }
       const context = { roster, effect, budget: { left: NOTICE_SLICE } }
       // Only notices left from before this run (or notices:null) are re-listed, so a send that just failed is not retried at once.
       const earlier = pending.has(projectId)
@@ -151,9 +163,9 @@ export function createNoticeDelivery({ run, log }) {
     async deliverAll(ids, { roster, effect, lock = (id, fn) => fn(), now = Date.now, limitMs = DELIVER_MS }) {
       const budget = { left: NOTICE_SLICE }, total = { delivered: 0, failed: 0 }, stop = now() + limitMs
       for (const id of ids) {
-        if (budget.left <= 0) { pending.add(id); continue }
-        if (now() >= stop) { unvisited.add(id); continue }
-        unvisited.delete(id)
+        if (budget.left <= 0) { mark(id, 'RETRY_NEEDED'); continue }
+        if (now() >= stop) { mark(id, 'OUT_OF_TIME'); continue }
+        mark(id, 'VISITED')
         const out = await lock(id, () => recover(id, { roster, effect, budget }))
         total.delivered += out.delivered; total.failed += out.failed
       }
@@ -162,7 +174,7 @@ export function createNoticeDelivery({ run, log }) {
     // Every nudge tick: the charts the last deliver ran out of time for, in the same bounded way.
     hasUnvisited: () => unvisited.size > 0,
     // AI stop: nothing is listed; the first tick after resume does.
-    defer: ids => { for (const id of ids) unvisited.add(id) },
+    defer: ids => { for (const id of ids) mark(id, 'OUT_OF_TIME') },
     deliverUnvisited(ctx) { return ctx.roster.length && unvisited.size ? this.deliverAll([...unvisited], ctx) : { delivered: 0, failed: 0 } },
   }
 }
