@@ -20,6 +20,8 @@ public sealed class LatticeReminderSettingsTests
         var server = new ReminderServer { SaveGate = new() };
         using var workspace = new LinuxWorkspace(origin => new BellApi(origin, server));
         var window = await OpenChartAsync(workspace);
+        // Off: the endless arcs keep the headless window rendering, and each input then takes most of a second in software (minutes here).
+        var motion = LatticeLook.Motion; LatticeLook.Motion = false;
         var originalView = LatticeChartPage.View;
         try
         {
@@ -59,7 +61,7 @@ public sealed class LatticeReminderSettingsTests
             Assert.False(server.Enabled);
             Assert.Equal(new[] { "{\"enabled\":true}", "{\"enabled\":false}" }, server.Writes);
         }
-        finally { LatticeChartPage.View = originalView; window.Close(); }
+        finally { LatticeChartPage.View = originalView; LatticeLook.Motion = motion; window.Close(); }
     });
 
     [Fact]
