@@ -10,7 +10,7 @@ Chart: bellteam/production-before-public-20270101. Flow drawings: views `distrib
 4. The test of K-FA43RW is before the Owner's server is swapped, not before a version appears.
 5. Promotion once a day by a named tag, Body and module rows together.
 
-An automatic build on each main merge and the order of audit and code wait for the Owner (o1-owner-two-rules).
+The Owner allowed the automatic build on each main merge, for the developer repository only, and the audit on the written code (K-BYY29B). Operation: [deploy-commercial](../../../deploy-commercial.md).
 
 ## The Owner's server
 
@@ -18,7 +18,7 @@ An automatic build on each main merge and the order of audit and code wait for t
 
 ## A module goes alone
 
-The developer catalog is the newest candidate catalog with one row replaced, composed and signed by `publish-update-catalog.yml`. No catalog pull request waits for other modules.
+`developer-channel.yml` builds, per main merge, each component whose packaged files differ from the commit of its row in the newest candidate catalog, and `publish-update-catalog.yml` replaces only those rows and signs. No catalog pull request waits. One run builds at a time and one catalog comes out of it, so parts of one merge appear together (a module waits for a Body built from the same merge, not for other merges' trains). A failed build keeps its row and is built again by the next merge. A component without a row yet is added by hand.
 
 ## Promotion
 
@@ -29,4 +29,4 @@ Input `promote_tag`: the candidate release that was run and checked. It may be o
 3. Run the publication preflight on the downloaded catalog in stable mode.
 4. `gh release edit <tag> --prerelease=false --latest`, and read Latest back.
 
-Newer candidates keep newer tags, so none is hidden. A stop at any step is repeated with the same input. A catalog expires 7 days after `publishedAt`. The next candidate takes its unchanged rows from the newest candidate, not from Latest, and its `changes` cover everything since Latest.
+Newer candidates keep newer tags, so none is hidden. A stop at any step is repeated with the same input. A catalog expires 7 days after `publishedAt`. The next candidate takes its unchanged rows from the newest candidate, not from Latest, and its `changes` cover everything since Latest: the `Release-Note:` trailers of the commits, plus the lines of the newest candidate that Latest does not have yet.

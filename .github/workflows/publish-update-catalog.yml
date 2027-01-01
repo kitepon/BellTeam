@@ -8,6 +8,24 @@
           "required": false,
           "default": false,
           "type": "boolean"
+        },
+        "promote_tag": {
+          "description": "本番用へ上げる先行公開のrelease tag(updates-YYYYMMDDTHHMMSSZ)。指定すると署名し直さず同じ資材をLatestにする",
+          "required": false,
+          "default": "",
+          "type": "string"
+        }
+      }
+    },
+    "workflow_call": {
+      "inputs": {
+        "developer": {
+          "required": true,
+          "type": "boolean"
+        },
+        "built": {
+          "required": true,
+          "type": "string"
         }
       }
     }
@@ -15,7 +33,8 @@
   "permissions": {
     "contents": "write",
     "id-token": "write",
-    "attestations": "write"
+    "attestations": "write",
+    "packages": "write"
   },
   "concurrency": {
     "group": "formal-update-catalog",
@@ -23,20 +42,58 @@
   },
   "jobs": {
     "publish": {
-      "if": "github.repository == 'kitepon/BellTeam' && github.ref == 'refs/heads/main'",
+      "if": "github.repository == 'kitepon/BellTeam' && github.ref == 'refs/heads/main' && !inputs.promote_tag",
       "runs-on": "ubuntu-24.04",
-      "timeout-minutes": 10,
+      "timeout-minutes": 20,
       "env": {
         "GH_TOKEN": "${{ github.token }}",
         "SOURCE": "${{ github.sha }}",
-        "UPDATE_CATALOG_PRERELEASE": "${{ inputs.prerelease }}"
+        "UPDATE_CATALOG_PRERELEASE": "${{ inputs.prerelease || inputs.developer }}"
       },
       "steps": [
         {
           "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
           "with": {
-            "persist-credentials": false
+            "persist-credentials": false,
+            "fetch-depth": "${{ inputs.developer && '0' || '1' }}"
           }
+        },
+        {
+          "if": "inputs.developer",
+          "uses": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+          "with": {
+            "node-version": "26"
+          }
+        },
+        {
+          "if": "inputs.developer",
+          "uses": "docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069"
+        },
+        {
+          "if": "inputs.developer",
+          "uses": "docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550",
+          "with": {
+            "registry": "ghcr.io",
+            "username": "${{ github.actor }}",
+            "password": "${{ secrets.GITHUB_TOKEN }}"
+          }
+        },
+        {
+          "if": "inputs.developer",
+          "uses": "actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131",
+          "with": {
+            "path": "runtime/developer"
+          }
+        },
+        {
+          "if": "inputs.developer",
+          "name": "変わった部品だけを今の先行公開catalogへ差し替え、その本体imageにcandidateタグを向ける",
+          "env": {
+            "BUILT": "${{ inputs.built }}",
+            "IMAGE": "ghcr.io/kitepon/bellteam-server",
+            "PROMOTION_STAGE": "candidate"
+          },
+          "run": "if jq -e '.container.result == \"success\"' <<< \"$BUILT\" > /dev/null; then\n  IMAGE_DIGEST=\"sha256:$(docker buildx imagetools inspect --raw \"$IMAGE:$SOURCE\" | sha256sum | cut -d' ' -f1)\"\n  export IMAGE_DIGEST\nfi\npython3 scripts/developer_channel.py compose runtime/developer\n# The publication preflight compares the catalog's Body with the candidate tag, also when only a module moved.\nexport ACCEPTED_DIGEST=$(jq -r 'first(.releases[] | select(.componentId == \"container\")).versionId' config/update-catalog.json)\nexport ACCEPTED_SOURCE=$(jq -r 'first(.releases[] | select(.componentId == \"container\")).sourceCommit' config/update-catalog.json)\nnode scripts/promote-server-image.mjs promote\n"
         },
         {
           "name": "正式対象とschema/固定locator/期限を確認",
@@ -75,6 +132,58 @@
             "path": "runtime/update-catalog/\npublication.json",
             "if-no-files-found": "error"
           }
+        }
+      ]
+    },
+    "promote": {
+      "if": "github.repository == 'kitepon/BellTeam' && github.ref == 'refs/heads/main' && inputs.promote_tag",
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 20,
+      "env": {
+        "GH_TOKEN": "${{ github.token }}",
+        "PROMOTE_TAG": "${{ inputs.promote_tag }}",
+        "IMAGE": "ghcr.io/kitepon/bellteam-server"
+      },
+      "steps": [
+        {
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "persist-credentials": false,
+            "fetch-depth": 0
+          }
+        },
+        {
+          "uses": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+          "with": {
+            "node-version": "26"
+          }
+        },
+        {
+          "uses": "docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069"
+        },
+        {
+          "uses": "docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550",
+          "with": {
+            "registry": "ghcr.io",
+            "username": "${{ github.actor }}",
+            "password": "${{ secrets.GITHUB_TOKEN }}"
+          }
+        },
+        {
+          "name": "指定の先行公開を取り寄せて署名を確かめる。今のLatestより古ければ止める",
+          "run": "[[ \"$PROMOTE_TAG\" =~ ^updates-[0-9]{8}T[0-9]{6}Z$ ]]\nlatest=$(gh api repos/kitepon/BellTeam/releases/latest --jq .tag_name)\n# Installed updaters refuse a catalog older than the one they accepted.\nif [[ \"$PROMOTE_TAG\" < \"$latest\" ]]; then echo \"$PROMOTE_TAG is older than Latest $latest\"; exit 1; fi\nsource=$(gh api \"repos/kitepon/BellTeam/releases/tags/$PROMOTE_TAG\" --jq .target_commitish)\nmkdir -p runtime/promote\ngh release download \"$PROMOTE_TAG\" --repo kitepon/BellTeam --dir runtime/promote --pattern catalog.json --pattern catalog.json.sigstore.json --pattern runtime-catalog.json --pattern runtime-catalog.json.sigstore.json\nfor name in catalog runtime-catalog; do\n  gh attestation verify \"runtime/promote/$name.json\" --repo kitepon/BellTeam --signer-workflow kitepon/BellTeam/.github/workflows/publish-update-catalog.yml --source-ref refs/heads/main --source-digest \"$source\" --signer-digest \"$source\" --deny-self-hosted-runners --bundle \"runtime/promote/$name.json.sigstore.json\" --custom-trusted-root config/web-gateway-trusted-root.jsonl\ndone\ncp runtime/promote/catalog.json config/update-catalog.json\n"
+        },
+        {
+          "name": "そのcatalogの本体imageをlatestとpreviewにする",
+          "env": {
+            "PROMOTION_STAGE": "stable",
+            "ACCEPTANCE_RESULT": "promote_tag ${{ inputs.promote_tag }}"
+          },
+          "run": "export ACCEPTED_DIGEST=$(jq -r 'first(.releases[] | select(.componentId == \"container\")).versionId' config/update-catalog.json)\nexport ACCEPTED_SOURCE=$(jq -r 'first(.releases[] | select(.componentId == \"container\")).sourceCommit' config/update-catalog.json)\nnode scripts/promote-server-image.mjs promote\n"
+        },
+        {
+          "name": "安定版の条件で公開対象を確かめ、同じreleaseをLatestにして読み戻す",
+          "run": "python3 scripts/check-update-catalog-publication.py > publication.json\ntest \"$(jq -r .tag publication.json)\" = \"$PROMOTE_TAG\"\ngh release edit \"$PROMOTE_TAG\" --repo kitepon/BellTeam --prerelease=false --latest\ntest \"$(gh api repos/kitepon/BellTeam/releases/latest --jq .tag_name)\" = \"$PROMOTE_TAG\"\nfor attempt in 1 2 3 4 5 6 7 8 9 10; do\n  location=$(curl -sS -o /dev/null -w '%{redirect_url}' \"https://github.com/kitepon/BellTeam/releases/latest/download/catalog.json?fresh=$(date +%s%N)\")\n  [ \"$location\" = \"https://github.com/kitepon/BellTeam/releases/download/$PROMOTE_TAG/catalog.json\" ] && break\n  [ \"$attempt\" = 10 ] && { echo \"latest/download points to $location\"; exit 1; }\n  sleep 6\ndone\n"
         }
       ]
     }

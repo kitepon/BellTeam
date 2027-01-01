@@ -41,7 +41,7 @@ model {
       metadata { source ['scripts/package-runtime.py', 'scripts/runtime-builder.Dockerfile', '.github/workflows/publish-runtime.yml'] }
     }
     catalog = part 'Update catalog: schema, preflight, publisher' {
-      metadata { source ['scripts/update_catalog.py', 'scripts/verify-update-catalog.py', 'scripts/check-update-catalog-publication.py', 'scripts/prepare-runtime-catalog.py', 'config/update-catalog.json', 'config/update-catalog-verification.json', 'config/runtime-releases.json', '.github/workflows/publish-update-catalog.yml'] }
+      metadata { source ['scripts/update_catalog.py', 'scripts/verify-update-catalog.py', 'scripts/check-update-catalog-publication.py', 'scripts/prepare-runtime-catalog.py', 'config/update-catalog.json', 'config/update-catalog-verification.json', 'config/runtime-releases.json', '.github/workflows/publish-update-catalog.yml', 'scripts/developer_channel.py', '.github/workflows/developer-channel.yml'] }
     }
     ci = part 'Main branch check and test runner' {
       metadata { source ['scripts/test.mjs', '.github/workflows/pr-main.yml', 'scripts/ci-runner-choice.mjs', 'scripts/prune-absorbed-branches.sh'] }
@@ -58,6 +58,11 @@ model {
   distribution.catalog -[calls]-> distribution.format
   distribution.catalog -[calls]-> distribution.verifier
   distribution.catalog -[calls]-> distribution.packager
+  distribution.catalog -[calls]-> distribution.image
+  distribution.catalog -[calls]-> distribution.promotion
+  distribution.catalog -[wire]-> system.p_programs 'gh releases and attestation, git diff and log, node' {
+    metadata { caller 'scripts/developer_channel.py#run' }
+  }
   distribution.image -[wire]-> system.p_programs 'git archive, tar' {
     metadata { caller 'scripts/package-server.mjs' }
   }
@@ -280,8 +285,13 @@ views {
   }
 
   dynamic view distribution_developer_catalog {
-    title 'One module to the developer repository'
-    distribution.catalog -> system.p_internet 'one new row on the newest candidate catalog: signed prerelease'
+    title 'A main merge to the developer repository'
+    distribution.catalog -> system.p_internet 'newest candidate catalog, signature checked: which parts changed since each row'
+    distribution.catalog -> distribution.packager 'build and sign only the changed module archives'
+    distribution.catalog -> distribution.image 'build the Body image when its sources changed'
+    distribution.catalog -> system.p_internet 'one release for the built archives (not Latest)'
+    distribution.catalog -> distribution.promotion 'candidate tag to the Body digest of the new catalog'
+    distribution.catalog -> system.p_internet 'only the built rows move: preflight, attest, signed prerelease'
   }
 
   dynamic view distribution_promote_catalog {
