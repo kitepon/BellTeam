@@ -331,6 +331,11 @@ test('core.nudge: a task the main seat started on a switched-off chart allows a 
   x.cli.tokens.beta = 2
   await x.core.nudge({ projectIds: ['alpha'] }, effect)
   assert.equal(dispatched, 1)
+  // More charts than one pool turn holds: the starts still ask K2 once for all of them (the late notice is the other K2 of a tick).
+  for (let i = 0; i < 18; i++) { x.cli.charts.push(`c${i}`); x.cli.tokens[`c${i}`] = 1; x.cli.reads[`c${i}`] = readOf([]) }
+  const probes = x.count(SOURCE)
+  await x.core.nudge({ projectIds: ['alpha'] }, effect)
+  assert.deepEqual([dispatched, x.count(SOURCE) - probes], [2, 2])
 })
 
 function rig(extra = {}) {
@@ -1686,6 +1691,17 @@ test('a sweep with the diagram gate active lists every chart once: the entry syn
   switches = { default: false, charts: {} }
   await core.nudge({}, effect)
   assert.equal(count('charts list'), 2, 'every switch OFF: still one list per tick')
+})
+
+test('tasks.state and link ask K2 once for their charts, not once per chart and again for the read', async t => {
+  const { cli, count } = await spawnCounter(t)
+  const effect = async method => method === 'members.list' ? { members: roster(['bot-a']) } : method === 'schedules.read' ? { schedules: [] } : {}
+  const core = createLatticeCore({ cli, log: () => {} })
+  assert.deepEqual(await core['tasks.state']({ taskKeys: ['alpha/p/t', 'beta/p/t', 'gone/p/t'] }, effect), { states: { 'alpha/p/t': 'unknown', 'beta/p/t': 'unknown', 'gone/p/t': 'unknown' } })
+  assert.equal(count('charts source'), 1)
+  await assert.rejects(core.link({ projectId: 'alpha', plan: 'p', taskId: 't' }, effect), { code: 'LATTICE_OWNER_TASK_REFUSED' })
+  assert.equal(count('charts source'), 2)
+  await assert.rejects(core.link({ projectId: 'gone', plan: 'p', taskId: 't' }, effect), { code: 'LATTICE_CHART_NOT_FOUND' })
 })
 
 test('F43: a sweep with {} applies the switches itself and lists once, wait alerts included', async t => {
