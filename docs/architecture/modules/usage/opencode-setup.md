@@ -45,6 +45,10 @@ An app without the new screen shows the OpenCode card, and after selecting it th
 ## Background agent
 The choices are the `background` rows, so OpenCode is in. Model list and efforts come from the existing `backgroundAgent.models` effect (`models.list('opencode')`), so both fuels and the switch apply without new rules. The run itself and the `backgroundAgent.probe` refusal are execution's design (p2-kiro-clones): `background-summary-runner.mjs` refuses `opencode` today. Release both together, or a saved choice produces no summary. Rollback order in opencode-seat.md gains: choose another background AI before rolling back.
 
+The apps show Google's data terms as plain text beside a `google-ai-plan/*` choice (the conversations of every member go there); they read them from `startTerms` of the `opencode` row of `GET /api/harness-auth`. The save takes no agreement field and refuses nothing for it.
+
+A saved choice of a harness this version does not know (left after a rollback) reads as not chosen, and `GET /api/settings` says so in `backgroundAgentNotice`; the file stays until the Owner chooses again.
+
 ## Sign-out
 Needs a new Aiterm release after 0.70.216 (Elegg; verified on OpenCode 2.7.0 Linux with a dummy key sign-in, not with a real trial sign-in, macOS, Windows or a terminal).
 
@@ -52,7 +56,7 @@ Aiterm contract: `agent_auth {harness:"opencode-machine", action:"logout", allow
 
 | BellTeam | Change |
 |---|---|
-| `removable` | true when the connected Aiterm is at or above `logoutSinceAiterm`; on a terminal, that terminal's Aiterm, else the existing "update Aiterm" refusal |
+| `removable` | false while `logoutSinceAiterm` is `unreleased`. With a release named, usage offers it and the Body turns it off while the connected Aiterm is older; a terminal's older Aiterm meets the existing "update Aiterm" refusal |
 | `channel-protocol` `auth.call` | `allowed_providers` also on `logout` |
 | Confirmation | one OS user shares one sign-in: it ends for every OpenCode seat on that machine. It removes the sign-in from this machine only; nothing says Google revokes it. The API key is removed in its setting, not by sign-out |
 
