@@ -39,6 +39,48 @@ Before (production Body log around 2027-01-02 00:00 JST, all clients together, f
 
 App steps after the server is live: Anis (BellTeam.Core: Windows, Linux, Android) and Rapi (Apple).
 
+## D7b: one read for the held unfinished rows (`ids`)
+
+Written by Bell (Trony ruling 2027-01-02); N102's four conditions are in. Not implemented.
+
+Today (machine-stream.md "Held unfinished rows are re-read"): on every refresh an app reads `?limit=10` and `?after=<last held id>`, and then one `?limit=10&before=<successor>` page for each held row that is unfinished (`delivery` or any `deliveries[].delivery` is `queued`, `dispatching`, `running`, `steered` or `unknown`) and that neither read returned. The rule expected "usually none or one".
+
+Before (Owner's server, 2027-01-02 01:00 JST, build 2f6a8a840, read log of 5 minutes and one read of the room): `GET /api/rooms/room-6d9a1bb0/messages` 1803 reads = 6.0 a second at 86 ms mean, against 0.63 `/queue` reads a second, so 9.5 message reads per refresh. In that room the newest 1000 rows cover about 10 minutes (machine rows), and 5 peer rows with delivery `running` lay 47, 332, 358, 411 and 567 rows behind the newest: members working on a peer message for minutes. Each refresh of each device was 2 + 5 reads. The count grows with the members working at once in one room and never ends for a row that stays `unknown`.
+
+Change: one read returns all of them.
+
+Request: `GET /api/rooms/:id/messages?ids=<id>&ids=<id>...` and `GET /api/bots/:id/messages?ids=...` (the parameter is repeated once per id, so no id needs a separator rule). For a Bot, `seat` keeps its meaning. `ids` is not combined with `limit`, `before`, `after`, `before_at` or `after_at`; such a request is refused as an invalid page query is today.
+
+Bound: 1 to 50 ids. More than 50 is refused the same way (not cut silently). A client with more than 50 such rows sends them in requests of at most 50, newest rows first.
+
+Answer: `200 {"items": [...], "by_ids": true}`.
+- `items`: each found row in exactly the item shape the page gives for it now (same projection, same latest delivery status), oldest first.
+- No `has_more`, no `remaining_before`: the answer has no cursor meaning and a client reads neither from it.
+- An id that is not a saved message row of this conversation is simply absent: a row that is gone (history replaced, retention), an id of another conversation, a card or a machine row (those carry no delivery and are never asked for). No error, no marker per id. The client leaves the held row it asked about as it is.
+
+Access: the check of the page for the same path, unchanged (`history.page`: the room exists and, for a Bot actor, it is a member; `404 ROOM_NOT_FOUND` as today; the same for a Bot's conversation). Ids are looked up only in the log the path names, so a row of another conversation cannot be read by guessing its id.
+
+Server work: one child call. The rows come from the index the page already uses (history-store.md `TimelineIndex`: position by id, latest status folded in), one lookup per id. No page is cut, no card source and no machine stream is read for it, and there is no read per id inside the server.
+
+How a client tells an old server: a server without this change ignores `ids` and answers the newest page, which has no `by_ids`. A client that gets an answer without `by_ids: true` uses none of its rows for this purpose, does today's reads (steps 2 to 4 of the rule) in that refresh, and keeps doing so without asking `ids` again until its event stream connects anew (`ready`), which is also when a swapped server is met.
+
+Client rule (replaces steps 2 to 4; step 1 and the base reads stay):
+1. After merging `?limit=10` and `?after=`, take each held server row that is unfinished and that neither read returned. None: no further read.
+2. Read them with `ids` (requests of at most 50).
+3. With `by_ids: true`: replace each held row that came back, by id. Nothing is inserted, nothing counts as a new message, and `has_more`, the older-page cursor, the scroll position and the unread mark do not change. A row that did not come back stays as held.
+4. A failed read changes nothing and shows no conversation error; the next refresh asks again.
+
+Cost after: 3 reads per refresh with such rows (2 without), whatever their number up to 50.
+
+App differences:
+- A finished state of an old row arrives as fast as today.
+- Today's extra pages also insert rows the app does not hold when they happen to lie next to an unfinished row. That side effect ends. Rows enter the held list as before through `?after=`, the first page and the older pages.
+- An unfinished row that the server no longer lists is asked for on every refresh and never answered; that is one id in the one read (today: up to a walk of pages).
+
+D7's tag applies to this query as to any other of the path; apps need not keep its body.
+
+Steps and owners (Trony): server part (conversation) and Apple by Bell, N102 reviews the server, Rapi the Apple part; BellTeam.Core (Windows, Linux, Android) by Anis. The order does not matter: a new app on an old server keeps today's reads.
+
 ## D8: writes per delivery status
 
 The direct log does not repeat the row: a status is a small `delivery-status.v1` line (`src/conversation-writer.mjs`). The room log does: `RoomFanIn` appends the whole row, text included, on every status change. `ConversationWriter.append` fsyncs every record, interim words included.
@@ -53,4 +95,4 @@ Before: direct log 643 MB in total. Status and word counts per day: not measured
 
 ## Tests (for the implementation)
 
-Timer: row change polls at once, quiet polls at 60 s, pending keeps 5 s. HTTP: same body → 304, changed → 200 with a new tag. Room: no row on `dispatching`, row on `running`.
+Timer: row change polls at once, quiet polls at 60 s, pending keeps 5 s. HTTP: same body → 304, changed → 200 with a new tag. Room: no row on `dispatching`, row on `running`. `ids`: found rows in item shape with `by_ids`, a missing or foreign id absent, 51 ids and `ids` with a cursor refused, the page's access check; app: one read for many unfinished rows, fallback to today's reads when `by_ids` is absent and no second `ids` until `ready`.
