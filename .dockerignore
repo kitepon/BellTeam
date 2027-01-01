@@ -13,7 +13,3 @@ ios
 test
 AGENTS.md
 CLAUDE.md
-scripts/deploy.sh
-scripts/deploy-image.sh
-scripts/check-deploy-quiet.sh
-scripts/check-deploy-quiet.mjs

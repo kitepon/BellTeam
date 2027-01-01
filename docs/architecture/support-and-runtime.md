@@ -59,10 +59,6 @@ factoryのimport/構築と通信口・監視のstartを分ける。HTTPとMCPへ
 
 ## 通常反映と保全
 
-流れの図: `integration_deploy`（`diagrams show integration_deploy`）。
-
-deploy.shのfetchは親umask077と分けた022のsubshellで行い、private生成物のmodeを変更しない。指定imageは再buildせず、必要な通常経路に渡す。installerの所有するcompose/保守状態/volume処置を別のdeploy実装へ複製しない。
-
 復元点は元CID/imageとの対応を確認して保存する。稼働中volumeのSQLiteなどには専用のarchive処理がある。この図は概要であり、保存範囲・世代・失敗後の戻り先は[供給詳細](distribution-details.md)へ展開した。移行/復元を新たに実行した結果や、全stateの同時snapshotを証明するものではない。
 
 ## 関数と確認先
@@ -74,6 +70,6 @@ deploy.shのfetchは親umask077と分けた022のsubshellで行い、private生�
 | 秘密/質問 | secret-requests.mjs / owner-questions.mjs / card-timelines.mjs | secret-requests、owner-questions、http-server |
 | 認証/購読/通知 | onboarding.mjs / harness-auth.mjs / subscriptions.mjs / push-notifications.mjs | onboarding、harness-auth、subscriptions、push-notifications |
 | 組立て/終了 | application-services.mjs / application-runtime.mjs / application-features.mjs | application-runtime、http-feature-routing、feature-settings |
-| 本番反映/保全 | scripts/deploy.sh、deploy-image.sh、save-deploy-restore-point.py | deploy-*、archive-live-volume.test.py、deploy_restore_test.py、server-state-* |
+| 保全 | save-deploy-restore-point.py、cleanup-deploy-images.py | deploy-cleanup-*、archive-live-volume.test.py、deploy_restore_test.py、server-state-* |
 
 実装は指定がなければ `src/`。試験は参照先であって今回の実行済み一覧ではない。

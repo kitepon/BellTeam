@@ -192,4 +192,4 @@ Bot は共通 MCP の `request_secret` でアプリの会話へ専用の入力�
 
 - **新規設置**：[一般配布サーバーの installer](distribution/server/README.md) を使います。追加機能の設定は不要で、起動後にアプリから接続し、ハーネス選択・CLI 導入・公式認証・案内役との会話を行います。接続先は同一マシンなら `http://localhost:18891`、LAN 上なら `http://<LANアドレス>:18891` です。Cloudflare Access を有効にした公開ドメインでは Access JWT の署名・発行元・audience・期限を検証し、LAN 直接接続も維持します。
 - **AI CLI と認証**：サーバー image には AI CLI 本体を同梱しません（a451）。初回セットアップではコンテナ内へ自動導入できる Claude Code・Codex・Grok・Cursor から最初の AI を選んで `/home/bell/.local` へ最新版を導入し、Aiterm の公開認証入口経由で公式サイトにて認証します（初期設定後は設定の「AI の認証」およびメンバー編集から Antigravity［公式 `agy acp`］を含む 5 ハーネスを管理できます）。BellTeam はハーネスごとの認証コマンドや資格情報を所有しません。Node.js・Corepack・Aiterm・Throughline・GitHub CLI・1Password CLI・mcp-lazy 等の基盤はコンテナ image 構築時に公式現行版を導入します（`Dockerfile` 参照）。
-- **本番反映**：commit してから `scripts/deploy.sh` 一回で行います。コンテナ再起動で Bot 全員が停止するため、**実行前に必ずオーナーの許可を取ります**。GitHub `main` への push、本番での `git merge --ff-only`、ビルドまたは受入済み digest の反映、`healthz`・CLI 版・Bot 稼働数の確認までを行い、失敗時はコンテナを入れ替えません。
+- **本番反映**：オーナーのサーバーは、更新の仕組み（`/api/updates`）で開発者用置き場からサーバーの版を入れます。入れ替え前の確認と、誰が入れてよいかは `AGENTS.md` の「本番と反映」に従います。本番側で commit は作りません。

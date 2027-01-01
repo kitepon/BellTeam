@@ -9,7 +9,6 @@ Owner: Molly (body container / swap). Related: [bundled updater and worker](cont
 | Path | Why it failed with the body down |
 | --- | --- |
 | App Update (`plan/start` on the updater socket) | the only peer of the updater socket is the body (uid 1001); an Owner-authenticated request cannot reach it |
-| `scripts/deploy.sh` | needs a running container (`BELLTEAM_ORIGINAL_CONFIG_UNAVAILABLE`), saves the queue with `docker exec bellteam curl .../api/queue`, and is the internal-box path (main-server), not the public box |
 | `execute_installer` check `inspect_current() == plan.expected` | requires the old body running and healthy |
 
 The box owner had to build an image by hand and recreate the container from a copy of the updater model.
