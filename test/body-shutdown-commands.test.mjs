@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { ProcessWaitHost } from '../src/members/process-waits.mjs'
-import { BotScheduler } from '../src/scheduler.mjs'
+import { BotScheduler, runShellCommand } from '../src/scheduler.mjs'
 
 const connect = { project: 'bellteam', plan: 'p', task: 't' }
 const bot = { id: 'bot-a', project: '/proj' }
@@ -77,4 +77,59 @@ for (const [name, schedule, notices] of [
   // A command dispatched after the stop never starts.
   await s.scheduler.runCommandSchedule(bot, { id: 's2', command: 'true', kind: 'cron' })
   assert.equal(s.runs.length, 1)
+})
+
+const noSend = { sendmessage: async () => assert.fail('no send') }
+
+test('interruptCommands confirms a connected schedule that never ran a process', async () => {
+  let answer
+  const scheduler = new BotScheduler({ registry: { listSchedules: async () => [] }, messenger: noSend, runCommand: async () => assert.fail('no run') })
+  scheduler.runLattice = () => new Promise(resolve => { answer = resolve })
+  const done = scheduler.runCommandSchedule(bot, { id: 's', command: 'true', connect })
+  const interrupted = scheduler.interruptCommands()
+  answer({ ok: true, value: { result: { state: { status: 'done' } } } })
+  assert.equal(await interrupted, true)
+  await done
+})
+
+test('interruptCommands during the post-command notice confirms the stop', async () => {
+  let refuse
+  const scheduler = new BotScheduler({ registry: {}, messenger: { sendmessage: () => new Promise((_, reject) => { refuse = reject }) },
+    runCommand: async () => ({ code: 0, signal: null, stdout: 'ok', stderr: '' }) })
+  scheduler.runCommandSchedule(bot, { id: 's', command: 'true', notify: 'result' }).catch(() => {})
+  while (!refuse) await turn()
+  const interrupted = scheduler.interruptCommands()
+  refuse(new Error('unsent'))
+  assert.equal(await interrupted, true)
+})
+
+for (const body of [{ prompt: 'x' }, { command: 'true' }]) test(`a ${Object.keys(body)[0]} claim resolving after shutdownCommands sends nothing and keeps the once due`, async () => {
+  let claim, stored = { id: 's', kind: 'once', ...body, enabled: true, nextRunAt: new Date(0).toISOString() }
+  const scheduler = new BotScheduler({ messenger: noSend, runCommand: async () => assert.fail('no run'), registry: {
+    refresh: async () => {}, values: () => [bot], get: () => bot,
+    listSchedules: async () => [stored],
+    claimDue: () => new Promise(resolve => { claim = () => { stored = { ...stored, enabled: false }; resolve(stored) } }),
+    setSchedule: async (_, input) => { stored = { ...stored, ...input } },
+  } })
+  const run = scheduler.runDue()
+  while (!claim) await turn()
+  await scheduler.shutdownCommands()
+  claim()
+  await run
+  assert.equal(scheduler.commandJobs.size, 0)
+  assert.equal(stored.enabled, true)
+  await assert.rejects(scheduler.runBotSchedule(bot.id, 's'), { code: 'BODY_STOPPING' })
+})
+
+test('an aborted command settles while a process outside its group holds the pipes', { skip: process.platform === 'win32', timeout: 10_000 }, async () => {
+  const controller = new AbortController()
+  const code = "const c=require('node:child_process').spawn('sleep',['30'],{detached:true,stdio:['ignore','inherit','inherit']});console.log(c.pid);setTimeout(()=>{},30000)"
+  const run = runShellCommand({ command: `"${process.execPath}" -e "${code}"`, cwd: process.cwd(), signal: controller.signal })
+  await new Promise(resolve => setTimeout(resolve, 1500))
+  controller.abort()
+  const result = await run
+  const pid = Number(result.stdout.trim())
+  assert.ok(pid > 0)
+  process.kill(pid, 'SIGKILL')
+  assert.equal(result.stopConfirmed, true)
 })

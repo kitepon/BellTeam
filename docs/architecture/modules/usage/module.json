@@ -16,6 +16,7 @@
     "src/secret-request.machine.json",
     "src/secret-use.mjs",
     "src/push-notifications.mjs",
+    "src/relay-send.machine.json",
     "src/update-push-attempts.mjs",
     "src/fcm-notifications.mjs",
     "src/subscriptions.mjs",

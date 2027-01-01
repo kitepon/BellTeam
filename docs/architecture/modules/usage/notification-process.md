@@ -196,22 +196,7 @@ The wait state is memory only, inside the provider, part of the push's existing 
 
 ### State per device and push
 
-| State \ event | accepted | repeatable failure | other failure | wait elapsed | stopRetries |
-| --- | --- | --- | --- | --- | --- |
-| sending (attempt n of 7) | done | n<7 and not stopped: waiting; else failed | failed | - | keeps sending; no further wait |
-| waiting | - | - | - | sending n+1 | failed (last error) |
-
-```mermaid
-stateDiagram-v2
-  [*] --> sending
-  sending --> done: accepted
-  sending --> waiting: repeatable failure, attempt under 7, not stopped
-  sending --> failed: other failure, attempt 7, or stopped
-  waiting --> sending: wait elapsed
-  waiting --> failed: stopRetries (timer cleared at once)
-  done --> [*]
-  failed --> [*]
-```
+The states are the machine [relay-send](../../../../src/relay-send.machine.json), which `NotificationRelayProvider.post` runs, one per push and device.
 
 `done` and `failed` are terminal, so every push ends without outside help. Process exit or crash while waiting drops the push; a saved update receipt still `pending` is read as `unknown` and never resent (existing rule).
 
