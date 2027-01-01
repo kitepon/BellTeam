@@ -1,0 +1,74 @@
+{
+  "id": "update-hold",
+  "version": "1",
+  "initial": "serving",
+  "states": {
+    "serving": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No hold; input is admitted. Ends when a quiesce arrives, or when initialize finds a hold saved by the replaced box.",
+      "on": {
+        "QUIESCE": {
+          "target": "holding"
+        },
+        "SAVED_FOUND": {
+          "target": "stale"
+        }
+      }
+    },
+    "holding": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Input is refused while the hold and its answer are being saved. Ends with the saved answer, or with a release when a save fails.",
+      "on": {
+        "QUIESCE": {
+          "target": "holding",
+          "description": "another requestId starts the hold again"
+        },
+        "ANSWERED": {
+          "target": "answered"
+        },
+        "RELEASE": {
+          "target": "serving"
+        }
+      }
+    },
+    "answered": {
+      "description": "Answered; SIGTERM replaces this box. A body still alive after 120 s was not replaced (aborted update).",
+      "after": {
+        "120000": {
+          "target": "serving",
+          "actions": [
+            {
+              "type": "expire"
+            }
+          ]
+        }
+      },
+      "on": {
+        "QUIESCE": {
+          "target": "holding"
+        },
+        "RELEASE": {
+          "target": "serving"
+        }
+      }
+    },
+    "stale": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Hold saved by the replaced box; ends when afterListenReady releases it.",
+      "on": {
+        "QUIESCE": {
+          "target": "holding"
+        },
+        "RELEASE": {
+          "target": "serving"
+        }
+      }
+    }
+  }
+}
