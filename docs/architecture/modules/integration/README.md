@@ -205,17 +205,7 @@ A clone has its main seat's authority. The contract and the per-tool effects are
 
 本体の更新を越えて動き続ける席のCLIが、古い道具一覧を持ち続けないための接続。`src/seat-mcp.mjs`の`/mcp`（内部入口と`/api/seat-mcp`の両方）が持つ。
 
-```mermaid
-stateDiagram-v2
-  [*] --> Stateless: POST、mcp-session-idなし、initialize以外（本版より前に接続した席）
-  Stateless --> Stateless: 要求ごとにServerを作り、応答後に閉じる（従来どおり）
-  [*] --> Session: POST initialize、mcp-session-idなし
-  Session --> Session: POST/GET/DELETE、同じid・同じ席（名札・Bot・forkが初期化時と同じ）
-  Session --> Gone: DELETE / 6時間要求なし / 本体停止（handle.close）
-  Session --> Gone: 本体の再起動（idは記憶だけにある）
-  Gone --> NotFound: 消えたid・別の席が出したid
-  NotFound --> Session: 404を受けたCLIが初期化し直し、tools/listを読み直す
-```
+セッションの状態は[seat-mcp-session.machine.json](../../../../src/seat-mcp-session.machine.json)（`diagrams show integration-seat-mcp-session`）。idの無い`initialize`以外のPOSTは状態を持たない（SM04）。
 
 | 項目 | 契約 |
 | --- | --- |
@@ -235,15 +225,7 @@ stateDiagram-v2
 
 端末の席（リモート席）は、本体が再起動しても端末の上で動き続ける。本体が止まっている間、席のCLIから見た入口（端末側の転送口）は接続を断る。
 
-```mermaid
-stateDiagram-v2
-  [*] --> Connected: initialize（POST）
-  Connected --> Connected: POSTの道具呼出し
-  Connected --> Outage: 本体停止（入口が接続を断る）
-  Outage --> Outage: その間の呼出しは1回ずつ失敗で返る（道具は残る）
-  Outage --> Stale: 新しい本体と転送口が戻る
-  Stale --> Connected: 次のPOSTが404（SM03）→ CLIが初期化し直す
-```
+停止中の呼出しは1回ずつ失敗で返り、道具は会話に残る。新しい本体が戻った後の次のPOSTは404（SM03）になり、CLIが初期化し直す。
 
 | 項目 | 契約 |
 | --- | --- |
