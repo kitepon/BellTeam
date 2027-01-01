@@ -1000,7 +1000,7 @@ Je veux configurer ça</value></data>
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan désactivé</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>Changer de mode</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>Changer le mode d’interaction enregistré</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok ne prend pas en charge le mode Plan.</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0} ne prend pas en charge le mode Plan.</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>Avec confirmation</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>Changer le mode d’exécution enregistré</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>Modèle par défaut</value></data>
@@ -1278,4 +1278,8 @@ Je veux configurer ça</value></data>
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Collez l’adresse complète de cette page</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Collez l’adresse complète de la page</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Envoyer l’adresse</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Utilisez-le avec l’essai Google AI Ultra ou une clé API</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Clé API Google AI Studio</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Utiliser cette clé</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Accepter et commencer</value></data>
 </root>

@@ -253,9 +253,10 @@ public sealed class ProfileView : StackPanel
         var (glyph, tint, symbol) = HarnessLook(bot.Harness); head.Children.Add(SettingsUi.Tile(glyph, tint, 40, symbol));
         var names = new StackPanel { Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         var summary = BotProfileText.AiSummary(bot.Model, bot.ReasoningEffort);
-        names.Children.Add(new TextBlock { Text = BotProfileText.HarnessName(bot.Harness), FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = InspectorUi.Ink });
+        var harnessName = workspace.Harnesses.Label(bot.Harness);
+        names.Children.Add(new TextBlock { Text = harnessName, FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = InspectorUi.Ink });
         names.Children.Add(new TextBlock { Text = summary, FontSize = 13, Foreground = InspectorUi.Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
-        Grid.SetColumn(names, 1); head.Children.Add(names); System.Windows.Automation.AutomationProperties.SetName(head, BotProfileText.HarnessName(bot.Harness) + " " + summary); card.Children.Add(head);
+        Grid.SetColumn(names, 1); head.Children.Add(names); System.Windows.Automation.AutomationProperties.SetName(head, harnessName + " " + summary); card.Children.Add(head);
         var badges = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
         void AddBadge(string text, SettingsTone tone, string badgeGlyph, string? id = null) { var badge = SettingsUi.Badge(text, tone, badgeGlyph); badge.Margin = new Thickness(0, 4, 6, 0); if (id is not null) System.Windows.Automation.AutomationProperties.SetAutomationId(badge, id); badges.Children.Add(badge); }
         if (bot.Model.Length != 0) AddBadge(bot.Model, SettingsTone.Violet, "\uE950");

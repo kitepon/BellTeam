@@ -1000,7 +1000,7 @@ Chcę to skonfigurować</value></data>
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan wył.</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>Zmień tryb</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>Zmień zapisany tryb rozmowy</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok nie obsługuje trybu Plan.</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0} nie obsługuje trybu Plan.</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>Z potwierdzeniem</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>Zmień zapisany tryb wykonania</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>Domyślny model</value></data>
@@ -1278,4 +1278,8 @@ Chcę to skonfigurować</value></data>
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Wklej cały adres tej strony</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Wklej cały adres strony</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Wyślij adres</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Korzystaj z wersji próbnej Google AI Ultra lub klucza API</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Klucz API Google AI Studio</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Użyj tego klucza</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Zaakceptuj i rozpocznij</value></data>
 </root>

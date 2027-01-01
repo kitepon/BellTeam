@@ -1000,7 +1000,7 @@
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan ഓഫ്</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>മോഡ് മാറ്റുക</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>സംഭാഷണ മോഡ് മാറ്റി സൂക്ഷിക്കുക</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok-ൽ Plan മോഡിന് പിന്തുണയില്ല.</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0}-ൽ Plan മോഡിന് പിന്തുണയില്ല.</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>സ്ഥിരീകരണത്തോടെ</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>നിർവഹണ മോഡ് മാറ്റി സൂക്ഷിക്കുക</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>ഡിഫോൾട്ട് മോഡൽ</value></data>
@@ -1278,4 +1278,8 @@
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. ആ പേജിന്റെ മുഴുവൻ വിലാസവും ഒട്ടിക്കുക</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>പേജിന്റെ മുഴുവൻ വിലാസവും ഒട്ടിക്കുക</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>വിലാസം അയയ്ക്കുക</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Google AI Ultra ട്രയൽ അല്ലെങ്കിൽ API കീ ഉപയോഗിച്ച് ഉപയോഗിക്കാം</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Google AI Studio API കീ</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>ഈ കീ ഉപയോഗിക്കുക</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>സമ്മതിച്ച് തുടങ്ങുക</value></data>
 </root>

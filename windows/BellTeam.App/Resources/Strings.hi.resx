@@ -1000,7 +1000,7 @@
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan बंद</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>मोड बदलें</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>सहेजने के लिए संवाद मोड बदलें</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok में Plan मोड उपलब्ध नहीं है।</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0} में Plan मोड उपलब्ध नहीं है।</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>पुष्टि के साथ</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>सहेजने के लिए निष्पादन मोड बदलें</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>डिफ़ॉल्ट मॉडल</value></data>
@@ -1278,4 +1278,8 @@
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. उस पेज का पूरा पता पेस्ट करें</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>पेज का पूरा पता पेस्ट करें</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>पता भेजें</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Google AI Ultra ट्रायल या API कुंजी से इस्तेमाल करें</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Google AI Studio API कुंजी</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>यह कुंजी इस्तेमाल करें</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>सहमत होकर शुरू करें</value></data>
 </root>

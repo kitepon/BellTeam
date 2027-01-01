@@ -1000,7 +1000,7 @@
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan 關閉</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>變更模式</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>切換要儲存的對話模式</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok 不支援 Plan 模式。</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0} 不支援 Plan 模式。</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>需確認</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>切換要儲存的執行模式</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>預設模型</value></data>
@@ -1278,4 +1278,8 @@
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. 貼上該頁面的完整網址</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>貼上頁面的完整網址</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>傳送網址</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>可使用 Google AI Ultra 試用版或 API 金鑰</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Google AI Studio 的 API 金鑰</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>使用這把金鑰</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>同意並開始</value></data>
 </root>

@@ -1000,7 +1000,7 @@ Please set this up for me</value></data>
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan Off</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>Change Mode</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>Switch the saved interaction mode</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok doesn't support Plan mode.</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0} doesn't support Plan mode.</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>Supervised</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>Switch the saved runtime mode</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>Default Model</value></data>
@@ -1278,4 +1278,8 @@ Please set this up for me</value></data>
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Paste the whole address of that page</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Paste the whole page address</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Send the address</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Use it with the Google AI Ultra trial or an API key</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Google AI Studio API key</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Use this key</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Agree and start</value></data>
 </root>

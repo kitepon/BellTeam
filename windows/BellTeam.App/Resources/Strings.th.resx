@@ -1000,7 +1000,7 @@
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>ปิด Plan</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>เปลี่ยนโหมด</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>สลับโหมดสนทนาที่จะบันทึก</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok ยังไม่รองรับโหมด Plan</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0} ยังไม่รองรับโหมด Plan</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>ต้องยืนยัน</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>สลับโหมดดำเนินการที่จะบันทึก</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>โมเดลเริ่มต้น</value></data>
@@ -1278,4 +1278,8 @@
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. วางที่อยู่ทั้งหมดของหน้านั้น</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>วางที่อยู่หน้าเว็บทั้งหมด</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>ส่งที่อยู่</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>ใช้ด้วยรุ่นทดลองของ Google AI Ultra หรือคีย์ API</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>คีย์ API ของ Google AI Studio</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>ใช้คีย์นี้</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>ยอมรับและเริ่ม</value></data>
 </root>

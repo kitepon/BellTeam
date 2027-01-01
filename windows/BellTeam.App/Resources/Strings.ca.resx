@@ -1000,7 +1000,7 @@ Vull configurar-ho</value></data>
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan desactivat</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>Canvia el mode</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>Canvia el mode d’interacció desat</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok no admet el mode Plan.</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0} no admet el mode Plan.</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>Amb confirmació</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>Canvia el mode d’execució desat</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>Model per defecte</value></data>
@@ -1278,4 +1278,8 @@ Vull configurar-ho</value></data>
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Enganxeu l’adreça sencera d’aquesta pàgina</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Enganxeu l’adreça sencera de la pàgina</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Envia l’adreça</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Feu-lo servir amb la prova de Google AI Ultra o amb una clau d’API</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Clau d’API de Google AI Studio</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Fes servir aquesta clau</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Accepta i comença</value></data>
 </root>

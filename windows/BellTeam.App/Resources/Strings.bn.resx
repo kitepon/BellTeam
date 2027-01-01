@@ -1000,7 +1000,7 @@
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan বন্ধ</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>মোড বদলান</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>সংরক্ষিত চ্যাট মোড বদলান</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok-এ Plan মোড সমর্থিত নয়।</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0}-এ Plan মোড সমর্থিত নয়।</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>নিশ্চিতকরণসহ</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>সংরক্ষিত রান মোড বদলান</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>ডিফল্ট মডেল</value></data>
@@ -1278,4 +1278,8 @@
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. সেই পেজের সম্পূর্ণ ঠিকানা পেস্ট করুন</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>পেজের সম্পূর্ণ ঠিকানা পেস্ট করুন</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>ঠিকানা পাঠান</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Google AI Ultra ট্রায়াল বা API কী দিয়ে ব্যবহার করুন</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Google AI Studio API কী</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>এই কী ব্যবহার করুন</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>সম্মত হয়ে শুরু করুন</value></data>
 </root>

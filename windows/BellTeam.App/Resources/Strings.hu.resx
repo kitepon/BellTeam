@@ -1000,7 +1000,7 @@ Szeretném ezt beállítani.</value></data>
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan ki</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>Módváltás</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>Mentett párbeszédmód váltása</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>A Grok nem támogatja a Plan módot.</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>A {0} nem támogatja a Plan módot.</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>Jóváhagyással</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>Mentett futtatási mód váltása</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>Alapmodell</value></data>
@@ -1278,4 +1278,8 @@ Szeretném ezt beállítani.</value></data>
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Illessze be az oldal teljes címét</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Illessze be az oldal teljes címét</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Cím küldése</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Google AI Ultra próbaverzióval vagy API-kulccsal használható</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Google AI Studio API-kulcs</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Kulcs használata</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Elfogadás és indítás</value></data>
 </root>

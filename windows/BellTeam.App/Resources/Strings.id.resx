@@ -1000,7 +1000,7 @@ Mau siapkan ini</value></data>
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan nonaktif</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>Ubah mode</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>Ubah mode dialog tersimpan</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok belum mendukung mode Plan.</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0} belum mendukung mode Plan.</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>Konfirmasi</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>Ubah mode eksekusi tersimpan</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>Model bawaan</value></data>
@@ -1278,4 +1278,8 @@ Mau siapkan ini</value></data>
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Tempel seluruh alamat halaman itu</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Tempel seluruh alamat halaman</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Kirim alamat</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Gunakan dengan uji coba Google AI Ultra atau kunci API</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Kunci API Google AI Studio</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Gunakan kunci ini</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Setuju dan mulai</value></data>
 </root>
