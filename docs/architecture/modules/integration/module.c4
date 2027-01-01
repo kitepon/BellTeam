@@ -27,10 +27,10 @@ model {
       metadata { source ['src/web-gateway-control.mjs', 'src/home-login-front.mjs'] }
     }
     seat = part 'Seat MCP and tools' {
-      metadata { source ['src/seat-mcp.mjs', 'src/mcp-tools.mjs', 'src/mcp-schema.mjs', 'src/mcp-show-image.mjs', 'src/seat-image-tray.mjs', 'src/seat-name.mjs', 'src/terminals-mcp.mjs', 'src/seat-credentials.mjs', 'src/seat-credential.machine.json', 'src/remote-seat-port.mjs', 'src/remote-user-tools.mjs'] }
+      metadata { source ['src/seat-mcp.mjs', 'src/seat-mcp-session.machine.json', 'src/mcp-tools.mjs', 'src/mcp-schema.mjs', 'src/mcp-show-image.mjs', 'src/seat-image-tray.mjs', 'src/seat-name.mjs', 'src/terminals-mcp.mjs', 'src/seat-credentials.mjs', 'src/seat-credential.machine.json', 'src/remote-seat-port.mjs', 'src/remote-user-tools.mjs'] }
     }
     assembly = part 'Assembly and startup' {
-      metadata { source ['src/application-services.mjs', 'src/application-runtime.mjs', 'src/application-features.mjs', 'src/conversation-assembly.mjs', 'src/members-assembly.mjs', 'src/usage-assembly.mjs', 'src/background-summary-assembly.mjs', 'src/direct-receipt-assembly.mjs', 'src/module-child-exit-reporter.mjs', 'src/server-source.mjs', 'src/terminal-key-holder.mjs', 'src/container-memory-control.mjs', 'src/secret-credential-refresh.mjs'] }
+      metadata { source ['src/application-services.mjs', 'src/application-runtime.mjs', 'src/application-features.mjs', 'src/conversation-assembly.mjs', 'src/members-assembly.mjs', 'src/usage-assembly.mjs', 'src/background-summary-assembly.mjs', 'src/direct-receipt-assembly.mjs', 'src/module-child-exit-reporter.mjs', 'src/server-source.mjs', 'src/terminal-key-holder.mjs', 'src/terminal-key-holder.machine.json', 'src/container-memory-control.mjs', 'src/secret-credential-refresh.mjs'] }
     }
     facades = part 'Parent facades and policy' {
       metadata { source ['src/conversation-facade.mjs', 'src/conversation-authority.mjs', 'src/members-facade.mjs', 'src/members-owner-proxy.mjs', 'src/members-owner-authorization.mjs', 'src/members-projection.mjs', 'src/work-graph-facade.mjs', 'src/lattice-facade.mjs', 'src/auth-mediation-facade.mjs', 'src/auth-mediation-provider-ingress.mjs', 'src/approval-box-parent-facade.mjs', 'src/diagnostics-facade.mjs', 'src/room-row-fan-in.mjs', 'src/owner-room-post.mjs', 'src/current-work-contract.mjs', 'src/limit-wait-release.mjs', 'src/bughub-security.mjs', 'src/source-history.mjs', 'src/vendor/login-billing-home-guard.mjs'] }

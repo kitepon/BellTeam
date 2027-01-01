@@ -42,17 +42,7 @@ Credentials survive a body restart (hashes on disk). A running remote seat keeps
 | Integration -> Execution holder -> Auth Mediation | The holder requests only the selected key alias. Broker grants and signer identity remain authoritative. The holder publishes `/tmp/bellteam-terminals/agent/isolated.sock` in the installation and closes on normal server shutdown. |
 | Integration -> Terminals and Execution | Both receivers share the same [key reader port](../terminals/README.md#key-reader). Only the configured terminal uses this holder. Other terminal IDs follow their existing registry and credential paths. |
 
-```mermaid
-stateDiagram-v2
-  [*] --> Default: setting absent
-  [*] --> Waiting: one isolated terminal selected
-  [*] --> Unavailable: malformed startup configuration
-  Waiting --> Available: registered caller and grant ready
-  Available --> Waiting: unexpected exit, report once per retry streak
-  Unavailable --> [*]: install an updated Compose configuration
-  Available --> [*]: own stop signal, no exit warning
-  Waiting --> [*]: own stop signal
-```
+The supervisor's states are [terminal-key-holder.machine.json](../../../../src/terminal-key-holder.machine.json) (`diagrams show integration-terminal-key-holder`). Without the setting the standard holder is used; a malformed setting leaves the configured reader unavailable until an updated Compose configuration is installed.
 
 Both holder configurations use the same supervisor. Body shutdown aborts the existing seat-user command through the holder's own signal. If the runner rejects after that signal, the supervisor finishes without recording `TERMINAL_KEY_HOLDER_EXITED`. A runner rejection before the signal still produces the existing diagnostic and backs off before restarting.
 

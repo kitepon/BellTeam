@@ -5,6 +5,7 @@
   "source": [
     "src/application-services.mjs",
     "src/home-login-front.mjs",
+    "src/terminal-key-holder.machine.json",
     "src/terminal-key-holder.mjs",
     "src/application-runtime.mjs",
     "src/http-request-log.mjs",
@@ -13,6 +14,7 @@
     "src/http-bot-api.mjs",
     "src/mcp-tools.mjs",
     "src/mcp-show-image.mjs",
+    "src/seat-mcp-session.machine.json",
     "src/seat-mcp.mjs",
     "src/seat-name.mjs",
     "src/seat-image-tray.mjs",
