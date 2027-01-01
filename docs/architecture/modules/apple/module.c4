@@ -669,8 +669,7 @@ views {
 
   dynamic view apple_window_sizes {
     title 'Mac: numbers of the chart and approvals windows, for a width stop that was not reproduced'
-    apple.screens -> apple.screens 'a hand resize ends or the displays change, with a chart or approvals window open'
-    apple.screens -> system.p_programs 'frames, size limits, styleMask and visible screen area to the unified log; numbers only, no window is changed'
+    apple.screens -> system.p_programs 'after a hand resize or a display change with a chart or approvals window open: frames, size limits, styleMask and visible screen area to the unified log; numbers only, no window is changed'
   }
 
   dynamic view apple_export {
