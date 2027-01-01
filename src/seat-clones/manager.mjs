@@ -300,6 +300,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     clone.lastError = error.code ?? 'CLONE_LAUNCH_UNKNOWN'
     if (clone.reserved && (error.code === 'CLONE_UNSUPPORTED' || error.effect === 'not_started' || SEND_REFUSED.has(error.code) && error.code !== 'CLONE_RESUME_UNAVAILABLE'))
       return release(clone, 'launch_not_started')
+    if (state === 'resuming' && limited(error)) return giveUpAtLimit(clone)
     // A refusal that would repeat on every sweep holds the offered tasks back (R1).
     if (state === 'spawning' && (error.code === 'CLONE_UNSUPPORTED' || error.code === 'CLONE_LAUNCH_FAILED' && error.effect === 'not_started')) backOff(clone)
     if (error.code === 'CLONE_UNSUPPORTED') {
@@ -512,6 +513,29 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   }
 
   // A launch or send that certainly never happened: the start is taken back, then the record goes or stands by.
+  // The account's usage limit (README §5.2): execution refuses every further input until the reset, days away for a weekly
+  // limit, so the clone is folded and its tasks go back to pending; the next clone takes whatever login is usable then.
+  const limited = error => error?.code === 'BOT_RATE_LIMIT_WAIT'
+  const giveUpAtLimit = async clone => {
+    giveUp(clone, 'usage_limit')
+    await phaseOne(clone)
+  }
+  // True once the clone holds none of its tasks on the chart; anything less sure is asked again by the sweep.
+  const returnTasks = async clone => {
+    for (const taskKey of keysOf(clone)) {
+      let answer
+      try { answer = await lattice.taskRelease({ botId: clone.botId, sessionName: clone.sessionName, taskKey, reason: 'the seat clone stopped at the account usage limit' }) }
+      catch (error) {
+        log('tasks.release', clone.cloneId, error.code ?? error.message)
+        // lattice was rolled back: the fold and its note still free the lease.
+        return portAbsent(error)
+      }
+      if (!answer?.released && answer?.refused !== 'TASK_NOT_HELD_BY_SESSION') return false
+    }
+    holdBack(clone.botId, keysOf(clone))
+    return true
+  }
+
   const release = async (clone, reason) => {
     clone.releaseReason = reason
     clone.releaseResumed = clone.state === 'resuming'
@@ -711,6 +735,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     clone.writersStopped = true
     // A Bot being removed: nothing writes into a project that is being deleted.
     if (barred.has(clone.botId)) return
+    if (clone.reason === 'usage_limit' && !await returnTasks(clone)) return
     try { clone.manifest = await files(clone, 'capture') }
     catch (error) {
       log('capture', error)
@@ -723,6 +748,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
 
   const noteText = clone => [
     `Clone ${clone.number} (${clone.cloneId}) ${clone.state === 'settling' ? 'integrated' : 'folded'}: ${clone.reason}.`,
+    clone.reason === 'usage_limit' ? 'The account reached its usage limit, so this step was given back to pending. Take it up from the branch named here, if any.' : '',
     clone.state === 'kept' ? `KEPT, not merged: ${clone.keptReason}. Workspace intact at ${clone.cloneDir}${clone.bot.terminalId ? ` on terminal ${clone.bot.terminalId}` : ''}.` : '',
     ...(clone.result?.worktrees ?? clone.manifest?.worktrees ?? []).map(record => record.outcome === 'unchanged' ? ''
       : record.outcome === 'merged' ? `Merged ${record.branch} ${record.head} into ${record.target}.`
@@ -848,7 +874,12 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       returned.length ? `Ready again and still yours: ${returned.join(', ')}. Run todo start to take it up, or say why not.` : '',
       (clone.reserved || !keys.length) && !clone.turns ? clone.reusePrompt ?? `Read ${taskFile(clone)} and follow it.` : '',
     ].filter(Boolean).join('\n')
-    if (text) await execution.sendClone(clone.sessionName, text, { origin: 'sweep' })
+    if (!text) return
+    try { await execution.sendClone(clone.sessionName, text, { origin: 'sweep' }) }
+    catch (error) {
+      if (!limited(error)) throw error
+      await giveUpAtLimit(clone)
+    }
   }
 
   // A start whose answer was lost, or a child restart in between: the chart says whether this session holds the task.
