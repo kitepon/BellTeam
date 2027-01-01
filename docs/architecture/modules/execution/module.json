@@ -12,6 +12,7 @@
     "src/fork-launch.machine.json",
     "src/lost-wait.machine.json",
     "src/lost-route-resume.machine.json",
+    "src/remote-keeper.machine.json",
     "src/seat-exit.machine.json",
     "src/antigravity-model-id.mjs",
     "src/opencode-fuel.mjs",

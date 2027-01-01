@@ -243,6 +243,7 @@ model {
   execution.observation -[calls]-> execution.remote
   execution.observation -[calls]-> diagrams.p_runner
   execution.remote -[calls]-> execution.client
+execution.remote -[calls]-> diagrams.p_runner
   execution.turns -[calls]-> execution.accounts
   execution.turns -[calls]-> execution.client
   execution.turns -[calls]-> execution.clones

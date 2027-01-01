@@ -18,11 +18,11 @@ Claude: the hooks key of `<botDir>/.claude/settings.json` holds, in `PreToolUse`
 
 `BELLTEAM_RATCHET_URL` carries the terminal-side port P only, never the container port: Aiterm rewrites MCP URLs, not environment values. Without P the variable is absent.
 
-| State | Event | Next |
-| --- | --- | --- |
-| any | hooks written | the seat starts with them; the next launch replaces them (idempotent) |
-| any | read, write or writer failure | one stderr line `BellTeam remote seat: ratchet hook not written: <botId>: <code>`; the seat starts; exit: the next launch writes again |
-| no P | `ensure_forward` fails | one stderr line; the seat starts, its hook warns `[custom-rules-unavailable]`; exit: the next launch asks again |
+| When | What happens |
+| --- | --- |
+| Hooks are written | the seat starts with them; the next launch replaces them (idempotent) |
+| A read, write or writer fails | one stderr line `BellTeam remote seat: ratchet hook not written: <botId>: <code>`; the seat starts; exit: the next launch writes again |
+| No P (`ensure_forward` fails) | one stderr line; the seat starts, its hook warns `[custom-rules-unavailable]`; exit: the next launch asks again |
 
 Nothing is blocked by this step. Not verified on a real terminal: hook firing of every family. A `terminal`-route launch needs container Aiterm >= 0.70.191 for a first-time forward.
 
@@ -109,15 +109,15 @@ Below, `current` / `saved` mean both sets together.
 
 Data flow: view `execution_remote_mcp_resume` (module.c4).
 
-| State | Event | Effect | Next |
-| --- | --- | --- | --- |
-| first attempt (current) | accepted (fresh, or a resume with the same names) | record `current` | running |
-| first attempt | `AGENT_RESUME_CONFLICT`, `saved` != `current` (by name set) | one more launch inside the same `launchWith` (so the key-reload and fresh-after-close launches are covered too), same args, `mcp_config` rebuilt with the saved names (terminal servers: current definition where the name still exists, saved definition otherwise; user tools: the URL built from the saved name); nothing was launched by the refusal | saved attempt |
-| first attempt | `AGENT_RESUME_CONFLICT` with the same names, or `AGENT_RESUME_UNCONFIRMED` / `AGENT_RESUME_FAILED` | unchanged existing handling (no second attempt: a failed resume did start the CLI) | existing |
-| list fails (`userTools.list`) | the session has a record | the current user names are the saved `userMcp`, not none: a resume matches at once and a fresh launch keeps its tools (their URLs do not depend on the list). No record: none | first attempt |
-| saved attempt | accepted | record what was sent; the seat gets the new set at its next fresh launch | running |
-| saved attempt | resume refusal | the refusal had another cause (model, settings): existing handling, whose fresh launch sends `current` | existing |
-| any | other error | unchanged existing handling; the record is not written | existing |
+| When | What happens |
+| --- | --- |
+| The first attempt (`current`) is accepted (fresh, or a resume with the same names) | `current` is recorded |
+| The first attempt answers `AGENT_RESUME_CONFLICT` and `saved` differs from `current` by name set | one more launch inside the same `launchWith` (so the key-reload and fresh-after-close launches are covered too), same args, `mcp_config` rebuilt with the saved names (terminal servers: current definition where the name still exists, saved definition otherwise; user tools: the URL built from the saved name); nothing was launched by the refusal |
+| The first attempt answers `AGENT_RESUME_CONFLICT` with the same names, or `AGENT_RESUME_UNCONFIRMED` / `AGENT_RESUME_FAILED` | the existing handling, with no second attempt: a failed resume did start the CLI |
+| `userTools.list` fails and the session has a record | the current user names are the saved `userMcp`, not none: a resume matches at once and a fresh launch keeps its tools (their URLs do not depend on the list). No record: none |
+| The second attempt (saved names) is accepted | what was sent is recorded; the seat gets the new set at its next fresh launch |
+| The second attempt is refused as a resume | the refusal had another cause (model, settings): the existing handling, whose fresh launch sends `current` |
+| Any other error | the existing handling; the record is not written |
 
 The record is written from the arguments of the accepted launch, `{}` included, on every remote launch. Known limit: when `agent_launch` gets no answer but the seat did start, the record keeps the older names, and the conversation is lost only if the tool set changes again before the next resume.
 
