@@ -97,7 +97,7 @@ Whether the session streams is computed from all its subscribers, as today.
 
 | State | ACQUIRE_STARTED, FORK_ACQUIRED | ACQUIRED | TAB_LOST (destroyed, dead, driver replaced) | OWNER_LOGIN | IDLE | LAST_FORK_CLOSED (no main tab) | STOP (release, seat gone) | STOPPED |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| absent | slot-only | held | - | - | - | - | stopping | - |
+| absent | slot-only | held | - | - | - | - | stopping (release frees the slot even with no tab) | - |
 | slot-only (no tab, slot running) | - | held | - | - | stopping | stopping | stopping | - |
 | held | - | held | slot-only | owner-login | stopping | - | stopping | - |
 | owner-login | - | owner-login | slot-only | owner-login | - | - | stopping | - |
