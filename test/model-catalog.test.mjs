@@ -263,3 +263,9 @@ test('opencode: callers at the same moment share one read; a changed key or a fi
   await new Promise(resolve => setImmediate(resolve)); revision = 'r2'
   await Promise.all([old, catalog.forOpenCode()]); assert.equal(reads, 3)
 })
+
+test('a failed list names the product, not the harness id', () => {
+  assert.equal(new ModelCatalogError('MODEL_CATALOG_UNAVAILABLE', 'opencode', 'x').message, 'OpenCodeのモデル一覧を取得できません（x）')
+  assert.equal(new ModelCatalogError('MODEL_CATALOG_UNAVAILABLE', 'gemini-web', 'x').message, 'Gemini Webのモデル一覧を取得できません（x）')
+  assert.equal(new ModelCatalogError('MODEL_HARNESS_INVALID', 'zzz', 'x').message, 'zzzのモデル一覧を取得できません（x）')
+})
