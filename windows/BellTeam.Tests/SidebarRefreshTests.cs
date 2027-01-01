@@ -42,6 +42,36 @@ public sealed class SidebarRefreshTests
         Assert.Equal(0, signOuts);
     }
 
+    // read-light.md D7: a newest message page is asked for with its tag; an older page and a page by id are not, and at most four are kept.
+    [Fact]
+    public async Task TheNewestMessagePagesAreReadConditionallyAndFourAreKept()
+    {
+        var sent = new List<string>();
+        using var api = new BellApi(new("http://localhost/"), new StubHandler((request, _) =>
+        {
+            sent.Add(request.Headers.IfNoneMatch.Count == 0 ? "-" : "tag");
+            return Task.FromResult(request.Headers.IfNoneMatch.Count == 0 ? Gzip(ApiTests.Page, "W/\"v1\"") : new HttpResponseMessage(HttpStatusCode.NotModified));
+        }));
+        async Task<string> Read(string path) { sent.Clear(); await api.GetAsync<MessagePage>(path); return sent.Single(); }
+        string Page(int at) => "/api/rooms/r" + at + "/messages?limit=10";
+        for (var at = 1; at <= 4; at++) Assert.Equal("-", await Read(Page(at)));
+        Assert.Equal("tag", await Read(Page(1))); // the 304 is answered from the kept body
+        foreach (var path in new[] { "/api/bots/a/messages?limit=10&before=m", "/api/bots/a/messages?after=m", "/api/bots/a/messages?ids=m" })
+        { Assert.Equal("-", await Read(path)); Assert.Equal("-", await Read(path)); }
+        Assert.Equal("-", await Read("/api/bots/a/messages?limit=10&seat=main")); // the fifth drops the oldest
+        Assert.Equal("tag", await Read(Page(2)));
+        Assert.Equal("-", await Read(Page(1)));
+    }
+
+    [Fact]
+    public async Task AServerWithoutATagIsReadInFullEveryTime()
+    {
+        var tags = 0;
+        using var api = new BellApi(new("http://localhost/"), new StubHandler((request, _) => { tags += request.Headers.IfNoneMatch.Count; return Task.FromResult(StubHandler.Json(ApiTests.Page)); }));
+        foreach (var path in new[] { "/api/rooms?avatar=omit", "/api/rooms/r/messages?limit=10" }) { await api.GetAsync<MessagePage>(path); await api.GetAsync<MessagePage>(path); }
+        Assert.Equal(0, tags);
+    }
+
     private const string Bots = """{"bots":[{"id":"a","name":"a","displayName":"a","seatLaunch":{"code":"X","action":"y"},"configurationApplication":{"state":"failed","message":"m"},"recent":{"id":"1","at":"2026-10-13T01:00:00Z"}},{"id":"b","name":"b","displayName":"b","recent":{"id":"2","at":"2026-10-13T02:00:00Z"}}]}""";
 
     [Fact]

@@ -46,10 +46,31 @@ public sealed class BellApi : IDisposable
         }
     }
 
-    // F71: the last member list body per path, sent back as If-None-Match; memory only.
+    // F71 / read-light.md D7: the last body per path, sent back as If-None-Match; memory only. The member and room lists stay; of the newest message pages at most 4, the oldest dropped first.
     private readonly ConcurrentDictionary<string, (EntityTagHeaderValue ETag, byte[] Body)> held = new();
-    public void ClearCache() => held.Clear();
-    private static bool IsMemberList(string path) => path == "/api/bots" || path.StartsWith("/api/bots?", StringComparison.Ordinal);
+    private readonly List<string> heldPages = []; // also the lock of both
+    private const int HeldPageLimit = 4;
+    public void ClearCache() { lock (heldPages) { held.Clear(); heldPages.Clear(); } }
+    private static bool IsList(string path) => path.Split('?')[0] is "/api/bots" or "/api/rooms";
+    // A page by cursor or by id is never asked for twice, so it is not kept.
+    private static bool IsNewestPage(string path)
+    {
+        var parts = path.Split('?', 2);
+        return parts[0].Split('/') is ["", "api", "rooms" or "bots", _, "messages"]
+            && (parts.Length == 1 || parts[1].Split('&').All(part => part.Split('=')[0] is not ("before" or "before_at" or "after" or "after_at" or "ids")));
+    }
+    private void Keep(string path, EntityTagHeaderValue? tag, byte[] body)
+    {
+        lock (heldPages)
+        {
+            heldPages.Remove(path);
+            if (tag is null) { held.TryRemove(path, out _); return; }
+            held[path] = (tag, body);
+            if (!IsNewestPage(path)) return;
+            heldPages.Add(path);
+            if (heldPages.Count > HeldPageLimit) { held.TryRemove(heldPages[0], out _); heldPages.RemoveAt(0); }
+        }
+    }
 
     public BellApi(Uri origin, HttpMessageHandler? handler = null, CookieContainer? cookies = null)
     {
@@ -283,12 +304,12 @@ public sealed class BellApi : IDisposable
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(limit ?? TimeSpan.FromSeconds(30));
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-        var list = request.Method == HttpMethod.Get && request.RequestUri?.OriginalString is { } path && IsMemberList(path) ? path : null;
+        var kept = request.Method == HttpMethod.Get && request.RequestUri?.OriginalString is { } path && (IsList(path) || IsNewestPage(path)) ? path : null;
         (EntityTagHeaderValue ETag, byte[] Body) sent = default;
-        if (list is not null)
+        if (kept is not null)
         {
             request.Headers.AcceptEncoding.Add(new StringWithQualityHeaderValue("gzip"));
-            if (held.TryGetValue(list, out sent)) request.Headers.IfNoneMatch.Add(sent.ETag);
+            if (held.TryGetValue(kept, out sent)) request.Headers.IfNoneMatch.Add(sent.ETag);
         }
         using var response = await client.SendAsync(request, timeout.Token);
         // Before ValidateAsync: a 304 is this read's success, not a redirect to a sign-in.
@@ -305,10 +326,7 @@ public sealed class BellApi : IDisposable
             body = plain.ToArray();
         }
         var value = Parse<T>(body);
-        if (list is not null)
-        {
-            if (response.Headers.ETag is { } tag) held[list] = (tag, body); else held.TryRemove(list, out _);
-        }
+        if (kept is not null) Keep(kept, response.Headers.ETag, body);
         return (value, (int)response.StatusCode);
     }
 
