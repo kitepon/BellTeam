@@ -144,6 +144,40 @@ screen-specの表をそのまま描く。図がある間は消さない（帯と
 - 置き換えで消える物：`LatticeTree`・`LatticeTreeLink`・`LatticeTreeArc`・`LatticeTreeCardBox`、識別子`lattice-tree-phase-*`・`lattice-tree-root`。残す識別子：`lattice-view-tree`・`lattice-center-picker`。札は`lattice-tree-box-<札のid>`（広い面）・`lattice-tree-icon-<札のid>`（iPhone）。
 - 試験：`LatticeChartTests.testStructureRowsFollowTheDependencies`（列・塊の順・行：一本道はまっすぐ、兄弟は下へ積む、合流は前の工程の行の平均、辺の無い札は最後・描く辺・読む順）、`testStructureLayoutDrawsCardsWithoutLanesAndIconsWithRoomForTitles`（寸法）、`LatticeChartUITests.testTreeBoxOpensDetailAndTheOverviewHasABackToTheChart`（iPhoneの顔→札→詳細）。
 
+## 線の層
+
+`LatticeEdgesLayer`はツリーと担当が共用する。線は盤を高さ2,048pt以下の帯に分け、帯ごとの`Canvas`で描く（1枚の`Canvas`は盤が高いと何も描かない。iPadシミュレータ2倍で高さ約6,600ptは出て約6,980ptで消える）。各`Canvas`は帯の原点だけずらして同じ描画を行い、帯の外は切れる。線の見た目と粒の層は変えない。
+
+### 機能図
+
+```mermaid
+flowchart LR
+  Board["LatticeChartScreen.board（ツリー・担当）"] --> Edges["LatticeEdgesLayer"]
+  Edges --> Bands["帯（高さ2,048pt以下）ごとの Canvas：線と矢じり"]
+  Edges --> Particles["LatticeParticles（盤全体の1枚、Core Animationの層）：粒"]
+```
+
+### データの流れ
+
+```mermaid
+flowchart LR
+  Snapshot["LatticeChartSnapshot（辺）"] --> Edges["LatticeEdgesLayer"]
+  Layout["LatticeLayout（札の枠、盤の大きさ）"] --> Edges
+  Edges -->|"帯の数と原点は盤の高さから"| Canvas["帯の Canvas（translate して draw）"]
+  Edges -->|"待ちの辺の曲線"| Particles["LatticeParticles"]
+```
+
+### 状態遷移
+
+層は状態を持たず、入力が変わるたびに帯を作り直す。
+
+```mermaid
+stateDiagram-v2
+  [*] --> Drawn: 盤を表示
+  Drawn --> Drawn: snapshot・layout・強調が変化（描き直し、帯の数も追従）
+  Drawn --> [*]: 画面を離れる
+```
+
 ## 札の中身
 
 上から状態の行、題（2行まで、続きは…）、1行の注記（ブロック＝理由、作業中＝◯◯がつくっています、ほか＝担当 ◯◯／担当なし）。札の高さ（`LatticeLayout.cardHeight` 116）は3つが重ならない高さ（screen-spec「Card body」）。
