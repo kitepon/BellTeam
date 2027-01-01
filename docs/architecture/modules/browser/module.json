@@ -18,6 +18,7 @@
     "src/browser/cookie-export.mjs",
     "src/browser/cookie-export.machine.json",
     "src/browser/google-login.mjs",
+    "src/browser/google-login.machine.json",
     "src/browser/login-steps.mjs",
     "src/browser/site-login.mjs",
     "src/browser/runtime-monitor.mjs",
