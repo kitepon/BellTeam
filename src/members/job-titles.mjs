@@ -2,7 +2,9 @@ import { randomUUID } from 'node:crypto'
 import { appendFile, mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
+import { createRunner } from '../diagrams/runner.mjs'
 import { userRulesDiff } from '../user-rules.mjs'
+import machine from './job-title-request.machine.json' with { type: 'json' }
 import { JOB_TITLE_PRESETS } from './job-title-presets.mjs'
 
 // Job-title master, requests and history (docs/architecture/modules/members/job-titles.md). Owned by members.
@@ -100,6 +102,13 @@ export function describeJobTitleChanges(titles, changes, { holders, names = new 
   return { diff, affectedBots }
 }
 
+// request.state is the saved value of the machine. A request leaves 'pending' once, so the callers check that first.
+function decided(type) {
+  const runner = createRunner(machine, { saved: { id: machine.id, version: machine.version, value: 'pending', timers: [] } })
+  runner.send({ type })
+  return runner.value
+}
+
 export class JobTitles {
   constructor({ directory, now = () => new Date(), newId = () => `t-${randomUUID().slice(0, 8)}`, requestId = randomUUID }) {
     this.directory = directory
@@ -189,7 +198,7 @@ export class JobTitles {
     catch (error) { if (error.code === 'ENOENT') throw failure('JOB_TITLE_REQUEST_NOT_FOUND', 404); throw error }
     if (value?.schema !== REQUEST_SCHEMA || value.id !== id) throw failure('JOB_TITLE_REQUEST_FILE_INVALID', 503)
     if (value.state === 'pending' && (applied ?? await this.#requestIdsInHistory()).has(id)) {
-      value = { ...value, state: 'approved', decidedAt: value.decidedAt ?? this.now().toISOString() }
+      value = { ...value, state: decided('APPROVED'), decidedAt: value.decidedAt ?? this.now().toISOString() }
       await writeText(join(this.requestsPath, `${id}.json`), `${JSON.stringify(value)}\n`)
     }
     return value
@@ -214,22 +223,22 @@ export class JobTitles {
     return this.serialize(async () => {
       const request = await this.request(id)
       if (request.state !== 'pending') throw Object.assign(failure('JOB_TITLE_REQUEST_DECIDED', 409), { request })
-      const save = async (state, extra = {}) => {
-        const value = { ...request, state, decidedAt: this.now().toISOString(), ...extra }
+      const save = async (event, extra = {}) => {
+        const value = { ...request, state: decided(event), decidedAt: this.now().toISOString(), ...extra }
         await writeText(join(this.requestsPath, `${id}.json`), `${JSON.stringify(value)}\n`)
         return value
       }
-      if (decision === 'reject') return { request: await save('rejected') }
+      if (decision === 'reject') return { request: await save('REJECTED') }
       if (decision !== 'approve') throw failure('JOB_TITLE_DECISION_INVALID')
       let applied
       try {
         applied = await this.#apply(request.changes, { baseVersion: request.baseVersion, staleCode: 'JOB_TITLES_STALE',
           actor: { kind: 'owner' }, requestId: id, requester: request.requester, holders })
       } catch (error) {
-        if (error.code === 'JOB_TITLES_STALE') error.request = await save('stale')
+        if (error.code === 'JOB_TITLES_STALE') error.request = await save('STALE')
         throw error
       }
-      return { ...applied, request: await save('approved', { result: { version: applied.master.version } }) }
+      return { ...applied, request: await save('APPROVED', { result: { version: applied.master.version } }) }
     })
   }
 }
