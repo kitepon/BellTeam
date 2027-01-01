@@ -242,7 +242,8 @@ export class BotAdministration {
       if (result?.botId !== bot.id || !(result.status === 'stop_sent' || result.status === 'interrupted' && result.sessionPreserved === true))
         throw new Error('BOT_STOP_UNCONFIRMED')
       // seat-clones SC7: execution stopped the sessions; the child records it and stops clone commands. It never fails the Bot stop.
-      await this.seatClones?.stopBot(bot.id).catch(error => this.writeLog(`BellTeam stop: seat-clones error: ${bot.id}: ${error.message}\n`))
+      // Not awaited: it queues behind the sweep of every member's clones.
+      if (this.seatClones) this.trackCompletion(this.seatClones.stopBot(bot.id).catch(error => this.writeLog(`BellTeam stop: seat-clones error: ${bot.id}: ${error.message}\n`)))
       return result
     } catch (error) {
       try { this.writeLog(`BellTeam stop failure: ${JSON.stringify(stopFailureReport(bot.id, error))}\n`) }

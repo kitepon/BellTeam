@@ -43,7 +43,7 @@ import { harnessCliWait, harnessCliRefusal, HARNESS_NOT_INSTALLED } from './harn
 import { GeminiWebSeats, REROUTE, rateLimitWait } from './gemini-web-seat.mjs'
 import { captureRuntime as captureSelectedRuntime } from './runtime-selection.mjs'
 import { normalizeSeatCapabilities, OBSERVE_RESULT_SCHEMA } from './execution-seat-capabilities.mjs'
-import { MachineStreamReaders } from './machine-stream-reader.mjs'
+import { codeOf, MachineStreamReaders } from './machine-stream-reader.mjs'
 import { writeAtomic } from './json-file.mjs'
 import { readRunningExclusions, exclusionsMeta } from './running-exclusions.mjs'
 import { genericSeatData, SeatViewShadow } from './seat-view-shadow.mjs'
@@ -2133,12 +2133,13 @@ export class AitermTransport {
     let stopped = false
     let broken = false
     let wake = null
+    const route = { stream: true }
     const seen = { error: false }
     const leaving = this.leaving.signal // a leaving engine reads no more: a read after client.close() would start Aiterm again
     const read = async () => {
       if (broken || leaving.aborted) return
       try {
-        const data = await this.readInterim(session, after, from, client)
+        const data = await this.readInterim(session, after, from, client, route)
         if (leaving.aborted || !data || data.event_cursor !== receipt.event_cursor) return
         const fresh = data.words.filter(word => word.seq > after)
         if (!fresh.length) return
@@ -2175,11 +2176,20 @@ export class AitermTransport {
     }
   }
 
-  // Aitermはpty_observeの_metaに"aiterm/caller": "BellTeam"がある時だけ、結果の_metaへ合間の言葉を付ける（Aiterm ADR 0071）。
-  async readInterim(session, after, from = null, client = this.client) {
-    const result = await client.call('pty_observe', { session_id: session }, {
-      meta: { ...CALLER_META, 'aiterm/interim_after': after, ...(from ? { 'aiterm/interim_from': from } : {}) },
-    })
+  // Aitermは_metaに"aiterm/caller": "BellTeam"がある時だけ、結果の_metaへ合間の言葉を付ける（Aiterm ADR 0071）。
+  // stream_readは席を点検しないので先に使う。言葉が付かない（古いAiterm）・断られる（画面の席、閉じた席）followerは、同じ読みでpty_observeへ移って戻らない。
+  async readInterim(session, after, from = null, client = this.client, route = { stream: true }) {
+    const options = { meta: { ...CALLER_META, 'aiterm/interim_after': after, ...(from ? { 'aiterm/interim_from': from } : {}) } }
+    let result
+    if (route.stream) {
+      try { result = await client.call('stream_read', { session_id: session, max_lines: 1 }, options) }
+      catch (error) { if (!['STREAM_UNSUPPORTED', 'REMOTE_AITERM_TOO_OLD'].includes(codeOf(error))) throw error }
+      route.stream = Boolean(result?._meta?.['aiterm/interim_words'])
+    }
+    if (!route.stream) {
+      if (this.leaving.signal.aborted) return null // see followInterim: a call after client.close() would start Aiterm again
+      result = await client.call('pty_observe', { session_id: session }, options)
+    }
     const data = result?._meta?.['aiterm/interim_words']
     if (!data) return null
     if (data.schema !== 'aiterm.interim-words.v1' || data.error || !Array.isArray(data.words))
@@ -2489,7 +2499,7 @@ export class AitermTransport {
           if (!limited && !job.stopped && !awaitingUser && !swapped && !remoteProof && error.code !== 'BOT_IMAGE_UNSUPPORTED' && error.code !== 'BOT_MEMORY_PRESSURE') await this.noticeSenderOfFailure(info, bot, stage, error)
           if (!acknowledged && !job.stopped && !awaitingUser && !swapped && error.code !== 'BOT_IMAGE_UNSUPPORTED' && error.code !== 'BOT_MEMORY_PRESSURE' && !remoteProof
             // delivery-failure-report.md: the receipt holder (direct-receipt-assembly) is the only reporter of its delivery.
-            && !durableReceipt && !seatEnded) await this.recordDeliveryFailure(bot.id, info.groupId ?? job.id, stage, aitermFailureCause(error),
+            && !durableReceipt && !seatEnded && !refusedRow) await this.recordDeliveryFailure(bot.id, info.groupId ?? job.id, stage, aitermFailureCause(error),
               { accepted: tracking.length > 0, outcomeUnknown: sendOutcomeUnknown(error) })
         } catch (callbackError) { if (!conversationDelivery) throw callbackError }
         finally { if (!acknowledged) rejectAcceptance(error) }

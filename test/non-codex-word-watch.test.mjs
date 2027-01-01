@@ -14,6 +14,7 @@ test('a Claude span with a start token shows its words without a waiter and ends
     client: { async call(name, args, options) {
       if (name === 'pty_list') return { _meta: { 'aiterm/seat_turns': { schema: 'aiterm.seat-turns.v1',
         seats: [{ session_id: 'bot-c', launch_id: launch, harness: 'claude-code', turn }] } } }
+      if (name === 'stream_read') return {}
       assert.equal(name, 'pty_observe')
       observed.push(options.meta['aiterm/interim_from'])
       return { _meta: { 'aiterm/interim_words': { schema: 'aiterm.interim-words.v1', event_cursor: 7, words } } }
