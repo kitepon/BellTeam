@@ -606,21 +606,7 @@ Runtime state, Body's view (the monitor owns it; one value at a time): [runtime.
 
 Slot state (the launcher owns it; reported in P1):
 
-```mermaid
-stateDiagram-v2
-  [*] --> Absent
-  Absent --> Starting: ensure
-  Starting --> Ready: debugging port answers
-  Starting --> Absent: start fails or Chromium exits
-  Ready --> Wedged: 3 missed probes
-  Wedged --> Releasing: watchdog release
-  Ready --> Releasing: release, idle 10 min with 0 clients, eviction at max profiles
-  Releasing --> Absent: Chromium exited, SIGKILL after 5 s
-  Releasing --> Stuck: still alive 30 s after SIGKILL
-  Stuck --> Stuck: ensure refused, other slots unaffected
-  Stuck --> Absent: process exits, launcher restarted
-  Ready --> Absent: Chromium exits by itself
-```
+枠の状態と移り方：[slot.machine.json](../../../../distribution/browser-sidecar/slot.machine.json)（id `browser-sidecar-slot`。枠1つに1つ。`ready` の見張りが外れると記録して `releasing`）。
 
 
 The owner slot is never idle-reclaimed; it is probed like any slot and may be wedge-released (`Slot.Ready` → `Slot.Releasing` by L1).

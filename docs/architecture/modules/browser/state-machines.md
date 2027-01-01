@@ -153,10 +153,10 @@ RELEASE deletes the slot's upload and download folders before the machine is loo
 
 | State | ENSURE | STARTED | START_FAILED | MISSED_LIMIT | RELEASE (request, idle, eviction) | EXITED | KILL_TIMEOUT |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| absent (initial) | starting | - | - | - | - (released: false) | - | - |
+| absent (initial) | starting | ready (a second ensure of the same slot, whose first one failed) | - | - | - (released: false) | - | - |
 | starting | starting (no guard today) | ready | absent | - | - (released: false) | - | - |
 | ready | ready | - | - | releasing (records the wedge) | releasing | absent | - |
-| releasing | waits for EXITED, then starting | - | - | - | - | absent | stuck |
+| releasing | waits for EXITED, then starting | ready (a second ensure of the same slot) | - | - | - | absent | stuck |
 | stuck | refused `BROWSER_SLOT_STUCK` | - | - | - | - | absent | - |
 
 Observed while reading, kept by the first version: the launcher has no guard against two ENSURE of one absent slot (the Body asks through one cached driver per slot).
