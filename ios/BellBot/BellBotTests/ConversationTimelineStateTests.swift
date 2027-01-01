@@ -3,6 +3,30 @@ import XCTest
 @testable import BellBot
 
 final class ConversationTimelineStateTests: XCTestCase {
+    /// Events during a read must leave nothing behind (the app held 4.3 GB of message lists) and still get one more pass.
+    @MainActor
+    func testRequestsDuringAReadKeepNothingAndGetOneMorePass() async {
+        let reader = ReadCoordinator()
+        let (gate, open) = AsyncStream.makeStream(of: Void.self)
+        var passes = 0
+        let first = reader.request(repeatInterval: .zero, active: { true }) {
+            passes += 1
+            if passes == 1 { for await _ in gate { break } }
+        }
+        while passes == 0 { await Task.yield() }
+        weak var held: NSObject?
+        for _ in 0..<100 {
+            let screenCopy = NSObject()
+            held = screenCopy
+            XCTAssertFalse(reader.request(repeatInterval: .zero, active: { true }) { _ = screenCopy }.started)
+        }
+        XCTAssertNil(held)
+        open.yield()
+        await first.task.value
+        XCTAssertEqual(passes, 2)
+        XCTAssertNil(reader.task)
+    }
+
     func testIdenticalPendingTextsReconcileOnlyTheirAcceptedIDs() throws {
         let old = try message("old", text: "前の発言")
         let first = try message("server-first", text: "同じ本文")
