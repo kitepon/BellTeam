@@ -217,10 +217,10 @@ async function setup(t, { effect = () => {}, event = async () => {}, dispatcher:
       if (method === 'usage.routing.read') return { enabled: false, epoch: 1, apiKey: null }
       if (method.startsWith('usage.notify.')) return { accepted: true }
       if (method === 'runtime.observer.changed') return { changed: false }
-      if (['execution.turn', 'execution.notify', 'execution.report'].includes(method)) {
+      if (['execution.turn', 'execution.notify'].includes(method)) {
         const delivery = context.conversationDelivery
         admission.claimNative(delivery, { deliveryId: params.deliveryId, target: params.target,
-          kind: method === 'execution.turn' ? 'turn' : method === 'execution.report' ? 'report' : 'notify' })
+          kind: method === 'execution.turn' ? 'turn' : 'notify' })
         native.push({ delivery, context, params }); return { delivery: 'running' }
       }
       throw new Error(`Unexpected effect ${method}`)

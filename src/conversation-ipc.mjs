@@ -65,13 +65,13 @@ export function createConversationParentChannel(child, { generation, admission, 
     check([...records.values()].some(record => isDeepStrictEqual(record.context, context)))
   }, send: frame => peer.control(frame), onFailure: () => peer.fail() })
   const release = createConversationDeliveryReleaseParent({ generation, admission, send: frame => peer.control(frame), onFailure: () => peer.fail() })
-  const register = (record, params, source = null) => {
+  const register = (record, params) => {
     let delivery
     const options = { deliveryId: params.deliveryId, target: params.target, kinds: params.kinds,
       dispatch: (kind, value) => callback(kind, normalizeConversationCallback(kind, value), { conversationDelivery: delivery }) }
-    delivery = source ? admission.deriveReport(source, { ...options, reason: params.reason }) : admission.registerDelivery(record.lease, options)
+    delivery = admission.registerDelivery(record.lease, options)
     const binding = { generation, operationId: record.lease.correlation, deliveryId: params.deliveryId, target: params.target }
-    const info = { record, delivery, binding, source }
+    const info = { record, delivery, binding }
     deliveries.set(delivery, info)
     const done = release.register(record.lease, delivery, params)
     hold(record, done)
@@ -94,8 +94,7 @@ export function createConversationParentChannel(child, { generation, admission, 
     if (method === 'runtime.observer.read' || method.startsWith('execution.shown.')) check(record.allowedBots?.has(params.botId))
     if (method === 'runtime.observer.check') check(params.projects.every(item => record.allowedBots?.has(item.id)))
     if (method === 'execution.observation.source') check(record.allowedBots?.has(params.target))
-    if (method === 'usage.routing.read') check(record.context.callbackKind === 'turn.end'
-      || ['room.post', 'room.route', 'user.post', 'user.turn', 'observation.poll'].includes(rootMethod))
+    if (method === 'usage.routing.read') check(['room.post', 'room.route', 'user.post', 'user.turn', 'observation.poll'].includes(rootMethod))
     let value, delivery
     if (method === 'execution.background.begin') {
       const source = admission.deliveryFor(record.lease, params)
@@ -118,15 +117,8 @@ export function createConversationParentChannel(child, { generation, admission, 
       const state = backgrounds.get(params.backgroundId)
       check(state?.record === record)
       background.endRequested(params.backgroundId, record.context); value = { requested: true }
-    } else if (['execution.notify', 'execution.turn', 'execution.report', 'execution.fork'].includes(method)) {
-      const source = method === 'execution.report' ? admission.deliveryFor(record.lease, { deliveryId: params.sourceDeliveryId, target: params.target }) : null
-      if (source) {
-        const sourceRecord = deliveries.get(source)?.record
-        const inline = record.context.callbackKind === 'turn.end' && sourceRecord === record.root
-          && record.context.deliveryId === params.sourceDeliveryId && record.context.target === params.target
-        check(inline || [...backgrounds.values()].some(state => state.record === record && state.source === source))
-      }
-      delivery = register(record, params, source)
+    } else if (['execution.notify', 'execution.turn', 'execution.fork'].includes(method)) {
+      delivery = register(record, params)
       // A local preparation refusal proves transport was never called; its registered delivery still needs the release ACK.
       try { record.options.admissionCheck?.() } catch (cause) { admission.finish(delivery); throw cause }
       try { value = await onEffect(method, params, enriched(record, delivery)) }
@@ -145,7 +137,6 @@ export function createConversationParentChannel(child, { generation, admission, 
       if (method === 'members.profiles.read') record.allowedBots = new Set(value.bots.map(bot => bot.id))
     }
     validateConversationEffectResult(method, value, params)
-    if (method === 'execution.report' && value.report === 'unavailable') admission.finishUnclaimedDelivery(delivery)
     return value
   }
   peer = createConversationPeer(child, { side: 'parent',
@@ -210,7 +201,7 @@ export function createConversationParentChannel(child, { generation, admission, 
         if (!record) return null
         live(requestId, record.context)
         for (const info of deliveries.values()) {
-          if (info.record !== record || info.source !== null || info.binding.target !== nativeTarget) continue
+          if (info.record !== record || info.binding.target !== nativeTarget) continue
           const continuation = admission.getNativeContinuation?.(info.delivery, info.binding)
           if (continuation instanceof Promise) return continuation
         }
@@ -321,7 +312,7 @@ export function createConversationChildChannel({ dispatcher, endpoint = process,
     const record = captured(context)
     if (kind === 'effect') validateConversationEffect(method, params, context)
     else validEvent(params)
-    if (kind === 'effect' && ['execution.notify', 'execution.turn', 'execution.report', 'execution.fork'].includes(method)) {
+    if (kind === 'effect' && ['execution.notify', 'execution.turn', 'execution.fork'].includes(method)) {
       const binding = { generation, operationId: context.operationId, deliveryId: params.deliveryId, target: params.target }, key = bindingKey(binding)
       check(!deliveries.has(key)); deliveries.set(key, { record, finish: hold(record) })
     }
