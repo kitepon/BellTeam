@@ -781,7 +781,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     latticeModule = latticeFactory({ root, exchangeMutex, prepareRelease: prepareLattice, onEffect: latticeEffects,
       onGeneration: () => { void lattice?.deliver() },
       onModuleChildExit: moduleChildExitReporter.observe, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit, onState: () => updateCenter?.notify() })
-    // Late answer (lattice-child.md): the real outcome of a write that was answered PENDING goes to its seat, through the notice send path.
+    // Late answer (lattice-child.md): a refused or failed write that was answered PENDING is sent to its seat, through the notice send path.
     // One diagnostics row per cause and method a minute: a refused burst (all charts in 2 s) is one line, not nine.
     const refusedAt = new Map()
     lattice = createLatticeFacade({ controller: latticeModule, reminders, harnessOf: id => bots.get(id)?.harness,
@@ -794,6 +794,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       onLate: late => {
         // A write answered LATTICE_WRITE_PENDING skipped the bug-lock ledger at accept time (exitCode null); record it when it really lands.
         if (late.value) recordBugLock({ from: late.from, project: late.projectId, args: late.args, result: late.value })
+        // Success is silent: a message would wake an idle AI for a paid turn with nothing to do (Owner 2027-01-01).
+        if (!late.error && late.value.exitCode === 0) return
         return latticeEffects('messages.send', { from: 'scheduler', target: late.to, message: lateAnswerText(late) }, { late: true })
       } })
     void latticeModule.start().catch(() => {})
