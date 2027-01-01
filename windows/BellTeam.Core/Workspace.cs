@@ -474,7 +474,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
                     else if (typeName == "browser_session_opened") { if (Core.BrowserSessionOpened.From(item) is { } opened) BrowserSessionOpened?.Invoke(opened); }
                     else if (typeName is not null && (typeName.StartsWith("login.") || typeName.StartsWith("session."))) LoginEvent?.Invoke();
                     // Events may have been missed while the stream was down, so the first event after a reconnect reads everything again.
-                    if (recovered || item.EnumerateObject().Any()) { if (GoalEvents.ShouldReload(item, hadError)) GoalEvent?.Invoke(); RequestRefresh(current, token, streamCts); }
+                    if (recovered || item.EnumerateObject().Any()) { if (GoalEvents.ShouldReload(item, hadError)) GoalEvent?.Invoke(); RequestRefresh(current, token, streamCts, recovered ? EventLists.All : EventListRule.For(item)); }
                 }
                 stream.Send("ENDED");
             }
@@ -508,8 +508,11 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     private StateMachineRunner? refresh;
     private (BellApi Api, CancellationToken Token, CancellationTokenSource Stream) refreshFlight;
     private CancellationTokenRegistration spacingCancel;
-    private void RequestRefresh(BellApi current, CancellationToken token, CancellationTokenSource stream)
+    // The lists the events since the last read asked for. A read takes them; events during it add theirs to the next read.
+    private EventLists refreshLists;
+    private void RequestRefresh(BellApi current, CancellationToken token, CancellationTokenSource stream, EventLists lists)
     {
+        refreshLists |= lists;
         refresh ??= new(StateMachines.Load("refresh"), new()
         {
             Clock = new ContextClock(),
@@ -527,7 +530,8 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     private async Task ReadListAsync()
     {
         var (current, token, stream) = refreshFlight;
-        try { await RefreshAsync(current, token, notify: true); ServerChanged?.Invoke(); }
+        var lists = refreshLists; refreshLists = EventLists.None;
+        try { await RefreshAsync(current, token, notify: true, lists); ServerChanged?.Invoke(); }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { refresh!.Send("CANCELLED"); return; }
         catch (Exception error)
         {
@@ -547,26 +551,33 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         catch (Exception) { return ""; }
     }
 
-    private async Task RefreshAsync(BellApi current, CancellationToken token, bool notify = false)
+    // The last answers of the two lists the rows are built from: a read that an event limited to other lists rebuilds the rows from these.
+    private BotsResponse? heldBots; private RoomsResponse? heldRooms;
+    private async Task RefreshAsync(BellApi current, CancellationToken token, bool notify = false, EventLists lists = EventLists.All)
     {
         await refreshLock.WaitAsync(token);
         try
         {
-            // F13: the six reads are independent, so they run together (the first failure in this order is the one thrown, as before).
-            var botsTask = current.GetAsync<BotsResponse>("/api/bots?avatar=omit&profile=omit", token);
-            var roomsTask = current.GetAsync<RoomsResponse>("/api/rooms?avatar=omit", token);
-            var activityTask = current.GetAsync<QueueResponse>("/api/queue", token);
-            var ownerTask = current.GetAsync<OwnerResponse>("/api/owner?avatar=omit", token);
-            var bannerTask = AccountsBannerAsync(current, token);
-            var seatTask = current.SeatApprovalsAsync(token);
-            await Task.WhenAll(botsTask, roomsTask, activityTask, ownerTask, bannerTask, seatTask).ConfigureAwait(true);
-            var bots = botsTask.Result; var rooms = roomsTask.Result; var activity = activityTask.Result; var owner = ownerTask.Result; var accountsBanner = bannerTask.Result; var seat = seatTask.Result;
+            if (heldBots is null || heldRooms is null) lists = EventLists.All;
+            // F13: the reads are independent, so they run together (the first failure in this order is the one thrown, as before).
+            // Only the lists asked for are read (EventListRule); the others keep their last values.
+            var botsTask = lists.HasFlag(EventLists.Bots) ? current.GetAsync<BotsResponse>("/api/bots?avatar=omit&profile=omit", token) : null;
+            var roomsTask = lists.HasFlag(EventLists.Rooms) ? current.GetAsync<RoomsResponse>("/api/rooms?avatar=omit", token) : null;
+            var activityTask = lists.HasFlag(EventLists.Queue) ? current.GetAsync<QueueResponse>("/api/queue", token) : null;
+            var ownerTask = lists.HasFlag(EventLists.Owner) ? current.GetAsync<OwnerResponse>("/api/owner?avatar=omit", token) : null;
+            var bannerTask = lists.HasFlag(EventLists.Banner) ? AccountsBannerAsync(current, token) : null;
+            var seatTask = lists.HasFlag(EventLists.SeatApprovals) ? current.SeatApprovalsAsync(token) : null;
+            await Task.WhenAll(new Task?[] { botsTask, roomsTask, activityTask, ownerTask, bannerTask, seatTask }.OfType<Task>()).ConfigureAwait(true);
+            var bots = heldBots = botsTask?.Result ?? heldBots!; var rooms = heldRooms = roomsTask?.Result ?? heldRooms!; var seat = seatTask?.Result ?? seatApprovals;
             token.ThrowIfCancellationRequested();
-            Owner = owner.Owner;
-            var ownerName = string.IsNullOrWhiteSpace(owner.Owner.Name) ? CoreStrings.Approvals_HistoryRows_1 : owner.Owner.Name;
-            if (OwnerName != ownerName) { OwnerName = ownerName; Changed(nameof(OwnerName)); }
-            if (AccountsBanner != accountsBanner) { AccountsBanner = accountsBanner; Changed(nameof(AccountsBanner)); }
-            queue = activity.Items;
+            if (ownerTask?.Result is { } owner)
+            {
+                Owner = owner.Owner;
+                var ownerName = string.IsNullOrWhiteSpace(owner.Owner.Name) ? CoreStrings.Approvals_HistoryRows_1 : owner.Owner.Name;
+                if (OwnerName != ownerName) { OwnerName = ownerName; Changed(nameof(OwnerName)); }
+            }
+            if (bannerTask?.Result is { } accountsBanner && AccountsBanner != accountsBanner) { AccountsBanner = accountsBanner; Changed(nameof(AccountsBanner)); }
+            if (activityTask?.Result is { } activity) queue = activity.Items;
             var previous = all.ToDictionary(entry => entry.Target);
             // Working is currentWork.state only, the same source as the work graph: turns started by a schedule or the member's own continuation have no running delivery.
             all = bots.Bots.Select(bot => new ConversationEntry(new(bot.Id, false), bot.DisplayName, CurrentWork.Label(bot.CurrentWork), bot.Recent?.At ?? DateTimeOffset.MinValue, bot, null, Server, bot.CurrentWork?.State == "working", seat.FirstOrDefault(item => item.BotId == bot.Id)))
@@ -585,7 +596,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
             }
             foreach (var id in profiles.Keys.Where(id => !known.Contains(new ChatTarget(id, false))).ToArray()) profiles.Remove(id);
             pendingBotDeletions.IntersectWith(all.Where(entry => entry.Bot is not null).Select(entry => entry.Target.Id));
-            seatApprovals = seat; SeatApprovalsChanged?.Invoke();
+            if (seatTask is not null) { seatApprovals = seat; SeatApprovalsChanged?.Invoke(); }
             // Before Filter: a replaced selected row must be the selection the list restores.
             var active = selected;
             if (active is not null) selected = all.FirstOrDefault(item => item.Target == active.Target);
@@ -600,6 +611,8 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
                 else { ReturnToProfile(); selection?.Cancel(); Messages.Clear(); ReplyMembers.Clear(); HasMore = false; DraftChanged(); }
             }
         }
+        // The lists of a failed read are still owed, and several callers do not show or retry it (resume, a seat answer): the next event reads them too.
+        catch (Exception) when (!token.IsCancellationRequested) { refreshLists |= lists; throw; }
         finally { refreshLock.Release(); }
     }
 
@@ -1158,4 +1171,37 @@ public sealed class MemberChoice(string id, string name, bool selected)
     public string Id { get; } = id;
     public string Name { get; } = name;
     public bool Selected { get; set; } = selected;
+}
+
+/// <summary>The list reads of one refresh. An event names the ones it changed; everything else reads all of them.</summary>
+[Flags]
+public enum EventLists { None = 0, Bots = 1, Rooms = 2, Queue = 4, Owner = 8, Banner = 16, SeatApprovals = 32, All = 63 }
+
+/// <summary>Which lists a server event asks for (src/http-events.mjs: all, topics, botIds, roomIds). The Apple app follows the same table (AppStore.applyTargetedEvent).</summary>
+public static class EventListRule
+{
+    public static EventLists For(JsonElement item)
+    {
+        // all:true, no topic, or a shape this client does not know: everything, as before.
+        if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("all", out var all) || all.ValueKind != JsonValueKind.False
+            || !item.TryGetProperty("topics", out var topics) || topics.ValueKind != JsonValueKind.Array || topics.GetArrayLength() == 0) return EventLists.All;
+        bool Named(string name) => item.TryGetProperty(name, out var ids) && ids.ValueKind == JsonValueKind.Array && ids.GetArrayLength() > 0;
+        var bots = Named("botIds") ? EventLists.Bots : EventLists.None; var rooms = Named("roomIds") ? EventLists.Rooms : EventLists.None;
+        var lists = EventLists.None;
+        foreach (var topic in topics.EnumerateArray())
+            switch (topic.ValueKind == JsonValueKind.String ? topic.GetString() : null)
+            {
+                case "timeline" or "requests" or "questions": lists |= bots | rooms; break;
+                // The working mark of a row is drawn from the Bot's currentWork.
+                case "queue": lists |= EventLists.Queue | bots; break;
+                case "bots" or "job-titles": lists |= EventLists.Bots; break;
+                case "rooms": lists |= EventLists.Rooms; break;
+                case "owner": lists |= EventLists.Owner; break;
+                // The server names an accounts change "settings"; the banner is its only list here.
+                case "settings": lists |= EventLists.Banner; break;
+                case "seat_approvals": lists |= EventLists.SeatApprovals; break;
+                default: return EventLists.All;
+            }
+        return lists;
+    }
 }
