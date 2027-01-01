@@ -4,7 +4,7 @@ Appleの審査が終わるたびに、審査用サーバー（main-server `/home
 
 ## データの流れ
 
-部品と流れの図は[module.c4](../../../docs/architecture/modules/distribution/module.c4)の`distribution_review_wipe`。
+部品と流れの図は[module.c4](../../../docs/architecture/modules/distribution/module.c4)の`distribution_review_wipe`、状態の図は[wipe.machine.json](wipe.machine.json)（`run.sh`が読み込む）。
 
 | 入力 | 処理 | 出力 |
 |---|---|---|
@@ -24,7 +24,7 @@ Appleの審査が終わるたびに、審査用サーバー（main-server `/home
 
 ## 設置と試験
 
-- 設置: `scp scripts/apple-review-wipe.mjs distribution/apple-review/wipe/run.sh main-server:/home/kite/BellTeam/runtime/apple-review/wipe/`。予定（コマンド、毎時）: `python3 -I /srv/bellteam/bots/bot-b4eca144/integrations/asc/review-state.py >/dev/null; ssh main-server "sh /home/kite/BellTeam/runtime/apple-review/wipe/run.sh $?"`。
+- 設置: `scp scripts/apple-review-wipe.mjs distribution/apple-review/wipe/run.sh distribution/apple-review/wipe/wipe.machine.json main-server:/home/kite/BellTeam/runtime/apple-review/wipe/`。予定（コマンド、毎時）: `python3 -I /srv/bellteam/bots/bot-b4eca144/integrations/asc/review-state.py >/dev/null; ssh main-server "sh /home/kite/BellTeam/runtime/apple-review/wipe/run.sh $?"`。
 - 読取確認（件数と有無だけ）: `ssh main-server 'node /home/kite/BellTeam/runtime/apple-review/wipe/apple-review-wipe.mjs check /home/kite/BellTeam/runtime/apple-review/server/runtime'`。
 - 試験: `node --test test/apple-review-wipe.test.mjs`。実物のimage（`ghcr.io/kitepon/bellteam-server@sha256:61106e27…`）で、本番のコピーを別projectとして立て、`run.sh`が75・読取失敗では何もせず、0では消去してhealthyに戻ることを確認した。確認で、`subscription.json`の鍵を消すと本体が`SUBSCRIPTION_STATE_INVALID`で起動しないと分かり、nullへ戻す形にした。
 - 限界: レビュアーが編集した`bot.json`・`owner/profile.json`などの設定ファイルは「設定」として残す。復元には原本が要るため、この仕組みは扱わない。

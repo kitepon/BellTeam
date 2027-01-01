@@ -67,11 +67,28 @@ test('healthy and interrupted commands produce no owner or user notification', a
   scheduler.runCommand = () => done.promise
   const operation = scheduler.runCommandSchedule(bot, schedule)
   const [job] = scheduler.commandJobs
+  assert.equal(job.runner.value, 'running')
   job.controller.abort()
+  assert.equal(job.runner.value, 'aborting')
   const result = { code: null, signal: 'SIGTERM', stdout: '', stderr: '', stopConfirmed: true }
   done.resolve(result)
   assert.equal(await operation, result)
   assert.deepEqual(sent, [])
+})
+
+test('a stop during the result notice leaves the run settling, then ended', async () => {
+  const notice = Promise.withResolvers()
+  const scheduler = new BotScheduler({ registry: {}, messenger: { sendmessage: () => notice.promise },
+    runCommand: async () => ({ code: 1, signal: null, stdout: '', stderr: 'no' }) })
+  const operation = scheduler.runCommandSchedule(bot, schedule)
+  const [job] = scheduler.commandJobs
+  await setImmediate()
+  assert.equal(job.runner.value, 'settling')
+  job.controller.abort()
+  assert.equal(job.runner.value, 'settling')
+  notice.resolve()
+  await operation
+  assert.equal(job.runner.value, 'ended')
 })
 
 test('notify=result delivers exit 0 to the owner Bot only, stays quiet on 75 for repeating checks, fails 75 on once, and disables+notifies on deadline expiry', async () => {
