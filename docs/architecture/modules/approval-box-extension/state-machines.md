@@ -22,61 +22,6 @@ Source: main c34e005ac. Every first version does what the code does today, mista
 | 7 | `telling.machine.json` | `toldAt` / `count` of the owner-lane telling | owner-told.json |
 | 8 | `entries.machine.json` | `inflight`, `failed` of `approval-box-entries.mjs` | memory |
 
-## 1. connect (two parallel regions)
-
-```mermaid
-stateDiagram-v2
-  state session {
-    [*] --> none
-    none --> saved: LOADED
-    none --> unsaved: ADOPT
-    unsaved --> saved: SAVED
-    unsaved --> unsaved: ADOPT
-    saved --> unsaved: ADOPT
-    unsaved --> refused: STREAM_REFUSED
-    saved --> refused: STREAM_REFUSED
-    refused --> unsaved: ADOPT
-    unsaved --> expired: REFUSED
-    saved --> expired: REFUSED
-    refused --> expired: REFUSED
-    expired --> unsaved: ADOPT
-    expired --> none: CONNECT, POLL_*, DISCONNECT
-    unsaved --> none: DISCONNECT
-    saved --> none: DISCONNECT
-    refused --> none: DISCONNECT
-  }
-  --
-  state pairing {
-    [*] --> idle
-    idle --> waiting: CONNECT
-    waiting --> waiting: CONNECT
-    waiting --> claimed: POLL_CLAIMED
-    waiting --> denied: POLL_REJECTED
-    waiting --> idle: POLL_ENDED, CANCEL, DISCONNECT, RELEASE
-    claimed --> idle: ADOPT, CANCEL, DISCONNECT, RELEASE
-    claimed --> waiting: CONNECT
-    denied --> waiting: CONNECT
-    denied --> idle: REFUSED, CANCEL, DISCONNECT, RELEASE
-  }
-```
-
-| Region / state | Event -> next | Way out |
-|---|---|---|
-| session.none | stored session loaded -> saved; adopt a claimed pairing -> unsaved | open-ended: connect |
-| session.unsaved | put ok -> saved; put fails -> unsaved; 401 -> expired; disconnect -> none | every later root puts again |
-| session.saved | 401 -> expired; disconnect -> none; adopt -> unsaved | open-ended |
-| session.expired | adopt -> unsaved; disconnect -> none | open-ended: connect |
-| pairing.idle | connect -> waiting | open-ended |
-| pairing.waiting | poll claimed -> claimed; rejected -> denied; delivered, expired -> idle; poll error after expiresAt -> idle; cancel, disconnect, release -> idle; connect after expiresAt -> waiting (new request) | server answer or expiry |
-| pairing.claimed | next root (adopt) -> idle; cancel, disconnect -> idle | next root (the parent ticks every 2-3 s) |
-| pairing.denied | connect -> waiting; cancel, disconnect -> idle | open-ended |
-
-- A 401 on the stream only sets a flag; the next root runs the 401 transition.
-- Shown state (`connection()`): session held -> connected; else waiting or claimed -> `waiting`; denied -> `denied`; else expired -> `expired`; else `not_connected`.
-- `cancel` after a denial shows `not_connected`. A 401 drops a denied pairing, so the shown state is `expired`; a waiting or claimed one goes on.
-- `connect` while connected starts a second pairing: a reconnect, whose claim replaces the session.
-- Restart: pairing is lost; session comes from the secret store (saved) or is none. An unsaved session is lost with the process (kept as today).
-
 ## 2. stream (two parallel regions)
 
 | Region / state | Event -> next | Way out |
