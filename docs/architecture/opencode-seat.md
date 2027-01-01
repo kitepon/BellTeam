@@ -23,10 +23,10 @@ Differences found in the code on 2027-01-02 that are not OpenCode's own. Each is
 | Clone seats | `clone-seats.mjs` refuses `opencode` | execution (Kiro) |
 | Hooks: memory (Throughline), Ratchet, RTK, Lattice | `harness-entries.mjs` `HOOK_HARNESSES`; OpenCode takes a plugin instead of a hook file | runtime (Molly) |
 | MCP inventory and the list of user tools | `mcp-inventory.mjs`, `run-seat-runtime.mjs` | runtime (Molly) |
-| Seat approvals | `seat-approvals.mjs` `HARNESSES` | its module's owner |
+| Seat approvals | `seat-approvals.mjs` `HARNESSES` | execution (Kiro) |
 | KiteTab, Agent Desktop and KiteRecall on a terminal | `terminals/products.mjs` `GATED` | terminals (Crust) |
-| First setup, background agent, sign-out | `CLI_IDS`, `HARNESS_KIND`, `harness-auth.mjs` `removable` | usage (Mika) |
-| Clean-up of old conversation files | `retention/transcripts-seat.mjs` | its module's owner |
+| First setup, background agent, sign-out | `CLI_IDS`, `HARNESS_KIND`, `harness-auth.mjs` `removable`; `team-background-summary.mjs` | usage (Mika); execution (Kiro) for the background run |
+| Clean-up of old conversation files | `retention/transcripts-seat.mjs` | runtime (Molly) |
 
 ## Google's rules (read 2027-01-01)
 Sources: [guide](https://aistudio.google.com/docs/google-ai-plan-in-other-apps), [announcement](https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/), [API terms](https://aistudio.google.com/docs/terms), [keys](https://aistudio.google.com/docs/api-key), [billing](https://aistudio.google.com/docs/billing).
