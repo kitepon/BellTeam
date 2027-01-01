@@ -3,13 +3,14 @@ import { rateLimitFallbackError, rateLimitFallbackInputValid } from '../feature-
 import { json, readJson } from '../http-response.mjs'
 import { SubscriptionAccessError } from '../subscriptions.mjs'
 import { harnessAuthSlot, harnessAuthTerminalValid, HarnessAuthError } from '../harness-auth.mjs'
-import { HARNESSES, GUIDE_BOT_ID } from '../onboarding.mjs'
+import { HARNESSES, GUIDE_BOT_ID, PROBED_BY_PARENT } from '../onboarding.mjs'
+import { HARNESS_TABLE } from '../members/harness-table.mjs'
 import guide from '../../config/setup-guide.json' with { type: 'json' }
 import { backgroundAgentError, backgroundInputValid } from './background-agent-settings.mjs'
 import { memoryBudgetError, memoryBudgetInputValid } from './memory-budget-settings.mjs'
 import { cliNotice } from './harness-cli-notice.mjs'
 import { errorText, localizeJsonText, message, resolveLocale } from './messages.mjs'
-import { antigravityReloginAvailable } from '../usage-parent-effects.mjs'
+import { antigravityReloginAvailable, aitermAtLeast } from '../usage-parent-effects.mjs'
 
 const GUIDE_TEXT_KEYS = { name: 'onboarding.guide.name', position: 'onboarding.guide.position', profileText: 'onboarding.guide.profileText',
   personality: 'onboarding.guide.personality', speechStyle: 'onboarding.guide.speechStyle', role: 'onboarding.guide.role' }
@@ -63,17 +64,17 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
     }
     if (url.pathname === '/api/setup' && request.method === 'GET') {
       if (!onboarding) return json(response, 200, { phase: 'ready', harness: null, harnesses: [], guideBotId: null, complete: true, auth: null })
-      let setup = await onboarding.status(await context('onboarding.status'))
-      // A fresh body has not looked for a host agy yet: ask once while the user is still choosing, then offer the card only if it exists (the projection copy is current after the probe).
-      if (!internal && setup?.phase === 'select_harness' && harnessAuth?.prepareAntigravity) {
-        await harnessAuth.prepareAntigravity(() => context('harnessCli.recheck'))
-        if (typeof onboarding.snapshot === 'function') setup = onboarding.snapshot()
-      }
+      // A fresh body has not asked about the parent-probed AIs yet: all while the user is still choosing (a card is offered only once its
+      // probe answered), else the chosen one, which a restart forgot. Before the status, which reads that fact.
+      const held = !internal && harnessAuth?.prepare ? onboarding.snapshot?.() : null
+      const unprobed = held?.phase === 'select_harness' ? PROBED_BY_PARENT : held?.phase === 'authenticate' ? PROBED_BY_PARENT.filter(id => id === held.harness) : []
+      for (const id of unprobed) await harnessAuth.prepare(id, () => context('harnessCli.recheck'))
+      const setup = await onboarding.status(await context('onboarding.status'))
       return json(response, 200, setup)
     }
     if (url.pathname.startsWith('/api/setup/') && request.method === 'POST') {
       if (!onboarding) return json(response, 404, { error: 'NOT_FOUND' })
-      if (internal && ['/api/setup/harness', '/api/setup/auth/input', '/api/setup/install'].includes(url.pathname)) return json(response, 403, { error: 'HARNESS_AUTH_OWNER_REQUIRED' })
+      if (internal && ['/api/setup/harness', '/api/setup/auth/start', '/api/setup/auth/input', '/api/setup/install'].includes(url.pathname)) return json(response, 403, { error: 'HARNESS_AUTH_OWNER_REQUIRED' })
       const body = await readJson(request, 16384)
       const actions = {
         '/api/setup/harness': async () => {
@@ -84,6 +85,11 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
             return typeof onboarding.snapshot === 'function' ? onboarding.snapshot() : selected
           }
           return selected
+        },
+        // opencode-seat.md "Google's data terms come first": an app that did not show them starts no trial sign-in.
+        '/api/setup/auth/start': async () => {
+          if (body?.terms_shown !== true) throw new HarnessAuthError('HARNESS_AUTH_TERMS_REQUIRED', 409, message('auth.openCode.termsRequired'))
+          return onboarding.authStart(await context('onboarding.authStart'))
         },
         '/api/setup/auth/input': async () => onboarding.input(body, await context('onboarding.input')),
         '/api/setup/start': async () => onboarding.start(await context('onboarding.start'), ownerLocale(request)),
@@ -149,22 +155,32 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       // usage does not know OpenCode members (they reach it as harness null), so the parent counts them.
       const openCode = list => ({ ...list, harnesses: list.harnesses.map(row => row.id !== 'opencode' ? row
         : { ...row, members: [...bots?.values() ?? []].filter(bot => bot.harness === 'opencode').length }) })
+      // usage offers sign-out from the release the table names; the connected Aiterm is only known here.
+      const signOut = async row => {
+        const since = HARNESS_TABLE[row.id ?? row.harness]?.logoutSinceAiterm
+        return terminalIds.length || !row.removable || !since || since === 'any' || await aitermAtLeast(transport?.client, since) ? row : { ...row, removable: false }
+      }
       // opencode-seat.md "Google's data terms come first": an app that did not show them starts no trial sign-in. No state is kept.
       if (request.method === 'POST' && action === 'start' && harness === 'opencode'
         && (await readJson(request, 4096).catch(() => null))?.terms_shown !== true)
         throw new HarnessAuthError('HARNESS_AUTH_TERMS_REQUIRED', 409, message('auth.openCode.termsRequired'))
       if (request.method === 'GET' && !action) {
-        if (harness) return json(response, 200, await plain(async () => harnessAuth.status(harness, await context('auth.status'), options)))
+        if (harness) return json(response, 200, await signOut(await plain(async () => harnessAuth.status(harness, await context('auth.status'), options))))
         // A terminal's list is its own official CLIs: the Body's install state and a missing local agy do not apply to it.
         if (terminalIds.length) {
           const local = new Map(harnessAuth.list().harnesses.map(row => [row.id, row]))
-          const rows = HARNESSES.map(({ id, name }) => { const { install, ...row } = local.get(id) ?? { id, name, members: 0, startWarning: null, removable: true, reloginSupported: true }; return row })
-          rows.push({ id: 'opencode', name: 'OpenCode', members: 0, startWarning: null, removable: false, reloginSupported: true, startTerms: message('auth.openCode.startTermsTerminal') })
+          const rows = HARNESSES.map(({ id, name }) => {
+            const { signInTerms, logoutSinceAiterm } = HARNESS_TABLE[id]
+            const { install, ...row } = local.get(id) ?? { id, name, members: 0, startWarning: null, reloginSupported: true }
+            // A terminal signs out with its own Aiterm, which refuses when it is older than the release.
+            return { ...row, removable: logoutSinceAiterm !== 'unreleased', ...(signInTerms ? { startTerms: message(`${signInTerms}Terminal`) } : {}) }
+          })
           return json(response, 200, openCode({ harnesses: rows }))
         }
         const held = harnessAuth.list()
-        const listed = openCode(await withRelogin(!internal && harnessAuth.listWithAntigravityRelogin && held.harnesses.some(row => row.id === 'antigravity'),
+        const counted = openCode(await withRelogin(!internal && harnessAuth.listWithAntigravityRelogin && held.harnesses.some(row => row.id === 'antigravity'),
           async () => harnessAuth.listWithAntigravityRelogin(await context('auth.list')), () => held))
+        const listed = { ...counted, harnesses: await Promise.all(counted.harnesses.map(signOut)) }
         // gw06e: the gemini-web row exists only when the parent says so (pull); an older parent, an older usage or a failed read leaves it out.
         if (internal || !harnessAuth.geminiWebRow) return json(response, 200, listed)
         const row = await harnessAuth.geminiWebRow(await context('auth.geminiWebRow')).catch(() => null)
@@ -192,6 +208,7 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
         ...(backgroundAgent?.revision && backgroundSummary?.refusedRevision?.() === backgroundAgent.revision
           ? { backgroundAgentNotice: message('backgroundAgent.modelRefused', {}, request.headers?.['accept-language']) } : {}),
         ...(memoryBudget ? { memoryBudget } : {}),
+        ...(settings?.backgroundAgentUnknown?.() ? { backgroundAgentNotice: message('backgroundAgent.unknownHarness', {}, request.headers?.['accept-language']) } : {}),
       })
     }
     if (url.pathname === '/api/settings/rateLimitFallback') {

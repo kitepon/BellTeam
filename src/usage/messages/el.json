@@ -148,5 +148,7 @@
   "feature.openCodeCredit.guide.3": "Επικολλήστε το κλειδί στο πεδίο παρακάτω και ενεργοποιήστε τη ρύθμιση.",
   "feature.openCodeCredit.guide.4": "Το AI κάθε μέλους που χρησιμοποιεί μοντέλο με κλειδί API μπορεί να διαβάσει αυτό το κλειδί. Χρησιμοποιήστε ένα κλειδί αποκλειστικά για το BellTeam.",
   "feature.openCodeCredit.guide.link": "Δημιουργία κλειδιού API στο Google AI Studio",
-  "opencode.noAnswer": "Το Gemini δεν απάντησε. Ίσως λειτουργήσει άλλο μοντέλο. Η απάντηση της Google:"
+  "opencode.noAnswer": "Το Gemini δεν απάντησε. Ίσως λειτουργήσει άλλο μοντέλο. Η απάντηση της Google:",
+  "onboarding.openCodeSignIn": "Για να χρησιμοποιήσετε το OpenCode, αποθηκεύστε ένα κλειδί Gemini API ή συνδεθείτε με Google στη δοκιμή του Google AI Ultra. Αν δεν βλέπετε κουμπί για αυτό, ενημερώστε την εφαρμογή.",
+  "backgroundAgent.unknownHarness": "Αυτή η έκδοση δεν γνωρίζει την AI που επιλέχθηκε για τον πράκτορα παρασκηνίου. Επιλέξτε ξανά τον πράκτορα παρασκηνίου."
 }

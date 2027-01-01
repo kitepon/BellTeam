@@ -148,5 +148,7 @@
   "feature.openCodeCredit.guide.3": "Collez la clé dans le champ ci-dessous et activez le réglage.",
   "feature.openCodeCredit.guide.4": "L'IA de tout membre qui utilise un modèle avec clé API peut lire cette clé. Utilisez une clé réservée à BellTeam.",
   "feature.openCodeCredit.guide.link": "Créer une clé API dans Google AI Studio",
-  "opencode.noAnswer": "Gemini n’a pas répondu. Un autre modèle pourrait fonctionner. Réponse de Google :"
+  "opencode.noAnswer": "Gemini n’a pas répondu. Un autre modèle pourrait fonctionner. Réponse de Google :",
+  "onboarding.openCodeSignIn": "Pour utiliser OpenCode, enregistrez une clé API Gemini ou connectez-vous avec Google à l’essai de Google AI Ultra. Si vous ne voyez aucun bouton pour le faire, mettez cette application à jour.",
+  "backgroundAgent.unknownHarness": "Cette version ne connaît pas l’IA choisie pour l’agent en arrière-plan. Choisissez de nouveau l’agent en arrière-plan."
 }

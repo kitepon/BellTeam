@@ -4,13 +4,23 @@ import { authUi } from './auth-ui.mjs'
 import guide from '../config/setup-guide.json' with { type: 'json' }
 import { message } from './usage/messages.mjs'
 import { cliNotice } from './usage/harness-cli-notice.mjs'
+import { HARNESS_TABLE } from './members/harness-table.mjs'
 import { createRunner } from './diagrams/runner.mjs'
 import setupMachine from './setup.machine.json' with { type: 'json' }
 
-// The one id -> Aiterm kind table (onboarding and settings share it). HARNESS is the four that need no host probe; antigravity is offered only when host `agy` exists.
-export const HARNESS_KIND = { claude: 'claude-code', codex: 'codex-cli', grok: 'grok-cli', cursor: 'cursor-cli', antigravity: 'antigravity-cli' }
-export const HARNESS = Object.fromEntries(Object.entries(HARNESS_KIND).filter(([id]) => id !== 'antigravity'))
-export const HARNESSES = Object.entries({ claude: 'Claude', codex: 'Codex', grok: 'Grok', cursor: 'Cursor', antigravity: 'Antigravity' }).map(([id, name]) => ({ id, name }))
+// First setup offers the table's rows that run a CLI. A probedByParent one is offered only once the parent's probe answered.
+const OFFERED = Object.entries(HARNESS_TABLE).filter(([, row]) => row.runsCli)
+export const HARNESS_KIND = Object.fromEntries(OFFERED.map(([id, row]) => [id, row.aiterm.cli]))
+export const HARNESS = Object.fromEntries(Object.entries(HARNESS_KIND).filter(([id]) => !HARNESS_TABLE[id].probedByParent))
+export const HARNESSES = OFFERED.map(([id, { name }]) => ({ id, name }))
+export const PROBED_BY_PARENT = OFFERED.filter(([, row]) => row.probedByParent).map(([id]) => id)
+// readyBySetting (the paid API key): the named setting is on and holds a key. The key itself is not kept.
+export const settingReady = settings => harness => {
+  const id = HARNESS_TABLE[harness]?.readyBySetting
+  if (!id) return false
+  try { const value = settings().configuration(id); return value?.enabled === true && Boolean(value.apiKey) } catch { return false }
+}
+const READY = { status: 'authenticated', url: null, user_code: null, input_required: false, message: null, session_id: null, auth_ui: authUi({ status: 'authenticated', message: null }, null) }
 // HarnessAuth errors that the setup routes have always answered under a SETUP_ code.
 const SETUP_CODE = { HARNESS_AUTH_NOT_RUNNING: ['SETUP_AUTH_NOT_RUNNING', 'onboarding.authNotRunning'], HARNESS_AUTH_RESPONSE_UNCONFIRMED: ['SETUP_AUTH_RESPONSE_UNCONFIRMED', 'auth.responseUnconfirmed'],
   HARNESS_AUTH_RESPONSE_INVALID: ['SETUP_AUTH_RESPONSE_INVALID', 'auth.responseInvalid'] }
@@ -21,8 +31,9 @@ export class OnboardingError extends Error {
 }
 
 export class Onboarding {
-  constructor({ root, path = join(root, 'shared/onboarding.json'), bots, auth, subscriptions, startConversation, projectFiles = null, cli = null }) {
+  constructor({ root, path = join(root, 'shared/onboarding.json'), bots, auth, subscriptions, startConversation, projectFiles = null, cli = null, ready = () => false }) {
     this.cli = cli
+    this.ready = ready
     this.driver = auth // the one auth driver (HarnessAuth); this class keeps only the setup state
     this.path = path
     this.bots = bots
@@ -46,7 +57,9 @@ export class Onboarding {
 
   async initialize({ readOnly = false } = {}) {
     try {
-      const state = JSON.parse(await readFile(this.path, 'utf8'))
+      const { addedHarness, ...state } = JSON.parse(await readFile(this.path, 'utf8'))
+      // An id older versions refuse is saved beside harness:null (save()).
+      if (addedHarness !== undefined) state.harness = addedHarness
       if (state.schema !== 'bellteam.onboarding.v1' || (state.harness !== null && !Object.hasOwn(HARNESS_KIND, state.harness))
         || typeof state.started !== 'boolean' || typeof state.complete !== 'boolean'
         || !(state.guideBotId === null || typeof state.guideBotId === 'string')
@@ -67,22 +80,23 @@ export class Onboarding {
     const install = id => this.cli?.view(id) ?? null, chosen = this.state.harness ? install(this.state.harness) : null
     return {
       phase: this.phase() === 'complete' ? 'ready' : this.phase(),
-      harness: this.state.harness, harnesses: HARNESSES.filter(item => item.id !== 'antigravity' || install(item.id)).map(item => install(item.id) ? { ...item, install: install(item.id) } : item), guideBotId: this.state.guideBotId,
+      harness: this.state.harness, harnesses: HARNESSES.filter(item => !HARNESS_TABLE[item.id].probedByParent || install(item.id)).map(item => install(item.id) ? { ...item, install: install(item.id) } : item), guideBotId: this.state.guideBotId,
       ...(chosen ? { install: chosen } : {}),
+      ...(this.terms() && !this.state.started ? { startTerms: message(this.terms()) } : {}),
       complete: this.state.complete, auth: this.auth,
     }
   }
 
   status() {
     return this.change(async () => {
-      if (this.state.harness && !this.state.started) { if (this.absent()) this.blockAuth(); else await this.take(this.driver.status(this.state.harness, this.target())) }
+      if (this.state.harness && !this.state.started) { if (this.absent()) this.blockAuth(); else await this.readAuth() }
       return this.snapshot()
     })
   }
 
   select(harness) {
     return this.change(async () => {
-      if (!Object.hasOwn(HARNESS_KIND, harness) || harness === 'antigravity' && !this.cli?.view('antigravity'))
+      if (!Object.hasOwn(HARNESS_KIND, harness) || HARNESS_TABLE[harness].probedByParent && !this.cli?.view(harness))
         throw new OnboardingError('SETUP_HARNESS_INVALID', 400, message('onboarding.harnessInvalid'))
       if (!this.takes('SELECT')) throw new OnboardingError('SETUP_ALREADY_STARTED', 409, message('onboarding.alreadyStarted'))
       if (this.state.authSession) await this.driver.cancel(this.state.harness, this.target())
@@ -95,8 +109,30 @@ export class Onboarding {
       this.state.guideBotId = bot.id
       await this.save()
       // a451: the AI is not on this server yet; the first step is to install it (install()), the login follows.
-      if (this.absent()) { this.blockAuth(); return this.snapshot() }
-      await this.take(this.driver.start(harness, { ...this.target(), relogin: false }))
+      if (this.absent()) this.blockAuth()
+      else await this.signIn()
+      return this.snapshot()
+    })
+  }
+
+  // A sign-in with terms never starts by itself: authStart() starts it once they are agreed.
+  terms() { return HARNESS_TABLE[this.state.harness]?.signInTerms ?? null }
+  async signIn() {
+    if (this.terms()) await this.readAuth()
+    else await this.take(this.driver.start(this.state.harness, { ...this.target(), relogin: false }))
+  }
+  // The saved key is enough while no sign-in runs; without either, the blocked sentence names both ways.
+  async readAuth() {
+    if (this.ready(this.state.harness) && !this.state.authSession) { this.auth = READY; return }
+    await this.take(this.driver.status(this.state.harness, this.target()))
+    if (this.terms() && !this.state.authSession && this.auth.status === 'blocked') this.blocked(message('onboarding.openCodeSignIn'))
+  }
+
+  authStart() {
+    return this.change(async () => {
+      if (!this.terms() || this.state.started) throw new OnboardingError('SETUP_AUTH_NOT_RUNNING', 409, message('onboarding.authNotRunning'))
+      if (this.absent()) this.blockAuth()
+      else await this.take(this.driver.start(this.state.harness, { ...this.target(), relogin: false }))
       return this.snapshot()
     })
   }
@@ -124,11 +160,13 @@ export class Onboarding {
     return wrapped
   }
 
-  // A stored Antigravity choice on a host without agy (or before it was probed) can only show the install notice, never a login.
-  absent() { const harness = this.state.harness; return Boolean(harness && (this.cli?.absent(harness) || harness === 'antigravity' && !this.cli?.view(harness))) }
+  // A stored choice of a parent-probed AI that is not there (or not probed yet) can only show the install notice, never a login.
+  absent() { const harness = this.state.harness; return Boolean(harness && (this.cli?.absent(harness) || HARNESS_TABLE[harness].probedByParent && !this.cli?.view(harness))) }
   // Same closed shape as an Aiterm receipt, so a client that does not know `install` still shows one plain sentence and no wrong button.
   blockAuth() {
-    const notice = this.cli?.notice(this.state.harness) ?? cliNotice(this.state.harness, 'not_installed')
+    this.blocked(this.cli?.notice(this.state.harness) ?? cliNotice(this.state.harness, 'not_installed'))
+  }
+  blocked(notice) {
     this.auth = { status: 'blocked', url: null, user_code: null, input_required: false, message: notice, session_id: null, auth_ui: authUi({ status: 'blocked', message: notice }, null) }
   }
 
@@ -142,7 +180,7 @@ export class Onboarding {
     return this.change(async () => {
       if (this.state.harness !== harness || this.state.started) return this.snapshot()
       if (this.cli.absent(harness)) this.blockAuth()
-      else if (!this.state.authSession) await this.take(this.driver.start(harness, { ...this.target(), relogin: false }))
+      else if (!this.state.authSession) await this.signIn()
       return this.snapshot()
     })
   }
@@ -161,7 +199,9 @@ export class Onboarding {
       if (this.state.started) return this.snapshot()
       if (!this.state.harness || !this.state.guideBotId) throw new OnboardingError('SETUP_HARNESS_REQUIRED', 409, message('onboarding.harnessRequired'))
       // status closes a running login terminal once the official CLI reports authenticated (HarnessAuth.observe).
-      await this.take(this.driver.status(this.state.harness, this.target()))
+      // The saved key wins over a trial sign-in left running.
+      if (this.ready(this.state.harness) && this.state.authSession) { await this.driver.cancel(this.state.harness, this.target()); this.state.authSession = null }
+      await this.readAuth()
       if (this.auth.status !== 'authenticated') throw new OnboardingError('SETUP_AUTH_REQUIRED', 409, this.auth.message || message('onboarding.authRequired'))
       const bot = this.bots.get(this.state.guideBotId)
       if (!bot) throw new OnboardingError('SETUP_GUIDE_MISSING', 500, message('onboarding.guideMissing'))
@@ -196,7 +236,9 @@ export class Onboarding {
   change(run) { const result = this.pending.then(run, run); this.pending = result; return result }
   async save() {
     await mkdir(dirname(this.path), { recursive: true })
-    await writeFile(this.path + '.tmp', JSON.stringify({ schema: 'bellteam.onboarding.v1', ...this.state }) + '\n', { mode: 0o600 })
+    // Older versions refuse an unknown harness value and lose the module after a rollback; they ignore an added field.
+    const added = HARNESS_TABLE[this.state.harness]?.olderUsageRefusesId ? { harness: null, addedHarness: this.state.harness } : {}
+    await writeFile(this.path + '.tmp', JSON.stringify({ schema: 'bellteam.onboarding.v1', ...this.state, ...added }) + '\n', { mode: 0o600 })
     await rename(this.path + '.tmp', this.path)
   }
 }

@@ -148,5 +148,7 @@
   "feature.openCodeCredit.guide.3": "將金鑰貼到下方欄位，然後開啟設定。",
   "feature.openCodeCredit.guide.4": "使用 API 金鑰模型的任何成員，其 AI 都能讀取此金鑰。請使用 BellTeam 專用的金鑰。",
   "feature.openCodeCredit.guide.link": "在 Google AI Studio 建立 API 金鑰",
-  "opencode.noAnswer": "Gemini 沒有回覆。換一個模型或許可以。Google 的回覆："
+  "opencode.noAnswer": "Gemini 沒有回覆。換一個模型或許可以。Google 的回覆：",
+  "onboarding.openCodeSignIn": "若要使用 OpenCode，請儲存 Gemini API 金鑰，或用 Google 帳戶登入 Google AI Ultra 試用版。如果看不到相應的按鈕，請更新此應用程式。",
+  "backgroundAgent.unknownHarness": "此版本不認識為背景代理程式選擇的 AI。請重新選擇背景代理程式。"
 }

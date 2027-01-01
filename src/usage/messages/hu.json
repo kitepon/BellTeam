@@ -148,5 +148,7 @@
   "feature.openCodeCredit.guide.3": "Illessze be a kulcsot az alábbi mezőbe, majd kapcsolja be a beállítást.",
   "feature.openCodeCredit.guide.4": "Ezt a kulcsot minden API-kulcsos modellt használó tag AI-ja el tudja olvasni. Használjon kizárólag a BellTeam számára létrehozott kulcsot.",
   "feature.openCodeCredit.guide.link": "API-kulcs létrehozása a Google AI Studio felületén",
-  "opencode.noAnswer": "A Gemini nem válaszolt. Lehet, hogy egy másik modell működik. A Google válasza:"
+  "opencode.noAnswer": "A Gemini nem válaszolt. Lehet, hogy egy másik modell működik. A Google válasza:",
+  "onboarding.openCodeSignIn": "Az OpenCode használatához mentsen el egy Gemini API-kulcsot, vagy jelentkezzen be Google-fiókkal a Google AI Ultra próbaverziójába. Ha ehhez nem lát gombot, frissítse ezt az alkalmazást.",
+  "backgroundAgent.unknownHarness": "Ez a verzió nem ismeri a háttérügynöknek választott MI-t. Válassza ki újra a háttérügynököt."
 }
