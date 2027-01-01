@@ -2,7 +2,7 @@
 
 担当：ネオン（`bot-208dcbab`）。Androidクライアント（task a350）。
 
-製品図の正本は[Androidアーキテクチャ](../../../android-architecture.md)。Avalonia画面（Linux版の画面部品をリンクして共用）/共通部品`windows/BellTeam.Core`（所有はアニス）/端末設定・認証と共通入口へ辿る。内部図は製品担当が維持し、ここへ複製しない。
+図の正本は[module.c4](module.c4)、決まりは[Androidアーキテクチャ](../../../android-architecture.md)。Avalonia画面（Linux版の画面部品をリンクして共用）/共通部品`windows/BellTeam.Core`（所有はアニス）/端末設定・認証と共通入口へ辿る。
 
 本体接続はHTTP APIとSSE。連絡はBellTeamの直接会話を使う。画面・文言・操作の流れはMac版に揃える（Owner 2026-11-17、全プラットフォーム同一仕様）。
 
@@ -11,7 +11,7 @@
 
 ## アカウントの関門・子端末の取り消し・鍵穴（2026-12-13 UX修理 u08）
 
-契約の入口と出口（詳細な図は[Androidアーキテクチャ](../../../android-architecture.md)）。
+契約の入口と出口（流れの図は[module.c4](module.c4)）。
 - **起動順とAI利用の門：** [modules/linux](../linux/README.md)の表（LinuxとAndroid共通）。
 - **登録の読み取りと取り消し（F9、契約1.76 §11.12）：** 入口は本体の `/api/device-roles`（`keys/accept`・`keys/me`・`keys/start`）。状態の所有者は`AccountStore`（`pending-add.json`、親の開始待ち`start-parent`）。読み取りは`DeviceRoleCard.ReadEntryAsync`の1つで、本体接続の同期・役割カード・Linux版が共有する。読み取りは、本人の親ボタンが待たせた開始のほかには入口を作らない。保留の add が二度と通らない答え（`time_off`・`add_used`・`add_invalid`・`add_not_yours`・`signer_not_parent`）なら add を消し、最初の画面へ戻る時はその理由を一度だけ出す。それ以外の失敗は add を残して次の接続で送る。サインアウトとアカウント削除でも add を消す。
 
@@ -49,18 +49,7 @@ A presentation rule inside `PhoneShell`. It adds no screen, port, stored value o
 
 **State.** Both widths share the shell's existing state: which page is over the list (`detail`, [phone-detail.machine.json](../../../../android/BellTeam.Android/phone-detail.machine.json), Back included), the page stack, the sheet and gallery layers, and the startup phase. The width class only decides placement.
 
-```mermaid
-flowchart LR
-  size[Shell size change] --> rule{SmallestScreenWidthDp >= 600}
-  rule -->|no| one[One column: the list, or the detail over it]
-  rule -->|yes| two[Two columns]
-  two --> side[Left: conversation list<br/>width = 40% clamped to 280–340 dp<br/>search, settings gear, entry chips, rows]
-  two --> pane[Right: welcome, conversation, settings,<br/>or a page of the stack]
-  one --> ws[Workspace: unchanged]
-  side --> ws
-  pane --> ws
-  over[Startup gate, sheets, gallery, deletion result, member editor page] -->|cover both columns| two
-```
+**Columns.** Two columns: the conversation list on the left (40% of the width, clamped to 280–340 dp: search, settings gear, entry chips, rows); welcome, conversation, settings or a page of the stack on the right. The workspace is the same in both widths. Startup gate, sheets, gallery, deletion result and the member editor cover both columns.
 
 | Surface | One column (phone, as today) | Two columns |
 |---|---|---|

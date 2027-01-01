@@ -1,18 +1,131 @@
 model {
   android = external 'Androidアプリ' {
-    description 'Androidクライアント'
-    p_public = port 'public'
+    description 'Android client. Its screens are the Linux app parts, compiled into this app, in the shape of a phone or tablet'
+
+    shell = part 'Phone shell: startup, pages, connection' { metadata { source ['android/BellTeam.Android/AccessLogin.cs', 'android/BellTeam.Android/AndroidApp.cs', 'android/BellTeam.Android/BellTeam.Android.csproj', 'android/BellTeam.Android/AndroidCjkFonts.cs', 'android/BellTeam.Android/App.cs', 'android/BellTeam.Android/HomeSessionsCard.cs', 'android/BellTeam.Android/KeystoreSessionTokenStore.cs', 'android/BellTeam.Android/MainActivity.cs', 'android/BellTeam.Android/PhoneSettingsPage.cs', 'android/BellTeam.Android/PhoneShell.cs', 'android/BellTeam.Android/ShareIntake.cs', 'android/BellTeam.Android/WindowShim.cs', 'android/BellTeam.Android/WorkspacePanelPage.cs', 'android/BellTeam.Android/Text/', 'android/BellTeam.Android/phone-detail.machine.json'] } }
+    account = part 'Account: sign-in, purchase, device roles, approval of another device' { metadata { source ['android/BellTeam.Android/AccountCard.cs', 'android/BellTeam.Android/AccountGate.cs', 'android/BellTeam.Android/AccountStore.cs', 'android/BellTeam.Android/AndroidApprovalBoxDevice.cs', 'android/BellTeam.Android/ApprovePanel.cs', 'android/BellTeam.Android/JoinLink.cs', 'android/BellTeam.Android/ProviderChoice.cs'] } }
+    push = part 'Push notifications' { metadata { source 'android/BellTeam.Android/PushNotifications.cs' } }
+    packaging = part 'Build, package and native library' { metadata { source ['android/build-release.sh', 'android/fetch-approval-box-client.sh', 'android/fetch-login-billing.sh', 'android/native/'] } }
+    checks = part 'Emulator test' { metadata { source 'android/test-room-avatar-navigation.py' } }
+
+    settings = store 'settings.json: saved server address and language'
+    session = store 'session tokens, sealed by the Android Keystore'
+    registration = store 'push token last registered'
+    access = store 'Cloudflare Access cookie (WebView cookie store)'
   }
 
-  android -[calls]-> linux.p_shared
-  android -[unclassified]-> integration.p_http_sse
-  android -[unclassified]-> web.p_ratchet_rules_api
-  android -[unclassified]-> workspace.p_workspace_panel
+  android.shell -[calls]-> android.account
+  android.shell -[calls]-> android.push
+  android.push -[calls]-> android.shell
+  android.account -[calls]-> android.shell
+  android.shell -[calls]-> linux.p_shared
+  android.account -[calls]-> linux.p_shared
+  android.push -[calls]-> linux.p_shared
+  android.shell -[calls]-> windows.p_public
+  android.account -[calls]-> windows.p_public
+  android.push -[calls]-> windows.p_public
+
+  android.shell -[wire]-> integration.p_http_sse 'BellTeam server HTTP and SSE (through Core BellApi)' { metadata { caller 'android/BellTeam.Android/PhoneShell.cs#PhoneShell.ConnectAsync' callee 'src/http-server.mjs#createBellTeamServer' } }
+  android.shell -[wire]-> integration.p_http_sse '/api/session after the Access login' { metadata { caller 'android/BellTeam.Android/AccessLogin.cs#AccessLoginPage.CheckAsync' callee 'src/http-server.mjs#createBellTeamServer' } }
+  android.shell -[wire]-> workspace.p_workspace_panel 'workspace panel in the system WebView, opened with the one-time ticket' { metadata { caller 'android/BellTeam.Android/WorkspacePanelPage.cs#WorkspacePanelPage' callee 'src/workspace/http-api.mjs#createWorkspacePublicRoutes' } }
+  android.shell -[wire]-> system.p_internet 'Cloudflare Access sign-in in the system WebView' { metadata { caller 'android/BellTeam.Android/AccessLogin.cs#AccessLoginPage' } }
+  android.shell -[wire]-> system.p_programs 'system browser and other apps (ACTION_VIEW)' { metadata { caller 'android/BellTeam.Android/PhoneShell.cs#PhoneShell' } }
+  android.shell -[wire]-> system.p_programs 'ACTION_VIEW: a join code opened in the app on this phone' { metadata { caller 'android/BellTeam.Android/MainActivity.cs#MainActivity.OnCreate' } }
+  android.shell -[wire]-> system.p_programs 'system file picker: attachments and conversation export' { metadata { caller 'android/BellTeam.Android/PhoneShell.cs#PhoneShell.AttachAsync' } }
+  android.push -[wire]-> usage.p_http '/api/notifications/android: register and take back the FCM token' { metadata { caller 'android/BellTeam.Android/PushNotifications.cs#PushRegistration.PostAsync' callee 'src/usage/http-api.mjs#createUsageApi' } }
+  android.push -[wire]-> system.p_internet 'Firebase Cloud Messaging: device token and messages' { metadata { caller 'android/BellTeam.Android/PushNotifications.cs#PushRegistration.RegisterAsync' } }
+  android.push -[wire]-> system.p_programs 'Android notification manager' { metadata { caller 'android/BellTeam.Android/PushNotifications.cs#BellPushService.OnMessageReceived' } }
+  android.account -[wire]-> usage.p_deviceroles '/api/device-roles through login-billing Keyholes' { metadata { caller 'android/BellTeam.Android/AccountStore.cs#AccountStore.RoleOperations' callee 'src/usage/device-roles.mjs#createDeviceRoleApi' } }
+  android.account -[wire]-> system.p_internet 'login-billing Android: Google and Apple sign-in, Google Play purchase, the other phone on the LAN' { metadata { caller 'android/BellTeam.Android/AccountStore.cs#AccountStore' } }
+  android.account -[wire]-> system.p_programs 'Google code scanner (Play services)' { metadata { caller 'android/BellTeam.Android/ApprovePanel.cs#ApprovePanel.ScanAsync' } }
+  android.account -[wire]-> approval-box.p_connector_v1_http 'child join of this phone: keys on /v1 through login-billing' { metadata { caller 'android/BellTeam.Android/AndroidApprovalBoxDevice.cs#AndroidChildJoinForm' } }
+  android.packaging -[wire]-> system.p_internet 'gh release download of the pinned LoginBilling packages' { metadata { caller 'android/fetch-login-billing.sh' } }
+  android.packaging -[wire]-> system.p_internet 'gh release download of the pinned Approval Box client package' { metadata { caller 'android/fetch-approval-box-client.sh' } }
+  android.checks -[wire]-> system.p_programs 'adb drives a disposable emulator' { metadata { caller 'android/test-room-avatar-navigation.py#main' } }
+
+  android.shell -[writes]-> android.settings { metadata { caller 'android/BellTeam.Android/PhoneShell.cs#PhoneShell.ConnectToAddress' } }
+  android.shell -[writes]-> android.session { metadata { caller 'android/BellTeam.Android/KeystoreSessionTokenStore.cs#KeystoreSessionTokenStore.Save' } }
+  android.push -[writes]-> android.registration { metadata { caller 'android/BellTeam.Android/PushNotifications.cs#PushRegistration.PostAsync' } }
+  android.shell -[writes]-> android.access { metadata { caller 'android/BellTeam.Android/AccessLogin.cs#AccessSession.SignOut' } }
 }
 
 views {
   view android_function of android {
     title 'Androidアプリ'
     include *, * -> android, android -> *
+  }
+
+  dynamic view android_input {
+    title 'Input, send and live updates'
+    android.shell -> linux 'taps, text, Back: the shared screens and rows (conversation list, message cards, composer)'
+    android.shell -> windows 'connect, select, send, stop, load older (Workspace and each Api)'
+    android.shell -> integration.p_http_sse 'HTTP requests and the SSE stream; writes are never resent on their own'
+    android.shell <- integration.p_http_sse 'JSON and events'
+    android.shell <- linux 'a tap on a sender avatar in a room: PhoneShell.Select opens that DM'
+  }
+
+  dynamic view android_connect {
+    title 'Connect: saved address and logins'
+    android.shell -> android.settings 'server address; ServerOrigin refuses a bad one before anything is saved'
+    android.shell -> integration.p_http_sse 'connect on start when an address is saved'
+    android.shell -> system.p_internet 'a server behind Cloudflare Access: sign in inside the WebView'
+    android.shell -> integration.p_http_sse 'CF_Authorization copied into the HTTP cookie container, /api/session'
+    android.shell -> android.access 'sign-out empties the cookie store'
+    android.shell -> android.session 'a server with its own code login: the token, sealed by the Keystore'
+  }
+
+  dynamic view android_background {
+    title 'Foreground, background and push'
+    android.push -> usage.p_http 'FCM token with the connected server; taken back before sign-out or a server change'
+    android.push -> android.registration 'token that was registered'
+    android.push -> system.p_internet 'FCM token; messages arrive while the app is open (the system shows them when it is closed)'
+    android.push -> system.p_programs 'notification, unless it is for the conversation on screen'
+    android.push -> android.shell 'a tap: PushRouter opens the room or member once connected'
+    android.shell -> windows 'background: the event stream closes; resume reads the list again and reopens it'
+  }
+
+  dynamic view android_account {
+    title 'Account: sign-in, purchase and letting another device in'
+    android.shell -> android.account 'account gate before any server on a first start; account card in Settings'
+    android.account -> system.p_internet 'own Play purchase, purchase sheet, Google or Apple sign-in, QR request and its answer on the LAN'
+    android.account -> system.p_programs 'read the QR of another device with the code scanner, or take a pasted code'
+    android.account -> system.p_internet 'after the person agrees: this phone sends its own Play purchase straight to that device'
+    android.shell -> android.account 'a join or return link that opened the app (kept two minutes)'
+  }
+
+  dynamic view android_device_roles {
+    title 'Device roles on the server'
+    android.shell -> android.account 'every authenticated connection and the role card'
+    android.account -> usage.p_deviceroles 'keys/accept, keys/me, keys/start, keys/others, signed with the Keystore key'
+    android.account <- usage.p_deviceroles 'role, or not_signed_in'
+    android.account -> android.shell 'a removed device with no purchase returns to the first screen'
+  }
+
+  dynamic view android_approvals {
+    title '決裁箱'
+    android.shell -> linux 'the shared 決裁箱 screens over Kitepon.ApprovalBox.Client'
+    android.account -> approval-box.p_connector_v1_http 'this phone joins as a child device (QR or join code), apart from the BellTeam account'
+    android.shell -> android.account 'account deletion also signs out of 決裁箱'
+  }
+
+  dynamic view android_handoff {
+    title 'Files, links and the workspace panel'
+    android.shell -> system.p_programs 'pick files to attach (copied to the cache first) or where to save an exported conversation'
+    android.shell -> system.p_programs 'open a link in the system browser'
+    android.shell -> workspace.p_workspace_panel 'panel page in the system WebView; links to other sites leave for the browser'
+    android.shell -> linux 'text shared from another app (kept two minutes): the 共有 destination sheet'
+  }
+
+  dynamic view android_keyboard {
+    title 'Soft keyboard inset'
+    android.shell -> system.p_programs 'listen to the input pane and safe-area changes'
+    android.shell <- system.p_programs 'Android 15+: Open lifts the page by the keyboard height, Closed gives it back; a safe-area change only drops the lift; the focused field is then scrolled into view'
+  }
+
+  dynamic view android_build {
+    title 'Build and release'
+    android.packaging -> system.p_internet 'pinned LoginBilling and Approval Box client packages, checked by SHA-256'
+    android.shell -> windows 'compiled with Core'
+    android.shell -> linux 'compiled with the linked Linux screens; signed AAB for Google Play'
   }
 }
