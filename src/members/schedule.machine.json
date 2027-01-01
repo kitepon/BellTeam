@@ -1,0 +1,64 @@
+{
+  "id": "schedule",
+  "version": "1",
+  "initial": "enabled",
+  "states": {
+    "enabled": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The saved enabled=true of a clock schedule (once, cron, interval_days, interval_hours). A repeating one stays here until someone stops or removes it; a waiting one (connect or notify=result) saved before the deadline rule can have no end of its own.",
+      "on": {
+        "CLAIMED": {
+          "target": "enabled",
+          "description": "repeating only: claimDue consumed the due time, or the AI-stop resume skipped it"
+        },
+        "CONSUMED": {
+          "target": "disabled",
+          "description": "once only: claimDue disables before dispatch"
+        },
+        "STOPPED": {
+          "target": "disabled",
+          "description": "the scheduler settled a connected schedule (exit 0, failure) or the deadline of a waiting one passed"
+        },
+        "EDIT_ON": {
+          "target": "enabled",
+          "description": "update that keeps enabled=true"
+        },
+        "EDIT_OFF": {
+          "target": "disabled",
+          "description": "update with enabled=false"
+        },
+        "REMOVE": {
+          "target": "removed",
+          "description": "remove_schedule / DELETE, Bot removal, or the connected task ended at a run"
+        }
+      }
+    },
+    "disabled": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "enabled=false. Removed by the 03:00 JST maintenance 24 h after its run or deadline; one stopped by an editor with neither stays until removed. Run-now still runs it without changing this.",
+      "on": {
+        "EDIT_ON": {
+          "target": "enabled"
+        },
+        "EDIT_OFF": {
+          "target": "disabled"
+        },
+        "REARM": {
+          "target": "enabled",
+          "description": "the scheduler undoes its own disable: the lane notice failed, or a once was claimed and AI stop arrived before anything was sent"
+        },
+        "REMOVE": {
+          "target": "removed",
+          "description": "remove_schedule / DELETE, Bot removal, task ended, or 03:00 maintenance"
+        }
+      }
+    },
+    "removed": {
+      "type": "final"
+    }
+  }
+}
