@@ -2,6 +2,8 @@ import { EventEmitter } from 'node:events'
 import { mkdir, readFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { writeAtomic } from './json-file.mjs'
+import seatApproval from './seat-approval.machine.json' with { type: 'json' }
+import { createRunner } from './diagrams/runner.mjs'
 
 // seat-approval-to-abx (execution/seat-approvals.md): a seat blocked on a tool-approval prompt reaches the Owner, as an Approval Box card
 // when the body's own QR-paired connector has a token (Delta's contract #2538), and always as an entry inside BellTeam. One record per prompt occurrence; every front answers through
@@ -24,6 +26,13 @@ const REASON = {
 // A bound row is the profile's own codex/ACP machine seat; an unbound row is the legacy `claude-machine` line, which also serves a fallback session of any profile (machine-stream.md).
 const rowHarness = (bot, row) => row.bound === true ? bot.harness : 'claude'
 const failure = (code, status) => Object.assign(new Error(code), { code, status })
+
+// The state is the record's saved status; the machine only gives the next one.
+function next(status, type) {
+  const runner = createRunner(seatApproval, { saved: { id: seatApproval.id, version: seatApproval.version, value: status, timers: [] } })
+  runner.send({ type })
+  return runner.value
+}
 
 // shortcut: a pattern list, not a parser; extend when a real token shape leaks, the card is stored by Approval Box.
 const SECRET = [
@@ -77,8 +86,8 @@ export function createSeatApprovals({ path, bots, transport, machineStream = nul
   const withdraw = (record, reason) => record.decisionId && decisions
     ? decisions.cancel(record.decisionId, reason).catch(() => {}) : Promise.resolve()
 
-  async function close(record, status, answeredBy, reason) {
-    Object.assign(record, { status, ...(answeredBy ? { answeredBy } : {}) })
+  async function close(record, event, answeredBy, reason) {
+    Object.assign(record, { status: next(record.status, event), ...(answeredBy ? { answeredBy } : {}) })
     await save()
     if (answeredBy !== 'card') await withdraw(record, reason)
     changed(record.botId)
@@ -117,7 +126,7 @@ export function createSeatApprovals({ path, bots, transport, machineStream = nul
       : inspected.promptDigest.replace(/[^a-zA-Z0-9_-]/gu, '').slice(0, 16)
     const record = { id: `sa-${bot.id}-${digestKey}-${Math.floor(firstSeen / 1000)}`, botId: bot.id, harness: inspected.streamRow ? rowHarness(bot, inspected.streamRow) : bot.harness,
       digest: inspected.promptDigest, ...(inspected.streamRequestId ? { streamRequestId: inspected.streamRequestId } : {}),
-      firstSeen, facts: factsOf(bot, inspected), status: 'open', decisionId: null }
+      firstSeen, facts: factsOf(bot, inspected), status: seatApproval.initial, decisionId: null }
     records.push(record)
     await save()
     changed(bot.id)
@@ -156,19 +165,19 @@ export function createSeatApprovals({ path, bots, transport, machineStream = nul
     if (row) {
       const digest = `stream:${row.id}`
       if (current?.digest === digest) return refreshCurrent(current, bot)
-      if (current) await close(current, 'gone', null, '席の権限の確認が、別のものに替わりました。')
+      if (current) await close(current, 'GONE', null, '席の権限の確認が、別のものに替わりました。')
       return open(bot, { status: 'approval_required', promptDigest: digest, streamRequestId: row.id, streamRow: row })
     }
     if (!SCREEN_APPROVAL_HARNESSES.has(bot.harness)) {
-      return current && close(current, 'gone', null, '席の権限の確認が、もうありません。')
+      return current && close(current, 'GONE', null, '席の権限の確認が、もうありません。')
     }
     // A seat that no longer exists has no prompt (live 11/28: a closed seat kept its card open, the stream still listed the request as pending); any other failure is "Aiterm did not answer".
     const inspected = !running ? null : !running.has(bot.id) ? { status: 'none' }
       : await transport.screenApproval(bot, { action: 'inspect', running: true }).catch(error => error?.code === 'SCREEN_SEAT_ABSENT' ? { status: 'none' } : null)
     if (!inspected) return // Aiterm did not answer: the record stays as it is, the next tick looks again
-    if (inspected.status !== 'approval_required') return current && close(current, 'gone', null, '席の権限の確認が、もうありません。')
+    if (inspected.status !== 'approval_required') return current && close(current, 'GONE', null, '席の権限の確認が、もうありません。')
     if (current?.digest === inspected.promptDigest) return refreshCurrent(current, bot)
-    if (current) await close(current, 'gone', null, '席の権限の確認が、別のものに替わりました。')
+    if (current) await close(current, 'GONE', null, '席の権限の確認が、別のものに替わりました。')
     return open(bot, inspected)
   }
 
@@ -184,25 +193,25 @@ export function createSeatApprovals({ path, bots, transport, machineStream = nul
 
   async function respond(record, decision, by, { closeReason = 'BellTeamの画面で答えられました。', message } = {}) {
     const bot = bots.get(record.botId)
-    if (!bot) { await close(record, 'gone', null, 'Botが見つかりません。'); throw failure('SEAT_APPROVAL_CLOSED', 409) }
+    if (!bot) { await close(record, 'GONE', null, 'Botが見つかりません。'); throw failure('SEAT_APPROVAL_CLOSED', 409) }
     const streamId = record.streamRequestId
     if (streamId && typeof machineStream?.answer === 'function') {
       try {
         await machineStream.answer(streamId, { decision: decision === 'approve_once' ? 'allow' : 'deny', ...(message ? { message } : {}) })
       } catch (error) {
         if (!['REQUEST_NOT_PENDING', 'SEAT_REQUEST_CLOSED', 'SEAT_REQUEST_NOT_FOUND'].includes(error?.code)) throw error
-        await close(record, 'gone', null, '席の権限の確認が、もうありません。')
+        await close(record, 'GONE', null, '席の権限の確認が、もうありません。')
         throw failure('SEAT_APPROVAL_CLOSED', 409)
       }
     } else {
       try { await transport.screenApproval(bot, { action: 'respond', decision, promptDigest: record.digest }) } catch (error) {
-        if (error?.code === 'SCREEN_APPROVAL_CHANGED' || error?.code === 'SCREEN_SEAT_ABSENT') { await close(record, 'gone', null, '席の権限の確認が、もうありません。'); throw failure('SEAT_APPROVAL_CLOSED', 409) }
+        if (error?.code === 'SCREEN_APPROVAL_CHANGED' || error?.code === 'SCREEN_SEAT_ABSENT') { await close(record, 'GONE', null, '席の権限の確認が、もうありません。'); throw failure('SEAT_APPROVAL_CLOSED', 409) }
         throw error
       }
     }
     record.decision = decision
     record.answeredAt = now()
-    await close(record, 'answered', by, closeReason)
+    await close(record, 'ANSWERED', by, closeReason)
     return { id: record.id, status: 'answered', decision }
   }
 
@@ -214,7 +223,7 @@ export function createSeatApprovals({ path, bots, transport, machineStream = nul
     const stalled = bot => (machineStream?.pendingApprovals?.(bot.id).length ?? 0) > 0
     const candidates = [...bots.values()].filter(bot => stalled(bot) || (HARNESSES.has(bot.harness) && watched(bot)))
     // A Bot no longer watched keeps no open record (its seat stopped): close it so the card is withdrawn.
-    for (const record of records) if (record.status === 'open' && !candidates.some(bot => bot.id === record.botId)) await close(record, 'gone', null, '席が止まりました。')
+    for (const record of records) if (record.status === 'open' && !candidates.some(bot => bot.id === record.botId)) await close(record, 'GONE', null, '席が止まりました。')
     // One list answers "is the seat there" for the whole tick: asked per Bot it was one pty_list each, one after another (load survey 2027-01-01).
     // null = Aiterm did not answer; the screen seats are looked at again on the next tick.
     const screened = candidates.filter(bot => SCREEN_APPROVAL_HARNESSES.has(bot.harness))

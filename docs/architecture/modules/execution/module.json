@@ -96,6 +96,7 @@
     "src/ai-control.mjs",
     "src/bot-goals.mjs",
     "src/seat-approvals.mjs",
+    "src/seat-approval.machine.json",
     "src/seat-turns.mjs",
     "src/idle-sessions.mjs",
     "src/clone-seats.mjs",

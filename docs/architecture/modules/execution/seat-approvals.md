@@ -10,17 +10,7 @@ Data flow: views `execution_seat_approval_open` and `execution_seat_approval_ans
 
 `id = sa-<botId>-<digest first 16 hex>-<firstSeen seconds>`; fields: `botId, harness, digest, firstSeen, facts{tool, command, reason}, status open|answered|gone, answeredBy app|card|timeout|elsewhere, decisionId|null`. The file survives a body restart; Delta's `file()` re-adopts the card by its `session_label`, so a restart files nothing twice.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Open: inspect = approval_required (new digest)
-  Open --> Answered: answer (app or card) and respond = submitted
-  Open --> Answered: timeout auto-deny (60 s elapsed, or 0 s when no card and no connected screen viewer)
-  Open --> Gone: inspect = none, or another digest (answered in the chat card, seat stopped)
-  Open --> Gone: inspect = SCREEN_SEAT_ABSENT (the seat is closed; its stream may still list the request as pending)
-  Open --> Gone: respond = 409 SCREEN_APPROVAL_CHANGED (stale, nothing was sent)
-  Answered --> [*]
-  Gone --> [*]
-```
+The states of one record are [`src/seat-approval.machine.json`](../../../../src/seat-approval.machine.json), which runs every status change. `ANSWERED`: an answer from the app or the card, or the timeout auto-deny, and respond = submitted. `GONE`: inspect = none or another digest (answered in the chat card, seat stopped), inspect = `SCREEN_SEAT_ABSENT` (the seat is closed; its stream may still list the request as pending), or respond = 409 `SCREEN_APPROVAL_CHANGED` (stale, nothing was sent).
 
 Every state leaves by the next tick, by timeout auto-deny, or by a prompt change; an unanswered prompt never holds an unattended seat for an hour. When an Approval Box card is filed or an Owner client SSE stream (`/api/events`) is connected, the prompt waits up to 60 s (`DEFAULT_APPROVAL_TIMEOUT_MS`) for an interactive answer; when neither an Approval Box card nor a connected screen viewer is present, it auto-denies immediately (`0 s`) with guidance to rewrite without restricted syntax or ask the Owner in chat and end the turn. Any open Approval Box card is withdrawn on timeout (`時間切れのため自動で拒否しました。`). A card still unanswered when the prompt is gone is cancelled.
 
