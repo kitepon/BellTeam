@@ -31,6 +31,8 @@ Not measured: whether Supervised asks about the rewritten command or the origina
 
 Names: `shell`→`Bash{command}`, `read`→`Read{file_path}`, `write`→`Write{file_path,content}`, `edit`→`Edit{file_path,old_string,new_string}`, `<server>_<tool>`→`mcp__<server>__<tool>` for the servers in the seat's config (longest server name first). The group's `matcher` is applied to the claude name.
 
+The plugin is two files, `package.json` and a `server.js` with no local imports, so the two alone load. It reads `bellteam-hooks.json` beside `server.js` when there is one (a terminal seat), else the home file above (the server).
+
 A hook that cannot start, times out or answers unreadably is reported to the log and the turn goes on. `SessionStart`, `PostToolUse` and `Stop` are not built: none of the three products uses them.
 
 ## Product owners
@@ -59,8 +61,8 @@ A hook that cannot start, times out or answers unreadably is reported to the log
 
 An older runtime has its own lists, so a newer table changes nothing for it; an older plugin never exists apart from its image.
 
-## Not covered here
-Terminal seats: BellTeam writes nothing into a terminal user's OpenCode configuration, while the other AIs get the custom Ratchet rules there (`remote-seats.mjs`, `terminals/docs-sync.mjs`). How the plugin reaches a terminal seat needs its own measurement by their owners (execution, terminals).
+## Terminal seats
+Designed by terminals: [README](../terminals/README.md), "OpenCode rule hooks on a terminal seat" (branch `crust/d2-opencode-terminal-hooks`, commit `e85636d9d`). BellTeam writes nothing into the terminal user's OpenCode configuration; the same plugin goes into the Bot folder. Runtime's part: its `cli-registration` port (`harness-entries.mjs`) exports the two plugin file texts, which execution passes to terminals.
 
 ## Check at build
 One test of the plugin with a fake `ctx` (name mapping, deny, rewrite, appended warning, turn list), and one live seat turn: a Ratchet warning, an RTK rewrite in Turbo and in Supervised, and the turn in `throughline recall`.
