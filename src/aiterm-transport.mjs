@@ -19,6 +19,7 @@ import { latestThroughlineHandoffContext, NIGHTLY_RESTART_TURNS } from './throug
 import { runWaitProcess } from './aiterm-wait-process.mjs'
 import lostWaitMachine from './lost-wait.machine.json' with { type: 'json' }
 import seatExitMachine from './seat-exit.machine.json' with { type: 'json' }
+import lostRouteMachine from './lost-route-resume.machine.json' with { type: 'json' }
 import { BotSessionState } from './bot-session-state.mjs'
 import { DeliveryJob } from './delivery-job.mjs'
 import { SeatActivity, SeatTurnWatch } from './seat-activity.mjs'
@@ -2754,11 +2755,13 @@ export class AitermTransport {
       // or any later launch (ordinary wake, restart) moves capturedAt past the close.
       const waking = this.routeWakes.get(session)
       if (waking) {
-        if (Number.isFinite(launched) && launched > waking.closedAt) { this.routeWakes.delete(session); continue }
-        if (waking.running || now < waking.retryAt || !this.isIdle(bot.id)) continue
-        waking.running = true
-        void this.resumeRemoteSeat(bot, { closed: true }).then(done => { done ? this.routeWakes.delete(session) : waking.running = false },
-          error => { Object.assign(waking, { running: false, retryAt: this.routeRetryAt(bot, `${session}@wake`, error) }) })
+        if (Number.isFinite(launched) && launched > waking.closedAt) { waking.link.send({ type: 'LAUNCHED' }); this.routeWakes.delete(session); continue }
+        if (waking.link.value !== 'closed' || now < waking.retryAt || !this.isIdle(bot.id)) continue
+        waking.link.send({ type: 'WAKE' })
+        void this.resumeRemoteSeat(bot, { closed: true }).then(done => {
+          waking.link.send({ type: done ? 'RESUMED' : 'NOT_TAKEN' })
+          if (done) this.routeWakes.delete(session)
+        }, error => { waking.retryAt = this.routeRetryAt(bot, `${session}@wake`, error); waking.link.send({ type: 'WAKE_FAILED' }) })
         continue
       }
       const row = rows.find(item => item?.session_id === session), route = Date.parse(row?.route_since)
@@ -2767,19 +2770,27 @@ export class AitermTransport {
       if (!Number.isFinite(route) || !Number.isFinite(launched) || route <= launched) continue
       const seen = this.seatMcpSeen(session)
       if (Number.isFinite(seen) && seen >= route) continue
-      const key = `${session}@${row.route_since}`, retryAt = this.routeResumes.get(key)
+      // The states of one rebuilt route are lost-route-resume.machine.json.
+      const key = `${session}@${row.route_since}`, lost = this.routeResumes.get(key) ?? { link: createRunner(lostRouteMachine), retryAt: 0 }
       // remote-seat.md: Aiterm's answer about the seat itself holds until the seat runs a turn; seeing it work re-arms the close.
-      if (retryAt === 'turn') { if (!this.isIdle(bot.id) || this.currentTurn(bot.id).state !== 'idle') this.routeResumes.set(key, 0); continue }
-      if (retryAt === 'resuming' || now < (retryAt ?? 0) || !this.isIdle(bot.id) || this.currentTurn(bot.id).state !== 'idle') continue
-      this.routeResumes.set(key, 'resuming')
-      void this.resumeRemoteSeat(bot).then(() => this.routeResumes.delete(key), error => {
+      if (lost.link.value === 'held') { if (!this.isIdle(bot.id) || this.currentTurn(bot.id).state !== 'idle') lost.link.send({ type: 'SEAT_WORKED' }); continue }
+      if (lost.link.value === 'resuming' || now < lost.retryAt || !this.isIdle(bot.id) || this.currentTurn(bot.id).state !== 'idle') continue
+      this.routeResumes.set(key, lost)
+      lost.link.send({ type: 'CLOSE' })
+      void this.resumeRemoteSeat(bot).then(done => {
+        lost.link.send({ type: done ? 'RESUMED' : 'NOT_TAKEN' })
+        if (done) this.routeResumes.delete(key)
+      }, error => {
         if (!Number.isFinite(error?.routeClosedAt)) {
           // remote-seat.md: the hold until the seat's next turn is the designed path, not a failure; it files no diagnostic (829de1dc).
-          this.routeResumes.set(key, SEAT_REFUSALS.has(aitermCode(error)) ? 'turn' : this.routeRetryAt(bot, key, error))
+          const refused = SEAT_REFUSALS.has(aitermCode(error))
+          lost.retryAt = refused ? 0 : this.routeRetryAt(bot, key, error)
+          lost.link.send({ type: refused ? 'SEAT_REFUSED' : 'CLOSE_FAILED' })
           return
         }
         this.routeResumes.delete(key)
-        this.routeWakes.set(session, { closedAt: error.routeClosedAt, running: false, retryAt: this.routeRetryAt(bot, `${session}@wake`, error) })
+        lost.link.send({ type: 'WAKE_FAILED' })
+        this.routeWakes.set(session, { link: lost.link, closedAt: error.routeClosedAt, retryAt: this.routeRetryAt(bot, `${session}@wake`, error) })
       })
     }
   }

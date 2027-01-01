@@ -51,7 +51,7 @@ test('a working seat waits for its turn end; seat refusals hold until the seat r
     held.isIdle = () => true
     run(held, { route_since: later }); await setImmediate(); await setImmediate()
     assert.equal(held.calls.length, 2, `${code}: asked again after the seat ran a turn`)
-    assert.equal(held.routeResumes.get(key), 'turn')
+    assert.equal(held.routeResumes.get(key).link.value, 'held')
     // 829de1dc: the designed hold is not a failure and files no diagnostic.
     assert.deepEqual(held.errors, [])
     run(held, { route_since: '2026-11-13T02:07:00.000Z' }); await setImmediate()
@@ -62,11 +62,12 @@ test('a working seat waits for its turn end; seat refusals hold until the seat r
   run(refused, { route_since: later }); await setImmediate(); await setImmediate()
   run(refused, { route_since: later }); await setImmediate()
   assert.equal(refused.calls.length, 1, 'not again before the retry delay')
-  assert.ok(refused.routeResumes.get(key) > Date.now() + 50_000)
-  refused.routeResumes.set(key, Date.now() - 1)
+  assert.equal(refused.routeResumes.get(key).link.value, 'failed')
+  assert.ok(refused.routeResumes.get(key).retryAt > Date.now() + 50_000)
+  refused.routeResumes.get(key).retryAt = Date.now() - 1
   run(refused, { route_since: later }); await setImmediate(); await setImmediate()
   assert.equal(refused.calls.length, 2, 'tried again after the delay')
-  refused.routeResumes.set(key, Date.now() - 1); fail = false
+  refused.routeResumes.get(key).retryAt = Date.now() - 1; fail = false
   run(refused, { route_since: later }); await setImmediate(); await setImmediate()
   assert.equal(refused.calls.length, 3); assert.equal(refused.routeResumes.has(key), false, 'recovered')
   assert.deepEqual(refused.errors, [{ code: 'REMOTE_SEAT_RESUME_REFUSED', module: 'execution', diagnostic_log: 'bot=b1 stage=close reason=AGENT_RESUME_FAILED message=x' }])
@@ -87,10 +88,25 @@ test('close succeeded, wake failed: the wake alone is retried without the row; a
   assert.deepEqual(self.calls, ['b1', 'b1:wake', 'b1:wake']); assert.equal(self.routeWakes.has('s1'), false, 'recovered')
   assert.deepEqual(self.errors.map(error => error.diagnostic_log), ['bot=b1 stage=wake reason=AGENT_WAKE_FAILED message=w'], 'one diagnostic per stage')
   // An ordinary wake or restart that launched after the close ends the record without our call.
-  self.routeWakes.set('s1', { closedAt: Date.parse('2026-11-13T02:10:00.000Z'), running: false, retryAt: 0 })
+  self.routeWakes.set('s1', { link: { send: () => {} }, closedAt: Date.parse('2026-11-13T02:10:00.000Z'), retryAt: 0 })
   self.runtimeLaunches.s1.capturedAt = '2026-11-13T02:11:00.000Z'
   AitermTransport.prototype.resumeLostRoutes.call(self, [bot], []); await setImmediate()
   assert.equal(self.calls.length, 3); assert.equal(self.routeWakes.has('s1'), false)
+})
+
+// A wake not taken (the seat turned busy after the check) stays closed and is asked again.
+test('a resume that was not taken is due again; a wake that was not taken stays closed', async () => {
+  const self = fake({ resume: async () => false })
+  run(self, { route_since: later }); await setImmediate(); await setImmediate()
+  assert.equal(self.routeResumes.get(`s1@${later}`).link.value, 'due')
+  run(self, { route_since: later }); await setImmediate()
+  assert.equal(self.calls.length, 2)
+  let closed = true
+  const wake = fake({ resume: async () => { if (closed) { closed = false; throw Object.assign(new Error('w'), { code: 'UNREACHABLE', routeClosedAt: Date.parse('2026-11-13T02:10:00.000Z') }) } return false } })
+  run(wake, { route_since: later }); await setImmediate(); await setImmediate()
+  wake.routeWakes.get('s1').retryAt = 0
+  run(wake, { route_since: later }); await setImmediate(); await setImmediate()
+  assert.equal(wake.routeWakes.get('s1').link.value, 'closed')
 })
 
 test('resumeRemoteSeat: a wake failure after a successful close carries routeClosedAt; closed:true skips the close', async () => {
@@ -170,7 +186,7 @@ test('only a timeout with no Aiterm answer is read; a returned Aiterm refusal or
 test('a refusal that carries its code only in the message is the same designed hold: no diagnostic', async () => {
   const held = fake({ resume: async () => { throw new Error('aiterm: AGENT_BUSY: turn_end_unconfirmed: 席は作業中のため休止していません。') } })
   run(held, { route_since: later }); await setImmediate(); await setImmediate()
-  assert.equal(held.routeResumes.get(`s1@${later}`), 'turn')
+  assert.equal(held.routeResumes.get(`s1@${later}`).link.value, 'held')
   assert.deepEqual(held.errors, [])
 })
 
@@ -180,7 +196,7 @@ test('an unreachable terminal at the close or the wake files no diagnostic and i
     const self = fake({ resume: async () => { throw Object.assign(new Error('Terminal is not reachable now'), { code }) } })
     run(self, { route_since: later }); await setImmediate(); await setImmediate()
     assert.deepEqual(self.errors, [], code)
-    assert.ok(self.routeResumes.get(`s1@${later}`) > Date.now() + 50_000, `${code}: retried after the delay`)
+    assert.ok(self.routeResumes.get(`s1@${later}`).retryAt > Date.now() + 50_000, `${code}: retried after the delay`)
   }
   const wake = fake({ resume: async () => { throw Object.assign(new Error('Terminal is not reachable now'), { code: 'TERMINAL_UNAVAILABLE', routeClosedAt: Date.parse('2026-11-13T02:10:00.000Z') }) } })
   run(wake, { route_since: later }); await setImmediate(); await setImmediate()
