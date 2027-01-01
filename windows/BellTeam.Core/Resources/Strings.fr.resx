@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Impossible de lire les planifications.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Impossible de lire les réglages des fonctions supplémentaires. Vérifiez la connexion et l’authentification.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Impossible de confirmer l’enregistrement et l’application du réglage. Fermez puis vérifiez l’état actuel.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Saisissez d’abord la clé ou la valeur requise, puis activez l’option.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>La valeur n’a pas le bon format. Vérifiez ce que vous avez copié et saisissez-la à nouveau.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>Le serveur a refusé ce réglage ; il n’a pas été enregistré.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}/{0} ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Impossible de convertir le fuseau horaire de ce PC en nom de région (ex. Asia/Tokyo).</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Prochaine date indéfinie</value></data>

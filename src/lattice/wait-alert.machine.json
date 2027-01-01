@@ -1,0 +1,30 @@
+{
+  "id": "lattice-wait-alert",
+  "version": "1",
+  "initial": "untold",
+  "states": {
+    "untold": {
+      "tags": [
+        "open-ended",
+        "sends"
+      ],
+      "description": "One chart owner has not been told of this alert (deadlock, broken wait, dead schedule, missing card). Ends when a send is accepted; a refused send is retried next tick.",
+      "on": {
+        "ACCEPTED": {
+          "target": "told"
+        }
+      }
+    },
+    "told": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Told once. Ends when the alert is gone.",
+      "on": {
+        "GONE": {
+          "target": "untold"
+        }
+      }
+    }
+  }
+}

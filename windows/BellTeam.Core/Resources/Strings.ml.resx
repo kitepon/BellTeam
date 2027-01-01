@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>ഷെഡ്യൂൾ പട്ടിക വായിക്കാനായില്ല.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>അധിക ഫീച്ചർ ക്രമീകരണം വായിക്കാനായില്ല. കണക്ഷനും പ്രാമാണീകരണവും പരിശോധിക്കുക.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>ക്രമീകരണം സംരക്ഷിച്ച് പ്രയോഗിച്ചതിന്റെ ഫലം സ്ഥിരീകരിക്കാനായില്ല. അടച്ച് പുതിയ നില പരിശോധിക്കുക.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>ആദ്യം കീ അല്ലെങ്കിൽ ആവശ്യമായ മൂല്യം നൽകുക, തുടർന്ന് ഇത് ഓണാക്കുക.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>മൂല്യത്തിന്റെ രൂപം ശരിയല്ല. പകർത്തിയത് പരിശോധിച്ച് വീണ്ടും നൽകുക.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>സെർവർ ഈ ക്രമീകരണം സ്വീകരിച്ചില്ല, അതിനാൽ ഇത് സംരക്ഷിച്ചില്ല.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}/{0} ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>ഈ PC-യുടെ സമയമേഖലയെ പ്രദേശനാമമാക്കി (ഉദാ: Asia/Tokyo) മാറ്റാനായില്ല.</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>അടുത്തത് നിശ്ചയിച്ചിട്ടില്ല</value></data>

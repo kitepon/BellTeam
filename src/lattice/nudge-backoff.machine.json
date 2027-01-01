@@ -1,0 +1,121 @@
+{
+  "id": "lattice-nudge-backoff",
+  "version": "1",
+  "initial": "new",
+  "states": {
+    "new": {
+      "tags": [
+        "open-ended",
+        "prompts"
+      ],
+      "description": "Nothing prompted yet for these cards.",
+      "on": {
+        "PROMPTED": {
+          "target": "hold1"
+        }
+      }
+    },
+    "hold1": {
+      "description": "Same cards, 1 minute (less 5 s of tick jitter).",
+      "on": {
+        "CHANGED": {
+          "target": "new"
+        },
+        "CLEARED": {
+          "target": "new"
+        }
+      },
+      "after": {
+        "55000": {
+          "target": "due1"
+        }
+      }
+    },
+    "due1": {
+      "tags": [
+        "open-ended",
+        "prompts"
+      ],
+      "description": "Prompted again at the next sweep.",
+      "on": {
+        "PROMPTED": {
+          "target": "hold5"
+        },
+        "CHANGED": {
+          "target": "new"
+        },
+        "CLEARED": {
+          "target": "new"
+        }
+      }
+    },
+    "hold5": {
+      "description": "Same cards, 5 minutes.",
+      "on": {
+        "CHANGED": {
+          "target": "new"
+        },
+        "CLEARED": {
+          "target": "new"
+        }
+      },
+      "after": {
+        "295000": {
+          "target": "due5"
+        }
+      }
+    },
+    "due5": {
+      "tags": [
+        "open-ended",
+        "prompts"
+      ],
+      "description": "Prompted again at the next sweep.",
+      "on": {
+        "PROMPTED": {
+          "target": "hold15"
+        },
+        "CHANGED": {
+          "target": "new"
+        },
+        "CLEARED": {
+          "target": "new"
+        }
+      }
+    },
+    "hold15": {
+      "description": "Same cards, 15 minutes.",
+      "on": {
+        "CHANGED": {
+          "target": "new"
+        },
+        "CLEARED": {
+          "target": "new"
+        }
+      },
+      "after": {
+        "895000": {
+          "target": "due15"
+        }
+      }
+    },
+    "due15": {
+      "tags": [
+        "open-ended",
+        "prompts"
+      ],
+      "description": "Prompted again at the next sweep, then every 15 minutes.",
+      "on": {
+        "PROMPTED": {
+          "target": "hold15"
+        },
+        "CHANGED": {
+          "target": "new"
+        },
+        "CLEARED": {
+          "target": "new"
+        }
+      }
+    }
+  }
+}

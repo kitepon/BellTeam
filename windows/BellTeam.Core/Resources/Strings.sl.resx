@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Seznama urnikov ni bilo mogoče prebrati.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Nastavitev dodatnih funkcij ni bilo mogoče prebrati. Preverite povezavo in prijavo.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Rezultata shranjevanja in uveljavitve ni bilo mogoče preveriti. Zaprite okno in preverite trenutno stanje.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Najprej vnesite ključ ali drugo obvezno vrednost, nato vklopite.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>Vrednost ni v pravilni obliki. Preverite kopirano in jo vnesite znova.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>Strežnik je zavrnil to nastavitev, zato ni bila shranjena.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}. {0}. ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Časovnega pasu tega računalnika ni mogoče pretvoriti v območno ime (npr. Asia/Tokyo).</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Naslednji zagon ni določen</value></data>

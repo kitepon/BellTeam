@@ -1,0 +1,64 @@
+{
+  "id": "browser-hold",
+  "version": "1",
+  "initial": "none",
+  "states": {
+    "none": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No browser hold. Ends when holdBrowser arrives, or when initialize finds a hold saved by the replaced box.",
+      "on": {
+        "HOLD": {
+          "target": "holding"
+        },
+        "SAVED_FOUND": {
+          "target": "stale"
+        }
+      }
+    },
+    "holding": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "gemini-web input is refused while the hold is being saved and the running turns are stopped (bounded). Ends when the stop returns, or with a release.",
+      "on": {
+        "STOPPED": {
+          "target": "held"
+        },
+        "RELEASE": {
+          "target": "none"
+        }
+      }
+    },
+    "held": {
+      "description": "Held for the Update Center browser job. A job that hangs past 180 s does not keep the seats held.",
+      "after": {
+        "180000": {
+          "target": "none",
+          "actions": [
+            {
+              "type": "expire"
+            }
+          ]
+        }
+      },
+      "on": {
+        "RELEASE": {
+          "target": "none"
+        }
+      }
+    },
+    "stale": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Hold saved by the replaced box; ends when afterListenReady releases it.",
+      "on": {
+        "RELEASE": {
+          "target": "none"
+        }
+      }
+    }
+  }
+}

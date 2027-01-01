@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Kunne ikke lese listen over tidsplaner.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Kunne ikke lese innstillingene for tilleggsfunksjoner. Kontroller tilkobling og autentisering.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Kunne ikke bekrefte at innstillingene ble lagret og tatt i bruk. Lukk og kontroller gjeldende status.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Skriv først inn nøkkelen eller den påkrevde verdien, og slå så på.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>Verdien har ikke riktig format. Kontroller det du kopierte, og skriv den inn på nytt.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>Serveren avviste innstillingen, så den ble ikke lagret.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}.{0}.({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Kan ikke konvertere PC-ens tidssone til et områdenavn (f.eks. Asia/Tokyo).</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Neste ikke fastsatt</value></data>

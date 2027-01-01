@@ -10,13 +10,13 @@
 | 次回計算 | `normalizeSchedule/intervalDaysNext/cronNext` | once/cron/interval_days/interval_hours。timezoneと暦日で計算。disabledはnextRunAtなし |
 | 更新の順序 | `mutateSchedules` | registry実体とownerごとの短命Promise。read→edit→write、finallyで解放。配送queueではない |
 | 自動発行 | `BotScheduler.runDue` → claimDue → dispatch | 同module leaseでfresh読取/消化保存/発行受付。claim前と発行前に停止世代を検証。null/不明は発行0、消化を戻さない |
-| 実行記録 | 各Registry.claimDue/skipDue | revision/nextRunAt/enabled/期限を照合し保存。成功時は消化前の最新snapshot、競合はnull。markScheduleRunは互換用に残し自動発行では使わない |
+| 実行記録 | 各Registry.claimDue/skipDue | revision/nextRunAt/enabled/期限を照合し保存。成功時は消化前の最新snapshot、競合はnull |
 | command | `runCommandSchedule/performCommandSchedule` | jobを登録しAbortSignalを渡す。発行と終了を分け、成功/中断では失敗通知を出さない。`notify=result`の0は結果配送、75は未完で通知0 |
 | command結果配送 | `performCommandSchedule` → 既`Messenger.sendmessage` | `notify=result`かつ0の時だけ、終了コードと既末尾5行（stdout優先）を`from:scheduler,target:bot.id`で一回。Ownerへは送らない。配送失敗は元reportErrorへ。job再実行/再送はしない |
 | command失敗配送 | `performCommandSchedule` → 既`Messenger.sendmessage` | 元結果の非0/例外から同じ失敗文を予定所有BotとOwnerへ各一回。両方の受付完了/失敗を回収し、配送失敗を伝播。job再実行/通知再送はしない |
 | command停止 | AiControl → `interruptCommands` | 全jobへ先にabortして終了を待つ。未確認にするのは、実行がstopConfirmed=falseを返したjobだけ（実processのないjobは停止済み） |
 | Body停止 | Body close → `shutdownCommands` | 停止flagを先に立て、予定commandと待ちcommandを全てabortして待つ（pause状態は変えない）。以後claim・指示の送信・command開始をしない（停止前に始めたclaimが後で返っても同じで、未送信の`once`は有効に戻す）。手動実行は`BODY_STOPPING`で断る。group外のprocessが出力を握っていても、abortしたcommandはpipeを閉じて終える。中断した`once`は再実行せず、予定所有Bot（接続予定はtaskの担当Bot）へ中断を1通保存。繰り返し予定は次回時刻に実行。手動実行は通知しない（予定は残る） |
-| 手動 | HTTP run → `runBotSchedule` | 既存予定を読むがmarkScheduleRunしない。返却202は発行まで |
+| 手動 | HTTP run → `runBotSchedule` | 既存予定を読むが実行記録は書かない。返却202は発行まで |
 | 全体再開 | AiControl → `prepareResume` | 進行tickを待ち、同leaseで停止解除要求時刻以前の**反復予定だけ**skipDue（lastRunAtと新revisionを保持）。`once` は触らず、再開後のrunDueが一回実行する（[AI stop and one-time schedules](#ai-stop-and-one-time-schedules)） |
 | 定時の席整理・退役予定GC | `pruneRetiredSchedules` / `runNightlySessionRestarts` | 東京03時、当日一回。同じtickの期限予定のclaim/発行のあと、(1) 無効化済みの一回予定（`once` で `lastRunAt ?? at` から24時間経過）・完了済みターン終了継続（`after_turn` で `lastRunAt` から24時間経過）・`until` 期限切れから24時間経過した無効予定（反復の `connect` 予定は無効化で `lastRunAt` が消えるため期限で数える）・期限の無い `connect` 予定は接続先工程終了済みを revision 一致確認の上で `removeSchedule` で自動削除（`until`/`connect` を持たない通常の休止中反復予定は保持）、(2) idleかつ生きた席（`isRunning(bot,{liveOnly:true})`）でThroughline完了ターン閾値以上の席を最大8並列で再起動する |
 | command予定の重複 | `dispatchBotSchedule` | 同じBot・同じ予定の前回commandがcommandJobsに生きている間、予定による発行は飛ばす（stderrへ一度知らせる）。手動の「今すぐ実行」は飛ばさない。一回の実行の状態は [command-run.machine.json](../../../../src/members/command-run.machine.json)（`diagrams show command-run`）。席を通さない経路のstdout/stderrは末尾1MiBだけ残す |

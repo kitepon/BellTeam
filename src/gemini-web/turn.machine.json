@@ -58,8 +58,11 @@
       "tags": [
         "open-ended"
       ],
-      "description": "Open a blank chat, pick the model, rebuild the prompt.",
+      "description": "Open a blank chat, check the login, pick the model, rebuild the prompt.",
       "on": {
+        "SIGNED_OUT": {
+          "target": "awaiting_login"
+        },
         "PROMPT_READY": [
           {
             "target": "sending_part",
@@ -92,8 +95,11 @@
       "tags": [
         "open-ended"
       ],
-      "description": "page.awaitReply of the OK (machine gemini-reply). A signed-out page answers an empty text and counts as ACKED; the next send then meets it.",
+      "description": "page.awaitReply of the OK (machine gemini-reply). A signed-out page answers an empty text: the turn ends there.",
       "on": {
+        "SIGNED_OUT": {
+          "target": "awaiting_login"
+        },
         "ACKED": [
           {
             "target": "sending_part",

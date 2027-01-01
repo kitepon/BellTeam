@@ -125,6 +125,7 @@ model {
   }
 
   execution -[calls]-> runtime.p_throughline_runner
+  execution.engine -[calls]-> diagrams.p_runner
   execution -[calls]-> runtime.p_seat_process
   execution -[calls]-> runtime.p_cli_registration
   execution -[calls]-> runtime.p_project_files

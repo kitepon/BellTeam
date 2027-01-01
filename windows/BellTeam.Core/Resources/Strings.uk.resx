@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Не вдалося прочитати список розкладів.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Не вдалося прочитати налаштування додаткових функцій. Перевірте підключення й автентифікацію.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Не вдалося перевірити збереження та застосування налаштувань. Закрийте вікно й перевірте актуальний стан.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Спочатку введіть ключ або інше обов’язкове значення, а потім увімкніть.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>Неправильний формат значення. Перевірте скопійоване й введіть ще раз.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>Сервер відхилив це налаштування, тому його не збережено.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}.{0} ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Не вдалося перетворити часовий пояс цього ПК на назву регіону (наприклад, Asia/Tokyo).</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Наступний запуск не визначено</value></data>

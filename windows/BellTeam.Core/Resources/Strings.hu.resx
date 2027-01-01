@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Nem sikerült beolvasni az ütemezések listáját.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Nem sikerült beolvasni a további funkciók beállításait. Ellenőrizze a kapcsolatot és a hitelesítést.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Nem ellenőrizhető a beállítás mentése és alkalmazása. Zárja be, majd ellenőrizze az aktuális állapotot.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Először adja meg a kulcsot vagy a szükséges értéket, majd kapcsolja be.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>Az érték formátuma nem megfelelő. Ellenőrizze a másolt szöveget, és adja meg újra.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>A kiszolgáló elutasította ezt a beállítást, ezért nem lett mentve.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{0}. {1}. ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>A PC időzónája nem alakítható régiónévvé (pl. Asia/Tokyo).</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Nincs következő időpont</value></data>

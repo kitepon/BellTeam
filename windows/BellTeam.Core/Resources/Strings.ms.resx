@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Senarai jadual gagal dibaca.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Tetapan ciri tambahan gagal dibaca. Semak sambungan dan pengesahan.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Hasil simpanan dan penggunaan tetapan gagal disahkan. Tutup dan semak keadaan terkini.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Masukkan dahulu kunci atau nilai yang diperlukan, kemudian hidupkan.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>Format nilai tidak betul. Semak apa yang anda salin dan masukkan semula.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>Pelayan menolak tetapan ini, jadi ia tidak disimpan.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}/{0} ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Zon waktu PC ini gagal ditukar kepada nama rantau (cth. Asia/Tokyo).</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Seterusnya belum ditetapkan</value></data>

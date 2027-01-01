@@ -217,3 +217,13 @@ test('connect: a poll end forgets an old expiry, and an unsaved claimed session 
   await h.core.connection({}, h.effect)
   assert.equal(h.state.puts, 3) // twice while refusing (adopt and the same root), once more until kept, then never
 })
+
+test('catch-up states: a gap during a pass keeps every page owed; a failed recent pass stays due', async () => {
+  const { createRunner } = await import('../src/diagrams/runner.mjs')
+  const { default: machine } = await import('../src/approval-box-extension/stream.machine.json', { with: { type: 'json' } })
+  const runner = createRunner(machine)
+  const at = (...types) => { types.forEach(type => runner.send({ type })); return runner.value.catchup }
+  assert.equal(at('PASS_STARTED', 'GAP', 'PASS_COMPLETE'), 'fullOwed')
+  assert.equal(at('PASS_STARTED', 'PASS_PARTIAL', 'AGED'), 'fullOwed')
+  assert.equal(at('PASS_STARTED', 'PASS_COMPLETE', 'AGED', 'PASS_STARTED', 'PASS_FAILED'), 'due')
+})

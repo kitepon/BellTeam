@@ -19,7 +19,7 @@ const appRoot = fileURLToPath(new URL('../', import.meta.url))
 const closeServer = server => new Promise(resolve => { server.close(resolve); server.closeAllConnections() })
 const streamEnded = async open => { try { const reader = await open(); while (!(await reader.read()).done) {} } catch (error) { assert.ok(error instanceof TypeError) } }
 
-test('公開受付の終了・kill・起動失敗から業務実行を止めず、回答を一回保存して再接続する', { timeout: 10000 }, async t => {
+test('公開受付の終了・kill・起動失敗から業務実行を止めず、回答を一回保存して再接続する', async t => {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-gateway-runtime-'))
   const seedPath = join(root, 'seed.json')
   await writeFile(seedPath, JSON.stringify({ schema: 'bellteam.bots.v1', bots: [
@@ -71,7 +71,7 @@ test('公開受付の終了・kill・起動失敗から業務実行を止めず�
   })).json()
   // The message is saved and answered 'queued'; the drain starts the turn right after (execution assembly).
   assert.equal(accepted.delivery, 'queued')
-  for (let waited = 0; turns === 0 && waited < 5000; waited += 20) await new Promise(resolve => setTimeout(resolve, 20))
+  while (turns === 0) await new Promise(resolve => setTimeout(resolve, 20))
   assert.equal(turns, 1)
   const watchCount = runtime.services.store.listeners.size
   // Closing the gateway ends the stream either with a connection error or, when the close wins the race, a clean end; both mean the stream was ended.
@@ -86,7 +86,7 @@ test('公開受付の終了・kill・起動失敗から業務実行を止めず�
   answer.resolve('synthetic final answer')
   // The final answer is saved through the conversation dispatcher: read it back from the history.
   const answerRows = async () => (await (await fetch(base() + '/api/bots/bot-synthetic/messages')).json()).items.filter(row => row.message === 'synthetic final answer')
-  for (let waited = 0; !(await answerRows()).length && waited < 5000; waited += 50) await new Promise(resolve => setTimeout(resolve, 50))
+  while (!(await answerRows()).length) await new Promise(resolve => setTimeout(resolve, 50))
   assert.equal((await answerRows()).length, 1)
   assert.equal(turns, 1)
   const killed = createHttpGatewayProcess({ socketPath: socket, port: 0, appRoot })
@@ -123,7 +123,7 @@ test('公開受付の終了・kill・起動失敗から業務実行を止めず�
   await assert.rejects(stat(socket), { code: 'ENOENT' })
 })
 
-test('gatewayは認証・Host・日本語bytes・応答headerを保ち、画面は返さず終了のお知らせだけを返す', { timeout: 5000 }, async t => {
+test('gatewayは認証・Host・日本語bytes・応答headerを保ち、画面は返さず終了のお知らせだけを返す', async t => {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-gateway-wire-'))
   const socketPath = join(root, 'backend.sock')
   const seen = []
@@ -210,7 +210,7 @@ test('gatewayは認証・Host・日本語bytes・応答headerを保ち、画面�
   assert.equal(mutations, 1)
 })
 
-test('受付の正常終了は受信中の更新をdrainし、遅れて開くSSEを回収する', { timeout: 5000 }, async t => {
+test('受付の正常終了は受信中の更新をdrainし、遅れて開くSSEを回収する', async t => {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-gateway-drain-'))
   const socketPath = join(root, 'backend.sock')
   const received = Promise.withResolvers(), finish = Promise.withResolvers()

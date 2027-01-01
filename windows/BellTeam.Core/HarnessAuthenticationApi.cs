@@ -20,7 +20,7 @@ public sealed record HarnessAuthenticationResponse { public required string Harn
     public string? StartTerms { get; init; } }
 public sealed class HarnessAuthenticationApi(BellApi api)
 {
-    public Task<HarnessAuthenticationsResponse> ListAsync(CancellationToken token = default) => api.GetAsync<HarnessAuthenticationsResponse>("/api/harness-auth", token);
+    public Task<HarnessAuthenticationsResponse> ListAsync(CancellationToken token = default, string? terminalId = null) => api.GetAsync<HarnessAuthenticationsResponse>("/api/harness-auth" + (terminalId is null ? "" : "?terminalId=" + Uri.EscapeDataString(terminalId)), token);
     // slot: "2nd" selects the second Claude login through ?slot=; null or "1st" sends the request exactly as before (no slot means 1st). The body never carries the slot.
     // terminalId: the registered remote terminal whose own CLI login the request is about (Owner only; never together with slot).
     public Task<HarnessAuthenticationResponse> StatusAsync(string harness, CancellationToken token = default, string? slot = null, string? terminalId = null) => api.GetAsync<HarnessAuthenticationResponse>(Path(harness, slot, "", terminalId), token);

@@ -10,12 +10,12 @@ const idle = { exists: true, state: 'idle', reason: 'composer_ready', pending_ch
 const bot = { id: 'bot-a', session: 'bot-a', harness: 'claude', model: 'sonnet', project: '/tmp' }
 const activity = (id, extra) => ({ id, bot, info: {}, ...extra })
 
-async function deliver(others) {
+async function deliver(others, { observed = idle, targetChanged = false } = {}) {
   const calls = []
   const transport = new AitermTransport({ client: { call: async () => ({}) }, resolveBot: () => bot })
   Object.assign(transport, {
-    imageFiles: async () => [], removeRetainedImages: async () => {}, seatTargetChanged: async () => false, seatRulesChanged: async () => true,
-    observeForDispatch: async () => idle, hibernatedOtherHarness: async () => false, hibernatedStaleSettings: async () => false,
+    imageFiles: async () => [], removeRetainedImages: async () => {}, seatTargetChanged: async () => targetChanged, seatRulesChanged: async () => true,
+    observeForDispatch: async () => observed, hibernatedOtherHarness: async () => false, hibernatedStaleSettings: async () => false,
     memberOperation: (_, run) => run(), wake: async () => { calls.push('wake'); return 'bot-a' },
     changeSession: async (_, name) => { calls.push(name) },
     sendToSession: async () => { calls.push('send'); return { structuredContent: { mode: 'agent_dispatch', event_cursor: 1, wait_process: {} } } },
@@ -34,6 +34,12 @@ test('a seat whose accepted delivery is still waited on is not relaunched', asyn
 test('a delivery still waiting for its dispatch slot, or one that lost tracking, does not hold the relaunch', async () => {
   assert.deepEqual(await deliver([activity('queued', {}), activity('untracked', { nativeSession: 'bot-a', nativeUnconfirmed: new Error('x') })]),
     ['pty_close', 'wake', 'send'])
+})
+
+// bug-f381c18646ec: an observation that cannot be read is not an absent seat; a wake over a live seat ends in SESSION_EXISTS.
+test('an unread observation with only the rules changed delivers on the same seat', async () => {
+  assert.deepEqual(await deliver([], { observed: null }), ['send'])
+  assert.deepEqual(await deliver([], { observed: null, targetChanged: true }), ['wake', 'send'])
 })
 
 test('the old-seat close keeps a session that is still read', async () => {

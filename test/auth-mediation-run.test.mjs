@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createServer } from 'node:net'
+import { createConnection, createServer } from 'node:net'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -10,8 +10,10 @@ import { emptyPolicy } from '../src/auth-mediation/policy.mjs'
 import { spawn } from 'node:child_process'
 import { pbkdf2 } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
-import { liveRuns, planRun, startRun, stopAllRuns, stopRuns, sweepStaleRuns } from '../src/auth-mediation/run.mjs'
+import { attachRun, liveRuns, planRun, startRun, stopAllRuns, stopRuns, sweepStaleRuns } from '../src/auth-mediation/run.mjs'
 import { validateAuthMediationRequest } from '../src/auth-mediation-protocol.mjs'
+import definition from '../src/auth-mediation/run.machine.json' with { type: 'json' }
+import { createRunner } from '../src/diagrams/runner.mjs'
 
 // The relay's side of a run: a socket the module child joins; frames come back as [tag, bytes].
 async function relaySide(feed) {
@@ -168,4 +170,40 @@ test('run: run_log keeps a bounded, rotated, secret-scrubbed log of stdout and s
   await startRun(planRun({ run_argv: JSON.stringify(['/bin/sh', '-c', 'echo x']), run_stdin: '0' }), { item: 'run quiet', stream: side2.path, onEnd: end2, root, logRoot }); await ended2; side2.server.close()
   assert.deepEqual(await readdir(logRoot), ['lg'])
   assert.throws(() => planRun({ run_argv: JSON.stringify(['/bin/true']), run_log: 'yes' }), /log flag/u)
+})
+
+test('auth-run machine: every row of its table', () => {
+  const path = { starting: [], stop_requested: ['STOP'], attached: ['SPAWNED'], detached: ['SPAWNED', 'STREAM_LOST'], killing: ['SPAWNED', 'STOP'], ended: ['SPAWNED', 'CLOSED'] }
+  const rows = [
+    ['starting', 'STOP', 'stop_requested'], ['starting', 'SETUP_FAILED', 'ended'], ['starting', 'SPAWNED', 'attached'], ['starting', 'ATTACH', 'starting'],
+    ['stop_requested', 'SETUP_FAILED', 'ended'], ['stop_requested', 'SPAWNED', 'killing', 'stopped'],
+    ['attached', 'STREAM_LOST', 'detached'], ['attached', 'STREAM_LOST', 'killing', 'hangup', false], ['attached', 'ATTACH', 'attached', 'swap'],
+    ['attached', 'STOP', 'killing', 'stopped'], ['attached', 'TIME_LIMIT', 'killing', 'time'], ['attached', 'INPUT_LIMIT', 'killing', 'size'], ['attached', 'CLOSED', 'ended'],
+    ['detached', 'ATTACH', 'attached', 'swap'], ['detached', 'STOP', 'killing', 'stopped'], ['detached', 'TIME_LIMIT', 'killing', 'time'], ['detached', 'CLOSED', 'ended'],
+    ['killing', 'ATTACH', 'killing', 'swap'], ['killing', 'STOP', 'killing', 'stopped'], ['killing', 'TIME_LIMIT', 'killing', 'time'], ['killing', 'INPUT_LIMIT', 'killing', 'size'], ['killing', 'STREAM_LOST', 'killing'], ['killing', 'CLOSED', 'ended'],
+    ['ended', 'ATTACH', 'ended'],
+  ]
+  for (const [from, type, to, did, survive = true] of rows) {
+    const done = []
+    const run = createRunner(definition, { guards: { survive: () => survive }, actions: { kill: (_e, { reason }) => done.push(reason), swapStream: () => done.push('swap') } })
+    for (const event of path[from]) run.send({ type: event })
+    assert.equal(run.value, from); done.length = 0
+    run.send({ type })
+    assert.deepEqual([run.value, done], [to, did ? [did] : []], `${from} ${type}`)
+  }
+})
+
+test('run: an attach whose run ends during the connect is refused and its stream is closed', async t => {
+  const side = await relaySide(), next = await relaySide()
+  let lateSocket
+  t.after(() => { lateSocket?.destroy(); side.server.close(); next.server.close() }) // a failing assert must not leave the process waiting
+  let end; const ended = new Promise(resolve => { end = resolve })
+  await startRun(planRun({ run_argv: JSON.stringify(['/bin/sh', '-c', 'sleep 30']), run_survive: '1', run_stdin: '0' }), { item: 'run late', holder: 'h', stream: side.path, onEnd: end, root: join(side.dir, 'runs') })
+  const late = options => { // "connect" arrives only after the command has closed
+    const socket = lateSocket = createConnection(options), once = socket.once.bind(socket)
+    socket.once = (event, listener) => once(event, event === 'connect' ? () => { stopRuns('run late'); ended.then(() => listener()) } : listener)
+    return socket
+  }
+  await assert.rejects(attachRun('run late', 'h', next.path, { connect: late }), /just ended/u)
+  await next.finished // the new stream was closed
 })

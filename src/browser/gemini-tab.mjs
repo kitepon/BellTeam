@@ -194,7 +194,13 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
       const tab = tabs.get(botId)
       if (!tab) throw browserError('GEMINI_TAB_GONE', 409, 'No Gemini tab for this seat: acquire again')
       tab.handoff = true // the Owner is in this tab: no idle stop until it closes
-      await browser.adoptOwnerSession({ targetId: tab.targetId, url: GEMINI_URL, reason, botId })
+      try {
+        await browser.adoptOwnerSession({ targetId: tab.targetId, url: GEMINI_URL, reason, botId })
+      } catch (err) {
+        // No Owner session means nothing would ever end the handoff; a failed notice alone keeps it (the session is in the panel).
+        if (!browser.hasOwnerSession(tab.targetId)) tab.handoff = false
+        throw err
+      }
       return { ok: true }
     },
   }

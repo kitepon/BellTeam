@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>શેડ્યૂલની યાદી વાંચી શકાઈ નહીં.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>વધારાની સુવિધાઓની સેટિંગ્સ વાંચી શકાઈ નહીં. જોડાણ અને પ્રમાણીકરણ તપાસો.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>સેટિંગ્સ સાચવવા અને લાગુ કરવાનું પરિણામ ચકાસી શકાયું નહીં. બંધ કરીને તાજી સ્થિતિ તપાસો.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>પહેલાં કી અથવા જરૂરી મૂલ્ય દાખલ કરો, પછી આ ચાલુ કરો.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>મૂલ્યનું ફોર્મેટ બરાબર નથી. કૉપિ કરેલું તપાસો અને ફરી દાખલ કરો.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>સર્વરે આ સેટિંગ સ્વીકાર્યું નથી, તેથી તે સાચવાયું નથી.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}/{0} ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>આ PCનો સમય વિસ્તાર પ્રદેશ નામમાં (દા.ત. Asia/Tokyo) ફેરવી શકાયો નહીં.</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>આગામી નક્કી નથી</value></data>

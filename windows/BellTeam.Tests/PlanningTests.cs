@@ -107,6 +107,18 @@ public sealed class PlanningTests
         var planning = new PlanningApi(api); await planning.SaveOwnerAsync((original with { Profile = "新\r\n文" }).ChangesFrom(original)); await planning.SaveRulesAsync("決まり\r\n続き");
     }
     [Theory]
+    [InlineData(400, "FEATURE_UNCONFIGURED", nameof(CoreStrings.PlanningApi_SaveFeature_Unconfigured))]
+    [InlineData(400, "FEATURE_VALUE_INVALID", nameof(CoreStrings.PlanningApi_SaveFeature_ValueInvalid))]
+    [InlineData(403, "SETTINGS_FEATURE_OWNER_ONLY", nameof(CoreStrings.PlanningApi_SaveFeature_Refused))]
+    [InlineData(503, "FEATURE_UNCONFIGURED", nameof(CoreStrings.PlanningApi_SaveFeatureAsync_1))]
+    public async Task FeatureRefusalIsToldByItsCode(int status, string code, string sentence)
+    {
+        using var api = new BellApi(new("http://localhost/"), new StubHandler((_, _) => Task.FromResult(StubHandler.Json(JsonSerializer.Serialize(new { error = code, message = "server text" }), (HttpStatusCode)status))));
+        var error = await Assert.ThrowsAsync<BellApiException>(() => new PlanningApi(api).SaveFeatureAsync("openCodeCredit", true, new()));
+        Assert.Equal(typeof(CoreStrings).GetProperty(sentence)!.GetValue(null), error.Message);
+    }
+
+    [Theory]
     [InlineData(400)]
     [InlineData(307)]
     [InlineData(500)]

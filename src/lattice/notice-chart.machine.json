@@ -1,0 +1,61 @@
+{
+  "id": "lattice-notice-chart",
+  "version": "1",
+  "type": "parallel",
+  "states": {
+    "retry": {
+      "initial": "clear",
+      "states": {
+        "clear": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "No notice of this chart is known to be unacked.",
+          "on": {
+            "RETRY_NEEDED": {
+              "target": "pending"
+            }
+          }
+        },
+        "pending": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "A send or ack failed, the slice ran out, or notices was null: re-listed at the next run or deliver.",
+          "on": {
+            "LISTED": {
+              "target": "clear"
+            }
+          }
+        }
+      }
+    },
+    "reach": {
+      "initial": "reached",
+      "states": {
+        "reached": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "Listed by the last deliver, or not asked yet.",
+          "on": {
+            "OUT_OF_TIME": {
+              "target": "unvisited"
+            }
+          }
+        },
+        "unvisited": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "A deliver ran out of time or the AI stop holds it: the next nudge tick lists it.",
+          "on": {
+            "VISITED": {
+              "target": "reached"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -217,7 +217,7 @@ public sealed class OnePasswordTests
             var reads = server.Reads.Count; Descendants<PasswordBox>(form).Single().Password = Token; Click(SaveButton(form)); Settle(busy);
             var texts = Texts(form); Assert.Single(server.Patches); Assert.Equal(reads, server.Reads.Count); // no resend, and no re-read after a refusal
             Assert.DoesNotContain(texts, text => text.StartsWith("連携できました") || text.StartsWith("連携できませんでした") || text.StartsWith("1Passwordにつないで"));
-            Assert.Contains(texts, text => text.StartsWith("設定の保存・反映結果を確認できませんでした")); Assert.All(texts, text => Assert.DoesNotContain(Token, text));
+            Assert.Contains(texts, text => text.StartsWith("この設定は受け付けられず、保存されませんでした")); Assert.All(texts, text => Assert.DoesNotContain(Token, text));
             Assert.True(SaveButton(form).IsEnabled);
         });
     }

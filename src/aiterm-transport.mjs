@@ -3381,10 +3381,12 @@ export class AitermTransport {
       // remote-seat.md "Target revision": every member update path (HTTP administration or members' MCP update_bot) reaches
       // this delivery, so the move happens here. An idle seat on another terminal/folder (or local <-> remote) is closed
       // and woken on the new target; a running turn keeps today's delivery and the next delivery moves it.
-      if (await this.seatTargetChanged(bot) || await this.seatRulesChanged(bot, { membersLease })) {
+      const targetChanged = await this.seatTargetChanged(bot)
+      if (targetChanged || await this.seatRulesChanged(bot, { membersLease })) {
         const observed = await this.observeForDispatch(bot, check)
-        // rules-relaunch.md "Seat in use": Aiterm idle does not mean the accepted deliveries have been read.
-        if (!(observed?.exists === true && (observed.state === 'busy' || observed.pending_child_deliveries > 0
+        // rules-relaunch.md "Seat not readable": null is not "no seat"; for a rules change alone the input goes to this seat.
+        // "Seat in use": Aiterm idle does not mean the accepted deliveries have been read.
+        if ((observed || targetChanged) && !(observed?.exists === true && (observed.state === 'busy' || observed.pending_child_deliveries > 0
           || this.activity.sessionInUse(bot.id, session, executionJob)))) {
           if (executionJob) executionJob.deliveryStage = 'BOT_LAUNCH_FAILED'
           session = await this.memberOperation(bot, async lease => {

@@ -525,7 +525,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       // resumed:false = the previous conversation could not be resumed; this delivery wakes the seat fresh (restart-resume.md).
       const send = () => messenger.sendmessage({ from: 'scheduler', target: botId, message: resumed === false
         ? `BellTeam was updated while you were working (last seen working ${start} JST, restarted ${end} JST), and your previous conversation could not be resumed. You have been started fresh. Continue the interrupted work from your docs/ and memory. Do not redo external actions that already completed.`
-        : `BellTeam reconnected after an interruption. Please summarize any output I missed between ${start} and ${end} JST. Do not repeat the previous task or external actions.` })
+        : `BellTeam restarted and cut your turn. Continue that work from where it stopped. Do not report on the interruption, and do not repeat external actions that are already done.` })
       return conversationAssembly ? conversationAssembly.run({ kind: 'scheduler' }, send) : send()
     }, ports: {
       native: executionClient, membersAdmission, bots,
@@ -781,7 +781,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     latticeModule = latticeFactory({ root, exchangeMutex, prepareRelease: prepareLattice, onEffect: latticeEffects,
       onGeneration: () => { void lattice?.deliver() },
       onModuleChildExit: moduleChildExitReporter.observe, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit, onState: () => updateCenter?.notify() })
-    // Late answer (lattice-child.md): the real outcome of a write that was answered PENDING goes to its seat, through the notice send path.
+    // Late answer (lattice-child.md): a refused or failed write that was answered PENDING is sent to its seat, through the notice send path.
     // One diagnostics row per cause and method a minute: a refused burst (all charts in 2 s) is one line, not nine.
     const refusedAt = new Map()
     lattice = createLatticeFacade({ controller: latticeModule, reminders, harnessOf: id => bots.get(id)?.harness,
@@ -794,6 +794,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       onLate: late => {
         // A write answered LATTICE_WRITE_PENDING skipped the bug-lock ledger at accept time (exitCode null); record it when it really lands.
         if (late.value) recordBugLock({ from: late.from, project: late.projectId, args: late.args, result: late.value })
+        // Success is silent: a message would wake an idle AI for a paid turn with nothing to do (Owner 2027-01-01).
+        if (!late.error && late.value.exitCode === 0) return
         return latticeEffects('messages.send', { from: 'scheduler', target: late.to, message: lateAnswerText(late) }, { late: true })
       } })
     void latticeModule.start().catch(() => {})

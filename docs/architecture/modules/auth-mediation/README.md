@@ -94,16 +94,17 @@ The OS (macOS or simulated iOS) owns focus, field selection and insertion. Troni
 | OS → standalone OSS AutoFill client's credential provider extension → Rai's private F26 claim port | In [prepareCredentialList](https://developer.apple.com/documentation/authenticationservices/ascredentialproviderviewcontroller), use only the current system service identifiers. The extension opens an authenticated encrypted session through Molly's existing ingress to F26. Pin the service and prove possession of the enrolled device key over a fresh challenge and this session. Match a single pending request and origin before showing a nonsecret account label. The operator selects that account. No identity cache, bearer grant in the app or new host daemon. |
 | F26 → extension → OS | Bind an opaque single-use challenge to that request, service, account, provider session and invocation. On explicit selection the extension answers on the same session. F26 rechecks the tuple, current decision, service and session, atomically consumes authorization before custody lookup and returns one credential only inside the end-to-end channel. Molly routes ciphertext only. The client passes ASPasswordCredential once via [completeRequest](https://developer.apple.com/documentation/authenticationservices/ascredentialproviderextensioncontext/completerequest%28withselectedcredential:completionhandler:%29). No secret in host app, seat, parent, files, argv, environment, captures, logs, errors or audit. |
 
-### Receiver state transitions and required Apple port
+### Receiver rules and required Apple port
 
-| State owner | Event → transition |
-| --- | --- |
-| F26 idle | Invalid principal, tuple, revoked, expired, stopped, reused or changed decision → denied. Authorized → pending. No matching supported provider or unsupported surface → unavailable. |
-| Extension listing / F26 pending | Require one unambiguous exact HTTPS origin from an Apple URL service identifier, comparing canonical scheme, host and effective port. No suffix match, caller URL, domain-only inference or redirect substitution. Insufficient evidence → unavailable. Wrong device, service, account or changed invocation → target_mismatch. Cancel the extension request on refusal. No credential read or grant consumption. |
-| F26 pending → claimed | Recheck on selection. One claimant wins, competing or replayed claims → denied. Cancellation, disconnect, expiry or extension teardown invalidates pending state and challenge. Never rebind to another invocation. |
-| F26 consumed → releasing | Known custody or channel failure before transfer → unavailable. Once transfer may have started, disconnect, cancellation, changed context or uncertain delivery → indeterminate. Discard on invalidation before calling Apple. Never restore a spent decision. |
-| OS filling → Rapi | Completion of extension processing alone → indeterminate. Only independent confirmation of full entry permits entered. Only a trusted observation of authenticated state for this account and origin within the request permits verified. Neither a masked field nor a callback alone suffices. |
-| Any active state → released | Challenge, consent, MFA or recovery → human_required. End automation and return the original surface to Rapi for the authorized person. Preserve indeterminate if delivery is uncertain and hand off as well. On every exit discard transient data, close the session, release the pending reservation and audit status only. No retries or replay. A new request needs fresh approval. |
+The states of one F26 reservation and the status each end answers are the state machine `direct-entry-reservation` in `src/auth-mediation/direct-entry-reservation.machine.json`, loaded by `direct-entry.mjs`.
+
+- **Admission.** Invalid principal, tuple, revoked, expired, stopped, reused or changed decision → denied. No matching supported provider or unsupported surface → unavailable.
+- **Origin.** Require one unambiguous exact HTTPS origin from an Apple URL service identifier, comparing canonical scheme, host and effective port. No suffix match, caller URL, domain-only inference or redirect substitution. Insufficient evidence → unavailable. Wrong device, service, account or changed invocation → target_mismatch. Cancel the extension request on refusal. No credential read or grant consumption.
+- **Claim.** Recheck on selection. One claimant wins, competing or replayed claims get no credential. Cancellation, disconnect, expiry or extension teardown invalidates the pending state and challenge. Never rebind to another invocation.
+- **Release.** A known custody or channel failure before transfer → unavailable. Once transfer may have started, disconnect, cancellation, changed context or uncertain delivery → indeterminate. Discard on invalidation before calling Apple. Never restore a spent decision.
+- **Evidence.** Completion of extension processing alone → indeterminate. Only independent confirmation of full entry permits entered. Only a trusted observation of authenticated state for this account and origin within the request permits verified. Neither a masked field nor a callback alone suffices.
+- **Human.** Challenge, consent, MFA or recovery → human_required. End automation and return the original surface to Rapi for the authorized person. Preserve indeterminate if delivery is uncertain and hand off as well.
+- **Every exit** discards transient data, closes the session, releases the pending reservation and audits status only. No retries or replay. A new request needs fresh approval.
 
 **Distribution and implementation dependencies.** The standalone OSS client owns the macOS and iOS containing apps, embedded Credential Provider Extensions, device enrollment and Apple distribution; Rapi extracts it (plan direct-entry-oss-split-20261213 d05) and removes the extension from the public BellTeam Apple app (d02). Enable [AutoFill Credential Provider](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.authentication-services.autofill-credential-provider) on each app and extension with distinct bundle IDs, matching authorized profiles and extension network access. Verify entitlements on the distributed build and enable the provider in each target OS’s AutoFill settings with user consent. Confirm the intended signing channel supports each app and extension before rollout. Rapi draws the client's Apple port and Molly the private ingress before code. Rai owns F26 and its claim protocol, Sakura the custody decision, Centi product acceptance, Epinel main adoption and Tronie integration ruling and production.
 
@@ -115,14 +116,7 @@ The OS (macOS or simulated iOS) owns focus, field selection and insertion. Troni
 
 The ingress is unauthenticated on purpose and holds 8 sessions, refusing the ninth (Molly's `auth-mediation-provider-ingress.mjs`). F26 keeps a peer that has not passed the device proof from occupying that table: when a session opens while **6 or more** (proven and unproven together) are open, the **oldest unproven** one closes first, so ingress slots stay free for a newcomer. An unproven session also closes after 15 s (the proof is one automatic round trip). No port, frame or ingress change.
 
-| Session state | Event → next state |
-| --- | --- |
-| (none) | open while fewer than 6 sessions are open, or none is unproven → unproven (hello sent) |
-| (none) | open while 6 or more are open and one is unproven → the oldest unproven closes, the new one is unproven |
-| unproven | valid device proof for a pending reservation, matching origin → bound (never evicted) |
-| unproven | bad proof, insufficient or wrong origin (the reservation ends as above), socket loss, 15 s, evicted → closed |
-| bound | claim, refusal, socket loss, reservation end, reservation time plus 30 s → closed (rules above) |
-| any | quiesce, child exit → closed; a restarted child starts with none |
+The states of one provider session are the state machine `direct-entry-session` in `src/auth-mediation/direct-entry-session.machine.json`, loaded by `direct-entry.mjs`. Only a session without the device proof (`hello`) is evicted; a restarted child starts with no session.
 
 Eviction reads no custody, spends no approval and touches no reservation (an unproven session has none). Limit: a peer that opens 6 or more new connections within one client's proof round trip can still evict it, or meet a full ingress; unauthenticated peers cannot be told apart. Holding idle connections no longer does. With 7 or more sessions bound at once the eighth slot is shared by unproven peers, each for at most 15 s.
 
@@ -655,16 +649,7 @@ A request that carries a command has a deadline that follows what the caller ask
 
 The child stores no status. "No token" is the answer of `secret.get` at the time of a miss, "OpDegraded" is the result of one item read; start, exit and restart belong to the shared module controller (restart after 1/2/4/8/16/30 s).
 
-One run (F22 / F25; the slot is taken before the first await and lives only in the memory of the process):
-
-```mermaid
-stateDiagram-v2
-  [*] --> Starting: slot reserved (item in use, counted runs take 1 of 4)
-  [*] --> [*]: refused (item in use, or 4 counted runs)
-  Starting --> Running: command spawned
-  Starting --> [*]: setup fails or stop before spawn (slot released, folder removed)
-  Running --> [*]: exit, time or input limit, hang-up, stop, process exit (slot released)
-```
+One run (F22 / F25) is the state machine `auth-run` in `src/auth-mediation/run.machine.json`, loaded by `run.mjs`; its slot is taken before the first await and lives only in the memory of the process.
 
 | State | Behavior |
 | --- | --- |
