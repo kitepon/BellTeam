@@ -117,14 +117,7 @@ The states of one F26 reservation and the status each end answers are the state 
 
 The ingress is unauthenticated on purpose and holds 8 sessions, refusing the ninth (Molly's `auth-mediation-provider-ingress.mjs`). F26 keeps a peer that has not passed the device proof from occupying that table: when a session opens while **6 or more** (proven and unproven together) are open, the **oldest unproven** one closes first, so ingress slots stay free for a newcomer. An unproven session also closes after 15 s (the proof is one automatic round trip). No port, frame or ingress change.
 
-| Session state | Event → next state |
-| --- | --- |
-| (none) | open while fewer than 6 sessions are open, or none is unproven → unproven (hello sent) |
-| (none) | open while 6 or more are open and one is unproven → the oldest unproven closes, the new one is unproven |
-| unproven | valid device proof for a pending reservation, matching origin → bound (never evicted) |
-| unproven | bad proof, insufficient or wrong origin (the reservation ends as above), socket loss, 15 s, evicted → closed |
-| bound | claim, refusal, socket loss, reservation end, reservation time plus 30 s → closed (rules above) |
-| any | quiesce, child exit → closed; a restarted child starts with none |
+The states of one provider session are the state machine `direct-entry-session` in `src/auth-mediation/direct-entry-session.machine.json`, loaded by `direct-entry.mjs`. Only a session without the device proof (`hello`) is evicted; a restarted child starts with no session.
 
 Eviction reads no custody, spends no approval and touches no reservation (an unproven session has none). Limit: a peer that opens 6 or more new connections within one client's proof round trip can still evict it, or meet a full ingress; unauthenticated peers cannot be told apart. Holding idle connections no longer does. With 7 or more sessions bound at once the eighth slot is shared by unproven peers, each for at most 15 s.
 

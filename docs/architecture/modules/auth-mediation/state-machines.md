@@ -21,17 +21,9 @@ No machine, existing tables stay (no drawing to delete): caller sockets (activat
 
 Built: `src/auth-mediation/run.machine.json`.
 
-## direct-entry-session (one per provider connection)
+## direct-entry-session
 
-| State | Event | Next |
-| --- | --- | --- |
-| hello | PROOF_OK | listed (bound to the reservation; idle limit becomes reservation time + 30 s) |
-| hello | PROOF_REFUSED (bad frame, unknown device, bad signature: the reservation stays waiting; wrong or missing origin: it ends, see below) | closed |
-| listed | HUMAN | listed (the reservation ends human_required) |
-| listed | SELECT with the right challenge | claimed |
-| listed, claimed | OTHER_MESSAGE (also HUMAN and SELECT in claimed) | unchanged (the reservation ends target_mismatch) |
-| listed, claimed | RESERVATION_ENDED (the main exit: every end closes the session) | closed |
-| hello, listed, claimed | CLOSE, IDLE_TIMEOUT, BAD_FRAME, frame after the reservation ended, eviction (unproven only), quiesce | closed |
+Built: `src/auth-mediation/direct-entry-session.machine.json`.
 
 Both direct entry machines are `open-ended`: the timers stay in the code, because `helloSeconds` and `expirySeconds` are parameters and `after` takes only a fixed number.
 
