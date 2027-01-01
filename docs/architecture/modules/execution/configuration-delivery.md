@@ -52,23 +52,9 @@ No fallback is kept or chosen for a missing login. The configured fallback is a 
 
 Limited to fallback sessions because the next idle delivery always re-routes those. A home seat of another harness would take the next message on the old harness, so it still restarts. An explicit Owner restart is unchanged.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Saved: save settings, needsRestart
-  Saved --> Deferred: fallback session and next home known-limited (seat kept)
-  Saved --> Restarting: otherwise (pty_close, wake)
-  Restarting --> Applied: launch ready
-  Restarting --> LaunchWait: launch refused as a designed wait, notice recorded (application dropped, no report)
-  Restarting --> Failed: any other error (failed application, report)
-  Deferred --> Routed: next idle delivery, account routing
-  Deferred --> Restarting: explicit restart, or a save whose home is not limited
-  LaunchWait --> Restarting: next delivery or launch
-  Routed --> [*]
-  Applied --> [*]
-  Failed --> [*]: next save or delivery
-```
+A kept seat is routed by the next idle delivery (account routing). It restarts on an explicit restart or on a save whose home is not limited. A launch refused as a designed wait starts again at the next delivery or launch.
 
-The state is not persisted by this path: saved settings live in the member record, the fallback plan in the launch record, the notice in `RemoteSeats.notices` (handed over on engine exchange, empty after a body restart until the next refused launch records it again).
+This path keeps no state of its own: saved settings live in the member record, the fallback plan in the launch record, the notice in `RemoteSeats.notices` (handed over on engine exchange, empty after a body restart until the next refused launch records it again).
 
 DFD: member save → BotAdministration → `reconfigure` → (limit check: accounts) → `restartNow` → `wakeNow` → `agent_launch` refusal → `launchFailed` notice → BotAdministration reads `seatLaunch` → application dropped.
 

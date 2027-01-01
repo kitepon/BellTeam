@@ -98,7 +98,7 @@ model {
     engine = part 'Assembly and engine exchange' { metadata { source ['src/execution-assembly.mjs', 'src/execution-facade.mjs', 'src/execution-generation.mjs', 'src/execution-dispatcher.mjs', 'src/execution-bridge.mjs', 'src/members-admission.mjs', 'src/update-hold.mjs'] } }
     turns = part 'Turn delivery and watch' { metadata { source ['src/aiterm-transport.mjs', 'src/execution-transport.mjs', 'src/delivery-job.mjs', 'src/seat-activity.mjs', 'src/seat-turns.mjs', 'src/bot-session-state.mjs'] } }
     client = part 'Aiterm client and typed failures' { metadata { source ['src/aiterm-client.mjs', 'src/aiterm-wait-process.mjs', 'src/mcp-request-context.mjs', 'src/agent-launch-error.mjs', 'src/returned-mcp-error.mjs', 'src/execution-error.mjs', 'src/execution-failure-report.mjs', 'src/stop-failure-report.mjs', 'src/bot-execution-errors.mjs'] } }
-    configuration = part 'Model and configuration application' { metadata { source ['src/configuration-request.mjs', 'src/configuration-intents.mjs', 'src/configuration-lock.mjs', 'src/configuration-requests.mjs', 'src/model-handoff.mjs', 'src/automatic-configuration-application.mjs', 'src/bot-administration.mjs', 'src/capacity-continuation.mjs', 'src/model-catalog.mjs', 'src/antigravity-model-id.mjs', 'src/cursor-models.mjs', 'scripts/update-models.mjs'] } }
+    configuration = part 'Model and configuration application' { metadata { source ['src/configuration-request.mjs', 'src/configuration-intents.mjs', 'src/configuration-lock.mjs', 'src/configuration-requests.mjs', 'src/configuration-apply.machine.json', 'src/model-handoff.mjs', 'src/automatic-configuration-application.mjs', 'src/bot-administration.mjs', 'src/capacity-continuation.mjs', 'src/model-catalog.mjs', 'src/antigravity-model-id.mjs', 'src/cursor-models.mjs', 'scripts/update-models.mjs'] } }
     accounts = part 'Harness accounts, limits and fuel' { metadata { source ['src/harness-accounts.mjs', 'src/claude-limit-text.mjs', 'src/opencode-fuel.mjs'] } }
     remote = part 'Remote seats' { metadata { source ['src/remote-seats.mjs', 'src/remote-route.mjs'] } }
     clones = part 'Clone seats' { metadata { source ['src/clone-seats.mjs'] } }
@@ -218,7 +218,8 @@ model {
   execution.client -[calls]-> execution.configuration
   execution.clones -[calls]-> execution.resources
   execution.clones -[calls]-> execution.turns
-  execution.configuration -[calls]-> execution.accounts
+  execution.turns -[calls]-> diagrams.p_runner
+    execution.configuration -[calls]-> execution.accounts
   execution.configuration -[calls]-> execution.client
   execution.configuration -[calls]-> execution.remote
   execution.configuration -[calls]-> execution.resources
