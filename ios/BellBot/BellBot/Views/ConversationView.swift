@@ -1016,7 +1016,7 @@ private struct ConversationContent: View {
         do {
             // 処理待ち一覧の応答を待たず、本文を届いた時点で出す。
             async let waiting: QueueResponse = store.api.get(target.path + "/queue", timeout: ConversationHistoryPage.readTimeout)
-            let result: ListResponse<TimelineMessage> = try await store.api.get(historyPath("limit=\(ConversationHistoryPage.firstPage)"), timeout: ConversationHistoryPage.readTimeout)
+            let result: ListResponse<TimelineMessage> = try await store.api.get(historyPath("limit=\(ConversationHistoryPage.firstPage)"), timeout: ConversationHistoryPage.readTimeout, conditional: true)
             try Task.checkCancellation()
             guard !stale(), !awaitingSendResponse else { loading = false; return }
             // 控えを出している時は、届いた頁で差し替えず、重なる所から後ろだけを足す（持っている行を消さない。古い側の残りは控えのまま）。
@@ -1103,7 +1103,7 @@ private struct ConversationContent: View {
             let latestPath = historyPath("limit=\(timeline.receivedMessages.isEmpty ? ConversationHistoryPage.firstPage : ConversationHistoryPage.refreshPage)")
             if let lastId = timeline.receivedMessages.last?.id {
                 let encodedId = lastId.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? lastId
-                async let latest: ListResponse<TimelineMessage> = store.api.get(latestPath, timeout: ConversationHistoryPage.readTimeout)
+                async let latest: ListResponse<TimelineMessage> = store.api.get(latestPath, timeout: ConversationHistoryPage.readTimeout, conditional: true)
                 async let after: ListResponse<TimelineMessage> = store.api.get(historyPath("after=\(encodedId)"), timeout: ConversationHistoryPage.readTimeout)
                 let (page, additions, queued) = try await (latest, after, waiting)
                 try Task.checkCancellation()
@@ -1149,7 +1149,7 @@ private struct ConversationContent: View {
                 for page in pages { _ = reread.upsert(page.rows, before: page.before) }
                 write(reread)
             } else {
-                let page: ListResponse<TimelineMessage> = try await store.api.get(latestPath, timeout: ConversationHistoryPage.readTimeout)
+                let page: ListResponse<TimelineMessage> = try await store.api.get(latestPath, timeout: ConversationHistoryPage.readTimeout, conditional: true)
                 let queued = try await waiting
                 try Task.checkCancellation()
                 guard !awaitingSendResponse else { return }
