@@ -1286,4 +1286,8 @@ Vreau să configurez asta</value></data>
   <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Lipiți adresa completă a paginii</value></data>
   <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Lipiți adresa completă a paginii</value></data>
   <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Trimite adresa</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>Sarcină</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Pe rând</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>După responsabil</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Rândul {0}</value></data>
 </root>

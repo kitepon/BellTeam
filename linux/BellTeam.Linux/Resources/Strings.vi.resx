@@ -1286,4 +1286,8 @@ Tôi muốn thiết lập cái này</value></data>
   <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Dán toàn bộ địa chỉ của trang đó</value></data>
   <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Dán toàn bộ địa chỉ trang</value></data>
   <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Gửi địa chỉ</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>Tác vụ</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Theo hàng</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Theo người phụ trách</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Hàng {0}</value></data>
 </root>

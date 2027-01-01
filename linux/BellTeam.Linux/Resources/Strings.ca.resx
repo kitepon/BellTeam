@@ -1286,4 +1286,8 @@ Vull configurar-ho</value></data>
   <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Enganxeu l’adreça sencera d’aquesta pàgina</value></data>
   <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Enganxeu l’adreça sencera de la pàgina</value></data>
   <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Envia l’adreça</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>Tasca</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Per línia</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Per responsable</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Fila {0}</value></data>
 </root>

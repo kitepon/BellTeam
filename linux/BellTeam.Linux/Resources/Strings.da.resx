@@ -1286,4 +1286,8 @@ Jeg vil konfigurere dette</value></data>
   <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Indsæt hele adressen på siden</value></data>
   <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Indsæt hele sidens adresse</value></data>
   <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Send adressen</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>Opgave</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Pr. niveau</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Pr. ansvarlig</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Niveau {0}</value></data>
 </root>

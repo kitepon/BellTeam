@@ -1286,4 +1286,8 @@ Bunu kurmak istiyorum</value></data>
   <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. O sayfanın adresinin tamamını yapıştırın</value></data>
   <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Sayfa adresinin tamamını yapıştırın</value></data>
   <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Adresi gönder</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>Görev</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Satır satır</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Sorumluya göre</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>{0}. kat</value></data>
 </root>
