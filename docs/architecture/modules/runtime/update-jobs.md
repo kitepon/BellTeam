@@ -24,13 +24,7 @@ The worker writes the ended operation.json first and the job second, both under 
 
 Data flow: worker -> operation.json (ended) -> [process may die] -> job JSON; reader (`getJob`/`listJobs`, under `ledger.lock`) -> operation.json -> job JSON.
 
-```mermaid
-stateDiagram-v2
-  open --> ready: read, operation completed, worker gone, job swapping (container, runtime, companion)
-  open --> failed: read, operation failed, worker gone
-  open --> open: read, worker still alive
-  verifying --> verifying: read, module operation completed
-```
+The job states are [update-job.machine.json](../../../../scripts/update-job.machine.json); this is how a read settles an open one.
 
 | job | operation.json | worker process | event | next job |
 | --- | --- | --- | --- | --- |

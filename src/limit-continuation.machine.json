@@ -1,0 +1,36 @@
+{
+  "id": "execution-limit-continuation",
+  "version": "1",
+  "initial": "due",
+  "states": {
+    "due": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A turn was cut by a limit and no continuation is recorded for it; ends when one is intended or claimed. A stop or a newer limit end also ends the work (checked before the machine).",
+      "on": {
+        "INTEND": {
+          "target": "intended"
+        },
+        "CLAIM": {
+          "target": "claimed"
+        }
+      }
+    },
+    "intended": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Written before the send; never suppresses a resend. Ends when the accepted message claims it.",
+      "on": {
+        "CLAIM": {
+          "target": "claimed"
+        }
+      }
+    },
+    "claimed": {
+      "type": "final",
+      "description": "One delivery owns the continuation of this limit end; any other delivery is refused."
+    }
+  }
+}

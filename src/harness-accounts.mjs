@@ -3,6 +3,7 @@ import { lstat, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { writeAtomic } from './json-file.mjs'
 import accountLimit from './account-limit.machine.json' with { type: 'json' }
+import limitContinuation from './limit-continuation.machine.json' with { type: 'json' }
 import { createRunner } from './diagrams/runner.mjs'
 import { MODEL_FAMILIES, modelScope, parseLimitText } from './claude-limit-text.mjs'
 
@@ -153,12 +154,15 @@ export async function readClaudeUsage(root, { seat = seatFiles } = {}) {
   })).filter(row => row.scope && Number.isFinite(row.percent))
 }
 
-// One registry row = one run of account-limit.machine.json; the row itself is the saved state.
-function limitAfter(row, type) {
-  const runner = createRunner(accountLimit, { saved: { id: accountLimit.id, version: accountLimit.version, value: row ? 'limited' : 'free', timers: [] } })
+// The state is what the registry's row already says; the machine only gives the next one.
+function next(machine, state, type) {
+  const runner = createRunner(machine, { saved: { id: machine.id, version: machine.version, value: state, timers: [] } })
   runner.send({ type })
   return runner.value
 }
+const limitAfter = (row, type) => next(accountLimit, row ? 'limited' : 'free', type)
+// resumed[botId] = {at, deliveryId|null} for the limit end `at`; another `at` (or none) is a limit end still due.
+const continuationOf = (entry, at) => entry?.at !== at ? 'due' : entry.deliveryId ? 'claimed' : 'intended'
 
 export class HarnessAccounts {
   constructor({ home, statePath, seat = seatFiles, readUsage = root => readClaudeUsage(root, { seat }), now = () => Date.now(),
@@ -292,7 +296,10 @@ export class HarnessAccounts {
   // engine's input boundary, and any other delivery for the same limit end is refused there.
   resumed(botId) { return this.state.resumed[botId] ?? null }
   intendResume(botId, at) {
-    return this.update(state => state.resumed[botId]?.at === at ? state : { ...state, resumed: { ...state.resumed, [botId]: { at, deliveryId: null } } })
+    return this.update(state => {
+      const before = continuationOf(state.resumed[botId], at)
+      return next(limitContinuation, before, 'INTEND') === before ? state : { ...state, resumed: { ...state.resumed, [botId]: { at, deliveryId: null } } }
+    })
   }
   // 'claimed' (this delivery owns the continuation), 'duplicate' (another delivery does), 'obsolete' (a newer limit end exists),
   // 'stopped' (the member was stopped after that limit end: the stop ended that work).
@@ -302,8 +309,9 @@ export class HarnessAccounts {
       const entry = state.resumed[botId]
       if (Date.parse(state.stops[botId] ?? '') >= Date.parse(at)) { outcome = 'stopped'; return state }
       if (entry && Date.parse(entry.at) > Date.parse(at)) { outcome = 'obsolete'; return state }
-      if (entry?.at === at && entry.deliveryId && entry.deliveryId !== deliveryId) { outcome = 'duplicate'; return state }
-      if (entry?.at === at && entry.deliveryId === deliveryId) return state
+      const before = continuationOf(entry, at)
+      if (before === 'claimed' && entry.deliveryId !== deliveryId) { outcome = 'duplicate'; return state }
+      if (next(limitContinuation, before, 'CLAIM') === before) return state
       return { ...state, resumed: { ...state.resumed, [botId]: { at, deliveryId } } }
     })
     return outcome

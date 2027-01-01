@@ -1,0 +1,46 @@
+{
+  "id": "integration-work-graph-watch",
+  "version": "1",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No subscriber: no watchers, no timers. Ends with the first subscribe.",
+      "on": {
+        "SUBSCRIBE": {
+          "target": "watching"
+        }
+      }
+    },
+    "watching": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Providers are watched. Ends with an invalidation (or the next-refresh timer) or the last unsubscribe.",
+      "on": {
+        "INVALIDATE": {
+          "target": "coalescing"
+        },
+        "UNSUBSCRIBE_LAST": {
+          "target": "idle"
+        }
+      }
+    },
+    "coalescing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Further invalidations are absorbed. Ends when the coalescing timer queues one root refresh, or at the last unsubscribe.",
+      "on": {
+        "FIRE": {
+          "target": "watching"
+        },
+        "UNSUBSCRIBE_LAST": {
+          "target": "idle"
+        }
+      }
+    }
+  }
+}

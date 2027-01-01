@@ -14,18 +14,7 @@ Trony assigned this bounded correction to Admi; the surrounding public installer
 | Blocking EX on component `.install.lock` | Prevent a second installer deleting the first installer's live staging or racing publication to an existing target | Earlier component writer exits its context on success/error or the process exits; FD close releases EX, and the next installer acquires automatically before stale-stage cleanup. No immediate busy failure, polling, deadline or retry. |
 | Remove `.transaction.json` admission check | A marker alone names no protection beyond actual lock ownership and may remain after a prior transaction | Installation ignores and preserves the marker; no external cleanup is required to proceed. |
 
-```mermaid
-stateDiagram-v2
-  [*] --> WaitingPrivate: install requested / blocking SH
-  WaitingPrivate --> WaitingComponent: private EX released by completion, error or process exit / SH acquired
-  WaitingComponent --> Staging: earlier component EX released by completion, error or process exit / EX acquired
-  Staging --> Verified: snapshot / signature and hash verification
-  Verified --> Published: immutable NOREPLACE publication
-  Published --> Released: success / close both lock FDs
-  Staging --> Released: verification or I/O error / cleanup own stage / close FDs
-  Verified --> Released: publication or I/O error / cleanup own stage / close FDs
-  Released --> [*]
-```
+One install runs in this order and keeps no state of its own: blocking SH on the private root, blocking EX on the component, stage, verify (snapshot, signature and hashes), publish (immutable NOREPLACE), close both lock FDs. A verification, publication or I/O error removes its own stage and closes the FDs.
 
 The same helper bytes serve `install-{notifications,members,memory,usage,diagnostics,execution,conversation}-release.py` and `module-update-service.py`; only their shared wait behavior changes. Tests of those callers inherit the shared writer contract; direct wrapper lock fixtures now expect queued success. This script is fixed image code included by the server packager, absent from the Web module archive and the Host root-code bundle. Normal Web module update cannot activate the correction: it needs a subsequent formal image/body/helper supply (and the relevant installer companion binding), under its owners' existing operational conditions.
 

@@ -1,0 +1,71 @@
+{
+  "id": "runtime-update-job",
+  "version": "1",
+  "initial": "queued",
+  "states": {
+    "queued": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Admitted. Ends when a worker or the parent starts it, or it is failed (handoff, admission, parent abort).",
+      "on": {
+        "DOWNLOADING": {
+          "target": "downloading"
+        },
+        "FAILED": {
+          "target": "failed"
+        }
+      }
+    },
+    "downloading": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The target is being fetched. Ends when verification starts or it fails (a lost worker is found by the next read).",
+      "on": {
+        "VERIFYING": {
+          "target": "verifying"
+        },
+        "FAILED": {
+          "target": "failed"
+        }
+      }
+    },
+    "verifying": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The fetched bytes are checked; a module job then waits here for the parent exchange. Ends when swapping starts or it fails.",
+      "on": {
+        "SWAPPING": {
+          "target": "swapping"
+        },
+        "FAILED": {
+          "target": "failed"
+        }
+      }
+    },
+    "swapping": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The target is being put in place. Ends ready or failed: by the writer, the parent (module) or a later read of the ended operation.",
+      "on": {
+        "READY": {
+          "target": "ready"
+        },
+        "FAILED": {
+          "target": "failed"
+        }
+      }
+    },
+    "ready": {
+      "type": "final",
+      "description": "The target is in place."
+    },
+    "failed": {
+      "type": "final",
+      "description": "The job ended with a fixed code."
+    }
+  }
+}

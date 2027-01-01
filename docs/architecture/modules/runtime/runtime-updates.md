@@ -138,20 +138,7 @@ Only the four component IDs and their closed bin/dist names are accepted. No cal
 
 ## Job state (no rollback)
 
-```mermaid
-stateDiagram-v2
-  [*] --> queued: durable admission
-  queued --> downloading: worker claimed
-  downloading --> verifying: authenticated bounded bytes
-  verifying --> swapping: closure staged and receipt written
-  swapping --> ready: current.json committed and read back
-  queued --> failed: handoff failure
-  downloading --> failed: acquire or signature failure
-  verifying --> failed: inventory or probe failure
-  swapping --> failed: commit absent after recovery
-  ready --> [*]
-  failed --> [*]
-```
+The states of a job and their order are [update-job.machine.json](../../../../scripts/update-job.machine.json). Failures: handoff (queued), acquire or signature (downloading), inventory or probe (verifying), commit absent after recovery (swapping).
 
 A new update is a new job. A previous generation is never re-selected by a plan; a bad release is fixed by publishing a newer one. Recovery after worker loss in `swapping`: if `current.json` names the job's target generation, persist `ready`; otherwise `failed` with `RUNTIME_SELECTION_COMMIT_FAILED`. Failure codes: `RUNTIME_ARTIFACT_INVALID`, `RUNTIME_ABI_INCOMPATIBLE`, `RUNTIME_PROBE_FAILED`, `RUNTIME_SELECTION_CHANGED`, `RUNTIME_SELECTION_COMMIT_FAILED`, `RUNTIME_BINDING_UNAVAILABLE`.
 

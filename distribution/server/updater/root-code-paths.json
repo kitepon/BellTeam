@@ -6,6 +6,10 @@
       "installPath": "scripts/container-update-host.py"
     },
     {
+      "imagePath": "/app/scripts/update-job.machine.json",
+      "installPath": "scripts/update-job.machine.json"
+    },
+    {
       "imagePath": "/app/install.sh",
       "installPath": "install.sh"
     },

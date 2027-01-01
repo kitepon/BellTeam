@@ -34,10 +34,10 @@ try {
     'scripts/verify-notifications.py', 'scripts/verify-members.py', 'scripts/verify-memory.py', 'scripts/verify-usage.py', 'scripts/verify-diagnostics.py', 'scripts/verify-work-graph.py', 'scripts/verify-lattice.py', 'scripts/verify-approval-box-extension.py', 'scripts/verify-auth-mediation.py', 'scripts/verify-seat-clones.py', 'scripts/verify-execution.py', 'scripts/verify-conversation.py', 'scripts/module_artifact_verifier.py',
     'scripts/install-web-gateway-release.py', 'scripts/install-notifications-release.py', 'scripts/install-members-release.py', 'scripts/install-memory-release.py', 'scripts/install-usage-release.py', 'scripts/install-diagnostics-release.py', 'scripts/install-work-graph-release.py', 'scripts/install-lattice-release.py', 'scripts/install-approval-box-extension-release.py', 'scripts/install-auth-mediation-release.py', 'scripts/install-seat-clones-release.py', 'scripts/install-execution-release.py', 'scripts/install-conversation-release.py',
     'scripts/verify-update-catalog.py', 'scripts/update_catalog.py',
-    'scripts/module-update-service.py', 'scripts/module-update-compose.mjs', 'scripts/module-worker-termination.py', 'scripts/body-preflight.mjs',
+    'scripts/module-update-service.py', 'scripts/module-update-compose.mjs', 'scripts/module-worker-termination.py', 'scripts/module-worker-successor.machine.json', 'scripts/body-preflight.mjs',
     'scripts/container-update-service.py', 'scripts/container-update-compose.mjs',
     'scripts/read-container-update-normal.mjs', 'scripts/body-quiesce-helper.mjs',
-    'scripts/container-update-host.py', 'scripts/browser-sidecar-service.json', 'scripts/install-container-update-code.py', 'scripts/cleanup-deploy-images.py', 'scripts/save-deploy-restore-point.py',
+    'scripts/container-update-host.py', 'scripts/update-job.machine.json', 'scripts/browser-sidecar-service.json', 'scripts/install-container-update-code.py', 'scripts/cleanup-deploy-images.py', 'scripts/save-deploy-restore-point.py',
     'scripts/emergency-body.py',
     'LICENSE', 'THIRD_PARTY_NOTICES.md',
   ], { cwd: root })

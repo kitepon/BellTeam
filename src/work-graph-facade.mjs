@@ -1,11 +1,18 @@
 import { readCurrentWork } from './current-work-contract.mjs'
+import watchMachine from './work-graph-facade.machine.json' with { type: 'json' }
 // Parent side of the work-graph child (docs/architecture/modules/runtime/work-graph-child.md).
 // Provider invalidations become one serialized root 'refresh'; batches go to the body's SSE subscribers.
 const unavailable = () => Object.assign(new Error('WORK_GRAPH_UNAVAILABLE'), { code: 'WORK_GRAPH_UNAVAILABLE', status: 503 })
 
 export function createWorkGraphFacade({ controller, bots, rooms, transport, ownWork = () => false, ownWorkMs = 5000, clones = null, coalesceMs = 100, setTimer = setTimeout, clearTimer = clearTimeout }) {
   const subscribers = new Set(), stops = []
-  let chain = Promise.resolve(), session = 0, timer = null, nextTimer = null
+  let chain = Promise.resolve(), session = 0, timer = null, nextTimer = null, watch = watchMachine.initial
+  // work-graph-facade.machine.json: false when the event has no transition here.
+  const step = event => {
+    const next = watchMachine.states[watch].on[event]?.target
+    if (next) watch = next
+    return Boolean(next)
+  }
 
   const call = (method, params) => {
     const result = chain.then(() => controller.request(method, params)).catch(() => { throw unavailable() })
@@ -23,13 +30,14 @@ export function createWorkGraphFacade({ controller, bots, rooms, transport, ownW
   }, () => {})
 
   function request() {
-    if (!subscribers.size || timer) return
+    if (!step('INVALIDATE')) return
     const mine = session
-    timer = setTimer(() => { timer = null; void refresh(mine) }, coalesceMs)
+    timer = setTimer(() => { timer = null; step('FIRE'); void refresh(mine) }, coalesceMs)
   }
 
   function start() {
     const mine = ++session
+    step('SUBSCRIBE')
     for (const [owner, name] of [[transport, 'watchCurrentTurn'], [transport, 'watchQueue'], [bots, 'watch'], [rooms, 'watch'], [clones, 'watchActiveCounts']]) {
       if (typeof owner?.[name] !== 'function') continue
       void Promise.resolve().then(() => owner[name](() => request())).then(stop => {
@@ -41,6 +49,7 @@ export function createWorkGraphFacade({ controller, bots, rooms, transport, ownW
 
   function stop() {
     session++
+    step('UNSUBSCRIBE_LAST')
     for (const close of stops.splice(0)) try { close() } catch {}
     clearTimer(timer); clearTimer(nextTimer); timer = nextTimer = null
   }

@@ -402,6 +402,7 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/automatic-configuration-application.mjs',
     'src/bot-administration.mjs',
     'src/bot-environment.mjs',
+    'src/seat-gitconfig-link.machine.json',
     'src/bot-execution-errors.mjs',
     'src/bot-goals.mjs',
     'src/install-config.mjs',

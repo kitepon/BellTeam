@@ -28,6 +28,20 @@ def load(name, filename):
     return value
 
 
+# Which of the successor's two files exist; the same file is the state diagram.
+SUCCESSOR_MACHINE = json.loads(Path(__file__).with_name('module-worker-successor.machine.json').read_text())
+
+
+def successor_allows(state, event):
+    return event in SUCCESSOR_MACHINE['states'][state].get('on', {})
+
+
+def successor_state(path):
+    pending = path.with_suffix('.pending')
+    if os.path.lexists(pending): return 'linked' if pending.lstat().st_nlink == 2 else 'pending'
+    return 'published' if path.exists() else 'none'
+
+
 PREPARE_KEYS = 'schema,requestId,planId,originalOperationSha256,planSha256,targetSha256,storageBindingSha256,ledgerBinding,worker,oldService,target,preparedAt'
 SERVICE_KEYS = 'containerId,imageId,sourceCommit,startedAt,pidNamespace,modelSha256,project'
 TERMINATION_KEYS = 'schema,requestId,originalOperationSha256,prepareSha256,oldContainerId,status,running,restarting,pid,finishedAt,exitCode,stoppedAt'
@@ -131,7 +145,7 @@ def sync_directory(directory):
 
 def recover_successor_pending(host, updater, path):
     pending = path.with_suffix('.pending')
-    if not os.path.lexists(pending): return
+    if not successor_allows(successor_state(path), 'REMOVE_PENDING'): return
     host.trusted(path.parent, updater.uid, directory=True)
     info = pending.lstat()
     host.check(stat.S_ISREG(info.st_mode) and info.st_uid in {0, updater.uid}
@@ -154,7 +168,7 @@ def issue_termination_successor(updater, host, directory, value, plan, plan_sha)
     expected = successor_binding(updater, host, record, plan_sha)
     path = successor_path(directory, expected)
     recover_successor_pending(host, updater, path)
-    if path.exists():
+    if not successor_allows(successor_state(path), 'WRITE_PENDING'):
         read_successor(host, updater, path, expected, record)
         sync_directory(path.parent)
         return

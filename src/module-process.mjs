@@ -1,3 +1,4 @@
+import phaseMachine from './module-phase.machine.json' with { type: 'json' }
 import { probeModuleReady } from './module-ready-probe.mjs'
 import { createChildStderrLog, createModuleChildRestart, reportModuleChildExit, observeModuleChild, reportConversationChildExitOrigin } from './module-child-restart.mjs'
 import { moduleExchangeDiagnostic, moduleRecoveryLog, moduleTerminationLog } from './module-exchange-diagnostic.mjs'
@@ -100,8 +101,10 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
     protocolVersion: instance?.ready?.protocolVersion ?? null,
     stateCompatibility: instance?.ready?.stateCompatibility ? structuredClone(instance.ready.stateCompatibility) : null,
     update: update ? { ...update } : null })
+  // module-phase.machine.json: each call names the event that leads to the wanted phase; without that transition the phase stays.
+  const phaseEvent = { starting: 'START', initializing: 'PAUSE', running: 'SERVE', quiescing: 'QUIESCE', unavailable: 'LOSE', closed: 'CLOSE' }
   const state = (next, usable = false) => {
-    phase = next; available = usable
+    phase = phaseMachine.states[phase].on?.[phaseEvent[next]]?.target ?? phase; available = usable
     if (usable) { recovery.running(); recoveryEvidence.clear() }
     else if (next === 'unavailable' && !closed) recovery.lost()
     try { onState(snapshot()) } catch {}
