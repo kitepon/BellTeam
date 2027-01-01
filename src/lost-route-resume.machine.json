@@ -1,0 +1,101 @@
+{
+  "id": "lost-route-resume",
+  "version": "1",
+  "initial": "due",
+  "states": {
+    "due": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A read row shows a route newer than the launch and the seat MCP was not seen since. Ends when the seat is idle, or stays unused once a later launch or the seat MCP moves past the route.",
+      "on": {
+        "CLOSE": {
+          "target": "resuming"
+        }
+      }
+    },
+    "resuming": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Hibernate close and wake are running. Ends when resumeRemoteSeat returns or throws.",
+      "on": {
+        "RESUMED": {
+          "target": "done"
+        },
+        "NOT_TAKEN": {
+          "target": "due"
+        },
+        "SEAT_REFUSED": {
+          "target": "held"
+        },
+        "CLOSE_FAILED": {
+          "target": "failed"
+        },
+        "WAKE_FAILED": {
+          "target": "closed"
+        }
+      }
+    },
+    "held": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Aiterm refused the close for the seat itself; not asked again while the seat stays idle. Ends when a poll sees the seat working.",
+      "on": {
+        "SEAT_WORKED": {
+          "target": "due"
+        }
+      }
+    },
+    "failed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The close failed otherwise. Ends at the first idle poll after the retry time (at once for AGENT_BUSY).",
+      "on": {
+        "CLOSE": {
+          "target": "resuming"
+        }
+      }
+    },
+    "closed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Closed, not woken. Ends at the first idle poll after the retry time, or with a later launch from elsewhere.",
+      "on": {
+        "WAKE": {
+          "target": "waking"
+        },
+        "LAUNCHED": {
+          "target": "done"
+        }
+      }
+    },
+    "waking": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The wake alone is running. Ends when resumeRemoteSeat returns or throws, or with a later launch from elsewhere.",
+      "on": {
+        "RESUMED": {
+          "target": "done"
+        },
+        "NOT_TAKEN": {
+          "target": "closed"
+        },
+        "WAKE_FAILED": {
+          "target": "closed"
+        },
+        "LAUNCHED": {
+          "target": "done"
+        }
+      }
+    },
+    "done": {
+      "type": "final",
+      "description": "The seat runs a launch made after the route came back."
+    }
+  }
+}
