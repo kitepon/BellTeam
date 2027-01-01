@@ -1219,3 +1219,45 @@ test('a stop takes an open reservation back instead of launching it', async t =>
     assert.deepEqual(manager.listActive('bot-a'), [])
   }
 })
+
+const limit = () => Object.assign(new Error('BOT_RATE_LIMIT_WAIT'), { code: 'BOT_RATE_LIMIT_WAIT', effect: 'not_started' })
+
+test('a clone whose account is at its usage limit gives its step back and says why once', async t => {
+  const released = []
+  const { world, manager, ports, state } = await finishedClone(t)
+  world.release = input => {
+    if (released.length === 0) { released.push(null); return { unknown: true } }
+    released.push(input.taskKey)
+    delete world.tasks[input.taskKey]
+    return { released: true }
+  }
+  // The turn ended at the limit: the task is still open and execution refuses the next input.
+  world.tasks['p/x/1'] = open()
+  await manager.onCloneTurn({ sessionName: own, turnId: 't1', outcome: 'failed', answer: null })
+  ports.execution.sendClone = async () => { throw limit() }
+  const sweep = async () => { await manager.tick(); await manager.settled() }
+  // An unknown release keeps the lease; the next sweep asks again.
+  await sweep()
+  assert.equal(state(), 'folding_prepare')
+  assert.notEqual(manager.leaseOf({ taskKey: 'p/x/1' }), null)
+  await sweep()
+  assert.deepEqual(released, [null, 'p/x/1'])
+  assert.equal(manager.leaseOf({ taskKey: 'p/x/1' }), null)
+  assert.equal(world.notes.length, 1)
+  assert.match(world.notes[0].text, /usage limit/u)
+})
+
+test('a relaunch refused at the usage limit gives the step back too', async t => {
+  const released = []
+  const { world, manager, ports } = await finishedClone(t)
+  world.release = input => { released.push(input.taskKey); delete world.tasks[input.taskKey]; return { released: true } }
+  world.tasks['p/x/1'] = open()
+  world.status = { state: 'absent', turn: 'idle' }
+  ports.execution.runClone = async () => { throw limit() }
+  await manager.tick()
+  await manager.settled()
+  await manager.tick()
+  await manager.settled()
+  assert.deepEqual(released, ['p/x/1'])
+  assert.equal(manager.leaseOf({ taskKey: 'p/x/1' }), null)
+})
