@@ -978,9 +978,9 @@ dynamic view conversation_c_image_original {
     conversation.parent <- execution.p_fork 'status, words, answer'
     conversation.parent -> conversation.channel 'delivery callbacks'
     conversation.channel -> conversation.messaging 'words and answer rows, seat fork'
-    conversation.messaging -> conversation.channel 'main asker: relay row (in_reply_to), then notify the asker'
-    conversation.channel -> conversation.parent 'effect execution.notify'
-    conversation.parent -> execution.p_turn 'answer or FORK_FAILED to the asker'
+    conversation.messaging -> conversation.channel 'main asker: relay row (in_reply_to), queued durable receipt'
+    conversation.channel -> conversation.parent 'effect direct.log.append'
+    conversation.parent -> execution.p_turn 'drain: answer or FORK_FAILED to the asker, kept queued while the seat is busy'
     integration <- conversation.p_messages 'fork or clone asker: the answer is the tool result'
   }
 
@@ -998,10 +998,10 @@ dynamic view conversation_c_image_original {
     conversation.messaging -> conversation.history 'first sweep: inquiry rows without a relay row'
     conversation.history -> conversation.direct_log 'read'
     conversation.messaging -> conversation.channel 'settle rows left running, then relay each owed notice'
-    conversation.channel -> conversation.parent 'effects direct.log.append and execution.notify'
+    conversation.channel -> conversation.parent 'effect direct.log.append'
     conversation.parent -> conversation.messaging 'appendFromChild'
     conversation.messaging -> conversation.direct_log 'status and relay rows'
-    conversation.parent -> execution.p_turn 'notice to the asker'
+    conversation.parent -> execution.p_turn 'drain: notice to the asker'
   }
 
   dynamic view conversation_e_send_gate {

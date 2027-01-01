@@ -74,7 +74,7 @@ export class BellTeamMessenger extends ConversationWriter {
 
   // sendmessage・ask_readonly・分身の回答中継が共有する、宛先の確認から記録の保存まで。
   // label（分身の印）は入力本文からは受け取らない。
-  async prepareDirect({ from, target, message, image = null, images = image ? [image] : [] }, { membersLease, admissionCheck, deliveryId: presetId } = {}, label = null) {
+  async prepareDirect({ from, target, message, image = null, images = image ? [image] : [] }, { membersLease, admissionCheck, deliveryId: presetId } = {}, label = null, saved = null) {
     const check = target === 'user' ? () => {} : this.admitWork()
     await this.bots.refresh?.(membersLease === undefined ? undefined : { membersLease })
     if (!['user', 'scheduler'].includes(from) && !this.bots.has(from)) throw new Error(`SENDER_NOT_FOUND: ${from}`)
@@ -101,7 +101,7 @@ export class BellTeamMessenger extends ConversationWriter {
       deliveryId, from, target, message, images, imageAsset, imageAssets,
       delivery: bot ? 'running' : 'delivered', label,
     })
-    await this.append(record)
+    await this.append(saved ? { ...record, ...saved } : record)
     return { check, bot, deliveryId, from, target, message, images, label }
   }
 
@@ -253,19 +253,17 @@ export class BellTeamMessenger extends ConversationWriter {
   }
 
   // Every refusal (admission, access, unknown Bot) comes before the relay row, so it throws and the notice stays owed,
-  // durably too: a restart's scan finds no relay row. Once the row exists the relay is handed over and never resent.
+  // durably too: a restart's scan finds no relay row. The row is a queued durable receipt (durable-receipt.md): the Body sends
+  // it and keeps it queued while the asker's seat refuses before typing, so a busy seat never loses the answer.
   async relayForkAnswer({ from, target, message, forkId, deliveryId }) {
     const admission = this.admitWork()
     admission()
-    const label = { seat: { kind: 'fork', fork_id: forkId }, in_reply_to: deliveryId }
+    // from_seat makes the durable envelope read 「（分身）」, as a fork's own sendmessage does.
+    const seat = { kind: 'fork', fork_id: forkId }
+    const label = { seat, from_seat: seat, in_reply_to: deliveryId }
     // prepareDirect runs admissionCheck after its awaits (refresh, access) and right before the row is appended.
-    const prepared = await this.prepareDirect({ from, target, message }, { admissionCheck: admission }, label)
-    prepared.check = () => {} // a check after the row would leave a stopped relay row that settles the inquiry
-    try { return await this.notifyDirect(prepared) }
-    catch (error) {
-      process.stderr.write(`BellTeam fork relay handed over with error: ${error.code ?? String(error.message).split(':')[0]}\n`)
-      return { delivery: 'unknown', delivery_id: prepared.deliveryId }
-    }
+    const prepared = await this.prepareDirect({ from, target, message }, { admissionCheck: admission }, label, { delivery: 'queued', durable_receipt: true })
+    return { delivery: 'queued', delivery_id: prepared.deliveryId }
   }
 
   async receiveCallBridge({ event, session_id: sessionId, target_id: target, source_system: sourceSystem, source_id: sourceId, source_label: sourceLabel, message, reply_required: replyRequired = true, seq = null }) {

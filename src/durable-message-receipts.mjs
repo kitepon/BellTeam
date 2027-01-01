@@ -66,7 +66,10 @@ export class DurableMessageReceipts extends BellTeamMessenger {
 
   async appendFromChild(record) {
     this.childRecords.add(record)
-    try { await this.append(record) } finally { this.childRecords.delete(record) }
+    // A queued receipt the child saved (a fork relay) is sent from here, like the Body's own.
+    const queued = record.durable_receipt === true && record.delivery === 'queued'
+    try { await (queued ? this.appendDurable(record) : this.append(record)) } finally { this.childRecords.delete(record) }
+    if (queued) this.report(() => this.onPending(record.delivery_id))
   }
 
   report(operation) {
