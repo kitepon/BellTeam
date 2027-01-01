@@ -1060,7 +1060,6 @@ struct LatticeStructure: Equatable {
 
 // MARK: Edges
 
-/// 辺は前の札の右中央から後ろの札の左中央への滑らかな曲線。
 /// The line layer's tiles: one Canvas over a certain height draws nothing, so the board is drawn in pieces (lattice-chart.md).
 struct LatticeTile: Identifiable, Equatable {
     static let side: CGFloat = 2048
@@ -1077,6 +1076,7 @@ struct LatticeTile: Identifiable, Equatable {
     }
 }
 
+/// 辺は前の札の右中央から後ろの札の左中央への滑らかな曲線。
 struct LatticeCurve: Equatable {
     let p0: CGPoint, p1: CGPoint, p2: CGPoint, p3: CGPoint
 
