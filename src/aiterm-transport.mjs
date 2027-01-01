@@ -882,7 +882,8 @@ export class AitermTransport {
   async applySavedModes(bot, session_id, harness, { turbo = true } = {}) {
     for (let modes = this.savedModes(bot); ;) {
       if (modes.interactionMode === 'plan' || modes.runtimeMode === 'supervised') await this.applyModesOrClose(bot, session_id, harness, modes)
-      else if (turbo && ASKING_ACP.has(harness)) await within(applyModes(this.client, session_id, harness, modes), TURBO_CONTROL_LIMIT_MS).catch(turboFailed(bot))
+      // A terminal's own Codex config may ask for approvals that nobody answers; the server's says never (harness-config.mjs).
+      else if (turbo && (ASKING_ACP.has(harness) || harness === 'codex-machine' && isRemoteBot(bot))) await within(applyModes(this.client, session_id, harness, modes), TURBO_CONTROL_LIMIT_MS).catch(turboFailed(bot))
       else return
       const now = this.savedModes(bot)
       if (now.interactionMode === modes.interactionMode && now.runtimeMode === modes.runtimeMode) return
