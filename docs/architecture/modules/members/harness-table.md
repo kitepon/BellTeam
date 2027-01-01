@@ -64,7 +64,7 @@ Reasons of every "cannot", kept in the row as `why.<field>`:
 | grok, antigravity, opencode: `machineTakesFast` | the machine launch takes no fast flag. A TUI launch keeps today's handling |
 | antigravity: `background` | not offered ([current-work.md](../execution/current-work.md)) |
 | cursor, antigravity: `goal` | the CLI has no goal |
-| opencode: `goal` | aiterm-mcp has no OpenCode goal adapter (confirmed by execution, aiterm-mcp 4a41688) |
+| opencode: `goal` | a gap in Aiterm, not a limit of OpenCode: OpenCode 2.7.0 has `/goal` (read by the server lead), aiterm-mcp 4a41688 has no adapter for it. The row follows the design of opencode-shared-20270102/d1-elegg-goal |
 | opencode: `logoutSinceAiterm` | aiterm-mcp 0.70.216 refuses `logout` for `opencode-machine`; until the numbered release `removable` is false |
 
 ## Versions
@@ -89,6 +89,7 @@ Every published module archive carries its own copy of `src` (`scripts/module_ar
 | `team-background-summary.mjs`, `background-summary-runner.mjs` | derived: `background` (antigravity stays readable in saved settings); argument building is a driver | execution |
 | `usage/background-agent-settings.mjs` | derived: `background` | usage |
 | `bot-goals.mjs` | derived: `goal` | execution |
+| `execution-seat-capabilities.mjs` `RELEASED_TUI_HARNESSES`, `MCP_CONTROL_HARNESSES`, `APPROVAL_TOOL_BY_HARNESS` | derived: `aiterm.cli` of the rows it released (claude, codex, grok, cursor, antigravity); the two others are facts of what a released Aiterm offers per launch name (MCP control: claude-machine, codex-machine; approval tool: claude-code, claude-machine, codex-cli), kept as one driver map | execution |
 | `running-exclusions.mjs`, `running-exclusions-mcp.mjs` | derived: `aiterm.cli` of `runsCli` rows. Saved words stay as they are | execution |
 | `machine-stream.mjs` `ACP_HARNESSES` | derived: `aiterm.machine` where `protocol` is acp; the projections per protocol are drivers | execution |
 | `aiterm-transport.mjs` `HARNESS`, `OPTIONAL_ACP`, `ASKING_ACP`, `MACHINE_ONLY` | derived: `aiterm.launch`, `aiterm.machine` (optional = acp and launch differs from machine), `asksApprovalsOverAcp`, machine only = launch equals machine | execution |
@@ -122,4 +123,4 @@ Lists read by the apps' owner on c4d932b80 (2027-01-02). Android uses the Linux 
 | single-harness rules | no plan mode for grok; account slots for claude; limit reset for claude and antigravity; antigravity confirmation in setup; limit scope from the model prefix |
 | stay in the apps | badge icon and colour, translated setup hints, goal parsers, Approval Box client names |
 
-No app reads the table: `GET /api/models` has no names or uses. Serving them (a new field per harness: id, name, order, allowed uses; `/api/models` unchanged; apps keep today's list when it is absent) is a new server-app contract. It is not part of this design: the server lead and the app lead agree it in p5-trony-parity-plan. "Claude" and "Claude Code" are both shown for one id today; `name` and `cliName` keep both.
+No app reads the table: `GET /api/models` has no names or uses. Serving them (a new field per harness: id, name, order, allowed uses; `/api/models` unchanged; apps keep today's list when it is absent) is a new server-app contract, designed in opencode-shared-20270102/d3-princess-apps (server side: members). "Claude" and "Claude Code" are both shown for one id today; `name` and `cliName` keep both.
