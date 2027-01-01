@@ -102,7 +102,7 @@ public sealed class LinuxAccountCard : StackPanel
         }
         // F5: Terms, Privacy and Support are readable before sign-in (Apple's first screen and Android's have them).
         var links = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 12, 0, 0) };
-        foreach (var (label, url) in new[] { (LinuxStrings.SettingsPages_About_Terms, SettingsWindow.TermsUrl), (LinuxStrings.SettingsPages_BillingPage_3, SettingsWindow.PrivacyPolicyUrl), (LinuxStrings.SettingsPages_BillingPage_4, SettingsWindow.SupportUrl) })
+        foreach (var (label, url) in new[] { (LinuxStrings.SettingsPages_About_Terms, LocalFormText.TermsUrl), (LinuxStrings.SettingsPages_BillingPage_3, LocalFormText.PrivacyUrl), (LinuxStrings.SettingsPages_BillingPage_4, LocalFormText.SupportUrl) })
         { var link = Capsule(label, Brushes.Transparent, Muted, 8, 13, new Thickness(0, 6)); link.FontWeight = FontWeight.Normal; link.Click += (_, _) => SettingsUi.OpenExternal(url, message => failure = message); links.Children.Add(link); }
         Children.Add(links);
     }
