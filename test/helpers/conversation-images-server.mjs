@@ -40,8 +40,8 @@ const forkHistories = new Map([['/api/bots/bot-one/messages', [
 ]]])
 // slowReads (ms): the POST is accepted at once; from then on history reads answer that late and /api/bots 8 s later still.
 // Keep it under the app's 15 s history read timeout, or no read ever succeeds.
-let slowReads = 0, accepted = []
-const delayed = async (ms = slowReads) => { if (accepted.length) await new Promise(resolve => setTimeout(resolve, ms)) }
+let slowReads = 0, failFirst = false, accepted = []
+const delayed = async (ms = slowReads) => { if (sends.length) await new Promise(resolve => setTimeout(resolve, ms)) }
 let mode = 'images', failImages = false, holdSend = false
 let reads = [], sends = [], diagnostics = [], heldSends = []
 const subscribers = new Set()
@@ -62,6 +62,7 @@ const server = createServer(async (request, response) => {
     mode = nextMode; failImages = url.searchParams.get('failImages') === '1'
     holdSend = url.searchParams.get('holdSend') === '1'
     slowReads = Number(url.searchParams.get('slowReads') ?? 0); accepted = []
+    failFirst = url.searchParams.get('failFirst') === '1'
     reads = []; sends = []; diagnostics = []; heldSends = []
     return json(response, { ok: true })
   }
@@ -105,7 +106,7 @@ const server = createServer(async (request, response) => {
       response.on('close', () => { heldSends = heldSends.filter(held => held !== response) })
       return
     }
-    if (slowReads) {
+    if (slowReads && !(failFirst && sends.length === 1)) {
       const id = `accepted-${accepted.length + 1}`
       accepted.push(message(id, { message: parsed.message, at: new Date().toISOString() }))
       return json(response, { deliveryId: id })

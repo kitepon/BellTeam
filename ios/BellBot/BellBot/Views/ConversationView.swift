@@ -76,6 +76,8 @@ private struct ConversationContent: View {
     @State private var olderTask: Task<Void, Never>?
     @State private var stoppingBotID: String?
     @State private var stopNotice: StopNotice?
+    /// The last send's failure. Separate from errorText, which a successful reload clears.
+    @State private var sendError: String?
     private var draft: String {
         get { store.draft(for: target).text }
         nonmutating set { store.draft(for: target).setTextExternally(newValue) }
@@ -698,8 +700,8 @@ private struct ConversationContent: View {
         .overlay(alignment: .top) {
             VStack(spacing: 8) {
                 if let stopNotice { stopNoticeView(stopNotice) }
-                if let errorText {
-                    Text(errorText)
+                if let shown = sendError ?? errorText {
+                    Text(shown)
                         .font(BellTheme.messageHelperFont)
                         .foregroundStyle(BellTheme.danger)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1158,6 +1160,7 @@ private struct ConversationContent: View {
         files = []
         replyingTo = nil
         errorText = nil
+        sendError = nil
         awaitingSendResponse = true
         timeline.beginSend(id: pendingID, body: message, imageCount: sent.count, fileNames: sentFiles.map(\.name), at: Date().ISO8601Format(), replyTo: reply)
         hasUnreadMessages = false
@@ -1172,8 +1175,8 @@ private struct ConversationContent: View {
         catch {
             awaitingSendResponse = false
             restoreUnconfirmedSend(id: pendingID, message: message, images: sent, files: sentFiles, reply: reply)
+            sendError = error.localizedDescription
             if appIsActive { await load() }
-            errorText = error.localizedDescription
             store.api.diagnostics.report(error, path: "/api/subscription", method: nil, observation: .read(error, retainedData: true))
             return
         }
@@ -1199,10 +1202,10 @@ private struct ConversationContent: View {
         } catch {
             awaitingSendResponse = false
             restoreUnconfirmedSend(id: pendingID, message: message, images: sent, files: sentFiles, reply: reply)
+            if !BellAPIError.isAuthenticationError(error) { sendError = BellAPIError.operationFailureMessage(error) }
             let reconcile = await SendFailureReconcileObservation.observe(error: error,
                 appActive: appIsActive) { await load() }
             if BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
-            else { errorText = BellAPIError.operationFailureMessage(error) }
             store.api.diagnostics.report(error, path: target.path + "/messages", method: "POST",
                                          observation: .write, diagnosticContext: reconcile.log)
         }

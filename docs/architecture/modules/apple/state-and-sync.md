@@ -110,10 +110,11 @@ flowchart TD
   Ack --> Read["送信ボタンを戻す<br/>activeなら会話・一覧を再取得"]
   Read --> Visible["履歴IDと仮発言を照合<br/>配送状態を画面へ"]
   Access -->|"認証失敗"| AuthFail["仮発言を除去・入力を戻す<br/>requireLoginしてreturn"]
-  Access -->|"その他の失敗"| PreFail["仮発言を除去・入力を戻す<br/>activeならload・エラー表示・診断<br/>結果不明の判定はしない"]
+  Access -->|"その他の失敗"| PreFail["仮発言を除去・入力を戻す<br/>送信エラー表示・activeならload・診断<br/>結果不明の判定はしない"]
   Post -->|"取消・期限切れ・通信・応答・ID照合の失敗"| Restore["仮発言を除去・入力を戻す"]
-  Restore --> Check["SendFailureReconcileObservation<br/>activeかつ結果不明の時だけload"]
-  Check --> Report["認証失敗はrequireLogin、それ以外はエラー表示<br/>reconcileの記録付きで診断、自動再送なし"]
+  Restore --> Show["認証失敗以外は送信エラーを表示<br/>（次の送信まで残る）"]
+  Show --> Check["SendFailureReconcileObservation<br/>activeかつ結果不明の時だけload"]
+  Check --> Report["認証失敗はrequireLogin<br/>reconcileの記録付きで診断、自動再送なし"]
   Post --> Cleanup["defer / 期限通知<br/>背景実行時間を一度だけ終了"]
 ```
 

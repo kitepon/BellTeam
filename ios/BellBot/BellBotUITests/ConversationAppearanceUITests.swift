@@ -359,6 +359,48 @@ final class ConversationAppearanceUITests: XCTestCase {
         attach(app, "send-cut-by-restart")
     }
 
+    /// A failed send shows its error when the button comes back, keeps it over the reconcile read,
+    /// and never shows it over a newer send.
+    @MainActor
+    func testSendErrorIsThereWithTheButtonAndOnlyForItsOwnSend() async throws {
+        continueAfterFailure = false
+        let base = try imageFixtureURL()
+        let app = XCUIApplication()
+        app.launchArguments = ["-bellbot-preview", "-bellbot-preview-server", base.absoluteString, "-bellbot-preview-paid"]
+        let send = app.buttons["送信"]
+        let error = app.staticTexts["send-error"]
+        func failOneSend() async throws {
+            _ = try await imageFixtureData("/test/reset?mode=attachments&slowReads=12000&failFirst=1", base: base)
+            app.launch()
+            let member = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "ユキ、")).firstMatch
+            XCTAssertTrue(member.waitForExistence(timeout: 10), app.debugDescription)
+            press(member)
+            let input = app.textViews["message-input"]
+            XCTAssertTrue(input.waitForExistence(timeout: 5), app.debugDescription)
+            press(input)
+            input.typeText("one")
+            press(send)
+            let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: send)
+            await fulfillment(of: [enabled], timeout: 5)
+            XCTAssertTrue(error.waitForExistence(timeout: 1), app.debugDescription)
+            XCTAssertEqual(input.value as? String, "one")
+        }
+        defer { app.terminate() }
+
+        try await failOneSend()
+        attach(app, "failed-send-error-with-button")
+        try await Task.sleep(for: .seconds(30))
+        XCTAssertTrue(error.exists, "the reconcile read keeps the error")
+        app.terminate()
+
+        try await failOneSend()
+        press(send)
+        try await Task.sleep(for: .seconds(30))
+        XCTAssertFalse(error.exists, app.debugDescription)
+        XCTAssertEqual(app.textViews.matching(identifier: "message-text-accepted-1").count, 1)
+        attach(app, "second-send-without-old-error")
+    }
+
     func testPartOfMessageCopiesIntoComposer() {
         let app = XCUIApplication()
         app.launchArguments = ["-bellbot-preview", "-bellbot-preview-chat"]
