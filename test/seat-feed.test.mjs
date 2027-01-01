@@ -45,6 +45,19 @@ test('the table keeps unchanged rows, drops gone ones, and an empty answer keeps
   await feed.stop()
 })
 
+test('only a call with a cursor sets a time limit: the first list keeps the SDK default', async () => {
+  const limits = []
+  const feed = new SeatFeed({ call: async (args, { timeoutMs }) => {
+    limits.push([args.cursor, timeoutMs])
+    if (args.cursor) await new Promise(done => setTimeout(done, 20))
+    return { structuredContent: { cursor: 'c1', full: true, sessions: [] } }
+  } })
+  await feed.list()
+  await new Promise(done => setTimeout(done, 5))
+  await feed.stop()
+  assert.deepEqual(limits.slice(0, 2), [[undefined, undefined], ['c1', 40_000]])
+})
+
 test('our own launch sets the old launch row aside, never the new one', async () => {
   const { feed, next } = aiterm()
   const first = feed.list()
