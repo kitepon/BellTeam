@@ -247,6 +247,8 @@ export function conversationJsonBytes(value) {
   const add = text => { out.push(text); size += text.length; return size <= PLAIN_MAX }
   const put = item => {
     if (item === null || typeof item !== 'object') {
+      // A string that cannot fit (the image body of a user turn) is not written out just to be dropped.
+      if (typeof item === 'string' && item.length > PLAIN_MAX - size) return false
       const text = JSON.stringify(item)
       if (text === undefined) throw conversationStreamError('CONVERSATION_JSON_INVALID')
       return add(text)
