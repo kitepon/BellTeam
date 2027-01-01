@@ -27,6 +27,7 @@
     "src/lattice/reassign-warning.machine.json",
     "src/lattice/sweep-warmup.machine.json",
     "src/lattice/chart-archive.machine.json",
+    "src/lattice/chart-memo.machine.json",
     "src/lattice/diagram-fetch.machine.json",
     "src/lattice/owner-task.mjs",
     "src/lattice/add-gate.mjs",
