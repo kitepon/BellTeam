@@ -87,7 +87,7 @@
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Відповідь</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>Відкликано ({0}): {1}</value></data>
   <data name="ApprovalsWindow_Answered_4" xml:space="preserve"><value>Відкликано ({0}).</value></data>
-  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>, </value></data>
   <data name="ApprovalsWindow_Answered_6" xml:space="preserve"><value>Вкладення: {0}</value></data>
   <data name="ApprovalsWindow_Answered_7" xml:space="preserve"><value>Скопійовано</value></data>
   <data name="ApprovalsWindow_Answered_8" xml:space="preserve"><value>Копіювати текст для відновлення</value></data>

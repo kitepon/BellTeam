@@ -87,7 +87,7 @@
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>பதில்</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>{0} திரும்பப் பெற்றார்: {1}</value></data>
   <data name="ApprovalsWindow_Answered_4" xml:space="preserve"><value>{0} திரும்பப் பெற்றார்.</value></data>
-  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>, </value></data>
   <data name="ApprovalsWindow_Answered_6" xml:space="preserve"><value>இணைப்பு: {0}</value></data>
   <data name="ApprovalsWindow_Answered_7" xml:space="preserve"><value>நகலானது</value></data>
   <data name="ApprovalsWindow_Answered_8" xml:space="preserve"><value>தொடரும் செய்தியை நகலெடு</value></data>
