@@ -3,7 +3,7 @@
 Contract of the OpenCode harness across usage, runtime, execution, members, terminals, conversation and the apps. The Aiterm side is `docs/architecture/opencode-machine-adapter.md` in kitepon/aiterm-mcp.
 
 ## Scope
-A feature of every distribution: no developer gate (the gate of gemini-web stays and is not part of this). It works on the main server and on registered terminals. OpenCode is a member's own harness and a step of the rate-limit fallback list like the other AIs (see "Rate-limit fallback"). It is not a background-agent or first-run choice.
+A feature of every distribution: no developer gate (the gate of gemini-web stays and is not part of this). It works on the main server and on registered terminals. OpenCode is a member's own harness and a step of the rate-limit fallback list like the other AIs (see "Rate-limit fallback"). Everything that is not in "What is OpenCode's own" works as on the other AIs.
 
 Two fuels, chosen by the model. Neither needs the other.
 
@@ -11,6 +11,28 @@ Two fuels, chosen by the model. Neither needs the other.
 |---|---|---|---|
 | `credit`: Gemini API key (the lasting way) | anybody with a Gemini API key; Google bills that key's project, and a monthly credit of a Google plan is only one way to pay for it | the key, once, in the settings | Paid Services when the key's project has billing |
 | `trial`: Google AI Ultra pilot | a personal @gmail.com account that pays for Google AI Ultra, 18 or older; not Pro, Workspace or a non-paying family member | a Google sign-in on each machine, again every 7 days | Unpaid Services: Google may use the content and people may read it |
+
+## What is OpenCode's own
+OpenCode is built like the other ACP seats (Antigravity, Cursor, Grok) and uses their shared code. Only these may differ: the two fuels with their key and sign-in terms, the provider list, the failure texts, and the wire call for steer. Any other difference is a defect, not a design choice. A new harness is compared with the others row by row before its design is audited.
+
+**Shared, not copied** (Owner, 2027-01-02). The missing features below are not closed by writing the same code or one more name for OpenCode:
+- One harness table holds each harness's facts: ids, names, Aiterm harness names, protocol, how hooks are installed, what it cannot do and why. BellTeam's table belongs to members (`src/members/harnesses.mjs` today holds only the ids); Aiterm keeps its own in its machine-seat drivers, because each product runs alone.
+- A module derives its list from the table through one port. A list of harness names written inside a module is removed, not extended.
+- A feature is on for every harness in the table. An exception is a field in that harness's row with its reason, never a check for a harness name in the feature's code.
+- What differs on the wire, such as the call for steer, is one function of the harness's driver; queue, receipt and record stay in the shared host.
+
+Differences found in the code on 2027-01-02 that are not OpenCode's own. Each is closed by its module's owner, who removes the row.
+
+| Feature the other AIs have | Where OpenCode is left out | Owner |
+|---|---|---|
+| Steer | Aiterm host option `refuseBusy`; `aiterm-transport.mjs` `sendToSession` | Aiterm (Elegg), execution (Kiro) |
+| Clone seats | `clone-seats.mjs` refuses `opencode` | execution (Kiro) |
+| Hooks: memory (Throughline), Ratchet, RTK, Lattice | `harness-entries.mjs` `HOOK_HARNESSES`; OpenCode takes a plugin instead of a hook file | runtime (Molly) |
+| MCP inventory and the list of user tools | `mcp-inventory.mjs`, `run-seat-runtime.mjs` | runtime (Molly) |
+| Seat approvals | `seat-approvals.mjs` `HARNESSES` | execution (Kiro) |
+| KiteTab, Agent Desktop and KiteRecall on a terminal | `terminals/products.mjs` `GATED` | terminals (Crust) |
+| First setup, background agent, sign-out | `CLI_IDS`, `HARNESS_KIND`, `harness-auth.mjs` `removable`; `team-background-summary.mjs` | usage (Mika); execution (Kiro) for the background run |
+| Clean-up of old conversation files | `retention/transcripts-seat.mjs` | runtime (Molly) |
 
 ## Google's rules (read 2027-01-01)
 Sources: [guide](https://aistudio.google.com/docs/google-ai-plan-in-other-apps), [announcement](https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/), [API terms](https://aistudio.google.com/docs/terms), [keys](https://aistudio.google.com/docs/api-key), [billing](https://aistudio.google.com/docs/billing).
@@ -127,7 +149,8 @@ The fuel check = provider of the model, and for `google` the switch. It runs bef
 | When | What happens |
 |---|---|
 | a message to an idle seat | a trial model runs on `google-ai-plan` and no key goes into its process; a credit model with the switch on runs on `google` with the key |
-| a message while the seat is busy | nothing is typed: Aiterm refuses the seat with `AGENT_SEND_BUSY` (`send_effect: not_started`; also before the seat is ready and while an approval is open), BellTeam keeps the message under its own queued receipt and sends it after the turn, with a new fuel check |
+| a message while a turn runs | it goes into that turn, as on every other AI (steer). No fuel check: the turn already runs on its fuel, and the words join it. Aiterm hands the text to OpenCode's own `_session/steering`; the answer `injected` is the steer receipt, `promptRequired` means the turn has just ended and the text becomes the next prompt of the same process |
+| a message while the seat starts or an approval is open | Aiterm's host keeps it in order and sends it when the seat takes input, as for the other ACP seats. It is never refused for being busy |
 | a 429 during a turn | waits as described under Failures; ends by an answer, by the last retry or by Stop |
 | a model change within one provider | `agent_configure` |
 | a change to the other provider | idle seat (a credit model needs the switch on): stop, then resume the same conversation with the new set; after a change to a trial model the key is not in the new process. Busy seat: applied when the turn ends |
