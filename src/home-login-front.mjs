@@ -65,7 +65,7 @@ export function createHomeFront({ call, enabled = true, markerPath, print = line
     if (url.pathname !== HOME_PREFIX && !url.pathname.startsWith(`${HOME_PREFIX}/`)) return false
     await readMarker()
     // Not configured on this server: the path does not exist (an app reads 404 as "an older server"). An Enforced marker keeps it 503 instead.
-    if (!enabled && !marker) { json(response, 404, { error: 'NOT_FOUND' }); return true }
+    if (!enabled && mode !== 'enforced') { json(response, 404, { error: 'NOT_FOUND' }); return true }
     const chunks = []
     let size = 0
     for await (const chunk of request) {
@@ -118,9 +118,9 @@ export function createHomeFront({ call, enabled = true, markerPath, print = line
     },
     async start(consoleSocketPath) {
       await readMarker()
-      if (consoleSocketPath && (enabled || marker)) closeConsole = await this.listenConsole(consoleSocketPath)
+      if (consoleSocketPath && (enabled || mode === 'enforced')) closeConsole = await this.listenConsole(consoleSocketPath)
       if (enabled || mode === 'enforced') await tick() // a usage child that is not up yet leaves the row empty: Legacy, or 503 when the marker says Enforced; the timer tries again
-      if (enabled || marker) { timer = setTimer(() => { void tick() }, TICK_MS); timer.unref?.() }
+      if (enabled || mode === 'enforced') { timer = setTimer(() => { void tick() }, TICK_MS); timer.unref?.() }
     },
     async stop() { if (timer) clearTimer(timer); timer = null; await closeConsole?.(); closeConsole = null },
     /** The host console: a unix socket (0600) that takes one JSON line {op, ...} and answers one JSON line. */
