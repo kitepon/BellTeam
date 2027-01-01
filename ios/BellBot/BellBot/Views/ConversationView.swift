@@ -63,6 +63,7 @@ private struct ConversationContent: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.scenePhase) private var scenePhase
     @State private var timeline = ConversationTimelineState()
+    @State private var folded = FoldedRows()
     @State private var awaitingSendResponse = false
     @State private var queue: [QueueItem] = []
     @State private var hasMore = false
@@ -134,7 +135,7 @@ private struct ConversationContent: View {
     @State private var presentedGallery: ConversationGallery?
     @AppStorage(ConversationOpening.storageKey) private var opening = ConversationOpening.rise
 
-    private var messages: [TimelineMessage] { timeline.visibleMessages.machineFolded(inRoom: target.isRoom) }
+    private var messages: [TimelineMessage] { folded(timeline, inRoom: target.isRoom) }
     private var clones: [CloneRef] { target.isRoom ? [] : bot?.clones ?? [] }
     /// Rows carry the speaker header in a room, and in a 1:1 chat that has clones.
     private var showsSender: Bool { target.isRoom || !clones.isEmpty || seatTab != nil || messages.contains(where: \.hasOwnClone) }
@@ -175,7 +176,7 @@ private struct ConversationContent: View {
                 Group { if initialLoadFailed { failedConversation } else { emptyConversation } }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             } else {
-                ConversationList(messages: messages, isRoom: showsSender, queue: queue, rowContext: rowContext,
+                ConversationList(messages: messages, messagesRevision: timeline.revision, isRoom: showsSender, queue: queue, rowContext: rowContext,
                                  hasMore: hasMore, loading: loading, loadingOlder: loadingOlder, olderPagesRead: olderPagesRead,
                                  bottomInset: 18 + (hasAttachments ? attachmentStripHeight : 0),
                                  opening: opening, scrollToBottomRevision: scrollToBottomRevision, jump: jumpRequest,
@@ -1090,6 +1091,11 @@ private struct ConversationContent: View {
         }
     }
 
+    /// `next` is a copy of `timeline` taken in this same step. Every write of `timeline` draws the whole screen again, so an unchanged copy is dropped.
+    private func write(_ next: ConversationTimelineState) {
+        if next.revision != timeline.revision { timeline = next }
+    }
+
     private func refresh() async {
         guard !loading, appIsActive, !awaitingSendResponse else { return }
         do {
@@ -1102,15 +1108,23 @@ private struct ConversationContent: View {
                 let (page, additions, queued) = try await (latest, after, waiting)
                 try Task.checkCancellation()
                 guard !awaitingSendResponse else { return }
-                let newMessageCount = timeline.mergeRefresh(latest: page.items, after: additions.items)
+                var merged = timeline
+                let newMessageCount = merged.mergeRefresh(latest: page.items, after: additions.items)
+                write(merged)
                 if queue != queued.items { queue = queued.items }
                 if newMessageCount > 0 && !isAtBottom { hasUnreadMessages = true }
-                await rereadUnfinishedRows(base: Set((page.items + additions.items).map(\.id)), timeline: { timeline },
-                                           upsert: { timeline.upsert($0, before: $1) }) { successor in
+                // The re-read walks a copy and its pages reach `timeline` in one write after the last read.
+                var walked = timeline
+                var pages: [(rows: [TimelineMessage], before: String)] = []
+                await rereadUnfinishedRows(base: Set((page.items + additions.items).map(\.id)), timeline: { walked },
+                                           upsert: { pages.append(($0, $1)); return walked.upsert($0, before: $1) }) { successor in
                     let path = historyPath("limit=\(ConversationHistoryPage.refreshPage)&before=\(ConversationHistoryPage.query(successor.id))&before_at=\(ConversationHistoryPage.query(successor.at))")
                     let older: ListResponse<TimelineMessage> = try await store.api.get(path, timeout: ConversationHistoryPage.readTimeout)
                     return older.items
                 }
+                var reread = timeline
+                for page in pages { _ = reread.upsert(page.rows, before: page.before) }
+                write(reread)
             } else {
                 let page: ListResponse<TimelineMessage> = try await store.api.get(latestPath, timeout: ConversationHistoryPage.readTimeout)
                 let queued = try await waiting

@@ -89,7 +89,8 @@ The list is flipped and ordered newest first, so **an older page never moves the
 
 | Step | What happens |
 | --- | --- |
-| `Coordinator.present` | takes the messages and the queue, oldest to newest; `MessageText.prerender` of unseen sources, and only the latest set is kept |
+| `ConversationContent.messages` | the folded rows, built once per `ConversationTimelineState.revision` (`FoldedRows`). The revision changes only when a row or a local send changes and is unique across states (a seat tab starts a new one), so a pass of the screen that changes no row hands the list the same array |
+| `Coordinator.present` | takes the messages with their revision and the queue, oldest to newest; `MessageText.prerender` of unseen sources, and only the latest set is kept. A pass whose revision, `isRoom`, queue and row context are the ones last applied reads no row |
 | `UICollectionViewDiffableDataSource` | queue, then newest first; only rows whose body, queue or row context changed are configured again, no change leaves the list untouched |
 | `NewestFirstLayout` (small custom `UICollectionViewLayout`) | one column of self-sizing rows, heights cached by row id (estimate 120); layout y = 0 is the newest edge. Its corrections reach `contentOffset` as a `contentOffsetAdjustment` in an invalidation context |
 | `contentOffset` | also moved by the finger, trackpad or wheel smoother, and by send, to-latest and quote jump. A distance from the newest edge of 1 pt or less is told to the parent (to-latest button) |

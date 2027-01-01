@@ -316,6 +316,7 @@ BellBotTests 26ファイル、BellBotUITests 19ファイル、Tests 2ファイ�
 | --- | --- |
 | [testIdenticalPendingTextsReconcileOnlyTheirAcceptedIDs](../../../../ios/BellBot/BellBotTests/ConversationTimelineStateTests.swift#L6) | 同じ本文の2送信は受付ID別に照合し未受付の仮行を保持 |
 | [testRefreshUpdatesKnownStatusAndAppendsOnlyCursorAdditions](../../../../ios/BellBot/BellBotTests/ConversationTimelineStateTests.swift#L27) | latestで配送状態更新、afterで未知IDだけ追加、過去追加も重複除去 |
+| testRevisionMovesOnlyWhenARowChangesAndTheFoldIsKeptUntilThen | 同じ行の読み直しでは`revision`が動かず、畳んだ行は同じ配列のまま。行か仮送信が変わると動き、畳み直す |
 
 ### EventStreamLiveTests.swift
 
