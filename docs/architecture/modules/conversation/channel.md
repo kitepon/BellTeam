@@ -59,12 +59,11 @@ Why removed (`guards.remove-unnamed`): the timer protects no data, target, secre
 
 It is not hung-child recovery. `fail()` only disconnects; a child whose loop never returns cannot read the disconnect, and a resumed child is not killed outside exchange and close. It stayed running with the timer too.
 
-| Call state \ event | `accepted` read | `error` read | 5 s pass | caller deadline (`timeout` > 0) | disconnect | process restart |
-| --- | --- | --- | --- | --- | --- | --- |
-| issued (body not sent) | acknowledged: body is written | ended | **no change** | `result` fails `CONVERSATION_IPC_TIMEOUT`/`unknown`; **`admitted` (user.turn) fails with it** | ended (`unknown`) | lost with the channel |
-| issued, caller already failed | body is still written and runs; values dropped by the caller | ended | **no change** | — | ended | same |
-| acknowledged | broken envelope (as now) | ended | **no change** | `result` fails; **`admitted` too while no `admitted` frame has come**; native continuation as in [process.md](process.md) | ended (`unknown`) | same |
-| deadline 0 (`quiesce`, `quiesceWriter`), issued | acknowledged | ended | **no change** | no timer; the controller's drain bound ends its own wait | ended | same |
+The states of one call are [conversation-call.machine.json](../../../../src/conversation-call.machine.json) (regions `ack`, `admission`, `reply`, `deadline`), of the channel [conversation-channel.machine.json](../../../../src/conversation-channel.machine.json). What the files do not say:
+
+- A deadline of 0 (`quiesce`, `quiesceWriter`) starts no timer; the controller's drain bound ends its own wait.
+- A caller that already failed at its deadline drops the values of the body that still runs.
+- An expired deadline rejects `admitted` too while no `admitted` frame has come; for native continuation see [process.md](process.md).
 
 - The one added line of behaviour: an expired deadline rejects `task.admitted` together with `result`. Without it `result.accepted` of a `user.turn` not yet admitted (`accepted` frame or not) waits until disconnect. It is the existing deadline applied to the existing second promise. An admitted turn is unchanged (already resolved).
 - `completion`, the slot and the lease are held until the result or the child's real end, as today (`fail()` does not release them).

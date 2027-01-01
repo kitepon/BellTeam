@@ -60,14 +60,7 @@ Anything else (lost reply, timeout, `AGENT_LAUNCH_UNCONFIRMED`) keeps its effect
 
 ### State
 
-The launch states and transitions are [`fork-launch.machine.json`](../../../../src/fork-launch.machine.json), loaded by `forkInquiry`. They live in memory only; the table adds what a Body restart leaves behind.
-
-| State \ Event | error, no seat proven | error, not proven | receipt | Body restart |
-| --- | --- | --- | --- | --- |
-| Registered (not issued) | Refused: `not_started`, row `failed`, nothing to close | — | — | registry gone, row live, `FORK_LATE INTERRUPTED` (unknown, unchanged) |
-| Launching (issued) | Refused: same, no `pty_close` | Unknown: `pty_close`, row kept live | Received | same as above |
-| Received | — (a seat existed; never `not_started`) | `pty_close`, existing mapping | Accepted | same as above |
-| Refused | — | — | — | row already `failed`: nothing owed |
+The launch states and transitions are [`fork-launch.machine.json`](../../../../src/fork-launch.machine.json), loaded by `forkInquiry`. They live in memory only. After a Body restart the registry is gone: a fork that was not refused (not yet issued, launching or with a seat) keeps its row live and ends as `FORK_LATE INTERRUPTED` (outcome unknown); a refused one already has its row `failed` and owes nothing. A proven non-start ends the row `failed`; a failure after a receipt is never `not_started`, since a seat existed.
 
 ### Kept reason
 

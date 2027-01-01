@@ -227,3 +227,22 @@ test('clone words before the answer reach the listener in order, ahead of the tu
   await new Promise(resolve => setImmediate(resolve))
   assert.deepEqual(seen, [[CLONE, 1, 'looking', 'T1'], [CLONE, 2, 'testing', 'T2'], 'completed'])
 })
+
+test('a first launch without an answer keeps its row until Aiterm shows the seat missing', async t => {
+  const f = await fixture(t, { launch: () => { throw new Error('timeout') } })
+  await assert.rejects(f.transport.runClone(f.input()), { code: 'CLONE_LAUNCH_UNKNOWN', effect: 'unknown' })
+  assert.equal((await f.registry())[NAME].phase, 'launching')
+  assert.deepEqual(await f.transport.cloneStatus(f.input()), { state: 'absent', turn: 'idle' })
+  assert.deepEqual(await f.registry(), {})
+})
+
+test('a refused first send whose close is not answered leaves an open row', async t => {
+  const f = await fixture(t, { send: () => { throw new Error('refused') } })
+  const original = f.transport.client.call
+  f.transport.client.call = async (name, args, options) => {
+    if (name === 'pty_close') throw new Error('timeout')
+    return original(name, args, options)
+  }
+  await assert.rejects(f.transport.runClone(f.input()), { code: 'CLONE_LAUNCH_UNKNOWN' })
+  assert.equal((await f.registry())[NAME].phase, 'open')
+})

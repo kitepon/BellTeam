@@ -1,0 +1,46 @@
+{
+  "id": "pending-docs-drain",
+  "version": "1",
+  "initial": "copying",
+  "states": {
+    "copying": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "One drain job of one Bot, held in memory (BotRegistry, one machine per job); no job means idle, and a trigger meanwhile joins it. A round takes the pending sources and the target under the profile lock, copies with the lock released, then removes under the lock only the sources whose receipt matched with reason null. A failed, refused or late (300 s effect deadline) copy stays pending with no automatic retry. A removed Bot is not written to; members quiesce or update starts no further source or round. A Body or child restart forgets the job: bot.json still holds every unconfirmed source and the next trigger starts again.",
+      "on": {
+        "SNAPSHOT": {
+          "target": "copying"
+        },
+        "REBOUND": {
+          "target": "rebound",
+          "description": "update moved the Bot to another terminal"
+        },
+        "ENDED": {
+          "target": "ended"
+        }
+      }
+    },
+    "rebound": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The Bot was rebound after this round's snapshot, so a finished copy may have gone to a former target, or from a source that was written again. This round removes nothing, and another round starts from the latest profile.",
+      "on": {
+        "SNAPSHOT": {
+          "target": "copying"
+        },
+        "REBOUND": {
+          "target": "rebound"
+        },
+        "ENDED": {
+          "target": "ended"
+        }
+      }
+    },
+    "ended": {
+      "type": "final",
+      "description": "The job is dropped."
+    }
+  }
+}

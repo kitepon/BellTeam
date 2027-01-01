@@ -145,11 +145,13 @@ Ownerの部屋投稿の任意`reply_to`（部屋の行のid）は、直接送信
 
 状態×事象（部屋の索引の、一つの`send`）:
 
-| 状態 \ 事象 | メンバーの行 | 同じ行IDの後の行（状態） | 記録行 | 控えから復元 / 全読み | 壊れた行・書込み失敗 |
-| --- | --- | --- | --- | --- | --- |
-| 無し | 項目を作る（代表=この行） | — | 保持のみ（非表示） | ログ順に組み直す | その行が無いだけ |
-| 記録行だけ | 項目を作る | — | 置換 | 同上 | 同上 |
-| 項目あり | 宛先を足す（ID・位置は不変） | その宛先の状態を置換して描き直す | 断られた宛先を足す | 同じID・順になる | 他の宛先の行は残る |
+| 部屋の索引がまだ持つもの | メンバーの行を読む | 同じ行IDの後の行を読む | 記録行を読む |
+| --- | --- | --- | --- |
+| その`send`の行が何も無い | 項目を作る（代表=この行） | — | 保持のみ（非表示） |
+| 記録行だけ | 項目を作る | — | 記録行を置き換える |
+| 項目がある | 宛先を足す（ID・位置は不変） | その宛先の状態を置き換えて描き直す | 断られた宛先を足す |
+
+- 控えから戻しても全部読み直しても、ログ順に組むので同じID・順になる。壊れた行や書けなかった行は、その行が無いだけで、他の宛先の行は残る。
 
 - 親が宛先の保存の途中で止まった場合: 保存できた行だけで一行になる。`POST`は応答を失う（今と同じ）。記録行の前に止まった・記録行が書けない場合は、断られた宛先の名前が出ない（診断は残す）。再送はしない。
 - 再送・再開（`delivery.resume`）は同じ受領の行を使うので、同じ項目の状態が変わる。
@@ -211,20 +213,13 @@ Acceptance (production-size logs, after a restart with checkpoints present): fir
 
 The `state` object is owned by `RoomTimeline` and replaced only inside its queue.
 
-| State | Event | Next |
-| --- | --- | --- |
-| empty (offset 0) | read, valid checkpoint | indexed, marked restored, tail parsed |
-| empty | read, no / invalid / unreadable checkpoint | full read |
-| indexed | read, log appended | parse the new lines, one `setMany`; save when due |
-| indexed | read, other inode / shorter / same-size rewrite | empty (then the empty rows, same read) |
-| restored | `#draw`: JSON parse failure, short read, or id mismatch | the call fails `ROOM_TIMELINE_INVALID`; the state is only marked suspect (`#draw` runs outside the queue) |
-| indexed, not restored | the same draw failure | the call fails `ROOM_TIMELINE_INVALID`; nothing else changes |
-| indexed | `#draw`: open or I/O error | the error is returned; not suspect |
-| suspect | next read (inside the queue) | delete the checkpoint file, empty, full read |
-| saving | state replaced by a reset | temporary file dropped, nothing renamed |
-| saving | room directory removed, write error, process killed | nothing renamed; the old file (or none) stays |
-| any | before a new save | leftover `timeline.index.json.*.tmp` of this room are removed (another process may lose its own save: only time) |
-| any | process restart | empty; the file on disk is judged by the rows above |
+Whether the index comes from a checkpoint is [room-timeline-index.machine.json](../../../../src/room-timeline-index.machine.json); whether a checkpoint is being saved is [room-checkpoint-save.machine.json](../../../../src/room-checkpoint-save.machine.json). What the files do not say:
+
+- A read takes a valid checkpoint only while nothing of the log is read (offset 0), and then parses the tail. With no, an invalid or an unreadable checkpoint it reads the log in full.
+- A later read parses the new lines with one `setMany` and saves when due. Another inode, a shorter file or a same-size rewrite drops the index and reads again.
+- A row that does not draw (JSON parse failure, short read or id mismatch) fails the call with `ROOM_TIMELINE_INVALID`. Only an index that came from a checkpoint becomes suspect. An open or I/O error is returned as it is and marks nothing.
+- A save whose index was dropped meanwhile leaves no file; a removed room directory, a write error or a killed process renames nothing, so the old file (or none) stays.
+- Before a new save, leftover `timeline.index.json.*.tmp` of the room are removed (another process may lose its own save: only time).
 
 - The snapshot of a save is `ino`, `offset` and the refs that exist then. A ref changed in place by a later append while slices are written points past `offset`; the tail parse after a restore reads that line again and sets it.
 - A [bad line](#bad-lines-in-a-room-log) does not fail a read, and a checkpoint covers it like any other bytes.

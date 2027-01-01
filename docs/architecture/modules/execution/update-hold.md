@@ -51,18 +51,13 @@ Data flow: `diagrams show execution_browser_hold`.
 
 State machine of the browser hold: [`src/browser-hold.machine.json`](../../../../src/browser-hold.machine.json) (loaded by `UpdateHold`).
 
-| Row | From | Trigger | To | Effect / exit |
-| --- | --- | --- | --- | --- |
-| bh-hold | BrowserHold none | holdBrowser(jobId) | BrowserHold active | file saved, answer at once; running gemini-web turns stopped (H9) |
-| bh-hold-again | BrowserHold active | holdBrowser(same jobId) | BrowserHold active | saved answer returned, lease not extended |
-| bh-hold-other | BrowserHold active | holdBrowser(other jobId) | BrowserHold active | refused `BROWSER_HOLD_BUSY` (409) with the holder's jobId; one browser job at a time (the Update Center admits one job per component) |
-| bh-refuse | BrowserHold active | delivery to a gemini-web seat | BrowserHold active | `BOT_UPDATE_HOLD` not_started, row stays `queued` |
-| bh-release-job | BrowserHold active | releaseBrowser(jobId), job ready or failed | BrowserHold none | file removed, `released` fires, queued rows drain |
-| bh-release-wrong | BrowserHold active | releaseBrowser(other jobId) | BrowserHold active | ignored, answer `not_holder` |
-| bh-lease | BrowserHold active | leaseUntil reached (job hung, parent alive) | BrowserHold none | self-exit: released as bh-release-job; the job record, not the hold, says the job is still running; a turn started after this fails at the browser as a visible `BOT_DELIVERY_FAILED` and is filed once, which is the accepted cost of a job that overruns its 180 s budget |
-| bh-restart | BrowserHold active | Body starts and finds the file (parent restarted mid-job) | BrowserHold none | released at `afterListenReady` as H4; the Update Center ledger resumes or fails the job on its own |
-| bh-release-none | BrowserHold none | releaseBrowser(any) | BrowserHold none | no-op, `not_holder` |
+| When | What happens |
+| --- | --- |
+| `holdBrowser` with another jobId while a hold exists | Refused `BROWSER_HOLD_BUSY` (409) with the holder's jobId; one browser job at a time (the Update Center admits one job per component). The same jobId does not extend the lease |
+| `releaseBrowser` with a jobId that does not hold it, or with no hold | Ignored, answer `not_holder` |
+| The lease ends while the job still runs | The hold is released; the job record, not the hold, says the job is still running. A turn started after this fails at the browser as a visible `BOT_DELIVERY_FAILED` and is filed once, the accepted cost of a job that overruns its 180 s budget |
+| Body starts and finds the file (parent restarted mid-job) | Released at `afterListenReady` as H4; the Update Center ledger resumes or fails the job on its own |
 
-Named protection: the hold prevents a gemini-web turn from typing into a page of a Chromium that is about to be recreated (a lost or doubled input, BR-04). Self-exit is proven by the rows: every active state leaves through bh-release-job (the parent on every job end), bh-lease (hung job) or bh-restart (crashed parent). A browser hold does not survive a box replacement either: a Body swap has its own H1 hold, whose H4 release at the new box also removes a stale browser hold.
+Named protection: the hold prevents a gemini-web turn from typing into a page of a Chromium that is about to be recreated (a lost or doubled input, BR-04). Self-exit: every held state of the machine leaves by the parent's release on job end, by the lease (hung job) or by the startup release (crashed parent). A browser hold does not survive a box replacement either: a Body swap has its own H1 hold, whose H4 release at the new box also removes a stale browser hold.
 
 Contract with other modules (for the audit). Update Center (Molly, m3) calls `holdBrowser` / `releaseBrowser` from the job runner only; the browser module (Ink) refuses its own tool calls with `BROWSER_RUNTIME_UPDATING` after the hold is saved and never calls execution; gemini-web (Freesia) is unchanged: its seat is held and stopped through the existing `geminiWebSeat` port (`stop`), no new port call.

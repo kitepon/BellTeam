@@ -19,6 +19,7 @@ import { latestThroughlineHandoffContext, NIGHTLY_RESTART_TURNS } from './throug
 import { runWaitProcess } from './aiterm-wait-process.mjs'
 import lostWaitMachine from './lost-wait.machine.json' with { type: 'json' }
 import seatExitMachine from './seat-exit.machine.json' with { type: 'json' }
+import limitWaitMachine from './limit-wait.machine.json' with { type: 'json' }
 import lostRouteMachine from './lost-route-resume.machine.json' with { type: 'json' }
 import { BotSessionState } from './bot-session-state.mjs'
 import { DeliveryJob } from './delivery-job.mjs'
@@ -125,6 +126,12 @@ const SCREEN_SHARE_MS = 500
 // limit-wait.md: a held delivery re-asks every 6 h at most; no refusal for this long means nothing is held any more.
 const HELD_WAIT_MS = 7 * 60 * 60_000
 const limitKey = bot => [bot?.harness, bot?.model, bot?.reasoningEffort ?? null].join('|')
+// A member row's wait after an event (limit-wait.machine.json); an event the state does not take changes nothing.
+const limitWaitState = (state, type) => {
+  const runner = createRunner(limitWaitMachine, { saved: { id: limitWaitMachine.id, version: limitWaitMachine.version, value: state, timers: [] } })
+  runner.send({ type })
+  return runner.value
+}
 // Claude's prompt cache lives one hour after the last turn.
 const PROMPT_CACHE_MS = 60 * 60_000
 // delivery-details.md "Stale verdict" (Owner 2026-12-30): a hibernated conversation over this many tokens starts fresh.
@@ -510,10 +517,10 @@ export class AitermTransport {
       if (reviewed === this.reviewedRegistry) return
       this.reviewedRegistry = reviewed
       // limit-wait.md: held deliveries are released by this change and ask again; a cut turn stays until its home is free.
-      for (const [botId, wait] of this.limitWaits ?? []) if (!wait.cut) this.clearLimitWait(botId)
+      for (const botId of this.limitWaits?.keys() ?? []) this.clearLimitWait(botId, 'ACCOUNTS_CHANGED')
       void this.reviewAccounts()
     }) ?? null
-    this.limitWaits = new Map() // botId -> { bot, resetAt, cut, key, at } (limit-wait.md)
+    this.limitWaits = new Map() // botId -> { bot, resetAt, state, key, at } (limit-wait.machine.json); no entry = none
     this.unconfirmedJobs = new Map() // job -> {botId, session, seq, retire}: accepted deliveries whose completion is unknown
     this.seatViewShadow = new SeatViewShadow()
     this.workState = new CurrentWork({ now, activityPath, reportActivity: () => this.reportError({ code: 'RESTART_ACTIVITY_UNAVAILABLE', module: 'execution' }), notify: id => { this.activity.emit({ bot: { id } }) }, ended: id => this.#stampEnded(id), observed: () => this.retireSettledUnconfirmed() })
@@ -2010,7 +2017,7 @@ export class AitermTransport {
     return !revision || record.keyRevision !== revision
   }
 
-  // opencode-seat.md "State: one seat's fuel": idle stale seats close now; a busy one closes by the idle sweep after its turn.
+  // opencode-seat.md "One seat's fuel": idle stale seats close now; a busy one closes by the idle sweep after its turn.
   // The save never waits for this: a terminal may not answer.
   openCodeCreditChanged() {
     // A key or switch that became usable can end a cut member's wait.
@@ -2039,7 +2046,7 @@ export class AitermTransport {
     }))
   }
 
-  // opencode-seat.md "State: one seat's fuel", at the real send: refuse the key while off, and never type into a seat of the other fuel or an old key.
+  // opencode-seat.md "One seat's fuel", at the real send: refuse the key while off, and never type into a seat of the other fuel or an old key.
   async openCodeBeforeSend(bot, session, { check, membersLease }) {
     const close = () => this.memberOperation(bot, () => this.openCodeClose(bot, check), { membersLease })
     let fuel
@@ -2387,7 +2394,7 @@ export class AitermTransport {
         if (!acknowledged && !job.receipt && !job.stopped && !job.inputMayHaveStarted && error.effect === 'not_started'
           && (error.code === 'BOT_RATE_LIMIT_WAIT' || (durableReceipt && (error.code === 'BOT_AWAITING_USER' || error.code === 'BOT_BROWSER_WAIT')))) {
           if (error.code === 'BOT_AWAITING_USER') job.awaitRefused = true
-          if (error.code === 'BOT_RATE_LIMIT_WAIT') error.switching ? this.clearLimitWait(bot.id) : this.noteLimitWait(bot, error.resetAt ?? null)
+          if (error.code === 'BOT_RATE_LIMIT_WAIT') error.switching ? this.clearLimitWait(bot.id, 'SWITCHING') : this.noteLimitWait(bot, error.resetAt ?? null)
           rejectAcceptance(error)
           throw error
         }
@@ -3951,8 +3958,10 @@ export class AitermTransport {
     const wait = this.limitWaits.get(botId)
     if (!wait) return null
     const bot = this.resolveBot?.(botId) ?? wait.bot, now = Date.parse(this.now())
-    if (wait.key !== limitKey(bot) || wait.resetAt && Date.parse(wait.resetAt) <= now
-      || (wait.cut ? !this.providerLimit(bot) : now - wait.at > HELD_WAIT_MS)) {
+    // What this read finds; the machine says which of it ends this wait.
+    const found = [wait.key !== limitKey(bot) && 'MEMBER_CHANGED', wait.resetAt && Date.parse(wait.resetAt) <= now && 'RESET_PASSED',
+      now - wait.at > HELD_WAIT_MS && 'REASK_OVERDUE', wait.state === 'cut' && !this.providerLimit(bot) && 'HOME_FREE']
+    if (found.some(type => type && limitWaitState(wait.state, type) === 'none')) {
       this.limitWaits.delete(botId)
       return null
     }
@@ -3960,12 +3969,14 @@ export class AitermTransport {
   }
 
   noteLimitWait(bot, resetAt = null, cut = false) {
-    this.limitWaits.set(bot.id, { bot, resetAt, cut, key: limitKey(bot), at: Date.parse(this.now()) })
+    const state = limitWaitState(this.limitWaits.get(bot.id)?.state ?? 'none', cut ? 'TURN_CUT' : 'REFUSED')
+    this.limitWaits.set(bot.id, { bot, resetAt, state, key: limitKey(bot), at: Date.parse(this.now()) })
     this.activity.emitChange({ all: false, topics: ['bots'], botIds: [bot.id], roomIds: [] })
   }
 
-  clearLimitWait(botId) {
-    if (this.limitWaits.delete(botId)) this.activity.emitChange({ all: false, topics: ['bots'], botIds: [botId], roomIds: [] })
+  clearLimitWait(botId, event = 'ACCEPTED') {
+    const wait = this.limitWaits.get(botId)
+    if (wait && limitWaitState(wait.state, event) === 'none' && this.limitWaits.delete(botId)) this.activity.emitChange({ all: false, topics: ['bots'], botIds: [botId], roomIds: [] })
   }
 
   // The queued answer is saved before the first dispatch refused anything, so this judges now by the dispatch's own rule: no Aiterm call, no switch.
