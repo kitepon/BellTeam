@@ -2,6 +2,7 @@ import { readCurrentWork } from '../current-work-contract.mjs'
 import { readSeatAccount, readSeatLaunch, readSeatFallback } from '../http-accounts-api.mjs'
 import { json, readJson, sendList } from '../http-response.mjs'
 import { resolveLocale } from '../usage/messages.mjs'
+import { MEMBER_HARNESSES, appHarnessRows } from './harnesses.mjs'
 import { shownTitle } from './job-title-presets.mjs'
 import { recentTimeline } from '../timeline-index.mjs'
 import { avatarVersion, sendAvatar } from '../http-assets.mjs'
@@ -35,6 +36,9 @@ export function createMemberProfileApi({ bots, transport, administration, memory
   return async (request, response, url, measure = (_stage, run) => run()) => {
     const locale = resolveLocale(request.headers?.['accept-language'])
     const titled = bot => bot?.jobTitle ? { ...bot, jobTitle: shownTitle(bot.jobTitle, locale) } : bot
+    // The members child may be an older release than this Body: offer only what it accepts.
+    if (request.method === 'GET' && url.pathname === '/api/harnesses')
+      return sendList(request, response, { harnesses: appHarnessRows(await bots.acceptedHarnesses?.() ?? MEMBER_HARNESSES) })
     if (request.method === 'GET' && url.pathname === '/api/bots') {
       const all = await measure('profiles.read', () => bots.listForClient ? bots.listForClient() : [...bots.values()])
       const listingState = id => bots.clientListingState?.(id)

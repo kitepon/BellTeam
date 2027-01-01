@@ -3,7 +3,7 @@
 Design of the one table of harness facts ([opencode-seat.md](../../opencode-seat.md) "Shared, not copied", Owner 2027-01-02). Task opencode-steer-parity-20270102/p0-belorta-table. Lists read on origin/main c4d932b80.
 
 ## Port
-Members, port `registry`, file `src/members/harnesses.mjs` (already in that port). New export `HARNESS_TABLE`: a frozen object, harness id to row, data only. No function, no import from another module. `ALL_MEMBER_HARNESSES` (its keys) and `MEMBER_HARNESSES` (keys without `developerOnly`, unless the Body is a developer one) are derived from it; `createHarnessGate` is unchanged.
+Members, port `registry`, file `src/members/harnesses.mjs` (already in that port). `HARNESS_TABLE` is a frozen object, harness id to row, data only. It lives in `src/members/harness-table.mjs`, which imports nothing, and `harnesses.mjs` re-exports it: a module with an explicit archive file list imports `harness-table.mjs`. `ALL_MEMBER_HARNESSES` (its keys) and `MEMBER_HARNESSES` (keys without `developerOnly`, unless the Body is a developer one) are derived from it; `createHarnessGate` is unchanged.
 
 A module filters the table for the list it needs. What is a function on the wire stays in the owner's driver, keyed by harness id or by a row value; it is not in the table.
 
@@ -34,7 +34,7 @@ A module filters the table for the list it needs. What is a function on the wire
 | `goal` | true | true | true | false | false | false | false |
 | `background` | true | true | true | true | false | true | false |
 | `probedByParent` (a Body older than the harness cannot answer its startup probe) | false | false | false | false | true | true | false |
-| `logoutSinceAiterm` (`null`: no sign-in row) | any | any | any | any | any | release after 0.70.216, not numbered yet | null |
+| `logoutSinceAiterm` (`null`: no sign-in row) | any | any | any | any | any | `unreleased` (after 0.70.216) | null |
 | `signInTerms` (message id; agreed before any sign-in) | null | null | null | null | null | auth.openCode.startTerms | null |
 | `readyBySetting` (ready without sign-in while on) | null | null | null | null | null | openCodeCredit | null |
 | `authProviders` (`allowed_providers` of sign-in and sign-out) | null | null | null | null | null | [google-ai-plan] | null |
@@ -70,7 +70,7 @@ Reasons of every "cannot", kept in the row as `why.<field>`:
 ## Versions
 Every published module archive carries its own copy of `src` (`scripts/module_artifact_package.py`), and so does the Body. A module reads the table it was built with; no module reads another version's table, and no new wire exists. Therefore:
 - an older module keeps its own lists and behaves as before;
-- an archive with an explicit file list (conversation, memory, web gateway; `scripts/web_gateway_artifact.py`) adds `src/members/harnesses.mjs` when it first imports it;
+- the explicit file lists of `scripts/web_gateway_artifact.py` (usage, execution, seat-clones, conversation, diagnostics) hold `src/members/harness-table.mjs`; another such archive (memory, web gateway) adds it when it first imports it;
 - a harness id without a row gets the caller's existing refusal, never another harness's row;
 - a field the table lacks keeps today's behaviour (terminals);
 - a program that runs on a terminal cannot import the table: its values go as arguments.
@@ -131,4 +131,4 @@ Apps get the list from one new read, owned by members: `GET /api/harnesses`, agr
 | `uses` `member`, `fallbackHome` | every served row |
 | `uses` `fallbackTarget`, `background` | `fallbackTarget`, `background` |
 
-Only rows of `MEMBER_HARNESSES` are served. No `firstSetup` use and no account slots. `background` for opencode is released together with execution's driver. "Claude" and "Claude Code" are both shown for one id today; `name` and `cliName` keep both.
+Only rows of `MEMBER_HARNESSES` that the running members child accepts are served (private read `harnesses.list`; a child older than it accepts the seven of the first release). No `firstSetup` use and no account slots. `background` for opencode is released together with execution's driver. "Claude" and "Claude Code" are both shown for one id today; `name` and `cliName` keep both.

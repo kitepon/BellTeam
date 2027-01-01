@@ -1,7 +1,7 @@
 model {
   members = module 'メンバー・予定' {
     description '作成・プロフィール・削除完了、規範/起動指示、Bot/部屋の予定定義と発行。部屋台帳本体はN102'
-    p_registry = port 'registry' { metadata { entry ['src/bot-registry.mjs', 'src/member-identity.mjs', 'src/avatar-value.mjs', 'src/character-sheets.mjs', 'src/members/harnesses.mjs', 'src/members/deletion.mjs', 'src/members/profiles-mcp.mjs', 'src/members/profiles-http.mjs'] } }
+    p_registry = port 'registry' { metadata { entry ['src/bot-registry.mjs', 'src/member-identity.mjs', 'src/avatar-value.mjs', 'src/character-sheets.mjs', 'src/members/harnesses.mjs', 'src/members/harness-table.mjs', 'src/members/deletion.mjs', 'src/members/profiles-mcp.mjs', 'src/members/profiles-http.mjs'] } }
     p_schedules = port 'schedules' { metadata { entry ['src/scheduler.mjs', 'src/schedule-definition.mjs', 'src/schedule-mutations.mjs', 'src/members/schedules-mcp.mjs', 'src/http-schedule-api.mjs'] } }
     p_instructions = port 'instructions' { metadata { entry ['src/owner-profile.mjs', 'src/user-rules.mjs', 'src/project-files.mjs', 'src/project-instructions.mjs', 'src/members/owner-http.mjs', 'src/members/job-titles-port.mjs'] } }
     p_docs = port 'docs' { metadata { entry ['src/member-docs.mjs'] } }
@@ -11,7 +11,7 @@ model {
 
     child = part 'Members child' {
       description 'Members child process: registry, owner rules, job titles, instruction generation; asks the Body through fixed effects'
-      metadata { source ['src/bots.mjs', 'src/bot-registry.mjs', 'src/project-files.mjs', 'src/project-instructions.mjs', 'src/owner-profile.mjs', 'src/user-rules.mjs', 'src/schedule-definition.mjs', 'src/schedule-mutations.mjs', 'src/schedule-templates.mjs', 'src/members/instructions.mjs', 'src/members/state-compatibility.mjs', 'src/members/protocol.mjs', 'src/members/harnesses.mjs', 'src/members/dispatcher.mjs', 'src/members/errors.mjs', 'src/members/job-titles.mjs', 'src/members/job-title-presets.mjs', 'src/members/job-titles-port.mjs', 'src/member-identity.mjs', 'src/avatar-value.mjs', 'src/members/project-port.mjs', 'src/identity.mjs'] }
+      metadata { source ['src/bots.mjs', 'src/bot-registry.mjs', 'src/project-files.mjs', 'src/project-instructions.mjs', 'src/owner-profile.mjs', 'src/user-rules.mjs', 'src/schedule-definition.mjs', 'src/schedule-mutations.mjs', 'src/schedule-templates.mjs', 'src/members/instructions.mjs', 'src/members/state-compatibility.mjs', 'src/members/protocol.mjs', 'src/members/harnesses.mjs', 'src/members/harness-table.mjs', 'src/members/dispatcher.mjs', 'src/members/errors.mjs', 'src/members/job-titles.mjs', 'src/members/job-title-presets.mjs', 'src/members/job-titles-port.mjs', 'src/member-identity.mjs', 'src/avatar-value.mjs', 'src/members/project-port.mjs', 'src/identity.mjs'] }
     }
     body = part 'Body side' {
       description 'Loaded by the Body: MCP and HTTP entries, scheduler, process waits, read-only doc and work readers'
