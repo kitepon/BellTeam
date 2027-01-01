@@ -134,6 +134,8 @@ model {
       metadata { source [
         'src/conversation-channel.mjs',
         'src/conversation-channel.machine.json',
+        'src/conversation-call.machine.json',
+        'src/conversation-call-entry.machine.json',
         'src/conversation-streams.mjs',
         'src/conversation-input.mjs',
         'src/conversation/requests.mjs',

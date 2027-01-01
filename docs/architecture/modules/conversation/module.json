@@ -66,6 +66,8 @@
     "src/conversation-native-delivery.machine.json",
     "src/room-schedule.machine.json",
     "src/self-turns-follow.machine.json",
+    "src/conversation-call.machine.json",
+    "src/conversation-call-entry.machine.json",
     "src/conversation-parent-effects.mjs",
     "src/conversation/background.mjs",
     "src/conversation/observer-parent.mjs",
