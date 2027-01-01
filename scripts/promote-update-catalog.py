@@ -5,13 +5,14 @@ fetch TAG DIR: refuse a tag older than Latest, download the four assets, verify 
 latest TAG: flip the release to Latest and read it back. A stopped run is repeated with the same tag.
 """
 from pathlib import Path
+import hashlib
 import json
 import re
 import subprocess
 import sys
 import time
 
-from update_catalog import strict_json, require
+from update_catalog import strict_json, require, validate_catalog, validate_runtime_catalog
 
 REPO = 'kitepon/BellTeam'
 TAG = re.compile(r'updates-[0-9]{8}T[0-9]{6}Z')
@@ -44,7 +45,12 @@ def fetch(tag, directory):
             '--custom-trusted-root', 'config/web-gateway-trusted-root.jsonl', '--format', 'json'))
         require(verified and all(v['verificationResult']['signature']['certificate']['sourceRepositoryIdentifier'] == '1404510084'
                                  for v in verified), 'UPDATE_PROMOTION_SIGNATURE_INVALID')
-    rows = [r for r in strict_json(Path(directory, 'catalog.json').read_bytes())['releases'] if r['componentId'] == 'container']
+    # Before the image is retagged: an expired or mismatched catalog must not move GHCR latest.
+    raw = Path(directory, 'catalog.json').read_bytes()
+    catalog = validate_catalog(strict_json(raw), strict=True)
+    runtime = validate_runtime_catalog(strict_json(Path(directory, 'runtime-catalog.json').read_bytes()))
+    require(runtime['catalogSha256'] == hashlib.sha256(raw).hexdigest(), 'UPDATE_PROMOTION_RUNTIME_MISMATCH')
+    rows = [r for r in catalog['releases'] if r['componentId'] == 'container']
     images = {(r['versionId'], r['sourceCommit']) for r in rows}
     require(len(images) == 1, 'UPDATE_PROMOTION_CONTAINER_ROW_INVALID')
     digest, source = images.pop()

@@ -18,7 +18,9 @@ The Owner allowed the automatic build on each main merge, for the developer repo
 
 ## A module goes alone
 
-`developer-channel.yml` builds, per main merge, each component whose packaged files differ from the commit of its row in the newest candidate catalog, and `publish-update-catalog.yml` replaces only those rows and signs. No catalog pull request waits. One run builds at a time and one catalog comes out of it, so parts of one merge appear together (a module waits for a Body built from the same merge, not for other merges' trains). A failed build keeps its row and is built again by the next merge; when the merge changed the modules' file lists (`scripts/web_gateway_artifact.py`, carried by the image) and no new Body was built, nothing is published. A component without a row yet is added by hand.
+`developer-channel.yml` builds, per main merge, each component whose packaged files differ from the commit of its row in the newest candidate catalog, and `publish-update-catalog.yml` replaces only those rows and signs. No catalog pull request waits. One run builds at a time and one catalog comes out of it, so parts of one merge appear together (a module waits for a Body built from the same merge, not for other merges' trains). A failed build keeps its row and is built again by the next merge; with no successful build nothing is published.
+
+What counts as a component's files (`developer_channel.py`): a module with its own packaging list, that list; a module packaged with all of `src`, what its entry reaches by file name, plus data files no source names; the Body, its packaged paths less the `src` files only a child loads, so a file nobody can place builds the Body. A component without a row yet is added by hand.
 
 ## Promotion
 
@@ -28,5 +30,7 @@ The Owner allowed the automatic build on each main merge, for the developer repo
 2. Point the image tags `latest` and `preview` at its container digest.
 3. Run the publication preflight on the downloaded catalog in stable mode.
 4. `gh release edit <tag> --prerelease=false --latest`, and read Latest back.
+
+A tag is promoted only when every row (the Body digest and each module version) equals what the Owner's server runs, since a candidate inherits the rows of the newest one.
 
 Newer candidates keep newer tags, so none is hidden. A stop at any step is repeated with the same input. A catalog expires 7 days after `publishedAt`. The next candidate takes its unchanged rows from the newest candidate, not from Latest, and its `changes` cover everything since Latest: the `Release-Note:` trailers of the commits, plus the lines of the newest candidate that Latest does not have yet.

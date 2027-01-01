@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tarfile
 import tempfile
@@ -32,14 +33,32 @@ class DeveloperChannel(unittest.TestCase):
                 self.assertTrue(channel.input_paths(component))
                 self.assertIn(f"contains(fromJSON(needs.plan.outputs.components), '{component}')", workflow)
 
-    def test_only_components_whose_inputs_differ_are_built(self):
-        def run(*args):
-            if args[0] == 'node':
-                return '["src", "Dockerfile"]'
-            return 'changed\n' if 'src/memory-service.mjs' in args else ''
-        rows = [dict(componentId=name, sourceCommit=OLD) for name in ('container', 'memory', 'lattice')]
-        with patch.object(channel, 'run', run):
-            self.assertEqual(channel.changed(dict(releases=rows), NEW), ['memory'])
+    def test_a_commit_builds_the_parts_that_load_the_changed_files(self):
+        # Real git over a copy of this repository: pathspec prefixes and excludes are what a name-matching mock hid.
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory) / 'repo'
+            subprocess.run(['git', 'clone', '-q', '--shared', str(ROOT), str(repo)], check=True)
+            # The working tree's own version of what is under test.
+            for name in subprocess.check_output(['git', 'ls-files', '-z', 'src', 'scripts'], cwd=ROOT, text=True).split('\0')[:-1]:
+                (repo / name).write_bytes((ROOT / name).read_bytes())
+            git = ['git', '-C', str(repo), '-c', 'user.name=t', '-c', 'user.email=t@invalid']
+            def commit():
+                subprocess.run([*git, 'commit', '-qam', 'x', '--allow-empty'], check=True)
+                return subprocess.check_output([*git, 'rev-parse', 'HEAD'], text=True).strip()
+            with patch.object(channel, 'ROOT', repo):
+                def built_by(edited):
+                    before = commit()
+                    with (repo / edited).open('a') as file:
+                        file.write('\n')
+                    commit()
+                    rows = [dict(componentId=name, sourceCommit=before) for name in CATALOG_COMPONENTS if name in catalog_components]
+                    return channel.changed(dict(releases=rows))
+                catalog_components = {row['componentId'] for row in catalog()['releases']}
+                self.assertEqual(built_by('src/lattice/core.mjs'), ['lattice'])
+                self.assertEqual(built_by('src/work-graph/core.mjs'), ['work-graph'])
+                self.assertIn('container', built_by('src/supervisor.mjs'))
+                self.assertIn('container', built_by('src/http-server.mjs'))
+                self.assertIn('container', built_by('src/auth-mediation/run.mjs'))  # the run host runs from the image
 
     def test_only_built_rows_move_and_the_result_is_a_valid_catalog(self):
         base = catalog()
@@ -71,14 +90,6 @@ class DeveloperChannel(unittest.TestCase):
         rows = {row['componentId']: row for row in result['releases']}
         self.assertEqual(rows['container']['changes'], [NOTICE, '新しい変更'])
         self.assertEqual(rows['lattice']['compatibility']['stateCompatibility'], dict(state='next'))
-
-    def test_changed_file_lists_keep_modules_with_their_body(self):
-        base = dict(releases=[dict(componentId='container', sourceCommit=OLD)])
-        with patch.object(channel, 'run', lambda *args: 'scripts/web_gateway_artifact.py\n'):
-            self.assertTrue(channel.hold(base, ['lattice'], NEW))
-            self.assertFalse(channel.hold(base, ['lattice', 'container'], NEW))
-        with patch.object(channel, 'run', lambda *args: ''):
-            self.assertFalse(channel.hold(base, ['lattice'], NEW))
 
     def test_notes_cover_everything_since_the_public_version(self):
         public, unreleased = dict(versionId='1', changes=['公開済み']), dict(versionId='2', changes=['未公開', channel.PLAIN])

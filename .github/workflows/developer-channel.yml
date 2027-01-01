@@ -3,6 +3,8 @@
 name: Developer channel
 
 on:
+  # Started by hand after a pause: a push while the workflow is disabled starts no run.
+  workflow_dispatch:
   push:
     branches: [main]
 
@@ -124,8 +126,23 @@ jobs:
 
   publish:
     needs: [plan, container, web-gateway, notifications, members, memory, usage, diagnostics, execution, conversation, work-graph, lattice, approval-box-extension, auth-mediation, seat-clones]
-    # A failed or skipped build does not hold the others back.
-    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.components != '[]' }}
+    # A failed or skipped build does not hold the others back; with no successful build there is nothing to publish.
+    if: >-
+      ${{ !cancelled() && needs.plan.result == 'success' && (
+      needs['container'].result == 'success' ||
+      needs['web-gateway'].result == 'success' ||
+      needs['notifications'].result == 'success' ||
+      needs['members'].result == 'success' ||
+      needs['memory'].result == 'success' ||
+      needs['usage'].result == 'success' ||
+      needs['diagnostics'].result == 'success' ||
+      needs['execution'].result == 'success' ||
+      needs['conversation'].result == 'success' ||
+      needs['work-graph'].result == 'success' ||
+      needs['lattice'].result == 'success' ||
+      needs['approval-box-extension'].result == 'success' ||
+      needs['auth-mediation'].result == 'success' ||
+      needs['seat-clones'].result == 'success') }}
     uses: ./.github/workflows/publish-update-catalog.yml
     permissions: { contents: write, id-token: write, attestations: write, packages: write }
     with:

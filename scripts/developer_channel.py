@@ -10,6 +10,8 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import posixpath
+import re
 import subprocess
 import sys
 import tarfile
@@ -17,7 +19,8 @@ import tempfile
 import time
 
 from module_artifact_package import source_paths
-from update_catalog import REPOSITORY, WORKFLOW, publication_candidates, require, strict_json
+from update_catalog import CATALOG_COMPONENTS, REPOSITORY, WORKFLOW, publication_candidates, require, strict_json
+from web_gateway_artifact import contract
 
 ROOT = Path(__file__).resolve().parents[1]
 DOWNLOAD = f'https://github.com/{REPOSITORY}/releases/download/'
@@ -30,11 +33,77 @@ def run(*args):
     return subprocess.check_output(args, cwd=ROOT, text=True)
 
 
+# A quoted file name in source: static and dynamic imports, new URL(), spawned paths.
+NAMED = re.compile(r"""['"`/]((?:\.{0,2}/)*[\w./-]+\.(?:mjs|cjs|json))['"`]""")
+# The child modules' file lists themselves; a name in them is not the Body loading that file.
+FILE_LISTS = {'scripts/module_artifact_package.py', 'scripts/web_gateway_artifact.py'}
+
+
+def tracked(*paths):
+    return subprocess.check_output(['git', 'ls-files', '-z', '--', *paths], cwd=ROOT, text=True).split('\0')[:-1]
+
+
+def closure(roots, source):
+    """roots and every file of source they name, transitively."""
+    seen, todo = set(), list(roots)
+    while todo:
+        name = todo.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        for found in NAMED.findall((ROOT / name).read_text(errors='ignore')):
+            for target in (posixpath.normpath(posixpath.join(posixpath.dirname(name), found)),
+                           posixpath.normpath(found.lstrip('/'))):
+                if target in source:
+                    todo.append(target)
+    return seen
+
+
+def entry_of(component):
+    return contract(component)[0].removeprefix('payload/')
+
+
+def module_sources(source):
+    """The src files each child loads: its own packaging list, or, packaged with all of src, what its entry reaches."""
+    found = {}
+    for component in CATALOG_COMPONENTS:
+        if component == 'container':
+            continue
+        paths = source_paths(component)
+        found[component] = (closure([entry_of(component)], source) if 'src' in paths
+                            else {name for name in paths if name in source})
+    return found
+
+
+def unnamed_data(source):
+    """Data files no source names (read by directory): nobody can place them."""
+    texts = {name: (ROOT / name).read_text(errors='ignore') for name in source}
+    return {name for name in source if not name.endswith('.mjs')
+            and not any(posixpath.basename(name) in text for other, text in texts.items() if other != name)}
+
+
+def body_paths():
+    """What the image is built from, less the src files only a child loads: anything unplaced stays with the Body."""
+    paths = json.loads(run('node', 'scripts/package-server.mjs', '--paths'))
+    source = set(tracked('src'))
+    modules = set().union(*module_sources(source).values())
+    named = {'src/' + found for name in tracked(*(path for path in paths if path != 'src')) if name not in FILE_LISTS
+             for found in re.findall(r'(?<![\w-])src/([\w./-]+\.(?:mjs|cjs|json))', (ROOT / name).read_text(errors='ignore'))}
+    named &= source
+    # A Body file naming a child's entry launches or inspects that child: the file counts, not all it loads.
+    entries = {entry_of(name) for name in CATALOG_COMPONENTS if name != 'container'}
+    body = closure((source - modules) | (named - entries), source) | named
+    return paths + [':(exclude)' + name for name in sorted(source - body)]
+
+
 def input_paths(component):
     """Every repository path whose change changes the component's artifact."""
     if component == 'container':
-        return json.loads(run('node', 'scripts/package-server.mjs', '--paths'))
+        return body_paths()
     paths = source_paths(component)
+    if 'src' in paths:
+        source = set(tracked('src'))
+        paths = [path for path in paths if path != 'src'] + sorted(module_sources(source)[component] | unnamed_data(source))
     if component in ('web-gateway', 'notifications', 'members', 'usage'):
         paths.append('distribution/server/distribution-profile.mjs')
     if component == 'lattice':
@@ -142,20 +211,12 @@ def dated(catalog, now):
                 expiresAt=(now + timedelta(days=7)).strftime('%Y-%m-%dT%H:%M:%SZ'))
 
 
-def hold(base, built, source):
-    """The image carries the modules' file lists: a module packaged with changed lists needs an image that has them,
-    so without a new Body those merges' modules wait for the next merge, which builds both again."""
-    old = rows_of(base, 'container')[0]['sourceCommit']
-    return 'container' not in built and bool(run('git', 'diff', '--name-only', old, source, '--', 'scripts/web_gateway_artifact.py').strip())
-
-
 def compose(artifacts):
     source = os.environ['SOURCE']
     # A part whose build failed keeps its current row; the next merge builds it again.
     built = [name for name, job in json.loads(os.environ['BUILT']).items() if name != 'plan' and job['result'] == 'success']
     require(built, 'DEVELOPER_NOTHING_BUILT')
     base = newest_candidate()
-    require(not hold(base, built, source), 'DEVELOPER_MODULES_NEED_NEW_BODY')
     public = release_catalog(run('gh', 'api', f'repos/{REPOSITORY}/releases/latest', '--jq', '.tag_name').strip())
     tag = datetime.now(timezone.utc).strftime('updates-%Y%m%dT%H%M%SZ')
     assets = []

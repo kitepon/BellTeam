@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -18,7 +19,14 @@ DIGEST, SOURCE = 'sha256:' + 'b' * 64, 'a' * 40
 
 
 class Promotion(unittest.TestCase):
-    def gh(self, latest, signer='1404510084'):
+    def setUp(self):
+        # The validators have their own tests; here only that fetch asks them before it names an image.
+        for name in ('validate_catalog', 'validate_runtime_catalog'):
+            patcher = mock.patch.object(promotion, name, lambda value, **_: value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def gh(self, latest, signer='1404510084', runtime_of=None):
         self.calls, self.latest = [], latest
 
         def run(*args):
@@ -29,7 +37,11 @@ class Promotion(unittest.TestCase):
                 return json.dumps({'draft': False, 'assets': [{'name': n} for n in promotion.ASSETS]})
             if args[:2] == ('release', 'download'):
                 rows = [{'componentId': 'container', 'versionId': DIGEST, 'sourceCommit': SOURCE}] * 2
-                Path(args[args.index('--dir') + 1], 'catalog.json').write_text(json.dumps({'releases': rows}))
+                raw = json.dumps({'releases': rows}).encode()
+                directory = args[args.index('--dir') + 1]
+                Path(directory, 'catalog.json').write_bytes(raw)
+                sha = runtime_of or hashlib.sha256(raw).hexdigest()
+                Path(directory, 'runtime-catalog.json').write_text(json.dumps({'catalogSha256': sha}))
             if args[0] == 'attestation':
                 return json.dumps([{'verificationResult': {'signature': {'certificate': {'sourceRepositoryIdentifier': signer}}}}])
             if args[:2] == ('release', 'edit'):
@@ -47,6 +59,11 @@ class Promotion(unittest.TestCase):
             with self.gh(NEWER), self.assertRaisesRegex(Exception, 'OLDER_THAN_LATEST'):
                 promotion.fetch(TESTED, directory)
             with self.gh(OLD, signer='1'), self.assertRaisesRegex(Exception, 'SIGNATURE'):
+                promotion.fetch(TESTED, directory)
+
+    def test_runtime_catalog_of_another_catalog_stops(self):
+        with tempfile.TemporaryDirectory() as directory, self.gh(OLD, runtime_of='0' * 64):
+            with self.assertRaisesRegex(Exception, 'RUNTIME_MISMATCH'):
                 promotion.fetch(TESTED, directory)
 
     def test_latest_flips_and_repeats(self):
