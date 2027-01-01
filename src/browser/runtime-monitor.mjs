@@ -1,6 +1,8 @@
 // Body's view of the browser-runtime container (browser README "Managed browser runtime", rows rt-*): one state, probed every 15 s through GET /v1/status.
 // The launcher owns slot facts; this monitor owns the state, lastRecovery and the Update Center projection. A failed read is Unreachable, never a fabricated Ready.
 import { readFile } from 'node:fs/promises'
+import { createRunner } from '../diagrams/runner.mjs'
+import machine from './runtime.machine.json' with { type: 'json' }
 import { sidecarJsonRequest } from './drivers.mjs'
 import { browserError } from './settings.mjs'
 
@@ -23,15 +25,11 @@ const defaultFetch = async endpoint => {
 }
 
 export function createRuntimeMonitor({ endpoint = null, pin = null, fetchStatus = defaultFetch, now = Date.now, intervalMs = 15_000, probeTimeoutMs = 5_000, failLimit = 3, actionAfterMs = 600_000 } = {}) {
-  let state = endpoint ? 'unknown' : 'absent' // absent | unknown | ready | degraded | unreachable | recovering | updating
+  // The state is runtime.machine.json; this module keeps the facts its guards read.
+  let runner = null, state = null
   let since = now(), failures = 0, bootId = null, last = null, probe = null, lastWedge = null, lastRecovery = null
   let hinted = false, seenWedgeAt = null, timer = null, fingerprint = ''
   const watchers = new Set(), updatingWatchers = new Set()
-  const go = next => {
-    if (next === state) return
-    state = next; since = now()
-    if (next === 'updating') for (const fn of updatingWatchers) try { fn() } catch {}
-  }
   const converged = () => !last?.legacy && (!pin || !last?.build?.imageDigest || last.build.imageDigest === pin)
   // The one contract for offering restart (Trony ruling 2026-12-19): Unreachable, or not converged, or Degraded for actionAfterMs (L1 self-recovery gets its time first). The Update Center row and GET /api/browser/runtime both read this.
   const actionRequired = () => state === 'unreachable' || (state !== 'absent' && !converged()) || (state === 'degraded' && now() - since >= actionAfterMs)
@@ -42,15 +40,12 @@ export function createRuntimeMonitor({ endpoint = null, pin = null, fetchStatus 
     for (const fn of watchers) try { fn({ all: false, topics: ['browser'], botIds: [], roomIds: [] }) } catch {}
   }
 
-  // One probe result, applied to the state table. status === null is a failed read.
-  function apply(status) {
-    if (state === 'absent') return
-    probe = { at: iso(now()), ok: Boolean(status) }
-    if (!status) {
-      failures++
-      if (failures >= failLimit && ['unknown', 'ready', 'degraded', 'recovering'].includes(state)) go('unreachable') // rt-unknown-fail, rt-ready-unreach, rt-degraded-unreach, rt-recover-fail
-      return publish()
-    }
+  // Looked up before an event whose caller needs to know whether it counts.
+  const accepts = type => Boolean(machine.states[state].on?.[type])
+
+  // The facts of one answered probe, recorded before the machine sees it.
+  function record(status) {
+    probe = { at: iso(now()), ok: true }
     failures = 0
     last = status
     const newWedge = status.lastWedge && status.lastWedge.at !== seenWedgeAt
@@ -59,15 +54,17 @@ export function createRuntimeMonitor({ endpoint = null, pin = null, fetchStatus 
     hinted = false
     const previousBoot = bootId
     bootId = status.boot?.id ?? bootId
-    if (state === 'unknown') go(bad ? 'degraded' : 'ready') // rt-unknown-ok, rt-unknown-wedge
-    else if (state === 'ready' && bad) go('degraded') // rt-ready-wedge
-    else if (state === 'degraded' && !bad) { go('ready'); lastRecovery = { rung: 'L1', at: iso(now()) } } // rt-degraded-heal
-    else if (state === 'unreachable') {
-      if (previousBoot && bootId !== previousBoot) { // rt-unreach-boot: the rung comes from what the new boot says about the old one
-        lastRecovery = { rung: String(status.boot?.previous?.reason ?? '').startsWith('self_exit:') ? 'L3' : 'unknown', at: iso(now()) }
-        go('recovering')
-      } else go('ready') // rt-unreach-ok
-    } else if (state === 'recovering') go('ready') // rt-recover-ok
+    return { bad, bootChanged: Boolean(previousBoot) && bootId !== previousBoot }
+  }
+
+  // One probe result. status === null is a failed read.
+  function apply(status) {
+    if (state === 'absent') return
+    if (status) runner.send({ type: 'PROBE_OK', ...record(status) })
+    else {
+      probe = { at: iso(now()), ok: false }
+      if (++failures >= failLimit) runner.send({ type: 'PROBE_FAILED_LIMIT' })
+    }
     publish()
   }
 
@@ -83,16 +80,16 @@ export function createRuntimeMonitor({ endpoint = null, pin = null, fetchStatus 
     watch(fn) { watchers.add(fn); return () => watchers.delete(fn) },
     onUpdating(fn) { updatingWatchers.add(fn); return () => updatingWatchers.delete(fn) },
     // A driver met BROWSER_CDP_TIMEOUT or BROWSER_CDP_CLOSED: the next probe decides; Ready becomes Degraded at once (rt-ready-wedge).
-    hint() { if (state !== 'ready') return; hinted = true; go('degraded'); publish() },
+    hint() { if (!accepts('HINT')) return; hinted = true; runner.send({ type: 'HINT' }); publish() },
     // The restart job was admitted (rt-*-update) and ended (rt-update-*): the end is judged by one probe, never assumed.
-    beginUpdate() { if (!['ready', 'degraded', 'unreachable'].includes(state)) return false; go('updating'); publish(); return true },
+    beginUpdate() { if (!accepts('UPDATE_BEGIN')) return false; runner.send({ type: 'UPDATE_BEGIN' }); publish(); return true },
     async endUpdate() {
       if (state !== 'updating') return
       const status = await read()
-      failures = 0; hinted = false; state = 'unknown' // a hint of the old Chromium does not count against the new one; judged below through the same table as a first probe
-      if (!status) { probe = { at: iso(now()), ok: false }; go('unreachable'); failures = failLimit; return publish() } // rt-update-fail-unreach
-      apply(status)
-      if (state === 'ready' && !converged()) go('degraded') // rt-update-fail-degraded: the job ended but the digest is not the pin
+      hinted = false // a hint of the old Chromium does not count against the new one
+      const facts = status ? record(status) : null
+      if (!facts) { probe = { at: iso(now()), ok: false }; failures = failLimit }
+      runner.send({ type: 'UPDATE_END', answered: Boolean(facts), bad: Boolean(facts?.bad) })
       publish()
     },
     // Refuses new browser work while the runtime is being replaced (BROWSER_RUNTIME_UPDATING, no side effect).
@@ -108,5 +105,21 @@ export function createRuntimeMonitor({ endpoint = null, pin = null, fetchStatus 
         lastRecovery, probe, actionRequired: actionRequired() }
     },
   }
+  runner = createRunner(machine, {
+    guards: {
+      noEndpoint: () => !endpoint,
+      bad: event => event.bad, clean: event => !event.bad, bootChanged: event => event.bootChanged,
+      unanswered: event => !event.answered, notHealthy: event => event.bad || !converged(),
+    },
+    actions: {
+      healed: () => { lastRecovery = { rung: 'L1', at: iso(now()) } },
+      rebooted: () => { // rt-unreach-boot: the rung comes from what the new boot says about the old one
+        lastRecovery = { rung: String(last.boot?.previous?.reason ?? '').startsWith('self_exit:') ? 'L3' : 'unknown', at: iso(now()) }
+      },
+      closeDrivers: () => { for (const fn of updatingWatchers) try { fn() } catch {} },
+    },
+    onChange: saved => { if (saved.value !== state) { state = saved.value; since = now() } },
+  })
+  state = runner.value
   return monitor
 }
