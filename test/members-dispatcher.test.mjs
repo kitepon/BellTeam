@@ -445,3 +445,50 @@ test('owner language passes the request and result checks, with and without the 
   for (const value of ['xx', 1, null]) await assert.rejects(f.request('owner.update', { changes: { language: value } }, { ...context, ownerWrite: true }), /OWNER_LANGUAGE_INVALID/)
   assert.equal(normalizeMembersError(new Error('OWNER_LANGUAGE_INVALID')).status, 400)
 })
+
+test('an unchanged roster sends nothing to a parent that still holds the last snapshot; any other read gets a full one', async t => {
+  const f = await fixture(t)
+  const sent = () => f.records.length
+  const first = await f.request('profiles.read', {})
+  let before = sent()
+  assert.deepEqual(await f.request('profiles.read', { held: first.revision }), first)
+  assert.equal(sent(), before)
+  // A parent that is new or lost its projection sends no held revision; one that holds another revision is not the confirmed one.
+  const again = await f.request('profiles.read', {})
+  assert.equal(again.revision, first.revision + 1)
+  assert.deepEqual(f.records.slice(before).map(item => item.record.type), ['snapshot-start', 'profile', 'snapshot-end'])
+  before = sent()
+  assert.equal((await f.request('profiles.read', { held: first.revision })).revision, again.revision + 1)
+  assert.equal(sent(), before + 3)
+  // A root that changes a view sends it before it returns; the parent then holds that revision.
+  before = sent()
+  await f.request('profile.update', { botId: 'bot-a', changes: { name: 'Changed' } })
+  assert.equal(sent(), before + 3)
+  assert.equal(f.records.at(-2).record.bot.name, 'Changed')
+  const fresh = { revision: f.records.at(-1).record.revision }
+  assert.deepEqual(await f.request('profiles.read', { held: fresh.revision }), fresh)
+  assert.equal(sent(), before + 3)
+  // One reader without the snapshot among those sharing a queued one makes it a full one.
+  before = sent()
+  const shared = await Promise.all([f.request('profiles.read', { held: fresh.revision }), f.request('profiles.read', {})])
+  assert.ok(shared.every(value => value.revision === fresh.revision + 1))
+  assert.equal(sent(), before + 3)
+})
+
+test('a failed snapshot send is never taken as held by the parent', async t => {
+  let fail = false
+  const f = await fixture(t, undefined, async record => { if (fail && record.type === 'profile') throw new Error('MEMBERS_UNAVAILABLE') })
+  const first = await f.request('profiles.read', {})
+  fail = true
+  await assert.rejects(f.request('profiles.read', {}))
+  fail = false
+  const before = f.records.length
+  assert.ok((await f.request('profiles.read', { held: first.revision })).revision > first.revision)
+  assert.equal(f.records.length, before + 3)
+})
+
+test('profiles.read accepts only an optional held revision', () => {
+  validateMembersRequest('profiles.read', {}, context); validateMembersRequest('profiles.read', { held: 0 }, context)
+  for (const params of [{ held: -1 }, { held: null }, { held: '1' }, { other: 1 }])
+    assert.throws(() => validateMembersRequest('profiles.read', params, context), /MEMBERS_INPUT_INVALID/)
+})

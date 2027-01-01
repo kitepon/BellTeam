@@ -281,3 +281,18 @@ test('startup and save trigger the docs drain; a save to an unreachable terminal
   await bots.update(bot.id, {})
   assert.deepEqual(calls, ['profile.startup', 'profile.syncPendingDocs', 'profile.update', 'profile.syncPendingDocs', 'profile.update'])
 })
+test('a fresh read names the revision the projection holds; an older child that refuses the field is asked without it from then on', async () => {
+  const admission = new MembersAdmission('generation'), asked = []
+  let revision = 4, held = 4, refuses = false
+  const projection = { held: generation => generation === 'generation' ? held : null, snapshot: () => ({ available: true, generation: 'generation', revision, profiles: [bot] }) }
+  const { bots } = createMembersFacade({ admission, projection, callback: async () => ({ bot }), request: async (method, params) => {
+    asked.push(params)
+    if (refuses && Object.hasOwn(params, 'held')) throw Object.assign(new Error('MEMBERS_INPUT_INVALID'), { code: 'MEMBERS_INPUT_INVALID', status: 400 })
+    return { revision }
+  } })
+  await bots.refresh(); held = null; await bots.refresh()
+  assert.deepEqual(asked, [{ held: 4 }, {}])
+  held = 4; refuses = true; asked.length = 0
+  await bots.refresh(); await bots.refresh()
+  assert.deepEqual(asked, [{ held: 4 }, {}, {}])
+})
