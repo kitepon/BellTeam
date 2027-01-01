@@ -1,11 +1,17 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 // A disk-backed receipt fixture keeps legacy parent contacts reconstructible across processes.
 export function createFixtureJobClient(root) {
   const directory = join(root, 'state/fixture-update-jobs')
   const path = id => join(directory, id + '.json')
-  const save = async value => { await mkdir(directory, { recursive: true }); await writeFile(path(value.jobId), JSON.stringify(value)); return value }
+  // By rename, as the host writes: a process killed mid-write must not leave a cut job file.
+  const save = async value => {
+    await mkdir(directory, { recursive: true })
+    const temporary = path(value.jobId) + '.' + process.pid
+    await writeFile(temporary, JSON.stringify(value)); await rename(temporary, path(value.jobId))
+    return value
+  }
   const job = async id => JSON.parse(await readFile(path(id), 'utf8'))
   return {
     job,
