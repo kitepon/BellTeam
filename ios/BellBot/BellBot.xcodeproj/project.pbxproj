@@ -126,6 +126,7 @@
 		6754D0FF2EBD21B6F4699F17 /* BellTeamMonthly.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 1AC9DE69D9AA70D53EE0364D /* BellTeamMonthly.storekit */; };
 		67C076EDA84BC9E653993332 /* AppStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D505AA366C00647C21E6CE8 /* AppStore.swift */; };
 		69E9BC12563E9EB63A76D270 /* ConversationScrollUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3261621AD9FBA22C17AA737C /* ConversationScrollUITests.swift */; };
+		6A6327F95C013CFEC28CA92D /* ai-stop.machine.json in Resources */ = {isa = PBXBuildFile; fileRef = A3A5DBE2BD6954188D3C587C /* ai-stop.machine.json */; };
 		6DFD51FD8407166077C47F9D /* MemberActivityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4537AD2FAFC47BE3355B1516 /* MemberActivityTests.swift */; };
 		6E29E4258E2BDB0CC1ACD2DA /* LatticeTreeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DD1E02ACDCE28987E14A1A4 /* LatticeTreeView.swift */; };
 		6E804F7E04F5C90254FDD1BE /* SeatApprovalsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E08851CA0AF6311BF484DCB8 /* SeatApprovalsTests.swift */; };
@@ -515,6 +516,7 @@
 		A16B891C02B4DF8B097EF304 /* ScreenKeyBarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenKeyBarTests.swift; sourceTree = "<group>"; };
 		A30968C64BD470645CDCA7A4 /* HomeSessions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeSessions.swift; sourceTree = "<group>"; };
 		A3281E543C1A6DA34F67CC1A /* ServerLoginTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerLoginTests.swift; sourceTree = "<group>"; };
+		A3A5DBE2BD6954188D3C587C /* ai-stop.machine.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "ai-stop.machine.json"; sourceTree = "<group>"; };
 		A44A0B67CB69C955011FF375 /* WorkspacePanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspacePanelView.swift; sourceTree = "<group>"; };
 		A605C887D02BB877D614167B /* PeerDecisionRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeerDecisionRecord.swift; sourceTree = "<group>"; };
 		A630FEC7D531C2E19E537280 /* FirstApprovalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstApprovalView.swift; sourceTree = "<group>"; };
@@ -765,6 +767,7 @@
 		410C9BB56D3B67991287629F /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				A3A5DBE2BD6954188D3C587C /* ai-stop.machine.json */,
 				030F067D3D413D9BEEE3D07E /* AppLanguage.swift */,
 				9B97F8421A396D42F5D9493F /* Approvals.swift */,
 				9D505AA366C00647C21E6CE8 /* AppStore.swift */,
@@ -1311,6 +1314,7 @@
 				F7A76AA0BC0FB04964858F52 /* InfoPlist.xcstrings in Resources */,
 				12606CF476EED868D02A7131 /* Localizable.xcstrings in Resources */,
 				8F2F5F14099453A68BEB7BB1 /* account-limit-reset.machine.json in Resources */,
+				6A6327F95C013CFEC28CA92D /* ai-stop.machine.json in Resources */,
 				334DFE117ABC77075ACAE42C /* harness-login.machine.json in Resources */,
 				15ABF72E470915D08210186C /* product.json in Resources */,
 				816C50C9F172E115A2F03147 /* push-registration.machine.json in Resources */,

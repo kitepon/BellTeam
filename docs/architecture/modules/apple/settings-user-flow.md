@@ -197,19 +197,14 @@ stateDiagram-v2
 
 ### 4.6 全体停止（U6）
 
-```mermaid
-stateDiagram-v2
-  [*] --> SRead: 開く（GET /api/ai-control）
-  SRead --> Running: 動作中
-  SRead --> Stopped: 停止中
-  SRead --> SUnknown: 読めない（「状態を再確認」）
-  Running --> Stopping: スイッチをON
-  Stopping --> Stopped: 全員止まった
-  Stopping --> Unconfirmed: 止まったか確かめられない（N人）。「状態を更新」
-  Unconfirmed --> Stopped: 読み直して確かめられた
-  Stopped --> Running: スイッチをOFF
-  SUnknown --> SRead: 再確認
-```
+スイッチの操作と読み直しは`apple-ai-stop`（[ai-stop.machine.json](../../../../ios/BellBot/BellBot/Core/ai-stop.machine.json)）で動く。出ている状態はサーバーの最後の答えで、次の4つ。
+
+| 状態 | 見えるもの |
+| --- | --- |
+| 動作中 | スイッチはOFF |
+| 停止中 | スイッチはON |
+| 止まったか確かめられない（N人） | 「状態を更新」。読み直して確かめられたら停止中になる |
+| 読めない | 「状態を再確認」 |
 
 今の導線は成立している（札・一行・失敗からの出口あり）。ホームの札も出ている。
 

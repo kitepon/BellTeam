@@ -9,6 +9,7 @@
     "ios/BellBot/BellBot/Core/harness-login.machine.json",
     "ios/BellBot/BellBot/Views/account-limit-reset.machine.json",
     "ios/BellBot/BellBot/Core/push-registration.machine.json",
+    "ios/BellBot/BellBot/Core/ai-stop.machine.json",
     "docs/app-review-mac-follow-up.md",
     "docs/app-review-preparation.md",
     "docs/app-review-response.md",
