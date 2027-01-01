@@ -96,7 +96,7 @@ model {
     ] } }
 
     engine = part 'Assembly and engine exchange' { metadata { source ['src/execution-assembly.mjs', 'src/execution-facade.mjs', 'src/execution-generation.mjs', 'src/execution-dispatcher.mjs', 'src/execution-bridge.mjs', 'src/members-admission.mjs', 'src/update-hold.mjs'] } }
-    turns = part 'Turn delivery and watch' { metadata { source ['src/aiterm-transport.mjs', 'src/execution-transport.mjs', 'src/delivery-job.mjs', 'src/seat-activity.mjs', 'src/seat-turns.mjs', 'src/bot-session-state.mjs'] } }
+    turns = part 'Turn delivery and watch' { metadata { source ['src/aiterm-transport.mjs', 'src/lost-wait.machine.json', 'src/execution-transport.mjs', 'src/delivery-job.mjs', 'src/seat-activity.mjs', 'src/seat-turns.mjs', 'src/bot-session-state.mjs'] } }
     client = part 'Aiterm client and typed failures' { metadata { source ['src/aiterm-client.mjs', 'src/aiterm-wait-process.mjs', 'src/mcp-request-context.mjs', 'src/agent-launch-error.mjs', 'src/returned-mcp-error.mjs', 'src/execution-error.mjs', 'src/execution-failure-report.mjs', 'src/stop-failure-report.mjs', 'src/bot-execution-errors.mjs'] } }
     configuration = part 'Model and configuration application' { metadata { source ['src/configuration-request.mjs', 'src/configuration-intents.mjs', 'src/configuration-lock.mjs', 'src/configuration-requests.mjs', 'src/model-handoff.mjs', 'src/automatic-configuration-application.mjs', 'src/bot-administration.mjs', 'src/capacity-continuation.mjs', 'src/model-catalog.mjs', 'src/antigravity-model-id.mjs', 'src/cursor-models.mjs', 'scripts/update-models.mjs'] } }
     accounts = part 'Harness accounts, limits and fuel' { metadata { source ['src/harness-accounts.mjs', 'src/claude-limit-text.mjs', 'src/opencode-fuel.mjs'] } }
@@ -215,6 +215,7 @@ model {
     metadata { caller 'runtime-live-delivery-adoption/test/package_test.py' }
   }
   execution.client -[calls]-> execution.accounts
+  execution.turns -[calls]-> diagrams.p_runner { metadata { caller 'src/aiterm-transport.mjs#AitermTransport' callee 'src/diagrams/runner.mjs#createRunner' } }
   execution.client -[calls]-> execution.configuration
   execution.clones -[calls]-> execution.resources
   execution.clones -[calls]-> execution.turns
