@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { after, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { transition } from 'xstate'
 import { addedTo } from '../lib/commands.mjs'
 import { readMachine } from '../lib/machines.mjs'
 
@@ -204,6 +205,37 @@ test('machine rules: every state can be reached and has a way out', () => {
   assert.deepEqual(codes({ a: { type: 'parallel', after: { 9: to('b') }, states: { l: { initial: 'x', states: { x: { on: { GO: to('y') } }, y: end } }, r: { initial: 'z', states: { z: {} } } } }, b: end }), [])
   assert.deepEqual(codes({ a: { on: { X: to('gone') } } }), ['machine_invalid '])
   assert.deepEqual(codes({ a: { invoke: {} } }), ['machine_invalid a'])
+})
+
+test('a machine that a script loads must be flat; a packing list and a script of another module do not load it', () => {
+  const flat = { id: 'job', version: '1', initial: 'idle', states: { idle: { tags: ['open-ended'], description: 'until GO', on: { GO: { target: 'end' } } }, end: { type: 'final' } } }
+  const timed = { ...flat, states: { ...flat.states, idle: { after: { 5: { target: 'end' } } } } }, file = 'src/b/job.machine.json', json = JSON.stringify
+  const codes = files => { const { put, check } = repository(); put(files); return check().out.match(/^machine_\w+/gmu) ?? [] }
+  const loads = { 'src/b/run.sh': 'next() { node -p x "$here/job.machine.json"; }\n' }
+  assert.deepEqual(codes({ ...loads, [file]: json(flat) }), [])
+  assert.deepEqual(codes({ ...loads, [file]: json(timed) }), ['machine_not_flat'])
+  assert.deepEqual(codes({ 'src/b/run.py': "Path(__file__).with_name('job.machine.json')\n", 'src/b/use.mjs': "import job from './job.machine.json' with { type: 'json' }\n", [file]: json(timed) }), ['machine_not_flat'], 'also when JavaScript runs it too')
+  assert.deepEqual(codes({ 'src/b/pack.py': "FILES = ['src/b/job.machine.json']\n", 'src/a/run.sh': 'cat job.machine.json\n', 'src/b/other.sh': 'cat big-job.machine.json\n', 'test/run.sh': 'cat job.machine.json\n', 'src/b/use.mjs': "import job from './job.machine.json' with { type: 'json' }\n", [file]: json(timed) }), [])
+
+  const places = (idle, more = {}) => readMachine(json({ ...flat, ...more, states: { ...flat.states, idle: { ...flat.states.idle, ...idle } } }), true).problems.map(one => `${one.code} ${one.state}`)
+  assert.deepEqual(places({}), [])
+  for (const idle of [{ entry: [{ type: 'go' }] }, { on: { GO: [{ target: 'end' }] } }, { on: { GO: { target: 'end' }, '*': { target: 'end' } } }, { on: { GO: { target: '#job.end' } } }, { on: { GO: { target: 'end', guard: { type: 'ok' } } } }, { on: { GO: { target: 'end' }, SEEN: { description: 'no target' } } }]) assert.deepEqual(places(idle), ['machine_not_flat idle'], json(idle))
+  assert.deepEqual(places({}, { on: { STOP: { target: '.end' } } }), ['machine_not_flat '])
+})
+
+test('the shell and Python lines of the guide give the next state that XState gives', () => {
+  const guide = readFileSync(new URL('../../docs/architecture/modules/diagrams/writing.md', import.meta.url), 'utf8').split('### A state machine in shell or Python')[1]
+  const lines = language => guide.match(new RegExp(`\`{3}${language}\n([^]*?)\`{3}`, 'u'))[1]
+  const { root, put } = repository(), to = target => ({ target }), open = { tags: ['open-ended'], description: 'until an event' }
+  const definition = { id: 'job', version: '1', initial: 'idle', states: { idle: { ...open, on: { GO: to('busy') } }, busy: { ...open, on: { GO: to('busy'), DONE: to('end'), LOST: to('idle') } }, end: { type: 'final' } } }
+  const { machine, problems } = readMachine(JSON.stringify(definition), true); assert.deepEqual(problems, [])
+  put({ 'job.machine.json': JSON.stringify(definition), 'run.sh': `set -e\nhere=$(cd "$(dirname "$0")" && pwd)\n${lines('sh')}new=$(next "$1" "$2")\necho "next:$new"\n`, 'run.py': `import json, sys\nfrom pathlib import Path\n${lines('python')}print('next:' + (next_state(*sys.argv[1:]) or ''))\n` })
+  const run = (program, file, ...args) => spawnSync(program, [join(root, file), ...args], { encoding: 'utf8' })
+  for (const state of Object.keys(definition.states)) for (const event of ['GO', 'DONE', 'LOST', 'OTHER']) {
+    const expected = transition(machine, machine.resolveState({ value: state }), { type: event })[0].value
+    for (const answer of [run('sh', 'run.sh', state, event), run('python3', 'run.py', state, event)]) assert.equal(answer.stdout.trim().slice(5) || state, expected, `${state} ${event} ${answer.stderr}`)
+  }
+  for (const answer of [run('sh', 'run.sh', 'gone', 'GO'), run('python3', 'run.py', 'gone', 'GO')]) { assert.notEqual(answer.status, 0); assert.equal(answer.stdout, '') }
 })
 
 test('added = after minus before, with renames in the key', () => {

@@ -263,6 +263,8 @@
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>ਕਿਸੇ ਹੋਰ ਖਾਤੇ ਦੀ ਤਸਦੀਕ ਸਥਿਤੀ ਮਿਲੀ।</value></data>
   <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>ਕਿਸੇ ਹੋਰ ਡਿਵਾਈਸ ਦੀ ਪ੍ਰਮਾਣੀਕਰਨ ਸਥਿਤੀ ਵਾਪਸ ਆਈ।</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>AI ਦੀ ਮੁੜ ਤਸਦੀਕ ਕਰਨੀ ਹੈ?</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>ਸ਼ੁਰੂ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਜਾਂਚ ਲਓ</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>ਸਹਿਮਤ ਹੋ ਕੇ ਸ਼ੁਰੂ ਕਰੋ</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>ਸ਼ੁਰੂ ਨਾ ਕਰੋ</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>ਮੌਜੂਦਾ ਤਸਦੀਕ ਹਟਾ ਕੇ ਸ਼ੁਰੂ ਕਰੋ</value></data>
   <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}।</value></data>

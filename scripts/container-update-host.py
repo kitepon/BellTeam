@@ -304,6 +304,13 @@ class HostUpdater:
             if job['state'] not in {'ready', 'failed'} and (self.state / 'operations' / identifier / 'operation.json').exists():
                 operation = self.read_operation(identifier)
                 worker = operation.get('worker')
+                # The ended operation is written before the job: a writer that died between them leaves the job open.
+                if operation['phase'] in TERMINAL and not (worker and self.worker_alive(worker)):
+                    if operation['phase'] == 'failed':
+                        code = operation.get('error') or 'HOST_UPDATE_EXECUTION_FAILED'
+                        return self.set_job(identifier, 'failed', {'code': code, 'message': code})
+                    if job['kind'] != 'module' and job['state'] == 'swapping':
+                        return self.set_job(identifier, 'ready')
                 lost = worker and operation['phase'] not in TERMINAL and not self.worker_alive(worker)
                 unbound = not worker and identifier not in self.launches and time.time() - parse_time(operation['updatedAt']) > 30
                 if lost and job['kind'] == 'runtime' and job['state'] == 'swapping' and self.runtime_committed(identifier):

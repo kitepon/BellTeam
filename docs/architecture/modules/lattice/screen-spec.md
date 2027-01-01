@@ -41,63 +41,60 @@ Colors: BellTheme (Apple `BellTheme`, Web `:root` tokens, Windows theme): ink, m
 
 ## User path (state transitions)
 
-State diagram (canonical for all three apps; the table below gives each transition's trigger and detail; Owner 2026-11-12: function diagram, data flow and, for UI, a state diagram). Every state has a way out that the user can take, and every failure state also leaves on its own.
+State table (canonical for all three apps; the second table below gives each user action's detail). Every state has a way out that the user can take, and every failure state also leaves on its own.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Loading: open (Apple nav / Web 工程表 button / Windows nav)
-  Loading --> List: list read, 0 or 2+ charts
-  Loading --> Chart: list read, exactly 1 chart (first open only)
-  Loading --> OldServer: list 404
-  Loading --> Reconnecting: 503 / network
-  Reconnecting --> Loading: backoff 1,2,4..30 s
-  OldServer --> [*]: 閉じる
-  List --> Chart: tap a chart card
-  List --> Chart: back (when 一覧 was opened from a chart)
-  List --> [*]: close / app navigation
-  List --> Stops: ブロック一覧 (see ブロック一覧 below)
-  Stops --> List: back
-  Stops --> Chart: tap a stop row (opens its 詳細)
-  state Chart {
-    [*] --> Tree
-    Tree --> Lanes: ツリー / 担当
-    Lanes --> Tree: ツリー / 担当
-    Tree --> Peek: tap an icon (iPhone flow, a98)
-    Peek --> Peek: tap another icon
-    Peek --> Tree: tap elsewhere
-    Peek --> Detail: tap the card shown
-    Tree --> History: 過去ログ
-    Lanes --> History: 過去ログ
-    History --> Tree: ツリー
-    History --> Lanes: 担当
-    History --> Detail: tap a row
-    Detail --> History: close / swipe / Esc (came from History)
-    Tree --> Detail: tap a box
-    Lanes --> Detail: tap a card
-    Detail --> Detail: 前の工程 / 次の工程
-    Detail --> Approvals: 決裁を開く (Owner-lane card whose decision the Approval Box extension knows; none without the extension)
-    Detail --> Tree: close / swipe / Esc (came from Tree)
-    Detail --> Lanes: close / swipe / Esc (came from Lanes)
-    Lanes --> Lanes: member highlight on / off
-    Tree --> Tree: member highlight on / off
-  }
-  Approvals --> Chart: 工程表で見る (the extension's 決裁箱 screen, its 詳細; Web: the chart dialog closes, hash #approvals/<decisionId>, the way back reopens the chart at that card)
-  Chart --> Chart: 接続 工程へ移動 (opens that card's 詳細; a card on another chart opens that chart at it)
-  Chart --> Chart: 接続 handle opens the panel / × folds it (wide: Mac, iPad, Web 1024 px+; starts folded, kept while the app is open)
-  Chart --> Reminders: 工程表の設定
-  Reminders --> Chart: 閉じる / back
-  Chart --> List: chart switcher / すべての工程表
-  Chart --> Conversation: 会話を開く / 統括と話す
-  Conversation --> Chart: back (Web: reopening 工程表 resumes this chart)
-  Chart --> ChartReconnecting: 503 / 35 s silence
-  ChartReconnecting --> Chart: next snapshot
-  Chart --> NotFound: 404 LATTICE_CHART_NOT_FOUND
-  NotFound --> List: 一覧へ戻る
-  Chart --> Unavailable: state unavailable / no cards
-  Unavailable --> Chart: readable snapshot
-  Unavailable --> List: 一覧へ戻る
-  Chart --> [*]: close
-```
+| State | Event | Next state |
+|---|---|---|
+| (start) | open (Apple nav / Web 工程表 button / Windows nav) | Loading |
+| Loading | list read, 0 or 2+ charts | List |
+| Loading | list read, exactly 1 chart (first open only) | Chart |
+| Loading | list 404 | OldServer |
+| Loading | 503 / network | Reconnecting |
+| Reconnecting | backoff 1,2,4..30 s | Loading |
+| OldServer | 閉じる | (closed) |
+| List | tap a chart card | Chart |
+| List | back (when 一覧 was opened from a chart) | Chart |
+| List | close / app navigation | (closed) |
+| List | ブロック一覧 (see ブロック一覧 below) | Stops |
+| Stops | back | List |
+| Stops | tap a stop row (opens its 詳細) | Chart |
+| Chart: (start) | - | Chart: Tree |
+| Chart: Tree | ツリー / 担当 | Chart: Lanes |
+| Chart: Lanes | ツリー / 担当 | Chart: Tree |
+| Chart: Tree | tap an icon (iPhone flow, a98) | Chart: Peek |
+| Chart: Peek | tap another icon | Chart: Peek |
+| Chart: Peek | tap elsewhere | Chart: Tree |
+| Chart: Peek | tap the card shown | Chart: Detail |
+| Chart: Tree | 過去ログ | Chart: History |
+| Chart: Lanes | 過去ログ | Chart: History |
+| Chart: History | ツリー | Chart: Tree |
+| Chart: History | 担当 | Chart: Lanes |
+| Chart: History | tap a row | Chart: Detail |
+| Chart: Detail | close / swipe / Esc (came from History) | Chart: History |
+| Chart: Tree | tap a box | Chart: Detail |
+| Chart: Lanes | tap a card | Chart: Detail |
+| Chart: Detail | 前の工程 / 次の工程 | Chart: Detail |
+| Chart: Detail | 決裁を開く (Owner-lane card whose decision the Approval Box extension knows; none without the extension) | Chart: Approvals |
+| Chart: Detail | close / swipe / Esc (came from Tree) | Chart: Tree |
+| Chart: Detail | close / swipe / Esc (came from Lanes) | Chart: Lanes |
+| Chart: Lanes | member highlight on / off | Chart: Lanes |
+| Chart: Tree | member highlight on / off | Chart: Tree |
+| Approvals | 工程表で見る (the extension's 決裁箱 screen, its 詳細; Web: the chart dialog closes, hash #approvals/<decisionId>, the way back reopens the chart at that card) | Chart |
+| Chart | 接続 工程へ移動 (opens that card's 詳細; a card on another chart opens that chart at it) | Chart |
+| Chart | 接続 handle opens the panel / × folds it (wide: Mac, iPad, Web 1024 px+; starts folded, kept while the app is open) | Chart |
+| Chart | 工程表の設定 | Reminders |
+| Reminders | 閉じる / back | Chart |
+| Chart | chart switcher / すべての工程表 | List |
+| Chart | 会話を開く / 統括と話す | Conversation |
+| Conversation | back (Web: reopening 工程表 resumes this chart) | Chart |
+| Chart | 503 / 35 s silence | ChartReconnecting |
+| ChartReconnecting | next snapshot | Chart |
+| Chart | 404 LATTICE_CHART_NOT_FOUND | NotFound |
+| NotFound | 一覧へ戻る | List |
+| Chart | state unavailable / no cards | Unavailable |
+| Unavailable | readable snapshot | Chart |
+| Unavailable | 一覧へ戻る | List |
+| Chart | close | (closed) |
 
 
 Every button leads to exactly one next view; every failure view says what happened, what happens next, and what the user can do, and is left without a code.
@@ -147,28 +144,27 @@ Read the [reminders API](README.md#get-and-put-apilatticechartsprojectidreminder
 
 The app's global settings carry one more switch, 「工程表の催促（既定）」, with the supporting text 「個別に設定していない工程表は、この設定に従います。」 It reads and saves `GET|PUT /api/lattice/reminders/default` with the same rules as the chart switch (disabled while reading or saving, show the server's value, 「設定を保存できませんでした。」 and a read-back on failure, route-level 404 = 「このサーバーでは催促の既定を変更できません。」). A chart's own switch always wins: turning the default on or off changes only charts the Owner never set. A new chart shows the default (ON until changed).
 
-```mermaid
-stateDiagram-v2
-  [*] --> Loading: open settings
-  Loading --> Saved: 200 with enabled
-  Loading --> Retry: network or 503
-  Retry --> Loading: automatic backoff / 読み直す
-  Loading --> OlderServer: 404 NOT_FOUND
-  Loading --> MissingChart: 404 LATTICE_CHART_NOT_FOUND
-  Loading --> SignIn: 401
-  SignIn --> Loading: signed in again
-  Saved --> Saving: toggle (PUT)
-  Saving --> Saved: 200 with enabled
-  Saving --> Loading: failure, show save message and read back
-  MissingChart --> [*]: 一覧へ戻る
-  Loading --> [*]: close
-  Retry --> [*]: close
-  OlderServer --> [*]: close
-  MissingChart --> [*]: close
-  SignIn --> [*]: close
-  Saved --> [*]: close
-  Saving --> [*]: close
-```
+| State | Event | Next state |
+|---|---|---|
+| (start) | open settings | Loading |
+| Loading | 200 with enabled | Saved |
+| Loading | network or 503 | Retry |
+| Retry | automatic backoff / 読み直す | Loading |
+| Loading | 404 NOT_FOUND | OlderServer |
+| Loading | 404 LATTICE_CHART_NOT_FOUND | MissingChart |
+| Loading | 401 | SignIn |
+| SignIn | signed in again | Loading |
+| Saved | toggle (PUT) | Saving |
+| Saving | 200 with enabled | Saved |
+| Saving | failure, show save message and read back | Loading |
+| MissingChart | 一覧へ戻る | (closed) |
+| Loading | close | (closed) |
+| Retry | close | (closed) |
+| OlderServer | close | (closed) |
+| MissingChart | close | (closed) |
+| SignIn | close | (closed) |
+| Saved | close | (closed) |
+| Saving | close | (closed) |
 
 ## ブロック一覧 (stops; Owner 2026-11-12: 「ブロッカー（止め）一覧は作ってくれ。それを見て俺が解除する。」)
 
@@ -183,33 +179,32 @@ Data only from the [Stops contract](README.md#stops-blockers--get-apilatticebloc
 | 外す | two steps in the row, no modal: 外す -> the row shows 「このブロックを外しますか？」 with 外す (accent) and やめる; やめる / Esc / tapping elsewhere returns. Confirmed: the button shows a spinner, the row stays |
 | `unreadCharts` non-empty | thin amber line above the rows: 一部の工程表を読めませんでした。読めた分だけ表示しています。 (no ids) |
 
-```mermaid
-stateDiagram-v2
-  [*] --> StopsLoading: 一覧 ブロック一覧
-  StopsLoading --> Stops: 200, 1+ stops
-  StopsLoading --> StopsEmpty: 200, no stops
-  StopsLoading --> StopsRetry: 503 / network / bad JSON
-  StopsLoading --> StopsOld: 404 (older server)
-  StopsLoading --> StopsLogin: 401 sign-in lost (Windows)
-  StopsLogin --> StopsLoading: reconnected (signed in again) / 読み直す / back to the foreground
-  StopsRetry --> StopsLoading: backoff 1,2,4..30 s while open / 読み直す
-  StopsEmpty --> StopsLoading: 読み直す / back to the foreground
-  Stops --> StopsLoading: 読み直す / back to the foreground
-  Stops --> Confirm: 外す
-  Confirm --> Stops: やめる / Esc / tap elsewhere
-  Confirm --> Removing: 外す (POST unblock)
-  Removing --> StopsLoading: 200 removed / already-gone (row drops at once, then re-read)
-  Removing --> RowRefused: 409 refused (row stays)
-  Removing --> RowLater: 503 / network / 400 (row stays)
-  RowRefused --> StopsLoading: re-read at once (message stays on the row until the next 外す)
-  RowLater --> StopsLoading: re-read at once (message stays on the row until the next 外す)
-  Stops --> Chart: tap a row (opens 工程表 + 詳細)
-  Stops --> List: back
-  StopsEmpty --> List: back
-  StopsRetry --> List: back
-  StopsOld --> List: back
-  StopsLogin --> List: back
-```
+| State | Event | Next state |
+|---|---|---|
+| (start) | 一覧 ブロック一覧 | StopsLoading |
+| StopsLoading | 200, 1+ stops | Stops |
+| StopsLoading | 200, no stops | StopsEmpty |
+| StopsLoading | 503 / network / bad JSON | StopsRetry |
+| StopsLoading | 404 (older server) | StopsOld |
+| StopsLoading | 401 sign-in lost (Windows) | StopsLogin |
+| StopsLogin | reconnected (signed in again) / 読み直す / back to the foreground | StopsLoading |
+| StopsRetry | backoff 1,2,4..30 s while open / 読み直す | StopsLoading |
+| StopsEmpty | 読み直す / back to the foreground | StopsLoading |
+| Stops | 読み直す / back to the foreground | StopsLoading |
+| Stops | 外す | Confirm |
+| Confirm | やめる / Esc / tap elsewhere | Stops |
+| Confirm | 外す (POST unblock) | Removing |
+| Removing | 200 removed / already-gone (row drops at once, then re-read) | StopsLoading |
+| Removing | 409 refused (row stays) | RowRefused |
+| Removing | 503 / network / 400 (row stays) | RowLater |
+| RowRefused | re-read at once (message stays on the row until the next 外す) | StopsLoading |
+| RowLater | re-read at once (message stays on the row until the next 外す) | StopsLoading |
+| Stops | tap a row (opens 工程表 + 詳細) | Chart |
+| Stops | back | List |
+| StopsEmpty | back | List |
+| StopsRetry | back | List |
+| StopsOld | back | List |
+| StopsLogin | back | List |
 
 | State / answer | Shown (Japanese, plain) | What happens next | Action |
 | --- | --- | --- | --- |
@@ -279,29 +274,23 @@ A `done` card shows 「終わりました」 with the `doneAt` time and a `retir
 
 ### Data flow
 
-```mermaid
-flowchart LR
-  SSE["snapshot (SSE)\ncards, edges, externals, members"] --> Model["app Detail(snapshot, cardId) - pure"]
-  Hist["history page (closed trees)"] --> Model
-  Decision["GET /api/approvals/by-task\nOwner-lane card only, once per open"] --> Panel
-  Model --> Panel["詳細 panel: header + body"]
-  UI["UI state: scroll offset, opened sections"] <--> Panel
-```
+- The pure `Detail(snapshot, cardId)` model reads the SSE snapshot (cards, edges, externals, members) and the loaded history pages (closed trees).
+- The panel (header and body) draws that model and the answer of `GET /api/approvals/by-task` (Owner-lane card only, once per open).
+- The panel reads and writes only its own UI state: scroll offset and opened sections.
 
 The panel owns only its UI state (scroll offset, what is unfolded, and the last drawn card). Nothing is saved.
 
 ### Panel states
 
-```mermaid
-stateDiagram-v2
-  [*] --> Closed
-  Closed --> Open: tap a card (top, all folded)
-  Open --> Open: unfold / fold (scroll kept)
-  Open --> Open: new snapshot or decision arrives for the same card (scroll, unfolded sections, text selection and keyboard focus kept)
-  Open --> Open: tap a linked card (that card, top, all folded)
-  Open --> Open: the card is no longer in the snapshot or the loaded history (keep what was last shown)
-  Open --> Closed: close / swipe down / Esc / Android Back
-```
+| State | Event | Next state |
+|---|---|---|
+| (start) | - | Closed |
+| Closed | tap a card (top, all folded) | Open |
+| Open | unfold / fold (scroll kept) | Open |
+| Open | new snapshot or decision arrives for the same card (scroll, unfolded sections, text selection and keyboard focus kept) | Open |
+| Open | tap a linked card (that card, top, all folded) | Open |
+| Open | the card is no longer in the snapshot or the loaded history (keep what was last shown) | Open |
+| Open | close / swipe down / Esc / Android Back | Closed |
 
 The card is looked up in the snapshot plus the loaded history pages; one that disappears (for example, the last task of a tree finishes) stays as last shown until the reader closes it. On Android, Back closes 詳細 first and leaves 工程表 only on the next press. A new snapshot must not rebuild the panel in a way that jumps back to the top, folds what the reader opened, or drops their selection or focus. A read failure keeps the panel on the last good snapshot (the chart's banner says so).
 

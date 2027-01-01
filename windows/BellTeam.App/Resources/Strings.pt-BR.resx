@@ -263,6 +263,8 @@ Também houve falha ao encerrar as notificações. {0}</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>O status de autenticação recebido é de outra conta.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>A resposta trouxe o status de autenticação de outro dispositivo.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Refazer a autenticação da IA?</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Confira antes de começar</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Concordar e começar</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Cancelar</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Sair e autenticar de novo</value></data>
   <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}.</value></data>

@@ -1,0 +1,34 @@
+{
+  "id": "terminal-products",
+  "version": "1",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "no upkeep run in flight; ends when a launch target starts one",
+      "on": {
+        "START": {
+          "target": "running",
+          "actions": [
+            {
+              "type": "run"
+            }
+          ]
+        }
+      }
+    },
+    "running": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the run finishes: its terminal command has a 10 min limit, and any result is data",
+      "on": {
+        "FINISHED": {
+          "target": "idle"
+        }
+      }
+    }
+  }
+}

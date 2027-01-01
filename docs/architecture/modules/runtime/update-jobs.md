@@ -18,6 +18,27 @@ For updateJob, the installer reports dispatch failures and reply write errors se
 
 Flows: dynamic view `runtime_update_jobs` in [module.c4](module.c4).
 
+## Job against an ended operation
+
+The worker writes the ended operation.json first and the job second, both under `ledger.lock`. A locked reader that sees an ended operation and an open job therefore knows the writer is gone or has not finished dying, and settles the job from the operation.
+
+Data flow: worker -> operation.json (ended) -> [process may die] -> job JSON; reader (`getJob`/`listJobs`, under `ledger.lock`) -> operation.json -> job JSON.
+
+```mermaid
+stateDiagram-v2
+  open --> ready: read, operation completed, worker gone, job swapping (container, runtime, companion)
+  open --> failed: read, operation failed, worker gone
+  open --> open: read, worker still alive
+  verifying --> verifying: read, module operation completed
+```
+
+| job | operation.json | worker process | event | next job |
+| --- | --- | --- | --- | --- |
+| open | completed, container / runtime / companion, job swapping | dead | read | ready |
+| open | failed | dead or never recorded | read | failed with the operation's error |
+| verifying | completed, module | any | read | unchanged (the parent reports the exchange) |
+| open | ended | alive | read | unchanged (next read) |
+
 ## IDs, fields, endpoints
 
 - jobId = the existing installer requestId (UUID v4). No third ID is generated. A common parent operationId/requestId can differ; Molly stores the backend jobId returned by start. planId remains the preview identifier; plan does not launch a job.

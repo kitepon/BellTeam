@@ -1176,14 +1176,14 @@
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Старые данные</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Удаление и перенос старых данных</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Автоматизация</value></data>
-  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>Пробный период закончился. Переключитесь на другой ИИ или модель.</value></data>
-  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Пробный лимит на этот месяц исчерпан. Переключитесь на другой ИИ или модель.</value></data>
-  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Срок входа в Google истёк. Войдите снова в разделе «{0}».</value></data>
-  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>Вы ещё не вошли в OpenCode. Войдите в разделе «{0}».</value></data>
-  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>Кредит в 100 $ израсходован. Переключитесь на другую модель.</value></data>
-  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>Не удалось использовать ключ для кредита в 100 $. Проверьте настройки ключа.</value></data>
-  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google перегружен и сейчас не смог ответить. Подождите немного и отправьте ещё раз.</value></data>
-  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Не отправлено: параметр «Использовать кредит $100 в OpenCode» выключен. Включите его или переключитесь на пробную модель.</value></data>
+  <data name="OpenCodeFailure_PlanNotEligible" xml:space="preserve"><value>Для этого аккаунта Google недоступны пробные модели Ultra. У вас нет подписки Google AI Ultra или пробный период истёк. Выберите модель с API-ключом или другой ИИ.</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Месячный лимит пробного доступа к Ultra исчерпан. Выберите модель с API-ключом или другой ИИ.</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Сеанс Google истёк. Google требует входить в аккаунт каждые 7 дней. Войдите снова через «{0}».</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>Вы ещё не вошли в OpenCode. Войдите через «{0}».</value></data>
+  <data name="OpenCodeFailure_ApiLimitUsed" xml:space="preserve"><value>Средства или лимит Gemini API исчерпаны. Проверьте их в Google AI Studio или выберите другую модель.</value></data>
+  <data name="OpenCodeFailure_ApiKeyProblem" xml:space="preserve"><value>Не удалось использовать ключ Gemini API. Проверьте ключ в настройках в разделе «Использовать ключ Gemini API в OpenCode».</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Сервисы Google перегружены, ответить не удалось. Немного подождите и отправьте сообщение снова.</value></data>
+  <data name="OpenCodeFailure_ApiKeyOff" xml:space="preserve"><value>Сообщение не отправлено, так как параметр «Использовать ключ Gemini API в OpenCode» отключён. Включите его или выберите другую модель.</value></data>
   <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
   <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
   <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Не доставлено: {0}</value></data>

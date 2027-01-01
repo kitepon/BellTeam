@@ -26,7 +26,7 @@ public abstract partial class EditorFormView
     }
 
     // Label and control side by side while both fit; otherwise the control goes under the label.
-    private sealed class LabeledRow(double labelWidth, double minWidth) : Panel
+    internal sealed class LabeledRow(double labelWidth, double minWidth) : Panel
     {
         private const double Gap = 6;
         private bool under;

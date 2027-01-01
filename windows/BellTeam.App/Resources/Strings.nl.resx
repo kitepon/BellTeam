@@ -263,6 +263,8 @@ Meldingen afsluiten is ook mislukt. {0}</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Aanmeldstatus van een ander account ontvangen.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Aanmeldstatus van een ander apparaat ontvangen.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Opnieuw aanmelden bij de AI?</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Controleer dit voor je begint</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Akkoord en starten</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Annuleren</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Afmelden en opnieuw beginnen</value></data>
   <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}.</value></data>

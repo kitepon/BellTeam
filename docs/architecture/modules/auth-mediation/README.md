@@ -401,18 +401,15 @@ Port (`src/auth-mediation/audit-log.mjs`, the only owner of the files):
 | `maintain()` | child start, first append of a new UTC day | One pass at a time: take over `audit.jsonl`, split each pending source (one stamp after another, a kept one again), then prune. Gzip writes `.gz.tmp`, fsyncs it, renames, fsyncs `audit/`, then removes the plain file; with both present the `.gz` is read and the plain one removed. While `import-STAMP.source` exists prune skips every file of that stamp; afterwards import files expire and gzip like day files. A failure leaves the files and is written to the child's stderr; the next day or start retries. |
 | `stop()` | IPC disconnect | Split and prune stop at the next chunk or file, so a module exchange never waits for them. The next start redoes an interrupted split from its source. |
 
-Existing `audit.jsonl` (split in the background; one machine per stamp):
+Existing `audit.jsonl` (split in the background, per stamp; the only saved fact is whether `import-STAMP.source` exists):
 
-```mermaid
-stateDiagram-v2
-  [*] --> Pending: audit.jsonl present, renamed to audit/import-STAMP.source
-  Pending --> Splitting: first delete every output of this stamp (.tmp, plain, .gz)
-  Splitting --> Pending: child stopped or killed
-  Splitting --> Kept: write error, disk full or counts differ; outputs deleted, source kept
-  Kept --> Splitting: next child start or first append of a new day
-  Splitting --> Verified: final files read back, lines per class add up to the source count
-  Verified --> [*]: fsync audit/, remove the source, fsync audit/
-```
+| Step of a pass | Result |
+| --- | --- |
+| `audit.jsonl` present | renamed to `audit/import-STAMP.source` |
+| a source exists | every output of this stamp (`.tmp`, plain, `.gz`) is deleted, then the split runs |
+| child stopped or killed during the split | source kept; the next start begins again |
+| write error, disk full or counts differ | outputs deleted, source kept; tried again at the next child start or first append of a new day |
+| final files read back, lines per class add up to the source count | `audit/` fsynced, source removed, `audit/` fsynced |
 
 - Split is streamed, never whole in memory. Outputs are written as `.tmp`, fsynced, renamed to `<class>-DAY.import-STAMP.jsonl` (`permanent.import-STAMP.jsonl`) and `audit/` is fsynced. DAY comes from a `time` that parses as a date, else the source's modification day. The source count is its non-empty lines; lines already past their period are counted and not written.
 - While a source exists, `read` reads it and ignores that stamp's import files, so history stays complete and is never doubled.
@@ -682,20 +679,7 @@ A request that carries a command has a deadline that follows what the caller ask
 
 ## States
 
-```mermaid
-stateDiagram-v2
-  [*] --> Starting
-  Starting --> NoToken: policy loaded, no read token
-  Starting --> Ready: policy loaded, token present
-  NoToken --> Ready: token.set
-  Ready --> NoToken: token.clear
-  Ready --> OpDegraded: item read fails (op_failed, op_timeout)
-  OpDegraded --> Ready: next miss succeeds
-  Ready --> Unavailable: child exit
-  NoToken --> Unavailable: child exit
-  OpDegraded --> Unavailable: child exit
-  Unavailable --> Starting: shared module-child-restart (1/2/4/8/16/30 s)
-```
+The child stores no status. "No token" is the answer of `secret.get` at the time of a miss, "OpDegraded" is the result of one item read; start, exit and restart belong to the shared module controller (restart after 1/2/4/8/16/30 s).
 
 One run (F22 / F25; the slot is taken before the first await and lives only in the memory of the process):
 
