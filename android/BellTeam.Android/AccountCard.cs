@@ -191,12 +191,12 @@ public sealed class AccountCard : StackPanel
 
     private static Control Links()
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16 };
+        var links = new List<Control>();
         foreach (var (label, url) in new[] { (AndroidStrings.PhoneSettingsPage_About_Terms, SettingsWindow.TermsUrl), (AndroidStrings.PhoneSettingsPage_PhoneSettingsPage_8, SettingsWindow.PrivacyPolicyUrl), (LinuxStrings.SettingsPages_BillingPage_4, SettingsWindow.SupportUrl) })
         {
-            var link = Capsule(label, Brushes.Transparent, Muted, 8, 12, new Thickness(0, 6)); link.FontWeight = FontWeight.Normal; link.Click += (_, _) => ExternalLink.Launch(new Uri(url)); row.Children.Add(link);
+            var link = Capsule(label, Brushes.Transparent, Muted, 8, 12, new Thickness(0, 6)); link.FontWeight = FontWeight.Normal; link.Click += (_, _) => ExternalLink.Launch(new Uri(url)); links.Add(link);
         }
-        return row;
+        return LinkRow(links);
     }
 
     private Button Way(string label, Func<Task> click, Look look, bool stretch)
@@ -230,6 +230,7 @@ public sealed class AccountCard : StackPanel
         var head = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
         var tile = Tile(BellTeam.Linux.SettingsPage.Billing, 36); var title = Text(LocalFormText.CardTitle, 17, Ink, FontWeight.Bold, new Thickness(12, 0, 8, 0)); title.VerticalAlignment = VerticalAlignment.Center;
         var badge = Badge(status.Badge, status.Tone); Grid.SetColumn(title, 1); Grid.SetColumn(badge, 2); head.Children.Add(tile); head.Children.Add(title); head.Children.Add(badge);
+        KeepTitleWordsWhole(head, tile, title, badge);
         Children.Add(head);
         if (Local is null) { Children.Add(Text(StoreAccountText.NotConfigured, 14, Muted, null, new Thickness(0, 10, 0, 0))); RenderDelete(); return; }
         Children.Add(Text(owned ? LocalFormText.Status(null) : paid is { } now ? LocalFormText.Status(now.Until) : LocalFormText.StatusUnpaid, 14, Secondary, null, new Thickness(0, 10, 0, 0)));   // an own Play purchase: its end is Play's, not read here

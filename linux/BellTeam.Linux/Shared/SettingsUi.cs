@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -282,6 +283,29 @@ internal static class SettingsUi
         var badge = new Border { Child = label, Background = new SolidColorBrush(Color.FromRgb(Tint(color.R), Tint(color.G), Tint(color.B))), CornerRadius = new CornerRadius(9), Padding = new Thickness(9, 3), VerticalAlignment = VerticalAlignment.Center };
         AutomationProperties.SetName(badge, text);
         return badge;
+    }
+
+    // A row of small text links: they move to the next line on a narrow phone instead of leaving the card.
+    public static WrapPanel LinkRow(IEnumerable<Control> links)
+    {
+        var row = new WrapPanel { ItemSpacing = 16 };
+        row.Children.AddRange(links);
+        return row;
+    }
+
+    // A badge beside a card title must not squeeze it into breaking inside a word: it moves under the title when the longest word no longer fits.
+    public static void KeepTitleWordsWhole(Grid head, Control tile, TextBlock title, Control badge)
+    {
+        head.RowDefinitions = new RowDefinitions("Auto,Auto");
+        head.SizeChanged += (_, e) =>
+        {
+            var type = new Typeface(title.FontFamily, title.FontStyle, title.FontWeight);
+            var longest = (title.Text ?? "").Split(' ', '-').Max(word => new FormattedText(word, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, type, title.FontSize, null).Width);
+            var below = e.NewSize.Width - tile.Bounds.Width - title.Margin.Left - title.Margin.Right - badge.DesiredSize.Width < longest;
+            Grid.SetRow(badge, below ? 1 : 0); Grid.SetColumn(badge, below ? 1 : 2);
+            badge.HorizontalAlignment = below ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
+            badge.Margin = below ? new Thickness(title.Margin.Left, 6, 0, 0) : default;
+        };
     }
 
     public static SwitchToggle Switch(string onColor) => new(Color.Parse(onColor));
