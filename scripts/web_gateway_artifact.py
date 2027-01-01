@@ -66,6 +66,7 @@ src/execution-bridge.mjs
 src/execution-error.mjs
 src/fork-notices.mjs
 src/json-file.mjs
+src/members/harness-table.mjs
 src/loop-stall-log.mjs
 src/machine-stream-file.mjs
 src/member-identity.mjs
@@ -143,6 +144,7 @@ BUSINESS_FILES = {
         'src/harness-auth.mjs',
         'src/harness-cli.mjs',
         'src/json-file.mjs',
+        'src/members/harness-table.mjs',
         'src/module-ipc.mjs',
         'src/module-ipc-call.machine.json',
         'src/module-locks.mjs',
@@ -240,6 +242,7 @@ BUSINESS_FILES = {
         'src/diagrams/definition.mjs',
         'src/diagrams/runner.mjs',
         'src/json-file.mjs',
+        'src/members/harness-table.mjs',
         'src/loop-stall-log.mjs',
         'src/module-ipc.mjs',
         'src/module-ipc-call.machine.json',
@@ -386,6 +389,7 @@ BUSINESS_FILES = {
         'src/diagrams/definition.mjs',
         'src/diagrams/runner.mjs',
         'src/json-file.mjs',
+        'src/members/harness-table.mjs',
         'src/module-ipc.mjs',
         'src/module-ipc-call.machine.json',
         'src/module-locks.mjs',
@@ -445,6 +449,7 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/http-response.mjs',
     'src/idle-sessions.mjs',
     'src/json-file.mjs',
+    'src/members/harness-table.mjs',
     'src/launch-gate.mjs',
     'src/loop-stall-log.mjs',
     'src/machine-stream-reader.mjs',

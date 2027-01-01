@@ -134,6 +134,11 @@ export function createMembersFacade({ request, callback, admission, projection, 
       try { return (await invoke('schedules.listAll', {}, context)).owners }
       catch (error) { if (error?.code !== 'MEMBERS_INPUT_INVALID') throw error; return [] }
     },
+    // harness-table.md: what this members child accepts. An older child refuses the unknown method: it takes the ids of that time.
+    acceptedHarnesses: async context => {
+      try { return (await invoke('harnesses.list', {}, context)).harnesses }
+      catch (error) { if (error?.code !== 'MEMBERS_INPUT_INVALID') throw error; return ['claude', 'codex', 'grok', 'cursor', 'antigravity', 'opencode', 'gemini-web'] }
+    },
     setSchedule: async (botId, input, context) => (await invoke('schedules.set', { ownerKind: 'bot', ownerId: botId, input }, context)).schedule,
     // removedBy rides the effect (not only the call context) so the members child can tell a Bot removing its own schedule.
     removeSchedule: async (botId, scheduleId, context) => (await invoke('schedules.remove', { ownerKind: 'bot', ownerId: botId, scheduleId, ...(context?.removedBy && { removedBy: context.removedBy }) }, context)).removed,

@@ -314,3 +314,11 @@ test('a fresh read names the revision the projection holds; an older child that 
   await bots.refresh(); await bots.refresh()
   assert.deepEqual(asked, [{ held: 4 }, {}, {}])
 })
+
+test('acceptedHarnesses answers the members child list; an older child that refuses the method accepts the ids of its time', async () => {
+  const admission = new MembersAdmission('generation')
+  const facade = request => createMembersFacade({ admission, projection: {}, request, callback: async () => ({}) }).bots
+  assert.deepEqual(await facade(async () => ({ harnesses: ['claude'] })).acceptedHarnesses({ membersLease: admission.enter() }), ['claude'])
+  const older = facade(async () => { throw Object.assign(new Error('x'), { code: 'MEMBERS_INPUT_INVALID' }) })
+  assert.ok((await older.acceptedHarnesses({ membersLease: admission.enter() })).includes('opencode'))
+})
