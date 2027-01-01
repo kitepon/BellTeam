@@ -926,6 +926,8 @@ views {
   dynamic view execution_machine_stream_display {
     title 'machine席の表示元はstreamだけ'
     execution.turns -> execution.observation 'displays(session): readerが動いているか'
+    execution.turns -> execution.client 'followInterim: 合間の言葉をstream_readで読む。付かない席と古いAitermはpty_observe'
+    execution.client -> aiterm.p_mcp_tools_stdio 'stream_read、または pty_observe'
     execution.turns -> execution.lifetimes 'followInterim: 動いていればerrorの言葉だけ、無ければ全部'
     execution.lifetimes -> runtime.p_module_runner 'delivery.words'
     execution.turns -> execution.lifetimes 'user.complete {stream: true}: 回答の控えは描かない'
@@ -1030,7 +1032,7 @@ views {
   dynamic view execution_generation_pin {
     title 'One operation stays on one Aiterm generation'
     execution.turns -> execution.client 'pin the generation at the start of the operation'
-    execution.client -> aiterm.p_mcp_tools_stdio 'pty_send, wait, pty_observe and pty_read of the chain on that generation'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_send, wait, interim stream_read or pty_observe, and pty_read of the chain on that generation'
     execution.client <- aiterm.p_mcp_tools_stdio 'receipt, cursor and answer of the same generation'
     execution.turns -> execution.client 'release when the job or watch really ends'
   }

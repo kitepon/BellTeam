@@ -917,6 +917,7 @@ function interimClient({ observe, calls = [] }) {
           wait_process: { executable: '/node', args: ['aiterm-wait', '--session', 'bot-a', '--cursor', '40'] },
         },
       }
+      if (name === 'stream_read') return {} // 言葉が付かない席はpty_observeで読む
       if (name === 'pty_observe') return { structuredContent: { state: 'busy' }, ...observe(options.meta['aiterm/interim_after']) }
       if (name === 'pty_read') return {
         structuredContent: { schema: 'aiterm.pty-read-result.v1', mode: 'agent_transcript', text: '直したよ', session_id: 'bot-a' },
@@ -1078,6 +1079,7 @@ test('BellTeamが始めていないターンへの差し込みは、その文を
     client: { async call(name, args, options) {
       calls.push([name, args, options])
       if (name === 'pty_send') return steerReceipt()
+      if (name === 'stream_read') return {}
       if (name === 'pty_observe')
         return { structuredContent: { state: 'busy' }, ...interimWords(40, written.filter(word => word.seq > options.meta['aiterm/interim_after'])) }
       throw new Error(`unexpected ${name}`)
@@ -1237,6 +1239,7 @@ test('BellTeamが始めていないターンを見つけたら、終わるまで
     client: { async call(name, args, options) {
       calls.push([name, args, options])
       if (name === 'pty_list') return seatTurns(runningTurn('turn-x'))
+      if (name === 'stream_read') return {}
       if (name === 'pty_observe')
         return { structuredContent: { state: 'busy' }, ...interimWords(900, written.filter(word => word.seq > options.meta['aiterm/interim_after'])) }
       throw new Error(`unexpected ${name}`)
