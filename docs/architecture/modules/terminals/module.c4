@@ -19,7 +19,7 @@ model {
     connection = part 'Connection' { description 'Launch target, reachability, folders, docs transfer and CLI upkeep' metadata { source ['src/terminals/connection.mjs', 'src/terminals/observer.machine.json'] } }
     remote = part 'Remote processes' { description 'UID1000 processes: Aiterm CLIs, ssh, ssh-agent and the known_hosts file' metadata { source ['src/terminals/remote-process.mjs', 'src/terminals/credential-agent.mjs', 'src/terminals/trust-file.mjs'] } }
     registry = part 'Registry' { metadata { source ['src/terminals/registry.mjs', 'src/terminals/trust-copy.mjs', 'src/terminals/host-trust.mjs', 'src/terminals/host-trust.machine.json'] } }
-    products = part 'Terminal products' { description 'KiteTab, Agent Desktop and KiteRecall on a terminal' metadata { source ['src/terminals/products.mjs', 'src/terminals/products-remote.cjs'] } }
+    products = part 'Terminal products' { description 'KiteTab, Agent Desktop and KiteRecall on a terminal' metadata { source ['src/terminals/products.mjs', 'src/terminals/products.machine.json', 'src/terminals/products-remote.cjs'] } }
     docs = part 'Terminal files' { description 'The Node script that reads and writes folders on a terminal' metadata { source ['src/terminals/docs-sync.mjs'] } }
     common = part 'Path rules and messages' { metadata { source ['src/terminals/paths.mjs', 'src/terminals/messages.mjs', 'src/terminals/messages/'] } }
     records = store 'terminals.json'
@@ -38,6 +38,7 @@ model {
   terminals.connection -[calls]-> terminals.registry
   terminals.registry -[calls]-> terminals.common
   terminals.registry -[calls]-> diagrams.p_runner
+  terminals.products -[calls]-> diagrams.p_runner
   terminals.products -[calls]-> terminals.common
   terminals.registry -[writes]-> terminals.records { metadata { caller 'src/terminals/registry.mjs#mutate' } }
   terminals.products -[writes]-> terminals.product_state { metadata { caller 'src/terminals/products.mjs#createProductUpkeep' } }

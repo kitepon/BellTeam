@@ -15,6 +15,7 @@
     "src/terminals/remote-process.mjs",
     "src/terminals/docs-sync.mjs",
     "src/terminals/products.mjs",
+    "src/terminals/products.machine.json",
     "src/terminals/products-remote.cjs",
     "src/terminals/paths.mjs",
     "src/terminals/trust-copy.mjs",

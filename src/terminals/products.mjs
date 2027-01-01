@@ -1,6 +1,8 @@
 // KiteTab / agent-desktop upkeep of a registered terminal (README "Terminal products"). The terminal's program is products-remote.cjs; this side
 // starts it (never awaited), keeps the last result and says what to hand to a launch. Nothing here refuses or delays a launch.
 import { readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { createRunner } from '../diagrams/runner.mjs'
+import machine from './products.machine.json' with { type: 'json' }
 import { message } from './messages.mjs'
 
 const PROGRAM = readFileSync(new URL('./products-remote.cjs', import.meta.url), 'utf8')
@@ -26,7 +28,17 @@ const identity = record => JSON.stringify([record.host, record.user, record.port
 export function createProductUpkeep({ native, registry, remoteFor, file = null, pin = process.env.KITETAB_VERSION, now = () => new Date(), stopped = () => false }) {
   let stored = {}
   if (file) try { stored = JSON.parse(readFileSync(file, 'utf8')) } catch {} // missing or broken: the next run rebuilds it
-  const running = new Map()
+  // products.machine.json, one runner per terminal: a second start while one runs joins it. `running` holds the runs for settled().
+  const runners = new Map(), running = new Map()
+  function runnerOf(terminalId) {
+    let runner = runners.get(terminalId)
+    if (runner) return runner
+    runner = createRunner(machine, { actions: { run: ({ record }) => {
+      running.set(terminalId, run(record).catch(() => {}).finally(() => { running.delete(terminalId); runner.send({ type: 'FINISHED' }) }))
+    } } })
+    runners.set(terminalId, runner)
+    return runner
+  }
   const save = () => {
     if (!file) return
     try { writeFileSync(`${file}.tmp`, JSON.stringify(stored), { mode: 0o600 }); renameSync(`${file}.tmp`, file) } catch {} // kept in memory; the next run writes again
@@ -58,13 +70,12 @@ export function createProductUpkeep({ native, registry, remoteFor, file = null, 
 
   return {
     start(record) {
-      const { terminalId } = record
-      if (stopped() || typeof native.runRemote !== 'function' || running.has(terminalId)) return
-      running.set(terminalId, run(record).catch(() => {}).finally(() => running.delete(terminalId)))
+      if (stopped() || typeof native.runRemote !== 'function') return
+      runnerOf(record.terminalId).send({ type: 'START', record })
     },
     settled: () => Promise.all(running.values()),
     view(record) {
-      const entry = current(record), busy = running.has(record.terminalId)
+      const entry = current(record), busy = runners.get(record.terminalId)?.value === 'running'
       if (!entry && !busy) return null
       const show = name => {
         const { state = 'unknown', reason, lastRunReason, note, version, installer } = entry?.[name] ?? {}

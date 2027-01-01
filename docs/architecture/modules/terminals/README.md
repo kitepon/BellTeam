@@ -479,20 +479,6 @@ Real terminals, 2026-12-28, read only: on the Mac (macOS 27.3) `agent-desktop st
 
 ### Terminal products: functions
 
-### Terminal products: states
-
-```mermaid
-stateDiagram-v2
-  [*] --> NoRun
-  NoRun --> Running: target()
-  Running --> Running: second target() joins
-  Running --> Stored: run finishes (ready / needs-person / failed per product)
-  Running --> Stored: run fails or busy (previous states kept with the reason)
-  Running --> NoRun: body restart, no earlier result
-  Stored --> Running: next target()
-  Stored --> NoRun: host, user, port or os change, or removal
-```
-
 ## Terminal products: KiteRecall (I6, isabel-commercial-integration.md sections 5, 7)
 
 Same upkeep run, lock, port, stored result and projection as KiteTab / agent-desktop above; this adds the product `kiterecall` to them. It runs after KiteTab in the same script. **Terminals only**: there is no server harness entry, because the Body cannot read a Chrome History.
