@@ -51,6 +51,21 @@ import XCTest
         XCTAssertTrue(AppLanguage.isJapanese)
     }
 
+    func testSitePagesAreEnglishForEveryLanguageButJapanese() {
+        let config = BillingStore.configuration
+        let pages = [config.termsUrl, config.privacyPolicyUrl, config.supportUrl]
+        XCTAssertEqual(pages.map { AppLanguage.sitePage($0, shown: "ja") }, pages)
+        let english = ["https://kitepon.dev/en/apps/bellteam/terms/", "https://kitepon.dev/en/apps/bellteam/privacy/", "https://kitepon.dev/en/support/"]
+        for language in AppLanguage.supported where language != "ja" {
+            XCTAssertEqual(pages.map { AppLanguage.sitePage($0, shown: language).absoluteString }, english, language)
+        }
+        addTeardownBlock { @MainActor in AppLanguage.select(nil) }
+        AppLanguage.select("de")
+        XCTAssertEqual(AppLanguage.sitePage(config.supportUrl).absoluteString, english[2])
+        AppLanguage.select("ja")
+        XCTAssertEqual(AppLanguage.sitePage(config.supportUrl), config.supportUrl)
+    }
+
     func testRoomHeaderCountsMembersWithPlurals() {
         addTeardownBlock { @MainActor in AppLanguage.select(nil) }
         AppLanguage.select("en")

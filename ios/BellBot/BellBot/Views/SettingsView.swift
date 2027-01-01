@@ -810,8 +810,8 @@ private struct AboutSettingsPage: View {
             Section {
                 LabeledContent("運営", value: "kitepon.dev").foregroundStyle(.primary, BellTheme.muted)
                 LabeledContent("お問い合わせ", value: BillingStore.configuration.supportEmail).foregroundStyle(.primary, BellTheme.muted)
-                Link("利用規約", destination: BillingStore.configuration.termsUrl)
-                Link("プライバシー方針", destination: BillingStore.configuration.privacyPolicyUrl)
+                Link("利用規約", destination: AppLanguage.sitePage(BillingStore.configuration.termsUrl))
+                Link("プライバシー方針", destination: AppLanguage.sitePage(BillingStore.configuration.privacyPolicyUrl))
                 Link("特定商取引法に基づく表記", destination: URL(string: "https://kitepon.dev/specified-commercial-transactions/#bellteam")!)
             }
         }

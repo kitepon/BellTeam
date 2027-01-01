@@ -104,3 +104,7 @@ The library checks fresh sign-in against the registered key’s provider and acc
 ## First screen exits, return-link paste, copy (audit phase 1)
 
 `FirstApprovalView` shows `AccountExitButtons` (サインアウト → `signOutLocal`, アカウントを削除 → `AppStore.deleteAccount`), each behind a confirmation, without paid state; the subscription card uses the same view. Both waiting-QR screens show `ReturnLinkPasteBox`: the pasted text goes to `LocalAccount.takePasted` → `isLibraryQR` → `LocalForm.take` while the request is open (no product-side `lbr1` parsing); refusals use `LocalAccount.words`. The purchase warning carries the 24-hour auto-renewal and cancel steps; terms/privacy links come from `product.json` (`termsUrl`, `privacyPolicyUrl`); About shows operator, contact and the legal notice link. The first screen states the Docker server and own-AI requirement (`FirstScreenWords.requirement`) before the purchase.
+
+## 規約・プライバシー・サポートのリンク
+
+アプリの表示言語が日本語なら`product.json`の宛先をそのまま開き、ほかの言語はすべてkitepon.devの`/en/`の同じページを開く（`AppLanguage.sitePage`、サイトにあるのは日英だけ）。特定商取引法に基づく表記は日本語のページのまま。
