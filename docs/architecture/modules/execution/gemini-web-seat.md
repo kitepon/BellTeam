@@ -50,30 +50,7 @@ Self-exit: every limit has a finite resetAt. Known limits of this design: the Ge
 
 ## Function diagram
 
-```mermaid
-flowchart LR
-  Conv[conversation / delivery: turn, notify] --> Sub[AitermTransport.submit]
-  Sub -->|"bot.harness === gemini-web"| GWS[GeminiWebSeats.submit]
-  GWS --> Gate{ready(botId)}
-  Gate -->|login_required| Wait[BOT_AWAITING_USER reason GEMINI_WEB_LOGIN, not_started, notice on seatLaunch]
-  Gate -->|ready| Busy{turn of this Bot in flight?}
-  Busy -->|"yes, port has steer and the message has no file attachment"| Steer[Steer a delivery into the running turn: table below]
-  Steer -->|refused, nothing typed| Refuse
-  Steer -->|"REROUTE: the turn ended and no stop reached the job"| Sub
-  Busy -->|"yes, otherwise"| Refuse[BOT_AWAITING_USER reason SEAT_TURN_RUNNING, 409, not_started: the receipt stays queued, no failed row, no filing; the turn's end emitQueue re-delivers one by one]
-  Busy -->|no| Run[port.run: one whole turn]
-  Run -->|emit text, tool_use, tool_result| Proj[envelope to seatStream.ingest]
-  Run -->|"answer text; Gemini's own canned refusal (gw65) arrives as a notice text with state done, so the row is delivered, not failed"| Cb[onStatus running -> onAnswer -> delivered; onTurnEnd only after the seat is freed and the tray step, see Image tray]
-  Sent["port's first event (sent)"] -->|"onStatus running, then accepted: never before port.run, so a receipt that saw running did start"| Cb
-  Run -->|"GEMINI_WEB_AUTH_REQUIRED before the first event (the port's sent event)"| Wait
-  Run -->|"GEMINI_WEB_AUTH_REQUIRED after it: the typed text is in the chat, so no resend"| Fail
-  Run -->|"after sent: GEMINI_WEB_REPLY_TIMEOUT / GEMINI_WEB_RATE_LIMITED (turnCompleted)"| TurnEnd[failed status, no tracking-failure filing]
-  Run -->|"BROWSER_CDP_CLOSED / BROWSER_SIDECAR_UNAVAILABLE before sent"| BWait[BOT_BROWSER_WAIT, not_started: the receipt stays queued and is asked again]
-  Run -->|"other error before sent: BOT_LAUNCH_FAILED, not_started (durable row failed, resendable)"| Fail
-  Run -->|other error after sent| Fail[failed status + BugHub filing path as any delivery]
-  Watch[port.watch ready] --> Clear[clear notice + emitQueue botId] --> Conv
-  StopReq[AitermTransport.stop] -->|gemini-web| PStop[port.stop + abort run] --> Stopped[onStatus stopped]
-```
+Data flow: view `execution_gemini_turn` in [module.c4](module.c4).
 
 ## Nothing typed yet (bug-ade188e47021-r8 / bug-39f23a1d88ed-r49)
 
@@ -124,15 +101,7 @@ Each `emit` becomes one line shaped like Claude stream-json (`{"type":"assistant
 
 Gemini Web's model list is the **live picker of the signed-in owner profile**, not a file. Trony's signed-in probe in genuine `Task` mode (the mode every seat turn runs in): models `4 Hydrogen` / `4 Neon` / `4 Carbon` (`bard-mode-menu-button`) and **no** `Auto` and **no** thinking level (`efforts: []` for every model), plus a `runtimeMode`. A Bot's `reasoningEffort` is never forwarded. Gemini Web has no `fast` toggle: `fastMode` stays false; `runtimeMode` `turbo` (every tool runs) / `supervised` (confirmation on mutating tools) is the same-meaning switch.
 
-```mermaid
-flowchart LR
-  Owner["Owner picks model / runtimeMode (client, bot profile)"] --> Reg["bot profile: model, runtimeMode"]
-  Cat["LiveModelCatalog.forHarness('gemini-web') (parent, developer gate = members' harness list)"] -->|"geminiWebSeat.listModels()"| Page["gemini-web module: reads the live picker (reserved tab, no Bot chat tab)"]
-  Cat -->|"{efforts, models[{id, display_name, efforts, default_effort}], defaultModel}"| Owner
-  Reg -->|"each turn: job.bot"| GWS["GeminiWebSeats.turn"]
-  GWS -->|"port.run({..., model, runtimeMode})"| Page
-  Page -->|"unknown model id: GEMINI_WEB_MODEL_UNAVAILABLE, nothing typed"| Fail["visible failed delivery"]
-```
+Data flow: view `execution_gemini_models` in [module.c4](module.c4).
 
 Contract (agreed with Freesia, gemini-web owner):
 
@@ -189,14 +158,6 @@ The order (seat freed first) keeps the follow-up from meeting `SEAT_TURN_RUNNING
 `onTurnEnd` starts the turn report ([turn-reports.mjs](../../../../src/turn-reports.mjs)), which may send this seat a new delivery. The seat never calls it while the turn holds the seat, nor while the turn's image follow-up is still to be read: r50 called it before `tails` was cleared and before `flushTurn`, so the report request took the seat first and the 4-image follow-up was steered into the middle of it.
 
 State: `GeminiWebSeats.reports` botId -> `startedAt` of the oldest delivered turn whose report has not run (data only, memory only). No callback is kept: `onTurnEnd` of a delivery that came through the conversation child is a lease call, released when its job completes, so only the current turn's own `onTurnEnd` is called, inside its `finally`.
-
-```mermaid
-flowchart LR
-  D[delivered, has onTurnEnd] --> P[keep oldest startedAt] --> F[finally: free tails, mains, ends]
-  F --> T[tray step]
-  T -->|follow-up sent, or another turn holds the seat| K[keep pending: that turn's end takes it]
-  T -->|otherwise| C[this turn's onTurnEnd with startedAt = pending, endedAt = now; clear]
-```
 
 | State | Event | Effect | Next |
 | --- | --- | --- | --- |

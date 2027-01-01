@@ -12,23 +12,7 @@
 
 ## 差し込みと画像の寿命
 
-```mermaid
-flowchart TD
-  Receipt["nativeの受付"] --> Mode{"新規ターンか差し込みか"}
-  Mode -->|"新規"| Own["このjobが回答を担当"]
-  Mode -->|"差し込み"| Ref{"追跡用の情報があるか"}
-  Ref -->|"ある"| Follow["同じ席の既存観測者と調整"]
-  Follow --> Place{"完了結果の配置"}
-  Place -->|"next_turn"| Own
-  Place -->|"元ターン内 / unknown"| Original["元のターンが回答を担当<br/>このjobは二重に出さない"]
-  Ref -->|"ない"| Parent["開始時の既存jobがあれば待つ<br/>なければ終了は追えない"]
-  Own --> Read["該当ターンのtranscriptを読む"]
-  Read --> Done["状態と終了callback"]
-  Original --> StatusOnly["配送状態だけを記録<br/>終了callbackは呼ばない"]
-  Parent --> StatusOnly
-  StatusOnly --> Images
-  Done --> Images["通常は一時画像と添付fileを削除<br/>追えない差し込みだけ条件付き保持"]
-```
+データの流れは[module.c4](modules/execution/module.c4)の`execution_dispatch`。
 
 | 実関数/状態所有 | 正確な役割 |
 | --- | --- |
@@ -47,34 +31,7 @@ flowchart TD
 
 ## 起動と明示復旧は別の経路
 
-```mermaid
-flowchart TD
-  Send["Direct pty_send with require_agent"] --> Reply{"Native result"}
-  Reply -->|accepted| Accepted["Follow original receipt"]
-  Reply -->|"Aiterm says do not resend"| Fail["Return original error; never replay"]
-  Reply -->|"question dialog open (CLAUDE_SELECT_MENU_OPEN, nothing typed): BOT_AWAITING_USER"| Awaiting["seat waiting on its user: no observe, no close, no launch; the saved receipt stays queued (not_started) and is sent after the dialog is gone"]
-  Reply -->|"image for a remote seat (REMOTE_IMAGE_UNSUPPORTED) or an image file over Aiterm's image size limit (nothing typed): BOT_IMAGE_UNSUPPORTED"| ImageRefused{"did this send carry an image?"}
-  ImageRefused -->|"yes (a521)"| ImageResend["the same pty_send once more WITHOUT image, text + one line (remote seat: 'an image was attached but cannot reach this seat yet'; over the limit: 'the image exceeded the size limit and was not delivered'): no failed status, no observe, close or launch, no recordDeliveryFailure; the answer of that send is the delivery's answer, steer or new turn alike"]
-  ImageRefused -->|"no"| ImageFailed["input refused, seat fine: no observe, no close, no launch; delivery ends failed (BOT_SEND_FAILED, typed not_started keeps the receipt failed); no BugHub filing (a463)"]
-  Reply -->|"answer lost (RPC error)"| Fail
-  Reply -->|"any other refusal (including typed resume refusal with input=not_sent)"| Observe["Matching pty_observe after refusal"]
-  Observe -->|"typed not_sent + identity_unknown, live and not agent_failed"| RetryIdentity["One identical pty_send to that session"]
-  RetryIdentity -->|accepted| Accepted
-  RetryIdentity -->|refused| IdentityEnd["Return the error without closing or launching"]
-  Observe -->|"typed identity_unknown, absent / failed / unreadable"| IdentityEnd
-  Observe -->|"other live, not agent_failed, untyped not-ready or busy-taking-input"| Again["Resend the same words to the same terminal (at most 3)"]
-  Again -->|accepted| Accepted
-  Again -->|"still refused, turn running"| Keep["Return refusal; the turn ends and the next delivery is taken"]
-  Again -->|"still refused, no running turn"| Launch
-  Observe -->|"live with a running turn, not resendable"| Keep
-  Observe -->|"absent / live without a running turn / unreadable"| Launch["live idle seat: pty_close hibernate (plain close only when Aiterm answers a hibernate refusal); a record without a terminal: pty_close; unreadable: nothing; then launch without prompt (resumes a hibernated record)"]
-  Launch -->|success| Once["Send original input; retry just-woken not-ready at most 3 times"]
-  Launch -->|failure| Cleanup["Clean failed launch; return error"]
-  Explicit["保存済み失敗の明示復旧API"] --> Eligible["画像・通話を含む保存済みfailed配送と<br/>元request/targetを確認"]
-  Eligible --> Adapter{"旧実行adapterが接続済みか"}
-  Adapter -->|"通常構成（未接続）"| Ordinary["resume: 同じdelivery_idを通常経路で再配送（起こしてから届ける）<br/>close: 動くターンが無ければ席をpty_close"]
-  Adapter -->|"接続された構成のみ"| Reconcile["元登録の照合 または世代指定close"]
-```
+データの流れは[module.c4](modules/execution/module.c4)の`execution_send_refusal`。明示復旧の流れは会話moduleの`conversation_a_resume_delivery`。
 
 送信が断られた後の`dispatch`は、席を起こせる限り起こしてから届ける（オーナー裁定 2026-11-07「起こしてから届ける」、2026-11-08「何かがまた無駄に止めてる」、共通規範 guards.give-up-is-a-guard / remove-unnamed）。2026-11-08の本体入れ替えでは、端末が消えたのにAitermが前の起動記録を残した。そのためClaude席への送信が`AGENT_RESUME_UNCONFIRMED: 作成したnative端末が置き換わっています。`で断られ、起こされないまま失敗した（PR #500で回復を二つの符号に絞っていたため、#540で修理）。いまの経路は次のとおり。端末があり、`agent_failed`でなく、`BOT_INPUT_NOT_READY`/`BOT_SEND_BUSY`で断られた席（型付き復帰拒否`agentResumeResult`を除く）には、同じ端末へ同じ文を送り直す（負荷で起動が遅いだけの席を閉じない）。それでも受けず、動いているターンも無ければ、閉じて起こす。型付き復帰拒否（`AGENT_RESUME_FAILED` / `AGENT_RESUME_UNCONFIRMED`、明示の`input=not_sent`）は、休止席の復帰失敗記録が残ったままロックされるのを防ぐため（オーナー裁定 2026-11-07、2026-11-30本番Codex認証失効後の13席連続失敗）、動いているターンが無ければ休止を挟まず直接`pty_close`して新しく起こす。端末が無い席、端末はあるが動いているターンが無い席、観測が読めない席は、起こして同じ文を送る。閉じるのは、Aitermが持っている物（端末、または端末が消えた起動記録）だけで、観測が読めない時は何も閉じない。休止中の席（観測の`state=hibernated`：Aitermが会話と再開情報を持っている）は閉じない。同じ席名の`agent_launch`（通常の`wake`）がその会話を再開するので、閉じずに起こして届ける。Aitermがその再開を断った時（返ってきた断りなら符号に依らない）だけ、記録を閉じて新しく起こす（下の2026-11-13 a49の段落）。観測が読めない時に生きた席があれば、`agent_launch`が打つ前に断る。
 
@@ -203,12 +160,7 @@ native本人性の拒否（Elegg裁定 2026-12-12、BugHub 7681ba25 / b740c850�
 
 BellTeam reads no error prose. Every `pty_send` `isError` result carries `_meta["aiterm/error_code"]` (`aiterm.error-code.v1`, never null; uncoded = `PTY_SEND_FAILED`) and `_meta["aiterm/send_effect"]` (`{schema:"aiterm.send-effect.v1", effect:"not_started"|"possible", session_id}`). Remote-seat relay forwards `_meta` unchanged.
 
-```mermaid
-flowchart LR
-  A["Aiterm pty_send isError<br/>_meta error_code + send_effect"] --> C["AitermClient.call (Body)<br/>aitermErrorCode, sendEffect (requested session_id only), effect=possible, BellTeam code"]
-  C --> T["AitermTransport.sendToSession (execution)<br/>TUI_BACKGROUNDED / TTY_COOKED -> error.code"]
-  T --> R["send-refusal recovery / receipt<br/>reads error.code, sendEffect, effect"]
-```
+データの流れは[module.c4](modules/execution/module.c4)の`execution_send_refusal`。
 
 | `send_effect` x code | BellTeam result | Recovery |
 | --- | --- | --- |
@@ -228,7 +180,6 @@ Precedence: any `possible` (send_effect, `resume_error` `input:unknown`, `execut
 Release condition: this consumer ships only in a Body whose pinned aiterm-mcp is >= 0.70.184 (0.70.183 sends no `send_effect`, so refusals would lose their classification). Do not publish it as a module-only execution row to an older Body: the client that reads `_meta` is the Body's.
 
 `BOT_SEND_OUTCOME_UNKNOWN`は起動復旧より先に拒否する。認証/起動はtyped receiptと安全enumだけを残し、`captureMcpError`の通常本文記録の対象外。席側の短命起動でも`run-seat-aiterm-launch`が選別したエラーfieldsを返す（再開診断の閉じた語`resumeFailure`/`metaKeys`を含む。BugHub d23c7c27）。
-
 
 ## 部屋は全員への配送と返信担当を分ける
 
@@ -256,13 +207,7 @@ Marian→Maxwellの送信は`delivery=queued`で受け付けられた後、タ�
 | `queue.from`が利用者、scheduler、不明、または宛先自身 | 知らせない。通知自身の失敗も、送り手がschedulerなので連鎖しない |
 | `failureNotice`が無い、または送信が断られた | 配送の結果は変えない。標準エラー一行だけ |
 
-```mermaid
-flowchart LR
-  Fail[onStatus failed saved] --> Gate{from is a registered Bot, not target, not designed wait}
-  Gate -->|yes, first time for delivery+stage| Notice[failureNotice: scheduler sendmessage to the sender, once]
-  Gate -->|no| End[nothing]
-  Notice --> Sender[sender reads the failure and decides whether to resend]
-```
+データの流れは[module.c4](modules/execution/module.c4)の`execution_failure_notice`。
 
 実装：`src/aiterm-transport.mjs`の`noticeSenderOfFailure`。送信口はexecution内で既にある`continuation.messenger`（scheduler名義）を使い、新しいportは足さない。会話の履歴・配送状態は変えない（会話moduleの持ち物）。
 

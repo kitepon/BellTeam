@@ -28,6 +28,8 @@ stateDiagram-v2
 
 `<state>/execution-update-hold.json` (next to `configuration-intents`, written with `writeAtomic`, one write at a time in call order so an older snapshot never lands last): `{schema:"bellteam.update-hold.v1", requestId, deadline, startedAt, answeredAt|null, result|null, interrupted:[{botId, deliveryId, startedAt}]}`. The file exists only while holding. Removing it is the release.
 
+Data flow: `diagrams show execution_body_update_hold`.
+
 DFD: installer → body-quiesce socket → `lifecycle.quiesce` → hold file → admission refusal → durable receipts back to `queued` (direct/user/call/scheduler; existing `not_started` rule) and room held rows (N102) → release → `onState`/`hold.watch` → existing drains redeliver in saved order.
 
 ## Guards
@@ -54,17 +56,7 @@ Scope. Only `gemini-web` seats are held: they are the only seats whose turn need
 
 Who sets and clears. The parent (Body, Update Center job runner) is the one setter and the one clearer: `holdBrowser(jobId)` before the host step, `releaseBrowser(jobId)` when the job reaches `ready` or `failed` (browser README rows rt-update-ok, rt-update-fail-degraded, rt-update-fail-unreach all release). Execution never starts or ends a job and never reads the runtime state. Two holds can exist together (Body swap during a browser job); each is released only by its own id.
 
-```mermaid
-flowchart LR
-  UC[Update Center restart job, parent] -->|holdBrowser jobId, 180 s| BH[UpdateHold: browser hold file]
-  BH -->|assertInput: gemini-web seat| Ref[BOT_UPDATE_HOLD, not_started]
-  Ref --> Q[durable row stays queued]
-  BH -->|running gemini-web turn| Stop[interruptMany, wait unwound, BOT_STOPPED, interrupted marker]
-  UC -->|job ready or failed| Rel[releaseBrowser jobId]
-  Lease[leaseUntil reached] --> Rel
-  Boot[Body start finds the file] --> Rel
-  Rel -->|hold.watch released| Drain[emitQueue drains queued rows]
-```
+Data flow: `diagrams show execution_browser_hold`.
 
 | Row | From | Trigger | To | Effect / exit |
 | --- | --- | --- | --- | --- |

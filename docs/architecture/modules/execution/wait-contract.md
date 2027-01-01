@@ -8,39 +8,7 @@
 
 **agent_wait（監査F9、aiterm-mcp 0.70.154）**: 配送jobの待ちは、そのjobがpinしたAitermのMCP接続で `agent_wait` を呼ぶ（`AitermTransport.waitStep`）。席ごとに待ち1本・timeout/runningは待ち直す・結果の項目と終わりの規則は、processの待ちと同じ（`aiterm.agent-wait-result.v1`）。使うのは、`wait_process` が `aiterm-wait` のflag（`--session --cursor --launch --input --input-ref --operation --timeout`。`--launch` は `expected_launch_id`。Aitermは起動世代のあるすべての受付に付ける）だけで、sessionが待つ席と一致するlocalの席（`seat_turns` の行に `session_id` は無いので、watchが席を渡す）。clientは、配送jobの待ちはjobがpin、席ターンのwatchはwatchがpin、forkはfork自身がpinしたもの。`agent_wait` を持たないAiterm、remoteのssh文字列、clientの無い待ち、呼び出しの失敗は、process（sudo→seat-exec→aiterm-wait-cli）に戻る。効果: 走っているターン1つにつき約60〜70MB（本番実測）。待ちの取り消し（watchの終了）はAbortSignalをMCPの要求まで渡し、Aiterm側の待ちも終える（`quiesce` が待たされない）。`agent_wait` の有無は、pinしたclientの `readToolSchemas` で読み、10分間覚える。呼び出しの失敗は10分processに戻すが、Aitermが返した断り（`aitermResponseReturned`。その席だけの事情）は次の待ちでまた試す。呼び出しの待ち時間は `wait_ms`+60秒（`AitermClient.call`）。
 
-```mermaid
-flowchart TD
-  Descriptor["nativeが返したwait_process"] --> Share["席ごとに待ちのprocessは同時に1つ<br/>後から来た配送の待ちと、席ターンのwatchの待ち（seat_turnsの行にsession_idは無く、watchが席を渡す）は、前の待ちが終わってから始める"]
-  Share --> Route{"clientがありagent_waitを持ち<br/>localのaiterm-waitか"}
-  Route -->|"yes"| AgentWait["agent_wait（pinしたMCP接続・AbortSignal）"]
-  Route -->|"no"| Caller["runWaitProcess"]
-  AgentWait -->|"呼び出し失敗"| Caller
-  AgentWait --> Outcome
-  Caller --> Seat{"seatProject指定あり"}
-  Seat -->|"あり"| Runner["SeatProcessRunner<br/>このcallerはacceptNonzero"]
-  Seat -->|"なし"| Spawn["従来のprocess実行"]
-  Runner --> JSON["stdout JSONを解釈"]
-  Spawn --> JSON
-  JSON -->|"不正JSON / SSH区間の喪失（exit 255）"| Restart
-  Runner -->|"起動・取消・出力上限失敗"| Failure["待機失敗を返す"]
-  JSON -->|"不正JSON / exit終了"| Failure
-  JSON -->|"不正JSON / 外からのkill signal"| Restart["同じreceiptで待ち直し<br/>（下の「A wait killed from outside」「A wait whose SSH hop is lost」）"]
-  Restart --> Route
-  JSON --> Outcome["waitUntilDoneがoutcomeを解釈"]
-  Outcome -->|"timeout / running"| Caller
-  Outcome -->|"done"| Complete["ターンの待機完了"]
-  Outcome -->|"error / rate_limited / その他"| TurnFailure["既存のターン異常を返す"]
-  Failure --> FailedWatch["watchは失敗を診断へ記録<br/>native完了まで活動を保持"]
-  FailedWatch --> Poll["既SeatTurnsの通常観測<br/>新しいpollは作らない"]
-  Poll -->|"running / null / 未知状態"| FailedWatch
-  Poll -->|"別のrunning turn"| Handoff["新watchを開始してから旧watch終了"]
-  Handoff --> Poll
-  Poll -->|"idle / 席消失"| Release
-  TurnFailure --> Release
-  Complete --> Release["配送 / watchの活動を解放"]
-  Release --> Idle["whenIdleの待合せ終了"]
-  Idle --> Configure["停止世代等を再確認しagent_configure"]
-```
+図: view `execution_turn_wait`。
 
 | 境界 | 入力・出力と失敗の責任 |
 | --- | --- |
@@ -55,16 +23,7 @@ flowchart TD
 
 ## 受付後の追跡失敗を会話へ渡す
 
-```mermaid
-flowchart LR
-  Receipt["dispatch受付receiptをjobへ保存"] --> Wait["waitUntilDone"]
-  Wait -->|"追跡例外"| Fact["job.waitFailureへ元例外を保持"]
-  Fact --> Status["onStatus failed / 元error / 第3引数<br/>accepted・completion unknown"]
-  Status -->|error.execution_failure| Integration["directFailureReport: validate and project to diagnostic_log only"]
-  Status --> Conversation["conversationがdelivery_trackingへ保存・投影"]
-  Wait -->|"native既知終了error / rate_limited"| Legacy["既failed / 元errorのみ"]
-  Fact -->|"停止確定・後段保存の別例外"| Legacy
-```
+図: view `execution_tracking_failure`。
 
 `onStatus(status, error, tracking?)`の第3引数は、receiptのあるjobのwaitUntilDoneが例外終了し、その同一例外がjob.failureを通って返る場合だけ、`{schema:'bellteam.delivery-tracking.v1', admission:'accepted', completion:'unknown'}`を渡す。元failed/stopped・元例外の同一性と伝播は保持する。native既知終了error/rate_limited、停止確定、受付前拒否、runningや途中経過・回答の保存失敗には付けない。timeout/runningは既待機継続のまま。本文・生receipt・process出力を第3引数へ含めない。
 
@@ -76,20 +35,7 @@ Execution owns the turn port validator `returnedExecutionFailure` in `src/execut
 
 ## 設定適用失敗と待機故障の診断
 
-```mermaid
-flowchart LR
-  Configure["BotAdministration.apply / 設定拒否・不明"] --> Report["executionFailureReport<br/>固定fieldのみ"]
-  Configure --> Provenance["既MCP要求文脈・例外分類<br/>返却済み印・typed失敗の安全射影"]
-  Provenance --> Report
-  Tracking["配送の待機例外 / watch追跡故障"] --> Report
-  Tracking --> Snapshot["配送wait例外の取得時<br/>job/group ID・停止要求・stopped・signal.aborted"]
-  Snapshot --> Report
-  Accepted["受理後の終端前失敗<br/>（回答読取・delivered通知・turn終了callback等）"] --> Step["delivery_completion<br/>job/group ID・到達step・安全code（AITERM_ / aiterm: CODE:）・MCP要求文脈"]
-  Step --> Report
-  Report --> Hook["reportError注入接点"]
-  Hook --> Diagnostics["integration.Diagnostics.record / BugHub"]
-  Hook -->|"診断保存失敗"| Preserve["元操作・元例外を維持 / 再送しない"]
-```
+図: view `execution_failure_diagnostic`。
 
 reportErrorは任意constructor引数。設定失敗は`SERVER_MODEL_CONFIGURATION_FAILED`/bots、待機追跡故障は`SERVER_TURN_TRACKING_FAILED`/queueとして{code,module,diagnostic_log}を提供する。JSONは`bellteam.execution-failure.v1`の対象/工程、許可した元code、存在するexitCode/signal、既知waitOutcome（`unsettled`を含む。未対応値は固定unknown）、delivery_waitでは自前のmessage先頭`AITERM_TURN_*`コード（`turnCode`）とwait envelope（`{ok:false,code}`）の閉じたcode token（`waitFailureCode`）、その`failure`の`{kind,code}`（`waitFailure`。射影は`src/execution-error.mjs`の`returnedWaitFailure`だけが持ち、transportと報告が同じ規則を使う。`kind`は`process_probe`・`tmux`・`metadata`・`stale_generation`・`input_invalid`・`input_changed`・`other`で、それ以外は`waitFailure`を載せない。`code`は`kind`と別に判定し、`null`と、`^E[A-Z0-9_]{2,63}$`（`ENOENT`、`ERR_STRING_TOO_LONG`、`EXECUTION_BUSY`）・`UNKNOWN`・`timeout`・`output_limit`はそのまま、ほかは`UNKNOWN`にして`kind`を残す。Aitermの`probe`/`signal`は載せない）、適用outcome/effectと下記の配送wait文脈だけ。生message/stack/stdio/env/本文は含めない。不正JSONでも取得済みのprocess終了値とsignalを例外に残す。正常timeout/runningとnativeが返す既知の終了error/rate_limitedは、追跡機構の故障として報告しない。診断callbackの例外は操作結果を変えない。
 
@@ -118,39 +64,19 @@ Aiterm returns tool errors as text `aiterm: <message>`. A code token in the form
 
 ### Answer read bound to the delivered input (2026-11-08)
 
-```mermaid
-flowchart LR
-  Send["pty_send dispatch receipt<br/>input_id (Claude)"] --> Wait["completion of that turn"]
-  Wait --> Read["readTurnAnswer<br/>pty_read agent_transcript + input_id"]
-  Next["next input to the same seat<br/>(Owner, room, parent delivery)"] -.->|"no longer changes the target"| Read
-  Read -->|"text of that input's turn"| Answer["delivered answer"]
-  Read -->|"aiterm: AITERM_TRANSCRIPT_INPUT_PENDING / _REPLACED / TRANSCRIPT_*"| Fail["delivery_completion errorCode"]
-```
+図: view `execution_answer_read`。
 
 Cause (7681ba25 / 95f155b7, bot-d0c6b7d9 14:34 JST): the unbound read means "the seat's latest turn". The Owner's next message started a new Claude turn 0.5 s after the answered turn ended (done 05:34:45.509Z, next input 05:34:45.988Z). Aiterm refused the read because the new turn was still active, although the answer existed. The delivery became BOT_SEND_FAILED. The read now passes the dispatch receipt's `input_id` when it is a 32-hex Claude input ID. Steer and non-Claude receipts carry none and keep today's read (Codex already binds by `turn_id`). The bound read and its codes are an Aiterm public addition requested from Elegg (`AITERM_TRANSCRIPT_INPUT_PENDING`, `AITERM_TRANSCRIPT_INPUT_REPLACED`). An Aiterm without it strips the unknown argument and behaves as before. No retry, wait or new guard is added. Fixture: `test/answer-input-bound.test.mjs`.
 
 ### Replaced answer of a completed turn (2026-12-10)
 
-```mermaid
-flowchart LR
-  Done["completion of the turn that took this input"] --> Read["readTurnAnswer<br/>pty_read agent_transcript + input_id / input_ref"]
-  Read -->|"text"| Answer["delivered answer"]
-  Read -->|"aiterm: AITERM_TRANSCRIPT_INPUT_REPLACED<br/>(a later turn's result replaced this input's text)"| Empty["delivered, answer ''<br/>no delivery_completion diagnostic"]
-  Read -->|"INPUT_PENDING / TURN_ACTIVE / other TRANSCRIPT_*"| Fail["delivery_completion errorCode"]
-```
+図: view `execution_answer_read`。
 
 Cause (BugHub 95f155b7 / 7681ba25, delivery e81c72f0 to Trony, 2026-12-10 19:23:23 JST): the Owner's message started a 9-minute Claude turn, ten steered messages joined it, the turn ended, and the ten steers were delivered 5 ms after the starter's read got REPLACED. The seat's turn had completed and the message was consumed; only the starter's answer text was folded into a later result (Aiterm keeps one result per seat, observation-results.md). The read is only made after the completion, so REPLACED means "no own text", not "not delivered". `readTurnAnswer` returns an empty string; `recordUserReply` already adds no row for an empty reply. Aiterm attribution stays Aiterm's. Test: `test/answer-input-bound.test.mjs`.
 
 ### Answer read of a steer that started the next turn (2026-11-19, a445)
 
-```mermaid
-flowchart LR
-  Steer["pty_send agent_steer receipt<br/>_meta aiterm/steer input_ref (no input_id)"] --> SWait["aiterm-wait --input-ref (as the receipt gives it)<br/>placement next_turn"]
-  SWait --> SRead["readTurnAnswer<br/>pty_read agent_transcript + input_ref"]
-  Later["next steered message<br/>already running its own turn"] -.->|"no longer refuses the read"| SRead
-  SRead --> SAnswer["delivered answer"]
-  SRead -->|"aiterm: AITERM_TRANSCRIPT_INPUT_PENDING / _REPLACED / STEER_NOT_FOUND / TRANSCRIPT_*"| SFail["delivery_completion errorCode"]
-```
+図: view `execution_answer_read`。
 
 Cause (BugHub 95f155b7 / 7681ba25, Z111 lab 2026-11-19, Centi): 291 messages to one Claude seat every 0.5 s. Messages that arrived during a running turn were steered. A steer receipt carries no `input_id`, so when the steer started the next turn (`placement: next_turn`) its answer read was unbound, and the next steered message had already started a turn: Aiterm answered `TRANSCRIPT_TURN_ACTIVE`. 61 of 293 accepted deliveries failed at `step answer` and the seat's answer never reached the conversation. The failures ran from 04:33:35Z to 04:36:58Z, well after the execution module swap (04:33:34Z), so the swap is not the cause; single messages never steer and never failed.
 
@@ -176,27 +102,7 @@ RPC/connect失敗、typed失敗、untyped isErrorを識別する補助観測で�
 
 ## MCP要求の応答欠測と再送抑止
 
-```mermaid
-flowchart TD
-  Request["AitermClient.call / 正規tool"] --> Options["認証optionの組・併用を検査"]
-  Options -->|"不正な組/別tool/env/launchProject"| NoRpc["固定not_issued / connect0・RPC0"]
-  Options -->|"指定なし / legacy"| Connect["connect"]
-  Options -->|"同一SDK参照と期待版を指定"| Bound["既SDK/同transport/接続完了を確認 / connectなし"]
-  Bound -->|"切断/参照不一致"| NoRpc
-  Bound --> Version["同じSDKのinitialize name/版を厳密照合"]
-  Version -->|"不一致/欠測"| NoRpc
-  Version -->|"一致"| Call["捕捉した同じSDKへcallTool一回"]
-  Connect -->|"reject / call未発行"| Context["mcpRequestContext 元例外から安全射影"]
-  Connect --> Call
-  Call -->|"RPC reject / 応答不明"| Unknown["phase call / outcome unknown"]
-  Unknown --> Context
-  Unknown --> Preserve["dispatchで元例外を返す / wake・再送なし"]
-  Call -->|"agent_auth / 許可した型付きisError"| Auth["元isError/structuredContentをconsumerへ保持"]
-  Auth --> Strict["consumerが要求とschemaを厳密照合 / 自動再送なし"]
-  Call -->|"その他のisError応答あり"| Returned["既aitermResponseReturnedと拒否分類"]
-  Returned -->|"明示未送信・既復旧条件"| Recovery["従来の復旧経路"]
-  Context --> Diagnostics["Rootの共通診断writerへ補助JSON"]
-```
+図: view `execution_mcp_request`。
 
 `src/mcp-request-context.mjs`の`mcpRequestContext(error)`は固定tool列挙と厳密key検証を持ち、`{phase:'connect',tool}`または`{phase:'call',tool,outcome:'unknown'}`の新object、無効ならnullを返す。call rejectでは元Error/code/stackと同一性を維持し、補助`error.mcp_request`だけを付ける。frozen例外やsetter失敗でもWeakMapの文脈で再送を抑止し、診断field付与の失敗で元例外を置換しない。SDK 1.32.2の切断は保留中の全callへ同一McpErrorを渡すため、既に文脈を持つ例外は、同じmessage/code/stack/instanceofを持つ呼び出しごとの派生object（`Object.create(error)`）を投げ、先のcallの来歴を上書きしない（最初のcallは元例外のまま）。再送・配送受付不明の意味は変えない。配送の「結果不明」を決めるのは同じファイルの`sendOutcomeUnknown(error)`一つで、この文脈の`outcome: 'unknown'`は`tool: 'pty_send'`の時だけ数える（配送で本文を運ぶcallはこれだけ。`pty_close`/`pty_observe`/promptなしの`agent_launch`の応答喪失は何も打っていない。型付き`effect=possible`と`BOT_SEND_OUTCOME_UNKNOWN`は従来どおり。BugHub 8c23f7cd r4）。`pty_send`だけは、休止中の機械席をcall内で起こす（Aitermのready待ち30秒＋入力）ため、SDK既定の60秒ではなく180秒のrequest timeoutで呼ぶ（BugHub 7681ba25: 入力済みの配送が60.0秒で失敗扱いになった）。返却済isErrorには付けず、下記auth例外を除く一般例外では`aitermResponseReturned`を保持する。短命`run-seat-aiterm-launch`のプロセス境界も同じ安全射影だけ転送する（プロセスを越えた例外object同一性は主張しない）。
 
@@ -226,16 +132,7 @@ Packaging closure: capability helpers and the process-local cache live inside th
 
 事実（アニス、fox Windows、2026-11-28 00:14 JST）：席はAiterm 0.70.118で起動し、そのclaude-settingsのStop hookは0.70.118のlib配下を指していた。23:29 JSTの更新がそのlibを消したため、00:14のターン終わりでhookが`Cannot find module`で失敗し、Aitermの終了記録が付かなかった。席のstreamは`result/success`と`state idle, pending []`を示していたが、Aitermは`TRANSCRIPT_TURN_ACTIVE`を返し続け、`aiterm-wait`は`running`を返し続けた。BellTeamの待ちには出口が無く、7件の配送が6時間`running`のまま残った。Aiterm側（hookの指す先の保持、streamのresultによるターン完了）はエレグの修理。
 
-```mermaid
-flowchart TD
-  Wait["#followTurn: aiterm-wait"] --> Out{"outcome"}
-  Out --> |"done / error / rate_limited"| Existing["既存の経路"]
-  Out --> |"timeout / running"| Idle{"machineStreams.idleFor(session) >= 120 s"}
-  Out --> |"killed from outside, 4th in a row or later"| Idle
-  Idle --> |"いいえ（動いている・streamを読めていない・machine席でない）"| Wait
-  Idle --> |"はい"| Unsettled["AITERM_TURN_UNSETTLED（追跡例外）"]
-  Unsettled --> Tracking["onStatus failed + delivery_tracking {accepted, completion unknown}&lt;br/&gt;席の活動と待ちの順番を解放"]
-```
+図: view `execution_turn_wait`。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -249,15 +146,7 @@ flowchart TD
 
 Fact: Viper's planned `restart_session` (macbook, 23:27 JST) closed the seat while delivery 265c3c13 (a nudge steered into the running turn) was waiting. The wait process died before `pty_close` returned and gave no outcome, so `#followTurn` threw `AITERM_TURN_UNDEFINED` (`waitOutcome` undefined). The job was not yet marked stopped (that waits for the confirmed close), so the delivery ended `BOT_DELIVERY_FAILED` with no cause and filed `SERVER_TURN_TRACKING_FAILED`.
 
-```mermaid
-flowchart TD
-  Restart["retireSeatWork(bot): job.seatClosing = true"] --> Close["pty_close issued"]
-  Close --> Wait["wait process ends"]
-  Wait --> Out{"waitOutcome"}
-  Out --> |"closed or none, job.seatClosing"| Stop["waitForTurnCompletion marks the job stopped, then throws BOT_STOPPED"]
-  Stop --> Status["submit emits stopped without unknown tracking; native release still follows confirmed closure"]
-  Out --> |"other"| Fail["existing tracking failure + diagnostic"]
-```
+図: view `execution_restart_close`。
 
 | Item | Content |
 | --- | --- |
@@ -395,32 +284,9 @@ A Body restart drops `lost` with the loop: the resumed wait has not lost anythin
 
 **Not in this repair: checking as soon as the terminal returns.** The seat is observed only after a read, so that a turn that finished before the loss still delivers its answer; the read itself waits up to 600 s. Checking earlier needs a short-deadline read from Aiterm or a second, parallel observation. The delay stays.
 
-### Lost hop: function
+### Lost hop: flows
 
-```mermaid
-flowchart LR
-  Wait["ssh ... aiterm-wait (receipt cursor)"] -->|"JSON"| Out["outcome"]
-  Wait -->|"killed / exit 255: lost = true, n + 1"| Delay["delay"] --> Wait
-  Out -->|"done / error / other"| End["existing turn end"]
-  Out -->|"timeout / running, lost"| Observe["pty_observe (routed)"]
-  Observe -->|"seat gone or relaunched"| Closed["AITERM_TURN_CLOSED"]
-  Observe -->|"seat there: lost = false / unproven"| Wait
-  Out -->|"timeout / running, not lost"| Wait
-```
-
-### Lost hop: data flow
-
-```mermaid
-flowchart LR
-  Receipt["job receipt (session_id, launch_id, cursor, wait_process)"] --> Follow["#followTurn (memory: n, lost)"]
-  Follow -->|"wait_process"| Hop["ssh"] --> Remote["aiterm-wait on the terminal: reads the turn record"]
-  Remote -->|"one JSON line (outcome, launch_id)"| Follow
-  Hop -->|"exit 255, waitLayer ssh"| Follow
-  Follow -->|"session_id"| Observe["pty_observe: client ?? this.client"]
-  Observe -->|"exists, state, launch_id"| Follow
-  Job["job.seatClosing (restart / removal)"] --> Follow
-  Follow -->|"result, AITERM_TURN_CLOSED or BOT_STOPPED"| Delivery["delivery job"]
-```
+図: view `execution_lost_wait`。
 
 ### Lost hop: state
 
@@ -512,42 +378,9 @@ With `R` = 7.2 s (slowest seen) the sum is 99 s. It stays within 120 s while `R`
 
 **A CLI that restarted itself** is not a dead one. On a host's first TUI `claude` launch Claude Code 2.1.358 restarts itself: the first process only waits and a child runs the turn. Killing that parent alone leaves the turn running to its normal end, and `pty_observe` rightly answers alive (Centi, clean host, 2027-01-01, `n2-centi-capture`: the 'slow ends' seen there were this). A kill test must kill the process that runs the tool. The proof of the exit is Aiterm's (`state: 'dead'`); this contract's delay starts there.
 
-### CLI exit: function
+### CLI exit: flows
 
-```mermaid
-flowchart TD
-  Follow["#followTurn"] --> Wait["waitStep (existing)"]
-  Words0["words-only watch"] --> Watch
-  Follow --> Watch["seat exit check: 30 s after each answer, read limit 60 s; off only during a lost wait's pause; count starts at 1 for an already exited launch"]
-  Wait -->|"done / error / closed"| Existing["existing turn end"]
-  Wait -->|"timeout / running"| Wait
-  Watch --> Observe["pty_observe (client ?? this.client, routed)"]
-  Observe -->|"dead twice"| Stop["abort the wait"] --> End["AITERM_TURN_CLI_EXITED"]
-  Observe -->|"anything else"| Watch
-  End --> Words["conversation word, failed delivery, activity released"]
-  End --> Exited["exitedLaunches: #seatTurns shows it idle"]
-  Words -.-> Next["next message: close_and_wake"]
-  Early["message before the end"] --> Held{"dead seat of a followed launch?"}
-  Held -->|"yes"| Queue["held (seatTurnRunning), no close"]
-  Held -->|"no"| Next
-```
-
-### CLI exit: data flow
-
-```mermaid
-flowchart LR
-  Receipt["job receipt (session_id, launch_id, wait_process)"] --> Follow["#followTurn (memory: dead count)"]
-  Follow -->|"session_id"| Port["Aiterm pty_observe"]
-  Port -->|"state, reason, launch_id"| Follow
-  Follow -->|"Error: turnCompleted, waitOutcome closed"| Submit["submit / watchTurn"]
-  Submit -->|"status failed + tracking, error word"| Conversation["conversation"]
-  Submit -->|"release"| Activity["SeatActivity"]
-  Follow -->|"session_id, launch_id"| Map["exitedLaunches (memory)"]
-  Map --> Turns["#seatTurns rows: turn idle"]
-  Map -->|"a queued receipt on the same launch: count starts at 1"| Follow
-  Activity -->|"followed launch_id"| Send["dispatch: hold or close_and_wake"]
-  Port -->|"state, launch_id"| Send
-```
+図: view `execution_cli_exit`。
 
 ### CLI exit: state
 
@@ -586,20 +419,7 @@ Cause (Enikk, e3; reproduced): `retire({shutdown:true})` leaves turn waits runni
 
 Rule: a shutting-down engine ends its own waits, starts no new one, and settles nothing. A wait ended this way stays pending forever, so no delivery status, notice or BugHub row follows from it, and a leaving engine never removes a resume record on a delivery's end: what is on disk is what a kill at that moment would leave, and the next Body's existing resume applies.
 
-```mermaid
-flowchart TD
-  V["parent: conversationAssembly.close()"] --> G["transport.close(): generation close"]
-  G --> O["disconnect({shutdown:true}) on engines still finishing their own turns"]
-  G --> D["dispose(current, shutdown): quiesce, then disconnect({shutdown:true})"]
-  O --> R["retire: transport.endTurnWaits() first"]
-  D --> R
-  R --> L["transport leaving signal aborted"]
-  L --> A["running waits: agent_wait aborted / seat wait process SIGTERM (existing runner abort)"]
-  L --> B["later waitStep: no agent_wait, no process"]
-  L --> F["interim followers: sleep woken, loop ends, no further read"]
-  R --> C["parent: transport.client.close(): no fallback, no reconnect"]
-  C --> X["event loop empties, Body exits"]
-```
+図: view `execution_shutdown_waits`。
 
 | Wait state | Event | Next | Effect |
 | --- | --- | --- | --- |

@@ -12,25 +12,7 @@
 
 guard通過→現在入力ID/背景要約更新→既停止/設定順序待ち→通常native配送。拒否分岐はこの更新へ接続しない。
 
-```mermaid
-flowchart TD
-  Admit[親 capture / enter] --> Root[operation opaque / generation-operationId]
-  Root --> Register[native前 registerDelivery / target-delivery-kind]
-  Register --> Job[実DeliveryJob / SeatTurnWatch / callback ACK]
-  Wire[accepted返却 / root slot解放] --> Finish[finish要請のみ]
-  Job --> Refs[trackCompletion / 背景参照]
-  Refs --> End[全実参照0で登録終端]
-  End --> Drain[close / drain最大60秒]
-  Drain -->|busy| Resume[旧resumeACK後 gate.resume / AI継続]
-  Drain -->|drained| OS[旧OS終端とlock解放はEpi]
-  OS --> Adopt[adoptで閉鎖採用]
-  Adopt --> Ready[新子restore・ready・resumeACK後 gate.resume]
-  Unknown --> Barrier[異常終了 / 旧OS・IPC・pipe・親effect終端とreapedはEpi]
-  Barrier --> Recover[故障writer退役 / recoverFailedGeneration / 旧実参照保持]
-  Recover --> Ready
-  Retired[既知旧opaqueの遅着callback] --> OldError[旧要求へ失敗返却 / 現世代の未確認状態は変更0]
-  Late[偽相関 / 終端後callback / 保存ACK不正] --> Unknown[protocol unconfirmed / 通常drain・adopt・resume拒否]
-```
+図: `execution_conversation_delivery`。
 
 ## 同期入場と実参照
 
@@ -66,15 +48,7 @@ dispatch先sessionは実pty_send発行直前に記録する。close時にreceipt
 
 ## T：生存子の入場拒否を区別する診断
 
-```mermaid
-flowchart LR
-  Runtime["Epi: closeの固定呼出主体"] --> Gate["同親lifetime: ticket / failed / 実参照"]
-  Protocol["固定method: 初回protocol失敗"] --> Gate
-  Gate --> Read["inspectAdmission / 同期read-only"]
-  Read --> Validate["validateConversationAdmissionDiagnostic / exact閉形"]
-  Validate --> Parent["Molly: 同親binding / 既認証済み診断read"]
-  Parent --> Sample["Centi: 同UUID / 公開readの有限sample"]
-```
+図: `execution_admission_diagnostic`。
 
 `close(source)`のsourceは`unknown/module_start/module_replace/module_close/module_child_exit/module_recovery/module_protocol_failure`。既引数無しはunknown、未知入力もunknownとして制御は変えない。ticketが既にある時は主体・時刻・revisionを上書きしない。初回current protocol失敗は内部呼出methodの固定名を保持する。既知retiredの失敗は元unconfirmedへだけ作用し、current失敗の遷移を作らない。
 
@@ -159,18 +133,6 @@ recover後の新candidateがrestore/ready/resume ACK前に失敗した場合、r
 
 Root `conversation-failed-generation-contract-20261104.md` とキロ `docs/q-retired-generation-io-20261104.md` が横断契約。gate identityと全live record/元Promiseを維持する。runtimeが旧writerのOS/IPC/全pipe/incoming/effect/reaped barrierを確認した後、同期 `recoverFailedGeneration(ticket, old, next)` を呼ぶ。native完走はbarrier条件へ加えない。
 
-```mermaid
-flowchart LR
-  Runtime["Epi: 旧writer実barrier"] --> Retire["同ticket recoverFailedGeneration: current変更 / 閉鎖継続"]
-  Old["旧opaque / 実native・watch Promise"] --> Cleanup["assertLease / trackCompletion / finish: 元record"]
-  Retire --> Ready["同採用版restore・ready・resume ACK"]
-  Ready --> New["resume: 新current入場"]
-  Old --> Refuse["旧callback503 / 新claim拒否 / 新failed非波及"]
-  Cleanup --> Close["drainForClose: 両世代実参照を待つ"]
-  New --> Close
-  Close --> Outcome["0かつ確認済=drained / 0かつ未確認=元503 / 期限=busy"]
-```
-
 `assertCurrentLease` は新作用入口。既 `assertLease` は元generation/correlation/opaqueの正当なcleanupを認める。旧callback/claim/reportの新作用を拒否し新writerへ転送しない。既claim済みの元receipt/実追跡Promiseだけは退役後も一回登録でき、その実Promiseを同deliveryへtrackする。未resume候補再失敗は候補自身のbarrier後、同ticketと未使用の次generationで同口を呼ぶ。世代再使用/偽ticket/旧generation誤指定は無変更で拒否。
 
 `drain` は正常交換用でglobal active/未確認を保持。`drainForClose(ticket,{timeoutMs:60000})` は未確認でも両世代の実参照0を待ってから元503を返す。期限0〜60000ms、未終端はbusy。既snapshot三値は合算active/合算unconfirmedとcurrent generationを返す。旧保存成功へ読み替えない。
@@ -187,16 +149,7 @@ retired watchは全体closeでも新writer側のwatch取消へ混ぜず、その
 
 ## T：report専用の確定した未発行結果
 
-```mermaid
-flowchart LR
-  Report[同sourceからderiveReport / notifyReport] --> Pre[dispatchInOrder未進入]
-  Pre --> Saved[失敗status保存callback終端 / 無登録は保存要求無し]
-  Saved --> Job[元job.completion / 元失敗本人 / execution finish確定]
-  Job --> Binding[同report opaqueの捕捉世代 / current未確認無し]
-  Binding --> Result[report unavailable / reason not_issued]
-  Result --> Adapter[N102: 同captured sourceへexecution.report閉union]
-  Adapter --> Business[N102: 報告不能の業務結果 / 実refsとreleaseACK保持]
-```
+図: `execution_report_not_issued`。
 
 notifyReportだけが既accepted結果又はexact `{report:'unavailable',reason:'not_issued'}`を返す。親ローカルの元job/opaque/target/groupIdに束縛し、dispatchInOrderに入る前の失敗だけを候補とする。元jobの実completion終端後に、元失敗object本人・失敗status callbackの成功（無登録なら保存要求無し）・unsent・executionFinishUnconfirmed=false・同writer世代・unconfirmed=falseを確認する。callback保存失敗が既catchで保持された場合やcleanupが別例外を返した場合は分類しない。code/status/effect/receipt無しから未発行を推測しない。
 
@@ -204,14 +157,5 @@ notifyReportだけが既accepted結果又はexact `{report:'unavailable',reason:
 
 
 ## 承認済みT：protocol故障からのwriter退役起点
-
-```mermaid
-flowchart LR
-  Protocol[同current protocol failed / 生存子] --> Retire[Epi 正式retireProtocolFailedWriter]
-  Retire --> Close[close module_protocol_failure / 初回主体保持]
-  OS[実子の異常終了] --> Exit[close module_child_exit]
-  Close --> Inspect[同じ15key inspectAdmission / 単一validator]
-  Exit --> Inspect
-```
 
 module_protocol_failureは新しい故障退役caller専用origin。子がまだ生存するwriter-only quiesce前の閉鎖を、実OS終了由来のmodule_child_exitと区別する。既ticketがあれば従来どおり初回主体を保持し上書きしない。15key/schema/制御/実Promise/世代/failed条件は同じで、新しい停止口や解除をgateへ追加しない。Epiは新retire caller一か所だけを更新、Centiは閉DTO読取enumへ同値を接続する。以前の保存診断は補完しない。
