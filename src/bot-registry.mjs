@@ -21,6 +21,15 @@ import { renderBotInstructions } from './members/instructions.mjs'
 import { JobTitles } from './members/job-titles.mjs'
 import { ALL_MEMBER_HARNESSES } from './members/harnesses.mjs'
 import { createProjectPort } from './members/project-port.mjs'
+import { createRunner } from './diagrams/runner.mjs'
+import deletionMachine from './members/member-deletion.machine.json' with { type: 'json' }
+
+// The state of a removal is what the disk says; each step of it goes through the machine.
+function deletionStep(state, type) {
+  const runner = createRunner(deletionMachine, { saved: { id: deletionMachine.id, version: deletionMachine.version, value: state, timers: [] } })
+  runner.send({ type })
+  return runner.value
+}
 
 const BOT_ID = /^[a-z0-9][a-z0-9-]{0,63}$/u
 
@@ -565,16 +574,23 @@ export class BotRegistry extends Map {
         const record = join(this.stateRoot, '.deleting', `${id}.json`)
         const resuming = !bot && (await pathExists(pending) || await pathExists(record))
         if (bot && await pathExists(pending)) throw registryError('BOT_DELETE_CONFLICT')
-        if (!resuming) {
+        if (resuming) deletionStep('pending', 'RESUME')
+        else {
           if (!bot) throw new Error(`BOT_NOT_FOUND: ${id}`)
+          let state = await pathExists(record) ? 'recorded' : 'active'
           await mkdir(join(this.stateRoot, '.deleting'), { recursive: true, mode: 0o700 })
           // Keep a separate listing receipt until both roots are fully removed.
           // Its presence alone never permits deleting an active project on recovery.
           await writeAtomic(record, { schema: 'bellteam.bot-deletion.v1', profile: bot })
+          state = deletionStep(state, 'RECORD')
           // Mark synchronously before the first retirement filesystem await.
           this.deletionIntents.add(id)
           this.delete(id)
-          try { await rename(this.statePath(id), pending) } catch (error) {
+          try {
+            await rename(this.statePath(id), pending)
+            deletionStep(state, 'RETIRE')
+          } catch (error) {
+            deletionStep(state, 'RETIRE_FAILED')
             this.deletionIntents.delete(id)
             this.set(id, bot)
             throw error
@@ -631,6 +647,7 @@ export class BotRegistry extends Map {
       await this.projectFiles.remove(this.projectPath(id))
       await rm(join(this.stateRoot, '.deleting', id), { recursive: true, force: true })
       await rm(join(this.stateRoot, '.deleting', `${id}.json`), { force: true })
+      deletionStep('pending', 'CLEANED')
       this.deletionIntents.delete(id)
     } catch {
       // Retry remove(id), or initialize a new registry to resume the same intent.
@@ -652,9 +669,10 @@ export class BotRegistry extends Map {
       if (await pathExists(this.statePath(id))) {
         if (await pathExists(join(pendingRoot, id))) throw registryError('BOT_DELETE_CONFLICT')
         // A prepared receipt whose retirement rename never committed.
-        await rm(join(pendingRoot, `${id}.json`), { force: true })
+        if (deletionStep('recorded', 'ABANDON') === 'active') await rm(join(pendingRoot, `${id}.json`), { force: true })
         continue
       }
+      deletionStep('pending', 'RESUME')
       await this.finishRemoval(id)
     }
   }
