@@ -2,7 +2,7 @@
 
 Owner of this page: N102 (conversation). [Module contract](README.md) / [function map](../diagrams/README.md) / [reply](reply.md) / [image original](image-original.md) / [delivery](delivery.md) / [rooms](rooms.md).
 
-Status: contract and diagrams for chart task `a279-n102-forward-contract`. Nothing below is implemented yet; the server work is a separate task opened from this page. Owner 2026-11-16 22:0x JST go on both: (2) in-app forward of any message, not only images (「転送については画像に限らず、発言に対してとかさ、汎用機能」), and (3) share into BellTeam from other apps to a chosen Bot or room with an optional comment (「他のアプリからベルチームの担当に転送」). One contract covers both: a message that came from elsewhere.
+Status: contract and diagrams for chart task `a279-n102-forward-contract`. The server side is implemented. Owner 2026-11-16 22:0x JST go on both: (2) in-app forward of any message, not only images (「転送については画像に限らず、発言に対してとかさ、汎用機能」), and (3) share into BellTeam from other apps to a chosen Bot or room with an optional comment (「他のアプリからベルチームの担当に転送」). One contract covers both: a message that came from elsewhere.
 
 Base read: `main` f8467a44 — `src/messenger.mjs` (`prepareUserTurn`, `record`, `userEnvelope`/`directEnvelope`), `src/durable-message-receipts.mjs` (`receive`), `src/room-messenger.mjs` (`sendRoomMessageInOrder`, `roomEnvelope`), `src/message-assets.mjs` (`saveAll`, `open`), `src/conversation-store.mjs` (`messageItem`, `quoteSource`), `src/room-history.mjs` (`quoteSource`), `src/conversation/requests.mjs`, `src/http-conversation-api.mjs`, `src/http-room-api.mjs`, `src/direct-log-record.mjs`, and [reply.md](reply.md) for the pattern this page follows.
 
