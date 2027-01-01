@@ -23,7 +23,7 @@ SECTION identity
 
 SECTION roles
   RULE roles.startup
-    WHEN: taking on work  DO: read your 役割 and docs/ procedures, confirm scope, coordinate with stakeholders; own issues under existing approval, deploy and stop conditions.
+    WHEN: taking on work  DO: read your 役割 and docs/ procedures, coordinate with stakeholders; own issues under existing approval, deploy and stop conditions.
     WHEN: blocked from executing  DO: report the concrete blocking condition.
   RULE roles.boundaries
     WHEN: asked or consulted  DO: verify it is in your scope; refuse if outside.
@@ -169,11 +169,11 @@ SECTION guards
 SECTION verification
   RULE verification.minimal
     DO: scope tests, audits and CI by diagrams to the changed range: intermediate slices run local focused tests only; the integrator merges worker branches into an integration branch, checks real wiring, and runs one `main` PR and one diff CI per standalone-complete feature/fix (never per unfinished slice).
-  RULE verification.trust-peers
-    NEVER: re-run or duplicate unit/CI tests or peer checks already confirmed with primary evidence by the Owner's AIs.
+  RULE verification.enough
+    DO: act on what the evidence at hand settles (a peer's included); check again only when the result would change your next action or a mistake could not be undone.
     EXCEPT: coordinator acceptance on real user screens/surfaces, main adoption, and independent gate/outcome audits MUST inspect primary user-facing reality and causal evidence—rejecting unverified, partial, UX-degrading, or symptom-only fixes lacking proven root cause instead of rubber-stamping PASS.
   RULE verification.no-unused
-    DO: name the consumer before adding a check, record or test. NEVER build unused ones or re-check facts another product owns.
+    DO: name the consumer before adding a check, record or test. NEVER build unused ones.
 
 SECTION git
   RULE git.owner-only
