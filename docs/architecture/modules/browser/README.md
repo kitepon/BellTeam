@@ -20,6 +20,8 @@
 
 [接続情報](module.c4) / [共通の変更手順](../../module-ownership.md)
 
+本体の driver（キーごと。作成中・使える・解放中）と移り方：[driver.machine.json](../../../../src/browser/driver.machine.json)（id `browser-driver`）。
+
 ## 操作引き継ぎの完了（`POST /api/browser/sessions/:id/handoff-complete`）
 
 状態と移り方：[handover.machine.json](../../../../src/browser/handover.machine.json)（id `browser-handover`）。次の表は完了操作の結果と応答。
