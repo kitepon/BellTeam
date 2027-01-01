@@ -8,26 +8,7 @@ members子の交換中に親の起動/保存を維持する新入場・既lease�
 
 ## 全体停止は保存より先に受付を閉じる
 
-```mermaid
-sequenceDiagram
-  actor Owner as Owner
-  participant Control as AiControl
-  participant Transport as 席の停止窓口
-  participant Native as Aiterm
-  participant Disk as 停止意図のfile
-  Owner->>Control: paused=true
-  Control->>Control: pauseEpochを進め受付を閉じる
-  Control->>Transport: 登録Botと残jobを停止対象へ
-  Transport->>Transport: 対象の停止世代を進める
-  Transport->>Native: agent_stopとGoal pause要求
-  Note over Control,Transport: command jobも同じ操作で中断開始
-  Control->>Disk: pausedと時刻を保存
-  Disk-->>Control: 保存結果
-  Control-->>Owner: 202 または保存失敗503
-  Native-->>Transport: 送付先ごとの結果
-  Transport-->>Control: 未確認Botとcommand確認
-  Control->>Control: stopped / unconfirmedを表示状態へ
-```
+データの流れ: `execution_global_stop`（`diagrams show <id>`）。
 
 | 状態/実関数 | 所有と成立条件 |
 | --- | --- |
@@ -47,20 +28,7 @@ sequenceDiagram
 
 ## 保存値と現在席への適用を結ぶ
 
-```mermaid
-flowchart TD
-  Update["HTTP / 席MCPの設定更新"] --> Preview["台帳で候補検証<br/>現在値・稼働状態を取得"]
-  Preview --> Save["希望設定を台帳へ保存"]
-  Save --> Running{"該当設定が変わり席が稼働中か"}
-  Running -->|"いいえ"| Next["次の起動で保存値を使用"]
-  Running -->|"はい"| Pending["Administrationがpendingを持つ"]
-  Pending --> Wait["旧restartと現在のターンを待つ"]
-  Wait --> Version["停止世代と変更結果の既知性を確認"]
-  Version --> Apply["configure またはclose後に起動"]
-  Apply -->|"成功"| Accepted["同じ適用要求だけaccepted"]
-  Apply -->|"失敗"| Failed["not_applied / outcome_unknown"]
-  Failed --> Rollback["既知未開始のfast変更だけ<br/>現希望値一致なら戻す"]
-```
+データの流れ: `execution_configuration_apply`、`execution_configuration_restart`（`diagrams show <id>`）。
 
 | 機能 | 関数/caller | 例外と副作用 |
 | --- | --- | --- |
@@ -96,29 +64,7 @@ Guard（guards.self-exit）：占有はturnが動いている可能性のある�
 
 ## Goalは本体に複製せずnativeの対象を確認する
 
-```mermaid
-flowchart TD
-  Read["一覧 / 個別取得"] --> Route{"保存CLIと席の場所"}
-  Route -->|"ゴール非対応（antigravity・cursorほか）"| Unsupported
-  Route -->|"端末の席で動いていないと分かっている（CurrentWork live=false）"| Idle
-  Route -->|"端末の席・remote入力で起こした席（routes.of あり）<br/>agent_goalを呼ばない"| Unavailable
-  Route -->|"端末結び付きの席（routes.of なし）・本体の席"| Targets["既存のsessionとlaunchを読む"]
-  Targets -->|"端末の席（本体pty_listに行が無い）"| Observe["個別にpty_observe<br/>（Aitermが端末へ転送）"]
-  Observe -->|"動いている"| Call
-  Observe -->|"動いていない"| Idle
-  Targets -->|"動いている席なし<br/>（行なし・休止行・paneなし）"| Idle["unavailable + reason=seat_idle<br/>休止中の文言。診断なし"]
-  Unsupported["unsupported<br/>reason null・capabilitiesすべてfalse<br/>Aitermを呼ばない"]
-  Change["Ownerの変更操作"] --> Gate["操作権限と必要なAI受付を確認"]
-  Gate --> Expected["現在launchと画面のbindingを照合"]
-  Targets --> Call["Aiterm agent_goal"]
-  Expected --> Call
-  Call --> Validate["schema・世代・thread<br/>capability・native値を検証"]
-  Validate --> Snapshot["表示snapshotへ変換"]
-  Snapshot -->|"unavailable + Aiterm reason thread_binding_unavailable<br/>（起動直後で最初のターン前。会話がまだ無い）"| Idle
-  Validate --> Outcome["変更受付とreadbackから<br/>confirmed / unconfirmed"]
-  Call -->|"異常"| Report["安全な診断を記録"]
-  Report --> Unavailable["unavailable + reason=read_failed / unconfirmedを返す"]
-```
+データの流れ: `execution_goal_read`、`execution_goal_change`（`diagrams show <id>`）。
 
 | 関数 | 正本と保持条件 |
 | --- | --- |

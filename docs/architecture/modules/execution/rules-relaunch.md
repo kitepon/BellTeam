@@ -29,17 +29,7 @@ stateDiagram-v2
   Closing --> Closing: close failed -> RESTART_CLOSE_FAILED, nothing launched (restart-resume.md contract)
 ```
 
-```mermaid
-flowchart LR
-  Render["common / job-title / user rules render (members)"] --> Rev["profile.rulesRevision {botId} -> R2"]
-  Delivery["delivery to a live seat (execution submit)"] --> Check["seatRulesChanged: record.rules vs R2"]
-  Rev --> Check
-  Check -->|"same / no record / read failed"| Send["deliver as today"]
-  Check -->|"differs, but busy or in use"| Send
-  Check -->|"differs, seat idle and not in use"| Move["changeSession pty_close + wake (container and remote)"]
-  Move --> Record["recordRuntimeLaunch rules = R2"]
-  Record --> Send
-```
+Data flow: `diagrams show execution_rules_relaunch`.
 
 Self-exit of the in-use condition: each counted activity ends by itself (job release after its turn wait and answer read; watch end; stop), and the next delivery or old-seat tick looks again; no delivery is refused or delayed by it. Protection named: overwriting existing state (the launch record that accepted deliveries are still reading).
 

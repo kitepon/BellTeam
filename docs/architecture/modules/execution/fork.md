@@ -6,44 +6,7 @@ Owner contract 2026-11-10 (via Root and Elegg): a fork may not write inside the 
 
 ## Function diagram
 
-```mermaid
-flowchart LR
-  C[conversation askReadonly] -->|"forkInquiry(bot, envelope, {forkId, deliveryId, queue?, onStatus, onInterim, onAnswer, onTurnEnd})"| F[AitermTransport.forkInquiry]
-  PF["parent facade transport.forkInquiry / forkSeat<br/>(EXECUTION_METHODS dispatch / project; update hold = input)"] --> F
-  CE["conversation child effect execution.fork (B6, Molly)"] -->|"{deliveryId, target, forkId, message, queue, kinds}"| EF["conversation-execution-effects (B7): check, assertDelivery, assertCurrentLease, fresh member"]
-  EF -->|"forkInquiry(bot, message, {forkId, deliveryId, queue, conversationDelivery, membersLease, admissionCheck, executionSource?})"| F
-  F -->|"conversationDelivery: claimNative(notify); callbacks = conversationAdmission.callbacks(delivery); trackCompletion(background); finish after close or on refusal"| CL[(conversation delivery lease)]
-  F -->|"main = session(bot) at call time; no queue, stop version, steer or wake"| N["Keep the existing name if it fits; otherwise use a bounded bot prefix and hash of the full parent, member and fork ID"]
-  N -->|"forks.set(name, {botId, forkId, row}) before launch"| R[(activity.forks, shared across engine exchange)]
-  N -->|local| L["args {harness, cwd = project, session_name, prompt, fork_from {session_id: main, fork_id}}; claudeLogin = main's slot"]
-  N -->|"remote (terminalId + projectRoot)"| P["RemoteSeats.prepare(kind 'fork'): terminal, cwd, append_system_prompt, mcp_config with a fork credential"]
-  L --> A[client.call agent_launch]
-  P --> A
-  A -->|"receipt: fork_of.write_ban + wait_process"| OK["onStatus running; resolve {delivery: running, forkId}"]
-  A -->|"READONLY_UNENFORCEABLE, or Aiterm without fork_from, or receipt without write_ban"| U["FORK_UNAVAILABLE {reason: readonly_unenforceable}, status 409; a refused launch has no seat to close"]
-  A -->|"text refusal aiterm: FORK_*: (e.g. FORK_SOURCE_UNAVAILABLE, closed main)"| FC["code = FORK_*, effect not_started, status 400 (FORK_INVALID) / 409"]
-  A -->|other refusal| E[launch error as-is]
-  OK --> W["background (tracked): followInterim, waitUntilDone, readTurnAnswer"]
-  W -->|done| D["onAnswer(text), onStatus delivered, onTurnEnd"]
-  W -->|failed| X["onStatus failed {code FORK_FAILED, reason = typed token: error code, else the turn's failure category or wait outcome}"]
-  D --> T{"remote?"}
-  X --> T
-  T -->|"yes: RemoteSeats.forward(forkSeat) once"| TL["throughline remote-ingest --fork --json<br/>{sessionKind fork, parentSessionId = fork_of.vendor_session_id, forkId}"]
-  TL --> Z["pty_close(name); revoke remote credential; forks.delete(name)"]
-  T -->|local: Aiterm seat env labels it| Z
-  E --> NS{"no seat proven? (Refused fork launch)"}
-  NS -->|yes| NSY["effect not_started; no pty_close"]
-  NS -->|no| Z
-  NSY -.->|"remote credential, registry only"| Z
-  U --> Z
-  FC --> Z
-  P -.->|startup failure| LOG["Restricted Body stderr: fork ID, delivery ID, stage, typed error"]
-  A -.->|startup failure| LOG
-  E -.->|"agent_launch failed, not a designed refusal"| DG[("diagnostics record FORK_LAUNCH_REFUSED, closed tokens")]
-  U -.->|invalid receipt| LOG
-  Q[transport.queueItems] -->|"running forks as rows + seat {kind: fork, forkId}"| R
-  S["transport.forkSeat(name)"] -->|"{botId, forkId} or null"| R
-```
+Data flow: views `execution_fork` and `execution_fork_gemini`.
 
 ## Contract
 
@@ -76,15 +39,7 @@ Cause (BugHub ef83d4ee, 2026-12-31 13:25 JST): Aiterm answered `AGENT_LAUNCH_NOT
 
 ### Data flow
 
-```mermaid
-flowchart LR
-  AT["Aiterm agent_launch error: _meta aiterm/launch_error + text"] --> AC["AitermClient: launchRefusal | agentLaunchError | launchMeta closed tokens"]
-  AC -->|"local seat: run-seat-aiterm-launch keeps these fields and the message"| FI[forkInquiry catch]
-  AC -->|remote| FI
-  FI -->|"proven no seat: error.effect = not_started"| CH["conversation-channel safeError: outcome not_accepted"]
-  CH --> AR["askReadonly: row failed, forkNotices.live cleared (unchanged)"]
-  FI -->|"closed tokens"| DG[("diagnostics.record, durable across Body swap")]
-```
+Data flow: view `execution_fork_refused`.
 
 ### No seat proven
 

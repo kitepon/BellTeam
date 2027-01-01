@@ -897,7 +897,7 @@ dynamic view conversation_c_image_original {
     title '会話の1ページを読む'
     conversation.http -> conversation.machine 'page(limit, before, after, hint)'
     conversation.machine -> usage.p_settings 'thinkingDisplay を読む(off は thinking の行を出さない)'
-    conversation.machine -> conversation.machine_log 'window より古い行だけ file から読む'
+    conversation.machine -> conversation.machine_log 'window より古い行: index が無ければ末尾から必要な分だけ読み、index は裏で作る'
     conversation.http <- conversation.machine 'rows と skipped(omit の行は無い)'
     conversation.http -> conversation.process 'history.page: 各源の最大 limit 枚の card と skipped'
     conversation.process -> conversation.history 'timelinePage'

@@ -1176,14 +1176,14 @@ Membres participants
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Données anciennes</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Suppression et déplacement des données anciennes</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automatisation</value></data>
-  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>La période d’essai est terminée. Passez à une autre IA ou à un autre modèle.</value></data>
-  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Le quota d’essai de ce mois est épuisé. Passez à une autre IA ou à un autre modèle.</value></data>
-  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Votre connexion Google a expiré. Reconnectez-vous depuis « {0} ».</value></data>
-  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>Vous n’êtes pas encore connecté à OpenCode. Connectez-vous depuis « {0} ».</value></data>
-  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>Le crédit de 100 $ est épuisé. Passez à un autre modèle.</value></data>
-  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>La clé du crédit de 100 $ n’a pas pu être utilisée. Vérifiez les réglages de la clé.</value></data>
-  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google est saturé et n’a pas pu répondre. Patientez un instant puis renvoyez le message.</value></data>
-  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Message non envoyé : « Utiliser le crédit de 100 $ dans OpenCode » est désactivé. Activez cette option ou passez à un modèle d’essai.</value></data>
+  <data name="OpenCodeFailure_PlanNotEligible" xml:space="preserve"><value>Ce compte Google ne permet pas d’utiliser les modèles d’essai Ultra. Vous n’avez pas d’abonnement Google AI Ultra ou votre essai a expiré. Passez à un modèle avec clé API ou à une autre IA.</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Votre quota mensuel d’essai Ultra est épuisé. Passez à un modèle avec clé API ou à une autre IA.</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Votre session Google a expiré. Google exige une connexion tous les 7 jours. Reconnectez-vous via « {0} ».</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>Vous n’êtes pas encore connecté à OpenCode. Connectez-vous via « {0} ».</value></data>
+  <data name="OpenCodeFailure_ApiLimitUsed" xml:space="preserve"><value>Votre crédit ou quota Gemini API est épuisé. Vérifiez dans Google AI Studio ou changez de modèle.</value></data>
+  <data name="OpenCodeFailure_ApiKeyProblem" xml:space="preserve"><value>Impossible d’utiliser la clé Gemini API. Vérifiez-la dans les réglages, sous « Utiliser la clé Gemini API dans OpenCode ».</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Les services Google sont surchargés et n’ont pas pu répondre. Patientez un instant, puis renvoyez votre message.</value></data>
+  <data name="OpenCodeFailure_ApiKeyOff" xml:space="preserve"><value>Message non envoyé, car l’option « Utiliser la clé Gemini API dans OpenCode » est désactivée. Activez-la ou changez de modèle.</value></data>
   <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
   <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
   <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Non distribué à : {0}</value></data>

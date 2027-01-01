@@ -12,15 +12,107 @@ model {
       description 'runtimeが子プロセスを起動して通信するfile。組立と配布も同じ互換値をprotocolから読む'
       metadata { entry ['src/diagnostics-entry.mjs', 'src/diagnostics-ipc.mjs', 'src/diagnostics-protocol.mjs'] }
     }
+
+    intake = part '受付と唯一writer' {
+      description '固定code表・検証・集約・直列保存・一覧・注記・管理API'
+      metadata { source ['src/diagnostics.mjs'] }
+    }
+    report = part '失敗の詳細' {
+      description '固定の原因codeと要求文脈だけから集約単位と詳細を作る'
+      metadata { source ['src/diagnostic-report-context.mjs'] }
+    }
+    dispatch = part '閉じた操作' {
+      description 'record・list・注記更新などの閉じた入出力と制御'
+      metadata { source ['src/diagnostics-dispatcher.mjs', 'src/diagnostics-protocol.mjs'] }
+    }
+    channel = part '固有IPC' {
+      description '親と子の両側のchannel'
+      metadata { source ['src/diagnostics-ipc.mjs'] }
+    }
+    entry = part '子entry' {
+      description '固定Cが起動する子プロセスの入口'
+      metadata { source ['src/diagnostics-entry.mjs'] }
+    }
+    checks = part '検査' {
+      description '配布前の起動検査とtest'
+      metadata { source ['scripts/probe-diagnostics-runtime.mjs', 'config/diagnostics-verification.json', 'test/diagnostic-report-context.test.mjs', 'test/diagnostics-admin-availability.test.mjs', 'test/diagnostics-common.test.mjs', 'test/diagnostics-controller.test.mjs', 'test/diagnostics-dispatcher.test.mjs', 'test/diagnostics-ipc.test.mjs', 'test/diagnostics-protocol.test.mjs', 'test/diagnostics-real-boundary.test.py', 'test/fixtures/diagnostics-runtime-child.mjs', 'test/helpers/diagnostics-real-boundary.py', 'test/helpers/diagnostics-runtime-guest.mjs', 'test/module-child-exit-diagnostics.test.mjs', 'test/module-restart-limit-diagnostics.test.mjs'] }
+    }
+    rows = store 'logs/diagnostics.json'
+    investigations = store '調査注記file'
   }
 
-  diagnostics -[unclassified]-> runtime.p_module_runner
-  diagnostics -[unclassified]-> conversation.p_loop_stall_log
+  diagnostics.entry -[calls]-> diagnostics.dispatch
+  diagnostics.entry -[calls]-> diagnostics.channel
+  diagnostics.channel -[injected]-> diagnostics.dispatch {
+    metadata { caller 'src/diagnostics-ipc.mjs#createDiagnosticsChildChannel' callee 'src/diagnostics-dispatcher.mjs#createDiagnosticsDispatcher' }
+  }
+  diagnostics.channel -[calls]-> diagnostics.dispatch
+  diagnostics.dispatch -[calls]-> diagnostics.intake
+  diagnostics.intake -[calls]-> diagnostics.report
+  diagnostics.checks -[calls]-> diagnostics.dispatch
+  diagnostics.checks -[calls]-> diagnostics.channel
+  diagnostics.checks -[wire]-> diagnostics.entry 'probe: spawns the fixed entry' {
+    metadata { caller 'scripts/probe-diagnostics-runtime.mjs' callee 'src/diagnostics-entry.mjs' }
+  }
+  diagnostics.intake -[writes]-> diagnostics.rows { metadata { caller 'src/diagnostics.mjs#Diagnostics.mutate' } }
+  diagnostics.intake -[reads]-> diagnostics.rows { metadata { caller 'src/diagnostics.mjs#Diagnostics.initialize' } }
+  diagnostics.intake -[reads]-> diagnostics.investigations { metadata { caller 'src/diagnostics.mjs#Diagnostics.initialize' } }
+
+  diagnostics.intake -[wire]-> system.p_internet 'admin HTTP: listens and answers BugHub' {
+    metadata { caller 'src/diagnostics.mjs#createDiagnosticsAdminServer' }
+  }
+  diagnostics.intake -[calls]-> integration.p_json_file
+  diagnostics.report -[calls]-> execution.p_errors
+  diagnostics.entry -[calls]-> conversation.p_loop_stall_log
+  diagnostics.entry -[calls]-> runtime.p_module_runner
+  diagnostics.channel -[calls]-> runtime.p_module_runner
+  diagnostics.checks -[calls]-> runtime.p_module_runner
 }
 
 views {
   view diagnostics_function of diagnostics {
     title '診断'
     include *, * -> diagnostics, diagnostics -> *
+  }
+
+  dynamic view diagnostics_report {
+    title '診断の報告を保存する'
+    diagnostics.entry -> diagnostics.channel '親からのrecord要求'
+    diagnostics.channel -> diagnostics.dispatch '閉じた操作として受付'
+    diagnostics.dispatch -> diagnostics.intake 'record'
+    diagnostics.intake -> diagnostics.report '要求文脈から集約単位'
+    diagnostics.intake -> diagnostics.rows '直列に保存'
+    diagnostics.channel <- diagnostics.dispatch '保存ACK後の行、または固定の失敗'
+  }
+
+  dynamic view diagnostics_read {
+    title '一覧と管理API'
+    bughub -> diagnostics.p_diagnostics '読み取り・resolve・reopen・注記'
+    diagnostics.intake -> diagnostics.rows '起動時に読み戻す'
+    diagnostics.intake -> diagnostics.investigations '起動時に注記を読む'
+    diagnostics.channel -> diagnostics.dispatch 'list・setStatus・setNote'
+    diagnostics.dispatch -> diagnostics.intake '同じsnapshotの一覧、または保存後の行'
+  }
+
+  dynamic view diagnostics_restart_limit {
+    title '再起動の繰り返しを記録する'
+    diagnostics.channel -> diagnostics.dispatch 'recordModuleRestartLimit'
+    diagnostics.dispatch -> diagnostics.intake '閉じたDTOの検証'
+    diagnostics.intake -> diagnostics.rows '部品ごとの1行をopenかresolvedで保存'
+  }
+
+  dynamic view diagnostics_child_exit {
+    title '部品の子の終了を記録する'
+    diagnostics.channel -> diagnostics.dispatch '親が閉じた形にした終了の報告をrecord'
+    diagnostics.dispatch -> diagnostics.intake 'record'
+    diagnostics.intake -> diagnostics.rows '部品ごとの指紋で保存'
+  }
+
+  dynamic view diagnostics_swap {
+    title '単体更新の排出と読み戻し'
+    diagnostics.entry -> diagnostics.channel '子の起動'
+    diagnostics.channel -> diagnostics.dispatch 'initialize・resume・quiesce・exit'
+    diagnostics.dispatch -> diagnostics.intake '保存の終了まで待つ'
+    diagnostics.intake -> diagnostics.rows '新しい子はrestoreで書かずに読む'
   }
 }

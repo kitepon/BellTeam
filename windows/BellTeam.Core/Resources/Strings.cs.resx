@@ -1176,14 +1176,14 @@ Práce sdílená v této místnosti
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Stará data</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Mazání a přesun starých dat</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automatizace</value></data>
-  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>Zkušební období skončilo. Přepněte na jinou AI nebo model.</value></data>
-  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Zkušební příděl na tento měsíc je vyčerpán. Přepněte na jinou AI nebo model.</value></data>
-  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Přihlášení ke Googlu vypršelo. Přihlaste se znovu v části „{0}“.</value></data>
-  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>K OpenCode ještě nejste přihlášeni. Přihlaste se v části „{0}“.</value></data>
-  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>Kredit 100 $ je vyčerpán. Přepněte na jiný model.</value></data>
-  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>Klíč pro kredit 100 $ se nepodařilo použít. Zkontrolujte nastavení klíče.</value></data>
-  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google je přetížený a teď nemohl odpovědět. Chvíli počkejte a pošlete to znovu.</value></data>
-  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Neodesláno, protože volba „Používat kredit 100 $ v OpenCode“ je vypnutá. Zapněte ji, nebo přepněte na zkušební model.</value></data>
+  <data name="OpenCodeFailure_PlanNotEligible" xml:space="preserve"><value>S tímto účtem Google nelze používat zkušební modely Ultra. Nemáte předplatné Google AI Ultra nebo zkušební doba skončila. Přepněte na model s klíčem API nebo jinou AI.</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Měsíční limit zkušební verze Ultra je vyčerpán. Přepněte na model s klíčem API nebo jinou AI.</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Platnost přihlášení ke Googlu vypršela. Google vyžaduje přihlášení každých 7 dní. Přihlaste se znovu přes „{0}“.</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>Ještě nejste přihlášeni k OpenCode. Přihlaste se přes „{0}“.</value></data>
+  <data name="OpenCodeFailure_ApiLimitUsed" xml:space="preserve"><value>Kredit nebo limit Gemini API je vyčerpán. Zkontrolujte stav v Google AI Studio nebo přepněte na jiný model.</value></data>
+  <data name="OpenCodeFailure_ApiKeyProblem" xml:space="preserve"><value>Klíč Gemini API nelze použít. Zkontrolujte ho v nastavení v části „Používat klíč Gemini API v OpenCode“.</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google je momentálně přetížený a nemohl odpovědět. Chvíli počkejte a odešlete zprávu znovu.</value></data>
+  <data name="OpenCodeFailure_ApiKeyOff" xml:space="preserve"><value>Zpráva nebyla odeslána, protože volba „Používat klíč Gemini API v OpenCode“ je vypnutá. Zapněte ji nebo přepněte na jiný model.</value></data>
   <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
   <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
   <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Nedoručeno: {0}</value></data>

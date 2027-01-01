@@ -4,19 +4,7 @@
 
 ## 予定は会話の別入口
 
-```mermaid
-flowchart LR
-  Set["予定の登録・変更"] --> Registry["Bot / RoomRegistryの予定"]
-  Registry --> Due["runDue<br/>停止/時刻/重複実行を確認"]
-  Due --> Prompt["prompt予定"]
-  Due --> Cmd["command予定"]
-  Prompt --> Direct["直接会話または部屋投稿"]
-  Cmd --> Child["短命のcommand job"]
-  Direct --> Mark["expectedRevisionで実行済みを記録"]
-  Child --> Result["commandの終了・中断"]
-  Result --> Report["失敗があれば利用者へ報告"]
-  Due --> Mark
-```
+データの流れ: `members_schedule_fire`（`diagrams show <id>`）。
 
 予定の起動とcommandの終了は別の時点。予定処理は失敗・結果不明でもその発行を消して自動再送しない。停止中は新しく発行せず、再開時には停止中に時刻を過ぎた反復予定を `prepareResume` で区切り、一回予定（`once`）は再開後に実行する（[詳細](modules/members/schedules.md#ai-stop-and-one-time-schedules)）。古いrevisionの完了で編集後の予定を上書きしない。
 
@@ -24,22 +12,7 @@ flowchart LR
 
 ## 設定を保存することと席へ反映すること
 
-```mermaid
-sequenceDiagram
-  participant Caller as 設定画面/MCP
-  participant Admin as BotAdministration
-  participant Registry as BotRegistry
-  participant Transport as 実行・設定反映
-  Caller->>Admin: 更新する設定
-  Admin->>Admin: previewと現在の実行状態を確認
-  Admin->>Registry: 設定を保存
-  Admin->>Transport: configure / 必要な切替を依頼
-  Transport-->>Admin: pending または反映結果
-  Admin-->>Caller: 保存値とconfigurationApplication
-  Note over Registry,Transport: 進行中ならターン終了後に反映
-  Transport->>Transport: 必要な停止・設定適用・対応付け
-  Transport-->>Admin: 同じ適用要求のaccepted / failedを更新
-```
+データの流れ: `execution_configuration_apply`、`execution_configuration_restart`（`diagrams show <id>`）。
 
 acceptedはCLI側の設定受付の根拠であり、モデルの内部動作を実測した意味ではない。設定だけを保存して反映済みとは扱わない。fastModeの既知未開始時の巻戻しと、失敗した同じ設定値を明示して再試行できる分岐を維持する。
 
@@ -47,23 +20,7 @@ acceptedはCLI側の設定受付の根拠であり、モデルの内部動作を
 
 ## 止める機能と状態の所有
 
-```mermaid
-flowchart TB
-  One["個別停止"] --> Admin["BotAdministration.stop"]
-  All["全体OFF"] --> Control["AiControl<br/>先に新規受付を止める"]
-  Control --> Persist["停止意図を保存"]
-  Control --> StopAll["登録されたAI作業を停止"]
-  StopAll --> Transport["transport.requestStop / interrupt"]
-  StopAll --> Commands["schedulerのcommandを中断"]
-  Admin --> Transport
-  Transport --> Job["DeliveryJobと席の停止世代"]
-  Job --> Native["Aiterm agent_stop"]
-  Native --> Receipt["nativeの停止結果"]
-  Receipt --> Job
-  Job --> Projection["止まった/停止未確認の返却"]
-  Commands --> Projection
-  Projection --> Control
-```
+データの流れ: `execution_global_stop`、`execution_member_stop`（`diagrams show <id>`）。
 
 AiControlは永続化を待つ前に新規受付を抑止する。永続化や停止確認が失敗しても、黙ってAIを再開しない。個別停止は通常nativeの `agent_stop` に接続し、`stop_sent` やsession保持を返す。停止要求を送ったことを、sessionの削除や外部副作用の取消へ読み替えない。
 
@@ -73,16 +30,7 @@ AiControlは永続化を待つ前に新規受付を抑止する。永続化や�
 
 ## Goalの操作
 
-```mermaid
-flowchart LR
-  Request["Goalの取得/変更"] --> Origin["変更はOwner由来か確認"]
-  Origin --> Target["session・launch・threadの対象を結ぶ"]
-  Target --> Contract["公開schemaとcapabilityを検証"]
-  Contract --> API["Aiterm agent_goal"]
-  API --> Readback["返却と読戻しを検証"]
-  Readback --> Confirmed["applied・acknowledged・confirmedが揃う"]
-  Readback --> Unknown["未確認を保持"]
-```
+データの流れ: `execution_goal_read`、`execution_goal_change`（`diagrams show <id>`）。
 
 参照のために席を起こさない。空のsession、古い対象、未確認のmutationを成功へ補完しない。Goalの永続状態はAiterm側が所有し、BellTeamに同じ状態の別DBを増やさない。
 

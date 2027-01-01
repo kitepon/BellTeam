@@ -401,18 +401,15 @@ Port (`src/auth-mediation/audit-log.mjs`, the only owner of the files):
 | `maintain()` | child start, first append of a new UTC day | One pass at a time: take over `audit.jsonl`, split each pending source (one stamp after another, a kept one again), then prune. Gzip writes `.gz.tmp`, fsyncs it, renames, fsyncs `audit/`, then removes the plain file; with both present the `.gz` is read and the plain one removed. While `import-STAMP.source` exists prune skips every file of that stamp; afterwards import files expire and gzip like day files. A failure leaves the files and is written to the child's stderr; the next day or start retries. |
 | `stop()` | IPC disconnect | Split and prune stop at the next chunk or file, so a module exchange never waits for them. The next start redoes an interrupted split from its source. |
 
-Existing `audit.jsonl` (split in the background; one machine per stamp):
+Existing `audit.jsonl` (split in the background, per stamp; the only saved fact is whether `import-STAMP.source` exists):
 
-```mermaid
-stateDiagram-v2
-  [*] --> Pending: audit.jsonl present, renamed to audit/import-STAMP.source
-  Pending --> Splitting: first delete every output of this stamp (.tmp, plain, .gz)
-  Splitting --> Pending: child stopped or killed
-  Splitting --> Kept: write error, disk full or counts differ; outputs deleted, source kept
-  Kept --> Splitting: next child start or first append of a new day
-  Splitting --> Verified: final files read back, lines per class add up to the source count
-  Verified --> [*]: fsync audit/, remove the source, fsync audit/
-```
+| Step of a pass | Result |
+| --- | --- |
+| `audit.jsonl` present | renamed to `audit/import-STAMP.source` |
+| a source exists | every output of this stamp (`.tmp`, plain, `.gz`) is deleted, then the split runs |
+| child stopped or killed during the split | source kept; the next start begins again |
+| write error, disk full or counts differ | outputs deleted, source kept; tried again at the next child start or first append of a new day |
+| final files read back, lines per class add up to the source count | `audit/` fsynced, source removed, `audit/` fsynced |
 
 - Split is streamed, never whole in memory. Outputs are written as `.tmp`, fsynced, renamed to `<class>-DAY.import-STAMP.jsonl` (`permanent.import-STAMP.jsonl`) and `audit/` is fsynced. DAY comes from a `time` that parses as a date, else the source's modification day. The source count is its non-empty lines; lines already past their period are counted and not written.
 - While a source exists, `read` reads it and ignores that stamp's import files, so history stays complete and is never doubled.
@@ -606,9 +603,9 @@ A failed read is not a missing registration. This applies to every request that 
 
 | Port inside the module | Contract |
 | --- | --- |
-| `opRunner(args)` (items.mjs) | Resolves to stdout. Rejects with exactly one of four fixed errors: not found, `op_timeout`, `no_token`, `op_failed`. Not found is `op`'s `"<name>" isn't an item`, matched after the unescaped closing quote; `op_timeout` is the kill at the limit (an output over 1 MiB is `op_failed`). The error carries no stderr, argument or value. |
-| `items.get(name, vault, ttl)` | `{fields, hit}`; `null` only when 1Password says the item does not exist; otherwise throws the class. Requests waiting on the same read get the same result. Neither `null` nor a failure is cached; no retry. |
-| Lab item source | A refused item name (`AUTH_LAB_ITEM_REFUSED`) is not found; no token is `no_token`. |
+| `opRunner(args)` (items.mjs) | Resolves to stdout. Rejects with exactly one of five fixed errors: not found, `op_timeout`, `no_token`, `token_unreachable`, `op_failed`. Not found is `op`'s `"<name>" isn't an item`, matched after the unescaped closing quote; `op_timeout` is the kill at the limit (an output over 1 MiB is `op_failed`). The error carries no stderr, argument or value. |
+| `items.get(name, vault, ttl)` | `{fields, hit}`, or `{fields, hit: true, stale}` from a held copy ([Held key](#held-key-while-the-token-cannot-be-read)); `null` only when 1Password says the item does not exist; otherwise throws the class. Requests waiting on the same read get the same result. Neither `null` nor a failure is cached; no retry. |
+| Lab item source | A refused item name (`AUTH_LAB_ITEM_REFUSED`) is not found; no token is `no_token`, a failed token call `token_unreachable`. |
 
 | Request | Item does not exist | Read failed (`C` = the class) |
 | --- | --- | --- |
@@ -620,6 +617,52 @@ A failed read is not a missing registration. This applies to every request that 
 
 The audit line of a failed read (except direct-entry) is `outcome: 'error'` with `op_class: C`; `class` keeps its meaning (the mail / gmail code). Outcomes, response fields and protocol v1 are unchanged. Callers see the change only through `error` where they used to see `not-registered`: the client exits 2 instead of 1, `auth serve` answers 502 instead of 403, and callers that treat `not-registered` as a refusal (call-bridge stream, APNs signing) now treat a failed read as a failure.
 
+## Held key while the token cannot be read
+
+Cause (2027-01-01): usage was busy, `secret.get` passed its 30 s limit, was reported as `no_token`, and every item past its cache period stopped working. Sakura's rule, audited by Eternity (bellteam/bug-auth-key-lost-usage-busy-20270101/a0-eternity-audit).
+
+**Two failures, told apart.** `secret.get` answered `{unavailable: true}` = `no_token` (custody holds none, or usage could not read its source). The call itself failed = `token_unreachable`, with one stderr line `{component: 'auth-mediation', event: 'TOKEN_READ_FAILED', code}`. Protocol v1 and effect shapes are unchanged. `status` answers `no-token` when the call fails (it is also the ready probe of a module exchange).
+
+**A readable key stays readable for one more period.** An item past its cache period starts (or joins) the one shared re-read and waits at most 2 s, counted from the start of that read. If the read has not succeeded by then, or failed with `no_token`, `token_unreachable`, `op_timeout` or `op_failed`, the held copy answers and the read goes on; after that, requests answer at once and keep one read running until one succeeds. The age (under twice the item's own period) is judged when the answer is given. `cache_seconds` 0 is never held. Memory only. Grant and stop are checked on every request, and a request is answered from the held copy only if no flush happened since its grant check. A one-use direct-entry release never takes a held copy.
+
+The answer to the caller still says `cache: 'hit'`; only the audit line says `cache: 'stale'`, with `op_class` = the failed read's class, or `read_running` when no read has failed yet.
+
+### Held key: states
+
+| State | Event | Next state |
+| --- | --- | --- |
+| none | read succeeds, cache period above 0 | fresh |
+| none | read fails | none (the failure is answered) |
+| fresh | get | fresh (cached fields) |
+| fresh | cache period passes | expired |
+| expired | read succeeds, period above 0 | fresh (new fields) |
+| expired | read succeeds with `cache_seconds` 0 | none |
+| expired | read still running after 2 s | expired (held answer, `stale`) |
+| expired | read fails (`no_token`, `token_unreachable`, `op_timeout`, `op_failed`) | expired (held answer, `stale`) |
+| expired | 1Password says there is no such item | none, also after a flush |
+| expired | age reaches twice the period | expired (never answered; the failure is) |
+| any | flush of this item, or of all (stop, revoke, `flush`, token set or clear) | none; a running read cannot fill it |
+| any | flush of another name (a grant command such as `sshkey x sign`) | unchanged for later requests; a request already waiting gets no held answer |
+| any | child restart | none |
+
+`token.set` and `token.clear` flush before and after the store call, so a failing or slow store cannot keep items usable.
+
+### Held key: data flow
+
+```mermaid
+flowchart LR
+  Get["items.get"] --> Fresh{"fresh?"}
+  Fresh -->|yes| Use["answer"]
+  Fresh -->|no| Read["one shared re-read: secret.get, then op item get"]
+  Read -->|ok| Keep["keep and answer"]
+  Read -->|"2 s passed, or no_token / token_unreachable / op_timeout / op_failed"| Held{"held, under twice the period, no flush since the grant check?"}
+  Held -->|yes| Use
+  Held -->|no| Fail["wait for the read, or error with op_class"]
+  Read -->|"isn't an item"| Gone["drop, not-registered"]
+```
+
+Exposure this adds (accepted by Sakura): a change made in 1Password that the module cannot see (value rotated, item deleted, read token revoked there) lets the old value be used for the length of the running read (up to 60 s) and, while reads keep failing, for at most one more period. `token.clear`, `stop`, `revoke` and `flush` end it at once.
+
 ## Waiting rules (timeouts)
 
 A request that carries a command has a deadline that follows what the caller asked for; everything else stays short. MCP `resolve`: the root call lasts `timeoutSec + 30 s` (default 600 s, at most 3600 s asked); the `seat.run` effect lasts `timeoutMs + 20 s`, and the run itself ends at `timeoutMs` (abort = `timedOut`, `truncated` true). Socket `resolve`, `admin` and `status`: 60 s; `secret.*` and `members.roots`: 30 s. A run that exceeds its own deadline answers `granted` with the run's partial output and `truncated`, never "not running". (Found 2026-11-27 from a 1800 s `auth_exec` that ended after 30 s: the fixed 30 s effect timeout and the 60 s root timeout ended the call, and the parent turned that into "not running". Long runs belong on the socket client, which runs the command itself and has no deadline of its own.) A SIGKILL of the socket client leaves its temp folder and agent behind, since nothing can run then.
@@ -630,26 +673,13 @@ A request that carries a command has a deadline that follows what the caller ask
 | --- | --- | --- | --- |
 | Policy | `state/auth-mediation/policy.json` (0600) | child (admin verbs only) | v2: `{version:2, vault, cache_seconds, admins:[botId], bots:{<botId>:{grants:[{command,cwd?,expires?}]}}, units:{<folder>:{grants:[...]}}, stopped:[command]}` |
 | Audit | `state/auth-mediation/audit/` (0700, files 0600) | child (`audit-log.mjs` only) | Append only, expired by file ([Audit retention](#audit-retention-f28-retention-decided-by-sakura-2026-12-29)). |
-| Item cache | child memory | child | `cache_seconds` (default 3600), judged at lookup; dropped on stop, revoke, flush and child restart. |
+| Item cache | child memory | child | `cache_seconds` (default 3600), judged at lookup; after it, held for one more period while the re-read is slow or failing ([Held key](#held-key-while-the-token-cannot-be-read)); dropped on stop, revoke, flush and child restart. |
 | Read token | usage secrets, module-written value (`secret-module-values/<handle>`, 0600) | usage | Replaces the two token files (container and `/home/kite/.config/bellteam-auth/op-token`). The account is limited to **reading** `開発工場・認証仲介`; the migration account stays with Sakura and is not touched by the module. |
 | Vault | 1Password `開発工場・認証仲介` (`3xxfco2wefpneyykctlkxk5q5q`), 41 items today | Sakura (store) | Read-only for the module. |
 
 ## States
 
-```mermaid
-stateDiagram-v2
-  [*] --> Starting
-  Starting --> NoToken: policy loaded, no read token
-  Starting --> Ready: policy loaded, token present
-  NoToken --> Ready: token.set
-  Ready --> NoToken: token.clear
-  Ready --> OpDegraded: item read fails (op_failed, op_timeout)
-  OpDegraded --> Ready: next miss succeeds
-  Ready --> Unavailable: child exit
-  NoToken --> Unavailable: child exit
-  OpDegraded --> Unavailable: child exit
-  Unavailable --> Starting: shared module-child-restart (1/2/4/8/16/30 s)
-```
+The child stores no status. "No token" is the answer of `secret.get` at the time of a miss, "OpDegraded" is the result of one item read; start, exit and restart belong to the shared module controller (restart after 1/2/4/8/16/30 s).
 
 One run (F22 / F25; the slot is taken before the first await and lives only in the memory of the process):
 
@@ -665,8 +695,8 @@ stateDiagram-v2
 | State | Behavior |
 | --- | --- |
 | Ready | Normal. |
-| NoToken | Cache is empty after a restart, so every miss is `error` (`no_token`); `token.set` is the exit. |
-| OpDegraded | Cached items (<= 1 h old) keep serving; misses answer `error` with `op_failed` or `op_timeout` in the audit. Exit: the next miss that succeeds. |
+| NoToken | Cache is empty after a restart, so every miss is `error` (`no_token`); `token.set` is the exit. A token that goes unreadable while the child runs leaves held items usable for one more period ([Held key](#held-key-while-the-token-cannot-be-read)); `token.set` and `token.clear` drop them. |
+| OpDegraded | Items within their cache period keep serving, and for one more period after it ([Held key](#held-key-while-the-token-cannot-be-read)); other misses answer `error` with `op_failed`, `op_timeout` or `token_unreachable` in the audit. Exit: the next miss that succeeds. |
 | Unavailable | Sockets and MCP answer "the authentication module is not running"; **no client reads 1Password itself**, so a restart loop cannot burn the account limit. Exit: the shared child lifecycle restarts it, no attempt limit. |
 
 Admin request: `Received -> Identified (admin) -> EntryChecked (grant, revoke, import only, when an entry is registered) -> Applied`, with `Refused(denied)` at either check (audited). Entry: `Unregistered -> Registered(path, sha256)` by `entry.set` (an admin; never cleared, only replaced). A changed entry program is `Registered` with a stale sha256 and every grant / revoke is refused until Rai re-registers it (`auth-admin entry-set`).

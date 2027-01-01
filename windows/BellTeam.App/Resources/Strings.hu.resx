@@ -263,6 +263,8 @@ Az értesítések leállítása is sikertelen. {0}</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Egy másik fiók hitelesítési állapota érkezett.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Másik eszköz hitelesítési állapota érkezett.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Újra hitelesíti az AI-t?</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Ellenőrizze a kezdés előtt</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Elfogadom és kezdés</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Mégse</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Hitelesítés törlése és újrakezdés</value></data>
   <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}.</value></data>

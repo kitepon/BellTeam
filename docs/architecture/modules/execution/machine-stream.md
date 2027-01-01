@@ -2,16 +2,7 @@
 
 Owner: Kiro (execution relay only). Contract and storage: [conversation machine-stream.md](../conversation/machine-stream.md) (N102, PR #2015); Aiterm side: aiterm-mcp `docs/architecture/claude-machine-stream.md` (Elegg, `stream_read` / `stream_send`, 0.70.84). Owner ruling 13: the machine seat's stream-json is passed through as data; execution routes it and interprets nothing.
 
-```mermaid
-flowchart LR
-  Seat["Claude stream-json or Codex JSON-RPC (machine seat)"] --> Read["Aiterm stream_read (long poll)"]
-  Read --> Reader["MachineStreamReaders: ONE reader per machine seat"]
-  Reader -->|"envelope {botId, session, launch_id, cursor_from, cursor_after, lines, state, harness?, current_launch_id?}"| Port["port seatStream.ingest (conversation)"]
-  Port -->|"stored: cursor_after / resync: cursor"| Reader
-  Start["seat start: wakeNow confirmed machine, or engine start with machine launch records"] --> Cur["port seatStream.cursor(botId)"] --> Reader
-  Owner["Owner answer / approval (conversation)"] -->|"bound callback"| Bound["transport.streamSendBound"] --> AitermSend["Aiterm stream_send"] --> Seat
-  Owner -->|"legacy callback"| Send["transport.streamSend"] --> AitermSend
-```
+図: `execution_machine_stream_relay`。
 
 ## Function contract
 
@@ -33,17 +24,7 @@ An engine exporting `EXECUTION_SEAT_STREAM_HARNESS_IDENTITY` accepts `ports.seat
 
 A seat launched on `remote` has no row in the body's own `pty_list`: it is listed only by its terminal's `pty_list({remote})`. The body also starts before the terminals connect (2026-12-29: execution up 06:03:13, terminal connections 06:03:40). So one read at engine start cannot cover it. The seat-view read ([remote-route.md](remote-route.md) "What stage 3 reads") already lists every terminal on every `SeatTurns` tick; its rows are the trigger. A terminal that becomes reachable is picked up by its first answered list. No new timer, event, or Aiterm call.
 
-```mermaid
-flowchart LR
-  Start["engine start / resume: resumeMachineStreams()"] --> Open["readers.open()"] --> Local["local pty_list rows"]
-  Tick["SeatTurns tick -> transport #seatTurns"] --> Rows["raw listed rows: local pty_list + RemoteRoutes.views().listed (answered terminals only)"]
-  Local --> Filter["one filter: launch record machine + botId resolves + the Bot's current main session + row not dormant"]
-  Rows --> Filter
-  Filter --> Resume["MachineStreamReaders.resume(bot, session, {harness, launchId})"]
-  Launch["launch / wake receipt"] --> Begin["MachineStreamReaders.start()"]
-  Resume -->|"no running reader, not closed, read newer than stop, launch not self-ended"| Begin
-  Begin --> Reader["reader: port.cursor(botId) -> stream_read"]
-```
+図: `execution_machine_stream_resume`。
 
 The rows are offered as listed, with or without a `turn` field (only `session_id`, `harness`, `launch_id`, `current_command` are read), before the seat view's "no data" return, and a failed offer never breaks the view. Only the Bot's current main session is offered: conversation keeps one cursor per Bot, so a second reader (the old seat of an account move) would make both resync and store lines twice.
 
@@ -100,15 +81,7 @@ Verification of the changed contact: `test/machine-stream-reader.test.mjs` (mark
 
 Owner 2026-11-20 21:1x JST: the chat is drawn from the machine data by conversation, not through Aiterm's tools. Contract: [conversation machine-stream.md](../conversation/machine-stream.md) "Display source for a machine seat" (N102). Execution keeps the mechanics and stops being a display source for a seat whose stream it reads.
 
-```mermaid
-flowchart LR
-  Seat["machine seat (claude -p)"] --> Read["stream_read"] --> Reader["MachineStreamReaders (reader running)"] --> Conv["conversation: machine_event rows (the display)"]
-  Seat --> Words["pty_observe words / transcript"]
-  Words --> Follow["followInterim"]
-  Follow -->|"reader running: kind error only"| Conv2["delivery.words"]
-  Follow -->|"no reader (fork, TUI seat, old conversation): all kinds"| Conv2
-  Words --> Mech["turn end wait, answer relay to asking Bots / forks / rooms, limit recording (unchanged)"]
-```
+図: `execution_machine_stream_display`。
 
 | Function | Rule |
 | --- | --- |

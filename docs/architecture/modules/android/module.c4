@@ -4,6 +4,7 @@ model {
     p_public = port 'public'
   }
 
+  android -[calls]-> linux.p_shared
   android -[unclassified]-> integration.p_http_sse
   android -[unclassified]-> web.p_ratchet_rules_api
   android -[unclassified]-> workspace.p_workspace_panel
