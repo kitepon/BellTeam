@@ -33,7 +33,9 @@ class Stub(BaseHTTPRequestHandler):
             if self.path == '/api/setup/start': state['phase'] = 'ready'
             return self.answer(200, {})
         if self.path == '/api/bots':
-            return self.answer(201, {'bot': {'id': 'bot-0000000a'}}) if state['phase'] == 'ready' else self.answer(401, {'error': 'SETUP_REQUIRED'})
+            # As the product: a Bot is created whether or not setup was done.
+            state['setup'].append('bot')
+            return self.answer(201, {'bot': {'id': 'bot-0000000a'}})
         state['sent'] = data['message']; self.answer(200, {'queued': True})
 
     def do_GET(self):
@@ -94,9 +96,9 @@ class PreswapTest(unittest.TestCase):
 
     def test_a_seat_is_made_on_a_fresh_install_and_again_on_one_that_is_set_up(self):
         self.assertEqual(self.lab.seat('codex'), 'bot-0000000a')
-        self.assertEqual(self.server.state['setup'], ['/api/setup/harness', '/api/setup/start'])
+        self.assertEqual(self.server.state['setup'], ['/api/setup/harness', '/api/setup/start', 'bot'], 'setup before the seat')
         self.assertEqual(self.lab.seat('codex'), 'bot-0000000a')
-        self.assertEqual(len(self.server.state['setup']), 2)
+        self.assertEqual(self.server.state['setup'][3:], ['bot'], 'no setup call on an install that is set up')
 
     def test_the_sent_message_is_not_taken_for_the_reply(self):
         self.lab.reply('bot-00000001')

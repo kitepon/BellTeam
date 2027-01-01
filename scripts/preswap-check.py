@@ -168,22 +168,20 @@ class Install:
         return sorted(names, key=lambda name: ORDER.index(name) if name in ORDER else len(ORDER))
 
     def seat(self, harness):
-        def create():
-            status, value = self.call('POST', '/api/bots', {'name': 'preswap' + secrets.token_hex(2), 'harness': harness}, timeout=240)
-            found = re.search(r'bot-[0-9a-f]{8}', json.dumps(value)) if status == 201 else None
-            return found.group(0) if found else None
-        # An install that ran this check before is set up already: its setup calls are refused and the seat is created at once.
-        found = create()
-        if found: return found
-        status, setup = self.call('GET', '/api/setup')
-        if status == 200 and (setup or {}).get('phase') == 'select_harness' and self.call('POST', '/api/setup/harness', {'harness': harness}, timeout=240)[0] != 200:
+        # Setup first, by its own state: a Bot can be created on an install that is not set up, and then never answers.
+        # An install that ran this check before reads ready, and its setup calls would be refused.
+        phase = until(lambda: (lambda status, setup: (setup or {}).get('phase') if status == 200 else None)(*self.call('GET', '/api/setup')),
+                      120, 'setup state readable', self.every)
+        if phase == 'select_harness' and self.call('POST', '/api/setup/harness', {'harness': harness}, timeout=240)[0] != 200:
             raise Failed('setup/harness refused %s' % harness)
-        # shortcut: the harness install and setup are awaited by retrying until a seat is created; upgrade when setup reports its own state.
-        started = []
-        def ready():
-            if not started and self.call('POST', '/api/setup/start', {}, timeout=240)[0] == 200: started.append(True)
-            return create()
-        return until(ready, 300, 'seat created (is the install signed in to %s?)' % harness, self.every)
+        # shortcut: the harness install is awaited by retrying setup/start; upgrade when setup reports its own state.
+        if phase != 'ready':
+            until(lambda: self.call('POST', '/api/setup/start', {}, timeout=240)[0] == 200, 300,
+                  'setup/start accepted (is the install signed in to %s?)' % harness, self.every)
+        status, value = self.call('POST', '/api/bots', {'name': 'preswap' + secrets.token_hex(2), 'harness': harness}, timeout=240)
+        found = re.search(r'bot-[0-9a-f]{8}', json.dumps(value)) if status == 201 else None
+        if not found: raise Failed('seat not created (%s %s)' % (status, json.dumps(value)[:200]))
+        return found.group(0)
 
     def reply(self, seat, seconds=420):
         """Sends one message and waits for the seat's own text. The 200 of the send only says "queued"."""
