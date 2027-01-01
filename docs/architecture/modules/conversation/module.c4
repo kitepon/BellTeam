@@ -133,6 +133,7 @@ model {
     channel = part 'Child channel contract' {
       metadata { source [
         'src/conversation-channel.mjs',
+        'src/conversation-channel.machine.json',
         'src/conversation-streams.mjs',
         'src/conversation-input.mjs',
         'src/conversation/requests.mjs',
@@ -162,11 +163,14 @@ model {
       metadata { source [
         'src/messenger.mjs',
         'src/conversation-writer.mjs',
+        'src/conversation-receipt.mjs',
+        'src/conversation-receipt.machine.json',
         'src/delivery-tracking.mjs',
         'src/direct-log-record.mjs',
         'src/reply-reference.mjs',
         'src/origin-reference.mjs',
         'src/conversation/send-gate.mjs',
+        'src/conversation/send-gate.machine.json',
         'src/durable-message-receipts.mjs',
         'src/receipt-wait.machine.json',
         'src/receipt-route.machine.json',
@@ -194,6 +198,8 @@ model {
     machine = part 'Machine seat stream' {
       metadata { source [
         'src/machine-stream.mjs',
+        'src/machine-request.machine.json',
+        'src/machine-file-index.machine.json',
         'src/machine-stream-file.mjs',
         'src/machine-display-rules.json',
         'scripts/restore-machine-stream.mjs'
@@ -246,6 +252,8 @@ model {
   conversation.machine -[calls]-> conversation.history
   conversation.messaging -[calls]-> conversation.channel
   conversation.messaging -[calls]-> diagrams.p_runner
+  conversation.channel -[calls]-> diagrams.p_runner
+  conversation.machine -[calls]-> diagrams.p_runner
   conversation.messaging -[calls]-> conversation.history
   conversation.messaging -[calls]-> conversation.rooms
   conversation.observation -[calls]-> conversation.background
