@@ -268,14 +268,6 @@ Why: a Bot must not open a secret input that the Owner cannot see. Every secret 
 
 Other rules: a secret decision is **never** linked to a chart task, never relayed to a seat (F8: it has no answer text) and answerable from every BellTeam 決裁箱 screen (Owner 2026-12-16, after he saw a mirrored card with no field): the view carries `inputMode` (`secret` = Approval Box `input_mode`), the screen draws a masked input with a show/hide toggle plus Submit and Cancel, and `POST /api/approvals/:id/answer` takes `{secret, version}` or `{secretCancelled:true, version}` (contract). The child forwards them to Approval Box `/v1/decisions/:id/answer` as `{secret, version}` or `{secret_cancelled:true, version}` in the one call that carries them: the value is in no file, log, diag record, note, idempotency cache or response, and the answered card then goes through S2 as before (`secret/take`, `secrets.submit`). `settled` rows expire after 30 days like `closed` rows. The scan reads `secrets.sync {after}` (the cursor of the last handled settled event is kept in the same file) and is bounded by the tick's own budget like F9.
 
-State machine of the mirror's row (the request's own states belong to Mika):
-
-```mermaid
-stateDiagram-v2
-  [*] --> Open: S1 pending request mirrored (card created)
-  Open --> Settled: S2 take + submit, S3 cancel in Approval Box, or S4/S5 settled in chat (card cancelled)
-  Open --> [*]: S2 lost take or 410: row becomes refile (attempt + 1), S1 files a fresh card
-  Settled --> [*]: after 30 days
-```
+The states of a mirror row are [secret.machine.json](../../../../src/approval-box-extension/secret.machine.json); the request's own states belong to Mika.
 
 Requests: **R10 Nayuta** (done: contract v0.56, bellteam-client.md: create, cancel and take on the `bellteam` session). **R11 Molly** (parent side, same PR; her files `approval-box-parent-effects.mjs` / `application-services.mjs`): the effects `secrets.sync {after}` giving `{seq, pending: [item], settled: [{seq, id, status: 'submitted' or 'cancelled'}]}` (the parent keeps the last 500 settled events from `usageAssembly.facade.secretRequests.watchLifecycle`; `pending()` gives the list), `secrets.submit {id, value}` and `secrets.cancel {id}` (`usageAssembly.capture('secrets.submit' or 'secrets.cancel', {kind:'owner'})`); `SECRET_REQUEST_CLOSED` reaches the child as the fixed code `APPROVALS_EFFECT_REFUSED`; no value in any log or error text.

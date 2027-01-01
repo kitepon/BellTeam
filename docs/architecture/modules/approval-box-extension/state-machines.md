@@ -22,25 +22,6 @@ Source: main c34e005ac. Every first version does what the code does today, mista
 | 7 | `telling.machine.json` | `toldAt` / `count` of the owner-lane telling | owner-told.json |
 | 8 | `entries.machine.json` | `inflight`, `failed` of `approval-box-entries.mjs` | memory |
 
-## 6. secret row
-
-| From | Event | To |
-|---|---|---|
-| (no row) | pending request, card created | open |
-| (no row) | card not created | (no row), next scan |
-| open | request no longer pending, card cancel 200 / 409 / 404 / 410 | settled |
-| open | cancel unreachable or 5xx | open, next scan |
-| open | answered: take 410 | refile |
-| open | answered: take other failure | open (same take again) |
-| open | taken, submit ok or refused as closed | settled |
-| open | taken, submit fails otherwise (value dropped) | refile |
-| open | card cancelled by the Owner, request cancelled or already closed | settled |
-| refile | pending request, card created with attempt + 1 | open |
-| settled, refile | 30 days | removed |
-
-- Way out: open leaves by the Owner's act or by the request ending elsewhere.
-- Restart between take and submit: the row is open, the next take answers 410 -> refile. The value is never stored.
-
 ## 7. telling (one per card key, also the `withdraw:` keys)
 
 | From | Event | To |
