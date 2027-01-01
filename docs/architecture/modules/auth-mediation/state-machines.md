@@ -17,31 +17,9 @@ Rules used (`docs/architecture/modules/diagrams/writing.md`): a module has state
 
 No machine, existing tables stay (no drawing to delete): caller sockets (activation is computed once at body start and never changes; one connection is straight-line `await` code whose position is the state), run host connection (`hello` / `stopOnly` live for one short hello-then-request exchange), repository read, Gemini key, seat browser login (nothing stored per call), audit bounded read (a loop), item cache and held key (a cache).
 
-## auth-run (one per run; used by the module child and by the run host)
+## auth-run
 
-| State | Event | Next |
-| --- | --- | --- |
-| starting | STOP | stop_requested |
-| starting | SETUP_FAILED | ended |
-| starting | SPAWNED | attached |
-| stop_requested | SETUP_FAILED (includes the refusal before spawn) | ended |
-| stop_requested | SPAWNED (the stop came between spawn and the listeners) | killing |
-| attached | STREAM_LOST (current stream), guard survive | detached |
-| attached | STREAM_LOST (current stream) | killing (hangup) |
-| attached | ATTACH | attached (old stream destroyed) |
-| attached | STOP, TIME_LIMIT, INPUT_LIMIT | killing |
-| attached, detached | CLOSED | ended |
-| detached | ATTACH | attached |
-| detached | STOP, TIME_LIMIT | killing |
-| killing | ATTACH | killing (the end frame goes to the new stream) |
-| killing | STOP, TIME_LIMIT, INPUT_LIMIT | killing (stdout resumed and SIGKILL sent again; the first reason stays) |
-| killing | STREAM_LOST (current stream) | killing (the stream is dropped, so no end frame; the reason stays) |
-| ended | ATTACH (the run ended while `attachRun` was connecting) | ended. Today's behaviour, kept by the first version: the answer is true and the new stream gets no frame and stays open. Fixed by its own bug task |
-| killing | CLOSED | ended |
-
-STREAM_LOST is sent only after checking that the lost stream is the current one: a replaced stream closes after the attach and is ignored. ATTACH is refused in `starting` and in `stop_requested`.
-
-Every non-final state is `open-ended`: the process ends it. The time limit comes from the item, so the timer stays in the code and sends TIME_LIMIT. The one-per-item and 4-counted admission stays a lookup over the live runs. `attachRun` refusing a run that "is still starting" becomes the state check (both states above). Nothing is saved; a killed child is cleaned by `sweepStaleRuns`, unchanged.
+Built: `src/auth-mediation/run.machine.json`.
 
 ## direct-entry-session (one per provider connection)
 

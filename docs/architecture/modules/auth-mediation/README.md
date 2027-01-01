@@ -681,16 +681,7 @@ A request that carries a command has a deadline that follows what the caller ask
 
 The child stores no status. "No token" is the answer of `secret.get` at the time of a miss, "OpDegraded" is the result of one item read; start, exit and restart belong to the shared module controller (restart after 1/2/4/8/16/30 s).
 
-One run (F22 / F25; the slot is taken before the first await and lives only in the memory of the process):
-
-```mermaid
-stateDiagram-v2
-  [*] --> Starting: slot reserved (item in use, counted runs take 1 of 4)
-  [*] --> [*]: refused (item in use, or 4 counted runs)
-  Starting --> Running: command spawned
-  Starting --> [*]: setup fails or stop before spawn (slot released, folder removed)
-  Running --> [*]: exit, time or input limit, hang-up, stop, process exit (slot released)
-```
+One run (F22 / F25) is the state machine `auth-run` in `src/auth-mediation/run.machine.json`, loaded by `run.mjs`; its slot is taken before the first await and lives only in the memory of the process.
 
 | State | Behavior |
 | --- | --- |
