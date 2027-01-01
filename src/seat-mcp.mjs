@@ -46,8 +46,10 @@ const FORK_CALL_KEYS = 256
 
 const INSTRUCTIONS = 'BellTeamのBot、プロフィール、アバター、予定、直接会話、ルーム、長期記憶、RAGはこのMCPで扱う。セキュリティの問題（SEC番号の所見）の一覧・詳細・登録・編集・完了・再開は、bughub_で始まる道具でBugHubへ記録する。'
 
-export async function seatCredentialMatches({ botId, sessionName, kind }, forkSeat) {
+export async function seatCredentialMatches({ botId, sessionName, kind }, forkSeat, cloneSeat = null) {
   if (typeof botId !== 'string' || typeof sessionName !== 'string') return false
+  // A clone matches only through the live registry, never by a name prefix (a long botId is hashed in the name).
+  if (kind === 'clone') return (await cloneRow(sessionName, cloneSeat))?.botId === botId
   if (kind !== 'fork') return seatCandidates(sessionName).includes(botId)
   const prefix = /^(.+)-fork-[0-9a-f]{12}$/u.exec(sessionName)?.[1]
   const candidates = seatCandidates(prefix)
@@ -74,10 +76,13 @@ export async function resolveSeatBotId(request, bots) {
 
 // SC3 (seat-clones README): a clone session resolves only through the live registry; cloneSeat = seat-clones resolveSession,
 // null when the module is absent. null answer = unresolved, a throw = 503, never a name match.
-export async function resolveCloneSeat(name, bots, cloneSeat) {
-  let found
-  try { found = await cloneSeat?.(name) ?? null }
+async function cloneRow(name, cloneSeat) {
+  try { return await cloneSeat?.(name) ?? null }
   catch { throw Object.assign(new Error('SEAT_CLONES_UNAVAILABLE'), { code: 'SEAT_CLONES_UNAVAILABLE', status: 503 }) }
+}
+
+export async function resolveCloneSeat(name, bots, cloneSeat) {
+  const found = await cloneRow(name, cloneSeat)
   const botId = found ? await memberId(found.botId, bots) : null
   return botId ? { botId, clone: { cloneId: found.cloneId, cloneNumber: found.cloneNumber, sessionName: name, taskKeys: found.taskKeys, cloneDir: found.cloneDir } } : null
 }
@@ -131,7 +136,7 @@ async function judgeRatchet(request, response, url, evaluate, { botId, sessionNa
 
 // LAN seat MCP on the public listener (remote-seat-ingress.md RS05-RS07). The seat name comes from the
 // credential binding, never from the caller's headers; the launch header stays today's runtime claim.
-export function createRemoteSeatIngress({ credentials, bots, seatMcp, userTools = null, evaluate = evaluateRemote }) {
+export function createRemoteSeatIngress({ credentials, bots, seatMcp, userTools = null, evaluate = evaluateRemote, cloneSeat = null }) {
   const seatKey = SEAT_HEADER.toLowerCase()
   return async (request, response, url) => {
     const binding = await credentials.verify(request.headers.authorization)
@@ -150,7 +155,7 @@ export function createRemoteSeatIngress({ credentials, bots, seatMcp, userTools 
       return seatMcp()(request, response, new URL(`${path}${url.search}`, url), { botId: binding.botId })
     }
     let from
-    try { from = await resolveSeatBotId(request, bots) }
+    try { from = binding.kind === 'clone' ? (await resolveCloneSeat(binding.sessionName, bots, cloneSeat))?.botId : await resolveSeatBotId(request, bots) }
     catch (error) { return reply(response, error.status ?? 503, { error: error.code ?? 'MEMBERS_UNAVAILABLE' }) }
     if (from !== binding.botId) return reply(response, 400, { error: 'BELLTEAM_SEAT_UNRESOLVED' })
     if (ratchet) return judgeRatchet(request, response, url, evaluate, binding)

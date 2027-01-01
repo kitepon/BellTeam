@@ -474,7 +474,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const bindSeatMcpCallCount = read => { seatMcpCallCount = read }
   const seatCredential = Object.freeze({
     async issue({ botId, sessionName, terminalId, kind = 'main' }) {
-      if (!await seatCredentialMatches({ botId, sessionName, kind }, name => transport.forkSeat?.(name)))
+      if (!await seatCredentialMatches({ botId, sessionName, kind }, name => transport.forkSeat?.(name), name => seatClones?.resolveSession({ sessionName: name })))
         throw Object.assign(new Error('SEAT_CREDENTIAL_INVALID'), { code: 'SEAT_CREDENTIAL_INVALID', status: 400 })
       if (!terminals) throw TERMINALS_UNAVAILABLE()
       const terminal = await terminals.registry.get(terminalId)
