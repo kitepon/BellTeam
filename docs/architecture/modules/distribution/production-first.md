@@ -18,7 +18,7 @@ The Owner allowed the automatic build on each main merge, for the developer repo
 
 ## A module goes alone
 
-`developer-channel.yml` builds, per main merge, each component whose packaged files differ from the commit of its row in the newest candidate catalog, and `publish-update-catalog.yml` replaces only those rows and signs. No catalog pull request waits. One run builds at a time and one catalog comes out of it, so parts of one merge appear together (a module waits for a Body built from the same merge, not for other merges' trains). A failed build keeps its row and is built again by the next merge. A component without a row yet is added by hand.
+`developer-channel.yml` builds, per main merge, each component whose packaged files differ from the commit of its row in the newest candidate catalog, and `publish-update-catalog.yml` replaces only those rows and signs. No catalog pull request waits. One run builds at a time and one catalog comes out of it, so parts of one merge appear together (a module waits for a Body built from the same merge, not for other merges' trains). A failed build keeps its row and is built again by the next merge; when the merge changed the modules' file lists (`scripts/web_gateway_artifact.py`, carried by the image) and no new Body was built, nothing is published. A component without a row yet is added by hand.
 
 ## Promotion
 

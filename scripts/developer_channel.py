@@ -142,12 +142,20 @@ def dated(catalog, now):
                 expiresAt=(now + timedelta(days=7)).strftime('%Y-%m-%dT%H:%M:%SZ'))
 
 
+def hold(base, built, source):
+    """The image carries the modules' file lists: a module packaged with changed lists needs an image that has them,
+    so without a new Body those merges' modules wait for the next merge, which builds both again."""
+    old = rows_of(base, 'container')[0]['sourceCommit']
+    return 'container' not in built and bool(run('git', 'diff', '--name-only', old, source, '--', 'scripts/web_gateway_artifact.py').strip())
+
+
 def compose(artifacts):
     source = os.environ['SOURCE']
     # A part whose build failed keeps its current row; the next merge builds it again.
     built = [name for name, job in json.loads(os.environ['BUILT']).items() if name != 'plan' and job['result'] == 'success']
     require(built, 'DEVELOPER_NOTHING_BUILT')
     base = newest_candidate()
+    require(not hold(base, built, source), 'DEVELOPER_MODULES_NEED_NEW_BODY')
     public = release_catalog(run('gh', 'api', f'repos/{REPOSITORY}/releases/latest', '--jq', '.tag_name').strip())
     tag = datetime.now(timezone.utc).strftime('updates-%Y%m%dT%H%M%SZ')
     assets = []

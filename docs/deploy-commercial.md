@@ -14,16 +14,17 @@
 
 - いまの開発者用カタログの各行が作られた commit と比べ、中身が変わった部品（本体と各部品）だけを作る。比べる対象は、部品を作る側のファイル一覧そのもの（`scripts/developer_channel.py`）。
 - 作れた部品の行だけを差し替えて署名し、先行公開する。失敗した部品は前の行のままで、次の取り込みでもう一度作る。試験・承認・待ち時間は置かない（本体 image の作成 workflow が持つ試験はそのまま通る）。カタログ用の pull request は作らない。
+- ただし、部品の収録ファイル一覧（`scripts/web_gateway_artifact.py`）が変わった取り込みは、その一覧を持つ本体と一緒でなければ部品を出さない。本体の作成が失敗した時は何も公開せず、次の取り込みで両方を作り直す。利用する側は従来どおり本体を先に更新する。
 - 実行は一度に一つ。待っている間に次の取り込みが重なったら、最新の一つだけが動く。
 - 利用者向けの変更内容は、commit の末尾に `Release-Note: <日本語の一文>` を書いた行が、本番用の版より後の分だけ集まる。一つも無い部品は「内部の改良です。」になる。昇格は署名済みの資材をそのまま出すので、後から文面は直せない。
 - 新しい部品の行は自動では増えない。増やす時は従来どおり、読める本体を先に出してから手で追加する。
 
 ### 本番用への昇格（手で始める、1 日 1 回）
 
-開発者用で動かして確認した先行公開の tag を指定して実行する。最新でなく、少し前の版でもよい。
+開発者用で動かして確認した先行公開の tag と、昇格前の確認の記録先を指定して実行する。最新でなく、少し前の版でもよい。
 
 ```sh
-gh workflow run publish-update-catalog.yml --repo kitepon/BellTeam --ref main -f promote_tag=updates-YYYYMMDDTHHMMSSZ
+gh workflow run promote-update-catalog.yml --repo kitepon/BellTeam --ref main -f promote_tag=updates-YYYYMMDDTHHMMSSZ -f result=<記録先>
 ```
 
 作り直しも署名し直しもしない。資材の署名を確かめ、本体 image の `latest` / `preview` をそのカタログの digest へ向け、公開対象を安定版の条件で確かめてから、同じ release を Latest にする。いまの Latest より古い tag は、導入済みの更新側が拒むので止まる。途中で失敗したら同じ tag でやり直す。カタログは作成から 7 日で期限切れになる。

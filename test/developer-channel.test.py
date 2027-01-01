@@ -72,6 +72,14 @@ class DeveloperChannel(unittest.TestCase):
         self.assertEqual(rows['container']['changes'], [NOTICE, '新しい変更'])
         self.assertEqual(rows['lattice']['compatibility']['stateCompatibility'], dict(state='next'))
 
+    def test_changed_file_lists_keep_modules_with_their_body(self):
+        base = dict(releases=[dict(componentId='container', sourceCommit=OLD)])
+        with patch.object(channel, 'run', lambda *args: 'scripts/web_gateway_artifact.py\n'):
+            self.assertTrue(channel.hold(base, ['lattice'], NEW))
+            self.assertFalse(channel.hold(base, ['lattice', 'container'], NEW))
+        with patch.object(channel, 'run', lambda *args: ''):
+            self.assertFalse(channel.hold(base, ['lattice'], NEW))
+
     def test_notes_cover_everything_since_the_public_version(self):
         public, unreleased = dict(versionId='1', changes=['公開済み']), dict(versionId='2', changes=['未公開', channel.PLAIN])
         self.assertEqual(channel.changes('usage', unreleased, public, ['今回'], '2027-01-02'), ['今回', '未公開'])

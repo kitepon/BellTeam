@@ -115,8 +115,8 @@ def verify_conversation_release(release):
             manifest, _ = check_archive(a, release['sourceCommit'], release['platform']['arch'], component='conversation', state=state)
         validate_conversation_archive(release, manifest, state)
 
-def main():
-    raw = Path('config/update-catalog.json').read_bytes()
+def main(path='config/update-catalog.json'):
+    raw = Path(path).read_bytes()
     require(len(raw) <= MAX_CATALOG)
     catalog = validate_catalog(strict_json(raw), strict=True)
     token = None
@@ -160,4 +160,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    main(*sys.argv[1:2])
