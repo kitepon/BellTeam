@@ -72,3 +72,7 @@ Data flow after this change (install side only):
 | `container-update-host.execute_module_installer` | installer exit + last stderr line | non-zero exit -> `Failure(<installer code>)` (e.g. `USAGE_INSTALL_FAILED`), else `HOST_MODULE_INSTALL_FAILED`; no longer the generic HOST_UPDATE_EXECUTION_FAILED |
 
 `validate_manifest` with an explicit `state` now raises `MODULE_STATE_INCOMPATIBLE` on inequality. Members/conversation keep their contract() literals (no JS check at install). Packaging keeps the publish-time literal == source export check (MODULE_SOURCE_STATE_INCOMPATIBLE): a stale literal now fails loudly at publish, never silently at production install. No state file, catalog, migration or privilege changes.
+
+## Packaging holds no state
+
+Stateless: each packaging run reads one commit, installs the locked dependencies in a temporary directory, writes one archive and keeps nothing that decides a later run. State of the installed module belongs to the module itself.
