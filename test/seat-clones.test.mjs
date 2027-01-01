@@ -234,6 +234,25 @@ test('finished work is merged into the checked-out branch; unverified, uncommitt
   assert.equal((await main.run()).worktrees[0].outcome, 'left')
 })
 
+test("a repository outside the member's project is merged; one inside another member's project is left and says so", async t => {
+  const dir = await temp(t)
+  const run = async (place, cloneId) => {
+    await mkdir(join(dir, place), { recursive: true })
+    const repo = await repository(join(dir, place))
+    sh(repo, 'checkout', '-q', '-b', 'feature')
+    const cloneDir = join(dir, 'bots', 'bot-a', 'work', '.clones', cloneId)
+    await createWorkspace(cloneDir, 'task')
+    const made = await addWorktree(cloneDir, repo)
+    await change(made.worktreePath, 'w\n', 'work')
+    return (await integrate(cloneDir, { manifest: await capture(cloneDir), merge: true })).worktrees[0]
+  }
+  assert.equal((await run('Developer', 'o1')).outcome, 'merged')
+  const other = await run(join('bots', 'bot-b'), 'o2')
+  assert.equal(other.outcome, 'left')
+  assert.match(other.reason, /another member's project/u)
+  assert.equal(sh(join(dir, 'bots', 'bot-b', 'repo'), 'show', 'feature:a.txt'), 'a\n')
+})
+
 test('a conflict or an overlap with uncommitted files changes nothing in the tree; a free branch is merged by ref', async t => {
   const conflict = await work(t)
   await change(conflict.made.worktreePath, 'clone\n', 'clone')
