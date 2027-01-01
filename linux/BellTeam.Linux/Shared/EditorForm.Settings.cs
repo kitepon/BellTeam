@@ -55,7 +55,7 @@ public abstract partial class EditorFormView
     internal static ComboBox Popup(string label, IEnumerable<FormOption> options, string? selected)
     {
         var items = options.ToArray();
-        var combo = new ComboBox { ItemsSource = items, SelectedItem = items.FirstOrDefault(item => item.Id == selected), FontSize = 13, Padding = new Thickness(10, 5), MinWidth = 140, MaxWidth = 360, ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<FormOption>((option, _) => new TextBlock { Text = option?.Label }) };
+        var combo = new ComboBox { ItemsSource = items, SelectedItem = items.FirstOrDefault(item => item.Id == selected), FontSize = 13, Padding = new Thickness(10, 5), MinWidth = 140, MaxWidth = 360, ItemTemplate = FormUi.OptionText };
         AutomationProperties.SetName(combo, label); return combo;
     }
     // Mac Form multi-line field: the caption above, up to seven lines of text.

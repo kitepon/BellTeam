@@ -105,7 +105,7 @@ internal sealed class FormPopup : ComboBox
     public FormPopup(FormOption[] options, string? selected)
     {
         this.options = options; ItemsSource = options;
-        ItemTemplate = new FuncDataTemplate<FormOption>((option, _) => new TextBlock { Text = option?.Label ?? "", FontSize = 13 });
+        ItemTemplate = FormUi.OptionText;
         SelectedId = selected;
     }
     protected override Type StyleKeyOverride => typeof(ComboBox);

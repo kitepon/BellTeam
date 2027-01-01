@@ -30,6 +30,7 @@ internal sealed class GuidedAuthPanel : StackPanel
         this.open = open; this.respond = respond; this.sendText = sendText; this.fail = fail;
         live = new(sendText, sendKey);
         disclosure = new Expander { Header = new TextBlock { Text = LinuxStrings.GuidedAuth_TerminalDisclosure, FontSize = 13, TextWrapping = TextWrapping.Wrap }, Content = live, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Name = "auth-terminal-disclosure" };
+        code.TextWrapping = TextWrapping.Wrap;   // the prompt for a whole address is longer than a phone's box
         code.TextChanged += (_, _) => UpdateSubmit();
     }
 
