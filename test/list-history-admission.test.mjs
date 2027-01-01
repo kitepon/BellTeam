@@ -29,7 +29,7 @@ function harness() {
 function roomRequest(rooms, sources) {
   const response = { writeHead(status) { this.status = status }, end(body) { this.body = JSON.parse(body) } }
   const api = createRoomApi({ rooms, sources })
-  return { response, run: () => api({ method: 'GET' }, response, new URL('http://fixture/api/rooms')) }
+  return { response, run: () => api({ method: 'GET', headers: {} }, response, new URL('http://fixture/api/rooms')) }
 }
 
 test('17 Bot histories use actual assembly and logical8 without overlapping root completions', async () => {

@@ -70,7 +70,7 @@ Measured (603k-record synthetic log, 225 MB, 301k Refs; first read of one Bot's 
 
 The only refusal is `MESSAGE_LOG_INVALID` from a body that moved, and it leaves by itself on the next `snapshot()`: a replaced / shortened file resets the index.
 
-A bad line refuses nothing (removed 2026-12-30: one line kept `durableQueued` / `durableOf` refusing for every Bot, across restarts, with no self-exit). What the refusal was for, not sending a message twice, holds without it: every append, the `dispatching` claim included, is fsynced before dispatch begins, so the zeros of a host stop cannot hide a claim. The writer adds an LF before a record when the file does not end with one, so a crash fragment stays alone on its line and the next good row is read ([log-append.md](log-append.md)); the reader does not restore a row joined by other damage.
+A bad line refuses nothing (removed 2026-12-30: one line kept `durableQueued` / `durableOf` refusing for every Bot, across restarts, with no self-exit). What the refusal was for, not sending a message twice, holds without it: every message and delivery status, the `dispatching` claim included, is fsynced before dispatch begins, so the zeros of a host stop cannot hide a claim. The writer adds an LF before a record when the file does not end with one, so a crash fragment stays alone on its line and the next good row is read ([log-append.md](log-append.md)); the reader does not restore a row joined by other damage.
 
 ## list_messages peer and since (2026-12-17, t02a D2)
 

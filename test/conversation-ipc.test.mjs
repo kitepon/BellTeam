@@ -746,7 +746,7 @@ test('parent HTTP page joins captured usage cards through real fork IPC and leav
     ownerQuestions: { timelineView: () => new TimelineIndex([question]) }, ownerSecretGuide: async () => ({ url: 'https://example.test/guide' }) })
   const api = createBotConversationApi({ bots: new Map([[botId, h.fixture.bots[0]]]), messagePage: views.messagePage })
   const response = { writeHead(status) { this.status = status }, end(body) { this.body = JSON.parse(body) } }
-  await api({ method: 'GET' }, response, new URL(`http://fixture/api/bots/${botId}/messages?limit=3`))
+  await api({ method: 'GET', headers: {} }, response, new URL(`http://fixture/api/bots/${botId}/messages?limit=3`))
   assert.equal(response.status, 200); assert.deepEqual(response.body.items.map(row => row.message), ['body-39', secret.message, question.message])
   assert.equal(response.body.remaining_before, 39); assert.equal(response.body.has_more, true)
   assert.equal(response.body.items[1].secret_request.ownerGuide.url, 'https://example.test/guide')
