@@ -271,11 +271,11 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     return false
   }
   const issue = async (effect, batch, step, action) => {
-    const invocationId = randomUUID()
+    const invocationId = randomUUID(), sentAt = step.issuedAt
     step.invocations.push(invocationId); step.issuedAt = now()
     await saveOps() // before the send: a crash after this line observes, never writes blind
     try { await effect('lattice.ownerTask', { projectId: action.projectId, args: action.args, input: action.input ?? null, operationId: step.operationId, invocationId }) } catch (error) {
-      if (error?.code === 'APPROVALS_NOT_DISPATCHED') { step.invocations.pop(); delete step.issuedAt; await saveOps() } // the parent proved zero sends: the same operation may go again
+      if (error?.code === 'APPROVALS_NOT_DISPATCHED') { step.invocations.pop(); step.issuedAt = sentAt; await saveOps() } // the parent proved zero sends: the same operation may go again
       else if (error?.code === 'APPROVALS_EFFECT_REFUSED') await dropStep(batch, step)
       throw error
     }
