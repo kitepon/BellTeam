@@ -1061,6 +1061,22 @@ struct LatticeStructure: Equatable {
 // MARK: Edges
 
 /// 辺は前の札の右中央から後ろの札の左中央への滑らかな曲線。
+/// The line layer's tiles: one Canvas over a certain height draws nothing, so the board is drawn in pieces (lattice-chart.md).
+struct LatticeTile: Identifiable, Equatable {
+    static let side: CGFloat = 2048
+    let column: Int, row: Int
+    let rect: CGRect
+    var id: [Int] { [column, row] }
+
+    static func covering(_ size: CGSize) -> [LatticeTile] {
+        stride(from: 0, to: size.height, by: side).enumerated().flatMap { row, y in
+            stride(from: 0, to: size.width, by: side).enumerated().map { column, x in
+                LatticeTile(column: column, row: row, rect: CGRect(x: x, y: y, width: min(side, size.width - x), height: min(side, size.height - y)))
+            }
+        }
+    }
+}
+
 struct LatticeCurve: Equatable {
     let p0: CGPoint, p1: CGPoint, p2: CGPoint, p3: CGPoint
 
@@ -1077,6 +1093,12 @@ struct LatticeCurve: Equatable {
         path.move(to: p0)
         path.addCurve(to: p3, control1: p1, control2: p2)
         return path
+    }
+
+    /// Holds the curve (inside its control points), its stroke and its arrow head.
+    var box: CGRect {
+        let x = min(p0.x, p2.x), y = min(p0.y, p3.y)
+        return CGRect(x: x, y: y, width: max(p1.x, p3.x) - x, height: max(p0.y, p3.y) - y).insetBy(dx: -8, dy: -8)
     }
 
     func point(_ t: CGFloat) -> CGPoint {
