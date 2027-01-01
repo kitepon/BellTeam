@@ -18,6 +18,8 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
     private readonly SetupApi api;
     private readonly Func<SetupState, Task> ready;
     private readonly Action changeServer;
+    private readonly Func<string, Task>? saveKey;
+    private readonly TextBox apiKey = new() { PasswordChar = '•', Padding = new Thickness(10, 8), FontSize = 16 };
     private readonly CancellationToken lifetime;
     private readonly StackPanel column = new();
     private readonly GuidedAuthPanel guided;
@@ -33,26 +35,28 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
     public string? ErrorText => writeError ?? readError;
     public bool Polling => timer.IsEnabled;
     public bool Busy => busy;
-    public OnboardingView(SetupApi api, SetupState initial, Func<SetupState, Task> ready, Action changeServer, CancellationToken lifetime = default)
+    public OnboardingView(SetupApi api, SetupState initial, Func<SetupState, Task> ready, Action changeServer, CancellationToken lifetime = default, Func<string, Task>? saveKey = null)
     {
         this.api = api; state = initial;
-        guided = new(address => MacUi.OpenUrl(address, Fail), (ui, response) => _ = RespondAsync(ui, response), SendText, SendKey, Fail); this.ready = ready; this.changeServer = changeServer; this.lifetime = lifetime;
+        guided = new(address => MacUi.OpenUrl(address, Fail), (ui, response) => _ = RespondAsync(ui, response), SendText, SendKey, Fail); this.ready = ready; this.saveKey = saveKey; this.changeServer = changeServer; this.lifetime = lifetime;
         Children.Add(Scroll(column, 560, new Thickness(28, 56, 28, 28)));
         AttachedToVisualTree += (_, _) => { window = OwnerWindow.Of(this); if (window is not null) window.Deactivated += Deactivated; };
-        DetachedFromVisualTree += (_, _) => { if (window is not null) window.Deactivated -= Deactivated; window = null; guided.Clear(); };
+        DetachedFromVisualTree += (_, _) => { if (window is not null) window.Deactivated -= Deactivated; window = null; ClearSecrets(); };
         // Mac: polls only while the app is active; the Linux window is the app.
         timer.Tick += async (_, _) => { if (OwnerWindow.IsActive(this)) await PollAsync(); };
         Render(); UpdatePolling();
     }
     // The pasted code leaves the field as soon as the window loses focus.
-    private void Deactivated(object? sender, EventArgs args) => guided.Clear();
+    private void Deactivated(object? sender, EventArgs args) => ClearSecrets();
+    private void ClearSecrets() { guided.Clear(); apiKey.Text = ""; }
     private void Fail(string message) { writeError = message; Render(); }
-    public void Dispose() { disposed = true; timer.Stop(); guided.Clear(); if (window is not null) window.Deactivated -= Deactivated; window = null; }
+    public void Dispose() { disposed = true; timer.Stop(); ClearSecrets(); if (window is not null) window.Deactivated -= Deactivated; window = null; }
     private bool Locked => busy || needsRefresh || ErrorText is not null;
 
     private void Render()
     {
         (guided.Parent as Panel)?.Children.Remove(guided);
+        (apiKey.Parent as Panel)?.Children.Remove(apiKey);
         column.Children.Clear();
         if (state.Phase == "select_harness")
         {
@@ -76,8 +80,14 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
                 if (auth.Status == "authenticated") column.Children.Add(Completion());
                 else
                 {
-                    if (Lead(auth) is { } lead) column.Children.Add(Wrapped(lead, 13, BellTheme.Muted));
-                    guided.Margin = new Thickness(0, 18, 0, 0); guided.Update(auth, !Locked, !needsRefresh); column.Children.Add(guided);
+                    guided.PastesAddress = state.Harness == SeatControlApi.OpenCodeId;
+                    // On "blocked" the two ways replace the server's sentence, which speaks to apps without them; on "failed" the reason stays above.
+                    if (!(state.OffersTerms && auth.Status == "blocked"))
+                    {
+                        if (Lead(auth) is { } lead && !(guided.PastesAddress && auth.AuthUi?.Stage == "paste_code")) column.Children.Add(Wrapped(lead, 13, BellTheme.Muted));
+                        guided.Margin = new Thickness(0, 18, 0, 0); guided.Update(auth, !Locked, !needsRefresh); column.Children.Add(guided);
+                    }
+                    if (state.OffersTerms) { column.Children.Add(KeyWay()); column.Children.Add(TrialWay()); }
                 }
             }
             var refresh = MacUi.Bordered(LinuxStrings.OnboardingView_Render_5, () => _ = RefreshAsync()); refresh.IsEnabled = !busy; refresh.Margin = new Thickness(0, 22, 0, 0); column.Children.Add(refresh);
@@ -109,6 +119,29 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
         if (install.CanPress) { var press = MacUi.Prominent(install.ButtonLabel, () => _ = InstallAsync()); press.IsEnabled = !Locked; press.Name = "harness-install"; box.Children.Add(press); }
         var card = MacUi.Card(box, new Thickness(18)); card.Margin = new Thickness(0, 22, 0, 0); return card;
     }
+    // usage/opencode-setup.md: an API key, or agree to the trial's terms and sign in.
+    private Control KeyWay()
+    {
+        var box = new StackPanel { Spacing = 12 };
+        box.Children.Add(Wrapped(LinuxStrings.OnboardingView_OpenCodeKey, 15, BellTheme.Ink, FontWeight.Bold, 0));
+        AutomationProperties.SetName(apiKey, LinuxStrings.OnboardingView_OpenCodeKey); box.Children.Add(apiKey);
+        var save = MacUi.Prominent(LinuxStrings.EditorForm_SaveLabel_1, () => _ = SaveKeyAsync()); save.IsEnabled = !Locked && saveKey is not null; save.Name = "setup-save-key"; box.Children.Add(save);
+        var card = MacUi.Card(box, new Thickness(18)); card.Margin = new Thickness(0, 22, 0, 0); return card;
+    }
+    private Control TrialWay()
+    {
+        var box = new StackPanel { Spacing = 12 };
+        box.Children.Add(Wrapped(state.StartTerms!, 13, BellTheme.Ink, top: 0));
+        var agree = MacUi.Bordered(LinuxStrings.HarnessAuthentication_TermsAgree, () => _ = PerformAsync(async () => Accept(await api.AgreeAndStartSignInAsync(lifetime)))); agree.IsEnabled = !Locked; agree.Name = "setup-agree-start"; box.Children.Add(agree);
+        var card = MacUi.Card(box, new Thickness(18)); card.Margin = new Thickness(0, 22, 0, 0); return card;
+    }
+    private Task SaveKeyAsync()
+    {
+        var key = (apiKey.Text ?? "").Trim();
+        if (key.Length == 0 || saveKey is null) return Task.CompletedTask;
+        apiKey.Text = "";
+        return PerformAsync(async () => { await saveKey(key); Accept(await api.StatusAsync(lifetime)); });
+    }
     private Control Completion()
     {
         var box = new StackPanel { Spacing = 12 };
@@ -130,7 +163,7 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
     private static string? Cue(string id) => id switch
     {
         "claude" => LinuxStrings.OnboardingView_CueClaude, "codex" => LinuxStrings.OnboardingView_CueCodex, "grok" => LinuxStrings.OnboardingView_CueGrok,
-        "cursor" => LinuxStrings.OnboardingView_CueCursor, "antigravity" => LinuxStrings.OnboardingView_CueAntigravity, _ => null
+        "cursor" => LinuxStrings.OnboardingView_CueCursor, "opencode" => LinuxStrings.OnboardingView_CueOpenCode, "antigravity" => LinuxStrings.OnboardingView_CueAntigravity, _ => null
     };
     private Button HarnessCard(HarnessOption harness)
     {

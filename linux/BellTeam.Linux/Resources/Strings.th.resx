@@ -768,7 +768,7 @@
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>กำลังดึงสถานะที่นั่ง…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>เซิร์ฟเวอร์ MCP ของที่นั่ง</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>การตั้งค่าโมเดลของ {0}</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok ไม่รองรับโหมด Plan</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0} ไม่รองรับโหมด Plan</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>เชื่อมต่อใหม่</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>อัปเดต</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>บันทึก</value></data>
@@ -1221,6 +1221,8 @@
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (บัญชี xAI หรือ API)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (บัญชี Cursor)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (แนะนำบัญชี Google สำหรับ AI โดยเฉพาะ)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (คีย์ API ของ Google Gemini หรือทดลองใช้แพ็กเกจ Google AI)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>คีย์ API ของ Gemini</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>โปรดตรวจสอบบัญชี Google สำหรับ Antigravity</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>แนะนำให้แยกจากบัญชี Google ที่ใช้ประจำ และเข้าสู่ระบบด้วยบัญชี Google สำหรับ Antigravity โดยเฉพาะ ต้องการดำเนินการต่อหรือไม่?</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>กำลังเตรียมเครื่องมือทางการ… (ครั้งแรกใช้เวลาประมาณ 20–30 วินาที)</value></data>

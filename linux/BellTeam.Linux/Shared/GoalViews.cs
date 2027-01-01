@@ -88,6 +88,7 @@ internal static class GoalCard
                     Add(GoalUi.Selectable(goal.Objective, 16));
                     Add(GoalUi.Text(goal.UsageText, 13, muted));
                 }
+                if (goal.IsPaused && goal.ReasonText is { } reason) Add(GoalUi.Text(reason, 13, muted));
             }
             if (snapshot.HistoryText is { } history) Add(GoalUi.Text(history, 13, muted));
             if (snapshot.ObservedText is { } observed) Add(GoalUi.Text(observed, 13, muted));

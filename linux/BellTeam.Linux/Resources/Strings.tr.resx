@@ -768,7 +768,7 @@ Bildirimleri kapatma işlemi de tamamlanamadı. {0}</value></data>
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>Koltuk durumu alınıyor…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>Koltuğun MCP sunucuları</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>{0} model ayarları</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok, Plan modunu desteklemiyor.</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0}, Plan modunu desteklemiyor.</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>Yeniden bağlan</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>Yenile</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>Kaydet</value></data>
@@ -1221,6 +1221,8 @@ Bunu kurmak istiyorum</value></data>
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI hesabı veya API)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor hesabı)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (AI için ayrı bir Google hesabı önerilir)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (Google Gemini API anahtarı veya Google AI planı denemesi)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Gemini API anahtarı</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Antigravity için Google hesabınızı kontrol edin</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Normal Google hesabınızdan ayrı, yalnızca Antigravity için bir Google hesabıyla oturum açmanızı öneririz. Devam edilsin mi?</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Resmi araç hazırlanıyor… (ilk sefer 20–30 saniye sürebilir)</value></data>

@@ -753,7 +753,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
             StartupPhase.Setup => new ServerSetupView(ConnectToAddress, ShowServerGuide, model.Server),
             StartupPhase.SignIn => SignInView(),
             StartupPhase.Paywall => new PaywallView(() => _ = ConnectAsync(model.Server), OpenConnectionSettings),
-            _ => new OnboardingView(new SetupApi(model.Management.Api), setup!, CompleteOnboardingAsync, OpenConnectionSettings, model.ConnectionToken)
+            _ => new OnboardingView(new SetupApi(model.Management.Api), setup!, CompleteOnboardingAsync, OpenConnectionSettings, model.ConnectionToken, key => model.Planning.SaveFeatureAsync("openCodeCredit", true, new() { ["apiKey"] = key }, model.ConnectionToken))
         };
         startupHost.IsVisible = phase != StartupPhase.Ready;
     }

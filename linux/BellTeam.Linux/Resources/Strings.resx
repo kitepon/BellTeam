@@ -768,7 +768,7 @@
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>席の状態を取得中…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>席の MCP サーバー</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>{0} のモデル設定</value><comment>{0} = member name;</comment></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok は Plan モードに対応していません。</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0} は Plan モードに対応していません。</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>再接続</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>更新</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>保存</value></data>
@@ -1221,6 +1221,8 @@
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI（xAI アカウントまたは API）</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI（Cursor アカウント）</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity（AI専用のGoogleアカウントを推奨）</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode（Google の Gemini APIキー、または Google AIプランの試用）</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Gemini APIキー</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Antigravity用のGoogleアカウントを確認してください</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>普段お使いのGoogleアカウントと分け、Antigravity専用のGoogleアカウントでログインすることをおすすめします。このまま進みますか？</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>公式ツールを準備しています…（初回は20〜30秒ほどかかります）</value></data>

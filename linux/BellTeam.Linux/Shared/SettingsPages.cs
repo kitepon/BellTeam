@@ -223,7 +223,7 @@ public sealed partial class SettingsWindow
                 list.Children.Add(row);
                 states.Add(ready);
             }
-            foreach (var (id, name) in RateLimitFallback.Harnesses.Where(item => !harnesses.Any(harness => harness.Id == item.Id)))
+            foreach (var (id, name, _) in workspace.Harnesses.Choices(HarnessList.FallbackTarget, RateLimitFallback.Harnesses, null).Where(item => !harnesses.Any(harness => harness.Id == item.Id)))
             {
                 var slots = snapshot?.FindHarness(id)?.Slots.Where(slot => slot.Limits.Length != 0).ToArray() ?? [];
                 if (slots.Length == 0) continue;
@@ -407,8 +407,9 @@ public sealed partial class SettingsWindow
         var token = lifetime?.Token ?? Token;
         var form = NewPage(null, scroll: false); ShowSubPage(LinuxStrings.SettingsEditors_RefreshRows_1, new ScrollViewer { Content = form, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, Reopen);
         var record = first; var catalog = new Dictionary<string, HarnessModels>();
-        string harness = record.Selection?.Harness ?? "codex", model = record.Selection?.Model ?? "", effort = record.Selection?.ReasoningEffort ?? "";
-        string? savedText = null, errorText = null; var loading = true; var saving = false;
+        var offered = workspace.Harnesses.Choices(HarnessList.Background, BackgroundAgentChoices.Harnesses, null);
+        string harness = record.Selection?.Harness ?? HarnessList.Default(offered, "codex"), model = record.Selection?.Model ?? "", effort = record.Selection?.ReasoningEffort ?? "";
+        string? savedText = null, errorText = null, trialTerms = null; var loading = true; var saving = false;
         void Render()
         {
             form.Children.Clear();
@@ -416,7 +417,8 @@ public sealed partial class SettingsWindow
             var draft = new BackgroundAgentSelection(harness, model, effort); var problem = BackgroundAgentChoices.Problem(catalog, draft);
             var efforts = BackgroundAgentChoices.Efforts(catalog, harness, model);
             if (record.Notice is { } retired) form.Children.Add(Text(retired, 13, Orange, null, new Thickness(20, 0, 20, 4)));
-            var clis = BackgroundAgentChoices.Harnesses.Select(item => new FormOption(item.Id, item.Label)).ToList(); if (harness.Length == 0) clis.Insert(0, new("", LinuxStrings.SettingsPages_OpenBackgroundAgentAsync_3));
+            var clis = workspace.Harnesses.Choices(HarnessList.Background, BackgroundAgentChoices.Harnesses, harness.Length == 0 ? null : harness)
+                .Select(item => new FormOption(item.Id, item.Retired ? LinuxStrings.SettingsPages_OpenBackgroundAgentAsync_5(item.Label) : item.Label)).ToList(); if (harness.Length == 0) clis.Insert(0, new("", LinuxStrings.SettingsPages_OpenBackgroundAgentAsync_3));
             var cli = Picker("CLI", clis.ToArray(), harness, value => { harness = value; model = ""; effort = ""; Render(); });
             var models = new List<FormOption> { new("", LinuxStrings.SettingsPages_OpenBackgroundAgentAsync_3) }; models.AddRange(BackgroundAgentChoices.Models(catalog, harness).Select(item => new FormOption(item.Id, item.Label)));
             if (model.Length != 0 && models.All(item => item.Id != model)) models.Add(new(model, LinuxStrings.SettingsPages_OpenBackgroundAgentAsync_5(model)));
@@ -426,6 +428,12 @@ public sealed partial class SettingsWindow
             var effortPicker = Picker(LinuxStrings.MemberEditors_ModelPicker_3, effortOptions.ToArray(), effort, value => { effort = value; Render(); });
             form.Children.Add(FormSection(null, new GroupCard(cli, modelPicker, effortPicker), LinuxStrings.SettingsPages_OpenBackgroundAgentAsync_11));
             if (problem is not null) form.Children.Add(Text(problem, 13, Red, null, new Thickness(20, 10, 20, 0)));
+            // The trial's terms stand beside the choice, saved or not: every member's conversation goes to Google under them.
+            if (BackgroundAgentChoices.IsTrial(harness, model))
+            {
+                form.Children.Add(Text(BackgroundAgentChoices.TrialNote, 13, Orange, null, new Thickness(20, 10, 20, 0)));
+                if (trialTerms is not null) form.Children.Add(Text(trialTerms, 13, Muted, null, new Thickness(20, 6, 20, 0)));
+            }
             if (record.Selection is { } stored && stored != draft) form.Children.Add(Text(LinuxStrings.SettingsPages_OpenBackgroundAgentAsync_12(BackgroundAgentRecord.Describe(stored)), 13, Muted, null, new Thickness(20, 10, 20, 0)));
             var save = Capsule(LinuxStrings.EditorForm_SaveLabel_1, Violet, Brushes.White, 8, 13, new Thickness(18, 7)); save.HorizontalAlignment = HorizontalAlignment.Left; save.Margin = new Thickness(20, 14, 0, 0); save.IsEnabled = !saving && problem is null;
             save.Click += async (_, _) => await SaveAsync(draft); form.Children.Add(save);
@@ -445,6 +453,9 @@ public sealed partial class SettingsWindow
                 var current = await workspace.Planning.BackgroundAgentAsync(token) ?? throw new BellApiException(LinuxStrings.SettingsPages_LoadSummaryAsync_2);
                 catalog = (await workspace.Management.Api.GetAsync<ModelsResponse>("/api/models", token)).Models; token.ThrowIfCancellationRequested();
                 record = current;
+                // Without this answer the app's own sentence still stands.
+                try { trialTerms = (await new HarnessAuthenticationApi(workspace.Management.Api).ListAsync(token)).Harnesses.FirstOrDefault(row => row.Id == SeatControlApi.OpenCodeId)?.StartTerms; }
+                catch (Exception error) when (error is not OperationCanceledException) { trialTerms = null; }
                 // A retired stored choice starts the form empty so the user picks one of the four; nothing is saved until they do (a366).
                 if (current.Notice is not null) { harness = ""; model = ""; effort = ""; }
                 else if (current.Selection is { } selection) { harness = selection.Harness; model = selection.Model; effort = selection.ReasoningEffort; }

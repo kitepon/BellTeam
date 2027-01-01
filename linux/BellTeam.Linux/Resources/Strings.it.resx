@@ -768,7 +768,7 @@ Impossibile completare anche l'arresto delle notifiche. {0}</value></data>
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>Caricamento stato postazione…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>Server MCP della postazione</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>Impostazioni modello di {0}</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok non supporta la modalità Plan.</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0} non supporta la modalità Plan.</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>Riconnetti</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>Aggiorna</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>Salva</value></data>
@@ -1221,6 +1221,8 @@ Vorrei configurarlo</value></data>
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (account xAI o API)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (account Cursor)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (consigliato un account Google dedicato all’AI)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (chiave API di Google Gemini o prova con un piano Google AI)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Chiave API Gemini</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Verifica l’account Google per Antigravity</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Ti consigliamo di non usare il tuo account Google abituale, ma un account Google dedicato ad Antigravity. Vuoi continuare?</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Preparazione dello strumento ufficiale… (al primo avvio richiede circa 20–30 secondi)</value></data>

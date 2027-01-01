@@ -768,7 +768,7 @@ Nie udało się też zakończyć powiadomień. {0}</value></data>
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>Pobieranie stanu stanowiska…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>Serwery MCP stanowiska</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>Ustawienia modelu: {0}</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok nie obsługuje trybu Plan.</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0} nie obsługuje trybu Plan.</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>Połącz ponownie</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>Odśwież</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>Zapisz</value></data>
@@ -1221,6 +1221,8 @@ Chcę to skonfigurować</value></data>
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (konto xAI lub API)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (konto Cursor)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (zalecane osobne konto Google dla AI)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (klucz API Google Gemini lub wersja próbna z planem Google AI)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Klucz API Gemini</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Sprawdź konto Google dla Antigravity</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Zalecamy użycie osobnego konta Google przeznaczonego dla Antigravity, zamiast konta używanego na co dzień. Kontynuować?</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Przygotowywanie oficjalnego narzędzia… (za pierwszym razem potrwa około 20–30 sekund)</value></data>

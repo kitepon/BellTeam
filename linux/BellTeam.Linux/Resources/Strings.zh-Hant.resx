@@ -768,7 +768,7 @@
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>正在取得席位狀態…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>席位的 MCP 伺服器</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>{0} 的模型設定</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok 不支援 Plan 模式。</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0} 不支援 Plan 模式。</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>重新連線</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>更新</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>儲存</value></data>
@@ -1221,6 +1221,8 @@
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI（xAI 帳戶或 API）</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI（Cursor 帳戶）</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity（建議使用 AI 專用的 Google 帳戶）</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode（Google Gemini API 金鑰，或 Google AI 方案試用）</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Gemini API 金鑰</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>請確認 Antigravity 使用的 Google 帳戶</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>建議不要使用日常的 Google 帳戶，改用 Antigravity 專用的 Google 帳戶登入。要繼續嗎？</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>正在準備官方工具…（首次約需 20～30 秒）</value></data>

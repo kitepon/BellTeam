@@ -23,7 +23,7 @@ internal sealed class GuidedAuthPanel : StackPanel
     private bool enabled, automatic, sending;
     private Button? submit;
     // The sign-in whose reply is the whole address of the page that does not open, not a code (OpenCode).
-    public bool PastesAddress { get; init; }
+    public bool PastesAddress { get; set; }
 
     public GuidedAuthPanel(Action<Uri> open, Action<AuthenticationUi, object> respond, Func<string, bool, Task> sendText, Func<string, Task> sendKey, Action<string> fail)
     {

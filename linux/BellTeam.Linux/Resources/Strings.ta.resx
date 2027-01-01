@@ -768,7 +768,7 @@
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>இருக்கை நிலை ஏற்றப்படுகிறது…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>இருக்கையின் MCP சேவையகங்கள்</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>{0} மாடல் அமைப்புகள்</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok, Plan பயன்முறையை ஆதரிக்காது.</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0}, Plan பயன்முறையை ஆதரிக்காது.</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>மீண்டும் இணை</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>புதுப்பி</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>சேமி</value></data>
@@ -1221,6 +1221,8 @@
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI கணக்கு அல்லது API)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor கணக்கு)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (AI-க்கான தனி Google கணக்கு பரிந்துரைக்கப்படுகிறது)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (Google Gemini API விசை அல்லது Google AI திட்டச் சோதனை)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Gemini API விசை</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Antigravity-க்கான Google கணக்கைச் சரிபார்க்கவும்</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>உங்கள் வழக்கமான Google கணக்குக்குப் பதிலாக Antigravity-க்கான தனி Google கணக்கில் உள்நுழையப் பரிந்துரைக்கிறோம். தொடரவா?</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>அதிகாரப்பூர்வ கருவி தயாராகிறது… (முதல்முறை சுமார் 20–30 வினாடிகள் ஆகும்)</value></data>

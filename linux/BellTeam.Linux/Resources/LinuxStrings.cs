@@ -829,7 +829,7 @@ internal static class LinuxStrings
     public static string SeatControl_LoadingInspection => Get("SeatControl_LoadingInspection");
     public static string SeatControl_McpTitle => Get("SeatControl_McpTitle");
     public static string SeatControl_ModelTitle(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("SeatControl_ModelTitle"), a0);
-    public static string SeatControl_PlanUnsupported => Get("SeatControl_PlanUnsupported");
+    public static string SeatControl_PlanUnsupported(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("SeatControl_PlanUnsupported"), a0);
     public static string SeatControl_Reconnect => Get("SeatControl_Reconnect");
     public static string SeatControl_Refresh => Get("SeatControl_Refresh");
     public static string SeatControl_Save => Get("SeatControl_Save");
@@ -1275,6 +1275,8 @@ internal static class LinuxStrings
     public static string OnboardingView_CueCodex => Get("OnboardingView_CueCodex");
     public static string OnboardingView_CueGrok => Get("OnboardingView_CueGrok");
     public static string OnboardingView_CueCursor => Get("OnboardingView_CueCursor");
+    public static string OnboardingView_CueOpenCode => Get("OnboardingView_CueOpenCode");
+    public static string OnboardingView_OpenCodeKey => Get("OnboardingView_OpenCodeKey");
     public static string OnboardingView_CueAntigravity => Get("OnboardingView_CueAntigravity");
     public static string OnboardingView_AntigravityTitle => Get("OnboardingView_AntigravityTitle");
     public static string OnboardingView_AntigravityBody => Get("OnboardingView_AntigravityBody");
