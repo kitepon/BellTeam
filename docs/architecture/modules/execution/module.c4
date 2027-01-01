@@ -39,6 +39,7 @@ model {
       'src/running-exclusions-mcp.mjs#runningExclusionTools',
       'src/running-exclusions-mcp.mjs#callRunningExclusionTool',
       'src/bot-goals.mjs#BotGoals',
+      'src/bot-goals.mjs#unsupportedSnapshot',
       'src/background-summary-runner.mjs#createBackgroundSummaryRunner',
       'src/team-background-summary.mjs#TeamBackgroundSummary',
       'src/throughline-context.mjs#completedThroughlineTurns',

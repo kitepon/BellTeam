@@ -52,9 +52,9 @@ export const HARNESS_TABLE = freeze({
     name: 'OpenCode', aiterm: { cli: 'opencode-machine', launch: 'opencode-machine', machine: 'opencode-machine' }, protocol: 'acp',
     asksApprovalsOverAcp: true, autoApproveAtLaunch: true, seatMcpAtLaunch: true, launchSet: 'openCodeFuel',
     hooks: { via: 'plugin', takes: 'claude' }, mcpEntryFrom: 'claude', stdioMcpSince: '0.70.207', terminalSeatSince: '0.70.210',
-    probedByParent: true, logoutSinceAiterm: 'unreleased', signInTerms: 'auth.openCode.startTerms', readyBySetting: 'openCodeCredit',
+    goal: true, probedByParent: true, logoutSinceAiterm: 'unreleased', signInTerms: 'auth.openCode.startTerms', readyBySetting: 'openCodeCredit',
     authProviders: ['google-ai-plan'], olderUsageRefusesId: true,
-    why: { fork: ACP_FORK, machineTakesFast: NO_FAST, goal: 'a gap in Aiterm, not in OpenCode: no goal adapter yet',
+    why: { fork: ACP_FORK, machineTakesFast: NO_FAST,
       logoutSinceAiterm: 'aiterm-mcp 0.70.216 refuses logout for opencode-machine' },
   }),
   'gemini-web': row({
