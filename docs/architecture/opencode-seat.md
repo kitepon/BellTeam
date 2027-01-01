@@ -177,7 +177,7 @@ Every terminal signs in by itself, like the other AIs; Google's guide describes 
 1. No automatic move between trial and credit, except along the fallback order the Owner saved; each step is a launch of its own with its own launch set. `allowed_providers` holds only the chosen model's provider, so OpenCode's helper model and subagents stay on the same fuel.
 2. Only a credit seat, and the model-list read while the switch is on, ever receive the key. It is never written to an OpenCode config or credential file.
 3. The agent on a credit seat, and other seats of the same OS user, can read the key from the process. Closing the process does not take back a value already read. The protection is on the key itself, and the user is told so in the guide: a key of its own, limited to the Gemini API, on a prepaid balance without auto-reload. BellTeam cannot check these three.
-4. While the switch is off no turn starts on `google`.
+4. While the switch is off no launch, resume, or send to an idle seat starts a turn on `google`. Words already accepted into a running process are finished there.
 5. No trial sign-in starts before the app has shown Google's data terms: the server refuses a start without `terms_shown`, so an older app cannot pass by. An account signed in outside BellTeam, directly in the CLI, is not covered.
 
 ## Module notes
