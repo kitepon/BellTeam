@@ -139,8 +139,47 @@ final class NetworkRecoveryTests: XCTestCase {
         XCTAssertFalse(log.contains("network.test.invalid"))
     }
 
+    func testBrokenMemberListReadIsFiledOnlyAtTheFifthFailureInARow() async {
+        let scenario = NetworkScenario(failures: 10, failurePath: "/api/bots", skipAvatarVersion: true)
+        let store = AppStore(api: makeAPI(scenario))
+        store.phase = .ready
+        for _ in 0..<4 { await store.refreshFromView(refreshSubscription: false) }
+        XCTAssertEqual(scenario.reports.count, 0)
+        XCTAssertNotNil(store.connectionError)
+        await store.refreshFromView(refreshSubscription: false)
+        XCTAssertEqual(scenario.reports.count, 1)
+    }
+
+    func testSuccessfulReadRestartsTheBrokenReadCount() {
+        var failure = MemberListRefreshError()
+        let lost = URLError(.networkConnectionLost)
+        for _ in 0..<4 { XCTAssertFalse(failure.shouldReport(lost, automaticRetry: true, threshold: 5)) }
+        failure.clear()
+        XCTAssertFalse(failure.shouldReport(lost, automaticRetry: true, threshold: 5))
+        XCTAssertTrue(failure.shouldReport(lost, automaticRetry: false, threshold: 5), "no automatic retry files at once")
+    }
+
+    func testServerErrorAndOwnTimeoutAreNotABrokenConnection() async {
+        let scenario = NetworkScenario(failures: 0, httpStatus: 500)
+        let store = AppStore(api: makeAPI(scenario))
+        store.phase = .ready
+        await store.refreshFromView(refreshSubscription: false)
+        XCTAssertEqual(scenario.reports.count, 1, "an answered error is filed at the first failure")
+        func timedOut(afterMs elapsed: Int) -> URLError {
+            let state = BellAppStateSnapshot(state: "active", changedAt: Date(), changedContinuousTick: 0, revision: 0)
+            let attempt = BellRequestAttempt(startedAt: Date(), startedContinuousTick: 0, finishedAt: Date(),
+                elapsedMonotonicMs: elapsed, elapsedContinuousMs: elapsed, appStateAtStart: state, appStateAtEnd: state,
+                returnedResponse: false, errorCode: URLError.timedOut.rawValue, metrics: nil)
+            let trace = BellRequestTrace(route: "/api/bots", method: "GET", startedAt: Date(), failedAt: Date(),
+                appStateAtStart: "active", attempts: 1, metrics: nil, attemptDetails: [attempt], requestTimeoutMs: 60_000)
+            return URLError(.timedOut, userInfo: [BellRequestTrace.userInfoKey: trace])
+        }
+        XCTAssertFalse(BellDiagnostics.isBrokenOnTheWay(timedOut(afterMs: 60_000)))
+        XCTAssertTrue(BellDiagnostics.isBrokenOnTheWay(timedOut(afterMs: 9_000)))
+    }
+
     func testBackgroundMemberListTimeoutRecordsItsCaller() async throws {
-        let scenario = NetworkScenario(failures: 1, failureCode: .timedOut, failurePath: "/api/bots")
+        let scenario = NetworkScenario(failures: 5, failureCode: .timedOut, failurePath: "/api/bots")
         let api = makeAPI(scenario)
         api.diagnostics.updateAppState("background")
         let store = AppStore(api: api)
@@ -150,6 +189,8 @@ final class NetworkRecoveryTests: XCTestCase {
         #if !targetEnvironment(macCatalyst)
         XCTAssertEqual(scenario.reports.count, 0, "iPhone・iPadは裏で始まった時間切れを報告しない（isSuspendedTimeout）")
         #else
+        // A broken read is filed at the fifth in a row.
+        for _ in 0..<4 { await store.refreshFromView(origin: .homePull, refreshSubscription: false) }
         XCTAssertEqual(scenario.reports.count, 1)
         let log = try XCTUnwrap(scenario.reports.first?.log)
         XCTAssertTrue(log.contains("operation=member_list_read"))
@@ -487,7 +528,7 @@ final class NetworkRecoveryTests: XCTestCase {
     }
 
     func testRoomListTimeoutReportsAutomaticRetryAndRecovers() async throws {
-        let scenario = NetworkScenario(failures: 1, failureCode: .timedOut,
+        let scenario = NetworkScenario(failures: 1, failureCode: .badServerResponse,
                                        failurePath: "/api/rooms", skipAvatarVersion: true)
         let store = AppStore(api: makeAPI(scenario))
         store.phase = .ready
