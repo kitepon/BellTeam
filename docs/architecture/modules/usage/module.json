@@ -17,6 +17,7 @@
     "src/subscriptions.mjs",
     "src/cloudflare-access.mjs",
     "src/usage/http-api.mjs",
+    "src/usage/notifications-apply-retry.machine.json",
     "src/usage/device-roles.mjs",
     "src/usage/vendor/login-billing-0.31.13/package.json",
     "src/usage/vendor/login-billing-0.31.13/dist/crypto.js",

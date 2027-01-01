@@ -44,6 +44,7 @@ model {
   usage -[calls]-> integration.p_json_file
   usage -[calls]-> runtime.p_cli_registration
   usage -[calls]-> runtime.p_module_runner
+  usage.body -[calls]-> diagrams.p_runner
   usage -[calls]-> runtime.p_runtime_home
   usage -[calls]-> runtime.p_seat_process
   usage -[injected]-> members.p_registry {
