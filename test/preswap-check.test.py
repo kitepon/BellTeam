@@ -27,11 +27,19 @@ class Stub(BaseHTTPRequestHandler):
             state['plans'].append(data)
             return self.answer(409, {'error': 'UPDATE_ROLLBACK_UNAVAILABLE'}) if state.get('refuse') else self.answer(200, {'plan': {'planId': 'p1'}})
         if self.path == '/api/updates/operations': return self.answer(202, {'operation': {'requestId': data['requestId'], 'phase': 'pending'}})
+        if self.path.startswith('/api/setup/'):
+            state['setup'].append(self.path)
+            if state['phase'] == 'ready': return self.answer(409, {'error': 'SETUP_DONE'})
+            if self.path == '/api/setup/start': state['phase'] = 'ready'
+            return self.answer(200, {})
+        if self.path == '/api/bots':
+            return self.answer(201, {'bot': {'id': 'bot-0000000a'}}) if state['phase'] == 'ready' else self.answer(401, {'error': 'SETUP_REQUIRED'})
         state['sent'] = data['message']; self.answer(200, {'queued': True})
 
     def do_GET(self):
         state = self.server.state
         if self.path == '/api/updates': return self.answer(200, {'components': state['rows']})
+        if self.path == '/api/setup': return self.answer(200, {'phase': state['phase']})
         if self.path.startswith('/api/updates/operations/'):
             phases = state['phases']
             return self.answer(200, {'operation': {'requestId': 'r', 'phase': phases.pop(0) if len(phases) > 1 else phases[0], 'error': {'code': 'X'}}})
@@ -46,7 +54,7 @@ class Stub(BaseHTTPRequestHandler):
 
 class PreswapTest(unittest.TestCase):
     def setUp(self):
-        self.server = ThreadingHTTPServer(('127.0.0.1', 0), Stub); self.server.state = {'plans': [], 'reads': 0, 'phases': ['completed']}
+        self.server = ThreadingHTTPServer(('127.0.0.1', 0), Stub); self.server.state = {'plans': [], 'reads': 0, 'phases': ['completed'], 'setup': [], 'phase': 'select_harness'}
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.server_close); self.addCleanup(self.server.shutdown)
         self.temp = tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
@@ -83,6 +91,12 @@ class PreswapTest(unittest.TestCase):
         self.server.state['rows'] = [{'id': 'members', 'current': {'digest': 'sha256:aa'}}, {'id': 'memory', 'current': {'digest': 'sha256:builtin'}}]
         self.lab.in_use({'members': 'aa', 'usage': None, 'gone': 'zz'})
         with self.assertRaisesRegex(preswap.Failed, 'memory runs sha256:builtin, production holds sha256:mm'): self.lab.in_use({'members': 'aa', 'memory': 'mm'})
+
+    def test_a_seat_is_made_on_a_fresh_install_and_again_on_one_that_is_set_up(self):
+        self.assertEqual(self.lab.seat('codex'), 'bot-0000000a')
+        self.assertEqual(self.server.state['setup'], ['/api/setup/harness', '/api/setup/start'])
+        self.assertEqual(self.lab.seat('codex'), 'bot-0000000a')
+        self.assertEqual(len(self.server.state['setup']), 2)
 
     def test_the_sent_message_is_not_taken_for_the_reply(self):
         self.lab.reply('bot-00000001')
