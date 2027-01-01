@@ -234,6 +234,7 @@
 		CBED23E72761BA998161DD15 /* TerminalsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3501344025EE9B87993700A4 /* TerminalsTests.swift */; };
 		CE5112146CFB349118960E9F /* MemoryBudgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 755678E41635C506322D44A5 /* MemoryBudgetView.swift */; };
 		CF86EA52EF3720485D3AB265 /* InstalledConversationUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FFC48F6891C1B67D0D7D224 /* InstalledConversationUITests.swift */; };
+		D09E4DE07C0D3C69E31C861D /* one-password-check.machine.json in Resources */ = {isa = PBXBuildFile; fileRef = 8E8B1C9740021D3456A6BDC2 /* one-password-check.machine.json */; };
 		D2B825C0E1E37368F926DBF3 /* BearerRedirectGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 887647AEA4453FDB025FBE81 /* BearerRedirectGuard.swift */; };
 		D2C41EF2F6330CC13B43961C /* NotificationService.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 9CF9B993CAE157FD87092D72 /* NotificationService.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		D4A130FFEA9A6AA802FFC42B /* TerminalsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6781B9CADD0605237013A956 /* TerminalsView.swift */; };
@@ -492,6 +493,7 @@
 		8A46AC41E8C3B106A493DE9E /* ConversationImageViewerUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationImageViewerUITests.swift; sourceTree = "<group>"; };
 		8A5B19A4A793753D01338A80 /* ActiveFallbackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveFallbackTests.swift; sourceTree = "<group>"; };
 		8AADF3A874E03D87F1757240 /* PrimeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrimeTests.swift; sourceTree = "<group>"; };
+		8E8B1C9740021D3456A6BDC2 /* one-password-check.machine.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "one-password-check.machine.json"; sourceTree = "<group>"; };
 		8F389F929181AEFB9BC90ACE /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		901DA3FF96F6B4E50A86DD51 /* push-registration.machine.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "push-registration.machine.json"; sourceTree = "<group>"; };
 		9154D4ED3669583CD9042D73 /* MemberDeletionUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberDeletionUITests.swift; sourceTree = "<group>"; };
@@ -808,6 +810,7 @@
 				02B85957CECD08FCF63A1B45 /* MemoryKnowledge.swift */,
 				13E96D036E6FB833A7C3EDD3 /* Models.swift */,
 				D78291F5AAE4A17BE12F7BA4 /* MonthlyOffer.swift */,
+				8E8B1C9740021D3456A6BDC2 /* one-password-check.machine.json */,
 				DEE043EEA88EF36CB0E9EA2F /* PreviewFixtureRelay.swift */,
 				E5FB291F103F8489EC171FD0 /* PreviewFixtures.swift */,
 				901DA3FF96F6B4E50A86DD51 /* push-registration.machine.json */,
@@ -1323,6 +1326,7 @@
 				6A6327F95C013CFEC28CA92D /* ai-stop.machine.json in Resources */,
 				266B27C955177E6F730960BD /* exclusion-removal.machine.json in Resources */,
 				334DFE117ABC77075ACAE42C /* harness-login.machine.json in Resources */,
+				D09E4DE07C0D3C69E31C861D /* one-password-check.machine.json in Resources */,
 				15ABF72E470915D08210186C /* product.json in Resources */,
 				8A4CD7FCF2F3447788E04C5A /* profile-save.machine.json in Resources */,
 				816C50C9F172E115A2F03147 /* push-registration.machine.json in Resources */,

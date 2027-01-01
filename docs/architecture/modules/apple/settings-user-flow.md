@@ -150,17 +150,7 @@ stateDiagram-v2
 
 ### 4.3 1Password（U3）
 
-```mermaid
-stateDiagram-v2
-  [*] --> OPNot: 未連携
-  OPNot --> OPChecking: tokenを貼って「保存して連携を確かめる」
-  OPChecking --> OPOn: 連携できました（読める保管庫と鍵の数）
-  OPChecking --> OPFail: 連携できませんでした（サーバーの理由）
-  OPChecking --> OPNot: tokenが ops_ で始まらない（送らずに言う）
-  OPFail --> OPChecking: tokenを貼り直す
-  OPOn --> OPNot: 連携を外す
-  OPOn --> OPFail: 後でtokenが失効（一覧の再取得で分かる）
-```
+「保存して連携を確かめる」と結果の一行は`apple-one-password-check`（[one-password-check.machine.json](../../../../ios/BellBot/BellBot/Core/one-password-check.machine.json)）で動く。札（連携中・未連携・失敗）はサーバーの設定の答え。tokenが`ops_`で始まらない時は送らずに言う。後でtokenが失効すると、設定の再取得で失敗の一行が出る。
 
 - ⚠B8（直した）1Passwordはホームの1項目（`settings-row-onepassword`）になり、札（連携中・未連携・失敗）を出す。追加機能の一覧から外した。旧記述：1Passwordは「追加機能」の中にある。利用者は「1Password」を探すが、ホームには「追加機能：通知の送信などを使うための設定」としか無い。→ 1Passwordをホームの1項目にし、札（連携中・未連携・失敗）を出す。「追加機能」は残りの機能設定だけ（通知の送信など）。
 

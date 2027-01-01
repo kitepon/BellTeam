@@ -12,6 +12,7 @@
     "ios/BellBot/BellBot/Core/ai-stop.machine.json",
     "ios/BellBot/BellBot/Views/exclusion-removal.machine.json",
     "ios/BellBot/BellBot/Views/profile-save.machine.json",
+    "ios/BellBot/BellBot/Core/one-password-check.machine.json",
     "docs/app-review-mac-follow-up.md",
     "docs/app-review-preparation.md",
     "docs/app-review-response.md",

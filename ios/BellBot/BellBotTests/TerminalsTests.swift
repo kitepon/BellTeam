@@ -378,21 +378,24 @@ final class TerminalsTests: XCTestCase {
         let bare = try item("enabled")
         let off = try item("disabled")
 
-        XCTAssertEqual(OnePasswordResult.saved(connected).text, "連携できました。読める保管庫：Infra　SSH鍵：2件")
-        XCTAssertEqual(OnePasswordResult.saved(bare).text, "連携できました。", "接続の内訳が無ければ一行だけ（Webと同じ）")
-        XCTAssertEqual(OnePasswordResult.saved(rejected).text, "連携できませんでした。受け付けませんでした")
-        XCTAssertEqual(OnePasswordResult.saved(off).text, "連携を解除しました。")
+        func after(_ steps: (OnePasswordCheck) -> Void) -> OnePasswordResult { let check = OnePasswordCheck(); steps(check); return check.result }
+        func saved(_ setting: FeatureSetting) -> OnePasswordResult { after { $0.begin(); $0.saved(setting); $0.end() } }
+        XCTAssertEqual(saved(connected).text, "連携できました。読める保管庫：Infra　SSH鍵：2件")
+        XCTAssertEqual(saved(bare).text, "連携できました。", "接続の内訳が無ければ一行だけ（Webと同じ）")
+        XCTAssertEqual(saved(rejected).text, "連携できませんでした。受け付けませんでした")
+        XCTAssertEqual(saved(off).text, "連携を解除しました。")
         XCTAssertEqual(OnePasswordResult.none.text, "", "拒否された要求は空（理由はフォームのerror）")
         XCTAssertEqual(OnePasswordResult.checking.text, "1Passwordにつないで確かめています…")
 
         // Opening on an already-failed state shows the failure once; a refresh never overwrites a running check.
-        XCTAssertEqual(OnePasswordResult.none.refreshed(by: rejected), .saved(rejected))
-        XCTAssertEqual(OnePasswordResult.checking.refreshed(by: rejected), .checking)
-        XCTAssertEqual(OnePasswordResult.checking.refreshed(by: connected), .checking)
+        XCTAssertEqual(after { $0.refreshed(by: rejected) }, saved(rejected))
+        XCTAssertEqual(after { $0.begin(); $0.refreshed(by: rejected) }, .checking)
+        XCTAssertEqual(after { $0.begin(); $0.refreshed(by: connected) }, .checking)
+        XCTAssertEqual(after { $0.begin(); $0.noAnswer() }, .none)
         // A refresh hides a failure that cleared, and leaves a spoken success or an empty line alone.
-        XCTAssertEqual(OnePasswordResult.saved(rejected).refreshed(by: connected), .none)
-        XCTAssertEqual(OnePasswordResult.saved(connected).refreshed(by: connected), .saved(connected))
-        XCTAssertEqual(OnePasswordResult.none.refreshed(by: off), .none)
+        XCTAssertEqual(after { $0.begin(); $0.saved(rejected); $0.refreshed(by: connected) }, .none)
+        XCTAssertEqual(after { $0.begin(); $0.saved(connected); $0.refreshed(by: connected) }, saved(connected))
+        XCTAssertEqual(after { $0.refreshed(by: off) }, .none)
     }
 
     func testOnePasswordTokenMustStartWithOps() {
