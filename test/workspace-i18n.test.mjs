@@ -80,7 +80,7 @@ test('render: ja HTML is the default; Accept-Language picks a catalog, lang attr
 
 test('panel i18n: the client t() fills placeholders from the embedded catalog', () => {
   const body = { dataset: { boot: '{}', i18n: JSON.stringify(JA) } }
-  const t = new Function('document', WORKSPACE_PANEL_JS.split('const state = {')[0] + '; return t')({ body })
+  const t = new Function('document', WORKSPACE_PANEL_JS.split('const state = {')[0].replace(/^import .*$/gmu, '') + '; return t')({ body })
   assert.equal(t('dock.title', { n: 3 }), '変更ファイル (3)')
   assert.equal(t('no.such.key'), 'no.such.key')
   assert.equal(t('toast.saveFailed', { message: 'x' }), '保存失敗: x')
@@ -102,5 +102,5 @@ test('every t(key) used by the panel exists in JA, and every JA key is used', as
 })
 
 test('WORKSPACE_PANEL_JS still compiles', () => {
-  assert.doesNotThrow(() => new Function(WORKSPACE_PANEL_JS))
+  assert.doesNotThrow(() => new Function(WORKSPACE_PANEL_JS.replace(/^import .*$/gmu, ''))) // a module script
 })

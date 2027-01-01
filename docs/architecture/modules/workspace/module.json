@@ -54,6 +54,7 @@
     "src/workspace/i18n/sl.mjs",
     "src/workspace/i18n/sv.mjs",
     "src/workspace/http-api.mjs",
+    "src/workspace/rtc.machine.json",
     "src/workspace/path-input.mjs",
     "docs/architecture/workspace-files-and-html-preview-plan.md",
     "test/workspace-browser-keys.test.mjs",

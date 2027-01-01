@@ -107,6 +107,14 @@ test('Bot内部リスナーからのワークスペースAPIアクセスは全�
   assert.equal(panelHtml.status, 200)
   assert.match(await panelHtml.text(), /id="toggleSidebarBtn"/)
 
+  // The state machine runner the page imports, under the panel cookie and CSP
+  for (const name of ['runner.mjs', 'definition.mjs', 'xstate/xstate.esm.js', 'machines/rtc.mjs']) {
+    const script = await fetch(`${ownerBase}/api/workspace/panel/${name}`, { headers: { cookie: cookiePair } })
+    assert.equal(script.status, 200, name)
+    assert.match(script.headers.get('content-security-policy'), /script-src 'self'/)
+  }
+  assert.equal((await fetch(`${ownerBase}/api/workspace/panel/xstate/xstate.development.esm.js`, { headers: { cookie: cookiePair } })).status, 404)
+
   const treeRes = await fetch(`${ownerBase}/api/workspace/tree?botId=bot-cinderella`, { headers: { cookie: cookiePair } })
   assert.equal(treeRes.status, 200)
 
@@ -600,11 +608,13 @@ test('WebRTC受信: メッセージ名・3秒監視・フォールバック理�
   assert.match(body, /<video id="rtcVideo"[^>]*\bautoplay\b[^>]*\bplaysinline\b[^>]*\bmuted\b/)
   for (const sent of ["type: 'webrtc_offer'", "type: 'webrtc_ice'", "type: 'webrtc_fallback'", "type: 'webrtc_close'"]) assert.ok(js.includes(sent), sent)
   for (const got of ["msg.type === 'webrtc_answer'", "msg.type === 'webrtc_ice'", "msg.type === 'webrtc_close'"]) assert.ok(js.includes(got), got)
-  assert.match(js, /const RTC_TIMEOUT_MS = 3000/)
-  for (const reason of ['ice_timeout', 'ice_failed', 'unsupported']) assert.ok(js.includes("'" + reason + "'"), reason)
+  const { default: machine } = await import('../src/workspace/rtc.machine.json', { with: { type: 'json' } })
+  assert.deepEqual(Object.keys(machine.states.negotiating.after), ['3000'])
+  for (const reason of ['ice_timeout', 'ice_failed']) assert.ok(JSON.stringify(machine).includes(`"reason":"${reason}"`), reason)
+  assert.ok(js.includes("reason: 'unsupported'"))
   assert.match(js, /pc\.addTransceiver\('video', \{ direction: 'recvonly' \}\)/)
   assert.match(js, /new RTCPeerConnection\(\{ iceServers: rtc\.iceServers \}\)/)
-  assert.match(js, /btn\.textContent = rtc\.live \? t\('browser\.videoWebrtc'\) : rtc\.autoLabel \? t\('browser\.videoAuto'\) : t\('browser\.video'\)/)
+  assert.match(js, /btn\.textContent = live \? t\('browser\.videoWebrtc'\) : rtc\.autoLabel \? t\('browser\.videoAuto'\) : t\('browser\.video'\)/)
   assert.match(js, /bindLive\(canvas\)\n  bindLive\(\$\('rtcVideo'\)\)/) // same input path for canvas and video
   // peerId rule from the server contract (8-64 of [A-Za-z0-9-]): a UUID and the fallback id both satisfy it
   const { isPeerId } = await import('../src/browser/webrtc.mjs')
@@ -793,5 +803,5 @@ test('GUARD: live browser ws — heartbeat ping, same-session reconnect with vis
   assert.match(src, /WS_PING_MS = 20000/)
   assert.match(src, /if \(state\.browserWs !== ws\) return/)
   assert.match(src, /connectBrowserSession\(sessionId, next\)/)
-  assert.doesNotMatch(src, /ws\.onclose = \(\) => \{ if \(state\.browserWs === ws\) stopRtc/)
+  assert.doesNotMatch(src, /ws\.onclose = \(\) => \{ if \(state\.browserWs === ws\) rtcPeer/)
 })
