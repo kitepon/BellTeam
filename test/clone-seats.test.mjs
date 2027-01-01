@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
 import { AitermClient } from '../src/aiterm-client.mjs'
+import { RemoteSeats } from '../src/remote-seats.mjs'
 
 const CLONE = '0123456789ab'
 const NAME = `bot-aaaa1111-clone-${CLONE}`
@@ -245,4 +246,64 @@ test('a refused first send whose close is not answered leaves an open row', asyn
   }
   await assert.rejects(f.transport.runClone(f.input()), { code: 'CLONE_LAUNCH_UNKNOWN' })
   assert.equal((await f.registry())[NAME].phase, 'open')
+})
+
+test('a terminal member clone launches on the terminal, forwards its transcript as a clone, and resumes only from a hibernated record', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'clone-remote-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const calls = [], tracked = [], revoked = [], ingested = []
+  let state = 'missing'
+  const client = { call: async (name, args, options) => {
+    calls.push({ name, args, options })
+    if (name === 'agent_launch') { state = 'idle'; return { structuredContent: { session_id: args.session_name, launch_id: 'b'.repeat(32) } } }
+    if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: args.session_id, exists: state !== 'missing', state } }
+    if (name === 'pty_send') return { structuredContent: { mode: 'agent_dispatch', input_id: 'a'.repeat(32), wait_process: { command: 'wait', args: ['--session', args.session_id] } } }
+    if (name === 'pty_close') state = args.hibernate ? 'hibernated' : 'missing'
+    if (name === 'pty_read') return { structuredContent: { schema: 'aiterm.pty-read-result.v1', mode: 'agent_transcript', text: 'done' } }
+    return { content: [], structuredContent: {} }
+  } }
+  const terminals = { connection: { target: async request => ({ terminal: { ref: 'mac' }, cwd: request.projectRoot, accountOwner: 'user' }) }, watch: () => () => {} }
+  const ingress = { seatCredential: { issue: async request => { assert.equal(request.kind, 'clone'); return { url: 'http://127.0.0.1:1/api/seat-mcp', credentialRef: 'ref' } },
+    revoke: async request => { revoked.push(request) }, reveal: async () => 'secret' } }
+  let transport
+  const remoteSeats = new RemoteSeats({ terminals, ingress, launchContext: async () => ({ text: 'RULES' }), recorded: async name => transport.cloneSeats.record(name),
+    throughlineBinary: async () => '/bin/throughline', seatCommand: async command => {
+      if (command.executable === 'aiterm-transcript-read') return ingested.length ? { entries: [] } : { entries: [{}], cursor: { claudeSessionId: 'c', offset: 1 } }
+      ingested.push(command.args)
+      return { status: 'ready', ackedCursor: { claudeSessionId: 'c', offset: 1 } }
+    } })
+  transport = new AitermTransport({ client: remoteSeats.route(client), remoteSeats, waitProcess: remoteSeats.waitProcess(async () => { state = 'idle'; return { outcome: 'done' } }),
+    runtimeLaunchesPath: join(root, 'launches.json'), trackCompletion: promise => tracked.push(promise), interimInterval: 60_000 })
+  const bot = { id: 'bot-aaaa1111', name: 'Aaaa', harness: 'claude', project: '/srv/bot', terminalId: 'mac-1', projectRoot: '/Users/quo/app' }
+  transport.resolveBot = () => bot
+  const cwd = `${bot.projectRoot}/work/.clones/${CLONE}`
+  const input = extra => ({ bot, cloneId: CLONE, sessionName: NAME, project: bot.projectRoot, cwd, resume: false, origin: 'sweep', addendumPrompt: 'your task', initialPrompt: 'go', ...extra })
+
+  await transport.runClone(input())
+  await Promise.all(tracked)
+  const first = calls.find(call => call.name === 'agent_launch')
+  assert.equal(first.args.cwd, cwd)
+  assert.deepEqual(first.args.terminal, { ref: 'mac' })
+  assert.equal(first.args.append_system_prompt, 'RULES\n\nyour task')
+  assert.equal('require_existing_resume' in first.args, false)
+  const env = await first.options.privateEnv.resolve()
+  assert.deepEqual([env.THROUGHLINE_SESSION_KIND, env.THROUGHLINE_CLONE_ID, env.THROUGHLINE_PROJECT_PATH], ['clone', CLONE, bot.projectRoot])
+  assert.equal(ingested.length, 1)
+  assert.match(ingested[0].join(' '), /remote-ingest.*--clone.*"sessionKind":"clone"/u)
+
+  await assert.rejects(transport.readSeatImage(bot, `${cwd}/shot.png`, 10), { code: 'IMAGE_REMOTE_READ_UNAVAILABLE' })
+  assert.equal(calls.findLast(call => call.name === 'image_read').args.session_id, NAME)
+
+  await transport.client.call('pty_close', { session_id: NAME, hibernate: true })
+  assert.equal(revoked.length, 0)
+  await transport.runClone(input({ resume: true }))
+  await Promise.all(tracked)
+  const launches = calls.filter(call => call.name === 'agent_launch')
+  assert.equal(launches.length, 2)
+  assert.equal('require_existing_resume' in launches[1].args, false)
+
+  state = 'missing'
+  await assert.rejects(transport.runClone(input({ resume: true })), { code: 'CLONE_RESUME_UNAVAILABLE', effect: 'not_started' })
+  assert.deepEqual(await transport.stopClone(input()), { result: 'absent' })
+  assert.equal(revoked.length, 1)
 })
