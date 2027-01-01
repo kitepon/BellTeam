@@ -3,7 +3,7 @@
 Contract of the OpenCode harness across usage, runtime, execution, members, terminals, conversation and the apps. The Aiterm side is `docs/architecture/opencode-machine-adapter.md` in kitepon/aiterm-mcp.
 
 ## Scope
-A feature of every distribution: no developer gate (the gate of gemini-web stays and is not part of this). It works on the main server and on registered terminals. OpenCode is a member's own harness: never a rate-limit fallback target, no automatic continuation, not a background-agent or first-run choice.
+A feature of every distribution: no developer gate (the gate of gemini-web stays and is not part of this). It works on the main server and on registered terminals. OpenCode is a member's own harness and a step of the rate-limit fallback list like the other AIs (see "Rate-limit fallback"). It is not a background-agent or first-run choice.
 
 Two fuels, chosen by the model. Neither needs the other.
 
@@ -79,7 +79,23 @@ A failed turn adds one row to the conversation at the place of the answer: the e
 On a terminal seat the two sign-in messages mean that terminal's 「AIの認証」; the existing button 「この端末で認証する」 opens it.
 
 - 429: OpenCode retries at most 10 times, each wait at most 15 min (about 84 s in all without Retry-After, up to about 2.5 h with it), then fails with `provider.rate-limit` (-32603). During a wait the chat shows the provider's message and the next try time from `_meta["opencode/retry"]`; Stop ends it. Aiterm proves this with its mock.
-- Aiterm sends `failure.reason` only for `opencode-machine`: `recoverableTurnFailure` accepts an exact key list, so other harnesses must not get a new key. For OpenCode that function returns null, which is the wanted result: no automatic continuation.
+- Aiterm sends `failure.reason` only for `opencode-machine`: `recoverableTurnFailure` accepts an exact key list, so other harnesses must not get a new key. For OpenCode that function returns null, so a quota of OpenCode reaches the fallback by the rule below, not by that function.
+
+## Rate-limit fallback
+`opencode` is allowed at every position of a pattern: home and target, both fuels, in every distribution ([rate-limit-fallback.md](modules/usage/rate-limit-fallback.md)). The Owner's order is the choice; nothing else asks for consent, because the trial's data terms were shown at sign-in and the key was saved on purpose.
+
+| Contact | Contract |
+|---|---|
+| Choice in the apps | the models of `opencode` in `GET /api/models`, so credit models appear only while the switch is on. A saved step whose model is not listed stays shown by its id |
+| Quota | `allowance_used` (`google-ai-plan`) and `quota_used` (`google`) are the quota of OpenCode. Execution records one limit in the account registry: `{harness:"opencode", slot:"1st", scope:"trial" \| "credit"}`. One scope covers every model of that fuel. Google gives no reset time, so the existing one-hour rule for a missing `reset_at` applies: after it the model is tried again |
+| Not a quota | `rate_limit` (a busy Google) and every other failure never start or advance a fallback; the error row stays as under Failures |
+| Home limited | the existing route for a shared provider account: go to the first usable target, continue the cut turn once, return home when the limit ends |
+| Target limited | record the limit and advance to the next usable step, as for the other AIs |
+| Target of `google` while the switch is off or no key is saved | the step is skipped; with no other usable step the existing limit wait applies. Saving the switch or the key asks the held messages and reviews the cut turns again |
+| Launch of a target | the launch set and the fuel check use the running step's model, never the member's saved model. A saved key or switch change closes credit seats that run as a fallback too |
+| Limit in the apps | an `opencode` step is limited when the registry has scope `trial` and its model starts with `google-ai-plan/`, or scope `credit` and it starts with `google/`. Shown and reset like the other limits |
+
+State of the pool (one per fuel): `free` -- quota failure --> `limited` -- one hour, or reset by the Owner --> `free`.
 
 ## Data flow
 Views: `execution_opencode_fuel`.
@@ -143,7 +159,7 @@ Every terminal signs in by itself, like the other AIs; Google's guide describes 
 - A credit seat puts the key into a process on that terminal. Whoever controls the terminal's OS user can read it, as with the seat's MCP token.
 
 ## Invariants
-1. No automatic move between trial and credit. `allowed_providers` holds only the chosen model's provider, so OpenCode's helper model and subagents stay on the same fuel.
+1. No automatic move between trial and credit, except along the fallback order the Owner saved; each step is a launch of its own with its own launch set. `allowed_providers` holds only the chosen model's provider, so OpenCode's helper model and subagents stay on the same fuel.
 2. Only a credit seat, and the model-list read while the switch is on, ever receive the key. It is never written to an OpenCode config or credential file.
 3. The agent on a credit seat, and other seats of the same OS user, can read the key from the process. Closing the process does not take back a value already read. The protection is on the key itself, and the user is told so in the guide: a key of its own, limited to the Gemini API, on a prepaid balance without auto-reload. BellTeam cannot check these three.
 4. While the switch is off no turn starts on `google`.
@@ -153,7 +169,7 @@ Every terminal signs in by itself, like the other AIs; Google's guide describes 
 | Module | Change |
 |---|---|
 | members | `opencode` moves from `DEVELOPER` to `BASE` in `members/harnesses.mjs`; gemini-web stays gated |
-| usage | Gate removed in `usage/http-api.mjs` (auth row and routes, member count, settings list, PATCH 404). `feature-settings.mjs`: the secret field, `opencode-key.json`, the guide. `startTerms` on the row and snapshot, and the refusal of a start without `terms_shown`. `terminalId` accepted for `opencode` in `http-api.mjs`, `channel-protocol.mjs` and the terminal's list. New texts in every language. Not in `HARNESS_KIND`/`HARNESSES` of the first setup nor in `CLI_IDS`, which also validates fallback steps |
+| usage | Gate removed in `usage/http-api.mjs` (auth row and routes, member count, settings list, PATCH 404). `feature-settings.mjs`: the secret field, `opencode-key.json`, the guide. `startTerms` on the row and snapshot, and the refusal of a start without `terms_shown`. `terminalId` accepted for `opencode` in `http-api.mjs`, `channel-protocol.mjs` and the terminal's list. New texts in every language. Not in `HARNESS_KIND`/`HARNESSES` of the first setup nor in `CLI_IDS` (the startup probe uses it); the fallback validators accept `opencode` by themselves |
 | usage, both halves | `projection.mjs` in the parent accepts `openCodeCredit` with no field and with `apiKey`; the Body ships before the usage module |
 | execution | `model-catalog.mjs`: `servesOpenCode` goes. `opencode-fuel.mjs`: key from the `openCode` port, new names and messages. `aiterm-transport.mjs`: no `OPENCODE_REMOTE_UNSUPPORTED`; a remote launch adds the launch set and the key to the existing remote arguments; `openCodeCreditChanged` starts the closing and is not awaited by the save; `openCodeClose` treats a missing observation as unknown, not as closed; `keyRevision` in the launch record, compared in `idle-sessions.mjs` and before each send; close after `OPENCODE_API_KEY_PROBLEM`. `localSeatMcpArgs` stays for local seats. `aiterm-client.mjs`: the OpenCode branch of the launch environment is for local launches only, so a terminal gets nothing but its named private values, never this server's environment. `run-seat-aiterm-launch.mjs`: the terminal branch accepts the Gemini key among those names |
 | terminals | `connection.target` accepts `opencode-machine` like the other ACP seats |
@@ -179,6 +195,7 @@ The server does not wait for them. In a version without this change: the trial s
 ## Rollback
 | Back to | What happens | What to do first |
 |---|---|---|
+| a version without OpenCode as a fallback step | A saved list holding `opencode` is invalid there: no fallback runs, the file stays. An OpenCode limit row is dropped when the account registry loads | remove the `opencode` steps from the rate-limit fallback list |
 | a version that knows OpenCode behind the developer gate | It starts: the harness id and the stored switch are known, the key file is never opened. OpenCode members stay visible and can be moved to another AI; credit models answer `OPENCODE_KEY_PROBLEM` (that version's name) and terminal seats are refused | nothing |
 | a version that does not know OpenCode | It refuses an unknown harness id and an unknown setting | in this order: move every `opencode` member to another AI, turn the switch off (this removes its entry from `settings.json`), then roll back |
 

@@ -1280,4 +1280,6 @@
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>コピーの確認が合いませんでした</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>保存期間の設定を読めません</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>保存先でエラーが起きました</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>始める前に確認してください</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>同意して始める</value></data>
 </root>

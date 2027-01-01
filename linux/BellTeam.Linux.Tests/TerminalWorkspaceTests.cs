@@ -40,6 +40,7 @@ public sealed class TerminalWorkspaceTests
             Assert.Contains(detail.GetVisualDescendants().OfType<TextBlock>(), text =>
                 text.Text == LinuxStrings.MemberFolderView_MemberTerminalSection_4);
             Assert.Contains(detail.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "/home/alice/saved");
+            Assert.Contains(detail.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "OpenCode"); // listed by the server's AI list
             window.Content = edit;
             Assert.Equal("/home/alice/saved", edit.WorkspacePath);
             await edit.OpenPickerAsync();
@@ -175,6 +176,7 @@ public sealed class TerminalWorkspaceTests
                 "/api/terminals/rabbit/folders" => """{"terminalId":"rabbit","home":"/home/alice","path":"/home/alice/workspace","parent":"/home/alice","entries":[]}""",
                 "/api/bots" or "/api/bots/b1" => Member,
                 "/api/models" => """{"models":{}}""",
+                "/api/harness-auth" => """{"harnesses":[{"id":"opencode","name":"OpenCode","members":0}]}""",
                 _ => null
             };
             if (body is null) return await fallback.SendAsync(request, token);

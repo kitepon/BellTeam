@@ -899,6 +899,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   return {
     homeFront, aiControl, subscriptions, settings, onboarding, harnessAuth, updateCenter, containerMemoryControl, moduleChildExitReporter, membersAuthorization, members, usageAssembly, conversationAssembly, execution, modelHandoffGeneration, backgroundSummary, directMessages,
     notifications, secretRequests, ownerQuestions, machineStream, bots, rooms,
+    // limit-wait.md: a save that can end a member's wait (the OpenCode key or switch) asks the held messages again.
+    releaseRateLimitWait: () => directMessages.receipts.releaseRateLimitWait(),
     roomMessenger, messenger, store, transport, memory,
     ownerProfile, userRules, characterSheets, assets,
     cookieExport, bindSeatMcpCallCount, imageTray, scheduler, processWaits, noticeMessenger: waitMessenger, diagnostics, diagnosticsModule, workGraph, workGraphModule, lattice, latticeModule, approvals, approvalsModule, authMediation, authMediationModule, authMediationRetention, providerIngress, authMediationRelay, authMediationCallerSockets, seatClones, seatClonesModule, accounts, terminals, terminalKeys, terminalKeyLoader, runningExclusions, seatApprovals, workspace, browser, seatEntries, seatCredentials, userToolRelay, remoteSeatListener, bindSeatMcpSeen, credentialRefresh, idleSessions, selfTurns, seatTurns, administration, beforeRestart, goals, olrwAuthCaller, usageServices,

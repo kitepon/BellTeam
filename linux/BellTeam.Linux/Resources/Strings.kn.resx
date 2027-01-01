@@ -1280,4 +1280,6 @@
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>ನಕಲು ಪರಿಶೀಲನೆ ಹೊಂದಿಕೆಯಾಗಲಿಲ್ಲ</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>ಉಳಿಸುವ ಅವಧಿಯ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಓದಲಾಗುತ್ತಿಲ್ಲ</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>ಗಮ್ಯಸ್ಥಾನದಲ್ಲಿ ದೋಷ ಸಂಭವಿಸಿದೆ</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>ಪ್ರಾರಂಭಿಸುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>ಒಪ್ಪಿ ಪ್ರಾರಂಭಿಸಿ</value></data>
 </root>

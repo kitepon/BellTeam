@@ -1280,4 +1280,6 @@ Vull configurar-ho</value></data>
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>La còpia no ha superat la verificació</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>No es pot llegir la configuració del període de conservació</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>S’ha produït un error a la destinació</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Comprova-ho abans de començar</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Accepta i comença</value></data>
 </root>

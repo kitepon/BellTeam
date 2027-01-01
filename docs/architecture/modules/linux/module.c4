@@ -179,6 +179,8 @@ views {
     windows -> integration 'GET /api/models (key opencode, display_name names the fuel) and GET /api/settings item openCodeCredit'
     linux.screens <- windows 'CLI and model picker; one switch on the AI page'
     linux.screens -> windows 'save harness=opencode and model; PATCH /api/settings/openCodeCredit'
+    linux.screens <- windows 'API key guide and link from the setting; startTerms of the harness row and snapshot; terminal AI list'
+    linux.screens -> windows 'sign-in start with terms_shown after the user agrees; terminal sign-in only when the list has opencode'
   }
 
   dynamic view linux_reminders {

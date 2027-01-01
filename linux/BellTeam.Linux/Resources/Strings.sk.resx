@@ -1280,4 +1280,6 @@ Chcem to nastaviť</value></data>
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>Kópia neprešla overením</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>Nastavenie doby uchovávania sa nedá načítať</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>V cieli nastala chyba</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Pred spustením skontrolujte</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Súhlasím a začať</value></data>
 </root>

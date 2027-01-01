@@ -1280,4 +1280,6 @@ Jeg vil konfigurere dette</value></data>
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>Kopien kunne ikke bekræftes</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>Kan ikke læse opbevaringsperioden</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Der opstod en fejl på destinationen</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Læs dette, før du starter</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Accepter og start</value></data>
 </root>

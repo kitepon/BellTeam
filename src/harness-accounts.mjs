@@ -6,12 +6,13 @@ import accountLimit from './account-limit.machine.json' with { type: 'json' }
 import limitContinuation from './limit-continuation.machine.json' with { type: 'json' }
 import { createRunner } from './diagrams/runner.mjs'
 import { MODEL_FAMILIES, modelScope, parseLimitText } from './claude-limit-text.mjs'
+import { fuelOf, fuelProvider } from './opencode-fuel.mjs'
 
 // harness-accounts.md: 1st/2nd slots per harness, limits per (slot, model scope). No secrets are stored here.
 // Selection is limit-driven only (Owner ruling 2026-11-09): 1st unless the model is limited there; no preference rules.
 export const ACCOUNT_SLOTS = ['1st', '2nd']
 // Accounts per harness: Claude has the two slots, the other providers have one shared login each.
-export const ACCOUNT_SLOTS_OF = Object.freeze({ claude: ACCOUNT_SLOTS, antigravity: ['1st'], codex: ['1st'], grok: ['1st'], cursor: ['1st'], 'gemini-web': ['1st'] })
+export const ACCOUNT_SLOTS_OF = Object.freeze({ claude: ACCOUNT_SLOTS, antigravity: ['1st'], codex: ['1st'], grok: ['1st'], cursor: ['1st'], 'gemini-web': ['1st'], opencode: ['1st'] })
 export const ACCOUNT_HARNESSES = Object.keys(ACCOUNT_SLOTS_OF)
 const hasSlot = (harness, slot) => ACCOUNT_SLOTS_OF[harness]?.includes(slot) === true
 const ASSUMED_LIMIT_MS = 3_600_000
@@ -26,6 +27,8 @@ const validScope = (harness, scope) => scope === 'all' || (harness === 'claude' 
   || (harness === 'antigravity' && scope === 'third_party')
   || (harness === 'cursor' && typeof scope === 'string' && CURSOR_MODEL_SCOPE.test(scope))
   || (harness === 'gemini-web' && typeof scope === 'string' && GEMINI_WEB_MODEL_SCOPE.test(scope))
+  // opencode-seat.md "Rate-limit fallback": one pool per fuel, every model of it.
+  || (harness === 'opencode' && (scope === 'trial' || scope === 'credit'))
 // The picker dropped and may restore a version prefix ("4-carbon" / "carbon"): one model, one limit and one fallback home.
 export const bareModel = model => String(model ?? '').replace(/^\d+-/u, '')
 // The retired placeholder id 'gemini-web' is no model (gemini-web-seat.mjs settingsOf).
@@ -445,6 +448,7 @@ export class HarnessAccounts {
     if (harness === 'antigravity' && antigravityThirdPartyModel(model)) scope = 'third_party'
     if (harness === 'cursor' && model) scope = 'other_models:' + model
     if (harness === 'gemini-web') scope = geminiWebScope(model)
+    if (harness === 'opencode') scope = fuelOf(model)
     return this.state.limits.filter(entry => entry.harness === harness && entry.slot === slot && (entry.scope === 'all' || entry.scope === scope))
   }
 
@@ -506,6 +510,7 @@ export class HarnessAccounts {
       if (harness === 'antigravity' && quotaGroup === 'third_party') scope = 'third_party'
       if (harness === 'cursor' && quotaGroup === 'Other Models') scope = 'other_models:' + (model ?? '')
       if (harness === 'gemini-web') scope = geminiWebScope(model) ?? 'all'
+      if (harness === 'opencode') scope = fuelOf(model)
       if (!validScope(harness, scope)) throw fail('ACCOUNT_LIMIT_SCOPE_INVALID')
       // An assumed limit hit again right after it ended doubles: 1, 2, 4, then 6 h.
       const now = this.now(), key = `${harness}:${slot}:${scope}`, prior = this.assumed.get(key)
@@ -689,7 +694,7 @@ export class HarnessAccounts {
       }
       const scopes = [...new Set(this.state.limits.filter(entry => entry.harness === harness).map(entry => entry.scope))]
       const allLimited = scopes.flatMap(scope => {
-        const model = scope === 'all' ? '' : scope.replace(/^(?:other_models|model):/u, '')
+        const model = scope === 'all' ? '' : harness === 'opencode' ? fuelProvider(scope) + '/' : scope.replace(/^(?:other_models|model):/u, '')
         const entries = ACCOUNT_SLOTS_OF[harness].map(slot => this.limitFor(harness, slot, model))
         if (entries.some(list => !list.length)) return []
         const known = entries.flat().map(entry => entry.resetAt).filter(Boolean).sort()
