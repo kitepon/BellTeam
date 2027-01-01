@@ -17,8 +17,8 @@ model {
       metadata { source ['scripts/seat-clones-start.c', 'src/seat-clones-entry.mjs', 'src/seat-clones-dispatcher.mjs', 'src/seat-clones-ipc.mjs', 'src/seat-clones-protocol.mjs', 'src/seat-clones/child-ports.mjs'] }
     }
     manager = part 'CloneManager' {
-      description 'Single owner of clone lifecycles (clone.machine.json), leases and fold manifests'
-      metadata { source ['src/seat-clones/manager.mjs', 'src/seat-clones/clone.machine.json'] }
+      description 'Single owner of clone lifecycles (clone.machine.json), leases (key.machine.json) and fold manifests'
+      metadata { source ['src/seat-clones/manager.mjs', 'src/seat-clones/clone.machine.json', 'src/seat-clones/key.machine.json'] }
     }
     workspace = part 'WorkspaceIsolator' {
       description 'Git worktrees of a clone folder, run as the seat user'

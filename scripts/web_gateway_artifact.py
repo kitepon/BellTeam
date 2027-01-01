@@ -396,6 +396,7 @@ BUSINESS_FILES = {
         'src/seat-clones-protocol.mjs',
         'src/seat-clones/child-ports.mjs',
         'src/seat-clones/clone.machine.json',
+        'src/seat-clones/key.machine.json',
         'src/seat-clones/manager.mjs',
         'src/seat-clones/workspace.mjs',
     )},

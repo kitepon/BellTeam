@@ -1026,6 +1026,28 @@ test('a state.json written without the machine continues every saved clone, stan
   assert.notEqual((await saved())[id('standby')], 'standby')
 })
 
+test('a restart keeps an unconfirmed key that is half over and drops it when its ten minutes are up', async t => {
+  const made = await harness(t)
+  const { ports, world } = made
+  world.clock = 1_000_000
+  const id = '000000000001', sessionName = `bot-a-clone-${id}`
+  const clone = {
+    cloneId: id, number: 1, botId: 'bot-a', sessionName, cloneDir: join(dirname(ports.stateFile), 'work', '.clones', id),
+    bot: { id: 'bot-a', project: dirname(ports.stateFile), harness: 'claude-machine' },
+    keys: { 'p/x/open': { confirmed: true, boundAt: 1 }, 'p/x/half': { confirmed: false, boundAt: world.clock - 5 * 60_000 } },
+    dropped: [], offered: [], noted: [], prompt: '', state: 'running', startedAt: 1, turnIds: [], turns: 1, turnsSinceLaunch: 1, zeroTurnLaunches: 0, reminders: 0, everStarted: true,
+  }
+  world.tasks['p/x/open'] = { status: 'in-progress', openWait: 'process_wait_own', holderSession: sessionName }
+  world.tasks['p/x/half'] = { status: 'ready', openWait: 'none', holderSession: null }
+  await writeFile(ports.stateFile, JSON.stringify({ clones: { [id]: clone }, spawns: {}, stopped: false }))
+  ports.execution.cloneStatus = async () => ({ state: 'live', turn: 'idle' })
+  const manager = await createCloneManager(ports)
+  const keys = async () => { await manager.tick(); await manager.settled(); return manager.resolveSession({ sessionName }).taskKeys }
+  assert.deepEqual(await keys(), ['p/x/open', 'p/x/half'])
+  world.clock += 5 * 60_000
+  assert.deepEqual(await keys(), ['p/x/open'])
+})
+
 // README 5.2: the task is started for the clone before the clone exists.
 const reserving = async t => {
   const h = await harness(t)

@@ -54,7 +54,7 @@ The child is hosted like the other module children: fixed C entry `bellteam-seat
 
 ## 2. Diagrams
 
-Ports, parts, connections and data flows are in [`module.c4`](module.c4). The state diagram is [`clone.machine.json`](../../../../src/seat-clones/clone.machine.json), which the running manager loads. `diagrams show` prints them.
+Ports, parts, connections and data flows are in [`module.c4`](module.c4). The state diagrams are [`clone.machine.json`](../../../../src/seat-clones/clone.machine.json) (one clone) and [`key.machine.json`](../../../../src/seat-clones/key.machine.json) (one task bound to a clone), which the running manager loads. `diagrams show` prints them.
 
 
 ---
