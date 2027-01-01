@@ -1,0 +1,33 @@
+{
+  "id": "lattice-reassign-warning",
+  "version": "1",
+  "initial": "unwarned",
+  "states": {
+    "unwarned": {
+      "tags": [
+        "open-ended",
+        "warns"
+      ],
+      "description": "A card whose lane is no Bot has not been sent to the creator.",
+      "on": {
+        "SENT": {
+          "target": "warned"
+        }
+      }
+    },
+    "warned": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Sent once. Ends when the card changes, leaves, or the creator differs.",
+      "on": {
+        "RETARGETED": {
+          "target": "unwarned"
+        },
+        "LEFT": {
+          "target": "unwarned"
+        }
+      }
+    }
+  }
+}
