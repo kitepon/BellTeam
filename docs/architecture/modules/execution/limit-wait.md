@@ -13,14 +13,7 @@ Plan `bug-limit-wait-silent-20261230`. Read on main `eba9b3825`; execution's par
 
 ## Part 1: one rule, applied where a stored name is read
 
-```mermaid
-flowchart LR
-  Rule["execution: antigravityModelId(model, effort)<br/>-> {model, reasoningEffort}"]
-  P[(member profile)] --> M[members: profile read and save] --> Rule
-  F[(rate-limit-fallback.json)] --> U[usage: record read and save] --> Rule
-  L[(runtime-launches.json fallback home)] --> E[execution: launch record read] --> Rule
-  M & U & E --> Cmp[existing exact comparisons, unchanged]
-```
+Views: `execution_antigravity_model_names`.
 
 | Input (harness `antigravity` only) | Result |
 | --- | --- |
@@ -50,12 +43,7 @@ Execution already knows: it refuses the delivery with `BOT_RATE_LIMIT_WAIT` and 
 
 `resetAt` is the earliest reset of the home and of the steps of **the list that applies to this member** (the running plan, else the pattern whose home matches; with none, the home alone). A refusal that only waits for the switch to a fallback carries `switching: true`.
 
-```mermaid
-flowchart LR
-  T["execution: delivery refused BOT_RATE_LIMIT_WAIT<br/>or turn cut by a limit with no fallback"] --> W["limitWaits: botId -> {resetAt} (memory)"]
-  W --> Row["members: Bot DTO key limitWait"] --> Apps["apps: member row and header line, in the app's language and time zone"]
-  J["judgeLimitWait"] --> Ans["conversation: the queued answer carries waiting {code, resetAt}"] --> Sender["sending seat (send answer)"]
-```
+Views: `execution_limit_wait_notice`.
 
 | State | Event | Next state |
 | --- | --- | --- |

@@ -14,15 +14,7 @@ Owner: Kiro. Root's 2026-11-07 screen-latency contract; public HTTP assembly is 
 
 ## Data flow
 
-```mermaid
-flowchart LR
-  HTTP[Authorized screen GET] --> Screen[Transport.screen: target session/history]
-  Screen --> Read[Native pty_read: target screen snapshot]
-  Read -->|success| Clean[Existing cleanScreen and line bound]
-  Clean --> Online[online:true, screen and machine]
-  Read -->|any call failure| Log[Server log: original error]
-  Log --> Offline[This tick: online:false and empty screen]
-```
+Data flow: view `execution_screen_read` in [module.c4](module.c4).
 
 Target session identity is selected by the existing `session(bot)` function. Screen reads do not enumerate or mutate other sessions. List deduplication remains the independent `runningBots` contract. Native capture and HTTP latency are measured by their owners after normal supply/deployment; a focused mock check proves request/error behavior only, not a sub-second runtime guarantee.
 

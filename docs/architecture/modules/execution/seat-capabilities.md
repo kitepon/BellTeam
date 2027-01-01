@@ -6,17 +6,7 @@ This document defines the additive, read-only seat capabilities contract produce
 
 ## Function and data-flow diagram
 
-```mermaid
-flowchart LR
-  Seam["transport.seatCapabilities(bot)"] --> Lease["Pin native generation"]
-  Lease --> Bind["Binding<br/>session_id, launch_id, generation"]
-  Lease --> Obs
-  Lease --> Tools
-  Bind --> Norm["normalizeSeatCapabilities<br/>evaluate observed harness and resident schema"]
-  Obs["Seat evidence<br/>pty_observe.structuredContent<br/>schema: aiterm.pty-observe-result.v1"] --> Norm
-  Tools["Runtime evidence<br/>selected resident MCP tools/list<br/>(tool names + inputSchema, explicit generation, scope=resident)"] --> Norm
-  Norm --> Out["bellteam.seat-capabilities.v1<br/>session_id, launch_id, harness, seat, evidence, capabilities"]
-```
+Data flow: view `execution_seat_capabilities` in [module.c4](module.c4).
 
 ## Non-goals and boundaries
 

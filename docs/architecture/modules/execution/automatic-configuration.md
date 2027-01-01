@@ -2,18 +2,7 @@
 
 所有キロ。既configuration port内の追加状態。公開HTTP登録はモリー、membersの一覧/MCP転送はベロータ。gate writerと元operation追跡は[model-handoff.md](model-handoff.md)へ接続する。
 
-```mermaid
-flowchart LR
-  Record[execution元opの保存済みsnapshot] --> Cache[Administration内のbot別currentRequestIdとrecords Map]
-  Cache --> Closed[10key schema/validator]
-  Closed --> View[administration.view 同期snapshot]
-  Closed --> Read[readConfigurationOperation 同Bot/同UUID]
-  Read --> NativeRead[既bindingの独立read / 作用0]
-  NativeRead --> Record
-  View --> Members[members一覧/get_self/get_bot 既公開転送]
-  Read --> HTTP[共通GET configuration-operations/requestId]
-  Closed --> Error[停止失敗optional欄 生成失敗は元error保持]
-```
+Data flow: view `execution_configuration_operation_read`.
 
 `automaticConfigurationApplicationSchema`と`automaticConfigurationApplication`が唯一の閉DTO正本。schema/requestId/state/phase/effect/laterEffect/stopIntent/admissionStopped/revocation/errorCodeの10keyだけを許可し、accessor/余分key/不正UUID/不正enumを拒否。新snapshotを返し、native point/本文/設定/関数/Promise/生例外を公開しない。
 

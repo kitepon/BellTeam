@@ -2,23 +2,6 @@
 
 業務内部はシグナル。親facade/通常main組立はモリー、runner/排他/世代交換はエピネル、署名imageはセンチ。全体は[機能図](../diagrams/README.md)、既HTTP選択と安全な報告文脈は[integration](../integration/README.md)、子終了/OS確認は[runtime](../runtime/README.md)を参照する。
 
-```mermaid
-flowchart TD
-  Callers[HTTP診断受付・execution・通知の既report] --> Facade[親の安定facade / generation付与]
-  Admin[Bearer管理GET・resolve/reopen/annotate] --> Facade
-  Facade --> Dispatcher[createDiagnosticsDispatcher / six closed methods]
-  Dispatcher --> Writer[Diagnostics / 同file唯一writer / pending直列保存]
-  Writer --> File[logs/diagnostics.json / 版無しrows配列]
-  Notes[任意investigations file / fingerprint map] --> Writer
-  Writer --> Result[保存ACK後row / 同snapshot一覧AsyncIterable]
-  Result --> Facade
-  Facade --> HTTP[既HTTP配列・保存指紋/count/time]
-  Control[initialize → resume → quiesce] --> Drain[先行操作・一覧消費・pending実保存をdrain]
-  Drain --> Exit[exit / closed ACK]
-  Exit --> Runtime[runnerがOS・IPC・pipe closeを確認]
-  Runtime --> Restore[新factory / 同file read-only restore / resume]
-```
-
 ## 公開入出力
 
 `createDiagnosticsDispatcher({root,investigationsFile})`は`validateRequest(method,params,context)`、`dispatch(method,params,context)`、`control(method,params)`、`disconnect()`を返す。任意file/method/callback/effectは要求DTOへ持ち込まない。contextは`{generation}`だけ。generationは非空・128字以内・空白/NUL無し文字列でinitializeと一致する。
