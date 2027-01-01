@@ -149,6 +149,17 @@ test('Enforced marker with no row is 503, never Legacy and never 401 (a usage ro
   } finally { await t.close() }
 })
 
+test('not configured (enabled false, no marker): start runs and /api/home answers 404, as an older server does', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'home-off-'))
+  const front = createHomeFront({ call: async () => { throw new Error('not called') }, enabled: false, markerPath: join(dir, 'login-enforced'), setTimer: () => ({ unref() {} }), clearTimer() {} })
+  const answered = {}
+  const response = { writeHead(status) { answered.status = status }, end(body) { answered.body = JSON.parse(body) } }
+  try {
+    await front.start()
+    assert.equal(await front.route({ method: 'GET', headers: {} }, response, new URL('http://x/api/home/session')), true)
+    assert.deepEqual(answered, { status: 404, body: { error: 'NOT_FOUND' } })
+  } finally { await front.stop(); await rm(dir, { recursive: true, force: true }) }
+})
 test('console: issue a code, log in as a console session (no pass), list, revoke, reset-owner', async () => {
   const t = await setup()
   try {
