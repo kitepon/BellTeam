@@ -14,7 +14,7 @@ model {
 
     body = part 'Body side' {
       description 'Seat tool, app API, write gates and BellTeam-side settings in the body'
-      metadata { source ['src/lattice/http-api.mjs', 'src/lattice/mcp.mjs', 'src/lattice/add-gate.mjs', 'src/lattice/bug-lock.mjs', 'src/lattice/reminders.mjs', 'src/lattice/schedules-read.mjs', 'src/lattice-decisions.mjs'] }
+      metadata { source ['src/lattice/http-api.mjs', 'src/lattice/mcp.mjs', 'src/lattice/add-gate.mjs', 'src/lattice/add-gate-pass.machine.json', 'src/lattice/bug-lock.mjs', 'src/lattice/reminders.mjs', 'src/lattice/schedules-read.mjs', 'src/lattice-decisions.mjs'] }
     }
     child = part 'Child entry' {
       description 'Child process entry, private IPC and root dispatch'
@@ -58,6 +58,7 @@ model {
   lattice.core -[calls]-> lattice.body
   lattice.body -[calls]-> lattice.child
   lattice.prompts -[calls]-> diagrams.p_runner
+  lattice.body -[calls]-> diagrams.p_runner
   lattice.diagram -[calls]-> lattice.core
   lattice.prompts -[calls]-> lattice.core
   lattice.runner -[calls]-> lattice.diagram

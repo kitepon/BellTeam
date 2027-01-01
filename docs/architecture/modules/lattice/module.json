@@ -17,6 +17,7 @@
     "src/lattice/retract-hold.machine.json",
     "src/lattice/owner-task.mjs",
     "src/lattice/add-gate.mjs",
+    "src/lattice/add-gate-pass.machine.json",
     "src/lattice/schedules-read.mjs",
     "src/lattice/bug-lock.mjs",
     "src/lattice/diagram-gate.mjs",

@@ -246,6 +246,7 @@ BUSINESS_FILES = {
         'src/diagrams/runner.mjs',
         'src/lattice/retract-hold.machine.json',
         'src/conversation/send-gate.mjs',
+        'src/lattice/add-gate-pass.machine.json',
         'src/lattice/add-gate.mjs',
         'src/lattice/diagram-gate.mjs',
         'src/lattice/diagram-snapshot.mjs',

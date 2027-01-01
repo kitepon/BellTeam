@@ -1,0 +1,34 @@
+{
+  "id": "lattice-add-gate-pass",
+  "version": "1",
+  "initial": "open",
+  "states": {
+    "open": {
+      "tags": ["open-ended"],
+      "description": "No pass for this caller and lane Bot: a publishing plan write is refused. Ends with that refusal, or with a seat read that shows the lane Bot.",
+      "on": {
+        "REFUSED": { "target": "armed" },
+        "READ": { "target": "readArmed" }
+      }
+    },
+    "armed": {
+      "tags": ["passes", "open-ended"],
+      "description": "Refused once: the next write runs. No time limit. Ends when Lattice accepts a write of the pair, or the body restarts.",
+      "on": {
+        "SPENT": { "target": "open" }
+      }
+    },
+    "readArmed": {
+      "tags": ["passes"],
+      "description": "The caller has read the lane Bot: the first write runs.",
+      "on": {
+        "READ": { "target": "readArmed", "reenter": true },
+        "REFUSED": { "target": "armed", "description": "another lane Bot of the same write was not armed" },
+        "SPENT": { "target": "open" }
+      },
+      "after": {
+        "1800000": { "target": "open" }
+      }
+    }
+  }
+}
