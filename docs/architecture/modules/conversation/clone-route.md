@@ -23,7 +23,7 @@ View `conversation_e_clone_route` in [module.c4](module.c4). `DurableMessageRece
 
 The route is resolved before the row is marked `dispatching`, so waiting writes no status rows. Both `cloneRoute` calls have a 2 s deadline. "Port absent" is decided by configuration only: a child that is starting or restarting must throw.
 
-The wait belongs to the lane `target#cloneId`, not to a row: the lane stops at its first row that stays queued, so saved order holds, with one 1s..60s timer per lane (`BOT_RATE_LIMIT_WAIT` keeps its `resetAt` wait instead).
+The wait belongs to the lane `target#cloneId`, not to a row: the lane stops at its first row that stays queued, so the lane order (Owner rows first, then saved order) holds, with one 1s..60s timer per lane (`BOT_RATE_LIMIT_WAIT` keeps its `resetAt` wait instead).
 
 | State | Event | Next |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ The wait belongs to the lane `target#cloneId`, not to a row: the lane stops at i
 | dispatching (clone) | accepted | running/steered -> terminal (existing) |
 | dispatching (clone) | refusal proven `not_started` (includes `CLONE_GONE`, held, `AI_STOPPED`, `CLONE_STATUS_UNKNOWN`, `BOT_AWAITING_USER`, `BOT_UPDATE_HOLD`, stale generation, remote proof) | queued with lane backoff; next attempt resolves again (gone then answers main). The main seat's awaiting-user hold is never set by a clone |
 | dispatching (clone) | failure without that proof | unknown, never replayed (existing rule) |
-| queued | = main, or port absent | the row moves to the main lane (in-memory mark with the banner; a restart resolves again); the main lane dispatches it in saved order under the main rules (awaiting-user hold, Owner row = `turn`, else `notify`) |
+| queued | = main, or port absent | the row moves to the main lane (in-memory mark with the banner; a restart resolves again); the main lane dispatches it in lane order (Owner rows first) under the main rules (awaiting-user hold, Owner row = `turn`, else `notify`) |
 | queued | target Bot deleted | failed (existing `BOT_NOT_FOUND`) |
 
 - Self-exit of the wait: a release, the next backoff tick, or a definite `main`/module-absent answer. A clone that stays unreachable keeps its rows queued by contract (never falls back on an unknown).

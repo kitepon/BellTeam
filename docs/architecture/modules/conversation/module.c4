@@ -482,7 +482,7 @@ views {
 
   dynamic view conversation_a_dispatch_retry {
     title '受領済み配送の投入し直し・分身宛て・起動前の締め'
-    conversation.messaging -> conversation.direct_log 'queuedを読む (宛先ごとに保存順)'
+    conversation.messaging -> conversation.direct_log 'queuedを読む (宛先ごとにOwnerの行が先、次に保存順)'
     conversation.messaging -> seat-clones.p_clone_route '分身宛ての道筋を確認'
     conversation.messaging -> execution.p_turn '同じIDで投入'
     conversation.messaging <- execution.p_turn '未投入の断り (not_started)'
