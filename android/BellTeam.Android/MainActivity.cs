@@ -14,6 +14,9 @@ namespace BellTeam.Android;
 public class MainActivity : AvaloniaMainActivity
 {
     public static MainActivity Current { get; private set; } = null!;
+    // Every touch of the window, before the views see it: the shell tells from it what a back gesture closed.
+    internal static Action<MotionEvent>? Touched;
+    public override bool DispatchTouchEvent(MotionEvent? e) { if (e is not null) Touched?.Invoke(e); return base.DispatchTouchEvent(e); }
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         // The saved in-app language applies before any text is built; a broken settings file leaves the OS language (the settings page shows the reason).

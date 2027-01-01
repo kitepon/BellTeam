@@ -274,10 +274,25 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         // the list, and the release closes it only after BackRequested has had it (a keyboard's Escape sends no BackRequested).
         EventHandler<KeyEventArgs> escapeDown = (_, e) => { if (e.Key == Key.Escape && OpenList() is not null) e.Handled = true; };
         EventHandler<KeyEventArgs> escapeUp = (_, e) => { if (e.Key == Key.Escape) Dispatcher.UIThread.Post(() => { if (OpenList() is { } open) open.IsDropDownOpen = false; }); };
+        // A back gesture begins as a press at the edge: it closes the list, as any touch outside it does, and Back follows the
+        // swipe. That Back closed the list; it does not leave the page as well. The swipe ends in Cancel or in an Up far to the
+        // side; a tap ends where it began.
+        // shortcut: any sideways or cancelled press that closed a list counts, so a Back key right after one does nothing once;
+        // compare with the system gesture insets if that is ever felt.
+        var listPressed = false; var pressedAt = 0f;
+        var slop = global::Android.Views.ViewConfiguration.Get(MainActivity.Current)!.ScaledTouchSlop;
+        Action<global::Android.Views.MotionEvent> touched = touch =>
+        {
+            if (touch.ActionMasked == global::Android.Views.MotionEventActions.Down) { listPressed = OpenList() is not null; pressedAt = touch.GetX(); }
+            else if (touch.ActionMasked == global::Android.Views.MotionEventActions.Up && Math.Abs(touch.GetX() - pressedAt) <= slop) listPressed = false;
+        };
+        MainActivity.Touched = touched;
         EventHandler<Avalonia.Interactivity.RoutedEventArgs> back = (_, e) =>
         {
             if (retired) return;
+            var closedByPress = listPressed; listPressed = false;
             if (OpenList() is { } open) { open.IsDropDownOpen = false; e.Handled = true; }
+            else if (closedByPress) e.Handled = true;
             else if (galleryLayer.IsVisible) { CloseGallery(); e.Handled = true; }
             else if (sheetLayer.IsVisible) { if (sheetSaving?.DismissPopup() != true) CloseSheet(); e.Handled = true; }
             else if (pages.Count != 0) { GoBackPage(); e.Handled = true; }
@@ -294,6 +309,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
             if (pane is not null) pane.StateChanged -= lift;
             if (insets is not null) insets.SafeAreaChanged -= drop;
             top.BackRequested -= back;
+            if (MainActivity.Touched == touched) MainActivity.Touched = null;
             top.RemoveHandler(KeyDownEvent, escapeDown);
             top.RemoveHandler(KeyUpEvent, escapeUp);
         };
