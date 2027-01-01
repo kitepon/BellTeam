@@ -4,6 +4,7 @@
   "external": false,
   "source": [
     "src/diagnostics.mjs",
+    "src/diagnostics-row.machine.json",
     "src/diagnostic-report-context.mjs",
     "src/diagnostics-dispatcher.mjs",
     "src/diagnostics-protocol.mjs",
@@ -20,6 +21,7 @@
     "test/diagnostics-dispatcher.test.mjs",
     "test/diagnostics-ipc.test.mjs",
     "test/diagnostics-protocol.test.mjs",
+    "test/diagnostics-row-machine.test.mjs",
     "test/diagnostics-real-boundary.test.py",
     "test/fixtures/diagnostics-runtime-child.mjs",
     "test/helpers/diagnostics-real-boundary.py",
