@@ -1280,4 +1280,6 @@
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>Проверка копии не пройдена</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>Не удалось прочитать настройки срока хранения</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Ошибка в месте хранения</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Проверьте перед началом</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Принять и начать</value></data>
 </root>

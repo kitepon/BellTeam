@@ -1280,4 +1280,6 @@
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>కాపీ ధృవీకరణ సరిపోలలేదు</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>నిల్వ కాలం సెట్టింగ్‌ను చదవలేకపోయాం</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>నిల్వ గమ్యంలో లోపం ఏర్పడింది</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>ప్రారంభించే ముందు చూసుకోండి</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>అంగీకరించి ప్రారంభించు</value></data>
 </root>

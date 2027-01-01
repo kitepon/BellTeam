@@ -57,6 +57,21 @@ stateDiagram-v2
   Hidden --> Off: reopen on a server that offers it
 ```
 
+A sign-in start of a harness with `startTerms` (server text, also on terminals) shows it first; nothing is sent unless the user agrees.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Idle
+  Idle --> Confirming: start (re-login warning, if any)
+  Confirming --> Terms: agreed, startTerms present
+  Confirming --> Idle: declined
+  Terms --> Starting: agreed, POST start terms_shown=true
+  Terms --> Idle: declined, nothing sent
+  Starting --> Idle: answer or error shown
+```
+
+Removing a required key in the feature editor also saves `enabled: false`. The terminal page lists OpenCode only when the server's AI list has it.
+
 ## Conversation seat controls
 
 The Linux main window and the Android phone shell attach the same `SeatControlBar` to the selected member. Rooms have no seat controls. The bar uses the Core `SeatControlApi` and the execution [capabilities contract](architecture/modules/execution/seat-capabilities.md). The existing inspector displays seat liveness from `seat.temporary_availability` and `seat.state`, separately from each operation’s capability status. The typed capability read distinguishes a legacy endpoint, a missing member, and an unavailable observation. Partial valid responses retain any known per-operation status. Saved settings come from the roster or the mode write receipt. Effective values come from the running seat and show as unconfirmed when the server has no observation. The mode write receipt alone determines whether the UI reports live application.

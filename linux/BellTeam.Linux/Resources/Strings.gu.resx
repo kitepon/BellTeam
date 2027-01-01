@@ -1280,4 +1280,6 @@
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>કૉપીની ચકાસણી મેળ ખાતી નથી</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>સંગ્રહ અવધિનું સેટિંગ વાંચી શકાતું નથી</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>સંગ્રહ સ્થાને ભૂલ આવી</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>શરૂ કરતાં પહેલાં તપાસો</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>સંમત થઈ શરૂ કરો</value></data>
 </root>

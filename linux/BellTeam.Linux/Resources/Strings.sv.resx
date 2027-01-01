@@ -1280,4 +1280,6 @@ Jag vill konfigurera det här</value></data>
   <data name="Retention_copy_mismatch" xml:space="preserve"><value>Kopieverifieringen misslyckades</value></data>
   <data name="Retention_policy_unreadable" xml:space="preserve"><value>Inställningen för lagringstid kan inte läsas</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Ett fel uppstod på destinationen</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Kontrollera innan du börjar</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Godkänn och starta</value></data>
 </root>
