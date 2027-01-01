@@ -282,7 +282,7 @@ test('retired conversation channel rejects old entry while a restored writer ser
   assert.equal(h.admission.snapshot().active, 0)
 })
 
-test('fork.ask root carries execution.fork as a registered delivery and its answer relay as execution.notify', { timeout: 4000 }, async t => {
+test('fork.ask root carries execution.fork as a registered delivery and its answer relay is a queued durable receipt', { timeout: 4000 }, async t => {
   const h = await setup(t, { bots: [{ id: 'bot-asker', name: 'Asker' }], effect: (method, params, context) => {
     if (method !== 'execution.fork') return
     h.native.push({ delivery: context.conversationDelivery, context, params }); return { delivery: 'running', forkId: params.forkId }
@@ -294,9 +294,9 @@ test('fork.ask root carries execution.fork as a registered delivery and its answ
   assert.equal(fork.params.forkId, receipt.fork_id); assert.equal(fork.context.rootMethod, 'fork.ask'); assert(fork.delivery)
   await h.admission.invoke(fork.delivery, 'delivery.answer', { text: 'X is Y.' })
   await h.admission.invoke(fork.delivery, 'delivery.status', { delivery: 'delivered', error: null, tracking: null })
-  while (h.native.length < 2) await new Promise(resolve => setImmediate(resolve))
-  const [, relay] = h.native
-  assert.equal(relay.context.rootMethod, 'fork.ask'); assert.equal(relay.params.target, 'bot-asker'); assert.match(relay.params.message, /X is Y\./u)
+  const relayed = () => h.calls.find(call => call.method === 'direct.log.append' && call.params.record.target === 'bot-asker' && call.params.record.delivery === 'queued')?.params.record
+  while (!relayed()) await new Promise(resolve => setImmediate(resolve))
+  assert.equal(relayed().durable_receipt, true); assert.match(relayed().message, /X is Y\./u)
   for (const entry of h.native) h.admission.finish(entry.delivery)
   h.admission.finish(h.lease)
 })
@@ -321,7 +321,8 @@ test('fork.ask root and its execution.fork effect get the 240s IPC timeout, and 
   assert(long() > before, 'a delivery callback re-arms the still pending root timer (peer.progress(root.id))')
   slow.resolve(); await pending; await answered
   await h.admission.invoke(h.native[0].delivery, 'delivery.status', { delivery: 'delivered', error: null, tracking: null })
-  while (h.native.length < 2) await new Promise(resolve => setImmediate(resolve))
+  const relayed = () => h.calls.find(call => call.method === 'direct.log.append' && call.params.record.target === 'bot-asker' && call.params.record.delivery === 'queued')?.params.record
+  while (!relayed()) await new Promise(resolve => setImmediate(resolve))
   for (const entry of h.native) h.admission.finish(entry.delivery)
   h.admission.finish(h.lease)
 })

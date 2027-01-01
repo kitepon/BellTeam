@@ -63,10 +63,15 @@ test('the port has a language key only when the parent passes one (an older engi
   assert.deepEqual(Object.keys(openCodePort({ settings, userLanguage: async () => 'en' })), ['language', 'creditEnabled', 'key'])
 })
 
-test('a busy OpenCode seat keeps the words queued instead of being closed or relaunched', async () => {
-  const transport = new AitermTransport({ client: { call: async () => { throw Object.assign(new Error('busy'), { code: 'BOT_SEND_BUSY', effect: 'not_started' }) } } })
-  transport.readRuntimeLaunches = async () => ({ s: { harness: 'opencode-machine' } })
-  await assert.rejects(transport.sendToSession('s', 'hi', []), { code: 'BOT_AWAITING_USER', effect: 'not_started' })
+test('a message to a running OpenCode turn is typed with no fuel check and no close', async () => {
+  for (const seen of [{ exists: true, harness_alive: true, state: 'busy' }, { exists: true, harness_alive: true, state: 'blocked' },
+    { exists: true, harness_alive: true, state: 'unknown', reason: 'machine_starting' }]) {
+    const { transport, bot, closes } = creditSeat(off, seen)
+    await transport.openCodeBeforeSend(bot, 'bot-1', { check: () => {} })
+    assert.deepEqual(closes, [])
+  }
+  const dead = creditSeat(off, { exists: true, harness_alive: false, state: 'busy' })
+  await assert.rejects(dead.transport.openCodeBeforeSend(dead.bot, 'bot-1', { check: () => {} }), { code: 'OPENCODE_API_KEY_OFF' })
 })
 
 test('switch off: a credit seat is refused before the send and its idle process is closed', async () => {
@@ -224,6 +229,9 @@ test('only a used-up quota of the running provider is quota evidence', () => {
   assert.equal(openCodeQuotaFailure(receipt, failed('quota_used'), CREDIT).quotaSource, 'quota_used')
   for (const [reason, model] of [['rate_limit', TRIAL], ['plan_not_eligible', TRIAL], ['quota_used', TRIAL], ['allowance_used', CREDIT], ['quota_used', 'opus']])
     assert.equal(openCodeQuotaFailure(receipt, failed(reason), model), null)
+  const steer = { ...receipt, mode: 'agent_steer' }
+  assert.equal(openCodeQuotaFailure(steer, { ...failed('quota_used'), steer: { placement: 'next_turn' } }, CREDIT).quotaSource, 'quota_used')
+  assert.equal(openCodeQuotaFailure(steer, { ...failed('quota_used'), steer: { placement: 'same_turn' } }, CREDIT), null)
   assert.equal(openCodeQuotaFailure(receipt, { ...failed('quota_used'), launch_id: 'b'.repeat(32) }, CREDIT), null)
 })
 

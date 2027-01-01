@@ -2097,8 +2097,18 @@ export class AitermTransport {
     }))
   }
 
+  // The model the failed turn ran on: a provider change saved mid-turn applies only after it.
+  async #turnModel(bot, session, receipt) {
+    const record = (await this.readRuntimeLaunches())[session]
+    return record?.fuelModel && record.launchId === receipt?.launch_id ? record.fuelModel : (await this.runningBot(bot, session)).model
+  }
+
   // opencode-seat.md "One seat's fuel", at the real send: refuse the key while off, and never type into a seat of the other fuel or an old key.
   async openCodeBeforeSend(bot, session, { check, membersLease }) {
+    // A running turn already runs on its fuel and the words join it: no check, no close.
+    const seen = await this.observeForDispatch(bot, check)
+    if (seen?.exists === true && seen.harness_alive === true
+      && (seen.state === 'busy' || seen.state === 'blocked' || seen.reason === 'machine_starting')) return
     const close = () => this.memberOperation(bot, () => this.openCodeClose(bot, check), { membersLease })
     let fuel
     try { fuel = await openCodeFuel((await this.runningBot(bot, session)).model, this.openCode) } catch (error) {
@@ -2664,7 +2674,7 @@ export class AitermTransport {
         throw stoppedError()
       }
       // 記録にエラーの知らせが無い時（Grok・Cursor、記録に残らない利用上限）は、Aitermが返した理由を代わりに出す。
-      const model = opencode ? (await this.runningBot(job.bot, delivery.session)).model : null
+      const model = opencode ? await this.#turnModel(job.bot, delivery.session, delivery.receipt) : null
       const failed = opencode ? openCodeFailureRow(model, error.failureReason) : null
       // opencode-seat.md: a refused key closes the process, so the next message takes the key saved by then.
       if (failed?.code === 'OPENCODE_API_KEY_PROBLEM') await this.patchRuntimeLaunch(delivery.session, { keyRevision: null })
@@ -3577,7 +3587,7 @@ export class AitermTransport {
         if (refusedAtConnection(bot, error)) { recoveryExit(bot, 'terminal_refused', error); throw error }
         const observed = await this.observeForDispatch(bot, check)
         const live = observed?.exists === true
-        const turnRunning = live && (observed.state === 'busy' || observed.pending_child_deliveries > 0)
+        const turnRunning = live && (observed.state === 'busy' || observed.state === 'blocked' || observed.pending_child_deliveries > 0)
         let refusal = error
         // A live seat that is only slow or still taking the previous input gets the same words again first.
         if (error.agentResumeResult?.reason === 'identity_unknown') {
@@ -3601,7 +3611,7 @@ export class AitermTransport {
           if ((turnRunning && !unusable) || refusal.agentResumeResult?.reason === 'identity_unknown') {
             recoveryExit(bot, turnRunning ? 'turn_running' : 'identity_unknown_kept', refusal, observed)
             // delivery-details.md "動いているターンで入力を受けない席": nothing typed and the turn will end, so the receipt keeps the same ID queued (BugHub 3beb1932 / b740c850).
-            throw turnRunning && refusal.code === 'BOT_INPUT_NOT_READY' && !refusal.agentResumeResult ? seatTurnRunning(refusal) : refusal
+            throw turnRunning && ['BOT_INPUT_NOT_READY', 'BOT_SEND_BUSY'].includes(refusal.code) && !refusal.agentResumeResult ? seatTurnRunning(refusal) : refusal
           }
           // a443: a live seat of a terminal that is not answering is kept (RemoteSeats.holdLiveSeat); its turn may only be frozen by the host.
           // A hibernated record has no turn to freeze: it takes wake_hibernated below (delivery-details.md, bug-ad25bad2bdce-r5).
@@ -3738,8 +3748,6 @@ export class AitermTransport {
       const unusable = seatInputUnusable(error)
       if (unusable) error.code = unusable
       if (job && issued && !explicitlyUnsent(error)) job.inputMayHaveStarted = true
-      // opencode-seat.md C1: a busy (or not ready, or asking) OpenCode seat takes nothing. The receipt keeps the words and asks again; never close or relaunch.
-      if (error.code === 'BOT_SEND_BUSY' && (await this.readRuntimeLaunches())[session]?.harness === OPENCODE_MACHINE) throw seatTurnRunning(error)
       throw error
     } finally {
       // A send resumes a hibernated seat without changeSession: a held list that does not know the seat live is read again.
@@ -3974,7 +3982,7 @@ export class AitermTransport {
         }
       }
       const recoveryFailure = recoverableTurnFailure(receipt, result) ?? (receipt.harness === OPENCODE_MACHINE && job
-        ? openCodeQuotaFailure(receipt, result, (await this.runningBot(job.bot, session)).model) : null)
+        ? openCodeQuotaFailure(receipt, result, await this.#turnModel(job.bot, session, receipt)) : null)
       if (recoveryFailure?.quotaSource && await this.matchFallbackQuotaSession(job, receipt, result))
         recoveryFailure.quotaExceeded = true
       if (result.outcome === 'done') { this.workState.completedTurn(result); return result }
