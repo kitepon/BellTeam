@@ -9,6 +9,7 @@ import { createMembersParentChannel, waitMembersChildClose } from '../src/member
 import { createMembersProjection } from '../src/members-projection.mjs'
 import { createMembersFacade } from '../src/members-facade.mjs'
 import { operateMembersProject } from '../src/members-project-files.mjs'
+import { expireExchangeHold } from './helpers/expire-exchange-hold.mjs'
 
 test('facade adopts streamed real IPC receipts without SSE read loops and continues the old lease', async t => {
   const root = await mkdtemp(join(process.cwd(), '.members-facade-ipc-')), home = join(root, 'home')
@@ -53,7 +54,7 @@ test('facade adopts streamed real IPC receipts without SSE read loops and contin
   assert.deepEqual(await channel.request('profile.syncPendingDocs', { botId: bot.id }, { membersLease: drainLease }), { done: true })
   admission.finish(drainLease)
   const lease = admission.enter(), ticket = admission.close()
-  await assert.rejects(bots.refresh(), { status: 503 })
+  await expireExchangeHold(t, () => assert.rejects(bots.refresh(), { status: 503 }))
   assert.equal((await bots.refresh({ membersLease: lease }))[0].id, bot.id)
   await bots.prepareStartupContext(bot.id, '', { membersLease: lease })
   assert.equal((await bots.updateSession(bot.id, 'test-session', { membersLease: lease })).session, 'test-session')
