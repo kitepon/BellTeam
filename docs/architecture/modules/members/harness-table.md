@@ -123,4 +123,12 @@ Lists read by the apps' owner on c4d932b80 (2027-01-02). Android uses the Linux 
 | single-harness rules | no plan mode for grok; account slots for claude; limit reset for claude and antigravity; antigravity confirmation in setup; limit scope from the model prefix |
 | stay in the apps | badge icon and colour, translated setup hints, goal parsers, Approval Box client names |
 
-No app reads the table: `GET /api/models` has no names or uses. Serving them (a new field per harness: id, name, order, allowed uses; `/api/models` unchanged; apps keep today's list when it is absent) is a new server-app contract, designed in opencode-shared-20270102/d3-princess-apps (server side: members). "Claude" and "Claude Code" are both shown for one id today; `name` and `cliName` keep both.
+Apps get the list from one new read, owned by members: `GET /api/harnesses`, agreed with the app lead in opencode-shared-20270102/d3-princess-apps. The contract (fields, app rules) is `docs/architecture/app-harness-list.md` (branch princess/app-harness-list, 059d545164bd4f83a10af55135f3fd665fe1ef4a); here is only how the rows come from the table:
+
+| Field | From the table |
+|---|---|
+| array order, `id`, `name`, `planMode` | row order (claude, codex, grok, cursor, antigravity, opencode, gemini-web), key, `name`, `planMode` |
+| `uses` `member`, `fallbackHome` | every served row |
+| `uses` `fallbackTarget`, `background` | `fallbackTarget`, `background` |
+
+Only rows of `MEMBER_HARNESSES` are served. No `firstSetup` use and no account slots. `background` for opencode is released together with execution's driver. "Claude" and "Claude Code" are both shown for one id today; `name` and `cliName` keep both.
