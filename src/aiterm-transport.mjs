@@ -15,6 +15,8 @@ import { returnedExecutionError, returnedWaitFailure } from './execution-error.m
 import { AitermClient, textResult } from './aiterm-client.mjs'
 import { latestThroughlineHandoffContext, NIGHTLY_RESTART_TURNS } from './throughline-context.mjs'
 import { runWaitProcess } from './aiterm-wait-process.mjs'
+import { createRunner } from './diagrams/runner.mjs'
+import lostWaitMachine from './lost-wait.machine.json' with { type: 'json' }
 import { BotSessionState } from './bot-session-state.mjs'
 import { DeliveryJob } from './delivery-job.mjs'
 import { SeatActivity, SeatTurnWatch } from './seat-activity.mjs'
@@ -3753,8 +3755,8 @@ export class AitermTransport {
   async #followTurn(receipt, signal, session, job, client) {
     const idle = () => (this.machineStreams.idleFor(session) ?? 0) >= STREAM_IDLE_SETTLE_MS
     let kills = 0 // consecutive lost waits: killed from outside, or the SSH hop
-    let lost = false // a wait was lost and the seat has not been seen alive since
-    let hopAt = null // first lost SSH hop since the seat was last seen
+    const link = createRunner(lostWaitMachine) // none / killed / hop: a wait was lost and the seat has not been seen alive since
+    let hopAt = null // when the SSH hop was first lost, for the log line
     const exit = this.#watchSeatExit(receipt.launch_id, session, client)
     const abandon = new AbortController() // ends the running wait once the CLI is proven gone
     const waitSignal = signal ? AbortSignal.any([signal, abandon.signal]) : abandon.signal
@@ -3770,7 +3772,7 @@ export class AitermTransport {
         // An explicit restart or member removal is the way out of a terminal that never answers: no new read.
         const stopIfClosing = () => { if (job?.seatClosing === true) { job.markStopped(); throw stoppedError() } }
         stopIfClosing()
-        lost = true
+        link.send({ type: hop ? 'HOP_LOST' : 'KILLED' })
         if (hop) hopAt ??= Date.now()
         kills += 1
         // Only once the short delays are used up: the answer may still be unread after an early kill.
@@ -3785,15 +3787,15 @@ export class AitermTransport {
       kills = 0
       let endedWithSeat = false
       if (receipt.launch_id && result.launch_id && receipt.launch_id !== result.launch_id) result = { outcome: 'closed' }
-      else if (lost && (result.outcome === 'timeout' || result.outcome === 'running')) {
+      else if (link.value !== 'none' && (result.outcome === 'timeout' || result.outcome === 'running')) {
         // wait-contract.md "A terminal that comes back without the seat": aiterm-wait only reads records and never says so.
         const seat = await this.#seatAfterLoss(receipt.launch_id ?? result.launch_id, session, signal, client)
         if (signal?.aborted) break
         // A dead seat of this launch is left to the exit check: a turn that ended just before the exit still wins.
-        if (seat === 'there' || deadSeatOf(seat, receipt.launch_id)) { lost = false; hopAt = null }
+        if (seat === 'there' || deadSeatOf(seat, receipt.launch_id)) { link.send({ type: 'SEEN_ALIVE' }); hopAt = null }
         else if (seat) {
           // wait-contract.md "A seat proven gone after a lost link": only a read of this turn's own launch proves it had not ended.
-          endedWithSeat = hopAt !== null && Boolean(receipt.launch_id) && result.launch_id === receipt.launch_id
+          endedWithSeat = link.value === 'hop' && Boolean(receipt.launch_id) && result.launch_id === receipt.launch_id
             && (seat.state === 'relaunched' || seat.state === 'missing' || seat.state === 'hibernated' && seat.reason === 'native_vanished')
           if (endedWithSeat) process.stderr.write(`BellTeam Aiterm: turn ended with the seat (${seat.state}, ${seat.reason ?? 'no reason'}, ${Math.round((Date.now() - hopAt) / 1000)}s after the lost hop): ${session}\n`)
           result = { outcome: 'closed' }
