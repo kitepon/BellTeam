@@ -166,6 +166,7 @@ jobs:
         run: |
           python3 test/business-artifact.test.py
           python3 test/web-gateway-payload.test.py
+          python3 test/execution-artifact.test.py ExecutionArtifact.test_fixed_source_relative_import_closure
       # Token parity of every Strings.*.resx stays on every code change, whatever testgate selected.
       - name: resx parity
         if: steps.diff.outputs.code == 'true'
