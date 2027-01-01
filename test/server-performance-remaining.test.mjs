@@ -65,6 +65,17 @@ test('the seat-turns list renews the held list: a seat Aiterm ended alone is gon
  assert.deepEqual(names,['turns','turns'])
 })
 
+test('a send that resumes a hibernated seat drops the held list; a send to a live seat keeps it',async()=>{
+ let command='hibernated',lists=0
+ const bot={id:'bot-a',session:'bot-a'}
+ const transport=new AitermTransport({client:{async call(name){if(name==='pty_list'){lists++;return {structuredContent:{sessions:[{session_id:'bot-a',current_command:command}]}}}if(name==='pty_send')command='claude';return {}}}})
+ assert.deepEqual([...await transport.runningBots([bot],{liveOnly:true})],[])
+ await transport.sendToSession('bot-a','hello',[])
+ assert.deepEqual([...await transport.runningBots([bot],{liveOnly:true})],['bot-a']);assert.equal(lists,2)
+ await transport.sendToSession('bot-a','again',[])
+ await transport.runningBots([bot],{liveOnly:true});assert.equal(lists,2)
+})
+
 test('a list read while BellTeam ends a seat is not held',async()=>{
  let release
  const gate=new Promise(r=>release=r),names=[]

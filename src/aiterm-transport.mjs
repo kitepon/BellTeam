@@ -3684,6 +3684,9 @@ export class AitermTransport {
       // opencode-seat.md C1: a busy (or not ready, or asking) OpenCode seat takes nothing. The receipt keeps the words and asks again; never close or relaunch.
       if (error.code === 'BOT_SEND_BUSY' && (await this.readRuntimeLaunches())[session]?.harness === OPENCODE_MACHINE) throw seatTurnRunning(error)
       throw error
+    } finally {
+      // A send resumes a hibernated seat without changeSession: a held list that does not know the seat live is read again.
+      if (!this.heldSessions?.live.has(session)) this.dropSessions()
     }
   }
 
