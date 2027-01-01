@@ -16,6 +16,7 @@
     "ios/BellBot/BellBot/Core/terminal-check.machine.json",
     "ios/BellBot/BellBot/Views/job-title-default.machine.json",
     "ios/BellBot/BellBot/Views/wide-workspace.machine.json",
+    "ios/BellBot/BellBot/Views/quote-jump.machine.json",
     "docs/app-review-mac-follow-up.md",
     "docs/app-review-preparation.md",
     "docs/app-review-response.md",

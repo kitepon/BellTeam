@@ -112,23 +112,7 @@ A custom layout is used instead of a compositional subclass: every frame and off
 | Older-page prefetch | Stored height above = `maxOffset - contentOffset`; upward speed counts user travel only (layout corrections are excluded). A failed request is asked again only after the user starts another scroll |
 | Row effect | Plays on opening (newest first), and on visible rows newer than every row already shown that an update inserts. Never for a past row that scrolls into view; not for the server's row replacing a pending one (Owner 2026-12-30) |
 
-```mermaid
-stateDiagram-v2
-  [*] --> Following: open, or a page with no overlap
-  Following --> Moving: finger, trackpad, wheel
-  Reading --> Moving: finger, trackpad, wheel
-  Moving --> Following: at rest within 1 pt
-  Moving --> Reading: at rest beyond 1 pt
-  Following --> Jumping: quote jump
-  Reading --> Jumping: quote jump
-  Moving --> Jumping: quote jump
-  Jumping --> Reading: animation ends, or target is here already, beyond 1 pt
-  Jumping --> Following: animation ends, or target is here already, within 1 pt
-  Jumping --> Moving: user takes over
-  Reading --> Following: send, to-latest
-  Moving --> Following: send, to-latest
-  Jumping --> Following: send, to-latest
-```
+Where the list is (following the newest edge, reading above it, moving) is read from the offset and the gesture each time and is stored nowhere. Only a jump to a quoted row is a state: `apple-quote-jump` ([quote-jump.machine.json](../../../../ios/BellBot/BellBot/Views/quote-jump.machine.json)). In the table, Jumping is its `motion.jumping`.
 
 | Event | Following | Reading | Moving (finger / trackpad / wheel / coasting) | Jumping |
 | --- | --- | --- | --- | --- |
