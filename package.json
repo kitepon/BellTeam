@@ -7,6 +7,9 @@
   "scripts": {
     "test": "node scripts/test.mjs"
   },
+  "testgate": {
+    "ciFirst": ["test/**/*.test.mjs"]
+  },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
     "croner": "^10.0.1",
