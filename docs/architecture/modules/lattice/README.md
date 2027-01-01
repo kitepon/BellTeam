@@ -928,6 +928,8 @@ The server uid never executes anything under `shared/tools`. No seat command wai
 
 ### State transitions
 
+The states are [diagram-snapshot.machine.json](../../../../src/lattice/diagram-snapshot.machine.json), which the code runs (`diagrams show lattice-diagram-snapshot`).
+
 State owned: the placed snapshot, and `diagram-snapshot-delivered.json` (`{commit}`, or `{sending, sent}` part way through). Both survive a restart.
 
 | State | Event | Next state |

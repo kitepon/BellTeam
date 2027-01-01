@@ -22,6 +22,7 @@
     "src/lattice/bug-lock.mjs",
     "src/lattice/diagram-gate.mjs",
     "src/lattice/diagram-snapshot.mjs",
+    "src/lattice/diagram-snapshot.machine.json",
     "src/lattice/wait-alerts.mjs",
     "src/lattice/web-seats.mjs",
     "src/lattice-decisions.mjs",
