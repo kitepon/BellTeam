@@ -284,6 +284,10 @@ BUSINESS_FILES = {
         'package-lock.json',
         'package.json',
         'src/auth-mediation-dispatcher.mjs',
+        'src/diagrams/definition.mjs',
+        'src/diagrams/runner.mjs',
+        # Machine files arrive one by one; the packager takes whichever the source carries.
+        *(f'src/auth-mediation/{path.name}' for path in (Path(__file__).resolve().parents[1] / 'src/auth-mediation').glob('*.machine.json')),
         'src/auth-mediation-entry.mjs',
         'src/auth-mediation-ipc.mjs',
         'src/auth-mediation-protocol.mjs',
