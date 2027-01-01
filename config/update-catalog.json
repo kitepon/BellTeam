@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-31T22:20:37Z",
-  "expiresAt": "2027-01-07T22:20:37Z",
+  "publishedAt": "2027-01-01T01:09:02Z",
+  "expiresAt": "2027-01-08T01:09:02Z",
   "releases": [
     {
       "componentId": "usage",
@@ -847,8 +847,8 @@
     },
     {
       "componentId": "approval-box-extension",
-      "sourceCommit": "4fd4ad743b8db2d45a5fdeb0fc4b5fc8e3de8b8b",
-      "versionId": "f49e9018e12e6b1fb0d938d31a221ef48e6acca8cff2a283d470aaed9c87fe73",
+      "sourceCommit": "fbd222e4cdc8c6d875fe0f82cf11250ecd87c37c",
+      "versionId": "37c92da023b650209eeae49075a88a96dab9232d2725ac9eebd970db4c6ce644",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -856,16 +856,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T180020Z/approval-box-extension-4fd4ad743b8db2d45a5fdeb0fc4b5fc8e3de8b8b-linux-amd64.tar.gz",
-          "bytes": 3738875,
-          "sha256": "f49e9018e12e6b1fb0d938d31a221ef48e6acca8cff2a283d470aaed9c87fe73"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T010851Z/approval-box-extension-fbd222e4cdc8c6d875fe0f82cf11250ecd87c37c-linux-amd64.tar.gz",
+          "bytes": 4233460,
+          "sha256": "37c92da023b650209eeae49075a88a96dab9232d2725ac9eebd970db4c6ce644"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T180020Z/approval-box-extension-4fd4ad743b8db2d45a5fdeb0fc4b5fc8e3de8b8b-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11089,
-          "sha256": "4d28fc8d3efe85bf0cbfcdbf49469fc57d7af5d4da187e89d12d73ee97487c97"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T010851Z/approval-box-extension-fbd222e4cdc8c6d875fe0f82cf11250ecd87c37c-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10983,
+          "sha256": "7aceaeef7331a08dba0611a38e97f22ddffbc171c4790156e107c7018455bea1"
         },
-        "signerCommit": "4fd4ad743b8db2d45a5fdeb0fc4b5fc8e3de8b8b"
+        "signerCommit": "fbd222e4cdc8c6d875fe0f82cf11250ecd87c37c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -877,13 +877,13 @@
         }
       },
       "changes": [
-        "承認の答えが、ちょうど処理の最中に届いても、次の回ですぐメンバーへ伝わるようにしました。"
+        "工程表から出し直した承認の申請が「未送信」になった時に、その手順が進まなくなる不具合を直しました。"
       ]
     },
     {
       "componentId": "approval-box-extension",
-      "sourceCommit": "4fd4ad743b8db2d45a5fdeb0fc4b5fc8e3de8b8b",
-      "versionId": "5511643968a2566efa07162944804acb56829d900862ecbda989fecc09532325",
+      "sourceCommit": "fbd222e4cdc8c6d875fe0f82cf11250ecd87c37c",
+      "versionId": "cfd00ffcb22583f664d502f9fe0fbd8cbf3ef0475191c4c6219817b30c97bc9f",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -891,16 +891,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T180020Z/approval-box-extension-4fd4ad743b8db2d45a5fdeb0fc4b5fc8e3de8b8b-linux-arm64.tar.gz",
-          "bytes": 3738872,
-          "sha256": "5511643968a2566efa07162944804acb56829d900862ecbda989fecc09532325"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T010851Z/approval-box-extension-fbd222e4cdc8c6d875fe0f82cf11250ecd87c37c-linux-arm64.tar.gz",
+          "bytes": 4233458,
+          "sha256": "cfd00ffcb22583f664d502f9fe0fbd8cbf3ef0475191c4c6219817b30c97bc9f"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261231T180020Z/approval-box-extension-4fd4ad743b8db2d45a5fdeb0fc4b5fc8e3de8b8b-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11140,
-          "sha256": "e7350c5c3e4bc58b86fdf775b1892f70f35d2e517eafcc2130f63e7e6553add5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20270101T010851Z/approval-box-extension-fbd222e4cdc8c6d875fe0f82cf11250ecd87c37c-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11042,
+          "sha256": "b327a85861aacbc4f987c4ad6dd14abe98146799237b2a38ebeb3d5608385a04"
         },
-        "signerCommit": "4fd4ad743b8db2d45a5fdeb0fc4b5fc8e3de8b8b"
+        "signerCommit": "fbd222e4cdc8c6d875fe0f82cf11250ecd87c37c"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -912,7 +912,7 @@
         }
       },
       "changes": [
-        "承認の答えが、ちょうど処理の最中に届いても、次の回ですぐメンバーへ伝わるようにしました。"
+        "工程表から出し直した承認の申請が「未送信」になった時に、その手順が進まなくなる不具合を直しました。"
       ]
     },
     {
