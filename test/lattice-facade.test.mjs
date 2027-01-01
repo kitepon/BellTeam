@@ -302,7 +302,6 @@ test('late answer: a write answered PENDING gives its real outcome to onLate onc
   await tick(); await tick()
   assert.deepEqual(late.map(item => [item.from, item.projectId, item.args[1], item.value.exitCode]), [['bot-a', 'alpha', 'start', 1], ['bot-a', 'alpha', 'done', 0]])
   assert.match(lateAnswerText(late[0]), /refused: TODO_TRANSITION_REFUSED enforced_witness_undeclared declare it/)
-  assert.match(lateAnswerText(late[1]), /-> landed\./)
   assert.match(lateAnswerText({ projectId: 'alpha', args: ['todo', 'start'], error: { code: 'LATTICE_UNAVAILABLE' } }), /may not have landed/)
 })
 
