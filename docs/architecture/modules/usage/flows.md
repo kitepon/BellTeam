@@ -206,3 +206,32 @@ DFD: parent authoritative member creation → later system-authorized onboarding
 | 失敗 | 認証仲介が断る（denied / unknown-caller / not-registered）→ 502 `CALL_BRIDGE_AUTH_FAILED`（席のCLIが自分で認証を始めないよう、401は返さない）。ソケットが無い・認証仲介が止まっている・混んでいる → 502 `CALL_BRIDGE_UNREACHABLE`。流れの途中で切れたら席側も切って再接続させる。自力の出口は、認証仲介が戻れば次の要求がそのまま通ること |
 | 同時 | 認証仲介の流れの枠は全体で8本（`run` と共有）。9本目は `CALL_BRIDGE_UNREACHABLE` で、席は後で再接続する |
 | 識別 | 本体専用の呼び出し元ソケットは0660・グループ1001（本体）。席（uid 1000）は開けない。開けると席が本体の合言葉で橋を呼び、名札を偽れるため |
+
+## Typed errors: functions
+
+```mermaid
+flowchart LR
+  Child["usage child: typed error with code and status"] --> Channel["usage channel: carries the code only"]
+  Channel --> Api["createUsageApi"]
+  Api --> Text["errorText: sentence for the code"]
+  Text --> Respond["respondHttpError"]
+```
+
+## Typed errors: data flow
+
+```mermaid
+flowchart LR
+  Request["settings, sign-in, setup, notification request"] -->|Accept-Language| Edge{usage HTTP edge}
+  Catalog[("usage/messages/&lt;locale&gt;.json")] --> Edge
+  Edge -->|"error: code, message: sentence in the caller's language"| App["app"]
+```
+
+## Typed errors: states
+
+No state is kept: every answer is built from the error code and the request's language.
+
+```mermaid
+stateDiagram-v2
+  [*] --> answered: one request, one answer
+  answered --> [*]
+```
