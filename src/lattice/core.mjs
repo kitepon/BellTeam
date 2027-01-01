@@ -316,6 +316,14 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     const members = rosterReader(effect)
     return pool(ids, id => sync(id, members, rows.get(id), byId, live, undefined, limit))
   }
+  // A caller without a list asks K2 once for its charts and their known external charts (as L32 and the chart read do), not once per chart or pool turn.
+  // `rows` gives names when the caller has a list; `existing` leaves out a chart the probe did not find (a failed probe finds none). Answers id -> memo.
+  async function syncProbed(ids, effect, { rows, existing = false } = {}) {
+    const sources = await sourcesOf([...new Set(ids.flatMap(id => [id, ...othersOf(memos.get(id) ?? {})]))])
+    const wanted = existing ? ids.filter(id => sources.get(id) != null) : ids
+    const synced = await syncAll(wanted, effect, new Map(wanted.map(id => [id, { ...rows?.get(id), id, source: sources.get(id) ?? null }])), sources)
+    return new Map(wanted.map((id, i) => [id, synced[i]]))
+  }
   const sessionOf = botId => roster.find(member => member.id === botId)?.session
   const rowsOf = (id, memo) => chartRows(id, memo.content, memo.projection, sessionOf)
   // README "Private repositories": anonymous first; the token is asked only after GitHub refuses, inside a live root call.
@@ -688,7 +696,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       }
       const independence = (projectId, plan) => lattice(projectId, ['todo', 'independence', '--plan', plan, '--json'])
       // Whether the main seat has started is read from every chart, a switched-off one too (README "Sweep" step 0).
-      const starts = async () => (await syncAll([...rows.keys()], effect)).map(memo => ({ cards: memo.content.cards, holders: memo.projection?.holders, sessions: memo.projection?.sessions,
+      const starts = async () => [...(await syncProbed([...rows.keys()], effect, { rows })).values()].map(memo => ({ cards: memo.content.cards, holders: memo.projection?.holders, sessions: memo.projection?.sessions,
         verified: memo.content.state === 'verified' && !memo.content.degraded?.length }))
       const holds = await retractHolds()
       const out = await nudgeSweep(charts, { starts, retractHeld: key => liveHold(holds[key], now()), waits, laneOf, log, effect, warned, promptedAt, again, fresh, unjudged, independence, clock: now, stoppable: control !== null, news: { read: () => cli.readNewsRecord(), write: value => cli.writeNewsRecord(value) } })
@@ -724,9 +732,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     // SC1b (README "Seat clones"): what seat-clones needs to know about the tasks it leases. Unknown is never guessed.
     async 'tasks.state'({ taskKeys }, effect) {
       const parts = taskKeys.map(key => key.split('/')), ids = [...new Set(parts.map(([projectId]) => projectId))]
-      const present = []
-      for (const id of ids) if (await cli.exists(id).catch(() => false)) present.push(id)
-      const memoOf = new Map((await syncAll(present, effect)).map((memo, i) => [present[i], memo]))
+      // One probe says which charts exist and gives the read its tokens; a failed probe finds no chart, so every state is unknown.
+      const memoOf = await syncProbed(ids, effect, { existing: true })
       const rows = await effect('schedules.read', {}).then(value => Array.isArray(value?.schedules) ? value.schedules : null, () => null)
       const states = {}
       await Promise.all(parts.map(async ([projectId, plan, task], i) => {
@@ -855,8 +862,10 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     // Marks a card decision-driven (L20): the Owner-lane hand-over skips it. A card that is not a decision task must exist in lane owner.
     link: async ({ projectId, plan, taskId }, effect) => {
       if (!decisionTask(plan, taskId)) {
-        await mustExist(projectId)
-        const [memo] = await syncAll([projectId], effect)
+        // One K2 answers the existence check and the read's token (as the chart read does); a failed probe throws as before.
+        const sources = await cli.sources([projectId, ...othersOf(memos.get(projectId) ?? {})])
+        if (sources.get(projectId) === null) throw latticeError('LATTICE_CHART_NOT_FOUND', 404)
+        const [memo] = await syncAll([projectId], effect, new Map([[projectId, { id: projectId, source: sources.get(projectId) }]]), sources)
         const card = memo.content.cards.find(item => item.plan === plan && item.taskId === taskId)
         if (!card || laneResolver(roster)(card.lane) !== 'owner') throw latticeError('LATTICE_OWNER_TASK_REFUSED', 403)
       }
