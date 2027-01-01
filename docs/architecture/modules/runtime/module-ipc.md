@@ -49,7 +49,7 @@ Flows: dynamic view `runtime_members_call`, `runtime_stall_log` in [module.c4](m
 
 The states are [module-ipc-call.machine.json](../../../../src/module-ipc-call.machine.json). Elapsed time alone changes none of them: the caller deadline fails only the caller (`TIMEOUT`/`unknown`) and the slot is held until the result; a disconnect ends the call for the caller (`unknown`). A broken `accepted` or ok `result` envelope cuts the channel.
 
-Both directions are this one table, because both ends run `createModuleEndpoint`: Body -> child (the Body is stalled when its timers run before the socket is read) and child -> Body (the child is not stalled and cannot know the Body is; it now waits up to its own deadline instead of 5 s).
+Both directions are this one machine, because both ends run `createModuleEndpoint`: Body -> child (the Body is stalled when its timers run before the socket is read) and child -> Body (the child is not stalled and cannot know the Body is; it now waits up to its own deadline instead of 5 s).
 
 Change of behaviour: a peer whose event loop is hung but connected is reported after the caller deadline as `*_IPC_TIMEOUT` instead of after 5 s as `*_IPC_ACK_TIMEOUT`. This holds for every module on this endpoint. Control calls keep their own deadlines.
 
