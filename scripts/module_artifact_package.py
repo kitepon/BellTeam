@@ -93,15 +93,14 @@ def main(component):
             # Cross-arch source inputs are safe only for this lock's platform-independent JS.
             require(all(not (p.get('hasInstallScript') or p.get('cpu') or p.get('os'))
                         for name, p in lock['packages'].items() if name and not p.get('dev')), 'GATEWAY_NATIVE_RUNNER_REQUIRED')
-        if component != 'usage':
-            user_config = root / 'user.npmrc'; user_config.write_text('')
-            global_config = root / 'global.npmrc'; global_config.write_text('')
-            npm = shutil.which('npm'); require(npm is not None)
-            subprocess.run([npm, 'ci', '--omit=dev', '--cache', str(root / 'npm-cache'),
-                            '--userconfig', str(user_config), '--globalconfig', str(global_config)], cwd=payload,
-                           env={'PATH': os.environ['PATH'], 'CI': 'true', 'npm_config_audit': 'false',
-                                'npm_config_fund': 'false', 'npm_config_update_notifier': 'false'},
-                           stdout=subprocess.PIPE, check=True, timeout=180)
+        user_config = root / 'user.npmrc'; user_config.write_text('')
+        global_config = root / 'global.npmrc'; global_config.write_text('')
+        npm = shutil.which('npm'); require(npm is not None)
+        subprocess.run([npm, 'ci', '--omit=dev', '--cache', str(root / 'npm-cache'),
+                        '--userconfig', str(user_config), '--globalconfig', str(global_config)], cwd=payload,
+                       env={'PATH': os.environ['PATH'], 'CI': 'true', 'npm_config_audit': 'false',
+                            'npm_config_fund': 'false', 'npm_config_update_notifier': 'false'},
+                       stdout=subprocess.PIPE, check=True, timeout=180)
         if cross:
             for path in (payload / 'node_modules').rglob('*'):
                 if path.is_file():
