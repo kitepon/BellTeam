@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "ค่าใช้จ่ายจะเรียกเก็บจากโปรเจกต์ Google ที่คุณสร้างคีย์ เพื่อป้องกันการใช้เกินงบ ให้ใช้การเรียกเก็บเงินแบบเติมเงินล่วงหน้าและปิดการเติมเงินอัตโนมัติ",
   "feature.openCodeCredit.guide.3": "วางคีย์ในช่องด้านล่างแล้วเปิดใช้งาน",
   "feature.openCodeCredit.guide.4": "AI ของสมาชิกทุกคนที่ใช้โมเดลแบบคีย์ API จะอ่านคีย์นี้ได้ โปรดใช้คีย์ที่สร้างสำหรับ BellTeam โดยเฉพาะ",
-  "feature.openCodeCredit.guide.link": "สร้างคีย์ API ใน Google AI Studio"
+  "feature.openCodeCredit.guide.link": "สร้างคีย์ API ใน Google AI Studio",
+  "opencode.noAnswer": "Gemini ไม่ได้ตอบ โมเดลอื่นอาจใช้งานได้ คำตอบจาก Google:"
 }

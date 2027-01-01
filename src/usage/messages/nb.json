@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "Kostnadene belastes Google-prosjektet der du opprettet nøkkelen. For å unngå for høyt forbruk bør du bruke forhåndsbetaling og slå av automatisk påfylling.",
   "feature.openCodeCredit.guide.3": "Lim inn nøkkelen i feltet nedenfor og slå på innstillingen.",
   "feature.openCodeCredit.guide.4": "AI-en til alle medlemmer som bruker en modell med API-nøkkel, kan lese denne nøkkelen. Bruk en egen nøkkel for BellTeam.",
-  "feature.openCodeCredit.guide.link": "Opprett en API-nøkkel i Google AI Studio"
+  "feature.openCodeCredit.guide.link": "Opprett en API-nøkkel i Google AI Studio",
+  "opencode.noAnswer": "Gemini svarte ikke. En annen modell virker kanskje. Google svarte:"
 }

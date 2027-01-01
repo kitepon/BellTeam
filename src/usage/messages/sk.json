@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "Poplatky sa účtujú projektu Google, v ktorom ste kľúč vytvorili. Aby ste neminuli priveľa, používajte predplatenú fakturáciu a vypnite automatické dobíjanie.",
   "feature.openCodeCredit.guide.3": "Vložte kľúč do poľa nižšie a zapnite nastavenie.",
   "feature.openCodeCredit.guide.4": "Tento kľúč môže čítať AI každého člena, ktorý používa model s kľúčom API. Použite kľúč vyhradený pre BellTeam.",
-  "feature.openCodeCredit.guide.link": "Vytvoriť kľúč API v Google AI Studio"
+  "feature.openCodeCredit.guide.link": "Vytvoriť kľúč API v Google AI Studio",
+  "opencode.noAnswer": "Gemini neodpovedal. Iný model možno bude fungovať. Odpoveď od Googlu:"
 }

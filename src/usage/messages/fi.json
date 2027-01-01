@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "Maksut veloitetaan siltä Google-projektilta, jossa loit avaimen. Välttääksesi liiallisen kulutuksen käytä ennakkomaksua ja poista automaattinen lataus käytöstä.",
   "feature.openCodeCredit.guide.3": "Liitä avain alla olevaan kenttään ja ota asetus käyttöön.",
   "feature.openCodeCredit.guide.4": "Jokaisen API-avainta käyttävän mallin jäsenen tekoäly voi lukea tämän avaimen. Käytä avainta, joka on varattu vain BellTeamille.",
-  "feature.openCodeCredit.guide.link": "Luo API-avain Google AI Studiossa"
+  "feature.openCodeCredit.guide.link": "Luo API-avain Google AI Studiossa",
+  "opencode.noAnswer": "Gemini ei vastannut. Toinen malli saattaa toimia. Googlen vastaus:"
 }

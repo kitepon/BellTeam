@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "I costi vengono addebitati al progetto Google in cui hai creato la chiave. Per evitare spese eccessive, usa la fatturazione prepagata e disattiva la ricarica automatica.",
   "feature.openCodeCredit.guide.3": "Incolla la chiave nel campo qui sotto e attiva l'impostazione.",
   "feature.openCodeCredit.guide.4": "L'IA di qualsiasi membro che usa un modello con chiave API può leggere questa chiave. Usa una chiave dedicata a BellTeam.",
-  "feature.openCodeCredit.guide.link": "Crea una chiave API in Google AI Studio"
+  "feature.openCodeCredit.guide.link": "Crea una chiave API in Google AI Studio",
+  "opencode.noAnswer": "Gemini non ha risposto. Un altro modello potrebbe funzionare. Risposta di Google:"
 }

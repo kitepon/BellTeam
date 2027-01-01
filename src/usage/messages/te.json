@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "మీరు కీని సృష్టించిన Google ప్రాజెక్ట్‌కు ఛార్జీలు విధించబడతాయి. అధిక ఖర్చును నివారించడానికి, ప్రీపెయిడ్ బిల్లింగ్‌ను ఉపయోగించి ఆటో-రీలోడ్‌ను ఆఫ్ చేయండి.",
   "feature.openCodeCredit.guide.3": "కింది ఫీల్డ్‌లో కీని అతికించి, సెట్టింగ్‌ను ఆన్ చేయండి.",
   "feature.openCodeCredit.guide.4": "API కీ మోడల్‌ను ఉపయోగించే ఏ సభ్యుని AI అయినా ఈ కీని చదవగలదు. BellTeam కోసం మాత్రమే ప్రత్యేకించిన కీని ఉపయోగించండి.",
-  "feature.openCodeCredit.guide.link": "Google AI Studio‌లో API కీని సృష్టించండి"
+  "feature.openCodeCredit.guide.link": "Google AI Studio‌లో API కీని సృష్టించండి",
+  "opencode.noAnswer": "Gemini సమాధానం ఇవ్వలేదు. మరొక మోడల్ పని చేయవచ్చు. Google సమాధానం:"
 }

@@ -74,7 +74,7 @@ A failed turn adds one row to the conversation at the place of the answer: the e
 | `google` | `sign_in_required`, `provider_unavailable`, or no saved key | `OPENCODE_API_KEY_PROBLEM` | Gemini APIキーを使えませんでした。設定の「OpenCodeでGemini APIキーを使う」で、キーを確かめてください。 |
 | both | `rate_limit` (429 retries exhausted) | `OPENCODE_RATE_LIMITED` | Googleが混み合っていて、今は答えられませんでした。少し待って、もう一度送ってください。 |
 | `google` | none: BellTeam refuses before sending | `OPENCODE_API_KEY_OFF` | 「OpenCodeでGemini APIキーを使う」がオフなので、送っていません。オンにするか、別のモデルに切り替えてください。 |
-| both | any other error | none | the provider's own text, unchanged |
+| both | any other error | none | `opencode.noAnswer` (usage catalog) in the Owner's language (Gemini did not answer, another model may work), a line break, then the provider's own text. No `code`, so apps show this text; without the provider's words, the existing failure sentence |
 
 On a terminal seat the two sign-in messages mean that terminal's 「AIの認証」; the existing button 「この端末で認証する」 opens it.
 

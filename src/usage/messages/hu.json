@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "A díjak azt a Google-projektet terhelik, amelyben a kulcsot létrehozta. A túlköltés elkerüléséhez használjon előre fizetést, és kapcsolja ki az automatikus feltöltést.",
   "feature.openCodeCredit.guide.3": "Illessze be a kulcsot az alábbi mezőbe, majd kapcsolja be a beállítást.",
   "feature.openCodeCredit.guide.4": "Ezt a kulcsot minden API-kulcsos modellt használó tag AI-ja el tudja olvasni. Használjon kizárólag a BellTeam számára létrehozott kulcsot.",
-  "feature.openCodeCredit.guide.link": "API-kulcs létrehozása a Google AI Studio felületén"
+  "feature.openCodeCredit.guide.link": "API-kulcs létrehozása a Google AI Studio felületén",
+  "opencode.noAnswer": "A Gemini nem válaszolt. Lehet, hogy egy másik modell működik. A Google válasza:"
 }

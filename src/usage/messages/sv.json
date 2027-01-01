@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "Avgifterna debiteras det Google-projekt där du skapade nyckeln. Undvik att spendera för mycket genom att använda förskottsbetalning och stänga av automatisk påfyllning.",
   "feature.openCodeCredit.guide.3": "Klistra in nyckeln i fältet nedan och slå på inställningen.",
   "feature.openCodeCredit.guide.4": "AI:n hos alla medlemmar som använder en modell med API-nyckel kan läsa den här nyckeln. Använd en nyckel som bara är till för BellTeam.",
-  "feature.openCodeCredit.guide.link": "Skapa en API-nyckel i Google AI Studio"
+  "feature.openCodeCredit.guide.link": "Skapa en API-nyckel i Google AI Studio",
+  "opencode.noAnswer": "Gemini svarade inte. En annan modell kanske fungerar. Googles svar:"
 }

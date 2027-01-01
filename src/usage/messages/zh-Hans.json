@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "费用会计入您创建密钥时所在的 Google 项目。为避免超支，请使用预付费结算并关闭自动充值。",
   "feature.openCodeCredit.guide.3": "将密钥粘贴到下面的输入框中，然后开启该设置。",
   "feature.openCodeCredit.guide.4": "任何使用 API 密钥模型的成员的 AI 都可以读取此密钥。请使用 BellTeam 专用的密钥。",
-  "feature.openCodeCredit.guide.link": "在 Google AI Studio 中创建 API 密钥"
+  "feature.openCodeCredit.guide.link": "在 Google AI Studio 中创建 API 密钥",
+  "opencode.noAnswer": "Gemini 没有作答。换一个模型也许可以。Google 的回复："
 }

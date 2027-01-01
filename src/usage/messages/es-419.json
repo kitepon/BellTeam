@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "Los cargos se aplican al proyecto de Google en el que creaste la clave. Para no gastar de más, usa la facturación prepagada y desactiva la recarga automática.",
   "feature.openCodeCredit.guide.3": "Pega la clave en el campo de abajo y activa la opción.",
   "feature.openCodeCredit.guide.4": "La IA de cualquier miembro que use un modelo con clave de API puede leer esta clave. Usa una clave exclusiva para BellTeam.",
-  "feature.openCodeCredit.guide.link": "Crear una clave de API en Google AI Studio"
+  "feature.openCodeCredit.guide.link": "Crear una clave de API en Google AI Studio",
+  "opencode.noAnswer": "Gemini no respondió. Es posible que otro modelo funcione. Google respondió:"
 }
