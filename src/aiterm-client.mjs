@@ -185,7 +185,7 @@ export class AitermClient {
     // remote-seat.md: a terminal launch names only its private env; values are read here, at the launch, and go to the
     // seat launcher's stdin (never argv, log or disk).
     // opencode-seat.md "Key port": a local OpenCode launch or model-list read carries its key the same way; a launch passes no other key name.
-    const openCode = ['agent_launch', 'agent_models'].includes(name) && args.harness === 'opencode-machine'
+    const openCode = ['agent_launch', 'agent_models'].includes(name) && args.harness === 'opencode-machine' && !args.terminal && !args.remote
     if (privateEnv && (!(openCode || name === 'agent_launch' && (args.terminal || args.remote)) || !Array.isArray(privateEnv.names) || typeof privateEnv.resolve !== 'function'))
       throw Object.assign(new Error('SEAT_LAUNCH_ARGUMENTS'), { code: 'SEAT_LAUNCH_ARGUMENTS', effect: 'not_started' })
     if (Object.hasOwn(options, 'admissionCheck') && (name !== 'pty_send' || typeof admissionCheck !== 'function'

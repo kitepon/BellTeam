@@ -48,8 +48,8 @@ try {
   // A legacy 1st (no token file yet) adds no login: the terminal keeps its own, so the name is not forwarded.
   if (terminal && process.env.CLAUDE_CODE_OAUTH_TOKEN === undefined) names = names.filter(key => key !== 'CLAUDE_CODE_OAUTH_TOKEN')
   // stdin only: never argv, disk or log. The login token still comes only from claudeLogin.
-  // An OpenCode process gets a Gemini key only from this request, never one the environment already had.
-  if (openCode) for (const key of OPENCODE_KEY_NAMES) delete process.env[key]
+  // An OpenCode process gets a Gemini key only from this request, never one the environment already had (a terminal launch too).
+  if (request.launch.harness === OPENCODE_MACHINE) for (const key of OPENCODE_KEY_NAMES) delete process.env[key]
   Object.assign(process.env, privateEnv, request.cloneEnv)
   if (terminal && !names.every(key => typeof process.env[key] === 'string' && process.env[key])) throw Error('SEAT_LAUNCH_ARGUMENTS')
   client = new AitermClient({ command: request.command, args: request.args, env: process.env, ...(request.runtime ? { runtimeCapture: request.runtime } : {}) })
