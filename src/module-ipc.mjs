@@ -1,3 +1,7 @@
+import callMachine from './module-ipc-call.machine.json' with { type: 'json' }
+
+// The state after the event, or undefined when the machine has no such transition.
+const callState = (state, event) => callMachine.states[state].on?.[event]?.target
 export const MODULE_PAYLOAD_LIMIT = 16 * 1024 * 1024
 export const MODULE_ENVELOPE_LIMIT = 64 * 1024
 export const MODULE_BUFFER_LIMIT = 64 * 1024 * 1024
@@ -111,13 +115,13 @@ export function createModuleEndpoint(endpoint, { validateResult, onRequest, onDi
       check(size(message) - bytes <= MEMBERS_ENVELOPE_LIMIT, 'MEMBERS_IPC_MESSAGE_LIMIT')
       // Reserve before exposing acceptance: a rejected frame has never been attempted.
       const release = reserve(kind, size(message)); release()
-      task = { id, kind, method, context, accepted: false, resolve, reject, complete, incomplete }
+      task = { id, kind, method, context, state: callMachine.initial, resolve, reject, complete, incomplete }
       counts[kind]++; pending.set(id, task)
       task.deadline = setTimeout(() => reject(membersError('MEMBERS_IPC_TIMEOUT')), remaining)
       beforeSend?.(completion, context)
       void send(message).catch(error => reject(membersError(error.code)))
     } catch (error) {
-      if (task) { clearTimeout(task.deadline); pending.delete(id); freeSlot(kind) }
+      if (task) { task.state = callState(task.state, 'ISSUE_FAILED'); clearTimeout(task.deadline); pending.delete(id); freeSlot(kind) }
       reject(error); incomplete(error)
     }
     }
@@ -139,14 +143,14 @@ export function createModuleEndpoint(endpoint, { validateResult, onRequest, onDi
       check(size(message) <= (business(message.kind) ? MEMBERS_PAYLOAD_LIMIT + MEMBERS_ENVELOPE_LIMIT : MEMBERS_ENVELOPE_LIMIT))
       if (message.type === 'accepted' || message.type === 'result') {
         const task = pending.get(message.id)
-        check(task && task.kind === message.kind && !task.resultSeen)
+        check(task && task.kind === message.kind && callState(task.state, 'RESULT'))
         if (message.type === 'accepted') {
-          check(keys(message, 'type,kind,id') && !task.accepted)
-          task.accepted = true; return
+          check(keys(message, 'type,kind,id') && callState(task.state, 'ACCEPT'))
+          task.state = callState(task.state, 'ACCEPT'); return
         }
         check(typeof message.ok === 'boolean' && keys(message, message.ok ? 'type,kind,id,ok,value' : 'type,kind,id,ok,error'))
-        check(message.ok ? task.accepted : validError(message.error) && (!statusCodes || statusCodes.includes(message.error.status))
-          && !(task.accepted && message.error.outcome === 'not_accepted'))
+        check(message.ok ? task.state === 'accepted' : validError(message.error) && (!statusCodes || statusCodes.includes(message.error.status))
+          && !(task.state === 'accepted' && message.error.outcome === 'not_accepted'))
         let unreadable = null
         if (message.ok) {
           check(size(message.value) <= (business(task.kind) ? MEMBERS_PAYLOAD_LIMIT : MEMBERS_ENVELOPE_LIMIT))
@@ -155,9 +159,10 @@ export function createModuleEndpoint(endpoint, { validateResult, onRequest, onDi
           catch (error) { unreadable = Object.assign(membersError(error?.code ?? 'MEMBERS_RESULT_INVALID'), { status: error?.status ?? 503 }) }
         }
         clearTimeout(task.deadline)
-        task.resultSeen = true
+        task.state = callState(task.state, 'RESULT')
         const finish = error => {
           if (!pending.delete(message.id)) return
+          task.state = callState(task.state, 'SETTLED')
           freeSlot(task.kind)
           if (error) task.incomplete(error); else task.complete(message.value)
         }
@@ -213,6 +218,7 @@ export function createModuleEndpoint(endpoint, { validateResult, onRequest, onDi
     reaped: () => {
       fail()
       for (const task of pending.values()) {
+        task.state = callState(task.state, 'REAPED')
         clearTimeout(task.deadline)
         task.incomplete(membersError('MEMBERS_CHILD_EXITED'))
       }

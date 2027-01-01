@@ -1,0 +1,59 @@
+{
+  "id": "runtime-module-ipc-call",
+  "version": "1",
+  "initial": "issued",
+  "states": {
+    "issued": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The call frame is sent and holds its place. Ends with accepted, an error result, or the peer being reaped; the caller deadline and a disconnect fail only the caller.",
+      "on": {
+        "ACCEPT": {
+          "target": "accepted"
+        },
+        "RESULT": {
+          "target": "settling"
+        },
+        "ISSUE_FAILED": {
+          "target": "ended"
+        },
+        "REAPED": {
+          "target": "ended"
+        }
+      }
+    },
+    "accepted": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The peer runs the call. Ends with its result or the peer being reaped.",
+      "on": {
+        "RESULT": {
+          "target": "settling"
+        },
+        "REAPED": {
+          "target": "ended"
+        }
+      }
+    },
+    "settling": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The result is read and the place is still held. Ends when the work the caller does on the result (afterResult) finishes.",
+      "on": {
+        "SETTLED": {
+          "target": "ended"
+        },
+        "REAPED": {
+          "target": "ended"
+        }
+      }
+    },
+    "ended": {
+      "type": "final",
+      "description": "The place is free."
+    }
+  }
+}

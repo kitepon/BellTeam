@@ -47,14 +47,7 @@ Owner: Molly. From `bug-body-restart-45s-outage-20261228` (e4).
 
 A process that left the command's process group (Aiterm's ssh ControlMaster) keeps a copy of the run's stderr, so `close` never fires although the privileged entry has exited. A *stopped* run (abort or `SEAT_BUFFER_EXCEEDED`) discards its output anyway, so once the entry has exited `createSeatProcessRunner` destroys the child's stdin/stdout/stderr and lets `close` follow. A run that was not stopped still reads to the end. On a forwarded signal the entry exits only after the command's group is gone (`run-seat-command`). If the entry had already exited before the abort, it left without checking the group, so a same-group background job may still run when `ABORT_ERR` is reported; this is accepted (no wait or guard). Error codes are unchanged; no timeout is added and nothing calls `process.exit()`.
 
-| State | Event | Next |
-|---|---|---|
-| running | abort / output over maxBuffer | stopped: SIGTERM to the entry |
-| running | entry exit, pipes still open | exited: keep reading |
-| running / exited | `close` | settled by exit code |
-| stopped | entry exit | destroy stdio -> `close` -> reject with the stop error |
-| exited | abort (Body shutdown included) / output over maxBuffer | stopped: destroy stdio at once (no further exit will come) |
-| stopped | entry does not exit | stays pending (unchanged; the wrapper escalates to SIGKILL after 250 ms) |
+The states of one run are [seat-run.machine.json](../../../../src/seat-run.machine.json) (`diagrams show runtime-seat-run`).
 
 streamの役割は巨大な画像を全量JSONへ載せないこと。通常の`SeatRuntime.readImage`は小さい会話添付をbase64で回収する別窓口であり、二つを同じbuffer方式へ統合しない。
 
