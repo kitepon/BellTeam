@@ -45,12 +45,12 @@ Initial `absent` without a sidecar endpoint, else `unknown`. "bad" = a slot wedg
 
 ### 2. render-mode
 
-| State | SET video | SET dom | SET auto | FALLBACK (signal, size, login page, client) | RENDER_ERROR (`dom_render_error`) | NAVIGATED to another non-login URL |
-| --- | --- | --- | --- | --- | --- | --- |
-| video (pinned, initial) | video | dom | auto.dom | - | - | - |
-| dom (pinned) | video | dom | auto.dom | - | - | - |
-| auto.dom | video | dom | auto.dom | auto.video (sets `fallbackUrl`) | auto.video (sets `fallbackUrl`) | - |
-| auto.video | video | dom | auto.dom | - | - | `fallbackUrl` set: auto.dom; else - |
+| State | SET video | SET dom | SET auto | FALLBACK (signal, size, login page, client, `dom_render_error`; sets `fallbackUrl`) | NAVIGATED to another non-login URL |
+| --- | --- | --- | --- | --- | --- |
+| video (pinned, initial) | video | dom | autoDom | - | - |
+| dom (pinned) | video | dom | autoDom | - | - |
+| autoDom | video | dom | autoDom | autoVideo | - |
+| autoVideo | video | dom | autoDom | - | `fallbackUrl` set: autoDom; else - |
 
 SET dom and SET auto are refused before the machine when the driver cannot mirror the DOM. SET of the mode already held still sends the mode message (the action stays on the self transition).
 
@@ -126,10 +126,10 @@ An open fork blocks IDLE (guard on the fork set). A fork page is a member of tha
 
 | State | GET | CONNECTED | CONNECT_FAILED | CLOSED (names its driver instance) | UPDATING (runtime restart, service close) | RELEASE (no session, opening or P-CDP hold) | SLOT_DROPPED (gemini slot release) | RELEASED |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| absent (initial) | connecting | - | - | - | - | - | - | - |
+| absent (initial) | connecting | - | - | - | - | releasing (a session of a driver dropped earlier closes) | - | - |
 | connecting | - (shares the promise) | ready | current attempt: absent; replaced one: - | current instance: absent; old one: - | absent (drivers closed) | releasing | absent | - |
 | ready | - | - | - | current instance: absent; old one: - | absent (drivers closed) | releasing | absent | - |
-| releasing | waits for RELEASED, then connecting | - | - | - | - | - | - | absent |
+| releasing | waits for RELEASED, then connecting | - | - | - | - | releasing (the later release is waited for) | - | absent (latest release only) |
 
 ```mermaid
 stateDiagram-v2
@@ -153,10 +153,10 @@ RELEASE deletes the slot's upload and download folders before the machine is loo
 
 | State | ENSURE | STARTED | START_FAILED | MISSED_LIMIT | RELEASE (request, idle, eviction) | EXITED | KILL_TIMEOUT |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| absent (initial) | starting | - | - | - | - (released: false) | - | - |
+| absent (initial) | starting | ready (a second ensure of the same slot, whose first one failed) | - | - | - (released: false) | - | - |
 | starting | starting (no guard today) | ready | absent | - | - (released: false) | - | - |
 | ready | ready | - | - | releasing (records the wedge) | releasing | absent | - |
-| releasing | waits for EXITED, then starting | - | - | - | - | absent | stuck |
+| releasing | waits for EXITED, then starting | ready (a second ensure of the same slot) | - | - | - | absent | stuck |
 | stuck | refused `BROWSER_SLOT_STUCK` | - | - | - | - | absent | - |
 
 Observed while reading, kept by the first version: the launcher has no guard against two ENSURE of one absent slot (the Body asks through one cached driver per slot).

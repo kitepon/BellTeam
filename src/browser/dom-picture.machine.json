@@ -1,0 +1,117 @@
+{
+  "id": "browser-dom-picture",
+  "version": "1",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "no picture is wanted; ends with REQUEST",
+      "on": {
+        "REQUEST": [
+          {
+            "target": "scheduled",
+            "guard": {
+              "type": "canPicture"
+            },
+            "actions": [
+              {
+                "type": "arm"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "scheduled": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the debounce runs; ends with TIMER or when the streams stop",
+      "exit": [
+        {
+          "type": "disarm"
+        }
+      ],
+      "on": {
+        "TIMER": [
+          {
+            "target": "idle",
+            "guard": {
+              "type": "autoOnLoginPage"
+            },
+            "actions": [
+              {
+                "type": "fallBackToVideo"
+              }
+            ]
+          },
+          {
+            "target": "idle",
+            "guard": {
+              "type": "secretTab"
+            }
+          },
+          {
+            "target": "capturing",
+            "actions": [
+              {
+                "type": "capture"
+              }
+            ]
+          }
+        ],
+        "STREAMS_STOPPED": {
+          "target": "idle"
+        }
+      }
+    },
+    "capturing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a capture is in flight; ends with CAPTURED, which also reports a failed or dropped one",
+      "on": {
+        "REQUEST": [
+          {
+            "target": "capturingDirty",
+            "guard": {
+              "type": "canPicture"
+            }
+          }
+        ],
+        "CAPTURED": {
+          "target": "idle"
+        }
+      }
+    },
+    "capturingDirty": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a capture is in flight and the page changed again; ends with CAPTURED",
+      "on": {
+        "CAPTURED": [
+          {
+            "target": "scheduled",
+            "guard": {
+              "type": "canPicture"
+            },
+            "actions": [
+              {
+                "type": "arm",
+                "params": {
+                  "delay": 150
+                }
+              }
+            ]
+          },
+          {
+            "target": "idle"
+          }
+        ]
+      }
+    }
+  }
+}

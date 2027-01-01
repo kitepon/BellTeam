@@ -10,8 +10,13 @@ RUN apt-get update \
   && install -d -o 1002 -g 1002 -m 0700 /srv/bellteam/state/browser-profiles
 
 WORKDIR /app
-COPY distribution/browser-sidecar/launcher.mjs distribution/browser-sidecar/runtime.mjs distribution/browser-sidecar/entrypoint.sh distribution/browser-sidecar/egress-check.mjs /app/
-RUN chown -R root:root /app && chmod 0755 /app/launcher.mjs /app/entrypoint.sh
+COPY distribution/browser-sidecar/entrypoint.sh distribution/browser-sidecar/egress-check.mjs /app/
+# The launcher keeps its repository path: it imports the state machine runner from src/diagrams.
+COPY distribution/browser-sidecar/launcher.mjs distribution/browser-sidecar/runtime.mjs distribution/browser-sidecar/slot.machine.json /app/distribution/browser-sidecar/
+COPY src/diagrams/runner.mjs src/diagrams/definition.mjs /app/src/diagrams/
+# The same version as package.json.
+RUN npm install --prefix /app --no-save --no-package-lock --omit=dev xstate@5.33.5 && echo '{"type":"module"}' > /app/package.json
+RUN chown -R root:root /app && chmod 0755 /app/entrypoint.sh
 
 # The source commit is the build version /v1/status reports (the image digest cannot be known inside the image: it is read from BELLTEAM_BROWSER_IMAGE_DIGEST when the host sets it).
 ARG BUILD_VERSION=unknown

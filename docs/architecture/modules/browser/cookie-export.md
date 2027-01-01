@@ -40,7 +40,7 @@ Diagrams: [module.c4](module.c4) (`browser_function`, `browser_cookie_export`).
 
 ## 5. State-transition diagram (state × event → next state)
 
-States: `Disabled`, `Idle` (timer armed), `Exporting` (one flight), `Stopped`. Rows with Test IDs are in README (`CookieExport.*`).
+States and transitions: [cookie-export.machine.json](../../../../src/browser/cookie-export.machine.json) (id `browser-cookie-export`). The table adds effects and exits; `status().state` reads `Exporting` while the machine is `stopping`. Rows with Test IDs are in README (`CookieExport.*`).
 
 | State | Event | Next state | Effect / exit |
 |---|---|---|---|

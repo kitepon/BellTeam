@@ -8,6 +8,8 @@ import { connect as netConnect } from 'node:net'
 import { chmod, chown, mkdir, readdir, readFile, rm, stat } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { createPeerCheck, createStuckSlots, previousBoot, probeBrowserWs, readBootRecord, selfExitAllowed, stopProcess, writeBootRecord } from './runtime.mjs'
+import { createRunner } from '../../src/diagrams/runner.mjs'
+import slotMachine from './slot.machine.json' with { type: 'json' }
 
 const PROFILES_ROOT = process.env.BELLTEAM_BROWSER_PROFILES ?? '/srv/bellteam/state/browser-profiles'
 const SOCKET_PATH = process.env.BELLTEAM_BROWSER_SOCKET ?? '/run/bellteam-browser/sidecar.sock'
@@ -77,22 +79,44 @@ async function fetchDebuggerUrl(port) {
 
 const releasing = new Map() // slot -> Promise: a Chromium still shutting down owns the profile dir, so ensure waits for it
 
+// Where a slot stands, and what moves it, is slot.machine.json (one runner per slot). instances, releasing and stuck hold what the states carry.
+const slots = new Map() // slot -> runner
+function slotState(slot) {
+  if (!slots.has(slot)) slots.set(slot, createRunner(slotMachine, {
+    guards: { currentEntry: event => instances.get(slot) === event.entry },
+    actions: {
+      hold: event => { instances.set(slot, event.entry) },
+      drop: () => { instances.delete(slot) },
+      recordWedge: () => {
+        instances.get(slot).wedged = true
+        lastWedge = { slot, at: new Date().toISOString(), reason: 'cdp_unanswered' }
+        wedgeBySlot.set(slot, { at: lastWedge.at, reason: lastWedge.reason })
+      },
+      stop: event => {
+        const entry = instances.get(slot)
+        instances.delete(slot)
+        // rts-kill-fail: SIGKILL did not take within STUCK_AFTER_KILL_MS: isolate the slot (its ensure answers BROWSER_SLOT_STUCK); a late exit frees it again.
+        const done = stopProcess(entry.proc, { giveUpMs: STUCK_AFTER_KILL_MS,
+          onStuck: () => { stuck.mark(slot); releasing.delete(slot); slotState(slot).send({ type: 'KILL_TIMEOUT' }); if (stuck.size() >= 3) selfExit('stuck_slots') },
+          onExit: () => { stuck.clear(slot); try { entry.xvfb.kill('SIGTERM') } catch {}; releasing.delete(slot); slotState(slot).send({ type: 'EXITED' }) } })
+          .then(r => ({ profileSlot: slot, released: !r.stuck, ...(r.stuck ? { stuck: true } : {}) }))
+        releasing.set(slot, done)
+        void done.then(() => { if (releasing.get(slot) === done) releasing.delete(slot) }) // an already-exited process resolves before the set above
+        event.stopping?.(done)
+      },
+    },
+  }))
+  return slots.get(slot)
+}
+
 // Resolves once Chromium has exited (SIGKILL after 5 s): a new Chromium on the same profile dir while the old one is still closing would corrupt it.
 function releaseProfileInstance(rawSlot) {
   const slot = sanitizeSlot(rawSlot)
-  const entry = instances.get(slot)
   void rm(join(UPLOADS_ROOT, slot), { recursive: true, force: true }).catch(() => {})
   void rm(join(DOWNLOADS_ROOT, slot), { recursive: true, force: true }).catch(() => {})
-  if (!entry) return Promise.resolve({ profileSlot: slot, released: false })
-  instances.delete(slot)
-  // rts-kill-fail: SIGKILL did not take within STUCK_AFTER_KILL_MS: isolate the slot (its ensure answers BROWSER_SLOT_STUCK); a late exit frees it again.
-  const done = stopProcess(entry.proc, { giveUpMs: STUCK_AFTER_KILL_MS,
-    onStuck: () => { stuck.mark(slot); releasing.delete(slot); if (stuck.size() >= 3) selfExit('stuck_slots') },
-    onExit: () => { stuck.clear(slot); try { entry.xvfb.kill('SIGTERM') } catch {}; releasing.delete(slot) } })
-    .then(r => ({ profileSlot: slot, released: !r.stuck, ...(r.stuck ? { stuck: true } : {}) }))
-  releasing.set(slot, done)
-  void done.then(() => { if (releasing.get(slot) === done) releasing.delete(slot) }) // an already-exited process resolves before the set above
-  return done
+  let done = null
+  slotState(slot).send({ type: 'RELEASE', stopping: promise => { done = promise } })
+  return done ?? Promise.resolve({ profileSlot: slot, released: false })
 }
 
 async function ensureProfileInstance(rawSlot) {
@@ -103,6 +127,7 @@ async function ensureProfileInstance(rawSlot) {
     ensureFailures = []
     return result
   } catch (err) {
+    slotState(slot).send({ type: 'START_FAILED' })
     // Only launcher-side failures count towards L3 (caller errors and one corrupt profile do not): 3 in a row on different slots.
     if (['CHROMIUM_PORT_DISCOVERY_FAILED', 'CHROMIUM_CDP_READY_TIMEOUT'].includes(err?.message)) {
       ensureFailures = [...ensureFailures.filter(s => s !== slot), slot]
@@ -115,7 +140,10 @@ async function ensureProfileInstance(rawSlot) {
 async function startProfileInstance(slot) {
   await releasing.get(slot)
   stuck.assertFree(slot)
+  const state = slotState(slot)
   const existing = instances.get(slot)
+  if (existing && existing.proc.exitCode !== null) state.send({ type: 'EXITED', entry: existing }) // gone before its exit event arrived
+  state.send({ type: 'ENSURE' })
   if (existing && existing.proc.exitCode === null) {
     existing.lastActiveAt = Date.now()
     return { profileSlot: slot, wsEndpoint: cdpPath(slot), downloadDir: join(DOWNLOADS_ROOT, slot) }
@@ -185,8 +213,8 @@ async function startProfileInstance(slot) {
     throw err
   })
   const entry = { proc, xvfb, port, wsEndpoint, clients: 0, lastActiveAt: Date.now(), startedAt: new Date().toISOString(), lastCdpOkAt: new Date().toISOString(), misses: 0, probing: false, wedged: false }
-  instances.set(slot, entry)
-  proc.once('exit', () => { xvfb.kill('SIGTERM'); if (instances.get(slot) === entry) instances.delete(slot) })
+  slotState(slot).send({ type: 'STARTED', entry })
+  proc.once('exit', () => { xvfb.kill('SIGTERM'); slotState(slot).send({ type: 'EXITED', entry }) })
   return { profileSlot: slot, wsEndpoint: cdpPath(slot), downloadDir: join(DOWNLOADS_ROOT, slot) }
 }
 
@@ -200,10 +228,9 @@ function probeSlots() {
       if (ok) { entry.misses = 0; entry.lastCdpOkAt = new Date().toISOString(); return }
       entry.misses++
       if (entry.misses < PROBE_MISS_LIMIT || instances.get(slot) !== entry) return
-      entry.wedged = true
-      lastWedge = { slot, at: new Date().toISOString(), reason: 'cdp_unanswered' }
-      wedgeBySlot.set(slot, { at: lastWedge.at, reason: lastWedge.reason })
-      void releaseProfileInstance(slot).catch(() => {})
+      slotState(slot).send({ type: 'MISSED_LIMIT' })
+      void rm(join(UPLOADS_ROOT, slot), { recursive: true, force: true }).catch(() => {})
+      void rm(join(DOWNLOADS_ROOT, slot), { recursive: true, force: true }).catch(() => {})
     })
   }
 }

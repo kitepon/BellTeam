@@ -1,0 +1,44 @@
+{
+  "id": "browser-cookie-export",
+  "version": "1",
+  "initial": "configured",
+  "states": {
+    "configured": {
+      "description": "passed at once at creation",
+      "always": [
+        { "target": "disabled", "guard": { "type": "unavailable" } },
+        { "target": "idle" }
+      ]
+    },
+    "disabled": {
+      "type": "final",
+      "description": "commercial build, or no Gemini tab, runner or inbox; never left"
+    },
+    "idle": {
+      "tags": ["open-ended"],
+      "description": "ends with a request marker, a call or stop()",
+      "on": {
+        "REQUEST": { "target": "exporting" },
+        "STOP": { "target": "stopped" }
+      }
+    },
+    "exporting": {
+      "tags": ["open-ended"],
+      "description": "one flight; another request joins it; ends when the flight finishes, with any result",
+      "entry": [{ "type": "startExport" }],
+      "on": {
+        "FINISHED": { "target": "idle" },
+        "STOP": { "target": "stopping" }
+      }
+    },
+    "stopping": {
+      "tags": ["open-ended"],
+      "description": "stop() during a flight: ends when the flight finishes",
+      "on": { "FINISHED": { "target": "stopped" } }
+    },
+    "stopped": {
+      "type": "final",
+      "description": "stop() was called; requests are refused"
+    }
+  }
+}
